@@ -77,3 +77,4 @@ notes: |
     three were already `.implicit`-clean (tagged wrappers), and only the one crossing `ihom`/`Rep.ihom` failed.
   - Watch for `git stash -q; git stash apply` in a worktree with only untracked changes: stash saves nothing and
     `apply` applies another worktree's stash (the stash list is shared across worktrees).
+  harvested: port-slab-14-finalize

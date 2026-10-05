@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.layerResMapEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`layerResMapEquiv_mk` (already the definition's API) now unfolds it with `rw [layerResMapEquiv, MulEquiv.trans_apply, hsymm]` (the equation lemma) instead of `simp only [layerResMapEquiv, …]`",
+   "outcome": "WORKS: layerResMapEquiv left the load-bearing set; residual is Mathlib-only (QuotientGroup.quotientKerEquivOfSurjective has no `_apply`/`_mk` lemma at 8de4fb72)",
+   "evidence": "lake build CFT.ProfiniteCohomology.ContinuousInfResShiftLayerLeftComponent green, 0 warnings; python3 dashboard/tools/seamcheck.py --repo . --jobs 4 CFT.ProfiniteCohomology.ContinuousInfResShiftLayerLeftComponent: before (.lake/seams.json) hidden `ours` 3 (layerResMapHom_surjective, layerResMapHom_ker, layerResMapEquiv_mk); after (.lake/seams2.json) 0 — the one remaining failure (layerResMapEquiv_mk) needs only Mathlib's QuotientGroup.quotientKerEquivOfSurjective / quotientKerEquivOfRightInverse"
+  }
+ ],
+ "reason": "A `MulEquiv.trans` of two Mathlib quotient isos; consumers use `layerResMapEquiv_mk`.",
+ "task": "port-profinitecohomology-l36-1",
+ "date": "2026-10-05"
+}

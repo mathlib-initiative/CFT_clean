@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.projA_U_quot",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added `projA_U_quot_mk : projA_U_quot A hlc U (Submodule.Quotient.mk x) = Submodule.Quotient.mk x := rfl` in TateProfiniteZeroLayerProjection.lean and repointed `tateδZeroSnakeTargetIso_hom_comp_tateProfiniteMap_comp_projA_U` (TateProfiniteZeroSnakeTargetProjection) from `simp only [projA_U_quot, Submodule.mapQ_apply, LinearMap.id_apply]` to `rw [projA_U_quot_mk]` (simp does not fire it; rw does).",
+   "outcome": "worked: the theorem's needs_ours is empty (residual Mathlib quotient constants only, convention).",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams3.json CFT.ClassFormations.TateProfiniteZeroSnakeTargetProjection: before needs_ours [projA_U_quot], after []."
+  }
+ ],
+ "reason": "`Submodule.mapQ … LinearMap.id`; the `_mk` lemma is the API consumers should rewrite with.",
+ "task": "port-classformations-l42-3",
+ "date": "2026-10-03"
+}

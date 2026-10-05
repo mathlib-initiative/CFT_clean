@@ -53,6 +53,9 @@ variable {k G : Type u} [CommRing k] [Group G]
 (`QuotientGroup.map_mk'`). This is the group-level glue of the degree-0/1
 change-of-group `δ`-square. -/
 -- blueprint.tex profinite-cohom:tate-les (seam i = 0, group-level glue)
+-- `@[implicit_reducible]`: a transparent wrapper — a relabel of `QuotientGroup.map V U₀
+-- (MonoidHom.id G) h`.
+@[implicit_reducible]
 def layerQuot {V U₀ : Subgroup G} [V.Normal] [U₀.Normal] (h : V ≤ U₀) :
     G ⧸ V →* G ⧸ U₀ :=
   QuotientGroup.map V U₀ (MonoidHom.id G) h

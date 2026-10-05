@@ -85,6 +85,9 @@ for the `i = -1` branch of `tateδLES` (`TateLESBoundary.lean`).
 
 Cite: `cf:tate-les-lc`(i) (final connecting map at `Θ⁰`). -/
 -- blueprint.tex cf:tate-les-lc(i) (terminal δ⁻¹ connecting map at Θ⁰, ~7316–7333)
+-- `@[implicit_reducible]`: a transparent wrapper — the named snake connecting map
+-- `tateδZeroSnake` applied to the same data (an alias).
+@[implicit_reducible]
 noncomputable def tateδZero (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)

@@ -139,7 +139,6 @@
    "chainsMapOfCompatiblePair_f_isIso"
   ],
   "CFT.Foundations.InflationRestriction": [
-   "conjInvariantsDimShiftEquiv_resToInvariantsHigher",
    "invConnecting_epi",
    "invMidComplex_exact",
    "isIso_invSESa_δ",
@@ -229,9 +228,6 @@
    "tateNegOneRestrictionCyclesMap_naturality"
   ],
   "CFT.Foundations.TateNegHomology": [],
-  "CFT.Foundations.TateResCorBridge": [
-   "tateResCorComp_tateShiftDownStep_naturality"
-  ],
   "CFT.Foundations.TotalComplexAssembly": [
    "augmentedRow_exactAt_add_two",
    "augmentedRow_exactAt_one",

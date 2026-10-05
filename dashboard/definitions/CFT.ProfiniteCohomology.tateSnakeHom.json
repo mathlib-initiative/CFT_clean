@@ -1,0 +1,17 @@
+{
+ "definition": "CFT.ProfiniteCohomology.tateSnakeHom",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] tateSnakeHom` right after the definition in CFT/ProfiniteCohomology/Deflation.lean",
+   "outcome": "removed: `tateSnake_seam_δ_transport` re-checks with needs_ours [] (Mathlib-only: `ShortComplex.ShortExact.δ` plus convention); module build green",
+   "evidence": "seamprobe on CFT.ProfiniteCohomology.Deflation: before (.lake/probe2.log) tateSnake_seam_δ_transport FAIL needs_ours [CFT.ProfiniteCohomology.tateSnakeHomF₀, CFT.ProfiniteCohomology.tateSnakeHom]; after both tags (.lake/probe3full.log) needs_ours []"
+  }
+ ],
+ "reason": "transparent wrapper: a `ShortComplex.SnakeInput.Hom` structure literal of named rows (`tateSnakeHomF₀`, `tateSnakeOpcyclesF₁`, `ShortComplex.Hom` literals of `tateCyclesSeamTarget`/`tateHomologySeamTarget`) whose remaining fields are proofs.",
+ "task": "port-debt-profinitecohomology-deflation-1",
+ "date": "2026-10-04",
+ "rows": [
+  "tateSnake_seam_δ_transport"
+ ]
+}

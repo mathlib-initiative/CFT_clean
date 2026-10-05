@@ -155,7 +155,9 @@ theorem coinflationRelabelCoeff_hom_apply (a : Rep.res K.subtype A) :
           ((Rep.res K.subtype A).ρ.comp (U.subgroupOf K).subtype) a :=
   rfl
 
-set_option maxRecDepth 8000 in -- deep defeq unfolding of the composite coinvariants map
+-- deep defeq unfolding of the composite coinvariants map; re-measured: fails at the default
+-- 512, passes at 600 (was 8000).
+set_option maxRecDepth 1000 in
 omit [DecidableEq G] [DecidableEq (G ⧸ U)] in
 /-- **The `K`-side coinflation coefficient-morphism identity.**  The coinvariant
 projection of the induced representation `Rep.ind K.subtype (Rep.res K.subtype A)` over `U`,
@@ -422,7 +424,8 @@ theorem coinflationIndBaseChange_normalForm_mediation :
 -- defeq to the comparison iso's codomain `(barResolution k G).complex`, so the `rw`
 -- motive typechecks only at relaxed transparency.
 set_option backward.isDefEq.respectTransparency false in
-set_option maxRecDepth 8000 in
+-- maxRecDepth re-measured: fails at the default 512, passes at 600 (was 8000).
+set_option maxRecDepth 1000 in
 /-- **Chain-level ambient-change square: `Phi_K = comparison.hom ≫ Phi_G`.**
 
 The K-side mediating chain map `coinflationRelabelNormalFormChainMap` (`Phi_K`) and
@@ -481,7 +484,6 @@ theorem coinflationRelabelNormalFormChainMap_eq_comp :
   rw [coinflationRelabelNormalFormChainMap, coinflationIndBaseChangeNormalFormChainMap, key]
   simp only [Category.assoc]
 
-set_option maxRecDepth 8000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Collapse of the K-side mediating chain map `Φ_K` to the cross-group res-based
 normal-form chain map `D`.**
@@ -657,12 +659,11 @@ theorem coinflationRelabel_normalForm_mediation :
 -- MEASURED (`#count_heartbeats in`): 424323 heartbeats -- genuine statement-size cost,
 -- not a divergent loop (stable across budgets), so a documented bump is legitimate.
 -- This is a Shapiro/coinflation defeq, not a cup degree-cast/seam pattern, so the
--- TRANSPORT-API `tateDegCast`/seam operations do not apply. Retained at the 800000
--- ceiling (rather than pared to the measured 424k) per count_heartbeats' 2^k*200000
--- guidance and to keep margin as the `simp`/Shapiro API evolves.
-set_option maxHeartbeats 800000 in
+-- TRANSPORT-API `tateDegCast`/seam operations do not apply. Re-measured after the
+-- `Rep.{u}` pin of `indUnitCoeff`: #count_heartbeats 333641; fails at 300000, passes at
+-- 350000 (was 800000).
+set_option maxHeartbeats 400000 in
 -- Heartbeat budget: measured cost and reason in the comment block above.
-set_option maxRecDepth 8000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Cross-quotient compatibility of Shapiro's `groupHomology.indIso` with
 coinflation across `QuotientGroup.mk' U : G → G ⧸ U`.**
@@ -749,10 +750,10 @@ theorem indIso_coinflation_corLayer_compat :
 -- `corLayerIndCoeff A K`; the proof is a single `exact` over the already-proven raw
 -- `indIso_coinflation_corLayer_compat`, so the ~424k proof cost is NOT re-run here — the
 -- only cost is elaborating the folded statement's `map(id)` seam once.
--- MEASURED (`#count_heartbeats in`): 311277 heartbeats -- above the 200000 default but
--- comfortably under 400000, so the standard 400000 bump (not the 800000 ceiling) suffices.
+-- MEASURED (`#count_heartbeats in`, after the `Rep.{u}` pin of `indUnitCoeff`): 218473
+-- heartbeats; fails at 210000, passes at 250000 (was 400000).
 -- Not a cup degree-cast/seam pattern, so the TRANSPORT-API operations do not apply.
-set_option maxHeartbeats 400000 in
+set_option maxHeartbeats 300000 in
 -- Heartbeat budget: measured cost and reason in the comment block above.
 /-- **Sealed-carrier form of `indIso_coinflation_corLayer_compat`.**  Identical statement,
 but the coinflation coefficient and the base-change iso are named through the sealed core
@@ -784,11 +785,11 @@ theorem indIso_coinflation_corLayer_compat_sealed :
 -- *Stating* this functor-form square with sealed carriers still forces a one-time
 -- elaboration of the `coinflationHomology(core) ≫ (functor).map(J)` seam; the proof itself
 -- is `rw [groupHomology.functor_map]; exact …_sealed`, so the raw ~424k proof is not re-run.
--- MEASURED (`#count_heartbeats in`): 620961 heartbeats -- genuinely above 400000 (the
--- functor-form seam is heavier than the map-form one at 311277), so the 800000 bump is
--- required; stable across budgets (statement-size cost, not a divergent loop).
+-- MEASURED (`#count_heartbeats in`, after the `Rep.{u}` pin of `indUnitCoeff`): 444668
+-- heartbeats -- genuinely above 400000 (fails at 400000, passes at 500000; was 800000);
+-- stable across budgets (statement-size cost, not a divergent loop).
 -- Not a cup degree-cast/seam pattern, so the TRANSPORT-API operations do not apply.
-set_option maxHeartbeats 800000 in
+set_option maxHeartbeats 600000 in
 -- Heartbeat budget: measured cost and reason in the comment block above.
 /-- **Functor-form of the sealed coinflation–Shapiro compatibility.**  The second factor is
 phrased through `(groupHomology.functor k (G ⧸ U) n).map` (matching the
@@ -866,10 +867,10 @@ theorem indIsoKSealed_eq :
 -- the `coinflationHomology(core) ≫ (functor).map(Jsealed) ≫ indIsoShapiroSealed` chain;
 -- every seam is syntactically sealed, so the induced body is never whnf-expanded and the
 -- proof discharges to `..._functorForm_sealed` by cheap wrapper deltas (Shapiro iso ↔
--- sealed iso, `indIsoShapiroSealed` ↔ raw `indIso`).  Retained at the 800000 ceiling in
--- line with the underlying functor-form compat (620961 hb).  Not a cup degree-cast/seam
--- pattern, so the TRANSPORT-API operations do not apply.
-set_option maxHeartbeats 800000 in
+-- sealed iso, `indIsoShapiroSealed` ↔ raw `indIso`).  Measured (after the `Rep.{u}` pin
+-- of `indUnitCoeff`): #count_heartbeats 438915; fails at 400000, passes at 500000 (was
+-- 800000).  Not a cup degree-cast/seam pattern, so the TRANSPORT-API operations do not apply.
+set_option maxHeartbeats 600000 in
 -- Heartbeat budget: measured cost and reason in the comment block above.
 /-- **Shapiro-carrier functor-form of the sealed coinflation–Shapiro compatibility.**
 Identical to `indIso_coinflation_corLayer_compat_functorForm_sealed`, but the
@@ -894,9 +895,10 @@ theorem indIso_coinflation_corLayer_compat_functorForm_sealed2 :
 -- Discharging to `..._sealed2` reconciles the RHS's leading `(indIsoKSealed A K n).hom`
 -- (domain named `corLayerIndCoeff A K`) with the raw `(indIso K …).hom` (domain the raw
 -- `Rep.ind …`) by one delta-unfold of the still-reducible `corLayerIndCoeff`; that whnf
--- exceeds the 200000 default, so the 800000 ceiling (matching `..._sealed2`) is required.
+-- exceeds the 200000 default.  Measured (after the `Rep.{u}` pin of `indUnitCoeff`):
+-- #count_heartbeats 435940; fails at 400000, passes at 500000 (was 800000).
 -- Not a cup degree-cast/seam pattern, so the TRANSPORT-API operations do not apply.
-set_option maxHeartbeats 800000 in
+set_option maxHeartbeats 600000 in
 -- Heartbeat budget: measured cost and reason in the comment block above.
 /-- **Shapiro-carrier functor-form sealed compat, with the RHS's leading K-level Shapiro
 `indIso` named through the sealed core.**  Identical to
@@ -952,9 +954,9 @@ theorem coinflation_functorMap_indIsoShapiro_assoc :
           ≫ (indIsoShapiroSealed A U K n).hom :=
   Category.assoc _ _ _
 
-set_option maxHeartbeats 800000 in
 -- Forming the left-grouped LHS on the sealed carriers (see the comment block above
--- `coinflation_functorMap_indIsoShapiro_assoc`) still elaborates every `≫` seam once.
+-- `coinflation_functorMap_indIsoShapiro_assoc`) elaborates every `≫` seam once; with both
+-- cores sealed this fits the default heartbeat budget.
 attribute [local irreducible] corLayerShapiroCoeff corLayerIndCoeff in
 /-- **Both-cores-sealed slide/compat seam lemma.**  With BOTH cores
 `corLayerShapiroCoeff` and `corLayerIndCoeff` sealed `local irreducible`, every carrier

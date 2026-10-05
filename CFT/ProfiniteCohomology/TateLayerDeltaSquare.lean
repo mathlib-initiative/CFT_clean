@@ -56,6 +56,9 @@ This is the covariant-on-`{V ≤ U₀}ᵒᵖ` transition map of the Tate `Ĥ¹` 
 mirroring `inflationMap` (`FiniteLayers.lean`) for ordinary cohomology. -/
 -- blueprint.tex profinite-cohom:tate-les (seam i = 0: the Ĥ¹ middle term is H¹)
 -- blueprint.tex foundations:tate-les (Ĥ¹ ≅ H¹, n = 1)
+-- `@[implicit_reducible]`: a transparent wrapper — the iso relabel
+-- `iso.hom ≫ inflationMap h 1 ≫ iso.inv` of the ordinary inflation map.
+@[implicit_reducible]
 noncomputable def tateInflationMapH1 {V U : Subgroup G} [V.Normal] [U.Normal]
     [Finite (G ⧸ U)] [Finite (G ⧸ V)] (h : V ≤ U) :
     tateCohomology (Rep.quotientToInvariants A U) (1 : ℤ) ⟶

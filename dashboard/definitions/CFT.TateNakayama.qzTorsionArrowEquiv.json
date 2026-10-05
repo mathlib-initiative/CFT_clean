@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TateNakayama.qzTorsionArrowEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `qzTorsionArrowEquiv_symm_apply_coe : ((qzTorsionArrowEquiv X hX).symm h x : QZMod.V) = h x`, proved by `rw [qzTorsionArrowEquiv]` + `simp only [LinearEquiv.symm_ofLinearMap, LinearEquiv.coe_ofLinearMap, LinearMap.coe_mk, AddHom.coe_mk, LinearMap.codRestrict_apply]`",
+   "outcome": "row hidden, captured, default-ok, needs [LinearEquiv.ofLinearMap, LinearMap.codRestrict] — both in convention.json; needs_ours []",
+   "evidence": "python3 scripts/seamprobe.py CFT.TateNakayama.Duality qzTorsionArrowEquiv_symm_apply_coe"
+  }
+ ],
+ "reason": "A `LinearEquiv.ofLinearMap` structure literal, not a wrapper; the API lemma is its interface.",
+ "task": "port-debt-tatenakayama-duality-1",
+ "date": "2026-10-04"
+}

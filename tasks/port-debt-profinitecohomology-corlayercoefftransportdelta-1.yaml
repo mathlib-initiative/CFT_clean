@@ -1,0 +1,196 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-corlayercoefftransportdelta-1
+title: 'Debt reduction: ProfiniteCohomology.CorLayerCoeffTransportDelta — 7 set_option, 3 erw: restate generator lemmas at
+  the .obj spelling, bridge the .obj/coinvariants middle-object seam'
+status: complete
+priority: default
+depends_on: []
+summary: 'CorLayerCoeffTransportDelta carries 7 core set_option (4 maxHeartbeats 800000, 1 maxRecDepth 4000, 2 respectTransparency.types=false)
+  and 3 erw (change count 1), all annotated at port-profinitecohomology-l10-1. The highest-yield honest lever is the quotientToCoinvariantsIndCorLayerIso_naturality
+  element-descent cluster: restate the three generator lemmas at the goal''s .obj-coefficient spelling so the 3 erw demote
+  to rw and the whnf-heavy `change` (line 135) becomes an honest simp/dsimp descent, which should then let the maxHeartbeats/maxRecDepth
+  bumps on that decl drop. A second group adds a rfl junction API lemma bridging `(quotientToCoinvariantsFunctor k U).obj
+  (ind …)` vs `(ind …).quotientToCoinvariants U` to clear the respectTransparency.types flag at line 184 and the two heartbeat
+  bumps that share that seam. The ShortComplex.map seam at line 454 is likely genuinely upstream; if irreducible, re-verify
+  its annotation with fresh seamcheck evidence rather than removing it. No hiding: no change-only bridges, no flag↔erw swaps,
+  no def-level markers, sigdiff rule 5 OK, change count must not rise.'
+description: |
+  # Debt reduction — CFT/ProfiniteCohomology/CorLayerCoeffTransportDelta.lean
+
+  **Module:** `CFT/ProfiniteCohomology/CorLayerCoeffTransportDelta.lean` (548 lines, read via `git show port/cft:<path>`)
+  **Task id:** `port-debt-profinitecohomology-corlayercoefftransportdelta-1`
+  **Repository:** `/home/edison/workspace/CFT_clean`; integration branch is the local ref `port/cft`.
+
+  ## Counts before
+  - **set_option (core, NOT linter.\*): 7** — 4 `maxHeartbeats 800000` (lines 95, 174, 248, 407), 1 `maxRecDepth 4000` (line 100), 2 `backward.isDefEq.respectTransparency.types false` (lines 184, 454).
+  - **erw: 3** (lines 153, 158, 165, all inside `quotientToCoinvariantsIndCorLayerIso_naturality`).
+  - **change (soft): 1** (line 135).
+  - The three `set_option linter.unusedDecidableInType false in` lines (91, 170, 403) are **out of scope** (linter.\*, kept per §12 because the `[DecidableEq …]` binders are part of the port-source statement).
+
+  **Ledger coverage (verified 2026-10-04 against `dashboard/annotations.json` on `port/cft`): PARTIAL, not complete.** Annotation keys are `<Module>::<flag>=<value>::<decl>` — **one key per flag value**. Only **5 of the 10 core sites** carry their own keyed annotation (all `task: port-profinitecohomology-l10-1`, 2026-10-03):
+    - `maxHeartbeats=800000::quotientToCoinvariantsIndCorLayerIso_naturality` (site 95) — cause `construction`;
+    - `backward.isDefEq.respectTransparency.types=false::transportTailPrefix_coeff_naturality` (site 184) — cause `upstream`;
+    - `maxHeartbeats=800000::transportTailPrefix_eq_functor_map` (site 248) — cause `upstream`;
+    - `maxHeartbeats=800000::transportTailPrefix_δ_naturality` (site 407) — cause `upstream`;
+    - `backward.isDefEq.respectTransparency.types=false::homologyMackeyCoinvariantsSide_δ_naturality_tail` (site 454) — cause `upstream`.
+
+  **Uncovered sites (no keyed annotation today — do NOT assume a refreshable entry):**
+    - site **100** (`maxRecDepth=4000` on `quotientToCoinvariantsIndCorLayerIso_naturality`): its cause is only *narrated* inside the site-95 note; `maxRecDepth=NNNN::` is a distinct keyed flag used elsewhere in the ledger, so site 100 needs its **own** key;
+    - site **174** (`maxHeartbeats=800000` on `transportTailPrefix_coeff_naturality`): **no annotation of any kind**;
+    - the **three erw sites 153/158/165**: `erw` is not a flag-keyed `set_option`, so it has **no `annotations.json` entry at all**; its cause is narrated only inside the site-95 `construction` note and tracked per-site by `sweep_erw.py`.
+
+  **Consequence (this is the second pass):** for each of the **5 covered** sites that STAYS, *refresh* its existing annotation with this task's fresh seamcheck evidence; for sites **100** and **174** (and any erw that cannot be demoted) that STAY, you must **CREATE** a new ledger-holdable annotation — there is nothing to "refresh."
+
+  ## Edison's principle (one sentence)
+  Porting is the priority; idle agents reduce `set_option`/`erw` debt on landed modules, and **reduction is removing the line with an honest proof at standard transparency — never hiding the debt**.
+
+  ## The no-hiding test (five bullets — a site is NOT reduced if any apply)
+  - The flag/`erw` was swapped for a `change`/`show`-only bridge (the dashboard counts `change` as soft debt: **the `change` count must not rise**, and here it must drop 1 → 0 if you touch line 135).
+  - An `erw` was swapped for a transparency flag, or a flag for an `erw`.
+  - A marker was moved onto a definition (def-level markers are §P3 debt), or a file-level option / `sorry` was introduced.
+  - A `simp`/`unfold` of one of our own `def`s now makes seamcheck report a hidden `ours` seam.
+  - Any statement or hypothesis changed (`scripts/port_gate_check.py sigdiff port/cft` on the module must print `rule 5 OK`).
+
+  A `maxHeartbeats`/`maxRecDepth` bump is reduced only by a **genuinely cheaper proof** (measured), not by lowering the number cosmetically.
+
+  ## Inventory
+
+  | # | Line | Declaration | Kind | Why the proof needs it | Honest approach |
+  |---|------|-------------|------|------------------------|-----------------|
+  | 1 | 95 | `quotientToCoinvariantsIndCorLayerIso_naturality` | maxHeartbeats 800000 | Element descent through the 8-fold `Iso.trans` base-change iso; repeated `Rep.ind`/`IndV` carrier whnf driven by the 3 erw + the change below. Fails at 200000. | Resource bound; remeasure/lower after Group A demotes the erw and removes the change. Refresh its existing `construction` annotation if it stays. |
+  | 2 | 100 | `quotientToCoinvariantsIndCorLayerIso_naturality` | maxRecDepth 4000 | The line-135 `change` whnfs two coefficient functors on the enormous induced-then-coinvariants object past depth 512. | Remove the `change` (Group A) via honest simp/dsimp descent, then remeasure/remove. **If it survives, CREATE a new `maxRecDepth=4000` keyed annotation — none exists today.** |
+  | 3 | 153 | `quotientToCoinvariantsIndCorLayerIso_naturality` | erw | `quotientToCoinvariantsFunctor_hom_mk` (module line 65) is stated at the `Coinvariants.mk (A.ρ.comp S.subtype)` spelling; goal carries the coefficient in `.obj (ind …)` form; plain rw misses. | Restate at the `.obj` spelling (`_hom_mk'` / @[simp] junction), plain rw. |
+  | 4 | 158 | `quotientToCoinvariantsIndCorLayerIso_naturality` | erw | After `indMap_mk` the coefficient is `.obj` form; `quotientToCoinvariantsIndCorLayerIso_hom_mk` matches only up to defeq; plain rw hits the RHS occurrence. | Restate `_hom_mk` at the `.obj` coefficient spelling / sequence rw to the unique LHS match. |
+  | 5 | 165 | `quotientToCoinvariantsIndCorLayerIso_naturality` | erw | `_hom_mk` leaves the inner coefficient as `corLayerCoinvCoeff X`; `Rep.indMap_mk` (IndComp.lean:121) matches only by definition; rw "did not find". | Restate a local `indMap_mk` at the `corLayerCoinvCoeff` spelling / @[simp] junction. |
+  | 6 | 174 | `transportTailPrefix_coeff_naturality` | maxHeartbeats 800000 | `Functor.map_comp`/`congr 1` force `indUnitCoeff`/`ind`/`res` defeqs over induced-coinvariants objects; shares the `.obj`/`.quotientToCoinvariants` wall. Fails at 200000. | Remeasure after Group B's junction; if irreducible keep as `upstream` and **CREATE** a new annotation (none exists today — this site is unannotated). |
+  | 7 | 184 | `transportTailPrefix_coeff_naturality` | respectTransparency.types=false | BUMP A.1: middle object `(quotientToCoinvariantsFunctor k U).obj (ind …)` vs `(ind …).quotientToCoinvariants U`; `rw [Category.assoc]` motive type-correct only at default transparency. | **Group B**: rfl junction API lemma bridging the two spellings; normalize before `rw [Category.assoc]`; drop the flag. |
+  | 8 | 248 | `transportTailPrefix_eq_functor_map` | maxHeartbeats 800000 | `Functor.map_comp` collapse across the same `.obj`/`.quotientToCoinvariants` middle-object mismatch. Fails at 200000. | Group B junction should let `(Functor.map_comp _ _ _).symm` fire cheaply; remeasure/lower. Refresh its existing `upstream` annotation if it stays. |
+  | 9 | 407 | `transportTailPrefix_δ_naturality` | maxHeartbeats 800000 | `groupHomology_map_id_δ_naturality` assembly over induced/coinvariants objects. Fails at 200000. | Depends on site 248; remeasure after Group B, else keep its existing `upstream` annotation refreshed. |
+  | 10 | 454 | `homologyMackeyCoinvariantsSide_δ_naturality_tail` | respectTransparency.types=false | Term-mode tiling ill-typed at `.implicit`: `transportTailPrefix` codomain `corLayerShapiroCoeff` vs `groupHomology.δ hInd` domain `(corLayerCoinvIndShortComplex T U K).X₃` (Mathlib `ShortComplex.map` projection). | **Group C**: try a @[simp] junction via `corLayerShapiroCoeff_def`; else keep + refresh its existing `upstream` annotation. |
+
+  ### Existing ledger (cite, do not re-spend budget)
+  - **Annotations present on this module (5 keys, all `task: port-profinitecohomology-l10-1`, 2026-10-03):**
+    - site 184 (`respectTransparency.types=false::transportTailPrefix_coeff_naturality`) `upstream` — needs `Representation.ind`, `Representation.Coinvariants.map`, `Rep.quotientToCoinvariantsFunctor`, `Rep.indMap`;
+    - site 95 (`maxHeartbeats=800000::quotientToCoinvariantsIndCorLayerIso_naturality`) `construction` — needs `quotientToCoinvariantsIndCorLayerIso`, `quotientToCoinvariantsIndIso`, `Rep.indComp`, `Rep.indFunctorCompIso` (all `api-lemma` verdicts; the note itself records the module compiles with all four `attribute [local irreducible]`, so a reviewer may downgrade the cause to a pure resource bound);
+    - site 248 (`maxHeartbeats=800000::transportTailPrefix_eq_functor_map`) `upstream` — needs `groupHomology.functor`, `Rep.quotientToCoinvariantsFunctor`;
+    - site 407 (`maxHeartbeats=800000::transportTailPrefix_δ_naturality`) `upstream`;
+    - site 454 (`respectTransparency.types=false::homologyMackeyCoinvariantsSide_δ_naturality_tail`) `upstream` — needs `groupHomologyIso`, `groupHomology.indIso`, `CategoryTheory.ShortComplex.map`.
+  - **No annotation exists for:** site 100 (`maxRecDepth=4000`, narrated only in the site-95 note), site 174 (`maxHeartbeats=800000` on `transportTailPrefix_coeff_naturality`, unannotated), and the three erw sites 153/158/165 (erw is not flag-keyed). Any of these that STAYS must have an annotation **created** this task.
+  - Verdicts (`dashboard/definitions/`, files named `CFT.ProfiniteCohomology.<def>.json`): `indUnitCoeff` **tagged**, `corLayerShapiroCoeff` **tagged** (has `corLayerShapiroCoeff_def`, CoinvariantsIndCorLayer.lean:263), `corLayerCoinvShortComplex` **tagged**, `corLayerCoinvIndShortComplex` **tagged**, `corLayerCoinvCompatIso` **tagged**, `corLayerCoinvCoeff` **tagged**, `quotientToCoinvariantsIndCorLayerIso` / `quotientToCoinvariantsIndIso` **api-lemma**.
+  - `Rep.quotientToCoinvariantsFunctor` (Mathlib `Coinvariants.lean:442`, a `def`) and `Rep.quotientToCoinvariants` (Mathlib `Coinvariants.lean:321`, an `abbrev`) are **Mathlib** (no CFT `def`, confirmed). So Group B's fix is an **API lemma in our file**, never a tag on a Mathlib def.
+
+  ## Grouped plan (ordered by expected yield)
+
+  ### Group A — `quotientToCoinvariantsIndCorLayerIso_naturality` element-descent cluster — sites 95, 100, 153, 158, 165 (+ change 135). Highest yield.
+  The `.obj (ind …)` / `Coinvariants`-coefficient spelling gap in the generator formulas forces 3 `erw` and a whnf-heavy `change`, which in turn force the `maxHeartbeats`/`maxRecDepth` bumps on this one declaration. Restate the three generator lemmas at the goal's `.obj`-coefficient spelling (rfl / `@[simp]` junctions) so the erw demote to plain rw, and replace the line-135 `change` with an honest `simp only`/`dsimp only` descent on those lemmas (NOT a show-only bridge; change count 1 → 0). Then remeasure and binary-search `maxHeartbeats` (95) and `maxRecDepth` (100) down to the smallest the build insists on, or remove. Target: 3 erw removed, change 1→0, both resource bumps on this decl reduced or cleared. If either bump survives, refresh site 95's `construction` annotation and **create** a new keyed annotation for site 100 (`maxRecDepth=4000`).
+
+  ### Group B — `.obj (ind …)` vs `.quotientToCoinvariants` middle-object clash — sites 184, 248, 174.
+  One rfl junction API lemma in our file (bridging `(Rep.quotientToCoinvariantsFunctor k U).obj A = A.quotientToCoinvariants U`; confirm the Mathlib spelling first) clears a `respectTransparency.types` flag (184) and relieves two `maxHeartbeats` bumps (248, 174) that share this seam. Normalize the middle object with the junction before `rw [Category.assoc]` / the `Functor.map_comp` collapse. Drop the flag at 184; remeasure/lower 248 and 174. If the base-change wall is irreducible after normalization, keep those two heartbeats as `upstream`: **refresh** site 248's existing annotation, and **create** a new `upstream` annotation for site 174 (it has none today). Target: 1 respectTransparency.types removed, up to 2 heartbeats reduced.
+
+  ### Group C — ShortComplex.map seam + dependent heartbeat — sites 454, 407. Lowest yield / verify.
+  Try a `@[simp]` junction reconciling `corLayerShapiroCoeff` (`corLayerShapiroCoeff_def`) with the Mathlib `(corLayerCoinvIndShortComplex T U K).X₃ = ShortComplex.map` projection so the three-square term-mode tiling type-checks at `instances` transparency without the flag (454). Re-measure 407 after Group B. If the residue is the genuine Mathlib `ShortComplex.map` seam (as the recorded seamcheck shows), leave the flag/heartbeat and **refresh their existing `upstream` annotations with fresh evidence** (hidden ours 0).
+
+  ## Procedure
+  1. Read TechDebt Part I **§8** (Defeq & transparency — the `respectTransparency` recipe, the `Subsingleton.elim`/instance bridges, line ~928), **§10** (erw removal recipe: restate source lemma at the goal's spelling → `show` → `@[simp]` seam lemma → `@[implicit_reducible]` → only then a flag; and the `sweep_erw.py` workflow, line ~1616), **§13** (proof golf, line ~1829), on `port/cft` via `git show port/cft:TechDebt.md`. Also read **§F40** (the policy you implement, line ~5778).
+  2. Work **group by group**, A then B then C (highest yield first).
+  3. After each group: `lake build CFT.ProfiniteCohomology.CorLayerCoeffTransportDelta`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.CorLayerCoeffTransportDelta` and read both the **hidden** and **declared** sets (hidden `ours` must stay 0; declared count should drop by the markers removed).
+  4. For every definition you tag or give an API lemma, write **one verdict file** under `dashboard/definitions/` named `CFT.ProfiniteCohomology.<def>.json`, with `task: port-debt-profinitecohomology-corlayercoefftransportdelta-1`, the `fix`/`outcome`/`evidence` tried, and a `reason`.
+  5. `sweep_erw.py run --files CFT/ProfiniteCohomology/CorLayerCoeffTransportDelta.lean` is allowed **only AFTER** the restated generator lemmas / tags are in, to demote what they freed; read its per-site verdict (it gates verdicts inside `def` bodies).
+  6. For any site that **stays**, it must end with a reason the ledger can hold: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions have verdicts. **Refresh** the 5 existing annotations (sites 95/184/248/407/454) with this task's fresh seamcheck evidence; **CREATE** new keyed annotations for any uncovered site that stays — site 100 (`maxRecDepth=4000::quotientToCoinvariantsIndCorLayerIso_naturality`), site 174 (`maxHeartbeats=800000::transportTailPrefix_coeff_naturality`), and any erw (153/158/165) that cannot be demoted (per `sweep_erw.py`'s per-site ledger).
+  7. Re-check `change` count (`grep -c` the tactic, excluding comments) has not risen, and run `python3 dashboard/generate.py` / the three `grep -c` patterns for the before/after numbers.
+
+  ## Exit criteria
+  - Module green: `lake build CFT.ProfiniteCohomology.CorLayerCoeffTransportDelta`.
+  - **GATE PASS**: `scripts/port_gate_check.py` clean against the slab base; `sigdiff port/cft` on the module prints **`rule 5 OK`** (no statement/hypothesis change).
+  - **hidden ours = 0** (seamcheck, before and after).
+  - `set_option` and `erw` counts **strictly lower**, OR every remaining site annotated with a cause the ledger can hold (upstream naming the Mathlib decl, or construction with verdicts) — refreshing the 5 existing annotations and creating annotations for sites 100/174/erw where they stay.
+  - **`change` count not higher** (and 1→0 if line 135 is touched).
+  - Notes record **before/after counts** and a **per-site outcome table** (removed / reduced-with-measured-bound / kept-with-refreshed-annotation / kept-with-new-annotation).
+  - A **Lessons:** block of 1–5 bullets.
+
+  ## If a session runs out of budget (PORT_STANDARD §3: ≤ 25 tool calls per definition)
+  Commit the **green** work only (never a red tree), leave the task status **open**, and write `notes:` capturing: which group(s) landed, the current `set_option`/`erw`/`change` counts, the seamcheck hidden/declared sets, and the next concrete step (which restated lemma or junction was in progress and what failed). Do not leave a half-applied `sweep_erw.py` run or a lowered bound that was not remeasured to green.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/CorLayerCoeffTransportDelta.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 7, "erw": 3, "change": 1, "respectTransparency": 2, "heartbeats_or_recdepth": 5}.
+
+  2026-10-04 (worker, this task). Root cause found for 5 of the 7 core options: the spare-universe trap
+  (TechDebt.md Part I §8). `indUnitCoeff` elaborated as `indUnitCoeff.{u_1,u_2} : (A : Rep.{max u_2 u_1} k G) → …`
+  and `corLayerCoinvIndShortComplex` at `T : ShortComplex (Rep.{max u_1 u_2} k G)`, so every statement here at
+  `Rep.{u}` left `max u ?v =?= u` postponed (isDefEq cache off): the bare statements of
+  `transportTailPrefix_eq_functor_map` / `_coeff_naturality` / `_δ_naturality` timed out at 200000 before any
+  proof ran (diagnostics: `Rep.res`/`resFunctor`/`hV1` unfolded ~1e5 times; `indUnitCoeff.{u,u}` made the
+  composite elaborate under 30000). Fix at the definitions, per declaration (`omit A K [Finite K] in variable
+  (A : Rep.{u} k G) (K : Subgroup G) in` in TransportTailNormalForm.lean; `omit T V [V.Normal] L in variable
+  (T : ShortComplex (Rep.{u} k G)) … in` in CorLayerCoinvShortComplex.lean). Statement text unchanged
+  (sigdiff rule 5 OK); the only consumers are at `Rep.{u}` (full build green, no downstream edit needed). Module
+  compile time ~68 s -> ~15 s.
+
+  Counts (core set_option / erw / change): before 7 / 3 / 1, after 3 / 3 / 1. Of the 4 removed set_option
+  lines, 1 is a genuine reduction (site 174, its row is declared via the 184 flag) and 3 are RELOCATED, not
+  reduced (sites 248, 407, 454: the line is gone but the `.implicit` seam remains on Mathlib-only constants and
+  now carries an `upstream::<decl>` annotation).
+
+  Per-site outcome:
+  | site | decl | before | outcome |
+  | 95  | quotientToCoinvariantsIndCorLayerIso_naturality | maxHeartbeats 800000 | reduced to 300000 (measured: fails 200000, passes 220000); annotation re-keyed `maxHeartbeats=300000::…`, refreshed |
+  | 100 | same | maxRecDepth 4000 | reduced to 1000 (measured: fails 512, passes 600); NEW annotation `maxRecDepth=1000::…` |
+  | 153/158/165 | same | erw ×3 | kept: sweep_erw.py 0/3 demotable; NEW annotation `erw::…` |
+  | 135 | same | change | kept (count unchanged 1); NEW annotation `change::…` |
+  | 174 | transportTailPrefix_coeff_naturality | maxHeartbeats 800000 | REMOVED (universe pin) |
+  | 184 | same | respectTransparency.types false | kept: statement composite ill-typed at .implicit (Mathlib `quotientToCoinvariantsFunctor.obj`); annotation refreshed |
+  | 248 | transportTailPrefix_eq_functor_map | maxHeartbeats 800000 | heartbeat REMOVED (universe pin); seam RELOCATED to `upstream::transportTailPrefix_eq_functor_map` annotation (row still fails .implicit, Mathlib-only) |
+  | 407 | transportTailPrefix_δ_naturality | maxHeartbeats 800000 | heartbeat REMOVED (universe pin); seam RELOCATED to `upstream::transportTailPrefix_δ_naturality` annotation (row still fails .implicit, Mathlib-only) |
+  | 454 | homologyMackeyCoinvariantsSide_δ_naturality_tail | respectTransparency.types false | flag REMOVED but RELOCATED (row still fails .implicit on Mathlib-only `ShortComplex.map`): `upstream::…` annotation |
+  Seamcheck (.lake/seams.json, 3 modules): hidden ours 0; CorLayerCoeffTransportDelta 10 checked, 2 ok, 8 fail
+  (2 declared, 6 hidden, all hidden upstream-only).
+  Dead ends: (a) Group A junction lemmas — a pointwise ext lemma stated at the `.obj` spelling works, but
+  `rw` of a composite generator lemma `(F.map ψ ≫ θ).hom (mk x) = θ.hom (mk (ψ.hom x))` finds no occurrence
+  (goal middle object `(indFunctor).obj ((resFunctor).obj Y)`, not unfolded at instances transparency); the
+  statement composites are themselves ill-typed at .implicit, so every such lemma relocates rather than removes
+  the seam. (b) Group C `rw [reassoc_of% sqTP]` now fires, the next rewrite still fails (`ShortComplex.map`).
+  Next step if anyone returns: the remaining seams all need Mathlib `Rep.quotientToCoinvariantsFunctor` to be
+  `@[implicit_reducible]` (or `simps obj`) — an upstream change, not a CFT one.
+
+  2026-10-04 review round 1 (request_changes, criterion 2). The three NEW annotations `change::`, `erw::`,
+  `maxRecDepth=1000::quotientToCoinvariantsIndCorLayerIso_naturality` were relabelled `upstream` -> `construction`
+  with needs = the row's needs_ours (quotientToCoinvariantsIndCorLayerIso, quotientToCoinvariantsIndIso,
+  Rep.indComp, Rep.indFunctorCompIso; all four have `api-lemma` verdicts, cited not re-spent). The Mathlib
+  `quotientToCoinvariantsFunctor` gap stays in the notes as why those API lemmas cannot close the seam. JSON only,
+  no Lean change. Follow-up filed: port-debt-profinitecohomology-corlayercoefftransportdelta-1-1 (re-measure
+  bumps in the other indUnitCoeff / corLayerCoinvIndShortComplex consumers after the universe pin).
+
+  2026-10-04 review round 2 (request_changes, criterion 2). The deletion of the annotations
+  `maxHeartbeats=800000::transportTailPrefix_eq_functor_map` / `…::transportTailPrefix_δ_naturality` violated
+  PORT_STANDARD §3 rule 6: .lake/port-seams.json still finds both seams (line 256: hidden, captured, default-ok,
+  needs_ours [], ARG mismatch `(ind …).quotientToCoinvariants U` vs `(quotientToCoinvariantsFunctor k U).obj …`;
+  line 417: hidden, DEFAULT-FAIL, needs_ours [], blockours HB-TIMEOUT). Added
+  `upstream::transportTailPrefix_eq_functor_map` (needs Rep.quotientToCoinvariantsFunctor, groupHomology.functor)
+  and `upstream::transportTailPrefix_δ_naturality` (needs Rep.quotientToCoinvariantsFunctor, Representation.ind,
+  Representation.Coinvariants.map, groupHomology.functor); per-site table now reports 248/407 as RELOCATED.
+  JSON and notes only, no Lean change.
+
+  Lessons:
+  - Next time a statement (not a proof) needs a heartbeat bump, run `#check @<each CFT def in it>` under
+    `set_option pp.universes true` first: a `Rep.{max u_2 u_1}` binder is the spare-universe trap of
+    TechDebt.md Part I §8, and pinning it at the definition removed three 800000 bumps here at once.
+  - Next time, isolate statement cost with a `noncomputable def D := <the composite>` under a low
+    `maxHeartbeats` (30000) and retry with `name.{u,u}` pins — a pass with the pin proves the cause in 2 compiles.
+  - Watch for `omit A in variable (A : Rep.{u} k G) in` reordering the explicit arguments (A moves after later
+    section variables): omit and re-declare every variable from A through the last one the def uses
+    (`omit A K [Finite K] in variable (A …) (K …) in`).
+  - Next time, re-measure the remaining bumps after any universe/definition fix before spending the budget on
+    proof restructures: here the maxRecDepth/heartbeat bounds fell 4–7× from the pin alone.
+  - Next time, drive every annotation decision from the row in .lake/port-seams.json: `cause` comes from the row's
+    needs_ours (any CFT definition -> `construction`, even when the blocker is a Mathlib def), and a removed marker
+    whose row still fails (any status, incl. DEFAULT-FAIL / blockours HB-TIMEOUT) keeps an annotation, re-keyed
+    `<Module>::upstream::<decl>` and reported RELOCATED (PORT_STANDARD §3 rule 6) — never deleted.
+  harvested: port-slab-14-finalize

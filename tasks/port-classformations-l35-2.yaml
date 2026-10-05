@@ -75,3 +75,4 @@ notes: |
     notation `A.quotientToInvariants U`): sigdiff compares text after substitution, so the dot form fails rule 5.
   - next time, drop the section binder and every `omit` at once when the unusedSectionVars cascade reaches all
     theorems (TechDebt.md §12 already says so): adding `omit` on every docstring first made the cascade one build.
+  harvested: port-slab-14-finalize

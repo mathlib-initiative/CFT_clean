@@ -21,7 +21,7 @@ cycle-free consumers can reuse them without transitively importing
 * `corLayerCoeffHomologyTransport_δ_naturality` — the coefficient-transport
   (compat-pair relabel `⋙` coeffNorm) δ-square;
 * `corLayerCoinvIndIso_δ_naturality` — the Shapiro (`groupHomology.indIso`)
-  δ-square (carries a justified `maxHeartbeats 800000`, preserved verbatim);
+  δ-square;
 * `transportTailPrefix_δ_naturality` — the transport-prefix δ-square;
 * `homologyMackeyCoinvariantsSide_δ_naturality_tail` — the assembled coinvariants
   Mackey-side tail δ-square (proof deferred to child
@@ -92,15 +92,15 @@ set_option linter.unusedDecidableInType false in
 -- Kept suppression (TechDebt.md Part I §12): the `[DecidableEq G] [DecidableEq (G ⧸ U)]` binders
 -- are part of the `port-source` statement (the proof uses `classical`); dropping them is a
 -- statement change the textual sigdiff rejects, so they stay and are listed for Edison.
-set_option maxHeartbeats 800000 in
--- maxHeartbeats bump: the element-descent reductions (`erw` bridging the `obj`/`Coinvariants`
--- motive gap, then `indMap_mk` on the induced generators) force repeated `Rep.ind`/`IndV`
--- carrier defeqs that the transport API cannot lighten for this base-change coefficient
--- (measured: fails at the default 200000).
-set_option maxRecDepth 4000 in
--- maxRecDepth bump: the `show` normal-form defeq below compares two coefficient functors
--- applied to the enormous induced-then-coinvariants object; the `whnf`/`isDefEq` recursion
--- exceeds the default 512 depth (not a loop — the composition is definitional).
+set_option maxHeartbeats 300000 in
+-- maxHeartbeats bump: the `change` below and the element-descent `erw`s (bridging the Mathlib
+-- `quotientToCoinvariantsFunctor.obj`/`Coinvariants` gap, then `indMap_mk` on the induced
+-- generators) unfold `Rep.ind`/`IndV` carriers at default transparency.  Measured after the
+-- `indUnitCoeff`/`corLayerCoinvIndShortComplex` universe pins: fails at 200000, passes at 220000.
+set_option maxRecDepth 1000 in
+-- maxRecDepth bump: the `change` below compares the two composites applied to the
+-- induced-then-coinvariants generator; the `isDefEq` recursion exceeds the default 512
+-- (measured: passes at 600; not a loop — the composition is definitional).
 omit [Finite G] [Finite U] [Finite K] in
 /-- **Rep-level naturality of the cross-quotient base-change iso
 `quotientToCoinvariantsIndCorLayerIso`.**  For a morphism `f : X ⟶ Y` of
@@ -171,13 +171,6 @@ set_option linter.unusedDecidableInType false in
 -- Kept suppression (TechDebt.md Part I §12): the `[DecidableEq G] [DecidableEq (G ⧸ U)]` binders
 -- are part of the `port-source` statement (the proof uses `classical`); dropping them is a
 -- statement change the textual sigdiff rejects, so they stay and are listed for Edison.
-set_option maxHeartbeats 800000 in
--- maxHeartbeats bump: the `rw [Functor.map_comp]` and `congr 1` steps still force
--- `indUnitCoeff`/`ind`/`res` carrier defeqs over the induced-coinvariants objects that are
--- genuinely heavy (same base-change wall the sibling
--- `quotientToCoinvariantsIndCorLayerIso_naturality` needed 800000 for); the keyed-`rw`
--- route keeps them bounded (passes at 800000) but the transport API does not lighten this
--- base-change coefficient junction.
 -- BUMP (A.1): the goal's middle object is `(quotientToCoinvariantsFunctor k U).obj (ind …)` while
 -- `quotientToCoinvariantsIndCorLayerIso` is typed at `(ind …).quotientToCoinvariants U`; the
 -- `rw [Category.assoc]` motive is only type-correct at `default` transparency.
@@ -207,6 +200,9 @@ theorem transportTailPrefix_coeff_naturality
   -- blow-up but then breaks module-instance synthesis / the theorem's own statement type),
   -- and a whole-goal `rw [hB]` builds a motive over those objects that is ill-typed at
   -- `instances` transparency.
+  -- (Most of that cost was the spare carrier universe of `indUnitCoeff`, since pinned to
+  -- `Rep.{u}`: the theorem no longer needs a heartbeat bump.  The flag above stays — the
+  -- statement's composite is itself ill-typed at `.implicit`, see its comment.)
   classical
   -- Keyed-`rw` route (no `whnf` blow-up: every step is a syntactic rewrite / structural
   -- `congr`, never a fresh `have`/`exact` defeq over the induced-coinvariants carrier).
@@ -245,10 +241,6 @@ theorem groupHomology_map_id_δ_naturality {H : Type u} [Group H]
       = groupHomology.map (MonoidHom.id H) φ₃ i ≫ groupHomology.δ hS' i j hij :=
   groupHomology_map_δ_naturality (MonoidHom.id H) hS hS' φ₁ φ₂ φ₃ hf hg i j hij
 
-set_option maxHeartbeats 800000 in
--- The `Functor.map_comp` collapse `whnf`s the `quotientToCoinvariantsFunctor.obj`
--- vs `quotientToCoinvariants` middle-object junction over the induced module; a
--- base-change seam, so the transport API does not package it (green at 800000).
 omit [Finite U] [Finite K] in
 /-- **`transportTailPrefix` as a single endofunctor image.**  Collapse the two
 `groupHomology.functor.map` factors of `transportTailPrefix` into the endofunctor
@@ -404,10 +396,6 @@ set_option linter.unusedDecidableInType false in
 -- Kept suppression (TechDebt.md Part I §12): the `[DecidableEq G] [DecidableEq (G ⧸ U)]` binders
 -- are part of the `port-source` statement (the proof uses `classical`); dropping them is a
 -- statement change the textual sigdiff rejects, so they stay and are listed for Edison.
-set_option maxHeartbeats 800000 in
--- The `groupHomology_map_δ_naturality` assembly `whnf`s `transportTailPrefix` /
--- `δ hInd` over the large induced/coinvariants coefficient objects (base-change
--- seam, not a degree-cast/shift junction, so the transport API does not package it).
 omit [Finite U] [Finite K] in
 /-- **Per-factor δ-square of the coinvariants transport prefix `transportTailPrefix`**
 (square `sqTP` of the coinvariants Mackey-side tail assembly).
@@ -448,10 +436,6 @@ theorem transportTailPrefix_δ_naturality
     (transportTailPrefix_coeff_naturality U K T.f)
     (transportTailPrefix_coeff_naturality U K T.g) i j hij
 
--- BUMP (A.1): the statement composes `transportTailPrefix` (codomain the sealed
--- `corLayerShapiroCoeff`) with `indIso` (domain `Rep.ind … (corLayerCoinvCoeff …)`), a seam that
--- `simp only [Category.assoc]` can no longer cross at `implicit` transparency.
-set_option backward.isDefEq.respectTransparency.types false in
 omit [Finite U] in
 /-- **Residual δ-square of the coinvariants Mackey side** after peeling the
 leading `coinflationHomology` factor.  States that `groupHomology.δ` intertwines
@@ -491,6 +475,10 @@ theorem homologyMackeyCoinvariantsSide_δ_naturality_tail
   -- lives on `(corLayerCoinvIndShortComplex T U K).X₃`, a Mathlib `ShortComplex.map`
   -- projection, against `transportTailPrefix`'s `corLayerShapiroCoeff` codomain.  So no
   -- `rw`-based pasting lemma applies; the residue is upstream.  Not circular.
+  -- Re-tried after the `corLayerCoinvIndShortComplex` universe pin (which let this proof drop
+  -- its `respectTransparency.types` flag): `rw [reassoc_of% sqTP]` now fires, but the next
+  -- rewrite fails on `transportTailPrefix T.X₃ U K i ≫ groupHomology.δ hInd i j hij`, ill-typed
+  -- at `.implicit` for the same `ShortComplex.map` reason.  Term mode stays.
   -- Match the statement's ambient instances (`Classical.decEq`/`Fintype.ofFinite`)
   -- exactly, so the three per-factor δ-squares invoked below use the *same*
   -- instance terms as the goal's `groupHomology.δ`/`indIso` occurrences.

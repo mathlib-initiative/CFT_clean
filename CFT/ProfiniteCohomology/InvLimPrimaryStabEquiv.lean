@@ -370,8 +370,12 @@ theorem evalPrimaryHom_bijective (A : Rep.{0} ℤ G) [Module.Finite ℤ A] (hd :
 /-- **Deliverables 2 + 3 — the stabilisation `AddEquiv`.** For a stabilising layer
 `U₁` (`p ∤ [U₁ : V]` for all `V ≤ U₁`), evaluation `g ↦ g U₁` is an additive
 equivalence `invLimPrimary (normFiltration A) p ≃+ (A^G / B_{U₁})(p)`.
+
+`@[implicit_reducible]`: a transparent wrapper — `AddEquiv.ofBijective` of the known
+`evalPrimaryHom`, the bijectivity being a `Prop` argument.
 -- blueprint.tex profinite-cohom:topology (ii)
 -- (invLimPrimary stabilises to the finite layer U₁) -/
+@[implicit_reducible]
 noncomputable def invLimPrimaryStabEquiv (A : Rep.{0} ℤ G) [Module.Finite ℤ A]
     (hd : IsDiscrete A) (p : ℕ) [Fact p.Prime] (U₁ : OpenNormalSubgroup G)
     (hU₁ : ∀ V : OpenNormalSubgroup G, (V : Subgroup G) ≤ (U₁ : Subgroup G) →

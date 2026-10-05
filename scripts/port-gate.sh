@@ -64,8 +64,15 @@ SEAM_CACHE="${PORT_GATE_SEAM_CACHE:-}"; if [[ -z "$SEAM_CACHE" ]]; then if [[ -n
 # recorded set holds no `ours` constant need not be minimised (`--upstream superset`: same `needs_ours`, same
 # `captured`, by construction; measured identical on the 14-module equivalence sample). Superset runs are never
 # cached, so a run that may use the cache (worker session) keeps the cacheable full minimisation.
-# PORT_GATE_SEAM_UPSTREAM overrides (`min` or `superset`).
-SEAM_UPSTREAM="${PORT_GATE_SEAM_UPSTREAM:-}"; if [[ -z "$SEAM_UPSTREAM" ]]; then if [[ "$SEAM_CACHE" == none ]]; then SEAM_UPSTREAM=superset; else SEAM_UPSTREAM=min; fi; fi
+# PORT_GATE_SEAM_UPSTREAM overrides (`min`, `superset`, or `superset-ours`).
+# Gate-speed #2 (2026-10-04): the cache=none path (orchestrator / pre-merge / staging — the serialization
+# bottleneck) defaults to `superset-ours`, which replaces each ours-bearing row's leave-one-out gallop with one
+# block-all-ours-opaque check. Safe by construction: block-all-ours passing IS "no ours def is load-bearing", and
+# if `min` finds def D load-bearing then all-ours-opaque (⊇ {D}) also fails — so `superset-ours` FAILs whenever
+# `min` FAILs and can never hide a seam `min` catches (worst case: a stricter, loud spurious FAIL). Timeout counts
+# as fail. Workers (cache=auto) stay on `min` to keep the cacheable full minimisation. Revert: set this line back
+# to `superset`, or pin `PORT_GATE_SEAM_UPSTREAM=superset`.
+SEAM_UPSTREAM="${PORT_GATE_SEAM_UPSTREAM:-}"; if [[ -z "$SEAM_UPSTREAM" ]]; then if [[ "$SEAM_CACHE" == none ]]; then SEAM_UPSTREAM=superset-ours; else SEAM_UPSTREAM=min; fi; fi
 # HB re-check (task port-slab-11-finalize-1): a theorem whose strict check runs out of the 400000-unit budget is an
 # `hb-timeout` row -- neither a pass nor a seam; 2 of slab 11's 8 were hidden `ours` seams. The gate re-checks each once at
 # 40M units: a pass is OK, a failure is an ordinary FAIL row (judged by rule 2), a second timeout is listed by name. Measured
@@ -83,6 +90,19 @@ SEAM_HB="${PORT_GATE_HB_RECHECK:-40000000}"
 # (run side by side): its 10 rows cost 363 s of Lean time (2-97 s each), absorbed by FunctorialTate's 4 slices; all OK.
 # The pre-fix FunctorialTate (2b9f88602^, compiled as CFT.Scratch.X; --slice-threshold 12 --slice-size 12, --jobs 8):
 # 394 s wall, 7 rows (255 s), the two slab-12 seams FAIL (tateZeroPi_tateCup_zero_zero, tateCup_conj_general).
+# Since task port-slab-13-finalize-1 the check also runs on an uncaptured row whose `.default` recording ran out of
+# heartbeats (`default-hb=1`: its trace is a prefix, so an empty `ours` part proves nothing). Measured 2026-10-03, gate
+# settings, run side by side: ProfiniteCohomology.TateLES (46 theorems, 1 slice, 3 such rows) 536 s wall with the check
+# off, 3023 s with it on (exact₁ OK 647 s, exact₃ OK 632 s, exact₂ HB-TIMEOUT 1221 s, run serially in the one slice --
+# within 600 s of the 3600 s module timeout); the pre-fix TateLES (f367ec199^, as CFT.Scratch.TateLESPre): 3016 s, the
+# slab-13 seam reported (tateProfiniteLES_exact₁ FAIL 640 s, gate FAIL); ClassFormations.TateLESAMiddleLimitCompact:
+# 1290 s, unTateMiddleContα HB-TIMEOUT 1232 s (selected already: its trace names `ours`). Follow-up on the wall cost:
+# task port-slab-13-finalize-1-1: seamcheck now defers each selected row's check to a check-only Lean process of its own
+# (started as soon as the slice writes the row, sharing the --jobs slots), so the checks run in parallel with the slice and
+# with each other. Measured 2026-10-03, gate settings, run side by side: TateLES 2980 s wall before -> 1541 s after (the
+# 1185 s exact₂ HB-TIMEOUT check is now the critical path; rows, statuses and JSON identical apart from timings and the
+# HB-TIMEOUT error's location text); ProfiniteCup.LayerCorProjection 352 s -> 354 s (1 deferred check, 2 s);
+# TateLESAMiddleLimitCompact 18 s -> 18 s (no selected row since port-slab-13-followup-1 decided unTateMiddleContα).
 # PORT_GATE_UNCAPTURED_CHECK overrides the budget (0 = off).
 SEAM_BO="${PORT_GATE_UNCAPTURED_CHECK:-1000000}"
 python3 dashboard/tools/seamcheck.py --repo . --jobs "${PORT_GATE_JOBS:-6}" --timeout "${PORT_GATE_SEAM_TIMEOUT:-3600}" --cache "$SEAM_CACHE" --upstream "$SEAM_UPSTREAM" --hb-recheck-units "$SEAM_HB" --uncaptured-ours-check-units "$SEAM_BO" --out .lake/port-seams.json "${MODS[@]}" >/dev/null 2>.lake/port-seams.log \

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.contShiftUpFiniteShiftLeftNatIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `contShiftUpFiniteShiftLeftNatIso_hom_app` (rfl) added after the definition in ContinuousInfResShiftLayerLeftMatch.lean; the consumer `contShiftUpInflationIntertwine` rewrites with it by `rw` (not `simp`, which applies an rfl lemma as a dsimp step and leaves the unfolding in the term) instead of `simp only [contShiftUpFiniteShiftLeftNatIso, NatIso.ofComponents_hom_app]`",
+   "outcome": "seam removed",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.ContinuousInfResInflationIntertwine: `contShiftUpInflationIntertwine` hidden `ours` (needs contShiftUpFiniteShiftLeftNatIso) with simp-unfolding and with the API lemma inside `simp only`; passes with `rw [contShiftUpFiniteShiftLeftNatIso_hom_app]`"
+  }
+ ],
+ "reason": "`NatIso.ofComponents` with a substantive naturality proof: the component lemma is the intended API, not a tag.",
+ "task": "port-profinitecohomology-l38-1",
+ "date": "2026-10-06"
+}

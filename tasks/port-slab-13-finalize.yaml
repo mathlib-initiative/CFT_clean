@@ -75,4 +75,4 @@ notes: |
     `needs_ours` is empty: the trace is a prefix (TechDebt §F41, §20); `simp only [<our def>]` in its proof is the first suspect.
   - Next time, run `bash scripts/port-gate.sh` under `setsid nohup … > .lake/gateN.log &` and poll for `GATE (PASS|FAIL)` on the log's
     last lines: a tool interruption kills a foreground gate and orphans its seamcheck lean process (kill it before re-running).
-
+  harvested: port-slab-14-finalize

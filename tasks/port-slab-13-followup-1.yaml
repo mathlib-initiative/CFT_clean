@@ -1,8 +1,8 @@
 schema_version: '1'
 id: port-slab-13-followup-1
 title: 'Restructure the UN boundary-leg continuity so tateLESA''LimitExact needs no seam on layerNormTransition (CFT.ClassFormations.TateLESExactA''Limit); decide unTateMiddleContα'
-status: open
-priority: default
+status: complete
+priority: high
 depends_on: []
 summary: The declared seam on `tateLESA'LimitExact` (CFT/ClassFormations/TateLESExactA'Limit.lean) cites a `difficult` verdict
   on `CFT.ClassFormations.layerNormTransition` whose own reason names the cure (a restructure not done for budget). Do the
@@ -46,3 +46,36 @@ description: |
 notes: |
   Filed 2026-10-03 by port-slab-13-finalize; non-blocking (precedent: port-slab-09-followup-1). The chunk's notes
   (tasks/port-classformations-l33-2.yaml, "Declared seam") record the measurement.
+
+  Outcome (2026-10-07, port-slab-13-followup-1):
+  - Steps 1-4: `unSurjColumnδFlex'_continuous` added next to `unSurjColumnδFlex_continuous`
+    (UNSurjectivityColumnBoundaryConeContinuity.lean) at the family spelling; `tateLESA'LimitExact` and
+    `unSurjColumnδCone_π_app_continuous` repointed. Bisection with `with_implicit` showed the carriers already
+    identify at `.implicit`; the real load-bearing definition was `unTateδLeg` (`NatTrans` literal over the tagged
+    `unSurjColumnδFlex'`), tagged post hoc (`attribute [implicit_reducible]`, header unchanged). Marker on
+    `tateLESA'LimitExact` and its annotation deleted. Verdicts: `unTateδLeg` tagged (new),
+    `layerNormTransition` rewritten difficult -> restructured.
+  - Step 5: `unTateMiddleContα` decided. `with_implicit` per step: the `rw`, `hiso` and the final
+    `Continuous.comp` pass at `.implicit`; the only failing steps were the in-proof `hincl` (Mathlib `Rep.subtype`)
+    and `hf` (Mathlib `HomologicalComplex.shortComplexFunctor`, argument `τ₂` vs `(tateComplex.map f).f n`).
+    A probe compile of the original proof with `attribute [local irreducible] unNormImageMap layerNormTransition`
+    pointed at `hincl`/`hf` as the candidate steps (it re-elaborates, so it is not the verdict — TechDebt.md
+    Part II, PR #27); the verdict is the post-change seamcheck below. `hincl` was a duplicate of the existing
+    `unResidualIncl_continuous` (UNResidualTermCompact.lean); `hf` extracted as the new lemma
+    `unSurjColumn_f_tateMap_continuous` (same module). Re-measured: `unTateMiddleContα` OK; the new lemma FAILs
+    captured, default-ok, needs only `HomologicalComplex.shortComplexFunctor(')` (Mathlib convention, nothing
+    to annotate); not captured 0, hidden ours 0. The old row was uncaptured because the `.default` re-check of the
+    whole term hit 400000 heartbeats at `whnf` (DEFAULT-FAIL), not because of a CFT definition.
+
+  Lessons:
+  - Next time an uncaptured DEFAULT-FAIL row names `ours`, use the irreducible probe compile only to find the
+    candidate steps (here 3 s vs > 70 min for the 6M-unit block-ours probe; sharpens TechDebt.md Part II "quick way
+    to find a candidate D"), then extract the step and re-measure with seamcheck — the compile is not the verdict.
+  - Next time a large proof term will not re-check at `.default`, extract the one Mathlib-convention step into its
+    own lemma: the small row is captured and the parent passes at `.implicit` (here 41 s DEFAULT-FAIL -> 0.4 s).
+  - Watch for an untagged `NatTrans` literal over a tagged leg: here (`unTateδLeg`) it was the real culprit and
+    absent from the recorded set (cf. TechDebt.md Part II "raw trace is a prefix"); bisect with `with_implicit`
+    on the consumer's argument to find it.
+  - `pkill -f <pattern>` in the bash tool kills the tool's own shell when the pattern occurs in the command line
+    (exit -15); kill by PID.
+  harvested: port-slab-14-finalize

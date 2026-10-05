@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.homologyRes",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "attribute [implicit_reducible] homologyRes (transparent wrapper: `groupHomology.map (MonoidHom.id G) ((resCoindAdjunction k K.subtype).unit.app A) n ≫ (homologyCoindIso A K n).hom`, a composite of known maps, no new data); standalone attribute line in HomologyRestriction.lean so the recorded signature stays byte-identical to port-source",
+   "outcome": "removed from the load-bearing set of homologyMackeyInvariantsSide_δ_naturality_tail_residual (HomologyRestrictionDelta): needs_ours {homologyRes, tateLayerRelabelIso} -> {tateLayerRelabelIso} (the latter has its own `difficult` verdict). Full lake build green (4771 jobs).",
+   "evidence": "dashboard/tools/seamcheck.py --assume …homologyRes (.lake/whatif1.json); gate run .lake/port-seams.json confirms"
+  }
+ ],
+ "reason": "Transparent composite wrapper, tagged in its defining module.",
+ "task": "port-debt-profinitecohomology-corlayercoefftransportdelta-1-1",
+ "date": "2026-10-04"
+}

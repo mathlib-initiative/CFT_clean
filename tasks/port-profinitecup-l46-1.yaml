@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecup-l46-1
 title: "Port 1 ProfiniteCup module(s), import level 46, slab 17: Compat"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l01-1, port-classformations-l06-1, port-classformations-l42-2, port-classformations-l45-1, port-classformations-l45-2, port-cup-l10-1, port-cup-l21-1, port-profinitecohomology-l23-1, port-profinitecohomology-l26-1, port-profinitecohomology-l32-1, port-profinitecup-l26-1, port-profinitecup-l27-1, port-profinitecup-l27-2, port-profinitecup-l29-1, port-profinitecup-l30-1, port-profinitecup-l32-1, port-profinitecup-l41-1, port-profinitecup-l44-1]
 summary: "Port 1 module(s) of CFT.ProfiniteCup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,43 @@ description: |
 notes: |
   2026-09-29 (operator re-level): `CFT/ProfiniteCup/SeamCtsEngineInputS.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 48. Moved to `port-profinitecup-l48-2`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 46).
+  2026-10-04 (worker, port-profinitecup-l46-1): CFT/ProfiniteCup/Compat.lean ported, green, 0 warnings.
+  Retired names repointed (map rows): `fixedRep` → `Rep.quotientToInvariants` (same argument order),
+  `CFT.Foundations.tateCohomology`/`Foundations.tateCohomology` → `tateCohomology`,
+  `CFT.Foundations.tateCohomologyFunctor`/`Foundations.tateCohomologyFunctor` → `tateCohomologyFunctor`
+  (named argument `(k := k)` → `(R := k)` in proofs), `CFT.Foundations.tateδ` → `TateCohomology.δ`. No map entry added.
+  Import clash: `TateNormSnakeMorphism` and `TateShapiroNegDeltaRHS` both declared the public
+  `CFT.ProfiniteCohomology.instFintypeOfFiniteLocal`; the former is now `private` (sigdiff: moved-verbatim exemption).
+  File-level `attribute [local instance] Fintype.ofFinite` → private named local instance (same idiom as TateShapiroNegDesc);
+  the scoped `attribute [local instance 100002] Rep.hV2 in` was dead (TechDebt §C17) and is gone; the seven
+  `maxHeartbeats` flags were obsolete (whole file compiles at 150000) and are gone.
+  Tagged `@[implicit_reducible]` (transparent wrappers, verdict files written): `IsProfiniteCupPairing`,
+  `IsProfiniteEvalCupPairing`, `resCupPairing` (Compat), `resLayerCup` (LayerCorProjection), `tateInflationMapH1`
+  (TateLayerDeltaSquare), `tateProfiniteδNeg` (TateConnecting). New api-lemma verdicts: `tateProfiniteδ`,
+  `tateProfiniteδSeam` (consumers go through `tateProfiniteδ_*` / `tateProfiniteδSeam_peel`; a tag of
+  `tateProfiniteδSeam` in TateLES is still possible and cheap to write, but puts TateLES into a gate).
+  Declared seams: 12 annotated `CFT.ProfiniteCup.Compat::backward.isDefEq.respectTransparency=false::*` (needs:
+  tensorCoeff / tateProfinite / tateCup / resLayerPairing / tateProfiniteδ / tateProfiniteδSeam, all with verdicts);
+  `profiniteCup_compat_cor` newly declared (hidden, ours-blocked check FAIL on the `hcup` rfl through
+  `resLayerPairing`).
+  erw: `sweep_erw.py run --files CFT/ProfiniteCup/Compat.lean` demoted 12 of 39 rewrites (applied by hand after
+  the file moved); the remaining `erw` are that run's survivors.
+  Long proofs: five were > 200 lines at port-source (303/263/235/225/222); extracted `layer_pairing_squares`,
+  `cupLeft_pos_peel` (identical 55-line block in two combinators), `bswR_pos_peel`, `bswL_neg_peel`,
+  `bswL_seam_peel`, `groupCohomology_map_comp_tateCast`, `tateCast_comp_groupCohomology_map`, and replaced eight
+  15-line `have ePLC : profiniteLayerCup … = … := rfl` restatements by `rw [profiniteLayerCup]`; now max 198. Every
+  proof > 40 lines carries the three-questions comment above its declaration; the recurring construction cost is
+  `profiniteLayerCup`'s `toNat`-cast type (a degree-cast API for it would shorten the remaining 120-200-line bridges).
+  Lessons:
+  - Next time a ported module fails at import with "environment already contains X from Y", look for a
+    non-`private` `noncomputable local instance` stand-in for `attribute [local instance]` in two landed modules:
+    `local` does not make the name private; write the stand-in `private` from the start.
+  - Next time, test every inherited `maxHeartbeats` flag in one compile (sed them all to 150000, compile, revert):
+    here all seven were obsolete, measured with `lake env lean -DmaxSynthPendingDepth=3 … file` in 15 s.
+  - Watch for `lake env lean` without the lakefile `leanOptions` (`-DmaxSynthPendingDepth=3`): it reports spurious
+    errors; pass them explicitly for quick no-olean checks while a seamcheck holds the olean.
+  - Next time, grep a long port for identical `have` blocks (difflib over same-named haves) before extracting by hand:
+    two 55-line blocks and eight `rfl` restatements of an `implicit_reducible` def were pure duplication.
+  - Watch for `pkill -f <pattern>` inside the same bash call: it matches the shell's own command line and kills the
+    rest of the command (exit -15); kill by PID from `ps` instead.
+  harvested: port-slab-14-finalize

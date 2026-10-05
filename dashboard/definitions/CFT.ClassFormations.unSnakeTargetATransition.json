@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSnakeTargetATransition",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def (together with `unSnakeTargetA`), rebuild, re-run seamcheck.",
+   "outcome": "seam removed in unSnakeTargetATransition_self / _comp / _cokernelπ.",
+   "evidence": "seamcheck on CFT.ClassFormations.TateLESBoundaryZeroSnakeExactInput: the three theorems leave the fail list (.lake/seams2.json)."
+  }
+ ],
+ "reason": "Transparent wrapper: `cokernel.map` of the known layer-norm maps with the identity target leg; the theorems about it are its API (`_self`, `_comp`, `_cokernelπ`).",
+ "task": "port-classformations-l44-1",
+ "date": "2026-10-05"
+}

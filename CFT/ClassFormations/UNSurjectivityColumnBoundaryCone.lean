@@ -166,4 +166,8 @@ noncomputable def unSurjColumnδCone (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A 
               ≫ (unResidualFamily A' A A'' i j hij).transition h (n + 1) hn1
         rw [Category.assoc, ← hnat, ← Category.assoc, hπ] }
 
+-- A `Cone.mk` of named data (`flexibilityLimit` and the `flexibilityLimitπ ≫ unSurjColumnδFlex'`
+-- legs): a transparent wrapper, so consumers may read off `pt`/`π.app` at implicit transparency.
+attribute [implicit_reducible] unSurjColumnδCone
+
 end CFT.ClassFormations

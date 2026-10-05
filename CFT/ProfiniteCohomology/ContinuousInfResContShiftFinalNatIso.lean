@@ -90,9 +90,9 @@ theorem resTopCohom_δ_naturality {k Q : Type u} [CommRing k] [Group Q]
     CFT.Foundations.groupCohomologyIsoOfCompatiblePair_hom]
   exact CFT.Foundations.map_comm_δ (Subgroup.topEquiv (G := Q)).symm.toMonoidHom
     (hS.map_of_exact (Rep.resFunctor (⊤ : Subgroup Q).subtype)) hS
-    (CFT.Foundations.compatResSymmHom Subgroup.topEquiv (Iso.refl _))
-    (CFT.Foundations.compatResSymmHom Subgroup.topEquiv (Iso.refl _))
-    (CFT.Foundations.compatResSymmHom Subgroup.topEquiv (Iso.refl _))
+    (CFT.Foundations.compatResSymmHom Subgroup.topEquiv (resTopEquivIso _))
+    (CFT.Foundations.compatResSymmHom Subgroup.topEquiv (resTopEquivIso _))
+    (CFT.Foundations.compatResSymmHom Subgroup.topEquiv (resTopEquivIso _))
     (by apply Rep.hom_ext; ext x; rfl)
     (by apply Rep.hom_ext; ext x; rfl)
     i j hij

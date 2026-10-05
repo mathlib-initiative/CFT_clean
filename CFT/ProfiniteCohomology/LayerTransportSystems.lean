@@ -352,6 +352,14 @@ theorem uSideLayerSystem_obj (n : ℕ) (U : (OpenNormalSubgroup G)ᵒᵖ) :
           (discreteModel (Rep.res ((layerHom H U.unop).range).subtype
             (Rep.quotientToInvariants A (U.unop : Subgroup G))))) := rfl
 
+omit [TotallyDisconnectedSpace G] in
+/-- The transition map of the domain-side system `uSideLayerSystem` is the sub-quotient
+inflation `uSideInflationMap`. -/
+-- blueprint.tex triviality:sylow (2) (transition maps of the `HU/U`-side system)
+theorem uSideLayerSystem_map (n : ℕ) {U V : (OpenNormalSubgroup G)ᵒᵖ} (f : U ⟶ V) :
+    (uSideLayerSystem A H n).map f = uSideInflationMap A H
+      (show (V.unop : Subgroup G) ≤ U.unop from fun _ hx => (leOfHom f.unop) hx) n := rfl
+
 end DomainSystem
 
 end CFT.ProfiniteCohomology

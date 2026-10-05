@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSnakeZeroCoeffNatTrans",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def in CFT/ClassFormations/TateLESBoundaryZeroSnakeExactInput.lean, rebuild, re-run seamcheck.",
+   "outcome": "unSnakeZeroCoeffLimMap_comm no longer needs it (its `.app V` reads as `snakeTargetInducedMapA … V.obj V.2`).",
+   "evidence": "seamcheck .lake/seams.json -> .lake/seams2.json/.lake/seams3.json on CFT.ClassFormations.TateLESBoundaryZeroSnakeExactCoeffSquare: hidden_needs_ours 4 -> 0 (the only remaining FAIL, unSnakeZeroCoeffLimMap_comm, is convention: Function.Surjective / Submodule.Quotient.mk); the landed modules TateLESBoundaryZeroSnakeExactInput / ExactATargetLimit gained no `ours` seam (all their FAIL rows have needs_ours = []); `lake build CFT.ClassFormations.TateLESBoundaryZeroSnakeExactCoeffSquare` green, no warnings."
+  }
+ ],
+ "reason": "Transparent wrapper: `NatTrans` `where` literal, app V := snakeTargetInducedMapA A' A A'' i j hij hexact hmono V.obj V.2 (a known map), naturality a proof field — the NatTrans analogue of `ShortComplex.mk` of known maps.",
+ "task": "port-classformations-l46-1",
+ "date": "2026-10-04"
+}

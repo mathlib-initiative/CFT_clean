@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.tateProfiniteResNatTrans",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "component API `tateProfiniteResNatTrans_app : (tateProfiniteResNatTrans A H i hi).app U = tateLayerRes A H U i hi ≫ eqToHom h := rfl` (TateRestrictionLimitAssembly), consumer `profiniteCup_compat_res` repointed from the defeq restatement `have hcoeff' : … := hcoeff` to `rw [tateProfiniteResNatTrans_app]` + `simp only [eqToHom_refl, Category.comp_id] at hcoeff`",
+   "outcome": "the seam on `tateProfiniteResNatTrans` is gone: `profiniteCup_compat_res` stays declared, but its seamcheck row (captured) now names `CFT.ProfiniteCohomology.tateLayerRes` as its only `ours` need (api-lemma verdict); `tateProfiniteResNatTrans` is no longer in it",
+   "evidence": "bash scripts/port-gate.sh in worktree_000380 (commit 1a01fa173): .lake/port-seams.json row CFT.ProfiniteCup.profiniteCup_compat_res: declared true, captured true, needs_ours [\"CFT.ProfiniteCohomology.tateLayerRes\"]"
+  }
+ ],
+ "reason": "A `NatTrans` built with `where`: its `app` field is the intended unfolding point, so consumers use the `_app` equation instead of unfolding the structure.",
+ "task": "port-profinitecup-l47-1",
+ "date": "2026-10-04"
+}

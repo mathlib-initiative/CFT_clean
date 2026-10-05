@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unTateA''ZeroF₁",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (a functor composite `(unNormImageSurjProperty A A'' j).ι ⋙ (univNormFamily _).flexibilityDiagram (-1) (le_refl (-1))`).",
+   "outcome": "with the port-source `respectTransparency.types false` markers removed, `unTateA''Zero_comp_zero` failed (`rw [NatTrans.comp_app]`: pattern `(?α ≫ ?β).app ?X` not found, the composite `unTateA''Zeroα ≫ unSnakeδFactoredNatTrans` only typechecks by unfolding `unTateA''ZeroF₂` to the domain of `unSnakeδFactoredNatTrans`) and `unTateA''ZeroExact`'s `simpa` failed; after tagging F₁/F₂ both build marker-free.",
+   "evidence": "lake build CFT.ClassFormations.TateLESLimitExactInputZeroA'' green; seamcheck (.lake/seams.json): hidden `ours` 0 in the module."
+  }
+ ],
+ "reason": "Transparent wrapper: a functor composite of known functors, stated unfolded by its consumer `unSnakeδFactoredNatTrans`. Tagged alongside F₂ for symmetry (same shape, same consumers).",
+ "task": "port-classformations-l44-2",
+ "date": "2026-10-02"
+}

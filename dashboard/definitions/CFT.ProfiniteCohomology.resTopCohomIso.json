@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ProfiniteCohomology.resTopCohomIso",
+ "verdict": "restructured",
+ "tried": [
+  {
+   "fix": "prove the inverse law `res ≫ rti.hom = 𝟙` by `rw [resTopCohomIso, groupCohomologyIsoOfCompatiblePair_hom, res, ← groupCohomology.map_comp]` on the original body `groupCohomologyIsoOfCompatiblePair topEquiv (Iso.refl _) n`",
+   "outcome": "fails: the definition is ill-typed at implicit transparency",
+   "evidence": "`Tactic rewrite failed … The target expression is not type-correct under the implicit transparency level … groupCohomology.map Subgroup.topEquiv.symm.toMonoidHom (compatResSymmHom Subgroup.topEquiv (Iso.refl (Rep.res Subgroup.topEquiv.toMonoidHom M))) n has type groupCohomology (Rep.res Subgroup.topEquiv.toMonoidHom M) n ⟶ … but is expected to have type groupCohomology (Rep.res ⊤.subtype M) n ⟶ …` (lake env lean .lake/scratch/t1.lean)"
+  },
+  {
+   "fix": "body restructured: the coefficient comparison `Iso.refl _` replaced by the new honest iso `resTopEquivIso B : Rep.res topEquiv.toMonoidHom B ≅ Rep.res ⊤.subtype B` (identity linear map both ways, intertwining as a Prop side goal, `@[implicit_reducible]`), statement unchanged; the one consumer naming the old coefficient (`resTopCohom_δ_naturality`, ContinuousInfResContShiftFinalNatIso) repointed from `Iso.refl _` to `resTopEquivIso _`",
+   "outcome": "seam removed",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.ContinuousInfResInflationIntertwine: `resTopCohomIso_symm_hom_eq` needed [resTopCohomIso, groupCohomologyIsoOfCompatiblePair, cochainsIsoOfCompatiblePair, + Mathlib] before; after, its proof is a `map_comp`/`map_congr`/`map_id` chain and its residual is Mathlib-only (`Subgroup.topEquiv`, `Submonoid.topEquiv`, `MulEquiv.toMonoidHom`, …: the group leg `⊤.subtype ∘ topEquiv.symm = id` by `ext; rfl`); `resTopCohom_δ_naturality` residual Mathlib-only; all dependents green"
+  }
+ ],
+ "reason": "The seam was in the definition: `Iso.refl _` silently typed the source as `groupCohomology (Rep.res topEquiv.toMonoidHom B)` while the statement says `Rep.res ⊤.subtype B`, defeq only through Mathlib's `Subgroup.topEquiv`. An explicit identity coefficient iso makes the body well typed at implicit transparency.",
+ "task": "port-profinitecohomology-l38-1",
+ "date": "2026-10-06"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.contShiftUpLayerδIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/ContinuousInfResContShiftLayerDelta.lean; rebuild of its dependents (ContShiftLayerDeltaNat, ShiftLayerLeftComponent, ContShiftFinalNatIso, ShiftLayerLeftMatch, InflationIntertwine) green, no warnings",
+   "outcome": "seam removed from the consumer",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.ContinuousInfResInflationIntertwine: `shiftLeftMoveBRHS_hom_eq` needs [Rep.quotientToInvariantsFunctor, CFT.ProfiniteCohomology.contShiftUpLayerδIso] before, [Rep.quotientToInvariantsFunctor] after (Mathlib-only residual, annotated `upstream`); `shiftUpFinite_δ_inflation_comm` likewise lost it."
+  }
+ ],
+ "reason": "Transparent wrapper: `@asIso _ _ _ _ (groupCohomology.δ hSES (n+1) (n+2) rfl) (isIso_δ_of_isZero …)` of the restricted invariants SES; the `IsIso` is a proof. Consumers keep using `contShiftUpLayerδIso_hom` (ContinuousInfResContShiftFinalNatIso).",
+ "task": "port-profinitecohomology-l38-1",
+ "date": "2026-10-06"
+}

@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.TotalComplexAssembly.augmentedEdgeBoundaryLift",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `augmentedEdgeBoundaryLift` in CFT/Foundations/TotalComplexAssembly.lean",
+   "outcome": "augmentedEdgeBoundaryLift_comp_f (flag removed) was a hidden `ours` seam on this definition after the SES tag; with the tag it no longer fails on an ours definition",
+   "evidence": "seamcheck .lake/seams.json (before): fail 34, declared 9, hidden 25, hidden_needs_ours 22; seamcheck .lake/seams4.json (after all tags + read-off lemma): fail 29, declared 1 (quasiIso_of_columnwise_quasiIso, Mathlib-only needs), hidden_needs_ours 12 (all in theorems whose text is unchanged; none names this definition); `lake build CFT.Foundations.TotalComplexQuasiIso CFT.Foundations.AcyclicResolution` green; full `lake build` + `bash scripts/port-gate.sh` (see task notes)"
+  }
+ ],
+ "reason": "Transparent wrapper: `kernel.lift ((eval _ _ (n+1)).map πK) x _ ≫ (PreservesKernel.iso …).inv` — a composite of two Mathlib maps.",
+ "wrapper": "`kernel.lift ((eval _ _ (n+1)).map πK) x _ ≫ (PreservesKernel.iso …).inv` — a composite of two Mathlib maps.",
+ "task": "port-debt-foundations-totalcomplexassembly-1",
+ "date": "2026-10-04"
+}

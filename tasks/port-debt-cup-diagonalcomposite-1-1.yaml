@@ -1,0 +1,102 @@
+schema_version: '1'
+id: port-debt-cup-diagonalcomposite-1-1
+title: 'Debt reduction: CFT/Cup/DiagonalComposite.lean — land the two verified plain-rw proofs (erw 2 -> 0) once their seamcheck rows are decidable'
+status: complete
+priority: default
+depends_on: []
+summary: 'Two erw survive in CFT/Cup/DiagonalComposite.lean (phiPosNeg_comp_dcomp_negInt_single, φneg_comp_dcomp_negInt_single).
+  Plain-rw proofs for both are written and compile (below). They were not landed by port-debt-cup-diagonalcomposite-1 because
+  seamcheck cannot decide these two rows (`.default` re-check and ours-blocked check both stop at `maximum recursion depth`,
+  before and after the edit; the unminimised trace names `Rep.ofMulActionDualIso`), so the gate (rule 2) charges any edited
+  text as a hidden `ours` seam while the unchanged text is inherited. Either make the rows decidable (seamcheck tooling, or
+  a proof whose stored term the checker can re-check) and land the proofs, or record why not.'
+description: |
+  # Land the last two erw demotions in CFT/Cup/DiagonalComposite.lean
+
+  Module `CFT.Cup.DiagonalComposite` (`CFT/Cup/DiagonalComposite.lean`). Parent: port-debt-cup-diagonalcomposite-1 (erw 10 -> 2).
+
+  ## The blocker
+  `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Cup.DiagonalComposite` reports
+  `phiPosNeg_comp_dcomp_negInt_single`, `φneg_comp_dcomp_negInt_single` (and the unchanged kernels
+  `phiPosNeg_comp_dcomp_negSucc_single`, `φneg_comp_dcomp_negSucc_single`, `φneg_zero_comp_d_negSucc_single`) as
+  `captured: false`, `default: DEFAULT-FAIL`, err `maximum recursion depth has been reached`, needs_ours
+  `['Rep.ofMulActionDualIso']` (unminimised). The gate's ours-blocked check fails the same way. With the original text the
+  rows are inherited (`inherited_theorem` in scripts/port_gate_check.py); with the new proofs below the gate prints
+  `PORT GATE FAIL: hidden ours seams (rule 2)` for exactly these rows (measured 2026-10-04). The maxRecDepth is a property
+  of the statements (the unchanged kernels hit it too), not of the rewrite.
+  Also: the gate's `decl_block` runs from a declaration's keyword line to the next top-level command, so a lemma inserted
+  right after an inherited failing theorem changes that theorem's block (put new lemmas before the consumer's docstring).
+
+  ## Options, in order
+  1. seamcheck: let the `.default` re-check / ours-blocked check run with a raised `maxRecDepth` (it is not a heartbeat
+     limit; `seam_blockours_probe.py` only raises BLOCK_UNITS). If the rows then pass (or fail only on Mathlib constants),
+     land the proofs below.
+  2. Otherwise find what recurses (try `seamprobe` per step) and whether a restructured statement-preserving proof avoids it.
+
+  ## The verified proofs (scratch-compiled, every closer passes `with_implicit`)
+  Insert before the docstring of `phiPosNeg_comp_dcomp_negInt_single`:
+  ```
+  theorem phiPosNeg_comp_dcomp_negSucc_single' (p n : ℕ) (σ : Fin (n + 1) → H) :
+      (phiPosNeg k H p (n + 2)).hom
+          (((X).d (Int.negSucc n) (-(↑(n + 2) : ℤ))).hom
+            ((termIso k H (Int.negSucc n)).inv.hom (MonoidAlgebra.single σ (1 : k))))
+        = <RHS of phiPosNeg_comp_dcomp_negSucc_single, verbatim> :=
+    phiPosNeg_comp_dcomp_negSucc_single k p n σ
+  ```
+  and replace the proof of `phiPosNeg_comp_dcomp_negInt_single` by
+  ```
+    obtain ⟨n, rfl⟩ : ∃ n : ℕ, i = -(↑(n + 2) : ℤ) := ⟨(-i).toNat - 2, by omega⟩
+    revert ‹NeZero (-(-(↑(n + 2) : ℤ))).toNat›
+    generalize_proofs h₁ h₂ h₃ h₄
+    revert h₁ h₂ h₃ h₄ c
+    rw [show -(↑(n + 2) : ℤ) + 1 = Int.negSucc n by omega, neg_neg, Int.toNat_natCast]
+    intro c _ _ _ _ _
+    simp only [eqToHom_refl, Rep.hom_id, Representation.IntertwiningMap.id_apply,
+      finCongr_refl, Equiv.refl_apply]
+    rw [phiPosNeg_comp_dcomp_negSucc_single' k P n c]
+    rfl
+  ```
+  Insert before the docstring of `φneg_comp_dcomp_negInt_single`:
+  ```
+  theorem φneg_comp_dcomp_negSucc_single' (a b : ℕ) (τ : Fin (a + b + 1) → H) :
+      (φneg k H a b).hom
+          (((X).d (Int.negSucc (a + b)) (-(↑(a + b + 2) : ℤ))).hom
+            ((termIso k H (Int.negSucc (a + b))).inv.hom (MonoidAlgebra.single τ (1 : k))))
+        = <RHS of φneg_comp_dcomp_negSucc_single, verbatim> :=
+    φneg_comp_dcomp_negSucc_single k a b τ
+  ```
+  and replace the proof of `φneg_comp_dcomp_negInt_single` by
+  ```
+    subst hi
+    simp only [eqToHom_refl, Rep.hom_id, Representation.IntertwiningMap.id_apply]
+    generalize_proofs h₁ h₂
+    revert h₁ h₂ c
+    rw [show -(↑(a + b + 2) : ℤ) + 1 = Int.negSucc (a + b) by omega]
+    intro c _ _
+    rw [φneg_comp_dcomp_negSucc_single' k a b c]
+    simp only [finCongr_refl, Equiv.refl_apply]
+    rfl
+  ```
+  Both restatements were
+  seamcheck OK when landed (session of port-debt-cup-diagonalcomposite-1, commit 38286ee65 on its branch). Afterwards remove
+  the "Debt note" comments above the two docstrings and the two annotations
+  `CFT.Cup.DiagonalComposite::backward.isDefEq.respectTransparency=false::{phiPosNeg,φneg}_comp_dcomp_negInt_single`.
+  Verify: `lake build CFT.Cup.DiagonalComposite`, seamcheck, `bash scripts/port-gate.sh` (GATE PASS),
+  `PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Cup/DiagonalComposite.lean` (rule 5 OK).
+notes: |
+  Filed 2026-10-04 by port-debt-cup-diagonalcomposite-1.
+  2026-10-04 (this session): option 1 worked. The undecidable rows were Lean's default `maxRecDepth` 512 inside
+  seamcheck's `run_cmd` (the `.default` recording and `SeamCheck.blockOurs` both stop at the cap). `LEAN_TEMPLATE` now
+  sets `set_option maxRecDepth 2048` (measured: 1024 already decides all five rows, `.default` OK and `blockours=OK`;
+  8192 runs without stack overflow). Then landed both verified proofs as written (plus the two `'` kernels, inserted
+  before the consumers' docstrings), removed the two Debt notes and the two `respectTransparency` annotations.
+  `CFT/Cup/DiagonalComposite.lean`: erw 2 -> 0. seamcheck (--cache none, --upstream min, gate budgets): 50 checked,
+  34 FAIL all hidden_needs_ours 0, not_captured 0 (before: 5 uncaptured rows). Full `lake build` green.
+  Lessons:
+  - next time a seamcheck row fails with `maximum recursion depth has been reached`, re-probe at a raised depth before
+    calling it undecidable: it is the checker's `run_cmd` cap (an option in `LEAN_TEMPLATE`), not a property of the
+    statement; now 2048.
+  - next time you need a quick per-declaration verdict, render the template with `sc.render_template` and filter by
+    name (as `seam_blockours_probe.py` does), emitting `.implicit`, `.default`+recorded ours, and `blockOurs` side by
+    side: 5-40 s instead of a 5-minute module run.
+  harvested: port-slab-14-finalize

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.WholeU.contShiftUpFiniteShiftLeftIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (attribute line above the `def`, signature untouched), rebuild, re-run seamcheck",
+   "outcome": "seam removed",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.ContinuousInfResShiftLayerLeftMatchWholeU: before tagging, `WholeU.contShiftUpFiniteShiftLeftIso_hom_eq` was hidden `ours` (needs WholeU.shiftLeftMoveBLHS, WholeU.shiftLeftMoveB, WholeU.contShiftUpFiniteShiftLeftIso); after tagging it passes and the two port-source markers (on contShiftUpFiniteShiftLeftIso_hom_eq and contShiftUpFiniteShiftLeftNatIso) are deleted with the module green; the only remaining failure (`WholeU.shiftLeftMoveBLHSStep_infl_naturality`) needs only Mathlib constants."
+  }
+ ],
+ "reason": "Transparent wrapper: `shiftLeftMoveA … ≪≫ WholeU.shiftLeftMoveB …` (two `Normal` instances as `haveI`); no data of its own. `h1V`-free copy of the tagged `CFT.ProfiniteCohomology.contShiftUpFiniteShiftLeftIso`.",
+ "task": "port-profinitecohomology-l38-1",
+ "date": "2026-10-06"
+}

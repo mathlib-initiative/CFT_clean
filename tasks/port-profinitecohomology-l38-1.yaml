@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l38-1
 title: "Port 2 ProfiniteCohomology module(s), import level 38, slab 15: ContinuousInfResInflationIntertwine, ContinuousInfResShiftLayerLeftMatchWholeU"
-status: open
+status: complete
 priority: high
 depends_on: [port-profinitecohomology-l11-1, port-profinitecohomology-l37-1, port-ruling-contcohom-toprep]
 summary: "Port 2 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 15; per-definition attempt budget: 25 tool calls)."
@@ -57,3 +57,32 @@ notes: |
   2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology
   subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md). Resumes when Edison rules.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 38).
+  2026-10-06 (worker, port-profinitecohomology-l38-1): both modules ported, full build green, GATE PASS.
+  - ContinuousInfResShiftLayerLeftMatchWholeU (reshaped list): fixedRep → Rep.quotientToInvariants,
+    `(continuousCohomology k ↥U 1).obj X` → `continuousCohomology 1 X`; the 40-line inline h1UV proof
+    (fixedRepTop/continuousInf) replaced by the parent's extracted `isZero_groupCohomology_one_layerRes_of_isZero`;
+    `shiftLeftMoveBLHSStepSES` def → theorem with `have _ := m/hVc/hUopen` (as the parent, TechDebt §21);
+    LEMMA A proof = the parent's seam-free version (erw gone); WholeU.shiftLeftMoveBLHS / shiftLeftMoveB /
+    contShiftUpFiniteShiftLeftIso tagged @[implicit_reducible] (iso composites), both port-source markers deleted.
+  - ContinuousInfResInflationIntertwine (added to reshaped_modules.json: functor-level h1 hypotheses):
+    les_δ → groupCohomology.δ, map_hom_congr → groupCohomology.map_congr, fixedRep → Rep.quotientToInvariants.
+    Defining-module fixes: `resTopCohomIso` restructured (ContShiftLayerDelta: `Iso.refl _` → new honest
+    `resTopEquivIso`, tagged; one consumer `resTopCohom_δ_naturality` repointed), `contShiftUpLayerδIso` tagged,
+    API lemma `contShiftUpFiniteShiftLeftNatIso_hom_app` (ShiftLayerLeftMatch). 4 port-source markers → 2 declared:
+    `shiftLeftMoveBRHS_hom_eq` (upstream: Rep.quotientToInvariantsFunctor) and `shiftUpFinite_δ_inflation_comm`
+    (construction, cites the existing `restructured` verdicts of groupCohomologyIsoOfCompatiblePair /
+    cochainsIsoOfCompatiblePair; implicit recheck hits whnf heartbeats at the final inf_comm_δ step).
+  Lessons:
+  - Next time a `def` is built from `Iso.refl _` against a stated type spelled differently (here
+    `Rep.res topEquiv.toMonoidHom B` vs `Rep.res ⊤.subtype B`), suspect the definition itself: `rw` reports
+    "not type-correct under the implicit transparency level" on the consumer; an explicit identity iso in the
+    body (statement unchanged) removes the seam for every consumer.
+  - Next time an API lemma is `rfl`, apply it with `rw`, not `simp only`: simp uses rfl lemmas as dsimp steps,
+    so the unfolding of the wrapped definition stays in the proof term and seamcheck still names it.
+  - Next time a port-source module is a near-copy of an already-ported parent (the `WholeU` h1V-free copies),
+    diff the parent's port first and transplant its proofs/extracted lemmas: it removed an `erw`, two markers
+    and a 40-line inline proof here in a handful of tool calls.
+  - Watch for the `ShortComplex.map … (Rep.quotientToInvariantsFunctor k W)).X₁` vs `Rep.quotientToInvariants _ W`
+    mismatch: statements equating such δs with iso composites stay declared `upstream` until Mathlib has a
+    `quotientToInvariantsFunctor_obj` lemma; `Category.assoc`/`comp_id` rewrites fail there, `exact` works.
+

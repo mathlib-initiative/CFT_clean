@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.negOneLimitSourceClass",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "unfold through its equation lemma (`rw [negOneLimitSourceClass]`) in `negOneLimitSourceClass_π`; `negOneLimitSourceClass_π` is itself the API consumers should use",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.TateLESThreadSourceClass -> hidden_needs_ours 0 (before: 4 hidden ours)"
+  }
+ ],
+ "reason": "Application of `negOneLimitSourceClassLinear`; its equation lemma and `negOneLimitSourceClass_π` are the API.",
+ "task": "port-classformations-l46-2",
+ "date": "2026-10-05"
+}

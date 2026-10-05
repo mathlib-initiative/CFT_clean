@@ -1,0 +1,22 @@
+{
+ "definition": "CFT.ProfiniteCohomology.modifiedHomologyZeroToHomologyZero",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] modifiedHomologyZeroToHomologyZero` right after the definition in CFT/ProfiniteCohomology/Deflation.lean",
+   "outcome": "removed: module and full build green; `modifiedHomologyZeroToHomologyZero_mk` re-checks with Mathlib-only needs (Submodule.mapQ/liftQ, Representation.Coinvariants.mk, Quotient.liftOn' …), so it is no longer an `ours` seam",
+   "evidence": "seamprobe (.lake/probe2.log): before the tag modifiedHomologyZeroToHomologyZero_mk FAIL needs ['CFT.ProfiniteCohomology.modifiedHomologyZeroToHomologyZero', …] (gate: hidden ours 1); after the tag FAIL with needs ⊆ Mathlib"
+  },
+  {
+   "fix": "API proof of `_mk` by `rw [modifiedHomologyZeroToHomologyZero, ModuleCat.hom_comp, …]`",
+   "outcome": "failed: the unfolded body is not type-correct at `.implicit`",
+   "evidence": "rewrite failed: `(groupHomology.H0Iso A).inv : (Rep.coinvariantsFunctor k G).obj A ⟶ groupHomology.H0 A` expected `↧(↑A ⧸ Coinvariants.ker A.ρ) ⟶ groupHomology A 0` (Mathlib functor-object spelling)"
+  }
+ ],
+ "reason": "transparent wrapper: a composite of named maps, `ModuleCat.ofHom (Submodule.mapQ _ (Coinvariants.ker A.ρ) (normKer A).subtype le_rfl) ≫ (groupHomology.H0Iso A).inv`; no choice, limit or proof-relevant construction. The residual seam of its `_mk` lemma is Mathlib's `(Rep.coinvariantsFunctor k G).obj A` vs `ModuleCat.of k (A ⧸ ker)` spelling.",
+ "task": "port-debt-profinitecohomology-deflation-1",
+ "date": "2026-10-04",
+ "rows": [
+  "modifiedHomologyZeroToHomologyZero_mk"
+ ]
+}

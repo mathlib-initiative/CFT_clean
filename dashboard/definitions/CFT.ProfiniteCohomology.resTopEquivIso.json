@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.resTopEquivIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "new definition (introduced by the `resTopCohomIso` restructure), `@[implicit_reducible]` + rfl API lemma `resTopEquivIso_inv_hom_toLinearMap`",
+   "outcome": "no seam on it",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.ContinuousInfResContShiftFinalNatIso: before tagging, `resTopCohom_δ_naturality` (`by apply Rep.hom_ext; ext x; rfl` coefficient squares) needed resTopEquivIso; after tagging its residual is Mathlib-only (Rep.homEquiv, LinearMap.intertwiningMap_of_isIntertwiningMap, …)"
+  }
+ ],
+ "reason": "Iso relabel: both legs are `Rep.homEquiv.symm` of `LinearMap.id` viewed as an intertwining map; no data beyond the identity.",
+ "task": "port-profinitecohomology-l38-1",
+ "date": "2026-10-06"
+}

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l42-3
 title: "Port 4 ClassFormations module(s), import level 42, slab 16: TateLESBoundaryZeroSnakeMixedCore, TateLESUNResidualIntersection, TateProfiniteZeroSnakeTargetProjection, UNNormZeroLiftFibreSystem"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l02-2, port-classformations-l09-2, port-classformations-l10-1, port-classformations-l11-2, port-classformations-l12-2, port-classformations-l13-3, port-classformations-l13-4, port-classformations-l40-2, port-classformations-l41-3, port-classformations-l41-4]
 summary: "Port 4 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 16; per-definition attempt budget: 25 tool calls)."
@@ -57,3 +57,42 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 42).
+  Session 2026-10-03 (worker): all four modules ported, full build green, `bash scripts/port-gate.sh` GATE PASS.
+  - UNNormZeroLiftFibreSystem: retired `fixedRep A V.toSubgroup` -> `Rep.quotientToInvariants A V.toSubgroup` (map);
+    `Set.mem_setOf_eq` -> `Set.mem_ofPred_eq` (deprecation). Seams on `normZeroLiftFibreSet` removed with new API
+    lemmas `mem_normZeroLiftFibreSet` (Iff.rfl) / `normZeroLiftFibreSet_eq_inter` (rfl); verdict file api-lemma.
+  - TateProfiniteZeroSnakeTargetProjection: seam on `projA_U_quot` removed by new `projA_U_quot_mk` (rfl) in
+    TateProfiniteZeroLayerProjection.lean (verdict api-lemma). `snakeTargetInducedMap_layerQuotMap_mk` stays declared
+    (`.types` marker), cites the existing `coeffInvariantsMapG` verdict; annotated `cause: construction`.
+  - TateLESBoundaryZeroSnakeMixedCore: `unSnakePresIso` (iso composite) and `unSnakeAug` (`Submodule.map` along a
+    named equiv) tagged `@[implicit_reducible]` in TateLESBoundaryZeroSnakePresentation.lean; `unMixedSnakeSrcReconcile`
+    stays declared (annotated `cause: upstream`, see revision below), `unMixedSnakeTgtReconcile` convention-only. Marker on
+    `unSnakeδFactored_U_eq_normSESδ` removed (not load-bearing). `unMixedSnakeTgtReconcile` golfed (its epi argument
+    re-proved `hRHS`). Extracting `hMι` as `unMixedSnakeL₀X₃Iso_hom_ι` into MixedHom tried and reverted: it needs the
+    same respectTransparency marker (new declared seam for two consumers).
+  - All `maxHeartbeats 400000` flags (3 in MixedCore, 1 in TargetProjection) dropped: everything compiles at 150000.
+  Revision 2026-10-03/04 (review round 1, C2): the earlier "needs_ours [unSnakePresIso, unSnakeAug] -> []" was read off
+    heartbeat-truncated rows (`captured: false`, `default_hb: true`) and proved nothing. Per-definition test instead:
+    the proof with `attribute [local irreducible] X` for each plain CFT constant of its closure. The closing `rfl`
+    needed `unSnakeSourceIsoKer` (now tagged: literally `ModuleCat.kernelIsoKer (ofHom _)`, + API lemma
+    `unSnakeSourceIsoKer_hom_apply_coe`), `kerUnLayerNormToTate` (existing `kerUnLayerNormToTate_apply_coe`) and
+    `unMixedSnakeHomU` (existing `unMixedSnakeHomU_f₁`, verdict api-lemma); with those rewrites the proof elaborates
+    with all 12 plain CFT constants of its closure (enumerated mechanically, incl. `unMixedCoinvProj` which the
+    first hand-made list missed) plus the 2 just-tagged ones locally irreducible (`.lake/scratch/P8.lean`, exit 0).
+    `seam_blockours_probe.py`: heartbeat timeout at 1M units before (891 s, `whnf`) and after (874 s, `isDefEq`),
+    and at 3M units after (2523 s, `isDefEq`) -> undecided; the annotation keeps `upstream` on the elaboration test
+    and says the probe is undecided. The residualRep/X₃ seam named in the comment is on implicit_reducible CFT
+    definitions (`univNormFamily`, `residualRep`, `unSurjColumn`); what unfolds is Mathlib's.
+  Lessons:
+  - Next time, test every ported `maxHeartbeats` flag by sed-ing it to 150000 and building once before scoping it:
+    all four here were obsolete (TechDebt.md §12 "unscoped maxHeartbeats").
+  - Next time, when an `rfl` API lemma (`projA_U_quot_mk`) does not fire under `simp only`, try `rw [lemma]` after the
+    simp before concluding it is mis-stated: here simp silently skipped it and `rw` closed the step.
+  - Next time, before reading `needs_ours` off a seamcheck row, check `captured`/`default_hb`: a heartbeat-truncated
+    row is a prefix (seamcheck.py header). For a declared row whose `seam_blockours_probe.py` also times out (here
+    ~880 s at 1M units), decide per definition with `attribute [local irreducible] <def>` on a scratch copy of the
+    proof: one elaboration per definition names the load-bearing `ours` ones.
+  - Next time, enumerate the plain-CFT constant closure mechanically instead of by eye: a `run_cmd` over the
+    `.thmInfo` value (not `ConstantInfo.value?`, which returned nothing for the theorem here) collecting `CFT.*`
+    constants, expanding through `@[implicit_reducible]` definitions and theorem types; the hand list missed one.
+  harvested: port-slab-14-finalize

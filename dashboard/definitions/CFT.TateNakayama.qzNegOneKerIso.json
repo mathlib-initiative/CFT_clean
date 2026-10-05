@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TateNakayama.qzNegOneKerIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "covered by the API lemma `homSideCodEquiv_apply` (its only consumer path), whose proof rewrites with this definition's equation lemma",
+   "outcome": "`dualityAdjointQZ_zero_factorization_pairing` no longer unfolds it (ours-blocked check OK)",
+   "evidence": "BLOCK_UNITS=1000000 python3 dashboard/tools/seam_blockours_probe.py CFT.TateNakayama.Duality CFT.TateNakayama.dualityAdjointQZ_zero_factorization_pairing → BLOCKOURS-DEFAULT OK (14 s)"
+  }
+ ],
+ "reason": "An iso chain (`≪≫`/`toModuleIso`/`eqToIso`) whose `.implicit` type-correctness breaks on the `Int.instRing` vs `CommRing.toRing` `ModuleCat.of ℤ` objects, so a tag would not make consumers' rewrites honest; the interface is `homSideCodEquiv_apply`.",
+ "task": "port-debt-tatenakayama-duality-1",
+ "date": "2026-10-04"
+}

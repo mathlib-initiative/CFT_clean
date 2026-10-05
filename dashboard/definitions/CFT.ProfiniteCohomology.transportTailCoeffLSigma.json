@@ -1,0 +1,24 @@
+{
+ "definition": "CFT.ProfiniteCohomology.transportTailCoeffLSigma",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "fix": "Is it load-bearing in transportTailCoeffL_hom_mk? `attribute [local irreducible] transportTailCoeffLSigma indEquivResLinearEquiv in` (with allowUnsafeReducibility) on that theorem, scratch copy of the module",
+   "outcome": "Compiles: the proof does not need either definition unfolded, even at default transparency. Full `min` minimisation of the row: needs_ours = [] (load-bearing set = 7 Mathlib constants, annotated `upstream`).",
+   "evidence": "lake env lean -DmaxSynthPendingDepth=3 -DrelaxedAutoImplicit=false .lake/scratch/CLCTR_irr.lean (exit 0): CorLayerCoeffTransportRep with `set_option allowUnsafeReducibility true in attribute [local irreducible] transportTailCoeffLSigma indEquivResLinearEquiv in` on transportTailCoeffL_hom_mk compiles; bite check .lake/scratch/CLCTR_irr_b.lean: under the attribute `rfl` unfolding the definition fails (`Type mismatch rfl`), without it the same `example` passes; orchestrator gate (`--cache none` => `--upstream superset-ours`) and `.lake/so_A.json` (same mode, by hand): row transportTailCoeffL_hom_mk captured, upstream_superset=true, min_checks=2, s0_size=78, needs_ours = {transportTailCoeffLSigma, indEquivResLinearEquiv}; `--upstream min` (full galloping minimisation, the worker-session mode) on the same build: needs_ours = [], needs = 7 Mathlib constants (`.lake/so_Gmin.json`, `.lake/whatif1.json`, 42 strict re-checks)"
+  },
+  {
+   "fix": "Make the orchestrator's block-all-ours check pass by changing the proof: `generalize transportTailCoeffLRho A U K = ρ` before the terminal `exact Rep.indMap_mk ρ (Quotient.out p) _`",
+   "outcome": "No effect: superset-ours still reports needs_ours = {transportTailCoeffLSigma, indEquivResLinearEquiv} (s0_size 78, min_checks 2); reverted",
+   "evidence": ".lake/so_G.json (superset-ours run on that build)"
+  },
+  {
+   "fix": "seamcheck `--assume` this definition in `--upstream superset-ours` mode",
+   "outcome": "Not a usable what-if in that mode: the assumed constant stays in the recorded set and is still blocked (needs_ours unchanged); a real tag is not licensed (not a wrapper)",
+   "evidence": ".lake/so_B.json, .lake/so_C.json"
+  }
+ ],
+ "reason": "Not a wrapper: `Rep.ofHom ⟨Coinvariants.mk _ ∘ₗ (invariants _).subtype, <corLayer-relabelled equivariance proof>⟩`, an intertwiner built with its own equivariance proof (the invariants→coinvariants seam σ). Scope: CFT.ProfiniteCohomology.CorLayerCoeffTransportRep, row transportTailCoeffL_hom_mk only, where it is NOT load-bearing: the theorem compiles with it locally irreducible, and the full `min` minimisation drops it. It is named only because the orchestrator's `superset-ours` mode over-reports (its single block-all-ours check with the 76 upstream constants allowed fails at the 200000-unit budget, so every `ours` of the unminimised 78-constant recorded set is reported; seamcheck.py `minimise`: 'over-reports, never hides'). It entered the recorded set when transportTailCoeffLRho was tagged implicit_reducible (dashboard/definitions/CFT.ProfiniteCohomology.transportTailCoeffLRho.json) and its body became visible. Nothing to fix; recorded because the gate's superset row names it (precedent: dashboard/definitions/CFT.Cup.shiftDownPairingLeft.json).",
+ "task": "port-debt-profinitecohomology-corlayercoefftransportdelta-1-1",
+ "date": "2026-10-04"
+}

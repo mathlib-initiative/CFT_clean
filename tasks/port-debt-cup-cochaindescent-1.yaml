@@ -1,0 +1,132 @@
+schema_version: '1'
+id: port-debt-cup-cochaindescent-1
+title: 'Debt reduction: CFT.Cup.CochainDescent — 9 set_option, 6 erw: demote eqToHom→id erw, close 3 unannotated flags, add
+  tensor-carrier API lemmas'
+status: complete
+priority: default
+depends_on: []
+summary: 'CFT/Cup/CochainDescent.lean (the cup:tate descent, landed in slab 5) carries 9 scoped core `respectTransparency(.types)`
+  flags, 6 `erw`, 6 `change`. Six flags are already annotated (3 upstream, 3 construction on verdicted defs) and two of those
+  sit on this module''s own api-lemmas, but THREE theorem-level `.types false` flags are unrecorded ledger debt (`homologyπ_cyclesCup_boundary_left`
+  L427, `..._boundary_right_aux` L506, `linearYonedaCupHomology_naturality` L968) and must be either removed honestly or annotated.
+  The cleanest yield is the eqToHom→𝟙 idiom that forces 3 `erw [Category.id_comp]` (L316, L962×2): collapse it with `simp
+  only [eqToHom_refl, Category.id_comp]`. The two monoidal-ModuleCat-tensor `erw` in `linearYonedaCupHomology_homologyπ_tmul`
+  (L694/L696) need a junction `_apply` lemma, not a `change` swap. All named defs already carry verdicts (api-lemma/tagged,
+  task port-cup-l08-1) and are cited, not re-spent.'
+description: |
+  # Debt-reduction task `port-debt-cup-cochaindescent-1` — `CFT/Cup/CochainDescent.lean`
+
+  **Module:** `CFT.Cup.CochainDescent` (the `cup:tate` descent of the chain-level cup to the Tate cup family; landed in slab 5, PR base `main`).
+  **Counts before (grep as the dashboard counts):** 9 scoped core `set_option` (all `backward.isDefEq.respectTransparency` / `.types`; 0 heartbeat/recdepth; 0 file-level — all 9 end `… in`), 6 `erw` lemma-sites (5 `erw` lines; L962 holds two), 6 `change` tactics (L168, L245, L253, L261, L268, L410; the "change"/"changes" at L613/L814 are prose, not tactics).
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle agents reduce `set_option`/`erw` debt on landed modules, and **reduction is NOT hiding the debt** (TechDebt Part III §F40).
+
+  **The no-hiding test — a site is reduced only if ALL of these hold:**
+  - The `set_option … in` line or the `erw` is **gone**, replaced by an honest fix at standard transparency (def tag + verdict / api-lemma at the goal spelling used by plain `rw`·`simp` / `@[simp]` junction lemma / §13 restructuring) — OR it stays with a cause the ledger can hold (an `upstream` annotation naming a Mathlib decl, or a `construction` annotation whose defs have verdicts).
+  - No `change`/`show`-only bridge was added: the `change` count **must not rise** (dashboard counts `change` as soft debt).
+  - No erw↔flag swap, no marker moved onto a definition, no `simp`/`unfold` of our own def that seamcheck then flags as a hidden `ours` seam, no file-level option, no `sorry`.
+  - **Absorber gate (TechDebt §C18) for any demotion inside a declaration that keeps a flag.** L316 sits under the L275 flag, L694/L696 under the L670 flag, and the L410 `change` under the L375 `cyclesCup` def flag. Under `respectTransparency false` the unifier matches implicit arguments at `.default`, so a demoted `rw`/`simp`/`simp only` there can succeed *only because the flag absorbs the seam*. Before accepting any such demotion, re-run that one tactic as `set_option backward.isDefEq.respectTransparency true in with_implicit <tac>` (the tactic-level `set_option … in` accepts a sequence). If it passes only with the flag still at `false`, the enclosing flag absorbed the `erw`/`change`: this is a disguised erw↔flag reliance and does **not** count as a reduction — keep the debt. Only L962 is genuinely flag-free (its theorem `tateCohomologyIsoLinearYonedaHomology_naturality` carries no `set_option`), so only there is a passing `simp only` honest without the absorber test.
+  - No statement/hypothesis change: `scripts/port_gate_check.py sigdiff port/cft` on the module prints **rule 5 OK**.
+  - `seamcheck.py` reports **hidden ours = 0** before and after.
+
+  Both mechanical sweeps (TechDebt §C6, §C19) already removed every flag the compiler did not insist on, so **every remaining site is load-bearing**: this is proof/definition work under PORT_STANDARD §3's per-definition budget (≤ 25 tool calls per definition), not a sweep.
+
+  ## Inventory (read the proof at each site before touching it)
+
+  | Line | Declaration | Kind | Why the flag/erw is there | Honest approach | Ledger status |
+  |---|---|---|---|---|---|
+  | 184 | `invariantsToHomCochainCyclesH0_i` | `.types` flag | api-lemma of the liftCycles def; residual Mathlib `ChainComplex.linearYonedaObj` carrier (`↑((homCochainComplex A).X 0)` vs `X.X 0 ⟶ A`) | LEAVE | annotated **construction**, verdict api-lemma |
+  | 206 | `iCycles_comp_tateComplexIsoLinearYoneda_hom_f_zero` | `.types` flag | z∈cycles 0 read as cochain of `(tateComplex A).X 0` (`ConnectData.X`); `cocyclesIso₀`/`shortComplexH0` elementwise, Mathlib-only | LEAVE/refresh | annotated **upstream** |
+  | 275 | `tateH0ToTateZero_comp_tateCohomologyIsoLinearYonedaHomology_zero` | `respectTransparency` flag | `(tateComplexIsoLinearYoneda A).hom.f 0` across Tate/linear-Yoneda carriers; needs `tateCohomologyFunctor` | LEAVE flag; reduce its erw | annotated **upstream** |
+  | 316 | ↑ same thm (under the L275 flag) | `erw [Category.id_comp]` | eqToHom→𝟙 idiom: `𝟙` at `(tateComplex).homology 0` vs neighbour at `tateCohomology 0` | `simp only [eqToHom_refl, Category.id_comp]` **then pass the absorber test** | **reduce (G1)** |
+  | 321 | ↑ same thm (under the L275 flag) | `erw [CFT.Foundations.pOpcycles_tateSnakeSeamOpcycles_assoc]` | Foundations reassoc lemma across opcycles carrier | `reassoc_of%` non-assoc form, or local `_apply`; else keep w/ verdict | **try (G4)** |
+  | 375 | `cyclesCup` (**def**) | `.types` flag | liftCycles ctor; cocycle args in `linearYonedaObj` carrier; removal test fails at L413 | KEEP flag (upstream, def not measured); drop L410 `change` via `cochainCupMap_tmul` | annotated **upstream**; `change` reducible |
+  | 427 | `homologyπ_cyclesCup_boundary_left` | `.types` flag | **UNANNOTATED** — same `homCochainComplex` cycles carrier via `cyclesCup_i`/`iCycles_d`/`toCycles_i` | seamcheck → remove via api lemmas if ours, else **upstream** annotation | **ledger gap (G2)** |
+  | 506 | `homologyπ_cyclesCup_boundary_right_aux` (private) | `.types` flag | **UNANNOTATED** — mirror of L427 in other degree frame | same as L427 | **ledger gap (G2)** |
+  | 670 | `linearYonedaCupHomology_homologyπ_tmul` | `respectTransparency` flag | characterization/api-lemma of `linearYonedaCupHomology`; monoidal ModuleCat tensor vs plain `TensorProduct` | LEAVE unless G3 junction lemma frees it | annotated **construction**, verdict api-lemma |
+  | 694 | ↑ same thm (under the L670 flag) | `erw [LinearMap.quotKerEquivOfSurjective_symm_apply]` | Mathlib lemma on plain `TensorProduct` vs monoidal tensor element | junction `_apply` lemma → plain `rw`, **then pass the absorber test** | **reduce (G3)** |
+  | 696 | ↑ same thm (under the L670 flag) | `erw [LinearMap.comp_apply]` | same carrier mismatch | same junction lemma, **then pass the absorber test** | **reduce (G3)** |
+  | 885 | `tateComplexIsoLinearYoneda_naturality` | `respectTransparency` flag | nonneg branch elementwise on `(tateComplex A).X (ofNat n)` (`ConnectData.X`) vs `homCochainComplex` carrier | LEAVE | annotated **construction** (needs `homCochainComplexMap`, api-lemma) |
+  | 962 | `tateCohomologyIsoLinearYonedaHomology_naturality` | `erw [Category.id_comp, Category.id_comp]` (×2) | **no flag on this thm** — pure erw; same eqToHom→𝟙 idiom as L316 | `simp only [eqToHom_refl, Category.id_comp]` (flag-free: honest once it fires) | **reduce (G1), start here** |
+  | 968 | `linearYonedaCupHomology_naturality` | `.types` flag | **UNANNOTATED** — monoidal-tensor/`homCochainComplex` carrier; all CFT defs in play verdicted | seamcheck → remove via api lemmas, else **construction**/**upstream** | **ledger gap (G2/G3)** |
+
+  **Already-verdicted defs (cite, do not re-spend):** `cyclesCup`, `linearYonedaCupHomology`, `homCochainComplexMap`, `invariantsToHomCochainCyclesH0`, `cochainCupMap`, `cochainCupBilin` → **api-lemma**; `invariantCochainZero`, `tateCupOfDiagonal` → **tagged** (all task port-cup-l08-1, `dashboard/definitions/CFT.Cup.<def>.json`).
+
+  ## Grouped plan (ordered by expected yield)
+
+  - **G1 — eqToHom→𝟙 → `erw [Category.id_comp]` (sites 962, 316).** Highest yield, lowest risk: up to 3 erw, no flag/change touched. Both sites do `rw [show eqToHom (tateCohomology_def ..) = 𝟙 _ from rfl]` (L962 via the `hEqA`/`hEqA'` `have … := rfl` pair) then `erw [Category.id_comp]`. Replace each `… + erw [Category.id_comp]` with one `simp only [eqToHom_refl, Category.id_comp]`, or restate the `homologyι_naturality`/`homologyMap` step so no eqToHom arises. **Start with L962** — its theorem `tateCohomologyIsoLinearYonedaHomology_naturality` has **no `set_option`**, so a passing `simp only` is honest outright (isolated, flag-free win). **L316 is different:** it lives inside `tateH0ToTateZero_comp_…`, which keeps the L275 `respectTransparency false` flag. A `simp only` there may fire only because the flag unifies the `(tateComplex).homology 0` vs `tateCohomology 0` carriers at `.default`; before accepting it you MUST pass the §C18 absorber test (`set_option backward.isDefEq.respectTransparency true in with_implicit simp only [eqToHom_refl, Category.id_comp]`, or a strict `rw` re-test). `simp only` does not silently drop to default transparency the way `erw` does, so a flag-free `simp only` either closes at standard transparency (honest) or fails cleanly — but inside the flagged L275 declaration the flag can mask that, which is exactly what the absorber test catches. If it does not fire / does not pass the absorber test, keep the `erw` with the `sweep_erw` `rw`-tried verdict comment rather than hiding. `lake build` then `sweep_erw` to confirm demotion.
+  - **G2 — unannotated `.types false` + Mathlib cycles carrier (sites 427, 506, 375).** Closes two ledger gaps and drops one `change`. (1) seamcheck the module and READ the captured rows for L427/L506. (2) If either shows an `ours` constant → remove the flag by restating the cycles steps through the tagged api lemmas `cyclesCup_i`/`cochainCupMap_tmul` at the goal spelling (same recipe used honestly at L447–451 / L487–489 in this file). (3) If Mathlib-only (expected: same `linearYonedaObj`/`linearYoneda` carrier as the already-upstream `cyclesCup`) → add `upstream` annotations naming **the constants seamcheck actually captures** (expected `ChainComplex.linearYonedaObj`, `CategoryTheory.linearYoneda`; record what the run returns, not a guessed set). (4) For `cyclesCup` (L375): the `.types false` stays **upstream** (def not measured by seamcheck; cite the `port-slab-05-finalize` `CD_nomarker.lean` removal test that fails at L413), but replace the L410 `change` with a `rw` through `cochainCupMap_tmul` (api-lemma verdict) — a genuine rewrite, not another change/show. Because L410 sits inside the flagged `cyclesCup` def, re-test the demoted `rw` with the absorber test before accepting the `change` drop.
+  - **G3 — monoidal tensor carrier in the descent api-lemma + naturality (sites 694, 696, 670, 968).** Add ONE junction `@[simp]`/`_apply` lemma identifying the monoidal `ModuleCat` tensor element with plain `⊗ₜ[k]` (built on `ModuleCat.MonoidalCategory.tensorHom_tmul`) so `LinearMap.quotKerEquivOfSurjective_symm_apply` (L694) and `LinearMap.comp_apply` (L696) fire via plain `rw` — the `rw [quotKerEquivOfSurjective_symm_apply, Submodule.liftQ_apply]` pattern is plain `rw` in several other modules, so the only obstruction is the tensor carrier. The junction lemma must itself be proved honestly (by `rfl`/existing lemmas, no new flag/erw); if proving it needs a flag it only moves the debt — do not ship it. L694/L696 are inside the flagged L670 declaration, so each demoted `rw` must pass the §C18 absorber test (`set_option backward.isDefEq.respectTransparency true in with_implicit rw […]`) before acceptance. After the junction lands, re-test the L670 flag with it off (may or may not be removable — leave as construction if not). For L968 (unannotated naturality flag): seamcheck, then remove via the api lemmas (`cyclesCup_i`, `cochainCupMap_tmul`, `homCochainComplexMap_f_hom_apply`, `linearYonedaCupHomology_homologyπ_tmul`, `homologyπ_naturality`) or annotate construction citing the verdicted defs (`cyclesCup`, `linearYonedaCupHomology`, `homCochainComplexMap`, `cochainCupMap`). Never swap an erw for a `change`.
+  - **G4 — degree-0 upstream flags + one Foundations erw (sites 206, 275, 321).** Low yield: re-run seamcheck, confirm `needs` stays Mathlib-only, refresh the two upstream annotation dates. For the erw L321 (`CFT.Foundations.pOpcycles_tateSnakeSeamOpcycles_assoc`): try `rw [reassoc_of% CFT.Foundations.pOpcycles_tateSnakeSeamOpcycles]` (the non-assoc lemma exists at `CFT/Foundations/Tate.lean:1440`) or a local `_apply` restatement at the goal's opcycles spelling kept inside CochainDescent. Note `pOpcycles_tateSnakeSeamOpcycles` is itself kept as `erw` in `Foundations/TateGroupIso.lean`, so demotion may not fire; if `sweep_erw` says no, keep L321 with the recorded verdict, and because it is under the L275 flag run the absorber test on any candidate `rw`. **Do not restate the Foundations lemma in its home module.**
+  - **G5 — already-honest api-lemmas (sites 184, 885).** No yield; only reconfirm their annotations after the other groups land. Do not churn.
+
+  ## Procedure
+
+  1. Read TechDebt Part I §8 (Defeq & transparency, incl. the §C18 absorber test), §10 (`erw`, removal recipe + sweep_erw semantics), §13 (proof golf) on `port/cft` BEFORE editing. Note §10: tag first, sweep second; `change` is the same pathology tracked soft; the §10 recipe's `show` step is superseded here by §F40 (a `change`/`show`-only bridge is NOT a reduction).
+  2. Work **group by group** in the order above. After each group:
+     - `lake build CFT.Cup.CochainDescent`
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Cup.CochainDescent` and read both the **hidden** and **declared** sections (hidden ours must be 0; declared count should drop by the markers you removed).
+  3. Write one verdict file per newly tagged / new-api-lemma **definition** under `dashboard/definitions/`, with `task: port-debt-cup-cochaindescent-1`. (This module's existing defs are already verdicted — cite them, do not duplicate. A new junction *lemma* is not a def and needs no verdict file, but it must be honest per G3.)
+  4. `dashboard/tools/sweep_erw.py run --files CFT/Cup/CochainDescent.lean` is allowed **only AFTER** tags/API lemmas exist, to demote what they freed; never as the first move. `run` never touches the tree; `apply` refuses a dirty tree and skips def-body sites without `--include-defs`. **§10/§C18 absorber caveat (mandatory here):** for an erw/change inside a declaration still carrying a flag — L316 (L275 flag), L694/L696 (L670 flag), L410 (L375 def flag) — re-test the demoted `rw`/`simp` as `set_option backward.isDefEq.respectTransparency true in with_implicit <tac>`; if the strict `erw` passes and the strict `rw` fails, the flag absorbed the `e` — keep the debt. Accept a demotion only when it survives this test.
+  5. For every site that must stay, record a cause the ledger can hold: an `upstream` annotation naming the Mathlib declaration seamcheck captures, or a `construction` annotation whose definitions have verdicts. For an erw that cannot go, record the `sweep_erw` `rw`-tried verdict at the site or in one comment naming the run.
+
+  ## Exit criteria
+
+  - `CFT.Cup.CochainDescent` builds green; full gate **GATE PASS**.
+  - seamcheck **hidden ours = 0** (before and after).
+  - `set_option` and `erw` counts **strictly lower** than 9 / 6 — OR every remaining site carries a ledger-holdable annotation (the three unannotated flags L427/L506/L968 MUST end annotated or removed either way).
+  - `change` count **not higher** than 6 (ideally 5 after G2's `cyclesCup` fix).
+  - `scripts/port_gate_check.py sigdiff port/cft` on the module: **rule 5 OK** (the `_hcomm` hypothesis of `linearYonedaCupHomology_naturality` and every other signature stay byte-identical).
+  - `notes:` record before/after `set_option`/`erw`/`change` counts (`python3 dashboard/generate.py` or the three `grep -c`s), seamcheck hidden/declared before and after, and a **per-site outcome table** (removed / annotated-upstream / annotated-construction / kept-with-verdict), explicitly noting the absorber-test result for any L316/L694/L696/L410 demotion claimed as removed.
+  - A **Lessons:** block of 1–5 bullets.
+
+  ## If a session runs out
+
+  Commit the green, gate-passing work (do not leave the tree red); leave the task status **open**; and write `notes:` with the before/after counts measured so far and the exact next group/site to resume at. Partial progress (e.g. G1 landed, G2 mid-flight) is fine as long as the committed state builds and passes the gate.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Cup/CochainDescent.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 9, "erw": 6, "change": 6, "respectTransparency": 9, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-03), task port-debt-cup-cochaindescent-1.
+  Counts (grep on CFT/Cup/CochainDescent.lean): set_option 9 -> 8, erw 6 sites/5 lines -> 2/2, change 6 -> 6.
+  seamcheck (python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams3.json CFT.Cup.CochainDescent):
+  before ok 16 / fail 13 (declared 8, hidden 5, hidden ours 0); after ok 17 / fail 12 (declared 7, hidden 5, hidden ours 0).
+  Gate: bash scripts/port-gate.sh -> GATE PASS (full build green; sigdiff rule 5 OK).
+
+  Per-site outcome:
+  | Site | Decl | Outcome |
+  |---|---|---|
+  | 184 flag | invariantsToHomCochainCyclesH0_i | unchanged, annotated construction (G5) |
+  | 206 flag | iCycles_comp_tateComplexIsoLinearYoneda_hom_f_zero | unchanged, annotated upstream |
+  | 275 flag | tateH0ToTateZero_comp_..._zero | unchanged, annotated upstream |
+  | 316 erw | same | KEPT. `simp only [eqToHom_refl, Category.id_comp]` fires only under the L275 flag; absorber test (`set_option ... true in with_implicit simp only [...]`) fails -> not a reduction |
+  | 321 erw | same | KEPT. strict and flagged `rw [pOpcycles_tateSnakeSeamOpcycles_assoc]` both fail (`inhomogeneousCochains A` vs `(cochainsFunctor k G).obj A`); `conv_lhs => rw [← cochainsFunctor_obj]` first does not help either |
+  | 375 flag + 410 change | cyclesCup (def) | flag unchanged (annotated upstream). change KEPT: `rw [ModuleCat.comp_apply ×2, tensorHom_tmul, cochainCupMap_tmul]` passes the absorber test, but the next step (`linearYonedaObj_d` + `hom_ofHom`) cannot be rewritten by simp even under the `.types` flag (ill-typed `ofHom (leftComp ..)` at the linearYonedaObj carrier), so the cochain-level Leibniz `rw` never sees `X.d ≫ cochainCup ..` without the change |
+  | 427 flag | homologyπ_cyclesCup_boundary_left | ANNOTATED upstream (linearYonedaObj carrier; removal test fails at a cochain-level rw) |
+  | 506 flag | homologyπ_cyclesCup_boundary_right_aux | ANNOTATED upstream (same carrier; removal test leaves unsolved goals) |
+  | 670 flag | linearYonedaCupHomology_homologyπ_tmul | REMOVED (the row is now OK at .implicit, not relocated); annotation entry deleted |
+  | 694/696 erw | same | REMOVED: plain `rw` (with `LinearEquiv.coe_coe` before `quotKerEquivOfSurjective_symm_apply`, `ModuleCat.hom_comp` before the last `comp_apply`). No flag left, so no absorber question |
+  | 885 flag | tateComplexIsoLinearYoneda_naturality | unchanged, annotated construction (G5) |
+  | 962 erw ×2 | tateCohomologyIsoLinearYonedaHomology_naturality | REMOVED: `hmap` now states `(tateCohomologyFunctor p).map fA = eqToHom _ ≫ homologyMap _ p ≫ eqToHom _.symm` (well-typed), then `simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]`. Theorem stays a hidden upstream-only row (the `rfl` of `hmap` needs `tateCohomologyFunctor`), as before |
+  | 968 flag | linearYonedaCupHomology_naturality | ANNOTATED upstream (removal test: `rw [cochainCupMap_tmul]` in `hmap` fails on `x ≫ fA` typed at Hom vs carrier) |
+
+  How the G3 win was made (verdict file updated to `restructured`, dashboard/definitions/CFT.Cup.linearYonedaCupHomology.json):
+  the def body's final `ModuleCat.ofHom` is ascribed `: ModuleCat.of k (H ⊗[k] H') ⟶ ModuleCat.of k H''`. Unascribed, the
+  elaborator unified `of k ?Y` with `homology (p+q)` by unfolding `ShortComplex.homology`, so `ofHom` carried
+  `homologyData.left.2` carriers/instances; that, not the monoidal tensor, was the seam. No junction lemma was needed.
+  In the API lemma use `rw [linearYonedaCupHomology]`, not `unfold`: with `unfold` the row stays hidden-ours.
+
+  Lessons:
+  - Next time a characterization lemma of a tactic-built `ModuleCat.ofHom` def needs a flag/erw, read the `rw [ModuleCat.hom_ofHom]` failure without the flag first: if the expected `ofHom` target shows `….homologyData.left.2` (or any unfolded carrier), ascribe the `ofHom` at `ModuleCat.of k X ⟶ ModuleCat.of k Y` in the def body; that freed one flag and two erw here at zero cost.
+  - Next time an `eqToHom (h : F.obj A = (…).homology n)` meets an `rfl` restatement of `F.map f`, state the restatement conjugated by the eqToHoms (`F.map f = eqToHom h ≫ G f ≫ eqToHom h'.symm`, well-typed) and cancel with `eqToHom_trans_assoc, eqToHom_refl`, instead of `eqToHom h = 𝟙 _ := rfl` + `erw [Category.id_comp]`.
+  - Watch for `unfold D` vs `rw [D]` in an API lemma: seamcheck kept the `unfold` version as a hidden `ours` row (needs D) while the `rw [D]` version is OK at .implicit — rerun seamcheck after either.
+  - Watch for the word `erw` in comments: seamcheck's `weak_markers` greps the declaration text, so a comment mentioning `erw` shows up as a marker on the theorem.
+  harvested: port-slab-14-finalize

@@ -130,6 +130,13 @@ noncomputable def deflationLayerFurtherQuot (U : OpenNormalSubgroup G) :
     rw [Submodule.comap_id]; exact unLayerNorm_range_le_normImage_comap A U)
 
 omit [TotallyDisconnectedSpace G] in
+/-- `deflationLayerFurtherQuot` on a class is the class of the same representative (the
+API consumers rewrite with instead of unfolding `deflationLayerFurtherQuot`). -/
+theorem deflationLayerFurtherQuot_mk (U : OpenNormalSubgroup G) (x : invariants A.ρ) :
+    deflationLayerFurtherQuot A U (Submodule.Quotient.mk x) = Submodule.Quotient.mk x :=
+  rfl
+
+omit [TotallyDisconnectedSpace G] in
 /-- The `tateZeroLinearQuotEquiv` sends the constant coherent family
 `tateZeroDiagLinear A c` of an invariant `c` to its class `[c]` in `A^G / N_G A`.
 This is the inverse of the surjective diagonal, evaluated on `mk c`. -/

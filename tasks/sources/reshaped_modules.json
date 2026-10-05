@@ -175,7 +175,7 @@
    "dropped_prefixes": []
   },
   "CFT/ProfiniteCohomology/ContinuousInfResShiftLayerLeftMatchWholeU.lean": {
-   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep); ported by port-profinitecohomology-l38-1: every h1U hypothesis `IsZero ((continuousCohomology k ↥U 1).obj (discreteModel …))` becomes `IsZero (continuousCohomology 1 (discreteModel …))`, fixedRep → Rep.quotientToInvariants (retirement map), and the Prop-valued `noncomputable def shiftLeftMoveBLHSStepSES` is declared `theorem` (same type; as the landed parent ContinuousInfResShiftLayerLeftComponent did, def-is-proposition linter); nothing else changed",
    "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
    "ruling": "2026-09-30 Edison, option (b)",
    "dropped": {},
@@ -183,6 +183,20 @@
   },
   "CFT/ProfiniteCohomology/ContinuousInfResStabilisation.lean": {
    "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/ContinuousInfResErrorLayerColim.lean": {
+   "reason": "stated against the retired functor-level continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep): the hypothesis hvanish1 of isZero_forget₂_colimit_errorH1Layer, isZero_colimit_errorH1Layer and errorH1Layer_groupCohomology_colim_isZero is IsZero ((continuousCohomology k ↥U 1).obj (discreteModel (res A))), now IsZero (continuousCohomology 1 (discreteModel (res A))); added by port-profinitecohomology-l34-1 (not on the original list)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/ContinuousInfResErrorLayerColimGeneric.lean": {
+   "reason": "stated against the retired functor-level continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep): the body type of uSideLayerValueΦ is (forgetTopModuleCat k).obj ((continuousCohomology k (layerHom ↑U V).range n).obj (discreteModel …)), now (forgetTopModuleCat k).obj (continuousCohomology n (discreteModel …)); every other statement of the module is port-source's modulo the retirement map (map_hom_congr → groupCohomology.map_congr, proofs only); added by port-profinitecohomology-l36-1 (not on the original list)",
    "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
    "ruling": "2026-09-30 Edison, option (b)",
    "dropped": {},
@@ -365,6 +379,13 @@
    "dropped": {},
    "dropped_prefixes": []
   },
+  "CFT/ProfiniteCohomology/SylowVanish.lean": {
+   "reason": "stated against the retired functor-level continuous-cohomology API (Mathlib #41144 upstreamed it): the only reshaped statement, isZero_continuousCohomology_of_sylow_vanish, follows the memo §2 row `(continuousCohomology k G n).obj X ⇒ continuousCohomology n X` in the hypothesis hSylow and the conclusion; the coefficient `discreteModel A` / `discreteModel (Rep.res Gp.toSubgroup.subtype A)`, the hypotheses and the name are unchanged (the section instance `[T2Space G]`, unused by the statement and proof, is omitted at the linter's request). Added by port-profinitecohomology-l33-1 (not on the original list).",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
   "CFT/ProfiniteCohomology/TatePositiveExact.lean": {
    "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
    "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
@@ -458,6 +479,34 @@
   },
   "CFT/ProfiniteCohomology/ClosedSubgroupColimit.lean": {
    "reason": "stated against the retired functor-level continuous cohomology (Mathlib #41144 upstreamed it as TopRep with object-level continuousCohomology): uSideLayerColimitIso and uSideLayerCocone_pt name the apex `(continuousCohomology k ↥H n).obj (discreteModel (Rep.res H.subtype A))` at port-source, a spelling (`↥H`) the `(continuousCohomology k H n).obj` retirement-map row does not match; ported as `continuousCohomology n (discreteModel (Rep.res H.subtype A))`. uSideLayerCocone_ι_app_eq_forget_continuousInf and its _apply form name the leg `continuousInf (Rep.res H.subtype A) n (restrictionONS H W.unop)`, whose first argument was a `Rep` coerced through the retired Action (TopModuleCat k) API; the landed reshaped `continuousInf` takes the TopRep, so it is ported as `continuousInf (discreteModel (Rep.res H.subtype A)) n (restrictionONS H W.unop)` — the same coefficient object, as in the landed FiniteLayerCocone (`finiteLayerCocone_ι_app`). Names, hypotheses and content unchanged, nothing dropped; added by port-profinitecohomology-l31-1",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCup/CompatPosLayerModelBridgeComparison.lean": {
+   "reason": "consumes the reshaped CompatPosLayerModelBridgeInf / ProfiniteCohomology.Inflation: port-source's `continuousInf A n W` (A : Rep ℤ G, W : OpenNormalSubgroup G, on the retired Action (TopModuleCat k) G API) is Mathlib-#41144-style `continuousInf (discreteModel A) n (W : Subgroup G)` on TopRep k G (the `discreteModel` row of the table, exactly as the landed `bridgeG_continuousInf_descendLayerClass` it cites); only that subterm of the one theorem's statement changes; added by port-profinitecup-l34-1 (not on the original list)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/ContinuousInfResUSideConjDelta.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep): the functor-level homogeneousCochains k ↥U / continuousCohomology k ↥U m and the natural iso continuousCohomologyHomogeneousCochainsPull are object-level upstream (TopRep.homogeneousCochains X, continuousCohomology m X), and Action.res c_σ is TopRep.resFunctor along contHom c_σ; uSideConjForgottenNatTrans is assembled componentwise (naturality = continuousCohomologyHomogeneousCochainsPull_naturality) instead of by whiskering; added by port-profinitecohomology-l35-1 (not on the original list)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/ContinuousInfResShiftLayerLeftMatch.lean": {
+   "reason": "stated against the retired functor-level continuous cohomology (Mathlib #41144 upstreamed it as TopRep with object-level continuousCohomology): the layer-supply hypotheses h1V/h1V'/h1U/h1 of shiftLeftMoveBLHSStep_infl_naturality, contShiftUpFiniteShiftLeftIso_hom_eq and contShiftUpFiniteShiftLeftNatIso are `IsZero ((continuousCohomology k ↥V 1).obj (discreteModel …))` at port-source, a spelling the `(continuousCohomology k H n).obj` retirement-map row does not match; ported as `IsZero (continuousCohomology 1 (discreteModel …))` (as the landed ContinuousInfResShiftLayerLeftComponent, whose shiftLeftMoveBLHSStep they feed), nothing else changed; added by port-profinitecohomology-l37-1",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/ContinuousInfResInflationIntertwine.lean": {
+   "reason": "stated against the retired functor-level continuous cohomology (Mathlib #41144 upstreamed it as TopRep with object-level continuousCohomology): the layer-supply hypotheses h1W/h1V/h1U/h1 of shiftLeftMoveBRHS_hom_eq, contShiftUpBRHS_inflation_comm, shiftUpFinite_δ_inflation_comm, contShiftUpInflationIntertwine_app and contShiftUpInflationIntertwine are `IsZero ((continuousCohomology k ↥V 1).obj (discreteModel …))` at port-source, a spelling the `(continuousCohomology k H n).obj` retirement-map row does not match; ported as `IsZero (continuousCohomology 1 (discreteModel …))` (as the landed ContinuousInfResShiftLayerLeftMatch / ContinuousInfResContShiftFinalNatIso they feed); every other statement is port-source's modulo the retirement map (fixedRep → Rep.quotientToInvariants, CFT.Foundations.les_δ → groupCohomology.δ, proofs only: map_hom_congr → groupCohomology.map_congr); added by port-profinitecohomology-l38-1 (not on the original list)",
    "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
    "ruling": "2026-09-30 Edison, option (b)",
    "dropped": {},

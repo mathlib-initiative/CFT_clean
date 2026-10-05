@@ -720,16 +720,10 @@ lemma inhomogeneousCochainsStandardHomIso_hom_f_zero_single (B : Rep k H)
     (φ : (groupCohomology.inhomogeneousCochains B).X 0) (g : Fin 1 → H) (a : k) :
     (Rep.Hom.hom ((inhomogeneousCochainsStandardHomIso B).hom.f 0 φ)).toLinearMap
         (MonoidAlgebra.single g a) = a • B.ρ (g 0) (φ (default : Fin 0 → H)) := by
-  -- Reduce the positive bridge to `leftComp (isoStandardComplex.inv.f 0) ∘ freeLiftLEquiv.symm`.
-  -- Remaining: `(diagonalSuccIsoFree.hom ≫ freeLift φ)` evaluated on `single g a`, via
-  -- `diagonalSuccIsoFree_hom_single` + `freeLift_single_single`.  Blocked on the
-  -- `(standardComplex k H).X 0 ≅ diagonal k H (0+1)` instance-transparency defeq.
-  simp only [inhomogeneousCochainsStandardHomIso, linYonedaObjMapIso_symm_hom_f,
-    Iso.trans_hom, HomologicalComplex.comp_f, groupCohomology.inhomogeneousCochainsIso,
-    HomologicalComplex.Hom.isoOfComponents_hom_f, ModuleCat.hom_comp,
-    LinearMap.comp_apply]
-  erw [ModuleCat.hom_ofHom, Linear.leftComp_apply, Rep.hom_comp,
-    Representation.IntertwiningMap.comp_apply]
+  -- Reduce the positive bridge to `isoStandardComplex.inv.f 0 ≫ freeLiftLEquiv.symm φ` by its
+  -- stated component lemma, then evaluate on `single g a`.
+  rw [inhomogeneousCochainsStandardHomIso_hom_f, Rep.hom_comp,
+    Representation.IntertwiningMap.toLinearMap_apply, Representation.IntertwiningMap.comp_apply]
   have hs : (Rep.Hom.hom ((Rep.barComplex.isoStandardComplex k H).inv.f 0)) (MonoidAlgebra.single g
     a)
       = Finsupp.single (default : Fin 0 → H) (MonoidAlgebra.single (g 0) a) := by
@@ -739,8 +733,11 @@ lemma inhomogeneousCochainsStandardHomIso_hom_f_zero_single (B : Rep k H)
     rw [hinv]
     exact diagonalSuccIsoFree_hom_single g a
   rw [hs]
-  -- `(ModuleCat.Hom.hom E.symm.hom) φ` is definitionally `Rep.freeLift φ`, so this is
-  -- `Representation.freeLift_single_single` up to defeq.
+  -- `(Rep.freeLiftLEquiv …).symm φ` is definitionally `Rep.freeLift φ`, so this is
+  -- `Representation.freeLift_single_single` up to defeq.  The flag stays: the statement
+  -- evaluates at `single g a` with `g : Fin 1 → H`, which is `(standardComplex k H).X 0` only
+  -- through Mathlib's `classifyingSpaceUniversalCover`, so the goal is not type-correct at
+  -- `.implicit` (measured: an API-lemma closer fails `rw` with exactly that diagnosis).
   exact Representation.freeLift_single_single B.ρ (default : Fin 0 → H) (g 0) a
     (fun j : Fin 0 → H => φ j)
 
@@ -934,7 +931,6 @@ lemma tateComplexStandardHomIso_naturality_f_negSucc {B C : Rep k H} (f : B ⟶ 
   rw [diagonalHomEquiv_comp_apply, LinearEquiv.apply_symm_apply]
   simp [groupHomology.chainsMap_id_f_hom_eq_mapRange]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Naturality of `tateComplexStandardHomIso` in the coefficient module.**
 Packages the Tate/complete-standard chain isomorphism as natural in the
 coefficient `H`-module `B`.  For `f : B ⟶ C` the square commutes at the level of
@@ -949,7 +945,8 @@ theorem tateComplexStandardHomIso_naturality {B C : Rep k H} (f : B ⟶ C) :
           ((completeStandardResolution k H).complex.op) := by
   apply HomologicalComplex.hom_ext
   intro i
-  simp only [HomologicalComplex.comp_f]
+  refine (HomologicalComplex.comp_f _ _ i).trans
+    (Eq.trans ?_ (HomologicalComplex.comp_f _ _ i).symm)
   match i with
   | (n : ℕ) => exact tateComplexStandardHomIso_naturality_f_ofNat f n
   | Int.negSucc n => exact tateComplexStandardHomIso_naturality_f_negSucc f n
@@ -1117,9 +1114,8 @@ theorem tateComplexStandardHomIso_homologyMap_naturality {B C : Rep k H}
   have hL : HomologicalComplex.homologyMap ((tateComplexFunctor k H).map f) n
         ≫ HomologicalComplex.homologyMap (tateComplexStandardHomIso C).hom n
       = HomologicalComplex.homologyMap
-          ((tateComplexFunctor k H).map f ≫ (tateComplexStandardHomIso C).hom) n := by
-    set_option backward.isDefEq.respectTransparency false in
-    rw [← HomologicalComplex.homologyMap_comp]
+          ((tateComplexFunctor k H).map f ≫ (tateComplexStandardHomIso C).hom) n :=
+    (HomologicalComplex.homologyMap_comp _ _ n).symm
   have hR : HomologicalComplex.homologyMap (tateComplexStandardHomIso B).hom n
         ≫ HomologicalComplex.homologyMap
             ((NatTrans.mapHomologicalComplex ((linearYoneda k (Rep k H)).map f)
@@ -1129,12 +1125,10 @@ theorem tateComplexStandardHomIso_homologyMap_naturality {B C : Rep k H}
           ((tateComplexStandardHomIso B).hom ≫
             (NatTrans.mapHomologicalComplex ((linearYoneda k (Rep k H)).map f)
                 (ComplexShape.down ℤ).symm).app
-              ((completeStandardResolution k H).complex.op)) n := by
-    set_option backward.isDefEq.respectTransparency false in
-    rw [← HomologicalComplex.homologyMap_comp]
-  rw [hL, hR]
-  exact congrArg (fun m => HomologicalComplex.homologyMap m n)
-    (tateComplexStandardHomIso_naturality f)
+              ((completeStandardResolution k H).complex.op)) n :=
+    (HomologicalComplex.homologyMap_comp _ _ n).symm
+  exact hL.trans ((congrArg (fun m => HomologicalComplex.homologyMap m n)
+    (tateComplexStandardHomIso_naturality f)).trans hR.symm)
 
 /-! ### Reshape-normalised coefficient naturality (up-ℤ form)
 

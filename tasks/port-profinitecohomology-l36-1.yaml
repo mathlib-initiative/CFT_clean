@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l36-1
 title: "Port 2 ProfiniteCohomology module(s), import level 36, slab 15: ContinuousInfResErrorLayerColimGeneric, ContinuousInfResShiftLayerLeftComponent"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l08-2, port-profinitecohomology-l01-2, port-profinitecohomology-l02-2, port-profinitecohomology-l08-2, port-profinitecohomology-l09-1, port-profinitecohomology-l32-1, port-profinitecohomology-l33-1, port-profinitecohomology-l34-1, port-profinitecohomology-l35-1, port-ruling-contcohom-toprep]
 summary: "Port 2 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 15; per-definition attempt budget: 25 tool calls)."
@@ -57,3 +57,33 @@ notes: |
   2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology
   subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md). Resumes when Edison rules.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 36).
+  2026-10-05 (worker, worktree_000400): both modules ported, full build green, GATE PASS.
+  ContinuousInfResErrorLayerColimGeneric: map_hom_congr → groupCohomology.map_congr (5 sites; the two `_refl` uses drop the
+  explicit `(φ := …) (ψ := 𝟙 _)` — passing `𝟙 _` explicitly timed out in whnf; let `map_id` fix ψ and close the
+  coefficient goal with `rw [coeffInclΦ_hom_toLinearMap, sys.ι_id V]; rfl`); uSideLayerValueΦ reshaped to object-level
+  `continuousCohomology n (discreteModel …)` (module added to reshaped_modules.json). Tagged @[implicit_reducible] (all
+  transparent wrappers, mirrors of the tagged A-hard-wired siblings): coeffInclΦ, layerInfResRawInflΦ, errorLayerObjΦ,
+  errorLayerMapΦ, errorLayerΦ, uSideLayerValueΦ, errorLayerModuleIsoObjΦ, domCoeffInclΦ, layerRangeInflMapΦ,
+  uSideInflationMapΦ, uSideColimDiagramΦ — hidden ours 7 → 0, and the three `respectTransparency.types false in` markers
+  became removable (deleted). errorLayerModuleIsoObjΦ_naturality declared + annotated (uncaptured; residual ours are
+  finiteGroupCohomologyIso / finiteContCochainComplexIso / homogInhomogCochainIso, all api-lemma verdicts), exactly as
+  the landed errorLayerModuleIsoObj_naturality.
+  ContinuousInfResShiftLayerLeftComponent: fixedRep → Rep.quotientToInvariants; h1U/h1V hypotheses reshaped to
+  `IsZero (continuousCohomology 1 (discreteModel …))`; fixedRepTop → `(TopRep.relInvariantsFunctor k S).obj
+  (discreteModel …)`, bridged to `discreteModel (quotientToInvariants …)` by
+  `(ContinuousCohomology.functor k _ 1).mapIso (relInvariantsDiscreteModelIso …)`. `shiftLeftMoveBLHSStepSES` is a
+  Prop: `noncomputable def` → `theorem` (defLemma linter; type unchanged). Its unused binders m/hVc/hUopen/h1V are kept
+  and referenced by `have _ := …` (TechDebt.md §21). New API lemma layerResMapHom_apply_coe (verdict api-lemma); its
+  h1UV block extracted as isZero_groupCohomology_one_layerRes_of_isZero (rule 7; ContinuousInfResShiftLayerLeftMatchWholeU
+  repeats the same argument — reuse it there).
+  Lessons:
+  - next time, when a port-source proof passes `(ψ := 𝟙 _)` to `groupCohomology.map_congr` against `map_id`, leave ψ
+    implicit: elaborating `𝟙 _ : res (MonoidHom.id _) B ⟶ B` explicitly spins (200000 heartbeats at whnf).
+  - next time, tag every Φ-wrapper of a "generic" mirror module at once, by the verdicts of its A-hard-wired sibling
+    (`dashboard/definitions/<sibling>.json`): here 11 tags removed all hidden ours seams AND every
+    `respectTransparency.types false in` marker in one rebuild.
+  - watch for a `noncomputable def` whose type is a Prop (`….ShortExact`): the defLemma linter fires; switch it to
+    `theorem` (the gate prints it as RESHAPED in reshaped modules; flag it for the reviewer).
+  - next time, a reshaped `fixedRepTop`-typed `IsZero` feeding `isZero_continuousCohomology_discreteModel_iff_groupCohomology`
+    needs `hsrc.of_iso ((ContinuousCohomology.functor k _ n).mapIso (relInvariantsDiscreteModelIso A S)).symm`.
+

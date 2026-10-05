@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.Foundations.standardCochain",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "fix": "rfl junction lemma `standardCochain_d : (standardCochain A).d i j = (MonoidalClosed.pre ((Rep.standardComplex k G).d j i)).app A := rfl` (added), consumers repointed from `simp only [standardCochain, Functor.mapHomologicalComplex_obj_d, HomologicalComplex.op_d]` / `hd := rfl`",
+   "outcome": "landed: seamcheck OK on the lemma; `standardAug_comp_d` lost its `simp only [standardCochain]` unfold and all 4 `erw`, `standardCochainInvariantsIso` lost `hd := rfl` and 4 of 6 `erw` (`Linear.leftComp_apply` remains); but `standardAug_comp_d` and `standardCochain_forget₂_homotopyEquiv_inv_f_zero` still FAIL at .implicit with needs_ours = [CFT.Foundations.standardCochain] and still need the flag",
+   "evidence": ".lake/seams1.json (after) vs .lake/seams0.json (before): standardAug_comp_d declared, weak_markers ['erw'] -> [], needs_ours ['CFT.Foundations.standardCochain'] unchanged; without the flag `rw [standardCochain_d, standardAug, Category.assoc]` fails: `The target expression is not type-correct under the implicit transparency level … HomologicalComplex.op (Rep.standardComplex k G) has type @HomologicalComplex ℕ (Rep k G)ᵒᵖ … (ComplexShape.down ℕ).symm but is expected to have type … (ComplexShape.up ℕ) in the application (HomologicalComplex.op (Rep.standardComplex k G)).X`"
+  },
+  {
+   "fix": "what-if: `attribute [local implicit_reducible] standardCochain in` above a flag-free `standardAug_comp_d` (scratch .lake/scratch/B.lean; not landed — the task forbids tagging it)",
+   "outcome": "same failure: tagging does not remove the seam, because the residual unfold is Mathlib's shape defeq `(ComplexShape.down ℕ).symm = ComplexShape.up ℕ` inside the body",
+   "evidence": "lake env lean .lake/scratch/B.lean: identical `Tactic rewrite failed: Did not find an occurrence of the pattern (?f ≫ ?g) ≫ ?h … not type-correct under the implicit transparency level … (ComplexShape.down ℕ).symm … (ComplexShape.up ℕ)` error for the tagged variant"
+  }
+ ],
+ "reason": "Intrinsic to the construction's body, not a wrapper defect: `((ihomInto A).mapHomologicalComplex (ComplexShape.up ℕ)).obj (Rep.standardComplex k G).op` applies an `up ℕ`-shaped functor to the `(down ℕ).symm`-shaped `HomologicalComplex.op`, a seam through Mathlib's plain `ComplexShape.symm`/`down`/`up`. The `CochainComplex (Rep k G) ℕ` statement fixes `up ℕ`; removing the seam needs a restructure (an explicit shape transport of the opposite complex) that changes the defeq every consumer's `standardCochain_X := rfl` relies on — a multi-module change, not a debt-pass fix. Tagging does not help (tried 2).",
+ "task": "port-debt-foundations-standardresolution-1",
+ "date": "2026-10-04"
+}

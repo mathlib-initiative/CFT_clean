@@ -1,0 +1,49 @@
+schema_version: "1"
+id: port-profinitecup-l48-1-1
+title: "Plain-level corollaries of the ClassFormations LES peel lemmas, to shorten CFT.ProfiniteCup.CompatDeltaFstLC: profiniteCup_hπR_core"
+status: complete
+priority: high
+depends_on: []
+summary: "State plain-`V` forms of `tateδLESNeg_comp_π` / `tateδLESZero_comp_π` (and the zero bridge) so that `profiniteCup_hπR_core` in `CFT/ProfiniteCup/CompatDeltaFstLC.lean` (~120-line proof) can drop its long restating `have` ascriptions."
+description: |
+  Follow-up of `port-profinitecup-l48-1` (rule 7, proof > 100 lines: a suspected API gap becomes a task).
+
+  `CFT.ProfiniteCup.profiniteCup_hπR_core` (`CFT/ProfiniteCup/CompatDeltaFstLC.lean`) has a ~120-line tactic proof.
+  Most of the length is three typed `have`s (`hpeel'`, `hpeelZ`, `hbridgeZ`) that restate cited lemmas at the
+  plain open normal subgroup `V` with `hVsurj : UNNormImageSurjAt SA.X₂ SA.X₃ SA.g V`, whereas the lemmas are stated
+  at the cofinal object `(unNormImageSurjProperty A A'' j).ι.obj ⟨V, hVsurj⟩` and over `unUnivNormFamily`:
+    - `CFT.ClassFormations.tateδLESNeg_comp_π` (`CFT/ClassFormations/TateLESBoundaryPeel.lean:96`),
+    - `CFT.ClassFormations.tateδLESZero_comp_π` (`CFT/ClassFormations/TateLESBoundaryPeelZero.lean`),
+    - `CFT.ClassFormations.unSnakeδFactored_zero_bridge_eq_tateδ` (`CFT/ClassFormations/UNSurjectivityColumnFiniteLayerBridgeZero.lean`).
+  Dropping the ascriptions (`have h := lemma …`) breaks the following `rw [← reassoc_of% h]` with "did not find an
+  occurrence of the pattern" (checked 2026-10-04): the pattern carries `(unNormImageSurjProperty …).ι.obj ⟨V, _⟩` /
+  `unUnivNormFamily`, the goal carries `V` / `univNormFamily`.
+
+  How: add, next to each lemma (new declarations only; existing statements unchanged), a corollary taking
+  `(V : OpenNormalSubgroup G) (hV : UNNormImageSurjAt A A'' j V)` whose statement is spelled at `V` and with
+  `univNormFamily`, proved by `exact <lemma> … ⟨V, hV⟩` (the two spellings are defeq; check with seamcheck that the
+  corollary is not a hidden `ours` seam — if it is, declare it with an annotation naming the unfolded definitions).
+  Then in `profiniteCup_hπR_core` replace the typed `have`s by `rw [← reassoc_of% (<corollary> …)]` and rebuild
+  `CFT.ProfiniteCup.CompatDeltaFstLC`; run `python3 dashboard/tools/seamcheck.py` on both modules and `bash scripts/port-gate.sh`.
+  Before naming the corollaries, `git grep -n '<name>' port-source` to avoid a name a later module declares.
+notes: |
+  Filed by port-profinitecup-l48-1 (2026-10-04). Low priority: a readability/length improvement, no seam or sorry depends on it.
+  Done (2026-10-05): added `CFT.ClassFormations.tateδLESNeg_comp_π_of_surjAt` (TateLESBoundaryPeel.lean)
+  and `CFT.ClassFormations.tateδLESZero_comp_π_of_surjAt` (TateLESBoundaryPeelZero.lean): new declarations,
+  stated at a plain `V : OpenNormalSubgroup G` with `hV : UNNormImageSurjAt A A'' j V` and over
+  `univNormFamily` (the zero one with the source iso spelled `flexibility … (-1)`, which
+  `tateδZeroSnakeSourceIso` wraps), each proved by `<lemma> … ⟨V, hV⟩`; seamcheck OK on both (no seam).
+  No bridge corollary was needed: `unSnakeδFactored_zero_bridge_eq_tateδ` is already stated at plain `V`;
+  its `have` was only there because of the `0 - 1` vs `-1` degree spelling.
+  `profiniteCup_hπR_core`: the three restating `have`s, the two `set`s and the `hcore` statement are gone
+  (proof ~120 -> ~33 lines): peel the transition with `rw [← tateProfiniteπ_comp_transition …]`,
+  `simp only [← Category.assoc]`, `refine congrArg (· ≫ tateProfiniteTransition …) ?_`, then `rw` the
+  corollaries. Its remaining seamcheck FAIL needs only `Eq.mpr`/`eqToHom` (Mathlib convention, unchanged).
+  Lessons:
+  - next time a `rcases … | rfl` leaves a degree spelled `0 - 1` where the cited lemma says `-1`, use
+    `dsimp only [Int.reduceSub]`: a dsimproc rewrites the dependent degree arguments too, where
+    `rw [zero_sub]` fails with "motive is not type correct" (eqToHom proofs mention `0 - 1`).
+  - next time a proof states a local `hcore` just to post-compose a fixed map on both sides, peel it with
+    `simp only [← Category.assoc]; refine congrArg (· ≫ f) ?_` instead: it removes the `set`s and the
+    restated statement.
+  harvested: port-slab-14-finalize

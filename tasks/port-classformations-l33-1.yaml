@@ -76,3 +76,4 @@ notes: |
     already package it, and calling them removes every retired name (`infTransEquiv`, `map_hom_congr`) from the proof.
   - Next time a module carries `attribute [local instance] Fintype.ofFinite`, delete it and build before replacing it
     with per-declaration instances: here (as in l24-1) nothing used it.
+  harvested: port-slab-14-finalize

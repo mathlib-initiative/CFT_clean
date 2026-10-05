@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.invSESaδTargetFunctor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the `def` in CFT/Foundations/InflationRestriction.lean (transparent wrapper: functor composite `invSESaFunctor H ⋙ ShortComplex.π₁ ⋙ groupCohomology.functor k (G ⧸ H) (n + 1)` (its source twin `invSESaδSourceFunctor` is already tagged))",
+   "outcome": "tag landed; module and full tree build green; the seams that needed this definition are gone",
+   "evidence": ".lake/seams-ir-before.json vs .lake/seams-ir-after2.json (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out <f> CFT.Foundations.InflationRestriction`): module fail 74 -> 72, declared 8 -> 5, hidden `ours` 25 -> 17; `kerInflationShiftNatIso_naturality` no longer lists the definition in `needs`."
+  }
+ ],
+ "reason": "Transparent wrapper (functor composite `invSESaFunctor H ⋙ ShortComplex.π₁ ⋙ groupCohomology.functor k (G ⧸ H) (n + 1)` (its source twin `invSESaδSourceFunctor` is already tagged)); PORT_STANDARD §5 licenses `@[implicit_reducible]` for this shape and the seamcheck delta shows it was load-bearing.",
+ "wrapper": "functor composite `invSESaFunctor H ⋙ ShortComplex.π₁ ⋙ groupCohomology.functor k (G ⧸ H) (n + 1)` (its source twin `invSESaδSourceFunctor` is already tagged)",
+ "task": "port-debt-foundations-inflationrestriction-1",
+ "date": "2026-10-03"
+}

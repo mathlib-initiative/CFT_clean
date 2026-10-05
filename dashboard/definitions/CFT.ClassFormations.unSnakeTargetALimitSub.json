@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSnakeTargetALimitSub",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "no tag: a `Submodule` `where` literal with a fresh set-builder carrier is not a transparent wrapper (same ruling as the B-side mirror, dashboard/definitions/CFT.ClassFormations.unSnakeTargetLimitSub.json); `unSnakeTargetADiagLinear_surjective` now rewrites with `(mem_unSnakeTargetALimitSub A).1 (…).2 V U h` instead of using `y.2 V U h` as a bare equation",
+   "outcome": "no hidden `ours` seam on unSnakeTargetALimitSub",
+   "evidence": "seamcheck CFT.ClassFormations.TateLESBoundaryZeroSnakeExactATargetLimit: .lake/seams.json needs_ours [unSnakeTargetALimitSub] on unSnakeTargetADiagLinear_surjective -> .lake/seams2.json hidden_needs_ours 0"
+  }
+ ],
+ "reason": "Submodule given by a `where` with an explicit carrier; its mem_ lemma `mem_unSnakeTargetALimitSub` (Iff.rfl) is the API.",
+ "task": "port-classformations-l45-1",
+ "date": "2026-10-04"
+}

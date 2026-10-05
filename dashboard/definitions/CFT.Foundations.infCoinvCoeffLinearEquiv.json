@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.infCoinvCoeffLinearEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "consumers reach `infCoinvInverse` through the existing rfl lemma `infCoinvCoeffLinearEquiv_symm_apply` (inside `infCoinvCoeffIso_inv_hom_apply`), instead of unfolding the structure literal in a terminal `rfl`",
+   "outcome": "seam removed from the consumers: needs_ours [] for both (they keep their markers for an upstream reason, now annotated `cause: upstream`)",
+   "evidence": "scripts/seamprobe.py CFT.ProfiniteCohomology.Deflation coinflationHomology_comp coinflationHomology_thirdIso_naturality infCoinvCoeffIso_inv_hom_apply toCoinvariantsMkQ_hom_apply + raw rows `lake env lean .lake/seamprobe.lean` (.lake/probe3.log): both consumers needs_ours [] (session-2 probe .lake/probe2.log: [infCoinvCoeffIso, infCoinvCoeffLinearEquiv, infCoinvInverse, infCoinvWLift]); infCoinvCoeffIso_inv_hom_apply and toCoinvariantsMkQ_hom_apply OK; `lake build CFT.ProfiniteCohomology.Deflation` green"
+  }
+ ],
+ "reason": "Structure literal `{toFun := infCoinvForward, invFun := infCoinvInverse, …}`; its `_apply`/`_symm_apply` rfl lemmas (ChangeOfGroup.lean) are the API and suffice for every consumer in the tree.",
+ "task": "port-debt-profinitecohomology-deflation-1",
+ "date": "2026-10-05"
+}

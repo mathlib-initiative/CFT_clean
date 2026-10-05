@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.tateResCorComp",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Not tagged: the docstring keeps it a plain (non-reducible) def on purpose so `Category.assoc` normalisation in the dimension-shift inductions does not flatten it into `tateCor ≫ tateRes`. Added the rfl API lemma `tateResCorComp_eq : tateResCorComp A H n = tateCor A H n ≫ tateRes A H n` next to it and repointed the three consumers (`simp only [tateResCorComp]` in tateResCorComp_tateShiftDownStep_naturality, `rw [tateResCorComp, …]`/`rwa [tateResCorComp] at this` in the Mackey proof) to `rw [tateResCorComp_eq]`; the same proof's `hbridge := rfl` (unfolding tateShiftDownStepIso) now cites that definition's API lemma `tateShiftDownStepIso_hom_eq`",
+   "outcome": "WORKS: tateResCorComp_tateShiftDownStep_naturality passes the `.implicit` re-check (was the module's one grandfathered hidden-`ours` row; removed from dashboard/seam-baseline.json); the unfolding lives in the rfl-bodied API lemma (bucket rfl-api)",
+   "evidence": "before: .lake/seams.json: tateResCorComp_tateShiftDownStep_naturality FAIL hidden, needs [CFT.Foundations.tateResCorComp, CFT.Foundations.tateShiftDownStepIso]; after: seamcheck after the change (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.Foundations.TateResCorBridge`): checked 28, fail 16, hidden_needs_ours 0, the theorem is not among the failures"
+  }
+ ],
+ "reason": "Deliberately opaque composite; the API lemma is its intended unfolding point.",
+ "task": "port-debt-foundations-taterescorbridge-1",
+ "date": "2026-10-03"
+}

@@ -98,9 +98,10 @@ theorem transportTailPrefix_eq_sealed (n : ℕ) :
             (quotientToCoinvariantsIndCorLayerShapiroIsoSealed A U K).hom := by
   rfl
 
-set_option maxHeartbeats 800000 in
+set_option maxHeartbeats 600000 in
 -- `rw [transportTailPrefix_eq_sealed]` re-checks the sealed↔raw induced-coefficient
--- junction; deleting this line gives a `whnf` timeout at the default 200000.
+-- junction; deleting this line gives a `whnf` timeout at the default 200000.  Re-measured
+-- after the `Rep.{u}` pin of `indUnitCoeff`: fails at 400000, passes at 500000 (was 800000).
 set_option backward.isDefEq.respectTransparency false in
 omit [Finite ↥U] [Finite ↥K] in
 /-- **Coinflation slide across the transport prefix (sealed).**  The coinflation

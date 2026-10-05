@@ -78,6 +78,7 @@ because its middle term `(contInd A)^V` is finite coinduced over `G ⧸ V`, henc
 (`isZero_groupCohomology_res_fixedRep_contInd`).  Taking `H = U ⧸ V` gives the
 layer term of the `contShiftUp`-side of the dimension-shift bridge. -/
 -- blueprint.tex foundations:dim-shift (continuous-shift layer δ-iso, `p ↦ p+1` at `p = n+1`)
+@[implicit_reducible]
 noncomputable def contShiftUpLayerδIso (A : Rep.{u} k G) (V : Subgroup G) [V.Normal]
     (hVc : IsClosed (V : Set G)) (hVopen : IsOpen (V : Set G)) (hA : IsDiscrete A)
     (h1 : IsZero (continuousCohomology 1
@@ -96,6 +97,30 @@ noncomputable def contShiftUpLayerδIso (A : Rep.{u} k G) (V : Subgroup G) [V.No
       (isZero_groupCohomology_res_fixedRep_contInd hA V hVopen H n)
       (isZero_groupCohomology_res_fixedRep_contInd hA V hVopen H (n + 1)))
 
+/-- The identity coefficient comparison `Rep.res topEquiv B ≅ Rep.res ⊤.subtype B` for the
+top subgroup `⊤ ≤ Q`: both restrictions are `B` with the same action, but
+`Subgroup.topEquiv.toMonoidHom` and `(⊤ : Subgroup Q).subtype` are only defeq after unfolding
+Mathlib's `Subgroup.topEquiv`, so the identity of `B.V` is packaged as an honest iso (the
+intertwining is a `Prop` side goal). Feeding it to `groupCohomologyIsoOfCompatiblePair` keeps
+`resTopCohomIso` well typed at `implicit` transparency (with `Iso.refl _` its source silently
+became `groupCohomology (Rep.res topEquiv.toMonoidHom B)`).  `@[implicit_reducible]`: an iso
+relabel (identity linear map both ways), so consumers' pointwise `rfl`s see through it. -/
+-- blueprint.tex foundations:inf-res (Prop. 1.29) — top-subgroup coefficient comparison
+@[implicit_reducible]
+noncomputable def resTopEquivIso {Q : Type u} [Group Q] (B : Rep.{u} k Q) :
+    Rep.res (Subgroup.topEquiv (G := Q)).toMonoidHom B ≅ Rep.res (⊤ : Subgroup Q).subtype B where
+  hom := Rep.homEquiv.symm <| (LinearMap.id : B.V →ₗ[k] B.V).intertwiningMap_of_isIntertwiningMap
+    _ _ (fun _ _ => rfl)
+  inv := Rep.homEquiv.symm <| (LinearMap.id : B.V →ₗ[k] B.V).intertwiningMap_of_isIntertwiningMap
+    _ _ (fun _ _ => rfl)
+
+omit [TopologicalSpace k] [DiscreteTopology k] in
+/-- Both legs of `resTopEquivIso` are the identity of `B.V`. -/
+@[simp]
+lemma resTopEquivIso_inv_hom_toLinearMap {Q : Type u} [Group Q] (B : Rep.{u} k Q) :
+    (resTopEquivIso B).inv.hom.toLinearMap = LinearMap.id :=
+  rfl
+
 /-- **Whole-group vs. top-subgroup cohomology comparison.** For any group `Q`,
 discrete `Q`-module `B` and degree `n`, restriction to the top subgroup induces
 an isomorphism `Hⁿ(⊤, B|_⊤) ≅ Hⁿ(Q, B)`.  This is the change-of-group iso for
@@ -105,7 +130,7 @@ the group isomorphism `Subgroup.topEquiv : (⊤ : Subgroup Q) ≃* Q`
 noncomputable def resTopCohomIso {Q : Type u} [Group Q] (B : Rep.{u} k Q) (n : ℕ) :
     groupCohomology (Rep.res (⊤ : Subgroup Q).subtype B) n ≅ groupCohomology B n :=
   CFT.Foundations.groupCohomologyIsoOfCompatiblePair
-    (Subgroup.topEquiv (G := Q)) (Iso.refl _) n
+    (Subgroup.topEquiv (G := Q)) (resTopEquivIso B) n
 
 /-- **The per-layer coefficient-level matching isomorphism** (deliverable 1,
 cohomology-level clause, of task

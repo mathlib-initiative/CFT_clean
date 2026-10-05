@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l33-1
 title: "Port 4 ProfiniteCohomology module(s), import level 33, slab 14: ContinuousInfResUSideColimitConj, SeamStabBridge, SylowVanish, TateSeamH1System"
-status: open
+status: complete
 priority: high
 depends_on: [port-profinitecohomology-l01-2, port-profinitecohomology-l01-3, port-profinitecohomology-l06-1, port-profinitecohomology-l06-2, port-profinitecohomology-l06-3, port-profinitecohomology-l08-2, port-profinitecohomology-l09-2, port-profinitecohomology-l11-1, port-profinitecohomology-l28-1, port-profinitecohomology-l29-1, port-profinitecohomology-l30-1, port-profinitecohomology-l31-1, port-profinitecohomology-l32-1]
 summary: "Port 4 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 14; per-definition attempt budget: 25 tool calls)."
@@ -57,3 +57,98 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 33).
+
+  2026-10-03 (worker, three sessions): all four modules ported, green, gate-clean.
+  - Retired names: `fixedRep X U` -> `Rep.quotientToInvariants X U` (map row, TechDebt §C4) in
+    ContinuousInfResUSideColimitConj and TateSeamH1System.  SylowVanish follows the reshaped
+    continuous-cohomology API (`(continuousCohomology k G n).obj X` -> `continuousCohomology n X`,
+    CONTCOHOM_TOPREP.md §2) and is recorded under `modules` in tasks/sources/reshaped_modules.json
+    (it was not on the original list).
+  - Tagged `@[implicit_reducible]` (transparent wrappers; one verdict file each under
+    dashboard/definitions/): uSideLayerConjEndo, uSideColimConjNatTrans, uSideColimConjInvariants,
+    uSideLayerInvariantsColimForward, uSideLayerInvariantsToDiagram, uSideColimConjInvariantsιApex
+    (Conj); uSideLayerInvariantsSystem (ContinuousInfResRightUSide, a Functor literal over the already
+    tagged Obj/RightMap); layerQuot (TateSeamH1ChangeOfGroup); seamFunctorShortComplex(Padic),
+    seamConnectingNatTrans, seamRightNatTrans, seamColimMiddle/RightIsoPadic (TateSeamH1System);
+    tateProfiniteZeroPSylow_stab_bridge (SeamStabBridge).
+  - Declared seams: SeamStabBridge::tateProfiniteZeroPSylow_stab_bridge_factor12 and
+    ::tateProfiniteZeroPSylow_stab_bridge_map_naturality — the seam is in port-source's statement
+    (coercion through the degree-0 unfolding of `tateProfinite`, api-lemma verdict from l32-1).
+    TateSeamH1System keeps 2 core + 3 `.types` markers whose rows need only Mathlib definitions
+    (load-bearing for elaboration: removing the `.types` ones breaks calc/rw/simp, measured).
+    Conj's three `.types` markers were dropped (no longer load-bearing after the tags).
+  - Hidden seams removed by proof changes: uSideLayerInvariantsToApex_apply (terminal `rfl` ->
+    `rw [ModuleCat.ofHom_apply, Submodule.subtype_apply]`); uSideLayerConjEndo_fixed_hom_mem_invariants
+    (QuotientGroup.induction_on + congrArg of `E.hom` + Iso.inv_hom_id_apply, instead of
+    mk_surjective + an `hcanc` ladder).
+  - Long proofs: uSideLayerInvariantsColimForward_surjective (~110 lines after extracting
+    uSideLayerConjEndo_fixed_hom_mem_invariants) and tateProfiniteδPSeam_range_eq_seamColim (~120 after
+    extracting range_precomp_surj, isIso_colimit_ι_const) carry the three-question comments: length
+    intrinsic to the descent / seam argument, not circular.
+  2026-10-04 (worker, review round 1 fixes):
+  - Annotations added (cause upstream; needs from .lake/port-seams.json, measured failure in each note):
+    CFT.ProfiniteCohomology.TateSeamH1System::backward.isDefEq.respectTransparency=false::seamConnectingNatTrans
+    (def marker, load-bearing: its naturality `rw [Category.assoc …]` fails without it, object mismatch
+    through Rep.quotientToInvariantsFunctor), ::backward.isDefEq.respectTransparency=false::
+    seamConnectingNatTrans_app_range_eq_layerδ, ::backward.isDefEq.respectTransparency.types=false::
+    {seamConnectingNatTrans_comp_seamRightNatTrans_app, tateδ_tateInflationMapH1_range_eq_layerδ,
+    tateCohFunctor_one_map_eq}.  Each marker re-measured by deletion (all five load-bearing).
+    `task`/`date` fields added to the two SeamStabBridge entries.
+  - Extracted / API lemmas: `LayerInfResIndexCat.hom_ext` (thin index; used by the filteredness instance,
+    `uSideColimDiagram_ι_eq_iff`, the surjectivity proof), `uSideLayerConjEndo_fixed_of_fixed_reps`
+    (coset reps -> all of G), `uSideLayerSystem_map` (LayerTransportSystems), `uSideLayerInvariantsSystem_map`
+    and `uSideLayerInvariantsRightMap_apply_coe` (ContinuousInfResRightUSide), `seamConnectingNatTrans_app`,
+    `seamColimShortComplexPadic_f`, `isIso_colimit_ι_of_iso_const` (TateSeamH1System).
+  - Removed: the `hrm := rfl; rw [hrm]` bridges in both naturality fields, `hmapψ`, `hcancel`
+    (-> `Iso.hom_inv_id_apply`), the `rw [show … from uSideLayerInvariantsColimForward_ι …]` (plain
+    `rw [uSideLayerInvariantsColimForward_ι]` works), the goal-restating `change` blocks in hℤ, hkey and
+    `happ` (seamConnectingNatTrans_app_range_eq_layerδ) and the second `change` of each Conj naturality
+    field.  Kept: the first `change` in `uSideLayerInvariantsToDiagram.naturality` — it rewrites
+    `invariants.subtype (…)` to `.1`; `simp only [ModuleCat.hom_ofHom, Submodule.subtype_apply]` does not
+    fire there (the argument's type is the `uSideLayerInvariantsObj` carrier, not `↥invariants`).
+  - Long proofs now: uSideLayerInvariantsColimForward_surjective ~80 lines, tateProfiniteδPSeam_range_eq_seamColim
+    ~85 lines (comments updated).
+  2026-10-05 (worker, review round 2): uSideLayerInvariantsColimForward_surjective cut to ~55 lines by
+    extracting `uSideLayerConjEndo_map_fixed` (per-coset descent through the thin index) and
+    `uSideLayerInvariantsColimForward_ι_val` (value of the lift; `rw [_ι]; dsimp only; rw [_apply,
+    Iso.hom_inv_id_apply]` — a single `rw` chain fails with "motive is not type correct" on the subtype
+    proof); the `hcancel` ladder in `uSideLayerConjEndo_fixes_invariants` -> `rw [Iso.inv_hom_id_apply]`;
+    `LayerInfResIndexCat.hom_ext` proved by `Injective.eq_iff`.  No annotation/verdict changes.
+  2026-10-04 (worker, review round 2 follow-up): the S-typed descent helpers of round 2
+    (uSideLayerConjEndo_fixed_hom_mem_invariants, uSideLayerConjEndo_map_fixed,
+    uSideLayerInvariantsColimForward_ι_val, uSideLayerConjEndo_fixed_of_fixed_reps; none is a port-source
+    declaration) HB-timed out in the gate's 40M recheck (307 s / 935 s / 78 s), because an element of
+    `(uSideColimDiagram A U n).obj W` was fed to `finiteGroupCohomologyIso.hom`.  Replaced by diagram-typed
+    lemmas: `uSideColimLayerIso` (new `@[implicit_reducible]` relabel of finiteGroupCohomologyIso onto the
+    diagram object; verdict file `tagged`), `uSideColimConjNatTrans_app_eq`, `_app_eq_id_of_mem`,
+    `_app_fixed_of_fixed_reps`, `uSideLayerInvariantsToApex_apply_layerIso`,
+    `uSideColimDiagram_exists_common_refinement` (finite common refinement, `Classical.skolem`) and
+    `uSideLayerInvariantsColimForward_exists_of_fixed`.  uSideLayerInvariantsColimForward_surjective is
+    now 23 lines (no long-proof comment needed).  Its only FAIL row is NOT-A-PI `Function.Surjective`
+    (Mathlib convention, from `choose … mk_surjective`); hidden ours in Conj: 0 (comp_incl blockours OK).
+  2026-10-05 (worker, merge race): merged port/cft (conflict only in this file: kept status complete, took
+    priority high from f81bbcdf6).  Full lake build green; port-gate GATE PASS.  The gate lists three
+    uncaptured Conj rows (uSideLayerInvariantsToApex_mem_invariants, uSideInflationMap_layerConjEndo,
+    uSideLayerConjEndo_eq_id_of_mem) as undecided: their ours-blocked `.default` check ran out of the 1M
+    budget (~1000 s each); hidden ours 0, so they are not seams by the gate's count — a reviewer may probe
+    them with dashboard/tools/seam_blockours.
+  Lessons:
+  - Next time, `rw [Functor.comp_map, <F>_map]` with a `<F>_map := rfl` lemma next to every Functor-literal
+    def replaces both the `have hmap : F.map φ = … := rfl` bridge and the following goal-restating `change`
+    (TechDebt Part I "X_app := rfl lemma" applies to Functor.map too); after it, `Iso.inv_hom_id_apply` needs
+    `ObjectProperty.ι_obj` in the same `simp only` to see `ι.obj P` and `P.obj` as the same object.
+  - Next time, the gate does not require annotations for upstream markers but the reviewer does (PORT_STANDARD
+    rule 4): annotate every declared marker, including one on a `def` (seamcheck does not list defs — read
+    `needs` off the error you get by deleting the marker).
+  - Next time, time the gate-mode seamcheck (`--cache none --upstream superset`, what the orchestrator
+    runs, one Lean process per module, 3600 s) before tagging: tagging wrappers moved 9 rows of
+    ContinuousInfResUSideColimitConj to HB-TIMEOUT at 400k, and each 40M recheck costs 40-300 s; a
+    FAIL at 40M (fixed_hom_mem_invariants) then pays the `.default` run + minimisation at 40M and held a
+    min-mode run for over an hour. Measured with .lake/run_s9.sh (~2000 s for the module after the fixes).
+  - Next time, probe one row without the driver: copy the generated .lake/seamcheck/<M>.<pid>.lean,
+    add `set_option Elab.async false`, scratch variants of the theorem, and a `run_cmd` calling
+    `SeamCheck.run v .implicit none {} (units := …)` on them (read the value from `.thmInfo`, not
+    `ConstantInfo.value?`, which is `none` for theorems); ~20 s per variant at 400k.
+  - Next time, watch for `obtain ⟨t, rfl⟩ := QuotientGroup.mk_surjective c`: it is a NOT-A-PI
+    `Function.Surjective` row at `.implicit`; `induction c using QuotientGroup.induction_on` is not.
+  harvested: port-slab-14-finalize

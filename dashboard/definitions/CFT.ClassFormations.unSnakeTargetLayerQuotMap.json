@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSnakeTargetLayerQuotMap",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Repointed `hbeta` in unSnakeZeroCoeffLimMap_comm (CFT/ClassFormations/TateLESBoundaryZeroSnakeExactCoeffSquare.lean): `rw [← unSnakeTargetLayerQuotMap_mk …]` then the sealed `snakeTargetInducedMapA_layerQuotMap_mk`, instead of a term-mode `exact` that unfolded `ofHom (liftQ …)` on `Submodule.Quotient.mk c`.",
+   "outcome": "unSnakeZeroCoeffLimMap_comm needs_ours [unSnakeTargetLayerQuotMap] -> [] (only convention constants remain).",
+   "evidence": "seamcheck .lake/seams.json -> .lake/seams2.json/.lake/seams3.json on CFT.ClassFormations.TateLESBoundaryZeroSnakeExactCoeffSquare: hidden_needs_ours 4 -> 0 (the only remaining FAIL, unSnakeZeroCoeffLimMap_comm, is convention: Function.Surjective / Submodule.Quotient.mk); the landed modules TateLESBoundaryZeroSnakeExactInput / ExactATargetLimit gained no `ours` seam (all their FAIL rows have needs_ours = []); `lake build CFT.ClassFormations.TateLESBoundaryZeroSnakeExactCoeffSquare` green, no warnings."
+  }
+ ],
+ "reason": "Not a wrapper (`ModuleCat.ofHom (Submodule.liftQ _ (cokernel.π …).hom proof)`); its `rfl` lemma `unSnakeTargetLayerQuotMap_mk` (TateLESBoundaryZeroSnakeTargetProjection.lean) is the intended unfolding point.",
+ "task": "port-classformations-l46-1",
+ "date": "2026-10-04"
+}

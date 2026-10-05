@@ -1,6 +1,6 @@
 {
  "definition": "CFT.ClassFormations.layerNormTransition",
- "verdict": "difficult",
+ "verdict": "restructured",
  "tried": [
   {
    "fix": "tag the neighbouring wrapper `unResidualFixed` (`Submodule.map` of a subtype) in UNFlexibleFamilyResidual.lean, so that only genuinely non-wrapper definitions stay load-bearing in `tateLESA'LimitExact`",
@@ -16,9 +16,14 @@
    "fix": "API lemma route: the existing `layerNormTransition_coe` (simp)",
    "outcome": "does not apply: the failing step is a type-level identification (the carrier types inside the `Continuous ⇑f` argument), which no equation lemma can rewrite",
    "evidence": "the ARG error above: the two sides differ only in the spelling of the source/target objects of the same morphism"
+  },
+  {
+   "fix": "the restructure the previous reason named: `unSurjColumnδFlex'_continuous` stated at the family spelling next to `unSurjColumnδFlex_continuous` (UNSurjectivityColumnBoundaryConeContinuity.lean), repointed into `tateLESA'LimitExact` and `unSurjColumnδCone_π_app_continuous`; bisecting with `with_implicit` showed the carriers identify at `.implicit` and the only load-bearing definition was `unTateδLeg` (`.app` of a plain `NatTrans` literal), which was tagged",
+   "outcome": "the seam is gone: `tateLESA'LimitExact` passes the strict check with no marker; its annotation was deleted. `layerNormTransition` needed no change: it was in the recorded set of an uncaptured row only because the default-level unifier explored it",
+   "evidence": "seamcheck --cache none --uncaptured-ours-check-units 1000000 on CFT.ClassFormations.TateLESExactA'Limit, UNSurjectivityColumnBoundaryConeContinuity, TateLESLimitExactInputDelta, TateLESExactA''Limit: tateLESA'LimitExact OK, hidden ours 0, not captured 0 (task port-slab-13-followup-1)"
   }
  ],
- "reason": "Intrinsic to the two-spelling design of the `\\UN` boundary leg: `unSurjColumnδFlex'` retypes `unSurjColumnδFlex` by `rfl` onto the `residualRep` objects, whose definitional identification with the `unSurjColumn` objects unfolds `layerNormTransition` and `unNormImageMap`. The remedy is a restructure, not a tag or an equation lemma: state the continuity of the boundary leg at the family spelling (an `unSurjColumnδFlex'_continuous` next to `unSurjColumnδFlex'`, carrying the seam once) and repoint `tateLESA'LimitExact` and `unSurjColumnδCone_π_app_continuous` to it.",
- "task": "port-classformations-l33-2",
- "date": "2026-10-06"
+ "reason": "No seam needs `layerNormTransition` to unfold (it is a `LinearMap` literal building a norm sum; not a wrapper, so not tagged). The one row that cited it (`tateLESA'LimitExact`, uncaptured) was cured by the boundary-leg restructure (`unSurjColumnδFlex'_continuous`) and the tag on `unTateδLeg`; consumers that need its values use `layerNormTransition_coe`.",
+ "task": "port-slab-13-followup-1",
+ "date": "2026-10-07"
 }

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l45-2
 title: "Port 1 ClassFormations module(s), import level 45, slab 17: UNSurjectivityColumnFiniteLayerBridgeZero"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l16-3, port-classformations-l42-2, port-classformations-l42-3, port-classformations-l43-2, port-classformations-l44-1, port-classformations-l44-2, port-profinitecohomology-l04-2, port-profinitecohomology-l07-3]
 summary: "Port 1 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
@@ -56,3 +56,15 @@ notes: |
   2026-09-29 (operator re-level): `CFT/ClassFormations/TateLESExactAPos.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 47. Moved to `port-classformations-l47-4`.
   2026-09-29 (operator re-level): `CFT/ClassFormations/TateLESExactA'.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 47. Moved to `port-classformations-l47-4`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 45).
+  2026-10-01 (worker, port-classformations-l45-2): ported `CFT/ClassFormations/UNSurjectivityColumnFiniteLayerBridgeZero.lean`.
+  Repointed `CFT.Foundations.tateδ` → `TateCohomology.δ` and `CFT.Foundations.tateCohomologyFunctor` → `tateCohomologyFunctor`
+  (existing map rows). The source's `set_option backward.isDefEq.respectTransparency false in` on
+  `unSnakeδFactored_zero_bridge_eq_tateδ` is no longer load-bearing (build green without it; seamcheck: 1 theorem, 0 fails),
+  so it and its justification comment were removed. Added `omit [TotallyDisconnectedSpace G] in` (the unusedSectionVars
+  linter fires here because the upstream lemmas no longer need it; sigdiff accepts it). No tags, no seams, no erw, no long proofs.
+  Lessons:
+  - next time, delete a ported `respectTransparency false in` first and rebuild before analysing it: the instance seams the
+    source comments describe are often already cured by tags on dependencies landed earlier in the port (here the `-4-1` / `-4-2` cores).
+  - next time, watch for the unusedSectionVars warning appearing on a port when a dependency's port dropped a section instance;
+    `omit [..] in` above the marker is the fix and passes the gate's sigdiff.
+  harvested: port-slab-14-finalize

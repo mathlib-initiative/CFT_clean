@@ -1,0 +1,41 @@
+schema_version: '1'
+id: port-slab-14-followup-1
+title: 'Decide four undecided uncaptured seam rows of slab 14 (ContinuousInfResRecSES ×2, ContinuousInfResUSideColimitConj, CorLayerCoeffTransportDelta)'
+status: open
+priority: default
+depends_on: []
+summary: The slab-14 finalize probed the PR's 8 undecided uncaptured rows (ours-blocked `.default` check HB-TIMEOUT at 1M units) at 6M
+  units; 4 came back OK, 4 were still running after 55-70 min and stay undecided. Decide each (seam or not) and, if a seam, remove it
+  at the definition or declare and annotate it (PORT_STANDARD §3).
+description: |
+  Found by `port-slab-14-finalize` (tasks/sources/slab-14-report.md §4). Non-blocking (precedent: port-slab-13-followup-1).
+  Rows (all undeclared, `captured: false`, in-run `blockours: HB-TIMEOUT` at 1M units after 650-1100 s):
+    - CFT.ProfiniteCohomology.ContinuousInfResRecSES :: CFT.ProfiniteCohomology.layerKerInfLeftMap_comp
+      (recorded `needs_ours` per port-profinitecohomology-l34-1-1: kerInfShiftKerPcatChangeNatTrans, layerKerInfLeftObj,
+      layerKerInfLeftMap, kerFunctorChange)
+    - CFT.ProfiniteCohomology.ContinuousInfResRecSES :: CFT.ProfiniteCohomology.layerKerInfRightMap_comp
+      (cokerFunctorChange, kerInflationShiftChangeNatTrans, cokerFunctorChangeApp, layerKerInfRightMap, indChangeNatTrans,
+      shiftUpChangeNatTrans)
+    - CFT.ProfiniteCohomology.ContinuousInfResUSideColimitConj :: CFT.ProfiniteCohomology.uSideInflationMap_layerConjEndo
+    - CFT.ProfiniteCohomology.CorLayerCoeffTransportDelta :: CFT.ProfiniteCohomology.homologyMackeyCoinvariantsSide_δ_naturality_tail
+      (heartbeat-DEFAULT-FAIL row, `needs_ours []` recorded = a prefix; its `respectTransparency.types false` marker was removed by
+      port-debt-profinitecohomology-corlayercoefftransportdelta-1 and the row annotated `…::upstream::homologyMackeyCoinvariantsSide_δ_naturality_tail`)
+  Already decided OK at 6M (no action): RecSES.layerKerInfLeftMap_refl (1389 s), USideColimitConj.{uSideLayerConjEndo_eq_id_of_mem
+  (1537 s), uSideLayerInvariantsToApex_mem_invariants (2166 s)}, CorLayerCoeffTransportDelta.transportTailPrefix_δ_naturality (1084 s).
+
+  How to do it (TechDebt.md Part II §20; lessons of port-profinitecohomology-l35-1 and port-slab-13-followup-1):
+  1. Find candidate steps cheaply: a scratch copy of the module prefix under `.lake/scratch/` with `attribute [local irreducible]`
+     on the semireducible CFT definitions of the row's transitive CFT closure, compiled with `lake env lean
+     -DmaxSynthPendingDepth=3` (seconds); the failing step names the candidate definition. This is not the verdict.
+  2. Cure the step: an API lemma at the goal's spelling used by `rw`, or a tag on a transparent wrapper (verdict file under
+     dashboard/definitions/), or extract the one Mathlib-convention step into its own small lemma so the parent row is captured
+     (port-slab-13-followup-1: 41 s DEFAULT-FAIL -> 0.4 s). An untagged `NatTrans` literal over a tagged leg was the culprit there.
+  3. Decide with the probe, one process each, in the background, and poll:
+     `PROBE_TAG=<tag> BLOCK_UNITS=6000000 setsid nohup python3 dashboard/tools/seam_blockours_probe.py <Module> <full row name> > .lake/p.log 2>&1 &`
+     (the finalize's runs passed 55-70 min without a result on these four), or re-run `seamcheck.py` on the module at the gate's
+     settings (`--cache none --upstream superset-ours --hb-recheck-units 40000000 --uncaptured-ours-check-units 1000000`): a
+     captured row or `blockours: OK` settles it.
+  4. `bash scripts/port-gate.sh` must pass; record per row the outcome (OK / fixed how / declared with which annotation) in notes.
+  Lessons go in this task's `notes:` (`Lessons:` block); do not edit TechDebt.md.
+notes: |
+  Filed 2026-10-05 by port-slab-14-finalize.

@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-homologyrestrictionshapirodesc-1
 title: 'Debt reduction: ProfiniteCohomology/HomologyRestrictionShapiroDesc — 39 set_option, 38 erw: coinvariantsTensorMk API,
   dead markers, chainNat golf'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'HomologyRestrictionShapiroDesc (2383 lines, port/cft) carries 39 scoped core set_options (29 respectTransparency,
@@ -275,3 +275,53 @@ notes: |
   - Watch for `with_implicit simp only [...]` passing while seamcheck still FAILs: simp's closing `eq_self` can cross a FunLike instance (`LinearMap.ofClass` here); prefer a `rw` with a `:= rfl` API lemma (resFunctor_map_hom_apply) and re-run seamcheck (~13 min for this 2400-line module, `--jobs 6`).
   - Watch for "pattern not found" with an identically printed pattern when a composite's intermediate objects are `(barResolution k S).complex.X i` and the lemma's `(barComplex k S).X i`: that is the statement's object seam, not a spelling to fix — stop there and keep the erw.
   - `lake build` of this module alone is ~23 s, so iterate on the module file directly rather than in scratch copies; but do not rebuild while a seamcheck run is in flight.
+
+  ## Session 3 (2026-10-03) — G4 for barCoinvψ (4 (T) erw removed), Df/D and G5 measured. Task stays OPEN.
+
+  Counts (regex `erw [..]` lemma count / grep on the file): `set_option … in` 28 → **28**; `erw` lemma sites 28 → **24** (regex count; the session-2 figure 27 used a different counter, the delta −4 is exact); `change` unchanged; `maxHeartbeats` 1 → 1.
+
+  New API lemmas (rows OK at `.implicit`, .lake/seams-s3.json and .lake/seams-s3final.json):
+  - `barCoinvψUnderlying_mk_tensorObj` — `barCoinvψUnderlying_mk` with the generator typed through `((barComplex k S₁).coinvariantsTensorObj A₁).X i` (the form `coinvBarD_mk` produces); term proof.
+  - `coinvBarD_mk_tprod` — `coinvBarD_mk` on the `A.ρ.tprod (free …).ρ`-indexed generator that the `Coinvariants.lift` descents produce; term proof.
+  - `barCoinvψ_f_chainsIso_single` — `barCoinvψ` on a `chainsIso_hom_f_single'` generator, stated with the element as that lemma elaborates it.
+
+  Sites removed:
+  - `barCoinvψ_comm_single`: 3 (T) erw → `rw [barCoinvψUnderlying_mk, coinvBarD_mk_tprod]`, `rw [barCoinvψUnderlying_mk_tensorObj]` ×2; trailing `rfl` gone. The declaration has no marker since session 1; its row stays OK.
+  - `barMapψ_chainNaturality`: 1 (T) erw (`barCoinvψ_f_mk`) + `rw [map_one]` → `rw [barCoinvψ_f_chainsIso_single, groupHomology.chainsMap_f_single, chainsIso_hom_f_single']`; re-tested with `set_option backward.isDefEq.respectTransparency true in` in front (passes; the wrapper was then dropped). Marker blanked once: compiles, but the row FAILs with the convention-only set (Finsupp.singleAddHom, HomologicalComplex.comp, Finsupp.lsingle) → absorber test, marker kept; annotation note updated.
+
+  Tried and reverted (sites stay):
+  - `Df_comm_single` (3 (T) erw): twins `coinvResBarD_mk_coeff` / `Df_mk_free` rewrite only under the declaration's flag; with `respectTransparency true` the `rw` fails with an identically printed pattern (carrier implicit arguments of the tensor). Would be an erw→flag swap. Recorded in CFT.ProfiniteCohomology.Df.json.
+  - G5 (C) composites (indIso_homologyIsoNaturality star/assembly, groupHomology.indIso_naturality): after unfolding Mathlib's `groupHomologyIsoTor`/`groupHomology.map` the goal itself is not type-correct at `.implicit` (`(barResolution k S).complex` vs `barComplex k S`; `groupHomology A n` vs the homology object), so `rw` cannot match. Stay; recorded in the module docstring.
+
+  ### Remaining (next session)
+  - Df/D (T) family (Df_comm_single ×3, crossIndHom_Df_gen ×1): needs plan G7's re-expression of `DfUnderlying`'s body through `coinvChangeHom` (and a `resFreeMapφ` tagged wrapper) so the generator lemmas are stated on the `.X i` carrier; this also fixes the inherited hidden-ours rows DfUnderlying_mk / barCoinvψUnderlying_mk. Then drop coinvBarD_mk's dead marker (see session 1).
+  - stepCLhsComm (L) ×6, changeOfGroupNormalFormWitness_eq_coinvChangeMap ×3, barPi_f0_single ×2 in stepC_barMapψ_covers_aug, (C) composites: measured intrinsic (object seams in the statements); expected to stay.
+  - maxHeartbeats on indIso_homologyIsoNaturality.
+
+  Lessons:
+  - Next time a (T) erw rewrites a lift-descent lemma (`…Underlying_mk`) inside a bar differential, state the twin at the consumer's spelling in BOTH directions (`coinvBarD_mk_tprod` for the tprod-indexed generator, `…_mk_tensorObj` with a type ascription `(… : ((barComplex k S).coinvariantsTensorObj A).X i)`): a term proof `:= original_lemma …` crosses the diamond once in the typing and the row stays OK at `.implicit`.
+  - Watch for `pkill -f "lake build"`: the worker agents' own command lines contain that string (the prompt), so it kills the agent process and interrupts the session; use `pgrep -x lake` / kill by PID.
+  - Session 1's block lesson also covers INSERTIONS: a new lemma placed directly after the inherited hidden row `barCoinvψUnderlying_mk` made the gate treat that row as changed (rule 2 FAIL); put new lemmas after the next DECL_START (here below `coinvBarD_mk`).
+  - A `set_option … true in` re-test wrapper must be dropped after the test (it is a set_option line the gate counts); record the evidence in the annotation note instead.
+
+  ## Session 4 (2026-10-03) — closing session: maxHeartbeats removed, coinvBarD_mk's dead marker dropped, exit measured. Task COMPLETE.
+
+  Counts (grep on the file; before = filing / after): `set_option … in` 39 → **26** (`^set_option .* in`); `erw` rewrites 38 → **23** in 16 calls (sweep_erw counter); `change`/`show` lines unchanged (9 by `^\s*(change|show) `, the same at the merge base: no change added); `maxHeartbeats` 1 → **0**.
+
+  Sites removed this session:
+  - `coinvBarD_mk`: dead `respectTransparency` marker deleted (row OK at `.implicit`). Safe now because task -2 fixed the predecessor inherited row `barCoinvψUnderlying_mk` (session 1 lesson: the gate's source block of that lemma included this marker). No annotation existed.
+  - `indIso_homologyIsoNaturality`: `maxHeartbeats 250000` removed. The `derived` have now rewrites `rw [Rep.Tor_map, ProjectiveResolution.leftDerived_app_eq α Q n, HomologicalComplex.homologyFunctor_map]; rfl` instead of elaborating `leftDerived_app_eq` against the restated type (that unification unfolded `Tor`/`homologyFunctor` at default and was the heartbeat overrun). Fits the default 200000. The row was and stays a hidden **upstream-only** FAIL (needs Mathlib's Rep.barResolution / leftDerived / groupHomologyIsoTor; needs_ours = []), the (C) composite G5 measured intrinsic in session 3.
+
+  Exit measurements:
+  - `python3 dashboard/tools/sweep_erw.py run --files CFT/ProfiniteCohomology/HomologyRestrictionShapiroDesc.lean` (on HEAD f46370536): 0/23 rewrites demotable — every surviving erw needs default matching (criterion 5).
+  - Seamcheck (gate run, .lake/port-seams.json): 79 checked, 39 FAIL (19 declared, 20 hidden), hidden_needs_ours 0, hidden_needs_upstream_only 20, blockours rows 0 (the inherited DfUnderlying_mk / barCoinvψUnderlying_mk ours-blocked FAILs are gone, fixed by -2). Session 1 "after": 43 FAIL / 22 declared / 21 hidden / 2 ours-blocked.
+  - `bash scripts/port-gate.sh`: GATE PASS (full build 4721 jobs; rule 1, rule 5 warnings + sigdiff OK; rules 2-4 OK, hidden ours 0).
+  - `python3 dashboard/generate.py` re-run.
+
+  Left as measured intrinsic (no further work planned here; recorded in annotations / verdict files): Df_comm_single ×3 and crossIndHom_Df_gen ×1 (T) erw (twins rewrite only under the flag = erw→flag swap; the honest route is the optional G7 re-expression of `DfUnderlying` through `coinvChangeHom` + a `resFreeMapφ` wrapper, not attempted); changeOfGroupNormalFormWitness_eq_coinvChangeMap ×3 and the G5 composites (barResolution.complex vs barComplex object seam in the statements); stepCLhsComm ×6 (L) (mapProjectiveResolution carrier); barPi_f0_single ×2 in stepC_barMapψ_covers_aug.
+
+  Lessons:
+  - Next time a `have h : <restated type> := mathlibLemma …` costs heartbeats, rewrite to the lemma's own spelling first (`rw [Rep.Tor_map, ProjectiveResolution.leftDerived_app_eq …, HomologicalComplex.homologyFunctor_map]`) instead of letting the elaborator unify the restated type at default: that alone retired a `maxHeartbeats 250000` here.
+  - Watch for an interrupted tool call killing a foreground `port-gate.sh`: run the gate under `setsid nohup bash scripts/port-gate.sh > .lake/gate.log 2>&1 &` and poll, it survives the interruption (seamcheck on this 2450-line module is ~10 min with the cache).
+  - A dead marker that is blocked only by an inherited neighbour row (session 1) becomes removable as soon as that row is fixed elsewhere: re-check such "blocked" removals when the neighbour's task closes.
+  harvested: port-slab-14-finalize

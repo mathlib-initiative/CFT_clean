@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSnakeTargetADiagram",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def in CFT/ClassFormations/TateLESBoundaryZeroSnakeExactInput.lean (landed module), rebuild dependents (ExactATargetLimit, ExactCoeffSquare), re-run seamcheck.",
+   "outcome": "removed the `ours` need in unSnakeTargetAReconcile_cof_inv_π and unSnakeZeroCoeffLimMap_comm (diagram `.obj`/`.map` read through the functor literal).",
+   "evidence": "seamcheck .lake/seams.json -> .lake/seams2.json/.lake/seams3.json on CFT.ClassFormations.TateLESBoundaryZeroSnakeExactCoeffSquare: hidden_needs_ours 4 -> 0 (the only remaining FAIL, unSnakeZeroCoeffLimMap_comm, is convention: Function.Surjective / Submodule.Quotient.mk); the landed modules TateLESBoundaryZeroSnakeExactInput / ExactATargetLimit gained no `ours` seam (all their FAIL rows have needs_ours = []); `lake build CFT.ClassFormations.TateLESBoundaryZeroSnakeExactCoeffSquare` green, no warnings."
+  }
+ ],
+ "reason": "Transparent wrapper: functor `where` literal with obj := unSnakeTargetA A U, map := unSnakeTargetATransition A (leOfHom φ) (both already tagged) and proof fields; exact A-side mirror of the tagged `unSnakeTargetDiagram` (port-classformations-l40-2).",
+ "task": "port-classformations-l46-1",
+ "date": "2026-10-04"
+}

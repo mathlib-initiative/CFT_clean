@@ -1,0 +1,17 @@
+{
+ "definition": "CFT.ProfiniteCohomology.normShortComplexHomologyToHomologyZero",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] normShortComplexHomologyToHomologyZero` right after the definition in CFT/ProfiniteCohomology/Deflation.lean",
+   "outcome": "removed: `tateHomologySeamTarget_comp_restrictionLEIso` re-checks with needs_ours [] (Mathlib-only homology API: `ShortComplex.moduleCatCyclesIso`/`moduleCatHomologyIso`, `CokernelCofork.mapIsoOfIsColimit`, `HomologicalComplex.isoHomologyι`, …); module build green",
+   "evidence": "seamprobe on CFT.ProfiniteCohomology.Deflation: before (.lake/probe2.log) tateHomologySeamTarget_comp_restrictionLEIso FAIL needs_ours [CFT.ProfiniteCohomology.normShortComplexHomologyToHomologyZero]; after the tag (.lake/probe3full.log) needs_ours []"
+  }
+ ],
+ "reason": "transparent wrapper: the composite of three named maps `(normShortComplex A).moduleCatHomologyIso.hom ≫ (modifiedHomologyZeroIsoNormShortComplexH A).inv ≫ modifiedHomologyZeroToHomologyZero A` (the last already tagged).",
+ "task": "port-debt-profinitecohomology-deflation-1",
+ "date": "2026-10-04",
+ "rows": [
+  "tateHomologySeamTarget_comp_restrictionLEIso"
+ ]
+}

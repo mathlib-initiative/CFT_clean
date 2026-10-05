@@ -1,0 +1,156 @@
+schema_version: '1'
+id: port-debt-foundations-completeresolutiontatebridgegroupisorelabel-1
+title: 'Debt reduction: CompleteResolutionTateBridgeGroupIsoRelabel — 4 set_option, 17 erw: drop respectTransparency flags
+  (tags landed), restate single/apply lemmas at goal coercion spelling'
+status: complete
+priority: default
+depends_on: []
+summary: 'Landed Foundations module with 4 scoped `backward.isDefEq.respectTransparency false` flags and 17 erw lemma-sites
+  (5 erw tactics), all on four chain-map/relabel theorems over `completeStandardHomComplex`/`tateComplex`. The flags paper
+  over the `HomologicalComplex.reshape` `.d` boundary of `completeStandardHomComplex`, which is now `@[implicit_reducible]`
+  (verdict tagged) — so the first move is to test flag removal, a genuine fix-at-definition that post-dates the mechanical
+  sweeps. The 17 erws are almost all coercion-path mismatches (`⇑E` vs `⇑E.toLinearMap` / `ConcreteCategory.hom` vs `ModuleCat.Hom.hom`):
+  the honest fix is to normalise with `LinearEquiv.coe_coe`/`Rep.comp_apply` in the preceding `simp only` and add `_apply`-spelling
+  junction lemmas for `resDiagCongr`/`diagonalSuccIsoFree`/`diagonalHomEquiv` so plain `rw`/`simp` fires. No existing annotations
+  for this module; `resDiagCongr`, `resDualDiagCongr`, `completeStandardHomComplex` already carry verdicts to cite. Risk:
+  do not swap flag↔erw or erw→change (change=7 must not rise), do not unfold our own defs.'
+description: |
+  # Debt reduction — `CFT.Foundations.CompleteResolutionTateBridgeGroupIsoRelabel`
+
+  Task id: `port-debt-foundations-completeresolutiontatebridgegroupisorelabel-1`
+  File (read via `git -C . show port/cft:<path>`, never the working tree): `CFT/Foundations/CompleteResolutionTateBridgeGroupIsoRelabel.lean`
+  Module: `CFT.Foundations.CompleteResolutionTateBridgeGroupIsoRelabel` (489 lines on port/cft)
+
+  ## Counts before
+  - **set_option (core, scoped `… in`): 4** — all `backward.isDefEq.respectTransparency false` (lines 182, 333, 374, 459). No `maxHeartbeats`/`maxRecDepth`, no other core option.
+  - **erw: 17 lemma-sites** across 5 `erw[…]` tactics (lines 206→4, 360→3, 363→3, 365→4, 421→3), counted per-lemma as the dashboard does.
+  - **change: 7** (soft, before-number only; lines 92, 105, 146, 280, 296, 324, 398) — **must not rise**.
+  - Excluded, leave untouched: 1 `set_option linter.unusedDecidableInType false in` (line 133) — a linter option, not a target.
+
+  ## Edison's principle (one sentence)
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and reduction means the line is **gone and the proof is honest at standard transparency** — never hidden.
+
+  ## The no-hiding test (a site counts as reduced only if ALL hold)
+  - The `set_option … in` line or the `erw` is **gone**, and the proof typechecks at `.implicit` (fix-at-definition, API lemma at the goal spelling, `@[simp]` junction lemma, or §13 restructuring) — not by a flag↔erw swap.
+  - The dashboard **`change` count does not rise** (no `change`/`show`-only bridge standing in for the removed line); it is 7 now.
+  - **seamcheck hidden `ours` stays 0**; no `simp`/`unfold` of our own `def` that seamcheck then flags as a hidden ours seam; no marker moved onto a definition.
+  - No file-level option, no `sorry`.
+  - **No statement/hypothesis change**: `scripts/port_gate_check.py sigdiff port/cft` on the module must print `rule 5 OK`.
+
+  ## Ledger to cite
+  - `dashboard/definitions/CFT.Foundations.completeStandardHomComplex.json` — **tagged** `@[implicit_reducible]` (transparent `reshape` wrapper; landed by `port-profinitecohomology-l02-5`, 2026-09-30, verdict updated from `deferred`). This tag post-dates the 2026-08-17 scoping conversion / bump sweep that left the four flags, so flag removal is the first thing to test.
+  - `dashboard/definitions/CFT.Foundations.resDiagCongr.json` — **tagged** (`@[implicit_reducible]`; relabel iso whose `hom`/`inv` are `MonoidAlgebra.mapDomainLinearMap k k (relabelPi e m)` and its inverse).
+  - `dashboard/definitions/CFT.Foundations.resDualDiagCongr.json` — **api-lemma** (`resDualDiagCongr_hom`; consumers derive `.inv` via `Iso.inv_ext`).
+  - `dashboard/definitions/CFT.Foundations.completeStandardHomComplexMap.json` — tagged (sibling wrapper, context).
+  - **Annotations state (read carefully — this module already has tracker entries).** `dashboard/annotations.json` has NO top-level keyed entry of the form `CFT.Foundations.CompleteResolutionTateBridgeGroupIsoRelabel::<flag>::<decl>` with `cause: upstream`/`construction` (the F40-required "recorded reason" kind) — those are what you must produce for any site that stays. But the file's top-level `occurrences` dict (312 entries) **already contains 5 entries for this module**, derived from the file-level flag at the 2026-08-17 scoping conversion:
+    - `…::backward.isDefEq.respectTransparency=false::relabelStandardHomComplexXIso_comm` — `cause: monoidalgebra-refactor`, difficulty M, `note: derived-from-file-level`
+    - `…::backward.isDefEq.respectTransparency=false::tateComplexStandardHomIso_relabel_square_nonneg` — same
+    - `…::backward.isDefEq.respectTransparency=false::tateComplexStandardHomIso_relabel_square_neg` — same
+    - `…::backward.isDefEq.respectTransparency=false::tateComplexStandardHomIso_compatiblePair_square` — same
+    - `…::linter.unusedDecidableInType=false::completeStandardHomComplex_d_apply` — `cause: linter-suppression` (the excluded line-133 option; leave it)
+    The four `monoidalgebra-refactor` entries' own `fix` text already says *"the flag may now be masking a fixed mismatch … Test plain removal (rm -rf .lake/build; lake build …)"* — cite this as corroboration of the flag-removal-first plan, do not re-derive it. So the annotation step is **supersede/edit, not create-from-nothing**: when a flag is **removed**, delete (or mark removed) its `occurrences` entry so the tracker matches the source; when a flag **stays**, replace its `cause: monoidalgebra-refactor` with a resolved `cause: upstream` (naming the Mathlib decl) or `cause: construction` (whose named defs all have verdicts), with a seamcheck-backed note. Inherited Foundations/TateNakayama modules carry these `derived-from-file-level` tracker markers with no *resolved* `upstream`/`construction` cause; closing that gap is part of this task even where nothing can be removed.
+
+  ## The one diagnosis that ties it together
+  All four flags sit on chain-map/relabel theorems over `completeStandardHomComplex`/`tateComplex`. `completeStandardHomComplex` is a `HomologicalComplex.reshape` of `mapHomologicalComplex (linearYoneda … B)` over `(completeStandardResolution …).complex.op` and is **now `@[implicit_reducible]`** — so the reshape `.d` boundary the flags paper over should unfold at `.implicit`. The 17 erws are **not def-unfolding**; they are coercion-path clashes:
+  - `⇑E` (LinearEquiv direct coe) vs `⇑E.toLinearMap` — the preceding `simp only`s carry `LinearEquiv.toModuleIso_hom` but **not** `LinearEquiv.coe_coe` (§13 'coercion-path mismatch': add `LinearEquiv.coe_coe`, do not restate).
+  - `ModuleCat.Hom.hom` / `.hom.hom` (lemma LHS) vs `ConcreteCategory.hom` / `LinearMap.comp_apply` / `Rep.comp_apply` (goal) — §13: where these mix, `simp only` stalls and plain `simp` (or an `_apply`-spelling junction lemma) reconciles.
+  The honest fixes are coercion normalisation + goal-spelling `_apply` junction lemmas, then flag removal verified by the §8 absorber test — not swaps.
+
+  ## Inventory (physical sites; see `sites[]` for full diagnosis/approach/hiding-risk per site)
+  | line | decl | kind | lemma-sites | core mechanism |
+  |---|---|---|---|---|
+  | 182 | relabelStandardHomComplexXIso_comm | respectTransparency | — | reshape `.d` boundary (wrapper now tagged) |
+  | 206 | relabelStandardHomComplexXIso_comm | erw | 4 | `LinearEquiv.coe_coe`; reshape `.d` |
+  | 333 | …relabel_square_nonneg | respectTransparency | — | `tateComplexStandardXIso`/bridge boundary |
+  | 360 | …relabel_square_nonneg | erw | 3 | `coe_coe`; `ModuleCat.Hom.hom`↔`ConcreteCategory.hom` |
+  | 363 | …relabel_square_nonneg | erw | 3 | `ConcreteCategory.hom`↔`ModuleCat.Hom.hom` |
+  | 365 | …relabel_square_nonneg | erw | 4 | single-generator coercion (`resDiagCongr`/`diagonalSuccIsoFree`) |
+  | 374 | …relabel_square_neg | respectTransparency | — | `Rep.diagonalHomEquiv` generator spelling |
+  | 421 | …relabel_square_neg | erw | 3 | single-generator coercion (`resDiagCongr`/`diagonalHomEquiv`) |
+  | 459 | …compatiblePair_square | respectTransparency | — | `tateComplexIsoOfCompatiblePair`/`mapHomologicalComplex` boundary |
+
+  Note on the nonneg proof (line 333 decl): it installs its spellings with **four** `show … from rfl` term-mode bridges (lines 352/354/356/358 — `tateComplexStandardXIso` over B and over `res B`, `relabelStandardHomComplexXIso`, `relabelTate`). These are term-mode, **not** `change`, and are the module's chosen spelling install (§8) — do not convert them to `change` to "remove" erws (that raises soft debt and is hiding).
+
+  ## Grouped plan (ordered by expected yield; see `groups[]`)
+  1. **Group 1 — nonneg square** (sites 333/360/363/365): 10 erw + 1 flag. Do the erw coercion fixes first, then flag.
+  2. **Group 2 — uniform differential square** (182/206): 4 erw + 1 flag. Its flag-removal probe is the **diagnostic bellwether** (smallest, same reshape mechanism) — run it first (~5 min) to learn whether the `completeStandardHomComplex` tag already clears the boundary.
+  3. **Group 3 — neg square** (374/421): 3 erw + 1 flag + a soft `change` (398) that must not grow.
+  4. **Group 4 — compatiblePair square** (459): flag only; last, because of §8 statement-drift exposure to Group 1's sibling theorem.
+
+  ## Procedure
+  1. Read TechDebt Part I **§8** (defeq & transparency — the `@[implicit_reducible]` method, the absorber test, 'state lemmas in the goal's spelling', 'a flag and the tactics after it are coupled', statement drift), **§10** (erw removal recipe and its order of preference; `sweep_erw.py` is tag/API-lemma-second), **§13** (proof golf — coercion-path mismatch, `ConcreteCategory.hom`↔`ModuleCat.Hom.hom`). Read **§F40** (TechDebt.md:5778 — this task's policy) and **PORT_STANDARD §3** (≤ 25 tool calls per load-bearing definition; one verdict file per definition).
+  2. **Flag-removal bellwether first**: run Group 2's flag probe (delete line 182, `lake build CFT.Foundations.CompleteResolutionTateBridgeGroupIsoRelabel`). Record the result — it predicts Groups 1 and 3.
+  3. Work **group by group**, cheapest honest fix first (§10 order: restate at goal spelling → `@[simp]` junction lemma → tag → only then a flag you keep with annotation). For each group:
+     - Add the coercion-normalisation lemmas / `_apply` junction lemmas; demote erws to plain `rw`/`simp only`.
+     - `sweep_erw.py run --files CFT/Foundations/CompleteResolutionTateBridgeGroupIsoRelabel.lean` is allowed **only after** the tags/API lemmas land, to demote what they freed (never as the first move).
+     - After the group: `lake build CFT.Foundations.CompleteResolutionTateBridgeGroupIsoRelabel` + `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.CompleteResolutionTateBridgeGroupIsoRelabel`, and read the hidden/declared rows (hidden `ours` must stay 0).
+     - For every demotion inside a declaration that still carries (or carried) the flag, run the §8 absorber re-test: `set_option backward.isDefEq.respectTransparency true in with_implicit <tac>`; if the strict `rw` fails where the strict `erw` passes, the flag was absorbing the `e` — keep it and annotate, do not claim the erw as reduced.
+  4. **Verdict files**: one `dashboard/definitions/<Fully.Qualified.Name>.json` per definition you tag or give an API lemma, `task: port-debt-foundations-completeresolutiontatebridgegroupisorelabel-1`, with `tried`/`verdict`/`reason`/`date`. Expected: a `tried`-entry on `resDiagCongr` (apply-spelling lemma); cite (do not re-spend) the existing `completeStandardHomComplex`, `resDualDiagCongr` verdicts.
+  5. **Annotations — update the existing `occurrences` entries, do not assume none exist.** This module already has 4 `occurrences` entries for the flags (cause `monoidalgebra-refactor`, `note: derived-from-file-level`) plus the linter entry (leave the linter one). For each flag:
+     - **Removed** → delete its `occurrences` entry (or set it to the removed/resolved state the tracker uses) so annotations.json no longer records a flag that is gone; confirm `python3 dashboard/generate.py` shows the count drop.
+     - **Kept** → replace `cause: monoidalgebra-refactor` with a resolved `cause: upstream` naming the Mathlib declaration (e.g. `HomologicalComplex.reshape`, `HomologicalComplex.op_d`, `Rep.diagonalHomEquiv`, `NatTrans.mapHomologicalComplex`, `linearYoneda`) and a seamcheck-backed note, or `cause: construction` whose named defs all have verdicts. A staying site with only the stale `monoidalgebra-refactor` cause does NOT satisfy F40.
+
+  ## Exit criteria
+  - Module green: `lake build CFT.Foundations.CompleteResolutionTateBridgeGroupIsoRelabel`.
+  - `scripts/port_gate_check.py` → **GATE PASS**; `sigdiff port/cft` on the module → **rule 5 OK**.
+  - seamcheck: **hidden `ours` = 0** (before and after); declared count down by exactly the markers removed.
+  - **set_option and erw counts strictly lower**, OR every remaining site carries a resolved annotation whose cause the ledger can hold (`upstream` naming a Mathlib decl, or `construction` with verdicts) — superseding the stale `monoidalgebra-refactor` tracker entry.
+  - `occurrences` tracker in `dashboard/annotations.json` reconciled: entries for removed flags deleted, entries for kept flags re-caused to `upstream`/`construction`; the linter entry left untouched.
+  - **`change` count not higher** than 7.
+  - notes record before/after `set_option`/`erw`/`change` counts (`grep -c` of the three patterns, or `python3 dashboard/generate.py`), seamcheck before/after, GATE PASS, and a per-site outcome table (one row per physical site: removed / kept+annotated / deferred).
+  - a **Lessons:** block of 1–5 bullets.
+
+  ## If a session runs out
+  Commit the green work (branch first if on the default branch; commit message ends with the attribution line `Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>`). Leave the task status **open**. Write `notes:` with: which groups landed, current before/after counts, the flag-probe result from step 2, any verdict/annotation files written (including which `occurrences` entries were re-caused or removed), and the next group to attempt. Never leave a half-demoted proof that builds only because a flag is still absorbing a demoted `rw` — either finish the group or revert it as a unit (§8 coupling).
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/CompleteResolutionTateBridgeGroupIsoRelabel.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 4, "erw": 17, "change": 7, "respectTransparency": 4, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-03), worker on worktree_000383 — outcome.
+  Counts (grep on the module): before set_option core 4 / erw 17 lemma-sites (5 tactics) / change 7;
+  after set_option core 4 / erw 0 / change 7 (the linter option on `completeStandardHomComplex_d_apply` untouched).
+  Flag-removal bellwether (step 2): deleting all four flags (and each alone) fails — none was masking a fixed
+  mismatch. The `completeStandardHomComplex`/`reshape` tags do clear the reshape boundary; what remains is the Mathlib
+  object spelling: elements of `(completeStandardHomComplex B).X i` used as morphisms `X ⟶ B` (needs
+  `Functor.mapHomologicalComplex`/`HomologicalComplex.op`/`linearYoneda`), `(tateComplex B).X n` used as cochains, and
+  (compatiblePair) the statement mixing shapes `up ℤ` and `(down ℤ).symm` (`ComplexShape.symm/down/up`).
+  Per-site table:
+  | site | decl | outcome |
+  | 182 flag | relabelStandardHomComplexXIso_comm | kept; re-caused upstream (op, linearYoneda) |
+  | 206 erw×4 | _comm | removed: API lemma `relabelStandardHomComplexXIso_hom_apply` + plain rw |
+  | 333 flag | relabel_square_nonneg | kept; construction (relabelPi, api-lemma verdict cited) + Mathlib spelling |
+  | 360/363/365 erw×10 | _nonneg | removed: rfl apply lemmas `tateComplexStandardXIso_hom_ofNat_apply`, `relabelStandardHomComplexXIso_hom_ofNat_apply`, `relabelTate_f_ofNat_apply`, `freeLiftLEquiv_symm_hom_single` + `Rep.hom_comp_toLinearMap`/`lsingle_apply` normalisation; the 4 `show … from rfl` installs are gone too |
+  | 374 flag | relabel_square_neg | kept; construction (relabelPi) |
+  | 421 erw×3 | _neg | removed: `simp only` gains `MonoidAlgebra.lsingle_apply, Rep.resMap_hom_toLinearMap, IntertwiningMap.toLinearMap_apply`; `hrel := rfl` replaced by `relabelStandardHomComplexXIso_negSucc_hom` |
+  | 459 flag | compatiblePair_square | kept; re-caused upstream (statement-forced ComplexShape spelling) |
+  The erw removals are under flags that stay, so by the absorber rule they are coercion fixes, not seam reductions.
+  Seamcheck (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json <module>`): before 19 checked,
+  11 fail (4 declared, 7 hidden, hidden ours 4 = the seam-baseline rows), 443 s; after 25 checked, 15 fail (4 declared,
+  11 hidden: the 6 new apply lemmas/olds are upstream-only), hidden ours 4 (same baseline rows), 99 s. Declared rows' ours
+  needs: _comm none (was relabelResX), _nonneg/_neg relabelPi only (was + relabelStandardHomComplexXIso), compatiblePair none.
+  Tagged `relabelResX` @[implicit_reducible] (wrapper: eval functor `.mapIso` of the tagged `relabelCompleteStandardComplex`);
+  verdict files: CFT.Foundations.relabelResX.json (tagged), CFT.Foundations.relabelStandardHomComplexXIso.json (api-lemma).
+  Cited: relabelPi (api-lemma), completeStandardHomComplex (tagged), resDiagCongr (tagged; no new lemma needed — the
+  existing `resDiagCongr_inv_single`/`_hom_single` fire by plain rw once the coercion is normalised).
+  Annotations: 4 new top-level `<Module>::backward.isDefEq.respectTransparency=false::<decl>` entries (upstream ×2,
+  construction ×2); the 4 `occurrences` entries re-caused from `monoidalgebra-refactor` to the same causes (note `resolved`).
+  Remaining (not this task's): baseline hidden ours rows relabelResX_ofNat/_negSucc (need relabelCompleteStandardComplexHom,
+  relabelDualStandardComplexHom: no `_f` API in StandardComplexGroupIso/DualStandardComplexGroupIso),
+  relabelStandardHomComplexXIso_eq, tateComplexStandardHomIso_relabel_square (needs relabelStandardHomComplexIso, a
+  `isoOfComponents` wrapper — a tag candidate). Real flag removal needs a named object equivalence
+  `(completeStandardHomComplex B).X i ≃ₗ ((completeStandardComplex k H).X i ⟶ B)` used across the Hom-complex API.
+  Lessons:
+  - next time, replace an `erw` that bridges `↑((K).X i)` vs a concrete type by an `_apply` lemma whose bound variable has the type the goal's *argument* already has (e.g. `f : Rep.diagonal k H (n+1) ⟶ B`, `h : (Fin n → H) → B`); ascribing the RHS to the goal's object (`(completeStandardComplex k H).X n ⟶ B`) just moves the mismatch to the next rewrite.
+  - next time, when `simp only [lemma]` "made no progress" on a visibly matching `Rep.Hom.hom` application, try `rw [lemma]` — here `resDiagCongr_inv_single` fired by rw but not by simp.
+  - next time, normalise `(f ≫ g).hom.toLinearMap x` with `Rep.hom_comp_toLinearMap, LinearMap.comp_apply, MonoidAlgebra.lsingle_apply, Rep.resMap_hom_toLinearMap, IntertwiningMap.toLinearMap_apply` instead of `Rep.comp_apply` (ConcreteCategory spelling) — that alone turned the generator-level erws into rw.
+  - watch for: a flag whose theorem *statement* mixes `CochainComplex … ℤ` with `HomologicalComplex … (ComplexShape.down ℤ).symm` (compatiblePair_square) cannot go at the proof level at all; record it upstream and do not spend the probe budget twice.
+  - measured: removing the `show … from rfl` installs cut seamcheck on this module from 443 s to 99 s (min_ms of the nonneg row).
+  harvested: port-slab-14-finalize

@@ -660,14 +660,18 @@ noncomputable def linearYonedaCupHomology (D : DiagonalApprox k G) {A B C : Rep 
       simp only [LinearMap.comp_apply, LinearMap.zero_apply, LinearMap.rTensor_tmul]
       rw [hL, ModuleCat.comp_apply]
       exact homologyπ_cyclesCup_boundary_left D φ p q m n
-  -- Descend `L` through the surjection `e` using the first isomorphism theorem.
-  exact ModuleCat.ofHom
+  -- Descend `L` through the surjection `e` using the first isomorphism theorem.  The `ofHom` is
+  -- ascribed at the `ModuleCat.of` of the homology carriers: left to unification against the
+  -- expected type it is elaborated at the unfolded `ShortComplex.homology` data, and the API
+  -- lemma `linearYonedaCupHomology_homologyπ_tmul` then needed a transparency flag.
+  exact (ModuleCat.ofHom
     (((LinearMap.ker (TensorProduct.map ((homCochainComplex A).homologyπ p).hom
         ((homCochainComplex B).homologyπ q).hom)).liftQ L hker).comp
       ((TensorProduct.map ((homCochainComplex A).homologyπ p).hom
-        ((homCochainComplex B).homologyπ q).hom).quotKerEquivOfSurjective he).symm.toLinearMap)
+        ((homCochainComplex B).homologyπ q).hom).quotKerEquivOfSurjective he).symm.toLinearMap) :
+      ModuleCat.of k (((homCochainComplex A).homology p) ⊗[k] ((homCochainComplex B).homology q)) ⟶
+        ModuleCat.of k ((homCochainComplex C).homology (p + q)))
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Descent characterization of `linearYonedaCupHomology` on chain-level classes**
 (`cup:tate`, proof: "the product of cocycles is a cocycle whose class depends only
 on the classes of the factors").  On the class `⟦za⟧ ⊗ₜ ⟦zb⟧` of a pair of cocycles
@@ -688,12 +692,10 @@ theorem linearYonedaCupHomology_homologyπ_tmul (D : DiagonalApprox k G) {A B C 
       = ((homCochainComplex C).homologyπ (p + q)).hom
           ((cyclesCup D φ p q).hom (za ⊗ₜ[k] zb)) := by
   -- Rewrite the source class as `e (za ⊗ₜ zb)` for `e = homologyπ ⊗ homologyπ`.
-  rw [← TensorProduct.map_tmul]
-  unfold linearYonedaCupHomology
-  rw [ModuleCat.hom_ofHom, LinearMap.comp_apply]
-  erw [LinearMap.quotKerEquivOfSurjective_symm_apply]
-  rw [Submodule.liftQ_apply]
-  erw [LinearMap.comp_apply]
+  -- Then unfold the descent (`liftQ ∘ quotKerEquivOfSurjective.symm`) and evaluate it there.
+  rw [← TensorProduct.map_tmul, linearYonedaCupHomology, ModuleCat.hom_ofHom, LinearMap.comp_apply,
+    LinearEquiv.coe_coe, LinearMap.quotKerEquivOfSurjective_symm_apply, Submodule.liftQ_apply,
+    ModuleCat.hom_comp, LinearMap.comp_apply]
 
 /-- **The Tate cup family of a diagonal approximation** (`cup:tate`, existence).
 From a diagonal approximation `D` on the complete standard resolution, the
@@ -951,19 +953,19 @@ theorem tateCohomologyIsoLinearYonedaHomology_naturality {A A' : Rep k G} (fA : 
   rw [tateCohomologyIsoLinearYonedaHomology_hom, tateCohomologyIsoLinearYonedaHomology_hom]
   -- `tateCohomologyFunctor p = tateComplexFunctor ⋙ homologyFunctor p`, so the
   -- coefficient map is `homologyMap` of the Tate coefficient chain map.
+  -- Stated with the `eqToHom (tateCohomology_def ..)` conjugation so that it is well-typed at the
+  -- `tateCohomology` carriers; the two `eqToHom`s then cancel against the bridge's by
+  -- `eqToHom_trans_assoc`/`eqToHom_refl` (no `Category.id_comp` across the two carriers).
   have hmap : (tateCohomologyFunctor p).map fA =
-      HomologicalComplex.homologyMap (tateComplex.map fA) p := rfl
-  -- The `eqToHom (tateCohomology_def ..)` are identities (the objects are defeq).
-  have hEqA : eqToHom (CFT.Foundations.tateCohomology_def A p) =
-      𝟙 ((tateComplex A).homology p) := rfl
-  have hEqA' : eqToHom (CFT.Foundations.tateCohomology_def A' p) =
-      𝟙 ((tateComplex A').homology p) := rfl
-  rw [hmap, hEqA, hEqA']
-  erw [Category.id_comp, Category.id_comp]
+      eqToHom (CFT.Foundations.tateCohomology_def A p) ≫
+        HomologicalComplex.homologyMap (tateComplex.map fA) p ≫
+          eqToHom (CFT.Foundations.tateCohomology_def A' p).symm := rfl
+  rw [hmap]
+  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
   have h' := congrArg (fun φ => HomologicalComplex.homologyMap φ p)
     (tateComplexIsoLinearYoneda_naturality fA)
   simp only [HomologicalComplex.homologyMap_comp] at h'
-  exact h'
+  rw [h']
 
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Naturality of the descended cochain cup** (`cup:tate` (i), helper).  For a

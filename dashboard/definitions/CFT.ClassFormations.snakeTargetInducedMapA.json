@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.snakeTargetInducedMapA",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def in the already-landed CFT/ClassFormations/TateLESBoundaryZeroSnakeExactInput.lean (signature text untouched); rebuilt its dependents (TateLESBoundaryZeroSnakeExactCoeffSquare, TateLESBoundaryZeroSnakeExactATargetLimit, TateLESBoundaryZeroSnakeExact).",
+   "outcome": "`snakeTargetInducedMapA` leaves the load-bearing set of unSnakeZeroLimitExactJ and unSnakeZeroLimitExact (TateLESBoundaryZeroSnakeExact); both now pass the strict check (module: 0 failing theorems).",
+   "evidence": "seamcheck on CFT.ClassFormations.TateLESBoundaryZeroSnakeExact: hidden_needs_ours 2 -> 0, fail 2 -> 0; full lake build green."
+  }
+ ],
+ "reason": "Pure reascription wrapper: body is literally `snakeTargetInducedMap …` (itself tagged), only the codomain is spelled `unSnakeTargetA A U` (tagged, = `cokernel (ofHom (unLayerNorm A U))`).",
+ "task": "port-classformations-l47-1",
+ "date": "2026-10-06"
+}

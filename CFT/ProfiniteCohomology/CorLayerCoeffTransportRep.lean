@@ -115,10 +115,6 @@ noncomputable def transportTailCoeffShared : Rep k (G ⧸ U) :=
     (Rep.ind (corLayerEquiv K U).toMonoidHom
       (quotientToCoinvariants (Rep.res K.subtype A) (U.subgroupOf K)))
 
-set_option maxHeartbeats 400000 in
--- The coefficient (co)domain defeq checks over the large induced/coinvariants objects
--- at the `quotientToCoinvariantsIndCorLayerIso.hom` junction are moderately expensive;
--- mirror `TransportTailNormalForm.lean`'s 400000 ceilings (ELABORATION.md).
 /-- **The RHS coefficient morphism** `Φ_R : A_U ⟶ transportTailCoeffShared` in
 `Rep (G ⧸ U)`: the composite of the three leading coefficient factors of
 `transportTailNormalForm` (`TransportTailNormalForm.lean`):
@@ -279,6 +275,13 @@ noncomputable def transportTailCoeffLRho :
   transportTailCoeffLSigma A U K
     ≫ (indEquivRes (corLayerEquiv K U)
         (quotientToCoinvariants (Rep.res K.subtype A) (U.subgroupOf K))).inv
+
+-- A transparent composite of known maps (`σ ≫ (indEquivRes e D₀).inv`, no new data): tagged so
+-- `transportTailCoeffL_hom_mk`'s `Rep.indMap_mk` step does not need it unfolded at `.implicit`
+-- (seamcheck `--assume` what-if, `.lake/whatif1.json`: that row's `needs_ours` goes from
+-- {transportTailCoeffLRho, transportTailCoeffLSigma, indEquivResLinearEquiv} to {}).  Standalone
+-- `attribute` line so the `def`'s recorded signature stays byte-identical to the port source.
+attribute [implicit_reducible] transportTailCoeffLRho
 
 /-- **A candidate LHS coefficient morphism** `Φ_L : A_U ⟶ transportTailCoeffShared`
 in `Rep (G ⧸ U)`, built as

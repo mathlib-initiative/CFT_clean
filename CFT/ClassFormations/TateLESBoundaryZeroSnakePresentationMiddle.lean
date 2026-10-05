@@ -119,6 +119,9 @@ ever forced. -/
 
 /-- `D.L₁.X₂ ≅ (forget₂ …).obj (unLayerRep A U)` as an `eqToIso`. -/
 -- blueprint.tex cf:tate-les-lc(i) (middle presentation iso `L₁.X₂`)
+-- `@[implicit_reducible]`: a transparent wrapper — `eqToIso` of the object equation
+-- `normSnakeInputUN_L₁_X₂_eq` (an iso relabel).
+@[implicit_reducible]
 noncomputable def normSnakeInputUN_L₁X₂Iso :
     (normSnakeInputUN A' A A'' i j hij hexact hmono U hsurj).L₁.X₂
       ≅ (forget₂ (Rep k (G ⧸ U.toSubgroup)) (ModuleCat.{u} k)).obj (unLayerRep A U) :=
@@ -126,6 +129,9 @@ noncomputable def normSnakeInputUN_L₁X₂Iso :
 
 /-- `D.L₁.X₃ ≅ (forget₂ …).obj (unLayerRep A'' U)` as an `eqToIso`. -/
 -- blueprint.tex cf:tate-les-lc(i) (middle presentation iso `L₁.X₃`)
+-- `@[implicit_reducible]`: a transparent wrapper — `eqToIso` of the object equation
+-- `normSnakeInputUN_L₁_X₃_eq` (an iso relabel).
+@[implicit_reducible]
 noncomputable def normSnakeInputUN_L₁X₃Iso :
     (normSnakeInputUN A' A A'' i j hij hexact hmono U hsurj).L₁.X₃
       ≅ (forget₂ (Rep k (G ⧸ U.toSubgroup)) (ModuleCat.{u} k)).obj (unLayerRep A'' U) :=
@@ -133,6 +139,9 @@ noncomputable def normSnakeInputUN_L₁X₃Iso :
 
 /-- `D.L₂.X₁ ≅ (invariantsFunctor k G).obj A'` as an `eqToIso`. -/
 -- blueprint.tex cf:tate-les-lc(i) (middle presentation iso `L₂.X₁`)
+-- `@[implicit_reducible]`: a transparent wrapper — `eqToIso` of the object equation
+-- `normSnakeInputUN_L₂_X₁_eq` (an iso relabel).
+@[implicit_reducible]
 noncomputable def normSnakeInputUN_L₂X₁Iso :
     (normSnakeInputUN A' A A'' i j hij hexact hmono U hsurj).L₂.X₁
       ≅ (Rep.invariantsFunctor k G).obj A' :=
@@ -140,6 +149,9 @@ noncomputable def normSnakeInputUN_L₂X₁Iso :
 
 /-- `D.L₂.X₂ ≅ (invariantsFunctor k G).obj A` as an `eqToIso`. -/
 -- blueprint.tex cf:tate-les-lc(i) (middle presentation iso `L₂.X₂`)
+-- `@[implicit_reducible]`: a transparent wrapper — `eqToIso` of the object equation
+-- `normSnakeInputUN_L₂_X₂_eq` (an iso relabel).
+@[implicit_reducible]
 noncomputable def normSnakeInputUN_L₂X₂Iso :
     (normSnakeInputUN A' A A'' i j hij hexact hmono U hsurj).L₂.X₂
       ≅ (Rep.invariantsFunctor k G).obj A :=

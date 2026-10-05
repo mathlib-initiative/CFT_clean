@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unMixedSnakeHomU",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "use the existing rfl component lemma `unMixedSnakeHomU_f₁` (TateLESBoundaryZeroSnakeMixedU.lean), followed by `unMixedCoinvProj_τ₃`, in the closing element-level step of `unMixedSnakeSrcReconcile` instead of a bare `rfl` that unfolded the `SnakeInput` morphism literal.",
+   "outcome": "worked: `unMixedSnakeSrcReconcile` re-elaborates with `attribute [local irreducible] unMixedSnakeHomU` (and every other plain CFT definition of its closure).",
+   "evidence": "Before: `.lake/scratch/P4_unMixedSnakeHomU.lean` (the proof with `unMixedSnakeHomU` locally irreducible) failed at the final `rfl`. After: `.lake/scratch/P6.lean` elaborates with no error; full `lake build` green."
+  }
+ ],
+ "reason": "A `SnakeInput` morphism structure literal; its component lemmas `unMixedSnakeHomU_f₀/f₁/f₂` are the API (not a wrapper: it carries proof fields).",
+ "task": "port-classformations-l42-3",
+ "date": "2026-10-03"
+}

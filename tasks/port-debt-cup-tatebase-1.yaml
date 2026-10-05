@@ -1,0 +1,149 @@
+schema_version: '1'
+id: port-debt-cup-tatebase-1
+title: 'Debt reduction: CFT/Cup/TateBase.lean — 0 set_option, 12 erw: demote projection-formula coercion seams via Rep-level
+  apply-lemmas, not flags'
+status: complete
+priority: default
+depends_on: []
+summary: 'CFT/Cup/TateBase.lean (landed `cup:tate`) has 0 scoped core `set_option`, 12 `erw` rewrites (8 tactic calls) and
+  11 `change` (soft). Every `erw` is one coercion-spelling clash in the projection-formula element API: `erw` matches the
+  `_hom_apply`/whisker spellings up to the `Rep.Hom.hom`↔`Representation.IntertwiningMap`/`DFunLike` coercion that plain `rw`
+  cannot see. Sibling proofs in the same file (lines 356/412/893/1068/1252) already do these exact rewrites `erw`-free using
+  `Representation.IntertwiningMap.lTensor_apply`/`rTensor_apply` + `simp only […comp_apply]`, so the honest fix is proof-body
+  coercion normalization (sigdiff-safe: no existing statement changes), grouped in 3 themes. No def tags are recommended;
+  `indTensorFirstIso`/`indTensorSecondIso` are genuine Foundations isos, not transparent wrappers.'
+description: |
+  # port-debt-cup-tatebase-1 — Debt reduction: `CFT/Cup/TateBase.lean`
+
+  ## Header
+
+  - **Module:** `CFT/Cup/TateBase.lean` — landed `build` node `cup:tate`. All of the debt lives in one section, `section DimensionShiftPairings` (lines 292–1329).
+  - **Read/compare the baseline only through git:** `git -C . show port/cft:<path>`. The integration branch is the local ref `port/cft`; edit only your working branch. Never read the working tree for the baseline.
+  - **Counts before** (grep on the module at `port/cft`, verified 2026-10-04):
+    - scoped core `set_option … in` (NOT `linter.*`): **0** — there is nothing to do on the `set_option` side; this task is entirely `erw`.
+    - `erw`: **12** rewrites across **8** tactic calls (each lemma inside `erw [a, b]` counts as one, as the dashboard does). The 8 tactic lines are 310, 324, 461, 463, 514, 516, 589, 1071.
+    - `change`: **11** (soft debt — it must **not** rise). Lines: 381, 394, 432, 443, 676, 707, 764, 768, 823, 944, 1217.
+    - `maxHeartbeats`/`maxRecDepth`: **0**.
+  - **Edison's principle (2026-10-03):** porting is the priority; idle agents reduce `set_option`/`erw` debt on landed modules, and reduction means *removing* the site honestly at the standard transparency — never hiding it.
+  - **Per-definition budget:** PORT_STANDARD §3 — ≤ 25 tool calls per definition. ~6 declarations are in scope. This is proof/definition work, not a sweep: the two mechanical sweeps (TechDebt §C6/§C19) and `sweep_erw.py` (task `port-cup-l11-1`, the comment at line 296) already demoted every `erw` a plain `rw` swap could take; the 12 survivors are documented there as "`rw` was tried and fails", so they need coercion-normalisation / API work that `sweep_erw` does not attempt.
+
+  ## The no-hiding test (a site counts as reduced only if ALL five hold)
+
+  1. The `erw` line is gone **and** the proof is honest at `.implicit` transparency — confirm with the `with_implicit` absorber test (TechDebt §8 / §C18) on the tactics that follow.
+  2. No `change`/`show`-only bridge put in its place; the module's `change` count did not rise (dashboard counts `change` as soft debt — TechDebt §10, §F40).
+  3. No `erw`↔flag swap and no new `set_option backward.isDefEq.respectTransparency[.types] … in` (F40).
+  4. No `simp`/`unfold` of our own or Foundations defs (`indTensorFirstIso`, `indTensorSecondIso`, `normHom`, `indMap`) that `seamcheck` then reports as a hidden `ours` seam; no marker moved onto a def; no file-level option; no `sorry`. **Dashboard state (verified):** `normHom` and `indMap` are already `@[implicit_reducible]`-tagged transparent wrappers (verdict `tagged` in `dashboard/definitions/CFT.Foundations.normHom.json` / `indMap.json`) — their honest handles are the `rfl` API lemmas `normHom_hom_apply` / `indMap_hom_apply`; do NOT additionally `simp [normHom]`/`unfold normHom` (that re-exposes a hidden `ours` seam). `indTensorFirstIso`/`indTensorSecondIso` carry verdict `api-lemma` (explicitly NOT tagged); their handles are `indTensorFirstIso_hom_apply` / `indTensorSecondIso_hom_apply`. Do NOT tag them.
+  5. No statement/hypothesis change: `python3 dashboard/tools/port_gate_check.py sigdiff port/cft` on the module must print `rule 5 OK`. **Consequence: you may NOT restate an existing lemma** (e.g. `indTensorFirstIso_hom_apply`). You may only (a) rewrite PROOF bodies and (b) add genuinely NEW lemmas.
+
+  ## Why every site is one pathology
+
+  All 12 `erw` are the SAME coercion-spelling clash in the projection-formula element API. The element lemmas are stated through the `Rep.Hom.hom` composite — e.g. `((indTensorFirstIso A B).hom.hom (x ⊗ₜ b)) τ = x τ ⊗ₜ b` — while the consumer goals, after whiskering/composition lemmas, land the same application at the `Representation.IntertwiningMap` / `DFunLike` coercion. `erw` bridges that; plain `rw` cannot see it.
+
+  **The honest fix is already demonstrated inside this very file, and is the method the dashboard already sanctioned.** The erw-free sibling proofs `shiftUpHom_indTensorSecondIso` (348-357), `shiftUpHom_indTensorFirstIso` (404-412), and the plain `rw` chains at lines 585-586, 893-894, 1068, 1252-1253 do these exact rewrites using `simp only [… Representation.IntertwiningMap.comp_apply]` + `Representation.IntertwiningMap.lTensor_apply`/`rTensor_apply` (the Rep-level apply lemmas) and plain `rw [indTensorSecondIso_hom_apply]`. In particular lines 893-894 and 1252-1253 apply the SAME `_hom_apply` lemma three times at nested occurrences with a single plain `rw [L, L, L]`. The two `*_normHom` proofs just happen to use the RAW `LinearMap.lTensor_tmul`/`rTensor_tmul` and `erw [comp_apply]` instead. Mirroring the siblings is proof-body-only and sigdiff-safe. The `api-lemma` verdicts for `indTensorFirstIso`/`indTensorSecondIso` (task `port-cup-l11-1`) record that the full module was validated under an irreducible probe after exactly these repointings, so this is the ratified honest route and tagging the isos is off-limits.
+
+  ## Inventory
+
+  | # | line | decl | erw lemma | clash | honest approach |
+  |---|------|------|-----------|-------|-----------------|
+  | 1 | 310 | `indTensorFirstIso_hom_apply` | `LinearEquiv.trans_apply` (Mathlib) | `↑(e.trans …)` coercion after unfolding `Rep.mkIso`/`TensorProduct.piLeft`; next line (311) does the same lemma as plain `rw` | normalise the coercion with `dsimp only` or `simp only [LinearEquiv.coe_toLinearMap]` (the def's own in-file note at Induced.lean ~1045 says `LinearEquiv.coe_coe` does NOT fire for `TensorProduct.piLeft`; use `coe_coe` only as a fallback), then plain `rw [LinearEquiv.trans_apply]` |
+  | 2 | 324 | `indTensorSecondIso_hom_apply` | `indTensorFirstIso_hom_apply` (this file) | after `indMap_hom_apply`+`Rep.hom_braiding` the app is at IntertwiningMap coercion | `simp only [Representation.IntertwiningMap.coe_toLinearMap]` first, or NEW `@[simp]` junction lemma; then plain `rw` |
+  | 3 | 461 | `indTensorSecondIso_normHom` | `Representation.IntertwiningMap.comp_apply` (Mathlib) | coercion after `Rep.hom_comp` | `simp only [… comp_apply]` (as sibling 348-357) |
+  | 4 | 463 | `indTensorSecondIso_normHom` | `LinearMap.lTensor_tmul` (Mathlib, raw) | `A ◁ normHom B` is `Rep.hom_whiskerLeft`→`IntertwiningMap.lTensor` | use `Representation.IntertwiningMap.lTensor_apply` (sibling 356) |
+  | 5 | 463 | `indTensorSecondIso_normHom` | `normHom_hom_apply` (CFT @[simp]) | forced to erw by the raw lemma before it | plain `rw` once #4 uses the Rep-level apply |
+  | 6 | 514 | `indTensorFirstIso_normHom` | `Representation.IntertwiningMap.comp_apply` (Mathlib) | dual of #3 | `simp only [… comp_apply]` (as sibling 404-412) |
+  | 7 | 516 | `indTensorFirstIso_normHom` | `LinearMap.rTensor_tmul` (Mathlib, raw) | `normHom A ▷ B` is `Rep.hom_whiskerRight`→`IntertwiningMap.rTensor` | use `Representation.IntertwiningMap.rTensor_apply` (sibling 412) |
+  | 8 | 516 | `indTensorFirstIso_normHom` | `normHom_hom_apply` (CFT @[simp]) | forced by the raw lemma before it | plain `rw` once #7 uses the Rep-level apply |
+  | 9 | 589 | `indPairing_assoc_mid_square` | `indTensorSecondIso_hom_apply` (this file) | nested occurrence of a triple tensor; outer did plain `rw` on 588 | `simp only [_hom_apply…]; rfl` (hits all occurrences), or a single plain `rw [L, L, …]` as siblings 893/1252 do |
+  | 10 | 589 | `indPairing_assoc_mid_square` | `indTensorFirstIso_hom_apply` (this file) | nested first-slot occurrence | same as #9 |
+  | 11 | 1071 | `indPairingLeft_assoc` | `indTensorFirstIso_hom_apply` (this file) | nested occurrence; line 1070 did plain `rw` | `simp only [indTensorFirstIso_hom_apply]; rfl`, or single plain `rw` chain (cf. 1252-1253) |
+  | 12 | 1071 | `indPairingLeft_assoc` | `indTensorFirstIso_hom_apply` (this file) | deepest nested occurrence | same as #11 |
+
+  `change` count (11, do not raise): lines 381, 394, 432, 443 (cokernel `desc`/`fac` zero-conditions), 676, 707, 764, 768, 823, 944, 1217 — leave them.
+
+  ## Grouped plan (ordered by expected yield)
+
+  **G1 — Projection-formula element lemmas (the hub).** Sites 310, 324. These two `_hom_apply` lemmas are the handles the rest rewrite with; fixing them first helps G3 (though G3 is likely independently fixable — see below).
+  - 310: `dsimp only` or `simp only [LinearEquiv.coe_toLinearMap]` to normalise the `↑E` coercion (lead with these — the `indTensorFirstIso` definition's own comment states `LinearEquiv.coe_coe` does not fire for `TensorProduct.piLeft`; keep `simp only [LinearEquiv.coe_coe]`, repeated per distinct `↑E` instance, only as a fallback — §8, `port-cup-l20-1`), then plain `rw [LinearEquiv.trans_apply]`.
+  - 324: `simp only [Representation.IntertwiningMap.coe_toLinearMap]` (and/or reorder `Rep.hom_braiding`) so `rw [indTensorFirstIso_hom_apply]` matches; if a junction survives, add ONE new `@[simp]` apply lemma at the goal's spelling next to the definition.
+
+  **G2 — Norm-map ladder lemmas (independent, 6 sites).** Sites 461, 463, 514, 516. Rewrite `indTensorSecondIso_normHom` (455) and `indTensorFirstIso_normHom` (508) in the exact erw-free style of `shiftUpHom_indTensorSecondIso` (348)/`shiftUpHom_indTensorFirstIso` (404): `erw [comp_apply]` → `simp only [Rep.hom_comp, Rep.hom_whiskerLeft/Right, Representation.IntertwiningMap.coe_toLinearMap, Representation.IntertwiningMap.comp_apply]`; raw `erw [LinearMap.lTensor_tmul/rTensor_tmul, …]` → `rw [Representation.IntertwiningMap.lTensor_apply/rTensor_apply, normHom_hom_apply, …]`. Each body should end erw-free.
+
+  **G3 — Triple-tensor associativity consumers (4 sites).** Sites 589, 1071. Collapse each `rw […]; erw […]; rfl` into a single `simp only [indTensorSecondIso_hom_apply, indTensorFirstIso_hom_apply]` / `simp only [indTensorFirstIso_hom_apply]` + `rfl` (`simp only` rewrites the nested occurrence the second `erw` was for), or a single plain `rw [L, L, …]` chain. **This group is likely INDEPENDENT of G1:** the sibling proofs at lines 893-894 and 1252-1253 already apply these same `_hom_apply` lemmas three times at nested occurrences with a single plain `rw`, erw-free, without any change to the `_hom_apply` lemmas. Try G3 directly; if a nested occurrence still resists plain `rw`, come back after G1 puts the lemmas in coercion-normal form.
+
+  ## Procedure
+
+  1. **Read first:** TechDebt Part I §8 (defeq & transparency, the absorber test), §10 (`erw` removal recipe + the `change`-is-soft rule), §13 (proof golf — the coercion-path and `simp only` vs `rw` lessons). Note F40 is the policy you implement.
+  2. **Baseline measurement (record in notes):**
+     - `grep -nE 'set_option|\berw\b' CFT/Cup/TateBase.lean` and `grep -cE '(^|[^A-Za-z_])change ' CFT/Cup/TateBase.lean` → confirm 0 / 12 / 11.
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Cup.TateBase` → record hidden `ours` (expect 0) and the declared count.
+  3. **Work group by group** (G1, G2, G3; G2 is independent and may be interleaved; G3 may be attempted directly, falling back to post-G1 if a nested site resists). Stay within the per-definition budget; use a scratch file (`lake env lean .lake/scratch/X.lean`, §13) to iterate cheaply.
+  4. **After each group:**
+     - `lake build CFT.Cup.TateBase` (must be green, 0 new warnings).
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Cup.TateBase`; read hidden/declared — hidden `ours` must stay 0 and declared must not rise (you are not adding seams).
+     - Absorber-test any site you demoted (wrap the following `rfl`/`exact`/`simp only` in `with_implicit`).
+  5. **Verdicts:** if (and only if) you tag a DEFINITION or your surviving-site annotation names a CFT definition with cause `construction`, write one `dashboard/definitions/<Decl>.json` verdict per such definition with `"task": "port-debt-cup-tatebase-1"`. The recommended fixes here are proof-body + new `@[simp]`/apply *lemmas* (theorems), which do not need verdict files. Do NOT tag `indTensorFirstIso`/`indTensorSecondIso` — they are genuine Foundations isos (`LinearEquiv.trans`/`piLeft`/braiding) that already carry `api-lemma` verdicts (NOT tagged) from `port-cup-l11-1`; a tag would be hiding and would mark the inherited Foundations track. (`indPairingLeft`/`indPairingRight` already carry `tagged` verdicts from `port-cup-l11-1`; `normHom`/`indMap` already carry `tagged` verdicts; `TateBase` has NO annotations in `dashboard/annotations.json` today.)
+  6. **`sweep_erw.py run --files CFT/Cup/TateBase.lean`** is allowed ONLY AFTER you have added any new `@[simp]`/API lemmas, to demote whatever they freed — never as the fix itself. Pass the exact path to keep the run to this target.
+
+  ## Exit criteria
+
+  - `lake build CFT.Cup.TateBase` green, 0 new warnings.
+  - `python3 dashboard/tools/port_gate_check.py` → **GATE PASS**; `sigdiff port/cft` on the module → `rule 5 OK`.
+  - `seamcheck` hidden `ours` = 0; declared count not increased.
+  - `set_option` stays 0 and `erw` is **strictly lower** than 12 (target 0) — OR every remaining `erw` carries a reason the ledger can hold: refresh the line-296 survivor comment to name `port-debt-cup-tatebase-1`, AND add an `upstream` annotation naming the Mathlib declaration whose coercion-normal-form API is missing (e.g. `LinearEquiv.trans_apply`, `LinearMap.lTensor_tmul`, `Representation.IntertwiningMap.comp_apply`), or a `construction` annotation whose named CFT definitions have `dashboard/definitions/` verdicts.
+  - `change` count ≤ 11 (not higher).
+  - Notes record before/after counts (`set_option`/`erw`/`change`), seamcheck before/after (hidden ours + declared), `GATE PASS`, and a per-site outcome table (one row per the 12 sites: demoted | annotated-upstream | annotated-construction).
+  - A `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out of budget
+
+  Commit the green, gate-passing work on your branch (never commit a red tree), leave the task status open, and write notes with: which groups/sites landed, the current counts, the seamcheck deltas, and the exact next step (which group/site and which sibling template to mirror). Do not leave a `sorry` or a flag behind to "finish" a site.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Cup/TateBase.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 0, "erw": 12, "change": 11, "heartbeats_or_recdepth": 0, "respectTransparency": 0}.
+
+  ## Outcome (port-debt-cup-tatebase-1, session 1)
+
+  Counts before → after: set_option_core 0 → 0; erw 12 (8 tactic lines) → 0; change 11 → 11.
+  seamcheck (CFT.Cup.TateBase, `--uncaptured-ours-check-units 1000000` as the gate runs it) after:
+  17 FAIL rows, 0 declared, 13 captured upstream-only (Mathlib `IntertwiningMap.comp`, `Rep.mkIso`,
+  `Cofork.π`, ...), 4 uncaptured rows (indPairing_assoc_mid_square, indPairingLeft_assoc,
+  indTensorSecondIso_assoc_right, indTensorFirstIso_assoc_left) all `blockours: OK` → hidden ours 0.
+  No definition tagged, no verdict file needed, no annotation added. sigdiff: rule 5 OK.
+
+  | # | decl | outcome | how |
+  |---|------|---------|-----|
+  | 1 | indTensorFirstIso_hom_apply | demoted | `rw [LinearEquiv.coe_coe, LinearEquiv.trans_apply]` (coe_coe DOES fire here) |
+  | 2 | indTensorSecondIso_hom_apply | demoted | compute the braidings first: `simp only [Rep.hom_braiding, Equiv.coe_toIntertwiningMap]` then `rw [comm_apply, indTensorFirstIso_hom_apply, comm_apply]` |
+  | 3-5 | indTensorSecondIso_normHom | demoted | sibling template: `simp only [Rep.hom_comp, Rep.hom_whiskerLeft, coe_toLinearMap, comp_apply]`; `rw [normHom_hom_apply, IntertwiningMap.lTensor_apply, normHom_hom_apply]` |
+  | 6-8 | indTensorFirstIso_normHom | demoted | same with `rTensor_apply` |
+  | 9-10 | indPairing_assoc_mid_square | demoted | the inner occurrences were hidden behind `indMap (𝟙 _)`: after the outer `rw`, `simp only [indMap_hom_apply, Rep.hom_id, IntertwiningMap.id_apply]`, then plain `rw [indTensorSecondIso_hom_apply, indTensorFirstIso_hom_apply]`; closing `rfl` is the Mathlib associator only |
+  | 11-12 | indPairingLeft_assoc | demoted | same `indMap (𝟙 _)` clean-up; the associator on the triple tmul is computed through Mathlib API: `Rep.hom_hom_associator` + `Representation.Equiv.coe_toIntertwiningMap` in the `simp only`, then plain `rw [Representation.TensorProduct.assoc_apply]` (before `rTensor_apply`, and again as the closer — no `have := rfl`, no closing `rfl`) |
+
+  ## Revision (session 2, reviewer round 1)
+
+  The round-1 `have hR : (α_ (ind A) B C).hom.hom (…) = … := rfl` bridge in `indPairingLeft_assoc` was replaced by
+  the API path above. The same treatment was applied to the three inherited `hR`/`hα` rfl bridges and their closing
+  default-transparency `rfl`s: `indPairing_assoc_mid_square` (hom associator; closer `rw [assoc_apply]`),
+  `indTensorSecondIso_assoc_right` and `indTensorFirstIso_assoc_left` (hom associator via `assoc_apply`; the
+  `indMap (α_ A B C).inv` closer via `rw [Rep.hom_inv_associator, Equiv.coe_toIntertwiningMap,
+  ← TensorProduct.assoc_apply (ρ := A.ρ) (σ := B.ρ) (τ := C.ρ), Equiv.symm_apply_apply]` — Mathlib has no
+  `assoc_symm_apply`). File now has no `have … := rfl` associator bridge. seamcheck after: 17 FAIL rows, all
+  upstream-only (`IntertwiningMap.comp`/`id`, `LinearMap.compLeft`, `Rep.mkIso`, `Cofork.π`, …), hidden ours 0;
+  the associator no longer appears in any row's `needs`. Counts unchanged: erw 0, change 11, set_option 0.
+
+  The stale line-296 survivor comment was deleted (no `erw` left in the section).
+
+  Lessons:
+  - Next time an `erw [L]` "fails as rw" on a nested occurrence, print the goal: here the nested `_hom_apply` targets were wrapped in an un-simplified `(indMap (𝟙 _)).hom … τ` layer (left by the outer rewrite), not a coercion clash — `simp only [indMap_hom_apply, Rep.hom_id, IntertwiningMap.id_apply]` then plain `rw` freed them.
+  - Next time, watch for `simp only [L]` "fixing" an `erw` by leaving the inner occurrence for a closing `rfl`: it compiled, but seamcheck then listed `indTensorFirstIso` in the row's unminimised `needs` — always re-run seamcheck (with `--uncaptured-ours-check-units 1000000`, as the gate does) after collapsing `rw; erw; rfl`.
+  - Next time a `simp only [Representation.TensorProduct.comm_apply]` is reported unused on a Rep whose carrier is `↑(ind B)` vs `G → B`, use `rw` instead: keyed `rw` unifies the carrier at instance transparency where `simp` does not.
+  - Next time you reach for a `have … := rfl` on `(α_ X Y Z).hom.hom ((x ⊗ₜ y) ⊗ₜ z)`, use `Rep.hom_hom_associator` + `Representation.Equiv.coe_toIntertwiningMap` + `rw [Representation.TensorProduct.assoc_apply]` instead (plain `rw`, because simp misses it on an `↑(ind A)` carrier); for `(α_ X Y Z).inv` (no `assoc_symm_apply` in Mathlib 8de4fb72) use `rw [Rep.hom_inv_associator, Equiv.coe_toIntertwiningMap, ← assoc_apply (ρ := X.ρ) (σ := Y.ρ) (τ := Z.ρ), Equiv.symm_apply_apply]`. Grep `.lake/packages/mathlib` for the `_apply` lemma before claiming it is missing.
+  harvested: port-slab-14-finalize

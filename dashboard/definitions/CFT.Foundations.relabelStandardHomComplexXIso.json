@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.relabelStandardHomComplexXIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemmas in the goal spelling: `relabelStandardHomComplexXIso_hom_apply` (elementwise, any degree), `relabelStandardHomComplexXIso_hom_ofNat_apply` (rfl, on a morphism out of `Rep.diagonal k H₂ (n+1)`), `relabelStandardHomComplexXIso_negSucc_hom` (rfl, morphism level); consumers rewrite with them instead of `show … from rfl` / `have … := rfl` installs",
+   "outcome": "The declared seams `tateComplexStandardHomIso_relabel_square_nonneg`/`_neg` no longer need the definition; no tag (it is a `match` on ℤ, not a wrapper).",
+   "evidence": "seamcheck before: _nonneg and _neg needs_ours [CFT.Foundations.relabelPi, CFT.Foundations.relabelStandardHomComplexXIso]; after: needs_ours [CFT.Foundations.relabelPi] only. The baseline hidden row `relabelStandardHomComplexXIso_eq` (its own definitional characterisation) still needs it, as expected for the lemma that states the definition."
+  }
+ ],
+ "reason": "A degree-split `match` definition (two `homRelabelEquiv … |>.toModuleIso` branches), so tagging does not apply; the equational API lemmas are what consumers should use.",
+ "task": "port-debt-foundations-completeresolutiontatebridgegroupisorelabel-1",
+ "date": "2026-10-03"
+}

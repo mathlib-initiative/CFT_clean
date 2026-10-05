@@ -96,46 +96,68 @@ noncomputable def normSnakeL₃X₃Iso (hT : T.ShortExact) :
     (normSnakeInput hT).L₃.X₃ ≅ cokernel (normCoinvariantsToInvariants.{u, u} T.X₃) :=
   PreservesCokernel.iso ShortComplex.π₃ (normVert T)
 
--- BUMP: `erw [PreservesCokernel.π_iso_hom_assoc, …]` unfolds `PreservesCokernel.iso` to its
--- `descCoconeMorphism` presentation, after which the closing `PreservesCokernel.π_iso_hom`
--- rewrite no longer unifies at `implicit` transparency (BUMP.md A.1, translation 5).
-set_option backward.isDefEq.respectTransparency.types false in
+/-- The `X₂`-analogue of `normSnakeL₃X₁Iso_τ_π`: the raw snake-input cokernel-row map
+`v₂₃.τ₂` followed by `normSnakeL₃X₂Iso.hom` is the honest cokernel projection
+`cokernel.π N_{X₂}` (`PreservesCokernel.π_iso_hom` for the projection `ShortComplex.π₂`). -/
+theorem normSnakeL₃X₂Iso_τ_π :
+    (normSnakeInput hT).v₂₃.τ₂ ≫ (normSnakeL₃X₂Iso hT).hom
+      = cokernel.π (normCoinvariantsToInvariants.{u, u} T.X₂) :=
+  PreservesCokernel.π_iso_hom ShortComplex.π₂ (normVert T)
+
+/-- The `X₃`-analogue of `normSnakeL₃X₁Iso_τ_π`. -/
+theorem normSnakeL₃X₃Iso_τ_π :
+    (normSnakeInput hT).v₂₃.τ₃ ≫ (normSnakeL₃X₃Iso hT).hom
+      = cokernel.π (normCoinvariantsToInvariants.{u, u} T.X₃) :=
+  PreservesCokernel.π_iso_hom ShortComplex.π₃ (normVert T)
+
 /-- Norm-side compatibility of the cokernel presentation isos with the first
 differential of the cokernel row `L₃`: through `normSnakeL₃X₁Iso`/`normSnakeL₃X₂Iso`,
 the differential `(normSnakeInput hT).L₃.f` becomes `cokMapN T.f`.  Proved by
-cancelling the epi `π₁.map (cokernel.π (normVert T))` and using `π₁Toπ₂`
-naturality of the cokernel projection together with `PreservesCokernel.π_iso_hom`. -/
+cancelling the epi `v₂₃.τ₁` (the `π₁`-component of `cokernel.π (normVert T)`) and using
+the commutativity `v₂₃.comm₁₂` together with `normSnakeL₃X₁Iso_τ_π`/`normSnakeL₃X₂Iso_τ_π`. -/
 lemma normSnakeL₃X₁Iso_hom_cokernelMap_f :
     (normSnakeL₃X₁Iso hT).hom ≫ cokMapN T.f
       = (normSnakeInput hT).L₃.f ≫ (normSnakeL₃X₂Iso hT).hom := by
-  refine (cancel_epi (ShortComplex.π₁.map (cokernel.π (normVert T)))).1 ?_
-  have hnat := ShortComplex.π₁Toπ₂.naturality (cokernel.π (normVert T))
-  simp only [ShortComplex.π₁Toπ₂_app] at hnat
-  simp only [cokMapN, normSnakeL₃X₁Iso, normSnakeL₃X₂Iso, normSnakeInput]
-  erw [PreservesCokernel.π_iso_hom_assoc, cokernel.π_desc, reassoc_of% hnat,
-    PreservesCokernel.π_iso_hom]
-  simp only [ShortComplex.map_f]
+  refine (cancel_epi (normSnakeInput hT).v₂₃.τ₁).1 ?_
+  rw [reassoc_of% normSnakeL₃X₁Iso_τ_π, cokMapN, cokernel.π_desc, ← Category.assoc,
+    (normSnakeInput hT).v₂₃.comm₁₂, Category.assoc, normSnakeL₃X₂Iso_τ_π]
   rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The `X₂`/`X₃` analogue of `normSnakeL₃X₁Iso_hom_cokernelMap_f` for the second
 differential `(normSnakeInput hT).L₃.g` and `T.g`. -/
 lemma normSnakeL₃X₂Iso_hom_cokernelMap_g :
     (normSnakeL₃X₂Iso hT).hom ≫ cokMapN T.g
       = (normSnakeInput hT).L₃.g ≫ (normSnakeL₃X₃Iso hT).hom := by
-  refine (cancel_epi (ShortComplex.π₂.map (cokernel.π (normVert T)))).1 ?_
-  have hnat := ShortComplex.π₂Toπ₃.naturality (cokernel.π (normVert T))
-  simp only [ShortComplex.π₂Toπ₃_app] at hnat
-  simp only [cokMapN, normSnakeL₃X₂Iso, normSnakeL₃X₃Iso, normSnakeInput]
-  erw [PreservesCokernel.π_iso_hom_assoc, cokernel.π_desc, reassoc_of% hnat,
-    PreservesCokernel.π_iso_hom]
-  simp only [ShortComplex.map_g]
+  refine (cancel_epi (normSnakeInput hT).v₂₃.τ₂).1 ?_
+  rw [reassoc_of% normSnakeL₃X₂Iso_τ_π, cokMapN, cokernel.π_desc, ← Category.assoc,
+    (normSnakeInput hT).v₂₃.comm₂₃, Category.assoc, normSnakeL₃X₃Iso_τ_π]
   rfl
 
--- BUMP: the `homMk` square goals carry the statement-level seam
--- `(snakeInput …).L₃.X₁ ≡ (tateCohomologyFunctor 0).obj T.X₁`, so `rw [Category.assoc]`
--- fails in the motive at `implicit` transparency (BUMP.md A.1, translation 5).
-set_option backward.isDefEq.respectTransparency.types false in
+/-- The first naturality square of `snakeInputHomNegOneL₃`, stated with the Tate row map
+spelled `(tateCohomologyFunctor 0).map T.f`: `tateZeroCokernelIso_naturality` for `T.f`
+glued to `normSnakeL₃X₁Iso_hom_cokernelMap_f`. -/
+lemma snakeInputHomNegOneL₃_comm₁₂ :
+    ((tateZeroCokernelIso T.X₁).inv ≫ (normSnakeL₃X₁Iso hT).inv) ≫ (normSnakeInput hT).L₃.f
+      = (_root_.tateCohomologyFunctor 0).map T.f ≫
+          (tateZeroCokernelIso T.X₂).inv ≫ (normSnakeL₃X₂Iso hT).inv := by
+  rw [Category.assoc, Iso.inv_comp_eq, Iso.inv_comp_eq,
+    ← reassoc_of% tateZeroCokernelIso_naturality, Iso.hom_inv_id_assoc,
+    reassoc_of% normSnakeL₃X₁Iso_hom_cokernelMap_f, Iso.hom_inv_id, Category.comp_id]
+
+/-- The second naturality square of `snakeInputHomNegOneL₃` (the `T.g` twin of
+`snakeInputHomNegOneL₃_comm₁₂`). -/
+lemma snakeInputHomNegOneL₃_comm₂₃ :
+    ((tateZeroCokernelIso T.X₂).inv ≫ (normSnakeL₃X₂Iso hT).inv) ≫ (normSnakeInput hT).L₃.g
+      = (_root_.tateCohomologyFunctor 0).map T.g ≫
+          (tateZeroCokernelIso T.X₃).inv ≫ (normSnakeL₃X₃Iso hT).inv := by
+  rw [Category.assoc, Iso.inv_comp_eq, Iso.inv_comp_eq,
+    ← reassoc_of% tateZeroCokernelIso_naturality, Iso.hom_inv_id_assoc,
+    reassoc_of% normSnakeL₃X₂Iso_hom_cokernelMap_g, Iso.hom_inv_id, Category.comp_id]
+
+-- The two squares are fed as the named lemmas `snakeInputHomNegOneL₃_comm₁₂/₂₃`, whose Tate row
+-- map is spelled `(tateCohomologyFunctor 0).map T.f/g`; that spelling agrees with the snake
+-- input's `L₃.f/g` by definition of `snakeInput` (the same statement-level identification as
+-- `tateNormSnakeHomF₁` in `TateNormSnakeMorphism.lean`).
 /-- **Fourth column `f₃` of the `(-1,0)` Tate → norm snake-input morphism.** The
 column identifying the degree-`0` homology row `Ĥ⁰(G, T.Xᵢ)` of the Tate snake
 input with the cokernel row `cokernel N_{T.Xᵢ}` of `normSnakeInput hT`, via the
@@ -153,48 +175,7 @@ noncomputable def snakeInputHomNegOneL₃ :
     ((tateZeroCokernelIso T.X₁).inv ≫ (normSnakeL₃X₁Iso hT).inv)
     ((tateZeroCokernelIso T.X₂).inv ≫ (normSnakeL₃X₂Iso hT).inv)
     ((tateZeroCokernelIso T.X₃).inv ≫ (normSnakeL₃X₃Iso hT).inv)
-    (by
-      have hnat := tateZeroCokernelIso_naturality (A := T.X₁) (B := T.X₂) T.f
-      have hconj := normSnakeL₃X₁Iso_hom_cokernelMap_f hT
-      have e1 : (normSnakeL₃X₁Iso hT).inv ≫ (normSnakeInput hT).L₃.f
-          = cokMapN T.f ≫ (normSnakeL₃X₂Iso hT).inv := by
-        rw [Iso.inv_comp_eq, ← Category.assoc, hconj, Category.assoc, Iso.hom_inv_id,
-          Category.comp_id]
-      have e2 : (_root_.tateCohomologyFunctor 0).map T.f ≫ (tateZeroCokernelIso T.X₂).inv
-          = (tateZeroCokernelIso T.X₁).inv ≫ cokMapN T.f := by
-        rw [Iso.comp_inv_eq, Category.assoc, hnat, ← Category.assoc, Iso.inv_hom_id,
-          Category.id_comp]
-      have hf : (HomologicalComplex.HomologySequence.snakeInput
-            (TateCohomology.map_tateComplexFunctor_shortExact hT) (-1) 0 (by simp)).L₃.f
-            = (_root_.tateCohomologyFunctor 0).map T.f := rfl
-      rw [hf, Category.assoc, e1, ← Category.assoc, ← Category.assoc]
-      -- `rw [e2]` fails here ("Did not find an occurrence of the pattern") although the LHS of
-      -- `e2` is printed verbatim in the goal: the two spellings of `(tateCohomologyFunctor 0).map
-      -- T.f` differ in an implicit `Fintype`/instance argument and agree only up to default
-      -- transparency, so the syntactic matcher of `rw` cannot see it (PORT_STANDARD rule 5: `erw`
-      -- kept because `rw` was tried and failed).
-      erw [e2]
-      rfl
-    )
-    (by
-      have hnat := tateZeroCokernelIso_naturality (A := T.X₂) (B := T.X₃) T.g
-      have hconj := normSnakeL₃X₂Iso_hom_cokernelMap_g hT
-      have e1 : (normSnakeL₃X₂Iso hT).inv ≫ (normSnakeInput hT).L₃.g
-          = cokMapN T.g ≫ (normSnakeL₃X₃Iso hT).inv := by
-        rw [Iso.inv_comp_eq, ← Category.assoc, hconj, Category.assoc, Iso.hom_inv_id,
-          Category.comp_id]
-      have e2 : (_root_.tateCohomologyFunctor 0).map T.g ≫ (tateZeroCokernelIso T.X₃).inv
-          = (tateZeroCokernelIso T.X₂).inv ≫ cokMapN T.g := by
-        rw [Iso.comp_inv_eq, Category.assoc, hnat, ← Category.assoc, Iso.inv_hom_id,
-          Category.id_comp]
-      have hg : (HomologicalComplex.HomologySequence.snakeInput
-            (TateCohomology.map_tateComplexFunctor_shortExact hT) (-1) 0 (by simp)).L₃.g
-            = (_root_.tateCohomologyFunctor 0).map T.g := rfl
-      rw [hg, Category.assoc, e1, ← Category.assoc, ← Category.assoc]
-      -- `rw [e2]` fails for the same instance-argument reason as in the `f` square above.
-      erw [e2]
-      rfl
-    )
+    (snakeInputHomNegOneL₃_comm₁₂ hT) (snakeInputHomNegOneL₃_comm₂₃ hT)
 
 /-- **Component identity for the fourth column.** The `τ₁` component of
 `snakeInputHomNegOneL₃` is, as required by the assembly, the composite of the

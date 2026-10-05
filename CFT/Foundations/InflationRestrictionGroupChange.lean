@@ -65,6 +65,7 @@ noncomputable def kerFunctor {F G : C₁ ⥤ D} (α : F ⟶ G) : C₁ ⥤ D wher
 /-- **Base change of pointwise kernels.**  A square of natural transformations
 `α ≫ t = s ≫ R ◁ β` (with `α : F₁ ⟶ G₁` over `C₁`, `β : F₂ ⟶ G₂` over `C₂`, `R : C₁ ⥤ C₂`)
 induces `kerFunctor α ⟶ R ⋙ kerFunctor β`, the `kernel.map` along `(s.app X, t.app X)`. -/
+@[implicit_reducible]
 noncomputable def kerFunctorChange {F₁ G₁ : C₁ ⥤ D} {F₂ G₂ : C₂ ⥤ D} (α : F₁ ⟶ G₁)
     (β : F₂ ⟶ G₂) (R : C₁ ⥤ C₂) (s : F₁ ⟶ R ⋙ F₂) (t : G₁ ⟶ R ⋙ G₂)
     (w : α ≫ t = s ≫ Functor.whiskerLeft R β) : kerFunctor α ⟶ R ⋙ kerFunctor β where
@@ -184,6 +185,7 @@ lemma invariants_le_resInvariants (q : G₂ →* G₁) (H₂ : Subgroup G₂) (H
 `Res q̄ (A^{H₁}) ⟶ (Res q A)^{H₂}`, the inclusion of invariant submodules of `A.V`, as a natural
 transformation `(·)^{H₁} ⋙ Res q̄ ⟶ Res q ⋙ (·)^{H₂}`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — coefficient morphism of inf-naturality along q
+@[implicit_reducible]
 noncomputable def quotInvariantsChangeNatTrans (q : G₂ →* G₁) (H₂ : Subgroup G₂)
     (H₁ : Subgroup G₁) [H₂.Normal] [H₁.Normal] (h : H₂ ≤ H₁.comap q) :
     Rep.quotientToInvariantsFunctor k H₁ ⋙ Rep.resFunctor (quotMap q H₂ H₁ h) ⟶
@@ -422,6 +424,7 @@ lemma indChange_naturality (q : G₂ →* G₁) {M N : Rep k G₁} (φ : M ⟶ N
 natural transformation `indFunctor ⋙ Res q ⟶ Res q ⋙ indFunctor` (on `Rep.{u}`, where
 `indFunctor` lives). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — Ind change-of-group pullback along q
+@[implicit_reducible]
 noncomputable def indChangeNatTrans (q : G₂ →* G₁) :
     indFunctor ⋙ Rep.resFunctor q ⟶ Rep.resFunctor (k := k) q ⋙ indFunctor where
   app A := indChange q A
@@ -441,6 +444,7 @@ lemma shiftUpHom_indChange (q : G₂ →* G₁) (A : Rep k G₁) :
 `Res q (shiftUp A) ⟶ shiftUp (Res q A)`, the generic cokernel base change
 `cokerFunctorChange` of `shiftUpι` along `Res q`, induced by `indChangeNatTrans`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — shiftUp change-of-group along q
+@[implicit_reducible]
 noncomputable def shiftUpChangeNatTrans (q : G₂ →* G₁) :
     shiftUpFunctor ⋙ Rep.resFunctor q ⟶ Rep.resFunctor (k := k) q ⋙ shiftUpFunctor :=
   cokerFunctorChange (Rep.resFunctor q) shiftUpι shiftUpι (indChangeNatTrans q)
@@ -910,6 +914,7 @@ connecting maps are `resH0NatIso.inv ≫ δ⁰`; paste the `M`-leg and `δ`-leg 
 /-- **The morphism of `(b)`-SESs induced by the change of group** at `A`:
 `Res q̄ (invSESb A H₁) ⟶ invSESb (Res q A) H₂`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — morphism of SES (b) under change of group
+@[implicit_reducible]
 noncomputable def invSESbChange (q : G₂ →* G₁) (H₂ : Subgroup G₂) (H₁ : Subgroup G₁)
     [H₂.Normal] [H₁.Normal] (h : H₂ ≤ H₁.comap q) (A : Rep k G₁) :
     (invSESb A H₁).map (Rep.resFunctor (quotMap q H₂ H₁ h)) ⟶ invSESb (Rep.res q A) H₂ where
@@ -1040,6 +1045,7 @@ variable {k : Type u} [CommRing k] {G₁ G₂ : Type u} [Group G₁] [Group G₂
 composite `shiftUp ◁ kerInflationChangeNatTrans (m+1) ≫ shiftUpChangeNatTrans ▷ ker(inf ·, m+1)`.
 Its codomain is definitionally `Res q ⋙ kerInfShiftKerQFunctor H₂ m`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — change-of-group map on the shifted ker(inf) leg
+@[implicit_reducible]
 noncomputable def kerInflationShiftChangeNatTrans (q : G₂ →* G₁) (H₂ : Subgroup G₂)
     (H₁ : Subgroup G₁) [H₂.Normal] [H₁.Normal] (h : H₂ ≤ H₁.comap q) (m : ℕ) :
     shiftUpFunctor ⋙ kerInflationFunctor (k := k) H₁ (m + 1) ⟶
@@ -1217,6 +1223,7 @@ theorem kerInfShiftPcat_change_square (q : G₂ →* G₁) (H₂ : Subgroup G₂
 /-- **The LEFT-leg change of the recursion SES, natural in `A`**: the kernel base change of
 the `Pcat` square. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — left-leg transition map of the recursion SES
+@[implicit_reducible]
 noncomputable def kerInfShiftKerPcatChangeNatTrans (q : G₂ →* G₁) (H₂ : Subgroup G₂)
     (H₁ : Subgroup G₁) [H₂.Normal] [H₁.Normal] (h : H₂ ≤ H₁.comap q) (m : ℕ) :
     kerInfShiftKerPcatFunctor (k := k) H₁ m ⟶

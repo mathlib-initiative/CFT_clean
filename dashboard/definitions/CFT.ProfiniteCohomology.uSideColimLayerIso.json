@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.uSideColimLayerIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the new definition in CFT/ProfiniteCohomology/ContinuousInfResUSideColimitConj.lean (added in review round 2 so that the surjectivity descent lemmas are typed by the diagram objects); `lake build CFT.ProfiniteCohomology.ContinuousInfResUSideColimitConj` green, 0 warnings.",
+   "outcome": "no failing theorem needs it: uSideColimConjNatTrans_app_eq (2 ms), uSideLayerInvariantsToApex_apply_layerIso (2 ms) and uSideLayerInvariantsColimForward_exists_of_fixed (360 ms) pass the `.implicit` strict check",
+   "evidence": "seamcheck strict check (`SeamCheck.run … .implicit`, 400000 units) run per declaration from .lake/probe_run.lean; the replaced S-typed lemmas (uSideLayerConjEndo_fixed_hom_mem_invariants 307 s, uSideLayerInvariantsColimForward_ι_val 78 s, uSideLayerConjEndo_map_fixed 935 s under --hb-recheck-units 40000000) were HB-TIMEOUTs because `x : (uSideColimDiagram A U n).obj W` was fed to `finiteGroupCohomologyIso.hom` directly."
+  }
+ ],
+ "reason": "Transparent wrapper: `finiteGroupCohomologyIso` itself, relabelled on its source to the diagram value `(uSideColimDiagram A U n).obj W` (the `haveI` only supplies a `Normal` instance).",
+ "task": "port-profinitecohomology-l33-1",
+ "date": "2026-10-04"
+}

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecup-l43-1
 title: "Port 1 ProfiniteCup module(s), import level 43, slab 16: LayerColumnDelta"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l16-3, port-classformations-l42-2]
 summary: "Port 1 module(s) of CFT.ProfiniteCup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 16; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,17 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 43).
+  2026-10-03 (worker): ported CFT/ProfiniteCup/LayerColumnDelta.lean. Builds as-is (no retired names, no file-level
+  options); fixed the one linter warning (`haveI` -> `have`, linter.style.haveILetI). Seams: the private
+  `initial_limitIso_hom_π` unfolded Mathlib's `Functor.Initial.limitIso` (upstream) - reproved by
+  `rw [← Iso.eq_inv_comp, Functor.Initial.limitIso_inv, limit.pre_π]` (the `@[simps!]` lemma), seam gone;
+  `tateδLESNeg_comp_flexibilityLimitπ` needed `CFT.ClassFormations.unSurjColumnδCone` - tagged
+  `@[implicit_reducible]` (attribute after the def in UNSurjectivityColumnBoundaryCone.lean; it is a Cone.mk of named
+  pt/legs), verdict dashboard/definitions/CFT.ClassFormations.unSurjColumnδCone.json. Seamcheck: 0 fails; no
+  annotations, no erw, no proof > 40 lines. Full build green, GATE PASS.
+  Lessons:
+  - next time a proof unfolds a Mathlib `@[simps! -isSimp]` iso (e.g. `Functor.Initial.limitIso`), rewrite with its
+    generated `_inv`/`_hom` lemma plus `Iso.eq_inv_comp` instead of `simp only [theIso]` - that clears the seam.
+  - next time a seam names a hand-built `Cone`/`Cocone` structure instance of named pt and legs, tag it
+    `implicit_reducible` like a `ShortComplex.mk` wrapper; it cost 1 build and no dependents broke.
+  harvested: port-slab-14-finalize

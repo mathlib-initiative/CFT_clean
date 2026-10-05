@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l45-1
 title: "Port 3 ClassFormations module(s), import level 45, slab 17: TateLESBoundaryZeroSnakeContinuity, TateLESBoundaryZeroSnakeExactATargetLimit, TateLESBoundaryZeroSnakeTargetIotaVanish"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l01-2, port-classformations-l07-1, port-classformations-l08-1, port-classformations-l13-2, port-classformations-l14-4, port-classformations-l32-1, port-classformations-l36-1, port-classformations-l40-1, port-classformations-l40-2, port-classformations-l41-2, port-classformations-l41-3, port-classformations-l41-4, port-classformations-l44-1, port-classformations-l44-2, port-profinitecohomology-l05-2, port-profinitecohomology-l07-2, port-profinitecohomology-l27-1, port-profinitecohomology-l30-1]
 summary: "Port 3 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,13 @@ notes: |
   2026-09-29 (operator re-level): `CFT/ClassFormations/NakayamaTatePosLayerConeLeg.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 68. Moved to `port-classformations-l68-1`.
   2026-09-29 (operator re-level): `CFT/ClassFormations/NakayamaTateNonposLimitLeg.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 68. Moved to `port-classformations-l68-1`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 45).
+  2026-10-04 (port-classformations-l45-1, worker): all three modules ported, full build green, `bash scripts/port-gate.sh` GATE PASS (hidden ours 0, declared ours 0).
+  - Retired names: `fixedRep A U.toSubgroup` → `Rep.quotientToInvariants A U.toSubgroup` (ExactATargetLimit, 5 sites; map row `fixedRep`). Nothing else retired.
+  - Seams: `unSnakeTargetADiagLinear` (on `_ker`, `_component_eq_iff`) and `unSnakeTargetALimitSub` (on `_surjective`) cleared with the B-side mirror's api-lemma fix (`unSnakeTargetADiagLinear_apply` by `rw`, `mem_unSnakeTargetALimitSub`); verdicts in `dashboard/definitions/CFT.ClassFormations.unSnakeTargetA{DiagLinear,LimitSub}.json`. No tags, no declared seams, no `erw`.
+  - Long proofs: `unLayerNorm_range_isClosed` (76 lines) re-proved through the existing `layerNormToTop` / `layerNormToTop_continuous` (InvariantsCompact.lean), now 34 lines; `unSnakeTargetADiagLinear_surjective` (~42) carries the three-questions comment (a shared Cantor-diagonal lemma would serve three landed modules; not extracted here).
+  - For Edison: `unSnakeTargetALimitReconcileIso` has five port-source hypotheses (`hij hexact hmono hi hj`) unused by the construction; kept by name and marked used with `have _ := h` (renaming to `_h` failed sigdiff).
+  Lessons:
+  - Next time, before porting a hand-rolled continuity/closedness proof in ClassFormations, grep `InvariantsCompact.lean`/`UniversalNorms.lean` for an already-extracted helper (`layerNormToTop_continuous` replaced 40 lines of `sigmaMap` embedding bookkeeping here).
+  - Next time, for an A-side/B-side mirror module, read the mirror's `dashboard/definitions/` verdict first and apply the same repoint verbatim: it cleared both `ours` seams in two tool calls.
+  - Watch for `omit [..] in` cascades: the `haveILetI` warnings masked three more `unusedSectionVars` (TechDebt.md §12 already says re-check); three targeted rebuilds (~6 s each) reached the fixed point.
+  harvested: port-slab-14-finalize

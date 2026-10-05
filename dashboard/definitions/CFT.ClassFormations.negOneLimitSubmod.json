@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.negOneLimitSubmod",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "repoint the membership projections `x.2.1`/`x.2.2` (in `negOneLimitSourceComp`, `negOneLimitSourceComp_unLayerNorm`, `negOneLimitSourceLeg_naturality`) and the anonymous-constructor proof of `negOneLimit_mem_submod` through the existing `mem_negOneLimitSubmod` (Iff.rfl)",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.TateLESThreadSourceClass -> hidden_needs_ours 0 (before: 4 hidden ours)"
+  }
+ ],
+ "reason": "A `Submodule` given by a carrier; `mem_negOneLimitSubmod` is the intended unfolding point.",
+ "task": "port-classformations-l46-2",
+ "date": "2026-10-05"
+}

@@ -6,6 +6,11 @@
    "fix": "`@[implicit_reducible]` at the definition (CFT/ProfiniteCohomology/TransportTailNormalForm.lean)",
    "outcome": "works; full build green; `homologyRes_δ_naturality` (HomologyRestrictionDelta) became seam-free at .implicit and its old maxHeartbeats bump was measured unnecessary and removed",
    "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --out .lake/seams2.json CFT.ProfiniteCohomology.HomologyRestrictionDelta (after the tag): the name left every load-bearing set; before the tag (.lake/seams.json) homologyMackeyInvariantsSide_δ_naturality_tail_residual needed it"
+  },
+  {
+   "fix": "Universe pin (TechDebt Part I §8, spare universe): `omit A K [Finite K] in variable (A : Rep.{u} k G) (K : Subgroup G) in` above the definition; the section variable had elaborated `indUnitCoeff.{u_1,u_2} : (A : Rep.{max u_2 u_1} k G) → …`. Statement text unchanged.",
+   "outcome": "works; verdict unchanged (tagged); the pin removes the postponed level constraint that disabled the isDefEq cache in every consumer at Rep.{u} (task port-debt-profinitecohomology-corlayercoefftransportdelta-1, 2026-10-04)",
+   "evidence": "Before: the bare statements of transportTailPrefix_eq_functor_map / transportTailPrefix_coeff_naturality (CorLayerCoeffTransportDelta) timed out at 200000 just elaborating `coinv(indUnitCoeff A K) ≫ (quotientToCoinvariantsIndCorLayerIso A U K).hom` (postponed `max u ?v =?= u`, diagnostics: Rep.res/resFunctor/hV1 unfolded ~1e5 times); `indUnitCoeff.{u,u}` made the same composite elaborate under 30000. After: their two maxHeartbeats 800000 bumps removed, full `lake build` green (4768 jobs)."
   }
  ],
  "reason": "Transparent wrapper: `(Rep.resCoindAdjunction k K.subtype).unit.app A ≫ (Rep.indCoindIso _).inv` — an adjunction-unit component composed with a known iso inverse.",

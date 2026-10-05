@@ -102,6 +102,12 @@ theorem invariantsOfInvariantsEquiv_apply_coe
     ((invariantsOfInvariantsEquiv A V y : A.ρ.invariants) : A.V) = (y.1 : A.V) :=
   rfl
 
+@[simp]
+theorem invariantsOfInvariantsEquiv_symm_apply_coe (x : A.ρ.invariants) :
+    ((((invariantsOfInvariantsEquiv A V).symm x : (Rep.quotientToInvariants A V).ρ.invariants)
+      : Rep.quotientToInvariants A V) : A.V) = (x : A.V) := by
+  rw [← invariantsOfInvariantsEquiv_apply_coe, LinearEquiv.apply_symm_apply]
+
 /-- The underlying-vector inclusion `(A^V)^{G/V} ↪ A^G` as an additive-group
 homomorphism (the `AddMonoidHom` shadow of `invariantsOfInvariantsEquiv`, used to
 transport additive subgroups without invoking the `k`-module structure). -/
@@ -495,6 +501,7 @@ private theorem invLimSection_mem
   exact invLimSectionFun_forward A s x hWU
 
 /-- The additive lift `s.pt →+ invLim (normFiltration A)` from a cone `s`. -/
+@[implicit_reducible]
 private noncomputable def invLimLiftHom
     (s : CategoryTheory.Limits.Cone (tateProfiniteDiagram A 0 (le_refl 0))) :
     s.pt →+ ↥(invLim (normFiltration A)) :=
@@ -505,6 +512,7 @@ private noncomputable def invLimLiftHom
       exact map_add ((tateProfiniteLayerZeroIso A V).hom.hom.comp (s.π.app V).hom) x y)
 
 /-- The cone `invLimCone` is a limit cone. -/
+@[implicit_reducible]
 private noncomputable def invLimIsLimit :
     CategoryTheory.Limits.IsLimit (invLimCone A) where
   lift s := ModuleCat.ofHom

@@ -113,6 +113,14 @@ noncomputable def projA_U_quot (hlc : IsLevelCompact A) (U : OpenNormalSubgroup 
     rw [Submodule.comap_id]
     exact universalNorms_le_unLayerNorm_range A hlc U)
 
+omit [TotallyDisconnectedSpace G] in
+/-- `projA_U_quot` on a class is the class of the same representative (the API consumers
+rewrite with instead of unfolding `projA_U_quot`). -/
+theorem projA_U_quot_mk (hlc : IsLevelCompact A) (U : OpenNormalSubgroup G)
+    (x : invariants A.ρ) :
+    projA_U_quot A hlc U (Submodule.Quotient.mk x) = Submodule.Quotient.mk x :=
+  rfl
+
 /-- **The A-side degree-`0` layer projection**
 `projA_U : Θ⁰(G,A) = tateProfinite A 0 ⟶ A^G / N_{G/U}A(U)`
 (`\label{cf:tate-les-lc}`(i)).

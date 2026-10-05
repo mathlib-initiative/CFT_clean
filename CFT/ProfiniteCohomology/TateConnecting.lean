@@ -222,6 +222,9 @@ subsystem `{V ≤ U₀}` via the cofinality isomorphism
 `Functor.Initial.limitIso`, and take the map of limits `limMap` of the
 finite-layer-boundary natural transformation `tateProfiniteConnectingNatTrans`. -/
 -- blueprint.tex profinite-cohom:tate-les (integral connecting map `δ`, `i ≤ -1`)
+-- `@[implicit_reducible]`: a transparent wrapper — the composite of the known maps
+-- `eqToHom ≫ limitIso.inv ≫ limMap ≫ limitIso.hom ≫ eqToHom` (as `tateProfiniteδPos`).
+@[implicit_reducible]
 noncomputable def tateProfiniteδNeg (S : ShortComplex (Rep k G)) (hS : S.ShortExact)
     (U₀ : OpenNormalSubgroup G)
     (h₁ : IsFixedBy S.X₁ (U₀ : Subgroup G)) (h₂ : IsFixedBy S.X₂ (U₀ : Subgroup G))
@@ -689,6 +692,7 @@ composite tensored with `ℤ_p`. The `H¹` target is unchanged
 (`tateProfinitePadic S.X₁ p 1`, a colimit where `⊗ ℤ_p` is faithful). -/
 -- blueprint.tex profinite-cohom:tate-les (seam i = 0: `δ_p` re-homed out of `A''^G ⊗ ℤ_p`)
 -- blueprint.tex profinite-cohom:topology (ii)
+@[implicit_reducible]
 noncomputable def tateProfiniteδPSeamZero (S : ShortComplex (Rep ℤ G)) (hS : S.ShortExact)
     (U₀ : OpenNormalSubgroup G)
     (h₁ : IsFixedBy S.X₁ (U₀ : Subgroup G)) (h₂ : IsFixedBy S.X₂ (U₀ : Subgroup G))

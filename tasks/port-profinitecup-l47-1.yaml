@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecup-l47-1
 title: "Port 6 ProfiniteCup module(s), import level 47, slab 17: CompatDeltaBothPosDisc, CompatDeltaBothPosDiscSeamZeroPackage, CompatDeltaFstLCCore, CompatLayerDeltaBothPosLC, CompatLayerDeltaBothSeamPosLC, ResCupC"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l16-3, port-cup-l22-1, port-cup-l28-1, port-profinitecohomology-l05-1, port-profinitecohomology-l05-2, port-profinitecohomology-l07-3, port-profinitecohomology-l07-4, port-profinitecohomology-l24-1, port-profinitecup-l27-2, port-profinitecup-l34-1, port-profinitecup-l37-1, port-profinitecup-l38-1, port-profinitecup-l39-1, port-profinitecup-l46-1]
 summary: "Port 6 module(s) of CFT.ProfiniteCup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,64 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 47).
+  2026-10-04 (worker, port-profinitecup-l47-1): all six modules ported, green, 0 warnings (the licensed
+  `OPERATOR-ACCEPTED` sorry of `profiniteLayerCup_layerRes_compat_id` kept verbatim, comment wrapped).
+  Retired names repointed (map rows, no map entry added): `fixedRep`/`CFT.ProfiniteCohomology.fixedRep` →
+  `Rep.quotientToInvariants`; `(CFT.)Foundations.tateCohomology(Functor)` → `tateCohomology(Functor)`;
+  `(CFT.)(Foundations.)tateδ` → `TateCohomology.δ`; `map_hom_congr hf _ _ hφ n` → `groupCohomology.map_congr hf hφ n`.
+  Repointing made four rewrites of `ResCupCompat` redundant (`fixedRep` was an abbrev, so `simp` now merges the
+  tensor slot and clears the `eqToHom`s itself): the dropped steps were an `erw [tensorHom_comp_tensorHom_assoc]`,
+  two no-progress `simp only`/`dsimp only` and an `erw [Category.comp_id]`, all inside the sorry'd proof's prefix.
+  File-level `attribute [local instance] Fintype.ofFinite` (ResCupCompat) → private named local instance.
+  All maxHeartbeats flags obsolete (removed); two `respectTransparency.types` markers in CompatDeltaFstLCCore were
+  unneeded (removed); every other marker is load-bearing (removing it breaks the build).
+  erw: `sweep_erw.py run --files ProfiniteCup/ResCupCompat` demoted 7 of 8; the survivor `erw [Category.comp_id]`
+  in `profiniteCup_compat_res` is commented.
+  API repoints: `unSurjColumn_f_comp_layerUniversalNormsSubtype` closes with
+  `unSurjColumnResidualLayerRepIso_hom_coe` (verdict restructured); new rfl API
+  `tateProfiniteResNatTrans_app` (TateRestrictionLimitAssembly) replaces the `have hcoeff' : … := hcoeff`
+  defeq restatement in `profiniteCup_compat_res` (verdict api-lemma).
+  Verdicts written: resResSymmIso, resLayerCoeffK (difficult: element API does not fire on the
+  `Rep.res e (Rep.res e.symm _)` vs `(resFunctor e).obj _` carriers; evidence `.lake/scratch/T2.lean`),
+  tateProfiniteResNatTrans (api-lemma). Declared + annotated (cause construction): CompatDeltaFstLCCore
+  `profiniteLayerCup_delta_fst_lc_core`; CompatLayerDeltaBothPosLC `profiniteLayerCup_delta_both_pos_neg_ses`;
+  CompatLayerDeltaBothSeamPosLC `profiniteLayerCup_delta_both_ses`; ResCupCompat `res_relabel_fixedInclRes_eq_layerRes`,
+  `tateLayerRelabel_fixedInclRes_commute`, `cupCoeff_resResSymmIso_tensorCoeff_id`,
+  `cupCoeff_tateLayerRelabelIso_tensorCoeff_id`, `tensorCoeff_fixedInclRes_naturality`,
+  `resLayerCoeffK_tensorCoeff_naturality`, `resCup_fixedInclRes_fold`, `resLayerCoeffK_cup_fold`,
+  `profiniteCup_compat_res` (after the `_app` repoint its only `ours` need is `tateLayerRes`, api-lemma verdict).
+  Long proofs: extracted `unLayerTensorPairing_sq_left` (CompatDeltaFstLCCore), `braided_pairing_squares`
+  (CompatLayerDeltaBothPosLC), reused `layer_pairing_squares` (Compat), four `have ePLC : profiniteLayerCup … := rfl`
+  restatements → `rw [profiniteLayerCup]`; the sorry'd res-cup core's RUN diary (650 comment lines) condensed to a
+  pointer to port-source. Every proof > 40 lines carries the three-questions comment.
+  2026-10-04 review round 1 (same session family): CompatDeltaBothPosDisc's two > 200-line proofs (~330 / ~610)
+  are gone. The hE1/hE2 connection is stated once as `cupRight_eq_tateCupOfDiagonal_layer` /
+  `cupLeft_eq_tateCupOfDiagonal_layer` over free degree variables tied by equations (`d = d'`, `p + d' = e`, …),
+  so every cast is `subst`ed away; helpers `eqToHom_hom_eqToHom_hom`, `tateProfiniteι_iso_eqToHom` (private).
+  The m = 1 / m = 2 / m ≥ 3 branches instantiate them (`rw [hΨ, ← hPOS]; exact …`; `-1` vs `Int.negSucc 0` and
+  `1 + 1` vs `2` close by defeq of literals). The m = 1 branch became `profiniteCup_delta_both_posDisc_neg_m1`.
+  Lengths now: _m1 ~110 (seam hE2 justified), _m2 ~65, main ~80, the two lemmas ~40/~45; module 1163 → 807 lines.
+  Child port-profinitecup-l47-1-1 done here (deleted). Construction problem (`profiniteLayerCup`'s `toNat` casts,
+  the remaining 150-195-line bridges here and in Compat.lean) filed as port-profinitecup-l47-1-2, cited in the
+  three bridge comments. resResSymmIso / resLayerCoeffK: morphism-level API (`resResSymmIso_resFunctor_map_comp_
+  hom_toLinearMap`, `resLayerCoeffK_hom_toLinearMap`) clears both from `tateLayerRelabel_fixedInclRes_commute`
+  (now needs only tateLayerRelabelIso); verdicts → api-lemma, the two remaining consumers' statements (spelled via
+  `Rep.resFunctor.obj` / tensor-of-res) recorded as why they stay declared. Annotation needs fixed
+  (`…_pos_neg_ses` → tensorCoeff; `…_both_ses` + tensorCoeff), notes made row-specific.
+  Lessons:
+  - Next time the same connection argument appears in several degree regimes, state it once over free degree
+    variables plus equations (`hdd' : d = d'`, `he : p + d' = e`) and `subst` them first: the casts vanish and each
+    regime is `rw [hΨ, ← hPOS]; exact lemma …` (here 940 lines of three copies → two ~45-line lemmas, first try).
+  - Watch for an element API lemma that "does not fire" on a `(Rep.resFunctor e).obj _` carrier: state it at the
+    morphism level instead (`((resFunctor e).map f ≫ iso.hom).hom.toLinearMap = f.hom.toLinearMap`), which rewrote
+    at once; if `rw [Rep.hom_comp_toLinearMap]` itself reports "not type-correct under implicit", the seam is in
+    the statement and no API lemma can help — record that error as the reason.
+  - Next time seamcheck reports uncaptured hidden rows naming `ours`, rerun it at the gate's settings
+    (`--uncaptured-ours-check-units 1000000 --hb-recheck-units 40000000 --upstream min`) before acting: the
+    ours-blocked check (`blockours: OK`) is what the gate judges, the raw `needs_ours` of a captured=false row is not.
+  - Next time a lint-fix script both deletes and inserts lines, compute insertion indices after the deletions
+    (one `omit` landed inside a docstring); and watch for `rw [foo]` whose Prop argument only occurs inside
+    `eqToHom h`: pass it explicitly or the multiGoal linter fires.
+  - Statement-level named `haveI h : P := …` binders trip `linter.unusedVariables`; renaming changes the textual
+    sigdiff, so use `set_option linter.unusedVariables false in` with a comment (precedent: TateCorestrictionNaturality).
+  harvested: port-slab-14-finalize

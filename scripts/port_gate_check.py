@@ -574,10 +574,15 @@ def cmd_seams(seams_json, files):
             # ours-blocked `.default` check on such rows: `blockours: FAIL` = an `ours` definition is load-bearing,
             # judged below as hidden `ours` (rule 2, `needs` = the unminimised `ours` part); OK / HB-TIMEOUT / not
             # run stays unjudged (HB-TIMEOUT and not-run rows are listed by name).
+            # Since task port-slab-13-finalize-1 the check also runs on an uncaptured row whose `.default` recording ran
+            # out of heartbeats (`default_hb`): its trace is a prefix, so `needs_ours` may be empty although an `ours`
+            # definition is load-bearing (slab 13's `TateLES.tateProfiniteLES_exact₁`); such a row is listed when
+            # unjudged and charged on `blockours: FAIL` even with an empty `needs_ours`.
             bo_fail = not f.get("captured") and f.get("blockours") == "FAIL" and not f["declared"]
             if not f.get("captured") and not bo_fail:
                 ours_u = sorted(set(ours_needs(f)) - conv)
-                if ours_u and not f["declared"] and not f.get("blockours"):
+                if (ours_u or f.get("default_hb")) and not f["declared"] and not f.get("blockours"):
+                    if not ours_u: ours_u = ["(no ours constant recorded: .default recording ran out of heartbeats)"]
                     if "blockours_units" not in m: why = "seamcheck JSON predates the ours-blocked check"
                     elif not m.get("blockours_units"): why = "ours-blocked check off: --uncaptured-ours-check-units 0"
                     else: why = "the check did not run on this row (seamcheck saw it as declared: source changed since?)"
@@ -585,6 +590,8 @@ def cmd_seams(seams_json, files):
                 continue
             res = set(f.get("needs") or []) - conv
             ours = sorted(set(ours_needs(f)) - conv)
+            if bo_fail and not ours:                                 # heartbeat-DEFAULT-FAIL row: the trace is a prefix
+                ours = ["(no ours constant in the recorded prefix: .default recording ran out of heartbeats)"]
             if not ours: continue                                    # convention / upstream: not budgeted
             short = f["name"].split(".")[-1]
             body = re.search(r"(theorem|lemma)\s+" + decl_name_re(short) + r".*?:=\s*(.{0,20})", src, re.S)

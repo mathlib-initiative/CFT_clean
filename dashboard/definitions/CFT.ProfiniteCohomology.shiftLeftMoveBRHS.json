@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.shiftLeftMoveBRHS",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "consumers use `shiftLeftMoveBRHS_hom_eq` (ContinuousInfResInflationIntertwine: `.hom = groupCohomology.δ` of the contShiftUp invariants SES) instead of `simp only [contShiftUpFiniteLayerMatchIso, shiftLeftMoveBRHS, Iso.trans_*, …]` cancellation",
+   "outcome": "seam removed",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.ContinuousInfResInflationIntertwine: `shiftUpFinite_δ_inflation_comm` needs_ours [shiftLeftMoveBRHS, groupCohomologyIsoOfCompatiblePair, cochainsIsoOfCompatiblePair, resTopCohomIso] before, [groupCohomologyIsoOfCompatiblePair, cochainsIsoOfCompatiblePair] after (step 1 rewritten as `rw [shiftLeftMoveBRHS_hom_eq]; exact (Iso.inv_comp_eq _).mpr (contShiftUpFiniteLayerMatchIso_hom_comp_δ …).symm`)"
+  }
+ ],
+ "reason": "Iso composite `(resTopCohomIso _).symm ≪≫ contShiftUpLayerδIso … ≪≫ resTopCohomIso _`; its characterising lemma `shiftLeftMoveBRHS_hom_eq` is the API.",
+ "task": "port-profinitecohomology-l38-1",
+ "date": "2026-10-06"
+}

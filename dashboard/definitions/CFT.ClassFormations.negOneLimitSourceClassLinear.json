@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.negOneLimitSourceClassLinear",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "unfold through its equation lemma (`rw [negOneLimitSourceClassLinear]`) and `limit.lift_π` in `negOneLimitSourceClass_π`, instead of the default-transparency `exact` on the `congrArg` of `limit.lift_π`",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.TateLESThreadSourceClass -> hidden_needs_ours 0 (before: 4 hidden ours)"
+  }
+ ],
+ "reason": "`limit.lift` of a cone; equation lemma + `limit.lift_π` is the API.",
+ "task": "port-classformations-l46-2",
+ "date": "2026-10-05"
+}

@@ -213,8 +213,8 @@ private lemma homologyπ_truncHomHomologyToHomology (m : ℕ) :
   simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom,
     ShortComplex.homologyMapIso_hom, HomologicalComplex.homologyFunctor_map]
   -- `erw`: the `rw` form fails (`Did not find an occurrence of the pattern`): the goal's
-  -- `homologyπ ≫ homologyMap` sits behind the `homologyFunctor`/`sc'` presentation and only
-  -- matches up to instance-transparency unfolding.
+  -- `homologyπ ≫ homologyMap` sits behind the `homologyFunctor`/`sc'` presentation: its objects
+  -- (`homologyFunctor.obj`, `groupHomology`) only match after unfolding those Mathlib defs.
   erw [HomologicalComplex.homologyπ_naturality_assoc]
   rw [HomologicalComplex.π_homologyIsoSc'_hom_assoc]
   rw [ShortComplex.homologyπ_naturality_assoc]
@@ -242,7 +242,7 @@ theorem homNormTruncClass_groupHomology (m : ℕ) [DecidableEq G]
       = (groupHomology.π A (m + 2)).hom
           (reduceCycle A (m + 2) (xOfZ A (m + 2) z)
             (isCompleteResolutionCocycle_xOfZ A m z hz)) := by
-  -- Length (rule 6, ~55 lines): necessary — two independent chases (morphism-level
+  -- Length (rule 6, ~80 lines): necessary — two independent chases (morphism-level
   -- `hEq1`, element-level `hEq2` through four iso factors).  The morphism-level half is
   -- extracted (`homologyπ_truncHomHomologyToHomology`); the element-level half is
   -- specific to the `homNormCycle` representative, so no further general lemma.  The
@@ -278,8 +278,10 @@ theorem homNormTruncClass_groupHomology (m : ℕ) [DecidableEq G]
         = (truncHomComplex A).iCycles (m + 1) ≫ φ.f (m + 1) := by
       rw [hw]
       slice_lhs 4 5 => rw [HomologicalComplex.cyclesIsoSc'_inv_iCycles]
-      -- `erw` (both): `rw` finds no occurrence — the `sc'`-cycles objects of the
-      -- two factors agree with the lemmas' only up to instance-transparency unfolding.
+      -- `erw` (both, upstream): `rw` finds no occurrence — Mathlib's
+      -- `cyclesIsoSc'_inv_iCycles` leaves `(M.sc' _ _ _).iCycles` composed into the target
+      -- `M.X (m+2)` rather than `(M.sc' _ _ _).X₂`, a mismatch only unfolding Mathlib's
+      -- `HomologicalComplex.sc'` (`shortComplexFunctor'`) resolves.
       slice_lhs 3 4 => erw [ShortComplex.cyclesMap_i]
       slice_lhs 2 3 => erw [HomologicalComplex.cyclesIsoSc'_hom_iCycles]
       slice_lhs 1 2 => rw [HomologicalComplex.cyclesMap_i]
@@ -296,9 +298,7 @@ theorem homNormTruncClass_groupHomology (m : ℕ) [DecidableEq G]
     rw [show (HomologicalComplex.iCycles (truncHomComplex A) (m + 1)).hom
           (homNormCycle A m z hz) = homNorm (negTerm k G (m + 1 + 2)) A z from
         (truncHomComplex A).i_cyclesMk _ _ _ _]
-    -- `erw`: `truncHomTermIso_hom_apply` is stated with `ConcreteCategory.hom`, the goal has
-    -- `ModuleCat.Hom.hom`; `rw` finds no occurrence.
-    erw [truncHomTermIso_hom_apply]
+    rw [truncHomTermIso_hom_apply]
     rw [← reduce_xOfZ]
   -- Assemble: strip the forget₂ to Ab on the LHS class, fold into the composite
   -- `homologyπ ≫ T`, rewrite by `hEq1`, then split off `homologyπ` and apply `hEq2`.
@@ -309,8 +309,12 @@ theorem homNormTruncClass_groupHomology (m : ℕ) [DecidableEq G]
           ≫ (truncHomHomologyToHomology A m).hom).hom c := by
     rw [ModuleCat.hom_comp, LinearMap.comp_apply]
   rw [e1, hEq1]
-  -- `erw`: `c` is typed at `(forget₂ _ Ab).obj _`, so `rw [ModuleCat.hom_comp]` finds no
-  -- occurrence of `ModuleCat.Hom.hom (_ ≫ _)` in the applied form.
+  -- `erw` (upstream): after `rw [hEq1]` the `ModuleCat.Hom.hom` application still has the
+  -- codomain `groupHomology A (m+2)` (of `truncHomHomologyToHomology`), while the composite
+  -- `w ≫ M.homologyπ (m+2)` lands in `(inhomogeneousChains A).homology (m+2)`; matching
+  -- `ModuleCat.hom_comp` needs Mathlib's plain `def groupHomology` unfolded. Restating
+  -- `hEq1` with `groupHomology.π` only moves that unfolding into its `exact` (fails
+  -- `with_implicit`).
   erw [ModuleCat.hom_comp, LinearMap.comp_apply, hEq2]
 
 /-- **The bridge lemma** (`profinite-cup-1-1-1-4-1`), `n = m + 2 ≥ 2`.  The

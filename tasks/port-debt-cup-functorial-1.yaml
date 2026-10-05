@@ -105,9 +105,10 @@ notes: |
   `corNorm_cup00` closing `change` is gone; no `show` added anywhere).
   seamcheck: before 8 declared (4 construction with needs_ours cupCoeff / bilinearQuotient / corNorm / resInv / cup00,
   4 upstream), hidden ours 0. After: declared 0, hidden ours 0; every FAIL row of the module has needs_ours = []
-  (.lake/seams-after*.json). PORT_STANDARD rule 6: the 8 removed markers are RELOCATED to
+  (.lake/seams-after-part1.json + a per-declaration rerun of the generated seamcheck script). `cupH_inf` is now OK
+  (seam-free at `.implicit`): a genuine removal. PORT_STANDARD rule 6: the other 7 removed markers are RELOCATED to
   `CFT.Cup.Functorial::upstream::<decl>` annotations (the old 8 `types=false` keys were replaced), not counted as
-  reductions; what IS reduced is the `ours` content of the four construction rows, the erw and one change.
+  reductions; what IS reduced there is the `ours` content of the three remaining construction rows.
   Per-site outcome:
   | site | decl | outcome |
   | 166 erw | cupH_naturality | REMOVED: `rw [π_map_apply (A := A ⊗ B) (B := A' ⊗ B') (MonoidHom.id G) (f ⊗ₘ g)]`; elaborated from `f ⊗ₘ g` alone the pattern's source is the raw `toMonoidalCategoryStruct.1 A B` projection, which kabstract does not match against `A ⊗ B` |
@@ -116,7 +117,7 @@ notes: |
   | 267 + change 283 | corNorm_cup00 | ours removed: new rfl lemmas `CFT.Foundations.corNorm_apply_coe`, `CFT.Foundations.resInv_apply_coe` + junction `cup00_res_apply_coe` (states `cup00_apply_coe` with the coercion spelled `@Subtype.val _ (· ∈ (Rep.res H.subtype (A ⊗ B)).ρ.invariants)`); `change` removed; relocated to ::upstream::; corNorm/resInv verdicts updated difficult -> api-lemma |
   | 514/527 | shiftUpTensorRightRes_hφ'/'' | proof `Rep.hom_ext; rfl` compiles without the marker; relocated to ::upstream:: |
   | 691/707 | cupH_cor_proj_res_hφ'/'' | leading `rw [comp_id, id_comp]` dropped, `Rep.hom_ext; rfl`; relocated to ::upstream:: |
-  | 913 | cupH_inf | ours removed via new lemma `invMul_comp_quotientToInvariants_lift` (proved through `cupCoeff_hom_toLinearMap`, not by unfolding `cupCoeff`); `unfold inf` kept (reducible abbrev); relocated to ::upstream:: |
+  | 913 | cupH_inf | ours removed via new lemma `invMul_comp_quotientToInvariants_lift` (proved through `cupCoeff_hom_toLinearMap`, not by unfolding `cupCoeff`); `unfold inf` kept (reducible abbrev); row now OK, marker REMOVED (no annotation needed) |
   New API lemmas live in CFT/Cup/Functorial.lean (corNorm/resInv ones under `_root_.CFT.Foundations`) to avoid rebuilding the
   Foundations closure; moving them next to their definitions is a free follow-up for whoever next edits Corestriction/ChangeCompat.
   Lessons:

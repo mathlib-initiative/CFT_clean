@@ -161,9 +161,11 @@ theorem cupH_naturality (A A' B B' : Rep k G) (f : A ⟶ A') (g : B ⟶ B') (p q
   have hLcoc := hom_comp_cocycle (A ⊗ B) (A' ⊗ B') (MonoidalCategory.tensorHom f g) (p + q)
     (cupCochain A B p q a b) (cupCochain_cocycle A B p q a b ha hb)
   rw [cupH_π_π]
-  -- The third `π_map_apply` (on `A ⊗ B`) stays `erw`: plain `rw` fails there
-  -- (`dashboard/tools/sweep_erw.py run`, port-cup-l22-1).
-  rw [groupCohomology.π_map_apply, groupCohomology.π_map_apply]; erw [groupCohomology.π_map_apply]
+  -- The `A ⊗ B` instance of `π_map_apply` needs its coefficients named: elaborated from
+  -- `f ⊗ₘ g` alone, its source is spelled as the raw `tensorObj` projection.
+  rw [groupCohomology.π_map_apply, groupCohomology.π_map_apply,
+    groupCohomology.π_map_apply (A := A ⊗ B) (B := A' ⊗ B') (MonoidHom.id G)
+      (MonoidalCategory.tensorHom f g)]
   rw [cocyclesMap_cocyclesMk (A ⊗ B) (A' ⊗ B') (MonoidalCategory.tensorHom f g) (p + q)
       (cupCochain A B p q a b) (cupCochain_cocycle A B p q a b ha hb) hLcoc,
     cocyclesMap_cocyclesMk A A' f p a ha hfa,
@@ -200,7 +202,31 @@ theorem cupHPairing_naturality (A A' B B' C C' : Rep k G)
 
 open CFT.Foundations
 
-set_option backward.isDefEq.respectTransparency.types false in
+/-- The underlying linear map of `cupCoeff` of two identities is the identity. -/
+theorem cupCoeff_id_hom_toLinearMap {H : Type u} [Group H] (φ : H →* G) (A B : Rep k G) :
+    (cupCoeff φ A B (Rep.res φ A) (Rep.res φ B) (𝟙 _) (𝟙 _)).hom.toLinearMap
+      = LinearMap.id := by
+  rw [cupCoeff_hom_toLinearMap, Rep.hom_id, Rep.hom_id,
+    Representation.IntertwiningMap.toLinearMap_id, Representation.IntertwiningMap.toLinearMap_id]
+  exact TensorProduct.map_id
+
+/-- `cupCoeff` of two identities is the identity of `Rep.res φ (A ⊗ B)` (restriction is
+strict monoidal on the underlying modules). -/
+theorem cupCoeff_id {H : Type u} [Group H] (φ : H →* G) (A B : Rep k G) :
+    cupCoeff φ A B (Rep.res φ A) (Rep.res φ B) (𝟙 _) (𝟙 _) = 𝟙 (Rep.res φ (A ⊗ B)) := by
+  apply Rep.hom_ext
+  apply Representation.IntertwiningMap.toLinearMap_injective
+  dsimp only
+  rw [cupCoeff_id_hom_toLinearMap]
+  rfl
+
+/-- The conjugation coefficient map of a tensor product is the `cupCoeff` of the two
+conjugation coefficient maps: `(A ⊗ B).ρ σ (a ⊗ b) = (A.ρ σ a) ⊗ (B.ρ σ b)`. -/
+theorem cupCoeff_conjCoeff (A B : Rep k G) (H : Subgroup G) (σ : G) :
+    cupCoeff (conjHom H σ) (Rep.res H.subtype A) (Rep.res H.subtype B)
+      (Rep.res (conjSubgroup H σ).subtype A) (Rep.res (conjSubgroup H σ).subtype B)
+      (conjCoeff A H σ) (conjCoeff B H σ) = conjCoeff (A ⊗ B) H σ := rfl
+
 -- blueprint.tex cup:res-cor-inf (i): conjugation is a ring map for `∪`
 /-- **Conjugation compatibility** (blueprint `cup:res-cor-inf`(i)). For a closed
 subgroup `H ⊆ G` and `σ ∈ G`, conjugation `σ_*` (`foundations:conj`) commutes with
@@ -226,13 +252,8 @@ theorem cupH_conj (A B : Rep k G) (H : Subgroup G) (σ : G) (p q : ℕ)
     (cupH (Rep.res H.subtype A) (Rep.res H.subtype B) p q α β)
   refine congrArg ModuleCat.Hom.hom
     (groupCohomology.map_congr (φ := conjCoeff (A ⊗ B) H σ) rfl ?_ (p + q))
-  refine TensorProduct.ext' (fun a b => ?_)
-  -- Both coefficient morphisms send `a ⊗ b` to `(A.ρ σ a) ⊗ (B.ρ σ b)`: on the
-  -- left because `conjCoeff (A ⊗ B)` is `(A ⊗ B).ρ σ` and the tensor action is
-  -- diagonal; on the right by `cupCoeff` of the two `conjCoeff` maps.
-  rfl
+  rw [cupCoeff_conjCoeff]
 
-set_option backward.isDefEq.respectTransparency.types false in
 -- blueprint.tex cup:res-cor-inf (iii): restriction is a ring map for `∪`
 /-- **Restriction compatibility** (blueprint `cup:res-cor-inf`(iii)). For a closed
 subgroup `H ⊆ G`, restriction `res` (`foundations:res`) commutes with the cup
@@ -251,9 +272,7 @@ theorem cupH_res (A B : Rep k G) (H : Subgroup G) (p q : ℕ)
     (𝟙 _) (𝟙 _) p q α β]
   refine congrFun (congrArg _ ?_) (cupH A B p q α β)
   refine congrArg ModuleCat.Hom.hom (groupCohomology.map_congr (φ := 𝟙 _) rfl ?_ (p + q))
-  refine TensorProduct.ext' (fun a b => ?_)
-  simp only [cupCoeff]
-  rfl
+  rw [cupCoeff_id]
 
 /-! ### Degree-`(0,0)` base case of the projection formula (`cup:res-cor-inf`(iv))
 
@@ -264,7 +283,26 @@ Tate/ordinary degree `(0,0)`, where the projection formula becomes the elementar
 the diagonal tensor action and `σ · b = b` for `b ∈ Bᴳ`, so the `b`-factor is
 constant across coset summands and factors out of the sum. -/
 
-set_option backward.isDefEq.respectTransparency.types false in
+/-- The underlying element of the degree-`0` norm `corNorm X H y` is `corNormRaw X H ↑y`. -/
+theorem _root_.CFT.Foundations.corNorm_apply_coe (X : Rep k G) (H : Subgroup G)
+    [Fintype (G ⧸ H)] (y : (Rep.res H.subtype X).ρ.invariants) :
+    ((corNorm X H y : X.ρ.invariants) : X) = corNormRaw X H (y : X) := rfl
+
+/-- The underlying element of `resInv X H x` is `↑x`. -/
+theorem _root_.CFT.Foundations.resInv_apply_coe (X : Rep k G) (H : Subgroup G)
+    (x : X.ρ.invariants) :
+    ((resInv X H x : (Rep.res H.subtype X).ρ.invariants) : X) = (x : X) := rfl
+
+/-- `cup00_apply_coe` for the restricted modules, read in `(Rep.res H.subtype (A ⊗ B))ᴴ`:
+the junction across Mathlib's strict-monoidal identification
+`Rep.res H.subtype (A ⊗ B) = Rep.res H.subtype A ⊗ Rep.res H.subtype B`, spelled so that
+it rewrites the coercion `corNorm (A ⊗ B) H` produces. -/
+theorem cup00_res_apply_coe (A B : Rep k G) (H : Subgroup G)
+    (a : (Rep.res H.subtype A).ρ.invariants) (b : (Rep.res H.subtype B).ρ.invariants) :
+    @Subtype.val _ (fun x => x ∈ (Rep.res H.subtype (A ⊗ B)).ρ.invariants)
+        (cup00 (Rep.res H.subtype A) (Rep.res H.subtype B) a b) = (a : A) ⊗ₜ[k] (b : B) :=
+  cup00_apply_coe _ _ a b
+
 -- blueprint.tex cup:res-cor-inf (iv): (0,0) norm identity N_{G/H}(a ⊗ b) = (N a) ⊗ b
 /-- **Invariants-level norm identity** underlying the `(0,0)` base case of the
 corestriction projection formula (blueprint `cup:res-cor-inf`(iv)). For `a ∈ Aᴴ` and
@@ -278,10 +316,9 @@ theorem corNorm_cup00 (A B : Rep k G) (H : Subgroup G) [Fintype (G ⧸ H)]
         (cup00 (Rep.res H.subtype A) (Rep.res H.subtype B) a (resInv B H b))
       = cup00 A B (corNorm A H a) b := by
   apply Subtype.ext
-  -- Both coercions unfold definitionally: `↑(corNorm X H y) = corNormRaw X H ↑y`,
-  -- `↑(cup00 P Q u v) = ↑u ⊗ₜ ↑v`, and `↑(resInv B H b) = ↑b`.
-  change corNormRaw (A ⊗ B) H ((a : A) ⊗ₜ[k] (b : B))
-      = corNormRaw A H (a : A) ⊗ₜ[k] (b : B)
+  rw [corNorm_apply_coe (A ⊗ B) H
+      (cup00 (Rep.res H.subtype A) (Rep.res H.subtype B) a (resInv B H b)),
+    cup00_res_apply_coe, resInv_apply_coe, cup00_apply_coe, corNorm_apply_coe]
   simp only [corNormRaw, LinearMap.sum_apply]
   rw [TensorProduct.sum_tmul]
   refine Finset.sum_congr rfl (fun q _ => ?_)
@@ -511,7 +548,6 @@ lemma shiftUpTensorRightRes_g (A B : Rep k G) (H : Subgroup G) :
   rw [ShortComplex.map_g, shiftUpTensorRight_g]
   rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Pairing-compat, sub piece (`hφ'` of `cupH_delta_left`) for the `H`-side SES. -/
 lemma shiftUpTensorRightRes_hφ' (A B : Rep k G) (H : Subgroup G) :
     MonoidalCategory.tensorHom
@@ -522,9 +558,9 @@ lemma shiftUpTensorRightRes_hφ' (A B : Rep k G) (H : Subgroup G) :
       = 𝟙 (((shiftUpShortComplex A).map (Rep.resFunctor H.subtype)).X₁
               ⊗ Rep.res H.subtype B)
           ≫ (shiftUpTensorRightRes A B H).f := by
-  rw [shiftUpTensorRightRes_f, Category.comp_id, Category.id_comp]
+  apply Rep.hom_ext
+  rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Pairing-compat, quotient piece (`hφ''` of `cupH_delta_left`) for the `H`-side. -/
 lemma shiftUpTensorRightRes_hφ'' (A B : Rep k G) (H : Subgroup G) :
     𝟙 (((shiftUpShortComplex A).map (Rep.resFunctor H.subtype)).X₂
@@ -535,7 +571,8 @@ lemma shiftUpTensorRightRes_hφ'' (A B : Rep k G) (H : Subgroup G) :
           (𝟙 (Rep.res H.subtype B))
         ≫ 𝟙 (((shiftUpShortComplex A).map (Rep.resFunctor H.subtype)).X₃
               ⊗ Rep.res H.subtype B) := by
-  rw [shiftUpTensorRightRes_g, Category.comp_id, Category.id_comp]
+  apply Rep.hom_ext
+  rfl
 
 /-- With the *identity* pairing, `cupHPairing` collapses to the plain cup product
 `cupH`, over any group (needed both over `G` and over the subgroup `H`; private copy of
@@ -688,7 +725,6 @@ theorem cupH_cor_proj_step_left (p q : ℕ) (h : CorProjAt (k := k) (G := G) p q
     exact e.symm
   rw [hfin]
 
-set_option backward.isDefEq.respectTransparency.types false in
 -- Pairing-compat over `H`, sub piece: the identity cup pairing on the restricted
 -- tensored dimension-shift SES. With `φ = φ' = 𝟙`, both sides carry the same
 -- underlying `k`-linear map `𝟙_A ⊗ SB.f`, since restriction does not change carriers.
@@ -700,11 +736,9 @@ private lemma cupH_cor_proj_res_hφ' (A B : Rep k G) (H : Subgroup G) :
       = 𝟙 (Rep.res H.subtype A ⊗
           ((shiftUpShortComplex B).map (Rep.resFunctor H.subtype)).X₁)
         ≫ ((shiftUpTensorLeft A B).map (Rep.resFunctor H.subtype)).f := by
-  rw [Category.comp_id, Category.id_comp]
   apply Rep.hom_ext
   rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 -- Pairing-compat over `H`, quotient piece (mirror of `cupH_cor_proj_res_hφ'`).
 private lemma cupH_cor_proj_res_hφ'' (A B : Rep k G) (H : Subgroup G) :
     𝟙 (Rep.res H.subtype A ⊗
@@ -714,7 +748,6 @@ private lemma cupH_cor_proj_res_hφ'' (A B : Rep k G) (H : Subgroup G) :
           ((shiftUpShortComplex B).map (Rep.resFunctor H.subtype)).g
         ≫ 𝟙 (Rep.res H.subtype A ⊗
             ((shiftUpShortComplex B).map (Rep.resFunctor H.subtype)).X₃) := by
-  rw [Category.comp_id, Category.id_comp]
   apply Rep.hom_ext
   rfl
 
@@ -910,7 +943,21 @@ noncomputable def invMul (A B : Rep k G) (H : Subgroup G) [H.Normal] :
 
 /-! ## Inflation compatibility (`cup:res-cor-inf`(ii)) -/
 
-set_option backward.isDefEq.respectTransparency.types false in
+/-- The inflated invariants-multiplication pairing followed by the inclusion
+`(A ⊗ B)ᴴ ↪ A ⊗ B` is the `cupCoeff` of the two inclusions `Aᴴ ↪ A`, `Bᴴ ↪ B`: both send
+`a ⊗ b ↦ (a : A) ⊗ (b : B)`. -/
+theorem invMul_comp_quotientToInvariants_lift (A B : Rep k G) (H : Subgroup G) [H.Normal] :
+    (Rep.resFunctor (QuotientGroup.mk' H)).map (invMul A B H) ≫
+        Rep.ofHom ((A ⊗ B).ρ.quotientToInvariants_lift H)
+      = cupCoeff (QuotientGroup.mk' H) (A.quotientToInvariants H) (B.quotientToInvariants H) A B
+          (Rep.ofHom (A.ρ.quotientToInvariants_lift H))
+          (Rep.ofHom (B.ρ.quotientToInvariants_lift H)) := by
+  apply Rep.hom_ext
+  apply Representation.IntertwiningMap.toLinearMap_injective
+  dsimp only
+  rw [cupCoeff_hom_toLinearMap]
+  exact TensorProduct.ext' (fun a b => rfl)
+
 -- blueprint.tex cup:res-cor-inf (ii): inflation is a ring map for `∪`
 /-- **Inflation compatibility** (blueprint `cup:res-cor-inf`(ii)). For a normal
 subgroup `H ⊴ G`, `α ∈ Hᵖ(G/H, Aᴴ)`, `β ∈ Hᵍ(G/H, Bᴴ)` and all ordinary
@@ -939,7 +986,6 @@ theorem cupH_inf (A B : Rep k G) (H : Subgroup G) [H.Normal] (p q : ℕ)
     (cupH (A.quotientToInvariants H) (B.quotientToInvariants H) p q α β)
   refine congrArg ModuleCat.Hom.hom
     (groupCohomology.map_congr (MonoidHom.id_comp _) ?_ (p + q))
-  refine TensorProduct.ext' (fun a b => ?_)
-  rfl
+  rw [invMul_comp_quotientToInvariants_lift]
 
 end CFT.Cup

@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-cup-functorial-1
 title: 'Debt reduction: CFT.Cup.Functorial — 8 set_option, 1 erw: Rep.res-of-tensor bridge + id-comp restructure + π_map_apply
   erw'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT.Cup.Functorial carries 8 scoped `backward.isDefEq.respectTransparency.types=false` markers and 1 `erw`; all
@@ -99,3 +99,38 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 8, "erw": 1, "change": 5, "respectTransparency": 8, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-05 (port-debt-cup-functorial-1): all three patterns reduced.
+  Counts (grep, non-comment lines of CFT/Cup/Functorial.lean): set_option 8 -> 0; erw 1 -> 0; change 5 -> 4 (the
+  `corNorm_cup00` closing `change` is gone; no `show` added anywhere).
+  seamcheck: before 8 declared (4 construction with needs_ours cupCoeff / bilinearQuotient / corNorm / resInv / cup00,
+  4 upstream), hidden ours 0. After: declared 0, hidden ours 0; every FAIL row of the module has needs_ours = []
+  (.lake/seams-after*.json). PORT_STANDARD rule 6: the 8 removed markers are RELOCATED to
+  `CFT.Cup.Functorial::upstream::<decl>` annotations (the old 8 `types=false` keys were replaced), not counted as
+  reductions; what IS reduced is the `ours` content of the four construction rows, the erw and one change.
+  Per-site outcome:
+  | site | decl | outcome |
+  | 166 erw | cupH_naturality | REMOVED: `rw [π_map_apply (A := A ⊗ B) (B := A' ⊗ B') (MonoidHom.id G) (f ⊗ₘ g)]`; elaborated from `f ⊗ₘ g` alone the pattern's source is the raw `toMonoidalCategoryStruct.1 A B` projection, which kabstract does not match against `A ⊗ B` |
+  | 203 | cupH_conj | ours removed via new rfl lemma `cupCoeff_conjCoeff` (morphism level, `rw` fires); marker relocated to ::upstream:: (needs Representation.tprod) |
+  | 235 | cupH_res | ours removed via new `cupCoeff_id` (+ `cupCoeff_id_hom_toLinearMap`); `simp only [cupCoeff]` gone; relocated to ::upstream:: |
+  | 267 + change 283 | corNorm_cup00 | ours removed: new rfl lemmas `CFT.Foundations.corNorm_apply_coe`, `CFT.Foundations.resInv_apply_coe` + junction `cup00_res_apply_coe` (states `cup00_apply_coe` with the coercion spelled `@Subtype.val _ (· ∈ (Rep.res H.subtype (A ⊗ B)).ρ.invariants)`); `change` removed; relocated to ::upstream::; corNorm/resInv verdicts updated difficult -> api-lemma |
+  | 514/527 | shiftUpTensorRightRes_hφ'/'' | proof `Rep.hom_ext; rfl` compiles without the marker; relocated to ::upstream:: |
+  | 691/707 | cupH_cor_proj_res_hφ'/'' | leading `rw [comp_id, id_comp]` dropped, `Rep.hom_ext; rfl`; relocated to ::upstream:: |
+  | 913 | cupH_inf | ours removed via new lemma `invMul_comp_quotientToInvariants_lift` (proved through `cupCoeff_hom_toLinearMap`, not by unfolding `cupCoeff`); `unfold inf` kept (reducible abbrev); relocated to ::upstream:: |
+  New API lemmas live in CFT/Cup/Functorial.lean (corNorm/resInv ones under `_root_.CFT.Foundations`) to avoid rebuilding the
+  Foundations closure; moving them next to their definitions is a free follow-up for whoever next edits Corestriction/ChangeCompat.
+  Lessons:
+  - Next time a `Rep.res H (A ⊗ B)` vs `Rep.res H A ⊗ Rep.res H B` seam blocks an API lemma's `rw`, state the API lemma at
+    the *morphism* level (`cupCoeff … = conjCoeff (A ⊗ B) H σ`, `cupCoeff … 𝟙 𝟙 = 𝟙 _`), not at `.hom.toLinearMap (a ⊗ₜ b)`:
+    the morphism pattern matches syntactically, while the `Rep.Hom.hom` pattern carries implicit object arguments in the
+    other spelling and kabstract misses it.
+  - For a coercion seam (`↑(corNorm (A ⊗ B) H (cup00 (res A) (res B) …))`), a junction lemma that spells the coercion with
+    explicit `@Subtype.val _ (· ∈ (Rep.res H (A ⊗ B)).ρ.invariants)` makes the whole `rw` chain fire; a type ascription
+    `(x : T)` does not change the elaborated type and does not work.
+  - Next time an `erw` of an `@[elementwise]` Mathlib lemma fails as `rw` on a tensor object, pass the objects explicitly
+    (`(A := A ⊗ B) (B := A' ⊗ B')`): inferring them from `f ⊗ₘ g` spells the source as the raw structure projection.
+  - Many `.types=false` markers added "to declare" an ours seam are no longer load-bearing for compilation (the l22 tags
+    made them redundant): compile without the marker first, then read the row's needs_ours.
+  - seamcheck on this 990-line module needs `--timeout 3600` on a loaded machine (the default 1500 s run came back
+    `partial`, 40 of ~55 theorems; `cupH_cor_proj_step_right` alone minimises for minutes); start it with
+    `setsid nohup … < /dev/null &` — a plain `nohup … &` died with the tool's shell.

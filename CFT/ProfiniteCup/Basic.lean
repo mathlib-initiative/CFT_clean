@@ -1095,8 +1095,9 @@ theorem tateH0ToTateZero_comp_tateCohomologyZeroIso_hom (A : Rep k G) :
   -- of `(tateKer0Iso A).inv`), which is its domain `.K` only by unfolding Mathlib's
   -- `ofHasKernelOfHasCokernel`; no pattern with a metavariable tail matches it at `.implicit`.
   -- `hπ` packages Mathlib's `π_comp_leftHomologyIso_inv` and `homologyπ_comp_leftHomologyIso_inv`
-  -- with the `(tateKer0Iso A).inv` prefix, and is applied by `Eq.trans` (unification at the
-  -- declared `respectTransparency.types` level, the seam this theorem already declares).
+  -- with the `(tateKer0Iso A).inv` prefix, so its left side is the goal's own spelling; it is
+  -- applied by `Eq.trans` (this step also elaborates with the `.types` flag switched back on, and
+  -- under `with_implicit`).
   have hπ : ∀ {Z : ModuleCat k} (r : (tateSC0 A).homology ⟶ Z),
       (tateKer0Iso A).inv ≫ (ShortComplex.LeftHomologyData.ofHasKernelOfHasCokernel (tateSC0 A)).π ≫
         (ShortComplex.LeftHomologyData.ofHasKernelOfHasCokernel (tateSC0 A)).leftHomologyIso.inv ≫
@@ -1110,10 +1111,13 @@ theorem tateH0ToTateZero_comp_tateCohomologyZeroIso_hom (A : Rep k G) :
         rw [← ShortComplex.homologyπ_comp_leftHomologyIso_inv_assoc, Iso.inv_hom_id_assoc])
   refine (hπ _).trans ?_
   rw [ShortComplex.homologyπ_naturality_assoc, ShortComplex.π_moduleCatCyclesIso_hom_assoc]
-  -- Mathlib's `π_moduleCatCyclesIso_hom` leaves `moduleCatLeftHomologyData.π` (codomain `.H`)
-  -- composed with the quotient equivalence on `ker d₀₁ ⧸ range` (equal to `.H` only by
-  -- unfolding Mathlib's `moduleCatLeftHomologyData`), so `hP` is applied by `Eq.trans`.
-  refine ((reassoc_of% hP) _).trans ?_
+  -- `erw`: Mathlib's `π_moduleCatCyclesIso_hom` leaves `moduleCatLeftHomologyData.π` (codomain
+  -- `.H`) composed with the quotient equivalence on `ker d₀₁ ⧸ range` (equal to `.H` only by
+  -- unfolding Mathlib's `moduleCatLeftHomologyData`), and every junction of the `hP` prefix is
+  -- likewise spelled two ways (`kernel _` vs `.K`, `.K` vs `↧ker`), so `rw` misses `hP`.
+  -- Closing the tail first (`π ≫ e = ofHom _`) and reassociating by fully explicit
+  -- `← Category.assoc` still fails to match with the `.types` flag on; see the `erw=` annotation.
+  erw [reassoc_of% hP]
   -- Now both projections compose to `mkQ`.
   apply ModuleCat.hom_ext
   ext x

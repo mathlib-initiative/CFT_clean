@@ -1194,9 +1194,13 @@ theorem continuousInfResShiftStepLeftContDelta_eq (m : ℕ) (hA : IsDiscrete A)
     = continuousInfResShiftStepLeftContDelta A U m hA h1 := by
   have : (U : Subgroup G).Normal := U.isNormal'
   rw [continuousInfResShiftStepLeftGroupDelta, continuousInfResShiftStepLeftContDelta]
-  exact layerContAgreementIso_groupCohomologyδ_eq_contδ_gen (contShiftUpShortComplex.{u, u} A) U m
-    (contShiftUpInvariants_shortExact A (U : Subgroup G) U.toOpenSubgroup.isClosed hA h1)
-    (crossInfSourceQ_isDiscrete_X₂ A U)
+  -- `with_implicit`: the `contShiftUpShortComplex` projections in the general lemma match the
+  -- goal's `contShiftUp A` / `A` at `.implicit` (both wrappers tagged); no default-transparency
+  -- step (seamcheck's stored-term check of this row only times out, see the task notes).
+  with_implicit
+    exact layerContAgreementIso_groupCohomologyδ_eq_contδ_gen (contShiftUpShortComplex.{u, u} A) U m
+      (contShiftUpInvariants_shortExact A (U : Subgroup G) U.toOpenSubgroup.isClosed hA h1)
+      (crossInfSourceQ_isDiscrete_X₂ A U)
 
 -- blueprint.tex foundations:inf-res (middle δ, G-level connecting map for contShiftUp SES)
 /-- **The `G`-level connecting map** `δ : Hᵐ_cont(G, contShiftUp A) → Hᵐ⁺¹_cont(G, A)`
@@ -1528,9 +1532,13 @@ theorem continuousInf_contShiftUp_δ_eq_deg (B : Rep.{u, u, u} k G) (m : ℕ) (h
   rw [continuousInfResShiftStepMiddleDelta, continuousInfResShiftStepLeftContDelta]
   -- The `convert` side goals are object identities only: `(contShiftUpShortComplex B).X₃/X₁ =
   -- contShiftUp B / B` (both wrappers `@[implicit_reducible]`) and Mathlib's
-  -- `continuousCohomology m ((relInvariantsFunctor k U).obj X) = (functor k _ m).obj (TopRep.of _)`;
-  -- all close at `.implicit` (`with_implicit rfl`), so no default-transparency unfolding is used.
-  convert key.symm using 3 <;> with_implicit rfl
+  -- `continuousCohomology m ((relInvariantsFunctor k U).obj X)
+  --   = (functor k _ m).obj (TopRep.of _)`;
+  -- all close at `.implicit`: the whole `convert` runs under `with_implicit`, so no
+  -- default-transparency unfolding is used (seamcheck's stored-term check of this row only
+  -- times out, see the task notes).
+  with_implicit
+    convert key.symm using 3 <;> rfl
 
 /-- **Left compatibility square** of the dimension-shift step: through the left
 and middle δ-isos, the continuous inflation of `contShiftUp A` at degree `m`
@@ -1590,7 +1598,8 @@ theorem continuousInfResShiftStepRightIso_comp_ιApex (m : ℕ) (hm : 1 ≤ m)
 
 -- `respectTransparency.types false` (declared, `cause: upstream`; dashboard/annotations.json): the
 -- middle/apex δ-isos, read through their API lemmas `…MiddleIso_hom` / `…RightApexIso_hom` /
--- `uSideForgottenδConj_eq_rightDelta` (by `rw`, so no `id` cast is left), meet the `forget_continuousRes_eq` legs across the
+-- `uSideForgottenδConj_eq_rightDelta` (by `rw`, so no `id` cast is left), meet the
+-- `forget_continuousRes_eq` legs across the
 -- `homology (fcc.obj X) m` vs `(forgottenContCohomologyFunctor m).obj X` object diamond — Mathlib's
 -- `HomologicalComplex.homologyFunctor` must unfold — so `rw [reassoc_of% hc]` only fires with the
 -- type-level defeq check relaxed (verified 2026-10-05: without it, `rewrite` finds no occurrence).

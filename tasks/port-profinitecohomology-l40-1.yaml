@@ -102,6 +102,29 @@ notes: |
   (.lake/gate-r2.log, 15:56-16:34; hidden ours 0, declared ours 1, hb-recheck OK 5, 2 undecided ours-blocked rows
   listed, not failing). The orchestrator feedback of turn 2 is the 987c8e452 timeout fixed in session 4.
   port/cft (79d6b6f48) merges cleanly (git merge-tree); not merged here.
+  2026-10-07 (worker, session 6, reviewer turn 4): (1) errorLayerLeftEpiNatTransΦ_domain_square now follows
+  its twin errorLayerLeftEpiNatTrans_domain_square: `rw [groupCohomologyIsoOfCompatiblePair_hom]` (not in
+  `simp only`) and the coefficient legs through Rep.hom_comp/resMap/compatResSymmHom/conjQuotientFunctor_map/
+  conjQuotientHom_hom/invSESbChangeτ₃ `_hom_toLinearMap` before `exact hk`. Compiles with no marker; seamcheck
+  (.lake/seams-gen.json): hidden, captured, needs_ours = [] (Rep.mkIso / LinearEquiv.refl / groupCohomology:
+  Mathlib-convention) -> marker and annotation removed. Rewriting the φ legs further with
+  `Rep.mkIso_inv_hom_toLinearMap` makes the target ill-typed at `.implicit` (carrier of Rep.of conjQuotientRep
+  vs the H¹ object), so the twin's stopping point is kept. (2) continuousInfResShiftStep_comm_right_apex: the
+  three rfl-API lemmas are applied by `rw`; seamcheck row captured, default-ok, needs_ours = [] -> `upstream` is
+  honest; ours-blocked probe at 10M units OK (116 s); flag-off compile still fails at `rw [reassoc_of% hc]`
+  (re-measured). (3) continuousInf_contShiftUp_δ_eq_deg: `convert … <;> rfl` -> `<;> with_implicit rfl` (the side
+  goals are X₃/X₁ projections of tagged wrappers and Mathlib's relInvariantsFunctor.obj; comment added).
+  Undecided rows (δ_eq_deg, continuousInfResShiftStepLeftContDelta_eq): recorded needs hold no CFT constant;
+  ours-blocked check HB-TIMEOUT at 1M (~1000 s each); `PROBE_TAG=<decl> BLOCK_UNITS=10000000
+  seam_blockours_probe.py CFT.ProfiniteCohomology.ContinuousInfResExact CFT.ProfiniteCohomology.<decl>` did not
+  finish either (probe's 5400 s wall timeout, both rows; still undecided). Decided instead with the `with_implicit`
+  oracle (TechDebt.md §8): the closing step of each (`convert key.symm using 3 <;> rfl`, resp. `exact
+  layerContAgreementIso_groupCohomologyδ_eq_contδ_gen …`) elaborates under `with_implicit`, and is now written so
+  in the source; the earlier steps are `simp only`/`rw` with plain lemmas. So both rows are checker timeouts, not
+  default seams.
+  Docs: conjQuotientRepresentation / conjRepresentation / layerInfResRight{Obj,USide}Iso verdicts now say
+  contLayerIso_inv_comp_forget_continuousLayerRes stopped being a seam in session 4; invariantsLinearEquivCongr has
+  its own reason; stale "deferred" comments fixed.
   Lessons:
   - Next time a seam row is an HB-TIMEOUT at 400k, remove the seam instead of declaring it: after a FAILing
     40M re-check seamcheck runs `.default` + superset + ours checks at 40M (up to ~30 min each), which alone
@@ -120,3 +143,7 @@ notes: |
     `isDefEq` in a copy of `SeamCheck.strict` (check `letE` types too, or the `let` seams are missed).
   - Next time a ported module consumes continuousCohomology hypotheses but is not in reshaped_modules.json,
     add the entry (sigdiff fails otherwise; the file merges by jsonunion).
+  - Next time a ported theorem has an already-landed twin (A-specialised vs generic Φ), diff the two proofs
+    before declaring a seam: the twin's `rw`-based route removed a 4-definition `construction` declaration here.
+  - Next time a `convert … <;> rfl` closes object-identity side goals, try `<;> with_implicit rfl` first: it
+    passes when the unfolded wrappers are tagged, and the reviewer reads plain `rfl` as a §C18 default seam.

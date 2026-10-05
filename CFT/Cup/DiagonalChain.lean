@@ -4299,10 +4299,6 @@ lemma mapDomain_smul_single_one {α β : Type*} (g : α → β) (a : α) (c : k)
       smul_eq_mul,
     mul_one]
 
-set_option backward.isDefEq.respectTransparency.types false in
-set_option maxHeartbeats 800000 in
--- The frame-push `rw` chain elaborates a large `eqToHom ⊗ eqToHom` composite over
--- `termIso` degree casts; it needs 4x the default budget (measured: 200000 and 400000 time out).
 /-- **LHS-leg frame push for the `p ≤ -2` interior AW step-4 reconciliation.**
 After the triple `subst` preamble of `diagonalφ_minusPlus_interior_awSum_afterLHS`
 (`p = -(↑m+2)`, `q = ↑Q`, `Q = P + (m+2)`, all bare `ℕ`), the LHS `d∘φ` face/τ
@@ -4372,8 +4368,11 @@ lemma diagonalφ_minusPlus_interior_awSum_afterLHS_lhsFramePush (P m : ℕ)
       eqToHom_termIso_inv_single', eqToHom_termIso_inv_single']
     · refine congrArg₂ (· ⊗ₜ[k] ·) ?_ ?_
       · congr 1
-      · refine congrArg (⇑(Rep.Hom.hom (termIso k H (↑P + ↑(m + 2))).inv)) ?_
-        congr 1
+      · -- Name the codomain at the goal's own `↑(P + (m + 2))` degree and the `single`
+        -- explicitly: the RHS `↑P + ↑(m + 2)` spelling then unifies at once, where
+        -- `congrArg` at that spelling followed by `congr 1` spent ~38 s in `isDefEq`.
+        refine congrArg (⇑(Rep.Hom.hom (termIso k H (↑(P + (m + 2)))).inv)) ?_
+        refine congrArg (fun f => MonoidAlgebra.single f (1 : k)) ?_
         funext x
         refine cup_append_val_congr _ _ _ _ ha (by omega)
           (fun a a' haa => ?_) (fun a a' haa => ?_) _ _ ?_

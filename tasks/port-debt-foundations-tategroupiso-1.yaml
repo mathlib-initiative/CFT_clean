@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-tategroupiso-1
 title: 'Debt reduction: CFT.Foundations.TateGroupIso — 9 set_option, 8 erw: match goal spelling to drop flags/erws, annotate
   the residual upstream'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT.Foundations.TateGroupIso has 9 scoped-core set_option (all backward.isDefEq.respectTransparency=false), 8 erw,
@@ -111,3 +111,48 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 9, "erw": 8, "change": 2, "respectTransparency": 9, "heartbeats_or_recdepth": 0}.
+
+  2026-10-03 (worker, port-debt-foundations-tategroupiso-1) — DONE. Counts (raw sites, dashboard rule):
+  set_option 9 → 3, erw 8 → 0, change 2 → 2 (no `change`/`show` added; one `show … from rfl` bridge in
+  `_hom_comp_isoGroupCohomology` was deleted). Seamcheck CFT.Foundations.TateGroupIso: before checked 24,
+  declared 9, hidden 11 (all upstream-only), hidden ours 0; after checked 28 (4 new API lemmas, all OK),
+  declared 3, hidden 11 (the same 11 pre-existing upstream rows), hidden ours 0. sigdiff: rule 5 OK.
+  Full `lake build` green; `bash scripts/port-gate.sh` GATE PASS.
+
+  Mechanism: the definition `tateComplexIsoOfCompatiblePair = relabelTateIso e B ≪≫ (tateComplexFunctor k H₁).mapIso φ`
+  only typechecks because `(tateComplexFunctor k H₁).obj X` unfolds to `tateComplex X`; every proof that
+  `simp only [tateComplexIsoOfCompatiblePair, Iso.trans_hom, Functor.mapIso_hom, …, tateComplexFunctor_map]`
+  exposed that ill-typed composite. New honest API lemmas (all pass `.implicit`):
+  `tateComplexIsoOfCompatiblePair_hom` (`= relabelTate e B ≫ tateComplex.map φ.hom`, rfl),
+  `tateCohomologyIsoOfCompatiblePair_hom` (`= homologyMap (tateComplexIsoOfCompatiblePair e φ).hom n`, rfl),
+  `tateComplex_map_comp`, `tateComplex_map_id` (functoriality in the `tateComplex` spelling via
+  `ConnectData.map_comp_map`/`map_id` + `(co)chainsMap_id_comp`/`_id`). The definition body was NOT changed
+  (10 downstream files `simp`/`rw` through `Functor.mapIso_hom`). Verdict files of the two defs got a `tried`
+  entry (verdict stays `tagged`). `tateComplexIsoOfCompatiblePair_naturality` was moved above
+  `tateCohomologyIsoOfCompatiblePair_naturality`, which now reuses it.
+
+  Per-site outcome:
+  | site | outcome |
+  |---|---|
+  | flag tateCohomologyIsoOfCompatiblePair_naturality | removed (passes .implicit) |
+  | flag tateComplexIsoOfCompatiblePair_naturality | removed (passes .implicit) |
+  | flag tateCohomologyIsoGroupCohomology_eq | removed — proof is `rfl`, passes .implicit |
+  | flag tateCohomologyIsoGroupHomology_eq | removed — proof is `rfl`, passes .implicit |
+  | flag …_hom_comp_isoGroupCohomology | removed — square proved in uniform homology spelling (`key`), passes .implicit |
+  | flag …_hom_comp_isoGroupHomology | removed — same; `key` uses `homologyMap (chainsMap …)` not `groupHomology.map` (the latter made it fail on `groupHomology`) |
+  | flag …_refl | kept, annotated upstream (statement passes `Iso.refl B` as `res (MulEquiv.refl _) B ≅ B`) |
+  | flag …_refl_eq_mapIso | kept, annotated upstream (same, + `tateCohomologyFunctor` has no `_map` lemma) |
+  | flag tateH0ToTateZero_comp_…_zero | kept, annotated upstream (`tateSnakeSeamOpcycles` typed at functor objects; `tateCohomology` vs `homologyι`) |
+  | erw ×3 in _refl | removed (API lemmas + `tateComplex_map_id`) |
+  | erw ×1 in _refl_eq_mapIso | removed (`rw [... Category.id_comp]` after the API lemmas) |
+  | erw ×4 in _zero `hseam` | removed: `pOpcycles_tateSnakeSeamOpcycles` restated locally (`hp`) at the `inhomogeneousCochains`/`tateComplex` spelling; plain `rw [reassoc_of% (hp X), p_opcyclesMap, p_opcyclesMap_assoc, hp Y]` |
+  Annotation keys: CFT.Foundations.TateGroupIso::backward.isDefEq.respectTransparency=false::{tateCohomologyIsoOfCompatiblePair_refl,
+  tateCohomologyIsoOfCompatiblePair_refl_eq_mapIso, tateH0ToTateZero_comp_tateCohomologyIsoOfCompatiblePair_zero}.
+  Dead end: copying Tate.lean's `conv_rhs => rw [p_opcyclesMap_assoc, pOpcycles_tateSnakeSeamOpcycles]` here times
+  out (200000 heartbeats at isDefEq): our cochain map is typed at `inhomogeneousCochains`, not `(cochainsFunctor).obj`.
+
+  Lessons:
+  - Next time a wrapper def composes a functor image with a non-functor spelling (`relabelTateIso ≪≫ F.mapIso φ`), give it an `rfl` `_hom` lemma in the literal spelling (`… ≫ tateComplex.map φ.hom`) and `rw` with it; it passed `.implicit` here and freed 4 flags and 4 erws at once, whereas `simp only [def, Iso.trans_hom, Functor.mapIso_hom, F_map]` re-exposes the ill-typed composite.
+  - Next time a lemma is stated at the functor-object spelling (`pOpcycles_tateSnakeSeamOpcycles`) and the goal is at the plain spelling, restate it as a local `have` by term (`fun Z => lemma Z`) and `rw` with that; the `conv … rw` trick of Tate.lean timed out when the maps themselves are not functor images.
+  - Watch for `groupHomology.map`/`groupHomology` (plain Mathlib defs) inside a homology-spelled helper: seamcheck failed the whole theorem on `groupHomology` until the helper used `homologyMap (chainsMap …)`; prefer the `homologyMap` spelling in internal `have`s.
+  - Before removing a flag, run `lake env lean <file>` with all flags deleted (3.7 s here) to get every failing site at once; then seamcheck (70 s) only after a group compiles.

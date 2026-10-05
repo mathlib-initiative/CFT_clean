@@ -90,7 +90,7 @@ notes: |
   Session 2026-10-05 (worker, task port-debt-foundations-changecompat-1) — DONE.
   Counts before → after (CFT/Foundations/ChangeCompat.lean): scoped `set_option` 7 → 0; `erw` 0 → 0; `change` tactics 20 → 20
   (pattern `^\s*(·\s*)?change |;\s*change |by change `). seamcheck on the module: before fail 42 (declared 7, hidden 35, hidden-needs-ours 14);
-  after fail 38 (declared 0, hidden 38, hidden-needs-ours 12 by the same measure — two pre-existing hidden `ours` seams also removed). GATE PASS
+  after fail 36 (declared 0, hidden 36, hidden-needs-ours 12, measured — two pre-existing hidden `ours` seams also removed). GATE PASS
   (65 theorems, hidden ours 0, declared ours 0); `sigdiff port/cft` rule 5 OK; full `lake build` green (4788 jobs).
   Per-site outcome:
   | L73  inf_naturality                    | flag removed; RELOCATED → `CFT.Foundations.ChangeCompat::upstream::inf_naturality` (statement-level `quotientToInvariantsFunctor`/`Rep.res` seam; term-mode `map_comp.symm.trans (map_congr …).trans map_comp`) |

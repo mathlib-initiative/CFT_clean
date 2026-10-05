@@ -652,6 +652,53 @@
   "date": "2026-10-03",
   "minimised": true
  },
+ "CFT.Foundations.TateGroupIso::backward.isDefEq.respectTransparency=false::tateCohomologyIsoOfCompatiblePair_refl": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "MulEquiv.refl",
+   "tateComplexFunctor",
+   "tateCohomologyFunctor",
+   "MulEquiv.toMonoidHom",
+   "Equiv.refl"
+  ],
+  "note": "Statement-level seam. The statement passes `Iso.refl B : B ≅ B` where `Rep.res (MulEquiv.refl H₂).toMonoidHom B ≅ B` is expected (agreement needs Mathlib's `MulEquiv.refl`/`MulEquiv.toMonoidHom`/`Equiv.refl` to unfold), and equates a map out of `tateCohomology B n` (`(tateCohomologyFunctor n).obj B`) with `homologyMap … n` out of `(tateComplex B).homology n` (needs Mathlib's plain defs `tateCohomologyFunctor`, `tateComplexFunctor`, `HomologicalComplex.homologyFunctor`). Without the flag the first `rw` fails because the goal is not type-correct at `.implicit` (tested: `Tactic rewrite failed … Application type mismatch: Iso.refl B … expected … res (MulEquiv.refl H₂).toMonoidHom B ≅ B`). Measured with seamcheck (task port-debt-foundations-tategroupiso-1, 2026-10-03): the load-bearing set has no `CFT.*` constant; the module's own wrappers (`relabelTate`, `relabelTateIso`, `tateComplexIsoOfCompatiblePair`, `tateCohomologyIsoOfCompatiblePair`, `relabelH0`) are already `@[implicit_reducible]` and the proof goes through the honest API lemmas `tateCohomologyIsoOfCompatiblePair_hom` / `tateComplexIsoOfCompatiblePair_hom` / `tateComplex_map_id` (all pass the `.implicit` re-check). No `erw` left in the proof. Upstream: give `tateCohomologyFunctor` `@[simps]` (or make it/`tateComplexFunctor` reducible) and state Mathlib's Tate API at one object spelling; nothing in CFT can remove it.",
+  "task": "port-debt-foundations-tategroupiso-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
+ "CFT.Foundations.TateGroupIso::backward.isDefEq.respectTransparency=false::tateCohomologyIsoOfCompatiblePair_refl_eq_mapIso": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "MulEquiv.refl",
+   "tateComplexFunctor",
+   "tateCohomologyFunctor",
+   "MulEquiv.toMonoidHom",
+   "Equiv.refl"
+  ],
+  "note": "Statement-level seam, the coefficient-varying twin of `tateCohomologyIsoOfCompatiblePair_refl`: the statement reads `φ : X ≅ Y` as `Rep.res (MulEquiv.refl H₂).toMonoidHom X ≅ Y` (Mathlib's `MulEquiv.refl`/`MulEquiv.toMonoidHom`/`Equiv.refl` must unfold), and the final `rfl` identifies `homologyMap (tateComplex.map φ.hom) n` with `(tateCohomologyFunctor n).map φ.hom` (Mathlib's plain `tateCohomologyFunctor := tateComplexFunctor ⋙ homologyFunctor`, no `_map` simp lemma). Without the flag the first `rw` fails (`Application type mismatch: φ … expected … res (MulEquiv.refl H₂).toMonoidHom X ≅ Y`). Measured with seamcheck (task port-debt-foundations-tategroupiso-1, 2026-10-03): the load-bearing set has no `CFT.*` constant; the module's own wrappers (`relabelTate`, `relabelTateIso`, `tateComplexIsoOfCompatiblePair`, `tateCohomologyIsoOfCompatiblePair`, `relabelH0`) are already `@[implicit_reducible]` and the proof goes through the honest API lemmas `tateCohomologyIsoOfCompatiblePair_hom` / `tateComplexIsoOfCompatiblePair_hom` / `tateComplex_map_id` (all pass the `.implicit` re-check). No `erw` left in the proof. Upstream: give `tateCohomologyFunctor` `@[simps]` (or make it/`tateComplexFunctor` reducible) and state Mathlib's Tate API at one object spelling; nothing in CFT can remove it.",
+  "task": "port-debt-foundations-tategroupiso-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
+ "CFT.Foundations.TateGroupIso::backward.isDefEq.respectTransparency=false::tateH0ToTateZero_comp_tateCohomologyIsoOfCompatiblePair_zero": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "groupCohomology",
+   "CochainComplex.ConnectData.map",
+   "CochainComplex.ConnectData.cochainComplex",
+   "tateComplexFunctor",
+   "tateCohomologyFunctor",
+   "groupCohomology.cochainsFunctor",
+   "CochainComplex.ConnectData.X"
+  ],
+  "note": "The degree-0 comparison is read through `homologyι` of `tateComplex Y`, so the proof composes maps out of `tateCohomology Y 0` (`(tateCohomologyFunctor 0).obj Y`) with `(tateComplex Y).homologyι 0`, and the landed seam map `tateSnakeSeamOpcycles` (CFT.Foundations.Tate) is typed at `((cochainsFunctor k G).obj A).opcycles 0 ⟶ ((tateComplexFunctor k G).obj A).opcycles 0` while `opcyclesMap (relabelTate e X) 0` lives on `(tateComplex X).opcycles 0`; the objects agree only through Mathlib's plain defs `tateCohomologyFunctor`, `tateComplexFunctor`, `groupCohomology.cochainsFunctor`, `groupCohomology`, `CochainComplex.ConnectData.{cochainComplex,X,map}`. Without the flag `hseam`, `hLHS`, `hRHS` and `key` all fail to rewrite (`Application type mismatch: … opcyclesMap (relabelTate e X) 0 … expected … opcycles ((tateComplexFunctor k H₂).obj X) 0`; `… homologyι (tateComplex Y) 0 … expected … tateCohomology Y 0 ⟶ …`). The four `erw`s of `hseam` are gone: `pOpcycles_tateSnakeSeamOpcycles` is restated locally (`hp`) at the `inhomogeneousCochains`/`tateComplex` spelling and the square closes by plain `rw [reassoc_of% (hp X), p_opcyclesMap, p_opcyclesMap_assoc, hp Y]`; `hT` now uses the API lemmas (no `tateComplexFunctor_map` simp). Measured with seamcheck (task port-debt-foundations-tategroupiso-1, 2026-10-03): the load-bearing set has no `CFT.*` constant; the module's own wrappers (`relabelTate`, `relabelTateIso`, `tateComplexIsoOfCompatiblePair`, `tateCohomologyIsoOfCompatiblePair`, `relabelH0`) are already `@[implicit_reducible]` and the proof goes through the honest API lemmas `tateCohomologyIsoOfCompatiblePair_hom` / `tateComplexIsoOfCompatiblePair_hom` / `tateComplex_map_id` (all pass the `.implicit` re-check). No `erw` left in the proof. Upstream: give `tateCohomologyFunctor` `@[simps]` (or make it/`tateComplexFunctor` reducible) and state Mathlib's Tate API at one object spelling; nothing in CFT can remove it.",
+  "task": "port-debt-foundations-tategroupiso-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
  "CFT.Foundations.TotalComplexQuasiIso::upstream::augColColumn_exactAt_zero": {
   "cause": "upstream",
   "needs": [

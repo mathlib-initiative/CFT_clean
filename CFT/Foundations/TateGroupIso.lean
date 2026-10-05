@@ -199,6 +199,29 @@ noncomputable def tateComplexIsoOfCompatiblePair (e : H₁ ≃* H₂) {A : Rep k
 -- `dashboard/definitions/CFT.Foundations.tateComplexIsoOfCompatiblePair.json`.
 attribute [implicit_reducible] tateComplexIsoOfCompatiblePair
 
+omit [Finite H₁] [Finite H₂] in
+/-- `tateComplex.map` is functorial, stated in the `tateComplex` spelling (Mathlib only states it
+for `(tateComplexFunctor k G).map`, whose objects are `tateComplex` only after unfolding the
+functor). -/
+lemma tateComplex_map_comp {G : Type u} [Group G] [Finite G]
+    {X Y Z : Rep k G} (a : X ⟶ Y) (b : Y ⟶ Z) :
+    tateComplex.map (a ≫ b) = tateComplex.map a ≫ tateComplex.map b := by
+  simp only [tateComplex.map, CochainComplex.ConnectData.map_comp_map, chainsMap_id_comp,
+    cochainsMap_id_comp]
+
+omit [Finite H₁] [Finite H₂] in
+/-- `tateComplex.map` preserves identities, stated in the `tateComplex` spelling. -/
+lemma tateComplex_map_id {G : Type u} [Group G] [Finite G] (X : Rep k G) :
+    tateComplex.map (𝟙 X) = 𝟙 (tateComplex X) := by
+  simp only [tateComplex.map, chainsMap_id, cochainsMap_id, CochainComplex.ConnectData.map_id]
+
+/-- The chain map underlying `tateComplexIsoOfCompatiblePair e φ`, in the `tateComplex` spelling:
+the relabeling chain map followed by `tateComplex.map φ.hom`. -/
+lemma tateComplexIsoOfCompatiblePair_hom (e : H₁ ≃* H₂) {A : Rep k H₁} {B : Rep k H₂}
+    (φ : Rep.res e.toMonoidHom B ≅ A) :
+    (tateComplexIsoOfCompatiblePair e φ).hom = relabelTate e B ≫ tateComplex.map φ.hom :=
+  rfl
+
 /-- **The natural isomorphism `Ĥⁿ(H₂, B) ≅ Ĥⁿ(H₁, A)` induced by a compatible
 pair `(e, φ)`.**  For a group isomorphism `e : H₁ ≃* H₂`, `A : Rep k H₁`,
 `B : Rep k H₂`, and a compatible coefficient isomorphism
@@ -217,6 +240,14 @@ noncomputable def tateCohomologyIsoOfCompatiblePair (e : H₁ ≃* H₂) {A : Re
 -- `tateComplexIsoOfCompatiblePair e φ`.  See
 -- `dashboard/definitions/CFT.Foundations.tateCohomologyIsoOfCompatiblePair.json`.
 attribute [implicit_reducible] tateCohomologyIsoOfCompatiblePair
+
+/-- The map underlying `tateCohomologyIsoOfCompatiblePair e φ n`: the degree-`n` homology of the
+chain map underlying `tateComplexIsoOfCompatiblePair e φ`. -/
+lemma tateCohomologyIsoOfCompatiblePair_hom (e : H₁ ≃* H₂) {A : Rep k H₁} {B : Rep k H₂}
+    (φ : Rep.res e.toMonoidHom B ≅ A) (n : ℤ) :
+    (tateCohomologyIsoOfCompatiblePair e φ n).hom
+      = HomologicalComplex.homologyMap (tateComplexIsoOfCompatiblePair e φ).hom n :=
+  rfl
 
 /-- **Module-naturality of the group-relabeling Tate chain map.**  For a group
 isomorphism `e : H₁ ≃* H₂` and a morphism `f : B ⟶ B'` of `H₂`-modules, the
@@ -280,7 +311,27 @@ lemma tateCohomologyIsoOfCompatiblePair_congr_group {e e' : H₁ ≃* H₂}
   subst he
   rw [Iso.ext (Rep.hom_ext (Representation.IntertwiningMap.ext hφ))]
 
-set_option backward.isDefEq.respectTransparency false in
+/-- **Chain-level naturality of the compatible-pair Tate complex isomorphism.**
+The chain-complex version of `tateCohomologyIsoOfCompatiblePair_naturality`:
+for a group isomorphism `e : H₁ ≃* H₂`, compatible coefficient isomorphisms
+`φ : res e B ≅ A`, `φ' : res e B' ≅ A'`, and coefficient morphisms `g : B ⟶ B'`,
+`fₐ : A ⟶ A'` fitting the compatibility square
+`(res e).map g ≫ φ'.hom = φ.hom ≫ fₐ`, the isomorphisms
+`tateComplexIsoOfCompatiblePair e φ` are natural in the coefficient module at the
+level of the Tate cochain complexes. -/
+-- blueprint.tex foundations:conj (Prop. 1.18); foundations:tate-cor-res (Prop. 1.20)
+lemma tateComplexIsoOfCompatiblePair_naturality (e : H₁ ≃* H₂)
+    {A A' : Rep k H₁} {B B' : Rep k H₂}
+    (φ : Rep.res e.toMonoidHom B ≅ A) (φ' : Rep.res e.toMonoidHom B' ≅ A')
+    (g : B ⟶ B') (fₐ : A ⟶ A')
+    (hcomp : (Rep.resFunctor e.toMonoidHom).map g ≫ φ'.hom = φ.hom ≫ fₐ) :
+    tateComplex.map g ≫ (tateComplexIsoOfCompatiblePair e φ').hom
+      = (tateComplexIsoOfCompatiblePair e φ).hom ≫ tateComplex.map fₐ := by
+  -- `tateComplex.map g ≫ relabelTate e B'` = `relabelTate e B ≫ tateComplex.map (Res g)`.
+  rw [tateComplexIsoOfCompatiblePair_hom, tateComplexIsoOfCompatiblePair_hom, ← Category.assoc,
+    ← relabelTate_naturality e g, Category.assoc, ← tateComplex_map_comp, hcomp,
+    tateComplex_map_comp, Category.assoc]
+
 /-- **Coefficient-module naturality of the compatible-pair Tate isomorphism.**
 Fix a group isomorphism `e : H₁ ≃* H₂`.  Given `A A' : Rep k H₁`,
 `B B' : Rep k H₂`, compatible coefficient isomorphisms `φ : res e B ≅ A` and
@@ -303,47 +354,15 @@ lemma tateCohomologyIsoOfCompatiblePair_naturality (e : H₁ ≃* H₂)
     (tateCohomologyFunctor n).map g ≫ (tateCohomologyIsoOfCompatiblePair e φ' n).hom
       = (tateCohomologyIsoOfCompatiblePair e φ n).hom ≫ (tateCohomologyFunctor n).map fₐ := by
   -- Chain-level naturality square for `tateComplexIsoOfCompatiblePair`.
-  have tmc : ∀ {X Y Z : Rep k H₁} (a : X ⟶ Y) (b : Y ⟶ Z),
-      tateComplex.map a ≫ tateComplex.map b = tateComplex.map (a ≫ b) :=
-    fun a b => ((tateComplexFunctor k H₁).map_comp a b).symm
   have hcomplex :
       tateComplex.map g ≫ (tateComplexIsoOfCompatiblePair e φ').hom
-        = (tateComplexIsoOfCompatiblePair e φ).hom ≫ tateComplex.map fₐ := by
-    simp only [tateComplexIsoOfCompatiblePair, Iso.trans_hom, Functor.mapIso_hom,
-      relabelTateIso, asIso_hom, tateComplexFunctor_map]
-    -- `tateComplex.map g ≫ relabelTate e B'` = `relabelTate e B ≫ tateComplex.map (Res g)`.
-    rw [← Category.assoc, ← relabelTate_naturality e g, Category.assoc, tmc, hcomp,
-      ← tmc, ← Category.assoc]
+        = (tateComplexIsoOfCompatiblePair e φ).hom ≫ tateComplex.map fₐ :=
+    tateComplexIsoOfCompatiblePair_naturality e φ φ' g fₐ hcomp
   -- Push through the homology functor.
   have key := (HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) n).congr_map
     hcomplex
   rw [Functor.map_comp, Functor.map_comp] at key
   exact key
-
-set_option backward.isDefEq.respectTransparency false in
-/-- **Chain-level naturality of the compatible-pair Tate complex isomorphism.**
-The chain-complex version of `tateCohomologyIsoOfCompatiblePair_naturality`:
-for a group isomorphism `e : H₁ ≃* H₂`, compatible coefficient isomorphisms
-`φ : res e B ≅ A`, `φ' : res e B' ≅ A'`, and coefficient morphisms `g : B ⟶ B'`,
-`fₐ : A ⟶ A'` fitting the compatibility square
-`(res e).map g ≫ φ'.hom = φ.hom ≫ fₐ`, the isomorphisms
-`tateComplexIsoOfCompatiblePair e φ` are natural in the coefficient module at the
-level of the Tate cochain complexes. -/
--- blueprint.tex foundations:conj (Prop. 1.18); foundations:tate-cor-res (Prop. 1.20)
-lemma tateComplexIsoOfCompatiblePair_naturality (e : H₁ ≃* H₂)
-    {A A' : Rep k H₁} {B B' : Rep k H₂}
-    (φ : Rep.res e.toMonoidHom B ≅ A) (φ' : Rep.res e.toMonoidHom B' ≅ A')
-    (g : B ⟶ B') (fₐ : A ⟶ A')
-    (hcomp : (Rep.resFunctor e.toMonoidHom).map g ≫ φ'.hom = φ.hom ≫ fₐ) :
-    tateComplex.map g ≫ (tateComplexIsoOfCompatiblePair e φ').hom
-      = (tateComplexIsoOfCompatiblePair e φ).hom ≫ tateComplex.map fₐ := by
-  have tmc : ∀ {X Y Z : Rep k H₁} (a : X ⟶ Y) (b : Y ⟶ Z),
-      tateComplex.map a ≫ tateComplex.map b = tateComplex.map (a ≫ b) :=
-    fun a b => ((tateComplexFunctor k H₁).map_comp a b).symm
-  simp only [tateComplexIsoOfCompatiblePair, Iso.trans_hom, Functor.mapIso_hom,
-    relabelTateIso, asIso_hom, tateComplexFunctor_map]
-  rw [← Category.assoc, ← relabelTate_naturality e g, Category.assoc, tmc, hcomp,
-    ← tmc, ← Category.assoc]
 
 /-- **The compatible-pair Tate isomorphism commutes with the connecting map `δ`.**
 For a group isomorphism `e : H₁ ≃* H₂`, a short exact sequence `S₂` of
@@ -424,14 +443,13 @@ lemma relabelCochains_comp (e : H₁ ≃* H₂) {A : Rep k H₁} {B : Rep k H₂
     LinearMap.funLeft_apply]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The Tate/group-cohomology comparison isomorphism (for `n ≥ 1`) is precisely the positive-degree
 homology identification of the Tate `ConnectData`. -/
 lemma tateCohomologyIsoGroupCohomology_eq {G : Type u} [Group G] [Finite G]
     (M : Rep k G) (n : ℕ) [NeZero n] :
     tateCohomologyIsoGroupCohomology M n
       = (tateComplexConnectData M).homologyIsoPos n (n : ℤ) rfl := by
-  simp [tateCohomologyIsoGroupCohomology, TateCohomology.isoGroupCohomology]
+  rfl
 
 /-- **Plain-coefficient functoriality intertwining.**  For `n ≥ 1`, the Tate
 coefficient-functoriality map `(tateCohomologyFunctor n).map φ : Ĥⁿ(A) ⟶ Ĥⁿ(B)`
@@ -455,7 +473,6 @@ theorem tateCohomologyFunctor_map_comp_isoGroupCohomology
         (groupCohomology.functor k G n).map φ :=
   (TateCohomology.isoGroupCohomology n).hom.naturality φ
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Agreement with `groupCohomology.map` in the ordinary range.**  For `n ≥ 1`, the Tate-range
 compatible-pair map `tateCohomologyIsoOfCompatiblePair e φ n` agrees, under the Mathlib comparison
 isomorphisms `tateCohomology _ n ≅ groupCohomology _ n`
@@ -487,30 +504,25 @@ theorem tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupCohomology (e : H₁ 
       (h' := tateComplexConnectData A)
       (fK := groupHomology.chainsMap (MonoidHom.id H₁) φ.hom)
       (fL := groupCohomology.cochainsMap (MonoidHom.id H₁) φ.hom) (f_comm := _) n (n : ℤ) rfl
-  -- Unfold the compatible-pair Tate iso to the composite chain map and take homology.
-  have hmap : (tateCohomologyIsoOfCompatiblePair e φ (n : ℤ)).hom
-      = HomologicalComplex.homologyMap (relabelTate e B) (n : ℤ)
-        ≫ HomologicalComplex.homologyMap (tateComplex.map φ.hom) (n : ℤ) := by
-    simp only [tateCohomologyIsoOfCompatiblePair, tateComplexIsoOfCompatiblePair,
-      Functor.mapIso_hom, Iso.trans_hom, relabelTateIso, asIso_hom, tateComplexFunctor_map,
-      HomologicalComplex.homologyFunctor_map]
-    exact HomologicalComplex.homologyMap_comp _ _ _
   -- combine the two cochain homology maps into the ordinary functoriality map.
   have hcomb : HomologicalComplex.homologyMap (relabelCochains e B) n
       ≫ HomologicalComplex.homologyMap (groupCohomology.cochainsMap (MonoidHom.id H₁) φ.hom) n
       = HomologicalComplex.homologyMap (groupCohomology.cochainsMap e.toMonoidHom φ.hom) n := by
     rw [← HomologicalComplex.homologyMap_comp, relabelCochains_comp]
-  -- convert the goal's comparison isos to the positive-degree identifications, and the
-  -- ordinary functoriality map to the underlying `homologyMap`; then everything is
-  -- uniformly `homology (inhomogeneousCochains _)`-typed.
-  simp only [tateCohomologyIsoGroupCohomology_eq]
-  rw [show groupCohomology.map e.toMonoidHom φ.hom n
-        = HomologicalComplex.homologyMap (groupCohomology.cochainsMap e.toMonoidHom φ.hom) n
-        from rfl]
-  rw [hmap, hrel, hcoeff]
-  -- associativity and the `inv ≫ hom` cancellations go through; then combine.
-  simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
-  rw [hcomb]
+  -- The square in the uniform `homology` spelling: the compatible-pair map is the homology of
+  -- `relabelTate e B ≫ tateComplex.map φ.hom` (`tateCohomologyIsoOfCompatiblePair_hom`), the
+  -- comparison isos are the positive-degree identifications
+  -- (`tateCohomologyIsoGroupCohomology_eq`), and `groupCohomology.map` is the homology of
+  -- `cochainsMap`.
+  have key : HomologicalComplex.homologyMap (relabelTate e B ≫ tateComplex.map φ.hom) (n : ℤ)
+        ≫ ((tateComplexConnectData A).homologyIsoPos n (n : ℤ) rfl).hom
+      = ((tateComplexConnectData B).homologyIsoPos n (n : ℤ) rfl).hom
+        ≫ HomologicalComplex.homologyMap (groupCohomology.cochainsMap e.toMonoidHom φ.hom) n := by
+    rw [HomologicalComplex.homologyMap_comp, hrel, hcoeff]
+    -- associativity and the `inv ≫ hom` cancellations go through; then combine.
+    simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
+    rw [hcomb]
+  exact key
 
 /-! ### Agreement with `groupHomology.map` in the negative range `n ≤ -2` -/
 
@@ -540,16 +552,14 @@ lemma relabelChains_comp (e : H₁ ≃* H₂) {A : Rep k H₁} {B : Rep k H₂}
     groupHomology.chainsMap_f_single]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The Tate/group-homology comparison isomorphism (for `n ≥ 1`, degree `m = -(n+1) ≤ -2`) is
 precisely the negative-degree homology identification of the Tate `ConnectData`. -/
 lemma tateCohomologyIsoGroupHomology_eq {G : Type u} [Group G] [Finite G]
     (M : Rep k G) (m : ℤ) (n : ℕ) (hmn : m = -(n + 1)) [NeZero n] :
     tateCohomologyIsoGroupHomology M m n hmn
       = (tateComplexConnectData M).homologyIsoNeg n m hmn := by
-  simp [tateCohomologyIsoGroupHomology, TateCohomology.isoGroupHomology]
+  rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Agreement with `groupHomology.map` in the negative range.**  For `n ≥ 1` and
 `m = -(n+1) ≤ -2`, the Tate-range compatible-pair map `tateCohomologyIsoOfCompatiblePair e φ m`
 agrees, under the Mathlib comparison isomorphisms `tateCohomology _ m ≅ groupHomology _ n`
@@ -587,25 +597,23 @@ theorem tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupHomology (e : H₁ �
       (h' := tateComplexConnectData A)
       (fK := groupHomology.chainsMap (MonoidHom.id H₁) φ.hom)
       (fL := groupCohomology.cochainsMap (MonoidHom.id H₁) φ.hom) (f_comm := _) n m hmn
-  -- Unfold the compatible-pair Tate iso to the composite chain map and take homology.
-  have hmap : (tateCohomologyIsoOfCompatiblePair e φ m).hom
-      = HomologicalComplex.homologyMap (relabelTate e B) m
-        ≫ HomologicalComplex.homologyMap (tateComplex.map φ.hom) m := by
-    simp only [tateCohomologyIsoOfCompatiblePair, tateComplexIsoOfCompatiblePair,
-      Functor.mapIso_hom, Iso.trans_hom, relabelTateIso, asIso_hom, tateComplexFunctor_map,
-      HomologicalComplex.homologyFunctor_map]
-    exact HomologicalComplex.homologyMap_comp _ _ _
   -- combine the two chain homology maps into the change-of-group functoriality map.
   have hcomb : HomologicalComplex.homologyMap (relabelChains e B) n
       ≫ HomologicalComplex.homologyMap (groupHomology.chainsMap (MonoidHom.id H₁) φ.hom) n
-      = groupHomology.map e.symm.toMonoidHom
-          (resSymmResHom e B ≫ (Rep.resFunctor e.symm.toMonoidHom).map φ.hom) n := by
+      = HomologicalComplex.homologyMap (groupHomology.chainsMap e.symm.toMonoidHom
+          (resSymmResHom e B ≫ (Rep.resFunctor e.symm.toMonoidHom).map φ.hom)) n := by
     rw [← HomologicalComplex.homologyMap_comp, relabelChains_comp]
-  -- convert the goal's comparison isos to the negative-degree identifications.
-  simp only [tateCohomologyIsoGroupHomology_eq]
-  rw [hmap, hrel, hcoeff]
-  simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
-  rw [hcomb]
+  -- The square in the uniform `homology` spelling (`tateCohomologyIsoOfCompatiblePair_hom`,
+  -- `tateCohomologyIsoGroupHomology_eq`).
+  have key : HomologicalComplex.homologyMap (relabelTate e B ≫ tateComplex.map φ.hom) m
+        ≫ ((tateComplexConnectData A).homologyIsoNeg n m hmn).hom
+      = ((tateComplexConnectData B).homologyIsoNeg n m hmn).hom
+        ≫ HomologicalComplex.homologyMap (groupHomology.chainsMap e.symm.toMonoidHom
+          (resSymmResHom e B ≫ (Rep.resFunctor e.symm.toMonoidHom).map φ.hom)) n := by
+    rw [HomologicalComplex.homologyMap_comp, hrel, hcoeff]
+    simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
+    rw [hcomb]
+  exact key
 
 /-!
 ## Functoriality of the compatible-pair Tate isomorphism
@@ -665,15 +673,12 @@ for every `n : ℤ`. -/
 -- blueprint.tex foundations:conj (Prop. 1.18); foundations:tate-cor-res (Prop. 1.20)
 lemma tateCohomologyIsoOfCompatiblePair_refl (B : Rep k H₂) (n : ℤ) :
     tateCohomologyIsoOfCompatiblePair (MulEquiv.refl H₂) (Iso.refl B) n = Iso.refl _ := by
-  have ht := relabelTate_refl B
   refine Iso.ext ?_
-  simp only [tateCohomologyIsoOfCompatiblePair, Functor.mapIso_hom, Iso.refl_hom,
-    tateComplexIsoOfCompatiblePair, Iso.trans_hom, relabelTateIso, asIso_hom, ht]
-  have hcomp : (𝟙 (tateComplex B) ≫ (tateComplexFunctor k H₂).map (Iso.refl B).hom)
-      = 𝟙 (tateComplex B) := by
-    erw [(tateComplexFunctor k H₂).map_id, Category.comp_id]
-  erw [hcomp]
-  exact (HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) n).map_id _
+  rw [Iso.refl_hom, tateCohomologyIsoOfCompatiblePair_hom, tateComplexIsoOfCompatiblePair_hom,
+    relabelTate_refl, Iso.refl_hom]
+  exact (congrArg (fun f => HomologicalComplex.homologyMap f n)
+    ((Category.id_comp _).trans (tateComplex_map_id B))).trans
+    (HomologicalComplex.homologyMap_id _ _)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- **Identity-relabel compatible pair is the coefficient mapIso.**  For the
@@ -691,11 +696,8 @@ theorem tateCohomologyIsoOfCompatiblePair_refl_eq_mapIso
         (φ : Rep.res (MulEquiv.refl H₂).toMonoidHom X ≅ Y) n
       = (_root_.tateCohomologyFunctor n).mapIso φ := by
   refine Iso.ext ?_
-  have ht := relabelTate_refl X
-  simp only [tateCohomologyIsoOfCompatiblePair, Functor.mapIso_hom,
-    tateComplexIsoOfCompatiblePair, Iso.trans_hom, relabelTateIso,
-    asIso_hom, ht]
-  erw [Category.id_comp]
+  rw [tateCohomologyIsoOfCompatiblePair_hom, Functor.mapIso_hom,
+    tateComplexIsoOfCompatiblePair_hom, relabelTate_refl, Category.id_comp]
   rfl
 
 /-- **Degree-`0` (invariants) group-relabeling map.**  For a group isomorphism
@@ -736,29 +738,23 @@ theorem tateH0ToTateZero_comp_tateCohomologyIsoOfCompatiblePair_zero (e : H₁ �
   -- isomorphism, is exactly the homology of the group-relabeling chain map.
   have hT : (tateCohomologyIsoOfCompatiblePair e (Iso.refl Y) 0).hom
       = HomologicalComplex.homologyMap (relabelTate e X) 0 := by
-    have hmap : (tateCohomologyIsoOfCompatiblePair e (Iso.refl Y) 0).hom
-        = HomologicalComplex.homologyMap (relabelTate e X) 0
-          ≫ HomologicalComplex.homologyMap (tateComplex.map (Iso.refl Y).hom) 0 := by
-      simp only [tateCohomologyIsoOfCompatiblePair, tateComplexIsoOfCompatiblePair,
-        Functor.mapIso_hom, Iso.trans_hom, relabelTateIso, asIso_hom, tateComplexFunctor_map,
-        HomologicalComplex.homologyFunctor_map]
-      exact HomologicalComplex.homologyMap_comp _ _ _
-    have hid : tateComplex.map (Iso.refl Y).hom = 𝟙 (tateComplex Y) := by
-      rw [Iso.refl_hom]; exact (tateComplexFunctor k H₁).map_id Y
-    rw [hmap, hid, HomologicalComplex.homologyMap_id, Category.comp_id]
-  -- At degree `0` the relabeling of the Tate complex is the relabeling of the cochains.
-  have hf0 : (relabelTate e X).f 0 = (relabelCochains e X).f 0 := rfl
+    rw [tateCohomologyIsoOfCompatiblePair_hom, tateComplexIsoOfCompatiblePair_hom, Iso.refl_hom,
+      tateComplex_map_id, Category.comp_id]
   -- Seam-level naturality of the degree-`0` opcycles seam against the relabeling:
   -- the analogue (for the group relabeling) of `tateSnakeInputHomL₁.comm₁₂`.
   have hseam : tateSnakeSeamOpcycles X ≫ HomologicalComplex.opcyclesMap (relabelTate e X) 0
       = HomologicalComplex.opcyclesMap (relabelCochains e X) 0 ≫ tateSnakeSeamOpcycles Y := by
-    apply (cancel_epi (((cochainsFunctor k H₂).obj X).pOpcycles 0)).1
-    rw [pOpcycles_tateSnakeSeamOpcycles_assoc]
-    erw [HomologicalComplex.p_opcyclesMap]
-    rw [← Category.assoc]
-    erw [HomologicalComplex.p_opcyclesMap, Category.assoc]
-    erw [pOpcycles_tateSnakeSeamOpcycles]
-    rw [hf0]
+    -- `pOpcycles_tateSnakeSeamOpcycles`, restated at the `inhomogeneousCochains`/`tateComplex`
+    -- spelling of the relabeling maps (it is stated at the `cochainsFunctor`/`tateComplexFunctor`
+    -- object spelling).
+    have hp : ∀ {G : Type u} [Group G] [Finite G] (Z : Rep k G),
+        (inhomogeneousCochains Z).pOpcycles 0 ≫ tateSnakeSeamOpcycles Z
+          = (tateComplex Z).pOpcycles 0 :=
+      fun Z => pOpcycles_tateSnakeSeamOpcycles Z
+    apply (cancel_epi ((inhomogeneousCochains X).pOpcycles 0)).1
+    rw [reassoc_of% (hp X), HomologicalComplex.p_opcyclesMap,
+      HomologicalComplex.p_opcyclesMap_assoc, hp Y]
+    -- at degree `0` the relabeling of the Tate complex is the relabeling of the cochains
     rfl
   -- `relabelH0` is, definitionally, the degree-`0` homology of the cochain relabeling.
   have hrelH0 : relabelH0 e X = HomologicalComplex.homologyMap (relabelCochains e X) 0 := rfl

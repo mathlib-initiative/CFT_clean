@@ -7831,59 +7831,14 @@
   "mathlib": "Rep.quotientToInvariantsFunctor (no reducible `_obj` lemma: `(quotientToInvariantsFunctor k P).obj X` ≡ `X.quotientToInvariants P` only by unfolding it)",
   "note": "Same seam as `TateDeltaDeflationZeroOne::tateδ_comp_deflationTateZero_inflation`: `TateCohomology.δ hT'` (hT' = doubleLayerShortExact) is typed on `(S.map F_V).map F_P).Xᵢ` while `tateInflationTransport_eq`/`deflationTateZero` live on `Rep.quotientToInvariants (Rep.quotientToInvariants S.Xᵢ V) P`. Without the `.types false` marker `rw [← Category.assoc, hA']` fails with `Did not find an occurrence of the pattern` (task port-profinitecohomology-l29-1). seamcheck does not capture this theorem (re-check at default times out at 400000 heartbeats), so its `needs` is the unminimised 46-constant set; the only CFT constant in it, `CFT.ProfiniteCohomology.deflationTateZero`, already has verdict api-lemma (dashboard/definitions/CFT.ProfiniteCohomology.deflationTateZero.json) and the proof rewrites it through `tateProfiniteTransition_eq`/`deflation_apply_zero` rather than unfolding it."
  },
- "CFT.Cup.FunctorialTate::backward.isDefEq.respectTransparency.types=false::invariantsCup_comp_h0Conj": {
-  "cause": "upstream",
-  "needs": [
-   "LinearMap.ofClass",
-   "Representation.tprod",
-   "Function.Injective"
-  ],
-  "note": "Marker inherited from port-source (`.types` variant, per-declaration). seamcheck (.lake/ft-seams-r2.json, task port-cup-l28-1): needs_ours = [], minimised load-bearing set Mathlib-only. First failing ARG is the statement's `(Rep.resFunctor H.subtype).map φ : res (A ⊗ B) ⟶ res C` used as a pairing on `res A ⊗ res B`: Mathlib's `Rep.res` of a tensor is `res A ⊗ res B` only after unfolding `Representation.tprod` (the tensor representation). Fix upstream: a reducible/simp `Rep.res_tensor` identification (`Rep.resFunctor` strict monoidal at `.implicit`).",
-  "task": "port-cup-l28-1",
-  "date": "2026-10-03"
- },
- "CFT.Cup.FunctorialTate::backward.isDefEq.respectTransparency.types=false::invariantsCup_resH0": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Foundations.resInv",
-   "CFT.Cup.invariantsBilin"
-  ],
-  "note": "Marker inherited from port-source (`.types` variant, per-declaration). seamcheck (.lake/ft-seams-r2.json, task port-cup-l28-1) does not capture this row (first failing ARG: the closing `Eq.refl` on `↑((ofHom (TensorProduct.lift (invariantsBilin A B C φ)) ≫ …) …)`: the restricted invariant cup is compared with `resInv` of the whole-group one on pure tensors, and `res (A ⊗ B)` vs `res A ⊗ res B` is Mathlib's strict-monoidal defeq — the analogue of Cup.Functorial's `cupH_res`) so its `needs_ours` is read from the unminimised load-bearing set: `CFT.Foundations.resInv`, `CFT.Cup.invariantsBilin`. Every one already has a verdict, cited not re-attempted (budget rule 3): dashboard/definitions/CFT.Foundations.resInv.json (difficult); dashboard/definitions/CFT.Cup.invariantsBilin.json (api-lemma).",
-  "task": "port-cup-l28-1",
-  "date": "2026-10-03"
- },
- "CFT.Cup.FunctorialTate::backward.isDefEq.respectTransparency.types=false::tateCup_cor_proj_step_left_mpr": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Foundations.CompleteResolution.homologyIsoOp",
-   "CFT.Cup.tateCup"
-  ],
-  "note": "Marker inherited from port-source (`.types` variant, per-declaration). seamcheck (.lake/ft-seams-r2.json, task port-cup-l28-1) does not capture this row (first failing ARG: the `congrArg (TensorProduct.tmul k (δ hSresA p α')) (ModuleCat.id_apply …)` step, where the restricted short complex's `X₁`/`X₃` meet the `Rep.res` spelling of `tateCup`'s arguments) so its `needs_ours` is read from the unminimised load-bearing set: `CFT.Foundations.CompleteResolution.homologyIsoOp`, `CFT.Cup.tateCup`. Every one already has a verdict, cited not re-attempted (budget rule 3): dashboard/definitions/CFT.Foundations.CompleteResolution.homologyIsoOp.json (difficult); dashboard/definitions/CFT.Cup.tateCup.json (difficult).",
-  "task": "port-cup-l28-1",
-  "date": "2026-10-03"
- },
  "CFT.Cup.FunctorialTate::backward.isDefEq.respectTransparency=false::conjAgreesAt_R_delta_left": {
   "cause": "construction",
   "needs": [
    "CFT.Foundations.tateShiftDownStepIso"
   ],
-  "note": "seamcheck (task port-cup-l28-1) names `CFT.Foundations.tateShiftDownStepIso` (verdict api-lemma, dashboard/definitions/CFT.Foundations.tateShiftDownStepIso.json). The explicit `show δ = (tateShiftDownStepIso …).hom from rfl` bridge was repointed to `tateShiftDownStepIso_hom_eq`; the residual is where `(Rep.resFunctor H.subtype).map (shiftDownPairingLeft A B C φ)` (typed `res (A₋₁ ⊗ B) ⟶ res C₋₁`) is fed to `IsTateCup.delta_left` as a pairing `res A₋₁ ⊗ res B ⟶ res C₋₁` and the result is matched against the step-iso-spelled statement — the strict-monoidality defeq of Rep.res plus the step iso's body (seamcheck err: first failing ARG is that `map`). Intrinsic to port-source's statement shape (`tateShiftDownStepIso` in the statement, restricted pairings); cited, not re-attempted (rule 3)."
- },
- "CFT.Cup.FunctorialTate::backward.isDefEq.respectTransparency=false::conjAgreesAt_zero_zero": {
-  "cause": "upstream",
-  "needs": [
-   "Representation.tprod"
-  ],
-  "note": "Marker inherited from port-source (per-declaration). seamcheck (.lake/ft-seams-r2.json, task port-cup-l28-1): needs_ours = [], load-bearing set exactly Mathlib's `Representation.tprod`. First failing ARG is the statement's `(Rep.resFunctor H.subtype).map φ : res (A ⊗ B) ⟶ res C` used as a pairing on `res A ⊗ res B` (the input of `tateCup` over `H`): the restricted tensor representation agrees with the tensor of the restrictions only after unfolding `Representation.tprod`. Fix upstream: a reducible `Rep.res`-of-tensor identification (`Rep.resFunctor` strict monoidal at `.implicit`).",
-  "task": "port-cup-l28-1",
-  "date": "2026-10-03"
- },
- "CFT.Cup.FunctorialTate::backward.isDefEq.respectTransparency=false::corInvariants_invariantsBilin": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Cup.invariantsBilin"
-  ],
-  "note": "seamcheck (task port-cup-l28-1) names `CFT.Cup.invariantsBilin` (verdict api-lemma, dashboard/definitions/CFT.Cup.invariantsBilin.json). The `corInvariants` unfolding was repointed to `corInvariants_coe_apply'` and `hvalL` to `invariantsBilin_apply_coe`; the residual is the statement's own `invariantsBilin (Rep.res H.subtype A) (Rep.res H.subtype B) (Rep.res H.subtype C) ((Rep.resFunctor H.subtype).map phi)`, which uses `res.map phi : res (A ⊗ B) ⟶ res C` as a pairing on `res A ⊗ res B` (seamcheck err: first failing ARG), and the `change` to the `phi.hom (… ⊗ₜ …)` form, where `rw [invariantsBilin_apply_coe]` does not fire (coercion spelled at `C.V` vs `C`). Declaring the theorem made `rw [Rep.tensor_ρ, Representation.tprod_apply, …]` in `hrho` fail under the option; replaced by `rw [Rep.tensor_ρ]; rfl`."
+  "note": "Re-verified by task port-debt-cup-functorialtate-1 (2026-10-05): removing the flag elaborates, but seamcheck then reports the row HIDDEN and captured with needs_ours = [CFT.Foundations.tateShiftDownStepIso] (load-bearing set also `Representation.tprod`, `Representation.IntertwiningMap.comp/tensor/id`, `LinearMap.ofClass`), so the marker stays declared. seamcheck (task port-cup-l28-1) names `CFT.Foundations.tateShiftDownStepIso` (verdict api-lemma, dashboard/definitions/CFT.Foundations.tateShiftDownStepIso.json). The explicit `show δ = (tateShiftDownStepIso …).hom from rfl` bridge was repointed to `tateShiftDownStepIso_hom_eq`; the residual is where `(Rep.resFunctor H.subtype).map (shiftDownPairingLeft A B C φ)` (typed `res (A₋₁ ⊗ B) ⟶ res C₋₁`) is fed to `IsTateCup.delta_left` as a pairing `res A₋₁ ⊗ res B ⟶ res C₋₁` and the result is matched against the step-iso-spelled statement — the strict-monoidality defeq of Rep.res plus the step iso's body (seamcheck err: first failing ARG is that `map`). Intrinsic to port-source's statement shape (`tateShiftDownStepIso` in the statement, restricted pairings); cited, not re-attempted (rule 3).",
+  "task": "port-debt-cup-functorialtate-1",
+  "date": "2026-10-05"
  },
  "CFT.Cup.FunctorialTate::backward.isDefEq.respectTransparency=false::tateH0ToTateZero_comp_tateConj_zero": {
   "cause": "upstream",
@@ -7893,9 +7848,9 @@
    "tateComplexFunctor",
    "tateCohomologyFunctor"
   ],
-  "note": "Marker inherited from port-source (per-declaration). seamcheck (.lake/ft-seams-r2.json, task port-cup-l28-1): needs_ours = [], minimised load-bearing set Mathlib-only. First failing ARG is `(tateCohomologyIsoOfCompatiblePair e (Iso.refl ((Rep.resFunctor e.toMonoidHom).obj Y)) 0).hom : tateCohomology Y 0 ⟶ …`, compared with the `H⁰`-level map through `tateH0ToTateZero`: the `tateCohomology` vs `(tateComplex _).homology` head mismatch, resolved only by unfolding Mathlib's `tateCohomologyFunctor`/`tateComplexFunctor`/`HomologicalComplex.homologyFunctor`. Fix upstream: as for `tateH0ToTateZero_comp_tateRes_zero`.",
-  "task": "port-cup-l28-1",
-  "date": "2026-10-03"
+  "note": "Re-verified by task port-debt-cup-functorialtate-1 (2026-10-05): the flag is load-bearing for elaboration (removing it breaks the proof's `rw`/`calc` steps) and seamcheck still reports needs_ours = [] with the same Mathlib-only set; statement-level `tateCohomology` vs `(tateComplex _).homology` head mismatch, not removable by the proof (TechDebt §8). Marker inherited from port-source (per-declaration). seamcheck (.lake/ft-seams-r2.json, task port-cup-l28-1): needs_ours = [], minimised load-bearing set Mathlib-only. First failing ARG is `(tateCohomologyIsoOfCompatiblePair e (Iso.refl ((Rep.resFunctor e.toMonoidHom).obj Y)) 0).hom : tateCohomology Y 0 ⟶ …`, compared with the `H⁰`-level map through `tateH0ToTateZero`: the `tateCohomology` vs `(tateComplex _).homology` head mismatch, resolved only by unfolding Mathlib's `tateCohomologyFunctor`/`tateComplexFunctor`/`HomologicalComplex.homologyFunctor`. Fix upstream: as for `tateH0ToTateZero_comp_tateRes_zero`.",
+  "task": "port-debt-cup-functorialtate-1",
+  "date": "2026-10-05"
  },
  "CFT.Cup.FunctorialTate::backward.isDefEq.respectTransparency=false::tateH0ToTateZero_comp_tateRes_zero": {
   "cause": "upstream",
@@ -7906,9 +7861,9 @@
    "tateComplexFunctor",
    "tateCohomologyFunctor"
   ],
-  "note": "Marker inherited from port-source (per-declaration). seamcheck (.lake/ft-seams-r2.json, task port-cup-l28-1): needs_ours = [], minimised load-bearing set Mathlib-only. First failing ARG is the composite `homologyMap (restrictedRes X H) 0 ≫ (restrictedTateComplexHomologyIso X H 0).hom` of the `hA` restatement of `tateRes X H 0`: a map into `(tateComplex _).homology 0` composed with one out of `tateCohomology _ 0`, which typechecks only after unfolding Mathlib's `tateCohomologyFunctor`/`tateComplexFunctor` (and `groupCohomology.functor` for the `h1` naturality square). Fix upstream: `tateCohomology X n` reducible to `(tateComplex X).homology n` (or a `tateCohomologyFunctor_obj` rfl-simp lemma at `.implicit`).",
-  "task": "port-cup-l28-1",
-  "date": "2026-10-03"
+  "note": "Re-verified by task port-debt-cup-functorialtate-1 (2026-10-05): the flag is load-bearing for elaboration (removing it breaks the proof's `rw`/`calc` steps) and seamcheck still reports needs_ours = [] with the same Mathlib-only set; statement-level `tateCohomology` vs `(tateComplex _).homology` head mismatch, not removable by the proof (TechDebt §8). Marker inherited from port-source (per-declaration). seamcheck (.lake/ft-seams-r2.json, task port-cup-l28-1): needs_ours = [], minimised load-bearing set Mathlib-only. First failing ARG is the composite `homologyMap (restrictedRes X H) 0 ≫ (restrictedTateComplexHomologyIso X H 0).hom` of the `hA` restatement of `tateRes X H 0`: a map into `(tateComplex _).homology 0` composed with one out of `tateCohomology _ 0`, which typechecks only after unfolding Mathlib's `tateCohomologyFunctor`/`tateComplexFunctor` (and `groupCohomology.functor` for the `h1` naturality square). Fix upstream: `tateCohomology X n` reducible to `(tateComplex X).homology n` (or a `tateCohomologyFunctor_obj` rfl-simp lemma at `.implicit`).",
+  "task": "port-debt-cup-functorialtate-1",
+  "date": "2026-10-05"
  },
  "CFT.ProfiniteCup.CompatDeflLayerBothProfinite::backward.isDefEq.respectTransparency.types=false::botFwdCoeff_cochainCup": {
   "cause": "upstream",
@@ -10748,5 +10703,61 @@
   "evidence": "seamcheck .lake/seams.json after removal (2026-10-03): FAIL, declared false, weak_markers [erw], needs [Rep.barResolution, groupHomology, MonoidalCategoryStruct.tensorObj, HomologicalComplex.single], needs_ours []; module and dependent HomologyRestrictionShapiroChainIdentityDegOne build green.",
   "task": "port-debt-profinitecohomology-homologyrestrictionshapirocoeffalignmentdegone-1",
   "date": "2026-10-03"
+ },
+ "CFT.Cup.FunctorialTate::upstream::conjAgreesAt_zero_zero": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.tprod"
+  ],
+  "note": "Relocated, not reduced (task port-debt-cup-functorialtate-1, PORT_STANDARD rule 6): the `set_option … in` marker inherited from port-source is gone and the proof elaborates at the standard transparency, with no proof change needed (the flag was not load-bearing for elaboration); seamcheck: needs_ours = [], but seamcheck's `.implicit` re-check still fails on the STATEMENT: its first failing ARG is `(Rep.resFunctor H.subtype).map φ : res (A ⊗ B) ⟶ res C` used as a pairing on `res A ⊗ res B`, well typed only after unfolding Mathlib's tensor representation `Representation.tprod` (`Rep.res` of a tensor is `res A ⊗ res B` only definitionally). A seam in the statement cannot be removed by the proof (TechDebt §8); no `CFT` constant in the minimised load-bearing set. Upstream cure: a reducible/simp `Rep.res`-of-tensor identification (`Rep.resFunctor` strict monoidal at `.implicit`).",
+  "task": "port-debt-cup-functorialtate-1",
+  "date": "2026-10-05"
+ },
+ "CFT.Cup.FunctorialTate::upstream::corInvariants_invariantsBilin": {
+  "cause": "upstream",
+  "needs": [
+   "LinearMap.ofClass",
+   "Representation.invariants",
+   "Representation.tprod",
+   "Submodule.inclusion",
+   "Submodule.subtype",
+   "LinearMap.codRestrict"
+  ],
+  "note": "Relocated, not reduced (task port-debt-cup-functorialtate-1, PORT_STANDARD rule 6): the `set_option … in` marker inherited from port-source is gone and the proof elaborates at the standard transparency, after the closing `change` to the `phi.hom (… ⊗ₜ …)` form was replaced by `rw [invariantsBilin_apply_coe A B C phi]` (the coercion spelling now matches once the argument is given) and `hrho` by the literal `rw [Rep.tensor_ρ, Representation.tprod_apply, TensorProduct.map_tmul]`; `CFT.Cup.invariantsBilin` left the load-bearing set (seamprobe: needs_ours = []), but seamcheck's `.implicit` re-check still fails on the STATEMENT: its first failing ARG is `(Rep.resFunctor H.subtype).map φ : res (A ⊗ B) ⟶ res C` used as a pairing on `res A ⊗ res B`, well typed only after unfolding Mathlib's tensor representation `Representation.tprod` (`Rep.res` of a tensor is `res A ⊗ res B` only definitionally). A seam in the statement cannot be removed by the proof (TechDebt §8); no `CFT` constant in the minimised load-bearing set. Upstream cure: a reducible/simp `Rep.res`-of-tensor identification (`Rep.resFunctor` strict monoidal at `.implicit`).",
+  "task": "port-debt-cup-functorialtate-1",
+  "date": "2026-10-05"
+ },
+ "CFT.Cup.FunctorialTate::upstream::invariantsCup_comp_h0Conj": {
+  "cause": "upstream",
+  "needs": [
+   "LinearMap.ofClass",
+   "Representation.tprod",
+   "Function.Injective"
+  ],
+  "note": "Relocated, not reduced (task port-debt-cup-functorialtate-1, PORT_STANDARD rule 6): the `set_option … in` marker inherited from port-source is gone and the proof elaborates at the standard transparency, after `invariantsCup_apply`/`invariantsBilin_coe` were given the restricted pairing as explicit arguments (the implicit-argument `rw` did not find the pattern under the default flag); seamcheck: needs_ours = [], but seamcheck's `.implicit` re-check still fails on the STATEMENT: its first failing ARG is `(Rep.resFunctor H.subtype).map φ : res (A ⊗ B) ⟶ res C` used as a pairing on `res A ⊗ res B`, well typed only after unfolding Mathlib's tensor representation `Representation.tprod` (`Rep.res` of a tensor is `res A ⊗ res B` only definitionally). A seam in the statement cannot be removed by the proof (TechDebt §8); no `CFT` constant in the minimised load-bearing set. Upstream cure: a reducible/simp `Rep.res`-of-tensor identification (`Rep.resFunctor` strict monoidal at `.implicit`).",
+  "task": "port-debt-cup-functorialtate-1",
+  "date": "2026-10-05"
+ },
+ "CFT.Cup.FunctorialTate::upstream::invariantsCup_resH0": {
+  "cause": "upstream",
+  "needs": [
+   "LinearMap.ofClass",
+   "Representation.tprod"
+  ],
+  "note": "Relocated, not reduced (task port-debt-cup-functorialtate-1, PORT_STANDARD rule 6): the `set_option … in` marker inherited from port-source is gone and the proof elaborates at the standard transparency, after the `key` have's closing `apply Subtype.ext; rfl` (which unfolded `resInv`/`invariantsBilin`) was replaced by `ModuleCat.hom_comp`/`hom_tensorHom`/`hom_ofHom`/`lift.tmul` rewrites and the new junction `resInv_invariantsBilin_of_agree` (value lemmas `resInv_apply_coe`, `invariantsBilin_apply_coe`; the restricted pairing enters as an arbitrary `ψ` agreeing with `φ` on pure tensors, discharged by the Mathlib-only `fun _ _ => rfl`), and the definition unfolding is `rw [invariantsCup.eq_1 … ((Rep.resFunctor H.subtype).map φ)]` with explicit arguments (`unfold invariantsCup` re-introduced `CFT.Cup.invariantsCup` into the term); seamprobe: needs_ours = [], but seamcheck's `.implicit` re-check still fails on the STATEMENT: its first failing ARG is `(Rep.resFunctor H.subtype).map φ : res (A ⊗ B) ⟶ res C` used as a pairing on `res A ⊗ res B`, well typed only after unfolding Mathlib's tensor representation `Representation.tprod` (`Rep.res` of a tensor is `res A ⊗ res B` only definitionally). A seam in the statement cannot be removed by the proof (TechDebt §8); no `CFT` constant in the minimised load-bearing set. Upstream cure: a reducible/simp `Rep.res`-of-tensor identification (`Rep.resFunctor` strict monoidal at `.implicit`).",
+  "task": "port-debt-cup-functorialtate-1",
+  "date": "2026-10-05"
+ },
+ "CFT.Cup.FunctorialTate::upstream::tateCup_cor_proj_step_left_mpr": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.Exact.gIsCokernel",
+   "CategoryTheory.ShortComplex.opcycles",
+   "HomologicalComplex.homologyFunctor",
+   "inhomogeneousCochains.d"
+  ],
+  "note": "Relocated, not reduced (task port-debt-cup-functorialtate-1, PORT_STANDARD rule 6): the `set_option … in` marker inherited from port-source is gone and the proof elaborates at the standard transparency, with no proof change needed. The row stays NOT-CAPTURED by seamcheck (`.default` recording did not converge, so its recorded set is unminimised and still lists `CFT.Foundations.CompleteResolution.homologyIsoOp`/`CFT.Cup.tateCup`), but the gate's ours-blocked `.default` check (`--uncaptured-ours-check-units 1000000`) is OK: the proof term typechecks with every `CFT` definition opaque, so no `ours` definition is load-bearing; the residual is Mathlib's (the restricted short complex's `X₁`/`X₃` against `Rep.res`-spelled `tateCup` arguments through Mathlib's `Rep.res` of a tensor, `Representation.tprod`). `needs` lists the Mathlib part of the unminimised set.",
+  "task": "port-debt-cup-functorialtate-1",
+  "date": "2026-10-05"
  }
 }

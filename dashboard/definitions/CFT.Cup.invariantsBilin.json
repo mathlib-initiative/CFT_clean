@@ -6,9 +6,14 @@
    "fix": "new rfl `@[simp] invariantsBilin_apply_coe : (invariantsBilin A B C φ a b : C) = φ.hom (a ⊗ₜ b)`; `leftUnitor_tensorHom_invariantTrivialHom` (private, newly checked by the updated seamcheck) no longer runs `dsimp only [invariantTrivialHom]` / `simp only […, invariantsBilin, LinearMap.mk₂_apply, LinearMap.toIntertwiningMap …]` but rewrites with `invariantTrivialHom_hom_apply` and `invariantsBilin_apply_coe`",
    "outcome": "`CFT.Cup.invariantsBilin` and `CFT.Cup.invariantTrivialHom` gone from its needs (residual: Mathlib `TensorProduct.lid`/`Representation.IntertwiningMap.comp`)",
    "evidence": "python3 dashboard/tools/seamcheck.py --repo . --cache none CFT.Cup.CochainDescent (.lake/seams7.json): before (.lake/seams5.json) HIDDEN with needs [CFT.Cup.invariantsBilin, CFT.Cup.invariantTrivialHom]; after, Mathlib-only"
+  },
+  {
+   "fix": "junction lemma `CFT.Cup.resInv_invariantsBilin_of_agree` (private, CFT/Cup/FunctorialTate.lean): `resInv C H (invariantsBilin A B C φ a b) = invariantsBilin (res A) (res B) (res C) ψ (resInv A H a) (resInv B H b)` for any `ψ` agreeing with `φ` on pure tensors, proved by `Subtype.ext` + `rw` with `resInv_apply_coe`/`invariantsBilin_apply_coe`; `invariantsCup_resH0`'s `key` now closes with ModuleCat `hom_comp`/`hom_tensorHom`/`hom_ofHom`/`lift.tmul` rewrites and `exact resInv_invariantsBilin_of_agree … _ (fun _ _ => rfl) a b` instead of `apply Subtype.ext; rfl`; in `corInvariants_invariantsBilin` the closing `change` became `rw [invariantsBilin_apply_coe A B C phi]` (explicit arguments make the coercion spelling match)",
+   "outcome": "both theorems' `respectTransparency` markers are gone; `CFT.Foundations.resInv`/`CFT.Cup.invariantsBilin` left both load-bearing sets; residual is the statements' Mathlib-only `Rep.res`-of-tensor seam (annotated `CFT.Cup.FunctorialTate::upstream::invariantsCup_resH0` / `::corInvariants_invariantsBilin`)",
+   "evidence": "python3 scripts/seamprobe.py CFT.Cup.FunctorialTate invariantsCup_resH0 resInv_invariantsBilin_of_agree corInvariants_invariantsBilin: invariantsCup_resH0 FAIL needs [LinearMap.ofClass, Representation.tprod] needs_ours []; corInvariants_invariantsBilin FAIL needs Mathlib-only, needs_ours []; resInv_invariantsBilin_of_agree OK"
   }
  ],
  "reason": "`LinearMap.mk₂` of a subtype-valued map with an invariance proof, not a wrapper; the value lemma is the interface.",
- "task": "port-cup-l08-1",
- "date": "2026-09-30"
+ "task": "port-debt-cup-functorialtate-1",
+ "date": "2026-10-05"
 }

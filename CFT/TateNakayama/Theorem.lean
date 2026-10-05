@@ -401,8 +401,9 @@ theorem splitDelta1_one_eq_augCocycle_class (H : Subgroup G) [Finite ↥H] :
   -- Length (~85 lines): necessary.  The general steps are already lemmas (Mathlib's `δ₀_apply`,
   -- the seam `cokernelπ_comp_tateδ_zero`); what remains is the instance-specific lift
   -- `1̄ ↦ single 1 1` and the cochain identification.  The `⊤`/`G` twin
-  -- `splitDelta1_one_eq_augCocycle_class_top` repeats the computation for the unrestricted SES: deriving it from this one would go through
-  -- `tateCohomologyResTopIso`, which costs more than the duplicated arithmetic.  Not circular.
+  -- `splitDelta1_one_eq_augCocycle_class_top` repeats the computation for the unrestricted
+  -- SES: deriving it from this one would go through `tateCohomologyResTopIso`, which costs
+  -- more than the duplicated arithmetic.  Not circular.
   -- Notation for the `H`-restricted SES `eq:tn-ses1` `0 → I_G → ℤ[G] → ℤ → 0`.
   have hS : (restrictedShortComplex (splittingSes1 (G := G)) H).ShortExact :=
     (Rep.shortExact_res H.subtype).2 (splittingSes1_shortExact (G := G))

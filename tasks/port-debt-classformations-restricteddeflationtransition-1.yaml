@@ -1,0 +1,89 @@
+schema_version: '1'
+id: port-debt-classformations-restricteddeflationtransition-1
+title: 'Debt reduction: CFT.ClassFormations.RestrictedDeflationTransition — 3 set_option, 7 erw: API lemmas at modHZero/resFunctor
+  seams, else upstream'
+status: open
+priority: default
+depends_on: []
+summary: 'Landed module RestrictedDeflationTransition.lean carries 3 scoped core set_option flags (1 backward.isDefEq.respectTransparency,
+  2 .types) and 7 erw sites (3 object-boundary rewrites in restrictedDeflationTateNegOne_comp_modifiedHomologyZeroToHomologyZero
+  + two closing erw [Category.comp_id, Category.comp_id] blocks), with 11 change tactics as soft debt. Hidden ours is already
+  0 (every CFT wrapper on these paths is tagged implicit_reducible with a verdict), so each remaining site is load-bearing:
+  the clash is Mathlib''s groupHomology.functor / tateCohomologyFunctor / Rep.resFunctor-liftHomOfSurj object spellings against
+  the CFT modifiedHomologyZero / resFunctor spellings. The task has NO annotations today. Honest reduction means a restated
+  source lemma or @[simp] junction lemma at the goal''s spelling used by plain rw, else an upstream/construction annotation
+  naming the Mathlib declaration — never a change/show bridge, flag swap, or def-level marker. Four groups, ordered by yield.'
+description: |
+  # Debt reduction — `CFT.ClassFormations.RestrictedDeflationTransition`
+
+  **Module:** `CFT/ClassFormations/RestrictedDeflationTransition.lean` (3316 lines, landed; read it through git: `git -C /home/edison/workspace/CFT_clean show port/cft:CFT/ClassFormations/RestrictedDeflationTransition.lean`).
+  **Task id:** `port-debt-classformations-restricteddeflationtransition-1`.
+
+  ## Counts before
+  - scoped **core `set_option … in`**: **3** — all `backward.isDefEq.respectTransparency` (1 plain at L372, 2 `.types` at L1494/L1508). No `maxHeartbeats`/`maxRecDepth`, no `linter.*`.
+  - **`erw`**: **7** sites (dashboard counts each lemma in `erw [a, b]`): L278, L281, L284 (one lemma each) + `erw [Category.comp_id, Category.comp_id]` at L864 (2) and L2753 (2).
+  - **`change`**: **11** (soft debt — must NOT rise): L236, L429, L930, L1110, L1193, L1584, L1588, L1662, L1686, L1996, L2897.
+
+  ## State of the ledger for this module
+  - **Hidden `ours` is already 0.** Every CFT wrapper on these proof paths is `@[implicit_reducible]` or `api-lemma` with a verdict: `restrictedDeflationHomologyLE`, `restrictedInfTransCoeffIso`, `restrictedInfTransCoeffLinearEquiv`, `restrictedCoeffNormKer` (port-classformations-l09-1/l10-1-1), `restrictedCoeffNormLE` (api-lemma, l22-1), `subrepUDf`/`subrepUDg` (tagged, l10-1-1), `tateCohomologyIsoOfCompatiblePair` (Foundations, tagged), `modifiedHomologyZeroToHomologyZero` (tagged). So **every remaining site is load-bearing**: a plain Mathlib `def` (or a Mathlib functor-object spelling) separates two spellings of one object. This is proof/definition work under PORT_STANDARD §3's per-definition budget (≤ 25 tool calls per definition), **not a sweep** — the §C6/§C19 mechanical sweeps already removed every flag the compiler did not insist on.
+  - **This module has NO annotations today** (checked `dashboard/annotations.json` on `port/cft`). So even sites that cannot be removed must each end the task with a recorded reason.
+
+  ## Edison's principle (2026-10-03)
+  Porting is the priority; idle agents reduce `set_option`/`erw` debt on landed modules, and **reduction is NOT hide the debt** — a site counts as reduced only when the line is gone AND the proof is honest at standard transparency.
+
+  ## The no-hiding test (a change is rejected if it does any of these)
+  - Replaces a flag/`erw` with a `change`/`show`-only bridge — the dashboard counts `change` as soft debt and that number (11) must **not** rise.
+  - Swaps `erw`↔flag, or `.types`↔plain flag.
+  - Moves a marker onto a definition (def-level markers are §P3 debt), or `simp`/`unfold`s one of our own `def`s so seamcheck reports a hidden `ours` seam.
+  - Uses a file-level option, a `sorry`, or any statement/hypothesis change (`port_gate_check.py sigdiff port/cft` on the module must stay `rule 5 OK`).
+
+  ## Inventory
+
+  | Line | Declaration | Kind | Why the proof needs it | Honest approach | Hiding risk |
+  |---|---|---|---|---|---|
+  | 372 | `restrictedDeflationHomologyLE_self_transport` | `respectTransparency` | `rw [← groupHomology.map_comp, ← groupHomology.map_comp]` fuses coinflation + restricted-coeff-norm functoriality + transport after `restrictedDeflationHomologyLE`/`coinflationHomology_eq`/`groupHomology.functor_map` unfold; intermediate objects are the coinvariants-functor spelling vs `groupHomology.functor`, defeq only after unfolding Mathlib. Same as `GeneralDegreeNormKernelDescent::…::layerUniversalNormsTransitionHomology_toNormImage_vanish` (annotated upstream, `.types` variant). | Absorber-test which step needs it (vs the `change` at 429). Mathlib `map_comp`/`functor_map` at the coinvariants spelling, or a `@[simp]` junction lemma identifying the objects at reducible transparency; else `upstream` naming `groupHomology.functor`/`Rep.quotientToCoinvariantsFunctor`. | flag→`change` swap; def marker; file-level. |
+  | 1494 | `CompatibleRestrictedSES'.subrepUDf_resFunctor_map` | `respectTransparency.types` | `simp only [subrepUDf, Rep.liftHomOfSurj_toLinearMap]` — the lifted-hom linear-map type over `Rep.resFunctor e.symm` is type-correct only at default transparency (`Rep.resFunctor`/`liftHomOfSurj` carrier). `subrepUDf` is already tagged. | One API restatement (`Rep.resFunctor`-of-`liftHomOfSurj` naturality / `_resMap_toLinearMap`) → plain `rw`/`simp`; else `upstream` naming `Rep.resFunctor`/`Rep.liftHomOfSurj`. | flag→`change`; further def marker (would surface hidden ours). |
+  | 1508 | `CompatibleRestrictedSES'.subrepUDg_resFunctor_map` | `respectTransparency.types` | Identical to L1494 for `subrepUDg`. | Shared with L1494 — one fix clears both. | Same as L1494. |
+  | 278 | `restrictedDeflationTateNegOne_comp_modifiedHomologyZeroToHomologyZero` | `erw` | `erw [← reassoc_of% tateCohomologyIsoOfCompatiblePair_negOne_conj …]` — source lemma typed at `(tateCohomologyFunctor/homologyFunctor).obj`, goal carries `modifiedHomologyZero`/`ModuleCat.ofHom`; `reassoc_of%` over a ModuleCat composite forces default `kabstract`. sweep 2026-10-01: no demotion. | Restate the source lemma at the `modifiedHomologyZero` spelling, or a `@[simp]` junction lemma at the `modifiedHomologyZeroToHomologyZero` junction, plain `rw`, no new `change`; else `upstream` (`tateCohomologyFunctor`/`HomologicalComplex.homologyFunctor`). | erw→`change`/`show`; erw↔flag. |
+  | 281 | same | `erw` | `tateCohomologyIsoOfCompatiblePair_negOne_comp_modifiedHomologyZeroToHomologyZero` — same object boundary. | Grouped with 278/284. | Same. |
+  | 284 | same | `erw` | `reassoc_of% modifiedHomologyZeroToHomologyZero_comp_restrictedDeflationHomologyLE` — same boundary. | Grouped with 278/281. | Same. |
+  | 864 | `inclusion_naturality_negOne` | `erw` (×2) | `erw [Category.comp_id, Category.comp_id]` — residual `X ≫ 𝟙 _` whose identity object is the `modifiedHomologyZero` wrapper spelling (next step `dsimp only [modifiedHomologyZero]`). §10: mismatch baked in earlier in an implicit `𝟙 _`. | Pin `𝟙 (modifiedHomologyZero …)` in the preceding `Iso.hom_inv_id`/`have`, then plain `rw [Category.comp_id, Category.comp_id]`; else `upstream`/`construction`. | change-only bridge; flag swap. |
+  | 2753 | `restrictedDeflationTransition_naturality_hom_negOne` | `erw` (×2) | Same shape/mechanism as L864. | Grouped with L864. | Same. |
+
+  ## Grouped plan (ordered by expected yield)
+  1. **Group D (L864, L2753 — 4 erw sites):** pin the `𝟙` object spelling, §10 recipe; highest count, one recipe twice.
+  2. **Group B (L1494, L1508 — 2 `.types`):** one shared `Rep.resFunctor`/`liftHomOfSurj` API restatement; defs already tagged, clean route likely.
+  3. **Group C (L278, L281, L284 — 3 erw):** restate the three source lemmas / `@[simp]` junction at the `modifiedHomologyZero` spelling; likely upstream.
+  4. **Group A (L372 — 1 flag):** `map_comp` fusion; most likely genuinely upstream (precedent in `GeneralDegreeNormKernelDescent`).
+
+  ## Procedure
+  1. Read **TechDebt Part I §8** (defeq & transparency; the `@[implicit_reducible]` method and the §C18 absorber test), **§10** (`erw` removal recipe + `sweep_erw.py`), **§13** (proof golf), and **§9** (`set_option … in` placement traps) on `port/cft`. Re-read **§F40** (this policy).
+  2. Work **group by group** in the order above. For each group make the honest edit (restated/`_apply` lemma at the goal's spelling, `@[simp]` junction lemma, or an existing Mathlib API), never a new `change`/`show`.
+  3. After each group:
+     - `lake build CFT.ClassFormations.RestrictedDeflationTransition`
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.RestrictedDeflationTransition`, and read the **hidden** (`ours` must stay 0) and **declared** sections (declared count should drop by the markers you removed).
+     - For any definition you tag or give an API lemma, write **one** `dashboard/definitions/<Def>.json` verdict file with `task: port-debt-classformations-restricteddeflationtransition-1` and the before/after seamcheck evidence.
+  4. `dashboard/tools/sweep_erw.py run --files CFT/ClassFormations/RestrictedDeflationTransition.lean` is allowed **only AFTER** you have added the tags/API lemmas, to demote the `erw` those freed (the comments at L276/L863/L2752 record the 2026-10-01 run that found no demotion on the *un-tagged* tree). Before applying any verdict inside a flagged declaration, re-run the §C18 absorber test (the compile-only sweep can be fooled by an ambient flag).
+  5. For every site that must stay: add an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions all have verdicts, to `dashboard/annotations.json` under the key `CFT.ClassFormations.RestrictedDeflationTransition::<flag-or-erw>::<decl>`. Cite the `GeneralDegreeNormKernelDescent` precedent for Group A and the `tateCohomologyFunctor`/`homology` upstream family for Group C. This module starts with zero annotations; closing that gap is part of the task even where nothing is removed.
+
+  ## Exit criteria
+  - Module **green** (`lake build` clean, warning-free); `port_gate_check.py` **GATE PASS**.
+  - seamcheck **hidden `ours` = 0**; **`set_option` and `erw` counts strictly lower**, OR every remaining site annotated with a cause the ledger can hold.
+  - `change` count **≤ 11** (not higher).
+  - `port_gate_check.py sigdiff port/cft` on the module prints **`rule 5 OK`**.
+  - `notes:` records before/after `set_option`/`erw`/`change` counts, seamcheck before/after (hidden 0 both; declared delta), GATE PASS, and a **per-site outcome table** (removed / annotated-upstream / annotated-construction, with the Mathlib decl or verdict cited).
+  - A **Lessons:** block of 1–5 bullets.
+
+  ## If a session runs out
+  Commit the green, honestly-reduced work (branch off `port/cft`; commit trailer `Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>`). Leave the task status **open**, and write `notes:` with: which groups landed, current `set_option`/`erw`/`change` counts, the seamcheck result, and the next group to attempt. Never leave the module red or with a raised `change` count.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/RestrictedDeflationTransition.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 7, "change": 11, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.

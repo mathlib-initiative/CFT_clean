@@ -384,6 +384,12 @@ theorem forgetContinuousResToApex_eq_colimit_ι (hA : IsDiscrete A)
                     ((layerHom (U : Subgroup G) V.obj.unop).range) n).hom
                 ((contLayerIso A V.obj n).hom
                   y))) := by
+  -- Length (≈60 lines, a third comments): necessary — joint surjectivity, the refinement of the
+  -- representative to a layer `≤ U` (cocone compatibility), then the four-step bridge chain
+  -- (`forget_continuousRes_finiteLayerCocone_ι`, transport, cocone leg, apex inverse) and the
+  -- cofinality `ι_colimitIso_inv`. The bridge chain is shared with
+  -- `uSideLayerColimitIso_inv_forget_continuousRes_eq` but at a different layer; no further lemma
+  -- is reused elsewhere. Strategy direct, not circular.
   -- Joint surjectivity: a `G`-side representative of `x` at some layer `op W₀`.
   obtain ⟨⟨W₀⟩, y₀, hy₀⟩ := Concrete.isColimit_exists_rep _
     (isColimit_forget_finiteLayerCocone A hA n).some x
@@ -626,6 +632,138 @@ theorem res_comp_eqToHom_grpCohRes {W : Type u} [Group W] (B : Rep.{u, u, u} k W
       = CFT.Foundations.res B S' m := by
   subst h; simp
 
+omit [TopologicalSpace k] [DiscreteTopology k] [IsTopologicalGroup G] [CompactSpace G]
+  [TotallyDisconnectedSpace G] in
+/-- **Restriction over `U/(U∩V) ↪ G/V` is `res` followed by the layer transport**: the
+abstract group pullback along `restrictionQuotientMap ↑U V` factors as the restriction to the
+image `(layerHom ↑U V).range` followed by `layerTransportMap` (both one `groupCohomology.map`;
+the group homs agree on representatives, the coefficient maps are the identity of `A`). -/
+-- blueprint.tex foundations:inf-res / profinite-cohom:colim (layer res = res ≫ transport)
+theorem layerRes_eq_res_comp_layerTransportMap (V : LayerInfResIndexCat U) :
+    haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+    groupCohomology.map (restrictionQuotientMap (↑U : Subgroup G) V.obj.unop)
+        fixedInclRes n
+      = CFT.Foundations.res (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
+            ((layerHom (↑U : Subgroup G) V.obj.unop).range) n
+        ≫ layerTransportMap A (↑U : Subgroup G) V.obj.unop n := by
+  have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+  rw [CFT.Foundations.res, layerTransportMap, ← groupCohomology.map_comp]
+  refine groupCohomology.map_congr ?_ ?_ n
+  · ext x
+    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, Subgroup.coe_subtype]
+    rfl
+  · rfl
+
+/-- **Residual res-comparison intertwining** (extracted from
+`layerInfResColimSquareRight_layer`): through the layer identification `contLayerIso`, the
+continuous finite-layer restriction `continuousLayerRes` is the finite-layer restriction
+`layerInfResRes` re-indexed through `layerInfResRightUSideIso` /
+`uSideLayerInvariantsToDiagram`, followed by the layer transport `layerTransportNatTrans`.
+A purely finite-layer statement: no `continuousInf`, `continuousRes` or colimit. -/
+-- blueprint.tex foundations:inf-res / profinite-cohom:colim (per-layer res comparison)
+theorem contLayerIso_inv_comp_forget_continuousLayerRes (V : LayerInfResIndexCat U) :
+    (contLayerIso A V.obj n).inv ≫
+        (forgetTopModuleCat k).map
+          (continuousLayerRes A (U : Subgroup G) n V.obj.unop)
+      = (layerInfResRes A n U).app V ≫
+          (layerInfResRightUSideIso A U n).hom.app V ≫
+            (uSideLayerInvariantsToDiagram A U n).app V ≫
+              (layerTransportNatTrans A (U : Subgroup G)
+                (OpenNormalSubgroup.isClosed_coe U) n).app
+                ((layerInfResIndex U).ι.obj V) := by
+  -- Length (≈85 lines, mostly the explicit forms `e1`–`e4`/`hres` of the four layer maps):
+  -- necessary — after the conjugate form `forget_continuousLayerRes_eq_conj` cancels the
+  -- `contLayerIso`, the residual is a finite res/transport square whose legs must be spelled out
+  -- to cancel the `finiteGroupCohomologyIso` pairs. The group-map core is extracted
+  -- (`layerRes_eq_res_comp_layerTransportMap`); `e1`–`e3` are the definitional values of
+  -- `layerInfResRes` / `layerInfResRightUSideIso` / `uSideLayerInvariantsToDiagram` (API lemmas for
+  -- those defs would remove them — recorded in the task notes). Not circular.
+  -- Unfold the continuous finite-layer restriction into its conjugate form
+  -- (`forget_continuousLayerRes_eq_conj`: the two relabelling isos
+  -- `relInvariantsDiscreteModelIso`, `finiteGroupCohomologyIso`, the discrete `layerRes`);
+  -- the leading relabelling + `finiteGroupCohomologyIso` is `contLayerIso.hom`, which
+  -- cancels the `contLayerIso.inv`, leaving a purely DISCRETE res/transport square.
+  have hVN' : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+  have hd1 : DiscreteTopology (G ⧸ (V.obj.unop : Subgroup G)) :=
+    QuotientGroup.discreteTopology_iff.mpr V.obj.unop.toOpenSubgroup.isOpen'
+  have hcl : (contLayerIso A V.obj n).hom
+      = (forgetTopModuleCat k).map ((ContinuousCohomology.functor k
+            (G ⧸ (V.obj.unop : Subgroup G)) n).map
+          (relInvariantsDiscreteModelIso A (V.obj.unop : Subgroup G)).hom)
+        ≫ (finiteGroupCohomologyIso
+            (Rep.quotientToInvariants A (V.obj.unop : Subgroup G)) n).hom := by
+    rw [contLayerIso, Iso.trans_hom, Functor.mapIso_hom, Functor.mapIso_hom]
+  rw [forget_continuousLayerRes_eq_conj, ← Category.assoc ((forgetTopModuleCat k).map _),
+    ← hcl, Iso.inv_hom_id_assoc]
+  have := layerHom_range_normal U V.obj.unop
+  -- Compute the four RHS factors in explicit form.
+  have e1 : (layerInfResRes A n U).app V
+      = ModuleCat.ofHom (CFT.Foundations.resToInvariantsHigher
+          (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
+          (layerImgQuot U (V.obj.unop : Subgroup G)) n) := rfl
+  have e2 : (layerInfResRightUSideIso A U n).hom.app V
+      = eqToHom (conjQuotInvariantsObj_of_eq (Rep.quotientToInvariants A (V.obj.unop :
+          Subgroup G))
+          (layerHom_range_eq_layerImgQuot U V.obj.unop).symm n) := rfl
+  have e3 : (uSideLayerInvariantsToDiagram A U n).app V
+      = ModuleCat.ofHom (CFT.Foundations.conjQuotientRepresentation
+            (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
+            ((layerHom (↑U : Subgroup G) V.obj.unop).range) n).invariants.subtype
+        ≫ (finiteGroupCohomologyIso
+            (Rep.res ((layerHom (↑U : Subgroup G) V.obj.unop).range).subtype
+              (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))) n).inv := rfl
+  have e4 : (layerTransportNatTrans A (U : Subgroup G)
+            (OpenNormalSubgroup.isClosed_coe U) n).app
+            ((layerInfResIndex U).ι.obj V)
+      = (finiteGroupCohomologyIso
+            (Rep.res ((layerHom (↑U : Subgroup G) V.obj.unop).range).subtype
+              (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))) n).hom
+        ≫ layerTransportMap A (↑U : Subgroup G) V.obj.unop n
+        ≫ (finiteGroupCohomologyIso
+            (Rep.quotientToInvariants (Rep.res (↑U : Subgroup G).subtype A)
+              ((V.obj.unop : Subgroup G).subgroupOf (↑U : Subgroup G))) n).inv
+        ≫ (forgetTopModuleCat k).map
+            ((ContinuousCohomology.functor k (↥(U : Subgroup G) ⧸
+                (V.obj.unop : Subgroup G).subgroupOf (U : Subgroup G)) n).map
+              (relInvariantsDiscreteModelIso (Rep.res (U : Subgroup G).subtype A)
+                ((V.obj.unop : Subgroup G).subgroupOf (U : Subgroup G))).inv) := by
+    rw [layerTransportNatTrans_app, continuousLayerTransportMap, hSideCoeffIso,
+      Iso.symm_hom, Functor.mapIso_inv, Functor.mapIso_inv]
+    simp only [Category.assoc]
+    rfl
+  rw [e1, e2, e3, e4]
+  -- `resToInvariantsHigher` corestriction, transported and re-included, is `res`.
+  have hres :
+      ModuleCat.ofHom (CFT.Foundations.resToInvariantsHigher
+            (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
+            (layerImgQuot U (V.obj.unop : Subgroup G)) n)
+        ≫ eqToHom (conjQuotInvariantsObj_of_eq (Rep.quotientToInvariants A (V.obj.unop :
+            Subgroup G))
+            (layerHom_range_eq_layerImgQuot U V.obj.unop).symm n)
+        ≫ ModuleCat.ofHom (CFT.Foundations.conjQuotientRepresentation
+              (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
+              ((layerHom (↑U : Subgroup G) V.obj.unop).range) n).invariants.subtype
+      = CFT.Foundations.res (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
+            (layerImgQuot U (V.obj.unop : Subgroup G)) n
+        ≫ eqToHom (grpCohRes_of_eq (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
+            (layerHom_range_eq_layerImgQuot U V.obj.unop).symm n) := by
+    apply ModuleCat.hom_ext
+    refine LinearMap.ext fun x => ?_
+    simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom]
+    exact eqToHom_conjQuotInvariants_val (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
+      (layerHom_range_eq_layerImgQuot U V.obj.unop).symm n
+      (CFT.Foundations.resToInvariantsHigher (Rep.quotientToInvariants A (V.obj.unop :
+          Subgroup G))
+        (layerImgQuot U (V.obj.unop : Subgroup G)) n x)
+  have hmain := layerRes_eq_res_comp_layerTransportMap A n U V
+  rw [layerRes]
+  simp only [Category.assoc]
+  rw [Iso.inv_hom_id_assoc, reassoc_of% hres,
+    reassoc_of% (res_comp_eqToHom_grpCohRes (Rep.quotientToInvariants A (V.obj.unop : Subgroup
+        G))
+      (layerHom_range_eq_layerImgQuot U V.obj.unop).symm n),
+    reassoc_of% hmain]
+
 /-- **Per-layer core identity for the right compatibility square.** With the
 middle-term colimit-leg computed (`colimit.ι (layerInfResMid) V ≫
 (layerInfResMidColimIso).hom = contLayerIso⁻¹ ≫ (forget)(continuousInf))` and
@@ -645,6 +783,10 @@ theorem layerInfResColimSquareRight_layer (hA : IsDiscrete A) (V : LayerInfResIn
           (layerInfResRightUSideIso A U n).hom.app V ≫
             (uSideLayerInvariantsToDiagram A U n).app V ≫
               colimit.ι (uSideColimDiagram A U n) V := by
+  -- Length (≈80 lines, half comments): necessary — strip the apex iso (`hWinv`), compute the
+  -- `↥U`-side cocone leg (`hleg`), the inf-then-res square (`hsq`), then the extracted residual
+  -- `contLayerIso_inv_comp_forget_continuousLayerRes`. Nothing further to extract; strategy
+  -- direct, not circular.
   have hUN : (U : Subgroup G).Normal := U.isNormal'
   have hVN : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   have hle : (V.obj.unop : Subgroup G) ≤ (U : Subgroup G) := V.property
@@ -720,115 +862,7 @@ theorem layerInfResColimSquareRight_layer (hA : IsDiscrete A) (V : LayerInfResIn
     -- against the continuous finite-layer restriction `continuousLayerRes`.  This
     -- residual carries no `continuousInf`/`continuousRes`/colimit, so it is a
     -- strictly smaller obligation; deferred to the child proof task.
-    have helper :
-        (contLayerIso A V.obj n).inv ≫
-            (forgetTopModuleCat k).map
-              (continuousLayerRes A (U : Subgroup G) n V.obj.unop)
-          = (layerInfResRes A n U).app V ≫
-              (layerInfResRightUSideIso A U n).hom.app V ≫
-                (uSideLayerInvariantsToDiagram A U n).app V ≫
-                  (layerTransportNatTrans A (U : Subgroup G)
-                    (OpenNormalSubgroup.isClosed_coe U) n).app
-                    ((layerInfResIndex U).ι.obj V) := by
-      -- Unfold the continuous finite-layer restriction into its conjugate form
-      -- (`forget_continuousLayerRes_eq_conj`: the two relabelling isos
-      -- `relInvariantsDiscreteModelIso`, `finiteGroupCohomologyIso`, the discrete `layerRes`);
-      -- the leading relabelling + `finiteGroupCohomologyIso` is `contLayerIso.hom`, which
-      -- cancels the `contLayerIso.inv`, leaving a purely DISCRETE res/transport square.
-      have hVN' : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
-      have hd1 : DiscreteTopology (G ⧸ (V.obj.unop : Subgroup G)) :=
-        QuotientGroup.discreteTopology_iff.mpr V.obj.unop.toOpenSubgroup.isOpen'
-      have hcl : (contLayerIso A V.obj n).hom
-          = (forgetTopModuleCat k).map ((ContinuousCohomology.functor k
-                (G ⧸ (V.obj.unop : Subgroup G)) n).map
-              (relInvariantsDiscreteModelIso A (V.obj.unop : Subgroup G)).hom)
-            ≫ (finiteGroupCohomologyIso
-                (Rep.quotientToInvariants A (V.obj.unop : Subgroup G)) n).hom := by
-        rw [contLayerIso, Iso.trans_hom, Functor.mapIso_hom, Functor.mapIso_hom]
-      rw [forget_continuousLayerRes_eq_conj, ← Category.assoc ((forgetTopModuleCat k).map _),
-        ← hcl, Iso.inv_hom_id_assoc]
-      have := layerHom_range_normal U V.obj.unop
-      -- Compute the four RHS factors in explicit form.
-      have e1 : (layerInfResRes A n U).app V
-          = ModuleCat.ofHom (CFT.Foundations.resToInvariantsHigher
-              (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
-              (layerImgQuot U (V.obj.unop : Subgroup G)) n) := rfl
-      have e2 : (layerInfResRightUSideIso A U n).hom.app V
-          = eqToHom (conjQuotInvariantsObj_of_eq (Rep.quotientToInvariants A (V.obj.unop :
-              Subgroup G))
-              (layerHom_range_eq_layerImgQuot U V.obj.unop).symm n) := rfl
-      have e3 : (uSideLayerInvariantsToDiagram A U n).app V
-          = ModuleCat.ofHom (CFT.Foundations.conjQuotientRepresentation
-                (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
-                ((layerHom (↑U : Subgroup G) V.obj.unop).range) n).invariants.subtype
-            ≫ (finiteGroupCohomologyIso
-                (Rep.res ((layerHom (↑U : Subgroup G) V.obj.unop).range).subtype
-                  (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))) n).inv := rfl
-      have e4 : (layerTransportNatTrans A (U : Subgroup G)
-                (OpenNormalSubgroup.isClosed_coe U) n).app
-                ((layerInfResIndex U).ι.obj V)
-          = (finiteGroupCohomologyIso
-                (Rep.res ((layerHom (↑U : Subgroup G) V.obj.unop).range).subtype
-                  (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))) n).hom
-            ≫ layerTransportMap A (↑U : Subgroup G) V.obj.unop n
-            ≫ (finiteGroupCohomologyIso
-                (Rep.quotientToInvariants (Rep.res (↑U : Subgroup G).subtype A)
-                  ((V.obj.unop : Subgroup G).subgroupOf (↑U : Subgroup G))) n).inv
-            ≫ (forgetTopModuleCat k).map
-                ((ContinuousCohomology.functor k (↥(U : Subgroup G) ⧸
-                    (V.obj.unop : Subgroup G).subgroupOf (U : Subgroup G)) n).map
-                  (relInvariantsDiscreteModelIso (Rep.res (U : Subgroup G).subtype A)
-                    ((V.obj.unop : Subgroup G).subgroupOf (U : Subgroup G))).inv) := by
-        rw [layerTransportNatTrans_app, continuousLayerTransportMap, hSideCoeffIso,
-          Iso.symm_hom, Functor.mapIso_inv, Functor.mapIso_inv]
-        simp only [Category.assoc]
-        rfl
-      rw [e1, e2, e3, e4]
-      -- `resToInvariantsHigher` corestriction, transported and re-included, is `res`.
-      have hres :
-          ModuleCat.ofHom (CFT.Foundations.resToInvariantsHigher
-                (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
-                (layerImgQuot U (V.obj.unop : Subgroup G)) n)
-            ≫ eqToHom (conjQuotInvariantsObj_of_eq (Rep.quotientToInvariants A (V.obj.unop :
-                Subgroup G))
-                (layerHom_range_eq_layerImgQuot U V.obj.unop).symm n)
-            ≫ ModuleCat.ofHom (CFT.Foundations.conjQuotientRepresentation
-                  (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
-                  ((layerHom (↑U : Subgroup G) V.obj.unop).range) n).invariants.subtype
-          = CFT.Foundations.res (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
-                (layerImgQuot U (V.obj.unop : Subgroup G)) n
-            ≫ eqToHom (grpCohRes_of_eq (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
-                (layerHom_range_eq_layerImgQuot U V.obj.unop).symm n) := by
-        apply ModuleCat.hom_ext
-        refine LinearMap.ext fun x => ?_
-        simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom]
-        exact eqToHom_conjQuotInvariants_val (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
-          (layerHom_range_eq_layerImgQuot U V.obj.unop).symm n
-          (CFT.Foundations.resToInvariantsHigher (Rep.quotientToInvariants A (V.obj.unop :
-              Subgroup G))
-            (layerImgQuot U (V.obj.unop : Subgroup G)) n x)
-      -- The purely group-map identity: restriction over `H/(H∩V) ↪ G/V` factors
-      -- as `res` over `HV/V` followed by the layer transport.
-      have hmain :
-          groupCohomology.map (restrictionQuotientMap (↑U : Subgroup G) V.obj.unop)
-              fixedInclRes n
-            = CFT.Foundations.res (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
-                  ((layerHom (↑U : Subgroup G) V.obj.unop).range) n
-              ≫ layerTransportMap A (↑U : Subgroup G) V.obj.unop n := by
-        rw [CFT.Foundations.res, layerTransportMap, ← groupCohomology.map_comp]
-        refine groupCohomology.map_congr ?_ ?_ n
-        · ext x
-          simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
-            Subgroup.coe_subtype]
-          rfl
-        · rfl
-      rw [layerRes]
-      simp only [Category.assoc]
-      rw [Iso.inv_hom_id_assoc, reassoc_of% hres,
-        reassoc_of% (res_comp_eqToHom_grpCohRes (Rep.quotientToInvariants A (V.obj.unop : Subgroup
-            G))
-          (layerHom_range_eq_layerImgQuot U V.obj.unop).symm n),
-        reassoc_of% hmain]
+    have helper := contLayerIso_inv_comp_forget_continuousLayerRes A n U V
     rw [hleg, Category.assoc, ← Functor.map_comp, hsq, Functor.map_comp,
       reassoc_of% helper]
   rw [← hWinv]
@@ -1210,13 +1244,6 @@ theorem isIso_continuousInfResShiftStepRightDelta (m : ℕ) (hm : 1 ≤ m) (hA :
     IsIso (continuousInfResShiftStepRightDelta A U m hA) :=
   isIso_δ_res_contShiftUp A (U : Subgroup G) hA (OpenNormalSubgroup.isClosed_coe U) m hm
 
--- Budget note: the two `uSideLayerInfResColimIso` colimit-apex identifications and
--- the forgotten↔continuous `forgottenContCohomologyObjIso` bridges are all folded
--- `noncomputable def`s, but the outer `≪≫` composition still forces one `whnf` of
--- the (large) `colimit (uSideColimDiagram …)` and `continuousCohomology` object
--- types against the composite. This is genuine defeq cost (not a loop: it passes
--- unchanged at 400k and 800k, but exceeds the 200k default). No transport-API
--- seam covers the colimit-apex ↔ continuous-cohomology junction here.
 /-- **Apex-level right δ-iso** of the continuous inf-res dimension-shift step:
 the layer-colimit apices are identified
 `colimit (uSideColimDiagram (contShiftUp A) U m) ≅ colimit (uSideColimDiagram A U (m+1))`.
@@ -1287,6 +1314,10 @@ theorem continuousInfResShiftStepRightApexIso_equivariant (m : ℕ) (hm : 1 ≤ 
           (uSideColimConjRepresentation (contShiftUp.{u, u} A) U m q x)
         = uSideColimConjRepresentation A U (m + 1) q
             ((continuousInfResShiftStepRightApexIso A U m hm hA).toLinearEquiv x) := by
+  -- Length (≈55 lines, a third comments): necessary — the morphism-level equivariance is a
+  -- seven-step `calc` pasting the two apex bridges and the δ-naturality, then the descent to
+  -- elements. A general "conjugate by an iso intertwines" lemma would shorten the `calc`, but
+  -- it is used once; strategy direct, not circular.
   -- Assemble from the two prerequisites: the apex bridge (`…-5-3-1-1`) at degrees
   -- `m` (for `contShiftUp A`) and `m+1` (for `A`), and the δ-naturality of the
   -- coefficient connecting iso (`…-5-3-1-2`).  `continuousInfResShiftStepRightApexIso`

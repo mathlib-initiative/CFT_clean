@@ -219,6 +219,11 @@ theorem errorLayerLeftEpiNatTransΦ_domain_square (sys : LayerKerInfCoeffSystem 
     (groupCohomology.functor k (G ⧸ (↑U : Subgroup G)) m).map (errorLayerMapΦ U 1 sys h)
         ≫ (errorLayerLeftCohIsoΦ U sys m V').hom
       = (errorLayerLeftCohIsoΦ U sys m V).hom ≫ errorLayerLeftChangeMidΦ U sys m h := by
+  -- Length (≈50 lines after extracting the degree-1 core
+  -- `layerInfResRawInflΦ_one_eq_conjH1Change_comp`): necessary — one `map_comp` fusion, then
+  -- `map_congr` with two genuinely different goals (the Noether third-iso group homs agree on
+  -- `⟦σ⟧`; the coefficient maps agree via the extracted core). Mirrors the `A`-hard-wired
+  -- `errorLayerLeftEpiNatTrans_domain_square`; strategy direct, not circular.
   have : (U : Subgroup G).Normal := U.isNormal'
   have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   have : (V'.obj.unop : Subgroup G).Normal := V'.obj.unop.isNormal'

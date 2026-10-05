@@ -184,6 +184,15 @@
   ],
   "note": "Load-bearing set Mathlib-only (seamcheck, task port-duality-l22-1): the closing `simp only [Iso.trans_hom, Iso.symm_hom]` makes no progress without the flag: the `≪≫` composite crosses the `tateComplex.sc'` ↔ `inhomogeneousChains.sc'` object boundary, which is only definitional through Mathlib's `CochainComplex.ConnectData.cochainComplex`/`X`/`d` and `HomologicalComplex.shortComplexFunctor'`. Fix upstream: API lemmas identifying `(tateCohomologyFunctor n).obj M` with `(tateComplex M).homology n` at reducible transparency."
  },
+ "CFT.Duality.TopologicalPairing::backward.isDefEq.respectTransparency.types=false::homRep_continuous_sigmaMap": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.ihom"
+  ],
+  "note": "Load-bearing set Mathlib-only after `homRepApply` was tagged `@[implicit_reducible]` (seamcheck, task port-duality-l45-1; before the tag: [Rep.ihom, CFT.Duality.homRepApply, CFT.Duality.homRepW]). The element of the internal-hom carrier `↑(homRep A C) = ↑((Rep.ihom A).obj C)` is used at the hV2-pinned linear-map type `homRepLM A C`, which is only definitional through Mathlib's `Rep.ihom`. Removing the flag breaks `simp only [homRepApply, map_sum, map_zsmul]` (`typeclass instance problem is stuck AddCommMonoid ?m`). Fix upstream: a reducible `Rep.ihom_obj` carrier lemma / `FunLike` instance on `(Rep.ihom A).obj C`.",
+  "task": "port-duality-l45-1",
+  "date": "2026-10-05"
+ },
  "CFT.Foundations.ChangeCompat::upstream::conj_res": {
   "cause": "upstream",
   "needs": [

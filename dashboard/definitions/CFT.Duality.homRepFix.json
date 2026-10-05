@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.homRepFix",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (named witness: `(exists_openNormal_fixed hA).choose` under a `haveI` of the pinned Module.Finite instance — a pure relabel of a chosen witness, whose only consumer of the unfolding is its spec lemma `homRepFix_spec`)",
+   "outcome": "works: homRepFix_spec had needs_ours = [homRepFix] (ARG g : ↥(homRepFix A hA) ≠ ↥(…).choose); after tagging it passes the strict check.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Duality.TopologicalPairing, before vs after tagging; lake build CFT.Duality.TopologicalPairing green, 0 warnings"
+  }
+ ],
+ "reason": "named witness: `(exists_openNormal_fixed hA).choose` under a `haveI` of the pinned Module.Finite instance — a pure relabel of a chosen witness, whose only consumer of the unfolding is its spec lemma `homRepFix_spec`",
+ "task": "port-duality-l45-1",
+ "date": "2026-10-05"
+}

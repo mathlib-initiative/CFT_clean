@@ -407,6 +407,53 @@ noncomputable def homRepEvSet (A C : Rep ℤ G) [Module.Finite ℤ A]
         A.ρ (u : G)⁻¹ (homRepGen A i) = (∑ j, m j • homRepGen A j) →
         sigmaMap C (u : G) (homRepW_conj_mem A hA U u.2) (∑ j, m j • c j) = c i) }
 
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+/-- **Lifting along the generators**: values `cᵢ ∈ C` satisfying every ℤ-linear relation of
+the generators `aᵢ = homRepGen A i` (`∑ nᵢ aᵢ = 0 → ∑ nᵢ cᵢ = 0`, raw `ZSMul` action) are the
+images of the generators under a ℤ-linear map `A → C`.  Extracted from `homRepEv_range_eq`
+(backward direction). -/
+theorem homRepGen_exists_lift (A : Rep ℤ G) [Module.Finite ℤ A] {C : Type*} [AddCommGroup C]
+    (c : Fin (homRepRank A) → C)
+    (hrel : ∀ n : Fin (homRepRank A) → ℤ,
+      (∑ i, n i • homRepGen A i) = 0 → (∑ i, n i • c i) = 0) :
+    ∃ f₀ : ↑A →ₗ[ℤ] C, ∀ i, f₀ (homRepGen A i) = c i := by
+  have hspan : Submodule.span ℤ (Set.range (homRepGen A)) = ⊤ := by
+    have h2 := homRepGen_span A
+    have hmod : A.hV2 = (inferInstance : Module ℤ ↑A) := Subsingleton.elim _ _
+    rwa [hmod] at h2
+  set φ : (Fin (homRepRank A) → ℤ) →ₗ[ℤ] ↑A :=
+    Fintype.linearCombination ℤ (homRepGen A) with hφ
+  set g : (Fin (homRepRank A) → ℤ) →ₗ[ℤ] C := Fintype.linearCombination ℤ c with hg
+  have hsurj : Function.Surjective φ := by
+    rw [hφ]
+    exact (span_range_eq_top_iff_surjective_fintypeLinearCombination ℤ
+      (homRepGen A)).mp hspan
+  have hle : LinearMap.ker φ ≤ LinearMap.ker g := by
+    intro n hn
+    rw [LinearMap.mem_ker] at hn ⊢
+    rw [hφ, Fintype.linearCombination_apply] at hn
+    rw [hg, Fintype.linearCombination_apply]
+    -- `hrel` uses the raw `ZSMul` action, `hn` and the goal the `Module ℤ` action
+    -- (they agree: `Int.cast_smul_eq_zsmul`).
+    have h0 := hrel n (by simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using hn)
+    simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h0
+  refine ⟨(Submodule.liftQ (LinearMap.ker φ) g hle).comp
+    (φ.quotKerEquivOfSurjective hsurj).symm.toLinearMap, fun i => ?_⟩
+  have h : (Submodule.liftQ (LinearMap.ker φ) g hle).comp
+      (φ.quotKerEquivOfSurjective hsurj).symm.toLinearMap (φ (Pi.single i 1))
+        = g (Pi.single i 1) := by
+    rw [LinearMap.comp_apply, LinearEquiv.coe_coe,
+      LinearMap.quotKerEquivOfSurjective_symm_apply, Submodule.liftQ_apply]
+  -- `1 • x = x` for the `Module ℤ` action produced by `linearCombination`: a bare
+  -- `rw [one_smul]` would synthesize the default `MulAction ℤ _` and fail to match, so
+  -- the `A.hV2`-pinned action is named explicitly.
+  have h1 : φ (Pi.single i 1) = homRepGen A i := by
+    rw [hφ, Fintype.linearCombination_apply_single,
+      @one_smul ℤ _ _ (@Module.toDistribMulAction ℤ _ _ _ A.hV2).toMulAction]
+  have h2 : g (Pi.single i 1) = c i := by
+    rw [hg, Fintype.linearCombination_apply_single, one_smul]
+  rw [← h1, h, h2]
+
 /-- **The range of `homRepEv` is the equation set** (`dual:topological-pairing`(a)).
 Forward: `f U`-fixed and linear forces both clauses on `c = ev f`.  Backward: the
 linear-relation clause reconstructs a well-defined ℤ-linear `f : A → C` with
@@ -449,49 +496,11 @@ theorem homRepEv_range_eq (A C : Rep ℤ G) [Module.Finite ℤ A]
   · -- Backward: reconstruct a `U`-fixed hom `f` with `f aᵢ = cᵢ`.
     intro hset
     obtain ⟨hrel, hequivC⟩ := hset
-    have hspan : Submodule.span ℤ (Set.range (homRepGen A)) = ⊤ := by
-      have h2 := homRepGen_span A
-      have hmod : A.hV2 = (inferInstance : Module ℤ ↑A) := Subsingleton.elim _ _
-      rwa [hmod] at h2
-    set φ : (Fin (homRepRank A) → ℤ) →ₗ[ℤ] ↑A :=
-      Fintype.linearCombination ℤ (homRepGen A) with hφ
-    set g : (Fin (homRepRank A) → ℤ) →ₗ[ℤ] ↑C :=
-      Fintype.linearCombination ℤ
-        (fun i => ((c i : invSub C (homRepW A hA U)) : C)) with hg
-    have hsurj : Function.Surjective φ := by
-      rw [hφ]
-      exact (span_range_eq_top_iff_surjective_fintypeLinearCombination ℤ
-        (homRepGen A)).mp hspan
-    have hle : LinearMap.ker φ ≤ LinearMap.ker g := by
-      intro n hn
-      rw [LinearMap.mem_ker] at hn ⊢
-      rw [hφ, Fintype.linearCombination_apply] at hn
-      rw [hg, Fintype.linearCombination_apply]
-      -- `hrel`/`h0` use the raw `ZSMul` action, `hn` and the goal the `Module ℤ` action
-      -- (they agree: `Int.cast_smul_eq_zsmul`).
-      have h0 : ((∑ i, n i • c i : invSub C (homRepW A hA U)) : C) = 0 := by
-        rw [hrel n (by simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using hn)]; simp
-      push_cast at h0
-      simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h0
-    set f₀ : ↑A →ₗ[ℤ] ↑C :=
-      (Submodule.liftQ (LinearMap.ker φ) g hle).comp
-        (φ.quotKerEquivOfSurjective hsurj).symm.toLinearMap with hf₀def
-    have hf₀ : ∀ n, f₀ (φ n) = g n := by
-      intro n
-      rw [hf₀def, LinearMap.comp_apply, LinearEquiv.coe_coe,
-        LinearMap.quotKerEquivOfSurjective_symm_apply, Submodule.liftQ_apply]
-    have hfa : ∀ i, f₀ (homRepGen A i)
-        = ((c i : invSub C (homRepW A hA U)) : C) := by
-      intro i
-      have h := hf₀ (Pi.single i 1)
-      rw [hφ, hg, Fintype.linearCombination_apply_single,
-        Fintype.linearCombination_apply_single] at h
-      -- `1 • x = x` for the `Module ℤ` action produced by `linearCombination`: a bare
-      -- `rw [one_smul]` would synthesize the default `MulAction ℤ _` and fail to match, so
-      -- the `A.hV2`/`C.hV2`-pinned action is named explicitly.
-      rw [@one_smul ℤ _ _ (@Module.toDistribMulAction ℤ _ _ _ A.hV2).toMulAction,
-        @one_smul ℤ _ _ (@Module.toDistribMulAction ℤ _ _ _ C.hV2).toMulAction] at h
-      exact h
+    obtain ⟨f₀, hfa⟩ := homRepGen_exists_lift A
+      (fun i => ((c i : invSub C (homRepW A hA U)) : C)) (fun n hn => by
+        have h0 := congrArg Subtype.val (hrel n hn)
+        push_cast at h0
+        exact h0)
     let F₀ : ↑A →+ ↑C := f₀.toAddMonoidHom
     let fLM : ↑(homRep A C) :=
       @LinearMap.mk ℤ ℤ _ _ (RingHom.id ℤ) ↑A ↑C _ _ A.hV2 C.hV2

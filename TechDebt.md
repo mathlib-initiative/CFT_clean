@@ -338,8 +338,11 @@ Earned the hard way (Part III §F1 — a transform that commented out ~7,300 lin
 1. **Never write a text transform whose output feeds its own input condition.** Iterate over a
    frozen copy of the input; evaluate every condition against the original text.
 2. **Snapshot before any bulk rewrite of uncommitted work, and before discarding any tree that
-   holds some** (`tar czf` to the home disk, a stash or a branch; never only a `/tmp` patch, and
-   record where it is, §A2). Git is only a safety net for work that is already in it. Better
+   holds some** (`tar czf` to the home disk, a commit, a branch or a copy under `.lake/`; never only a `/tmp`
+   patch, and record where it is, §A2). Not `git stash`: it is shared by every worktree of a clone, saves nothing
+   with only untracked changes, and `apply` can pick up another worktree's stash (`port-profinitecup-l41-1`). Run
+   `git status` before `git show port-source:… > file`: it overwrites a killed session's uncommitted work
+   (`port-profinitecup-l35-1`). Git is only a safety net for work that is already in it. Better
    still, do experimental work where the owner's tree cannot be touched: a separate clone (§C16
    used `/home/edison/.cache/cft-dual`). In delegated work, every command names that clone by
    absolute path, because an agent's shell starts in the owner's repo and returns there between
@@ -517,9 +520,6 @@ Earned the hard way (Part III §F1 — a transform that commented out ~7,300 lin
     Kill by PID after `readlink /proc/<pid>/cwd` names your worktree. `pgrep -f '^lake'`
     misses full-path binaries. `pgrep -x lake` also matches the owner's editor `lake serve`.
     Count actual `lean` processes, not wrappers.
-  - **`git stash` is shared by every worktree of a clone**: with only untracked changes it saves nothing and `git stash
-    apply` applies another worktree's stash (`port-profinitecup-l41-1`); commit or copy under `.lake/` instead. Run `git
-    status` before `git show port-source:… > file`: a killed session's uncommitted work is overwritten (`port-profinitecup-l35-1`).
   - **Destructive commands** take absolute paths and verify their own effect before anything
     claims a clean state (§F10). A relative `rm -rf` from the wrong directory deleted nothing
     and printed "wiped".
@@ -2014,7 +2014,7 @@ trying proof variants; missing it cost several rounds of `simp`/`reassoc_of%` at
   Next time port-source proves a `Nonempty` equivalence and then rebuilds the same equivalence as data, derive the
   theorem from the data (`⟨d.field⟩`) and move it below: the duplicate and the theorem's seam go together
   (`port-duality-l25-1`).
-- **Before porting a hand-rolled construction, grep the landed dependency for the extracted form.**
+- **Before porting a hand-rolled construction, grep Mathlib and the landed dependency for the extracted form.**
   `layerNormTransition_coe_sum` replaced two 9-line norm-expansion `have`s (`port-profinitecup-l07-1`); an
   existing `isColimit_forget_finiteLayerCocone` beat rebuilding the colimit with `TopModuleCat.ofCocone`,
   which has no `ι_app` lemma, so every elementwise step through it is a seam (`port-profinitecohomology-l05-1`).
@@ -2022,6 +2022,8 @@ trying proof variants; missing it cost several rounds of `simp`/`reassoc_of%` at
   `port-classformations-l33-2`), a sibling port had extracted the value square (`residualBridge_tensorCoeff_compat`: an
   `erw` pair, two file-level local instances and a marker gone, `port-profinitecup-l30-1`), and a private helper had a
   public twin (`iCycles_cyclesCup_cochainCup`, `port-profinitecup-l32-1`) — grep all three places before declaring.
+  Slab 14: Mathlib too — `Functor.IsEventuallyConstantFrom.isIso_ι_of_isColimit` (85 → 4 lines,
+  `port-classformations-l34-1`); `exists_iso_comp_inf_eq_inflationMap` (`-l33-1`), `layerNormToTop_continuous` (`-l45-1`).
 - **Colimit-vanishing arguments: forget to `ModuleCat` first.** Port them through `Concrete.isColimit_exists_of_rep_eq`
   on the forgotten cocone (`isColimit_forget_finiteLayerCocone` + `Functor.Final.isColimitWhiskerEquiv`, as
   `JointSurjectivity` does); moving the `TopModuleCat` apex by `coconePointUniqueUpToIso` cost `erw` and three
@@ -2040,7 +2042,8 @@ trying proof variants; missing it cost several rounds of `simp`/`reassoc_of%` at
   State a `termEntries`/`.toNat` branch residual as a lemma over bound `ℕ` arities with each
   `finCongr` proof a hypothesis, `subst` inside, `exact lemma … (by omega) rfl` at the caller
   (177 → 34, `port-cup-l09-1-1`). Extract a hand-rebuilt snake representative as an existential
-  lemma and `obtain` it (−50 lines per δ-Leibniz proof, `port-cup-l09-1`).
+  lemma and `obtain` it (−50 lines per δ-Leibniz proof, `port-cup-l09-1`). Again in slab 14: three copies over
+  free degrees, 940 lines → two ~45-line lemmas (`port-profinitecup-l47-1`).
 - **Read a residual goal with `extract_goal` under `set_option pp.proofs.withType true in`.** Run it in a truncated
   copy of the file (`lake env lean -DmaxSynthPendingDepth=3 .lake/scratch/X.lean`, ~13 s to line 1500 against ~60 s
   for the module): the `⋯ : T` proof types it prints are exactly the relabel equations to bind as frame hypotheses,
@@ -2137,9 +2140,7 @@ trying proof variants; missing it cost several rounds of `simp`/`reassoc_of%` at
   add `ModuleCat.MonoidalCategory.tensorHom_tmul`, `LinearMap.id_apply` (`port-profinitecup-l27-1`). Replacing a private
   helper by a generic lemma: keep the private declaration as a one-liner, sigdiff counts its removal (`port-classformations-l30-3`).
   A verdict citing "the row that named it" is measured by toggling the tag and diffing two seamcheck JSONs (`port-cup-l28-1`).
-- **Collapse copies over free variables (slab 14).** Next time one argument recurs in several degree regimes, state it once
-  over free degrees plus equations (`hdd' : d = d'`, `he : p + d' = e`) and `subst` first: three copies, 940 lines, became two
-  ~45-line lemmas (`port-profinitecup-l47-1`). A port-source module that is a landed proof with one parameter generalised:
+- **Generic cores and long-proof splits (slab 14).** A port-source module that is a landed proof with one parameter generalised:
   extract the generic core into the landed module (−120 lines, `-l35-1`). Split a > 200-line proof along its own `have hL`/
   `have hR` blocks, `set` locals expanded in each statement and re-`set` inside (336 → 69 + 109 + 92, first try, `-l48-1`).
 
@@ -3262,14 +3263,6 @@ textual substitution**, then compares signatures.
   (`port-classformations-l42-2`). One retired name in an `open Ns (a b c)` line makes *every* name in it "Unknown
   identifier": fix that line first (`port-classformations-l34-1`, `port-profinitecohomology-l35-1`); spell a retired name
   with the map's exact text (`Rep.quotientToInvariants A U`, not `A.quotientToInvariants U`; sigdiff compares text, `-l35-2`).
-- **Grep Mathlib and the landed packages before porting a hand-built argument (slab 14).**
-  `Functor.IsEventuallyConstantFrom.isIso_ι_of_isColimit` (`Limits/Constructions/EventuallyConstant.lean`) replaced an
-  85-line stationary-colimit-leg proof by 4 (`port-classformations-l34-1`); `exists_iso_comp_inf_eq_inflationMap`
-  (`ContinuousInflationRestriction`) packages the ε' transport and drops `infTransEquiv`/`map_hom_congr` (`-l33-1`);
-  `layerNormToTop_continuous` (`InvariantsCompact`) replaced 40 lines (`-l45-1`). Private helpers are statements too:
-  deleting a port-source `private` one, or un-`private`-ing one in a landed module, fails rule 5 (`port-profinitecup-l34-1`,
-  `-l35-1`); a non-`private` `noncomputable local instance` stand-in collides at import ("environment already contains";
-  `-l46-1`): write it `private`.
 - **`ext` on a `ContinuousMonoidHom` into a subgroup** descends to `Subtype.ext`, not to a pointwise goal; for a
   pointwise lemma write `ContinuousMonoidHom.ext fun x => …` explicitly (`port-profinitecohomology-l10-2`).
   Through a finite continuous layer, reuse `rw [← isZero_forget₂_iff]; exact _.of_iso (layerContAgreementIso A U n)`
@@ -3287,8 +3280,8 @@ textual substitution**, then compares signatures.
 - **An existing file's spec is the merge base** (§F30). Disclose `omit [inst] in` lines (forced
   by the zero-warning rule) in the PR report: `sigdiff` cannot see them.
   Two consequences on a file already on `port/cft`: `private lemma X` → `lemma X` is a changed signature (rule 5
-  FAIL), so expose a private lemma through a public restatement, which is a new declaration
-  (`port-classformations-l09-1-1`); and a private helper an earlier session added cannot be deleted once it goes
+  FAIL; so is deleting a port-source `private` helper, `port-profinitecup-l34-1`, `-l35-1`), so expose a private
+  lemma through a public restatement, which is a new declaration (`port-classformations-l09-1-1`); and a private helper an earlier session added cannot be deleted once it goes
   dead: keep it, with a comment saying so (`port-cup-l09-1-1`).
 - **Budget a warning pass per ported module.** Port-source files on the same pin still warn (`haveI` on a Prop
   goal, `show` that changes the goal, deprecated `coe_finset_sum`/`restrict_coe_apply`, unused section
@@ -3303,7 +3296,8 @@ textual substitution**, then compares signatures.
   `private noncomputable local instance instFintypeOfFinite<Module> (α) [Finite α] : Fintype α :=
   Fintype.ofFinite α` (`instanceReducible`, so statements stay defeq-interchangeable). The name
   must be module-specific: two modules each declaring `CFT.Foundations.instFintypeOfFiniteLocal`
-  broke the build after a merge (`port-profinitecohomology-l02-5`); `private` suffices, and before
+  broke the build after a merge ("environment already contains"; `port-profinitecohomology-l02-5`, again
+  `port-profinitecup-l46-1`); `private` suffices, and before
   importing two landed modules grep them for a public one (`port-profinitecohomology-l15-1` privatised two;
   `Foundations.Tate`, `ProfiniteCohomology.{Deflation, TateShapiroNegDeltaRHS, TateNormSnakeMorphism}` still
   declare it publicly). Per-module instances differ syntactically: state an elementwise `rfl` API lemma
@@ -6441,10 +6435,10 @@ merged into `main` with a merge commit, so `port/cft` stays an ancestor. Slab 1 
   textual and moves with inserted lemmas (§20); the two seamcheck modes need the same evidence (§F42).
 - **Cost.** Slab seamcheck 40 min wall (`ContinuousInfResRecSES` last: three 1M ours-blocked checks of 650–780 s, then 40M rechecks);
   extras 32 min at `--jobs 24` in parallel; `min` re-run of three modules 13 min; 6M probes 18+ min per row, one process each.
-- **Where the lessons went.** §F42; Part I §3.10 (`annotations.json` layers), §4 (`git stash`, `git status` before `git show >`);
-  Part II §8 (statement-level seams, explicit `rw` arguments, degree dsimprocs), §13 (collapse copies over free
-  variables), §20 (rfl-lemma simp, inherited test, superset rows and `maxRecDepth`, heartbeat batch bounds), §21 (rc3 deprecations, `open` lists,
-  Mathlib finds, private helpers). Sources: the `Lessons:` blocks of the 11 slab-14 chunks with lessons, of the window's later-slab
+- **Where the lessons went.** §F42; Part I §3.10 (`annotations.json` layers), §4.2 (`git stash`, `git status` before `git show >`);
+  Part II §8 (statement-level seams, explicit `rw` arguments, degree dsimprocs), §13 (generic cores, long-proof splits,
+  Mathlib finds), §20 (rfl-lemma simp, inherited test, superset rows and `maxRecDepth`, heartbeat batch bounds), §21 (rc3
+  deprecations, `open` lists, private helpers). Sources: the `Lessons:` blocks of the 11 slab-14 chunks with lessons, of the window's later-slab
   chunks `port-classformations-l36-1` … `-l47-1` (20) and `port-profinitecup-l36-1` … `-l48-1-1` (14), of the 30 `port-debt-*`
   tasks, and of `port-slab-13-finalize`, `-finalize-1`, `-finalize-1-1`, `-followup-1` — 79 tasks, 213 bullets. About a third were
   already stated (Part I §4 `pkill`; Part II §20 strip-all, `.rows`, irreducible-compile candidates, heartbeat headroom; §12

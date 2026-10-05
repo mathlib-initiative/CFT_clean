@@ -73,6 +73,12 @@ notes: |
   fast"; its slab-14 citations moved there as one sentence), restored "Count actual `lean` processes" to the end of the
   Part I §4 PID bullet (the `git stash` bullet had split it), dropped the wrong `#count_heartbeats` clause from §20 (the
   file's rule is that it is not used). P14 "Where the lessons went"/"What the window taught" updated. Net TechDebt +100.
+  Revision (review round 3, criterion 7b): deleted the Part II §21 "Grep Mathlib and the landed packages" bullet (its Mathlib
+  finds folded as one sentence into §13 "grep Mathlib and the landed dependency"; its private-helper / local-instance
+  details appended in place to the §21 "existing file's spec" and "Replacing Fintype.ofFinite" sentences); deleted the Part I
+  §4 `git stash` sub-bullet and sharpened rule 4.2 in place (snapshot = commit, branch or copy under `.lake/`, not `git stash`;
+  `git status` before `git show port-source:… >`); turned the first sentence of §13 "Collapse copies" into a citation in the
+  slab-5 "Transport shapes" bullet. P14 "Where the lessons went" updated. Net TechDebt +94 (`git diff --stat port/cft -- TechDebt.md`).
   Lessons:
   - Next time a PR-window seamcheck in `--upstream superset-ours` mode charges a row, re-run that module with `--upstream min`
     before acting: all three charged rows of the slab-14 window were over-reports (13 min for three modules; TechDebt §F42).

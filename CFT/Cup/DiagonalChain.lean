@@ -735,10 +735,6 @@ theorem diagonalφ_chain_neg_interior_AW_match (m n : ℕ)
     rw [hsc, ← hsign, ← smul_smul, ← TensorProduct.tmul_smul, ← map_smul,
       ma_smul_single_one]
 
-set_option maxRecDepth 8000 in
--- The final `exact` checks defeq of a large tensor-of-`termIso` composite whose
--- `Int.negSucc` degree arithmetic is expensive to `whnf`; raise the recursion
--- depth so the (structurally trivial) reconciliation goes through.
 /-- Degree-cast wrapper for `rhsTerm1_seam_reindexDiag_single` at the negative
 edge `p = -1`, `q = Int.negSucc (n+1)`.
 
@@ -786,8 +782,12 @@ private lemma rhsTerm1_seam_reindexDiag_negEdge_single' (n : ℕ) (p1 : ℤ) (hp
                       (termEntries_negEdge (Int.negSucc (n + 1)) (by omega)).symm i)))
                     (1 : k))))) := by
   subst hp1; subst ha; subst hb
-  rw [← Rep.comp_apply, ← Rep.comp_apply, ← Category.assoc]
-  exact rhsTerm1_seam_reindexDiag_single (Int.negSucc (n + 1)) (by omega) c r
+  -- Unfold the bridge's composite to nested applications; the two sides then differ only in
+  -- the `-1 + 1` vs `0` seam degree of the transport `eqToHom`s and in `by omega` proofs,
+  -- which `convert` closes by congruence (an `exact` here exceeds the default `maxRecDepth`).
+  have h := rhsTerm1_seam_reindexDiag_single (k := k) (H := H) (Int.negSucc (n + 1)) (by omega) c r
+  simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_apply] at h
+  convert h using 4
 
 omit [Group H] [Finite H] [DecidableEq H] in
 /-- Evaluating a front co-face insertion `Fin.cons t g` above the leading vertex

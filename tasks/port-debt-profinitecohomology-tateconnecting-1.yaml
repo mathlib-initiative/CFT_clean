@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-tateconnecting-1
 title: 'Debt reduction: ProfiniteCohomology.TateConnecting — 6 set_option, 6 erw: drop the 2 erw calls via restated limit/δ
   lemmas; keep & re-verify upstream flags'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT.ProfiniteCohomology.TateConnecting (2372 lines) has 6 load-bearing scoped core flags (all respectTransparency:
@@ -85,3 +85,39 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 6, "erw": 6, "change": 5, "respectTransparency": 6, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-05). Counts before/after (grep on the module): set_option 6 -> 6; erw lemma-sites 6 -> 4
+  (2 calls -> 1); soft change 5 -> 5. Seamcheck before: 27 FAIL rows (5 declared, 22 hidden; hidden needs_ours 1 =
+  the pre-existing, not-captured `tateProfiniteNormGen_layerDeflationTateZero_eq` baseline row, DEFAULT-FAIL on a
+  heartbeat timeout); after: see the commit's `.lake/seams.json` run (same rows; `tateProfiniteδNeg_comp_π` stays a
+  hidden Mathlib-only row — its closing `rfl` is the statement's own `(tateProfiniteDiagram _ _ _).obj` vs
+  `(S.map (quotientToInvariantsFunctor _ _)).X₁` spelling gap, unchanged from before).
+  `PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/TateConnecting.lean`
+  -> rule 5 OK.
+
+  Per-site outcome:
+  | line | decl | outcome | mechanism |
+  |---|---|---|---|
+  | 116 | tateProfiniteConnectingNatTrans | kept-upstream (ann. existing) | build fails at `rw [tateProfiniteTransition_eq]` without the flag (re-measured) |
+  | 197 | tateProfiniteConnectingNatTrans (×4) | kept-upstream, NEW `erw=` keys `…::erw=::tateProfiniteConnectingNatTrans{,::1,::2,::3}` | every split into erw/rw steps fails at the first plain rw; `dsimp only [ShortComplex.map_Xᵢ, quotientToInvariantsFunctor_obj]` on l1/l2 does not align the hidden object args (`tateCohomologyFunctor.obj` vs `tateCohomology`) |
+  | 276 | tateProfiniteδNeg_comp_π (×2) | REMOVED | reorder: `rw [limitIso_hom_pi, limMap_π, ← Category.assoc, limitIso_inv_pi, tateProfiniteConnectingNatTrans_app]` — contract `limitIso.inv ≫ limit.π` while the component is still `.app V` (type-correct at `.implicit`), unfold `_app` last; no new lemma needed |
+  | 1021 | tateProfiniteLayerZeroIso_inv_proj_apply | kept-upstream (ann. existing) | quotient `Module ℤ` diamond, closing `congr 1` |
+  | 1298 | tateProfiniteNormGen_delta_layer_res_naturality | kept-upstream (ann. existing) | Rep.quotientToInvariantsFunctor |
+  | 1511 | extendScalars_padic_one_tmul_zsmul | kept-upstream (ann. existing) | extendScalars carrier diamond |
+  | 1551 | extendScalars_padic_map_range_le | kept-upstream (ann. existing) | same diamond; consolidation not attempted (the two lemmas fire different Mathlib lemmas through the flag) |
+  | 1785 | tateProfinitePadicLES_comp_zero₃_seamZero | kept-upstream (ann. existing) | Rep.quotientToInvariantsFunctor |
+
+  Next step for anyone: the whole Group A family (116/197/1298/1785 plus ~12 hidden Mathlib-only rows in this module)
+  is one Mathlib seam: `Rep.quotientToInvariantsFunctor` has no `_obj` lemma and does not unfold at `.implicit`. A
+  `CFT/ForMathlib` rfl lemma does not suffice by itself (tried on l1/l2); the fix is upstream.
+
+  Lessons:
+  - Next time an `erw [← Category.assoc, lemma]` follows a `rw [foo_app]` that unfolds a NatTrans component, try moving
+    the `_app` rewrite LAST: before it the composite is type-correct at `.implicit` and plain `rw` matches (this
+    removed both erw sites of `tateProfiniteδNeg_comp_π` with no new lemma).
+  - Watch for Lean's "target expression is not type-correct under the `implicit` transparency level" note on a failed
+    `rw`: it means an earlier `change`/`_app` rewrite created the mismatch, so restating the rewrite lemma cannot help —
+    reorder or remove the step that introduced it.
+  - Iterate on one declaration by copying the file prefix up to it into `.lake/scratch/X.lean` and running
+    `lake env lean` (~4 s here) instead of rebuilding the 2372-line module.
+

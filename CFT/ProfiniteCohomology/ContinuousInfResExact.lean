@@ -99,7 +99,6 @@ variable {k G : Type u} [CommRing k] [TopologicalSpace k] [DiscreteTopology k]
 
 variable (A : Rep.{u, u, u} k G) (n : ℕ) (U : OpenNormalSubgroup G)
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **The continuous inflation–restriction complex.** For an open normal
 subgroup `U ⊴ G` of a profinite group `G` and a discrete `G`-module `A`, the
 composite of the continuous inflation
@@ -200,7 +199,6 @@ noncomputable def forgetContinuousResToApex (hA : IsDiscrete A) :
   (forgetTopModuleCat k).map (continuousRes A (U : Subgroup G) n) ≫
     (uSideLayerInfResColimIso A n U hA).inv
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **`continuousRes` of a G-side finite-layer class is a single H-side cocone leg.**
 
 For a closed subgroup `H ⊆ G`, a discrete `G`-module `A`, degree `n`, a layer
@@ -256,7 +254,6 @@ theorem forget_continuousRes_finiteLayerCocone_ι
   simp only [ConcreteCategory.comp_apply] at h3
   exact h3
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **`continuousRes`↔cocone-leg bridge with the explicit `fgc⁻¹` layer class.**
 
 For a discrete `G`-module `A`, degree `n`, an open normal `U ⊴ G`, and any
@@ -305,7 +302,7 @@ theorem uSideLayerColimitIso_inv_forget_continuousRes_eq (hA : IsDiscrete A)
   -- Joint surjectivity: pick a layer representative `y` of `x`.
   obtain ⟨W₀, y, hy⟩ := Concrete.isColimit_exists_rep _
     (isColimit_forget_finiteLayerCocone A hA n).some x
-  haveI : (W₀.unop : Subgroup G).Normal := W₀.unop.isNormal'
+  have : (W₀.unop : Subgroup G).Normal := W₀.unop.isNormal'
   -- Repackage the joint-surjectivity fact into the explicit cocone-leg form.
   have hy' : (forgetTopModuleCat k).map ((finiteLayerCocone A n).ι.app W₀) y = x := hy
   refine ⟨W₀, y, hy', ?_⟩
@@ -324,7 +321,6 @@ theorem uSideLayerColimitIso_inv_forget_continuousRes_eq (hA : IsDiscrete A)
   rw [uSideLayerColimitIso_inv_uSideLayerCocone_ι_app A (U : Subgroup G) hA
     (OpenNormalSubgroup.isClosed_coe U) n W₀ _]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Concrete coprojection form of `forgetContinuousResToApex`** (apex-iso
 computation, `triviality:sylow` (2)).
 
@@ -397,7 +393,7 @@ theorem forgetContinuousResToApex_eq_colimit_ι (hA : IsDiscrete A)
   have hWuW : Wu ≤ W₀ := inf_le_left
   have hWuU : ((Opposite.op Wu).unop : Subgroup G) ≤ (U : Subgroup G) := by
     exact_mod_cast (inf_le_right : W₀ ⊓ U ≤ U)
-  haveI : (Wu : Subgroup G).Normal := Wu.isNormal'
+  have : (Wu : Subgroup G).Normal := Wu.isNormal'
   -- Transport the representative to the refined layer `op Wu`.
   set y : (forgetTopModuleCat k).obj ((finiteLayerSystemCont A n).obj (Opposite.op Wu)) :=
     (forgetTopModuleCat k).map ((finiteLayerSystemCont A n).map ((homOfLE hWuW).op)) y₀
@@ -428,7 +424,7 @@ theorem forgetContinuousResToApex_eq_colimit_ι (hA : IsDiscrete A)
               ((contLayerIso A (Opposite.op Wu) n).hom
                 y))) := by
     rw [← hxy]
-    erw [forget_continuousRes_finiteLayerCocone_ι A n (U : Subgroup G)
+    rw [forget_continuousRes_finiteLayerCocone_ι A n (U : Subgroup G)
       (OpenNormalSubgroup.isClosed_coe U) hA (Opposite.op Wu) y]
     rw [← hSideLeg_layerTransportNatTrans_app_eq A (U : Subgroup G)
       (OpenNormalSubgroup.isClosed_coe U) n (Opposite.op Wu) y]
@@ -445,7 +441,6 @@ theorem forgetContinuousResToApex_eq_colimit_ι (hA : IsDiscrete A)
   exact ConcreteCategory.congr_hom
     (Functor.Final.ι_colimitIso_inv (F := (layerInfResIndex U).ι)
       (G := uSideLayerSystem A (U : Subgroup G) n) ⟨Opposite.op Wu, hWuU⟩) _
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **The restricted class is `G ⧸ U`-invariant** (`foundations:conj`, Prop. 1.29,
 continuous form): the image of any global class in `Hⁿ_cont(G, A)` under
 restriction to `↥U`, transported into the layer colimit apex, lies in the
@@ -464,8 +459,8 @@ theorem forgetContinuousResToApex_mem_invariants (hA : IsDiscrete A)
   -- coprojection at some layer `V ≤ U` of `finiteGroupCohomologyIso⁻¹` of the
   -- per-layer restriction of a `G`-side representative `y` of `x`.
   obtain ⟨V, y, -, hcolim⟩ := forgetContinuousResToApex_eq_colimit_ι A n U hA x
-  haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
-  haveI := layerHom_range_normal U V.obj.unop
+  have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+  have := layerHom_range_normal U V.obj.unop
   -- Finite per-layer invariance (child `…-2`): that restricted layer class lies
   -- in the `(G/V)/(U/V)`-conjugation invariants, since it is restricted from the
   -- whole quotient `G ⧸ V`.
@@ -626,7 +621,6 @@ theorem res_comp_eqToHom_grpCohRes {W : Type u} [Group W] (B : Rep.{u, u, u} k W
       = CFT.Foundations.res B S' m := by
   subst h; simp
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Per-layer core identity for the right compatibility square.** With the
 middle-term colimit-leg computed (`colimit.ι (layerInfResMid) V ≫
 (layerInfResMidColimIso).hom = contLayerIso⁻¹ ≫ (forget)(continuousInf))` and
@@ -645,8 +639,8 @@ theorem layerInfResColimSquareRight_layer (hA : IsDiscrete A) (V : LayerInfResIn
           (layerInfResRightUSideIso A U n).hom.app V ≫
             (uSideLayerInvariantsToDiagram A U n).app V ≫
               colimit.ι (uSideColimDiagram A U n) V := by
-  haveI hUN : (U : Subgroup G).Normal := U.isNormal'
-  haveI hVN : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+  have hUN : (U : Subgroup G).Normal := U.isNormal'
+  have hVN : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   have hle : (V.obj.unop : Subgroup G) ≤ (U : Subgroup G) := V.property
   -- The `↥U`-side layer coprojection `legc := colimit.ι (uSideLayerSystem) W ≫
   -- uSideLayerColimitIso.hom` (with `W := (layerInfResIndex U).ι.obj V`)
@@ -829,7 +823,6 @@ theorem layerInfResColimSquareRight_layer (hA : IsDiscrete A) (V : LayerInfResIn
   conv_lhs => rw [Category.assoc]
   rw [reassoc_of% key]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Right compatibility square** for the colimit short-complex iso: through the
 middle/right term colimit isos, the colimit of the finite-layer restriction
 natural transformation `layerInfResRes` matches the corestricted continuous
@@ -854,8 +847,8 @@ theorem layerInfResColimSquareRight (hA : IsDiscrete A) :
   -- Compute the middle-term colimit leg (as in `layerInfResColimSquareLeft`): the
   -- coprojection through `layerInfResMidColimIso.hom` is `contLayerIso⁻¹ ≫
   -- (forget)(continuousInf)`.
-  haveI hUN : (U : Subgroup G).Normal := U.isNormal'
-  haveI hVN : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+  have hUN : (U : Subgroup G).Normal := U.isNormal'
+  have hVN : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   have hM : colimit.ι (layerInfResMid A n U) V ≫ (layerInfResMidColimIso A n U hA).hom
       = (contLayerIso A V.obj n).inv
           ≫ (forgetTopModuleCat k).map
@@ -938,8 +931,8 @@ theorem layerInfResDiagram_homology_colim_isZero_base (hA : IsDiscrete A) :
   have hexact : (layerInfResDiagram A 1 U (le_refl 1)).Exact := by
     apply shortComplex_exact_of_eval
     intro V
-    haveI : (U : Subgroup G).Normal := U.isNormal'
-    haveI hVN : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+    have : (U : Subgroup G).Normal := U.isNormal'
+    have hVN : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
     -- The evaluated layer short complex at `V` is isomorphic to the abstract
     -- degree-1 inf–res short complex, whose exactness is unconditional.
     -- Provide the exact source first so the abstract complex is pinned as `S₁`.
@@ -976,7 +969,6 @@ theorem layerInfResDiagram_homology_colim_isZero_base (hA : IsDiscrete A) :
   rw [ShortComplex.exact_iff_isZero_homology] at hexact
   exact Functor.map_isZero _ hexact
 
-set_option maxHeartbeats 400000 in
 /-- **Left term δ-iso** of the continuous inf-res dimension-shift step:
 `Hᵐ_cont(G ⧸ U, (contShiftUp A)^U) ≅ Hᵐ⁺¹_cont(G ⧸ U, A^U)`.
 
@@ -1209,7 +1201,6 @@ theorem isIso_continuousInfResShiftStepRightDelta (m : ℕ) (hm : 1 ≤ m) (hA :
 -- types against the composite. This is genuine defeq cost (not a loop: it passes
 -- unchanged at 400k and 800k, but exceeds the 200k default). No transport-API
 -- seam covers the colimit-apex ↔ continuous-cohomology junction here.
-set_option maxHeartbeats 400000 in
 /-- **Apex-level right δ-iso** of the continuous inf-res dimension-shift step:
 the layer-colimit apices are identified
 `colimit (uSideColimDiagram (contShiftUp A) U m) ≅ colimit (uSideColimDiagram A U (m+1))`.
@@ -1286,7 +1277,7 @@ theorem continuousInfResShiftStepRightApexIso_equivariant (m : ℕ) (hm : 1 ≤ 
   -- is definitionally `L₁ ≪≫ coefIso ≪≫ L₂.symm`, with `coefIso.hom =
   -- uSideForgottenδConj U A hA m`; chaining bridge(m) → δ-naturality → bridge(m+1)
   -- (the last through `L₂.symm`) gives the pointwise equivariance.
-  haveI : CompactSpace ↥(U : Subgroup G) :=
+  have : CompactSpace ↥(U : Subgroup G) :=
     isCompact_iff_compactSpace.mp (OpenNormalSubgroup.isClosed_coe U).isCompact
   intro q x
   -- Reduce `q` to a class `⟦σ⟧`.
@@ -1459,11 +1450,10 @@ theorem continuousInfResShiftStepRightIso_comp_ιApex (m : ℕ) (hm : 1 ≤ m)
   refine LinearMap.ext fun y => ?_
   rfl
 
--- Budget: the shift-step iso unfolding crosses the layer-colimit apex ↔ continuous
--- cohomology junctions (`uSideLayerInfResColimIso`, `forgottenContCohomologyObjIso`);
--- the same genuine defeq cost as the neighbouring shift-step iso defs (400000). No
--- transport-API seam covers this colimit-apex ↔ continuous-cohomology junction.
-set_option maxHeartbeats 400000 in
+-- `respectTransparency.types false`: the unfolded middle/apex δ-isos meet the
+-- `forget_continuousRes_eq` legs across the `homology (fcc.obj X) m` vs
+-- `(forgottenContCohomologyFunctor m).obj X` object diamond, so the reassociating `simp` only
+-- fires with the type-level defeq check relaxed.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Apex-level right compatibility square** of the dimension-shift step: through
 the middle δ-iso and the *apex-level* right δ-iso
@@ -1485,7 +1475,7 @@ theorem continuousInfResShiftStep_comm_right_apex (m : ℕ) (hm : 1 ≤ m)
         forgetContinuousResToApex A (m + 1) U hA
       = forgetContinuousResToApex (contShiftUp.{u, u} A) m U (isDiscrete_contShiftUp hA) ≫
         (continuousInfResShiftStepRightApexIso A U m hm hA).hom := by
-  haveI : CompactSpace ↥(U : Subgroup G) :=
+  have : CompactSpace ↥(U : Subgroup G) :=
     isCompact_iff_compactSpace.mp (OpenNormalSubgroup.isClosed_coe U).isCompact
   -- The mathematical core is the change-of-group `δ` compatibility
   -- (`continuousForgottenRes_comm_δ`), packaged via the clean-typed named connecting maps
@@ -1767,14 +1757,14 @@ theorem isZero_colimit_kernel_layerInfResInf (hn : 1 ≤ n) (hA : IsDiscrete A)
   -- argument is deferred.
   rcases eq_or_lt_of_le hn with h1 | h2
   · subst h1
-    haveI happ : ∀ X, Mono ((layerInfResInf A 1 U).app X) := by
+    have happ : ∀ X, Mono ((layerInfResInf A 1 U).app X) := by
       intro V
-      haveI : (U : Subgroup G).Normal := U.isNormal'
-      haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+      have : (U : Subgroup G).Normal := U.isNormal'
+      have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
       rw [layerInfResInf_app, layerInfResInfApp_eq_inflationMap]
       exact mono_inflationMap A 1 le_rfl V.property
         (fun i hi hle => absurd hle (by omega))
-    haveI hmono : Mono (layerInfResInf A 1 U) := NatTrans.mono_of_mono_app _
+    have hmono : Mono (layerInfResInf A 1 U) := NatTrans.mono_of_mono_app _
     exact Functor.map_isZero colim (isZero_kernel_of_mono (layerInfResInf A 1 U))
   · exact isZero_colimit_kernel_layerInfResInf_two_le A n U h2 hA hvanish
 
@@ -1800,7 +1790,7 @@ theorem mono_layerInfResDiagram_map_colim_f (hn : 1 ≤ n) (hA : IsDiscrete A)
   -- (`PreservesKernel.iso`).  The latter vanishes by
   -- `isZero_colimit_kernel_layerInfResInf`, so `colim.map η` is a monomorphism
   -- (`mono_of_isZero_kernel`).
-  haveI : IsFiltered (LayerInfResIndexCat U) := inferInstance
+  have : IsFiltered (LayerInfResIndexCat U) := inferInstance
   show Mono (colim.map (layerInfResInf A n U))
   apply Preadditive.mono_of_isZero_kernel
   exact IsZero.of_iso
@@ -1842,7 +1832,7 @@ theorem mono_forget_continuousInf_infRes (hn : 1 ≤ n) (hA : IsDiscrete A)
         (discreteModel (Rep.res (U : Subgroup G).subtype A)))) :
     Mono ((forgetTopModuleCat k).map (continuousInf (discreteModel A) n (U : Subgroup G))) := by
   set e := layerInfResDiagramColimIso A n U hn hA with he
-  haveI hmono := mono_layerInfResDiagram_map_colim_f A n U hn hA hvanish
+  have hmono := mono_layerInfResDiagram_map_colim_f A n U hn hA hvanish
   have hf : (continuousInfResShortComplex A n U hn hA).f
       = inv e.hom.τ₁ ≫ (((layerInfResDiagram A n U hn).map colim).f ≫ e.hom.τ₂) := by
     rw [IsIso.eq_inv_comp]

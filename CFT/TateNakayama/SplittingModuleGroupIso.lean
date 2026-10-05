@@ -29,8 +29,7 @@ This file scaffolds the canonical relabel isomorphism
 built from a `ℤ`-linear carrier isomorphism `splittingCarrierEquiv`
 (`φ` on the `C`-summand, the `e`-relabel of the free `Finsupp` basis on the
 `B`-summand).  The equivariance of the carrier iso — the statement that it
-intertwines the two `splittingRhoMap` actions — is the sibling proof child
-`class-formations-9-1-4-2-3-3-1-1-1-2` and is left as `sorry -- proof:` here.
+intertwines the two `splittingRhoMap` actions — is proved here.
 
 We also expose the two auxiliary relabel isos on the coefficient modules of the
 four-term sequence: on `ℤ[G]` (`Rep.leftRegular`) and on the trivial module `ℤ`

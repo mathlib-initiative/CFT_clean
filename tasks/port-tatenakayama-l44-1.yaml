@@ -67,17 +67,18 @@ notes: |
     splittingCoeffAddEquiv, splittingIndexEquiv, splittingModuleGroupIso, splittingTopEquiv,
     resLeftRegularRelabel, tnSes1Tensor, tnSes2Tensor, gammaCupTensor (CFT/TateNakayama/Theorem.lean) and
     CFT.Foundations.resTrivialIso (`Iso.refl _`, CompleteStandardComplexGroupIso.lean).
-  - Declared seams (annotations `CFT.TateNakayama.TensorSes::backward.isDefEq.respectTransparency=false::
-    gammaCupTensor_eq_deltaSqTensor` and `…::tateCup_tateH0Class_one_left_apply`): only `CFT.Cup.tateCup`
-    unfolds, verdict `difficult` already on file (a `Classical.choose`).
+  - Declared seams: none. Revision (reviewer, turn 2): the two `tateCup` markers first declared on
+    `gammaCupTensor_eq_deltaSqTensor` / `tateCup_tateH0Class_one_left_apply` were decorative (the file
+    builds unchanged without them; the gate's `blockours` column is OK) — markers and annotations removed.
   - All `erw` replaced by `rw` (none kept).
   - Long proof: `gammaCupTensor_eq_deltaSqTensor` (~95 lines): three-questions comment above it; two
     helpers extracted (`tateCohomologyFunctor_map_eqToHom_apply`, `tateCup_tateH0Class_one_left_apply`);
-    the rest is degree-transport bookkeeping whose fix is an `eqToHom` API for `Cup.tateCup` in CFT.Cup.
+    the rest is intrinsic degree-transport bookkeeping (no tateCup seam; no construction to fix).
   Lessons:
   - Next time a source proof splits a whole-application retirement key over two lines, add the map row
     with the literal `\n` + indentation spelling; sigdiff matches the text, not the term (TechDebt.md Part II §21).
-  - Next time the marker on a theorem changes `simp`/`rw` matching, scope it in parentheses to the single
-    tactic step the seamcheck term needs: `(set_option backward.isDefEq.respectTransparency false in rw [h])`.
+  - Before declaring a seam on an uncaptured row, check the gate's `blockours` column (or run seamcheck with
+    `--uncaptured-ours-check-units`): `needs_ours` on an uncaptured row is an over-approximation (see
+    dashboard/definitions/CFT.Cup.tateCup.json), and a marker the proof builds unchanged without is not a declaration.
   - Next time, run `scripts/port-gate.sh` under `nohup … > .lake/gate.log &` and poll: the seam stage alone
     exceeds the 600 s bash cap, and a foreground call is interrupted and lost.

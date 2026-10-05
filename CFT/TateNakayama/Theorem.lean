@@ -2646,8 +2646,11 @@ private lemma nakayamaPairing_shift_fold
   -- are right (`homDimShiftIso`/`tnTargetIso` are rewritten through their API).  Not circular.
   -- The proof term is a declared seam (marker below, `dashboard/annotations.json`): its
   -- `.default` check unfolds `tateCup` (verdict `difficult`) through the cast junctions.
-  (set_option backward.isDefEq.respectTransparency false in
-    have hI2 := isIso_tateδ_homIhomSes2 C c A hC hγ (i - 1))
+  -- The flag is scoped to one `have` (`focus` block): over the rest of the proof it changes
+  -- `rw [ModuleCat.comp_apply]` / `eqToHom_hom_eqToHom` matching and breaks it.
+  focus
+    set_option backward.isDefEq.respectTransparency false in
+    have hI2 := isIso_tateδ_homIhomSes2 C c A hC hγ (i - 1)
   have hI1 := isIso_tateδ_homIhomSes1 A (i - 2)
   -- `delta_left` for `Hom(A,-)` of `eq:tn-ses2` (`0 → Hom(A,C) → Hom(A,C(γ)) → Hom(A,I_G) → 0`).
   have hstep2 := (CFT.Cup.tateCup_isTateCup (k := ℤ) (G := G)).delta_left

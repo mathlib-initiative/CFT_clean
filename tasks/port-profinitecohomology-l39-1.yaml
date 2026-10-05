@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l39-1
 title: "Port 1 ProfiniteCohomology module(s), import level 39, slab 15: ContinuousInfResRecColim"
-status: open
+status: complete
 priority: high
 depends_on: [port-profinitecohomology-l01-3, port-profinitecohomology-l04-1, port-profinitecohomology-l07-1, port-profinitecohomology-l07-2, port-profinitecohomology-l09-1, port-profinitecohomology-l24-1, port-profinitecohomology-l34-1, port-profinitecohomology-l35-1, port-profinitecohomology-l38-1, port-ruling-contcohom-toprep]
 summary: "Port 1 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 15; per-definition attempt budget: 25 tool calls)."
@@ -53,6 +53,44 @@ description: |
   `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
+  2026-10-07 (worker, port-profinitecohomology-l39-1): ported `CFT/ProfiniteCohomology/ContinuousInfResRecColim.lean` (reshaped
+  module; reshaped_modules.json reason updated, nothing dropped).
+  Repointed: `fixedRep` → `Rep.quotientToInvariants`, `CFT.Foundations.les_δ` → `groupCohomology.δ`,
+  `CFT.Foundations.map_hom_congr ?_ _ _ ?_ n` → `groupCohomology.map_congr ?_ ?_ n` (map); TopRep reshape:
+  `(continuousCohomology k ↥U i).obj X` → `continuousCohomology i X`, `continuousInf X n U` →
+  `continuousInf (discreteModel X) n (U : Subgroup G)`, `continuousInflationMap B n hle` → `… (discreteModel B) …`,
+  `fixedRepTop (contShiftUp B) U` → `(relInvariantsFunctor k U).obj (discreteModel (contShiftUp B))`; `open … TopRep`.
+  The only real reshaping work: the landed `continuousInf_comm_δ` carries `relInvariantsDiscreteModelIso` legs, so Step 1
+  (now the lemma `continuousInf_contShiftUp_δ_eq`) states them and the later `layerContAgreementIso_groupCohomologyδ_eq_contδ`
+  rewrite cancels them pairwise (local `hcancel`).
+  Tagged `@[implicit_reducible]`: `layerInfResShiftLeftColimIso` (a `colim.mapIso`), `layerInfResShiftMidColimIso` (iso
+  composite), `errorLayerLeftChangeMid` (composite of two named maps), `errorLayerLeftCohIso` (iso relabel of
+  `groupCohomologyIsoOfCompatiblePair` at an identity coefficient). API lemmas: `errorLayerLeftEpiNatTrans_app`,
+  `contShiftUpLayerδColimIso_hom` (def body turned into a term), `WholeU.contShiftUpFiniteShiftLeftNatIso_hom_app` (in
+  ContinuousInfResShiftLayerLeftMatchWholeU), `CFT.Foundations.invSESbChangeτ₃_hom_toLinearMap`,
+  `CFT.Foundations.conjH1ChangeCoeff_hom_toLinearMap` (both stated in this module to avoid rebuilding the 269 Foundations
+  importers — moving them to InflationRestrictionGroupChange is a free follow-up). Verdict files for all eleven definitions.
+  Dropped markers: rT on `errorLayerLeftEpiApp_epi`, `.types` on the domain square and on `layerInfResShiftInf_colim_δ_source`,
+  `maxHeartbeats 400000`/`800000`; all four `erw` in `…_δ_source` became `rw` (its `hM` is now the landed API lemma
+  `ι_layerInfResMidColimIso_hom`). Declared + annotated: `errorLayerLeftEpiNatTrans_codomain_square` (upstream,
+  `groupCohomology.functor` object boundary), `layerInfResShiftInf_colim_δ_source_core` (upstream), and the two extracted
+  lemmas `continuousInf_contShiftUp_δ_eq` (upstream) / `layerInfResShiftInfApp_comp_δ` (construction, needs the
+  `restructured` compatible-pair isos).
+  Long proofs: the 165-line `…_δ_source_core` was split into three lemmas (now ≈85 lines, half comments); the 106-line
+  domain square lost its degree-1 core (`layerInfResRawInfl_one_eq_conjH1Change_comp`); three-question comments on both and
+  on `…_δ_source`.
+  Lessons:
+  - Next time a proof `simp only [def, foo_hom]` uses an rfl `_hom` lemma of an untagged def, switch to `rw`: simp applies
+    rfl lemmas as dsimp steps and seamcheck charges the unfolding (`groupCohomologyIsoOfCompatiblePair_hom` here; the
+    verdict file already said so — read verdict `tried` text before rewriting).
+  - Next time a reshaped `continuousInf_comm_δ`-style lemma gains `relInvariantsDiscreteModelIso` legs, state the consumer
+    step with the legs and cancel them with a local `F.map (G.map e.hom) ≫ F.map (G.map e.inv) ≫ g = g` helper; `rw
+    [Iso.hom_inv_id]` fails when one leg is spelled at `(contShiftUpShortComplex B).X₃` (prove the `hom ≫ inv = 𝟙` at that
+    spelling with `Iso.hom_inv_id _` and `simp only [← Functor.map_comp]` first).
+  - Watch for `Functor.map_id` resolving to the *monad* lemma under `open CategoryTheory`: write
+    `CategoryTheory.Functor.map_id`.
+  - Watch for `timeout 595 python3 seamcheck.py`: on a 1200-line module it exceeds 600 s and silently leaves the previous
+    JSON in place; run it under `nohup … &` and poll.
   2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology
   subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md). Resumes when Edison rules.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 39).

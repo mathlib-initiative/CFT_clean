@@ -283,32 +283,6 @@ lemma coindResTrace_comp_coindRelabelIso [Finite ↥H₂]
   rw [hcoe, ← map_inv e, hφ]
   rfl
 
-/-- **Chain-level naturality square for `restrictedCor` under group relabeling.**
-The finite Tate corestriction chain map `restrictedCor` (`= N_{G/H}`) commutes
-with the group-relabeling Tate chain isomorphism `tateComplexIsoOfCompatiblePair`
-(built from `relabelTate`):
-
-  `(tateComplexIsoOfCompatiblePair e (coindRelabelIso e φ H₂)).hom`
-    `  ≫ restrictedCor A (H₂.comap e.toMonoidHom)`
-  `  = restrictedCor B H₂ ≫ (tateComplexIsoOfCompatiblePair e φ).hom`.
-
-This is the chain-level content of Prop. 1.20's group-naturality; passing it
-through `homologyMap` and splicing with the resolution-independence bridge
-closes `tateCor_comp_tateCohomologyIsoOfCompatiblePair`. -/
--- blueprint.tex foundations:tate-cor-res (Prop. 1.20) — chain square: cor ∘ relabel
-theorem restrictedCor_comp_tateComplexIsoOfCompatiblePair [Finite ↥H₂]
-    [Finite ↥(H₂.comap e.toMonoidHom)] :
-    (tateComplexIsoOfCompatiblePair e (coindRelabelIso e φ H₂)).hom
-        ≫ restrictedCor A (H₂.comap e.toMonoidHom)
-      = restrictedCor B H₂ ≫ (tateComplexIsoOfCompatiblePair e φ).hom := by
-  -- Read both compatible-pair isos through their `tateComplex`-spelled API lemma (unfolding
-  -- `tateComplexIsoOfCompatiblePair` itself exposes Mathlib's `(tateComplexFunctor k G).obj`,
-  -- equal to `tateComplex` only by unfolding the functor), then splice the trace square.
-  rw [tateComplexIsoOfCompatiblePair_hom, tateComplexIsoOfCompatiblePair_hom, restrictedCor,
-    restrictedCor, Category.assoc, ← tateComplex_map_comp,
-    coindResTrace_comp_coindRelabelIso e φ H₂, tateComplex_map_comp, ← Category.assoc,
-    relabelTate_naturality e (coindResTrace B H₂), Category.assoc]
-
 omit [Finite G₁] [Finite G₂] in
 /-- **The res-analog of `coindResTrace_comp_coindRelabelIso`: the adjunction unit
 commutes with relabeling.**  The unit `η_B : B ⟶ Coind^{↥H₂}_{G₂}(Res_{H₂} B)` of
@@ -361,6 +335,32 @@ theorem restrictedRes_comp_tateComplexIsoOfCompatiblePair [Finite ↥H₂]
     ((Rep.resCoindAdjunction k H₂.subtype).unit.app B)
     ((Rep.resCoindAdjunction k (H₂.comap e.toMonoidHom).subtype).unit.app A)
     (unit_comp_coindRelabelIso e φ H₂).symm).symm
+
+/-- **Chain-level naturality square for `restrictedCor` under group relabeling.**
+The finite Tate corestriction chain map `restrictedCor` (`= N_{G/H}`) commutes
+with the group-relabeling Tate chain isomorphism `tateComplexIsoOfCompatiblePair`
+(built from `relabelTate`):
+
+  `(tateComplexIsoOfCompatiblePair e (coindRelabelIso e φ H₂)).hom`
+    `  ≫ restrictedCor A (H₂.comap e.toMonoidHom)`
+  `  = restrictedCor B H₂ ≫ (tateComplexIsoOfCompatiblePair e φ).hom`.
+
+This is the chain-level content of Prop. 1.20's group-naturality; passing it
+through `homologyMap` and splicing with the resolution-independence bridge
+closes `tateCor_comp_tateCohomologyIsoOfCompatiblePair`. -/
+-- blueprint.tex foundations:tate-cor-res (Prop. 1.20) — chain square: cor ∘ relabel
+theorem restrictedCor_comp_tateComplexIsoOfCompatiblePair [Finite ↥H₂]
+    [Finite ↥(H₂.comap e.toMonoidHom)] :
+    (tateComplexIsoOfCompatiblePair e (coindRelabelIso e φ H₂)).hom
+        ≫ restrictedCor A (H₂.comap e.toMonoidHom)
+      = restrictedCor B H₂ ≫ (tateComplexIsoOfCompatiblePair e φ).hom := by
+  -- Read both compatible-pair isos through their `tateComplex`-spelled API lemma (unfolding
+  -- `tateComplexIsoOfCompatiblePair` itself exposes Mathlib's `(tateComplexFunctor k G).obj`,
+  -- equal to `tateComplex` only by unfolding the functor), then splice the trace square.
+  rw [tateComplexIsoOfCompatiblePair_hom, tateComplexIsoOfCompatiblePair_hom, restrictedCor,
+    restrictedCor, Category.assoc, ← tateComplex_map_comp,
+    coindResTrace_comp_coindRelabelIso e φ H₂, tateComplex_map_comp, ← Category.assoc,
+    relabelTate_naturality e (coindResTrace B H₂), Category.assoc]
 
 end Relabel
 

@@ -127,6 +127,12 @@ notes: |
   | 716 maxHeartbeats 400000 | kept + `perf` (deleting it: whnf timeout at 200000) |
   | 937 tateCor_comp_… | kept + `upstream` (tateCor's own body crosses tateCohomologyFunctor) |
   | 984 tateRes_comp_… | kept + `upstream` (same, tateRes) |
+  Declaration move: `restrictedCor_comp_tateComplexIsoOfCompatiblePair` now sits after
+  `restrictedRes_comp_tateComplexIsoOfCompatiblePair` (end of `section Relabel`). Reason: the gate's `inherited_theorem`
+  compares `decl_blocks` text up to the next top-level command; deleting the 281 `set_option … in` line extended the
+  block of the (unchanged, baseline-hidden) `coindResTrace_comp_coindRelabelIso` into the next docstring, so the gate
+  charged it as a new hidden seam (`needs [coindRelabelEquiv, coindResTrace]`; the same row is in .lake/seams0.json,
+  measured before any edit). After the move every failing row is `inherited_theorem == True` again.
   Lessons:
   - Next time, probe flag removal with `lake env lean .lake/probe/Copy.lean` on a copy of the module (this one: ~10 s for
     the whole file, every failing theorem reported at once) instead of `lake build` + seamcheck (seamcheck: ~10 min).
@@ -136,3 +142,7 @@ notes: |
   - Watch for: a flag on a theorem whose statement uses `tateCor`/`tateRes`/`_root_.tateCohomology` next to
     `homologyMap` cannot drop from CFT — those defs are typed modulo Mathlib's `tateCohomologyFunctor`; annotate upstream
     and move on (measured here on 937/984/713).
+  - Watch for: deleting a `set_option … in` above theorem T makes the gate charge the *preceding* unchanged theorem's
+    inherited hidden seam (its `decl_blocks` text now runs into T's docstring). Check
+    `port_gate_check.inherited_theorem(base, cur, name)` for every failing row before the gate; gate-tool gap worth
+    fixing (end the block at the next docstring too).

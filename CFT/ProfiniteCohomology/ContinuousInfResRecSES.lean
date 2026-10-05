@@ -162,6 +162,42 @@ theorem layerImgQuot_le_comap {V' V : Subgroup G} [V.Normal] [V'.Normal] (h : V'
   rintro x ⟨u, hu, rfl⟩
   exact ⟨u, hu, rfl⟩
 
+omit [TopologicalSpace G] in
+/-- The layer quotient tower composes: `G⧸W ↠ G⧸V' ↠ G⧸V` is `G⧸W ↠ G⧸V`.  The quotient-map
+step shared by the three legs of `layerKerInfSCMapΦ_comp`. -/
+-- blueprint.tex foundations:inf-res (Prop. 1.29) — layer quotient tower composition
+theorem layerQuotMap_comp {W V' V : Subgroup G} [W.Normal] [V'.Normal] [V.Normal]
+    (h₁ : V' ≤ V) (h₂ : W ≤ V') :
+    (QuotientGroup.map V' V (MonoidHom.id G) (by simpa using h₁)).comp
+        (QuotientGroup.map W V' (MonoidHom.id G) (by simpa using h₂))
+      = QuotientGroup.map W V (MonoidHom.id G) (by simpa using h₂.trans h₁) := by
+  ext g
+  simp
+
+/-- The layer image subgroups are compatible with the composite quotient map `G⧸W ↠ G⧸V`;
+the `comap` hypothesis of the three `*_change_comp` laws in `layerKerInfSCMapΦ_comp`. -/
+-- blueprint.tex foundations:inf-res (Prop. 1.29) — layer image compatibility, composite
+theorem layerImgQuot_le_comap_comp {W V' V : Subgroup G} [W.Normal] [V'.Normal] [V.Normal]
+    (h₁ : V' ≤ V) (h₂ : W ≤ V') :
+    layerImgQuot U W ≤ (layerImgQuot U V).comap
+      ((QuotientGroup.map V' V (MonoidHom.id G) (by simpa using h₁)).comp
+        (QuotientGroup.map W V' (MonoidHom.id G) (by simpa using h₂))) := by
+  rw [layerQuotMap_comp h₁ h₂]
+  exact layerImgQuot_le_comap U (h₂.trans h₁)
+
+omit [TopologicalSpace G] in
+/-- The whole-quotient coefficient inclusions compose along the layer tower `W ≤ V' ≤ V`:
+`Res (A^V ↪ A^{V'}) ≫ (A^{V'} ↪ A^W)` and `A^V ↪ A^W` have the same underlying linear map.
+The coefficient half of the `*_hom_congr` match in `layerKerInfLeftMap_comp` /
+`layerKerInfRightMap_compAssemble`, stated once so their proof terms stay small. -/
+-- blueprint.tex foundations:inf-res (Prop. 1.29) — coefficient inclusions compose
+theorem fixedIncl_res_comp_toLinearMap {W V' V : Subgroup G} [W.Normal] [V'.Normal] [V.Normal]
+    (h₁ : V' ≤ V) (h₂ : W ≤ V') :
+    ((Rep.resFunctor (QuotientGroup.map W V' (MonoidHom.id G) (by simpa using h₂))).map
+        (fixedIncl (A := A) h₁) ≫ fixedIncl (A := A) h₂).hom.toLinearMap
+      = (fixedIncl (A := A) (h₂.trans h₁)).hom.toLinearMap := by
+  ext x; rfl
+
 /-- **The object value of the LEFT term functor** at a layer `V ≤ U`:
 `(kerInfShiftKerPcatFunctor (U⧸V) m).obj (A^V) = kernel (kerInfShiftPcat (A^V) (U⧸V) m)`,
 the per-layer inflation-shift-kernel of the abstract recursion SES. -/
@@ -367,7 +403,7 @@ theorem layerKerInfLeftMap_comp {V V' W : LayerInfResIndexCat U}
       (layerImgQuot U (W.obj.unop : Subgroup G)) (layerImgQuot U (V'.obj.unop : Subgroup G))
       (layerImgQuot U (V.obj.unop : Subgroup G))
       (layerImgQuot_le_comap U h₁) (layerImgQuot_le_comap U h₂)
-      (by rintro _ ⟨u, hu, rfl⟩; exact ⟨u, hu, rfl⟩)
+      (layerImgQuot_le_comap_comp U h₁ h₂)
       (Rep.quotientToInvariants A (V.obj.unop : Subgroup G)) m
   slice_lhs 1 2 => rw [← hcc]
   slice_lhs 2 3 => rw [← Functor.map_comp]
@@ -375,8 +411,8 @@ theorem layerKerInfLeftMap_comp {V V' W : LayerInfResIndexCat U}
   refine kerInfShiftKerPcatFunctorChange_hom_congr ?_ _ _ _
     (layerImgQuot_le_comap U (h₂.trans h₁))
     (Rep.quotientToInvariants A (V.obj.unop : Subgroup G)) m _ _ ?_
-  · ext g; rfl
-  · ext x; rfl
+  · exact layerQuotMap_comp h₁ h₂
+  · exact fixedIncl_res_comp_toLinearMap A h₁ h₂
 
 /-- **The LEFT term functor** of the layer recursive inflation-kernel SES over
 `LayerInfResIndexCat U`, `V ↦ kernel (kerInfShiftPcat (A^V) (U⧸V) m)`, with the
@@ -585,8 +621,8 @@ theorem layerKerInfRightMap_compAssemble {W V' V : Subgroup G}
   rw [layerKerInfRightMap]
   refine kerInflationShiftFunctorChange_hom_congr ?_ _ _ hc₁₃ _
     (Rep.quotientToInvariants A V) m _ _ ?_
-  · ext g; rfl
-  · ext x; rfl
+  · exact layerQuotMap_comp h₁ h₂
+  · exact fixedIncl_res_comp_toLinearMap A h₁ h₂
 
 /-- Composition law of the RIGHT-term transition map (transitivity for
 `W ≤ V' ≤ V`): combines `kerInflationShiftFunctorChange_change_comp` (the
@@ -607,26 +643,25 @@ theorem layerKerInfRightMap_comp {W V' V : Subgroup G} [W.Normal] [V'.Normal] [V
     (h₁ : V' ≤ V) (h₂ : W ≤ V') :
     layerKerInfRightMap A m U h₁ ≫ layerKerInfRightMap A m U h₂
       = layerKerInfRightMap A m U (h₂.trans h₁) := by
-  conv_lhs => simp only [layerKerInfRightMap]
-  simp only [Category.assoc]
-  slice_lhs 2 3 =>
-    rw [kerInflationShiftFunctorChange_naturality
+  -- Rewrite only with stated equations (no `simp` on the target, which turned the target's
+  -- `(Rep.resFunctor q).map` into `Rep.resMap` and left the closing defeq to the checker:
+  -- a > 4M-heartbeat `whnf` at `.implicit`).  Interchange the inner coefficient inclusion past
+  -- the second change factor, merge the change factors, and fold into the composed-quotient form.
+  have hnat := kerInflationShiftFunctorChange_naturality
       (QuotientGroup.map W V' (MonoidHom.id G) (by simpa using h₂))
       (layerImgQuot U W) (layerImgQuot U V')
-      (by rintro _ ⟨u, hu, rfl⟩; exact ⟨u, hu, rfl⟩) (fixedIncl (A := A) h₁) m]
-  simp only [Category.assoc]
-  -- combine the two change factors via the (statement-cited) composition law
+      (layerImgQuot_le_comap U h₂) (fixedIncl (A := A) h₁) m
   have hcc := kerInflationShiftFunctorChange_change_comp
       (QuotientGroup.map V' V (MonoidHom.id G) (by simpa using h₁))
       (QuotientGroup.map W V' (MonoidHom.id G) (by simpa using h₂))
       (layerImgQuot U W) (layerImgQuot U V') (layerImgQuot U V)
-      (by rintro _ ⟨u, hu, rfl⟩; exact ⟨u, hu, rfl⟩)
-      (by rintro _ ⟨u, hu, rfl⟩; exact ⟨u, hu, rfl⟩)
-      (by rintro _ ⟨u, hu, rfl⟩; exact ⟨u, hu, rfl⟩)
+      (layerImgQuot_le_comap U h₁) (layerImgQuot_le_comap U h₂)
+      (layerImgQuot_le_comap_comp U h₁ h₂)
       (Rep.quotientToInvariants A V) m
-  slice_lhs 1 2 => rw [← hcc]
-  slice_lhs 2 3 => rw [← Functor.map_comp]
-  exact layerKerInfRightMap_compAssemble A m U h₁ h₂ _
+  rw [← layerKerInfRightMap_compAssemble A m U h₁ h₂ (layerImgQuot_le_comap_comp U h₁ h₂),
+    layerKerInfRightMap, layerKerInfRightMap, Category.assoc,
+    ← Category.assoc (CategoryTheory.Functor.map _ _), hnat, CategoryTheory.Functor.map_comp, hcc]
+  simp only [Category.assoc]
 
 /-- **The RIGHT term functor** of the layer recursive inflation-kernel SES over
 `LayerInfResIndexCat U`, `V ↦ (kerInflationFunctor (U⧸V) (m+1)).obj (shiftUp (A^V))`

@@ -699,7 +699,6 @@ theorem conj_shiftUp_δ_naturality (A : Rep k G) (H : Subgroup G) (σ : G) (n : 
             (n + 1) rfl :=
   (conj_comm_δ (shiftUpShortComplex_shortExact A) H σ n (n + 1) rfl).symm
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Naturality of the iterated dimension-shift connecting map under
 conjugation** (blueprint `foundations:conj`, Prop. 1.18, tex line 795; proof at
 tex line 816; dimension shift `foundations:dim-shift`, tex line 665).
@@ -721,11 +720,11 @@ theorem conj_shiftUpIter_δ_naturality (A : Rep k G) (H : Subgroup G) (σ : G) (
         = conj A H σ m ≫ (eqToHom (by rw [hm]) :
             groupCohomology (Rep.res (conjSubgroup H σ).subtype A) m ⟶
               groupCohomology (Rep.res (conjSubgroup H σ).subtype A) m') := by
-    intro m m' hm; subst hm; simp
+    intro m m' hm; exact (eqToHom_naturality (fun m => conj A H σ m) hm).symm
   induction p generalizing n with
   | zero =>
-    simp only [shiftUpIter_δ, shiftUpIter_zero, Nat.add_zero]
-    exact hcomm n (n + 0) (by omega)
+    rw [shiftUpIter_δ, shiftUpIter_δ]
+    exact hcomm n (n + 0) rfl
   | succ p ih =>
     -- Single-step naturality, with explicit type so the `ShortComplex.map`
     -- universe metavariables are pinned (an un-annotated `have` leaves them stuck).
@@ -1079,7 +1078,6 @@ theorem dcTerm_shiftUp_δ_naturality (U V : Subgroup G) (A : Rep.{u} k G) (σ : 
   exact (whisk _ (dcRes_shiftUp_δ_naturality U V A σ n)).trans
     (congrArg (fun m => _ ≫ m) e1)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Iterated δ-naturality of `dcTerm`.** The iterate `δ^p` commutes with
 `dcTerm`: `δ^p_V ≫ dcTerm(A)_{n+p} = dcTerm(A_p)_n ≫ δ^p_U`, where `A_p =
 shiftUpIter A p`. Proved by induction on `p` from the single step
@@ -1095,11 +1093,11 @@ theorem dcTerm_shiftUpIter_δ_naturality (U V : Subgroup G) (A : Rep.{u} k G) (�
         = dcTerm U V A σ m ≫ (eqToHom (by rw [hm]) :
             groupCohomology (Rep.res U.subtype A) m
               ⟶ groupCohomology (Rep.res U.subtype A) m') := by
-    intro m m' hm; subst hm; simp
+    intro m m' hm; exact (eqToHom_naturality (fun m => dcTerm U V A σ m) hm).symm
   induction p generalizing n with
   | zero =>
-    simp only [shiftUpIter_δ, shiftUpIter_zero, Nat.add_zero]
-    exact hcomm n (n + 0) (by omega)
+    rw [shiftUpIter_δ, shiftUpIter_δ]
+    exact hcomm n (n + 0) rfl
   | succ p ih =>
     have step :
         groupCohomology.δ (shiftUpShortComplex_res_shortExact (shiftUpIter A p) V) n (n + 1) rfl
@@ -1185,7 +1183,6 @@ noncomputable def corRes (A : Rep.{u} k G) (U V : Subgroup G) [Fintype (G ⧸ V)
     (n : ℕ) : groupCohomology (Rep.res V.subtype A) n ⟶ groupCohomology (Rep.res U.subtype A) n :=
   cor A V n ≫ res A U n
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Iterated δ-naturality of `cor^V_G ∘ res^G_U`.** `δ^p_V ≫ corRes(A)_{n+p} =
 corRes(A_p)_n ≫ δ^p_U`, by induction on `p` from `corRes_shiftUp_δ_naturality`,
 mirroring `dcTerm_shiftUpIter_δ_naturality`. -/
@@ -1201,11 +1198,11 @@ theorem corRes_shiftUpIter_δ_naturality (A : Rep.{u} k G) (U V : Subgroup G)
           ≫ (eqToHom (by rw [hm]) :
               groupCohomology (Rep.res U.subtype A) m
                 ⟶ groupCohomology (Rep.res U.subtype A) m') := by
-    intro m m' hm; subst hm; simp
+    intro m m' hm; exact (eqToHom_naturality (fun m => corRes A U V m) hm).symm
   induction p generalizing n with
   | zero =>
-    simp only [shiftUpIter_δ, shiftUpIter_zero, Nat.add_zero]
-    exact hcomm n (n + 0) (by omega)
+    rw [shiftUpIter_δ, shiftUpIter_δ]
+    exact hcomm n (n + 0) rfl
   | succ p ih =>
     have step :
         groupCohomology.δ (shiftUpShortComplex_res_shortExact (shiftUpIter A p) V) n (n + 1) rfl
@@ -1213,7 +1210,7 @@ theorem corRes_shiftUpIter_δ_naturality (A : Rep.{u} k G) (U V : Subgroup G)
           = corRes (shiftUp (shiftUpIter A p)) U V n
             ≫ groupCohomology.δ (shiftUpShortComplex_res_shortExact (shiftUpIter A p) U) n
               (n + 1) rfl := by
-      simp only [corRes]
+      rw [corRes, corRes]
       exact corRes_shiftUp_δ_naturality (shiftUpIter A p) U V n
     rw [shiftUpIter_δ, shiftUpIter_δ]
     simp only [Category.assoc]
@@ -1310,7 +1307,6 @@ theorem resCor_shiftUp_δ_naturality (A : Rep.{u} k G) (H : Subgroup G)
             (Category.assoc (res (shiftUp A) H n) (cor (shiftUp A) H n)
               (groupCohomology.δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl)).symm)))
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Iterated `δ`-naturality of `res ∘ cor`** (blueprint `foundations:cor-res`,
 Cor. 1.21; dimension shift `foundations:dim-shift`). The endomorphism
 `res^G_H ≫ cor^H_G` commutes with the whole-group iterated dimension-shift
@@ -1331,11 +1327,11 @@ theorem resCor_shiftUpIter_δ_naturality (A : Rep.{u} k G) (H : Subgroup G)
           ≫ (res A H m' ≫ cor A H m')
         = (res A H m ≫ cor A H m)
           ≫ (eqToHom (by rw [hm]) : groupCohomology A m ⟶ groupCohomology A m') := by
-    intro m m' hm; subst hm; simp
+    intro m m' hm; exact (eqToHom_naturality (fun m => res A H m ≫ cor A H m) hm).symm
   induction p generalizing n with
   | zero =>
-    simp only [shiftUpIter_δ_G, shiftUpIter_zero, Nat.add_zero]
-    exact hcomm n (n + 0) (by omega)
+    rw [shiftUpIter_δ_G]
+    exact hcomm n (n + 0) rfl
   | succ p ih =>
     have step :
         groupCohomology.δ (shiftUpShortComplex_shortExact (shiftUpIter A p)) n (n + 1) rfl

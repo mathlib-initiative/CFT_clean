@@ -97,17 +97,24 @@ description: |
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 6, "erw": 1, "change": 1, "heartbeats_or_recdepth": 3, "respectTransparency": 3}.
 
-  Session 2026-10-05 (worker, worktree_000418). Counts before -> after: set_option core 6 -> 4, erw 1 -> 0, change 1 -> 1.
+  Session 2026-10-05 (worker, worktree_000418). Counts before -> after: set_option core 6 -> 4, erw 1 -> 0, change 1 -> 1 (erw removal honest only since the revision: see below).
   Per-site outcome table:
-  - `erw [Category.assoc]` in `shapiroHomologyIsoNeg_deflationHomology_square`: REMOVED. `reassoc_of% deflationHomology_eq`
-    and `rw [Category.assoc]` both fail after the split: `deflationHomology_eq` composes through
-    `(groupHomology.functor _ _ n).obj X`, which agrees with `groupHomology X n` only by unfolding Mathlib's
-    `groupHomology.functor`. Replaced by a local `hdefl : ∀ {Z} (h : groupHomology (...) n ⟶ Z), deflationHomology .. ≫ h
-    = coinflationHomology .. ≫ groupHomology.map (id) (coeffNorm ..) n ≫ h` proved by `rw [deflationHomology_eq,
-    groupHomology.functor_map]; exact Category.assoc _ _ _`, then `rw [hdefl, ...]`. The three erw comment lines are gone.
-  - `maxHeartbeats 800000` (same decl): RETAINED + ledgered (perf; key `…::maxHeartbeats=800000::shapiroHomologyIsoNeg_deflationHomology_square`,
-    top-level and `occurrences`). Measured value: in-file record 376816 statement-only; hbprof re-measurement was started but did not
-    finish in 15 min under load (killed).
+  - `erw [Category.assoc]` in `shapiroHomologyIsoNeg_deflationHomology_square`: REMOVED (revision, after reviewer round 1).
+    `reassoc_of% deflationHomology_eq` and `rw [Category.assoc]` both fail after the split: `deflationHomology_eq` composes
+    through `(groupHomology.functor _ _ n).obj X`, which agrees with `groupHomology X n` only by unfolding Mathlib's
+    `groupHomology.functor`. Round 1's local `hdefl` (`rw [deflationHomology_eq, groupHomology.functor_map]; exact
+    Category.assoc _ _ _`) only moved that unfolding into a default-transparency `exact` (§C18; rejected). Fix: new API
+    lemma in the defining module, `Deflation.lean`: `@[reassoc] lemma deflationHomology_eq_coinflationHomology_map :
+    deflationHomology A U n = coinflationHomology A U n ≫ groupHomology.map (MonoidHom.id (G ⧸ U)) (coeffNorm A U) n`
+    (proved by the term `deflationHomology_eq A U n`, so no `CFT` def unfolds; the single Mathlib `groupHomology.functor`
+    reconciliation lives in the API lemma, once). The site is `rw [deflationHomology_eq_coinflationHomology_map_assoc,
+    deflationHomology_eq_coinflationHomology_map (Rep.res K.subtype B) (N.subgroupOf K) n]`; `hdefl` and the
+    `simp only [groupHomology.functor_map]` are gone. `with_implicit` test (temporary wraps, built 2026-10-05): both that
+    `rw` and the closing `exact (Category.assoc _ _ _).symm` pass at `.implicit`.
+  - `maxHeartbeats 800000` (same decl): LOWERED to 400000 + ledgered (perf; key `…::maxHeartbeats=400000::shapiroHomologyIsoNeg_deflationHomology_square`,
+    top-level and `occurrences`). With the API-lemma split the proof builds at 400000; with the option deleted the statement
+    times out at the 200000 default (`(deterministic) timeout at isDefEq` at the statement, line 728). In-file record: 376816
+    statement-only. (Lowering is not a reduction: the line stays.)
   - `maxHeartbeats 600000` on `coindResTrace_comp_deflationHomology_layer`: RETAINED + ledgered (perf, 399857 in-file record).
   - `maxHeartbeats 400000` on `shapiroTateNeg_deflationTateNeg_square`: REMOVED (module builds flag-off at the 200000 default;
     a genuine reduction — heartbeats are not a seam).
@@ -123,9 +130,10 @@ notes: |
   Lessons:
   - Next time, before writing a heartbeat/`.types` ledger entry, delete all candidate flags at once and build once: Lean keeps
     elaborating after an error, so one 55 s build tells you which sites are really load-bearing (2 of 3 here were not).
-  - Next time, watch for `reassoc_of%`/`Category.assoc` failing after a `*_eq` lemma stated through `(F.functor ..).obj X`: the
-    middle object is the functor spelling, not `groupHomology X n`; a local `∀ {Z} (h : _ ⟶ Z)` split lemma stated at the
-    target spelling replaces the `erw` cleanly.
+  - Next time an `erw [Category.assoc]` survives because a `*_eq` lemma is stated through `(F.functor ..).map`/`.obj`,
+    restate the `*_eq` lemma at the `groupHomology.map` spelling in the DEFINING module, with `@[reassoc]` (here
+    `deflationHomology_eq_coinflationHomology_map`), and rewrite with it; a local `have` split closed by `exact` only
+    moves the unfolding (§C18, rejected in review). Verify with temporary `with_implicit` wraps on the site's tactics.
   - Next time, do not run `hbprof.py` on a 1300-line module under load: two parallel runs did not finish in 15 min (a plain
     module build is 53 s); use the in-file `#count_heartbeats` record or measure on an idle machine.
   - Next time, never `pkill -f <pattern>` from the bash tool with a pattern that also matches the tool's own command line: it

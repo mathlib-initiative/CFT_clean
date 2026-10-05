@@ -229,14 +229,6 @@
   "task": "port-debt-foundations-changecompat-1",
   "date": "2026-10-05"
  },
- "CFT.Foundations.CompleteResolutionTateBridgeCoind::backward.isDefEq.respectTransparency=false::tateCohomologyCoindIso_homologyMap_naturality": {
-  "cause": "construction",
-  "needs": [],
-  "note": "Inherited declared seam of an already-landed module, surfaced as in-scope because this contribution tags two transparent wrappers in the same file (`resCoindYonedaIso`, `tateComplexCoindHomIso`; see dashboard/definitions/). The marker (`set_option backward.isDefEq.respectTransparency false in`, line 319 region) predates the port. Mechanism: the naturality square is assembled from the three bridge squares and read across the `ComplexShape.up ℤ` vs `(ComplexShape.down ℤ).symm` shape seam of the Hom-complex over `completeStandardResolutionRestricted`, and `completeStandardHomComplex` is a `HomologicalComplex.reshape` of the opposite complete standard resolution, so the two spellings of the degree-`n` object agree only definitionally. The remaining load-bearing definition is `CFT.Foundations.completeStandardHomComplex` (verdict `deferred`, dashboard/definitions/CFT.Foundations.completeStandardHomComplex.json, task port-profinitecohomology-l01-6-1, which tags it and then deletes this marker); the tags landed here already removed `resCoindYonedaIso` and `tateComplexCoindHomIso` from this module's load-bearing sets. Legacy pre-port analysis of the same site is under `occurrences` with cause `transparency-drift`. [2026-09-30 re-measured after merging `port/cft`, which tagged `CFT.Foundations.completeStandardHomComplex` (task port-profinitecohomology-l02-5): seamcheck no longer reports this theorem (.lake/port-seams.json), so the seam is cleared and `needs` is empty. The `set_option` marker is pre-existing debt of this landed module; whether its tactic elaboration still needs it belongs to that module's own pass.",
-  "task": "port-profinitecohomology-l01-6",
-  "date": "2026-09-30",
-  "reason": "Not fixable inside this contribution without the `completeStandardHomComplex` tag, which is the body of the open follow-up task port-profinitecohomology-l01-6-1; the definition has a complete `deferred` verdict with the attempt record."
- },
  "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::cokernelMapIso_tateSC0_naturality": {
   "cause": "upstream",
   "needs": [
@@ -1289,26 +1281,6 @@
    "difficulty": "S",
    "test_now": true,
    "depends_on": []
-  },
-  "CFT.Foundations.CompleteResolutionTateBridgeCoind::backward.isDefEq.respectTransparency=false::rw": {
-   "cause": "port-defeq-debt",
-   "reason": "Inside tateComplexCoindHomIso_homologyMap_naturality, the hL step's rw [← HomologicalComplex.homologyMap_comp] must elaborate a motive over the composite ((tateComplexFunctor k G).map … ≫ (tateComplexCoindHomIso C).hom), whose codomain Hom complex is typed over (ComplexShape.down Z).symm while homologyMap_comp is stated at the defeq shape up Z; the motive typecheck fails at strict/instances transparency, so the original port scoped the option to exactly this rw. It is currently shadowed by the bump's file-level flag at line 18 (deleting it today is a no-op).",
-   "fix": "Rebuild hL in term mode: ((HomologicalComplex.homologyFunctor … 0).map_comp _ _).symm-style composition, mirroring the hbc term proof already in tateZeroπ_comp_homologyMap_tateComplexCoindHomIso in this same file — that removes the rw motive entirely, lets this scoped flag go, and eliminates one failure site for the file-level removal. Unwind order: file-level flag first, then this.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate"
-   ]
-  },
-  "CFT.Foundations.CompleteResolutionTateBridgeCoind::backward.isDefEq.respectTransparency=false::rw::1": {
-   "cause": "port-defeq-debt",
-   "reason": "Same mechanism as the line-319 twin, on the hR branch: rw [← HomologicalComplex.homologyMap_comp] for the composite ending in the NatTrans.mapHomologicalComplex map over (completeStandardResolutionRestricted H).complex.op, typed over (ComplexShape.down Z).symm; the rw motive cannot cross the up-Z shape defeq at strict transparency. Pre-bump port debt, now shadowed by the bump's file-level flag.",
-   "fix": "Same surgery as the hL twin: replace the rw with a term-mode (homologyFunctor n).map_comp composition following the in-file hbc pattern, then delete this scoped option. Do it together with the line-319 occurrence, after the file-level flag has been removed.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate"
-   ]
   },
   "CFT.Foundations.CompleteStandardHomologyIsoGroupHomologyNaturality::backward.isDefEq.respectTransparency=false::completeStandardHomComplexIsoGroupHomology_naturality": {
    "cause": "port-defeq-debt",
@@ -2405,33 +2377,6 @@
     "CFT.Foundations.CompleteResolutionSeam",
     "CFT.Foundations.CompleteResolutionSeamNorm"
    ]
-  },
-  "CFT.Foundations.CompleteResolutionTateBridgeCoind::backward.isDefEq.respectTransparency=false::tateComplexCoindHomIso_naturality": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateComplexCoindHomIso_naturality` needs it. The coinduced bridge decls (resCoindYonedaIso naturality, tateZeroπ_comp_homologyMap_tateComplexCoindHomIso, the homologyMap naturality squares) constantly cross the ComplexShape.up Z vs (ComplexShape.down Z).symm seam of the Hom complex over completeStandardResolutionRestricted; the file's comments show the proofs were kept in term mode so this defeq resolves 'at default transparency (not rw's stricter instances-transparency motive check)'. The bump sweep added the file-level flag on top of two pre-existing scoped flags (lines 319/331) that alone sufficed pre-bump.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test plain removal of the file-level flag while KEEPING the two scoped rw flags — that restores the exact pre-bump state, so any failure attributes cleanly to bump drift rather than the two known rw sites. Do this before touching the scoped ones. Fallback: scope the flag to whichever decl fails (mind the Induced.lean narrowing trap: check all decls, not one).",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.CompleteResolutionTateBridgeCoind::backward.isDefEq.respectTransparency=false::tateZeroπ_comp_homologyMap_tateComplexCoindHomIso": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateZeroπ_comp_homologyMap_tateComplexCoindHomIso` needs it. The coinduced bridge decls (resCoindYonedaIso naturality, tateZeroπ_comp_homologyMap_tateComplexCoindHomIso, the homologyMap naturality squares) constantly cross the ComplexShape.up Z vs (ComplexShape.down Z).symm seam of the Hom complex over completeStandardResolutionRestricted; the file's comments show the proofs were kept in term mode so this defeq resolves 'at default transparency (not rw's stricter instances-transparency motive check)'. The bump sweep added the file-level flag on top of two pre-existing scoped flags (lines 319/331) that alone sufficed pre-bump.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test plain removal of the file-level flag while KEEPING the two scoped rw flags — that restores the exact pre-bump state, so any failure attributes cleanly to bump drift rather than the two known rw sites. Do this before touching the scoped ones. Fallback: scope the flag to whichever decl fails (mind the Induced.lean narrowing trap: check all decls, not one).",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.CompleteResolutionTateBridgeCoind::backward.isDefEq.respectTransparency=false::tateCohomologyCoindIso_homologyMap_naturality": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateCohomologyCoindIso_homologyMap_naturality` needs it. The coinduced bridge decls (resCoindYonedaIso naturality, tateZeroπ_comp_homologyMap_tateComplexCoindHomIso, the homologyMap naturality squares) constantly cross the ComplexShape.up Z vs (ComplexShape.down Z).symm seam of the Hom complex over completeStandardResolutionRestricted; the file's comments show the proofs were kept in term mode so this defeq resolves 'at default transparency (not rw's stricter instances-transparency motive check)'. The bump sweep added the file-level flag on top of two pre-existing scoped flags (lines 319/331) that alone sufficed pre-bump.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test plain removal of the file-level flag while KEEPING the two scoped rw flags — that restores the exact pre-bump state, so any failure attributes cleanly to bump drift rather than the two known rw sites. Do this before touching the scoped ones. Fallback: scope the flag to whichever decl fails (mind the Induced.lean narrowing trap: check all decls, not one).",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
   },
   "CFT.Foundations.CompleteResolutionTateBridgeCoindNegOne::backward.isDefEq.respectTransparency=false::modifiedHomologyZeroIsoTateNegOne_comp_homologyMap_coind": {
    "cause": "transparency-drift",
@@ -4263,26 +4208,6 @@
    "difficulty": "M",
    "test_now": false,
    "depends_on": []
-  },
-  "CFT.Foundations.CompleteResolutionTateBridgeCoind::backward.isDefEq.respectTransparency=false::exact": {
-   "cause": "port-defeq-debt",
-   "reason": "Two one-line tactic-level flags (`set_option … in rw [Category.assoc]`, `… in rw [Iso.eq_inv_comp]`, lines 390–391) inside the same naturality proof as the `::rw` siblings; recovered 2026-08-25 by cross-checking the scanner against `aftk tech-debt` (the regex required `in` at end of line). Same mechanism as the siblings: Inside tateComplexCoindHomIso_homologyMap_naturality, the hL step's rw [← HomologicalComplex.homologyMap_comp] must elaborate a motive over the composite ((tateComplexFunctor k G).map … ≫ (tateComplexCoindHomIso C).hom), whose codomain Hom complex is typed over (ComplexShape.down Z).symm while homologyMap_comp is stated at the defeq shape up Z; the motive typecheck fails at strict/instances transparency, so the original port scoped the option to exactly this rw. It is currently shadowed by the bump's file-level flag at line 18 (deleting it today is a no-op).",
-   "fix": "Rebuild hL in term mode: ((HomologicalComplex.homologyFunctor … 0).map_comp _ _).symm-style composition, mirroring the hbc term proof already in tateZeroπ_comp_homologyMap_tateComplexCoindHomIso in this same file — that removes the rw motive entirely, lets this scoped flag go, and eliminates one failure site for the file-level removal. Unwind order: file-level flag first, then this.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate"
-   ]
-  },
-  "CFT.Foundations.CompleteResolutionTateBridgeCoind::backward.isDefEq.respectTransparency=false::exact::1": {
-   "cause": "port-defeq-debt",
-   "reason": "Two one-line tactic-level flags (`set_option … in rw [Category.assoc]`, `… in rw [Iso.eq_inv_comp]`, lines 390–391) inside the same naturality proof as the `::rw` siblings; recovered 2026-08-25 by cross-checking the scanner against `aftk tech-debt` (the regex required `in` at end of line). Same mechanism as the siblings: Inside tateComplexCoindHomIso_homologyMap_naturality, the hL step's rw [← HomologicalComplex.homologyMap_comp] must elaborate a motive over the composite ((tateComplexFunctor k G).map … ≫ (tateComplexCoindHomIso C).hom), whose codomain Hom complex is typed over (ComplexShape.down Z).symm while homologyMap_comp is stated at the defeq shape up Z; the motive typecheck fails at strict/instances transparency, so the original port scoped the option to exactly this rw. It is currently shadowed by the bump's file-level flag at line 18 (deleting it today is a no-op).",
-   "fix": "Rebuild hL in term mode: ((HomologicalComplex.homologyFunctor … 0).map_comp _ _).symm-style composition, mirroring the hbc term proof already in tateZeroπ_comp_homologyMap_tateComplexCoindHomIso in this same file — that removes the rw motive entirely, lets this scoped flag go, and eliminates one failure site for the file-level removal. Unwind order: file-level flag first, then this.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate"
-   ]
   },
   "CFT.Duality.TateNegHomologyIsoSc::backward.isDefEq.respectTransparency=false::correction_tail_eq": {
    "cause": "upstream",
@@ -10764,5 +10689,65 @@
    "CFT.Foundations.kerInflationRecShortComplexChange"
   ],
   "note": "port-source marker: the δ-epi coefficient naturality `hnat` and `kerInfShiftLeftEpi_change_square` match the folded composite only up to `Normal`-instance / `conjQuotientRepresentation` defeq boundaries. `hτ1` now reads `(layerKerInfSCMapΦ …).τ₁` through the rfl-API `kerInflationRecShortComplexChange_τ₁` (dropping `kerInflationRecShortComplexFunctorChange` from the load-bearing set); the row is captured: false and its unminimised set still names `kerInflationRecShortComplexChange`. Verdicts cited: dashboard/definitions/CFT.Foundations.kerInflationRecShortComplexChange.json (api-lemma), CFT.Foundations.kerInflationRecShortComplexFunctorChange.json (api-lemma)."
+ },
+ "CFT.Foundations.CompleteResolutionTateBridgeCoind::upstream::tateCohomologyCoindIso_homologyMap_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "ComplexShape.down'",
+   "tateComplexFunctor",
+   "ComplexShape.up'",
+   "ComplexShape.down",
+   "ComplexShape.up"
+  ],
+  "note": "RELOCATED, not reduced: the `backward.isDefEq.respectTransparency false` marker(s) on this theorem were removed in task port-debt-foundations-completeresolutiontatebridgecoind-1: the whole-theorem flag and the two inline flags of `sq3inv` are gone: `sq3inv` is now the term `(Iso.comp_inv_eq (F.mapIso _)).mpr ((Iso.eq_inv_comp (F.mapIso _)).mpr sq3.symm |>.trans (Category.assoc _ _ _).symm)` (which also retired the module's only `change`), the last `calc` step of `mid` is an `Eq.trans` (calc's `Trans Eq Eq` instance search runs at instances transparency and failed across the shape seam), and the closing `rw [Category.assoc, Category.assoc]` is a term-mode `congrArg`/`Category.assoc` chain. The row stays a hidden seam. The STATEMENT composes morphisms of Hom-complexes typed over `(ComplexShape.down ℤ).symm` (`((linearYoneda k (Rep k ↥H)).obj B).mapHomologicalComplex (ComplexShape.down ℤ).symm` over `completeStandardResolutionRestricted`) with `HomologicalComplex.homologyMap`/`homologyFunctor`/`tateComplexFunctor` data at `ComplexShape.up ℤ`; the two shapes agree only by unfolding Mathlib's plain defs `ComplexShape.up`/`up'`/`down`/`down'`, so the stored proof term fails the `.implicit` re-check however the proof is phrased. No `CFT.*` constant in the load-bearing set (`resCoindYonedaIso`, `tateComplexCoindHomIso`, `completeStandardHomComplex`, `tateComplexStandardHomIso` are already `@[implicit_reducible]` with verdicts under dashboard/definitions/). Fix upstream: a reducible identification `(ComplexShape.down ℤ).symm = ComplexShape.up ℤ` (or Mathlib's `homologyIsoOp`/`linearYoneda` Hom-complex stated over `up ℤ`).",
+  "evidence": "seamcheck .lake/seams.json after removal (2026-10-05): FAIL, declared false, needs HomologicalComplex.homologyFunctor, ComplexShape.down', tateComplexFunctor, ComplexShape.up', ComplexShape.down, ComplexShape.up, hidden_needs_ours 0; before removal (.lake/seams.orig.json, flags in place) the row was declared with needs HomologicalComplex.homologyFunctor, ComplexShape.down', tateComplexFunctor, ComplexShape.up', ComplexShape.down, ComplexShape.up — identical 6-entry set, nothing absorbed (module builds green with no set_option).",
+  "task": "port-debt-foundations-completeresolutiontatebridgecoind-1",
+  "date": "2026-10-05"
+ },
+ "CFT.Foundations.CompleteResolutionTateBridgeCoind::upstream::tateComplexCoindHomIso_homologyMap_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "ComplexShape.down'",
+   "tateComplexFunctor",
+   "ComplexShape.up'",
+   "ComplexShape.down",
+   "ComplexShape.up"
+  ],
+  "note": "RELOCATED, not reduced: the `backward.isDefEq.respectTransparency false` marker(s) on this theorem were removed in task port-debt-foundations-completeresolutiontatebridgecoind-1: the two inline `set_option … in rw [← HomologicalComplex.homologyMap_comp]` (hL, hR) are now `exact (HomologicalComplex.homologyMap_comp _ _ n).symm`. The row stays a hidden seam. The STATEMENT composes morphisms of Hom-complexes typed over `(ComplexShape.down ℤ).symm` (`((linearYoneda k (Rep k ↥H)).obj B).mapHomologicalComplex (ComplexShape.down ℤ).symm` over `completeStandardResolutionRestricted`) with `HomologicalComplex.homologyMap`/`homologyFunctor`/`tateComplexFunctor` data at `ComplexShape.up ℤ`; the two shapes agree only by unfolding Mathlib's plain defs `ComplexShape.up`/`up'`/`down`/`down'`, so the stored proof term fails the `.implicit` re-check however the proof is phrased. No `CFT.*` constant in the load-bearing set (`resCoindYonedaIso`, `tateComplexCoindHomIso`, `completeStandardHomComplex`, `tateComplexStandardHomIso` are already `@[implicit_reducible]` with verdicts under dashboard/definitions/). Fix upstream: a reducible identification `(ComplexShape.down ℤ).symm = ComplexShape.up ℤ` (or Mathlib's `homologyIsoOp`/`linearYoneda` Hom-complex stated over `up ℤ`).",
+  "evidence": "seamcheck .lake/seams.json after removal (2026-10-05): FAIL, declared false, needs ComplexShape.down', tateComplexFunctor, ComplexShape.up', ComplexShape.down, ComplexShape.up, hidden_needs_ours 0; before removal (.lake/seams.orig.json, flags in place) the row was declared with needs ComplexShape.down', tateComplexFunctor, ComplexShape.up', ComplexShape.down, ComplexShape.up — identical 5-entry set, nothing absorbed (module builds green with no set_option).",
+  "task": "port-debt-foundations-completeresolutiontatebridgecoind-1",
+  "date": "2026-10-05"
+ },
+ "CFT.Foundations.CompleteResolutionTateBridgeCoind::upstream::tateComplexCoindHomIso_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "ComplexShape.down'",
+   "HomologicalComplex.op",
+   "tateComplexFunctor",
+   "ComplexShape.up'",
+   "ComplexShape.down",
+   "ComplexShape.up"
+  ],
+  "note": "RELOCATED, not reduced: the `backward.isDefEq.respectTransparency false` marker(s) on this theorem were removed in task port-debt-foundations-completeresolutiontatebridgecoind-1: the whole-theorem flag is gone. Without the flag the degreewise `simp only [HomologicalComplex.comp_f, NatTrans.mapHomologicalComplex_app_f, NatIso.mapHomologicalComplex_inv_app_f, Iso.trans_hom, Iso.symm_hom, Iso.app_inv]` steps no longer fire (the goal's composites mix the `up ℤ` and `(down ℤ).symm` Hom-instances), so each is now an explicit term with its arguments given (`stdi'`, the new API lemma `tateComplexCoindHomIso_hom_f` (degreewise formula of the wrapper, a hidden Mathlib-only shape row itself), the final `comp_f`/`NatTrans.mapHomologicalComplex_app_f` step) inside a `congrArg`/`Category.assoc`/`Eq.trans` chain; the closing term no longer unfolds `NatTrans.mapHomologicalComplex`/`NatIso.mapHomologicalComplex` (a first attempt that merely trimmed the inert simp lemmas let the closing `exact` absorb them and grew the needs to 9 entries — rejected in review round 1). The row stays a hidden seam. The STATEMENT composes morphisms of Hom-complexes typed over `(ComplexShape.down ℤ).symm` (`((linearYoneda k (Rep k ↥H)).obj B).mapHomologicalComplex (ComplexShape.down ℤ).symm` over `completeStandardResolutionRestricted`) with `HomologicalComplex.homologyMap`/`homologyFunctor`/`tateComplexFunctor` data at `ComplexShape.up ℤ`; the two shapes agree only by unfolding Mathlib's plain defs `ComplexShape.up`/`up'`/`down`/`down'`, so the stored proof term fails the `.implicit` re-check however the proof is phrased. No `CFT.*` constant in the load-bearing set (`resCoindYonedaIso`, `tateComplexCoindHomIso`, `completeStandardHomComplex`, `tateComplexStandardHomIso` are already `@[implicit_reducible]` with verdicts under dashboard/definitions/). Fix upstream: a reducible identification `(ComplexShape.down ℤ).symm = ComplexShape.up ℤ` (or Mathlib's `homologyIsoOp`/`linearYoneda` Hom-complex stated over `up ℤ`).",
+  "evidence": "seamcheck .lake/seams.json after removal (2026-10-05, round 2): FAIL, declared false, needs ComplexShape.down', HomologicalComplex.op, tateComplexFunctor, ComplexShape.up', ComplexShape.down, ComplexShape.up (6 entries), hidden_needs_ours 0; before removal (.lake/seams.orig.json, flag in place) the row was declared with needs ComplexShape.down', HomologicalComplex.op, tateComplexFunctor, ComplexShape.up', HomologicalComplex.comp, ComplexShape.down, ComplexShape.up (7 entries) — the after-set is a strict subset (HomologicalComplex.comp no longer unfolds), nothing absorbed (module builds green with no set_option).",
+  "task": "port-debt-foundations-completeresolutiontatebridgecoind-1",
+  "date": "2026-10-05"
+ },
+ "CFT.Foundations.CompleteResolutionTateBridgeCoind::upstream::tateZeroπ_comp_homologyMap_tateComplexCoindHomIso": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "ComplexShape.down'",
+   "tateComplexFunctor",
+   "tateCohomologyFunctor",
+   "ComplexShape.up'",
+   "ComplexShape.down",
+   "ComplexShape.up"
+  ],
+  "note": "RELOCATED, not reduced: the `backward.isDefEq.respectTransparency false` marker(s) on this theorem were removed in task port-debt-foundations-completeresolutiontatebridgecoind-1: the whole-theorem flag is gone: the `Iso.trans_hom, Iso.symm_hom` rewrites (which could not find `(_ ≪≫ _).hom` at instances transparency) were dropped and the closing term-mode `exact` (with the existing `hbc`) absorbs them at default transparency. The row stays a hidden seam. The STATEMENT composes morphisms of Hom-complexes typed over `(ComplexShape.down ℤ).symm` (`((linearYoneda k (Rep k ↥H)).obj B).mapHomologicalComplex (ComplexShape.down ℤ).symm` over `completeStandardResolutionRestricted`) with `HomologicalComplex.homologyMap`/`homologyFunctor`/`tateComplexFunctor` data at `ComplexShape.up ℤ`; the two shapes agree only by unfolding Mathlib's plain defs `ComplexShape.up`/`up'`/`down`/`down'`, so the stored proof term fails the `.implicit` re-check however the proof is phrased. No `CFT.*` constant in the load-bearing set (`resCoindYonedaIso`, `tateComplexCoindHomIso`, `completeStandardHomComplex`, `tateComplexStandardHomIso` are already `@[implicit_reducible]` with verdicts under dashboard/definitions/). Fix upstream: a reducible identification `(ComplexShape.down ℤ).symm = ComplexShape.up ℤ` (or Mathlib's `homologyIsoOp`/`linearYoneda` Hom-complex stated over `up ℤ`).",
+  "evidence": "seamcheck .lake/seams.json after removal (2026-10-05): FAIL, declared false, needs HomologicalComplex.homologyFunctor, ComplexShape.down', tateComplexFunctor, tateCohomologyFunctor, ComplexShape.up', ComplexShape.down, ComplexShape.up, hidden_needs_ours 0; before removal (.lake/seams.orig.json, flag in place) the row was declared with needs HomologicalComplex.homologyFunctor, ComplexShape.down', tateComplexFunctor, tateCohomologyFunctor, ComplexShape.up', ComplexShape.down, ComplexShape.up — identical 7-entry set, nothing absorbed (module builds green with no set_option).",
+  "task": "port-debt-foundations-completeresolutiontatebridgecoind-1",
+  "date": "2026-10-05"
  }
 }

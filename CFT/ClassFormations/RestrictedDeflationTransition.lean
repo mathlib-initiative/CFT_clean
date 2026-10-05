@@ -1472,7 +1472,7 @@ noncomputable def subrepUDf (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ :
     subrepUD h D.SU₁ D.hU₁ ⟶ subrepUD h D.SU₂ D.hU₂ :=
   Rep.liftHomOfSurj
     (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.toMonoidHom
-    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.surjective
+    (by rw [MulEquiv.coe_toMonoidHom]; exact MulEquiv.surjective _)
     ((restrictedInfTransCoeffIso h D.SU₁ D.hU₁).hom ≫ D.fU
       ≫ (restrictedInfTransCoeffIso h D.SU₂ D.hU₂).inv)
 
@@ -1484,13 +1484,12 @@ noncomputable def subrepUDg (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ :
     subrepUD h D.SU₂ D.hU₂ ⟶ subrepUD h D.SU₃ D.hU₃ :=
   Rep.liftHomOfSurj
     (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.toMonoidHom
-    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.surjective
+    (by rw [MulEquiv.coe_toMonoidHom]; exact MulEquiv.surjective _)
     ((restrictedInfTransCoeffIso h D.SU₂ D.hU₂).hom ≫ D.gU
       ≫ (restrictedInfTransCoeffIso h D.SU₃ D.hU₃).inv)
 
 attribute [implicit_reducible] subrepUDg
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- `res e` of `subrepUDf` is `φ₁ ≫ D.fU ≫ φ₂⁻¹`. -/
 lemma subrepUDf_resFunctor_map (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
     (Rep.resFunctor
@@ -1501,10 +1500,8 @@ lemma subrepUDf_resFunctor_map (D : CompatibleRestrictedSES' (A₁ := A₁) (A�
         ≫ (restrictedInfTransCoeffIso h D.SU₂ D.hU₂).inv := by
   apply Rep.hom_ext
   apply Representation.IntertwiningMap.ext
-  rw [Rep.resMap_hom_toLinearMap]
-  simp only [subrepUDf, Rep.liftHomOfSurj_toLinearMap]
+  rw [Rep.resMap_hom_toLinearMap, subrepUDf, Rep.liftHomOfSurj_toLinearMap]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- `res e` of `subrepUDg` is `φ₂ ≫ D.gU ≫ φ₃⁻¹`. -/
 lemma subrepUDg_resFunctor_map (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
     (Rep.resFunctor
@@ -1515,8 +1512,7 @@ lemma subrepUDg_resFunctor_map (D : CompatibleRestrictedSES' (A₁ := A₁) (A�
         ≫ (restrictedInfTransCoeffIso h D.SU₃ D.hU₃).inv := by
   apply Rep.hom_ext
   apply Representation.IntertwiningMap.ext
-  rw [Rep.resMap_hom_toLinearMap]
-  simp only [subrepUDg, Rep.liftHomOfSurj_toLinearMap]
+  rw [Rep.resMap_hom_toLinearMap, subrepUDg, Rep.liftHomOfSurj_toLinearMap]
 
 /-- Intertwining of `subrepUDf` with `D.fU`. -/
 -- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)

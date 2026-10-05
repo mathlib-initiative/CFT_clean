@@ -358,6 +358,19 @@ noncomputable def contShiftUpFiniteShiftLeftNatIso (m : ℕ) (U : OpenNormalSubg
         layerInfResBaseInflMap_comp_layerInfResLeftIso B U h X.property Y.property m]
     rw [reassoc_of% key])
 
+/-- The component of `contShiftUpFiniteShiftLeftNatIso` at a layer `V` is the per-layer
+source-term δ-bridge `contShiftUpFiniteShiftLeftIso` (the API consumers should rewrite with
+instead of unfolding the `NatIso.ofComponents`). -/
+@[simp]
+theorem contShiftUpFiniteShiftLeftNatIso_hom_app (m : ℕ) (U : OpenNormalSubgroup G)
+    (hB : IsDiscrete B)
+    (h1U : IsZero (continuousCohomology 1
+      (discreteModel (Rep.res.{u} (U : Subgroup G).subtype B))))
+    (V : LayerInfResIndexCat U) :
+    (contShiftUpFiniteShiftLeftNatIso B m U hB h1U).hom.app V
+      = (contShiftUpFiniteShiftLeftIso B m U V hB h1U).hom :=
+  rfl
+
 end WholeU
 
 end CFT.ProfiniteCohomology

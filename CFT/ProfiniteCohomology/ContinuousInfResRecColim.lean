@@ -103,6 +103,7 @@ A U 1 V = Rep.res e_V.symm (Rep.of conjRep)` is `Rep.res e_V.toMonoidHom`-restri
 `…-1-2-1-1`): the inverse is `map e_V.symm (𝟙)`; `map e_V ≫ map e_V.symm = map id id = 𝟙`
 via `groupCohomology.map_comp` + `CFT.Foundations.map_hom_congr` (`e_V.comp e_V.symm = id`,
 coefficient composite the identity) and symmetrically.  Deferred to child `…-1-2-1-1`. -/
+@[implicit_reducible]
 noncomputable def errorLayerLeftCohIso (m : ℕ) (V : LayerInfResIndexCat U) :
     (errorLayer A U 1 ⋙ groupCohomology.functor k (G ⧸ (↑U : Subgroup G)) m).obj V ≅
       haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
@@ -137,6 +138,7 @@ iso `errorLayerLeftCohIso` composed with the Foundations δ-epimorphism
 `kerInfShiftLeftEpi (A^V) (U/V) m` (child `…-1-1`).  Its codomain
 `kernel (kerInfShiftPcat (A^V) (U/V) m)` is definitionally the LEFT-term value
 `(layerKerInfLeft A m U).obj V` (`layerKerInfLeftObj_eq`). -/
+@[implicit_reducible]
 noncomputable def errorLayerLeftEpiApp (m : ℕ) (V : LayerInfResIndexCat U) :
     (errorLayer A U 1 ⋙ groupCohomology.functor k (G ⧸ (↑U : Subgroup G)) m).obj V ⟶
       (layerKerInfLeft A m U).obj V :=
@@ -149,18 +151,17 @@ noncomputable def errorLayerLeftEpiApp (m : ℕ) (V : LayerInfResIndexCat U) :
 -- instance from `errorLayerLeftEpiApp`'s def body, which is only defeq (not syntactic)
 -- to the one `kerInfShiftLeftEpi_epi` synthesizes; the found instance is otherwise
 -- rejected at default transparency (mirrors `kerInfShiftKerPcatFunctorChange_naturality`).
-set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — per-layer transported δ-epi is epi
 /-- Each per-layer component `errorLayerLeftEpiApp` is an epimorphism: an isomorphism
 (`errorLayerLeftCohIso`, hence `.hom` epi) followed by the Foundations δ-epimorphism
 `kerInfShiftLeftEpi` (`kerInfShiftLeftEpi_epi`). -/
 instance errorLayerLeftEpiApp_epi (m : ℕ) (V : LayerInfResIndexCat U) :
     Epi (errorLayerLeftEpiApp A U m V) := by
-  haveI : (U : Subgroup G).Normal := U.isNormal'
-  haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+  have : (U : Subgroup G).Normal := U.isNormal'
+  have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   rw [errorLayerLeftEpiApp]
-  haveI : Epi (errorLayerLeftCohIso A U m V).hom := inferInstance
-  haveI : Epi (CFT.Foundations.kerInfShiftLeftEpi (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
+  have : Epi (errorLayerLeftCohIso A U m V).hom := inferInstance
+  have : Epi (CFT.Foundations.kerInfShiftLeftEpi (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
       (layerImgQuot U (V.obj.unop : Subgroup G)) m) := inferInstance
   exact epi_comp _ _
 
@@ -178,6 +179,7 @@ followed by the coefficient-inclusion functoriality of the `H¹`-factor functor
 `Hᵐ(G/U,-)`-inflation with this map (`errorLayerLeftEpiNatTrans_domain_square`), and the
 codomain (δ-epi change) square identifies it with `layerKerInfLeftMap`
 (`errorLayerLeftEpiNatTrans_codomain_square`). -/
+@[implicit_reducible]
 noncomputable def errorLayerLeftChangeMid (m : ℕ) {V V' : LayerInfResIndexCat U}
     (h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G)) :
     haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
@@ -208,8 +210,32 @@ noncomputable def errorLayerLeftChangeMid (m : ℕ) {V V' : LayerInfResIndexCat 
         ((CFT.Foundations.conjQuotientFunctor (layerImgQuot U (V'.obj.unop : Subgroup G)) 1).map
           (fixedIncl (A := A) h))
 
+section FoundationsAPI
+
+variable {k₀ : Type u} [CommRing k₀] {G₁ G₂ : Type u} [Group G₁] [Group G₂]
+
+/-- The underlying linear map of the identity coefficient `conjH1ChangeCoeff` (API lemma, the
+spelling consumers rewrite with instead of unfolding the `Rep.ofHom`). -/
+theorem _root_.CFT.Foundations.conjH1ChangeCoeff_hom_toLinearMap (q : G₂ →* G₁)
+    (H₂ : Subgroup G₂) (H₁ : Subgroup G₁) (h : H₂ ≤ H₁.comap q) (B : Rep k₀ G₁) :
+    (CFT.Foundations.conjH1ChangeCoeff q H₂ H₁ h B).hom.toLinearMap = LinearMap.id :=
+  rfl
+
+/-- The underlying linear map of the right leg `invSESbChangeτ₃` of the SES-`(b)` change is
+the `H¹` change-of-group map `conjH1Change` (API lemma, the spelling consumers rewrite with
+instead of unfolding the `Rep.ofHom`). -/
+theorem _root_.CFT.Foundations.invSESbChangeτ₃_hom_toLinearMap (q : G₂ →* G₁)
+    (H₂ : Subgroup G₂) (H₁ : Subgroup G₁) [H₂.Normal] [H₁.Normal] (h : H₂ ≤ H₁.comap q)
+    (B : Rep k₀ G₁) :
+    (CFT.Foundations.invSESbChangeτ₃ q H₂ H₁ h B).hom.toLinearMap
+      = (CFT.Foundations.conjH1Change q H₂ H₁ h B).hom :=
+  rfl
+
+end FoundationsAPI
+
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — STEP A domain (change-of-group iso) square
-set_option backward.isDefEq.respectTransparency.types false in
+omit [TopologicalSpace k] [DiscreteTopology k] [IsTopologicalGroup G] [CompactSpace G]
+  [TotallyDisconnectedSpace G] in
 /-- **Domain square** of the `errorLayerLeftEpiNatTrans` naturality: the `Hᵐ(G/U,-)`-image
 of the layer inflation `errorLayerMap` intertwines the per-layer change-of-group isos
 `errorLayerLeftCohIso` with the `(G∕V)∕(U∕V)`-side layer change map `errorLayerLeftChangeMid`.
@@ -224,9 +250,9 @@ theorem errorLayerLeftEpiNatTrans_domain_square (m : ℕ) {V V' : LayerInfResInd
     (groupCohomology.functor k (G ⧸ (↑U : Subgroup G)) m).map (errorLayerMap A U 1 h)
         ≫ (errorLayerLeftCohIso A U m V').hom
       = (errorLayerLeftCohIso A U m V).hom ≫ errorLayerLeftChangeMid A U m h := by
-  haveI : (U : Subgroup G).Normal := U.isNormal'
-  haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
-  haveI : (V'.obj.unop : Subgroup G).Normal := V'.obj.unop.isNormal'
+  have : (U : Subgroup G).Normal := U.isNormal'
+  have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+  have : (V'.obj.unop : Subgroup G).Normal := V'.obj.unop.isNormal'
   -- Work with the `.inv`-form equation, where both change-of-group isos are the *forward*
   -- `groupCohomology.map` of a compatible pair (`errorLayerLeftCohIso = giso.symm`, so
   -- `.inv = giso.hom`); this keeps everything a `groupCohomology.map`, avoiding the
@@ -235,7 +261,9 @@ theorem errorLayerLeftEpiNatTrans_domain_square (m : ℕ) {V V' : LayerInfResInd
         ≫ (groupCohomology.functor k (G ⧸ (↑U : Subgroup G)) m).map (errorLayerMap A U 1 h)
       = errorLayerLeftChangeMid A U m h ≫ (errorLayerLeftCohIso A U m V').inv := by
     simp only [errorLayerLeftCohIso, Iso.symm_inv, groupCohomology.functor_map,
-      errorLayerLeftChangeMid, CFT.Foundations.groupCohomologyIsoOfCompatiblePair_hom]
+      errorLayerLeftChangeMid]
+    rw [CFT.Foundations.groupCohomologyIsoOfCompatiblePair_hom,
+      CFT.Foundations.groupCohomologyIsoOfCompatiblePair_hom]
     change groupCohomology.map _ _ m ≫ groupCohomology.map _ _ m
         = (groupCohomology.map _ _ m ≫ groupCohomology.map _ _ m) ≫ groupCohomology.map _ _ m
     rw [← groupCohomology.map_comp, ← groupCohomology.map_comp, ← groupCohomology.map_comp]
@@ -297,11 +325,22 @@ theorem errorLayerLeftEpiNatTrans_domain_square (m : ℕ) {V V' : LayerInfResInd
           groupCohomology.functor_map]
         refine Eq.trans ?_ hc
         refine groupCohomology.map_congr ?_ ?_ 1
-        · ext s; rfl
-        · ext x; rfl
+        · rw [MonoidHom.comp_id]
+          ext s
+          rw [layerInfResRangeMap_coe, CFT.Foundations.qSubgroupRestrict_coe]
+        · rw [Rep.hom_comp_toLinearMap, Rep.resMap_hom_toLinearMap, Rep.resMap_hom_toLinearMap,
+            CFT.Foundations.conjH1ChangeCoeff_hom_toLinearMap, fixedIncl_hom_toLinearMap,
+            LinearMap.comp_id]
+          rfl
       -- Both outer coefficient composites act on underlying `H¹`-vectors through the
       -- change-of-group iso legs (`compatResSymm`/`mkIso refl`) as the identity, so the
       -- claimed linear-map identity is `hkey` evaluated pointwise.
+      rw [Rep.hom_comp_toLinearMap, Rep.hom_comp_toLinearMap, Rep.resMap_hom_toLinearMap,
+        Rep.resMap_hom_toLinearMap, Rep.hom_comp_toLinearMap, Rep.resMap_hom_toLinearMap,
+        CFT.Foundations.compatResSymmHom_hom_toLinearMap,
+        CFT.Foundations.compatResSymmHom_hom_toLinearMap,
+        CFT.Foundations.conjQuotientFunctor_map, CFT.Foundations.conjQuotientHom_hom,
+        CFT.Foundations.invSESbChangeτ₃_hom_toLinearMap]
       refine LinearMap.ext fun x => ?_
       have hk := congrArg (fun m => (ModuleCat.Hom.hom m) x) hkey
       exact hk
@@ -315,6 +354,8 @@ theorem errorLayerLeftEpiNatTrans_domain_square (m : ℕ) {V V' : LayerInfResInd
 -- `respectTransparency false`: the δ-epi coefficient-naturality `hnat` and the change square
 -- match the folded composite only up to the `Normal`-instance/`conjQuotientRepresentation`
 -- defeq boundaries (mirrors the nat-trans def and `layerKerInfMono_naturality`).
+omit [TopologicalSpace k] [DiscreteTopology k] [IsTopologicalGroup G] [CompactSpace G]
+  [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Codomain square** of the `errorLayerLeftEpiNatTrans` naturality: the
 `(G∕V)∕(U∕V)`-side layer change map `errorLayerLeftChangeMid` intertwines the Foundations
@@ -335,9 +376,9 @@ theorem errorLayerLeftEpiNatTrans_codomain_square (m : ℕ) {V V' : LayerInfResI
       = CFT.Foundations.kerInfShiftLeftEpi (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
             (layerImgQuot U (V.obj.unop : Subgroup G)) m
         ≫ layerKerInfLeftMap A m U h := by
-  haveI : (U : Subgroup G).Normal := U.isNormal'
-  haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
-  haveI : (V'.obj.unop : Subgroup G).Normal := V'.obj.unop.isNormal'
+  have : (U : Subgroup G).Normal := U.isNormal'
+  have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+  have : (V'.obj.unop : Subgroup G).Normal := V'.obj.unop.isNormal'
   -- Coefficient-naturality of the δ-epi `kerInfShiftLeftEpiNatTrans` (over `G∕V'`) on the
   -- coefficient inclusion `fixedIncl h : Res q̄ (A^V) ↪ A^V'`.
   have hnat := (CFT.Foundations.kerInfShiftLeftEpiNatTrans
@@ -353,7 +394,6 @@ theorem errorLayerLeftEpiNatTrans_codomain_square (m : ℕ) {V V' : LayerInfResI
 -- `respectTransparency false`: the app codomain `(layerKerInfLeft).obj Q` is only defeq (not
 -- syntactic) to `kernel (kerInfShiftPcat …)` that `errorLayerLeftEpiApp`'s body ends on, so the
 -- associativity `rw`s need reduced transparency (mirrors `errorLayerLeftEpiApp_epi`).
-set_option backward.isDefEq.respectTransparency false in
 /-- **STEP A: the natural transformation** transporting the Foundations δ-epimorphism to
 the U-layer diagram, `app V = errorLayerLeftEpiApp A U m V`.  Its naturality square is the
 change-of-group compatibility of the δ-epi with the layer transition maps
@@ -366,11 +406,11 @@ noncomputable def errorLayerLeftEpiNatTrans (m : ℕ) :
       layerKerInfLeft A m U where
   app V := errorLayerLeftEpiApp A U m V
   naturality {P Q} f := by
-    haveI : (P.obj.unop : Subgroup G).Normal := P.obj.unop.isNormal'
-    haveI : (Q.obj.unop : Subgroup G).Normal := Q.obj.unop.isNormal'
+    have : (P.obj.unop : Subgroup G).Normal := P.obj.unop.isNormal'
+    have : (Q.obj.unop : Subgroup G).Normal := Q.obj.unop.isNormal'
     have h : (Q.obj.unop : Subgroup G) ≤ (P.obj.unop : Subgroup G) :=
       fun _ hx => (leOfHom ((layerInfResIndex U).ι.map f).unop) hx
-    show (groupCohomology.functor k (G ⧸ (↑U : Subgroup G)) m).map (errorLayerMap A U 1 h)
+    change (groupCohomology.functor k (G ⧸ (↑U : Subgroup G)) m).map (errorLayerMap A U 1 h)
           ≫ errorLayerLeftEpiApp A U m Q
         = errorLayerLeftEpiApp A U m P ≫ layerKerInfLeftMap A m U h
     simp only [errorLayerLeftEpiApp]
@@ -378,13 +418,19 @@ noncomputable def errorLayerLeftEpiNatTrans (m : ℕ) :
       errorLayerLeftEpiNatTrans_domain_square, Category.assoc,
       errorLayerLeftEpiNatTrans_codomain_square, ← Category.assoc]
 
+/-- The components of `errorLayerLeftEpiNatTrans` (API lemma): the per-layer transported
+δ-epimorphism `errorLayerLeftEpiApp`. -/
+@[simp]
+theorem errorLayerLeftEpiNatTrans_app (m : ℕ) (V : LayerInfResIndexCat U) :
+    (errorLayerLeftEpiNatTrans A U m).app V = errorLayerLeftEpiApp A U m V := rfl
+
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — STEP A: transport δ-epi to layer diagram
 theorem exists_epi_errorLayer_groupCohomology_layerKerInfLeft (m : ℕ) :
     ∃ τ : (errorLayer A U 1 ⋙
         groupCohomology.functor k (G ⧸ (↑U : Subgroup G)) m) ⟶ layerKerInfLeft A m U,
       Epi τ :=
   haveI : ∀ V : LayerInfResIndexCat U, Epi ((errorLayerLeftEpiNatTrans A U m).app V) :=
-    fun V => errorLayerLeftEpiApp_epi A U m V
+    fun V => by rw [errorLayerLeftEpiNatTrans_app]; exact errorLayerLeftEpiApp_epi A U m V
   ⟨errorLayerLeftEpiNatTrans A U m, NatTrans.epi_of_epi_app _⟩
 
 /-- **LEFT-term colimit vanishing** (`ker Pcat` term of the layer recursion SES):
@@ -411,9 +457,9 @@ theorem isZero_colimit_layerKerInfLeft (m : ℕ) (hA : IsDiscrete A)
       (hvanish 1 (le_refl 1) (by omega))
   -- STEP B: `colim` is a left adjoint, so it preserves epis; hence `colim.map τ` is
   -- an epi whose *source* is the zero object `hZ`.
-  haveI := hτ
+  have := hτ
   set g := (colim (J := LayerInfResIndexCat U) (C := ModuleCat.{u} k)).map τ with hg
-  haveI : Epi g := by rw [hg]; infer_instance
+  have : Epi g := by rw [hg]; infer_instance
   -- CONCLUDE: an epi out of a zero object forces its target to be a zero object.
   rw [IsZero.iff_id_eq_zero]
   have h1 : g ≫ 𝟙 _ = g ≫ 0 := by
@@ -460,6 +506,7 @@ degree-`1` cohomology equals `H¹_cont(↥U, res B) = h1 = 0`, and *that* makes 
 colimit-level bridge an iso.  Construction deferred to the follow-up child. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — colimit source δ-bridge (from whole-↥U h1)
 -- blueprint.tex foundations:dim-shift
+@[implicit_reducible]
 noncomputable def layerInfResShiftLeftColimIso (B : Rep.{u, u, u} k G) (m : ℕ)
     (hB : IsDiscrete B)
     (h1 : IsZero (continuousCohomology 1
@@ -529,23 +576,39 @@ noncomputable def contShiftUpLayerδColimIso (B : Rep.{u, u, u} k G) (n : ℕ)
     (colim (J := LayerInfResIndexCat U) (C := ModuleCat.{u} k)).obj
         (layerInfResMid (contShiftUp.{u} B) n U) ≅
       (colim (J := LayerInfResIndexCat U) (C := ModuleCat.{u} k)).obj
-        (layerInfResMid B (n + 1) U) := by
+        (layerInfResMid B (n + 1) U) :=
   -- The whole-group `G` connecting map `δ : Hⁿ_cont(G, contShiftUp B) → Hⁿ⁺¹_cont(G, B)`
   -- of `0 → B → contInd B → contShiftUp B → 0` is an iso: `contInd B` is `G`-acyclic
   -- in the positive degrees `n, n+1`.
-  haveI hδ : IsIso (δ (contShiftUpShortComplex_shortExact B)
+  have _ := h1
+  have hδ : IsIso (δ (contShiftUpShortComplex_shortExact B)
       (isDiscrete_contInd hB) n (n + 1) rfl) :=
     isIso_δ_of_isZero_continuousCohomology (contShiftUpShortComplex_shortExact B)
       (isDiscrete_contInd hB) n
       (isZero_continuousCohomology_contInd hB n hn)
       (isZero_continuousCohomology_contInd hB (n + 1) (by omega))
-  exact
-    layerInfResMidColimIso (contShiftUp.{u} B) n U (isDiscrete_contShiftUp hB) ≪≫
-      (forgottenContCohomologyObjIso n (contShiftUp.{u} B)).symm ≪≫
-      (@asIso _ _ _ _ (δ (contShiftUpShortComplex_shortExact B)
-        (isDiscrete_contInd hB) n (n + 1) rfl) hδ) ≪≫
-      forgottenContCohomologyObjIso (n + 1) B ≪≫
-      (layerInfResMidColimIso B (n + 1) U hB).symm
+  layerInfResMidColimIso (contShiftUp.{u} B) n U (isDiscrete_contShiftUp hB) ≪≫
+    (forgottenContCohomologyObjIso n (contShiftUp.{u} B)).symm ≪≫
+    (@asIso _ _ _ _ (δ (contShiftUpShortComplex_shortExact B)
+      (isDiscrete_contInd hB) n (n + 1) rfl) hδ) ≪≫
+    forgottenContCohomologyObjIso (n + 1) B ≪≫
+    (layerInfResMidColimIso B (n + 1) U hB).symm
+
+/-- The forward map of `contShiftUpLayerδColimIso` (API lemma): the whole-group
+dimension-shift connecting map `δ`, conjugated by the cofinality colimit isos
+`layerInfResMidColimIso` and the forgotten-cohomology bridges. -/
+theorem contShiftUpLayerδColimIso_hom (B : Rep.{u, u, u} k G) (n : ℕ)
+    (hn : 1 ≤ n) (hB : IsDiscrete B)
+    (h1 : IsZero (continuousCohomology 1
+      (discreteModel (Rep.res (U : Subgroup G).subtype B)))) :
+    (contShiftUpLayerδColimIso U B n hn hB h1).hom
+      = (layerInfResMidColimIso (contShiftUp.{u} B) n U (isDiscrete_contShiftUp hB)).hom
+        ≫ (forgottenContCohomologyObjIso n (contShiftUp.{u} B)).inv
+        ≫ δ (contShiftUpShortComplex_shortExact B) (isDiscrete_contInd hB) n (n + 1) rfl
+        ≫ (forgottenContCohomologyObjIso (n + 1) B).hom
+        ≫ (layerInfResMidColimIso B (n + 1) U hB).inv := by
+  rw [contShiftUpLayerδColimIso]
+  simp only [Iso.trans_hom, Iso.symm_hom, asIso_hom]
 
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — colimit middle δ-bridge (from whole-↥U h1)
 -- blueprint.tex foundations:dim-shift
@@ -561,6 +624,7 @@ composite of two colimit-level connecting isos through the common target
   whole-`↥U` `h1` is unused for `1 ≤ n`).
 This peels off the completed finite-shift half; the only residual obligation is
 the `contShiftUp`-side colimit connecting iso. -/
+@[implicit_reducible]
 noncomputable def layerInfResShiftMidColimIso (B : Rep.{u, u, u} k G) (m : ℕ)
     (hB : IsDiscrete B)
     (h1 : IsZero (continuousCohomology 1
@@ -599,14 +663,7 @@ theorem layerInfResInf_contShiftUp_colim_δ_reduce (B : Rep.{u, u, u} k G) (m : 
         ≫ (layerInfResMidColimIso B (m + 3) U hB).inv := by
   have hsq := layerInfResColimSquareLeft (contShiftUp.{u} B) (m + 2) U
     (isDiscrete_contShiftUp hB)
-  have hbr : (contShiftUpLayerδColimIso U B (m + 2) (by omega) hB h1).hom
-      = (layerInfResMidColimIso (contShiftUp.{u} B) (m + 2) U
-            (isDiscrete_contShiftUp hB)).hom
-        ≫ (forgottenContCohomologyObjIso (m + 2) (contShiftUp.{u} B)).inv
-        ≫ δ (contShiftUpShortComplex_shortExact B) (isDiscrete_contInd hB) (m + 2) (m + 3) rfl
-        ≫ (forgottenContCohomologyObjIso (m + 3) B).hom
-        ≫ (layerInfResMidColimIso B (m + 3) U hB).inv := rfl
-  rw [hbr, colim_map]
+  rw [contShiftUpLayerδColimIso_hom, colim_map]
   exact ((reassoc_of% hsq) _).symm
 
 -- `backward.isDefEq.respectTransparency false` (as on `contShiftUpFiniteShiftLeftIso_hom_eq`
@@ -614,7 +671,140 @@ theorem layerInfResInf_contShiftUp_colim_δ_reduce (B : Rep.{u, u, u} k G) (m : 
 -- colimit object `contShiftUp B = cokernel (contShiftUpHom B)` when reconciling the
 -- `.X₁`/`.X₃` short-complex projection forms produced by `continuousInf_comm_δ` with the
 -- reduced `B`/`contShiftUp B` forms of the goal.  No transport-API seam covers this junction.
-set_option maxHeartbeats 800000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- **Step 1 of the P2 per-layer core** (extracted from
+`layerInfResShiftInf_colim_δ_source_core`): the whole-`↥U` continuous source composite
+(continuous inflation of `contShiftUp B`, then the whole-group dimension-shift connecting map)
+is the finite `G ⧸ U` invariants connecting map followed by the continuous inflation of `B`,
+conjugated by the forgotten-cohomology and `relInvariantsDiscreteModelIso` bridges — the
+inflation-`δ` naturality `continuousInf_comm_δ` whiskered by its flanking bridges. -/
+theorem continuousInf_contShiftUp_δ_eq (B : Rep.{u, u, u} k G) (m : ℕ) (hB : IsDiscrete B)
+    (h1 : IsZero (continuousCohomology 1
+      (discreteModel (Rep.res (U : Subgroup G).subtype B)))) :
+    haveI : (U : Subgroup G).Normal := U.isNormal'
+    (forgetTopModuleCat k).map (continuousInf (discreteModel (contShiftUp.{u} B)) (m + 2)
+        (U : Subgroup G))
+      ≫ (forgottenContCohomologyObjIso (m + 2) (contShiftUp.{u} B)).inv
+      ≫ δ (contShiftUpShortComplex_shortExact B) (isDiscrete_contInd hB) (m + 2) (m + 3) rfl
+      ≫ (forgottenContCohomologyObjIso (m + 3) B).hom
+    = (forgetTopModuleCat k).map ((ContinuousCohomology.functor k _ (m + 2)).map
+          (relInvariantsDiscreteModelIso (contShiftUp.{u} B) (U : Subgroup G)).hom)
+      ≫ (forgottenContCohomologyObjIso (m + 2)
+            (Rep.quotientToInvariants (contShiftUp.{u} B) (U : Subgroup G))).inv
+      ≫ δ (contShiftUpInvariants_shortExact B (U : Subgroup G)
+            U.toOpenSubgroup.isClosed hB h1) (crossInfSourceQ_isDiscrete_X₂ B U)
+            (m + 2) (m + 3) rfl
+      ≫ (forgottenContCohomologyObjIso (m + 3) (Rep.quotientToInvariants B (U : Subgroup G))).hom
+      ≫ (forgetTopModuleCat k).map ((ContinuousCohomology.functor k _ (m + 3)).map
+          (relInvariantsDiscreteModelIso B (U : Subgroup G)).inv)
+      ≫ (forgetTopModuleCat k).map
+          (continuousInf (discreteModel B) (m + 3) (U : Subgroup G)) := by
+  have : (U : Subgroup G).Normal := U.isNormal'
+  have hB' := continuousInf_comm_δ (A := B) (U := U) hB h1 (m + 2)
+  simp only [contShiftUpInvariants_X1_eq, contShiftUpInvariants_X3_eq] at hB'
+  have key := ((forgetTopModuleCat k).map ((ContinuousCohomology.functor k _ (m + 2)).map
+        (relInvariantsDiscreteModelIso (contShiftUp.{u} B) (U : Subgroup G)).hom)
+      ≫ (forgottenContCohomologyObjIso (m + 2)
+        (Rep.quotientToInvariants (contShiftUp.{u} B) (U : Subgroup G))).inv) ≫=
+    (hB' =≫ (forgottenContCohomologyObjIso (m + 2 + 1) B).hom)
+  simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id] at key
+  have hX₃ : (relInvariantsDiscreteModelIso (contShiftUp.{u} B) (U : Subgroup G)).hom
+      ≫ (relInvariantsDiscreteModelIso (contShiftUpShortComplex B).X₃ (U : Subgroup G)).inv
+      = 𝟙 _ := Iso.hom_inv_id _
+  simp only [← Functor.map_comp_assoc, ← Functor.map_comp] at key
+  rw [hX₃] at key
+  simp only [CategoryTheory.Functor.map_id, Category.id_comp, Functor.map_comp] at key
+  convert key.symm using 3 <;> rfl
+
+/-- **V-side inflation-δ compatibility** (extracted from
+`layerInfResShiftInf_colim_δ_source_core`; the WholeU analog of
+`shiftUpFinite_δ_inflation_comm`, using the sub-quotient SES built from `h1`): the finite
+`G ⧸ V` shiftUp connecting map of `B^V`, precomposed with the shifted layer inflation, factors
+through the sub-quotient step `WholeU.shiftLeftMoveBLHSStep`, the change-of-group
+`layerInfResLeftIso`, and the finite-layer inflation of `B`. -/
+theorem layerInfResShiftInfApp_comp_δ (B : Rep.{u, u, u} k G) (m : ℕ)
+    (V : LayerInfResIndexCat U) (hB : IsDiscrete B)
+    (h1 : IsZero (continuousCohomology 1
+      (discreteModel (Rep.res (U : Subgroup G).subtype B)))) :
+    haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+    haveI : (U : Subgroup G).Normal := U.isNormal'
+    layerInfResShiftInfApp B (m + 2) U V
+        ≫ groupCohomology.δ (CFT.Foundations.shiftUpShortComplex_shortExact
+            (Rep.quotientToInvariants B (V.obj.unop : Subgroup G))) (m + 2) (m + 2 + 1) rfl
+      = (WholeU.shiftLeftMoveBLHSStep B V.property m
+            (V.obj.unop).toOpenSubgroup.isClosed (V.obj.unop).isOpen'
+            U.toOpenSubgroup.isClosed U.isOpen' hB h1).hom
+        ≫ (layerInfResLeftIso (A := B) V.property (m + 3)).hom
+        ≫ inflationMap (A := B) V.property (m + 3) := by
+  have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+  have : (U : Subgroup G).Normal := U.isNormal'
+  have hle : (V.obj.unop : Subgroup G) ≤ (U : Subgroup G) := V.property
+  rw [WholeU.shiftLeftMoveBLHSStep_hom]
+  have hinf3 : CFT.Foundations.inf (Rep.quotientToInvariants B (V.obj.unop : Subgroup G))
+        ((U : Subgroup G).map (QuotientGroup.mk' (V.obj.unop : Subgroup G))) (m + 3)
+      = (layerInfResLeftIso (A := B) hle (m + 3)).hom
+          ≫ inflationMap (A := B) hle (m + 3) :=
+    (Iso.inv_comp_eq _).mp (inf_comp_layerInfResLeftIso_inv (A := B) hle (m + 3))
+  rw [← hinf3]
+  exact (CFT.Foundations.inf_comm_δ (CFT.Foundations.shiftUpShortComplex_shortExact
+      (Rep.quotientToInvariants B (V.obj.unop : Subgroup G)))
+      ((U : Subgroup G).map (QuotientGroup.mk' (V.obj.unop : Subgroup G)))
+      (WholeU.shiftLeftMoveBLHSStepSES B hle m
+        (V.obj.unop).toOpenSubgroup.isClosed (V.obj.unop).isOpen'
+        U.toOpenSubgroup.isClosed U.isOpen' hB h1)
+      (m + 2) (m + 3) rfl).symm
+
+/-- **Target change-of-group** (extracted from `layerInfResShiftInf_colim_δ_source_core`; the
+`hcore` of `layerInfResColimSquareLeft` in `ContinuousInfResMidColimit`): the finite inflation
+`B^U → B^V`, threaded through the finite ↔ continuous layer bridges and the cocone maps
+`continuousInf`, is `V`-independent. -/
+theorem inflationMap_contLayerIso_inv_continuousInf (B : Rep.{u, u, u} k G) (n : ℕ)
+    (V : LayerInfResIndexCat U) :
+    haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+    haveI : (U : Subgroup G).Normal := U.isNormal'
+    inflationMap (A := B) V.property n ≫ (contLayerIso B V.obj n).inv
+        ≫ (forgetTopModuleCat k).map
+          (continuousInf (discreteModel B) n (V.obj.unop : Subgroup G))
+      = (layerContAgreementIso B U n).inv
+        ≫ (forgetTopModuleCat k).map (continuousInf (discreteModel B) n (U : Subgroup G)) := by
+  have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+  have : (U : Subgroup G).Normal := U.isNormal'
+  have : T2Space G := inferInstance
+  have hle : (V.obj.unop : Subgroup G) ≤ (U : Subgroup G) := V.property
+  have hagree : layerContAgreementIso B U n = contLayerIso B (Opposite.op U) n := by
+    rw [contLayerIso_eq_bridgeU]; rfl
+  have hVagree : contLayerIso B V.obj n = layerContAgreementIso B (V.obj.unop) n := by
+    rw [contLayerIso_eq_bridgeU]; rfl
+  have hcore : (layerContAgreementIso B U n).inv
+        ≫ (forgetTopModuleCat k).map (continuousInf (discreteModel B) n (U : Subgroup G))
+      = inflationMap (A := B) hle n
+          ≫ (layerContAgreementIso B (V.obj.unop) n).inv
+          ≫ (forgetTopModuleCat k).map (continuousInf (discreteModel B) n (V.obj.unop : Subgroup G)) := by
+    have hkey : (layerContAgreementIso B U n).hom ≫ inflationMap (A := B) hle n
+        = (forgetTopModuleCat k).map (continuousInflationMap (discreteModel B) n hle)
+            ≫ (layerContAgreementIso B (V.obj.unop) n).hom := by
+      rw [hagree, ← hVagree]
+      apply ModuleCat.hom_ext
+      refine LinearMap.ext fun a => ?_
+      exact contLayerIso_inflation_intertwine B n ((homOfLE hle).op) a
+    have hexp : inflationMap (A := B) hle n
+        = (layerContAgreementIso B U n).inv
+            ≫ ((forgetTopModuleCat k).map (continuousInflationMap (discreteModel B) n hle)
+                ≫ (layerContAgreementIso B (V.obj.unop) n).hom) :=
+      (Iso.eq_inv_comp _).2 hkey
+    rw [hexp]
+    simp only [Category.assoc, Iso.hom_inv_id_assoc]
+    rw [← Functor.map_comp, continuousInflationMap_comp_continuousInf]
+  rw [hVagree]
+  exact hcore.symm
+
+-- `backward.isDefEq.respectTransparency false` (as on `contShiftUpFiniteShiftLeftIso_hom_eq`
+-- and `contShiftUpInflationIntertwine_app`): keeps the elaborator from `whnf`-ing the
+-- colimit object `contShiftUp B = cokernel (contShiftUpHom B)` when reconciling the
+-- `.X₁`/`.X₃` short-complex projection forms produced by `continuousInf_comm_δ` with the
+-- reduced `B`/`contShiftUp B` forms of the goal.  No transport-API seam covers this junction.
+-- After the extractions only the `hcollapse` step needs it: `shiftLeftMoveBRHS`'s target
+-- `groupCohomology (B^U) (m + 3)` meets the δ target `(contShiftUpInvariants …).X₁` at `m + 2 + 1`.
 set_option backward.isDefEq.respectTransparency false in
 /-- **P2 per-layer core — the h1V-free shift-side identification at a single layer.**
 This is the fully-reduced per-layer content of `layerInfResShiftInf_colim_δ_source`
@@ -652,8 +842,8 @@ theorem layerInfResShiftInf_colim_δ_source_core (B : Rep.{u, u, u} k G) (m : �
         ≫ (forgottenContCohomologyObjIso (m + 2) (contShiftUp.{u} B)).inv
         ≫ δ (contShiftUpShortComplex_shortExact B) (isDiscrete_contInd hB) (m + 2) (m + 3) rfl
         ≫ (forgottenContCohomologyObjIso (m + 3) B).hom := by
-  haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
-  haveI : (U : Subgroup G).Normal := U.isNormal'
+  have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+  have : (U : Subgroup G).Normal := U.isNormal'
   -- **Partial reduction (Session 1).** Expose the honest legs of both sides:
   --  * the finite-shift δ NatTrans component is the finite `G ⧸ V` shiftUp δ
   --    (`layerInfResShiftδNatTrans_app`);
@@ -666,48 +856,10 @@ theorem layerInfResShiftInf_colim_δ_source_core (B : Rep.{u, u, u} k G) (m : �
   -- Step 2: the finite layer-`V` → layer-`U` inflation-restriction compatibility via
   -- `continuousInflationMap_comp_continuousInf`).
   rw [layerInfResShiftδNatTrans_app, WholeU.contShiftUpFiniteShiftLeftIso_hom_eq]
-  -- **Step 1** (`htail`): rewrite the whole-`↥U` continuous source composite (from
-  -- `continuousInf (contShiftUp B) (m+2) U` onward) into the finite `G ⧸ U`
-  -- invariants connecting map `δ_Q` followed by `continuousInf B (m+3) U`, via the
-  -- inflation-`δ` naturality `continuousInf_comm_δ` whiskered by the flanking
-  -- `forgottenContCohomologyObjIso` bridges (leading/trailing pairs cancel).
-  have htail :
-      (forgetTopModuleCat k).map (continuousInf (discreteModel (contShiftUp.{u} B)) (m + 2)
-          (U : Subgroup G))
-        ≫ (forgottenContCohomologyObjIso (m + 2) (contShiftUp.{u} B)).inv
-        ≫ δ (contShiftUpShortComplex_shortExact B) (isDiscrete_contInd hB) (m + 2) (m + 3) rfl
-        ≫ (forgottenContCohomologyObjIso (m + 3) B).hom
-      = (forgetTopModuleCat k).map ((ContinuousCohomology.functor k _ (m + 2)).map
-            (relInvariantsDiscreteModelIso (contShiftUp.{u} B) (U : Subgroup G)).hom)
-        ≫ (forgottenContCohomologyObjIso (m + 2)
-              (Rep.quotientToInvariants (contShiftUp.{u} B) (U : Subgroup G))).inv
-        ≫ δ (contShiftUpInvariants_shortExact B (U : Subgroup G)
-              U.toOpenSubgroup.isClosed hB h1) (crossInfSourceQ_isDiscrete_X₂ B U)
-              (m + 2) (m + 3) rfl
-        ≫ (forgottenContCohomologyObjIso (m + 3) (Rep.quotientToInvariants B (U : Subgroup G))).hom
-        ≫ (forgetTopModuleCat k).map ((ContinuousCohomology.functor k _ (m + 3)).map
-            (relInvariantsDiscreteModelIso B (U : Subgroup G)).inv)
-        ≫ (forgetTopModuleCat k).map
-            (continuousInf (discreteModel B) (m + 3) (U : Subgroup G)) := by
-    have hB' := continuousInf_comm_δ (A := B) (U := U) hB h1 (m + 2)
-    simp only [contShiftUpInvariants_X1_eq, contShiftUpInvariants_X3_eq] at hB'
-    have key := ((forgetTopModuleCat k).map ((ContinuousCohomology.functor k _ (m + 2)).map
-          (relInvariantsDiscreteModelIso (contShiftUp.{u} B) (U : Subgroup G)).hom)
-        ≫ (forgottenContCohomologyObjIso (m + 2)
-          (Rep.quotientToInvariants (contShiftUp.{u} B) (U : Subgroup G))).inv) ≫=
-      (hB' =≫ (forgottenContCohomologyObjIso (m + 2 + 1) B).hom)
-    simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id] at key
-    have hX₃ : (relInvariantsDiscreteModelIso (contShiftUp.{u} B) (U : Subgroup G)).hom
-        ≫ (relInvariantsDiscreteModelIso (contShiftUpShortComplex B).X₃ (U : Subgroup G)).inv
-        = 𝟙 _ := Iso.hom_inv_id _
-    simp only [← Functor.map_comp_assoc, ← Functor.map_comp] at key
-    rw [hX₃] at key
-    simp only [CategoryTheory.Functor.map_id, Category.id_comp, Functor.map_comp,
-      Category.assoc] at key
-    convert key.symm using 3 <;> rfl
-  -- **Step 1** (`rw [htail]`): the whole-`↥U` continuous source composite collapses to the
-  -- finite `G ⧸ U` invariants connecting map `δ_Q` followed by `continuousInf B (m+3) U`.
-  rw [htail]
+  -- **Step 1** (`continuousInf_contShiftUp_δ_eq`): the whole-`↥U` continuous source
+  -- composite collapses to the finite `G ⧸ U` invariants connecting map `δ_Q` followed by
+  -- `continuousInf B (m+3) U`.
+  rw [continuousInf_contShiftUp_δ_eq U B m hB h1]
   -- **Step 2a**: rewrite the continuous invariants `δ_Q` into the finite-layer
   -- `groupCohomology.δ` of the `U`-invariants shiftUp SES, conjugated by the
   -- `forgottenContCohomologyObjIso ≫ layerContAgreementIso` bridges
@@ -740,35 +892,14 @@ theorem layerInfResShiftInf_colim_δ_source_core (B : Rep.{u, u, u} k G) (m : �
   -- `WholeU.shiftLeftMoveBLHSStep`, the change-of-group `layerInfResLeftIso`, and the
   -- `↥U` source δ-bridge `shiftLeftMoveBRHS`.  h1V-free (WholeU sub-quotient structure).
   -- The proof has three ingredients, all h1V-free (using only the whole-`↥U` `h1`).
-  haveI : T2Space G := inferInstance
+  have : T2Space G := inferInstance
   have hle : (V.obj.unop : Subgroup G) ≤ (U : Subgroup G) := V.property
   -- **(1) V-side inflation-δ compatibility** (the WholeU analog of
   -- `shiftUpFinite_δ_inflation_comm`, using the sub-quotient SES built from `h1`):
   -- the finite `G ⧸ V` shiftUp `les_δ` of `B^V`, precomposed with the shifted layer
   -- inflation, factors through the sub-quotient step `WholeU.shiftLeftMoveBLHSStep`,
   -- the change-of-group `layerInfResLeftIso`, and the finite-layer inflation of `B`.
-  have hstep : layerInfResShiftInfApp B (m + 2) U V
-        ≫ groupCohomology.δ (CFT.Foundations.shiftUpShortComplex_shortExact
-            (Rep.quotientToInvariants B (V.obj.unop : Subgroup G))) (m + 2) (m + 2 + 1) rfl
-      = (WholeU.shiftLeftMoveBLHSStep B hle m
-            (V.obj.unop).toOpenSubgroup.isClosed (V.obj.unop).isOpen'
-            U.toOpenSubgroup.isClosed U.isOpen' hB h1).hom
-        ≫ (layerInfResLeftIso (A := B) hle (m + 3)).hom
-        ≫ inflationMap (A := B) hle (m + 3) := by
-    rw [WholeU.shiftLeftMoveBLHSStep_hom]
-    have hinf3 : CFT.Foundations.inf (Rep.quotientToInvariants B (V.obj.unop : Subgroup G))
-          ((U : Subgroup G).map (QuotientGroup.mk' (V.obj.unop : Subgroup G))) (m + 3)
-        = (layerInfResLeftIso (A := B) hle (m + 3)).hom
-            ≫ inflationMap (A := B) hle (m + 3) :=
-      (Iso.inv_comp_eq _).mp (inf_comp_layerInfResLeftIso_inv (A := B) hle (m + 3))
-    rw [← hinf3]
-    exact (CFT.Foundations.inf_comm_δ (CFT.Foundations.shiftUpShortComplex_shortExact
-        (Rep.quotientToInvariants B (V.obj.unop : Subgroup G)))
-        ((U : Subgroup G).map (QuotientGroup.mk' (V.obj.unop : Subgroup G)))
-        (WholeU.shiftLeftMoveBLHSStepSES B hle m
-          (V.obj.unop).toOpenSubgroup.isClosed (V.obj.unop).isOpen'
-          U.toOpenSubgroup.isClosed U.isOpen' hB h1)
-        (m + 2) (m + 3) rfl).symm
+  have hstep := layerInfResShiftInfApp_comp_δ U B m V hB h1
   -- **(2) RHS δ collapse**: on the `↥U` side, `shiftLeftMoveBRHS(U).inv ≫ δ_U = 𝟙`,
   -- because `shiftLeftMoveBRHS(U).hom` is exactly the `U`-invariants shiftUp connecting
   -- map `groupCohomology.δ` (`shiftLeftMoveBRHS_hom_eq`, and `les_δ = groupCohomology.δ`).
@@ -784,43 +915,19 @@ theorem layerInfResShiftInf_colim_δ_source_core (B : Rep.{u, u, u} k G) (m : �
   -- **(3) Target change-of-group** (the `hcore` of `ContinuousInfResMidColimit` at
   -- degree `m + 3`): the finite inflation `B^U → B^V` threaded through the finite ↔
   -- continuous layer bridges and the cocone maps `continuousInf` is `V`-independent.
-  have hagree : layerContAgreementIso B U (m + 3) = contLayerIso B (Opposite.op U) (m + 3) := by
-    rw [contLayerIso_eq_bridgeU]; rfl
-  have hVagree : contLayerIso B V.obj (m + 3) = layerContAgreementIso B (V.obj.unop) (m + 3) := by
-    rw [contLayerIso_eq_bridgeU]; rfl
-  have hcore : (layerContAgreementIso B U (m + 3)).inv
-        ≫ (forgetTopModuleCat k).map (continuousInf (discreteModel B) (m + 3) (U : Subgroup G))
-      = inflationMap (A := B) hle (m + 3)
-          ≫ (layerContAgreementIso B (V.obj.unop) (m + 3)).inv
-          ≫ (forgetTopModuleCat k).map (continuousInf (discreteModel B) (m + 3) (V.obj.unop : Subgroup G)) := by
-    have hkey : (layerContAgreementIso B U (m + 3)).hom ≫ inflationMap (A := B) hle (m + 3)
-        = (forgetTopModuleCat k).map (continuousInflationMap (discreteModel B) (m + 3) hle)
-            ≫ (layerContAgreementIso B (V.obj.unop) (m + 3)).hom := by
-      rw [hagree, ← hVagree]
-      apply ModuleCat.hom_ext
-      refine LinearMap.ext fun a => ?_
-      exact contLayerIso_inflation_intertwine B (m + 3) ((homOfLE hle).op) a
-    have hexp : inflationMap (A := B) hle (m + 3)
-        = (layerContAgreementIso B U (m + 3)).inv
-            ≫ ((forgetTopModuleCat k).map (continuousInflationMap (discreteModel B) (m + 3) hle)
-                ≫ (layerContAgreementIso B (V.obj.unop) (m + 3)).hom) :=
-      (Iso.eq_inv_comp _).2 hkey
-    rw [hexp]
-    simp only [Category.assoc, Iso.hom_inv_id_assoc]
-    rw [← Functor.map_comp, continuousInflationMap_comp_continuousInf]
   -- Assemble: rewrite the LHS via (1), collapse the RHS δ via (2), then close with (3).
   rw [reassoc_of% hstep, reassoc_of% hcollapse]
   have hres : inflationMap (A := B) hle (m + 3)
         ≫ (contLayerIso B V.obj (m + 3)).inv
-        ≫ (forgetTopModuleCat k).map (continuousInf (discreteModel B) (m + 3) (V.obj.unop : Subgroup G))
+        ≫ (forgetTopModuleCat k).map
+          (continuousInf (discreteModel B) (m + 3) (V.obj.unop : Subgroup G))
       = (layerContAgreementIso B U (m + 2 + 1)).symm.hom
-        ≫ (forgetTopModuleCat k).map (continuousInf (discreteModel B) (m + 3) (U : Subgroup G)) := by
-    rw [Iso.symm_hom, hVagree]
-    exact hcore.symm
+        ≫ (forgetTopModuleCat k).map
+          (continuousInf (discreteModel B) (m + 3) (U : Subgroup G)) := by
+    rw [Iso.symm_hom]
+    exact inflationMap_contLayerIso_inv_continuousInf U B (m + 3) V
   rw [hres]
 
-set_option maxHeartbeats 400000 in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **P2 — shift-side source identification** (the crux, deferred).  The colimit
 of the shifted inflation `layerInfResShiftInf B (m+2) U` followed by the finite
 dimension-shift δ-bridge `layerInfResShiftδNatIso B (m+2) U` equals the colimit of
@@ -866,8 +973,8 @@ theorem layerInfResShiftInf_colim_δ_source (B : Rep.{u, u, u} k G) (m : ℕ)
   -- `colimMap`/`colimit` so the universal-property lemmas match on the nose.
   simp only [colim_map, colim_obj]
   refine colimit.hom_ext (fun V => ?_)
-  haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
-  haveI : (U : Subgroup G).Normal := U.isNormal'
+  have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+  have : (U : Subgroup G).Normal := U.isNormal'
   -- Left colimit-leg (`contShiftUp` side): through the constant-cocone identification.
   have hL : colimit.ι (layerInfResLeft (contShiftUp.{u} B) (m + 2) U) V
         ≫ (layerInfResLeftColimIso (contShiftUp.{u} B) (m + 2) U).hom
@@ -876,23 +983,11 @@ theorem layerInfResShiftInf_colim_δ_source (B : Rep.{u, u, u} k G) (m : ℕ)
       colimit.comp_coconePointUniqueUpToIso_hom]
     exact Category.id_comp _
   -- Middle colimit-leg at degree `m+3`: cofinality ≫ continuous↔discrete iso ≫ forget.
-  have hM : colimit.ι (layerInfResMid B (m + 3) U) V
-        ≫ (layerInfResMidColimIso B (m + 3) U hB).hom
-      = (contLayerIso B V.obj (m + 3)).inv
-          ≫ (forgetTopModuleCat k).map (continuousInf (discreteModel B) (m + 3) (V.obj.unop : Subgroup G)) := by
-    rw [layerInfResMidColimIso]
-    simp only [Iso.trans_hom, Iso.symm_hom]
-    erw [Functor.Final.ι_colimitIso_hom_assoc, HasColimit.isoOfNatIso_ι_hom_assoc,
-      colimit.comp_coconePointUniqueUpToIso_inv]
-    simp only [finiteLayerContDiscreteNatIso, Iso.symm_hom, NatIso.ofComponents_inv_app,
-      Functor.mapCocone_ι_app, finiteLayerCocone_ι_app]
-    rfl
+  have hM := ι_layerInfResMidColimIso_hom B (m + 3) U hB V
   -- Peel all three `colim.map`s to `colimMap`, then the colimit universal-property
   -- legs `ι_colimMap` (LHS shifted inflation + finite δ) and `reassoc_of% hL`
   -- (RHS source δ-bridge + left colimit iso), reducing both sides to per-layer maps.
-  erw [ι_colimMap_assoc]
-  erw [ι_colimMap]
-  erw [ι_colimMap_assoc]
+  rw [ι_colimMap_assoc, ι_colimMap, ι_colimMap_assoc]
   have hLr : ∀ {W : ModuleCat.{u} k}
       (g : (forgetTopModuleCat k).obj
         (continuousCohomology (m + 2)
@@ -901,9 +996,9 @@ theorem layerInfResShiftInf_colim_δ_source (B : Rep.{u, u, u} k G) (m : ℕ)
           ≫ (layerInfResLeftColimIso (contShiftUp.{u} B) (m + 2) U).hom ≫ g
         = (layerContAgreementIso (contShiftUp.{u} B) U (m + 2)).inv ≫ g :=
     fun g => by rw [← Category.assoc]; exact congrArg (· ≫ g) hL
-  erw [hLr]
+  rw [hLr]
   rw [layerInfResShiftInf_app]
-  simp only [WholeU.contShiftUpFiniteShiftLeftNatIso, NatIso.ofComponents_hom_app]
+  rw [WholeU.contShiftUpFiniteShiftLeftNatIso_hom_app]
   -- Move the trailing middle δ-bridge inverse to the LHS as its `.hom`, then cancel
   -- the colimit inclusion via `hM`; what remains is exactly the per-layer core.
   -- Append `midColimIso.hom` (a mono) on the right; on the LHS this exposes the
@@ -1046,7 +1141,7 @@ theorem isZero_colimit_layerKerInfRight_aux (B : Rep.{u, u, u} k G) (m : ℕ)
     refine Functor.map_isZero _ ?_
     rw [Functor.isZero_iff]
     intro V
-    haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+    have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
     exact CFT.Foundations.isZero_kerInflationFunctor_obj_one _ _
   | succ m ih =>
     -- Shift the coefficient to `contShiftUp B` and transfer the vanishing one degree.
@@ -1139,7 +1234,7 @@ theorem isZero_colimit_layerKerInfRight (m : ℕ) (hA : IsDiscrete A)
   · refine Functor.map_isZero _ ?_
     rw [Functor.isZero_iff]
     intro V
-    haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+    have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
     exact CFT.Foundations.isZero_kerInflationFunctor_obj_one _ _
   · exact isZero_colimit_layerKerInfRight_succ A U m hA hvanish
 

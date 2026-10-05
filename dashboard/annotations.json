@@ -662,7 +662,7 @@
    "MulEquiv.toMonoidHom",
    "Equiv.refl"
   ],
-  "note": "Statement-level seam. The statement passes `Iso.refl B : B ≅ B` where `Rep.res (MulEquiv.refl H₂).toMonoidHom B ≅ B` is expected (agreement needs Mathlib's `MulEquiv.refl`/`MulEquiv.toMonoidHom`/`Equiv.refl` to unfold), and equates a map out of `tateCohomology B n` (`(tateCohomologyFunctor n).obj B`) with `homologyMap … n` out of `(tateComplex B).homology n` (needs Mathlib's plain defs `tateCohomologyFunctor`, `tateComplexFunctor`, `HomologicalComplex.homologyFunctor`). Without the flag the first `rw` fails because the goal is not type-correct at `.implicit` (tested: `Tactic rewrite failed … Application type mismatch: Iso.refl B … expected … res (MulEquiv.refl H₂).toMonoidHom B ≅ B`). Measured with seamcheck (task port-debt-foundations-tategroupiso-1, 2026-10-03): the load-bearing set has no `CFT.*` constant; the module's own wrappers (`relabelTate`, `relabelTateIso`, `tateComplexIsoOfCompatiblePair`, `tateCohomologyIsoOfCompatiblePair`, `relabelH0`) are already `@[implicit_reducible]` and the proof goes through the honest API lemmas `tateCohomologyIsoOfCompatiblePair_hom` / `tateComplexIsoOfCompatiblePair_hom` / `tateComplex_map_id` (all pass the `.implicit` re-check). No `erw` left in the proof. Upstream: give `tateCohomologyFunctor` `@[simps]` (or make it/`tateComplexFunctor` reducible) and state Mathlib's Tate API at one object spelling; nothing in CFT can remove it.",
+  "note": "Statement-level seam. The statement passes `Iso.refl B : B ≅ B` where `Rep.res (MulEquiv.refl H₂).toMonoidHom B ≅ B` is expected (agreement needs Mathlib's `MulEquiv.refl`/`MulEquiv.toMonoidHom`/`Equiv.refl` to unfold), and equates a map out of `tateCohomology B n` (`(tateCohomologyFunctor n).obj B`) with `homologyMap … n` out of `(tateComplex B).homology n` (needs Mathlib's plain defs `tateCohomologyFunctor`, `tateComplexFunctor`, `HomologicalComplex.homologyFunctor`). Without the flag the first `rw` fails because the goal is not type-correct at `.implicit` (tested: `Tactic rewrite failed … Application type mismatch: Iso.refl B … expected … res (MulEquiv.refl H₂).toMonoidHom B ≅ B`). Measured with seamcheck (task port-debt-foundations-tategroupiso-1, 2026-10-03): the load-bearing set has no `CFT.*` constant; the module's own wrappers (`relabelTate`, `relabelTateIso`, `tateComplexIsoOfCompatiblePair`, `tateCohomologyIsoOfCompatiblePair`, `relabelH0`) are already `@[implicit_reducible]` and the proof `rw`s through the API lemmas `tateCohomologyIsoOfCompatiblePair_hom` / `tateComplexIsoOfCompatiblePair_hom` (rfl-api lemmas over Mathlib's `tateComplexFunctor` / `homologyFunctor` / `Functor.mapIso`, themselves annotated `::upstream::`) and `tateComplex_map_id` (passes `with_implicit`). Upstream: give `tateCohomologyFunctor` `@[simps]` (or make it/`tateComplexFunctor` reducible) and state Mathlib's Tate API at one object spelling; nothing in CFT can remove it.",
   "task": "port-debt-foundations-tategroupiso-1",
   "date": "2026-10-03",
   "minimised": true
@@ -677,7 +677,7 @@
    "MulEquiv.toMonoidHom",
    "Equiv.refl"
   ],
-  "note": "Statement-level seam, the coefficient-varying twin of `tateCohomologyIsoOfCompatiblePair_refl`: the statement reads `φ : X ≅ Y` as `Rep.res (MulEquiv.refl H₂).toMonoidHom X ≅ Y` (Mathlib's `MulEquiv.refl`/`MulEquiv.toMonoidHom`/`Equiv.refl` must unfold), and the final `rfl` identifies `homologyMap (tateComplex.map φ.hom) n` with `(tateCohomologyFunctor n).map φ.hom` (Mathlib's plain `tateCohomologyFunctor := tateComplexFunctor ⋙ homologyFunctor`, no `_map` simp lemma). Without the flag the first `rw` fails (`Application type mismatch: φ … expected … res (MulEquiv.refl H₂).toMonoidHom X ≅ Y`). Measured with seamcheck (task port-debt-foundations-tategroupiso-1, 2026-10-03): the load-bearing set has no `CFT.*` constant; the module's own wrappers (`relabelTate`, `relabelTateIso`, `tateComplexIsoOfCompatiblePair`, `tateCohomologyIsoOfCompatiblePair`, `relabelH0`) are already `@[implicit_reducible]` and the proof goes through the honest API lemmas `tateCohomologyIsoOfCompatiblePair_hom` / `tateComplexIsoOfCompatiblePair_hom` / `tateComplex_map_id` (all pass the `.implicit` re-check). No `erw` left in the proof. Upstream: give `tateCohomologyFunctor` `@[simps]` (or make it/`tateComplexFunctor` reducible) and state Mathlib's Tate API at one object spelling; nothing in CFT can remove it.",
+  "note": "Statement-level seam, the coefficient-varying twin of `tateCohomologyIsoOfCompatiblePair_refl`: the statement reads `φ : X ≅ Y` as `Rep.res (MulEquiv.refl H₂).toMonoidHom X ≅ Y` (Mathlib's `MulEquiv.refl`/`MulEquiv.toMonoidHom`/`Equiv.refl` must unfold), and the final `rfl` identifies `homologyMap (tateComplex.map φ.hom) n` with `(tateCohomologyFunctor n).map φ.hom` (Mathlib's plain `tateCohomologyFunctor := tateComplexFunctor ⋙ homologyFunctor`, no `_map` simp lemma). Without the flag the first `rw` fails (`Application type mismatch: φ … expected … res (MulEquiv.refl H₂).toMonoidHom X ≅ Y`). Measured with seamcheck (task port-debt-foundations-tategroupiso-1, 2026-10-03): the load-bearing set has no `CFT.*` constant; the module's own wrappers (`relabelTate`, `relabelTateIso`, `tateComplexIsoOfCompatiblePair`, `tateCohomologyIsoOfCompatiblePair`, `relabelH0`) are already `@[implicit_reducible]` and the proof `rw`s through the API lemmas `tateCohomologyIsoOfCompatiblePair_hom` / `tateComplexIsoOfCompatiblePair_hom` (rfl-api lemmas over Mathlib's `tateComplexFunctor` / `homologyFunctor` / `Functor.mapIso`, themselves annotated `::upstream::`) and `tateComplex_map_id` (passes `with_implicit`). Upstream: give `tateCohomologyFunctor` `@[simps]` (or make it/`tateComplexFunctor` reducible) and state Mathlib's Tate API at one object spelling; nothing in CFT can remove it.",
   "task": "port-debt-foundations-tategroupiso-1",
   "date": "2026-10-03",
   "minimised": true
@@ -694,10 +694,100 @@
    "groupCohomology.cochainsFunctor",
    "CochainComplex.ConnectData.X"
   ],
-  "note": "The degree-0 comparison is read through `homologyι` of `tateComplex Y`, so the proof composes maps out of `tateCohomology Y 0` (`(tateCohomologyFunctor 0).obj Y`) with `(tateComplex Y).homologyι 0`, and the landed seam map `tateSnakeSeamOpcycles` (CFT.Foundations.Tate) is typed at `((cochainsFunctor k G).obj A).opcycles 0 ⟶ ((tateComplexFunctor k G).obj A).opcycles 0` while `opcyclesMap (relabelTate e X) 0` lives on `(tateComplex X).opcycles 0`; the objects agree only through Mathlib's plain defs `tateCohomologyFunctor`, `tateComplexFunctor`, `groupCohomology.cochainsFunctor`, `groupCohomology`, `CochainComplex.ConnectData.{cochainComplex,X,map}`. Without the flag `hseam`, `hLHS`, `hRHS` and `key` all fail to rewrite (`Application type mismatch: … opcyclesMap (relabelTate e X) 0 … expected … opcycles ((tateComplexFunctor k H₂).obj X) 0`; `… homologyι (tateComplex Y) 0 … expected … tateCohomology Y 0 ⟶ …`). The four `erw`s of `hseam` are gone: `pOpcycles_tateSnakeSeamOpcycles` is restated locally (`hp`) at the `inhomogeneousCochains`/`tateComplex` spelling and the square closes by plain `rw [reassoc_of% (hp X), p_opcyclesMap, p_opcyclesMap_assoc, hp Y]`; `hT` now uses the API lemmas (no `tateComplexFunctor_map` simp). Measured with seamcheck (task port-debt-foundations-tategroupiso-1, 2026-10-03): the load-bearing set has no `CFT.*` constant; the module's own wrappers (`relabelTate`, `relabelTateIso`, `tateComplexIsoOfCompatiblePair`, `tateCohomologyIsoOfCompatiblePair`, `relabelH0`) are already `@[implicit_reducible]` and the proof goes through the honest API lemmas `tateCohomologyIsoOfCompatiblePair_hom` / `tateComplexIsoOfCompatiblePair_hom` / `tateComplex_map_id` (all pass the `.implicit` re-check). No `erw` left in the proof. Upstream: give `tateCohomologyFunctor` `@[simps]` (or make it/`tateComplexFunctor` reducible) and state Mathlib's Tate API at one object spelling; nothing in CFT can remove it.",
+  "note": "The degree-0 comparison is read through `homologyι` of `tateComplex Y`, so the proof composes maps out of `tateCohomology Y 0` (`(tateCohomologyFunctor 0).obj Y`) with `(tateComplex Y).homologyι 0`, and the landed seam map `tateSnakeSeamOpcycles` (CFT.Foundations.Tate) is typed at `((cochainsFunctor k G).obj A).opcycles 0 ⟶ ((tateComplexFunctor k G).obj A).opcycles 0` while `opcyclesMap (relabelTate e X) 0` lives on `(tateComplex X).opcycles 0`; the objects agree only through Mathlib's plain defs `tateCohomologyFunctor`, `tateComplexFunctor`, `groupCohomology.cochainsFunctor`, `groupCohomology`, `CochainComplex.ConnectData.{cochainComplex,X,map}`. Without the flag `hseam`, `hLHS`, `hRHS` and `key` all fail to rewrite (`Application type mismatch: … opcyclesMap (relabelTate e X) 0 … expected … opcycles ((tateComplexFunctor k H₂).obj X) 0`; `… homologyι (tateComplex Y) 0 … expected … tateCohomology Y 0 ⟶ …`). The four `erw`s of `hseam` stay (round 2): a local restatement of `pOpcycles_tateSnakeSeamOpcycles` at the `inhomogeneousCochains`/`tateComplex` spelling is not type-correct at `.implicit` (§C18), so the bridge stays visible as `erw`; `hT` now uses the API lemmas (no `tateComplexFunctor_map` simp). Measured with seamcheck (task port-debt-foundations-tategroupiso-1, 2026-10-03): the load-bearing set has no `CFT.*` constant; the module's own wrappers (`relabelTate`, `relabelTateIso`, `tateComplexIsoOfCompatiblePair`, `tateCohomologyIsoOfCompatiblePair`, `relabelH0`) are already `@[implicit_reducible]` and the proof `rw`s through the API lemmas `tateCohomologyIsoOfCompatiblePair_hom` / `tateComplexIsoOfCompatiblePair_hom` (rfl-api lemmas over Mathlib's `tateComplexFunctor` / `homologyFunctor` / `Functor.mapIso`, themselves annotated `::upstream::`) and `tateComplex_map_id` (passes `with_implicit`). Upstream: give `tateCohomologyFunctor` `@[simps]` (or make it/`tateComplexFunctor` reducible) and state Mathlib's Tate API at one object spelling; nothing in CFT can remove it.",
   "task": "port-debt-foundations-tategroupiso-1",
   "date": "2026-10-03",
   "minimised": true
+ },
+ "CFT.Foundations.TateGroupIso::upstream::tateCohomologyIsoGroupCohomology_eq": {
+  "cause": "upstream",
+  "needs": [
+   "TateCohomology.isoGroupCohomology",
+   "HomologicalComplex.homologyFunctor",
+   "tateCohomologyFunctor",
+   "tateComplexFunctor",
+   "groupCohomology",
+   "groupCohomology.functor"
+  ],
+  "note": "RELOCATED, not reduced: the flag fell in round 1, but the proof is a top-level `rfl` (rfl-api equation lemma) identifying our `tateCohomologyIsoGroupCohomology M n` (= `(TateCohomology.isoGroupCohomology n).app M`, tagged) with `(tateComplexConnectData M).homologyIsoPos n n rfl`; the two isos live between `tateCohomology M n`/`groupCohomology M n` and `(tateComplex M).homology n`/`(inhomogeneousCochains M).homology n`, so Mathlib's `NatIso.ofComponents` body of `TateCohomology.isoGroupCohomology` and the plain object defs must unfold. Measured by the `with_implicit` probe (task port-debt-foundations-tategroupiso-1, round 2): `with_implicit rfl` fails as written and passes once exactly the Mathlib defs in `needs` are given a local `attribute [local implicit_reducible] … in` (sufficient set; no `CFT.*` constant needed). Seamcheck reports this row OK only because it never compares the proof term's inferred type with the declared type (top-level `rfl` / terminal `exact` conversions are invisible to it). Upstream: give `tateCohomologyFunctor` `@[simps]` (or make it / `tateComplexFunctor` reducible) and state Mathlib's Tate comparison API at one object spelling; nothing in CFT can remove it.",
+  "task": "port-debt-foundations-tategroupiso-1",
+  "date": "2026-10-03",
+  "minimised": false
+ },
+ "CFT.Foundations.TateGroupIso::upstream::tateCohomologyIsoGroupHomology_eq": {
+  "cause": "upstream",
+  "needs": [
+   "TateCohomology.isoGroupHomology",
+   "HomologicalComplex.homologyFunctor",
+   "tateCohomologyFunctor",
+   "tateComplexFunctor",
+   "groupHomology",
+   "groupHomology.functor"
+  ],
+  "note": "RELOCATED, not reduced: homology twin of `tateCohomologyIsoGroupCohomology_eq`; top-level `rfl` (rfl-api equation lemma) against `(tateComplexConnectData M).homologyIsoNeg n m hmn`, which needs Mathlib's `TateCohomology.isoGroupHomology` body and the plain object defs. Measured by the `with_implicit` probe (task port-debt-foundations-tategroupiso-1, round 2): `with_implicit rfl` fails as written and passes once exactly the Mathlib defs in `needs` are given a local `attribute [local implicit_reducible] … in` (sufficient set; no `CFT.*` constant needed). Seamcheck reports this row OK only because it never compares the proof term's inferred type with the declared type (top-level `rfl` / terminal `exact` conversions are invisible to it). Upstream: give `tateCohomologyFunctor` `@[simps]` (or make it / `tateComplexFunctor` reducible) and state Mathlib's Tate comparison API at one object spelling; nothing in CFT can remove it.",
+  "task": "port-debt-foundations-tategroupiso-1",
+  "date": "2026-10-03",
+  "minimised": false
+ },
+ "CFT.Foundations.TateGroupIso::upstream::tateCohomologyIsoOfCompatiblePair_hom": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "tateCohomologyFunctor",
+   "tateComplexFunctor"
+  ],
+  "note": "New rfl-api lemma (round 1): `(tateCohomologyIsoOfCompatiblePair e φ n).hom = homologyMap (tateComplexIsoOfCompatiblePair e φ).hom n` by `rfl`. Our wrapper is `@[implicit_reducible]`; the unfolding left is Mathlib's `homologyFunctor.mapIso` and the object spelling `tateCohomology B n` = `(tateCohomologyFunctor n).obj B` vs `(tateComplex B).homology n`. Measured by the `with_implicit` probe (task port-debt-foundations-tategroupiso-1, round 2): `with_implicit rfl` fails as written and passes once exactly the Mathlib defs in `needs` are given a local `attribute [local implicit_reducible] … in` (sufficient set; no `CFT.*` constant needed). Seamcheck reports this row OK only because it never compares the proof term's inferred type with the declared type (top-level `rfl` / terminal `exact` conversions are invisible to it). Upstream: give `tateCohomologyFunctor` `@[simps]` (or make it / `tateComplexFunctor` reducible) and state Mathlib's Tate comparison API at one object spelling; nothing in CFT can remove it.",
+  "task": "port-debt-foundations-tategroupiso-1",
+  "date": "2026-10-03",
+  "minimised": false
+ },
+ "CFT.Foundations.TateGroupIso::upstream::tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupCohomology": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "tateCohomologyFunctor",
+   "tateComplexFunctor",
+   "groupCohomology"
+  ],
+  "note": "RELOCATED, not reduced: the flag fell in round 1; the proof now `rw`s through our API lemmas (`tateCohomologyIsoOfCompatiblePair_hom`, `tateComplexIsoOfCompatiblePair_hom`, `tateCohomologyIsoGroupCohomology_eq` ×2 — `with_implicit rw` passes) and closes by `exact key`, `key` being the square at `(tateComplex B).homology n ⟶ (inhomogeneousCochains A).homology n` with `homologyMap (cochainsMap …)`; the goal's type is `tateCohomology B n ⟶ groupCohomology A n` with `groupCohomology.map` (reducible), so only the statement's Mathlib object spelling is left. Measured by the `with_implicit` probe (task port-debt-foundations-tategroupiso-1, round 2): `with_implicit exact key` fails as written and passes once exactly the Mathlib defs in `needs` are given a local `attribute [local implicit_reducible] … in` (sufficient set; no `CFT.*` constant needed). Seamcheck reports this row OK only because it never compares the proof term's inferred type with the declared type (top-level `rfl` / terminal `exact` conversions are invisible to it). Upstream: give `tateCohomologyFunctor` `@[simps]` (or make it / `tateComplexFunctor` reducible) and state Mathlib's Tate comparison API at one object spelling; nothing in CFT can remove it.",
+  "task": "port-debt-foundations-tategroupiso-1",
+  "date": "2026-10-03",
+  "minimised": false
+ },
+ "CFT.Foundations.TateGroupIso::upstream::tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupHomology": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "tateCohomologyFunctor",
+   "tateComplexFunctor",
+   "groupHomology"
+  ],
+  "note": "RELOCATED, not reduced: negative-range twin of `…_hom_comp_isoGroupCohomology`; `rw` through `tateCohomologyIsoOfCompatiblePair_hom`, `tateComplexIsoOfCompatiblePair_hom`, `tateCohomologyIsoGroupHomology_eq` ×2 passes `with_implicit`; the terminal `exact key` crosses `tateCohomology B m ⟶ groupHomology A n` vs `(tateComplex B).homology m ⟶ (inhomogeneousChains A).homology n`. Measured by the `with_implicit` probe (task port-debt-foundations-tategroupiso-1, round 2): `with_implicit exact key` fails as written and passes once exactly the Mathlib defs in `needs` are given a local `attribute [local implicit_reducible] … in` (sufficient set; no `CFT.*` constant needed). Seamcheck reports this row OK only because it never compares the proof term's inferred type with the declared type (top-level `rfl` / terminal `exact` conversions are invisible to it). Upstream: give `tateCohomologyFunctor` `@[simps]` (or make it / `tateComplexFunctor` reducible) and state Mathlib's Tate comparison API at one object spelling; nothing in CFT can remove it.",
+  "task": "port-debt-foundations-tategroupiso-1",
+  "date": "2026-10-03",
+  "minimised": false
+ },
+ "CFT.Foundations.TateGroupIso::upstream::tateCohomologyIsoOfCompatiblePair_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "tateCohomologyFunctor",
+   "tateComplexFunctor"
+  ],
+  "note": "RELOCATED, not reduced: the flag fell in round 1; every step is a plain `rw` except the terminal `exact key`, which reads `(tateCohomologyFunctor n).map g` as `homologyFunctor.map (tateComplex.map g)` — Mathlib's `tateCohomologyFunctor` has no `map` equation. Measured by the `with_implicit` probe (task port-debt-foundations-tategroupiso-1, round 2): `with_implicit exact key` fails as written and passes once exactly the Mathlib defs in `needs` are given a local `attribute [local implicit_reducible] … in` (sufficient set; no `CFT.*` constant needed). Seamcheck reports this row OK only because it never compares the proof term's inferred type with the declared type (top-level `rfl` / terminal `exact` conversions are invisible to it). Upstream: give `tateCohomologyFunctor` `@[simps]` (or make it / `tateComplexFunctor` reducible) and state Mathlib's Tate comparison API at one object spelling; nothing in CFT can remove it.",
+  "task": "port-debt-foundations-tategroupiso-1",
+  "date": "2026-10-03",
+  "minimised": false
+ },
+ "CFT.Foundations.TateGroupIso::upstream::tateComplexIsoOfCompatiblePair_hom": {
+  "cause": "upstream",
+  "needs": [
+   "tateComplexFunctor"
+  ],
+  "note": "New rfl-api lemma (round 1): `(tateComplexIsoOfCompatiblePair e φ).hom = relabelTate e B ≫ tateComplex.map φ.hom` by `rfl`. Our wrapper is `@[implicit_reducible]`; the unfolding left is Mathlib's `(tateComplexFunctor k H₁).mapIso φ`.hom = `tateComplex.map φ.hom` (`tateComplexFunctor` is a plain def whose `map` is `tateComplex.map`). Named so that consumers `rw` with it instead of `simp only [def, Iso.trans_hom, Functor.mapIso_hom, tateComplexFunctor_map]`. Measured by the `with_implicit` probe (task port-debt-foundations-tategroupiso-1, round 2): `with_implicit rfl` fails as written and passes once exactly the Mathlib defs in `needs` are given a local `attribute [local implicit_reducible] … in` (sufficient set; no `CFT.*` constant needed). Seamcheck reports this row OK only because it never compares the proof term's inferred type with the declared type (top-level `rfl` / terminal `exact` conversions are invisible to it). Upstream: give `tateCohomologyFunctor` `@[simps]` (or make it / `tateComplexFunctor` reducible) and state Mathlib's Tate comparison API at one object spelling; nothing in CFT can remove it.",
+  "task": "port-debt-foundations-tategroupiso-1",
+  "date": "2026-10-03",
+  "minimised": false
  },
  "CFT.Foundations.TotalComplexQuasiIso::upstream::augColColumn_exactAt_zero": {
   "cause": "upstream",

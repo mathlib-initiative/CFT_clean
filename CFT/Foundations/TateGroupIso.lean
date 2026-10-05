@@ -362,6 +362,9 @@ lemma tateCohomologyIsoOfCompatiblePair_naturality (e : H₁ ≃* H₂)
   have key := (HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) n).congr_map
     hcomplex
   rw [Functor.map_comp, Functor.map_comp] at key
+  -- Upstream seam (annotated `::upstream::`): `(tateCohomologyFunctor n).map` is read as
+  -- `homologyFunctor.map (tateComplex.map _)`; Mathlib's `tateCohomologyFunctor` has no `map`
+  -- equation, so this terminal step unfolds it.
   exact key
 
 /-- **The compatible-pair Tate isomorphism commutes with the connecting map `δ`.**
@@ -522,6 +525,12 @@ theorem tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupCohomology (e : H₁ 
     -- associativity and the `inv ≫ hom` cancellations go through; then combine.
     simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
     rw [hcomb]
+  rw [tateCohomologyIsoOfCompatiblePair_hom, tateComplexIsoOfCompatiblePair_hom,
+    tateCohomologyIsoGroupCohomology_eq, tateCohomologyIsoGroupCohomology_eq]
+  -- Upstream seam (annotated `::upstream::`): the statement composes maps out of
+  -- `tateCohomology B n` with `groupCohomology` targets, while `key` is stated at
+  -- `(tateComplex B).homology n` / `(inhomogeneousCochains A).homology n`; they agree only by
+  -- unfolding Mathlib's `tateCohomology`/`tateCohomologyFunctor`/`groupCohomology`.
   exact key
 
 /-! ### Agreement with `groupHomology.map` in the negative range `n ≤ -2` -/
@@ -613,6 +622,11 @@ theorem tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupHomology (e : H₁ �
     rw [HomologicalComplex.homologyMap_comp, hrel, hcoeff]
     simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
     rw [hcomb]
+  rw [tateCohomologyIsoOfCompatiblePair_hom, tateComplexIsoOfCompatiblePair_hom,
+    tateCohomologyIsoGroupHomology_eq, tateCohomologyIsoGroupHomology_eq]
+  -- Upstream seam (annotated `::upstream::`): the statement's objects are `tateCohomology _ m`
+  -- and `groupHomology _ n`, `key`'s are `(tateComplex _).homology m` and
+  -- `(inhomogeneousChains _).homology n`; Mathlib's plain defs must unfold.
   exact key
 
 /-!
@@ -728,6 +742,12 @@ the tying map `tateH0ToTateZero : H⁰ ⟶ Ĥ⁰` with the invariants relabeling
 degree-`0` comparison is the tying surjection `Ĥ⁰ = H⁰/N` rather than a plain
 comparison isomorphism. -/
 -- blueprint.tex foundations:conj (Prop. 1.18); foundations:tate-cor-res (Prop. 1.20)
+-- Length (~50 lines): necessary as written — it is five short named steps (`hT`, `hseam`, `hnat`,
+-- `hLHS`/`hRHS`, `key`) closing by `cancel_mono homologyι`. The only general piece is `hseam`
+-- (opcycles-seam naturality for the relabeling), which belongs next to `tateSnakeSeamOpcycles`
+-- in `CFT.Foundations.Tate`; it is not extracted here because its statement at the plain
+-- `inhomogeneousCochains`/`tateComplex` spelling is itself the upstream object seam (see the
+-- annotation). The strategy is direct, not circular; no earlier construction is wrong.
 theorem tateH0ToTateZero_comp_tateCohomologyIsoOfCompatiblePair_zero (e : H₁ ≃* H₂)
     (X : Rep k H₂) :
     tateH0ToTateZero X ≫ (tateCohomologyIsoOfCompatiblePair e
@@ -740,21 +760,24 @@ theorem tateH0ToTateZero_comp_tateCohomologyIsoOfCompatiblePair_zero (e : H₁ �
       = HomologicalComplex.homologyMap (relabelTate e X) 0 := by
     rw [tateCohomologyIsoOfCompatiblePair_hom, tateComplexIsoOfCompatiblePair_hom, Iso.refl_hom,
       tateComplex_map_id, Category.comp_id]
+  -- At degree `0` the relabeling of the Tate complex is the relabeling of the cochains.
+  have hf0 : (relabelTate e X).f 0 = (relabelCochains e X).f 0 := rfl
   -- Seam-level naturality of the degree-`0` opcycles seam against the relabeling:
   -- the analogue (for the group relabeling) of `tateSnakeInputHomL₁.comm₁₂`.
+  -- The `erw`s are the upstream seam: `tateSnakeSeamOpcycles` and
+  -- `pOpcycles_tateSnakeSeamOpcycles` are typed at the `(cochainsFunctor k G).obj` /
+  -- `(tateComplexFunctor k G).obj` object spelling, while `relabelTate`/`relabelCochains` live at
+  -- `inhomogeneousCochains`/`tateComplex`; a local restatement of the lemma at the plain spelling
+  -- is not type-correct at `.implicit` (§C18), so the bridge stays visible here.
   have hseam : tateSnakeSeamOpcycles X ≫ HomologicalComplex.opcyclesMap (relabelTate e X) 0
       = HomologicalComplex.opcyclesMap (relabelCochains e X) 0 ≫ tateSnakeSeamOpcycles Y := by
-    -- `pOpcycles_tateSnakeSeamOpcycles`, restated at the `inhomogeneousCochains`/`tateComplex`
-    -- spelling of the relabeling maps (it is stated at the `cochainsFunctor`/`tateComplexFunctor`
-    -- object spelling).
-    have hp : ∀ {G : Type u} [Group G] [Finite G] (Z : Rep k G),
-        (inhomogeneousCochains Z).pOpcycles 0 ≫ tateSnakeSeamOpcycles Z
-          = (tateComplex Z).pOpcycles 0 :=
-      fun Z => pOpcycles_tateSnakeSeamOpcycles Z
-    apply (cancel_epi ((inhomogeneousCochains X).pOpcycles 0)).1
-    rw [reassoc_of% (hp X), HomologicalComplex.p_opcyclesMap,
-      HomologicalComplex.p_opcyclesMap_assoc, hp Y]
-    -- at degree `0` the relabeling of the Tate complex is the relabeling of the cochains
+    apply (cancel_epi (((cochainsFunctor k H₂).obj X).pOpcycles 0)).1
+    rw [pOpcycles_tateSnakeSeamOpcycles_assoc]
+    erw [HomologicalComplex.p_opcyclesMap]
+    rw [← Category.assoc]
+    erw [HomologicalComplex.p_opcyclesMap, Category.assoc]
+    erw [pOpcycles_tateSnakeSeamOpcycles]
+    rw [hf0]
     rfl
   -- `relabelH0` is, definitionally, the degree-`0` homology of the cochain relabeling.
   have hrelH0 : relabelH0 e X = HomologicalComplex.homologyMap (relabelCochains e X) 0 := rfl

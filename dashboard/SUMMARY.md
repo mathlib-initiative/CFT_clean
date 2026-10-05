@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-10-03** at `feedec1d1` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-10-05** at `3daa1ece0` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -8,18 +8,18 @@ Generated **2026-10-03** at `feedec1d1` · interactive dashboard: `dashboard/ind
 
 | class | open | files |
 |---|---:|---:|
-| change *(soft)* | 1403 | 335 |
-| respectTransparency | 664 | 221 |
-| erw | 464 | 90 |
-| linter | 102 | 39 |
-| maxHeartbeats | 60 | 29 |
-| maxRecDepth | 29 | 20 |
+| change *(soft)* | 1445 | 355 |
+| respectTransparency | 695 | 240 |
+| erw | 380 | 86 |
+| linter | 110 | 41 |
+| maxHeartbeats | 54 | 30 |
+| maxRecDepth | 24 | 18 |
 | other | 3 | 3 |
 | synth maxHeartbeats | 2 | 2 |
-| defeqAttrib | 2 | 1 |
-| **total (strict)** | **1326** | **277** |
+| sorry | 1 | 1 |
+| **total (strict)** | **1269** | **295** |
 
-Severity: 534 medium · 792 low · 1403 soft
+Severity: 1 critical · 535 medium · 733 low · 1445 soft
 
 *soft = recommended cleanup, not strict debt (`change` restates a goal up to defeq); excluded from the strict total.*
 
@@ -70,14 +70,14 @@ A *seam* is a proof step that typechecks only because a `CFT.*` definition unfol
 
 | verdict | definitions |
 |---|---:|
-| tagged `@[implicit_reducible]` — a transparent wrapper, seam removed at the definition | 1442 |
-| api-lemma — a read-off lemma replaces the unfolding | 336 |
-| restructured — the definition itself was reshaped | 21 |
+| tagged `@[implicit_reducible]` — a transparent wrapper, seam removed at the definition | 1592 |
+| api-lemma — a read-off lemma replaces the unfolding | 382 |
+| restructured — the definition itself was reshaped | 24 |
 | deferred — fix verified, lands in a named task | 0 |
-| **difficult — intrinsic: the construction roadmap** | **22** |
-| **total** | **1821** |
+| **difficult — intrinsic: the construction roadmap** | **25** |
+| **total** | **2023** |
 
-Inherited hidden `ours` seams in pre-existing modules: **141** remaining of 372 when the baseline was created (2026-09-29), in 84 baselined modules (36 now clear). The baseline only shrinks; the gate does not charge these seams to a PR.
+Inherited hidden `ours` seams in pre-existing modules: **139** remaining of 372 when the baseline was created (2026-09-29), in 84 baselined modules (37 now clear). The baseline only shrinks; the gate does not charge these seams to a PR.
 
 ### Difficult definitions — construction problems to fix later
 
@@ -100,9 +100,12 @@ Inherited hidden `ours` seams in pre-existing modules: **141** remaining of 372 
 | `CFT.Foundations.negDegSeamLiftCanon` | Not a wrapper: an element defined by a formula, `(ind A).ρ (τ 0) (negSeamCanonSingle A (x ((τ 0)⁻¹ • τ)))`, whose interface is its equation lemma and `normHom_negDegSeamLiftCanon`. Scope of the measurement: the draft … ([record](definitions/CFT.Foundations.negDegSeamLiftCanon.json)) | `port-cup-l22-1-1-1` | 2026-10-01 |
 | `CFT.Foundations.negDegSeamPullback` | Not a wrapper: an `EquivariantValueFun` subtype literal whose function is `negDegSeamPullbackFun`, a `Classical.choose` pull-back through `S.f`; its interface is `negDegSeamPullback_spec` / … ([record](definitions/CFT.Foundations.negDegSeamPullback.json)) | `port-cup-l22-1-1-1` | 2026-10-01 |
 | `CFT.Foundations.resInv` | Intrinsic to the consumer's statement (kept from port-source): it applies `corNorm (A ⊗ B)` to an element of `(res A ⊗ res B)ᴴ`, so the only consumer (`corNorm_cup00`) must cross Mathlib's `Rep.res`/tensor seam and with … ([record](definitions/CFT.Foundations.resInv.json)) | `port-cup-l22-1` | 2026-10-01 |
+| `CFT.Foundations.standardCochain` | Intrinsic to the construction's body, not a wrapper defect: `((ihomInto A).mapHomologicalComplex (ComplexShape.up ℕ)).obj (Rep.standardComplex k G).op` applies an `up ℕ`-shaped functor to the `(down ℕ).symm`-shaped … ([record](definitions/CFT.Foundations.standardCochain.json)) | `port-debt-foundations-standardresolution-1` | 2026-10-04 |
 | `CFT.ProfiniteCohomology.corLayerBridgeCoeffIso` | The seam is the identity-on-vectors closure of a coefficient composite inside a seven-factor Tate chain composite (`congr 1` after `ConnectData.map_f`): the same intrinsic shape as compatiblePairSubCoeffIso / … ([record](definitions/CFT.ProfiniteCohomology.corLayerBridgeCoeffIso.json)) | `port-profinitecohomology-l23-1` | 2026-10-03 |
 | `CFT.ProfiniteCohomology.corLayerBridgeCoeffLinInv` | It is the `inv` component of `corLayerBridgeCoeffIso` and enters seams only through it: the seam is the identity-on-vectors closure of a fused coefficient composite inside a groupHomology.map chain, the intrinsic shape … ([record](definitions/CFT.ProfiniteCohomology.corLayerBridgeCoeffLinInv.json)) | `port-profinitecohomology-l24-1` | 2026-10-06 |
+| `CFT.ProfiniteCohomology.indEquivResLinearEquiv` | Not a wrapper: a `LinearEquiv` structure (`toLinearMap := indEquivResFwd e A`, `invFun := IndV.mk e 1`, with left_inv / right_inv proofs), the carrier of `indEquivRes`; its interface is `indEquivResFwd_mk_tmul` / … ([record](definitions/CFT.ProfiniteCohomology.indEquivResLinearEquiv.json)) | `port-debt-profinitecohomology-corlayercoefftransportdelta-1-1` | 2026-10-04 |
 | `CFT.ProfiniteCohomology.tateLayerRelabelIso` | `Rep.mkIso` of a `Representation.Equiv.mk (LinearEquiv.refl …)` with an intertwining proof: a construction, not a transparent wrapper (same judgement as fixedRepCompatIso). The seam is intrinsic to the consumer … ([record](definitions/CFT.ProfiniteCohomology.tateLayerRelabelIso.json)) | `port-profinitecohomology-l09-1` | 2026-10-02 |
+| `CFT.ProfiniteCohomology.transportTailCoeffLSigma` | Not a wrapper: `Rep.ofHom ⟨Coinvariants.mk _ ∘ₗ (invariants _).subtype, <corLayer-relabelled equivariance proof>⟩`, an intertwiner built with its own equivariance proof (the invariants→coinvariants seam σ). Scope: … ([record](definitions/CFT.ProfiniteCohomology.transportTailCoeffLSigma.json)) | `port-debt-profinitecohomology-corlayercoefftransportdelta-1-1` | 2026-10-04 |
 | `_private.CFT.Foundations.SubtypeBarComparison.0.CFT.Foundations.barCmpDown` | intrinsic seam: the definition is a `Nat.rec` with a `.choose` step (a recursive choice of lifts), not a transparent wrapper, and the only lemma that would shield consumers from it is the consuming theorem itself … ([record](definitions/_private.CFT.Foundations.SubtypeBarComparison.0.CFT.Foundations.barCmpDown.json)) | `port-foundations-p15-payload` | 2026-10-02 |
 | `_private.CFT.Foundations.SubtypeBarComparison.0.CFT.Foundations.barCmpFamily` | intrinsic: the seam is the `Int.rec` case split of the two-sided comparison family at the norm seam. Neither a transparency tag (a recursor body, not a wrapper) nor an API lemma (the read-off at this degree is the … ([record](definitions/_private.CFT.Foundations.SubtypeBarComparison.0.CFT.Foundations.barCmpFamily.json)) | `port-foundations-p15-payload` | 2026-09-30 |
 
@@ -123,11 +126,13 @@ Inherited hidden `ours` seams in pre-existing modules: **141** remaining of 372 
 | 11 | 2026-10-02 | 31 | 235 | 0 | 1 | 56 | [slab-11-report.md](../tasks/sources/slab-11-report.md) | [#31](https://github.com/mathlib-initiative/CFT_clean/pull/31) |
 | 12 | 2026-10-03 | 37 | 272 | 0 | 3 | 46 | [slab-12-report.md](../tasks/sources/slab-12-report.md) | [#32](https://github.com/mathlib-initiative/CFT_clean/pull/32) |
 | 13 | 2026-10-03 | 33 | 280 | 0 | 0 | 57 | [slab-13-report.md](../tasks/sources/slab-13-report.md) | [#33](https://github.com/mathlib-initiative/CFT_clean/pull/33) |
+| 14 | 2026-10-05 | 32 | 260 | 0 | 8 | 73 | [slab-14-report.md](../tasks/sources/slab-14-report.md) |  |
 
 ## Deliberate sorries
 
+- [ResCupCompat.lean:1234](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/ProfiniteCup/ResCupCompat.lean#L1234) `profiniteLayerCup_layerRes_compat_id` — untagged
 
-## Quick wins — 6 items worth a plain removal test
+## Quick wins — 5 items worth a plain removal test
 
 | site | option | declaration |
 |---|---|---|
@@ -136,7 +141,6 @@ Inherited hidden `ours` seams in pre-existing modules: **141** remaining of 372 
 | [CompleteResolutionTateBridgeGroupIsoRelabel.lean:133](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/CompleteResolutionTateBridgeGroupIsoRelabel.lean#L133) | `unusedDecidableInType false` | `completeStandardHomComplex_d_apply` |
 | [ShapiroStdChangeOfGroup.lean:115](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/ShapiroStdChangeOfGroup.lean#L115) | `maxRecDepth 4000` | `stdChangeOfGroupChainMap_lifts_id` |
 | [CompleteStandardHomIntertwiner.lean:300](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/CompleteStandardHomIntertwiner.lean#L300) | `respectTransparency false` | `completeStandardHomComplexIsoGroupHomology_hom_eq_chains` |
-| [TateResCorBridge.lean:488](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/TateResCorBridge.lean#L488) | `maxRecDepth 4000` | `tateCoindStd_barShapiro_opcyclesSeam_component` |
 
 ## Fix order — set_option debt, bottom-up by dependency level
 
@@ -144,52 +148,52 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 
 | L | module | open | blast | after |
 |---:|---|---:|---:|---|
-| 0 | `Foundations.Tate` | 46 | 706 | — |
-| 0 | `Foundations.StandardResolution` | 7 | 702 | — |
-| 0 | `Foundations.IhomShortExact` | 10 | 683 | — |
-| 0 | `Foundations.ExtResolutionComparison` | 3 | 640 | — |
-| 0 | `Foundations.CorestrictionBar` | 6 | 630 | — |
-| 0 | `Foundations.CorestrictionTransfer` | 12 | 630 | — |
-| 0 | `Foundations.DoubleCoset` | 6 | 622 | — |
-| 0 | `ForMathlib.Algebra.Homology.ShortComplex.ModuleCat` | 2 | 617 | — |
-| 0 | `Foundations.CompleteResolutionComparison` | 15 | 616 | — |
-| 0 | `Foundations.DiagonalHomEquivComp` | 6 | 611 | — |
-| 0 | `ForMathlib.Algebra.Homology.ShortComplex.HomologicalComplex` | 1 | 558 | — |
-| 0 | `Foundations.HomologyGroupIso` | 2 | 544 | — |
-| 0 | `ProfiniteCohomology.HomologyColimit` | 4 | 539 | — |
-| 0 | `Foundations.GroupHomologyIsoComparison` | 1 | 261 | — |
-| 0 | `Foundations.ShapiroGlueHomology` | 4 | 255 | — |
-| 0 | `Foundations.ShapiroIndIsoFold` | 1 | 246 | — |
-| 0 | `Foundations.StandardComplexGroupIso` | 13 | 241 | — |
-| 0 | `Foundations.TotalComplexAssembly` | 52 | 220 | — |
-| 0 | `Foundations.InvariantsIhom` | 1 | 215 | — |
-| 0 | `ProfiniteCohomology.BilinearColimitDescent` | 1 | 106 | — |
-| 0 | `ProfiniteCohomology.HomologyBarResolutionBridge` | 15 | 36 | — |
-| 0 | `ProfiniteCup.HomLayerFinGenRep` | 7 | 9 | — |
+| 0 | `Foundations.Tate` | 46 | 759 | — |
+| 0 | `Foundations.StandardResolution` | 7 | 755 | — |
+| 0 | `Foundations.IhomShortExact` | 10 | 736 | — |
+| 0 | `Foundations.ExtResolutionComparison` | 3 | 693 | — |
+| 0 | `Foundations.CorestrictionBar` | 6 | 683 | — |
+| 0 | `Foundations.CorestrictionTransfer` | 12 | 683 | — |
+| 0 | `Foundations.DoubleCoset` | 6 | 675 | — |
+| 0 | `ForMathlib.Algebra.Homology.ShortComplex.ModuleCat` | 2 | 670 | — |
+| 0 | `Foundations.CompleteResolutionComparison` | 15 | 669 | — |
+| 0 | `Foundations.DiagonalHomEquivComp` | 6 | 664 | — |
+| 0 | `ForMathlib.Algebra.Homology.ShortComplex.HomologicalComplex` | 1 | 611 | — |
+| 0 | `Foundations.HomologyGroupIso` | 2 | 597 | — |
+| 0 | `ProfiniteCohomology.HomologyColimit` | 4 | 592 | — |
+| 0 | `Foundations.GroupHomologyIsoComparison` | 1 | 314 | — |
+| 0 | `Foundations.ShapiroGlueHomology` | 4 | 308 | — |
+| 0 | `Foundations.ShapiroIndIsoFold` | 1 | 299 | — |
+| 0 | `Foundations.StandardComplexGroupIso` | 13 | 294 | — |
+| 0 | `Foundations.TotalComplexAssembly` | 41 | 273 | — |
+| 0 | `Foundations.InvariantsIhom` | 1 | 268 | — |
+| 0 | `ProfiniteCohomology.BilinearColimitDescent` | 1 | 146 | — |
+| 0 | `ProfiniteCohomology.HomologyBarResolutionBridge` | 10 | 48 | — |
+| 0 | `ProfiniteCup.HomLayerFinGenRep` | 7 | 21 | — |
 | 0 | `Duality.TateNegHomologyIsoSc` | 2 | 6 | — |
-| 1 | `Foundations.Induced` | 23 | 683 | Tate |
-| 1 | `Foundations.CompleteResolutionSeam` | 5 | 640 | StandardResolution |
+| 1 | `Foundations.Induced` | 23 | 736 | Tate |
+| 1 | `Foundations.CompleteResolutionSeam` | 5 | 693 | StandardResolution |
 
-…and 405 more modules (see the dashboard).
+…and 433 more modules (see the dashboard).
 
 `–` = no dependency level: the module carries no core `set_option` flag (its debt is `erw`, `change` or linter suppressions only), which does not propagate through imports.
 
-## erw defeq bridges — 464 sites in 90 files
+## erw defeq bridges — 380 sites in 86 files
 
 Each `erw` marks statements that differ up to defeq; removal recipe in [`TechDebt.md`](../TechDebt.md) §10. Densest files:
 
 | module | erw rewrites |
 |---|---:|
+| `ProfiniteCup.Compat` | 26 |
 | `ProfiniteCohomology.HomologyRestrictionShapiroDesc` | 23 |
 | `Foundations.Tate` | 22 |
-| `Foundations.TateCorHomComplexRelabel` | 22 |
 | `Foundations.Transfer` | 22 |
-| `ProfiniteCohomology.Deflation` | 18 |
-| `Foundations.CompleteResolutionTateBridgeGroupIsoRelabel` | 17 |
-| `Cup.TateBase` | 12 |
-| `Cup.DiagonalComposite` | 10 |
-| `Foundations.StandardResolution` | 10 |
-| `ProfiniteCohomology.NormSnakeSeamMorphism` | 10 |
+| `Foundations.CoindHomTensorIndDuality` | 9 |
+| `Foundations.DiagonalHomEquivComp` | 9 |
+| `Foundations.CompleteResolutionComparisonExplicit` | 8 |
+| `Foundations.FreeTensorHomDualityNaturality` | 8 |
+| `Foundations.TateConnectingReprNeg` | 8 |
+| `Foundations.TateGroupIso` | 8 |
 
 ## Alias retirement queue
 

@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-restricteddeflationtransition-1
 title: 'Debt reduction: CFT.ClassFormations.RestrictedDeflationTransition — 3 set_option, 7 erw: API lemmas at modHZero/resFunctor
   seams, else upstream'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Landed module RestrictedDeflationTransition.lean carries 3 scoped core set_option flags (1 backward.isDefEq.respectTransparency,
@@ -87,3 +87,24 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 7, "change": 11, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-03 (worker): DONE, GATE PASS (`bash scripts/port-gate.sh`; full `lake build` 4786 jobs green).
+  Counts before → after: core set_option 3 → 0 (respectTransparency 1 → 0, .types 2 → 0); erw 7 → 0; change 11 → 11.
+  seamcheck (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.RestrictedDeflationTransition`):
+  before 107 checked / 21 fail (1 declared, 20 hidden, hidden ours 0); after 107 / 19 fail (0 declared, 19 hidden, hidden ours 0,
+  all hidden rows upstream-only and pre-existing except the relocated one below). sigdiff vs port/cft: rule 5 OK.
+  Per-site outcome:
+  | site | decl | outcome |
+  |---|---|---|
+  | L278/281/284 erw | restrictedDeflationTateNegOne_comp_modifiedHomologyZeroToHomologyZero | REMOVED: `have` the three source lemmas (reassoc_of% where needed), `dsimp only [modifiedHomologyZero] at h₁ h₂ h₃ ⊢` (tagged wrapper, verdict CFT.ProfiniteCohomology.modifiedHomologyZero.json), then plain `rw [← hconj, hpair, hmono]`; row passes seamcheck |
+  | L864 erw×2 | inclusion_naturality_negOne | REMOVED: moved the existing `dsimp only [modifiedHomologyZero]` before the `Category.comp_id` rewrite → plain `rw`; row was already a hidden upstream-only fail (unchanged, baseline) |
+  | L2753 erw×2 | restrictedDeflationTransition_naturality_hom_negOne | REMOVED: same recipe; row hidden upstream-only as before |
+  | L1494 .types | CompatibleRestrictedSES'.subrepUDf_resFunctor_map | REMOVED: root cause was in the def body — `e.symm.surjective` elaborated an aux proof typed `Surjective ⇑e.symm` where `Rep.liftHomOfSurj` expects `Surjective ⇑e.symm.toMonoidHom` (seamcheck needs `MulEquiv.toMonoidHom`); now `(by rw [MulEquiv.coe_toMonoidHom]; exact MulEquiv.surjective _)`; proof is plain `rw [Rep.resMap_hom_toLinearMap, subrepUDf, Rep.liftHomOfSurj_toLinearMap]`; row OK |
+  | L1508 .types | CompatibleRestrictedSES'.subrepUDg_resFunctor_map | REMOVED: same; row OK |
+  | L372 flag | restrictedDeflationHomologyLE_self_transport | RELOCATED (not a reduction): proof now `rw [restrictedDeflationHomologyLE_as_map, ← groupHomology.map_comp]` (drops `groupHomology.functor` from the needs), flag gone, but the row still fails `.implicit` on Mathlib-only constants (statement-level `resSymmResHom`/`e.symm.symm`/`Rep.res`); annotated `CFT.ClassFormations.RestrictedDeflationTransition::upstream::restrictedDeflationHomologyLE_self_transport` |
+  No definitions tagged, no verdict files written (subrepUDf/subrepUDg keep their l10-1-1 `tagged` verdicts; only their surjectivity argument changed).
+  Lessons:
+  - Next time an `erw [Category.comp_id]`/`erw [lemma]` sits at an object boundary between a tagged wrapper (`modifiedHomologyZero`) and its `ModuleCat.of` spelling, `dsimp only [<wrapper>] at <lemma haves> ⊢` before a plain `rw`: rw's kabstract runs at instances transparency, so `@[implicit_reducible]` alone never lets it match the implicit `≫` objects.
+  - Next time a `.types` flag guards a `Rep.liftHomOfSurj f hf _` lemma, check the def's `hf`: `e.symm.surjective` yields an aux proof typed `Surjective ⇑e` (MulEquiv coe), not `⇑e.toMonoidHom`; write it as `by rw [MulEquiv.coe_toMonoidHom]; exact e.surjective` (the unprimed `CompatibleRestrictedSES.subrepUDf/g` elsewhere likely have the same pattern).
+  - Next time a proof re-derives a `…_as_map` fold by unfolding (`rw [def, coinflationHomology_eq, groupHomology.functor_map, ← map_comp, ← map_comp]`), grep for an existing `_as_map` lemma first: it removed the `groupHomology.functor` seam and the flag in one line.
+  - The bash `grep -c erw` counts `layerwise`; count `\berw\b` instead.

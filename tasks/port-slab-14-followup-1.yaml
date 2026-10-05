@@ -39,3 +39,47 @@ description: |
   Lessons go in this task's `notes:` (`Lessons:` block); do not edit TechDebt.md.
 notes: |
   Filed 2026-10-05 by port-slab-14-finalize.
+
+  Outcome (2026-10-05, port-slab-14-followup-1). Each row was first read with a stored-term `.implicit` probe (seamcheck's
+  `SeamCheck.run v .implicit` on the named row, error text printed; 3-6 s per row), which names the first failing step; the
+  steps were cured so the rows are either OK at `.implicit` or fail only on a Mathlib-only step the gate can judge.
+  - RecSES.layerKerInfLeftMap_comp: OK (no seam). The first failing steps were Mathlib-convention: the inline
+    `rintro _ ⟨u, hu, rfl⟩` (`Subgroup.map` membership), `ext g; rfl` (`QuotientGroup.map` composite) and `ext x; rfl`
+    (`fixedIncl` composite). Fixed by moving `layerQuotMap_comp` / `layerImgQuot_le_comap_comp` verbatim from
+    ContinuousInfResRecSESGeneric.lean into ContinuousInfResRecSES.lean (port-added lemmas, not in port-source) and adding
+    `fixedIncl_res_comp_toLinearMap`; the row now passes `.implicit` (seamcheck: OK, 2.8 s).
+  - RecSES.layerKerInfRightMap_comp: the same three steps, plus `conv_lhs => simp only [layerKerInfRightMap]` (simp turned the
+    target's `(Rep.resFunctor q).map` into `Rep.resMap`, and the closing defeq timed out at `whnf` > 4M heartbeats even at
+    `.implicit`). Rewritten as one `rw` chain through stated lemmas (`compAssemble`, the naturality and `change_comp` laws);
+    bisected in a scratch module compiled to `.lake/build/lib/lean/CFT/Scratch/RS.olean` (one theorem per prefix + `sorry`).
+    The stored term passes `.implicit` at 4M (174 s) — OK, no seam; in the gate it is an `hb-timeout` row re-checked at 40M.
+  - USideColimitConj.uSideInflationMap_layerConjEndo: OK (1.6 s). The first failing step was Mathlib-convention
+    (`QuotientGroup.map V' V id h ↑σ` = `↑σ`, `h : V' ≤ V` vs `V' ≤ V.comap id`); after isolating it in
+    `quotientMap_id_mk` / `layerRangeInflMap_conjEndo_naturality_mk` (both captured, Mathlib-only needs) the
+    `rw [uSideInflationMap, uSideLayerConjEndo, …]` ladder itself timed out at `.implicit` (> 1M, every rewrite motive reconciles
+    `(uSideLayerSystem …).obj (op V)` with `(forgetTopModuleCat k).obj …`). Replaced by one application of the new generic
+    `iso_conj_comm_of_comm` (conjugates of a commuting square commute).
+  - CorLayerCoeffTransportDelta.homologyMackeyCoinvariantsSide_δ_naturality_tail: decided OK. The `congrArg`/`Category.assoc`
+    term-mode tiling is replaced by `CommSq.vert_comp` (one pasting application). The row still fails `.implicit` on the
+    statement-level Mathlib step (`(corLayerCoinvIndShortComplex T U K).X₃`, a `ShortComplex.map` projection, vs
+    `corLayerShapiroCoeff T.X₃ U K`; every CFT definition on the path is tagged), and the ours-blocked `.default` probe of the new
+    term is OK at 1M (529 s, `.lake/fu/boprobe.py` = seam_blockours_probe.py on a scratch copy). Its `upstream` annotation note
+    was rewritten. The irreducible compile with the six semireducible CFT definitions of the proof's closure sealed
+    (`normEndo`, `quotientToCoinvariantsIndCorLayerIso`, `quotientToCoinvariantsIndIso`, `Rep.indComp`, `indEquivResLinearEquiv`,
+    `Rep.indFunctorCompIso`) compiled too (13 s).
+  No marker, no tag, no verdict file was needed: every CFT definition the probes named already had a `tagged` verdict.
+
+  Lessons:
+  - Next time a row is undecided at `.default`, read its `.implicit` failure first: render seamcheck's template filtered to
+    the row with `SeamCheck.run v .implicit` and print the error (3-6 s); in 3 of 4 rows the first failure was a
+    Mathlib-convention step whose extraction made the rest of the term checkable.
+  - Watch for `rw [<def>]`/`simp only [<def>]` ladders on maps between two spellings of the same object: every motive pays the
+    object identification and the stored term can time out at `.implicit` (> 1M heartbeats) while elaboration takes 3 s;
+    one application of a generic lemma (`iso_conj_comm_of_comm`, `CommSq.vert_comp`) states the identification once
+    (here 4M timeout -> 1.6 s).
+  - To bisect a stored term, compile a scratch file of prefix-plus-`sorry` copies to
+    `.lake/build/lib/lean/CFT/Scratch/<X>.olean` (`lake env lean -o …`, ~4 s) and probe `CFT.Scratch.<X>` with several names
+    in one process; delete the olean after.
+  - Watch for background probes on a module you then rebuild: they keep measuring the old `.olean` they loaded — kill
+    and rerun them after each rebuild.
+

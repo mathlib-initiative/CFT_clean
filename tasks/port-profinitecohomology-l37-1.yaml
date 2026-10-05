@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l37-1
 title: "Port 1 ProfiniteCohomology module(s), import level 37, slab 15: ContinuousInfResShiftLayerLeftMatch"
-status: open
+status: complete
 priority: high
 depends_on: [port-profinitecohomology-l36-1]
 summary: "Port 1 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 15; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,25 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 37).
+  2026-10-05 (worker, worktree_000402): ported, full build green, gate run (see report).
+  ContinuousInfResShiftLayerLeftMatch: fixedRep → Rep.quotientToInvariants; map_hom_congr → groupCohomology.map_congr
+  (`map_congr ?_ ?_ (m + 3)`); h1 hypotheses reshaped to `IsZero (continuousCohomology 1 (discreteModel …))` (module
+  added to reshaped_modules.json). Tagged @[implicit_reducible] (transparent wrappers): layerInfResBaseCoeffMap,
+  layerInfResBaseInflMap, layerInfResMidCoeffMap (here), shiftLeftMoveBLHS, shiftLeftMoveB,
+  contShiftUpFiniteShiftLeftIso (ContinuousInfResShiftLayerLeftComponent; iso composites) — both file markers
+  `respectTransparency false in` removed. Both `erw`s gone: h₁₂/h₂₃ of shiftLeftMoveBLHSStep_infl_naturality are now
+  `Rep.hom_ext; ext x; Subtype.ext; change <coefficient composite on x.1>; rw [<coefficient lemma>]`; the h₁₂ coefficient
+  identity was extracted as resFunctor_shiftUpHom_comp_indChange_indMap_fixedIncl (new theorem). Residual hidden seam is
+  upstream only (Rep.quotientToInvariantsFunctor). resFunctor_cokernelπ_comp_layerInfResShiftCoeffIncl declared +
+  annotated (layerInfResShiftCoeffIncl, api-lemma verdict cited): its port-source statement composes a
+  `res q (cokernel _)`-codomain map with a `res q (shiftUp _)`-domain map.
+  Lessons:
+  - watch for `erw [← Category.assoc, …]` that "works": at default transparency the instantiated pattern can match the
+    other side of the equation and the goal closes by brute-force defeq (rewrite (config := {transparency := .default})
+    + trace_state showed LHS = RHS after one step). Prefer `Rep.hom_ext; ext x; Subtype.ext; change …; rw [coeff lemma]`.
+  - next time, `rw [← Category.assoc]` failing on a `Rep.res q̄ (X.quotientToInvariants S)` vs
+    `(resFunctor q̄).obj ((quotientToInvariantsFunctor k S).obj X)` middle object is Mathlib's: quotientToInvariantsFunctor
+    has no `_obj`/`_map` API, and `dsimp only [<rfl _obj lemma>]` did not unblock the rewrite here; go pointwise.
+  - next time, a port-source `exact <pointwise fact>` after `ext x` that seamcheck flags for an `api-lemma` definition is
+    fixed by `simp only [Rep.hom_comp_toLinearMap, <def>_hom_toLinearMap, LinearMap.comp_apply]` then `.trans` with the
+    pointwise fact and `funext` + `_apply` lemmas (indChange_hom_apply, indMap_hom_apply, fixedIncl_hom_toLinearMap).

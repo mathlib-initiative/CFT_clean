@@ -96,11 +96,11 @@ noncomputable def layerInfResBaseCoeffMap (U : OpenNormalSubgroup G)
     {V' V : Subgroup G} [V.Normal] [V'.Normal] (h : V' ≤ V) :
     Rep.res (quotMap (QuotientGroup.map V' V (MonoidHom.id G) (by simpa using h))
           (layerImgQuot U V') (layerImgQuot U V) (layerImgQuot_le_comap U h))
-        ((B.quotientToInvariants V).quotientToInvariants (layerImgQuot U V)) ⟶
-      (B.quotientToInvariants V').quotientToInvariants (layerImgQuot U V') :=
+        ((Rep.quotientToInvariants B V).quotientToInvariants (layerImgQuot U V)) ⟶
+      (Rep.quotientToInvariants B V').quotientToInvariants (layerImgQuot U V') :=
   quotInvariantsChange (QuotientGroup.map V' V (MonoidHom.id G) (by simpa using h))
       (layerImgQuot U V') (layerImgQuot U V) (layerImgQuot_le_comap U h)
-      (B.quotientToInvariants V)
+      (Rep.quotientToInvariants B V)
     ≫ (Rep.quotientToInvariantsFunctor (k := k) (layerImgQuot U V')).map
         (fixedIncl h)
 
@@ -116,8 +116,9 @@ noncomputable def layerInfResBaseCoeffMap (U : OpenNormalSubgroup G)
 @[implicit_reducible]
 noncomputable def layerInfResBaseInflMap (U : OpenNormalSubgroup G)
     {V' V : Subgroup G} [V.Normal] [V'.Normal] (h : V' ≤ V) (n : ℕ) :
-    groupCohomology ((B.quotientToInvariants V).quotientToInvariants (layerImgQuot U V)) n ⟶
-      groupCohomology ((B.quotientToInvariants V').quotientToInvariants (layerImgQuot U V')) n :=
+    groupCohomology ((Rep.quotientToInvariants B V).quotientToInvariants (layerImgQuot U V)) n ⟶
+      groupCohomology
+        ((Rep.quotientToInvariants B V').quotientToInvariants (layerImgQuot U V')) n :=
   groupCohomology.map
     (quotMap (QuotientGroup.map V' V (MonoidHom.id G) (by simpa using h))
       (layerImgQuot U V') (layerImgQuot U V) (layerImgQuot_le_comap U h))
@@ -139,19 +140,22 @@ noncomputable def layerInfResMidCoeffMap (U : OpenNormalSubgroup G)
     {V' V : Subgroup G} [V.Normal] [V'.Normal] (h : V' ≤ V) :
     Rep.res (quotMap (QuotientGroup.map V' V (MonoidHom.id G) (by simpa using h))
           (layerImgQuot U V') (layerImgQuot U V) (layerImgQuot_le_comap U h))
-        ((CFT.Foundations.ind (B.quotientToInvariants V)).quotientToInvariants (layerImgQuot U V)) ⟶
-      (CFT.Foundations.ind (B.quotientToInvariants V')).quotientToInvariants (layerImgQuot U V') :=
+        ((CFT.Foundations.ind (Rep.quotientToInvariants B V)).quotientToInvariants
+          (layerImgQuot U V)) ⟶
+      (CFT.Foundations.ind (Rep.quotientToInvariants B V')).quotientToInvariants
+        (layerImgQuot U V') :=
   quotInvariantsChange (QuotientGroup.map V' V (MonoidHom.id G) (by simpa using h))
       (layerImgQuot U V') (layerImgQuot U V) (layerImgQuot_le_comap U h)
-      (CFT.Foundations.ind (B.quotientToInvariants V))
+      (CFT.Foundations.ind (Rep.quotientToInvariants B V))
     ≫ (Rep.quotientToInvariantsFunctor (k := k) (layerImgQuot U V')).map
         (CFT.Foundations.indChange
-            (QuotientGroup.map V' V (MonoidHom.id G) (by simpa using h)) (B.quotientToInvariants V)
+            (QuotientGroup.map V' V (MonoidHom.id G) (by simpa using h))
+            (Rep.quotientToInvariants B V)
           ≫ CFT.Foundations.indMap (fixedIncl h))
 
-set_option backward.isDefEq.respectTransparency false in
 omit [TopologicalSpace k] [DiscreteTopology k] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G] in
+set_option backward.isDefEq.respectTransparency false in
 /-- **Coefficient-level cokernel-projection compatibility of the raw shifted
 descent `layerInfResShiftCoeffIncl`.**  For `V' ≤ V` (normal), restricting the
 constant-shift cokernel projection `π_V = cokernel.π (shiftUpHom (B^V))` to
@@ -175,12 +179,13 @@ composed induced change is on underlying vectors the raw coinduced change
 theorem resFunctor_cokernelπ_comp_layerInfResShiftCoeffIncl
     {V' V : Subgroup G} [V.Normal] [V'.Normal] (h : V' ≤ V) :
     (Rep.resFunctor (QuotientGroup.map V' V (MonoidHom.id G) (by simpa using h))).map
-          (cokernel.π (CFT.Foundations.shiftUpHom (B.quotientToInvariants V)))
+          (cokernel.π (CFT.Foundations.shiftUpHom (Rep.quotientToInvariants B V)))
         ≫ layerInfResShiftCoeffIncl B h
       = (CFT.Foundations.indChange
-            (QuotientGroup.map V' V (MonoidHom.id G) (by simpa using h)) (B.quotientToInvariants V)
+            (QuotientGroup.map V' V (MonoidHom.id G) (by simpa using h))
+            (Rep.quotientToInvariants B V)
           ≫ CFT.Foundations.indMap (fixedIncl h))
-        ≫ cokernel.π (CFT.Foundations.shiftUpHom (B.quotientToInvariants V')) := by
+        ≫ cokernel.π (CFT.Foundations.shiftUpHom (Rep.quotientToInvariants B V')) := by
   apply Rep.hom_ext
   ext x
   -- Underlying: `rawFull (proj_V x) = proj_{V'} (raw x)`, the characterising square; the
@@ -209,11 +214,11 @@ SESs), from `shiftUpHom_indChange` and the naturality `shiftUpHom_naturality` of
 theorem resFunctor_shiftUpHom_comp_indChange_indMap_fixedIncl
     {V' V : Subgroup G} [V.Normal] [V'.Normal] (h : V' ≤ V) :
     (Rep.resFunctor (QuotientGroup.map V' V (MonoidHom.id G) (by simpa using h))).map
-          (CFT.Foundations.shiftUpHom (B.quotientToInvariants V))
+          (CFT.Foundations.shiftUpHom (Rep.quotientToInvariants B V))
         ≫ CFT.Foundations.indChange (QuotientGroup.map V' V (MonoidHom.id G) (by simpa using h))
-            (B.quotientToInvariants V)
+            (Rep.quotientToInvariants B V)
         ≫ CFT.Foundations.indMap (fixedIncl h)
-      = fixedIncl h ≫ CFT.Foundations.shiftUpHom (B.quotientToInvariants V') := by
+      = fixedIncl h ≫ CFT.Foundations.shiftUpHom (Rep.quotientToInvariants B V') := by
   rw [← Category.assoc, CFT.Foundations.shiftUpHom_indChange,
     ← CFT.Foundations.indFunctor_map, CFT.Foundations.shiftUpHom_naturality]
 
@@ -286,11 +291,11 @@ theorem shiftLeftMoveBLHSStep_infl_naturality (U : OpenNormalSubgroup G)
     -- Pointwise both legs are the coefficient composites on the underlying vector of `x`
     -- (unfolding only Mathlib's `Rep.quotientToInvariantsFunctor`, which has no `_map` API).
     change ((Rep.resFunctor (QuotientGroup.map V' V (MonoidHom.id G) (by simpa using h))).map
-            (CFT.Foundations.shiftUpHom (B.quotientToInvariants V))
+            (CFT.Foundations.shiftUpHom (Rep.quotientToInvariants B V))
           ≫ CFT.Foundations.indChange (QuotientGroup.map V' V (MonoidHom.id G) (by simpa using h))
-              (B.quotientToInvariants V)
+              (Rep.quotientToInvariants B V)
           ≫ CFT.Foundations.indMap (fixedIncl h)).hom x.1 τ
-      = (fixedIncl h ≫ CFT.Foundations.shiftUpHom (B.quotientToInvariants V')).hom x.1 τ
+      = (fixedIncl h ≫ CFT.Foundations.shiftUpHom (Rep.quotientToInvariants B V')).hom x.1 τ
     rw [resFunctor_shiftUpHom_comp_indChange_indMap_fixedIncl]
   · -- **h₂₃** (MIDDLE→RIGHT square of the map of SESs): `(res f) X.g ≫ φ₃ = φ₂ ≫ Y.g`.
     -- Reduces, on the underlying vector of an invariant `x` (where `quotInvariantsChange` is the
@@ -306,12 +311,13 @@ theorem shiftLeftMoveBLHSStep_infl_naturality (U : OpenNormalSubgroup G)
     -- Pointwise both legs are the coefficient composites on the underlying vector of `x`
     -- (unfolding only Mathlib's `Rep.quotientToInvariantsFunctor`, which has no `_map` API).
     change ((Rep.resFunctor (QuotientGroup.map V' V (MonoidHom.id G) (by simpa using h))).map
-            (cokernel.π (CFT.Foundations.shiftUpHom (B.quotientToInvariants V)))
+            (cokernel.π (CFT.Foundations.shiftUpHom (Rep.quotientToInvariants B V)))
           ≫ layerInfResShiftCoeffIncl B h).hom x.1
       = ((CFT.Foundations.indChange
-            (QuotientGroup.map V' V (MonoidHom.id G) (by simpa using h)) (B.quotientToInvariants V)
+            (QuotientGroup.map V' V (MonoidHom.id G) (by simpa using h))
+            (Rep.quotientToInvariants B V)
           ≫ CFT.Foundations.indMap (fixedIncl h))
-        ≫ cokernel.π (CFT.Foundations.shiftUpHom (B.quotientToInvariants V'))).hom x.1
+        ≫ cokernel.π (CFT.Foundations.shiftUpHom (Rep.quotientToInvariants B V'))).hom x.1
     rw [resFunctor_cokernelπ_comp_layerInfResShiftCoeffIncl]
 
 omit [TopologicalSpace k] [DiscreteTopology k] [IsTopologicalGroup G] [CompactSpace G]

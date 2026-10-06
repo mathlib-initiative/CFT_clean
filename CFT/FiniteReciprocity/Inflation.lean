@@ -713,22 +713,19 @@ theorem tateFunctorMap_tateCocycleClass {k : Type} [CommRing k] {G' : Type} [Gro
       = CFT.Cup.tateCocycleClass B 2 (CFT.Cup.pull (MonoidHom.id G') φ 2 y)
           (CFT.Cup.d_pull_eq_zero (MonoidHom.id G') φ 2 y hy) := by
   simp only [CFT.Cup.tateCocycleClass]
-  -- Element form of the `Ĥ² ≅ H²` naturality square (via `NatTrans.naturality_apply`),
-  -- evaluated at `iA.inv (π A (cocyclesMk y hy))`.
-  have happ := NatTrans.naturality_apply
-    (TateCohomology.isoGroupCohomology (R := k) (G := G') 2).hom φ
-    ((Foundations.tateCohomologyIsoGroupCohomology A 2).inv.hom
-      ((groupCohomology.π A 2).hom (groupCohomology.cocyclesMk y hy)))
-  rw [show (TateCohomology.isoGroupCohomology (R := k) (G := G') 2).hom.app A
-        = (Foundations.tateCohomologyIsoGroupCohomology A 2).hom from rfl,
-      show (TateCohomology.isoGroupCohomology (R := k) (G := G') 2).hom.app B
-        = (Foundations.tateCohomologyIsoGroupCohomology B 2).hom from rfl] at happ
-  erw [ModuleCat.hom_inv_apply] at happ
-  rw [groupCohomology.functor_map] at happ
-  erw [CFT.Cup.map_π_cocyclesMk] at happ
-  erw [← happ]
-  erw [ModuleCat.inv_hom_apply]
-  rfl
+  -- The `Ĥ² ≅ H²` naturality square (`tateCohomologyFunctor_map_comp_isoGroupCohomology`),
+  -- solved for the inverse isos, evaluated at `π (cocyclesMk y hy)`.
+  have h : (Foundations.tateCohomologyIsoGroupCohomology A 2).inv
+        ≫ (tateCohomologyFunctor (R := k) (G := G') ((2 : ℕ) : ℤ)).map φ
+      = groupCohomology.map (MonoidHom.id G') φ 2
+        ≫ (Foundations.tateCohomologyIsoGroupCohomology B 2).inv := by
+    rw [Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv, ← groupCohomology.functor_map]
+    exact Foundations.tateCohomologyFunctor_map_comp_isoGroupCohomology φ 2
+  have happ := congrArg
+    (fun f => f.hom (groupCohomology.π A 2 (groupCohomology.cocyclesMk y hy))) h
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at happ
+  rw [CFT.Cup.map_π_cocyclesMk] at happ
+  exact happ
 
 /-- **Tate-degree-`2` inflation on a cocycle class.** `tateInf2Gen A K` sends the
 Tate class of a `K`-quotient cocycle `y` valued in `A^K` to the Tate class of its
@@ -1121,10 +1118,7 @@ lemma H1IsoOfIsTrivial_qzModInf1 (f : cocycles₁ (QZMod (G := G ⧸ H))) (x : G
     (groupCohomology.H1IsoOfIsTrivial (QZMod (G := G))).hom
         (qzModInf1 H (H1π (QZMod (G := G ⧸ H)) f)) (Additive.ofMul x)
       = (f : (G ⧸ H) → (QZMod (G := G ⧸ H)).V) (QuotientGroup.mk' H x) := by
-  rw [show qzModInf1 H
-      = groupCohomology.map (MonoidHom.id (G ⧸ H)) (qzModQuotInvIso H).inv 1 ≫
-          Foundations.inf (QZMod (G := G)) H 1 from rfl,
-    ModuleCat.comp_apply, H1π_comp_map_apply]
+  rw [qzModInf1, ModuleCat.comp_apply, H1π_comp_map_apply]
   change (groupCohomology.H1IsoOfIsTrivial (QZMod (G := G))).hom
       (groupCohomology.map (QuotientGroup.mk' H)
           (Rep.ofHom ((QZMod (G := G)).ρ.quotientToInvariants_lift H)) 1
@@ -1256,12 +1250,8 @@ lemma tateIso_hom_naturality {G' : Type} [Group G'] [Finite G'] {A B : Rep ℤ G
         (Foundations.tateCohomologyIsoGroupCohomology B 2).hom
       = (Foundations.tateCohomologyIsoGroupCohomology A 2).hom ≫
         groupCohomology.map (MonoidHom.id G') φ 2 := by
-  have h := (TateCohomology.isoGroupCohomology (R := ℤ) (G := G') 2).hom.naturality φ
-  rw [show (TateCohomology.isoGroupCohomology (R := ℤ) (G := G') 2).hom.app A
-        = (Foundations.tateCohomologyIsoGroupCohomology A 2).hom from rfl,
-      show (TateCohomology.isoGroupCohomology (R := ℤ) (G := G') 2).hom.app B
-        = (Foundations.tateCohomologyIsoGroupCohomology B 2).hom from rfl,
-      groupCohomology.functor_map] at h
+  have h := Foundations.tateCohomologyFunctor_map_comp_isoGroupCohomology φ 2
+  rw [groupCohomology.functor_map] at h
   exact h
 
 omit [DecidableEq G] [DecidableEq (G ⧸ H)] in

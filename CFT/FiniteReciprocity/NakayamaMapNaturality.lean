@@ -327,6 +327,70 @@ end Factor2
 section Assembly
 
 variable (C : Rep ℤ G) (c : cocycles₂ C)
+
+omit [DecidableEq G] in
+/-- **Target-end square** of the transfer square (factor 3): `Ver ≫ tD_H⁻¹ = tD_G⁻¹ ≫ cor∨`, the
+inverse form of `tnTargetDual_dual_tateCor_eq_verLinear`. -/
+private theorem verticalVer_tnTargetDual_inv (H : Subgroup G) :
+    letI : Fintype ↥H := Fintype.ofFinite _
+    letI : DecidableEq ↥H := Classical.decEq _
+    verticalVer H ≫ (tnTargetDual (G := ↥H)).inv
+      = (tnTargetDual (G := G)).inv
+          ≫ ModuleCat.ofHom (corDualTate H).toAddMonoidHom.toIntLinearMap := by
+  let : Fintype ↥H := Fintype.ofFinite _
+  let : DecidableEq ↥H := Classical.decEq _
+  have : Fintype (G ⧸ H) := Fintype.ofFinite _
+  have : H.FiniteIndex := inferInstance
+  refine ModuleCat.hom_ext (LinearMap.ext (fun a => ?_))
+  have h := LinearMap.congr_fun (tnTargetDual_dual_tateCor_eq_verLinear (G := G) H) a
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe] at h
+  have h2 := congrArg (tnTargetDual (G := ↥H)).toLinearEquiv.symm h
+  rw [LinearEquiv.symm_apply_apply] at h2
+  exact h2.symm
+
+/-- **Middle+source square** of the transfer square: `cor∨ ≫ tD_H⁻¹ ≫ ev_H = tD_G⁻¹ ≫ ev_G ≫ res`,
+obtained by pasting `tnZeroDual_naturality_res_corDual` (middle) and `tateZeroEvalIso_tateRes`
+(source) and cancelling the iso `tnZeroDual_G.hom`.  The analogue of Naturality's
+`resDualTate_tnZeroDual_inv_tateZeroEvalIso`.  The gluing is in term mode (`Category.assoc`,
+`congrArg`): the composites cross the `Rep.res H.subtype (Zrep G) = Zrep ↥H` and `ihom`
+identifications, which are only definitional. -/
+private theorem corDualTate_tnZeroDual_inv_tateZeroEvalIso (hC : IsClassModule C)
+    (hγ : IsFundamentalClass C (tateClassOfCocycle C c)) (H : Subgroup G) :
+    letI : Fintype ↥H := Fintype.ofFinite _
+    letI : DecidableEq ↥H := Classical.decEq _
+    ModuleCat.ofHom (corDualTate H).toAddMonoidHom.toIntLinearMap
+        ≫ (tnZeroDual (Rep.res H.subtype C) (resClassCocycle C c H) (isClassModuleRes C hC H)
+              (isFundamentalClassRes C c hC hγ H)).inv
+            ≫ (tateZeroEvalIso (Rep.res H.subtype C)).hom
+      = (tnZeroDual C c hC hγ).inv ≫ (tateZeroEvalIso C).hom ≫ tateRes C H 0 := by
+  let : Fintype ↥H := Fintype.ofFinite _
+  let : DecidableEq ↥H := Classical.decEq _
+  have : Fintype (G ⧸ H) := Fintype.ofFinite _
+  have : H.FiniteIndex := inferInstance
+  have hmid := tnZeroDual_naturality_res_corDual C c hC hγ H
+  -- Source-end square.  `(tateZeroEvalIso (res C)).hom` is the restricted `map` of
+  -- `tateZeroEvalIso_tateRes` only definitionally: its source is
+  -- `tateCohomology ((Rep.ihom (Zrep ↥H)).obj (res C)) 0`, not the syntactic
+  -- `tateCohomology (res ((Rep.ihom (Zrep G)).obj C)) 0`, so no equation lemma for
+  -- `tateZeroEvalIso` can be stated that `rw` could use; the identification is the type ascription.
+  have e_src : tateRes ((Rep.ihom (Zrep (G := G))).obj C) H 0
+        ≫ (tateZeroEvalIso (Rep.res H.subtype C)).hom
+      = (tateZeroEvalIso C).hom ≫ tateRes C H 0 :=
+    tateZeroEvalIso_tateRes (C := C) (H := H)
+  set T := tnZeroDual (Rep.res H.subtype C) (resClassCocycle C c H) (isClassModuleRes C hC H)
+    (isFundamentalClassRes C c hC hγ H)
+  set rI := tateRes ((Rep.ihom (Zrep (G := G))).obj C) H 0
+  set cD := ModuleCat.ofHom (corDualTate H).toAddMonoidHom.toIntLinearMap
+  set eH := (tateZeroEvalIso (Rep.res H.subtype C)).hom
+  refine (Iso.cancel_iso_hom_left (tnZeroDual C c hC hγ) _ _).1 ?_
+  rw [Iso.hom_inv_id_assoc]
+  refine Eq.trans ?_ e_src
+  calc (tnZeroDual C c hC hγ).hom ≫ (cD ≫ T.inv ≫ eH)
+      = ((tnZeroDual C c hC hγ).hom ≫ cD) ≫ (T.inv ≫ eH) := (Category.assoc _ _ _).symm
+    _ = (rI ≫ T.hom) ≫ (T.inv ≫ eH) := congrArg (· ≫ (T.inv ≫ eH)) hmid.symm
+    _ = rI ≫ (T.hom ≫ T.inv ≫ eH) := Category.assoc _ _ _
+    _ = rI ≫ eH := congrArg (rI ≫ ·) (Iso.hom_inv_id_assoc T eH)
+
 set_option backward.isDefEq.respectTransparency false in
 /-- **Clause 1 — transfer/verlagerung square** (`it:finrec-nat-ver`).  For a
 subgroup `H ⊆ G` the square
@@ -342,17 +406,18 @@ transfer, `incl = verticalInclNorm` is the inclusion `C^G/N_G C ↪ C^H/N_H C`,
 and `ρ_G = rhoNormQuot`, `ρ_H = rhoHNormQuot` are the norm-quotient packagings of
 the Nakayama maps attached to `γ` and `γ_H = res^G_H γ`.  Stated at `i = 0, A = ℤ`. -/
 -- blueprint.tex prop:finrec-naturality it:finrec-nat-ver (transfer/Ver square)
--- Long proof (≈110 lines); three questions (PORT_STANDARD.md §3 rule 6):
--- * Is the length necessary?  The mathematics is three squares (`e_target`, `hmid`, `e_src`)
---   pasted together; the length is the two explicit `calc` reassociations in `e_combined` and
---   `key`.  They are forced: the middle objects of the composites are `ModuleCat.of ℤ
---   (CharacterModule _)` on one side and `corDualTate` on the other, so `rw [reassoc_of% hmid]`
---   / `rw [reassoc_of% e_target, Category.assoc, e_combined]` fail with "did not find an
---   occurrence of the pattern" (tried in task port-finitereciprocity-l49-1).
--- * General lemma to extract, or a construction to fix?  The fix is at `corDualTate`'s
---   codomain (stating it between `ModuleCat` objects would make the squares `rw`-composable);
---   that is a statement change in `Naturality.lean`, out of scope for a port.
--- * Strategy suboptimal or circular?  Not circular; the explicit `calc` is the workaround.
+-- Proof length (was ≈117 lines, now ≈30); three questions (PORT_STANDARD.md §3 rule 6):
+-- * Is the length necessary?  No: it was three squares pasted together, and two of them were
+--   self-contained.  Extracted the target-end square (`verticalVer_tnTargetDual_inv`) and the
+--   middle+source square (`corDualTate_tnZeroDual_inv_tateZeroEvalIso`, the analogue of
+--   Naturality's `resDualTate_tnZeroDual_inv_tateZeroEvalIso`); the repeated `tnZeroDual (res C) …`
+--   term is named with `set`.  What remains is the assembly `key` plus the norm-quotient cancel.
+-- * General lemma to extract, or a construction to fix?  The explicit `Category.assoc`/`congrArg`
+--   `calc` in `key` stays: `rw [reassoc_of% e_target, e_combined]` fails with "did not find an
+--   occurrence of the pattern" (the middle objects are `ModuleCat.of ℤ (CharacterModule _)` vs
+--   `corDualTate`'s codomain); restating `corDualTate` between `ModuleCat` objects is a statement
+--   change in `Naturality.lean`, out of scope for a port.
+-- * Strategy suboptimal or circular?  Not circular.
 theorem naturality_ver_square (hC : IsClassModule C)
     (hγ : IsFundamentalClass C (tateClassOfCocycle C c)) (H : Subgroup G) :
     letI : Fintype ↥H := Fintype.ofFinite _
@@ -362,114 +427,27 @@ theorem naturality_ver_square (hC : IsClassModule C)
   let : DecidableEq ↥H := Classical.decEq _
   have : Fintype (G ⧸ H) := Fintype.ofFinite _
   have : H.FiniteIndex := inferInstance
-  -- Target-end square (factor 3): `Ver ≫ tD_H⁻¹ = tD_G⁻¹ ≫ cor∨`.
-  have e_target : verticalVer H ≫ (tnTargetDual (G := ↥H)).inv
-      = (tnTargetDual (G := G)).inv
-          ≫ ModuleCat.ofHom (corDualTate H).toAddMonoidHom.toIntLinearMap := by
-    refine ModuleCat.hom_ext (LinearMap.ext (fun a => ?_))
-    have h := LinearMap.congr_fun (tnTargetDual_dual_tateCor_eq_verLinear (G := G) H) a
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe] at h
-    have h2 := congrArg (tnTargetDual (G := ↥H)).toLinearEquiv.symm h
-    rw [LinearEquiv.symm_apply_apply] at h2
-    exact h2.symm
-  -- Middle square (factor 2), forward form.
-  have hmid := tnZeroDual_naturality_res_corDual C c hC hγ H
-  -- Source-end square (factor 1).  `tateZeroEvalIso (res C)` is *definitionally*
-  -- the restricted `map` occurring in `tateZeroEvalIso_tateRes`.
-  have hsrc := tateZeroEvalIso_tateRes (C := C) (H := H)
-  have hmapeq :
-      (_root_.tateCohomologyFunctor 0).map ((Rep.resFunctor H.subtype).map ((evalZC C).hom))
-        = (tateZeroEvalIso (Rep.res H.subtype C)).hom := rfl
-  have e_src : tateRes ((Rep.ihom (Zrep (G := G))).obj C) H 0
-        ≫ (tateZeroEvalIso (Rep.res H.subtype C)).hom
-      = (tateZeroEvalIso C).hom ≫ tateRes C H 0 := by
-    rw [← hmapeq]; exact hsrc
-  -- Combined middle+source, proved by left-cancelling the iso `tnZeroDual_G.hom`.
-  have e_combined :
-      ModuleCat.ofHom (corDualTate H).toAddMonoidHom.toIntLinearMap
-          ≫ (tnZeroDual (Rep.res H.subtype C) (resClassCocycle C c H) (isClassModuleRes C hC H)
-                (isFundamentalClassRes C c hC hγ H)).inv
-              ≫ (tateZeroEvalIso (Rep.res H.subtype C)).hom
-        = (tnZeroDual C c hC hγ).inv ≫ (tateZeroEvalIso C).hom ≫ tateRes C H 0 := by
-    refine (Iso.cancel_iso_hom_left (tnZeroDual C c hC hγ) _ _).1 ?_
-    rw [Iso.hom_inv_id_assoc]
-    refine Eq.trans ?_ e_src
-    calc (tnZeroDual C c hC hγ).hom
-            ≫ (ModuleCat.ofHom (corDualTate H).toAddMonoidHom.toIntLinearMap
-                ≫ (tnZeroDual (Rep.res H.subtype C) (resClassCocycle C c H)
-                      (isClassModuleRes C hC H) (isFundamentalClassRes C c hC hγ H)).inv
-                  ≫ (tateZeroEvalIso (Rep.res H.subtype C)).hom)
-        = ((tnZeroDual C c hC hγ).hom
-              ≫ ModuleCat.ofHom (corDualTate H).toAddMonoidHom.toIntLinearMap)
-            ≫ ((tnZeroDual (Rep.res H.subtype C) (resClassCocycle C c H) (isClassModuleRes C hC H)
-                    (isFundamentalClassRes C c hC hγ H)).inv
-                ≫ (tateZeroEvalIso (Rep.res H.subtype C)).hom) :=
-          (Category.assoc (tnZeroDual C c hC hγ).hom
-            (ModuleCat.ofHom (corDualTate H).toAddMonoidHom.toIntLinearMap)
-            ((tnZeroDual (Rep.res H.subtype C) (resClassCocycle C c H) (isClassModuleRes C hC H)
-                  (isFundamentalClassRes C c hC hγ H)).inv
-              ≫ (tateZeroEvalIso (Rep.res H.subtype C)).hom)).symm
-      _ = (tateRes ((Rep.ihom (Zrep (G := G))).obj C) H 0
-              ≫ (tnZeroDual (Rep.res H.subtype C) (resClassCocycle C c H) (isClassModuleRes C hC H)
-                    (isFundamentalClassRes C c hC hγ H)).hom)
-            ≫ ((tnZeroDual (Rep.res H.subtype C) (resClassCocycle C c H) (isClassModuleRes C hC H)
-                    (isFundamentalClassRes C c hC hγ H)).inv
-                ≫ (tateZeroEvalIso (Rep.res H.subtype C)).hom) :=
-          congrArg (fun f => f ≫ ((tnZeroDual (Rep.res H.subtype C) (resClassCocycle C c H)
-                (isClassModuleRes C hC H) (isFundamentalClassRes C c hC hγ H)).inv
-              ≫ (tateZeroEvalIso (Rep.res H.subtype C)).hom)) hmid.symm
-      _ = tateRes ((Rep.ihom (Zrep (G := G))).obj C) H 0
-            ≫ ((tnZeroDual (Rep.res H.subtype C) (resClassCocycle C c H) (isClassModuleRes C hC H)
-                    (isFundamentalClassRes C c hC hγ H)).hom
-                ≫ (tnZeroDual (Rep.res H.subtype C) (resClassCocycle C c H)
-                      (isClassModuleRes C hC H) (isFundamentalClassRes C c hC hγ H)).inv
-                  ≫ (tateZeroEvalIso (Rep.res H.subtype C)).hom) :=
-          Category.assoc (tateRes ((Rep.ihom (Zrep (G := G))).obj C) H 0)
-            (tnZeroDual (Rep.res H.subtype C) (resClassCocycle C c H) (isClassModuleRes C hC H)
-              (isFundamentalClassRes C c hC hγ H)).hom
-            ((tnZeroDual (Rep.res H.subtype C) (resClassCocycle C c H) (isClassModuleRes C hC H)
-                  (isFundamentalClassRes C c hC hγ H)).inv
-              ≫ (tateZeroEvalIso (Rep.res H.subtype C)).hom)
-      _ = tateRes ((Rep.ihom (Zrep (G := G))).obj C) H 0
-            ≫ (tateZeroEvalIso (Rep.res H.subtype C)).hom :=
-          congrArg (tateRes ((Rep.ihom (Zrep (G := G))).obj C) H 0 ≫ ·)
-            (Iso.hom_inv_id_assoc
-              (tnZeroDual (Rep.res H.subtype C) (resClassCocycle C c H) (isClassModuleRes C hC H)
-                (isFundamentalClassRes C c hC hγ H))
-              (tateZeroEvalIso (Rep.res H.subtype C)).hom)
+  -- Target-end square (factor 3), extracted.
+  have e_target := verticalVer_tnTargetDual_inv (G := G) H
+  -- Combined middle+source square (factors 2 and 1), extracted.
+  have e_combined := corDualTate_tnZeroDual_inv_tateZeroEvalIso C c hC hγ H
   -- **The rho square.**  Expand `ρ_H`, `ρ_G` and chain target + combined squares.
   have key : verticalVer H
         ≫ (rho (Rep.res H.subtype C) (resClassCocycle C c H) (isClassModuleRes C hC H)
               (isFundamentalClassRes C c hC hγ H)).hom
       = (rho C c hC hγ).hom ≫ tateRes C H 0 := by
     simp only [rho, Iso.trans_hom, Iso.symm_hom, Category.assoc]
-    calc verticalVer H
-            ≫ ((tnTargetDual (G := ↥H)).inv
-                ≫ (tnZeroDual (Rep.res H.subtype C) (resClassCocycle C c H)
-                      (isClassModuleRes C hC H) (isFundamentalClassRes C c hC hγ H)).inv
-                  ≫ (tateZeroEvalIso (Rep.res H.subtype C)).hom)
-        = (verticalVer H ≫ (tnTargetDual (G := ↥H)).inv)
-            ≫ ((tnZeroDual (Rep.res H.subtype C) (resClassCocycle C c H) (isClassModuleRes C hC H)
-                    (isFundamentalClassRes C c hC hγ H)).inv
-                ≫ (tateZeroEvalIso (Rep.res H.subtype C)).hom) :=
+    set T := tnZeroDual (Rep.res H.subtype C) (resClassCocycle C c H) (isClassModuleRes C hC H)
+      (isFundamentalClassRes C c hC hγ H)
+    set cD := ModuleCat.ofHom (corDualTate H).toAddMonoidHom.toIntLinearMap
+    set eH := (tateZeroEvalIso (Rep.res H.subtype C)).hom
+    calc verticalVer H ≫ (tnTargetDual (G := ↥H)).inv ≫ T.inv ≫ eH
+        = (verticalVer H ≫ (tnTargetDual (G := ↥H)).inv) ≫ (T.inv ≫ eH) :=
           (Category.assoc _ _ _).symm
-      _ = ((tnTargetDual (G := G)).inv
-              ≫ ModuleCat.ofHom (corDualTate H).toAddMonoidHom.toIntLinearMap)
-            ≫ ((tnZeroDual (Rep.res H.subtype C) (resClassCocycle C c H) (isClassModuleRes C hC H)
-                    (isFundamentalClassRes C c hC hγ H)).inv
-                ≫ (tateZeroEvalIso (Rep.res H.subtype C)).hom) :=
-          congrArg (· ≫ ((tnZeroDual (Rep.res H.subtype C) (resClassCocycle C c H)
-              (isClassModuleRes C hC H) (isFundamentalClassRes C c hC hγ H)).inv
-              ≫ (tateZeroEvalIso (Rep.res H.subtype C)).hom)) e_target
-      _ = (tnTargetDual (G := G)).inv
-            ≫ (ModuleCat.ofHom (corDualTate H).toAddMonoidHom.toIntLinearMap
-                ≫ (tnZeroDual (Rep.res H.subtype C) (resClassCocycle C c H)
-                      (isClassModuleRes C hC H) (isFundamentalClassRes C c hC hγ H)).inv
-                  ≫ (tateZeroEvalIso (Rep.res H.subtype C)).hom) :=
-          Category.assoc _ _ _
-      _ = (tnTargetDual (G := G)).inv
-            ≫ ((tnZeroDual C c hC hγ).inv ≫ (tateZeroEvalIso C).hom ≫ tateRes C H 0) :=
-          congrArg ((tnTargetDual (G := G)).inv ≫ ·) e_combined
+      _ = ((tnTargetDual (G := G)).inv ≫ cD) ≫ (T.inv ≫ eH) :=
+          congrArg (· ≫ (T.inv ≫ eH)) e_target
+      _ = (tnTargetDual (G := G)).inv ≫ (cD ≫ T.inv ≫ eH) := Category.assoc _ _ _
+      _ = _ := congrArg ((tnTargetDual (G := G)).inv ≫ ·) e_combined
   -- **Cancel the norm-quotient isos.**
   simp only [rhoNormQuot, rhoHNormQuot, verticalInclNorm, Iso.trans_hom, Category.assoc,
     Iso.hom_inv_id_assoc]

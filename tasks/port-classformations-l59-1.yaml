@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l59-1
 title: "Port 4 ClassFormations module(s), import level 59, slab 18: CofinalHomLayerReductionEquivNat, CofinalLayerHomTNNonpos, CofinalLayerHomTNPosResidualCoeffClause, DeflationCupProjectionGenuineDecoupled"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l50-2, port-classformations-l55-1, port-classformations-l58-1]
 summary: "Port 4 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
@@ -58,3 +58,43 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  Session 2026-10-07 (worktree_000547): all four modules ported, green, warning-free.
+  - Retired names: `fixedRep`/`CFT.ProfiniteCohomology.fixedRep` → `Rep.quotientToInvariants` (also dropped from the
+    two `open CFT.ProfiniteCohomology (…)` lists); `CFT.Foundations.tateCohomology`/`Foundations.tateCohomology` →
+    Mathlib `tateCohomology`; `CFT.Foundations.map_hom_congr ?_ _ _ ?_ n` → `groupCohomology.map_congr ?_ ?_ n`;
+    `CFT.Foundations.infTransEquiv` → `QuotientGroup.quotientQuotientEquivQuotient`. No map entries added.
+  - File-level lines removed: `attribute [local instance] Fintype.ofFinite` (ResidualCoeffClause, GenuineDecoupled) →
+    one private named local instance per module; `set_option allowUnsafeReducibility true in attribute [local reducible]
+    homReducedN` (ResidualCoeffClause) → deleted, dead: `homReducedN` is already `@[implicit_reducible]` upstream.
+    Both scoped `respectTransparency.types false in` flags were dead (deleted).
+  - Seams: `coeffClause_ordinary` (needed `homFixedRepIsoOfSubgroup` via a terminal `rfl`) fixed with a linear-map
+    `inv ≫ hom` cancellation; `DeflCupGenuineAt'` tagged `@[implicit_reducible]` (predicate wrapper, verdict file);
+    `evalPairing_genuineFixed_bridge` declared + annotated (cites the four existing verdicts).
+    `cofinalHomSidePosLayerReducedHomTransition_coeffClause` (gate: hidden ours via its terminal `exact congrArg
+    Multiplicative.ofAdd happ`) fixed by tagging three wrappers in already-landed modules `@[implicit_reducible]`:
+    `cofinalLayerCoeffEquiv` (CofinalLayerNakayamaTatePontryagin), `coeffTransportTateMor`
+    (CofinalLayerHomTNPosResidualCoeffTransport), `cofinalHomSidePosLayerReducedHomTransition` (CofinalLayerHomTNPos);
+    verdict files written; full build green.
+  - `cofinalHomSidePosLayerReducedHomTransition_tateSquare` is an uncaptured DEFAULT-FAIL row whose ours-blocked check
+    ran out of its 1M-unit budget (HB-TIMEOUT, listed by name, not a gate failure).
+  - Long proofs: `cofinalHomSideNonposLayerPontryaginEquiv` 106 → ~80 lines (f.g./free `A^U` → the shared
+    `finite_quotientToInvariants`/`free_quotientToInvariants`); `tateSquare` ~70 lines (comment: half is the instance
+    prelude, which is load-bearing); `coeffClause` shrank from 66 to 6 lines (the restated `hsq` and the instance prelude
+    were dead).
+
+  Lessons:
+  - Next time a port-source file carries `attribute [local reducible] X` for instance alignment, first check whether `X`
+    is already `@[implicit_reducible]` in this repository: then the attribute (and its `allowUnsafeReducibility`) is
+    simply dead — delete it and rebuild before designing a replacement.
+  - Next time a proof restates a previous theorem's statement in a `have h : <30 lines> := thm …`, replace it with
+    `have h := thm (C := C) …` and then try deleting the proof's `letI` prelude: `letI` in a theorem *statement* is
+    inlined, so the prelude is often dead once nothing re-elaborates the statement (66 → 6 lines here).
+  - Next time `unfold P at H` is meant to remove a seam on a Prop predicate `P` that `H` is applied through, do not
+    expect it to: seamcheck still charged `P` (the application checks against the def's body). Tag the predicate
+    `@[implicit_reducible]` as `DeflCupAt` was.
+  - Next time the gate charges an uncaptured DEFAULT-FAIL row whose ours-blocked check FAILs, look at the terminal
+    `exact` first: an element-level `congrArg … happ` closing against `MulEquiv`/`→*` wrappers of morphism-level
+    squares is the usual culprit, and tagging those wrappers took the row from a heartbeat timeout to `default-ok`.
+  - Watch for a seamcheck run concurrent with a rebuild of a module it is checking: its ours-blocked check reports
+    "object file … error" and the module comes out UNMEASURED — never rebuild while seamcheck runs.

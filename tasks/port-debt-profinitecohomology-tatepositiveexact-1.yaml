@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-tatepositiveexact-1
 title: 'Debt reduction: ProfiniteCohomology.TatePositiveExact — 3 set_option, 4 erw: restate colimit-leg/inflation API at
   goal spelling, else keep annotated'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/ProfiniteCohomology/TatePositiveExact.lean carries 3 scoped core set_options (lines 175, 236, 238) and 4 erw
@@ -96,3 +96,49 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 4, "change": 4, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-03), worker. Outcome: GATE PASS; `sigdiff port/cft` rule 5 OK.
+  Counts before -> after: scoped core set_option 3 -> 2; erw (per rewrite) 4 -> 2; change 4 -> 4;
+  respectTransparency 2 -> 2. seamcheck before and after: 12 checked, fail_declared 2, fail_hidden 6
+  (all upstream-only, unchanged rows), hidden ours 0 (.lake/seams_before.json / .lake/seams_after.json).
+  Per-site outcome:
+  - l.175 respectTransparency false (contCochainInflation_naturality): KEPT, upstream. New finding: the
+    statement itself is type-correct only at default — `(cochainsFunctor k _).map φ ≫ contCochainInflation U`
+    composes through `(cochainsFunctor k _).obj X` vs `inhomogeneousCochains X` (Mathlib `cochainsFunctor`
+    not reducible). No OpenNormalSubgroup-spelling API lemma can help. A flag-free variant (`simp only
+    [cochainsFunctor_map]` first, `exact` closes) compiles but only relocates the seam into a hidden
+    Mathlib-only row, so the declared marker was kept. Annotation note extended.
+  - l.236 allowUnsafeReducibility + l.237 `attribute [local irreducible] Rep.quotientToInvariants`: REMOVED.
+    Bisection (proof truncated with a scratch `sorry`) located the whnf timeout in the
+    `rw [show groupCohomology.map … = (homologyFunctorN m).map (cochainsMap …) from rfl]` bridge
+    (elaborating `fixedRepMap` against `res id (quotientToInvariants …)`). That bridge was deleted; the
+    tail now `simp only [..., HomologicalComplex.homologyFunctor_map]` and folds with `homologyMap_comp`.
+  - l.238 respectTransparency.types false: KEPT, upstream (re-measured: stuck `HasColimit ?m` at
+    `colimit.hom_ext`, `Iso.trans_hom` unused). Root is the def body of `tateProfiniteContCohomologyIso`
+    (coconePointUniqueUpToIso between colimit of `finiteLayerSystem` and a cocone over
+    `finiteLayerCochainSystem ⋙ homologyFunctor`); fixing it means changing that def body, which
+    `ProfiniteCup.TatePosLayerCoproj` unfolds — out of scope.
+  - l.293 erw [legN, reassoc_of% legM]: BOTH DEMOTED to plain `rw`. legN restated with an explicit
+    `@Eq ((finiteLayerSystem N _).obj U ⟶ contCohomology N _)` type; legM restated in reassoc form with an
+    explicit middle object `@CategoryStruct.comp _ _ _ (contCohomology M n.toNat) _ hom h` and applied to the
+    explicit `h`/`Z`. Verified under `set_option backward.isDefEq.respectTransparency.types true in` on the
+    rw (TechDebt §10 absorber test), test line then removed.
+  - l.300 erw [← Functor.map_comp ×2]: now `erw [← homologyMap_comp ×2]`, KEPT: plain rw fails ("did not
+    find", also with explicit first argument) because the composites' objects are
+    `(finiteLayerSystem _ _).obj U` = Mathlib `groupCohomology`, not syntactically `homology`. Recorded at
+    the site and in the `.types` annotation.
+  Also: `set m := n.toNat` dropped (the let-var made rewrites miss `n.toNat`-spelled objects).
+  Lessons:
+  - Next time a `rw` of a colimit-leg lemma fails with "did not find" on a goal that prints identically,
+    check the comp's implicit middle/codomain object (pp.explicit inside `conv_rhs => trace_state`): restating
+    the lemma with an explicit `@Eq (X ⟶ Y)` type or `@CategoryStruct.comp _ _ _ Y _` and passing the
+    trailing morphism explicitly (no `?h` mvar) made both legs fire under plain `rw` even with
+    `respectTransparency.types true`.
+  - Next time a declaration carries a local-irreducible seal against a whnf timeout, bisect the proof with a
+    scratch `all_goals sorry` (script: truncate after a marker line, `lake env lean` the copy, ~4 s/step):
+    here the culprit was one `rw [show … from rfl]` bridge, and deleting it removed the seal outright.
+  - Watch for `set m := n.toNat` in long category proofs: it splits the object spelling into `m` vs `n.toNat`
+    and makes later rewrites miss; drop it when the goal is otherwise readable.
+  - Before trying an API lemma for a flag, check whether the theorem *statement* is type-correct at
+    `.implicit` (the rw error's "Note: target expression is not type-correct" plus the mismatching objects):
+    if the statement composes through a Mathlib functor's `.obj`, the seam is intrinsic and the flag stays.

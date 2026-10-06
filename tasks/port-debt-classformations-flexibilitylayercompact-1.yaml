@@ -119,16 +119,23 @@ notes: |
   The residual `.implicit` failures are in the port-source statements themselves (e.g. `Submodule.Quotient.mk z : ker ⧸ range`
   at type `flexLayerQuot = ↑moduleCatLeftHomologyData.H`; `z : (sc (-1)).X₂` fed to a map on `(sc' (-2) (-1) 0).X₂`).
 
+  Session 2 (2026-10-04, reviewer round 1): replaced the six stale "Load-bearing (removal re-tested …)" comments
+  by one-liners naming the `::upstream::<decl>` annotation; docstring of `flexTransitionLift_desc` now says the
+  `mkQ` identities are chained with `congrArg`/`Eq.trans`; its long-proof count refreshed (≈123 lines incl.
+  statement, 106 without comments). Lessons bullet 1 qualified (statement-level only; proof-local = §C18 absorber).
+  No Lean proof change.
+
   Lessons:
-  - Next time, before writing junction lemmas for a `.types` marker, delete the marker and replace each failing `simp`/`rw`
-    by term-mode `exact`: `exact` elaborates at default transparency, so a carrier mismatch that only breaks simp/rw's
-    `.implicit` motive/instance checks disappears; here all 6 markers went in ~10 tool calls with zero new lemmas.
+  - Next time a `.types` marker's seamcheck row fails `.implicit` on a statement-level Mathlib carrier mismatch (first
+    mismatch inside the statement, `needs_ours` empty), drop the marker and close the flagged simp/rw steps with
+    API-lemma terms (`ConcreteCategory.congr_hom`, `ModuleCat.inv_hom_apply`, `congrArg … |>.trans`), and report it as
+    RELOCATED with a `::upstream::<decl>` annotation carrying the seamcheck `needs` (PORT_STANDARD rule 6). Where the
+    mismatch is proof-local, the same move is the §C18 absorber pattern (TechDebt Part I §3 rule 13) and is not allowed.
   - Next time, for `rw [← ModuleCat.comp_apply, h, id_apply]` that fails on object spelling, use
     `exact ConcreteCategory.congr_hom h x` (or `ModuleCat.inv_hom_apply`/`hom_inv_apply` for iso round trips).
   - Next time, when a pointwise composite `(f ≫ g).hom x` will not peel because `x` is typed at a different spelling of the
     domain (`sc.homology` vs `(tateCohomologyFunctor _).obj _`), chain the per-factor identities with
-    `(congrArg f.hom h).trans h'` and let one final `refine (congrArg (fun x => …) e).trans …` unify the composite.
-  - Watch for: removing a `.types` flag is RELOCATED, not reduced, when the statement itself carries the Mathlib carrier
-    mismatch — move the annotation to `::upstream::<decl>` with the seamcheck `needs` (PORT_STANDARD rule 6).
+    `(congrArg f.hom h).trans h'` and let one final `refine (congrArg (fun x => …) e).trans …` unify the composite
+    (statement-level upstream case of bullet 1 only; still RELOCATED, never a reduction).
   - Measured: this module's `lake env lean` takes ~5 s, a full seamcheck ~8 min (`python3 dashboard/tools/seamcheck.py
     --repo . --jobs 4 ...`); iterate on markers with `lake env lean <file>` and run seamcheck once at the end.

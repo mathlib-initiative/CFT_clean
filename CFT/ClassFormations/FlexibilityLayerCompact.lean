@@ -589,8 +589,10 @@ private lemma homComplex_f_mem_ker {ι : Type*} {c : ComplexShape ι}
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at happ
   rw [happ, hx, map_zero]
 
--- Load-bearing (removal re-tested in port-classformations-l11-1): a `rw`/`simp` step here matches
--- only across the `tateComplex`/`ConnectData` carrier spellings with the type-level defeq check.
+-- Upstream seam (statement-level `ShortComplex`/`tateComplex` carrier mismatch), annotated
+-- Upstream seam (statement-level `ShortComplex`/`tateComplex` carrier mismatch), annotated
+-- `FlexibilityLayerCompact::upstream::flexLayer_continuous_transition_of_lift`
+-- (port-debt-classformations-flexibilitylayercompact-1).
 /-- **Descent-plumbing reduction for `flexLayer_continuous_transition`**
 (`cf:flexibility`, blueprint.tex, transition continuity, descent plumbing,
 `i ≤ -2`).  This is the reusable, transition-internals-free reduction lemma:
@@ -972,8 +974,10 @@ private lemma chainsMap_f_mem_ker_sc_g
   simp only [HomologicalComplex.shortComplexFunctor_obj_g]
   exact hgoal
 
--- Load-bearing (removal re-tested in port-classformations-l11-1): a `rw`/`simp` step here matches
--- only across the `tateComplex`/`ConnectData` carrier spellings with the type-level defeq check.
+-- Upstream seam (statement-level `ShortComplex`/`tateComplex` carrier mismatch), annotated
+-- Upstream seam (statement-level `ShortComplex`/`tateComplex` carrier mismatch), annotated
+-- `FlexibilityLayerCompact::upstream::flexTransitionLift_desc`
+-- (port-debt-classformations-flexibilitylayercompact-1).
 /-- **Descent identity pinning `flexTransitionLift` to `F.transition`**
 (`cf:flexibility`, `i ≤ -2`): on the `Zⁱ/Bⁱ` homology model, the cocycle map
 induced by `flexTransitionLift` descends to the conjugate of the actual
@@ -982,10 +986,10 @@ modified-deflation transition `F.transition h i hi` by the two
 hypothesis of `flexLayer_continuous_transition_of_lift`, and it is what makes
 `flexTransitionLift` a *faithful* lift.  Proved by unfolding `F.transition`
 (`restrictedDeflationTransition_neg` → `restrictedDeflationTateNeg_eq_layer` →
-`restrictedDeflationTateNegLayer`) into its four homology factors and rewriting
-factor-by-factor with the four induced-homology `mkQ` identities. -/
+`restrictedDeflationTateNegLayer`) into its four homology factors and chaining
+the four induced-homology `mkQ` identities with `congrArg`/`Eq.trans`. -/
 -- blueprint.tex cf:flexibility (term-level lift descends to F.transition, i ≤ -2)
--- Long proof (≈109 lines, 95 without comments); three questions (PORT_STANDARD.md §3 rule 7):
+-- Long proof (≈123 lines, 106 without comments); three questions (PORT_STANDARD.md §3 rule 7):
 -- * Is the length necessary?  Yes, and the length is intrinsic: the transition is a composite of
 --   four homology factors (`restrictedDeflationTateNegLayer`), and for each factor the proof
 --   supplies the cocycle membership (`hz1`…`hz4`) and peels one `mkQ` identity (`h1`…`h3`); the
@@ -1470,8 +1474,10 @@ theorem subrepUDCoeffTopology_continuous_coeffIso :
       ⇑(restrictedInfTransCoeffIso h (F.sub U) (F.sub_le_comap U)).hom.hom :=
   @continuous_induced_dom _ _ _ (flexCoeffTopology hlc F U)
 
--- Load-bearing (removal re-tested in port-classformations-l11-1): a `rw`/`simp` step here matches
--- only across the `tateComplex`/`ConnectData` carrier spellings with the type-level defeq check.
+-- Upstream seam (statement-level `ShortComplex`/`tateComplex` carrier mismatch), annotated
+-- Upstream seam (statement-level `ShortComplex`/`tateComplex` carrier mismatch), annotated
+-- `FlexibilityLayerCompact::upstream::flexTermTopology_continuous_restrictedInfTransTateTerm`
+-- (port-debt-classformations-flexibilitylayercompact-1).
 /-- **Continuity of the restricted third-iso Tate-term factor**
 (`cf:flexibility`, transition maps continuous, `i ≤ -2`).  The final factor
 `restrictedInfTransTateTerm … (Int.negSucc n)` of `flexTransitionLiftComp` is a
@@ -1667,8 +1673,10 @@ private lemma flexModuleCatHomologyIso_hom_homologyMap_mkQ'
           (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom) :=
   ShortComplex.moduleCatHomologyIso_hom_homologyMap_π γ z hz
 
--- Load-bearing (removal re-tested in port-classformations-l11-1): a `rw`/`simp` step here matches
--- only across the `tateComplex`/`ConnectData` carrier spellings with the type-level defeq check.
+-- Upstream seam (statement-level `ShortComplex`/`tateComplex` carrier mismatch), annotated
+-- Upstream seam (statement-level `ShortComplex`/`tateComplex` carrier mismatch), annotated
+-- `FlexibilityLayerCompact::upstream::flexPresentationBridgeAux`
+-- (port-debt-classformations-flexibilitylayercompact-1).
 /-- **Abstract single-complex presentation bridge** for one representation `M` of a
 *finite* group `H` (general commutative ring `k`).  Flexibility-layer analogue of
 the duality `presentationBridgeAux` (`CFT/Duality/PresentationBridgeNegOne.lean`).
@@ -1774,8 +1782,10 @@ lemma flexPresentationBridgeNegOne (X : OpenNormalSubgroup G)
   -- abstract bridge applies directly for `M = F.residualRep X`.
   flexPresentationBridgeAux (F.residualRep X) c z hcz
 
--- Load-bearing (removal re-tested in port-classformations-l11-1): a `rw`/`simp` step here matches
--- only across the `tateComplex`/`ConnectData` carrier spellings with the type-level defeq check.
+-- Upstream seam (statement-level `ShortComplex`/`tateComplex` carrier mismatch), annotated
+-- Upstream seam (statement-level `ShortComplex`/`tateComplex` carrier mismatch), annotated
+-- `FlexibilityLayerCompact::upstream::flexTransitionLift_negOne_chainsIso₀`
+-- (port-debt-classformations-flexibilitylayercompact-1).
 /-- **Coefficient identity for the term-level lift at `i = -1`** (`cf:flexibility`).
 The underlying norm-kernel value of the six-factor term composite
 `flexTransitionLift F h (-1) hi` transports, across the degree-`(-1)`
@@ -1893,8 +1903,10 @@ lemma flexTransitionLift_negOne_chainsIso₀ (hi : (-1 : ℤ) ≤ -1)
   rw [hitc, restrictedCoeffNormLEVal_coe]
   exact normEndo_quotOfQuot_coe h _
 
--- Load-bearing (removal re-tested in port-classformations-l11-1): a `rw`/`simp` step here matches
--- only across the `tateComplex`/`ConnectData` carrier spellings with the type-level defeq check.
+-- Upstream seam (statement-level `ShortComplex`/`tateComplex` carrier mismatch), annotated
+-- Upstream seam (statement-level `ShortComplex`/`tateComplex` carrier mismatch), annotated
+-- `FlexibilityLayerCompact::upstream::flexTransitionLift_desc_neg_one`
+-- (port-debt-classformations-flexibilitylayercompact-1).
 /-- **Descent identity pinning `flexTransitionLift` to `F.transition` at the norm
 boundary `i = -1`** (`cf:flexibility`).  Norm-boundary analogue of
 `flexTransitionLift_desc` (`i ≤ -2`): on the `Z⁻¹/B⁻¹` homology model, the

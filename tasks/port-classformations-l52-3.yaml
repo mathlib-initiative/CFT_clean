@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l52-3
 title: "Port 1 ClassFormations module(s), import level 52, slab 18: TateDeltaZeroConcreteUnbounded"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l51-3]
 summary: "Port 1 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,15 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  Session 1 (2026-10-06, worktree_000516): module ported, full build green, GATE PASS (0 seams, 0 warnings).
+  - No retired names in this module; no map entries added; statements unchanged.
+  - Dropped the section-level `attribute [local instance 100000] Rep.hV2`: not load-bearing (build green without it;
+    the upstream `tateδ0` statements no longer need the boost after TateDeltaZeroConcrete's port).
+  - Golfed the main proof from 45 to 36 lines (term-mode (a)/(a0)/(b1) slots in the `refine`, `rcases eq_or_ne n 0
+    with rfl | hn` instead of `by_cases`/`subst`), so no long-proof comment is required.
+  Lessons:
+  - Next time a port-source module carries a section-level `attribute [local instance …] Rep.hV2` boost, delete it
+    first and rebuild before converting it: in this slab (here and TateDeltaZeroPSylow) it was never load-bearing.
+  - Next time a ported proof sits just over 40 lines, try moving one-line goals (`hb1g`, `Function.update_self …`)
+    into the `refine` tuple and `rcases eq_or_ne n 0 with rfl | hn` for case splits before writing the rule-6 comment.

@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.corCochainMap'",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] corCochainMap'` right after its definition (same shape and same verdict as `corCochainMap`, dashboard/definitions/CFT.Foundations.corCochainMap.json).",
+   "outcome": "WORKS: transparent wrapper — a `HomologicalComplex.Hom` whose only datum is the degreewise family `f n := corCochain' A rep hrep n` (`comm'` is a proof). corCochainMap_eq_corCochainMap' and corResComp_eq_corCochainMap' no longer need it.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --upstream min --uncaptured-ours-check-units 1000000 --out .lake/seams4.json CFT.Foundations.Corestriction: hidden_needs_ours 5 -> 0 (fail 21 -> 18, every remaining row Mathlib-only); full `lake build` green"
+  }
+ ],
+ "reason": "Transparent wrapper (`HomologicalComplex.Hom` bundling the known family `corCochain'`); tagged.",
+ "wrapper": "a `HomologicalComplex.Hom` whose only datum is `f n := corCochain' A rep hrep n`",
+ "task": "port-slab-17-followup-1",
+ "date": "2026-10-06"
+}

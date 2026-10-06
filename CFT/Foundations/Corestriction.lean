@@ -75,17 +75,17 @@ noncomputable def corRep (H : Subgroup G) (q : Quotient (QuotientGroup.rightRel 
 /-- `corRep H q` represents the right coset `q`. -/
 theorem corRep_spec (H : Subgroup G) (q : Quotient (QuotientGroup.rightRel H)) :
     Quotient.mk _ (corRep H q) = q := by
-  unfold corRep
-  by_cases h : q = Quotient.mk _ 1
-  · rw [ite_eq_left h]; exact h.symm
-  · rw [ite_eq_right h]; exact Quotient.out_eq q
+  rw [corRep]
+  split_ifs with h
+  · exact h.symm
+  · exact Quotient.out_eq q
 
 /-- The identity coset `1̄` is represented by `1`. -/
 -- blueprint.tex foundations:cor (following remark: `1̄ = 1`)
 @[simp]
 theorem corRep_one (H : Subgroup G) :
     corRep H (Quotient.mk _ 1) = 1 := by
-  unfold corRep; rw [ite_eq_left rfl]
+  rw [corRep, ite_eq_left rfl]
 
 /-- The blueprint "cocycle correction" `c̄ σ overline{cσ}⁻¹` genuinely lies in `H`:
 for every `σ : G` and every right coset `q`, writing `q · σ` for the coset of
@@ -499,8 +499,7 @@ theorem corCochain_one_apply
   apply congrArg
   funext i
   -- `corArgs H 1 q σ` is `Fin.cons _ Fin.elim0`, constant on the single index `i = 0`
-  fin_cases i
-  rfl
+  rw [Subsingleton.elim i 0, corArgs_succ, Fin.cons_zero]
 
 -- blueprint.tex foundations:cor (remark: the coset map "manifestly commutes with ∂")
 /-- The coset-transfer cochain maps `corCochain` bundled into a morphism of
@@ -762,7 +761,11 @@ theorem cor_zero :
   -- The norm-into-invariants map, followed by the inclusion `Aᴳ ↪ A`, is the raw norm
   -- endomorphism precomposed with the inclusion `Aᴴ ↪ A` (using `B.V = A.V`).
   have hnorm : ModuleCat.ofHom (corNorm A H) ≫ ModuleCat.ofHom A.ρ.invariants.subtype
-      = ModuleCat.ofHom B.ρ.invariants.subtype ≫ ModuleCat.ofHom (corNormRaw A H) := rfl
+      = ModuleCat.ofHom B.ρ.invariants.subtype ≫ ModuleCat.ofHom (corNormRaw A H) := by
+    ext y
+    simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply,
+      Submodule.coe_subtype]
+    exact corNorm_apply_coe A H y
   -- Degree-0 identity at the level of *cocycles*, via the cocycle/invariants isomorphism.
   have cyc : HomologicalComplex.cyclesMap (corCochainMap A H) 0 ≫ (cocyclesIso₀ A).hom
       = (cocyclesIso₀ B).hom ≫ ModuleCat.ofHom (corNorm A H) := by
@@ -960,6 +963,10 @@ noncomputable def corResCompIso :
       ⟶ inhomogeneousCochains (Rep.res F.subtype A) :=
   cochainsMap (Subgroup.subgroupOfEquivOfLe hFH).symm.toMonoidHom
     (eqToHom (res_subgroupOf_eq A hFH))
+
+-- Transparent wrapper: Mathlib's `cochainsMap` applied to the known group isomorphism
+-- `(subgroupOfEquivOfLe hFH).symm` and the identity coefficient map `eqToHom _`.
+attribute [implicit_reducible] corResCompIso
 
 -- blueprint.tex foundations:cor (transitivity: image `F \ G → H \ G` of a right coset)
 /-- The image of a right `F`-coset in `H \ G` (well-defined since `F ≤ H`).  This
@@ -1343,6 +1350,10 @@ noncomputable def corCochainMap' :
       refine Finset.sum_congr rfl fun j _ => ?_
       rw [Finset.smul_sum]
 
+-- Transparent wrapper: a `HomologicalComplex.Hom` whose only datum is the known
+-- degreewise family `corCochain' A rep hrep n` (the `comm'` field is a proof).
+attribute [implicit_reducible] corCochainMap'
+
 -- blueprint.tex foundations:cor (remark: `corRep H` is a section)
 omit [Fintype (G ⧸ H)] in
 /-- The fixed-transversal running-coset argument tuple `corArgs H` is the
@@ -1370,6 +1381,8 @@ theorem corCochainMap_eq_corCochainMap' :
     corCochainMap A H = corCochainMap' A (corRep H) (corRep_spec H) := by
   refine HomologicalComplex.hom_ext _ _ (fun n => ?_)
   ext y σ
+  change (corCochain A H n).hom y σ = (corCochain' A (corRep H) (corRep_spec H) n).hom y σ
+  rw [corCochain_hom_apply, corCochain'_hom_apply]
   exact Finset.sum_congr rfl (fun q _ => by rw [corArgs_eq_corArgs'])
 
 end
@@ -1554,6 +1567,12 @@ noncomputable def corResProdCosetEquiv :
       rw [hFval, key, corRep_spec]
     exact Prod.ext hH hF
 
+omit [Fintype (G ⧸ H)] [Fintype (H ⧸ F.subgroupOf H)] [Fintype (G ⧸ F)] in
+/-- Evaluation of the product-transversal coset bijection `corResProdCosetEquiv`. -/
+theorem corResProdCosetEquiv_apply (q : Quotient (QuotientGroup.rightRel F)) :
+    corResProdCosetEquiv hFH q = (corResProdCosetH hFH q, corResProdCosetF hFH q) :=
+  rfl
+
 -- blueprint.tex foundations:cor (transitivity: iterated transfer = product-transversal transfer)
 /-- **Iterated transfer equals transfer along the product transversal.**  The
 composite of the two coset-transfer cochain maps (transfer over `H`, then over
@@ -1621,7 +1640,7 @@ theorem corResComp_eq_corCochainMap' :
             (corArgs H n (corResProdCosetH hFH p) σ))))
     (fun x => A.ρ (H.subtype (corRep (F.subgroupOf H) x.2) * corRep H x.1)⁻¹
       (y (corArgs (F.subgroupOf H) n x.2 (corArgs H n x.1 σ))))
-    (fun p => rfl)).symm
+    (fun p => by rw [corResProdCosetEquiv_apply]; rfl)).symm
 
 end TransCochain
 

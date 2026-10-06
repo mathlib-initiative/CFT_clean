@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.corCochain",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "corCochainMap_eq_corCochainMap' closed `ext y σ; exact Finset.sum_congr …` by unfolding corCochain/corCochain'; now `change (corCochain A H n).hom y σ = (corCochain' …).hom y σ; rw [corCochain_hom_apply, corCochain'_hom_apply]` before the sum congruence.",
+   "outcome": "WORKS: row cleared.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --upstream min --uncaptured-ours-check-units 1000000 --out .lake/seams4.json CFT.Foundations.Corestriction: hidden_needs_ours 5 -> 0 (fail 21 -> 18, every remaining row Mathlib-only)"
+  }
+ ],
+ "reason": "`ModuleCat.ofHom` of a structure-literal linear map (proof fields), not a wrapper; consumers use the rfl lemma `corCochain_hom_apply`.",
+ "task": "port-slab-17-followup-1",
+ "date": "2026-10-06"
+}

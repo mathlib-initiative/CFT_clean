@@ -21,6 +21,11 @@
    "fix": "moved the rfl-API lemma `corNorm_apply_coe` (same statement, `_root_.CFT.Foundations.` prefix dropped since the namespace is `CFT.Foundations`) from CFT/Cup/Functorial.lean to CFT/Foundations/Corestriction.lean right after `corNorm`, and replaced the `change corNormRaw …` step of CFT.Foundations.cor_comp_sh_eq_zero by `rw [hR, corNorm_apply_coe, …]` (local rfl `hR` for the `invariantsFunctor` side); the theorem's flag replaced by `attribute [local implicit_reducible] groupCohomology.functor in`",
    "outcome": "cor_comp_sh_eq_zero flag-free, no `CFT` constant left in its load-bearing set (Mathlib-only residue annotated `CFT.Foundations.Shapiro::upstream::cor_comp_sh_eq_zero`); corNorm_cup00 unchanged",
    "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.Shapiro: cor_comp_sh_eq_zero needs_ours = [] (task port-debt-foundations-shapiro-1-1)"
+  },
+  {
+   "fix": "CFT.Foundations.cor_zero: the local `hnorm : ofHom (corNorm A H) ≫ ofHom subtype = ofHom subtype ≫ ofHom (corNormRaw A H) := rfl` now proved by `ext y; simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply, Submodule.coe_subtype]; exact corNorm_apply_coe A H y` (task port-slab-17-followup-1)",
+   "outcome": "cor_zero needs_ours = [] (Mathlib-only residue)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --upstream min --uncaptured-ours-check-units 1000000 --out .lake/seams4.json CFT.Foundations.Corestriction: hidden_needs_ours 5 -> 0 (fail 21 -> 18, every remaining row Mathlib-only)"
   }
  ],
  "reason": "Structure-literal linear map (not a wrapper, so not tagged); consumers go through the rfl `_apply_coe` lemma. The earlier `difficult` record failed only for want of the `Rep.res`-of-tensor junction (`cup00_res_apply_coe`) that re-spells the coercion the consumer statement produces.",

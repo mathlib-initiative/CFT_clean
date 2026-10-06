@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.Foundations.corRep",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "corRep_spec / corRep_one (the characterisation lemmas of corRep itself) began with `unfold corRep`, whose proof term delta-unfolds corRep; replaced by `rw [corRep]` (equation lemma) + `split_ifs` / `ite_eq_left rfl`.",
+   "outcome": "WORKS: both rows cleared; consumers use corRep_spec / corRep_one / corRep_mul_mem.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --upstream min --uncaptured-ours-check-units 1000000 --out .lake/seams4.json CFT.Foundations.Corestriction: hidden_needs_ours 5 -> 0 (fail 21 -> 18, every remaining row Mathlib-only)"
+  },
+  {
+   "fix": "tagging @[implicit_reducible]",
+   "outcome": "not attempted: corRep is a choice (`if q = 1̄ then 1 else q.out`), not a wrapper",
+   "evidence": "CFT/Foundations/Corestriction.lean `noncomputable def corRep`"
+  }
+ ],
+ "reason": "A choice of transversal; its API is corRep_spec / corRep_one, proved through the equation lemma `rw [corRep]`.",
+ "task": "port-slab-17-followup-1",
+ "date": "2026-10-06"
+}

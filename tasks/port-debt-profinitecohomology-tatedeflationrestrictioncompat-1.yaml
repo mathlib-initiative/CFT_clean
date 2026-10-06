@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-tatedeflationrestrictioncompat-1
 title: 'Debt reduction: ProfiniteCohomology/TateDeflationRestrictionCompat — 5 set_option, 0 erw: close 1 maxHeartbeats ledger
   gap, re-validate 4 load-bearing flags'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The module already went through a full debt pass (port-profinitecohomology-l21-1, 2026-10-02): 0 erw, and all 5
@@ -98,3 +98,35 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 5, "erw": 0, "change": 4, "respectTransparency": 3, "heartbeats_or_recdepth": 2}.
+
+  Session 2026-10-06 (worker). Outcome: one ledger gap closed, four sites re-validated, no Lean change.
+  Counts before -> after: set_option core 5 -> 5 (3 respectTransparency.types, 2 maxHeartbeats); erw 0 -> 0;
+  change 4 -> 4; every one of the 5 sites now ledger-held. sigdiff vs port/cft: rule 5 OK. GATE PASS (no changed
+  Lean files; full build green).
+
+  Per-site outcome (seamcheck .lake/seams.json and .lake/seams-bo.json with --uncaptured-ours-check-units 1000000):
+  | line | decl | kind | action | result |
+  | 359 | tateLayerRes_transport_lhs_coeffRelabel_chain | respectTransparency.types | re-validated | declared, captured, default-ok; needs_ours = compatiblePairSubCoeffIso (difficult), tateLayerRelabelIso (difficult), layerBridgeCoeffIncl/Lin (api-lemma) -- matches ledger |
+  | 496 | tateLayerRes_transport_lhs_coeffRelabel | respectTransparency.types | re-validated | declared, captured=false, DEFAULT-FAIL (400000 hb); needs_ours = compatiblePairSubCoeffIso -- matches |
+  | 781 | hSide_deflation_transition_transport_inner_zero | maxHeartbeats 400000 | re-validated | declared, captured=false, default-ok; needs_ours as ledger; floor on rc3: fails 200000/250000, green 275000/300000 |
+  | 1133 | hSide_deflation_transition_transport_inner_negOne | maxHeartbeats 600000 | annotated (gap closed) | new key ...::maxHeartbeats=600000::hSide_deflation_transition_transport_inner_negOne, cause construction, needs compatibleNormKerMap/coeffMapNormKer/coeffNormNormKer (all api-lemma); floor on rc3: fails 200000/300000/375000, green 450000/600000 |
+  | 1138 | hSide_deflation_transition_transport_inner_negOne | respectTransparency.types | re-validated | declared, captured=false, DEFAULT-FAIL (timeout at whnf); needs_ours = the three api-lemma defs -- matches |
+
+  Undeclared rows with non-empty needs_ours (F43), before = after (no Lean change): one --
+  hSide_deflation_transition_transport_inner_neg (line ~1299), captured=false, DEFAULT-FAIL, ours-blocked check
+  HB-TIMEOUT (so unjudged by the gate); recorded ours = layerBridgeCoeffIncl (api-lemma), tateLayerRelabelIso
+  (difficult), layerBridgeEquiv (api-lemma). The task text expected an empty list; it is not empty. A future edit of
+  this module re-runs the gate's ours-blocked check on it: if it ever returns FAIL instead of HB-TIMEOUT, the
+  decl needs a declared marker + construction annotation citing those three verdicts.
+
+  Cheaper-proof attempts: not pursued beyond measurement. inner_zero ends in a terminal element-level `rfl` across
+  the Rep.quotientToInvariants/quotientToInvariants presentation gap (that is the whnf cost); negOne's cost is
+  the seven-conjugation telescope. Both need the honest element chase / cross-file API, out of scope here.
+  The heartbeat numbers were deliberately not lowered to the new floors: that removes no marker and would put the
+  module back under the full seam gate for no ledger gain.
+
+  Lessons:
+  - Next time, measure heartbeat floors on a scratch copy (`sed` the option value into `.lake/x.lean`, then `lake env lean .lake/x.lean` from the repo root, ~20 s per bisection step here) rather than rebuilding the module; it leaves the olean and the seam cache untouched. `count_heartbeats in` is not available without an extra import.
+  - Next time, run seamcheck with `--uncaptured-ours-check-units 1000000` from the start when auditing a landed module: the default run (units 0) leaves uncaptured undeclared rows naming `ours` silently unjudged (here inner_neg), and the second run costs another ~25 min (`.lake/seams-bo.json`).
+  - Watch for: a ledger-only contribution (only dashboard/*.json + tasks changed) gets `GATE PASS (no changed Lean files)` without any seam check, so the seamcheck evidence for the re-validation must be run and cited by hand.
+  - `dashboard/annotations.json` round-trips byte-exact through `json.dumps(d, indent=1, ensure_ascii=False) + "\n"` with an OrderedDict, which makes scripted, sorted-position insertions safe.

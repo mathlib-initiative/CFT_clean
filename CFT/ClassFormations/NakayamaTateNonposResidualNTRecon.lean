@@ -163,6 +163,13 @@ noncomputable def cofinalNonposResCoeffIso {k : Type} [CommRing k]
     Subgroup.Normal.map (V).isNormal' _ (QuotientGroup.mk'_surjective _)
   letI : ((W : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G))).Normal :=
     Subgroup.Normal.map (W).isNormal' _ (QuotientGroup.mk'_surjective _)
+  -- Length (~42 lines; PORT_STANDARD rule 7): necessary — a `Rep.mkIso` literal whose
+  -- `toFun`/`invFun` each carry a fixed-point proof (the `Subgroup.mem_map` witness pushed
+  -- through the two `quotientToInvariants` layers) plus the equivariance check. The two
+  -- fixedness proofs are mirror images, but each is 7 lines specific to one side's
+  -- `V`/`W` layer; a shared lemma would need the same two-layer statement as a hypothesis,
+  -- so none is extracted. The construction (`quotientToInvariants` twice) is the
+  -- `port-source` one, not wrong; the strategy is direct, not circular.
   refine Rep.mkIso (Representation.Equiv.mk
     { toFun := fun x =>
         ⟨⟨(x.1.1 : M.V), fun g => x.1.2 ⟨g.1, hWV g.2⟩⟩,
@@ -261,8 +268,7 @@ The reduction mirrors `nakayamaTateDualIso_deflation_naturality` exactly:
 
 * `nakayamaTateDualIso_classModuleIso_zmodQZ_content` — the genuine `invTop` /
   `nakayamaPairing` transport content (naturality of the cup pairing in the class
-  module + `invTop` compatibility under `hcompat`), left as a
-  `sorry -- proof: <child>`;
+  module + `invTop` compatibility under `hcompat`), PROVEN;
 * `nakayamaTateDualIso_classModuleIso_naturality` — the `CharacterModule`-level
   statement, PROVEN as glue by `nakayamaTateDualIso_toAddEquiv_apply` on both
   sides and `congrArg qModAddCircleEquiv` of the content lemma;

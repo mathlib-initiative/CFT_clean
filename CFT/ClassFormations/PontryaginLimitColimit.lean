@@ -374,9 +374,7 @@ theorem tateProfiniteLayerPontryaginDualComparison_injective (j : ℤ) (hj : j �
     (finite_tateProfiniteLayer A V j : Finite ↥((tateProfiniteDiagram A j hj).obj V))
   have hneFT : ∀ V : OpenNormalSubgroup G, Nonempty (FT.obj V) := fun V =>
     ⟨Multiplicative.ofAdd (0 : ↥((tateProfiniteDiagram A j hj).obj V))⟩
-  rw [show ⇑(tateProfiniteLayerPontryaginDualComparison A j hj)
-        = ⇑(tateProfiniteLayerPontryaginDualComparison A j hj).hom from rfl,
-      injective_iff_map_eq_zero]
+  refine (injective_iff_map_eq_zero (tateProfiniteLayerPontryaginDualComparison A j hj).hom).2 ?_
   intro x hx
   obtain ⟨X, u, hu⟩ := Concrete.colimit_exists_rep (layerPontryaginDualFunctor A j hj) x
   subst hu
@@ -423,8 +421,7 @@ theorem tateProfiniteLayerPontryaginDualComparison_injective (j : ℤ) (hj : j �
   have hmap0 : ((layerPontryaginDualFunctor A j hj).map f.op) u = 0 := by
     change Additive.ofMul (PontryaginDual.map
       (layerHomToMulCont ((tateProfiniteDiagram A j hj).map f.op.unop)) ψ) = 0
-    rw [hchar]
-    rfl
+    rw [hchar, ofMul_one]
   have hcolim : colimit.ι (layerPontryaginDualFunctor A j hj) (Opposite.op W)
         (((layerPontryaginDualFunctor A j hj).map f.op) u)
       = colimit.ι (layerPontryaginDualFunctor A j hj) X u := by
@@ -713,6 +710,12 @@ subgroup and is deferred to `class-formations-8-3-1-2-1-4`. -/
 theorem tateProfiniteLayerPontryaginDualComparison_surjective (j : ℤ) (hj : j ≤ 0) :
     letI : TopologicalSpace ↥(tateProfinite A j) := aSideTopology A j
     Function.Surjective (tateProfiniteLayerPontryaginDualComparison A j hj) := by
+  -- Length (~41 lines; PORT_STANDARD rule 7): necessary — four genuine steps (no small
+  -- subgroups in `Circle`; a layer kernel inside the open subgroup; extension of the induced
+  -- character over the finite layer; the colimit inclusion maps to `χ`), each already a
+  -- lemma (`tateProfiniteChar_trivial_openSubgroup`, `tateProfiniteπ_ker_cofinal`,
+  -- `circleChar_factor_extend`, `tateProfiniteLayerPontryaginDualComparison_ι_apply`);
+  -- the rest is packaging. Strategy direct, not circular.
   let : TopologicalSpace ↥(tateProfinite A j) := aSideTopology A j
   intro χ
   -- The continuous character of the compact limit underlying `χ`.

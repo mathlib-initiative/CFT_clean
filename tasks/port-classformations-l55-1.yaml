@@ -74,16 +74,24 @@ notes: |
     Verdict files written. Afterwards `aDescHom_aColimitLayerιHom` lost its `.types false` marker and its `erw`.
   - API lemmas used instead of seams: `nakayamaTatePontryaginEquiv_apply_eq_characterModule` (3 `show … from rfl`
     rewrites), `isFundamentalClass_iff` (2 `rw [hγ₁]`).
-  - Declared seams kept (all `upstream`, annotated): NTRecon `nakayamaPairing_moduleIso_eq`,
-    `nakayamaTateDualIso_moduleIso_naturality`; PontryaginLimitColimit
-    `tateProfiniteLayerPontryaginDualComparison_surjective` (removal tried, each breaks a `rw`).
+  - Declared seams kept (annotated; removal tried, each breaks a `rw`): `upstream` NTRecon
+    `nakayamaTateDualIso_moduleIso_naturality`, PontryaginLimitColimit
+    `tateProfiniteLayerPontryaginDualComparison_surjective`; `construction` NTRecon `nakayamaPairing_moduleIso_eq`
+    (needs `CFT.Cup.tateCup`, cites its `difficult` verdict from port-cup-l22-1-1-1).
   - Long proofs: three comments in PontryaginLimitColimit (78/61/48 lines): necessary, pieces already extracted.
+  2026-10-06 revision (review round 1): `nakayamaPairing_moduleIso_eq` re-annotated `upstream` -> `construction`
+  (its row has `needs_ours: [CFT.Cup.tateCup]` and the ours-blocked check never runs on declared rows, so the
+  sibling-row analogy was not a measurement). `..._injective`: `rw [show ⇑f = ⇑f.hom from rfl, injective_iff_map_eq_zero]`
+  -> `refine (injective_iff_map_eq_zero f.hom).2 ?_`; `hmap0` `rw [hchar]; rfl` -> `rw [hchar, ofMul_one]`. Three-question
+  comments added on `..._surjective` (41 lines) and `cofinalNonposResCoeffIso` (42 lines); stale "left as a sorry" docstring
+  prose in NTRecon fixed.
   Lessons:
   - Next time a ported file has a Pontryagin/colimit layer `Functor.mk`/`Cocone.mk`/`ContinuousMonoidHom` literal family,
     tag the whole family `@[implicit_reducible]` in one go before reading seams: here 16 tags took hidden ours 8 -> 0
     in one rebuild (seamcheck .lake/seams.json -> .lake/seams2.json).
-  - Watch for NOT-CAPTURED rows naming `CFT.Cup.tateCup`: run seamcheck with `--uncaptured-ours-check-units 1000000`;
-    `blockours: OK` showed the `IsTateCup.functorial` proofs do not really need `tateCup`, and the gate accepts that.
+  - Watch for NOT-CAPTURED rows naming `CFT.Cup.tateCup`: `--uncaptured-ours-check-units 1000000` gives `blockours`
+    only on UNDECLARED rows; a declared row whose `needs_ours` is non-empty must be annotated `construction` (citing
+    the existing verdict), never `upstream` by analogy with sibling rows — the reviewer rejects that.
   - Watch for stale `.olean`s after `git checkout` of a module: seamcheck reports `SCRIPT-ERR`, checked 0 — rebuild first.
   - The gate's rfl-API exemption regex takes the first `:=` after the theorem name, so a named argument like
     `(R := ℤ)` in a statement defeats it; do not rely on it for such lemmas.

@@ -6387,12 +6387,12 @@
   "date": "2026-10-02"
  },
  "CFT.ClassFormations.NakayamaTateNonposResidualNTRecon::backward.isDefEq.respectTransparency.types=false::nakayamaPairing_moduleIso_eq": {
-  "cause": "upstream",
+  "cause": "construction",
   "needs": [
-   "tateCohomologyFunctor",
-   "CFT.Cup.tateCup"
+   "CFT.Cup.tateCup",
+   "tateCohomologyFunctor"
   ],
-  "note": "Removing the marker breaks `rw [← ModuleCat.comp_apply, ← Functor.map_comp, Iso.hom_inv_id, …] at happ` (`Did not find an occurrence of the pattern Functor.map ?self ?f ≫ Functor.map ?self ?g`): after `IsTateCup.functorial` the `(tateCohomologyFunctor (2 - i)).map ψ.inv`/`.map ψ.hom` factors meet at `(tateCohomologyFunctor _).obj A₁` vs `tateCohomology A₁ _`, a Mathlib-side `tateCohomologyFunctor` carrier seam. seamcheck could not minimise the recorded set (NOT-CAPTURED), so it lists every unfolded constant, including `CFT.Cup.tateCup` (verdict `difficult`, dashboard/definitions/CFT.Cup.tateCup.json, task port-cup-l22-1-1-1); the two sibling lemmas `nakayamaPairing_classModule{Iso,Mor}_eq` with the same `functorial` proof shape pass seamcheck's ours-blocked `.default` check (`blockours: OK`), so `tateCup` is not load-bearing there (task port-classformations-l55-1)."
+  "note": "Declared `construction`: seamcheck lists `CFT.Cup.tateCup` among the needs of this row (`needs_ours: [CFT.Cup.tateCup]`, NOT-CAPTURED; the ours-blocked check does not run on declared rows), so it is not measured as Mathlib-only. `tateCup` already has a `difficult` verdict (dashboard/definitions/CFT.Cup.tateCup.json, task port-cup-l22-1-1-1: `tateCup := (exists_unique_isTateCup).exists.choose`, not a wrapper; consumers use `tateCup_isTateCup`/uniqueness), cited, budget not re-spent. Visible residual: removing the marker breaks `rw [← ModuleCat.comp_apply, ← Functor.map_comp, Iso.hom_inv_id, …] at happ` (`Did not find an occurrence of the pattern Functor.map ?self ?f ≫ Functor.map ?self ?g`): after `IsTateCup.functorial` the `(tateCohomologyFunctor (2 - i)).map ψ.inv`/`.map ψ.hom` factors meet at `(tateCohomologyFunctor _).obj A₁` vs `tateCohomology A₁ _`, a `tateCohomologyFunctor` carrier mismatch; the two sibling lemmas `nakayamaPairing_classModule{Iso,Mor}_eq` with the same `functorial` proof shape pass the ours-blocked `.default` check (`blockours: OK`), suggesting `tateCup` is not load-bearing here, but that is an analogy, not a measurement of this row (task port-classformations-l55-1, review round 1)."
  },
  "CFT.ClassFormations.NakayamaTateNonposResidualNTRecon::backward.isDefEq.respectTransparency.types=false::nakayamaTateDualIso_moduleIso_naturality": {
   "cause": "upstream",

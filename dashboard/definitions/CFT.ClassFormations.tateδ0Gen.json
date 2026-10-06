@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateδ0Gen",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`tateδ0Gen_hom_apply` (`:= rfl`, rfl-api): `(tateδ0Gen …).hom x = tateδ0GenAdd … x`; `tateδ0Gen_tateZeroFromInvariantsGen` now `rw`s with it instead of a `change` through the `ModuleCat.ofHom` structure literal.",
+   "outcome": "seam removed: tateδ0Gen_tateZeroFromInvariantsGen needed [tateδ0Gen] (.lake/seams.json); afterwards it passes the `.implicit` check (absent from the fails of .lake/seams2.json).",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --out .lake/seams2.json CFT.ClassFormations.TateDeltaZeroConcreteGen; `lake build` green."
+  }
+ ],
+ "reason": "Not a wrapper (a `ModuleCat.ofHom` of a structure literal whose `map_smul'` is a proof about the additive descent); its element formula is the interface.",
+ "task": "port-classformations-l48-3",
+ "date": "2026-10-06"
+}

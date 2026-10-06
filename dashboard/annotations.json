@@ -11302,5 +11302,44 @@
    "Rep.ihom"
   ],
   "note": "Load-bearing set Mathlib-only after tagging `CFT.Duality.hApp` `@[implicit_reducible]` (seamcheck, task port-duality-l46-1): the `ℕ`-action on `↑(homRep X Y)` agrees with the one on the pinned linear-map type `hLM X Y` only by unfolding `Rep.ihom`. Removing the flag breaks `rw [← LinearMap.smul_apply]` (`did not find an occurrence of the pattern`). Fix upstream: a `Rep.ihom` carrier/smul API lemma."
+ },
+ "CFT.ClassFormations.TateDeltaZeroConcreteGen::backward.isDefEq.respectTransparency.types=false::tateProfiniteMap_zero_tateZeroFromInvariantsGen": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor",
+   "QuotientAddGroup.map",
+   "LinearMap.ofClass",
+   "Quotient.liftOn'"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l48-3; needs_ours empty): the layer-`V` component of `Θ⁰(j)` is `(Rep.quotientToInvariantsFunctor V).map j` acting on `A^G/B_V` cosets, which only matches the `QuotientAddGroup.map` coset formula after unfolding Mathlib's `Rep.quotientToInvariantsFunctor`/`QuotientAddGroup.map`. Removing the marker breaks the build (`Tactic rewrite failed: Did not find an occurrence of the pattern`).",
+  "task": "port-classformations-l48-3",
+  "date": "2026-10-06"
+ },
+ "CFT.ClassFormations.TateDeltaZeroConcreteGen::backward.isDefEq.respectTransparency=false::exists_refine_layerInfl_eq_of_coeff_layerInfl_eq_zeroGen": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l48-3): general-k twin of TateDeltaZeroConcrete's `exists_refine_layerInfl_eq_of_coeff_layerInfl_eq_zero`; the finite-layer system's objects are `(groupCohomology.functor k _ 1).obj _` while the Tate bridge lands in `groupCohomology _ 1`, so the transition-naturality step only typechecks after unfolding Mathlib's `groupCohomology.functor`. Removing the marker breaks the build (`No goals to be solved`, `rewrite failed`).",
+  "task": "port-classformations-l48-3",
+  "date": "2026-10-06"
+ },
+ "CFT.ClassFormations.TateDeltaZeroConcreteGen::backward.isDefEq.respectTransparency=false::layerInfl_naturalityGen": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tateProfinite"
+  ],
+  "note": "Load-bearing set (seamcheck, task port-classformations-l48-3): `tateProfinite` (unfolded to `colimit (finiteLayerSystem _ 1)` so the `eqToHom (tateProfinite_of_pos _ 1 _)` legs of `layerInfl` compose with `colimit.ι`), plus Mathlib's `eqToHom`/`groupCohomology.functor`/`Eq.mpr`. `tateProfinite` already has a verdict (api-lemma, port-profinitecohomology-l32-1); its API lemmas (`eqToHom_tateProfinite_of_pos_comp_tateProfiniteMap`, TateLES) are stated for `Rep ℤ G` only, and this is the general-k twin of TateDeltaZeroConcrete's `layerInfl_naturality` (same annotation there). Removing the marker breaks the build (`Tactic rewrite failed: Did not find an occurrence of the pattern`).",
+  "task": "port-classformations-l48-3",
+  "date": "2026-10-06"
+ },
+ "CFT.ClassFormations.TateDeltaZeroConcreteGen::backward.isDefEq.respectTransparency=false::tateZeroFromInvariantsGen_map_smul": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.invariantsOfInvariantsEquiv"
+  ],
+  "note": "Load-bearing set (seamcheck, task port-classformations-l48-3): `invariantsOfInvariantsEquiv` plus Mathlib's quotient plumbing (`QuotientAddGroup.map`/`congr`/`lift`, `Submodule.mkQ`, `Quotient.liftOn'`). The step is the terminal `rfl` of `h2`: `tateProfiniteLayerZeroQuotEquivGen A U (mkQ ((invariantsOfInvariantsEquiv A U).symm n)) = QuotientAddGroup.mk n`, which crosses the Submodule-vs-AddSubgroup quotient spelling and the `invariantsOfInvariantsAddEquiv`/`invariantsOfInvariantsEquiv` pair (two different structure-built equivalences with the same underlying map). `invariantsOfInvariantsEquiv` already has a verdict (api-lemma, port-classformations-l07-1); a clean proof needs a `tateProfiniteLayerZeroQuotEquivGen_mk`-style lemma in `TateProfiniteZeroInvLim`, outside this chunk. The proof elaborates without the marker; the marker declares the seam the checker finds.",
+  "task": "port-classformations-l48-3",
+  "date": "2026-10-06"
  }
 }

@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ClassFormations.tateδ0GenAdd",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`tateδ0GenAdd_apply` (`:= rfl`, rfl-api): the element formula `tateδ0GenAdd … x = QuotientAddGroup.lift … (keq.symm (tateProfinite_zero_addEquiv_invLimGen A'' x))`; `tateδ0GenAdd_tateZeroFromInvariantsGen` now `rw`s with it instead of a `change` through the `AddMonoidHom.comp` chain.",
+   "outcome": "seam removed: tateδ0GenAdd_tateZeroFromInvariantsGen needed [tateδ0GenAdd, …] (.lake/seams.json); afterwards needs_ours [] (only Mathlib's `QuotientAddGroup.quotientKerEquivOfRightInverse`/`quotientKerEquivOfSurjective`, .lake/seams2.json).",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --out .lake/seams2.json CFT.ClassFormations.TateDeltaZeroConcreteGen before/after; `lake build CFT.ClassFormations.TateDeltaZeroConcreteGen` green."
+  },
+  {
+   "fix": "`tateLESMapj_comp_tateδ0Gen`: replace the `simp only [ModuleCat.hom_comp, ModuleCat.hom_zero, LinearMap.comp_apply, LinearMap.zero_apply]` step by the same lemmas under `rw`, and `fun g => m.2 g` by `(A.ρ.mem_invariants _).1 m.2`.",
+   "outcome": "the simp-only proof term timed out at `.implicit` (uncaptured, needs_ours = tateδ0GenAdd, tateδ0Gen, tateProfiniteMap, seamGlobal, …); the `rw` version is captured with needs = [Function.Surjective] (Mathlib convention).",
+   "evidence": "scratch module with four variants of the proof, seamcheck .lake/seams3.json: simp-only variants FAIL uncaptured, `rw` variants needs ['Function.Surjective']; then .lake/seams4.json on the module."
+  }
+ ],
+ "reason": "Not a wrapper (a descent through `QuotientAddGroup.lift` along a choice-free quotient-kernel equivalence and the inverse-limit `AddEquiv`); its element formula is the interface (same shape as `tateδ0`'s verdict, port-classformations-l47-4).",
+ "task": "port-classformations-l48-3",
+ "date": "2026-10-06"
+}

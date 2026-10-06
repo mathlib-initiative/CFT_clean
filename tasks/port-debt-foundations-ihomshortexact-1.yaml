@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-ihomshortexact-1
 title: 'Debt reduction: CFT/Foundations/IhomShortExact.lean — 4 set_option, 0 erw: re-derive ihomPrecomp additivity from NatTrans
   pre_add/pre_map, add ihomShortComplex_f/_g @[simp] junction lemmas'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Four scoped `backward.isDefEq.respectTransparency false` flags, all load-bearing after the §C6/§C19 sweeps, no `erw`.
@@ -92,3 +92,38 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 4, "erw": 0, "change": 6, "respectTransparency": 4, "heartbeats_or_recdepth": 0}.
+
+  2026-10-03 (worker, session 1) — DONE. Counts before → after: set_option_core 4 → 0, erw 0 → 0, change 6 → 5
+  (the `ihomShortComplex.zero` change is gone: `zero := by rw [ihomPrecomp_comp, X.zero, ihomPrecomp_zero]`).
+  Per site:
+  - ihomPrecomp_comp (flag removed): `rw [ihomPrecomp_eq_app ×3, MonoidalClosed.pre_map, NatTrans.comp_app]; rfl`.
+    The task's `← NatTrans.comp_app, ← pre_map` direction does NOT fire (the `≫` sits at `(Rep.ihom _).obj V`, the
+    pattern wants `(ihom _).obj V`); rewrite the RHS forwards instead.
+  - ihomPrecomp_zero (removed): `rw [ihomPrecomp_eq_app, pre_zero, NatTrans.app_zero]; rfl`.
+  - ihomPrecomp_add (removed): `rw [ihomPrecomp_eq_app ×3, pre_add, NatTrans.app_add]; rfl`.
+    These three now sit after `pre_add` (they consume `pre_zero`/`pre_add`); `ihomPrecomp_sum` moved with them.
+  - ihomShortComplex_mono_f (removed): `exact hmono` was never the blocker; the elementwise `simpa` was (it could not
+    rewrite `LinearMap.comp_apply` at the ihom-carrier type). Replaced by `exact (LinearMap.cancel_right hg).1 hh`.
+  New API: `ihomPrecomp_eq_app` (`:= rfl`, passes seamcheck), `@[simp] ihomShortComplex_f/_g := rfl`.
+  Tag: `attribute [implicit_reducible] ihomShortComplex` (ShortComplex of the named maps `ihomPrecomp _ V` — a
+  transparent wrapper); verdict file updated to `tagged`; `ihomPrecomp` verdict gains the API-lemma attempt.
+  Seamcheck (.lake/seams-before.json → .lake/seams-after.json): fail 13 → 13, declared 4 → 0, hidden 9 → 13,
+  hidden_needs_ours 3 → 0 (the three `ihomShortComplex` rows `_shortExact`, `_shortExact_of_injective`,
+  `_functionExact` are cleared by the tag). The 4 de-flagged rows still fail on Mathlib-only constants in the convention
+  set (`CategoryTheory.ihom` for comp/zero/add — the `ihom M` vs `Rep.ihom M` object spelling of Mathlib's
+  MonoidalClosed instance; `Rep.ihom` for mono_f — ihom carrier = linear maps), so per rule 6 they are RELOCATED, not
+  reduced: the four `occurrences` `transparency-drift` entries were deleted and four top-level
+  `CFT.Foundations.IhomShortExact::upstream::<decl>` entries added. Consumer annotations elsewhere that cite
+  `ihomShortComplex` seams (e.g. the one noting "left to whoever cleans that file") were not touched; a later
+  seamcheck of those modules may find them resolved.
+  Gate: GATE PASS (full build 4879 jobs, rule 5 statements preserved, hidden ours 0, declared ours 0).
+
+  Lessons:
+  - Next time a `rw [ihomPrecomp_eq_app]`-style bridge moves a morphism from `(Rep.ihom M).obj V` to `(ihom M).obj V`,
+    rewrite the *other* side forwards (`pre_map`, `NatTrans.comp_app`) and close with `rfl`; `←`-rewrites whose
+    pattern contains `≫`/`NatTrans.app` fail because the composite's implicit objects keep the `Rep.ihom` spelling.
+  - Next time, read the actual error after stripping a flag before trusting the task's diagnosis: here the
+    `ihomShortComplex_mono_f` blocker was an elementwise `simpa` on ihom-carrier elements, not `exact hmono`;
+    lift to a `LinearMap`-level lemma (`LinearMap.cancel_right`) instead of going elementwise.
+  - Watch for rule 6 when de-flagging: rows whose residual `needs` are Mathlib-only still fail `.implicit`, so the old
+    flag annotation is converted to a top-level `<Module>::upstream::<decl>` entry, not deleted outright.

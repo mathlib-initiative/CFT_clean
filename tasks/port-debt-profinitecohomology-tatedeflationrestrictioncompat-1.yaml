@@ -130,3 +130,4 @@ notes: |
   - Next time, run seamcheck with `--uncaptured-ours-check-units 1000000` from the start when auditing a landed module: the default run (units 0) leaves uncaptured undeclared rows naming `ours` silently unjudged (here inner_neg), and the second run costs another ~25 min (`.lake/seams-bo.json`).
   - Watch for: a ledger-only contribution (only dashboard/*.json + tasks changed) gets `GATE PASS (no changed Lean files)` without any seam check, so the seamcheck evidence for the re-validation must be run and cited by hand.
   - `dashboard/annotations.json` round-trips byte-exact through `json.dumps(d, indent=1, ensure_ascii=False) + "\n"` with an OrderedDict, which makes scripted, sorted-position insertions safe.
+  harvested: port-slab-17-finalize

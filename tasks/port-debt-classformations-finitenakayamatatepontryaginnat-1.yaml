@@ -143,3 +143,4 @@ notes: |
   - next time, before calling a `.implicit` type mismatch "upstream", check who owns both sides of the
     mismatch: a Mathlib plain `def` (`CharacterModule`) only explains the difference; if both
     spellings are ours, the debt is ours.
+  harvested: port-slab-17-finalize

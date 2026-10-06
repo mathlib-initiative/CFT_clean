@@ -85,4 +85,4 @@ notes: |
     before the closing `rfl` takes the definition out of the seam's load-bearing set without touching that module.
   - Watch for `unusedDecidableInType` cascades in files with `variable [DecidableEq G]`: three rounds of `omit … in`
     were needed (TechDebt.md Part I §12 `unusedSectionVars` row applies as written).
-
+  harvested: port-slab-17-finalize

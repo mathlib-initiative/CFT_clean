@@ -69,3 +69,4 @@ notes: |
     `X`, `Y` (6.7 s vs 17 ms for the bare `X = Y`), so two spellings of one object inside functor images make a row slow
     enough to go uncaptured. Test an identity at the checker with `@id (lhs = rhs) (Eq.refl _)`: a bare `rfl` lemma is not
     measured (the top-level value is not compared with the declared type, §20).
+  harvested: port-slab-17-finalize

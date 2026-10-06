@@ -135,3 +135,4 @@ notes: |
   - Next time, iterate on flag-removal variants with `lake env lean <copy>.lean` in parallel (5 s each for this
     1000-line module) and re-measure only the touched rows with `scripts/seamprobe.py` (~75 s) instead of the
     full seamcheck (7.5 min here, dominated by two hidden-upstream rows of 180 s and 120 s).
+  harvested: port-slab-17-finalize

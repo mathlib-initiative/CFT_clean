@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateLESComplexA''",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "tag `@[implicit_reducible]` in CFT/ClassFormations/TateLESStatement.lean",
+   "outcome": "worked; full build green",
+   "evidence": "same seamcheck run as tateLESComplexA"
+  }
+ ],
+ "reason": "Transparent wrapper: `ShortComplex.mk (tateLESMapj A A'' j n) (tateδLES …) _` of known maps.",
+ "task": "port-classformations-l51-3",
+ "date": "2026-10-07"
+}

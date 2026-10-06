@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.corResCompIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] corResCompIso` right after its definition.",
+   "outcome": "WORKS: transparent wrapper — Mathlib's `cochainsMap` applied to the known group isomorphism `(Subgroup.subgroupOfEquivOfLe hFH).symm.toMonoidHom` and the coefficient map `eqToHom (res_subgroupOf_eq A hFH)`; corResComp_eq_corCochainMap' no longer needs it (Mathlib-only residue `cochainsMap`, `LinearMap.funLeft`…).",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --upstream min --uncaptured-ours-check-units 1000000 --out .lake/seams4.json CFT.Foundations.Corestriction: hidden_needs_ours 5 -> 0 (fail 21 -> 18, every remaining row Mathlib-only); full `lake build` green"
+  }
+ ],
+ "reason": "Transparent wrapper (a Mathlib functor-map applied to known data); tagged.",
+ "wrapper": "`cochainsMap (subgroupOfEquivOfLe hFH).symm.toMonoidHom (eqToHom _)`",
+ "task": "port-slab-17-followup-1",
+ "date": "2026-10-06"
+}

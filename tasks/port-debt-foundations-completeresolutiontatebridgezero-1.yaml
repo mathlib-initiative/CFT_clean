@@ -121,3 +121,4 @@ notes: |
     state a `have key` with the left side spelled at `(tateComplex B).homology 0`, rewrite there, close with `exact key`.
   - Next time, `dashboard/annotations.json` occurrence entries live under the top-level `occurrences` dict while
     `<Module>::upstream::<decl>` entries are top-level keys; json round-trips byte-identically with `indent=1, ensure_ascii=False`.
+  harvested: port-slab-17-finalize

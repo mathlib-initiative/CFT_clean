@@ -118,4 +118,4 @@ notes: |
   - Next time an `erw` fires on an `AdicCompletion` component (`x.val n : B ⧸ (I^n • ⊤ : Submodule)`) fed to an `AddSubgroup`-quotient map, restate the source lemma with a `Submodule ℤ B` argument and `h : N.toAddSubgroup ≤ Y` (proof: `Submodule.Quotient.induction_on` + `rfl`); `generalize x.val n = s` alone does not help — the clash is in `s`'s type, not in the projection.
   - Next time a goal comes out of a `Shrink` transport, watch for TWO instance clashes, not one: `Shrink.instAddCommMonoid` vs `AddCommGroup.toAddCommMonoid Shrink.instAddCommGroup` as well as `Shrink.instModule` vs `AddCommGroup.toIntModule`. A restatement whose map is a binder `ψ : Shrink X →ₗ[ℤ] Shrink Y` gets the *search* instances and still fails `rw`; spell the map as the `Shrink.linearEquiv` composite so its instances come from `Shrink.linearEquiv`, and rewrite before folding the `set` variable.
   - To find which instance differs when `rw` says "pattern not found", `pp.explicit` traces are useless at this size (deep terms elide to `⋯`); reason from where each subterm was produced (which lemma's RHS was rewritten in) instead.
-
+  harvested: port-slab-17-finalize

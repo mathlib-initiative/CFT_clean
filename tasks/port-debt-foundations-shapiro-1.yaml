@@ -169,3 +169,4 @@ notes: |
   any more — so the flag stays as the corNorm declaration; annotation note, three-questions comment and -1-1
   (state + step 3) corrected. Final count: set_option 2 (coind_invariants_apply_eq upstream, cor_comp_sh_eq_zero
   construction), erw 0, change 7.
+  harvested: port-slab-17-finalize

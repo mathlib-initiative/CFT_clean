@@ -949,6 +949,7 @@ of the inhomogeneous continuous-cochain diagram, then bridged (`bridgeU`) to the
 forgotten continuous finite-layer inflation system.  Packaged as a standalone
 natural iso so that its action on the colimit coprojections is available for the
 reflection identity (`dualityPairing_reflection`). -/
+@[implicit_reducible]
 noncomputable def apexNatIso (C : Rep ℤ G) :
     finiteLayerSystem C 2 ≅ finiteLayerSystemCont C 2 ⋙ forgetTopModuleCat ℤ :=
   (NatIso.ofComponents (fun _ => Iso.refl _) (by

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.seamCompactInvariant",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "use the existing `seamCompactInvariant_val` in the right direction (`.symm`) in `tateδ0Gen_seamCompactProj`: the proof fed `↑(seamCompactInvariant j U a) = j.hom _` where `j.hom _ = ↑(seamCompactInvariant j U a)` was expected, which only typechecked by unfolding",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . CFT.ClassFormations.SeamPSylowAssemblyGen -> hidden_needs_ours 0 (was 3)"
+  }
+ ],
+ "reason": "Anonymous-constructor subtype element; `seamCompactInvariant_val` is its value lemma.",
+ "task": "port-classformations-l51-3",
+ "date": "2026-10-07"
+}

@@ -147,3 +147,4 @@ notes: |
   - Before trying an API lemma for a flag, check whether the theorem *statement* is type-correct at
     `.implicit` (the rw error's "Note: target expression is not type-correct" plus the mismatching objects):
     if the statement composes through a Mathlib functor's `.obj`, the seam is intrinsic and the flag stays.
+  harvested: port-slab-17-finalize

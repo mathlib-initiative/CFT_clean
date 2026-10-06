@@ -1,0 +1,12 @@
+{
+ "slab": 17,
+ "date": "2026-10-06",
+ "modules": 100,
+ "modules_measured": 100,
+ "theorems_checked": 812,
+ "hidden_ours_charged": 0,
+ "declared_ours": 11,
+ "tags_landed": 135,
+ "report": "tasks/sources/slab-17-report.md",
+ "source": "tasks/sources/slab-17-report.md §1, §3, §4 and §8 (port-slab-17-finalize, worktree_000498, base 5ac3dd54d): `python3 dashboard/tools/seamcheck.py --repo . --cache none --jobs 16 --timeout 3600 --hb-recheck-units 40000000 --uncaptured-ours-check-units 1000000 --out .lake/slab-17-seams.json <the 100 slab modules>` (2026-10-06 11:47-12:11 CEST, script_errors 0, timed_out 0, hb_timeout 0), then `PORT_GATE_BASE` = port/cft and 25bb240db (= git merge-base main HEAD) `python3 scripts/port_gate_check.py seams .lake/slab-17-seams.json` -> both `812 theorems in 100 module(s); hidden ours 0; declared ours 11; mode attempt; hb-recheck OK 2; uncaptured ours-blocked OK 22, HB-TIMEOUT 2`. declared_ours counts captured declared rows naming ours constants; 10 cite complete verdicts, the 11th (FiniteReciprocity.Inflation.zmodToQModZ_invTop_eq -> CFT.FiniteReciprocity.invTop) has only an inline what-if record, so the finalize is BLOCKED on port-debt-finitereciprocity-invtop-1 (TechDebt §F44). The finalize's one Lean change: @[implicit_reducible] on the wrapper CFT.Duality.apexNatIso, which removed a hidden ours seam in TopologicalPairing.apexIso_hom_tateProfiniteι (uncaptured, ours-blocked HB-TIMEOUT at 1M, FAIL at 4M; allow probe OK after the tag; GATE PASS with the module changed); the measured numbers above are from the pre-tag run. Window extras (27 files since 25bb240db: 2 later-slab modules + 25 debt-touched, .lake/pr-extra-seams.json, --upstream superset-ours): 804 theorems, rules 2-4 OK against both bases; one inherited uncaptured row with ours-blocked FAIL (Foundations.Corestriction.corCochain_one_apply) carried by port-slab-17-followup-1. tags_landed 135 = verdict files with verdict `tagged` whose task is a slab-17 chunk (116 of them landed in this window, the rest with the 26 modules already on main since slab 14's window)."
+}

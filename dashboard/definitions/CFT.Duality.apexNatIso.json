@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.apexNatIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on apexNatIso (CFT/Duality/TopologicalPairing.lean): an iso composite `NatIso.ofComponents (fun _ => Iso.refl _) _ ≪≫ (finiteLayerBridgeNatIso C 2).symm` of fixed data (finiteLayerBridgeNatIso is itself tagged) — a transparent wrapper under the licence (iso relabel / composite)",
+   "outcome": "before the tag the ours-blocked `.default` check (4M units) FAILED exactly at `ARG congrArg (fun x => x ≫ (forgetTopModuleCat ℤ).map (continuousInf …)) (Category.id_comp ((NatIso.ofComponents (bridgeU C ·.unop 2) …).inv.app (op U)))`, whose expected type needs `(CFT.Duality.apexNatIso C).hom.app (op U)` unfolded (the proof's `simp only [apexNatIso, …]` delta step); with the tag that unfolding is `.implicit`, so the ours-blocked check no longer refuses it. The 1M re-probe after the tag runs out of heartbeats in whnf (1202 s, as the pre-tag 1M run did), so the row as a whole stays undecided at that budget. Full build green (4867 jobs). Decided by the stored-term `.implicit` allow probe with the row's 87 recorded Mathlib constants allowed (no `ours`): before the tag FAIL at that congrArg step (70 s); after the tag `WITH-ALLOW(87) OK` (70.7 s), `MIN [HomologicalComplex.homologyFunctor, Eq.mpr, groupCohomology, CategoryTheory.eqToHom, CategoryTheory.eqToIso]` — Mathlib only, so the row is no longer an `ours` seam.",
+   "evidence": "PROBE_TAG=s17b BLOCK_UNITS=4000000 python3 dashboard/tools/seam_blockours_probe.py CFT.Duality.TopologicalPairing CFT.Duality.apexIso_hom_tateProfiniteι (before: FAIL at the congrArg step, ~48 min); same with PROBE_TAG=s17c BLOCK_UNITS=1000000 after the tag (whnf timeout, 1202 s); port-slab-17-finalize report §4; python3 dashboard/tools/seam_allow_probe.py CFT.Duality.TopologicalPairing apexIso_hom_tateProfiniteι <87 recorded Mathlib constants> 4000000 (before: FAIL; after: OK, MIN Mathlib-only)"
+  }
+ ],
+ "reason": "Transparent wrapper (iso composite of fixed data); its one consumer apexIso_hom_tateProfiniteι unfolds it by `simp only [apexNatIso, …]` before a closing `congrArg … (Category.id_comp _)`, which the slab-17 finalize's 4M ours-blocked probe showed to be a hidden `ours` seam.",
+ "task": "port-slab-17-finalize",
+ "date": "2026-10-06"
+}

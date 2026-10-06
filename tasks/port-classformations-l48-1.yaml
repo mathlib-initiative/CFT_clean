@@ -66,3 +66,4 @@ notes: |
   Lessons:
   - next time, when a module's imports all landed already, expect a verbatim port: build first, the only residue is usually
     `linter.unusedSimpArgs` warnings (simp lemmas that became redundant on rc3) — drop the argument, do not silence the linter.
+  harvested: port-slab-17-finalize

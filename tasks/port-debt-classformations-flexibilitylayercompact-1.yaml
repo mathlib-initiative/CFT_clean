@@ -139,3 +139,4 @@ notes: |
     (statement-level upstream case of bullet 1 only; still RELOCATED, never a reduction).
   - Measured: this module's `lake env lean` takes ~5 s, a full seamcheck ~8 min (`python3 dashboard/tools/seamcheck.py
     --repo . --jobs 4 ...`); iterate on markers with `lake env lean <file>` and run seamcheck once at the end.
+  harvested: port-slab-17-finalize

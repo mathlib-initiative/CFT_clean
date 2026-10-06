@@ -121,3 +121,4 @@ notes: |
     is the bare term `leftUnitor_naturality f` (elaborated against the mixed spelling) removes the `erw` and passes `.implicit`.
   - To read which instances a statement's tmul uses, a 10-line MetaM `#eval` printing `rhs.getAppArgs` with
     `pp.explicit` is far cheaper than `trace_state` (whose output elides the subterm behind `⋯`).
+  harvested: port-slab-17-finalize

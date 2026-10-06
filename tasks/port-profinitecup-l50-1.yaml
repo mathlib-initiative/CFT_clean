@@ -80,4 +80,4 @@ notes: |
   - Next time seamcheck reports an uncaptured row with a huge `needs` set, re-run it with the gate's flags
     (`--upstream min --uncaptured-ours-check-units 1000000`) before declaring anything. The ours-blocked
     `.default` check decides whether it is really an `ours` seam; here both rows were OK.
-
+  harvested: port-slab-17-finalize

@@ -1,0 +1,126 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-tatecohomologyzeronat-1
+title: 'Debt reduction: ProfiniteCohomology.TateCohomologyZeroNat — 4 set_option, 0 erw: API-lemma the two drift f₀/reflection
+  proofs; confirm 2 upstream conj'
+status: complete
+priority: default
+depends_on: []
+summary: 'The module carries 4 scoped `backward.isDefEq.respectTransparency false` flags, 0 erw, 0 change tactics. Two flags
+  (lines 160, 295: tateCohomologyIsoOfCompatiblePair_zero_conj, tateCohomologyFunctor_map_zero_conj) are already annotated
+  `cause: upstream` (needs = Mathlib-only: tateCohomologyFunctor/tateComplexFunctor/moduleCatLeftHomologyData) — they STAY,
+  the worker only re-confirms the annotation. The real yield is the two `transparency-drift`/derived-from-file-level flags:
+  line 134 (tateComplexIsoOfCompatiblePair_hom_f_zero) rebuilds `h1` by simp-unfolding TateGroupIso defs that already have
+  a landed rfl API lemma `tateComplexIsoOfCompatiblePair_hom` plus tagged wrappers — swap in the API lemma and add `.f 0`
+  component lemmas; line 104 (compatibleInvariantsMap_comap_norm_le) needs the `(Rep.res e B).V`↔`B.V` carrier and `tateNormToInvariants`
+  unfolds. Expect either honest removal or precise relocation to `upstream`. Note a discrepancy: tateNormToInvariants/normSubmodule
+  verdicts say `tagged` but port/cft carries no `@[implicit_reducible]` line on them.'
+description: |
+  # Debt reduction — `CFT/ProfiniteCohomology/TateCohomologyZeroNat.lean`
+
+  **Module:** `CFT.ProfiniteCohomology.TateCohomologyZeroNat` (352 lines, landed on `port/cft`).
+  **Task id:** `port-debt-profinitecohomology-tatecohomologyzeronat-1`.
+
+  **Counts before (grep of the three patterns on `port/cft`):**
+  - scoped core `set_option … in` (NOT `linter.*`): **4** — all `backward.isDefEq.respectTransparency false in`, at lines **104, 134, 160, 295**.
+  - `erw` (each lemma inside `erw [a, b]` counted once): **0**.
+  - `change` tactics: **0** (the two `grep change` hits are the prose "change-of-group" in the header, not tactics).
+
+  **Edison's principle (2026-10-03, TechDebt §F40):** porting is the priority; idle agents reduce `set_option`/`erw` debt on landed modules, and *reduction is NOT hiding the debt* — a site counts as reduced only when the line is gone **and** the proof is honest at the standard transparency.
+
+  **The no-hiding test — a site is reduced only if ALL hold:**
+  - the `set_option … in` line (or `erw`) is physically gone, fixed at the definition (`@[implicit_reducible]` on a transparent wrapper + a `dashboard/definitions/` verdict), by an API lemma at the goal's spelling (`_apply`/`_hom`/restated source lemma) used by plain `rw`/`simp`, by a `@[simp]` junction lemma, or by proof restructuring (§13);
+  - NOT replaced by a `change`/`show`-only bridge — the dashboard counts `change` as soft debt and that number **must not rise** (it is 0 here);
+  - NO `erw`↔flag swap, NO marker moved onto a definition, NO `simp`/`unfold` of one of our own `def`s that seamcheck then reports as a hidden `ours` seam, NO file-level option, NO `sorry`;
+  - NO statement/hypothesis change: `python3 scripts/port_gate_check.py sigdiff port/cft` on the module must print **`rule 5 OK`** (restating a *local* `have` inside a proof body is NOT a statement change and is allowed);
+  - any site that *stays* ends with a recorded cause the ledger can hold: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions have verdicts.
+
+  The two mechanical sweeps (§C6, §C19) already stripped every flag the compiler did not insist on, so every remaining site is load-bearing: this is proof/definition work under the PORT_STANDARD §3 per-definition budget (≤ 25 tool calls per definition), not a sweep.
+
+  ## Pre-flight fact (verified) — the tags are already present, do NOT re-land them
+
+  `tateNormToInvariants` and `normSubmodule` (defined in `CFT/ProfiniteCohomology/TateCohomologyZero.lean` at lines 62 and 69) are **already** `@[implicit_reducible]`. The attribute is applied *post hoc* in the shared block at **TateCohomologyZero.lean:152–154**:
+
+  ```
+  attribute [implicit_reducible]
+    tateNormToInvariants normSubmodule normShortComplexZero tateComplexScZeroIso
+    tateCohomologyZeroIso tateZeroπ
+  ```
+
+  (The def headers at 62/69 are deliberately bare `noncomputable def` — that is *why* the attribute is applied post-hoc: to keep the header byte-identical for the rule-5 signature check.) Their verdict files `dashboard/definitions/CFT.ProfiniteCohomology.tateNormToInvariants.json` and `…normSubmodule.json` both already read `verdict: tagged` and MATCH the source — **there is no merge-drop and no verdict-vs-source discrepancy.** **Do NOT re-add the attribute line:** tagging an already-tagged def a second time is a Lean error (recorded verbatim in `dashboard/definitions/CFT.ProfiniteCohomology.compatibleInvariantsMap.json`: "tagging twice is an error"), and would turn the tree red. The site-104 work below is therefore purely proof-local.
+
+  ## Inventory
+
+  | Line | Declaration | Kind | Why the flag is load-bearing | Honest approach | Hiding risk |
+  |---|---|---|---|---|---|
+  | 104 | `compatibleInvariantsMap_comap_norm_le` | respectTransparency | After `simp only [tateNormToInvariants, LinearMap.codRestrict_apply]` the goal must match the corestricted `Representation.norm` spelling; the local `hinj` over `fun x : (Rep.res e.toMonoidHom B).V => φ.hom.hom x` forces `(Rep.res e B).V = B.V` (Mathlib `Rep.res` carrier). CFT defs `tateNormToInvariants`, `normSubmodule` are unfolded. Annotation: `transparency-drift`, `derived-from-file-level`, difficulty S, `test_now: false`, `depends_on: [CFT.Foundations.TateGroupIso]`. | `tateNormToInvariants`/`normSubmodule` are ALREADY tagged (TateCohomologyZero.lean:152–154) — **do NOT re-tag** (double-tag = build error). Replace the `simp only [tateNormToInvariants, …]` unfold of our own def with an rfl coe lemma at the coe spelling (add `tateNormToInvariants_apply_coe : (tateNormToInvariants A x : A.V) = Representation.norm A.ρ x := rfl`; none exists yet). Restate the local `hinj` so its carrier is `B.V` not `(Rep.res e B).V`, via the `φ`-iso API (`Rep.inv_hom_apply`/`Rep.hom_inv_apply`) — a `have` inside the proof, not a statement change. Seamcheck then adjudicates remove vs `::upstream::` (Rep.res) vs `::construction::` (cite the two live verdicts). | `change`/`show` bridge; flag→def move; **re-landing the already-present `implicit_reducible` tag (double-tag build error)**. The defs are already tagged, so the `simp [tateNormToInvariants]` unfold is not a hidden-ours seam — but prefer the rfl coe lemma for clarity. |
+  | 134 | `tateComplexIsoOfCompatiblePair_hom_f_zero` | respectTransparency | `h1` re-derives inline (via `simp only [tateComplexIsoOfCompatiblePair, …]`) the identity that already exists as the landed rfl API lemma `tateComplexIsoOfCompatiblePair_hom` (TateGroupIso.lean:220, `:= rfl`); then `rw [h1]; rfl` (line 153) matches `.f 0` of `relabelTate ≫ tateComplex.map φ.hom` against the cochains-side components, unfolding `tateComplex.map`→`CochainComplex.ConnectData.map` (Mathlib). Wrappers `tateComplexIsoOfCompatiblePair`/`relabelTate`/`relabelCochains` already tagged. Annotation: `transparency-drift`, `derived-from-file-level`, difficulty S, `depends_on: [CFT.Foundations.TateGroupIso]`. | Use `tateComplexIsoOfCompatiblePair_hom e φ` for `h1`; add `.f 0` component lemmas `relabelTate_f`, `tateComplex_map_f` in TateGroupIso (beside the existing `tateComplex_map_comp`/`tateComplex_map_id` at TateGroupIso.lean:206/214, proved from the `CochainComplex.ConnectData.map` component simp lemmas) so the calc step is plain `rw [HomologicalComplex.comp_f, relabelTate_f, tateComplex_map_f]`. Remove flag, or relocate to `::upstream::` (`CochainComplex.ConnectData.map`/`tateComplexFunctor`). | Touching TateGroupIso (inherited Foundations module, no annotations today) can trip the gate on its un-baselined seams; a local in-module helper that just re-scopes the flag is relocation-as-hiding unless it is genuinely Mathlib-grade. |
+  | 160 | `tateCohomologyIsoOfCompatiblePair_zero_conj` | respectTransparency | **Already `cause: upstream`, `needs: []`** (verified in dashboard/annotations.json) — load-bearing set Mathlib-only (`tateCohomologyFunctor`/`tateComplexFunctor` (CochainComplex.ConnectData)/`shortComplexFunctor'`/`moduleCatLeftHomologyData`). `hTate := rfl` (line 193), `hcomp`'s `rw [hψ, hFsc]; rfl` (line 186), final paste through Mathlib functors. | **Stays.** Re-confirm the declared row is still Mathlib-only; no in-module lever (upstream Mathlib reducibility only). | flag→change/show relocation; downgrading the `upstream` cause. |
+  | 295 | `tateCohomologyFunctor_map_zero_conj` | respectTransparency | Same-group mirror of line 160; **already `cause: upstream`, `needs: []`** (verified). `hTate := rfl` (line 321), `hcomp`'s `rfl` (line 314), `sq2`'s `rw [← ShortComplex.homologyMap_comp]`. | **Stays.** Same as line 160: confirm, don't chase. | same as line 160. |
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group 1 — TateGroupIso `.f 0` component bridge (line 134).** Highest yield and it reuses infrastructure the Foundations debt task `port-debt-foundations-tategroupiso-1` already landed (`tateComplexIsoOfCompatiblePair_hom` = rfl at TateGroupIso.lean:220, `tateComplex_map_comp`/`tateComplex_map_id` at 206/214). Replace `h1`'s inline simp-unfold (lines 146–149) with the API lemma; add `relabelTate_f` and `tateComplex_map_f` (`.f 0` components, proved from `CochainComplex.ConnectData.map` simp lemmas) so the calc reduces to plain `rw`. Expect flag removal or a precise `::upstream::` relocation (`ConnectData.map`/`tateComplexFunctor`).
+
+  **Group 2 — norm-submodule reflection at `B.V` (line 104).** NO tag work is needed (see the Pre-flight fact above): `tateNormToInvariants`/`normSubmodule` are already `@[implicit_reducible]` at TateCohomologyZero.lean:152–154 and their verdicts already read `verdict: tagged`; source and verdicts AGREE. **Do NOT re-add the attribute line (double-tag = build error).** The honest work is proof-local: (1) replace the `simp only [tateNormToInvariants, …]` unfold of our own def (lines 130, 132) with an rfl coe lemma at the coe spelling (add `tateNormToInvariants_apply_coe` — none exists yet); (2) restate the local hypothesis `hinj` (lines 123–128) so its carrier is `B.V` rather than `(Rep.res e B).V`, via the `φ`-iso API (`Rep.inv_hom_apply`/`Rep.hom_inv_apply`) — this is a `have` inside the proof, not a change to the lemma statement, so sigdiff stays `rule 5 OK`. Then seamcheck decides: empty `needs_ours` → remove the flag or `::upstream::` naming `Rep.res`; a CFT def remains → `::construction::` citing the (already-live) tateNormToInvariants/normSubmodule verdicts. Second priority after Group 1.
+
+  **Group 3 — already-upstream conj theorems (lines 160, 295).** Confirm, don't chase. One seamcheck run to verify both declared rows are still Mathlib-only (`tateCohomologyFunctor`/`tateComplexFunctor`/`moduleCatLeftHomologyData`, no `CFT.*` constant); leave the flags and the `upstream` annotations in place. Zero budget beyond confirmation; the only honest lever is upstream Mathlib reducibility, out of scope for this module task.
+
+  ## Procedure
+
+  1. **Read TechDebt Part I first:** §8 "Defeq & transparency" (~928–1588), §10 erw order-of-preference (~1616–1824), §13 proof golf (~1825–2105); and Part III §F40 (the policy, ~5862), §F42/§F43 (gate measurement pitfalls — relevant to deciding superset rows).
+  2. **Work group by group**, in the order above. After each group:
+     - `lake build CFT.ProfiniteCohomology.TateCohomologyZeroNat` (and any cross-module file you touched, e.g. `CFT.Foundations.TateGroupIso`, `CFT.ProfiniteCohomology.TateCohomologyZero`);
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.TateCohomologyZeroNat` and read both the hidden and declared rows; also list any undeclared row with a non-empty `needs_ours` (§F43 — the gate's "hidden ours" is a change measure, so inventory the module's own rows directly).
+  3. **Verdict files:** write one `dashboard/definitions/<Def>.json` per definition you newly tag or per new rfl API lemma you add (task `port-debt-profinitecohomology-tatecohomologyzeronat-1`). Do NOT re-tag or re-land anything on `tateNormToInvariants`/`normSubmodule` — they are already tagged and their verdicts already read `tagged`; touch those verdicts only if the module's reliance on them changes (e.g. you add the `tateNormToInvariants_apply_coe` lemma that replaces the unfold, in which case note it in the existing verdict's evidence).
+  4. **`sweep_erw.py run --files CFT/ProfiniteCohomology/TateCohomologyZeroNat.lean`** is permitted ONLY after tags/API lemmas are in place, to demote what they freed — there are 0 erw here, so this is effectively N/A; do not run it as a sweep.
+  5. **Before reporting, run the gate as the orchestrator does** (`PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh`) since the module has ours-bearing rows; a superset row is evidence of nothing — decide it by `min` or a local-irreducible compile (§F42).
+
+  ## Exit criteria
+
+  - module green (`lake build` of the module and any touched cross-module file);
+  - **GATE PASS** (orchestrator-style `cache=none`);
+  - hidden `ours` = 0 on the module;
+  - `set_option` and `erw` counts strictly lower than 4/0 **OR** every remaining site annotated with a cause the ledger can hold (lines 160, 295 already satisfy this as `upstream`; lines 104, 134 must either drop or gain a fresh `upstream`/`construction` annotation with verdicts);
+  - `change` count not higher than 0;
+  - `python3 scripts/port_gate_check.py sigdiff port/cft` on the module prints `rule 5 OK`;
+  - notes record before/after `set_option`/`erw`/`change` counts, the module's seamcheck declared/hidden rows before and after, and a per-site outcome table (one row per line 104/134/160/295: removed | relocated-upstream | relocated-construction | confirmed-upstream);
+  - a **Lessons:** block of 1–5 bullets.
+
+  ## If a session runs out of budget
+
+  Commit the green work (module + any touched file must build), leave the task status **open**, and write `notes:` capturing: which groups are done, the current per-site outcome table, the seamcheck state, and the next concrete step. In particular, note for the next worker that `tateNormToInvariants`/`normSubmodule` are ALREADY correctly tagged (TateCohomologyZero.lean:152–154) and MUST NOT be re-tagged (double-tag = build error) — do not re-diagnose this as a merge-drop. Never leave the tree red: if a cross-module edit to TateGroupIso cannot be made gate-clean, revert that edit and fall back to annotating the site, rather than leaving a broken build.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/TateCohomologyZeroNat.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 4, "erw": 0, "change": 0, "respectTransparency": 4, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-08) — done.
+  Counts: set_option core 4 → 2 (both remaining are the pre-existing `cause: upstream` conj theorems); erw 0 → 0;
+  change 0 → 0. sigdiff (`PORT_GATE_BASE=port/cft … sigdiff port/cft`) on TateCohomologyZeroNat + TateCohomologyZero: rule 5 OK.
+  Seamcheck TateCohomologyZeroNat: before hidden 9 / declared 4 (hidden_needs_ours 0); after hidden 6 / declared 2
+  (hidden_needs_ours 0). Rows that went OK: compatibleInvariantsMap_comap_norm_le (was declared),
+  compatibleInvariantsMap_norm_le, coeffInvariantsMap_norm_le (were hidden, Mathlib-only LinearMap.range/Submodule.copy).
+  Per-site outcome:
+  | line 104 compatibleInvariantsMap_comap_norm_le | removed (row now OK) |
+  | line 134 tateComplexIsoOfCompatiblePair_hom_f_zero | relocated-upstream: `…TateCohomologyZeroNat::upstream::tateComplexIsoOfCompatiblePair_hom_f_zero` (needs ConnectData.X/cochainComplex/map — the statement itself composes a `(tateComplex A).X 0` morphism with `cochainsIso₀ A`) |
+  | line 160 tateCohomologyIsoOfCompatiblePair_zero_conj | confirmed-upstream (needs_ours []) |
+  | line 295 tateCohomologyFunctor_map_zero_conj | confirmed-upstream (needs_ours []) |
+  Also recorded the pre-existing hidden `tateComplexFunctor_map_f_zero` (same X-crossing statement) as
+  `…::upstream::tateComplexFunctor_map_f_zero`. Stale `occurrences` entries for the two removed flags deleted.
+  New API lemma: `tateNormToInvariants_apply_coe` (TateCohomologyZero.lean, after the post-hoc tag block, not @[simp] to avoid
+  changing downstream simp sets); noted in the existing tateNormToInvariants verdict. No tags added (none needed).
+  Lessons:
+  - next time a proof `refine ⟨y, ?_⟩`s into `x ∈ LinearMap.range f` (or `rintro x ⟨y, rfl⟩` out of it), write
+    `LinearMap.mem_range.2 ⟨y, ?_⟩` / `obtain ⟨y, rfl⟩ := LinearMap.mem_range.1 hx` (and `Submodule.mem_comap.2`): the anonymous
+    constructor unfolds Mathlib's `LinearMap.range`/`Submodule.copy` and is a hidden seam at `.implicit`.
+  - next time a `codRestrict` wrapper is unfolded by `simp only [wrapper]`, add a `_apply_coe := rfl` lemma instead: the unfolded
+    `_proof_1` is ill-typed at `.implicit` ("Application type mismatch … expected ∀ c, norm c ∈ invariants") and blocks later `rw`s.
+  - watch for statements that compose `(tateComplex A).X n` morphisms with `cochainsIso₀`/`inhomogeneousCochains` ones: the seam is
+    in the statement (Mathlib's `ConnectData.X`), so no proof rewrite removes it — annotate `upstream` and stop.

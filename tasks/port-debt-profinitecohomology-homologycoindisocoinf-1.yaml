@@ -110,4 +110,4 @@ notes: |
     composite alone cost 238164 hb, so no proof change could remove the budget.
   - For the §8 `Subsingleton.elim` DecidableEq rewrite, read the goal-side instance name off the `convert`'s residual goal
     (here `QuotientGroup.instDecidableEqQuotientSubgroupOfDecidablePredMem N`) and name it explicitly.
-
+  harvested: port-slab-17-finalize

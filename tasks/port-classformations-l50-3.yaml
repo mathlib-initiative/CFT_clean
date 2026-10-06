@@ -69,3 +69,4 @@ notes: |
     and drops ~10 lines.
   - Next time seamcheck flags `ComplexShape.up` on a `show a + 1 = b` for `(ComplexShape.up ℕ).Rel a b`, use
     `rw [ComplexShape.up_Rel]` instead; it is an API lemma, not an unfolding.
+  harvested: port-slab-17-finalize

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.layerProjZero",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "in `seamCompactProjGen_layer_continuous`, prove the `tateProfiniteπ`-spelled `hpi` by `rw [seamCompactProjGen_apply, ← layerProjZero_apply]; exact layerProjZero_tateZeroFromInvariantsGen …` instead of the bare term",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . CFT.ClassFormations.SeamPSylowAssemblyGen -> hidden_needs_ours 0 (was 3)"
+  }
+ ],
+ "reason": "`(tateProfiniteπ A'' 0 le_rfl U).hom.toAddMonoidHom`; `layerProjZero_apply` (rfl) is its unfolding lemma. Not tagged: lives in the 2300-line TateDeltaZeroConcrete with many dependents and the API lemma suffices.",
+ "task": "port-classformations-l51-3",
+ "date": "2026-10-07"
+}

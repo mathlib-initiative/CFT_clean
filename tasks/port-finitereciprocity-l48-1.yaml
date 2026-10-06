@@ -90,3 +90,4 @@ notes: |
     (`codLinEquiv_apply`) plus one `change` through `dual` is the working route.
   - Next time, a log-driven unused-simp-arg deleter must read the argument from the message line *after* the header
     (`rest.split('\n')[1]`); an empty match silently deletes only the commas.
+  harvested: port-slab-17-finalize

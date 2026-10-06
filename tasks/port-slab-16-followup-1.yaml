@@ -65,3 +65,4 @@ notes: |
     uncaptured); `simp [Subsingleton.elim i 0]` gives a clean term.
   - Next time an `--assume <def>` what-if does not clear a row, check whether the row crosses a second definition's body
     (here `fNegMidMap` under `fNegMid`) before concluding the seam is intrinsic.
+  harvested: port-slab-17-finalize

@@ -114,3 +114,4 @@ notes: |
   - Next time a theorem's statement is itself only default-typed (two spellings of one object, e.g. `(unopFunctor V c).obj (op L)` vs `L.unop`), stop trying `rw`/`simp` without the flag: build the proof as one term (`Iso.eq_comp_inv`/`congrArg Quiver.Hom.unop`/`Category.assoc` `.trans` chains), which elaborates at default with the flag off; then record the row as RELOCATED with a root `::upstream::` annotation.
   - Next time a goal reads `F.map f = α.hom.app _ ≫ G.map f ≫ α.inv.app _`, close it with `(NatIso.naturality_2 α f).symm`: it passes the .implicit recheck where `simp` needed the flag.
   - Watch for `rw [isoExt]`-style unfolding of a Mathlib def whose body is typed at different objects than its signature (`ProjectiveResolution.isoExt` at `Ext` vs `leftDerived`): it leaves a goal that is not implicit-type-correct, and every later `simp only` "makes no progress".
+  harvested: port-slab-17-finalize

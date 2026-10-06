@@ -153,6 +153,13 @@ attribute [implicit_reducible]
   tateNormToInvariants normSubmodule normShortComplexZero tateComplexScZeroIso
   tateCohomologyZeroIso tateZeroπ
 
+/-- The value of `tateNormToInvariants A x` in `A`: the norm `N_G x`.  Consumers rewrite with this
+instead of unfolding the corestriction (whose proof field does not typecheck at the `implicit`
+transparency once unfolded). -/
+lemma tateNormToInvariants_apply_coe (A : Rep k G) (x : A.V) :
+    (tateNormToInvariants A x : A.V) = Representation.norm A.ρ x :=
+  rfl
+
 set_option backward.isDefEq.respectTransparency false in
 /-- Morphism-level unfolding of the presentation iso `tateCohomologyZeroIso`: its forward
 map is the homology map of the combined chain map `isoSc'.hom ≫ tateComplexScZeroIso.hom`,

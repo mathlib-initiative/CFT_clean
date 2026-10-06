@@ -81,3 +81,4 @@ notes: |
     (seamcheck errors `ARG <def> : (completeStandardComplex …).X n ⟶ _`).
   - Watch for seamcheck's `--assume` what-if in `--upstream superset` mode: it did not change `needs_ours`
     here; only a real tag + rebuild + `--cache none` run (~7 min for this 600-line module) was conclusive.
+  harvested: port-slab-17-finalize

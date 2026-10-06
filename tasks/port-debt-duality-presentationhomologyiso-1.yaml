@@ -120,3 +120,4 @@ notes: |
     `simp only [Iso.inv_hom_id_assoc]` "makes no progress" on a mixed-spelling goal.
   - Removing such a flag only relocates the seam (row stays FAIL, Mathlib-only): re-key the annotation to
     `<Module>::upstream::<decl>` in place and refresh `needs` from `.lake/seams.json` (`fails[].needs`).
+  harvested: port-slab-17-finalize

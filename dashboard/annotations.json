@@ -184,6 +184,92 @@
   ],
   "note": "Load-bearing set Mathlib-only (seamcheck, task port-duality-l22-1): the closing `simp only [Iso.trans_hom, Iso.symm_hom]` makes no progress without the flag: the `≪≫` composite crosses the `tateComplex.sc'` ↔ `inhomogeneousChains.sc'` object boundary, which is only definitional through Mathlib's `CochainComplex.ConnectData.cochainComplex`/`X`/`d` and `HomologicalComplex.shortComplexFunctor'`. Fix upstream: API lemmas identifying `(tateCohomologyFunctor n).obj M` with `(tateComplex M).homology n` at reducible transparency."
  },
+ "CFT.FiniteReciprocity.Explicit::backward.isDefEq.respectTransparency.types=false::deltaFourX_coboundary": {
+  "cause": "construction",
+  "needs": [
+   "CFT.TateNakayama.augElt",
+   "CFT.FiniteReciprocity.deltaFourY",
+   "CFT.FiniteReciprocity.deltaFourX"
+  ],
+  "note": "Row NOT CAPTURED (92-constant superset). The `respectTransparency false` marker breaks the proof (`rw` cannot find the `lTensor` pattern: the pinned `hV2` instances unify differently), so it carries the `.types false` core marker. The defeq steps are the pinned-`hV2` tmul identities of the `Rep ℤ` tensor diamond (BUMP.md §A.1).",
+  "task": "port-finitereciprocity-l47-1",
+  "date": "2026-10-06"
+ },
+ "CFT.FiniteReciprocity.Explicit::backward.isDefEq.respectTransparency.types=false::deltaOne_augElt": {
+  "cause": "construction",
+  "needs": [
+   "CFT.FiniteReciprocity.h1CycleSingle",
+   "CFT.FiniteReciprocity.singleOneCycle"
+  ],
+  "note": "Marker inherited from port-source (load-bearing: removing it fails with a type mismatch). Row NOT CAPTURED (whnf timeout, 217-constant superset); both definitions are subtype literals whose interface is their `_coe` simp lemma (verdicts api-lemma).",
+  "task": "port-finitereciprocity-l47-1",
+  "date": "2026-10-06"
+ },
+ "CFT.FiniteReciprocity.Explicit::backward.isDefEq.respectTransparency.types=false::rightColumn_inv_eq": {
+  "cause": "construction",
+  "needs": [
+   "CFT.FiniteReciprocity.deltaFourSource",
+   "CFT.FiniteReciprocity.deltaThreeTarget"
+  ],
+  "note": "Row NOT CAPTURED: the strict check hits the 400000-heartbeat limit at isDefEq, so `needs` is the unminimised superset of the default-transparency replay (69 constants); the two CFT value definitions are the source classes of δ₄/δ₃ whose interface is their equation lemma (verdicts api-lemma). The `respectTransparency false` marker breaks the proof (`rw` fails to find `-?f ?a` at the `invTop` step, the instance path changes), so the theorem carries the `.types false` core marker instead. Removing it needs the δ₃/δ₄ chase restated over the equation lemmas, beyond this port.",
+  "task": "port-finitereciprocity-l47-1",
+  "date": "2026-10-06"
+ },
+ "CFT.FiniteReciprocity.Explicit::backward.isDefEq.respectTransparency=false::augCup_eq": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.tateCup"
+  ],
+  "note": "`tateCup` is `Exists.choose` of the uniqueness theorem (verdict difficult, dashboard/definitions/CFT.Cup.tateCup.json); the row is NOT CAPTURED (130-constant superset), the only ours constant left after tagging augCup/deltaOne/sTwo/sThree is tateCup.",
+  "task": "port-finitereciprocity-l47-1",
+  "date": "2026-10-06"
+ },
+ "CFT.FiniteReciprocity.Explicit::backward.isDefEq.respectTransparency=false::deltaFourZ_isInvariant": {
+  "cause": "construction",
+  "needs": [
+   "CFT.TateNakayama.augElt"
+  ],
+  "note": "Row NOT CAPTURED (77-constant superset); `augElt` is `Classical.choose` (not a wrapper), interface `augElt_ι`. The defeq steps are the pinned-`hV2` tmul identities of the `Rep ℤ` `Module ℤ` tensor diamond (BUMP.md §A.1), not an unfolding of augElt itself as far as can be told without a minimised set.",
+  "task": "port-finitereciprocity-l47-1",
+  "date": "2026-10-06"
+ },
+ "CFT.FiniteReciprocity.Explicit::backward.isDefEq.respectTransparency=false::deltaFour_columnSum": {
+  "cause": "construction",
+  "needs": [
+   "CFT.FiniteReciprocity.augCocycle"
+  ],
+  "note": "The `deltaFourSource` seam was removed (`rw [deltaFourSource]`); the remaining one is the cocycle-level transport `hR`/`change … = (-n) • augElt (σ 0)` through `cochainsIso₁`, which reads the smul of the cocycle `augCocycle` pointwise; `augCocycle_apply` is stated with the FunLike coercion and does not match the Subtype coercion `cochainsIso₁` produces.",
+  "task": "port-finitereciprocity-l47-1",
+  "date": "2026-10-06"
+ },
+ "CFT.FiniteReciprocity.Explicit::backward.isDefEq.respectTransparency=false::deltaIso_hom_eq_tateδ_qSES": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.hTwoZIsoHOneQModZ"
+  ],
+  "note": "The proof now rewrites with the API lemma `hTwoZIsoHOneQModZ_inv` (verdict api-lemma) instead of the source's `show … from rfl`; the checker still lists the definition. The residual unfolding was not located further; candidates are the closing `exact key2`, which matches the goal only up to the `(1:ℤ)+1 = 2` degree `eqToHom` and the `qSES.X₁ = Zrep` relabel.",
+  "task": "port-finitereciprocity-l47-1",
+  "date": "2026-10-06"
+ },
+ "CFT.FiniteReciprocity.Explicit::backward.isDefEq.respectTransparency=false::deltaTwo_columnSum": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.negSeamPullbackH0",
+   "CFT.Foundations.negSeamBottomMap"
+  ],
+  "note": "Row NOT CAPTURED: the strict check times out at whnf (400000 heartbeats), `needs` is the unminimised superset (164 constants). negSeamBottomMap has verdict api-lemma; its `_apply` lemma is already used by `negSeamBottomMap_eq_of_data`, which this proof applies.",
+  "task": "port-finitereciprocity-l47-1",
+  "date": "2026-10-06"
+ },
+ "CFT.FiniteReciprocity.Explicit::backward.isDefEq.respectTransparency=false::nu_pairing_identity": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.tateCup"
+  ],
+  "note": "Same as augCup_eq: after tagging the wrappers the only ours constant is `CFT.Cup.tateCup` (Exists.choose, verdict difficult); row NOT CAPTURED (108-constant superset).",
+  "task": "port-finitereciprocity-l47-1",
+  "date": "2026-10-06"
+ },
  "CFT.Foundations.ChangeCompat::upstream::conj_res": {
   "cause": "upstream",
   "needs": [

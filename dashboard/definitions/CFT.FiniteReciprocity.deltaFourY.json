@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.FiniteReciprocity.deltaFourY",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Interface: the equation lemma (`rw [deltaFourY]`)",
+   "outcome": "only named by deltaFourX_coboundary, NOT CAPTURED (92-constant unminimised superset)",
+   "evidence": "seamcheck .lake/seams4.json"
+  }
+ ],
+ "reason": "A sum of pinned-instance tmuls, not a wrapper; the row's defeq steps are the `Rep ℤ` tensor-diamond identities (BUMP.md §A.1).",
+ "task": "port-finitereciprocity-l47-1",
+ "date": "2026-10-06"
+}

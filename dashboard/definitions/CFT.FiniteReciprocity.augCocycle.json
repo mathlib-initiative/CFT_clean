@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.FiniteReciprocity.augCocycle",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Repoint `augCocycle_eq_augIdealCocycle` to `cocycles₁_ext` + the existing rfl lemma `augCocycle_apply` instead of `Subtype.ext; funext; change`",
+   "outcome": "seam removed there; still named by deltaFour_columnSum (declared: the `cochainsIso₁` transport yields the Subtype coercion, which `augCocycle_apply` (FunLike coercion) does not match)",
+   "evidence": "seamcheck .lake/seams2.json vs .lake/seams4.json"
+  }
+ ],
+ "reason": "Not a wrapper (a subtype literal carrying the cocycle proof); `augCocycle_apply` is the interface.",
+ "task": "port-finitereciprocity-l47-1",
+ "date": "2026-10-06"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.FiniteReciprocity.augCup",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]`: `CFT.Cup.tateCup splitAugIdeal Zrep splitAugIdeal (ρ_ _).hom (-1) 2` — an application of tateCup",
+   "outcome": "seam removed (or never load-bearing after the composite's parts were tagged); dependents green",
+   "evidence": "seamcheck .lake/seams.json (port-source text, wrappers untagged) vs .lake/seams2.json (after the tag): the definition left every row's needs_ours; full module build green and warning-free"
+  }
+ ],
+ "reason": "transparent wrapper: `CFT.Cup.tateCup splitAugIdeal Zrep splitAugIdeal (ρ_ _).hom (-1) 2` — an application of tateCup",
+ "task": "port-finitereciprocity-l47-1",
+ "date": "2026-10-06"
+}

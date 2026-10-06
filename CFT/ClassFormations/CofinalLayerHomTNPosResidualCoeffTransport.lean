@@ -247,6 +247,7 @@ lemma homReducedN_triv (A : Rep ℤ G) (U : OpenNormalSubgroup G)
   exact a.2 ⟨g, hg⟩
 
 omit [CompactSpace G] [TotallyDisconnectedSpace G] in
+set_option backward.isDefEq.respectTransparency false in
 /-- **Route-2 morphism form of `homReducedCoeffMap_eq`.**  The honest reduced
 coefficient morphism `homReducedCoeffMap` (which itself carries only `hfixA`)
 equals the abstract `res q̄`/internal-hom coefficient morphism `resIhomIso q̄ …`

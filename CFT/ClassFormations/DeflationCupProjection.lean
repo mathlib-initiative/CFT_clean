@@ -122,6 +122,7 @@ exact analogy with `CFT.Cup.TateCorProjAt`.  The slot orientation (inflation on
 the first slot, deflation on the second) matches the finite-heart consumer
 `CFT.ClassFormations.nakayamaPairing_inf_eq`
 (`nakayamaPairing = tateCup Hom(A,C) A C (evalPairing) i (2-i)`). -/
+@[implicit_reducible]
 def DeflCupAt (π : Γ' →* Γ) (hπ : Function.Surjective π)
     (p q : ℤ) (hp : 2 ≤ p) (hq : q ≤ 0) (hpq : 2 ≤ p + q) : Prop :=
   ∀ (X Y Z : Rep ℤ Γ) (φ : X ⊗ Y ⟶ Z)
@@ -141,14 +142,15 @@ Restricting the trivial `Γ`-module `ℤ` along the kernel-quotient iso
 `ℤ`.  Both sides are `Rep.trivial ℤ · ℤ`, so the underlying `ℤ`-linear map is the
 identity and equivariance is the pointwise identity of two trivial actions.  This
 is the compatible-coefficient half needed to relabel `β ∈ Ĥ²(Γ, ℤ)` to
-`β_i ∈ Ĥ²(Γ' ⧸ ker π, ℤ)` for feeding `infl_cup`. -/
+`β_i ∈ Ĥ²(Γ' ⧸ ker π, ℤ)` for feeding `infl_cup`.  It is the inverse of
+`CFT.FiniteReciprocity.zrepCompatIso` at `kerQuotEquiv π hπ` (an implicit-reducible
+relabel). -/
 -- blueprint.tex rem:finrec-inflation-lean ((ℤ) relabel across kerQuotEquiv)
+@[implicit_reducible]
 noncomputable def zrepResKerIso (π : Γ' →* Γ) (hπ : Function.Surjective π) :
     Rep.res (kerQuotEquiv π hπ).toMonoidHom (Zrep (G := Γ))
       ≅ (Zrep (G := Γ' ⧸ π.ker)) :=
-  Rep.mkIso (Representation.Equiv.mk (LinearEquiv.refl ℤ ℤ) (fun g => by
-    refine QuotientGroup.induction_on g fun a => ?_
-    rfl))
+  (zrepCompatIso (kerQuotEquiv π hπ)).symm
 
 omit [Finite Γ'] [Finite Γ] in
 /-- **Underlying map of `zrepResKerIso`**: the identity of `ℤ` (`LinearEquiv.refl`).  The
@@ -465,11 +467,9 @@ theorem inflCupSurj_cupBridge (π : Γ' →* Γ) (hπ : Function.Surjective π)
   set φA := resFixedTrivIso π e (kerQuotEquiv_mk π hπ) Z with hφA_def
   -- `deflCoeffIso` in compatible-pair form (proof irrelevance on the `he` field).
   have hdc : ∀ n, deflCoeffIso π hπ Z n
-      = Foundations.tateCohomologyIsoOfCompatiblePair e φA n := fun _ => rfl
+      = Foundations.tateCohomologyIsoOfCompatiblePair e φA n := deflCoeffIso_eq π hπ Z
   -- The ℤ-slot relabel `zrepResKerIso` is the `zrepCompatIso` identity relabel.
-  have hzz : (zrepResKerIso π hπ).hom = (zrepCompatIso e).symm.hom := by
-    apply Rep.hom_ext
-    rfl
+  have hzz : (zrepResKerIso π hπ).hom = (zrepCompatIso e).symm.hom := rfl
   -- `hφ`: the trivial-pairing square feeding `tateCup_compatiblePair`.
   have hφ : CFT.Cup.cupCoeff e.toMonoidHom Z (Zrep (G := Γ))
         ((Rep.res π Z).quotientToInvariants π.ker) (Zrep (G := Γ' ⧸ π.ker))
@@ -769,6 +769,7 @@ private theorem d_const_invariant_eq_zero {G : Type} [Group G] (A : Rep ℤ G)
     x.2 (g 0), Pi.zero_apply (M := fun _ => A), Fin.sum_univ_succ, Fin.sum_univ_zero,
     add_zero, Fin.val_zero, zero_add, pow_one, neg_one_smul, add_neg_cancel]
 
+set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex eq:finrec-infl-cup — generic-module, generic-degree deflation–cup projection,
 -- native `(0, n)` slot
 /-- **`inflCupProj_gen` — the deflation–cup projection identity at the native

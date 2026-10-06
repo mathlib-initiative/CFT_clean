@@ -209,6 +209,16 @@ noncomputable def charModuleTateZMap (e : G₁ ≃* G₂) (n : ℤ) :
       ModuleCat.of ℤ (CharacterModule (tateCohomology (Zrep (G := G₂)) n)) :=
   ModuleCat.ofHom (CharacterModule.dual (tateZDualGroupIso e n).hom.hom)
 
+omit [DecidableEq G₁] [DecidableEq G₂] in
+/-- Value of `charModuleTateZMap`: the dual relabel precomposes a character of `Ĥⁿ(G₁,ℤ)` with
+the relabel iso `Ĥⁿ(G₂,ℤ) ≅ Ĥⁿ(G₁,ℤ)`.  The interface consumers rewrite with instead of
+unfolding `charModuleTateZMap`. -/
+lemma charModuleTateZMap_hom_apply (e : G₁ ≃* G₂) (n : ℤ)
+    (χ : CharacterModule (tateCohomology (Zrep (G := G₁)) n))
+    (β : tateCohomology (Zrep (G := G₂)) n) :
+    (charModuleTateZMap e n).hom χ β = χ ((tateZDualGroupIso e n).hom.hom β) :=
+  rfl
+
 /-- The degree-`2` Tate–group comparison iso on trivial `ℤ`-coefficients, as a
 `ℤ`-linear equivalence `Ĥ²(K, ℤ) ≃ₗ H²(K, ℤ)` (local copy of the `compZ` used in
 `Naturality.lean`). -/

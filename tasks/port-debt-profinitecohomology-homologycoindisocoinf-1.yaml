@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-homologycoindisocoinf-1
 title: 'Debt reduction: CFT/ProfiniteCohomology/HomologyCoindIsoCoinf.lean — 5 set_option, 0 erw: cheaper coindCoinvIso_hom
   + DecidableEq-unify the square, annotate the rest'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The landed module carries 5 scoped core set_option sites (2 maxRecDepth 8000, 2 maxHeartbeats 400000/800000, 1 backward.isDefEq.respectTransparency=false)
@@ -81,3 +81,33 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 5, "erw": 0, "change": 0, "heartbeats_or_recdepth": 4, "respectTransparency": 1}.
+
+  Session 1 (2026-10-06) — DONE. Counts before → after: set_option core 5 → 3 (maxRecDepth 2 → 0,
+  maxHeartbeats 2 → 2, respectTransparency 1 → 1); erw 0 → 0; change 0 → 0; `convert` 1 → 0.
+  seamcheck before/after: 5 checked, 1 FAIL declared (coindCoinvIso_coinflation_shapiro_compat,
+  needs_ours = []), hidden 0 / hidden ours 0. `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh`:
+  GATE PASS. sigdiff port/cft: rule 5 OK.
+
+  Per-site outcome:
+  | Site | Decl | Outcome |
+  |---|---|---|
+  | maxRecDepth 8000 | indIso_coinflation_corLayer_compat_invForm | REMOVED (default suffices; module rebuilt green) |
+  | maxHeartbeats 400000 | coindCoinvIso_hom | KEPT + annotated upstream (326146 hb; the statement alone costs >200000: the first composite `(quotientToCoinvariantsFunctor k N).map _ ≫ (quotientToCoinvariantsIndCorLayerIso B N K).hom` measures 238164 hb because Mathlib's `quotientToCoinvariantsFunctor.obj` has no `_obj` lemma; the `simp only [coindCoinvIso, Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom]` replacement left unsolved goals). seamcheck row: OK |
+  | maxHeartbeats 800000 | coindCoinvIso_coinflation_shapiro_compat | KEPT + annotated upstream (482790 hb; 482714 after the convert→exact change, so the convert was not the cost) |
+  | maxRecDepth 8000 | coindCoinvIso_coinflation_shapiro_compat | REMOVED (default suffices) |
+  | respectTransparency=false | coindCoinvIso_coinflation_shapiro_compat | KEPT, annotation refreshed (still upstream): without it the first `groupHomology.map_id_comp` rewrite fails, `(Rep.quotientToCoinvariantsFunctor k N).obj (Rep.ind …)` vs `quotientToCoinvariants (Rep.ind …)` |
+
+  Group 2: the tail `convert h using 6` is now `rw [show (QuotientGroup.instDecidableEqQuotientSubgroupOfDecidablePredMem N :
+  DecidableEq (Q ⧸ N)) = fun a b => Classical.propDecidable (a = b) from Subsingleton.elim _ _]; exact h`. The instance is
+  the goal-side one (Mathlib's QuotientGroup decidable-eq on `Q ⧸ N` from `DecidablePred (· ∈ N)` under open Classical),
+  not `‹_›` as the task suggested; the eta-expanded spelling `fun a b => inst N a b` also works.
+
+  Lessons:
+  - Next time, re-test every `maxRecDepth` bump by deleting it and rebuilding before annotating it as structural: both
+    8000 sites here were dead weight (the task's "almost certainly stay" guess was wrong); one `lake build <Module>` (45 s) decided both.
+  - Next time a statement-only lemma (`… := by rfl`) needs `maxHeartbeats`, measure the statement elaboration alone
+    (`#count_heartbeats in noncomputable def t := <one composite of the RHS>`) before rewriting the proof: here the RHS
+    composite alone cost 238164 hb, so no proof change could remove the budget.
+  - For the §8 `Subsingleton.elim` DecidableEq rewrite, read the goal-side instance name off the `convert`'s residual goal
+    (here `QuotientGroup.instDecidableEqQuotientSubgroupOfDecidablePredMem N`) and name it explicitly.
+

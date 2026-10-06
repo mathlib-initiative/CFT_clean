@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l51-2
 title: "Port 6 ClassFormations module(s), import level 51, slab 18: DeflationCupProjectionNegOne, DeflationCupProjectionNegSucc, DeflationSurjNegCochain, GenuineCoeffDescent, ReciprocityDomainBridge, ReciprocityInflGamma"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l01-1, port-classformations-l01-2, port-classformations-l09-1, port-classformations-l45-3, port-classformations-l47-3, port-classformations-l50-2, port-finitereciprocity-l49-1, port-profinitecup-l23-1, port-profinitecup-l24-1]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
@@ -60,3 +60,57 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+  Completed 2026-10-06 (worktree_000514): all six modules ported, green, GATE PASS (hidden ours 0, declared ours 12 in round 1;
+  8 after review round 1, see below).
+  Retired names: `fixedRep X U` -> `Rep.quotientToInvariants X U` (incl. `CFT.ProfiniteCohomology.fixedRep`, `open ... (fixedRep)` lines dropped);
+  `Foundations.tateCohomology` -> `tateCohomology`; `CFT.Foundations.map_hom_congr hf φ ψ h n` -> `groupCohomology.map_congr (ψ := …) hf h n`.
+  File-level `attribute [local instance] Fintype.ofFinite` -> named private local instances in the three Deflation files (dead in the other three);
+  every `attribute [local instance 100000] Rep.hV2` deleted (dead, §C17) except the `Submodule.module` half in DeflationSurjNegCochain, kept as a
+  section-local named instance `instSubmoduleModuleDSNC` (the statement's `Submodule.Quotient.mk z` needs it).
+  Tagged `@[implicit_reducible]` (transparent wrappers): reciprocityDelta, reciprocityQuotientEquiv (ReciprocityInflationBridge),
+  cohH0FixedIsoInvariants (ReciprocityLayerData), recDomainTransport, negOneKerCompatIso, deflationTermNegLift, reciprocityLayerCoeffHomInv.
+  New API lemmas: layerQuotientInvariantsLinearEquiv_symm_coe, layerQuotientInvariantsIso_{inv_hom,hom_hom}_coe (ReciprocityLayerTransport),
+  reciprocityCocycleLayer_eq, tateSurjInflation_eqToHom_apply (FiniteNakayamaTatePontryaginNat; four other files still carry a local `infEq` copy).
+  Three port-source `respectTransparency.types false` markers freed by the reciprocityDelta tag and removed; the one on the def
+  negOneKerCompatIso was dropped in review round 1 (its body now passes `kerQuotEquiv_mk` instead of an inline simp proof).
+  Review round 1 (2026-10-06): four declared seams removed with existing API lemmas, markers + annotations deleted:
+  tateSurjDeflation_tateNegClass_fiberwise_relabel (`tateSurjDeflation_eq_deflation_comp_deflCoeffIso_inv` + `deflCoeffIso_eq`),
+  tateSurjDeflation_negOne_eq (same + `negOneKerCompatIso` body fix — without that fix seamcheck reported it HIDDEN on kerQuotEquiv,
+  `negOneKerCompatIso._proof_3 : ∀ x, π x = π x ≠ ∀ x, kerQuotEquiv π hπ ↑x = π x`, although it compiled with no marker),
+  tateSurjDeflation_negOne_tateNegOneClass (`resFixedTrivIso_hom_hom_apply` + `normToInvariants_coe`), cohH0FixedIsoInvariants_inv_H0Iso_coe
+  (`fixedInvariantsEquiv_symm_apply_coe_coe`). `have … := rfl` ladders in ReciprocityDomainBridge replaced by `simp only [<tagged def>, …]`.
+  reciprocityLayer_isFundamental: the thrice-repeated generator transport extracted as private `zmultiples_map_eq_top_of_surjective`.
+  tateCohomologyIsoOfCompatiblePair_negOne_tateNegOneClass: round 1 had widened port-source's `.types false` to a full
+  `respectTransparency false` with no reason; the `.types false` form compiles and is declared to seamcheck, so it is restored
+  (annotation rekeyed to `respectTransparency.types=false`; needs compatibleNormKerMap, api-lemma verdict cited).
+  Declared ours seams left (8; verdicts pre-existing): Cup.pull (×4), compatibleNormKerMap, tateSurjInflation/tateCup (×2),
+  EquivariantValueFun, IsClassModule. One `erw` kept (hom_eqToHom_res_apply in reciprocityLayerCohMap_section; rw fails; annotation
+  `needs` now lists the Mathlib spellings Rep.res / MonoidHom.comp / MonoidHom.id / eqToHom).
+  Review round 2 (2026-10-06): the three remaining declared seams whose definitions carry api-lemma verdicts were re-tried with
+  those lemmas; all three markers and annotations deleted, seamcheck needs_ours = [] for each (remaining unfolding Mathlib-only):
+  isClassModule_of_mulEquiv (`rw [isClassModule_iff] at h ⊢`; what is left is Rep.res / MulEquiv.subgroupMap / tateComplexFunctor
+  object equality `hobj := rfl`, Mathlib-convention), tateCohomologyIsoOfCompatiblePair_negSucc_inv_tateNegClass
+  (`mem_equivariantValueFun` + `EquivariantValueFun.apply_smul`; `hψ` via `IntertwiningMap.toLinearMap_apply` +
+  `Rep.hom_comp_toLinearMap` + `resSymmResHom_hom_toLinearMap` + `Rep.resMap_hom_toLinearMap`; `hequiv` extracted as private
+  `relabel_mem_equivariantValueFun`, `hrelabel` left inline — depends on local ψ/hψ, no second consumer), and
+  tateCohomologyIsoOfCompatiblePair_negOne_tateNegOneClass (terminal `rfl` -> `ModuleCat.ofHom_apply, Submodule.mapQ_apply` +
+  `Subtype.ext (compatibleNormKerMap_coe …)`; the port-source `.types false` marker is no longer needed). Declared ours left (5):
+  Cup.pull (×3: Psi_pull, Phi_pull, pull_tateNegCupCochain; plus deflCupProj_negOne_cochain), tateSurjInflation/tateCup (×2).
+  Lessons:
+  - Next time a declared seam's `needs` names a def with an api-lemma verdict, read that verdict's `fix` field and apply exactly
+    that idiom (`rw [d_iff] at h ⊢`, `apply_smul`/`mem_…` instead of `x.2 g`/`intro`, `_hom_toLinearMap` instead of terminal `rfl`)
+    before writing the annotation: in this task all seven such seams (four in round 1, three in round 2) disappeared that way, each
+    in 1-3 builds; a terminal `rfl` closing through `ModuleCat.ofHom (mapQ f)` is undone by `ModuleCat.ofHom_apply` (not
+    `ModuleCat.hom_ofHom`: after `← ModuleCat.comp_apply` the head is `ConcreteCategory.hom`) + `Submodule.mapQ_apply`.
+    Also watch for defs passing an inline `by simp only [d, …]` proof where the API lemma (`kerQuotEquiv_mk`) exists: the aux proof
+    gets the unfolded type, so every comparison with a lemma-built twin is a seam on `d`. Compiling without the marker is not enough;
+    re-run seamcheck.
+  - Next time a port-source docstring is followed by a `-- blueprint` line comment, put `omit … in` / `set_option … in` above the docstring:
+    inserting it just above `theorem` puts a command between docstring and declaration (parse error). Script the insertion by walking up past
+    `--` lines and the `/-- … -/` block.
+  - Next time a `.types false` marker's comment names a subgroup/equiv alias seam (`reciprocityDelta U K ≡ K.map …`), tag the alias first and
+    re-test the markers: here one tag freed three markers and cleared seams in six theorems.
+  - Next time an existing `_coe` simp lemma is reported "unused" inside `simp only [...] at h ⊢`, try `rw [lemma]` after the simp: the
+    coercion only appears in its rewritable form after the other simp lemmas fire (recDomain_fwd_mem).
+  - Watch for the same local `have infEq` (eqToHom-vs-`tateSurjInflation` cast commutation) in other ported `deflCup*`/cup files: it is now
+    `tateSurjInflation_eqToHom_apply`; repoint instead of copying.

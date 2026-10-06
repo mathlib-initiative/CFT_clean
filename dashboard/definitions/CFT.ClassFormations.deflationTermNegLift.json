@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.deflationTermNegLift",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] deflationTermNegLift` after the def in CFT/ClassFormations/DeflationSurjNegCochain.lean; re-run seamcheck",
+   "outcome": "removed from the load-bearing sets of deflationTermNegLift_mem_cycles and deflation_tateNeg_desc_plain (their remaining needs are Mathlib-only: HomologicalComplex.shortComplexFunctor, tateCohomologyFunctor, …)",
+   "evidence": "seamcheck before/after on the slab modules (.lake/seams.json, two runs): the definition no longer appears in any `needs`; `lake build` of the six slab modules and of the importers ReciprocityLayerProj / FiniteLayerHomTN stays green."
+  }
+ ],
+ "reason": "Transparent wrapper: the five-factor composite `restrictionXIso.inv ≫ tateNegTermHom ≫ deflationChainsTerm ≫ tateNegTermInv ≫ restrictionXIso.hom` of known term maps.",
+ "task": "port-classformations-l51-2",
+ "date": "2026-10-06"
+}

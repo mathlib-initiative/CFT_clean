@@ -1819,6 +1819,7 @@ noncomputable def layerInfResSESaX1CohMap {V V' : LayerInfResIndexCat U}
     (layerInfResLeftIso (A := A) (V := (V'.obj.unop : Subgroup G)) (U := (U : Subgroup G))
       V'.property (n + 1)).inv
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Identity law for the SES-(a) first-term cohomology transition map (both
 left isos coincide, `Iso.hom_inv_id`). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29)
@@ -1826,13 +1827,9 @@ theorem layerInfResSESaX1CohMap_refl {V : LayerInfResIndexCat U} :
     layerInfResSESaX1CohMap A n U (le_refl (V.obj.unop : Subgroup G)) = 𝟙 _ := by
   have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   have : (U : Subgroup G).Normal := U.isNormal'
-  -- `Iso.hom_inv_id` of the named left iso, applied as a term: the endpoint `𝟙` is the iso's own
-  -- domain, so no `simp` rewrite has to match the `(invSESa _ _).X₁` spelling of the object. The
-  -- terminal ascription to that spelling unfolds Mathlib's `Rep.quotientToInvariantsFunctor`
-  -- (upstream seam, annotated).
-  exact (layerInfResLeftIso (A := A) (V := (V.obj.unop : Subgroup G)) (U := (U : Subgroup G))
-    V.property (n + 1)).hom_inv_id
+  simp only [layerInfResSESaX1CohMap, Iso.hom_inv_id]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Composition law for the SES-(a) first-term cohomology transition map
 (transitivity for `W ≤ V' ≤ V`; the middle left iso cancels, `Iso.inv_hom_id`). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29)
@@ -1845,17 +1842,7 @@ theorem layerInfResSESaX1CohMap_comp {V V' W : LayerInfResIndexCat U}
   have : (V'.obj.unop : Subgroup G).Normal := V'.obj.unop.isNormal'
   have : (W.obj.unop : Subgroup G).Normal := W.obj.unop.isNormal'
   have : (U : Subgroup G).Normal := U.isNormal'
-  -- The middle left iso cancels (`Iso.inv_hom_id_assoc`), stated on the left isos' own objects
-  -- so no rewrite has to match the `(invSESa _ _).X₁` / `Rep.quotientToInvariants` spellings; only
-  -- the terminal ascription crosses them (Mathlib's `Rep.quotientToInvariantsFunctor`, annotated).
-  let eV := layerInfResLeftIso (A := A) (V := (V.obj.unop : Subgroup G))
-    (U := (U : Subgroup G)) V.property (n + 1)
-  let eV' := layerInfResLeftIso (A := A) (V := (V'.obj.unop : Subgroup G))
-    (U := (U : Subgroup G)) V'.property (n + 1)
-  let eW := layerInfResLeftIso (A := A) (V := (W.obj.unop : Subgroup G))
-    (U := (U : Subgroup G)) W.property (n + 1)
-  exact ((Category.assoc eV.hom eV'.inv (eV'.hom ≫ eW.inv)).trans
-    (eV.hom ≫= eV'.inv_hom_id_assoc eW.inv) :)
+  simp only [layerInfResSESaX1CohMap, Category.assoc, Iso.inv_hom_id_assoc]
 
 /-- The **SES-(a) first-term cohomology functor**
 `V ↦ Hⁿ⁺¹((G/V)/(U/V), (A^V)^{U/V})` of the finite-layer abstract
@@ -2454,6 +2441,10 @@ new hypotheses on `A`.  The finite error term relating this to the honest
 `layerInfResDiagram (shiftUp A) m U` inflation leg is handled by sibling `-1-3`
 (the `δ_{G/V}` leg here stays over `A^V` and introduces no such error). -/
 
+-- Flag needed for elaboration: without it `rw [Category.assoc]` below fails
+-- ("did not find pattern `(?f ≫ ?g) ≫ ?h`": the hom-type objects `layerInfResSESaX1CohObj`
+-- vs `groupCohomology` only match after unfolding).
+set_option backward.isDefEq.respectTransparency false in
 /-- **Natural iso `R₁ ≅ layerInfResLeft (n+1)`.** The SES-(a) first-term
 cohomology functor `layerInfResSESaX1Coh A n U`
 (`V ↦ Hⁿ⁺¹((G/V)/(U/V), (A^V)^{U/V})`) is identified with the constant left
@@ -2480,10 +2471,8 @@ noncomputable def layerInfResSESaX1CohLeftIso :
       have h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G) :=
         fun _ hx => (leOfHom ((layerInfResIndex U).ι.map φ).unop) hx
       change layerInfResSESaX1CohMap A n U h ≫ _ = _ ≫ 𝟙 _
-      -- Iso cancellation as a term (`rw [Category.assoc]` would have to match the
-      -- `layerInfResSESaX1CohObj` and `groupCohomology` spellings of the objects).
-      exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) (Iso.inv_hom_id _)).trans
-        ((Category.comp_id _).trans (Category.comp_id _).symm)))
+      rw [Category.comp_id, layerInfResSESaX1CohMap, Category.assoc]
+      exact congrArg (fun m => _ ≫ m) (Iso.inv_hom_id _) |>.trans (Category.comp_id _))
 
 /-- **The inflation leg `R₁ ⟶ layerInfResMid (n+1)`** of the colimit-level
 inflation-compatibility square: the natural iso `layerInfResSESaX1CohLeftIso`

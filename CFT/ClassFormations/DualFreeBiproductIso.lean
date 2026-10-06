@@ -54,7 +54,7 @@ Faithful to `blueprint.tex cf:tate-les-lc-surj` (free-part contribution).  No ne
 -/
 
 open CategoryTheory CategoryTheory.Limits Rep
-open CFT.ProfiniteCohomology (IsFixedBy IsDiscrete stabSubgroup)
+open CFT.ProfiniteCohomology (IsFixedBy IsDiscrete stabSubgroup coe_stabSubgroup mem_stabSubgroup)
 
 namespace CFT.ClassFormations
 
@@ -120,7 +120,7 @@ theorem exists_open_le_stabSubgroup (A : Rep ℤ G) (hA : IsDiscrete A) (t : Fin
   | @insert a s _ ih =>
       obtain ⟨V, hVo, hVle⟩ := ih
       refine ⟨stabSubgroup A a ⊓ V, ?_, ?_⟩
-      · rw [Subgroup.coe_inf]
+      · rw [Subgroup.coe_inf, coe_stabSubgroup]
         exact (hA a).inter hVo
       · intro x hx
         rcases Finset.mem_insert.mp hx with rfl | hxs
@@ -159,6 +159,7 @@ theorem isDiscrete_ihom (hF : IsDiscrete F) (hC : IsDiscrete C) [Module.Finite �
   suffices h : ∃ V : Subgroup G, IsOpen (V : Set G) ∧
       V ≤ stabSubgroup ((Rep.ihom F).obj C) x by
     obtain ⟨V, hVo, hVle⟩ := h
+    rw [← coe_stabSubgroup]
     exact Subgroup.isOpen_mono hVle hVo
   obtain ⟨V₁, hV₁o, hV₁⟩ := exists_open_le_stabSubgroup F hF s
   obtain ⟨V₂, hV₂o, hV₂⟩ :=
@@ -169,16 +170,19 @@ theorem isDiscrete_ihom (hF : IsDiscrete F) (hC : IsDiscrete C) [Module.Finite �
     obtain ⟨hg₁, hg₂⟩ := Subgroup.mem_inf.mp hg
     -- goal: ((Rep.ihom F).obj C).ρ g x = x
     change ((Rep.ihom F).obj C).ρ g x = x
+    -- `erw`: `Rep.ihom_obj_ρ_apply` states its LHS with the coercion at
+    -- `Representation k G (A →ₗ[k] B)`, the goal's `.ρ g` coerces at the `Rep` carrier
+    -- (`rw` reports "did not find an occurrence"); `simp only` misses the same way.
     erw [Rep.ihom_obj_ρ_apply]
     refine LinearMap.ext_on hs fun e he => ?_
-    have hFe : F.ρ g e = e := hV₁ e he hg₁
+    have hFe : F.ρ g e = e := mem_stabSubgroup.mp (hV₁ e he hg₁)
     have hFe' : F.ρ g⁻¹ e = e := by
       have h2 := congrArg (F.ρ g⁻¹) hFe
       rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
         Module.End.one_apply] at h2
       exact h2.symm
     have hCe : C.ρ g (φ e) = φ e :=
-      hV₂ (φ e) (Finset.mem_image_of_mem _ he) hg₂
+      mem_stabSubgroup.mp (hV₂ (φ e) (Finset.mem_image_of_mem _ he) hg₂)
     change C.ρ g (φ (F.ρ g⁻¹ e)) = φ e
     rw [hFe', hCe]
 

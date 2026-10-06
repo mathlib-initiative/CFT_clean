@@ -198,6 +198,15 @@ noncomputable def resFixedTrivIso {k : Type} [CommRing k] {H H' : Type}
     change A.ρ (e (QuotientGroup.mk γ')) a = (Rep.res π A).ρ γ' a
     rw [he, Rep.res_obj_ρ, MonoidHom.comp_apply]
 
+/-- **Underlying-vector action of `resFixedTrivIso` (forward).**  The forward map of the
+trivial-kernel descent is the identity on vectors, codomain-restricted to the invariants.
+The API consumers use instead of unfolding `resFixedTrivIso`. -/
+lemma resFixedTrivIso_hom_hom_apply {k : Type} {H H' : Type}
+    [Group H] [Group H'] [CommRing k] (π : H' →* H) (e : (H' ⧸ π.ker) ≃* H)
+    (he : ∀ x : H', e (QuotientGroup.mk x) = π x) (A : Rep k H)
+    (a : (Rep.res e.toMonoidHom A).V) :
+    ((resFixedTrivIso π e he A).hom.hom a).1 = a := rfl
+
 /-- **Underlying-vector action of `resFixedTrivIso` (inverse).**  The inverse of the
 trivial-kernel descent is the identity on vectors (`invFun = .1`). -/
 lemma resFixedTrivIso_inv_hom_apply {k : Type} {H H' : Type}
@@ -378,12 +387,7 @@ theorem nakayamaTatePontryaginEquiv_apply {G : Type} [Group G] [Finite G]
             ((eqToHom (show tateCohomology D (i + (2 - i)) =
                 tateCohomology D 2 from by norm_num)).hom
               ((nakayamaPairing D A i).hom (z.toAdd ⊗ₜ[ℤ] y.toAdd))))))) := by
-  have hunfold : (nakayamaTatePontryaginEquiv D d hD hδ A i z) y
-      = CFT.ProfiniteCohomology.qCircleHom (Multiplicative.ofAdd
-          (((nakayamaTateDualIso D d hD hδ A i).toLinearEquiv.toAddEquiv z.toAdd :
-              ↥(tateCohomology A (2 - i)) →+ AddCircle (1 : ℚ)) y.toAdd)) :=
-    rfl
-  rw [hunfold, nakayamaTateDualIso_toAddEquiv_apply]
+  rw [nakayamaTatePontryaginEquiv_apply_eq_qCircleHom, nakayamaTateDualIso_toAddEquiv_apply]
 
 /-! ### Deliverable 4 — the faithful heart naturality (proof to `-1-2`) -/
 
@@ -435,7 +439,7 @@ theorem invTop_inf_eq (π : Γ' →* Γ) (hπ : Function.Surjective π)
   -- (`hγ`), so `x = m • γ_Γ`; every map below is additive, so both sides reduce
   -- to the base case `x = γ_Γ`.
   have hx : x ∈ AddSubgroup.zmultiples (tateClassOfCocycle C c) := by
-    rw [hγ]; exact AddSubgroup.mem_top x
+    rw [(isFundamentalClass_iff C _).mp hγ]; exact AddSubgroup.mem_top x
   obtain ⟨m, hm⟩ := AddSubgroup.mem_zmultiples_iff.mp hx
   rw [← hm]
   -- LHS: `inf(m•γ_Γ) = m • inf(γ_Γ) = m • (#ker • γ_{Γ'})` (`hgamma`), then
@@ -567,8 +571,14 @@ lemma map_id_eq_map_resFixedTriv_comp_inf (π : Γ' →* Γ) (hπ : Function.Sur
           (resFixedTrivIso π (kerQuotEquiv π hπ) (kerQuotEquiv_mk π hπ) M).hom n
         ≫ Foundations.inf (Rep.res π M) π.ker n := by
   rw [← groupCohomology.map_comp]
-  exact groupCohomology.map_congr (φ := 𝟙 (Rep.res π M)) (comp_kerQuotEquiv_mk' π hπ).symm
-    (by rfl) n
+  refine groupCohomology.map_congr (φ := 𝟙 (Rep.res π M)) (comp_kerQuotEquiv_mk' π hπ).symm
+    ?_ n
+  ext a
+  simp only [Rep.hom_id, Representation.IntertwiningMap.toLinearMap_id, LinearMap.id_coe, id_eq,
+    Rep.hom_comp, ConcreteCategory.hom_ofHom, Representation.IntertwiningMap.comp_toLinearMap,
+    Rep.resMap_hom_toLinearMap, LinearMap.coe_comp, Submodule.coe_subtype,
+    Representation.IntertwiningMap.coe_toLinearMap, Function.comp_apply]
+  exact (resFixedTrivIso_hom_hom_apply π (kerQuotEquiv π hπ) (kerQuotEquiv_mk π hπ) M a).symm
 
 set_option backward.isDefEq.respectTransparency false in
 omit [DecidableEq Γ'] [DecidableEq Γ] in

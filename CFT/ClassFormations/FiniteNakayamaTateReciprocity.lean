@@ -90,8 +90,8 @@ theorem reciprocityIso_eq_bridged
     (hC : IsClassModule C') (hγ : IsFundamentalClass C' (tateClassOfCocycle C' c)) :
     reciprocityIso C' c hC hγ
       = (tateZeroNormIso C').symm ≪≫ tnZeroDual C' c hC hγ ≪≫ tnTargetDual (G := Γ) := by
-  unfold reciprocityIso rhoNormQuot rho tateZeroNormIso
-  simp only [Iso.trans_symm, Iso.symm_symm_eq, Iso.trans_assoc]
+  simp only [reciprocityIso, rhoNormQuot, rho, tateZeroNormIso, Iso.trans_symm,
+    Iso.symm_symm_eq, Iso.trans_assoc]
 
 -- `maxRecDepth` is raised for the final `exact`: the goal closes by a `rfl`-style
 -- `AddEquiv.toMultiplicative`/`Multiplicative.ofAdd` defeq over the large composite
@@ -126,12 +126,15 @@ theorem nakayamaTatePontryaginEquiv_zrep_zero_eq_reciprocityIso
             (reciprocityIso C' c hC hγ).toLinearEquiv.toAddEquiv) := by
   ext x
   -- The NT Pontryagin iso at `x` is `charDual` of the `tnZeroDual`-character of `x`;
-  -- this is definitional (`nakayamaTateDualIso … Zrep 0 = tnZeroDual`, `rfl`).
+  -- (`nakayamaTatePontryaginEquiv_apply_eq_characterModule`, then
+  -- `nakayamaTateDualIso … Zrep 0 = tnZeroDual`).
   have hNT : nakayamaTatePontryaginEquiv C' c hC hγ (Zrep (G := Γ)) 0 x
       = characterModulePontryaginDualEquiv
           ↥(tateCohomology (Zrep (G := Γ)) (2 - 0))
           (Multiplicative.ofAdd
-            ((tnZeroDual C' c hC hγ).toLinearEquiv.toAddEquiv (Multiplicative.toAdd x))) := rfl
+            ((tnZeroDual C' c hC hγ).toLinearEquiv.toAddEquiv (Multiplicative.toAdd x))) := by
+    rw [nakayamaTatePontryaginEquiv_apply_eq_characterModule,
+      nakayamaTateDualIso_zrep_zero_eq_tnZeroDual]
   -- Iso-level identity: `tateZeroNormIso ≪≫ ρ⁻¹ = tnZeroDual ≪≫ tnTargetDual`
   -- (`reciprocityIso_eq_bridged` + `tateZeroNormIso ≪≫ tateZeroNormIso.symm = id`).
   have hiso : tateZeroNormIso C' ≪≫ reciprocityIso C' c hC hγ

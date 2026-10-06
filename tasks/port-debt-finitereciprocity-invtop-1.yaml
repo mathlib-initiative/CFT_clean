@@ -63,3 +63,9 @@ description: |
 notes: |
   Filed by port-finitereciprocity-l49-1 round 3 (2026-10-06) after the reviewer found the three annotations above
   pointing at the completed task port-finitereciprocity-l48-1-1. Ownership of the invTop/tnZeroDual attempt moved here.
+  Note from port-finitereciprocity-l51-1 (2026-10-06): `CFT.FiniteReciprocity.invTop_apply` already exists in
+  CFT/FiniteReciprocity/InvTopGroupIso.lean (port-source statement: `invTop C c hC hγ y = (zmodCastCard
+  Subgroup.topEquiv).hom (inv C c hC hγ ⊤ ((tateCohomologyResTopIso C 2).inv.hom y))`, proof `rw [invTop, …]; rfl`,
+  invTop not load-bearing there). An API lemma added to NakayamaMap.lean must use another name (or this one must move,
+  which the port-source sigdiff forbids) — otherwise InvTopGroupIso fails with a duplicate declaration.
+

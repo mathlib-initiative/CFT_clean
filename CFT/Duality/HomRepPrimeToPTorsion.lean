@@ -95,6 +95,7 @@ theorem precompHomRep_hom_toLinearMap {A B : Rep k G} (φ : A ⟶ B) (C : Rep k 
 i.e. `LinearMap.lcomp k C.V φ.hom.toLinearMap` (`f ↦ f ∘ φ`). -/
 theorem precompHomRep_eq_lcomp {A B : Rep k G} (φ : A ⟶ B) (C : Rep k G) :
     (precompHomRep φ C).hom.toLinearMap = LinearMap.lcomp k C.V φ.hom.toLinearMap := by
+  rw [precompHomRep_hom_toLinearMap]
   apply LinearMap.ext; intro f; rfl
 
 /-- **`Hom(-,C)` sends epimorphisms to monomorphisms.** If `φ` is surjective on
@@ -213,6 +214,7 @@ abbrev hLM (X Y : Rep ℤ G) :=
 
 /-- Diamond-safe application of an internal-hom vector (local copy of
 `CFT.Duality.homRepApply`). -/
+@[implicit_reducible]
 noncomputable def hApp {X Y : Rep ℤ G} (f : ↑(homRep X Y)) (x : ↑X) : ↑Y :=
   DFunLike.coe (F := hLM X Y) f x
 
@@ -299,6 +301,7 @@ variable {G : Type} [Group G] (p : ℕ) (hp : p.Prime) (A C : Rep ℤ G)
 
 /-- The image submodule `range q* ⊆ Hom(A,C)` — a `G`-stable `ℤ`-submodule (the
 range of the `Rep` morphism `q*`). -/
+@[implicit_reducible]
 noncomputable def qStarRange : Submodule ℤ (homRep A C).V :=
   LinearMap.range (qStar p hp A C).hom.toLinearMap
 

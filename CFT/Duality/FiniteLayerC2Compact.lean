@@ -281,6 +281,24 @@ theorem c2_isClosed_coboundaries :
 
 end C2Compact
 
+/-- **A homomorphism to a finite discrete group with closed kernel is continuous.** The
+kernel is a closed subgroup of finite index (the quotient injects into the finite target),
+hence open, and every fibre is a translate of it. Extracted from
+`cocyclesTwoClassMap_continuous`. -/
+theorem continuous_of_isClosed_ker_of_finite {Z H : Type*} [AddGroup Z] [TopologicalSpace Z]
+    [IsTopologicalAddGroup Z] [AddGroup H] [TopologicalSpace H] [DiscreteTopology H] [Finite H]
+    (φ : Z →+ H) (hK : IsClosed (φ.ker : Set Z)) : Continuous φ := by
+  have : Finite (Z ⧸ φ.ker) := Finite.of_injective _ (QuotientAddGroup.kerLift_injective φ)
+  have : φ.ker.FiniteIndex := AddSubgroup.finiteIndex_of_finite_quotient
+  have hKopen : IsOpen (φ.ker : Set Z) := φ.ker.isOpen_of_isClosed_of_finiteIndex hK
+  refine (IsLocallyConstant.iff_isOpen_fiber_apply.2 fun x => ?_).continuous
+  have hfib : φ ⁻¹' {φ x} = (fun y => y - x) ⁻¹' (φ.ker : Set Z) := by
+    ext y
+    simp only [Set.mem_preimage, Set.mem_singleton_iff, SetLike.mem_coe, AddMonoidHom.mem_ker,
+      map_sub, sub_eq_zero]
+  rw [hfib]
+  exact (continuous_id.sub continuous_const).isOpen_preimage _ hKopen
+
 section ClassMap
 
 variable (C : Rep ℤ G) (hlcC : IsLevelCompact C) (fmC : FormationModule C)
@@ -314,18 +332,11 @@ theorem cocyclesTwoClassMap_continuous :
   -- `H²` is finite (class formation invariant map).
   have hfin : Finite ↥(groupCohomology (Rep.quotientToInvariants C (V : Subgroup G)) 2) :=
     finiteLayerClassGroup_finite (Rep.trivial (k := ℤ) (G := G) ℤ) C fmC V
-  -- The additive class map and its kernel subgroup `K`.
-  set f : ↥(cocycles₂ (Rep.quotientToInvariants C (V : Subgroup G)))
-      → ↥(groupCohomology (Rep.quotientToInvariants C (V : Subgroup G)) 2)
-      := ⇑(H2π (Rep.quotientToInvariants C (V : Subgroup G))).hom with hf
+  -- The class map as an additive homomorphism; its kernel is `K`.
   set φ : ↥(cocycles₂ (Rep.quotientToInvariants C (V : Subgroup G))) →+
       ↥(groupCohomology (Rep.quotientToInvariants C (V : Subgroup G)) 2)
       := (H2π (Rep.quotientToInvariants C (V : Subgroup G))).hom.toAddMonoidHom with hφ
-  -- `K = φ.ker` has finite index: `Z²/K` injects into the finite `H²`.
-  have hfinQuot : Finite (↥(cocycles₂ (Rep.quotientToInvariants C (V : Subgroup G))) ⧸ φ.ker) :=
-    Finite.of_injective _ (QuotientAddGroup.kerLift_injective φ)
-  have hfi : φ.ker.FiniteIndex := AddSubgroup.finiteIndex_of_finite_quotient
-  -- `K` is closed: `K = Subtype.val ⁻¹' B²`, and `B²` is closed in `C²`.
+  -- `K = φ.ker` is closed: `K = Subtype.val ⁻¹' B²`, and `B²` is closed in `C²`.
   have hKclosed : @IsClosed _ tZ (φ.ker : Set _) := by
     let tC2 : TopologicalSpace ((G ⧸ (V : Subgroup G)) × (G ⧸ (V : Subgroup G)) →
         ↥(Rep.quotientToInvariants C (V : Subgroup G))) :=
@@ -343,20 +354,8 @@ theorem cocyclesTwoClassMap_continuous :
       exact H2π_eq_zero_iff z
     rw [hset]
     exact (c2_isClosed_coboundaries C hlcC V).preimage hcont
-  -- `K` is open: closed of finite index in a topological group.
-  have hKopen : @IsOpen _ tZ (φ.ker : Set _) :=
-    φ.ker.isOpen_of_isClosed_of_finiteIndex hKclosed
-  -- `f` is locally constant: each fibre is a translate of the open `K`.
-  refine (IsLocallyConstant.iff_isOpen_fiber_apply.2 ?_).continuous
-  intro x
-  have hcontSub : @Continuous _ _ tZ tZ (fun y => y - x) :=
-    continuous_id.sub continuous_const
-  have hfib : f ⁻¹' {f x} = (fun y => y - x) ⁻¹' (φ.ker : Set _) := by
-    ext y
-    simp only [hf, hφ, Set.mem_preimage, Set.mem_singleton_iff, SetLike.mem_coe,
-      AddMonoidHom.mem_ker, LinearMap.toAddMonoidHom_coe, map_sub, sub_eq_zero]
-  rw [hfib]
-  exact hcontSub.isOpen_preimage _ hKopen
+  have : @DiscreteTopology _ tH := ⟨rfl⟩
+  exact continuous_of_isClosed_ker_of_finite φ hKclosed
 
 end ClassMap
 

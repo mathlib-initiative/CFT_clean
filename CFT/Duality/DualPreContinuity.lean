@@ -6,6 +6,7 @@ Authors: CFT contributors
 import CFT.Duality.TopologicalPairing
 import CFT.ClassFormations.UniversalNormColumns
 import CFT.ClassFormations.LevelCompactMap
+import CFT.ClassFormations.DeflationTermCompact
 import CFT.Cup.TateAssocShiftRight
 import CFT.Duality.DualPreValue
 
@@ -51,6 +52,7 @@ by `homRep_isLevelCompact`, but named as a `def` so downstream
 `IsContinuousFixedMap` statements unfold to concrete `homRepLayerTopology`
 continuity. -/
 -- blueprint.tex dual:topological-pairing (a) (`Hom(A,C)` level-compact; canonical topology)
+@[implicit_reducible]
 noncomputable def homRepLevelCompact (A C : Rep ℤ G) [Module.Finite ℤ A]
     (hA : IsDiscrete A) (hC : IsLevelCompact C) : IsLevelCompact (homRep A C) where
   discrete := isDiscrete_homRep A C hA hC.isDiscrete
@@ -82,6 +84,12 @@ embedding, so continuity into `C^{W_X}` reduces to continuity of `ι ∘ (coord 
 which equals the continuous `ℤ`-combination of `sigmaMap C 1 : C^{W_Y} → C^{W''}`
 applied to the `C^{W_Y}` evaluations. -/
 -- blueprint.tex dual:topological-pairing (a) (precomposition by a fixed map is continuous)
+-- Length (~75 lines): necessary — per layer it installs five topologies, routes through the
+-- common refinement `W''` and proves a pointwise `ℤ`-combination identity. Extracted: the
+-- compact-to-Hausdorff layer embedding is `IsLevelCompact.isEmbedding_sigmaMap_one` (was ten
+-- inline lines here). The value identity uses the local `η`/`c` and has no other consumer. The
+-- strategy (induced target topology → coordinates → finite `ℤ`-combination) is direct, not
+-- circular; the remaining bulk is topology bookkeeping that `homRepLevelCompact` forces.
 theorem isContinuousFixedMap_pre {X Y : Rep ℤ G} (C : Rep ℤ G)
     [Module.Finite ℤ X] [Module.Finite ℤ Y]
     (hX : IsDiscrete X) (hY : IsDiscrete Y) (hC : IsLevelCompact C) (h : X ⟶ Y) :
@@ -109,23 +117,13 @@ theorem isContinuousFixedMap_pre {X Y : Rep ℤ G} (C : Rep ℤ G)
   let tWX : TopologicalSpace (invSub C WX) := hC.topology WX
   let tWY : TopologicalSpace (invSub C WY) := hC.topology WY
   let tW'' : TopologicalSpace (invSub C W'') := hC.topology W''
-  have cWX : @CompactSpace _ tWX := hC.compactSpace WX
-  have t2W'' : @T2Space _ tW'' := hC.t2Space W''
   have gW'' : @IsTopologicalAddGroup _ tW'' _ := hC.topologicalAddGroup W''
   let tDomY : TopologicalSpace (invSub (homRep Y C) V) := homRepLayerTopology Y C hY hC V
   let tDomX : TopologicalSpace (invSub (homRep X C) V) := homRepLayerTopology X C hX hC V
   -- `ι : C^{W_X} → C^{W''}`, a continuous injection compact → Hausdorff, hence
   -- an inducing embedding.
   set ι := sigmaMap C (1 : G) hσX with hι
-  have hιcont : Continuous ι := hC.continuous_sigmaMap WX W'' (1 : G) hσX
-  have hιinj : Function.Injective ι := by
-    intro a b hab
-    apply Subtype.ext
-    have hab' := congrArg (Subtype.val) hab
-    rw [hι] at hab'
-    simpa only [sigmaMap_apply, map_one, Module.End.one_apply] using hab'
-  have hιemb : Topology.IsClosedEmbedding ι := hιcont.isClosedEmbedding hιinj
-  have hιind : Topology.IsInducing ι := hιemb.isEmbedding.isInducing
+  have hιind : Topology.IsInducing ι := (hC.isEmbedding_sigmaMap_one WX W'' hσX).isInducing
   -- `η i : Hom(Y,C)^U → C^{W''}`, `f ↦ ι' (f aᵢ)`, continuous.
   set η := fun (i : Fin (homRepRank Y)) (f : invSub (homRep Y C) V) =>
       sigmaMap C (1 : G) hσY (homRepEv Y C hY V f i) with hη

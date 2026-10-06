@@ -82,6 +82,26 @@
   ],
   "note": "Inherited from port-source (per-declaration flag, already scoped there). Only Mathlib definitions load-bear (seamcheck: needs_ours = []). Without the flag, `rw [← ModuleCat.comp_apply, M.X₃.liftCycles_i]` fails to find `liftCycles ≫ iCycles` in the `ConcreteCategory.hom` goal produced by `ModuleCat.mono_iff_injective`, and a morphism-level restatement (`cancel_mono` then `liftCycles_i`) fails on the `Hom` type of the `ModuleCat.of k k ⟶ cycles` equation (the category instance reached through `CochainComplex (ModuleCat k) ℤ` vs `ModuleCat k`): Mathlib's `HomologicalComplex.liftCycles_i` is itself proved under `backward.isDefEq.respectTransparency false`. Port task port-classformations-l13-4."
  },
+ "CFT.Duality.DualPreContinuity::backward.isDefEq.respectTransparency.types=false::isContinuousFixedMap_pre": {
+  "cause": "upstream",
+  "needs": [
+   "LinearMap.ofClass",
+   "Rep.ihom",
+   "Rep.quotientToInvariantsFunctor",
+   "Submodule.subtype",
+   "CategoryTheory.ihom",
+   "LinearMap.codRestrict",
+   "Function.Injective"
+  ],
+  "note": "Load-bearing set Mathlib-only after tagging `CFT.Duality.homRepLevelCompact` `@[implicit_reducible]` (seamcheck, task port-duality-l46-1): `(MonoidalClosed.pre h).app C : Y ⟹ C ⟶ X ⟹ C` is read as `homRep Y C ⟶ homRep X C` only through `Rep.ihom`/`CategoryTheory.ihom`. Removing the flag breaks the `homApply`-linearity step (`unsolved goals` at `simp only [CFT.ProfiniteCup.homApply, map_sum, map_zsmul]`). Fix upstream: `Rep.ihom` obj/map API at `.implicit` transparency."
+ },
+ "CFT.Duality.HomRepPrimeToPTorsion::backward.isDefEq.respectTransparency.types=false::hApp_nsmul": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.ihom"
+  ],
+  "note": "Load-bearing set Mathlib-only after tagging `CFT.Duality.hApp` `@[implicit_reducible]` (seamcheck, task port-duality-l46-1): the `ℕ`-action on `↑(homRep X Y)` agrees with the one on the pinned linear-map type `hLM X Y` only by unfolding `Rep.ihom`. Removing the flag breaks `rw [← LinearMap.smul_apply]` (`did not find an occurrence of the pattern`). Fix upstream: a `Rep.ihom` carrier/smul API lemma."
+ },
  "CFT.Duality.HomRepProfiniteTopologyLC::backward.isDefEq.respectTransparency=false::eSrc_continuous_toLC": {
   "cause": "upstream",
   "needs": [

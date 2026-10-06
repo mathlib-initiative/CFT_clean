@@ -6469,22 +6469,14 @@
   "note": "New API lemma (task port-classformations-l13-1, review round 1): morphism-level unfolding of `tateCohomologyZeroIso` (tagged `implicit_reducible`), so consumers rewrite instead of unfolding the iso. seamcheck (.lake/tcz-seams.json) lists only Mathlib definitions in `needs`. Without the marker `Iso.trans_hom` does not fire on the `≪≫` chain (simp reports it unused; goal left as `(… ≪≫ …).hom = …`): the iso composite's intermediate objects (`(tateCohomologyFunctor 0).obj A` vs `(tateComplex A).homology 0`, `moduleCatLeftHomologyData.H`) agree only after unfolding Mathlib's plain defs.",
   "task": "port-classformations-l13-1"
  },
- "CFT.ClassFormations.TateLESBoundaryZeroSnakeMixedHom::backward.isDefEq.respectTransparency.types=false::unResidualNorm_descZero": {
-  "cause": "upstream",
-  "needs": [
-   "Representation.subrepresentation",
-   "Function.Injective",
-   "Function.Surjective"
-  ],
-  "note": "Load-bearing set Mathlib-only after the l13-3 tags (seamcheck, task port-classformations-l13-3: {Representation.subrepresentation, Function.Injective, Function.Surjective}). The element-level `hval` identity reads `normCoinvariantsToInvariants (unResidualRep …)` values through the nested `Representation.subrepresentation` carriers; without the flag the module times out at `whnf` (200000 heartbeats) at this declaration. The `maxHeartbeats 400000` beside it is measured (fails at the default)."
- },
  "CFT.ClassFormations.TateLESBoundaryZeroSnakeMixedHom::backward.isDefEq.respectTransparency=false::unMixedSnakeCokerLeg": {
   "cause": "upstream",
   "needs": [
    "CategoryTheory.ShortComplex.π₁",
    "CategoryTheory.ShortComplex.homMk"
   ],
-  "note": "Cokernel mirror of `unMixedSnakeKerLeg` (task port-classformations-l13-3): `PreservesCokernel.iso ShortComplex.π₁ (unMixedVert …)` against the `τ₁` of a `homMk`; Mathlib-only load-bearing set after the l13-3 tags. Without the flag the closing `rw` fails (`Did not find an occurrence of the pattern`)."
+  "note": "Refreshed (task port-debt-classformations-tatelesboundaryzerosnakemixedhom-1, 2026-10-06): cokernel mirror of `unMixedSnakeKerLeg`; seamcheck still lists only Mathlib constants (`ShortComplex.π₁`, `homMk`; needs_ours = [], captured). Leave-one-out: without the marker `rw [unMixedSnakeTargetComparison, ← Category.assoc, key, cokernel.π_desc]` in `hcomp` fails at `← Category.assoc` (`Did not find an occurrence of the pattern ?f ≫ ?g ≫ ?h`): the composite `M.v₂₃.τ₁ ≫ (PreservesCokernel.iso ShortComplex.π₁ (unMixedVert …)).hom ≫ cokernel.desc …` has middle objects `(unMixedSnakeInput …).L₃.X₁` vs `ShortComplex.π₁.obj (cokernel (unMixedVert …))`, equal only after unfolding Mathlib's plain `ShortComplex.π₁` — the same obstruction as the kernel leg, at the `port-source`-fixed type of `unMixedSnakeTargetComparison`. Fix upstream: reducible `ShortComplex.π₁`.",
+  "task": "port-debt-classformations-tatelesboundaryzerosnakemixedhom-1"
  },
  "CFT.ClassFormations.TateLESBoundaryZeroSnakeMixedHom::backward.isDefEq.respectTransparency=false::unMixedSnakeKerLeg": {
   "cause": "upstream",
@@ -6494,7 +6486,8 @@
    "CategoryTheory.ShortComplex.Hom.comp",
    "CategoryTheory.ShortComplex.Hom.id"
   ],
-  "note": "Load-bearing set Mathlib-only once `unMixedSnakeInput`/`unMixedVert`/`unMixedSnakeHomN`/`unMixedSnakeL₀X₃Iso` were tagged (task port-classformations-l13-3). `kernelComparison _ ShortComplex.π₃` is compared against the `τ₃` of a `ShortComplex.homMk` composite, which needs Mathlib's `π₃`/`homMk` unfolded; without the flag `rw [kernel.lift_ι]` fails (`Did not find an occurrence of the pattern`). Fix upstream: `@[simps]`-style reducible `ShortComplex.π₃.map` of `homMk`."
+  "note": "Refreshed (task port-debt-classformations-tatelesboundaryzerosnakemixedhom-1, 2026-10-06): seamcheck .lake/seams.json still lists only Mathlib constants (`ShortComplex.π₃`, `homMk`, `Hom.comp`, `Hom.id`; needs_ours = [], captured). Leave-one-out: without the marker `simp only [unMixedSnakeL₀X₃Iso, Iso.trans_hom, …]` leaves the `≪≫` unexpanded (simp args reported unused) and `rw [kernel.lift_ι]` fails (`Did not find an occurrence of the pattern`); `rw [Iso.trans_hom]` also fails. Root cause (scratch `.lake/scratch/K.lean`): the composite `PreservesKernel.iso ShortComplex.π₃ (unMixedVert …) ≪≫ kernelCompMono …` is not type-correct at `.implicit` — `ShortComplex.π₃.obj (kernel (unMixedVert …))` vs the declared `(unMixedSnakeInput …).L₀.X₃`, and `kernel (π₃.map (unMixedVert …))` vs `kernel (normVert.τ₃ ≫ incl.τ₃)` — both only up to unfolding Mathlib's plain `ShortComplex.π₃`; restructuring the def with an inserted `kernelIsoOfEq (π₃.map unMixedVert = N₃ ≫ incl.τ₃)` repairs the middle object but not the source (`π₃.obj` vs `.L₀.X₃`, fixed by the `port-source` type), so the rewrite still fails. Fix upstream: reducible `ShortComplex.π₃` (or `π₃.obj`/`π₃.map` as `@[reducible]` projections).",
+  "task": "port-debt-classformations-tatelesboundaryzerosnakemixedhom-1"
  },
  "CFT.ClassFormations.DeflationTermCompactNegOne::backward.isDefEq.respectTransparency=false::interTermTopology_continuous_coeffNormNormKer": {
   "cause": "construction",

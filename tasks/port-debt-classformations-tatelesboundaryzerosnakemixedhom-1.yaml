@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-tatelesboundaryzerosnakemixedhom-1
 title: 'Debt reduction: TateLESBoundaryZeroSnakeMixedHom — 4 set_option, 0 erw: applied source lemma + .eq_iff, π₃/π₁ homMk
   junction lemmas'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The landed module carries 4 core set_option flags (3 respectTransparency(.types), 1 maxHeartbeats 400000) across
@@ -90,3 +90,34 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 4, "erw": 0, "change": 4, "respectTransparency": 3, "heartbeats_or_recdepth": 1}.
+
+  Session 1 (2026-10-06): complete, GATE PASS (PORT_GATE_SEAM_CACHE=none).
+  Counts before -> after: core set_option 4 -> 2 (respectTransparency.types 1 -> 0, maxHeartbeats 1 -> 0,
+  respectTransparency 2 -> 2); erw 0 -> 0; change 4 -> 3 (the `hval` `change` is gone).
+  Seamcheck: before 3 declared / 1 hidden (unLayerInvariantsIncl_mono, Mathlib-only, baseline);
+  after 2 declared / 1 hidden (same row), hidden ours 0; unResidualNorm_descZero now passes the
+  `.implicit` re-check (a genuine reduction, not a relocation). No undeclared row has non-empty needs_ours.
+  Per-site outcome:
+  | 128 maxHeartbeats 400000 (unResidualNorm_descZero) | REMOVED: the ~30-line inline `hval` re-derivation was the heavy part; replaced by `LinearMap.congr_fun (unResidualNorm_factor …) x` + `rw [LinearMap.comp_apply ×2] at hval`; builds at the 200000 default. |
+  | 129 respectTransparency.types (unResidualNorm_descZero) | REMOVED: hval as above; closing `rw [← hval]; exact hc` (which timed out at whnf without the flag) replaced by `simpa only [hval] using hc`; `obtain ⟨x, rfl⟩ := mk_surjective … c` (seamcheck: NOT-A-PI Function.Surjective) replaced by `refine (mk_surjective …).forall.mpr ?_; intro x`. Annotation deleted. |
+  | 244 respectTransparency (unMixedSnakeKerLeg) | KEPT, upstream annotation refreshed (ShortComplex.π₃ / homMk / Hom.comp / Hom.id). |
+  | 321 respectTransparency (unMixedSnakeCokerLeg) | KEPT, upstream annotation refreshed (ShortComplex.π₁ / homMk). |
+  No applied `unResidualNorm_factor_apply` was added to TateLESBoundaryZeroSnakeMixed: `congr_fun` of the existing
+  composite lemma + `LinearMap.comp_apply` suffices (the old comment claiming it "does not reduce" was wrong under the
+  current build), so no new definitions verdict was needed.
+  Groups 2/3 dead end (scratch .lake/scratch/K.lean): the `≪≫` in `unMixedSnakeL₀X₃Iso` is not type-correct at
+  `.implicit` on its SOURCE object (`ShortComplex.π₃.obj (kernel unMixedVert)` vs the port-source type
+  `(unMixedSnakeInput …).L₀.X₃`), so even a restructured body with `kernelIsoOfEq (π₃.map unMixedVert = N₃ ≫ incl.τ₃)`
+  inserted still fails `rw [Iso.trans_hom]`. A junction lemma would need the flag itself (a move). Same for π₁ on the
+  cokernel side (`← Category.assoc` in `hcomp`). Upstream fix: reducible `ShortComplex.π₁/π₃`.
+  Lessons:
+  - Next time, scratch-test with `lake env lean -DmaxSynthPendingDepth=3 -DrelaxedAutoImplicit=false`: plain
+    `lake env lean` drops the lakefile `leanOptions` and reports spurious instance mismatches (e.g. `ModuleCat.ofHom`
+    of a Submodule-valued map) that `lake build` does not.
+  - Next time a closing `rw [← h]; exact hc` times out at `whnf` without a transparency flag, try
+    `simpa only [h] using hc` first — it rewrites inside the hypothesis and avoids the motive check (removed both a
+    `respectTransparency.types` flag and a `maxHeartbeats` here).
+  - Watch for `obtain ⟨x, rfl⟩ := hsurj c`: seamcheck flags it as NOT-A-PI `Function.Surjective`; use
+    `refine hsurj.forall.mpr ?_; intro x` (the Surjective analogue of TechDebt.md §8's `.eq_iff` rule).
+  - Before re-deriving an applied form of a composite factorization lemma, try `LinearMap.congr_fun lemma x` +
+    `rw [LinearMap.comp_apply]`; stale "does not reduce" comments from the bump era may no longer hold.

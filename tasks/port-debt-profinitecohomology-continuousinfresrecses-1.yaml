@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-continuousinfresrecses-1
 title: 'Debt reduction: CFT.ProfiniteCohomology.ContinuousInfResRecSES — 3 set_option, 1 erw: demote the kernelIsoOfEq erw
   (sibling pattern), verify the 3 upstream flags hold'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The module has 3 scoped `backward.isDefEq.respectTransparency false` flags and 1 `erw`; the 3 flags are already
@@ -91,3 +91,37 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 1, "change": 2, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+
+  Outcome (worker session, 2026-10-06). Counts before → after: erw 1 → 0; respectTransparency 3 → 3 (all upstream,
+  annotations unchanged); change 2 → 2; heartbeats/recdepth 0 → 0. sigdiff port/cft: rule 5 OK.
+
+  | line (before) | decl | kind | before → after | how |
+  |---|---|---|---|---|
+  | 786 | layerKerInfMidObjIso_hom_comp_ι | erw | 1 → 0 | new junction lemma `layerInfResInf_kernelIsoOfEq_hom_comp_ι` (TechDebt §10 recipe step 1: restate the source lemma at the goal's spelling), term proof `kernelIsoOfEq_hom_comp_ι _`; the main proof is now one `rw` chain ending in `evaluation_obj_map` (the trailing `rfl` is gone too). seamcheck: both the junction lemma and the theorem are OK at `.implicit` (no seam, not hidden). |
+  | 790 | layerInfResLeftIso_inv_change | respectTransparency | kept | re-measured: declared FAIL, needs_ours = [] (groupCohomology.functor, Rep.quotientToInvariantsFunctor, QuotientGroup.*); existing upstream annotation holds. |
+  | 874 | layerKerInfMidObjIso_naturality | respectTransparency | kept | re-measured after the edit: declared FAIL, needs_ours = []; upstream annotation holds. |
+  | 292 | kerInfShiftKerPcatFunctorChange_naturality | respectTransparency | kept | re-measured: declared FAIL, needs_ours = [] (groupCohomology.functor, homologyFunctor, snakeInput); upstream annotation holds. |
+
+  seamcheck on the module: fail 7 (3 declared, 4 hidden — all 4 hidden upstream-only, pre-existing:
+  fixedIncl_res_comp_toLinearMap, layerImgQuot_le_comap, layerQuotMap_comp, layerKerInfLeftMap_refl), hidden_needs_ours 0,
+  5 HB-timeout rows (layerKerInfπ_naturality, layerKerInfRightMap_refl/_comp, layerKerInfMono_naturality,
+  layerKerInfRecShortComplex_eval_exact) — unchanged by this edit. No new tag, no new verdict file.
+
+  Why the sibling's `g :=` trick alone did not transfer: here the mismatch is not in `g` but in the implicit *objects*.
+  `kernelIsoOfEq (layerInfResInf_app …)` lives over `(layerInfResLeft …).obj V ⟶ (layerInfResMid …).obj V` (Mathlib
+  `Functor.const`/`Functor.comp` values), while the adjacent `kernel.ι` from `kernelIsIsoComp` lives over the
+  `groupCohomology …` objects; no instantiation of `kernelIsoOfEq_hom_comp_ι` matches both at `instances`
+  transparency (rw with `g := layerInfResInfApp …` and with an explicit `h` both fail "did not find"; `dsimp only
+  [layerInfResLeft_obj, layerInfResMid_obj]` first does not help — dsimp does not rewrite the implicit object args).
+  The restated lemma elaborates both spellings in one statement, so `rw` matches syntactically.
+
+  Lessons:
+  - Next time an `erw [kernelIsoOfEq_hom_comp_ι]` (or any `_hom_comp_ι`) fails as `rw` even with `g :=`, check the
+    implicit objects with `pp.explicit`: if the iso and the adjacent `kernel.ι` sit over different spellings of the
+    same objects (functor `.obj V` vs. the value), restate the lemma once at the goal's spelling with a term proof
+    `foo _`; seamcheck may well pass it at `.implicit` (it did here), so it is no seam at all.
+  - Next time, state the restated lemma's RHS directly in the spelling the next rewrite wants
+    (`kernel.ι (((evaluation _ _).obj V).map F)` for `← PreservesKernel.iso_inv_ι`): with the `.app V` spelling that
+    rewrite fails "did not find"; with the evaluation spelling the chain closes by `rw` alone, no trailing `rfl`.
+  - Watch for seamcheck on this module taking ~20 min wall (`min_ms_total` 720 s, 5 HB-timeout rows): run it under
+    `nohup … &` and poll, a foreground call hits the 600 s tool cap.

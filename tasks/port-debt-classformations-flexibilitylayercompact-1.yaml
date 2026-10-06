@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-flexibilitylayercompact-1
 title: 'Debt reduction: FlexibilityLayerCompact — 6 set_option, 0 erw: carrier-bridge API/@[simp] lemmas at the ShortComplex/Finsupp
   spelling (all 6 already upstream-annotated)'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: CFT.ClassFormations.FlexibilityLayerCompact carries 6 scoped core set_options (all `backward.isDefEq.respectTransparency.types
@@ -96,3 +96,38 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 6, "erw": 0, "change": 10, "respectTransparency": 6, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-04) — COMPLETE.
+  Counts before -> after: set_option core 6 -> 0 (all `respectTransparency.types false`), erw 0 -> 0, change 10 -> 10,
+  maxHeartbeats/maxRecDepth 0 -> 0. No tag, no new def, no new API lemma, no verdict file (no CFT definition was
+  load-bearing); no statement change (sigdiff rule 5 OK); GATE PASS.
+
+  Per-site outcome (all six: marker REMOVED with an honest standard-transparency proof, but each row still fails the
+  `.implicit` re-check on Mathlib-only constants, so per PORT_STANDARD rule 6 this is RELOCATED: the six
+  `...::backward.isDefEq.respectTransparency.types=false::<decl>` annotations were replaced by
+  `CFT.ClassFormations.FlexibilityLayerCompact::upstream::<decl>` with refreshed `needs`):
+  | site | decl | fix |
+  | 594  | flexLayer_continuous_transition_of_lift | `simp only [comp_apply, mkQ_apply]; exact (hdesc z).symm` -> `exact (hdesc z).symm` |
+  | 979  | flexTransitionLift_desc | simp/rw peel of the 4 `mkQ` identities -> `congrArg (f).hom h1 |>.trans h2` chain + one `refine (congrArg (fun x => Hom_U (I x)) e3).trans (restrictedInfTransTateIso_hom_mkQ ..) |>.trans ?_` |
+  | 1468 | flexTermTopology_continuous_restrictedInfTransTateTerm | dropped cosmetic `simp only [Function.comp_apply]` |
+  | 1667 | flexPresentationBridgeAux | `rw [← ModuleCat.comp_apply, hid, id_apply]` -> `exact ConcreteCategory.congr_hom hid z.val`; unused simp arg dropped |
+  | 1775 | flexTransitionLift_negOne_chainsIso₀ | `hτV := rfl` (was `simp [tateComplexScNegOneIso]`); `exact (chainsMap_f_0_comp_chainsIso₀_apply _ _ z.val).trans ..`; `ModuleCat.inv_hom_apply` |
+  | 1896 | flexTransitionLift_desc_neg_one | `rw [← comp_apply, tateNorm_cochains, comp_apply]; rfl` -> `exact ConcreteCategory.congr_hom (tateNorm_cochains _) z.val` |
+  Seamcheck (.lake/seams_after.json, not committed): 56 checked, 23 FAIL, all hidden upstream-only, hidden needs_ours 0
+  (before: same 23 rows, the six above were `.types`-declared; the 17 others unchanged, needs_ours [] throughout).
+  The residual `.implicit` failures are in the port-source statements themselves (e.g. `Submodule.Quotient.mk z : ker ⧸ range`
+  at type `flexLayerQuot = ↑moduleCatLeftHomologyData.H`; `z : (sc (-1)).X₂` fed to a map on `(sc' (-2) (-1) 0).X₂`).
+
+  Lessons:
+  - Next time, before writing junction lemmas for a `.types` marker, delete the marker and replace each failing `simp`/`rw`
+    by term-mode `exact`: `exact` elaborates at default transparency, so a carrier mismatch that only breaks simp/rw's
+    `.implicit` motive/instance checks disappears; here all 6 markers went in ~10 tool calls with zero new lemmas.
+  - Next time, for `rw [← ModuleCat.comp_apply, h, id_apply]` that fails on object spelling, use
+    `exact ConcreteCategory.congr_hom h x` (or `ModuleCat.inv_hom_apply`/`hom_inv_apply` for iso round trips).
+  - Next time, when a pointwise composite `(f ≫ g).hom x` will not peel because `x` is typed at a different spelling of the
+    domain (`sc.homology` vs `(tateCohomologyFunctor _).obj _`), chain the per-factor identities with
+    `(congrArg f.hom h).trans h'` and let one final `refine (congrArg (fun x => …) e).trans …` unify the composite.
+  - Watch for: removing a `.types` flag is RELOCATED, not reduced, when the statement itself carries the Mathlib carrier
+    mismatch — move the annotation to `::upstream::<decl>` with the seamcheck `needs` (PORT_STANDARD rule 6).
+  - Measured: this module's `lake env lean` takes ~5 s, a full seamcheck ~8 min (`python3 dashboard/tools/seamcheck.py
+    --repo . --jobs 4 ...`); iterate on markers with `lake env lean <file>` and run seamcheck once at the end.

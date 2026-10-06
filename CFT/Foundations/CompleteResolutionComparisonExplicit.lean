@@ -429,6 +429,16 @@ private lemma coaug_dualXIso_one (Γ : Type u) [Group Γ] [Finite Γ] [Decidable
   rw [completeStandardComplex.coaugmentation]
   exact key
 
+/-- Public form of `coaug_dualXIso_one` (the coaugmentation followed by the self-duality sends
+`1` to the norm element), for downstream comparison maps such as the inclusion-induced lift of
+`CompleteResolutionRestrictedLift`. -/
+lemma coaugXIso_one (Γ : Type u) [Group Γ] [Finite Γ] [DecidableEq Γ] :
+    (dualStandardComplex_xIso k Γ 0).hom.hom.toLinearMap
+        ((completeStandardComplex.coaugmentation k Γ).hom.toLinearMap (1 : k))
+      = Representation.norm (Representation.ofMulAction k Γ (Fin (0 + 1) → Γ))
+          (MonoidAlgebra.single (fun _ => (1 : Γ)) 1) :=
+  coaug_dualXIso_one Γ
+
 /-- One-coordinate counting identity: exactly one group element `x` satisfies
 `x • (fun _ => 1) = t`, so the boolean sum over the group is `1`. -/
 private lemma sum_ite_const_eq (Γ : Type u) [Group Γ] [Finite Γ] [DecidableEq Γ]

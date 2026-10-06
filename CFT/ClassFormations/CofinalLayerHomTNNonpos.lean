@@ -90,6 +90,12 @@ noncomputable def cofinalHomSideNonposLayerPontryaginEquiv (hA : IsDiscrete A)
         (Rep.quotientToInvariants ((Rep.ihom A).obj C) (U : Subgroup G)))
       ≃* PontryaginDual (Multiplicative
         ↥((finiteLayerSystem A (2 - i).toNat).obj (op U))) := by
+  -- Length (~80 lines, rule 6): a construction composing three named equivalences
+  -- (`f1` coefficient reduction, `f2` relative Nakayama–Tate, `f3` A-side dualisation), each
+  -- stated with its full carrier so the composite typechecks; the rest is the instance
+  -- prelude at `G ⧸ U`. Extracted: the f.g./free argument for `A^U` (17 lines in
+  -- `port-source`) is now `finite_quotientToInvariants`/`free_quotientToInvariants`. No
+  -- construction is wrong and the strategy is direct.
   classical
   haveI := neZero_twoSubToNat hi
   have hdeg2 : (((2 - i).toNat : ℤ)) = 2 - i := Int.toNat_of_nonneg (by omega)
@@ -101,35 +107,9 @@ noncomputable def cofinalHomSideNonposLayerPontryaginEquiv (hA : IsDiscrete A)
   haveI : DiscreteTopology (G ⧸ (U : Subgroup G)) :=
     QuotientGroup.discreteTopology (U).toOpenSubgroup.isOpen
   letI : DecidableEq (G ⧸ (U : Subgroup G)) := Classical.decEq _
-  -- Finiteness/freeness of `A^{U}` as a `ℤ`-module.
-  haveI hAnoeth : @IsNoetherian ℤ ↑A _ _ A.hV2 := by
-    convert isNoetherian_of_isNoetherianRing_of_finite ℤ ↑A using 2
-  have hFG := hAnoeth.noetherian
-    (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2
-      (A.ρ.comp (U : Subgroup G).subtype))
-  haveI hfinA : Module.Finite ℤ (Rep.quotientToInvariants A (U : Subgroup G)) := by
-    convert (@Module.Finite.iff_fg ℤ ↑A _ _ A.hV2
-      (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2
-        (A.ρ.comp (U : Subgroup G).subtype))).mpr hFG using 2
-    exact Subsingleton.elim _ _
-  -- `isTorsionFree_int_iff_isAddTorsionFree` and Mathlib's `IsAddTorsionFree → IsTorsionFree ℤ`
-  -- instance are over `AddCommGroup.toIntModule`; the hypotheses are over `A.hV2` (the default
-  -- since Mathlib #44219).
-  haveI hATF : IsAddTorsionFree ↑A :=
-    Module.isTorsionFree_int_iff_isAddTorsionFree.mp
-      (by convert (inferInstance : Module.IsTorsionFree ℤ A) using 2; exact Subsingleton.elim _ _)
-  haveI hTFA : Module.IsTorsionFree ℤ ↑A :=
-    ⟨fun r hr x y h => zsmul_right_injective (by simpa [isRegular_iff_ne_zero] using hr)
-      (by simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h)⟩
-  -- the invariants submodule inherits torsion-freeness (scalar action computed in `A`)
-  haveI hTF : Module.IsTorsionFree ℤ (Rep.quotientToInvariants A (U : Subgroup G)) :=
-    ⟨fun r hr x y h => Subtype.ext (hTFA.isSMulRegular hr (by
-      have h' := congrArg Subtype.val h
-      simp at h'
-      simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h'))⟩
-  -- f.g. + torsion-free over the PID `ℤ` ⇒ free
-  haveI hfreeA : Module.Free ℤ (Rep.quotientToInvariants A (U : Subgroup G)) :=
-    Module.free_of_finite_type_torsion_free'
+  -- Finiteness/freeness of `A^{U}` as a `ℤ`-module (the shared lemmas of `FiniteLayerHomTN`).
+  haveI := finite_quotientToInvariants A (U : Subgroup G)
+  haveI := free_quotientToInvariants A (U : Subgroup G)
   haveI hN : ((U : Subgroup G).map
       (QuotientGroup.mk' (U : Subgroup G))).Normal :=
     Subgroup.Normal.map (U).isNormal' _ (QuotientGroup.mk'_surjective _)

@@ -200,7 +200,7 @@ theorem cofinalHomSidePosLayerReducedHomTransition_tateSquare
       Finite.of_surjective _ (QuotientGroup.mk'_surjective _)
     -- Name the residual double-quotient `Fintype`/`DecidableEq` instances in the raw
     -- `Subgroup.map` form (used by `homLayerReducedInflation`/`finiteHeartHomInflation`).
-    -- With `homReducedN` locally reducible (`attribute [local reducible]` above), the
+    -- `homReducedN` is `@[implicit_reducible]` (its defining module), so the
     -- `homFixedRepIso` layer's `homReducedN`-form quotient unfolds to this same form and
     -- instance search returns exactly these terms, so the comparison-iso junctions of
     -- the Tate square cancel syntactically (`Iso.inv_hom_id`).  Without the shared
@@ -244,6 +244,16 @@ theorem cofinalHomSidePosLayerReducedHomTransition_tateSquare
                 ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G))))).hom
         ≫ (_root_.tateCohomologyFunctor i).map
             (coeffTransportMor A C U.unop K.unop (leOfHom f.unop) hAU) := by
+  -- Length (~70 lines, rule 6): about 35 are the instance prelude (normality, finiteness,
+  -- `Fintype`/`DecidableEq` of the two layer quotients and residual double quotients), which
+  -- the `hconv` rewrites need in exactly the statement's form — deleting it fails with
+  -- "failed to synthesize DecidableEq ((G ⧸ K) ⧸ …)". The mathematical content is ~15 lines
+  -- (Tate ↔ ordinary conjugation `hconv`, cancel the comparison isos, close with the ordinary
+  -- square). Lemma to extract: `hconv` is general (Tate functor map as a conjugate of
+  -- `groupCohomology.map`), but stays local because it is stated at `(n : ℤ)` after the
+  -- `obtain`. Construction: the repeated prelude is the cost of stating everything over raw
+  -- `G ⧸ U` quotients with `letI` telescopes rather than a bundled finite layer. Strategy: direct,
+  -- not circular.
   let : (U.unop : Subgroup G).Normal := (U.unop).isNormal'
   let : (K.unop : Subgroup G).Normal := (K.unop).isNormal'
   let : ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G))).Normal :=
@@ -265,9 +275,8 @@ theorem cofinalHomSidePosLayerReducedHomTransition_tateSquare
       ((K.unop : Subgroup G).map (QuotientGroup.mk' (K.unop : Subgroup G)))) :=
     Finite.of_surjective _ (QuotientGroup.mk'_surjective _)
   -- Name the residual double-quotient `Fintype`/`DecidableEq` instances (in the raw
-  -- `Subgroup.map` form).  With `homReducedN` locally reducible (see the
-  -- `attribute [local reducible]` above the theorem) instance search for the
-  -- `homReducedN`-form quotient unfolds to this same `Subgroup.map` form and returns
+  -- `Subgroup.map` form).  `homReducedN` is `@[implicit_reducible]`, so instance search
+  -- for the `homReducedN`-form quotient unfolds to this same `Subgroup.map` form and returns
   -- exactly these terms, so the `tateCohomologyIsoGroupCohomology` comparison-iso
   -- junctions in the Tate square cancel syntactically.
   let : Fintype ((G ⧸ (U.unop : Subgroup G)) ⧸
@@ -309,7 +318,7 @@ theorem cofinalHomSidePosLayerReducedHomTransition_tateSquare
     Category.comp_id]
   -- The residual comparison-iso junctions `isoGC(X).inv ≫ isoGC(X).hom` now cancel
   -- during the `simp only […, Iso.inv_hom_id_assoc, …]` above: with `homReducedN`
-  -- locally reducible the two `isoGC` factors of each junction (one from the
+  -- implicit-reducible the two `isoGC` factors of each junction (one from the
   -- `homFixedRepIso`/`homReducedN` side, one from `finiteHeartHomInflation`'s raw
   -- `Subgroup.map` side) carry the *same* `Fintype`/`DecidableEq` terms, so
   -- `Iso.inv_hom_id` fires and `reassoc_of% hord` closes the ordinary square.
@@ -390,68 +399,8 @@ theorem cofinalHomSidePosLayerReducedHomTransition_coeffClause
                 (Rep.quotientToInvariants A (U.unop : Subgroup G))
                 (Rep.quotientToInvariants C (U.unop : Subgroup G))
                 (homReducedN_triv A U.unop hAU) i x)))) := by
-  classical
-  let : (U.unop : Subgroup G).Normal := (U.unop).isNormal'
-  let : (K.unop : Subgroup G).Normal := (K.unop).isNormal'
-  let : ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G))).Normal :=
-    Subgroup.Normal.map (U.unop).isNormal' _ (QuotientGroup.mk'_surjective _)
-  let : ((K.unop : Subgroup G).map (QuotientGroup.mk' (K.unop : Subgroup G))).Normal :=
-    Subgroup.Normal.map (K.unop).isNormal' _ (QuotientGroup.mk'_surjective _)
-  have : Finite (G ⧸ (U.unop : Subgroup G)) :=
-    Subgroup.quotient_finite_of_isOpen _ (U.unop).isOpen
-  have : Finite (G ⧸ (K.unop : Subgroup G)) :=
-    Subgroup.quotient_finite_of_isOpen _ (K.unop).isOpen
-  let : Fintype (G ⧸ (U.unop : Subgroup G)) := Fintype.ofFinite _
-  let : Fintype (G ⧸ (K.unop : Subgroup G)) := Fintype.ofFinite _
-  let : DecidableEq (G ⧸ (U.unop : Subgroup G)) := Classical.decEq _
-  let : DecidableEq (G ⧸ (K.unop : Subgroup G)) := Classical.decEq _
-  have : Finite ((G ⧸ (U.unop : Subgroup G)) ⧸
-      ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G)))) :=
-    Finite.of_surjective _ (QuotientGroup.mk'_surjective _)
-  have : Finite ((G ⧸ (K.unop : Subgroup G)) ⧸
-      ((K.unop : Subgroup G).map (QuotientGroup.mk' (K.unop : Subgroup G)))) :=
-    Finite.of_surjective _ (QuotientGroup.mk'_surjective _)
-  let : Fintype ((G ⧸ (U.unop : Subgroup G)) ⧸
-      ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G)))) :=
-    Fintype.ofFinite _
-  let : Fintype ((G ⧸ (K.unop : Subgroup G)) ⧸
-      ((K.unop : Subgroup G).map (QuotientGroup.mk' (K.unop : Subgroup G)))) :=
-    Fintype.ofFinite _
-  let : DecidableEq ((G ⧸ (U.unop : Subgroup G)) ⧸
-      ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G)))) :=
-    Classical.decEq _
-  let : DecidableEq ((G ⧸ (K.unop : Subgroup G)) ⧸
-      ((K.unop : Subgroup G).map (QuotientGroup.mk' (K.unop : Subgroup G)))) :=
-    Classical.decEq _
-  -- Morphism-level Tate square (proof deferred to probe assembly).
-  have hsq :
-      homLayerReducedInflation A C U.unop K.unop U.unop K.unop
-            (leOfHom f.unop) (leOfHom f.unop) hAU i hi
-          ≫ (_root_.tateCohomologyFunctor i).map
-              (homFixedRepIso (Rep.quotientToInvariants A (K.unop : Subgroup G))
-                (Rep.quotientToInvariants C (K.unop : Subgroup G))
-                (homReducedN K.unop) (homReducedN_triv A K.unop (hAU.mono (leOfHom f.unop)))).hom
-        = (_root_.tateCohomologyFunctor i).map
-              (homFixedRepIso (Rep.quotientToInvariants A (U.unop : Subgroup G))
-                (Rep.quotientToInvariants C (U.unop : Subgroup G))
-                (homReducedN U.unop) (homReducedN_triv A U.unop hAU)).hom
-          ≫ finiteHeartHomInflation
-              (Rep.quotientToInvariants (Rep.quotientToInvariants C (U.unop : Subgroup G))
-                ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G))))
-              (homReducedQuot U.unop K.unop U.unop K.unop (leOfHom f.unop) (leOfHom f.unop))
-              (Rep.quotientToInvariants (Rep.quotientToInvariants A (U.unop : Subgroup G))
-                ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G))))
-              i hi
-          ≫ (_root_.tateCohomologyFunctor i).map
-              (resIhomIso (homReducedQuot U.unop K.unop U.unop K.unop
-                  (leOfHom f.unop) (leOfHom f.unop))
-                (Rep.quotientToInvariants (Rep.quotientToInvariants A (U.unop : Subgroup G))
-                  ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G))))
-                (Rep.quotientToInvariants (Rep.quotientToInvariants C (U.unop : Subgroup G))
-                  ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G))))).hom
-          ≫ (_root_.tateCohomologyFunctor i).map
-              (coeffTransportMor A C U.unop K.unop (leOfHom f.unop) hAU) :=
-    cofinalHomSidePosLayerReducedHomTransition_tateSquare A i hi f hAU
+  -- The morphism-level Tate square, evaluated at `x`.
+  have hsq := cofinalHomSidePosLayerReducedHomTransition_tateSquare (C := C) A i hi f hAU
   have happ := congrArg
     (fun m => (ModuleCat.Hom.hom m) (Multiplicative.toAdd x)) hsq
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at happ

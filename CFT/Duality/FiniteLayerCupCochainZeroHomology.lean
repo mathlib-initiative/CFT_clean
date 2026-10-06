@@ -165,6 +165,7 @@ It is the image of `z` under the projection to the concrete subquotient model
 back along `finiteLayerHomologyEquiv`.  Mirrors `negOneSrcClass` / `negSuccSrcClass`
 for the `i = 0` branch. -/
 -- blueprint.tex dual:topological-pairing (a) — source Tate class of a cocycle (i = 0)
+@[implicit_reducible]
 noncomputable def zeroSrcClass (z : finiteLayerCycles A C V 0) :
     tateCohomology (Rep.quotientToInvariants (homRep A C) (V : Subgroup G)) 0 := by
   letI : Module ℤ ↑(finiteLayerCycles A C V 0) := (finiteLayerCycles A C V 0).module

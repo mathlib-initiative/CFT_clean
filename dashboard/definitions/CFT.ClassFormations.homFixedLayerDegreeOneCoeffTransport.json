@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.homFixedLayerDegreeOneCoeffTransport",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl API lemma `homFixedLayerDegreeOneCoeffTransport_apply` (CFT/ClassFormations/HomLayerDegreeOneCoeffTransport.lean); `homFixedLayerTransport_eq` rewrites with it instead of `have key := rfl`",
+   "outcome": "seam removed in the consumer",
+   "evidence": "seamcheck on CFT.Duality.FiniteLayerDegOneCharCoord: homFixedLayerTransport_eq's load-bearing set is now Mathlib-only (7 constants)"
+  }
+ ],
+ "reason": "An `Iso.toLinearEquiv.toAddEquiv` of an iso composite; the API lemma states its value as the composite's `.hom.hom`, which is what consumers rewrite.",
+ "task": "port-duality-l53-2",
+ "date": "2026-10-06"
+}

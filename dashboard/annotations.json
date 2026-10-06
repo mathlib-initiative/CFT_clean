@@ -11871,5 +11871,25 @@
   "note": "Hidden seam with no `CFT` constant in the load-bearing set (seamcheck needs: Rep.quotientToInvariantsFunctor). Step A of both seam branches, extracted by port-debt-profinitecohomology-seampsylowforward-1 from the two flagged theorems: after unfolding the tagged wrappers, `tateProfiniteδPSeamFixedLayer` spells the layer Tate source `(tateCohomologyFunctor 0).obj (Rep.quotientToInvariants S.X₃ U₀)` while `TateCohomology.δ (layerShortExact …)` has `tateCohomology (S.map (Rep.quotientToInvariantsFunctor ℤ U₀)).X₃ 0`; the closing `rfl` unfolds Mathlib's functor `obj`. RELOCATED (not a reduction): previously inside the flagged pDivisible/finiteSylow proofs.",
   "task": "port-debt-profinitecohomology-seampsylowforward-1",
   "date": "2026-10-04"
+ },
+ "CFT.Duality.FiniteLayerDegOneCharCoord::backward.isDefEq.respectTransparency=false::finiteLayerDualityPairing₁_eq_charCoord": {
+  "cause": "construction",
+  "needs": [
+   "CFT.FiniteReciprocity.zmodQZTorsionEquiv"
+  ],
+  "note": "Measured with seamcheck (task port-duality-l53-2). Port-source closed this theorem by three definitional steps (`lhsDef := rfl`, an inner `rfl`, a final `rfl`) whose load-bearing set had 16 CFT definitions and ~270 Mathlib constants. Repointed: `lhsDef` -> the rfl API lemma `finiteLayerDualityPairing₁_apply`; the final `spanToZmultiples`/`qModAddCircleEquiv` `rfl` -> the private bridge `spanToZmultiples_eq_qModAddCircleEquiv` (proved by rewriting both `liftQ`s, seam-free); `homFixedLayerDegreeOneCoeffTransport` got the API lemma `_apply`. The residual (34 constants) has a single CFT definition, `zmodQZTorsionEquiv` (verdict `api-lemma`, task port-finitereciprocity-l46-1), mixed with Mathlib's Tate/homology plumbing (`Rep.ihom`, `groupCohomology`, `HomologicalComplex.homologyFunctor`, `eqToHom`, `Iso.toLinearEquiv`, ...): the inner `rfl` of `hB` identifies the finite-layer cup (`Cup.evalPairing` over Mathlib's plain `Rep.ihom`) with the Nakayama cup (`TateNakayama.evalPairing` over `ihom`) through degree `eqToHom` casts `(1+1).toNat`/`1+(2-1)`, and the two `zmodQZ`/`invTop` presentations of the invariant map. Tagging `zmodQZTorsionEquiv` (an `AddEquiv.ofBijective`, not a wrapper) cannot clear the Mathlib half of the residual."
+ },
+ "CFT.Duality.FiniteLayerDegOneCharCoord::erw=::homFixedLayerTransport_eq": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor",
+   "groupCohomology",
+   "TateCohomology.isoGroupCohomology",
+   "tateCohomologyFunctor",
+   "tateComplexFunctor",
+   "HomologicalComplex.homologyFunctor",
+   "CochainComplex.ConnectData.homologyIsoPos"
+  ],
+  "note": "`erw [ModuleCat.comp_apply, ModuleCat.comp_apply] at natApp` (task port-duality-l53-2): `rw` fails with `Did not find an occurrence of the pattern (ConcreteCategory.hom (?f ≫ ?g)) ?x` and `simp only [ModuleCat.hom_comp, LinearMap.comp_apply]` makes no progress, because the naturality square's middle object is `(groupCohomology.functor ℤ _ 1).obj _`, only default-defeq to `groupCohomology _ 1` (Mathlib's plain `groupCohomology.functor`; BUMP.md A.1). The CFT definition `homFixedLayerDegreeOneCoeffTransport` left the load-bearing set once its rfl API lemma `_apply` replaced the `key := rfl` step; the residual is Mathlib-only. Upstream: an `obj` simp/rfl lemma for `groupCohomology.functor` at `.implicit`."
  }
 }

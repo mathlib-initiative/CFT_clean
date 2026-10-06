@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.QModZd.equiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` in CFT/Duality/TopologicalDual.lean",
+   "outcome": "seam removed in its consumers",
+   "evidence": "seamcheck before/after on CFT.Duality.TopologicalDual (.lake/seams.json -> .lake/seams4.json): hidden `ours` 14 -> 0; `lake build CFT.Duality.TopologicalDual` green, 0 warnings"
+  }
+ ],
+ "reason": "Identity wrapper `AddEquiv.refl QModZ`.",
+ "task": "port-duality-l53-2",
+ "date": "2026-10-06"
+}

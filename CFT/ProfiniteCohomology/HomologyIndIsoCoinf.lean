@@ -782,15 +782,13 @@ theorem indIso_coinflation_corLayer_compat_sealed :
             (corLayerCoinvCompatIso A U K) n).hom :=
   indIso_coinflation_corLayer_compat A U K n
 
--- *Stating* this functor-form square with sealed carriers still forces a one-time
--- elaboration of the `coinflationHomology(core) ≫ (functor).map(J)` seam; the proof itself
--- is `rw [groupHomology.functor_map]; exact …_sealed`, so the raw ~424k proof is not re-run.
--- MEASURED (`#count_heartbeats in`, after the `Rep.{u}` pin of `indUnitCoeff`): 444668
--- heartbeats -- genuinely above 400000 (fails at 400000, passes at 500000; was 800000);
--- stable across budgets (statement-size cost, not a divergent loop).
--- Not a cup degree-cast/seam pattern, so the TRANSPORT-API operations do not apply.
--- Its `maxHeartbeats 600000` is gone since the `Rep.{u}` pin of `corLayerIndCoeff`
--- (CoinvariantsIndCorLayer.lean): the cost was a postponed `max ?v u =?= u` (green at 200000).
+-- The proof is `rw [groupHomology.functor_map]; exact …_sealed`, so the raw ~424k proof is not
+-- re-run.  Its former `maxHeartbeats 600000` (statement elaboration, 444668 measured) is gone
+-- since the `Rep.{u}` pin of `corLayerIndCoeff` (CoinvariantsIndCorLayer.lean): the cost was a
+-- postponed `max ?v u =?= u` (green at 200000).  That marker also declared the seam, which
+-- stays: the `exact` reconciles functor-form and map-form carriers through one delta of the
+-- deliberate seal `corLayerIndCoeff` (verdict api-lemma), so it is declared here instead.
+set_option backward.isDefEq.respectTransparency false in
 /-- **Functor-form of the sealed coinflation–Shapiro compatibility.**  The second factor is
 phrased through `(groupHomology.functor k (G ⧸ U) n).map` (matching the
 `transportTailPrefix` / Mackey-coinvariants-side normal form) rather than

@@ -72,7 +72,17 @@ notes: |
   - Declared seam: `finiteLayerDualityPairing₁_eq_charCoord` (residual ours = `zmodQZTorsionEquiv`, verdict api-lemma, plus Mathlib
     plumbing; inner `rfl` of `hB` identifies `Cup.evalPairing`/`TateNakayama.evalPairing` over `Rep.ihom`/`ihom` and degree casts).
     `erw` kept in `homFixedLayerTransport_eq` (annotated `::erw=::`, `rw` and `ModuleCat.hom_comp` fail on `groupCohomology.functor` obj).
+  2026-10-07 (revision after reviewer round 1, criterion 4): extracted private `exists_cocyclesMk_rep` (every class of
+    `groupCohomology M n` is `π (cocyclesMk f hf)`, via `groupCohomology_induction_on` + `iCycles_d` + `iCocycles_mk`) and used it in
+    `finiteLayerCupChar_continuous_negOne` (now 7 lines) and `…_negSucc` (now ~20 lines); the three-questions comment is dropped (no
+    proof in the file is > 40 lines except `…_of_branch` and charCoord, whose comments stand). Optional item done: added rfl API lemma
+    `thetaLeZero_eq_dualityPairing` (TopologicalPairing) and replaced the inherited `change` in `thetaLeZero_continuous` by
+    `rw [Function.uncurry_apply_pair, thetaLeZero_eq_dualityPairing, …]`.
   Lessons:
+  - Next time, state a generic group-cohomology helper with `{H : Type} (M : Rep.{0} ℤ H)`, not `{H : Type*} (M : Rep ℤ H)`: the
+    latter leaves a free universe in `inhomogeneousCochains.d`, and the statement itself times out at `whnf` (200000 heartbeats)
+    instead of reporting a universe mismatch.
+  - Next time, check two sibling branches for a verbatim shared block before writing "a common lemma would not be shorter".
   - Next time, re-measure after each API-lemma repoint before declaring: one `lhsDef := rfl` -> `_apply` rewrite plus one `ℚ/ℤ` bridge
     lemma shrank charCoord's load-bearing set from ~280 constants (16 CFT) to 34 (1 CFT); the leave-one-out list is not a fixed cost.
   - Next time, watch the line-length linter after `fixedRep X U` -> `Rep.quotientToInvariants X U` (+19 chars/site): 44 lines went

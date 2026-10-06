@@ -192,6 +192,87 @@
   ],
   "note": "Load-bearing set Mathlib-only (seamcheck, task port-duality-l22-1): the closing `simp only [Iso.trans_hom, Iso.symm_hom]` makes no progress without the flag: the `≪≫` composite crosses the `tateComplex.sc'` ↔ `inhomogeneousChains.sc'` object boundary, which is only definitional through Mathlib's `CochainComplex.ConnectData.cochainComplex`/`X`/`d` and `HomologicalComplex.shortComplexFunctor'`. Fix upstream: API lemmas identifying `(tateCohomologyFunctor n).obj M` with `(tateComplex M).homology n` at reducible transparency."
  },
+ "CFT.FiniteReciprocity.Inflation::backward.isDefEq.respectTransparency=false::deltaIso_comm_infl": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.Equiv.symm",
+   "LinearMap.ofClass",
+   "Submodule.topEquiv",
+   "Rep.quotientToInvariantsFunctor",
+   "Equiv.trans"
+  ],
+  "note": "The ours part of the source seam (qzModQuotInvIso, qrepQuotInvIso, zrepInvEquiv, qzModInvEquiv, zrepQuotInvIso, qrepInvEquiv, hTwoZIsoHOneQModZ) is gone: the six coefficient isos are tagged `@[implicit_reducible]` and `hcomm`/`hnat` rewrite with `hTwoZIsoHOneQModZ_inv`. The residue is Mathlib's: the objects of `(qSES G).map (Rep.quotientToInvariantsFunctor H)` vs `Zrep.quotientToInvariants H`; without the marker `rw [reassoc_of% hnat, hcomm]` fails (pattern not found), also with an extra `Category.assoc`.",
+  "task": "port-finitereciprocity-l49-1",
+  "date": "2026-10-06"
+ },
+ "CFT.FiniteReciprocity.Inflation::backward.isDefEq.respectTransparency=false::inf_zero_eq": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.shortComplexH0"
+  ],
+  "note": "port-source marker kept: removing it fails at `rw [Category.assoc, groupCohomology.map_H0Iso_hom_f …]` (\"did not find an occurrence of the pattern (?f ≫ ?g) ≫ ?h\"): the target object of `(H0Iso B).hom` is matched against `(shortComplexH0 B).X₂` only up to unfolding Mathlib's `shortComplexH0`. No CFT constant in the load-bearing set (seamcheck .lake/seams3.json).",
+  "task": "port-finitereciprocity-l49-1",
+  "date": "2026-10-06"
+ },
+ "CFT.FiniteReciprocity.Inflation::backward.isDefEq.respectTransparency=false::infl_cup": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.tateCup"
+  ],
+  "note": "Row NOT CAPTURED (seamcheck .lake/seams3.json); `needs` is the unminimised ours part. `CFT.Cup.tateCup` has verdict difficult (task port-cup-l22-1-1-1: the body is `(exists_unique_isTateCup).exists.choose`, no tag possible). The proof goes through the explicit `p = 0` formula `tateCup_explicit_p0` and a closing `change` to the explicit cocycle classes. Declared with the core marker so the row is not a hidden uncaptured seam.",
+  "task": "port-finitereciprocity-l49-1",
+  "date": "2026-10-06"
+ },
+ "CFT.FiniteReciprocity.Inflation::backward.isDefEq.respectTransparency=false::zmodToQModZ_invTop_eq": {
+  "cause": "construction",
+  "needs": [
+   "CFT.FiniteReciprocity.invTop"
+  ],
+  "reason": "`invTop` (CFT/FiniteReciprocity/NakayamaMap.lean) is a tactic-built `AddEquiv` ending in the cast `hcard ▸ AddEquiv.refl _`; the proof unfolds it (`simp only [invTop]`) and closes with an `rfl` that identifies `(tateCohomologyResTopIso C 2).symm.toLinearEquiv.toAddEquiv` with `.inv.hom` and the internal `Fintype.ofFinite ↥⊤`. Tagging `invTop` would not cure the row (what-if below), so the fix is an `invTop_apply` API lemma at the definition, which belongs to the open task port-finitereciprocity-l48-1-1 (it owns the invTop attempt; not done here to avoid a second verdict on the same definition).",
+  "tried": [
+   {
+    "definition": "CFT.FiniteReciprocity.invTop",
+    "fix": "what-if `@[implicit_reducible]` on invTop (`seamcheck --assume CFT.FiniteReciprocity.invTop`)",
+    "outcome": "no change: the row still FAILS with needs_ours [invTop]",
+    "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --cache none --assume CFT.FiniteReciprocity.invTop --out .lake/seams-wi2.json CFT.FiniteReciprocity.Inflation"
+   }
+  ],
+  "task": "port-finitereciprocity-l49-1",
+  "date": "2026-10-06"
+ },
+ "CFT.FiniteReciprocity.NakayamaMapNaturality::backward.isDefEq.respectTransparency=false::naturality_ver_square": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.hTwoZDualIsoAbelianization",
+   "CFT.Foundations.Ver",
+   "CFT.Foundations.verLinear",
+   "CFT.Foundations.characterModuleReflexive",
+   "CFT.FiniteReciprocity.verticalVer"
+  ],
+  "note": "Row NOT CAPTURED (seamcheck .lake/seams2.json); `needs` is the unminimised ours part. hTwoZDualIsoAbelianization, verLinear: verdict api-lemma; characterModuleReflexive: attempt owned by the open task port-finitereciprocity-l48-1-1 (same shape as Naturality's naturality_cor_square). A what-if tag of Ver, verticalVer, characterModuleReflexive (with invTop, tnZeroDual, qzInclZ, qModAddCircleEquiv; `seamcheck --assume …`, .lake/seams-whatif.json) leaves the row NOT CAPTURED with the same set. Golfing the two explicit `calc` reassociations into `rw [reassoc_of% …]` fails (\"did not find an occurrence\": the middle objects are `ModuleCat.of ℤ (CharacterModule _)` vs `corDualTate`).",
+  "task": "port-finitereciprocity-l49-1",
+  "date": "2026-10-06"
+ },
+ "CFT.FiniteReciprocity.NakayamaMapNaturality::backward.isDefEq.respectTransparency=false::tnZeroDual_naturality_res_corDual": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.tateCup",
+   "CFT.FiniteReciprocity.invTop",
+   "CFT.FiniteReciprocity.qArrowCharEquiv",
+   "CFT.FiniteReciprocity.qzInclZ",
+   "CFT.FiniteReciprocity.tnZeroDual",
+   "CFT.FiniteReciprocity.torsionArrowEquiv",
+   "CFT.FiniteReciprocity.zmodQZTorsionEquiv",
+   "CFT.Foundations.CompleteResolution.homologyIsoOp",
+   "CFT.Foundations.cokernelTateH0NormTrivialIsoZMod",
+   "CFT.Foundations.qModAddCircleEquiv",
+   "CFT.Foundations.tateCohomologyResTopIso",
+   "CFT.TateNakayama.inv"
+  ],
+  "note": "Row NOT CAPTURED (seamcheck .lake/seams2.json); `needs` is the unminimised ours part. Two members are intrinsic (verdict difficult: CFT.Cup.tateCup, CFT.Foundations.CompleteResolution.homologyIsoOp); six have api-lemma verdicts; invTop and tnZeroDual are owned by the open task port-finitereciprocity-l48-1-1. A what-if tag of invTop, tnZeroDual, qzInclZ, qModAddCircleEquiv (`seamcheck --assume …`, .lake/seams-whatif.json) leaves the row NOT CAPTURED with the same set. The proof computes both character values through `tnZeroDual_hom_apply` (`hL`, `hR`) by `rfl`.",
+  "task": "port-finitereciprocity-l49-1",
+  "date": "2026-10-06"
+ },
  "CFT.Foundations.ChangeCompat::upstream::conj_res": {
   "cause": "upstream",
   "needs": [

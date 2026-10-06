@@ -33,3 +33,11 @@ notes: |
   Filed by port-finitereciprocity-l48-1 (2026-10-06). The port-source `.types` marker on this theorem became
   unnecessary once the middle+source square was extracted; removing every marker builds, but the gate then charges the
   row as hidden `ours` (blockours FAIL), hence the core marker.
+  Extended by port-finitereciprocity-l49-1 (2026-10-06): the same definitions block three declared rows of the level-49
+  modules — `CFT.FiniteReciprocity.Inflation::zmodToQModZ_invTop_eq` (captured, needs_ours exactly [invTop]; a what-if
+  `seamcheck --assume CFT.FiniteReciprocity.invTop` does NOT clear it, so the fix is an `invTop_apply` API lemma in
+  NakayamaMap.lean stating `invTop C c hC hγ W` as the cast of `inv C c hC hγ ⊤ ((tateCohomologyResTopIso C 2).inv.hom W)`,
+  then repoint the `simp only [invTop]; …; rfl` proof), and the NOT-CAPTURED rows
+  `NakayamaMapNaturality::tnZeroDual_naturality_res_corDual` / `::naturality_ver_square` (they also name qzInclZ,
+  qModAddCircleEquiv, verticalVer, Ver). No verdict files were written for invTop / tnZeroDual / characterModuleReflexive
+  there (the attempt is this task's); when you write them, update those three annotations.

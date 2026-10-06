@@ -831,6 +831,7 @@ theorem exists_cocycle_tateCocycleClass_two {G' : Type} [Group G'] [Finite G'] (
   rw [CFT.Cup.tateCocycleClass, hmk, hc, he, ModuleCat.inv_hom_apply]
 
 omit [DecidableEq G] [DecidableEq (G ⧸ H)] in
+set_option backward.isDefEq.respectTransparency false in
 /-- **`infl_cup` (`eq:finrec-infl-cup`): the deflation–cup identity.** For
 `z ∈ Ĥ⁰_T(Γ,B) = Bᴳ/N_Γ B` (packaged as `z : cokernel (tateH0Norm B)`) and
 `β̄ ∈ Ĥ²(Γ/Δ, ℤ)`,
@@ -1343,6 +1344,7 @@ theorem deltaIso_comm_infl (chiBar : groupCohomology (QZMod (G := G ⧸ H)) 1) :
 
 /-! ## The pointwise inflation pairing identity (`prop:finrec-inflation`) -/
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Reconciliation of `invTop` with `inv` at `⊤`.**  The whole-group invariant
 map `invTop C d hC hγ` (landing in `ZMod #G`) is, after the standard embedding
 `zmodToQModZ` into `ℚ/ℤ`, the `⊤`-level invariant map `CFT.TateNakayama.inv C d

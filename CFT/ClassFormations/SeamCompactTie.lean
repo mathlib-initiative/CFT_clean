@@ -52,6 +52,14 @@ tie `m ↦ tateH0ToTateZero (H0Iso.inv ((invariantsOfInvariantsEquiv A W).symm m
 (i.e. `A^G → Ĥ⁰(G/W, A^W)`) is continuous from `invariantsTopology hlc` to
 `wholeLayerTopology hlc W 0`. -/
 -- blueprint.tex cf:tate-les-lc(iii) (layer-`W` invariants → Ĥ⁰ tie continuity)
+-- Long proof (≈71 lines, PORT_STANDARD rule 7).  Necessary?  Yes: continuity of the inverse of
+-- the presentation `tateCohomologyZeroIso` comes from compact → T2, so the quotient topology
+-- on `(A^W)^{G/W} / N` must be shown Hausdorff (closedness of the norm submodule transported
+-- along `invariantsOfInvariantsEquiv`), and the target map must be matched with
+-- `inv ∘ mkQ` by the presentation bridge `H0Iso_inv_comp_tateH0ToTateZero`.  Extraction: the
+-- 20-line membership argument for the transported norm submodule is now one `rw` through
+-- `normSubmodule_map_eq` and `Set.preimage_image_eq`; the rest is specific `@`-topology
+-- plumbing with one user.  Strategy: direct, not circular.
 theorem tateZeroInvariantsTie_continuous (A : Rep k G) (hlc : IsLevelCompact A)
     (W : OpenNormalSubgroup G) :
     @Continuous _ _ (invariantsTopology hlc)
@@ -92,25 +100,8 @@ theorem tateZeroInvariantsTie_continuous (A : Rep k G) (hlc : IsLevelCompact A)
     have hpre : SetLike.coe (normSubmodule B)
         = ⇑(invariantsOfInvariantsEquiv A (W : Subgroup G)) ⁻¹'
             (SetLike.coe ((normImage A W).comap (invariants A.ρ).subtype)) := by
-      ext x
-      simp only [Set.mem_preimage, SetLike.mem_coe]
-      constructor
-      · intro hx
-        have hmap : (invariantsOfInvariantsEquiv A (W : Subgroup G)) x
-            ∈ (normSubmodule B).map
-                (invariantsOfInvariantsEquiv A (W : Subgroup G)).toLinearMap :=
-          Submodule.mem_map_of_mem hx
-        rw [normSubmodule_map_eq] at hmap
-        exact hmap
-      · intro hx
-        have hmem : (invariantsOfInvariantsEquiv A (W : Subgroup G)) x
-            ∈ (normSubmodule B).map
-                (invariantsOfInvariantsEquiv A (W : Subgroup G)).toLinearMap := by
-          rw [normSubmodule_map_eq]; exact hx
-        obtain ⟨y, hy, hyx⟩ := hmem
-        have hxy : x = y :=
-          (invariantsOfInvariantsEquiv A (W : Subgroup G)).injective hyx.symm
-        rwa [hxy]
+      rw [← normSubmodule_map_eq A W, Submodule.map_coe, LinearEquiv.coe_toLinearMap,
+        Set.preimage_image_eq _ (invariantsOfInvariantsEquiv A (W : Subgroup G)).injective]
     have hclosed : @IsClosed _ tB (SetLike.coe (normSubmodule B)) := by
       rw [hpre]; exact hRHSclosed.preimage hE
     have h3 := @Submodule.t3_quotient_of_isClosed k (invariants B.ρ) _ _ _ tB

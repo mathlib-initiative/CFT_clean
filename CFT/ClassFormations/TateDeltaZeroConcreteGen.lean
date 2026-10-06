@@ -91,6 +91,12 @@ are stated as *additive* maps (the `invLim` model is built through
 `q₀ = tateZeroFromInvariantsGen A` is in fact `k`-linear, which upgrades the
 additive seam descent to a genuine `ModuleCat k` morphism `δ⁰`. -/
 -- blueprint.tex cf:tate-les-lc (ii) (`q₀ : (A)^G ↠ Θ⁰(G,A)` is `k`-linear, general k)
+-- Long proof (≈58 lines, PORT_STANDARD rule 7).  Necessary?  Yes: `q₀` is defined through the
+-- additive inverse-limit model, so `k`-linearity is checked layerwise — joint injectivity of
+-- the legs `π_U`, the coset image of each leg, and a `k`-linear formula for it.  General lemma?
+-- The joint-injectivity step is the general-`k` analogue of the ℤ-side argument and has a
+-- single user here; the layer bridge is the existing `tateProfiniteπ_layerZeroIsoGen_hom_apply`.
+-- Strategy: componentwise, not circular.
 theorem tateZeroFromInvariantsGen_map_smul (A : Rep k G) (c : k) (m : (A.ρ).invariants) :
     tateZeroFromInvariantsGen A (c • m) = c • tateZeroFromInvariantsGen A m := by
   -- **Joint injectivity** of the `k`-linear projection legs `π_U`.  Two elements of
@@ -161,6 +167,13 @@ set_option backward.isDefEq.respectTransparency.types false in
 `Θ⁰(j)(q_A m) = q_{A''}(j m)`.  General-`k` port of
 `tateProfiniteMap_zero_tateZeroFromInvariants`. -/
 -- blueprint.tex cf:tate-les-lc (ii) (naturality `Θ⁰(j)∘q_A = q_A''∘(j on invariants)`, general k)
+-- Long proof (≈56 lines, PORT_STANDARD rule 7).  Necessary?  Yes: the general-`k` twin of
+-- TateDeltaZeroConcrete's `tateProfiniteMap_zero_tateZeroFromInvariants` (same answer there):
+-- the inverse-limit model forces a componentwise comparison, the left side through the
+-- profinite map's projection compatibility and the layer naturality of the degree-`0`
+-- identification, the right side through the definition of `tateZeroFromInvariantsGen`.
+-- General lemma?  The two halves compute different maps with one user each; the shared layer
+-- bridge is already `tateProfiniteπ_layerZeroIsoGen_hom_apply`.  Strategy: not circular.
 theorem tateProfiniteMap_zero_tateZeroFromInvariantsGen
     (j : A ⟶ A'') (m : (A.ρ).invariants)
     (hinv : j.hom (m : A) ∈ (A''.ρ).invariants) :
@@ -636,6 +649,15 @@ private theorem eqToHom_symm_applyGen {M N : ModuleCat k} (h : M = N) (a : M) :
     (eqToHom h.symm) ((eqToHom h) a) = a := by
   rw [← ModuleCat.comp_apply, eqToHom_trans, eqToHom_refl, ModuleCat.id_apply]
 
+/-- `eqToHom h a = 0 → a = 0` in `ModuleCat k` (the `eqToHom` is an isomorphism).  General-`k`
+twin of TateDeltaZeroConcrete's `eq_zero_of_eqToHom_apply_eq_zero`. (Extracted from
+`exists_seamPre_eq_coboundaryGen` and
+`exists_refine_layerInfl_eq_of_coeff_layerInfl_eq_zeroGen`, PORT_STANDARD rule 7.) -/
+private theorem eq_zero_of_eqToHom_apply_eq_zeroGen {M N : ModuleCat k} (h : M = N) (a : M)
+    (ha : (eqToHom h) a = 0) : a = 0 := by
+  subst h
+  simpa using ha
+
 omit [TotallyDisconnectedSpace G] in
 /-- **Joint surjectivity of `layerInfl` onto `Θ¹(G,B)`** (helper for exactness at
 `Θ¹(G,A')`; blueprint `\label{cf:tate-les-lc}`(iii), the inflation colimit).
@@ -683,6 +705,13 @@ it to `0`; naturality of the transition under `Θ¹(i)` (`fixedRepMap`) then mov
 the vanishing onto the `A'`-side refinement `cV`, and `colimit.w` gives the
 inflation-transition compatibility `layerInfl A' U = layerInfl A' V ∘ (refine)`. -/
 -- blueprint.tex cf:tate-les-lc (ii) (inflation colimit injective up to refinement, degree 0)
+-- Long proof (≈80 lines, PORT_STANDARD rule 7).  Necessary?  Yes: colimit vanishing
+-- (`Concrete.colimit_rep_eq_zero`), the naturality of the Tate↔ordinary bridge under the
+-- coefficient map, and `colimit.w` are three separate arguments, each at the finite layer.
+-- Extraction: the `eqToHom` vanishing helper (shared with `exists_seamPre_eq_coboundaryGen`)
+-- is now `eq_zero_of_eqToHom_apply_eq_zeroGen`; the bridge naturality is the existing
+-- `tateCohomologyFunctor_map_comp_isoGroupCohomology`.  Strategy: the blueprint's refinement
+-- argument (general-`k` twin of TateDeltaZeroConcrete's), not circular.
 theorem exists_refine_layerInfl_eq_of_coeff_layerInfl_eq_zeroGen
     (i : A' ⟶ A) (U : OpenNormalSubgroup G)
     (c : (tateCohomologyFunctor (1 : ℤ)).obj
@@ -709,12 +738,6 @@ theorem exists_refine_layerInfl_eq_of_coeff_layerInfl_eq_zeroGen
     intro B W x
     rw [layerInfl, ModuleCat.comp_apply, ModuleCat.comp_apply]
     rfl
-  -- `eqToHom h a = 0 → a = 0` (the `eqToHom` is an isomorphism).
-  have hkill : ∀ {M N : ModuleCat k} (h : M = N) (a : M),
-      (eqToHom h) a = 0 → a = 0 := by
-    intro M N h a ha
-    have h2 := congrArg (eqToHom h.symm) ha
-    rwa [eqToHom_symm_applyGen, map_zero] at h2
   -- The `A'`-side bridge of `c`.
   set zA' : (finiteLayerSystem A' 1).obj (Opposite.op U) :=
     (CFT.Foundations.tateCohomologyIsoGroupCohomology
@@ -737,7 +760,7 @@ theorem exists_refine_layerInfl_eq_of_coeff_layerInfl_eq_zeroGen
   -- Vanishing of `layerInfl A U (i_U c)` means the class dies at the `A`-side colimit apex.
   have hy0 : colimit.ι (finiteLayerSystem A 1) (Opposite.op U)
       ((finiteLayerSystemNatTrans A' A i 1).app (Opposite.op U) zA') = 0 := by
-    refine hkill (tateProfinite_of_pos A 1 hpos).symm _ ?_
+    refine eq_zero_of_eqToHom_apply_eq_zeroGen (tateProfinite_of_pos A 1 hpos).symm _ ?_
     rw [← hyeq, ← hunfold A U _]
     exact hc
   -- Filteredness: some inflation transition `inflationMap (V ≤ U) 1` already kills it.
@@ -803,6 +826,13 @@ This is the genuine content isolated from
 discharged by that theorem's now machine-checked glue; the residual obligation is
 exactly the finite-layer exactness lift plus the seam↔`δ_V` identification. -/
 -- blueprint.tex cf:tate-les-lc (ii) (finite-layer seam = δ_V realises the killed layer class)
+-- Long proof (≈69 lines, PORT_STANDARD rule 7).  Necessary?  Yes: it transports the
+-- vanishing through the Tate↔ordinary bridge, reads off a coboundary, and checks the
+-- `G`-fixedness of `j(y)` and the cocycle identity on underlying values.  No general lemma:
+-- each block is specific to the seam cocycle (the reusable parts are `seamPre_spec` and the
+-- bridge naturality lemma).  Strategy: a direct route that avoids the layer short exact
+-- sequence (see the comment in the proof); general-`k` twin of TateDeltaZeroConcrete's, not
+-- circular.
 theorem exists_layer_lift_seamLayerClass_eq_of_layer_coeff_eq_zeroGen
     (i : A' ⟶ A) (j : A ⟶ A'') (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -990,18 +1020,13 @@ theorem exists_seamPre_eq_coboundaryGen
     ∃ a' : A'.V, ∀ g : G, seamPre i j hexact m hfix g = A'.ρ g a' - a' := by
   classical
   have : NeZero (1 : ℕ) := ⟨one_ne_zero⟩
-  -- `eqToHom h a = 0 → a = 0` (the `eqToHom` is an isomorphism).
-  have hkill : ∀ {M N : ModuleCat k} (h : M = N) (a : M),
-      (eqToHom h) a = 0 → a = 0 := by
-    intro M N h a ha
-    subst h
-    simpa using ha
   -- Unfold `layerInfl (seamLayerClass …)` (bridge `hom (inv …)` cancels) to the
   -- `eqToHom`-composed inflation-colimit inclusion of `H1π (seamLayerCocycle …)`.
   rw [seamLayerClass] at h0
   simp only [layerInfl, ModuleCat.comp_apply, CategoryTheory.Iso.inv_hom_id_apply] at h0
   -- The `H1π`-class of the seam cocycle dies at the colimit apex.
-  have hcol := hkill (tateProfinite_of_pos A' 1 (by norm_num)).symm _ h0
+  have hcol :=
+    eq_zero_of_eqToHom_apply_eq_zeroGen (tateProfinite_of_pos A' 1 (by norm_num)).symm _ h0
   -- Filteredness: some inflation transition `inflationMap (V ≤ U) 1` already kills it.
   obtain ⟨W, f, hf0⟩ := Concrete.colimit_rep_eq_zero (R := k) (finiteLayerSystem A' 1)
     (Opposite.op U)

@@ -54,6 +54,49 @@ open CategoryTheory Rep CFT.Foundations CFT.TateNakayama
 namespace CFT.ClassFormations
 
 
+/-- `Hom(A, I_Γ)` is finitely generated over `ℤ` for a finitely generated `ℤ`-free `A`:
+`I_Γ = splitAugIdeal` is a `ℤ`-submodule of the finitely generated free `ℤ[Γ]`
+(`Module.Finite.of_injective` through the kernel inclusion), and `Module.Finite.linearMap`
+applies.  Extracted from `finite_relativeHomFixedLayer_faithful_ne_bot` (long-proof rule). -/
+private theorem module_finite_ihom_splitAugIdeal {Γ : Type} [Group Γ] [Finite Γ]
+    (A : Rep ℤ Γ) [Module.Finite ℤ A] [Module.Free ℤ A] :
+    Module.Finite ℤ ((Rep.ihom A).obj (CFT.TateNakayama.splitAugIdeal (G := Γ))) := by
+  -- `I_G = splitAugIdeal` is f.g. over `ℤ` (submodule of the f.g. free `ℤ[Γ]`).
+  let hIG : Module ℤ ↑(CFT.TateNakayama.splitAugIdeal (G := Γ)) :=
+    (CFT.TateNakayama.splitAugIdeal (G := Γ)).hV2
+  have hsc :
+      @SMulCommClass ℤ ℤ ↑(CFT.TateNakayama.splitAugIdeal (G := Γ))
+        (CFT.TateNakayama.splitAugIdeal (G := Γ)).hV2.toDistribMulAction.toDistribSMul.toSMul
+        (CFT.TateNakayama.splitAugIdeal
+          (G := Γ)).hV2.toDistribMulAction.toDistribSMul.toSMul := by
+    have he : (CFT.TateNakayama.splitAugIdeal (G := Γ)).hV2
+        = AddCommGroup.toIntModule ↑(CFT.TateNakayama.splitAugIdeal (G := Γ)) :=
+      Subsingleton.elim _ _
+    rw [he]; infer_instance
+  let hReg : Module ℤ ↑(Rep.leftRegular ℤ Γ) := (Rep.leftRegular ℤ Γ).hV2
+  have hinj0 : Function.Injective
+      (Limits.kernel.ι (CFT.TateNakayama.splittingAug (G := Γ))).hom :=
+    (Rep.mono_iff_injective _).1 inferInstance
+  have hfinReg : Module.Finite ℤ ↑(Rep.leftRegular ℤ Γ) :=
+    inferInstanceAs (Module.Finite ℤ ↑(Rep.leftRegular ℤ Γ))
+  have hnoeth : IsNoetherian ℤ ↑(Rep.leftRegular ℤ Γ) :=
+    isNoetherian_of_isNoetherianRing_of_finite ℤ _
+  have hfinIG : Module.Finite ℤ ↑(CFT.TateNakayama.splitAugIdeal (G := Γ)) := by
+    have hfin :=
+      Module.Finite.of_injective
+        (Limits.kernel.ι (CFT.TateNakayama.splittingAug (G := Γ))).hom.toLinearMap hinj0
+    convert hfin using 2
+  -- Hence `Hom(A,I_G)` is f.g. over `ℤ` (`Module.Finite.linearMap`).
+  -- over `A.hV2`, the default since Mathlib #44219
+  have hf2 : @Module.Free ℤ ↑A _ A.hV1.toAddCommMonoid A.hV2 := inferInstance
+  have hfin2 : @Module.Finite ℤ ↑A _ A.hV1.toAddCommMonoid A.hV2 := inferInstance
+  have key := @Module.Finite.linearMap ℤ ℤ ↑A
+    ↑(CFT.TateNakayama.splitAugIdeal (G := Γ)) _ _ A.hV1 A.hV2 hf2 hfin2
+    (CFT.TateNakayama.splitAugIdeal (G := Γ)).hV1
+    (CFT.TateNakayama.splitAugIdeal (G := Γ)).hV2
+    (CFT.TateNakayama.splitAugIdeal (G := Γ)).hV2 hsc hfinIG
+  convert key using 2 <;> rfl
+
 -- port-source's statement binds `[DecidableEq Γ]` explicitly (sigdiff forbids dropping it;
 -- TechDebt.md §12 `unusedDecidableInType`).
 set_option linter.unusedDecidableInType false in
@@ -68,6 +111,17 @@ the route-(B') induction on `|Γ|` does not reduce.  Its proof is the open task
 `foundations-tate-hs-invariants-dimshift-3-1`. -/
 -- blueprint.tex tn:nakayama-tate (finite/Hom form, relative `N`-fixed layer;
 -- faithful-action base case, `N ≠ ⊥` sub-case — new theory).
+-- Long proof (≈114 lines, > 100; PORT_STANDARD rule 7).  Necessary?  Mostly: it assembles six
+-- inputs for two relative dimension shifts (`finite_relativeTNDimShift_of_finite_cokernel` on the
+-- `Hom(A,-)`-images `S2`, `S1` of the two splitting SESs) plus four coordinate identities for the
+-- `set`-terms, and a third of the lines are the route comments.  Extraction attempt: the one
+-- self-contained block, `Hom(A, I_Γ)` finitely generated over `ℤ` (≈35 lines), is now the
+-- private lemma `module_finite_ihom_splitAugIdeal`; the remaining inputs are 3–6-line
+-- applications of existing lemmas (`finite_tateCohomology_fixedRep_of_cohomologicallyTrivial`,
+-- `tn_nakayama_tate_finite`, `Foundations.finite_tateCohomology`) whose statements mention the
+-- local `S1`/`S2`, so lifting them out would restate those short complexes.  Strategy: the
+-- task's degree-free descent to the f.g.-dual base `finite_relativeHomDualFixedLayer`, not
+-- circular (it never uses this theorem or `finite_relativeHomFixedLayer_faithful`).
 theorem finite_relativeHomFixedLayer_faithful_ne_bot
     {Γ : Type} [Group Γ] [Finite Γ] [DecidableEq Γ]
     (N : Subgroup Γ) [N.Normal]
@@ -151,46 +205,9 @@ theorem finite_relativeHomFixedLayer_faithful_ne_bot
     have hX1 : S1.X₁ = (Rep.ihom A).obj (CFT.TateNakayama.splitAugIdeal (G := Γ)) := by
       rw [hS1def, Functor.mapShortComplex_obj, ShortComplex.map_X₁]; rfl
     rw [hX1]
-    -- `I_G = splitAugIdeal` is f.g. over `ℤ` (submodule of the f.g. free `ℤ[Γ]`).
-    let hIG : Module ℤ ↑(CFT.TateNakayama.splitAugIdeal (G := Γ)) :=
-      (CFT.TateNakayama.splitAugIdeal (G := Γ)).hV2
-    have hsc :
-        @SMulCommClass ℤ ℤ ↑(CFT.TateNakayama.splitAugIdeal (G := Γ))
-          (CFT.TateNakayama.splitAugIdeal (G := Γ)).hV2.toDistribMulAction.toDistribSMul.toSMul
-          (CFT.TateNakayama.splitAugIdeal
-            (G := Γ)).hV2.toDistribMulAction.toDistribSMul.toSMul := by
-      have he : (CFT.TateNakayama.splitAugIdeal (G := Γ)).hV2
-          = AddCommGroup.toIntModule ↑(CFT.TateNakayama.splitAugIdeal (G := Γ)) :=
-        Subsingleton.elim _ _
-      rw [he]; infer_instance
-    let hReg : Module ℤ ↑(Rep.leftRegular ℤ Γ) := (Rep.leftRegular ℤ Γ).hV2
-    have hinj0 : Function.Injective
-        (Limits.kernel.ι (CFT.TateNakayama.splittingAug (G := Γ))).hom :=
-      (Rep.mono_iff_injective _).1 inferInstance
-    have hfinReg : Module.Finite ℤ ↑(Rep.leftRegular ℤ Γ) :=
-      inferInstanceAs (Module.Finite ℤ ↑(Rep.leftRegular ℤ Γ))
-    have hnoeth : IsNoetherian ℤ ↑(Rep.leftRegular ℤ Γ) :=
-      isNoetherian_of_isNoetherianRing_of_finite ℤ _
-    have hfinIG : Module.Finite ℤ ↑(CFT.TateNakayama.splitAugIdeal (G := Γ)) := by
-      have hfin :=
-        Module.Finite.of_injective
-          (Limits.kernel.ι (CFT.TateNakayama.splittingAug (G := Γ))).hom.toLinearMap hinj0
-      convert hfin using 2
-    -- Hence `Hom(A,I_G)` is f.g. over `ℤ` (`Module.Finite.linearMap`).
-    have hfinHom :
-        Module.Finite ℤ ((Rep.ihom A).obj (CFT.TateNakayama.splitAugIdeal (G := Γ))) := by
-      -- over `A.hV2`, the default since Mathlib #44219
-      have hf2 : @Module.Free ℤ ↑A _ A.hV1.toAddCommMonoid A.hV2 := inferInstance
-      have hfin2 : @Module.Finite ℤ ↑A _ A.hV1.toAddCommMonoid A.hV2 := inferInstance
-      have key := @Module.Finite.linearMap ℤ ℤ ↑A
-        ↑(CFT.TateNakayama.splitAugIdeal (G := Γ)) _ _ A.hV1 A.hV2 hf2 hfin2
-        (CFT.TateNakayama.splitAugIdeal (G := Γ)).hV1
-        (CFT.TateNakayama.splitAugIdeal (G := Γ)).hV2
-        (CFT.TateNakayama.splitAugIdeal (G := Γ)).hV2 hsc hfinIG
-      convert key using 2 <;> rfl
     have hfinRes : Module.Finite ℤ
         (Rep.res N.subtype ((Rep.ihom A).obj (CFT.TateNakayama.splitAugIdeal (G := Γ)))) :=
-      hfinHom
+      module_finite_ihom_splitAugIdeal A
     exact Foundations.finite_tateCohomology
       (Rep.res N.subtype ((Rep.ihom A).obj (CFT.TateNakayama.splitAugIdeal (G := Γ)))) j
   -- **The two degree-descent equivalences** (up-to-finite relative Tate dimension

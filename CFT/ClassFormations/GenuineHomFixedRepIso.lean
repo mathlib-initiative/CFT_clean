@@ -30,10 +30,10 @@ reconciliation") as one of the two pieces `φ` is assembled from — the A-slot
 being inflated through `q̄`, `ker q̄` acts trivially on `res q̄ A^W`, so `htriv`
 holds.
 
-The construction and proof are the plain-`Subgroup` transcription of
-`homFixedRepIso`; the mathematics is identical (`U`-equivariance of a `U`-fixed
-`Hom(A,C)` forces its image into `C^U`, and the trivial-`U`-action extension of a
-`Hom(A^U,C^U)` is `U`-fixed).
+The construction is `homFixedRepIsoOfSubgroup` (`FiniteLayerHomTN.lean`), the
+plain-`Subgroup` construction of which `homFixedRepIso` is itself an instance
+(`U`-equivariance of a `U`-fixed `Hom(A,C)` forces its image into `C^U`, and the
+trivial-`U`-action extension of a `Hom(A^U,C^U)` is `U`-fixed).
 
 CONSTRAINTS.  Compile with `lake build`; no new axioms; `ClassFormations`-local
 (no `CFT/Duality/` import).
@@ -48,9 +48,6 @@ universe u
 
 variable {k : Type} [CommRing k] {H : Type} [Group H]
 
--- BUMP (bump-final-green-16): `rw [LinearMap.comp_apply] at hxa` no longer fires on elements of
--- the `↑((Rep.ihom A).obj C)` carrier (BUMP.md A.1 `ihom` row, translation 5).
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Plain-normal-subgroup Hom / fixed-points interchange.**  For any group `H`,
 a normal subgroup `U ⊴ H` acting *trivially* on `A` (`htriv`), the `U`-fixed
 internal hom `Hom(A,C)^U` is identified, as a `Rep k (H ⧸ U)`, with the internal
@@ -68,51 +65,8 @@ coefficient descent `φ`. -/
 noncomputable def genuineHomFixedRepIso (A C : Rep k H) (U : Subgroup H) [U.Normal]
     (htriv : ∀ (u : U) (a : A), A.ρ (u : H) a = a) :
     Rep.quotientToInvariants ((Rep.ihom A).obj C) U ≅
-      (Rep.ihom (Rep.quotientToInvariants A U)).obj (Rep.quotientToInvariants C U) := by
-  refine Rep.mkIso (Representation.Equiv.mk ?_ ?_)
-  · -- underlying `k`-linear equivalence `Hom(A,C)^U ≃ₗ Hom(A^U, C^U)`
-    exact
-      { toFun := fun x =>
-          LinearMap.codRestrict (invariants (C.ρ.comp U.subtype))
-            (x.1 ∘ₗ (invariants (A.ρ.comp U.subtype)).subtype)
-            (fun a s => by
-              have ha : A.ρ ((s : H))⁻¹ a.1 = a.1 :=
-                a.2 ⟨(s : H)⁻¹, U.inv_mem s.2⟩
-              have hxlin :
-                  C.ρ (s : H) ∘ₗ (x.1 : ↑A.V →ₗ[k] ↑C.V) ∘ₗ A.ρ ((s : H))⁻¹ =
-                    (x.1 : ↑A.V →ₗ[k] ↑C.V) := x.2 s
-              have hxa := LinearMap.congr_fun hxlin a.1
-              rw [LinearMap.comp_apply, LinearMap.comp_apply, ha] at hxa
-              exact hxa)
-        map_add' := fun x y => by ext a; rfl
-        map_smul' := fun c x => by ext a; rfl
-        invFun := fun φ =>
-          ⟨(invariants (C.ρ.comp U.subtype)).subtype ∘ₗ φ ∘ₗ
-              LinearMap.id.codRestrict (invariants (A.ρ.comp U.subtype))
-                (fun a s => htriv s a),
-            fun s => by
-              set F := (invariants (C.ρ.comp U.subtype)).subtype ∘ₗ φ ∘ₗ
-                LinearMap.id.codRestrict (invariants (A.ρ.comp U.subtype))
-                  (fun a s => htriv s a) with hF
-              refine LinearMap.ext fun a => ?_
-              have ha : A.ρ ((s : H))⁻¹ a = a :=
-                htriv ⟨(s : H)⁻¹, U.inv_mem s.2⟩ a
-              change C.ρ (s : H) (F (A.ρ ((s : H))⁻¹ a)) = F a
-              rw [ha]
-              exact (φ (LinearMap.id.codRestrict
-                (invariants (A.ρ.comp U.subtype))
-                (fun a s => htriv s a) a)).2 s⟩
-        left_inv := fun x => Subtype.ext (LinearMap.ext fun a => rfl)
-        right_inv := fun φ => LinearMap.ext fun a => rfl }
-  · -- `H ⧸ U`-equivariance of the identification
-    intro g
-    refine QuotientGroup.induction_on g fun a => ?_
-    refine LinearMap.ext fun x => LinearMap.ext fun b => ?_
-    simp only [LinearMap.comp_apply, LinearMap.coe_mk, AddHom.coe_mk,
-      Representation.linHom_apply, Representation.ofQuotient_coe_apply,
-      Representation.subrepresentation_apply, LinearMap.coe_restrict_apply,
-      ← QuotientGroup.mk_inv]
-    rfl
+      (Rep.ihom (Rep.quotientToInvariants A U)).obj (Rep.quotientToInvariants C U) :=
+  homFixedRepIsoOfSubgroup A C U htriv
 
 /-- **Underlying-vector action of `genuineHomFixedRepIso` (forward).**  On the
 underlying `C^U` output, the interchange sends `x` (a `U`-fixed `Hom(A,C)`)

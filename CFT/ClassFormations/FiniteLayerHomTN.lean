@@ -62,6 +62,79 @@ variable {G : Type}
   [CompactSpace G] [TotallyDisconnectedSpace G]
 
 set_option backward.isDefEq.respectTransparency false in
+/-- **Hom / fixed-points interchange at a trivially acting normal subgroup.**  For any group
+`H` and a normal subgroup `U ⊴ H` acting trivially on `A` (`htriv`), the `U`-fixed internal
+hom identifies, as a `Rep k (H ⧸ U)`, with the internal hom of the fixed layers:
+`Hom_k(A,C)^U ≅ Hom_k(A^U, C^U)`.  The common construction behind `homFixedRepIso` (open
+normal `U` of a profinite group) and `genuineHomFixedRepIso` (a plain normal subgroup of a
+finite residual quotient). -/
+-- blueprint.tex tn:nakayama-tate (finite/Hom form; coefficient identification at a
+-- trivial-action layer).
+--
+-- Implementation note: the underlying linear equivalence is constructed *inside* tactic mode
+-- against the expected type coming from `Rep.mkIso`, so that all `Module` instances on the
+-- fixed/internal-hom carriers are the ones the `Rep` objects carry (`Submodule.module`, `hV2`),
+-- avoiding the `AddCommGroup.toIntModule` vs. `Submodule.module` diamond that a standalone
+-- `≃ₗ`-typed definition triggers.
+noncomputable def homFixedRepIsoOfSubgroup {k : Type} [CommRing k] {H : Type} [Group H]
+    (A C : Rep k H) (U : Subgroup H) [U.Normal]
+    (htriv : ∀ (u : U) (a : A), A.ρ (u : H) a = a) :
+    Rep.quotientToInvariants ((Rep.ihom A).obj C) U ≅
+      (Rep.ihom (Rep.quotientToInvariants A U)).obj (Rep.quotientToInvariants C U) := by
+  -- Length (~45 lines): necessary — `Rep.mkIso` needs the full `LinearEquiv` (two maps with
+  -- their `U`-fixedness proofs, linearity, two inverse laws) plus the `H ⧸ U`-equivariance.
+  -- No general lemma to extract: Mathlib has no `Hom(A,C)^U ≅ Hom(A^U, C^U)` for trivially
+  -- acting `U`, and the construction is built in place for the instance reason given above.
+  -- This *is* the extraction: `port-source` built it twice (`homFixedRepIso` for an open
+  -- normal subgroup, `genuineHomFixedRepIso` for a plain one); both are now this definition.
+  -- Strategy is direct (no circularity).
+  refine Rep.mkIso (Representation.Equiv.mk ?_ ?_)
+  · -- underlying `k`-linear equivalence `Hom(A,C)^U ≃ₗ Hom(A^U, C^U)`
+    exact
+      { toFun := fun x =>
+          LinearMap.codRestrict (invariants (C.ρ.comp U.subtype))
+            (x.1 ∘ₗ (invariants (A.ρ.comp U.subtype)).subtype)
+            (fun a s => by
+              -- forward: `f` maps `A^U` into `C^U` (holds for every `U`)
+              have ha : A.ρ ((s : H))⁻¹ a.1 = a.1 :=
+                a.2 ⟨(s : H)⁻¹, U.inv_mem s.2⟩
+              have hxlin :
+                  C.ρ (s : H) ∘ₗ (x.1 : ↑A.V →ₗ[k] ↑C.V) ∘ₗ A.ρ ((s : H))⁻¹ =
+                    (x.1 : ↑A.V →ₗ[k] ↑C.V) := x.2 s
+              have hxa := LinearMap.congr_fun hxlin a.1
+              rw [LinearMap.comp_apply, LinearMap.comp_apply, ha] at hxa
+              exact hxa)
+        map_add' := fun x y => by ext a; rfl
+        map_smul' := fun c x => by ext a; rfl
+        invFun := fun φ =>
+          ⟨(invariants (C.ρ.comp U.subtype)).subtype ∘ₗ φ ∘ₗ
+              LinearMap.id.codRestrict (invariants (A.ρ.comp U.subtype))
+                (fun a s => htriv s a),
+            fun s => by
+              -- backward: the extension of `φ` is `U`-fixed (uses `htriv`)
+              set F := (invariants (C.ρ.comp U.subtype)).subtype ∘ₗ φ ∘ₗ
+                LinearMap.id.codRestrict (invariants (A.ρ.comp U.subtype))
+                  (fun a s => htriv s a) with hF
+              refine LinearMap.ext fun a => ?_
+              have ha : A.ρ ((s : H))⁻¹ a = a :=
+                htriv ⟨(s : H)⁻¹, U.inv_mem s.2⟩ a
+              change C.ρ (s : H) (F (A.ρ ((s : H))⁻¹ a)) = F a
+              rw [ha]
+              exact (φ (LinearMap.id.codRestrict
+                (invariants (A.ρ.comp U.subtype))
+                (fun a s => htriv s a) a)).2 s⟩
+        left_inv := fun x => Subtype.ext (LinearMap.ext fun a => rfl)
+        right_inv := fun φ => LinearMap.ext fun a => rfl }
+  · -- `H ⧸ U`-equivariance of the identification
+    intro g
+    refine QuotientGroup.induction_on g fun a => ?_
+    refine LinearMap.ext fun x => LinearMap.ext fun b => ?_
+    simp only [LinearMap.comp_apply, LinearMap.coe_mk, AddHom.coe_mk,
+      Representation.linHom_apply, Representation.ofQuotient_coe_apply,
+      Representation.subrepresentation_apply, LinearMap.coe_restrict_apply,
+      ← QuotientGroup.mk_inv]
+    rfl
+
 /-- **Coefficient identification at a trivial-action layer** (`tn:nakayama-tate`,
 finite/Hom form, coefficient step).  When the open normal `U` acts trivially on
 `A` (`htriv`, equivalently `A^U = A`), the internal-hom fixed points identify
@@ -74,69 +147,13 @@ this is `Hom_ℤ(A^U, C^U)`.  **This identification is FALSE for general `U`** �
 is precisely the trivial-`U`-action hypothesis that makes it hold. -/
 -- blueprint.tex tn:nakayama-tate (finite/Hom form; coefficient identification at a
 -- trivial-action layer). See also profinite-cohom:colim (the modules `A^U` over `G/U`).
---
--- Implementation note: the underlying ℤ-linear equivalence is constructed *inside*
--- tactic mode against the expected type coming from `Rep.mkIso`, so that all
--- `Module ℤ` instances on the fixed/internal-hom carriers are the ones the `Rep`
--- objects carry (`Submodule.module`, `hV2`), avoiding the `AddCommGroup.toIntModule`
--- vs. `Submodule.module` diamond that a standalone `≃ₗ[ℤ]`-typed definition triggers.
 noncomputable def homFixedRepIso {k : Type} [CommRing k] (A C : Rep k G)
     (U : OpenNormalSubgroup G)
     (htriv : ∀ (u : (U : Subgroup G)) (a : A), A.ρ (u : G) a = a) :
     Rep.quotientToInvariants ((Rep.ihom A).obj C) (U : Subgroup G) ≅
       (Rep.ihom (Rep.quotientToInvariants A (U : Subgroup G))).obj
-        (Rep.quotientToInvariants C (U : Subgroup G)) := by
-  -- Length (~45 lines): necessary — `Rep.mkIso` needs the full `LinearEquiv` (two maps with
-  -- their `U`-fixedness proofs, linearity, two inverse laws) plus the `G ⧸ U`-equivariance.
-  -- No general lemma to extract: Mathlib has no `Hom(A,C)^U ≅ Hom(A^U, C^U)` for trivially
-  -- acting `U`, and the construction is built in place for the instance reason given above.
-  -- Strategy is direct (no circularity).
-  refine Rep.mkIso (Representation.Equiv.mk ?_ ?_)
-  · -- underlying ℤ-linear equivalence `Hom(A,C)^U ≃ₗ Hom(A^U, C^U)`
-    exact
-      { toFun := fun x =>
-          LinearMap.codRestrict (invariants (C.ρ.comp (U : Subgroup G).subtype))
-            (x.1 ∘ₗ (invariants (A.ρ.comp (U : Subgroup G).subtype)).subtype)
-            (fun a s => by
-              -- forward: `f` maps `A^U` into `C^U` (holds for every `U`)
-              have ha : A.ρ ((s : G))⁻¹ a.1 = a.1 :=
-                a.2 ⟨(s : G)⁻¹, (U : Subgroup G).inv_mem s.2⟩
-              have hxlin :
-                  C.ρ (s : G) ∘ₗ (x.1 : ↑A.V →ₗ[k] ↑C.V) ∘ₗ A.ρ ((s : G))⁻¹ =
-                    (x.1 : ↑A.V →ₗ[k] ↑C.V) := x.2 s
-              have hxa := LinearMap.congr_fun hxlin a.1
-              rw [LinearMap.comp_apply, LinearMap.comp_apply, ha] at hxa
-              exact hxa)
-        map_add' := fun x y => by ext a; rfl
-        map_smul' := fun c x => by ext a; rfl
-        invFun := fun φ =>
-          ⟨(invariants (C.ρ.comp (U : Subgroup G).subtype)).subtype ∘ₗ φ ∘ₗ
-              LinearMap.id.codRestrict (invariants (A.ρ.comp (U : Subgroup G).subtype))
-                (fun a s => htriv s a),
-            fun s => by
-              -- backward: the extension of `φ` is `U`-fixed (uses `htriv`)
-              set F := (invariants (C.ρ.comp (U : Subgroup G).subtype)).subtype ∘ₗ φ ∘ₗ
-                LinearMap.id.codRestrict (invariants (A.ρ.comp (U : Subgroup G).subtype))
-                  (fun a s => htriv s a) with hF
-              refine LinearMap.ext fun a => ?_
-              have ha : A.ρ ((s : G))⁻¹ a = a :=
-                htriv ⟨(s : G)⁻¹, (U : Subgroup G).inv_mem s.2⟩ a
-              change C.ρ (s : G) (F (A.ρ ((s : G))⁻¹ a)) = F a
-              rw [ha]
-              exact (φ (LinearMap.id.codRestrict
-                (invariants (A.ρ.comp (U : Subgroup G).subtype))
-                (fun a s => htriv s a) a)).2 s⟩
-        left_inv := fun x => Subtype.ext (LinearMap.ext fun a => rfl)
-        right_inv := fun φ => LinearMap.ext fun a => rfl }
-  · -- `G ⧸ U`-equivariance of the identification
-    intro g
-    refine QuotientGroup.induction_on g fun a => ?_
-    refine LinearMap.ext fun x => LinearMap.ext fun b => ?_
-    simp only [LinearMap.comp_apply, LinearMap.coe_mk, AddHom.coe_mk,
-            Representation.linHom_apply, Representation.ofQuotient_coe_apply,
-      Representation.subrepresentation_apply, LinearMap.coe_restrict_apply,
-      ← QuotientGroup.mk_inv]
-    rfl
+        (Rep.quotientToInvariants C (U : Subgroup G)) :=
+  homFixedRepIsoOfSubgroup A C (U : Subgroup G) htriv
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Underlying-vector action of `homFixedRepIso` (forward).**  On the underlying

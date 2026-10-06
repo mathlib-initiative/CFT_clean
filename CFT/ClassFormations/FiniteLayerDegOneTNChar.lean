@@ -79,6 +79,12 @@ noncomputable def tnDualCharacterModuleIso
     tateCohomology ((Rep.ihom A).obj C) i ≅
       ModuleCat.of ℤ (CharacterModule (tateCohomology A (2 - i))) := by
   classical
+  -- Length (~43 lines, half comments): necessary — four genuine steps (Nakayama adjoint iso,
+  -- the torsion identification `Ĥ²(H,C) ≅ (ℚ/ℤ)[#H]`, its `ℤ`-linear promotion, the codomain
+  -- `Hom(-, (ℚ/ℤ)[#H]) ≅ CharacterModule` on torsion modules), each a named Mathlib/CFT iso.
+  -- Extraction: `CFT.FiniteReciprocity.tnZeroDual` is the `A = ℤ`, `i = 0` instance of this
+  -- construction and could be re-derived from it, but it lives upstream (FiniteReciprocity) and
+  -- is not part of this port slab. Strategy: direct composition, not circular.
   -- `A` is `ℤ`-free, so the Tate–Nakayama adjoint is an iso at degree `i`.
   haveI := tn_nakayama_tate C c hC hγ A i
   -- Every element of `Ĥ²⁻ⁱ(H,A)` is `#H`-torsion (`foundations:annihilation`).

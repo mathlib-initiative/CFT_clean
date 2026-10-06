@@ -83,6 +83,13 @@ noncomputable def homLayerCoeffReductionIso {k : Type} [CommRing k] (A C : Rep k
         (Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj
           (Rep.quotientToInvariants C (W : Subgroup G)))
           ((U : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G)))) := by
+  -- Length (~60 lines): necessary for this route — `Rep.mkIso` needs the full linear
+  -- equivalence (two maps with their fixedness proofs, linearity, inverse laws) plus the
+  -- equivariance across the Noether-III relabel. The structural alternative is a composite:
+  -- `Hom(A,C)^U ≅ (Hom(A,C)^W)^Ū` (iterated invariants along Noether III), then
+  -- `homFixedRepIsoOfSubgroup` at `W` under the `Ū`-invariants functor; Mathlib
+  -- has no iterated-invariants iso to build it from, and the in-place construction is the same
+  -- size as that missing lemma, so it is kept. Not circular.
   letI : (U : Subgroup G).Normal := U.isNormal'
   letI : (W : Subgroup G).Normal := W.isNormal'
   set W' : Subgroup G := (W : Subgroup G) with hW'

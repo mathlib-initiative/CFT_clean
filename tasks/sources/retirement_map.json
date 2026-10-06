@@ -1293,5 +1293,12 @@
   "sites": 1,
   "replacement": "(totallyDisconnectedSpace_tateProfiniteLC A'' hlcA'' 0 le_rfl)",
   "techdebt": "Not a retirement: a positional instance argument whose binder no longer exists. On `port/cft`, `CFT.ClassFormations.pSylowRetraction` (CFT/ClassFormations/ProfinitePSylowRetraction.lean, landed by port-classformations-l03-1) elaborates WITHOUT the `[T2Space X]` binder port-source's has (verified: port-source's file compiled against this tree prints `... [CompactSpace X] → [T2Space X] → [TotallyDisconnectedSpace X] → ...`, ours `... [CompactSpace X] → [TotallyDisconnectedSpace X] → ...`): the unused section instance was dropped by the zero-warning pass (TechDebt.md §12 table, `unusedSectionVars` row: omitting a binder 'silently shifts every positional caller'; §21: 'Disclose `omit [inst] in` lines ... `sigdiff` cannot see them'). An `@pSylowRetraction X _ top grp compact t2 td p hp y` caller must therefore drop the `T2Space` argument; the proposition is unchanged (the dropped argument is an instance proof the definition never used). Site: hypothesis `hy` of `exists_tateδ0_eq_layerInfl_ker_pk_sameLayer` in CFT/ClassFormations/SeamKerDivisionLift.lean (task port-classformations-l50-2); the same two-line spelling recurs in port-source's SeamPSylowAssemblyGen and TateDeltaZeroBoundaryPMap(Gen) (9 more sites)."
+ },
+ {
+  "removed": "(t2Space_tateProfiniteLC A'' hA'' 0 le_rfl)\n            (totallyDisconnectedSpace_tateProfiniteLC A'' hA'' 0 le_rfl)",
+  "files": 1,
+  "sites": 1,
+  "replacement": "(totallyDisconnectedSpace_tateProfiniteLC A'' hA'' 0 le_rfl)",
+  "techdebt": "Same non-retirement as the `hlcA''` spelling of this row (added by port-classformations-l50-2): `CFT.ClassFormations.pSylowRetraction` on `port/cft` has no `[T2Space X]` binder (dropped by the zero-warning pass, `omit [T2Space X] in` in CFT/ClassFormations/ProfinitePSylowRetraction.lean; TechDebt.md §12 table `unusedSectionVars` row, §21), so a positional `@pSylowRetraction` caller drops the `T2Space` argument; the proposition is unchanged. This spelling (hypothesis named `hA''`) is the site `hy` of `exists_tateδ0Gen_eq_layerInfl_ker_pk_sameLayer` in CFT/ClassFormations/SeamPSylowAssemblyGen.lean (task port-classformations-l51-3); sigdiff substitutes on spelling, so the `hlcA''` row does not match it."
  }
 ]

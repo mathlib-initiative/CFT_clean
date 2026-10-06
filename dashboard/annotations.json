@@ -6386,6 +6386,31 @@
   "task": "port-classformations-l24-1",
   "date": "2026-10-02"
  },
+ "CFT.ClassFormations.NakayamaTateNonposResidualNTRecon::backward.isDefEq.respectTransparency.types=false::nakayamaPairing_moduleIso_eq": {
+  "cause": "upstream",
+  "needs": [
+   "tateCohomologyFunctor",
+   "CFT.Cup.tateCup"
+  ],
+  "note": "Removing the marker breaks `rw [← ModuleCat.comp_apply, ← Functor.map_comp, Iso.hom_inv_id, …] at happ` (`Did not find an occurrence of the pattern Functor.map ?self ?f ≫ Functor.map ?self ?g`): after `IsTateCup.functorial` the `(tateCohomologyFunctor (2 - i)).map ψ.inv`/`.map ψ.hom` factors meet at `(tateCohomologyFunctor _).obj A₁` vs `tateCohomology A₁ _`, a Mathlib-side `tateCohomologyFunctor` carrier seam. seamcheck could not minimise the recorded set (NOT-CAPTURED), so it lists every unfolded constant, including `CFT.Cup.tateCup` (verdict `difficult`, dashboard/definitions/CFT.Cup.tateCup.json, task port-cup-l22-1-1-1); the two sibling lemmas `nakayamaPairing_classModule{Iso,Mor}_eq` with the same `functorial` proof shape pass seamcheck's ours-blocked `.default` check (`blockours: OK`), so `tateCup` is not load-bearing there (task port-classformations-l55-1)."
+ },
+ "CFT.ClassFormations.NakayamaTateNonposResidualNTRecon::backward.isDefEq.respectTransparency.types=false::nakayamaTateDualIso_moduleIso_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "CharacterModule",
+   "LinearMap.toAddMonoidHom"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck: LinearMap.toAddMonoidHom, CharacterModule). Without the marker `rw [AddMonoidHom.comp_apply]` fails (`Did not find an occurrence of the pattern (AddMonoidHom.comp ?g ?f) ?x`): the `CharacterModule` value of `nakayamaTateDualIso` composed with `(…).hom.toAddMonoidHom` is typed at `CharacterModule M` (a plain Mathlib def for `M →+ AddCircle`) and only unfolds to an `AddMonoidHom` under the flag (task port-classformations-l55-1)."
+ },
+ "CFT.ClassFormations.PontryaginLimitColimit::backward.isDefEq.respectTransparency.types=false::tateProfiniteLayerPontryaginDualComparison_surjective": {
+  "cause": "upstream",
+  "needs": [
+   "PontryaginDual",
+   "PontryaginDual.map",
+   "Additive"
+  ],
+  "note": "Load-bearing set Mathlib-only after tagging this module's wrappers (seamcheck: PontryaginDual, PontryaginDual.map, Additive, ContinuousMonoidHom.comp/compLeft, PontryaginDual.instFunLikeCircle). Without the marker `rw [tateProfiniteLayerPontryaginDualComparison_ι_apply]` fails to match: the colimit element `Additive.ofMul ψ'` is typed at `Additive (PontryaginDual …)` while `(layerPontryaginDualFunctor …).obj (op U)` is `AddCommGrpCat.of (Additive (PontryaginDual …))`, a Mathlib carrier seam (task port-classformations-l55-1)."
+ },
  "CFT.ClassFormations.DeflationTermCompact::backward.isDefEq.respectTransparency.types=false::wholeLayerZero_cochainsIso₀_mem": {
   "cause": "upstream",
   "needs": [

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.layerPontryaginDualFunctor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` in CFT/ClassFormations/PontryaginLimitColimit.lean",
+   "outcome": "works: transparent wrapper: `Functor.mk` of `AddCommGrpCat.of`/`PontryaginDual.map` of known maps",
+   "evidence": "seamcheck CFT.ClassFormations.PontryaginLimitColimit (.lake/seams.json before, .lake/seams2.json after): hidden ours 2 -> 0 (tateProfiniteLayerPontryaginDualComparison_ι_apply now needs only MonoidHom.toAdditive; ..._injective only Mathlib constants); lake build green, 0 warnings"
+  }
+ ],
+ "reason": "transparent wrapper: `Functor.mk` of `AddCommGrpCat.of`/`PontryaginDual.map` of known maps",
+ "task": "port-classformations-l55-1",
+ "date": "2026-10-06"
+}

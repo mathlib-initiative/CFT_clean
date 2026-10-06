@@ -11877,5 +11877,42 @@
   "note": "Task port-duality-l50-3. Swapped twin of FiniteLayerCupTNAgreementNonpos::profiniteLayerCup_evalPairing_eq_nakayamaPairing. The proof is `rw [profiniteLayerCup, tateCup_evalPairing_fixedLayer_coeff_reduction_swapped]` + monoidal reassociation; the second rewrite matches the unfolded `profiniteLayerCup` body only up to unfolding `tensorCoeff` (captured load-bearing set; verdict api-lemma, dashboard/definitions/CFT.ProfiniteCohomology.tensorCoeff.json: `Rep.ofHom` of a `codRestrict`, not a wrapper). Its API lemmas (`tensorCoeff_hom_toLinearMap`, `_hom_apply_tmul`) are element-level and do not apply to this morphism-level rewrite.",
   "task": "port-duality-l50-3",
   "date": "2026-10-06"
+ },
+ "CFT.ClassFormations.TateProfiniteSeamZeroDeltaBridgeCompat::erw=::padicTensorBridgeGen_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "ModuleCat.extendScalars",
+   "ModuleCat.ExtendScalars.obj'",
+   "ModuleCat.restrictScalars",
+   "ModuleCat.RestrictScalars.obj'"
+  ],
+  "reason": "`add` case of `induction y using TensorProduct.inductionOn` (line ~108): the induction variables `x z` are typed `↑((restrictScalars (Int.castRingHom ℤ_[p])).obj ↧ℤ_[p]) ⊗[ℤ] ↑A^G`, while `((extendScalars …).map φ).hom` expects `↑((extendScalars …).obj A^G)`; the two carriers agree only by unfolding Mathlib's `ExtendScalars.obj'`. Measured (task port-debt-classformations-tateprofiniteseamzerodeltabridgecompat-1): `rw [map_add ((ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map φ).hom]` -> `Did not find an occurrence of the pattern (ModuleCat.Hom.hom (…map φ)) (?x + ?y)`, with Lean's note `The target expression is not type-correct under the implicit transparency level` (`Application type mismatch: x + z has type …restrictScalars… ⊗[ℤ] … but is expected to have type ↑((ModuleCat.extendScalars …).obj …)`). The neighbouring `rw [map_add (padicTensorBridgeGen M p)]` (tagged wrapper, verdict `tagged`) is plain. Same seam as the sibling `padicZeroTensorBridge_naturality` (TateProfiniteZeroPadicBridge) and Mathlib's own `ModuleCat.ExtendScalars.map'_comp`, which uses `erw` here.",
+  "fix": "Upstream: a reducible `Add`/carrier for Mathlib's `ModuleCat.ExtendScalars.obj'` (so `↑((extendScalars f).obj M)` is `.implicit`-defeq to `(restrictScalars f).obj R ⊗[ℤ] M`), or a Mathlib `ModuleCat.ExtendScalars` induction principle stated on the `obj'` carrier; then both `map_add` rewrites become plain `rw`.",
+  "task": "port-debt-classformations-tateprofiniteseamzerodeltabridgecompat-1"
+ },
+ "CFT.ClassFormations.TateProfiniteSeamZeroDeltaBridgeCompat::erw=::padicTensorBridgeGen_naturality::1": {
+  "cause": "upstream",
+  "needs": [
+   "ModuleCat.extendScalars",
+   "ModuleCat.ExtendScalars.obj'",
+   "ModuleCat.restrictScalars",
+   "ModuleCat.RestrictScalars.obj'"
+  ],
+  "reason": "`add` case, second `map_add` (line ~110): `padicZeroTensorBridge A p` (tagged, verdict `tagged`, so tagging cannot help) is applied to `x + z` whose `+` is the `TensorProduct` addition from `inductionOn`, while its domain is the `ExtendScalars.obj'` carrier. Measured (task port-debt-classformations-tateprofiniteseamzerodeltabridgecompat-1, with line 108 kept `erw`): `rw [map_add (padicZeroTensorBridge A p) x z]` -> `Did not find an occurrence of the pattern (padicZeroTensorBridge A p) (x + z)`, Lean's note: target not type-correct at `.implicit` (`Application type mismatch: x has type …restrictScalars… ⊗[ℤ] … but is expected to have type ↑((ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).obj …)`).",
+  "fix": "Upstream: a reducible `Add`/carrier for Mathlib's `ModuleCat.ExtendScalars.obj'` (so `↑((extendScalars f).obj M)` is `.implicit`-defeq to `(restrictScalars f).obj R ⊗[ℤ] M`), or a Mathlib `ModuleCat.ExtendScalars` induction principle stated on the `obj'` carrier; then both `map_add` rewrites become plain `rw`.",
+  "task": "port-debt-classformations-tateprofiniteseamzerodeltabridgecompat-1"
+ },
+ "CFT.ClassFormations.TateProfiniteSeamZeroDeltaBridgeCompat::erw=::tateProfiniteSeamZeroDelta_bridge_square": {
+  "cause": "upstream",
+  "needs": [
+   "ModuleCat.ExtendScalars.map_tmul",
+   "ModuleCat.extendScalars",
+   "ModuleCat.ExtendScalars.obj'",
+   "ModuleCat.restrictScalars",
+   "ModuleCat.RestrictScalars.obj'"
+  ],
+  "reason": "after the source square, the pure tensor `1 ⊗ₜ[ℤ] (tateProfiniteLayerZeroIso …).hom (…)` is typed `ℤ_[p] ⊗[ℤ] ↑↧(A^G ⧸ normFiltration …)` while `(extendScalars …).map (iso.inv ≫ δfixed)` expects `↑((ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).obj (tateProfiniteZeroLayer S.X₃ U₀))`. Measured (task port-debt-classformations-tateprofiniteseamzerodeltabridgecompat-1): `rw [ModuleCat.ExtendScalars.map_tmul]` -> `Did not find an occurrence of the pattern (ConcreteCategory.hom ((ModuleCat.extendScalars ?f).map ?g)) (?s ⊗ₜ[?m] ?m)`, with the `Application type mismatch` note (target not type-correct at `.implicit`). Same carrier diamond as the upstream-annotated `CFT.ProfiniteCohomology.TateConnecting::…::extendScalars_padic_one_tmul_zsmul`. The surrounding `rw [ModuleCat.comp_apply, Iso.hom_inv_id_apply]`/`rfl` ride tagged wrappers (`tateProfiniteLayerZeroIso`, `abelianProfinitePSylow_congr`, `invLimPSylow_addEquiv_invLimPrimary`).",
+  "fix": "Upstream: a `ModuleCat.ExtendScalars.map_tmul` stated at the `(restrictScalars f).obj R ⊗ M` spelling (or a reducible `ExtendScalars.obj'` carrier), so the rewrite matches at `.implicit`.",
+  "task": "port-debt-classformations-tateprofiniteseamzerodeltabridgecompat-1"
  }
 }

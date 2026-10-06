@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-tateprofiniteseamzerodeltabridgecompat-1
 title: 'Debt reduction: TateProfiniteSeamZeroDeltaBridgeCompat — 1 set_option, 4 erw: fold the rTensor diamond, annotate the
   ExtendScalars seams'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Landed module CFT/ClassFormations/TateProfiniteSeamZeroDeltaBridgeCompat.lean carries 1 scoped core set_option (respectTransparency.types,
@@ -113,3 +113,36 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 4, "change": 3, "respectTransparency": 1, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-03). Counts before -> after: core set_option 1 -> 1; erw 4 -> 3; change 3 -> 3.
+  Per-site outcome:
+  - 254 `tateProfiniteZero_padic_addEquiv_layerComponent_evalAux`: REMOVED. Plain
+    `rw [rTensor_congr_refl_comp p _ (tateProfiniteZeroLayerProj A U₀).hom]` elaborates as is, no
+    instance pin needed (the filed diagnosis of a source-side `toIntModule` diamond was wrong at this
+    site: the free `[Module ℤ X]`/`[Module ℤ Y]` unify with the goal's instance at instance
+    transparency). seamcheck: evalAux's residual FAIL needs are Mathlib-only (`QuotientAddGroup.*`,
+    from the later coset chase), none from the rTensor/congr step; hidden ours 0.
+  - 108 `padicTensorBridgeGen_naturality`: stays, annotated upstream
+    `…::erw=::padicTensorBridgeGen_naturality` (rw: target not type-correct at .implicit,
+    `x + z` typed `restrictScalars… ⊗[ℤ] …` vs `↑((extendScalars …).obj …)`).
+  - 110 same decl: stays, annotated upstream `…::erw=::padicTensorBridgeGen_naturality::1`.
+  - 521 `tateProfiniteSeamZeroDelta_bridge_square`: stays, annotated upstream
+    `…::erw=::tateProfiniteSeamZeroDelta_bridge_square` (map_tmul carrier diamond).
+  - 152 set_option: re-confirmed load-bearing (strip -> `rw [tensorPadic_equiv_invLim_padic_tmul_one_coe]`
+    fails at line 171, `Module.Finite.shrink` type mismatch); existing upstream annotation kept. The
+    real root is in `tensorPadic_equiv_invLim_padic'` (UniversalNorms) which instantiates
+    `tensorPadic_equiv_invLim_padic (B := Shrink B)` with `Module.Finite.shrink` (typed at
+    `Shrink.instModule`, not `toIntModule`); the `_coe` lemma's statement carries the same `haveI`,
+    so fixing it there touches a landed statement — not attempted.
+  Validation: `bash scripts/port-gate.sh` -> GATE PASS (full build green, rule 5 statements OK,
+  hidden ours 0).
+  Lessons:
+  - Next time, try plain `rw` on an `erw` before believing a filed "instance diamond" diagnosis:
+    site 254 was demotable with a one-character edit (`lake env lean <file>` checks it in ~5 s here).
+  - Next time, when an `erw` follows `induction … using TensorProduct.inductionOn` on an
+    `extendScalars` carrier, expect it to be the `ExtendScalars.obj'` carrier seam: the `rw` error's
+    "not type-correct under the implicit transparency" note plus the `Application type mismatch`
+    is the evidence to paste into the upstream annotation.
+  - Next time, watch for the `Module.Finite.shrink` instance in `tensorPadic_equiv_invLim_padic'`
+    (UniversalNorms): it is the root of the `respectTransparency.types` flags downstream; a fix
+    must supply a `toIntModule`-typed `Module.Finite` proof in the def and its `_coe` statement.

@@ -591,6 +591,10 @@ The three primitive facts `sHfa`, `sHaConn`, `sHaDoublePrime` (deliverables 5–
 now proved in this module) are supplied directly, so this assembly is a fully
 self-contained `EngineInputSide` value requiring no external hypotheses. -/
 -- blueprint.tex profinite-cup:cts-delta ; cf:tate-les-lc (ii)
+-- PORT (PORT_STANDARD.md rule 3): `@[implicit_reducible]` — transparent wrapper, a structure
+-- literal whose every field is a named declaration of this module (or `seamLayerClass` /
+-- `tateH0ToTateZero ∘ H0Iso.inv`); consumers read its fields by projection.
+@[implicit_reducible]
 noncomputable def seamEngineInputS :
     EngineInputSide (Rep.quotientToInvariants S.X₁ (W : Subgroup G)) (Rep.quotientToInvariants S.X₂
         (W : Subgroup G))

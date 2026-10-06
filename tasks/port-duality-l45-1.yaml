@@ -60,8 +60,14 @@ notes: |
   - TopRep reshape (CONTCOHOM_TOPREP.md §2) for the apex/continuous-cohomology part (`apexIso`, `continuousCohomology 2
     (discreteModel C)`, `continuousInf`), names/hypotheses kept.
   - Tagged `@[implicit_reducible]` (verdict files under dashboard/definitions/): `apexIso` (iso composite), `homRepApply`
-    (coercion relabel), `homRepEv`, `homRepEvSet`, `homRepFix`, `homRepGen`, `homRepRank`, `homRepW`, and the four
-    `homRepProfiniteGrp*` wrappers.
+    (coercion relabel), `homRepEv`, `homRepEvSet`, `homRepGen`, `homRepRank`, `homRepW`. The four `homRepProfiniteGrp*`
+    wrappers in Duality/ProfiniteAssembly were already tagged (existing verdicts cited; not touched here).
+  - Revision (review turn 2): `homRepFix` is a `.choose`, not a wrapper — tag removed; verdict `api-lemma`:
+    `homRepFix_spec` unfolds it via the equation lemma (`revert g; rw [homRepFix]; intro g; exact …choose_spec`), strict
+    check clean. Dropped the `e1 := rfl`/`rw` ladder (use `sigmaMap_apply`); `hRHS` via `AddSubmonoidClass.coe_finsetSum`
+    + `AddSubgroupClass.coe_zsmul`; `hap`/`hapL` via `LinearMap.toAddMonoidHom_coe` / `simp only [..., LinearMap.coe_mk]`.
+  - For Edison: `homRep_isLevelCompact` has an unused hypothesis `fmC : FormationModule C` (port-source statement, kept for
+    sigdiff); silenced with `have _ := fmC` instead of `set_option linter.unusedVariables false in`.
   - API lemmas (rfl, the intended unfolding point): `dualityPairing_apply`, `finiteLayerDualityPairing_apply`, and the `₂`/`₁`
     variants; the three `*_reflection` proofs `rw` with them instead of `change` (before: blockours FAIL on all three; after:
     blockours OK).
@@ -80,4 +86,8 @@ notes: |
     uncaptured rows say nothing about the gate verdict.
   - Watch for `rw … at h` on a hypothesis about `liftQ (ker φ) g hle`: rewriting `φ` breaks the motive (`hle : φ.ker ≤ …`);
     compute the two sides as separate `have`s and `rw [← h1, h, h2]` in the goal instead.
+  - Next time, `unfold d at h` does not remove a seam on a `.choose`-bodied `d` (the hypothesis is cast by defeq); in the
+    spec lemma `revert h; rw [d]; intro h` instead — the rewrite goes through `d.eq_1` and the strict check passes.
+  - Next time, the coercion of a `•` on an `invSub`/submodule element of a `Rep ℤ` is `AddSubgroupClass.coe_zsmul`, not
+    `Submodule.coe_smul` (the latter misses: the action elaborates as `zsmul`).
   - Never `pkill -f '<pattern>'` from the bash tool with the pattern on the same command line: it kills the tool's own shell.

@@ -1,14 +1,24 @@
 {
  "definition": "CFT.Duality.homRepFix",
- "verdict": "tagged",
+ "verdict": "api-lemma",
  "tried": [
   {
-   "fix": "@[implicit_reducible] on the definition (named witness: `(exists_openNormal_fixed hA).choose` under a `haveI` of the pinned Module.Finite instance — a pure relabel of a chosen witness, whose only consumer of the unfolding is its spec lemma `homRepFix_spec`)",
-   "outcome": "works: homRepFix_spec had needs_ours = [homRepFix] (ARG g : ↥(homRepFix A hA) ≠ ↥(…).choose); after tagging it passes the strict check.",
-   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Duality.TopologicalPairing, before vs after tagging; lake build CFT.Duality.TopologicalPairing green, 0 warnings"
+   "fix": "@[implicit_reducible] on the definition",
+   "outcome": "cleared the seam, but rejected in review: the body is `(exists_openNormal_fixed hA).choose`, a choice, not a transparent wrapper (same ruling as the CFT.Cup.tateCup and CompleteResolution.homotopyEquiv verdicts). Tag removed.",
+   "evidence": "reviewer feedback on worktree_000448, discussion turn 2"
+  },
+  {
+   "fix": "`unfold homRepFix at g` in homRepFix_spec",
+   "outcome": "fails the strict check: the unfolded hypothesis is still a defeq cast (ARG g : ↥↑(homRepFix A hA).toOpenSubgroup ≠ ↥↑⋯.choose.toOpenSubgroup)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Duality.TopologicalPairing"
+  },
+  {
+   "fix": "homRepFix_spec as the API lemma: `revert g; rw [homRepFix]; intro g; exact (exists_openNormal_fixed (A := A) hA).choose_spec a g` (propositional rewrite through the equation lemma homRepFix.eq_1)",
+   "outcome": "works: homRepFix_spec passes the strict check (no longer in fails); consumers homRep_layer_apply_mem / isDiscrete_homRep use only homRepFix_spec and have needs_ours = []",
+   "evidence": "lake build CFT.Duality.TopologicalPairing green, 0 warnings; seamcheck as above: homRepFix_spec absent from fails"
   }
  ],
- "reason": "named witness: `(exists_openNormal_fixed hA).choose` under a `haveI` of the pinned Module.Finite instance — a pure relabel of a chosen witness, whose only consumer of the unfolding is its spec lemma `homRepFix_spec`",
+ "reason": "`homRepFix` is a chosen witness (Exists.choose), not a wrapper; its spec lemma `homRepFix_spec` is the API consumers use, and it unfolds the definition only through the equation lemma (a rewrite), so no proof needs the definition unfolded at default transparency.",
  "task": "port-duality-l45-1",
- "date": "2026-10-05"
+ "date": "2026-10-06"
 }

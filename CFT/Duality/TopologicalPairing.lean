@@ -162,7 +162,6 @@ theorem homRep_finite_hV2 (A : Rep ℤ G) [Module.Finite ℤ A] :
 /-- An open normal subgroup `V ⊴ G` acting trivially on the discrete finitely
 generated module `A` (`exists_openNormal_fixed`). -/
 -- blueprint.tex dual:topological-pairing (a) (open normal V acting trivially on A)
-@[implicit_reducible]
 noncomputable def homRepFix (A : Rep ℤ G) [Module.Finite ℤ A] (hA : IsDiscrete A) :
     OpenNormalSubgroup G :=
   haveI := homRep_finite_hV2 A
@@ -172,7 +171,12 @@ noncomputable def homRepFix (A : Rep ℤ G) [Module.Finite ℤ A] (hA : IsDiscre
 theorem homRepFix_spec (A : Rep ℤ G) [Module.Finite ℤ A] (hA : IsDiscrete A)
     (a : A) (g : ((homRepFix A hA : OpenNormalSubgroup G) : Subgroup G)) :
     A.ρ g a = a := by
+  -- the spec lemma is the one place where the chosen witness is unfolded, through the
+  -- equation lemma `homRepFix.eq_1` (a propositional rewrite, not a defeq step)
   have := homRep_finite_hV2 A
+  revert g
+  rw [homRepFix]
+  intro g
   exact (exists_openNormal_fixed (A := A) hA).choose_spec a g
 
 /-- A finite generating set of `A` (from `Module.Finite ℤ A`), over `A.hV2`. -/
@@ -476,7 +480,8 @@ theorem homRepEv_range_eq (A C : Rep ℤ G) [Module.Finite ℤ A]
   · -- Forward: `c = ev f` satisfies both clauses.
     rintro ⟨f, rfl⟩
     set F : ↑A →+ ↑C := (f.1 : homRepLM A C).toAddMonoidHom with hF
-    have hap : ∀ x, homRepApply A C f.1 x = F x := fun _ => rfl
+    have hap : ∀ x, homRepApply A C f.1 x = F x := fun x =>
+      (congrFun (LinearMap.toAddMonoidHom_coe (f.1 : homRepLM A C)) x).symm
     refine ⟨?_, ?_⟩
     · -- linear relations
       intro n hn
@@ -518,7 +523,9 @@ theorem homRepEv_range_eq (A C : Rep ℤ G) [Module.Finite ℤ A]
           have h := @map_intCast_smul ↑A ↑C _ _ _ _ _
             F₀ ℤ ℤ _ _ A.hV2 C.hV2 r x
           simpa using h)
-    have hapL : ∀ x, homRepApply A C fLM x = f₀ x := fun _ => rfl
+    have hapL : ∀ x, homRepApply A C fLM x = f₀ x := fun _ => by
+      simp only [homRepApply, fLM, F₀, LinearMap.coe_mk, AddHom.coe_mk,
+        LinearMap.toAddMonoidHom_coe]
     have hfix : fLM ∈ invSub (homRep A C) U := by
       rw [mem_invSub]
       intro u
@@ -730,16 +737,14 @@ theorem homRep_continuous_sigmaMap (A C : Rep ℤ G) [Module.Finite ℤ A]
     funext f
     apply Subtype.ext
     rw [homRepEv_apply_coe]
-    have e1 : (sigmaMap (homRep A C) σ hσ f).1 = (homRep A C).ρ σ f.1 := rfl
     have hRHS :
         ((∑ j, c j • (sigmaMap C σ hσ') (homRepEv A C hA U f j) :
             invSub C (homRepW A hA V')) : ↑C)
           = ∑ j, c j • (((sigmaMap C σ hσ') (homRepEv A C hA U f j) :
               invSub C (homRepW A hA V')) : ↑C) := by
       rw [AddSubmonoidClass.coe_finsetSum]
-      refine Finset.sum_congr rfl (fun j _ => ?_)
-      rfl
-    rw [e1, homRepApply_rho, ← hc, hRHS]
+      exact Finset.sum_congr rfl fun j _ => AddSubgroupClass.coe_zsmul _ _
+    rw [sigmaMap_apply, homRepApply_rho, ← hc, hRHS]
     simp only [homRepApply, map_sum, map_zsmul]
     refine Finset.sum_congr rfl (fun j _ => ?_)
     rw [sigmaMap_apply, homRepEv_apply_coe]
@@ -854,8 +859,6 @@ theorem isDiscrete_homRep (A C : Rep ℤ G) [Module.Finite ℤ A]
       (Fin (homRepRank A)) (homRepGen A) _ _ (homRepGen_span A) hEq
   exact key
 
-set_option linter.unusedVariables false in
--- `fmC` is unused by the proof but part of the `port-source` statement (sigdiff).
 /-- **(a) Level-compactness of `Hom(A,C)`** (`dual:topological-pairing`(a)).
 If `C` is a level-compact formation module for the profinite group `G` and `A` is
 a discrete `G`-module (`hA : IsDiscrete A`) finitely generated over `ℤ`, then
@@ -874,6 +877,9 @@ the transition maps are continuous because those of `C` are. -/
 theorem homRep_isLevelCompact (A C : Rep ℤ G) [Module.Finite ℤ A]
     (hA : IsDiscrete A) (hC : IsLevelCompact C) (fmC : FormationModule C) :
     Nonempty (IsLevelCompact (homRep A C)) :=
+  -- `fmC` is unused by the proof but part of the `port-source` statement (sigdiff);
+  -- the `have` silences the unused-variable linter without a `set_option`.
+  have _ := fmC
   ⟨{ discrete := isDiscrete_homRep A C hA hC.isDiscrete
      topology := homRepLayerTopology A C hA hC
      compactSpace := homRep_layer_compactSpace A C hA hC

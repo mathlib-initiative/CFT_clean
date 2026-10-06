@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-continuousinfresdimshiftses-1
 title: 'Debt reduction: ContinuousInfResDimShiftSES — 6 set_option, 0 erw: clear or re-annotate the quotientToInvariantsFunctor
   + map_H0Iso_hom_f seams'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The module has 6 core `set_option backward.isDefEq.respectTransparency false` sites, 0 `erw`, and 12 `change` tactics.
@@ -95,3 +95,38 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 6, "erw": 0, "change": 12, "respectTransparency": 6, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-06 (worker): DONE. Counts before → after (grep of the module): core `set_option … in` 6 → 2
+  (both `respectTransparency`, sites 1–2), `erw` 0 → 0, `change` tactics 12 → 12. seamcheck
+  (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams1.json CFT.ProfiniteCohomology.ContinuousInfResDimShiftSES`):
+  before fail 44 / declared 5 / hidden 39 (hidden ours 0); after fail 42 / declared 2 / hidden 40 (hidden ours 0, declared
+  ours 0 — `layerInfResSESaX1CohMap_eq_map` lost its two `construction` needs). No undeclared row has non-empty
+  `needs_ours`. GATE PASS; sigdiff rule 5 OK.
+
+  Per-site outcome (all "removed" sites are RELOCATED upstream seams, re-keyed `<Module>::upstream::<decl>` in
+  dashboard/annotations.json — not reductions of the seam):
+  | # | decl | outcome |
+  | 1 | H0Iso_inv_comp_map | kept-upstream (`groupCohomology.shortComplexH0`, `map_H0Iso_hom_f`); the hypothesis `hg` itself is typed only through `shortComplexH0`, so every flag-free variant (rw/cancel_mono, term `≫=` chain) failed on `(?f ≫ ?g) ≫ ?h` / not type-correct at implicit |
+  | 2 | layerInfResSESbGApp_naturality_H0 | kept-upstream (consumes site 1) |
+  | 3 | layerInfResSESaX1CohMap_refl | marker removed: `exact (layerInfResLeftIso …).hom_inv_id`; seamcheck OK; residual = terminal ascription (`with_implicit exact` fails) → relocated-upstream `Rep.quotientToInvariantsFunctor` |
+  | 4 | layerInfResSESaX1CohMap_comp | marker removed: `let eV … ; exact ((Category.assoc eV.hom eV'.inv _).trans (eV.hom ≫= eV'.inv_hom_id_assoc eW.inv) :)`; seamcheck OK; same terminal residual → relocated-upstream |
+  | 5 | layerInfResSESaX1CohMap_eq_map | marker removed: `refine (Iso.comp_inv_eq (layerInfResLeftIso … hV'le _)).2 ?_` + `refine Eq.trans ?_ (map_comp …)`; hidden row, needs_ours [] (was 2 construction defs) → relocated-upstream |
+  | 6 | layerInfResSESaX1CohLeftIso (def) | def-level marker removed: naturality closed by a term (`Category.assoc`/`Iso.inv_hom_id`/`comp_id`) instead of `rw [Category.assoc]`; unmeasured (def) → relocated-upstream annotation |
+  No tags, no API lemmas, no verdict files (every CFT def on the paths already had a `tagged` verdict).
+
+  Lessons:
+  - Next time a flag exists only because two spellings of one object meet in a `rw`/`simp` (`Iso.hom_inv_id`,
+    `Category.assoc`), apply the iso lemma as a term on the *named* iso (`let e := …; exact … e.hom_inv_id`): every
+    argument is then elaborated on the iso's own objects and the flag goes; `(Category.assoc _ _ _)` with holes still
+    fails seamcheck (`ARG … .hom : groupCohomology (…quotientToInvariants…)`) because the holes unify with the goal.
+  - Watch for: seamcheck does NOT re-check the terminal ascription (proof-term type vs statement) at `.implicit` —
+    `layerInfResSESaX1CohMap_refl`/`_comp` report OK while `with_implicit exact <term>` fails with `Type mismatch`.
+    Run the `with_implicit` oracle (TechDebt.md §8 absorber test) before calling such a removal a reduction; report it
+    as RELOCATED with an `::upstream::` key.
+  - The single Mathlib gap behind `(invSESa _ _).X₁` ≠ `Rep.quotientToInvariants` at `.implicit` is that
+    `Rep.quotientToInvariantsFunctor` is a plain `def` (Mathlib already tags `Rep.invariantsFunctor` and
+    `ShortComplex.map` `@[implicit_reducible]`); an upstream tag would clear all four relocated rows here and ~20
+    hidden rows of this module (top unfolded constant in .lake/seams0.json).
+  - `rw [← groupCohomology.map_comp …]` on a goal that mixes spellings fails without the flag ("target expression is
+    not type-correct under the implicit transparency level"); `refine Eq.trans ?_ (map_comp …)` does the same step
+    without needing the goal to be implicit-type-correct.

@@ -445,6 +445,7 @@ noncomputable def aLayerPontryaginDualEquiv (j : ℤ) (hj : 1 ≤ j) :
 
 /-! ## Cone-leg laws for `aLayerPontryaginDualEquiv` (STEP A e3 leg) -/
 
+omit [TotallyDisconnectedSpace G] in
 open scoped CFT in
 /-- **FORWARD cone leg of `aLayerPontryaginDualEquiv`.**  The `U`-coordinate of the
 comparison iso image `aLayerPontryaginDualEquiv A j hj χ` (an element of the
@@ -464,6 +465,7 @@ theorem aLayerPontryaginDualEquiv_val (j : ℤ) (hj : 1 ≤ j) (U : OpenNormalSu
     (aLayerPontryaginDualEquiv A j hj χ).val U = aLayerPontryaginDualLeg A j hj U χ :=
   rfl
 
+omit [TotallyDisconnectedSpace G] in
 open scoped CFT in
 /-- **FORWARD cone leg, `ProfiniteGrp.limitCone` projection form.**  Reads the
 `U`-coordinate of `aLayerPontryaginDualEquiv A j hj χ` via the explicit
@@ -481,6 +483,7 @@ theorem limitConeπ_aLayerPontryaginDualEquiv (j : ℤ) (hj : 1 ≤ j)
       = aLayerPontryaginDualLeg A j hj U χ :=
   rfl
 
+omit [TotallyDisconnectedSpace G] in
 open scoped CFT in
 /-- **SYMM (`e3add`) cone leg of `aLayerPontryaginDualEquiv`.**  Applying the A-side
 layer restriction `aLayerPontryaginDualLeg` to the `symm` image of a limit element

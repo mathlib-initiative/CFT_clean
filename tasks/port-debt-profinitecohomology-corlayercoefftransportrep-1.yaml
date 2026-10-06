@@ -1,0 +1,107 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-corlayercoefftransportrep-1
+title: 'Debt reduction: CorLayerCoeffTransportRep — 4 set_option, 0 erw: drop the allowUnsafeReducibility apparatus; re-confirm
+  3 respectTransparency.types seams'
+status: open
+priority: default
+depends_on: []
+summary: 'CorLayerCoeffTransportRep.lean carries 4 scoped core set_options (3 `backward.isDefEq.respectTransparency.types
+  false`, 1 `allowUnsafeReducibility true`), 0 erw, 0 change. All three declarations (transportTailNormalForm_eq_map_coeffR,
+  transportTailCoeffL_hom_mk, transportTailCoeffR_hom_mk) are already annotated (two `upstream`, one `construction`) and every
+  CFT definition they name has a dashboard/definitions verdict, so the file is already at a defensible floor. The one genuinely
+  reducible target is the `allowUnsafeReducibility true in` + `attribute [local reducible] Rep.quotientToCoinvariantsFunctor
+  in` apparatus on transportTailCoeffL_hom_mk: restate the leading coeffNorm/indUnitCoeff generator step at the `(quotientToCoinvariantsFunctor
+  U).obj A` spelling so the domain aligns by plain rw. The two pure Mathlib-design obj seams (groupHomology.functor / Rep.quotientToCoinvariantsFunctor)
+  are very likely irreducible in-repo — attempt a `@[simp]` junction, and if it only relocates the seam, re-confirm the annotations
+  with fresh evidence. Expect 0–2 lines removed; do NOT hide by swapping to change/show (change must stay 0).'
+description: |
+  # Debt reduction — `CFT/ProfiniteCohomology/CorLayerCoeffTransportRep.lean`
+
+  **Task id:** `port-debt-profinitecohomology-corlayercoefftransportrep-1`
+  **Module:** `CFT/ProfiniteCohomology/CorLayerCoeffTransportRep.lean` (475 lines, landed).
+  **Read everything through git** — `git -C <repo> show port/cft:<path>`. The only file you may edit is the module itself (plus `dashboard/definitions/*.json` and `dashboard/annotations.json`). Never change any statement or hypothesis.
+
+  ## Counts before (port/cft)
+
+  - **Scoped core `set_option … in`: 4** — three `backward.isDefEq.respectTransparency.types false` (lines 180, 359, 433) and one `allowUnsafeReducibility true` (line 357, paired with `attribute [local reducible] Rep.quotientToCoinvariantsFunctor in` at line 358).
+  - **`erw`: 0.**
+  - **`change`: 0.** (Lines 232/426 are docstring/comment prose, not tactics.)
+
+  The file's entire debt is three `respectTransparency.types` defeq seams on three declarations, one of them wrapped in an extra `allowUnsafeReducibility` + `attribute [local reducible]` apparatus.
+
+  ## Edison's principle (2026-10-03, TechDebt §F40)
+
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and a site is reduced only when the line is gone **and** the proof is honest at the standard transparency — **reduction is NOT hiding the debt.**
+
+  ## The no-hiding test (any one of these means it is NOT a reduction)
+
+  1. A `change`/`show`-only bridge replacing a flag — the dashboard counts `change` as soft debt; it must not rise (stays **0** here).
+  2. An `erw`↔flag swap, or moving a marker onto a definition (def-level markers are the §P3 debt; the `transportTail*` wrappers are already tagged — do not add more).
+  3. `simp`/`unfold` of our own `def` that seamcheck then flags as a hidden `ours` seam; a file-level option; a `sorry`.
+  4. Any statement/hypothesis change — `python3 scripts/port_gate_check.py sigdiff port/cft` must print **`rule 5 OK`** (the three def signatures are byte-identical to port-source; keep any tag as a standalone `attribute …` line, never `@[…]` on the `def`).
+  5. A remaining site with no cause the ledger holds: it must carry an `upstream` annotation naming the Mathlib declaration, **or** a `construction` annotation whose CFT definitions all have `dashboard/definitions/` verdicts.
+
+  ## Starting state (already measured — do not re-discover, verify)
+
+  All three declarations already carry annotations in `dashboard/annotations.json`, and every CFT definition they name already has a verdict. This module is **already at a defensible floor** — your job is to attempt the honest removals below within budget, and where nothing can be removed, re-confirm each annotation with fresh evidence (one-marker build test) and update its `task`/`date`.
+
+  - `transportTailNormalForm_eq_map_coeffR` → `upstream` (needs `groupHomology.functor`, `Rep.quotientToCoinvariantsFunctor`).
+  - `transportTailCoeffL_hom_mk` → `upstream` (needs Mathlib `Rep.quotientToCoinvariantsFunctor` et al.; the `allowUnsafeReducibility`+`attribute` apparatus is the removal target).
+  - `transportTailCoeffR_hom_mk` → `construction` (needs `quotientToCoinvariantsIndCorLayerIso` (api-lemma), `quotientToCoinvariantsIndIso`, `Rep.indComp`, `Rep.indFunctorCompIso` — all four have `api-lemma` verdicts).
+
+  Verdicts already present (cite, do not re-spend): `transportTailCoeffShared`, `transportTailCoeffR`, `transportTailCoeffL`, `transportTailNormalForm`, `transportTailTailShared`, `transportTailCoeffLRho` (all `tagged`); `corLayerCoinvCoeff`, `indEquivRes`, `CFT.Foundations.indMap` (`tagged`); `quotientToCoinvariantsIndCorLayerIso` (`api-lemma`).
+
+  ## Inventory
+
+  | # | line | declaration | kind | text |
+  |---|------|-------------|------|------|
+  | 1 | 180 | `transportTailNormalForm_eq_map_coeffR` | respectTransparency.types | `set_option backward.isDefEq.respectTransparency.types false in` |
+  | 2 | 357 | `transportTailCoeffL_hom_mk` | other (`allowUnsafeReducibility`) | `set_option allowUnsafeReducibility true in` (+ 358 `attribute [local reducible] Rep.quotientToCoinvariantsFunctor in`) |
+  | 3 | 359 | `transportTailCoeffL_hom_mk` | respectTransparency.types | `set_option backward.isDefEq.respectTransparency.types false in` |
+  | 4 | 433 | `transportTailCoeffR_hom_mk` | respectTransparency.types | `set_option backward.isDefEq.respectTransparency.types false in` |
+
+  Diagnoses and per-site honest approaches / hiding risks are in the `sites` list of this task — read them before touching each declaration.
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group A (do first) — `transportTailCoeffL_hom_mk`, lines 357/358/359.** The leading `coeffNorm A U` factor is typed at `quotientToCoinvariants A U` while the composite's domain is `(quotientToCoinvariantsFunctor U).obj A`; defeq only at default transparency, so the goal is not type-correct at `instances` and the generator rewrites refuse to match. The `allowUnsafeReducibility`+`attribute [local reducible] Rep.quotientToCoinvariantsFunctor` apparatus forces the `.obj` to unfold; the `respectTransparency.types` flag raises the mvar-type checks. **Target:** add a `@[simp] Rep.quotientToCoinvariantsFunctor_obj` rfl junction (or restate `coeffNorm`/`indUnitCoeff_hom_apply` at the `.obj` spelling) so the domain aligns by plain `rw` without making the Mathlib functor reducible, and **drop lines 357+358**. Keep the terminal `exact Rep.indMap_mk …` (do not demote it — the annotation records that `rw (transparency := .implicit) [Rep.indMap_mk]` makes seamcheck's default re-check time out). If the junction only relocates the seam, keep all three lines and re-confirm `upstream`.
+
+  **Group B — `transportTailCoeffR_hom_mk`, line 433.** `Rep.hom_comp` cannot split `iso.hom ≫ indMap …` at the implicit_reducible `corLayerCoinvCoeff`/`transportTailCoeffShared` spelling without the flag. Attempt an in-place `@[simp]`/restated `Rep.hom_comp`-at-spelling lemma so the split fires at `.implicit`. Do **not** extract a standalone per-summand lemma (annotation: statement elaboration whnf-timeouts). Round-2 already stripped this decl's `attribute [local reducible]`, two `change`s and `maxRecDepth 4000`; the single flag is the only lever left. If nothing fires, re-confirm `construction` + cite the four api-lemma verdicts.
+
+  **Group C (do last) — `transportTailNormalForm_eq_map_coeffR`, line 180.** The `map_id_comp` fold mixes `groupHomology.functor.map` with `groupHomology.map` and the two coinvariants-functor obj spellings. This is a Mathlib-design `upstream` seam present across many modules; an obj-junction lemma cannot rewrite inside the dependent object args of `≫`/`Eq`. Attempt the fold-to-`groupHomology.map` junction; most likely re-confirm `upstream` naming `groupHomology.functor` + `Rep.quotientToCoinvariantsFunctor` with a one-marker build-failure line.
+
+  ## Procedure
+
+  1. **Read first:** TechDebt Part I **§8** (Defeq & transparency — what a `respectTransparency` flag marks: a plain `def` between two spellings), **§13** (proof golf / restructuring), and skim **§9** (`set_option … in` placement traps) and **§14** (sweeping scoped set_options). §10 (`erw`) does not apply — there are 0 `erw` here. Read §F40 and PORT_STANDARD §3 (the per-definition budget: **≤ 25 tool calls per load-bearing definition, one worker session**).
+  2. **Work group by group, A → B → C.** For each group, make the honest change (junction lemma / restated API lemma / restructure), then:
+     - `lake build CFT.ProfiniteCohomology.CorLayerCoeffTransportRep`
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.CorLayerCoeffTransportRep` and read the **hidden** and **declared** `ours` rows. **Hidden ours must be 0.** List any undeclared row with a non-empty `needs_ours` (§F43).
+     - If a marker is claimed load-bearing, prove it with a **one-marker-at-a-time** build (remove exactly that line, `lake build`, record the exact error).
+  3. **Verdict files:** if you tag a new CFT wrapper or restate an API lemma serving a CFT definition, write/update `dashboard/definitions/<Fully.Qualified.Name>.json` with `"task": "port-debt-profinitecohomology-corlayercoefftransportrep-1"` and `"tried"/"outcome"/"evidence"`. The Mathlib `Rep.quotientToCoinvariantsFunctor` / `groupHomology.functor` seams get `upstream` **annotations** naming the Mathlib decl — not verdict files (no verdict file for Mathlib defs). Any kept/updated annotation must name its Mathlib decl (`upstream`) or point to CFT definitions that all have verdicts (`construction`).
+  4. **`sweep_erw.py` is moot here (0 erw)** — but as policy it is allowed **only after** tags/API lemmas land, to demote what they freed: `python3 dashboard/tools/sweep_erw.py run --files CFT/ProfiniteCohomology/CorLayerCoeffTransportRep.lean`. Do not run it to manufacture work.
+  5. **Gate + sigdiff before finishing:** run the module through the gate; `python3 scripts/port_gate_check.py sigdiff port/cft` must print `rule 5 OK` for this module.
+
+  ## Exit criteria
+
+  - Module green: `lake build CFT.ProfiniteCohomology.CorLayerCoeffTransportRep`.
+  - **GATE PASS** on the module; **hidden `ours` = 0** (both before and after; it already is).
+  - `set_option` **and** `erw` counts strictly **lower** than before, **OR** every remaining site carries a cause the ledger holds (`upstream` naming the Mathlib decl, or `construction` whose defs have verdicts) — with its annotation re-confirmed this task (fresh evidence line, updated `task`/`date`). Best realistic win: lines 357+358 removed (Group A); the three `respectTransparency.types` flags likely survive as Mathlib-design seams.
+  - **`change` count not higher** (stays 0).
+  - `sigdiff` vs port/cft: **rule 5 OK**.
+  - Notes record before/after counts (`set_option`/`erw`/`change`) and a **per-site outcome table** (line → removed | kept+annotation-reconfirmed, with evidence).
+  - A **Lessons:** block of 1–5 bullets.
+
+  ## If a session runs out of budget
+
+  Commit the green work (never leave the module red — if a tag/lemma experiment left it red, revert that experiment to restore green before ending), leave the task status **open**, and write `notes:` with: which groups were attempted, the exact build-error evidence for each kept marker, and the next step. Do not spend beyond 25 tool calls on any single definition — record a `difficult`/`deferred` verdict and move on.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/CorLayerCoeffTransportRep.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 4, "erw": 0, "change": 0, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.

@@ -124,6 +124,9 @@ noncomputable def nonposHomMidQuotEquiv (V W : OpenNormalSubgroup G)
         Foundations.quotOfQuot (W : Subgroup G) (V : Subgroup G)) :=
   MulEquiv.refl _
 
+-- Transparent wrapper (`MulEquiv.refl _`): consumers' proofs read through it.
+attribute [implicit_reducible] nonposHomMidQuotEquiv
+
 /-- **MID residual layer coefficient iso** (`CeQ_id`'s coefficient `φQ`).  The
 identity-relabel `φQ` on the `S`-fixed layer (`S = quotOfQuot W V`): the image of
 `ψ = nonposHomMidCollapseCoeffIso` under the `S`-invariants functor
@@ -145,6 +148,9 @@ noncomputable def nonposHomMidLayerCompatIso (V W : OpenNormalSubgroup G)
   (Rep.quotientToInvariantsFunctor (k := ℤ)
       (Foundations.quotOfQuot (W : Subgroup G) (V : Subgroup G))).mapIso
     (nonposHomMidCollapseCoeffIso A C V W hVW hfixA)
+
+-- Transparent wrapper (`(quotientToInvariantsFunctor S).mapIso ψ`): consumers read through it.
+attribute [implicit_reducible] nonposHomMidLayerCompatIso
 
 omit [TotallyDisconnectedSpace G] in
 /-- **MID deflation-coefficient reconciliation** (`D_L = Ce_id.hom ≫ D_R ≫ CeQ_id.inv`).

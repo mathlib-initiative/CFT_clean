@@ -323,7 +323,6 @@ lemma dualityCoinvMap_ofMulActionValueEquiv_symm (A : Rep k G) (n : ℕ)
   refine Finset.sum_congr rfl fun y _ => ?_
   rw [Rep.ofMulActionValueEquiv_symm_hom_single]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **reduce written from the value function.**  Unfolding `reduce` and applying the
 duality identity above, `reduce A n x` is the duality sum `∑_τ ⟦ x(τ) ⊗ e_τ ⟧`,
 transported through the diagonal iso and the free-coinvariants identification into
@@ -342,7 +341,6 @@ lemma reduce_apply (A : Rep k G) (n : ℕ)
   rw [reduce]
   simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
     dualityCoinvMap_ofMulActionValueEquiv_symm]
-  rfl
 
 omit [Finite G] [DecidableEq G] in
 /-- **Functor-map of `coinvariantsTensor` on a duality generator.**  The image of a
@@ -356,6 +354,21 @@ lemma coinvariantsTensor_obj_map_hom_coinvariantsTensorMk
     (((coinvariantsTensor k G).obj A).map φ).hom (coinvariantsTensorMk A B a b)
       = coinvariantsTensorMk A B' a (φ.hom b) := by
   rfl
+
+omit [Finite G] [DecidableEq G] in
+/-- **The free-coinvariants identification on a generator, at the `coinvariantsTensorMk`
+spelling.**  `Rep.coinvariantsTensorFreeLEquiv` sends the class `⟦ x ⊗ single i (single h r) ⟧`
+to `single i (r • A.ρ h⁻¹ x)`.  This is Mathlib's
+`Rep.coinvariantsTensorFreeToFinsupp_mk_tmul_single` restated at the
+`coinvariantsTensorMk`/`LinearEquiv` spelling the consumers below produce, so they rewrite with
+it by plain `rw` instead of `erw`. -/
+lemma coinvariantsTensorFreeLEquiv_coinvariantsTensorMk_single (A : Rep k G)
+    {β : Type u} [DecidableEq β] (x : A) (i : β) (h : G) (r : k) :
+    Rep.coinvariantsTensorFreeLEquiv A β
+        (coinvariantsTensorMk A (Rep.free k G β) x
+          (Finsupp.single i (MonoidAlgebra.single h r)))
+      = Finsupp.single i (r • A.ρ h⁻¹ x) :=
+  Rep.coinvariantsTensorFreeToFinsupp_mk_tmul_single (A := A) x i h r
 
 /-- **Clean coefficient form of `reduce`** (blueprint.tex `foundations:tate-def`,
 Def. 1.11).  After collapsing each `G`-orbit to its section representative
@@ -377,9 +390,7 @@ lemma reduce_apply_single_sum (A : Rep k G) (n : ℕ)
   have hd : (fun i => ((Fin.partialProd y) i.castSucc)⁻¹ * (Fin.partialProd y) i.succ) = y :=
     funext fun i => Fin.partialProd_right_inv y i
   rw [coinvariantsTensor_obj_map_hom_coinvariantsTensorMk, diagonalSuccIsoFree_hom_hom_single,
-    h0, hd, coinvariantsTensorMk_apply, coinvariantsTensorFreeLEquiv, LinearEquiv.coe_ofLinearMap]
-  erw [coinvariantsTensorFreeToFinsupp_mk_tmul_single]
-  rw [inv_one, map_one]
+    h0, hd, coinvariantsTensorFreeLEquiv_coinvariantsTensorMk_single, inv_one, map_one]
   simp
 
 /-- **Injectivity of `reduce`** (blueprint.tex `foundations:tate-def`, Def. 1.11).
@@ -463,7 +474,6 @@ blueprint.tex `foundations:dim-shift` (Prop.). -/
   rw [Finset.sum_ite_eq' Finset.univ (t 0) (fun _ => (x : (Fin (m + 1) → G) → A) t)]
   simp
 
-set_option backward.isDefEq.respectTransparency false in
 omit [DecidableEq G] in
 /-- **Injectivity of the self-duality coinvariants map** (blueprint.tex
 `foundations:tate-def`, Def. 1.11).  `dualityCoinvMap` is the inner factor of
@@ -484,7 +494,6 @@ lemma dualityCoinvMap_injective (A : Rep k G) (n : ℕ) :
     rw [reduce]
     simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
       LinearEquiv.symm_apply_apply]
-    rfl
   have hinj : Function.Injective
       (fun c => Rep.coinvariantsTensorFreeLEquiv A (Fin n → G)
           ((((coinvariantsTensor k G).obj A).map (Rep.diagonalSuccIsoFree k G n).hom).hom
@@ -626,7 +635,7 @@ lemma coinvariantsTensorFreeLEquiv_map_diagonalSuccIsoFree_coinvariantsTensorMk
   rw [hmap, diagonalSuccIsoFree_hom_hom_single]
   -- Step 3: apply the free-coinvariants identification on a `MonoidAlgebra.single _
   -- (MonoidAlgebra.single _ _)` tensor.
-  erw [coinvariantsTensorFreeToFinsupp_mk_tmul_single]; rw [one_smul]
+  rw [coinvariantsTensorFreeLEquiv_coinvariantsTensorMk_single, one_smul]
 
 /-- **`reduce` agrees with the degreewise Tate-duality equivalence.**  Composing
 `reduce` with the value-function identification `dualStandardComplexValueEquiv`
@@ -1125,7 +1134,6 @@ lemma reduce_surjective (A : Rep k G) (n : ℕ) :
     simp_rw [hval]
     exact Finsupp.univ_sum_single w
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Kernel of the homology projection on `reduceCycle` is the inhomogeneous
 boundary** (blueprint.tex `foundations:tate-def`, Def. 1.11).  The homology class
 of `reduceCycle A n x hx` vanishes precisely when its underlying chain
@@ -1173,12 +1181,10 @@ lemma reduceCycle_π_eq_zero_iff_boundary (A : Rep k G) (n : ℕ)
   · intro hc
     obtain ⟨w, hw⟩ := hc
     refine ⟨w, ?_⟩
-    have hcod := congrArg Subtype.val hw
-    rw [LinearMap.codRestrict_apply] at hcod
-    exact hcod.trans hval
+    exact (congrArg Subtype.val hw).trans hval
   · rintro ⟨w, hw⟩
     refine ⟨w, Subtype.ext ?_⟩
-    rw [LinearMap.codRestrict_apply, hval]
+    rw [hval]
     exact hw
 
 /-- **Homology-boundary bridge for the negative Tate class** (blueprint.tex
@@ -1314,7 +1320,16 @@ lemma tateNegClass_eq_zero_iff (A : Rep k G) (n : ℕ) [NeZero n]
   rw [tateNegClass]
   exact map_eq_zero_iff _ ((ModuleCat.mono_iff_injective _).1 inferInstance)
 
-set_option backward.isDefEq.respectTransparency false in
+omit [DecidableEq G] in
+/-- **Coefficient naturality of the inverse resolution-independence iso**, stated on the
+wrapper `tateCohomologyIsoGroupHomology` (objects `groupHomology A n`, `tateCohomology A m`),
+so consumers rewrite with it instead of crossing `(groupHomology.functor k G n).obj A`. -/
+lemma tateCohomologyIsoGroupHomology_inv_comp_map {A B : Rep k G} (φ : A ⟶ B) (m : ℤ) (n : ℕ)
+    (hmn : m = -(n + 1)) [NeZero n] :
+    (tateCohomologyIsoGroupHomology A m n hmn).inv ≫ (_root_.tateCohomologyFunctor m).map φ
+      = groupHomology.map (MonoidHom.id G) φ n ≫ (tateCohomologyIsoGroupHomology B m n hmn).inv :=
+  ((TateCohomology.isoGroupHomology m n hmn).inv.naturality φ).symm
+
 /-- **Coefficient naturality of `tateNegClass`** (blueprint.tex
 `foundations:tate-def`, Def. 1.11).  The Tate class builder is natural in the
 coefficient: applying the Tate cohomology functor's action on `φ : A ⟶ B` to
@@ -1329,29 +1344,8 @@ theorem tateNegClass_map {A B : Rep k G} (φ : A ⟶ B) (n : ℕ) [NeZero n]
     (hx : IsCompleteResolutionCocycle A n x) :
     (_root_.tateCohomologyFunctor (Int.negSucc n)).map φ (tateNegClass A n x hx)
       = tateNegClass B n (Rep.mapValueFun φ x) (hx.map φ) := by
-  have hmn : (Int.negSucc n : ℤ) = -(n + 1) := by rw [Int.negSucc_eq]
-  -- Naturality of the inverse of the resolution-independence natural iso.
-  set N := TateCohomology.isoGroupHomology (R := k) (G := G) (Int.negSucc n) n hmn with hN
-  have hnat := N.inv.naturality φ
-  -- Unfold both `tateNegClass` occurrences and the iso wrapper.
-  rw [tateNegClass, tateNegClass]
-  change ((_root_.tateCohomologyFunctor (Int.negSucc n)).map φ).hom
-      ((N.app A).inv.hom ((groupHomology.π A n).hom (reduceCycle A n x hx)))
-    = (N.app B).inv.hom ((groupHomology.π B n).hom
-        (reduceCycle B n (Rep.mapValueFun φ x) (hx.map φ)))
-  rw [Iso.app_inv, Iso.app_inv]
-  -- Apply the inv-naturality square to the class.
-  have hnat' := congrArg ModuleCat.Hom.hom hnat
-  rw [ModuleCat.hom_comp, ModuleCat.hom_comp] at hnat'
-  have hstep := LinearMap.congr_fun hnat' ((groupHomology.π A n).hom (reduceCycle A n x hx))
-  simp only [LinearMap.comp_apply] at hstep
-  -- `hstep : (functor).map φ (N.inv.app A (π_A ..)) = N.inv.app B ((functor).map φ (π_A ..))`
-  rw [← hstep]
-  congr 1
-  -- Reduce to naturality of `π` and of the reduce-cycle.
-  change (groupHomology.map (MonoidHom.id G) φ n).hom ((groupHomology.π A n).hom
-      (reduceCycle A n x hx))
-    = (groupHomology.π B n).hom (reduceCycle B n (Rep.mapValueFun φ x) (hx.map φ))
-  rw [groupHomology.π_map_apply, cyclesMap_reduceCycle]
+  rw [tateNegClass, tateNegClass, ← ModuleCat.comp_apply,
+    tateCohomologyIsoGroupHomology_inv_comp_map, ModuleCat.comp_apply,
+    groupHomology.π_map_apply, cyclesMap_reduceCycle]
 
 end CFT.Foundations

@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-completeresolutionrestrictedlift-1
 title: 'Debt reduction: CompleteResolutionRestrictedLift — 3 set_option, 1 erw: mirror sibling coaug square, hoist conj_d
   helpers, re-cause upstream seam'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Three scoped core flags (respectTransparency on coaugXIso_one and hCoaug, maxRecDepth 8000 on transfer_coface_core)
@@ -84,3 +84,47 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 1, "change": 9, "respectTransparency": 2, "heartbeats_or_recdepth": 1}.
+
+  Session 1 (2026-10-04) — all three groups landed.
+
+  Counts before → after (CFT/Foundations/CompleteResolutionRestrictedLift.lean):
+  set_option (core) 3 → 0; erw 1 → 0; change 9 → 6 (the hCoaug and transfer_coface_core
+  `change`s are gone; one more line was a comment hit).
+  seamcheck before: fail 15, declared 3, hidden 12, hidden_needs_ours 2.
+  seamcheck after:  fail 15, declared 0, hidden 15, hidden_needs_ours 2 (the 2 are the
+  pre-existing baseline rows liftFamily_negSucc_succ / liftFamily_comm on the private
+  liftFamily/liftUpAux/liftDownAux, untouched). hCoaug and transfer_coface_core now fail only on
+  convention-set constants (load-bearing set ⊆ dashboard/convention.json: hCoaug needs only
+  Representation.IntertwiningMap.comp), i.e. Mathlib-grade rows, so their three ledger entries
+  were removed from dashboard/annotations.json (occurrences); no relocation.
+  The new hoisted helper dualStandardComplex_xIso_conj_d_zero_apply is also convention-only.
+
+  Per-site outcome:
+  - S1 coaugXIso_one → removed (de-dup): CompleteResolutionComparisonExplicit gains a public
+    `coaugXIso_one := coaug_dualXIso_one Γ` (identical statement, flag-free; the flag and its
+    upstream annotation stay on the private original); the private duplicate + flag deleted here.
+    The sigdiff private-helper excusal needs the public home to carry the same name, hence the name.
+  - S2 hCoaug → removed: mirror of coaugmentation_comp_fNegNegOne — `cancel_mono` on
+    `((Rep.resFunctor H.subtype).mapIso (dualStandardComplex_xIso k G 0)).hom` (plain `.map …hom`
+    has no Mono instance found), `Functor.mapIso_hom, gNegOne, Category.assoc ×3, ← Functor.map_comp,
+    Iso.inv_hom_id, CategoryTheory.Functor.map_id, Category.comp_id`, then toLinearMap evaluation
+    with `simp only [..., completeStandardResolution, completeStandardResolutionRestricted]`
+    (both implicit_reducible; exposes the coaugmentation projections) and plain `rw`.
+  - E1 erw → removed with S2.
+  - S3 transfer_coface_core maxRecDepth → removed: the depth blow-up was the big `change`;
+    replaced by one `simp only` split to toLinearMap applications + Rep.resMap_hom_toLinearMap,
+    two hoisted lemmas (`dualStandardComplex_xIso_conj_d_zero_apply`, split-application form;
+    `transferOfMulAction_toLinearMap_single`), and a `Finset.sum_congr` rw for the G side.
+
+  Lessons:
+  - Next time a hoisted `Fin (n + 1)`-indexed lemma "does nothing" in `simp only` but works in `rw`,
+    pass it instantiated (`transferOfMulAction_toLinearMap_single H 0`): the discrimination tree folds
+    `0 + 1` to the literal `1` in the goal, so the generic `?n + 1` key never matches.
+  - Next time `maxRecDepth` sits on a proof with a large `change` restatement, delete the `change`
+    first: it was the sole source of the depth here; `simp only [Rep.hom_comp, comp_toLinearMap,
+    comp_apply, Rep.resMap_hom_toLinearMap]` reaches the same goal shallowly.
+  - Watch for `cancel_mono ((F.map e.hom))` failing to find `Mono`; use `(F.mapIso e).hom` then
+    `Functor.mapIso_hom`. And `Functor.map_id` resolves to the `Functor` (monad) lemma inside
+    `open CategoryTheory`-less contexts — write `CategoryTheory.Functor.map_id`.
+  - Next time a duplicated private lemma is de-duplicated across modules, the public home must use the
+    removed private lemma's exact name, or port_gate_check sigdiff reports it as a deletion.

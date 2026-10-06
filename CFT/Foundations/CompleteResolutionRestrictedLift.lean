@@ -293,30 +293,6 @@ noncomputable def gNegTwo :
     ≫ transferOfMulAction H 1
     ≫ (Rep.resFunctor H.subtype).map (dualStandardComplex_xIso k G 1).inv
 
-set_option backward.isDefEq.respectTransparency false in
-open scoped Classical in
-private lemma coaugXIso_one (Γ : Type u) [Group Γ] [Finite Γ] [DecidableEq Γ] :
-    (dualStandardComplex_xIso k Γ 0).hom.hom.toLinearMap
-        ((completeStandardComplex.coaugmentation k Γ).hom.toLinearMap (1 : k))
-      = Representation.norm (Representation.ofMulAction k Γ (Fin (0 + 1) → Γ))
-          (MonoidAlgebra.single (fun _ => (1 : Γ)) 1) := by
-  have haug : (completeAugmentation k Γ).hom.toLinearMap
-        (MonoidAlgebra.single (fun _ => (1 : Γ)) (1 : k)) = 1 := by
-    change Finsupp.linearCombination k (fun _ => (1 : k))
-        (Finsupp.single (fun _ => (1 : Γ)) (1 : k)) = 1
-    rw [Finsupp.linearCombination_single, smul_eq_mul, mul_one]
-  have key : (completeSeam k Γ ≫ (dualStandardComplex_xIso k Γ 0).hom).hom.toLinearMap
-        (MonoidAlgebra.single (fun _ => (1 : Γ)) (1 : k))
-      = ((Rep.standardComplex.xIso k Γ 0).hom
-          ≫ Rep.norm (Rep.ofMulAction k Γ (Fin 1 → Γ))).hom.toLinearMap
-          (MonoidAlgebra.single (fun _ => (1 : Γ)) (1 : k)) := by
-    rw [completeSeam_comp_dualXIso_eq_norm]
-  simp only [completeSeam, Rep.hom_comp, Representation.IntertwiningMap.comp_toLinearMap,
-    LinearMap.comp_apply] at key
-  rw [haug] at key
-  rw [completeStandardComplex.coaugmentation]
-  exact key
-
 open scoped Classical in
 lemma transferOfMulAction_zero_norm :
     (transferOfMulAction H 0).hom.toLinearMap
@@ -363,32 +339,26 @@ lemma transferOfMulAction_zero_norm :
 
 open scoped Classical in
 -- blueprint.tex foundations:restr-complete (Lemma 1.19), foundations:tate-def (Def. 1.11)
-set_option backward.isDefEq.respectTransparency false in
 /-- **Coaugmentation square** for the identity `φ`:
 `Q.coaugmentation ≫ gNegOne = P.coaugmentation`. -/
 theorem hCoaug :
     (completeStandardResolution k ↥H).coaugmentation ≫ gNegOne H
       = (completeStandardResolutionRestricted (k := k) H).coaugmentation := by
   classical
-  -- Unfold `gNegOne` to its (right-associated) definitional body; then prove the square pointwise
-  -- on the underlying `k`-modules, dodging the `instances`-transparency defeq wall between
-  -- `(completeStandardComplex).X (-1)` and `(dualStandardComplex).X 0` (cf. `gZero`).
-  change completeStandardComplex.coaugmentation k ↥H
-      ≫ ((dualStandardComplex_xIso k ↥H 0).hom ≫ transferOfMulAction H 0
-        ≫ (Rep.resFunctor H.subtype).map (dualStandardComplex_xIso k G 0).inv)
-      = (Rep.resFunctor H.subtype).map (completeStandardComplex.coaugmentation k G)
-  apply Rep.hom_ext
-  apply Representation.IntertwiningMap.toLinearMap_injective
-  refine LinearMap.ext_ring ?_
-  -- `(dualXIso_G).inv ∘ (dualXIso_G).hom = id` on underlying `k`-modules.
-  have hinvhom : ∀ x, (dualStandardComplex_xIso k G 0).inv.hom.toLinearMap
-        ((dualStandardComplex_xIso k G 0).hom.hom.toLinearMap x) = x := by
-    intro x
-    simp
-  simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_toLinearMap, LinearMap.comp_apply]
-  -- LHS: `↥H`-coaug ↦ `↥H`-norm ↦ (transfer) `G`-norm ↦ (dualXIso_G).inv; RHS: `G`-coaug.
-  erw [coaugXIso_one ↥H]; rw [transferOfMulAction_zero_norm H, ← coaugXIso_one G]
-  exact hinvhom _
+  -- Mirror of `coaugmentation_comp_fNegNegOne`: cancel the `G`-side self-duality instead of
+  -- carrying its inverse, and reach the restricted coaugmentation only through its
+  -- `toLinearMap` API lemma.
+  rw [← cancel_mono ((Rep.resFunctor H.subtype).mapIso (dualStandardComplex_xIso k G 0)).hom,
+    Functor.mapIso_hom, gNegOne, Category.assoc, Category.assoc, Category.assoc,
+    ← Functor.map_comp,
+    Iso.inv_hom_id, CategoryTheory.Functor.map_id, Category.comp_id]
+  refine Rep.hom_ext ((Representation.IntertwiningMap.toLinearMap_injective _ _).eq_iff.mp
+    (LinearMap.ext_ring ?_))
+  simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_toLinearMap, LinearMap.comp_apply,
+    completeStandardResolution, completeStandardResolutionRestricted]
+  rw [coaugXIso_one ↥H, Rep.resMap_hom_toLinearMap,
+    completeStandardComplexRestricted.coaugmentation_hom_toLinearMap, coaugXIso_one G,
+    transferOfMulAction_zero_norm H]
 
 -- blueprint.tex foundations:restr-complete (Lemma 1.19), foundations:tate-def (Def. 1.11)
 /-- **Norm-seam chain-map square** for the inclusion-induced lift.  In degree
@@ -467,7 +437,28 @@ lemma insertNth_cosetFiber_sum (p : Fin (0 + 1 + 1)) (c : Fin (0 + 1) → ↥H) 
       · intro i; rw [Fin.insertNth_apply_succAbove]; exact congrFun h1 i
   rw [hA, hB]
 
-set_option maxRecDepth 8000 in
+omit [Finite G] [DecidableEq G] in
+/-- The degree-`0` coface formula `dualStandardComplex_xIso_conj_d 0` at the split
+`toLinearMap`-application spelling produced by `Rep.hom_comp` / `comp_toLinearMap`. -/
+lemma dualStandardComplex_xIso_conj_d_zero_apply (Γ : Type u) [Group Γ] [Fintype Γ]
+    [DecidableEq Γ] (c : Fin (0 + 1) → Γ) :
+    (dualStandardComplex_xIso k Γ 1).hom.hom.toLinearMap
+        (((dualStandardComplex k Γ).d 0 1).hom.toLinearMap
+          ((dualStandardComplex_xIso k Γ 0).inv.hom.toLinearMap
+            (MonoidAlgebra.single c (1 : k))))
+      = ∑ p : Fin (0 + 2), ∑ g : Γ,
+          MonoidAlgebra.single (Fin.insertNth p g c) ((-1 : k) ^ (p : ℕ)) := by
+  simpa only [Rep.hom_comp, Representation.IntertwiningMap.comp_apply,
+    Representation.IntertwiningMap.coe_toLinearMap] using
+    dualStandardComplex_xIso_conj_d (k := k) 0 c
+
+open scoped Classical in
+/-- `transferOfMulAction_hom_single` at the `toLinearMap`-application spelling. -/
+lemma transferOfMulAction_toLinearMap_single (n : ℕ) (d : Fin (n + 1) → ↥H) (r : k) :
+    (transferOfMulAction H n).hom.toLinearMap (MonoidAlgebra.single d r)
+      = ∑ c ∈ cosetFiber H n d, MonoidAlgebra.single c r := by
+  rw [Representation.IntertwiningMap.coe_toLinearMap, transferOfMulAction_hom_single]
+
 open scoped Classical in
 /-- **Core commutation identity** on the permutation modules for `hSquare1`.  The
 transfer map intertwines the (self-dual) coface differentials: `transfer 0`
@@ -482,45 +473,17 @@ lemma transfer_coface_core :
       = ((dualStandardComplex_xIso k ↥H 0).inv ≫ (dualStandardComplex k ↥H).d 0 1
             ≫ (dualStandardComplex_xIso k ↥H 1).hom)
           ≫ transferOfMulAction H 1 := by
-  classical
   apply Rep.hom_ext
   apply Representation.IntertwiningMap.toLinearMap_injective
   refine MonoidAlgebra.lhom_ext' fun c => LinearMap.ext_ring ?_
-  simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_toLinearMap, LinearMap.comp_apply]
-  -- LHS: transfer then G-coface; RHS: ↥H-coface then transfer.
-  change ((dualStandardComplex_xIso k G 0).inv ≫ (dualStandardComplex k G).d 0 1
-            ≫ (dualStandardComplex_xIso k G 1).hom).hom.toLinearMap
-        ((transferOfMulAction H 0).hom.toLinearMap (MonoidAlgebra.single c (1 : k)))
-      = (transferOfMulAction H 1).hom.toLinearMap
-        (((dualStandardComplex_xIso k ↥H 0).inv ≫ (dualStandardComplex k ↥H).d 0 1
-            ≫ (dualStandardComplex_xIso k ↥H 1).hom).hom.toLinearMap (MonoidAlgebra.single c (1 :
-              k)))
-  -- toLinearMap-form restatements of the coface formula and the transfer generator lemma
-  have hcofaceG : ∀ c' : Fin (0 + 1) → G,
-      ((dualStandardComplex_xIso k G 0).inv ≫ (dualStandardComplex k G).d 0 1
-          ≫ (dualStandardComplex_xIso k G 1).hom).hom.toLinearMap (MonoidAlgebra.single c' (1 : k))
-        = ∑ p : Fin (0 + 2), ∑ g : G,
-            MonoidAlgebra.single (Fin.insertNth p g c') ((-1 : k) ^ (p : ℕ)) :=
-    fun c' => dualStandardComplex_xIso_conj_d 0 c'
-  have hcofaceH :
-      ((dualStandardComplex_xIso k ↥H 0).inv ≫ (dualStandardComplex k ↥H).d 0 1
-          ≫ (dualStandardComplex_xIso k ↥H 1).hom).hom.toLinearMap (MonoidAlgebra.single c (1 : k))
-        = ∑ p : Fin (0 + 2), ∑ h : ↥H,
-            MonoidAlgebra.single (Fin.insertNth p h c) ((-1 : k) ^ (p : ℕ)) :=
-    dualStandardComplex_xIso_conj_d 0 c
-  have htr1 : ∀ (d : Fin (0 + 1 + 1) → ↥H) (r : k),
-      (transferOfMulAction H 1).hom.toLinearMap (MonoidAlgebra.single d r)
-        = ∑ d' ∈ cosetFiber H 1 d, MonoidAlgebra.single d' r :=
-    fun d r => transferOfMulAction_hom_single H 1 d r
-  -- reduce transfer 0 on the generator, then expand the G-coface on each fibre element
-  rw [show (transferOfMulAction H 0).hom.toLinearMap (MonoidAlgebra.single c (1 : k))
-        = ∑ c' ∈ cosetFiber H 0 c, MonoidAlgebra.single c' (1 : k) from
-      transferOfMulAction_hom_single H 0 c 1]
-  rw [map_sum]
-  simp only [hcofaceG]
-  -- RHS: expand the ↥H-coface, then transfer 1 on each generator
-  rw [hcofaceH, map_sum]
-  simp only [map_sum, htr1]
+  -- Split every composite into `toLinearMap` applications, push through the transfer sums, and
+  -- evaluate the cofaces (hoisted generator lemmas keep each rewrite shallow).
+  simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_toLinearMap, LinearMap.comp_apply,
+    Rep.resMap_hom_toLinearMap, MonoidAlgebra.lsingle_apply,
+    transferOfMulAction_toLinearMap_single H 0, map_sum]
+  rw [Finset.sum_congr rfl fun c' _ => dualStandardComplex_xIso_conj_d_zero_apply (k := k) G c',
+    dualStandardComplex_xIso_conj_d_zero_apply ↥H c]
+  simp only [map_sum, transferOfMulAction_toLinearMap_single H 1]
   -- both sides are now double/triple sums; reorganize and apply the combinatorial core per `p`
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun p _ => ?_

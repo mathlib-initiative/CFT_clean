@@ -1350,16 +1350,6 @@
     "CFT.Foundations.CompleteResolutionSeamNorm"
    ]
   },
-  "CFT.Foundations.CompleteResolutionRestrictedLift::maxRecDepth=8000::transfer_coface_core": {
-   "cause": "elab-depth",
-   "reason": "After MonoidAlgebra.lhom_ext', the proof `change`s the goal into toLinearMap-composite form; defeq-checking that restatement unfolds the Rep.hom_comp / IntertwiningMap.comp layers over MonoidAlgebra carriers, and together with elaborating the triple sums over cosetFiber the kernel recursion exceeds the default depth. The inline restatements hcofaceG/hcofaceH/htr1 keep the terms large inside one elaboration.",
-   "fix": "Hoist hcofaceG/hcofaceH/htr1 into standalone lemmas stated directly at the toLinearMap spelling (they are just dualStandardComplex_xIso_conj_d and transferOfMulAction_hom_single re-typed), so the main proof rewrites shallow goals; then delete maxRecDepth.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.DualStandardComplexDifferential"
-   ]
-  },
   "CFT.Foundations.CompleteResolutionTateBridgeGroupIsoRelabel::linter.unusedDecidableInType=false::completeStandardHomComplex_d_apply": {
    "cause": "linter-suppression",
    "reason": "completeStandardHomComplex_d_apply binds [DecidableEq H] explicitly, but neither completeStandardHomComplex nor completeStandardComplex requires DecidableEq (the def at CompleteResolutionTateBridge.lean:646 has no such binder), so the mathlibStandardSet-enabled unusedDecidableInType linter flags the instance as unused in the type. The suppression predates the bump.",
@@ -2262,30 +2252,6 @@
   "CFT.Foundations.CompleteResolutionComparisonExplicit::backward.isDefEq.respectTransparency=false::coaug_dualXIso_one": {
    "cause": "upstream",
    "reason": "Refreshed 2026-10-04 (task port-debt-foundations-completeresolutioncomparisonexplicit-1): flag re-measured load-bearing; Mathlib-only load-bearing set — see the top-level annotation `CFT.Foundations.CompleteResolutionComparisonExplicit::backward.isDefEq.respectTransparency=false::coaug_dualXIso_one` for the seam and the upstream fix."
-  },
-  "CFT.Foundations.CompleteResolutionRestrictedLift::backward.isDefEq.respectTransparency=false::coaugXIso_one": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `coaugXIso_one` needs it. The module's content is generator-level permutation-module algebra: inclOfMulAction and transferOfMulAction are single↦single maps, and the squares (hSquare0/hSquare1, transfer_coface_core) are verified via MonoidAlgebra.lhom_ext' and coface expansions on `single c 1` — 55 MonoidAlgebra sites straddling the refactored Finsupp boundary. The bump sweep added the file-level flag to keep those generator defeqs and the lhom_ext' eliminations unifying.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Migrate the generator lemmas to the current MonoidAlgebra spellings (ledger recipes: lhom_ext' + LinearMap.ext_ring, mapDomainLinearMap_single), then delete the flag; blast radius is 1, so this is a safe late-order removal test once its imports (CompleteResolutionComparison, ComparisonExplicit) are clean.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.CompleteResolutionComparison",
-    "CFT.Foundations.DualStandardComplexDifferential"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.CompleteResolutionRestrictedLift::backward.isDefEq.respectTransparency=false::hCoaug": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `hCoaug` needs it. The module's content is generator-level permutation-module algebra: inclOfMulAction and transferOfMulAction are single↦single maps, and the squares (hSquare0/hSquare1, transfer_coface_core) are verified via MonoidAlgebra.lhom_ext' and coface expansions on `single c 1` — 55 MonoidAlgebra sites straddling the refactored Finsupp boundary. The bump sweep added the file-level flag to keep those generator defeqs and the lhom_ext' eliminations unifying.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Migrate the generator lemmas to the current MonoidAlgebra spellings (ledger recipes: lhom_ext' + LinearMap.ext_ring, mapDomainLinearMap_single), then delete the flag; blast radius is 1, so this is a safe late-order removal test once its imports (CompleteResolutionComparison, ComparisonExplicit) are clean.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.CompleteResolutionComparison",
-    "CFT.Foundations.DualStandardComplexDifferential"
-   ],
-   "note": "derived-from-file-level"
   },
   "CFT.Foundations.CompleteResolutionSeam::backward.isDefEq.respectTransparency=false::standardComplex_d_comp_completeSeam": {
    "cause": "monoidalgebra-refactor",

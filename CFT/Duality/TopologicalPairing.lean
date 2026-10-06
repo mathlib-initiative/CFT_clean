@@ -454,6 +454,14 @@ theorem homRepGen_exists_lift (A : Rep ℤ G) [Module.Finite ℤ A] {C : Type*} 
     rw [hg, Fintype.linearCombination_apply_single, one_smul]
   rw [← h1, h, h2]
 
+-- Long proof (≈70 tactic lines, was ≈110 before the extraction below), the three questions.
+-- Necessary? Yes: two genuinely different directions — forward checks both clauses of
+-- `homRepEvSet` on `ev f` (≈30 lines, mostly `map_sum`/`map_zsmul` through the hV2-pinned
+-- carrier), backward assembles a `U`-fixed element of the internal hom from the values.
+-- A lemma to extract? Done: the linear-algebra core of the backward direction (lifting values
+-- along a spanning family that respect its relations) is now `homRepGen_exists_lift`; what is
+-- left builds `fLM` with `A.hV2`/`C.hV2` pinned by hand (the internal-hom `Module ℤ` diamond)
+-- and checks `U`-equivariance on the generators. Suboptimal or circular? No.
 /-- **The range of `homRepEv` is the equation set** (`dual:topological-pairing`(a)).
 Forward: `f U`-fixed and linear forces both clauses on `c = ev f`.  Backward: the
 linear-relation clause reconstructs a well-defined ℤ-linear `f : A → C` with
@@ -537,6 +545,19 @@ theorem homRepEv_range_eq (A C : Rep ℤ G) [Module.Finite ℤ A]
     rw [homRepEv_apply_coe]
     exact hfa i
 
+/-- An implication with a fixed premise `P` into a closed condition is closed: the set
+`{x | P → s x}` is `{x | s x}` (if `P`) or `univ` (if `¬P`).  Extracted from
+`homRepEv_isClosed_set`, whose two clauses are intersections of such sets. -/
+theorem isClosed_setOf_imp {X : Type*} [TopologicalSpace X] (P : Prop) {s : X → Prop}
+    (hs : IsClosed {x | s x}) : IsClosed {x | P → s x} := by
+  by_cases hP : P
+  · simpa only [hP, forall_const] using hs
+  · simpa only [hP, false_implies, Set.ofPred_true] using isClosed_univ
+
+-- Long proof (≈40 tactic lines, was ≈60 before the extraction of `isClosed_setOf_imp`, which
+-- replaced four copies of the "implication with a fixed premise is the equalizer or `univ`"
+-- case split). The rest is the explicit `τC`/`τπ` instance setup the goal's `@`-topologies
+-- force and one `isClosed_eq` per clause. Not suboptimal, not circular.
 /-- **The equation set is closed** (`dual:topological-pairing`(a)) in the compact
 product `(C^W)^r` (`τπ := Pi (hC.topology W)`).  Each defining equation equalizes
 two continuous maps into the Hausdorff topological group `C^W` (`hC.t2Space`,
@@ -565,52 +586,23 @@ theorem homRepEv_isClosed_set (A C : Rep ℤ G) [Module.Finite ℤ A]
   change @IsClosed _ τπ (homRepEvSet A C hA U)
   rw [homRepEvSet, Set.ofPred_and]
   refine IsClosed.inter ?_ ?_
-  · -- **Relation clause**: `⋂ n, {c | (∑ nᵢ aᵢ = 0) → (∑ nᵢ cᵢ = 0)}`.
+  · -- **Relation clause**: `⋂ n, {c | (∑ nᵢ aᵢ = 0) → (∑ nᵢ cᵢ = 0)}`, each an
+    -- implication with a fixed premise into the equalizer `{c | ∑ nᵢ cᵢ = 0}`.
     rw [Set.ofPred_forall]
-    refine isClosed_iInter (fun n => ?_)
-    by_cases hn : (∑ i, n i • homRepGen A i) = 0
-    · -- Hypothesis holds: the set is the equalizer `{c | ∑ nᵢ cᵢ = 0}`.
-      have hset : {c : Fin (homRepRank A) → invSub C (homRepW A hA U) |
-            (∑ i, n i • homRepGen A i) = 0 → (∑ i, n i • c i) = 0}
-          = {c | (∑ i, n i • c i) = 0} := by
-        ext c; exact ⟨fun h => h hn, fun h _ => h⟩
-      rw [hset]
-      exact isClosed_eq
-        (continuous_finsetSum _ (fun i _ => (continuous_zsmul (n i)).comp (continuous_apply i)))
-        continuous_const
-    · -- Hypothesis fails: the implication is vacuous, so the set is `univ`.
-      have hset : {c : Fin (homRepRank A) → invSub C (homRepW A hA U) |
-            (∑ i, n i • homRepGen A i) = 0 → (∑ i, n i • c i) = 0} = Set.univ := by
-        ext c
-        simp only [Set.mem_ofPred_eq, Set.mem_univ, iff_true]
-        exact fun h => absurd h hn
-      rw [hset]; exact isClosed_univ
-  · -- **U-equivariance clause**: `⋂ u i m, {c | hyp → sigmaMap … = cᵢ}`.
+    refine isClosed_iInter (fun n => isClosed_setOf_imp _ ?_)
+    exact isClosed_eq
+      (continuous_finsetSum _ (fun i _ => (continuous_zsmul (n i)).comp (continuous_apply i)))
+      continuous_const
+  · -- **U-equivariance clause**: `⋂ u i m, {c | hyp → sigmaMap … = cᵢ}`, each an
+    -- implication with a fixed premise into an equalizer of continuous maps into `C^W`.
     rw [Set.ofPred_forall]; refine isClosed_iInter (fun u => ?_)
     rw [Set.ofPred_forall]; refine isClosed_iInter (fun i => ?_)
-    rw [Set.ofPred_forall]; refine isClosed_iInter (fun m => ?_)
-    by_cases hm : A.ρ (u : G)⁻¹ (homRepGen A i) = (∑ j, m j • homRepGen A j)
-    · -- Hypothesis holds: the set is an equalizer of continuous maps into `C^W`.
-      have hset : {c : Fin (homRepRank A) → invSub C (homRepW A hA U) |
-            A.ρ (u : G)⁻¹ (homRepGen A i) = (∑ j, m j • homRepGen A j) →
-              sigmaMap C (u : G) (homRepW_conj_mem A hA U u.2) (∑ j, m j • c j) = c i}
-          = {c | sigmaMap C (u : G) (homRepW_conj_mem A hA U u.2) (∑ j, m j • c j) = c i} := by
-        ext c; exact ⟨fun h => h hm, fun h _ => h⟩
-      rw [hset]
-      exact isClosed_eq
-        ((hC.continuous_sigmaMap (homRepW A hA U) (homRepW A hA U) (u : G)
-            (homRepW_conj_mem A hA U u.2)).comp
-          (continuous_finsetSum _ (fun j _ => (continuous_zsmul (m j)).comp (continuous_apply j))))
-        (continuous_apply i)
-    · -- Hypothesis fails: the implication is vacuous, so the set is `univ`.
-      have hset : {c : Fin (homRepRank A) → invSub C (homRepW A hA U) |
-            A.ρ (u : G)⁻¹ (homRepGen A i) = (∑ j, m j • homRepGen A j) →
-              sigmaMap C (u : G) (homRepW_conj_mem A hA U u.2) (∑ j, m j • c j) = c i}
-          = Set.univ := by
-        ext c
-        simp only [Set.mem_ofPred_eq, Set.mem_univ, iff_true]
-        exact fun h => absurd h hm
-      rw [hset]; exact isClosed_univ
+    rw [Set.ofPred_forall]; refine isClosed_iInter (fun m => isClosed_setOf_imp _ ?_)
+    exact isClosed_eq
+      ((hC.continuous_sigmaMap (homRepW A hA U) (homRepW A hA U) (u : G)
+          (homRepW_conj_mem A hA U u.2)).comp
+        (continuous_finsetSum _ (fun j _ => (continuous_zsmul (m j)).comp (continuous_apply j))))
+      (continuous_apply i)
 
 /-- **CompactSpace field** of `IsLevelCompact (homRep A C)`
 (`dual:topological-pairing`(a)): each layer `Hom(A,C)^U` is compact, being the
@@ -686,6 +678,12 @@ theorem homRep_layer_topologicalAddGroup (A C : Rep ℤ G) [Module.Finite ℤ A]
     Pi.isTopologicalAddGroup
   exact isTopologicalAddGroup_induced (homRepEv A C hA U)
 
+-- Long proof (≈60 tactic lines), the three questions. Necessary? Yes: continuity into the
+-- induced (product-of-layers) topology is coordinatewise, and each coordinate must be rewritten
+-- as a fixed ℤ-combination of `C`'s continuous layer maps (`hfun`, ≈25 lines, through the
+-- hV2-pinned internal-hom carrier) before `continuous_finsetSum` applies. A lemma to extract?
+-- The conjugation step `hσ'` (normality of `homRepFix`) is 8 lines used once; no reusable core
+-- beyond what `homRepGen_repr` already provides. Suboptimal or circular? No.
 -- `homRepApply` unfolds to `DFunLike.coe (F := homRepLM A C) f`, a `default`-only
 -- presentation of `↑(homRep A C)` (through Mathlib's `Rep.ihom`); under
 -- `respectTransparency.types` the `map_sum`/`map_zsmul` simp steps no longer unify their
@@ -772,6 +770,12 @@ theorem homRep_ext (A C : Rep ℤ G) {x y : ↑(homRep A C)}
     (h : ∀ a, homRepApply A C x a = homRepApply A C y a) : x = y :=
   DFunLike.ext (F := homRepLM A C) x y h
 
+-- Long proof (≈65 tactic lines), the three questions. Necessary? Mostly: ≈25 lines build the
+-- stabiliser `S` as a `Subgroup` by hand, because `(homRep A C).ρ` carries the internal-hom
+-- `Module ℤ` diamond and Mathlib's `MulAction.stabilizer` would need a `MulAction` instance on
+-- that carrier that does not exist diamond-free; the rest is the openness argument (finite
+-- intersection of value-stabilisers inside `homRepFix`, then equality on generators). A lemma
+-- to extract? Only `homRep_ext` (done); the stabiliser has a single consumer. Not circular.
 /-- **Discreteness of `Hom(A,C)`** (`dual:topological-pairing`(a) / `cf:level-compact`).
 If `A` is a discrete `G`-module finitely generated over `ℤ` and `C` is discrete,
 then the internal hom `Hom_ℤ(A,C)` is again a **discrete** `G`-module.  This is the
@@ -1411,6 +1415,14 @@ theorem finiteLayerDualityPairing₂_apply (A C : Rep ℤ G) [Module.Finite ℤ 
           (a ⊗ₜ[ℤ] b)) : cyclicTarget _) : QModZ) :=
   rfl
 
+-- Long proof (≈85 tactic lines), the three questions. Necessary? Yes: the mathematical content
+-- is the core identity `hcore` (≈20 lines, the same chain as `dualityPairing_reflection` for the
+-- braided cup); the remainder moves the graded-commutativity sign of
+-- `profiniteCupSwapped_graded_comm` out of a `ModuleCat` composite and past the additive `invG`
+-- without crossing the `Module ℤ`/`zsmul` diamond, which costs explicit `SMulCommClass`
+-- witnesses and a `map_intCast_smul` step. A lemma to extract? The sign extraction is specific to
+-- this one swapped regime (no second consumer); the `_apply` lemmas of the pairings already
+-- replaced the two unfolding `change`s. Suboptimal or circular? No.
 /-- **Finite-layer reflection of `dualityPairing₂`** (`dual:topological-pairing`(b),
 regime `i ≥ 2`).  For every open normal `U`, the whole-group swapped pairing
 `⟨x, y⟩ᵢ` evaluated on a Hom-class `x = inf(x_U)` inflated from the finite layer

@@ -113,6 +113,7 @@ variable (p : ℕ) (hp : p.Prime) (A C : Rep ℤ G)
 /-- **`q*^U`.** The `Rep ℤ (G ⧸ U)` map `Hom(A/T_{p'},C)^U ⟶ Hom(A,C)^U` induced by
 `q*` on `U`-fixed points. -/
 -- blueprint.tex dual:abstract (ii) Step 3 (`q*` on the `U`-fixed-point layer)
+@[implicit_reducible]
 noncomputable def qStarU (U : OpenNormalSubgroup G) :
     (Rep.quotientToInvariantsFunctor (k := ℤ) (U : Subgroup G)).obj
         (homRep (quotientByPrimeToPTorsion p hp A) C) ⟶

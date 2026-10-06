@@ -121,7 +121,7 @@ notes: |
     same objects (functor `.obj V` vs. the value), restate the lemma once at the goal's spelling with a term proof
     `foo _`; seamcheck may well pass it at `.implicit` (it did here), so it is no seam at all.
   - Next time, state the restated lemma's RHS directly in the spelling the next rewrite wants
-    (`kernel.ι (((evaluation _ _).obj V).map F)` for `← PreservesKernel.iso_inv_ι`), so the chain needs no
-    `evaluation_obj_map` reshuffle and no closing `rfl`.
+    (`kernel.ι (((evaluation _ _).obj V).map F)` for `← PreservesKernel.iso_inv_ι`): with the `.app V` spelling that
+    rewrite fails "did not find"; with the evaluation spelling the chain closes by `rw` alone, no trailing `rfl`.
   - Watch for seamcheck on this module taking ~20 min wall (`min_ms_total` 720 s, 5 HB-timeout rows): run it under
     `nohup … &` and poll, a foreground call hits the 600 s tool cap.

@@ -51,6 +51,7 @@ Concretely the ring-hom `ZMod.castHom` for the divisibility `#G₂ ∣ #G₁` (a
 here, `Nat.card_congr e.toEquiv`), read as a `ℤ`-linear `ModuleCat ℤ` morphism.  It
 sends the residue `(a : ℤ) : ZMod (#G₁)` to `(a : ℤ) : ZMod (#G₂)`. -/
 -- blueprint.tex foundations:tate-def (Ĥ⁰(G,ℤ)=ℤ/#Gℤ): the residue cast under `#G₁=#G₂`.
+@[implicit_reducible]
 noncomputable def zmodCastCard (e : G₁ ≃* G₂) :
     ModuleCat.of ℤ (ZMod (Nat.card G₁)) ⟶ ModuleCat.of ℤ (ZMod (Nat.card G₂)) :=
   ModuleCat.ofHom

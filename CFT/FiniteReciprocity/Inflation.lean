@@ -61,6 +61,7 @@ quotient homomorphism `Γ ↠ Γ/Δ = G ⧸ H`, via `Abelianization.map`.  Packa
 `Additive (Abelianization (G ⧸ H))` so that it matches the domain of the Nakayama
 map `rho`. -/
 -- blueprint.tex prop:finrec-inflation (left vertical map `pr : Γᵃᵇ → (Γ/Δ)ᵃᵇ`)
+@[implicit_reducible]
 noncomputable def pr :
     ModuleCat.of ℤ (Additive (Abelianization G)) ⟶
       ModuleCat.of ℤ (Additive (Abelianization (G ⧸ H))) :=
@@ -113,6 +114,7 @@ lemma mem_quotientToInvariants_of_mem_invariants (x : B₀.ρ.invariants) :
 
 /-- The forward linear map of the degree-`0` invariants identification
 `(B^Δ)^{Γ/Δ} → B^Γ`, `y ↦ y.1.1`, built via `codRestrict`. -/
+@[implicit_reducible]
 noncomputable def invariantsQuotientFwd :
     ↥((B₀.quotientToInvariants H₀).ρ.invariants) →ₗ[k] ↥(B₀.ρ.invariants) :=
   LinearMap.codRestrict B₀.ρ.invariants
@@ -122,6 +124,7 @@ noncomputable def invariantsQuotientFwd :
 
 /-- The backward linear map of the degree-`0` invariants identification
 `B^Γ → (B^Δ)^{Γ/Δ}`, `x ↦ x.1`. -/
+@[implicit_reducible]
 noncomputable def invariantsQuotientBwd :
     ↥(B₀.ρ.invariants) →ₗ[k] ↥((B₀.quotientToInvariants H₀).ρ.invariants) :=
   LinearMap.codRestrict (B₀.quotientToInvariants H₀).ρ.invariants
@@ -132,6 +135,7 @@ noncomputable def invariantsQuotientBwd :
 /-- The degree-`0` invariants identification as a `ModuleCat k` isomorphism
 `(B^Δ)^{Γ/Δ} ≅ B^Γ`.  Realises `(B^Δ)^{Γ/Δ} = B^Γ` on invariants. -/
 -- blueprint.tex rem:finrec-inflation-lean ((B^Δ)^{Γ/Δ} = B^Γ, on invariants)
+@[implicit_reducible]
 noncomputable def invariantsQuotientIso :
     ModuleCat.of k ↥((B₀.quotientToInvariants H₀).ρ.invariants) ≅
       ModuleCat.of k ↥(B₀.ρ.invariants) where
@@ -185,6 +189,7 @@ isomorphism.  This is exactly the identification that lets the same representati
 The fact that `Foundations.inf B H 0` is an isomorphism is the degree-`0`
 inflation iso; its proof is deferred to `finrec-5-1-1`. -/
 -- blueprint.tex rem:finrec-inflation-lean ((B^Δ)^{Γ/Δ} = B^Γ, on H⁰ via inflation)
+@[implicit_reducible]
 noncomputable def invariantsQuotientId :
     groupCohomology.H0 (B.quotientToInvariants H) ≅ groupCohomology.H0 B :=
   haveI : IsIso (Foundations.inf B H 0) := isIso_inf_zero B H
@@ -342,6 +347,7 @@ i.e. `cokernel (tateH0Norm B) ⟶ cokernel (tateH0Norm (B^Δ))`, the canonical m
 induced by the identity representative `b ∈ B^Γ = (B^Δ)^{Γ/Δ}` on cosets; it is
 well defined because `N_Γ B ⊆ N_{Γ/Δ} B^Δ` (`normSubmodule_infl_le`). -/
 -- blueprint.tex prop:finrec-inflation (right vertical map `def`)
+@[implicit_reducible]
 noncomputable def deflation :
     cokernel (tateH0Norm B) ⟶ cokernel (tateH0Norm (B.quotientToInvariants H)) :=
   cokernel.desc (tateH0Norm B)
@@ -391,6 +397,7 @@ fundamental-class relation `eq:finrec-infl-gamma` is phrased. -/
 obtained from the ordinary inflation `CFT.Foundations.inf B H 2` by transporting
 along `tateCohomologyIsoGroupCohomology` on both ends (`Ĥ² ≅ H²` for `n = 2 ≥ 1`). -/
 -- blueprint.tex prop:finrec-inflation (inflation `inf` on Ĥ², via Foundations.inf … 2)
+@[implicit_reducible]
 noncomputable def tateInf2 :
     tateCohomology (B.quotientToInvariants H) 2 ⟶
       tateCohomology B 2 :=
@@ -481,6 +488,7 @@ with `γ_{Γ/Δ} = tateClassOfCocycle (B^Δ) c'`, `γ_Γ = tateClassOfCocycle B 
 `Ĥ²(Γ, B) = tateCohomology B 2`.  This is the single extra hypothesis carried by
 `infl_inv` (blueprint.tex `\label{eq:finrec-infl-gamma}`). -/
 -- blueprint.tex eq:finrec-infl-gamma (inf(γ_{Γ/Δ}) = (#Δ)·γ_Γ in Ĥ²(Γ,B))
+@[implicit_reducible]
 def InflGammaRel : Prop :=
     (tateInf2 B H).hom (tateClassOfCocycle (B.quotientToInvariants H) c')
       = (Nat.card H) • tateClassOfCocycle B c
@@ -495,6 +503,7 @@ def InflGammaRel : Prop :=
 compared in the common target `ℚ/ℤ`, exactly as the blueprint states
 `eq:finrec-infl-inv`. -/
 -- blueprint.tex cf:axioms ((1/n)ℤ/ℤ ↪ ℚ/ℤ) — comparison target for eq:finrec-infl-inv
+@[implicit_reducible]
 noncomputable def zmodToQModZ {n : ℕ} (hn : n ≠ 0) :
     ZMod n →+ CFT.ClassFormations.QModZ :=
   (CFT.ClassFormations.cyclicTarget n).subtype.comp
@@ -508,8 +517,8 @@ theorem zmodToQModZ_one {n : ℕ} (hn : n ≠ 0) :
   simp only [zmodToQModZ, AddMonoidHom.comp_apply, AddEquiv.toAddMonoidHom_eq_coe,
     AddMonoidHom.coe_ofClass, AddSubgroup.coe_subtype]
   -- Goal: `↑((cyclicTargetAddEquivZMod hn).symm 1) = cyclicGen n`.
-  unfold CFT.ClassFormations.cyclicTargetAddEquivZMod
-  rw [AddEquiv.symm_symm, zmodAddEquivOfGenerator_apply_one]
+  rw [CFT.ClassFormations.cyclicTargetAddEquivZMod, AddEquiv.symm_symm,
+    zmodAddEquivOfGenerator_apply_one]
 
 omit [Finite G] [DecidableEq G] [Finite (G ⧸ H)] [DecidableEq (G ⧸ H)] in
 /-- **The `ℚ/ℤ` normalization arithmetic for `eq:finrec-infl-inv`.**  In the common
@@ -582,7 +591,7 @@ theorem infl_inv
       ∃ n : ℤ, n • tateClassOfCocycle (B.quotientToInvariants H) c' = z := by
     have hz : z ∈ AddSubgroup.zmultiples
         (tateClassOfCocycle (B.quotientToInvariants H) c') := by
-      rw [hγ']; exact AddSubgroup.mem_top z
+      rw [(CFT.TateNakayama.isFundamentalClass_iff _ _).1 hγ']; exact AddSubgroup.mem_top z
     exact (AddSubgroup.mem_zmultiples_iff).mp hz
   subst hn
   -- Every map on both sides is additive; pull the `ℤ`-scalar out and reduce to `γ'`.
@@ -614,6 +623,7 @@ transporting the ordinary inflation `CFT.Foundations.inf A H 2` on
 -- blueprint.tex foundations:inf (Def. 1.15), transported to Tate degree 2
 -- NOTE: general-coefficient variant; the section-fixed `tateInf2` (for `B`/`H`)
 -- already lives above, so this general helper is named `tateInf2Gen`.
+@[implicit_reducible]
 noncomputable def tateInf2Gen {G' : Type} [Group G'] [Finite G'] (A : Rep ℤ G')
     (K : Subgroup G') [K.Normal] [Finite (G' ⧸ K)] :
     tateCohomology (A.quotientToInvariants K) (2 : ℤ) ⟶
@@ -625,6 +635,7 @@ noncomputable def tateInf2Gen {G' : Type} [Group G'] [Finite G'] (A : Rep ℤ G'
 /-- The underlying linear equivalence of `zrepQuotInvIso`: the `Δ`-invariants of the
 trivial `ℤ`-module are all of `ℤ`. -/
 -- blueprint.tex rem:finrec-inflation-lean ((ℤ)^Δ = ℤ, module level)
+@[implicit_reducible]
 noncomputable def zrepInvEquiv :
     Representation.invariants ((Zrep : Rep ℤ G).ρ.comp H.subtype) ≃ₗ[ℤ] ℤ :=
   haveI : Representation.IsTrivial ((Zrep : Rep ℤ G).ρ.comp H.subtype) :=
@@ -639,6 +650,7 @@ induced `Γ/Δ`-action is again trivial, so `(Zrep : Rep ℤ Γ).quotientToInvar
 ≅ (Zrep : Rep ℤ (Γ/Δ))`.  This is what lets ℤ-inflation `Ĥ²(Γ/Δ,ℤ) → Ĥ²(Γ,ℤ)` be
 formed from the general `tateInf2 (Zrep) H`. -/
 -- blueprint.tex rem:finrec-inflation-lean ((ℤ)^Δ = ℤ)
+@[implicit_reducible]
 noncomputable def zrepQuotInvIso :
     (Zrep : Rep ℤ G).quotientToInvariants H ≅ (Zrep : Rep ℤ (G ⧸ H)) :=
   Rep.mkIso <| Representation.Equiv.mk (zrepInvEquiv H) (fun g => by
@@ -650,6 +662,7 @@ noncomputable def zrepQuotInvIso :
 assembled from the coefficient identification `zrepQuotInvIso` and the general
 `tateInf2 (Zrep) H`. -/
 -- blueprint.tex eq:finrec-infl-cup (inf on Ĥ²(Γ/Δ,ℤ))
+@[implicit_reducible]
 noncomputable def tateInfZ2 :
     tateCohomology (Zrep : Rep ℤ (G ⧸ H)) (2 : ℤ) ⟶
       tateCohomology (Zrep : Rep ℤ G) (2 : ℤ) :=
@@ -739,7 +752,7 @@ theorem inflZ_cochain_eq (β : (Fin 2 → G ⧸ H) → ℤ) :
           (zrepQuotInvIso H).inv 2 β)
       = fun σ => β (fun i => (QuotientGroup.mk (σ i))) := by
   funext σ
-  simp only [CFT.Cup.pull, MonoidHom.id_apply, QuotientGroup.mk'_apply, zrepQuotInvIso]
+  simp only [CFT.Cup.pull_apply, MonoidHom.id_apply, QuotientGroup.mk'_apply]
   rfl
 
 omit [Finite G] [DecidableEq G] [Finite (G ⧸ H)] [DecidableEq (G ⧸ H)] in
@@ -941,6 +954,7 @@ section CharInflation
 /-- The underlying linear equivalence of `qzModQuotInvIso`: the `Δ`-invariants of
 the trivial `ℚ/ℤ`-module are all of `ℚ/ℤ` (mirrors `zrepInvEquiv` for `ℤ`). -/
 -- blueprint.tex prop:finrec-inflation ((ℚ/ℤ)^Δ = ℚ/ℤ, module level)
+@[implicit_reducible]
 noncomputable def qzModInvEquiv :
     Representation.invariants ((QZMod (G := G)).ρ.comp H.subtype) ≃ₗ[ℤ]
       (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)}) :=
@@ -957,6 +971,7 @@ the induced `Γ/Δ`-action is again trivial, so
 `zrepQuotInvIso` for the `ℤ`-coefficient case; it is what lets degree-1
 inflation on `ℚ/ℤ` be formed. -/
 -- blueprint.tex prop:finrec-inflation ((ℚ/ℤ)^Δ = ℚ/ℤ)
+@[implicit_reducible]
 noncomputable def qzModQuotInvIso :
     (QZMod (G := G)).quotientToInvariants H ≅ (QZMod (G := G ⧸ H)) :=
   Rep.mkIso <| Representation.Equiv.mk (qzModInvEquiv H) (fun g => by
@@ -970,6 +985,7 @@ from the ordinary inflation `CFT.Foundations.inf (QZMod) H 1` on
 coefficient identification `qzModQuotInvIso`.  This is `χ̄ ↦ inf χ̄` of the
 blueprint. -/
 -- blueprint.tex prop:finrec-inflation (degree-1 inflation `inf` on H¹(-, ℚ/ℤ))
+@[implicit_reducible]
 noncomputable def qzModInf1 :
     groupCohomology (QZMod (G := G ⧸ H)) 1 ⟶ groupCohomology (QZMod (G := G)) 1 :=
   groupCohomology.map (MonoidHom.id (G ⧸ H)) (qzModQuotInvIso H).inv 1 ≫
@@ -983,6 +999,7 @@ these two subgroups of `ℚ` coincide, so the induced map is the canonical
 identification.  It is the common target in which the two character values of
 `charEval_inf` (landing a priori in `ZMod #Γ` resp. `ZMod #(Γ/Δ)`) are compared. -/
 -- blueprint.tex prop:finrec-inflation (comparison target ℚ/ℤ for character values)
+@[implicit_reducible]
 noncomputable def spanToZmultiples :
     (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)}) →ₗ[ℤ] CFT.ClassFormations.QModZ :=
   Submodule.liftQ _ CFT.ClassFormations.qmodHom.toIntLinearMap (by
@@ -1047,11 +1064,7 @@ lemma zmodToQModZ_charEval {G' : Type} [Group G'] [Finite G'] [DecidableEq G']
   -- `zmodQZ (charEval χ σ) = (hOneQModZIsoHom).hom.hom χ σ`: `charEval` is the
   -- pullback of this value along `zmodQZTorsionEquiv`, whose underlying map is
   -- `zmodQZ`, so applying `zmodQZ` recovers the value.
-  rw [charEval]
-  exact congrArg Subtype.val
-    ((zmodQZTorsionEquiv (G := G')).apply_symm_apply
-      ⟨(hOneQModZIsoHom (G := G')).hom.hom χ σ,
-        (Submodule.mem_torsionBy_iff _ _).mpr (charValue_card_smul χ σ)⟩)
+  rw [charEval, ← zmodQZTorsionEquiv_apply_coe, AddEquiv.apply_symm_apply]
 
 omit [Finite G] [DecidableEq G] [Finite (G ⧸ H)] [DecidableEq (G ⧸ H)] in
 open groupCohomology in
@@ -1178,6 +1191,7 @@ theorem charEval_inf (χ : groupCohomology (QZMod (G := G ⧸ H)) 1)
 /-- The underlying linear equivalence of `qrepQuotInvIso`: the `Δ`-invariants of
 the trivial `ℚ`-module are all of `ℚ` (mirrors `zrepInvEquiv` for `ℤ`). -/
 -- blueprint.tex rem:finrec-inflation-lean ((ℚ)^Δ = ℚ, module level)
+@[implicit_reducible]
 noncomputable def qrepInvEquiv :
     Representation.invariants ((Rep.trivial ℤ G ℚ).ρ.comp H.subtype) ≃ₗ[ℤ] ℚ :=
   haveI : Representation.IsTrivial ((Rep.trivial ℤ G ℚ).ρ.comp H.subtype) :=
@@ -1191,6 +1205,7 @@ noncomputable def qrepInvEquiv :
 middle-term identification used to exhibit the `H`-invariants sequence of
 `Foundations.qSES G` as isomorphic to `Foundations.qSES (G ⧸ H)`. -/
 -- blueprint.tex rem:finrec-inflation-lean ((ℚ)^Δ = ℚ)
+@[implicit_reducible]
 noncomputable def qrepQuotInvIso :
     (Rep.trivial ℤ G ℚ).quotientToInvariants H ≅ (Rep.trivial ℤ (G ⧸ H) ℚ) :=
   Rep.mkIso <| Representation.Equiv.mk (qrepInvEquiv H) (fun g => by
@@ -1256,8 +1271,9 @@ theorem deltaIso_comm_infl (chiBar : groupCohomology (QZMod (G := G ⧸ H)) 1) :
   -- clean `groupCohomology QZMod`/`ℤ` presentation (defeq; the trailing `δ_G` is
   -- `(hTwoZIsoHOneQModZ G).inv`, defeq to `groupCohomology.δ hX 1 2`).
   have hcomm : groupCohomology.δ hXH 1 2 rfl ≫ Foundations.inf (Zrep : Rep ℤ G) H 2
-      = Foundations.inf (QZMod (G := G)) H 1 ≫ (hTwoZIsoHOneQModZ G).inv :=
-    Foundations.inf_comm_δ hX H hXH 1 2 rfl
+      = Foundations.inf (QZMod (G := G)) H 1 ≫ (hTwoZIsoHOneQModZ G).inv := by
+    rw [Foundations.hTwoZIsoHOneQModZ_inv]
+    exact Foundations.inf_comm_δ hX H hXH 1 2 rfl
   -- (B) coefficient reconciliation via δ-naturality over the fixed group `G/H`,
   -- likewise coerced to the clean presentation.
   have hnat : (hTwoZIsoHOneQModZ (G ⧸ H)).inv ≫
@@ -1267,6 +1283,7 @@ theorem deltaIso_comm_infl (chiBar : groupCohomology (QZMod (G := G ⧸ H)) 1) :
     have h := groupCohomology.δ_naturality (Foundations.qSES_shortExact (G ⧸ H)) hXH
       e.hom 1 2 rfl
     rw [ht1, ht3] at h
+    rw [Foundations.hTwoZIsoHOneQModZ_inv]
     exact h
   -- Tate↔group comparison naturality along the ℤ-coefficient iso `(zrepQuotInvIso).inv`.
   have hnatT := tateIso_hom_naturality (G' := G ⧸ H) (zrepQuotInvIso H).inv

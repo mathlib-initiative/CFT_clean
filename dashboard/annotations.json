@@ -9103,15 +9103,6 @@
   ],
   "note": "The coefficient goal of `groupCohomology.map_congr` compares `layerInfResShiftLeftCoeffMap` (tagged) with `𝟙` on invariant vectors; reading the inner `layerInfResShiftCoeffIncl` through its API lemma `layerInfResShiftCoeffIncl_hom_toLinearMap` fails here because the domain is the `Rep.res quotMap` form and `Rep.hom_id`/`_val` do not fire syntactically. Verdict cited: dashboard/definitions/CFT.ProfiniteCohomology.layerInfResShiftCoeffIncl.json (api-lemma)."
  },
- "CFT.ProfiniteCohomology.SeamPSylowForward::backward.isDefEq.respectTransparency.types=false::tateProfiniteδSeam_pSylow_ker_le_range_of_finiteSylow": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ProfiniteCohomology.tateProfinite",
-   "CFT.ProfiniteCohomology.tateProfiniteMap",
-   "CFT.ProfiniteCohomology.tateProfiniteδSeam"
-  ],
-  "note": "port-source marker, load-bearing (removing it breaks the `rw` chain and the 400000-heartbeat elaboration). The chase moves elements of the degree-0 `tateProfinite` through the stabilising-layer bridge; the `dite` must reduce. Seamcheck `min` mode names only tateProfinite; the gate's superset-ours run also lists tateProfiniteMap and tateProfiniteδSeam. Verdicts cited: dashboard/definitions/CFT.ProfiniteCohomology.tateProfinite.json (api-lemma; not a wrapper), CFT.ProfiniteCohomology.tateProfiniteMap.json (api-lemma, port-profinitecohomology-l06-2), CFT.ProfiniteCohomology.tateProfiniteδSeam.json (api-lemma, port-profinitecup-l46-1)."
- },
  "CFT.ProfiniteCohomology.SeamPSylowForward::backward.isDefEq.respectTransparency=false::tateProfiniteδSeam_pSylow_ker_le_range_of_pDivisible": {
   "cause": "construction",
   "needs": [
@@ -11852,5 +11843,33 @@
   "note": "Flag `backward.isDefEq.respectTransparency false` removed by task port-debt-foundations-ihomshortexact-1 (was a `transparency-drift` declared seam); RELOCATED, not reduced: the row still fails seamcheck's `.implicit` re-check, but its load-bearing set is Mathlib-only and lies inside dashboard/convention.json (bucket `convention`). An element `φ` of `(Rep.ihom X.X₃).obj V` is used as a `k`-linear map `X.X₃ →ₗ[k] V` (`LinearMap.cancel_right` on the output of `ihomPrecomp_hom`): the carrier of `(Rep.ihom A).obj B` is `A →ₗ[k] B` only by unfolding Mathlib's `Rep.ihom` (Mathlib states `Rep.ihom_obj_ρ_apply` with `x : A →ₗ[k] B` the same way). `exact hmono` no longer needs any CFT unfolding: `ihomShortComplex` is now `implicit_reducible` (and has `ihomShortComplex_f`).",
   "task": "port-debt-foundations-ihomshortexact-1",
   "date": "2026-10-03"
+ },
+ "CFT.ProfiniteCohomology.SeamPSylowForward::backward.isDefEq.respectTransparency=false::tateProfiniteδSeam_pSylow_ker_le_range_of_finiteSylow": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tateProfinite",
+   "CFT.ProfiniteCohomology.tateProfiniteMap",
+   "CFT.ProfiniteCohomology.tateProfiniteδSeam"
+  ],
+  "note": "Declares the seam only (the build no longer needs any option here: the former `.types` flag and `maxHeartbeats 400000` were removed by port-debt-profinitecohomology-seampsylowforward-1, which replaced the two `change` bridges by `Eq.trans` chains). Seamcheck re-check: the layer chase moves `↑(tateProfiniteZeroPSylow_stab_bridge S.X₃ … y)`, an element of the degree-0 `tateProfinite` (the `dite` limit branch), through `tateProfiniteLayerZeroIso … .inv`, so the `tateProfinite` case split must reduce. Seamcheck `min` mode names only tateProfinite; the gate's superset-ours run also lists tateProfiniteMap and tateProfiniteδSeam. Verdicts cited: dashboard/definitions/CFT.ProfiniteCohomology.tateProfinite.json (api-lemma; not a wrapper), CFT.ProfiniteCohomology.tateProfiniteMap.json (api-lemma, port-profinitecohomology-l06-2), CFT.ProfiniteCohomology.tateProfiniteδSeam.json (api-lemma, port-profinitecup-l46-1)."
+ },
+ "CFT.ProfiniteCohomology.SeamPSylowForward::upstream::invLimLayerMap_normFiltration_apply": {
+  "cause": "upstream",
+  "needs": [
+   "QuotientAddGroup.mk'",
+   "AddMonoidHom.mk'"
+  ],
+  "note": "Hidden seam with no `CFT` constant in the load-bearing set (seamcheck needs: QuotientAddGroup.mk', AddMonoidHom.mk'). The `respectTransparency.types false` flag that sat here (unannotated) was dead and is removed by port-debt-profinitecohomology-seampsylowforward-1, together with the `change` bridge (now `rw [invLimLayerMap_mk, LinearMap.toAddMonoidHom_coe, ← key, …]`). The remaining `.implicit` failure is `exact h` in `key`: the tagged `tateProfiniteZeroLayerProj` reduces to `ModuleCat.ofHom ⟨QuotientAddGroup.mk' _, …⟩`, and `QuotientAddGroup.mk' B b ≡ QuotientAddGroup.mk b` needs Mathlib's `QuotientAddGroup.mk'`/`AddMonoidHom.mk'` to unfold. RELOCATED (flag removed, row still fails on Mathlib-only constants). A `tateProfiniteZeroLayerProj_hom_apply` simp lemma in CFT/ProfiniteCohomology/TateConnecting.lean would remove it.",
+  "task": "port-debt-profinitecohomology-seampsylowforward-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCohomology.SeamPSylowForward::upstream::tateProfiniteSeamZeroDeltaHom_eq_tateProfiniteδSeam": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "note": "Hidden seam with no `CFT` constant in the load-bearing set (seamcheck needs: Rep.quotientToInvariantsFunctor). Step A of both seam branches, extracted by port-debt-profinitecohomology-seampsylowforward-1 from the two flagged theorems: after unfolding the tagged wrappers, `tateProfiniteδPSeamFixedLayer` spells the layer Tate source `(tateCohomologyFunctor 0).obj (Rep.quotientToInvariants S.X₃ U₀)` while `TateCohomology.δ (layerShortExact …)` has `tateCohomology (S.map (Rep.quotientToInvariantsFunctor ℤ U₀)).X₃ 0`; the closing `rfl` unfolds Mathlib's functor `obj`. RELOCATED (not a reduction): previously inside the flagged pDivisible/finiteSylow proofs.",
+  "task": "port-debt-profinitecohomology-seampsylowforward-1",
+  "date": "2026-10-04"
  }
 }

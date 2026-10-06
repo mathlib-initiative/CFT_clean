@@ -126,6 +126,21 @@ theorem tateProfiniteZeroPSylow_padic_bridge_map_naturality
     ZeroHom.coe_mk] at h
   exact h.symm
 
+omit [TotallyDisconnectedSpace G] in
+/-- **Step A of both branches: the two integral degree-`0` seam maps agree.**  Both
+`tateProfiniteSeamZeroDeltaHom` and `tateProfiniteδSeam` unfold to
+`π ≫ tateProfiniteδPSeamFixedLayer`; the two unfoldings spell the layer Tate source
+`(tateCohomologyFunctor 0).obj (A''^{U₀})` resp. `tateCohomology (S.map _).X₃ 0`, so the
+closing `rfl` unfolds Mathlib's `Rep.quotientToInvariantsFunctor` (an `upstream` seam, see
+`dashboard/annotations.json`). -/
+-- blueprint.tex profinite-cohom:tate-les (seam i = 0: the two seam presentations agree)
+private theorem tateProfiniteSeamZeroDeltaHom_eq_tateProfiniteδSeam
+    (S : ShortComplex (Rep ℤ G)) (hS : S.ShortExact) (U₀ : OpenNormalSubgroup G)
+    (h₁ : IsFixedBy S.X₁ (U₀ : Subgroup G)) (h₂ : IsFixedBy S.X₂ (U₀ : Subgroup G))
+    (h₃ : IsFixedBy S.X₃ (U₀ : Subgroup G)) :
+    tateProfiniteSeamZeroDeltaHom S hS U₀ h₁ h₂ h₃ = tateProfiniteδSeam S hS U₀ h₁ h₂ h₃ := by
+  rw [tateProfiniteSeamZeroDeltaHom, tateProfiniteδPSeamFixedLayer, tateProfiniteδSeam]
+
 set_option backward.isDefEq.respectTransparency false in
 /-- **The `p`-divisible (infinite pro-`p`-Sylow) branch.** When
 `hG : ∀ n, ∃ V, p^n ∣ #(G/V)` holds (equivalently the pro-`p`-Sylow of `G` is
@@ -136,8 +151,8 @@ consume exactly this `hG`). -/
 -- blueprint.tex profinite-cohom:tate-les (seam i = 0: p-primary exactness, p-divisible branch)
 -- Length (~40 lines). Necessary: a four-step chase (seam value vanishes, bridge carries it to
 -- the `⊗ ℤ_p` seam, padic exactness lifts, transport back), each step one extracted lemma.
--- No general lemma beyond the step-A identification shared with the finite-Sylow branch; the
--- strategy is direct, not circular.
+-- The step-A identification shared with the finite-Sylow branch is extracted
+-- (`tateProfiniteSeamZeroDeltaHom_eq_tateProfiniteδSeam`); the strategy is direct, not circular.
 theorem tateProfiniteδSeam_pSylow_ker_le_range_of_pDivisible
     (S : ShortComplex (Rep ℤ G)) (hS : S.ShortExact)
     [Module.Finite ℤ S.X₁] [Module.Finite ℤ S.X₂] [Module.Finite ℤ S.X₃]
@@ -158,14 +173,10 @@ theorem tateProfiniteδSeam_pSylow_ker_le_range_of_pDivisible
   have hd₃ : IsDiscrete S.X₃ := isDiscrete_of_isFixedBy_openNormal U₀ h₃
   -- Package `x` as an element of the `p`-Sylow.
   set y : ↥(abelianProfinitePSylow p ↥(tateProfinite S.X₃ 0)) := ⟨x, hx⟩ with hy
-  -- Step A: the integral degree-`0` seam value on `y` vanishes.  Both
-  -- `tateProfiniteSeamZeroDeltaHom` and `tateProfiniteδSeam` unfold to
-  -- `π ≫ tateProfiniteδPSeamFixedLayer`, so they are equal.
-  have hEq : tateProfiniteSeamZeroDeltaHom S hS U₀ h₁ h₂ h₃
-      = tateProfiniteδSeam S hS U₀ h₁ h₂ h₃ := by
-    rw [tateProfiniteSeamZeroDeltaHom, tateProfiniteδPSeamFixedLayer, tateProfiniteδSeam]
+  -- Step A: the integral degree-`0` seam value on `y` vanishes.
   have hzeroA : tateProfiniteSeamZeroDelta S hS U₀ h₁ h₂ h₃ p y = 0 := by
-    rw [tateProfiniteSeamZeroDelta_apply, hEq]
+    rw [tateProfiniteSeamZeroDelta_apply, tateProfiniteSeamZeroDeltaHom_eq_tateProfiniteδSeam,
+      LinearMap.toAddMonoidHom_coe, hy]
     exact hδ
   -- Step B: bridge compatibility carries this to the `⊗ ℤ_p` seam map.
   have hzeroB := tateProfiniteSeamZeroDelta_bridge_eq_zero S hS U₀ h₁ h₂ h₃ p hd₃ hG y hzeroA
@@ -218,7 +229,6 @@ private theorem exists_stabilising_openNormal_le (p : ℕ) [Fact p.Prime]
       ((U₁ ⊓ U₀ : OpenNormalSubgroup G) : Subgroup G) (U₁ : Subgroup G) hVL hLU₁
   exact hU₁ V hVU₁ (hmul ▸ hdvd.mul_right _)
 
-set_option backward.isDefEq.respectTransparency.types false in
 omit [TotallyDisconnectedSpace G] in
 /-- **Coordinate bridge for the finite-layer `g`-map.** The abstract layer map
 `invLimLayerMap (normFiltration S.X₂) (normFiltration S.X₃) g^G` on
@@ -254,35 +264,18 @@ private theorem invLimLayerMap_normFiltration_apply
   | H b =>
     -- The layer-identification naturality applied at the representative `b`.
     have key : (tateProfiniteLayerZeroIso S.X₃ L).inv.hom
-          ((tateProfiniteZeroLayerProj S.X₃ L).hom
-            (((Rep.invariantsFunctor ℤ G).map S.g).hom b))
+          (QuotientAddGroup.mk (((Rep.invariantsFunctor ℤ G).map S.g).hom b))
         = ((_root_.tateCohomologyFunctor 0).map
               (fixedRepMap S.X₂ S.X₃ S.g (L : Subgroup G))).hom
-            ((tateProfiniteLayerZeroIso S.X₂ L).inv.hom
-              ((tateProfiniteZeroLayerProj S.X₂ L).hom b)) := by
+            ((tateProfiniteLayerZeroIso S.X₂ L).inv.hom (QuotientAddGroup.mk b)) := by
       have h := congrArg (fun m => ModuleCat.Hom.hom m b)
         (tateProfiniteZeroLayerProj_layerIso_naturality S L)
       simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h
       exact h
-    -- `invLimLayerMap … (mk b) = mk (g^G b)` holds by defeq (`invLimLayerMap_mk`),
-    -- and `mk (g^G b) = proj₃ (g^G b)` by defeq; `show` bridges the raw/obj
-    -- `AddCommGroup`-instance carriers at *default* transparency, avoiding the
-    -- `rw [invLimLayerMap_mk]` re-check under `instances` transparency.
-    change QuotientAddGroup.mk (((Rep.invariantsFunctor ℤ G).map S.g).hom b)
-        = (tateProfiniteLayerZeroIso S.X₃ L).hom.hom
-            (((_root_.tateCohomologyFunctor 0).map
-                (fixedRepMap S.X₂ S.X₃ S.g (L : Subgroup G))).hom
-              ((tateProfiniteLayerZeroIso S.X₂ L).inv.hom
-                ((tateProfiniteZeroLayerProj S.X₂ L).hom b)))
-    rw [← key, (tateProfiniteLayerZeroIso S.X₃ L).inv_hom_id_apply]
-    rfl
+    rw [invLimLayerMap_mk, LinearMap.toAddMonoidHom_coe, ← key,
+      (tateProfiniteLayerZeroIso S.X₃ L).inv_hom_id_apply]
 
--- Measured budget: the default 200000 times out (deterministic `whnf` timeout)
--- on the deeply nested `abelianProfinitePSylow`/`invLim`/`invLimPrimary`/
--- `primaryComponent` carriers of the stabilising-layer transport squares; 400000
--- is the smallest 100k-step budget that compiles this chase.
-set_option maxHeartbeats 400000 in -- the nested Sylow/inverse-limit carriers (comment above)
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 omit [TotallyDisconnectedSpace G] in
 /-- **The finite pro-`p`-Sylow branch.** When `hG` fails (the pro-`p`-Sylow of
 `G` is finite), the `p`-part of `#(G/V)` is bounded, so the `p`-primary inverse
@@ -296,12 +289,14 @@ the `g`-transport square carries the lift back to a `p`-Sylow preimage of `x`. -
 -- layer boundary vanishes, strip the injective `H¹` factor, lift by the finite-layer
 -- `p`-primary exactness, transport back along the `g`-square), each step a call to an
 -- already-extracted lemma; what remains is coordinate glue between the `invLimLayerMap` and
--- `tateProfiniteLayerZeroIso` presentations. Extractable: the step-A seam identification is
--- shared with the `p`-divisible branch (the layer-iso round trips are Mathlib's
--- `Iso.hom_inv_id_apply`/`inv_hom_id_apply`); it does not shorten the chase materially.
--- Construction: the glue exists because the inverse-limit layer maps are built on
--- `A.ρ.invariants` while the layer isos use `(invariantsFunctor).obj A` (see
--- `invLimLayerMap_normFiltration_apply`). Not circular.
+-- `tateProfiniteLayerZeroIso` presentations. Extracted: the step-A identification shared with
+-- the `p`-divisible branch (`tateProfiniteSeamZeroDeltaHom_eq_tateProfiniteδSeam`) and the
+-- layer `g`-map coordinate bridge (`invLimLayerMap_normFiltration_apply`); the layer-iso round
+-- trips are Mathlib's `Iso.hom_inv_id_apply`/`inv_hom_id_apply`. Construction: the glue exists
+-- because the inverse-limit layer maps are built on `A.ρ.invariants` while the layer isos use
+-- `(invariantsFunctor).obj A`; the coordinate steps are `Eq.trans` chains, not `rw`, because a
+-- `rw` there keyed-matches every coercion of the goal across the two carriers and exhausts the
+-- default heartbeat budget. Not circular.
 theorem tateProfiniteδSeam_pSylow_ker_le_range_of_finiteSylow
     (S : ShortComplex (Rep ℤ G)) (hS : S.ShortExact)
     [Module.Finite ℤ S.X₁] [Module.Finite ℤ S.X₂] [Module.Finite ℤ S.X₃]
@@ -321,11 +316,9 @@ theorem tateProfiniteδSeam_pSylow_ker_le_range_of_finiteSylow
   have hd₃ : IsDiscrete S.X₃ := isDiscrete_of_isFixedBy_openNormal U₀ h₃
   set y : ↥(abelianProfinitePSylow p ↥(tateProfinite S.X₃ 0)) := ⟨x, hx⟩ with hy
   -- Step A: the integral degree-`0` seam value on `y` vanishes.
-  have hEq : tateProfiniteSeamZeroDeltaHom S hS U₀ h₁ h₂ h₃
-      = tateProfiniteδSeam S hS U₀ h₁ h₂ h₃ := by
-    rw [tateProfiniteSeamZeroDeltaHom, tateProfiniteδPSeamFixedLayer, tateProfiniteδSeam]
   have hzeroA : tateProfiniteSeamZeroDelta S hS U₀ h₁ h₂ h₃ p y = 0 := by
-    rw [tateProfiniteSeamZeroDelta_apply, hEq]
+    rw [tateProfiniteSeamZeroDelta_apply, tateProfiniteSeamZeroDeltaHom_eq_tateProfiniteδSeam,
+      LinearMap.toAddMonoidHom_coe, hy]
     exact hδ
   -- A stabilising layer `L ≤ U₀` (finite pro-`p`-Sylow regime).
   obtain ⟨L, hL, hLstab⟩ := exists_stabilising_openNormal_le (G := G) p U₀ hG
@@ -339,9 +332,7 @@ theorem tateProfiniteδSeam_pSylow_ker_le_range_of_finiteSylow
         ((tateProfiniteLayerZeroIso S.X₃ L).inv
           (↑(tateProfiniteZeroPSylow_stab_bridge S.X₃ hd₃ p L hLstab y))) = 0 := by
     have hmono := (ModuleCat.mono_iff_injective _).mp (tateProfiniteδPSeam_target_mono S L)
-    have h := hδlayer
-    rw [tateProfiniteδPSeamFixedLayer, ModuleCat.comp_apply] at h
-    exact hmono (h.trans (map_zero _).symm)
+    exact hmono (hδlayer.trans (map_zero _).symm)
   -- Step C: finite-layer `p`-primary Tate exactness lifts the transported seam element.
   have hexact := seamLayerTate_primaryComponent_exact₃ S hS U₀ h₁ h₂ h₃ p L hL
   -- The seam element in `primaryComponent (Ĥ⁰(G/L, A₃^L)) p`.
@@ -372,19 +363,15 @@ theorem tateProfiniteδSeam_pSylow_ker_le_range_of_finiteSylow
       (fun V => normFiltration_map_le S.X₂ S.X₃ S.g V) L) p b'
       = tateProfiniteZeroPSylow_stab_bridge S.X₃ hd₃ p L hLstab y := by
     apply Subtype.ext
-    change invLimLayerMap (normFiltration S.X₂) (normFiltration S.X₃)
-        ((Rep.invariantsFunctor ℤ G).map S.g).hom.toAddMonoidHom
-        (fun V => normFiltration_map_le S.X₂ S.X₃ S.g V) L
-        ((tateProfiniteLayerZeroIso S.X₂ L).hom.hom b.1)
-      = (↑(tateProfiniteZeroPSylow_stab_bridge S.X₃ hd₃ p L hLstab y) : _)
-    rw [invLimLayerMap_normFiltration_apply, (tateProfiniteLayerZeroIso S.X₂ L).hom_inv_id_apply]
-    -- `mapf (↑b) = li₃.inv (↑stab₃ y)` by the exactness lift `hb`.
-    have hbval : ((_root_.tateCohomologyFunctor 0).map
-        (fixedRepMap S.X₂ S.X₃ S.g (L : Subgroup G))).hom b.1
-        = (tateProfiniteLayerZeroIso S.X₃ L).inv.hom
-            (↑(tateProfiniteZeroPSylow_stab_bridge S.X₃ hd₃ p L hLstab y)) :=
-      congrArg Subtype.val hb
-    rw [hbval, (tateProfiniteLayerZeroIso S.X₃ L).inv_hom_id_apply]
+    refine (invLimLayerMap_normFiltration_apply S L
+      ((tateProfiniteLayerZeroIso S.X₂ L).hom.hom b.1)).trans ?_
+    -- `li₂.inv ∘ li₂.hom = id`, then `mapf (↑b) = li₃.inv (↑stab₃ y)` by the exactness lift `hb`.
+    exact (congrArg (tateProfiniteLayerZeroIso S.X₃ L).hom.hom
+      ((congrArg ((_root_.tateCohomologyFunctor 0).map
+          (fixedRepMap S.X₂ S.X₃ S.g (L : Subgroup G))).hom
+        ((tateProfiniteLayerZeroIso S.X₂ L).hom_inv_id_apply b.1)).trans
+        (congrArg Subtype.val hb))).trans
+      ((tateProfiniteLayerZeroIso S.X₃ L).inv_hom_id_apply _)
   -- Conclude: `stab₃ ⟨g(↑w),_⟩ = stab₃ y`, cancel the injective bridge.
   have hyeq := (tateProfiniteZeroPSylow_stab_bridge S.X₃ hd₃ p L hLstab).injective
     (hclaim.symm.trans hgsq)

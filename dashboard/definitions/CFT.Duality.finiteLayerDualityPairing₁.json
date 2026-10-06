@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.finiteLayerDualityPairing₁",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "consumer `finiteLayerDualityPairing₁_eq_charCoord` rewrites with the existing rfl API lemma `finiteLayerDualityPairing₁_apply` instead of `have lhsDef := rfl`",
+   "outcome": "seam removed in the consumer",
+   "evidence": "seamcheck on CFT.Duality.FiniteLayerDegOneCharCoord: no longer in the theorem's load-bearing set (.lake/seams3.json)"
+  }
+ ],
+ "reason": "Hand-uncurried bi-additive map (not a wrapper); its value lemma is the intended unfolding point.",
+ "task": "port-duality-l53-2",
+ "date": "2026-10-06"
+}

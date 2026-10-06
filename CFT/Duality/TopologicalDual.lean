@@ -454,6 +454,13 @@ theorem finiteLayerDualityPairing_eq_inv_cupChar (A C : Rep ℤ G) [Module.Finit
   rfl
 
 omit [TotallyDisconnectedSpace G] in
+-- Long proof (≈55 tactic lines), PORT_STANDARD rule 7.
+-- * Necessary? Yes: four explicit steps (continuity on cycles, descent through the quotient
+--   `Zⁱ/Bⁱ`, transport along the inducing `finiteLayerHomologyEquiv`, `toAdd` relabel), each
+--   against a named non-instance topology (`let tCyc …`), so every ascription is spelled out.
+-- * General lemma / construction? This theorem *is* the extracted generic descent, reused by the
+--   three degree branches; no smaller reusable piece.
+-- * Strategy? Direct and non-circular.
 /-- **Generic topological descent for the finite-layer cup character continuity**
 (`dual:topological-pairing`(b), `i ≤ 0`).  Given a *cochain-level* realization
 `branchMap : Zⁱ(Hom(A,C)^V) → Z²(C^V)` of the cup with fixed `yV` that is
@@ -765,6 +772,14 @@ helper `finiteLayerCupChar_continuous_of_branch` fed the `finiteLayerCupNegMap` 
 `finiteLayerCupChar_agree_negSucc`.  The degree-`n+1+1+2` class `yV` (transported from
 `(2 - i).toNat`) is represented by an inhomogeneous cocycle via `groupCohomology.π`
 (epi/surjective); the transport back is cancelled by `eqToHom` composition. -/
+-- Long proof (≈60 tactic lines), PORT_STANDARD rule 7.
+-- * Necessary? Mostly: it picks a cocycle representative of the degree-cast class `yV`
+--   (epi of `groupCohomology.π`), proves it is a cocycle and that the casts cancel, then feeds
+--   `finiteLayerCupChar_continuous_of_branch`; the bulk is the `n + 1 + 1 + 2` degree bookkeeping.
+-- * General lemma / construction? The representative-and-cast step is shared with the `i = -1`
+--   branch only up to the degree; a common lemma would need the same casts as parameters and
+--   would not be shorter. The descent itself is already extracted (`…_of_branch`).
+-- * Strategy? Direct and non-circular.
 -- blueprint.tex dual:topological-pairing (b) (finite-layer cup character continuous, i ≤ -2)
 theorem finiteLayerCupChar_continuous_negSucc (A C : Rep ℤ G) [Module.Finite ℤ A]
     (fmC : FormationModule C) (hA : IsDiscrete A) (hC : IsLevelCompact C)

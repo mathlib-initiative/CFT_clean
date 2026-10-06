@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.qModAddCircleEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "its consumer in FiniteLayerDegOneCharCoord (the final `rfl` identifying it with `spanToZmultiples`) now goes through the private bridge `spanToZmultiples_eq_qModAddCircleEquiv`, proved by `rw [spanToZmultiples, Submodule.liftQ_apply, qModAddCircleEquiv, LinearEquiv.coe_ofLinearMap, …]` (equation lemmas, no defeq)",
+   "outcome": "seam removed in the consumer",
+   "evidence": "seamcheck on CFT.Duality.FiniteLayerDegOneCharCoord (.lake/seams4.json): the bridge lemma passes `.implicit`"
+  }
+ ],
+ "reason": "`LinearEquiv.ofLinearMap` of two `liftQ`s with inverse proofs; not a wrapper. The value is reached propositionally through its equation lemma and `LinearEquiv.coe_ofLinearMap`.",
+ "task": "port-duality-l53-2",
+ "date": "2026-10-06"
+}

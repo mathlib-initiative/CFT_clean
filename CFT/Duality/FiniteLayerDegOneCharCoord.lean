@@ -115,6 +115,11 @@ private lemma spanToZmultiples_eq_qModAddCircleEquiv (q : ℚ ⧸ Submodule.span
       LinearEquiv.coe_ofLinearMap, Submodule.liftQ_apply, AddMonoidHom.coe_toIntLinearMap,
       AddMonoidHom.coe_toIntLinearMap, CFT.ClassFormations.qmodHom]
 
+-- Declared seam (PORT_STANDARD.md rule 2): the identification of the two `invTop`/`zmodQZ`
+-- presentations unfolds `CFT.FiniteReciprocity.zmodQZTorsionEquiv` (verdict `api-lemma`,
+-- dashboard/definitions) together with Mathlib's Tate/homology plumbing; see
+-- dashboard/annotations.json.
+set_option backward.isDefEq.respectTransparency false in
 omit [TotallyDisconnectedSpace G] in
 -- blueprint.tex cf:nakayama-tate-profinite (i = 1) / tn:nakayama-tate (dual form, finite layer)
 /-- **Finite-layer coordinate agreement in `CharacterModule` form** (`i = 1`)
@@ -134,11 +139,17 @@ the LHS via `finiteLayerInvMapBridge` on `profiniteLayerCupPos_apply_eq_tateCup`
 the RHS via `finiteLayerDegOneTNCharacterModule_apply_apply`; the coefficient
 transport is reordered by `homFixedLayerTransport_eq`.  The two `ℚ/ℤ`
 presentations `spanToZmultiples` and `qModAddCircleEquiv` are the same canonical
-map (defeq), so no nontrivial `ℚ/ℤ` reconciliation is needed.
-
-The heartbeat bump covers the definitional unfolding of the hand-uncurried
-`finiteLayerDualityPairing₁` AddMonoidHom and the degree-`eqToHom` bookkeeping of
-the Tate/ordinary comparison isos; this is not a transport-API seam. -/
+map (`spanToZmultiples_eq_qModAddCircleEquiv`), so no nontrivial `ℚ/ℤ` reconciliation
+is needed. -/
+-- Long proof (≈50 tactic lines), PORT_STANDARD rule 7.
+-- * Necessary? Mostly: three route bridges (`…_apply_apply`, `finiteLayerInvMapBridge`,
+--   `profiniteLayerCupPos_apply_eq_tateCup`) each need their full argument lists restated, and
+--   the `Ĥ² ≅ H²` comparison is moved across by `LinearEquiv.symm_apply_eq`.
+-- * General lemma / construction? The `ℚ/ℤ` reconciliation and the coefficient-transport
+--   reordering are already extracted (`spanToZmultiples_eq_qModAddCircleEquiv`,
+--   `homFixedLayerTransport_eq`); the remaining inner `rfl` (degree casts and the two
+--   `evalPairing` spellings over `Rep.ihom`/`ihom`) is the declared seam, not a missing lemma.
+-- * Strategy? Direct and non-circular.
 theorem finiteLayerDualityPairing₁_eq_charCoord
     (A C : Rep ℤ G) [Module.Finite ℤ A] [Module.Free ℤ A]
     (fmC : FormationModule C) (U₀ : OpenNormalSubgroup G)

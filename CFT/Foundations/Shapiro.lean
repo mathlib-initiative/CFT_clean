@@ -150,8 +150,9 @@ lemma freeLiftLEquiv_symm_naturality {α : Type u} {M N : Rep k G} (ψ : M ⟶ N
 -- Mathlib definitions bridging the two spellings are opened here, scoped to this theorem,
 -- instead of switching off `backward.isDefEq.respectTransparency` (each one measured
 -- load-bearing).
-attribute [local implicit_reducible] Rep.barResolution CategoryTheory.Functor.mapProjectiveResolution
-  ChainComplex.linearYonedaObj HomologicalComplex.unop CategoryTheory.linearYoneda in
+attribute [local implicit_reducible] Rep.barResolution
+  CategoryTheory.Functor.mapProjectiveResolution ChainComplex.linearYonedaObj
+  HomologicalComplex.unop CategoryTheory.linearYoneda in
 /-- **Constituent (Φ) naturality.** The cochain-level Shapiro isomorphism `shPhi`
 is natural in the coefficient `H`-module `A`: precomposition by
 `cochainsMap (id) (Coind f)` corresponds, across `shPhi`, to postcomposition by
@@ -1292,7 +1293,8 @@ lemma shEval1_coe_apply (x : (coind H.subtype A).ρ.invariants) :
 -- resolution through `Functor.mapProjectiveResolution`: these two Mathlib definitions are opened
 -- here instead of switching off `backward.isDefEq.respectTransparency`.
 open groupCohomology in
-attribute [local implicit_reducible] Rep.barResolution CategoryTheory.Functor.mapProjectiveResolution in
+attribute [local implicit_reducible] Rep.barResolution
+  CategoryTheory.Functor.mapProjectiveResolution in
 /-- **Degree-0 cochain identity behind `sh_zero`.** In degree `0`, the assembled cochain-level
 Shapiro map `Θ = shPhi ≫ linYonedaPrecomp φ ≫ inhomogeneousCochainsIso.inv`
 (`φ = barChangeOfGroupChainMap H`), transported through the evaluation isomorphisms

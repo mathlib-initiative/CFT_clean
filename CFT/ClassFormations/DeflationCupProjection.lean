@@ -150,6 +150,23 @@ noncomputable def zrepResKerIso (π : Γ' →* Γ) (hπ : Function.Surjective π
     refine QuotientGroup.induction_on g fun a => ?_
     rfl))
 
+omit [Finite Γ'] [Finite Γ] in
+/-- **Underlying map of `zrepResKerIso`**: the identity of `ℤ` (`LinearEquiv.refl`).  The
+API consumers use instead of unfolding the iso. -/
+theorem zrepResKerIso_hom_hom_apply (π : Γ' →* Γ) (hπ : Function.Surjective π)
+    (x : (Rep.res (kerQuotEquiv π hπ).toMonoidHom (Zrep (G := Γ))).V) :
+    (zrepResKerIso π hπ).hom.hom x = x :=
+  rfl
+
+/-- **Unfolding API for `tateSurjInflation` at the literal degree `2`** (the numeral `2 : ℤ`
+is not syntactically `((2 : ℕ) : ℤ)`, so `tateSurjInflation_natCast` does not rewrite it). -/
+theorem tateSurjInflation_two (π : Γ' →* Γ) (M : Rep ℤ Γ) :
+    tateSurjInflation π M 2 (le_refl 2)
+      = (Foundations.tateCohomologyIsoGroupCohomology M 2).hom
+        ≫ groupCohomology.map π (𝟙 (Rep.res π M)) 2
+        ≫ (Foundations.tateCohomologyIsoGroupCohomology (Rep.res π M) 2).inv :=
+  rfl
+
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — cochain form of `tateSurjInflation` at degree 2
 /-- **Cochain form of `tateSurjInflation` at Tate degree `2`.**  For a group hom
 `π : Γ' →* Γ`, `M : Rep ℤ Γ` and an inhomogeneous `2`-cocycle `y : (Fin 2 → Γ) → M`,
@@ -164,13 +181,7 @@ theorem tateSurjInflation_tateCocycleClass (π : Γ' →* Γ) (M : Rep ℤ Γ)
       = CFT.Cup.tateCocycleClass (Rep.res π M) 2
           (CFT.Cup.pull π (𝟙 (Rep.res π M)) 2 y)
           (CFT.Cup.d_pull_eq_zero π (𝟙 (Rep.res π M)) 2 y hy) := by
-  have key : tateSurjInflation π M 2 (le_refl 2)
-      = (Foundations.tateCohomologyIsoGroupCohomology M 2).hom
-        ≫ groupCohomology.map π (𝟙 (Rep.res π M)) 2
-        ≫ (Foundations.tateCohomologyIsoGroupCohomology (Rep.res π M) 2).inv := by
-    simp only [tateSurjInflation]
-    rfl
-  rw [key]
+  rw [tateSurjInflation_two]
   simp only [CFT.Cup.tateCocycleClass, ModuleCat.comp_apply]
   rw [Iso.inv_hom_id_apply, CFT.Cup.map_π_cocyclesMk]
 
@@ -201,13 +212,7 @@ theorem tateSurjInflation_tateCocycleClass_gen (π : Γ' →* Γ) (M : Rep ℤ �
           (CFT.Cup.pull π (𝟙 (Rep.res π M)) n y)
           (CFT.Cup.d_pull_eq_zero π (𝟙 (Rep.res π M)) n y hy) := by
   have : NeZero n := ⟨by omega⟩
-  have key : tateSurjInflation π M (n : ℤ) (by exact_mod_cast hn)
-      = (Foundations.tateCohomologyIsoGroupCohomology M n).hom
-        ≫ groupCohomology.map π (𝟙 (Rep.res π M)) n
-        ≫ (Foundations.tateCohomologyIsoGroupCohomology (Rep.res π M) n).inv := by
-    simp only [tateSurjInflation]
-    rfl
-  rw [key]
+  rw [tateSurjInflation_natCast]
   simp only [CFT.Cup.tateCocycleClass, ModuleCat.comp_apply]
   rw [Iso.inv_hom_id_apply, CFT.Cup.map_π_cocyclesMk]
 
@@ -279,8 +284,11 @@ theorem inflCupSurj_lhs (π : Γ' →* Γ) (hπ : Function.Surjective π) (Z : R
   refine congrArg (fun w => z ⊗ₜ[ℤ] w) ?_
   refine tateCocycleClass_congr _ 2 _ _ ?_
   funext σ
-  simp only [CFT.Cup.pull, zrepResKerIso, kerQuotEquiv_mk, MulEquiv.coe_toMonoidHom]
-  rfl
+  rw [pull_apply, pull_apply]
+  simp only [Rep.hom_id, Representation.IntertwiningMap.toLinearMap_id,
+    LinearMap.id_coe, id_eq, MulEquiv.toMonoidHom_eq_coe, MonoidHom.coe_ofClass, kerQuotEquiv_mk,
+    Representation.IntertwiningMap.coe_toLinearMap]
+  exact (zrepResKerIso_hom_hom_apply π hπ _).symm
 
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **`deflCoeffIso π hπ Z n` — the deflation-side coefficient iso.**  The
@@ -301,6 +309,23 @@ noncomputable def deflCoeffIso (π : Γ' →* Γ) (hπ : Function.Surjective π)
         simp only [kerQuotEquiv, QuotientGroup.quotientKerEquivOfSurjective,
           QuotientGroup.quotientKerEquivOfRightInverse, MulEquiv.coe_mk,
           Equiv.coe_fn_mk, QuotientGroup.kerLift_mk]) Z) n
+
+/-- **`deflCoeffIso` as a compatible-pair iso**, with the pair's hypothesis spelled by the
+named lemma `kerQuotEquiv_mk`.  The API consumers rewrite with instead of unfolding. -/
+theorem deflCoeffIso_eq (π : Γ' →* Γ) (hπ : Function.Surjective π) (Z : Rep ℤ Γ) (n : ℤ) :
+    deflCoeffIso π hπ Z n
+      = Foundations.tateCohomologyIsoOfCompatiblePair (kerQuotEquiv π hπ)
+          (resFixedTrivIso π (kerQuotEquiv π hπ) (kerQuotEquiv_mk π hπ) Z) n :=
+  rfl
+
+/-- **`tateSurjDeflation` through `deflCoeffIso`**: the honest deflation followed by the
+inverse of the deflation-side coefficient iso (the two share the compatible pair).  The API
+consumers rewrite with instead of unfolding either definition. -/
+theorem tateSurjDeflation_eq_deflation_comp_deflCoeffIso_inv (π : Γ' →* Γ)
+    (hπ : Function.Surjective π) (Y : Rep ℤ Γ) (q : ℤ) (hq : q ≤ 0) :
+    tateSurjDeflation π hπ Y q hq
+      = ProfiniteCohomology.deflation (Rep.res π Y) π.ker q hq ≫ (deflCoeffIso π hπ Y q).inv :=
+  rfl
 
 -- blueprint.tex eq:finrec-infl-cup — piece 4 (outer inflation: tateInf2 ⇝ tateSurjInflation)
 /-- **`inflCupSurj_inflBridge` — piece 4 (outer inflation).**  The section-fixed
@@ -332,9 +357,11 @@ theorem inflCupSurj_inflBridge (π : Γ' →* Γ) (hπ : Function.Surjective π)
   have hcoch : (fun σ => (c₂ (fun i => QuotientGroup.mk (σ i))).1)
       = CFT.Cup.pull π (𝟙 (Rep.res π Z)) 2 y := by
     funext σ
-    simp only [hc₂, CFT.Cup.pull, MulEquiv.coe_toMonoidHom, kerQuotEquiv_mk, resFixedTrivIso,
-      Rep.mkIso, Representation.Equiv.mk]
-    rfl
+    rw [hc₂, CFT.Cup.pull_apply, CFT.Cup.pull_apply]
+    simp only [MulEquiv.coe_toMonoidHom, kerQuotEquiv_mk, Rep.hom_id,
+      Representation.IntertwiningMap.toLinearMap_id, LinearMap.id_coe, id_eq,
+      Representation.IntertwiningMap.coe_toLinearMap]
+    exact resFixedTrivIso_hom_hom_apply π (kerQuotEquiv π hπ) (kerQuotEquiv_mk π hπ) Z _
   have hc₂d : inhomogeneousCochains.d ((Rep.res π Z).quotientToInvariants π.ker) 2 c₂ = 0 :=
     CFT.Cup.d_pull_eq_zero _ _ 2 y hy
   have hinfl : inhomogeneousCochains.d (Rep.res π Z) 2
@@ -342,8 +369,9 @@ theorem inflCupSurj_inflBridge (π : Γ' →* Γ) (hπ : Function.Surjective π)
     rw [hcoch]; exact CFT.Cup.d_pull_eq_zero π (𝟙 (Rep.res π Z)) 2 y hy
   -- Coefficient-iso `κ.hom` on the class sends it to the class of `c₂`.
   have e_pair : (deflCoeffIso π hπ Z 2).hom.hom (CFT.Cup.tateCocycleClass Z 2 y hy)
-      = CFT.Cup.tateCocycleClass ((Rep.res π Z).quotientToInvariants π.ker) 2 c₂ hc₂d :=
-    tateCohomologyIsoOfCompatiblePair_hom_tateCocycleClass (kerQuotEquiv π hπ)
+      = CFT.Cup.tateCocycleClass ((Rep.res π Z).quotientToInvariants π.ker) 2 c₂ hc₂d := by
+    rw [deflCoeffIso_eq]
+    exact tateCohomologyIsoOfCompatiblePair_hom_tateCocycleClass (kerQuotEquiv π hπ)
       (resFixedTrivIso π (kerQuotEquiv π hπ) (kerQuotEquiv_mk π hπ) Z) y hy
   -- `tateInf2` on the `c₂`-class gives the inflated class `σ ↦ (c₂ σ̄).1`.
   have e_inf : (tateInf2 (Rep.res π Z) π.ker).hom
@@ -512,7 +540,7 @@ theorem inflCupSurj_rhs (π : Γ' →* Γ) (hπ : Function.Surjective π) (Z : R
   rw [inflCupSurj_inflBridge π hπ Z, inflCupSurj_cupBridge π hπ Z,
     inflCupSurj_deflBridge π hπ Z]
   -- Remaining: `tateSurjDeflation = deflation ≫ (deflCoeffIso).inv` on the deflation slot.
-  rfl
+  rw [tateSurjDeflation_eq_deflation_comp_deflCoeffIso_inv, ModuleCat.comp_apply]
 
 -- blueprint.tex eq:finrec-infl-cup — base slot (ℤ/trivPairing, degree-0 deflation slot),
 -- the surjection-framework restatement of `CFT.FiniteReciprocity.infl_cup`.
@@ -608,6 +636,11 @@ theorem tateCohomologyIsoOfCompatiblePair_hom_tateH0Class
     (Foundations.tateCohomologyIsoOfCompatiblePair e φ 0).hom
         (CFT.Cup.tateH0Class B x)
       = CFT.Cup.tateH0Class A y := by
+  -- Length (rule 6): necessary? yes — the degree-0 compatible-pair iso is not a plain comparison
+  -- iso but factors through the tying surjection `Ĥ⁰ = H⁰/N`, so the coefficient half, the
+  -- group-relabel half and the evaluation on invariants are three distinct steps. Extraction:
+  -- `hsplit` (splitting the compatible-pair iso into relabel ≫ coefficient map) is the only
+  -- reusable piece and has no second consumer in this tree. Strategy: direct, not circular.
   -- Coefficient half at degree `0` (naturality of the tying surjection `Ĥ⁰ = H⁰/N`).
   have hcoeff : Foundations.tateH0ToTateZero (Rep.res e.toMonoidHom B)
         ≫ (tateCohomologyFunctor 0).map φ.hom
@@ -763,6 +796,11 @@ theorem inflCupProj_gen (π : Γ' →* Γ) (hπ : Function.Surjective π)
       = (tateSurjInflation π C (0 + (n : ℤ)) (by omega)).hom
           ((tateCup A B C φ 0 (n : ℤ)).hom
             ((tateSurjDeflation π hπ A 0 (le_refl 0)).hom a ⊗ₜ[ℤ] b)) := by
+  -- Length (rule 6): necessary? yes — representatives, the two explicit `p = 0` cups, the two
+  -- cocycle side conditions `hL`/`hR` that `tateCocycleClass` demands, the cochain identity,
+  -- and the `(0 + n : ℕ) = 0 + (n : ℤ)` degree cast. Extracted already:
+  -- `tateDegCast_tateSurjInflation`, `d_const_invariant_eq_zero`, and the `n = 2` instance
+  -- `inflCupProj` now reuses this proof instead of duplicating it. Strategy: direct.
   have : NeZero n := ⟨by omega⟩
   obtain ⟨α, rfl⟩ := CFT.ProfiniteCup.exists_tateH0Class (Rep.res π A) a
   obtain ⟨βc, hβc, rfl⟩ := CFT.ProfiniteCup.exists_tateCocycleClass B n b
@@ -1089,6 +1127,12 @@ theorem deflCupAt_step_left (π : Γ' →* Γ) (hπ : Function.Surjective π)
     (p q : ℤ) (hp : 2 ≤ p) (hq : q ≤ 0) (hpq : 2 ≤ p + q)
     (h : DeflCupAt π hπ p q hp hq hpq) :
     DeflCupAt π hπ (p + 1) q (by omega) hq (by omega) := by
+  -- Length (rule 6): necessary? yes — one dimension shift needs the δ-surjectivity lift, the
+  -- inflation/δ naturality on both modules (`hinfX`, `hinfZ`), the `delta_left` axiom of the
+  -- Tate cup over `Γ'` (`hA`) and over `Γ` (`hB`), and the induction hypothesis (`hH`); each
+  -- `have` is one cited lemma evaluated at an element. Extraction: the right-step sibling lives
+  -- downstream with a different SES, so no shared lemma here. Strategy: mirrors
+  -- `tateCup_cor_proj_step_left_mpr`, not circular.
   intro X Y Z φ x y
   have hSX := shiftUpShortComplex_shortExact X
   have hSZ := shiftUpShortComplex_shortExact Z
@@ -1155,16 +1199,9 @@ theorem deflCupAt_step_left (π : Γ' →* Γ) (hπ : Function.Surjective π)
       ModuleCat.id_apply] at hdlG_el
     rw [hx'] at hdlG_el
     exact hdlG_el
-  have infEq : ∀ (m n : ℤ) (hmn : m = n) (hm : 2 ≤ m) (hn : 2 ≤ n)
-      (t : tateCohomology Z m),
-      (tateDegCast (Rep.res π Z) hmn).hom
-          ((tateSurjInflation π Z m hm).hom t)
-        = (tateSurjInflation π Z n hn).hom
-            ((tateDegCast Z hmn).hom t) :=
-    fun m n hmn hm hn t => tateDegCast_tateSurjInflation π Z m n hmn hm hn t
   rw [hA, hH, hinfZ, hB]
-  exact infEq ((p + q) + 1) ((p + 1) + q) (by ring) (by omega) (by omega)
-    ((TateCohomology.δ hSZ (p + q)).hom w)
+  exact tateDegCast_tateSurjInflation π Z ((p + q) + 1) ((p + 1) + q) (by ring) (by omega)
+    (by omega) ((TateCohomology.δ hSZ (p + q)).hom w)
 
 -- The right-descent step `deflCupAt_step_right` and the culminating
 -- general-bidegree theorem `deflCupAt_all` are proved downstream in

@@ -1819,7 +1819,6 @@ noncomputable def layerInfResSESaX1CohMap {V V' : LayerInfResIndexCat U}
     (layerInfResLeftIso (A := A) (V := (V'.obj.unop : Subgroup G)) (U := (U : Subgroup G))
       V'.property (n + 1)).inv
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Identity law for the SES-(a) first-term cohomology transition map (both
 left isos coincide, `Iso.hom_inv_id`). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29)
@@ -1827,9 +1826,13 @@ theorem layerInfResSESaX1CohMap_refl {V : LayerInfResIndexCat U} :
     layerInfResSESaX1CohMap A n U (le_refl (V.obj.unop : Subgroup G)) = 𝟙 _ := by
   have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   have : (U : Subgroup G).Normal := U.isNormal'
-  simp only [layerInfResSESaX1CohMap, Iso.hom_inv_id]
+  -- `Iso.hom_inv_id` of the named left iso, applied as a term: the endpoint `𝟙` is the iso's own
+  -- domain, so no `simp` rewrite has to match the `(invSESa _ _).X₁` spelling of the object. The
+  -- terminal ascription to that spelling unfolds Mathlib's `Rep.quotientToInvariantsFunctor`
+  -- (upstream seam, annotated).
+  exact (layerInfResLeftIso (A := A) (V := (V.obj.unop : Subgroup G)) (U := (U : Subgroup G))
+    V.property (n + 1)).hom_inv_id
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Composition law for the SES-(a) first-term cohomology transition map
 (transitivity for `W ≤ V' ≤ V`; the middle left iso cancels, `Iso.inv_hom_id`). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29)
@@ -1842,7 +1845,17 @@ theorem layerInfResSESaX1CohMap_comp {V V' W : LayerInfResIndexCat U}
   have : (V'.obj.unop : Subgroup G).Normal := V'.obj.unop.isNormal'
   have : (W.obj.unop : Subgroup G).Normal := W.obj.unop.isNormal'
   have : (U : Subgroup G).Normal := U.isNormal'
-  simp only [layerInfResSESaX1CohMap, Category.assoc, Iso.inv_hom_id_assoc]
+  -- The middle left iso cancels (`Iso.inv_hom_id_assoc`), stated on the left isos' own objects
+  -- so no rewrite has to match the `(invSESa _ _).X₁` / `Rep.quotientToInvariants` spellings; only
+  -- the terminal ascription crosses them (Mathlib's `Rep.quotientToInvariantsFunctor`, annotated).
+  let eV := layerInfResLeftIso (A := A) (V := (V.obj.unop : Subgroup G))
+    (U := (U : Subgroup G)) V.property (n + 1)
+  let eV' := layerInfResLeftIso (A := A) (V := (V'.obj.unop : Subgroup G))
+    (U := (U : Subgroup G)) V'.property (n + 1)
+  let eW := layerInfResLeftIso (A := A) (V := (W.obj.unop : Subgroup G))
+    (U := (U : Subgroup G)) W.property (n + 1)
+  exact ((Category.assoc eV.hom eV'.inv (eV'.hom ≫ eW.inv)).trans
+    (eV.hom ≫= eV'.inv_hom_id_assoc eW.inv) :)
 
 /-- The **SES-(a) first-term cohomology functor**
 `V ↦ Hⁿ⁺¹((G/V)/(U/V), (A^V)^{U/V})` of the finite-layer abstract
@@ -2272,10 +2285,6 @@ theorem layerInfResSESa_comm₂₃ {V V' : LayerInfResIndexCat U}
   simp only [ModuleCat.hom_comp] at key
   exact key
 
--- Flag needed for elaboration: without it `rw [Iso.comp_inv_eq]` below fails
--- ("did not find pattern `?f ≫ Iso.inv ?α`": the hom-type objects `layerInfResSESaX1CohObj`
--- vs the left iso's `groupCohomology` objects only match after unfolding).
-set_option backward.isDefEq.respectTransparency false in
 /-- **The SES-(a) first-term cohomology transition is the change-of-group map.**
 For `V' ≤ V ≤ U`, `layerInfResSESaX1CohMap` (defined via the left-iso
 identifications with `Hⁿ⁺¹(G/U, A^U)`) equals the honest functoriality map
@@ -2294,10 +2303,7 @@ theorem layerInfResSESaX1CohMap_eq_map {V V' : LayerInfResIndexCat U}
           (layerInfResSESaX1RepMap A U h) (n + 1) := by
   -- Split the index objects so their membership proofs become genuine `≤ U`
   -- terms (`hVle`, `hV'le`); the underlying `V.property : layerInfResIndex U V.obj`
-  -- is only *defeq* to `≤ U`.  Together with the local
-  -- `backward.isDefEq.respectTransparency false` (as in Mathlib's own `map_comp`)
-  -- this lets the rewrites bridge the `(invSESa ..).X₁` vs. `quotientToInvariants`
-  -- and `layerInfResIndex` vs. `≤ U` defeqs.
+  -- is only *defeq* to `≤ U`.
   obtain ⟨Vobj, hVle⟩ := V
   obtain ⟨V'obj, hV'le⟩ := V'
   replace hVle : (Vobj.unop : Subgroup G) ≤ (U : Subgroup G) := hVle
@@ -2305,21 +2311,21 @@ theorem layerInfResSESaX1CohMap_eq_map {V V' : LayerInfResIndexCat U}
   have : (Vobj.unop : Subgroup G).Normal := Vobj.unop.isNormal'
   have : (V'obj.unop : Subgroup G).Normal := V'obj.unop.isNormal'
   have : (U : Subgroup G).Normal := U.isNormal'
-  -- Cancel the target left iso (`Iso.comp_inv_eq`), turning the goal into
+  -- Cancel the target left iso (`Iso.comp_inv_eq`, applied to the named iso so its objects are
+  -- the iso's own), turning the goal into
   --   `leftIso_V.hom = map f φ₁ (n+1) ≫ leftIso_{V'}.hom`,
   -- rewrite each `leftIso.hom` as a `groupCohomology.map`
   -- (`groupCohomologyIsoOfCompatiblePair_hom`), combine the RHS composite via
-  -- `groupCohomology.map_comp`, and finish with `groupCohomology.map_congr`.
-  rw [show layerInfResSESaX1CohMap A n U h
-        = (layerInfResLeftIso (A := A) hVle (n + 1)).hom
-            ≫ (layerInfResLeftIso (A := A) hV'le (n + 1)).inv from rfl,
-    layerInfResLeftIso, layerInfResLeftIso, Iso.comp_inv_eq,
+  -- `groupCohomology.map_comp` (as a term: `rw` would need the goal to typecheck with the
+  -- `layerInfResSESaX1CohObj` objects), and finish with `groupCohomology.map_congr`.
+  refine (Iso.comp_inv_eq (layerInfResLeftIso (A := A) hV'le (n + 1))).2 ?_
+  rw [layerInfResLeftIso, layerInfResLeftIso,
     CFT.Foundations.groupCohomologyIsoOfCompatiblePair_hom,
-    CFT.Foundations.groupCohomologyIsoOfCompatiblePair_hom,
-    ← groupCohomology.map_comp (layerInfResSESaLayerHom U h)
-      (layerQuotQuotEquiv hV'le).symm.toMonoidHom (layerInfResSESaX1RepMap A U h)
-      (CFT.Foundations.compatResSymmHom (layerQuotQuotEquiv hV'le)
-        (layerCoeffIso hV'le).symm) (n + 1)]
+    CFT.Foundations.groupCohomologyIsoOfCompatiblePair_hom]
+  refine Eq.trans ?_ (groupCohomology.map_comp (layerInfResSESaLayerHom U h)
+    (layerQuotQuotEquiv hV'le).symm.toMonoidHom (layerInfResSESaX1RepMap A U h)
+    (CFT.Foundations.compatResSymmHom (layerQuotQuotEquiv hV'le)
+      (layerCoeffIso hV'le).symm) (n + 1))
   refine groupCohomology.map_congr ?_ ?_ (n + 1)
   · -- Group-hom side: `eV.symm = f.comp eV'.symm` since `eV'.comp eV'.symm = id`.
     ext x
@@ -2448,10 +2454,6 @@ new hypotheses on `A`.  The finite error term relating this to the honest
 `layerInfResDiagram (shiftUp A) m U` inflation leg is handled by sibling `-1-3`
 (the `δ_{G/V}` leg here stays over `A^V` and introduces no such error). -/
 
--- Flag needed for elaboration: without it `rw [Category.assoc]` below fails
--- ("did not find pattern `(?f ≫ ?g) ≫ ?h`": the hom-type objects `layerInfResSESaX1CohObj`
--- vs `groupCohomology` only match after unfolding).
-set_option backward.isDefEq.respectTransparency false in
 /-- **Natural iso `R₁ ≅ layerInfResLeft (n+1)`.** The SES-(a) first-term
 cohomology functor `layerInfResSESaX1Coh A n U`
 (`V ↦ Hⁿ⁺¹((G/V)/(U/V), (A^V)^{U/V})`) is identified with the constant left
@@ -2478,8 +2480,10 @@ noncomputable def layerInfResSESaX1CohLeftIso :
       have h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G) :=
         fun _ hx => (leOfHom ((layerInfResIndex U).ι.map φ).unop) hx
       change layerInfResSESaX1CohMap A n U h ≫ _ = _ ≫ 𝟙 _
-      rw [Category.comp_id, layerInfResSESaX1CohMap, Category.assoc]
-      exact congrArg (fun m => _ ≫ m) (Iso.inv_hom_id _) |>.trans (Category.comp_id _))
+      -- Iso cancellation as a term (`rw [Category.assoc]` would have to match the
+      -- `layerInfResSESaX1CohObj` and `groupCohomology` spellings of the objects).
+      exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) (Iso.inv_hom_id _)).trans
+        ((Category.comp_id _).trans (Category.comp_id _).symm)))
 
 /-- **The inflation leg `R₁ ⟶ layerInfResMid (n+1)`** of the colimit-level
 inflation-compatibility square: the natural iso `layerInfResSESaX1CohLeftIso`

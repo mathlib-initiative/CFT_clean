@@ -3711,36 +3711,10 @@
    ],
    "note": "derived-from-file-level"
   },
-  "CFT.Foundations.TateNegModel::backward.isDefEq.respectTransparency=false::reduce_apply": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `reduce_apply` needs it. The file's core sits exactly on the Finsupp/MonoidAlgebra boundary: `ofMulActionValueEquiv` builds its inverse from `Finsupp.linearCombination ∘ₗ (MonoidAlgebra.coeffLinearEquiv k).toLinearMap` and its proofs repeatedly `change`/`show` across the defeq `coeffLinearEquiv (MonoidAlgebra.single s r) = Finsupp.single s r` (the invFun intertwining proof, `left_inv`, `right_inv`; the comment at line 116 says so explicitly: 'coeffLinearEquiv of a single is a Finsupp.single by rfl; cross it with show'). `dualityCoinvMap`/`reduce` and the cocycle machinery mix `MonoidAlgebra.induction_linear`/`lhom_ext'` with `Finsupp.linearCombination_single` the same way. Under strict transparency those crossings stop unifying; the bump ledger records TateNegModel as one of the modules fixed by the show-beats-rw recipe, with the blanket flag left behind.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test plain removal first — the file has already been migrated to the new MonoidAlgebra API (MonoidAlgebra.single / induction_linear / lhom_ext' throughout), so the flag may be masking nothing. If sites fail, they will be the `change` steps in `ofMulActionValueEquiv` and the reduce-compatibility lemmas: add a local @[simp] lemma `coeffLinearEquiv_single : (MonoidAlgebra.coeffLinearEquiv k) (MonoidAlgebra.single s r) = Finsupp.single s r` (the ledger's named-composite-plus-coeff-lemma recipe) and turn each `change` into `rw`, then narrow any residue to scoped options.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.DiagonalHomEquivComp",
-    "CFT.Foundations.DualStandardComplexDifferential"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.TateNegModel::backward.isDefEq.respectTransparency=false::dualityCoinvMap_injective": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `dualityCoinvMap_injective` needs it. The file's core sits exactly on the Finsupp/MonoidAlgebra boundary: `ofMulActionValueEquiv` builds its inverse from `Finsupp.linearCombination ∘ₗ (MonoidAlgebra.coeffLinearEquiv k).toLinearMap` and its proofs repeatedly `change`/`show` across the defeq `coeffLinearEquiv (MonoidAlgebra.single s r) = Finsupp.single s r` (the invFun intertwining proof, `left_inv`, `right_inv`; the comment at line 116 says so explicitly: 'coeffLinearEquiv of a single is a Finsupp.single by rfl; cross it with show'). `dualityCoinvMap`/`reduce` and the cocycle machinery mix `MonoidAlgebra.induction_linear`/`lhom_ext'` with `Finsupp.linearCombination_single` the same way. Under strict transparency those crossings stop unifying; the bump ledger records TateNegModel as one of the modules fixed by the show-beats-rw recipe, with the blanket flag left behind.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test plain removal first — the file has already been migrated to the new MonoidAlgebra API (MonoidAlgebra.single / induction_linear / lhom_ext' throughout), so the flag may be masking nothing. If sites fail, they will be the `change` steps in `ofMulActionValueEquiv` and the reduce-compatibility lemmas: add a local @[simp] lemma `coeffLinearEquiv_single : (MonoidAlgebra.coeffLinearEquiv k) (MonoidAlgebra.single s r) = Finsupp.single s r` (the ledger's named-composite-plus-coeff-lemma recipe) and turn each `change` into `rw`, then narrow any residue to scoped options.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.DiagonalHomEquivComp",
-    "CFT.Foundations.DualStandardComplexDifferential"
-   ],
-   "note": "derived-from-file-level"
-  },
   "CFT.Foundations.TateNegModel::backward.isDefEq.respectTransparency=false::inhomogeneousChains_d_dualHomChainsXEquiv": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `inhomogeneousChains_d_dualHomChainsXEquiv` needs it. The file's core sits exactly on the Finsupp/MonoidAlgebra boundary: `ofMulActionValueEquiv` builds its inverse from `Finsupp.linearCombination ∘ₗ (MonoidAlgebra.coeffLinearEquiv k).toLinearMap` and its proofs repeatedly `change`/`show` across the defeq `coeffLinearEquiv (MonoidAlgebra.single s r) = Finsupp.single s r` (the invFun intertwining proof, `left_inv`, `right_inv`; the comment at line 116 says so explicitly: 'coeffLinearEquiv of a single is a Finsupp.single by rfl; cross it with show'). `dualityCoinvMap`/`reduce` and the cocycle machinery mix `MonoidAlgebra.induction_linear`/`lhom_ext'` with `Finsupp.linearCombination_single` the same way. Under strict transparency those crossings stop unifying; the bump ledger records TateNegModel as one of the modules fixed by the show-beats-rw recipe, with the blanket flag left behind.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test plain removal first — the file has already been migrated to the new MonoidAlgebra API (MonoidAlgebra.single / induction_linear / lhom_ext' throughout), so the flag may be masking nothing. If sites fail, they will be the `change` steps in `ofMulActionValueEquiv` and the reduce-compatibility lemmas: add a local @[simp] lemma `coeffLinearEquiv_single : (MonoidAlgebra.coeffLinearEquiv k) (MonoidAlgebra.single s r) = Finsupp.single s r` (the ledger's named-composite-plus-coeff-lemma recipe) and turn each `change` into `rw`, then narrow any residue to scoped options.",
+   "cause": "upstream",
+   "reason": "Re-measured 2026-10-06 (task port-debt-foundations-tatenegmodel-1): not the Finsupp/MonoidAlgebra boundary. The statement of `dualHomChainsXIso_symm_comm` (CompleteResolutionTateBridge, out of this task's scope) composes `(dualHomChainsXIso B (n+1)).symm.hom` (codomain `((linearYoneda k _).obj B).obj (op X)`) with `(dualStandardComplexHomComplex B).d (n+1) n` (domain `(dualStandardComplexHomComplex B).X (n+1)`); the two objects agree only through Mathlib's plain `HomologicalComplex.unop` / `Functor.mapHomologicalComplex` / `linearYoneda` (the CFT wrapper `dualStandardComplexHomComplex` is already tagged). Every `rw` on that composite (`Iso.eq_comp_inv`, `ModuleCat.hom_comp`, `dualHomChainsXIso_symm_hom_apply`) fails without the flag with 'target expression is not type-correct under the implicit transparency level'. seamcheck needs: HomologicalComplex.unop, CategoryTheory.linearYoneda (no CFT constant).",
+   "fix": "Upstream/construction-side only: restate `dualHomChainsXIso` with source `(dualStandardComplexHomComplex B).X n` (or give `dualStandardComplexHomComplex` an `_X` iso API) in CompleteResolutionTateBridge; then the forward naturality is a plain `rw` chain.",
    "difficulty": "M",
    "test_now": false,
    "depends_on": [
@@ -3748,33 +3722,9 @@
     "CFT.Foundations.DiagonalHomEquivComp",
     "CFT.Foundations.DualStandardComplexDifferential"
    ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.TateNegModel::backward.isDefEq.respectTransparency=false::reduceCycle_π_eq_zero_iff_boundary": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `reduceCycle_π_eq_zero_iff_boundary` needs it. The file's core sits exactly on the Finsupp/MonoidAlgebra boundary: `ofMulActionValueEquiv` builds its inverse from `Finsupp.linearCombination ∘ₗ (MonoidAlgebra.coeffLinearEquiv k).toLinearMap` and its proofs repeatedly `change`/`show` across the defeq `coeffLinearEquiv (MonoidAlgebra.single s r) = Finsupp.single s r` (the invFun intertwining proof, `left_inv`, `right_inv`; the comment at line 116 says so explicitly: 'coeffLinearEquiv of a single is a Finsupp.single by rfl; cross it with show'). `dualityCoinvMap`/`reduce` and the cocycle machinery mix `MonoidAlgebra.induction_linear`/`lhom_ext'` with `Finsupp.linearCombination_single` the same way. Under strict transparency those crossings stop unifying; the bump ledger records TateNegModel as one of the modules fixed by the show-beats-rw recipe, with the blanket flag left behind.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test plain removal first — the file has already been migrated to the new MonoidAlgebra API (MonoidAlgebra.single / induction_linear / lhom_ext' throughout), so the flag may be masking nothing. If sites fail, they will be the `change` steps in `ofMulActionValueEquiv` and the reduce-compatibility lemmas: add a local @[simp] lemma `coeffLinearEquiv_single : (MonoidAlgebra.coeffLinearEquiv k) (MonoidAlgebra.single s r) = Finsupp.single s r` (the ledger's named-composite-plus-coeff-lemma recipe) and turn each `change` into `rw`, then narrow any residue to scoped options.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.DiagonalHomEquivComp",
-    "CFT.Foundations.DualStandardComplexDifferential"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.TateNegModel::backward.isDefEq.respectTransparency=false::tateNegClass_map": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateNegClass_map` needs it. The file's core sits exactly on the Finsupp/MonoidAlgebra boundary: `ofMulActionValueEquiv` builds its inverse from `Finsupp.linearCombination ∘ₗ (MonoidAlgebra.coeffLinearEquiv k).toLinearMap` and its proofs repeatedly `change`/`show` across the defeq `coeffLinearEquiv (MonoidAlgebra.single s r) = Finsupp.single s r` (the invFun intertwining proof, `left_inv`, `right_inv`; the comment at line 116 says so explicitly: 'coeffLinearEquiv of a single is a Finsupp.single by rfl; cross it with show'). `dualityCoinvMap`/`reduce` and the cocycle machinery mix `MonoidAlgebra.induction_linear`/`lhom_ext'` with `Finsupp.linearCombination_single` the same way. Under strict transparency those crossings stop unifying; the bump ledger records TateNegModel as one of the modules fixed by the show-beats-rw recipe, with the blanket flag left behind.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test plain removal first — the file has already been migrated to the new MonoidAlgebra API (MonoidAlgebra.single / induction_linear / lhom_ext' throughout), so the flag may be masking nothing. If sites fail, they will be the `change` steps in `ofMulActionValueEquiv` and the reduce-compatibility lemmas: add a local @[simp] lemma `coeffLinearEquiv_single : (MonoidAlgebra.coeffLinearEquiv k) (MonoidAlgebra.single s r) = Finsupp.single s r` (the ledger's named-composite-plus-coeff-lemma recipe) and turn each `change` into `rw`, then narrow any residue to scoped options.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.DiagonalHomEquivComp",
-    "CFT.Foundations.DualStandardComplexDifferential"
-   ],
-   "note": "derived-from-file-level"
+   "note": "derived-from-file-level",
+   "task": "port-debt-foundations-tatenegmodel-1",
+   "date": "2026-10-06"
   },
   "CFT.Foundations.TateResCorBridge::backward.isDefEq.respectTransparency=false::coindIso_zero_eq_homologyMap_coindBarShapiroCochainMap": {
    "cause": "upstream",
@@ -11107,5 +11057,49 @@
   "task": "port-debt-foundations-completestandardhomintertwiner-1",
   "date": "2026-10-06",
   "minimised": true
+ },
+ "CFT.Foundations.TateNegModel::backward.isDefEq.respectTransparency=false::inhomogeneousChains_d_dualHomChainsXEquiv": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.unop",
+   "CategoryTheory.linearYoneda"
+  ],
+  "note": "Residual declared flag (only Mathlib constants load-bearing). `dualHomChainsXIso_symm_comm`'s statement composes maps whose shared object is `((linearYoneda k _).obj B).obj (op X)` on one side and `(dualStandardComplexHomComplex B).X (n+1)` on the other; they agree only by unfolding Mathlib's plain `HomologicalComplex.unop`/`mapHomologicalComplex` (the CFT wrapper `dualStandardComplexHomComplex` is tagged, verdict dashboard/definitions/CFT.Foundations.dualStandardComplexHomComplex.json). Without the flag every rewrite on the composite (`Iso.eq_comp_inv`, `ModuleCat.hom_comp`) fails with 'target expression is not type-correct under the implicit transparency level'. Removing it needs a change to CompleteResolutionTateBridge (out of this task's scope).",
+  "task": "port-debt-foundations-tatenegmodel-1",
+  "date": "2026-10-06"
+ },
+ "CFT.Foundations.TateNegModel::upstream::dualityCoinvMap_injective": {
+  "cause": "upstream",
+  "needs": [
+   "Function.Injective"
+  ],
+  "note": "Flag removed (the terminal `rfl` became unnecessary: `simp only` closes the goal). RELOCATED, not a seam of ours: seamcheck still reports the row, needs = [Function.Injective] only (NOT-A-PI: `hinj` of type `Function.Injective f` applied as a function), the Mathlib convention every `Function.Injective` proof in Mathlib shares.",
+  "task": "port-debt-foundations-tatenegmodel-1",
+  "date": "2026-10-06"
+ },
+ "CFT.Foundations.TateNegModel::upstream::moduleCatToCycles_coe": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.moduleCatToCycles",
+   "LinearMap.ker",
+   "Set.singleton"
+  ],
+  "note": "NEW API lemma (this task), term-mode `LinearMap.codRestrict_apply _ _ x`, no flag. Its .implicit re-check fails inside Mathlib's own `abbrev moduleCatToCycles := S.f.hom.codRestrict _ S.moduleCat_zero_apply`: the proof argument `moduleCat_zero_apply` is stated with `ConcreteCategory.hom S.g (ConcreteCategory.hom S.f x) = 0`, while `codRestrict` expects membership in `LinearMap.ker S.g.hom` (unfolds `LinearMap.ker`, `Set.singleton`). Mathlib-internal; no CFT definition involved.",
+  "task": "port-debt-foundations-tatenegmodel-1",
+  "date": "2026-10-06"
+ },
+ "CFT.Foundations.TateNegModel::upstream::reduceCycle_π_eq_zero_iff_boundary": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.cycles",
+   "HomologicalComplex.homologyπ",
+   "HomologicalComplex.homology",
+   "HomologicalComplex.shortComplexFunctor",
+   "HomologicalComplex.shortComplexFunctor'",
+   "groupHomology"
+  ],
+  "note": "Flag removed. The only flag-dependent step was `rw [LinearMap.codRestrict_apply]` on `S.moduleCatToCycles w`; it is now a rewrite with the NEW API lemma `moduleCatToCycles_coe` (same module), so `LinearMap.codRestrict` has left this row's needs (65 -> 15 constants, .lake/port-seams.json). RELOCATED, not reduced: the row still fails at .implicit on Mathlib-only constants, at the baseline `set z : S.cycles := reduceCycle A n x hx` (seamcheck err: LET `↑(groupHomology.cycles A n) ≠ ↑S.cycles`, i.e. `HomologicalComplex.cycles` vs `(K.sc n).cycles`) and the baseline `change S.homologyπ.hom z = 0 ↔ _` (`groupHomology.π A n = (inhomogeneousChains A).homologyπ n` to `(K.sc n).homologyπ`); the `S.f` vs `d (prev n) n` match (`HomologicalComplex.shortComplexFunctor`) is the same Mathlib `sc` crossing. `rw [groupHomology.π, HomologicalComplex.homologyπ]` succeeds but leaves the `ModuleCat.Hom.hom` type arguments at `cycles A n`/`groupHomology A n`, so the next rewrite fails 'not type-correct under implicit'. Same intrinsic Mathlib seam as dashboard/definitions/HomologicalComplex.cycles.json (verdict difficult): Mathlib has no iso `K.cycles i ≅ (K.sc i).cycles` other than the defeq.",
+  "task": "port-debt-foundations-tatenegmodel-1",
+  "date": "2026-10-06"
  }
 }

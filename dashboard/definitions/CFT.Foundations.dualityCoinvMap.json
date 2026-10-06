@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.dualityCoinvMap",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `CFT.Foundations.dualityCoinvMap_apply` (`:= rfl`, right after the definition in CFT/Foundations/TateNegModel.lean) stating the defining duality sum; `dualityCoinvMap_ofMulActionValueEquiv_symm` now does `rw [dualityCoinvMap_apply]` instead of `simp only [dualityCoinvMap, LinearMap.coe_mk, AddHom.coe_mk]`.",
+   "outcome": "success: module green; the hidden `ours` row `dualityCoinvMap_ofMulActionValueEquiv_symm needs ['CFT.Foundations.dualityCoinvMap']` (reported by `bash scripts/port-gate.sh` once the removed `set_option` line below it made the theorem's block non-inherited) is gone.",
+   "evidence": "`bash scripts/port-gate.sh` before: 'PORT GATE FAIL: hidden `ours` seams (rule 2) ... CFT.Foundations.TateNegModel::dualityCoinvMap_ofMulActionValueEquiv_symm needs [CFT.Foundations.dualityCoinvMap]'; after the API lemma: see the task's validation (GATE PASS)."
+  }
+ ],
+ "reason": "Not a transparent wrapper (a `LinearMap` structure literal with its own `map_add'`/`map_smul'` proofs), so no tag; the `_apply` API lemma is the consumer-facing fix.",
+ "task": "port-debt-foundations-tatenegmodel-1",
+ "date": "2026-10-06"
+}

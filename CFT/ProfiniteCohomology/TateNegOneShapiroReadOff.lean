@@ -218,14 +218,16 @@ lemma resCoindHomEquiv_naturality_left (B : Rep k ↥H) {X Y : Rep k G} (g : X �
 
 -- Performance: measured proof cost ~500 heartbeats (`hygiene-heartbeats-20`);
 -- the former `maxHeartbeats 1600000` override was retired (default budget suffices).
--- LONG PROOF (110 lines, PORT_STANDARD rule 6).  Is the length necessary?  Yes: the proof is a
+-- LONG PROOF (106 lines, PORT_STANDARD rule 6).  Is the length necessary?  Yes: the proof is a
 -- single elementwise read-off of the `Res ⊣ Coind` transpose of the explicit comparison map, and
 -- its bulk is the `by_cases g * x 0 ∈ H` computation of both sides at every `g : G` (`hLHSval`,
 -- `hRHSval`) plus the adjunction-naturality bookkeeping — there is no repetition to factor out.
 -- Is there a general lemma to extract?  The one genuinely reusable step, the
 -- `fNegNegOne ≫ (dual-bridge singleton)` cancellation, is already extracted above as
 -- `fNegNegOne_comp_dualHomChains_symm` (the extraction rule 6 asks for; done in `port-source`),
--- and the adjunction/naturality steps used here (`Rep.resCoindHomEquiv_apply`,
+-- the adjunction naturality is extracted as `resCoindHomEquiv_naturality_left` (task
+-- port-debt-profinitecohomology-tatenegoneshapiroreadoff-1; it also retired the
+-- `maxRecDepth 4000` this proof needed), and the remaining steps (`Rep.resCoindHomEquiv_apply`,
 -- `CFT.Foundations.fNegMid_hom_single_mem/_not_mem`, `diagonalHomEquiv_symm_apply`) are already
 -- API lemmas of the upstream modules.  Is the strategy suboptimal or circular?  No: it is the
 -- shortest available route (transpose once, evaluate pointwise, transport back); the alternative

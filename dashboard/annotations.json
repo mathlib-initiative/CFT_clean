@@ -4350,21 +4350,36 @@
   ],
   "note": "Pre-existing declared seam of an already-landed module: the degree-(-1) evaluation equivalence is a composite of two wrappers (both now tagged `@[implicit_reducible]`, verdict `tagged`) over the glued complex's negative half. `completeStandardComplex` is a transparent wrapper whose `@[implicit_reducible]` tag is verified but blocked on task port-cup-l01-1-1 (dashboard/definitions/CFT.Foundations.completeStandardComplex.json); the remaining `ours` needs of this proof were removed by tagging them in this task."
  },
- "CFT.ProfiniteCohomology.TateNegOneShapiroReadOff::backward.isDefEq.respectTransparency.types=false::completeStandardHomScNegOneIso_hom_τ₂": {
-  "cause": "construction",
+ "CFT.ProfiniteCohomology.TateNegOneShapiroReadOff::upstream::completeStandardHomScNegOneIso_hom_τ₂": {
+  "cause": "upstream",
   "needs": [
-   "CFT.Foundations.completeStandardComplex"
+   "HomologicalComplex.op",
+   "CochainComplex.ConnectData.cochainComplex",
+   "groupHomology.chainsIso₀"
   ],
-  "note": "The τ₂ read-off of the degree-(-1) short-complex iso identifies the Hom-complex carrier `(completeStandardHomComplex C).X (-1)` with `Hom(X₋₁, C)`, which needs the glued complex's negative half. `completeStandardComplex` is a transparent wrapper whose `@[implicit_reducible]` tag is verified but blocked on task port-cup-l01-1-1 (dashboard/definitions/CFT.Foundations.completeStandardComplex.json); the remaining `ours` needs of this proof were removed by tagging them in this task."
+  "note": "RELOCATED, not reduced (PORT_STANDARD rule 6): the declaration-level `backward.isDefEq.respectTransparency.types false` was removed in task port-debt-profinitecohomology-tatenegoneshapiroreadoff-1 by assembling the evaluation core `heval` and `hτ` as terms (`congrArg`/`Eq.trans`, `ShortComplex.isoMk_hom_τ₂`) instead of `rw`/`simp` motives. The row still fails the `.implicit` re-check, but only on Mathlib constants (seamcheck needs: Rep.ihom, HomologicalComplex.op, shortComplexFunctor', LinearEquiv.toModuleIso, Finsupp.unique*, CochainComplex.ConnectData.{cochainComplex,X,d}, linearYoneda, groupHomology.chainsIso₀ -- all in dashboard/convention.json; needs_ours = []): the `(completeStandardHomComplex C).X (-1)` carrier is `linearYoneda`/`HomologicalComplex.op` of the glued `ConnectData` complex, and `standardHomEvalNegOneIso`/`tateComplex` are stated on the other spelling. The former `construction` need `CFT.Foundations.completeStandardComplex` is gone (tagged, verdict file).",
+  "task": "port-debt-profinitecohomology-tatenegoneshapiroreadoff-1",
+  "date": "2026-10-03"
  },
- "CFT.ProfiniteCohomology.TateNegOneShapiroReadOff::backward.isDefEq.respectTransparency.types=false::readOffChainMap_negOne_eval": {
+ "CFT.ProfiniteCohomology.TateNegOneShapiroReadOff::upstream::readOffChainMap_negOne_eval": {
   "cause": "upstream",
   "needs": [
    "Representation.coind"
   ],
-  "note": "Minimised in task port-slab-02-fix-2 (2026-10-01). The stock seamcheck row is NOT-CAPTURED/DEFAULT-FAIL only because its `.default` re-check hits maxRecDepth (the proof itself needs `maxRecDepth 4000`), so its recorded set is a partial trace. Re-run with the seamcheck template plus `set_option maxRecDepth 200000`, filtered to this declaration: default-ok, minimised load-bearing set of 28 constants, none `CFT.*` after the new rfl-API lemma `readOffChainMap_f_negOne_apply` replaced the `hmid := rfl` step (before it, the minimised set held CFT.Foundations.f/fNeg/fNegDown and CFT.ProfiniteCohomology.readOffChainMap; fNegMid, fNegMidMap, fNegNegOne, shapiroCoeff, completeStandardComplex, completeStandardResolutionRestricted, resCoindYonedaIso were never load-bearing). Of the 28, all but `HomologicalComplex.reshape` and `Representation.coind` are in dashboard/convention.json; those two are listed here. The marker `backward.isDefEq.respectTransparency.types false` remains load-bearing for elaboration: without it `rw [ModuleCat.hom_comp]` fails to find `ModuleCat.Hom.hom (?f ≫ ?g)` against the `(completeStandardHomComplex B).X (-1)` carrier (Mathlib's `linearYoneda`/`HomologicalComplex.op` spelling). `maxRecDepth 4000` is load-bearing for `Adjunction.homEquiv_naturality_left` against `Rep.resCoindHomEquiv` (hnat). Re-examined in task port-slab-02-fix-3-1 (2026-09-30): `HomologicalComplex.reshape` is NOT Mathlib's -- it is declared in CFT.Foundations.CompleteResolutionTateBridge (namespace `HomologicalComplex`), which the old `CFT.`-prefix classifier missed. It is a transparent wrapper and is now tagged `implicit_reducible` (verdict `tagged`, dashboard/definitions/HomologicalComplex.reshape.json); re-measured with the module classifier it no longer appears in this proof's load-bearing set, so it is removed from `needs` above and the residual is Mathlib-only: `cause: upstream` now holds (.lake/tmp/rs-tag.json).",
-  "task": "port-slab-02-fix-2",
-  "date": "2026-10-01"
+  "note": "RELOCATED, not reduced (PORT_STANDARD rule 6): both declaration-level options were removed in task port-debt-profinitecohomology-tatenegoneshapiroreadoff-1. `backward.isDefEq.respectTransparency.types false`: the opening `rw [ModuleCat.hom_comp, …]` (whose motive did not typecheck across the `(completeStandardHomComplex _).X (-1)` vs `linearYoneda` carrier) is replaced by a term assembly of `standardHomEvalNegOneIso_inv_apply`, `hkey` and `standardHomEvalNegOneIso_hom_apply`; `maxRecDepth 4000`: `hnat` now uses the new free-variable lemma `resCoindHomEquiv_naturality_left` (same module), so the adjunction-`homEquiv` vs `Rep.resCoindHomEquiv` unification runs on variables and fits the default depth. The row still fails the `.implicit` re-check on Mathlib constants only (needs_ours = []); outside dashboard/convention.json only `Representation.coind` (the `Rep.coind` carrier).",
+  "task": "port-debt-profinitecohomology-tatenegoneshapiroreadoff-1",
+  "date": "2026-10-03"
+ },
+ "CFT.ProfiniteCohomology.TateNegOneShapiroReadOff::upstream::readOff_collapse": {
+  "cause": "upstream",
+  "needs": [
+   "ComplexShape.symm",
+   "ComplexShape.down",
+   "ComplexShape.up"
+  ],
+  "note": "RELOCATED, not reduced (PORT_STANDARD rule 6): the declaration-level `backward.isDefEq.respectTransparency.types false` was removed in task port-debt-profinitecohomology-tatenegoneshapiroreadoff-1 (it had no annotation before). The statement composes a homology map over the opposite complex's shape `(ComplexShape.down ℤ).symm` with `modifiedHomologyZeroIsoCompleteRestrictedHomNegOne`, whose codomain is read over `ComplexShape.up ℤ`; the two shapes are defeq only through Mathlib's `ComplexShape.symm`/`down`/`up`, so no `rw` motive over the whole goal typechecks. The proof now unfolds our two definitions by their equation lemmas and closes with the term `homologyMap_comp` + `Category.assoc`. seamcheck needs: homologyFunctor, ComplexShape.down', opFunctor, ComplexShape.up', ComplexShape.down, ComplexShape.up (all convention; needs_ours = []).",
+  "task": "port-debt-profinitecohomology-tatenegoneshapiroreadoff-1",
+  "date": "2026-10-03"
  },
  "CFT.Foundations.DimensionShift::backward.isDefEq.respectTransparency=false::ihomIndLeftIso_shiftUpHom_compat": {
   "cause": "construction",

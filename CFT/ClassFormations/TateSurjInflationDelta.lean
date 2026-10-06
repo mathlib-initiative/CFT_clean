@@ -99,6 +99,12 @@ theorem tateSurjInflation_comp_tateδ (π : Γ' →* Γ)
     {S : ShortComplex (Rep ℤ Γ)} (hS : S.ShortExact) (i : ℤ) (hi : 2 ≤ i) :
     tateSurjInflation π S.X₃ i hi ≫ TateCohomology.δ ((Rep.shortExact_res π).2 hS) i
       = TateCohomology.δ hS i ≫ tateSurjInflation π S.X₁ (i + 1) (by omega) := by
+  -- Length (~60 lines): necessary — reduce to `ℕ` degrees, then transport Mathlib's
+  -- `map_comm_δ` through the Tate ↔ group-cohomology comparison at both endpoints; the
+  -- `have`s are the two comparison squares (`tateδ_comp_isoGroupCohomology`) and their
+  -- rearrangements, roughly half of it comments. A general lemma ("a map of `groupCohomology`
+  -- commuting with δ commutes with `TateCohomology.δ` in degrees ≥ 1") would be the
+  -- extraction; this is its only consumer here, so it is left in place. Direct, not circular.
   obtain ⟨n, rfl⟩ : ∃ n : ℕ, i = (n : ℤ) :=
     ⟨i.toNat, (Int.toNat_of_nonneg (by omega)).symm⟩
   have hn : 2 ≤ n := by exact_mod_cast hi
@@ -146,7 +152,8 @@ theorem tateSurjInflation_comp_tateδ (π : Γ' →* Γ)
   rw [tateSurjInflation_natCast π S.X₃ n hi, hX1inf]
   -- The unfolded inflation presents objects as `Rep.res π S.Xᵢ` while the res-side
   -- connecting map presents them as `(S.map (Rep.resFunctor π)).Xᵢ`; these agree
-  -- reducibly on this pin, so plain `rw` gets past the bridges (port-source needed `erw`).
+  -- reducibly on this pin, so plain `rw` gets past the bridges (port-source needed the
+  -- extended rewrite).
   rw [← reassoc_of% cmpS, ← reassoc_of% GC]
   -- Goal: `I3hom ≫ gmap₃ ≫ I3'inv ≫ TateCohomology.δ hY = I3hom ≫ gmap₃ ≫ les_δ hY ≫ I1'inv`.
   -- The connecting-map square, solved for the res-side `TateCohomology.δ`; the trailing

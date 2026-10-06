@@ -113,6 +113,7 @@ theorem seamCompactLayer_isClosed {j : A ⟶ A''} (hlcA : IsLevelCompact A)
     ext a
     simp only [SetLike.mem_coe, Set.mem_preimage, hW'',
       Set.mem_iInter, Set.mem_ofPred_eq]
+    rw [mem_seamCompactLayer]
     refine forall_congr' (fun g => ?_)
     rw [Subtype.ext_iff]
     have h2 : (((fixedRepMap A A'' j U.toSubgroup).hom a
@@ -124,7 +125,7 @@ theorem seamCompactLayer_isClosed {j : A ⟶ A''} (hlcA : IsLevelCompact A)
       rw [sigmaMap_apply, h2]
     rw [h1, h2]
   rw [hset]
-  exact hW''closed.preimage (hf U)
+  exact hW''closed.preimage (continuous_fixedRepMap hf U)
 
 /-- **The compact Hausdorff topology on `K`** (deliverable 1), the subspace
 topology induced from the compact layer `A^U`. -/
@@ -254,7 +255,7 @@ noncomputable def seamCompactRho (i : A' ⟶ A) (j : A ⟶ A'')
     (hmono : Function.Injective i.hom.toLinearMap)
     (U : OpenNormalSubgroup G) :
     seamCompactLayer j U →+
-      (_root_.tateCohomologyFunctor (1 : ℤ)).obj
+      (tateCohomologyFunctor (1 : ℤ)).obj
         (Rep.quotientToInvariants A' (U : Subgroup G)) where
   toFun a := seamLayerClass i j hexact hmono U (seamCompactVal a)
     (seamCompactVal_mem_invariants a) (seamCompactVal_fix a)
@@ -298,6 +299,68 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
 variable {A' A A'' : Rep k G}
 
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+/-- **Continuity of the invariant map** `a ↦ seamCompactInvariant j U a = ⟨j a, …⟩ : (A'')^G`
+for the compact layer topology on `K` and `invariantsTopology hlcA''`.  The value `j a` is
+`G`-fixed, so it lands in `A''^⊤`; continuity into that top layer is read off via the closed
+embedding `A''^⊤ ↪ A''^U` (`sigmaMap 1`) against the continuous layer coefficient map
+`fixedRepMap j U` composed with `a ↦ a.val`.  (Extracted from
+`seamCompactProj_layerW_continuous`.) -/
+-- blueprint.tex cf:tate-les-lc(iii) (continuity of `a ↦ j a ∈ (A'')^G` on `K`, gen k)
+theorem seamCompactInvariant_continuous (j : A ⟶ A'') (hlcA : IsLevelCompact A)
+    (hlcA'' : IsLevelCompact A'') (hf : IsContinuousFixedMap hlcA hlcA'' j)
+    (U : OpenNormalSubgroup G) :
+    @Continuous _ _ (seamCompactLayerTopology (j := j) hlcA U)
+      (invariantsTopology hlcA'') (fun a => seamCompactInvariant j U a) := by
+  -- Length (~45 lines): necessary — five explicit layer topologies/modules must be pinned
+  -- (non-instance `@`-topologies), then a closed embedding `A''^⊤ ↪ A''^U` is built and
+  -- composed with the continuous coefficient map. Already an extraction (out of
+  -- `seamCompactProj_layerW_continuous`); a general "invariants embed closedly into a layer"
+  -- lemma would belong to `InvariantsCompact`, but this is its only consumer. Direct, not circular.
+  -- Pin the `Rep`-carried `Module k` (`.hV2`) on the layer carriers so `fixedRepMap`'s
+  -- linear map does not re-synthesize a clashing module instance.
+  let mAU : Module k ↑(Rep.quotientToInvariants A (U : Subgroup G)) :=
+    (Rep.quotientToInvariants A (U : Subgroup G)).hV2
+  let mAppU : Module k ↑(Rep.quotientToInvariants A'' (U : Subgroup G)) :=
+    (Rep.quotientToInvariants A'' (U : Subgroup G)).hV2
+  let tKU : TopologicalSpace ↥(invSub A U.toOpenSubgroup) := hlcA.topology U.toOpenSubgroup
+  let tUU : TopologicalSpace ↥(invSub A'' U.toOpenSubgroup) :=
+    hlcA''.topology U.toOpenSubgroup
+  let tTop : TopologicalSpace ↥(invSub A'' (⊤ : OpenSubgroup G)) := hlcA''.topology ⊤
+  refine continuous_induced_rng.mpr ?_
+  -- Embedding datum: `A''^⊤ ↪ A''^U`, the action of `σ = 1`
+  -- (`hcond' : ∀ w ∈ U, 1⁻¹ w 1 ∈ ⊤`).
+  have hcond' : ∀ w : G, w ∈ U.toOpenSubgroup → (1 : G)⁻¹ * w * 1 ∈ (⊤ : OpenSubgroup G) :=
+    fun w _ => Subgroup.mem_top _
+  set incl := sigmaMap A'' (1 : G) hcond' with hincl_def
+  have hincl_cont : @Continuous _ _ (hlcA''.topology (⊤ : OpenSubgroup G))
+      (hlcA''.topology U.toOpenSubgroup) ⇑incl :=
+    hlcA''.continuous_sigmaMap (⊤ : OpenSubgroup G) U.toOpenSubgroup (1 : G) hcond'
+  have hincl_inj : Function.Injective incl := by
+    intro x y hxy
+    apply Subtype.ext
+    have h := congrArg Subtype.val hxy
+    simpa [hincl_def, sigmaMap_apply] using h
+  have := hlcA''.compactSpace (⊤ : OpenSubgroup G)
+  have := hlcA''.t2Space U.toOpenSubgroup
+  have hincl_emb : @Topology.IsEmbedding _ _ (hlcA''.topology (⊤ : OpenSubgroup G))
+      (hlcA''.topology U.toOpenSubgroup) incl :=
+    (hincl_cont.isClosedEmbedding hincl_inj).isEmbedding
+  rw [hincl_emb.continuous_iff]
+  have hval : @Continuous _ _ (seamCompactLayerTopology (j := j) hlcA U)
+      (hlcA.topology U.toOpenSubgroup)
+      (fun a : seamCompactLayer j U => (a : Rep.quotientToInvariants A (U : Subgroup G))) :=
+    continuous_induced_dom
+  have hfr : @Continuous _ _ (hlcA.topology U.toOpenSubgroup)
+      (hlcA''.topology U.toOpenSubgroup)
+      ⇑(fixedRepMap A A'' j U.toSubgroup).hom.toLinearMap :=
+    continuous_fixedRepMap hf U
+  refine (hfr.comp hval).congr (fun a => ?_)
+  apply Subtype.ext
+  simp only [hincl_def, Function.comp_apply, sigmaMap_apply, map_one, Module.End.one_apply]
+  rw [invariantsEquivTop, LinearEquiv.coe_ofEq_apply, seamCompactInvariant_val,
+    Representation.IntertwiningMap.toLinearMap_apply, fixedRepMap_val]
+
 omit [TotallyDisconnectedSpace G] in
 /-- **Layer-`W` continuity of the seam invariant→`Ĥ⁰` tie** (deliverable 2,
 continuity; layer-`W` heart; blueprint.tex ~7615–7642, `\label{cf:tate-les-lc}`(iii)).
@@ -325,55 +388,9 @@ theorem seamCompactProj_layerW_continuous (j : A ⟶ A'') (hlcA : IsLevelCompact
   -- `hWU` is part of `port-source`'s statement but the proof does not need it.
   have _ := hWU
   have : (W : Subgroup G).Normal := W.isNormal'
-  -- **Invariant map** `a ↦ seamCompactInvariant j U a = ⟨j a, …⟩ : (A'')^G`, continuous
-  -- for the compact layer topology on `K` into `invariantsTopology hlcA''`.  The value
-  -- `j a` is `G`-fixed, so it lands in `A''^⊤`; continuity into that top layer is read off
-  -- via the closed embedding `A''^⊤ ↪ A''^U` (`sigmaMap 1`) against the continuous layer
-  -- coefficient map `fixedRepMap j U` composed with `a ↦ a.val`.
-  -- Pin the `Rep`-carried `Module k` (`.hV2`) on the layer carriers so `fixedRepMap`'s
-  -- linear map does not re-synthesize a clashing module instance.
-  let mAU : Module k ↑(Rep.quotientToInvariants A (U : Subgroup G)) :=
-    (Rep.quotientToInvariants A (U : Subgroup G)).hV2
-  let mAppU : Module k ↑(Rep.quotientToInvariants A'' (U : Subgroup G)) :=
-    (Rep.quotientToInvariants A'' (U : Subgroup G)).hV2
-  let tKU : TopologicalSpace ↥(invSub A U.toOpenSubgroup) := hlcA.topology U.toOpenSubgroup
-  let tUU : TopologicalSpace ↥(invSub A'' U.toOpenSubgroup) :=
-    hlcA''.topology U.toOpenSubgroup
-  let tTop : TopologicalSpace ↥(invSub A'' (⊤ : OpenSubgroup G)) := hlcA''.topology ⊤
-  have hstepB : @Continuous _ _ (seamCompactLayerTopology (j := j) hlcA U)
-      (invariantsTopology hlcA'') (fun a => seamCompactInvariant j U a) := by
-    refine continuous_induced_rng.mpr ?_
-    -- Embedding datum: `A''^⊤ ↪ A''^U`, the action of `σ = 1`
-    -- (`hcond' : ∀ w ∈ U, 1⁻¹ w 1 ∈ ⊤`).
-    have hcond' : ∀ w : G, w ∈ U.toOpenSubgroup → (1 : G)⁻¹ * w * 1 ∈ (⊤ : OpenSubgroup G) :=
-      fun w _ => Subgroup.mem_top _
-    set incl := sigmaMap A'' (1 : G) hcond' with hincl_def
-    have hincl_cont : @Continuous _ _ (hlcA''.topology (⊤ : OpenSubgroup G))
-        (hlcA''.topology U.toOpenSubgroup) ⇑incl :=
-      hlcA''.continuous_sigmaMap (⊤ : OpenSubgroup G) U.toOpenSubgroup (1 : G) hcond'
-    have hincl_inj : Function.Injective incl := by
-      intro x y hxy
-      apply Subtype.ext
-      have h := congrArg Subtype.val hxy
-      simpa [hincl_def, sigmaMap_apply] using h
-    have := hlcA''.compactSpace (⊤ : OpenSubgroup G)
-    have := hlcA''.t2Space U.toOpenSubgroup
-    have hincl_emb : @Topology.IsEmbedding _ _ (hlcA''.topology (⊤ : OpenSubgroup G))
-        (hlcA''.topology U.toOpenSubgroup) incl :=
-      (hincl_cont.isClosedEmbedding hincl_inj).isEmbedding
-    rw [hincl_emb.continuous_iff]
-    have hval : @Continuous _ _ (seamCompactLayerTopology (j := j) hlcA U)
-        (hlcA.topology U.toOpenSubgroup)
-        (fun a : seamCompactLayer j U => (a : Rep.quotientToInvariants A (U : Subgroup G))) :=
-      continuous_induced_dom
-    have hfr : @Continuous _ _ (hlcA.topology U.toOpenSubgroup)
-        (hlcA''.topology U.toOpenSubgroup)
-        ⇑(fixedRepMap A A'' j U.toSubgroup).hom.toLinearMap :=
-      continuous_fixedRepMap hf U
-    refine (hfr.comp hval).congr (fun a => ?_)
-    apply Subtype.ext
-    simp only [hincl_def, Function.comp_apply, sigmaMap_apply, map_one, Module.End.one_apply]
-    rfl
+  -- **Invariant map** `a ↦ seamCompactInvariant j U a`, continuous for the compact layer
+  -- topology on `K` into `invariantsTopology hlcA''` (extracted lemma).
+  have hstepB := seamCompactInvariant_continuous j hlcA hlcA'' hf U
   -- **Tie map** `m ↦ tateH0ToTateZero (H0Iso.inv (layerInvariant A'' W m))`, continuous
   -- from `invariantsTopology hlcA''` into `wholeLayerTopology hlcA'' W 0`.  This is the
   -- generic-`k` tie continuity `tateZeroInvariantsTie_continuous` (kept boost-free in
@@ -385,8 +402,15 @@ theorem seamCompactProj_layerW_continuous (j : A ⟶ A'') (hlcA : IsLevelCompact
   let tInv : TopologicalSpace ↥(A''.ρ.invariants) := invariantsTopology hlcA''
   let tWhole : TopologicalSpace ↑((_root_.tateCohomologyFunctor 0).obj
     (Rep.quotientToInvariants A'' (W : Subgroup G))) := wholeLayerTopology hlcA'' W 0
+  -- `layerInvariant` is the `AddEquiv` shadow of `(invariantsOfInvariantsEquiv A'' W).symm`.
+  have hli : ∀ m : A''.ρ.invariants,
+      (invariantsOfInvariantsEquiv A'' (W : Subgroup G)).symm m = layerInvariant A'' W m :=
+    fun m => by
+      apply Subtype.ext; apply Subtype.ext
+      rw [invariantsOfInvariantsEquiv_symm_apply_coe]
+      rfl
   refine ((tateZeroInvariantsTie_continuous A'' hlcA'' W).comp hstepB).congr (fun a => ?_)
-  rfl
+  rw [Function.comp_apply, hli]
 
 end SeamMapsLayerW
 
@@ -459,7 +483,7 @@ theorem tateδ0_seamCompactProj (i : A' ⟶ A) (j : A ⟶ A'') (hij : i ≫ j = 
     seamGlobal_apply,
     seamGlobalVal_eq i j hij hexact hmono hA hSE (seamCompactInvariant j U a) U
       (seamCompactVal a) (seamCompactVal_mem_invariants a) (seamCompactVal_fix a)
-      (seamCompactInvariant_val a),
+      (seamCompactInvariant_val a).symm,
     seamCompactRho_apply]
 
 /-- **Every `x ∈ T` is `f`-hit at some layer** (deliverable 2, base-datum bullet;
@@ -479,10 +503,12 @@ theorem exists_seamCompactProj_eq (i : A' ⟶ A) (j : A ⟶ A'') (hij : i ≫ j 
   obtain ⟨U, m, hjm, hmU⟩ := seamLayerLift i j hij hA hSE m''.val
   have hfix : ∀ g : G, A''.ρ g (j.hom m) = j.hom m := fun g => by rw [hjm]; exact m''.2 g
   -- the layer element `⟨m, hmU⟩ ∈ A^U` whose image `j m` is `G`-fixed lies in `K`.
-  refine ⟨U, ⟨(⟨m, hmU⟩ : Rep.quotientToInvariants A (U : Subgroup G)), hfix⟩, ?_⟩
+  refine ⟨U, ⟨(⟨m, hmU⟩ : Rep.quotientToInvariants A (U : Subgroup G)),
+    mem_seamCompactLayer.mpr hfix⟩, ?_⟩
   rw [seamCompactProj_apply]
   have hinv : seamCompactInvariant j U
-      ⟨(⟨m, hmU⟩ : Rep.quotientToInvariants A (U : Subgroup G)), hfix⟩ = m'' := by
+      ⟨(⟨m, hmU⟩ : Rep.quotientToInvariants A (U : Subgroup G)),
+        mem_seamCompactLayer.mpr hfix⟩ = m'' := by
     apply Subtype.ext
     rw [seamCompactInvariant_val]
     exact hjm
@@ -511,6 +537,10 @@ theorem seamCompactProj_layer_continuous (j : A ⟶ A'') (hlcA : IsLevelCompact 
     @Continuous _ _ (seamCompactLayerTopology (j := j) hlcA U)
       (wholeLayerTopology hlcA'' U' 0)
       (fun a => (tateProfiniteπ A'' 0 le_rfl U') (seamCompactProj j U a)) := by
+  -- Length (~45 lines): necessary — refinement to `W = U ⊓ U'`, the layer-`W` continuity,
+  -- the transition continuity and the cone identity each carry explicit `@`-topologies.
+  -- The layer-`W` half is already extracted (`seamCompactProj_layerW_continuous`); what
+  -- remains is the cone bookkeeping, with no further general lemma. Direct, not circular.
   -- Refine to `W = U ⊓ U'` (`W ≤ U`, `W ≤ U'`): the layer-`U'` projection of `f`
   -- factors through the continuous transition `Ĥ⁰(G/W,·) → Ĥ⁰(G/U',·)` composed
   -- with the concrete layer-`W` tie `seamCompactProj_layerW_continuous`.
@@ -545,8 +575,9 @@ theorem seamCompactProj_layer_continuous (j : A ⟶ A'') (hlcA : IsLevelCompact 
       = (CFT.Foundations.tateH0ToTateZero (Rep.quotientToInvariants A'' (W : Subgroup G))).hom
           ((groupCohomology.H0Iso (Rep.quotientToInvariants A'' (W : Subgroup G))).inv.hom
             (layerInvariant A'' W (seamCompactInvariant j U a))) := by
-    -- `layerProjZero_apply` and `seamCompactProj_apply` are both `rfl`, so the LHS
-    -- here is defeq to `layerProjZero A'' W (tateZeroFromInvariants …)`.
+    -- Fold the LHS into `layerProjZero A'' W (tateZeroFromInvariants …)` through the two
+    -- `rfl` API lemmas, then apply the concrete layer computation.
+    rw [← layerProjZero_apply, seamCompactProj_apply]
     exact layerProjZero_tateZeroFromInvariants A'' W (seamCompactInvariant j U a)
   -- Cone identity `π_W ≫ transition = π_{U'}`, applied at `f a`.
   have hcone := tateProfiniteπ_comp_transition A'' 0 le_rfl hWU'

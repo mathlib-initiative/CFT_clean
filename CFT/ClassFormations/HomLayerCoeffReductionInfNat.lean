@@ -61,7 +61,6 @@ variable {G : Type}
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Source Tate inflation** for the un-reduced Hom layer (`i ≥ 2`):
 `Ĥⁱ(G/U, Hom(A,C)^U) ⟶ Ĥⁱ(G/K, Hom(A,C)^K)` for `K ≤ U`.
 
@@ -96,7 +95,6 @@ noncomputable def homLayerSourceInflation (A C : Rep ℤ G) (U K : OpenNormalSub
           = (_root_.tateCohomologyFunctor i).obj XK by rw [hdeg])
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Positive-degree compatibility** of the source Tate inflation with ordinary
 finite-layer inflation (`i ≥ 2`): the Tate map `homLayerSourceInflation` is the
 ordinary `inflationMap` conjugated by the comparison isos.  Definitional
@@ -240,7 +238,6 @@ theorem homLayerCoeffReductionOrdinarySquare (A C : Rep ℤ G)
   rfl
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Coefficient-reduction inflation square at Tate level** (`i ≥ 2`) — the
 deliverable of `class-formations-8-3-1-1-1-1-4-1-1`.
 
@@ -275,6 +272,10 @@ theorem homLayerCoeffReductionCohomologyIso_naturality_inf (A C : Rep ℤ G)
         ≫ (homLayerCoeffReductionCohomologyIso A C K WK (hfixU.mono hWUK) hWK_le i).hom
       = (homLayerCoeffReductionCohomologyIso A C U WU hfixU hWU_le i).hom
         ≫ homLayerReducedInflation A C U K WU WK hUK hWUK hfixU i hi := by
+  -- Length (~42 lines): necessary — six `Normal` instances must be pinned, then the
+  -- ordinary square (`homLayerCoeffReductionOrdinarySquare`, already extracted) is
+  -- transported through the four comparison isos with `eqToHom` degree casts. No further
+  -- general lemma; direct, not circular.
   classical
   let : (U : Subgroup G).Normal := U.isNormal'
   let : (K : Subgroup G).Normal := K.isNormal'

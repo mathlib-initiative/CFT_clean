@@ -70,6 +70,9 @@ positive component `tateδPosGen` lives under `[TopologicalSpace k]
 vacuous — every ring carries it, and the Tate endpoints are topology-free) so the
 resulting map is a statement about the topology-free objects. -/
 -- blueprint.tex cf:tate-les-lc (ii) (positive connecting map, general k, discrete-topology wrapper)
+-- `@[implicit_reducible]`: a transparent wrapper (`tateδPosGen` at the discrete topology `⊥`),
+-- so `tateδUnbounded_pos` sees through it at `.implicit` transparency.
+@[implicit_reducible]
 private noncomputable def tateδPosWrap (n : ℤ) (hn : 1 ≤ n) :
     tateProfinite A'' n ⟶ tateProfinite A' (n + 1) := by
   letI : TopologicalSpace k := ⊥
@@ -197,7 +200,6 @@ assembly picks to meet a common `W ≤ UT`), obtained from the surjectivity of t
 compact-invariants coset map `q₀ = tateZeroFromInvariantsGen A''` and the
 choice-independent seam value `seamGlobalVal`. -/
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **UD-free finite-layer / colimit representative of the seam connecting map**
 (`cf:tate-les-lc`(ii), `n = 0`; blueprint.tex profinite-cohom:tate-les seam
 `i = 0`).  The seam component `tateδUnbounded … 0` of the level-compact unbounded

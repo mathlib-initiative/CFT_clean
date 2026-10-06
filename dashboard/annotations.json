@@ -763,6 +763,41 @@
   "date": "2026-10-03",
   "minimised": true
  },
+ "CFT.Foundations.TateChangeOfGroup::upstream::tateCohomologyCoindIso_naturality_δ": {
+  "cause": "upstream",
+  "needs": [
+   "ComplexShape.up",
+   "ComplexShape.down",
+   "tateCohomologyFunctor",
+   "tateComplexFunctor",
+   "HomologicalComplex.homologyFunctor"
+  ],
+  "note": "RELOCATED (task port-debt-foundations-tatechangeofgroup-1): the `backward.isDefEq.respectTransparency false` marker was removed (the five `show … by simp only [Category.assoc]` steps became explicit `Category.assoc` terms), but the row still fails the `.implicit` re-check on Mathlib-only constants (seamcheck needs: HomologicalComplex.homologyFunctor, ComplexShape.down', tateComplexFunctor, tateCohomologyFunctor, ComplexShape.up', ComplexShape.down, ComplexShape.up; needs_ours = []). The middle factor `CompleteResolution.homologyIsoOp` lives on `((linearYoneda k _).obj B).mapHomologicalComplex (ComplexShape.down ℤ).symm` complexes while the Tate factors live on `ComplexShape.up ℤ` complexes, and the statement's `tateCohomology` is Mathlib's `(tateCohomologyFunctor n).obj`; both identifications need Mathlib defs unfolded. Fix upstream: a reducible `(ComplexShape.down ℤ).symm = ComplexShape.up ℤ` bridge / `@[simps]` on `tateCohomologyFunctor`.",
+  "task": "port-debt-foundations-tatechangeofgroup-1",
+  "date": "2026-10-06"
+ },
+ "CFT.Foundations.TateChangeOfGroup::upstream::tateCor_comp_tateRes": {
+  "cause": "upstream",
+  "needs": [
+   "tateCohomologyFunctor",
+   "tateComplexFunctor",
+   "HomologicalComplex.homologyFunctor"
+  ],
+  "note": "RELOCATED (task port-debt-foundations-tatechangeofgroup-1): the `backward.isDefEq.respectTransparency false` marker was removed (final cancellation rewritten as a term-mode `Iso.hom_inv_id_assoc` chain), but the row still fails the `.implicit` re-check on Mathlib-only constants (seamcheck needs: HomologicalComplex.homologyFunctor, tateComplexFunctor, tateCohomologyFunctor; needs_ours = []). Intrinsic part: the statement's `tateCohomology A n` is Mathlib's `(tateCohomologyFunctor n).obj A` (plain def, no simp lemma), identified with `(tateComplex A).homology n` only by unfolding `tateCohomologyFunctor`. The `tateComplexFunctor`/`homologyFunctor` entries could be dropped from the proof via their `@[simps]` lemmas (`tateComplexFunctor_map`, `HomologicalComplex.homologyFunctor_map`); the `tateCohomologyFunctor` one cannot.",
+  "task": "port-debt-foundations-tatechangeofgroup-1",
+  "date": "2026-10-06"
+ },
+ "CFT.Foundations.TateChangeOfGroup::upstream::tateRes_comp_tateδ": {
+  "cause": "upstream",
+  "needs": [
+   "tateCohomologyFunctor",
+   "tateComplexFunctor",
+   "HomologicalComplex.homologyFunctor"
+  ],
+  "note": "RELOCATED (task port-debt-foundations-tatechangeofgroup-1): the `backward.isDefEq.respectTransparency false` marker was removed (new API lemma `homologyMap_restrictedRes` used by plain `rw`; term-mode splice), but the row still fails the `.implicit` re-check on Mathlib-only constants (seamcheck needs: HomologicalComplex.homologyFunctor, inhomogeneousCochains.d, HMul.hMul, tateComplexFunctor, tateCohomologyFunctor; needs_ours = []): Mathlib's `TateCohomology.δ` is typed on `tateCohomology = (tateCohomologyFunctor n).obj` while `tateRes`'s factors are `homologyMap`s on `(tateComplex _).homology n`. Same Mathlib design seam as the dual `tateδ_comp_tateCor`.",
+  "task": "port-debt-foundations-tatechangeofgroup-1",
+  "date": "2026-10-06"
+ },
  "CFT.Foundations.TateGroupIso::upstream::tateCohomologyIsoGroupCohomology_eq": {
   "cause": "upstream",
   "needs": [
@@ -3350,66 +3385,6 @@
    "fix": "Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
    "task": "port-debt-foundations-tate-1",
    "date": "2026-10-03"
-  },
-  "CFT.Foundations.TateChangeOfGroup::backward.isDefEq.respectTransparency=false::tateCohomologyCoindIso_hom_factors": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateCohomologyCoindIso_hom_factors` needs it. A 2027-line hub defining restrictedTateComplex := tateComplex (Coind (Res A)), tateRes/tateCor, tateCohomologyCoindIso and the conjugation calculus, with zero MonoidAlgebra/Finsupp text. Its development identifies restricted objects with their coind spellings and Ĥ with homology-functor objects definitionally (downstream files cite 'restrictedTateComplexHomologyIso = tateCohomologyCoindIso := rfl'), and the bump's drift across the Rep.resCoindAdjunction and HomologicalComplex instance paths broke those identifications; the file-level flag was the one-pass fix.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Unwind after the level-0 census files (Tate, ChangeOfGroup) are clean: delete line 21, rebuild, and for surviving failures add reducibility seams rather than the flag — chiefly an equation lemma (or abbrev) tying restrictedTateComplexHomologyIso to tateCohomologyCoindIso and stated unfoldings for tateRes/tateCor, which also removes TateResCorBridge's need for lax defeq.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.ChangeOfGroup"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.TateChangeOfGroup::backward.isDefEq.respectTransparency=false::tateCor_comp_tateRes": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateCor_comp_tateRes` needs it. A 2027-line hub defining restrictedTateComplex := tateComplex (Coind (Res A)), tateRes/tateCor, tateCohomologyCoindIso and the conjugation calculus, with zero MonoidAlgebra/Finsupp text. Its development identifies restricted objects with their coind spellings and Ĥ with homology-functor objects definitionally (downstream files cite 'restrictedTateComplexHomologyIso = tateCohomologyCoindIso := rfl'), and the bump's drift across the Rep.resCoindAdjunction and HomologicalComplex instance paths broke those identifications; the file-level flag was the one-pass fix.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Unwind after the level-0 census files (Tate, ChangeOfGroup) are clean: delete line 21, rebuild, and for surviving failures add reducibility seams rather than the flag — chiefly an equation lemma (or abbrev) tying restrictedTateComplexHomologyIso to tateCohomologyCoindIso and stated unfoldings for tateRes/tateCor, which also removes TateResCorBridge's need for lax defeq.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.ChangeOfGroup"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.TateChangeOfGroup::backward.isDefEq.respectTransparency=false::tateCohomologyCoindIso_naturality_δ": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateCohomologyCoindIso_naturality_δ` needs it. A 2027-line hub defining restrictedTateComplex := tateComplex (Coind (Res A)), tateRes/tateCor, tateCohomologyCoindIso and the conjugation calculus, with zero MonoidAlgebra/Finsupp text. Its development identifies restricted objects with their coind spellings and Ĥ with homology-functor objects definitionally (downstream files cite 'restrictedTateComplexHomologyIso = tateCohomologyCoindIso := rfl'), and the bump's drift across the Rep.resCoindAdjunction and HomologicalComplex instance paths broke those identifications; the file-level flag was the one-pass fix.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Unwind after the level-0 census files (Tate, ChangeOfGroup) are clean: delete line 21, rebuild, and for surviving failures add reducibility seams rather than the flag — chiefly an equation lemma (or abbrev) tying restrictedTateComplexHomologyIso to tateCohomologyCoindIso and stated unfoldings for tateRes/tateCor, which also removes TateResCorBridge's need for lax defeq.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.ChangeOfGroup"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.TateChangeOfGroup::backward.isDefEq.respectTransparency=false::tateRes_comp_tateδ": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateRes_comp_tateδ` needs it. A 2027-line hub defining restrictedTateComplex := tateComplex (Coind (Res A)), tateRes/tateCor, tateCohomologyCoindIso and the conjugation calculus, with zero MonoidAlgebra/Finsupp text. Its development identifies restricted objects with their coind spellings and Ĥ with homology-functor objects definitionally (downstream files cite 'restrictedTateComplexHomologyIso = tateCohomologyCoindIso := rfl'), and the bump's drift across the Rep.resCoindAdjunction and HomologicalComplex instance paths broke those identifications; the file-level flag was the one-pass fix.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Unwind after the level-0 census files (Tate, ChangeOfGroup) are clean: delete line 21, rebuild, and for surviving failures add reducibility seams rather than the flag — chiefly an equation lemma (or abbrev) tying restrictedTateComplexHomologyIso to tateCohomologyCoindIso and stated unfoldings for tateRes/tateCor, which also removes TateResCorBridge's need for lax defeq.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.ChangeOfGroup"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.TateChangeOfGroup::backward.isDefEq.respectTransparency=false::tateComplexIsoOfCompatiblePair_conjNormalCoeff_naturality": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateComplexIsoOfCompatiblePair_conjNormalCoeff_naturality` needs it. A 2027-line hub defining restrictedTateComplex := tateComplex (Coind (Res A)), tateRes/tateCor, tateCohomologyCoindIso and the conjugation calculus, with zero MonoidAlgebra/Finsupp text. Its development identifies restricted objects with their coind spellings and Ĥ with homology-functor objects definitionally (downstream files cite 'restrictedTateComplexHomologyIso = tateCohomologyCoindIso := rfl'), and the bump's drift across the Rep.resCoindAdjunction and HomologicalComplex instance paths broke those identifications; the file-level flag was the one-pass fix.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Unwind after the level-0 census files (Tate, ChangeOfGroup) are clean: delete line 21, rebuild, and for surviving failures add reducibility seams rather than the flag — chiefly an equation lemma (or abbrev) tying restrictedTateComplexHomologyIso to tateCohomologyCoindIso and stated unfoldings for tateRes/tateCor, which also removes TateResCorBridge's need for lax defeq.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.ChangeOfGroup"
-   ],
-   "note": "derived-from-file-level"
   },
   "CFT.Foundations.TateConnectingReprNeg::backward.isDefEq.respectTransparency=false::tateCohomologyNegOneIso_comp_tateNegSeamBottom": {
    "cause": "transparency-drift",

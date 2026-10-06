@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.FiniteReciprocity.h1CycleSingle",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`H1AddEquivOfIsTrivial_symm_ofMul` closes with `congrArg _ (Subtype.ext (h1CycleSingle_coe σ).symm)` instead of `rfl`",
+   "outcome": "seam removed there; deltaOne_augElt still lists it in a NOT-CAPTURED (whnf-timeout) superset",
+   "evidence": "seamcheck .lake/seams2.json vs .lake/seams4.json"
+  }
+ ],
+ "reason": "Not a wrapper (subtype literal); `h1CycleSingle_coe` is the interface.",
+ "task": "port-finitereciprocity-l47-1",
+ "date": "2026-10-06"
+}

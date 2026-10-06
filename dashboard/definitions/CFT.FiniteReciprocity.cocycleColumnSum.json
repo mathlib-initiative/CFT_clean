@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.FiniteReciprocity.cocycleColumnSum",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Consumers rewrite with the equation lemma (`rw [cocycleColumnSum]`) instead of `unfold`/`simp only [cocycleColumnSum]`",
+   "outcome": "seam removed from cocycleColumnSum_isInvariant and norm_bElt_eq",
+   "evidence": "seamcheck .lake/seams2.json listed both rows with needs_ours [cocycleColumnSum]; .lake/seams4.json lists neither"
+  }
+ ],
+ "reason": "Not a wrapper (a `Finset.sum` value); its equation lemma is the interface.",
+ "task": "port-finitereciprocity-l47-1",
+ "date": "2026-10-06"
+}

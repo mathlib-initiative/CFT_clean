@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TateNakayama.augElt",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Interface: `augElt_ι` (existing), used throughout Explicit",
+   "outcome": "only named by NOT-CAPTURED rows (deltaFourZ_isInvariant, deltaFourX_coboundary)",
+   "evidence": "seamcheck .lake/seams4.json"
+  }
+ ],
+ "reason": "`Classical.choose`, not a wrapper; tagging would expose the choice.",
+ "task": "port-finitereciprocity-l47-1",
+ "date": "2026-10-06"
+}

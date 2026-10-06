@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.FiniteReciprocity.augIdealCocycle",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`augIdealCocycle_apply` (existing rfl lemma) used in `deltaFive_augIdealCocycle` and `augCocycle_eq_augIdealCocycle` instead of a terminal `rfl`/`change`",
+   "outcome": "seam removed from both rows",
+   "evidence": "seamcheck .lake/seams2.json vs .lake/seams4.json"
+  }
+ ],
+ "reason": "Not a wrapper (subtype literal with a cocycle proof); `augIdealCocycle_apply` is the interface.",
+ "task": "port-finitereciprocity-l47-1",
+ "date": "2026-10-06"
+}

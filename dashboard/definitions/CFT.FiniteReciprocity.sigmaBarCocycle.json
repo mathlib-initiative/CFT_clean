@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.FiniteReciprocity.sigmaBarCocycle",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "New rfl API lemma `sigmaBarCocycle_apply`; `sigmaBarCocycle_partialProd` and `topSquareCupContraction_coinvMk_eq` rewrite with it instead of `change`",
+   "outcome": "seam removed from both rows",
+   "evidence": "seamcheck .lake/seams2.json vs .lake/seams3.json"
+  }
+ ],
+ "reason": "Not a wrapper (an equivariant value function with a proof).",
+ "task": "port-finitereciprocity-l47-1",
+ "date": "2026-10-06"
+}

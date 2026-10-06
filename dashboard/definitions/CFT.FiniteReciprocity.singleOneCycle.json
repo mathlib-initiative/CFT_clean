@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.FiniteReciprocity.singleOneCycle",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Interface `singleOneCycle_coe` (existing rfl simp lemma), used by `negTwoSeamBottomMap_singleOneCycle`",
+   "outcome": "the only row naming it is deltaOne_augElt, NOT CAPTURED (whnf timeout, 217-constant superset), declared with the port-source marker",
+   "evidence": "seamcheck .lake/seams4.json"
+  }
+ ],
+ "reason": "Not a wrapper (subtype literal with a cycle proof).",
+ "task": "port-finitereciprocity-l47-1",
+ "date": "2026-10-06"
+}

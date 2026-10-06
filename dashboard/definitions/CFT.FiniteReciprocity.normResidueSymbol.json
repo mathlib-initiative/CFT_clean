@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.FiniteReciprocity.normResidueSymbol",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]`: `(rec C c hC hγ).hom α` — an application",
+   "outcome": "seam removed (or never load-bearing after the composite's parts were tagged); dependents green",
+   "evidence": "seamcheck .lake/seams.json (port-source text, wrappers untagged) vs .lake/seams2.json (after the tag): the definition left every row's needs_ours; full module build green and warning-free"
+  }
+ ],
+ "reason": "transparent wrapper: `(rec C c hC hγ).hom α` — an application",
+ "task": "port-finitereciprocity-l47-1",
+ "date": "2026-10-06"
+}

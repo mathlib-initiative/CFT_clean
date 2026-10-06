@@ -1,0 +1,47 @@
+schema_version: "1"
+id: port-finitereciprocity-l47-1-1
+title: "Decide the two HB-TIMEOUT seamcheck rows of CFT.FiniteReciprocity.Explicit (deltaThree_columnSum, tateCohomologyNegOneIsoKerNorm_deltaThreeSource)"
+status: open
+priority: default
+depends_on: []
+summary: "Two undeclared, uncaptured rows of `CFT/FiniteReciprocity/Explicit.lean` time out even at `.default` transparency (seamcheck `default: DEFAULT-FAIL`, `default_hb: true`), so the gate cannot say whether they need one of our definitions. Decide them (probe at a larger budget or shrink the proof term), then fix, declare + annotate, or record them as upstream."
+description: |
+  ## Rows
+  In `CFT/FiniteReciprocity/Explicit.lean` (module `CFT.FiniteReciprocity.Explicit`):
+    - `CFT.FiniteReciprocity.deltaThree_columnSum` (the δ₃ cochain formula, ~43-line proof);
+    - `CFT.FiniteReciprocity.tateCohomologyNegOneIsoKerNorm_deltaThreeSource` (its step (A), extracted in
+      `port-finitereciprocity-l47-1` revision round 1, ~45-line proof).
+  Both show up in `python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --out .lake/seams.json CFT.FiniteReciprocity.Explicit`
+  as `declared: false, captured: false, needs_ours: [], default: DEFAULT-FAIL, default_hb: true`. The strict check at
+  `.default` runs out of heartbeats, so the row is undecided. The gate passes because it reads `needs_ours` only for
+  captured rows.
+
+  ## What was tried (port-finitereciprocity-l47-1, 2026-10-06)
+  - `deltaThree_columnSum` used to end with a terminal `exact hfin` that was only definitionally the goal. It is now
+    `rw [deltaThree_eq, ModuleCat.hom_comp, LinearMap.comp_apply]; exact hfin` (syntactic), and step (A) is a separate
+    lemma. The row still times out at default.
+  - `PROBE_TAG=r1 BLOCK_UNITS=1000000 python3 dashboard/tools/seam_blockours_probe.py CFT.FiniteReciprocity.Explicit
+    CFT.FiniteReciprocity.deltaThree_columnSum CFT.FiniteReciprocity.tateCohomologyNegOneIsoKerNorm_deltaThreeSource`
+    took 1590 s. Both rows hit the heartbeat limit: `deltaThree_columnSum` timed out at `whnf`,
+    `…_deltaThreeSource` at `isDefEq`, at 1000000 heartbeats. Still undecided.
+
+  ## How to do it
+  1. Re-run the probe with a larger budget, one row per run so the two run in parallel:
+     `PROBE_TAG=a BLOCK_UNITS=4000000 python3 dashboard/tools/seam_blockours_probe.py CFT.FiniteReciprocity.Explicit
+     CFT.FiniteReciprocity.tateCohomologyNegOneIsoKerNorm_deltaThreeSource`
+     (write the log under `.lake/`, run it with `nohup … &`, and expect it to take more than 30 min).
+     If the result is `OK`, the row is upstream/convention: record that in this task's notes. If it is `FAIL: ARG …`,
+     the error text names the step and the `CFT.*` definition: fix it at the definition or through an API lemma, or
+     declare + annotate it (PORT_STANDARD §3).
+  2. If the probe still times out, shrink the proof term. Likely heavy spots:
+     - in `…_deltaThreeSource`, the closing `congr 1; rw [sTwo_g_deltaThreeLift]; rfl` (the left-unitor
+       `sTwo_X₃_iso.inv (mk a) = 1 ⊗ ā` identity, at the `Rep ℤ` tensor diamond). Try a dedicated
+       `sTwo_X₃_iso_inv_apply` lemma (`Rep.hom_…`/`leftUnitor` API) instead of `rfl`;
+     - the `set` abbreviations, which produce `let`-heavy terms: try plain `have` equations instead;
+     - in `deltaThree_columnSum`, the `simp only … at happ` on the morphism-level square
+       `tateCohomologyNegOneIso_comp_tateNegSeamBottom`. Try `ConcreteCategory.congr_hom`/`ModuleCat.comp_apply`
+       instead.
+     Re-run seamcheck after each change: the goal is a captured row.
+  3. Record the outcome in `notes:` with a `Lessons:` block.
+notes: |
+  Filed by port-finitereciprocity-l47-1 (worktree_000459) at the reviewer's request (round-1 feedback, C5/C7).

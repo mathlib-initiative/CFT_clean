@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.negSeamNorm",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`negSeamBottomMap_eq_of_data` rewrites with the equation lemma (`rw [CFT.Foundations.negSeamNorm]`) instead of a closing `rfl`",
+   "outcome": "seam removed",
+   "evidence": "seamcheck .lake/seams2.json vs .lake/seams4.json"
+  }
+ ],
+ "reason": "Interface: its equation lemma; left untagged to avoid rebuilding the Foundations closure from this chunk.",
+ "task": "port-finitereciprocity-l47-1",
+ "date": "2026-10-06"
+}

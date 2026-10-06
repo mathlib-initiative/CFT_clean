@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.FiniteReciprocity.invTop",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "what-if `@[implicit_reducible]` on invTop (`seamcheck --assume CFT.FiniteReciprocity.invTop`), recorded by port-finitereciprocity-l49-1",
+   "outcome": "no change: zmodToQModZ_invTop_eq still FAILED with needs_ours [invTop] (the body was tactic-built and ended in a `hcard ▸ AddEquiv.refl _` cast, so unfolding it was not enough)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --cache none --assume CFT.FiniteReciprocity.invTop --out .lake/seams-wi2.json CFT.FiniteReciprocity.Inflation"
+  },
+  {
+   "fix": "body rewritten (statement unchanged) as a term-mode composite ending in Mathlib's `(ZMod.ringEquivCongr (Nat.card_congr Subgroup.topEquiv.toEquiv)).toAddEquiv` instead of the `▸` cast; new rfl-API lemma `invTop_apply : invTop C c hC hγ W = ZMod.ringEquivCongr _ (inv C c hC hγ ⊤ ((tateCohomologyResTopIso C 2).inv.hom W))` (CFT/FiniteReciprocity/NakayamaMap.lean); new lemma `zmodToQModZ_ringEquivCongr` (CFT/FiniteReciprocity/Inflation.lean, by `subst` + `ZMod.ringEquivCongr_refl_apply`). `zmodToQModZ_invTop_eq` is now `rw [invTop_apply, zmodToQModZ_ringEquivCongr]`; `invTop_tateClass` is now `rw [invTop_apply, inv_resTopIso_inv_tateClass, map_one]` (its `erw` and cast-peeling helper are gone)",
+   "outcome": "zmodToQModZ_invTop_eq passes the strict check with its `set_option backward.isDefEq.respectTransparency false in` marker removed (annotation deleted); invTop_tateClass and invTop_apply (rfl-api) pass; no other theorem of NakayamaMap/Inflation gained a seam",
+   "evidence": "lake build CFT.FiniteReciprocity.Inflation CFT.FiniteReciprocity.NakayamaMapNaturality green; python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --out .lake/seams-nm.json CFT.FiniteReciprocity.NakayamaMap CFT.FiniteReciprocity.Inflation: neither theorem in `fails`; the only needs_ours rows are infl_cup / nakayamaCup_eq_evalPairing ([CFT.Cup.tateCup], pre-existing)"
+  }
+ ],
+ "reason": "invTop is a construction (an AddEquiv composite of the resTop comparison, the ⊤-level invariant map and the #⊤ = #G relabelling), not a wrapper; `invTop_apply` is the interface consumers rewrite with instead of unfolding",
+ "task": "port-debt-finitereciprocity-invtop-1",
+ "date": "2026-10-06"
+}

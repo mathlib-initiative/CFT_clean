@@ -1,7 +1,7 @@
 schema_version: '1'
 id: port-debt-finitereciprocity-invtop-1
 title: 'Debt reduction: CFT.FiniteReciprocity.invTop / tnZeroDual — invTop_apply API lemma, re-probe three declared rows'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Spend the per-definition attempt on `CFT.FiniteReciprocity.invTop` and `CFT.FiniteReciprocity.tnZeroDual` (both
@@ -63,3 +63,31 @@ description: |
 notes: |
   Filed by port-finitereciprocity-l49-1 round 3 (2026-10-06) after the reviewer found the three annotations above
   pointing at the completed task port-finitereciprocity-l48-1-1. Ownership of the invTop/tnZeroDual attempt moved here.
+
+  Session 1 (2026-10-06):
+  - invTop (NakayamaMap.lean): body rewritten (statement unchanged) to a term-mode composite ending in Mathlib's
+    `(ZMod.ringEquivCongr (Nat.card_congr Subgroup.topEquiv.toEquiv)).toAddEquiv` instead of `hcard ▸ AddEquiv.refl _`;
+    new rfl-API lemma `invTop_apply`. `invTop_tateClass` now `rw [invTop_apply, inv_resTopIso_inv_tateClass, map_one]`
+    (its `erw` and cast helper gone). Inflation.lean: new `zmodToQModZ_ringEquivCongr`; `zmodToQModZ_invTop_eq` is
+    `rw [invTop_apply, zmodToQModZ_ringEquivCongr]`, marker + annotation removed (row 1 cleared).
+  - tnZeroDual_naturality_res_corDual (row 3): `hL`/`hR` now apply `tnZeroDual_hom_apply` in term mode instead of `rfl`.
+    The row went from NOT CAPTURED (12 CFT defs) to CAPTURED with needs_ours [] (Mathlib only: Rep.ihom,
+    Representation.linHom, CharacterModule.dual, …); marker removed, annotation re-keyed `…::upstream::…`.
+    `rw [tnZeroDual_hom_apply]` does NOT work there: the statement composes `tateRes` (landing in
+    `Ĥ⁰(H, res (ihom Zrep_G C))`) with the H-side tnZeroDual (domain `Ĥ⁰(H, ihom Zrep_H (res C))`), which agree only by
+    unfolding Mathlib's Rep.ihom/Rep.res, so the goal is ill-typed at .implicit.
+  - naturality_ver_square (row 2): re-probed, still NOT CAPTURED (DEFAULT-FAIL, heartbeats); marker stays, annotation
+    cites both verdicts. qzInclZ / CFT.Foundations.qModAddCircleEquiv: only ever in row 3's uncaptured superset, which is
+    gone — not load-bearing, no verdict written.
+  - Verdicts: dashboard/definitions/CFT.FiniteReciprocity.invTop.json, CFT.FiniteReciprocity.tnZeroDual.json (api-lemma).
+
+  Lessons:
+  - Next time a definition ends in a `h ▸ AddEquiv.refl _` cardinality cast, replace the cast by Mathlib's
+    `ZMod.ringEquivCongr h` (or `finCongr`, `Equiv.cast`-free congr equivs) in the body: consumers then peel it with
+    `subst` + `ZMod.ringEquivCongr_refl_apply` and `map_one`, and the rfl `_apply` lemma clears the seam.
+  - Next time an `rfl`-closed `have` restates an existing rfl-API lemma but `rw [lemma]` fails with "not type-correct
+    under the implicit transparency level", use the lemma in term mode (`have h : T := lemma args`): the remaining
+    defeq is then the statement's own (often Mathlib-only) identification and the row's `needs_ours` can drop to [] —
+    it took tnZeroDual_naturality_res_corDual from NOT CAPTURED to captured.
+  - Next time, diff hypothesis vs goal of a failed rewrite with `set_option pp.explicit true in trace_state` and a
+    token-level difflib over the build log: it named the Rep.ihom/Rep.res object mismatch in one call.

@@ -536,6 +536,13 @@ theorem zmodToQModZ_one {n : ℕ} (hn : n ≠ 0) :
   rw [CFT.ClassFormations.cyclicTargetAddEquivZMod, AddEquiv.symm_symm,
     zmodAddEquivOfGenerator_apply_one]
 
+/-- `zmodToQModZ` is insensitive to relabelling `ZMod n` as `ZMod m` along `n = m`
+(`ZMod.ringEquivCongr`): both land on the same element of `ℚ/ℤ`. -/
+theorem zmodToQModZ_ringEquivCongr {n m : ℕ} (h : n = m) (hn : n ≠ 0) (hm : m ≠ 0)
+    (y : ZMod n) : zmodToQModZ hm (ZMod.ringEquivCongr h y) = zmodToQModZ hn y := by
+  subst h
+  rw [ZMod.ringEquivCongr_refl_apply]
+
 omit [Finite G] [DecidableEq G] [Finite (G ⧸ H)] [DecidableEq (G ⧸ H)] in
 /-- **The `ℚ/ℤ` normalization arithmetic for `eq:finrec-infl-inv`.**  In the common
 target `ℚ/ℤ`, `#Δ` times the generator `1/#Γ` of `Γ`'s invariant-map image equals
@@ -1334,7 +1341,6 @@ theorem deltaIso_comm_infl (chiBar : groupCohomology (QZMod (G := G ⧸ H)) 1) :
 
 /-! ## The pointwise inflation pairing identity (`prop:finrec-inflation`) -/
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Reconciliation of `invTop` with `inv` at `⊤`.**  The whole-group invariant
 map `invTop C d hC hγ` (landing in `ZMod #G`) is, after the standard embedding
 `zmodToQModZ` into `ℚ/ℤ`, the `⊤`-level invariant map `CFT.TateNakayama.inv C d
@@ -1355,26 +1361,7 @@ lemma zmodToQModZ_invTop_eq {G' : Type} [Group G'] [Finite G'] [DecidableEq G']
       = zmodToQModZ hT
           (CFT.TateNakayama.inv C d hC hγ (⊤ : Subgroup G')
             ((Foundations.tateCohomologyResTopIso C 2).inv.hom W)) := by
-  classical
-  -- `invTop` uses `Fintype.ofFinite ↥⊤` internally; the statement uses the
-  -- ambient `[Finite ↥⊤]`.  Fintype on a fixed type is a subsingleton.
-  have hcard : Nat.card ↥(⊤ : Subgroup G') = Nat.card G' :=
-    Nat.card_congr (Subgroup.topEquiv (G := G')).toEquiv
-  -- Helper: peel the `#⊤ = #G'` cast off `AddEquiv.refl`, using proof-irrelevance
-  -- on the `≠ 0` argument of `zmodToQModZ`.
-  have peel : ∀ {n m : ℕ} (h : n = m) (hn : n ≠ 0) (hm : m ≠ 0) (y : ZMod n),
-      zmodToQModZ hm ((h ▸ AddEquiv.refl (ZMod n) : ZMod n ≃+ ZMod m) y)
-        = zmodToQModZ hn y := by
-    intro n m h hn hm y; subst h; rfl
-  -- Unfold `invTop` to its defining composite.
-  simp only [invTop, AddEquiv.trans_apply]
-  -- Peel the cast.
-  generalize_proofs hp
-  rw [peel hcard hT hG']
-  -- (FACT-1/P4) the internal `Fintype.ofFinite ↥⊤` reconciliation `rw` is dead:
-  -- with uniform `Fintype.ofFinite` both witnesses coincide; `.symm...toAddEquiv`
-  -- and `.inv.hom` agree definitionally.
-  rfl
+  rw [invTop_apply, zmodToQModZ_ringEquivCongr]
 
 /-- **`prop:finrec-inflation` — the pointwise inflation pairing identity.**  For
 `σ ∈ Γᵃᵇ` (write `σ̄ = pr σ`) and `χ̄ ∈ H¹(Γ/Δ, ℚ/ℤ)`,

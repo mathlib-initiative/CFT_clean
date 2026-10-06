@@ -845,6 +845,17 @@
   "task": "port-debt-foundations-tatenegmodel-1",
   "date": "2026-10-06"
  },
+ "CFT.Foundations.TateNegModel::upstream::moduleCatToCycles_coe": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.moduleCatToCycles",
+   "LinearMap.ker",
+   "Set.singleton"
+  ],
+  "note": "NEW API lemma (this task), term-mode `LinearMap.codRestrict_apply _ _ x`, no flag. Its .implicit re-check fails inside Mathlib's own `abbrev moduleCatToCycles := S.f.hom.codRestrict _ S.moduleCat_zero_apply`: the proof argument `moduleCat_zero_apply` is stated with `ConcreteCategory.hom S.g (ConcreteCategory.hom S.f x) = 0`, while `codRestrict` expects membership in `LinearMap.ker S.g.hom` (unfolds `LinearMap.ker`, `Set.singleton`). Mathlib-internal; no CFT definition involved.",
+  "task": "port-debt-foundations-tatenegmodel-1",
+  "date": "2026-10-06"
+ },
  "CFT.Foundations.TateNegModel::upstream::reduceCycle_π_eq_zero_iff_boundary": {
   "cause": "upstream",
   "needs": [
@@ -855,7 +866,7 @@
    "HomologicalComplex.shortComplexFunctor'",
    "groupHomology"
   ],
-  "note": "Flag removed: the only flag-dependent step was `rw [LinearMap.codRestrict_apply]` on `S.moduleCatToCycles w` (S a `set`-bound `sc n`), replaced by the direct `exact`/`rw [hval]`. RELOCATED: the row still fails at .implicit on Mathlib-only constants -- the existing `change S.homologyπ.hom z = 0 ↔ _` crosses `groupHomology.π A n = (inhomogeneousChains A).homologyπ n` (typed `cycles A n ⟶ groupHomology A n`) to `(K.sc n).homologyπ`; `rw [groupHomology.π, HomologicalComplex.homologyπ]` succeeds but leaves the `ModuleCat.Hom.hom` type arguments at `cycles A n`/`groupHomology A n`, so the next rewrite fails 'not type-correct under implicit'. Same intrinsic Mathlib seam as dashboard/definitions/HomologicalComplex.cycles.json (verdict difficult): Mathlib has no iso `K.cycles i ≅ (K.sc i).cycles` other than the defeq.",
+  "note": "Flag removed. The only flag-dependent step was `rw [LinearMap.codRestrict_apply]` on `S.moduleCatToCycles w`; it is now a rewrite with the NEW API lemma `moduleCatToCycles_coe` (same module), so `LinearMap.codRestrict` has left this row's needs (65 -> 15 constants, .lake/port-seams.json). RELOCATED, not reduced: the row still fails at .implicit on Mathlib-only constants, at the baseline `set z : S.cycles := reduceCycle A n x hx` (seamcheck err: LET `↑(groupHomology.cycles A n) ≠ ↑S.cycles`, i.e. `HomologicalComplex.cycles` vs `(K.sc n).cycles`) and the baseline `change S.homologyπ.hom z = 0 ↔ _` (`groupHomology.π A n = (inhomogeneousChains A).homologyπ n` to `(K.sc n).homologyπ`); the `S.f` vs `d (prev n) n` match (`HomologicalComplex.shortComplexFunctor`) is the same Mathlib `sc` crossing. `rw [groupHomology.π, HomologicalComplex.homologyπ]` succeeds but leaves the `ModuleCat.Hom.hom` type arguments at `cycles A n`/`groupHomology A n`, so the next rewrite fails 'not type-correct under implicit'. Same intrinsic Mathlib seam as dashboard/definitions/HomologicalComplex.cycles.json (verdict difficult): Mathlib has no iso `K.cycles i ≅ (K.sc i).cycles` other than the defeq.",
   "task": "port-debt-foundations-tatenegmodel-1",
   "date": "2026-10-06"
  },

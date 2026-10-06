@@ -115,7 +115,10 @@ notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 5, "erw": 2, "change": 8, "respectTransparency": 5, "heartbeats_or_recdepth": 0}.
 
   Done 2026-10-06 (port-debt-foundations-tatenegmodel-1). Counts before -> after (CFT/Foundations/TateNegModel.lean):
-  set_option_core 5 -> 1, respectTransparency 5 -> 1, erw 2 -> 0, change (tactics) 8 -> 6, heartbeats 0 -> 0.
+  set_option_core 5 -> 1 lines, respectTransparency 5 -> 1 lines, erw 2 -> 0, change (tactics) 8 -> 6, heartbeats 0 -> 0.
+  Of the 4 flag lines removed, 2 are genuine reductions (#1 reduce_apply, #5 tateNegClass_map: rows pass .implicit) and
+  2 are RELOCATED to `upstream` annotations (#2 dualityCoinvMap_injective, #4 reduceCycle_π_eq_zero_iff_boundary: rows
+  still fail .implicit on Mathlib-only constants). #3 keeps its flag (declared, upstream).
   sigdiff vs port/cft rule 5 OK (only additions); GATE PASS (hidden ours 0, declared ours 0).
 
   Per-site outcome:
@@ -128,12 +131,23 @@ notes: |
     Row passes .implicit.
   - #2 dualityCoinvMap_injective (flag): REMOVED (same: inner `rfl` deleted). RELOCATED: row still fails on
     Function.Injective only (NOT-A-PI convention); annotation `CFT.Foundations.TateNegModel::upstream::dualityCoinvMap_injective`.
-  - #4 reduceCycle_π_eq_zero_iff_boundary (flag): REMOVED. The flag was needed only by
-    `rw [LinearMap.codRestrict_apply]` on `S.moduleCatToCycles w`; replaced by direct `exact`/`rw [hval]`.
-    The `change S.homologyπ.hom z = 0 ↔ _` stays (baseline): `rw [groupHomology.π, HomologicalComplex.homologyπ]`
-    succeeds but leaves ModuleCat.Hom.hom's type args at `cycles A n`/`groupHomology A n`, so the next rw fails
-    "not type-correct under implicit" — intrinsic Mathlib seam, cite dashboard/definitions/HomologicalComplex.cycles.json
-    (difficult). RELOCATED; annotation `CFT.Foundations.TateNegModel::upstream::reduceCycle_π_eq_zero_iff_boundary`.
+  - #4 reduceCycle_π_eq_zero_iff_boundary (flag): REMOVED, RELOCATED. The flag was needed only by
+    `rw [LinearMap.codRestrict_apply]` on `S.moduleCatToCycles w`. Round 1 replaced it by a default-transparency
+    `exact`/`rw [hval]` (reviewer: absorber, LinearMap.codRestrict in the row's needs). Round 2: NEW term-mode API lemma
+    `moduleCatToCycles_coe : (S.moduleCatToCycles x : S.X₂) = S.f.hom x := LinearMap.codRestrict_apply _ _ x`;
+    mp rewrites with it (`rw [moduleCatToCycles_coe] at hcod`), mpr uses it as a term (`Subtype.ext ((moduleCatToCycles_coe
+    S w).trans (hw.trans hval.symm))`) because after `Subtype.ext` the goal's coercion did not match the lemma's pattern for
+    `rw`. seamcheck: LinearMap.codRestrict / moduleCatToCycles have left the row's needs (65 -> 15 constants). The row still
+    fails .implicit on Mathlib-only constants at the baseline `set z : S.cycles := reduceCycle …` (LET
+    `↑(groupHomology.cycles A n) ≠ ↑S.cycles`) and the baseline `change S.homologyπ.hom z = 0 ↔ _`; the `S.f` vs
+    `d (prev n) n` match (shortComplexFunctor) is the same `sc` crossing and was already present in the flagged original.
+    `rw [groupHomology.π, HomologicalComplex.homologyπ]` succeeds but leaves ModuleCat.Hom.hom's type args at
+    `cycles A n`/`groupHomology A n`, so the next rw fails "not type-correct under implicit" — intrinsic Mathlib seam,
+    cite dashboard/definitions/HomologicalComplex.cycles.json (difficult). Annotation
+    `CFT.Foundations.TateNegModel::upstream::reduceCycle_π_eq_zero_iff_boundary` (note updated). The new lemma itself
+    fails .implicit inside Mathlib's `abbrev moduleCatToCycles` (its `moduleCat_zero_apply` argument vs `LinearMap.ker`
+    membership; needs LinearMap.ker, Set.singleton, needs_ours []): annotation
+    `CFT.Foundations.TateNegModel::upstream::moduleCatToCycles_coe`.
   - #5 tateNegClass_map (flag + 2 change): REMOVED with both changes. NEW `tateCohomologyIsoGroupHomology_inv_comp_map`
     (term-mode: `(isoGroupHomology m n hmn).inv.naturality φ).symm`, stated on the wrapper's objects
     `groupHomology A n`/`tateCohomology A m`), then a single rw chain
@@ -166,3 +180,7 @@ notes: |
   - Watch for: when the seam is in an out-of-scope lemma's STATEMENT (objects agreeing only through Mathlib
     `HomologicalComplex.unop`/`mapHomologicalComplex`), no consumer-side rw survives; record upstream and point at
     the defining module rather than burning the budget (inhomogeneousChains_d_dualHomChainsXEquiv).
+  - Next time a flag only supports `rw [LinearMap.codRestrict_apply]` (or any lemma behind a Mathlib `abbrev`), do not
+    delete the rewrite and let `exact` unify — the reviewer rejects that as an absorber; name the crossing with a
+    term-mode lemma at the abbrev's spelling (`moduleCatToCycles_coe := LinearMap.codRestrict_apply _ _ x`) and check
+    the constant left the row's `needs` in .lake/port-seams.json.

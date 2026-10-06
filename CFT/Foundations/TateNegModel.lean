@@ -1144,6 +1144,13 @@ lemma reduce_surjective (A : Rep k G) (n : ℕ) :
     simp_rw [hval]
     exact Finsupp.univ_sum_single w
 
+/-- The underlying element of `S.moduleCatToCycles x` is `S.f x`.  Mathlib's
+`moduleCatToCycles` is an `abbrev` for a `LinearMap.codRestrict`; this names the
+crossing so consumers rewrite instead of unfolding `LinearMap.codRestrict`. -/
+lemma moduleCatToCycles_coe {R : Type*} [Ring R] (S : ShortComplex (ModuleCat R))
+    (x : S.X₁) : (S.moduleCatToCycles x : S.X₂) = S.f.hom x :=
+  LinearMap.codRestrict_apply _ _ x
+
 /-- **Kernel of the homology projection on `reduceCycle` is the inhomogeneous
 boundary** (blueprint.tex `foundations:tate-def`, Def. 1.11).  The homology class
 of `reduceCycle A n x hx` vanishes precisely when its underlying chain
@@ -1191,11 +1198,11 @@ lemma reduceCycle_π_eq_zero_iff_boundary (A : Rep k G) (n : ℕ)
   · intro hc
     obtain ⟨w, hw⟩ := hc
     refine ⟨w, ?_⟩
-    exact (congrArg Subtype.val hw).trans hval
+    have hcod := congrArg Subtype.val hw
+    rw [moduleCatToCycles_coe] at hcod
+    exact hcod.trans hval
   · rintro ⟨w, hw⟩
-    refine ⟨w, Subtype.ext ?_⟩
-    rw [hval]
-    exact hw
+    exact ⟨w, Subtype.ext ((moduleCatToCycles_coe S w).trans (hw.trans hval.symm))⟩
 
 /-- **Homology-boundary bridge for the negative Tate class** (blueprint.tex
 `foundations:tate-def`, Def. 1.11).  The homology class of the cycle `reduceCycle`

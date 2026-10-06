@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-finitereciprocity-l52-1
 title: "Port 1 FiniteReciprocity module(s), import level 52, slab 18: NaturalityGroupIsoTnZeroDual"
-status: open
+status: complete
 priority: high
 depends_on: [port-finitereciprocity-l51-1]
 summary: "Port 1 module(s) of CFT.FiniteReciprocity from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,25 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10-06 (worker, worktree_000507): CFT/FiniteReciprocity/NaturalityGroupIsoTnZeroDual.lean ported; full build green,
+  GATE PASS.
+  - Retired names: `Foundations.tateCohomology` -> Mathlib root `tateCohomology` (map row; proof-internal sites only).
+  - File-level `attribute [local instance] Fintype.ofFinite` -> named `noncomputable local instance
+    instFintypeOfFiniteNaturalityGroupIsoTnZeroDual` (NakayamaMap idiom). `omit [DecidableEq G₁] [DecidableEq G₂] in`
+    on zmodQZ_zmodCastCard (unusedSectionVars / unusedDecidableInType warnings); sigdiff passes.
+  - tnZeroDual_naturality_groupIso: the port-source `hL`/`hR` `:= rfl` restatements (which unfold tnZeroDual,
+    charModuleTateZMap, invTop, …) replaced by `rw [ModuleCat.hom_comp, …, charModuleTateZMap_hom_apply,
+    tnZeroDual_hom_apply, tnZeroDual_hom_apply]`; new rfl-API lemma `charModuleTateZMap_hom_apply` in
+    CFT/FiniteReciprocity/NaturalityGroupIso.lean (verdict dashboard/definitions/CFT.FiniteReciprocity.charModuleTateZMap.json).
+    The row stays NOT CAPTURED (.default recording hits heartbeats; the residual is the `2 - 0 ≡ 2` / `0 + (2 - 0)` degree
+    bookkeeping baked into `tnZeroDual_hom_apply`'s statement), but the ours-blocked check is OK: no CFT definition is
+    load-bearing; no marker, no annotation. Proof is 39 lines (under the 40-line threshold).
+  Lessons:
+  - Next time a port-source proof restates a definition's value with `have h : … := rfl`, look for the existing rfl-API
+    lemma (`tnZeroDual_hom_apply`) and add the missing one in the defining module (`charModuleTateZMap_hom_apply`), then
+    `rw` with them: the gate charged nothing afterwards.
+  - Next time a row is NOT CAPTURED with a long unminimised `needs_ours`, run seamcheck with the gate's
+    `--uncaptured-ours-check-units 1000000 --hb-recheck-units 40000000 --cache none` (12 s on this module) before
+    spending any definition budget: `blockours OK` means no ours definition is load-bearing.
+

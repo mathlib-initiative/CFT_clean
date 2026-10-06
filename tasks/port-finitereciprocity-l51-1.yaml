@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-finitereciprocity-l51-1
 title: "Port 1 FiniteReciprocity module(s), import level 51, slab 18: InvTopGroupIso"
-status: open
+status: complete
 priority: high
 depends_on: [port-finitereciprocity-l46-1, port-tatenakayama-l50-1]
 summary: "Port 1 module(s) of CFT.FiniteReciprocity from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
@@ -26,6 +26,18 @@ description: |
   5. Full `lake build` (several 600 s calls until `Build completed successfully`), then `bash scripts/port-gate.sh` — it must print GATE PASS.
   6. Commit everything (uncommitted work is discarded). Set `status: complete` only when every module above is present, green and gate-clean;
      otherwise leave `open` and write `notes:` (what is done, what blocks, exact errors).
+
+  ## Note from port-debt-finitereciprocity-invtop-1 (2026-10-06): `invTop`'s body changed
+  `CFT.FiniteReciprocity.invTop` (CFT/FiniteReciprocity/NakayamaMap.lean; statement unchanged) is now
+  `((tateCohomologyResTopIso C 2).symm.toLinearEquiv.toAddEquiv.trans (inv C c hC hγ ⊤)).trans
+  (ZMod.ringEquivCongr (Nat.card_congr Subgroup.topEquiv.toEquiv)).toAddEquiv` — no longer `hcard ▸ AddEquiv.refl _`.
+  Its rfl-API lemma is `invTop_apply_ringEquivCongr : invTop C c hC hγ W = ZMod.ringEquivCongr _ (inv C c hC hγ ⊤
+  ((tateCohomologyResTopIso C 2).inv.hom W))`. So port-source's `invTop_apply` proof in InvTopGroupIso.lean
+  (`simp only [invTop, AddEquiv.trans_apply]; rw [castTop_eq_zmodCastCard]; rfl`) no longer works. Keep port-source's
+  statement of `invTop_apply` and prove it as `rw [invTop_apply_ringEquivCongr]` followed by the agreement of
+  `ZMod.ringEquivCongr h` and `(zmodCastCard (Subgroup.topEquiv (G := G))).hom` on `ZMod (Nat.card ⊤)`: both are ring
+  maps, so `obtain ⟨k, rfl⟩ := ZMod.intCast_surjective z; rw [map_intCast, zmodCastCard_intCast]` (or state it as a
+  small lemma first). `castTop_eq_zmodCastCard` / `castTop_intCast` (statements kept) are no longer on that proof path.
 
   ## The standard (PORT_STANDARD.md; binding)
   1. No file-level `set_option` (core or linter) and no file-level `attribute [-instance]`/`[local instance]` in any file you touch.
@@ -55,3 +67,30 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10-06 (worker, worktree_000505): CFT/FiniteReciprocity/InvTopGroupIso.lean ported; full build green, GATE PASS.
+  - Retired names: `Foundations.tateCohomology` -> Mathlib root `tateCohomology` (map row, 3 statement sites).
+  - File-level `attribute [local instance] Fintype.ofFinite` replaced by a named `noncomputable local instance
+    instFintypeOfFiniteInvTopGroupIso` (NakayamaMap idiom). `omit` on tateCohomologyResTopIso_naturality
+    ([DecidableEq G₁] [DecidableEq G₂]) and castTop_eq_zmodCastCard ([Finite G] [DecidableEq G]) — undeclared binders
+    the unusedSectionVars linter flagged; sigdiff passes. Dropped unused simp arg `Functor.mapIso_hom`.
+  - Tagged `@[implicit_reducible]` in CFT/TateNakayama/SplittingModuleGroupIso.lean (all transparent wrappers):
+    splittingCocycleRelabel (`(mapCocycles₂ e.toMonoidHom φ.inv).hom c₂`; clears invTop_naturality_groupIso),
+    resTopSwapIso (`Iso.refl _`), resTopRelabel (iso composite). Verdicts under dashboard/definitions/.
+  - invTop_apply (after merging port/cft, where port-debt-finitereciprocity-invtop-1 rewrote invTop's body): proved as
+    `rw [invTop_apply_ringEquivCongr]`, generalize, `ZMod.intCast_surjective`, `rw [map_intCast, zmodCastCard_intCast]`
+    — no unfolding of invTop. castTop_eq_zmodCastCard / castTop_intCast kept (port-source statements), off that path.
+  - Declared: tateCohomologyResTopIso_naturality, annotation
+    `CFT.FiniteReciprocity.InvTopGroupIso::backward.isDefEq.respectTransparency=false::tateCohomologyResTopIso_naturality`
+    (needs CFT.Foundations.resTopCompIso, existing api-lemma verdict; the `_trans` composite iso is ill-typed at .implicit).
+  Lessons:
+  - Next time a theorem's needs list several of our iso wrappers plus Mathlib constants, run
+    `seamcheck --assume <defs>` before tagging: here the what-if left needs unchanged (the minimiser still listed them),
+    but the real tag + rebuild removed them — trust the rebuilt run, not the what-if, for wrappers used inside `rfl`.
+  - Next time a proof `unfold`s a CFT def that has an api-lemma (equation-lemma) verdict, switch to `rw [Def]`: `unfold`
+    left `CFT.Foundations.tateCohomologyResTopIso` load-bearing, `rw` cleared it (seamcheck before/after).
+  - Watch for `CFT.Foundations.tateCohomologyIsoOfCompatiblePair_trans`: its coefficient iso
+    `Iso.refl _ ≪≫ (Rep.resFunctor e₁).mapIso φ₂ ≪≫ φ₁` is ill-typed at .implicit, so every consumer goal after
+    `rw [← _trans]` blocks simp (no `Iso.trans_hom` rewriting) and needs a declared seam; an implicit-type-correct
+    restatement there would clear its consumers.
+

@@ -80,6 +80,9 @@ variable (C₁ : Rep ℤ G₁) (φ : C₁ ≅ Rep.res e.toMonoidHom C₂)
 `groupCohomology.mapCocycles₂` along `e.toMonoidHom` and `φ.inv`
 (cf. `ReciprocityInflGamma.reciprocityCocycleLayer`). -/
 -- blueprint.tex tn:splitting-module (relabel of the representing cocycle)
+-- Transparent wrapper (`mapCocycles₂ e.toMonoidHom φ.inv` applied to `c₂`): consumers state
+-- hypotheses on either spelling (`invTop_naturality_groupIso`).
+@[implicit_reducible]
 noncomputable def splittingCocycleRelabel : cocycles₂ C₁ :=
   (groupCohomology.mapCocycles₂ e.toMonoidHom φ.inv).hom c₂
 
@@ -437,6 +440,8 @@ relabelling by `splittingTopEquiv e` gives the same representation as first
 relabelling `A₂` along `e` and then restricting to `⊤`.  The underlying linear
 map is the identity on `A₂.V`. -/
 -- blueprint.tex tn:splitting-module (`⊤`-restriction commutes with `e`-relabel)
+-- Transparent wrapper: `Iso.refl` between two definitionally equal restrictions.
+@[implicit_reducible]
 noncomputable def resTopSwapIso (A : Rep ℤ G₂) :
     Rep.res (splittingTopEquiv e).toMonoidHom (Rep.res (⊤ : Subgroup G₂).subtype A)
       ≅ Rep.res (⊤ : Subgroup G₁).subtype (Rep.res e.toMonoidHom A) :=
@@ -460,6 +465,8 @@ omit [Finite G₁] [DecidableEq G₁] [Finite G₂] [DecidableEq G₂] in
 A₁`, produce the `⊤`-restricted relabel iso `Rep.res (splittingTopEquiv e)
 (Rep.res ⊤.subtype A₂) ≅ Rep.res ⊤.subtype A₁`. -/
 -- blueprint.tex tn:splitting-module (`⊤`-restricted relabel iso)
+-- Transparent wrapper: the iso composite `resTopSwapIso e A₂ ≪≫ (resFunctor ⊤.subtype).mapIso ψ`.
+@[implicit_reducible]
 noncomputable def resTopRelabel (ψ : Rep.res e.toMonoidHom A₂ ≅ A₁) :
     Rep.res (splittingTopEquiv e).toMonoidHom (Rep.res (⊤ : Subgroup G₂).subtype A₂)
       ≅ Rep.res (⊤ : Subgroup G₁).subtype A₁ :=

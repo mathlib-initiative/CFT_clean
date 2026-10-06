@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TateNakayama.splittingCocycleRelabel",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/TateNakayama/SplittingModuleGroupIso.lean; rebuilt dependents (SplitDeltaSqGroupIso, InvGroupIso, InvTopGroupIso) green, no new warnings",
+   "outcome": "seam removed from CFT.FiniteReciprocity.invTop_naturality_groupIso (whose hypothesis is stated on the unfolded `(mapCocycles₂ e.toMonoidHom φ.inv).hom c₂` spelling)",
+   "evidence": "seamcheck CFT.FiniteReciprocity.InvTopGroupIso (.lake/seams.json): before, hidden needs_ours [CFT.TateNakayama.splittingCocycleRelabel] for invTop_naturality_groupIso; after the tag the theorem passes the .implicit check"
+  }
+ ],
+ "reason": "Transparent wrapper: `(groupCohomology.mapCocycles₂ e.toMonoidHom φ.inv).hom c₂`, nothing else.",
+ "task": "port-finitereciprocity-l51-1",
+ "date": "2026-10-06"
+}

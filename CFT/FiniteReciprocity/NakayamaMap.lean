@@ -419,7 +419,7 @@ noncomputable def rho (hC : IsClassModule C)
 post-composing `rho` with the norm-quotient description
 `tateCohomologyIsoNormQuotient C`. -/
 -- blueprint.tex thm:finrec-nakayama-map (ρ_G : Gᵃᵇ ≅ Cᴳ/N_G C)
-noncomputable def rhoNormQuot (hC : IsClassModule C)
+@[implicit_reducible] noncomputable def rhoNormQuot (hC : IsClassModule C)
     (hγ : IsFundamentalClass C (tateClassOfCocycle C c)) :
     ModuleCat.of ℤ (Additive (Abelianization G)) ≅ cokernel (tateH0Norm C) :=
   rho C c hC hγ ≪≫ tateCohomologyIsoNormQuotient C
@@ -439,7 +439,7 @@ noncomputable def deltaIso :
 Underlying map is `TensorProduct.rid`; the `Rep`-morphism packaging (same
 `Module ℤ` diamond as `trivRightPairingRes`) is deferred. -/
 -- blueprint.tex thm:finrec-nakayama-map (trivial pairing `ℤ × C → C`)
-noncomputable def trivPairing : C ⊗ (Zrep (G := G)) ⟶ C :=
+@[implicit_reducible] noncomputable def trivPairing : C ⊗ (Zrep (G := G)) ⟶ C :=
   -- `Zrep = 𝟙_ (Rep ℤ G)`, so the trivial pairing `x ⊗ m ↦ m • x` is the right
   -- unitor (underlying `TensorProduct.rid`); cf. `trivRightPairingRes`.
   (ρ_ C).hom

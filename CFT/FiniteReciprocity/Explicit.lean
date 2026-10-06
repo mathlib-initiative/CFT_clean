@@ -119,7 +119,7 @@ group homomorphism on `Gᵃᵇ`; proofs of its *properties* (the diagram chase
 `δ₁ : Ĥ⁻²(G,ℤ) → Ĥ⁻¹(G,I_G)`.  Thin specialisation of
 `TateCohomology.δ` to `CFT.TateNakayama.splittingSes1_shortExact`. -/
 -- blueprint.tex thm:finrec-explicit / rem:finrec-explicit-lean (δ₁ of (S1))
-noncomputable def deltaOne :
+@[implicit_reducible] noncomputable def deltaOne :
     tateCohomology (Rep.trivial ℤ G ℤ) (-2) ⟶
       tateCohomology (CFT.TateNakayama.splitAugIdeal (G := G)) (-1) :=
   TateCohomology.δ (CFT.TateNakayama.splittingSes1_shortExact (G := G)) (-2)
@@ -129,7 +129,7 @@ noncomputable def deltaOne :
 `δ₂ : Ĥ⁻¹(G,I_G) → Ĥ⁰(G,C)`.  Thin specialisation of
 `TateCohomology.δ` to `CFT.TateNakayama.splittingSes2_shortExact`. -/
 -- blueprint.tex thm:finrec-explicit / rem:finrec-explicit-lean (δ₂ of (S4))
-noncomputable def deltaTwo :
+@[implicit_reducible] noncomputable def deltaTwo :
     tateCohomology (CFT.TateNakayama.splitAugIdeal (G := G)) (-1) ⟶
       tateCohomology C 0 :=
   TateCohomology.δ (CFT.TateNakayama.splittingSes2_shortExact C c) (-1)
@@ -139,7 +139,7 @@ noncomputable def deltaTwo :
 map `ν` of `rem:finrec-explicit-lean`, prior to identifying the source
 `Ĥ⁻²(G,ℤ)` with `Gᵃᵇ`. -/
 -- blueprint.tex thm:finrec-explicit / rem:finrec-explicit-lean (ν = δ₂∘δ₁)
-noncomputable def nuTate :
+@[implicit_reducible] noncomputable def nuTate :
     tateCohomology (Rep.trivial ℤ G ℤ) (-2) ⟶
       tateCohomology C 0 :=
   deltaOne (G := G) ≫ deltaTwo C c
@@ -175,7 +175,7 @@ Mathlib low-degree-homology convention artifact and is absorbed here, at the
 finrec reciprocity identification, without altering the faithful Foundations
 statement of `foundations:H-2-ab`. -/
 -- blueprint.tex thm:finrec-explicit / rem:finrec-explicit-lean (reciprocity id Ĥ⁻²≅Gᵃᵇ)
-noncomputable def recipAbelianizationIso :
+@[implicit_reducible] noncomputable def recipAbelianizationIso :
     tateCohomology (Rep.trivial ℤ G ℤ) (-2) ≅
       ModuleCat.of ℤ (Additive (Abelianization G)) :=
   CFT.Foundations.tateHNegTwoIsoAbelianization G ≪≫
@@ -191,7 +191,7 @@ see its docstring for why the inversion is the faithful convention).  As a
 composite of Tate connecting homomorphisms it is automatically a `ℤ`-linear
 (hence group) homomorphism on `Gᵃᵇ`. -/
 -- blueprint.tex thm:finrec-explicit / rem:finrec-explicit-lean (ν on Gᵃᵇ)
-noncomputable def nu :
+@[implicit_reducible] noncomputable def nu :
     ModuleCat.of ℤ (Additive (Abelianization G)) ⟶
       tateCohomology C 0 :=
   (recipAbelianizationIso (G := G)).inv ≫ nuTate C c
@@ -278,7 +278,7 @@ constructor interface by routing the membership through the general-`A` lemma
 exposes it under the deliverable name used by the δ₂ formula `deltaTwo_columnSum`
 (`finrec-3-3-2-1-2-2`). -/
 -- blueprint.tex thm:finrec-explicit / rem:finrec-explicit-lean ([σ − 1] ∈ Ĥ⁻¹(G,I_G))
-noncomputable def augNegOneClass (σ : G) :
+@[implicit_reducible] noncomputable def augNegOneClass (σ : G) :
     tateCohomology (CFT.TateNakayama.splitAugIdeal (G := G)) (-1) :=
   augEltCoinvKer σ
 
@@ -331,7 +331,6 @@ omit [Finite G] [DecidableEq G] in
 @[simp] lemma singleOneCycle_coe (σ : G) :
     (singleOneCycle (G := G) σ).1 = Finsupp.single σ (1 : ℤ) := rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 omit [DecidableEq G] in
 /-- **Concrete `-2 → -1` seam bottom value on `z_σ` (`finrec-3-3-2-1-1-3`).**
 The Foundations seam bottom map `negTwoSeamBottomMap` of (S1) evaluated on the
@@ -726,14 +725,14 @@ of the two base sequences already available:
 `- ⊗ ℚ/ℤ` of the augmentation sequence `splittingSes1`.  Its `X₃ = ℤ ⊗ ℚ/ℤ`
 is identified with `ℚ/ℤ = QZMod` by the left unitor `sTwo_X₃_iso`. -/
 -- blueprint.tex thm:finrec-explicit (S2): 0 → I_G⊗ℚ/ℤ → ℤ[G]⊗ℚ/ℤ → ℚ/ℤ → 0
-noncomputable def sTwo : ShortComplex (Rep ℤ G) :=
+@[implicit_reducible] noncomputable def sTwo : ShortComplex (Rep ℤ G) :=
   (CFT.TateNakayama.splittingSes1 (G := G)).map
     (tensorRight (CFT.Foundations.QZMod (G := G)))
 
 /-- The left-unitor identification `(S2).X₃ = ℤ ⊗ ℚ/ℤ ≅ ℚ/ℤ`, so the intended
 `X₃` of (S2) reads `QZMod`.  (`(splittingSes1).X₃ = Rep.trivial ℤ G ℤ = 𝟙_`.) -/
 -- blueprint.tex thm:finrec-explicit (S2): ℤ⊗ℚ/ℤ ≅ ℚ/ℤ
-noncomputable def sTwo_X₃_iso :
+@[implicit_reducible] noncomputable def sTwo_X₃_iso :
     (sTwo (G := G)).X₃ ≅ CFT.Foundations.QZMod (G := G) :=
   λ_ (CFT.Foundations.QZMod (G := G))
 
@@ -741,13 +740,13 @@ noncomputable def sTwo_X₃_iso :
 of the divisibility sequence `qSES` `0 → ℤ → ℚ → ℚ/ℤ → 0`.  Its `X₁ = I_G ⊗ ℤ`
 is identified with `I_G` by the right unitor `sThree_X₁_iso`. -/
 -- blueprint.tex thm:finrec-explicit (S3): 0 → I_G → I_G⊗ℚ → I_G⊗ℚ/ℤ → 0
-noncomputable def sThree : ShortComplex (Rep ℤ G) :=
+@[implicit_reducible] noncomputable def sThree : ShortComplex (Rep ℤ G) :=
   (CFT.Foundations.qSES G).map (tensorLeft (CFT.TateNakayama.splitAugIdeal (G := G)))
 
 /-- The right-unitor identification `(S3).X₁ = I_G ⊗ ℤ ≅ I_G`, so the intended
 `X₁` of (S3) reads `I_G = splitAugIdeal`.  (`(qSES).X₁ = Rep.trivial ℤ G ℤ = 𝟙_`.) -/
 -- blueprint.tex thm:finrec-explicit (S3): I_G⊗ℤ ≅ I_G
-noncomputable def sThree_X₁_iso :
+@[implicit_reducible] noncomputable def sThree_X₁_iso :
     (sThree (G := G)).X₁ ≅ CFT.TateNakayama.splitAugIdeal (G := G) :=
   ρ_ (CFT.TateNakayama.splitAugIdeal (G := G))
 
@@ -951,7 +950,7 @@ in Tate degree `-1`, `δ₃ : Ĥ⁻¹(G, ℚ/ℤ) → Ĥ⁰(G, I_G⊗ℚ/ℤ)`. 
 pre-composed with the `tateCohomologyFunctor (-1)`-image of the left-unitor iso
 `sTwo_X₃_iso : ℤ⊗ℚ/ℤ ≅ ℚ/ℤ`, so the source reads `Ĥ⁻¹(G, ℚ/ℤ)`. -/
 -- blueprint.tex thm:finrec-explicit (δ₃ of (S2), Tate degree -1)
-noncomputable def deltaThree :
+@[implicit_reducible] noncomputable def deltaThree :
     tateCohomology (CFT.Foundations.QZMod (G := G)) (-1) ⟶
       tateCohomology (sTwo (G := G)).X₁ 0 :=
   (tateCohomologyFunctor (-1)).map (sTwo_X₃_iso (G := G)).inv ≫
@@ -964,7 +963,7 @@ post-composed with the `tateCohomologyFunctor 1`-image of the right-unitor iso
 `sThree_X₁_iso : I_G⊗ℤ ≅ I_G`, so the target reads `Ĥ¹(G, I_G)` (Tate degree
 `1 = ` ordinary `H¹`). -/
 -- blueprint.tex thm:finrec-explicit (δ₄ of (S3), Tate degree 0)
-noncomputable def deltaFour :
+@[implicit_reducible] noncomputable def deltaFour :
     tateCohomology (sThree (G := G)).X₃ 0 ⟶
       tateCohomology (CFT.TateNakayama.splitAugIdeal (G := G)) 1 :=
   TateCohomology.δ (sThree_shortExact (G := G)) 0 ≫
@@ -978,7 +977,7 @@ positive-degree Tate→ordinary comparison
 `tateCohomologyIsoGroupCohomology C 2 : Ĥ²(G,C) ≅ H²(G,C)`, so the target reads
 the ordinary `groupCohomology C 2`. -/
 -- blueprint.tex thm:finrec-explicit (δ₅ of (S4), Tate degree 1)
-noncomputable def deltaFive :
+@[implicit_reducible] noncomputable def deltaFive :
     tateCohomology (CFT.TateNakayama.splitAugIdeal (G := G)) 1 ⟶
       groupCohomology C 2 :=
   TateCohomology.δ (CFT.TateNakayama.splittingSes2_shortExact C c) 1 ≫
@@ -1141,7 +1140,6 @@ noncomputable def deltaFourX (a : ℚ) (n : ℤ) : G → (sThree (G := G)).X₁.
     (CFT.TateNakayama.splitAugIdeal (G := G)).hV2 (CFT.Foundations.qSES G).X₁.hV2
     (CFT.TateNakayama.augElt ρ) (-n : ℤ)
 
-set_option backward.isDefEq.respectTransparency.types false in
 omit [DecidableEq G] in
 /-- **`hy`: `g ∘ y = z`** (`thm:finrec-explicit`).  The map `g = (S3).g = I_G ◁ (ℚ ↠ ℚ/ℤ)`
 sends the ℚ-lift `y = deltaFourY a = Σ_τ (τ−1) ⊗ a` to `z = deltaFourZ a = Σ_τ (τ−1) ⊗ ā`,
@@ -1170,7 +1168,6 @@ theorem deltaFourY_maps_to_deltaFourZ (a : ℚ) :
   rw [Rep.hom_whiskerLeft, Representation.IntertwiningMap.lTensor_apply]
   rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 omit [DecidableEq G] in
 /-- **`hx`: `f ∘ x = ∂⁰ y`** (`thm:finrec-explicit`), the coboundary computation in
 `I_G ⊗ ℚ`.  With `y = deltaFourY a = W ⊗ a` (`W = Σ_τ (τ−1)`), `d₀₁ y (ρ) = ρ·y − y`,
@@ -1544,7 +1541,6 @@ theorem sTwo_g_deltaThreeLift (a : ℚ) :
   rw [CFT.TateNakayama.splittingAug_hom_apply, MonoidAlgebra.coeff_single,
     Finsupp.linearCombination_single, smul_eq_mul, mul_one]
 
-set_option backward.isDefEq.respectTransparency.types false in
 omit [DecidableEq G] in
 /-- **`(S2).f` sends `Σ_τ (τ − 1) ⊗ ā` to `N_G (1 ⊗ ā)`.**  This is the core of
 the negative-seam recipe for `δ₃` (`thm:finrec-explicit`).  On the left,
@@ -1674,7 +1670,6 @@ lemma deltaFive_eq :
       TateCohomology.δ (CFT.TateNakayama.splittingSes2_shortExact C c) 1 ≫
         (CFT.Foundations.tateCohomologyIsoGroupCohomology C 2).hom := rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Cochain formula for `δ₅`** (`\label{thm:finrec-explicit}`, blueprint.tex
 §sec:finrec): the connecting map `δ₅` of (S4) `0 → C → C(γ) → I_G → 0` (Tate
 degree `1`) carries the class of the augmentation-ideal `1`-cocycle
@@ -1772,7 +1767,7 @@ right-unitor pairing `I_G ⊗ ℤ → I_G` (`x ⊗ m ↦ m • x`), at bidegree 
 the trailing `eqToHom` absorbs `-1 + 2 = 1`.  This is the cup `α ∪ δχ` appearing
 on the right-hand side of the bottom square (feeding into `δ₅ = deltaFive`). -/
 -- blueprint.tex thm:finrec-explicit (α ∪ δχ, bidegree (-1,2))
-noncomputable def augCup :
+@[implicit_reducible] noncomputable def augCup :
     tateCohomology (CFT.TateNakayama.splitAugIdeal (G := G)) (-1) ⊗
         tateCohomology (CFT.TateNakayama.Zrep (G := G)) 2 ⟶
       tateCohomology (CFT.TateNakayama.splitAugIdeal (G := G)) 1 :=
@@ -1781,7 +1776,6 @@ noncomputable def augCup :
       (ρ_ (CFT.TateNakayama.splitAugIdeal (G := G))).hom (-1) 2 ≫
     eqToHom (by norm_num)
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Bottom square** `δ₂(α) ∪ δχ = δ₅(α ∪ δχ)` (`thm:finrec-explicit`,
 blueprint.tex §sec:finrec), as an equality of `ModuleCat ℤ` morphisms out of
 `Ĥ⁻¹(G, I_G) ⊗ Ĥ²(G,ℤ)`.  The left-hand composite cups `δ₂(α)` (in `Ĥ⁰(G,C)`)
@@ -1839,7 +1833,6 @@ right-unitor iso `sThree_X₁_iso` (the difference between `tateδ sThree 0` and
 `δ₄ = deltaFour`) and the Tate↔group comparison isos hidden in `deltaIso`; the
 sign `−1` is exactly the `(-1)^{|-1|}` produced here. -/
 
-set_option backward.isDefEq.respectTransparency.types false in
 omit [DecidableEq G] in
 /-- **Middle square** of the diagram chase (`finrec-3-2-3`, clause `cup:tate`(iv)
 at `p = -1`).  With the first cup factor fixed in Tate degree `-1` and the second
@@ -1929,7 +1922,6 @@ theorem deltaOne_cup_eq_delta_cup :
 
 
 open CFT.Foundations in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Left-unitor contraction = character value, in coinvariants**
 (`finrec-3-2-5-2-1-1-2-1`, part (b) crux).  For the σ̄ complete-resolution
 cocycle `sigmaBarCocycle σ` (`finrec-3-2-5-2-1-1-1`) and an inhomogeneous
@@ -2607,7 +2599,6 @@ theorem rightColumn_inv_eq (hC : CFT.TateNakayama.IsClassModule C)
   rw [map_zsmul, invTop_tateClass, zsmul_eq_mul, mul_one, hχ]
 
 open CFT.Foundations in
-set_option backward.isDefEq.respectTransparency.types false in
 omit [DecidableEq G] in
 /-- **Bockstein reconciliation** (step 6 of `augCup_eq`, blueprint.tex §sec:finrec).
 `deltaIso χ` is, on representatives, the Tate connecting map `tateδ (qSES) 1` of the
@@ -2647,7 +2638,6 @@ theorem deltaIso_hom_eq_tateδ_qSES
   exact key2
 
 open CFT.Foundations in
-set_option backward.isDefEq.respectTransparency.types false in
 omit [DecidableEq G] in
 /-- **`augCup` = middle-square cup composed with the `sThree_X₁_iso` transport**
 (step 7 of `augCup_eq`, blueprint.tex §sec:finrec).  The Tate cup `augCup` uses the
@@ -2942,7 +2932,6 @@ of `eq:tn-ses2` `0 → C → C(γ) →φ I_G → 0`, read through the representa
 sends the concrete source class `[σ-1] = augNegOneClass σ ∈ Ĥ⁻¹(G,I_G)` to the
 column-sum class `[Σ_τ c(τ,σ)] ∈ Ĥ⁰(G,C) = Cᴳ/N_G C`. -/
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **The norm identity `N_G b_σ = i(Σ_τ c(τ,σ))`** (blueprint.tex §sec:finrec,
 the `∂⁰ b_σ` computation).  The norm `N_G = Σ_{g∈G} ρ_g` of the φ-lift
 `b_σ = bElt C c σ ∈ C(γ)` of `σ-1` equals the inclusion `i(Σ_τ c(τ,σ))` of the

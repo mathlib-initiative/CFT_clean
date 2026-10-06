@@ -52,7 +52,7 @@ variable (C : Rep ℤ G) (c : cocycles₂ C)
 /-- **The reciprocity isomorphism** `ρ⁻¹ : Cᴳ/N_G C ≅ Gᵃᵇ`, the inverse of the
 Nakayama map `ρ_G = rhoNormQuot` of `thm:finrec-nakayama-map`. -/
 -- blueprint.tex def:finrec-rec (reciprocity isomorphism `ρ⁻¹`)
-noncomputable def reciprocityIso (hC : IsClassModule C)
+@[implicit_reducible] noncomputable def reciprocityIso (hC : IsClassModule C)
     (hγ : IsFundamentalClass C (tateClassOfCocycle C c)) :
     cokernel (tateH0Norm C) ≅ ModuleCat.of ℤ (Additive (Abelianization G)) :=
   (rhoNormQuot C c hC hγ).symm
@@ -60,19 +60,20 @@ noncomputable def reciprocityIso (hC : IsClassModule C)
 /-- The canonical projection `π : Cᴳ ↠ Cᴳ/N_G C`, i.e. the cokernel projection
 of the norm map `tateH0Norm C : H₀(G,C) → H⁰(G,C) = Cᴳ`. -/
 -- blueprint.tex def:finrec-rec (canonical projection `π`)
+@[implicit_reducible]
 noncomputable def recProjection : groupCohomology.H0 C ⟶ cokernel (tateH0Norm C) :=
   cokernel.π (tateH0Norm C)
 
 /-- **The reciprocity homomorphism** `rec = rec_G = ρ⁻¹ ∘ π : Cᴳ → Gᵃᵇ`. -/
 -- blueprint.tex def:finrec-rec (`rec_G = ρ⁻¹ ∘ π`)
-noncomputable def rec (hC : IsClassModule C)
+@[implicit_reducible] noncomputable def rec (hC : IsClassModule C)
     (hγ : IsFundamentalClass C (tateClassOfCocycle C c)) :
     groupCohomology.H0 C ⟶ ModuleCat.of ℤ (Additive (Abelianization G)) :=
   recProjection C ≫ (reciprocityIso C c hC hγ).hom
 
 /-- **The norm residue symbol** `(α, G) := rec_G(α)` for `α ∈ Cᴳ`. -/
 -- blueprint.tex def:finrec-rec (norm residue symbol `(α, G)`)
-noncomputable def normResidueSymbol (hC : IsClassModule C)
+@[implicit_reducible] noncomputable def normResidueSymbol (hC : IsClassModule C)
     (hγ : IsFundamentalClass C (tateClassOfCocycle C c))
     (α : groupCohomology.H0 C) : Additive (Abelianization G) :=
   (rec C c hC hγ).hom α
@@ -82,7 +83,7 @@ noncomputable def normResidueSymbol (hC : IsClassModule C)
 /-- The **norm submodule** `N_G C ⊆ Cᴳ`, the image of the norm map
 `tateH0Norm C : H₀(G,C) → H⁰(G,C) = Cᴳ`. -/
 -- blueprint.tex def:finrec-rec (`N_G C`)
-noncomputable def normSubmodule : Submodule ℤ (groupCohomology.H0 C) :=
+@[implicit_reducible] noncomputable def normSubmodule : Submodule ℤ (groupCohomology.H0 C) :=
   LinearMap.range (tateH0Norm C).hom
 
 /-- **`prop:finrec-rec-surj-ker` (surjectivity).** The reciprocity homomorphism

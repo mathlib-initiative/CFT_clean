@@ -2033,14 +2033,6 @@
     "CFT.Foundations.TateConnectingReprNeg"
    ]
   },
-  "CFT.Foundations.TateConnectingReprNegTwo::backward.isDefEq.respectTransparency=false::tateNegTwoSeamBottom_H1π": {
-   "cause": "port-defeq-debt",
-   "reason": "tateNegTwoSeamBottom is the descent of negTwoSeamBottomMap through LinearMap.quotKerEquivOfSurjective along the epi H1π; this lemma re-extracts the computation via 'rw [tateNegTwoSeamBottom, ModuleCat.hom_ofHom]; simp only [... quotKerEquivOfSurjective_symm_apply, liftQ_apply]', which requires the H1 carrier and its quotient presentation to be identified definitionally for the rewrite motive to typecheck. Load-bearing pre-bump, currently a no-op under the file-level flag; the mechanism is entirely local + Mathlib.",
-   "fix": "Cheap retest once the file-level flag goes: the proof is two lines and Mathlib's quotKerEquivOfSurjective simp set has grown since the port — try plain deletion then; if it fails, add a @[simp] descent lemma (tateNegTwoSeamBottom_comp_H1π) at the definition site instead of keeping the flag.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
-  },
   "CFT.Foundations.TateCorGroupIso::maxHeartbeats=400000::tateCohomologyCoindIso_relabel_naturality": {
    "cause": "perf-timeout",
    "reason": "Pre-existing 400000 (not a bump 1600000): the comment names the cost — 'the many cross-shape (up ℤ / (down ℤ).symm) defeq checks in the three-factor transport splice are expensive'. Every set-abbreviation and calc step re-elaborates large homologyMap types across the shape seam, and the file-level respectTransparency false makes each isDefEq check unfold more aggressively. The adjacent 'attribute [local instance 10000] Fintype.ofFinite' (guarding non-defeq Fintype data terms across the splice) marks the same fragility.",
@@ -3545,18 +3537,6 @@
    "depends_on": [
     "CFT.Foundations.Tate",
     "CFT.Foundations.TateGroupHomologyDelta"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.TateConnectingReprNegTwo::backward.isDefEq.respectTransparency=false::tateCohomologyNegOneIsoKerNorm_hom_moduleCatHomologyClass": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateCohomologyNegOneIsoKerNorm_hom_moduleCatHomologyClass` needs it. The seam-bridge development constantly crosses semireducible identifications: (tateComplex A).X (-2) with (inhomogeneousChains A).X 1 via evalNeg (used as bare change/rfl — negTwoCyclesIsoCycles₁_inv_iCycles ends 'rw [← ModuleCat.comp_apply, key]; rfl' at line 602, outside any scoped flag), and chainsMap₁ with its Finsupp.mapRange/lmapDomain unfolding (lines 704-709). The lone lmapDomain site is Rep-carrier chains, not the MonoidAlgebra boundary, so this is generic post-bump drift over the connect-data/low-degree-homology instance paths.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Unwind after Tate and TateConnectingReprNeg: delete line 10 and rebuild; the expected residue is in the unscoped defeq-heavy lemmas (negTwoCyclesIsoCycles₁_inv_iCycles, the hcomp/hnat bridges). Give the evalNeg identification a named eq-lemma/iso in Tate.lean and rewrite with it instead of change before retrying.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.TateConnectingReprNeg"
    ],
    "note": "derived-from-file-level"
   },
@@ -9893,6 +9873,62 @@
   "task": "port-debt-foundations-tateconnectingreprneg-1",
   "date": "2026-10-04",
   "minimised": true
+ },
+ "CFT.Foundations.TateConnectingReprNegTwo::backward.isDefEq.respectTransparency=false::homologyπ_tateCohomologyIsoGroupHomology_negTwo": {
+  "cause": "upstream",
+  "needs": [
+   "TateCohomology.isoGroupHomology",
+   "CochainComplex.ConnectData.homologyIsoNeg",
+   "tateCohomologyFunctor",
+   "HomologicalComplex.homologyFunctor",
+   "groupHomology"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck .lake/seams3.json, task port-debt-foundations-tateconnectingreprnegtwo-1: needs HomologicalComplex.homologyFunctor, tateComplexFunctor, groupHomology, tateCohomologyFunctor, TateCohomology.isoGroupHomology; no CFT constant since `tateCohomologyIsoGroupHomology` is already `@[implicit_reducible]`). Flag-off build tested twice: (a) replacing the `show … from rfl` by `rw [tateCohomologyIsoGroupHomology, Iso.app_hom, TateCohomology.isoGroupHomology, NatIso.ofComponents_hom_app]` fails (`Did not find an occurrence of (NatIso.ofComponents ?app ⋯).hom.app ?X`: Mathlib's `isoGroupHomology` components are typed at `(tateComplex M).homology m`, not at `(tateCohomologyFunctor m).obj M`, and Mathlib itself defines `isoGroupHomology` under `respectTransparency false`); (b) keeping the `show … from rfl` (which does elaborate flag-off) the chase fails at `rw [HomologicalComplex.homologyπ_restrictionHomologyIso_inv_assoc]` because `ConnectData.homologyIsoNeg` builds its `restrictionHomologyIso` with a local `have := hasHomology_of_iso …` instance that is not instance-transparency-defeq to the synthesised one. Upstream: give `TateCohomology.isoGroupHomology` an `_hom_app` simp lemma at the `tateCohomologyFunctor` spelling and build `homologyIsoNeg` without the local instance. The statement itself crosses `tateCohomology A (-2)` vs `(tateComplex A).homology (-2)`.",
+  "task": "port-debt-foundations-tateconnectingreprnegtwo-1",
+  "date": "2026-10-04",
+  "minimised": true
+ },
+ "CFT.Foundations.TateConnectingReprNegTwo::backward.isDefEq.respectTransparency=false::tateδ_negTwo_bridge": {
+  "cause": "upstream",
+  "needs": [
+   "CochainComplex.ConnectData.X",
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.d",
+   "CochainComplex.ConnectData.map",
+   "tateComplexConnectData",
+   "tateComplexFunctor",
+   "tateCohomologyFunctor",
+   "HomologicalComplex.homologyFunctor"
+  ],
+  "note": "Load-bearing set Mathlib-only after this task (seamcheck .lake/seams3.json, task port-debt-foundations-tateconnectingreprnegtwo-1): needs_ours emptied by replacing the closing `simp only [… negTwoSeamBottomMap …]; rfl` with the new rfl API lemma `negTwoSeamBottomMap_apply` and the `rw [hchain₂]; rfl` unfolding of `negTwoSeamDiff` with `rw [hchain₂, negTwoSeamDiff]`. Flag-off build fails at four sites: `key2`'s `rw [Iso.eq_comp_inv]` (`H1π ≫ (tateCohomologyIsoGroupHomology …).inv` lands in `tateCohomology S.X₃ (-2)` while the left side lands in `(tateComplex S.X₃).homology (-2)`), the cochains `x₂`/`x₁` (`failed to synthesize Module k ↑((tateComplex S.X₂).X (-2))`: `LinearMap.toSpanSingleton` on a `(inhomogeneousChains S.X₂).X 1` element at a `(tateComplex S.X₂).X (-2)` target), and the final `rfl`. All are the `ConnectData.X`/`.cochainComplex` object identification (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`; Mathlib's `tateComplex.evalNeg` is `.refl _` with no component lemma). One-degree-lower twin of `CFT.Foundations.TateConnectingReprNeg::backward.isDefEq.respectTransparency=false::tateCohomologyNegOneIso_comp_tateNegSeamBottom` (same upstream cause). Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), or ship `tateComplex.evalNeg` component lemmas.",
+  "task": "port-debt-foundations-tateconnectingreprnegtwo-1",
+  "date": "2026-10-04",
+  "minimised": true
+ },
+ "CFT.Foundations.TateConnectingReprNegTwo::erw::tateδ_negTwo_bridge": {
+  "cause": "upstream",
+  "needs": [
+   "CochainComplex.ConnectData.X",
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.d",
+   "tateComplexFunctor"
+  ],
+  "note": "Four `erw` items on two lines of the δ chase (task port-debt-foundations-tateconnectingreprnegtwo-1): `erw [hL, hR]` in `hx₂` and in `hx₁`. The goal spells each side as `ConcreteCategory.hom (chainsIso _).hom (ModuleCat.Hom.hom (x ≫ φ) 1)` with objects at `(tateComplex _).X n`, while `hL`/`hR` are stated at `φ.hom (x.hom 1)`. The removal could not be confirmed flag-off: with the declaration's flag removed the proof already fails before these lines (the cochains `x₂`/`x₁` do not elaborate: `failed to synthesize Module k ↑((tateComplex S.X₂).X (-2))`), so any `rw`/`exact hL.trans hR.symm` replacement would only ride the flag (TechDebt §10 caveat; §F40) and was not made. Same upstream ConnectData spelling as the declaration's flag entry and as the sibling `CFT.Foundations.TateConnectingReprNeg::erw::tateCohomologyNegOneIso_comp_tateNegSeamBottom`; removable only together with that flag.",
+  "task": "port-debt-foundations-tateconnectingreprnegtwo-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.TateConnectingReprNegTwo::upstream::tateCohomologyNegOneIsoKerNorm_hom_moduleCatHomologyClass": {
+  "cause": "upstream",
+  "needs": [
+   "CochainComplex.ConnectData.X",
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.d",
+   "tateComplexConnectData",
+   "HomologicalComplex.shortComplexFunctor'"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-foundations-tateconnectingreprnegtwo-1): the declaration's `respectTransparency false` flag was removed — the proof now uses the flag-free interface `tateCohomologyNegOneIsoKerNorm_hom_subtype` (TateConnectingReprNeg.lean) instead of three lax `rfl`s, exactly like its sibling `tateCohomologyNegOneIsoKerNorm_moduleCatHomologyClass` — but the `.implicit` re-check still fails on Mathlib-only constants (seamcheck .lake/seams3.json, no CFT constant): the *statement* places `(chainsIso₀ A).inv.hom a : (inhomogeneousChains A).X 0` inside the cycles of `(tateComplex A).sc' (-2) (-1) 0`, whose `X₂` is `(tateComplex A).X (-1)`; the two agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.X`/`.cochainComplex`. Statement-level; a port may not restate it. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex` reducible (or `@[implicit_reducible]`).",
+  "task": "port-debt-foundations-tateconnectingreprnegtwo-1",
+  "date": "2026-10-04"
  },
  "CFT.Foundations.CorestrictionResolution::backward.isDefEq.respectTransparency=false::standardAug_naturality": {
   "cause": "construction",

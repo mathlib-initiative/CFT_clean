@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.negTwoCyclesIsoCycles₁",
+ "verdict": "tagged",
+ "wrapper": "`restrictionCyclesIso.symm ≪≫ cyclesMapIso restrictionLEIso 1 ≪≫ groupHomology.isoCycles₁ A` (CFT/Foundations/TateConnectingReprNegTwo.lean): an `≪≫` composite of three known Mathlib isos",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] negTwoCyclesIsoCycles₁` right after the definition (attribute form, so the `sigdiff` signature text is untouched).",
+   "outcome": "WORKS: the baseline hidden-ours row `negTwoCyclesIsoCycles₁_inv_iCycles` (needs_ours [negTwoCyclesIsoCycles₁], listed in dashboard/seam-baseline.json) now has needs_ours = [] (Mathlib ConnectData/restrictionXIso residual only); module hidden_needs_ours 1 → 0; the baseline entry was removed (shrink-only).",
+   "evidence": "before: .lake/seams2.json (hidden_needs_ours 1); after: .lake/seams3.json (hidden_needs_ours 0); command: python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams3.json CFT.Foundations.TateConnectingReprNegTwo"
+  }
+ ],
+ "reason": "Transparent wrapper (PORT_STANDARD §3 rule 2: an iso composite of known maps, no choice, no data of its own); tagging is the standard's fix at the definition.",
+ "task": "port-debt-foundations-tateconnectingreprnegtwo-1",
+ "date": "2026-10-04"
+}

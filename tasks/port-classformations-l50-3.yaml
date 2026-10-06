@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l50-3
 title: "Port 1 ClassFormations module(s), import level 50, slab 18: TateLESExactA'Unbounded"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l49-3]
 summary: "Port 1 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,17 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10-01 (worker, worktree_000479): ported `CFT/ClassFormations/TateLESExactA'Unbounded.lean`. No retired names; built
+  first time. Cleaned: deprecated `dif_neg`/`dif_pos` -> `dite_eq_right`/`dite_eq_left`; `letI` -> `let` (haveILetI
+  linter); `show` on `(ComplexShape.up ℕ).Rel` -> `rw [ComplexShape.up_Rel]` (removes the `ComplexShape.up` unfolding);
+  the identity-iso transport `e` at the end of `tateδUnbounded_exact_at_A'_pos` replaced by `convert hexactPos using 2`
+  (proof now 39 lines, under the rule-6 threshold). seamcheck: 0 `ours`; 2 hidden upstream/convention-only seams
+  (`_pos`: homologyFunctor/SetLike.coe/ComplexShape before the `up_Rel` fix; `_zero`: Eq.mpr/eqToHom/eqToIso). No
+  definitions tagged, no seams declared, no `erw`, no file-level options, no map entries.
+  Lessons:
+  - Next time an `Exact` proof ends by building `ShortComplex.isoMk (Iso.refl _) (Iso.refl _) (Iso.refl _)` only to swap
+    one map for a propositionally equal one, use `convert h using 2` with the equation in context: it closes by assumption
+    and drops ~10 lines.
+  - Next time seamcheck flags `ComplexShape.up` on a `show a + 1 = b` for `(ComplexShape.up ℕ).Rel a b`, use
+    `rw [ComplexShape.up_Rel]` instead; it is an API lemma, not an unfolding.

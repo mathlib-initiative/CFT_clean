@@ -55,6 +55,7 @@ peeling the `Multiplicative`/`Additive` type-tag wrappers with
 `CharacterModule M = M →+ AddCircle (1 : ℚ)`, since
 `AddCircle (1 : ℚ) = ℚ ⧸ AddSubgroup.zmultiples (1 : ℚ) = QModZ`. -/
 -- blueprint.tex foundations:H-2-ab (Prop. 1.20) / cf:nakayama-tate-profinite (i=1)
+@[implicit_reducible]
 noncomputable def algDualPontryaginEquiv :
     (M →+ QModZ) ≃+ Additive (PontryaginDual (Multiplicative M)) :=
   MulEquiv.toAdditiveRight (characterModulePontryaginDualEquiv M)

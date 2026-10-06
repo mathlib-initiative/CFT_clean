@@ -137,8 +137,8 @@ theorem finiteLayerDualityPairing₁_eq_pontryagin
               (CFT.Foundations.tateCohomologyIsoGroupCohomology
                 (Rep.quotientToInvariants A (U₀ : Subgroup G)) 1).toLinearEquiv.toAddEquiv
             (finiteLayerDegOneTNCharacterModule A fmC U₀
-              (homFixedLayerDegreeOneCoeffTransport A C U₀ htriv x_U))) := by
-    simp only [finiteLayerDegOneTNPontryagin, AddEquiv.trans_apply]
+              (homFixedLayerDegreeOneCoeffTransport A C U₀ htriv x_U))) :=
+    CFT.ClassFormations.finiteLayerDegOneTNPontryagin_apply A fmC U₀ htriv x_U
   -- `algDualPontryaginEquiv M` and `characterModulePontryaginDualAddEquiv M` are the
   -- *same* additive equivalence `MulEquiv.toAdditiveRight (characterModulePontryaginDualEquiv M)`;
   -- their stated types differ only by the defeq `QModZ = AddCircle (1 : ℚ)`, so
@@ -150,14 +150,12 @@ theorem finiteLayerDualityPairing₁_eq_pontryagin
           (characterModulePontryaginDualAddEquiv
             (groupCohomology (Rep.quotientToInvariants A (U₀ : Subgroup G)) 1) X) = X := by
     intro X
-    change (MulEquiv.toAdditiveRight
-            (characterModulePontryaginDualEquiv
-              (groupCohomology (Rep.quotientToInvariants A (U₀ : Subgroup G)) 1))).symm
-          (MulEquiv.toAdditiveRight
-            (characterModulePontryaginDualEquiv
-              (groupCohomology (Rep.quotientToInvariants A (U₀ : Subgroup G)) 1)) X) = X
     exact AddEquiv.symm_apply_apply _ X
   rw [finiteLayerDualityPairing₁_eq_charCoord A C fmC U₀ htriv x_U y_U, hunfold, hcancel]
-  rfl
+  exact (CFT.ClassFormations.charModAddCongr_apply
+    (CFT.Foundations.tateCohomologyIsoGroupCohomology
+      (Rep.quotientToInvariants A (U₀ : Subgroup G)) 1).toLinearEquiv.toAddEquiv
+    (finiteLayerDegOneTNCharacterModule A fmC U₀
+      (homFixedLayerDegreeOneCoeffTransport A C U₀ htriv x_U)) y_U).symm
 
 end CFT.Duality

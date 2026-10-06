@@ -93,10 +93,9 @@ theorem thetaGeTwoCts_apply_layer (A C : Rep ℤ G) [Module.Finite ℤ A]
     thetaGeTwoCts A C fmC hCd i hi hj eTgt hTgtπ x y
       = (((-1 : ℤ) ^ (i * (2 - i)).natAbs) • finiteLayerDualityPairing₂ A C fmC i hi U
           (ModuleCat.Hom.hom (tateProfiniteπ A (2 - i) hj U) (eTgt y)) xU : QModZd) := by
-  rw [thetaGeTwoCts_apply_apply]
-  -- `thetaGeTwo = dualityPairingSwapped` is defeq to `dualityPairing₂`; both sides
-  -- are the same `↥ →+ ↥ →+ ℚ/ℤ` term (`profiniteCupSwapped` followed by `invG`).
-  change (dualityPairing₂ A C fmC hCd i hi (TateDisc.equiv (homRep A C) i x) (eTgt y) : QModZd) = _
-  rw [hxU, dualityPairing₂_reflection A C fmC hCd i hi U xU (eTgt y)]
+  -- `thetaGeTwo = dualityPairing₂` is the rfl API lemma `thetaGeTwo_eq_dualityPairing₂`
+  -- (verdict `dashboard/definitions/CFT.Duality.dualityPairing₂.json`).
+  rw [thetaGeTwoCts_apply_apply, thetaGeTwo_eq_dualityPairing₂, QModZd.ofHom_apply, hxU,
+    dualityPairing₂_reflection A C fmC hCd i hi U xU (eTgt y)]
 
 end CFT.Duality

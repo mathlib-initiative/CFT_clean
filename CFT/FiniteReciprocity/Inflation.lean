@@ -91,6 +91,7 @@ lemma mem_invariants_of_mem_quotientToInvariants
     Representation.ofQuotient_coe_apply, Representation.subrepresentation_apply,
     LinearMap.coe_restrict_apply] using h
 
+omit [H₀.Normal] in
 /-- A `Γ`-invariant of `B` is in particular `Δ`-invariant (`H ≤ G`). -/
 lemma mem_invariants_comp_of_mem_invariants (x : B₀.ρ.invariants) :
     (x.1 : B₀) ∈ Representation.invariants (B₀.ρ.comp H₀.subtype) := fun s => x.2 s.1
@@ -198,8 +199,8 @@ on `↑C` (cf. `HerbrandG.normCoinvariants_mk_coe`). -/
 private lemma normCoinv_mk_coe {K : Type} [Group K] [Finite K] (C : Rep ℤ K) (x : C.V) :
     ((normCoinvariantsToInvariants C).hom (((Rep.coinvariantsMk ℤ K).app C).hom x) : C.V)
       = ∑ g : K, C.ρ g x := by
-  letI : Module ℤ C.V := C.hV2
-  letI : Module ℤ ↑C.ρ.invariants := C.ρ.invariants.module
+  let : Module ℤ C.V := C.hV2
+  let : Module ℤ ↑C.ρ.invariants := C.ρ.invariants.module
   have hcomp : (Rep.coinvariantsMk ℤ K).app C ≫
         normCoinvariantsToInvariants C ≫ ModuleCat.ofHom C.ρ.invariants.subtype
       = ModuleCat.ofHom (Representation.norm C.ρ) := by
@@ -210,6 +211,7 @@ private lemma normCoinv_mk_coe {K : Type} [Group K] [Finite K] (C : Rep ℤ K) (
         = Representation.norm C.ρ x from key, Representation.norm, LinearMap.coe_sum,
     Finset.sum_apply]
 
+omit [DecidableEq G] [DecidableEq (G ⧸ H)] in
 /-- **The norm inclusion** `N_Γ B ⊆ N_{Γ/Δ} B^Δ` inside `B^Γ`, transported along
 the invariants identification `invariantsQuotientId`.  Mathematically this is
 `N_Γ B = N_{Γ/Δ}(N_Δ B) ⊆ N_{Γ/Δ} B^Δ`: every full-group norm is a
@@ -220,8 +222,8 @@ theorem normSubmodule_infl_le :
     (normSubmodule B).map (invariantsQuotientId B H).inv.hom ≤
       normSubmodule (B.quotientToInvariants H) := by
   classical
-  letI : Module ℤ B.V := B.hV2
-  haveI : Fintype H := Fintype.ofFinite _
+  let : Module ℤ B.V := B.hV2
+  have : Fintype H := Fintype.ofFinite _
   set K := B.quotientToInvariants H with hK
   -- Inverse of the invariants identification on H⁰, from `inf_zero_eq`.
   have hinv : (invariantsQuotientId B H).inv =
@@ -231,7 +233,7 @@ theorem normSubmodule_infl_le :
         (groupCohomology.H0Iso K) ≪≫ (invariantsQuotientIso B H) ≪≫
           (groupCohomology.H0Iso B).symm := by
       apply Iso.ext
-      show Foundations.inf B H 0 = _
+      change Foundations.inf B H 0 = _
       simp only [Iso.trans_hom, Iso.symm_hom]
       exact inf_zero_eq B H
     rw [hE, Iso.trans_inv, Iso.trans_inv, Iso.symm_inv, Category.assoc]
@@ -246,7 +248,7 @@ theorem normSubmodule_infl_le :
   have hzmem : (∑ s : H, B.ρ (s : G) x) ∈ Representation.invariants (B.ρ.comp H.subtype) := by
     rw [Representation.mem_invariants]
     intro u
-    show B.ρ (u : G) (∑ s : H, B.ρ (s : G) x) = ∑ s : H, B.ρ (s : G) x
+    change B.ρ (u : G) (∑ s : H, B.ρ (s : G) x) = ∑ s : H, B.ρ (s : G) x
     rw [map_sum]
     exact Fintype.sum_bijective (fun s : H => u * s) (Equiv.mulLeft u).bijective _ _
       (fun s => by rw [Subgroup.coe_mul, ← Module.End.mul_apply, ← map_mul])
@@ -257,9 +259,9 @@ theorem normSubmodule_infl_le :
     rw [← Fintype.sum_fiberwise (QuotientGroup.mk : G → G ⧸ H) (fun g => B.ρ g x)]
     refine Finset.sum_congr rfl fun q _ => ?_
     obtain ⟨g₀, rfl⟩ := QuotientGroup.mk_surjective q
-    show B.ρ g₀ (z : B) = _
+    change B.ρ g₀ (z : B) = _
     rw [hz]
-    show B.ρ g₀ (∑ s : H, B.ρ (s : G) x) = _
+    change B.ρ g₀ (∑ s : H, B.ρ (s : G) x) = _
     rw [map_sum]
     refine Fintype.sum_bijective (fun τ : H => (⟨g₀ * (τ : G), by
         show ((g₀ * (τ : G) : G) : G ⧸ H) = (g₀ : G ⧸ H)
@@ -311,6 +313,7 @@ theorem normSubmodule_infl_le :
 /-! ## The deflation coset projection `def` (`prop:finrec-inflation`, right
 vertical) -/
 
+omit [DecidableEq G] [DecidableEq (G ⧸ H)] in
 /-- The vanishing that makes `deflation` well defined: the full-group norm
 composed into `B^Γ/N_{Γ/Δ} B^Δ` (via the invariants identification and the
 canonical projection) is zero, because `N_Γ B ⊆ N_{Γ/Δ} B^Δ`
@@ -345,6 +348,7 @@ noncomputable def deflation :
     ((invariantsQuotientId B H).inv ≫ cokernel.π (tateH0Norm (B.quotientToInvariants H)))
     (tateH0Norm_comp_deflation_eq_zero B H)
 
+omit [DecidableEq G] [DecidableEq (G ⧸ H)] in
 /-- **Deflation on a coset representative.**  The deflation map `def` carries the
 coset of `b ∈ B^Γ = (B^Δ)^{Γ/Δ}` (represented via `cokernel.π (tateH0Norm B)`)
 to the coset of the *same* `b`, transported along the invariants identification
@@ -357,12 +361,7 @@ theorem deflation_apply_π (b : groupCohomology.H0 B) :
     (deflation B H).hom ((cokernel.π (tateH0Norm B)).hom b)
       = (cokernel.π (tateH0Norm (B.quotientToInvariants H))).hom
           ((invariantsQuotientId B H).inv.hom b) := by
-  have h := cokernel.π_desc (tateH0Norm B)
-    ((invariantsQuotientId B H).inv ≫ cokernel.π (tateH0Norm (B.quotientToInvariants H)))
-    (tateH0Norm_comp_deflation_eq_zero B H)
-  have hb := congrArg (fun f : groupCohomology.H0 B ⟶ _ => f.hom b) h
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hb
-  simpa [deflation] using hb
+  simp [deflation]
 
 /-! ## The inflation square and reciprocity form (`prop:finrec-inflation`)
 
@@ -399,6 +398,7 @@ noncomputable def tateInf2 :
     Foundations.inf B H 2 ≫
     (Foundations.tateCohomologyIsoGroupCohomology B 2).inv
 
+omit [DecidableEq G] [DecidableEq (G ⧸ H)] in
 /-- **Explicit cochain description of the Tate-degree-`2` inflation `tateInf2 B H`.**
 
 For an inhomogeneous `2`-cocycle `c₂ : (Fin 2 → G ⧸ H) → B^Δ` representing a class
@@ -506,11 +506,12 @@ cyclic target `(1/n)ℤ/ℤ`: `cyclicTargetAddEquivZMod hn` is the inverse of
 theorem zmodToQModZ_one {n : ℕ} (hn : n ≠ 0) :
     zmodToQModZ hn (1 : ZMod n) = CFT.ClassFormations.cyclicGen n := by
   simp only [zmodToQModZ, AddMonoidHom.comp_apply, AddEquiv.toAddMonoidHom_eq_coe,
-    AddMonoidHom.coe_coe, AddSubgroup.coe_subtype]
+    AddMonoidHom.coe_ofClass, AddSubgroup.coe_subtype]
   -- Goal: `↑((cyclicTargetAddEquivZMod hn).symm 1) = cyclicGen n`.
   unfold CFT.ClassFormations.cyclicTargetAddEquivZMod
   rw [AddEquiv.symm_symm, zmodAddEquivOfGenerator_apply_one]
 
+omit [Finite G] [DecidableEq G] [Finite (G ⧸ H)] [DecidableEq (G ⧸ H)] in
 /-- **The `ℚ/ℤ` normalization arithmetic for `eq:finrec-infl-inv`.**  In the common
 target `ℚ/ℤ`, `#Δ` times the generator `1/#Γ` of `Γ`'s invariant-map image equals
 the generator `1/#(Γ/Δ)` of `(Γ/Δ)`'s image:
@@ -627,7 +628,7 @@ trivial `ℤ`-module are all of `ℤ`. -/
 noncomputable def zrepInvEquiv :
     Representation.invariants ((Zrep : Rep ℤ G).ρ.comp H.subtype) ≃ₗ[ℤ] ℤ :=
   haveI : Representation.IsTrivial ((Zrep : Rep ℤ G).ρ.comp H.subtype) :=
-    ⟨fun g => by ext x; simp⟩
+    ⟨fun g => by ext; simp⟩
   (LinearEquiv.ofEq _ _
       (Representation.invariants_eq_top ((Zrep : Rep ℤ G).ρ.comp H.subtype))).trans
     Submodule.topEquiv
@@ -725,6 +726,7 @@ theorem tateInfComposite_tateCocycleClass {k : Type} [CommRing k] {G' : Type} [G
   simp only [CFT.Cup.tateCocycleClass, ModuleCat.comp_apply]
   rw [Iso.inv_hom_id_apply, CFT.Foundations.inf, CFT.Cup.map_π_cocyclesMk]
 
+omit [Finite G] [DecidableEq G] [Finite (G ⧸ H)] [DecidableEq (G ⧸ H)] in
 /-- The composite pullback underlying `tateInfZ2` is, on underlying ℤ-values, the
 naive inflation of `β`: `σ ↦ β (σ̄)`. Both coefficient maps involved
 (`(zrepQuotInvIso H).inv` and the coefficient inclusion `ℤ^Δ ↪ ℤ`) act as the
@@ -740,6 +742,7 @@ theorem inflZ_cochain_eq (β : (Fin 2 → G ⧸ H) → ℤ) :
   simp only [CFT.Cup.pull, MonoidHom.id_apply, QuotientGroup.mk'_apply, zrepQuotInvIso]
   rfl
 
+omit [Finite G] [DecidableEq G] [Finite (G ⧸ H)] [DecidableEq (G ⧸ H)] in
 /-- The naive inflation `σ ↦ β (σ̄)` of an inhomogeneous `2`-cocycle `β` on
 `G ⧸ H` is again a `2`-cocycle on `G` (ℤ coefficients). -/
 -- blueprint.tex foundations:inf (Def. 1.15): inflation is a chain map (ℤ coeff)
@@ -753,6 +756,7 @@ theorem inflZ_cocycle (β : (Fin 2 → G ⧸ H) → ℤ)
     (CFT.Cup.d_pull_eq_zero (A := (Zrep : Rep ℤ (G ⧸ H))) (MonoidHom.id (G ⧸ H))
       (zrepQuotInvIso H).inv 2 β hβ)
 
+omit [DecidableEq G] [DecidableEq (G ⧸ H)] in
 /-- **`finrec-5-4-2` — explicit cochain description of `tateInfZ2`.** The
 ℤ-coefficient Tate-degree-`2` inflation sends the class of an inhomogeneous
 `2`-cocycle `β : (Fin 2 → G ⧸ H) → ℤ` to the class of the inflated cocycle
@@ -772,6 +776,7 @@ theorem tateInfZ2_tateCocycleClass (β : (Fin 2 → G ⧸ H) → ℤ)
   rw [tateInfComposite_tateCocycleClass]
   exact tateCocycleClass_congr (Zrep : Rep ℤ G) 2 _ _ (inflZ_cochain_eq H β)
 
+omit [DecidableEq G] [DecidableEq (G ⧸ H)] in
 /-- **`infl_cup` (`eq:finrec-infl-cup`): the deflation–cup identity.** For
 `z ∈ Ĥ⁰_T(Γ,B) = Bᴳ/N_Γ B` (packaged as `z : cokernel (tateH0Norm B)`) and
 `β̄ ∈ Ĥ²(Γ/Δ, ℤ)`,
@@ -795,7 +800,7 @@ theorem infl_cup (z : ↑(cokernel (tateH0Norm B)))
             ((tateCohomologyIsoNormQuotient (B.quotientToInvariants H)).inv.hom
                 ((deflation B H).hom z) ⊗ₜ[ℤ] β)) := by
   -- Choose an invariant representative `b ∈ Bᴳ` for `z` and a `2`-cocycle `βc` for `β`.
-  haveI : Epi ((groupCohomology.H0Iso B).inv ≫ cokernel.π (tateH0Norm B)) := epi_comp _ _
+  have : Epi ((groupCohomology.H0Iso B).inv ≫ cokernel.π (tateH0Norm B)) := epi_comp _ _
   obtain ⟨b, hbz⟩ := (ModuleCat.epi_iff_surjective
     ((groupCohomology.H0Iso B).inv ≫ cokernel.π (tateH0Norm B))).1 inferInstance z
   have hb : z = (cokernel.π (tateH0Norm B)).hom ((groupCohomology.H0Iso B).inv.hom b) := by
@@ -805,8 +810,8 @@ theorem infl_cup (z : ↑(cokernel (tateH0Norm B)))
         (hy : inhomogeneousCochains.d (Zrep : Rep ℤ (G ⧸ H)) 2 y = 0),
         β = CFT.Cup.tateCocycleClass (Zrep : Rep ℤ (G ⧸ H)) 2 y hy := by
     set e := Foundations.tateCohomologyIsoGroupCohomology (Zrep : Rep ℤ (G ⧸ H)) 2 with he
-    haveI : Epi (groupCohomology.π (Zrep : Rep ℤ (G ⧸ H)) 2) := by
-      show Epi ((groupCohomology.inhomogeneousCochains (Zrep : Rep ℤ (G ⧸ H))).homologyπ 2)
+    have : Epi (groupCohomology.π (Zrep : Rep ℤ (G ⧸ H)) 2) := by
+      change Epi ((groupCohomology.inhomogeneousCochains (Zrep : Rep ℤ (G ⧸ H))).homologyπ 2)
       infer_instance
     obtain ⟨c, hc⟩ := (ModuleCat.epi_iff_surjective
       (groupCohomology.π (Zrep : Rep ℤ (G ⧸ H)) 2)).1 inferInstance (e.hom β)
@@ -834,7 +839,7 @@ theorem infl_cup (z : ↑(cokernel (tateH0Norm B)))
       (groupCohomology.H0Iso (B.quotientToInvariants H)) ≪≫ (invariantsQuotientIso B H) ≪≫
         (groupCohomology.H0Iso B).symm := by
     apply Iso.ext
-    show Foundations.inf B H 0 = _
+    change Foundations.inf B H 0 = _
     simp only [Iso.trans_hom, Iso.symm_hom]
     exact inf_zero_eq B H
   have hinv : (invariantsQuotientId B H).inv =
@@ -861,8 +866,8 @@ theorem infl_cup (z : ↑(cokernel (tateH0Norm B)))
   simp only [Nat.cast_ofNat] at hp0B hp0BD
   rw [hp0B, hp0BD]
   -- Collapse the bookkeeping `eqToHom`s (all degree indices are `2`).
-  simp only [Nat.reduceAdd, Nat.cast_ofNat, eqToHom_refl, ModuleCat.id_apply,
-    ← ModuleCat.comp_apply, eqToHom_trans, Category.assoc]
+  simp only [Nat.reduceAdd, Nat.cast_ofNat, eqToHom_refl,
+    ← ModuleCat.comp_apply, Category.assoc]
   -- The explicit `B`-valued / `(B^Δ)`-valued cup cochains and their cocycle proofs.
   have hx0 : (inhomogeneousCochains.d B 0).hom (fun _ => (b : B)) = 0 := by
     ext g
@@ -895,7 +900,7 @@ theorem infl_cup (z : ↑(cokernel (tateH0Norm B)))
         (fun _ => (b' : B.quotientToInvariants H)) βc hx0' hβc)
   -- Recognise both sides as explicit Tate cocycle classes (defeq: the `𝟙`/`eqToHom`
   -- casts and proof-irrelevant cocycle witnesses drop out).
-  show CFT.Cup.tateCocycleClass B 2
+  change CFT.Cup.tateCocycleClass B 2
         (fun g => (trivPairing B).hom (CFT.Cup.cupCochain B (Zrep : Rep ℤ G) 0 2
           (fun _ => (b : B)) (fun σ => βc fun i => QuotientGroup.mk (σ i)) g)) hLHS
       = (tateInf2 B H).hom (CFT.Cup.tateCocycleClass (B.quotientToInvariants H) 2
@@ -911,15 +916,13 @@ theorem infl_cup (z : ↑(cokernel (tateH0Norm B)))
   · -- Both sides are the class of the same explicit `B`-valued 2-cochain.
     refine tateCocycleClass_congr B 2 _ _ ?_
     funext σ
-    simp only [CFT.Cup.cupCochain_apply, trivPairing, Rep.hom_hom_rightUnitor,
-      Representation.TensorProduct.rid_apply]
+    simp only [CFT.Cup.cupCochain_apply, trivPairing, Rep.hom_hom_rightUnitor]
     -- `b'.1.1 = b.1` and the `Zrep` action is trivial, so both cochains agree.
     rfl
   · -- The inflated RHS cochain is again a 2-cocycle: it equals the LHS cochain.
     convert hLHS using 2
     funext σ
-    simp only [CFT.Cup.cupCochain_apply, trivPairing, Rep.hom_hom_rightUnitor,
-      Representation.TensorProduct.rid_apply]
+    simp only [CFT.Cup.cupCochain_apply, trivPairing, Rep.hom_hom_rightUnitor]
     rfl
 
 /-! ## Character value under inflation (`prop:finrec-inflation`)
@@ -988,9 +991,10 @@ noncomputable def spanToZmultiples :
     simp only [Set.mem_singleton_iff] at hx
     subst hx
     rw [SetLike.mem_coe, LinearMap.mem_ker]
-    show CFT.ClassFormations.qmodHom 1 = 0
+    change CFT.ClassFormations.qmodHom 1 = 0
     exact (QuotientAddGroup.eq_zero_iff _).mpr (AddSubgroup.mem_zmultiples _))
 
+set_option linter.unusedDecidableInType false in
 /-- **Reduction of `charEval` to the underlying `ℚ/ℤ` value.**  The character
 value `charEval χ σ ∈ ZMod #Γ`, pushed into `ℚ/ℤ` by the standard embedding
 `zmodToQModZ` (`1 ↦ 1/#Γ`, i.e. `(cyclicTargetAddEquivZMod).symm` into
@@ -1049,6 +1053,7 @@ lemma zmodToQModZ_charEval {G' : Type} [Group G'] [Finite G'] [DecidableEq G']
       ⟨(hOneQModZIsoHom (G := G')).hom.hom χ σ,
         (Submodule.mem_torsionBy_iff _ _).mpr (charValue_card_smul χ σ)⟩)
 
+omit [Finite G] [DecidableEq G] [Finite (G ⧸ H)] [DecidableEq (G ⧸ H)] in
 open groupCohomology in
 /-- **Coefficient identification is the identity on `ℚ/ℤ` vectors.**  The composite
 `ψ ∘ φ⁻¹` of the coefficient inclusion `ψ = quotientToInvariants_lift`
@@ -1060,6 +1065,7 @@ lemma qzModInf1_coeff_id (v : (QZMod (G := G ⧸ H)).V) :
     (Rep.ofHom ((QZMod (G := G)).ρ.quotientToInvariants_lift H)).hom
         ((qzModQuotInvIso H).inv.hom v) = v := rfl
 
+omit [Finite G] [DecidableEq G] [Finite (G ⧸ H)] [DecidableEq (G ⧸ H)] in
 open groupCohomology in
 /-- **Degree-1 bridge for `qzModInf1`.**  On a `1`-cocycle representative `f` of a
 class in `H¹(Γ/Δ, ℚ/ℤ)`, the inflated class `qzModInf1 H (H1π f)`, read off through
@@ -1099,6 +1105,7 @@ lemma hOneQModZIsoHom_apply_of {G' : Type} [Group G'] [Finite G']
   rw [Foundations.homAbelianizationAddEquiv_apply_of] at h
   exact h
 
+omit [DecidableEq G] [DecidableEq (G ⧸ H)] in
 /-- **Inflation-naturality of `hOneQModZIsoHom`.**  Under the presentation
 `H¹(·, ℚ/ℤ) ≅ Hom(·ᵃᵇ, ℚ/ℤ)` (`hOneQModZIsoHom`), degree-1 inflation
 `qzModInf1 : H¹(Γ/Δ, ℚ/ℤ) → H¹(Γ, ℚ/ℤ)` becomes precomposition with
@@ -1126,19 +1133,20 @@ lemma hOneQModZIsoHom_qzModInf1 (χ : groupCohomology (QZMod (G := G ⧸ H)) 1)
     (ModuleCat.epi_iff_surjective (groupCohomology.H1π (QZMod (G := G ⧸ H)))).1 inferInstance χ
   -- LHS: `pr (of x) = of (mk' H x)`, then unfold the `Γ/Δ`-side presentation.
   rw [AddMonoidHom.comp_apply]
-  show (hOneQModZIsoHom (G ⧸ H)).hom.hom (groupCohomology.H1π _ f)
+  change (hOneQModZIsoHom (G ⧸ H)).hom.hom (groupCohomology.H1π _ f)
       ((pr H).hom (Additive.ofMul (Abelianization.of x)))
       = (hOneQModZIsoHom G).hom.hom (qzModInf1 H (groupCohomology.H1π _ f))
           (Additive.ofMul (Abelianization.of x))
   have hpr : (pr H).hom (Additive.ofMul (Abelianization.of x))
       = Additive.ofMul (Abelianization.of (QuotientGroup.mk' H x)) := by
-    show Additive.ofMul (Abelianization.map (QuotientGroup.mk' H) (Abelianization.of x)) = _
+    change Additive.ofMul (Abelianization.map (QuotientGroup.mk' H) (Abelianization.of x)) = _
     rw [Abelianization.map_of]
   rw [hpr, hOneQModZIsoHom_apply_of, hOneQModZIsoHom_apply_of]
   -- Both reduce to a cocycle value; the bridge lemma matches them.
   rw [groupCohomology.H1IsoOfIsTrivial_H1π_apply_apply, H1IsoOfIsTrivial_qzModInf1]
   rfl
 
+omit [DecidableEq G] [DecidableEq (G ⧸ H)] in
 /-- **Character value is invariant under inflation** (`prop:finrec-inflation`,
 blueprint.tex proof lines ~4716-4736: as characters `χ = inf χ̄ = χ̄ ∘ pr`, so
 `χ(σ) = χ̄(σ̄)` with `σ̄ = pr σ`).  The character-evaluation values land in
@@ -1163,6 +1171,7 @@ theorem charEval_inf (χ : groupCohomology (QZMod (G := G ⧸ H)) 1)
       = zmodToQModZ
         (show Nat.card G ≠ 0 from Nat.card_ne_zero.mpr ⟨⟨1⟩, Finite.of_fintype _⟩)
         (charEval (G := G) (qzModInf1 H χ) σ) := by
+  classical
   rw [zmodToQModZ_charEval, zmodToQModZ_charEval]
   exact congrArg spanToZmultiples (hOneQModZIsoHom_qzModInf1 H χ σ)
 
@@ -1210,6 +1219,7 @@ lemma tateIso_hom_naturality {G' : Type} [Group G'] [Finite G'] {A B : Rep ℤ G
       groupCohomology.functor_map] at h
   exact h
 
+omit [DecidableEq G] [DecidableEq (G ⧸ H)] in
 -- blueprint.tex prop:finrec-inflation (δ-naturality under the quotient: δχ = inf(δχ̄))
 set_option backward.isDefEq.respectTransparency false in
 /-- **`finrec-5-5-2` — δ commutes with inflation for the Bockstein `deltaIso`.**
@@ -1230,7 +1240,7 @@ theorem deltaIso_comm_infl (chiBar : groupCohomology (QZMod (G := G ⧸ H)) 1) :
   have comm₁₂ : (zrepQuotInvIso H).symm.hom ≫
         ((Foundations.qSES G).map (Rep.quotientToInvariantsFunctor (k := ℤ) H)).f
       = (Foundations.qSES (G ⧸ H)).f ≫ (qrepQuotInvIso H).symm.hom := by
-    apply Rep.hom_ext; ext x; rfl
+    apply Rep.hom_ext; ext; rfl
   have comm₂₃ : (qrepQuotInvIso H).symm.hom ≫
         ((Foundations.qSES G).map (Rep.quotientToInvariantsFunctor (k := ℤ) H)).g
       = (Foundations.qSES (G ⧸ H)).g ≫ (qzModQuotInvIso H).symm.hom := by
@@ -1423,8 +1433,8 @@ theorem finrec_inflation_square
     (rhoNormQuot B c hC hγ).hom ≫ deflation B H
       = pr H ≫ (rhoNormQuot (B.quotientToInvariants H) c' hC' hγ').hom := by
   classical
-  haveI : Fintype ↥(⊤ : Subgroup G) := Fintype.ofFinite _
-  haveI : Fintype ↥(⊤ : Subgroup (G ⧸ H)) := Fintype.ofFinite _
+  have : Fintype ↥(⊤ : Subgroup G) := Fintype.ofFinite _
+  have : Fintype ↥(⊤ : Subgroup (G ⧸ H)) := Fintype.ofFinite _
   refine ModuleCat.hom_ext (LinearMap.ext fun σ => ?_)
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
   -- Pointwise goal:
@@ -1450,10 +1460,11 @@ theorem finrec_inflation_square
         (zmodToQModZ (n := Nat.card (G ⧸ H))
           (Nat.card_ne_zero.mpr ⟨⟨1⟩, Finite.of_fintype _⟩)) := by
       intro x y hxy
-      apply (CFT.ClassFormations.cyclicTargetAddEquivZMod _).symm.injective
+      apply (CFT.ClassFormations.cyclicTargetAddEquivZMod
+        (Nat.card_ne_zero.mpr ⟨⟨1⟩, Finite.of_fintype _⟩)).symm.injective
       apply Subtype.val_injective
       simpa only [zmodToQModZ, AddMonoidHom.comp_apply, AddEquiv.toAddMonoidHom_eq_coe,
-        AddMonoidHom.coe_coe, AddSubgroup.coe_subtype] using hxy
+        AddMonoidHom.coe_ofClass, AddSubgroup.coe_subtype] using hxy
     have hcharval := hinj hpi
     rw [← ha_def] at hcharval
     -- `χ̄(σ̄) = inv_{Γ/Δ}(a ∪ δχ̄)` (from `hcharval`) and

@@ -53,6 +53,7 @@ universe u
 variable {G : Type} [Group G] [Finite G] [DecidableEq G]
 variable (H : Subgroup G) [Finite ↥H]
 
+omit [DecidableEq G] in
 /-- **Naturality of the Tate restriction `tateRes` in the coefficient module.**
 For a morphism `f : A ⟶ B` of `G`-modules and any degree `n ∈ ℤ`, the square
 
@@ -114,6 +115,7 @@ theorem tateRes_naturality {A B : Rep ℤ G} (f : A ⟶ B) (n : ℤ) :
 
 variable (C : Rep ℤ G)
 
+omit [DecidableEq G] in
 /-- **`finrec-4-4-1` — factor 1 of `ρ` is natural in restriction.**  The
 degree-`0` evaluation-unit isomorphism `tateZeroEvalIso` commutes with the Tate
 restriction `tateRes` to `H ⊆ G`:
@@ -221,9 +223,10 @@ theorem tnZeroDual_naturality_res_corDual (hC : IsClassModule C)
           (isClassModuleRes C hC H) (isFundamentalClassRes C c hC hγ H)).hom
       = (tnZeroDual C c hC hγ).hom ≫
           ModuleCat.ofHom
-            (CharacterModule.dual (tateCor (Zrep (G := G)) H 2).hom).toAddMonoidHom.toIntLinearMap := by
-  letI : Fintype ↥H := Fintype.ofFinite _
-  letI : DecidableEq ↥H := Classical.decEq _
+            (CharacterModule.dual
+              (tateCor (Zrep (G := G)) H 2).hom).toAddMonoidHom.toIntLinearMap := by
+  let : Fintype ↥H := Fintype.ofFinite _
+  let : DecidableEq ↥H := Classical.decEq _
   refine ModuleCat.hom_ext (LinearMap.ext (fun α => ?_))
   refine DFunLike.ext _ _ (fun y => ?_)
   -- LHS character value at `y`, via `tnZeroDual_hom_apply` for the `H`-side.
@@ -244,7 +247,8 @@ theorem tnZeroDual_naturality_res_corDual (hC : IsClassModule C)
   have hR :
       (((tnZeroDual C c hC hγ).hom ≫
           ModuleCat.ofHom
-            (CharacterModule.dual (tateCor (Zrep (G := G)) H 2).hom).toAddMonoidHom.toIntLinearMap).hom α) y
+            (CharacterModule.dual
+              (tateCor (Zrep (G := G)) H 2).hom).toAddMonoidHom.toIntLinearMap).hom α) y
         = qModAddCircleEquiv
             (zmodQZ (G := G)
               (invTop C c hC hγ
@@ -320,10 +324,10 @@ theorem naturality_ver_square (hC : IsClassModule C)
     letI : Fintype ↥H := Fintype.ofFinite _
     verticalVer H ≫ (rhoHNormQuot C c hC hγ H).hom
       = (rhoNormQuot C c hC hγ).hom ≫ verticalInclNorm C H := by
-  letI : Fintype ↥H := Fintype.ofFinite _
-  letI : DecidableEq ↥H := Classical.decEq _
-  haveI : Fintype (G ⧸ H) := Fintype.ofFinite _
-  haveI : H.FiniteIndex := inferInstance
+  let : Fintype ↥H := Fintype.ofFinite _
+  let : DecidableEq ↥H := Classical.decEq _
+  have : Fintype (G ⧸ H) := Fintype.ofFinite _
+  have : H.FiniteIndex := inferInstance
   -- Target-end square (factor 3): `Ver ≫ tD_H⁻¹ = tD_G⁻¹ ≫ cor∨`.
   have e_target : verticalVer H ≫ (tnTargetDual (G := ↥H)).inv
       = (tnTargetDual (G := G)).inv
@@ -333,7 +337,6 @@ theorem naturality_ver_square (hC : IsClassModule C)
     simp only [LinearMap.comp_apply, LinearEquiv.coe_coe] at h
     have h2 := congrArg (tnTargetDual (G := ↥H)).toLinearEquiv.symm h
     rw [LinearEquiv.symm_apply_apply] at h2
-    simp only [ModuleCat.comp_apply] at h2 ⊢
     exact h2.symm
   -- Middle square (factor 2), forward form.
   have hmid := tnZeroDual_naturality_res_corDual C c hC hγ H
@@ -359,8 +362,8 @@ theorem naturality_ver_square (hC : IsClassModule C)
     refine Eq.trans ?_ e_src
     calc (tnZeroDual C c hC hγ).hom
             ≫ (ModuleCat.ofHom (corDualTate H).toAddMonoidHom.toIntLinearMap
-                ≫ (tnZeroDual (Rep.res H.subtype C) (resClassCocycle C c H) (isClassModuleRes C hC H)
-                      (isFundamentalClassRes C c hC hγ H)).inv
+                ≫ (tnZeroDual (Rep.res H.subtype C) (resClassCocycle C c H)
+                      (isClassModuleRes C hC H) (isFundamentalClassRes C c hC hγ H)).inv
                   ≫ (tateZeroEvalIso (Rep.res H.subtype C)).hom)
         = ((tnZeroDual C c hC hγ).hom
               ≫ ModuleCat.ofHom (corDualTate H).toAddMonoidHom.toIntLinearMap)
@@ -384,8 +387,8 @@ theorem naturality_ver_square (hC : IsClassModule C)
       _ = tateRes ((Rep.ihom (Zrep (G := G))).obj C) H 0
             ≫ ((tnZeroDual (Rep.res H.subtype C) (resClassCocycle C c H) (isClassModuleRes C hC H)
                     (isFundamentalClassRes C c hC hγ H)).hom
-                ≫ (tnZeroDual (Rep.res H.subtype C) (resClassCocycle C c H) (isClassModuleRes C hC H)
-                      (isFundamentalClassRes C c hC hγ H)).inv
+                ≫ (tnZeroDual (Rep.res H.subtype C) (resClassCocycle C c H)
+                      (isClassModuleRes C hC H) (isFundamentalClassRes C c hC hγ H)).inv
                   ≫ (tateZeroEvalIso (Rep.res H.subtype C)).hom) :=
           Category.assoc (tateRes ((Rep.ihom (Zrep (G := G))).obj C) H 0)
             (tnZeroDual (Rep.res H.subtype C) (resClassCocycle C c H) (isClassModuleRes C hC H)
@@ -408,8 +411,8 @@ theorem naturality_ver_square (hC : IsClassModule C)
     simp only [rho, Iso.trans_hom, Iso.symm_hom, Category.assoc]
     calc verticalVer H
             ≫ ((tnTargetDual (G := ↥H)).inv
-                ≫ (tnZeroDual (Rep.res H.subtype C) (resClassCocycle C c H) (isClassModuleRes C hC H)
-                      (isFundamentalClassRes C c hC hγ H)).inv
+                ≫ (tnZeroDual (Rep.res H.subtype C) (resClassCocycle C c H)
+                      (isClassModuleRes C hC H) (isFundamentalClassRes C c hC hγ H)).inv
                   ≫ (tateZeroEvalIso (Rep.res H.subtype C)).hom)
         = (verticalVer H ≫ (tnTargetDual (G := ↥H)).inv)
             ≫ ((tnZeroDual (Rep.res H.subtype C) (resClassCocycle C c H) (isClassModuleRes C hC H)
@@ -426,8 +429,8 @@ theorem naturality_ver_square (hC : IsClassModule C)
               ≫ (tateZeroEvalIso (Rep.res H.subtype C)).hom)) e_target
       _ = (tnTargetDual (G := G)).inv
             ≫ (ModuleCat.ofHom (corDualTate H).toAddMonoidHom.toIntLinearMap
-                ≫ (tnZeroDual (Rep.res H.subtype C) (resClassCocycle C c H) (isClassModuleRes C hC H)
-                      (isFundamentalClassRes C c hC hγ H)).inv
+                ≫ (tnZeroDual (Rep.res H.subtype C) (resClassCocycle C c H)
+                      (isClassModuleRes C hC H) (isFundamentalClassRes C c hC hγ H)).inv
                   ≫ (tateZeroEvalIso (Rep.res H.subtype C)).hom) :=
           Category.assoc _ _ _
       _ = (tnTargetDual (G := G)).inv
@@ -450,7 +453,7 @@ theorem naturality_ver_rec (hC : IsClassModule C)
     letI : Fintype ↥H := Fintype.ofFinite _
     (reciprocityIso C c hC hγ).hom ≫ verticalVer H
       = verticalInclNorm C H ≫ (rhoHNormQuot C c hC hγ H).symm.hom := by
-  letI : Fintype ↥H := Fintype.ofFinite _
+  let : Fintype ↥H := Fintype.ofFinite _
   -- Equivalent to the square `naturality_ver_square` by cancelling the
   -- isomorphisms `ρ_G = rhoNormQuot` (whose inverse is `reciprocityIso`) and
   -- `ρ_H = rhoHNormQuot`.  Left-composing with `ρ_G.hom` turns it into the square.

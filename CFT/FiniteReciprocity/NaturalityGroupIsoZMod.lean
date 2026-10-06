@@ -65,6 +65,7 @@ lemma zmodCastCard_intCast (e : G₁ ≃* G₂) (a : ℤ) :
       (ZMod (Nat.card G₂))) ((a : ZMod (Nat.card G₁))) = _
   exact map_intCast _ a
 
+omit [DecidableEq G₁] [DecidableEq G₂] in
 /-- **Change-of-group canonicity of `cokernelTateH0NormTrivialIsoZMod`.**  Under a
 group isomorphism `e : G₁ ≃* G₂` of finite groups, the norm-quotient transport
 `cokernelNormTransport e φ` for the trivial-module relabel
@@ -94,9 +95,7 @@ theorem cokernelTateH0NormTrivialIsoZMod_naturality (e : G₁ ≃* G₂) :
       = cokernel.π (tateH0Norm A₂)
           ((groupCohomologyIsoOfCompatiblePair e φ.symm 0).hom
             ((groupCohomology.H0Iso A₁).inv.hom x)) := by
-    have := DFunLike.congr_fun (congrArg ModuleCat.Hom.hom
-      (recProjection_naturality e φ).symm) ((groupCohomology.H0Iso A₁).inv.hom x)
-    simpa [recProjection, cokernelNormTransport] using this
+    simp [cokernelNormTransport]
   -- Identify `q x := (groupCohomologyIsoOfCompatiblePair e φ.symm 0).hom (H0Iso.inv x)`
   -- as `H0Iso.inv x'` for the invariant `x'` with `(x' : ℤ) = (x : ℤ)`.
   set qx : groupCohomology A₂ 0 :=

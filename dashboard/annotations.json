@@ -12030,5 +12030,14 @@
   "note": "RELOCATED (not a reduction): the former `respectTransparency=false` marker is gone — the change factor is peeled with the hand-associated Foundations lemma `kerInflationFunctorChange_comp_ι_assoc` (applied by `refine`, since the composite's middle object is spelled `(kerInflationFunctor _ _).obj _`), the residual `groupCohomology.map` composite is collapsed by `groupCohomology.map_comp` as a term, and the goal closes by `congrArg`. The row was HB-TIMEOUT at the default budget; `seamcheck.py --hb-recheck-units 40000000` gives FAIL with an unminimised (hb_superset) Mathlib-only load-bearing set (86 constants, needs_ours empty; e.g. `groupCohomology.functor`, `Rep.quotientToInvariantsFunctor`, `QuotientGroup.map`, homology/kernel plumbing). No `CFT` constant (in particular not `kerInflationShiftFunctorChange`/`shiftUp`) is load-bearing.",
   "task": "port-debt-profinitecohomology-continuousinfresshiftlayerleft-1",
   "date": "2026-10-03"
+ },
+ "CFT.ClassFormations.ProfinitePSylowExact::upstream::exists_zsmul_add_eq_of_nsmul_eq_zero_coprime": {
+  "cause": "upstream",
+  "needs": [
+   "IsCoprime"
+  ],
+  "note": "Hidden seam with no `CFT` constant in the load-bearing set (seamcheck needs: Nat.rawCast, IsCoprime; only `IsCoprime` is outside the convention set). `obtain ⟨a, b, hab⟩ : IsCoprime (N : ℤ) ((p : ℤ) ^ k)` destructures the Mathlib `def IsCoprime a b := ∃ u v, u * a + v * b = 1` as an existential, which needs the plain Mathlib def to unfold; Mathlib's own uses (`IsCoprime.exists`-free destructuring) do the same. Lemma extracted (PORT_STANDARD rule 7) from `exists_tateδ0_eq_layerInfl_ker_pSylow_coprime` / `exists_tateδ0Gen_eq_layerInfl_ker_pSylow_coprime`, which carried the same seam before the extraction. Roadmap only.",
+  "task": "port-classformations-l52-2",
+  "date": "2026-10-06"
  }
 }

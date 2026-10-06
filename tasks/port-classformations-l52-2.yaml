@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l52-2
 title: "Port 6 ClassFormations module(s), import level 52, slab 18: DeflationCupProjectionGen, DeflationCupProjectionLeg, ReciprocitySurjInflGamma, RelativeHomTN, TateDeltaZeroBoundaryPMap, TateDeltaZeroBoundaryPMapGen"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l02-1, port-classformations-l03-1, port-classformations-l04-1, port-classformations-l21-1, port-classformations-l44-3, port-classformations-l46-3, port-classformations-l47-4, port-classformations-l48-2, port-classformations-l48-3, port-classformations-l50-2, port-classformations-l51-2, port-classformations-l51-3]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
@@ -60,3 +60,34 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  Session 1 (2026-10-06, worktree_000528) — all six modules ported, green, zero warnings, gate run.
+  - Retired names: `fixedRep` -> `Rep.quotientToInvariants` (and the `open CFT.ProfiniteCohomology (fixedRep …)` lines);
+    `Foundations.tateCohomology` / `CFT.Foundations.tateCohomologyFunctor` -> Mathlib's bare names; `map_hom_congr` ->
+    `groupCohomology.map_congr` (φ ψ implicit, TechDebt §C8); positional `(t2Space_tateProfiniteLC …)` argument of
+    `@pSylowRetraction` dropped (existing map rows, binder omitted on port/cft). No map entries added.
+  - File-level `attribute [local instance] Fintype.ofFinite` -> named private local instance (DeflationCupProjection
+    precedent); `attribute [local instance 100000] Rep.hV2` in TateDeltaZeroBoundaryPMap simply deleted (not needed).
+  - Tagged `@[implicit_reducible]`: `tateδ0p`, `tateδ0pGen` (codRestrict wrappers like `primaryComponentMap`),
+    `surjDeflCompatIso` (iso relabel). `tateSurjDeflation`'s body (DeflationCupProjection, landed) now uses
+    `kerQuotEquiv_mk` instead of an inline `simp only [kerQuotEquiv, …]` — that inline proof was copied into every
+    proof that unfolded the def, and seamcheck re-checks it there. The three port-source `.types false` markers in
+    DeflationCupProjectionGen / TateDeltaZeroBoundaryPMap(Gen) dropped; the two in ReciprocitySurjInflGamma are load-bearing
+    (Mathlib-convention needs only).
+  - Extracted (rule 7) into ProfinitePSylowExact: `exists_zsmul_add_eq_of_nsmul_eq_zero_coprime` (Bézout split, shared
+    by the ℤ and general-k `…_ker_pSylow_coprime` proofs) and `not_dvd_addOrderOf_zsmul_of_nsmul_eq_zero`; RelativeHomTN
+    reuses `finite_quotientToInvariants`/`free_quotientToInvariants` instead of a 30-line inline copy.
+  - Unused statement hypotheses kept and consumed with `have _ := h` (TechDebt §21): `deflCupAt_step_right.h`,
+    `exists_layerInfl_Nmul_ker_coprime.hpN`, `exists_mem_pSylow_tateδ0_eq.hi`, `exists_layerInfl_Nmul_ker_coprimeGen.hpN/hcard`
+    — listed for Edison. `omit [DecidableEq …]` / `omit [TotallyDisconnectedSpace G]` on 5 theorems (unused section binders).
+  Lessons:
+  - Next time a def body carries an inline `by simp only [someDef, …]` proof, replace it with the def's API lemma at the
+    definition: seamcheck re-checks the inlined proof inside every consumer that `rw`s/`simp`s the def open, so the seam
+    shows up downstream (`tateSurjDeflation_eq_gen` needed `kerQuotEquiv` only through that copy).
+  - Next time a `Function.Exact` proof on a `codRestrict` map uses `simpa [def]` / `change` / `simpa [ModuleCat.hom_comp]`,
+    rewrite with the `_coe` rfl-lemmas and `LinearMap.congr_fun (congrArg ModuleCat.Hom.hom hz)` + `rw [ModuleCat.hom_comp,
+    LinearMap.comp_apply, ModuleCat.hom_zero, LinearMap.zero_apply]`: the simp-set proof dragged in seven of our defs.
+  - Watch for port-source `.types false` markers that stop being needed once the wrapper is tagged: delete them all, build
+    once, and restore only those the build rejects (3 of 5 went here).
+  - `Int.toNat 2` on a literal: `simp only [Int.reduceToNat]` (there is no `Int.toNat_ofNat`).
+  - `bash scripts/port-gate.sh` exceeds one 600 s tool call once seamcheck starts: run it under `nohup … &` and poll the log.

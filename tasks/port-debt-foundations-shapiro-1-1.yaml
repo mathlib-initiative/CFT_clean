@@ -1,0 +1,62 @@
+schema_version: '1'
+id: port-debt-foundations-shapiro-1-1
+title: 'Debt reduction: move corNorm_apply_coe into CFT.Foundations.Corestriction and drop the last flag of CFT.Foundations.Shapiro (cor_comp_sh_eq_zero)'
+status: open
+priority: default
+depends_on: []
+summary: 'The last `set_option backward.isDefEq.respectTransparency false in` of CFT/Foundations/Shapiro.lean (on `cor_comp_sh_eq_zero`)
+  declares an `ours` seam on `CFT.Foundations.corNorm`. Its rfl API lemma `CFT.Foundations.corNorm_apply_coe` exists but lives in
+  CFT/Cup/Functorial.lean, downstream of Shapiro. Move it to CFT/Foundations/Corestriction.lean (next to `corNorm`), use it in
+  `cor_comp_sh_eq_zero`, replace the flag by `attribute [local implicit_reducible] groupCohomology.functor in`, re-annotate upstream.'
+description: |
+  # Follow-up of port-debt-foundations-shapiro-1
+
+  **Modules:** `CFT.Foundations.Corestriction` (CFT/Foundations/Corestriction.lean), `CFT.Cup.Functorial`
+  (CFT/Cup/Functorial.lean), `CFT.Foundations.Shapiro` (CFT/Foundations/Shapiro.lean).
+
+  ## State left by port-debt-foundations-shapiro-1
+
+  `cor_comp_sh_eq_zero` (Shapiro.lean, section `DegreeZeroCounit`) keeps
+  `set_option backward.isDefEq.respectTransparency false in`, annotated top-level as
+  `CFT.Foundations.Shapiro::backward.isDefEq.respectTransparency=false::cor_comp_sh_eq_zero`
+  (`cause: construction`, `needs: [CFT.Foundations.corNorm]`). Measured in that task: with the flag replaced by
+  `attribute [local implicit_reducible] groupCohomology.functor in` (above the docstring) the module compiles,
+  but seamcheck then reports a HIDDEN `ours` row `cor_comp_sh_eq_zero  needs_ours = [CFT.Foundations.corNorm]`:
+  the step
+
+  ```
+  change corNormRaw B H ((shEval1 H A x : A))
+      = (shCounit H B).hom (x.1 : (coind H.subtype (Rep.res H.subtype B)).V)
+  ```
+
+  inside the `hinv` sub-proof reads `↑(corNorm B H y)` as `corNormRaw B H ↑y`, i.e. unfolds the plain def
+  `corNorm` (a structure-literal linear map, verdict `api-lemma` in dashboard/definitions/CFT.Foundations.corNorm.json).
+  The API lemma `CFT.Foundations.corNorm_apply_coe : ((corNorm X H y : X.ρ.invariants) : X) = corNormRaw X H (y : X)`
+  (rfl) is declared in CFT/Cup/Functorial.lean (as `_root_.CFT.Foundations.corNorm_apply_coe`), which Shapiro does not import.
+
+  ## How to do it
+
+  1. Cut `corNorm_apply_coe` (with its docstring) from CFT/Cup/Functorial.lean and paste it right after `corNorm`
+     in CFT/Foundations/Corestriction.lean (same name, same statement, proof `rfl`; drop the `_root_` prefix if the
+     namespace there is already `CFT.Foundations`). Check its binders (`[Fintype (G ⧸ H)]` vs the `[Finite (G ⧸ H)]`
+     used by `corNorm`'s consumers in Shapiro — keep the statement exactly; if the instance differs, `cor_comp_sh_eq_zero`
+     has `[Finite (G ⧸ H)]` and may need `Fintype.ofFinite` via `classical`, already in scope).
+     `scripts/port_gate_check.py sigdiff` must stay `rule 5 OK` (a moved theorem keeps its statement).
+  2. In `cor_comp_sh_eq_zero`, replace the `change corNormRaw …` line by a `rw [corNorm_apply_coe]` (after the
+     existing `simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply, invariantsFunctor_map_hom]`),
+     then continue with `rw [shEval1_coe_apply, shCounit_hom_apply, corNormRaw, LinearMap.sum_apply]`. If the right-hand
+     side needs its coercion respelled, a local rfl `have` at the goal's spelling is the idiom used for `hsymm` in
+     `sh_zero_cochain` (quantify over the element at the goal's type, type-ascribe on the right).
+  3. Replace the flag by `attribute [local implicit_reducible] groupCohomology.functor in` (measured sufficient for the
+     closing `rw [... groupCohomology.functor_map, e3]`).
+  4. `lake build` (full: Corestriction is upstream of much of the tree), then
+     `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.Shapiro`: the row
+     must show `needs_ours = []`. Replace the top-level annotation by `CFT.Foundations.Shapiro::upstream::cor_comp_sh_eq_zero`
+     (`cause: upstream`, needs from seamcheck, note "RELOCATED"), and delete the
+     `occurrences` entry with the same flag key. Update dashboard/definitions/CFT.Foundations.corNorm.json `tried` with the move.
+  5. `bash scripts/port-gate.sh` must print GATE PASS.
+
+  If step 2 fails because the motive is not type-correct (as in the first corNorm attempt recorded in the verdict file),
+  record the error in the verdict file and leave the flag; do not hide the seam.
+notes: |
+  Filed 2026-10-05 by port-debt-foundations-shapiro-1 (its only unresolved site).

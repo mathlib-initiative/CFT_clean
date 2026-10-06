@@ -49,6 +49,9 @@ variable {A : Rep ℤ G} {i : ℤ} {P : ProfiniteGrp.{0}}
 /-- The carrier `Equiv` from `Ĥⁱ(G, A)` to the (additive) underlying set of the
 profinite group `P`, used to transport the profinite topology. -/
 -- blueprint.tex profinite-cohom:topology (i) (transport carrier equiv)
+-- PORT (PORT_STANDARD.md rule 2): `@[implicit_reducible]` — a transparent wrapper,
+-- `e.symm.toEquiv`, the underlying equivalence of a known `AddEquiv`.
+@[implicit_reducible]
 noncomputable def tateProfiniteEquivOfGrp
     (e : Additive ↥P ≃+ ↥(tateProfinite A i)) : ↥(tateProfinite A i) ≃ Additive ↥P :=
   e.symm.toEquiv
@@ -66,6 +69,9 @@ global `instance`, since it depends on a (classical) choice of `e`. -/
 `Ĥⁱ(G, A)` is homeomorphic to the underlying additive space of the profinite group
 `P` (`profinite-cohom:topology`(i)). -/
 -- blueprint.tex profinite-cohom:topology (i) (transport homeomorphism)
+-- PORT (PORT_STANDARD.md rule 2): `@[implicit_reducible]` — a transparent wrapper,
+-- `(tateProfiniteEquivOfGrp e).homeomorph`, Mathlib's transfer homeomorphism.
+@[implicit_reducible]
 noncomputable def tateProfiniteHomeomorphOfGrp
     (e : Additive ↥P ≃+ ↥(tateProfinite A i)) :
     @Homeomorph ↥(tateProfinite A i) (Additive ↥P) (tateProfiniteTopologyOfGrp e) _ :=
@@ -75,6 +81,9 @@ noncomputable def tateProfiniteHomeomorphOfGrp
 `Ĥⁱ(G, A)` is topological-group-isomorphic to the additive profinite group
 `Additive ↥P` (`profinite-cohom:topology`(i)). -/
 -- blueprint.tex profinite-cohom:topology (i) (transport as continuous additive equivalence)
+-- PORT (PORT_STANDARD.md rule 2): `@[implicit_reducible]` — a transparent wrapper,
+-- `ContinuousAddEquiv.mk'` of the known homeomorphism.
+@[implicit_reducible]
 noncomputable def tateProfiniteContinuousAddEquivOfGrp
     (e : Additive ↥P ≃+ ↥(tateProfinite A i)) :
     letI := tateProfiniteTopologyOfGrp e

@@ -12026,5 +12026,29 @@
   "note": "Re-declaration of the seam formerly declared by the `maxHeartbeats 600000` marker (old key `…::maxHeartbeats=600000::indIso_coinflation_corLayer_compat_functorForm_sealed`). The heartbeat cost was statement elaboration under a postponed `max ?v u =?= u`; the `Rep.{u}` pin of `corLayerIndCoeff` (task port-debt-profinitecohomology-homologymackeycoinvariantsbridge-1) made the declaration green at the default 200000, so the ceiling was deleted. The seam itself is unchanged: the gate's seamcheck then reported the row as a hidden `ours` seam needing `corLayerIndCoeff` (the `exact …_sealed` reconciles the functor-form and map-form carriers through one delta of it). `corLayerIndCoeff` is a deliberate seal, verdict api-lemma (dashboard/definitions/CFT.ProfiniteCohomology.corLayerIndCoeff.json), so it is declared with this marker rather than tagged away. The flag is not needed for elaboration.",
   "task": "port-debt-profinitecohomology-homologymackeycoinvariantsbridge-1",
   "date": "2026-10-06"
+ },
+ "CFT.Duality.TateLESDeltaRungOneSquare::backward.isDefEq.respectTransparency.types=false::thetaOneDeltaLadderRung": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ihom",
+   "Function.Injective"
+  ],
+  "note": "Declared per-declaration `.types` knob kept from port-source: without it the `AddEquiv.apply_symm_apply` rewrite fails (`rewrite` failed: Did not find an occurrence of the pattern). seamcheck load-bearing set is Mathlib only (CategoryTheory.ihom, Function.Injective), no CFT definition."
+ },
+ "CFT.Duality.TateLESDeltaRungOneSquare::backward.isDefEq.respectTransparency.types=false::thetaOneDeltaLadderRung_lc": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ihom",
+   "Function.Injective"
+  ],
+  "note": "Declared per-declaration `.types` knob kept from port-source: without it the `AddEquiv.apply_symm_apply` rewrite fails (`rewrite` failed: Did not find an occurrence of the pattern). seamcheck load-bearing set is Mathlib only (CategoryTheory.ihom, Function.Injective), no CFT definition."
+ },
+ "CFT.ClassFormations.ReciprocityRecNaturality::backward.isDefEq.respectTransparency.types=false::recDomainTransport_apply_compatiblePair": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.layerQuotientInvariantsIso",
+   "CFT.ClassFormations.layerQuotientInvariantsLinearEquiv"
+  ],
+  "note": "Declared by port-source's scoped `respectTransparency.types false` (kept). The closing `recDomainTransport_hom_coe` step identifies the `compatResSymmHom e (layerQuotientInvariantsIso A h).symm` image of `w`'s vector with that vector, which needs `layerQuotientInvariantsIso` (a `Rep.mkIso` of a `Representation.Equiv`, not a wrapper) to unfold. Both definitions already carry `api-lemma` verdicts (task port-classformations-l51-2: `layerQuotientInvariantsIso_hom_hom_coe`); repointing this proof through that lemma needs the `Rep.Hom.hom.toLinearMap` vs `Rep.Hom.hom` coercion bridged under `compatResSymmHom_hom_toLinearMap`, not attempted within this task's budget (port-classformations-l54-1)."
  }
 }

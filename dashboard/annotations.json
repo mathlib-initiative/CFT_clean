@@ -90,6 +90,34 @@
   ],
   "note": "Inherited from port-source (per-declaration flag, already scoped there). Only Mathlib definitions load-bear (seamcheck: needs_ours = []). Without the flag, `rw [← ModuleCat.comp_apply, M.X₃.liftCycles_i]` fails to find `liftCycles ≫ iCycles` in the `ConcreteCategory.hom` goal produced by `ModuleCat.mono_iff_injective`, and a morphism-level restatement (`cancel_mono` then `liftCycles_i`) fails on the `Hom` type of the `ModuleCat.of k k ⟶ cycles` equation (the category instance reached through `CochainComplex (ModuleCat k) ℤ` vs `ModuleCat k`): Mathlib's `HomologicalComplex.liftCycles_i` is itself proved under `backward.isDefEq.respectTransparency false`. Port task port-classformations-l13-4."
  },
+ "CFT.Duality.FiniteLayerCupNegOne::backward.isDefEq.respectTransparency.types=false::finiteLayerCupCochainNegOne_mem_cocycles": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.tateNegOneCupCochain"
+  ],
+  "note": "Inherited per-declaration `.types false` from port-source (BUMP A.1: `↑(finiteLayerSc A C V (-1)).X₂` vs the Finsupp chains carrier for the `Finsupp.sum_fintype` rewrite motive). seamcheck row is uncaptured (unminimised needs); the only `ours` constant it names is `tateNegOneCupCochain` (verdict api-lemma, dashboard/definitions/CFT.Cup.tateNegOneCupCochain.json); the proof already goes through `tateNegOneCupCochain_isCocycle`. Task port-duality-l50-3.",
+  "task": "port-duality-l50-3",
+  "date": "2026-10-06"
+ },
+ "CFT.Duality.FiniteLayerCupTNAgreementPos::backward.isDefEq.respectTransparency=false::evalPairing_fixedLayer_coeff_square_swapped": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.homFixedRepIsoOfSubgroup",
+   "CFT.ProfiniteCohomology.tensorCoeff"
+  ],
+  "note": "Task port-duality-l50-3. Swapped twin of FiniteLayerCupTNAgreement::evalPairing_fixedLayer_coeff_square (same annotation): the tmul case is `rfl` across `tensorCoeff` (verdict api-lemma, dashboard/definitions/CFT.ProfiniteCohomology.tensorCoeff.json) and the tactic-built `homFixedRepIsoOfSubgroup` (verdict difficult, dashboard/definitions/CFT.ClassFormations.homFixedRepIsoOfSubgroup.json). seamcheck: uncaptured row, ours-blocked .default check FAIL. The port-source statement's `Rep.ihom` vs `ihom` carrier mismatch is not type-correct at .implicit, so the API-lemma route recorded in the homFixedRepIsoOfSubgroup verdict does not apply.",
+  "task": "port-duality-l50-3",
+  "date": "2026-10-06"
+ },
+ "CFT.Duality.FiniteLayerCupTNAgreementPos::backward.isDefEq.respectTransparency=false::profiniteLayerCup_evalPairing_swapped_eq_nakayamaPairing": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tensorCoeff"
+  ],
+  "note": "Task port-duality-l50-3. Swapped twin of FiniteLayerCupTNAgreementNonpos::profiniteLayerCup_evalPairing_eq_nakayamaPairing. The proof is `rw [profiniteLayerCup, tateCup_evalPairing_fixedLayer_coeff_reduction_swapped]` + monoidal reassociation; the second rewrite matches the unfolded `profiniteLayerCup` body only up to unfolding `tensorCoeff` (captured load-bearing set; verdict api-lemma, dashboard/definitions/CFT.ProfiniteCohomology.tensorCoeff.json: `Rep.ofHom` of a `codRestrict`, not a wrapper). Its API lemmas (`tensorCoeff_hom_toLinearMap`, `_hom_apply_tmul`) are element-level and do not apply to this morphism-level rewrite.",
+  "task": "port-duality-l50-3",
+  "date": "2026-10-06"
+ },
  "CFT.Duality.HomRepProfiniteTopologyLC::backward.isDefEq.respectTransparency=false::eSrc_continuous_toLC": {
   "cause": "upstream",
   "needs": [

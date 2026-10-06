@@ -144,7 +144,15 @@ lemma freeLiftLEquiv_symm_naturality {α : Type u} {M N : Rep k G} (ψ : M ⟶ N
   apply Representation.IntertwiningMap.ext
   exact (freeLift_hom_comp ψ x).symm
 
-set_option backward.isDefEq.respectTransparency false in
+-- Unfolding `shPhi` exposes Mathlib's `linearYonedaObjResProjectiveResolutionIso`, whose
+-- components are typed at `(barResolution k G).complex.X i ⟶ coind A` while the iso is stated
+-- at `(((resFunctor _).mapProjectiveResolution _).complex.linearYonedaObj k B).X i`; the five
+-- Mathlib definitions bridging the two spellings are opened here, scoped to this theorem,
+-- instead of switching off `backward.isDefEq.respectTransparency` (each one measured
+-- load-bearing).
+attribute [local implicit_reducible] Rep.barResolution
+  CategoryTheory.Functor.mapProjectiveResolution ChainComplex.linearYonedaObj
+  HomologicalComplex.unop CategoryTheory.linearYoneda in
 /-- **Constituent (Φ) naturality.** The cochain-level Shapiro isomorphism `shPhi`
 is natural in the coefficient `H`-module `A`: precomposition by
 `cochainsMap (id) (Coind f)` corresponds, across `shPhi`, to postcomposition by
@@ -791,7 +799,11 @@ theorem shCounit_δ {X : ShortComplex (Rep.{u} k G)} (hX : X.ShortExact)
   rw [groupCohomology.functor_map, groupCohomology.functor_map]
   exact hnat
 
-set_option backward.isDefEq.respectTransparency false in
+-- `sh H Y.Xᵢ n` is typed at `groupCohomology (indH …) n` while `goal2` is assembled from
+-- `homologyMap (shPhi …)` on `(inhomogeneousCochains …).homology n`: Mathlib's plain
+-- `def groupCohomology` is opened here (as in the `δSquares` section) instead of switching off
+-- `backward.isDefEq.respectTransparency`.
+attribute [local implicit_reducible] groupCohomology in
 /-- **δ-commutation of Shapiro's isomorphism `sh`** (blueprint `foundations:shapiro`,
 Prop. 1.13). For a short exact sequence of `H`-modules `Y` and its
 `coindFunctor`-image short exact sequence `hcoind`, the Shapiro isomorphisms
@@ -1234,6 +1246,21 @@ section DegreeZero
 variable (H : Subgroup G) (A : Rep k H)
 
 set_option backward.isDefEq.respectTransparency false in
+/-- **A `G`-invariant coinduced function is constant.** For `x ∈ (coind H.subtype A)ᴳ` and
+`σ : G`, `x(σ) = x(1)`: evaluate the invariance `(coind H.subtype A).ρ σ x = x` at `1`.
+
+The flag declares an `upstream` seam: Mathlib's `Representation.coind` body is ill-typed at
+`.implicit` transparency (its `restrict` proof reads `coindV` membership by unfolding), so
+evaluating `(coind φ ρ σ) f` at a point has no implicit route (task
+port-debt-foundations-shapiro-1, dashboard/definitions/CFT.Foundations.shEval1.json). This lemma is
+the single place where that evaluation happens; `shEval1` and `cor_comp_sh_eq_zero` consume it. -/
+theorem coind_invariants_apply_eq (x : (coind H.subtype A).ρ.invariants) (σ : G) :
+    (x.1 : G → A) σ = (x.1 : G → A) 1 := by
+  have hinv : ((coind H.subtype A).ρ σ) x.1 = x.1 :=
+    (Representation.mem_invariants _ _).1 x.2 σ
+  have h2 := congrArg (fun z : A.ρ.coindV H.subtype => (z : G → A) 1) hinv
+  simpa [Representation.coind_apply] using h2
+
 /-- **Evaluation-at-1 on invariants.** For a `G`-invariant coinduced function
 `x ∈ (coind H.subtype A)ᴳ`, its value `x(1) ∈ A` is `H`-invariant, so evaluation
 at `1 : G` defines a `k`-linear map `(coind H.subtype A)ᴳ →ₗ[k] Aᴴ`.
@@ -1255,15 +1282,9 @@ noncomputable def shEval1 :
     -- coinduction condition at `g = 1`
     have hc : (x.1 : G → A) (H.subtype h * 1) = A.ρ h ((x.1 : G → A) 1) :=
       (Representation.mem_coindV H.subtype A.ρ (x.1 : G → A)).1 x.1.2 h 1
-    -- `G`-invariance of `x`
-    have hinv : ((coind H.subtype A).ρ (H.subtype h)) x.1 = x.1 :=
-      (Representation.mem_invariants _ _).1 x.2 (H.subtype h)
-    have hinv' : (x.1 : G → A) (1 * H.subtype h) = (x.1 : G → A) 1 := by
-      have := congrArg (fun z : A.ρ.coindV H.subtype => (z : G → A) 1) hinv
-      simpa [Representation.coind_apply] using this
-    rw [mul_one] at hc
-    rw [one_mul] at hinv'
-    exact hc.symm.trans hinv'⟩
+    -- `G`-invariance of `x`: it is constant
+    rw [mul_one, coind_invariants_apply_eq H A x (H.subtype h)] at hc
+    exact hc.symm⟩
   map_add' x y := by
     apply Subtype.ext; rfl
   map_smul' r x := by
@@ -1278,8 +1299,115 @@ attribute [implicit_reducible] shEval1
 lemma shEval1_coe_apply (x : (coind H.subtype A).ρ.invariants) :
     (shEval1 H A x : A) = (x.1 : G → A) 1 := rfl
 
+-- `linYonedaPrecomp (barResolution k H) …` is typed at `(barResolution k H).complex` while
+-- `inhomogeneousCochainsIso A` is typed at `barComplex k H`, and `shRes H` reaches the bar
+-- resolution through `Functor.mapProjectiveResolution`: these two Mathlib definitions are opened
+-- here instead of switching off `backward.isDefEq.respectTransparency`.
 open groupCohomology in
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] Rep.barResolution
+  CategoryTheory.Functor.mapProjectiveResolution in
+/-- **Degree-0 cochain identity behind `sh_zero`.** In degree `0`, the assembled cochain-level
+Shapiro map `Θ = shPhi ≫ linYonedaPrecomp φ ≫ inhomogeneousCochainsIso.inv`
+(`φ = barChangeOfGroupChainMap H`), transported through the evaluation isomorphisms
+`cochainsIso₀`, is evaluation at `1` on the coinduced module (for all cochains, not only cocycles).
+Extracted from `sh_zero` (step (D)). -/
+theorem sh_zero_cochain :
+    (shPhi H A ≫ linYonedaPrecomp (Rep.barResolution k ↥H) (shRes H)
+        (barChangeOfGroupChainMap (k := k) H) A ≫ (inhomogeneousCochainsIso A).inv).f 0 ≫
+        (cochainsIso₀ A).hom
+      = (cochainsIso₀ (Rep.coind.{u, u, u, u} H.subtype A)).hom ≫
+        ModuleCat.ofHom ((LinearMap.proj 1 : (G → A.V) →ₗ[k] A.V) ∘ₗ
+          (A.ρ.coindV H.subtype).subtype) := by
+  -- Long proof (~80 lines), the three questions. Necessary? Mostly: it reads both sides at the
+  -- single degree-0 bar generator through four Mathlib isos (`inhomogeneousCochainsIso` twice,
+  -- `resCoindHomEquiv`, `cochainsIso₀`), none of which has a generator-evaluation API lemma, so
+  -- the local `hcoev`/`evalG`/`hshphi`/`hsymm` are those lemmas. A general lemma to extract?
+  -- `hcoev`/`evalG` are instances of "`inhomogeneousCochainsIso` evaluates at
+  -- `single j (single 1 1)`", which belongs upstream next to `inhomogeneousCochainsIso`. Wrong
+  -- construction or circular strategy? No: this is the direct computation (it was itself
+  -- extracted from `sh_zero`, which is now under 70 lines).
+  -- The `Rep.coind.{u, u, u, u}` pins fix the universes that elaborating `Rep.coind` under the
+  -- one-universe `cochainsIso₀`/`inhomogeneousCochainsIso` would otherwise leave as postponed
+  -- `max ?v u =?= u` constraints (no defeq caching while one is pending).
+  set e1 : ↥(A.ρ.coindV H.subtype) →ₗ[k] A.V :=
+    (LinearMap.proj 1 : (G → A.V) →ₗ[k] A.V) ∘ₗ (A.ρ.coindV H.subtype).subtype with he1
+  set φ := barChangeOfGroupChainMap (k := k) H with hφ
+  -- Combined degree-0 evaluation for the target `H`-side: `cochainsIso₀ A ∘ inv.f 0`
+  -- reads a hom out of the bar resolution at its degree-0 generator.
+  have hcoev : ∀ (w : ((Rep.barResolution k ↥H).complex.linearYonedaObj k A).X 0),
+      (groupCohomology.cochainsIso₀ A).hom.hom
+          (((groupCohomology.inhomogeneousCochainsIso A).inv.f 0).hom w)
+        = (w : (Rep.barResolution k ↥H).complex.X 0 ⟶ A).hom
+            (Finsupp.single (default : Fin 0 → ↥H) (MonoidAlgebra.single (1 : ↥H) 1)) := by
+    intro w
+    -- `hom.f 0 ∘ inv.f 0 = id`, and the forward iso reads a cochain at its generators.
+    have hround : ((groupCohomology.inhomogeneousCochainsIso A).hom.f 0).hom
+        (((groupCohomology.inhomogeneousCochainsIso A).inv.f 0).hom w) = w := by
+      have hid := HomologicalComplex.congr_hom
+        (groupCohomology.inhomogeneousCochainsIso A).inv_hom_id 0
+      rw [HomologicalComplex.comp_f, HomologicalComplex.id_f] at hid
+      have hid' := congrArg ModuleCat.Hom.hom hid
+      rw [ModuleCat.hom_comp, ModuleCat.hom_id] at hid'
+      exact congrFun (congrArg DFunLike.coe hid') w
+    have hevalA :
+        (((groupCohomology.inhomogeneousCochainsIso A).hom.f 0).hom
+            (((groupCohomology.inhomogeneousCochainsIso A).inv.f 0).hom w)).hom
+          (Finsupp.single (default : Fin 0 → ↥H) (MonoidAlgebra.single (1 : ↥H) 1))
+        = (((groupCohomology.inhomogeneousCochainsIso A).inv.f 0).hom w) default :=
+      congrFun (LinearEquiv.apply_symm_apply
+        (Rep.freeLiftLEquiv k ↥H (Fin 0 → ↥H) A)
+        (((groupCohomology.inhomogeneousCochainsIso A).inv.f 0).hom w)) default
+    rw [hround] at hevalA
+    simp only [groupCohomology.cochainsIso₀, LinearEquiv.toModuleIso_hom, ModuleCat.hom_ofHom]
+    exact hevalA.symm
+  -- `evalG` : the forward `inhomogeneousCochainsIso` reads a cochain at its generators.
+  have evalG : ∀ (c : (Fin 0 → G) → (Rep.coind.{u, u, u, u} H.subtype A)) (j : Fin 0 → G),
+      (((groupCohomology.inhomogeneousCochainsIso
+            (Rep.coind.{u, u, u, u} H.subtype A)).hom.f 0).hom c).hom
+          (Finsupp.single j (MonoidAlgebra.single (1 : G) 1)) = c j :=
+    fun c j => congrFun (LinearEquiv.apply_symm_apply
+      (Rep.freeLiftLEquiv k G (Fin 0 → G) (Rep.coind.{u, u, u, u} H.subtype A)) c) j
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro c
+  -- Unfold `Θ.f 0` as the composite of its three degree-0 components applied to `c`.
+  have hshphi : ((shPhi H A).f 0).hom c
+      = (Rep.resCoindHomEquiv H.subtype (Rep.free k G (Fin 0 → G)) A).symm
+          (((groupCohomology.inhomogeneousCochainsIso
+            (Rep.coind.{u, u, u, u} H.subtype A)).hom.f 0).hom c) := by
+    simp only [shPhi, Iso.trans_hom, Iso.symm_hom, HomologicalComplex.comp_f,
+      groupCohomology.linearYonedaObjResProjectiveResolutionIso]
+    rfl
+  -- LHS
+  simp only [HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply]
+  -- Pointwise formula for `resCoindHomEquiv.symm` (evaluation-at-`1` of the coinduced hom).
+  have hsymm : ∀ (u : ((Rep.barComplex k G).linearYonedaObj k
+        (Rep.coind.{u, u, u, u} H.subtype A)).X 0) (p : Rep.free k G (Fin 0 → G)),
+      ((Rep.resCoindHomEquiv H.subtype (Rep.free k G (Fin 0 → G)) A).symm u).hom p
+        = (((u : Rep.free k G (Fin 0 → G) ⟶ Rep.coind.{u, u, u, u} H.subtype A).hom p :
+            Rep.coind.{u, u, u, u} H.subtype A) : G → A) 1 := fun _ _ => rfl
+  rw [hshphi]
+  rw [hcoev]
+  rw [linYonedaPrecomp_f_hom_apply]
+  -- `(φ.f 0 ≫ g)` at the generator = `g` at `φ.f 0 (generator)`.
+  rw [Rep.hom_comp, Representation.IntertwiningMap.comp_apply, hφ, barChangeOfGroupChainMap_gen,
+    show (H.subtype ∘ (default : Fin 0 → ↥H)) = (default : Fin 0 → G) from
+      Subsingleton.elim _ _]
+  rw [hsymm, evalG]
+  -- RHS: `cochainsIso₀`/`e1` read off `c` at `default`; both sides are `(c default) 1`.
+  dsimp only [Rep.coindFunctor_obj]
+  unfold groupCohomology.cochainsIso₀
+  rw [LinearEquiv.toModuleIso_hom, ModuleCat.hom_ofHom, ModuleCat.hom_ofHom, he1,
+    LinearMap.comp_apply, LinearMap.proj_apply, Submodule.subtype_apply, LinearEquiv.coe_coe,
+    LinearEquiv.funUnique_apply, Function.eval_apply]
+
+-- `sh_hom` rewrites `sh H A 0` (typed at `groupCohomology`) into `homologyMap (shPhi H A) 0 ≫ …`
+-- (typed at `homology`), and `Θ` composes `linYonedaPrecomp (barResolution k H) …` with
+-- `inhomogeneousCochainsIso A` (typed at `barComplex`): Mathlib's `groupCohomology` and
+-- `Rep.barResolution` are opened here instead of switching off
+-- `backward.isDefEq.respectTransparency`.
+open groupCohomology in
+attribute [local implicit_reducible] Rep.barResolution groupCohomology in
 /-- **Degree-0 Shapiro isomorphism is evaluation at `1`.** Transported through the
 identifications `groupCohomology.H0Iso` of `H⁰(G, Ind^H_G A)` with `(Ind^H_G A)ᴳ`
 and of `H⁰(H, A)` with `Aᴴ`, the Shapiro isomorphism `sh H A 0` coincides with the
@@ -1294,6 +1422,12 @@ theorem sh_zero :
     (groupCohomology.H0Iso (coind H.subtype A)).inv ≫ (sh H A 0).hom ≫
         (groupCohomology.H0Iso A).hom
       = ModuleCat.ofHom (shEval1 H A) := by
+  -- Long proof (~65 lines), the three questions. Necessary? Yes: three transports (cochains →
+  -- cocycles via `cocyclesIso₀`, cocycles → homology via `homologyπ`, and the H-side glue
+  -- `homologyπ_comp_groupCohomologyIso_inv_H0Iso`), each a short categorical step. A general
+  -- lemma to extract? The cochain-level computation already is (`sh_zero_cochain`); the
+  -- cocycle transport mirrors `cor_zero` but over a different map, so no shared lemma. Wrong
+  -- construction or circular? No.
   -- Evaluation-at-`1` as a plain `k`-linear map on the coinduced module (no invariance).
   set e1 : ↥(A.ρ.coindV H.subtype) →ₗ[k] A.V :=
     (LinearMap.proj 1 : (G → A.V) →ₗ[k] A.V) ∘ₗ (A.ρ.coindV H.subtype).subtype with he1
@@ -1311,75 +1445,7 @@ theorem sh_zero :
   -- isomorphisms `cochainsIso₀` is evaluation-at-`1` `e1` (holds for all cochains).
   have hcochain : Θ.f 0 ≫ (groupCohomology.cochainsIso₀ A).hom
       = (groupCohomology.cochainsIso₀ (Rep.coind.{u, u, u, u} H.subtype A)).hom
-        ≫ ModuleCat.ofHom e1 := by
-    -- Combined degree-0 evaluation for the target `H`-side: `cochainsIso₀ A ∘ inv.f 0`
-    -- reads a hom out of the bar resolution at its degree-0 generator.
-    have hcoev : ∀ (w : (Rep.barResolution k ↥H).complex.X 0 ⟶ A),
-        (groupCohomology.cochainsIso₀ A).hom.hom
-            (((groupCohomology.inhomogeneousCochainsIso A).inv.f 0).hom w)
-          = w.hom (Finsupp.single (default : Fin 0 → ↥H) (MonoidAlgebra.single (1 : ↥H) 1)) := by
-      intro w
-      -- `hom.f 0 ∘ inv.f 0 = id`, and the forward iso reads a cochain at its generators.
-      have hround : ((groupCohomology.inhomogeneousCochainsIso A).hom.f 0).hom
-          (((groupCohomology.inhomogeneousCochainsIso A).inv.f 0).hom w) = w := by
-        have hid := HomologicalComplex.congr_hom
-          (groupCohomology.inhomogeneousCochainsIso A).inv_hom_id 0
-        rw [HomologicalComplex.comp_f, HomologicalComplex.id_f] at hid
-        have hid' := congrArg ModuleCat.Hom.hom hid
-        rw [ModuleCat.hom_comp, ModuleCat.hom_id] at hid'
-        exact congrFun (congrArg DFunLike.coe hid') w
-      have hevalA :
-          (((groupCohomology.inhomogeneousCochainsIso A).hom.f 0).hom
-              (((groupCohomology.inhomogeneousCochainsIso A).inv.f 0).hom w)).hom
-            (Finsupp.single (default : Fin 0 → ↥H) (MonoidAlgebra.single (1 : ↥H) 1))
-          = (((groupCohomology.inhomogeneousCochainsIso A).inv.f 0).hom w) default :=
-        congrFun (LinearEquiv.apply_symm_apply
-          (Rep.freeLiftLEquiv k ↥H (Fin 0 → ↥H) A)
-          (((groupCohomology.inhomogeneousCochainsIso A).inv.f 0).hom w)) default
-      rw [hround] at hevalA
-      simp only [groupCohomology.cochainsIso₀, LinearEquiv.toModuleIso_hom, ModuleCat.hom_ofHom]
-      exact hevalA.symm
-    -- `evalG` : the forward `inhomogeneousCochainsIso` reads a cochain at its generators.
-    have evalG : ∀ (c : (Fin 0 → G) → (Rep.coind.{u, u, u, u} H.subtype A)) (j : Fin 0 → G),
-        (((groupCohomology.inhomogeneousCochainsIso
-              (Rep.coind.{u, u, u, u} H.subtype A)).hom.f 0).hom c).hom
-            (Finsupp.single j (MonoidAlgebra.single (1 : G) 1)) = c j :=
-      fun c j => congrFun (LinearEquiv.apply_symm_apply
-        (Rep.freeLiftLEquiv k G (Fin 0 → G) (Rep.coind.{u, u, u, u} H.subtype A)) c) j
-    apply ModuleCat.hom_ext
-    apply LinearMap.ext
-    intro c
-    -- Unfold `Θ.f 0` as the composite of its three degree-0 components applied to `c`.
-    have hshphi : ((shPhi H A).f 0).hom c
-        = (Rep.resCoindHomEquiv H.subtype (Rep.free k G (Fin 0 → G)) A).symm
-            (((groupCohomology.inhomogeneousCochainsIso
-              (Rep.coind.{u, u, u, u} H.subtype A)).hom.f 0).hom c) := by
-      simp only [shPhi, Iso.trans_hom, Iso.symm_hom, HomologicalComplex.comp_f,
-        groupCohomology.linearYonedaObjResProjectiveResolutionIso,
-        HomologicalComplex.Hom.isoOfComponents_inv_f,
-        LinearEquiv.toModuleIso_inv]
-      rfl
-    -- LHS
-    simp only [hΘ, HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply]
-    -- Pointwise formula for `resCoindHomEquiv.symm` (evaluation-at-`1` of the coinduced hom).
-    have hsymm : ∀ (u : Rep.free k G (Fin 0 → G) ⟶ Rep.coind.{u, u, u, u} H.subtype A)
-        (p : Rep.free k G (Fin 0 → G)),
-        ((Rep.resCoindHomEquiv H.subtype (Rep.free k G (Fin 0 → G)) A).symm u).hom p
-          = ((u.hom p : Rep.coind.{u, u, u, u} H.subtype A) : G → A) 1 := fun _ _ => rfl
-    rw [hshphi]
-    erw [hcoev]
-    rw [linYonedaPrecomp_f_hom_apply]
-    -- `(φ.f 0 ≫ g)` at the generator = `g` at `φ.f 0 (generator)`.
-    rw [Rep.hom_comp, Representation.IntertwiningMap.comp_apply, hφ, barChangeOfGroupChainMap_gen,
-      show (H.subtype ∘ (default : Fin 0 → ↥H)) = (default : Fin 0 → G) from
-        Subsingleton.elim _ _]
-    erw [hsymm]; rw [evalG]
-    -- RHS: `cochainsIso₀`/`e1` read off `c` at `default`; both sides are `(c default) 1`.
-    dsimp only [Rep.coindFunctor_obj]
-    unfold groupCohomology.cochainsIso₀
-    rw [LinearEquiv.toModuleIso_hom, ModuleCat.hom_ofHom, ModuleCat.hom_ofHom, he1,
-      LinearMap.comp_apply, LinearMap.proj_apply, Submodule.subtype_apply, LinearEquiv.coe_coe,
-      LinearEquiv.funUnique_apply, Function.eval_apply]
+        ≫ ModuleCat.ofHom e1 := sh_zero_cochain H A
   -- Transport (D) to cocycles via `cocyclesIso₀`, exactly as in `cor_zero`.
   have hfA : (cocyclesIso₀ A).hom ≫ ModuleCat.ofHom A.ρ.invariants.subtype
       = iCocycles A 0 ≫ (cochainsIso₀ A).hom := by
@@ -1451,16 +1517,18 @@ both sides are `Σ σ·a` after the inversion reindexing `G/H ≃ H\G`. -/
 theorem cor_comp_sh_eq_zero (B : Rep k G) (H : Subgroup G) [Finite (G ⧸ H)] :
     (sh H (Rep.res H.subtype B) 0).hom ≫ cor B H 0 =
       (groupCohomology.functor k G 0).map (shCounit H B) := by
+  -- Long proof (~75 lines), the three questions. Necessary? Mostly: the categorical part is the
+  -- last four lines; the bulk is the invariants identity `hinv` (a coset-sum reindexing by
+  -- inversion `G ⧸ H ≃ H \ G`). A general lemma to extract? `hconst` ("a `G`-invariant coinduced
+  -- function is constant") was shared with `shEval1`'s membership proof: extracted as
+  -- `coind_invariants_apply_eq`, which also isolates the upstream `Representation.coind` seam.
+  -- Wrong construction or circular? No. The flag here declares only the `corNorm` seam of the
+  -- `change corNormRaw …` step (task port-debt-foundations-shapiro-1-1).
   classical
   set A := Rep.res H.subtype B with hA
-  -- A `G`-invariant coinduced function is constant.
+  -- A `G`-invariant coinduced function is constant (`coind_invariants_apply_eq`).
   have hconst : ∀ (x : (coind H.subtype A).ρ.invariants) (σ : G),
-      (x.1 : G → A) σ = (x.1 : G → A) 1 := by
-    intro x σ
-    have hinv : ((coind H.subtype A).ρ σ) x.1 = x.1 :=
-      (Representation.mem_invariants _ _).1 x.2 σ
-    have h2 := congrArg (fun z : A.ρ.coindV H.subtype => (z : G → A) 1) hinv
-    simpa [Representation.coind_apply] using h2
+      (x.1 : G → A) σ = (x.1 : G → A) 1 := coind_invariants_apply_eq H A
   -- Its value at `1` is `H`-invariant.
   have ha : ∀ (x : (coind H.subtype A).ρ.invariants) (h : H),
       A.ρ h ((x.1 : G → A) 1) = (x.1 : G → A) 1 := by

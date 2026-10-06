@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.genuineResIhomFixedIso",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "fix": "rfl API lemma `genuineResIhomFixedIso_inv_hom_apply : (genuineResIhomFixedIso π e he A D).inv.hom g = genuineFixedComp π A D g`, then reprove genuineCoeffDescent_eq_genuinePhiOfPsi by `simp only [genuineCoeffDescent, genuinePhiOfPsi, Iso.trans_hom, Iso.symm_hom, Rep.hom_comp, Functor.mapIso_hom]`, `rw [Representation.IntertwiningMap.comp_apply ×4]`, `generalize`, `rw [genuineResIhomFixedIso_inv_hom_apply, genuineFixedComp_coe]`, `LinearMap.ext`, `rw [genuineHomFixedRepIso_inv_hom_apply_coe]`",
+   "outcome": "fails before the lemma is reached: `error: synthesized type class instance is not definitionally equal to expression inferred by typing rules, synthesized AddCommGroup.toIntModule ↥(Representation.invariants (MonoidHom.comp ((Rep.res π A).ihom.obj D).ρ π.ker.subtype)) inferred (((Rep.res π A).ihom.obj D).quotientToInvariants π.ker).hV2` at the comp_apply rewrites, then `rw [genuineFixedComp_coe]`: `Did not find an occurrence … The target expression is not type-correct under the implicit transparency level`",
+   "evidence": "lake env lean CFT/ClassFormations/GenuineCoeffDescentReconcile.lean (attempt reverted; the theorem keeps port-source's `rfl` and is declared)"
+  }
+ ],
+ "reason": "intrinsic to the consumer: the two descents agree only on underlying vectors, and the carriers involved are `Rep.quotientToInvariants` (module instance `hV2`) vs `genuineFixedComp`'s `invariants` codomain (instance `AddCommGroup.toIntModule`) — the ℤ-module instance diamond of tasks/sources/BUMP.md §A.1, not a property of this definition; the same carrier mismatch drives the existing `difficult` verdict of `homFixedRepIsoOfSubgroup` (port-duality-l48-4). Rep.mkIso of a Representation.Equiv literal with a bijectivity proof: not a transparent wrapper",
+ "task": "port-classformations-l57-1",
+ "date": "2026-10-07"
+}

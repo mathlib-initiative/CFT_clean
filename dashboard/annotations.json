@@ -46,6 +46,36 @@
   "task": "port-classformations-l56-1",
   "date": "2026-10-06"
  },
+ "CFT.ClassFormations.DeflationForwardMorphismNTNat::backward.isDefEq.respectTransparency.types=false::nakayamaTateDualIso_deflMor_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "CharacterModule"
+  ],
+  "note": "Declared seam whose load-bearing set is Mathlib-only (seamcheck, task port-classformations-l57-1); the deflation twin of InflationForwardMorphismNTNat's nakayamaTateDualIso_infMor_naturality. After `AddMonoidHom.ext`, `rw [AddMonoidHom.comp_apply]` must see the composite through Mathlib's `CharacterModule` (a plain def for `A →+ AddCircle`) at instance transparency. Removing the flag: `Tactic rewrite failed: Did not find an occurrence of the pattern`. Fix upstream: make `CharacterModule` reducible or state the `CharacterModule` API on it.",
+  "task": "port-classformations-l57-1",
+  "date": "2026-10-07"
+ },
+ "CFT.ClassFormations.GenuineCoeffDescentReconcile::backward.isDefEq.respectTransparency=false::genuineCoeffDescent_eq_genuinePhiOfPsi": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.genuineFixedComp",
+   "CFT.ClassFormations.genuineResIhomFixedIso",
+   "CFT.ClassFormations.homFixedRepIsoOfSubgroup",
+   "CFT.ClassFormations.resFixedTrivIso"
+  ],
+  "note": "The two genuine coefficient descents agree on underlying vectors, which port-source proves by `rfl` after `Iso.ext`/`Rep.hom_ext`/`Subtype.ext`. The wrappers on the path (genuinePhiOfPsi, genuineCoeffDescent, genuineHomFixedRepIso, ihomCongr) are tagged @[implicit_reducible] in this task; what remains are Rep.mkIso constructions whose verdicts are recorded (genuineFixedComp, resFixedTrivIso: api-lemma; homFixedRepIsoOfSubgroup, genuineResIhomFixedIso: difficult). A rewrite through their apply lemmas fails on the `Rep.hV2` vs `AddCommGroup.toIntModule` instance mismatch of the `quotientToInvariants` carrier (see dashboard/definitions/CFT.ClassFormations.genuineResIhomFixedIso.json); seamcheck row is unminimised (captured=false).",
+  "task": "port-classformations-l57-1",
+  "date": "2026-10-07"
+ },
+ "CFT.ClassFormations.LayerHomTNPosPerU::backward.isDefEq.respectTransparency.types=false::homSidePosLayerASideEquiv_naturality_aSide": {
+  "cause": "upstream",
+  "needs": [
+   "FiniteGrp.of"
+  ],
+  "note": "Declared seam whose load-bearing set is Mathlib-only after `aSidePosLayerDualFunctor` was tagged @[implicit_reducible] (seamcheck, task port-classformations-l57-1). The statement applies `(aSidePosLayerDualFunctor A (2 - i) _).map f` to an element of `(tateProfiniteDiagram A (2 - i) _).obj U.unop`'s Pontryagin dual; the carrier of `FiniteGrp.of X` is `X` only through Mathlib's `FiniteGrp.of`. Removing the flag: `rw [homSidePosLayerReducedATransition_apply_aSide]` finds no occurrence. Fix upstream: a reducible `FiniteGrp.of` carrier or an `FiniteGrp.coe_of` simp-normal form usable by `rw`.",
+  "task": "port-classformations-l57-1",
+  "date": "2026-10-07"
+ },
  "CFT.ClassFormations.TateLESBoundaryZeroSnakeMixedCore::backward.isDefEq.respectTransparency=false::unMixedSnakeSrcReconcile": {
   "cause": "upstream",
   "needs": [

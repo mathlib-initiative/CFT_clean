@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.aSidePosLayerDualFunctor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the def (LayerHomTNNaturalPos)",
+   "outcome": "homSidePosLayerReducedATransition_apply_aSide and homSidePosLayerASideEquiv_naturality_aSide no longer need it (only Mathlib's FiniteGrp.of remains: upstream)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.LayerHomTNPosPerU CFT.ClassFormations.LayerHomTNNaturalPos: hidden ours 0; lake build green"
+  }
+ ],
+ "reason": "transparent wrapper: `Functor.mk` of known objects (`FiniteGrp.of` of the layer Pontryagin duals) and known maps (`PontryaginDual.map` of the layer maps); the laws are Props",
+ "task": "port-classformations-l57-1",
+ "date": "2026-10-07"
+}

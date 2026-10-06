@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.posLayerRedW",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new API lemma `posLayerRedW_le_fixer` (the right meet factor, `inf_le_right`), sibling of the existing `posLayerRedW_le`; `posLayerRedW_isFixedBy` uses it instead of unfolding",
+   "outcome": "posLayerRedW_isFixedBy no longer fails",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.LayerHomTNPosPerU: hidden ours 3 -> 0; lake build green"
+  }
+ ],
+ "reason": "`U.unop ⊓ (exists_openNormal_isFixedBy …).choose` carries a `Classical.choose`; its two meet-factor lemmas `posLayerRedW_le` / `posLayerRedW_le_fixer` are the interface (tagging would expose the choice term to unification)",
+ "task": "port-classformations-l57-1",
+ "date": "2026-10-07"
+}

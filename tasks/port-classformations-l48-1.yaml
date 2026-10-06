@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l48-1
 title: "Port 1 ClassFormations module(s), import level 48, slab 17: TateLESExactA'Zero"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l02-1, port-classformations-l03-1, port-classformations-l19-2, port-classformations-l42-1, port-classformations-l44-1, port-classformations-l44-2, port-classformations-l46-3, port-classformations-l47-1, port-classformations-l47-2, port-classformations-l47-4]
 summary: "Port 1 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,10 @@ notes: |
   2026-09-29 (operator re-level): `CFT/ClassFormations/SeamKerDivisionLift.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 50. Moved to `port-classformations-l50-2`.
   2026-09-29 (operator re-level): `CFT/ClassFormations/CofinalLayerHomTNNonposStepBAssembly.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 71. Moved to `port-classformations-l71-1`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 48).
+  2026-09-30 (worker): ported `CFT/ClassFormations/TateLESExactA'Zero.lean` verbatim from port-source; only change is dropping the
+  unused simp argument `eqToHom_trans_assoc` in the δ-square of `tateLESComplexA'ZeroIso` (linter.unusedSimpArgs). No retired names,
+  no file-level options, no erw, no sorry. seamcheck: 2 checked, 0 fail (no tags, no declared seams). Longest tactic proof
+  (`tateLESComplexA'ZeroIso`) is 35 lines, under the rule-6 threshold. Full build green, GATE PASS.
+  Lessons:
+  - next time, when a module's imports all landed already, expect a verbatim port: build first, the only residue is usually
+    `linter.unusedSimpArgs` warnings (simp lemmas that became redundant on rc3) — drop the argument, do not silence the linter.

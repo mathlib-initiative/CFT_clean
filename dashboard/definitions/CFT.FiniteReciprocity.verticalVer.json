@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.FiniteReciprocity.verticalVer",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/FiniteReciprocity/Naturality.lean (sibling verticalPi was already tagged by port-finitereciprocity-l48-1); rebuild; re-run seamcheck",
+   "outcome": "the extracted lemma NakayamaMapNaturality::verticalVer_tnTargetDual_inv: hidden, captured, needs_ours [verticalVer] -> needs_ours [] (upstream/convention only)",
+   "evidence": "seamcheck before (.lake/seams-r3.json: `python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --out .lake/seams-r3.json CFT.FiniteReciprocity.Inflation CFT.FiniteReciprocity.NakayamaMapNaturality`) vs after (.lake/seams-r4.json, NakayamaMapNaturality + Naturality); build green"
+  }
+ ],
+ "reason": "Transparent wrapper: the body is `ModuleCat.ofHom (verLinear G H)` under a `letI` Fintype instance; a bundled map of a known linear map, no choice of ours.",
+ "task": "port-finitereciprocity-l49-1",
+ "date": "2026-10-06"
+}

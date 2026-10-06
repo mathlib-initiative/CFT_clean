@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.FiniteReciprocity.verticalInclNorm",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/FiniteReciprocity/Naturality.lean; rebuild; re-run seamcheck (with rhoHNormQuot tagged in the same step)",
+   "outcome": "NakayamaMapNaturality::naturality_ver_square: needs_ours [invTop, tnZeroDual, verticalInclNorm, rhoHNormQuot] -> [invTop, tnZeroDual]; with the marker removed the ours-blocked `.default` check went from FAIL (38 s) to HB-TIMEOUT (undecided), so the marker stays for invTop/tnZeroDual (owned by port-finitereciprocity-l48-1-1)",
+   "evidence": "seamcheck before (.lake/seams-r5.json: `python3 dashboard/tools/seamcheck.py --repo . --jobs 8 --hb-recheck-units 40000000 --uncaptured-ours-check-units 1000000 --out .lake/seams-r5.json CFT.FiniteReciprocity.NakayamaMapNaturality`, marker removed as a probe) vs after tagging (.lake/seams-r6.json, same command); `lake build CFT.FiniteReciprocity.NakayamaMapNaturality CFT.FiniteReciprocity.Inflation` green, 0 warnings"
+  }
+ ],
+ "reason": "Transparent wrapper: the body is the composite `(tateCohomologyIsoNormQuotient C).inv ≫ tateRes C H 0 ≫ (tateCohomologyIsoNormQuotient (res C)).hom` of known maps.",
+ "task": "port-finitereciprocity-l49-1",
+ "date": "2026-10-06"
+}

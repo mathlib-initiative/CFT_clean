@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.FiniteReciprocity.zmodCastCard",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/FiniteReciprocity/NaturalityGroupIsoZMod.lean; rebuild; re-run seamcheck",
+   "outcome": "zmodCastCard_intCast: needs_ours [zmodCastCard] -> [] (residue `AddMonoidHom.toIntLinearMap`, Mathlib)",
+   "evidence": "seamcheck before/after (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.FiniteReciprocity.Inflation CFT.FiniteReciprocity.NakayamaMapNaturality CFT.FiniteReciprocity.NaturalityGroupIsoZMod` → .lake/seams2.json/.lake/seams3.json); `lake build` of the three modules green, 0 warnings"
+  }
+ ],
+ "reason": "Transparent wrapper: `ModuleCat.ofHom` of `(ZMod.castHom _ _).toAddMonoidHom.toIntLinearMap`.",
+ "task": "port-finitereciprocity-l49-1",
+ "date": "2026-10-06"
+}

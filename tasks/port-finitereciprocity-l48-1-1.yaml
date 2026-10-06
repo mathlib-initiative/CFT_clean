@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-finitereciprocity-l48-1-1
 title: "Minimise the declared seam of CFT.FiniteReciprocity.Naturality naturality_cor_square and spend the attempt on tnZeroDual / invTop / characterModuleReflexive"
-status: open
+status: complete
 priority: high
 depends_on: []
 summary: "naturality_cor_square (CFT/FiniteReciprocity/Naturality.lean) is declared with `set_option backward.isDefEq.respectTransparency false in`; its seamcheck row is NOT CAPTURED and the ours-blocked check FAILS, so an `ours` definition is load-bearing. Find which, and give CFT.FiniteReciprocity.tnZeroDual, CFT.FiniteReciprocity.invTop, CFT.Foundations.characterModuleReflexive their per-definition attempt + verdict file."
@@ -45,3 +45,27 @@ notes: |
   `corDualTate_tnZeroDual_inv_tateZeroEvalIso` and tagging verticalVer, verticalInclNorm, rhoHNormQuot (Naturality.lean),
   `NakayamaMapNaturality::naturality_ver_square` names only [invTop, tnZeroDual] (.lake/seams-r6.json); with its marker
   removed the ours-blocked `.default` check is HB-TIMEOUT, so re-probe it once invTop_apply lands.
+
+  Session 1 (port-finitereciprocity-l48-1-1, 2026-10-06): seam removed, marker and annotation dropped.
+  - Bisection: split the proof into `verticalPi_tnTargetDual_inv` (target square, was `e_target`),
+    `verticalPi_rho_hom` (the rho square, was `key`) and the closing step. `verticalPi_rho_hom` is captured with
+    Mathlib-only `needs` [Representation.trivial]; `verticalPi_tnTargetDual_inv` needed `CFT.Foundations.piLinear`
+    (existing api-lemma verdict) -> new rfl API lemma `verticalPi_eq_ofHom_piLinear`, rewritten before the ext.
+  - The load-bearing step was the closing `simp only [rhoNormQuot, rhoHNormQuot, verticalCorNorm, …]` + `rw`: the
+    simp-recorded delta-unfoldings of `rhoHNormQuot` / `verticalCorNorm` make the stored term need them, and the
+    `.default` re-check then times out descending into `tateCohomologyIsoNormQuotient` (hence the NOT CAPTURED
+    130-constant superset naming tnZeroDual / invTop / characterModuleReflexive, none of which is load-bearing —
+    no verdict written for them, nothing to spend). Fix: rfl API lemmas `rhoHNormQuot_hom`, `verticalCorNorm_eq`
+    and a single `rw` chain. Verdicts: dashboard/definitions/CFT.FiniteReciprocity.{rhoHNormQuot,verticalCorNorm}.json
+    (api-lemma). seamcheck .lake/s2.json: naturality_cor_square OK; no new hidden ours.
+  Lessons:
+  - next time an uncaptured row names heavy `ours` definitions, look first for `simp only [<our wrapper>]` unfolds
+    in the proof: simp's recorded delta step is the seam, and the `.default` re-check's lazy delta drags in the
+    whole construction underneath (the superset), not the wrapper itself. An rfl API lemma + `rw` fixes it.
+  - next time you bisect a seam, replicate the step as a theorem taking the earlier `have`s as hypotheses in a
+    scratch file that pastes `seamcheck.py`'s LEAN_TEMPLATE up to `end SeamCheck` and calls `SeamCheck.run` at
+    `.implicit` (needs `set_option Elab.async false` and `getConstInfo`, not `env.find?`/`value!`): ~10 s per
+    variant vs ~25 min for a module seamcheck whose ours-blocked check hits HB-TIMEOUT.
+  - watch for: a module seamcheck with an undeclared heavy row exceeds the bash 600 s cap (the ours-blocked check
+    alone took 1115 s here); run it under nohup and poll.
+

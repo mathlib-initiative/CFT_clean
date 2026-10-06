@@ -245,8 +245,6 @@ agrees with evaluating the underlying linear map; `forget₂_map` is `rfl`. -/
 private lemma forget₂Ab_apply {M N : ModuleCat k} (f : M ⟶ N) (x : M) :
     (forget₂ (ModuleCat k) Ab).map f x = f.hom x := rfl
 
--- BUMP: A.1 — `↑((homCochainComplex M).X a)` vs `X.X a ⟶ M` (`linearYonedaObj` carrier) seam
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Element-level connecting-map representative (`cup:tate` (iii)).** The
 element-level snake representative of `homComplexδ` on the class of a
 `cycles`-object element, bridging the morphism-level `homComplexδ_liftCycles`

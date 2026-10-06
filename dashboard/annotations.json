@@ -7151,7 +7151,7 @@
    "TensorProduct.liftAux",
    "Submodule.Quotient.mk"
   ],
-  "note": "Declared at port-source; load-bearing set Mathlib-only (seamcheck, task port-profinitecohomology-l20-1; 100 constants, the representative ones listed): the `groupHomology.indIso` / `Rep.indCoindIso` coefficient objects only match after unfolding Mathlib's induced/coinduced representation and coinvariants constructions (`Representation.ind`, `Representation.coind`, `Representation.Coinvariants.ker`); the theorem fails even at default transparency without the flag. The final `convert h using 6` reconciles two defeq `DecidableEq (Q ⧸ N)` representations."
+  "note": "Declared at port-source; load-bearing set Mathlib-only (seamcheck, task port-profinitecohomology-l20-1; 100 constants, the representative ones listed): the `groupHomology.indIso` / `Rep.indCoindIso` coefficient objects only match after unfolding Mathlib's induced/coinduced representation and coinvariants constructions (`Representation.ind`, `Representation.coind`, `Representation.Coinvariants.ker`); the theorem fails even at default transparency without the flag. Re-tested 2026-10-06 (task port-debt-profinitecohomology-homologycoindisocoinf-1): with the tail now `rw [show QuotientGroup.instDecidableEq… N = fun a b => Classical.propDecidable _ from Subsingleton.elim _ _]; exact h` (no `convert`), removing the flag makes the very first `groupHomology.map_id_comp` rewrite fail (`Did not find an occurrence of the pattern`): the composite's intermediate object `(Rep.quotientToCoinvariantsFunctor k N).obj (Rep.ind …)` meets `quotientToCoinvariants (Rep.ind …)` only by unfolding Mathlib's functor (it has only `obj_V`/`map_hom_toLinearMap` simps lemmas, no `_obj`). The .implicit re-check (seamcheck) names Mathlib constants only, `needs_ours` = [] (incl. `Rep.quotientToCoinvariantsFunctor`, `Rep.indCoindIso`)."
  },
  "CFT.ProfiniteCohomology.CoeffNormCoindBridge::maxRecDepth=4000::coeffNorm_coindCoinvIso_coindFixedIso_compat": {
   "cause": "construction",
@@ -7191,22 +7191,6 @@
    "tateComplexFunctor"
   ],
   "note": "Only Mathlib definitions load-bear (seamcheck: needs_ours = [], needs = [tateComplexFunctor, tateCohomologyFunctor]). The proof is the image of `tateCorLayerBridge_relabel_chain` under `HomologicalComplex.homologyFunctor`; the resulting equation is typed at `homologyFunctor.obj (tateComplex _)` while the statement is typed at `tateCohomology _ i`, a Mathlib abbrev for `(tateCohomologyFunctor i).obj _` with `tateCohomologyFunctor` a plain def. Fix upstream: a reducible identification of `(tateCohomologyFunctor n).obj M` with `(tateComplex M).homology n`. Port task port-profinitecohomology-l23-1 (review round 2)."
- },
- "CFT.ProfiniteCohomology.TateCorestrictionNaturality::backward.isDefEq.respectTransparency=false::tateLayerCor_naturality_atoms_neg": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ProfiniteCohomology.corLayerCoeffIso",
-   "CFT.ProfiniteCohomology.deflation"
-  ],
-  "note": "Seamcheck (task port-profinitecohomology-l25-1): the negative-degree branch cancels `tateNegIsoHomology` inverse-hom pairs whose objects agree only up to the `restrictionONS H U` / `U.subgroupOf H` defeq and the corLayerCoeffIso / deflation constructions (both `api-lemma` verdicts: dashboard/definitions/CFT.ProfiniteCohomology.corLayerCoeffIso.json, CFT.ProfiniteCohomology.deflation.json). Port-source declared the same marker; the residual seam is the presentation change between the two layer subgroups, which no API lemma states."
- },
- "CFT.ProfiniteCohomology.TateCorestrictionNaturality::backward.isDefEq.respectTransparency=false::tateLayerCor_naturality_atoms_negOne_elem": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ProfiniteCohomology.compatibleNormKerMap",
-   "CFT.ProfiniteCohomology.corLayerCoeffIso"
-  ],
-  "note": "Seamcheck (task port-profinitecohomology-l25-1): the degree-(-1) elementwise descent crosses the `restrictionONS`/`subgroupOf` presentation seam inside compatibleNormKerMap / corLayerCoeffIso terms (both `api-lemma` verdicts: dashboard/definitions/CFT.ProfiniteCohomology.compatibleNormKerMap.json, CFT.ProfiniteCohomology.corLayerCoeffIso.json); port-source declared the same marker. Removing it needs the presentation change stated as an API lemma on the normKer maps."
  },
  "CFT.ProfiniteCohomology.TateDeflationRestrictionCompat::backward.isDefEq.respectTransparency.types=false::hSide_deflation_transition_transport_inner_negOne": {
   "cause": "construction",
@@ -11680,19 +11664,6 @@
   "task": "port-finitereciprocity-l48-1",
   "date": "2026-10-06"
  },
- "CFT.FiniteReciprocity.Naturality::backward.isDefEq.respectTransparency=false::naturality_cor_square": {
-  "cause": "construction",
-  "needs": [
-   "CFT.FiniteReciprocity.tnZeroDual",
-   "CFT.FiniteReciprocity.invTop",
-   "CFT.Foundations.characterModuleReflexive",
-   "CFT.Foundations.hTwoZDualIsoAbelianization",
-   "CFT.Foundations.piLinear"
-  ],
-  "note": "Row NOT CAPTURED (130-constant superset); `needs` is the unminimised ours part. The ours-blocked `.default` check FAILS (`seamcheck --uncaptured-ours-check-units 1000000`, this task), so an ours definition is load-bearing — most likely the final `rw [reassoc_of% key]` whose closing `rfl` reconciles the `rho`/`rhoHNormQuot` packaging. The port-source `.types` marker is no longer needed after the extraction of `resDualTate_tnZeroDual_inv_tateZeroEvalIso`, so the theorem is declared with the core marker instead. Verdicts: hTwoZDualIsoAbelianization, piLinear api-lemma; tnZeroDual, invTop, characterModuleReflexive have none yet — minimisation and the per-definition attempt are task port-finitereciprocity-l48-1-1.",
-  "task": "port-finitereciprocity-l48-1",
-  "date": "2026-10-06"
- },
  "CFT.FiniteReciprocity.NaturalityGroupIso::backward.isDefEq.respectTransparency.types=false::tateH0ToTateZero_naturality_groupIso": {
   "cause": "upstream",
   "needs": [
@@ -11762,5 +11733,79 @@
    "groupCohomology.functor"
   ],
   "note": "Inherited per-declaration `.types false` from port-source (BUMP A.1); seamcheck lists no `CFT.*` constant. `(groupCohomology.functor ℤ _ n).map ((quotientToInvariantsFunctor ℤ V).map φ)` must be seen through `groupCohomology.functor`/`quotientToInvariantsFunctor` to meet `groupCohomology.map_comp`'s `Rep.res (MonoidHom.id _) (M.quotientToInvariants V) ⟶ …` argument. Without the option: `rewrite failed: Did not find (groupCohomology.functor ?k ?G ?n).map ?φ` (port-duality-l49-3)."
+ },
+ "CFT.Cup.HomComplexConnecting::upstream::homComplexδ_homologyπ": {
+  "cause": "upstream",
+  "needs": [
+   "LinearMap.toAddMonoidHom",
+   "Function.Injective",
+   "ComplexShape.up",
+   "ComplexShape.up'"
+  ],
+  "note": "RELOCATED, not reduced (port-debt-cup-homcomplexconnecting-1): the `set_option backward.isDefEq.respectTransparency.types false in` (and its `-- BUMP: A.1` comment) above this theorem was dead at rc3 — the proof compiles unchanged without it. The row still fails the `.implicit` re-check on Mathlib-only constants: `ModuleCat.mono_iff_injective` applied to `iCycles` (`Function.Injective` of the `forget₂ _ Ab` / `LinearMap.toAddMonoidHom` coercion, NOT-A-PI at `.implicit`) and the `rfl : n + 1 = n + 1` passed for `(ComplexShape.up ℤ).Rel n (n + 1)` (needs `ComplexShape.up`/`up'`), both inside Mathlib's `ShortComplex.ShortExact.δ_apply` / `HomologicalComplex.cyclesMk` API. seamcheck .lake/seams.json: hidden, captured, needs_ours [] (homComplexFunctor is tagged, verdict dashboard/definitions/CFT.Cup.homComplexFunctor.json).",
+  "task": "port-debt-cup-homcomplexconnecting-1",
+  "date": "2026-10-06"
+ },
+ "CFT.Cup.HomComplexConnecting::backward.isDefEq.respectTransparency.types=false::homCochainComplex_X_eqToHom_apply": {
+  "cause": "upstream",
+  "needs": [
+   "ChainComplex.linearYonedaObj",
+   "CategoryTheory.linearYoneda",
+   "HomologicalComplex.unop",
+   "CategoryTheory.eqToHom"
+  ],
+  "note": "KEPT and annotated (port-debt-cup-homcomplexconnecting-1): the `set_option backward.isDefEq.respectTransparency.types false in` above this private `_apply` lemma is load-bearing for the closing `subst h; simp`: the statement types `u : ↑((homCochainComplex M).X a)` and composes it as `eqToHom … ≫ u`, i.e. as `X.X a ⟶ M`, which holds only after unfolding Mathlib's plain `ChainComplex.linearYonedaObj` carrier (`@[simps! X d]` def, itself defined under `respectTransparency.types false`). Without the flag the only closer found was a default-transparency terminal `exact (Category.id_comp u).symm`, which is hiding, not removal (TechDebt §C18; PORT_STANDARD §3 rule 8), so the flag stays. seamcheck .lake/seams.json: captured, needs_ours [], needs as listed. Upstream fix only (`linearYonedaObj` carrier).",
+  "task": "port-debt-cup-homcomplexconnecting-1",
+  "date": "2026-10-06"
+ },
+ "CFT.Cup.HomComplexConnecting::backward.isDefEq.respectTransparency.types=false::homologyπ_cyclesMk_reindex": {
+  "cause": "upstream",
+  "needs": [
+   "ChainComplex.linearYonedaObj",
+   "CategoryTheory.linearYoneda",
+   "HomologicalComplex.unop",
+   "CategoryTheory.eqToHom",
+   "LinearMap.toAddMonoidHom"
+  ],
+  "note": "KEPT and annotated (port-debt-cup-homcomplexconnecting-1): the `set_option backward.isDefEq.respectTransparency.types false in` above this private lemma is load-bearing for the `rw [hWV]; simp` closing `W = V`: `hWV : W = eqToHom … ≫ V` types `V : ↑((homCochainComplex M).X j)` as `X.X j ⟶ M`, which needs Mathlib's plain `ChainComplex.linearYonedaObj` carrier to unfold (same seam as `homCochainComplex_X_eqToHom_apply`). Without the flag the only closer found was a default-transparency terminal `exact Category.id_comp V`, which is hiding (TechDebt §C18), so the flag stays. The lemma has no consumer but is kept: `sigdiff port/cft` counts removal of a private declaration as a rule-5 statement removal. seamcheck .lake/seams.json: captured, needs_ours [], needs as listed.",
+  "task": "port-debt-cup-homcomplexconnecting-1",
+  "date": "2026-10-06"
+ },
+ "CFT.ProfiniteCohomology.HomologyCoindIsoCoinf::maxHeartbeats=400000::coindCoinvIso_hom": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToCoinvariantsFunctor"
+  ],
+  "note": "Kept budget, statement-size: `#count_heartbeats in` measures 326146 heartbeats (task port-debt-profinitecohomology-homologycoindisocoinf-1). Elaborating the statement alone is the cost: the first composite `(quotientToCoinvariantsFunctor k N).map _ ≫ (quotientToCoinvariantsIndCorLayerIso B N K).hom` costs 238164 heartbeats by itself, because Mathlib's `(Rep.quotientToCoinvariantsFunctor k N).obj X` meets `X.quotientToCoinvariants N` only after unfolding the functor (no `_obj` simp lemma). The `rfl` proof is not the cost; a structural `simp only [coindCoinvIso, Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom]` did not bring it under 200000. `coindCoinvIso` has verdict api-lemma (this lemma is that API). seamcheck: OK."
+ },
+ "CFT.ProfiniteCohomology.HomologyCoindIsoCoinf::maxHeartbeats=800000::coindCoinvIso_coinflation_shapiro_compat": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToCoinvariantsFunctor",
+   "Rep.indCoindIso",
+   "groupHomology.indIso"
+  ],
+  "note": "Kept budget, statement-size: `#count_heartbeats in` measures 482790 heartbeats (task port-debt-profinitecohomology-homologycoindisocoinf-1), unchanged (482714) after the tail `convert h using 6` became a `Subsingleton.elim` DecidableEq rewrite + `exact h`, so the convert was not the cost; above 400000, hence the 800000 step. The cost is the six-factor square over Mathlib's `groupHomology.indIso` / `Rep.indCoindIso` / `quotientToCoinvariantsFunctor` coefficient objects (see the respectTransparency entry for the same theorem). The maxRecDepth 8000 that used to sit beside it was removed (default suffices)."
+ },
+ "CFT.ProfiniteCohomology.TateCorestrictionNaturality::maxHeartbeats=400000::tateLayerCor_naturality_atoms_neg": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.corLayerCoeffIso",
+   "CFT.ProfiniteCohomology.deflation"
+  ],
+  "note": "Task port-debt-profinitecohomology-tatecorestrictionnaturality-1: the former `backward.isDefEq.respectTransparency false` marker was removed — the proof (including the `hpair`/`hpairB` restrictionONS↔subgroupOf presentation-pair cancellations) elaborates at standard transparency with no proof change (verified by `lake build`). The surviving marker is the heartbeat budget: measured floor 325904 heartbeats (`#count_heartbeats in`, flag-free; 349145 with the old flag), so 400000 is the lowest 100000-granular bound. seamcheck still reports the row FAIL at `.implicit` with an unminimised needs_ours superset [corLayerCoeffIso, deflation] (default re-check hits its heartbeat budget, min_checks 1, so the set cannot be minimised); both carry `api-lemma` verdicts (dashboard/definitions/CFT.ProfiniteCohomology.corLayerCoeffIso.json, CFT.ProfiniteCohomology.deflation.json). Earlier history: port task port-profinitecohomology-l25-1."
+ },
+ "CFT.ProfiniteCohomology.TateCorestrictionNaturality::maxHeartbeats=400000::tateLayerCor_naturality_atoms_negOne_elem": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.compatibleNormKerMap",
+   "CFT.ProfiniteCohomology.corLayerCoeffIso"
+  ],
+  "note": "Task port-debt-profinitecohomology-tatecorestrictionnaturality-1: the former `backward.isDefEq.respectTransparency false` marker was removed — the elementwise degree-(-1) descent elaborates at standard transparency with no proof change (verified by `lake build`). The surviving marker is the heartbeat budget: measured floor 309162 heartbeats (`#count_heartbeats in`, flag-free; 310973 with the old flag — the flag never paid for the cost, the ~140-line statement and the eqToHom/normEndo descent do), so 400000 is the lowest 100000-granular bound. seamcheck still reports the row FAIL at `.implicit` with an unminimised needs_ours superset [compatibleNormKerMap, corLayerCoeffIso] (default re-check hits its heartbeat budget, min_checks 1); both carry `api-lemma` verdicts (dashboard/definitions/CFT.ProfiniteCohomology.compatibleNormKerMap.json, CFT.ProfiniteCohomology.corLayerCoeffIso.json). Earlier history: port task port-profinitecohomology-l25-1."
+ },
+ "CFT.ProfiniteCohomology.TateCorestrictionNaturality::maxHeartbeats=300000::tateLayerCor_naturality_atoms_zero": {
+  "cause": "perf",
+  "needs": [],
+  "note": "Task port-debt-profinitecohomology-tatecorestrictionnaturality-1: measured floor 249115 heartbeats (`#count_heartbeats in`); no transparency marker and no seamcheck FAIL row (seamcheck reports HB-TIMEOUT at its own budget). Cost split (sorry-cut bisection): crux prefix + deflation unfolding 22k, tateZeroπ push simp 62k, hsub + `tateZeroπ_eqToHom_fixedRep_push` rw 65k, cascade simp 35k (185163 up to the invariants-level residual), terminal coset-sum closer 64k. Extracting the closer would leave the main proof at >=185k + the cost of unifying a ~40-line residual statement (with an eqToHom over the comap/subgroupOf fixedRep objects) — within 10% of the default budget, so not a reduction; lowered from 400000 to 300000 instead."
  }
 }

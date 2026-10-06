@@ -182,6 +182,19 @@ map. -/
   rhoNormQuot (Rep.res H.subtype C) (resClassCocycle C c H) (isClassModuleRes C hC H)
     (isFundamentalClassRes C c hC hγ H)
 
+omit [DecidableEq G] in
+/-- `ρ_H` on the norm quotient is `rho` of the restricted module followed by the norm-quotient
+description (with the canonical `Classical.decEq` used by `rhoHNormQuot`).  The API lemma
+consumers rewrite with instead of unfolding `rhoHNormQuot`. -/
+theorem rhoHNormQuot_hom (hC : IsClassModule C)
+    (hγ : IsFundamentalClass C (tateClassOfCocycle C c)) (H : Subgroup G) :
+    letI : Fintype ↥H := Fintype.ofFinite _
+    letI : DecidableEq ↥H := Classical.decEq _
+    (rhoHNormQuot C c hC hγ H).hom
+      = (rho (Rep.res H.subtype C) (resClassCocycle C c H) (isClassModuleRes C hC H)
+            (isFundamentalClassRes C c hC hγ H)).hom
+          ≫ (tateCohomologyIsoNormQuotient (Rep.res H.subtype C)).hom := rfl
+
 /-- **The subgroup reciprocity homomorphism** `rec_H : C^H → Hᵃᵇ`, the whole-group
 `rec` construction applied to `↥H` with the chosen cocycle representative of
 `γ_H`. -/
@@ -218,6 +231,12 @@ on the `Additive`-abelianizations).  This is the left vertical of clause 2
       ModuleCat.of ℤ (Additive (Abelianization G)) :=
   ModuleCat.ofHom (MonoidHom.toAdditive (Abelianization.map H.subtype)).toIntLinearMap
 
+omit [Finite G] [DecidableEq G] in
+/-- `verticalPi` is the `ModuleCat` image of `CFT.Foundations.piLinear`: the API lemma
+consumers rewrite with instead of unfolding `piLinear`. -/
+theorem verticalPi_eq_ofHom_piLinear (H : Subgroup G) :
+    verticalPi H = ModuleCat.ofHom (piLinear G H) := rfl
+
 /-- **Vertical map 3** — the inclusion `C^G/N_G C → C^H/N_H C` induced by
 `C^G ↪ C^H`: the degree-`0` Tate restriction `tateRes C H 0` transported through
 `tateCohomologyIsoNormQuotient` on both ends.  This is the right vertical of
@@ -241,6 +260,13 @@ noncomputable def verticalCorNorm (H : Subgroup G) :
   letI : Fintype ↥H := Fintype.ofFinite _
   (tateCohomologyIsoNormQuotient (Rep.res H.subtype C)).inv ≫ tateCor C H 0 ≫
     (tateCohomologyIsoNormQuotient C).hom
+
+omit [DecidableEq G] in
+/-- Unfolding equation of `verticalCorNorm`: the API lemma consumers rewrite with. -/
+theorem verticalCorNorm_eq (H : Subgroup G) :
+    letI : Fintype ↥H := Fintype.ofFinite _
+    verticalCorNorm C H = (tateCohomologyIsoNormQuotient (Rep.res H.subtype C)).inv ≫
+      tateCor C H 0 ≫ (tateCohomologyIsoNormQuotient C).hom := rfl
 
 /-! ## Source-end degree-`0` naturality glue (`finrec-4-5-1`)
 
@@ -766,7 +792,60 @@ private theorem resDualTate_tnZeroDual_inv_tateZeroEvalIso (hC : IsClassModule C
         congrArg (tateCor ((Rep.ihom (Zrep (G := G))).obj C) H 0 ≫ ·)
           (Iso.hom_inv_id_assoc (tnZeroDual C c hC hγ) (tateZeroEvalIso C).hom)
 
-set_option backward.isDefEq.respectTransparency false in
+omit [DecidableEq G] in
+/-- **Target-end square of `naturality_cor_square`** (`finrec-4-5-2`):
+`π ≫ tD_G⁻¹ = tD_H⁻¹ ≫ res∨`. -/
+private theorem verticalPi_tnTargetDual_inv (H : Subgroup G) :
+    letI : Fintype ↥H := Fintype.ofFinite _
+    letI : Fintype (G ⧸ H) := Fintype.ofFinite _
+    verticalPi H ≫ (tnTargetDual (G := G)).inv
+      = (tnTargetDual (G := ↥H)).inv
+          ≫ ModuleCat.ofHom (resDualTate H).toAddMonoidHom.toIntLinearMap := by
+  let : Fintype ↥H := Fintype.ofFinite _
+  let : Fintype (G ⧸ H) := Fintype.ofFinite _
+  rw [verticalPi_eq_ofHom_piLinear]
+  refine ModuleCat.hom_ext (LinearMap.ext (fun a => ?_))
+  have hpt := tnTargetDual_dual_tateRes_eq_piLinear (G := G) H a
+  have h2 := congrArg (tnTargetDual (G := G)).toLinearEquiv.symm hpt
+  rw [LinearEquiv.symm_apply_apply] at h2
+  simp only at h2 ⊢
+  exact h2.symm
+
+/-- **The rho square of `naturality_cor_square`**: `π ≫ ρ_G = ρ_H ≫ cor` on `Ĥ⁰`, chaining
+the target square `verticalPi_tnTargetDual_inv` with the combined middle + source square
+`resDualTate_tnZeroDual_inv_tateZeroEvalIso`. -/
+private theorem verticalPi_rho_hom (hC : IsClassModule C)
+    (hγ : IsFundamentalClass C (tateClassOfCocycle C c)) (H : Subgroup G) :
+    letI : Fintype ↥H := Fintype.ofFinite _
+    letI : DecidableEq ↥H := Classical.decEq _
+    verticalPi H ≫ (rho C c hC hγ).hom
+      = (rho (Rep.res H.subtype C) (resClassCocycle C c H) (isClassModuleRes C hC H)
+            (isFundamentalClassRes C c hC hγ H)).hom ≫ tateCor C H 0 := by
+  let : Fintype ↥H := Fintype.ofFinite _
+  let : DecidableEq ↥H := Classical.decEq _
+  have e_target := verticalPi_tnTargetDual_inv (G := G) H
+  have e_combined := resDualTate_tnZeroDual_inv_tateZeroEvalIso C c hC hγ H
+  simp only [rho, Iso.trans_hom, Iso.symm_hom, Category.assoc]
+  calc verticalPi H
+          ≫ ((tnTargetDual (G := G)).inv
+              ≫ (tnZeroDual C c hC hγ).inv ≫ (tateZeroEvalIso C).hom)
+      = (verticalPi H ≫ (tnTargetDual (G := G)).inv)
+          ≫ ((tnZeroDual C c hC hγ).inv ≫ (tateZeroEvalIso C).hom) :=
+        (Category.assoc _ _ _).symm
+    _ = ((tnTargetDual (G := ↥H)).inv
+            ≫ ModuleCat.ofHom (resDualTate H).toAddMonoidHom.toIntLinearMap)
+          ≫ ((tnZeroDual C c hC hγ).inv ≫ (tateZeroEvalIso C).hom) :=
+        congrArg (· ≫ ((tnZeroDual C c hC hγ).inv ≫ (tateZeroEvalIso C).hom)) e_target
+    _ = (tnTargetDual (G := ↥H)).inv
+          ≫ (ModuleCat.ofHom (resDualTate H).toAddMonoidHom.toIntLinearMap
+              ≫ (tnZeroDual C c hC hγ).inv ≫ (tateZeroEvalIso C).hom) :=
+        Category.assoc _ _ _
+    _ = (tnTargetDual (G := ↥H)).inv
+          ≫ ((tnZeroDual (Rep.res H.subtype C) (resClassCocycle C c H) (isClassModuleRes C hC H)
+                (isFundamentalClassRes C c hC hγ H)).inv
+              ≫ (tateZeroEvalIso (Rep.res H.subtype C)).hom ≫ tateCor C H 0) :=
+        congrArg ((tnTargetDual (G := ↥H)).inv ≫ ·) e_combined
+
 /-- **Clause 2 — corestriction/norm square** (`it:finrec-nat-cor`).  For a
 subgroup `H ⊆ G` the square
 
@@ -785,68 +864,15 @@ theorem naturality_cor_square (hC : IsClassModule C)
     letI : Fintype ↥H := Fintype.ofFinite _
     verticalPi H ≫ (rhoNormQuot C c hC hγ).hom
       = (rhoHNormQuot C c hC hγ H).hom ≫ verticalCorNorm C H := by
-  -- Length (~65 lines): necessary — an assembly of three factor squares; the middle+source
-  -- square was extracted (`resDualTate_tnZeroDual_inv_tateZeroEvalIso`, 116 → 65 lines). The
-  -- remaining bulk is the explicit `calc` with `Category.assoc`/`congrArg` steps: `rw`/`slice`
-  -- fail across the definitional `Rep.res H.subtype (Zrep G) = Zrep ↥H` identification (a
-  -- construction issue of `tnZeroDual`'s source, not a strategy issue; not circular).
-  let : Fintype ↥H := Fintype.ofFinite _
-  let : DecidableEq ↥H := Classical.decEq _
-  have : Fintype (G ⧸ H) := Fintype.ofFinite _
-  have : H.FiniteIndex := inferInstance
-  -- **Assembly of the three factor squares** (target `finrec-4-5-2`, middle
-  -- `finrec-4-5-4-1`, source `finrec-4-5-1`) into the degree-`0` "rho square",
-  -- then cancel the `tateCohomologyIsoNormQuotient` isos.  No fresh cohomology.
-  --
-  -- The compositions crossing the `Rep.res H.subtype (Zrep G) = Zrep ↥H`
-  -- (and `ihom`) identifications are only *definitionally* well typed (not at
-  -- `instances` transparency), so the gluing is done in term mode (`congrArg`,
-  -- `Category.assoc`), which elaborates at default transparency, rather than with
-  -- `rw`/`slice`.
-  --
-  -- Target-end square (`finrec-4-5-2`): `π ≫ tD_G⁻¹ = tD_H⁻¹ ≫ res∨`.
-  have e_target : verticalPi H ≫ (tnTargetDual (G := G)).inv
-      = (tnTargetDual (G := ↥H)).inv
-          ≫ ModuleCat.ofHom (resDualTate H).toAddMonoidHom.toIntLinearMap := by
-    refine ModuleCat.hom_ext (LinearMap.ext (fun a => ?_))
-    have hpt := tnTargetDual_dual_tateRes_eq_piLinear (G := G) H a
-    have h2 := congrArg (tnTargetDual (G := G)).toLinearEquiv.symm hpt
-    rw [LinearEquiv.symm_apply_apply] at h2
-    simp only at h2 ⊢
-    exact h2.symm
-  -- Middle + source squares (`finrec-4-5-4-1`, `finrec-4-5-1`), combined.
-  have e_combined := resDualTate_tnZeroDual_inv_tateZeroEvalIso C c hC hγ H
-  -- **The rho square.**  Expand `ρ_G`, `ρ_H` and chain target + combined squares.
-  have key : verticalPi H ≫ (rho C c hC hγ).hom
-      = (rho (Rep.res H.subtype C) (resClassCocycle C c H) (isClassModuleRes C hC H)
-            (isFundamentalClassRes C c hC hγ H)).hom ≫ tateCor C H 0 := by
-    simp only [rho, Iso.trans_hom, Iso.symm_hom, Category.assoc]
-    calc verticalPi H
-            ≫ ((tnTargetDual (G := G)).inv
-                ≫ (tnZeroDual C c hC hγ).inv ≫ (tateZeroEvalIso C).hom)
-        = (verticalPi H ≫ (tnTargetDual (G := G)).inv)
-            ≫ ((tnZeroDual C c hC hγ).inv ≫ (tateZeroEvalIso C).hom) :=
-          (Category.assoc _ _ _).symm
-      _ = ((tnTargetDual (G := ↥H)).inv
-              ≫ ModuleCat.ofHom (resDualTate H).toAddMonoidHom.toIntLinearMap)
-            ≫ ((tnZeroDual C c hC hγ).inv ≫ (tateZeroEvalIso C).hom) :=
-          congrArg (· ≫ ((tnZeroDual C c hC hγ).inv ≫ (tateZeroEvalIso C).hom)) e_target
-      _ = (tnTargetDual (G := ↥H)).inv
-            ≫ (ModuleCat.ofHom (resDualTate H).toAddMonoidHom.toIntLinearMap
-                ≫ (tnZeroDual C c hC hγ).inv ≫ (tateZeroEvalIso C).hom) :=
-          Category.assoc _ _ _
-      _ = (tnTargetDual (G := ↥H)).inv
-            ≫ ((tnZeroDual (Rep.res H.subtype C) (resClassCocycle C c H) (isClassModuleRes C hC H)
-                  (isFundamentalClassRes C c hC hγ H)).inv
-                ≫ (tateZeroEvalIso (Rep.res H.subtype C)).hom ≫ tateCor C H 0) :=
-          congrArg ((tnTargetDual (G := ↥H)).inv ≫ ·) e_combined
-  -- **Cancel the norm-quotient isos.**
-  simp only [rhoNormQuot, rhoHNormQuot, verticalCorNorm, Iso.trans_hom, Category.assoc,
-    Iso.hom_inv_id_assoc]
-  rw [reassoc_of% key]
+  -- Assembly of the target (`finrec-4-5-2`), middle (`finrec-4-5-4-1`) and source
+  -- (`finrec-4-5-1`) squares into the rho square `verticalPi_rho_hom`, then cancel the
+  -- `tateCohomologyIsoNormQuotient` isos.  No fresh cohomology.
   -- `rhoHNormQuot` canonicalises `DecidableEq ↥H` to `Classical.decEq`, matching the factor
-  -- lemmas and `key`, so the two `rho (res C)` terms are syntactically equal and the `rw`
-  -- closes the goal by `rfl` without unfolding `tateCohomology`.
+  -- lemmas, so the two `rho (res C)` terms are syntactically equal.  The API lemmas
+  -- `rhoHNormQuot_hom` / `verticalCorNorm_eq` are used instead of `simp only [rhoHNormQuot,
+  -- verticalCorNorm]`, whose recorded unfolding made the proof term a default-transparency seam.
+  rw [rhoHNormQuot_hom, verticalCorNorm_eq, rhoNormQuot, Iso.trans_hom, Category.assoc,
+    Iso.hom_inv_id_assoc, reassoc_of% verticalPi_rho_hom C c hC hγ H]
 
 /-- **Clause 2 — reciprocity-homomorphism form** (`it:finrec-nat-cor`).
 Equivalent to `naturality_cor_square` via the inverse isomorphisms: the

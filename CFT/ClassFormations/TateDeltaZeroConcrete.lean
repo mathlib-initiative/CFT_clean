@@ -115,6 +115,7 @@ This is the level-compact `Θ¹` analogue of the target leg of the profinite
 the two share the same inflation-colimit inclusion. -/
 -- blueprint.tex cf:tate-les-lc(iii) (finite-layer inflation `infl : Ĥ¹(G/U,(A')ᵁ) → H¹(G,A')`)
 -- blueprint.tex foundations:inf-res (Prop. 1.29) (inflation + coefficient map (A')ᵁ → A')
+@[implicit_reducible]
 noncomputable def layerInfl (A' : Rep k G) (U : OpenNormalSubgroup G) :
     (tateCohomologyFunctor (1 : ℤ)).obj (Rep.quotientToInvariants A' (U : Subgroup G)) ⟶
       tateProfinite A' 1 :=
@@ -259,6 +260,7 @@ theorem seamPre_mem_invariants (i : A' ⟶ A) (j : A ⟶ A'')
 `(A')ᵁ = (Rep.quotientToInvariants A' U).V`: `σU ↦ (σ • m − m ∈ (A')ᵁ)`, well defined by
 `seamPre_coset`. -/
 -- blueprint.tex cf:tate-les-lc (the `1`-cochain `σ ↦ σ • m − m` on `G/U`, ~7602)
+@[implicit_reducible]
 noncomputable def seamCocycleFun (i : A' ⟶ A) (j : A ⟶ A'')
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
     (hmono : Function.Injective i.hom.toLinearMap)
@@ -295,6 +297,7 @@ theorem seamCocycleFun_mk (i : A' ⟶ A) (j : A ⟶ A'')
 blueprint.tex ~7602–7604).  The cocycle identity holds because both sides map,
 under the injective `i`, to `(gh) • m − m`. -/
 -- blueprint.tex cf:tate-les-lc (the class of `σ ↦ σ • m − m` in `Ĥ¹(G/U,(A')ᵁ)`, ~7602)
+@[implicit_reducible]
 noncomputable def seamLayerCocycle (i : A' ⟶ A) (j : A ⟶ A'')
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
     (hmono : Function.Injective i.hom.toLinearMap)
@@ -343,6 +346,7 @@ Composing `layerInfl A' U` with this class yields the layer contribution
 inflated class (over `U`, `m` and the representative of `x`) is the sibling task
 `class-formations-6-5-5-4-2-1-1-2`. -/
 -- blueprint.tex cf:tate-les-lc (the layer class `c ∈ Ĥ¹(G/U,(A')ᵁ)`, ~7602)
+@[implicit_reducible]
 noncomputable def seamLayerClass (i : A' ⟶ A) (j : A ⟶ A'')
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
     (hmono : Function.Injective i.hom.toLinearMap)
@@ -361,6 +365,7 @@ noncomputable def seamLayerClass (i : A' ⟶ A) (j : A ⟶ A'')
 `(G ⧸ V)`-invariant for the same reason.  This is the degree-`0` class fed to the
 group-cohomology connecting map in `seamLayerClass_eq_layerConnecting`. -/
 -- blueprint.tex cf:tate-les-lc (the `H⁰`-class `[j m] ∈ (A'')^G` at the layer, ~7602)
+@[implicit_reducible]
 noncomputable def seamConnectingInvariant (j : A ⟶ A'') (V : OpenNormalSubgroup G)
     (m : A.V) (hmV : m ∈ invariants (A.ρ.comp (V : Subgroup G).subtype))
     (hfix : ∀ g : G, A''.ρ g (j.hom m) = j.hom m) :
@@ -495,7 +500,6 @@ theorem inflationMap_H1π_seamLayerCocycle (i : A' ⟶ A) (j : A ⟶ A'')
     rfl
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Refinement independence** (part (a), step 1): computing the inflated seam
 class at a layer `U` or at any finer open normal layer `V ≤ U` (with the same
 lift `m`) gives the same element of `Θ¹(G,A') = tateProfinite A' 1`. -/
@@ -1173,6 +1177,14 @@ variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 variable {A' A A'' : Rep ℤ G}
 
+/-- An `eqToHom` between `ℤ`-module objects reflects vanishing (it is an isomorphism).
+(Extracted from `exists_seamPre_eq_coboundary` and
+`exists_refine_layerInfl_eq_of_coeff_layerInfl_eq_zero`, PORT_STANDARD rule 7.) -/
+private theorem eq_zero_of_eqToHom_apply_eq_zero {M N : ModuleCat ℤ} (h : M = N) (a : M)
+    (ha : (eqToHom h) a = 0) : a = 0 := by
+  subst h
+  simpa using ha
+
 /-- **The descent hypothesis for `δ⁰`.**  The kernel of the compact-invariants
 coset map `q₀ : (A'')^G → varprojlim_V ((A'')^G/B_V)` is contained in the kernel
 of the global seam map `seamGlobal`.  Indeed `ker q₀ = N_G A''`
@@ -1361,7 +1373,6 @@ theorem exists_tateδ0_eq_layerInfl_pSylow
   exact (Nat.ordProj_mul_ordCompl_eq_self n p).symm
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-`0` naturality of the compact-invariants coset map under `j`**
 (child `class-formations-6-5-5-4-2-1-4-1-2-1`; blueprint.tex `\label{cf:tate-les-lc}`
 (ii)).  The same-degree profinite map `Θ⁰(j) = tateLESMapj A A'' j 0` intertwines
@@ -1380,6 +1391,14 @@ the finite-layer coefficient naturality of the degree-`0` identification
 `tateProfiniteZeroLayerProj_layerIso_naturality`: the layer-quotient action sends
 `[m] ↦ [j m]`, matching the `V`-component `[j m]` of `q_{A''}(j m)`. -/
 -- blueprint.tex cf:tate-les-lc (ii) (naturality `Θ⁰(j)∘q_A = q_A''∘(j on invariants)`)
+-- Long proof (≈75 lines, PORT_STANDARD rule 7).  Necessary? Yes: the inverse-limit model
+-- forces a componentwise comparison — the left side through the profinite map's projection
+-- compatibility and the layer naturality of the degree-`0` identification, the right side
+-- through the definition of `tateZeroFromInvariants`; each half is a short `rw` chain.
+-- General lemma to extract? The two halves (`hLHS`, `hRHS`) compute different maps and have
+-- one user each; the layer bridge they share is already the API lemma
+-- `tateProfiniteπ_layerZeroIso_hom_apply`.  Strategy: the task's direct inverse-limit route,
+-- not circular.
 theorem tateProfiniteMap_zero_tateZeroFromInvariants
     (j : A ⟶ A'') (m : (A.ρ).invariants)
     (hinv : j.hom (m : A) ∈ (A''.ρ).invariants) :
@@ -1699,18 +1718,12 @@ theorem exists_seamPre_eq_coboundary
     ∃ a' : A'.V, ∀ g : G, seamPre i j hexact m hfix g = A'.ρ g a' - a' := by
   classical
   have : NeZero (1 : ℕ) := ⟨one_ne_zero⟩
-  -- `eqToHom h a = 0 → a = 0` (the `eqToHom` is an isomorphism).
-  have hkill : ∀ {M N : ModuleCat ℤ} (h : M = N) (a : M),
-      (eqToHom h) a = 0 → a = 0 := by
-    intro M N h a ha
-    subst h
-    simpa using ha
   -- Unfold `layerInfl (seamLayerClass …)` (bridge `hom (inv …)` cancels) to the
   -- `eqToHom`-composed inflation-colimit inclusion of `H1π (seamLayerCocycle …)`.
   rw [seamLayerClass] at h0
   simp only [layerInfl, ModuleCat.comp_apply, CategoryTheory.Iso.inv_hom_id_apply] at h0
   -- The `H1π`-class of the seam cocycle dies at the colimit apex.
-  have hcol := hkill (tateProfinite_of_pos A' 1 (by norm_num)).symm _ h0
+  have hcol := eq_zero_of_eqToHom_apply_eq_zero (tateProfinite_of_pos A' 1 (by norm_num)).symm _ h0
   -- Filteredness: some inflation transition `inflationMap (V ≤ U) 1` already kills it.
   obtain ⟨W, f, hf0⟩ := Concrete.colimit_rep_eq_zero (R := ℤ) (finiteLayerSystem A' 1)
     (Opposite.op U)
@@ -1859,7 +1872,6 @@ private theorem eqToHom_symm_apply {M N : ModuleCat ℤ} (h : M = N) (a : M) :
   rw [← ModuleCat.comp_apply, eqToHom_trans, eqToHom_refl, ModuleCat.id_apply]
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Joint surjectivity of `layerInfl` onto `Θ¹(G,B)`** (helper for exactness at
 `Θ¹(G,A')`; blueprint `\label{cf:tate-les-lc}`(iii), the inflation colimit).
 Every class `y ∈ Θ¹(G,B) = H¹(G,B)` is inflated from a single finite layer:
@@ -1906,6 +1918,13 @@ it to `0`; naturality of the transition under `Θ¹(i)` (`fixedRepMap`) then mov
 the vanishing onto the `A'`-side refinement `cV`, and `colimit.w` gives the
 inflation-transition compatibility `layerInfl A' U = layerInfl A' V ∘ (refine)`. -/
 -- blueprint.tex cf:tate-les-lc (ii) (inflation colimit injective up to refinement, degree 0)
+-- Long proof (≈80 lines, PORT_STANDARD rule 7).  Necessary? Yes: colimit vanishing
+-- (`Concrete.colimit_rep_eq_zero`), the naturality of the Tate↔ordinary bridge under the
+-- coefficient map, and `colimit.w` are three separate arguments, each stated at the finite
+-- layer.  Extraction: the `eqToHom` vanishing helper (shared with
+-- `exists_seamPre_eq_coboundary`) is now `eq_zero_of_eqToHom_apply_eq_zero`; the bridge
+-- naturality is the existing `tateCohomologyFunctor_map_comp_isoGroupCohomology`.  Strategy:
+-- the blueprint's refinement argument, not circular.
 theorem exists_refine_layerInfl_eq_of_coeff_layerInfl_eq_zero
     (i : A' ⟶ A) (U : OpenNormalSubgroup G)
     (c : (tateCohomologyFunctor (1 : ℤ)).obj
@@ -1932,12 +1951,6 @@ theorem exists_refine_layerInfl_eq_of_coeff_layerInfl_eq_zero
     intro B W x
     rw [layerInfl, ModuleCat.comp_apply, ModuleCat.comp_apply]
     rfl
-  -- `eqToHom h a = 0 → a = 0` (the `eqToHom` is an isomorphism).
-  have hkill : ∀ {M N : ModuleCat ℤ} (h : M = N) (a : M),
-      (eqToHom h) a = 0 → a = 0 := by
-    intro M N h a ha
-    have h2 := congrArg (eqToHom h.symm) ha
-    rwa [eqToHom_symm_apply, map_zero] at h2
   -- The `A'`-side bridge of `c`.
   set zA' : (finiteLayerSystem A' 1).obj (Opposite.op U) :=
     (CFT.Foundations.tateCohomologyIsoGroupCohomology
@@ -1960,7 +1973,7 @@ theorem exists_refine_layerInfl_eq_of_coeff_layerInfl_eq_zero
   -- Vanishing of `layerInfl A U (i_U c)` means the class dies at the `A`-side colimit apex.
   have hy0 : colimit.ι (finiteLayerSystem A 1) (Opposite.op U)
       ((finiteLayerSystemNatTrans A' A i 1).app (Opposite.op U) zA') = 0 := by
-    refine hkill (tateProfinite_of_pos A 1 hpos).symm _ ?_
+    refine eq_zero_of_eqToHom_apply_eq_zero (tateProfinite_of_pos A 1 hpos).symm _ ?_
     rw [← hyeq, ← hunfold A U _]
     exact hc
   -- Filteredness: some inflation transition `inflationMap (V ≤ U) 1` already kills it.
@@ -2027,6 +2040,12 @@ This is the genuine content isolated from
 discharged by that theorem's now machine-checked glue; the residual obligation is
 exactly the finite-layer exactness lift plus the seam↔`δ_V` identification. -/
 -- blueprint.tex cf:tate-les-lc (ii) (finite-layer seam = δ_V realises the killed layer class)
+-- Long proof (≈70 lines, PORT_STANDARD rule 7).  Necessary? Yes: it transports the
+-- vanishing through the Tate↔ordinary bridge, reads off a coboundary, and checks the
+-- `G`-fixedness of `j(y)` and the cocycle identity on underlying values.  No general lemma:
+-- each block is specific to the seam cocycle (the reusable parts are `seamPre_spec` and the
+-- bridge naturality lemma).  Strategy: a direct route that avoids the layer short exact
+-- sequence entirely (see the comment in the proof); not circular.
 theorem exists_layer_lift_seamLayerClass_eq_of_layer_coeff_eq_zero
     (i : A' ⟶ A) (j : A ⟶ A'') (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -2286,6 +2305,7 @@ name the finite-layer `H⁰`-class of `m''` at the layer `U`. -/
 -- the annotation `(Rep.quotientToInvariants A'' U).ρ.invariants` freshly synthesizes
 -- `AddCommGroup.toIntModule` on the `Rep.quotientToInvariants` layer (the boost does not fire
 -- through `Rep.quotientToInvariants`), which is not defeq to the equiv's stored instance.
+@[implicit_reducible]
 noncomputable def layerInvariant (A'' : Rep k G) (U : OpenNormalSubgroup G)
     (m'' : (A''.ρ).invariants) :=
   (CFT.ProfiniteCohomology.invariantsOfInvariantsAddEquiv A'' (U : Subgroup G)).symm m''
@@ -2384,6 +2404,7 @@ the degree-`0` seam factoring
 `tateH0ToTateZero ≫ tateδ 0 = group-δ ≫ (Ĥ¹≅H¹).inv`
 (`CFT.Foundations.tateH0ToTateZero_comp_tateδ`). -/
 -- blueprint.tex cf:tate-les-lc (ii)/(iii) (finite-layer Tate δ_V : Ĥ⁰(G/V,(A'')ᵛ) → Ĥ¹(G/V,(A')ᵛ))
+@[implicit_reducible]
 noncomputable def layerTateConnecting (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)

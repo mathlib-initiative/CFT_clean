@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-finitereciprocity-l47-1
 title: "Port 2 FiniteReciprocity module(s), import level 47, slab 17: Explicit, Reciprocity"
-status: open
+status: complete
 priority: high
 depends_on: [port-cup-l22-1, port-finitereciprocity-l46-1, port-tatenakayama-l22-1, port-tatenakayama-l43-1, port-tatenakayama-l44-1, port-triviality-l02-1]
 summary: "Port 2 module(s) of CFT.FiniteReciprocity from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
@@ -56,3 +56,37 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10-06 (worker, worktree_000459) — both modules ported, green, warning-free.
+  - Retired names repointed: `CFT.Foundations.tateCohomology` → Mathlib `tateCohomology`,
+    `CFT.Foundations.tateCohomologyFunctor` → `tateCohomologyFunctor`, `CFT.Foundations.tateδ` → `TateCohomology.δ`
+    (all existing map rows). `negSeam_cokernel_pi_norm_range` lost its `hS` section variable here: call with `(S := S)`.
+  - File-level `attribute [local instance] Fintype.ofFinite`: dead in Reciprocity (deleted); Explicit uses a
+    private named `instFintypeOfFiniteExplicit`.
+  - Tagged `@[implicit_reducible]` (wrappers: δ relabels, composites, unitor/iso relabels, ShortComplex.map):
+    Explicit deltaOne, deltaTwo, nuTate, nu, recipAbelianizationIso, augNegOneClass, sTwo, sTwo_X₃_iso, sThree,
+    sThree_X₁_iso, deltaThree, deltaFour, deltaFive, augCup; Reciprocity reciprocityIso, recProjection, rec,
+    normResidueSymbol, normSubmodule; NakayamaMap rhoNormQuot, trivPairing. Reciprocity: 0 seams.
+  - API lemmas added: `deltaThreeKer_coe`, `sigmaBarCocycle_apply`; equation-lemma rewrites replace `rfl`/`change`
+    ladders for cocycleColumnSum, deltaFourSource, deltaThreeLift, negSeamNorm, negSeamBottomMap (`_apply`),
+    hTwoZIsoHOneQModZ (`_inv`), zmodQZTorsionEquiv (`_apply_coe`).
+  - 11 of the source's 15 `respectTransparency.types false` flags were dead; 4 kept (load-bearing).
+  - Declared + annotated (9): rightColumn_inv_eq, deltaFourX_coboundary, deltaOne_augElt (`.types false`: the plain
+    `respectTransparency false` marker BREAKS the first two); augCup_eq, nu_pairing_identity (tateCup, difficult),
+    deltaIso_hom_eq_tateδ_qSES, deltaFourZ_isInvariant, deltaFour_columnSum, deltaTwo_columnSum. Six are NOT CAPTURED
+    rows (heartbeat timeouts / unminimised supersets).
+  - `deltaFourX (a : ℚ)` is unused in the body: silenced with `have _ := a` (binder names are signature text).
+  - Long proofs: 14 > 40 lines carry the three-questions comment; deltaFourX_coboundary, deltaFour_columnSum,
+    deltaThree_columnSum are ~100 lines, justified (Rep ℤ tensor diamond / local `set` context), not extracted.
+  Lessons:
+  - Next time, try the declared marker on each theorem with a build before annotating: `respectTransparency false`
+    broke two proofs that pass with no option at all (instance paths change); the `.types false` core option is
+    accepted by the checker as a declaration and kept them green.
+  - Next time, run `seamcheck.py --upstream superset` for iteration (≈110 s on a 3000-line module vs ≈450 s in `min`
+    mode); `needs_ours`, which is all the gate reads, is the same.
+  - Watch for `@[simp] lemma X_apply : (X : G → _) σ = …` on a `cocycles₁` element: it is stated with the FunLike
+    coercion and does not rewrite a `Subtype.ext; funext` goal (Subtype coercion); go through
+    `groupCohomology.cocycles₁_ext` instead.
+  - Next time, delete every `respectTransparency.types false in` first and rebuild once: errors name the 4 that are
+    load-bearing (11 of 15 were dead), cheaper than testing them one at a time.
+

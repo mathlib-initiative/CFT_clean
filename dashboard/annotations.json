@@ -270,6 +270,14 @@
   "task": "port-finitereciprocity-l47-1",
   "date": "2026-10-06"
  },
+ "CFT.FiniteReciprocity.Explicit::erw=::deltaFour_columnSum": {
+  "cause": "construction",
+  "needs": [],
+  "reason": "`rw [CFT.Cup.map_id_π_cocyclesMk (sThree_X₁_iso (G := G)).hom ((groupCohomology.cochainsIso₁ (sThree (G := G)).X₁).inv c) _]` fails with `Tactic rewrite failed: Did not find an occurrence of the pattern` (tested 2026-10-06 with `lake env lean` on a copy of the file); the instance-transparency match `erw` performs was not localised further. The other `erw` of the source (`Representation.TensorProduct.rid_apply` in deltaFourX_transport) became `rw`.",
+  "fix": "A `groupCohomology.functor_map`-normal form for `map_id_π_cocyclesMk`, stated with `(groupCohomology.functor k G n).map f`.",
+  "task": "port-finitereciprocity-l47-1",
+  "date": "2026-10-06"
+ },
  "CFT.Foundations.ChangeCompat::upstream::conj_res": {
   "cause": "upstream",
   "needs": [

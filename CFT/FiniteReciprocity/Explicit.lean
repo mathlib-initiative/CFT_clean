@@ -1330,7 +1330,7 @@ theorem deltaFourX_transport (a : ℚ) (n : ℤ) (ρ : G) :
         (CFT.TateNakayama.splitAugIdeal (G := G)).hV2 (CFT.Foundations.qSES G).X₁.hV2
         (CFT.TateNakayama.augElt ρ) nZ)
       = (-n) • CFT.TateNakayama.augElt ρ
-  erw [Representation.TensorProduct.rid_apply]
+  rw [Representation.TensorProduct.rid_apply]
   rw [hnZ]
   -- The two `ℤ`-scalar actions on `I_G` (the pinned `hV2 Module ℤ` and the `AddGroup` `zsmul`)
   -- agree: `int_smul_eq_zsmul` (uniqueness of `Module ℤ` structures).

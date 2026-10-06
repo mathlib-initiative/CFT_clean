@@ -331,6 +331,13 @@ noncomputable def tateCohomologyGroupIso (n : ℤ) :
     tateCohomology C₁ n ≅ tateCohomology C₂ n :=
   (tateCohomologyIsoOfCompatiblePair e φ.symm n).symm
 
+omit [DecidableEq G₁] [DecidableEq G₂] in
+/-- The forward map of `tateCohomologyGroupIso` is the inverse of the compatible-pair Tate iso
+(API lemma: consumers rewrite with it instead of unfolding the definition). -/
+lemma tateCohomologyGroupIso_hom (n : ℤ) :
+    (tateCohomologyGroupIso e φ n).hom = (tateCohomologyIsoOfCompatiblePair e φ.symm n).inv :=
+  rfl
+
 omit [Finite G₁] [Finite G₂] [DecidableEq G₁] [DecidableEq G₂] in
 -- blueprint.tex foundations:conj (Prop. 1.18); foundations:inf-res (Prop. 1.29)
 /-- **Group-cohomology functoriality: `relabelH0` folded with the coefficient iso

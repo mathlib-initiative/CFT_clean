@@ -264,11 +264,11 @@ noncomputable def finiteHeartHomInflationMul (π : Γ' →* Γ) (A : Rep ℤ Γ)
       (tateCohomologyFunctor i).map
         (resIhomIso (k := ℤ) π A C).hom).hom.toAddMonoidHom)
 
-/-- **Codomain-identification value** (`codEquiv` of `nakayamaTateDualIso`/`tnZeroDual`),
+/-- **Codomain-identification value** (`codEquiv` of `nakayamaTateDualIso`),
 factored as a standalone `rfl`-lemma so its (cheap) definitional unfolding is owned
 here and does not have to be re-`whnf`'d inside the character-value computation.  For a
 `ModuleCat` morphism `P : X ⟶ (ℚ/ℤ)[#G]` (an element of the internal-hom object), the
-composite `homLinearEquiv ≪≫ₗ torsionArrowEquiv ≪≫ₗ qArrowCharEquiv` evaluated at `P`
+composite `homLinearEquiv ≪≫ₗ torsionArrowEquiv ≪≫ₗ qArrowCharacterModuleEquiv` evaluated at `P`
 and then at `y : X` is just `qModAddCircleEquiv` of the underlying value `P.hom y`
 included into `ℚ/ℤ`. -/
 private lemma codEquiv_apply {G : Type} [Group G] [Finite G] (X : Type)
@@ -276,7 +276,8 @@ private lemma codEquiv_apply {G : Type} [Group G] [Finite G] (X : Type)
     (P : ModuleCat.of ℤ X ⟶ ModuleCat.of ℤ
       (Submodule.torsionBy ℤ (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)}) (Nat.card G : ℤ)))
     (y : X) :
-    ((ModuleCat.homLinearEquiv ≪≫ₗ (torsionArrowEquiv (G := G) X hX ≪≫ₗ qArrowCharEquiv X)) P) y
+    ((ModuleCat.homLinearEquiv ≪≫ₗ
+        (torsionArrowEquiv (G := G) X hX ≪≫ₗ qArrowCharacterModuleEquiv X)) P) y
       = qModAddCircleEquiv (↑(P.hom y) : ℚ ⧸ Submodule.span ℤ {(1 : ℚ)}) := rfl
 
 set_option linter.unusedDecidableInType false in
@@ -290,17 +291,17 @@ private lemma zmodQZTorsionEquiv_coe {G : Type} [Group G] [Finite G] [DecidableE
         (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)}) (Nat.card G : ℤ)) :
         ℚ ⧸ Submodule.span ℤ {(1 : ℚ)}) = zmodQZ (G := G) a := rfl
 
--- The unfolded body of `nakayamaTateDualIso` is not type-correct at `.implicit` transparency:
--- our `qArrowCharEquiv X : … ≃ₗ (X →+ AddCircle 1)` is used by our `codEquiv` let-binding at
--- `… ≃ₗ CharacterModule X` (two of our own spellings; Mathlib's `CharacterModule` being a plain
--- `def` only makes them differ at `.implicit`), and the `ihom`-object carrier
--- `ModuleCat.of ℤ ↑(tateCohomology A (2 - i))` carries the `homologyData.left` `AddCommGroup`
--- instance (`default`-defeq only).  Every rewrite in the unfolded goal therefore needs the flag
--- (without it `rw [ModuleCat.ihom_map_apply]` fails, motive not type-correct).
+-- The flag is load-bearing for seamcheck, not for elaboration.  Since the `codEquiv` step of
+-- `nakayamaTateDualIso` is typed at `CharacterModule X` (`qArrowCharacterModuleEquiv`, task
+-- port-debt-classformations-finitenakayamatatepontryaginnat-2) the proof elaborates without it,
+-- at the price of two more `erw [ModuleCat.ihom_map_apply]` (the `ihom`-object carrier only
+-- matches `ModuleCat.of R (M ⟶ N)` after unfolding Mathlib's `ihom`), but the resulting term is a
+-- hidden `ours` seam: the closing `erw [ModuleCat.hom_comp, LinearMap.comp_apply]` matches only
+-- by unfolding our `nakayamaAdjoint` curry at default transparency.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Character-value computation of `nakayamaTateDualIso`** (pure definitional
 unfolding of the curry-adjoint `nakayamaAdjoint` and the codomain identifications
-`homLinearEquiv`/`torsionArrowEquiv`/`qArrowCharEquiv`/`zmodQZTorsionEquiv`).  The
+`homLinearEquiv`/`torsionArrowEquiv`/`qArrowCharacterModuleEquiv`/`zmodQZTorsionEquiv`).  The
 exact general-`(i, A)` analogue of `CFT.FiniteReciprocity.tnZeroDual_hom_apply`:
 the character `(nakayamaTateDualIso D d hD hδ A i).toLinearEquiv.toAddEquiv α`
 evaluated at `y` is `qModAddCircleEquiv ∘ zmodQZ ∘ invTop` of the Nakayama cup
@@ -333,9 +334,10 @@ lemma nakayamaTateDualIso_toAddEquiv_apply {G : Type} [Group G] [Finite G]
   simp only [Iso.trans_hom, asIso_hom, CategoryTheory.Functor.mapIso_hom,
     LinearEquiv.toModuleIso_hom, ModuleCat.hom_comp, LinearMap.comp_apply,
     ModuleCat.hom_ofHom]
-  -- `erw`: `rw` (and a twin of `codEquiv_apply` stated at `X : ModuleCat ℤ`) finds no instance:
-  -- the composite is typed at `CharacterModule X`, the lemma's LHS at `X →+ AddCircle 1`
-  -- (checked 2026-10, tasks l48-2 and port-debt-…-finitenakayamatatepontryaginnat-1).
+  -- `erw`: `rw` finds no instance: the goal holds `(codEquiv.toModuleIso).hom` between the
+  -- objects `(ihom X).obj T`, the lemma (and `LinearEquiv.toModuleIso_hom`) between
+  -- `ModuleCat.of ℤ _` objects (checked 2026-10, tasks l48-2 and
+  -- port-debt-…-finitenakayamatatepontryaginnat-1/-2).
   erw [codEquiv_apply]
   refine congrArg qModAddCircleEquiv ?_
   rw [ModuleCat.ihom_map_apply]

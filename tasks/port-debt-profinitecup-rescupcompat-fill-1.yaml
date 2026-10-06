@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecup-rescupcompat-fill-1
 title: 'Fill the operator-accepted sorry: ResCupCompat.profiniteLayerCup_layerRes_compat_id (res-cup per-factor whiskering
   eqToHom) — make the port sorry-free'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Discharge the single OPERATOR-ACCEPTED sorry at CFT/ProfiniteCup/ResCupCompat.lean:1234 in
@@ -346,3 +346,29 @@ notes: |
   1 of the <=4 open §F40 debt slots. HARVEST NOTE for the operator: judge this task by sorry removal (baseline 1->0 + clean
   axioms + statement unchanged), NOT by set_option/erw deltas. Drafted with the landed twin profiniteLayerCup_deflation_square_id
   (Basic.lean L1757-1784) as the verbatim endgame template.
+
+  2026-10-06 (worker, completed): the sorry is gone. Outcome log:
+  - The twin's verbatim `slice_rhs … whisker_exchange` endgame did not line up (the res-cup composite carries an extra
+    `restrictionONS`/`toSubgroup` spelling and a `tateRes ≫ map resLayerCoeffK` B-chain the twin lacks), and the
+    pre-built `castB` + `legA/legB` scaffold turned out unnecessary — both were deleted.
+  - What closed it: `simp only [restrictionONS_toSubgroup]`; then `simp only [tensorHom_def, whisker_exchange_assoc,
+    Category.assoc, hom_inv_whiskerRight_assoc]` (cancels the A-relabel `oA.hom ▷ _ ≫ oA.inv ▷ _`); then a local
+    `hdegB` (degree cast d ↔ d' slid through `tateRes ≫ map resLayerCoeffK ≫ oB(d).hom ≫ eqToHom ≫ oB(d').inv`,
+    proved by `subst; simp`) and `castAB` (target cast, `tateCohomologyIsoOfCompatiblePair_eqToHom_cast` on
+    `Rep.res A ⊗ Rep.res B`, i+m ↔ (i+m).toNat); then a new private, category-generic lemma
+    `resCupId_whiskerChain` (whisker-chain bookkeeping over an arbitrary monoidal category) applied by `refine`
+    with the two identities as its hypotheses.
+  - `omit [TotallyDisconnectedSpace G] in` added to the theorem and to `profiniteLayerCup_layerRes_compat` (the
+    unused-instance linter fires once the sorry is gone; same idiom as 8 other decls in the file; sigdiff vs
+    port-source and port/cft: rule 5 OK).
+  - Baseline: `sorry_check.py --discharge CFT.ProfiniteCup.ResCupCompat OPERATOR-ACCEPTED` ran; baseline now `{}`;
+    `--tracked-json` prints `[]`; `#print axioms` = [propext, Classical.choice, Quot.sound]. Long-proof comment
+    updated (~165 lines, endgame extracted).
+  Lessons:
+  - Next time a long cohomology composite must be closed by whisker/eqToHom bookkeeping, state the bookkeeping as a
+    category-generic lemma with the chain identities as hypotheses and apply it by `refine … ?_ ?_`: unification
+    does the matching that `slice_rhs` index-hunting and `simp` over the real objects could not.
+  - Next time a degree cast `d ↔ d.toNat` must slide through a chain of maps, prove the chain identity for
+    arbitrary `d d' (h : d = d')` and close with `subst h; simp` rather than threading per-iso `_eqToHom_cast` lemmas.
+  - Next time a sorry is filled, watch for the unused-instance linter newly firing on the theorem and its
+    consumers (`omit … in`); the sorry had masked it.

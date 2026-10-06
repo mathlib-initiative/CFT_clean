@@ -722,6 +722,11 @@ noncomputable def corNorm :
     apply Subtype.ext
     simp only [SetLike.val_smul, map_smul, RingHom.id_apply]
 
+/-- The underlying element of the degree-`0` norm `corNorm X H y` is `corNormRaw X H ↑y`. -/
+theorem corNorm_apply_coe (X : Rep k G) (H : Subgroup G)
+    [Fintype (G ⧸ H)] (y : (Rep.res H.subtype X).ρ.invariants) :
+    ((corNorm X H y : X.ρ.invariants) : X) = corNormRaw X H (y : X) := rfl
+
 -- blueprint.tex foundations:cor (In degree 0 it is the norm `N_{G/H}`.)
 /-- **Degree-0 corestriction is the norm.**  Transported through the identifications
 `groupCohomology.H0Iso` of `H⁰(H, A)` with `Aᴴ` and of `H⁰(G, A)` with `Aᴳ`, the

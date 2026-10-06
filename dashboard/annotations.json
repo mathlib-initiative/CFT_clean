@@ -11101,5 +11101,18 @@
   "note": "Flag removed. The only flag-dependent step was `rw [LinearMap.codRestrict_apply]` on `S.moduleCatToCycles w`; it is now a rewrite with the NEW API lemma `moduleCatToCycles_coe` (same module), so `LinearMap.codRestrict` has left this row's needs (65 -> 15 constants, .lake/port-seams.json). RELOCATED, not reduced: the row still fails at .implicit on Mathlib-only constants, at the baseline `set z : S.cycles := reduceCycle A n x hx` (seamcheck err: LET `↑(groupHomology.cycles A n) ≠ ↑S.cycles`, i.e. `HomologicalComplex.cycles` vs `(K.sc n).cycles`) and the baseline `change S.homologyπ.hom z = 0 ↔ _` (`groupHomology.π A n = (inhomogeneousChains A).homologyπ n` to `(K.sc n).homologyπ`); the `S.f` vs `d (prev n) n` match (`HomologicalComplex.shortComplexFunctor`) is the same Mathlib `sc` crossing. `rw [groupHomology.π, HomologicalComplex.homologyπ]` succeeds but leaves the `ModuleCat.Hom.hom` type arguments at `cycles A n`/`groupHomology A n`, so the next rewrite fails 'not type-correct under implicit'. Same intrinsic Mathlib seam as dashboard/definitions/HomologicalComplex.cycles.json (verdict difficult): Mathlib has no iso `K.cycles i ≅ (K.sc i).cycles` other than the defeq.",
   "task": "port-debt-foundations-tatenegmodel-1",
   "date": "2026-10-06"
+ },
+ "CFT.FiniteReciprocity.NakayamaMap::erw=::invTop_tateClass": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.Iso.toLinearEquiv",
+   "LinearEquiv.coe_toAddEquiv",
+   "AddEquiv.trans"
+  ],
+  "reason": "`rw [CFT.TateNakayama.inv_resTopIso_inv_tateClass C c hC hγ]` reports `Did not find an occurrence` (also after `simp only [Iso.toLinearEquiv_apply, Iso.symm_hom]`, which makes no progress): the goal carries `↑(tateCohomologyResTopIso C 2).symm.toLinearEquiv x`, which matches the lemma's `(tateCohomologyResTopIso C 2).inv.hom x` only after unfolding Mathlib's `Iso.toLinearEquiv` coercion (re-measured, task port-finitereciprocity-l46-1).",
+  "fix": "Upstream: an `Iso.toLinearEquiv_symm_apply`-style simp lemma for `ModuleCat` isos stated with the `AddEquiv` coercion, or restate `invTop` through `.inv.hom` instead of `.symm.toLinearEquiv.toAddEquiv`.",
+  "difficulty": "S",
+  "test_now": false,
+  "depends_on": []
  }
 }

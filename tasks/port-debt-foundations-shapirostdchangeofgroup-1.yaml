@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-shapirostdchangeofgroup-1
 title: 'Debt reduction: CFT/Foundations/ShapiroStdChangeOfGroup.lean — 4 set_option, 2 erw: tag stdChangeOfGroupChainMap,
   restate local hcancel, mirror ShapiroGlue upstream triage'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The std-side mirror of ShapiroGlue, 164 lines, 2 defs + 3 lemmas. Inventory: 4 scoped core set_option (3 backward.isDefEq.respectTransparency=false
@@ -101,3 +101,55 @@ description: |2
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 4, "erw": 2, "change": 1, "respectTransparency": 3, "heartbeats_or_recdepth": 1}.
+
+  Session 1 (2026-10-04): superseded by the round-2 revision below (reviewer rejected two §C18 relocations).
+
+  Round 2 (2026-10-04): superseded by round 3 below for l.78 only (reviewer: the bare-`rfl` `_f_zero` was a relocation).
+
+  Round 3 (2026-10-04) — DONE. Final counts before → after: core set_option 4 → 4 (respectTransparency 3 → 3;
+  maxRecDepth 4000 → 800, a reduction of the value only), erw 2 → 2, change 1 → 1. No flag removed; the module's
+  proof text is port-source except the maxRecDepth value. No tag, no new declarations, statements unchanged
+  (sigdiff rule 5 OK). Net result of the task: every one of the six sites now carries an honest annotation (zero at
+  filing) and the recursion-depth budget is 5x smaller.
+  Seamcheck after (.lake/seams5.json): 3 checked, 0 OK, 3 FAIL declared (`stdChangeOfGroupChainMap_f_zero`,
+  `barResolution_augmentation_isoInv`, `stdChangeOfGroupChainMap_lifts_id`); hidden 0; needs_ours [] everywhere.
+  Per-site outcome:
+  - l.78 flag on `_f_zero`: KEPT, port-source proof `rw [stdChangeOfGroupChainMap, comp_f, comp_f]; rfl` restored,
+    annotated `…::backward.isDefEq.respectTransparency=false::stdChangeOfGroupChainMap_f_zero` upstream, needs
+    [Functor.mapProjectiveResolution, Rep.barResolution] (seams5, same as seams0). Flag-off the comp_f rewrites cannot
+    match through the `(shRes H).complex` codomain. Round 2's bare `rfl` was RELOCATED, not reduced: seamcheck said OK
+    only because the top-level value is not compared with the declared type (TechDebt.md l.2940); `with_implicit rfl`
+    still failed, and that `rfl` additionally unfolds our `stdChangeOfGroupChainMap`. Reverted.
+  - `stdChangeOfGroupChainMap` tag: DROPPED, verdict file deleted. Measured that it removes no seam: tag on vs tag off
+    gives identical seamcheck on this module (`_f_zero` OK both ways, .lake/seams3.json vs .lake/seams4.json) and on
+    both consumers ShapiroStdBarMatch / ShapiroStdBarReshape (.lake/seams_cons_on.json vs .lake/seams_cons_off.json;
+    neither mentions the def in any `needs`); `stdChange_comp_res_isoStd_hom` (ShapiroStdBarReshape l.78) still needs
+    its flag with the tag on ('rewrite failed', l.88). The round-1 "load-bearing" evidence only existed because the
+    round-1 `lifts_id` bypassed `_f_zero`. PORT_STANDARD rule: a tag only where it removes a seam.
+  - l.90 flag on `barResolution_augmentation_isoInv`: KEPT, port-source text, annotated
+    `…::backward.isDefEq.respectTransparency=false::barResolution_augmentation_isoInv` upstream (flag-off:
+    `Rep.comp_apply` fails after the `show (barResolution k G).π.f 0 = … from rfl`).
+  - l.108 `erw [hcancel]`: KEPT, annotated `…::erw::barResolution_augmentation_isoInv` upstream. Measured flag on:
+    `rw [hcancel]` fails with the port-source, `.hom`-restated, and mixed-spelling `hcancel` alike (hidden carrier
+    `(barResolution k G).complex.X 0`). The round-1 terminal `exact (congrArg _ hcancel).trans …` was reverted.
+  - l.114 flag on `lifts_id`: KEPT, port-source API-lemma route restored (`rw [Rep.comp_apply,
+    stdChangeOfGroupChainMap_f_zero]`, hf1 with its full simp set, `barCmp_f`/`barCmpComponent_hom_single`, both simp
+    sets, the original single final `change`); annotated `…::backward.isDefEq.respectTransparency=false::
+    stdChangeOfGroupChainMap_lifts_id` upstream (flag-off: the first `rw` fails, l.134, even with the tag).
+  - l.115 maxRecDepth: REDUCED 4000 → 800 on the restored text (bisect: 512, 600 fail at the `change`; 800, 1024, 2000,
+    4000 pass), annotated `…::maxRecDepth=800::…` elab-depth.
+  - l.161 `erw [Finsupp.linearCombination_single]`: KEPT, `…::erw::stdChangeOfGroupChainMap_lifts_id` upstream.
+  Round-1 annotations `…::upstream::barResolution_augmentation_isoInv`, `…::upstream::stdChangeOfGroupChainMap_lifts_id`,
+  `…::maxRecDepth=1024::…` removed (their flags are back).
+  Lessons:
+  - Next time you think a tag is load-bearing, measure seamcheck on the module AND its consumers with the tag commented
+    out before writing the verdict: here the only "evidence" was a proof that had bypassed the module's own API lemma,
+    and with that proof restored the tag changed nothing (2 seamcheck runs, ~110 s each on the two consumers).
+  - A removed `erw` that needs a new terminal `exact` fails the absorber test (TechDebt §C18): keep the erw and annotate
+    it; likewise a flag that falls only after a `change` grows to absorb the API-lemma steps has been relocated, not removed.
+  - Next time `rw [h]` fails with a pattern that prints identically to a target subterm, suspect a hidden carrier type
+    (here `(barResolution k G).complex.X 0` vs `(standardComplex k G).X 0` left by a `show … from rfl`): restating the
+    local `have` at any coercion spelling does not help, only an upstream `π` lemma would.
+  - Next time a flag falls because the whole proof became a bare `rfl`/`exact` term, treat seamcheck OK as no signal
+    (top-level value vs declared type is unchecked, TechDebt.md l.2940): run `with_implicit` on that term; if it fails,
+    the flag was relocated, so restore the proof (or report RELOCATED with a `::upstream::` row), never REDUCED.

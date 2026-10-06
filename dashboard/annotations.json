@@ -11204,5 +11204,72 @@
    "Rep.quotientToInvariantsFunctor"
   ],
   "note": "Decided by port-slab-15-followup-1 (2026-10-06): no `ours` definition is load-bearing. Stored-term probe (seamcheck's `SeamCheck.run v .implicit` on the row, 4M units): with nothing allowed it fails at `ARG (relInvariantsDiscreteModelIso B U).inv : discreteModel (B.quotientToInvariants U) ⟶ … ≠ discreteModel (crossInfSourceQ B U).X₁ ⟶ …` (0.2 s; `continuousInf_comm_δ` is stated on `crossInfSourceQ`); with only Mathlib's `Rep.quotientToInvariantsFunctor` allowed it passes (164 s). That plain Mathlib `def` (no `@[implicit_reducible]`, no `_obj` simp lemma) is the only non-implicit unfold: `(S.map (Rep.quotientToInvariantsFunctor k U)).X₃/X₁` (`ShortComplex.map` is implicit_reducible) is `X.quotientToInvariants U` only through the functor's `obj` field; every `CFT.*` definition on the path (`contShiftUp`, `contShiftUpShortComplex`, `crossInfSourceQ` (abbrev), `forgottenContCohomologyFunctor`) unfolds at `.implicit`. The row is undeclared and uncaptured in the gate because the check is slow, not because of `ours`: each `(forgottenContCohomologyFunctor m).obj X =?= (…).obj Y` with `X ≡ Y` cheap costs ~6.7 s (the functor is unfolded before the arguments are compared; measured on a scratch `@id (… = …) (Eq.refl _)` lemma), so the `.default` recording and the 1M ours-blocked check time out (slab-15 finalize: undecided after 56 min at 6M). Upstream fix: `@[implicit_reducible]` (or `@[simps obj]`) on `Rep.quotientToInvariantsFunctor`."
+ },
+ "CFT.Foundations.ShapiroStdChangeOfGroup::backward.isDefEq.respectTransparency=false::barResolution_augmentation_isoInv": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.barResolution",
+   "Rep.standardComplex.εToSingle₀",
+   "Rep.standardComplex",
+   "HomologicalComplex.single",
+   "Action.ofMulAction",
+   "Representation.ofMulAction"
+  ],
+  "note": "Kept, port-source proof text (task port-debt-foundations-shapirostdchangeofgroup-1, round 2). Load-bearing set Mathlib-only (seamcheck .lake/seams4.json: needs_ours = []). Mathlib gives `Rep.barResolution` (π := isoStandardComplex.hom ≫ εToSingle₀) no `π` API lemma, so the opening `rw [show (barResolution k G).π.f 0 = … from rfl, Rep.comp_apply]` crosses the plain def and leaves the composite typed at `(barResolution k G).complex.X 0` rather than `(standardComplex k G).X 0`. Measured flag off: the `show … from rfl` rewrite lands, but the following `Rep.comp_apply` fails ('Did not find an occurrence of the pattern (ConcreteCategory.hom (?f ≫ ?g)) ?a' against `Hom.hom (… .hom.f 0 ≫ (εToSingle₀ k G).f 0)`); a round-1 variant that closed with a terminal `exact (congrArg _ hcancel).trans (by rw [hε]; rfl)` dropped the flag but failed the `.implicit` re-check with 98 needed constants, i.e. it moved the unfolding into the `exact` (absorber test, TechDebt §C18) and was reverted. Same seam as `CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::barResolution_augmentation_single`. Upstream: a Mathlib `Rep.barResolution_π_f_zero` lemma; roadmap L (#32840).",
+  "task": "port-debt-foundations-shapirostdchangeofgroup-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.ShapiroStdChangeOfGroup::backward.isDefEq.respectTransparency=false::stdChangeOfGroupChainMap_f_zero": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.Functor.mapProjectiveResolution",
+   "Rep.barResolution"
+  ],
+  "note": "Kept, port-source proof text `rw [stdChangeOfGroupChainMap, HomologicalComplex.comp_f, HomologicalComplex.comp_f]; rfl` (task port-debt-foundations-shapirostdchangeofgroup-1, round 3). Load-bearing set Mathlib-only (seamcheck .lake/seams5.json: FAIL declared, needs_ours = []; err at the `rfl` argument of the `Eq.mpr`: the composite's codomain is `(shRes H).complex.X 0`, which is `(barResolution k G).complex.X 0` restricted only through `Functor.mapProjectiveResolution`). Measured flag off (round 1): the `HomologicalComplex.comp_f` rewrites do not match through the `(shRes H).complex` codomain. Round 2 replaced the proof by a bare `rfl`; seamcheck then reported OK only because a top-level value is not compared with the declared type (TechDebt.md l.2940), while `with_implicit rfl` still failed, so that was a relocation and was reverted. The bare `rfl` would additionally unfold our `stdChangeOfGroupChainMap`; the port-source proof avoids that by rewriting with its equation lemma, so no `CFT.*` definition is load-bearing here. Upstream: a Mathlib `Functor.mapProjectiveResolution_complex` / `Rep.barResolution_complex` simp lemma; roadmap L (#32840).",
+  "task": "port-debt-foundations-shapirostdchangeofgroup-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.ShapiroStdChangeOfGroup::backward.isDefEq.respectTransparency=false::stdChangeOfGroupChainMap_lifts_id": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.Functor.mapProjectiveResolution",
+   "Rep.barResolution",
+   "HomologicalComplex.single",
+   "HomologicalComplex.singleObjXSelf",
+   "Rep.barComplex.isoStandardComplex",
+   "MonoidAlgebra.coeffLinearEquiv"
+  ],
+  "note": "Kept, port-source proof text (task port-debt-foundations-shapirostdchangeofgroup-1, round 2): API-lemma route `rw [Rep.comp_apply, stdChangeOfGroupChainMap_f_zero]`, `hf1`, `barCmp_f`/`barCmpComponent_hom_single`, the two `simp only` sets, one final `change`. Load-bearing set Mathlib-only (seamcheck .lake/seams4.json: needs_ours = []). Measured flag off: the first `rw [Rep.comp_apply, stdChangeOfGroupChainMap_f_zero]` fails 'Did not find an occurrence of the pattern' because the `Rep.free_ext` source `free k ↥H _` is `(barResolution k ↥H).complex.X 0` only through Mathlib's `Rep.barResolution`, and `(shRes H).π.f 0` reaches `(barResolution k G).π.f 0` only through `Functor.mapProjectiveResolution`/`singleObjXSelf`. A round-1 variant dropped the flag by moving the `change` up to absorb the API-lemma steps; that relocated the unfolding into the `change` and was reverted. Same crossing as `CFT.Foundations.ShapiroGlue::upstream::barChangeOfGroupChainMap_lifts_id`; roadmap L (#32840).",
+  "task": "port-debt-foundations-shapirostdchangeofgroup-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.ShapiroStdChangeOfGroup::erw::barResolution_augmentation_isoInv": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.barResolution",
+   "Rep.standardComplex",
+   "HomologicalComplex.comp"
+  ],
+  "note": "Kept `erw [hcancel]` (task port-debt-foundations-shapirostdchangeofgroup-1, round 2). Measured with the flag on: `rw [hcancel]` fails 'Did not find an occurrence of the pattern'; restating the local `hcancel` at the `.hom` spelling, or at the target's mixed `ConcreteCategory.hom (… .hom.f 0) ((… .inv.f 0).hom z)` spelling, still fails although the printed pattern is identical: the hidden carrier of the composite is `(barResolution k G).complex.X 0` (from the `show (barResolution k G).π.f 0 = … from rfl` rewrite), which only the Mathlib `Rep.barResolution` unfolding identifies with `(standardComplex k G).X 0`. Removing it by a terminal `exact` fails the absorber test (see the flag row). Disappears with an upstream `Rep.barResolution_π_f_zero` lemma.",
+  "task": "port-debt-foundations-shapirostdchangeofgroup-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.ShapiroStdChangeOfGroup::erw::stdChangeOfGroupChainMap_lifts_id": {
+  "cause": "upstream",
+  "needs": [
+   "MonoidAlgebra.coeffLinearEquiv",
+   "MonoidAlgebra.coeffAddEquiv",
+   "MonoidAlgebra.coeffEquiv"
+  ],
+  "note": "Kept `erw [Finsupp.linearCombination_single]` (task port-debt-foundations-shapirostdchangeofgroup-1; unchanged port-source proof text); measured: plain `rw` fails 'Did not find an occurrence of the pattern (linearCombination ?R ?v) (single ?a ?c)' because Mathlib's `Rep.standardComplex.ε` is `ofHom` of `linearCombination ∘ₗ ↑(MonoidAlgebra.coeffLinearEquiv k)` typed at `of (ofMulAction …)`, applied to a `MonoidAlgebra.single` element of `(standardComplex k G).X 0`. Identical to the second erw of sibling `CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::barResolution_augmentation_single`. Upstream: a Mathlib `Rep.standardComplex.ε_single` lemma; roadmap L (#32840).",
+  "task": "port-debt-foundations-shapirostdchangeofgroup-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.ShapiroStdChangeOfGroup::maxRecDepth=800::stdChangeOfGroupChainMap_lifts_id": {
+  "cause": "elab-depth",
+  "needs": [],
+  "note": "Lowered from `maxRecDepth 4000` on the unchanged port-source proof text (task port-debt-foundations-shapirostdchangeofgroup-1, round 2). Bisected: default (512) and 600 give 'maximum recursion depth has been reached' at the final `change` (bar generator restated through `(barResolution k G).π.f 0` after the `shRes`/`mapProjectiveResolution_π`/`singleMapHomologicalComplex_hom_app_self` simp sets); 800, 1024, 2000, 4000 compile. The row's load-bearing set is Mathlib-only (see `CFT.Foundations.ShapiroStdChangeOfGroup::backward.isDefEq.respectTransparency=false::stdChangeOfGroupChainMap_lifts_id`).",
+  "task": "port-debt-foundations-shapirostdchangeofgroup-1",
+  "date": "2026-10-04"
  }
 }

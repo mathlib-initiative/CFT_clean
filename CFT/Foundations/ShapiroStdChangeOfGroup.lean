@@ -112,7 +112,7 @@ lemma barResolution_augmentation_isoInv (z : (Rep.standardComplex k G).X 0) :
 
 omit [Finite G] in
 set_option backward.isDefEq.respectTransparency false in
-set_option maxRecDepth 4000 in
+set_option maxRecDepth 800 in
 /-- **The std-side change-of-group chain map lifts the identity.**  In degree `0`
 the augmentations are compatible:
 `(stdChangeOfGroupChainMap H).f 0 ≫ (shRes H).π.f 0 = (barResolution k ↥H).π.f 0`.

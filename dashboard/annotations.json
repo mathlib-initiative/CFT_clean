@@ -2713,33 +2713,6 @@
    ],
    "note": "derived-from-file-level"
   },
-  "CFT.Foundations.ExtResolutionComparison::backward.isDefEq.respectTransparency=false::homologyMap_unopFunctor_map_op": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `homologyMap_unopFunctor_map_op` needs it. Bump-added, but the ledger's round-2 table explicitly marks this one 'probably genuine — its 3 errors were purely transparency, cleared by the flag alone with no proof changes'. The file's op/unop homology bookkeeping is intrinsically defeq-heavy: homologyMap_unopFunctor_map_op relies on the rfl-have hround that (opFunctor V c.symm).map ((unopFunctor V c).map ψ.op).op = ψ, plus erw [op_comp, op_comp_unop, Quiver.Hom.op_unop], and linYonedaPrecomp unfolds rightOp/mapHomologicalComplex layers — all unification through semireducible op/unop wrappers. No MonoidAlgebra involvement.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Do not plain-remove yet. Narrow file-level to scoped flags on the three declarations the bump errors actually touched (the homologyUnop/homologyOp conjugation lemmas and the isoExt comparison), then eliminate each by replacing the erw defeq bridges with show-installed spellings or explicit Quiver.Hom.op_unop rewrites.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.ExtResolutionComparison::backward.isDefEq.respectTransparency=false::homologyMap_opFunctor_map_op": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `homologyMap_opFunctor_map_op` needs it. Bump-added, but the ledger's round-2 table explicitly marks this one 'probably genuine — its 3 errors were purely transparency, cleared by the flag alone with no proof changes'. The file's op/unop homology bookkeeping is intrinsically defeq-heavy: homologyMap_unopFunctor_map_op relies on the rfl-have hround that (opFunctor V c.symm).map ((unopFunctor V c).map ψ.op).op = ψ, plus erw [op_comp, op_comp_unop, Quiver.Hom.op_unop], and linYonedaPrecomp unfolds rightOp/mapHomologicalComplex layers — all unification through semireducible op/unop wrappers. No MonoidAlgebra involvement.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Do not plain-remove yet. Narrow file-level to scoped flags on the three declarations the bump errors actually touched (the homologyUnop/homologyOp conjugation lemmas and the isoExt comparison), then eliminate each by replacing the erw defeq bridges with show-installed spellings or explicit Quiver.Hom.op_unop rewrites.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.ExtResolutionComparison::backward.isDefEq.respectTransparency=false::isoExt_comparison_eq_homologyMap": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `isoExt_comparison_eq_homologyMap` needs it. Bump-added, but the ledger's round-2 table explicitly marks this one 'probably genuine — its 3 errors were purely transparency, cleared by the flag alone with no proof changes'. The file's op/unop homology bookkeeping is intrinsically defeq-heavy: homologyMap_unopFunctor_map_op relies on the rfl-have hround that (opFunctor V c.symm).map ((unopFunctor V c).map ψ.op).op = ψ, plus erw [op_comp, op_comp_unop, Quiver.Hom.op_unop], and linYonedaPrecomp unfolds rightOp/mapHomologicalComplex layers — all unification through semireducible op/unop wrappers. No MonoidAlgebra involvement.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Do not plain-remove yet. Narrow file-level to scoped flags on the three declarations the bump errors actually touched (the homologyUnop/homologyOp conjugation lemmas and the isoExt comparison), then eliminate each by replacing the erw defeq bridges with show-installed spellings or explicit Quiver.Hom.op_unop rewrites.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
   "CFT.Foundations.FiniteRepZeroModelCochain::backward.isDefEq.respectTransparency=false::cochainEquiv": {
    "cause": "transparency-drift",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `cochainEquiv` needs it. No MonoidAlgebra or Finsupp at all: the cochain carriers are plain function spaces. The defeq exposure is cross-universe/bundling drift — cochainEquiv_comm_d closes its ρ-term with a bare rfl relying on coe_subgroupMap_symm-style defeq of MulEquiv.subgroupMap coercions, and isZero_groupCohomology_model_iff asserts (restrictScalars.mapHomologicalComplex).obj X .d ≡ restrictScalars.map (X.d) by `show … from rfl`. General unification drift after the bump made these reducible-transparency unfoldings fragile, hence the sweep added the flag.",
@@ -11546,5 +11519,32 @@
    "Rep.quotientToInvariantsFunctor"
   ],
   "note": "Statement and proof mix `(Rep.quotientToInvariantsFunctor ℤ π.ker).obj (Rep.res π X)` (from `hSfix`, the `S.map` short complex) with `(Rep.res π X).quotientToInvariants π.ker` (from `aDeflationTransportIso`/`deflation`); Mathlib's `quotientToInvariantsFunctor` is a plain `def` (not `implicit_reducible`) with no `obj` simp lemma, so `TateCohomology.δ hSfix m` only composes with the transport iso at default transparency (without the marker: `calc` Trans failure and `simp made no progress`, 'not type-correct under implicit'). The CFT definition `aDeflationTransportIso` was in the load-bearing set and is now tagged `@[implicit_reducible]` (verdict file), leaving only Mathlib constants (seamcheck needs_ours = []). Removal needs an upstream `quotientToInvariantsFunctor_obj` rfl-simp lemma / `implicit_reducible` tag."
+ },
+ "CFT.Foundations.ExtResolutionComparison::upstream::homologyMap_unopFunctor_map_op": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.unopFunctor",
+   "HomologicalComplex.opFunctor",
+   "HomologicalComplex.op",
+   "HomologicalComplex.unop",
+   "HomologicalComplex.homologyUnop",
+   "CategoryTheory.Iso.unop"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-foundations-extresolutioncomparison-1): the scoped `respectTransparency false` flag and the 4-lemma `erw [op_comp, op_comp_unop, Quiver.Hom.op_unop, Category.assoc]` fell; the proof is now the term `((Iso.eq_comp_inv _).2 (congrArg Quiver.Hom.unop (homologyOp_hom_naturality ((unopFunctor V c).map ψ.op) n)).symm).trans (Category.assoc _ _ _)` — no `rw`/`change`/`erw`, no rfl-have. seamcheck still fails the `.implicit` re-check on Mathlib-only constants (the `needs` list): the STATEMENT types its LHS at `((unopFunctor V c).obj (op L)).homology n` but its RHS at `L.unop.homology n` (via `L.homologyUnop`), and `homologyOp_hom_naturality` applied to `(unopFunctor V c).map ψ.op` speaks of `homologyMap ((opFunctor V c.symm).map ((unopFunctor V c).map ψ.op).op)`, which is `homologyMap ψ` only through the `K.unop.op ≡ K` round trip; both need Mathlib's plain `def`s `unopFunctor`/`opFunctor`/`HomologicalComplex.op`/`unop` and `homologyUnop := (K.unop.homologyOp i).unop` to unfold. Without the flag every `rw` fails (`target expression is not type-correct under the implicit transparency level`). Upstream: a Mathlib `homologyUnop_hom_naturality` (the `unop` analogue of `homologyOp_hom_naturality`) stated at `unopFunctor` spelling would remove it; nothing in CFT can (statement fixed by port-source).",
+  "task": "port-debt-foundations-extresolutioncomparison-1",
+  "date": "2026-10-05"
+ },
+ "CFT.Foundations.ExtResolutionComparison::upstream::isoExt_comparison_eq_homologyMap": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ProjectiveResolution.isoExt",
+   "Ext",
+   "ChainComplex.linearYonedaObj",
+   "HomologicalComplex.homologyFunctor",
+   "CategoryTheory.Iso.unop"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-foundations-extresolutioncomparison-1): the scoped `respectTransparency false` flag fell; the proof no longer unfolds `isoExt` by `rw`/`simp only [Iso.trans_inv, …]`/`congr 1` but closes with the term `(Category.assoc _ _ _).trans (congrArg (_ ≫ ·) (Category.assoc _ _ _).symm)` after `rw [homologyMap_linYonedaPrecomp, hkey']`. seamcheck still fails the `.implicit` re-check on Mathlib-only constants: Mathlib's `ProjectiveResolution.isoExt` is typed at `((Ext R C n).obj (op X)).obj Y ≅ (P.complex.linearYonedaObj R Y).homology n` but built from `(P.isoLeftDerivedObj F n).unop.symm ≪≫ (homologyUnop _ _).symm`, whose objects are `unop ((F.leftDerived n).obj X)`, `unop ((homologyFunctor …).obj _)` and `((F.mapHomologicalComplex _).obj P.complex).unop.homology n`; identifying `(Q.isoExt n Y).inv ≫ (P.isoExt n Y).hom` with that composite needs `isoExt`, `Ext`, `ChainComplex.linearYonedaObj` and `homologyFunctor` to unfold (the same object mismatch is already in the statement of `homologyMap_linYonedaPrecomp`, which port-source fixes). Without the flag `simp only [Iso.trans_inv, …]` makes no progress and `rw [unop_comp]` fails (`target expression is not type-correct under the implicit transparency level`). Upstream: `isoExt_hom`/`isoExt_inv` component lemmas in Mathlib, or `isoExt` stated with `Ext` unfolded, would remove it.",
+  "task": "port-debt-foundations-extresolutioncomparison-1",
+  "date": "2026-10-05"
  }
 }

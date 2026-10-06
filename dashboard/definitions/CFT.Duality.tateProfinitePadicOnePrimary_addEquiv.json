@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.tateProfinitePadicOnePrimary_addEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "body `by have e := …; exact e` replaced by the term `(tateProfinitePadicOneCarrierEquiv A p).trans (torsionTensorPadicEquiv …)` (TateDisc tagged); new rfl API lemma `tateProfinitePadicOnePrimary_addEquiv_apply`; the naturality proof's `change` replaced by `rw [tateProfinitePadicOnePrimary_addEquiv_apply, …]`, its `have hmap := rfl` by `ModuleCat.ExtendScalars.map_tmul`, its final `rfl` by `rw [hφ', AddMonoidHom.coe_toIntLinearMap, LinearMap.toAddMonoidHom_coe]`",
+   "outcome": "seam removed in tateProfinitePadicOnePrimary_addEquiv_naturality",
+   "evidence": "seamcheck CFT.Duality.TateProfiniteOnePadicPrimaryBridge: naturality row needs_ours [tensorRightModCast, …, tateProfinitePadicOnePrimary_addEquiv] (uncaptured) -> [] (captured, Mathlib only)"
+  }
+ ],
+ "reason": "Composite `.trans` of two equivalences; the apply lemma is the API.",
+ "task": "port-duality-l54-2",
+ "date": "2026-10-07"
+}

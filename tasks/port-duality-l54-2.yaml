@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l54-2
 title: "Port 6 Duality module(s), import level 54, slab 18: CoordinateAgreementPosThetaLayer, FiniteLayerDegOnePontryaginCoord, PSylowDualExactRow, PairingCompatQuotient, PrimeToPTorsionTateVanish, TateProfiniteOnePadicPrimaryBridge"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l48-2, port-duality-l02-1, port-duality-l03-1, port-duality-l09-1, port-duality-l47-2, port-duality-l53-2, port-profinitecohomology-l30-1, port-profinitecohomology-l32-1]
 summary: "Port 6 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
@@ -60,3 +60,33 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  Session 1 (2026-10-07, worktree_000526): all 6 modules ported, full build green, GATE PASS (hidden ours 0, declared 0).
+  - Retired names: `fixedRep` -> `Rep.quotientToInvariants` (map rows `fixedRep`, `CFT.ProfiniteCohomology.fixedRep`);
+    a retired name inside `open CFT.ProfiniteCohomology (fixedRep …)` had to be dropped from the open list.
+  - File-level lines removed: `attribute [local instance 100000] Rep.hV2` (PrimeToPTorsionTateVanish; not needed since
+    Mathlib #44219, TechDebt §C17); `attribute [local irreducible] …` + `set_option maxRecDepth 4000 in`
+    (FiniteLayerDegOnePontryaginCoord) were not load-bearing on this tree — deleted.
+  - Tagged `@[implicit_reducible]`: `CFT.Duality.TateDisc` (type synonym, QModZd pattern), `CFT.Duality.algDualPontryaginEquiv`,
+    `CFT.ClassFormations.characterModulePontryaginDualAddEquiv` (both `MulEquiv.toAdditiveRight` relabels).
+  - API lemmas added: `CFT.ClassFormations.charModAddCongr_apply`, `CFT.ClassFormations.finiteLayerDegOneTNPontryagin_apply`,
+    `CFT.Duality.tateProfinitePadicOnePrimary_addEquiv_apply`, helper `CFT.Duality.exists_openAddSubgroup_qmodzd_vanishing`
+    (extracted from `qmodzd_extend_closed_subgroup`, rule 7).
+  - Restructured: `tensorRightModCast` (cast-free `TensorProduct.congr`), `tateProfinitePadicOnePrimary_addEquiv` (term-mode).
+  - Cited verdicts: `dualityPairing₂`/`dualityPairingSwapped` (api-lemma `thetaGeTwo_eq_dualityPairing₂`, now used in
+    `thetaGeTwoCts_apply_layer`), `tateProfiniteMap`/`tateProfinite` (PairingCompatQuotient: the simp-at-happ seam went away
+    by `rw … at happ`).
+  - For Edison: `qmodzd_extend_closed_subgroup` never uses its `hH : IsClosed H` (kept, `have _ := hH`, TechDebt §21).
+  - Lessons:
+    - Next time, try deleting port-source's `attribute [local irreducible]`/`maxRecDepth` lines before scoping them: on this
+      tree both were dead (FiniteLayerDegOnePontryaginCoord), and the 30-line block of `haveI` ℤ-module instances in the same
+      proof was dead too — delete-and-build each preamble block of a long proof before writing the rule-7 comment.
+    - Next time, a def built as `by rw [Subsingleton.elim m₁ m₂]` (a cast between two instance choices) should be rebuilt
+      cast-free (`TensorProduct.congr … ((AddEquiv.refl N).toIntLinearEquiv (modM := m₁) (modM₂ := m₂))`): its `_tmul`
+      lemmas become `rfl` and every consumer seam disappears.
+    - Watch for an apply lemma of a tactic-built def that opened with `classical`: the statement needs `open Classical in`
+      (not `letI := Classical.decEq _`, which is a different instance term and breaks the consumer's `rw`), and `:= rfl` can
+      hit maxRecDepth — prove it by `simp only [theDef, AddEquiv.trans_apply]`.
+    - `simp only [tensorHom_tmul, id_apply] at h` left an `.implicit`-ill-typed `congrArg (tmul …)` charged to our
+      definitions; the same rewrites as `rw … at h` were clean (PairingCompatQuotient).
+

@@ -167,6 +167,7 @@ discrete topology.  A type synonym so the discrete-topology instance does not le
 onto the bare `↥(tateProfinite M j)` (which for `j ≤ 0` carries instead the
 profinite topology of its `ProfiniteGrp` incarnation). -/
 -- blueprint.tex profinite-cohom:topology (i) (discrete topology on `Ĥʲ(G,M)`, j ≥ 1)
+@[implicit_reducible]
 noncomputable def TateDisc (M : Rep ℤ G) (j : ℤ) : Type := ↥(tateProfinite M j)
 
 namespace TateDisc

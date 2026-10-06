@@ -47,6 +47,7 @@ topology `⊥` on `Multiplicative M` (via `letI`, matching
 This is the `Multiplicative`/`Additive` transport (`MulEquiv.toAdditiveRight`) of
 the finite-group reconciliation `characterModulePontryaginDualEquiv`. -/
 -- blueprint.tex cf:nakayama-tate-profinite (i = 1 A-side layer, CharacterModule → PontryaginDual)
+@[implicit_reducible]
 noncomputable def characterModulePontryaginDualAddEquiv (M : Type)
     [AddCommGroup M] [Finite M] :
     letI : TopologicalSpace M := ⊥

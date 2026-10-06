@@ -723,7 +723,7 @@ noncomputable def corNorm :
     simp only [SetLike.val_smul, map_smul, RingHom.id_apply]
 
 /-- The underlying element of the degree-`0` norm `corNorm X H y` is `corNormRaw X H ↑y`. -/
-theorem corNorm_apply_coe (X : Rep k G) (H : Subgroup G)
+theorem _root_.CFT.Foundations.corNorm_apply_coe (X : Rep k G) (H : Subgroup G)
     [Fintype (G ⧸ H)] (y : (Rep.res H.subtype X).ρ.invariants) :
     ((corNorm X H y : X.ρ.invariants) : X) = corNormRaw X H (y : X) := rfl
 

@@ -99,11 +99,14 @@ def sig_set(src: str) -> set[str]:
     return {sig for _, sig in sig_items(src)}
 
 def declares_public(src: str, name: str) -> bool:
-    """Does `src` declare `name` (last dotted component) as a NON-private top-level declaration?"""
+    """Does `src` declare `name` (last dotted component) as a NON-private top-level declaration?
+    The declared token may carry an explicit namespace prefix (`theorem _root_.CFT.X.foo`): a
+    verbatim move of such a declaration keeps its dotted token in the signature, so the
+    destination must be recognised as declaring it (task port-debt-foundations-shapiro-1-1)."""
     short = name.split(".")[-1]
     pat = re.compile(r'^(?:@\[[^\]]*\]\s*)?(?:protected |noncomputable |nonrec |scoped |local )*'
                      r'(?:theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|alias)\s+'
-                     + re.escape(short) + r"(?![\w'])", re.M)
+                     r"(?:[\w'«»]+\.)*" + re.escape(short) + r"(?![\w'])", re.M)
     return _decl_search(pat, src)
 
 def public_home(name: str, exclude: str) -> str | None:

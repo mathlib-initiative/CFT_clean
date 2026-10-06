@@ -1039,6 +1039,33 @@
   "date": "2026-10-04",
   "evidence": ".lake/seams1.json"
  },
+ "CFT.ProfiniteCohomology.TateCohomologyZeroNat::upstream::tateComplexFunctor_map_f_zero": {
+  "cause": "upstream",
+  "needs": [
+   "CochainComplex.ConnectData.X",
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.map",
+   "tateComplexFunctor"
+  ],
+  "mathlib": "tateComplexFunctor / tateComplex (CochainComplex.ConnectData.cochainComplex / ConnectData.X)",
+  "note": "Same-group mirror of `tateComplexIsoOfCompatiblePair_hom_f_zero` (pre-existing hidden row, recorded here for the ledger): the statement composes a `(tateComplex B).X 0` morphism with `(cochainsIso₀ B).hom`, a `(inhomogeneousCochains B).X 0` morphism; only Mathlib's `ConnectData` objects unfold. No CFT constant is load-bearing.",
+  "evidence": "seamcheck .lake/seams.json (task port-debt-profinitecohomology-tatecohomologyzeronat-1): FAIL hidden, needs [ConnectData.map, ConnectData.cochainComplex, tateComplexFunctor, ConnectData.X], needs_ours [].",
+  "task": "port-debt-profinitecohomology-tatecohomologyzeronat-1",
+  "date": "2026-10-08"
+ },
+ "CFT.ProfiniteCohomology.TateCohomologyZeroNat::upstream::tateComplexIsoOfCompatiblePair_hom_f_zero": {
+  "cause": "upstream",
+  "needs": [
+   "CochainComplex.ConnectData.X",
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.map"
+  ],
+  "mathlib": "tateComplex (CochainComplex.ConnectData.cochainComplex / ConnectData.X) — no reducible `(tateComplex A).X 0 = (inhomogeneousCochains A).X 0` object lemma",
+  "note": "Relocated from a scoped `backward.isDefEq.respectTransparency false` flag (removed by this task). The proof now goes through the API lemmas `tateComplexIsoOfCompatiblePair_hom` and `relabelCochains_comp` (the inline simp-unfold of the CFT wrappers is gone) and the flag-free build is green; the remaining `.implicit` failure is in the statement itself: `(tateComplexIsoOfCompatiblePair e φ).hom.f 0 ≫ (cochainsIso₀ A).hom` composes a `(tateComplex A).X 0` morphism with a `(inhomogeneousCochains A).X 0` one, which only matches after unfolding Mathlib's `ConnectData.cochainComplex`/`ConnectData.X` (same for the `(cochainsMap …).f 0` side of `hf`). No CFT constant is load-bearing (needs_ours = []).",
+  "evidence": "seamcheck .lake/seams.json (task port-debt-profinitecohomology-tatecohomologyzeronat-1): FAIL hidden, needs [CochainComplex.ConnectData.map, CochainComplex.ConnectData.cochainComplex, CochainComplex.ConnectData.X], needs_ours []; err 'ARG (groupCohomology.cochainsMap e.toMonoidHom φ.hom).f 0 : (inhomogeneousCochains B).X 0 ⟶ (inhomogeneousCochains A).X 0 ≠ …'.",
+  "task": "port-debt-profinitecohomology-tatecohomologyzeronat-1",
+  "date": "2026-10-08"
+ },
  "CFT.ProfiniteCohomology.TateConnecting::backward.isDefEq.respectTransparency.types=false::tateProfiniteConnectingNatTrans": {
   "cause": "upstream",
   "needs": [
@@ -3861,28 +3888,6 @@
    "fix": "Upstream `tateCohomologyFunctor_obj` (a reducible object lemma).",
    "task": "port-debt-profinitecohomology-deflation-1",
    "date": "2026-10-07"
-  },
-  "CFT.ProfiniteCohomology.TateCohomologyZeroNat::backward.isDefEq.respectTransparency=false::compatibleInvariantsMap_comap_norm_le": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `compatibleInvariantsMap_comap_norm_le` needs it. No MonoidAlgebra or Finsupp sites anywhere in the file; it conjugates the degree-0 Tate map through the tateCohomologyZeroIso presentation. Beyond the two scoped-flagged theorems, the unscoped lemmas also lean on defeq: tateComplexIsoOfCompatiblePair_hom_f_zero closes with 'rw [h1]; rfl' plus a calc-rfl unfolding tateComplexIsoOfCompatiblePair/relabelCochains (TateGroupIso definitions), and tateComplexFunctor_map_f_zero pins '((tateComplexFunctor k G).map f).f 0 = (cochainsMap (MonoidHom.id G) f).f 0 := rfl'. The bump-added file-level flag absorbs the post-bump drift in those instance paths.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Narrow file-level to scoped: delete line 9 and rebuild — the pre-existing scoped flags at lines 154 and 381 already cover the two heavyweight conj theorems. If tateComplexIsoOfCompatiblePair_hom_f_zero or tateComplexFunctor_map_f_zero fail, scope the flag onto just those lemmas (above their docstrings) or replace their rfl bridges with cochainsMap component lemmas.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.TateGroupIso"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.ProfiniteCohomology.TateCohomologyZeroNat::backward.isDefEq.respectTransparency=false::tateComplexIsoOfCompatiblePair_hom_f_zero": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateComplexIsoOfCompatiblePair_hom_f_zero` needs it. No MonoidAlgebra or Finsupp sites anywhere in the file; it conjugates the degree-0 Tate map through the tateCohomologyZeroIso presentation. Beyond the two scoped-flagged theorems, the unscoped lemmas also lean on defeq: tateComplexIsoOfCompatiblePair_hom_f_zero closes with 'rw [h1]; rfl' plus a calc-rfl unfolding tateComplexIsoOfCompatiblePair/relabelCochains (TateGroupIso definitions), and tateComplexFunctor_map_f_zero pins '((tateComplexFunctor k G).map f).f 0 = (cochainsMap (MonoidHom.id G) f).f 0 := rfl'. The bump-added file-level flag absorbs the post-bump drift in those instance paths.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Narrow file-level to scoped: delete line 9 and rebuild — the pre-existing scoped flags at lines 154 and 381 already cover the two heavyweight conj theorems. If tateComplexIsoOfCompatiblePair_hom_f_zero or tateComplexFunctor_map_f_zero fail, scope the flag onto just those lemmas (above their docstrings) or replace their rfl bridges with cochainsMap component lemmas.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.TateGroupIso"
-   ],
-   "note": "derived-from-file-level"
   },
   "CFT.ProfiniteCohomology.TateNegOneNaturality::backward.isDefEq.respectTransparency=false::normShortComplex_range_toCycles": {
    "cause": "transparency-drift",

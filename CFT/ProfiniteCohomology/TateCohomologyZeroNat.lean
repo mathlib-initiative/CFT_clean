@@ -95,13 +95,13 @@ lets it descend to the degree-`0` Tate quotients `B^{H₂}/N_{H₂}B → A^{H₁
 lemma compatibleInvariantsMap_norm_le (e : H₁ ≃* H₂) {A : Rep k H₁} {B : Rep k H₂}
     (φ : Rep.res e.toMonoidHom B ≅ A) :
     normSubmodule B ≤ Submodule.comap (compatibleInvariantsMap e φ) (normSubmodule A) := by
-  rintro x ⟨y, rfl⟩
-  refine ⟨φ.hom.hom y, ?_⟩
+  intro x hx
+  obtain ⟨y, rfl⟩ := LinearMap.mem_range.1 hx
+  refine Submodule.mem_comap.2 (LinearMap.mem_range.2 ⟨φ.hom.hom y, ?_⟩)
   apply Subtype.ext
-  simp only [tateNormToInvariants, compatibleInvariantsMap_coe]
+  rw [tateNormToInvariants_apply_coe, compatibleInvariantsMap_coe, tateNormToInvariants_apply_coe]
   exact (compatible_hom_norm e φ y).symm
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Reverse inclusion: `φ` *reflects* the norm submodule.**  Since `(e, φ)` is a
 compatible pair with `φ` an *isomorphism*, `compatibleInvariantsMap e φ` is a
 norm-submodule-reflecting map: if `compatibleInvariantsMap e φ u` lands in
@@ -116,22 +116,18 @@ lemma compatibleInvariantsMap_comap_norm_le (e : H₁ ≃* H₂) {A : Rep k H₁
   intro u hu
   rw [Submodule.mem_comap, normSubmodule, LinearMap.mem_range] at hu
   obtain ⟨w, hw⟩ := hu
-  refine ⟨φ.inv.hom w, ?_⟩
+  refine LinearMap.mem_range.2 ⟨φ.inv.hom w, ?_⟩
   apply Subtype.ext
   have hval : (tateNormToInvariants A w : A.V) = φ.hom.hom (u : B.V) := by
     rw [hw, compatibleInvariantsMap_coe]
-  have hinj : Function.Injective
-      (fun x : (Rep.res e.toMonoidHom B).V => φ.hom.hom x) := fun a b hab => by
-    have h2 := congrArg (fun t => φ.inv.hom t) hab
-    simp only at h2
-    rw [Rep.inv_hom_apply, Rep.inv_hom_apply] at h2
-    exact h2
-  apply hinj
-  simp only [tateNormToInvariants, LinearMap.codRestrict_apply]
-  rw [compatible_hom_norm e φ, Rep.hom_inv_apply]
-  simpa only [tateNormToInvariants, LinearMap.codRestrict_apply] using hval
+  rw [tateNormToInvariants_apply_coe]
+  calc Representation.norm B.ρ (φ.inv.hom w)
+      = φ.inv.hom (φ.hom.hom (Representation.norm B.ρ (φ.inv.hom w))) :=
+        (Rep.inv_hom_apply _ _ φ _).symm
+    _ = φ.inv.hom (tateNormToInvariants A w : A.V) := by
+        rw [compatible_hom_norm e φ, Rep.hom_inv_apply, tateNormToInvariants_apply_coe]
+    _ = (u : B.V) := by rw [hval, Rep.inv_hom_apply]
 
-set_option backward.isDefEq.respectTransparency false in
 open groupCohomology in
 /-- **Degree-0 component of the compatible-pair Tate chain map.**  Through
 `cochainsIso₀`, the degree-`0` component of `(tateComplexIsoOfCompatiblePair e φ).hom`
@@ -143,17 +139,9 @@ lemma tateComplexIsoOfCompatiblePair_hom_f_zero (e : H₁ ≃* H₂) {A : Rep k 
       = (cochainsIso₀ B).hom ≫ φ.hom.toModuleCatHom := by
   have hf : (tateComplexIsoOfCompatiblePair e φ).hom.f 0
       = (groupCohomology.cochainsMap e.toMonoidHom φ.hom).f 0 := by
-    have h1 : (tateComplexIsoOfCompatiblePair e φ).hom
-        = relabelTate e B ≫ tateComplex.map φ.hom := by
-      simp only [tateComplexIsoOfCompatiblePair, Iso.trans_hom, relabelTateIso, asIso_hom,
-        Functor.mapIso_hom, tateComplexFunctor_map]
-    calc (tateComplexIsoOfCompatiblePair e φ).hom.f 0
-        = (relabelCochains e B).f 0
-            ≫ (groupCohomology.cochainsMap (MonoidHom.id H₁) φ.hom).f 0 := by
-          rw [h1]; rfl
-      _ = (relabelCochains e B ≫ groupCohomology.cochainsMap (MonoidHom.id H₁) φ.hom).f 0 :=
-          (HomologicalComplex.comp_f _ _ _).symm
-      _ = (groupCohomology.cochainsMap e.toMonoidHom φ.hom).f 0 := by rw [relabelCochains_comp]
+    rw [tateComplexIsoOfCompatiblePair_hom, HomologicalComplex.comp_f, ← relabelCochains_comp,
+      HomologicalComplex.comp_f]
+    rfl
   rw [hf]
   exact groupCohomology.cochainsMap_f_0_comp_cochainsIso₀ e.toMonoidHom φ.hom
 
@@ -275,10 +263,11 @@ lemma coeff_hom_norm (f : A ⟶ B) (y : A.V) :
 `coeffInvariantsMap f` descend to the degree-`0` Tate quotients. -/
 lemma coeffInvariantsMap_norm_le (f : A ⟶ B) :
     normSubmodule A ≤ Submodule.comap (coeffInvariantsMap f) (normSubmodule B) := by
-  rintro x ⟨y, rfl⟩
-  refine ⟨f.hom y, ?_⟩
+  intro x hx
+  obtain ⟨y, rfl⟩ := LinearMap.mem_range.1 hx
+  refine Submodule.mem_comap.2 (LinearMap.mem_range.2 ⟨f.hom y, ?_⟩)
   apply Subtype.ext
-  simp only [tateNormToInvariants, coeffInvariantsMap_coe]
+  rw [tateNormToInvariants_apply_coe, coeffInvariantsMap_coe, tateNormToInvariants_apply_coe]
   exact (coeff_hom_norm f y).symm
 
 open groupCohomology in

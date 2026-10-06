@@ -226,10 +226,9 @@ theorem contCochainInflation_naturality (M N : Rep.{u} k G) (f : M ⟶ N)
 -- object `colimit (finiteLayerSystem M n.toNat)` and the apex of
 -- `isColimit_homology_finiteLayerCochainCocone` agree only after unfolding Mathlib's
 -- `groupCohomology`/`homologyFunctor` (BUMP.md A.1 translation 5); without it `colimit.hom_ext`
--- sees a stuck `HasColimit ?m`. The two leg laws are restated at the goal's spelling (codomain
--- `contCohomology`), so they fire under plain `rw`; the final fold of `homologyMap_comp` still
--- needs default-transparency matching: the composites' objects are `(finiteLayerSystem _ _).obj U`,
--- i.e. Mathlib's `groupCohomology`, not syntactically a `homology`.
+-- sees a stuck `HasColimit ?m`. The two `erw` (leg laws, `homologyMap_comp` fold) need
+-- default-transparency matching through Mathlib's `homologyFunctor`/`groupCohomology`; see the
+-- site comments.
 -- Length (≈60 lines): the argument is one colimit-leg check (`colimit.hom_ext`) reducing to the
 -- chain-level square `contCochainInflation_naturality` (extracted, as is the model-comparison
 -- square `homogInhomog_forgotten_naturality`); what remains is bookkeeping of two `eqToHom`
@@ -271,26 +270,22 @@ theorem tateProfiniteContCohomologyIso_naturality (M N : Rep.{u} k G)
   -- Merge and clear the pair of apex `eqToHom` casts sitting between `colimit.ι N U`
   -- and `uisoN.hom` (from `tateProfiniteMap_of_pos` / the leading `eqToIso` of `I_N`).
   simp only [eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-  -- Fire the colimit leg law on both sides. `colimit.comp_coconePointUniqueUpToIso_hom` is
-  -- stated at the cocone apex `(homologyFunctorN _).obj _`; the goal's composites carry the
-  -- codomain `contCohomology _ _`, so each leg law is restated at that spelling (explicit
-  -- `@Eq` type / explicit middle object) and then fires under plain `rw`.
-  have legN : @Eq ((finiteLayerSystem N n.toNat).obj U ⟶ contCohomology N n.toNat)
-      (colimit.ι (finiteLayerSystem N n.toNat) U ≫
-        ((colimit.isColimit (finiteLayerSystem N n.toNat)).coconePointUniqueUpToIso
-          (isColimit_homology_finiteLayerCochainCocone N hN n.toNat).some).hom)
-      (((homologyFunctorN n.toNat).mapCocone (finiteLayerCochainCocone N)).ι.app U) :=
+  -- Fire the colimit leg law on both sides. `erw`, not `rw`: the leg law
+  -- `colimit.comp_coconePointUniqueUpToIso_hom` has codomain the cocone apex
+  -- `(homologyFunctorN _).obj _`, the goal has `contCohomology _ _`; they agree only after
+  -- unfolding Mathlib's `homologyFunctor` (restating the `have`s at the goal's spelling only
+  -- moves that unfolding into their `:=` terms, which fail `with_implicit`).
+  have legN : colimit.ι (finiteLayerSystem N n.toNat) U ≫
+      ((colimit.isColimit (finiteLayerSystem N n.toNat)).coconePointUniqueUpToIso
+        (isColimit_homology_finiteLayerCochainCocone N hN n.toNat).some).hom
+      = ((homologyFunctorN n.toNat).mapCocone (finiteLayerCochainCocone N)).ι.app U :=
     colimit.comp_coconePointUniqueUpToIso_hom _ U
-  have legM {Z : ModuleCat k} (h : contCohomology M n.toNat ⟶ Z) :
-      colimit.ι (finiteLayerSystem M n.toNat) U ≫
-        @CategoryStruct.comp (ModuleCat k) _ _ (contCohomology M n.toNat) _
-          ((colimit.isColimit (finiteLayerSystem M n.toNat)).coconePointUniqueUpToIso
-            (isColimit_homology_finiteLayerCochainCocone M hM n.toNat).some).hom h
-      = ((homologyFunctorN n.toNat).mapCocone (finiteLayerCochainCocone M)).ι.app U ≫ h :=
-    colimit.comp_coconePointUniqueUpToIso_hom_assoc (F := finiteLayerSystem M n.toNat)
-      (isColimit_homology_finiteLayerCochainCocone M hM n.toNat).some U h
-  rw [legN, legM (Z := contCohomology N n.toNat)
-    ((homologyFunctorN n.toNat).map (contCochainComplexMap (MonoidHom.id G) continuous_id f))]
+  have legM : colimit.ι (finiteLayerSystem M n.toNat) U ≫
+      ((colimit.isColimit (finiteLayerSystem M n.toNat)).coconePointUniqueUpToIso
+        (isColimit_homology_finiteLayerCochainCocone M hM n.toNat).some).hom
+      = ((homologyFunctorN n.toNat).mapCocone (finiteLayerCochainCocone M)).ι.app U :=
+    colimit.comp_coconePointUniqueUpToIso_hom _ U
+  erw [legN, reassoc_of% legM]
   -- Read off the mapped-cocone legs as `homologyMap (contCochainInflation …)`.
   simp only [Functor.mapCocone_ι_app, finiteLayerCochainCocone_ι_app,
     HomologicalComplex.homologyFunctor_map]

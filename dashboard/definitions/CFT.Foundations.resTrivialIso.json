@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.resTrivialIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/Foundations/CompleteStandardComplexGroupIso.lean, rebuild dependents, re-run seamcheck.",
+   "outcome": "seam removed in every row that named it",
+   "evidence": "seamcheck on CFT.TateNakayama.SplittingModuleGroupIso: resSplittingAug_intertwine named it (with resLeftRegularRelabel) before the tag and passes after; CFT.Foundations.CompleteStandardComplexGroupIso re-checked: no new failing row."
+  }
+ ],
+ "reason": "Transparent wrapper: `Iso.refl _` (restricting the trivial representation along `e` is definitionally the trivial representation). Tagged in its defining, already-landed module CFT/Foundations/CompleteStandardComplexGroupIso.lean; the full build stays green.",
+ "task": "port-tatenakayama-l44-1",
+ "date": "2026-10-02"
+}

@@ -115,6 +115,12 @@ theorem finiteLayerCupCoeffNeg_apply_continuous
     (w : Rep.quotientToInvariants A (V : Subgroup G)) :
     @Continuous _ _ (hlc.topology V.toOpenSubgroup) (hC.topology V.toOpenSubgroup)
       (finiteLayerCupCoeffNegRight A C V w) := by
+  -- Length (~55 lines): necessary — the closed-embedding reduction `C^U ↪ C^W` (topology
+  -- instances, `sigmaMap` continuity and injectivity) and the pointwise finite-sum identity
+  -- `m(∑ cᵢ aᵢ) = ∑ cᵢ m(aᵢ)` under the pinned `Module ℤ` instances are both needed.
+  -- No general lemma to extract: the embedding facts are one-line applications of the
+  -- `IsLevelCompact` API, and the sum identity is specific to `homRepGen`/`homRepEv`.
+  -- Strategy is direct (no circularity); the `letI` pins are what the length pays for.
   classical
   -- Pin the free `hlc.topology` to the evaluation-induced `homRepLayerTopology`.
   rw [hlctop V.toOpenSubgroup]
@@ -170,6 +176,46 @@ theorem finiteLayerCupCoeffNeg_apply_continuous
   refine Finset.sum_congr rfl (fun i _ => ?_)
   rw [map_zsmul, map_zsmul, Submodule.subtype_apply, homRepEv_apply_coe, happ]
 
+omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
+open scoped Classical in
+/-- **Continuity of one coordinate of the cocycle bridge** (step 1 of
+`finiteLayerCupNegMap_continuous`).  For each `τ : Fin (n + 1) → G/V`, the map sending a
+degree-`i` Tate cocycle `x` (`i = Int.negSucc n`) to the `τ`-coordinate of its
+complete-resolution value function `negSuccTateValue A C V n x` is continuous from the
+cocycle model `cyclesTopology` into the Hom-layer coefficient topology `coeffTopology`:
+it is `Subtype.val`, then `expand` (`continuous_expand`), then a coordinate projection. -/
+-- blueprint.tex dual:topological-pairing (b) — the cocycle bridge is coordinatewise continuous
+theorem continuous_negSuccTateValue_apply (n : ℕ) (τ : Fin (n + 1) → (G ⧸ (V : Subgroup G))) :
+    @Continuous _ _ (cyclesTopology A C hlc V (Int.negSucc n)) (coeffTopology A C hlc V)
+      (fun x : ↥(finiteLayerCycles A C V (Int.negSucc n)) =>
+        (negSuccTateValue A C V n x :
+            (Fin (n + 1) → (G ⧸ (V : Subgroup G))) →
+              ↥(Rep.quotientToInvariants (homRep A C) (V : Subgroup G)))
+          τ) := by
+  let tMH : TopologicalSpace ↥(Rep.quotientToInvariants (homRep A C) (V : Subgroup G)) :=
+    coeffTopology A C hlc V
+  -- `x ↦ x.1` continuous into the Tate term topology.
+  let tX₂ : TopologicalSpace ((finiteLayerSc A C V (Int.negSucc n)).X₂) :=
+    termTopology A C hlc V (Int.negSucc n)
+  have hval1 : @Continuous _ _ (cyclesTopology A C hlc V (Int.negSucc n)) tX₂ Subtype.val :=
+    continuous_induced_dom
+  -- `expand` continuous into the value-function topology (domain retyped to `X₂`).
+  have hexp : @Continuous _ _ tX₂ (valueFunTopology A C hlc V n)
+      (expand (Rep.quotientToInvariants (homRep A C) (V : Subgroup G)) n) :=
+    continuous_expand A C hlc V n
+  -- coordinate `v ↦ v.val τ` continuous from the value-function topology.
+  have hcoord : @Continuous _ _ (valueFunTopology A C hlc V n) tMH
+      (fun v : Rep.EquivariantValueFun (Rep.quotientToInvariants (homRep A C) (V : Subgroup G))
+          (Fin (n + 1) → (G ⧸ (V : Subgroup G))) =>
+        (v : (Fin (n + 1) → (G ⧸ (V : Subgroup G))) →
+            ↥(Rep.quotientToInvariants (homRep A C) (V : Subgroup G))) τ) :=
+    (continuous_apply τ).comp continuous_induced_dom
+  -- Assemble; `negSuccTateValue = expand ∘ Subtype.val`.
+  have hcomp := (hcoord.comp hexp).comp hval1
+  refine hcomp.congr fun x => ?_
+  rw [negSuccTateValue_eq]
+  rfl
+
 /-- **Continuity of the `i ≤ -2` finite-layer cup cochain map**
 (`dual:topological-pairing`(b), child `dual-1-3-1-1-1-2-3-2`).  For a fixed
 inhomogeneous cocycle representative `yRep` of `yV` (cocycle witness `hy`), the
@@ -199,6 +245,12 @@ theorem finiteLayerCupNegMap_continuous (n : ℕ) [NeZero n]
       ((n + 1) + 2) yRep = 0) :
     @Continuous _ _ (cyclesTopology A C hlc V (Int.negSucc n)) (cocyclesTwoTopology C hC V)
       (finiteLayerCupNegMap A C V n yRep hy) := by
+  -- Length (~70 lines, 100+ at port-source): step 1 (coordinatewise continuity of the
+  -- cocycle bridge) was extracted as `continuous_negSuccTateValue_apply`.  What remains is
+  -- necessary: the per-`σ` finite-sum continuity, the `piFinTwoEquiv` reindexing and the
+  -- identification of `Subtype.val ∘ finiteLayerCupNegMap` with the reindexed cochain,
+  -- each a few lines plus the explicit topologies they are stated against.  The definitions
+  -- are right (all wrappers, `@[implicit_reducible]`); strategy is direct, not circular.
   classical
   -- Topologies on the fixed-point coefficient modules and the cocycle model.
   let tMH : TopologicalSpace ↥(Rep.quotientToInvariants (homRep A C) (V : Subgroup G)) :=
@@ -217,38 +269,6 @@ theorem finiteLayerCupNegMap_continuous (n : ℕ) [NeZero n]
       ((Fin 2 → (G ⧸ (V : Subgroup G))) → ↥(Rep.quotientToInvariants C (V : Subgroup G))) :=
     c2FunTop C hC V (Fin 2 → (G ⧸ (V : Subgroup G)))
   -- ------------------------------------------------------------------
-  -- STEP 1: continuity of `x ↦ (bridge x) τ` for each `τ`.
-  -- ------------------------------------------------------------------
-  have hbridge : ∀ τ : Fin (n + 1) → (G ⧸ (V : Subgroup G)),
-      @Continuous _ _ tCyc tMH
-        (fun x : ↥(finiteLayerCycles A C V (Int.negSucc n)) =>
-          (negSuccTateValue A C V n x :
-              (Fin (n + 1) → (G ⧸ (V : Subgroup G))) →
-                ↥(Rep.quotientToInvariants (homRep A C) (V : Subgroup G)))
-            τ) := by
-    intro τ
-    -- `x ↦ x.1` continuous into the Tate term topology.
-    let tX₂ : TopologicalSpace ((finiteLayerSc A C V (Int.negSucc n)).X₂) :=
-      termTopology A C hlc V (Int.negSucc n)
-    have hval1 : @Continuous _ _ (cyclesTopology A C hlc V (Int.negSucc n)) tX₂ Subtype.val :=
-      continuous_induced_dom
-    -- `expand` continuous into the value-function topology (domain retyped to `X₂`).
-    have hexp : @Continuous _ _ tX₂ (valueFunTopology A C hlc V n)
-        (expand (Rep.quotientToInvariants (homRep A C) (V : Subgroup G)) n) :=
-      continuous_expand A C hlc V n
-    -- coordinate `v ↦ v.val τ` continuous from the value-function topology.
-    have hcoord : @Continuous _ _ (valueFunTopology A C hlc V n) tMH
-        (fun v : Rep.EquivariantValueFun (Rep.quotientToInvariants (homRep A C) (V : Subgroup G))
-            (Fin (n + 1) → (G ⧸ (V : Subgroup G))) =>
-          (v : (Fin (n + 1) → (G ⧸ (V : Subgroup G))) →
-              ↥(Rep.quotientToInvariants (homRep A C) (V : Subgroup G))) τ) :=
-      (continuous_apply τ).comp continuous_induced_dom
-    -- Assemble; `negSuccTateValue = expand ∘ Subtype.val`.
-    have hcomp := (hcoord.comp hexp).comp hval1
-    refine hcomp.congr fun x => ?_
-    rw [negSuccTateValue_eq]
-    rfl
-  -- ------------------------------------------------------------------
   -- STEP 2: per-`σ` continuity of the underlying cochain value.
   -- ------------------------------------------------------------------
   have hcochain : ∀ σ : Fin 2 → (G ⧸ (V : Subgroup G)),
@@ -259,7 +279,8 @@ theorem finiteLayerCupNegMap_continuous (n : ℕ) [NeZero n]
     simp only [finiteLayerCupNegCochain, Phi, LinearMap.coe_mk, AddHom.coe_mk,
       tateNegCupCochain_apply]
     refine continuous_finsetSum Finset.univ (fun τ _ => ?_)
-    exact (finiteLayerCupCoeffNeg_apply_continuous A C hA hC hlc V hlctop _).comp (hbridge τ)
+    exact (finiteLayerCupCoeffNeg_apply_continuous A C hA hC hlc V hlctop _).comp
+      (continuous_negSuccTateValue_apply A C hlc V n τ)
   -- ------------------------------------------------------------------
   -- STEP 3: continuity of `x ↦ finiteLayerCupNegCochain … x` into `c2FunTop`.
   -- ------------------------------------------------------------------

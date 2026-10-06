@@ -55,6 +55,14 @@ open CFT.Foundations CFT.ClassFormations CFT.ProfiniteCohomology
 
 namespace CFT.Duality
 
+/-- Module-local `Fintype` from `Finite` (replaces the source's blanket
+`attribute [local instance] Fintype.ofFinite`, which PORT_STANDARD.md rule 1 forbids;
+same idiom as `CFT/Duality/ConcreteLayerDeflationNonpos.lean`). The finite Tate groups
+`tateCohomology` over `Γ` and `G ⧸ U` need `Fintype`, the statements bind `Finite`. -/
+private noncomputable local instance instFintypeOfFiniteHomRepLayerPPartIso (α : Type*)
+    [Finite α] : Fintype α :=
+  Fintype.ofFinite α
+
 universe u
 
 section ExactHelpers
@@ -83,7 +91,6 @@ section FiniteTate
 
 variable {Γ : Type} [Group Γ] [Finite Γ]
 
-attribute [local instance] Fintype.ofFinite in
 /-- **A finite-group Tate group is killed by any integer killing the coefficients.**
 For `M : Rep ℤ Γ` (with `Γ` finite) killed by `n`, the finite Tate group
 `Ĥⁱ(Γ, M)` is killed by `n`.  Proof: `n • 𝟙 M = 0` in `Rep ℤ Γ` (its underlying
@@ -117,7 +124,6 @@ theorem nsmul_tateCohomology_eq_zero_of_killedBy (M : Rep ℤ Γ) {n : ℕ}
     hmap
   simpa using h2.symm
 
-attribute [local instance] Fintype.ofFinite in
 /-- **A finite-group Tate group is torsion** (killed by `#Γ`,
 `card_smul_tateCohomology`). -/
 -- blueprint.tex foundations:annihilation (Prop. 1.15): `#Γ` annihilates `Ĥⁱ(Γ, M)`
@@ -141,7 +147,6 @@ private theorem exact_bridge {M N P : ModuleCat.{0} ℤ} (f : M ⟶ N) (g : N �
     Function.Exact f.hom.toAddMonoidHom g.hom.toAddMonoidHom :=
   (LinearMap.exact_iff).mpr (ShortComplex.Exact.moduleCat_range_eq_ker hE).symm
 
-attribute [local instance] Fintype.ofFinite in
 omit [TotallyDisconnectedSpace G] in
 /-- **The `Q_U`-terms have trivial `p`-part.** `Q_U` is killed by the prime-to-`p`
 integer `n` (`layerQ_exists_killedBy`), hence so is `Ĥⁱ(G/U, Q_U)`
@@ -155,7 +160,6 @@ theorem layerQ_tate_primaryComponent_eq_bot [Module.Finite ℤ A.V]
   exact primaryComponent_eq_bot_of_killedBy hp hn0 hnp
     (fun z => nsmul_tateCohomology_eq_zero_of_killedBy (layerQ p hp A C U) hkill i z)
 
-attribute [local instance] Fintype.ofFinite in
 /-- The additive map `q*^U : Ĥⁱ(G/U, Hom(A/T_{p'},C)^U) →+ Ĥⁱ(G/U, Hom(A,C)^U)`
 underlying the finite Tate functoriality of the layer map `q*^U`, restricted to
 `p`-primary components. -/
@@ -171,7 +175,6 @@ noncomputable def layerPPrimaryQMap (U : OpenNormalSubgroup G)
     ((tateCohomologyFunctor i).map
       (homRepLayerSES p hp A C U).f).hom.toAddMonoidHom p
 
-attribute [local instance] Fintype.ofFinite in
 omit [TotallyDisconnectedSpace G] in
 /-- **Injectivity of `q*^U` on `p`-primary components.** Exactness of the finite
 Tate LES at `Ĥⁱ(G/U, Hom(A/T_{p'},C)^U)` (`TateCohomology.exact₁` at degree `i-1`) reads
@@ -198,7 +201,6 @@ theorem layerPPrimaryQMap_injective [Module.Finite ℤ A.V]
     infer_instance
   exact injective_of_exact_subsingleton_left' _ _ hpexact
 
-attribute [local instance] Fintype.ofFinite in
 omit [TotallyDisconnectedSpace G] in
 /-- **Surjectivity of `q*^U` on `p`-primary components.** Exactness of the finite
 Tate LES at `Ĥⁱ(G/U, Hom(A,C)^U)` (`tate_exact₂` at degree `i`) reads
@@ -223,7 +225,6 @@ theorem layerPPrimaryQMap_surjective [Module.Finite ℤ A.V]
     infer_instance
   exact surjective_of_exact_subsingleton_right' _ _ hpexact
 
-attribute [local instance] Fintype.ofFinite in
 /-- **The layerwise coefficient-side `p`-primary isomorphism induced by `q*`.**
 For a finitely generated `A : Rep ℤ G`, a prime `p`, every open normal `U` with
 `G ⧸ U` finite, and every degree `i : ℤ`, the layer map `q*^U` induces a

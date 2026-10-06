@@ -62,7 +62,6 @@ variable {G : Type}
 variable (A : Rep ℤ G) [Module.Finite ℤ A] [Module.Free ℤ A]
 
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] [Module.Free ℤ A] in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Deliverable 1: the `Ĥⁱ ↔ Hⁱ` comparison square under inflation** (`i ≥ 2`).
 
 For `K ≤ U`, the comparison factor `hom1 ≫ homcast` of
@@ -142,9 +141,6 @@ theorem homSidePosLayerReductionEquiv_eq (C : Rep ℤ G) (hA : IsDiscrete A) (i 
   rfl
 
 omit [Module.Free ℤ A] in
--- BUMP: A.1 (`respectTransparency.types`): `(finiteLayerSystem …).obj U ≡
--- groupCohomology (Rep.quotientToInvariants …) n` seam.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Unfolding of `homSidePosLayerReductionIso.hom`** into its two grouped
 factors: the comparison `hom1 ≫ homcast` (`= (tateCohomologyIsoGroupCohomology
 …).symm.hom ≫ eqToHom …`) followed by the coefficient-reduction

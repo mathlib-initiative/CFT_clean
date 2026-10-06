@@ -159,34 +159,11 @@ noncomputable def cofinalHomSidePosLayerRelativeNTEquiv (fm : FormationModule C)
   haveI : DiscreteTopology (G ⧸ (U.unop : Subgroup G)) :=
     QuotientGroup.discreteTopology (U.unop).toOpenSubgroup.isOpen
   letI : DecidableEq (G ⧸ (U.unop : Subgroup G)) := Classical.decEq _
-  haveI hAnoeth : @IsNoetherian ℤ ↑A _ _ A.hV2 := by
-    convert isNoetherian_of_isNoetherianRing_of_finite ℤ ↑A using 2
-  have hFG := hAnoeth.noetherian
-    (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2
-      (A.ρ.comp (U.unop : Subgroup G).subtype))
-  haveI hfinA : Module.Finite ℤ (Rep.quotientToInvariants A (U.unop : Subgroup G)) := by
-    convert (@Module.Finite.iff_fg ℤ ↑A _ _ A.hV2
-      (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2
-        (A.ρ.comp (U.unop : Subgroup G).subtype))).mpr hFG using 2
-    first | rfl | exact Subsingleton.elim _ _
-  -- `isTorsionFree_int_iff_isAddTorsionFree` and Mathlib's `IsAddTorsionFree → IsTorsionFree ℤ`
-  -- instance are over `AddCommGroup.toIntModule`; the hypotheses are over `A.hV2` (the default
-  -- since Mathlib #44219).
-  haveI hATF : IsAddTorsionFree ↑A :=
-    Module.isTorsionFree_int_iff_isAddTorsionFree.mp
-      (by convert (inferInstance : Module.IsTorsionFree ℤ A) using 2; exact Subsingleton.elim _ _)
-  haveI hTFA : Module.IsTorsionFree ℤ ↑A :=
-    ⟨fun r hr x y h => zsmul_right_injective (by simpa [isRegular_iff_ne_zero] using hr)
-      (by simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h)⟩
-  -- the invariants submodule inherits torsion-freeness (scalar action computed in `A`)
-  haveI hTF : Module.IsTorsionFree ℤ (Rep.quotientToInvariants A (U.unop : Subgroup G)) :=
-    ⟨fun r hr x y h => Subtype.ext (hTFA.isSMulRegular hr (by
-      have h' := congrArg Subtype.val h
-      simp at h'
-      simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h'))⟩
-  -- f.g. + torsion-free over the PID `ℤ` ⇒ free
-  haveI hfreeA : Module.Free ℤ (Rep.quotientToInvariants A (U.unop : Subgroup G)) :=
-    Module.free_of_finite_type_torsion_free'
+  -- `A^U` is f.g. and `ℤ`-free (the shared lemmas of `FiniteLayerHomTN`).
+  haveI : Module.Finite ℤ (Rep.quotientToInvariants A (U.unop : Subgroup G)) :=
+    finite_quotientToInvariants A _
+  haveI : Module.Free ℤ (Rep.quotientToInvariants A (U.unop : Subgroup G)) :=
+    free_quotientToInvariants A _
   haveI hN : ((U.unop : Subgroup G).map
       (QuotientGroup.mk' (U.unop : Subgroup G))).Normal :=
     Subgroup.Normal.map (U.unop).isNormal' _ (QuotientGroup.mk'_surjective _)
@@ -202,14 +179,10 @@ noncomputable def cofinalHomSidePosLayerRelativeNTEquiv (fm : FormationModule C)
       rw [← hgu]
       exact (QuotientGroup.eq_one_iff g).mpr hg
     rw [hu1]; simp
-  -- Use the **CANONICAL** residual fundamental cocycle `cofinalResidualCocycleLayer`
-  -- (`= reciprocityCocycleLayer fm U U (𝟙 U)`) and its fundamental-class witness for
-  -- the residual class module `(C^U)^N` over `((G⧸U.unop)⧸N)` (`N = U.map (mk' U) = ⊥`),
-  -- mirroring the negative-degree sibling `cofinalHomSideNonposLayerPontryaginEquiv`.
-  -- This makes the `_apply` factorization expose the CANONICAL cocycle, so the
-  -- residual clause `-3-3-3-3` (canonical, inflation-compatible) can `rw` into the
-  -- parent equiv's factorization.  The former `Classical.choose`n cocycle was an
-  -- arbitrary generator and did not match `-3-3-3-3`.
+  -- The CANONICAL residual cocycle `cofinalResidualCocycleLayer` (`= reciprocityCocycleLayer
+  -- fm U U (𝟙 U)`) of `(C^U)^N`, `N = U.map (mk' U) = ⊥`, as in the negative-degree sibling
+  -- `cofinalHomSideNonposLayerPontryaginEquiv`: the `_apply` factorization then exposes it, so
+  -- the canonical residual clause `-3-3-3-3` can `rw` into the parent equiv's factorization.
   exact cofinalLayerNakayamaTatePontryaginEquiv
     ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G)))
     (Rep.quotientToInvariants A (U.unop : Subgroup G)) hD

@@ -63,7 +63,6 @@ section General
 
 variable {k : Type} [CommRing k] {H : Type} [Group H]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Reduced Hom-layer coefficient morphism, abstract form.**  Given reduction
 subgroups `WK ≤ WU` of `H` with `WU` acting trivially on `A'` (`hfix`), further
 normal subgroups `NU ≤ H⧸WU`, `NK ≤ H⧸WK`, and a descended group hom

@@ -51,11 +51,10 @@ variable {k Q : Type u} [CommRing k] [Group Q] [Finite Q]
 -- keeping the noncomputable `Fintype.ofFinite` instances out of scope stops the elaborator
 -- from unfolding them while `whnf`-reconciling the `coinflation`/`quotientToCoinvariants (Ind _)`
 -- seam.  MEASURED (`#count_heartbeats in`): 718 heartbeats -- the iso-lemma rearrangement plus
--- `exact E` is cheap, so no `maxHeartbeats` override is needed (default 200000 suffices);
--- only `maxRecDepth` is bumped for the deep coefficient-object structure.
+-- `exact E` is cheap, so no `maxHeartbeats` override is needed (default 200000 suffices),
+-- and the default `maxRecDepth` suffices too (re-measured 2026-10).
 -- blueprint.tex profinite-cohom:functor-limit (c) (Ind-side square, `indIso.inv` normal form)
 omit [Finite Q] in
-set_option maxRecDepth 8000 in
 /-- The Ind-side square `indIso_coinflation_corLayer_compat` rearranged into the
 `indIso.inv` normal form consumed (via `reassoc`) by the coind-side square.  Uses opaque
 `DecidableEq` binders (rather than `open Classical`) so the elaborator does not unfold a
@@ -98,10 +97,12 @@ noncomputable def corLayerCoinvShapiroCompatIso (hNK : N ≤ K) :
 
 -- blueprint.tex profinite-cohom:functor-limit (c) (coindCoinvIso hom normal form)
 set_option maxHeartbeats 400000 in
--- the final `rfl` reconciles the four-factor `Iso.trans` normal form of `coindCoinvIso`
--- (through `quotientToCoinvariantsIndCorLayerIso`, `Rep.indCoindIso` and two `Functor.mapIso`
--- layers) against the explicit RHS; it overflows the default 200000 heartbeats (measured:
--- removing the override gives a `whnf` heartbeat timeout at the `rfl`).
+-- MEASURED (`#count_heartbeats in`): 326146 heartbeats.  The cost is the *statement*, not the
+-- `rfl`: elaborating just the first composite `(quotientToCoinvariantsFunctor k N).map _ ≫
+-- (quotientToCoinvariantsIndCorLayerIso B N K).hom` costs 238164 heartbeats on its own, because
+-- Mathlib's `(quotientToCoinvariantsFunctor k N).obj X` only meets `X.quotientToCoinvariants N`
+-- after unfolding the functor (no `_obj` simp lemma upstream).  A structural
+-- `simp only [coindCoinvIso, Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom]` does not help.
 open Classical in
 /-- Unfolded description of `(coindCoinvIso hNK).hom` into its four `groupHomology`-free
 `Rep`-level factors. -/
@@ -160,14 +161,16 @@ theorem indMap_corLayerCoinvCoeffIso_comp_indCoindIso (hNK : N ≤ K) :
 -- The `Ind`/coind coinvariants coefficient objects make the composition seams in this
 -- statement genuinely expensive; disabling backward transparency-respecting defeq
 -- (as in the Ind-side square `indIso_coinflation_corLayer_compat`) keeps these seam checks
--- cheap.  MEASURED (`#count_heartbeats in`): 428914 heartbeats -- genuine statement-size
--- cost (stable across builds, not a divergent loop), which exceeds 400000, so the 400000
--- ceiling fails and the next `2^k*200000` step (800000) is required.  This is a
+-- cheap.  MEASURED (`#count_heartbeats in`): 482790 heartbeats -- genuine statement-size
+-- cost (stable across builds; unchanged when the tail `convert` became `exact`), exceeding
+-- 400000, so the 400000 ceiling fails and the next `2^k*200000` step (800000) is required.
+-- Without `respectTransparency false` the first `groupHomology.map_id_comp` rewrite already
+-- fails: the intermediate object `(quotientToCoinvariantsFunctor k N).obj (Rep.ind …)` matches
+-- `quotientToCoinvariants (Rep.ind …)` only by unfolding Mathlib's functor.  This is a
 -- Shapiro/coinflation defeq, not a cup degree-cast/seam pattern, so the TRANSPORT-API
 -- operations do not apply.
 set_option maxHeartbeats 800000 in
--- measured 428914 heartbeats (see the comment above): statement-size cost, not a loop
-set_option maxRecDepth 8000 in
+-- measured 482790 heartbeats (see the comment above): statement-size cost, not a loop
 set_option backward.isDefEq.respectTransparency false in
 open Classical in
 /-- **Coinvariants-side coinflation/Shapiro compatibility square (route B).**
@@ -230,7 +233,7 @@ theorem coindCoinvIso_coinflation_shapiro_compat (hNK : N ≤ K)
   -- (`indCoindIso` coefficient naturality, `hcoind`), landing `J` on the coind coefficient.
   -- The two `indIso`s met here (from the `coindCoinvIso_hom`-unfolded goal and from
   -- `groupHomology.indIso_naturality`) are defeq but carry different `DecidableEq (Q ⧸ N)`
-  -- representations, so the last step is a bounded `convert` rather than `rw`/`exact`.
+  -- representations, reconciled at the end by a `Subsingleton.elim` instance rewrite.
   -- Peel the two common prefix factors (`coinflationHomology`, `gHIoCP φ_ind`).
   refine congrArg (coinflationHomology (Rep.res K.subtype B) (N.subgroupOf K) n ≫ ·) ?_
   refine congrArg
@@ -249,10 +252,11 @@ theorem coindCoinvIso_coinflation_shapiro_compat (hNK : N ≤ K)
   rw [← hcoind, groupHomology.map_id_comp, ← Category.assoc, ← Category.assoc]
   congr 1
   rw [Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv]
-  -- `exact h` here would `whnf`-reconcile the two defeq-but-distinct `DecidableEq (Q ⧸ N)`
-  -- representations of the induced-coefficient objects and blow the heartbeat budget; a bounded
-  -- `convert` descends structurally and matches the tiny `DecidableEq` instance arguments by a
-  -- cheap `isDefEq`, avoiding the whole-composite whnf (ELABORATION.md instance-reconciliation).
-  convert h using 6
+  -- The goal carries Mathlib's `QuotientGroup` `DecidableEq (Q ⧸ N)` instance where `h` (from
+  -- `groupHomology.indIso_naturality`) carries `Classical.propDecidable`; unify the two by a
+  -- genuine `Subsingleton.elim` rewrite (TechDebt §8) so the tail is a plain `exact h`.
+  rw [show (QuotientGroup.instDecidableEqQuotientSubgroupOfDecidablePredMem N :
+      DecidableEq (Q ⧸ N)) = fun a b => Classical.propDecidable (a = b) from Subsingleton.elim _ _]
+  exact h
 
 end CFT.ProfiniteCohomology

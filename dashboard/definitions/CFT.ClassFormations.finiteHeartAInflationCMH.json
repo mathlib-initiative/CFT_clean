@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.finiteHeartAInflationCMH",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "consumers rewrite with its equation lemma and `ProfiniteCohomology.layerHomToMulCont_apply` (`rw [finiteHeartAInflationCMH, layerHomToMulCont_apply]`) instead of closing `ContinuousMonoidHom.ext … rfl` by unfolding",
+   "outcome": "works: the existing `layerHomToMulCont_apply` simp lemma is the interface; tagging would still leave `layerHomToMulCont` (a structure literal in an upstream module) to unfold",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.FiniteNakayamaTatePontryaginNatDefl CFT.ClassFormations.FiniteNakayamaTatePontryaginNatInfl: hidden ours 3 -> 0 (nakayamaPairing_defl_eq now needs only LinearMap.toAddMonoidHom/AddMonoidHom.toMultiplicative; the two Pontryagin naturality theorems only LinearMap.toAddMonoidHom/AddMonoidHom.toMultiplicative/CharacterModule); lake build green, 0 warnings"
+  }
+ ],
+ "reason": "the existing `layerHomToMulCont_apply` simp lemma is the interface; tagging would still leave `layerHomToMulCont` (a structure literal in an upstream module) to unfold",
+ "task": "port-classformations-l54-1",
+ "date": "2026-10-06"
+}

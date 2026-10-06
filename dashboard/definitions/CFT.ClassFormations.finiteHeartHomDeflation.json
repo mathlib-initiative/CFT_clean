@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.finiteHeartHomDeflation",
+ "verdict": "restructured",
+ "tried": [
+  {
+   "fix": "body replaced by `tateSurjDeflation π hπ ((Rep.ihom A).obj C) i hi` (port-source spelled out the same composite `deflation ≫ (tateCohomologyIsoOfCompatiblePair …).inv` with an inline proof of `kerQuotEquiv_mk`; the two differ only in that proof argument), then `@[implicit_reducible]`",
+   "outcome": "works: after the restructure it is a transparent alias of `tateSurjDeflation`; consumers (nakayamaPairing_defl_eq) reach `nakayamaPairing_defl_eq_core`'s `tateSurjDeflation` without unfolding",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.FiniteNakayamaTatePontryaginNatDefl CFT.ClassFormations.FiniteNakayamaTatePontryaginNatInfl: hidden ours 3 -> 0 (nakayamaPairing_defl_eq now needs only LinearMap.toAddMonoidHom/AddMonoidHom.toMultiplicative; the two Pontryagin naturality theorems only LinearMap.toAddMonoidHom/AddMonoidHom.toMultiplicative/CharacterModule); lake build green, 0 warnings"
+  }
+ ],
+ "reason": "after the restructure it is a transparent alias of `tateSurjDeflation`; consumers (nakayamaPairing_defl_eq) reach `nakayamaPairing_defl_eq_core`'s `tateSurjDeflation` without unfolding",
+ "task": "port-classformations-l54-1",
+ "date": "2026-10-06"
+}

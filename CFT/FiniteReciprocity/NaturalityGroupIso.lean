@@ -184,6 +184,9 @@ naturality square. -/
 morphism `Additive (Ab G₁) ⟶ Additive (Ab G₂)`; the `Gᵃᵇ`-end edge of the
 `tnTargetDual` naturality square. -/
 -- blueprint.tex foundations:H-2-ab (Prop. 1.20): abelianization relabel under a group iso.
+-- `@[implicit_reducible]`: transparent wrapper, `CFT.Foundations.abMap e.toMonoidHom`
+-- (PORT_STANDARD.md rule 2).
+@[implicit_reducible]
 noncomputable def abMapModule (e : G₁ ≃* G₂) :
     ModuleCat.of ℤ (Additive (Abelianization G₁)) ⟶
       ModuleCat.of ℤ (Additive (Abelianization G₂)) :=

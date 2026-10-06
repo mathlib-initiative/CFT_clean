@@ -86,6 +86,9 @@ surjection `π : Γ' ↠ Γ` and a `ℤ`-free f.g. `A` on `Γ`, this is the hone
 group-cohomology inflation `Ĥ²⁻ⁱ(Γ, A) ⟶ Ĥ²⁻ⁱ(Γ', Rep.res π A)`, i.e.
 `tateSurjInflation` at the coefficient `A` and degree `2 - i`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — A-side inflation at degree 2 - i
+-- PORT (PORT_STANDARD.md rule 2): `@[implicit_reducible]` — a transparent alias of
+-- `tateSurjInflation` at the coefficient `A` and degree `2 - i`.
+@[implicit_reducible]
 noncomputable def finiteHeartAInflation (π : Γ' →* Γ) (A : Rep ℤ Γ)
     (i : ℤ) (hi : i ≤ 0) :
     tateCohomology A (2 - i) ⟶
@@ -116,17 +119,18 @@ It is the honest Tate deflation `CFT.ProfiniteCohomology.deflation
 (Rep.res π Hom(A,C)) π.ker i` transported back to `Ĥⁱ(Γ, Hom(A,C))` along the
 compatible pair `(kerQuotEquiv π hπ, resFixedTrivIso π (kerQuotEquiv π hπ) _)`. -/
 -- blueprint.tex tn:nakayama-tate (dual form) — Hom-side quotient deflation (norm over ker π)
+-- PORT (PORT_STANDARD.md rule 2): `port-source` spelled out the composite
+-- `deflation ≫ (tateCohomologyIsoOfCompatiblePair …).inv` with an inline proof of
+-- `kerQuotEquiv_mk`; that composite *is* `tateSurjDeflation` at the coefficient
+-- `(Rep.ihom A).obj C` (the two differ only in a proof argument), so the body is now that
+-- alias, tagged `@[implicit_reducible]` as a transparent wrapper: consumers reach
+-- `tateSurjDeflation` (and its API) without a default-transparency unfolding.
+@[implicit_reducible]
 noncomputable def finiteHeartHomDeflation (π : Γ' →* Γ) (hπ : Function.Surjective π)
     (A : Rep ℤ Γ) (i : ℤ) (hi : i ≤ 0) :
     tateCohomology (Rep.res π ((Rep.ihom A).obj C)) i ⟶
       tateCohomology ((Rep.ihom A).obj C) i :=
-  ProfiniteCohomology.deflation (Rep.res π ((Rep.ihom A).obj C)) π.ker i hi ≫
-    (Foundations.tateCohomologyIsoOfCompatiblePair (kerQuotEquiv π hπ)
-      (resFixedTrivIso π (kerQuotEquiv π hπ)
-        (fun x => by
-          simp only [kerQuotEquiv, QuotientGroup.quotientKerEquivOfSurjective,
-            QuotientGroup.quotientKerEquivOfRightInverse, MulEquiv.coe_mk,
-            Equiv.coe_fn_mk, QuotientGroup.kerLift_mk]) ((Rep.ihom A).obj C)) i).inv
+  tateSurjDeflation π hπ ((Rep.ihom A).obj C) i hi
 
 /-- **Hom-side deflation reconciled from `Hom(res π A, res π C)`** (bridge to the
 Γ'-side heart equiv).  The Γ'-side heart lives on the coefficient
@@ -135,6 +139,10 @@ noncomputable def finiteHeartHomDeflation (π : Γ' →* Γ) (hπ : Function.Sur
 source of `finiteHeartHomDeflation`.  Packaged as a `MonoidHom` on the
 `Multiplicative` layer groups. -/
 -- blueprint.tex tn:nakayama-tate (dual form) — Hom-side deflation, coefficient reconciled
+-- PORT (PORT_STANDARD.md rule 2): `@[implicit_reducible]` — a transparent wrapper,
+-- `AddMonoidHom.toMultiplicative` of the known composite
+-- `map resIhomIso.inv ≫ finiteHeartHomDeflation`.
+@[implicit_reducible]
 noncomputable def finiteHeartHomDeflationMul (π : Γ' →* Γ) (hπ : Function.Surjective π)
     (A : Rep ℤ Γ) (i : ℤ) (hi : i ≤ 0) :
     Multiplicative ↥(tateCohomology
@@ -389,21 +397,13 @@ theorem nakayamaTatePontryaginEquiv_deflation_naturality (π : Γ' →* Γ)
     (finiteHeartAInflation π A i hi).hom.toAddMonoidHom with hg
   -- Unfold `nakayamaTatePontryaginEquiv` on both sides through its definitional
   -- factorisation `characterModulePontryaginDualEquiv ∘ (ofAdd ∘ nakayamaTateDualIso)`.
-  rw [show nakayamaTatePontryaginEquiv C c hC hγ A i
-        (finiteHeartHomDeflationMul C π hπ A i hi x)
-      = characterModulePontryaginDualEquiv _
-          (Multiplicative.ofAdd
-            ((nakayamaTateDualIso C c hC hγ A i).toLinearEquiv.toAddEquiv
-              (Multiplicative.toAdd (finiteHeartHomDeflationMul C π hπ A i hi x)))) from rfl,
-    show nakayamaTatePontryaginEquiv (Rep.res π C) c' hC' hγ' (Rep.res π A) i x
-      = characterModulePontryaginDualEquiv _
-          (Multiplicative.ofAdd
-            ((nakayamaTateDualIso (Rep.res π C) c' hC' hγ' (Rep.res π A) i).toLinearEquiv.toAddEquiv
-              (Multiplicative.toAdd x))) from rfl]
+  rw [nakayamaTatePontryaginEquiv_apply_eq_characterModule,
+    nakayamaTatePontryaginEquiv_apply_eq_characterModule]
   -- The bundled inflation continuous hom is `multiplicativeCtsHom g` (same underlying
   -- monoid hom, continuity automatic on discrete layers).
-  rw [show finiteHeartAInflationCMH π A i hi = multiplicativeCtsHom g by
-    apply ContinuousMonoidHom.ext; intro _; rfl]
+  rw [show finiteHeartAInflationCMH π A i hi = multiplicativeCtsHom g from
+    ContinuousMonoidHom.ext fun _ => by
+      rw [finiteHeartAInflationCMH, ProfiniteCohomology.layerHomToMulCont_apply]; rfl]
   -- Tautological naturality of the finite Pontryagin bridge: move `PontryaginDual.map`
   -- across `characterModulePontryaginDualEquiv` to precomposition by `g` on characters.
   rw [← characterModulePontryaginDualEquiv_naturality g

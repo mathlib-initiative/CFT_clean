@@ -12039,5 +12039,13 @@
   "note": "Hidden seam with no `CFT` constant in the load-bearing set (seamcheck needs: Nat.rawCast, IsCoprime; only `IsCoprime` is outside the convention set). `obtain ⟨a, b, hab⟩ : IsCoprime (N : ℤ) ((p : ℤ) ^ k)` destructures the Mathlib `def IsCoprime a b := ∃ u v, u * a + v * b = 1` as an existential, which needs the plain Mathlib def to unfold; Mathlib's own uses (`IsCoprime.exists`-free destructuring) do the same. Lemma extracted (PORT_STANDARD rule 7) from `exists_tateδ0_eq_layerInfl_ker_pSylow_coprime` / `exists_tateδ0Gen_eq_layerInfl_ker_pSylow_coprime`, which carried the same seam before the extraction. Roadmap only.",
   "task": "port-classformations-l52-2",
   "date": "2026-10-06"
+ },
+ "CFT.ClassFormations.ReciprocityRecNaturality::backward.isDefEq.respectTransparency.types=false::recDomainTransport_apply_compatiblePair": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.layerQuotientInvariantsIso",
+   "CFT.ClassFormations.layerQuotientInvariantsLinearEquiv"
+  ],
+  "note": "Declared by port-source's scoped `respectTransparency.types false` (kept). The closing `recDomainTransport_hom_coe` step identifies the `compatResSymmHom e (layerQuotientInvariantsIso A h).symm` image of `w`'s vector with that vector, which needs `layerQuotientInvariantsIso` (a `Rep.mkIso` of a `Representation.Equiv`, not a wrapper) to unfold. Both definitions already carry `api-lemma` verdicts (task port-classformations-l51-2: `layerQuotientInvariantsIso_hom_hom_coe`); repointing this proof through that lemma needs the `Rep.Hom.hom.toLinearMap` vs `Rep.Hom.hom` coercion bridged under `compatResSymmHom_hom_toLinearMap`, not attempted within this task's budget (port-classformations-l54-1)."
  }
 }

@@ -237,21 +237,13 @@ theorem nakayamaTatePontryaginEquiv_inflation_naturality (π : Γ' →* Γ)
     (finiteHeartADeflation π hπ A i hi).hom.toAddMonoidHom with hg
   -- Unfold `nakayamaTatePontryaginEquiv` on both sides through its definitional
   -- factorisation `characterModulePontryaginDualEquiv ∘ (ofAdd ∘ nakayamaTateDualIso)`.
-  rw [show nakayamaTatePontryaginEquiv (Rep.res π C) c' hC' hγ' (Rep.res π A) i
-        (finiteHeartHomInflationMul C π A i hi x)
-      = characterModulePontryaginDualEquiv _
-          (Multiplicative.ofAdd
-            ((nakayamaTateDualIso (Rep.res π C) c' hC' hγ' (Rep.res π A) i).toLinearEquiv.toAddEquiv
-              (Multiplicative.toAdd (finiteHeartHomInflationMul C π A i hi x)))) from rfl,
-    show nakayamaTatePontryaginEquiv C c hC hγ A i x
-      = characterModulePontryaginDualEquiv _
-          (Multiplicative.ofAdd
-            ((nakayamaTateDualIso C c hC hγ A i).toLinearEquiv.toAddEquiv
-              (Multiplicative.toAdd x))) from rfl]
+  rw [nakayamaTatePontryaginEquiv_apply_eq_characterModule,
+    nakayamaTatePontryaginEquiv_apply_eq_characterModule]
   -- The bundled deflation continuous hom is `multiplicativeCtsHom g` (same underlying
   -- monoid hom, continuity automatic on discrete layers).
-  rw [show finiteHeartADeflationCMH π hπ A i hi = multiplicativeCtsHom g by
-    apply ContinuousMonoidHom.ext; intro _; rfl]
+  rw [show finiteHeartADeflationCMH π hπ A i hi = multiplicativeCtsHom g from
+    ContinuousMonoidHom.ext fun _ => by
+      rw [finiteHeartADeflationCMH, ProfiniteCohomology.layerHomToMulCont_apply]; rfl]
   -- Tautological naturality of the finite Pontryagin bridge: move `PontryaginDual.map`
   -- across `characterModulePontryaginDualEquiv` to precomposition by `g` on characters.
   rw [← characterModulePontryaginDualEquiv_naturality g

@@ -74,6 +74,9 @@ Built from the abstract finite-layer profinite assembly
 `tateProfiniteProfiniteGrpOfFinite`, whose finiteness hypothesis is supplied by
 finite Nakayama–Tate duality (`tateProfiniteLayersFinite_homRep`). -/
 -- blueprint.tex cf:nakayama-tate-profinite (Hom-side profinite group, `i ≤ 0`)
+-- PORT (PORT_STANDARD.md rule 2): `@[implicit_reducible]` — a transparent wrapper,
+-- `tateProfiniteProfiniteGrpOfFinite` at `(Rep.ihom A).obj C`.
+@[implicit_reducible]
 noncomputable def homTateProfiniteGrp (i : ℤ) (hi : i ≤ 0) : ProfiniteGrp.{0} :=
   tateProfiniteProfiniteGrpOfFinite ((Rep.ihom A).obj C) i hi
     (tateProfiniteLayersFinite_homRep A hA fm i hi)
@@ -82,6 +85,9 @@ noncomputable def homTateProfiniteGrp (i : ℤ) (hi : i ≤ 0) : ProfiniteGrp.{0
 of `homTateProfiniteGrp` with `Ĥⁱ(G, Hom(A,C)) = tateProfinite (Hom A C) i`
 (`i ≤ 0`, `cf:nakayama-tate-profinite`). -/
 -- blueprint.tex cf:nakayama-tate-profinite (Hom-side faithfulness `≃+`)
+-- PORT (PORT_STANDARD.md rule 2): `@[implicit_reducible]` — a transparent wrapper,
+-- field projection `(tateProfiniteTransportGrpOfFinite …).addEquiv`.
+@[implicit_reducible]
 noncomputable def homTateAddEquiv (i : ℤ) (hi : i ≤ 0) :
     Additive ↥(homTateProfiniteGrp A hA fm i hi) ≃+
       ↥(tateProfinite ((Rep.ihom A).obj C) i) :=
@@ -104,6 +110,9 @@ faithfulness equivalence `homTateAddEquiv`. -/
 /-- The Hom-side profinite topology as a `ContinuousAddEquiv` to the additive
 profinite group `Additive ↥(homTateProfiniteGrp …)` (`cf:nakayama-tate-profinite`). -/
 -- blueprint.tex cf:nakayama-tate-profinite (Hom-side transport as `≃ₜ+`)
+-- PORT (PORT_STANDARD.md rule 2): `@[implicit_reducible]` — a transparent wrapper,
+-- `tateProfiniteContinuousAddEquivOfGrp` of `homTateAddEquiv`.
+@[implicit_reducible]
 noncomputable def homTateContinuousAddEquiv (i : ℤ) (hi : i ≤ 0) :
     letI := homTateTopology A hA fm i hi
     ContinuousAddEquiv ↥(tateProfinite ((Rep.ihom A).obj C) i)
@@ -193,6 +202,9 @@ intertwines `tateProfiniteπ` with the `ProfiniteGrp` limit projection
 (`tateProfiniteπ_eq_limitπ_Grp`).  That projection compatibility is what makes
 the layer projections continuous for `aSideTopology` below. -/
 -- blueprint.tex cf:nakayama-tate-profinite (projection-compatible transport, j ≤ 0)
+-- PORT (PORT_STANDARD.md rule 2): `@[implicit_reducible]` — a transparent wrapper,
+-- field projection `(tateProfiniteTransportGrp A j hj).addEquiv`.
+@[implicit_reducible]
 noncomputable def aSideAddEquiv (j : ℤ) (hj : j ≤ 0) :
     Additive ↥(tateProfiniteProfiniteGrp A j hj) ≃+ ↥(tateProfinite A j) :=
   (tateProfiniteTransportGrp A j hj).addEquiv

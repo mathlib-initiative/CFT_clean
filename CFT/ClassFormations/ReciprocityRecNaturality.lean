@@ -140,6 +140,16 @@ theorem rec_naturality_square {G₁ G₂ : Type} [Group G₁] [Group G₂]
   slice_lhs 1 2 => rw [h1]
   simp only [Category.assoc]
 
+/-- `abMapModule e` is `Abelianization.map e` on the `Additive` carriers (the API consumers
+rewrite with instead of unfolding `abMapModule`). -/
+private theorem abMapModule_toMul_apply {G₁ G₂ : Type} [Group G₁] [Group G₂] (e : G₁ ≃* G₂)
+    (y : ↑(ModuleCat.of ℤ (Additive (Abelianization G₁)))) :
+    Additive.toMul ((abMapModule e).hom y)
+      = Abelianization.map e.toMonoidHom (Additive.toMul y) := by
+  simp only [abMapModule, CFT.Foundations.abMap, CFT.Foundations.abMapLin, ModuleCat.hom_ofHom,
+    AddMonoidHom.coe_toIntLinearMap, MonoidHom.toAdditive_apply_apply]
+  rfl
+
 omit [TotallyDisconnectedSpace G] in
 /-- **Change-of-group naturality of `rec` under the layer group iso `e`**
 (`class-formations-9-1-4`).  With `Γ = G ⧸ U`, `Δ = K/U`, `B = Rep.quotientToInvariants A U`,
@@ -180,33 +190,29 @@ theorem rec_layer_naturality (fm : FormationModule A)
               (fundamentalCocycleLayer_isFundamental fm K.toOpenSubgroup)).hom
             ((recDomainTransport A (reciprocity_le_toSubgroup U K π)).hom.hom w)) := by
   classical
-  -- Specialise the generic square to `e`, the layer-rep iso `φ`, and `c_K`.  All
-  -- arguments elaborate against the `reciprocityDelta`-typed target by defeq at
-  -- default transparency; the assembly is done in term mode (via `congrArg`
-  -- through fixed functions and `Eq.trans`) rather than `rw`, so the goal never
-  -- goes through the `instances`-transparency motive precheck that rejects the
-  -- `reciprocityDelta = Subgroup.map (mk' U) K` reconciliation.
+  -- Specialise the generic square to `e`, the layer-rep iso `φ`, and `c_K`; the
+  -- fundamental-class hypothesis is transported along `reciprocityCocycleLayer_eq`.
   have key := rec_naturality_square (reciprocityQuotientEquiv U K π)
     (layerQuotientInvariantsIso A (reciprocity_le_toSubgroup U K π))
     (fundamentalCocycleLayer fm K.toOpenSubgroup)
     (fixedRep_isClassModule fm K.toOpenSubgroup)
     (fundamentalCocycleLayer_isFundamental fm K.toOpenSubgroup)
     (reciprocityLayer_isClassModule fm U K π)
-    (reciprocityLayer_isFundamental fm U K π)
-  have hw := DFunLike.congr_fun (congrArg ModuleCat.Hom.hom key) w
+    (reciprocityCocycleLayer_eq fm U K π ▸ reciprocityLayer_isFundamental fm U K π)
+  -- `rec` at the layer cocycle `reciprocityCocycleLayer` is `rec` at its unfolding
+  -- (`reciprocityCocycleLayer_eq`); the fundamental-class proofs are irrelevant.
+  have hrec : ∀ (c₁ c₂ : cocycles₂ ((Rep.quotientToInvariants A U.toSubgroup).quotientToInvariants
+        (reciprocityDelta U K))) (_ : c₁ = c₂) hγ₁ hγ₂,
+      CFT.FiniteReciprocity.rec _ c₁ (reciprocityLayer_isClassModule fm U K π) hγ₁
+        = CFT.FiniteReciprocity.rec _ c₂ (reciprocityLayer_isClassModule fm U K π) hγ₂ := by
+    rintro c₁ _ rfl _ _; rfl
+  rw [hrec _ _ (reciprocityCocycleLayer_eq fm U K π) _
+      (reciprocityCocycleLayer_eq fm U K π ▸ reciprocityLayer_isFundamental fm U K π),
+    ← recDomainTransport_apply_compatiblePair U K π w]
+  -- Evaluate the square at `w`; `abMapModule e` is `Abelianization.map e` on `Additive`.
+  have hw := congrArg (fun f => ModuleCat.Hom.hom f w) key
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hw
-  -- `hw : (abMapModule e).hom ((rec C₁ c₁ …).hom w)`
-  --        = (rec C₂ c_K …).hom ((groupCohomologyIsoOfCompatiblePair e φ.symm 0).hom.hom w)`
-  have hbridge := recDomainTransport_apply_compatiblePair U K π w
-  have habmap : ∀ y, Additive.toMul
-        ((abMapModule (reciprocityQuotientEquiv U K π)).hom y)
-      = Abelianization.map (reciprocityQuotientEquiv U K π).toMonoidHom
-          (Additive.toMul y) := fun _ => rfl
-  refine (habmap _).symm.trans ((congrArg Additive.toMul hw).trans ?_)
-  exact congrArg (fun z => Additive.toMul
-    ((CFT.FiniteReciprocity.rec (Rep.quotientToInvariants A K.toSubgroup)
-        (fundamentalCocycleLayer fm K.toOpenSubgroup)
-        (fixedRep_isClassModule fm K.toOpenSubgroup)
-        (fundamentalCocycleLayer_isFundamental fm K.toOpenSubgroup)).hom z)) hbridge
+  rw [← abMapModule_toMul_apply]
+  exact congrArg Additive.toMul hw
 
 end CFT.ClassFormations

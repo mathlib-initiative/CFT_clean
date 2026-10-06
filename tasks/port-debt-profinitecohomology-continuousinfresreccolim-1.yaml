@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-continuousinfresreccolim-1
 title: 'Debt reduction: CFT/ProfiniteCohomology/ContinuousInfResRecColim — 4 set_option, 0 erw: add layerInfResLeftIso_hom
   API; realign SC/functor seams'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'ContinuousInfResRecColim carries 4 core scoped flags (all backward.isDefEq.respectTransparency false), 0 erw, and
@@ -78,3 +78,23 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 4, "erw": 0, "change": 3, "respectTransparency": 4, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-06, worker): no Lean change landed; all four flags stay, annotations refreshed with measurements.
+  Counts before = after: set_option core 4, erw 0, change 3 (`grep -cE '^set_option backward' …` = 4, `\berw\b` = 0, `^\s+change ` = 3).
+  seamcheck before = after (module unchanged): checked 22, FAIL 7, hidden 3 (all Mathlib-only needs, hidden_needs_ours 0), declared 4 (all uncaptured: 400000-heartbeat whnf, so the gate does not judge them).
+
+  Per-site outcome:
+  | site | flag-off compile | flag-off seam (scripts/seamprobe.py) | outcome |
+  |---|---|---|---|
+  | layerInfResShiftInfApp_comp_δ (G1) | compiles as-is (3 s) | FAIL uncaptured, needs_ours [groupCohomologyIsoOfCompatiblePair, cochainsIsoOfCompatiblePair] | stayed (construction, both defs `restructured`); `_hom` lemma not added — `hinf3` already OK-IMPLICIT; blocker is `δ hXH ≫ _` (ShortComplex.map X₁ vs shiftLeftMoveBLHSStep codomain) |
+  | continuousInf_contShiftUp_δ_eq (G3) | terminal `rfl` fails at default | — | stayed (upstream) |
+  | layerInfResShiftInf_colim_δ_source_core (G3) | hcollapse repairable, but the eqToHom/iso cancellation simp before it only works under the flag | — | stayed (upstream) |
+  | errorLayerLeftEpiNatTrans_codomain_square (G2) | compiles with a refine/whisker_eq/eq_whisker chain | FAIL uncaptured, needs_ours [conjQuotientRepresentation] as an UNDECLARED row | reverted (would be hiding); stayed (upstream) |
+  The flag-off variants and probe copies are described in each annotation note; layerInfResLeftIso.json gained a `tried` row (verdict unchanged).
+  What could still move these: a Mathlib-side `@[simps]` (or CFT/ForMathlib `_obj`/`_X₁` lemmas used by `rw`, not dsimp) on `Rep.quotientToInvariantsFunctor`, and restating the WholeU/BRHS helper isos (`shiftLeftMoveBLHSStep`, `shiftLeftMoveBRHS`) with codomains spelled as the SES projection `(X.map (quotientToInvariantsFunctor H)).X₁` — a statement change, so out of scope for a debt task.
+
+  Lessons:
+  - Next time, before deleting a flag that "compiles flag-off", run `python3 scripts/seamprobe.py <Module> <decl>` on the flag-off build (~40 s after a ~30 s module build): here two of four flags compiled without the marker yet still failed the `.implicit` recheck with ours constants, i.e. deletion would only have hidden them.
+  - Next time, probe the pieces of a big closing `exact` with `seam_change "x" (lhs ≫ _ = _)` / `(_ = rhs ≫ _)` holes (dashboard/tools/seamprobe.lean): `seam_exact` on the whole term diverged even at 4M heartbeats, the hole probes isolated the blocking composite in 50 s.
+  - Watch for composition-object seams: when a lemma's morphisms meet a goal only through a `ShortComplex.map` projection (`(X.map F).X₁` vs `F.obj X.X₁`) in the implicit object arguments of `≫`, no rfl object lemma or `rw` can repair it; the fix is at the definition's stated codomain, not in the consumer.
+  - Quick flag-off iteration loop: copy the declaration into `.lake/scratch/X.lean` importing the module itself (rename it with a prime) and `lake env lean` it — 3–5 s per try instead of a module rebuild.

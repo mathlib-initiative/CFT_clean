@@ -1336,7 +1336,61 @@ theorem deltaFourX_transport (a : ℚ) (n : ℤ) (ρ : G) :
   -- agree: `int_smul_eq_zsmul` (uniqueness of `Module ℤ` structures).
   exact int_smul_eq_zsmul _ (-n) (CFT.TateNakayama.augElt ρ)
 
-set_option backward.isDefEq.respectTransparency false in
+omit [DecidableEq G] in
+/-- **`H¹`-functoriality along the right-unitor** `sThree_X₁_iso : I_G⊗ℤ ≅ I_G`
+(`thm:finrec-explicit`): the class of the lift cocycle `x = deltaFourX a n` (a cocycle by
+`deltaFourX_coboundary`) maps to the class of `(−n) • augCocycle`; pointwise this is
+`deltaFourX_transport`. -/
+-- blueprint.tex thm:finrec-explicit ([x] ↦ [(−n)•x_aug] along ρ_)
+theorem groupCohomology_map_sThree_X₁_iso_deltaFourX (a : ℚ) (n : ℤ)
+    (hn : (n : ℚ) = Fintype.card G * a) :
+    (groupCohomology.map (MonoidHom.id G) (sThree_X₁_iso (G := G)).hom 1).hom
+        ((groupCohomology.H1π (sThree (G := G)).X₁)
+          ⟨deltaFourX a n,
+            groupCohomology.mem_cocycles₁_of_comp_eq_d₀₁ (sThree_shortExact (G := G))
+              (deltaFourX_coboundary a n hn)⟩)
+      = (groupCohomology.H1π (CFT.TateNakayama.splitAugIdeal (G := G))).hom
+          ((-n) • augCocycle (G := G)) := by
+  -- Length (~40 lines): `H1π = isoCocycles₁.inv ≫ π`, then `π`-naturality on the explicit
+  -- cocycle (`map_id_π_cocyclesMk`); the two `1`-cochains agree pointwise
+  -- (`deltaFourX_transport`). Necessary as is: the shorter Mathlib route
+  -- `H1π_comp_map_apply` + `coe_mapCocycles₁` stalls on `cochainsMap₁`'s `ModuleCat.ofHom`
+  -- (the `Pi.Function.module` vs `AddCommGroup.toIntModule` diamond on `G → X`, an upstream
+  -- construction); the pointwise `cochainsIso₁.inv` steps `hL`/`hR` have no Mathlib
+  -- `_apply` lemma. Not circular.
+  set c : groupCohomology.cocycles₁ (sThree (G := G)).X₁ :=
+    ⟨deltaFourX a n,
+      groupCohomology.mem_cocycles₁_of_comp_eq_d₀₁ (sThree_shortExact (G := G))
+        (deltaFourX_coboundary a n hn)⟩ with hcdef
+  rw [groupCohomology.H1π, ModuleCat.comp_apply,
+    ← groupCohomology.cocyclesMk₁_eq (sThree (G := G)).X₁ c]
+  rw [CFT.Cup.map_id_π_cocyclesMk (sThree_X₁_iso (G := G)).hom
+      ((groupCohomology.cochainsIso₁ (sThree (G := G)).X₁).inv c) _]
+  rw [groupCohomology.H1π, ModuleCat.comp_apply,
+    ← groupCohomology.cocyclesMk₁_eq (CFT.TateNakayama.splitAugIdeal (G := G))
+        ((-n) • augCocycle (G := G))]
+  congr 1
+  apply (ModuleCat.mono_iff_injective
+    (groupCohomology.iCocycles (CFT.TateNakayama.splitAugIdeal (G := G)) 1)).1 inferInstance
+  rw [groupCohomology.iCocycles_mk, groupCohomology.iCocycles_mk]
+  funext σ
+  change (sThree_X₁_iso (G := G)).hom.hom
+        ((groupCohomology.cochainsIso₁ (sThree (G := G)).X₁).inv c σ)
+      = (groupCohomology.cochainsIso₁ (CFT.TateNakayama.splitAugIdeal (G := G))).inv
+          ((-n) • augCocycle (G := G)) σ
+  have hL : (groupCohomology.cochainsIso₁ (sThree (G := G)).X₁).inv c σ
+      = (c : G → (sThree (G := G)).X₁) (σ 0) := rfl
+  have hR : (groupCohomology.cochainsIso₁ (CFT.TateNakayama.splitAugIdeal (G := G))).inv
+        ((-n) • augCocycle (G := G)) σ
+      = (((-n) • augCocycle (G := G)
+          : groupCohomology.cocycles₁ (CFT.TateNakayama.splitAugIdeal (G := G)))
+          : G → (CFT.TateNakayama.splitAugIdeal (G := G))) (σ 0) := rfl
+  rw [hL, hR, ← groupCohomology.cocycles₁.val_eq_coe ((-n) • augCocycle (G := G)),
+    AddSubgroupClass.coe_zsmul, Pi.smul_apply, groupCohomology.cocycles₁.val_eq_coe,
+    augCocycle_apply,
+    hcdef]
+  exact deltaFourX_transport a n (σ 0)
+
 omit [DecidableEq G] in
 /-- **δ₄ cochain formula** `\label{thm:finrec-explicit}` (blueprint.tex §sec:finrec):
 `δ₄([z]) = [−g·a·x]` in `Ĥ¹(G, I_G)`, where the right-hand side is the class of
@@ -1353,12 +1407,11 @@ theorem deltaFour_columnSum (a : ℚ) (n : ℤ) (hn : (n : ℚ) = Fintype.card G
             (CFT.TateNakayama.splitAugIdeal (G := G)) 1).inv.hom
         ((groupCohomology.H1π (CFT.TateNakayama.splitAugIdeal (G := G))).hom
           ((-n) • augCocycle (G := G))) := by
-  -- Length (~100 lines): intrinsic here, justified. Three independent pieces:
-  -- Mathlib's `δ₀_apply` on the explicit lift (`hδ`), the `tateδ 0`/`δ` seam
-  -- (`cokernelπ_comp_tateδ_zero`), and functoriality of `H¹` along `sThree_X₁_iso` (`hfun`,
-  -- ~45 lines of cocycle-level transport through `cochainsIso₁`). `hfun` is the extraction
-  -- candidate; it is kept inline because its statement mentions the local cocycle built
-  -- from `hx` and would need the same `deltaFourX`/`augCocycle` binders. Not circular.
+  -- Length (~60 lines): three independent pieces — Mathlib's `δ₀_apply` on the explicit lift
+  -- (`hδ`), the `tateδ 0`/`δ` seam (`cokernelπ_comp_tateδ_zero`), and functoriality of `H¹`
+  -- along `sThree_X₁_iso` (`hfun`), the last extracted as
+  -- `groupCohomology_map_sThree_X₁_iso_deltaFourX`. The rest is the naturality square of
+  -- `tateCohomologyIsoGroupCohomology`; no further general lemma, not circular.
   -- The lift `1`-cochain `x = deltaFourX a n` satisfies `f ∘ x = ∂⁰ y`.
   have hx : ⇑(sThree (G := G)).f.hom ∘ deltaFourX a n
       = groupCohomology.d₀₁ (sThree (G := G)).X₂ (deltaFourY a) :=
@@ -1386,49 +1439,8 @@ theorem deltaFour_columnSum (a : ℚ) (n : ℤ) (hn : (n : ℚ) = Fintype.card G
   -- `happ : (isoGC (sThree.X₁) 1).hom (tateδ 0 (deltaFourSource))
   --   = H1π (sThree.X₁) ⟨deltaFourX,_⟩`.
   -- **Group-cohomology functoriality** sending `[deltaFourX]` to `[(-n)•augCocycle]` along `φ`.
-  have hfun : ((groupCohomology.functor ℤ G 1).map (sThree_X₁_iso (G := G)).hom).hom
-        ((groupCohomology.H1π (sThree (G := G)).X₁)
-          ⟨deltaFourX a n,
-            groupCohomology.mem_cocycles₁_of_comp_eq_d₀₁ (sThree_shortExact (G := G)) hx⟩)
-      = (groupCohomology.H1π (CFT.TateNakayama.splitAugIdeal (G := G))).hom
-          ((-n) • augCocycle (G := G)) := by
-    set c : groupCohomology.cocycles₁ (sThree (G := G)).X₁ :=
-      ⟨deltaFourX a n,
-        groupCohomology.mem_cocycles₁_of_comp_eq_d₀₁ (sThree_shortExact (G := G)) hx⟩ with hcdef
-    rw [groupCohomology.functor_map,
-      show groupCohomology.H1π (sThree (G := G)).X₁
-          = (groupCohomology.isoCocycles₁ (sThree (G := G)).X₁).inv
-              ≫ groupCohomology.π (sThree (G := G)).X₁ 1 from rfl,
-      ModuleCat.comp_apply, ← groupCohomology.cocyclesMk₁_eq (sThree (G := G)).X₁ c]
-    erw [CFT.Cup.map_id_π_cocyclesMk (sThree_X₁_iso (G := G)).hom
-        ((groupCohomology.cochainsIso₁ (sThree (G := G)).X₁).inv c) _]
-    rw [show groupCohomology.H1π (CFT.TateNakayama.splitAugIdeal (G := G))
-          = (groupCohomology.isoCocycles₁ (CFT.TateNakayama.splitAugIdeal (G := G))).inv
-              ≫ groupCohomology.π (CFT.TateNakayama.splitAugIdeal (G := G)) 1 from rfl,
-      ModuleCat.comp_apply,
-      ← groupCohomology.cocyclesMk₁_eq (CFT.TateNakayama.splitAugIdeal (G := G))
-          ((-n) • augCocycle (G := G))]
-    -- The two `1`-cochains agree pointwise via `deltaFourX_transport`.
-    congr 1
-    apply (ModuleCat.mono_iff_injective
-      (groupCohomology.iCocycles (CFT.TateNakayama.splitAugIdeal (G := G)) 1)).1 inferInstance
-    rw [groupCohomology.iCocycles_mk, groupCohomology.iCocycles_mk]
-    funext σ
-    change (sThree_X₁_iso (G := G)).hom.hom
-          ((groupCohomology.cochainsIso₁ (sThree (G := G)).X₁).inv c σ)
-        = (groupCohomology.cochainsIso₁ (CFT.TateNakayama.splitAugIdeal (G := G))).inv
-            ((-n) • augCocycle (G := G)) σ
-    have hL : (groupCohomology.cochainsIso₁ (sThree (G := G)).X₁).inv c σ
-        = (c : G → (sThree (G := G)).X₁) (σ 0) := rfl
-    have hR : (groupCohomology.cochainsIso₁ (CFT.TateNakayama.splitAugIdeal (G := G))).inv
-          ((-n) • augCocycle (G := G)) σ
-        = (((-n) • augCocycle (G := G)
-            : groupCohomology.cocycles₁ (CFT.TateNakayama.splitAugIdeal (G := G)))
-            : G → (CFT.TateNakayama.splitAugIdeal (G := G))) (σ 0) := rfl
-    rw [hL, hR]
-    change (sThree_X₁_iso (G := G)).hom.hom (deltaFourX a n (σ 0))
-        = (-n) • CFT.TateNakayama.augElt (σ 0)
-    rw [deltaFourX_transport a n (σ 0)]
+  have hfun := groupCohomology_map_sThree_X₁_iso_deltaFourX a n hn
+  rw [← groupCohomology.functor_map] at hfun
   -- **Pointwise naturality** of the comparison iso along `φ = sThree_X₁_iso.hom`.  Splitting
   -- the naturality square at a *generic* `y : Ĥ¹(sThree.X₁)` keeps every composite boundary
   -- clean (`H¹`, `↑1`), dodging the `0+1` vs `↑1` Tate-degree defeq that blocks `comp_apply`
@@ -2466,6 +2478,80 @@ theorem tateNegSeamBottom_sTwo_apply (a : ℚ) (n : ℤ) (hn : (n : ℚ) = Finty
   rw [CFT.Foundations.tateNegSeamBottom, ModuleCat.hom_comp, LinearMap.comp_apply, hcancel]
   exact negSeamBottom_sTwo_apply a n hn
 
+omit [DecidableEq G] in
+/-- **Pointwise form of `tateCohomologyNegOneIso_trans_kernelTateToKerNorm`**: the
+concrete-kernel iso `tateCohomologyNegOneIsoKerNorm X` evaluated at `x` is the abstract
+source iso followed by `kernelTateToKerNorm X`. -/
+-- blueprint.tex foundations:tate-def (Def. 1.11), element form
+theorem tateCohomologyNegOneIsoKerNorm_hom_apply (X : Rep ℤ G) (x : tateCohomology X (-1)) :
+    (CFT.Foundations.tateCohomologyNegOneIsoKerNorm X).hom.hom x
+      = (CFT.Foundations.kernelTateToKerNorm X).hom.hom
+          ((CFT.Foundations.tateCohomologyNegOneIso X).hom.hom x) := by
+  rw [← CFT.Foundations.tateCohomologyNegOneIso_trans_kernelTateToKerNorm,
+    ModuleCat.hom_comp, LinearMap.comp_apply]
+
+open CFT.Foundations in
+omit [DecidableEq G] in
+/-- **The transported δ₃ source class in the concrete norm kernel** (`thm:finrec-explicit`,
+step (A) of `deltaThree_columnSum`): the source class `[ā]` pushed into `Ĥ⁻¹(S2.X₃)` along
+`(tateCohomologyFunctor (-1)).map sTwo_X₃_iso.inv` and read in `ker N_G (S2.X₃)` is
+`deltaThreeKer = [1 ⊗ ā]`. -/
+-- blueprint.tex thm:finrec-explicit (δ₃ source transported to ker N_G (S2.X₃))
+theorem tateCohomologyNegOneIsoKerNorm_deltaThreeSource (a : ℚ) (n : ℤ)
+    (hn : (n : ℚ) = Fintype.card G * a) :
+    (CFT.Foundations.tateCohomologyNegOneIsoKerNorm (sTwo (G := G)).X₃).hom.hom
+        (((tateCohomologyFunctor (-1)).map (sTwo_X₃_iso (G := G)).inv).hom
+          (deltaThreeSource a n hn))
+      = deltaThreeKer a n hn := by
+  -- Length (~45 lines): necessary — a chain of four naturality squares (`tateNegOneToH0`,
+  -- `H0Iso`, `coinvariantsMk`) each instantiated at a point; no further general lemma (each
+  -- square is already a library lemma), no construction to fix; not circular.
+  set QZ := CFT.Foundations.QZMod (G := G) with hQZ
+  set X₃ := (sTwo (G := G)).X₃ with hX₃
+  set φ := (sTwo_X₃_iso (G := G)).inv with hφ_def
+  set w := ((tateCohomologyFunctor (-1)).map φ).hom
+      (deltaThreeSource a n hn) with hw
+  set v := ((Rep.coinvariantsMk ℤ G).app QZ).hom
+      (Submodule.Quotient.mk a : QZ.V) with hv
+  apply Subtype.ext
+  rw [tateCohomologyNegOneIsoKerNorm_hom_apply, CFT.Cup.kernelTateToKerNorm_hom_val]
+  -- `kernel.ι (tateCohomologyNegOneIso.hom w) = tateNegOneToH0 X₃ w`.
+  have hι : (kernel.ι (CFT.Foundations.tateH0Norm X₃)).hom
+        ((CFT.Foundations.tateCohomologyNegOneIso X₃).hom.hom w)
+      = (CFT.Foundations.tateNegOneToH0 X₃).hom w := by
+    rw [CFT.Foundations.tateNegOneToH0, ModuleCat.hom_comp, LinearMap.comp_apply]
+  rw [hι]
+  -- naturality of the tying map across `(functor -1).map φ`.
+  have hnat := congrArg (fun m => m.hom (deltaThreeSource a n hn))
+    (CFT.Foundations.tateNegOneToH0_naturality φ)
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hnat
+  rw [← hw] at hnat
+  rw [hnat]
+  -- `tateNegOneToH0 QZ (deltaThreeSource) = H0Iso(QZ).inv v`.
+  have hsrc : (CFT.Foundations.tateNegOneToH0 QZ).hom (deltaThreeSource a n hn)
+      = (groupHomology.H0Iso QZ).inv.hom v := by
+    have hh : (groupHomology.H0Iso QZ).hom.hom
+          ((CFT.Foundations.tateNegOneToH0 QZ).hom (deltaThreeSource a n hn)) = v := by
+      rw [CFT.Foundations.tateNegOneToH0, ModuleCat.hom_comp, LinearMap.comp_apply,
+        ← CFT.Cup.kernelTateToKerNorm_hom_val, ← tateCohomologyNegOneIsoKerNorm_hom_apply,
+        deltaThreeSource, ModuleCat.hom_inv_apply, hv]
+    rw [← hh, ModuleCat.inv_hom_apply]
+  rw [hsrc]
+  -- `H0Iso` naturality across `map (id) φ 0`.
+  have hmap := congrArg (fun m => m.hom ((groupHomology.H0Iso QZ).inv.hom v))
+    (groupHomology.map_id_comp_H0Iso_hom φ)
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hmap
+  rw [hmap, ModuleCat.hom_inv_apply]
+  -- `coinvariantsMk` naturality, then `φ (mk a) = g (deltaThreeLift a)`.
+  have hnatmk := congrArg (fun m => m.hom (Submodule.Quotient.mk a : QZ.V))
+    ((Rep.coinvariantsMk ℤ G).naturality φ)
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hnatmk
+  rw [hv, ← hnatmk]
+  -- reduce to `φ (mk a) = (S2).g (deltaThreeLift a)`; both are `1 ⊗ ā`.
+  congr 1
+  rw [sTwo_g_deltaThreeLift]
+  rfl
+
 open CFT.Foundations in
 omit [DecidableEq G] in
 /-- **δ₃ cochain formula** (`\label{thm:finrec-explicit}`, blueprint.tex
@@ -2489,87 +2575,22 @@ applies the negative-seam square lemma
 -- blueprint.tex thm:finrec-explicit (δ₃ : ā ↦ Σ_τ (τ−1)⊗ā on representatives)
 theorem deltaThree_columnSum (a : ℚ) (n : ℤ) (hn : (n : ℚ) = Fintype.card G * a) :
     (deltaThree (G := G)).hom (deltaThreeSource a n hn) = deltaThreeTarget a n hn := by
-  -- Length (~100 lines): intrinsic here, justified. Steps (A)–(C) below are
-  -- the negative-seam square (`tateCohomologyNegOneIso_comp_tateNegSeamBottom`) instantiated
-  -- at the transported class: (A) identifies its concrete-kernel image with `deltaThreeKer`
-  -- (~55 lines of norm-kernel transport through `sTwo_X₃_iso`), (B)/(C) apply the square and
-  -- cancel `tateCohomologyIsoNormQuotient`. (A) is the extraction candidate but depends on
-  -- the local `set` abbreviations of the transport; not circular.
+  -- Length (~40 lines): the negative-seam square
+  -- (`tateCohomologyNegOneIso_comp_tateNegSeamBottom`) instantiated at the transported class:
+  -- (A) is extracted as `tateCohomologyNegOneIsoKerNorm_deltaThreeSource`, (B)/(C) apply the
+  -- square and cancel `tateCohomologyIsoNormQuotient`. Not circular.
   have hS := sTwo_shortExact (G := G)
-  set QZ := CFT.Foundations.QZMod (G := G) with hQZ
   set X₃ := (sTwo (G := G)).X₃ with hX₃
-  set φ := (sTwo_X₃_iso (G := G)).inv with hφ_def
-  -- the source class transported into `Ĥ⁻¹(S2.X₃)` through `(functor -1).map φ`.
-  set w := ((tateCohomologyFunctor (-1)).map φ).hom
+  set w := ((tateCohomologyFunctor (-1)).map (sTwo_X₃_iso (G := G)).inv).hom
       (deltaThreeSource a n hn) with hw
-  set v := ((Rep.coinvariantsMk ℤ G).app QZ).hom
-      (Submodule.Quotient.mk a : QZ.V) with hv
   -- (A) the concrete-kernel image of `w` is `deltaThreeKer`.
   have hA : (CFT.Foundations.tateCohomologyNegOneIsoKerNorm X₃).hom.hom w
-      = deltaThreeKer a n hn := by
-    apply Subtype.ext
-    -- `IsoKerNorm.hom = tateCohomologyNegOneIso.hom ≫ kernelTateToKerNorm.hom`.
-    have e1 : (CFT.Foundations.tateCohomologyNegOneIsoKerNorm X₃).hom.hom w
-        = (CFT.Foundations.kernelTateToKerNorm X₃).hom.hom
-            ((CFT.Foundations.tateCohomologyNegOneIso X₃).hom.hom w) := by
-      rw [← CFT.Foundations.tateCohomologyNegOneIso_trans_kernelTateToKerNorm,
-        ModuleCat.hom_comp, LinearMap.comp_apply]
-    rw [e1, CFT.Cup.kernelTateToKerNorm_hom_val]
-    -- `kernel.ι (tateCohomologyNegOneIso.hom w) = tateNegOneToH0 X₃ w`.
-    have hι : (kernel.ι (CFT.Foundations.tateH0Norm X₃)).hom
-          ((CFT.Foundations.tateCohomologyNegOneIso X₃).hom.hom w)
-        = (CFT.Foundations.tateNegOneToH0 X₃).hom w := by
-      rw [CFT.Foundations.tateNegOneToH0, ModuleCat.hom_comp, LinearMap.comp_apply]
-    rw [hι]
-    -- naturality of the tying map across `(functor -1).map φ`.
-    have hnat := congrArg (fun m => m.hom (deltaThreeSource a n hn))
-      (CFT.Foundations.tateNegOneToH0_naturality φ)
-    simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hnat
-    rw [← hw] at hnat
-    rw [hnat]
-    -- `tateNegOneToH0 QZ (deltaThreeSource) = H0Iso(QZ).inv v`.
-    have hsrc : (CFT.Foundations.tateNegOneToH0 QZ).hom (deltaThreeSource a n hn)
-        = (groupHomology.H0Iso QZ).inv.hom v := by
-      have hh : (groupHomology.H0Iso QZ).hom.hom
-            ((CFT.Foundations.tateNegOneToH0 QZ).hom (deltaThreeSource a n hn)) = v := by
-        rw [CFT.Foundations.tateNegOneToH0, ModuleCat.hom_comp, LinearMap.comp_apply,
-          ← CFT.Cup.kernelTateToKerNorm_hom_val,
-          show (CFT.Foundations.kernelTateToKerNorm QZ).hom.hom
-                ((CFT.Foundations.tateCohomologyNegOneIso QZ).hom.hom
-                  (deltaThreeSource a n hn))
-              = (CFT.Foundations.tateCohomologyNegOneIsoKerNorm QZ).hom.hom
-                  (deltaThreeSource a n hn)
-            from by
-              rw [← CFT.Foundations.tateCohomologyNegOneIso_trans_kernelTateToKerNorm,
-                ModuleCat.hom_comp, LinearMap.comp_apply]]
-        rw [deltaThreeSource, ModuleCat.hom_inv_apply, hv]
-      rw [← hh, ModuleCat.inv_hom_apply]
-    rw [hsrc]
-    -- `H0Iso` naturality across `map (id) φ 0`.
-    have hmap := congrArg (fun m => m.hom ((groupHomology.H0Iso QZ).inv.hom v))
-      (groupHomology.map_id_comp_H0Iso_hom φ)
-    simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hmap
-    rw [hmap, ModuleCat.hom_inv_apply]
-    -- `coinvariantsMk` naturality, then `φ (mk a) = g (deltaThreeLift a)`.
-    have hnatmk := congrArg (fun m => m.hom (Submodule.Quotient.mk a : QZ.V))
-      ((Rep.coinvariantsMk ℤ G).naturality φ)
-    simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hnatmk
-    rw [hv, ← hnatmk]
-    -- reduce to `φ (mk a) = (S2).g (deltaThreeLift a)`; both are `1 ⊗ ā`.
-    congr 1
-    rw [sTwo_g_deltaThreeLift]
-    rfl
+      = deltaThreeKer a n hn :=
+    tateCohomologyNegOneIsoKerNorm_deltaThreeSource a n hn
   -- (B) transport `tateCohomologyNegOneIso.hom w` to `kernelTateToKerNorm.inv deltaThreeKer`.
   have hB : (CFT.Foundations.tateCohomologyNegOneIso X₃).hom.hom w
       = (CFT.Foundations.kernelTateToKerNorm X₃).inv.hom (deltaThreeKer a n hn) := by
-    rw [← hA,
-      show (CFT.Foundations.tateCohomologyNegOneIsoKerNorm X₃).hom.hom w
-          = (CFT.Foundations.kernelTateToKerNorm X₃).hom.hom
-              ((CFT.Foundations.tateCohomologyNegOneIso X₃).hom.hom w)
-        from by
-          rw [← CFT.Foundations.tateCohomologyNegOneIso_trans_kernelTateToKerNorm,
-            ModuleCat.hom_comp, LinearMap.comp_apply],
-      ModuleCat.inv_hom_apply]
+    rw [← hA, tateCohomologyNegOneIsoKerNorm_hom_apply, ModuleCat.inv_hom_apply]
   -- (C) the square lemma applied to `w` (element level).
   have hsq := CFT.Foundations.tateCohomologyNegOneIso_comp_tateNegSeamBottom hS
   have happ := congrArg (fun m => m.hom w) hsq
@@ -2593,7 +2614,7 @@ theorem deltaThree_columnSum (a : ℚ) (n : ℤ) (hn : (n : ℚ) = Fintype.card 
     rw [deltaThreeTarget]
     exact hcanc.symm.trans (congrArg
       (fun t => (CFT.Foundations.tateCohomologyIsoNormQuotient (sTwo (G := G)).X₁).inv.hom t) heq0)
-  -- `deltaThree.hom src` is definitionally `tateδ.hom w` (deltaThree = functor.map φ ≫ tateδ).
+  rw [deltaThree_eq, ModuleCat.hom_comp, LinearMap.comp_apply]
   exact hfin
 
 omit [Finite G] [DecidableEq G] in
@@ -2847,7 +2868,7 @@ theorem nu_pairing_identity (hC : CFT.TateNakayama.IsClassModule C)
   have hbs := congrArg (fun m => m.hom
       ((deltaOne (G := G)).hom ((recipAbelianizationIso (G := G)).inv.hom σ) ⊗ₜ[ℤ]
         (deltaIso (G := G)).hom.hom χ)) (bottomSquare C c)
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, 
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply,
     ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply] at hbs
   -- `hbs : isoGC.hom (nakayamaCup (δ₂(α) ⊗ δχ)) = δ₅(augCup(α ⊗ δχ))`; unfold `ν = δ₂∘δ₁`.
   have hnu : (nu C c).hom σ

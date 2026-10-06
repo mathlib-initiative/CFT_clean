@@ -233,15 +233,6 @@
   "task": "port-finitereciprocity-l47-1",
   "date": "2026-10-06"
  },
- "CFT.FiniteReciprocity.Explicit::backward.isDefEq.respectTransparency=false::deltaFour_columnSum": {
-  "cause": "construction",
-  "needs": [
-   "CFT.FiniteReciprocity.augCocycle"
-  ],
-  "note": "The `deltaFourSource` seam was removed (`rw [deltaFourSource]`); the remaining one is the cocycle-level transport `hR`/`change … = (-n) • augElt (σ 0)` through `cochainsIso₁`, which reads the smul of the cocycle `augCocycle` pointwise; `augCocycle_apply` is stated with the FunLike coercion and does not match the Subtype coercion `cochainsIso₁` produces.",
-  "task": "port-finitereciprocity-l47-1",
-  "date": "2026-10-06"
- },
  "CFT.FiniteReciprocity.Explicit::backward.isDefEq.respectTransparency=false::deltaIso_hom_eq_tateδ_qSES": {
   "cause": "construction",
   "needs": [
@@ -267,14 +258,6 @@
    "CFT.Cup.tateCup"
   ],
   "note": "Same as augCup_eq: after tagging the wrappers the only ours constant is `CFT.Cup.tateCup` (Exists.choose, verdict difficult); row NOT CAPTURED (108-constant superset).",
-  "task": "port-finitereciprocity-l47-1",
-  "date": "2026-10-06"
- },
- "CFT.FiniteReciprocity.Explicit::erw=::deltaFour_columnSum": {
-  "cause": "construction",
-  "needs": [],
-  "reason": "`rw [CFT.Cup.map_id_π_cocyclesMk (sThree_X₁_iso (G := G)).hom ((groupCohomology.cochainsIso₁ (sThree (G := G)).X₁).inv c) _]` fails with `Tactic rewrite failed: Did not find an occurrence of the pattern` (tested 2026-10-06 with `lake env lean` on a copy of the file); the instance-transparency match `erw` performs was not localised further. The other `erw` of the source (`Representation.TensorProduct.rid_apply` in deltaFourX_transport) became `rw`.",
-  "fix": "A `groupCohomology.functor_map`-normal form for `map_id_π_cocyclesMk`, stated with `(groupCohomology.functor k G n).map f`.",
   "task": "port-finitereciprocity-l47-1",
   "date": "2026-10-06"
  },

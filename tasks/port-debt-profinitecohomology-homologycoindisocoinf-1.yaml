@@ -1,0 +1,83 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-homologycoindisocoinf-1
+title: 'Debt reduction: CFT/ProfiniteCohomology/HomologyCoindIsoCoinf.lean — 5 set_option, 0 erw: cheaper coindCoinvIso_hom
+  + DecidableEq-unify the square, annotate the rest'
+status: open
+priority: default
+depends_on: []
+summary: 'The landed module carries 5 scoped core set_option sites (2 maxRecDepth 8000, 2 maxHeartbeats 400000/800000, 1 backward.isDefEq.respectTransparency=false)
+  and no erw or change tactics. Only 1 of the 5 (the respectTransparency flag on the main square) is annotated today. Two
+  honest removal levers exist: replace the `rfl` in `coindCoinvIso_hom` with a structural `Iso.trans`/`mapIso` rewrite to
+  drop its 400000 budget, and apply TechDebt §8''s `Subsingleton.elim` DecidableEq-unification to collapse the main square''s
+  `convert h using 6` to `exact h`, then re-test whether its 800000 budget and the respectTransparency flag come off. The
+  two maxRecDepth 8000 sites are Mathlib coefficient-object nesting and almost certainly stay; every surviving site must end
+  with an upstream/construction annotation (closing the 4-site gap is itself in scope).'
+description: |
+  # Debt reduction — CFT/ProfiniteCohomology/HomologyCoindIsoCoinf.lean (task port-debt-profinitecohomology-homologycoindisocoinf-1)
+
+  **Module:** `CFT/ProfiniteCohomology/HomologyCoindIsoCoinf.lean` (258 lines, landed on `port/cft`).
+  **Counts before:** 5 scoped core `set_option` sites (2× `maxRecDepth 8000`, `maxHeartbeats 400000`, `maxHeartbeats 800000`, 1× `backward.isDefEq.respectTransparency false`); **0 `erw`**; **0 `change` tactics** (the only `change` substring is "base-change" in a comment at line 33). 1 of the 5 sites is annotated today; 4 are not. All 5 are `... in`-scoped — there is no file-level or `linter.*` `set_option`.
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle agents reduce `set_option`/`erw` debt on landed modules, and *reduction is NOT hiding the debt* — a site counts only when the line is gone AND the proof is honest at standard transparency.
+
+  **The no-hiding test (a site is only reduced if NONE of these is how it went away):**
+  - it was replaced by a `change`/`show`-only bridge (the dashboard counts `change` as soft debt — that number must not rise);
+  - an `erw`↔flag swap, or narrowing `respectTransparency=false` to `.types`, or any flag-for-flag trade;
+  - a marker moved onto a definition, or a `simp`/`unfold` of our own `def` that seamcheck then flags as a hidden `ours` seam, or a file-level option / `sorry`;
+  - any statement or hypothesis change (`port_gate_check.py sigdiff port/cft` on the module must print `rule 5 OK`);
+  - a cross-file edit that pays this module down by changing another (violates §F40's disjoint-file rule — `coindCoinvIso`, `corLayerCoinvCoeff`, `corLayerCoinvCoeffIso`, `quotientToCoinvariantsIndCorLayerIso`, etc. are defined in `TateCorCoinvariants.lean`; do NOT edit them; if a site's only honest fix is cross-file, leave it annotated and say so).
+
+  Note: `rw [show LHS = RHS from <proof>]` is a genuine equality rewrite (term-mode `show` is type ascription on the proof term), NOT a `change`/`show`-tactic bridge; it does not raise the `change` count. The §8 `Subsingleton.elim` rewrite in Group 2 is of this kind and is allowed.
+
+  ## Inventory
+
+  | Line | Decl | Kind | Text | Why the proof needs it |
+  |---|---|---|---|---|
+  | 58 | `indIso_coinflation_corLayer_compat_invForm` | maxRecDepth | `set_option maxRecDepth 8000 in` | Proof is iso-lemma `rw` (`Iso.inv_comp_eq, ← Category.assoc, ← Category.assoc, Iso.eq_comp_inv, Category.assoc, Category.assoc`) + `exact E` (measured 718 heartbeats, so no maxHeartbeats). The bump is for typechecking deeply nested Mathlib coefficient objects (`Rep.ind`, `quotientToCoinvariants (Rep.ind …)`, `corLayerCoinvCoeff`, `groupHomology.indIso`). Carries `omit [Finite Q] in` directly above it at line 57 (keep that order). |
+  | 100 | `coindCoinvIso_hom` | maxHeartbeats | `set_option maxHeartbeats 400000 in` | Proof is `rfl` (line 114) reconciling the 4-factor `Iso.trans` normal form of `coindCoinvIso` (`TateCorCoinvariants.lean:237`, a `by classical; exact (quotientToCoinvariantsFunctor k N).mapIso (indCoindIso …).symm ≪≫ quotientToCoinvariantsIndCorLayerIso … ≪≫ indCoindIso (corLayerCoinvCoeff …) ≪≫ (coindFunctor …).mapIso (corLayerCoinvCoeffIso …)`) against the explicit factor composite; the whnf overflows 200000. This lemma is `coindCoinvIso`'s sanctioned api-lemma. An `open Classical in` sits between the set_option and the theorem (line 105) — keep that order. |
+  | 168 | `coindCoinvIso_coinflation_shapiro_compat` | maxHeartbeats | `set_option maxHeartbeats 800000 in` | Main square; measured 428914 heartbeats (statement-size, stable, exceeds the 400000 ceiling → next 2^k·200000 step is 800000). The tail `convert h using 6` (line 256) reconciles two defeq-but-distinct `DecidableEq (Q ⧸ N)` reps (global `open Classical` vs `groupHomology.indIso_naturality`'s `fun a b => Classical.propDecidable (a=b)`). |
+  | 170 | `coindCoinvIso_coinflation_shapiro_compat` | maxRecDepth | `set_option maxRecDepth 8000 in` | Same nesting as line 58 across the assembled square. |
+  | 171 | `coindCoinvIso_coinflation_shapiro_compat` | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | ALREADY annotated (`annotations.json` key `CFT.ProfiniteCohomology.HomologyCoindIsoCoinf::backward.isDefEq.respectTransparency=false::coindCoinvIso_coinflation_shapiro_compat`, cause=upstream, task l20-1, `needs` = Representation.ind/coind/Coinvariants.ker + ~100 Mathlib-only constants): the groupHomology.indIso / Rep.indCoindIso coefficient objects match only after unfolding Mathlib Representation.ind/coind/Coinvariants; the note records the theorem fails even at default transparency without the flag, and blames the `convert`'s DecidableEq reconciliation. Sits below the two set_options at 168/170 and above `open Classical in` (172) — keep that order. |
+
+  **Verdicts to cite (from `dashboard/definitions/`, all confirmed):** `coindCoinvIso` = **api-lemma** (its API is `coindCoinvIso_hom`, the lemma at site 100; the verdict's evidence already records that the DEFAULT-transparency seamcheck re-check of `coindCoinvIso_hom` hits its 400000-heartbeat limit and that the residual seam is Mathlib-side — `quotientToCoinvariantsFunctor.obj` vs `.quotientToCoinvariants` — not an ours seam on `coindCoinvIso`); `corLayerCoinvShapiroCompatIso` = **tagged** (`@[implicit_reducible]`, already on the def at line 91, doc-comment begins line 83); `corLayerCoinvCoeffIso` = **api-lemma** (`corLayerCoinvCoeffIso_hom_hom_apply`); `corLayerCoinvCompatIso` = **tagged**; `quotientToCoinvariantsIndCorLayerIso` = **api-lemma** (`quotientToCoinvariantsIndCorLayerIso_hom_mk`); `corLayerCoinvCoeff` = **tagged**. A what-if recorded in the `corLayerCoinvCompatIso` and `quotientToCoinvariantsIndCorLayerIso` verdict files (task l08-2) ran `seamcheck --assume` over all 15 CFT defs on the **sibling Ind-side module `HomologyIndIsoCoinf`** (19 theorems; 12 FAIL with and without the allow-list) and found the residue there is Mathlib-side (Representation.Coinvariants instances, Finsupp.mapDomain, barResolution vs barComplex, groupHomologyIso/isoOfQuasiIsoAt). That is strong but INDIRECT evidence for the present module; the DIRECT evidence that this theorem's respectTransparency flag is load-bearing/upstream is the l20-1 annotation (fails at default transparency without the flag).
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group 1 — `coindCoinvIso_hom` cheaper proof (site 100).** Smallest, isolated. Replace `rfl` with `simp only [coindCoinvIso, Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom]` so the `.hom` of the 4-fold `≪≫` reassociates by structure lemmas, not whnf (fall back to an explicit `rw` chain of the same four lemmas if simp over-rewrites). Rebuild, `#count_heartbeats in` to confirm under 200000, delete the set_option. Run seamcheck: this names `coindCoinvIso` (defined in another file — do NOT edit it), so confirm the row does NOT become a hidden `ours` seam. CAVEAT (from the `coindCoinvIso` api-lemma verdict): the default-transparency re-check of this lemma already hits 400000 and the binding seam is Mathlib-side (`quotientToCoinvariantsFunctor.obj` vs `.quotientToCoinvariants`), which the structural simp lemmas do NOT touch — so dropping below 200000 is a long shot and the realistic honest outcome is revert-to-`rfl` + a `construction` annotation naming `coindCoinvIso` (verdict api-lemma) plus the Mathlib constructions. Still attempt the simp first (idle-slot honest-removal first), then record whichever outcome actually holds (removed with hidden-ours 0, or reverted+annotated). Do this group first: it does not perturb the big square.
+
+  **Group 2 — the main square DecidableEq unification (sites 168 + 171).** The highest-value lever if it works. Apply TechDebt §8's recipe: before the final `convert h using 6`, insert `rw [show (fun a b => Classical.propDecidable (a = b) : DecidableEq (Q ⧸ N)) = ‹_› from Subsingleton.elim _ _]` to unify the two `DecidableEq (Q ⧸ N)` reps, collapsing the tail to `exact h` (congr/convert on the instance time out at 200000; the `Subsingleton.elim` rewrite does not — this is a real equality rewrite, not a `change`/`show` bridge). Re-measure heartbeats with `#count_heartbeats in` (or `dashboard/tools/hbprof.py`): demote `maxHeartbeats 800000` to `400000` (or remove if under 200000) if the convert drove the cost. Then test removing `backward.isDefEq.respectTransparency false`: rebuild + seamcheck + orchestrator-mode gate. If the module stays green with hidden ours 0 and declared count unchanged-or-lower, the flag is honestly removed. If it still fails-at-default (expected per l20-1), restore the flag and REFRESH its existing annotation to the new proof shape (stays cause=upstream). Never swap to `.types`, never add a `change`, never split the statement (rule 5).
+
+  **Group 3 — the two maxRecDepth sites (58 + 170).** Structural Mathlib coefficient-object nesting (Representation.ind/coind/Coinvariants, groupHomology.indIso), not a transparency flag or a CFT spelling clash; honest removal needs a shallower term the fixed statement forbids. For each: rebuild with the line removed to re-confirm the overflow (documents load-bearing — do NOT binary-search down to a value that merely just-passes on this machine), then keep the line and add a ledger annotation — `construction` naming the traversed CFT isos (all have verdicts: `coindCoinvIso`, `corLayerCoinvCoeff`, `quotientToCoinvariantsIndCorLayerIso`, `corLayerCoinvShapiroCompatIso`) or `upstream` naming the Mathlib declarations (Representation.ind, Representation.coind, Representation.Coinvariants, groupHomology.indIso, Rep.indCoindIso). Also add `maxHeartbeats` annotations for any site-168/site-100 budget that survives Groups 1–2. This closes the 4-of-5 unannotated gap, which F40 makes part of the task even where nothing is removed.
+
+  ## Procedure
+
+  1. Read TechDebt Part I §8 (Defeq & transparency; the `Subsingleton.elim` `DecidableEq` bridge near lines 944–951 is the key entry), §10 (`erw` removal order of preference — F40 says the whole order applies), §13 (proof golf), and §9/§14 (set_option placement traps: `omit`/`set_option`/`open` ordering matters for seamcheck `declared:` status; `linter.unusedDecidableInType false` must be outermost — not relevant here, no such flag, but note the ordering rule).
+  2. Work group by group in the order above. Keep edits inside this one file only — do NOT touch `TateCorCoinvariants.lean` (§F40 disjoint-file: `coindCoinvIso`, `corLayerCoinvCoeffIso`, etc. live there).
+  3. After each group: `lake build CFT.ProfiniteCohomology.HomologyCoindIsoCoinf`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.HomologyCoindIsoCoinf` and read the hidden/declared rows. List every undeclared row with a non-empty `needs_ours` from the JSON (not just the gate's `hidden ours` line — that is a *change* measure, §F43), and decide any uncaptured ones by their `blockours` column.
+  4. Because this module has ours-bearing FAIL rows, also run the gate as the orchestrator does before concluding anything: `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (a superset row is evidence of nothing; decide by `min` / local-irreducible — §F42). Use `--timeout 7200` if a 40M re-check is triggered; never run two gates in one worktree.
+  5. Write one `dashboard/definitions/<Def>.json` verdict per definition you newly tag or give an API lemma, `task: port-debt-profinitecohomology-homologycoindisocoinf-1`. For every site that STAYS, add/refresh its `dashboard/annotations.json` entry (`<Module>::<flag>=<val>::<decl>`) with cause `upstream` (naming the Mathlib declaration) or `construction` (whose named defs already have verdicts).
+  6. `sweep_erw.py run --files CFT/ProfiniteCohomology/HomologyCoindIsoCoinf.lean` is irrelevant here (0 erw) and in any case is allowed only AFTER tags/API lemmas, to demote what they freed.
+  7. Confirm statements unchanged: `python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/HomologyCoindIsoCoinf.lean` must print `rule 5 OK`.
+
+  ## Exit criteria
+
+  - Module builds green; full orchestrator-mode gate = **GATE PASS**; **hidden `ours` = 0** (and every undeclared non-empty-`needs_ours` row listed/decided).
+  - `set_option` count strictly lower **OR** every remaining site annotated with a cause the ledger can hold (upstream naming a Mathlib decl, or construction whose defs have verdicts). `erw` count unchanged at 0.
+  - `change` count **not higher** (stays 0 — no `change`/`show`-tactic bridges introduced).
+  - `sigdiff port/cft` = `rule 5 OK`.
+  - Notes record before/after `set_option`/`erw`/`change` counts, seamcheck hidden/declared before+after, GATE PASS, a per-site outcome table (removed / demoted / annotated-with-cause), and a `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out
+
+  Commit the green work (only green states — a half-applied §8 rewrite that fails to build must not land), leave the task status open, and write notes capturing: which group/site you were on, the exact proof text you tried, the last `#count_heartbeats` / seamcheck / gate output, and the next concrete step. Never leave the module red.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/HomologyCoindIsoCoinf.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 5, "erw": 0, "change": 0, "heartbeats_or_recdepth": 4, "respectTransparency": 1}.

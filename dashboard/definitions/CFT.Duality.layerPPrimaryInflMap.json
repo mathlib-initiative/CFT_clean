@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.layerPPrimaryInflMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] in CFT/Duality/HomRepLayerPPartInflNaturality.lean",
+   "outcome": "layerPPrimaryQMap_inflP_naturality no longer names it (Mathlib-only needs remain)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.Duality.FiniteLayerCupTNAgreementNonpos CFT.Duality.HomRepLayerPPartInflNaturality CFT.Duality.HomRepLayerPPartIsoDeflationNat CFT.Duality.HomRepLayerSES (before: .lake/seams.json); full `lake build` green"
+  }
+ ],
+ "reason": "Transparent wrapper: `primaryComponentMap (layerInflTate M h n).hom.toAddMonoidHom p`, the same shape as the tagged `layerPPrimaryQMap`.",
+ "task": "port-duality-l49-3",
+ "date": "2026-10-06"
+}

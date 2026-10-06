@@ -1,0 +1,14 @@
+{
+ "definition": "_private.CFT.FiniteReciprocity.NaturalityGroupIso.0.CFT.FiniteReciprocity.compZ",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/FiniteReciprocity/NaturalityGroupIso.lean; rebuild dependents; re-run seamcheck",
+   "outcome": "tnTargetDual_toLinearEquiv_apply, tnTargetDual_naturality: needs_ours [compZ, ...] -> []",
+   "evidence": "seamcheck (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.FiniteReciprocity.Naturality CFT.FiniteReciprocity.NaturalityGroupIso`) before/after the tag; `lake build` green."
+  }
+ ],
+ "reason": "Transparent wrapper: the body is private `(tateCohomologyIsoGroupCohomology Zrep 2).toLinearEquiv` (local copy); no data is constructed beyond known maps.",
+ "task": "port-finitereciprocity-l48-1",
+ "date": "2026-10-06"
+}

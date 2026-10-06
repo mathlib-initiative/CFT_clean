@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TateNakayama.nakayamaAdjoint",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/TateNakayama/Theorem.lean; rebuild dependents; re-run seamcheck",
+   "outcome": "nakayamaAdjoint_naturality_groupIso: needs_ours [nakayamaAdjoint] -> row OK; full `lake build` green (consumers TateNakayama.FiniteCoeffFiniteness, FiniteReciprocity.NakayamaMap, ClassFormations.FiniteNakayamaTate{Pontryagin,CupIso}, FiniteLayerDegOneTNChar rebuilt)",
+   "evidence": "seamcheck (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.FiniteReciprocity.Naturality CFT.FiniteReciprocity.NaturalityGroupIso`) before/after the tag; `lake build` green."
+  }
+ ],
+ "reason": "Transparent wrapper: the body is `MonoidalClosed.curry ((β_ _ _).hom ≫ nakayamaPairing C A i)` (curry of a composite of known maps); no data is constructed beyond known maps.",
+ "task": "port-finitereciprocity-l48-1",
+ "date": "2026-10-06"
+}

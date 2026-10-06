@@ -104,15 +104,24 @@ notes: |
   Counts (core set_option) — Bridge: 4 → 3 (maxHeartbeats removed; erw 0 → 0; change 0 → 0).
   Spill-over in the same chain, each verified by building without the line: HomologyIndIsoCoinf 4 maxHeartbeats
   removed (`indIso_coinflation_corLayer_compat_sealed` 300000, `…_functorForm_sealed` / `…_sealed2` / `…_sealed3`
-  600000; their 4 annotations deleted); CoinvariantsIndCorLayer `maxHeartbeats 400000` on
-  `quotientToCoinvariantsIndCorLayerIso` removed (unannotated inline-comment site). Total −6 set_option.
+  600000; their 4 annotations deleted). The gate's seamcheck then shows `_sealed`, `_sealed2`, `_sealed3` OK at
+  .implicit (their corLayerIndCoeff / corLayerShapiroCoeff / indIsoKSealed seams are GONE, not just the ceilings);
+  `_functorForm_sealed` is still a corLayerIndCoeff seam (hidden ours once its hb marker went), so it is re-declared
+  with `respectTransparency false` + construction annotation (new key `…::backward.isDefEq.respectTransparency=false::
+  indIso_coinflation_corLayer_compat_functorForm_sealed`; flag not needed for elaboration). CoinvariantsIndCorLayer
+  `maxHeartbeats 400000` on `quotientToCoinvariantsIndCorLayerIso` removed (green at default; unannotated
+  inline-comment site). Net core set_option: −6 removed, +1 re-declaration = −5; declared seams −3.
   Per-site table (Bridge, port/cft line numbers):
   | 101 maxHeartbeats=600000 slide | REMOVED (universe pin; genuine cost cut, not a lowered ceiling) |
   | 105 respectTransparency slide | KEPT, upstream annotation unchanged. Flag-off, `reassoc_of%` finds no pattern (goal ill-typed at .implicit at the `(groupHomology.functor).obj`/`groupHomology` junction). A term proof (`congrArg … |>.trans (… =≫ _)`) compiles flag-free but seamcheck then reports a hidden upstream-only row (groupHomology.functor, Rep.quotientToCoinvariantsFunctor) = relocation, not reduction; not landed. |
   | 127 respectTransparency slide_compat_sealed | KEPT, construction (corLayerIndCoeff, api-lemma seal). After the pin it compiles flag-off, but seamcheck then reports it as a HIDDEN ours seam needing corLayerIndCoeff — so the flag stays declared. |
   | 180 respectTransparency …_eq_homologyRes_deflation | KEPT, construction. Flag-off variant `rw [indUnitCoeffSealed_eq, groupHomology.functor_map, Iso.hom_inv_id_assoc]` compiles (and drops the dead `simp only`), but is a hidden ours seam (corLayerIndCoeff, via the elaborated statement of `coinflation_slide_compat_sealed`, whose `groupHomology.map (id) (indUnitCoeffSealed A K)` has implicit B := raw `Rep.ind …`). Group B (restated cancellation lemma) therefore cannot help: the seam is in a consumed statement, not in the cancellation. |
-  seamcheck (Bridge) before/after: declared 3 / hidden ours 0, unchanged.
+  seamcheck (Bridge) before/after: declared 3 / hidden ours 0, unchanged (gate run, .lake/port-seams.json).
+  Not attempted / left: HomologyIndIsoCoinf `maxHeartbeats 400000` on `indIso_coinflation_corLayer_compat` and the
+  two `maxRecDepth 1000` still fail without them (measured: timeout / max recursion), unrelated to the universe.
+  The CoinvariantsIndCorLayer row `quotientToCoinvariantsIndCorLayerIso_hom_mk` is an undecided uncaptured
+  hb row in the gate (listed by name, not a failure; its seamcheck costs ~1 h of the gate run).
   Lessons:
   - Next time a `maxHeartbeats` sits on a short `rw`/`exact` proof, first elaborate the statement alone with `sorry` (`lake env lean` scratch, `profiler true`): here the whole cost was the statement, so no proof golf could ever have removed it.
-  - Next time, `#check @f` under `pp.universes true` for every CFT definition in a slow statement: a def taking `(A : Rep k G)` from a section `variable` silently gets a spare universe (`Rep.{max u_1 u_2}` codomain); pin it with `omit A in variable (A : Rep.{u} k G) in` (statement text unchanged, sigdiff OK) — one pin here freed 6 heartbeat bumps across 3 modules (TechDebt.md §8 spare-universe rule, applied to a new def).
-  - Watch for flags that become flag-off-compilable after a pin: compiling is not removal — seamcheck turned both corLayerIndCoeff sites into hidden ours rows, so re-run seamcheck before deleting any respectTransparency marker.
+  - Next time, `#check @f` under `pp.universes true` for every CFT definition in a slow statement: a def taking `(A : Rep k G)` from a section `variable` silently gets a spare universe (`Rep.{max u_1 u_2}` codomain); pin it with `omit A in variable (A : Rep.{u} k G) in` (statement text unchanged, sigdiff OK) — one pin here freed 6 heartbeat bumps across 3 modules and 3 declared seams (TechDebt.md §8 spare-universe rule, applied to a new def).
+  - Watch for markers that become removable after a pin: compiling is not removal — a `maxHeartbeats` marker also DECLARES its row's seam, so deleting it can surface a hidden ours row (it did for `…_functorForm_sealed`); run seamcheck on the module before deleting any marker, and re-declare with `respectTransparency false` + annotation where the seam survives.

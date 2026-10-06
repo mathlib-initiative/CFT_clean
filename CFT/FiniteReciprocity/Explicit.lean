@@ -59,7 +59,6 @@ formula `ρ(σ̄) = Σ_τ c(τ, σ) mod N_G C` of `thm:finrec-explicit`. -/
 noncomputable def cocycleColumnSum (σ : G) : C.V := ∑ τ : G, c.1 (τ, σ)
 
 omit [DecidableEq G] in
-
 /-- **`Σ_τ c(τ, σ) ∈ Cᴳ`**: the column sum is `G`-invariant.  This is the
 "separate lemma" of `rem:finrec-explicit-lean`, and the reason the explicit
 formula lands in `Cᴳ / N_G C`.  It is a direct consequence of the inhomogeneous
@@ -218,6 +217,7 @@ norm-kernel description `tateCohomologyNegOneIsoKerNorm` / the norm
 `normCoinvariantsToInvariants`).  See blueprint.tex §sec:finrec,
 `rem:finrec-explicit-lean`. -/
 
+omit [DecidableEq G] in
 /-- **Converse norm-kernel packing.** For any `A : Rep ℤ G` and `x : A.V` with
 `∑_{σ∈G} ρ σ x = 0`, the coinvariants class `[x]` lies in the kernel of the norm
 `N_G : A_G → Aᴳ` (`normCoinvariantsToInvariants`).  This is the converse of
@@ -322,14 +322,17 @@ noncomputable def singleOneCycle (σ : G) :
     groupHomology.cycles₁ (CFT.TateNakayama.splittingSes1 (G := G)).X₃ :=
   ⟨Finsupp.single σ (1 : ℤ), by
     refine (groupHomology.single_mem_cycles₁_iff
-      (A := (CFT.TateNakayama.splittingSes1 (G := G)).X₃) σ ((1 : ℤ) : (Rep.trivial ℤ G ℤ).V)).mpr ?_
-    show (Rep.trivial ℤ G ℤ).ρ σ (1 : ℤ) = (1 : ℤ)
+      (A := (CFT.TateNakayama.splittingSes1 (G := G)).X₃) σ
+      ((1 : ℤ) : (Rep.trivial ℤ G ℤ).V)).mpr ?_
+    change (Rep.trivial ℤ G ℤ).ρ σ (1 : ℤ) = (1 : ℤ)
     rw [Rep.trivial_ρ_apply]⟩
 
+omit [Finite G] [DecidableEq G] in
 @[simp] lemma singleOneCycle_coe (σ : G) :
     (singleOneCycle (G := G) σ).1 = Finsupp.single σ (1 : ℤ) := rfl
 
 set_option backward.isDefEq.respectTransparency.types false in
+omit [DecidableEq G] in
 /-- **Concrete `-2 → -1` seam bottom value on `z_σ` (`finrec-3-3-2-1-1-3`).**
 The Foundations seam bottom map `negTwoSeamBottomMap` of (S1) evaluated on the
 explicit `σ`-cycle has underlying coinvariants class `[augElt σ⁻¹] = [σ⁻¹ − 1]`
@@ -375,6 +378,7 @@ lemma negTwoSeamBottomMap_singleOneCycle (σ : G) :
       Representation.ofMulAction_single]
     simp
 
+omit [DecidableEq G] in
 /-- **Deliverable spelling `[augElt σ]`.**  On the `σ⁻¹`-cycle the seam bottom
 map yields the coinvariants class `[augElt σ] = [σ − 1]` exactly.  Immediate from
 `negTwoSeamBottomMap_singleOneCycle` at `σ⁻¹` and `σ⁻¹⁻¹ = σ`. -/
@@ -398,9 +402,11 @@ noncomputable def h1CycleSingle (σ : G) :
   ⟨Finsupp.single σ (1 : ℤ), by
     rw [groupHomology.cycles₁_eq_top_of_isTrivial]; trivial⟩
 
+omit [Finite G] [DecidableEq G] in
 @[simp] lemma h1CycleSingle_coe (σ : G) :
     (h1CycleSingle (G := G) σ).1 = Finsupp.single σ (1 : ℤ) := rfl
 
+omit [Finite G] [DecidableEq G] in
 /-- **H₁ representative of `σ̄`** (`thm:finrec-explicit`, blueprint.tex §sec:finrec /
 `rem:finrec-explicit-lean`).  Under the inverse of Mathlib's trivial-module
 identification `H₁(G,ℤ) ≃+ Gᵃᵇ ⊗[ℤ] ℤ` (`groupHomology.H1AddEquivOfIsTrivial`),
@@ -447,12 +453,13 @@ noncomputable def sigmaBarCocycle (σ : G) :
   ⟨fun τ => if (τ 0)⁻¹ * τ 1 = σ⁻¹ then (1 : ℤ) else 0, by
     intro g τ
     have hpt : ∀ j, (g • τ) j = g * τ j := fun _ => rfl
-    show (if ((g • τ) 0)⁻¹ * (g • τ) 1 = σ⁻¹ then (1 : ℤ) else 0)
+    change (if ((g • τ) 0)⁻¹ * (g • τ) 1 = σ⁻¹ then (1 : ℤ) else 0)
         = (Rep.trivial ℤ G ℤ).ρ g (if (τ 0)⁻¹ * τ 1 = σ⁻¹ then (1 : ℤ) else 0)
     rw [Rep.trivial_ρ_apply]
     simp only [hpt]
     rw [show (g * τ 0)⁻¹ * (g * τ 1) = (τ 0)⁻¹ * τ 1 by group]⟩
 
+omit [Finite G] in
 /-- The underlying value function of `sigmaBarCocycle` on a basis section tuple
 `Fin.partialProd y` (`y : Fin 1 → G`) is the indicator `[y 0 = σ⁻¹]`, which is
 exactly `single (fun _ => σ⁻¹) 1` read at `y`. -/
@@ -460,15 +467,15 @@ exactly `single (fun _ => σ⁻¹) 1` read at `y`. -/
 lemma sigmaBarCocycle_partialProd (σ : G) (y : Fin 1 → G) :
     (sigmaBarCocycle σ : (Fin 2 → G) → ℤ) (Fin.partialProd y)
       = (Finsupp.single (fun _ : Fin 1 => σ⁻¹) (1 : ℤ)) y := by
-  show (if (Fin.partialProd y 0)⁻¹ * Fin.partialProd y 1 = σ⁻¹ then (1 : ℤ) else 0)
+  change (if (Fin.partialProd y 0)⁻¹ * Fin.partialProd y 1 = σ⁻¹ then (1 : ℤ) else 0)
       = (Finsupp.single (fun _ : Fin 1 => σ⁻¹) (1 : ℤ)) y
   have hdiff : (Fin.partialProd y 0)⁻¹ * Fin.partialProd y 1 = y 0 := by
     have h := Fin.partialProd_right_inv y (0 : Fin 1)
     simpa using h
   rw [hdiff, Finsupp.single_apply]
   by_cases h : y 0 = σ⁻¹
-  · rw [if_pos h, if_pos (by funext i; fin_cases i; exact h.symm)]
-  · rw [if_neg h, if_neg (fun hc => h (by rw [← hc]))]
+  · rw [ite_eq_left h, ite_eq_left (by funext i; fin_cases i; exact h.symm)]
+  · rw [ite_eq_right h, ite_eq_right (fun hc => h (by rw [← hc]))]
 
 /-- **`reduce` of the σ̄ cocycle is `single (fun _ => σ⁻¹) 1`**
 (`finrec-3-2-5-2-1-1-1`).  The `TateNegModel` reduction of `sigmaBarCocycle σ` is
@@ -532,11 +539,7 @@ lemma recipAbelianizationIso_inv_ofMul_eq_tateNegClass (σ : G) :
         ((recipAbelianizationIso (G := G)).inv.hom (Additive.ofMul (Abelianization.of σ)))
       = groupHomology.H1π (Rep.trivial ℤ G ℤ) (h1CycleSingle σ⁻¹) := by
     rw [recipAbelianizationIso, CFT.Foundations.tateHNegTwoIsoAbelianization]
-    simp only [Iso.trans_inv, ModuleCat.hom_comp, LinearMap.comp_apply,
-      ModuleCat.hom_ofHom, LinearEquiv.coe_coe, LinearEquiv.symm_neg,
-      LinearEquiv.neg_apply, ← hneg, ModuleCat.inv_hom_apply, ModuleCat.hom_inv_apply,
-      Iso.inv_hom_id_apply, LinearEquiv.trans_symm, LinearEquiv.trans_apply,
-      AddEquiv.toIntLinearEquiv_symm, AddEquiv.coe_toIntLinearEquiv]
+    simp only [Iso.trans_inv, ModuleCat.hom_comp, LinearMap.comp_apply, Iso.inv_hom_id_apply]
     exact H1AddEquivOfIsTrivial_symm_ofMul σ⁻¹
   -- The two homology classes agree: reduceCycle of the cocycle = single σ⁻¹ cycle.
   have key : (groupHomology.π (Rep.trivial ℤ G ℤ) 1).hom
@@ -555,11 +558,11 @@ lemma recipAbelianizationIso_inv_ofMul_eq_tateNegClass (σ : G) :
       (groupHomology.iCycles (Rep.trivial ℤ G ℤ) 1)).1 inferInstance
     rw [CFT.Foundations.iCycles_reduceCycle, reduce_sigmaBarCocycle,
       ← groupHomology.cyclesMk₁_eq, groupHomology.iCycles_mk]
-    show Finsupp.single (fun _ : Fin 1 => σ⁻¹) (1 : ℤ)
+    change Finsupp.single (fun _ : Fin 1 => σ⁻¹) (1 : ℤ)
       = (groupHomology.chainsIso₁ (Rep.trivial ℤ G ℤ)).inv.hom
           ((h1CycleSingle σ⁻¹ : groupHomology.cycles₁ (Rep.trivial ℤ G ℤ)).1)
     rw [h1CycleSingle_coe]
-    show Finsupp.single (fun _ : Fin 1 => σ⁻¹) (1 : ℤ)
+    change Finsupp.single (fun _ : Fin 1 => σ⁻¹) (1 : ℤ)
       = (Finsupp.domLCongr (Equiv.funUnique (Fin 1) G)).symm (Finsupp.single σ⁻¹ (1 : ℤ))
     rw [Finsupp.domLCongr_symm, Finsupp.domLCongr_single]
     rfl
@@ -573,6 +576,7 @@ lemma recipAbelianizationIso_inv_ofMul_eq_tateNegClass (σ : G) :
   rfl
 
 set_option backward.isDefEq.respectTransparency.types false in
+omit [DecidableEq G] in
 /-- **δ₁ cochain formula** (`\label{thm:finrec-explicit}`, blueprint.tex
 §sec:finrec / `rem:finrec-explicit-lean`).  The first Tate connecting map
 `δ₁ = deltaOne` of the augmentation sequence (S1) sends the class of
@@ -612,16 +616,12 @@ theorem deltaOne_augElt (σ : G) :
           (singleOneCycle σ⁻¹) := by
     -- `splittingSes1.X₃ = Rep.trivial ℤ G ℤ` and `singleOneCycle = h1CycleSingle`
     -- definitionally; switch to the trivial-module presentation via `show`.
-    show (CFT.Foundations.tateCohomologyIsoGroupHomology
+    change (CFT.Foundations.tateCohomologyIsoGroupHomology
           (Rep.trivial ℤ G ℤ) (-2) 1 (by norm_num)).hom
           ((recipAbelianizationIso (G := G)).inv.hom (Additive.ofMul (Abelianization.of σ)))
         = groupHomology.H1π (Rep.trivial ℤ G ℤ) (h1CycleSingle σ⁻¹)
     rw [recipAbelianizationIso, CFT.Foundations.tateHNegTwoIsoAbelianization]
-    simp only [Iso.trans_inv, ModuleCat.hom_comp, LinearMap.comp_apply,
-      ModuleCat.hom_ofHom, LinearEquiv.coe_coe, LinearEquiv.symm_neg,
-      LinearEquiv.neg_apply, ← hneg, ModuleCat.inv_hom_apply, ModuleCat.hom_inv_apply,
-      Iso.inv_hom_id_apply, LinearEquiv.trans_symm, LinearEquiv.trans_apply,
-      AddEquiv.toIntLinearEquiv_symm, AddEquiv.coe_toIntLinearEquiv]
+    simp only [Iso.trans_inv, ModuleCat.hom_comp, LinearMap.comp_apply, Iso.inv_hom_id_apply]
     exact H1AddEquivOfIsTrivial_symm_ofMul σ⁻¹
   -- **Step 2** — reduce the goal through the target iso `Ĥ⁻¹(G,I_G) ≅ ker N_G`.
   apply (CFT.Foundations.tateCohomologyNegOneIsoKerNorm
@@ -630,7 +630,6 @@ theorem deltaOne_augElt (σ : G) :
     (hS := CFT.TateNakayama.splittingSes1_shortExact (G := G))
   have hsqe := congrArg (fun m => (ConcreteCategory.hom m)
     ((recipAbelianizationIso (G := G)).inv.hom (Additive.ofMul (Abelianization.of σ)))) hsq
-  simp only [ModuleCat.comp_apply] at hsqe
   -- RHS: cancel `isoKerNorm.hom ∘ isoKerNorm.inv` in `augEltCoinvKer`.
   rw [Iso.toLinearEquiv_apply, Iso.toLinearEquiv_apply, augEltCoinvKer,
     ModuleCat.hom_inv_apply]
@@ -663,6 +662,7 @@ augmentation `ε = splittingAug`.  The underlying augmentation-ideal element
 inhomogeneous `1`-cocycle over the full group `G`, i.e. an element of
 `groupCohomology.cocycles₁ I_G`. -/
 
+omit [Finite G] [DecidableEq G] in
 /-- The inclusion `kernel.ι ε : I_G ↪ ℤ[G]` is injective (it is a monomorphism in
 `Rep ℤ G`), so it separates elements of `I_G = splitAugIdeal`. -/
 -- blueprint.tex tn:splitting-well-defined (`I_G ↪ ℤ[G]` is mono)
@@ -671,6 +671,7 @@ lemma augElt_kernelι_injective :
   (Rep.mono_iff_injective (kernel.ι (CFT.TateNakayama.splittingAug (G := G)))).1
     inferInstance
 
+omit [Finite G] [DecidableEq G] in
 /-- **The augmentation `1`-cocycle relation** for `x(σ) = σ − 1 = augElt σ`:
 `augElt (σ τ) = ρ_σ (augElt τ) + augElt σ` in `I_G`, where `ρ` is the
 `splitAugIdeal` action (the restriction of the left-regular `ℤ[G]`-action).  This
@@ -697,6 +698,7 @@ noncomputable def augCocycle :
   ⟨fun σ => CFT.TateNakayama.augElt σ,
     (groupCohomology.mem_cocycles₁_iff _).2 (fun σ τ => augElt_mul σ τ)⟩
 
+omit [Finite G] [DecidableEq G] in
 @[simp] lemma augCocycle_apply (σ : G) :
     (augCocycle (G := G) : G → _) σ = CFT.TateNakayama.augElt σ := rfl
 
@@ -749,6 +751,7 @@ noncomputable def sThree_X₁_iso :
     (sThree (G := G)).X₁ ≅ CFT.TateNakayama.splitAugIdeal (G := G) :=
   ρ_ (CFT.TateNakayama.splitAugIdeal (G := G))
 
+omit [Finite G] [DecidableEq G] in
 /-- **Short-exactness of (S2)** `0 → I_G⊗ℚ/ℤ → ℤ[G]⊗ℚ/ℤ → ℤ⊗ℚ/ℤ → 0`.
 The base sequence `splittingSes1` `0 → I_G → ℤ[G] → ℤ → 0` is a sequence of
 `ℤ`-free modules with `ℤ`-free quotient `X₃ = ℤ`.  Since `ℚ/ℤ` is *not* `ℤ`-free,
@@ -767,8 +770,8 @@ theorem sTwo_shortExact : (sTwo (G := G)).ShortExact := by
   -- `ModuleCat ℤ`; reflecting through the faithful exact forgetful functor
   -- recovers short-exactness at the `Rep` level.  (This is the split-sequence
   -- analogue of `CFT.TateNakayama.shortExact_map_tensorRight_generic`.)
-  haveI : Module.Free ℤ (CFT.TateNakayama.splittingSes1 (G := G)).X₃.V := by
-    show Module.Free ℤ (Rep.trivial ℤ G ℤ).V
+  have : Module.Free ℤ (CFT.TateNakayama.splittingSes1 (G := G)).X₃.V := by
+    change Module.Free ℤ (Rep.trivial ℤ G ℤ).V
     infer_instance
   exact CFT.TateNakayama.shortExact_map_tensorRight_of_projX₃
     (CFT.TateNakayama.splittingSes1_shortExact (G := G))
@@ -794,11 +797,11 @@ instance splitAugIdeal_free :
   -- View it as an additive-group hom `g : I_G.V →+ ℤ[G].V`, avoiding the ℤ-linear map.
   let g : (CFT.TateNakayama.splitAugIdeal (G := G)).V →+
       (Rep.leftRegular ℤ G).V :=
-    AddMonoidHomClass.toAddMonoidHom
+    AddMonoidHom.ofClass
       (kernel.ι (CFT.TateNakayama.splittingAug (G := G))).hom
   have hgi : Function.Injective g := hinj
   -- `g.range` is a ℤ-submodule of the free ℤ-module `ℤ[G].V = (G →₀ ℤ)`; free (PID).
-  haveI hfree : Module.Free ℤ (↑↑g.range : Type _) :=
+  have hfree : Module.Free ℤ (↑↑g.range : Type _) :=
     CFT.Triviality.free_submodule_of_free g.range.toIntSubmodule
   -- `I_G.V ≃+ g.range` since `g` is injective; upgrade to a ℤ-linear equiv.
   let e : (CFT.TateNakayama.splitAugIdeal (G := G)).V ≃+ g.range :=
@@ -831,13 +834,14 @@ private lemma repShortExact_hom_exact {k : Type} [CommRing k] {G : Type} [Group 
   (ShortComplex.ShortExact.moduleCat_exact_iff_function_exact
       (S := S.map (forget₂ (Rep k G) (ModuleCat k)))).1 (hS.map_of_exact _).exact
 
+omit [Finite G] [DecidableEq G] in
 /-- The augmentation `ε = splittingAug` kills `σ − 1`: `single σ 1 − single 1 1`
 lies in `ker ε` (its augmentation is `1 − 1 = 0`). -/
 -- blueprint.tex thm:finrec-explicit (x(σ) = σ − 1 ∈ I_G = ker ε)
 lemma splittingAug_single_sub_single (σ : G) :
     (CFT.TateNakayama.splittingAug (G := G)).hom.toLinearMap
         (MonoidAlgebra.single σ 1 - MonoidAlgebra.single (1 : G) 1) = 0 := by
-  show (CFT.TateNakayama.splittingAug (G := G)).hom
+  change (CFT.TateNakayama.splittingAug (G := G)).hom
       (MonoidAlgebra.single σ 1 - MonoidAlgebra.single (1 : G) 1) = 0
   rw [map_sub, CFT.TateNakayama.splittingAug_hom_apply,
     CFT.TateNakayama.splittingAug_hom_apply, MonoidAlgebra.coeff_single,
@@ -845,6 +849,7 @@ lemma splittingAug_single_sub_single (σ : G) :
     Finsupp.linearCombination_single]
   simp
 
+omit [Finite G] [DecidableEq G] in
 /-- `σ − 1 = single σ 1 − single 1 1` lies in the range of the augmentation-ideal
 inclusion `kernel.ι : I_G ↪ ℤ[G]` (`= splittingSes1.f`), by exactness of
 `splittingSes1` at `ℤ[G]`. -/
@@ -863,6 +868,7 @@ chosen `kernel.ι`-preimage of `σ − 1` (`single_sub_single_mem_range_ι`). -/
 noncomputable def augIdealElt (σ : G) : (CFT.TateNakayama.splitAugIdeal (G := G)).V :=
   (single_sub_single_mem_range_ι σ).choose
 
+omit [Finite G] [DecidableEq G] in
 /-- The defining property of `augIdealElt`: it maps to `σ − 1 = single σ 1 −
 single 1 1` under the augmentation-ideal inclusion `kernel.ι : I_G ↪ ℤ[G]`. -/
 -- blueprint.tex thm:finrec-explicit (x(σ) = σ − 1, ι-image)
@@ -898,10 +904,12 @@ noncomputable def augIdealCocycle :
       map_sub, Representation.ofMulAction_single, smul_eq_mul, mul_one]
     abel⟩
 
+omit [Finite G] [DecidableEq G] in
 /-- On elements, `augIdealCocycle` is `augIdealElt`. -/
 @[simp] lemma augIdealCocycle_apply (σ : G) :
     (augIdealCocycle (G := G) : G → _) σ = augIdealElt σ := rfl
 
+omit [Finite G] [DecidableEq G] in
 /-- **Short-exactness of (S3)** `0 → I_G⊗ℤ → I_G⊗ℚ → I_G⊗ℚ/ℤ → 0`.
 `I_G = splitAugIdeal` is `ℤ`-free (submodule of the finite free `ℤ[G]` over the
 PID `ℤ`, `splitAugIdeal_free`), hence flat, so `I_G ⊗ -` is exact: it sends the
@@ -976,12 +984,14 @@ noncomputable def deltaFive :
   TateCohomology.δ (CFT.TateNakayama.splittingSes2_shortExact C c) 1 ≫
     (CFT.Foundations.tateCohomologyIsoGroupCohomology C 2).hom
 
+omit [DecidableEq G] in
 /-- Unfolding lemma for `δ₃`. -/
 lemma deltaThree_eq :
     deltaThree (G := G) =
       (tateCohomologyFunctor (-1)).map (sTwo_X₃_iso (G := G)).inv ≫
         TateCohomology.δ (sTwo_shortExact (G := G)) (-1) := rfl
 
+omit [DecidableEq G] in
 /-- Unfolding lemma for `δ₄`. -/
 lemma deltaFour_eq :
     deltaFour (G := G) =
@@ -1022,6 +1032,7 @@ noncomputable def deltaFourY (a : ℚ) : (sThree (G := G)).X₂.V :=
     (CFT.TateNakayama.splitAugIdeal (G := G)).hV2 (CFT.Foundations.qSES G).X₂.hV2
     (CFT.TateNakayama.augElt τ) (a : ℚ)
 
+omit [DecidableEq G] in
 /-- **`G`-invariance of `z = Σ_τ (τ − 1) ⊗ ā`** (`thm:finrec-explicit`).
 For `g' ∈ G`, `ρ g' z = z − |G|·(g'−1) ⊗ ā = z`, since `|G|·ā = (|G|·a) mod ℤ = 0`
 using `g·a ∈ ℤ` (`(n : ℚ) = |G|·a`).  Hence `z` is a class in `(I_G ⊗ ℚ/ℤ)ᴳ`.
@@ -1033,9 +1044,9 @@ theorem deltaFourZ_isInvariant (a : ℚ) (n : ℤ) (hn : (n : ℚ) = Fintype.car
   -- Pin the `Rep`-bundled `Module ℤ` (`hV2`) on the two tensor factors as *local*
   -- instances, so instance resolution consistently uses `hV2` (not the competing global
   -- `AddCommGroup.toIntModule`) throughout `map_sum`/`map_nsmul`/tensor lemmas below.
-  letI iM : Module ℤ ↑(CFT.TateNakayama.splitAugIdeal (G := G)) :=
+  let iM : Module ℤ ↑(CFT.TateNakayama.splitAugIdeal (G := G)) :=
     (CFT.TateNakayama.splitAugIdeal (G := G)).hV2
-  letI iN : Module ℤ ↑(CFT.Foundations.QZMod (G := G)) :=
+  let iN : Module ℤ ↑(CFT.Foundations.QZMod (G := G)) :=
     (CFT.Foundations.QZMod (G := G)).hV2
   -- Work with `z = W ⊗ ā` where `W = Σ_τ (τ − 1) ∈ I_G`; this keeps the *reindexing*
   -- computation entirely inside `I_G = splitAugIdeal` (a single `Module ℤ` structure),
@@ -1125,28 +1136,30 @@ pinned-`hV2` tmul pattern of `deltaFourZ`/`deltaFourY` to dodge the `Rep ℤ`
 of the δ₄ family; the cochain depends on `a` only through `n = g·a`.) -/
 -- blueprint.tex thm:finrec-explicit (x = (ρ ↦ (ρ−1) ⊗ (−n)), I_G⊗ℤ lift of ∂¹y)
 noncomputable def deltaFourX (a : ℚ) (n : ℤ) : G → (sThree (G := G)).X₁.V :=
+  have _ := a
   fun ρ => @TensorProduct.tmul ℤ _ _ _ _ _
     (CFT.TateNakayama.splitAugIdeal (G := G)).hV2 (CFT.Foundations.qSES G).X₁.hV2
     (CFT.TateNakayama.augElt ρ) (-n : ℤ)
 
 set_option backward.isDefEq.respectTransparency.types false in
+omit [DecidableEq G] in
 /-- **`hy`: `g ∘ y = z`** (`thm:finrec-explicit`).  The map `g = (S3).g = I_G ◁ (ℚ ↠ ℚ/ℤ)`
 sends the ℚ-lift `y = deltaFourY a = Σ_τ (τ−1) ⊗ a` to `z = deltaFourZ a = Σ_τ (τ−1) ⊗ ā`,
 by tensor-naturality on each summand: `(id ⊗ mkQ)((τ−1) ⊗ a) = (τ−1) ⊗ ā`. -/
 -- blueprint.tex thm:finrec-explicit (hy : g(y) = z)
 theorem deltaFourY_maps_to_deltaFourZ (a : ℚ) :
     (sThree (G := G)).g.hom (deltaFourY a) = deltaFourZ a := by
-  letI iM : Module ℤ ↑(CFT.TateNakayama.splitAugIdeal (G := G)) :=
+  let iM : Module ℤ ↑(CFT.TateNakayama.splitAugIdeal (G := G)) :=
     (CFT.TateNakayama.splitAugIdeal (G := G)).hV2
-  letI iQ : Module ℤ ↑((CFT.Foundations.qSES G).X₂) :=
+  let iQ : Module ℤ ↑((CFT.Foundations.qSES G).X₂) :=
     ((CFT.Foundations.qSES G).X₂).hV2
-  letI iZ : Module ℤ ↑((CFT.Foundations.qSES G).X₁) :=
+  let iZ : Module ℤ ↑((CFT.Foundations.qSES G).X₁) :=
     ((CFT.Foundations.qSES G).X₁).hV2
-  letI iQZ : Module ℤ ↑(CFT.Foundations.QZMod (G := G)) :=
+  let iQZ : Module ℤ ↑(CFT.Foundations.QZMod (G := G)) :=
     (CFT.Foundations.QZMod (G := G)).hV2
   rw [deltaFourY, deltaFourZ, map_sum]
   refine Finset.sum_congr rfl (fun τ _ => ?_)
-  show ((CFT.TateNakayama.splitAugIdeal (G := G)) ◁ (CFT.Foundations.qSES G).g).hom
+  change ((CFT.TateNakayama.splitAugIdeal (G := G)) ◁ (CFT.Foundations.qSES G).g).hom
         (@TensorProduct.tmul ℤ _ _ _ _ _
           (CFT.TateNakayama.splitAugIdeal (G := G)).hV2 (CFT.Foundations.qSES G).X₂.hV2
           (CFT.TateNakayama.augElt τ) (a : ℚ))
@@ -1158,6 +1171,7 @@ theorem deltaFourY_maps_to_deltaFourZ (a : ℚ) :
   rfl
 
 set_option backward.isDefEq.respectTransparency.types false in
+omit [DecidableEq G] in
 /-- **`hx`: `f ∘ x = ∂⁰ y`** (`thm:finrec-explicit`), the coboundary computation in
 `I_G ⊗ ℚ`.  With `y = deltaFourY a = W ⊗ a` (`W = Σ_τ (τ−1)`), `d₀₁ y (ρ) = ρ·y − y`,
 and `ρ·W = W − |G|·(ρ−1)` (the `hWinv` reindexing of `deltaFourZ_isInvariant`), so
@@ -1168,11 +1182,11 @@ and `ρ·W = W − |G|·(ρ−1)` (the `hWinv` reindexing of `deltaFourZ_isInvar
 theorem deltaFourX_coboundary (a : ℚ) (n : ℤ) (hn : (n : ℚ) = Fintype.card G * a) :
     ⇑(sThree (G := G)).f.hom ∘ deltaFourX a n
       = groupCohomology.d₀₁ (sThree (G := G)).X₂ (deltaFourY a) := by
-  letI iM : Module ℤ ↑(CFT.TateNakayama.splitAugIdeal (G := G)) :=
+  let iM : Module ℤ ↑(CFT.TateNakayama.splitAugIdeal (G := G)) :=
     (CFT.TateNakayama.splitAugIdeal (G := G)).hV2
-  letI iQ : Module ℤ ↑((CFT.Foundations.qSES G).X₂) :=
+  let iQ : Module ℤ ↑((CFT.Foundations.qSES G).X₂) :=
     ((CFT.Foundations.qSES G).X₂).hV2
-  letI iZ : Module ℤ ↑((CFT.Foundations.qSES G).X₁) :=
+  let iZ : Module ℤ ↑((CFT.Foundations.qSES G).X₁) :=
     ((CFT.Foundations.qSES G).X₁).hV2
   funext ρ
   set W : (CFT.TateNakayama.splitAugIdeal (G := G)).V :=
@@ -1251,7 +1265,7 @@ theorem deltaFourX_coboundary (a : ℚ) (n : ℤ) (hn : (n : ℚ) = Fintype.card
                 (CFT.TateNakayama.augElt ρ) nV := by
               have hsc : (-((Fintype.card G) • aV) : ↑((CFT.Foundations.qSES G).X₂)) = nV := by
                 have hq : (-((Fintype.card G) • (a : ℚ)) : ℚ) = (-n : ℚ) := by
-                  rw [nsmul_eq_mul]; push_cast at hn ⊢; linarith [hn]
+                  rw [nsmul_eq_mul]; linarith [hn]
                 exact hq
               rw [hsc]
         _ = @TensorProduct.tmul ℤ _ _ _ _ _
@@ -1263,7 +1277,7 @@ theorem deltaFourX_coboundary (a : ℚ) (n : ℤ) (hn : (n : ℚ) = Fintype.card
           (CFT.TateNakayama.splitAugIdeal (G := G)).hV2 (CFT.Foundations.qSES G).X₂.hV2
           (CFT.TateNakayama.augElt ρ) nV := by
     rw [deltaFourX]
-    show ((CFT.TateNakayama.splitAugIdeal (G := G)) ◁ (CFT.Foundations.qSES G).f).hom
+    change ((CFT.TateNakayama.splitAugIdeal (G := G)) ◁ (CFT.Foundations.qSES G).f).hom
           (@TensorProduct.tmul ℤ _ _ _ _ _
             (CFT.TateNakayama.splitAugIdeal (G := G)).hV2 (CFT.Foundations.qSES G).X₁.hV2
             (CFT.TateNakayama.augElt ρ) (-n : ℤ))
@@ -1272,6 +1286,7 @@ theorem deltaFourX_coboundary (a : ℚ) (n : ℤ) (hn : (n : ℚ) = Fintype.card
     rfl
   rw [Function.comp_apply, hlhs, hrhs]
 
+omit [Finite G] [DecidableEq G] in
 /-- **`deltaFourX` transport through the right-unitor** `sThree_X₁_iso : I_G⊗ℤ ≅ I_G`
 (`thm:finrec-explicit`): the reindexed cochain `x = deltaFourX a n` read through the
 right-unitor is `(−n) • x_aug`, i.e. `ρ_.hom((ρ−1) ⊗ (−n)) = (−n) • (ρ−1)`.  This is
@@ -1281,7 +1296,7 @@ the `H1π (I_G)`-class of `(−n) • augCocycle`. -/
 theorem deltaFourX_transport (a : ℚ) (n : ℤ) (ρ : G) :
     (sThree_X₁_iso (G := G)).hom.hom (deltaFourX a n ρ)
       = (-n) • CFT.TateNakayama.augElt ρ := by
-  letI iM : Module ℤ ↑(CFT.TateNakayama.splitAugIdeal (G := G)) :=
+  let iM : Module ℤ ↑(CFT.TateNakayama.splitAugIdeal (G := G)) :=
     (CFT.TateNakayama.splitAugIdeal (G := G)).hV2
   rw [deltaFourX]
   set nZ : ↑((CFT.Foundations.qSES G).X₁) := (-n : ℤ) with hnZ
@@ -1296,6 +1311,7 @@ theorem deltaFourX_transport (a : ℚ) (n : ℤ) (ρ : G) :
   -- agree: `int_smul_eq_zsmul` (uniqueness of `Module ℤ` structures).
   exact int_smul_eq_zsmul _ (-n) (CFT.TateNakayama.augElt ρ)
 
+omit [DecidableEq G] in
 /-- **δ₄ cochain formula** `\label{thm:finrec-explicit}` (blueprint.tex §sec:finrec):
 `δ₄([z]) = [−g·a·x]` in `Ĥ¹(G, I_G)`, where the right-hand side is the class of
 the `1`-cocycle `ρ ↦ −g·a·(ρ − 1) = (−n) • augCocycle` (`(n : ℚ) = g·a`), viewed
@@ -1334,7 +1350,8 @@ theorem deltaFour_columnSum (a : ℚ) (n : ℤ) (hn : (n : ℚ) = Fintype.card G
             ((groupCohomology.H0Iso (sThree (G := G)).X₃).inv.hom
               ⟨deltaFourZ a, fun g' => deltaFourZ_isInvariant a n hn g'⟩)) := rfl
   rw [← hsrc, hδ] at happ
-  -- `happ : (isoGC (sThree.X₁) 1).hom (tateδ 0 (deltaFourSource)) = H1π (sThree.X₁) ⟨deltaFourX,_⟩`.
+  -- `happ : (isoGC (sThree.X₁) 1).hom (tateδ 0 (deltaFourSource))
+  --   = H1π (sThree.X₁) ⟨deltaFourX,_⟩`.
   -- **Group-cohomology functoriality** sending `[deltaFourX]` to `[(-n)•augCocycle]` along `φ`.
   have hfun : ((groupCohomology.functor ℤ G 1).map (sThree_X₁_iso (G := G)).hom).hom
         ((groupCohomology.H1π (sThree (G := G)).X₁)
@@ -1441,6 +1458,7 @@ noncomputable def deltaThreeZ (a : ℚ) : (sTwo (G := G)).X₁.V :=
     (CFT.TateNakayama.augElt τ)
     (Submodule.Quotient.mk a : (CFT.Foundations.QZMod (G := G)).V)
 
+omit [DecidableEq G] in
 /-- **`G`-invariance of `Σ_τ (τ − 1) ⊗ ā`** (`thm:finrec-explicit`): identical to
 `deltaFourZ_isInvariant` since `(S2).X₁ = (S3).X₃ = I_G ⊗ ℚ/ℤ` as `Rep ℤ G`.  Uses
 `|G|·ā = 0` (`(n : ℚ) = |G|·a`), so `Σ_τ (τ − 1) ⊗ ā ∈ (I_G ⊗ ℚ/ℤ)ᴳ`. -/
@@ -1507,6 +1525,7 @@ noncomputable def deltaThreeLift (a : ℚ) : (sTwo (G := G)).X₂.V :=
     (MonoidAlgebra.single (1 : G) (1 : ℤ))
     (Submodule.Quotient.mk a : (CFT.Foundations.QZMod (G := G)).V)
 
+omit [Finite G] [DecidableEq G] in
 /-- **`(S2).g` sends the lift `1 ⊗ ā` to `1 ⊗ ā ∈ ℤ ⊗ ℚ/ℤ`.**  Since
 `(S2).g = ε ▷ ℚ/ℤ` (whiskering the augmentation `ε : ℤ[G] → ℤ`) and
 `ε(single 1 1) = 1`, we get `(ε ▷ ℚ/ℤ)(single 1 1 ⊗ ā) = 1 ⊗ ā`. -/
@@ -1516,15 +1535,17 @@ theorem sTwo_g_deltaThreeLift (a : ℚ) :
       = @TensorProduct.tmul ℤ _ _ _ _ _
           (Rep.trivial ℤ G ℤ).hV2 (CFT.Foundations.QZMod (G := G)).hV2
           (1 : ℤ) (Submodule.Quotient.mk a : (CFT.Foundations.QZMod (G := G)).V) := by
-  show ((CFT.TateNakayama.splittingAug (G := G)) ▷ (CFT.Foundations.QZMod (G := G))).hom
+  change ((CFT.TateNakayama.splittingAug (G := G)) ▷ (CFT.Foundations.QZMod (G := G))).hom
         (deltaThreeLift a) = _
   rw [deltaThreeLift, Rep.hom_whiskerRight, Representation.IntertwiningMap.rTensor_apply]
   congr 1
-  show (CFT.TateNakayama.splittingAug (G := G)).hom (MonoidAlgebra.single (1 : G) (1 : ℤ)) = (1 : ℤ)
+  change (CFT.TateNakayama.splittingAug (G := G)).hom (MonoidAlgebra.single (1 : G) (1 : ℤ))
+    = (1 : ℤ)
   rw [CFT.TateNakayama.splittingAug_hom_apply, MonoidAlgebra.coeff_single,
     Finsupp.linearCombination_single, smul_eq_mul, mul_one]
 
 set_option backward.isDefEq.respectTransparency.types false in
+omit [DecidableEq G] in
 /-- **`(S2).f` sends `Σ_τ (τ − 1) ⊗ ā` to `N_G (1 ⊗ ā)`.**  This is the core of
 the negative-seam recipe for `δ₃` (`thm:finrec-explicit`).  On the left,
 `(S2).f = (I_G ↪ ℤ[G]) ▷ ℚ/ℤ` maps `augElt τ ⊗ ā = (τ − 1) ⊗ ā` to
@@ -1536,10 +1557,10 @@ right, `N_G (1 ⊗ ā) = Σ_σ σ·(single 1 1) ⊗ ā = Σ_σ single σ 1 ⊗ �
 theorem sTwo_f_deltaThreeZ (a : ℚ) (n : ℤ) (hn : (n : ℚ) = Fintype.card G * a) :
     (sTwo (G := G)).f.hom (deltaThreeZ a)
       = (sTwo (G := G)).X₂.ρ.norm (deltaThreeLift a) := by
-  letI iL : Module ℤ ↑(Rep.leftRegular ℤ G) := (Rep.leftRegular ℤ G).hV2
-  letI iI : Module ℤ ↑(CFT.TateNakayama.splitAugIdeal (G := G)) :=
+  let iL : Module ℤ ↑(Rep.leftRegular ℤ G) := (Rep.leftRegular ℤ G).hV2
+  let iI : Module ℤ ↑(CFT.TateNakayama.splitAugIdeal (G := G)) :=
     (CFT.TateNakayama.splitAugIdeal (G := G)).hV2
-  letI iQZ : Module ℤ ↑(CFT.Foundations.QZMod (G := G)) :=
+  let iQZ : Module ℤ ↑(CFT.Foundations.QZMod (G := G)) :=
     (CFT.Foundations.QZMod (G := G)).hV2
   set abar : (CFT.Foundations.QZMod (G := G)).V :=
     (Submodule.Quotient.mk a : (CFT.Foundations.QZMod (G := G)).V) with habar
@@ -1558,7 +1579,7 @@ theorem sTwo_f_deltaThreeZ (a : ℚ) (n : ℤ) (hn : (n : ℚ) = Fintype.card G 
           (MonoidAlgebra.single τ (1 : ℤ) - MonoidAlgebra.single (1 : G) (1 : ℤ)) abar := by
     rw [deltaThreeZ, map_sum]
     refine Finset.sum_congr rfl (fun τ _ => ?_)
-    show ((kernel.ι (CFT.TateNakayama.splittingAug (G := G)))
+    change ((kernel.ι (CFT.TateNakayama.splittingAug (G := G)))
             ▷ (CFT.Foundations.QZMod (G := G))).hom
           (@TensorProduct.tmul ℤ _ _ _ _ _
             (CFT.TateNakayama.splitAugIdeal (G := G)).hV2 (CFT.Foundations.QZMod (G := G)).hV2
@@ -1573,12 +1594,12 @@ theorem sTwo_f_deltaThreeZ (a : ℚ) (n : ℤ) (hn : (n : ℚ) = Fintype.card G 
           (MonoidAlgebra.single σ (1 : ℤ)) abar := by
     simp only [Representation.norm, LinearMap.coe_sum, Finset.sum_apply]
     refine Finset.sum_congr rfl (fun σ _ => ?_)
-    show (sTwo (G := G)).X₂.ρ σ (deltaThreeLift a)
+    change (sTwo (G := G)).X₂.ρ σ (deltaThreeLift a)
         = @TensorProduct.tmul ℤ _ _ _ _ _
             (Rep.leftRegular ℤ G).hV2 (CFT.Foundations.QZMod (G := G)).hV2
             (MonoidAlgebra.single σ (1 : ℤ)) abar
     -- `ℚ/ℤ` factor is trivial, so `ρ σ (x ⊗ ā) = (leftRegular.ρ σ x) ⊗ ā` definitionally.
-    show @TensorProduct.tmul ℤ _ _ _ _ _
+    change @TensorProduct.tmul ℤ _ _ _ _ _
           (Rep.leftRegular ℤ G).hV2 (CFT.Foundations.QZMod (G := G)).hV2
           ((Rep.leftRegular ℤ G).ρ σ (MonoidAlgebra.single (1 : G) (1 : ℤ))) abar
         = _
@@ -1602,7 +1623,8 @@ theorem sTwo_f_deltaThreeZ (a : ℚ) (n : ℤ) (hn : (n : ℚ) = Fintype.card G 
           (MonoidAlgebra.single (1 : G) (1 : ℤ)) abar) := rfl
     _ = (@TensorProduct.mk ℤ _ _ _ _ _
           (Rep.leftRegular ℤ G).hV2 (CFT.Foundations.QZMod (G := G)).hV2
-          (MonoidAlgebra.single (1 : G) (1 : ℤ))) ((Fintype.card G) • abar) := (map_nsmul _ _ _).symm
+          (MonoidAlgebra.single (1 : G) (1 : ℤ))) ((Fintype.card G) • abar) :=
+        (map_nsmul _ _ _).symm
     _ = (@TensorProduct.mk ℤ _ _ _ _ _
           (Rep.leftRegular ℤ G).hV2 (CFT.Foundations.QZMod (G := G)).hV2
           (MonoidAlgebra.single (1 : G) (1 : ℤ))) 0 := by rw [hcard]
@@ -1624,9 +1646,9 @@ noncomputable def deltaThreeKer (a : ℚ) (n : ℤ) (hn : (n : ℚ) = Fintype.ca
   ⟨((Rep.coinvariantsMk ℤ G).app (sTwo (G := G)).X₃).hom
       ((sTwo (G := G)).g.hom (deltaThreeLift a)),
     normCoinvariants_mk_eq_zero_of_sum_rho _ _ <| by
-      letI iX1 : Module ℤ ↑(sTwo (G := G)).X₁ := (sTwo (G := G)).X₁.hV2
-      letI iX2 : Module ℤ ↑(sTwo (G := G)).X₂ := (sTwo (G := G)).X₂.hV2
-      letI iX3 : Module ℤ ↑(sTwo (G := G)).X₃ := (sTwo (G := G)).X₃.hV2
+      let iX1 : Module ℤ ↑(sTwo (G := G)).X₁ := (sTwo (G := G)).X₁.hV2
+      let iX2 : Module ℤ ↑(sTwo (G := G)).X₂ := (sTwo (G := G)).X₂.hV2
+      let iX3 : Module ℤ ↑(sTwo (G := G)).X₃ := (sTwo (G := G)).X₃.hV2
       -- `Σ_σ ρσ (g b) = g (Σ_σ ρσ b) = g (N_G b) = g (f(Σ(τ−1)⊗ā)) = 0` (since `g ∘ f = 0`).
       have hcomm : ∀ σ : G,
           (sTwo (G := G)).X₃.ρ σ ((sTwo (G := G)).g.hom (deltaThreeLift a))
@@ -1684,7 +1706,7 @@ theorem deltaFive_augIdealCocycle :
       (Rep.mono_iff_injective (kernel.ι (CFT.TateNakayama.splittingAug (G := G)))).1
         inferInstance
     apply hinj
-    letI : Module ℤ (↑(CFT.TateNakayama.splitAugIdeal (G := G)) : Type) :=
+    let : Module ℤ (↑(CFT.TateNakayama.splitAugIdeal (G := G)) : Type) :=
       (CFT.TateNakayama.splitAugIdeal (G := G)).hV2
     have hmor := CFT.TateNakayama.splittingφToAug_comp_ι C c
     have hval := congr(Rep.Hom.hom $hmor (CFT.TateNakayama.bElt C c σ))
@@ -1701,10 +1723,10 @@ theorem deltaFive_augIdealCocycle :
       = d₁₂ (CFT.TateNakayama.splittingSes2 C c).X₂ y := by
     funext p
     obtain ⟨σ, τ⟩ := p
-    show (CFT.TateNakayama.splittingIncl C c).hom (c.1 (σ, τ))
+    change (CFT.TateNakayama.splittingIncl C c).hom (c.1 (σ, τ))
         = d₁₂ (CFT.TateNakayama.splittingSes2 C c).X₂ y (σ, τ)
     rw [CFT.TateNakayama.splittingIncl_hom_apply, d₁₂_hom_apply]
-    show ((c.1 (σ, τ), 0) : CFT.TateNakayama.SplittingCarrier C)
+    change ((c.1 (σ, τ), 0) : CFT.TateNakayama.SplittingCarrier C)
         = CFT.TateNakayama.splittingRhoMap C c σ (CFT.TateNakayama.bElt C c τ)
           - CFT.TateNakayama.bElt C c (σ * τ) + CFT.TateNakayama.bElt C c σ
     rw [CFT.TateNakayama.splittingRhoMap_bElt]
@@ -1791,7 +1813,7 @@ theorem bottomSquare :
     (-1) 2
   simp only [deltaTwo, deltaFive, nakayamaCup, augCup, trivPairing, ← Category.assoc] at key ⊢
   refine congrArg (· ≫ (CFT.Foundations.tateCohomologyIsoGroupCohomology C 2).hom) ?_
-  simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc]
+  simp only [Category.assoc]
   exact key
 
 /-! ## The middle square of the diagram chase (`finrec-3-2-3`)
@@ -1818,6 +1840,7 @@ right-unitor iso `sThree_X₁_iso` (the difference between `tateδ sThree 0` and
 sign `−1` is exactly the `(-1)^{|-1|}` produced here. -/
 
 set_option backward.isDefEq.respectTransparency.types false in
+omit [DecidableEq G] in
 /-- **Middle square** of the diagram chase (`finrec-3-2-3`, clause `cup:tate`(iv)
 at `p = -1`).  With the first cup factor fixed in Tate degree `-1` and the second
 moved by the Bockstein `tateδ (qSES G) 1` of the divisibility sequence, the cup
@@ -1871,6 +1894,7 @@ On the right the value `σ̄ ∪ χ ∈ Ĥ⁻¹(G, ℤ⊗ℚ/ℤ)` is `δ₃`'s 
 left-unitor transport `ℤ⊗ℚ/ℤ ≅ ℚ/ℤ` (`sTwo_X₃_iso`) that `deltaThree` folds in;
 the evaluation `χ(σ)` of the small diagram is this cup after that transport. -/
 
+omit [DecidableEq G] in
 /-- **Top square** (`eq:finrec-top-square`, blueprint.tex §sec:finrec):
 `δ₁(σ̄) ∪ χ = (tateδ (S2)) (σ̄ ∪ χ)` in `Ĥ⁰(G, I_G⊗ℚ/ℤ)`.  The first-factor
 `δ`-compatibility `cup:tate`(iii) (no graded sign) for the pair of sequences
@@ -1935,7 +1959,7 @@ theorem topSquareCupContraction_coinvMk_eq (σ : G)
   have hsb : ∀ τ : G, (sigmaBarCocycle σ : (Fin 2 → G) → ℤ) ![1, τ]
       = if τ = σ⁻¹ then (1 : ℤ) else 0 := by
     intro τ
-    show (if ((![1, τ] : Fin 2 → G) 0)⁻¹ * (![1, τ] : Fin 2 → G) 1 = σ⁻¹
+    change (if ((![1, τ] : Fin 2 → G) 0)⁻¹ * (![1, τ] : Fin 2 → G) 1 = σ⁻¹
           then (1 : ℤ) else 0) = if τ = σ⁻¹ then (1 : ℤ) else 0
     simp
   -- **Step 1.** The left-unitor transport of the contraction element is `y(σ)`.
@@ -1946,15 +1970,15 @@ theorem topSquareCupContraction_coinvMk_eq (σ : G)
         ((sTwo (G := G)).X₃) (𝟙 _) (sigmaBarCocycle σ) y)
       = y (fun _ => σ) := by
     rw [CFT.Cup.tateNegTwoQ1CupElement_eq_sum, map_sum, Finset.sum_eq_single σ⁻¹]
-    · rw [hsb, if_pos rfl, inv_inv]
+    · rw [hsb, ite_eq_left rfl, inv_inv]
       -- `(𝟙 _).hom` is the identity and `sTwo_X₃_iso = λ_ QZMod` reads `1 ⊗ z ↦ 1 • z`.
-      show (Representation.TensorProduct.lid ℤ (CFT.Foundations.QZMod (G := G)).ρ)
+      change (Representation.TensorProduct.lid ℤ (CFT.Foundations.QZMod (G := G)).ρ)
           ((1 : ℤ) ⊗ₜ[ℤ] (CFT.Foundations.QZMod (G := G)).ρ σ⁻¹ (y (fun _ => σ)))
           = y (fun _ => σ)
       rw [Representation.TensorProduct.lid_apply, Rep.trivial_ρ_apply, one_smul]
     · intro b _ hb
-      rw [hsb, if_neg hb]
-      show (Representation.TensorProduct.lid ℤ (CFT.Foundations.QZMod (G := G)).ρ)
+      rw [hsb, ite_eq_right hb]
+      change (Representation.TensorProduct.lid ℤ (CFT.Foundations.QZMod (G := G)).ρ)
           ((0 : ℤ) ⊗ₜ[ℤ] (CFT.Foundations.QZMod (G := G)).ρ b (y (fun _ => b⁻¹)))
           = 0
       rw [Representation.TensorProduct.lid_apply, zero_smul]
@@ -1988,8 +2012,7 @@ theorem topSquareCupContraction_coinvMk_eq (σ : G)
           (f : G → (CFT.Foundations.QZMod (G := G))) = y := by
       have hkey := congrArg (fun m : _ ⟶ _ => ModuleCat.Hom.hom m f)
         (groupCohomology.isoCocycles₁_inv_comp_iCocycles (CFT.Foundations.QZMod (G := G)))
-      simp only [ModuleCat.hom_comp, LinearMap.comp_apply,
-        ShortComplex.moduleCatLeftHomologyData_i_hom, Submodule.subtype_apply] at hkey
+      simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hkey
       rw [hf, ModuleCat.inv_hom_apply, groupCohomology.iCocycles_mk] at hkey
       exact hkey.symm
     have hival : (f : G → (CFT.Foundations.QZMod (G := G)))
@@ -1999,7 +2022,7 @@ theorem topSquareCupContraction_coinvMk_eq (σ : G)
         (CFT.Foundations.QZMod (G := G))) (f : G → (CFT.Foundations.QZMod (G := G)))).symm
     have hfσ : (f : G → (CFT.Foundations.QZMod (G := G))) σ = y (fun _ => σ) := by
       rw [hival]
-      show (LinearEquiv.funCongrLeft ℤ (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)})
+      change (LinearEquiv.funCongrLeft ℤ (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)})
             (Equiv.funUnique (Fin 1) G)).symm y σ = y (fun _ => σ)
       rw [LinearEquiv.funCongrLeft_symm, LinearEquiv.funCongrLeft_apply,
         LinearMap.funLeft_apply]
@@ -2091,6 +2114,7 @@ theorem topSquareCupContraction_eq_coinvClass (σ : G)
   exact topSquareCupContraction_coinvMk_eq σ χ y hy hyχ
 
 open CFT.Foundations in
+omit [DecidableEq G] in
 /-- **The low-degree Tate cup is evaluation** (`thm:finrec-explicit`,
 blueprint.tex §sec:finrec — the deep cup=evaluation leaf under the top square).
 The abstract Tate cup class
@@ -2141,8 +2165,8 @@ theorem topSquareCup_eq_coinvClass
         (CFT.Foundations.tateCohomologyIsoGroupCohomology
             (CFT.Foundations.QZMod (G := G)) 1).inv.hom χ
           = CFT.Cup.tateCocycleClass (CFT.Foundations.QZMod (G := G)) 1 y hy := by
-    haveI : Epi (groupCohomology.π (CFT.Foundations.QZMod (G := G)) 1) := by
-      show Epi ((groupCohomology.inhomogeneousCochains
+    have : Epi (groupCohomology.π (CFT.Foundations.QZMod (G := G)) 1) := by
+      change Epi ((groupCohomology.inhomogeneousCochains
         (CFT.Foundations.QZMod (G := G))).homologyπ 1)
       infer_instance
     obtain ⟨c, hc⟩ := (ModuleCat.epi_iff_surjective
@@ -2199,6 +2223,7 @@ theorem topSquareCup_eq_coinvClass
   exact hcup
 
 open CFT.Foundations in
+omit [DecidableEq G] in
 /-- **Top-square output = `deltaThreeSource`** (`thm:finrec-explicit`,
 blueprint.tex §sec:finrec).  The concrete link between the ABSTRACT top square
 (`deltaOne_cup_eq_delta_cup`, whose `δ₃`-argument is the abstract cup class
@@ -2275,7 +2300,7 @@ theorem topSquareOutput_eq_deltaThreeSource
       (Subtype.ext hval)
   · -- `charEval χ σ = m mod #G`
     rw [charEval, AddEquiv.symm_apply_eq, Subtype.ext_iff]
-    show (hOneQModZIsoHom (G := G)).hom.hom χ σ
+    change (hOneQModZIsoHom (G := G)).hom.hom χ σ
         = ((zmodQZTorsionEquiv (G := G)) (m : ZMod (Nat.card G))).val
     rw [show ((zmodQZTorsionEquiv (G := G)) (m : ZMod (Nat.card G))).val
           = zmodQZ (G := G) (m : ZMod (Nat.card G)) from rfl,
@@ -2349,6 +2374,7 @@ lemma negSeamBottomMap_eq_of_data {k : Type} [CommRing k] {H : Type} [Group H] [
   exact hlin
 
 open CFT.Foundations in
+omit [DecidableEq G] in
 /-- **Negative-seam bottom map on `[ā]` for (S2)** (`thm:finrec-explicit`).  The
 concrete recipe `negSeamBottom (sTwo_shortExact)` sends the source class
 `[ā] = deltaThreeKer` to the class of `Σ_τ (τ − 1) ⊗ ā = deltaThreeZ a` in
@@ -2367,6 +2393,7 @@ theorem negSeamBottom_sTwo_apply (a : ℚ) (n : ℤ) (hn : (n : ℚ) = Fintype.c
     rfl (sTwo_f_deltaThreeZ a n hn)
 
 open CFT.Foundations in
+omit [DecidableEq G] in
 /-- **`tateNegSeamBottom (sTwo_shortExact)` on the transported source class `[ā]`**
 (`thm:finrec-explicit`, deliverable of `finrec-3-2-1-3-4-1`).  The concrete
 negative-seam bottom map on the abstract kernel `kernel (tateH0Norm (S2).X₃)`,
@@ -2391,6 +2418,7 @@ theorem tateNegSeamBottom_sTwo_apply (a : ℚ) (n : ℤ) (hn : (n : ℚ) = Finty
   exact negSeamBottom_sTwo_apply a n hn
 
 open CFT.Foundations in
+omit [DecidableEq G] in
 /-- **δ₃ cochain formula** (`\label{thm:finrec-explicit}`, blueprint.tex
 §sec:finrec).  The connecting map `δ₃ = deltaThree` of (S2)
 `0 → I_G⊗ℚ/ℤ → ℤ[G]⊗ℚ/ℤ → ℚ/ℤ → 0` (Tate degree `-1`) carries the class of
@@ -2513,6 +2541,7 @@ theorem deltaThree_columnSum (a : ℚ) (n : ℤ) (hn : (n : ℚ) = Fintype.card 
   -- `deltaThree.hom src` is definitionally `tateδ.hom w` (deltaThree = functor.map φ ≫ tateδ).
   exact hfin
 
+omit [Finite G] [DecidableEq G] in
 /-- **`augCocycle = augIdealCocycle`** (blueprint.tex thm:finrec-explicit).  Both
 are the augmentation `1`-cocycle `σ ↦ σ − 1 ∈ Z¹(G, I_G)`; they differ only in
 which `Classical.choose` preimage of `single σ 1 − single 1 1` names `σ − 1`, and
@@ -2521,7 +2550,7 @@ lemma augCocycle_eq_augIdealCocycle :
     augCocycle (G := G) = augIdealCocycle (G := G) := by
   apply Subtype.ext
   funext σ
-  show CFT.TateNakayama.augElt σ = augIdealElt σ
+  change CFT.TateNakayama.augElt σ = augIdealElt σ
   have hinj : Function.Injective
       ⇑(kernel.ι (CFT.TateNakayama.splittingAug (G := G))).hom :=
     (Rep.mono_iff_injective (kernel.ι (CFT.TateNakayama.splittingAug (G := G)))).1
@@ -2579,6 +2608,7 @@ theorem rightColumn_inv_eq (hC : CFT.TateNakayama.IsClassModule C)
 
 open CFT.Foundations in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [DecidableEq G] in
 /-- **Bockstein reconciliation** (step 6 of `augCup_eq`, blueprint.tex §sec:finrec).
 `deltaIso χ` is, on representatives, the Tate connecting map `tateδ (qSES) 1` of the
 divisibility sequence `0 → ℤ → ℚ → ℚ/ℤ → 0` applied to the Tate transport
@@ -2618,6 +2648,7 @@ theorem deltaIso_hom_eq_tateδ_qSES
 
 open CFT.Foundations in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [DecidableEq G] in
 /-- **`augCup` = middle-square cup composed with the `sThree_X₁_iso` transport**
 (step 7 of `augCup_eq`, blueprint.tex §sec:finrec).  The Tate cup `augCup` uses the
 right-unitor pairing `ρ_ : I_G ⊗ ℤ → I_G` in the target slot with `Zrep` in the
@@ -2664,6 +2695,7 @@ theorem augCup_hom_eq_middle_cup
   exact hfun'
 
 open CFT.Foundations in
+omit [DecidableEq G] in
 /-- **Second-column (middle + top) chase output** (`thm:finrec-explicit`,
 blueprint.tex §sec:finrec).  This packages the `middle square`
 (`alpha_cup_delta_middle`, the single graded sign) and the `top square`
@@ -2757,7 +2789,7 @@ theorem nu_pairing_identity (hC : CFT.TateNakayama.IsClassModule C)
   have hbs := congrArg (fun m => m.hom
       ((deltaOne (G := G)).hom ((recipAbelianizationIso (G := G)).inv.hom σ) ⊗ₜ[ℤ]
         (deltaIso (G := G)).hom.hom χ)) (bottomSquare C c)
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.comp_apply,
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, 
     ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply] at hbs
   -- `hbs : isoGC.hom (nakayamaCup (δ₂(α) ⊗ δχ)) = δ₅(augCup(α ⊗ δχ))`; unfold `ν = δ₂∘δ₁`.
   have hnu : (nu C c).hom σ
@@ -2853,7 +2885,7 @@ theorem tateNakayama_pairing_left_injective (hC : CFT.TateNakayama.IsClassModule
         = (tnZeroDual C c hC hγ).hom.hom ((tateZeroEvalIso C).inv.hom x) := by
       simp only [hF, Iso.trans_hom, Iso.symm_hom, ModuleCat.hom_comp, LinearMap.comp_apply]
     rw [hcomp, tnZeroDual_tateZeroEvalIso_symm_apply]
-  show (F.hom.hom a) β = (F.hom.hom b) β
+  change (F.hom.hom a) β = (F.hom.hom b) β
   rw [hval, hval, hβ]
 
 /-- **`ν = ρ`** (blueprint.tex §sec:finrec, `thm:finrec-explicit`).  The

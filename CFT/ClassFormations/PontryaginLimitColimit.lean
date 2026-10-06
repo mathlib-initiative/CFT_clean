@@ -95,6 +95,9 @@ the inflation colimit (indexed by `(OpenNormalSubgroup G)ᵒᵖ`) and the dual r
 `OpenNormalSubgroup G`) and the dual runs on `(OpenNormalSubgroup G)ᵒᵖ`.  Its
 filtered colimit is the Pontryagin dual of `tateProfinite A j`. -/
 -- blueprint.tex cf:nakayama-tate-profinite (dual-of-limit reconciliation, j ≤ 0)
+-- PORT (PORT_STANDARD rule 2): `@[implicit_reducible]` — transparent wrapper,
+-- `Functor.mk` of `AddCommGrpCat.of`/`PontryaginDual.map` of known maps.
+@[implicit_reducible]
 noncomputable def layerPontryaginDualFunctor (j : ℤ) (hj : j ≤ 0) :
     (OpenNormalSubgroup G)ᵒᵖ ⥤ AddCommGrpCat.{0} where
   obj X := AddCommGrpCat.of
@@ -155,6 +158,9 @@ layer `Multiplicative ↥(Ĥʲ(G/U, Aᵁ))`.  Continuity is
 and continuity is automatic; here the source is the *compact* limit, so genuine
 continuity of the projection is needed. -/
 -- blueprint.tex cf:nakayama-tate-profinite (dual-of-limit reconciliation, j ≤ 0)
+-- PORT (PORT_STANDARD rule 2): `@[implicit_reducible]` — transparent wrapper,
+-- a `ContinuousMonoidHom` literal of a known map.
+@[implicit_reducible]
 noncomputable def tateProfiniteπMulCont (j : ℤ) (hj : j ≤ 0) (U : OpenNormalSubgroup G) :
     letI : TopologicalSpace ↥(tateProfinite A j) := aSideTopology A j
     ContinuousMonoidHom (Multiplicative ↥(tateProfinite A j))
@@ -177,6 +183,9 @@ omit [TotallyDisconnectedSpace G] in
 `finiteLayerPontryaginDualLeg` (`PontryaginColimitLimit.lean`), going
 `layer^∨ → limit^∨` (deflation-limit regime) rather than `colimit^∨ → layer^∨`. -/
 -- blueprint.tex cf:nakayama-tate-profinite (dual-of-limit reconciliation, j ≤ 0)
+-- PORT (PORT_STANDARD rule 2): `@[implicit_reducible]` — transparent wrapper,
+-- `PontryaginDual.map` of a known map.
+@[implicit_reducible]
 noncomputable def tateProfiniteLayerPontryaginDualLeg (j : ℤ) (hj : j ≤ 0)
     (U : OpenNormalSubgroup G) :
     letI : TopologicalSpace ↥(tateProfinite A j) := aSideTopology A j
@@ -193,6 +202,9 @@ Cocone naturality is the dual of the limit-cone identity
 `tateProfiniteπ_comp_transition` (transpose of the `colimit.w` step in
 `finiteLayerPontryaginDualComparison`). -/
 -- blueprint.tex cf:nakayama-tate-profinite (dual-of-limit reconciliation, j ≤ 0)
+-- PORT (PORT_STANDARD rule 2): `@[implicit_reducible]` — transparent wrapper,
+-- `Cocone.mk` of known legs.
+@[implicit_reducible]
 noncomputable def tateProfiniteLayerPontryaginDualCocone (j : ℤ) (hj : j ≤ 0) :
     letI : TopologicalSpace ↥(tateProfinite A j) := aSideTopology A j
     Cocone (layerPontryaginDualFunctor A j hj) :=
@@ -236,6 +248,9 @@ This is the transpose of `finiteLayerPontryaginDualComparison`: there the compac
 group is the *target* and the map is a `ProfiniteGrp` limit cone; here the compact
 group is the *source* of the characters and the map is a colimit descent. -/
 -- blueprint.tex cf:nakayama-tate-profinite (dual-of-limit reconciliation, j ≤ 0)
+-- PORT (PORT_STANDARD rule 2): `@[implicit_reducible]` — transparent wrapper,
+-- `colimit.desc` of a known cocone.
+@[implicit_reducible]
 noncomputable def tateProfiniteLayerPontryaginDualComparison (j : ℤ) (hj : j ≤ 0) :
     letI : TopologicalSpace ↥(tateProfinite A j) := aSideTopology A j
     colimit (layerPontryaginDualFunctor A j hj) ⟶

@@ -332,7 +332,7 @@ lemma invTop_classModuleIso_eq
         (((tateCohomologyFunctor (R := ℤ) (G := Γ) 2).map φ.hom).hom z)
       = invTop C₁ c₁ hC₁ hγ₁ z := by
   have hz : z ∈ AddSubgroup.zmultiples (tateClassOfCocycle C₁ c₁) := by
-    rw [hγ₁]; exact AddSubgroup.mem_top z
+    rw [(isFundamentalClass_iff _ _).1 hγ₁]; exact AddSubgroup.mem_top z
   obtain ⟨m, rfl⟩ := AddSubgroup.mem_zmultiples_iff.mp hz
   rw [map_zsmul, hcompat, map_zsmul (invTop C₂ c₂ hC₂ hγ₂),
     map_zsmul (invTop C₁ c₁ hC₁ hγ₁), invTop_tateClass, invTop_tateClass]
@@ -464,18 +464,8 @@ theorem nakayamaTatePontryaginEquiv_classModuleIso_naturality
   classical
   have : Finite ↥(tateCohomology A (2 - i)) :=
     (tn_nakayama_tate_finite C₁ c₁ hC₁ hγ₁ A i).2
-  rw [show nakayamaTatePontryaginEquiv C₂ c₂ hC₂ hγ₂ A i
-        (Multiplicative.ofAdd
-          ((classModuleTateHomMap φ A i).hom (Multiplicative.toAdd x)))
-      = characterModulePontryaginDualEquiv _
-          (Multiplicative.ofAdd
-            ((nakayamaTateDualIso C₂ c₂ hC₂ hγ₂ A i).toLinearEquiv.toAddEquiv
-              ((classModuleTateHomMap φ A i).hom (Multiplicative.toAdd x)))) from rfl,
-    show nakayamaTatePontryaginEquiv C₁ c₁ hC₁ hγ₁ A i x
-      = characterModulePontryaginDualEquiv _
-          (Multiplicative.ofAdd
-            ((nakayamaTateDualIso C₁ c₁ hC₁ hγ₁ A i).toLinearEquiv.toAddEquiv
-              (Multiplicative.toAdd x))) from rfl]
+  rw [nakayamaTatePontryaginEquiv_apply_eq_characterModule,
+    nakayamaTatePontryaginEquiv_apply_eq_characterModule]
   exact congrArg (characterModulePontryaginDualEquiv _)
     (congrArg Multiplicative.ofAdd
       (nakayamaTateDualIso_classModuleIso_naturality φ c₁ c₂ hC₁ hγ₁ hC₂ hγ₂
@@ -561,7 +551,7 @@ lemma invTop_classModuleMor_eq
         (((tateCohomologyFunctor (R := ℤ) (G := Γ) 2).map φ).hom z)
       = n • invTop C₁ c₁ hC₁ hγ₁ z := by
   have hz : z ∈ AddSubgroup.zmultiples (tateClassOfCocycle C₁ c₁) := by
-    rw [hγ₁]; exact AddSubgroup.mem_top z
+    rw [(isFundamentalClass_iff _ _).1 hγ₁]; exact AddSubgroup.mem_top z
   obtain ⟨m, rfl⟩ := AddSubgroup.mem_zmultiples_iff.mp hz
   rw [map_zsmul, hgamma, map_zsmul (invTop C₂ c₂ hC₂ hγ₂),
     map_nsmul (invTop C₂ c₂ hC₂ hγ₂), invTop_tateClass,
@@ -676,18 +666,8 @@ theorem nakayamaTatePontryaginEquiv_classModuleMor_naturality
   classical
   have : Finite ↥(tateCohomology A (2 - i)) :=
     (tn_nakayama_tate_finite C₁ c₁ hC₁ hγ₁ A i).2
-  rw [show nakayamaTatePontryaginEquiv C₂ c₂ hC₂ hγ₂ A i
-        (Multiplicative.ofAdd
-          ((classModuleTateHomMapMor φ A i).hom (Multiplicative.toAdd x)))
-      = characterModulePontryaginDualEquiv _
-          (Multiplicative.ofAdd
-            ((nakayamaTateDualIso C₂ c₂ hC₂ hγ₂ A i).toLinearEquiv.toAddEquiv
-              ((classModuleTateHomMapMor φ A i).hom (Multiplicative.toAdd x)))) from rfl,
-    show nakayamaTatePontryaginEquiv C₁ c₁ hC₁ hγ₁ A i x
-      = characterModulePontryaginDualEquiv _
-          (Multiplicative.ofAdd
-            ((nakayamaTateDualIso C₁ c₁ hC₁ hγ₁ A i).toLinearEquiv.toAddEquiv
-              (Multiplicative.toAdd x))) from rfl]
+  rw [nakayamaTatePontryaginEquiv_apply_eq_characterModule,
+    nakayamaTatePontryaginEquiv_apply_eq_characterModule, toAdd_ofAdd]
   rw [nakayamaTateDualIso_classModuleMor_naturality φ c₁ c₂ hC₁ hγ₁ hC₂ hγ₂
         n hgamma A i (Multiplicative.toAdd x),
     ofAdd_nsmul, map_pow]
@@ -868,17 +848,8 @@ theorem nakayamaTatePontryaginEquiv_moduleIso_naturality {A₁ A₂ : Rep ℤ Γ
   set g : ↥(tateCohomology A₁ (2 - i)) →+
       ↥(tateCohomology A₂ (2 - i)) :=
     ((tateCohomologyFunctor (R := ℤ) (G := Γ) (2 - i)).map ψ.hom).hom.toAddMonoidHom with hg
-  rw [show nakayamaTatePontryaginEquiv C₀ c₀ hC₀ hγ₀ A₁ i
-        (Multiplicative.ofAdd ((moduleTateHomMap ψ C₀ i).hom (Multiplicative.toAdd x)))
-      = characterModulePontryaginDualEquiv _
-          (Multiplicative.ofAdd
-            ((nakayamaTateDualIso C₀ c₀ hC₀ hγ₀ A₁ i).toLinearEquiv.toAddEquiv
-              ((moduleTateHomMap ψ C₀ i).hom (Multiplicative.toAdd x)))) from rfl,
-    show nakayamaTatePontryaginEquiv C₀ c₀ hC₀ hγ₀ A₂ i x
-      = characterModulePontryaginDualEquiv _
-          (Multiplicative.ofAdd
-            ((nakayamaTateDualIso C₀ c₀ hC₀ hγ₀ A₂ i).toLinearEquiv.toAddEquiv
-              (Multiplicative.toAdd x))) from rfl]
+  rw [nakayamaTatePontryaginEquiv_apply_eq_characterModule,
+    nakayamaTatePontryaginEquiv_apply_eq_characterModule]
   rw [← characterModulePontryaginDualEquiv_naturality g
     ((nakayamaTateDualIso C₀ c₀ hC₀ hγ₀ A₂ i).toLinearEquiv.toAddEquiv (Multiplicative.toAdd x))]
   exact congrArg (characterModulePontryaginDualEquiv _)

@@ -99,6 +99,9 @@ runs `op K ⟶ op U`), dualization reversing the arrow so the diagram is covaria
 on `OpenNormalSubgroup G`.  General-`A` analogue of
 `finiteLayerPontryaginDualFunctor`. -/
 -- blueprint.tex cf:nakayama-tate-profinite (dual finite-layer diagram)
+-- PORT (PORT_STANDARD rule 2): `@[implicit_reducible]` — transparent wrapper,
+-- `Functor.mk` of `FiniteGrp.of`/`PontryaginDual.map` of known maps.
+@[implicit_reducible]
 noncomputable def aLayerPontryaginDualFunctor (n : ℕ) [NeZero n] :
     OpenNormalSubgroup G ⥤ FiniteGrp where
   obj U := FiniteGrp.of
@@ -141,6 +144,9 @@ omit [TotallyDisconnectedSpace G] in
 `Ĥʲ(G/U, A^U)^∨` carries the discrete topology).  This is the diagram whose
 cofiltered limit the blueprint identifies with `Ĥʲ(G, A)^∨`. -/
 -- blueprint.tex cf:nakayama-tate-profinite (dual finite-layer diagram in `ProfiniteGrp`)
+-- PORT (PORT_STANDARD rule 2): `@[implicit_reducible]` — transparent wrapper,
+-- a functor composite `F ⋙ forget₂`.
+@[implicit_reducible]
 noncomputable def aLayerPontryaginDualDiagram (n : ℕ) [NeZero n] :
     OpenNormalSubgroup G ⥤ ProfiniteGrp.{0} :=
   aLayerPontryaginDualFunctor A n ⋙ forget₂ FiniteGrp ProfiniteGrp
@@ -160,6 +166,9 @@ omit [TotallyDisconnectedSpace G] in
 into `tateProfinite A j` (which equals the colimit for `j ≥ 1`,
 `tateProfinite_of_pos`), `n = j.toNat`. -/
 -- blueprint.tex cf:nakayama-tate-profinite (colimit inclusion of a finite layer)
+-- PORT (PORT_STANDARD rule 2): `@[implicit_reducible]` — transparent wrapper,
+-- the composite `colimit.ι ≫ eqToHom`.
+@[implicit_reducible]
 noncomputable def aColimitLayerιHom (j : ℤ) (hj : 1 ≤ j) (U : OpenNormalSubgroup G) :
     (finiteLayerSystem A j.toNat).obj (op U) ⟶ tateProfinite A j :=
   colimit.ι (finiteLayerSystem A j.toNat) (op U) ≫
@@ -177,6 +186,9 @@ open scoped CFT in
 /-- The `U`-leg of the comparison cone: `PontryaginDual.map` of the colimit
 inclusion `Hⁿ(G/U, A^U) → Ĥʲ(G, A)`. -/
 -- blueprint.tex cf:nakayama-tate-profinite (comparison cone leg)
+-- PORT (PORT_STANDARD rule 2): `@[implicit_reducible]` — transparent wrapper,
+-- `PontryaginDual.map` of a known map.
+@[implicit_reducible]
 noncomputable def aLayerPontryaginDualLeg (j : ℤ) (hj : 1 ≤ j) (U : OpenNormalSubgroup G) :
     letI : TopologicalSpace ↥(tateProfinite A j) := aSideTopology A j
     ContinuousMonoidHom (PontryaginDual (Multiplicative ↥(tateProfinite A j)))
@@ -191,6 +203,9 @@ open scoped CFT in
 character of the colimit `Ĥʲ(G, A)` restricts to a compatible family of layer
 characters.  Cone compatibility is the dual of the colimit cocone identity. -/
 -- blueprint.tex cf:nakayama-tate-profinite (comparison map to the limit)
+-- PORT (PORT_STANDARD rule 2): `@[implicit_reducible]` — transparent wrapper,
+-- a `ContinuousMonoidHom` literal of known legs.
+@[implicit_reducible]
 noncomputable def aLayerPontryaginDualComparison (j : ℤ) (hj : 1 ≤ j) :
     letI : TopologicalSpace ↥(tateProfinite A j) := aSideTopology A j
     haveI : NeZero j.toNat := ⟨by omega⟩
@@ -273,6 +288,9 @@ theorem aLayerPontryaginDualComparison_injective (j : ℤ) (hj : 1 ≤ j) :
 /-- View the `U`-component of a limit element as an honest Pontryagin-dual
 character of the layer `Hⁿ(G/U, A^U)`. -/
 -- blueprint.tex cf:nakayama-tate-profinite (limit component as a layer character)
+-- PORT (PORT_STANDARD rule 2): `@[implicit_reducible]` — transparent wrapper,
+-- the projection `z.val U`.
+@[implicit_reducible]
 noncomputable def aDualElt (n : ℕ) [NeZero n]
     (z : ProfiniteGrp.limit (aLayerPontryaginDualDiagram A n))
     (U : OpenNormalSubgroup G) :
@@ -281,6 +299,9 @@ noncomputable def aDualElt (n : ℕ) [NeZero n]
 
 /-- The same as `aDualElt`, indexed by `jj : (OpenNormalSubgroup G)ᵒᵖ`. -/
 -- blueprint.tex cf:nakayama-tate-profinite (limit component, op-indexed)
+-- PORT (PORT_STANDARD rule 2): `@[implicit_reducible]` — transparent wrapper,
+-- the projection `z.val jj.unop`.
+@[implicit_reducible]
 noncomputable def aDualEltOp (n : ℕ) [NeZero n]
     (z : ProfiniteGrp.limit (aLayerPontryaginDualDiagram A n))
     (jj : (OpenNormalSubgroup G)ᵒᵖ) :
@@ -295,6 +316,9 @@ omit [TotallyDisconnectedSpace G] in
 
 /-- The `jj`-th leg of the descent cocone attached to a limit element `z`. -/
 -- blueprint.tex cf:nakayama-tate-profinite (descent cocone leg)
+-- PORT (PORT_STANDARD rule 2): `@[implicit_reducible]` — transparent wrapper,
+-- `ModuleCat.ofHom` of a known additive map.
+@[implicit_reducible]
 noncomputable def aDescCoconeLeg (n : ℕ) [NeZero n]
     (z : ProfiniteGrp.limit (aLayerPontryaginDualDiagram A n))
     (jj : (OpenNormalSubgroup G)ᵒᵖ) :
@@ -317,6 +341,9 @@ omit [TotallyDisconnectedSpace G] in
 assembled from a limit element `z`.  Cocone naturality is the cofiltered
 compatibility `z.property`. -/
 -- blueprint.tex cf:nakayama-tate-profinite (descent cocone)
+-- PORT (PORT_STANDARD rule 2): `@[implicit_reducible]` — transparent wrapper,
+-- `Cocone.mk` of known legs.
+@[implicit_reducible]
 noncomputable def aDescCocone (n : ℕ) [NeZero n]
     (z : ProfiniteGrp.limit (aLayerPontryaginDualDiagram A n)) :
     Cocone (finiteLayerSystem A n) where
@@ -338,6 +365,9 @@ noncomputable def aDescCocone (n : ℕ) [NeZero n]
 /-- The descent character `Ĥʲ(G, A) → Additive Circle` induced by a limit element
 `z` via the colimit universal property. -/
 -- blueprint.tex cf:nakayama-tate-profinite (descent character as a module map)
+-- PORT (PORT_STANDARD rule 2): `@[implicit_reducible]` — transparent wrapper,
+-- the composite `eqToHom ≫ colimit.desc`.
+@[implicit_reducible]
 noncomputable def aDescHom (j : ℤ) (hj : 1 ≤ j)
     (z : ProfiniteGrp.limit
       (haveI : NeZero j.toNat := ⟨by omega⟩; aLayerPontryaginDualDiagram A j.toNat)) :
@@ -369,6 +399,9 @@ open scoped CFT in
 /-- The character of `Ĥʲ(G, A)` induced by a limit element `z`: the descent map
 `aDescHom` read multiplicatively into `Circle`. -/
 -- blueprint.tex cf:nakayama-tate-profinite (descent character)
+-- PORT (PORT_STANDARD rule 2): `@[implicit_reducible]` — transparent wrapper,
+-- a `ContinuousMonoidHom` literal of a known map.
+@[implicit_reducible]
 noncomputable def aDescCharacter (j : ℤ) (hj : 1 ≤ j)
     (z : ProfiniteGrp.limit
       (haveI : NeZero j.toNat := ⟨by omega⟩; aLayerPontryaginDualDiagram A j.toNat)) :

@@ -198,4 +198,13 @@ noncomputable def tateProfiniteNegOneIsoQuot (hA : IsLevelCompact A) :
         (↥(negOneLimitSub A) ⧸ (augLimitSub A).comap (negOneLimitSub A).subtype) :=
   (tateProfiniteNegOneInvLimIso A).trans (tateNegOneLinearQuotEquiv A hA).toModuleIso
 
+omit [TotallyDisconnectedSpace G] in
+/-- Evaluation API for `tateProfiniteNegOneIsoQuot`: its forward map is the inverse-limit
+presentation followed by `tateNegOneLinearQuotEquiv`. Consumers rewrite with this instead of
+unfolding the iso composite. -/
+theorem tateProfiniteNegOneIsoQuot_hom_apply (hA : IsLevelCompact A) (w : tateProfinite A (-1)) :
+    (tateProfiniteNegOneIsoQuot A hA).hom.hom w
+      = tateNegOneLinearQuotEquiv A hA ((tateProfiniteNegOneInvLimIso A).hom.hom w) :=
+  rfl
+
 end CFT.ClassFormations

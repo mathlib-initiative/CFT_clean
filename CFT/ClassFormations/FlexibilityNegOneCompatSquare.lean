@@ -127,7 +127,6 @@ theorem tateProfiniteNegOneInvLimIso_hom_π (U : OpenNormalSubgroup G) :
   exact limit.isoLimitCone_hom_π
     ⟨tateNegOneLimitCone A, tateNegOneLimitConeIsLimit A⟩ U
 
-set_option backward.isDefEq.respectTransparency false in
 omit [TotallyDisconnectedSpace G] in
 /-- **The finite-layer core of the `i = -1` compatibility square**
 (`\label{cf:flexibility}`): at a single layer `U`, the layerwise inclusion
@@ -161,19 +160,19 @@ theorem flexibilityComparison_negOne_layer (hi : (-1 : ℤ) ≤ -1)
   rw [tateNegOneDiagLinear_val_apply]
   have hconj := tateNegOne_coeffMap_conj (F.inclusion U)
   -- Apply the conjugation identity to the per-layer class.  The `profinite`/`layer`
-  -- presentation legs are (`rfl`-)defeq to `(modHom _).inv`/`(modHom _).hom`, and
-  -- `mapQ` of `coeffMapNormKer (F.inclusion U)` on `negOneQuotComp x U` computes to
-  -- the class of the same underlying `A`-vector, so `exact` closes by defeq.
+  -- presentation legs are the (tagged) legs `(modHom _).inv`/`(modHom _).hom`; then
+  -- `Submodule.mapQ_apply` and `coeffMapNormKer_coe` evaluate `mapQ` of
+  -- `coeffMapNormKer (F.inclusion U)` on `negOneQuotComp x U` to the class of the same
+  -- underlying `A`-vector.
   have h := congrArg (fun m => ModuleCat.Hom.hom m
     (F.negOneQuotComp x (OrderDual.toDual U))) hconj
   simp only [ModuleCat.hom_comp, LinearMap.coe_comp,
     ModuleCat.hom_ofHom] at h
-  exact h
+  refine h.trans ?_
+  refine (Submodule.mapQ_apply _ _ _ _).trans (congrArg Submodule.Quotient.mk ?_)
+  apply Subtype.ext
+  exact coeffMapNormKer_coe (F.inclusion U) _
 
-set_option backward.isDefEq.respectTransparency false in
-set_option maxHeartbeats 400000 in
--- The layerwise chaining unfolds the two nested presentation isos plus the comparison cone in
--- the `set`/`congrArg`/`simp` steps; fails at the default 200000 (`whnf` timeout, measured).
 omit [TotallyDisconnectedSpace G] in
 /-- **Concrete core of the `i = -1` compatibility square** (`\label{cf:flexibility}`).
 At the level of the concrete inverse-limit models, the flexibility comparison
@@ -198,40 +197,36 @@ theorem flexibilityComparison_negOne_invLim_apply (hlc : IsLevelCompact A)
   apply Subtype.ext
   funext U'
   obtain ⟨U, rfl⟩ : ∃ U, OrderDual.toDual U = U' := ⟨OrderDual.ofDual U', rfl⟩
-  set w1 := (F.flexibilityLimitNegOneIsoModel hi).inv.hom (F.negOneQuotProj x) with hw1
-  set w2 := (F.flexibilityComparison (-1) hi).hom w1 with hw2
+  -- Below, `w1 := (flexibilityLimitNegOneIsoModel hi).inv (negOneQuotProj x)` and
+  -- `w2 := flexibilityComparison w1` are spelled out: abbreviating them with `set` rewrote
+  -- the whole context twice and cost more than the default heartbeat budget.
   -- Step 1 (A-side inverse-limit projection law): `(layerIso U).inv (LHS_U) = tateProfiniteπ w2`.
-  have hA := congrArg (fun m => m.hom w2) (tateProfiniteNegOneInvLimIso_hom_π (A := A) U)
+  have hA := congrArg (fun m => m.hom ((F.flexibilityComparison (-1) hi).hom
+      ((F.flexibilityLimitNegOneIsoModel hi).inv.hom (F.negOneQuotProj x))))
+    (tateProfiniteNegOneInvLimIso_hom_π (A := A) U)
   simp only [ModuleCat.hom_comp, LinearMap.coe_comp, Function.comp_apply] at hA
   -- Step 2 (comparison cone-leg identity): rewrite `tateProfiniteπ w2`.
-  have hIncl := congrArg (fun m => m.hom w1)
+  have hIncl := congrArg (fun m => m.hom
+      ((F.flexibilityLimitNegOneIsoModel hi).inv.hom (F.negOneQuotProj x)))
     (F.flexibilityLimitπ_comp_inclusion (-1) hi U)
   simp only [ModuleCat.hom_comp, LinearMap.coe_comp, Function.comp_apply] at hIncl
   -- Step 3 (model projection law): rewrite `flexibilityLimitπ w1`.
   have hMod := congrArg (fun m => m.hom (F.negOneQuotProj x))
     (F.flexibilityLimitNegOneIsoModel_inv_π hi U)
   simp only [ModuleCat.hom_comp, LinearMap.coe_comp, Function.comp_apply] at hMod
-  -- Assemble.  `LHS_U = (layerIso U).hom (tateProfiniteπ w2)` (apply `(layerIso U).hom` to hA).
-  have hLHS : ((tateProfiniteNegOneInvLimIso A).hom.hom w2).1 (OrderDual.toDual U)
-      = (profiniteLayerTateNegOneIso A U).hom.hom
-          ((tateProfiniteπ A (-1) (by norm_num) U).hom w2) := by
-    rw [← hA]
-    exact (ModuleCat.hom_inv_apply (profiniteLayerTateNegOneIso A U) _).symm
-  rw [hLHS]
-  -- `tateProfiniteπ w2 = tateProfiniteπ (comparison w1) = (Θ.map incl) (flexibilityLimitπ w1)`.
-  rw [hw2, ← hIncl, hMod]
-  -- Finite-layer core.
-  exact F.flexibilityComparison_negOne_layer hi x U
+  -- The evaluated thread is the per-layer class (the two evaluation API lemmas).
+  have hEval : F.flexTateNegOneLimitSubEval (OrderDual.toDual U) (F.negOneQuotProj x)
+      = F.negOneQuotComp x (OrderDual.toDual U) :=
+    (F.flexTateNegOneLimitSubEval_apply _ _).trans (F.negOneQuotProj_apply_coe x _)
+  -- Assemble: `LHS_U = (layerIso U).hom (tateProfiniteπ w2)`, then steps 2, 3 and the
+  -- finite-layer core.
+  exact (ModuleCat.hom_inv_apply (profiniteLayerTateNegOneIso A U) _).symm.trans
+    ((congrArg (profiniteLayerTateNegOneIso A U).hom.hom (hA.trans hIncl.symm)).trans
+      ((congrArg (fun z => (profiniteLayerTateNegOneIso A U).hom.hom
+        (((tateCohomologyFunctor (-1)).map (F.inclusion U)).hom z)) (hMod.trans
+          (congrArg (F.layerTateNegOneSub U).inv.hom hEval))).trans
+        (F.flexibilityComparison_negOne_layer hi x U)))
 
--- The presentation isos assemble several nested `Iso.trans`/`ModuleCat`
--- coercions; unfolding them for the pointwise identity (the `hThom` presentation
--- `rfl` at the folded `tateProfiniteNegOneIsoQuot` seam) is a genuine `isDefEq`
--- cost not covered by the cup-associativity TRANSPORT-API. MEASURED (binary
--- search via `set_option maxHeartbeats … in` + `lake build`): fails at 400000
--- (`isDefEq` timeout in `hThom`), passes at 800000; retained at the 800000
--- ceiling.
-set_option maxHeartbeats 800000 in
--- See the measurement above: `isDefEq` timeout in `hThom` at 400000, passes at 800000.
 omit [TotallyDisconnectedSpace G] in
 /-- **The `i = -1` flexibility comparison compatibility square**
 (`\label{cf:flexibility}`, i = -1).  The categorical comparison
@@ -269,10 +264,8 @@ theorem flexibilityComparison_negOne_compatSquare (hlc : IsLevelCompact A)
     congr 1
   -- Target presentation: `T.hom w = tateNegOneLinearQuotEquiv (invLimIso.hom w)`.
   have hThom : ∀ w, (tateProfiniteNegOneIsoQuot A hlc).hom.hom w
-      = (tateNegOneLinearQuotEquiv A hlc) ((tateProfiniteNegOneInvLimIso A).hom.hom w) := by
-    intro w
-    rw [tateProfiniteNegOneIsoQuot, Iso.trans_hom, ModuleCat.hom_comp, LinearMap.comp_apply]
-    rfl
+      = (tateNegOneLinearQuotEquiv A hlc) ((tateProfiniteNegOneInvLimIso A).hom.hom w) :=
+    tateProfiniteNegOneIsoQuot_hom_apply A hlc
   -- Target presentation collapses the diagonal to the class of its argument.
   have hTe : (tateNegOneLinearQuotEquiv A hlc)
         (tateNegOneDiagLinear A
@@ -286,12 +279,14 @@ theorem flexibilityComparison_negOne_compatSquare (hlc : IsLevelCompact A)
   have hRHS : (ModuleCat.ofHom (F.negOneQuotInducedMap)).hom (Submodule.Quotient.mk x)
       = Submodule.Quotient.mk
           (Submodule.inclusion F.negOneLimitOverSubMod_le_negOneLimitSub x) := by
-    rw [ModuleCat.hom_ofHom, negOneQuotInducedMap, Submodule.mapQ_apply]
+    simp only [ModuleCat.hom_ofHom, negOneQuotInducedMap, Submodule.mapQ_apply]
   -- Assemble: break the composition, then use the three presentation facts and the
   -- concrete core `flexibilityComparison_negOne_invLim_apply`.
-  rw [hRHS]
   simp only [ModuleCat.hom_comp, LinearMap.coe_comp, Function.comp_apply]
-  rw [hSinv, hThom, flexibilityComparison_negOne_invLim_apply F hlc hi x, hTe]
+  exact (congrArg (fun y => (tateProfiniteNegOneIsoQuot A hlc).hom.hom
+      ((F.flexibilityComparison (-1) hi).hom y)) hSinv).trans ((hThom _).trans
+    ((congrArg (tateNegOneLinearQuotEquiv A hlc)
+      (flexibilityComparison_negOne_invLim_apply F hlc hi x)).trans (hTe.trans hRHS.symm)))
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Numerator submodules agree** (`\label{cf:flexibility}`, `i = -1`): the

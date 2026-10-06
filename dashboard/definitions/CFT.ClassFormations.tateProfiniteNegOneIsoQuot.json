@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateProfiniteNegOneIsoQuot",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl API lemma `tateProfiniteNegOneIsoQuot_hom_apply : (tateProfiniteNegOneIsoQuot A hA).hom.hom w = tateNegOneLinearQuotEquiv A hA ((tateProfiniteNegOneInvLimIso A).hom.hom w)` in `CFT/ClassFormations/TateProfiniteNegOneIsoQuot.lean` (mirror of `tateProfiniteZeroIsoQuot_hom_apply`); `flexibilityComparison_negOne_compatSquare` takes `hThom` from it instead of `rw [tateProfiniteNegOneIsoQuot, Iso.trans_hom, …]; rfl`.",
+   "outcome": "works: the lemma compiles at default heartbeats with no cap and passes seamcheck (OK row); together with replacing the final `rw` chain by an `Eq.trans` term, `flexibilityComparison_negOne_compatSquare` drops its `maxHeartbeats 800000` and compiles under `set_option maxHeartbeats 150000 in` (verified by `lake build`); its seamcheck row has needs_ours [].",
+   "evidence": "lake build CFT.ClassFormations.FlexibilityNegOneCompatSquare (with a temporary `set_option maxHeartbeats 150000 in`); python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seamsT.json CFT.ClassFormations.TateProfiniteNegOneIsoQuot (hidden_needs_ours 0)"
+  }
+ ],
+ "reason": "Iso composite `(tateProfiniteNegOneInvLimIso A).trans (tateNegOneLinearQuotEquiv A hA).toModuleIso`; an evaluation lemma is the intended unfolding point (as for `tateProfiniteZeroIsoQuot`), so no tag.",
+ "task": "port-debt-classformations-flexibilitynegonecompatsquare-1",
+ "date": "2026-10-03"
+}

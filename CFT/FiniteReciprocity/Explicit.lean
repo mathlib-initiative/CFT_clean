@@ -68,7 +68,7 @@ the two `c(g, -)` terms telescope (reindex by `Equiv.mulRight σ`) and the
 -- blueprint.tex thm:finrec-explicit / rem:finrec-explicit-lean (Σ_τ c(τ,σ) ∈ Cᴳ)
 lemma cocycleColumnSum_isInvariant (σ g : G) :
     C.ρ g (cocycleColumnSum C c σ) = cocycleColumnSum C c σ := by
-  unfold cocycleColumnSum
+  rw [cocycleColumnSum]
   rw [map_sum]
   -- Per-term cocycle relation, from `mem_cocycles₂_def` at `(g, τ, σ)`.
   have hrel : ∀ τ : G,
@@ -425,7 +425,7 @@ theorem H1AddEquivOfIsTrivial_symm_ofMul (σ : G) :
       = groupHomology.H1π (Rep.trivial ℤ G ℤ) (h1CycleSingle σ) := by
   rw [TensorProduct.rid_symm_apply,
     groupHomology.H1AddEquivOfIsTrivial_symm_tmul]
-  rfl
+  exact congrArg _ (Subtype.ext (h1CycleSingle_coe σ).symm)
 
 /-! ### σ̄ as an explicit complete-resolution `1`-cocycle (`finrec-3-2-5-2-1-1-1`)
 
@@ -459,6 +459,13 @@ noncomputable def sigmaBarCocycle (σ : G) :
     rw [show (g * τ 0)⁻¹ * (g * τ 1) = (τ 0)⁻¹ * τ 1 by group]⟩
 
 omit [Finite G] in
+/-- The value function of `sigmaBarCocycle σ` is the indicator `τ ↦ [(τ 0)⁻¹ τ 1 = σ⁻¹]`. -/
+lemma sigmaBarCocycle_apply (σ : G) (τ : Fin 2 → G) :
+    (sigmaBarCocycle σ : (Fin 2 → G) → ℤ) τ
+      = if (τ 0)⁻¹ * τ 1 = σ⁻¹ then (1 : ℤ) else 0 :=
+  rfl
+
+omit [Finite G] in
 /-- The underlying value function of `sigmaBarCocycle` on a basis section tuple
 `Fin.partialProd y` (`y : Fin 1 → G`) is the indicator `[y 0 = σ⁻¹]`, which is
 exactly `single (fun _ => σ⁻¹) 1` read at `y`. -/
@@ -466,8 +473,7 @@ exactly `single (fun _ => σ⁻¹) 1` read at `y`. -/
 lemma sigmaBarCocycle_partialProd (σ : G) (y : Fin 1 → G) :
     (sigmaBarCocycle σ : (Fin 2 → G) → ℤ) (Fin.partialProd y)
       = (Finsupp.single (fun _ : Fin 1 => σ⁻¹) (1 : ℤ)) y := by
-  change (if (Fin.partialProd y 0)⁻¹ * Fin.partialProd y 1 = σ⁻¹ then (1 : ℤ) else 0)
-      = (Finsupp.single (fun _ : Fin 1 => σ⁻¹) (1 : ℤ)) y
+  rw [sigmaBarCocycle_apply]
   have hdiff : (Fin.partialProd y 0)⁻¹ * Fin.partialProd y 1 = y 0 := by
     have h := Fin.partialProd_right_inv y (0 : Fin 1)
     simpa using h
@@ -1345,7 +1351,8 @@ theorem deltaFour_columnSum (a : ℚ) (n : ℤ) (hn : (n : ℚ) = Fintype.card G
       = (CFT.Foundations.tateCohomologyIsoNormQuotient (sThree (G := G)).X₃).inv.hom
           ((cokernel.π (CFT.Foundations.tateH0Norm (sThree (G := G)).X₃)).hom
             ((groupCohomology.H0Iso (sThree (G := G)).X₃).inv.hom
-              ⟨deltaFourZ a, fun g' => deltaFourZ_isInvariant a n hn g'⟩)) := rfl
+              ⟨deltaFourZ a, fun g' => deltaFourZ_isInvariant a n hn g'⟩)) := by
+    rw [deltaFourSource]
   rw [← hsrc, hδ] at happ
   -- `happ : (isoGC (sThree.X₁) 1).hom (tateδ 0 (deltaFourSource))
   --   = H1π (sThree.X₁) ⟨deltaFourX,_⟩`.
@@ -1660,6 +1667,13 @@ noncomputable def deltaThreeKer (a : ℚ) (n : ℤ) (hn : (n : ℚ) = Fintype.ca
       rw [Rep.hom_comp, Representation.IntertwiningMap.comp_apply] at h0
       exact h0⟩
 
+omit [DecidableEq G] in
+/-- The underlying coinvariants class of `deltaThreeKer` is `[(S2).g (1 ⊗ ā)]`. -/
+lemma deltaThreeKer_coe (a : ℚ) (n : ℤ) (hn : (n : ℚ) = Fintype.card G * a) :
+    (deltaThreeKer a n hn).1 = Representation.Coinvariants.mk (sTwo (G := G)).X₃.ρ
+      ((sTwo (G := G)).g.hom (deltaThreeLift a)) :=
+  rfl
+
 -- **δ₃ cochain formula** `deltaThree_columnSum` is stated and proved further
 -- below, after the negative-seam specialisation lemma `tateNegSeamBottom_sTwo_apply`
 -- it consumes (blueprint.tex thm:finrec-explicit).
@@ -1711,7 +1725,7 @@ theorem deltaFive_augIdealCocycle :
     rw [augIdealElt_ι]
     exact hval
   have hy : (CFT.TateNakayama.splittingSes2 C c).g.hom ∘ y = ⇑augIdealCocycle := by
-    funext σ; rw [Function.comp_apply, hg σ]; rfl
+    funext σ; rw [Function.comp_apply, hg σ, augIdealCocycle_apply]
   -- `f ∘ c = d₁₂ y`: `(∂b)(σ,τ) = σ·b_τ − b_{στ} + b_σ = (c(σ,τ), 0)` (`splittingRhoMap_bElt`)
   -- and `i(c(σ,τ)) = (c(σ,τ), 0)` (`splittingIncl_hom_apply`).
   have hx : (CFT.TateNakayama.splittingSes2 C c).f.hom ∘ (fun p : G × G => c.1 p)
@@ -1951,8 +1965,7 @@ theorem topSquareCupContraction_coinvMk_eq (σ : G)
   have hsb : ∀ τ : G, (sigmaBarCocycle σ : (Fin 2 → G) → ℤ) ![1, τ]
       = if τ = σ⁻¹ then (1 : ℤ) else 0 := by
     intro τ
-    change (if ((![1, τ] : Fin 2 → G) 0)⁻¹ * (![1, τ] : Fin 2 → G) 1 = σ⁻¹
-          then (1 : ℤ) else 0) = if τ = σ⁻¹ then (1 : ℤ) else 0
+    rw [sigmaBarCocycle_apply]
     simp
   -- **Step 1.** The left-unitor transport of the contraction element is `y(σ)`.
   -- Only the `τ = σ⁻¹` summand survives (indicator `σ̄![1,τ]`), and the left unitor
@@ -2294,9 +2307,7 @@ theorem topSquareOutput_eq_deltaThreeSource
     rw [charEval, AddEquiv.symm_apply_eq, Subtype.ext_iff]
     change (hOneQModZIsoHom (G := G)).hom.hom χ σ
         = ((zmodQZTorsionEquiv (G := G)) (m : ZMod (Nat.card G))).val
-    rw [show ((zmodQZTorsionEquiv (G := G)) (m : ZMod (Nat.card G))).val
-          = zmodQZ (G := G) (m : ZMod (Nat.card G)) from rfl,
-      zmodQZ_intCast, ← hq_def, ← ha]
+    rw [zmodQZTorsionEquiv_apply_coe, zmodQZ_intCast, ← hq_def, ← ha]
     congr 1
     rw [Nat.card_eq_fintype_card, eq_div_iff hne, hn, mul_comm]
 
@@ -2341,17 +2352,14 @@ lemma negSeamBottomMap_eq_of_data {k : Type} [CommRing k] {H : Type} [Group H] [
     (d₁ := CFT.Foundations.negSeamPullback hS ā - a)
     (c := CFT.Foundations.negSeamLift hS ā.1 - b)
     (by
-      rw [map_sub, CFT.Foundations.negSeamPullback_spec hS ā, hfa, map_sub]
-      rfl)
+      rw [map_sub, CFT.Foundations.negSeamPullback_spec hS ā, hfa, map_sub,
+        CFT.Foundations.negSeamNorm])
     (by
       rw [map_sub, map_sub, CFT.Foundations.negSeamLift_g_mk hS ā.1, hb, sub_self])
   have hmem : (CFT.Foundations.negSeamPullback hS ā - a) ∈ S.X₁.ρ.invariants :=
     sub_mem (CFT.Foundations.negSeamPullback_mem_invariants hS ā) ha
   have hkey := CFT.Foundations.negSeam_cokernel_pi_norm_range (S := S) _ hmem hw
-  have hval : CFT.Foundations.negSeamBottomMap hS ā
-      = (cokernel.π (CFT.Foundations.tateH0Norm S.X₁)).hom
-          (CFT.Foundations.negSeamPullbackH0 hS ā) := rfl
-  rw [hval]
+  rw [CFT.Foundations.negSeamBottomMap_apply]
   have hlin : (cokernel.π (CFT.Foundations.tateH0Norm S.X₁)).hom
           (CFT.Foundations.negSeamPullbackH0 hS ā)
         - (cokernel.π (CFT.Foundations.tateH0Norm S.X₁)).hom
@@ -2382,7 +2390,7 @@ theorem negSeamBottom_sTwo_apply (a : ℚ) (n : ℤ) (hn : (n : ℚ) = Fintype.c
             ⟨deltaThreeZ a, fun g' => deltaThreeZ_isInvariant a n hn g'⟩) :=
   negSeamBottomMap_eq_of_data (sTwo_shortExact (G := G)) (deltaThreeKer a n hn)
     (deltaThreeLift a) (deltaThreeZ a) (fun g' => deltaThreeZ_isInvariant a n hn g')
-    rfl (sTwo_f_deltaThreeZ a n hn)
+    (deltaThreeKer_coe a n hn).symm (sTwo_f_deltaThreeZ a n hn)
 
 open CFT.Foundations in
 omit [DecidableEq G] in
@@ -2540,9 +2548,8 @@ which `Classical.choose` preimage of `single σ 1 − single 1 1` names `σ − 
 those agree by injectivity of `kernel.ι`. -/
 lemma augCocycle_eq_augIdealCocycle :
     augCocycle (G := G) = augIdealCocycle (G := G) := by
-  apply Subtype.ext
-  funext σ
-  change CFT.TateNakayama.augElt σ = augIdealElt σ
+  refine groupCohomology.cocycles₁_ext fun σ => ?_
+  rw [augCocycle_apply, augIdealCocycle_apply]
   have hinj : Function.Injective
       ⇑(kernel.ι (CFT.TateNakayama.splittingAug (G := G))).hom :=
     (Rep.mono_iff_injective (kernel.ι (CFT.TateNakayama.splittingAug (G := G)))).1
@@ -2633,8 +2640,7 @@ theorem deltaIso_hom_eq_tateδ_qSES
   -- goal up to the reflexive degree `eqToHom` (`(1:ℤ)+1 = 2`), the `1 + 1 = 2` index,
   -- the `(qSES).X₁ = Zrep`, `(qSES).X₃ = QZMod` defeqs and the `↑1 = 1` cast.
   simp only [deltaIso, Iso.trans_hom, Iso.symm_hom, ModuleCat.hom_comp, LinearMap.comp_apply,
-    show (hTwoZIsoHOneQModZ G).inv
-        = groupCohomology.δ (qSES_shortExact G) 1 2 rfl from rfl]
+    CFT.Foundations.hTwoZIsoHOneQModZ_inv]
   exact key2
 
 open CFT.Foundations in

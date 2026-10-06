@@ -59,6 +59,21 @@ private lemma partialProd_symm_map {H₁ H₂ : Type} [Group H₁] [Group H₂]
   | zero => simp only [Fin.partialProd_zero, map_one]
   | succ j ih => rw [Fin.partialProd_succ, Fin.partialProd_succ, map_mul, ih]
 
+/-- The relabel of an equivariant value function along a group isomorphism `e : H₁ ≃* H₂`
+and a coefficient map `A ⟶ Rep.res e B` is equivariant: `tbar ↦ φinv (xbar₀ (e.symm ∘ tbar))`. -/
+private lemma relabel_mem_equivariantValueFun {k H₁ H₂ : Type} [CommRing k] [Group H₁] [Group H₂]
+    (e : H₁ ≃* H₂) {A : Rep k H₁} {B : Rep k H₂} (φinv : A ⟶ Rep.res e.toMonoidHom B) (n : ℕ)
+    (xbar₀ : Rep.EquivariantValueFun A (Fin n → H₁)) :
+    (fun tbar : Fin n → H₂ => φinv.hom ((xbar₀ : (Fin n → H₁) → A) (fun i => e.symm (tbar i))))
+      ∈ Rep.EquivariantValueFun B (Fin n → H₂) := by
+  refine (Rep.mem_equivariantValueFun _ _).2 fun g tbar => ?_
+  change φinv.hom ((xbar₀ : (Fin n → H₁) → A) (fun i => e.symm ((g • tbar) i)))
+      = B.ρ g (φinv.hom ((xbar₀ : (Fin n → H₁) → A) (fun i => e.symm (tbar i))))
+  have hact : (fun i => e.symm ((g • tbar) i)) = (e.symm g) • (fun i => e.symm (tbar i)) := by
+    funext i; simp only [Pi.smul_apply, smul_eq_mul, map_mul]
+  rw [hact, Rep.EquivariantValueFun.apply_smul xbar₀ (e.symm g), Rep.hom_comm_apply,
+    Rep.coe_res_obj_ρ', MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply]
+
 /-- Pulling a complete-resolution cocycle back along an injective change-of-group chain map:
 if the chain map of `ψ` (along an injective `f`, with `ψ` mono) sends `reduce B m xbar` to
 `reduce A m xbar₀` and `xbar₀` is a complete-resolution cocycle, then so is `xbar`.  Extracted from
@@ -112,7 +127,6 @@ private lemma cyclesMap_reduceCycle_of_chainsMap_reduce
   rw [hval, CFT.Foundations.iCycles_reduceCycle, CFT.Foundations.iCycles_reduceCycle]
   exact hrel
 
-set_option backward.isDefEq.respectTransparency false in
 open CFT.Cup in
 -- blueprint.tex foundations:conj (Prop. 1.18) — compatible-pair Tate iso `.inv` on `tateNegClass`
 /-- **Compatible-pair Tate iso (inverse) on an explicit negative Tate class (`q ≤ -2`).**
@@ -148,14 +162,14 @@ theorem tateCohomologyIsoOfCompatiblePair_negSucc_inv_tateNegClass
       ∧ ∀ tbar : Fin (m + 1) → H₂,
           ((xbar : (Fin (m + 1) → H₂) → B) tbar : B)
             = φ.inv.hom ((xbar₀ : (Fin (m + 1) → H₁) → A) (fun i => e.symm (tbar i))) := by
-  -- Length (~97 lines, was 121): the steps are distinct — the relabelled value function and its
-  -- equivariance, the chain-level relabel identity `hrelabel`, the cocycle pull-back, the cycle
-  -- map, and the reading of both Tate classes through the homology comparison. Extracted (this
-  -- port): `isCompleteResolutionCocycle_of_chainsMap_reduce` and
-  -- `cyclesMap_reduceCycle_of_chainsMap_reduce`, both general in `f`, `ψ`. A further candidate is
-  -- the `hrelabel`/`hequiv` pair as a change-of-group lemma for `Foundations.reduce` along a group
-  -- isomorphism (it belongs in `Foundations/TateNegModel.lean`). Strategy is the docstring's,
-  -- not circular.
+  -- Length (~90 lines, was 121): the steps are distinct — the relabelled value function, the
+  -- chain-level relabel identity `hrelabel`, the cocycle pull-back, the cycle map, and the reading
+  -- of both Tate classes through the homology comparison. Extracted (this port):
+  -- `relabel_mem_equivariantValueFun`, `isCompleteResolutionCocycle_of_chainsMap_reduce` and
+  -- `cyclesMap_reduceCycle_of_chainsMap_reduce`, general in `e`/`f`, `ψ`. `hrelabel` stays inline:
+  -- it depends on the local `ψ` and `hψ`/`hφ`, and its natural home (a change-of-group lemma for
+  -- `Foundations.reduce` in `Foundations/TateNegModel.lean`) has no second consumer yet.
+  -- Strategy is the docstring's, not circular.
   classical
   have hmn : (Int.negSucc m : ℤ) = -(m + 1) := by rw [Int.negSucc_eq]
   -- The composite coefficient morphism appearing in the homology comparison lemma.
@@ -163,23 +177,17 @@ theorem tateCohomologyIsoOfCompatiblePair_negSucc_inv_tateNegClass
     CFT.Foundations.resSymmResHom e B ≫ (Rep.resFunctor e.symm.toMonoidHom).map φ.hom with hψdef
   -- `ψ` is underlyingly `φ.hom` (the `resSymmResHom` leg is the identity).
   have hψ : ∀ c : B, ψ.hom c = φ.hom.hom c := by
-    intro c; rw [hψdef, Rep.hom_comp]; rfl
+    intro c
+    rw [← Representation.IntertwiningMap.toLinearMap_apply,
+      ← Representation.IntertwiningMap.toLinearMap_apply, hψdef, Rep.hom_comp_toLinearMap,
+      LinearMap.comp_apply, resSymmResHom_hom_toLinearMap, LinearMap.id_apply,
+      Rep.resMap_hom_toLinearMap]
   -- `φ.hom ∘ φ.inv = id` on `A`.
   have hφ : ∀ c : A, φ.hom.hom (φ.inv.hom c) = c := by
     intro c
     exact congrArg (fun f : A ⟶ A => f.hom c) φ.inv_hom_id
   -- The group-relabel value function `xbar tbar = φ.inv (xbar₀ (e.symm ∘ tbar))`.
-  have hequiv : (fun tbar : Fin (m + 1) → H₂ =>
-        φ.inv.hom ((xbar₀ : (Fin (m + 1) → H₁) → A) (fun i => e.symm (tbar i))))
-      ∈ Rep.EquivariantValueFun B (Fin (m + 1) → H₂) := by
-    intro g tbar
-    change φ.inv.hom ((xbar₀ : (Fin (m + 1) → H₁) → A) (fun i => e.symm ((g • tbar) i)))
-        = B.ρ g (φ.inv.hom ((xbar₀ : (Fin (m + 1) → H₁) → A) (fun i => e.symm (tbar i))))
-    have hact : (fun i => e.symm ((g • tbar) i))
-        = (e.symm g) • (fun i => e.symm (tbar i)) := by
-      funext i; simp only [Pi.smul_apply, smul_eq_mul, map_mul]
-    rw [hact, xbar₀.2 (e.symm g), Rep.hom_comm_apply, Rep.coe_res_obj_ρ',
-      MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply]
+  have hequiv := relabel_mem_equivariantValueFun e φ.inv (m + 1) xbar₀
   set xbar : Rep.EquivariantValueFun B (Fin (m + 1) → H₂) := ⟨_, hequiv⟩ with hxbardef
   -- Core relabel identity: the change-of-group chain map on `reduce B m xbar` is
   -- `reduce A m xbar₀` (a clean `mapDomain` reindex, `e` bijective, no fibre sum).

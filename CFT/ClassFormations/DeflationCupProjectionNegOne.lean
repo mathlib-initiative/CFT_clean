@@ -134,7 +134,6 @@ theorem tateSurjDeflation_negOne_conj (π : Γ' →* Γ) (hπ : Function.Surject
 section
 open CFT.ProfiniteCup
 
-set_option backward.isDefEq.respectTransparency.types false in
 -- blueprint.tex foundations:conj (Prop. 1.18); foundations:tate-cor-res (Prop. 1.20)
 /-- **Compatible-pair Tate iso at degree `-1` on an explicit norm-kernel class.**
 For a group isomorphism `e : H₁ ≃* H₂`, `A : Rep ℤ H₁`, `B : Rep ℤ H₂` and a
@@ -172,8 +171,9 @@ theorem tateCohomologyIsoOfCompatiblePair_negOne_tateNegOneClass
     rw [← hB, ← ModuleCat.comp_apply, Iso.inv_hom_id, ModuleCat.id_apply]
   -- Cancel the injective `M(A).inv`, fold the composite, and apply the conjugation.
   apply (ModuleCat.mono_iff_injective (modifiedHomologyZeroIsoTateNegOne A).inv).1 inferInstance
-  rw [hA, hclass, ← ModuleCat.comp_apply, ← ModuleCat.comp_apply, hconj]
-  rfl
+  rw [hA, hclass, ← ModuleCat.comp_apply, ← ModuleCat.comp_apply, hconj, ModuleCat.ofHom_apply,
+    Submodule.mapQ_apply]
+  exact congrArg Submodule.Quotient.mk (Subtype.ext (compatibleNormKerMap_coe e φ _))
 
 -- blueprint.tex profinite-cohom:deflation (clause (iii), degree -1) — deflation on explicit class
 omit [DecidableEq Γ'] [DecidableEq Γ] in

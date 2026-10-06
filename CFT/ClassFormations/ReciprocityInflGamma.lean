@@ -62,7 +62,6 @@ theorem reciprocity_le_toSubgroup (U K : OpenNormalSubgroup G) (hUK : U ⟶ K) :
   intro x hx
   exact (leOfHom hUK) hx
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Transport of `IsClassModule` along a group isomorphism and a compatible
 coefficient isomorphism.**  If `e : G₁ ≃* G₂` is a group isomorphism of finite
 groups, `C₂ : Rep ℤ G₂` is a class module, and `φ : Rep.res e.toMonoidHom C₂ ≅ C₁`
@@ -79,6 +78,7 @@ theorem isClassModule_of_mulEquiv {G₁ G₂ : Type} [Group G₁] [Group G₂]
     [Finite G₁] [Finite G₂] (e : G₁ ≃* G₂) {C₁ : Rep ℤ G₁} {C₂ : Rep ℤ G₂}
     (φ : Rep.res e.toMonoidHom C₂ ≅ C₁) (h : IsClassModule C₂) :
     IsClassModule C₁ := by
+  rw [CFT.TateNakayama.isClassModule_iff] at h ⊢
   intro H₁
   let : Fintype ↥H₁ := Fintype.ofFinite _
   let : Fintype ↥(H₁.map (e : G₁ →* G₂)) := Fintype.ofFinite _

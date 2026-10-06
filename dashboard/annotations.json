@@ -14,13 +14,6 @@
   ],
   "note": "Deflation–cup leg braided to the native slot: the statement's cup `tateCup (res A) (res B) (res C) ((resFunctor π).map φ)` and the inflation leg `tateSurjInflation` only line up after unfolding both (seamcheck: not fully captured, the minimised set is an upper bound). Both definitions already have verdicts (`tateCup`: difficult); declared per rule 3. (verdict: dashboard/definitions/CFT.ClassFormations.tateSurjInflation.json, api-lemma); (verdict: dashboard/definitions/CFT.Cup.tateCup.json, difficult)"
  },
- "CFT.ClassFormations.DeflationCupProjectionNegOne::backward.isDefEq.respectTransparency.types=false::tateCohomologyIsoOfCompatiblePair_negOne_tateNegOneClass": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ProfiniteCohomology.compatibleNormKerMap"
-  ],
-  "note": "The compatible-pair Tate iso at degree -1 is read on norm-kernel classes through `compatibleNormKerMap`; the proof closes by matching its `Submodule.mapQ`/`liftQ` body. The definition already has its API verdict; per PORT_STANDARD rule 3 the seam is declared, not re-attempted. (verdict: dashboard/definitions/CFT.ProfiniteCohomology.compatibleNormKerMap.json, api-lemma)"
- },
  "CFT.ClassFormations.DeflationCupProjectionNegSucc::backward.isDefEq.respectTransparency.types=false::pull_tateNegCupCochain": {
   "cause": "construction",
   "needs": [
@@ -49,13 +42,6 @@
    "CFT.Cup.tateCup"
   ],
   "note": "Deflation–cup leg braided to the native slot: the statement's cup `tateCup (res A) (res B) (res C) ((resFunctor π).map φ)` and the inflation leg `tateSurjInflation` only line up after unfolding both (seamcheck: not fully captured, the minimised set is an upper bound). Both definitions already have verdicts (`tateCup`: difficult); declared per rule 3. (verdict: dashboard/definitions/CFT.ClassFormations.tateSurjInflation.json, api-lemma); (verdict: dashboard/definitions/CFT.Cup.tateCup.json, difficult)"
- },
- "CFT.ClassFormations.DeflationCupProjectionNegSucc::backward.isDefEq.respectTransparency=false::tateCohomologyIsoOfCompatiblePair_negSucc_inv_tateNegClass": {
-  "cause": "construction",
-  "needs": [
-   "Rep.EquivariantValueFun"
-  ],
-  "note": "The compatible-pair Tate iso (inverse) at degree ≤ -2 on explicit negative classes: the chain-level comparison goes through `Rep.homEquiv`/`EquivariantValueFun` values, unfolded when matching the transported representative. The definition already has its API verdict; declared per rule 3. (verdict: dashboard/definitions/Rep.EquivariantValueFun.json, api-lemma)"
  },
  "CFT.ClassFormations.DeflationSurjNegCochain::backward.isDefEq.respectTransparency.types=false::deflationTermNegLift_mem_cycles": {
   "cause": "upstream",
@@ -127,13 +113,6 @@
    "Rep.quotientToInvariantsFunctor"
   ],
   "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l12-1). `TateCohomology.δ hSfix` is typed on `(S.map (Rep.quotientToInvariantsFunctor ℤ N)).Xᵢ`, the compatible-pair isos on `Sᵢ.quotientToInvariants N`; composing them unfolds Mathlib's `Rep.quotientToInvariantsFunctor`. Without the flag the `calc`/`rw [reassoc_of% key]` steps fail (`Did not find an occurrence of the pattern ((…).hom ≫ TateCohomology.δ hSfix m) ≫ ?h`). Fix upstream: a `quotientToInvariantsFunctor_obj` that is reducible, or state the δ-naturality on the functor-image spelling."
- },
- "CFT.ClassFormations.ReciprocityInflGamma::backward.isDefEq.respectTransparency=false::isClassModule_of_mulEquiv": {
-  "cause": "construction",
-  "needs": [
-   "CFT.TateNakayama.IsClassModule"
-  ],
-  "note": "Transport of `IsClassModule` along a group isomorphism and a rep iso: the proof destructures the `IsClassModule` predicate (`Subgroup.map`/`MulEquiv.subgroupMap` images of subgroups) by unfolding it. The definition already has its API verdict; declared per rule 3. (verdict: dashboard/definitions/CFT.TateNakayama.IsClassModule.json, api-lemma)"
  },
  "CFT.ClassFormations.ReciprocityInflGamma::erw=::reciprocityLayerCohMap_section": {
   "cause": "upstream",

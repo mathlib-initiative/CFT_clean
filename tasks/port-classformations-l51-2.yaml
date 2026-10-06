@@ -86,7 +86,22 @@ notes: |
   Declared ours seams left (8; verdicts pre-existing): Cup.pull (×4), compatibleNormKerMap, tateSurjInflation/tateCup (×2),
   EquivariantValueFun, IsClassModule. One `erw` kept (hom_eqToHom_res_apply in reciprocityLayerCohMap_section; rw fails; annotation
   `needs` now lists the Mathlib spellings Rep.res / MonoidHom.comp / MonoidHom.id / eqToHom).
+  Review round 2 (2026-10-06): the three remaining declared seams whose definitions carry api-lemma verdicts were re-tried with
+  those lemmas; all three markers and annotations deleted, seamcheck needs_ours = [] for each (remaining unfolding Mathlib-only):
+  isClassModule_of_mulEquiv (`rw [isClassModule_iff] at h ⊢`; what is left is Rep.res / MulEquiv.subgroupMap / tateComplexFunctor
+  object equality `hobj := rfl`, Mathlib-convention), tateCohomologyIsoOfCompatiblePair_negSucc_inv_tateNegClass
+  (`mem_equivariantValueFun` + `EquivariantValueFun.apply_smul`; `hψ` via `IntertwiningMap.toLinearMap_apply` +
+  `Rep.hom_comp_toLinearMap` + `resSymmResHom_hom_toLinearMap` + `Rep.resMap_hom_toLinearMap`; `hequiv` extracted as private
+  `relabel_mem_equivariantValueFun`, `hrelabel` left inline — depends on local ψ/hψ, no second consumer), and
+  tateCohomologyIsoOfCompatiblePair_negOne_tateNegOneClass (terminal `rfl` -> `ModuleCat.ofHom_apply, Submodule.mapQ_apply` +
+  `Subtype.ext (compatibleNormKerMap_coe …)`; the port-source `.types false` marker is no longer needed). Declared ours left (5):
+  Cup.pull (×3: Psi_pull, Phi_pull, pull_tateNegCupCochain; plus deflCupProj_negOne_cochain), tateSurjInflation/tateCup (×2).
   Lessons:
+  - Next time a declared seam's `needs` names a def with an api-lemma verdict, read that verdict's `fix` field and apply exactly
+    that idiom (`rw [d_iff] at h ⊢`, `apply_smul`/`mem_…` instead of `x.2 g`/`intro`, `_hom_toLinearMap` instead of terminal `rfl`)
+    before writing the annotation: in this task all seven such seams (four in round 1, three in round 2) disappeared that way, each
+    in 1-3 builds; a terminal `rfl` closing through `ModuleCat.ofHom (mapQ f)` is undone by `ModuleCat.ofHom_apply` (not
+    `ModuleCat.hom_ofHom`: after `← ModuleCat.comp_apply` the head is `ConcreteCategory.hom`) + `Submodule.mapQ_apply`.
   - Next time a port-source docstring is followed by a `-- blueprint` line comment, put `omit … in` / `set_option … in` above the docstring:
     inserting it just above `theorem` puts a command between docstring and declaration (parse error). Script the insertion by walking up past
     `--` lines and the `/-- … -/` block.
@@ -95,7 +110,7 @@ notes: |
   - Next time an existing `_coe` simp lemma is reported "unused" inside `simp only [...] at h ⊢`, try `rw [lemma]` after the simp: the
     coercion only appears in its rewritable form after the other simp lemmas fire (recDomain_fwd_mem).
   - Next time a definition already has an api-lemma verdict, use that lemma on the failing proof before declaring the seam ("cite and
-    move on" forbids re-attempting the fix, not using it; four of twelve declared seams went this way), and watch for defs passing an
+    move on" forbids re-attempting the fix, not using it), and watch for defs passing an
     inline `by simp only [d, …]` proof where the API lemma (`kerQuotEquiv_mk`) exists: the aux proof gets the unfolded type, so every
     comparison with a lemma-built twin is a seam on `d`. Compiling without the marker is not enough; re-run seamcheck.
   - Watch for the same local `have infEq` (eqToHom-vs-`tateSurjInflation` cast commutation) in other ported `deflCup*`/cup files: it is now

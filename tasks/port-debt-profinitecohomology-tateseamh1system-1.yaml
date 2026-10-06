@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-tateseamh1system-1
 title: 'Debt reduction: TateSeamH1System — 5 set_option, 0 erw: rfl spelling-bridge lemmas (quotientToInvariantsFunctor +
   comparison-iso), else keep upstream-annotated'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'TateSeamH1System.lean has 5 scoped core set_option sites (2 respectTransparency, 3 respectTransparency.types), 0
@@ -93,3 +93,45 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 5, "erw": 0, "change": 3, "respectTransparency": 5, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-06 (worker): outcome = ZERO removals, all five sites shown intrinsic (statement- or
+  def-body-level Mathlib seams); annotations refreshed with the measurements. Counts before = after
+  (grep on CFT/ProfiniteCohomology/TateSeamH1System.lean): set_option 5, erw 0, change 3. Lean file unchanged.
+  seamcheck before (.lake/seams-before.json, 7.5 min): fail 8 = declared 4 + hidden 4, hidden ours 0,
+  hidden upstream-only 4 (unchanged, not in this task's scope); §F43 undeclared rows with non-empty
+  needs_ours: none. After: identical (no Lean change).
+  Per-site outcome (each variant compiled with `lake env lean` on a copy, ~5 s; rows re-measured with
+  scripts/seamprobe.py, ~75 s, and for the def with seamcheck's template restricted to a name prefix):
+  - 159 seamConnectingNatTrans (naturality field): a plain term
+    `(Category.id_comp _).trans ((congrArg _ (congrArg _ h.symm)).trans ((congrArg _ (Category.assoc _ _ _).symm).trans (Category.assoc _ _ _).symm))`
+    builds without the marker, BUT `seamConnectingNatTrans._proof_5` (the naturality proof) FAILs `.implicit`
+    with needs [Rep.quotientToInvariantsFunctor] both with the old rw proof and the new term: the ARG mismatch
+    is in the `app` composite `δ ≫ (Ĥ¹≅H¹ at S.X₁.quotientToInvariants U₀).hom` itself. Kept-upstream-annotated
+    (removing it would hide the seam where the gate cannot see it).
+  - 226 seamConnectingNatTrans_comp_seamRightNatTrans_app: statement contains the same `δ ≫ iso.hom` crossing;
+    kept-upstream-annotated.
+  - 461 tateδ_tateInflationMapH1_range_eq_layerδ: dropping `simp only [ModuleCat.hom_comp]` builds without the
+    marker; seamprobe still FAIL needs [Rep.quotientToInvariantsFunctor] (statement `δ_{U₀} ≫ tateInflationMapH1`
+    crosses spellings). Kept-upstream-annotated (would be RELOCATED, not reduced).
+  - 497 seamConnectingNatTrans_app_range_eq_layerδ: `rw [seamConnectingNatTrans_app]; exact (congrArg _ key.symm).trans
+    (Category.assoc _ _ _).symm` builds without the marker; seamprobe still FAIL same needs (statement RHS crosses).
+    Kept-upstream-annotated.
+  - 999 tateCohFunctor_one_map_eq: `rw [← Category.assoc, Iso.eq_comp_inv]; exact hn` builds without the marker;
+    seamprobe still FAIL needs [groupCohomology.functor] (Mathlib's comparison naturality exists only in functor
+    form). Kept-upstream-annotated.
+  The rfl spelling-bridge plan cannot work here: a bridge `(quotientToInvariantsFunctor S).obj X = X.quotientToInvariants S`
+  lets tactics fire, but the mixed composites are in the STATEMENTS (fixed by port-source) and in the app body, so
+  the `.implicit` re-check fails regardless. Real fix is upstream: make `Rep.quotientToInvariantsFunctor`'s `obj`
+  reducible (e.g. `@[simps]` + `implicit_reducible`) in Mathlib, or `attribute [local implicit_reducible]
+  Rep.quotientToInvariantsFunctor` (TechDebt §1 item 4 fallback, but the task forbids a flag swap).
+  Lessons:
+  - Next time, before removing a respectTransparency marker, check whether the decl's STATEMENT (or a def's body)
+    already composes across two spellings (e.g. `TateCohomology.δ` of `S.map F` followed by a map out of
+    `F.obj`-unfolded objects): then every proof route fails `.implicit` and removal is only a relocation; a
+    term-mode `exact` always gets past the elaborator, so "it builds" proves nothing.
+  - Watch for markers on defs: seamcheck skips `_proof_N` constants, so a flag removed from a def's proof field is
+    invisible to the gate. Measure it by rendering seamcheck's template with the driver anchor
+    `if SeamCheck.internalName env n then continue` replaced by a name-prefix filter (~2 min per module).
+  - Next time, iterate on flag-removal variants with `lake env lean <copy>.lean` in parallel (5 s each for this
+    1000-line module) and re-measure only the touched rows with `scripts/seamprobe.py` (~75 s) instead of the
+    full seamcheck (7.5 min here, dominated by two hidden-upstream rows of 180 s and 120 s).

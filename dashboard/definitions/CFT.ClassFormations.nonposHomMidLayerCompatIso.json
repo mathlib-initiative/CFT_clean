@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.nonposHomMidLayerCompatIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] nonposHomMidLayerCompatIso` right after the definition in CFT/ClassFormations/CofinalLayerHomTNNonposResidualPrimalMatchMid.lean (signature text untouched); rebuilt the module and re-ran seamcheck.",
+   "outcome": "seam removed in nonposHomMidDeflationRecon",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchMid: before (.lake/seams.json) nonposHomMidDeflationRecon was hidden `ours` with both definitions in its load-bearing set; after the tag (.lake/seams2.json) hidden `ours` 1 -> 0, the theorem's residual set is Mathlib-only; module builds green and warning-free."
+  }
+ ],
+ "reason": "Transparent wrapper: the body is `(Rep.quotientToInvariantsFunctor S).mapIso ψ` of the named coefficient iso `nonposHomMidCollapseCoeffIso` (a functor image of a known iso); the compatibility proof `fun _ => rfl` in nonposHomMidDeflationRecon reads through it.",
+ "task": "port-classformations-l47-3",
+ "date": "2026-10-06"
+}

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
 import CFT.ClassFormations.FiniteLayerHomTN
+import CFT.ClassFormations.FiniteNakayamaTatePontryagin
 import CFT.FiniteReciprocity.NakayamaMap
 
 /-!
@@ -30,8 +31,10 @@ by combining
   the `#H`-torsion subgroup `(ℚ/ℤ)[#H]` (`torsionArrowEquiv`), and
   `ℤ`-linear maps into `ℚ/ℤ` are exactly characters (`qArrowCharEquiv`).
 
-All the codomain-identification helpers are reused verbatim from
-`CFT/FiniteReciprocity/NakayamaMap.lean`; only the degree/module generality is new.
+The construction itself is `CFT.ClassFormations.nakayamaTateDualIso`
+(`CFT/ClassFormations/FiniteNakayamaTatePontryagin.lean`, which does not need
+`[Module.Finite ℤ A]`); this module only restates it under the `A`-f.g. hypotheses and
+specializes it to the finite layer.
 
 ## Deliverables
 
@@ -69,64 +72,16 @@ variable {H : Type} [Group H] [Finite H] [DecidableEq H]
 `Ĥⁱ(H, Hom(A,C)) ≅ (Ĥ²⁻ⁱ(H, A))ᵛ`, where `(-)ᵛ = CharacterModule`.
 
 This is the general-`i`, general-`A` analogue of
-`CFT.FiniteReciprocity.tnZeroDual` (`i = 0`, `A = ℤ`); the construction and all
-codomain-identification helpers are reused verbatim from there. -/
+`CFT.FiniteReciprocity.tnZeroDual` (`i = 0`, `A = ℤ`); it is
+`nakayamaTateDualIso` (which does not need `[Module.Finite ℤ A]`). -/
 -- blueprint.tex tn:nakayama-tate (dual form); cf. CFT.FiniteReciprocity.tnZeroDual
 noncomputable def tnDualCharacterModuleIso
     (C : Rep ℤ H) (c : cocycles₂ C) (hC : IsClassModule C)
     (hγ : IsFundamentalClass C (tateClassOfCocycle C c))
     (A : Rep ℤ H) [Module.Free ℤ A] [Module.Finite ℤ A] (i : ℤ) :
     tateCohomology ((Rep.ihom A).obj C) i ≅
-      ModuleCat.of ℤ (CharacterModule (tateCohomology A (2 - i))) := by
-  classical
-  -- Length (~43 lines, half comments): necessary — four genuine steps (Nakayama adjoint iso,
-  -- the torsion identification `Ĥ²(H,C) ≅ (ℚ/ℤ)[#H]`, its `ℤ`-linear promotion, the codomain
-  -- `Hom(-, (ℚ/ℤ)[#H]) ≅ CharacterModule` on torsion modules), each a named Mathlib/CFT iso.
-  -- Extraction: `CFT.FiniteReciprocity.tnZeroDual` is the `A = ℤ`, `i = 0` instance of this
-  -- construction and could be re-derived from it, but it lives upstream (FiniteReciprocity) and
-  -- is not part of this port slab. Strategy: direct composition, not circular.
-  -- `A` is `ℤ`-free, so the Tate–Nakayama adjoint is an iso at degree `i`.
-  haveI := tn_nakayama_tate C c hC hγ A i
-  -- Every element of `Ĥ²⁻ⁱ(H,A)` is `#H`-torsion (`foundations:annihilation`).
-  have hX : ∀ x : (tateCohomology A (2 - i) : Type),
-      (Nat.card H : ℤ) • x = 0 := by
-    intro x
-    rw [Nat.card_eq_fintype_card, natCast_zsmul]
-    exact CFT.Foundations.card_smul_tateCohomology A (2 - i) x
-  -- The invariant map + torsion identification give `Ĥ²(H,C) ≅ (ℚ/ℤ)[#H]`.
-  let e0 :
-      (tateCohomology C 2 : Type) ≃+
-        (Submodule.torsionBy ℤ (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)}) (Nat.card H : ℤ)) :=
-    (CFT.FiniteReciprocity.invTop C c hC hγ).trans
-      (CFT.FiniteReciprocity.zmodQZTorsionEquiv (G := H))
-  -- Promote to a `ℤ`-linear equivalence (ambient `ℤ`-scalars are unique).
-  let ea :
-      tateCohomology C 2 ≃ₗ[ℤ]
-        (Submodule.torsionBy ℤ (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)}) (Nat.card H : ℤ)) :=
-    e0.toLinearEquiv (fun r x => by
-      simpa only [Int.cast_id] using map_intCast_smul e0 ℤ ℤ r x)
-  -- The codomain identification lives on the *nice* torsion target `T = (ℚ/ℤ)[#H]`
-  -- (canonical `Module ℤ`), so the hom↔linear-map bridge `ModuleCat.homLinearEquiv`
-  -- synthesises `SMulCommClass ℤ ℤ T` without the `ℤ`-linear diamond.
-  let codEquiv :
-      ((ihom (tateCohomology A (2 - i))).obj
-          (ModuleCat.of ℤ (Submodule.torsionBy ℤ (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)})
-            (Nat.card H : ℤ))) : Type)
-        ≃ₗ[ℤ] CharacterModule (tateCohomology A (2 - i)) :=
-    ModuleCat.homLinearEquiv.trans
-      ((CFT.FiniteReciprocity.torsionArrowEquiv
-          (tateCohomology A (2 - i) : Type) hX).trans
-        (CFT.FiniteReciprocity.qArrowCharEquiv
-          (tateCohomology A (2 - i) : Type)))
-  -- Assemble: adjoint iso, reindex `i + (2 - i) = 2`, post-compose `ihom.mapIso ea`
-  -- (kept in `ModuleCat`, so `Ĥ²(H,C)`'s Rep-`Module` never meets a linear-map
-  -- space), then the codomain identification.
-  refine asIso (nakayamaAdjoint C A i) ≪≫ eqToIso ?_ ≪≫
-    (ihom (tateCohomology A (2 - i))).mapIso ea.toModuleIso ≪≫
-    codEquiv.toModuleIso
-  refine congrArg (fun n => (ihom (tateCohomology A (2 - i))).obj
-    (tateCohomology C n)) ?_
-  omega
+      ModuleCat.of ℤ (CharacterModule (tateCohomology A (2 - i))) :=
+  nakayamaTateDualIso C c hC hγ A i
 
 /-- **Finite Tate–Nakayama duality in `CharacterModule` form, as an `AddEquiv`**
 (`tn:nakayama-tate`, dual form).  The bare additive isomorphism underlying

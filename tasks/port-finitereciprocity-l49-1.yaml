@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-finitereciprocity-l49-1
 title: "Port 3 FiniteReciprocity module(s), import level 49, slab 17: Inflation, NakayamaMapNaturality, NaturalityGroupIsoZMod"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l01-1, port-classformations-l22-1, port-finitereciprocity-l47-1, port-finitereciprocity-l48-1]
 summary: "Port 3 module(s) of CFT.FiniteReciprocity from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
@@ -57,3 +57,31 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  Done 2026-10-06 (worktree_000486): all three modules ported, full build green, `bash scripts/port-gate.sh` GATE PASS
+  (41 theorems, hidden ours 0, declared ours 1).
+  - Retired names: `Foundations.tateCohomology` -> `tateCohomology`; `Foundations.tateCohomologyFunctor (k := _)` ->
+    `tateCohomologyFunctor (R := _)`; `Foundations.les_δ` -> `groupCohomology.δ`; `Foundations.les_δ_naturality` ->
+    `groupCohomology.δ_naturality` (TechDebt §C4 table, already in the map; sigdiff OK, no map entries added).
+  - File-level `attribute [local instance] Fintype.ofFinite` -> named `noncomputable local instance` (Naturality idiom).
+  - Tagged `@[implicit_reducible]` (wrappers, verdict files written): Inflation's pr, invariantsQuotientFwd/Bwd/Iso/Id,
+    deflation, tateInf2, tateInf2Gen, tateInfZ2, zmodToQModZ, zrepInvEquiv, zrepQuotInvIso, qzModInvEquiv,
+    qzModQuotInvIso, qrepInvEquiv, qrepQuotInvIso, qzModInf1, spanToZmultiples, InflGammaRel; zmodCastCard.
+  - Repointed to existing API lemmas: isFundamentalClass_iff (infl_inv), Cup.pull_apply (inflZ_cochain_eq),
+    zmodQZTorsionEquiv_apply_coe (zmodToQModZ_charEval), hTwoZIsoHOneQModZ_inv (deltaIso_comm_infl);
+    zmodToQModZ_one uses `rw [cyclicTargetAddEquivZMod]` instead of `unfold` (verdict api-lemma written).
+  - Declared + annotated: Inflation inf_zero_eq, deltaIso_comm_infl (upstream), infl_cup (tateCup, uncaptured),
+    zmodToQModZ_invTop_eq (invTop, inline attempt record; fix = invTop_apply API lemma, owned by
+    port-finitereciprocity-l48-1-1 whose notes were extended); NakayamaMapNaturality tnZeroDual_naturality_res_corDual,
+    naturality_ver_square (uncaptured).
+  - Long proofs: three-question comments on 11 theorems; infl_cup lost its cocycle-representative block to the new
+    `exists_cocycle_tateCocycleClass_two`; naturality_ver_square's two `calc`s are forced (rw golf fails, see comment).
+  Lessons:
+  - Next time, tag every wrapper `def` of a freshly ported module in one pass before the first seamcheck re-run: 20 tags
+    in Inflation cleared 15 of 18 ours rows in one 5-minute seamcheck instead of one row per round.
+  - Watch for a stale olean when a seamcheck runs right after a failed experimental build: the module reports
+    `SCRIPT-ERR` with checked=0; rebuild green before every seamcheck run.
+  - `seamcheck --assume <def>` is a cheap what-if before spending a tag in a landed module: here it showed tagging invTop
+    would not clear `zmodToQModZ_invTop_eq` (an API lemma is needed), saving a NakayamaMap rebuild.
+  - Declared NOT-CAPTURED rows are skipped by the gate's attempt check (port_gate_check.py judge loop), so their
+    annotation is for the reviewer; only captured declared rows need complete verdicts for every `needs` definition.

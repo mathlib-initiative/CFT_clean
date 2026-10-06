@@ -104,17 +104,22 @@ notes: |
 
   Session 1 (2026-10-04): superseded by the round-2 revision below (reviewer rejected two §C18 relocations).
 
-  Round 2 (2026-10-04) — DONE. Final counts before → after: core set_option 4 → 3 (respectTransparency 3 → 2;
-  maxRecDepth 4000 → 800), erw 2 → 2, change 1 → 1. No tag, no new declarations, statements unchanged
-  (sigdiff rule 5 OK).
-  Seamcheck after (.lake/seams4.json): 3 checked, 1 OK (`stdChangeOfGroupChainMap_f_zero`), 2 FAIL declared
-  (`barResolution_augmentation_isoInv`, `stdChangeOfGroupChainMap_lifts_id`); hidden 0; needs_ours [] everywhere.
+  Round 2 (2026-10-04): superseded by round 3 below for l.78 only (reviewer: the bare-`rfl` `_f_zero` was a relocation).
+
+  Round 3 (2026-10-04) — DONE. Final counts before → after: core set_option 4 → 4 (respectTransparency 3 → 3;
+  maxRecDepth 4000 → 800, a reduction of the value only), erw 2 → 2, change 1 → 1. No flag removed; the module's
+  proof text is port-source except the maxRecDepth value. No tag, no new declarations, statements unchanged
+  (sigdiff rule 5 OK). Net result of the task: every one of the six sites now carries an honest annotation (zero at
+  filing) and the recursion-depth budget is 5x smaller.
+  Seamcheck after (.lake/seams5.json): 3 checked, 0 OK, 3 FAIL declared (`stdChangeOfGroupChainMap_f_zero`,
+  `barResolution_augmentation_isoInv`, `stdChangeOfGroupChainMap_lifts_id`); hidden 0; needs_ours [] everywhere.
   Per-site outcome:
-  - l.78 flag on `_f_zero`: REDUCED. Flag and `rw [stdChangeOfGroupChainMap, comp_f, comp_f]` deleted; bare `rfl`
-    compiles flag-off and seamcheck reports the row OK. (The `rw` route fails flag-off: comp_f cannot match through the
-    `(shRes H).complex` codomain; `simp only [stdChangeOfGroupChainMap, comp_f, Functor.mapHomologicalComplex_map_f]`
-    also leaves the goal, comp_f unused.) Caveat for the reviewer: `with_implicit rfl` fails here both with and without
-    the tag, so seamcheck OK is the only clean-signal for this row.
+  - l.78 flag on `_f_zero`: KEPT, port-source proof `rw [stdChangeOfGroupChainMap, comp_f, comp_f]; rfl` restored,
+    annotated `…::backward.isDefEq.respectTransparency=false::stdChangeOfGroupChainMap_f_zero` upstream, needs
+    [Functor.mapProjectiveResolution, Rep.barResolution] (seams5, same as seams0). Flag-off the comp_f rewrites cannot
+    match through the `(shRes H).complex` codomain. Round 2's bare `rfl` was RELOCATED, not reduced: seamcheck said OK
+    only because the top-level value is not compared with the declared type (TechDebt.md l.2940); `with_implicit rfl`
+    still failed, and that `rfl` additionally unfolds our `stdChangeOfGroupChainMap`. Reverted.
   - `stdChangeOfGroupChainMap` tag: DROPPED, verdict file deleted. Measured that it removes no seam: tag on vs tag off
     gives identical seamcheck on this module (`_f_zero` OK both ways, .lake/seams3.json vs .lake/seams4.json) and on
     both consumers ShapiroStdBarMatch / ShapiroStdBarReshape (.lake/seams_cons_on.json vs .lake/seams_cons_off.json;
@@ -145,4 +150,6 @@ notes: |
   - Next time `rw [h]` fails with a pattern that prints identically to a target subterm, suspect a hidden carrier type
     (here `(barResolution k G).complex.X 0` vs `(standardComplex k G).X 0` left by a `show … from rfl`): restating the
     local `have` at any coercion spelling does not help, only an upstream `π` lemma would.
-  - Seamcheck can report a bare-`rfl` lemma OK while `with_implicit rfl` fails; run both before calling a row clean.
+  - Next time a flag falls because the whole proof became a bare `rfl`/`exact` term, treat seamcheck OK as no signal
+    (top-level value vs declared type is unchecked, TechDebt.md l.2940): run `with_implicit` on that term; if it fails,
+    the flag was relocated, so restore the proof (or report RELOCATED with a `::upstream::` row), never REDUCED.

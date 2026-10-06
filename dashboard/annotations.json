@@ -8895,6 +8895,16 @@
   "task": "port-debt-foundations-shapirostdchangeofgroup-1",
   "date": "2026-10-04"
  },
+ "CFT.Foundations.ShapiroStdChangeOfGroup::backward.isDefEq.respectTransparency=false::stdChangeOfGroupChainMap_f_zero": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.Functor.mapProjectiveResolution",
+   "Rep.barResolution"
+  ],
+  "note": "Kept, port-source proof text `rw [stdChangeOfGroupChainMap, HomologicalComplex.comp_f, HomologicalComplex.comp_f]; rfl` (task port-debt-foundations-shapirostdchangeofgroup-1, round 3). Load-bearing set Mathlib-only (seamcheck .lake/seams5.json: FAIL declared, needs_ours = []; err at the `rfl` argument of the `Eq.mpr`: the composite's codomain is `(shRes H).complex.X 0`, which is `(barResolution k G).complex.X 0` restricted only through `Functor.mapProjectiveResolution`). Measured flag off (round 1): the `HomologicalComplex.comp_f` rewrites do not match through the `(shRes H).complex` codomain. Round 2 replaced the proof by a bare `rfl`; seamcheck then reported OK only because a top-level value is not compared with the declared type (TechDebt.md l.2940), while `with_implicit rfl` still failed, so that was a relocation and was reverted. The bare `rfl` would additionally unfold our `stdChangeOfGroupChainMap`; the port-source proof avoids that by rewriting with its equation lemma, so no `CFT.*` definition is load-bearing here. Upstream: a Mathlib `Functor.mapProjectiveResolution_complex` / `Rep.barResolution_complex` simp lemma; roadmap L (#32840).",
+  "task": "port-debt-foundations-shapirostdchangeofgroup-1",
+  "date": "2026-10-04"
+ },
  "CFT.Foundations.ShapiroStdChangeOfGroup::backward.isDefEq.respectTransparency=false::stdChangeOfGroupChainMap_lifts_id": {
   "cause": "upstream",
   "needs": [

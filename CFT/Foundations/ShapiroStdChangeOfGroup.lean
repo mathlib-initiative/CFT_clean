@@ -75,6 +75,7 @@ noncomputable def stdChangeOfGroupChainMap (H : Subgroup G) :
       (Rep.barComplex.isoStandardComplex k G).inv
 
 omit [Finite G] in
+set_option backward.isDefEq.respectTransparency false in
 /-- The degree-`0` component of `stdChangeOfGroupChainMap` unfolds to the composite
 of the three degree-`0` comparison components. -/
 lemma stdChangeOfGroupChainMap_f_zero (H : Subgroup G) :
@@ -82,6 +83,7 @@ lemma stdChangeOfGroupChainMap_f_zero (H : Subgroup G) :
       = (Rep.barComplex.isoStandardComplex k ↥H).hom.f 0 ≫ (barCmp H).f 0 ≫
           (Rep.resFunctor H.subtype).map
             ((Rep.barComplex.isoStandardComplex k G).inv.f 0) := by
+  rw [stdChangeOfGroupChainMap, HomologicalComplex.comp_f, HomologicalComplex.comp_f]
   rfl
 
 omit [Finite G] in

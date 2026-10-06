@@ -1,7 +1,8 @@
 # Slab 17 report — 100 modules (levels 44–49)
 
 Task `port-slab-17-finalize` (worktree_000498, base `5ac3dd54d`), 2026-10-06. Numbers come from the commands in §8; `.lake/` is
-gitignored, so this report is the durable record. **No Lean change.** **Status: blocked** on one missing verdict (§3): the
+gitignored, so this report is the durable record. **One Lean change**: `@[implicit_reducible]` on the iso-composite wrapper
+`CFT.Duality.apexNatIso` (§4), which removes a hidden `ours` seam the gate could not see. **Status: blocked** on one missing verdict (§3): the
 slab-level ledger check fails on `CFT.FiniteReciprocity.invTop`, owned by the open task `port-debt-finitereciprocity-invtop-1`,
 which this finalize now depends on. Everything else below is measured and final; the next finalize session re-runs §3 (and the
 two FiniteReciprocity modules' seamcheck) once that task lands, updates §1/§3, and sets the task complete.
@@ -19,8 +20,8 @@ early (`ClassFormations.TateLESExactA'Unbounded`, `port-classformations-l50-3`; 
 
 | check | command | result |
 |---|---|---|
-| full build | `lake build` (`.lake/worker-build.log`) | `Build completed successfully (4867 jobs)`, no warning |
-| gate | `bash scripts/port-gate.sh` (`.lake/gate.log`) | `GATE PASS (no changed Lean files)`; `SORRY GATE PASS: 0 licensed sorries (baseline 0), 0 tracked` |
+| full build | `lake build` (`.lake/worker-build.log`; after the tag `.lake/worker-build2.log`) | `Build completed successfully (4867 jobs)`, no warning |
+| gate | `bash scripts/port-gate.sh` (`.lake/gate.log`; after the tag `.lake/gate3.log`) | `GATE PASS (no changed Lean files)`, then `GATE PASS` with `TopologicalPairing` changed (rule 5 OK, rules 2-4 OK); `SORRY GATE PASS: 0 licensed sorries (baseline 0), 0 tracked` |
 | tracked sorries | `python3 scripts/sorry_check.py --tracked-json` | `[]` |
 | rules 2–4, slab | `PORT_GATE_BASE=<base> python3 scripts/port_gate_check.py seams .lake/slab-17-seams.json <100 files>` | both bases: `812 theorems in 100 module(s); hidden ours 0; declared ours 11; mode attempt; hb-recheck OK 2; uncaptured ours-blocked OK 22, HB-TIMEOUT 2` → `rules 2-4 OK` |
 | rules 2–4, window extras | same over `.lake/pr-extra-seams.json` (27 files, `--upstream superset-ours`) | both bases: `804 theorems in 27 module(s); hidden ours 0; declared ours 2; mode attempt; hb-recheck OK 6; uncaptured ours-blocked OK 7, FAIL 1, HB-TIMEOUT 2` → `rules 2-4 OK`; the FAIL row is inherited (§4, `port-slab-17-followup-1`) |
@@ -45,7 +46,7 @@ early (`ClassFormations.TateLESExactA'Unbounded`, `port-classformations-l50-3`; 
   `port-duality-l47-2`).
 * **Ledger.** 182 verdict files name a slab-17 chunk: **135 `tagged`, 45 `api-lemma`, 2 `difficult`** (151 of them landed in this
   window: 116 tagged, 33 api-lemma, 2 difficult; the rest with the 26 modules in slab 14's window). The window's debt tasks and
-  follow-ups add 13 more (4 tagged, 8 api-lemma, 1 restructured). Ledger-wide: 2250 verdicts (1737 tagged, 460 api-lemma, 25
+  follow-ups add 13 more (4 tagged, 8 api-lemma, 1 restructured). The finalize adds 1 (`CFT.Duality.apexNatIso`, tagged, §4). Ledger-wide: 2250 verdicts (1737 tagged, 460 api-lemma, 25
   restructured, 28 difficult, 0 deferred).
 * **Window extras** (§5): debt reduction in the 25 modified files against `25bb240db` (comments stripped, `.lake/fin/delta.py`):
   `set_option … in` 89 → 50, `erw` 29 → 15, `implicit_reducible` 99 → 112.
@@ -104,12 +105,16 @@ pasted errors; both would go with an `@[implicit_reducible]` `Rep.ihom` upstream
   (`seam_allow_probe.py`, 4M units) with only the 134 recorded Mathlib constants allowed passes (`WITH-ALLOW(134) OK`, 86 s) and
   minimises to `MIN [LinearMap.toAddMonoidHom, LinearMap.ofClass, Rep.quotientToInvariantsFunctor, Submodule.subtype,
   LinearMap.codRestrict, AddEquiv.symm]` — Mathlib only (upstream; `Rep.quotientToInvariantsFunctor` again).
-  For `apexIso_hom_tateProfiniteι` the same probe with its 87 recorded Mathlib constants allowed **FAILS** on
-  `apexIso_hom_tateProfiniteι` (`ARG congrArg (fun x => x ≫ (forgetTopModuleCat ℤ).map (continuousInf …)) (Category.id_comp
-  (NatIso.ofComponents (bridgeU C …) …))`, 70 s) — the prefix is incomplete, so this decides nothing; ours-blocked probes at
-  4M units (`seam_blockours_probe.py`, `.lake/fin/bo-b.log`) was started at 12:19 — see the addendum at the end of §8; an allow
-  probe with the whole convention set (3077 Mathlib constants) does not compile (code-generator recursion depth on the literal list).
-  The row is not charged by the gate (`rules 2-4 OK`); reviewer item 3.
+  **`apexIso_hom_tateProfiniteι` was a hidden `ours` seam, now removed.** The ours-blocked probe at 4M units
+  (`seam_blockours_probe.py`, ~48 min) **FAILED**: `ARG congrArg (fun x => x ≫ (forgetTopModuleCat ℤ).map (continuousInf …))
+  (Category.id_comp ((NatIso.ofComponents (bridgeU C ·.unop 2) …).inv.app (op U)))` against a goal holding
+  `(CFT.Duality.apexNatIso C).hom.app (op U)` — the proof's `simp only [apexNatIso, …]` delta step. `apexNatIso` is
+  `NatIso.ofComponents (fun _ => Iso.refl _) _ ≪≫ (finiteLayerBridgeNatIso C 2).symm` (the second factor already tagged): a
+  transparent wrapper, so the finalize **tagged it `@[implicit_reducible]`** (verdict `dashboard/definitions/CFT.Duality.apexNatIso.json`,
+  `tagged`; full build green). Decided with the stored-term allow probe and the row's 87 recorded Mathlib constants: FAIL at
+  that step before the tag, **`WITH-ALLOW(87) OK`** (70.7 s) after it, `MIN [HomologicalComplex.homologyFunctor, Eq.mpr,
+  groupCohomology, eqToHom, eqToIso]` — Mathlib only. The in-run ours-blocked check at 1M still times out on it (1171 s in the
+  gate run), so the gate keeps listing it as undecided; the allow probe is the decision.
 * No hidden captured row names an `ours` constant (`hidden ours 0` against both bases; `seam_report.py`: hidden buckets ours 0,
   upstream 60, convention 215, unknown 27).
 * **Extras: one decided hidden `ours` seam, inherited.** `Foundations.Corestriction.corCochain_one_apply`: undeclared, uncaptured,
@@ -290,8 +295,8 @@ half-sentence ("while The graded-commutativity sign").
 
 1. The 8 reshaped statements (§2) against `CONTCOHOM_TOPREP.md` §2.
 2. The 6 retirement-map rows (§2), in particular the four line-broken whole-application keys.
-3. The undecided uncaptured row `apexIso_hom_tateProfiniteι` (§4; its twin is decided clean) and the slab's two `difficult`
-   verdicts (§3).
+3. The finalize's tag on `CFT.Duality.apexNatIso` (§4: a wrapper; the seam it removed sat behind a 1M-undecided row) and the
+   slab's two `difficult` verdicts (§3).
 4. The `invTop` row (§3): until `port-debt-finitereciprocity-invtop-1` lands, the slab carries a captured declared seam whose
    definition has only an inline what-if record.
 5. The twin long proofs in `TateDeltaZeroConcrete{,Gen}` (§6).

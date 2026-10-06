@@ -2953,7 +2953,9 @@ theorems of `CFT_clean` depended on such unfolding and only 227 carried a marker
     REMOVED (`port-debt-profinitecohomology-continuousinfresdimshiftses-1`, `port-slab-15-followup-1`).
   - A ledger-only contribution (only `dashboard/`/`tasks/` changed) prints `GATE PASS (no changed Lean files)` with no
     seam stage: cite the seamcheck run by hand. A `maxHeartbeats` line is a core marker, so a row stays `declared` after
-    its transparency flag goes (`…-tatedeflationrestrictioncompat-1`, `…-tatecorestrictionnaturality-1`). Each `set … with`
+    its transparency flag goes (`…-tatedeflationrestrictioncompat-1`, `…-tatecorestrictionnaturality-1`). A `blockours:
+    HB-TIMEOUT` row is undecided, not clean: run `seam_allow_probe.py` with the row's recorded Mathlib constants (~70 s);
+    a FAIL whose `ARG` type names one of our defs is the seam, an OK is the decision (`apexNatIso`, report-17 §4). Each `set … with`
     `let` makes every later `rw` motive check costly in the cache-less replay (1.1M → 4.5k hb spelled out, `-l47-1-1`).
   - `err: ARG <head term>` is the first failing application of the *unminimised* check, not the location of the
     `ours` constants: clear the suspected source and re-run — the head rewrite needed only Mathlib constants once
@@ -6601,7 +6603,7 @@ merged into `main` with a merge commit, so `port/cft` stays an ancestor. Slab 1 
   `tateComplexIsoOfCompatiblePair_hom` API, twin-theorem diffing before the three-questions comment. Gate/tool commits in the
   window: none (`git log 7a108fcbf..HEAD -- scripts/ dashboard/tools/ PORT_STANDARD.md`).
 
-### P17. Port slab 17 — 100 modules, 73 new; clean gate, blocked on one inline-only verdict (2026-10-06)
+### P17. Port slab 17 — 100 modules, 73 new; one `ours` seam behind a 1M-undecided row fixed by a tag, blocked on one inline-only verdict (2026-10-06)
 
 - **Scope and result.** 35 chunk tasks (levels 44–49) landed 100 modules (43.5 kloc): 73 new in the PR window (28.9 kloc; 5
   reshaped modules, 8 reshaped statements), `ResCupCompat` modified (last licensed sorry filled: census baseline empty), 26 on
@@ -6610,10 +6612,12 @@ merged into `main` with a merge commit, so `port/cft` stays an ancestor. Slab 1 
   Slab run (`seamcheck.py --cache none --jobs 16 --timeout 3600 --hb-recheck-units 40000000 --uncaptured-ours-check-units
   1000000`, then `port_gate_check.py seams` against `port/cft` and `25bb240db`; report-17 §1): 812 theorems, `hidden ours 0;
   declared ours 11; uncaptured ours-blocked OK 22, HB-TIMEOUT 2`. Ledger: 182 verdicts name slab-17 chunks (135 tagged, 45
-  api-lemma, 2 difficult); 2250 ledger-wide (28 difficult, 0 deferred). No Lean change.
+  api-lemma, 2 difficult); 2250 ledger-wide (28 difficult, 0 deferred). One Lean change: `@[implicit_reducible]` on `apexNatIso`.
 - **The finding** (§F44): the ledger scan found `zmodToQModZ_invTop_eq`'s definition `invTop` with no verdict file, passed by the
   gate's inline-attempt fallback; the finalize depends on the existing owner `port-debt-finitereciprocity-invtop-1` (raised to
-  `high`). Two uncaptured rows stay undecided at 1M units; an inherited decided hidden
+  `high`). Of the two rows the in-run ours-blocked check left undecided at 1M, `seamLayerClass_eq_layerTateConnecting` is clean
+  (allow probe, Mathlib-only `MIN`) and `TopologicalPairing.apexIso_hom_tateProfiniteι` was a seam: FAIL at 4M on the iso
+  composite `apexNatIso` (a `simp only [apexNatIso]` delta step), tagged, allow probe OK after. An inherited decided hidden
   `ours` seam in the debt-touched `Corestriction` went to non-blocking `port-slab-17-followup-1` (§F43 again; report-17 §4).
 - **Cost.** Slab seamcheck 24 min wall at `--jobs 16` (11:47–12:11 CEST), the tail dominated by two 20-minute ours-blocked
   checks; the extras run took longer than the slab (`ContinuousInfResExact`'s in-run ours-blocked checks, the rows

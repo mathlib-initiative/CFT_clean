@@ -92,7 +92,7 @@ notes: |
   verdict file (gate passes it on the annotation's inline `tried` what-if); 3 uncaptured declared rows name invTop,
   tnZeroDual, qzInclZ, qModAddCircleEquiv, qArrowCharacterModuleEquiv (no verdicts). Finding (non-blocking): inherited
   decided hidden ours seam Corestriction.corCochain_one_apply (blockours FAIL, corArgs) -> port-slab-17-followup-1.
-  DONE already (do not redo): report tasks/sources/slab-17-report.md, dashboard/slabs/slab-17.json, TechDebt §P17 + §F44 +
+  (One Lean change after all: the apexNatIso tag, below.) DONE already (do not redo): report tasks/sources/slab-17-report.md, dashboard/slabs/slab-17.json, TechDebt §P17 + §F44 +
   Part II §8/§20/§21/§22 sharpening (+72/-4), 53 tasks marked `harvested: port-slab-17-finalize`.
   NEXT SESSION (after invtop-1 lands): re-run seamcheck (gate flags, --cache none) on CFT.FiniteReciprocity.Inflation,
   .NakayamaMapNaturality, .NakayamaMap and CFT.ClassFormations.FiniteNakayamaTatePontryaginNat; redo
@@ -101,7 +101,11 @@ notes: |
   "blocked" wording in TechDebt §P17's title/finding, set status complete. Chunks that merged after 5ac3dd54d belong to the
   next finalize's harvest. Uncaptured rows (report §4): seamLayerClass_eq_layerTateConnecting decided clean by the
   allow probe (MIN Mathlib-only); apexIso_hom_tateProfiniteι still undecided (ours-blocked probe at 4M started 12:19; see
-  report §8 addendum) — if still open, re-probe with seam_blockours_probe.py at BLOCK_UNITS>=4000000 under nohup.
+  report §4). UPDATE 14:05: apexIso_hom_tateProfiniteι was a hidden ours seam (ours-blocked FAIL at 4M on
+  CFT.Duality.apexNatIso, an iso-composite wrapper unfolded by `simp only [apexNatIso]`): tagged @[implicit_reducible]
+  in TopologicalPairing (verdict dashboard/definitions/CFT.Duality.apexNatIso.json); allow probe with the 87 recorded
+  Mathlib constants OK after the tag (MIN Mathlib-only); full build green; GATE PASS with the module changed (the gate still
+  lists the row as 1M-undecided — the allow probe is the decision, report §4).
   Lessons:
   - Next time, run the ledger scan (.lake/fin/analyse.py: every declared row's needs_ours against dashboard/definitions/)
     before writing anything: the gate's `rules 2-4 OK` accepts an inline `tried` record as an attempt, so a captured declared
@@ -114,4 +118,7 @@ notes: |
     the report while they run.
   - Watch for the harvest loop's candidate list: it returns 144 files, ~90 of them pre-convention tasks with no `harvested:`
     line; intersect with `git diff --name-only <prev finalize tip> HEAD -- tasks/` (53 here).
+  - Next time a row is `blockours: HB-TIMEOUT`, run seam_allow_probe.py with the row's recorded Mathlib constants first
+    (~70 s): its FAIL `ARG` here already named the seam (`apexNatIso`) that the 4M ours-blocked probe confirmed after 48 min;
+    tag/fix, re-run the allow probe, OK decides (TechDebt §20).
 

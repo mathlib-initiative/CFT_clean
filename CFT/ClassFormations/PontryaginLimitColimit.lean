@@ -348,6 +348,12 @@ of the layers, which holds for `[Module.Finite ℤ A]`.  Deferred to
 theorem tateProfiniteLayerPontryaginDualComparison_injective (j : ℤ) (hj : j ≤ 0) :
     letI : TopologicalSpace ↥(tateProfinite A j) := aSideTopology A j
     Function.Injective (tateProfiniteLayerPontryaginDualComparison A j hj) := by
+  -- Length (78 lines; PORT_STANDARD rule 7): necessary — the Mittag-Leffler argument has four
+  -- genuine steps (forget preserves the limit; the character vanishes on the projection image;
+  -- that image is a transition range; the colimit class dies at that stage). The reusable pieces
+  -- are already extracted (`eventualRange_subset_range_sectionEval`,
+  -- `tateProfiniteLayerPontryaginDualComparison_ι_apply`, `tateProfiniteTransportGrp`); what
+  -- remains is glue specific to this diagram. Strategy direct, not circular.
   classical
   let : TopologicalSpace ↥(tateProfinite A j) := aSideTopology A j
   have : IsCofiltered (OpenNormalSubgroup G) :=
@@ -494,6 +500,12 @@ theorem limitπ_ker_nhds_basis {J : Type} [SmallCategory J] [IsCofiltered J]
     (F : J ⥤ ProfiniteGrp.{0}) [∀ U : J, Finite ↥(F.obj U)]
     {N : Set ↥(limit F)} (hN : IsOpen N) (h1 : (1 : ↥(limit F)) ∈ N) :
     ∃ U : J, ∀ x : ↥(limit F), (limit.π F U) x = 1 → x ∈ N := by
+  -- Length (61 lines; PORT_STANDARD rule 7): necessary — this already is the extracted general
+  -- lemma (any cofiltered `ProfiniteGrp` limit of finite groups); the body is the
+  -- product-topology basic-open computation plus one cofiltered lower bound, with no construction
+  -- to fix. Mathlib has no such lemma at this pin (only
+  -- `ProfiniteGrp.exist_openNormalSubgroup_sub_open_nhds_of_one`, which does not name the
+  -- projections). Strategy direct, not circular.
   classical
   -- Identify `limit F` with the explicit `ProfiniteGrp.limitCone`.
   let t : Limits.LimitCone F := ⟨ProfiniteGrp.limitCone F, ProfiniteGrp.limitConeIsLimit F⟩
@@ -571,6 +583,11 @@ theorem tateProfiniteπ_ker_cofinal (j : ℤ) (hj : j ≤ 0)
     (hW1 : (1 : Multiplicative ↥(tateProfinite A j)) ∈ W) :
     ∃ U : OpenNormalSubgroup G, ∀ x : ↥(tateProfinite A j),
       (tateProfiniteπ A j hj U).hom x = 0 → Multiplicative.ofAdd x ∈ W := by
+  -- Length (48 lines; PORT_STANDARD rule 7): necessary — transport of `W` along
+  -- `aSideAddEquiv` (continuous by `tateProfiniteHomeomorphOfGrp`) to the cofiltered limit,
+  -- then the general `limitπ_ker_nhds_basis` (extracted above) and back; the transport
+  -- bookkeeping is the length.
+  -- Strategy direct, not circular.
   classical
   have htop : aSideTopology A j = aSideTopologyNonpos A j hj := dite_eq_left hj
   let : TopologicalSpace ↥(tateProfinite A j) := aSideTopologyNonpos A j hj

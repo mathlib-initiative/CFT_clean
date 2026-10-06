@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-tatedeltazeroconcretegen-1
 title: 'Debt reduction: CFT.ClassFormations.TateDeltaZeroConcreteGen — 4 set_option, 0 erw: local coset/colimit API lemmas,
   2 upstream seams likely stay'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The landed general-k degree-0 connecting-map module carries 4 scoped core set_options (all backward.isDefEq.respectTransparency
@@ -85,3 +85,43 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 4, "erw": 0, "change": 7, "respectTransparency": 4, "heartbeats_or_recdepth": 0}.
+
+  ## Session 2026-10-07 (worker) — outcome
+
+  Counts before → after (grep on the module): scoped core `set_option` 4 → **0**; `erw` 0 → 0;
+  `change` 7 → **6** (the `change` at old line 799 became `rw [← finiteLayerSystemNatTrans_app]`).
+  No def-level marker, no file-level option, no sorry; `sigdiff port/cft` → `rule 5 OK`.
+
+  Seamcheck (`--cache none`) before → after: declared 4 → 0; hidden 14 → 19 (the four former
+  declared rows + the new rfl-body junction lemma `tateProfiniteLayerZeroQuotEquivGen_mkQ`);
+  hidden `ours` 0 → 0; declared `ours` 2 → 0 (`needs_ours` empty on every row). Every remaining
+  row needs only convention-set Mathlib constants.
+
+  | Old line | Declaration | Outcome |
+  |---|---|---|
+  | 85 | `tateZeroFromInvariantsGen_map_smul` | marker removed; `invariantsOfInvariantsEquiv` out of needs via new rfl junction lemma `tateProfiniteLayerZeroQuotEquivGen_mkQ`. RELOCATED: still fails `.implicit` on `Submodule.quotientRel` (+`Function.Injective`) → `…::upstream::tateZeroFromInvariantsGen_map_smul` |
+  | 162 | `tateProfiniteMap_zero_tateZeroFromInvariantsGen` | marker removed via new `tateProfiniteLayerZeroQuotEquivGen_symm_mk` (rewrite the inverse transport to a `mkQ` coset *before* applying `tateCohomologyFunctor_map_zero_conj`, so the composite is applied at a `Submodule`-quotient element) + landed `invariantsOfInvariantsEquiv_coeffInvariantsMap`. RELOCATED: `Submodule.quotientRel` (inherited from the landed statement of `tateProfiniteLayerZeroIsoAddGen_inv_apply`) → `…::upstream::tateProfiniteMap_zero_tateZeroFromInvariantsGen` |
+  | 510 | `layerInfl_naturalityGen` | marker removed; `tateProfinite` out of needs via new `colimit_ι_comp_eqToHom_comp_tateProfiniteMap_oneGen` (general-k, literal degree 1). RELOCATED: `groupCohomology.functor` (final `(Category.assoc _ _ _).symm`) → `…::upstream::layerInfl_naturalityGen` |
+  | 690 | `exists_refine_layerInfl_eq_of_coeff_layerInfl_eq_zeroGen` | marker removed (`change` → `rw [← finiteLayerSystemNatTrans_app]`, naturality/`map_zero` term-mode, redundant `rfl` dropped). RELOCATED: `groupCohomology.functor` → `…::upstream::exists_refine_layerInfl_eq_of_coeff_layerInfl_eq_zeroGen` |
+
+  Definitions: no new tag, no new verdict file — the existing verdicts are confirmed and were
+  cited, not re-spent: `invariantsOfInvariantsEquiv` (api-lemma, port-classformations-l07-1),
+  `tateProfinite` (api-lemma, port-profinitecohomology-l32-1), `tateProfiniteLayerZeroQuotEquivGen`
+  / `layerInfl` (tagged). The four old `backward…` annotation keys were replaced by the four
+  `::upstream::` keys above (same position in annotations.json).
+
+  Lessons:
+  - Next time a `respectTransparency.types false` sits on a quotient-transport proof, rewrite the
+    AddSubgroup-quotient element into its `Submodule.mkQ` form with an rfl junction lemma *before*
+    applying a `ModuleCat` composite to it: `simp only [comp_apply]` silently does nothing when the
+    argument's type is the other quotient spelling (it reported "unused simp arg", not an error).
+  - Next time a ℤ-only `tateProfinite` colimit-leg API lemma is missing for general k, restate it
+    locally at the literal degree `1` (the spelling `layerInfl` uses); `rw` cannot instantiate
+    `Int.toNat ?i` against `1` (TateLES precedent), and the local statement drops `tateProfinite`
+    from `needs` at once.
+  - Watch for: removing a marker usually leaves a row failing on convention-set Mathlib constants
+    (`groupCohomology.functor`, `Submodule.quotientRel`); `rw [Category.assoc]`/`rw [map_zero]`
+    refuse such goals, `exact (Category.assoc _ _ _).symm` / `hfin.trans (map_zero _)` close them —
+    report the row as RELOCATED with an `::upstream::` annotation, not as a reduction.
+  - Module rebuild cost here is ~20 s (`lake build CFT.ClassFormations.TateDeltaZeroConcreteGen`),
+    seamcheck ~2–3 min; iterate on the module directly rather than through scratch files.

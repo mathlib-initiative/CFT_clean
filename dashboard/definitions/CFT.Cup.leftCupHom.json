@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.leftCupHom",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`inflCupProj_gen`'s `hcore` already rewrites with the existing rfl-API lemma `leftCupHom_hom_apply` (via `pairing_cupCochain_zero`); `CFT.Cup.pull` occurrences there repointed to `pull_apply`",
+   "outcome": "the theorem still fails: the port-source statement passes `(Rep.resFunctor π).map φ : res (A ⊗ B) ⟶ res C` to `tateCup (res A) (res B) (res C)`, which needs `res A ⊗ res B` unfolded; declared with `cause: construction`",
+   "evidence": "python3 scripts/seamprobe.py CFT.ClassFormations.DeflationCupProjection inflCupProj_gen: FAIL, err `ARG (Rep.resFunctor π).map φ : (Rep.resFunctor π).obj (A ⊗ B) ⟶ … ≠ …`"
+  }
+ ],
+ "reason": "Structure-built `Rep.ofHom` of an intertwining map; `leftCupHom_hom_apply` is its API and is used.",
+ "task": "port-classformations-l50-2",
+ "date": "2026-10-06"
+}

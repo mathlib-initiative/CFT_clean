@@ -209,6 +209,37 @@ noncomputable def homReducedCoeffMap (A C : Rep ℤ G) (U K WU WK : OpenNormalSu
         ((K : Subgroup G).map (QuotientGroup.mk' (WK : Subgroup G)))).map
       (homReducedCoeffStep A C WU WK hWUK hfixU)
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+/-- **Underlying-vector action of `homReducedCoeffMap`.**  On the underlying internal-hom
+vector, the reduced coefficient morphism is the coefficient step `homReducedCoeffStep` (the
+group-change inflation `quotInvariantsChange` and the invariants functor do not change
+underlying vectors). -/
+-- blueprint.tex foundations:inf-res (Prop. 1.29) — reduced coefficient morphism on vectors
+lemma homReducedCoeffMap_hom_apply_coe (A C : Rep ℤ G) (U K WU WK : OpenNormalSubgroup G)
+    (hUK : (K : Subgroup G) ≤ (U : Subgroup G))
+    (hWUK : (WK : Subgroup G) ≤ (WU : Subgroup G))
+    (hfixU : IsFixedBy A (WU : Subgroup G))
+    (x : (letI : (WU : Subgroup G).Normal := WU.isNormal'
+          letI : (WK : Subgroup G).Normal := WK.isNormal'
+          letI : ((U : Subgroup G).map (QuotientGroup.mk' (WU : Subgroup G))).Normal :=
+            Subgroup.Normal.map (U).isNormal' _ (QuotientGroup.mk'_surjective _)
+          Rep.res (homReducedQuot U K WU WK hUK hWUK)
+            (Rep.quotientToInvariants
+              ((Rep.ihom (Rep.quotientToInvariants A (WU : Subgroup G))).obj
+                (Rep.quotientToInvariants C (WU : Subgroup G)))
+              ((U : Subgroup G).map (QuotientGroup.mk' (WU : Subgroup G)))))) :
+    letI : (WU : Subgroup G).Normal := WU.isNormal'
+    letI : (WK : Subgroup G).Normal := WK.isNormal'
+    letI : ((U : Subgroup G).map (QuotientGroup.mk' (WU : Subgroup G))).Normal :=
+      Subgroup.Normal.map (U).isNormal' _ (QuotientGroup.mk'_surjective _)
+    letI : ((K : Subgroup G).map (QuotientGroup.mk' (WK : Subgroup G))).Normal :=
+      Subgroup.Normal.map (K).isNormal' _ (QuotientGroup.mk'_surjective _)
+    (((homReducedCoeffMap A C U K WU WK hUK hWUK hfixU).hom x).1 :
+        (Rep.ihom (Rep.quotientToInvariants A (WK : Subgroup G))).obj
+          (Rep.quotientToInvariants C (WK : Subgroup G)))
+      = (homReducedCoeffStep A C WU WK hWUK hfixU).hom x.1 :=
+  rfl
+
 /-- **Ordinary group-cohomology reduced-target inflation** in degree `n`:
 `Hⁿ(Γ_U/N_U, Hom(A^{W_U},C^{W_U})^{N_U}) ⟶ Hⁿ(Γ_K/N_K, Hom(A^{W_K},C^{W_K})^{N_K})`,
 the change-of-group map `groupCohomology.map` along the reduced surjection `q̄`

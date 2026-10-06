@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateSurjInflation",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "rewrite with the unfolding API lemma `tateSurjInflation_natCast` (already in CFT/ClassFormations/TateSurjInflationDelta.lean) and a new rfl-API sibling `tateSurjInflation_two` for the literal degree `2` (CFT/ClassFormations/DeflationCupProjection.lean), replacing `have key := by simp only [tateSurjInflation]; rfl` in `tateSurjInflation_tateCocycleClass(_gen)`",
+   "outcome": "both theorems pass the strict check",
+   "evidence": "python3 scripts/seamprobe.py CFT.ClassFormations.DeflationCupProjection tateSurjInflation_tateCocycleClass tateSurjInflation_tateCocycleClass_gen: OK"
+  }
+ ],
+ "reason": "Tactic-built composite `eqToHom ≫ iso.hom ≫ groupCohomology.map ≫ iso.inv ≫ eqToHom`, not a wrapper; its unfolding lemmas at natural degree are the API consumers use.",
+ "task": "port-classformations-l50-2",
+ "date": "2026-10-06"
+}

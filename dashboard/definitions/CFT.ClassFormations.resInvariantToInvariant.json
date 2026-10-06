@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.resInvariantToInvariant",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl-API lemma `resInvariantToInvariant_coe`; `tateSurjDeflation_tateH0Class` (hypothesis `hy` was `rfl`) and `inflCupProj_gen` (`hcore`, closing `rfl`) repointed",
+   "outcome": "`tateSurjDeflation_tateH0Class` passes the strict check; `inflCupProj_gen` still fails, driven by its statement (`(Rep.resFunctor π).map φ` used as a pairing on `res A ⊗ res B`), declared",
+   "evidence": "python3 scripts/seamprobe.py CFT.ClassFormations.DeflationCupProjection tateSurjDeflation_tateH0Class inflCupProj_gen"
+  }
+ ],
+ "reason": "Subtype constructor with a tactic membership proof; its coercion lemma is the API.",
+ "task": "port-classformations-l50-2",
+ "date": "2026-10-06"
+}

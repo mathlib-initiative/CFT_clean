@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.deflCoeffIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl-API lemma `deflCoeffIso_eq` (the compatible-pair iso with the hypothesis spelled `kerQuotEquiv_mk π hπ`); `inflCupSurj_inflBridge` (`e_pair`) and `inflCupSurj_cupBridge` (`hdc := fun _ => rfl`) rewrite with it",
+   "outcome": "`inflCupSurj_inflBridge` load-bearing set drops to Mathlib constants only (MulEquiv.toMonoidHom, Representation.IntertwiningMap.id); cupBridge's `hdc` no longer unfolds the definition",
+   "evidence": "python3 scripts/seamprobe.py CFT.ClassFormations.DeflationCupProjection inflCupSurj_inflBridge"
+  }
+ ],
+ "reason": "Compatible-pair iso with an inline proof argument; the API lemma restates it with the named proof so consumers match syntactically.",
+ "task": "port-classformations-l50-2",
+ "date": "2026-10-06"
+}

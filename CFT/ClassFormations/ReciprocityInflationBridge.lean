@@ -1,0 +1,140 @@
+/-
+Copyright (c) 2024 CFT contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: CFT contributors
+-/
+import CFT.FiniteReciprocity.Inflation
+import CFT.ProfiniteCohomology.Abelianization
+
+/-!
+# Part 9: group bridge for the reciprocity inflation square (`cf:rec`)
+
+This module provides the purely group-theoretic bridge lemmas that let the
+finite-layer inflation proposition
+`CFT.FiniteReciprocity.finrec_rec_inflation` (`FiniteReciprocity/Inflation.lean`,
+`prop:finrec-inflation`) be applied to a pair of open-normal layers of a
+profinite group `G` in the reciprocity assembly
+(`ClassFormations/Reciprocity.lean`).
+
+Setting: `U K : OpenNormalSubgroup G` with a poset morphism `π : U ⟶ K` (so
+`U ≤ K`).  Put `Γ := G ⧸ U.toSubgroup` and, as `Δ`, the image `K/U` of `K` in
+`Γ`,
+`reciprocityDelta U K = (K.toSubgroup).map (QuotientGroup.mk' U.toSubgroup)`,
+a normal subgroup of `Γ` of finite index with
+`Γ ⧸ Δ ≃* G ⧸ K.toSubgroup` (Noether's third isomorphism theorem,
+`QuotientGroup.quotientQuotientEquivQuotient`).
+
+## Deliverables
+
+* `reciprocityDelta` — the subgroup `Δ = K/U ≤ Γ`, with `Δ.Normal`,
+  `Finite (Γ ⧸ Δ)`, `Fintype (Γ ⧸ Δ)`, `DecidableEq (Γ ⧸ Δ)` available.
+* `reciprocityQuotientEquiv` — the iso `Γ ⧸ Δ ≃* G ⧸ K.toSubgroup`.
+* `reciprocityQuotientEquiv_mk` — its action `⟦⟦g⟧⟧ ↦ ⟦g⟧`, i.e. the underlying
+  hom equals `QuotientGroup.map U K id (leOfHom π)`.
+* `abelianizationMap_reciprocityQuotientEquiv_comp_pr` — the commuting square
+  identifying `CFT.FiniteReciprocity.pr Δ`
+  (`Abelianization.map (mk' Δ)`) with `(abelianizedDiagram G).map π`
+  (`Abelianization.map (QuotientGroup.map U K id (leOfHom π))`), transported along
+  `Abelianization.map` of `reciprocityQuotientEquiv`.
+* `abelianizedDiagram_map_apply` — unfolds the application of the inverse-system
+  transition map `(abelianizedDiagram G).map π` to the underlying
+  `Abelianization.map`.
+
+These are reusable bridge lemmas; they depend only on Mathlib and Part-6/Part-7
+declarations, never on the reciprocity proof task `class-formations-9-1`.
+-/
+
+open CategoryTheory
+
+namespace CFT.ClassFormations
+
+variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+
+/-- The normal subgroup `Δ = K/U ≤ Γ = G ⧸ U`, i.e. the image of `K` under the
+quotient projection `G ⧸ U`.  For `π : U ⟶ K` (so `U ≤ K`) this is the `Δ` of the
+inflation setup `prop:finrec-inflation` with `Γ = G ⧸ U`. -/
+-- blueprint.tex prop:finrec-inflation (Δ = K/U inside Γ = G/U)
+def reciprocityDelta (U K : OpenNormalSubgroup G) : Subgroup (G ⧸ U.toSubgroup) :=
+  (K.toSubgroup).map (QuotientGroup.mk' U.toSubgroup)
+
+instance (U K : OpenNormalSubgroup G) : (reciprocityDelta U K).Normal :=
+  Subgroup.Normal.map inferInstance (QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
+
+/-- The third-isomorphism iso `Γ ⧸ Δ ≃* G ⧸ K` for `Γ = G ⧸ U`, `Δ = K/U`
+(`QuotientGroup.quotientQuotientEquivQuotient`, needing `U ≤ K = leOfHom π`). -/
+-- blueprint.tex prop:finrec-inflation (Γ/Δ ≃ G/K, third isomorphism theorem)
+noncomputable def reciprocityQuotientEquiv (U K : OpenNormalSubgroup G) (π : U ⟶ K) :
+    (G ⧸ U.toSubgroup) ⧸ (reciprocityDelta U K) ≃* G ⧸ K.toSubgroup :=
+  QuotientGroup.quotientQuotientEquivQuotient _ _ (leOfHom π)
+
+omit [IsTopologicalGroup G] in
+/-- The action of `reciprocityQuotientEquiv` on a double coset `⟦⟦g⟧⟧`: it is
+`⟦g⟧ ∈ G ⧸ K`, matching `QuotientGroup.map U K id (leOfHom π)` on `⟦g⟧`. -/
+theorem reciprocityQuotientEquiv_mk (U K : OpenNormalSubgroup G) (π : U ⟶ K) (g : G) :
+    reciprocityQuotientEquiv U K π
+        (QuotientGroup.mk' (reciprocityDelta U K) (QuotientGroup.mk' U.toSubgroup g))
+      = QuotientGroup.map U.toSubgroup K.toSubgroup (MonoidHom.id G) (leOfHom π)
+          (QuotientGroup.mk' U.toSubgroup g) := by
+  rfl
+
+omit [IsTopologicalGroup G] in
+/-- The underlying homomorphism of `reciprocityQuotientEquiv`, precomposed with
+the projection `Γ ↠ Γ ⧸ Δ`, equals `QuotientGroup.map U K id (leOfHom π) : Γ → G ⧸ K`.
+This is the group-hom identity underlying the inflation square. -/
+theorem reciprocityQuotientEquiv_comp_mk' (U K : OpenNormalSubgroup G) (π : U ⟶ K) :
+    (reciprocityQuotientEquiv U K π).toMonoidHom.comp
+        (QuotientGroup.mk' (reciprocityDelta U K))
+      = QuotientGroup.map U.toSubgroup K.toSubgroup (MonoidHom.id G) (leOfHom π) := by
+  refine MonoidHom.ext fun x => ?_
+  induction x using QuotientGroup.induction_on with
+  | _ g => exact reciprocityQuotientEquiv_mk U K π g
+
+omit [IsTopologicalGroup G] in
+/-- **The inflation commuting square, on abelianizations.**  The finite-layer
+projection `pr Δ = Abelianization.map (mk' Δ) : Γᵃᵇ → (Γ ⧸ Δ)ᵃᵇ` of
+`CFT.FiniteReciprocity.pr`, transported along `Abelianization.map` of the third-iso
+`reciprocityQuotientEquiv`, coincides with the inverse-system transition map
+`Abelianization.map (QuotientGroup.map U K id (leOfHom π)) : (G ⧸ U)ᵃᵇ → (G ⧸ K)ᵃᵇ`
+(the underlying map of `(abelianizedDiagram G).map π`).  This is the rec-form
+identification `pr Δ ↔ (abelianizedDiagram G).map π`. -/
+-- blueprint.tex prop:finrec-inflation (inflation square: pr Δ ↔ transition map)
+theorem abelianizationMap_reciprocityQuotientEquiv_comp_pr
+    (U K : OpenNormalSubgroup G) (π : U ⟶ K) :
+    (Abelianization.map (reciprocityQuotientEquiv U K π).toMonoidHom).comp
+        (Abelianization.map (QuotientGroup.mk' (reciprocityDelta U K)))
+      = Abelianization.map
+          (QuotientGroup.map U.toSubgroup K.toSubgroup (MonoidHom.id G) (leOfHom π)) := by
+  rw [Abelianization.map_comp, reciprocityQuotientEquiv_comp_mk']
+
+omit [IsTopologicalGroup G] in
+/-- The same square evaluated at an element `z : Γᵃᵇ = (G ⧸ U)ᵃᵇ`. -/
+theorem abelianizationMap_reciprocityQuotientEquiv_pr_apply
+    (U K : OpenNormalSubgroup G) (π : U ⟶ K)
+    (z : Abelianization (G ⧸ U.toSubgroup)) :
+    Abelianization.map (reciprocityQuotientEquiv U K π).toMonoidHom
+        (Abelianization.map (QuotientGroup.mk' (reciprocityDelta U K)) z)
+      = Abelianization.map
+          (QuotientGroup.map U.toSubgroup K.toSubgroup (MonoidHom.id G) (leOfHom π)) z :=
+  DFunLike.congr_fun (abelianizationMap_reciprocityQuotientEquiv_comp_pr U K π) z
+
+variable [CompactSpace G] [TotallyDisconnectedSpace G]
+
+/-- `Γ ⧸ Δ` is finite: `Γ = G ⧸ U` is finite (open `U` in compact `G`), and
+`Γ ⧸ Δ` is a quotient of it. -/
+instance (U K : OpenNormalSubgroup G) :
+    Finite ((G ⧸ U.toSubgroup) ⧸ (reciprocityDelta U K)) :=
+  Quotient.finite _
+
+omit [TotallyDisconnectedSpace G] in
+/-- The application of the inverse-system transition map `(abelianizedDiagram G).map π`
+to an element `z : (G ⧸ U)ᵃᵇ`, unfolded to the underlying `Abelianization.map`
+of the quotient transition `QuotientGroup.map U K id (leOfHom π)`. -/
+-- blueprint.tex cf:rec (transition map of the abelianized inverse system)
+theorem abelianizedDiagram_map_apply (U K : OpenNormalSubgroup G) (π : U ⟶ K)
+    (z : Abelianization (G ⧸ U.toSubgroup)) :
+    (CFT.profiniteAbelianization.abelianizedDiagram G).map π z
+      = Abelianization.map
+          (QuotientGroup.map U.toSubgroup K.toSubgroup (MonoidHom.id G) (leOfHom π)) z :=
+  rfl
+
+end CFT.ClassFormations

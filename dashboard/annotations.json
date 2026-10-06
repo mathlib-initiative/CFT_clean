@@ -11836,5 +11836,16 @@
   "note": "RELOCATED, not reduced (PORT_STANDARD rule 6): the declaration-level `backward.isDefEq.respectTransparency.types false` was removed in task port-debt-profinitecohomology-tatenegoneshapiroreadoff-1 (it had no annotation before). The statement composes a homology map over the opposite complex's shape `(ComplexShape.down ℤ).symm` with `modifiedHomologyZeroIsoCompleteRestrictedHomNegOne`, whose codomain is read over `ComplexShape.up ℤ`; the two shapes are defeq only through Mathlib's `ComplexShape.symm`/`down`/`up`, so no `rw` motive over the whole goal typechecks. The proof now unfolds our two definitions by their equation lemmas and closes with the term `homologyMap_comp` + `Category.assoc`. seamcheck needs: homologyFunctor, ComplexShape.down', opFunctor, ComplexShape.up', ComplexShape.down, ComplexShape.up (all convention; needs_ours = []).",
   "task": "port-debt-profinitecohomology-tatenegoneshapiroreadoff-1",
   "date": "2026-10-03"
+ },
+ "CFT.ClassFormations.DeflationCupProjection::backward.isDefEq.respectTransparency=false::inflCupProj_gen": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.pull",
+   "CFT.ClassFormations.resInvariantToInvariant",
+   "CFT.Cup.leftCupHom"
+  ],
+  "note": "The port-source statement passes `(Rep.resFunctor π).map φ : res (A ⊗ B) ⟶ res C` as the pairing of `tateCup (res A) (res B) (res C)`, which typechecks only by unfolding the monoidal structure of `Rep.res` (seamcheck err `ARG (Rep.resFunctor π).map φ : (Rep.resFunctor π).obj (A ⊗ B) ⟶ … ≠ …`); the CFT constants in the minimised set come with it. The proof itself uses the API lemmas `pull_apply`, `leftCupHom_hom_apply`, `resInvariantToInvariant_coe` (verdicts: CFT.Cup.pull.json, CFT.Cup.leftCupHom.json, CFT.ClassFormations.resInvariantToInvariant.json, all api-lemma).",
+  "task": "port-classformations-l50-2",
+  "date": "2026-10-06"
  }
 }

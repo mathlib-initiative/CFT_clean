@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ClassFormations.residualCoeffReconIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "intermediate state: elementwise `homReducedCoeffMap_eq_mor` closed by `congr 2`",
+   "outcome": "seamcheck row needs_ours [residualCoeffReconLinearEquiv, residualCoeffReconIso]: `congr`'s closing `rfl` unfolds the structure-built `Rep.mkIso (Representation.Equiv.mk (residualCoeffReconLinearEquiv …) …)` to see that `.inv` is the identity on vectors",
+   "evidence": "seamcheck (same command as below) on the `congr 2` version, 2026-10-08"
+  },
+  {
+   "fix": "API lemma `residualCoeffReconIso_inv_coe` (CofinalLayerHomTNPosResidualNTRecon.lean, rfl; the inverse counterpart of the existing `residualCoeffReconIso_hom_coe`), consumed by `refine congrArg _ (congrArg _ (Subtype.ext ?_)); rw [residualCoeffReconIso_inv_coe]`",
+   "outcome": "seam removed (needs_ours [])",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --cache none --upstream min --hb-recheck-units 40000000 --uncaptured-ours-check-units 1000000 --out .lake/seam-rev.json CFT.ClassFormations.CofinalLayerHomTNPosResidualCoeffTransport (2026-10-08): homReducedCoeffMap_eq_mor FAIL row with needs_ours [] (only the Mathlib Rep.ihom carrier `↑(A.ihom.obj B)` vs `A →ₗ B` in the statement, Mathlib convention); no marker, no annotation"
+  }
+ ],
+ "reason": "Structure-built `Rep.mkIso` of a hand-written LinearEquiv (not a wrapper, not tagged). Its `.hom`/`.inv` are the identity on underlying vectors, exposed by `residualCoeffReconIso_hom_coe` / `residualCoeffReconIso_inv_coe`; consumers should rewrite with those.",
+ "task": "port-classformations-l50-2",
+ "date": "2026-10-08"
+}

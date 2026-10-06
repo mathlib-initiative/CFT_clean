@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.kerQuotEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`tateSurjDeflation_tateH0Class` used an inline `simp only [kerQuotEquiv, …]` proof of `kerQuotEquiv (mk x) = π x`; repointed to the existing API lemma `kerQuotEquiv_mk`",
+   "outcome": "`tateSurjDeflation_tateH0Class` passes the strict check",
+   "evidence": "python3 scripts/seamprobe.py CFT.ClassFormations.DeflationCupProjection tateSurjDeflation_tateH0Class: OK"
+  }
+ ],
+ "reason": "Alias of `QuotientGroup.quotientKerEquivOfSurjective`; `kerQuotEquiv_mk` is the API.",
+ "task": "port-classformations-l50-2",
+ "date": "2026-10-06"
+}

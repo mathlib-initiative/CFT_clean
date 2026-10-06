@@ -122,7 +122,16 @@ notes: |
   marker; FAIL at .implicit with unminimised needs_ours supersets because the default re-check hits its heartbeat
   budget, min_checks 1), hidden 6 all upstream-only (hidden_needs_ours 0), HB-TIMEOUT 1 (_zero).
 
+  Revision (discussion turn 2): the orchestrator's gate run ended with exit -15 (killed) inside rules 2-4, after
+  build/rule 1/rule 5 had passed. No Lean change was needed: the orchestrator-mode gate re-run here
+  (`env -u TEND_WORKTREE_ID PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh`, i.e. --cache none,
+  --upstream superset-ours, hb-recheck 40M) printed GATE PASS in 3m11s wall (seams: 21 theorems, hidden ours 0,
+  hb-recheck OK 1). The kill was external (wall-clock/load), not a gate verdict.
+
   Lessons:
+  - Next time a gate report ends in exit -15 with no verdict line, re-run it in orchestrator mode
+    (`env -u TEND_WORKTREE_ID PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh`, logged under .lake/) before touching Lean:
+    a kill is not a failure.
   - Next time, before reasoning about a respectTransparency flag, delete the line and `lake env lean` the file
     (~20 s here): both flags in this module were dead at rc3 and the inventory's elaborate fix plan was unnecessary.
   - Next time, measure heartbeats with `#count_heartbeats in` (note the `#`; it needs `import Mathlib.Util.CountHeartbeats`

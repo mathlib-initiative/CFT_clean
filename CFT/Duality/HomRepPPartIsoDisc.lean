@@ -106,12 +106,6 @@ end ExactHelpers
 
 section DiscreteQuotient
 
--- Inside this helper the submodule `W` and the `Rep.quotient` share the
--- `Rep`-carried module `Rep.hV2`; pin it locally so `Submodule ℤ A.V` elaborates
--- against the same instance `Rep.quotient`/`A.ρ` use (the qStarRange submodule fed
--- in downstream is likewise over `hV2`).
-attribute [local instance 100000] Rep.hV2
-
 variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 
 /-- **Discreteness is inherited by quotient representations.**  If `A` is a
@@ -292,12 +286,6 @@ theorem coeffPrimaryComponentQMap_surjective [Module.Finite ℤ A] (hA : IsDiscr
     rw [hbot']; infer_instance
   exact surjective_of_exact_subsingleton_right' _ _ hpexact
 
--- Long proof (≈44 lines incl. comments), the three questions. Necessary? Yes: three independent
--- inputs (the killing integer of `Hom(T_{p'}, C)`, the `Rep`-section `s` of `q*` up to `n`, the
--- functoriality `s_* ∘ q*_* = n • id` on `Ĥⁱ`), plus three `let`s pinning `Rep.hV2` against the
--- `Module ℤ` diamond. Extracted: the group-theoretic final step is
--- `primaryComponentMap_injective_of_comp_eq_nsmul`, and the section is `repNSMulSection`. Not
--- suboptimal or circular: the section route avoids the Tate `0/1` seam the LES route would cross.
 omit [TotallyDisconnectedSpace G] in
 /-- **Injectivity of `q_*` on `p`-primary components** (`i ≥ 1`).  `coker q*` is
 killed by an integer `n` prime to `p`, so `n • 𝟙_{Hom(A,C)}` factors through the
@@ -314,13 +302,6 @@ theorem coeffPrimaryComponentQMap_injective [Module.Finite ℤ A] (hA : IsDiscre
   have _ := hA; have _ := hC; have _ := hi
   have := homRep_finite_hV2 A
   have : Fact p.Prime := ⟨hp⟩
-  -- Pin `Rep.hV2` on the internal-hom carriers so `n • f` uses the same `Module ℤ`
-  -- instance as `q*.hom.toLinearMap`/its range (tames the `Module ℤ` diamond).
-  let : Module ℤ ↑(homRep A C) := (homRep A C).hV2
-  let : Module ℤ ↑(homRep (quotientByPrimeToPTorsion p hp A) C) :=
-    (homRep (quotientByPrimeToPTorsion p hp A) C).hV2
-  let : Module ℤ ↑(homRep (primeToPTorsionSubrep p hp A) C) :=
-    (homRep (primeToPTorsionSubrep p hp A) C).hV2
   -- `n` prime to `p` kills `Hom(T_{p'},C)`, so `n • f ∈ range q*` for all `f`.
   obtain ⟨n, _hn0, hnp, hkillT⟩ := homRepPrimeToPTorsion_killedBy p hp A C
   have hmem : ∀ f : ↑(homRep A C),

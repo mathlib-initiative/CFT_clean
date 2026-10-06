@@ -83,18 +83,6 @@ namespace CFT.Duality
 
 universe u
 
--- Pin the `Rep`-carried `ℤ`-module structure `Rep.hV2` (matching
--- `CFT/Duality/PrimeToPTorsion.lean` and `CFT/Duality/PrimeToPTorsionTateVanish.lean`)
--- so the `Module.Finite ℤ A.V` hypothesis used here agrees with the upstream
--- vanishing lemmas (avoids the ℤ-module diamond `Rep.hV2` vs `AddCommGroup.toIntModule`).
--- Pin the `Rep`-carried `ℤ`-module structure `Rep.hV2` (matching the upstream
--- `CFT/Duality/PrimeToPTorsion*.lean` vanishing lemmas), so the `Module.Finite ℤ A.V`
--- hypothesis and all `A.V`-form Duality lemmas resolve at `Rep.hV2`.  The
--- `↥`-carrier form `Module.Finite ℤ A` consumed by the profinite topology API and
--- `tateProfiniteLES_exact₂` is rebuilt through the `AddGroup.FG` bridge
--- (`moduleFinite_of_addGroupFG ∘ addGroupFG_of_moduleFinite`) inside the proof.
-attribute [local instance 100000] Rep.hV2
-
 section IsoProf
 
 variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]

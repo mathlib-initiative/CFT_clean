@@ -69,8 +69,9 @@ noncomputable def cofinalHomSidePosLayerReductionEquiv (i : ℤ) (hi : 2 ≤ i)
     (U : (OpenNormalSubgroup G)ᵒᵖ) (hAU : IsFixedBy A (U.unop : Subgroup G)) :
     Multiplicative ↥((finiteLayerSystem ((Rep.ihom A).obj C) i.toNat).obj U)
       ≃* Multiplicative ↥((_root_.tateCohomologyFunctor i).obj
-          (Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants A (U.unop : Subgroup G))).obj
-              (Rep.quotientToInvariants C (U.unop : Subgroup G)))
+          (Rep.quotientToInvariants
+              ((Rep.ihom (Rep.quotientToInvariants A (U.unop : Subgroup G))).obj
+                (Rep.quotientToInvariants C (U.unop : Subgroup G)))
               ((U.unop : Subgroup G).map
                 (QuotientGroup.mk' (U.unop : Subgroup G))))) := by
   classical
@@ -115,6 +116,7 @@ noncomputable def cofinalResidualCocycleLayer (fm : FormationModule C)
         ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G)))) :=
   reciprocityCocycleLayer fm U U (𝟙 U)
 
+omit [TotallyDisconnectedSpace G] in
 /-- **The canonical residual layer cocycle represents a fundamental class**
 (`class-formations-10-1-2-2-1` STEP 2).  Direct instance of
 `reciprocityLayer_isFundamental` at `K = U`: the Tate class of
@@ -158,21 +160,21 @@ noncomputable def cofinalHomSidePosLayerRelativeNTEquiv (fm : FormationModule C)
     QuotientGroup.discreteTopology (U.unop).toOpenSubgroup.isOpen
   letI : DecidableEq (G ⧸ (U.unop : Subgroup G)) := Classical.decEq _
   haveI hAnoeth : @IsNoetherian ℤ ↑A _ _ A.hV2 := by
-    convert isNoetherian_of_isNoetherianRing_of_finite ℤ ↑A using 2 <;>
-      try (first | rfl | exact Subsingleton.elim _ _)
+    convert isNoetherian_of_isNoetherianRing_of_finite ℤ ↑A using 2
   have hFG := hAnoeth.noetherian
     (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2
       (A.ρ.comp (U.unop : Subgroup G).subtype))
   haveI hfinA : Module.Finite ℤ (Rep.quotientToInvariants A (U.unop : Subgroup G)) := by
     convert (@Module.Finite.iff_fg ℤ ↑A _ _ A.hV2
       (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2
-        (A.ρ.comp (U.unop : Subgroup G).subtype))).mpr hFG using 2 <;>
-      try (first | rfl | exact Subsingleton.elim _ _)
-  -- `isTorsionFree_int_iff_isAddTorsionFree` and Mathlib's `IsAddTorsionFree → IsTorsionFree ℤ` instance are
-  -- over `AddCommGroup.toIntModule`; the hypotheses are over `A.hV2` (the default since Mathlib #44219).
+        (A.ρ.comp (U.unop : Subgroup G).subtype))).mpr hFG using 2
+    first | rfl | exact Subsingleton.elim _ _
+  -- `isTorsionFree_int_iff_isAddTorsionFree` and Mathlib's `IsAddTorsionFree → IsTorsionFree ℤ`
+  -- instance are over `AddCommGroup.toIntModule`; the hypotheses are over `A.hV2` (the default
+  -- since Mathlib #44219).
   haveI hATF : IsAddTorsionFree ↑A :=
     Module.isTorsionFree_int_iff_isAddTorsionFree.mp
-      (by convert (inferInstance : Module.IsTorsionFree ℤ A) using 2 <;> exact Subsingleton.elim _ _)
+      (by convert (inferInstance : Module.IsTorsionFree ℤ A) using 2; exact Subsingleton.elim _ _)
   haveI hTFA : Module.IsTorsionFree ℤ ↑A :=
     ⟨fun r hr x y h => zsmul_right_injective (by simpa [isRegular_iff_ne_zero] using hr)
       (by simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h)⟩
@@ -183,7 +185,8 @@ noncomputable def cofinalHomSidePosLayerRelativeNTEquiv (fm : FormationModule C)
       simp at h'
       simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h'))⟩
   -- f.g. + torsion-free over the PID `ℤ` ⇒ free
-  haveI hfreeA : Module.Free ℤ (Rep.quotientToInvariants A (U.unop : Subgroup G)) := Module.free_of_finite_type_torsion_free'
+  haveI hfreeA : Module.Free ℤ (Rep.quotientToInvariants A (U.unop : Subgroup G)) :=
+    Module.free_of_finite_type_torsion_free'
   haveI hN : ((U.unop : Subgroup G).map
       (QuotientGroup.mk' (U.unop : Subgroup G))).Normal :=
     Subgroup.Normal.map (U.unop).isNormal' _ (QuotientGroup.mk'_surjective _)
@@ -191,7 +194,8 @@ noncomputable def cofinalHomSidePosLayerRelativeNTEquiv (fm : FormationModule C)
     isClassModule_of_formationModule (formationModule_fixed (U.unop : Subgroup G) fm)
   have htriv : ∀ (u : ↥((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G))))
       (a : Rep.quotientToInvariants A (U.unop : Subgroup G)),
-      (Rep.quotientToInvariants A (U.unop : Subgroup G)).ρ (u : G ⧸ (U.unop : Subgroup G)) a = a := by
+      (Rep.quotientToInvariants A (U.unop : Subgroup G)).ρ
+        (u : G ⧸ (U.unop : Subgroup G)) a = a := by
     rintro u a
     have hu1 : (u : G ⧸ (U.unop : Subgroup G)) = 1 := by
       obtain ⟨g, hg, hgu⟩ := u.2
@@ -212,6 +216,7 @@ noncomputable def cofinalHomSidePosLayerRelativeNTEquiv (fm : FormationModule C)
     (cofinalResidualCocycleLayer fm U.unop)
     (cofinalResidualCocycleLayer_isFundamental fm U.unop) htriv i
 
+omit [TotallyDisconnectedSpace G] in
 open scoped Classical in
 /-- **Factorization accessor** for the relative NT factor
 (`class-formations-8-1-1-1-2-1-3-1-2-1-1-1-3-1`, DELIVERABLE 3).
@@ -291,10 +296,12 @@ noncomputable def cofinalHomSidePosLayerPontryaginEquiv (hA : IsDiscrete A)
     Multiplicative ↥((finiteLayerSystem ((Rep.ihom A).obj C) i.toNat).obj U)
       ≃* PontryaginDual (Multiplicative
         ↥((tateProfiniteDiagram A (2 - i) (by omega)).obj U.unop)) :=
+  have _ := hA
   (cofinalHomSidePosLayerReductionEquiv A i hi U hAU).trans
     ((cofinalHomSidePosLayerRelativeNTEquiv A fm i U).trans
       (cofinalHomSidePosLayerASideEquiv A i hi U))
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Computational `_apply` characterization** of the bundled cofinal equiv as the
 composition of its three top-level factors `f3 (f2 (f1 x))`.  Proved by `rfl` since
 `cofinalHomSidePosLayerPontryaginEquiv` is *defined* as
@@ -340,7 +347,7 @@ noncomputable def cofinalHomSidePosLayerReducedATransition (i : ℤ) (hi : 2 ≤
             ((tateProfiniteDiagram A (2 - i) (by omega)).map f.unop))).toMonoidHom).comp
       (cofinalHomSidePosLayerASideEquiv A i hi U).toMonoidHom)
 
-omit [Module.Finite ℤ A] [Module.Free ℤ A] in
+omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] [Module.Free ℤ A] in
 /-- **Computational unfolding** of `cofinalHomSidePosLayerReducedATransition`:
 transport into the honest `U`-layer via `cofinalHomSidePosLayerASideEquiv`, apply
 the honest deflation-dual, and transport back via the `K`-side factor's inverse.
@@ -359,7 +366,7 @@ theorem cofinalHomSidePosLayerReducedATransition_apply (i : ℤ) (hi : 2 ≤ i)
             (layerHomToMulCont ((tateProfiniteDiagram A (2 - i) (by omega)).map f.unop))
             (cofinalHomSidePosLayerASideEquiv A i hi U χ)) := rfl
 
-omit [Module.Free ℤ A] in
+omit [TotallyDisconnectedSpace G] [Module.Free ℤ A] in
 /-- **Honest-transition form** of the unfolding: the middle deflation-dual step is
 exactly `(aSidePosLayerDualFunctor A (2-i) _).map f` applied, so the A-side factor
 naturality lemma can state its square against the honest A-side layer-dual functor.
@@ -377,7 +384,6 @@ theorem cofinalHomSidePosLayerReducedATransition_apply_aSide (i : ℤ) (hi : 2 �
             (cofinalHomSidePosLayerASideEquiv A i hi U χ)) := by
   rw [cofinalHomSidePosLayerReducedATransition_apply, aSidePosLayerDualFunctor_map_apply]
 
-set_option linter.unusedVariables false in
 /-- **Reduced Hom-side transition map** across the two cofinal trivializing worlds
 `K.unop ≤ U.unop` for a transition `f : U ⟶ K` in `(OpenNormalSubgroup G)ᵒᵖ` with
 `hAU : A^U = A`.  This is the reduced (cohomological, `i ≥ 2`) inflation on the
@@ -390,8 +396,8 @@ the cofinal reduction groups `W_U = U.unop`, `W_K = K.unop`, repackaged via
 `homSidePosLayerReducedHomTransition` (`LayerHomTNPosPerUHomTransition.lean`).
 
 `fm : FormationModule C` is carried to match the shared naturality-factor contract;
-the honest reduced inflation itself does not consume it, so the unused-variable
-linter is silenced for this binder. -/
+the honest reduced inflation itself does not consume it (the body names it in a
+discarded `have` so the unused-variable linter stays on). -/
 -- blueprint.tex cf:nakayama-tate-profinite (cofinal reduced Hom-side transition, `i ≥ 2`)
 noncomputable def cofinalHomSidePosLayerReducedHomTransition (fm : FormationModule C)
     (i : ℤ) (hi : 2 ≤ i)
@@ -415,10 +421,11 @@ noncomputable def cofinalHomSidePosLayerReducedHomTransition (fm : FormationModu
             (Rep.quotientToInvariants C (K.unop : Subgroup G)))
           ((K.unop : Subgroup G).map
             (QuotientGroup.mk' (K.unop : Subgroup G))))) :=
+  have _ := fm
   (homLayerReducedInflation A C U.unop K.unop U.unop K.unop
       (leOfHom f.unop) (leOfHom f.unop) hAU i hi).hom.toAddMonoidHom.toMultiplicative
 
-omit [Module.Finite ℤ A] [Module.Free ℤ A] in
+omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] [Module.Free ℤ A] in
 /-- **Computational unfolding / defeq bridge** for
 `cofinalHomSidePosLayerReducedHomTransition`: it is the `Multiplicative`
 repackaging of the honest reduced-target inflation `homLayerReducedInflation`
@@ -432,7 +439,7 @@ theorem cofinalHomSidePosLayerReducedHomTransition_eq (fm : FormationModule C)
       = (homLayerReducedInflation A C U.unop K.unop U.unop K.unop
           (leOfHom f.unop) (leOfHom f.unop) hAU i hi).hom.toAddMonoidHom.toMultiplicative := rfl
 
-omit [Module.Finite ℤ A] [Module.Free ℤ A] in
+omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] [Module.Free ℤ A] in
 /-- **Value unfolding** of `cofinalHomSidePosLayerReducedHomTransition` on an
 element: apply the underlying reduced-target inflation `homLayerReducedInflation`
 inside `Multiplicative.ofAdd`.  Proved by `rfl`.  Mirrors
@@ -451,7 +458,7 @@ theorem cofinalHomSidePosLayerReducedHomTransition_apply (fm : FormationModule C
           ((homLayerReducedInflation A C U.unop K.unop U.unop K.unop
               (leOfHom f.unop) (leOfHom f.unop) hAU i hi).hom (Multiplicative.toAdd x)) := rfl
 
-omit [Module.Finite ℤ A] [Module.Free ℤ A] in
+omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] [Module.Free ℤ A] in
 /-- **Per-transition naturality of the A-side dualization factor**
 `cofinalHomSidePosLayerASideEquiv` (`f3`, `i ≥ 2`) on the cofinal trivializing
 subsystem.  For a transition `f : U ⟶ K` in `(OpenNormalSubgroup G)ᵒᵖ` (so
@@ -487,8 +494,9 @@ theorem cofinalHomSidePosLayerASideEquiv_naturality (i : ℤ) (hi : 2 ≤ i)
           (cofinalHomSidePosLayerASideEquiv A i hi U χ) := by
   rw [cofinalHomSidePosLayerReducedATransition_apply, MulEquiv.apply_symm_apply]
 
-omit [Module.Free ℤ A] in
--- BUMP: A.1 (`respectTransparency.types`): `(tateProfiniteDiagram …).obj U ≡ (tateCohomologyFunctor …).obj (Rep.quotientToInvariants …)` seam.
+omit [TotallyDisconnectedSpace G] [Module.Free ℤ A] in
+-- BUMP: A.1 (`respectTransparency.types`): `(tateProfiniteDiagram …).obj U ≡
+-- (tateCohomologyFunctor …).obj (Rep.quotientToInvariants …)` seam.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Honest-functor form** of `cofinalHomSidePosLayerASideEquiv_naturality`: the
 target deflation-dual is stated as `(aSidePosLayerDualFunctor A (2-i) _).map f`

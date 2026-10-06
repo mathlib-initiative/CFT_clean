@@ -16,8 +16,10 @@ this module builds the `Rep ℤ ((G⧸W_K)⧸N_K)`-morphism
 ```
 homSidePosLayerReducedHomCoeff A hA f :
   Rep.res (posLayerRedQ A hA f)
-      (Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants A W_U)).obj (Rep.quotientToInvariants C W_U)) N_U)
-    ⟶ Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants A W_K)).obj (Rep.quotientToInvariants C W_K)) N_K
+      (Rep.quotientToInvariants
+        ((Rep.ihom (Rep.quotientToInvariants A W_U)).obj (Rep.quotientToInvariants C W_U)) N_U)
+    ⟶ Rep.quotientToInvariants
+        ((Rep.ihom (Rep.quotientToInvariants A W_K)).obj (Rep.quotientToInvariants C W_K)) N_K
 ```
 
 with `W_U = posLayerRedW A hA U`, `W_K = posLayerRedW A hA K`,
@@ -84,8 +86,11 @@ noncomputable def reducedHomCoeffMorphism (A' C' : Rep k H)
         = QuotientGroup.mk (QuotientGroup.mk g : H ⧸ WU))
     (hNmap : ∀ t : H ⧸ WK, t ∈ NK →
         ∃ g : H, QuotientGroup.mk g = t ∧ (QuotientGroup.mk g : H ⧸ WU) ∈ NU) :
-    Rep.res q (Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants A' WU)).obj (Rep.quotientToInvariants C' WU)) NU)
-      ⟶ Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants A' WK)).obj (Rep.quotientToInvariants C' WK)) NK := by
+    Rep.res q (Rep.quotientToInvariants
+        ((Rep.ihom (Rep.quotientToInvariants A' WU)).obj (Rep.quotientToInvariants C' WU)) NU)
+      ⟶ Rep.quotientToInvariants
+          ((Rep.ihom (Rep.quotientToInvariants A' WK)).obj
+            (Rep.quotientToInvariants C' WK)) NK := by
   -- trivial-action retraction `A'^{WK} →ₗ A'^{WU}`
   set retrA : (Rep.quotientToInvariants A' WK).V →ₗ[k] (Rep.quotientToInvariants A' WU).V :=
     LinearMap.codRestrict (invariants (A'.ρ.comp WU.subtype))
@@ -94,7 +99,8 @@ noncomputable def reducedHomCoeffMorphism (A' C' : Rep k H)
   refine Rep.ofHom
     ⟨{ toFun := fun x =>
           ⟨Submodule.inclusion (invariants_comp_subtype_mono (A := C') hWKU) ∘ₗ
-              (x.1 : ↑(Rep.quotientToInvariants A' WU).V →ₗ[k] ↑(Rep.quotientToInvariants C' WU).V) ∘ₗ retrA, fun t => by
+              (x.1 : ↑(Rep.quotientToInvariants A' WU).V →ₗ[k]
+                ↑(Rep.quotientToInvariants C' WU).V) ∘ₗ retrA, fun t => by
             -- `NK`-invariance of `a ↦ inclC (x.1 (retrA a))`
             obtain ⟨g, hgt, hgU⟩ := hNmap t.1 t.2
             refine LinearMap.ext fun a => Subtype.ext ?_
@@ -131,11 +137,13 @@ theorem reducedHomCoeffMorphism_hom (A' C' : Rep k H)
         = QuotientGroup.mk (QuotientGroup.mk g : H ⧸ WU))
     (hNmap : ∀ t : H ⧸ WK, t ∈ NK →
         ∃ g : H, QuotientGroup.mk g = t ∧ (QuotientGroup.mk g : H ⧸ WU) ∈ NU)
-    (x : (Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants A' WU)).obj (Rep.quotientToInvariants C' WU)) NU).V) :
+    (x : (Rep.quotientToInvariants
+      ((Rep.ihom (Rep.quotientToInvariants A' WU)).obj (Rep.quotientToInvariants C' WU)) NU).V) :
     (((reducedHomCoeffMorphism A' C' WU WK hWKU hfix q hq hNmap).hom x).1 :
         ↑(Rep.quotientToInvariants A' WK).V →ₗ[k] ↑(Rep.quotientToInvariants C' WK).V)
       = Submodule.inclusion (invariants_comp_subtype_mono (A := C') hWKU) ∘ₗ
-          (x.1 : ↑(Rep.quotientToInvariants A' WU).V →ₗ[k] ↑(Rep.quotientToInvariants C' WU).V) ∘ₗ
+          (x.1 : ↑(Rep.quotientToInvariants A' WU).V →ₗ[k]
+            ↑(Rep.quotientToInvariants C' WU).V) ∘ₗ
           LinearMap.codRestrict (invariants (A'.ρ.comp WU.subtype))
             (invariants (A'.ρ.comp WK.subtype)).subtype
             (fun a g => hfix a.1 (g : H) g.2) := rfl
@@ -172,12 +180,14 @@ noncomputable def homSidePosLayerReducedHomCoeff (hA : IsDiscrete A)
         (QuotientGroup.mk' (posLayerRedW A hA U : Subgroup G))).Normal :=
       Subgroup.Normal.map (U.unop).isNormal' _ (QuotientGroup.mk'_surjective _)
     (Rep.res (posLayerRedQ A hA f)
-        (Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants A (posLayerRedW A hA U : Subgroup G))).obj
-            (Rep.quotientToInvariants C (posLayerRedW A hA U : Subgroup G)))
+        (Rep.quotientToInvariants
+            ((Rep.ihom (Rep.quotientToInvariants A (posLayerRedW A hA U : Subgroup G))).obj
+              (Rep.quotientToInvariants C (posLayerRedW A hA U : Subgroup G)))
             ((U.unop : Subgroup G).map
               (QuotientGroup.mk' (posLayerRedW A hA U : Subgroup G))))
-      ⟶ Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants A (posLayerRedW A hA K : Subgroup G))).obj
-            (Rep.quotientToInvariants C (posLayerRedW A hA K : Subgroup G)))
+      ⟶ Rep.quotientToInvariants
+            ((Rep.ihom (Rep.quotientToInvariants A (posLayerRedW A hA K : Subgroup G))).obj
+              (Rep.quotientToInvariants C (posLayerRedW A hA K : Subgroup G)))
             ((K.unop : Subgroup G).map
               (QuotientGroup.mk' (posLayerRedW A hA K : Subgroup G)))) := by
   letI : (posLayerRedW A hA K : Subgroup G).Normal := (posLayerRedW A hA K).isNormal'

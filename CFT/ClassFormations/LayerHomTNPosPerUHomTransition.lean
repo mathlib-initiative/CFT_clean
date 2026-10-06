@@ -16,9 +16,11 @@ Tate layer as the group homomorphism
 ```
 homSidePosLayerReducedHomTransition A hA fm i hi f :
   Multiplicative ↥((tateCohomologyFunctor i).obj
-    (Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants A W_U)).obj (Rep.quotientToInvariants C W_U)) N_U))
+    (Rep.quotientToInvariants
+      ((Rep.ihom (Rep.quotientToInvariants A W_U)).obj (Rep.quotientToInvariants C W_U)) N_U))
    →* Multiplicative ↥((tateCohomologyFunctor i).obj
-    (Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants A W_K)).obj (Rep.quotientToInvariants C W_K)) N_K))
+    (Rep.quotientToInvariants
+      ((Rep.ihom (Rep.quotientToInvariants A W_K)).obj (Rep.quotientToInvariants C W_K)) N_K))
 ```
 
 with `W_U = posLayerRedW A hA U`, `W_K = posLayerRedW A hA K`,
@@ -72,7 +74,6 @@ variable {G : Type}
 
 variable (A : Rep ℤ G) [Module.Finite ℤ A] [Module.Free ℤ A] {C : Rep ℤ G}
 
-set_option linter.unusedVariables false in
 /-- **Reduced Hom-side transition map** across the two reduction worlds
 `W_K ≤ W_U` for a transition `f : U ⟶ K` in `(OpenNormalSubgroup G)ᵒᵖ`.
 
@@ -93,8 +94,8 @@ completed reduction factor `class-formations-8-3-1-1-1-1-4-1` already uses.
 `fm : FormationModule C` is carried in the signature to match the shared
 deliverable contract of `class-formations-8-3-1-1-1-1-4-4` (the consumer factor
 `-4-2` calls `homSidePosLayerReducedHomTransition A hA fm i hi f`); the honest
-reduced inflation itself does not consume it, so the unused-variable linter is
-silenced for this binder only. -/
+reduced inflation itself does not consume it (the body names it in a discarded
+`have` so the unused-variable linter stays on). -/
 -- blueprint.tex cf:nakayama-tate-profinite (reduced Hom-side transition, `i ≥ 2`)
 noncomputable def homSidePosLayerReducedHomTransition (hA : IsDiscrete A)
     (fm : FormationModule C) (i : ℤ) (hi : 2 ≤ i)
@@ -108,15 +109,18 @@ noncomputable def homSidePosLayerReducedHomTransition (hA : IsDiscrete A)
         (QuotientGroup.mk' (posLayerRedW A hA K : Subgroup G))).Normal :=
       Subgroup.Normal.map (K.unop).isNormal' _ (QuotientGroup.mk'_surjective _)
     Multiplicative ↥((_root_.tateCohomologyFunctor i).obj
-        (Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants A (posLayerRedW A hA U : Subgroup G))).obj
-            (Rep.quotientToInvariants C (posLayerRedW A hA U : Subgroup G)))
+        (Rep.quotientToInvariants
+            ((Rep.ihom (Rep.quotientToInvariants A (posLayerRedW A hA U : Subgroup G))).obj
+              (Rep.quotientToInvariants C (posLayerRedW A hA U : Subgroup G)))
           ((U.unop : Subgroup G).map
             (QuotientGroup.mk' (posLayerRedW A hA U : Subgroup G))))) →*
       Multiplicative ↥((_root_.tateCohomologyFunctor i).obj
-        (Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants A (posLayerRedW A hA K : Subgroup G))).obj
-            (Rep.quotientToInvariants C (posLayerRedW A hA K : Subgroup G)))
+        (Rep.quotientToInvariants
+            ((Rep.ihom (Rep.quotientToInvariants A (posLayerRedW A hA K : Subgroup G))).obj
+              (Rep.quotientToInvariants C (posLayerRedW A hA K : Subgroup G)))
           ((K.unop : Subgroup G).map
             (QuotientGroup.mk' (posLayerRedW A hA K : Subgroup G))))) :=
+  have _ := fm
   (homLayerReducedInflation A C U.unop K.unop (posLayerRedW A hA U) (posLayerRedW A hA K)
       (leOfHom f.unop) (posLayerRedW_le_of_unop_le A hA (leOfHom f.unop))
       (posLayerRedW_isFixedBy A hA U) i hi).hom.toAddMonoidHom.toMultiplicative
@@ -148,8 +152,9 @@ theorem homSidePosLayerReducedHomTransition_apply (hA : IsDiscrete A)
     (fm : FormationModule C) (i : ℤ) (hi : 2 ≤ i)
     {U K : (OpenNormalSubgroup G)ᵒᵖ} (f : U ⟶ K)
     (x : Multiplicative ↥((_root_.tateCohomologyFunctor i).obj
-        (Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants A (posLayerRedW A hA U : Subgroup G))).obj
-            (Rep.quotientToInvariants C (posLayerRedW A hA U : Subgroup G)))
+        (Rep.quotientToInvariants
+            ((Rep.ihom (Rep.quotientToInvariants A (posLayerRedW A hA U : Subgroup G))).obj
+              (Rep.quotientToInvariants C (posLayerRedW A hA U : Subgroup G)))
           ((U.unop : Subgroup G).map
             (QuotientGroup.mk' (posLayerRedW A hA U : Subgroup G)))))) :
     homSidePosLayerReducedHomTransition A hA fm i hi f x

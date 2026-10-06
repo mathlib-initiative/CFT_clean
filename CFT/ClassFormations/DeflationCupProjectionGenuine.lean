@@ -78,10 +78,16 @@ open CategoryTheory CategoryTheory.Limits MonoidalCategory groupCohomology
 open CFT.Foundations CFT.TateNakayama CFT.FiniteReciprocity CFT.ProfiniteCohomology CFT.Cup
 
 namespace CFT.ClassFormations
--- Route P (p15-finite-refactor-8-3): Fintype hypothesis binders generalized to
--- [Finite _]; enumerations needed by definition bodies / Mathlib APIs are supplied
--- locally via Fintype.ofFinite (proof-irrelevance defeq, Route-P idiom).
-attribute [local instance] Fintype.ofFinite
+
+-- Single canonical enumeration for every `Fintype` demand in this file (Mathlib's
+-- `tateCohomology` needs `Fintype` where the binders are `[Finite _]`). The source carried a
+-- file-level `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1)
+-- forbids; a named `local instance` is `instanceReducible`, so it unfolds at `.implicit`
+-- transparency (TechDebt.md Part II §21, "Replacing `attribute [local instance]
+-- Fintype.ofFinite`").
+private noncomputable local instance instFintypeOfFiniteDeflationCupProjectionGenuine
+    (α : Type*) [Finite α] : Fintype α :=
+  Fintype.ofFinite α
 
 variable {Γ' Γ : Type} [Group Γ'] [Group Γ] [Finite Γ'] [Finite Γ]
   [DecidableEq Γ'] [DecidableEq Γ]
@@ -143,6 +149,7 @@ def DeflCupGenuineAt (π : Γ' →* Γ) (hπ : Function.Surjective π)
 
 /-! ## G2: reconciling `RelativeInflation.tateInflation` with `ProfiniteCup.tateInf` -/
 
+omit [DecidableEq Γ'] in
 -- blueprint.tex foundations:inf (Def. 1.15) — G2 output-inflation reconciliation
 /-- **G2 bridge.**  The genuine-fine relative Tate inflation
 `RelativeInflation.tateInflation N M n` (`n : ℕ`) and the profinite normal-subgroup

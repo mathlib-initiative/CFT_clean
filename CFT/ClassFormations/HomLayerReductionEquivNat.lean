@@ -61,7 +61,7 @@ variable {G : Type}
 
 variable (A : Rep ℤ G) [Module.Finite ℤ A] [Module.Free ℤ A]
 
-omit [Module.Finite ℤ A] [Module.Free ℤ A] in
+omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] [Module.Free ℤ A] in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Deliverable 1: the `Ĥⁱ ↔ Hⁱ` comparison square under inflation** (`i ≥ 2`).
 
@@ -98,9 +98,9 @@ theorem homLayerHatComparison_naturality_inf (C : Rep ℤ G) (U K : OpenNormalSu
                     (Rep.quotientToInvariants ((Rep.ihom A).obj C) (U : Subgroup G)) by
                 rw [Int.toNat_of_nonneg (by omega : (0:ℤ) ≤ i)]))
         ≫ homLayerSourceInflation A C U K hUK i hi := by
-  letI : (U : Subgroup G).Normal := U.isNormal'
-  letI : (K : Subgroup G).Normal := K.isNormal'
-  haveI : NeZero i.toNat := ⟨by omega⟩
+  let : (U : Subgroup G).Normal := U.isNormal'
+  let : (K : Subgroup G).Normal := K.isNormal'
+  have : NeZero i.toNat := ⟨by omega⟩
   rw [homLayerSourceInflation_eq]
   simp only [Iso.symm_hom, Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
     Iso.inv_hom_id_assoc]
@@ -116,8 +116,9 @@ noncomputable def homSidePosLayerReductionIso (C : Rep ℤ G) (hA : IsDiscrete A
     (U : (OpenNormalSubgroup G)ᵒᵖ) :
     (finiteLayerSystem ((Rep.ihom A).obj C) i.toNat).obj U ≅
       (_root_.tateCohomologyFunctor i).obj
-          (Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants A (posLayerRedW A hA U : Subgroup G))).obj
-              (Rep.quotientToInvariants C (posLayerRedW A hA U : Subgroup G)))
+          (Rep.quotientToInvariants
+              ((Rep.ihom (Rep.quotientToInvariants A (posLayerRedW A hA U : Subgroup G))).obj
+                (Rep.quotientToInvariants C (posLayerRedW A hA U : Subgroup G)))
               ((U.unop : Subgroup G).map
                 (QuotientGroup.mk' (posLayerRedW A hA U : Subgroup G)))) :=
   letI : (posLayerRedW A hA U : Subgroup G).Normal := (posLayerRedW A hA U).isNormal'
@@ -141,7 +142,8 @@ theorem homSidePosLayerReductionEquiv_eq (C : Rep ℤ G) (hA : IsDiscrete A) (i 
   rfl
 
 omit [Module.Free ℤ A] in
--- BUMP: A.1 (`respectTransparency.types`): `(finiteLayerSystem …).obj U ≡ groupCohomology (Rep.quotientToInvariants …) n` seam.
+-- BUMP: A.1 (`respectTransparency.types`): `(finiteLayerSystem …).obj U ≡
+-- groupCohomology (Rep.quotientToInvariants …) n` seam.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Unfolding of `homSidePosLayerReductionIso.hom`** into its two grouped
 factors: the comparison `hom1 ≫ homcast` (`= (tateCohomologyIsoGroupCohomology
@@ -157,9 +159,11 @@ theorem homSidePosLayerReductionIso_hom_eq (C : Rep ℤ G) (hA : IsDiscrete A) (
     haveI : NeZero i.toNat := ⟨by omega⟩
     (homSidePosLayerReductionIso A C hA i hi U).hom
       = ((tateCohomologyIsoGroupCohomology
-              (Rep.quotientToInvariants ((Rep.ihom A).obj C) (U.unop : Subgroup G)) i.toNat).symm.hom
+              (Rep.quotientToInvariants ((Rep.ihom A).obj C) (U.unop : Subgroup G))
+                i.toNat).symm.hom
             ≫ eqToHom (show tateCohomology
-                  (Rep.quotientToInvariants ((Rep.ihom A).obj C) (U.unop : Subgroup G)) (i.toNat : ℤ)
+                  (Rep.quotientToInvariants ((Rep.ihom A).obj C) (U.unop : Subgroup G))
+                    (i.toNat : ℤ)
                 = (_root_.tateCohomologyFunctor i).obj
                     (Rep.quotientToInvariants ((Rep.ihom A).obj C) (U.unop : Subgroup G)) by
                 rw [Int.toNat_of_nonneg (by omega : (0:ℤ) ≤ i)]))

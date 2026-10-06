@@ -390,7 +390,7 @@ theorem flexTermTopology_continuous_moduleCatToCycles :
 
 -- blueprint.tex cf:flexibility (concrete coboundaries Bⁱ, i ≤ -2)
 /-- **Coboundaries `Bⁱ = range moduleCatToCycles`** as a submodule of the cocycles
-`Zⁱ = flexLayerCycles`. The `set_option`s keep the module instance on the
+`Zⁱ = flexLayerCycles`. The explicit `@`-arguments keep the module instance on the
 `ker`-carrier consistent with the `Submodule`-`.module` instance used by
 `moduleCatToCycles`, matching `flexLayerQuot`'s `moduleCatLeftHomologyData`
 quotient. Mirrors `finiteLayerBoundaries`. -/
@@ -591,7 +591,6 @@ private lemma homComplex_f_mem_ker {ι : Type*} {c : ComplexShape ι}
 
 -- Load-bearing (removal re-tested in port-classformations-l11-1): a `rw`/`simp` step here matches
 -- only across the `tateComplex`/`ConnectData` carrier spellings with the type-level defeq check.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Descent-plumbing reduction for `flexLayer_continuous_transition`**
 (`cf:flexibility`, blueprint.tex, transition continuity, descent plumbing,
 `i ≤ -2`).  This is the reusable, transition-internals-free reduction lemma:
@@ -662,7 +661,6 @@ theorem flexLayer_continuous_transition_of_lift (i : ℤ) (hi : i ≤ -1)
           ((flexLayerHomologyEquiv F V i).symm q))) := by
     refine ((flexLayerBoundaries F V i).isQuotientMap_mkQ).continuous_iff.mpr
       (key.congr (fun z => ?_))
-    simp only [Function.comp_apply, Submodule.mkQ_apply]
     exact (hdesc z).symm
   -- Transport across the two homology-model add-equivalences (inducing by `rfl`).
   have heV : @Continuous _ _ tLV tQV ⇑(flexLayerHomologyEquiv F V i) :=
@@ -976,7 +974,6 @@ private lemma chainsMap_f_mem_ker_sc_g
 
 -- Load-bearing (removal re-tested in port-classformations-l11-1): a `rw`/`simp` step here matches
 -- only across the `tateComplex`/`ConnectData` carrier spellings with the type-level defeq check.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Descent identity pinning `flexTransitionLift` to `F.transition`**
 (`cf:flexibility`, `i ≤ -2`): on the `Zⁱ/Bⁱ` homology model, the cocycle map
 induced by `flexTransitionLift` descends to the conjugate of the actual
@@ -1036,7 +1033,6 @@ lemma flexTransitionLift_desc (i : ℤ) (hi : i ≤ -1) (hi2 : i ≤ -2)
       (F.sub_le_comap U) (F.transition_le h) (Int.negSucc n) hi hi2,
     restrictedDeflationTateNeg_eq_layer h (F.sub V) (F.sub U) (F.sub_le_comap V)
       (F.sub_le_comap U) (F.transition_le h) (Int.negSucc n) hi2 n (Int.negSucc_eq n ▸ rfl)]
-  simp only [restrictedDeflationTateNegLayer, ModuleCat.hom_comp, LinearMap.comp_apply]
   -- The three intermediate cocycle memberships (each: one factor term map sends
   -- `ker g → ker g'`, from the factor's underlying chain-map commutativity).
   have hz1 : (tateNegTermHom (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup)
@@ -1102,8 +1098,19 @@ lemma flexTransitionLift_desc (i : ℤ) (hi : i ≤ -1) (hi2 : i ≤ -2)
           (F.sub_le_comap U))).sc (Int.negSucc n)).g.hom := by
     have hc := flexTransitionLift_cycles F h (Int.negSucc n) hi z.val z.property
     rwa [flexTransitionLift_eq F h n hi] at hc
-  rw [h1, h2, h3, restrictedInfTransTateIso_hom_mkQ h (F.sub U) (F.sub_le_comap U)
-    (Int.negSucc n) t3 hz4]
+  -- Chain the four `mkQ` identities through the factors by `congrArg` (the factor
+  -- composite `restrictedDeflationTateNegLayer ≫ restrictedInfTransTateIso.hom` is
+  -- applied pointwise by unification; no rewriting inside the `homology`-typed argument).
+  have e2 := (congrArg (restrictedDeflationHomologyLE h (F.sub V) (F.sub U) (F.sub_le_comap V)
+    (F.sub_le_comap U) (F.transition_le h) n).hom h1).trans h2
+  have e3 := (congrArg (tateNegIsoHomology (subrepUD h (F.sub U) (F.sub_le_comap U))
+    (Int.negSucc n) n (by omega)).inv.hom e2).trans h3
+  refine ((congrArg (fun x => ((tateComplex (Rep.subrepresentation
+      (Rep.quotientToInvariants A U.toSubgroup) (F.sub U) (F.sub_le_comap U))).sc
+        (Int.negSucc n)).moduleCatHomologyIso.hom.hom
+      ((restrictedInfTransTateIso h (F.sub U) (F.sub_le_comap U) (Int.negSucc n)).hom.hom x))
+    e3).trans (restrictedInfTransTateIso_hom_mkQ h (F.sub U) (F.sub_le_comap U)
+      (Int.negSucc n) t3 hz4)).trans ?_
   -- Close by the underlying-vector equality (default transparency: the six-factor composite
   -- `restrictedInfTransTateTerm.hom t3.val` is defeq to `flexTransitionLiftAux z.val`, which
   -- equals `flexTransitionLift z.val` by `flexTransitionLift_eq`).
@@ -1465,7 +1472,6 @@ theorem subrepUDCoeffTopology_continuous_coeffIso :
 
 -- Load-bearing (removal re-tested in port-classformations-l11-1): a `rw`/`simp` step here matches
 -- only across the `tateComplex`/`ConnectData` carrier spellings with the type-level defeq check.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Continuity of the restricted third-iso Tate-term factor**
 (`cf:flexibility`, transition maps continuous, `i ≤ -2`).  The final factor
 `restrictedInfTransTateTerm … (Int.negSucc n)` of `flexTransitionLiftComp` is a
@@ -1547,7 +1553,6 @@ theorem flexTermTopology_continuous_restrictedInfTransTateTerm (n : ℕ) :
     fun y a => restrictedInfTransTateTerm_negSucc_single h (F.sub U) (F.sub_le_comap U) n y a
   rw [hCodEq]
   refine continuous_induced_rng.mpr (continuous_pi (fun t => ?_))
-  simp only [Function.comp_apply]
   -- each target coordinate `t` is `φ ∘ (eval at the reindexed point `e.symm ∘ t`)`
   have hcoord : (fun x : (Fin n → ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)) →₀
           (subrepUD h (F.sub U) (F.sub_le_comap U)) =>
@@ -1664,7 +1669,6 @@ private lemma flexModuleCatHomologyIso_hom_homologyMap_mkQ'
 
 -- Load-bearing (removal re-tested in port-classformations-l11-1): a `rw`/`simp` step here matches
 -- only across the `tateComplex`/`ConnectData` carrier spellings with the type-level defeq check.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Abstract single-complex presentation bridge** for one representation `M` of a
 *finite* group `H` (general commutative ring `k`).  Flexibility-layer analogue of
 the duality `presentationBridgeAux` (`CFT/Duality/PresentationBridgeNegOne.lean`).
@@ -1707,7 +1711,8 @@ private theorem flexPresentationBridgeAux
     rw [← ShortComplex.comp_τ₂, (tateComplexScNegOneIso M).hom_inv_id,
       ShortComplex.id_τ₂]
   have hchain : (tateComplexScNegOneIso M).inv.τ₂.hom c.val = z.val := by
-    rw [← hcz, ← ModuleCat.comp_apply, hid, ModuleCat.id_apply]
+    rw [← hcz]
+    exact ConcreteCategory.congr_hom hid z.val
   -- The index-bridge iso is the identity on the shared middle term, so `γ.τ₂ c = z`.
   have hτ : γ.τ₂.hom c.val = z.val := by
     rw [hγ, ShortComplex.comp_τ₂, ModuleCat.comp_apply, hchain]
@@ -1731,8 +1736,7 @@ private theorem flexPresentationBridgeAux
             ((normShortComplex M).moduleCatLeftHomologyData.π.hom
               (⟨c.val, hc⟩ : LinearMap.ker (normShortComplex M).g.hom))) := by
     simp only [modifiedHomologyZeroIsoTateNegOne, Iso.trans_hom, Iso.symm_hom,
-      ModuleCat.comp_apply, ShortComplex.homologyMapIso_inv,
-      HomologicalComplex.homologyIsoSc']
+      ModuleCat.comp_apply, HomologicalComplex.homologyIsoSc']
     rw [hstep1, hγ, ShortComplex.homologyMap_comp, ModuleCat.comp_apply]
     -- The remaining difference is only in the (irrelevant) `prev/next` proof terms
     -- carried by `isoSc'`.
@@ -1772,7 +1776,6 @@ lemma flexPresentationBridgeNegOne (X : OpenNormalSubgroup G)
 
 -- Load-bearing (removal re-tested in port-classformations-l11-1): a `rw`/`simp` step here matches
 -- only across the `tateComplex`/`ConnectData` carrier spellings with the type-level defeq check.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Coefficient identity for the term-level lift at `i = -1`** (`cf:flexibility`).
 The underlying norm-kernel value of the six-factor term composite
 `flexTransitionLift F h (-1) hi` transports, across the degree-`(-1)`
@@ -1805,7 +1808,7 @@ lemma flexTransitionLift_negOne_chainsIso₀ (hi : (-1 : ℤ) ≤ -1)
           (F.sub_le_comap U) (F.transition_le h) c).val := by
   -- Identify `tateComplexScNegOneIso.hom.τ₂ = chainsIso₀` on both layers.
   have hτV : (tateComplexScNegOneIso (F.residualRep V)).hom.τ₂
-      = (groupHomology.chainsIso₀ (F.residualRep V)).hom := by simp [tateComplexScNegOneIso]
+      = (groupHomology.chainsIso₀ (F.residualRep V)).hom := rfl
   rw [hτV] at hc
   change (groupHomology.chainsIso₀ (F.residualRep U)).hom.hom
       (flexTransitionLift F h (-1) hi z.val)
@@ -1834,13 +1837,11 @@ lemma flexTransitionLift_negOne_chainsIso₀ (hi : (-1 : ℤ) ≤ -1)
         = (restrictedDeflationChainsTerm h (F.sub V) (F.sub U) (F.sub_le_comap V)
             (F.sub_le_comap U) (F.transition_le h) 0).hom z.val := by
       simp only [flexTransitionLiftPsi, tateNegTermHom, tateNegTermInv,
-        HomologicalComplex.restrictionXIso, CochainComplex.ConnectData.restrictionLEIso,
-        ModuleCat.comp_apply]
+        HomologicalComplex.restrictionXIso, CochainComplex.ConnectData.restrictionLEIso]
       rfl
     rw [hpsi_dc]
     unfold restrictedDeflationChainsTerm
-    rw [groupHomology.chainsMap_f_0_comp_chainsIso₀_apply]
-    exact congrArg _ hc
+    exact (groupHomology.chainsMap_f_0_comp_chainsIso₀_apply _ _ z.val).trans (congrArg _ hc)
   -- Helper B: on `chainsIso₀` (chain degree `0`, empty tuple) the third-iso term
   -- `restrictedInfTransTateTerm (negSucc 0)` acts as the coefficient iso
   -- `restrictedInfTransCoeffIso.hom` (its group relabel is trivial on `Fin 0`).
@@ -1857,7 +1858,8 @@ lemma flexTransitionLift_negOne_chainsIso₀ (hi : (-1 : ℤ) ≤ -1)
         (default : Fin 0 → ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)) a := by
       have hinv : (groupHomology.chainsIso₀ (subrepUD h (F.sub U) (F.sub_le_comap U))).inv.hom a
           = y := by
-        rw [ha, ← ModuleCat.comp_apply, Iso.hom_inv_id, ModuleCat.id_apply]
+        rw [ha]
+        exact ModuleCat.inv_hom_apply _ y
       rw [← hinv, chainsIso₀_inv_hom_apply]
       exact congrArg (fun p => Finsupp.single p a) (Subsingleton.elim _ _)
     have hstep : (restrictedInfTransTateTerm h (F.sub U) (F.sub_le_comap U)
@@ -1893,7 +1895,6 @@ lemma flexTransitionLift_negOne_chainsIso₀ (hi : (-1 : ℤ) ≤ -1)
 
 -- Load-bearing (removal re-tested in port-classformations-l11-1): a `rw`/`simp` step here matches
 -- only across the `tateComplex`/`ConnectData` carrier spellings with the type-level defeq check.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Descent identity pinning `flexTransitionLift` to `F.transition` at the norm
 boundary `i = -1`** (`cf:flexibility`).  Norm-boundary analogue of
 `flexTransitionLift_desc` (`i ≤ -2`): on the `Z⁻¹/B⁻¹` homology model, the
@@ -1947,9 +1948,7 @@ lemma flexTransitionLift_desc_neg_one (i : ℤ) (hi : i ≤ -1) (hne : i = -1)
           ((Rep.tateNorm (F.residualRep V)).hom z.val)
         = (Representation.norm (F.residualRep V).ρ)
             ((groupHomology.chainsIso₀ (F.residualRep V)).hom.hom z.val) := by
-      rw [← ModuleCat.comp_apply, CFT.Foundations.tateNorm_cochains (F.residualRep V),
-        ModuleCat.comp_apply]
-      rfl
+      exact ConcreteCategory.congr_hom (CFT.Foundations.tateNorm_cochains (F.residualRep V)) z.val
     rw [hzN, map_zero] at h2
     exact LinearMap.mem_ker.mpr h2.symm
   set cV : ↥(ProfiniteCohomology.normKer (F.residualRep V)) :=

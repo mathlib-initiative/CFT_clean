@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-cup-tatecomparison-1
 title: 'Debt reduction: CFT/Cup/TateComparison.lean — 3 set_option, 6 erw: restate Linear.homCongr_apply/leftComp_apply at
   the linearYonedaObj carrier, else re-verify upstream'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/Cup/TateComparison.lean carries 3 scoped core markers (all `backward.isDefEq.respectTransparency false`, lines
@@ -89,3 +89,48 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 6, "change": 3, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-06 (worker, task port-debt-cup-tatecomparison-1). Outcome: NO site reduced; all 9 sites kept
+  `upstream`, each refreshed with a dated removal re-test (dashboard/annotations.json, the three
+  `CFT.Cup.TateComparison::backward.isDefEq.respectTransparency=false::*` keys, task/date updated). The Lean file is
+  unchanged.
+
+  Counts before -> after: set_option core 3 -> 3, erw 6 -> 6, change 3 -> 3, heartbeats/recdepth 0 -> 0.
+  seamcheck (.lake/seams.json, `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json
+  CFT.Cup.TateComparison`): checked 22, fail 14 (declared 2, hidden 12), hidden_needs_ours 0, every hidden row
+  Mathlib-only (unchanged; pre-existing baseline).
+
+  Per-site outcome (removal tests = single edit on a scratch copy of the module, `lake env lean`):
+  | site | decl | outcome | removal-test error |
+  |---|---|---|---|
+  | 71 marker | linearYonedaBarStandardIso | kept-upstream | `Did not find an occurrence of the pattern (Linear.leftComp ?R ?Z ?f) ?g` (app type mismatch on `ModuleCat.ofHom (Linear.leftComp k A (standardComplex.d (i+1) i))`) |
+  | 94-95 erw x4 | linearYonedaBarStandardIso | kept-upstream | first lemma as `rw`: same `Did not find … (Linear.leftComp ?R ?Z ?f) ?g` |
+  | 116 marker | inhomogeneousCochainsStandardIso_hom_f_zero | kept-upstream | `simp made no progress` (target not type-correct at `implicit`) |
+  | 144 erw | inhomogeneousCochainsStandardIso_hom_f_zero | kept-upstream | `Did not find an occurrence of the pattern (homCongr ?k ?f₁ ?f₂) ?f` |
+  | 154 marker | inhomogeneousCochainsStandardIso_hom_f | kept-upstream | `simp made no progress` (target not type-correct at `implicit`) |
+  | 177 erw | inhomogeneousCochainsStandardIso_hom_f | kept-upstream | `Did not find an occurrence of the pattern (homCongr ?k ?f₁ ?f₂) ?f` |
+
+  Group A (junction lemma) — impossible as a reduction: the fixed statements of `_hom_f`/`_hom_f_zero` are
+  themselves ill-typed at `.implicit` (an `Eq` at carrier `↑((standardComplex.linearYonedaObj k A).X n)` whose RHS is a
+  morphism `standardComplex.X n ⟶ A`); deriving `_hom_f_zero` from `_hom_f` without the marker fails with
+  `Application type mismatch … has type (Rep.standardComplex k G).X 0 ⟶ A but is expected to have type
+  ↑(((Rep.standardComplex k G).linearYonedaObj k A).X 0)`. Any junction at that carrier has the same defect.
+  Group B (def body) — the component isos are typed at `eval.obj barComplex ⟶ A`; any map into
+  `ChainComplex.linearYonedaObj` must unfold that plain Mathlib def. Mathlib's own analogue
+  `groupCohomology.linearYonedaObjResProjectiveResolutionIso` (GroupCohomology/Shapiro.lean) carries the same flag.
+  Golfs that compile but were NOT applied (TechDebt §C18: they fail `with_implicit`, so they would hide the seam):
+  the square as `exact ((Rep.barComplex.isoStandardComplex k G).inv.comm_assoc (i + 1) i f).symm` (compiles even with
+  no marker; `with_implicit exact` -> `Application type mismatch: The argument f`); `_hom_f := rfl` and
+  `_hom_f_zero := rfl` (compile with no marker; `with_implicit rfl` fails). Verdicts for the four wrapper defs cited,
+  not re-spent (dashboard/definitions/CFT.Cup.linearYonedaBarStandardIso.json etc.). Real lever is upstream: tag
+  `ChainComplex.linearYonedaObj`/`linearYoneda`/`HomologicalComplex.unop` (TechDebt §C23 PR candidate).
+
+  Lessons:
+  - Next time, before designing a "junction lemma at carrier X" for an `erw`, check whether the *fixed statement* of the
+    consumer is itself well-typed at `.implicit` (rewrite with it, or `with_implicit rfl`): an `Eq` at a
+    `linearYonedaObj` carrier with a morphism on one side is ill-typed there, and no junction can repair it.
+  - Next time a debt task proposes a §13 "restructure to the terminal step" or `:= rfl`, run `with_implicit` on the
+    replacement first: here all three golfs compiled even without the marker yet failed `with_implicit`, i.e. they are
+    the §C18-forbidden terminal-default `exact`, not a reduction.
+  - Watch for Mathlib carrying the same flag on its own analogue (`linearYonedaObjResProjectiveResolutionIso`): that is
+    ready-made evidence a site is `upstream`, found by `grep -rn linearYonedaObj .lake/packages/mathlib/Mathlib`.

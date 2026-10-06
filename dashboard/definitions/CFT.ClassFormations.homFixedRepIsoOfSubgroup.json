@@ -3,6 +3,16 @@
  "verdict": "difficult",
  "tried": [
   {
+   "fix": "tag @[implicit_reducible]",
+   "outcome": "rejected without applying: not a wrapper, the body is a tactic-built `Rep.mkIso (Representation.Equiv.mk …)` with a hand-written LinearEquiv (two codRestricts, inverse laws, equivariance proofs)",
+   "evidence": "CFT/ClassFormations/FiniteLayerHomTN.lean:79-140"
+  },
+  {
+   "fix": "repoint the consumer evalPairing_fixedLayer_coeff_square (tmul case `rfl`) through the existing API lemma homFixedRepIso_hom_hom_apply_coe: `apply Subtype.ext; rw [Rep.hom_comp, Rep.hom_comp, IntertwiningMap.comp_apply, …, Rep.hom_tensorHom, IntertwiningMap.tensor_apply, evalPairing_hom_tmul]`",
+   "outcome": "fails on the right-hand side: `Tactic rewrite failed: Did not find an occurrence of the pattern Rep.Hom.hom (?f ≫ ?g) … Note: The target expression is not type-correct under the implicit transparency level`. The port-source statement composes `(homFixedRepIso …).hom ⊗ₘ 𝟙 _` (codomain `(Rep.ihom A^U).obj C^U`) with `evalPairing (A^U) (C^U)` (domain spelled through `ihom`), which only typechecks by unfolding Mathlib's `Rep.ihom` — the same upstream mismatch recorded at CFT.Cup.evalPairing_hom_tmul (TateAssocShiftRight.lean:1371)",
+   "evidence": "lake build CFT.Duality.FiniteLayerCupTNAgreement with the experimental tmul case (reverted)"
+  },
+  {
    "fix": "replace the closing `rfl` of `homLayerCoeffReductionOrdinarySquare` (goal `φ.hom.toLinearMap = ψ.hom.toLinearMap` after `groupCohomology.map_congr`) by an elementwise proof: `refine LinearMap.ext fun x => Subtype.ext (LinearMap.ext fun b => ?_)` then the existing `_apply_coe` API lemmas (`homLayerCoeffReductionIso_symm_hom_apply_coe`, `homFixedRepIso_{hom,inv}_hom_apply_coe`)",
    "outcome": "fails at the first `LinearMap.ext`: the `Module ℤ` diamond on the `Rep.res … (Rep.quotientToInvariants …)` carrier",
    "evidence": "error: synthesized type class instance is not definitionally equal to expression inferred by typing rules, synthesized AddCommGroup.toIntModule ↑(res ((QuotientGroup.quotientQuotientEquivQuotient …).symm.toMonoidHom.comp (QuotientGroup.map …)) (…quotientToInvariants …)) inferred (res … ).hV2"
@@ -13,7 +23,7 @@
    "evidence": "error: failed to synthesize instance of type class DFunLike (↑(A.ihom.obj C)) (?m.413 x) (?m.414 x)"
   }
  ],
- "reason": "Structure-built `Rep.mkIso (Representation.Equiv.mk …)` — not a wrapper. The one consumer seam (`homLayerCoeffReductionOrdinarySquare`, closing `rfl` on underlying linear maps of a composite of this iso with `quotInvariantsChange`/`fixedIncl`) needs the iso unfolded; an elementwise proof through the existing `_apply_coe` API lemmas is blocked by the `AddCommGroup.toIntModule` vs `.hV2` diamond on the `Rep.res`/ihom carriers and by the ihom carrier having no `DFunLike` instance. A `_hom_toLinearMap` API lemma would have to be stated across the same diamond. Kept declared (`cause: construction`).",
- "task": "port-classformations-l49-3",
+ "reason": "Intrinsic for its one failing consumer here: the row (seamcheck captured=false, needs unminimised) is driven by the statement's own Rep.ihom/ihom carrier mismatch, which no API lemma for this definition can cross; the definition already carries its API (homFixedRepIso_hom_hom_apply_coe / _inv_hom_apply_coe, both rfl). Revisit if Mathlib makes Rep.ihom implicit-reducible. | Structure-built `Rep.mkIso (Representation.Equiv.mk …)` — not a wrapper. The one consumer seam (`homLayerCoeffReductionOrdinarySquare`, closing `rfl` on underlying linear maps of a composite of this iso with `quotInvariantsChange`/`fixedIncl`) needs the iso unfolded; an elementwise proof through the existing `_apply_coe` API lemmas is blocked by the `AddCommGroup.toIntModule` vs `.hV2` diamond on the `Rep.res`/ihom carriers and by the ihom carrier having no `DFunLike` instance. A `_hom_toLinearMap` API lemma would have to be stated across the same diamond. Kept declared (`cause: construction`).",
+ "task": "port-duality-l48-4, port-classformations-l49-3",
  "date": "2026-10-07"
 }

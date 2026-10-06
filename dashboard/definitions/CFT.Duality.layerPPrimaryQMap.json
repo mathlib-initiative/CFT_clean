@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.layerPPrimaryQMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] in CFT/Duality/HomRepLayerPPartIso.lean",
+   "outcome": "body is `primaryComponentMap ((tateCohomologyFunctor i).map q).hom.toAddMonoidHom p`; layerPPrimaryQMap_injective/_surjective no longer need any CFT definition (Mathlib-only needs)",
+   "evidence": ".lake/seams.json (before) vs .lake/seams2.json (after): seamcheck on CFT.Duality.FiniteLayerCupNegContinuity/FiniteLayerCupTNAgreement/HomRepLayerPPartIso; full `lake build` green after the tag"
+  }
+ ],
+ "reason": "Transparent wrapper: primaryComponentMap applied to the Tate-functor image of the SES map.",
+ "task": "port-duality-l48-4",
+ "date": "2026-10-06"
+}

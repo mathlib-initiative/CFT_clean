@@ -78,6 +78,9 @@ notes: |
   - `deltaFourX (a : ℚ)` is unused in the body: silenced with `have _ := a` (binder names are signature text).
   - Long proofs: 14 > 40 lines carry the three-questions comment; deltaFourX_coboundary, deltaFour_columnSum,
     deltaThree_columnSum are ~100 lines, justified (Rep ℤ tensor diamond / local `set` context), not extracted.
+  - Gate (2026-10-06): GATE PASS; hidden ours 0. One NOT-CAPTURED row stays undecided by the ours-blocked check
+    (CFT.FiniteReciprocity.Explicit::deltaThree_columnSum, out of 1000000 units after 831 s): its superset needs_ours
+    is empty after the tags; probe with dashboard/tools/seam_blockours_probe.py and a larger BLOCK_UNITS if needed.
   Lessons:
   - Next time, try the declared marker on each theorem with a build before annotating: `respectTransparency false`
     broke two proofs that pass with no option at all (instance paths change); the `.types false` core option is

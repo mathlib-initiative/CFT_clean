@@ -11282,5 +11282,25 @@
   "note": "RELOCATED, not removed. Marker gone (task port-debt-profinitecohomology-continuousinfresdimshiftses-1): `rw [show … from rfl, …, Iso.comp_inv_eq, …, ← groupCohomology.map_comp …]` became `refine (Iso.comp_inv_eq (layerInfResLeftIso (A := A) hV'le (n + 1))).2 ?_` (iso named, so its objects are the iso's own), the two `groupCohomologyIsoOfCompatiblePair_hom` rewrites, and `refine Eq.trans ?_ (groupCohomology.map_comp …)` as a term (the `rw [← map_comp]` failed without the flag: `target expression is not type-correct under the implicit transparency level`). The row is now a hidden seam with an upstream-only load-bearing set (seamcheck .lake/seams1.json: `needs_ours: []`, was [`CFT.Foundations.groupCohomologyIsoOfCompatiblePair`, `CFT.Foundations.cochainsIsoOfCompatiblePair`] under the flag); the needs listed here are the minimised set's non-convention Mathlib constants (full set: Rep.quotientToInvariantsFunctor plus LinearMap/Submodule/QuotientGroup plumbing). Intrinsic: the statement equates a map between `layerInfResSESaX1CohObj` objects with `groupCohomology.map … (layerInfResSESaX1RepMap A U h)` on `(invSESa _ _).X₁`, while the left isos live on `Rep.quotientToInvariants`; the bridge is Mathlib's plain `Rep.quotientToInvariantsFunctor`.",
   "task": "port-debt-profinitecohomology-continuousinfresdimshiftses-1",
   "date": "2026-10-06"
+ },
+ "CFT.Duality.DualPreContinuity::backward.isDefEq.respectTransparency.types=false::isContinuousFixedMap_pre": {
+  "cause": "upstream",
+  "needs": [
+   "LinearMap.ofClass",
+   "Rep.ihom",
+   "Rep.quotientToInvariantsFunctor",
+   "Submodule.subtype",
+   "CategoryTheory.ihom",
+   "LinearMap.codRestrict",
+   "Function.Injective"
+  ],
+  "note": "Load-bearing set Mathlib-only after tagging `CFT.Duality.homRepLevelCompact` `@[implicit_reducible]` (seamcheck, task port-duality-l46-1): `(MonoidalClosed.pre h).app C : Y ⟹ C ⟶ X ⟹ C` is read as `homRep Y C ⟶ homRep X C` only through `Rep.ihom`/`CategoryTheory.ihom`. Removing the flag breaks the `homApply`-linearity step (`unsolved goals` at `simp only [CFT.ProfiniteCup.homApply, map_sum, map_zsmul]`). Fix upstream: `Rep.ihom` obj/map API at `.implicit` transparency."
+ },
+ "CFT.Duality.HomRepPrimeToPTorsion::backward.isDefEq.respectTransparency.types=false::hApp_nsmul": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.ihom"
+  ],
+  "note": "Load-bearing set Mathlib-only after tagging `CFT.Duality.hApp` `@[implicit_reducible]` (seamcheck, task port-duality-l46-1): the `ℕ`-action on `↑(homRep X Y)` agrees with the one on the pinned linear-map type `hLM X Y` only by unfolding `Rep.ihom`. Removing the flag breaks `rw [← LinearMap.smul_apply]` (`did not find an occurrence of the pattern`). Fix upstream: a `Rep.ihom` carrier/smul API lemma."
  }
 }

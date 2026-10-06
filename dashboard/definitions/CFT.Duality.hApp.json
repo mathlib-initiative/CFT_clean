@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.hApp",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def (CFT/Duality/HomRepPrimeToPTorsion.lean)",
+   "outcome": "removes `CFT.Duality.hApp` from the load-bearing sets of `hApp_ext` and `hApp_nsmul`; residual need is `Rep.ihom` only (upstream; `hApp_nsmul` keeps its `respectTransparency.types` knob, annotated `cause: upstream`)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Duality.DualPreContinuity CFT.Duality.FiniteLayerC2Compact CFT.Duality.HomRepPrimeToPTorsion CFT.Duality.PrimaryComponent (before: needs_ours contains it); re-run into .lake/seams2.json (DualPreContinuity, HomRepPrimeToPTorsion, PrimeToPTorsion): needs_ours = [] on every failing theorem"
+  }
+ ],
+ "reason": "Transparent wrapper: `DFunLike.coe (F := hLM X Y) f x`, coercion application with the instance pinned.",
+ "task": "port-duality-l46-1",
+ "date": "2026-10-02"
+}

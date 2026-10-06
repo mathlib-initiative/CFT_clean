@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.homRepLevelCompact",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def (CFT/Duality/DualPreContinuity.lean)",
+   "outcome": "removes `CFT.Duality.homRepLevelCompact` from the load-bearing set of `isContinuousFixedMap_pre`; residual needs Mathlib-only (`Rep.ihom`, `CategoryTheory.ihom`, …), the theorem keeps its `respectTransparency.types` knob, annotated `cause: upstream`",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Duality.DualPreContinuity CFT.Duality.FiniteLayerC2Compact CFT.Duality.HomRepPrimeToPTorsion CFT.Duality.PrimaryComponent (before: needs_ours contains it); re-run into .lake/seams2.json (DualPreContinuity, HomRepPrimeToPTorsion, PrimeToPTorsion): needs_ours = [] on every failing theorem"
+  }
+ ],
+ "reason": "Transparent wrapper: a structure literal whose fields are the existing named lemmas/defs (`isDiscrete_homRep`, `homRepLayerTopology`, `homRep_layer_*`); its docstring says it exists so that `IsContinuousFixedMap` statements unfold to `homRepLayerTopology`.",
+ "task": "port-duality-l46-1",
+ "date": "2026-10-02"
+}

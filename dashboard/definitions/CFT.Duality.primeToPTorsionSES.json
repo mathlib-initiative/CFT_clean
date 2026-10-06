@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.primeToPTorsionSES",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def (CFT/Duality/PrimeToPTorsion.lean)",
+   "outcome": "removes the seam in `quotientMap_surjective` (HomRepPrimeToPTorsion), which reads `(primeToPTorsionSES p hp A).g` as `quotientMap p hp A` through `primeToPTorsionSES_shortExact.epi_g`; full build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Duality.DualPreContinuity CFT.Duality.FiniteLayerC2Compact CFT.Duality.HomRepPrimeToPTorsion CFT.Duality.PrimaryComponent (before: needs_ours contains it); re-run into .lake/seams2.json (DualPreContinuity, HomRepPrimeToPTorsion, PrimeToPTorsion): needs_ours = [] on every failing theorem"
+  }
+ ],
+ "reason": "Transparent wrapper: `ShortComplex.mk (primeToPTorsionIncl p hp A) (quotientMap p hp A) _` of known maps (the PORT_STANDARD canonical case).",
+ "task": "port-duality-l46-1",
+ "date": "2026-10-02"
+}

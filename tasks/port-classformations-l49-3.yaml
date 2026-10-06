@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l49-3
 title: "Port 5 ClassFormations module(s), import level 49, slab 17: FiniteNakayamaTatePontryaginApply, HomLayerCoeffReductionInfNat, SeamCompactLayer, TateLESConnectingUnbounded, TateSurjInflationDelta"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l08-2, port-classformations-l14-4, port-classformations-l19-1, port-classformations-l19-2, port-classformations-l43-2, port-classformations-l47-4, port-classformations-l48-2, port-classformations-l48-3]
 summary: "Port 5 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,31 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10-07 (worker, worktree_000477): all 5 modules ported, green, warning-free, GATE PASS.
+  Retired names: `fixedRep` -> `Rep.quotientToInvariants` (3 files; dropped from the `open … (…)` lists),
+  `CFT.Foundations.tateCohomologyFunctor` -> `tateCohomologyFunctor`, `(CFT.)Foundations.tateCohomology` ->
+  `tateCohomology`, `tateδ` -> `TateCohomology.δ`, `map_hom_congr f _ _ ?_ n` -> `groupCohomology.map_congr f ?_ n`,
+  `resFunctor_map_shortExact π hS` -> `(Rep.shortExact_res π).2 hS` (new whole-application map row, §C15).
+  File-level attributes: `Fintype.ofFinite` dead in 2 of 3 files; TateSurjInflationDelta got a private named
+  instance. All four `Rep.hV2` boosts in SeamCompactLayer were dead (deleted). TateSurjInflationDelta: section
+  `[DecidableEq Γ'] [DecidableEq Γ]` dropped (unused by both theorems), its 3 `erw` are plain `rw` now.
+  Tagged `@[implicit_reducible]` (wrappers): `tateδPosWrap` (private, TateLESConnectingUnbounded),
+  `homLayerCoeffReductionCohomologyIso` (HomLayerCoeffReduction), `homReducedCoeffStep` (HomLayerReducedInflation),
+  `homFixedRepIso` (FiniteLayerHomTN). SeamCompactLayer seams removed by repointing to API lemmas
+  (`mem_seamCompactLayer`, `continuous_fixedRepMap`, `seamCompactInvariant_val.symm`, `layerProjZero_apply`,
+  `invariantsOfInvariantsEquiv_symm_apply_coe`, `LinearEquiv.coe_ofEq_apply`). One declared seam:
+  `homLayerCoeffReductionOrdinarySquare` (needs `homLayerCoeffReductionIso`, `homFixedRepIsoOfSubgroup`; both
+  `difficult`). Four port-source markers proved unneeded and were dropped. New lemma
+  `seamCompactInvariant_continuous` extracted from `seamCompactProj_layerW_continuous` (73 -> ~30 lines).
+  Lessons:
+  - Next time a closing `rfl` compares `φ.hom.toLinearMap = ψ.hom.toLinearMap` through `Rep.mkIso` isos on
+    `Rep.res`/ihom carriers, do not try `LinearMap.ext` (the `AddCommGroup.toIntModule` vs `.hV2` diamond) or
+    `DFunLike.ext` (the ihom carrier has no `DFunLike` instance); declare it and tag the composite wrappers
+    around it, which removes them from the load-bearing set.
+  - Next time a port-source proof passes `foo_val a` where the consumer wants the reversed equation, watch
+    for it: seamcheck flags `ARG foo_val` on a defeq-only `a = b`/`b = a` swap, and `.symm` removes the seam.
+  - Next time, test every port-source `set_option backward.isDefEq.respectTransparency false in` by deleting it:
+    all 5 here built without it (3 of 4 in HomLayerCoeffReductionInfNat dropped, the fourth kept only as the
+    declaration of a construction seam; 1 of 1 in TateLESConnectingUnbounded dropped).
+  - Watch for prose `erw` in comments: seamcheck's `weak_markers` reports it from comment text.

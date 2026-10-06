@@ -193,6 +193,9 @@ threads to transfer `Finite`, exposed here directly.  The degree `i` is
 unrestricted; positive degree is only needed downstream for the `Ĥⁱ ↔ Hⁱ`
 comparison in the assembly. -/
 -- blueprint.tex tn:nakayama-tate (finite/Hom form; general-U coefficient-reduction iso).
+-- `@[implicit_reducible]`: a transparent wrapper (the `.symm` of one
+-- `tateCohomologyIsoOfCompatiblePair` application), so consumers see through it.
+@[implicit_reducible]
 noncomputable def homLayerCoeffReductionCohomologyIso (A C : Rep ℤ G)
     (U W : OpenNormalSubgroup G)
     (hW : IsFixedBy A (W : Subgroup G)) (hWU : (W : Subgroup G) ≤ (U : Subgroup G))

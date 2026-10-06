@@ -142,6 +142,9 @@ fixed points of the *fixed* representation `Hom(A,C)`, where the transition is
 exactly the invariant-submodule inclusion `Hom(A,C)^{W_U} ↪ Hom(A,C)^{W_K}`
 (`quotInvariantsChange` along the identity of `G`, `W_K ≤ W_U`). -/
 -- blueprint.tex tn:nakayama-tate (finite/Hom form) — coefficient shrink at trivial-action layers
+-- `@[implicit_reducible]`: a transparent wrapper (a composite of three known maps:
+-- `resFunctor.map homFixedRepIso.inv ≫ quotInvariantsChange ≫ homFixedRepIso.hom`).
+@[implicit_reducible]
 noncomputable def homReducedCoeffStep (A C : Rep ℤ G)
     (WU WK : OpenNormalSubgroup G)
     (hWUK : (WK : Subgroup G) ≤ (WU : Subgroup G))

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.homFixedRepIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] in CFT/ClassFormations/FiniteLayerHomTN.lean",
+   "outcome": "worked; dependents rebuild green",
+   "evidence": "seamcheck CFT.ClassFormations.HomLayerCoeffReductionInfNat (.lake/seams2.json): homLayerCoeffReductionOrdinarySquare no longer needs homFixedRepIso"
+  }
+ ],
+ "reason": "Transparent wrapper: `homFixedRepIsoOfSubgroup A C (U : Subgroup G) htriv`.",
+ "task": "port-classformations-l49-3",
+ "date": "2026-10-07"
+}

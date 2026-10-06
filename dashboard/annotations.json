@@ -22,6 +22,14 @@
   ],
   "note": "Same mechanism as `iInf_tateProfiniteTransition_range_le_inclusion` in this module: `TateCohomology.isoGroupHomology` components are typed at `(groupHomology.functor k _ n).obj X`; `simpa [ModuleCat.hom_comp]` on the naturality square needs that object to be `groupHomology X n` at instance transparency. Without the flag: `Type mismatch: After simplification` at the three `simpa ... using h2` steps (task port-classformations-l12-1)."
  },
+ "CFT.ClassFormations.HomLayerCoeffReductionInfNat::backward.isDefEq.respectTransparency=false::homLayerCoeffReductionOrdinarySquare": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.homLayerCoeffReductionIso",
+   "CFT.ClassFormations.homFixedRepIsoOfSubgroup"
+  ],
+  "note": "Closing `rfl` of the coefficient side of `groupCohomology.map_congr` compares the underlying linear maps of composites through the structure-built `Rep.mkIso` isos `homLayerCoeffReductionIso` / `homFixedRepIsoOfSubgroup`; an elementwise proof via their `_apply_coe` lemmas is blocked by the `AddCommGroup.toIntModule` vs `.hV2` diamond (verdict files dashboard/definitions/CFT.ClassFormations.homLayerCoeffReductionIso.json and …homFixedRepIsoOfSubgroup.json, difficult). The wrappers `homReducedCoeffStep`/`homFixedRepIso` were tagged by port-classformations-l49-3 and left the load-bearing set."
+ },
  "CFT.ClassFormations.IhomDimShiftDeflationDelta::backward.isDefEq.respectTransparency=false::genuineDeflationTransport_tateδ_naturality": {
   "cause": "upstream",
   "needs": [

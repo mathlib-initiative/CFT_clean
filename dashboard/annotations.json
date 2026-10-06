@@ -90,6 +90,21 @@
   ],
   "note": "Inherited from port-source (per-declaration flag, already scoped there). Only Mathlib definitions load-bear (seamcheck: needs_ours = []). Without the flag, `rw [← ModuleCat.comp_apply, M.X₃.liftCycles_i]` fails to find `liftCycles ≫ iCycles` in the `ConcreteCategory.hom` goal produced by `ModuleCat.mono_iff_injective`, and a morphism-level restatement (`cancel_mono` then `liftCycles_i`) fails on the `Hom` type of the `ModuleCat.of k k ⟶ cycles` equation (the category instance reached through `CochainComplex (ModuleCat k) ℤ` vs `ModuleCat k`): Mathlib's `HomologicalComplex.liftCycles_i` is itself proved under `backward.isDefEq.respectTransparency false`. Port task port-classformations-l13-4."
  },
+ "CFT.Duality.FiniteLayerCupTNAgreementNonpos::backward.isDefEq.respectTransparency.types=false::profiniteLayerCup_evalPairing_eq_nakayamaPairing": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tensorCoeff"
+  ],
+  "note": "Inherited per-declaration `.types false` from port-source (BUMP A.1). seamcheck's load-bearing set names `CFT.ProfiniteCohomology.tensorCoeff` (verdict `api-lemma`, dashboard/definitions/CFT.ProfiniteCohomology.tensorCoeff.json: `Rep.ofHom` of a `codRestrict`, not a wrapper) plus Mathlib's Tate/homology plumbing (`TateCohomology.isoGroupCohomology`, `HomologicalComplex.homologyMapIso`, `CochainComplex.ConnectData.homologyIsoPos`, `eqToHom`). The proof is `rw [profiniteLayerCup, tateCup_evalPairing_fixedLayer_coeff_reduction]` + monoidal reassociation; the second rewrite matches the unfolded `profiniteLayerCup` body only up to those unfoldings. Without the option: `Failed to rewrite using equation theorems for ProfiniteCup.profiniteLayerCup` (port-duality-l49-3)."
+ },
+ "CFT.Duality.HomRepLayerPPartInflNaturality::backward.isDefEq.respectTransparency.types=false::inflationMap_functor_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor",
+   "groupCohomology.functor"
+  ],
+  "note": "Inherited per-declaration `.types false` from port-source (BUMP A.1); seamcheck lists no `CFT.*` constant. `(groupCohomology.functor ℤ _ n).map ((quotientToInvariantsFunctor ℤ V).map φ)` must be seen through `groupCohomology.functor`/`quotientToInvariantsFunctor` to meet `groupCohomology.map_comp`'s `Rep.res (MonoidHom.id _) (M.quotientToInvariants V) ⟶ …` argument. Without the option: `rewrite failed: Did not find (groupCohomology.functor ?k ?G ?n).map ?φ` (port-duality-l49-3)."
+ },
  "CFT.Duality.HomRepProfiniteTopologyLC::backward.isDefEq.respectTransparency=false::eSrc_continuous_toLC": {
   "cause": "upstream",
   "needs": [

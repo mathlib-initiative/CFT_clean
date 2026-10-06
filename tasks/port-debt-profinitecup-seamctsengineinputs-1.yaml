@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecup-seamctsengineinputs-1
 title: 'Debt reduction: CFT.ProfiniteCup.SeamCtsEngineInputS — 7 set_option, 0 erw: cheaper proofs for 3 maxRecDepth, re-verify
   4 upstream respectTransparency'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The module holds 7 scoped core set_option sites (4 respectTransparency/.types, 3 maxRecDepth 4000), 0 erw, 4 change.
@@ -100,3 +100,31 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 7, "erw": 0, "change": 4, "respectTransparency": 4, "heartbeats_or_recdepth": 3}.
+
+  2026-10-06 session (worker):
+  Counts before/after: set_option core 7 -> 4 (maxRecDepth 3 -> 0; respectTransparency 4 -> 4), erw 0 -> 0, change 4 -> 4.
+  seamcheck before (.lake/seams-before.json): 19 checked, 9 fail, 7 declared, 2 hidden (sSeamBridge, sHclADoublePrime; upstream-only), hidden ours 0.
+  seamcheck after (.lake/seams.json): 22 checked (3 new readoff lemmas, all OK), 9 fail, 4 declared, 5 hidden (the same 2 + sHfa, sHaConn,
+  sHaDoublePrime), hidden ours 0; no undeclared row has a non-empty needs_ours (§F43). Declared count down by exactly the 3 markers removed.
+  Per-site outcome:
+  | site | decl | outcome |
+  | 79  | inhomogeneousCochainsStandardIso_hom_f_symm | verify-only: load-bearing (simp no progress without it), annotated-upstream, needs unchanged |
+  | 96  | diagonalHomEquiv_standardComplex_d | verify-only: load-bearing (rw pattern not found), annotated-upstream, needs unchanged |
+  | 156 | diagonalHomEquiv_invariantCochainZero | verify-only: load-bearing, annotated-upstream, needs unchanged |
+  | 292 | sHfa maxRecDepth | REMOVED (cheaper proof: readoff `diagonalHomEquiv_completeStandardComplex_d_one_zero`); row's pre-existing Mathlib-only .implicit FAIL RELOCATED to `CFT.ProfiniteCup.SeamCtsEngineInputS::upstream::sHfa` |
+  | 342 | sHaConn maxRecDepth | REMOVED (readoff `_d_one_add_one`, spelling `d (1 + 1) 1`); RELOCATED to `::upstream::sHaConn` |
+  | 385 | sHaDoublePrime maxRecDepth | REMOVED (readoff `_d_zero_add_one`, spelling `d (0 + 1) 0`); RELOCATED to `::upstream::sHaDoublePrime` |
+  | 430 | invariantCochainZero_seamConnectingInvariant_eq | verify-only: load-bearing, annotated-upstream, needs unchanged |
+  The recursion depth had two drivers, both removed: (1) instantiating the general `diagonalHomEquiv_completeStandardComplex_d A n c` at the
+  concrete A/c and unifying `X ((n:ℕ):ℤ)` with the literal index through `completeStandardComplex`; (2) a local `have : (W : Subgroup G).Normal
+  := W.isNormal'` (plus `classical`) in each proof, which gave the quotient group a second instance path, so terms elaborated inside the proof
+  differed from the goal and the final `hR.symm` / `map_eq_zero_iff` unification went deep. No new definitions, no tags, no verdict files
+  needed (no CFT definition is load-bearing in any row). sigdiff port/cft: rule 5 OK. Full lake build green (5125 jobs); GATE PASS.
+  Lessons:
+  - Next time a `maxRecDepth` sits on a consumer of an `ℕ`-indexed lemma about a `ℤ`-indexed complex, state an abstract-`A`/`c` readoff in the
+    consumer's exact literal spelling (`d 1 0` vs `d (0 + 1) 0` vs `d (1 + 1) 1` are NOT cheap to unify inside `Rep.diagonalHomEquiv`), with the
+    type ascription `(… ≫ c : X i ⟶ A)` so the elaborated `≫` keeps the complex's objects instead of `Rep.diagonal`; proof is the general lemma's term.
+  - Watch for `have : N.Normal := …` re-derived inside a proof whose statement already found the instance: the second instance path makes
+    in-proof terms differ from the goal and can blow `maxRecDepth`; delete the local `have` first and re-test before restructuring.
+  - Seamcheck counts a `maxRecDepth` marker as "declared": removing one turns its Mathlib-only FAIL row hidden, so add the
+    `<Module>::upstream::<decl>` annotation (rule 6) and compare against a before-run (`seamcheck --out .lake/seams-before.json` on `git show HEAD:` copy).

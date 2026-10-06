@@ -2870,42 +2870,6 @@
    ],
    "note": "derived-from-file-level"
   },
-  "CFT.Foundations.IhomShortExact::backward.isDefEq.respectTransparency=false::ihomPrecomp_comp": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `ihomPrecomp_comp` needs it. Bump-added file-level flag; no MonoidAlgebra content. The file's internal-hom API leans on defeq absorption through MonoidalClosed/Rep structure layers: ihomPrecomp_hom uncurries MonoidalClosed.pre against the evaluation pairing and closes with `exact h2` on the note that lTensor_tmul/rTensor_tmul are rfl and 'exact absorbs them definitionally', and the reversed-short-complex constructions identify (Rep.ihom M).obj V with Hom_k(M,V) definitionally throughout. Strict transparency after the drift breaks exactly such absorptions.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test removal (level 0, blast 55, ledger priority class). If declarations fail, narrow to scoped flags on just those, then eliminate each by making the absorbed reductions explicit (rw [LinearMap.rTensor_tmul, LinearMap.lTensor_tmul] or show at the reduced form) instead of relying on exact-mode defeq.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.IhomShortExact::backward.isDefEq.respectTransparency=false::ihomPrecomp_zero": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `ihomPrecomp_zero` needs it. Bump-added file-level flag; no MonoidAlgebra content. The file's internal-hom API leans on defeq absorption through MonoidalClosed/Rep structure layers: ihomPrecomp_hom uncurries MonoidalClosed.pre against the evaluation pairing and closes with `exact h2` on the note that lTensor_tmul/rTensor_tmul are rfl and 'exact absorbs them definitionally', and the reversed-short-complex constructions identify (Rep.ihom M).obj V with Hom_k(M,V) definitionally throughout. Strict transparency after the drift breaks exactly such absorptions.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test removal (level 0, blast 55, ledger priority class). If declarations fail, narrow to scoped flags on just those, then eliminate each by making the absorbed reductions explicit (rw [LinearMap.rTensor_tmul, LinearMap.lTensor_tmul] or show at the reduced form) instead of relying on exact-mode defeq.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.IhomShortExact::backward.isDefEq.respectTransparency=false::ihomPrecomp_add": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `ihomPrecomp_add` needs it. Bump-added file-level flag; no MonoidAlgebra content. The file's internal-hom API leans on defeq absorption through MonoidalClosed/Rep structure layers: ihomPrecomp_hom uncurries MonoidalClosed.pre against the evaluation pairing and closes with `exact h2` on the note that lTensor_tmul/rTensor_tmul are rfl and 'exact absorbs them definitionally', and the reversed-short-complex constructions identify (Rep.ihom M).obj V with Hom_k(M,V) definitionally throughout. Strict transparency after the drift breaks exactly such absorptions.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test removal (level 0, blast 55, ledger priority class). If declarations fail, narrow to scoped flags on just those, then eliminate each by making the absorbed reductions explicit (rw [LinearMap.rTensor_tmul, LinearMap.lTensor_tmul] or show at the reduced form) instead of relying on exact-mode defeq.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.IhomShortExact::backward.isDefEq.respectTransparency=false::ihomShortComplex_mono_f": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `ihomShortComplex_mono_f` needs it. Bump-added file-level flag; no MonoidAlgebra content. The file's internal-hom API leans on defeq absorption through MonoidalClosed/Rep structure layers: ihomPrecomp_hom uncurries MonoidalClosed.pre against the evaluation pairing and closes with `exact h2` on the note that lTensor_tmul/rTensor_tmul are rfl and 'exact absorbs them definitionally', and the reversed-short-complex constructions identify (Rep.ihom M).obj V with Hom_k(M,V) definitionally throughout. Strict transparency after the drift breaks exactly such absorptions.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test removal (level 0, blast 55, ledger priority class). If declarations fail, narrow to scoped flags on just those, then eliminate each by making the absorbed reductions explicit (rw [LinearMap.rTensor_tmul, LinearMap.lTensor_tmul] or show at the reduced form) instead of relying on exact-mode defeq.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
   "CFT.Foundations.Induced::backward.isDefEq.respectTransparency=false::isInduced_quotientToCoinvariants_ind": {
    "cause": "transparency-drift",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `isInduced_quotientToCoinvariants_ind` needs it. The whole file lives on the carrier seam between `(ind A).V` (built through semireducible `Rep.of`/`ModuleCat.of`) and the raw `G → A.V`, crossed constantly by `change`/`rfl`/`simp` (e.g. ihomIndLeftIso's `bwd`, `ind_sum_apply`, `hT : tateH0Norm M = H0Iso.hom ≫ … := rfl` unfolding Tate.lean's semireducible defs). After 1406 Mathlib commits, reducible-transparency unification in simp/rw stopped crossing that seam; the bump flag-sweep added this file-level flag to clear the failures. No MonoidAlgebra/Finsupp appears anywhere in the file, so this is generic defeq drift, not the refactor. This is the exact file in the ledger's narrowing trap: scoping the flag to one decl once resurfaced ~10 suppressed errors, so it is load-bearing at multiple sites.",
@@ -11837,6 +11801,42 @@
   "note": "Hidden, captured, needs_ours [] (seamcheck .lake/seams-nmn2.json, 2026-10-06; full needs: LinearMap.toAddMonoidHom, Eq.mpr, Rep.ihom, CharacterModule.dual, eqToHom, Representation.trivial, AddMonoidHom.toIntLinearMap, Representation.linHom). The statement composes `tateRes` (landing in `Ĥ⁰(H, Rep.res H.subtype ((Rep.ihom Zrep_G).obj C))`) with the H-side `tnZeroDual` (domain `Ĥ⁰(H, (Rep.ihom Zrep_H).obj (Rep.res H.subtype C))`); the two objects agree only by unfolding Mathlib's Rep.ihom / Representation.linHom / Representation.trivial, which is forced by the port-source statement. `hL`/`hR` now apply `tnZeroDual_hom_apply` in term mode (no unfolding of tnZeroDual; verdict dashboard/definitions/CFT.FiniteReciprocity.tnZeroDual.json), which took the row from NOT CAPTURED (12 CFT definitions in the unminimised superset) to captured upstream-only; the `set_option backward.isDefEq.respectTransparency false in` marker was removed (build green).",
   "task": "port-debt-finitereciprocity-invtop-1",
   "date": "2026-10-06"
+ },
+ "CFT.Foundations.IhomShortExact::upstream::ihomPrecomp_add": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ihom"
+  ],
+  "note": "Flag `backward.isDefEq.respectTransparency false` removed by task port-debt-foundations-ihomshortexact-1 (was a `transparency-drift` declared seam); RELOCATED, not reduced: the row still fails seamcheck's `.implicit` re-check, but its load-bearing set is Mathlib-only and lies inside dashboard/convention.json (bucket `convention`). Proof: `rw [ihomPrecomp_eq_app ×3, pre_add, NatTrans.app_add]; rfl`. The closing `rfl` identifies `(pre i).app V + (pre i').app V` typed at `(ihom M).obj V ⟶ (ihom N).obj V` with the same sum typed at `(Rep.ihom M).obj V ⟶ (Rep.ihom N).obj V`: `CategoryTheory.ihom M` reduces to `Rep.ihom M` only through Mathlib's `MonoidalClosed (Rep k G)` instance (`rightAdj := Rep.ihom A`), the same identification Mathlib's own `Rep.ihom_obj_ρ_def := rfl` uses. No CFT constant is load-bearing (`ihomPrecomp` is `implicit_reducible`).",
+  "task": "port-debt-foundations-ihomshortexact-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Foundations.IhomShortExact::upstream::ihomPrecomp_comp": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ihom"
+  ],
+  "note": "Flag `backward.isDefEq.respectTransparency false` removed by task port-debt-foundations-ihomshortexact-1 (was a `transparency-drift` declared seam); RELOCATED, not reduced: the row still fails seamcheck's `.implicit` re-check, but its load-bearing set is Mathlib-only and lies inside dashboard/convention.json (bucket `convention`). Proof: `rw [ihomPrecomp_eq_app ×3, MonoidalClosed.pre_map, NatTrans.comp_app]; rfl`; the closing `rfl` crosses the `CategoryTheory.ihom M` vs `Rep.ihom M` object spelling of Mathlib's `MonoidalClosed (Rep k G)` instance (cf. `Rep.ihom_obj_ρ_def`). No CFT constant is load-bearing.",
+  "task": "port-debt-foundations-ihomshortexact-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Foundations.IhomShortExact::upstream::ihomPrecomp_zero": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ihom"
+  ],
+  "note": "Flag `backward.isDefEq.respectTransparency false` removed by task port-debt-foundations-ihomshortexact-1 (was a `transparency-drift` declared seam); RELOCATED, not reduced: the row still fails seamcheck's `.implicit` re-check, but its load-bearing set is Mathlib-only and lies inside dashboard/convention.json (bucket `convention`). Proof: `rw [ihomPrecomp_eq_app, pre_zero, NatTrans.app_zero]; rfl`; the closing `rfl` crosses the `CategoryTheory.ihom M` vs `Rep.ihom M` object spelling of Mathlib's `MonoidalClosed (Rep k G)` instance (cf. `Rep.ihom_obj_ρ_def`). No CFT constant is load-bearing.",
+  "task": "port-debt-foundations-ihomshortexact-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Foundations.IhomShortExact::upstream::ihomShortComplex_mono_f": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.ihom"
+  ],
+  "note": "Flag `backward.isDefEq.respectTransparency false` removed by task port-debt-foundations-ihomshortexact-1 (was a `transparency-drift` declared seam); RELOCATED, not reduced: the row still fails seamcheck's `.implicit` re-check, but its load-bearing set is Mathlib-only and lies inside dashboard/convention.json (bucket `convention`). An element `φ` of `(Rep.ihom X.X₃).obj V` is used as a `k`-linear map `X.X₃ →ₗ[k] V` (`LinearMap.cancel_right` on the output of `ihomPrecomp_hom`): the carrier of `(Rep.ihom A).obj B` is `A →ₗ[k] B` only by unfolding Mathlib's `Rep.ihom` (Mathlib states `Rep.ihom_obj_ρ_apply` with `x : A →ₗ[k] B` the same way). `exact hmono` no longer needs any CFT unfolding: `ihomShortComplex` is now `implicit_reducible` (and has `ihomShortComplex_f`).",
+  "task": "port-debt-foundations-ihomshortexact-1",
+  "date": "2026-10-03"
  },
  "CFT.Foundations.TateChangeOfGroup::upstream::tateCohomologyCoindIso_naturality_δ": {
   "cause": "upstream",

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.FiniteReciprocity.rhoHNormQuot",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `rhoHNormQuot_hom : (rhoHNormQuot C c hC hγ H).hom = (rho (res C) …).hom ≫ (tateCohomologyIsoNormQuotient (res C)).hom := rfl` (stated with the `Classical.decEq` instance of the definition); `naturality_cor_square` rewrites with it instead of `simp only [rhoHNormQuot, …]`",
+   "outcome": "WORKS: naturality_cor_square passes the `.implicit` check; marker `backward.isDefEq.respectTransparency false` and its annotation removed; module build green and warning-free",
+   "evidence": "seamcheck (.lake/s1.json, marker removed, before the API lemmas): naturality_cor_square `implicit` FAIL `ARG Eq.trans (Category.assoc (rho (res C)).hom (tateCohomologyIsoNormQuotient (res C)).hom …) … ≠ (rhoHNormQuot C c hC hγ H).hom ≫ verticalCorNorm C H = …`, `.default` re-check heartbeat timeout, row NOT CAPTURED, ours-blocked check HB-TIMEOUT after 1115 s; scratch replica of the closing step (key as hypothesis) with `rw [rhoHNormQuot_hom, verticalCorNorm_eq, …]` passes `.implicit`; after the change .lake/s2.json: naturality_cor_square OK (no FAIL row), module hidden ours 0 apart from the unchanged, blockours-OK rho_smul_of_tateClass_smul."
+  }
+ ],
+ "reason": "`simp only [rhoHNormQuot]` records the delta-unfolding as a definitional step, so the stored proof term needs `rhoHNormQuot` to unfold, and at `.default` Lean's lazy delta then descends into `tateCohomologyIsoNormQuotient`/`tnZeroDual`/`invTop` (the 130-constant uncaptured superset of the original row; those three were never load-bearing). An rfl API lemma used by `rw` removes the unfolding. Not tagged: the API lemma suffices and the definition carries a `letI : DecidableEq` canonicalisation whose exposure at `.implicit` downstream was not needed.",
+ "task": "port-finitereciprocity-l48-1-1",
+ "date": "2026-10-06"
+}

@@ -766,7 +766,7 @@ private theorem resDualTate_tnZeroDual_inv_tateZeroEvalIso (hC : IsClassModule C
         congrArg (tateCor ((Rep.ihom (Zrep (G := G))).obj C) H 0 ≫ ·)
           (Iso.hom_inv_id_assoc (tnZeroDual C c hC hγ) (tateZeroEvalIso C).hom)
 
-set_option backward.isDefEq.respectTransparency.types false in
+set_option backward.isDefEq.respectTransparency false in
 /-- **Clause 2 — corestriction/norm square** (`it:finrec-nat-cor`).  For a
 subgroup `H ⊆ G` the square
 

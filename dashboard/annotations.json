@@ -11494,5 +11494,98 @@
   "note": "Same as augCup_eq: after tagging the wrappers the only ours constant is `CFT.Cup.tateCup` (Exists.choose, verdict difficult); row NOT CAPTURED (108-constant superset).",
   "task": "port-finitereciprocity-l47-1",
   "date": "2026-10-06"
+ },
+ "CFT.FiniteReciprocity.Naturality::backward.isDefEq.respectTransparency.types=false::compZ_tateCor_compZ_symm": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.trivial",
+   "CategoryTheory.Iso.toLinearEquiv",
+   "LinearEquiv.ofLinearMap"
+  ],
+  "note": "Marker inherited from port-source, load-bearing (without it `rw [hy] at hx` finds no instance: the `Rep.res H.subtype (Zrep G) = Zrep ↥H` carrier identification (Mathlib `Rep.res` / `Rep.trivial`; BUMP.md §A.1 `respectTransparency.types`)). seamcheck needs_ours = [] once the private `compZ` was tagged `@[implicit_reducible]`; residual needs are Mathlib's (`Representation.trivial`).",
+  "task": "port-finitereciprocity-l48-1",
+  "date": "2026-10-06"
+ },
+ "CFT.FiniteReciprocity.Naturality::backward.isDefEq.respectTransparency.types=false::resDualTate_tnZeroDual_inv_tateZeroEvalIso": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.trivial",
+   "Rep.ihom",
+   "CategoryTheory.ihom",
+   "Rep.tensorHomEquiv",
+   "CategoryTheory.MonoidalClosed.unitIsoSelf"
+  ],
+  "note": "Lemma extracted from `naturality_cor_square` (rule 7, 116 → 65 lines). The `.types` marker is load-bearing (without it the term-mode `calc` fails: `failed to synthesize Trans Eq Eq`), because the composites cross the `Rep.res H.subtype (Zrep G) = Zrep ↥H` carrier identification (Mathlib `Rep.res` / `Rep.trivial`; BUMP.md §A.1 `respectTransparency.types`) and the `Rep.ihom` unit isos. needs_ours = [] (seamcheck, captured).",
+  "task": "port-finitereciprocity-l48-1",
+  "date": "2026-10-06"
+ },
+ "CFT.FiniteReciprocity.Naturality::backward.isDefEq.respectTransparency.types=false::tnTargetDual_dual_tateCor_eq_verLinear": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.trivial",
+   "CharacterModule.dual",
+   "CharacterModule",
+   "LinearMap.restrictScalars"
+  ],
+  "note": "Marker inherited from port-source, load-bearing (without it the `rw` after `cor_dual_eq_transfer` fails: the `Rep.res H.subtype (Zrep G) = Zrep ↥H` carrier identification (Mathlib `Rep.res` / `Rep.trivial`; BUMP.md §A.1 `respectTransparency.types`)). needs_ours = [] after tagging `corDualTate` and rewriting `corDual_def` at the hypothesis (verdict for CFT.Foundations.corDual: api-lemma).",
+  "task": "port-finitereciprocity-l48-1",
+  "date": "2026-10-06"
+ },
+ "CFT.FiniteReciprocity.Naturality::backward.isDefEq.respectTransparency=false::naturality_cor_square": {
+  "cause": "construction",
+  "needs": [
+   "CFT.FiniteReciprocity.tnZeroDual",
+   "CFT.FiniteReciprocity.invTop",
+   "CFT.Foundations.characterModuleReflexive",
+   "CFT.Foundations.hTwoZDualIsoAbelianization",
+   "CFT.Foundations.piLinear"
+  ],
+  "note": "Row NOT CAPTURED (130-constant superset); `needs` is the unminimised ours part. The ours-blocked `.default` check FAILS (`seamcheck --uncaptured-ours-check-units 1000000`, this task), so an ours definition is load-bearing — most likely the final `rw [reassoc_of% key]` whose closing `rfl` reconciles the `rho`/`rhoHNormQuot` packaging. The port-source `.types` marker is no longer needed after the extraction of `resDualTate_tnZeroDual_inv_tateZeroEvalIso`, so the theorem is declared with the core marker instead. Verdicts: hTwoZDualIsoAbelianization, piLinear api-lemma; tnZeroDual, invTop, characterModuleReflexive have none yet — minimisation and the per-definition attempt are task port-finitereciprocity-l48-1-1.",
+  "task": "port-finitereciprocity-l48-1",
+  "date": "2026-10-06"
+ },
+ "CFT.FiniteReciprocity.NaturalityGroupIso::backward.isDefEq.respectTransparency.types=false::tateH0ToTateZero_naturality_groupIso": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "groupCohomology",
+   "tateComplexFunctor",
+   "tateCohomologyFunctor"
+  ],
+  "note": "Marker inherited from port-source, load-bearing (without it `simp` makes no progress at the `tateComplexIsoOfCompatiblePair` decomposition): `tateComplex C` vs `(tateComplexFunctor ℤ G).obj C` (Mathlib `tateComplexFunctor`, BUMP.md §A.1 translation 5). needs_ours = [].",
+  "task": "port-finitereciprocity-l48-1",
+  "date": "2026-10-06"
+ },
+ "CFT.FiniteReciprocity.NaturalityGroupIso::maxRecDepth=4000::tnTargetDual_naturality": {
+  "cause": "perf",
+  "needs": [
+   "Representation.trivial",
+   "CharacterModule.dual",
+   "CharacterModule",
+   "CategoryTheory.Iso.toLinearEquiv",
+   "LinearEquiv.ofLinearMap"
+  ],
+  "note": "Marker inherited from port-source, load-bearing (without it: `maximum recursion depth has been reached` at the final `CharacterModule.ext` step, tested this task). Not a transparency seam: seamcheck needs_ours = [] after tagging the private `compZ` and `tateZDualGroupIso`; the residual unfoldings are Mathlib's (`CharacterModule`, `Representation.trivial`).",
+  "task": "port-finitereciprocity-l48-1",
+  "date": "2026-10-06"
+ },
+ "CFT.FiniteReciprocity.NaturalityGroupIso::erw::relabelH0_comp_cochainsMap_eq_groupCohomologyIso_inv": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.homEquiv",
+   "Representation.IntertwiningMap.comp"
+  ],
+  "note": "One `erw [hom_eqToHom_res_apply]`; `rw` fails (`Did not find an occurrence of the pattern (Rep.Hom.hom (eqToHom ?h)) ?x`, tried this task): the `eqToHom` sits under the `IntertwiningMap.toLinearMap` coercion of a `Rep.res` composite. needs_ours = [].",
+  "task": "port-finitereciprocity-l48-1",
+  "date": "2026-10-06"
+ },
+ "CFT.FiniteReciprocity.NaturalityGroupIso::erw::tateH0Norm_naturality_groupIso": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.shortComplexH0"
+  ],
+  "note": "One `erw [(H0Iso C₂).inv_hom_id_assoc, (H0Iso C₁).inv_hom_id_assoc]`; `rw` fails (`Did not find an occurrence of the pattern (H0Iso C₂).inv ≫ (H0Iso C₂).hom ≫ ?h`, tried this task): the object between `H0Iso.hom` and `shortComplexH0.f` matches only up to Mathlib's `(shortComplexH0 C).X₁` unfolding. needs_ours = [].",
+  "task": "port-finitereciprocity-l48-1",
+  "date": "2026-10-06"
  }
 }

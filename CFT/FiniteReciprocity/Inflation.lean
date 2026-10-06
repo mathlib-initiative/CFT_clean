@@ -223,6 +223,16 @@ the invariants identification `invariantsQuotientId`.  Mathematically this is
 quotient-group norm of a `Δ`-norm, and `N_Δ B ⊆ B^Δ`.  This is exactly what makes
 the deflation coset projection `def` well defined. -/
 -- blueprint.tex rem:finrec-inflation-lean (N_Γ B = N_{Γ/Δ}(N_Δ B) ⊆ N_{Γ/Δ} B^Δ)
+-- Long proof (≈80 tactic lines); three questions (PORT_STANDARD.md §3 rule 6):
+-- * Is the length necessary?  Mostly: it chases a norm element through three
+--   identifications (`H0Iso B`, `H0Iso (B^Δ)`, `invariantsQuotientId`), each stated at full
+--   type, around one genuine computation — the fiberwise sum `core`
+--   (`∑_{q∈Γ/Δ} ρ̄ q (N_Δ x) = ∑_{g∈Γ} ρ g x`, `Fintype.sum_fiberwise`).
+-- * General lemma to extract, or a construction to fix?  `core` is the only candidate; it is
+--   stated on the specific `B^Δ` coordinates and has no second consumer, so it stays inline.
+--   The norm-value step is already extracted (`normCoinv_mk_coe`).
+-- * Strategy suboptimal or circular?  Neither; the alternative (comparing the two norm maps as
+--   morphisms through `inf_zero_eq`) needs the same fiberwise sum.
 theorem normSubmodule_infl_le :
     (normSubmodule B).map (invariantsQuotientId B H).inv.hom ≤
       normSubmodule (B.quotientToInvariants H) := by
@@ -422,6 +432,12 @@ isoB.inv`, the fact that `Foundations.inf` is `groupCohomology.map (mk' H) (B^Δ
 (cochain-level precomposition, `groupCohomology.π_map`), and the cochain formula for
 `cochainsMap`.  No added hypotheses. -/
 -- blueprint.tex foundations:inf (Def. 1.15) / eq:finrec-infl-cup: `tateInf2` on cochains
+-- Long proof (≈50 lines); three questions (PORT_STANDARD.md §3 rule 6):
+-- * Is the length necessary?  Yes: it unfolds the two `Ĥ² ≅ H²` transports and the
+--   inflation `Foundations.inf` on an explicit cocycle class, one `cocyclesMk` step each.
+-- * General lemma to extract, or a construction to fix?  The cochain-level step is
+--   `CFT.Cup.map_π_cocyclesMk`; the remainder is specific to `tateInf2`'s composite.
+-- * Strategy suboptimal or circular?  No; direct evaluation on a representative.
 theorem tateInf2_tateCocycleClass
     (c₂ : (Fin 2 → G ⧸ H) → (B.quotientToInvariants H))
     (hc : inhomogeneousCochains.d (B.quotientToInvariants H) 2 c₂ = 0)
@@ -752,7 +768,7 @@ theorem inflZ_cochain_eq (β : (Fin 2 → G ⧸ H) → ℤ) :
           (zrepQuotInvIso H).inv 2 β)
       = fun σ => β (fun i => (QuotientGroup.mk (σ i))) := by
   funext σ
-  simp only [CFT.Cup.pull_apply, MonoidHom.id_apply, QuotientGroup.mk'_apply]
+  rw [CFT.Cup.pull_apply, CFT.Cup.pull_apply]
   rfl
 
 omit [Finite G] [DecidableEq G] [Finite (G ⧸ H)] [DecidableEq (G ⧸ H)] in
@@ -789,6 +805,31 @@ theorem tateInfZ2_tateCocycleClass (β : (Fin 2 → G ⧸ H) → ℤ)
   rw [tateInfComposite_tateCocycleClass]
   exact tateCocycleClass_congr (Zrep : Rep ℤ G) 2 _ _ (inflZ_cochain_eq H β)
 
+omit [Finite G] [DecidableEq G] [Finite (G ⧸ H)] [DecidableEq (G ⧸ H)] in
+/-- Every class of `Ĥ²(Γ', A)` is the Tate class of an explicit inhomogeneous `2`-cocycle
+(surjectivity of `groupCohomology.π` transported along `Ĥ² ≅ H²`).  Extracted from
+`infl_cup`, which needs a cocycle representative of `β̄ ∈ Ĥ²(Γ/Δ, ℤ)`. -/
+theorem exists_cocycle_tateCocycleClass_two {G' : Type} [Group G'] [Finite G'] (A : Rep ℤ G')
+    (β : tateCohomology A (2 : ℤ)) :
+    ∃ (y : (Fin 2 → G') → A) (hy : inhomogeneousCochains.d A 2 y = 0),
+      β = CFT.Cup.tateCocycleClass A 2 y hy := by
+  set e := Foundations.tateCohomologyIsoGroupCohomology A 2 with he
+  have : Epi (groupCohomology.π A 2) := by
+    change Epi ((groupCohomology.inhomogeneousCochains A).homologyπ 2)
+    infer_instance
+  obtain ⟨c, hc⟩ := (ModuleCat.epi_iff_surjective (groupCohomology.π A 2)).1 inferInstance (e.hom β)
+  have hy : inhomogeneousCochains.d A 2 (groupCohomology.iCocycles A 2 c) = 0 := by
+    have h := (groupCohomology.inhomogeneousCochains A).iCycles_d (i := 2) (j := 2 + 1)
+    have h2 := congrArg (fun m : groupCohomology.cocycles A 2 ⟶ _ => m.hom c) h
+    simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_zero,
+      LinearMap.zero_apply, CochainComplex.of.d] at h2
+    exact h2
+  refine ⟨groupCohomology.iCocycles A 2 c, hy, ?_⟩
+  have hmk : groupCohomology.cocyclesMk (groupCohomology.iCocycles A 2 c) hy = c := by
+    apply (ModuleCat.mono_iff_injective (groupCohomology.iCocycles A 2)).1 inferInstance
+    rw [groupCohomology.iCocycles_mk]
+  rw [CFT.Cup.tateCocycleClass, hmk, hc, he, ModuleCat.inv_hom_apply]
+
 omit [DecidableEq G] [DecidableEq (G ⧸ H)] in
 /-- **`infl_cup` (`eq:finrec-infl-cup`): the deflation–cup identity.** For
 `z ∈ Ĥ⁰_T(Γ,B) = Bᴳ/N_Γ B` (packaged as `z : cokernel (tateH0Norm B)`) and
@@ -804,6 +845,19 @@ bidegree `(0,2)` for the trivial pairing `B ⊗ ℤ → B`), paired with the ℤ
 (NOT inflation — the ordinary inflation–cup rule `cup:res-cor-inf`(ii) does not
 apply to the Tate `Ĥ⁰` slot), then inflated by `tateInf2`. -/
 -- blueprint.tex eq:finrec-infl-cup (deflation–cup identity, degree-0 Tate slot via deflation)
+-- Long proof (≈90 tactic lines after extracting `exists_cocycle_tateCocycleClass_two`);
+-- three questions (PORT_STANDARD.md §3 rule 6):
+-- * Is the length necessary?  Yes: both cups are evaluated on explicit representatives via
+--   the `p = 0` Tate cup formula `tateCup_explicit_p0`, which needs, for *each* side, the
+--   degree-0 cocycle (`hx0`, `hx0'`) and the degree-2 cup-cocycle witness (`hLHS`, `hInner`)
+--   stated at full type over `B` and `B^Δ`.
+-- * General lemma to extract, or a construction to fix?  The cocycle-representative step was
+--   extracted (`exists_cocycle_tateCocycleClass_two`; the Cup copy `exists_tateCocycleClass`
+--   is private).  `hx0`/`hx0'` are the same fact over different coefficient carriers but
+--   need different `simp` sets (`B^Δ` is a submodule), so a shared lemma would not shorten.
+-- * Strategy suboptimal or circular?  Not circular (it cites only `tateCup_explicit_p0`,
+--   `tateInf2_tateCocycleClass`, `deflation_apply_π`); the abstract route through
+--   `cup:res-cor-inf` does not apply to the Tate `Ĥ⁰` slot (see the docstring).
 theorem infl_cup (z : ↑(cokernel (tateH0Norm B)))
     (β : tateCohomology (Zrep : Rep ℤ (G ⧸ H)) (2 : ℤ)) :
     (nakayamaCup B).hom
@@ -818,32 +872,7 @@ theorem infl_cup (z : ↑(cokernel (tateH0Norm B)))
     ((groupCohomology.H0Iso B).inv ≫ cokernel.π (tateH0Norm B))).1 inferInstance z
   have hb : z = (cokernel.π (tateH0Norm B)).hom ((groupCohomology.H0Iso B).inv.hom b) := by
     rw [← hbz]; rfl
-  obtain ⟨βc, hβc, hβ⟩ :
-      ∃ (y : (Fin 2 → G ⧸ H) → (Zrep : Rep ℤ (G ⧸ H)))
-        (hy : inhomogeneousCochains.d (Zrep : Rep ℤ (G ⧸ H)) 2 y = 0),
-        β = CFT.Cup.tateCocycleClass (Zrep : Rep ℤ (G ⧸ H)) 2 y hy := by
-    set e := Foundations.tateCohomologyIsoGroupCohomology (Zrep : Rep ℤ (G ⧸ H)) 2 with he
-    have : Epi (groupCohomology.π (Zrep : Rep ℤ (G ⧸ H)) 2) := by
-      change Epi ((groupCohomology.inhomogeneousCochains (Zrep : Rep ℤ (G ⧸ H))).homologyπ 2)
-      infer_instance
-    obtain ⟨c, hc⟩ := (ModuleCat.epi_iff_surjective
-      (groupCohomology.π (Zrep : Rep ℤ (G ⧸ H)) 2)).1 inferInstance (e.hom β)
-    have hy : inhomogeneousCochains.d (Zrep : Rep ℤ (G ⧸ H)) 2
-        (groupCohomology.iCocycles (Zrep : Rep ℤ (G ⧸ H)) 2 c) = 0 := by
-      have h := (groupCohomology.inhomogeneousCochains (Zrep : Rep ℤ (G ⧸ H))).iCycles_d
-        (i := 2) (j := 2 + 1)
-      have h2 := congrArg
-        (fun m : groupCohomology.cocycles (Zrep : Rep ℤ (G ⧸ H)) 2 ⟶ _ => m.hom c) h
-      simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_zero,
-        LinearMap.zero_apply, CochainComplex.of.d] at h2
-      exact h2
-    refine ⟨groupCohomology.iCocycles (Zrep : Rep ℤ (G ⧸ H)) 2 c, hy, ?_⟩
-    have hmk : groupCohomology.cocyclesMk
-        (groupCohomology.iCocycles (Zrep : Rep ℤ (G ⧸ H)) 2 c) hy = c := by
-      apply (ModuleCat.mono_iff_injective
-        (groupCohomology.iCocycles (Zrep : Rep ℤ (G ⧸ H)) 2)).1 inferInstance
-      rw [groupCohomology.iCocycles_mk]
-    rw [CFT.Cup.tateCocycleClass, hmk, hc, he, ModuleCat.inv_hom_apply]
+  obtain ⟨βc, hβc, hβ⟩ := exists_cocycle_tateCocycleClass_two (Zrep : Rep ℤ (G ⧸ H)) β
   subst hb hβ
   -- The representative `b` viewed inside `(B^Δ)^{Γ/Δ}`.
   set b' := invariantsQuotientBwd B H b with hb'
@@ -1247,6 +1276,14 @@ Specialising the clause-(2) naturality `CFT.Foundations.inf_comm_δ` to
 where the right ℤ-coefficient degree-`2` inflation is `tateInfZ2 H` (carrying
 `β̄ = δχ̄ ∈ Ĥ²(Γ/Δ, ℤ)` to `Ĥ²(Γ, ℤ)`).  Faithful statement; no added hypotheses,
 the `ShortExact` side conditions of `inf_comm_δ` come from `Foundations.qSES`. -/
+-- Long proof (≈45 tactic lines); three questions (PORT_STANDARD.md §3 rule 6):
+-- * Is the length necessary?  Yes: it assembles the coefficient iso `e` of short complexes
+--   (two commuting squares), then three naturality facts (`inf_comm_δ`, `δ_naturality`,
+--   `tateIso_hom_naturality`) into one diagram chase.
+-- * General lemma to extract, or a construction to fix?  The isomorphism
+--   `qSES (Γ/Δ) ≅ (qSES Γ).map (-)^Δ` could be a named definition, but it has no other
+--   consumer here.
+-- * Strategy suboptimal or circular?  No; it is the specialisation of `inf_comm_δ`.
 theorem deltaIso_comm_infl (chiBar : groupCohomology (QZMod (G := G ⧸ H)) 1) :
     (deltaIso (G := G)).hom.hom ((qzModInf1 H).hom chiBar)
       = (tateInfZ2 H).hom ((deltaIso (G := G ⧸ H)).hom.hom chiBar) := by
@@ -1364,6 +1401,13 @@ identity `infl_cup`, and the invariant-map identity `infl_inv`.  The
 `IsClassModule`/`IsFundamentalClass`/`InflGammaRel` hypotheses are carried exactly
 as in `infl_inv`; no added hypotheses. -/
 -- blueprint.tex prop:finrec-inflation (χ̄(σ̄) = inv_{Γ/Δ}(def(ρ_Γ σ) ∪ δχ̄))
+-- Long proof (≈45 lines); three questions (PORT_STANDARD.md §3 rule 6):
+-- * Is the length necessary?  Yes: it chains four cited statements
+--   (`finrec_nakayama_map_spec`, `charEval_inf`, `deltaIso_comm_infl`, `infl_cup`,
+--   `infl_inv`), each needing its arguments stated in full.
+-- * General lemma to extract, or a construction to fix?  The pieces are already extracted;
+--   what remains is the chain itself.
+-- * Strategy suboptimal or circular?  No.
 theorem infl_pairing_identity
     [Finite ↥(⊤ : Subgroup G)] [Finite ↥(⊤ : Subgroup (G ⧸ H))]
     (hC : IsClassModule B) (hγ : IsFundamentalClass B (tateClassOfCocycle B c))
@@ -1441,6 +1485,12 @@ only determined up to units coprime to `#Γ` and the square fails (cf. `infl_inv
 which carries the same hypothesis).  Placed after `infl_pairing_identity` since
 the proof consumes that pointwise identity. -/
 -- blueprint.tex prop:finrec-inflation (the commuting square `def ∘ ρ_Γ = ρ_{Γ/Δ} ∘ pr`)
+-- Long proof (≈45 lines); three questions (PORT_STANDARD.md §3 rule 6):
+-- * Is the length necessary?  Yes: it reduces the square to the pointwise identity
+--   `infl_pairing_identity` through the injectivity of `zmodToQModZ` and the
+--   `tateCohomologyIsoNormQuotient` transport, stating each intermediate class.
+-- * General lemma to extract, or a construction to fix?  None beyond the pointwise identity.
+-- * Strategy suboptimal or circular?  No.
 theorem finrec_inflation_square
     (hC : IsClassModule B) (hγ : IsFundamentalClass B (tateClassOfCocycle B c))
     (hC' : IsClassModule (B.quotientToInvariants H))

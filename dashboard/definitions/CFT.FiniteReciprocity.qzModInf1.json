@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.FiniteReciprocity.qzModInf1",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/FiniteReciprocity/Inflation.lean; rebuild; re-run seamcheck",
+   "outcome": "H1IsoOfIsTrivial_qzModInf1: needs_ours [qzModInf1] -> []",
+   "evidence": "seamcheck before/after (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.FiniteReciprocity.Inflation CFT.FiniteReciprocity.NakayamaMapNaturality CFT.FiniteReciprocity.NaturalityGroupIsoZMod` → .lake/seams2.json/.lake/seams3.json); `lake build` of the three modules green, 0 warnings"
+  }
+ ],
+ "reason": "Transparent wrapper: the body is composite `groupCohomology.map … ≫ Foundations.inf QZMod H 1`; no data beyond known maps.",
+ "task": "port-finitereciprocity-l49-1",
+ "date": "2026-10-06"
+}

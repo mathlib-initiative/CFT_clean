@@ -67,6 +67,13 @@ commutes.  Unfolding `tateRes` (chain-level restriction `restrictedRes`
 naturality of the adjunction unit `η` (`resCoindAdjunction`) together with
 naturality of the Tate–Shapiro bridge (`tateCohomologyCoindIso_naturality`). -/
 -- blueprint.tex foundations:tate-cor-res (Prop. 1.20) — naturality of res^G_H in coefficients
+-- Long proof (≈50 lines); three questions (PORT_STANDARD.md §3 rule 6):
+-- * Is the length necessary?  Yes: `tateRes` is a composite of four functorial pieces
+--   (unit of `res ⊣ coind`, the Tate–coinduction iso, the restricted map), and the square is
+--   a `calc` moving `f` through each piece by its own naturality.
+-- * General lemma to extract, or a construction to fix?  Each step cites an existing
+--   naturality (`tateCohomologyCoindIso_naturality`, `Adjunction.unit_naturality`).
+-- * Strategy suboptimal or circular?  No.
 theorem tateRes_naturality {A B : Rep ℤ G} (f : A ⟶ B) (n : ℤ) :
     tateRes A H n ≫ (_root_.tateCohomologyFunctor n).map ((Rep.resFunctor H.subtype).map f) =
       (_root_.tateCohomologyFunctor n).map f ≫ tateRes B H n := by
@@ -129,6 +136,12 @@ The restricted bottom map is the functorial image `(resFunctor H.subtype).map
 restricts to.  Since `tateZeroEvalIso C = (_root_.tateCohomologyFunctor 0).mapIso
 (evalZC C)`, this is `tateRes_naturality` at `f = evalZC C`, degree `0`. -/
 -- blueprint.tex thm:finrec-nakayama-map (rem:finrec-naturality-lean, factor 1)
+-- Long proof (≈75 lines incl. comments); three questions (PORT_STANDARD.md §3 rule 6):
+-- * Is the length necessary?  Mostly statement bulk: the source-end square of the
+--   Nakayama map, whose objects carry `Rep.res`/`ihom` coefficients stated at full type.
+-- * General lemma to extract, or a construction to fix?  The naturality input is
+--   `tateRes_naturality` (extracted above); the rest is iso bookkeeping.
+-- * Strategy suboptimal or circular?  No.
 theorem tateZeroEvalIso_tateRes :
     tateRes ((Rep.ihom (Zrep (G := G))).obj C) H 0 ≫
         (_root_.tateCohomologyFunctor 0).map ((Rep.resFunctor H.subtype).map ((evalZC C).hom)) =
@@ -189,6 +202,7 @@ section Factor2
 
 variable (C : Rep ℤ G) (c : cocycles₂ C)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Factor-2 naturality square** (`prop:finrec-naturality`, middle factor;
 `finrec-4-4-2`).  The Tate–Nakayama specialisation `tnZeroDual`
 (`Ĥ⁰(-, Hom(ℤ,C)) ≅ (Ĥ²(-,ℤ))ᵛ`) intertwines the source-side Tate restriction
@@ -214,6 +228,14 @@ This is exactly clause (1) — the `res` / `corᵛ` square — of
 `CFT.TateNakayama.tn_nakayama_tate_naturality` at `i = 0, A = ℤ = Zrep`,
 transported through the pieces of `tnZeroDual`; the proof is deferred. -/
 -- blueprint.tex prop:finrec-naturality (factor 2) / tn:nakayama-tate-naturality (1)
+-- Long proof (≈75 lines, a third of them comments); three questions (PORT_STANDARD.md §3
+-- rule 6):
+-- * Is the length necessary?  Yes: both sides are evaluated as characters at `y` through
+--   `tnZeroDual_hom_apply` (`hL`, `hR`), which must be stated in full because the `eqToHom`
+--   degree casts differ on the two sides.
+-- * General lemma to extract, or a construction to fix?  The pairing input is
+--   `tn_nakayama_tate_naturality`; the degree-cast reconciliation is specific to `0 + (2 - 0)`.
+-- * Strategy suboptimal or circular?  No.
 theorem tnZeroDual_naturality_res_corDual (hC : IsClassModule C)
     (hγ : IsFundamentalClass C (tateClassOfCocycle C c)) (H : Subgroup G) :
     letI : Fintype ↥H := Fintype.ofFinite _
@@ -305,6 +327,7 @@ end Factor2
 section Assembly
 
 variable (C : Rep ℤ G) (c : cocycles₂ C)
+set_option backward.isDefEq.respectTransparency false in
 /-- **Clause 1 — transfer/verlagerung square** (`it:finrec-nat-ver`).  For a
 subgroup `H ⊆ G` the square
 
@@ -319,6 +342,17 @@ transfer, `incl = verticalInclNorm` is the inclusion `C^G/N_G C ↪ C^H/N_H C`,
 and `ρ_G = rhoNormQuot`, `ρ_H = rhoHNormQuot` are the norm-quotient packagings of
 the Nakayama maps attached to `γ` and `γ_H = res^G_H γ`.  Stated at `i = 0, A = ℤ`. -/
 -- blueprint.tex prop:finrec-naturality it:finrec-nat-ver (transfer/Ver square)
+-- Long proof (≈110 lines); three questions (PORT_STANDARD.md §3 rule 6):
+-- * Is the length necessary?  The mathematics is three squares (`e_target`, `hmid`, `e_src`)
+--   pasted together; the length is the two explicit `calc` reassociations in `e_combined` and
+--   `key`.  They are forced: the middle objects of the composites are `ModuleCat.of ℤ
+--   (CharacterModule _)` on one side and `corDualTate` on the other, so `rw [reassoc_of% hmid]`
+--   / `rw [reassoc_of% e_target, Category.assoc, e_combined]` fail with "did not find an
+--   occurrence of the pattern" (tried in task port-finitereciprocity-l49-1).
+-- * General lemma to extract, or a construction to fix?  The fix is at `corDualTate`'s
+--   codomain (stating it between `ModuleCat` objects would make the squares `rw`-composable);
+--   that is a statement change in `Naturality.lean`, out of scope for a port.
+-- * Strategy suboptimal or circular?  Not circular; the explicit `calc` is the workaround.
 theorem naturality_ver_square (hC : IsClassModule C)
     (hγ : IsFundamentalClass C (tateClassOfCocycle C c)) (H : Subgroup G) :
     letI : Fintype ↥H := Fintype.ofFinite _

@@ -75,6 +75,12 @@ intertwines the degree-`0` trivial-module identifications
 `cokernelTateH0NormTrivialIsoZMod Gᵢ : cokernel (tateH0Norm (Rep.trivial ℤ Gᵢ ℤ))
   ≅ ModuleCat.of ℤ (ZMod (#Gᵢ))` with the residue cast `zmodCastCard e`. -/
 -- blueprint.tex foundations:tate-def (Ĥ⁰(G,ℤ)=ℤ/#Gℤ), change-of-group canonicity
+-- Long proof (≈45 lines); three questions (PORT_STANDARD.md §3 rule 6):
+-- * Is the length necessary?  Yes: it evaluates both sides on a representative `x : ℤ`
+--   through `recProjection_naturality` and the `H0Iso` identifications.
+-- * General lemma to extract, or a construction to fix?  `zmodCastCard_intCast` is the
+--   extracted value lemma; the remainder is specific to the square.
+-- * Strategy suboptimal or circular?  No.
 theorem cokernelTateH0NormTrivialIsoZMod_naturality (e : G₁ ≃* G₂) :
     (cokernelTateH0NormTrivialIsoZMod G₁).hom ≫ zmodCastCard e
       = cokernelNormTransport e (Foundations.resTrivialIso e).symm

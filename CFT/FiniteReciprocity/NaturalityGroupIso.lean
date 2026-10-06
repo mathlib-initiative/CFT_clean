@@ -79,6 +79,11 @@ along `φ.symm : Rep.res e C₂ ≅ C₁`. -/
 lemma tateH0Norm_naturality_groupIso :
     (groupHomologyIsoOfCompatiblePair e φ.symm 0).hom ≫ tateH0Norm C₂
       = tateH0Norm C₁ ≫ (groupCohomologyIsoOfCompatiblePair e φ.symm 0).hom := by
+  -- Length (~65 lines): necessary — cancel the epi `H0π` and the mono `H0Iso.hom ≫ f`
+  -- around the norm, push the change-of-group maps through Mathlib's `H0Iso` squares, then
+  -- the cross-group norm identity `hres`. `hres` (`res_e (N_{G₂}) = N_{res C₂}`, reindexing
+  -- along `e`) is the one general lemma; it is kept local as it has no other consumer here.
+  -- Half of the length is explanatory comments. Strategy direct, not circular.
   -- Reduce the two transports to the ordinary functoriality maps on group
   -- (co)homology (`groupHomology.map` / `groupCohomology.map`) along the
   -- underlying `MonoidHom` `e.toMonoidHom` with coefficient map `φ.symm.inv = φ.hom`.
@@ -119,11 +124,7 @@ lemma tateH0Norm_naturality_groupIso :
   -- the `Rep`-hom / element level, where the coercion `↑(Rep.res e C₂)` carries the
   -- representation's own `ℤ`-module instance, avoiding the diamond).
   -- Underlying norms `∑_{h∈G₂} ρ(h)` (transported) and `∑_{g∈G₁} ρ(e g)` (restricted)
-  -- agree by the bijective reindexing `Equiv.sum_comp e` — the mathematical content
-  -- is `(Equiv.sum_comp e.toEquiv (⇑C₂.ρ)).symm`.  Turning that `ℤ`-`Module.End`
-  -- equality into this `Rep`-hom equality is blocked only by the `Rep ℤ` module
-  -- diamond (`AddCommGroup.toIntModule` vs `hV2`) on the restricted carrier
-  -- `↑(Rep.res e C₂)`; deferred to a follow-up.
+  -- agree by the bijective reindexing `Equiv.sum_comp e`.
   have hres : (Rep.resFunctor e.toMonoidHom).map (Rep.norm C₂)
       = Rep.norm (Rep.res e.toMonoidHom C₂) := by
     -- Pin the canonical `ℤ`-module on the restricted carrier (`.hV2`) so the
@@ -261,6 +262,10 @@ dualised through `CharacterModule.congr`/`dual`. -/
 theorem tnTargetDual_naturality (e : G₁ ≃* G₂) :
     charModuleTateZMap e 2 ≫ (tnTargetDual (G := G₂)).hom
       = (tnTargetDual (G := G₁)).hom ≫ abMapModule e := by
+  -- Length (~45 lines): necessary — the square is assembled from two Foundations naturality
+  -- lemmas (`tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupCohomology`,
+  -- `hTwoZDualIsoAbelianization_naturality`) evaluated pointwise; `hpt` is their glue. No
+  -- construction issue left (`compZ`, `tateZDualGroupIso` tagged). Not circular.
   -- The Ĥ²-relabel map, and the identity-on-ℤ coefficient morphism agreement.
   have hcoh : (Foundations.resTrivialIso e).hom
       = Foundations.trivialResHom e.toMonoidHom ℤ := by
@@ -575,11 +580,13 @@ lemma res_map_tensorHom_comp_cupCoeff {A B A2 B2 : Rep ℤ G₂} {A' B' : Rep �
           ((Rep.resFunctor e.toMonoidHom).map gA ≫ ψA)
           ((Rep.resFunctor e.toMonoidHom).map gB ≫ ψB) := by
   apply Rep.hom_ext
-  apply DFunLike.ext
-  intro x
-  induction x using TensorProduct.inductionOn with
-  | tmul a b => rfl
-  | add x y hx hy => simp only [map_add, hx, hy]
+  apply Representation.IntertwiningMap.toLinearMap_injective
+  dsimp only
+  rw [Rep.hom_comp_toLinearMap, CFT.Cup.cupCoeff_hom_toLinearMap,
+    CFT.Cup.cupCoeff_hom_toLinearMap, Rep.resMap_hom_toLinearMap, Rep.hom_tensorHom,
+    Representation.IntertwiningMap.toLinearMap_tensor, Rep.hom_comp_toLinearMap,
+    Rep.hom_comp_toLinearMap, Rep.resMap_hom_toLinearMap, Rep.resMap_hom_toLinearMap,
+    TensorProduct.map_comp]
 
 omit [Finite G₁] [Finite G₂] [DecidableEq G₁] [DecidableEq G₂] in
 /-- **Trivial-pairing (right-unitor) group-iso square** feeding
@@ -613,10 +620,18 @@ lemma cupCoeff_trivPairing_groupIso (φ : C₁ ≅ Rep.res e.toMonoidHom C₂) :
   -- applies the two coefficient maps factorwise, `trivPairing = (ρ_ ·).hom` is the
   -- right unitor `Representation.TensorProduct.rid` (`x ⊗ m ↦ m • x`), and the `Zrep`
   -- coefficient map `(zrepCompatIso e).symm.hom` is the identity on `ℤ`.
-  simp [trivPairing, Rep.hom_hom_rightUnitor, CFT.Cup.cupCoeff,
-    zrepCompatIso, Representation.Equiv.mk,
-    Representation.Equiv.symm, LinearEquiv.refl_symm, LinearEquiv.refl_apply,
-    LinearMap.comp_apply]
+  simp only [MulEquiv.toMonoidHom_eq_coe, Rep.tensor_V, Rep.tensor_ρ, zrepCompatIso,
+    Representation.Equiv.mk, LinearEquiv.refl_toLinearMap, LinearEquiv.invFun_eq_symm,
+    LinearEquiv.refl_symm, Iso.symm_hom, Rep.mkIso_inv, Representation.Equiv.symm,
+    LinearEquiv.symm_mk, LinearMap.id_coe, LinearMap.coe_mk, AddHom.coe_mk, LinearEquiv.mk_coe',
+    trivPairing, Rep.hom_comp, Rep.hom_hom_rightUnitor,
+    Representation.IntertwiningMap.comp_toLinearMap, Representation.TensorProduct.toLinearMap_rid,
+    LinearMap.comp_apply, Representation.IntertwiningMap.coe_toLinearMap, LinearEquiv.coe_coe,
+    Rep.resMap_hom_toLinearMap]
+  rw [← Representation.IntertwiningMap.coe_toLinearMap, CFT.Cup.cupCoeff_hom_tmul]
+  simp only [Representation.IntertwiningMap.coe_toLinearMap, ConcreteCategory.hom_ofHom,
+    LinearMap.coe_mk, AddHom.coe_mk, LinearEquiv.refl_apply, TensorProduct.rid_tmul]
+  exact ((Rep.Hom.hom φ.symm.hom).toLinearMap.map_smul n c).symm
 
 omit [Finite G₁] [Finite G₂] [DecidableEq G₁] [DecidableEq G₂] in
 /-- **finrec-9-1-4-2-3-2-1 — group-iso compatibility of the evaluation pairing.**

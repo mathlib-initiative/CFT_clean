@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.FiniteReciprocity.corDualTate",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/FiniteReciprocity/Naturality.lean; rebuild dependents; re-run seamcheck",
+   "outcome": "tnTargetDual_dual_tateCor_eq_verLinear: needs_ours [corDualTate, corDual] -> [corDual] (then [] after the corDual_def repoint)",
+   "evidence": "seamcheck (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.FiniteReciprocity.Naturality CFT.FiniteReciprocity.NaturalityGroupIso`) before/after the tag; `lake build` green."
+  }
+ ],
+ "reason": "Transparent wrapper: the body is `CharacterModule.dual (tateCor Zrep H 2).hom`; no data is constructed beyond known maps.",
+ "task": "port-finitereciprocity-l48-1",
+ "date": "2026-10-06"
+}

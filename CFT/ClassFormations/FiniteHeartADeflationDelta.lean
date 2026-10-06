@@ -78,6 +78,7 @@ variable (π : Γ' →* Γ) (hπ : Function.Surjective π)
 coefficient iso `resFixedTrivIso`.  `finiteHeartADeflation π hπ X i hi` is
 `deflation (res π X) (ker π) (2 - i) ≫ (aDeflationTransportIso X (2 - i)).inv`. -/
 -- blueprint.tex tn:nakayama-tate (dual form) — A-side deflation transport iso
+@[implicit_reducible]
 noncomputable def aDeflationTransportIso (X : Rep ℤ Γ) (n : ℤ) :
     tateCohomology X n ≅
       tateCohomology (Rep.quotientToInvariants (Rep.res π X) π.ker) n :=
@@ -114,7 +115,10 @@ lemma resFixedTrivIso_naturality (X Y : Rep ℤ Γ) (f : X ⟶ Y) :
           ≫ (Rep.quotientToInvariantsFunctor (k := ℤ) π.ker).map
               ((Rep.resFunctor π).map f) := by
   apply Rep.hom_ext
-  rfl
+  refine DFunLike.ext _ _ fun a => Subtype.ext ?_
+  exact (resFixedTrivIso_hom_hom_apply π (kerQuotEquiv π hπ) (kerQuotEquiv_mk π hπ) Y
+    (f.hom a)).trans (congrArg f.hom
+      (resFixedTrivIso_hom_hom_apply π (kerQuotEquiv π hπ) (kerQuotEquiv_mk π hπ) X a)).symm
 
 end CompatSquares
 

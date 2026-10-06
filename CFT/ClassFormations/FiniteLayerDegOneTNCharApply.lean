@@ -134,16 +134,9 @@ lemma finiteLayerDegOneTNCharacterModule_apply_apply
   have hC : IsClassModule (Rep.quotientToInvariants C (U₀ : Subgroup G)) :=
     fm.isClassModule_fixed U₀.toOpenSubgroup
   have hγ := fundamentalCocycleLayer_isFundamental fm U₀.toOpenSubgroup
-  -- `finiteLayerDegOneTNCharacterModule = h21 ▸ tnDualCharacterModuleAddEquiv …`
-  -- and `tnDualCharacterModuleIso = nakayamaTateDualIso` are definitional; the
-  -- `h21 : (2:ℤ) - 1 = 1` cast is a `rfl`-cast (`(2:ℤ) - 1` defeq `1`), so the
-  -- value is the general-`i` value at `i = 1`.
-  have hval : finiteLayerDegOneTNCharacterModule A fm U₀ z y'
-      = (nakayamaTateDualIso (Rep.quotientToInvariants C (U₀ : Subgroup G))
-            (fundamentalCocycleLayer fm U₀.toOpenSubgroup) hC hγ
-            (Rep.quotientToInvariants A (U₀ : Subgroup G)) 1).toLinearEquiv.toAddEquiv z y' :=
-    rfl
-  rw [hval, nakayamaTateDualIso_toAddEquiv_apply]
+  -- `finiteLayerDegOneTNCharacterModule` is the `i = 1` value of the general
+  -- `nakayamaTateDualIso` (`finiteLayerDegOneTNCharacterModule_apply`).
+  rw [finiteLayerDegOneTNCharacterModule_apply, nakayamaTateDualIso_toAddEquiv_apply]
 
 end Layer
 

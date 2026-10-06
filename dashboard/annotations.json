@@ -1,4 +1,11 @@
 {
+ "CFT.ClassFormations.FiniteHeartADeflationDelta::backward.isDefEq.respectTransparency=false::deflationTransport_tateδ_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "note": "Statement and proof mix `(Rep.quotientToInvariantsFunctor ℤ π.ker).obj (Rep.res π X)` (from `hSfix`, the `S.map` short complex) with `(Rep.res π X).quotientToInvariants π.ker` (from `aDeflationTransportIso`/`deflation`); Mathlib's `quotientToInvariantsFunctor` is a plain `def` (not `implicit_reducible`) with no `obj` simp lemma, so `TateCohomology.δ hSfix m` only composes with the transport iso at default transparency (without the marker: `calc` Trans failure and `simp made no progress`, 'not type-correct under implicit'). The CFT definition `aDeflationTransportIso` was in the load-bearing set and is now tagged `@[implicit_reducible]` (verdict file), leaving only Mathlib constants (seamcheck needs_ours = []). Removal needs an upstream `quotientToInvariantsFunctor_obj` rfl-simp lemma / `implicit_reducible` tag."
+ },
  "CFT.ClassFormations.FlexibilityUNCarrierDescent::upstream::iInf_range_residualNormImage_le_range_unInclusion": {
   "cause": "upstream",
   "needs": [

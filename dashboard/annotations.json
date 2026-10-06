@@ -8810,6 +8810,19 @@
   "task": "port-profinitecup-l47-1",
   "date": "2026-10-04"
  },
+ "CFT.ProfiniteCup.CompatLayerDeltaBothSeamPosCts::backward.isDefEq.respectTransparency=false::profiniteLayerCup_delta_both_seam_pos_cts": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.cyclesCup",
+   "CFT.Cup.linearYonedaCupHomology",
+   "CFT.Cup.tateComplexIsoLinearYoneda",
+   "CFT.Cup.tateCup",
+   "CFT.ProfiniteCohomology.tensorCoeff"
+  ],
+  "note": "The final `exact engineG` matches the transported `tateCupOfDiagonal_delta_both_heart_class` instance against the goal across closed-integer degree casts (`(0+1)+(2-1)` vs `0+2`, `2-1` vs `1`, `1+1` vs `2`, `.toNat`) carried by `eqToHom`s and `tateCohomologyIsoGroupCohomology` at those degrees; `Int.add`/`Int.toNat` do not reduce at `.implicit`, so the marker is needed. `seamEngineInputS` was removed from the load-bearing set by tagging it `@[implicit_reducible]` (this task). Seamcheck row captured=false (minimisation exceeds 400000 heartbeats), so `needs` is the unminimised `ours` part, every entry with a verdict: `tateCup` (difficult, `Exists.choose`), `tensorCoeff`/`cyclesCup`/`tateComplexIsoLinearYoneda` (api-lemma), `linearYonedaCupHomology` (restructured).",
+  "task": "port-profinitecup-l49-2",
+  "date": "2026-10-06"
+ },
  "CFT.ProfiniteCup.CompatLayerDeltaBothSeamPosLC::backward.isDefEq.respectTransparency=false::profiniteLayerCup_delta_both_ses": {
   "cause": "construction",
   "needs": [

@@ -11552,5 +11552,12 @@
   "note": "Carried over from port-source; load-bearing (removing it: `maximum recursion depth` at the final `exact congrArg Multiplicative.ofAdd key`, also after `simp only [AddEquiv.toMultiplicative_apply_apply, …]`). The goal after `ext x` on the `Multiplicative (Additive (Abelianization Γ))` target pretty-prints as a deep `Additive.toMul` tower. A core `set_option … in`, so seamcheck counts it declared; its load-bearing set is Mathlib-only after the nakayamaTatePontryaginEquiv API lemmas.",
   "task": "port-classformations-l48-2",
   "date": "2026-10-06"
+ },
+ "CFT.ClassFormations.FiniteHeartADeflationDelta::backward.isDefEq.respectTransparency=false::deflationTransport_tateδ_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "note": "Statement and proof mix `(Rep.quotientToInvariantsFunctor ℤ π.ker).obj (Rep.res π X)` (from `hSfix`, the `S.map` short complex) with `(Rep.res π X).quotientToInvariants π.ker` (from `aDeflationTransportIso`/`deflation`); Mathlib's `quotientToInvariantsFunctor` is a plain `def` (not `implicit_reducible`) with no `obj` simp lemma, so `TateCohomology.δ hSfix m` only composes with the transport iso at default transparency (without the marker: `calc` Trans failure and `simp made no progress`, 'not type-correct under implicit'). The CFT definition `aDeflationTransportIso` was in the load-bearing set and is now tagged `@[implicit_reducible]` (verdict file), leaving only Mathlib constants (seamcheck needs_ours = []). Removal needs an upstream `quotientToInvariantsFunctor_obj` rfl-simp lemma / `implicit_reducible` tag."
  }
 }

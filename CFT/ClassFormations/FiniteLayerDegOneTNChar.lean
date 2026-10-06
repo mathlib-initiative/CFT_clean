@@ -147,6 +147,33 @@ noncomputable def finiteLayerDegOneTNCharacterModule
     (fundamentalCocycleLayer fm U₀.toOpenSubgroup) hC hγ
     (Rep.quotientToInvariants A (U₀ : Subgroup G)) 1
 
+omit [TotallyDisconnectedSpace G] in
+/-- **Value API of `finiteLayerDegOneTNCharacterModule`.**  It is the `i = 1` instance of
+the general finite-group `nakayamaTateDualIso` at `G ⧸ U₀` (the `2 - 1 = 1` cast of the
+definition is definitional).  Consumers rewrite with this lemma instead of unfolding the
+definition (`dashboard/definitions/CFT.ClassFormations.finiteLayerDegOneTNCharacterModule.json`).
+The f.g. `ℤ`-free instances on `A^{U₀}` are taken as arguments (they are propositions, so any
+proof the caller has matches the ones the definition builds). -/
+-- blueprint.tex cf:nakayama-tate-profinite (i = 1); tn:nakayama-tate (dual form)
+theorem finiteLayerDegOneTNCharacterModule_apply
+    (A : Rep ℤ G) [Module.Finite ℤ A] [Module.Free ℤ A]
+    {C : Rep ℤ G} (fm : FormationModule C)
+    (U₀ : OpenNormalSubgroup G)
+    [Finite (G ⧸ (U₀ : Subgroup G))] [DecidableEq (G ⧸ (U₀ : Subgroup G))]
+    [Module.Finite ℤ (Rep.quotientToInvariants A (U₀ : Subgroup G))]
+    [Module.Free ℤ (Rep.quotientToInvariants A (U₀ : Subgroup G))]
+    (z : ↥(tateCohomology
+        ((Rep.ihom (Rep.quotientToInvariants A (U₀ : Subgroup G))).obj
+          (Rep.quotientToInvariants C (U₀ : Subgroup G))) 1))
+    (y : ↥(tateCohomology (Rep.quotientToInvariants A (U₀ : Subgroup G)) 1)) :
+    finiteLayerDegOneTNCharacterModule A fm U₀ z y
+      = (nakayamaTateDualIso (Rep.quotientToInvariants C (U₀ : Subgroup G))
+            (fundamentalCocycleLayer fm U₀.toOpenSubgroup)
+            (fm.isClassModule_fixed U₀.toOpenSubgroup)
+            (fundamentalCocycleLayer_isFundamental fm U₀.toOpenSubgroup)
+            (Rep.quotientToInvariants A (U₀ : Subgroup G)) 1).toLinearEquiv.toAddEquiv z y :=
+  rfl
+
 end Layer
 
 end CFT.ClassFormations

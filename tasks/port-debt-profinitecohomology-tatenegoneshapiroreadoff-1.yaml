@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-tatenegoneshapiroreadoff-1
 title: 'Debt reduction: ProfiniteCohomology/TateNegOneShapiroReadOff — 4 set_option, 0 erw: tag restricted neg-one iso + X(-1)/ComplexShape
   carrier API lemmas'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The landed module carries 4 scoped core set_options (3 backward.isDefEq.respectTransparency.types=false, 1 maxRecDepth
@@ -86,3 +86,29 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 4, "erw": 0, "change": 4, "respectTransparency": 3, "heartbeats_or_recdepth": 1}.
+  2026-10-03 (worker, this task): COMPLETE. GATE PASS (PORT_GATE_SEAM_CACHE=none), full build 4879 jobs green,
+  sigdiff rule 5 OK.
+  Counts before -> after: set_option (core) 4 -> 0; erw 0 -> 0; change 4 -> 2 (lines 275/284 in hX/hRHSval remain;
+  the change at 330 in readOffChainMap_negOne_eval and at 363 in completeStandardHomScNegOneIso_hom_τ₂ are gone).
+  Seamcheck before: 10 checked, 7 FAIL (3 declared, 4 hidden; hidden ours 0). After: 11 checked (new lemma OK),
+  7 FAIL, 0 declared, 7 hidden, hidden ours 0, every row needs_ours = [] (undeclared rows with non-empty
+  needs_ours: none). The 3 newly hidden rows are Mathlib-only and RELOCATED (PORT_STANDARD rule 6), not reduced.
+  Per-site outcome:
+  | # | decl | outcome |
+  | 1 | readOff_collapse | flag removed; rw [def eqns] + term `homologyMap_comp`/`assoc`; annotated `::upstream::readOff_collapse` (ComplexShape.symm/down/up) |
+  | 2 | readOffChainMap_negOne_eval maxRecDepth 4000 | removed: hnat uses new lemma `resCoindHomEquiv_naturality_left` (free variables, default depth) |
+  | 3 | readOffChainMap_negOne_eval .types | flag removed; opening rw [ModuleCat.hom_comp…] + final change replaced by term assembly (hinv/hkey/_hom_apply); annotated `::upstream::readOffChainMap_negOne_eval` (Representation.coind) |
+  | 4 | completeStandardHomScNegOneIso_hom_τ₂ | flag removed; hτ via `ShortComplex.isoMk_hom_τ₂` term, heval via congrArg/trans; stale `construction` annotation replaced by `::upstream::` (all needs convention) |
+  The two stale `respectTransparency.types=false` annotation rows were deleted. No definition tagged:
+  `modifiedHomologyZeroIsoCompleteRestrictedHomNegOne` did not need it (rewriting by its equation lemma leaves
+  needs_ours = []), so no verdict file was written.
+  Lessons:
+  - Next time a `respectTransparency.types false` guards a `rw` whose motive straddles two defeq carrier/shape
+    spellings (`(completeStandardHomComplex _).X i` vs `linearYoneda…obj (op …)`, `(down ℤ).symm` vs `up ℤ`), try
+    the term form first: `(congrArg f h).trans (lemma _)` / `(homologyMap_comp …).trans (assoc …)` elaborates
+    the defeq at default and needs no flag; only the gate-irrelevant Mathlib-only hidden row remains.
+  - Next time an `Adjunction.homEquiv_naturality_left` application needs a `maxRecDepth` bump, restate it once as a
+    lemma over free objects at the concrete equivalence's spelling (`resCoindHomEquiv_naturality_left`) and
+    apply that: the deep unification only happens on concrete complexes (measured: default depth suffices).
+  - Next time a `rw [LinearEquiv.apply_symm_apply]` fails on an element of `(tateComplex C).X (-1)`, use
+    `congrArg (fun y : T => y default) (apply_symm_apply e x)` with the type ascribed; the carrier is Mathlib's.

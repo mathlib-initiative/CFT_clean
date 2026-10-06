@@ -211,6 +211,15 @@
   "task": "port-debt-duality-presentationhomologyiso-1",
   "date": "2026-10-06"
  },
+ "CFT.FiniteReciprocity.NakayamaPairingGroupIso::backward.isDefEq.respectTransparency.types=false::evalPairing_gen_compatiblePair_groupIso": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.cupCoeff"
+  ],
+  "note": "Declared seam (seamcheck row not captured: `needs` is the unminimised superset; its only CFT constant is `CFT.Cup.cupCoeff`, verdict api-lemma in dashboard/definitions/CFT.Cup.cupCoeff.json, cited — the proof now goes through `cupCoeff_hom_tmul`; `ihomResGen` and `ihomPreIso` were tagged @[implicit_reducible] and dropped out). The first failing argument is the `erw [CFT.Cup.evalPairing_hom_tmul A₂ C₂]` on the RHS: `evalPairing` is typed on `(A ⟹ C) ⊗ A` while the goal carries `(Rep.ihom A).obj C` under `Rep.resFunctor`, identified only by unfolding Mathlib's `CategoryTheory.ihom`/`Rep.ihom` (`rw` reports the instance mismatch). Removing the `respectTransparency.types false` flag: `rewrite failed ... (Rep.Hom.hom (Cup.cupCoeff ..)).toLinearMap (?a ⊗ₜ ?b)` not found. The `Rep.hV2` pins are load-bearing (removing them: `synthesized type class instance is not definitionally equal`).",
+  "task": "port-finitereciprocity-l57-1",
+  "date": "2026-10-07"
+ },
  "CFT.Foundations.ChangeCompat::upstream::conj_res": {
   "cause": "upstream",
   "needs": [

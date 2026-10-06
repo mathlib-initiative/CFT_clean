@@ -65,7 +65,10 @@ a monoidal-closed category, `MonoidalClosed.pre` provides the natural map
 `ihom Y ⟶ ihom X`; because `e` is an iso this assembles into an iso of internal
 homs at any fixed second argument `Z`.  This is the `.symm`-free packaging used to
 transport the internal-hom coefficient along the first-argument reconciliation. -/
-noncomputable def ihomPreIso {C : Type*} [Category C] [MonoidalCategory C]
+-- `@[implicit_reducible]`: transparent wrapper, the iso of the two known maps
+-- `(MonoidalClosed.pre e.hom).app Z` / `(MonoidalClosed.pre e.inv).app Z`
+-- (PORT_STANDARD.md rule 2).
+@[implicit_reducible] noncomputable def ihomPreIso {C : Type*} [Category C] [MonoidalCategory C]
     [MonoidalClosed C] {X Y : C} (e : X ≅ Y) (Z : C) :
     (ihom Y).obj Z ≅ (ihom X).obj Z where
   hom := (MonoidalClosed.pre e.hom).app Z

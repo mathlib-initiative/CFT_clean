@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-universalnorms-1
 title: 'Debt reduction: CFT.ProfiniteCohomology.UniversalNorms — 0 set_option, 5 erw: quotient-rep restructuring + Shrink-module
   diamond'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'UniversalNorms carries no scoped core set_option (n=0) and 5 erw lemma-sites across 3 calls (581: erw [qm_qm, qm_qm];
@@ -97,3 +97,25 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 0, "erw": 5, "change": 7, "respectTransparency": 0, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-03, worker worktree_000495): DONE. Counts after: set_option_core 0, erw 0 (was 5),
+  change 7 (unchanged), respectTransparency 0; no tags, no annotations, no verdict files (no
+  definition was tagged or given an API lemma — the fixes are three new private restatement lemmas).
+  GATE PASS; seamcheck hidden ours 0 (the only `needs_ours` row, padicChain_naturality, is
+  pre-existing/uncaptured and untouched); sigdiff vs port/cft rule 5 OK.
+
+  Per-site outcome:
+  | site | line (before) | lemma | outcome | how |
+  | 1,2 | 581 | qm_qm ×2 | fixed | new `private qm_qm_submodule` (qm_qm with argument `x : B ⧸ N`, `N : Submodule ℤ B`, `h₁ : N.toAddSubgroup ≤ Y`), proved by `Submodule.Quotient.induction_on` + `rfl`; site is now plain `rw [el, em, sq hlk, sq hmk, qm_qm_submodule ×3]` (3 rewrites: rw rewrites only the instances of the first instantiation) |
+  | 3,4 | 590 | qm_qm, qm_self | fixed | `rw [qm_qm_submodule, qm_self_submodule]` (`private qm_self_submodule`, same spelling) |
+  | 5 | 1172 | tensorPadic_equiv_invLim_padic_naturality | fixed | new `private tensorPadic_equiv_invLim_padic_naturality_shrink`, the Type-0 lemma stated at the exact spelling `_coe` + `shrink_congr_rTensor` produce (map written as `eY.symm ∘ₗ φ ∘ₗ eX`, not a `ψ` binder), proved by `exact` of the Type-0 lemma; used in the same `rw` chain *before* `← hψ` |
+
+  The three new lemmas fail the .implicit re-check with Mathlib-only needs (Submodule.Quotient.mk /
+  Submodule.quotientRel; Shrink.addEquiv / Equiv.addEquiv) — Mathlib convention, the same class as
+  qm_qm itself; the seam is now located in one named statement instead of an erw.
+
+  Lessons:
+  - Next time an `erw` fires on an `AdicCompletion` component (`x.val n : B ⧸ (I^n • ⊤ : Submodule)`) fed to an `AddSubgroup`-quotient map, restate the source lemma with a `Submodule ℤ B` argument and `h : N.toAddSubgroup ≤ Y` (proof: `Submodule.Quotient.induction_on` + `rfl`); `generalize x.val n = s` alone does not help — the clash is in `s`'s type, not in the projection.
+  - Next time a goal comes out of a `Shrink` transport, watch for TWO instance clashes, not one: `Shrink.instAddCommMonoid` vs `AddCommGroup.toAddCommMonoid Shrink.instAddCommGroup` as well as `Shrink.instModule` vs `AddCommGroup.toIntModule`. A restatement whose map is a binder `ψ : Shrink X →ₗ[ℤ] Shrink Y` gets the *search* instances and still fails `rw`; spell the map as the `Shrink.linearEquiv` composite so its instances come from `Shrink.linearEquiv`, and rewrite before folding the `set` variable.
+  - To find which instance differs when `rw` says "pattern not found", `pp.explicit` traces are useless at this size (deep terms elide to `⋯`); reason from where each subterm was produced (which lemma's RHS was rewritten in) instead.
+

@@ -128,4 +128,4 @@ notes: |
     passing `_` for an argument can make the unifier unfold a tactic-built def (`freeDualIso`).
   - Next time, put the rfl-API lemma for a `toModuleIso` wrapper's `.hom` (`dualHomChainsXIso_hom_apply`)
     in its defining module; here it went into the consumer to avoid rebuilding ~2400 dependents.
-
+  harvested: port-slab-17-finalize

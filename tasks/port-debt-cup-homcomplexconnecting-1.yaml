@@ -105,3 +105,4 @@ notes: |
   - Next time, try deleting each rc3 `respectTransparency.types false in` line first to find dead flags (1 of 5 here was dead) — but a flag whose only replacement is a default-level terminal `exact` (e.g. `exact (Category.id_comp u).symm` on a `linearYonedaObj` carrier) stays: check the closer with `set_option backward.isDefEq.respectTransparency true in with_implicit <tac>` before deleting the flag (TechDebt §C18).
   - Watch for: `port_gate_check.py sigdiff` counts removal of a dead *private* lemma as a rule-5 statement removal — dead private declarations cannot be deleted to pay down debt.
   - A removed dead flag whose row still fails `.implicit` on Mathlib-only constants is RELOCATED, not reduced: it needs a `<Module>::upstream::<decl>` annotation (PORT_STANDARD rule 6).
+  harvested: port-slab-17-finalize

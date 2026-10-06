@@ -83,4 +83,4 @@ notes: |
   - Next time a port has repeated `have hπ : iso.inv ≫ limit.π _ V = … := by rw [Iso.inv_comp_eq]; exact (…_hom_π …).symm`
     blocks, extract the inverse-side lemma once over the unfolded diagram (`ι ⋙ F.flexibilityDiagram m hm`); the
     callers' folded diagrams (`unTateMiddleF₂`) still unify at the combinator application.
-
+  harvested: port-slab-17-finalize

@@ -92,3 +92,4 @@ notes: |
     4M units is the way to decide it.
   - Watch for `pkill -f <pattern>`/`ps | grep <pattern> | xargs kill` in the bash tool: the tool's own shell command
     line contains the pattern and gets killed (exit -15). Kill by the PIDs read in a separate call.
+  harvested: port-slab-17-finalize

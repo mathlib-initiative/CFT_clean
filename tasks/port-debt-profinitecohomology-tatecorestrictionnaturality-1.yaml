@@ -140,4 +140,4 @@ notes: |
     before attempting an extraction: it tells whether the prefix alone already sits near 200000.
   - Watch for: a maxHeartbeats line is a core marker for seamcheck, so a row stays `declared` after its transparency
     flag goes; the gate matches annotations by `::<decl>` suffix, so re-key stale annotations rather than adding twins.
-
+  harvested: port-slab-17-finalize

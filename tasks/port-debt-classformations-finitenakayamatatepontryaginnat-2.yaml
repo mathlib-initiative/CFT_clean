@@ -80,3 +80,4 @@ notes: |
     the `toFun` body is an `X →+ AddCircle 1` term — use term-mode `exact` proofs there.
   - Watch for `rw [ModuleCat.ihom_map_apply]` / `LinearEquiv.toModuleIso_hom` on `(ihom X).obj T` objects: they match
     only `ModuleCat.of` objects, so without `respectTransparency.types false` they need `erw` (Mathlib-convention).
+  harvested: port-slab-17-finalize

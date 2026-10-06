@@ -94,4 +94,4 @@ notes: |
     `finite_quotientToInvariants`/`free_quotientToInvariants` (FiniteLayerHomTN) — it removed ~30 lines and 20 warnings.
   - Watch for the `omit` cascade on DecidableEq section binders: removing `set_option linter.unusedDecidableInType` in
     favour of `omit [DecidableEq …]` took 4 rounds of ~6 s targeted builds (TechDebt §12 `omit` cascade).
-
+  harvested: port-slab-17-finalize

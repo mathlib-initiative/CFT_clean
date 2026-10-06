@@ -80,4 +80,4 @@ notes: |
     indent 1: the file is NOT globally sorted, so `json.dumps(sorted(...))` rewrites ~17k lines; insert each new key
     before the first larger key instead.
   - Next time run seamcheck with `nohup … &` and poll: 4 modules took ~6 min, longer than the 60 s default timeout.
-
+  harvested: port-slab-17-finalize

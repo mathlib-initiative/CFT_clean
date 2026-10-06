@@ -146,3 +146,4 @@ notes: |
     (`maxSynthPendingDepth = 3`, mathlib linter set); pass them with `-D…` or the scratch result lies.
   - Next time a `maxHeartbeats` is blamed on an `obtain` statement, extracting it does not help when the
     statement itself is the cost (measured: extracted statement timed out at isDefEq 200000 without the flag).
+  harvested: port-slab-17-finalize

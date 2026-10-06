@@ -82,3 +82,4 @@ notes: |
     dashboard/definitions/CFT.Cup.tateCup.json), and a marker the proof builds unchanged without is not a declaration.
   - Next time, run `scripts/port-gate.sh` under `nohup … > .lake/gate.log &` and poll: the seam stage alone
     exceeds the 600 s bash cap, and a foreground call is interrupted and lost.
+  harvested: port-slab-17-finalize

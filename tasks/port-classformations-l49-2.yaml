@@ -85,4 +85,4 @@ notes: |
     unnecessarySeqFocus), replace the block with `finite_quotientToInvariants` / `free_quotientToInvariants` (FiniteLayerHomTN).
   - Watch for seamcheck HB-TIMEOUT rows on continuous-cohomology biproduct proofs: `--hb-recheck-units 40000000` turned both
     CofinalH1ZeroDualHomFormation rows OK in ~34 s each; run it on the single module in the background while doing other work.
-
+  harvested: port-slab-17-finalize

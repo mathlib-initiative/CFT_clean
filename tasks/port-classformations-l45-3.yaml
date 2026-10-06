@@ -70,3 +70,4 @@ notes: |
     inside a `fun V => by rw [..._app]; exact …` argument: it cleared the seam with no marker (seamcheck 254 s → 9 s once clean).
   - next time, budget ~4 min for seamcheck on a module whose failing theorem is DEFAULT-FAIL: the leave-one-out minimisation
     dominates (`min_ms` 253965 for one theorem here).
+  harvested: port-slab-17-finalize

@@ -372,3 +372,4 @@ notes: |
     arbitrary `d d' (h : d = d')` and close with `subst h; simp` rather than threading per-iso `_eqToHom_cast` lemmas.
   - Next time a sorry is filled, watch for the unused-instance linter newly firing on the theorem and its
     consumers (`omit … in`); the sorry had masked it.
+  harvested: port-slab-17-finalize

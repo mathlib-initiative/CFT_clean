@@ -88,3 +88,4 @@ notes: |
     the proof that the seam is in the statement (Rep.ihom vs ihom), which settles a `difficult` verdict in 2 calls.
   - Next time a module's sibling wrappers were ported in an earlier chunk (here FiniteLayerCupNegMap), tag them from
     the consumer's chunk: the full rebuild of their importers cost one 15 s `lake build`, and it removed 4 of 6 rows.
+  harvested: port-slab-17-finalize

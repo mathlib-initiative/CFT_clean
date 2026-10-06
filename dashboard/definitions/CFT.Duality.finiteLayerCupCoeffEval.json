@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.finiteLayerCupCoeffEval",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition in CFT/Duality/FiniteLayerCupNegOne.lean (its defining module, ported in this task); plus API lemma finiteLayerCupCoeffEval_apply_coe repointing the `change` in finiteLayerCupCoeffEval_continuous",
+   "outcome": "module builds green; no CFT.Duality definition of this module remains in any seamcheck load-bearing set (hidden ours in CFT.Duality.FiniteLayerCupNegOne 5 -> 0 together with the sibling tags; the two remaining uncaptured rows pass the gate's ours-blocked .default check)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . CFT.Duality.FiniteLayerCupNegOne: .lake/seams.json (before tags) vs .lake/seams3.json (after); gate-settings run .lake/port-seams-mine.json + scripts/port_gate_check.py seams: hidden ours 0"
+  }
+ ],
+ "reason": "Transparent wrapper: `fun m => (finiteLayerCupCoeff A C V).hom (m ⊗ₜ c)` under two `letI` pinning the `.hV2` module instances. Tagged, and given the API lemma `finiteLayerCupCoeffEval_apply_coe` (`↑(eval c m) = homRepApply A C m.1 c.1`, rfl) which replaced the default-transparency `change` in finiteLayerCupCoeffEval_continuous (that theorem's remaining needs are Mathlib-only).",
+ "task": "port-duality-l50-3",
+ "date": "2026-10-06"
+}

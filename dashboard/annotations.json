@@ -1347,39 +1347,6 @@
     "CFT.Foundations.Tate"
    ]
   },
-  "CFT.Foundations.CompleteStandardHomIntertwiner::backward.isDefEq.respectTransparency=false::completeStandardHomComplexIsoGroupHomology_ind_hom_eq_homologyIsoNeg": {
-   "cause": "port-defeq-debt",
-   "reason": "Pre-existing (not bump-added) lax-transparency need: the lemma re-presents `csC(Ind C).hom` as `homologyMap (tateComplexStandardHomIso …).inv ≫ homologyIsoNeg`, and the rw of `tateComplexStandardHomIso_homologyMap_eq_homologyIsoNeg` plus the `homologyMap_comp`/`Iso.inv_hom_id` cancellations must unify semireducible composites of the completeStandardHomComplex/Tate stack instantiated at the giant `Ind C` object. Under strict transparency those unifications refuse to unfold the definitions and the rw motives fail.",
-   "fix": "Same removal path as the heartbeat/useBackward pair on this decl: install a generic, cheaply-instantiable presentation of csC (or a component read-off @[simp] lemma in CompleteStandardHomologyIsoGroupHomology/Tate) so the identity is a syntactic rewrite rather than a defeq unfold at the induced object; then delete all three options together and rebuild this leaf module (blast 1).",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.StandardResolution",
-    "CFT.Foundations.Tate"
-   ]
-  },
-  "CFT.Foundations.CompleteStandardHomIntertwiner::backward.isDefEq.respectTransparency=false::completeStandardHomComplexIsoGroupHomology_coind_hom_eq_homologyIsoNeg": {
-   "cause": "port-defeq-debt",
-   "reason": "Pre-existing lax-transparency need on the Coind-side seam lemma: re-presenting `csC(Coind C).hom` through `homologyMap (tateComplexStandardHomIso …).inv ≫ homologyIsoNeg` requires unification to see through the semireducible completeStandardHomComplex/Tate composites instantiated at the giant coinduced object; strict transparency blocks the rw motives in the cancellation proof.",
-   "fix": "Remove together with the decl's heartbeat/useBackward options once a generic csC presentation (or reducibility seam with component read-offs) exists upstream so the identity becomes a syntactic rewrite at Coind C; rebuild this blast-1 module to verify.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.StandardResolution",
-    "CFT.Foundations.Tate"
-   ]
-  },
-  "CFT.Foundations.CompleteStandardHomIntertwiner::backward.isDefEq.respectTransparency=false::completeStandardHomComplexIsoGroupHomology_hom_eq_chains": {
-   "cause": "port-defeq-debt",
-   "reason": "Pre-existing lax-transparency reliance in the generic peel of `csC(M).hom` into `csHomComplexHomologyIsoNeg ≫ homologyMap (inhomogeneousChainsDualHomIso M).inv 1`: the proof's rfl-bridges (normalizing the `(by norm_num)` proof argument of `csHomComplexHomologyIsoNeg`, identifying `homologyMap iso.inv` with `homologyMapIso.inv`) and the cancel_epi manipulation of `tateComplexStandardHomIso` composites need unification to unfold semireducible Tate-stack definitions. Generic in M, so there is no giant-object cost — only transparency.",
-   "fix": "Test plain removal together with the paired useBackward line (blast-1 rebuild). If the rfl-bridges fail under strict transparency, restate them as explicit lemmas (`homologyMapIso_inv`, a proof-irrelevance-free statement of csHomComplexHomologyIsoNeg with the hm argument threaded) — local surgery in this file only.",
-   "difficulty": "M",
-   "test_now": true,
-   "depends_on": [
-    "CFT.Foundations.StandardResolution",
-    "CFT.Foundations.Tate"
-   ]
-  },
   "CFT.Foundations.CompleteStandardHomIntertwiner::backward.isDefEq.respectTransparency=false::crossResolutionBridge_homologyIsoNeg_bridge": {
    "cause": "port-defeq-debt",
    "reason": "Pre-existing lax-transparency need: the bridge's rw chain must see through semireducible composites — `crossConnectCochainMap` as a `csHomComplexIso`-conjugate, `crossResolutionBridge` as a reshaped `crossConnectChainMap`, and both `csHomComplexHomologyIsoNeg` expansions — all instantiated at the giant `Coind C` object. Strict transparency refuses these unfolds, so the `hchain`/`hcC`/`hXQ` rewrites fail.",
@@ -2079,14 +2046,6 @@
     "CFT.Foundations.Tate",
     "CFT.Foundations.TateConnectingReprNeg"
    ]
-  },
-  "CFT.Foundations.TateConnectingReprNegTwo::backward.isDefEq.respectTransparency=false::tateNegTwoSeamBottom_H1π": {
-   "cause": "port-defeq-debt",
-   "reason": "tateNegTwoSeamBottom is the descent of negTwoSeamBottomMap through LinearMap.quotKerEquivOfSurjective along the epi H1π; this lemma re-extracts the computation via 'rw [tateNegTwoSeamBottom, ModuleCat.hom_ofHom]; simp only [... quotKerEquivOfSurjective_symm_apply, liftQ_apply]', which requires the H1 carrier and its quotient presentation to be identified definitionally for the rewrite motive to typecheck. Load-bearing pre-bump, currently a no-op under the file-level flag; the mechanism is entirely local + Mathlib.",
-   "fix": "Cheap retest once the file-level flag goes: the proof is two lines and Mathlib's quotKerEquivOfSurjective simp set has grown since the port — try plain deletion then; if it fails, add a @[simp] descent lemma (tateNegTwoSeamBottom_comp_H1π) at the definition site instead of keeping the flag.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
   },
   "CFT.Foundations.TateCorGroupIso::maxHeartbeats=400000::tateCohomologyCoindIso_relabel_naturality": {
    "cause": "perf-timeout",
@@ -3592,18 +3551,6 @@
    "depends_on": [
     "CFT.Foundations.Tate",
     "CFT.Foundations.TateGroupHomologyDelta"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.TateConnectingReprNegTwo::backward.isDefEq.respectTransparency=false::tateCohomologyNegOneIsoKerNorm_hom_moduleCatHomologyClass": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateCohomologyNegOneIsoKerNorm_hom_moduleCatHomologyClass` needs it. The seam-bridge development constantly crosses semireducible identifications: (tateComplex A).X (-2) with (inhomogeneousChains A).X 1 via evalNeg (used as bare change/rfl — negTwoCyclesIsoCycles₁_inv_iCycles ends 'rw [← ModuleCat.comp_apply, key]; rfl' at line 602, outside any scoped flag), and chainsMap₁ with its Finsupp.mapRange/lmapDomain unfolding (lines 704-709). The lone lmapDomain site is Rep-carrier chains, not the MonoidAlgebra boundary, so this is generic post-bump drift over the connect-data/low-degree-homology instance paths.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Unwind after Tate and TateConnectingReprNeg: delete line 10 and rebuild; the expected residue is in the unscoped defeq-heavy lemmas (negTwoCyclesIsoCycles₁_inv_iCycles, the hcomp/hnat bridges). Give the evalNeg identification a named eq-lemma/iso in Tate.lean and rewrite with it instead of change before retrying.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.TateConnectingReprNeg"
    ],
    "note": "derived-from-file-level"
   },
@@ -5599,8 +5546,8 @@
    "groupCohomology.cochainsFunctor",
    "Eq.mpr"
   ],
-  "note": "seamcheck (.lake/seams_tpe.json, after tagging `tateProfiniteContCohomologyIso`, `contCohomologyForgottenIso`, `tateProfiniteForgottenContIso` and `CFT.ProfiniteCohomology.δ` @[implicit_reducible]) lists only Mathlib definitions: the middle object `colimit (finiteLayerSystem M n.toNat)` of `tateProfiniteContCohomologyIso` and the apex of `isColimit_homology_finiteLayerCochainCocone` agree only up to unfolding Mathlib's `groupCohomology`/`cochainsFunctor`/`homologyFunctor` (`finiteLayerSystem X m` is definitionally, not syntactically, `finiteLayerCochainSystem X ⋙ homologyFunctor m`). The declaration also carries a one-declaration `attribute [local irreducible] Rep.quotientToInvariants in` seal (elaboration performance, see the comment at the site). The two `erw` are kept: plain `rw` fails (`did not find an occurrence` on `legN`; `motive is not type correct` on `← Functor.map_comp`).",
-  "evidence": "marker removed and rebuilt (`lake build CFT.ProfiniteCohomology.TatePositiveExact`): `error: …TatePositiveExact.lean:239:9: typeclass instance problem is stuck HasColimit ?m.204`; seal removed instead: `(deterministic) timeout at whnf, maximum number of heartbeats (200000)` at the declaration; both restored."
+  "note": "seamcheck (.lake/seams_tpe.json, after tagging `tateProfiniteContCohomologyIso`, `contCohomologyForgottenIso`, `tateProfiniteForgottenContIso` and `CFT.ProfiniteCohomology.δ` @[implicit_reducible]) lists only Mathlib definitions: the middle object `colimit (finiteLayerSystem M n.toNat)` of `tateProfiniteContCohomologyIso` and the apex of `isColimit_homology_finiteLayerCochainCocone` agree only up to unfolding Mathlib's `groupCohomology`/`cochainsFunctor`/`homologyFunctor` (`finiteLayerSystem X m` is definitionally, not syntactically, `finiteLayerCochainSystem X ⋙ homologyFunctor m`). port-debt-profinitecohomology-tatepositiveexact-1 (2026-10-03): the `Rep.quotientToInvariants` seal (+ `allowUnsafeReducibility`) is gone — its whnf timeout came from a `rw [show groupCohomology.map … = (homologyFunctorN m).map … from rfl]` bridge, now deleted (the goal is folded with `homologyFunctor_map`/`homologyMap_comp` instead); the leg-law step `erw [legN, reassoc_of% legM]` is kept: the leg law's codomain is the cocone apex `(homologyFunctorN _).obj _`, the goal has `contCohomology`, equal only after unfolding Mathlib's `homologyFunctor` (restating `legN`/`legM` at the goal's spelling makes `rw` fire, but their `:=` terms then fail `set_option backward.isDefEq.respectTransparency true in set_option backward.isDefEq.respectTransparency.types true in with_implicit exact colimit.comp_coconePointUniqueUpToIso_hom(_assoc) …`: `typeclass instance problem is stuck HasColimit ?m` / `Type mismatch`, so the unfolding only moved). The `erw [← homologyMap_comp, ← homologyMap_comp]` also remains: plain `rw` fails (`did not find an occurrence`, also with explicit arguments) because the composites' objects are `(finiteLayerSystem _ _).obj U`, i.e. Mathlib's non-reducible `groupCohomology`, not syntactically `HomologicalComplex.homology`.",
+  "evidence": "marker removed and rebuilt (`lake build CFT.ProfiniteCohomology.TatePositiveExact`): `error: …TatePositiveExact.lean:239:9: typeclass instance problem is stuck HasColimit ?m.204` (re-measured 2026-10-03 after the cleanup: `typeclass instance problem is stuck HasColimit ?m.193` at `colimit.hom_ext`, `Iso.trans_hom` unused); restored."
  },
  "CFT.ProfiniteCohomology.TatePositiveExact::backward.isDefEq.respectTransparency=false::contCochainInflation_naturality": {
   "cause": "upstream",
@@ -5612,7 +5559,7 @@
    "groupCohomology.cochainsFunctor",
    "HomologicalComplex.comp"
   ],
-  "note": "seamcheck (.lake/seams_tpe.json) lists only Mathlib definitions: the continuous-cochain inclusion/inflation are `restrict`/`codRestrict`/`subtype` of Mathlib's `cochainsMap`, compared degreewise; the goal also carries the `OpenNormalSubgroup → OpenSubgroup → Subgroup` coercion chain `↑U.toOpenSubgroup`, against which `rw [contCochainInflation_comp_inclusion]` does not match without the marker.",
+  "note": "seamcheck (.lake/seams_tpe.json) lists only Mathlib definitions: the continuous-cochain inclusion/inflation are `restrict`/`codRestrict`/`subtype` of Mathlib's `cochainsMap`, compared degreewise; the goal also carries the `OpenNormalSubgroup → OpenSubgroup → Subgroup` coercion chain `↑U.toOpenSubgroup`, against which `rw [contCochainInflation_comp_inclusion]` does not match without the marker. Re-measured 2026-10-03 (port-debt-profinitecohomology-tatepositiveexact-1): the statement itself is type-correct only at `default` — `(cochainsFunctor k (G ⧸ U)).map φ ≫ contCochainInflation U` composes through `(cochainsFunctor k _).obj X`, which is `inhomogeneousCochains X` only by unfolding Mathlib's `cochainsFunctor` — so no restated API lemma at the `OpenNormalSubgroup` spelling makes the proof honest at `.implicit`; a flag-free variant (`simp only [cochainsFunctor_map]` first, closing by `exact`) compiles but only relocates the same Mathlib-only seam into a hidden row, so the declared marker is kept.",
   "evidence": "marker removed and rebuilt: `error: …TatePositiveExact.lean:196:24: Tactic rewrite failed: Did not find an occurrence of the pattern contCochainInflation ?U ≫ contCochainInclusion ?m.235`; restored."
  },
  "CFT.ProfiniteCohomology.TateNormSnakeInputHom::backward.isDefEq.respectTransparency=false::tateNormSnakeInputHom": {
@@ -11097,5 +11044,82 @@
   "note": "`erw [Representation.leftRegularTensorTrivialIsoFree_apply_single_tmul_single]` in `diagonalSuccIsoFree_hom_hom_single` (rewrite 5/5 surviving; task port-debt-foundations-diagonalhomequivcomp-1): strict `rw` fails (same `G × (Fin n → G)` vs `(Action.leftRegular G).V × (Action.trivial G _).V` projection mismatch); this is the step that produces the free-module normal form, no restatement is possible without restating the ill-typed carrier. `needs` = the subset of the declaration's measured seamcheck row named by the strict-`rw` type mismatch. Removable only together with the declaration's flag (same upstream `Rep.diagonalSuccIsoTensorTrivial` body). The sixth original rewrite, `Representation.IntertwiningMap.tensor_apply`, passed the strict `with_implicit rw` test and was demoted to `rw`.",
   "task": "port-debt-foundations-diagonalhomequivcomp-1",
   "date": "2026-10-05"
+ },
+ "CFT.Foundations.TateConnectingReprNegTwo::backward.isDefEq.respectTransparency=false::homologyπ_tateCohomologyIsoGroupHomology_negTwo": {
+  "cause": "upstream",
+  "needs": [
+   "TateCohomology.isoGroupHomology",
+   "CochainComplex.ConnectData.homologyIsoNeg",
+   "tateCohomologyFunctor",
+   "HomologicalComplex.homologyFunctor",
+   "groupHomology"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck .lake/seams3.json, task port-debt-foundations-tateconnectingreprnegtwo-1: needs HomologicalComplex.homologyFunctor, tateComplexFunctor, groupHomology, tateCohomologyFunctor, TateCohomology.isoGroupHomology; no CFT constant since `tateCohomologyIsoGroupHomology` is already `@[implicit_reducible]`). Flag-off build tested twice: (a) replacing the `show … from rfl` by `rw [tateCohomologyIsoGroupHomology, Iso.app_hom, TateCohomology.isoGroupHomology, NatIso.ofComponents_hom_app]` fails (`Did not find an occurrence of (NatIso.ofComponents ?app ⋯).hom.app ?X`: Mathlib's `isoGroupHomology` components are typed at `(tateComplex M).homology m`, not at `(tateCohomologyFunctor m).obj M`, and Mathlib itself defines `isoGroupHomology` under `respectTransparency false`); (b) keeping the `show … from rfl` (which does elaborate flag-off) the chase fails at `rw [HomologicalComplex.homologyπ_restrictionHomologyIso_inv_assoc]` because `ConnectData.homologyIsoNeg` builds its `restrictionHomologyIso` with a local `have := hasHomology_of_iso …` instance that is not instance-transparency-defeq to the synthesised one. Upstream: give `TateCohomology.isoGroupHomology` an `_hom_app` simp lemma at the `tateCohomologyFunctor` spelling and build `homologyIsoNeg` without the local instance. The statement itself crosses `tateCohomology A (-2)` vs `(tateComplex A).homology (-2)`.",
+  "task": "port-debt-foundations-tateconnectingreprnegtwo-1",
+  "date": "2026-10-04",
+  "minimised": true
+ },
+ "CFT.Foundations.TateConnectingReprNegTwo::backward.isDefEq.respectTransparency=false::tateδ_negTwo_bridge": {
+  "cause": "upstream",
+  "needs": [
+   "CochainComplex.ConnectData.X",
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.d",
+   "CochainComplex.ConnectData.map",
+   "tateComplexConnectData",
+   "tateComplexFunctor",
+   "tateCohomologyFunctor",
+   "HomologicalComplex.homologyFunctor"
+  ],
+  "note": "Load-bearing set Mathlib-only after this task (seamcheck .lake/seams3.json, task port-debt-foundations-tateconnectingreprnegtwo-1): needs_ours emptied by replacing the closing `simp only [… negTwoSeamBottomMap …]; rfl` with the new rfl API lemma `negTwoSeamBottomMap_apply` and the `rw [hchain₂]; rfl` unfolding of `negTwoSeamDiff` with `rw [hchain₂, negTwoSeamDiff]`. Flag-off build fails at four sites: `key2`'s `rw [Iso.eq_comp_inv]` (`H1π ≫ (tateCohomologyIsoGroupHomology …).inv` lands in `tateCohomology S.X₃ (-2)` while the left side lands in `(tateComplex S.X₃).homology (-2)`), the cochains `x₂`/`x₁` (`failed to synthesize Module k ↑((tateComplex S.X₂).X (-2))`: `LinearMap.toSpanSingleton` on a `(inhomogeneousChains S.X₂).X 1` element at a `(tateComplex S.X₂).X (-2)` target), and the final `rfl`. All are the `ConnectData.X`/`.cochainComplex` object identification (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`; Mathlib's `tateComplex.evalNeg` is `.refl _` with no component lemma). One-degree-lower twin of `CFT.Foundations.TateConnectingReprNeg::backward.isDefEq.respectTransparency=false::tateCohomologyNegOneIso_comp_tateNegSeamBottom` (same upstream cause). Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), or ship `tateComplex.evalNeg` component lemmas.",
+  "task": "port-debt-foundations-tateconnectingreprnegtwo-1",
+  "date": "2026-10-04",
+  "minimised": true
+ },
+ "CFT.Foundations.TateConnectingReprNegTwo::erw::tateδ_negTwo_bridge": {
+  "cause": "upstream",
+  "needs": [
+   "CochainComplex.ConnectData.X",
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.d",
+   "tateComplexFunctor"
+  ],
+  "note": "Four `erw` items on two lines of the δ chase (task port-debt-foundations-tateconnectingreprnegtwo-1): `erw [hL, hR]` in `hx₂` and in `hx₁`. The goal spells each side as `ConcreteCategory.hom (chainsIso _).hom (ModuleCat.Hom.hom (x ≫ φ) 1)` with objects at `(tateComplex _).X n`, while `hL`/`hR` are stated at `φ.hom (x.hom 1)`. The removal could not be confirmed flag-off: with the declaration's flag removed the proof already fails before these lines (the cochains `x₂`/`x₁` do not elaborate: `failed to synthesize Module k ↑((tateComplex S.X₂).X (-2))`), so any `rw`/`exact hL.trans hR.symm` replacement would only ride the flag (TechDebt §10 caveat; §F40) and was not made. Same upstream ConnectData spelling as the declaration's flag entry and as the sibling `CFT.Foundations.TateConnectingReprNeg::erw::tateCohomologyNegOneIso_comp_tateNegSeamBottom`; removable only together with that flag.",
+  "task": "port-debt-foundations-tateconnectingreprnegtwo-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.TateConnectingReprNegTwo::upstream::tateCohomologyNegOneIsoKerNorm_hom_moduleCatHomologyClass": {
+  "cause": "upstream",
+  "needs": [
+   "CochainComplex.ConnectData.X",
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.d",
+   "tateComplexConnectData",
+   "HomologicalComplex.shortComplexFunctor'"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-foundations-tateconnectingreprnegtwo-1): the declaration's `respectTransparency false` flag was removed — the proof now uses the flag-free interface `tateCohomologyNegOneIsoKerNorm_hom_subtype` (TateConnectingReprNeg.lean) instead of three lax `rfl`s, exactly like its sibling `tateCohomologyNegOneIsoKerNorm_moduleCatHomologyClass` — but the `.implicit` re-check still fails on Mathlib-only constants (seamcheck .lake/seams3.json, no CFT constant): the *statement* places `(chainsIso₀ A).inv.hom a : (inhomogeneousChains A).X 0` inside the cycles of `(tateComplex A).sc' (-2) (-1) 0`, whose `X₂` is `(tateComplex A).X (-1)`; the two agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.X`/`.cochainComplex`. Statement-level; a port may not restate it. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex` reducible (or `@[implicit_reducible]`).",
+  "task": "port-debt-foundations-tateconnectingreprnegtwo-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.CompleteStandardHomIntertwiner::upstream::completeStandardHomComplexIsoGroupHomology_hom_eq_chains": {
+  "cause": "upstream",
+  "needs": [
+   "groupHomology"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-foundations-completestandardhomintertwiner-1): the scoped `respectTransparency false` flag (old `occurrences` cause `port-defeq-debt`) fell; the 50-line `cancel_epi` proof is now `rw [completeStandardHomComplexIsoGroupHomology_hom_eq_homologyIsoNeg M]; exact tateStdHomInv_homologyIsoNeg_eq_chains M`, no `change`/`erw`/`show`. seamcheck (`--cache none --upstream min`, .lake/seams-min.json) still fails the `.implicit` re-check with minimised load-bearing set `[groupHomology]` (Mathlib only, 8 checks): the STATEMENT equates `(completeStandardHomComplexIsoGroupHomology M).hom` (a map into `groupHomology M 1`) with `(csHomComplexHomologyIsoNeg M 1 (-2) ⋯).hom ≫ homologyMap (inhomogeneousChainsDualHomIso M).inv 1` (a map into `(inhomogeneousChains M).homology 1`), so the equation only typechecks after Mathlib's plain `def groupHomology A n := (inhomogeneousChains A).homology n` unfolds. Upstream: `groupHomology` as an `abbrev` (or a `homologyMap`-level API for `groupHomology` maps); nothing in CFT can remove it (statement fixed by port-source). groupCohomology mirror: `CFT.Foundations.ChangeCompat::upstream::cor_comp_inf`.",
+  "task": "port-debt-foundations-completestandardhomintertwiner-1",
+  "date": "2026-10-06",
+  "minimised": true
+ },
+ "CFT.Foundations.CompleteStandardHomIntertwiner::upstream::completeStandardHomComplexIsoGroupHomology_hom_eq_homologyIsoNeg": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyMapIso",
+   "groupHomology"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-foundations-completestandardhomintertwiner-1): new generic keystone (theorem, no flag) that consolidates the seam formerly declared by `respectTransparency false` flags on `..._ind_hom_eq_homologyIsoNeg` and `..._coind_hom_eq_homologyIsoNeg` (both now `by exact keystone _` and OK rows). Proof: `rw [tateComplexStandardHomIso_homologyMap_eq_homologyIsoNeg M]` then term-mode `exact (Iso.inv_hom_id_assoc (homologyMapIso (tateComplexStandardHomIso M) (-2)) _).symm`. seamcheck (`--cache none --upstream min`, .lake/seams-min.json) fails the `.implicit` re-check with minimised load-bearing set `[HomologicalComplex.homologyMapIso, groupHomology]` (Mathlib only, 17 checks): the STATEMENT equates `(completeStandardHomComplexIsoGroupHomology M).hom` (a map into `groupHomology M 1`) with `homologyMap (tateComplexStandardHomIso M).inv (-2) ≫ (tateComplexConnectData M).homologyIsoNeg 1 (-2) ⋯ |>.hom` (a map into `(inhomogeneousChains M).homology 1`), so the `comp`/equation only typechecks after Mathlib's plain `def groupHomology A n := (inhomogeneousChains A).homology n` unfolds, and the term proof needs `homologyMapIso`'s `hom`/`inv` fields to reduce to `homologyMap`. Upstream: `groupHomology` as an `abbrev` (or a `homologyMap`-level API for `groupHomology` maps), plus `homologyMapIso_hom/_inv` as reducible projections; nothing in CFT can remove it (statement shape fixed by its port-source consumers). groupCohomology mirror: `CFT.Foundations.ChangeCompat::upstream::cor_comp_inf`.",
+  "task": "port-debt-foundations-completestandardhomintertwiner-1",
+  "date": "2026-10-06",
+  "minimised": true
  }
 }

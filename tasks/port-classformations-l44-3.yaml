@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l44-3
 title: "Port 3 ClassFormations module(s), import level 44, slab 17: FiniteNakayamaTateCupIso, InvMap, RelativeTateNakayama"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l03-2, port-classformations-l22-1, port-profinitecohomology-l01-1, port-profinitecohomology-l02-1, port-profinitecohomology-l04-1, port-tatenakayama-l43-1, port-ruling-contcohom-toprep]
 summary: "Port 3 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
@@ -60,3 +60,26 @@ notes: |
   Resumes when Edison rules.
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+  2026-10-02 (worker, worktree_000443): all three modules ported, full build green, GATE PASS.
+  - FiniteNakayamaTateCupIso: blanket `attribute [local instance] Fintype.ofFinite` deleted (dead); `omit [DecidableEq G] in`
+    on isIso_nakayamaAdjoint_finite (unusedSectionVars; section binder, so the statement text is unchanged).
+  - RelativeTateNakayama: `Foundations.tateCohomology` -> Mathlib `tateCohomology` (map row); local-instance line deleted, the
+    one proof that needed `Fintype G` gets `let : Fintype G := Fintype.ofFinite _`; `set_option linter.unusedDecidableInType
+    false in` on exists_fundamentalCocycle_of_isClassModule (explicit `[DecidableEq G]` binder, sigdiff forbids dropping it);
+    seam on CFT.TateNakayama.IsClassModule removed with its existing api-lemma verdict (`isClassModule_iff`, `isFundamentalClass_iff`).
+  - InvMap (reshaped, CONTCOHOM_TOPREP.md §2): invMap_exists restated on `continuousCohomology 2 (discreteModel A)`, layers
+    `continuousCohomology 2 ((TopRep.relInvariantsFunctor k V).obj (discreteModel A))`, legs `continuousInf (discreteModel A) 2 V`
+    (as the landed FiniteLayerCocone/ColimitBridge); `fixedRep` -> `Rep.quotientToInvariants` (map row); nothing dropped.
+    File-level `.types` flag and local-instance line deleted (both dead after the reshape; the leg-compatibility step now uses
+    `exact addDesc_ι …` instead of `rw … ; rfl`). New API lemmas fundamentalClassLayer_eq / invLayer_fundamentalClassLayer /
+    zmultiples_fundamentalClassLayer (verdict dashboard/definitions/CFT.ClassFormations.fundamentalClassLayer.json: api-lemma),
+    private range_subtype_comp_addEquiv. No declared seams, no erw. `omit [IsTopologicalGroup G]` / `omit [T2Space G]` per linter.
+  Lessons:
+  - Next time, for a reshaped module whose only reshaped sites are `(continuousCohomology k G n).obj X` / `fixedRepTop A V` /
+    `continuousInf A n V`, copy the spelling from the landed ColimitBridge `bridgeU` type (`TopRep.relInvariantsFunctor k (V : Subgroup G)`,
+    `continuousInf (discreteModel A) n (V : Subgroup G)`): the proofs then compile unchanged except instance-path `rw` steps.
+  - Next time, when `rw [addDesc_ι …]` reports "did not find an occurrence" with a visually identical term, the element's type
+    differs only by `homologyFunctor.obj ≡ homology`: `exact addDesc_ι … _ x` closes it and seamcheck classifies the step as convention.
+  - Next time, a Prop-valued def's `_iff` verdict (TateNakayama.IsClassModule/IsFundamentalClass) also covers `rw [Def]` and
+    `hC ⊤` application sites in consumers: grep dashboard/definitions/ first and repoint, it costs one edit.
+

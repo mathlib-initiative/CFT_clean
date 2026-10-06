@@ -212,9 +212,7 @@
   "CFT.Foundations.TateConnectingReprNegSeam": [
    "shiftDown_tateδ_negOne_seam_inversion"
   ],
-  "CFT.Foundations.TateConnectingReprNegTwo": [
-   "negTwoCyclesIsoCycles₁_inv_iCycles"
-  ],
+  "CFT.Foundations.TateConnectingReprNegTwo": [],
   "CFT.Foundations.TateCorGroupIso": [
    "restrictedHomComplexRelabelIso_factor",
    "unit_comp_coindRelabelIso"

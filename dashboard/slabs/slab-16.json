@@ -1,0 +1,12 @@
+{
+ "slab": 16,
+ "date": "2026-10-06",
+ "modules": 29,
+ "modules_measured": 29,
+ "theorems_checked": 236,
+ "hidden_ours_charged": 0,
+ "declared_ours": 3,
+ "tags_landed": 32,
+ "report": "tasks/sources/slab-16-report.md",
+ "source": "tasks/sources/slab-16-report.md §1, §3, §4 and §8 (port-slab-16-finalize, worktree_000445, base 1525348f1): `python3 dashboard/tools/seamcheck.py --repo . --cache none --jobs 16 --timeout 3600 --hb-recheck-units 40000000 --uncaptured-ours-check-units 1000000 --out .lake/slab-16-seams.json <the 29 present slab modules>` (2026-10-06 00:47-00:55 CEST, script_errors 0, timed_out 0, hb_timeout 0), then `PORT_GATE_BASE` = port/cft and 392e92e5c (= git merge-base main HEAD) `python3 scripts/port_gate_check.py seams .lake/slab-16-seams.json` -> both `236 theorems in 29 module(s); hidden ours 0; declared ours 3; mode attempt; uncaptured ours-blocked OK 2`. declared_ours counts captured declared rows naming ours constants (all annotated construction with verdicts); a fourth, uncaptured (TateNakayama.Theorem.nakayamaPairing_shift_fold), is annotated too. Window extras (8 debt-touched files since 7a108fcbf, .lake/pr-extra-seams.json, --upstream superset-ours): 170 theorems, rules 2-4 OK against both bases; one inherited uncaptured row with ours-blocked FAIL (CompleteResolutionComparisonExplicit.fNegMid_hom_single_mem) carried by port-slab-16-followup-1. tags_landed 32 = verdict files with verdict `tagged` whose task is a slab-16 chunk (22 of them landed in slab 14's window). The task's generated list holds 53 modules; 25 were re-levelled to 62-66, TateNakayama.Theorem is the 29th (report header)."
+}

@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.Foundations.tateNegTwoSeamBottom",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Plain deletion of the `respectTransparency false` flag on `tateNegTwoSeamBottom_H1π` (proof `rw [tateNegTwoSeamBottom, ModuleCat.hom_ofHom]; simp only […]`).",
+   "outcome": "FAILS: `rw [ModuleCat.hom_ofHom]` cannot match — `ModuleCat.Hom.hom (ModuleCat.ofHom ?f)` has domain `ModuleCat.of k ?X`, the unfolded morphism is typed `groupHomology S.X₃ 1 ⟶ …`.",
+   "evidence": "lake build CFT.Foundations.TateConnectingReprNegTwo: `Tactic rewrite failed: Did not find an occurrence of the pattern ModuleCat.Hom.hom (ModuleCat.ofHom ?f)`"
+  },
+  {
+   "fix": "Added the rfl API lemma `tateNegTwoSeamBottom_hom_apply x : (tateNegTwoSeamBottom hS).hom x = (ker H1π).liftQ (negTwoSeamBottomMap hS) _ ((quotKerEquivOfSurjective H1π _).symm x)` beside the definition; `tateNegTwoSeamBottom_H1π` is now `rw [tateNegTwoSeamBottom_hom_apply, LinearMap.quotKerEquivOfSurjective_symm_apply, Submodule.liftQ_apply]`, flag deleted.",
+   "outcome": "WORKS: builds flag-free and `tateNegTwoSeamBottom_H1π` passes the `.implicit` re-check (not in the fails list); the API lemma itself passes too.",
+   "evidence": "after: .lake/seams3.json; command: python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams3.json CFT.Foundations.TateConnectingReprNegTwo"
+  }
+ ],
+ "reason": "Not tagged: the API lemma alone removes the only seam (there is no other consumer of the definition), and PORT_STANDARD rule 6 adds a tag only where it removes a seam. The `_hom_apply` lemma is the interface.",
+ "task": "port-debt-foundations-tateconnectingreprnegtwo-1",
+ "date": "2026-10-04"
+}

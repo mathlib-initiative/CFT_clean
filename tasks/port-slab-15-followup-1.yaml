@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-slab-15-followup-1
 title: 'Decide two undecided uncaptured seam rows of slab 15 (ContinuousInfResExact ×2)'
 status: complete
-priority: default
+priority: high
 depends_on: []
 summary: The slab-15 finalize probed the PR's two undecided uncaptured rows in CFT.ProfiniteCohomology.ContinuousInfResExact (in-run
   ours-blocked `.default` check HB-TIMEOUT at 1M units) at 6M units; both were still running after 56 min and stay undecided. Decide

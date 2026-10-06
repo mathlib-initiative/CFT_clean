@@ -1545,13 +1545,16 @@ theorem cor_comp_sh_eq_zero (B : Rep k G) (H : Subgroup G) [Finite (G ⧸ H)] :
     apply LinearMap.ext
     intro x
     apply Subtype.ext
-    -- Reduce both sides to values.
+    -- Reduce both sides to values: `corNorm` through its API lemma `corNorm_apply_coe`, the
+    -- `invariantsFunctor` side through the rfl `hR` (Mathlib's `invariantsFunctor_map_hom`
+    -- rewrites it to a term ill-typed at `.implicit`).
     have hR : ∀ y : (coind H.subtype A).ρ.invariants,
         Subtype.val (p := fun b => b ∈ B.ρ.invariants)
             (((invariantsFunctor k G).map (shCounit H B)).hom y)
           = (shCounit H B).hom (y.1 : (coind H.subtype (Rep.res H.subtype B)).V) := fun _ => rfl
     simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply]
-    rw [hR, corNorm_apply_coe, shEval1_coe_apply, shCounit_hom_apply, corNormRaw, LinearMap.sum_apply]
+    rw [hR, corNorm_apply_coe, shEval1_coe_apply, shCounit_hom_apply, corNormRaw,
+      LinearMap.sum_apply]
     -- Reindex the right-coset sum by inversion `e : G ⧸ H ≃ H \ G`.
     set e : G ⧸ H ≃ Quotient (QuotientGroup.rightRel H) :=
       (QuotientGroup.quotientRightRelEquivQuotientLeftRel H).symm with he

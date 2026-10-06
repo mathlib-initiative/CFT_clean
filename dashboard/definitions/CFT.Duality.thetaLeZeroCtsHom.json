@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.thetaLeZeroCtsHom",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` in CFT/Duality/TopologicalDual.lean",
+   "outcome": "seam removed in its consumer",
+   "evidence": "seamcheck on CFT.Duality.TopologicalIsoPackaging before/after (.lake/seams.json -> .lake/seams2.json): thetaLeZero_iso_of_continuous_bijective no longer lists it (hidden `ours` 3 -> 0 in the module); full `lake build` green"
+  }
+ ],
+ "reason": "Transparent wrapper: the `AddMonoidHom` structure literal `{ toFun := thetaLeZeroCts …, map_zero' := thetaLeZeroCts_map_zero …, map_add' := thetaLeZeroCts_map_add … }` (i ≤ 0); the packaging theorems state bijectivity/continuity of the bare `thetaLeZeroCts` and feed the bundled hom, so `⇑thetaLeZeroCtsHom = thetaLeZeroCts` must hold at `.implicit`.",
+ "task": "port-duality-l54-3",
+ "date": "2026-10-07"
+}

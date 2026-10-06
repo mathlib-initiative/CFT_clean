@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.dualityPairing₁",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "consumer `dualityPairing₁_eq_invG_cup` rewrites with the existing rfl API lemma `dualityPairing₁_apply` instead of `change`",
+   "outcome": "seam removed in the consumer",
+   "evidence": "seamcheck on CFT.Duality.TopologicalPairingSeamBridge (.lake/seams.json -> .lake/seams2.json): dualityPairing₁_eq_invG_cup passes at `.implicit`; `lake build` green"
+  }
+ ],
+ "reason": "Tactic-built hand-uncurried pairing over the chosen both-positive profinite cup (`Classical.choose`), not a wrapper; its value lemma `dualityPairing₁_apply` (rfl) is the API.",
+ "task": "port-duality-l54-3",
+ "date": "2026-10-07"
+}

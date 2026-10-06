@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.negTwoSeamBottomMap",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Added the rfl API lemma `negTwoSeamBottomMap_apply z : negTwoSeamBottomMap hS z = ⟨Representation.Coinvariants.mk S.X₁.ρ (negTwoSeamPullback hS z), negTwoSeamPullback_mk_mem_ker hS z⟩` right after the definition; replaced the closing `simp only [Rep.coinvariantsMk_app_hom, negTwoSeamBottomMap, LinearMap.coe_mk, AddHom.coe_mk]; rfl` of `tateδ_negTwo_bridge` with `rw [negTwoSeamBottomMap_apply]; simp only [Rep.coinvariantsMk_app_hom]; rfl`, and the `rw [negTwoSeamBottomMap, LinearMap.coe_mk, AddHom.coe_mk, …]` of `negTwoSeamBottomMap_ker_H1π_le` with `rw [negTwoSeamBottomMap_apply, …]`.",
+   "outcome": "WORKS: before, the declared row `tateδ_negTwo_bridge` had needs_ours {negTwoSeamBottomMap, negTwoSeamDiff}; after, needs_ours = [] (Mathlib ConnectData residual only).",
+   "evidence": "before: .lake/seams.json; after: .lake/seams2.json/.lake/seams3.json; command: python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams3.json CFT.Foundations.TateConnectingReprNegTwo"
+  }
+ ],
+ "reason": "Not a wrapper: a `LinearMap` structure literal whose `map_add'`/`map_smul'` fields carry the lift-independence chase; tagging it would expose those proofs (same verdict as its one-degree-higher twin CFT.Foundations.negSeamBottomMap). Its `_apply` lemma is the interface.",
+ "task": "port-debt-foundations-tateconnectingreprnegtwo-1",
+ "date": "2026-10-04"
+}

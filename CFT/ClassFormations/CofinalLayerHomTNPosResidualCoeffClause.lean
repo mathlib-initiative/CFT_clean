@@ -58,10 +58,11 @@ namespace CFT.ClassFormations
 
 open CFT.ProfiniteCohomology (IsFixedBy)
 
--- Finite refactor (FACT-1): route every `Fintype` requirement through the single
--- canonical `Fintype.ofFinite` term so raw Tate references stay defeq to the
--- migrated upstream `[Finite G]` objects.
-attribute [local instance] Fintype.ofFinite
+/-- Mathlib's `tateCohomology` needs `Fintype`; the binders here are `[Finite _]`. Replaces
+port-source's file-level `attribute [local instance] Fintype.ofFinite` (rule 1). -/
+private noncomputable local instance instFintypeOfFiniteCofinalLayerHomTNPosResidualCoeffClause (α : Type*) [Finite α] :
+    Fintype α :=
+  Fintype.ofFinite α
 
 variable {G : Type}
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
@@ -69,8 +70,6 @@ variable {G : Type}
 
 variable (A : Rep ℤ G) [Module.Finite ℤ A] [Module.Free ℤ A] {C : Rep ℤ G}
 
--- BUMP: A.1 (`respectTransparency.types`): `← groupCohomology.map_comp` middle-object seam (`homReducedQuot`/`Rep.quotientToInvariants` carriers).
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Ordinary-level coefficient square** underlying the Tate coefficient clause
 `-3-2-2`.  At ordinary group cohomology (degree `n`), the reduced-target inflation
 `homLayerReducedInflationOrdinary` (`= groupCohomology.map q̄ homReducedCoeffMap n`)
@@ -132,15 +131,6 @@ theorem cofinalHomSidePosLayerReducedHomTransition_coeffClause_ordinary
   · simp only [MonoidHom.comp_id, MonoidHom.id_comp]
   · rw [homReducedCoeffMap_eq_mor]
     rfl
-
--- Make `homReducedN` reducible for the remaining declarations so that instance search
--- on the `homReducedN`-form residual double quotient `(G⧸U)⧸(homReducedN U)` unfolds to
--- the raw `Subgroup.map`-form quotient and returns the *same* `Fintype`/`DecidableEq`
--- terms used by `finiteHeartHomInflation`/`homLayerReducedInflation`.  This aligns the
--- `tateCohomologyIsoGroupCohomology` comparison isos on the two sides of the Tate
--- square so their `inv ≫ hom` junctions cancel (`Iso.inv_hom_id`).
-set_option allowUnsafeReducibility true in
-attribute [local reducible] homReducedN
 
 /-- **Tate-level coefficient square** underlying the coefficient clause `-3-2-2`.
 The morphism-level identity, in `ModuleCat ℤ` at Tate degree `i` (`i ≥ 2`), that the

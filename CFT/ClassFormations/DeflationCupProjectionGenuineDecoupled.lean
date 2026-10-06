@@ -74,10 +74,12 @@ open CategoryTheory CategoryTheory.Limits MonoidalCategory groupCohomology
 open CFT.Foundations CFT.TateNakayama CFT.FiniteReciprocity CFT.ProfiniteCohomology CFT.Cup
 
 namespace CFT.ClassFormations
--- Route P (p15-finite-refactor-8-3): Fintype hypothesis binders generalized to
--- [Finite _]; enumerations needed by definition bodies / Mathlib APIs are supplied
--- locally via Fintype.ofFinite (proof-irrelevance defeq, Route-P idiom).
-attribute [local instance] Fintype.ofFinite
+
+/-- Mathlib's `tateCohomology` needs `Fintype`; the binders here are `[Finite _]`. Replaces
+port-source's file-level `attribute [local instance] Fintype.ofFinite` (rule 1). -/
+private noncomputable local instance instFintypeOfFiniteDeflationCupProjectionGenuineDecoupled (α : Type*) [Finite α] :
+    Fintype α :=
+  Fintype.ofFinite α
 
 variable {Γ' Γ : Type} [Group Γ'] [Group Γ] [Finite Γ'] [Finite Γ]
   [DecidableEq Γ'] [DecidableEq Γ]

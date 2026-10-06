@@ -100,8 +100,6 @@ theorem cofinalHomSidePosLayerReductionEquiv_eq (C : Rep ℤ G) (i : ℤ) (hi : 
   rfl
 
 omit [Module.Free ℤ A] in
--- BUMP: A.1 (`respectTransparency.types`): `(finiteLayerSystem …).obj U ≡ groupCohomology (Rep.quotientToInvariants …) n` seam.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Unfolding of `cofinalHomSidePosLayerReductionIso.hom`** into its two grouped
 factors: the comparison `(tateCohomologyIsoGroupCohomology …).symm.hom ≫ eqToHom …`
 followed by the coefficient-reduction `homLayerCoeffReductionCohomologyIso.hom` at

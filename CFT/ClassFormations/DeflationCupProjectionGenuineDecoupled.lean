@@ -236,6 +236,7 @@ theorem deflCupGenuineAt'_coupled (π : Γ' →* Γ) (hπ : Function.Surjective 
     (H : DeflCupGenuineAt' π hπ p q hp hq hpq) :
     DeflCupGenuineAt π hπ p q hp hq hpq := by
   classical
+  unfold DeflCupGenuineAt' at H
   intro A _ _ C D ψ x y
   -- The pairing-compatibility hypothesis at the coupled evaluation instance.
   have hcompat :

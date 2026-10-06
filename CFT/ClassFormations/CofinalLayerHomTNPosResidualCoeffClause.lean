@@ -136,7 +136,16 @@ theorem cofinalHomSidePosLayerReducedHomTransition_coeffClause_ordinary
   refine groupCohomology.map_congr ?_ ?_ n
   · simp only [MonoidHom.comp_id, MonoidHom.id_comp]
   · rw [homReducedCoeffMap_eq_mor]
-    rfl
+    have hinv : ∀ {X Y : Rep ℤ ((G ⧸ (K.unop : Subgroup G)) ⧸
+        ((K.unop : Subgroup G).map (QuotientGroup.mk' (K.unop : Subgroup G))))} (e : X ≅ Y),
+        e.hom.hom.toLinearMap ∘ₗ e.inv.hom.toLinearMap = LinearMap.id := fun e => by
+      rw [← Representation.IntertwiningMap.comp_toLinearMap, ← Rep.hom_comp, Iso.inv_hom_id,
+        Rep.hom_id, Representation.IntertwiningMap.toLinearMap_id]
+    simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_toLinearMap,
+      Rep.resMap_hom_toLinearMap, Rep.hom_id, Representation.IntertwiningMap.toLinearMap_id,
+      LinearMap.comp_id]
+    rw [← LinearMap.comp_assoc, ← LinearMap.comp_assoc, ← LinearMap.comp_assoc, hinv,
+      LinearMap.id_comp]
 
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] [Module.Free ℤ A] in
 /-- **Tate-level coefficient square** underlying the coefficient clause `-3-2-2`.

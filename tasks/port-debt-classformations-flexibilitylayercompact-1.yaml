@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-flexibilitylayercompact-1
 title: 'Debt reduction: FlexibilityLayerCompact — 6 set_option, 0 erw: carrier-bridge API/@[simp] lemmas at the ShortComplex/Finsupp
   spelling (all 6 already upstream-annotated)'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: CFT.ClassFormations.FlexibilityLayerCompact carries 6 scoped core set_options (all `backward.isDefEq.respectTransparency.types
@@ -96,3 +96,46 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 6, "erw": 0, "change": 10, "respectTransparency": 6, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-04) — COMPLETE.
+  Counts before -> after: set_option core 6 -> 0 (all `respectTransparency.types false`), erw 0 -> 0, change 10 -> 10,
+  maxHeartbeats/maxRecDepth 0 -> 0. No tag, no new def, no new API lemma, no verdict file (no CFT definition was
+  load-bearing); no statement change (sigdiff rule 5 OK); GATE PASS.
+
+  Per-site outcome (all six: marker REMOVED with an honest standard-transparency proof, but each row still fails the
+  `.implicit` re-check on Mathlib-only constants, so per PORT_STANDARD rule 6 this is RELOCATED: the six
+  `...::backward.isDefEq.respectTransparency.types=false::<decl>` annotations were replaced by
+  `CFT.ClassFormations.FlexibilityLayerCompact::upstream::<decl>` with refreshed `needs`):
+  | site | decl | fix |
+  | 594  | flexLayer_continuous_transition_of_lift | `simp only [comp_apply, mkQ_apply]; exact (hdesc z).symm` -> `exact (hdesc z).symm` |
+  | 979  | flexTransitionLift_desc | simp/rw peel of the 4 `mkQ` identities -> `congrArg (f).hom h1 |>.trans h2` chain + one `refine (congrArg (fun x => Hom_U (I x)) e3).trans (restrictedInfTransTateIso_hom_mkQ ..) |>.trans ?_` |
+  | 1468 | flexTermTopology_continuous_restrictedInfTransTateTerm | dropped cosmetic `simp only [Function.comp_apply]` |
+  | 1667 | flexPresentationBridgeAux | `rw [← ModuleCat.comp_apply, hid, id_apply]` -> `exact ConcreteCategory.congr_hom hid z.val`; unused simp arg dropped |
+  | 1775 | flexTransitionLift_negOne_chainsIso₀ | `hτV := rfl` (was `simp [tateComplexScNegOneIso]`); `exact (chainsMap_f_0_comp_chainsIso₀_apply _ _ z.val).trans ..`; `ModuleCat.inv_hom_apply` |
+  | 1896 | flexTransitionLift_desc_neg_one | `rw [← comp_apply, tateNorm_cochains, comp_apply]; rfl` -> `exact ConcreteCategory.congr_hom (tateNorm_cochains _) z.val` |
+  Seamcheck (.lake/seams_after.json, not committed): 56 checked, 23 FAIL, all hidden upstream-only, hidden needs_ours 0
+  (before — not re-measured this session: the six above carried `.types` markers + annotations, hidden needs_ours 0 per
+  port-classformations-l11-1; the 17 other rows' proofs were not touched).
+  The residual `.implicit` failures are in the port-source statements themselves (e.g. `Submodule.Quotient.mk z : ker ⧸ range`
+  at type `flexLayerQuot = ↑moduleCatLeftHomologyData.H`; `z : (sc (-1)).X₂` fed to a map on `(sc' (-2) (-1) 0).X₂`).
+
+  Session 2 (2026-10-04, reviewer round 1): replaced the six stale "Load-bearing (removal re-tested …)" comments
+  by one-liners naming the `::upstream::<decl>` annotation; docstring of `flexTransitionLift_desc` now says the
+  `mkQ` identities are chained with `congrArg`/`Eq.trans`; its long-proof count refreshed (≈123 lines incl.
+  statement, 106 without comments). Lessons bullet 1 qualified (statement-level only; proof-local = §C18 absorber).
+  No Lean proof change.
+
+  Lessons:
+  - Next time a `.types` marker's seamcheck row fails `.implicit` on a statement-level Mathlib carrier mismatch (first
+    mismatch inside the statement, `needs_ours` empty), drop the marker and close the flagged simp/rw steps with
+    API-lemma terms (`ConcreteCategory.congr_hom`, `ModuleCat.inv_hom_apply`, `congrArg … |>.trans`), and report it as
+    RELOCATED with a `::upstream::<decl>` annotation carrying the seamcheck `needs` (PORT_STANDARD rule 6). Where the
+    mismatch is proof-local, the same move is the §C18 absorber pattern (TechDebt Part I §3 rule 13) and is not allowed.
+  - Next time, for `rw [← ModuleCat.comp_apply, h, id_apply]` that fails on object spelling, use
+    `exact ConcreteCategory.congr_hom h x` (or `ModuleCat.inv_hom_apply`/`hom_inv_apply` for iso round trips).
+  - Next time, when a pointwise composite `(f ≫ g).hom x` will not peel because `x` is typed at a different spelling of the
+    domain (`sc.homology` vs `(tateCohomologyFunctor _).obj _`), chain the per-factor identities with
+    `(congrArg f.hom h).trans h'` and let one final `refine (congrArg (fun x => …) e).trans …` unify the composite
+    (statement-level upstream case of bullet 1 only; still RELOCATED, never a reduction).
+  - Measured: this module's `lake env lean` takes ~5 s, a full seamcheck ~8 min (`python3 dashboard/tools/seamcheck.py
+    --repo . --jobs 4 ...`); iterate on markers with `lake env lean <file>` and run seamcheck once at the end.

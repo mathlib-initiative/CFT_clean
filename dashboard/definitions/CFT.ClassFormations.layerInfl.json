@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.layerInfl",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def (CFT/ClassFormations/TateDeltaZeroConcrete.lean)",
+   "outcome": "seam removed from exists_seamPre_eq_coboundary and exists_eq_layerInfl (the latter's `respectTransparency` marker is no longer the only thing letting it typecheck)",
+   "evidence": "seamcheck before/after on CFT.ClassFormations.TateDeltaZeroConcrete (.lake/seams_tdzc.json -> .lake/seams_tdzc2.json): hidden `ours` rows 12 -> 2 (the two left are uncaptured heartbeat-timeout rows whose recorded sets name other definitions); `lake build CFT.ClassFormations.TateDeltaZeroConcrete` green, warning-free."
+  }
+ ],
+ "reason": "Transparent wrapper: the composite `(tateCohomologyIsoGroupCohomology _ 1).hom ≫ colimit.ι (finiteLayerSystem A' 1) (op U) ≫ eqToHom _` of three known maps.",
+ "task": "port-classformations-l47-4",
+ "date": "2026-10-06"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.layerInvariant",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def",
+   "outcome": "seam removed from layerProjZero_tateZeroFromInvariants",
+   "evidence": "seamcheck before/after on CFT.ClassFormations.TateDeltaZeroConcrete (.lake/seams_tdzc.json -> .lake/seams_tdzc2.json): hidden `ours` rows 12 -> 2 (the two left are uncaptured heartbeat-timeout rows whose recorded sets name other definitions); `lake build CFT.ClassFormations.TateDeltaZeroConcrete` green, warning-free."
+  }
+ ],
+ "reason": "Transparent wrapper: the relabel `(invariantsOfInvariantsAddEquiv A'' U).symm m''` (an equivalence applied to its argument).",
+ "task": "port-classformations-l47-4",
+ "date": "2026-10-06"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.seamCocycleFun",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def",
+   "outcome": "seam removed from seamLayerCocycle_add/_smul/_eq_zero_of_isGInvariant/_sub_mem_coboundaries, seamLayerClass_eq_layerConnecting, tateCohomologyFunctor_one_map_seamLayerClass_eq_zero, exists_layer_lift_seamLayerClass_eq_of_layer_coeff_eq_zero",
+   "evidence": "seamcheck before/after on CFT.ClassFormations.TateDeltaZeroConcrete (.lake/seams_tdzc.json -> .lake/seams_tdzc2.json): hidden `ours` rows 12 -> 2 (the two left are uncaptured heartbeat-timeout rows whose recorded sets name other definitions); `lake build CFT.ClassFormations.TateDeltaZeroConcrete` green, warning-free."
+  }
+ ],
+ "reason": "Transparent wrapper: `Quotient.liftOn'` of the known function `g ↦ ⟨seamPre … g, _⟩` (the only content is the rfl lemma `seamCocycleFun_mk`); every consumer evaluates it at `QuotientGroup.mk g`, which `Quotient.liftOn'` reduces once the wrapper is transparent.",
+ "task": "port-classformations-l47-4",
+ "date": "2026-10-06"
+}

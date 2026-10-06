@@ -252,6 +252,9 @@ after reconciling `Rep.res e (ihom(A,C))` with `ihom(res e A, res e C)`
 For an *arbitrary* `φ` the genuine deflation cup-projection LHS varies while the
 RHS is fixed (so the identity would be FALSE); it holds exactly when `φ = φ_of_ψ`. -/
 -- blueprint.tex tn:nakayama-tate (dual form) — φ is the ihom-lift of ψ through R
+-- `@[implicit_reducible]`: a transparent wrapper (a `≪≫` composite of three named isos), so
+-- consumers see through it at instance transparency instead of unfolding a plain `def`.
+@[implicit_reducible]
 noncomputable def genuinePhiOfPsi (π : Γ' →* Γ) (hπ : Function.Surjective π)
     (A : Rep ℤ Γ) (D : Rep ℤ Γ') (C : Rep ℤ Γ)
     (ψ : Rep.res (kerQuotEquiv π hπ).toMonoidHom C ≅ Rep.quotientToInvariants D π.ker) :

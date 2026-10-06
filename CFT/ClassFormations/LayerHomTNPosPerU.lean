@@ -93,12 +93,21 @@ noncomputable def posLayerRedW (hA : IsDiscrete A) (U : (OpenNormalSubgroup G)�
     (by convert (inferInstance : Module.Finite ℤ A) using 2; exact Subsingleton.elim _ _)).choose
 
 omit [Module.Free ℤ A] in
+/-- `posLayerRedW A hA U` lies in the fixed trivializing group `W₀` it is cut out of
+(the right-hand meet factor; API lemma, so consumers need not unfold `posLayerRedW`). -/
+lemma posLayerRedW_le_fixer (hA : IsDiscrete A) (U : (OpenNormalSubgroup G)ᵒᵖ) :
+    (posLayerRedW A hA U : Subgroup G) ≤ ((exists_openNormal_isFixedBy A hA
+      (by convert (inferInstance : Module.Finite ℤ A) using 2; exact Subsingleton.elim _ _)
+      ).choose : Subgroup G) :=
+  inf_le_right
+
+omit [Module.Free ℤ A] in
 /-- `posLayerRedW A hA U` fixes `A`. -/
 lemma posLayerRedW_isFixedBy (hA : IsDiscrete A) (U : (OpenNormalSubgroup G)ᵒᵖ) :
     IsFixedBy A ((posLayerRedW A hA U : Subgroup G)) :=
   (exists_openNormal_isFixedBy A hA
     (by convert (inferInstance : Module.Finite ℤ A) using 2; exact Subsingleton.elim _ _)
-    ).choose_spec.mono inf_le_right
+    ).choose_spec.mono (posLayerRedW_le_fixer A hA U)
 
 omit [Module.Free ℤ A] in
 /-- `posLayerRedW A hA U ≤ U.unop`. -/
@@ -132,6 +141,9 @@ the two reduced-transition maps of `homSidePosLayerPontryaginEquiv` (the A-side
 deflation and the Hom-side inflation) are built: both change reduction world by
 descending along this map.  Pure group theory. -/
 -- blueprint.tex cf:nakayama-tate-profinite (reduction-world quotient map, `i ≥ 2`)
+-- `@[implicit_reducible]`: a transparent wrapper (`QuotientGroup.map` of `MonoidHom.id G`
+-- between two known quotients; the inclusion is a Prop).
+@[implicit_reducible]
 noncomputable def posLayerRedInner (hA : IsDiscrete A)
     {U K : (OpenNormalSubgroup G)ᵒᵖ} (f : U ⟶ K) :
     (G ⧸ (posLayerRedW A hA K : Subgroup G)) →* (G ⧸ (posLayerRedW A hA U : Subgroup G)) :=
@@ -173,6 +185,9 @@ map `(G ⧸ W_K) ⧸ N_K →* (G ⧸ W_U) ⧸ N_U` between the iterated reductio
 quotients (`N_? = ?.unop.map (mk' W_?)`).  Both reduced-transition maps consume
 `posLayerRedQ` as their change-of-group homomorphism.  Pure group theory. -/
 -- blueprint.tex cf:nakayama-tate-profinite (descended reduced-world hom, `i ≥ 2`)
+-- `@[implicit_reducible]`: a transparent wrapper (`QuotientGroup.map` of `posLayerRedInner`
+-- between two known iterated quotients; the normality instances and inclusion are Props).
+@[implicit_reducible]
 noncomputable def posLayerRedQ (hA : IsDiscrete A)
     {U K : (OpenNormalSubgroup G)ᵒᵖ} (f : U ⟶ K) :
     letI : ((K.unop : Subgroup G).map

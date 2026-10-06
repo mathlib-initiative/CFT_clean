@@ -60,6 +60,10 @@ variable {Γ' Γ : Type} [Group Γ'] [Group Γ] [Finite Γ'] [Finite Γ]
   [DecidableEq Γ'] [DecidableEq Γ]
 
 omit [Finite Γ'] [Finite Γ] [DecidableEq Γ'] [DecidableEq Γ] in
+-- Declared seam: the two descents agree by `rfl` on underlying vectors, through the
+-- constructions `genuineResIhomFixedIso` / `homFixedRepIsoOfSubgroup` / `resFixedTrivIso`
+-- (see `dashboard/annotations.json`).
+set_option backward.isDefEq.respectTransparency false in
 /-- **Reconciliation of the two genuine coefficient descents.**  The bifunctor
 assembly `genuineCoeffDescent` (`GenuineCoeffDescent.lean`) and the `φ_of_ψ`
 interface `genuinePhiOfPsi` (`FiniteNakayamaTatePontryaginNatDeflGenuineRecon.lean`)

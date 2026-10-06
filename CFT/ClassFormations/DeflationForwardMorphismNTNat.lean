@@ -265,22 +265,11 @@ theorem nakayamaTatePontryaginEquiv_deflMor_naturality (π : Γ' →* Γ)
   set g : ↥(tateCohomology A (2 - i)) →+
       ↥(tateCohomology (Rep.res π A) (2 - i)) :=
     (finiteHeartAInflation π A i hi).hom.toAddMonoidHom with hg
-  rw [show nakayamaTatePontryaginEquiv C c hC hγ A i
-        (finiteHeartHomDeflationMul C π hπ A i hi x)
-      = characterModulePontryaginDualEquiv _
-          (Multiplicative.ofAdd
-            ((nakayamaTateDualIso C c hC hγ A i).toLinearEquiv.toAddEquiv
-              (Multiplicative.toAdd (finiteHeartHomDeflationMul C π hπ A i hi x)))) from rfl,
-    show nakayamaTatePontryaginEquiv D cD hD hδ (Rep.res π A) i
-        (Multiplicative.ofAdd
-          ((classModuleTateHomMapMor φ (Rep.res π A) i).hom (Multiplicative.toAdd x)))
-      = characterModulePontryaginDualEquiv _
-          (Multiplicative.ofAdd
-            ((nakayamaTateDualIso D cD hD hδ (Rep.res π A) i).toLinearEquiv.toAddEquiv
-              ((classModuleTateHomMapMor φ (Rep.res π A) i).hom
-                (Multiplicative.toAdd x)))) from rfl]
-  rw [show finiteHeartAInflationCMH π A i hi = multiplicativeCtsHom g by
-    apply ContinuousMonoidHom.ext; intro _; rfl]
+  rw [nakayamaTatePontryaginEquiv_apply_eq_characterModule,
+    nakayamaTatePontryaginEquiv_apply_eq_characterModule, toAdd_ofAdd]
+  rw [show finiteHeartAInflationCMH π A i hi = multiplicativeCtsHom g from
+    ContinuousMonoidHom.ext fun _ => by
+      rw [finiteHeartAInflationCMH, ProfiniteCohomology.layerHomToMulCont_apply]; rfl]
   rw [← characterModulePontryaginDualEquiv_naturality g
     ((nakayamaTateDualIso D cD hD hδ (Rep.res π A) i).toLinearEquiv.toAddEquiv
       ((classModuleTateHomMapMor φ (Rep.res π A) i).hom (Multiplicative.toAdd x)))]

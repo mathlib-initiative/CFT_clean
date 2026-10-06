@@ -78,6 +78,9 @@ task `class-formations-8-1-1-1-2-1-3-1-2-2-1-1-3-3-5-2-1-1`.  Built as
 trivially. -/
 -- blueprint.tex cf:nakayama-tate-profinite (dual form) + foundations:inf-res (Prop. 1.29)
 -- + cf:inv-map (ii) — genuine coefficient descent φ (honest, through D's ker π-invariants)
+-- `@[implicit_reducible]`: a transparent wrapper (a `≪≫` composite of `resIhomIso`,
+-- `ihomCongr` and a `genuineHomFixedRepIso.symm`; the triviality witness is a Prop).
+@[implicit_reducible]
 noncomputable def genuineCoeffDescent (π : Γ' →* Γ) (hπ : Function.Surjective π)
     (A C : Rep ℤ Γ) (D : Rep ℤ Γ')
     (hcoll : Rep.res (kerQuotEquiv π hπ).toMonoidHom C ≅ Rep.quotientToInvariants D π.ker) :

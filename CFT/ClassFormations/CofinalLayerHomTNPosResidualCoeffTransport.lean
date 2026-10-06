@@ -77,6 +77,9 @@ apply `eB` in the second slot and `eA.op` (contravariantly) in the first slot.
 On underlying modules it is conjugation `φ ↦ eB.hom ∘ₗ φ ∘ₗ eA.inv`
 (`ihomCongr_hom_apply`). -/
 -- blueprint.tex tn:nakayama-tate (Hom form) — internal-hom congruence for coefficient transport
+-- `@[implicit_reducible]`: a transparent wrapper (a `≪≫` composite of two `mapIso`s of
+-- `MonoidalClosed.internalHom`).
+@[implicit_reducible]
 noncomputable def ihomCongr {k : Type} [CommRing k] {H : Type} [Group H]
     {A₁ A₂ B₁ B₂ : Rep k H} (eA : A₁ ≅ A₂) (eB : B₁ ≅ B₂) :
     (Rep.ihom A₁).obj B₁ ≅ (Rep.ihom A₂).obj B₂ :=

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.finiteLayerCupCochainNegOne",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition in CFT/Duality/FiniteLayerCupNegOne.lean (its defining module, ported in this task)",
+   "outcome": "module builds green; no CFT.Duality definition of this module remains in any seamcheck load-bearing set (hidden ours in CFT.Duality.FiniteLayerCupNegOne 5 -> 0 together with the sibling tags; the two remaining uncaptured rows pass the gate's ours-blocked .default check)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . CFT.Duality.FiniteLayerCupNegOne: .lake/seams.json (before tags) vs .lake/seams3.json (after); gate-settings run .lake/port-seams-mine.json + scripts/port_gate_check.py seams: hidden ours 0"
+  }
+ ],
+ "reason": "Transparent wrapper: the subtype pair `⟨finiteLayerCupCochainNegOneRaw …, finiteLayerCupCochainNegOne_mem_cocycles …⟩`, no new data.",
+ "task": "port-duality-l50-3",
+ "date": "2026-10-06"
+}

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l51-2
 title: "Port 2 Duality module(s), import level 51, slab 18: FiniteLayerCupCochainZero, TateLESDeltaRungOne"
-status: open
+status: complete
 priority: high
 depends_on: [port-duality-l09-1, port-duality-l50-3, port-profinitecup-l46-1, port-profinitecup-l50-1]
 summary: "Port 2 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
@@ -56,3 +56,27 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+  Completed 2026-10-06 (worktree_000504). Both modules ported, full build green, `bash scripts/port-gate.sh` GATE PASS.
+  - FiniteLayerCupCochainZero: retired `fixedRep X U` -> `Rep.quotientToInvariants X U` (map row, §C4). Tagged
+    `@[implicit_reducible]` on the three i = 0 twins of the NegOne wrappers already tagged by port-duality-l50-3:
+    `zeroTateCoord`, `finiteLayerCupCochainZeroRaw`, `finiteLayerCupCochainMapZero` (verdict files under
+    dashboard/definitions/); hidden ours 3 -> 0. The `erw [map_add]; rw [Submodule.coe_add]` of `zeroTateCoord_add`
+    became `exact congrArg Subtype.val (map_add (deflZeroCyclesEquivIso A C V).hom.hom z z')` (no erw). Remaining
+    hidden rows are Mathlib-only (`moduleCatLeftHomologyData`, `AddMonoidHom.mk'`), unannotated.
+  - TateLESDeltaRungOne: no retired names. The two main theorems are uncaptured rows whose recorded superset names
+    `tateProfinite` (api-lemma verdict exists); the ours-blocked `.default` check passes on both, so no marker.
+    Three-questions comments on both (45 / 62 lines): length is degree-recast bookkeeping, helpers already extracted.
+  - Warnings: 17 `letI` -> `let` (by build-log line:col), `omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in`
+    on six theorems, one unused simp arg, long lines rewrapped.
+  Lessons:
+  - Next time, when a sibling module's wrappers were already tagged (here FiniteLayerCupNegOne by port-duality-l50-3),
+    tag the twin definitions of the new module straight away and cite the sibling verdicts: it cleared every `ours`
+    row in one seamcheck round.
+  - Watch for duplicate lines when fixing an unused-simp-arg warning by text replace: the same `simp only [...] at hh`
+    line occurred twice in TateLESDeltaRungOne and only one copy had the unused argument; edit by line number.
+  - An uncaptured seamcheck row naming an `ours` constant is not a seam by itself: run seamcheck with
+    `--cache none --uncaptured-ours-check-units 1000000` (the gate's setting) to see the ours-blocked verdict before
+    adding a marker.
+  - `rw [map_add]` on `ModuleCat.Hom.hom e (z + z')` fails (instance spelling of the carrier) where
+    `congrArg Subtype.val (map_add e.hom.hom z z')` typechecks; `LinearMap.map_add` dot notation hits the
+    `toIntModule` vs `isModule` mismatch (BUMP.md §A.1), the generic `map_add` does not.

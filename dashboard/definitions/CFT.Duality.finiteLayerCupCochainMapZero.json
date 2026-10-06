@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.finiteLayerCupCochainMapZero",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition in CFT/Duality/FiniteLayerCupCochainZero.lean (its defining module, ported in this task)",
+   "outcome": "module builds green with no warnings; no CFT.* definition remains in any load-bearing set of the module (hidden ours 3 -> 0 together with the sibling tags)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.Duality.FiniteLayerCupCochainZero: before the tags (.lake/seams.json) needs_ours = [finiteLayerCupCochainMapZero] (finiteLayerCupCochainMapZero_continuous), [zeroTateCoord] (zeroTateCoord_add), [finiteLayerCupCochainZeroRaw] (finiteLayerCupCochainZero_mem_cocycles); after: needs_ours = [] on every row (remaining rows Mathlib-only: moduleCatLeftHomologyData, AddMonoidHom.mk', ...)"
+  }
+ ],
+ "reason": "Transparent wrapper: `AddMonoidHom.mk'` of the subtype pair `⟨finiteLayerCupCochainZeroRaw …, finiteLayerCupCochainZero_mem_cocycles …⟩`, no new data (i = 0 twin of the tagged CFT.Duality.finiteLayerCupCochainNegOne).",
+ "task": "port-duality-l51-2",
+ "date": "2026-10-06"
+}

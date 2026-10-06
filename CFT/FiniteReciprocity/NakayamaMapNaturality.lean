@@ -202,7 +202,6 @@ section Factor2
 
 variable (C : Rep ℤ G) (c : cocycles₂ C)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Factor-2 naturality square** (`prop:finrec-naturality`, middle factor;
 `finrec-4-4-2`).  The Tate–Nakayama specialisation `tnZeroDual`
 (`Ĥ⁰(-, Hom(ℤ,C)) ≅ (Ĥ²(-,ℤ))ᵛ`) intertwines the source-side Tate restriction
@@ -264,7 +263,8 @@ theorem tnZeroDual_naturality_res_corDual (hC : IsClassModule C)
                     tateCohomology (Rep.res H.subtype C) 2 from by norm_num)).hom
                   ((nakayamaPairing (Rep.res H.subtype C) (Zrep (G := ↥H)) 0).hom
                     ((tateRes ((Rep.ihom (Zrep (G := G))).obj C) H 0).hom α ⊗ₜ[ℤ] y))))) :=
-    rfl
+    tnZeroDual_hom_apply (Rep.res H.subtype C) (resClassCocycle C c H)
+      (isClassModuleRes C hC H) (isFundamentalClassRes C c hC hγ H) _ y
   -- RHS character value at `y`, via `tnZeroDual_hom_apply` for the `G`-side.
   have hR :
       (((tnZeroDual C c hC hγ).hom ≫
@@ -278,7 +278,7 @@ theorem tnZeroDual_naturality_res_corDual (hC : IsClassModule C)
                     tateCohomology C 2 from by norm_num)).hom
                   ((nakayamaPairing C (Zrep (G := G)) 0).hom
                     (α ⊗ₜ[ℤ] (tateCor (Zrep (G := G)) H 2).hom y))))) :=
-    rfl
+    tnZeroDual_hom_apply C c hC hγ α ((tateCor (Zrep (G := G)) H 2).hom y)
   -- Remaining bridge (`finrec-4-4-2-2-1`): the character values computed by `hL`
   -- (`H`-side, via `nakayamaPairing (res C) (Zrep ↥H)` and `invTop` over `↥H`) and by
   -- `hR` (`G`-side, via `nakayamaPairing C (Zrep G)` and `invTop` over `G`, precomposed
@@ -418,8 +418,10 @@ the Nakayama maps attached to `γ` and `γ_H = res^G_H γ`.  Stated at `i = 0, A
 --   occurrence of the pattern" (the middle objects are `ModuleCat.of ℤ (CharacterModule _)` vs
 --   `corDualTate`'s codomain); restating `corDualTate` between `ModuleCat` objects is a statement
 --   change in `Naturality.lean`, out of scope for a port.
--- * Strategy suboptimal or circular?  Not circular.  The marker stays for `invTop`/`tnZeroDual`
---   (open task port-finitereciprocity-l48-1-1); see the annotation.
+-- * Strategy suboptimal or circular?  Not circular.  The marker stays: the row is not captured
+--   (`.default` recording hits the heartbeat limit); `invTop`/`tnZeroDual` appear only in its
+--   unminimised superset and both have `api-lemma` verdicts (dashboard/definitions/); see the
+--   annotation.
 theorem naturality_ver_square (hC : IsClassModule C)
     (hγ : IsFundamentalClass C (tateClassOfCocycle C c)) (H : Subgroup G) :
     letI : Fintype ↥H := Fintype.ofFinite _

@@ -237,6 +237,15 @@
   "task": "port-debt-foundations-changecompat-1",
   "date": "2026-10-05"
  },
+ "CFT.Foundations.CompleteResolutionTateBridgeZero::upstream::tateZeroπ_comp_homologyMap_tateComplexStandardHomIso": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-foundations-completeresolutiontatebridgezero-1): the scoped `respectTransparency false` flag and all five `erw` fell; the proof now uses the packaged helper `HomologicalComplex.homologyMapIso_inv_homologyIsoSc'_inv_homologyMap (-1) 0 1` (as `tateCohomologyZeroIso_inv_comp_homologyMap` does), with no `change`/`show`/`erw`. seamcheck still fails the `.implicit` re-check on the Mathlib-only constant `moduleCatLeftHomologyData`: the four-factor presentation `homologyIsoSc' ≪≫ homologyMapIso _ ≪≫ moduleCatHomologyIso ≪≫ (Submodule.Quotient.equiv …).symm.toModuleIso` (the body of the tagged `tateCohomologyZeroIso`/`standardHomZeroIso`) composes `S.moduleCatHomologyIso : S.homology ≅ S.moduleCatLeftHomologyData.H` with an iso out of `ModuleCat.of k (ker g ⧸ range moduleCatToCycles)`, which agree only by unfolding Mathlib's plain `def moduleCatLeftHomologyData` (same seam as `tateCohomologyZeroIso` in `CFT.ProfiniteCohomology.TateCohomologyZero`, which carries the flag). The goal itself is typed at Mathlib's plain `tateCohomologyFunctor` (no `obj` simps lemma), so `rw`/`simp` cannot act on its left side in place; the proof states the left side at `(tateComplex B).homology 0` and closes with `exact`. Upstream: make `moduleCatLeftHomologyData` reducible (or state `moduleCatHomologyIso` at the literal quotient), give `tateCohomologyFunctor` `@[simps]`; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-completeresolutiontatebridgezero-1",
+  "date": "2026-10-06"
+ },
  "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::cokernelMapIso_tateSC0_naturality": {
   "cause": "upstream",
   "needs": [
@@ -2476,28 +2485,6 @@
    "difficulty": "S",
    "test_now": false,
    "depends_on": [],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.CompleteResolutionTateBridgeZero::backward.isDefEq.respectTransparency=false::standardHomZeroIso": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `standardHomZeroIso` needs it. standardHomScZeroIso and tateZeroπ_comp_homologyMap_tateComplexStandardHomIso identify the degree -1/0/1 slice of completeStandardHomComplex (a reshape over (down Z).symm = up Z) with the Tate-side normShortComplexZero through tateComplexStandardHomIso; the hnat/hkey steps close with erw [reassoc_of% hnat] across instance-path defeq that strict transparency rejects after the bump. No MonoidAlgebra involvement — pure shape/instance-path drift, blanket-swept flag.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test plain removal (blast 33 — high value). If the two erw sites in tateZeroπ_comp_homologyMap_tateComplexStandardHomIso fail, replace them with term-mode reassociation (Category.assoc/congrArg composition) exactly as the sibling NegOne file already does, then delete the flag.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.CompleteResolutionTateBridge"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.CompleteResolutionTateBridgeZero::backward.isDefEq.respectTransparency=false::tateZeroπ_comp_homologyMap_tateComplexStandardHomIso": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateZeroπ_comp_homologyMap_tateComplexStandardHomIso` needs it. standardHomScZeroIso and tateZeroπ_comp_homologyMap_tateComplexStandardHomIso identify the degree -1/0/1 slice of completeStandardHomComplex (a reshape over (down Z).symm = up Z) with the Tate-side normShortComplexZero through tateComplexStandardHomIso; the hnat/hkey steps close with erw [reassoc_of% hnat] across instance-path defeq that strict transparency rejects after the bump. No MonoidAlgebra involvement — pure shape/instance-path drift, blanket-swept flag.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test plain removal (blast 33 — high value). If the two erw sites in tateZeroπ_comp_homologyMap_tateComplexStandardHomIso fail, replace them with term-mode reassociation (Category.assoc/congrArg composition) exactly as the sibling NegOne file already does, then delete the flag.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.CompleteResolutionTateBridge"
-   ],
    "note": "derived-from-file-level"
   },
   "CFT.Foundations.CompleteStandardBarComparison::backward.isDefEq.respectTransparency=false::completeStandardBarIso_hom_f_zero_comp_augmentation": {

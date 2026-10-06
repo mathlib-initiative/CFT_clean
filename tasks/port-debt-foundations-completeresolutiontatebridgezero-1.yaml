@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-completeresolutiontatebridgezero-1
 title: 'Debt reduction: CFT.Foundations.CompleteResolutionTateBridgeZero — 2 set_option, 5 erw: adopt the proven homologyIsoSc''
   helper + tag the ShortComplex wrapper'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The module is already landed/green on port/cft (code is done); this is pure debt reduction, no porting. It has 2
@@ -92,3 +92,32 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 5, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  2026-10-06 (worker, session 1) — DONE. Counts before → after: set_option core 2 → 0, erw 5 → 0,
+  change 0 → 0, respectTransparency 2 → 0. Gate: GATE PASS (hidden ours 0, declared ours 0); sigdiff
+  vs port/cft rule 5 OK; full lake build green (4855 jobs).
+
+  Per-site outcome:
+  | site | outcome |
+  |---|---|
+  | flag @121 `standardHomZeroIso` | REMOVED: tagged `standardHomScZeroIso` (and the def builds flag-free) |
+  | flag @171 compat theorem | REMOVED; residual `.implicit` failure is Mathlib-only (`moduleCatLeftHomologyData`) → RELOCATED to `CFT.Foundations.CompleteResolutionTateBridgeZero::upstream::tateZeroπ_comp_homologyMap_tateComplexStandardHomIso` |
+  | erw @230 ×3, @238 ×2 | REMOVED: proof restructured onto `HomologicalComplex.homologyMapIso_inv_homologyIsoSc'_inv_homologyMap (-1) 0 1` (needs the new import `CFT.ForMathlib.Algebra.Homology.ShortComplex.HomologicalComplex`) |
+
+  Tags (post hoc `attribute [implicit_reducible]`, headers byte-identical; verdict files written under
+  dashboard/definitions/): `standardHomScZeroIso` (≪≫ of a functor image and a known iso),
+  `standardHomZeroIso` (≪≫ of four presentation isos, mirror of tagged `tateCohomologyZeroIso`),
+  `standardHomZeroπ` (`mkQ ≫ iso.inv`, mirror of tagged `tateZeroπ`). The last two also removed the
+  baseline hidden seam `standardHomZeroπ_comp_standardHomZeroIso_hom`; `standardHomZeroπ_surjective`
+  still fails `.implicit` on `Function.Bijective` only (Mathlib convention, baseline, left).
+  The two placeholder `transparency-drift` occurrence annotations were deleted.
+
+  Lessons:
+  - Next time, check the "flag-free mirror" claim before planning: `tateCohomologyZeroIso` itself still
+    carries a respectTransparency flag (Mathlib `moduleCatLeftHomologyData` seam), so the mirror theorem
+    can only become flag-free, not seam-free — expect a RELOCATED upstream annotation, not a reduction.
+  - Next time a goal is typed at Mathlib's plain `tateCohomologyFunctor` (`tateZeroπ … ≫ (homologyFunctor 0).map f`),
+    don't `rw`/`simp` its left side (fails: "target expression is not type-correct under implicit"):
+    state a `have key` with the left side spelled at `(tateComplex B).homology 0`, rewrite there, close with `exact key`.
+  - Next time, `dashboard/annotations.json` occurrence entries live under the top-level `occurrences` dict while
+    `<Module>::upstream::<decl>` entries are top-level keys; json round-trips byte-identically with `indent=1, ensure_ascii=False`.

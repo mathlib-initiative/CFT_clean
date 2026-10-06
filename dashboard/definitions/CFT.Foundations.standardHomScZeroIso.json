@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.standardHomScZeroIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] standardHomScZeroIso` at the definition site (CFT/Foundations/CompleteResolutionTateBridgeZero.lean), applied post hoc so the declaration header stays byte-identical to `port-source`",
+   "outcome": "accepted; the seams that needed it are gone",
+   "evidence": "lake build CFT.Foundations.CompleteResolutionTateBridgeZero and the full lake build green; python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.CompleteResolutionTateBridgeZero: the scoped `respectTransparency false` flag on `standardHomZeroIso` (whose `homologyMapIso (standardHomScZeroIso B)` junction it served) was deleted and the module builds"
+  }
+ ],
+ "reason": "Transparent wrapper: ((HomologicalComplex.shortComplexFunctor' (ModuleCat k) (ComplexShape.up ℤ) (-1) 0 1).mapIso (tateComplexStandardHomIso B)).symm ≪≫ tateComplexScZeroIso B — a `≪≫` of a functor image of a known chain iso and a known short-complex iso; exact mirror of the tagged `tateComplexScZeroIso`'s consumers' shape.",
+ "task": "port-debt-foundations-completeresolutiontatebridgezero-1",
+ "date": "2026-10-06"
+}

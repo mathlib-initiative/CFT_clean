@@ -72,6 +72,7 @@ lemma recDomain_fwd_mem (h : U ≤ K)
     simp only [Rep.quotientToInvariants, QuotientGroup.mk'_apply,
       Representation.ofQuotient_coe_apply, Representation.subrepresentation_apply,
       LinearMap.coe_restrict_apply] at hy ⊢
+    rw [layerQuotientInvariantsLinearEquiv_coe]
     exact hy
 
 /-- Backward membership for the transport on invariants: if `z ∈ (A^K)^{G/K}` then
@@ -93,6 +94,7 @@ lemma recDomain_bwd_mem (h : U ≤ K)
       have hz := congrArg (fun w => (w.1 : A)) (z.2 (QuotientGroup.mk g))
       simp only [Rep.quotientToInvariants, Representation.ofQuotient_coe_apply,
         Representation.subrepresentation_apply, LinearMap.coe_restrict_apply] at hz ⊢
+      rw [layerQuotientInvariantsLinearEquiv_symm_coe]
       exact hz
 
 /-- **The degree-`0` transport on invariants** `((A^U)^Δ)^{Γ/Δ} ≃ₗ (A^K)^{G/K}`,
@@ -251,7 +253,7 @@ theorem cohH0FixedIsoInvariants_recDomain (h : U.toSubgroup ≤ K.toSubgroup)
     rw [hinv]; rfl
   rw [recDomainTransport_hom_coe, cohH0FixedIsoInvariants_inv_H0Iso_coe, hchain]
   simp only [reciprocityDelta]
-  erw [ModuleCat.hom_inv_apply]
+  rw [ModuleCat.hom_inv_apply]
   -- Remaining `A`-vector: `(invariantsQuotientIso.inv u).1.1.1 = u.1.1`, then the
   -- `U`-identification.
   exact cohH0FixedIsoInvariants_inv_H0Iso_coe A (U := U.toSubgroup) x

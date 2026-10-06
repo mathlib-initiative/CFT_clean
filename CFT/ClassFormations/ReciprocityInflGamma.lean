@@ -113,6 +113,18 @@ noncomputable def reciprocityCocycleLayer (fm : FormationModule A)
     (fundamentalCocycleLayer fm K.toOpenSubgroup)
 
 omit [TotallyDisconnectedSpace G] in
+/-- Unfolding equation of `reciprocityCocycleLayer`: the image of the layer fundamental cocycle of
+`K` under `mapCocycles₂` along `e` and the layer-rep iso (the API consumers rewrite with instead
+of unfolding the definition). -/
+theorem reciprocityCocycleLayer_eq (fm : FormationModule A)
+    (U K : OpenNormalSubgroup G) (hUK : U ⟶ K) :
+    reciprocityCocycleLayer fm U K hUK
+      = (groupCohomology.mapCocycles₂ (reciprocityQuotientEquiv U K hUK).toMonoidHom
+          (layerQuotientInvariantsIso A (reciprocity_le_toSubgroup U K hUK)).inv).hom
+        (fundamentalCocycleLayer fm K.toOpenSubgroup) :=
+  rfl
+
+omit [TotallyDisconnectedSpace G] in
 /-- **Deliverable 2, class module.**  `B^Δ = (Rep.quotientToInvariants A U).quotientToInvariants Δ`
 is a class module for `Γ ⧸ Δ`: transport `fixedRep_isClassModule` for `K`
 (`Rep.quotientToInvariants A K` is a class module for `G ⧸ K`) across the group iso
@@ -186,7 +198,7 @@ theorem reciprocityLayerCohMap_section (U K : OpenNormalSubgroup G) (hUK : U ⟶
   apply DFunLike.coe_injective
   funext x
   simp only [reciprocityLayerCoeffHomInv]
-  erw [Rep.hom_comp]
+  rw [Rep.hom_comp]
   simp only [Representation.IntertwiningMap.comp_toLinearMap, LinearMap.comp_apply,
     Representation.IntertwiningMap.coe_toLinearMap]
   have hP : Rep.res ((reciprocityQuotientEquiv U K hUK).toMonoidHom.comp
@@ -257,6 +269,7 @@ theorem reciprocityLayer_isFundamental (fm : FormationModule A)
       (layerQuotientInvariantsIso A (reciprocity_le_toSubgroup U K hUK)).inv
       (fundamentalCocycleLayer fm K.toOpenSubgroup)
     rw [fundamentalCocycleLayer_H2π fm K.toOpenSubgroup] at hcomp
+    rw [reciprocityCocycleLayer_eq]
     exact hcomp.symm
   have hsurjE := reciprocityLayerCohMap_surjective (A := A) U K hUK
   have hgenc' : AddSubgroup.zmultiples
@@ -314,6 +327,7 @@ theorem reciprocityLayer_tateInf2_eq_inflation (fm : FormationModule A)
     have hcomp := groupCohomology.H2π_comp_map_apply e.toMonoidHom φ.inv
       (fundamentalCocycleLayer fm K.toOpenSubgroup)
     rw [fundamentalCocycleLayer_H2π fm K.toOpenSubgroup] at hcomp
+    rw [reciprocityCocycleLayer_eq]
     exact hcomp.symm
   -- (2) The composite `map e φ.inv ≫ inf` equals the profinite finite-layer `inflationMap`.
   have hcompose :
@@ -336,12 +350,13 @@ theorem reciprocityLayer_tateInf2_eq_inflation (fm : FormationModule A)
     refine groupCohomology.map_congr (reciprocityQuotientEquiv_comp_mk' U K hUK) ?_ 2
     apply DFunLike.coe_injective
     funext x
-    erw [Rep.hom_comp]
+    rw [Rep.hom_comp]
     simp only [Representation.IntertwiningMap.comp_toLinearMap, LinearMap.comp_apply,
       Representation.IntertwiningMap.coe_toLinearMap]
     apply Subtype.ext
     refine Eq.trans (congrArg (fun z : (Rep.quotientToInvariants A U.toSubgroup) => (z : A))
       (hval (φ.inv.hom x))) ?_
+    rw [hφdef, layerQuotientInvariantsIso_inv_hom_coe]
     rfl
   have hcs := congrArg (fun m => m.hom gammaK) hcompose
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hcs

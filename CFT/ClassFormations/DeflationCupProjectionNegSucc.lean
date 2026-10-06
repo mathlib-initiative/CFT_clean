@@ -376,7 +376,7 @@ theorem Psi_pull (π : Γ' →* Γ) (D : Rep ℤ Γ) (n : ℕ) (y : (Fin n → �
     CFT.Cup.Psi (Rep.res π D) n (CFT.Cup.pull π (𝟙 (Rep.res π D)) n y)
       = CFT.Cup.pull π (𝟙 (Rep.res π D)) (n + 1) (CFT.Cup.Psi D n y) := by
   funext h
-  simp only [CFT.Cup.Psi, CFT.Cup.pull, Rep.hom_id,
+  simp only [CFT.Cup.Psi, CFT.Cup.pull_apply, Rep.hom_id,
     Representation.IntertwiningMap.toLinearMap_id, LinearMap.id_coe, id_eq,
     LinearMap.coe_mk, AddHom.coe_mk]
   have harg : (fun i : Fin n => π ((h i.castSucc)⁻¹ * h i.succ))
@@ -404,7 +404,7 @@ theorem Phi_pull (π : Γ' →* Γ) (D : Rep ℤ Γ) (q : ℕ)
     | succ j ih => rw [Fin.partialProd_succ, Fin.partialProd_succ, map_mul, ih]
   have hpp' : (Fin.partialProd fun i => π (g i)) = fun i => π (Fin.partialProd g i) := by
     funext j; exact hpp j
-  simp only [CFT.Cup.Phi, CFT.Cup.pull, Rep.hom_id,
+  simp only [CFT.Cup.Phi, CFT.Cup.pull_apply, Rep.hom_id,
     Representation.IntertwiningMap.toLinearMap_id, LinearMap.id_coe, id_eq,
     LinearMap.coe_mk, AddHom.coe_mk, hpp']
 

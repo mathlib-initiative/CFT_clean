@@ -1,0 +1,123 @@
+schema_version: '1'
+id: port-debt-foundations-shapiro-1
+title: 'Debt reduction: CFT.Foundations.Shapiro — 5 set_option, 2 erw: δSquares-style local implicit_reducible on Mathlib
+  defs + restate shEval1/erw, upstream-annotate residue'
+status: open
+priority: default
+depends_on: []
+summary: 'CFT/Foundations/Shapiro.lean (abs: /home/edison/workspace/CFT_clean/CFT/Foundations/Shapiro.lean on ref port/cft)
+  carries 5 scoped `backward.isDefEq.respectTransparency false` flags and 2 `erw` sites, all load-bearing after the C6/C19
+  sweeps, and the module has ZERO annotations today. The CFT wrappers these touch (shPhi, shEval1, shRes, shCounitNatTrans,
+  corNormRaw tagged; corNorm, coindResTrace api-lemma) are already handled, so every flag residue is a Mathlib boundary —
+  the shPhi/shEval1 tag landing (port-profinitecohomology-l01-7-1-1) already made sh_zero and shPhi_naturality CFT-free and
+  deleted their old `ours` annotations, leaving unannotated upstream flags. The module''s own δSquares section (lines 214-307)
+  is the proven honest pattern: flag-free δ-square theorems using `attribute [local implicit_reducible] groupCohomology groupCohomology.cochainsFunctor
+  Rep.barResolution`. Plan: reuse that attribute to drop the flags where it clears the seamcheck row, restate shEval1 via
+  `LinearMap.codRestrict` (§13) and the two local `have`s (hcoev/hsymm) at the goal''s coercion spelling for plain `rw`, and
+  `upstream`-annotate any Mathlib residue that cannot be opened. Exit: counts strictly lower OR every remaining site annotated;
+  hidden ours 0; GATE PASS; change count ≤ 7; sigdiff rule 5 OK.'
+description: |
+  # Debt reduction — CFT/Foundations/Shapiro.lean
+
+  **Module:** `CFT.Foundations.Shapiro` (file `CFT/Foundations/Shapiro.lean`, abs `/home/edison/workspace/CFT_clean/CFT/Foundations/Shapiro.lean`), on ref `port/cft`. Read sources ONLY through git: `git -C /home/edison/workspace/CFT_clean show port/cft:<path>`. Never read or edit from the working tree except the one file you build.
+
+  **Task id:** `port-debt-foundations-shapiro-1`. One module, disjoint file — do not touch any other module.
+
+  **Counts before (grep on port/cft, re-verified):** 5 scoped core `set_option` (all `backward.isDefEq.respectTransparency false`; **0** maxHeartbeats/maxRecDepth; 0 `linter.*`), 2 `erw` sites, 7 `change` tactics, 1647 lines. (A stale 2026-era critic note in annotations.json mentions `maxHeartbeats=400000` at 1134/1186/1327 — those do NOT exist in the current module; `git show port/cft:CFT/Foundations/Shapiro.lean | grep -nE 'maxHeartbeats|maxRecDepth'` returns nothing.) Re-measure yourself: `git show port/cft:CFT/Foundations/Shapiro.lean | grep -cE 'set_option (backward|maxHeartbeats|maxRecDepth)'`, `... | grep -cE '\berw \['`, `... | grep -cE '^[[:space:]]*change '`.
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle agents reduce `set_option`/`erw` debt on landed modules, and reduction is NOT hiding the debt — a site is reduced only when the line is gone AND the proof is honest at standard transparency.
+
+  **The no-hiding test (a site is NOT reduced if any of these is how it went away):**
+  - The flag became a `change`/`show`-only bridge, or the `change` soft-debt count rose above 7.
+  - An `erw` became a flag, or a flag became an `erw`, or an `erw` became `rw (transparency := .implicit)`.
+  - A transparency marker was moved onto / left on one of our own `def`s (def-level markers are §P3 debt).
+  - A `simp`/`unfold` of one of OUR defs now shows up as a hidden `ours` seam, or a file-level option / `sorry` appeared.
+  - Any statement or hypothesis changed: `python3 scripts/port_gate_check.py sigdiff port/cft` on the module must print `rule 5 OK`.
+
+  ## Ledger state — READ THIS, the module is NOT a blank slate
+
+  This module currently has **five annotations** in `dashboard/annotations.json` on `port/cft`, one per flag declaration, keyed exactly:
+
+  ```
+  CFT.Foundations.Shapiro::backward.isDefEq.respectTransparency=false::shPhi_naturality
+  CFT.Foundations.Shapiro::backward.isDefEq.respectTransparency=false::sh_comm_δ
+  CFT.Foundations.Shapiro::backward.isDefEq.respectTransparency=false::shEval1
+  CFT.Foundations.Shapiro::backward.isDefEq.respectTransparency=false::sh_zero
+  CFT.Foundations.Shapiro::backward.isDefEq.respectTransparency=false::cor_comp_sh_eq_zero
+  ```
+
+  Each is a **bump-tracking `derived-from-file-level` entry**, NOT a seam annotation: `cause: monoidalgebra-refactor`, `note: derived-from-file-level`, `test_now: false`, `depends_on: [CFT.Foundations.Tate, CFT.Foundations.Induced]`. There are **no** `upstream`/`construction`/`ours` **seam** annotations for this module and **no** `erw`-keyed annotations. The *seam* `ours` annotations for `sh_zero`/`shPhi_naturality` were deleted on 2026-09-30 (per `dashboard/definitions/CFT.Foundations.shPhi.json` / `shEval1.json`, rule 6, when the tags made those rows CFT-free), but the file-level scanner subsequently regenerated the `derived-from-file-level` entries now present. So the ledger gap to close is: these five entries are not in the §F40 taxonomy (`upstream`/`construction`), and their keys already exist — you RECONCILE them, you do not add fresh keys onto an empty slate.
+
+  **Reconcile rule (JSON keys must be unique — never add a duplicate key):**
+  - **Flag/erw REMOVED** → DELETE its existing `CFT.Foundations.Shapiro::…::<decl>` key. Precedent: `dashboard/definitions/CFT.Foundations.coindResTrace.json` — "the `set_option backward.isDefEq.respectTransparency false in` marker and its annotation deleted."
+  - **Flag KEPT** → EDIT THE EXISTING ENTRY IN PLACE: replace `cause: monoidalgebra-refactor` with `cause: upstream` (naming the exact Mathlib decls from seamcheck `needs`) or `cause: construction` (whose CFT defs have verdicts), add `note`/`task: port-debt-foundations-shapiro-1`/`date`, and drop the stale `depends_on`/`derived-from-file-level`.
+  - **erw KEPT** → add a NEW `CFT.Foundations.Shapiro::erw=::<decl-or-lemma>` key (none exist today).
+
+  ## Why this module is a good target, and what is already done
+
+  All five flags survived the C6/C19 mechanical sweeps, so every one is load-bearing: this is proof/definition work under the PORT_STANDARD §3 per-definition budget (≤ 25 tool calls/definition), not a sweep.
+
+  The CFT wrappers these proofs touch are **already handled** (cite their verdicts, do not re-spend budget on them):
+  - `shPhi` tagged (`dashboard/definitions/CFT.Foundations.shPhi.json`), `shEval1` tagged (`...shEval1.json`, and tagged in-file at Shapiro.lean:1275), `shRes` tagged (`...shRes.json`), `shCounitNatTrans` tagged (`...shCounitNatTrans.json`, in-file at 700), `corNormRaw` tagged (`...corNormRaw.json`).
+  - `corNorm` api-lemma `corNorm_apply_coe` (`...corNorm.json`), `coindResTrace` api-lemma `coindResTrace_hom_apply` (`...coindResTrace.json`).
+
+  Per the shPhi/shEval1 verdict evidence (task `port-profinitecohomology-l01-7-1-1`, 2026-09-30): after those tags, `sh_zero` and `shPhi_naturality` "no longer have any CFT definition in their `needs`, so their [seam] annotations were deleted." So the flags at 147 and 1282 are over a **pure Mathlib boundary** now; the entries currently carrying them are stale `derived-from-file-level` ones (see "Ledger state" above), to be deleted-on-remove or replaced-with-`upstream`-on-keep.
+
+  **The in-file honest precedent:** the `δSquares` section (lines 214–307) contains flag-free δ-square theorems (`groupCohomologyIso_inv_extδ`:247, `groupCohomologyIsoExt_inv_extδ`:298) that replace `backward.isDefEq.respectTransparency false` with a **section-local** `attribute [local implicit_reducible] groupCohomology groupCohomology.cochainsFunctor Rep.barResolution` (lines 225–226). This is the model: open the exact Mathlib defs the seam needs, scoped, instead of the blanket flag. Scope it as tightly as the site allows — `attribute [local implicit_reducible] <defs> in theorem <name>` is valid Lean and used in-repo (ChainComplexConnectHomotopy.lean:83, ShapiroGlue.lean:865); prefer the `in theorem` form for standalone theorems (e.g. `sh_comm_δ` at 794 is OUTSIDE the δSquares section, so the section attribute does not reach it), and never widen a per-theorem need to a multi-theorem section scope (that can mask another row's seam).
+
+  ## Inventory
+
+  | line | declaration | kind | why the flag/erw is load-bearing | honest approach |
+  |---|---|---|---|---|
+  | 147 | `shPhi_naturality` (thm) | respectTransparency | line-175 `change` crosses the Mathlib `cochainsMap`/`inhomogeneousCochainsIso`/`linearYonedaObjResProjectiveResolutionIso` boundary (shPhi already tagged; row is CFT-free) | δSquares-style `attribute [local implicit_reducible] <Mathlib defs> in theorem`, or restate the `change` via shPhi `.f i` API; residue → `upstream` |
+  | 794 | `sh_comm_δ` (thm) | respectTransparency | `rw [sh_hom]; exact goal2` crosses `groupCohomology (indH …)` vs `homology (inhomogeneousCochains …)` and the `groupCohomology.δ` codomain — the exact δSquares unfoldings | copy δSquares attribute `groupCohomology groupCohomology.cochainsFunctor Rep.barResolution in theorem` (sh_comm_δ is outside the δSquares section) |
+  | 1236 | `shEval1` (def) | respectTransparency (def-level) | `map_add'/map_smul' := by apply Subtype.ext; rfl` and the membership `rfl` match only at default transparency; NOT a seamcheck seam (def body), but counted and a §P3 marker | §13 restructure via `LinearMap.codRestrict`; type byte-identical so `shEval1_coe_apply` (Shapiro.lean:1278, `rfl`) stays `rfl` |
+  | 1282 | `sh_zero` (thm) | respectTransparency | transport via Mathlib `cochainsIso₀`/`cocyclesIso₀`/`iCocycles`/`inhomogeneousCochainsIso`/`H0Iso` (all CFT wrappers tagged; row CFT-free) | δSquares-style `attribute [local implicit_reducible]` on the Mathlib iso defs `in theorem`; residue → `upstream` |
+  | 1370 | `sh_zero` local `have` `hcoev` | erw | goal after `rw [hshphi]` spells `cochainsIso₀.hom ∘ inhomogeneousCochainsIso.inv.f 0` through a different coercion than `hcoev` — coercion clash, not def-unfold | restate `hcoev` at the goal's coercion spelling for plain `rw`, or a rfl `@[simp]` junction; sweep_erw to confirm |
+  | 1376 | `sh_zero` local `have` `hsymm` | erw | `resCoindHomEquiv.symm`-applied hom in a coercion spelling plain `rw [hsymm]` cannot match | restate `hsymm` (a `fun _ _ => rfl`) at the goal spelling, or a rfl `@[simp]` lemma; sweep_erw to confirm |
+  | 1434 | `cor_comp_sh_eq_zero` (thm) | respectTransparency | three transport squares (e1'=sh_zero, e2'=cor_zero, e3=map_id_comp_H0Iso_hom) cross the Mathlib `groupCohomology.functor`/`invariantsFunctor`/`H0Iso` boundary (`invariantsFunctor k G` is used at 1472-1473) | δSquares-style `attribute [local implicit_reducible]` on those Mathlib defs `in theorem`; residue → `upstream`. Do last (inherits sh_zero). |
+
+  ## Grouped plan (execution order)
+
+  1. **Group A — `sh_comm_δ` (794).** Highest yield/lowest risk. Delete flag; add the δSquares attribute (`groupCohomology groupCohomology.cochainsFunctor Rep.barResolution`) scoped `in theorem sh_comm_δ` (it is outside the δSquares section, so needs its own). Build + seamcheck; row should pass. Then DELETE its `…::sh_comm_δ` annotation key.
+  2. **Group B — `shEval1` (1236).** Isolated def restructure (no seamcheck interaction). Redefine via `LinearMap.codRestrict A.ρ.invariants ((LinearMap.proj 1).comp (A.ρ.coindV H.subtype).subtype) hmem`; type byte-identical; keep tag+verdict (`shEval1_coe_apply` at 1278 must stay `rfl`). Build; flag goes; DELETE its `…::shEval1` annotation key. If the restructure does NOT drop the flag: a def-level flag cannot be closed by a seam annotation — leave it as documented-open debt (not counted reduced), refresh its existing entry's `reason`, and never keep/move the marker to "finish" it.
+  3. **Group C — `shPhi_naturality` (147).** Delete flag; `attribute [local implicit_reducible]` the Mathlib defs in `needs`, OR restate the line-175 `change` via shPhi `.f i` API + `cochainsMap_id_f_hom_eq_compLeft`. If removed, DELETE its annotation key; if a Mathlib residue survives, keep flag and REPLACE its entry with `cause: upstream` naming the exact `needs` decls. Do NOT `unfold`/`simp [shPhi]` (ours — would surface a hidden ours seam).
+  4. **Group D — `sh_zero` + its two erw (1282, 1370, 1376).** First the flag (1282) via the δSquares attribute on the Mathlib iso defs; then restate `hcoev`/`hsymm` at the goal's coercion spelling so plain `rw` fires. Run `sweep_erw.py run --files CFT/Foundations/Shapiro.lean` ONLY after tags/API lemmas are in, to confirm/auto-demote; `apply` only after `run` confirms a clean demotion. Reconcile: delete the `…::sh_zero` key if removed (else replace with `upstream`); add `CFT.Foundations.Shapiro::erw=::<lemma>` keys for any erw that stays.
+  5. **Group E — `cor_comp_sh_eq_zero` (1434).** Last (inherits `sh_zero` via e1'). Delete flag; `attribute [local implicit_reducible]` on `groupCohomology.functor`/`invariantsFunctor`/`H0Iso`; if a residue remains, keep flag + replace its entry with `upstream`. `rw [corNormRaw]` uses the tagged def's equation lemma — fine; do not replace with `simp [corNormRaw]` that seamcheck flags as ours. Reconcile its `…::cor_comp_sh_eq_zero` key.
+
+  ## Procedure
+
+  1. Read TechDebt Part I §8 (defeq & transparency, lines ~928–1588), §10 (erw, 1616–1824), §13 (proof golf, 1825–2105), and Part III §F40 on `port/cft` BEFORE editing. Read the δSquares section (lines 214–307) of this file — it is your template.
+  2. Work group by group in the order above. After EACH group:
+     - `lake build CFT.Foundations.Shapiro`
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.Shapiro` — read the `hidden`/`declared` rows and each FAIL row's `needs_ours` / `needs`. Hidden `ours` must be 0. For a flag you removed, confirm its row now passes (OK) or is upstream-only.
+  3. For every definition you tag or give an API lemma, write/refresh ONE verdict file `dashboard/definitions/CFT.Foundations.<def>.json` with `task: port-debt-foundations-shapiro-1`, the `fix`/`outcome`/`evidence` (seamcheck before/after numbers) and a `reason`. (shEval1 already has a verdict — if you only restructure its body, UPDATE its existing file's `tried` with the restructure note; do not duplicate.)
+  4. **Reconcile the five existing annotations (see "Ledger state"):** for every flag you REMOVE, delete its `CFT.Foundations.Shapiro::backward.isDefEq.respectTransparency=false::<decl>` key; for every flag you KEEP, edit its existing entry in place to `cause: upstream` (naming the exact Mathlib declaration(s) from seamcheck `needs`) or `cause: construction` (whose named CFT defs have verdicts), with `note`/`task`/`date`, dropping the stale `monoidalgebra-refactor`/`depends_on`/`derived-from-file-level`. For every `erw` you keep, add a NEW annotation keyed `CFT.Foundations.Shapiro::erw=::<decl-or-lemma>` with `cause: upstream`/`construction`, `note`, `task`, `date`. Keep the JSON valid (unique keys).
+  5. `attribute [local implicit_reducible] … in <decl>` only replaces a flag that the compiler accepts without it — if the module turns red, revert and keep the flag with an `upstream` annotation instead. `sweep_erw.py run --files CFT/Foundations/Shapiro.lean` is allowed ONLY after tags/API lemmas are in, to demote what they freed; `apply` only after `run` confirms a clean demotion.
+  6. `python3 scripts/port_gate_check.py sigdiff port/cft` on the module must print `rule 5 OK` at every checkpoint.
+
+  ## Exit criteria
+
+  - Module green (`lake build CFT.Foundations.Shapiro`), GATE PASS.
+  - seamcheck hidden `ours` = 0 (both before and after; list any undeclared rows with non-empty `needs_ours`, §F43).
+  - `set_option` and `erw` counts strictly lower than 5 / 2, OR every remaining flag/erw site carries an `upstream`/`construction` annotation the ledger holds (and every removed site's stale entry is deleted). NB: the `shEval1` def-level flag (1236) cannot be closed by a seam annotation — if not restructured away it is documented-open debt, not "reduced".
+  - `change` count ≤ 7 (not higher).
+  - sigdiff vs `port/cft` = `rule 5 OK`.
+  - No stale `monoidalgebra-refactor`/`derived-from-file-level` annotation remains for a flag that was removed or kept-but-re-annotated; `dashboard/annotations.json` is valid JSON.
+  - Notes record before/after counts (set_option, erw, change), seamcheck before/after (checked/fail/hidden_ours), and a per-site outcome table (one row per line 147/794/1236/1282/1370/1376/1434: removed | annotated-upstream | annotated-construction | documented-open, with the mechanism AND the annotation-key action taken: deleted / replaced / added).
+  - A `Lessons:` block of 1–5 bullets (what the attribute reuse cost, which Mathlib defs it needed, any erw that resisted demotion).
+
+  ## If a session runs out of budget
+
+  Commit the green work (only flags/erw fully resolved or annotated, module building, sigdiff rule 5 OK, annotations.json valid), leave the task status open, and write notes: which groups landed, the current counts, which flags remain and why, the state of each of the five annotation keys, and the next group to attempt. Never commit a red module, a statement change, or invalid JSON.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/Shapiro.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 5, "erw": 2, "change": 7, "heartbeats_or_recdepth": 0, "respectTransparency": 5}.

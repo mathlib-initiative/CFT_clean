@@ -119,3 +119,4 @@ notes: |
   - Next time a tagged functor-image wrapper (`(Rep.resFunctor _).map f`) still breaks `rw` because its source object is only defeq to the declared one via a Mathlib def, add a `<def>_hom_toLinearMap` rfl API lemma (carriers agree at the linear-map level) and cancel isos with `cancel_mono` + an existing `_comp_xIso_hom` lemma instead of unfolding the consumer-side definition.
   - Next time `apply Representation.IntertwiningMap.toLinearMap_injective` shows up as `Function.Injective` in seamcheck needs, use `(Representation.IntertwiningMap.toLinearMap_injective _ _).eq_iff.mp` — it removes the NOT-A-PI unfolding.
   - Next time, run `sweep_erw.py run --force --files <Module>` before hand-editing erw: it found the single demotable lemma (`map_sum`) in 35 s; the rest are recorded in the same occurrences row format (`<Module>::erw=::<decl>::<k>`, keys from `generate.occurrence_key`).
+  harvested: port-slab-16-finalize

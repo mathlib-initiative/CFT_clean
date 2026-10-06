@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-tatenakayama-l45-1
 title: "Port 2 TateNakayama module(s), import level 45, slab 17: ModDFiniteness, SplitDeltaSqGroupIso"
-status: open
+status: complete
 priority: high
 depends_on: [port-tatenakayama-l44-1]
 summary: "Port 2 module(s) of CFT.TateNakayama from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
@@ -56,3 +56,27 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  Session 2026-10-01 (worktree_000456): both modules ported, full build green, GATE PASS.
+  - ModDFiniteness: `Foundations.tateCohomology` → Mathlib `tateCohomology`, `Foundations.tateCohomologyFunctor` →
+    `tateCohomologyFunctor` (map rows, TechDebt §C4). File-level `attribute [local instance] Fintype.ofFinite` replaced
+    by the named `noncomputable local instance instFintypeOfFiniteModDFiniteness` (needed: `IsClassModule` wants
+    `Fintype G`). `omit [DecidableEq G] in` on `finite_tateCohomology_classModule`; `haveI` → `have` (Prop goals).
+  - SplitDeltaSqGroupIso: `tateδ` → `TateCohomology.δ`, `restrictedShortComplex_shortExact … ⊤` →
+    `(Rep.shortExact_res (⊤ : Subgroup Gᵢ).subtype).2 …` (existing map rows from port-tatenakayama-l44-1). The file-level
+    `Fintype.ofFinite` attribute was dropped outright: it is unused (the `pp.explicit` statements of both theorems are
+    byte-identical with and without it). `omit [DecidableEq G₁] [DecidableEq G₂] in` on the eqToHom lemma.
+  - Seams: 0 ours. One hidden convention seam (`tateCohomologyIsoOfCompatiblePair_eqToHom_naturality`, upstream_superset:
+    its needs are 10 Mathlib/Init constants — Eq.mpr, eqToHom, MulEquiv.toMonoidHom, Quiver.Hom, comp/id, SetLike.coe,
+    Set, HMul/Mul — none CFT) — Mathlib convention, nothing to do. No erw, no map entries added.
+  Revision (review round 1): `splitDeltaSq_top_naturality` was ported as a 47-line proof (`set … with` block + terminal
+    hand-built `Category.assoc`/`congrArg` `exact` chain, justified in the source by "rw rejects the defeq"). That
+    justification died with the repoints (`TateCohomology.δ`, `Rep.shortExact_res`; `splitDeltaSq` is
+    `@[implicit_reducible]`): replaced by a 6-line `simp only [splitDeltaSq]; rw [reassoc_of% sq1, reassoc_of% sq2,
+    eqToHom square]; simp only [Category.assoc]` proof (reviewer's variant). No proof in either module is now > 40 lines.
+  Lessons:
+  - Next time, before re-creating a source file-level `attribute [local instance] Fintype.ofFinite` as a named local
+    instance, delete it and rebuild: if the build is green, diff the `set_option pp.explicit true in #check` output of the
+    statements with and without it (written under `.lake/`) — identical output proves it is dead and can go.
+  - Next time, after repointing a retired alias, re-test every "rw fails, so term-mode exact chain" workaround carried over
+    from the source: the defeq it dodged may no longer exist, and the chain is then just a long §C18 terminal exact.

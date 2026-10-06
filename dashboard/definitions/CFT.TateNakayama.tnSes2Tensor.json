@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TateNakayama.tnSes2Tensor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/TateNakayama/TensorSes.lean, rebuild dependents, re-run seamcheck.",
+   "outcome": "seam removed in every row that named it",
+   "evidence": "seamcheck before/after on CFT.TateNakayama.TensorSes: hidden `ours` rows naming tnSes1Tensor/tnSes2Tensor 4 -> 0 (tnSes1Tensor_cup_left, tnSes2Tensor_cup_left, gammaCupTensor_isIso; gammaCupTensor_eq_deltaSqTensor no longer names them); the tag also made three `default`-transparency `rfl` closers redundant (`No goals` errors, removed) and let all five `erw` in gammaCupTensor_eq_deltaSqTensor become `rw`."
+  }
+ ],
+ "reason": "Transparent wrapper: `(splittingSes2 C c).map (tensorRight A)`, a `ShortComplex.map` of a known complex by a known functor.",
+ "task": "port-tatenakayama-l44-1",
+ "date": "2026-10-02"
+}

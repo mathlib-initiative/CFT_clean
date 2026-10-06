@@ -1244,5 +1244,33 @@
   "sites": 2,
   "replacement": "(Rep.shortExact_res H.subtype).2 (splittingSes2_shortExact C c)",
   "techdebt": "TechDebt.md Part III §C15 table (Group-change rebuild, commit c79a71c2e): lemma `restrictedShortComplex_shortExact hS H` (TateChangeOfGroup) -> `(Rep.shortExact_res H.subtype).2 hS`, 'same (18 uses rewritten)'; the bare row of this map has no replacement because the argument order changes, so each argument spelling needs a whole-application key (precedent: the `restrictedShortComplex_shortExact hSA H` rows of port-cup-l28-1; TechDebt.md Part II §21). Same proposition, a proof argument of `TateCohomology.δ` (proof-irrelevant): no statement change. Added by task port-tatenakayama-l43-1 for CFT/TateNakayama/Theorem.lean (`isIso_tateδ_of_middle_acyclic`, `splitDelta1_one_eq_augCocycle_class`, `splitDeltaSq_cup_left_ses1`, `splitDeltaSq_cup_left_ses2`, `tateCohomologyResTopIso_hom_comp_tateδ`)"
+ },
+ {
+  "removed": "restrictedShortComplex_shortExact\n            (splittingSes1_shortExact (G := G₁)) ⊤",
+  "files": 1,
+  "sites": 1,
+  "replacement": "(Rep.shortExact_res (⊤ : Subgroup G₁).subtype).2 (splittingSes1_shortExact (G := G₁))",
+  "techdebt": "TechDebt.md Part III §C15 table (Group-change rebuild, commit c79a71c2e): lemma `restrictedShortComplex_shortExact hS H` (TateChangeOfGroup) -> `(Rep.shortExact_res H.subtype).2 hS`, 'same (18 uses rewritten)'; the bare row of this map has no replacement because the argument order changes, so each argument spelling needs a whole-application key (precedent: the `restrictedShortComplex_shortExact (splittingSes1_shortExact (G := G)) H` rows of port-tatenakayama-l43-1; TechDebt.md Part II §21). Same proposition, a proof argument of `TateCohomology.δ` (proof-irrelevant): no statement change. Here `H = ⊤` and the group is `G₁`/`G₂`, split over two lines as in port-source. Added by task port-tatenakayama-l44-1 for CFT/TateNakayama/SplittingModuleGroupIso.lean (`splittingSes1_top_δ_naturality`, `splittingSes2_top_δ_naturality`)."
+ },
+ {
+  "removed": "restrictedShortComplex_shortExact\n            (splittingSes1_shortExact (G := G₂)) ⊤",
+  "files": 1,
+  "sites": 1,
+  "replacement": "(Rep.shortExact_res (⊤ : Subgroup G₂).subtype).2 (splittingSes1_shortExact (G := G₂))",
+  "techdebt": "TechDebt.md Part III §C15 table (Group-change rebuild, commit c79a71c2e): lemma `restrictedShortComplex_shortExact hS H` (TateChangeOfGroup) -> `(Rep.shortExact_res H.subtype).2 hS`, 'same (18 uses rewritten)'; the bare row of this map has no replacement because the argument order changes, so each argument spelling needs a whole-application key (precedent: the `restrictedShortComplex_shortExact (splittingSes1_shortExact (G := G)) H` rows of port-tatenakayama-l43-1; TechDebt.md Part II §21). Same proposition, a proof argument of `TateCohomology.δ` (proof-irrelevant): no statement change. Here `H = ⊤` and the group is `G₁`/`G₂`, split over two lines as in port-source. Added by task port-tatenakayama-l44-1 for CFT/TateNakayama/SplittingModuleGroupIso.lean (`splittingSes1_top_δ_naturality`, `splittingSes2_top_δ_naturality`)."
+ },
+ {
+  "removed": "restrictedShortComplex_shortExact\n            (splittingSes2_shortExact C₁ (splittingCocycleRelabel e C₂ c₂ C₁ φ)) ⊤",
+  "files": 1,
+  "sites": 1,
+  "replacement": "(Rep.shortExact_res (⊤ : Subgroup G₁).subtype).2 (splittingSes2_shortExact C₁ (splittingCocycleRelabel e C₂ c₂ C₁ φ))",
+  "techdebt": "TechDebt.md Part III §C15 table (Group-change rebuild, commit c79a71c2e): lemma `restrictedShortComplex_shortExact hS H` (TateChangeOfGroup) -> `(Rep.shortExact_res H.subtype).2 hS`, 'same (18 uses rewritten)'; the bare row of this map has no replacement because the argument order changes, so each argument spelling needs a whole-application key (precedent: the `restrictedShortComplex_shortExact (splittingSes1_shortExact (G := G)) H` rows of port-tatenakayama-l43-1; TechDebt.md Part II §21). Same proposition, a proof argument of `TateCohomology.δ` (proof-irrelevant): no statement change. Here `H = ⊤` and the group is `G₁`/`G₂`, split over two lines as in port-source. Added by task port-tatenakayama-l44-1 for CFT/TateNakayama/SplittingModuleGroupIso.lean (`splittingSes1_top_δ_naturality`, `splittingSes2_top_δ_naturality`)."
+ },
+ {
+  "removed": "restrictedShortComplex_shortExact\n            (splittingSes2_shortExact C₂ c₂) ⊤",
+  "files": 1,
+  "sites": 1,
+  "replacement": "(Rep.shortExact_res (⊤ : Subgroup G₂).subtype).2 (splittingSes2_shortExact C₂ c₂)",
+  "techdebt": "TechDebt.md Part III §C15 table (Group-change rebuild, commit c79a71c2e): lemma `restrictedShortComplex_shortExact hS H` (TateChangeOfGroup) -> `(Rep.shortExact_res H.subtype).2 hS`, 'same (18 uses rewritten)'; the bare row of this map has no replacement because the argument order changes, so each argument spelling needs a whole-application key (precedent: the `restrictedShortComplex_shortExact (splittingSes1_shortExact (G := G)) H` rows of port-tatenakayama-l43-1; TechDebt.md Part II §21). Same proposition, a proof argument of `TateCohomology.δ` (proof-irrelevant): no statement change. Here `H = ⊤` and the group is `G₁`/`G₂`, split over two lines as in port-source. Added by task port-tatenakayama-l44-1 for CFT/TateNakayama/SplittingModuleGroupIso.lean (`splittingSes1_top_δ_naturality`, `splittingSes2_top_δ_naturality`)."
  }
 ]

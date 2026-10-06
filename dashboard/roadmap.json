@@ -1,6 +1,6 @@
 {
  "_comment": "Hand-curated judgement that generate.py renders into SUMMARY.md. Counts are NEVER stored here — the generator recounts them from the tree on every run, so this file cannot go stale about numbers. Determining that a declaration is a *pure alias* requires reading it; that judgement is what lives here.",
- "updated": "2026-10-05",
+ "updated": "2026-10-06",
  "aliases": [],
  "not_aliases": [
   {
@@ -397,6 +397,12 @@
    "commit": "392e92e5c",
    "date": "2026-10-05",
    "note": "32 modules (levels 33-35, ~11.9 kloc): ProfiniteCohomology continuous inf-res / Tate-seam system + ProfiniteCup compat-delta bridges; full build green, GATE PASS, rules 2-5 OK, 1 licensed sorry (ResCupCompat)."
+  },
+  {
+   "label": "Port slab 15 (PR #35)",
+   "commit": "9eeefcb07",
+   "date": "2026-10-06",
+   "note": "22 modules (levels 36–40, ~11.7 kloc): ProfiniteCohomology continuous inf-res ColimIso system (3 new ContinuousInfRes{Exact,RecColim,RecColimGeneric}; 19 already on main); full build 4788 jobs green, GATE PASS, SORRY GATE PASS (1 licensed ResCupCompat, 0 tracked), rules 2-5 OK (hidden ours 0); bundles §F40 debt batches 9-11 + slab-14-followup-1."
   }
  ]
 }

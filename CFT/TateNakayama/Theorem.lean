@@ -2053,6 +2053,7 @@ blueprint's order, is the target), specialised at bidegree `(2, n)`, with the le
 factor `Hat H^2(G, C)` pinned to `gamma` via `TensorProduct.mk` (`b |-> gamma tensor b`).
 The trailing `eqToHom` absorbs `2 + n = n + 2`. -/
 -- blueprint.tex tn:nakayama-tate-tensor (~L3939): tensor form gamma-cup
+@[implicit_reducible]
 noncomputable def gammaCupTensor (A : Rep ℤ G) (n : ℤ) :
     tateCohomology A n ⟶ tateCohomology (A ⊗ C) (n + 2) :=
   (λ_ (tateCohomology A n)).inv ≫

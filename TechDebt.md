@@ -11,7 +11,7 @@ tracker, and it is generated.
 | **III. Log** | what we actually did — every campaign, every failure | *append-only*, newest last |
 | **IV. Mathlib TODOs** | the Mathlib changes this repo wants: the exact change, where it goes, what it retires here | *curated* — update an entry when its PR opens or lands; live status is in `roadmap.json` |
 
-Last updated: **2026-10-05** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: slab 15 closed (§P15; its lessons sharpened into Part I §3, §9, Part II §8, §10, §12, §13, §15, §20, §F42), slab 14 closed (§P14, §F42; its lessons sharpened into Part I §3, §4, Part II §8, §13, §20, §21), slab 13 closed (§P13, §F41; its lessons sharpened into Part II §8, §12, §13, §17, §20, §21), idle-slot debt reduction (§F40, Edison), slab 12 closed (§P12, §F39; its lessons sharpened into Part I §9, Part II §8, §10, §13, §16, §20, §21), slab 11 closed (§P11; its lessons sharpened into Part II §8, §10, §20, §21), the sorry campaign
+Last updated: **2026-10-06** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: slab 16 closed (§P16, §F43; its lessons sharpened into Part II §8, §20, §21, §F40), slab 15 closed (§P15; its lessons sharpened into Part I §3, §9, Part II §8, §10, §12, §13, §15, §20, §F42), slab 14 closed (§P14, §F42; its lessons sharpened into Part I §3, §4, Part II §8, §13, §20, §21), slab 13 closed (§P13, §F41; its lessons sharpened into Part II §8, §12, §13, §17, §20, §21), idle-slot debt reduction (§F40, Edison), slab 12 closed (§P12, §F39; its lessons sharpened into Part I §9, Part II §8, §10, §13, §16, §20, §21), slab 11 closed (§P11; its lessons sharpened into Part II §8, §10, §20, §21), the sorry campaign
 (§C24: all four licensed sorries proved; Part II §22, §20; Part IV M45–M48), the sorry gate (§D),
 §F33, slab 10 closed (§P10; its lessons sharpened into Part I §3, Part II §8, §13, §17, §20, §21), slab 9 closed (§P9, §F37; its lessons sharpened into Part I §9, Part II §8, §12, §13, §16, §20, §21), slab 8 closed (§P8, §F36; its lessons sharpened into Part II §8, §12, §20, §21), slab 7 closed (§P7; its lessons sharpened into Part II §8, §13, §16, §20, §21), slab 6 closed (§P6, §F35; its lessons sharpened into Part I §4, Part II §8, §12, §13, §20, §21), slab 5 closed (§P5, §F34; its lessons sharpened into Part II §8, §13, §20, §21), slab 4 closed
 (§P4; its lessons sharpened into Part I §6A.6, Part II §8, §10, §12, §13, §20, §21), slab 3 closed
@@ -1020,7 +1020,8 @@ what counts as pure lives in `dashboard/roadmap.json`. The procedure:
     transparency is (`Lean/Meta/ExprDefEq.lean`, the "Old behavior" branches).
     - Inside a flagged declaration, test each tactic as
       `set_option backward.isDefEq.respectTransparency true in with_implicit <tac>`. The
-      tactic-level `set_option … in` accepts a tactic sequence.
+      tactic-level `set_option … in` accepts a tactic sequence (the rest of the block, unparenthesised); seamcheck sees only
+      line-start markers, so declare one step as `focus` + indented `set_option … in` + one tactic (`port-tatenakayama-l43-1`).
     - For `erw` → `rw`: if the strict `erw` passes and the strict `rw` fails, the flag absorbed
       the `e`. If the strict `erw` fails as well, the step is entangled with the flag. Keep it in
       both cases.
@@ -1400,6 +1401,10 @@ what counts as pure lives in `dashboard/roadmap.json`. The procedure:
   `.implicit`. Next time, read `rw`'s "not type-correct under the implicit transparency … Full error" tail first: it names
   the pair; annotate `upstream` with that Mathlib def and spend no budget (the cure is Part IV M26/M29).
   Your own earlier `change`/`_app` step can raise it by respelling one side: move it last (`port-debt-profinitecohomology-tateconnecting-1`).
+  If the first `rw` of a flag-free copy shows the note on the *untouched* goal, the statement mixes spellings (`K.sc i` with
+  `K.X i`; `Cup.evalPairing A C` in a `homRep A C` slot) and no `:= rfl` restatement helps: record `difficult` on the Mathlib def,
+  or generalise the term into a hypothesis (`p`, `hp : p.hom (f ⊗ₜ m) = …`) so one instantiation crosses
+  (`port-debt-classformations-restricteddeflationneg-1`, `port-debt-profinitecup-layerevalpairingbridge-1`).
 - **`rw` failing "target is not type-correct under implicit" on a Hom-complex goal: instantiate the lemma.** `rw [foo e H₂ B
   i f]` (and `Functor.map_comp`/`Category.assoc` with explicit arguments) skips the `?f` type check that fails between `X ⟶ B`
   and `↑((F.mapHomologicalComplex _).obj K.op).X i`; with `(Iso.inv_comp_eq _).mp L` instead of `rw [← L, ← comp_f,
@@ -3040,13 +3045,16 @@ theorems of `CFT_clean` depended on such unfolding and only 227 carried a marker
   `port_gate_check.py`): an edit inside an unchanged theorem, or a lemma/docstring inserted right after it, makes its old
   hidden row yours (`port-debt-foundations-acyclicresolution-1`, `-2`, `…-deflation-1`, `…-totalcomplexassembly-1`).
   Next time, insert new lemmas after a `def` body or before the consumer's docstring, and seamcheck every theorem you
-  touched; a `set_option … in` removed *above* the keyword is invisible to the test (§F42).
+  touched; a `set_option … in` removed *above* the keyword is invisible to the test (§F42), and one removed *between* two theorems
+  makes the preceding one's old row yours — check `inherited_theorem` per failing row (`port-debt-foundations-tatecorgroupiso-1`).
   When the gate bounces on seams in a module you have not touched since the last pass, diff
   `dashboard/tools/seamcheck.py` between your merge base and `port/cft` first: a checker change (private and `_eq_`
   names no longer skipped) is the likely cause; re-measure only the named rows with `scripts/seamprobe.py`
   (`port-slab-02-fix-1`).
 - **Iterate fast**: the checker as a `run_cmd` on a module-prefix copy in `.lake/scratch/` takes
-  ≈13 s per edit (`port-profinitecohomology-l01-4-1`). Defeq-only steps (`simp only
+  ≈13 s per edit (`port-profinitecohomology-l01-4-1`); `#strict <decl>` (seamcheck's `strict` in a scratch file) ≈3 s
+  (`port-debt-foundations-changecompat-1`). A flag removal can leave `simp` lemmas inert while the closing `exact` absorbs them:
+  diff each row's `needs` against a pre-edit JSON, pass the lemmas as explicit terms in `Eq.trans` (`…-completeresolutiontatebridgecoind-1`). Defeq-only steps (`simp only
   [LinearMap.compr₂_apply, …]`, `rw [ModuleCat.comp_apply]`) leave a failing `id (Eq.mpr …)`.
   So does `simp only [foo_eq]` with an `rfl` lemma about our definition (simp uses it as a dsimp
   step and the checker charges `foo`); an explicit `rw [foo_eq a n]` removes the seam
@@ -3199,7 +3207,11 @@ textual substitution**, then compares signatures.
   to a retired alias whose Mathlib binder differs (`tateCohomologyFunctor (k := ℤ)` → `(R := ℤ)`,
   `port-cyclic-l20-1`), a generalised Foundations def (`shiftDownIter_ihom_iso A 1` → `A QZMod 1`,
   §C16, `port-cup-l16-1`), a reordered one (`restrictedShortComplex_shortExact hS H` → `(Rep.shortExact_res H.subtype).2 hS`:
-  one key per argument spelling and per qualification, `port-cup-l28-1`). Before restating a port-source lemma missing here, `git log -S'<name>'`
+  one key per argument spelling, per qualification and per line break — the map is raw text, so a line-broken port-source
+  application needs its newline and indentation in the key, `port-cup-l28-1`, `port-tatenakayama-l43-1`). A `TopRep` coefficient
+  iso between two `discreteModel`s: build the `Rep` iso (`Rep.mkIso (Representation.Equiv.mk (LinearEquiv.refl k A) …)`) and push
+  it through `discreteModelFunctor.mapIso` — a `TopRep.ofHom ⟨ContinuousLinearMap.id …⟩` literal fails (the `⊥` topology is not
+  found on the `Rep` carrier); grep `ClosedSubgroupTransport` before rebuilding a subgroup transport (`port-triviality-l42-1`). Before restating a port-source lemma missing here, `git log -S'<name>'`
   and read the retiring diff: `π_coboundary_eq_zero` had moved to `groupCohomology.π_cocyclesMk_d`,
   and the private copy was rejected (`port-cup-l20-1`). `linter.defProp` on a proof-valued `def`
   cannot be fixed by `theorem` (sigdiff compares the keyword): slab 6 shipped three per-declaration
@@ -5871,7 +5883,8 @@ it judged and try the cure your own annotation names (slab-9 report §5, §7 ite
   budget (PORT_STANDARD §3), not a sweep.
 - **Measured, per task, in the task's notes:** the module's `set_option`/`erw`/`change` counts before and after
   (`python3 dashboard/generate.py` or the `grep -c` of the three patterns), `seamcheck.py` on the module before and after
-  (hidden `ours` 0 both times; declared count down by the markers removed), `GATE PASS`. Every site that stays gets a reason
+  (hidden `ours` 0 both times — the gate's baseline-relative count, so also list the module's undeclared rows with a non-empty
+  `needs_ours`, §F43; declared count down by the markers removed), `GATE PASS`. Every site that stays gets a reason
   the ledger can hold: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose
   definitions have verdicts — inherited modules (`Foundations.*`, `TateNakayama.*`) carry hundreds of markers with no
   annotation at all, and closing that gap is part of the task even where nothing can be removed.
@@ -5906,6 +5919,19 @@ it judged and try the cure your own annotation names (slab-9 report §5, §7 ite
   remove an `HB-TIMEOUT`-at-400k seam rather than declare it — on the orchestrator's run a FAILing 40M re-check triggers
   `.default`, superset and ours checks at 40M (up to ~30 min each) and blew the 3600 s module timeout that the worker's gate
   passed (`port-profinitecohomology-l40-1`; replicate with `--timeout 7200`, and never two gates in one worktree).
+
+### F43. A debt task reported "hidden ours 0" over a module with a decided hidden `ours` seam (slab-16 window)
+
+- **What happened.** `port-debt-foundations-completeresolutioncomparisonexplicit-1` recorded "hidden ours = 0 in the gate both
+  times (module's pre-existing hidden rows are baseline)" and closed. The slab-16 finalize's window run of the same module
+  (`--upstream superset-ours --uncaptured-ours-check-units 1000000`) found `fNegMid_hom_single_mem` uncaptured with
+  `blockours: FAIL` (47 ms; a `change` across `fNegMid`'s `Rep.ofHom` body) and two captured hidden rows on the same two
+  definitions, none of them with a verdict. All three are text-identical to the 2026-08-16 Foundations baseline, so neither
+  gate run judged them; the 8 window modules carry 33 such undeclared rows (superset, over-reported, report-16 §4).
+- **Rule.** The gate's `hidden ours` is a *change* measure; a debt task's inventory is the module's own rows. Before and after,
+  list every undeclared row with a non-empty `needs_ours` from the seamcheck JSON (not the gate line), decide the uncaptured
+  ones by their `blockours` column, and treat the cheap ones (a `change`/`simp only [def]` across our definition) as the task's
+  first targets; a finalize that meets a decided one files a non-blocking follow-up (`port-slab-16-followup-1`).
 
 ## P. The cft → CFT_clean port (2026-09-29 →)
 
@@ -6505,6 +6531,40 @@ merged into `main` with a merge commit, so `port/cft` stays an ancestor. Slab 1 
   (`port-debt-foundations-tategrouphomologydelta-1`), `Iso.refl` def bodies (`port-profinitecohomology-l38-1`), degree-spelling
   `congrArg`s and statement-text costs (`port-debt-cup-diagonalchain-1`), the dead-flag tally and the two-spelling motive cost
   (`port-slab-14-followup-1`, `port-profinitecohomology-l40-1`) — all in those tasks' notes.
+
+### P16. Port slab 16 — 29 modules, 25 already on `main`; clean, but a debt-touched extra hides a decided `ours` seam (2026-10-06)
+
+- **Scope and result.** 12 non-empty chunk tasks (levels 41–43; 25 listed modules re-levelled to 62–66, three chunks empty) landed 29
+  modules (11.3 kloc): 25 on `main` since slab 14's window, 4 new — `TateNakayama.Theorem` (3.1 kloc), `Triviality.Sylow` and the
+  reshaped `ContinuousInfRes{FixedRep,Stabilisation}` (6 reshaped statements for the reviewer). No Lean change in the finalize.
+  Slab run (`seamcheck.py --cache none --jobs 16 --timeout 3600 --hb-recheck-units 40000000 --uncaptured-ours-check-units
+  1000000`, then `port_gate_check.py seams` against `port/cft` and `392e92e5c`; report §1): 236 theorems, `hidden ours 0; declared
+  ours 3; uncaptured ours-blocked OK 2`. Window extras (8 debt-touched files since slab 15's base `7a108fcbf`, `superset-ours`):
+  170 theorems, `rules 2-4 OK` against both bases, one superset row cleared by the gate's `min` re-measure. Ledger: 53 verdicts
+  name slab-16 chunks (32 tagged, 19 api-lemma, 2 difficult); 2086 ledger-wide (26 difficult, 0 deferred).
+- **The one finding** (§F43): `CompleteResolutionComparisonExplicit.fNegMid_hom_single_mem`, inherited, uncaptured,
+  `blockours: FAIL` — a hidden `ours` seam no gate judges, in a module a debt task had just closed with "hidden ours 0".
+  Non-blocking `port-slab-16-followup-1`.
+- **Cost.** Slab seamcheck 8 min wall (00:47–00:55 CEST; slab 15's took 44), extras < 2 min in parallel; `port_gate_check.py seams`
+  on the extras 250 s per base (one 250 s `min` re-measure each), on the slab < 1 s; full `lake build` and `port-gate.sh` were
+  already green from the merge (no rebuild needed, 15 s).
+- **Where the lessons went.** Part II §8 (statement-level check on the untouched goal and the hypothesis-generalisation cure;
+  tactic-level marker scoping), §20 (`#strict` probes; inert simp lemmas after a flag removal; a deleted marker between
+  two theorems), §21 (line-broken
+  sigdiff keys; `TopRep` coefficient isos via `discreteModelFunctor.mapIso`), §F40 and §F43 (baseline-relative "hidden ours 0").
+  Sources: the `Lessons:` blocks of `port-profinitecohomology-l41-1`, `port-triviality-l42-1`, `port-tatenakayama-l43-1`,
+  `port-slab-15-finalize` and the 8 debt tasks of §F40 batches 12–14 (`…-changecompat-1`, `-completeresolutiontatebridgecoind-1`,
+  `-tatecorgroupiso-1`, `-completeresolutioncomparisonexplicit-1`, `-coindhomtensorindduality-1`, `-diagonalhomequivcomp-1`,
+  `port-debt-profinitecup-layerevalpairingbridge-1`, `port-debt-classformations-restricteddeflationneg-1`) — 12 tasks, ~50 bullets.
+  The other l41–l43 chunks were harvested by slab 14 (§P14). Already stated, cross-referenced only: strip-all first (§20; dead
+  here: 4/7 flags in `ChangeCompat`, 11/12 `.types` in `TateNakayama.Theorem`, 3/3 in `CompleteResolutionTateBridgeCoind`), rfl
+  lemmas and `simp only [def]` as dsimp (§20 "Iterate fast"), `Trans Eq Eq` (§8), `setsid nohup` (Part I §4), `sweep_erw` first
+  (§10), the slab-15 finalize's probe/order lessons (§P15, §20). Not recorded for the per-§ budget (in the task notes): `toLinearMap_injective` as
+  NOT-A-PI and deriving one iso direction from the other (`…-completeresolutioncomparisonexplicit-1`, `…-diagonalhomequivcomp-1`),
+  module-copy probes (`…-tatecorgroupiso-1`), `IsZero.of_mono`,
+  `QuotientGroup.ker_mk'` for `U ≤ K.comap (mk' U)`, `coinvariantsTensorMk_compr₂_apply`, `eqToHom_naturality` over `subst; simp`,
+  `tateComplexIsoOfCompatiblePair_hom` API, twin-theorem diffing before the three-questions comment. Gate/tool commits in the
+  window: none (`git log 7a108fcbf..HEAD -- scripts/ dashboard/tools/ PORT_STANDARD.md`).
 
 ---
 

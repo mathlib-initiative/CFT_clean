@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.FiniteReciprocity.nakayamaCup",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def",
+   "outcome": "seam removed in nakayamaCup_eq_evalPairing (as for tateZeroEvalIso)",
+   "evidence": "seamcheck before/after on CFT.FiniteReciprocity.NakayamaMap (.lake/seams.json): hidden `ours` rows 6 -> 0 (captured); `lake build CFT.FiniteReciprocity.NakayamaMap` green, 0 warnings."
+  }
+ ],
+ "reason": "Transparent wrapper: `CFT.Cup.tateCup C Zrep C (trivPairing C) 0 2 ≫ eqToHom _`, a composite of a known map with a degree relabel.",
+ "task": "port-finitereciprocity-l46-1",
+ "date": "2026-10-06"
+}

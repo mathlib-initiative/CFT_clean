@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TateNakayama.splittingCoeffAddEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/TateNakayama/SplittingModuleGroupIso.lean, rebuild dependents, re-run seamcheck.",
+   "outcome": "seam removed in every row that named it",
+   "evidence": "seamcheck before/after on CFT.TateNakayama.SplittingModuleGroupIso (.lake/seams.json): hidden `ours` rows 7 -> 0 (splittingCarrierEquiv_inl, splittingCarrierEquiv_single, splittingCarrierEquiv_bElt_ne_one, splittingTopEquiv_coe, resSplittingIncl_intertwine, resSplittingAug_intertwine, resSplittingφ_intertwine); module and dependents build green."
+  }
+ ],
+ "reason": "Transparent wrapper: the `AddEquiv` literal whose data fields are `φ.inv.hom` / `φ.hom.hom` (the remaining fields are proofs).",
+ "task": "port-tatenakayama-l44-1",
+ "date": "2026-10-02"
+}

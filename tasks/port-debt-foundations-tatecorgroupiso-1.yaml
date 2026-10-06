@@ -146,3 +146,4 @@ notes: |
     inherited hidden seam (its `decl_blocks` text now runs into T's docstring). Check
     `port_gate_check.inherited_theorem(base, cur, name)` for every failing row before the gate; gate-tool gap worth
     fixing (end the block at the next docstring too).
+  harvested: port-slab-16-finalize

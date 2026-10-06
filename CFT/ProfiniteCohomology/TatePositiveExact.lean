@@ -167,7 +167,11 @@ theorem contCochainComplexMap_f_hom_val (M N : Rep.{u} k G) (f : M ⟶ N) (i : �
 -- `rw [contCochainInflation_comp_inclusion]` does not find
 -- `contCochainInflation ?U ≫ contCochainInclusion _` (the goal carries the
 -- `OpenNormalSubgroup → OpenSubgroup → Subgroup` coercion chain `↑U.toOpenSubgroup`); only
--- Mathlib definitions unfold (annotated `upstream`). Length (≈40 lines): two degreewise-`rfl`
+-- Mathlib definitions unfold (annotated `upstream`). The statement itself is type-correct only
+-- at `default`: `(cochainsFunctor k _).map φ ≫ contCochainInflation U` composes through
+-- `(cochainsFunctor k _).obj X`, which is `inhomogeneousCochains X` only by unfolding Mathlib's
+-- `cochainsFunctor`, so no restated API lemma can make the proof honest at `.implicit`.
+-- Length (≈40 lines): two degreewise-`rfl`
 -- compatibilities and a mono cancellation around the ambient square
 -- `canonicalChainInf_naturality` (extracted); direct, not circular.
 omit [TopologicalSpace k] [DiscreteTopology k] [IsTopologicalGroup G] [CompactSpace G]
@@ -217,24 +221,20 @@ theorem contCochainInflation_naturality (M N : Rep.{u} k G) (f : M ⟶ N)
   apply (cancel_mono ((contCochainInclusion N).f i)).mp
   simpa only [HomologicalComplex.comp_f] using HomologicalComplex.congr_hom key i
 
--- Why the three `… in` lines (each measured necessary: removing it breaks the build):
--- * `respectTransparency.types false`: `Iso.trans_hom` does not fire on
---   `(tateProfiniteContCohomologyIso …).hom` because the middle object
---   `colimit (finiteLayerSystem M n.toNat)` and the apex of
---   `isColimit_homology_finiteLayerCochainCocone` are defeq only at `default` transparency
---   (BUMP.md A.1 translation 5); without it `colimit.hom_ext` sees a stuck `HasColimit ?m`.
--- * the `Rep.quotientToInvariants` seal (this declaration only): at an `OpenNormalSubgroup`
---   coercion the defeq `res id (Rep.quotientToInvariants M ↑U) =?= Rep.quotientToInvariants M ↑U`
---   otherwise unfolds the `abbrev` and the elaboration times out (`whnf`, 200000 heartbeats).
+-- `respectTransparency.types false` (measured necessary: removing it breaks the build):
+-- `Iso.trans_hom` does not fire on `(tateProfiniteContCohomologyIso …).hom` because the middle
+-- object `colimit (finiteLayerSystem M n.toNat)` and the apex of
+-- `isColimit_homology_finiteLayerCochainCocone` agree only after unfolding Mathlib's
+-- `groupCohomology`/`homologyFunctor` (BUMP.md A.1 translation 5); without it `colimit.hom_ext`
+-- sees a stuck `HasColimit ?m`. The two `erw` (leg laws, `homologyMap_comp` fold) need
+-- default-transparency matching through Mathlib's `homologyFunctor`/`groupCohomology`; see the
+-- site comments.
 -- Length (≈60 lines): the argument is one colimit-leg check (`colimit.hom_ext`) reducing to the
 -- chain-level square `contCochainInflation_naturality` (extracted, as is the model-comparison
 -- square `homogInhomog_forgotten_naturality`); what remains is bookkeeping of two `eqToHom`
 -- apex casts and of the defeq-but-not-syntactic diagram `finiteLayerSystem X m` vs
--- `finiteLayerCochainSystem X ⋙ homologyFunctor m` (hence the two `erw`: plain `rw` fails on
--- both, "did not find an occurrence" / "motive is not type correct"). A cleaner route would state
+-- `finiteLayerCochainSystem X ⋙ homologyFunctor m`. A cleaner route would state
 -- `tateProfinite_of_pos` against the cochain-system colimit directly; not circular.
-set_option allowUnsafeReducibility true in
-attribute [local irreducible] Rep.quotientToInvariants in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Compatibility of `tateProfiniteContCohomologyIso` with the coefficient map.**
 For `f : M ⟶ N` between discrete modules, the bridge intertwines `tateProfiniteMap`
@@ -248,7 +248,6 @@ theorem tateProfiniteContCohomologyIso_naturality (M N : Rep.{u} k G)
           (forgottenContCohomologyFunctor n.toNat).map f ≫
           (contCohomologyForgottenIso N hN n.toNat).hom := by
   have hi : ¬ (n : ℤ) ≤ 0 := by omega
-  set m := n.toNat with hm
   -- Expand the coefficient map and the two spot isos.
   rw [tateProfiniteMap_of_pos M N f n hi]
   simp only [tateProfiniteContCohomologyIso, Iso.trans_hom, eqToIso.hom, Category.assoc]
@@ -260,26 +259,22 @@ theorem tateProfiniteContCohomologyIso_naturality (M N : Rep.{u} k G)
   simp only [ι_colimMap_assoc, finiteLayerSystemNatTrans_app, groupCohomology.functor_map]
   -- Rewrite the coefficient map at `contCohomology` (`ccMap`) at the chain level.
   have hccMap :
-      (contCohomologyForgottenIso M hM m).inv ≫
-          (forgottenContCohomologyFunctor m).map f ≫ (contCohomologyForgottenIso N hN m).hom
-        = (homologyFunctorN m).map (contCochainComplexMap (MonoidHom.id G) continuous_id f) := by
+      (contCohomologyForgottenIso M hM n.toNat).inv ≫
+          (forgottenContCohomologyFunctor n.toNat).map f ≫
+            (contCohomologyForgottenIso N hN n.toNat).hom
+        = (homologyFunctorN n.toNat).map
+            (contCochainComplexMap (MonoidHom.id G) continuous_id f) := by
     rw [← homogInhomog_forgotten_naturality M N hM hN f, Functor.map_comp, Functor.map_comp]
     rfl
   rw [hccMap]
-  -- The per-`U` goal is now `homologyMap` of the chain-level square
-  -- `contCochainInflation_naturality`.
-  rw [show groupCohomology.map (MonoidHom.id (G ⧸ (U.unop : Subgroup G)))
-          (fixedRepMap M N f (U.unop : Subgroup G)) m
-        = (homologyFunctorN m).map (groupCohomology.cochainsMap
-            (MonoidHom.id (G ⧸ (U.unop : Subgroup G)))
-            (fixedRepMap M N f (U.unop : Subgroup G))) from rfl]
   -- Merge and clear the pair of apex `eqToHom` casts sitting between `colimit.ι N U`
   -- and `uisoN.hom` (from `tateProfiniteMap_of_pos` / the leading `eqToIso` of `I_N`).
   simp only [eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-  -- Fire the colimit leg law on both sides. `rw` cannot match through the
-  -- defeq-but-not-syntactic diagram (`finiteLayerSystem X m` vs the composite
-  -- `finiteLayerCochainSystem X ⋙ homologyFunctor m` underlying the cocone), so we
-  -- state each leg equality explicitly and let elaboration bridge the defeq.
+  -- Fire the colimit leg law on both sides. `erw`, not `rw`: the leg law
+  -- `colimit.comp_coconePointUniqueUpToIso_hom` has codomain the cocone apex
+  -- `(homologyFunctorN _).obj _`, the goal has `contCohomology _ _`; they agree only after
+  -- unfolding Mathlib's `homologyFunctor` (restating the `have`s at the goal's spelling only
+  -- moves that unfolding into their `:=` terms, which fail `with_implicit`).
   have legN : colimit.ι (finiteLayerSystem N n.toNat) U ≫
       ((colimit.isColimit (finiteLayerSystem N n.toNat)).coconePointUniqueUpToIso
         (isColimit_homology_finiteLayerCochainCocone N hN n.toNat).some).hom
@@ -292,13 +287,15 @@ theorem tateProfiniteContCohomologyIso_naturality (M N : Rep.{u} k G)
     colimit.comp_coconePointUniqueUpToIso_hom _ U
   erw [legN, reassoc_of% legM]
   -- Read off the mapped-cocone legs as `homologyMap (contCochainInflation …)`.
-  simp only [Functor.mapCocone_ι_app, finiteLayerCochainCocone_ι_app]
+  simp only [Functor.mapCocone_ι_app, finiteLayerCochainCocone_ι_app,
+    HomologicalComplex.homologyFunctor_map]
   -- The per-`U` goal is the image under degree-`n.toNat` homology of the chain-level
-  -- coefficient square `contCochainInflation_naturality`; push the functor through the
-  -- composites (`Functor.map_comp`) and close up to the defeq `m = n.toNat` and
-  -- `cochainsFunctor.map = cochainsMap (id)`.
-  erw [← Functor.map_comp, ← Functor.map_comp]
-  exact congrArg (fun φ => (homologyFunctorN (k := k) n.toNat).map φ)
+  -- coefficient square `contCochainInflation_naturality`; fold the composites
+  -- (`homologyMap_comp`) and close up to the defeq `cochainsFunctor.map = cochainsMap (id)`.
+  -- Plain `rw` fails here ("did not find an occurrence"): the composites' objects are
+  -- `(finiteLayerSystem _ _).obj U`, Mathlib's `groupCohomology`, not syntactically `homology`.
+  erw [← HomologicalComplex.homologyMap_comp, ← HomologicalComplex.homologyMap_comp]
+  exact congrArg (fun φ => HomologicalComplex.homologyMap φ n.toNat)
     (contCochainInflation_naturality M N f U.unop)
 
 /-- **The composite bridge `tateProfinite M n ≅ (forgottenContCohomologyFunctor

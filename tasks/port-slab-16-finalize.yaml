@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-slab-16-finalize
 title: 'Slab 16 finalize: verify the 29 landed modules as a whole, check the definition ledger (4/100), write the
   PR report'
-status: open
+status: complete
 priority: high
 depends_on:
 - port-classformations-l41-1
@@ -61,3 +61,22 @@ description: |
      No other task edits `TechDebt.md`.
 notes: |
   Generated 2026-09-29. Modules: ClassFormations.CofinalLayerCodomainBridgeCompat, ClassFormations.CofinalLayerF2Bridged, ClassFormations.CofinalLayerHomTNNonposGenuineCoeffClause, ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeBridge, ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeReconcile, ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeStepA, ClassFormations.CofinalLayerHomTNPosResidualNTNatural, ClassFormations.CofinalNonposGenuineGammaRel, ClassFormations.FiniteNakayamaTatePontryaginNatDeflGenuineCup, ClassFormations.FlexibilityCoeffNaturality, ClassFormations.NakayamaTateNonposResidualASideLeg, ClassFormations.TateLESBoundaryZero, ClassFormations.TateLESBoundaryZeroSnakeCoeff, ClassFormations.TateLESBoundaryZeroSnakeMixedU, ClassFormations.TateLESBoundaryZeroSnakeSourceTopology, ClassFormations.TateLESBoundaryZeroSnakeTargetProjection, ClassFormations.Tat
+  2026-10-06 (worker, port-slab-16-finalize, worktree_000445): DONE, no Lean change. 29 modules present (28 of the generated list +
+  TateNakayama.Theorem; 25 re-levelled to 62-66; l41-1, l42-1, duality-l43-1 empty); 25 already on main, 4 new (TateNakayama.Theorem,
+  Triviality.Sylow, ContinuousInfRes{FixedRep,Stabilisation}). Full build green, GATE PASS, tracked sorries [].
+  Slab seamcheck (29 modules, gate settings, --cache none, 8 min): 236 theorems, hidden ours 0, declared ours 3 against port/cft and
+  392e92e5c; window extras (8 debt-touched files since 7a108fcbf, superset-ours): 170 theorems, rules 2-4 OK against both bases.
+  Slab-level ledger check OK: 4 declared rows naming ours constants, all `construction` with non-hollow verdicts.
+  Finding: inherited hidden ours seam CompleteResolutionComparisonExplicit.fNegMid_hom_single_mem (uncaptured, ours-blocked FAIL)
+  plus two captured twins on fNegMid/fNegMidMap, no verdicts; not charged (baseline text) -> non-blocking port-slab-16-followup-1.
+  Report tasks/sources/slab-16-report.md, dashboard/slabs/slab-16.json, TechDebt §P16 + §F43 + Part II §8/§20/§21/§F40 sharpening
+  (66+/6-); 12 tasks marked harvested.
+  Lessons:
+  - Next time, read the extras JSON's `blockours` column and every undeclared row with a non-empty `needs_ours`, not only the gate's
+    `rules 2-4 OK`: the gate skips inherited rows, and a debt-touched module carried a decided (FAIL) hidden ours seam (TechDebt §F43).
+  - Next time, add the window's chunk modules that the generated seamcheck list misses (here TateNakayama.Theorem, a chunk title's
+    module absent from the list): compare the title's count with the present-module count before launching seamcheck.
+  - Watch for `seam_report.py` printing only the top 25 module rows (`[:25]` in its table loop): build the per-module table from the
+    seamcheck JSON when the slab has more modules.
+  - With no long ours-blocked checks the slab seamcheck took 8 min at `--jobs 16` (slab 15: 44 min): start the report while it runs,
+    but expect the gate `seams` re-measure of superset rows on the extras (250 s per base) to be the slowest step.

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unTateA''Zeroα",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Repointed the `cont_α` argument of `tateLESA''ZeroLimitExact` through the existing API lemma `unTateA''Zeroα_app` (`rw [unTateA''Zeroα_app]; exact unNormImageRepHom_continuous_layer …`) instead of letting the engine unfold the `NatTrans` literal's `app` field.",
+   "outcome": "Build green; seamcheck on CFT.ClassFormations.TateLESExactA''ZeroLimit: 1 checked, 1 ok, 0 fail (was: hidden `ours` FAIL needing `unTateA''Zeroα`).",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json \"CFT.ClassFormations.TateLESExactA''ZeroLimit\""
+  }
+ ],
+ "reason": "Not a transparent wrapper (a `NatTrans` structure literal with a naturality proof); its `_app` lemma (`rfl`, in TateLESLimitExactInputZeroA''.lean) is the intended unfolding point and consumers use it.",
+ "task": "port-classformations-l45-3",
+ "date": "2026-10-06"
+}

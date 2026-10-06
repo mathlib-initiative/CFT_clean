@@ -134,3 +134,4 @@ notes: |
   - Next time, split a multi-lemma `erw [a, b, c, d]` into one-lemma lines and probe each demotion in parallel
     probe copies (`lake env lean .lake/probe/Sk.lean &`, ~3 s each), then the strict
     `set_option …respectTransparency true in with_implicit rw` only on those that compile: 1 of 6 survived here.
+  harvested: port-slab-16-finalize

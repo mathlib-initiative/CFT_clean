@@ -76,3 +76,4 @@ notes: |
     `(QuotientGroup.eq_one_iff u).mpr hu` typed at `mk' U u = 1` is a seam on `MonoidHom.mk'`/`QuotientGroup.mk'`.
   - next time, "mono into a zero object" is `IsZero.of_mono f hY` (one line), not a cancel_mono ladder.
 
+  harvested: port-slab-16-finalize

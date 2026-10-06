@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-completestandardhomintertwiner-1
 title: 'Debt reduction: CompleteStandardHomIntertwiner — 6 set_option, 0 erw: generic csC.hom keystone removes 3 unannotated
   transparency flags'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Module has 6 scoped core set_options (5 backward.isDefEq.respectTransparency=false, 1 maxHeartbeats 800000), 0 erw,
@@ -93,3 +93,56 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 6, "erw": 0, "change": 0, "respectTransparency": 5, "heartbeats_or_recdepth": 1}.
+
+  Session 1 (2026-10-04, worker): groups 1+2 landed; 3 core set_options deleted (6 -> 3), erw 0 -> 0, change 0 -> 0.
+  Yield, honestly stated (review round 1 correction): the 3 declared `port-defeq-debt` seams (flags on
+  235/266/300) became 2 annotated top-level `upstream` seams (the keystone and `_hom_eq_chains`), both
+  RELOCATED, not reduced: the Mathlib-only seam on `def groupHomology` remains; it is consolidated, not gone.
+  This is not a plain 6 -> 3 debt reduction.
+  Counts after: {"set_option_core": 3, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 1}.
+
+  New generic keystone `completeStandardHomComplexIsoGroupHomology_hom_eq_homologyIsoNeg (M)` (theorem, no
+  flag): `rw [tateComplexStandardHomIso_homologyMap_eq_homologyIsoNeg M]` then term-mode
+  `exact (Iso.inv_hom_id_assoc (homologyMapIso (tateComplexStandardHomIso M) (-2)) _).symm`.
+  Root cause of the old flags was NOT the giant carrier: the statement equates a map into
+  `groupHomology M 1` (csC.hom) with one into `(inhomogeneousChains M).homology 1` (homologyIsoNeg.hom),
+  so after `rw [h1]` the goal is not type-correct at `.implicit` and every further `rw`
+  (`← Category.assoc`, `homologyMapIso_inv`, …) fails; a term-mode `exact` avoids the rw motive.
+  `tateStdHomInv_homologyIsoNeg_eq_chains` was moved above `_hom_eq_chains` (it is now consumed by it).
+
+  Per-site outcome:
+  | line (port/cft) | declaration | outcome |
+  |---|---|---|
+  | 235 | `..._ind_hom_eq_homologyIsoNeg` | flag removed: `by exact keystone _`; seamcheck OK row, because its seam was consolidated into the keystone (row below) |
+  | 266 | `..._coind_hom_eq_homologyIsoNeg` | flag removed: `by exact keystone _`; seamcheck OK row, seam consolidated into the keystone |
+  | new (238) | keystone `..._hom_eq_homologyIsoNeg` | NEW hidden upstream seam, annotated: `CFT.Foundations.CompleteStandardHomIntertwiner::upstream::completeStandardHomComplexIsoGroupHomology_hom_eq_homologyIsoNeg`, minimised needs `[HomologicalComplex.homologyMapIso, groupHomology]` (17 checks) |
+  | 300 | `..._hom_eq_chains` | RELOCATED: `rw [keystone M]; exact tateStdHomInv_homologyIsoNeg_eq_chains M`; row still fails `.implicit`, annotated `CFT.Foundations.CompleteStandardHomIntertwiner::upstream::completeStandardHomComplexIsoGroupHomology_hom_eq_chains`, minimised needs `[groupHomology]` (8 checks) |
+  | 418 | `crossResolutionBridge_homologyIsoNeg_bridge` | KEPT, top-level `upstream` annotation unchanged (not attempted) |
+  | 486 | residual `maxHeartbeats 800000` | KEPT. Tried: extract the `obtain ⟨ℓ,…⟩` chain-map identity (ℓ := resBarToBar K) into a standalone theorem, drop maxHeartbeats. Outcome: the extracted lemma's STATEMENT times out at `isDefEq` (200000) without the respectTransparency flag, and the residual's `obtain` statement still times out at `whnf` (200000) even with a term witness. The cost is elaborating the statement, not the proof; extraction would only move the flag. Reverted. |
+  | 491 | residual respectTransparency | KEPT, top-level `construction` annotation unchanged (4 verdicts exist) |
+
+  Keystone and `_hom_eq_chains`: seamcheck buckets both `upstream` (Mathlib-only needs; not "convention" as
+  session 1 wrote). Minimised with `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --cache none
+  --upstream min --out .lake/seams-min.json CFT.Foundations.CompleteStandardHomIntertwiner` (~300 s).
+  seamcheck (`--cache none`): hidden_needs_ours 0, fail_declared 2, fail_hidden 7 (hidden_needs_upstream_only 7).
+  `occurrences` entries retired: the three `port-defeq-debt` rows for 235/266/300, replaced by the two
+  top-level `upstream` annotations above (modelled on `CFT.Foundations.ChangeCompat::upstream::cor_comp_inf`).
+  No definitions tagged, no verdict files owed (keystone is a theorem).
+
+  Lessons:
+  - Next time you remove a flag, read the row in the seamcheck JSON before calling it REMOVED: an
+    unflagged row that still fails `.implicit` on Mathlib-only constants is RELOCATED and needs a top-level
+    `<Module>::upstream::<decl>` annotation (PORT_STANDARD rule 6); a new keystone lemma that absorbs the
+    seam needs one too (rule 4). `--upstream min` gives the minimised `needs` (default runs may leave
+    upstream rows unminimised, `min_checks 1`).
+  - Next time a flagged lemma's `rw` chain fails with "target expression is not type-correct under
+    `implicit`" right after a first rewrite, check whether the statement mixes `groupHomology M n` with
+    `(inhomogeneousChains M).homology n`: finish with a term-mode `exact (Iso.inv_hom_id_assoc …).symm`
+    instead of further `rw`, and the flag goes (here 3 flags, no tag needed).
+  - Next time you specialise a generic lemma to a giant carrier (`Rep.ind/coind K.subtype (res …)`), write
+    `by exact lemma _` and let unification read the carrier off the goal: spelling the carrier out (term mode
+    or under `exact`) re-elaborates it and timed out at whnf 200000 here; `_` elaborates instantly.
+  - Watch for: scratch files run with plain `lake env lean` miss the lakefile `leanOptions`
+    (`maxSynthPendingDepth = 3`, mathlib linter set); pass them with `-D…` or the scratch result lies.
+  - Next time a `maxHeartbeats` is blamed on an `obtain` statement, extracting it does not help when the
+    statement itself is the cost (measured: extracted statement timed out at isDefEq 200000 without the flag).

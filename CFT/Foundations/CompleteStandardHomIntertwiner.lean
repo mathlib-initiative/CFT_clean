@@ -222,17 +222,28 @@ which is discharged degreewise by `coindHomDualityLeaf`
 (`CoindHomDualityLeafAssembly.lean`; `p15-degree-one-anchor-1-4-1-4-1`, session 27).
 -/
 
--- Transparency lever (task `p15-degree-one-anchor-1-4-1-4`, session 5): the residual is
--- assembled from the Mathlib generator identities `Rep.coinvariantsTensorIndHom_mk_tmul_indVMk`
--- (`RepresentationTheory/Induced.lean`) and `Rep.resIndAdjunction_homEquiv_apply`
--- (`RepresentationTheory/FiniteIndex.lean`), BOTH proved under these backward-compatibility
--- options.  Elaborating the residual under the SAME transparency lets the coefficient-seam
--- `isDefEq` fire on the giant coinvariants-tensor object without a `whnf` storm — machine-checked
--- here: `erw [hseam2]` now discharges the `hmor` goal directly (the previously-needed trailing
--- `rfl` became `No goals to be solved`).  See ELABORATION.md; this is the precondition the
--- remaining generator-duality reduction is intended to be built under.
--- Naming `(tateComplexConnectData (Ind C)).homologyIsoNeg` forces `whnf` on `Ind C`.
-set_option backward.isDefEq.respectTransparency false in
+/-- **Generic `csC` normalization keystone.**
+
+The `hom` component of `completeStandardHomComplexIsoGroupHomology M` expressed as its
+`homologyMap (tateComplexStandardHomIso M).inv` leg (degree `-2`) followed by the Tate
+negative-degree identification `homologyIsoNeg 1 (-2)` (i.e. `Ĥ⁻²(Γ, M) → H₁(Γ, M)`).
+
+A pure cancellation of `tateComplexStandardHomIso_homologyMap_eq_homologyIsoNeg`, proved
+**generically** in `M` and in term mode (`Iso.inv_hom_id_assoc` of the transported homology iso),
+so no `rw` motive has to be type-correct across the Mathlib `groupHomology M 1 =
+(inhomogeneousChains M).homology 1` unfolding.  The Ind/Coind-side normalizations below are its
+instances at the giant induced/coinduced objects, by term application (no `whnf` storm, no
+transparency override).
+-- blueprint.tex foundations:tate-def (Def. 1.11) -/
+theorem completeStandardHomComplexIsoGroupHomology_hom_eq_homologyIsoNeg
+    {Γ : Type u} [Group Γ] [Finite Γ] [DecidableEq Γ] (M : Rep k Γ) :
+    (completeStandardHomComplexIsoGroupHomology M).hom
+      = HomologicalComplex.homologyMap (tateComplexStandardHomIso M).inv (-2)
+        ≫ ((tateComplexConnectData M).homologyIsoNeg 1 (-2) (by norm_num)).hom := by
+  rw [tateComplexStandardHomIso_homologyMap_eq_homologyIsoNeg M]
+  exact (Iso.inv_hom_id_assoc
+    (HomologicalComplex.homologyMapIso (tateComplexStandardHomIso M) (-2)) _).symm
+
 omit [Finite ↥K] [DecidableEq ↥K] in
 /-- **Ind-side `csC` normalization (session 7 seam lemma, ELABORATION.md technique 1).**
 
@@ -256,14 +267,10 @@ theorem completeStandardHomComplexIsoGroupHomology_ind_hom_eq_homologyIsoNeg :
           (tateComplexStandardHomIso (Rep.ind K.subtype (Rep.res K.subtype A))).inv (-2)
         ≫ ((tateComplexConnectData (Rep.ind K.subtype (Rep.res K.subtype A))).homologyIsoNeg
             1 (-2) (by norm_num)).hom := by
-  have h1 := tateComplexStandardHomIso_homologyMap_eq_homologyIsoNeg
-    (Rep.ind K.subtype (Rep.res K.subtype A))
-  rw [h1, ← Category.assoc,
-    ← HomologicalComplex.homologyMap_comp, Iso.inv_hom_id,
-    HomologicalComplex.homologyMap_id, Category.id_comp]
+  -- `exact … _`: the carrier is read off the goal.  Spelling it out (term mode or `exact`)
+  -- re-elaborates the giant carrier and times out at `whnf` (200000 hb), measured.
+  exact completeStandardHomComplexIsoGroupHomology_hom_eq_homologyIsoNeg _
 
--- Naming `(tateComplexConnectData (Coind C)).homologyIsoNeg` forces `whnf` on `Coind C`.
-set_option backward.isDefEq.respectTransparency false in
 omit [Finite ↥K] [DecidableEq ↥K] in
 /-- **Coind-side `csC` normalization (session 10 seam lemma, ELABORATION.md technique 1).**
 
@@ -291,65 +298,9 @@ theorem completeStandardHomComplexIsoGroupHomology_coind_hom_eq_homologyIsoNeg :
           (tateComplexStandardHomIso (Rep.coind K.subtype (Rep.res K.subtype A))).inv (-2)
         ≫ ((tateComplexConnectData (Rep.coind K.subtype (Rep.res K.subtype A))).homologyIsoNeg
             1 (-2) (by norm_num)).hom := by
-  have h1 := tateComplexStandardHomIso_homologyMap_eq_homologyIsoNeg
-    (Rep.coind K.subtype (Rep.res K.subtype A))
-  rw [h1, ← Category.assoc,
-    ← HomologicalComplex.homologyMap_comp, Iso.inv_hom_id,
-    HomologicalComplex.homologyMap_id, Category.id_comp]
-
-set_option backward.isDefEq.respectTransparency false in
-/-- **Generic degree-1 chains peel of `completeStandardHomComplexIsoGroupHomology`.**
-
-The negative-degree reduction iso `csC(M) : Ĥ⁻²(Γ, M) ≅ H₁(Γ, M)` re-presented as the
-transported Hom-complex reindex `csHomComplexHomologyIsoNeg` followed by the degree-`1`
-group-homology chains map `homologyMap (inhomogeneousChainsDualHomIso M).inv 1`
-(recall `(inhomogeneousChains M).homology 1 = groupHomology M 1`).
-
-This is the ConnectData `homologyMap_map_of_eq_neg_succ` **peel** (task
-`p15-degree-one-anchor-1-4-1-4` step (2)): it turns the Tate-level reduction iso into a
-composite that lives entirely at Hom-complex homology + degree-`1` group-homology *chains*,
-exactly the level at which the generator match (`coinvariantsTensorIndHom_mk_tmul_indVMk` ↔
-`resCompletionRcyInvG_f`) must be performed.  Proved **generically** in `M` (no giant
-induced/coinduced object), so it carries no `whnf` cost; it is consumed at `M = Coind C`
-in the residual below by a single syntactic `rw`.
--- blueprint.tex foundations:tate-def (Def. 1.11) — degree-1 chains peel -/
-theorem completeStandardHomComplexIsoGroupHomology_hom_eq_chains
-    {Γ : Type u} [Group Γ] [Finite Γ] [DecidableEq Γ] (M : Rep k Γ) :
-    (completeStandardHomComplexIsoGroupHomology M).hom
-      = (csHomComplexHomologyIsoNeg M 1 (-2) (by norm_num)).hom
-        ≫ HomologicalComplex.homologyMap (inhomogeneousChainsDualHomIso M).inv 1 := by
-  have hm : (-2 : ℤ) = -(1 + 1 : ℕ) := by norm_num
-  have reind := tateComplexStandardHomIso_hom_homologyMap_reindex_neg M 1 (-2) hm
-  have ehn := tateComplexStandardHomIso_homologyMap_eq_homologyIsoNeg M
-  -- `P := homologyMap (tateComplexStandardHomIso M).hom (-2)` is an iso (hence epi).
-  have hP : IsIso (HomologicalComplex.homologyMap (tateComplexStandardHomIso M).hom (-2)) := by
-    rw [← HomologicalComplex.homologyMapIso_hom]; infer_instance
-  have := hP
-  -- Cancel the leading iso `P` in the identity obtained by substituting `ehn` into `reind`.
-  have key : (𝟙 ((completeStandardHomComplex M).homology (-2)))
-      = (completeStandardHomComplexIsoGroupHomology M).hom
-        ≫ HomologicalComplex.homologyMap (inhomogeneousChainsDualHomIso M).hom 1
-        ≫ (csHomComplexHomologyIsoNeg M 1 (-2) hm).inv := by
-    rw [← cancel_epi (HomologicalComplex.homologyMap (tateComplexStandardHomIso M).hom (-2)),
-      Category.comp_id]
-    conv_lhs => rw [reind]
-    rw [ehn, Category.assoc]
-  -- `csC.hom ≫ (deg-1 chains) = csHomComplexHomologyIsoNeg.hom`.
-  have hstep : (completeStandardHomComplexIsoGroupHomology M).hom
-        ≫ HomologicalComplex.homologyMap (inhomogeneousChainsDualHomIso M).hom 1
-      = (csHomComplexHomologyIsoNeg M 1 (-2) hm).hom := by
-    rw [← Category.assoc, Iso.eq_comp_inv, Category.id_comp] at key
-    exact key.symm
-  -- Turn the `.hom` chains map into its `.inv`, cancelling `chainsDual.hom ≫ chainsDual.inv = 𝟙`.
-  rw [show (csHomComplexHomologyIsoNeg M 1 (-2) (by norm_num))
-        = (csHomComplexHomologyIsoNeg M 1 (-2) hm) from rfl, ← hstep, Category.assoc,
-    ← HomologicalComplex.homologyMap_comp, Iso.hom_inv_id,
-    HomologicalComplex.homologyMap_id]
-  refine Eq.symm ?_
-  exact Category.comp_id
-    ((completeStandardHomComplexIsoGroupHomology M).hom :
-      (completeStandardHomComplex M).homology (-2) ⟶
-        HomologicalComplex.homology (groupHomology.inhomogeneousChains M) 1)
+  -- `exact … _`: the carrier is read off the goal.  Spelling it out (term mode or `exact`)
+  -- re-elaborates the giant carrier and times out at `whnf` (200000 hb), measured.
+  exact completeStandardHomComplexIsoGroupHomology_hom_eq_homologyIsoNeg _
 
 /-- **Generic degree-1 chains peel of the `tateStdHom⁻¹ ≫ homologyIsoNeg` leg**
 (session 12 RHS mirror of `completeStandardHomComplexIsoGroupHomology_hom_eq_chains`).
@@ -389,6 +340,29 @@ theorem tateStdHomInv_homologyIsoNeg_eq_chains
   simp only [Category.assoc]
   rw [Iso.inv_hom_id_assoc, ← HomologicalComplex.homologyMap_comp, Iso.hom_inv_id,
     HomologicalComplex.homologyMap_id, Category.comp_id]
+
+/-- **Generic degree-1 chains peel of `completeStandardHomComplexIsoGroupHomology`.**
+
+The negative-degree reduction iso `csC(M) : Ĥ⁻²(Γ, M) ≅ H₁(Γ, M)` re-presented as the
+transported Hom-complex reindex `csHomComplexHomologyIsoNeg` followed by the degree-`1`
+group-homology chains map `homologyMap (inhomogeneousChainsDualHomIso M).inv 1`
+(recall `(inhomogeneousChains M).homology 1 = groupHomology M 1`).
+
+This is the ConnectData `homologyMap_map_of_eq_neg_succ` **peel** (task
+`p15-degree-one-anchor-1-4-1-4` step (2)): it turns the Tate-level reduction iso into a
+composite that lives entirely at Hom-complex homology + degree-`1` group-homology *chains*,
+exactly the level at which the generator match (`coinvariantsTensorIndHom_mk_tmul_indVMk` ↔
+`resCompletionRcyInvG_f`) must be performed.  Proved **generically** in `M` (no giant
+induced/coinduced object), so it carries no `whnf` cost; it is consumed at `M = Coind C`
+in the residual below by a single syntactic `rw`.
+-- blueprint.tex foundations:tate-def (Def. 1.11) — degree-1 chains peel -/
+theorem completeStandardHomComplexIsoGroupHomology_hom_eq_chains
+    {Γ : Type u} [Group Γ] [Finite Γ] [DecidableEq Γ] (M : Rep k Γ) :
+    (completeStandardHomComplexIsoGroupHomology M).hom
+      = (csHomComplexHomologyIsoNeg M 1 (-2) (by norm_num)).hom
+        ≫ HomologicalComplex.homologyMap (inhomogeneousChainsDualHomIso M).inv 1 := by
+  rw [completeStandardHomComplexIsoGroupHomology_hom_eq_homologyIsoNeg M]
+  exact tateStdHomInv_homologyIsoNeg_eq_chains M
 
 /- **ConnectData collapse + reindex-cancellation bridge (intertwiner Step-5 reduction core).**
 

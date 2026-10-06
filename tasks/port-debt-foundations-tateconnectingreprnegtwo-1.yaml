@@ -1,0 +1,148 @@
+schema_version: '1'
+id: port-debt-foundations-tateconnectingreprnegtwo-1
+title: 'Debt reduction: CFT.Foundations.TateConnectingReprNegTwo — 4 set_option, 4 erw: API/tag negTwoSeam maps, factorise
+  iso seams, defeq-exact the erws'
+status: complete
+priority: default
+depends_on: []
+summary: 'The module carries 4 scoped `backward.isDefEq.respectTransparency=false` flags and 4 `erw` sites (8 `change` tactics,
+  which must not rise), all clustered in the `-2 → -1` Tate seam bridge. Every one has a flag-free precedent in the imported
+  sibling `TateConnectingReprNeg.lean`: the target-column lemma restates via the existing `tateCohomologyNegOneIso_trans_kernelTateToKerNorm`
+  + `_hom_subtype` API; the bottom-map seams dissolve under `negTwoSeamBottomMap_apply`/`negTwoSeamBottom` tags (mirroring
+  the landed `negSeamBottomMap`/`negSeamBottom`/`tateNegSeamBottom` verdicts); the source iso needs a `tateCohomologyIsoGroupHomology_eq_homologyIsoNeg`
+  eq-lemma in Tate.lean; the 4 `erw` close honestly with `exact hL.trans hR.symm` (default-transparency defeq, no flag). The
+  170-line `tateδ_negTwo_bridge` chase is the hardest and may only narrow + take an `upstream`/`construction` annotation,
+  as its sibling `tateCohomologyNegOneIso_comp_tateNegSeamBottom` did. No existing top-level annotation accepts any of these
+  sites today (only diagnostic `occurrences` entries), so every residual must gain a real `upstream`/`construction` verdict.'
+description: |
+  # Debt reduction — `CFT/Foundations/TateConnectingReprNegTwo.lean`
+
+  **Module:** `CFT.Foundations.TateConnectingReprNegTwo` (831 lines, landed on `port/cft`). The concrete representative bottom map for `TateCohomology.δ (-2)` at the `-2 → -1` negative seam — the one-degree-lower analogue of `CFT/Foundations/TateConnectingReprNeg.lean`.
+
+  **Task id:** `port-debt-foundations-tateconnectingreprnegtwo-1`
+
+  **Counts before (reproduce with the greps below):**
+  - scoped core `set_option … in`: **4** — all `backward.isDefEq.respectTransparency false` (0 `.types`, 0 `maxHeartbeats`/`maxRecDepth`)
+  - `erw`: **4** sites (lines 713 and 753, each `erw [hL, hR]` = 2 sites, as the dashboard counts)
+  - `change`: **8** (soft debt — **must not rise**)
+
+  ```
+  git show port/cft:CFT/Foundations/TateConnectingReprNegTwo.lean > /tmp/m.lean   # read ONLY via git
+  grep -nE 'set_option' /tmp/m.lean | grep -v linter        # 4
+  grep -nE '\berw\b' /tmp/m.lean                             # 2 lines, 4 lemmas
+  grep -cE '(^|[[:space:]]|·|;)change\b' /tmp/m.lean         # 8
+  ```
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle agents reduce `set_option`s and `erw`s on landed modules, and *reduction is not hiding the debt*.
+
+  **The no-hiding test (a site counts as reduced only if ALL hold):**
+  - The `set_option … in` line or the `erw` is **gone**, and the proof is honest at standard transparency (fix at the definition with `@[implicit_reducible]` + a `dashboard/definitions` verdict, an API lemma at the goal's spelling used by plain `rw`/`simp`, a `@[simp]` junction lemma, or §13 restructuring).
+  - **No** `change`/`show`-only bridge stands in for the flag, and the module's `change` count does **not** rise.
+  - **No** `erw`↔flag swap, **no** marker moved onto a definition as a disguise, **no** `simp`/`unfold` of our own `def` that seamcheck then flags as a hidden `ours` seam, **no** file-level option, **no** `sorry`.
+  - **No** statement/hypothesis change: `python3 scripts/port_gate_check.py sigdiff port/cft` on this module prints `rule 5 OK`.
+  - Every site that **stays** ends with a top-level annotation the ledger can hold: an `upstream` annotation (`cause: upstream`) naming the Mathlib declaration, or a `construction` annotation (`cause: construction`) whose definitions have `dashboard/definitions` verdicts. (Today this module has **no** accepting top-level annotation — all four keyed entries have `cause: port-defeq-debt`/`transparency-drift`, i.e. diagnostic only; closing that gap by upgrading the `cause` to `upstream`/`construction` is part of the task even where nothing is removed.)
+
+  ## Why this module is tractable (and where the sibling says it is NOT)
+
+  Every site has a **precedent in the imported sibling** `CFT/Foundations/TateConnectingReprNeg.lean` and its definition verdicts — but read the sibling's outcome honestly, because its hardest analogues KEPT their debt under an `upstream` annotation:
+  - `tateCohomologyNegOneIsoKerNorm_moduleCatHomologyClass` (sibling :407-445) is the **flag-free** twin of our line-61 lemma — it uses the already-imported `tateCohomologyNegOneIso_trans_kernelTateToKerNorm` (:373, `rfl`) and `tateCohomologyNegOneIsoKerNorm_hom_subtype` (:382) instead of lax `rfl`. This one is genuinely removable.
+  - The landed verdicts `negSeamBottomMap` (api-lemma, NOT tagged — "LinearMap structure literal whose map_add'/map_smul' carry the chase; its _apply lemma is the interface"), `negSeamBottom` (tagged), `tateNegSeamBottom` (tagged) are the exact templates for our `negTwoSeamBottomMap`/`negTwoSeamBottom`/`tateNegTwoSeamBottom`.
+  - `tateCohomologyNegOneIsoKerNorm` and `tateCohomologyIsoGroupHomology` are already `@[implicit_reducible]` in `Tate.lean` with verdicts.
+  - **CAUTION from the sibling's bridge lemma** `tateCohomologyNegOneIso_comp_tateNegSeamBottom`: it carries the sibling's only flag (`cause: upstream`, statement crosses ConnectData plain defs) AND a `erw [hL, hR]` at :733 that the sibling's own debt task KEPT under a separate `erw::…` annotation at `cause: upstream` (needs: `CochainComplex.ConnectData.X`/`.d`/`.cochainComplex`, `groupHomology.chainsMap₁`). Our line-604 `tateδ_negTwo_bridge` and its erws (713/753) are the one-degree-lower twins of exactly that lemma, so expect the same two outcomes to be live here: narrowed-then-annotated, not guaranteed removal.
+
+  The mechanical sweeps (§C6, §C19) already stripped every flag the compiler did not insist on, so these 4 are load-bearing: this is per-definition proof/definition work under PORT_STANDARD §3 (≤ 25 tool calls per definition), **not** a sweep.
+
+  ## Inventory
+
+  | line | declaration | kind | why it bites | honest fix |
+  |---|---|---|---|---|
+  | 61 | `tateCohomologyNegOneIsoKerNorm_hom_moduleCatHomologyClass` | respectTransparency | 3 lax `rfl`s: `hfac := rfl` unfolds iso-composite `tateCohomologyNegOneIsoKerNorm`; `hsub`/`hcomp` cross `kernelTateToKerNorm`'s kernel legs | port sibling :407 structure: `tateCohomologyNegOneIso_trans_kernelTateToKerNorm` + `tateCohomologyNegOneIsoKerNorm_hom_subtype` (see G2 for the exact per-block script) |
+  | 533 | `homologyπ_tateCohomologyIsoGroupHomology_negTwo` | respectTransparency | `rw [show (isoGH …).hom = (homologyIsoNeg …).hom from rfl]` unfolds Mathlib `isoGroupHomology` → ConnectData `homologyIsoNeg` | construction eq-lemma `tateCohomologyIsoGroupHomology_eq_homologyIsoNeg` in Tate.lean **proved via a Mathlib isoGroupHomology component lemma** (a plain `rfl` there just relocates the flag → then annotate `upstream` instead) |
+  | 604 | `tateδ_negTwo_bridge` | respectTransparency | ~170-line chase: `change…;rfl` chainsMap₁→mapRange/lmapDomain (704-709), evalNeg object defeq, `rw [hchain₂];rfl` (~752) d₁₀, closing `simp only […negTwoSeamBottomMap…];rfl` (778-780) | `negTwoSeamBottomMap_apply` (G3) + Mathlib chainsMap/d₁₀ `_apply` lemmas; narrow then `upstream`/`construction` annotate if residual (sibling twin kept its flag) |
+  | 774 | `tateNegTwoSeamBottom_H1π` | respectTransparency | `simp only [… quotKerEquivOfSurjective_symm_apply, liftQ_apply]` needs H1 quotient carrier identified definitionally | retest deletion; else `@[simp]` descent lemma / tag `tateNegTwoSeamBottom` + `_apply` |
+  | 713 | `tateδ_negTwo_bridge` (hx₂) | erw ×2 | `(x₂ ≫ f).hom 1` vs `f.hom (x₂.hom 1)` at ConnectData objects; `rw` can't match (only LHS composite, hR matches already) | `exact hL.trans hR.symm` **verified flag-OFF**; else keep erw + `erw::…` upstream annotation (sibling :733 precedent) |
+  | 753 | `tateδ_negTwo_bridge` (hx₁) | erw ×2 | same composite-application mismatch, **both sides composite**; hR's own proof ends `rw [hchain₂]; rfl` (a 604-flag step, not an erw concern) | `exact hL.trans hR.symm` **verified flag-OFF**; else keep erw + `erw::…` upstream annotation (sibling :733 precedent) |
+
+  ## Grouped plan (ordered by expected yield)
+
+  **G1 — the 4 `erw` legs (713, 753).** Try replacing each `erw [hL, hR]` with `exact hL.trans hR.symm` (fallback `simp only [ModuleCat.comp_apply]` then `rw [hL, hR]`). RATIONALE for why it *might* work where `rw`/`erw` fail: `exact`/`Eq.trans` elaborate up to isDefEq at the ambient (default/semireducible) transparency, not via the `rw`/kabstract motive unifier that is restricted to `instances` transparency — so `exact` can see through the `CochainComplex.ConnectData.X`/`.d` plain defs that make `(x ≫ f).hom 1` and `f.hom (x.hom 1)` syntactically differ. **MANDATORY honesty check (do NOT skip):** these erws live *inside* the line-604 flag scope, so a green build with the 604 flag ON proves nothing. You MUST confirm flag-independence by actually building with the 604 flag removed — temporarily delete the `set_option … in` above `tateδ_negTwo_bridge` (or hoist the `have hL`/`have hR`/`exact …` into a flag-free scratch lemma) and rebuild; a replacement that compiles only with the flag on is a §F40-rejected `erw`↔flag swap. **REALITY CHECK from the landed sibling:** the structurally identical `erw [hL, hR]` in `TateConnectingReprNeg.lean:733` (same `apply (ModuleCat.mono_iff_injective …).1; have hL; have hR; erw` shape, legs composite-applications at ConnectData-typed `(tateComplex _).X n`) was NOT removed by the sibling's own debt task — it was KEPT with an `erw::tateCohomologyNegOneIso_comp_tateNegSeamBottom` annotation at `cause: upstream` (needs: `CochainComplex.ConnectData.X`/`.d`/`.cochainComplex`, `groupHomology.chainsMap₁`). So the honest, sanctioned outcome for each leg is EITHER (a) it dissolves via `exact hL.trans hR.symm` *confirmed flag-OFF* → erw removed, OR (b) it does not → leave the `erw` and add an `erw::<decl>` upstream annotation mirroring the sibling. Because removability is coupled to the same ConnectData defeq the 604 flag carries, G1 is NOT guaranteed independent of G5 — treat `4 → 0` as the target and `4 → annotated-upstream` as the sibling-validated fallback, and do not force the count down by riding the retained flag. Still attempt G1 first: the `exact`-trans experiment is cheap and orthogonal to the def/API work.
+
+  **G2 — target flag (61).** Port the sibling's flag-free analogue `tateCohomologyNegOneIsoKerNorm_moduleCatHomologyClass` (TateConnectingReprNeg.lean:407-445) *structure exactly*. The two imported flag-free lemmas are `tateCohomologyNegOneIso_trans_kernelTateToKerNorm A : (tateCohomologyNegOneIso A).hom ≫ (kernelTateToKerNorm A).hom = (tateCohomologyNegOneIsoKerNorm A).hom` (:373, `rfl`) and `tateCohomologyNegOneIsoKerNorm_hom_subtype A : (tateCohomologyNegOneIsoKerNorm A).hom ≫ subtype = tateNegOneToH0 A ≫ (groupHomology.H0Iso A).hom` (:382). Steps: (i) replace `have hfac : … := rfl` with `have hfac := (tateCohomologyNegOneIso_trans_kernelTateToKerNorm A).symm`; (ii) the `hcomp` block statement matches `tateCohomologyNegOneIsoKerNorm_hom_subtype A` **verbatim**, so close it with `exact tateCohomologyNegOneIsoKerNorm_hom_subtype A`; (iii) **do NOT** apply that lemma to the separate `hsub` block — `hsub`'s statement is about `kernelTateToKerNorm` alone and will not typecheck. Either drop `hsub` entirely and prove `hcomp` directly (cleanest, matches the sibling, which has a single `hsub : (iso ≫ kernelTateToKerNorm) ≫ subtype = tateNegOneToH0 ≫ H0Iso.hom := by rw [tateCohomologyNegOneIso_trans_kernelTateToKerNorm]; exact tateCohomologyNegOneIsoKerNorm_hom_subtype A`, then `congrArg (fun m => m.hom cls) …; tateNegOneToH0_moduleCatHomologyClass`). Delete the flag. No new verdict needed (reuses `tateCohomologyNegOneIsoKerNorm`'s tag + its two interface lemmas). Do **not** `simp only [tateCohomologyNegOneIsoKerNorm]`/`change` to re-expose the factorisation (unfold-our-own-def → hidden `ours` seam, and bumps `change`). set_option 4 → 3 (cheap, near-certain — the sibling twin is flag-free).
+
+  **G3 — bottom-map interface + descent flag (774).** Mirror the landed sibling verdicts exactly: (a) add rfl api-lemma `negTwoSeamBottomMap_apply z : (negTwoSeamBottomMap hS z : …) = Representation.Coinvariants.mk S.X₁.ρ (negTwoSeamPullback hS z)` **NOT tagged** (it is a `LinearMap` structure literal whose `map_add'`/`map_smul'` carry the chase — tagging would expose them; this exactly mirrors the `negSeamBottomMap` verdict reason) → verdict `api-lemma`; (b) `@[implicit_reducible]` on `negTwoSeamBottom` (an `ofHom` relabel) + `negTwoSeamBottom_hom_apply` → verdict `tagged`; (c) for line 774 first retest plain flag deletion (the `quotKerEquivOfSurjective` simp set may have grown), else add a `@[simp] tateNegTwoSeamBottom_comp_H1π` descent lemma stated at the goal's spelling, or tag `tateNegTwoSeamBottom` + `_apply`. Writes 2-3 verdict files. Also produces `negTwoSeamBottomMap_apply` for G5. Do not replace the `simp only` closer with a `change`/`show`. set_option → 2.
+
+  **G4 — source eq-lemma flag (533).** Add `tateCohomologyIsoGroupHomology_eq_homologyIsoNeg (A m n hmn) : (tateCohomologyIsoGroupHomology A m n hmn).hom = ((tateComplexConnectData A).homologyIsoNeg n m _).hom` in `Tate.lean` (attribute/lemma addition only — sigdiff unchanged), `rw` with it here in place of `show … from rfl`, drop the flag; update that def's verdict to cite the eq-lemma. Touches Tate.lean (~87 downstream modules rebuild — budget a full `lake build`). **Prove the eq-lemma via a Mathlib `isoGroupHomology` component lemma, not a bare `rfl`:** if its only proof is `rfl` *under the same flag* inside Tate.lean, that is relocation of the marker (§F40 rejected) — in that case leave the site here and annotate it `upstream` (`TateCohomology.isoGroupHomology`, `CochainComplex.ConnectData.homologyIsoNeg`). Do not convert `show … from rfl` to a `change`. set_option → 1 if it lands cleanly.
+
+  **G5 — the chase flag (604).** Last (depends on G1's erws, G3's `negTwoSeamBottomMap_apply`, and G4's `homologyπ_…_negTwo` consumed via `key2`). Replace the closing `simp only [… negTwoSeamBottomMap …]; rfl` (778-780) with `rw [negTwoSeamBottomMap_apply]` (removes an unfold-our-own-def site); replace the `change … ; rfl` chainsMap/d₁₀ steps (704-709) with Mathlib element/value lemmas (the proof already uses `groupHomology.chainsMap_f_1_comp_chainsIso₁`; add/use its `_apply` form and a d₁₀-apply lemma so `change`→`rw`, which also lowers `change`). Retest flag removal. Its sibling twin `tateCohomologyNegOneIso_comp_tateNegSeamBottom` KEPT its flag under an `upstream` annotation because the statement crosses ConnectData plain defs — so the realistic outcome is to narrow the chase and, if the flag cannot clear, record an `upstream` annotation (`CochainComplex.ConnectData.cochainComplex`/`.X`/`.d`, `groupHomology.chainsMap₁`) and/or `construction` (`negTwoSeamBottomMap`, whose verdict G3 creates). Never replace a `rfl` with an extra `change`/`show` (raises `change`), never swap the flag for more `erw`. set_option → 0 if removable, else 1-annotated.
+
+  ## Procedure
+
+  1. **Read first:** TechDebt Part I §8 (defeq/transparency, ~928-1588), §10 (`erw` removal recipe, 1616-1824), §13 (proof golf, 1825-2105), and §F40/§F43 (Part III). Read the module and the sibling `TateConnectingReprNeg.lean` (especially :373-445 for G2, and :700-740 for the KEPT erw at :733 that anchors G1's fallback) via `git show port/cft:<path>`.
+  2. **Work group by group** in the order G1 → G2 → G3 → G4 → G5 (G5 depends on G3/G4). G1's `exact`-trans experiment is cheap to attempt first, but its *bankability* is not guaranteed — if an erw replacement only compiles with the 604 flag on, defer that leg to the `erw::…` upstream annotation rather than banking a false removal. Respect PORT_STANDARD §3's ≤ 25 tool-calls-per-definition budget.
+  3. **After each group:** `lake build CFT.Foundations.TateConnectingReprNegTwo` (and a full `lake build` after any Tate.lean edit in G4), then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.TateConnectingReprNegTwo` and read the `hidden`/`declared` rows (hidden `ours` must stay 0; also list every undeclared row with a non-empty `needs_ours`, §F43, and decide uncaptured ones by their `blockours` column).
+  4. **One verdict file per tagged / api-lemma definition** under `dashboard/definitions/CFT.Foundations.<def>.json` (negTwoSeamBottomMap, negTwoSeamBottom, tateNegTwoSeamBottom as applicable; update tateCohomologyIsoGroupHomology if G4 lands), each with `task: port-debt-foundations-tateconnectingreprnegtwo-1`, the `verdict`/`tried`/`outcome`/`evidence`/`reason` fields in the house style, and the before/after seamcheck evidence.
+  5. **`sweep_erw.py` is allowed only AFTER tags/API lemmas**, to demote what they freed: `python3 dashboard/tools/sweep_erw.py run --files CFT/Foundations/TateConnectingReprNegTwo.lean`. Never use it to ride a flag.
+  6. **Annotations:** for every site that stays, upgrade/add a top-level entry in `dashboard/annotations.json` to `cause: upstream` or `cause: construction` (NOT the diagnostic `port-defeq-debt`/`transparency-drift`), keyed `CFT.Foundations.TateConnectingReprNegTwo::backward.isDefEq.respectTransparency=false::<decl>` for a kept flag and `CFT.Foundations.TateConnectingReprNegTwo::erw::<decl>` for a kept erw, with a `needs` list naming the Mathlib decls (`upstream`) or the verdict-backed CFT defs (`construction`), plus `note`/`task`/`date`/`minimised` as in the sibling's `tateCohomologyNegOneIso_comp_tateNegSeamBottom` entry. Mind §9 placement traps: `set_option … in` sits above the docstring and below `omit … in`; the line-533 site's `omit hS in` must stay above the flag.
+
+  ## Exit criteria
+
+  - Module green (`lake build CFT.Foundations.TateConnectingReprNegTwo`); full build green if Tate.lean was touched.
+  - `bash scripts/port-gate.sh` → **GATE PASS** (keep gate cache as-is; do not disable it).
+  - seamcheck: hidden `ours` = 0; every undeclared `needs_ours` row listed and decided.
+  - `set_option` and `erw` counts **strictly lower**, OR every remaining site carries a top-level `upstream`/`construction` annotation (`cause` upgraded away from the diagnostic value) with a cause the ledger holds (verdicts present for any `construction` defs). An `erw` left in place is acceptable **only** with an `erw::<decl>` `cause: upstream` annotation and only after a flag-OFF build confirmed it genuinely cannot demote (no silent flag↔erw swap).
+  - `change` count **not higher** than 8.
+  - `port_gate_check.py sigdiff port/cft` on the module → `rule 5 OK`.
+  - Task `notes:` record before/after `set_option`/`erw`/`change` counts, before/after seamcheck summaries, and a **per-site outcome table** (removed / narrowed / annotated-upstream / annotated-construction), plus a **Lessons:** block of 1-5 bullets for the next finalize to harvest. Record explicitly, for each erw leg, whether removal was confirmed flag-OFF or whether it was annotated upstream.
+
+  ## If a session runs out
+
+  Commit the green, landed groups (each group is independently buildable; G1 alone, if its erws demote flag-OFF, removes up to 4 erw). Leave the task status open, and write `notes:` with: which groups landed, current counts, the remaining sites with their chosen next step, and any seamcheck JSON paths. Never leave the module red or the gate failing on a commit.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/TateConnectingReprNegTwo.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 4, "erw": 4, "change": 8, "respectTransparency": 4, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-04) — done. Counts (module file): set_option 4 -> 2, erw 4 -> 4 (2 lines), change 8 -> 8.
+  Seamcheck before (.lake/seams.json at HEAD of this session after G2/G3 edits; original baseline row in
+  dashboard/seam-baseline.json): fail 10, declared 2, hidden 8, hidden_needs_ours 1 (negTwoCyclesIsoCycles₁_inv_iCycles).
+  After (.lake/seams3.json): fail 10, declared 2, hidden 8, hidden_needs_ours 0; declared rows needs_ours = [].
+  Per-site outcome:
+  - tateCohomologyNegOneIsoKerNorm_hom_moduleCatHomologyClass (flag): flag REMOVED, proof now uses the flag-free
+    `tateCohomologyNegOneIsoKerNorm_hom_subtype` (sibling structure), no hfac/hsub `rfl`s. Row still fails `.implicit`
+    on Mathlib-only constants (statement puts a `(inhomogeneousChains A).X 0` element into `(tateComplex A).sc'` cycles)
+    -> RELOCATED, annotated `<M>::upstream::tateCohomologyNegOneIsoKerNorm_hom_moduleCatHomologyClass`.
+  - tateNegTwoSeamBottom_H1π (flag): REMOVED (real reduction; row passes `.implicit`). New rfl API lemma
+    `tateNegTwoSeamBottom_hom_apply`; verdict dashboard/definitions/CFT.Foundations.tateNegTwoSeamBottom.json (api-lemma).
+  - homologyπ_tateCohomologyIsoGroupHomology_negTwo (flag): KEPT, annotated-upstream (top-level, cause upstream).
+    G4 eq-lemma not landed: `NatIso.ofComponents_hom_app` cannot match Mathlib's `isoGroupHomology` (components typed at
+    `homology`, Mathlib defines it under the flag), and flag-off the chase fails at `homologyπ_restrictionHomologyIso_inv_assoc`
+    (homologyIsoNeg's local `have` HasHomology instance). An eq-lemma would only relocate the flag into Tate.lean.
+  - tateδ_negTwo_bridge (flag): KEPT, annotated-upstream; needs_ours emptied (negTwoSeamBottomMap via new
+    `negTwoSeamBottomMap_apply`, negTwoSeamDiff via its equation lemma). Flag-off: key2 `Iso.eq_comp_inv`, x₂/x₁
+    `Module k ↑((tateComplex _).X n)` synthesis, final rfl.
+  - tateδ_negTwo_bridge erw ×4 (hx₂, hx₁): KEPT, annotated `<M>::erw::tateδ_negTwo_bridge` (upstream). Flag-off confirmation
+    impossible: with the flag off the proof fails before these lines (x₂/x₁ do not elaborate), so any replacement would ride
+    the flag.
+  - Bonus: `attribute [implicit_reducible] negTwoCyclesIsoCycles₁` (iso composite wrapper) removed the baseline hidden-ours
+    row negTwoCyclesIsoCycles₁_inv_iCycles; dashboard/seam-baseline.json entry emptied.
+  Verdicts written: negTwoSeamBottomMap (api-lemma), negTwoSeamDiff (restructured), negTwoCyclesIsoCycles₁ (tagged),
+  tateNegTwoSeamBottom (api-lemma). negTwoSeamBottom not tagged (no consumer, a tag would remove no seam).
+  Stale diagnostic `occurrences` entries for the two removed flags deleted.
+  Lessons:
+  - Next time, when a `rw [ModuleCat.hom_ofHom]` fails because the def's declared domain is an abstract ModuleCat
+    (`groupHomology A n`) rather than `ModuleCat.of k _`, add a `_hom_apply := rfl` API lemma at the declared spelling
+    instead of keeping a flag: it passes `.implicit` with no tag (tateNegTwoSeamBottom_H1π).
+  - Next time, in a `congrArg (fun m => m.hom cls) h` chase, give `set cls : tateCohomology A n := …` its type: untyped,
+    `cls` lives in `(tateComplex A).homology n` and `LinearMap.comp_apply` silently stops firing (unused-simp-arg warning).
+  - Watch for flags inside Mathlib itself (`TateCohomology.isoGroupHomology`, `ConnectData.homologyIsoNeg` with a local
+    `have` instance): a CFT eq-lemma over them can only relocate the flag; annotate upstream instead of attempting G4-style
+    eq-lemmas (cost here: 2 module builds, ~7 s each, `lake build CFT.Foundations.TateConnectingReprNegTwo`).
+  - Next time, test erw removability flag-off *first* by deleting the enclosing declaration's flag: if the proof breaks
+    before the erw line, the erw is coupled to the flag and goes straight to an `erw::` upstream annotation.

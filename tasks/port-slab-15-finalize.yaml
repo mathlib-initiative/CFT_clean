@@ -96,3 +96,4 @@ notes: |
   - Next time you harvest, grep Part II for the trap's keywords (`rw`, `kabstract`, `implicit_reducible`) before writing a new bullet,
     and fold new cures into the existing entry, saying when each cure applies. Count added lines per § with
     `git diff port/cft...HEAD -- TechDebt.md` against the ≤ 5-line budget before you commit (round 1 bounced on both).
+  harvested: port-slab-16-finalize

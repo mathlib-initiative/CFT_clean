@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.layerTateConnecting",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def",
+   "outcome": "no captured row names it after tagging (seamLayerClass_eq_layerTateConnecting is an uncaptured heartbeat-timeout row with an empty recorded `ours` set)",
+   "evidence": "seamcheck before/after on CFT.ClassFormations.TateDeltaZeroConcrete (.lake/seams_tdzc.json -> .lake/seams_tdzc2.json): hidden `ours` rows 12 -> 2 (the two left are uncaptured heartbeat-timeout rows whose recorded sets name other definitions); `lake build CFT.ClassFormations.TateDeltaZeroConcrete` green, warning-free."
+  }
+ ],
+ "reason": "Transparent wrapper: `(TateCohomology.δ (layerShortExact …) 0).hom.toAddMonoidHom`, a known map re-bundled (the two `have _ := …` lines keep port-source's unused binders referenced; they beta-reduce away).",
+ "task": "port-classformations-l47-4",
+ "date": "2026-10-06"
+}

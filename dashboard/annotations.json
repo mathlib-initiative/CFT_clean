@@ -11114,5 +11114,35 @@
   "difficulty": "S",
   "test_now": false,
   "depends_on": []
+ },
+ "CFT.ClassFormations.TateDeltaZeroConcrete::backward.isDefEq.respectTransparency.types=false::layerInfl_seamLayerClass_norm_eq_zero": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor",
+   "Rep.norm",
+   "Representation.ofQuotient",
+   "LinearMap.ofClass"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l47-4): the norm element of `Rep.quotientToInvariants A U₀` is pushed along `(Rep.quotientToInvariantsFunctor U₀).map j`, whose carrier is only defeq to the `Representation.ofQuotient` invariants after unfolding Mathlib's `Rep.quotientToInvariantsFunctor`/`Rep.norm`. Removing the marker breaks the build (`rewrite failed`).",
+  "task": "port-classformations-l47-4",
+  "date": "2026-10-06"
+ },
+ "CFT.ClassFormations.TateDeltaZeroConcrete::backward.isDefEq.respectTransparency=false::exists_refine_layerInfl_eq_of_coeff_layerInfl_eq_zero": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l47-4): the finite-layer system's objects are `(groupCohomology.functor ℤ _ 1).obj _` while the Tate bridge lands in `groupCohomology _ 1`; the transition-naturality step only typechecks after unfolding Mathlib's `groupCohomology.functor`. Removing the marker breaks the build (`No goals to be solved`).",
+  "task": "port-classformations-l47-4",
+  "date": "2026-10-06"
+ },
+ "CFT.ClassFormations.TateDeltaZeroConcrete::backward.isDefEq.respectTransparency=false::layerInfl_naturality": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tateProfinite"
+  ],
+  "note": "Load-bearing set (seamcheck, task port-classformations-l47-4): `tateProfinite` (unfolded to `colimit (finiteLayerSystem _ 1)` so that the `eqToHom (tateProfinite_of_pos _ 1 _)` legs of `layerInfl` compose with `colimit.ι`), plus Mathlib's `eqToHom`/`groupCohomology.functor`/`Eq.mpr`. `tateProfinite` already has a verdict (api-lemma, port-profinitecohomology-l32-1); this proof moves across the degree-`1` identification `tateProfinite_of_pos`, which is an `Eq` of objects, so the remaining unfolding is the cast through that object equation, not a wrapper of this module (the module's own wrappers, `layerInfl` included, are now `@[implicit_reducible]`). Without the marker the build fails at the `rw` that matches the colimit leg (verified: removing the flag gives `Tactic rewrite failed: Did not find an occurrence of the pattern`).",
+  "task": "port-classformations-l47-4",
+  "date": "2026-10-06"
  }
 }

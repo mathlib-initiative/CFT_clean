@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-shapirogluehomology-1
 title: 'Debt reduction: Foundations/ShapiroGlueHomology — 3 set_option, 2 erw: align barComplex/barResolution.complex seam
   via Rep.barResolution_complex, drop flags'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/Foundations/ShapiroGlueHomology.lean carries 3 scoped `backward.isDefEq.respectTransparency false` flags (one
@@ -101,3 +101,38 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 2, "change": 1, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+
+  2026-10-03 (worker, round 2 after reviewer request_changes) — DONE as an annotation-hygiene outcome: 0 sites removed,
+  every site kept and re-annotated `upstream` from the stale `transparency-drift` placeholders (the task's "Realistic
+  expectation"; §F40). Round 1 (d30ccb1d4) had dropped all markers by replacing the rewrites with default-transparency
+  `exact` terms; the reviewer rejected that as hiding (§C18, PORT_STANDARD §3 rule 8 / §4) and commit 086a37c61 restores
+  the module byte-for-byte to its port/cft text (`git diff port/cft -- CFT/Foundations/ShapiroGlueHomology.lean` is empty).
+  Counts before → after: set_option_core 3 → 3, respectTransparency 3 → 3, erw 2 → 2, change 1 → 1 (no reductions).
+  seamcheck: 4 FAIL rows, needs_ours = [] on every row (all Mathlib: Rep.barResolution, groupHomology, isoOfQuasiIsoAt,
+  HomotopyEquiv.ofIso, homologyFunctor, groupHomologyIso, Rep.Tor, HomologicalComplex.single); 3 declared, 1 hidden-upstream
+  (thm 4, never flagged). No CFT definitions involved → no verdict files, no tags.
+  Per-site outcome (all kept / annotated-upstream):
+    L63 flag (thm 1 groupHomologyIso_barResolution_hom): kept; occurrence entry refreshed to `cause: upstream` pointing at
+      top-level `CFT.Foundations.ShapiroGlueHomology::upstream::groupHomologyIso_barResolution_hom`.
+    L75 erw [Iso.inv_hom_id, Category.comp_id] (thm 1, 2 rewrites): kept; new occurrence keys `…::erw=::groupHomologyIso_barResolution_hom`
+      and `…::1`. Measured: strict `set_option backward.isDefEq.respectTransparency true in with_implicit erw [...]` passes,
+      strict `rw` fails ("Did not find an occurrence of Iso.inv ?self ≫ Iso.hom ?self"), while plain `rw` compiles under
+      the flag — the flag would absorb the `e`, so no demotion (§C18).
+    L78 flag + L107 change (thm 2 barResolution_homologyπ_comp_groupHomologyIso_inv_H0Iso): kept; occurrence refreshed to
+      upstream. `rw [Rep.barResolution_complex]` in place of the `change` has no type-correct motive flag-off.
+    L116 flag (thm 3 groupHomologyIso_inv_eq_barResolution): kept; occurrence refreshed to upstream. Flag-off the only failure
+      is `(by simpa using comm)`; the candidate `comm.trans (Category.comp_id _).symm` FAILS the absorber test
+      (`set_option backward.isDefEq.respectTransparency true in with_implicit exact …`: type mismatch
+      `P.π.f 0 ≫ 𝟙 (((ChainComplex.single₀ (Rep k H)).obj (Rep.trivial k H k)).X 0)` vs `𝟙 (Rep.trivial k H k)`).
+    Thm 4 homologyπ_comp_groupHomologyIso_inv_H0Iso (never flagged, hidden upstream seam): top-level `::upstream::` note.
+  The four top-level `::upstream::` notes were reworded (kept/annotated, not "RELOCATED"). sigdiff vs port/cft: rule 5 OK.
+  Lessons:
+  - Next time, run the absorber test (TechDebt §8, "The flag blinds `with_implicit`") on any term that replaces a
+    flag-off-failing rewrite BEFORE committing: an `exact (Category.assoc _ _ _).trans …` chain that closes the goal flag-off
+    only proves `exact` unifies at default; in this module all three such repairs failed it, so the correct outcome was
+    "0 removed, all re-annotated upstream".
+  - Watch for `Rep.barResolution_complex` as a "lever": its motive fails whenever the goal also mixes `groupHomology A n`
+    with `(inhomogeneousChains A).homology n` (or the cohomology analogue), which it cannot touch. Check for that mix first.
+  - Next time an `erw` sits under a `respectTransparency false` flag, measure strict `erw` vs strict `rw` with
+    `set_option backward.isDefEq.respectTransparency true in with_implicit …` (one scratch `lake env lean .lake/<copy>.lean`
+    per variant, ~3 s) and cite the result in the `erw=` annotation; a plain-`rw` compile under the flag is not evidence.

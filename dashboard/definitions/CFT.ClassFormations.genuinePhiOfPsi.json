@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.genuinePhiOfPsi",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the def (FiniteNakayamaTatePontryaginNatDeflGenuineRecon)",
+   "outcome": "genuinePhiOfPsi_evalPairing_bridge no longer needs it (needs: Representation.tprod only); genuineCoeffDescent_eq_genuinePhiOfPsi drops it from its load-bearing set",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.DeflationCupProjectionGenuinePairingBridge CFT.ClassFormations.GenuineCoeffDescentReconcile: hidden ours 1 -> 0 in the bridge; lake build green"
+  }
+ ],
+ "reason": "transparent wrapper: `resIhomIso … ≪≫ (Rep.ihom _).mapIso ψ ≪≫ (genuineResIhomFixedIso …).symm`, a composite of three named isos",
+ "task": "port-classformations-l57-1",
+ "date": "2026-10-07"
+}

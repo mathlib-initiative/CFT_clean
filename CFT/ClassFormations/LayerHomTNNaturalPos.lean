@@ -112,6 +112,9 @@ of the Hom-side layer functor.
 Instantiated at `j = 2 - i ≤ 0` this is the A-side of the layer Nakayama–Tate
 duality of `cf:nakayama-tate-profinite` (`i ≥ 2`). -/
 -- blueprint.tex cf:nakayama-tate-profinite (A-side layer-dual functor, `i ≥ 2`)
+-- `@[implicit_reducible]`: `Functor.mk` of known objects (`FiniteGrp.of` of the Pontryagin
+-- duals of the layers) and known maps (`PontryaginDual.map` of the layer maps); laws are Props.
+@[implicit_reducible]
 noncomputable def aSidePosLayerDualFunctor (A : Rep ℤ G) [Module.Finite ℤ A] (j : ℤ)
     (hj : j ≤ 0) : (OpenNormalSubgroup G)ᵒᵖ ⥤ FiniteGrp where
   obj U := FiniteGrp.of

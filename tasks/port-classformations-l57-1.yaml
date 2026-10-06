@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l57-1
 title: "Port 4 ClassFormations module(s), import level 57, slab 18: DeflationCupProjectionGenuinePairingBridge, DeflationForwardMorphismNTNat, GenuineCoeffDescentReconcile, LayerHomTNPosPerU"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l47-3, port-classformations-l51-2, port-classformations-l53-1, port-classformations-l54-1, port-classformations-l56-1, port-classformations-l56-2]
 summary: "Port 4 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
@@ -58,3 +58,25 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  Session 2026-10-07 (worktree_000539): all 4 modules ported, full build green, GATE PASS.
+  - Retired names: `Foundations.tateCohomology`/`CFT.Foundations.tateCohomology` -> Mathlib `tateCohomology`;
+    `tateCohomologyFunctor (k := ℤ)` -> `(R := ℤ)`; `fixedRep`/`CFT.ProfiniteCohomology.fixedRep` ->
+    `Rep.quotientToInvariants` (the `open CFT.ProfiniteCohomology (fixedRep)` lines deleted);
+    `CFT.Foundations.infTransEquiv` -> `QuotientGroup.quotientQuotientEquivQuotient`. No map entries added.
+  - File-level `attribute [local instance] Fintype.ofFinite` (3 files) -> named private local instance.
+  - Tagged `@[implicit_reducible]` (wrappers): genuinePhiOfPsi, genuineCoeffDescent, genuineHomFixedRepIso (alias),
+    ihomCongr, posLayerRedInner, posLayerRedQ, aSidePosLayerDualFunctor. API lemma: posLayerRedW_le_fixer
+    (posLayerRedW verdict api-lemma). Repointed nakayamaTatePontryaginEquiv_deflMor_naturality to the
+    `nakayamaTatePontryaginEquiv_apply_eq_characterModule` / `layerHomToMulCont_apply` API (existing verdicts).
+  - Declared: genuineCoeffDescent_eq_genuinePhiOfPsi (construction; genuineResIhomFixedIso verdict difficult);
+    the two `respectTransparency.types` flags (load-bearing, tested) annotated upstream (CharacterModule, FiniteGrp.of).
+  Lessons:
+  - next time, a `sed` for `Foundations.tateCohomology` must anchor `CFT.Foundations.` first (or use a
+    lookbehind): the bare pattern rewrote `CFT.Foundations.tateCohomology` to the nonexistent `CFT.tateCohomology`.
+  - next time, tag `≪≫`-composite / alias iso defs on a seam path before attempting API rewrites: tagging
+    genuineHomFixedRepIso/ihomCongr also cleared the hidden seams of their own apply lemmas in landed modules.
+  - next time, watch for `Rep.hom_comp` producing `Representation.IntertwiningMap.comp` (not `LinearMap.comp`):
+    rewrite with `IntertwiningMap.comp_apply`; on `quotientToInvariants` carriers this then hits the
+    `hV2` vs `AddCommGroup.toIntModule` mismatch (BUMP.md §A.1) — a vector-level `rfl` there is an intrinsic seam.
+

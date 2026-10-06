@@ -62,6 +62,8 @@ q̄).ker` (a plain normal subgroup of the finite residual quotient) for the genu
 coefficient descent `φ`. -/
 -- blueprint.tex tn:nakayama-tate (finite/Hom form; coefficient identification at a
 -- trivial-action normal subgroup) + cf:nakayama-tate-profinite (dual form) — φ interchange
+-- `@[implicit_reducible]`: a transparent wrapper (an alias of `homFixedRepIsoOfSubgroup`).
+@[implicit_reducible]
 noncomputable def genuineHomFixedRepIso (A C : Rep k H) (U : Subgroup H) [U.Normal]
     (htriv : ∀ (u : U) (a : A), A.ρ (u : H) a = a) :
     Rep.quotientToInvariants ((Rep.ihom A).obj C) U ≅

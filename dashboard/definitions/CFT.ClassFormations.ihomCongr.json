@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.ihomCongr",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the def (CofinalLayerHomTNPosResidualCoeffTransport)",
+   "outcome": "ihomCongr_hom_apply / ihomCongrMor_* and genuineCoeffDescent_eq_genuinePhiOfPsi no longer need it (only Mathlib's Rep.ihom remains)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.CofinalLayerHomTNPosResidualCoeffTransport CFT.ClassFormations.GenuineCoeffDescentReconcile: hidden ours 0; lake build green"
+  }
+ ],
+ "reason": "transparent wrapper: `(internalHom.obj (op A₁)).mapIso eB ≪≫ ((internalHom.mapIso eA.op).app B₂).symm`",
+ "task": "port-classformations-l57-1",
+ "date": "2026-10-07"
+}

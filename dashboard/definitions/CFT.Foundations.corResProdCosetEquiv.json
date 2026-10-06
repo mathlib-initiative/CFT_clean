@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.corResProdCosetEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Added rfl lemma `corResProdCosetEquiv_apply : corResProdCosetEquiv hFH q = (corResProdCosetH hFH q, corResProdCosetF hFH q)` and replaced `(fun p => rfl)` in corResComp_eq_corCochainMap' by `(fun p => by rw [corResProdCosetEquiv_apply]; rfl)` (the remaining `rfl` unfolds only the tagged corResProdSection).",
+   "outcome": "WORKS: row no longer names it.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --upstream min --uncaptured-ours-check-units 1000000 --out .lake/seams4.json CFT.Foundations.Corestriction: hidden_needs_ours 5 -> 0 (fail 21 -> 18, every remaining row Mathlib-only)"
+  }
+ ],
+ "reason": "An `Equiv` structure literal with proof fields; consumers use `corResProdCosetEquiv_apply`.",
+ "task": "port-slab-17-followup-1",
+ "date": "2026-10-06"
+}

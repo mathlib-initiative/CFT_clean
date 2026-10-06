@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l50-3
 title: "Port 3 Duality module(s), import level 50, slab 18: FiniteLayerCupNegOne, FiniteLayerCupTNAgreementPos, HomRepPPartIsoProf"
-status: open
+status: complete
 priority: high
 depends_on: [port-cup-l22-1, port-duality-l05-1, port-duality-l07-1, port-duality-l46-1, port-duality-l49-3, port-finitereciprocity-l49-1, port-profinitecup-l26-1, port-tatenakayama-l21-1]
 summary: "Port 3 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
@@ -57,3 +57,30 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  Done 2026-10-06 (worktree_000497). All three modules ported, green, gate-checked.
+  - Retired names: `fixedRep` -> `Rep.quotientToInvariants`; `CFT.Foundations.tateCohomology(Functor)` -> Mathlib root
+    `tateCohomology(Functor)`; deprecated `TensorProduct.induction_on` -> `TensorProduct.inductionOn` (no `zero` case).
+  - File-level `attribute [local instance] Fintype.ofFinite`: dead in Pos (deleted); NegOne needs it for
+    `sum_rho_coord_eq_zero_of_tateNorm_eq_zero`'s `∑ σ : Γ` under `[Finite Γ]` -> named private local instance
+    `instFintypeOfFiniteFiniteLayerCupNegOne`. The section-scoped `attribute [local instance 100000] Rep.hV2` in NegOne
+    (caught by rule 1's regex) was dead: deleted.
+  - Tagged `@[implicit_reducible]` (transparent wrappers, verdict files under dashboard/definitions/): finiteLayerCupCoeff,
+    negOneTateCoord, finiteLayerCupCochainNegOneRaw, finiteLayerCupCochainNegOne, finiteLayerCupCoeffEval, negOneSrcClass;
+    new rfl API lemma `finiteLayerCupCoeffEval_apply_coe` replaced a default-transparency `change`.
+  - Declared + annotated: Pos::evalPairing_fixedLayer_coeff_square_swapped and
+    Pos::profiniteLayerCup_evalPairing_swapped_eq_nakayamaPairing (tensorCoeff api-lemma verdict,
+    homFixedRepIsoOfSubgroup difficult verdict); NegOne::finiteLayerCupCochainNegOne_mem_cocycles (inherited `.types`).
+  - Long proofs: homology_agreement 131 -> 89 lines (extracted private `tateIso_hom_map_inv_π_cocyclesMk`, dropped stale
+    plan comment); mem_cocycles reuses `negOneTateCoord_normCoinvariants_zero` (moved above it) instead of a 35-line inline
+    duplicate. Three-question comments on the four proofs > 40 lines.
+  Lessons:
+  - Next time, run `python3 scripts/port_gate_check.py global-options <files>` right after copying: its regex also
+    catches a section-scoped `attribute [local instance N] X` (priority form), which the build never complains about.
+  - Next time a port-source proof re-proves inline a lemma stated later in the same file, move the later declaration up
+    and reuse it: sigdiff is order-insensitive, and it removed 35 lines here at no statement cost.
+  - Watch for script-inserted `omit … in` lines when later inserting a new declaration "before the docstring" of a
+    theorem: the `omit` silently re-attaches to the new declaration (seen only as a fresh unusedSectionVars warning).
+  - Next time, replicate the gate's seam step on just your modules (`seamcheck.py --cache none --upstream superset
+    --uncaptured-ours-check-units 1000000 …` then `port_gate_check.py seams <json> <files>`, ~4 min for 3 modules):
+    uncaptured rows naming `ours` constants are only judged by the ours-blocked check, which the plain run skips.

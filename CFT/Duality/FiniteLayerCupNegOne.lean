@@ -44,7 +44,7 @@ The three obligations of the parent branch:
   `hlctop`) as the `i = 0` branch and the rest of the finite-layer continuity chain.
 * `finiteLayerCupCochainNegOne_homology_agreement` — after post-composing with
   the class map `H2π`, the map represents `finiteLayerCupChar … (-1) … V yV`
-  through the homology models (`sorry -- proof: dual-1-3-1-1-1-2-2-3`).
+  through the homology models.  **Proved** (`dual-1-3-1-1-1-2-2-3`).
 
 ## Reuse
 
@@ -131,6 +131,74 @@ noncomputable def finiteLayerCupCochainNegOneRaw
       (Rep.quotientToInvariants C (V : Subgroup G)) (finiteLayerCupCoeff A C V) 2
       (negOneTateCoord A C V z) yRep ![p.1, p.2]
 
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, p = -1): N_Γ kills the singleton coordinate
+set_option backward.isDefEq.respectTransparency false in
+/-- **Norm vanishing from a degree-`0` Tate-norm cycle.**  If the Tate norm kills a
+`0`-chain `e ∈ (inhomogeneousChains B).X 0` (the singleton Finsupp over `Fin 0 → Γ`),
+then the group norm `∑ σ, B.ρ σ` kills its unique coordinate `e ()`.  Stated at clean
+`Rep ℤ Γ` generality (finite `Γ`) so that the `Finsupp.lsum` / `Rep.tateNorm_eq`
+machinery runs over `B`'s single canonical module instance, avoiding the
+`AddCommGroup.toIntModule` vs `Rep.quotientToInvariants`-module diamond when specialised to `Γ =
+G/V`. -/
+theorem sum_rho_coord_eq_zero_of_tateNorm_eq_zero
+    {Γ : Type} [Group Γ] [Finite Γ] (B : Rep ℤ Γ)
+    (e : (groupHomology.inhomogeneousChains B).X 0)
+    (h : (Rep.tateNorm B).hom e = 0) :
+    ∑ σ : Γ, B.ρ σ ((show (Fin 0 → Γ) →₀ B from e) default) = 0 := by
+  -- `Rep.tateNorm` acts pointwise as `f ↦ (_ ↦ N_Γ(f default))` (`Rep.tateNorm_eq`).
+  have hval : ⇑((Rep.tateNorm B).hom) e = fun _ : (Fin 0 → Γ) => B.ρ.norm (e default) := by
+    rw [Rep.tateNorm_eq]
+    funext y
+    simp only [ModuleCat.hom_ofHom, Finsupp.lsum_apply]
+    rw [Finsupp.sum_fintype _ _ (fun _ => map_zero _), Fintype.sum_unique, LinearMap.pi_apply]
+  have h0 : B.ρ.norm (e default) = 0 := congrFun (hval ▸ h) default
+  simpa only [Representation.norm, LinearMap.sum_apply] using h0
+
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, p = -1): z () ∈ ₙM = ker N_G
+set_option backward.defeqAttrib.useBackward true in
+set_option backward.isDefEq.respectTransparency false in
+omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
+/-- **Source norm-kernel condition (i = -1).**  The degree-`(-1)` Tate coordinate
+`negOneTateCoord z = z ()` of a cocycle `z ∈ finiteLayerCycles A C V (-1)` lies in
+the norm kernel `ₙ((Hom(A,C))^V) = ker N_{G/V}`, i.e. its coinvariant class is
+killed by `normCoinvariantsToInvariants`.  This is exactly the `hx` premise the
+explicit `p = -1` representative lemma `CFT.Cup.tateNegOneClass` /
+`tateCup_explicit_pNegOne_q_ge_two` requires, and it is forced by the
+degree-`(-1)` Tate cocycle condition `z.property` (the `finiteLayerCycles`
+membership: `Rep.tateNorm` kills the underlying `0`-chain). -/
+theorem negOneTateCoord_normCoinvariants_zero
+    (z : finiteLayerCycles A C V (-1)) :
+    (CFT.Foundations.normCoinvariantsToInvariants
+          (Rep.quotientToInvariants (homRep A C) (V : Subgroup G))).hom
+        (((Rep.coinvariantsMk ℤ (G ⧸ (V : Subgroup G))).app
+            (Rep.quotientToInvariants (homRep A C) (V : Subgroup G))).hom
+                (negOneTateCoord A C V z)) = 0 := by
+  apply CFT.Cup.normCoinvariants_eq_zero_of_sum_rho
+  -- `z.property` places `z.1` in `ker (d (-1) 0) = ker (Rep.tateNorm M)`.
+  have hnext : (ComplexShape.up ℤ).next (-1 : ℤ) = 0 :=
+    (ComplexShape.up ℤ).next_eq' (by simp)
+  -- Present the underlying `0`-chain `z.1` at the `inhomogeneousChains` carrier (defeq)
+  -- so the clean-generality helper unifies without a coercion search.
+  have hz : (Rep.tateNorm (Rep.quotientToInvariants (homRep A C) (V : Subgroup G))).hom
+        (show (groupHomology.inhomogeneousChains
+          (Rep.quotientToInvariants (homRep A C) (V : Subgroup G))).X 0
+          from (z : ↥(finiteLayerCycles A C V (-1))).1) = 0 := by
+    have hmem := LinearMap.mem_ker.mp z.2
+    -- `finiteLayerSc.g = (tateComplex M).d (-1) (next (-1))` (defeq); rewrite the seam
+    -- index to `0` and identify `d (-1) 0 = Rep.tateNorm M` (`tateComplex_d_neg_one`, rfl).
+    change ((tateComplex (Rep.quotientToInvariants (homRep A C) (V : Subgroup G))).d (-1)
+        ((ComplexShape.up ℤ).next (-1))).hom
+        (z : ↥(finiteLayerCycles A C V (-1))).1 = 0 at hmem
+    rw [hnext, tateComplex_d_neg_one] at hmem
+    exact hmem
+  -- The finite-layer coordinate `negOneTateCoord z = z ()` is the unique Finsupp
+  -- coordinate of the underlying `0`-chain `z.1`, so the clean-generality helper applies.
+  exact sum_rho_coord_eq_zero_of_tateNorm_eq_zero
+    (Rep.quotientToInvariants (homRep A C) (V : Subgroup G))
+    (show (groupHomology.inhomogeneousChains
+      (Rep.quotientToInvariants (homRep A C) (V : Subgroup G))).X 0
+      from (z : ↥(finiteLayerCycles A C V (-1))).1) hz
+
 -- BUMP: `↑(finiteLayerSc A C V (-1)).X₂` vs the `Finsupp` chains carrier is `default`-defeq only
 -- (A.1); the `Finsupp.sum_fintype` rewrite motive needs the `.types` knob.
 set_option backward.isDefEq.respectTransparency.types false in
@@ -148,50 +216,19 @@ theorem finiteLayerCupCochainNegOne_mem_cocycles
     (z : finiteLayerCycles A C V (-1)) :
     finiteLayerCupCochainNegOneRaw A C V yRep z ∈ cocycles₂ (Rep.quotientToInvariants C
         (V : Subgroup G)) := by
-  -- Pin the `ℤ`-module instance of the coefficient carrier to the one carried by the
-  -- representation (`.hV2`), so `Representation.norm` elaborates against the same instance
-  -- `(Rep.quotientToInvariants …).ρ` uses (avoiding the `AddCommGroup.toIntModule` vs `hV2` clash
-  -- for `Rep ℤ`).
-  -- cf. `FiniteLayerCompact.termTopology_continuous_tateNorm`.
-  let : Module ℤ (Rep.quotientToInvariants (homRep A C) (V : Subgroup G)) :=
-    (Rep.quotientToInvariants (homRep A C) (V : Subgroup G)).hV2
+  -- Length (41 lines): necessary. The norm-kernel premise was extracted (it duplicated
+  -- `negOneTateCoord_normCoinvariants_zero`, ~35 lines inline at port-source); what remains is
+  -- the inhomogeneous-`d₂` → `d₂₃` translation on `![g, h, j]` (three `contractNth` faces).
+  -- A general lemma `d₂ f = 0 → (fun p => f ![p.1, p.2]) ∈ cocycles₂` (via Mathlib's
+  -- `comp_d₂₃_eq`) would absorb it; it has one consumer here, so not extracted.
+  -- Direct, not circular.
+  -- Pin the `ℤ`-module instance of `C^V` to the representation's own (`.hV2`), so the
+  -- closing `module` normalises over one instance (`AddCommGroup.toIntModule` vs `hV2`).
   let : Module ℤ (Rep.quotientToInvariants C (V : Subgroup G)) := (Rep.quotientToInvariants C
       (V : Subgroup G)).hV2
-  -- The degree-`(-1)` cocycle condition on `z` places `x = negOneTateCoord z` in the
-  -- norm kernel `ₙM = ker N_G`: `z` lies in `ker (d (-1) 0) = ker (Rep.tateNorm M)`,
-  -- and `Rep.tateNorm` evaluates to `x ↦ N_G x` at the unique coordinate.
-  have hx : (CFT.Foundations.normCoinvariantsToInvariants
-        (Rep.quotientToInvariants (homRep A C) (V : Subgroup G))).hom
-        (((Rep.coinvariantsMk ℤ (G ⧸ (V : Subgroup G))).app
-          (Rep.quotientToInvariants (homRep A C) (V : Subgroup G))).hom
-              (negOneTateCoord A C V z)) = 0 := by
-    -- `z ∈ ker (tateComplex.d (-1) 0) = ker (Rep.tateNorm M)`.
-    have hk : (Rep.tateNorm (Rep.quotientToInvariants (homRep A C)
-        (V : Subgroup G))).hom z.val = 0 := by
-      have h0 := LinearMap.mem_ker.mp z.property
-      change ((tateComplex (Rep.quotientToInvariants (homRep A C) (V : Subgroup G))).d (-1)
-          ((ComplexShape.up ℤ).next (-1))).hom z.val = 0 at h0
-      rwa [show (ComplexShape.up ℤ).next (-1) = 0 from ComplexShape.next_eq' _ (by simp),
-        tateComplex_d_neg_one] at h0
-    -- `Rep.tateNorm M` evaluated at the empty tuple is the norm `N_G` of the coordinate
-    -- (`.hV2` pinned above, so `.ρ.norm` elaborates cleanly).
-    apply normCoinvariants_eq_zero_of_sum_rho
-    have hval : ⇑((Rep.tateNorm (Rep.quotientToInvariants (homRep A C) (V : Subgroup G))).hom) z.val
-        = fun _ : (Fin 0 → G ⧸ (V : Subgroup G)) =>
-          (Rep.quotientToInvariants (homRep A C) (V : Subgroup G)).ρ.norm
-              (negOneTateCoord A C V z) := by
-      rw [Rep.tateNorm_eq]
-      funext y
-      simp only [ModuleCat.hom_ofHom, Finsupp.lsum_apply]
-      rw [Finsupp.sum_fintype _ _ (fun _ => map_zero _), Fintype.sum_unique, LinearMap.pi_apply]
-      exact congrArg _ (congrArg _ (Subsingleton.elim _ _))
-    have hkpt : ⇑((Rep.tateNorm (Rep.quotientToInvariants (homRep A C) (V : Subgroup G))).hom) z.val
-        (fun i => i.elim0) = 0 := by rw [hk]; rfl
-    have hnorm : (Rep.quotientToInvariants (homRep A C) (V : Subgroup G)).ρ.norm
-        (negOneTateCoord A C V z) = 0 := by
-      rw [← congrFun hval (fun i => i.elim0)]; exact hkpt
-    -- Convert `N_G x = 0` to the `∑_σ ρ(σ) x = 0` form.
-    simpa [Representation.norm, LinearMap.sum_apply] using hnorm
+  -- `z.property` places `x = negOneTateCoord z` in the norm kernel `ₙM = ker N_G`
+  -- (`negOneTateCoord_normCoinvariants_zero`).
+  have hx := negOneTateCoord_normCoinvariants_zero A C V z
   -- The explicit `p = -1` cup cochain (`m = 1`, `q = 3`) is an inhomogeneous `2`-cocycle.
   have hd2 : inhomogeneousCochains.d (Rep.quotientToInvariants C (V : Subgroup G)) 2
       (tateNegOneCupCochain (Rep.quotientToInvariants (homRep A C) (V : Subgroup G))
@@ -306,6 +343,11 @@ theorem finiteLayerCupCoeffEval_continuous
     (c : ↥(Rep.quotientToInvariants A (V : Subgroup G))) :
     @Continuous _ _ (coeffTopology A C hlc V) (c2CoeffTopology C hlcC V)
       (finiteLayerCupCoeffEval A C V c) := by
+  -- Length (65 lines): necessary, mostly topology bookkeeping: the free `coeffTopology` is
+  -- pinned to `homRepLayerTopology`, the closed embedding `C^V ↪ C^W` is built, and the map is
+  -- written as a finite `ℤ`-combination of `continuous_homRepEv_coord`. No construction is
+  -- wrong (the value step goes through the API lemma `finiteLayerCupCoeffEval_apply_coe`); the
+  -- closed-embedding block is the reusable part and has no second consumer yet. Not circular.
   -- Pin the ambient `ℤ`-module instances to the `Rep`'s own (`hV2`), so the submodule
   -- scalar actions on `A`, `C` and the `homRepLM` linear-map action all coincide
   -- (avoiding the `Module ℤ` / `AddCommGroup.toIntModule` diamond).
@@ -481,74 +523,6 @@ noncomputable def negOneSrcClass (z : finiteLayerCycles A C V (-1)) :
   letI : Module ℤ ↑(finiteLayerCycles A C V (-1)) := (finiteLayerCycles A C V (-1)).module
   exact (finiteLayerHomologyEquiv A C V (-1)).symm ((finiteLayerBoundaries A C V (-1)).mkQ z)
 
--- blueprint.tex cup:tate-explicit (Prop. 2.14, p = -1): N_Γ kills the singleton coordinate
-set_option backward.isDefEq.respectTransparency false in
-/-- **Norm vanishing from a degree-`0` Tate-norm cycle.**  If the Tate norm kills a
-`0`-chain `e ∈ (inhomogeneousChains B).X 0` (the singleton Finsupp over `Fin 0 → Γ`),
-then the group norm `∑ σ, B.ρ σ` kills its unique coordinate `e ()`.  Stated at clean
-`Rep ℤ Γ` generality (finite `Γ`) so that the `Finsupp.lsum` / `Rep.tateNorm_eq`
-machinery runs over `B`'s single canonical module instance, avoiding the
-`AddCommGroup.toIntModule` vs `Rep.quotientToInvariants`-module diamond when specialised to `Γ =
-G/V`. -/
-theorem sum_rho_coord_eq_zero_of_tateNorm_eq_zero
-    {Γ : Type} [Group Γ] [Finite Γ] (B : Rep ℤ Γ)
-    (e : (groupHomology.inhomogeneousChains B).X 0)
-    (h : (Rep.tateNorm B).hom e = 0) :
-    ∑ σ : Γ, B.ρ σ ((show (Fin 0 → Γ) →₀ B from e) default) = 0 := by
-  -- `Rep.tateNorm` acts pointwise as `f ↦ (_ ↦ N_Γ(f default))` (`Rep.tateNorm_eq`).
-  have hval : ⇑((Rep.tateNorm B).hom) e = fun _ : (Fin 0 → Γ) => B.ρ.norm (e default) := by
-    rw [Rep.tateNorm_eq]
-    funext y
-    simp only [ModuleCat.hom_ofHom, Finsupp.lsum_apply]
-    rw [Finsupp.sum_fintype _ _ (fun _ => map_zero _), Fintype.sum_unique, LinearMap.pi_apply]
-  have h0 : B.ρ.norm (e default) = 0 := congrFun (hval ▸ h) default
-  simpa only [Representation.norm, LinearMap.sum_apply] using h0
-
--- blueprint.tex cup:tate-explicit (Prop. 2.14, p = -1): z () ∈ ₙM = ker N_G
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
-omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
-/-- **Source norm-kernel condition (i = -1).**  The degree-`(-1)` Tate coordinate
-`negOneTateCoord z = z ()` of a cocycle `z ∈ finiteLayerCycles A C V (-1)` lies in
-the norm kernel `ₙ((Hom(A,C))^V) = ker N_{G/V}`, i.e. its coinvariant class is
-killed by `normCoinvariantsToInvariants`.  This is exactly the `hx` premise the
-explicit `p = -1` representative lemma `CFT.Cup.tateNegOneClass` /
-`tateCup_explicit_pNegOne_q_ge_two` requires, and it is forced by the
-degree-`(-1)` Tate cocycle condition `z.property` (the `finiteLayerCycles`
-membership: `Rep.tateNorm` kills the underlying `0`-chain). -/
-theorem negOneTateCoord_normCoinvariants_zero
-    (z : finiteLayerCycles A C V (-1)) :
-    (CFT.Foundations.normCoinvariantsToInvariants
-          (Rep.quotientToInvariants (homRep A C) (V : Subgroup G))).hom
-        (((Rep.coinvariantsMk ℤ (G ⧸ (V : Subgroup G))).app
-            (Rep.quotientToInvariants (homRep A C) (V : Subgroup G))).hom
-                (negOneTateCoord A C V z)) = 0 := by
-  apply CFT.Cup.normCoinvariants_eq_zero_of_sum_rho
-  -- `z.property` places `z.1` in `ker (d (-1) 0) = ker (Rep.tateNorm M)`.
-  have hnext : (ComplexShape.up ℤ).next (-1 : ℤ) = 0 :=
-    (ComplexShape.up ℤ).next_eq' (by simp)
-  -- Present the underlying `0`-chain `z.1` at the `inhomogeneousChains` carrier (defeq)
-  -- so the clean-generality helper unifies without a coercion search.
-  have hz : (Rep.tateNorm (Rep.quotientToInvariants (homRep A C) (V : Subgroup G))).hom
-        (show (groupHomology.inhomogeneousChains
-          (Rep.quotientToInvariants (homRep A C) (V : Subgroup G))).X 0
-          from (z : ↥(finiteLayerCycles A C V (-1))).1) = 0 := by
-    have hmem := LinearMap.mem_ker.mp z.2
-    -- `finiteLayerSc.g = (tateComplex M).d (-1) (next (-1))` (defeq); rewrite the seam
-    -- index to `0` and identify `d (-1) 0 = Rep.tateNorm M` (`tateComplex_d_neg_one`, rfl).
-    change ((tateComplex (Rep.quotientToInvariants (homRep A C) (V : Subgroup G))).d (-1)
-        ((ComplexShape.up ℤ).next (-1))).hom
-        (z : ↥(finiteLayerCycles A C V (-1))).1 = 0 at hmem
-    rw [hnext, tateComplex_d_neg_one] at hmem
-    exact hmem
-  -- The finite-layer coordinate `negOneTateCoord z = z ()` is the unique Finsupp
-  -- coordinate of the underlying `0`-chain `z.1`, so the clean-generality helper applies.
-  exact sum_rho_coord_eq_zero_of_tateNorm_eq_zero
-    (Rep.quotientToInvariants (homRep A C) (V : Subgroup G))
-    (show (groupHomology.inhomogeneousChains
-      (Rep.quotientToInvariants (homRep A C) (V : Subgroup G))).X 0
-      from (z : ↥(finiteLayerCycles A C V (-1))).1) hz
-
 -- BUMP: `↥(finiteLayerCycles A C V (-1))` vs `↑(… .sc (-1)).moduleCatLeftHomologyData.K` is
 -- `default`-defeq only (A.1); `moduleCatCyclesIso_inv_*_apply` rewrites need the `.types` knob.
 set_option backward.isDefEq.respectTransparency.types false in
@@ -569,6 +543,11 @@ theorem negOneSrcClass_eq_tateNegOneClass
     negOneSrcClass A C V z
       = CFT.Cup.tateNegOneClass (Rep.quotientToInvariants (homRep A C) (V : Subgroup G))
           (negOneTateCoord A C V z) (negOneTateCoord_normCoinvariants_zero A C V z) := by
+  -- Length (71 lines): necessary. Both classes are homology classes of the same `(-1)`-cycle
+  -- read through two models (`finiteLayerSc`'s `moduleCatCyclesIso` vs Mathlib's
+  -- `cyclesIsoSc'` seam iso of `tateComplex`); `hel` (elementwise `cyclesIsoSc'_inv_iCycles`)
+  -- and `hval` (the `chainsIso₀` coordinate) are the two model comparisons. Candidate for
+  -- extraction if a second degree-(-1) consumer appears. Strategy direct, not circular.
   -- Rewrite the explicit representative as the degree-`(-1)` homology projection of the
   -- concrete Tate cycle (`homologyπ_tateNegOneTateCycle`), so both sides are the homology
   -- class of a cycle of the *same* short complex `(tateComplex M).sc (-1) = finiteLayerSc`.
@@ -679,6 +658,25 @@ theorem finiteLayerCupCochainNegOne_H2π_bridge
   change finiteLayerCupCochainNegOneRaw A C V yRep z (σ 0, σ 1) = _
   rw [finiteLayerCupCochainNegOneRaw, hσ]
 
+/-- **Degree-2 coefficient functoriality through `Ĥ² ≅ H²` on an explicit class.**  For
+`f : D ⟶ E` and an inhomogeneous `2`-cocycle `W` of `D`, transporting `[W]` to Tate
+cohomology, applying `Ĥ²(f)` and transporting back gives `[f ∘ W]`
+(`tateIso_hom_naturality` + `map_id_π_cocyclesMk`).  Extracted from
+`finiteLayerCupCochainNegOne_homology_agreement` (step 3). -/
+private theorem tateIso_hom_map_inv_π_cocyclesMk {Γ : Type} [Group Γ] [Finite Γ]
+    {D E : Rep ℤ Γ} (f : D ⟶ E) (W : (Fin 2 → Γ) → D)
+    (hW : (inhomogeneousCochains.d D 2).hom W = 0) :
+    (CFT.Foundations.tateCohomologyIsoGroupCohomology E 2).hom.hom
+        (((tateCohomologyFunctor (2 : ℤ)).map f).hom
+          ((CFT.Foundations.tateCohomologyIsoGroupCohomology D 2).inv.hom
+            ((groupCohomology.π D 2).hom (groupCohomology.cocyclesMk W hW))))
+      = (groupCohomology.π E 2).hom
+          (groupCohomology.cocyclesMk (f.hom ∘ W) (d_cochain_comp_eq_zero f W hW)) := by
+  rw [← ModuleCat.comp_apply, CFT.FiniteReciprocity.tateIso_hom_naturality,
+    ModuleCat.comp_apply,
+    ← ModuleCat.comp_apply _ (CFT.Foundations.tateCohomologyIsoGroupCohomology D 2).hom,
+    Iso.inv_hom_id, ModuleCat.id_apply, map_id_π_cocyclesMk]
+
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 /-- **Deliverable 4 (homology agreement).** After post-composing with the degree-2
 class map `H2π (Rep.quotientToInvariants C V)` (`cocyclesTwoClassMap_continuous`,
@@ -704,6 +702,12 @@ theorem finiteLayerCupCochainNegOne_homology_agreement
           (negOneSrcClass A C V z
             ⊗ₜ[ℤ] (groupCohomology.π (Rep.quotientToInvariants A (V : Subgroup G)) 3).hom
               (groupCohomology.cocyclesMk yRep hy)) := by
+  -- Length (89 lines; 131 at port-source): steps 3-4 were extracted (the bridge
+  -- `finiteLayerCupCochainNegOne_H2π_bridge`, and `tateIso_hom_map_inv_π_cocyclesMk` for the
+  -- degree-2 coefficient functoriality, which replaced ~25 lines), and a stale plan comment was
+  -- dropped. The rest is the two degree-cast normalisations (step 1's `tateCocycleClass`
+  -- restatement and the `rfl` restatement of the RHS in degree 2), whose length is the size of
+  -- the terms. No construction is wrong; strategy direct (explicit representative), not circular.
   have : NeZero (3 : ℤ).toNat := ⟨by norm_num⟩
   have : NeZero ((-1 : ℤ) + 3).toNat := ⟨by norm_num⟩
   rw [CFT.ProfiniteCup.profiniteLayerCup_eq_map, negOneSrcClass_eq_tateNegOneClass]
@@ -751,24 +755,6 @@ theorem finiteLayerCupCochainNegOne_homology_agreement
           (negOneTateCoord_normCoinvariants_zero A C V z) ⊗ₜ[ℤ]
         CFT.Cup.tateCocycleClass (Rep.quotientToInvariants A
             (V : Subgroup G)) 3 yRep hy)) = _ from key]
-  -- REMAINING (this task, steps 3+4).  After steps 1-2 the goal is
-  --   `(H2π (Rep.quotientToInvariants C V)).hom (finiteLayerCupCochainNegOne …)`
-  --     `= iso_C.hom (eqToHom ((tateCohomologyFunctor (-1+3)).map (fixedRepMap evalPairing)`
-  --         `(eqToHom ((isoGC (homRep⊗A) 2).inv (π (homRep⊗A) 2`
-  --           `(cocyclesMk (tateNegOneCupCochain … tensorCoeff 2 (negOneTateCoord z) yRep)))))))`.
-  -- Step 3 (coefficient functoriality): naturality of `tateCohomologyIsoGroupCohomology`
-  --   (`(TateCohomology.isoGroupCohomology 2).hom.naturality`, cf. `tateIso_hom_naturality`
-  --   in `CFT/FiniteReciprocity/Inflation.lean`) + `groupCohomology.functor_map` +
-  --   same-group `CFT.Cup.map_π_cocyclesMk` (φ = id, fA = fixedRepMap evalPairing) +
-  --   the pointwise coefficient-pull `ψ.hom (tateNegOneCupCochain … φ …) =`
-  --   `tateNegOneCupCochain … (φ ≫ ψ) …` (map_sum) with `tensorCoeff ≫ fixedRepMap =`
-  --   `finiteLayerCupCoeff` reduces the RHS to `(π (Rep.quotientToInvariants C V) 2).hom
-  -- (cocyclesMk Wc hWc)`,
-  --   `Wc = tateNegOneCupCochain … finiteLayerCupCoeff 2 (negOneTateCoord z) yRep`.
-  -- Step 4 (target model): `H2π = isoCocycles₂.inv ≫ π 2`, and
-  --   `isoCocycles₂.inv (finiteLayerCupCochainNegOne z) = cocyclesMk Wc hWc` modulo the
-  --   `Fin 2 → G/V ⇝ G/V × G/V` reindexing (`![p.1,p.2]`), reduces the LHS to the same
-  --   `(π (Rep.quotientToInvariants C V) 2).hom (cocyclesMk Wc hWc)`.
   -- Step 4 (target model, DONE): `finiteLayerCupCochainNegOne_H2π_bridge` rewrites the LHS to
   --   the bridge `(π (Rep.quotientToInvariants C V) 2).hom (cocyclesMk Wc hWc)`,
   --   `Wc = tateNegOneCupCochain … finiteLayerCupCoeff 2 (negOneTateCoord z) yRep`.
@@ -797,33 +783,9 @@ theorem finiteLayerCupCochainNegOne_homology_agreement
             ((groupCohomology.π (Rep.quotientToInvariants ((homRep A C) ⊗ A)
                 (V : Subgroup G)) 2).hom cW)))
       = _)
-  -- Goal: `(π (Rep.quotientToInvariants C V) 2).hom (cocyclesMk Wc hWc) = rhs2`.
-  have hnat := CFT.FiniteReciprocity.tateIso_hom_naturality (G' := G ⧸ (V : Subgroup G))
-      (fixedRepMap ((homRep A C) ⊗ A) C (evalPairing A C) (V : Subgroup G))
-  have happ := congr($hnat
-      ((CFT.Foundations.tateCohomologyIsoGroupCohomology
-          (Rep.quotientToInvariants ((homRep A C) ⊗ A) (V : Subgroup G)) 2).inv.hom
-        ((groupCohomology.π (Rep.quotientToInvariants ((homRep A C) ⊗ A)
-            (V : Subgroup G)) 2).hom cW)))
-  rw [ModuleCat.comp_apply, ModuleCat.comp_apply] at happ
-  -- Cancel the inner `isoGC_D.hom ∘ isoGC_D.inv`.
-  have hcancel : (CFT.Foundations.tateCohomologyIsoGroupCohomology
-        (Rep.quotientToInvariants ((homRep A C) ⊗ A) (V : Subgroup G)) 2).hom.hom
-        ((CFT.Foundations.tateCohomologyIsoGroupCohomology
-            (Rep.quotientToInvariants ((homRep A C) ⊗ A) (V : Subgroup G)) 2).inv.hom
-          ((groupCohomology.π (Rep.quotientToInvariants ((homRep A C) ⊗ A)
-              (V : Subgroup G)) 2).hom cW))
-      = (groupCohomology.π (Rep.quotientToInvariants ((homRep A C) ⊗ A)
-          (V : Subgroup G)) 2).hom cW := by
-    rw [← ModuleCat.comp_apply, Iso.inv_hom_id, ModuleCat.id_apply]
-  rw [hcancel, hcW] at happ
-  -- Coefficient functoriality on representatives: `map (id) fA 2 (π_D (cocyclesMk W))`
-  -- `= π_C (cocyclesMk (fA.hom ∘ W))`.
-  rw [map_id_π_cocyclesMk] at happ
-  -- `happ : rhs2 = π_C (cocyclesMk (fA.hom ∘ W) …)`.  Reduce the coefficient-pulled
-  -- cochain `fA.hom ∘ W` to the bridge cochain `Wc` (`tateNegOneCupCochain_map`,
-  -- `tensorCoeff ≫ fixedRepMap evalPairing = finiteLayerCupCoeff`, defeq).
-  refine Eq.trans ?_ happ.symm
+  -- Goal: `π_C (cocyclesMk Wc hWc) = rhs2`; `rhs2 = π_C (cocyclesMk (fA.hom ∘ W) …)` by the
+  -- extracted degree-2 coefficient functoriality.
+  rw [tateIso_hom_map_inv_π_cocyclesMk]
   congr 1
   apply (ModuleCat.mono_iff_injective
     (groupCohomology.iCocycles (Rep.quotientToInvariants C (V : Subgroup G)) 2)).1 inferInstance

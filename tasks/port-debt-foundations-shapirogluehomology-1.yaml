@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-shapirogluehomology-1
 title: 'Debt reduction: Foundations/ShapiroGlueHomology — 3 set_option, 2 erw: align barComplex/barResolution.complex seam
   via Rep.barResolution_complex, drop flags'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/Foundations/ShapiroGlueHomology.lean carries 3 scoped `backward.isDefEq.respectTransparency false` flags (one
@@ -101,3 +101,36 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 2, "change": 1, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+
+  2026-10-03 (worker, task port-debt-foundations-shapirogluehomology-1) — DONE. Commit d30ccb1d4.
+  Counts before → after: set_option_core 3 → 0, respectTransparency 3 → 0, erw 2 → 0, change 1 → 0.
+  seamcheck rows (.lake/seams-before.json → .lake/seams-after.json): 4 FAIL both times, needs_ours = [] on every row,
+  needs sets identical before/after:
+    groupHomologyIso_barResolution_hom: declared → hidden; needs Rep.barResolution, isoOfQuasiIsoAt, HomotopyEquiv.ofIso, groupHomology
+    barResolution_homologyπ_comp_groupHomologyIso_inv_H0Iso: declared → hidden; needs Rep.barResolution, groupHomology
+    groupHomologyIso_inv_eq_barResolution: declared → hidden; needs homologyFunctor, groupHomologyIso, Rep.Tor, HomologicalComplex.single
+    homologyπ_comp_groupHomologyIso_inv_H0Iso: hidden → hidden (unchanged); needs Rep.barResolution
+  The seams are statement-level (theorems 1, 2, 4 state arrows across `groupHomology A n` / `(inhomogeneousChains A).homology n`
+  and `(barResolution k G).complex` / `barComplex k G`), so no proof can be honest at `.implicit`: every flag removal is
+  RELOCATED, not reduced. Per-site outcome:
+    L63 flag (thm 1): removed → RELOCATED; top-level annotation `CFT.Foundations.ShapiroGlueHomology::upstream::groupHomologyIso_barResolution_hom`.
+    L75 erw [Iso.inv_hom_id, Category.comp_id] + rfl (thm 1): removed; proof is `rw [groupHomologyIso, Iso.trans_hom, groupHomologyIsoTor]`
+      then `exact (Category.assoc _ _ _).trans ((congrArg _ (Iso.inv_hom_id _)).trans (Category.comp_id _))`.
+    L78 flag (thm 2): removed → RELOCATED; `…::upstream::barResolution_homologyπ_comp_groupHomologyIso_inv_H0Iso`.
+    L107 change (thm 2): removed; `hinv` unchanged, then naturality square + `π_comp_H0Iso_hom` composed as a term.
+      `rw [Rep.barResolution_complex]` (the planned lever) FAILS: motive not type correct, because the goal also mixes
+      `groupHomology A 0` with `(inhomogeneousChains A).homology 0`, which that lemma cannot touch.
+    L116 flag (thm 3): removed → RELOCATED; `…::upstream::groupHomologyIso_inv_eq_barResolution`. Only flag-off failure was
+      `(by simpa using comm)` (simp's `comp_id` cannot match `P.π.f 0 ≫ 𝟙 _` across `single₀ … X 0`); now `comm.trans (Category.comp_id _).symm`.
+    Thm 4 (never flagged): annotated `…::upstream::homologyπ_comp_groupHomologyIso_inv_H0Iso` for completeness.
+  The three stale `transparency-drift` entries under `occurrences` were deleted (their flags are gone). No CFT definitions are
+  involved → no verdict files. sigdiff vs port/cft: rule 5 OK. Full `lake build` green; `bash scripts/port-gate.sh`: GATE PASS.
+  Lessons:
+  - Next time a `rw`/`simp` fails flag-off with "target not type-correct under implicit" because a *Mathlib* def body (here
+    `groupHomologyIsoTor`, typed `groupHomology A n ≅ _` but built from `(inhomogeneousChains A).homology n`) is ill-typed at
+    `.implicit`, try the same rewrite chain as an `exact` term (`(Category.assoc _ _ _).trans (congrArg _ (Iso.inv_hom_id _) …)`):
+    the elaborator unifies at default without the flag; report it as RELOCATED with an `::upstream::` annotation.
+  - Watch for `Rep.barResolution_complex` as a "lever": it only fires when the goal has no *other* ill-typed-at-implicit
+    spelling; any `groupHomology`/`groupCohomology` vs `inhomogeneousC(o)chains` mix makes its motive fail. Check that first.
+  - For `ProjectiveResolution.isoLeftDerivedObj_hom_naturality` at `f = 𝟙`, pass `comm.trans (Category.comp_id _).symm`,
+    not `by simpa using comm` — the simp form needs the flag (single₀ object seam).

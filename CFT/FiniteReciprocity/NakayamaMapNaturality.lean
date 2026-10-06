@@ -368,11 +368,12 @@ private theorem corDualTate_tnZeroDual_inv_tateZeroEvalIso (hC : IsClassModule C
   have : Fintype (G ⧸ H) := Fintype.ofFinite _
   have : H.FiniteIndex := inferInstance
   have hmid := tnZeroDual_naturality_res_corDual C c hC hγ H
-  -- Source-end square.  `(tateZeroEvalIso (res C)).hom` is the restricted `map` of
-  -- `tateZeroEvalIso_tateRes` only definitionally: its source is
-  -- `tateCohomology ((Rep.ihom (Zrep ↥H)).obj (res C)) 0`, not the syntactic
-  -- `tateCohomology (res ((Rep.ihom (Zrep G)).obj C)) 0`, so no equation lemma for
-  -- `tateZeroEvalIso` can be stated that `rw` could use; the identification is the type ascription.
+  -- Source-end square, `tateZeroEvalIso_tateRes` read through the type ascription.
+  -- `rw [← tateZeroEvalIso_tateRes, tateZeroEvalIso, Functor.mapIso_hom]` leaves the goal
+  -- `… ≫ (tateCohomologyFunctor 0).map (evalZC (res C)).hom = … ≫ (tateCohomologyFunctor 0).map
+  -- ((resFunctor H.subtype).map (evalZC C).hom)`: the two `evalZC` live on different objects
+  -- (`(Rep.ihom (Zrep ↥H)).obj (res C)` vs `res ((Rep.ihom (Zrep G)).obj C)`), so no equation can
+  -- be stated for `rw`; they agree only definitionally.
   have e_src : tateRes ((Rep.ihom (Zrep (G := G))).obj C) H 0
         ≫ (tateZeroEvalIso (Rep.res H.subtype C)).hom
       = (tateZeroEvalIso C).hom ≫ tateRes C H 0 :=
@@ -417,7 +418,8 @@ the Nakayama maps attached to `γ` and `γ_H = res^G_H γ`.  Stated at `i = 0, A
 --   occurrence of the pattern" (the middle objects are `ModuleCat.of ℤ (CharacterModule _)` vs
 --   `corDualTate`'s codomain); restating `corDualTate` between `ModuleCat` objects is a statement
 --   change in `Naturality.lean`, out of scope for a port.
--- * Strategy suboptimal or circular?  Not circular.
+-- * Strategy suboptimal or circular?  Not circular.  The marker stays for `invTop`/`tnZeroDual`
+--   (open task port-finitereciprocity-l48-1-1); see the annotation.
 theorem naturality_ver_square (hC : IsClassModule C)
     (hγ : IsFundamentalClass C (tateClassOfCocycle C c)) (H : Subgroup G) :
     letI : Fintype ↥H := Fintype.ofFinite _

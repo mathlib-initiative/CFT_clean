@@ -76,6 +76,23 @@ notes: |
     naturality_ver_square (uncaptured).
   - Long proofs: three-question comments on 11 theorems; infl_cup lost its cocycle-representative block to the new
     `exists_cocycle_tateCocycleClass_two`; naturality_ver_square's two `calc`s are forced (rw golf fails, see comment).
+  Round 2 (reviewer feedback, 2026-10-06):
+  - naturality_ver_square (was ~117 lines, now ~30): extracted the target-end square `verticalVer_tnTargetDual_inv`
+    and the middle+source square `corDualTate_tnZeroDual_inv_tateZeroEvalIso` (analogue of Naturality's
+    `resDualTate_tnZeroDual_inv_tateZeroEvalIso`; the repeated `tnZeroDual (res C) …` term is `set` once). The
+    `have hmapeq := rfl; rw [← hmapeq]` ladder is gone: `e_src` is `tateZeroEvalIso_tateRes` read through its type
+    ascription, with a comment quoting the residual goal `rw [← tateZeroEvalIso_tateRes, tateZeroEvalIso,
+    Functor.mapIso_hom]` leaves (the two `evalZC` live on different objects, so no equation exists).
+  - Tagged `@[implicit_reducible]` in Naturality.lean: verticalVer (`ModuleCat.ofHom (verLinear G H)`; clears the new
+    lemma's hidden ours row), verticalInclNorm (iso.inv ≫ tateRes ≫ iso.hom), rhoHNormQuot (instance-canonicalised
+    relabel of rhoNormQuot). naturality_ver_square's ours set: [invTop, tnZeroDual, verticalInclNorm, rhoHNormQuot] ->
+    [invTop, tnZeroDual]; marker kept (with it removed the ours-blocked check is FAIL before / HB-TIMEOUT after the
+    tags; .lake/seams-r5.json, -r6.json); annotation `needs` updated; l48-1-1 notes extended.
+  - tateFunctorMap_tateCocycleClass: `happ` now comes from `Foundations.tateCohomologyFunctor_map_comp_isoGroupCohomology`
+    solved for the inverse isos (`Iso.inv_comp_eq`, `Iso.eq_comp_inv`) and evaluated with `congrArg`; all four `erw`,
+    the `show … from rfl` rewrites and the terminal `rfl` are gone (no `erw` left in the three modules). Same API lemma
+    replaces the `show … from rfl` ladder in tateIso_hom_naturality; H1IsoOfIsTrivial_qzModInf1 uses `rw [qzModInf1]`.
+  - cyclicTargetAddEquivZMod verdict `reason` now says the fix is the consumer rewriting with the equation lemma.
   Lessons:
   - Next time, tag every wrapper `def` of a freshly ported module in one pass before the first seamcheck re-run: 20 tags
     in Inflation cleared 15 of 18 ours rows in one 5-minute seamcheck instead of one row per round.
@@ -85,3 +102,7 @@ notes: |
     would not clear `zmodToQModZ_invTop_eq` (an API lemma is needed), saving a NakayamaMap rebuild.
   - Declared NOT-CAPTURED rows are skipped by the gate's attempt check (port_gate_check.py judge loop), so their
     annotation is for the reviewer; only captured declared rows need complete verdicts for every `needs` definition.
+  - Next time, extract a self-contained `have` square of a long proof into a private lemma before declaring the proof:
+    the short lemma is usually captured, so seamcheck names its exact `ours` set (here it exposed the wrapper verticalVer).
+  - Watch for the ours-blocked `.default` probe on an uncaptured row: after tags it can run ~18 min to HB-TIMEOUT
+    (`seamcheck --uncaptured-ours-check-units 1000000`); run such probes with nohup and poll, not inside a 600 s call.

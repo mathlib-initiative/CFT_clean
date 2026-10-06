@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.FiniteReciprocity.rhoHNormQuot",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/FiniteReciprocity/Naturality.lean; rebuild; re-run seamcheck (with verticalInclNorm tagged in the same step)",
+   "outcome": "NakayamaMapNaturality::naturality_ver_square: needs_ours [invTop, tnZeroDual, verticalInclNorm, rhoHNormQuot] -> [invTop, tnZeroDual]; Naturality (naturality_cor_square, which unfolds it) still builds",
+   "evidence": "seamcheck before (.lake/seams-r5.json: `python3 dashboard/tools/seamcheck.py --repo . --jobs 8 --hb-recheck-units 40000000 --uncaptured-ours-check-units 1000000 --out .lake/seams-r5.json CFT.FiniteReciprocity.NakayamaMapNaturality`, marker removed as a probe) vs after tagging (.lake/seams-r6.json, same command); `lake build CFT.FiniteReciprocity.NakayamaMapNaturality CFT.FiniteReciprocity.Inflation` green, 0 warnings"
+  }
+ ],
+ "reason": "Transparent wrapper: an instance-canonicalised relabel `rhoNormQuot (Rep.res H.subtype C) (resClassCocycle …) …` under `letI` Fintype / `Classical.decEq` instances; no data of its own.",
+ "task": "port-finitereciprocity-l49-1",
+ "date": "2026-10-06"
+}

@@ -168,7 +168,7 @@ noncomputable def rhoH (hC : IsClassModule C)
 /-- The `C^H/N_H C` packaging `ρ_H : Hᵃᵇ ≅ C^H/N_H C` of the subgroup Nakayama
 map. -/
 -- blueprint.tex prop:finrec-naturality (ρ_H : Hᵃᵇ ≅ C^H/N_H C)
-noncomputable def rhoHNormQuot (hC : IsClassModule C)
+@[implicit_reducible] noncomputable def rhoHNormQuot (hC : IsClassModule C)
     (hγ : IsFundamentalClass C (tateClassOfCocycle C c)) (H : Subgroup G) :
     letI : Fintype ↥H := Fintype.ofFinite _
     ModuleCat.of ℤ (Additive (Abelianization ↥H)) ≅
@@ -201,7 +201,7 @@ noncomputable def recH (hC : IsClassModule C)
 `CFT.Foundations.verLinear`.  This is the left vertical of clause 1
 (`it:finrec-nat-ver`). -/
 -- blueprint.tex prop:finrec-naturality (1), foundations:transfer
-noncomputable def verticalVer (H : Subgroup G) :
+@[implicit_reducible] noncomputable def verticalVer (H : Subgroup G) :
     letI : Fintype (G ⧸ H) := Fintype.ofFinite _
     ModuleCat.of ℤ (Additive (Abelianization G)) ⟶
       ModuleCat.of ℤ (Additive (Abelianization ↥H)) :=
@@ -223,7 +223,7 @@ on the `Additive`-abelianizations).  This is the left vertical of clause 2
 `tateCohomologyIsoNormQuotient` on both ends.  This is the right vertical of
 clause 1 (`it:finrec-nat-ver`). -/
 -- blueprint.tex prop:finrec-naturality (1) (inclusion C^G ↪ C^H on norm quotients)
-noncomputable def verticalInclNorm (H : Subgroup G) :
+@[implicit_reducible] noncomputable def verticalInclNorm (H : Subgroup G) :
     letI : Fintype ↥H := Fintype.ofFinite _
     cokernel (tateH0Norm C) ⟶ cokernel (tateH0Norm (Rep.res H.subtype C)) :=
   letI : Fintype ↥H := Fintype.ofFinite _

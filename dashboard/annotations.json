@@ -243,13 +243,10 @@
  "CFT.FiniteReciprocity.NakayamaMapNaturality::backward.isDefEq.respectTransparency=false::naturality_ver_square": {
   "cause": "construction",
   "needs": [
-   "CFT.Foundations.hTwoZDualIsoAbelianization",
-   "CFT.Foundations.Ver",
-   "CFT.Foundations.verLinear",
-   "CFT.Foundations.characterModuleReflexive",
-   "CFT.FiniteReciprocity.verticalVer"
+   "CFT.FiniteReciprocity.invTop",
+   "CFT.FiniteReciprocity.tnZeroDual"
   ],
-  "note": "Row NOT CAPTURED (seamcheck .lake/seams2.json); `needs` is the unminimised ours part. hTwoZDualIsoAbelianization, verLinear: verdict api-lemma; characterModuleReflexive: attempt owned by the open task port-finitereciprocity-l48-1-1 (same shape as Naturality's naturality_cor_square). A what-if tag of Ver, verticalVer, characterModuleReflexive (with invTop, tnZeroDual, qzInclZ, qModAddCircleEquiv; `seamcheck --assume …`, .lake/seams-whatif.json) leaves the row NOT CAPTURED with the same set. Golfing the two explicit `calc` reassociations into `rw [reassoc_of% …]` fails (\"did not find an occurrence\": the middle objects are `ModuleCat.of ℤ (CharacterModule _)` vs `corDualTate`).",
+  "note": "Row NOT CAPTURED (.default recording runs out of heartbeats; seamcheck .lake/seams-r6.json); `needs` is the unminimised ours part. After extracting the target-end square (verticalVer_tnTargetDual_inv) and the middle+source square (corDualTate_tnZeroDual_inv_tateZeroEvalIso; both fail only on Mathlib definitions, needs_ours []) and tagging the wrappers verticalVer, verticalInclNorm, rhoHNormQuot (verdict files: tagged), the set shrank from [invTop, tnZeroDual, verticalInclNorm, rhoHNormQuot] to [invTop, tnZeroDual]. Probe with the marker removed: the build is green but the ours-blocked .default check is FAIL before the tags (.lake/seams-r5.json) and HB-TIMEOUT (undecided) after, so the marker stays. invTop / tnZeroDual: attempt owned by the open task port-finitereciprocity-l48-1-1 (invTop_apply API lemma). The remaining seam is the final `simp only [rhoNormQuot, rhoHNormQuot, verticalInclNorm, …]; rw [reassoc_of% key]` step, which identifies the `rho (res C)` terms built under the `Classical.decEq` instance of rhoHNormQuot.",
   "task": "port-finitereciprocity-l49-1",
   "date": "2026-10-06"
  },

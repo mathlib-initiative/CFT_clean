@@ -1,0 +1,90 @@
+schema_version: '1'
+id: port-debt-duality-finitelayercupnegone-1
+title: 'Debt reduction: CFT/Duality/FiniteLayerCupNegOne.lean — 5 set_option, 0 erw: restructure mem_cocycles motive, re-confirm
+  upstream defeq seams'
+status: open
+priority: default
+depends_on: []
+summary: 'CFT/Duality/FiniteLayerCupNegOne.lean carries 5 scoped core set_option flags (2 respectTransparency, 2 respectTransparency.types,
+  1 defeqAttrib.useBackward), 0 erw, 6 change tactics, across 4 declarations that ALREADY have declared-seam annotations (3
+  upstream, 1 construction). The genuinely removable site is the construction one (finiteLayerCupCochainNegOne_mem_cocycles,
+  cause already reduced to the api-lemma tateNegOneCupCochain): restructure the d₂→d₂₃ `key` rewrite / contractNth faces so
+  the motive typechecks at standard transparency. The other 4 flags are Mathlib defeq seams (Rep.tateNorm / tateComplex differential,
+  Finsupp.lsum norm map, the moduleCatCyclesIso homology-model seam) — attempt goal-spelling API lemmas / K-carrier restatements,
+  but expect most to stay as upstream; this task must re-probe each, decide every uncaptured row by its blockours column (§F43),
+  and refresh the ledger. No hiding: change count (6) must not rise, no file-level flags, no sorry, sigdiff rule 5 OK.'
+description: |
+  # Debt-reduction task `port-debt-duality-finitelayercupnegone-1`
+
+  **Module:** `CFT/Duality/FiniteLayerCupNegOne.lean` (landed; integration branch = local ref `port/cft`).
+  **Counts before:** 5 scoped core `set_option … in` (2 `respectTransparency`, 2 `respectTransparency.types`, 1 `defeqAttrib.useBackward`), **0** `erw`, **6** `change` tactics, across **4** declarations. All 4 declarations ALREADY carry declared-seam annotations in `dashboard/annotations.json` (3 `upstream`, 1 `construction`).
+
+  **Edison's principle (F40, 2026-10-03):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and *reduction is NOT hiding the debt* — the flag is gone AND the proof is honest at standard transparency.
+
+  **The no-hiding test (a site is reduced only if ALL hold):**
+  - The `set_option … in` line is deleted (not moved onto the definition, not raised to file level).
+  - The honest fix is one of: `@[implicit_reducible]` on a transparent wrapper (+ a `dashboard/definitions/` verdict), a goal-spelling API lemma (`_apply`/`_hom`/restated source lemma) used by plain `rw`/`simp`, a `@[simp]` junction lemma, or §13 proof restructuring. (No `maxHeartbeats`/`maxRecDepth` here.)
+  - No `change`/`show`-only bridge replaces the flag; the module's `change` count (6) does NOT rise.
+  - No `simp`/`unfold` of a CFT def that seamcheck then reports as a hidden `ours` seam; no `sorry`; no file-level option.
+  - No statement/hypothesis change: `python3 scripts/port_gate_check.py sigdiff port/cft` on the module prints `rule 5 OK`.
+  - Every site that STAYS ends with a recorded cause: an `upstream` annotation naming the Mathlib declaration(s), or a `construction` annotation whose named definitions have verdicts.
+
+  ## Reality of this module
+
+  Both mechanical sweeps (§C6, §C19) already ran: every one of these 5 flags is load-bearing. The module was ported in `port-duality-l50-3`, which inherited and annotated all 5. So this is **proof/definition work under PORT_STANDARD §3 (≤25 tool calls per definition)**, not a sweep, and the honest yield is modest: **one site (mem_cocycles) is genuinely likely removable**; the other four are Mathlib defeq seams where the realistic outcome is *confirm + refresh the ledger*.
+
+  ## Inventory
+
+  | line | declaration | kind | current annotation | diagnosis (blocker) |
+  |---|---|---|---|---|
+  | 135 | `sum_rho_coord_eq_zero_of_tateNorm_eq_zero` | respectTransparency | upstream (Finsupp.lsum, Finsupp.sum, LinearMap.pi, Representation.norm) | `rw [Finsupp.sum_fintype …]` under `Rep.tateNorm_eq`: the `Finsupp.lsum`-built norm map matches `Finsupp.sum`/`LinearMap.pi` only after unfolding; motive fails at `.implicit`. No CFT def. |
+  | 158 | `negOneTateCoord_normCoinvariants_zero` | other (`defeqAttrib.useBackward true`) | (pair with 159) | Companion knob stacked above 159; may be a redundant port-source defensive knob. |
+  | 159 | `negOneTateCoord_normCoinvariants_zero` | respectTransparency | upstream (Rep.tateNorm, CochainComplex.of.d, inhomogeneousChains.d, Finsupp.uniqueLinearEquiv) | `change` + `rw [hnext, tateComplex_d_neg_one]` identify `finiteLayerSc.g = (tateComplex M).d (-1) 0 = Rep.tateNorm M`, transported via chainsIso₀/uniqueLinearEquiv; default-defeq only. |
+  | 204 | `finiteLayerCupCochainNegOne_mem_cocycles` | respectTransparency.types | **construction** (tateNegOneCupCochain, verdict api-lemma) | d₂→d₂₃ translation: `rw [… ] at key` across `finiteLayerSc.X₂` vs Finsupp carrier. Inline BUMP comment cites Finsupp.sum_fintype but that lemma is NOT in this proof — likely stale; re-derive. **Most likely removable.** |
+  | 527 | `negOneSrcClass_eq_tateNegOneClass` | respectTransparency.types | upstream (HomologicalComplex.homologyπ, ShortComplex.moduleCatLeftHomologyData, leftHomologyπ, LinearEquiv.funUnique) | `moduleCatCyclesIso_inv_*_apply`/`cyclesIsoSc'_inv_iCycles` rewrites cross `↥(finiteLayerCycles …)` vs `.sc(-1).moduleCatLeftHomologyData.K`; default-defeq only. `negOneSrcClass` already tagged. **Hardest; likely stays upstream.** |
+
+  Supporting verdicts already on `port/cft`: `negOneTateCoord`, `finiteLayerCupCoeff`, `finiteLayerCupCochainNegOneRaw`, `finiteLayerCupCochainNegOne`, `negOneSrcClass`, `finiteLayerHomologyEquiv`, `finiteLayerCupCoeffEval` (all `tagged`); `CFT.Cup.tateNegOneCupCochain` (`api-lemma`).
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group A — mem_cocycles (site 204), highest yield.** Construction cause already reduced to the api-lemma `tateNegOneCupCochain`; proof routes through `tateNegOneCupCochain_isCocycle`. Strip the `.types` flag, compile, read the real error (ignore the stale Finsupp.sum_fintype comment — it is in the inline comment AND repeated in the annotation `note`; both must be corrected to the true blocker). Then either lift the `rw […] at key`/contractNth expansion into an explicit `have` closed in term/`congr` mode, or add a `@[simp]` junction for the three `contractNth` faces at the goal spelling. Target: flag gone, change count unchanged.
+
+  **Group B — negOneTateCoord norm-kernel (sites 158, 159).** Leave-one-out the companion `useBackward true` alone first (may drop). For 159, try a goal-spelling API lemma `finiteLayerSc.g = Rep.tateNorm M` (via `tateComplex_d_neg_one`) so plain `rw` works and the existing `change` at 189 can also go. Expected: useBackward removable; respectTransparency likely stays upstream. A restated `finiteLayerSc.g = Rep.tateNorm M` lemma counts as a reduction ONLY if it is itself proven without the flag at standard transparency; if the new lemma still needs `set_option backward.isDefEq.respectTransparency false`, that is relocation (module `set_option` count unchanged, new site needs its own annotation), NOT a reduction — then keep 159 as `upstream` and do not report it removed. Refresh annotation either way.
+
+  **Group C — sum_rho_coord (site 135).** Replace the fragile `rw [Finsupp.sum_fintype …]` with a robust pointwise `hval` derivation (goal-spelling Mathlib API, term-mode close). Mathlib-only, no CFT def. If irreducible, keep upstream + refresh.
+
+  **Group D — negOneSrcClass_eq (site 527), confirm-and-refresh.** Attempt K-carrier restatement of `hel`/`hval`/`hcyc`; check twin `negSuccSrcClass_eq_tateNegClass`. Likely stays upstream (needs_ours=[]); re-probe, confirm, refresh evidence+date. No new `change`s.
+
+  ## Procedure
+
+  1. Read TechDebt.md Part I **§8** (Defeq & transparency — the `respectTransparency`/`@[implicit_reducible]` mechanism, the absorber/`with_implicit` test §C18, "state lemmas in the goal's spelling"), **§10** (erw order of preference — none here but the preference order governs the honest-fix choice), **§13** (proof golf / restructuring), and Part III **§F40** (this policy) and **§F43** (inventory the module's OWN rows, decide uncaptured ones by `blockours`).
+  2. Work group by group (A→D). Keep each definition under ≤25 tool calls (PORT_STANDARD §3).
+  3. After each group: `lake build CFT.Duality.FiniteLayerCupNegOne`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Duality.FiniteLayerCupNegOne` and read the hidden/declared rows (and, per §F43, list every undeclared row with a non-empty `needs_ours` and decide the uncaptured ones by their `blockours` column).
+  4. For every definition you tag `@[implicit_reducible]` or restate as an API lemma, write one verdict file under `dashboard/definitions/<Def>.json` with `"task": "port-debt-duality-finitelayercupnegone-1"` (schema: `definition`, `verdict`, `tried`:[{fix,outcome,evidence}], `reason`, `task`, `date`). Match the existing verdict shape in this repo.
+  5. `sweep_erw.py run --files CFT/Duality/FiniteLayerCupNegOne.lean` is allowed ONLY after any tags/API lemmas land, to demote what they freed — but this module has 0 erw, so expect it to be a no-op; run it only if a fix newly introduces an `erw` to demote (it should not).
+  6. Update every annotation you touch or confirm in `dashboard/annotations.json` (refresh `needs`, `note`, `date`, keep `task`), and run `python3 dashboard/generate.py` to refresh the dashboard counts.
+
+  ## Exit criteria
+
+  - Module green (`lake build CFT.Duality.FiniteLayerCupNegOne`).
+  - **GATE PASS** (`scripts/port_gate_check.py` seams; hidden `ours` 0 both before and after — it is a change-measure baseline, so also list the module's undeclared rows with non-empty `needs_ours`, §F43).
+  - `set_option` count strictly lower than 5, OR every remaining site annotated with a cause the ledger can hold (`upstream` naming the Mathlib decl, or `construction` whose defs have verdicts). `erw` stays 0.
+  - `change` count ≤ 6 (NOT higher).
+  - `python3 scripts/port_gate_check.py sigdiff port/cft` on the module prints `rule 5 OK`.
+  - Notes record the before/after `set_option`/`erw`/`change` counts and a per-site outcome table (removed / kept-upstream / kept-construction, with the decisive evidence/seam for each), plus a **Lessons:** block of 1–5 bullets.
+  - Debt ledger moves with the PR (dashboard + TechDebt.md), and the slab PR body gets a debt-reductions section.
+
+  ## If a session runs out
+
+  Commit the green work only (never leave the module red); leave the task status open; write notes recording exactly which group was reached, the current before/after counts, and the next concrete step (e.g. "Group A: `.types` flag still present, blocker confirmed at the `rw [… ] at key` line, next try the explicit-`have` restatement"). The next finalize harvests the notes.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Duality/FiniteLayerCupNegOne.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 5, "erw": 0, "change": 6, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.

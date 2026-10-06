@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-tatedeltazeroconcrete-1
 title: 'Debt reduction: CFT.ClassFormations.TateDeltaZeroConcrete — 4 set_option, 0 erw: colimit-model tateProfiniteMap API
   lemmas + honest map_smul'''
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The Rep ℤ G degree-0 δ⁰ module carries 4 load-bearing scoped core flags (2 respectTransparency, 2 respectTransparency.types)
@@ -87,3 +87,36 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 4, "erw": 0, "change": 15, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  2026-10-06 (worker, port-debt-classformations-tatedeltazeroconcrete-1). Counts (grep on the module):
+  scoped `set_option` 4 -> 0; `erw` 0 -> 0; `change` tactics (`^\s*change\b`) 15 -> 15; sigdiff `rule 5 OK`.
+  Seamcheck (min, .lake/seams_before.json -> .lake/seams_after.json): FAIL 35 -> 35, declared 3 -> 0, hidden 32 -> 35,
+  hidden_needs_ours 1 -> 1 (the same untouched row, below). Per-site outcome:
+  | # | decl | outcome |
+  | 1 | layerInfl_seamLayerClass_norm_eq_zero | flag REMOVED, proof flag-free (`exact (hval'.trans (hvalmap _)).symm` replaces `rw [hvalmap] at hval'`, which missed the `ConcreteCategory.hom` coercion); row still FAILs on Mathlib only (Rep.quotientToInvariantsFunctor, Rep.norm, Representation.ofQuotient, LinearMap.ofClass, ...) -> RELOCATED to `<Module>::upstream::layerInfl_seamLayerClass_norm_eq_zero` |
+  | 2 | tateδ0 (def) | flag REMOVED, honest: the `.types` failure was `ModuleCat.ofHom {…}` unifying `ModuleCat.of ℤ ?X =?= tateProfinite A' 1` by unfolding `tateProfinite` to `colimit (finiteLayerSystem A' (Int.toNat 1))`; fixed with `ModuleCat.ofHom (X := ↥(tateProfinite A'' 0)) (Y := ↥(tateProfinite A' 1))` (structure eta) and a term `map_smul'` (`int_smul_eq_zsmul` / `map_zsmul`). Def bodies are not seamchecked; no verdict owed |
+  | 3 | layerInfl_naturality | flag REMOVED; ours need `tateProfinite` GONE (local `hι` keeps the `tateProfinite_of_pos` eqToHom pair bundled: `tateProfiniteMap_of_pos`, `eqToHom_trans_assoc`, `ι_colimMap_assoc`; `hnat` restated with `(finiteLayerSystemNatTrans A' A i 1).app (op U)`); residue `groupCohomology.functor` only -> `<Module>::upstream::layerInfl_naturality` |
+  | 4 | exists_refine_layerInfl_eq_of_coeff_layerInfl_eq_zero | flag REMOVED (dead `rfl` after `rw` in `hunfold`; final step `hfin.trans (map_zero _)`); residue `groupCohomology.functor` only -> RELOCATED to `<Module>::upstream::exists_refine_…` |
+  The three stale `::backward…::` annotation keys were replaced by the three `::upstream::` keys (same position).
+  The TateLES API lemmas `colimit_ι_comp_eqToHom_comp_tateProfiniteMap` are NOT in this module's import closure
+  (ProfiniteCohomology.TateLES is not imported); their one-line proof was inlined as `hι` instead of adding an import.
+  §F43 undeclared rows with non-empty needs_ours (before and after, text-identical, pre-existing):
+  `tateLESMapj_comp_tateδ0` (uncaptured, `default-ok`, minimisation hit the 400k heartbeat budget, 94-constant superset
+  incl. tateδ0/tateProfinite/tateProfiniteMap/seamGlobal…; the orchestrator-mode gate's ours-blocked check reports
+  `uncaptured ours-blocked OK 1`, i.e. it passes with every `ours` constant blocked: not an `ours` seam).
+  `CFT.ClassFormations.seamLayerClass_eq_layerTateConnecting` (uncaptured `DEFAULT-FAIL`, empty needs_ours, text unchanged):
+  the gate's ours-blocked check ran out of its 1M-unit budget after 1326 s -> undecided; probe with
+  `dashboard/tools/seam_blockours_probe.py` and a larger BLOCK_UNITS (not attempted here: unchanged theorem, out of scope).
+  Gate: `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` -> GATE PASS (hidden ours 0, declared ours 0); full
+  `lake build` -> `Build completed successfully (5130 jobs)`, 0 warnings.
+  Lessons:
+  - Next time a def carries `respectTransparency.types false` around `ModuleCat.ofHom { … }`, pass `(X := ↥T) (Y := ↥T')`
+    explicitly: the flag was absorbing `ModuleCat.of R ?X =?= T` solved by delta-unfolding `T` (here `tateProfinite` to its
+    colimit), visible only by `trace_state` with `with_implicit` (the goal carrier was `↑(colimit.cocone …).1`).
+  - Next time a debt plan names an API lemma in another module, first `#check` it from a scratch file importing the target:
+    `ProfiniteCohomology.TateLES` is not in TateDeltaZeroConcrete's closure, so the lemma was re-derived inline (3 lines).
+  - Watch for `tateCohomologyFunctor_map_comp_isoGroupCohomology`: its statement mixes `groupCohomology X n` and
+    `(groupCohomology.functor k G n).obj X`, so every consumer carries an upstream `groupCohomology.functor` seam; removing a
+    marker there only relocates it (annotate `::upstream::`), it is never a reduction.
+  - Test flag removals in `.lake/scr/*.lean` copies (import the built module, paste the theorem renamed) while a seamcheck runs
+    on the real file: ~3.5 s per try with `lake env lean`, and the real olean stays untouched.

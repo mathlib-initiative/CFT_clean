@@ -77,7 +77,8 @@ noncomputable def cofinalHomSidePosLayerReductionIso (C : Rep ℤ G) (i : ℤ)
     (U : (OpenNormalSubgroup G)ᵒᵖ) (hAU : IsFixedBy A (U.unop : Subgroup G)) :
     (finiteLayerSystem ((Rep.ihom A).obj C) i.toNat).obj U ≅
       (_root_.tateCohomologyFunctor i).obj
-          (Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants A (U.unop : Subgroup G))).obj
+          (Rep.quotientToInvariants
+            ((Rep.ihom (Rep.quotientToInvariants A (U.unop : Subgroup G))).obj
               (Rep.quotientToInvariants C (U.unop : Subgroup G)))
               ((U.unop : Subgroup G).map
                 (QuotientGroup.mk' (U.unop : Subgroup G)))) :=
@@ -111,9 +112,11 @@ theorem cofinalHomSidePosLayerReductionIso_hom_eq (C : Rep ℤ G) (i : ℤ) (hi 
     haveI : NeZero i.toNat := ⟨by omega⟩
     (cofinalHomSidePosLayerReductionIso A C i hi U hAU).hom
       = ((tateCohomologyIsoGroupCohomology
-              (Rep.quotientToInvariants ((Rep.ihom A).obj C) (U.unop : Subgroup G)) i.toNat).symm.hom
+              (Rep.quotientToInvariants ((Rep.ihom A).obj C)
+                (U.unop : Subgroup G)) i.toNat).symm.hom
             ≫ eqToHom (show tateCohomology
-                  (Rep.quotientToInvariants ((Rep.ihom A).obj C) (U.unop : Subgroup G)) (i.toNat : ℤ)
+                  (Rep.quotientToInvariants ((Rep.ihom A).obj C)
+                    (U.unop : Subgroup G)) (i.toNat : ℤ)
                 = (_root_.tateCohomologyFunctor i).obj
                     (Rep.quotientToInvariants ((Rep.ihom A).obj C) (U.unop : Subgroup G)) by
                 rw [Int.toNat_of_nonneg (by omega : (0:ℤ) ≤ i)]))

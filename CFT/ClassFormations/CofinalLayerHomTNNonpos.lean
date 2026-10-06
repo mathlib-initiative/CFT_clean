@@ -112,8 +112,9 @@ noncomputable def cofinalHomSideNonposLayerPontryaginEquiv (hA : IsDiscrete A)
       (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2
         (A.ρ.comp (U : Subgroup G).subtype))).mpr hFG using 2
     exact Subsingleton.elim _ _
-  -- `isTorsionFree_int_iff_isAddTorsionFree` and Mathlib's `IsAddTorsionFree → IsTorsionFree ℤ` instance are
-  -- over `AddCommGroup.toIntModule`; the hypotheses are over `A.hV2` (the default since Mathlib #44219).
+  -- `isTorsionFree_int_iff_isAddTorsionFree` and Mathlib's `IsAddTorsionFree → IsTorsionFree ℤ`
+  -- instance are over `AddCommGroup.toIntModule`; the hypotheses are over `A.hV2` (the default
+  -- since Mathlib #44219).
   haveI hATF : IsAddTorsionFree ↑A :=
     Module.isTorsionFree_int_iff_isAddTorsionFree.mp
       (by convert (inferInstance : Module.IsTorsionFree ℤ A) using 2; exact Subsingleton.elim _ _)
@@ -127,7 +128,8 @@ noncomputable def cofinalHomSideNonposLayerPontryaginEquiv (hA : IsDiscrete A)
       simp at h'
       simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h'))⟩
   -- f.g. + torsion-free over the PID `ℤ` ⇒ free
-  haveI hfreeA : Module.Free ℤ (Rep.quotientToInvariants A (U : Subgroup G)) := Module.free_of_finite_type_torsion_free'
+  haveI hfreeA : Module.Free ℤ (Rep.quotientToInvariants A (U : Subgroup G)) :=
+    Module.free_of_finite_type_torsion_free'
   haveI hN : ((U : Subgroup G).map
       (QuotientGroup.mk' (U : Subgroup G))).Normal :=
     Subgroup.Normal.map (U).isNormal' _ (QuotientGroup.mk'_surjective _)

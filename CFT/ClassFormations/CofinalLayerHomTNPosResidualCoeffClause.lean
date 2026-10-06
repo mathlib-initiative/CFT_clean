@@ -24,7 +24,8 @@ eL_K (cofinalHomSidePosLayerReducedHomTransition A fm i hi f hAU x)
 
 where
 
-* `eL_• = cofinalLayerCoeffEquiv N_• (Rep.quotientToInvariants A •.unop) (Rep.quotientToInvariants C •.unop) htriv i`
+* `eL_• = cofinalLayerCoeffEquiv N_• (Rep.quotientToInvariants A •.unop)
+  (Rep.quotientToInvariants C •.unop) htriv i`
   is the `homFixedRepIso`-transported coefficient equiv exposed by `-3-1`
   (`CofinalLayerNakayamaTatePontryagin.lean`);
 * `q̄ = homReducedQuot U.unop K.unop U.unop K.unop … : Q_K ↠ Q_U` is the reduced
@@ -98,16 +99,19 @@ theorem cofinalHomSidePosLayerReducedHomTransition_coeffClause_ordinary
     homLayerReducedInflationOrdinary A C U.unop K.unop U.unop K.unop
           (leOfHom f.unop) (leOfHom f.unop) hAU n
         ≫ groupCohomology.map (MonoidHom.id _)
-            (homFixedRepIso (Rep.quotientToInvariants A (K.unop : Subgroup G)) (Rep.quotientToInvariants C (K.unop : Subgroup G))
+            (homFixedRepIso (Rep.quotientToInvariants A (K.unop : Subgroup G))
+              (Rep.quotientToInvariants C (K.unop : Subgroup G))
               (homReducedN K.unop) (homReducedN_triv A K.unop (hAU.mono (leOfHom f.unop)))).hom n
       = groupCohomology.map (MonoidHom.id _)
-            (homFixedRepIso (Rep.quotientToInvariants A (U.unop : Subgroup G)) (Rep.quotientToInvariants C (U.unop : Subgroup G))
+            (homFixedRepIso (Rep.quotientToInvariants A (U.unop : Subgroup G))
+              (Rep.quotientToInvariants C (U.unop : Subgroup G))
               (homReducedN U.unop) (homReducedN_triv A U.unop hAU)).hom n
         ≫ groupCohomology.map
             (homReducedQuot U.unop K.unop U.unop K.unop (leOfHom f.unop) (leOfHom f.unop))
             (𝟙 (Rep.res (homReducedQuot U.unop K.unop U.unop K.unop
                 (leOfHom f.unop) (leOfHom f.unop))
-              ((Rep.ihom (Rep.quotientToInvariants (Rep.quotientToInvariants A (U.unop : Subgroup G))
+              ((Rep.ihom
+                  (Rep.quotientToInvariants (Rep.quotientToInvariants A (U.unop : Subgroup G))
                   ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G))))).obj
                 (Rep.quotientToInvariants (Rep.quotientToInvariants C (U.unop : Subgroup G))
                   ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G))))))) n
@@ -208,12 +212,15 @@ theorem cofinalHomSidePosLayerReducedHomTransition_tateSquare
     homLayerReducedInflation A C U.unop K.unop U.unop K.unop
           (leOfHom f.unop) (leOfHom f.unop) hAU i hi
         ≫ (_root_.tateCohomologyFunctor i).map
-            (homFixedRepIso (Rep.quotientToInvariants A (K.unop : Subgroup G)) (Rep.quotientToInvariants C (K.unop : Subgroup G))
+            (homFixedRepIso (Rep.quotientToInvariants A (K.unop : Subgroup G))
+              (Rep.quotientToInvariants C (K.unop : Subgroup G))
               (homReducedN K.unop) (homReducedN_triv A K.unop (hAU.mono (leOfHom f.unop)))).hom
       = (_root_.tateCohomologyFunctor i).map
-            (homFixedRepIso (Rep.quotientToInvariants A (U.unop : Subgroup G)) (Rep.quotientToInvariants C (U.unop : Subgroup G))
+            (homFixedRepIso (Rep.quotientToInvariants A (U.unop : Subgroup G))
+              (Rep.quotientToInvariants C (U.unop : Subgroup G))
               (homReducedN U.unop) (homReducedN_triv A U.unop hAU)).hom
-        ≫ finiteHeartHomInflation (Rep.quotientToInvariants (Rep.quotientToInvariants C (U.unop : Subgroup G))
+        ≫ finiteHeartHomInflation
+            (Rep.quotientToInvariants (Rep.quotientToInvariants C (U.unop : Subgroup G))
               ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G))))
             (homReducedQuot U.unop K.unop U.unop K.unop (leOfHom f.unop) (leOfHom f.unop))
             (Rep.quotientToInvariants (Rep.quotientToInvariants A (U.unop : Subgroup G))
@@ -355,13 +362,15 @@ theorem cofinalHomSidePosLayerReducedHomTransition_coeffClause
       Classical.decEq _
     cofinalLayerCoeffEquiv
         ((K.unop : Subgroup G).map (QuotientGroup.mk' (K.unop : Subgroup G)))
-        (Rep.quotientToInvariants A (K.unop : Subgroup G)) (Rep.quotientToInvariants C (K.unop : Subgroup G))
+        (Rep.quotientToInvariants A (K.unop : Subgroup G))
+        (Rep.quotientToInvariants C (K.unop : Subgroup G))
         (homReducedN_triv A K.unop (hAU.mono (leOfHom f.unop))) i
         (cofinalHomSidePosLayerReducedHomTransition A fm i hi f hAU x)
       = Multiplicative.ofAdd
           ((coeffTransportTateMor A C U.unop K.unop (leOfHom f.unop) hAU i).hom
             (Multiplicative.toAdd
-              (finiteHeartHomInflationMul (Rep.quotientToInvariants (Rep.quotientToInvariants C (U.unop : Subgroup G))
+              (finiteHeartHomInflationMul
+                  (Rep.quotientToInvariants (Rep.quotientToInvariants C (U.unop : Subgroup G))
                   ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G))))
                 (homReducedQuot U.unop K.unop U.unop K.unop (leOfHom f.unop) (leOfHom f.unop))
                 (Rep.quotientToInvariants (Rep.quotientToInvariants A (U.unop : Subgroup G))
@@ -369,7 +378,8 @@ theorem cofinalHomSidePosLayerReducedHomTransition_coeffClause
                 i hi
               (cofinalLayerCoeffEquiv
                 ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G)))
-                (Rep.quotientToInvariants A (U.unop : Subgroup G)) (Rep.quotientToInvariants C (U.unop : Subgroup G))
+                (Rep.quotientToInvariants A (U.unop : Subgroup G))
+                (Rep.quotientToInvariants C (U.unop : Subgroup G))
                 (homReducedN_triv A U.unop hAU) i x)))) := by
   classical
   let : (U.unop : Subgroup G).Normal := (U.unop).isNormal'
@@ -409,12 +419,15 @@ theorem cofinalHomSidePosLayerReducedHomTransition_coeffClause
       homLayerReducedInflation A C U.unop K.unop U.unop K.unop
             (leOfHom f.unop) (leOfHom f.unop) hAU i hi
           ≫ (_root_.tateCohomologyFunctor i).map
-              (homFixedRepIso (Rep.quotientToInvariants A (K.unop : Subgroup G)) (Rep.quotientToInvariants C (K.unop : Subgroup G))
+              (homFixedRepIso (Rep.quotientToInvariants A (K.unop : Subgroup G))
+                (Rep.quotientToInvariants C (K.unop : Subgroup G))
                 (homReducedN K.unop) (homReducedN_triv A K.unop (hAU.mono (leOfHom f.unop)))).hom
         = (_root_.tateCohomologyFunctor i).map
-              (homFixedRepIso (Rep.quotientToInvariants A (U.unop : Subgroup G)) (Rep.quotientToInvariants C (U.unop : Subgroup G))
+              (homFixedRepIso (Rep.quotientToInvariants A (U.unop : Subgroup G))
+                (Rep.quotientToInvariants C (U.unop : Subgroup G))
                 (homReducedN U.unop) (homReducedN_triv A U.unop hAU)).hom
-          ≫ finiteHeartHomInflation (Rep.quotientToInvariants (Rep.quotientToInvariants C (U.unop : Subgroup G))
+          ≫ finiteHeartHomInflation
+              (Rep.quotientToInvariants (Rep.quotientToInvariants C (U.unop : Subgroup G))
                 ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G))))
               (homReducedQuot U.unop K.unop U.unop K.unop (leOfHom f.unop) (leOfHom f.unop))
               (Rep.quotientToInvariants (Rep.quotientToInvariants A (U.unop : Subgroup G))

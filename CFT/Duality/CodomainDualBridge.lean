@@ -99,6 +99,12 @@ omit [TotallyDisconnectedSpace G] in
       = QModZd.equiv (φ ((TateDisc.equiv A j).symm x)) :=
   rfl
 
+omit [TotallyDisconnectedSpace G] in
+@[simp] theorem ctsHomCharacterEquiv_symm_apply (A : Rep ℤ G) (j : ℤ)
+    (c : CharacterModule ↥(tateProfinite A j)) (x : TateDisc A j) :
+    (ctsHomCharacterEquiv A j).symm c x = QModZd.equiv.symm (c (TateDisc.equiv A j x)) :=
+  rfl
+
 /-- **Codomain bridge (`dual-4-3-1-1`).**  For `A : Rep ℤ G` finitely generated
 and discrete, and `i ≤ 0` (so `2 - i ≥ 2 ≥ 1`, the `A`-side `Ĥ²⁻ⁱ(G,A)` discrete
 torsion), the topological-dual codomain of `thetaLeZeroCts` is `AddEquiv` to the

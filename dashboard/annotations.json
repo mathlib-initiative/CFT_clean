@@ -128,7 +128,7 @@
   ],
   "note": "Load-bearing set Mathlib-only (seamcheck, task port-duality-l26-1; needs_ours = []). The seam is in the section hypothesis `hSrc` itself, included via `include hSrc in`: it applies `limit.π (homRepProfiniteGrpDiagram A C hlc i hi) U` to an element of `homRepProfiniteGrp`, and matching that element's carrier against the diagram object at `.implicit` transparency goes through Mathlib's homology iso (`ShortComplex.moduleCatHomologyIso` = `ShortComplex.leftHomologyData` + `Iso.toLinearEquiv`, the coercions `DFunLike.coe`/`EquivLike.coe`, `Inhabited.default`). Both CFT wrappers on the path (`finiteLayerHomologyEquiv`, the private `eLC`) are tagged `@[implicit_reducible]` (verdicts in dashboard/definitions/), so no CFT definition remains in the load-bearing set. Here it is inherited through `eSrc_eq_eLC` (whose statement carries `hSrc`) and the transport homeomorphism `Equiv.homeomorph`. Possible upstream fix: a `ShortComplex.moduleCatHomologyIso` stated with an `implicit_reducible` carrier identification (or a `_hom_apply` simp lemma for `ProfiniteGrp` limits over `ModuleCat` homology objects) would let the hypothesis typecheck at `.implicit`."
  },
- "CFT.Duality.PresentationHomologyIso::backward.isDefEq.respectTransparency=false::deflNegSc_homologyMap_eq": {
+ "CFT.Duality.PresentationHomologyIso::upstream::deflNegSc_homologyMap_eq": {
   "cause": "upstream",
   "needs": [
    "HomologicalComplex.homologyFunctor",
@@ -143,9 +143,11 @@
    "CochainComplex.ConnectData.d",
    "CategoryTheory.ShortComplex.homologyMapIso"
   ],
-  "note": "Load-bearing set Mathlib-only (seamcheck, task port-duality-l22-1): without the flag the closing `simp [HomologicalComplex.homologyIsoSc']` leaves the `natIsoSc'` conjugation goal unsolved: the `homologyIsoSc'`/`tateNegIsoHomology` terms are typed at `(tateCohomologyFunctor _).obj _`/`HomologicalComplex.homology`, and matching them needs Mathlib's `tateCohomologyFunctor`, `tateComplexFunctor`, `HomologicalComplex.homologyFunctor` and the `ConnectData` object identification to unfold. Fix upstream: API lemmas identifying `(tateCohomologyFunctor n).obj M` with `(tateComplex M).homology n` at reducible transparency."
+  "note": "RELOCATED (task port-debt-duality-presentationhomologyiso-1): the `respectTransparency` flag is removed and the proof compiles at default settings (leg cancellation / reduction ladder done in term mode through the generic private lemmas `trans_symm_conj_eq` and `conj_ladder_eq`, whose instantiation crosses the object junction by default-transparency unification), but the stored term still fails the `.implicit` re-check with a Mathlib-only load-bearing set (seamcheck: needs_ours = []). The statement itself is not type-correct at `.implicit`: the middle object of `e.hom ≫ homologyMap (chainsMap …) n` is `groupHomology M n` (from `tateNegIsoHomology`) vs `(inhomogeneousChains M).homology n` (from the chain map), and the LHS lives on `(finiteLayerSc …).homology` vs `(tateCohomologyFunctor _).obj _`; the proof additionally crosses the `tateComplex.sc'` ↔ `inhomogeneousChains.sc'` junction (Mathlib `ConnectData`). A rfl junction lemma `(tateCohomologyFunctor i).obj M = (tateComplex M).homology i` cannot help: the mismatch sits in implicit object arguments of `≫`/`Eq`, which no rewrite reaches (motive). Fix upstream: `tateCohomologyFunctor`/`groupHomology` objects stated reducibly (e.g. `abbrev` or `@[implicit_reducible]`), or `tateNegIsoHomology`-style isos typed at the `HomologicalComplex.homology` spelling.",
+  "task": "port-debt-duality-presentationhomologyiso-1",
+  "date": "2026-10-06"
  },
- "CFT.Duality.PresentationHomologyIso::backward.isDefEq.respectTransparency=false::deflNegSc_homologyMap_eq_deflationTateNeg": {
+ "CFT.Duality.PresentationHomologyIso::upstream::deflNegSc_homologyMap_eq_deflationTateNeg": {
   "cause": "upstream",
   "needs": [
    "HomologicalComplex.homologyFunctor",
@@ -154,9 +156,11 @@
    "tateCohomologyFunctor",
    "HomologicalComplex.homology"
   ],
-  "note": "Load-bearing set Mathlib-only (seamcheck, task port-duality-l22-1): without the flag the reassociating `simp` makes no progress and the following `rw [← h1]` cannot find its pattern: the `tateNegIsoHomology` legs are typed at `(tateCohomologyFunctor _).obj _` vs `groupHomology`; only Mathlib's `tateCohomologyFunctor`, `tateComplexFunctor`, `HomologicalComplex.homologyFunctor`, `groupHomology` must unfold. Fix upstream: API lemmas identifying `(tateCohomologyFunctor n).obj M` with `(tateComplex M).homology n` at reducible transparency."
+  "note": "RELOCATED (task port-debt-duality-presentationhomologyiso-1): the `respectTransparency` flag is removed and the proof compiles at default settings (leg cancellation / reduction ladder done in term mode through the generic private lemmas `trans_symm_conj_eq` and `conj_ladder_eq`, whose instantiation crosses the object junction by default-transparency unification), but the stored term still fails the `.implicit` re-check with a Mathlib-only load-bearing set (seamcheck: needs_ours = []). The statement equates a map on `(finiteLayerSc …).homology` with one on `(tateCohomologyFunctor (-2)).obj _`, and the ladder (`h1`/`h2`) mixes `groupHomology` with `(inhomogeneousChains _).homology`; only Mathlib definitions separate the spellings. A rfl junction lemma `(tateCohomologyFunctor i).obj M = (tateComplex M).homology i` cannot help: the mismatch sits in implicit object arguments of `≫`/`Eq`, which no rewrite reaches (motive). Fix upstream: `tateCohomologyFunctor`/`groupHomology` objects stated reducibly (e.g. `abbrev` or `@[implicit_reducible]`), or `tateNegIsoHomology`-style isos typed at the `HomologicalComplex.homology` spelling.",
+  "task": "port-debt-duality-presentationhomologyiso-1",
+  "date": "2026-10-06"
  },
- "CFT.Duality.PresentationHomologyIso::backward.isDefEq.respectTransparency=false::deflNegSc_homologyMap_eq_deflationTateNeg'": {
+ "CFT.Duality.PresentationHomologyIso::upstream::deflNegSc_homologyMap_eq_deflationTateNeg'": {
   "cause": "upstream",
   "needs": [
    "HomologicalComplex.homologyFunctor",
@@ -165,9 +169,11 @@
    "tateCohomologyFunctor",
    "HomologicalComplex.homology"
   ],
-  "note": "Load-bearing set Mathlib-only (seamcheck, task port-duality-l22-1): without the flag the reassociating `simp` makes no progress and the following `rw` cannot find its pattern (same object-boundary as `deflNegSc_homologyMap_eq_deflationTateNeg`); only Mathlib's `tateCohomologyFunctor`, `tateComplexFunctor`, `HomologicalComplex.homologyFunctor`, `groupHomology` must unfold. Fix upstream: API lemmas identifying `(tateCohomologyFunctor n).obj M` with `(tateComplex M).homology n` at reducible transparency."
+  "note": "RELOCATED (task port-debt-duality-presentationhomologyiso-1): the `respectTransparency` flag is removed and the proof compiles at default settings (leg cancellation / reduction ladder done in term mode through the generic private lemmas `trans_symm_conj_eq` and `conj_ladder_eq`, whose instantiation crosses the object junction by default-transparency unification), but the stored term still fails the `.implicit` re-check with a Mathlib-only load-bearing set (seamcheck: needs_ours = []). Twin of `deflNegSc_homologyMap_eq_deflationTateNeg` at degree `m + 2`: same `(finiteLayerSc …).homology` ↔ `(tateCohomologyFunctor _).obj _` and `groupHomology` ↔ `(inhomogeneousChains _).homology` junctions; only Mathlib definitions separate the spellings. A rfl junction lemma `(tateCohomologyFunctor i).obj M = (tateComplex M).homology i` cannot help: the mismatch sits in implicit object arguments of `≫`/`Eq`, which no rewrite reaches (motive). Fix upstream: `tateCohomologyFunctor`/`groupHomology` objects stated reducibly (e.g. `abbrev` or `@[implicit_reducible]`), or `tateNegIsoHomology`-style isos typed at the `HomologicalComplex.homology` spelling.",
+  "task": "port-debt-duality-presentationhomologyiso-1",
+  "date": "2026-10-06"
  },
- "CFT.Duality.PresentationHomologyIso::backward.isDefEq.respectTransparency=false::deflNegSc_homologyMap_groupHomology_eq": {
+ "CFT.Duality.PresentationHomologyIso::upstream::deflNegSc_homologyMap_groupHomology_eq": {
   "cause": "upstream",
   "needs": [
    "HomologicalComplex.homologyFunctor",
@@ -176,9 +182,11 @@
    "tateCohomologyFunctor",
    "HomologicalComplex.homology"
   ],
-  "note": "Load-bearing set Mathlib-only (seamcheck, task port-duality-l22-1): the closing `simp` makes no progress without the flag: `tateNegIsoHomology` is typed at `(tateCohomologyFunctor _).obj _` vs `HomologicalComplex.homology` / `groupHomology`; only Mathlib's `tateCohomologyFunctor`, `tateComplexFunctor`, `HomologicalComplex.homologyFunctor`, `groupHomology` must unfold. Fix upstream: API lemmas identifying `(tateCohomologyFunctor n).obj M` with `(tateComplex M).homology n` at reducible transparency."
+  "note": "RELOCATED (task port-debt-duality-presentationhomologyiso-1): the `respectTransparency` flag is removed and the proof compiles at default settings (leg cancellation / reduction ladder done in term mode through the generic private lemmas `trans_symm_conj_eq` and `conj_ladder_eq`, whose instantiation crosses the object junction by default-transparency unification), but the stored term still fails the `.implicit` re-check with a Mathlib-only load-bearing set (seamcheck: needs_ours = []). The statement composes `(tateNegIsoHomology …).inv` (codomain `(tateCohomologyFunctor _).obj _`) with `ShortComplex.homologyMap (deflNegSc …)` (domain `(finiteLayerSc …).homology`), and its RHS lives on `(inhomogeneousChains M).homology n` vs `groupHomology M n`: not type-correct at `.implicit`, only Mathlib definitions separate the spellings. A rfl junction lemma `(tateCohomologyFunctor i).obj M = (tateComplex M).homology i` cannot help: the mismatch sits in implicit object arguments of `≫`/`Eq`, which no rewrite reaches (motive). Fix upstream: `tateCohomologyFunctor`/`groupHomology` objects stated reducibly (e.g. `abbrev` or `@[implicit_reducible]`), or `tateNegIsoHomology`-style isos typed at the `HomologicalComplex.homology` spelling.",
+  "task": "port-debt-duality-presentationhomologyiso-1",
+  "date": "2026-10-06"
  },
- "CFT.Duality.PresentationHomologyIso::backward.isDefEq.respectTransparency=false::tateNegIsoHomology_eq_homologyIsoSc'_trans": {
+ "CFT.Duality.PresentationHomologyIso::upstream::tateNegIsoHomology_eq_homologyIsoSc'_trans": {
   "cause": "upstream",
   "needs": [
    "HomologicalComplex.homologyFunctor",
@@ -190,7 +198,9 @@
    "CochainComplex.ConnectData.X",
    "CochainComplex.ConnectData.d"
   ],
-  "note": "Load-bearing set Mathlib-only (seamcheck, task port-duality-l22-1): the closing `simp only [Iso.trans_hom, Iso.symm_hom]` makes no progress without the flag: the `≪≫` composite crosses the `tateComplex.sc'` ↔ `inhomogeneousChains.sc'` object boundary, which is only definitional through Mathlib's `CochainComplex.ConnectData.cochainComplex`/`X`/`d` and `HomologicalComplex.shortComplexFunctor'`. Fix upstream: API lemmas identifying `(tateCohomologyFunctor n).obj M` with `(tateComplex M).homology n` at reducible transparency."
+  "note": "RELOCATED (task port-debt-duality-presentationhomologyiso-1): the `respectTransparency` flag is removed and the proof compiles at default settings (leg cancellation / reduction ladder done in term mode through the generic private lemmas `trans_symm_conj_eq` and `conj_ladder_eq`, whose instantiation crosses the object junction by default-transparency unification), but the stored term still fails the `.implicit` re-check with a Mathlib-only load-bearing set (seamcheck: needs_ours = []). The statement's `≪≫` composes `(tateComplex M).homologyIsoSc'` with the `(inhomogeneousChains M).homologyIsoSc'` inverse across the `tateComplex.sc'` ↔ `inhomogeneousChains.sc'` middle object, which agree only through Mathlib's `CochainComplex.ConnectData.cochainComplex`/`X`/`d` and `HomologicalComplex.shortComplexFunctor'`; the LHS is typed at `(tateCohomologyFunctor _).obj _ ≅ groupHomology _ _`. A rfl junction lemma `(tateCohomologyFunctor i).obj M = (tateComplex M).homology i` cannot help: the mismatch sits in implicit object arguments of `≫`/`Eq`, which no rewrite reaches (motive). Fix upstream: `tateCohomologyFunctor`/`groupHomology` objects stated reducibly (e.g. `abbrev` or `@[implicit_reducible]`), or `tateNegIsoHomology`-style isos typed at the `HomologicalComplex.homology` spelling.",
+  "task": "port-debt-duality-presentationhomologyiso-1",
+  "date": "2026-10-06"
  },
  "CFT.Foundations.ChangeCompat::upstream::conj_res": {
   "cause": "upstream",

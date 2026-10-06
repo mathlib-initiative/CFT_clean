@@ -224,7 +224,6 @@ theorem deflNegSc_middle_homMk_homologyMap_eq (m : ℕ) :
       (m + 2) (m + 1) m (ChainComplex.prev ℕ (m + 1)) (ChainComplex.next_nat_succ m),
     Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
-set_option backward.isDefEq.respectTransparency false in
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ ↑A] in
 /-- **Step 1b (packaged iso form): `tateNegIsoHomology` as the `homologyIsoSc'`
 trans bridge** (`dual-3-2-2-2-1-3-3-2-1-2-1-3-1`).
@@ -260,19 +259,20 @@ theorem tateNegIsoHomology_eq_homologyIsoSc'_trans (W : OpenNormalSubgroup G) (m
               (Rep.quotientToInvariants (homRep A C) (W : Subgroup G))).homologyIsoSc'
             (m + 2) (m + 1) m (ChainComplex.prev ℕ (m + 1))
               (ChainComplex.next_nat_succ m)).symm :=
-  by
-  apply Iso.ext
-  simp only [Iso.trans_hom, Iso.symm_hom]
-  exact tateNegIsoHomology_hom_eq_homologyIsoSc'_comp'
-    (Rep.quotientToInvariants (homRep A C) (W : Subgroup G)) m
+  Iso.ext (tateNegIsoHomology_hom_eq_homologyIsoSc'_comp'
+    (Rep.quotientToInvariants (homRep A C) (W : Subgroup G)) m)
 
--- The negative-degree, `OpenNormalSubgroup`-coerced `homologyIsoSc'`/`tateNegIsoHomology`
--- terms are large, and the final associativity normalisation crosses the
--- (definitional) `tateComplex.sc'` ↔ `inhomogeneousChains.sc'` object boundary, so
--- the closing `simp` needs relaxed transparency.
--- (maxHeartbeats override retired 2026-07: builds green at the 200000 default,
--- measured to pass even at 100000; hygiene-heartbeats-27-5.)
-set_option backward.isDefEq.respectTransparency false in
+/-- Generic conjugation identity behind `deflNegSc_homologyMap_eq`: conjugating `f` by the
+composite isos `αᵢ ≪≫ βᵢ.symm` gives `g` once `f` is the `βᵢ`-conjugate of `g`. Stated over an
+arbitrary category so that the `tateComplex.sc'` ↔ `inhomogeneousChains.sc'` object junction is
+crossed once, by term-mode unification, rather than by `simp` at `.implicit` transparency. -/
+private lemma trans_symm_conj_eq
+    {D : Type*} [Category D] {X₁ Y₁ Z₁ X₂ Y₂ Z₂ : D}
+    (α₁ : X₁ ≅ Y₁) (β₁ : Z₁ ≅ Y₁) (α₂ : X₂ ≅ Y₂) (β₂ : Z₂ ≅ Y₂)
+    {f : Y₁ ⟶ Y₂} {g : Z₁ ⟶ Z₂} (h : f = β₁.inv ≫ g ≫ β₂.hom) :
+    (α₁ ≪≫ β₁.symm).hom ≫ g ≫ (α₂ ≪≫ β₂.symm).inv = α₁.hom ≫ f ≫ α₂.inv := by
+  simp [h]
+
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ ↑A] in
 /-- **Step 1 of the chainsMap-naturality identity** (`dual-3-2-2-2-1-3-3-2-1-2-1`).
 
@@ -307,17 +307,13 @@ theorem deflNegSc_homologyMap_eq (n : ℕ) [NeZero n] :
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne n)
   rw [tateNegIsoHomology_eq_homologyIsoSc'_trans A C V m,
     tateNegIsoHomology_eq_homologyIsoSc'_trans A C U m]
-  simp only [deflNegSc, ShortComplex.homologyMap_comp, Iso.trans_hom, Iso.trans_inv,
-    Iso.symm_hom, Iso.symm_inv, Category.assoc]
-  rw [deflNegSc_middle_homMk_homologyMap_eq A C hVU m]
-  simp [HomologicalComplex.homologyIsoSc']
+  simp only [deflNegSc, ShortComplex.homologyMap_comp]
+  symm
+  exact trans_symm_conj_eq _ _ _ _ (deflNegSc_middle_homMk_homologyMap_eq A C hVU m)
 
--- The `tateNegIsoHomology` / `deflNegSc` homology terms in this negative-degree,
--- `OpenNormalSubgroup`-coerced context are large; the leg-cancellation `simp`
--- and the `deflNegSc_homologyMap_eq` rewrite use relaxed transparency.
--- (maxHeartbeats override retired 2026-07: builds green at the 200000 default,
--- measured to pass even at 100000; hygiene-heartbeats-27-5.)
-set_option backward.isDefEq.respectTransparency false in
+-- The statement mixes the `(tateCohomologyFunctor _).obj _` / `groupHomology` spellings of the
+-- `tateNegIsoHomology` legs with `finiteLayerSc.homology` / `inhomogeneousChains.homology`, so the
+-- leg cancellation is done in term mode (`Iso.inv_comp_eq`, `Iso.eq_comp_inv`), not by `simp`.
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ ↑A] in
 /-- **Degree-`n` naturality identity for the negative-degree deflation, landing
 in `groupHomology`** (`dual-3-2-2-2-1-3-3-2-1-1-1-2-1`, the content-bearing
@@ -369,16 +365,26 @@ theorem deflNegSc_homologyMap_groupHomology_eq (n : ℕ) [NeZero n] :
         ≫ (tateNegIsoHomology (Rep.quotientToInvariants (homRep A C) (U : Subgroup G))
           (-(n + 1 : ℤ)) n (by ring)).hom
       = HomologicalComplex.homologyMap
-          (groupHomology.chainsMap (deflProj hVU) (deflCoeffNeg A C hVU)) n := by
-  rw [deflNegSc_homologyMap_eq A C hVU n]
-  simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
+          (groupHomology.chainsMap (deflProj hVU) (deflCoeffNeg A C hVU)) n :=
+  (Iso.inv_comp_eq _).mpr ((Iso.eq_comp_inv _).mp
+    ((deflNegSc_homologyMap_eq A C hVU n).trans (Category.assoc _ _ _).symm))
 
--- The negative-degree `tateNegIsoHomology` / `deflNegSc` conjugation and the
--- `finiteLayerSc.homology ≡ tateCohomologyFunctor.obj` defeq are elaboration-heavy
--- here, so we relax transparency (as elsewhere in this module).
--- (maxHeartbeats override retired 2026-07: builds green at the 200000 default,
--- measured to pass even at 100000; hygiene-heartbeats-27-5.)
-set_option backward.isDefEq.respectTransparency false in
+/-- Generic form of the deflation reduction ladder used by
+`deflNegSc_homologyMap_eq_deflationTateNeg` and its general-degree twin: solve `h1` for `L`
+(cancel the conjugating isos), unfold `d` by `hd`, fold the middle map by `h2` and close with the
+coefficient bridge `h4`. Stated over an arbitrary category so that the
+`(tateCohomologyFunctor _).obj _` ↔ `finiteLayerSc.homology` and `groupHomology` ↔
+`inhomogeneousChains.homology` object junctions are crossed once, by term-mode unification at the
+use site, rather than by `rw`/`simp` at `.implicit` transparency. -/
+private lemma conj_ladder_eq {D : Type*} [Category D] {P Q R S T W : D}
+    (eV : P ≅ Q) (eU : T ≅ S) {L : P ⟶ T} {H : Q ⟶ S} {dH : Q ⟶ R} {gm : R ⟶ S}
+    {e : R ⟶ W} {t : W ⟶ T} {d : P ⟶ W}
+    (h1 : eV.inv ≫ L ≫ eU.hom = H) (h2 : H = dH ≫ gm) (h4 : gm ≫ eU.inv = e ≫ t)
+    (hd : d = eV.hom ≫ dH ≫ e) :
+    L = d ≫ t := by
+  rw [hd, Category.assoc, Category.assoc, ← h4, ← Category.assoc dH, ← h2, ← h1]
+  simp
+
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ ↑A] in
 /-- **Final glue of the `i = -2` (`n = 1`) deflation reconciliation**
 (`dual-3-2-2-2-1-3-3-2-1-1-1-2-2`, the glue sublemma of the assembly
@@ -427,26 +433,11 @@ theorem deflNegSc_homologyMap_eq_deflationTateNeg :
     deflNegSc_homologyMap_groupHomology_eq A C hVU 1
   have h2 := homologyMap_chainsMap_deflCoeffNeg A C hVU 1
   have h4 := deflCoeffThird_compatiblePair_bridge A C hVU
-  -- Solve for the concrete homology map: cancel the outer `tateNegIsoHomology` legs
-  -- in `h1` (`Iso.hom_inv_id_assoc`).
-  have key : ShortComplex.homologyMap (deflNegSc A C hVU 1)
-      = (tateNegIsoHomology (Rep.quotientToInvariants (homRep A C) (V : Subgroup G)) (-2 : ℤ) 1
-            (by norm_num)).hom
-        ≫ HomologicalComplex.homologyMap
-            (groupHomology.chainsMap (deflProj hVU) (deflCoeffNeg A C hVU)) 1
-        ≫ (tateNegIsoHomology (Rep.quotientToInvariants (homRep A C) (U : Subgroup G)) (-2 : ℤ) 1
-            (by norm_num)).inv := by
-    rw [← h1]
-    simp only [Iso.hom_inv_id_assoc, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-  -- Run the reduction ladder: unfold `deflationTateNeg`, fold in `chainsMap`
-  -- (`h2`), and close the coefficient bookkeeping with the bridge `h4`.
-  rw [key, deflationTateNeg_eq, h2]
-  simp only [Category.assoc]
-  rw [h4]
+  -- Run the reduction ladder: solve `h1` for the concrete homology map, unfold
+  -- `deflationTateNeg`, fold in `chainsMap` (`h2`), and close the coefficient
+  -- bookkeeping with the bridge `h4`.
+  exact conj_ladder_eq _ _ h1 h2 h4 (deflationTateNeg_eq _ _ _ _ _)
 
--- Large negative-degree conjugation as elsewhere in this module; the
--- `-(↑m+3)` vs `-(↑(m+2)+1)` negative-int defeq needs relaxed transparency.
-set_option backward.isDefEq.respectTransparency false in
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ ↑A] in
 /-- **Degree-general deflNegSc-side reduction** (`dual-3-2-2-2-1-3-3-2-1-2-3`,
 general-degree analogue of `deflNegSc_homologyMap_eq_deflationTateNeg`).
@@ -481,16 +472,6 @@ theorem deflNegSc_homologyMap_eq_deflationTateNeg' (m : ℕ) :
   have h1 := deflNegSc_homologyMap_groupHomology_eq A C hVU (m + 2)
   have h2 := homologyMap_chainsMap_deflCoeffNeg A C hVU (m + 2)
   have h4 := deflThirdCompatIso_hom_bridge A C hVU (m + 2)
-  -- Solve `h1` for the concrete homology map (cancel the outer `tateNegIsoHomology`).
-  have key : ShortComplex.homologyMap (deflNegSc A C hVU (m + 2))
-      = (tateNegIsoHomology (Rep.quotientToInvariants (homRep A C) (V : Subgroup G))
-            (-((m + 2 : ℕ) + 1 : ℤ)) (m + 2) (by push_cast; ring)).hom
-        ≫ HomologicalComplex.homologyMap
-            (groupHomology.chainsMap (deflProj hVU) (deflCoeffNeg A C hVU)) (m + 2)
-        ≫ (tateNegIsoHomology (Rep.quotientToInvariants (homRep A C) (U : Subgroup G))
-            (-((m + 2 : ℕ) + 1 : ℤ)) (m + 2) (by push_cast; ring)).inv := by
-    rw [← h1]
-    simp only [Iso.hom_inv_id_assoc, Category.assoc, Iso.hom_inv_id, Category.comp_id]
   -- Rearrange the general-degree compatible-pair bridge into the transport form.
   have h4' :
       groupHomology.map
@@ -506,9 +487,8 @@ theorem deflNegSc_homologyMap_eq_deflationTateNeg' (m : ℕ) :
             ≫ (deflThirdCompatIso A C hVU (m + 2)).hom := by
     rw [Iso.eq_inv_comp, ← Category.assoc, Iso.comp_inv_eq]
     exact h4.symm
-  rw [key, deflationTateNeg_eq, h2]
-  simp only [Category.assoc]
-  rw [h4']
+  -- Solve `h1` for the concrete homology map and run the same reduction ladder.
+  exact conj_ladder_eq _ _ h1 h2 h4' (deflationTateNeg_eq _ _ _ _ _)
 
 -- Elaborates at default transparency settings; its stored term still unfolds Mathlib's
 -- `tateCohomologyFunctor`/`HomologicalComplex.homologyFunctor` at the cross-degree Tate defeq
@@ -525,7 +505,7 @@ degree-general `deflNegSc`-side reduction
 homology–duality bridge `truncHomHomologyIso`
 (`deflCochain_homologyMap_eq_deflationTateNeg`, at Tate degree `-(↑m+3)`). The
 two Tate-degree spellings are only propositionally equal; they are
-reconciled by the ambient relaxed-transparency defeq, applied once in term mode
+reconciled by a default-transparency defeq, applied once in term mode
 (via `.trans`) so no `rw` motive re-checks the cross-degree junction. -/
 -- blueprint.tex profinite-cohom:deflation-chain + profinite-cohom:homology-duality
 -- (deflNegSc homology map = truncHom-presented deflation ≫ compatible-pair transport)
@@ -542,8 +522,8 @@ theorem deflNegSc_homologyMap_eq_deflCochain_transport (m : ℕ) :
   have : NeZero (m + 2) := ⟨by omega⟩
   -- Apply the deflNegSc-side reduction in *term mode* via `.trans`, so the
   -- cross-degree defeq relating the concrete `finiteLayerSc.homology` typing to
-  -- the `tateCohomology` typing is checked once here (by the elaborator, under
-  -- the relaxed transparency set above) and is never re-checked by a `rw` motive
+  -- the `tateCohomology` typing is checked once here (by the elaborator) and is
+  -- never re-checked by a `rw` motive
   -- (which would fail under `instances` transparency).
   refine (deflNegSc_homologyMap_eq_deflationTateNeg' A C hVU m).trans ?_
   -- Remaining goal: `deflationTateNeg (-(↑(m+2)+1)) ≫ compat = (three-term) ≫ compat`.

@@ -1,0 +1,103 @@
+schema_version: '1'
+id: port-debt-foundations-shapirogluehomology-1
+title: 'Debt reduction: Foundations/ShapiroGlueHomology — 3 set_option, 2 erw: align barComplex/barResolution.complex seam
+  via Rep.barResolution_complex, drop flags'
+status: open
+priority: default
+depends_on: []
+summary: 'CFT/Foundations/ShapiroGlueHomology.lean carries 3 scoped `backward.isDefEq.respectTransparency false` flags (one
+  per theorem), 2 erw sites (one `erw [Iso.inv_hom_id, Category.comp_id]`), and 1 `change`. It is pure homological algebra
+  with ZERO CFT definitions on any load-bearing path — every seam is the Mathlib `barComplex k G` ≡ `(Rep.barResolution k
+  G).complex` presentation seam plus Mathlib iso-cancellation. The honest lever is Mathlib''s own `@[simps complex]` lemma
+  `Rep.barResolution_complex`: rewrite the `change` and the terminal unifications with it so the flags can be retested and
+  dropped, and demote the erw after alignment. Any flag/erw that truly stays is re-annotated from the stale `transparency-drift`
+  placeholder to `upstream` naming the Mathlib declaration (seamcheck needs_ours = []); no new CFT defs, so no verdict files
+  expected.'
+description: |
+  # Debt reduction — `CFT/Foundations/ShapiroGlueHomology.lean`
+
+  **Module:** `CFT.Foundations.ShapiroGlueHomology` (187 lines, landed on `port/cft`).
+  **Task id:** `port-debt-foundations-shapirogluehomology-1`.
+  **Counts before:** 3 scoped core `set_option` (all `backward.isDefEq.respectTransparency false`, on three of the four theorems — the fourth, `homologyπ_comp_groupHomologyIso_inv_H0Iso` at line 168, carries none), 2 `erw` sites (one call `erw [Iso.inv_hom_id, Category.comp_id]` at line 75), 1 `change` (lines 107-111). 0 heartbeat/recDepth. No `linter.*` options. (There is also one `unfold groupHomology Rep.barResolution` at line 102 inside the `hinv` sub-proof of the line-78 theorem; both are Mathlib defs, so this is not a hidden-ours site and is not separate debt — it is covered by the line-78 flag.)
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and reduction is NOT hiding the debt — a site counts as reduced only when the line is gone *and* the proof is honest at standard transparency.
+
+  **The no-hiding test (every edit must pass all five):**
+  - No `change`/`show`-only bridge replacing a flag — the dashboard counts `change` as soft debt and it must not rise above the current 1 (target 0).
+  - No `erw`↔flag swap in either direction; demote `erw`→`rw` only once the flag is gone (§C18).
+  - No marker moved onto a definition, no file-level option, no `sorry`.
+  - No `simp`/`unfold` of one of our own `def`s that seamcheck then flags as a hidden `ours` seam (moot here — this file has zero CFT defs).
+  - No statement/hypothesis change: `python3 scripts/port_gate_check.py sigdiff port/cft` on this module must print `rule 5 OK`.
+
+  ## Why this module is unusual
+
+  It is **pure homological algebra with zero CFT definitions on any load-bearing path.** Every constant in every proof is Mathlib (`groupHomology.groupHomologyIso`, `groupHomologyIsoTor`, `torIso`, `inhomogeneousChainsIso`, `cyclesIso₀`, `H0Iso`, `π_comp_H0Iso_hom`, `Rep.coinvariantsTensor(Obj)`, `coinvariantsMk`, `coinvariantsFunctor`, `ProjectiveResolution.isoLeftDerivedObj_hom_naturality`). The single seam the whole file leans on is the Mathlib **`barComplex k G` ≡ `(Rep.barResolution k G).complex`** presentation seam. Consequences:
+  - The honest lever is **Mathlib's own `@[simps complex]` lemma `Rep.barResolution_complex : (Rep.barResolution k G).complex = barComplex k G`** (Mathlib `RepresentationTheory/Homological/Resolution.lean`, verified: `@[simps complex] def barResolution … where complex := barComplex k G`). Confirm the generated name once: `#check @Rep.barResolution_complex`. Rewriting with it is honest (a Mathlib equation lemma, not a self-stated `rfl` bridge, not a `change`). **It only fires where the term actually contains the `(Rep.barResolution …).complex` projection** — i.e. the `change` at 107 (which literally performs `(Rep.barResolution k G).complex → barComplex k G`) and, probably, theorem 3's terminal `Iso.hom_inv_id_assoc` crossing. It does **not** apply to `torIso A (Rep.barResolution k G) n` arguments (torIso takes the *resolution*, not its `.complex`), so it is **not** the lever for theorem 1 — see the inventory note on line 63.
+  - There are **no CFT definitions to tag `@[implicit_reducible]` and no verdict files to write.** The "one verdict per tagged/api-lemma definition" clause is vacuous unless you introduce a CFT API lemma (not expected). Remaining sites get `upstream` annotations naming the Mathlib declaration — `construction`+verdicts does not apply.
+  - The three current annotations are stale `cause: transparency-drift`, `note: derived-from-file-level` placeholders from the 2026-08-17 file→per-decl scoping. Refreshing them to measured verdicts is itself required work (§F40 closes the inherited-annotation gap even where nothing is removable). Mirror the resolved cohomology sibling `CFT.Foundations.ShapiroGlue` (task `port-debt-foundations-shapiroglue-1`, now `cause: upstream`, Mathlib-only load-bearing set).
+
+  ## Inventory
+
+  | Line | Declaration | Kind | Site | Seam / why needed | Honest fix |
+  |---|---|---|---|---|---|
+  | 63 | `groupHomologyIso_barResolution_hom` | respectTransparency | `set_option … in` | The two `torIso A (barResolution k G) n` factors are **already the same spelling** (`(…).symm` from `groupHomologyIsoTor`, direct from `groupHomologyIso`) and cancel by `Iso.inv_hom_id`; `Category.comp_id` collapses the trailing `𝟙`. The load-bearing seam is the **closing `rfl`**: `isoOfQuasiIsoAt (HomotopyEquiv.ofIso (inhomogeneousChainsIso A)).hom n` ≡ `homologyMap (inhomogeneousChainsIso A).hom n` across the `barComplex`/`(barResolution).complex` homology-object spelling. `Rep.barResolution_complex` does **not** apply (torIso's argument is the resolution, not `.complex`). | retest the flag after demoting the erw in the same compile; the realistic honest outcome is an `upstream` annotation naming the `rfl` seam (`isoOfQuasiIsoAt`/`homologyMap`/`inhomogeneousChainsIso` + `torIso`), not removal |
+  | 75 | `groupHomologyIso_barResolution_hom` | erw (1/2) | `Iso.inv_hom_id` | the two identical torIso factors' implicit args / the homology object the identity lands on are reached by different instance paths, so `rw`'s keyed matching can't bind at `.implicit` (§10 pathology) — not a differing-spelling problem | replace `erw [Iso.inv_hom_id, Category.comp_id]` with plain `rw [Iso.inv_hom_id, Category.comp_id]` (or `simp only [Iso.inv_hom_id_assoc]`), demoting **only** together with / after the flag decision |
+  | 75 | `groupHomologyIso_barResolution_hom` | erw (2/2) | `Category.comp_id` | dragged into the `erw` by the ill-typed predecessor; trivial on its own | folds into the same `simp only [Iso.inv_hom_id_assoc]` or `rw [Category.comp_id]` |
+  | 78 | `barResolution_homologyπ_comp_groupHomologyIso_inv_H0Iso` | respectTransparency | `set_option … in` | licenses the `change` at 107 (and `unfold groupHomology Rep.barResolution` in `hinv`) | replace `change` with `rw [Rep.barResolution_complex]`, retest flag drop |
+  | 107 | `barResolution_homologyπ_comp_groupHomologyIso_inv_H0Iso` | change (before-count only) | `change (…barComplex…)` | realign `(Rep.barResolution k G).complex → barComplex k G` so `homologyπ_naturality` type-checks | delete; `rw [Rep.barResolution_complex]` |
+  | 116 | `groupHomologyIso_inv_eq_barResolution` | respectTransparency | `set_option … in` | terminal `rw [hmap, …, Iso.hom_inv_id_assoc]` crosses the `(barResolution k H).complex ≡ barComplex k H` seam; `isoLeftDerivedObj_hom_naturality` at `f = 𝟙` | align terminal rw via `Rep.barResolution_complex`; if an object-motive seam remains, `upstream` on `isoLeftDerivedObj_hom_naturality` |
+
+  ## Grouped plan (ordered by yield)
+
+  **Group 1 — the presentation seam (change at 107 + flags at 78, 116). Do first; highest yield.**
+  Use `Rep.barResolution_complex` to rewrite `(Rep.barResolution k G).complex → barComplex k G` syntactically — this is the genuine `change`-killer at line 107.
+  1. In `barResolution_homologyπ_comp_groupHomologyIso_inv_H0Iso`: delete the `change` (lines 107-111), insert `rw [Rep.barResolution_complex]` (or `simp only [Rep.barResolution_complex]`) before the `rw [HomologicalComplex.homologyπ_naturality, Category.assoc]`. Leaves the RHS untouched. Drops `change` 1→0. Then retest removing the flag; if it is still needed (the `unfold`/`homologyπ_naturality` crossing), annotate `upstream`.
+  2. In `groupHomologyIso_inv_eq_barResolution`: align the terminal `rw [hmap, Category.assoc, Iso.hom_inv_id_assoc]` with the same lemma (either `rw [Rep.barResolution_complex]` first, or spell `hmap`'s `torIso A (Rep.barResolution k H) n` side via it). Note `hmap` is stated with `torIso A (Rep.barResolution k H) n` — a resolution argument — so if the residual seam is an `isoLeftDerivedObj_hom_naturality` object-motive crossing rather than a `.complex` occurrence, `Rep.barResolution_complex` may not fire and the honest outcome is an `upstream` annotation.
+  3. `lake build` + seamcheck; then retest removing each flag.
+
+  **Group 2 — torIso cancellation (erw ×2 + flag at 63/75). Do second.**
+  In `groupHomologyIso_barResolution_hom` the two `torIso A (barResolution k G) n` factors are already identical and cancel by `Iso.inv_hom_id`; the `erw` is needed because `rw`'s keyed matching fails at `.implicit`, and the flag is held by the **closing `rfl`** (`isoOfQuasiIsoAt (…).hom` ≡ `homologyMap (inhomogeneousChainsIso A).hom` + homology-object spelling), **not** by a torIso spelling mismatch. Therefore:
+  - Replace `erw [Iso.inv_hom_id, Category.comp_id]` with plain `rw [Iso.inv_hom_id, Category.comp_id]` (or `simp only [Iso.inv_hom_id_assoc]`), and retest the flag drop in the **same** compile (§C18: never demote erw→rw while the flag still masks implicit-arg unification).
+  - Do **not** assume `Rep.barResolution_complex` fixes this theorem (it targets `.complex`, absent from torIso's arguments). If the plain `rw` + flag-off build fails at the `rfl`, the honest outcome is: keep the flag, re-annotate `upstream` naming the `rfl` seam constants (`groupHomology.inhomogeneousChainsIso`, `isoOfQuasiIsoAt`/`homologyMap`, `torIso`), `needs_ours = []`; and if the erw cannot be demoted without the flag (likely), leave it and record an `erw=` entry (see Group 3).
+  - Use `sweep_erw.py run --files CFT/Foundations/ShapiroGlueHomology.lean` only after the flag decision to certify any demotion with an identical warning multiset (`run` is read-only; it never touches the tree — `apply` is the mutator).
+
+  **Group 3 — annotation hygiene (flags/erw that survive). Always completable.**
+  For each site that cannot be honestly removed, replace its `dashboard/annotations.json` entry: `cause: upstream`, `needs` = minimised Mathlib constants from seamcheck, a `reason`/`note` naming the Mathlib declaration + upstream fix, `task: port-debt-foundations-shapirogluehomology-1`, today's `date`. Cite the seamcheck row (needs_ours = []). Surviving `erw` ⇒ `erw=` keys per the `CoindHomTensorIndDuality`/`CompleteResolutionComparisonExplicit` schema (`…::erw=::<decl>`, `…::erw=::<decl>::1`).
+
+  ## Procedure
+
+  1. **Read first:** TechDebt Part I §8 (Defeq & transparency, ~928-1588), §10 (erw, 1616-1824), §13 (proof golf, 1825-2105); Part III §F40 (the policy). Note §8's removal order (restated spelling → `show` → `@[simp]` junction → `@[implicit_reducible]` → only then a flag) and §C18 (never demote erw under a live flag).
+  2. **Confirm the lever:** `#check @Rep.barResolution_complex` to get the exact `@[simps complex]` name/arguments.
+  3. **Work group by group.** After each group: `lake build CFT.Foundations.ShapiroGlueHomology` then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.ShapiroGlueHomology`; read the `hidden` and `declared` rows (hidden `ours` must be 0; list any undeclared row with non-empty `needs_ours`, §F43).
+  4. **No verdict files expected** (no CFT defs tagged). If you introduce a CFT API lemma, that is a lemma, not a def — no verdict file; prefer Mathlib's `Rep.barResolution_complex` over any new CFT restatement.
+  5. **`sweep_erw.py run` is allowed only AFTER the alignment rewrites/flag decisions**, to certify what they freed; pass the exact path `CFT/Foundations/ShapiroGlueHomology.lean`; it must recompile with an identical warning multiset (`run` never touches the tree).
+  6. **Re-annotate residue** (Group 3) in `dashboard/annotations.json`, replacing the three `transparency-drift` placeholders.
+
+  ## Realistic expectation
+
+  The `change` at 107 is the one near-certain removal (it is literally a `Rep.barResolution_complex` rewrite), so `change` 1→0 is the reliable win. Flags on theorems 2 and 3 may drop once the seam is spelled syntactically; theorem 1's flag and its `erw` are most likely genuine `upstream` residue (the seam is the closing `rfl`, not a rewritable `.complex` occurrence). An outcome of "change 1→0, 0-2 flags dropped, remainder re-annotated `upstream` with needs_ours = []" fully satisfies §F40 — do not force removals that would require a hiding move.
+
+  ## Exit criteria
+
+  - Module green: `lake build CFT.Foundations.ShapiroGlueHomology` succeeds.
+  - GATE PASS: `python3 scripts/port_gate_check.py` clean for the module; `sigdiff port/cft` prints `rule 5 OK`.
+  - seamcheck: hidden `ours` = 0 (both before and after); `declared` count down by exactly the markers removed.
+  - `set_option` and `erw` counts strictly lower, OR every remaining site annotated `upstream` with a Mathlib cause the ledger can hold (needs_ours = []).
+  - `change` count NOT higher than 1 (target 0).
+  - Notes record before/after `set_option`/`erw`/`change` counts, the seamcheck rows before/after, GATE PASS, and a per-site outcome table (removed / demoted / annotated-upstream).
+  - A `Lessons:` block of 1-5 bullets.
+
+  ## If a session runs out
+
+  Commit the green work (whatever groups completed, module building, gate clean on what you touched), leave the task status open, and write notes recording: which sites were removed/demoted/annotated, the current counts, and the exact next step (which group, which site). Never leave the tree red or the gate failing on a partial edit.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/ShapiroGlueHomology.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 2, "change": 1, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.

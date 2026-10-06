@@ -1,0 +1,86 @@
+schema_version: '1'
+id: port-debt-foundations-completeresolutionrestrictedlift-1
+title: 'Debt reduction: CompleteResolutionRestrictedLift — 3 set_option, 1 erw: mirror sibling coaug square, hoist conj_d
+  helpers, re-cause upstream seam'
+status: open
+priority: default
+depends_on: []
+summary: 'Three scoped core flags (respectTransparency on coaugXIso_one and hCoaug, maxRecDepth 8000 on transfer_coface_core)
+  and one erw (coaugXIso_one in hCoaug). hCoaug + its erw are eliminated by restructuring to mirror the already-clean sibling
+  coaugmentation_comp_fNegNegOne (cancel_mono + Rep.resMap_hom_toLinearMap + plain rw). The maxRecDepth is eliminated by the
+  annotation''s own fix: hoist hcofaceG/hcofaceH/htr1 into standalone toLinearMap-spelling lemmas. coaugXIso_one''s flag is
+  a genuine upstream Mathlib seam (classifyingSpaceUniversalCover carrier) identical to the sibling''s upstream-annotated
+  coaug_dualXIso_one; it either de-dups away (reuse the sibling) or stays re-caused upstream. Best case 3→0/1 set_option,
+  1→0 erw.'
+description: |
+  # Debt reduction — `CFT/Foundations/CompleteResolutionRestrictedLift.lean`
+
+  Task id: `port-debt-foundations-completeresolutionrestrictedlift-1` (landed Foundations module; read everything through `git -C <repo> show port/cft:<path>`; the integration branch is the local ref `port/cft`).
+
+  ## Counts before
+  - Scoped **core** `set_option … in` (NOT `linter.*`): **3** — 2 `backward.isDefEq.respectTransparency=false` (`coaugXIso_one` L296, `hCoaug` L366) + 1 `maxRecDepth 8000` (`transfer_coface_core` L470). No `maxHeartbeats`, no file-level options.
+  - `erw`: **1** — `erw [coaugXIso_one ↥H]` in `hCoaug` (L390). (The L356 / L447 `Finset.sum_fiberwise` hits match only via the `fib`**`erw`**`ise` substring; they are `rw`, false positives.)
+  - `change` (soft debt, before-number only): **9** (L171, 273, 305, 329, 340, 346, 376, 491, 554). This number **must not rise**.
+
+  ## Edison's principle (one sentence)
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and a site counts as reduced only when the marker is **gone and the proof is honest at standard transparency** — never by hiding the debt (TechDebt §F40).
+
+  ## The no-hiding test (every change must pass all five)
+  - No `change`/`show`-only bridge standing in for a removed flag; the `change` count must not exceed 9.
+  - No `erw`↔flag swaps, and no marker moved onto a definition (def-level markers are §P3 debt).
+  - No `simp`/`unfold` of our own `def` that seamcheck then reports as a hidden `ours` seam; no file-level option; no `sorry`.
+  - No statement/hypothesis change: `port_gate_check.py sigdiff port/cft` on the module must print `rule 5 OK` (and on any other module you touch).
+  - Every site that stays ends with a ledger-holdable reason: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions have verdict files.
+
+  ## Inventory
+
+  | # | Line | Decl | Kind | Why the proof needs it | Honest fix | Hiding risk |
+  |---|------|------|------|------------------------|-----------|-------------|
+  | S1 | 296 | `coaugXIso_one` | respectTransparency | Evaluates `completeSeam_comp_dualXIso_eq_norm` on `single (fun _=>1) 1` as an element of `(Rep.standardComplex k Γ).X 0`, whose carrier is `((classifyingSpaceUniversalCover Γ).obj (op [0])).V` = `k[Fin 1→Γ]` only after unfolding Mathlib's `classifyingSpaceUniversalCover` (Mathlib's own "DefEq abuse" TODO); `completeAugmentation` unfolds to `Rep.standardComplex.ε`, mistyped vs `(standardComplex).X 0`. Flag-off: `rw [haug] at key` (L316) fails (not type-correct at implicit transparency). **Verbatim duplicate** (modulo two comment lines) of the private `coaug_dualXIso_one` in the imported `CompleteResolutionComparisonExplicit` (annotated `cause: upstream`). | Upstream-blocked. **Primary**: de-dup — expose a reusable `coaug_dualXIso_one` from Explicit (public wrapper) and delete this private lemma+flag (count −1). **Fallback**: re-cause this annotation `monoidalgebra-refactor`→`upstream` with needs `[classifyingSpaceUniversalCover, Rep.standardComplex.ε, Rep.standardComplex.xIso, Rep.norm]`. | No change/show bridge; no file-level flag; if de-dup, keep Explicit sigdiff `rule 5 OK` and seamcheck unchanged. |
+  | S2 | 366 | `hCoaug` | respectTransparency | Carries `resFunctor.map (dualXIso k G 0).inv` through to the end (needs `hinvhom`) and closes via `change` (L376)+`erw` (L390); the flag props up that carried-inv, change-unfolded route across the resFunctor / `completeStandardComplex.coaugmentation` layers. The transpose square `coaugmentation_comp_fNegNegOne` in the sibling is **flag-free and erw-free**. | §13 restructure to mirror `coaugmentation_comp_fNegNegOne`: `rw [← cancel_mono ((Rep.resFunctor H.subtype).map (dualStandardComplex_xIso k G 0).hom)]` to cancel the inv (drops `hinvhom` and the L376 `change`), cross the res layer with the existing `Rep.resMap_hom_toLinearMap`, then plain `rw [coaugXIso_one ↥H, Rep.resMap_hom_toLinearMap, coaugXIso_one G, transferOfMulAction_zero_norm H]`. Flag + erw both vanish. | No change/show sole-bridge; no erw↔flag swap; `rule 5 OK`. |
+  | E1 | 390 | `hCoaug` | erw | After `simp only [...comp_apply]` the LHS head differs from `coaugXIso_one`'s LHS head by reducible unfolding, so `rw` fails. (seamcheck logs erw as `weak_markers`, not a declared seam.) | Eliminated with S2: after `cancel_mono`+`Rep.resMap_hom_toLinearMap` the subterm is in `coaugXIso_one`'s exact spelling and plain `rw` fires (sibling uses `rw [coaug_dualXIso_one ↥H, …]`). | Not via `sweep_erw.py` demotion (that leaves a flag); must become a real `rw`. |
+  | S3 | 470 | `transfer_coface_core` | maxRecDepth | After `MonoidAlgebra.lhom_ext'` the proof `change`s the goal (L491) to toLinearMap-composite form; defeq-checking it unfolds `Rep.hom_comp`/`IntertwiningMap.comp` over MonoidAlgebra carriers, and with the triple sums over `cosetFiber` the kernel recursion exceeds default depth. Inline `have`s `hcofaceG`/`hcofaceH`/`htr1` keep terms large in one elaboration. Annotation cause `elab-depth`, difficulty M; its `fix` field prescribes exactly the hoist below. | §13 cheaper proof (annotation's prescribed fix): hoist `hcofaceG`/`hcofaceH`/`htr1` into standalone top-level lemmas at the `.hom.toLinearMap` spelling (they are `dualStandardComplex_xIso_conj_d 0` re-typed — defeq `.hom`↔`.hom.toLinearMap` — and `transferOfMulAction_hom_single` at `n=1`); main proof then rewrites shallow goals and `maxRecDepth` can be deleted. | Do NOT merely lower 8000; do NOT swap for a flag; hoisted lemmas must be flag-free; add no new `change`. |
+
+  Existing **ledger** annotations for this module today (all three confirmed on `port/cft`): `…::maxRecDepth=8000::transfer_coface_core` (cause `elab-depth`, difficulty M, with a `fix` that already prescribes the hoist), and `…::respectTransparency=false::coaugXIso_one` + `…::respectTransparency=false::hCoaug` (both cause `monoidalgebra-refactor`, `note: derived-from-file-level`, `test_now: false`). The sibling seam's upstream citation lives at `CompleteResolutionComparisonExplicit::backward.isDefEq.respectTransparency=false::coaug_dualXIso_one` (cause `upstream`).
+
+  **Verdict files (`dashboard/definitions/`):** NONE exists for the three debt-site decls `coaugXIso_one`, `hCoaug`, `transfer_coface_core` — so no verdict is needed for the planned proof/annotation fixes. However, verdict files **already exist** for this module's `@[implicit_reducible]` defs — `CFT.Foundations.inclCoord`, `inclOfMulAction`, `cosetFiber`, `transferLinear`, `transferOfMulAction`, `gNegOne`. Do **not** modify those; they are unrelated to this task. Expect **0 new** verdict files.
+
+  ## Grouped plan (ordered by yield)
+  1. **Group A — `hCoaug` (S2 + E1).** Mirror the already-clean sibling `coaugmentation_comp_fNegNegOne`. Removes a `respectTransparency` flag and the module's only `erw` in one proven move, and drops the L376 `change`. Highest confidence.
+  2. **Group B — `transfer_coface_core` (S3).** Hoist the `conj_d`/transfer helpers per the annotation's own `fix`; delete `maxRecDepth`. Removes a flag.
+  3. **Group C — `coaugXIso_one` (S1).** Genuine upstream Mathlib seam. De-dup against the sibling for −1, else re-cause to `upstream`. Do this **last** because Group A rewrites `coaugXIso_one`.
+
+  ## Procedure
+  1. Read TechDebt Part I **§8** (Defeq & transparency, header ~L934), **§10** (`erw`, header ~L1659), **§13** (Proof golf, header ~L1875), and Part III **§F40** (policy — search `### F40`, ~L5891). (For context: §9 `set_option … in` placement ~L1631, §14 sweeping scoped set_options ~L2178.) Read the sibling `CompleteResolutionComparisonExplicit` lemmas `coaug_dualXIso_one` (L408), `coaugmentation_comp_fNegNegOne` (L481), `completeStandardComplexRestricted.coaugmentation_hom_toLinearMap` (L473), and `DualStandardComplexDifferential.dualStandardComplex_xIso_conj_d` (L152) — all through `git show port/cft:…`.
+  2. Work **group by group** (A, then B, then C), staying within PORT_STANDARD §3's budget (≤ 25 tool calls per definition).
+  3. After each group: `lake build CFT.Foundations.CompleteResolutionRestrictedLift`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.CompleteResolutionRestrictedLift` and read the hidden/declared rows: **hidden `ours` must be 0**, and the declared count must drop by each marker you removed. Also list any undeclared row with a non-empty `needs_ours` (§F43).
+  4. Verdict files: write one `dashboard/definitions/<Definition>.json` (task `port-debt-foundations-completeresolutionrestrictedlift-1`) **only** for a definition you newly tag `@[implicit_reducible]` or an API-lemma *definition* a `construction` annotation then cites. The planned fixes are proof restructuring + annotation re-causing + (optionally) de-dup, so expect **0 new verdict files**; do not edit the 6 pre-existing verdicts for this module's defs. If you instead take a `construction` route for any staying site, its definitions must get verdicts.
+  5. `sweep_erw.py run --files CFT/Foundations/CompleteResolutionRestrictedLift.lean` is allowed **only AFTER** the API-lemma/tag restructure, to demote leftovers those freed into real `rw` — never as the primary fix, and never to produce a flag.
+  6. For every site that stays, update `dashboard/annotations.json`: an `upstream` entry naming the Mathlib declaration (S1 fallback uses `classifyingSpaceUniversalCover, Rep.standardComplex.ε, Rep.standardComplex.xIso, Rep.norm`), or a `construction` entry whose definitions have verdicts.
+
+  ### Fallbacks if a group cannot land within budget
+  - **S1 (`coaugXIso_one`)**: the Primary de-dup is optional; the Fallback (keep the lemma, re-cause its annotation to `upstream` with the needs-list above, copying the sibling's seam note and the measured flag-off error) is the safe terminal state. Count stays 3→1 for set_options.
+  - **S2/E1 (`hCoaug`)**: the flag is a **restructure artifact**, not a genuine seam — the sibling proves the mirror-image square flag-free and erw-free. So if the restructure cannot be landed within budget, do **NOT** force an `upstream` (or `construction`) annotation onto `hCoaug`'s flag — that would be a soft hide / mis-cause. Instead revert to the building state, **leave the task open** per "If a session runs out", keeping the existing `monoidalgebra-refactor` annotation, and record the exact next step. Never leave the module red.
+  - **S3 (`transfer_coface_core`)**: if the hoist does not bring elaboration under the default depth, keep trying cheaper spellings (the annotation rates this difficulty M); do not merely lower 8000 and do not convert to a flag. If it cannot be removed in budget, leave open with the existing `elab-depth` annotation and a next-step note.
+
+  ## Exit criteria
+  - Module green (`lake build`), **GATE PASS**, **hidden `ours` = 0**.
+  - `set_option` and `erw` counts **strictly lower** OR every remaining site annotated with a cause the ledger can hold (`upstream`/`construction`). Target: `erw` 1→0; `set_option` 3→0 (if S1 de-dups and S2/S3 land) or 3→1 (S1 stays upstream-annotated).
+  - `change` count **not higher** than 9.
+  - `port_gate_check.py sigdiff port/cft` prints `rule 5 OK` for this module (and any other module touched, e.g. Explicit if de-dupped).
+  - Notes record before/after `set_option`/`erw`/`change` counts, seamcheck hidden/declared before+after, and a **per-site outcome table** (S1/S2/E1/S3 → removed | annotated-upstream | annotated-construction | left-open).
+  - A **Lessons:** block of 1–5 bullets.
+
+  ## If a session runs out
+  Commit the green work (only groups that build + seamcheck clean), leave the task status open, and write `notes:` capturing: which groups landed, current `set_option`/`erw`/`change` counts, the seamcheck hidden/declared snapshot, and the exact next step (e.g. "Group C: decide de-dup vs re-cause"). Never leave the module red.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/CompleteResolutionRestrictedLift.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 1, "change": 9, "respectTransparency": 2, "heartbeats_or_recdepth": 1}.

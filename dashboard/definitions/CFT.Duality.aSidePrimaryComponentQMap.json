@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.aSidePrimaryComponentQMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the def",
+   "outcome": "works: the seam rows (PrimeToPTorsionPPartIsoDisc.aSidePrimaryComponentQMap_injective, aSidePrimaryComponentQMap_surjective) drop the definition from needs; remaining needs are Mathlib only (convention/upstream); dependents build",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.Duality.PrimaryComponentPackaging CFT.Duality.PrimeToPTorsionPPartIsoDisc CFT.Duality.PrimaryComponent: no FAIL row names a CFT.* definition"
+  }
+ ],
+ "reason": "Transparent wrapper. CFT/Duality/PrimeToPTorsionPPartIsoDisc.lean: `primaryComponentMap (tateProfiniteMap A _ (quotientMap p hp A) j).hom.toAddMonoidHom p` — Mathlib-style restriction of a fixed map to p-primary components, a one-call wrapper.",
+ "task": "port-duality-l55-2",
+ "date": "2026-10-04"
+}

@@ -12043,5 +12043,21 @@
    "CFT.ClassFormations.layerQuotientInvariantsLinearEquiv"
   ],
   "note": "Declared by port-source's scoped `respectTransparency.types false` (kept). The closing `recDomainTransport_hom_coe` step identifies the `compatResSymmHom e (layerQuotientInvariantsIso A h).symm` image of `w`'s vector with that vector, which needs `layerQuotientInvariantsIso` (a `Rep.mkIso` of a `Representation.Equiv`, not a wrapper) to unfold. Both definitions already carry `api-lemma` verdicts (task port-classformations-l51-2: `layerQuotientInvariantsIso_hom_hom_coe`); repointing this proof through that lemma needs the `Rep.Hom.hom.toLinearMap` vs `Rep.Hom.hom` coercion bridged under `compatResSymmHom_hom_toLinearMap`, not attempted within this task's budget (port-classformations-l54-1)."
+ },
+ "CFT.Duality.TateLESDeltaRungOneSquare::backward.isDefEq.respectTransparency.types=false::thetaOneDeltaLadderRung": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ihom",
+   "Function.Injective"
+  ],
+  "note": "Declared per-declaration `.types` knob kept from port-source: without it the `AddEquiv.apply_symm_apply` rewrite fails (`rewrite` failed: Did not find an occurrence of the pattern). seamcheck load-bearing set is Mathlib only (CategoryTheory.ihom, Function.Injective), no CFT definition."
+ },
+ "CFT.Duality.TateLESDeltaRungOneSquare::backward.isDefEq.respectTransparency.types=false::thetaOneDeltaLadderRung_lc": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ihom",
+   "Function.Injective"
+  ],
+  "note": "Declared per-declaration `.types` knob kept from port-source: without it the `AddEquiv.apply_symm_apply` rewrite fails (`rewrite` failed: Did not find an occurrence of the pattern). seamcheck load-bearing set is Mathlib only (CategoryTheory.ihom, Function.Injective), no CFT definition."
  }
 }

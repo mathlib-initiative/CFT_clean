@@ -11524,14 +11524,17 @@
   "task": "port-finitereciprocity-l49-1",
   "date": "2026-10-06"
  },
- "CFT.Duality.FiniteLayerCupNegOne::backward.isDefEq.respectTransparency.types=false::finiteLayerCupCochainNegOne_mem_cocycles": {
-  "cause": "construction",
+ "CFT.Duality.FiniteLayerCupNegOne::upstream::finiteLayerCupCochainNegOne_mem_cocycles": {
+  "cause": "upstream",
   "needs": [
-   "CFT.Cup.tateNegOneCupCochain"
+   "Fin.contractNth",
+   "Matrix.vecCons",
+   "Fin.cons",
+   "Fin.cases"
   ],
-  "note": "Inherited per-declaration `.types false` from port-source (BUMP A.1: `↑(finiteLayerSc A C V (-1)).X₂` vs the Finsupp chains carrier for the `Finsupp.sum_fintype` rewrite motive). seamcheck row is uncaptured (unminimised needs); the only `ours` constant it names is `tateNegOneCupCochain` (verdict api-lemma, dashboard/definitions/CFT.Cup.tateNegOneCupCochain.json); the proof already goes through `tateNegOneCupCochain_isCocycle`. Task port-duality-l50-3.",
-  "task": "port-duality-l50-3",
-  "date": "2026-10-06"
+  "note": "Flag (`respectTransparency.types false`) removed: the build never needed it (the inline `Finsupp.sum_fintype` BUMP comment was stale). The former construction cause is gone: the old proof's `fin_cases` (List `noConfusion` at .implicit, which left the row uncaptured with superset needs_ours [tateNegOneCupCochain]) and closing `module` (Module.NF terms over the hV2 instance) were replaced by `funext (Matrix.cons_val_succ …)`, `Fin.cases` + `simp [Fin.contractNth]`, and `neg_one_smul`/`neg_smul`/`neg_neg` + `abel`. seamcheck (.lake/seams.json) row now captured, needs_ours = [], load-bearing set {Eq.mpr, Fin.cons, Fin.induction(.go), Fin.cases, Matrix.vecCons, Fin.contractNth}, all in the convention set: the residue is simp's dsimp-rfl evaluation of the `![g, h, j]` faces inside `Fin.contractNth`. RELOCATED (convention), no `ours` constant.",
+  "task": "port-debt-duality-finitelayercupnegone-1",
+  "date": "2026-10-07"
  },
  "CFT.Duality.FiniteLayerCupNegOne::backward.isDefEq.respectTransparency.types=false::negOneSrcClass_eq_tateNegOneClass": {
   "cause": "upstream",
@@ -11541,33 +11544,31 @@
    "CategoryTheory.ShortComplex.leftHomologyπ",
    "LinearEquiv.funUnique"
   ],
-  "note": "Marker inherited from port-source (BUMP A.1, `.types` knob): `↥(finiteLayerCycles A C V (-1))` vs `↑(… .sc (-1)).moduleCatLeftHomologyData.K` is default-defeq only, so the `moduleCatCyclesIso_inv_*_apply` rewrites need the knob. `negOneSrcClass` is tagged `@[implicit_reducible]` (this task, verdict tagged); seamcheck (.lake/port-seams-mine.json) row captured, needs_ours = []: the residual unfolds Mathlib's homology models (`HomologicalComplex.homologyπ`, `ShortComplex.moduleCatLeftHomologyData`/`leftHomologyπ`) and `LinearEquiv.funUnique`. Twin of FiniteLayerCupNegMap::negSuccSrcClass_eq_tateNegClass.",
+  "note": "Marker inherited from port-source (BUMP A.1, `.types` knob): `↥(finiteLayerCycles A C V (-1))` vs `↑(… .sc (-1)).moduleCatLeftHomologyData.K` is default-defeq only, so the `moduleCatCyclesIso_inv_*_apply` rewrites need the knob. `negOneSrcClass` is tagged `@[implicit_reducible]` (this task, verdict tagged); seamcheck (.lake/port-seams-mine.json) row captured, needs_ours = []: the residual unfolds Mathlib's homology models (`HomologicalComplex.homologyπ`, `ShortComplex.moduleCatLeftHomologyData`/`leftHomologyπ`) and `LinearEquiv.funUnique`. Twin of FiniteLayerCupNegMap::negSuccSrcClass_eq_tateNegClass. Re-probed 2026-10-07 (port-debt-duality-finitelayercupnegone-1): with the flag removed the two `moduleCatCyclesIso_inv_iCycles_apply` rewrites and `moduleCatCyclesIso_inv_π_apply` fail; restating them at morphism level (`← ModuleCat.comp_apply, moduleCatCyclesIso_inv_iCycles`) still fails because the goal itself is not type-correct at .implicit (`z : ↥(finiteLayerCycles A C V (-1))` applied where `↑(… .sc (-1)).moduleCatLeftHomologyData.K` is expected; `finiteLayerCycles` is already an abbrev, the K is Mathlib's `moduleCatLeftHomologyData`). Kept; current seamcheck row captured, needs_ours = [], non-convention residue {CategoryTheory.Iso.toLinearEquiv, tateCohomologyFunctor}.",
   "task": "port-duality-l50-3",
-  "date": "2026-10-06"
+  "date": "2026-10-07"
  },
- "CFT.Duality.FiniteLayerCupNegOne::backward.isDefEq.respectTransparency=false::negOneTateCoord_normCoinvariants_zero": {
+ "CFT.Duality.FiniteLayerCupNegOne::upstream::negOneTateCoord_normCoinvariants_zero": {
   "cause": "upstream",
   "needs": [
-   "Rep.tateNorm",
-   "CochainComplex.of.d",
-   "groupHomology.inhomogeneousChains.d",
-   "Finsupp.uniqueLinearEquiv"
+   "CochainComplex.ConnectData.X",
+   "HomologicalComplex.shortComplexFunctor'",
+   "isEmptyElim",
+   "Fin.elim0"
   ],
-  "note": "Markers (`respectTransparency false` and `defeqAttrib.useBackward true`) inherited from port-source: the degree-(-1) cocycle condition `z.property` is stated on the Tate complex's `(-1)` differential, which is Mathlib's `Rep.tateNorm` reached through `CochainComplex.of.d`/`CochainComplex.ConnectData`, and it is transported to the coinvariant norm kernel along `groupHomology.chainsIso₀`/`Finsupp.uniqueLinearEquiv`; those identifications are default-defeq only. seamcheck (.lake/port-seams-mine.json) row captured, needs_ours = [] (only Mathlib constants load-bear).",
-  "task": "port-duality-l50-3",
-  "date": "2026-10-06"
+  "note": "Both flags (`respectTransparency false`, `defeqAttrib.useBackward true`) removed: the module builds without either. The row still fails the .implicit re-check (seamcheck .lake/seams.json, captured, needs_ours = []): `↑z : ↑(finiteLayerSc A C V (-1)).X₂` is presented at `(inhomogeneousChains M).X 0` (the `show … from z.1` carrier cast, through Mathlib's `CochainComplex.ConnectData.X`/`shortComplexFunctor'`), and `negOneTateCoord z = z.1 (fun i => i.elim0)` meets the helper's `e default` (`isEmptyElim` vs `Fin.elim0`, core). Statement-level carrier seam of `finiteLayerCycles` (an abbrev) over Mathlib's Tate complex: RELOCATED, not reduced.",
+  "task": "port-debt-duality-finitelayercupnegone-1",
+  "date": "2026-10-07"
  },
- "CFT.Duality.FiniteLayerCupNegOne::backward.isDefEq.respectTransparency=false::sum_rho_coord_eq_zero_of_tateNorm_eq_zero": {
+ "CFT.Duality.FiniteLayerCupNegOne::upstream::sum_rho_coord_eq_zero_of_tateNorm_eq_zero": {
   "cause": "upstream",
   "needs": [
    "Finsupp.lsum",
-   "Finsupp.sum",
-   "LinearMap.pi",
    "Representation.norm"
   ],
-  "note": "Marker inherited from port-source. At .implicit the `Finsupp.sum_fintype` rewrite under `Rep.tateNorm_eq` fails to typecheck its motive (seamcheck err: `ARG Eq.mpr … Finsupp.sum_fintype e (fun x => ⇑(LinearMap.pi fun x => B.ρ.norm)) …`): the `Finsupp.lsum`-built norm map only matches `Finsupp.sum`/`LinearMap.pi` after unfolding. Stated at clean `Rep ℤ Γ` generality, no CFT definition involved; seamcheck (.lake/port-seams-mine.json) row captured, needs_ours = [].",
-  "task": "port-duality-l50-3",
-  "date": "2026-10-06"
+  "note": "Flag (`respectTransparency false`) removed: the build never needed it. Row still fails the .implicit re-check (seamcheck .lake/seams.json, captured, needs_ours = [], load-bearing {Representation.norm, Finsupp.lsum}, both in the convention set): the `Finsupp.sum_fintype` rewrite under `Rep.tateNorm_eq` crosses `e : (inhomogeneousChains B).X 0` vs the Finsupp carrier. Tried: unfolding `Rep.tateNorm` to `chainsIso₀.hom ≫ norm ≫ cochainsIso₀.inv` with `simp only … map_sum` + `AddEquiv.map_eq_zero_iff` — compiles, but the load-bearing set grows to {Rep.tateNorm, groupHomology.chainsIso₀, groupCohomology.cochainsIso₀, Rep.norm, Representation.norm} (`LinearEquiv.toModuleIso_hom` at the chains carrier), so the original proof was kept. RELOCATED (convention), no CFT constant.",
+  "task": "port-debt-duality-finitelayercupnegone-1",
+  "date": "2026-10-07"
  },
  "CFT.Duality.FiniteLayerCupTNAgreementPos::backward.isDefEq.respectTransparency=false::evalPairing_fixedLayer_coeff_square_swapped": {
   "cause": "construction",

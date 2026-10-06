@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Cup.invariantsToHomCochainH0",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper: `invariantsToHomCochainCyclesH0 A ≫ (homCochainComplex A).homologyπ 0`: composite of two known maps — a transparent wrapper (tagged in its defining module CFT/Cup/CochainDescent.lean; full build green).)",
+   "outcome": "WORKS: the definition leaves the load-bearing set of every consumer in CFT.ProfiniteCup.SeamCtsEngineInputS (sHclADoublePrime); residuals are Mathlib-only (upstream).",
+   "evidence": "seamcheck --cache none on CFT.ProfiniteCup.SeamCtsEngineInputS: before the tags (.lake/seams.json) hidden_needs_ours = 2 and the declared fails sHfa/sHaConn/sHaDoublePrime/invariantCochainZero_seamConnectingInvariant_eq/sSeamBridge/sHclADoublePrime named CFT.Cup.invariantsToHomCochainH0; after (.lake/seams2.json) needs_ours = [] on every row, hidden_needs_ours = 0; module and full tree build green."
+  }
+ ],
+ "reason": "Transparent wrapper; tagged. `invariantsToHomCochainCyclesH0 A ≫ (homCochainComplex A).homologyπ 0`: composite of two known maps — a transparent wrapper (tagged in its defining module CFT/Cup/CochainDescent.lean; full build green).",
+ "wrapper": "`invariantsToHomCochainCyclesH0 A ≫ (homCochainComplex A).homologyπ 0`: composite of two known maps — a transparent wrapper (tagged in its defining module CFT/Cup/CochainDescent.lean; full build green).",
+ "task": "port-profinitecup-l48-2",
+ "date": "2026-10-05"
+}

@@ -131,8 +131,10 @@ lemma invTop_apply (hC : IsClassModule C)
     invTop C c hC hγ y
       = (zmodCastCard (Subgroup.topEquiv (G := G))).hom
           (inv C c hC hγ ⊤ ((Foundations.tateCohomologyResTopIso C 2).inv.hom y)) := by
-  rw [invTop, AddEquiv.trans_apply, AddEquiv.trans_apply, castTop_eq_zmodCastCard]
-  rfl
+  rw [invTop_apply_ringEquivCongr]
+  generalize inv C c hC hγ ⊤ ((Foundations.tateCohomologyResTopIso C 2).inv.hom y) = z
+  obtain ⟨k, rfl⟩ := ZMod.intCast_surjective z
+  rw [map_intCast, zmodCastCard_intCast]
 
 end InvTopApply
 

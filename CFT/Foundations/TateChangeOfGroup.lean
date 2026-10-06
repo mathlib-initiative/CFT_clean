@@ -139,6 +139,15 @@ noncomputable def restrictedRes (A : Rep k G) (H : Subgroup G) :
 -- wrapper — `tateComplex.map` of the `Res ⊣ Coind` unit.
 attribute [implicit_reducible] restrictedRes
 
+/-- On Tate cohomology, the chain-level restriction is the Tate-cohomology functor applied to
+the `Res ⊣ Coind` unit: `H^n(restrictedRes A H) = Ĥⁿ(η_A)`.  API lemma for `restrictedRes`
+(its definition read through Mathlib's `tateCohomologyFunctor`), mirror of
+`homologyMap_restrictedCor`, so that consumers rewrite instead of restating the goal. -/
+lemma homologyMap_restrictedRes (A : Rep k G) (H : Subgroup G) (n : ℤ) :
+    HomologicalComplex.homologyMap (restrictedRes A H) n
+      = (_root_.tateCohomologyFunctor n).map ((Rep.resCoindAdjunction k H.subtype).unit.app A) :=
+  rfl
+
 /-- The finite-index **trace** (norm) map `Coind^{↥H}_G (Res^G_H A) → A`,
 dual to the adjunction unit.  On the underlying `H`-equivariant functions it is
 the sum over a set of right coset representatives `c̄ ∈ H\G`,
@@ -435,7 +444,6 @@ noncomputable def tateCohomologyCoindIso {H : Subgroup G} [Finite ↥H]
 -- of declaring a seam each.
 attribute [implicit_reducible] tateCohomologyCoindIso
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Three-factor form of the Tate-Shapiro / resolution-independence bridge**
 (`foundations:restr-complete`, Lemma 1.19).  `tateCohomologyCoindIso` is, by
 construction, `homologyMap` of the coinduced Tate/restricted-Hom bridge, then the
@@ -458,16 +466,15 @@ theorem tateCohomologyCoindIso_hom_factors {H : Subgroup G} [Finite ↥H]
         (CompleteResolution.homologyIsoOp ((linearYoneda k (Rep k ↥H)).obj B)
             (completeStandardResolutionRestricted (k := k) H)
             (completeStandardResolution k ↥H) m).hom ≫
-        HomologicalComplex.homologyMap (tateComplexStandardHomIso B).inv m := by
-  -- The def `tateCohomologyCoindIso` supplies its `DecidableEq G`/`DecidableEq ↥H`
-  -- via `Classical.decEq` internally; stating this factor lemma with the *same*
-  -- `Classical.decEq` instances (pinned by the `letI`s above, rather than arbitrary
-  -- instance binders) makes the two sides record byte-identical instance terms, so
-  -- the residue is a genuine `rfl` (foundations-10-1-3-1-1-3-3-1) — no whnf blow-up
-  -- reconciling a `Classical.decEq` term against an unrelated bound `DecidableEq`.
-  unfold tateCohomologyCoindIso
-  simp only [Iso.trans_hom, Iso.symm_hom, HomologicalComplex.homologyMapIso_hom,
-    HomologicalComplex.homologyMapIso_inv]
+        HomologicalComplex.homologyMap (tateComplexStandardHomIso B).inv m :=
+  -- The def `tateCohomologyCoindIso` supplies its `DecidableEq G` via `Classical.decEq`
+  -- internally; stating this factor lemma with the *same* `Classical.decEq` instance (pinned
+  -- by the `letI` above, rather than an arbitrary instance binder) makes the two sides record
+  -- byte-identical instance terms, so the factorisation is a genuine `rfl`
+  -- (foundations-10-1-3-1-1-3-3-1).  (`simp only [Iso.trans_hom, …]` after unfolding no
+  -- longer fires at standard transparency: its motive crosses the `up ℤ`/`(down ℤ).symm`
+  -- shape identification of Mathlib's `Functor.mapHomologicalComplex`.)
+  rfl
 
 /-- **Naturality of the Tate-Shapiro / resolution-independence bridge**
 (`foundations:restr-complete`, Lemma 1.19; `foundations:shapiro`, Prop. 1.13).
@@ -1050,7 +1057,6 @@ lemma coindResTrace_comp_unit (A : Rep k G) (H : Subgroup G) :
   simp only [Rep.hom_id, Representation.IntertwiningMap.coe_nsmul, Pi.smul_apply,
     Representation.IntertwiningMap.id_apply]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **`cor ∘ res = [G:H]`** on `Ĥⁿ(G, A)` for all `n ∈ ℤ`
 (`foundations:tate-cor-res`, Prop. 1.20).  Composing the chain-level restriction
 inclusion with the coset-sum operator `N_{G/H}` recovers multiplication by the
@@ -1084,12 +1090,13 @@ theorem tateCor_comp_tateRes (A : Rep k G) (H : Subgroup G) [Finite ↥H] (n : �
     rw [e1, Functor.map_nsmul]
     congr 1
     exact HomologicalComplex.homologyMap_id (tateComplex A) n
-  -- Cancel the resolution-independence iso, then apply `hcomb`.
-  rw [tateRes, tateCor, Category.assoc,
-    ← Category.assoc (restrictedTateComplexHomologyIso A H n).hom
-      (restrictedTateComplexHomologyIso A H n).inv,
-    Iso.hom_inv_id, Category.id_comp]
-  exact hcomb
+  -- Cancel the resolution-independence iso, then apply `hcomb` (term-mode: the statement's
+  -- `tateCohomology A n` is Mathlib's `(tateCohomologyFunctor n).obj A`, which `rw`'s motive
+  -- check does not identify with `(tateComplex A).homology n`).
+  unfold tateRes tateCor
+  exact (Category.assoc _ _ _).trans <|
+    (congrArg (HomologicalComplex.homologyMap (restrictedRes A H) n ≫ ·)
+        (Iso.hom_inv_id_assoc _ _)).trans hcomb
 
 omit [Finite G] in
 /-- **The adjunction unit realizes ordinary restriction under Shapiro**
@@ -1134,7 +1141,6 @@ private theorem homologyFunctor_map_eq' {c : ComplexShape ℤ}
     (HomologicalComplex.homologyFunctor (ModuleCat k) c i).map f =
       HomologicalComplex.homologyMap f i := rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **δ-naturality of the Tate-Shapiro / resolution-independence bridge**
 (`foundations:restr-complete`, Lemma 1.19; δ-clause of `foundations:tate-les`,
 `foundations:tate-cor-res` Prop. 1.20; `foundations:shapiro`, Prop. 1.13).
@@ -1253,26 +1259,25 @@ theorem tateCohomologyCoindIso_naturality_δ {H : Subgroup G} [Finite ↥H]
   -- transparency.
   have hmain : siC ≫ dH ≫ sfA = dQ :=
     (congrArg (siC ≫ ·) F3.symm).trans <|
-      (show siC ≫ sfC ≫ dQ = (siC ≫ sfC) ≫ dQ by simp only [Category.assoc]).trans <|
+      (Category.assoc siC sfC dQ).symm.trans <|
         (congrArg (· ≫ dQ) hs3C).trans (Category.id_comp dQ)
   have key : dQ ≫ siA = siC ≫ dH :=
     (congrArg (· ≫ siA) hmain.symm).trans <|
-      (show (siC ≫ dH ≫ sfA) ≫ siA = siC ≫ dH ≫ sfA ≫ siA by
-          simp only [Category.assoc]).trans <|
+      ((Category.assoc siC (dH ≫ sfA) siA).trans
+          (congrArg (siC ≫ ·) (Category.assoc dH sfA siA))).trans <|
         (congrArg (fun t => siC ≫ dH ≫ t) hs3A).trans
           (congrArg (siC ≫ ·) (Category.comp_id dH))
   -- Assemble the δ-square from the three factors (explicit `Eq.trans` chain).
   exact
-    (show dG ≫ c1A ≫ opA ≫ siA = (dG ≫ c1A) ≫ opA ≫ siA by
-        simp only [Category.assoc]).trans <|
+    (Category.assoc dG c1A (opA ≫ siA)).symm.trans <|
       (congrArg (· ≫ opA ≫ siA) F1.symm).trans <|
-        (show (c1C ≫ dP) ≫ opA ≫ siA = c1C ≫ (dP ≫ opA) ≫ siA by
-            simp only [Category.assoc]).trans <|
+        ((Category.assoc c1C dP (opA ≫ siA)).trans
+            (congrArg (c1C ≫ ·) (Category.assoc dP opA siA).symm)).trans <|
           (congrArg (fun t => c1C ≫ t ≫ siA) F2).trans <|
             (congrArg (c1C ≫ ·)
                 ((Category.assoc opC dQ siA).trans (congrArg (opC ≫ ·) key))).trans
-              (show c1C ≫ opC ≫ siC ≫ dH = (c1C ≫ opC ≫ siC) ≫ dH by
-                simp only [Category.assoc])
+              ((congrArg (c1C ≫ ·) (Category.assoc opC siC dH)).symm.trans
+                (Category.assoc c1C (opC ≫ siC) dH).symm)
 
 /-- **δ-naturality of the resolution-independence isomorphism**
 (`foundations:restr-complete`, Lemma 1.19; δ-clause of `foundations:tate-les`,
@@ -1308,7 +1313,6 @@ theorem restrictedTateComplexHomologyIso_comp_tateδ {S : ShortComplex (Rep k G)
         TateCohomology.δ ((Rep.shortExact_res H.subtype).2 hS) n :=
   tateCohomologyCoindIso_naturality_δ ((Rep.shortExact_res H.subtype).2 hS) hcoind n
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Tate `res` commutes with the connecting map `δ`** (`foundations:tate-cor-res`,
 Prop. 1.20; δ-clause of `foundations:tate-les`).  For a short exact sequence
 `S : 0 → A → B → C → 0` of `G`-modules, restriction to `H` forms a morphism of the
@@ -1335,21 +1339,25 @@ theorem tateRes_comp_tateδ {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
       comm₁₂ := ((Rep.resCoindAdjunction k H.subtype).unit.naturality S.f).symm
       comm₂₃ := ((Rep.resCoindAdjunction k H.subtype).unit.naturality S.g).symm }
   -- Square (1): naturality of `TateCohomology.δ` over `G` for the SES morphism `F`.
-  -- `homologyMap (restrictedRes X H) m = (tateCohomologyFunctor m).map (η_X)` (rfl).
+  -- `homologyMap (restrictedRes X H) m = (tateCohomologyFunctor m).map (η_X)`
+  -- (the API lemma `homologyMap_restrictedRes`).
   have hsquare1 :
       HomologicalComplex.homologyMap (restrictedRes S.X₃ H) n ≫ TateCohomology.δ hcoind n =
-        TateCohomology.δ hS n ≫ HomologicalComplex.homologyMap (restrictedRes S.X₁ H) (n + 1) :=
-    (TateCohomology.δ_naturality hS hcoind F n).symm
-  -- Square (2): the resolution-independence iso commutes with `δ`.  Normalise
-  -- associativity, then splice in the two squares with `slice_lhs` (robust to the
-  -- `tateCohomology`/`homology (tateComplex –)` defeq that trips plain `rw`).
-  simp only [tateRes, Category.assoc]
-  slice_lhs 2 3 => rw [← restrictedTateComplexHomologyIso_comp_tateδ hS H hcoind n]
-  -- Now `a ≫ (d_coind ≫ iso₁) = d_G ≫ (b ≫ iso₁)`; splice `hsquare1` post-composed
-  -- with `iso₁` in term mode (defeq-tolerant, unlike `rw`'s motive check).
-  exact (Category.assoc _ _ _).symm.trans
-    ((congrArg (· ≫ (restrictedTateComplexHomologyIso S.X₁ H (n + 1)).hom) hsquare1).trans
-      (Category.assoc _ _ _))
+        TateCohomology.δ hS n ≫ HomologicalComplex.homologyMap (restrictedRes S.X₁ H) (n + 1) := by
+    rw [homologyMap_restrictedRes, homologyMap_restrictedRes]
+    exact (TateCohomology.δ_naturality hS hcoind F n).symm
+  -- Square (2): the resolution-independence iso commutes with `δ`
+  -- (`restrictedTateComplexHomologyIso_comp_tateδ`).  Unfold `tateRes` and splice the two
+  -- squares by a term-mode `Eq.trans` chain (the statement's `tateCohomology` is Mathlib's
+  -- `(tateCohomologyFunctor n).obj`, which `rw`'s motive check does not identify with
+  -- `homology (tateComplex –)`).
+  simp only [tateRes]
+  exact (Category.assoc _ _ _).trans <|
+    (congrArg (HomologicalComplex.homologyMap (restrictedRes S.X₃ H) n ≫ ·)
+        (restrictedTateComplexHomologyIso_comp_tateδ hS H hcoind n).symm).trans <|
+      (Category.assoc _ _ _).symm.trans <|
+        (congrArg (· ≫ (restrictedTateComplexHomologyIso S.X₁ H (n + 1)).hom) hsquare1).trans
+          (Category.assoc _ _ _)
 
 /-- **Tate `cor` commutes with the connecting map `δ`** (`foundations:tate-cor-res`,
 Prop. 1.20; δ-clause of `foundations:tate-les`).  Dual to `tateRes_comp_tateδ`:
@@ -1636,7 +1644,6 @@ lemma conjNormalCoeff_naturality [H.Normal] (σ : G) {A A' : Rep k G} (ψ : A �
   ext x
   exact (hom_comm_apply ψ σ x).symm
 
-set_option backward.isDefEq.respectTransparency false in
 omit [Finite G] in
 /-- **Module-naturality of the compatible-pair Tate CHAIN iso for conjugation**
 (`foundations:conj`, Prop. 1.18).  For a NORMAL subgroup `H ◁ G`, `σ : G` and a
@@ -1658,16 +1665,11 @@ theorem tateComplexIsoOfCompatiblePair_conjNormalCoeff_naturality
         ≫ tateComplex.map ((Rep.resFunctor H.subtype).map ψ)
       = tateComplex.map ((Rep.resFunctor H.subtype).map ψ)
         ≫ (tateComplexIsoOfCompatiblePair (MulAut.conjNormal σ).symm
-            (conjNormalCoeff A' H σ)).hom := by
-  have mapcomp : ∀ {X Y Z : Rep k ↑↑H} (p : X ⟶ Y) (q : Y ⟶ Z),
-      tateComplex.map p ≫ tateComplex.map q = tateComplex.map (p ≫ q) :=
-    fun p q => by
-      simp only [← tateComplexFunctor_map]
-      exact ((tateComplexFunctor k ↑↑H).map_comp p q).symm
-  simp only [tateComplexIsoOfCompatiblePair, Iso.trans_hom, relabelTateIso, asIso_hom,
-    Functor.mapIso_hom, tateComplexFunctor_map]
-  rw [Category.assoc, mapcomp, ← conjNormalCoeff_naturality, ← mapcomp,
-    ← Category.assoc, relabelTate_naturality, Category.assoc]
+            (conjNormalCoeff A' H σ)).hom :=
+  -- The chain-level compatible-pair naturality square at the coefficient square
+  -- `conjNormalCoeff_naturality`.
+  (tateComplexIsoOfCompatiblePair_naturality (MulAut.conjNormal σ).symm
+    (conjNormalCoeff A H σ) (conjNormalCoeff A' H σ) _ _ (conjNormalCoeff_naturality H σ ψ)).symm
 
 omit [Finite G] in
 /-- **Positive-degree anchor for inner-conjugation triviality on Tate cohomology**

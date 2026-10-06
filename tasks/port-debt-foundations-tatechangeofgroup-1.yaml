@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-tatechangeofgroup-1
 title: 'Debt reduction: CFT.Foundations.TateChangeOfGroup — 5 set_option, 0 erw: mirror API lemmas + up-ℤ factor restatements
   for the coind-iso δ calculus'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/Foundations/TateChangeOfGroup.lean carries 5 scoped `backward.isDefEq.respectTransparency false` flags (0 erw,
@@ -105,3 +105,38 @@ description: |2
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 5, "erw": 0, "change": 2, "respectTransparency": 5, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-06 (worker, one session). Counts before → after: set_option core 5 → 0; erw 0 → 0; `change` 2 → 2
+  (untouched); file-level options unchanged (the pre-existing `attribute [local instance] Fintype.ofFinite` lines are
+  baseline, not this task's). seamcheck: original state 5 declared rows; after Group A (.lake/seams.json) fail 22,
+  declared 4, hidden 18; final (.lake/seams2.json) fail 20, declared 0, hidden 20 — i.e. 2 rows now pass (sites 1, 5)
+  and 3 became hidden upstream-only rows (sites 2, 3, 4). hidden_needs_ours 1 → 1: the pre-existing uncaptured
+  DEFAULT-FAIL row `tateδ_comp_tateCor` (needs_ours coindResTrace, unminimised superset), untouched; the baseline row
+  `tateRes_naturality` already has needs_ours = [].
+  `sigdiff port/cft` → rule 5 OK. New declaration: `homologyMap_restrictedRes` (API lemma, `rfl`, seamcheck OK).
+
+  Per-site outcome:
+  | site | decl | outcome |
+  |---|---|---|
+  | 1 | tateCohomologyCoindIso_hom_factors | REMOVED: proof is now `rfl` (the `unfold; simp only [Iso.trans_hom,…]` route no longer fires at standard transparency); seamcheck OK at `.implicit` |
+  | 2 | tateCor_comp_tateRes | RELOCATED → `CFT.Foundations.TateChangeOfGroup::upstream::tateCor_comp_tateRes` (needs tateCohomologyFunctor/tateComplexFunctor/homologyFunctor, no CFT const) |
+  | 3 | tateCohomologyCoindIso_naturality_δ | RELOCATED → `::upstream::tateCohomologyCoindIso_naturality_δ` (`show … by simp only [Category.assoc]` steps → explicit `Category.assoc` terms; residue `up ℤ` vs `(down ℤ).symm` + tateCohomologyFunctor) |
+  | 4 | tateRes_comp_tateδ | RELOCATED → `::upstream::tateRes_comp_tateδ` (Group A: `homologyMap_restrictedRes` + term-mode splice; residue = Mathlib `TateCohomology.δ` typed on `tateCohomology`) |
+  | 5 | tateComplexIsoOfCompatiblePair_conjNormalCoeff_naturality | REMOVED: one-term proof `(tateComplexIsoOfCompatiblePair_naturality … (conjNormalCoeff_naturality H σ ψ)).symm` (TateGroupIso already had the general square); seamcheck OK |
+  The 5 marker annotations (cause `transparency-drift`) were deleted from `occurrences`; the 3 relocated rows got
+  top-level `cause: upstream` entries. Verdict file touched: `CFT.Foundations.restrictedRes.json` (api-lemma entry for
+  `homologyMap_restrictedRes`, verdict stays `tagged`). No new tags.
+  Remaining possible polish (not needed, upstream-only): site 2's `tateComplexFunctor`/`homologyFunctor` needs could be
+  dropped with Mathlib's `@[simps]` lemmas `tateComplexFunctor_map` / `HomologicalComplex.homologyFunctor_map`; the
+  `tateCohomologyFunctor` need is statement-level (Mathlib's `tateCohomology := (tateCohomologyFunctor n).obj`).
+
+  Lessons:
+  - Next time, before grinding a chain-level naturality proof, grep the sibling module for the general square: site 5 was
+    a literal instance of `TateGroupIso.tateComplexIsoOfCompatiblePair_naturality` and collapsed to one term.
+  - Next time, try plain `rfl` on a factorisation lemma of an `@[implicit_reducible]` iso composite: it passed both the
+    compiler and seamcheck's `.implicit` re-check where `unfold; simp only [Iso.trans_hom, …]` failed without the flag.
+  - Watch for `show X = Y by simp only [Category.assoc]` inside term chains: without the flag the `simp` makes no progress
+    (target not type-correct at `.implicit` across `up ℤ`/`(down ℤ).symm`); explicit `Category.assoc a b c` (+ `congrArg`) works.
+  - seamcheck on this 2100-line module takes ~15 min with --jobs 6 (> the 600 s tool cap): run it under `nohup … &` and
+    poll; do not rebuild the module while it runs (it reads the .olean); test proof variants in `.lake/scratch/*.lean`
+    with `lake env lean` meanwhile — it does not touch the module's .olean.

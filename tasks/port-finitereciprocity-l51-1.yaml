@@ -27,6 +27,18 @@ description: |
   6. Commit everything (uncommitted work is discarded). Set `status: complete` only when every module above is present, green and gate-clean;
      otherwise leave `open` and write `notes:` (what is done, what blocks, exact errors).
 
+  ## Note from port-debt-finitereciprocity-invtop-1 (2026-10-06): `invTop`'s body changed
+  `CFT.FiniteReciprocity.invTop` (CFT/FiniteReciprocity/NakayamaMap.lean; statement unchanged) is now
+  `((tateCohomologyResTopIso C 2).symm.toLinearEquiv.toAddEquiv.trans (inv C c hC hγ ⊤)).trans
+  (ZMod.ringEquivCongr (Nat.card_congr Subgroup.topEquiv.toEquiv)).toAddEquiv` — no longer `hcard ▸ AddEquiv.refl _`.
+  Its rfl-API lemma is `invTop_apply_ringEquivCongr : invTop C c hC hγ W = ZMod.ringEquivCongr _ (inv C c hC hγ ⊤
+  ((tateCohomologyResTopIso C 2).inv.hom W))`. So port-source's `invTop_apply` proof in InvTopGroupIso.lean
+  (`simp only [invTop, AddEquiv.trans_apply]; rw [castTop_eq_zmodCastCard]; rfl`) no longer works. Keep port-source's
+  statement of `invTop_apply` and prove it as `rw [invTop_apply_ringEquivCongr]` followed by the agreement of
+  `ZMod.ringEquivCongr h` and `(zmodCastCard (Subgroup.topEquiv (G := G))).hom` on `ZMod (Nat.card ⊤)`: both are ring
+  maps, so `obtain ⟨k, rfl⟩ := ZMod.intCast_surjective z; rw [map_intCast, zmodCastCard_intCast]` (or state it as a
+  small lemma first). `castTop_eq_zmodCastCard` / `castTop_intCast` (statements kept) are no longer on that proof path.
+
   ## The standard (PORT_STANDARD.md; binding)
   1. No file-level `set_option` (core or linter) and no file-level `attribute [-instance]`/`[local instance]` in any file you touch.
   2. Every theorem whose proof needs one of OUR definitions unfolded (`scripts/port-gate.sh` finds them with
@@ -65,8 +77,9 @@ notes: |
   - Tagged `@[implicit_reducible]` in CFT/TateNakayama/SplittingModuleGroupIso.lean (all transparent wrappers):
     splittingCocycleRelabel (`(mapCocycles₂ e.toMonoidHom φ.inv).hom c₂`; clears invTop_naturality_groupIso),
     resTopSwapIso (`Iso.refl _`), resTopRelabel (iso composite). Verdicts under dashboard/definitions/.
-  - invTop_apply: `simp only [invTop, …]` -> `rw [invTop, AddEquiv.trans_apply, …]`; `invTop` no longer load-bearing
-    (remaining needs Mathlib-only: Iso.toLinearEquiv, LinearEquiv.ofLinearMap).
+  - invTop_apply (after merging port/cft, where port-debt-finitereciprocity-invtop-1 rewrote invTop's body): proved as
+    `rw [invTop_apply_ringEquivCongr]`, generalize, `ZMod.intCast_surjective`, `rw [map_intCast, zmodCastCard_intCast]`
+    — no unfolding of invTop. castTop_eq_zmodCastCard / castTop_intCast kept (port-source statements), off that path.
   - Declared: tateCohomologyResTopIso_naturality, annotation
     `CFT.FiniteReciprocity.InvTopGroupIso::backward.isDefEq.respectTransparency=false::tateCohomologyResTopIso_naturality`
     (needs CFT.Foundations.resTopCompIso, existing api-lemma verdict; the `_trans` composite iso is ill-typed at .implicit).

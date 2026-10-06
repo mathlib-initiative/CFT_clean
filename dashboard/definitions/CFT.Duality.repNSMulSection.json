@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.repNSMulSection",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `repNSMulSection_hom_apply : (repNSMulSection q hq n hmem).hom x = repNSMulSectionLM q hq n hmem x := rfl`; comp_repNSMulSection repointed to `rw [Rep.hom_comp, IntertwiningMap.comp_apply, repNSMulSection_hom_apply, …]` (replacing a `change`)",
+   "outcome": "seam removed in comp_repNSMulSection",
+   "evidence": "seamcheck CFT.Duality.HomRepPPartIsoDisc: before comp_repNSMulSection needs=[CFT.Duality.repNSMulSection, Representation.IntertwiningMap.comp], after it passes; lake build green"
+  }
+ ],
+ "reason": "`Rep.ofHom ⟨repNSMulSectionLM …, equivariance⟩` bundles a proof field; consumers want the underlying map, which the `_hom_apply` rfl-lemma provides.",
+ "task": "port-duality-l56-2",
+ "date": "2026-10-06"
+}

@@ -1051,7 +1051,7 @@
   "note": "Same-group mirror of `tateComplexIsoOfCompatiblePair_hom_f_zero` (pre-existing hidden row, recorded here for the ledger): the statement composes a `(tateComplex B).X 0` morphism with `(cochainsIso₀ B).hom`, a `(inhomogeneousCochains B).X 0` morphism; only Mathlib's `ConnectData` objects unfold. No CFT constant is load-bearing.",
   "evidence": "seamcheck .lake/seams.json (task port-debt-profinitecohomology-tatecohomologyzeronat-1): FAIL hidden, needs [ConnectData.map, ConnectData.cochainComplex, tateComplexFunctor, ConnectData.X], needs_ours [].",
   "task": "port-debt-profinitecohomology-tatecohomologyzeronat-1",
-  "date": "2026-10-08"
+  "date": "2026-10-06"
  },
  "CFT.ProfiniteCohomology.TateCohomologyZeroNat::upstream::tateComplexIsoOfCompatiblePair_hom_f_zero": {
   "cause": "upstream",
@@ -1064,7 +1064,7 @@
   "note": "Relocated from a scoped `backward.isDefEq.respectTransparency false` flag (removed by this task). The proof now goes through the API lemmas `tateComplexIsoOfCompatiblePair_hom` and `relabelCochains_comp` (the inline simp-unfold of the CFT wrappers is gone) and the flag-free build is green; the remaining `.implicit` failure is in the statement itself: `(tateComplexIsoOfCompatiblePair e φ).hom.f 0 ≫ (cochainsIso₀ A).hom` composes a `(tateComplex A).X 0` morphism with a `(inhomogeneousCochains A).X 0` one, which only matches after unfolding Mathlib's `ConnectData.cochainComplex`/`ConnectData.X` (same for the `(cochainsMap …).f 0` side of `hf`). No CFT constant is load-bearing (needs_ours = []).",
   "evidence": "seamcheck .lake/seams.json (task port-debt-profinitecohomology-tatecohomologyzeronat-1): FAIL hidden, needs [CochainComplex.ConnectData.map, CochainComplex.ConnectData.cochainComplex, CochainComplex.ConnectData.X], needs_ours []; err 'ARG (groupCohomology.cochainsMap e.toMonoidHom φ.hom).f 0 : (inhomogeneousCochains B).X 0 ⟶ (inhomogeneousCochains A).X 0 ≠ …'.",
   "task": "port-debt-profinitecohomology-tatecohomologyzeronat-1",
-  "date": "2026-10-08"
+  "date": "2026-10-06"
  },
  "CFT.ProfiniteCohomology.TateConnecting::backward.isDefEq.respectTransparency.types=false::tateProfiniteConnectingNatTrans": {
   "cause": "upstream",
@@ -5583,6 +5583,18 @@
    "Function.Injective"
   ],
   "note": "Declared per-declaration `.types` knob kept from port-source: without it the `AddEquiv.apply_symm_apply` rewrite fails (`rewrite` failed: Did not find an occurrence of the pattern). seamcheck load-bearing set is Mathlib only (CategoryTheory.ihom, Function.Injective), no CFT definition."
+ },
+ "CFT.Duality.TateLESDeltaRungPosSquare::backward.isDefEq.respectTransparency.types=false::thetaGeTwoDeltaLadderRung": {
+  "cause": "upstream",
+  "needs": [
+   "ProfiniteGrp.ofFiniteGrp",
+   "FiniteGrp.of",
+   "CategoryTheory.ihom",
+   "Function.Injective"
+  ],
+  "note": "Declared per-declaration `.types` knob kept from port-source: without it the first `AddEquiv.apply_symm_apply` rewrite fails (`rewrite` failed: Did not find an occurrence of the pattern ?e ((AddEquiv.symm ?e) ?y)), the swapped-cup motive at degrees `(m + 1)`/`(2 - (m + 1))` is default-defeq only. seamcheck load-bearing set is Mathlib only (ProfiniteGrp.ofFiniteGrp, FiniteGrp.of, CategoryTheory.ihom, Multiplicative, Function.Injective), no CFT definition. Same shape as TateLESDeltaRungOneSquare.thetaOneDeltaLadderRung.",
+  "task": "port-duality-l56-2",
+  "date": "2026-10-06"
  },
  "CFT.Duality.TateNegHomologyIsoSc::backward.isDefEq.respectTransparency=false::correction_tail_eq": {
   "cause": "upstream",

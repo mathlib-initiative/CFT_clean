@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.TateDisc.equiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `TateDisc.equiv` in CFT/Duality/TopologicalDual.lean",
+   "outcome": "seam removed: PPrimaryReductionCapstone.thetaLeZeroPrimaryMap_qStar_compat_square no longer needs it (its `.types` knob was also dropped; residual needs AddEquiv.refl/Equiv.refl/Function.Injective, Mathlib only)",
+   "evidence": "seamcheck CFT.Duality.PPrimaryReductionCapstone: before needs=[CFT.Duality.TateDisc.equiv, AddEquiv.refl, Function.Injective, Equiv.refl], after no CFT constant; lake build of the 15 modules mentioning TateDisc green, 0 warnings"
+  }
+ ],
+ "reason": "`TateDisc.equiv M j := AddEquiv.refl (TateDisc M j)` is an identity relabel across the already-tagged type synonym `TateDisc`: a transparent wrapper (iso relabel).",
+ "task": "port-duality-l56-2",
+ "date": "2026-10-06"
+}

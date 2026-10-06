@@ -167,6 +167,48 @@ lemma homFixedRepIso_inv_hom_apply_coe {k : Type} [CommRing k] (A C : Rep k G)
             (Rep.quotientToInvariants C (U : Subgroup G)).V from φ)
           (⟨b, fun s => htriv s b⟩ : (Rep.quotientToInvariants A (U : Subgroup G)).V)).1 := rfl
 
+/-- **The invariants of a finitely generated `Rep ℤ` are finitely generated.**  `A^U` is a
+submodule of the f.g. `ℤ`-module `A`, hence f.g. over the Noetherian ring `ℤ`.  The `Module ℤ`
+on `A^U` is `Rep`'s (`A.hV2`), so the argument crosses the `A.hV2` vs
+`AddCommGroup.toIntModule` diamond (TechDebt Part I §8; `tasks/sources/BUMP.md` §A.1).
+Shared by `finite_homFixedLayer` and `finiteLayerDegOneTNCharacterModule`. -/
+theorem finite_quotientToInvariants {H : Type} [Group H] (A : Rep ℤ H) [Module.Finite ℤ A]
+    (U : Subgroup H) [U.Normal] : Module.Finite ℤ (Rep.quotientToInvariants A U) := by
+  have hAnoeth : @IsNoetherian ℤ ↑A _ _ A.hV2 := by
+    convert isNoetherian_of_isNoetherianRing_of_finite ℤ ↑A using 2
+  have hFG := hAnoeth.noetherian
+    (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2 (A.ρ.comp U.subtype))
+  convert (@Module.Finite.iff_fg ℤ ↑A _ _ A.hV2
+    (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2 (A.ρ.comp U.subtype))).mpr hFG using 2
+  first | rfl | exact Subsingleton.elim _ _
+
+/-- **The invariants of a finitely generated free `Rep ℤ` are free.**  `A^U` is f.g.
+(`finite_quotientToInvariants`) and torsion-free (its scalar action is computed in the free,
+hence torsion-free, `A`), hence free over the PID `ℤ`
+(`Module.free_of_finite_type_torsion_free'`). -/
+theorem free_quotientToInvariants {H : Type} [Group H] (A : Rep ℤ H) [Module.Finite ℤ A]
+    [Module.Free ℤ A] (U : Subgroup H) [U.Normal] :
+    Module.Free ℤ (Rep.quotientToInvariants A U) := by
+  have := finite_quotientToInvariants A U
+  -- `IsAddTorsionFree A` (an additive-group property, diamond-free): from the
+  -- given `[Module.Free ℤ A]` via `Free → IsTorsionFree → IsAddTorsionFree`.
+  have hATF : IsAddTorsionFree ↑A :=
+    Module.isTorsionFree_int_iff_isAddTorsionFree.mp
+      (by convert (inferInstance : Module.IsTorsionFree ℤ A) using 2; exact Subsingleton.elim _ _)
+  -- Mathlib's `IsAddTorsionFree → IsTorsionFree ℤ` instance is over `AddCommGroup.toIntModule`;
+  -- we need it over `A.hV2` (the default since Mathlib #44219), so state it directly from `hATF`.
+  have hTFA : Module.IsTorsionFree ℤ ↑A :=
+    ⟨fun r hr x y h => zsmul_right_injective (by simpa [isRegular_iff_ne_zero] using hr)
+      (by simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h)⟩
+  -- `A^U` is the invariants submodule of `A`, hence torsion-free: scalar action is computed in `A`.
+  have hTF : Module.IsTorsionFree ℤ (Rep.quotientToInvariants A U) :=
+    ⟨fun r hr x y h => Subtype.ext (hTFA.isSMulRegular hr (by
+      have h' := congrArg Subtype.val h
+      simp at h'
+      -- `simp` lands on the raw `ZSMul` action; `isSMulRegular` speaks the `Module ℤ` action
+      simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h'))⟩
+  exact Module.free_of_finite_type_torsion_free'
+
 omit [TotallyDisconnectedSpace G] in
 /-- **Cofinal-layer finiteness of `Θⁱ(G/U, Hom(A,C)^U)`** (`tn:nakayama-tate`,
 finite/Hom form, applied to `H = G/U`).  For a finitely-generated ℤ-free discrete
@@ -188,50 +230,12 @@ theorem finite_homFixedLayer (A : Rep ℤ G) [Module.Finite ℤ A] [Module.Free 
     (htriv : ∀ (u : (U : Subgroup G)) (a : A), A.ρ (u : G) a = a) :
     Finite ((_root_.tateCohomologyFunctor i).obj
       (Rep.quotientToInvariants ((Rep.ihom A).obj C) (U : Subgroup G))) := by
-  -- Length (~55 lines, half of it comments): necessary — the f.g./torsion-free/free
-  -- transfer to `A^U` must cross the `A.hV2` vs `AddCommGroup.toIntModule` module diamond
-  -- (TechDebt Part I §8; `tasks/sources/BUMP.md` §A.1) at each step. A lemma "invariants of a
-  -- f.g. free `Rep ℤ` are f.g. free" could be extracted if a second consumer appears; today
-  -- this is the only one. The strategy (transport `tn_nakayama_tate_finite` across
-  -- `homFixedRepIso`) is direct, not circular.
   have _ := hA
   classical
   have : (U : Subgroup G).Normal := U.isNormal'
-  -- `A^U = Rep.quotientToInvariants A U` is a submodule of the f.g. `ℤ`-module `A`, hence f.g.
-  -- over the Noetherian ring `ℤ` (same diamond bridge as `finite_tateProfiniteLayer`).
-  have hAnoeth : @IsNoetherian ℤ ↑A _ _ A.hV2 := by
-    convert isNoetherian_of_isNoetherianRing_of_finite ℤ ↑A using 2
-  have hFG := hAnoeth.noetherian
-    (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2 (A.ρ.comp (U : Subgroup G).subtype))
-  have hfinA : Module.Finite ℤ (Rep.quotientToInvariants A (U : Subgroup G)) := by
-    convert (@Module.Finite.iff_fg ℤ ↑A _ _ A.hV2
-      (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2
-        (A.ρ.comp (U : Subgroup G).subtype))).mpr hFG using 2
-    first | rfl | exact Subsingleton.elim _ _
-  -- `A^U` is `ℤ`-free: a f.g. torsion-free module over the PID `ℤ`
-  -- (`Module.free_of_finite_type_torsion_free'`).  Torsion-freeness is inherited
-  -- from the free (hence torsion-free) `A` via the injective inclusion `A^U ↪ A`.
-  -- `IsAddTorsionFree A` (an additive-group property, diamond-free): from the
-  -- given `[Module.Free ℤ A]` via `Free → IsTorsionFree → IsAddTorsionFree`.
-  have hATF : IsAddTorsionFree ↑A :=
-    Module.isTorsionFree_int_iff_isAddTorsionFree.mp
-      (by convert (inferInstance : Module.IsTorsionFree ℤ A) using 2; exact Subsingleton.elim _ _)
-  -- Mathlib's `IsAddTorsionFree → IsTorsionFree ℤ` instance is over `AddCommGroup.toIntModule`;
-  -- we need
-  -- it over `A.hV2` (the default since Mathlib #44219), so state it directly from `hATF`.
-  have hTFA : Module.IsTorsionFree ℤ ↑A :=
-    ⟨fun r hr x y h => zsmul_right_injective (by simpa [isRegular_iff_ne_zero] using hr)
-      (by simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h)⟩
-  -- `A^U` is the invariants submodule of `A`, hence torsion-free: scalar action is computed in `A`.
-  have hTF : Module.IsTorsionFree ℤ (Rep.quotientToInvariants A (U : Subgroup G)) :=
-    ⟨fun r hr x y h => Subtype.ext (hTFA.isSMulRegular hr (by
-      have h' := congrArg Subtype.val h
-      simp at h'
-      -- `simp` lands on the raw `ZSMul` action; `isSMulRegular` speaks the `Module ℤ` action
-      simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h'))⟩
-  -- f.g. + torsion-free over the PID `ℤ` ⇒ free.
-  have hfreeA : Module.Free ℤ (Rep.quotientToInvariants A (U : Subgroup G)) :=
-    Module.free_of_finite_type_torsion_free'
+  -- `A^U` is f.g. `ℤ`-free (`finite_quotientToInvariants`, `free_quotientToInvariants`).
+  have := finite_quotientToInvariants A (U : Subgroup G)
+  have := free_quotientToInvariants A (U : Subgroup G)
   -- Class-module / fundamental-class inputs for `G/U`.
   have hC : CFT.TateNakayama.IsClassModule (Rep.quotientToInvariants C (U : Subgroup G)) :=
     fm.isClassModule_fixed U.toOpenSubgroup

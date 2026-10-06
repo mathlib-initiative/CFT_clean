@@ -117,14 +117,21 @@ instance of `CFT.TateNakayama.inv` transported along the (canonical) identificat
 -- blueprint.tex tn:cup-delta-gamma (inv), whole-group instance
 noncomputable def invTop (hC : IsClassModule C)
     (hγ : IsFundamentalClass C (tateClassOfCocycle C c)) :
-    (tateCohomology C 2 : Type) ≃+ ZMod (Nat.card G) := by
-  classical
-  letI : Fintype ↥(⊤ : Subgroup G) := Fintype.ofFinite _
-  have hcard : Nat.card ↥(⊤ : Subgroup G) = Nat.card G :=
-    Nat.card_congr (Subgroup.topEquiv (G := G)).toEquiv
-  refine ((Foundations.tateCohomologyResTopIso C 2).symm.toLinearEquiv.toAddEquiv.trans
-    (inv C c hC hγ ⊤)).trans ?_
-  exact hcard ▸ AddEquiv.refl (ZMod (Nat.card ↥(⊤ : Subgroup G)))
+    (tateCohomology C 2 : Type) ≃+ ZMod (Nat.card G) :=
+  -- The `#⊤ = #G` identification is Mathlib's `ZMod.ringEquivCongr` (not a `▸` cast), so
+  -- that consumers can peel it with `ZMod.ringEquivCongr_refl_apply` after `subst`.
+  ((Foundations.tateCohomologyResTopIso C 2).symm.toLinearEquiv.toAddEquiv.trans
+    (inv C c hC hγ ⊤)).trans
+      (ZMod.ringEquivCongr (Nat.card_congr (Subgroup.topEquiv (G := G)).toEquiv)).toAddEquiv
+
+/-- **Value of `invTop`** — the API consumers use instead of unfolding `invTop`:
+`invTop W` is `inv ⊤ (resTopIso⁻¹ W)` pushed along `ZMod.ringEquivCongr (#⊤ = #G)`. -/
+theorem invTop_apply_ringEquivCongr (hC : IsClassModule C)
+    (hγ : IsFundamentalClass C (tateClassOfCocycle C c)) (W : tateCohomology C 2) :
+    invTop C c hC hγ W =
+      ZMod.ringEquivCongr (Nat.card_congr (Subgroup.topEquiv (G := G)).toEquiv)
+        (inv C c hC hγ ⊤ ((Foundations.tateCohomologyResTopIso C 2).inv.hom W)) :=
+  rfl
 
 /-! ## The `#G`-torsion identification `ZMod (#G) ≅ (1/#G)ℤ/ℤ ↪ ℚ/ℤ`
 
@@ -738,25 +745,9 @@ cohomological normalisation: `invTop` is built from the inverse of the degree-`0
 theorem invTop_tateClass (hC : IsClassModule C)
     (hγ : IsFundamentalClass C (tateClassOfCocycle C c)) :
     invTop C c hC hγ (tateClassOfCocycle C c) = 1 := by
-  classical
-  have hcard : Nat.card ↥(⊤ : Subgroup G) = Nat.card G :=
-    Nat.card_congr (Subgroup.topEquiv (G := G)).toEquiv
-  -- Unfold `invTop`: it is `(resTopIso.symm ⤳ inv ⊤)` followed by the cardinality
-  -- cast `hcard ▸ refl`.  On `γ` the middle map is `inv ⊤ (resTopIso.inv γ) = 1`
-  -- (`CFT.TateNakayama.inv_resTopIso_inv_tateClass`), and casting `1` yields `1`.
-  rw [invTop]
-  simp only [AddEquiv.trans_apply, LinearEquiv.coe_toAddEquiv]
-  -- `resTopIso.symm.toLinearEquiv` coe is defeq to `resTopIso.inv.hom`, so the
-  -- middle map is `inv ⊤ (resTopIso.inv γ) = 1` (`inv_resTopIso_inv_tateClass`).
-  -- `erw`: plain `rw` (also after `simp only [Iso.toLinearEquiv_apply, Iso.symm_hom]`)
-  -- finds no occurrence: the coercion of `resTopIso.symm.toLinearEquiv` matches
-  -- `resTopIso.inv.hom` only up to instance unfolding.
-  erw [CFT.TateNakayama.inv_resTopIso_inv_tateClass C c hC hγ]
-  -- The trailing cardinality cast `hcard ▸ AddEquiv.refl _` sends `1 ↦ 1`.
-  have gen : ∀ {a b : ℕ} (h : a = b),
-      (h ▸ AddEquiv.refl (ZMod a) : ZMod a ≃+ ZMod b) (1 : ZMod a) = (1 : ZMod b) := by
-    intro a b h; subst h; rfl
-  exact gen hcard
+  -- `invTop γ = ringEquivCongr _ (inv ⊤ (resTopIso.inv γ))`, the middle map sends `γ ↦ 1`
+  -- (`CFT.TateNakayama.inv_resTopIso_inv_tateClass`), and a ring equivalence sends `1 ↦ 1`.
+  rw [invTop_apply_ringEquivCongr, CFT.TateNakayama.inv_resTopIso_inv_tateClass C c hC hγ, map_one]
 
 /-- **The `H`-level invariant map sends the restricted fundamental class to `1`.**
 Same normalisation as `invTop_tateClass`, for the subgroup `H` and the restricted

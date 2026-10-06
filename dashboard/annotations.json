@@ -11767,50 +11767,13 @@
   "task": "port-finitereciprocity-l49-1",
   "date": "2026-10-06"
  },
- "CFT.FiniteReciprocity.Inflation::backward.isDefEq.respectTransparency=false::zmodToQModZ_invTop_eq": {
-  "cause": "construction",
-  "needs": [
-   "CFT.FiniteReciprocity.invTop"
-  ],
-  "reason": "`invTop` (CFT/FiniteReciprocity/NakayamaMap.lean) is a tactic-built `AddEquiv` ending in the cast `hcard ▸ AddEquiv.refl _`; the proof unfolds it (`simp only [invTop]`) and closes with an `rfl` that identifies `(tateCohomologyResTopIso C 2).symm.toLinearEquiv.toAddEquiv` with `.inv.hom` and the internal `Fintype.ofFinite ↥⊤`. Tagging `invTop` would not cure the row (what-if below), so the fix is an `invTop_apply` API lemma at the definition, which belongs to the open task port-debt-finitereciprocity-invtop-1 (it owns the invTop attempt; ownership moved there from the completed port-finitereciprocity-l48-1-1, which wrote no invTop verdict).",
-  "tried": [
-   {
-    "definition": "CFT.FiniteReciprocity.invTop",
-    "fix": "what-if `@[implicit_reducible]` on invTop (`seamcheck --assume CFT.FiniteReciprocity.invTop`)",
-    "outcome": "no change: the row still FAILS with needs_ours [invTop]",
-    "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --cache none --assume CFT.FiniteReciprocity.invTop --out .lake/seams-wi2.json CFT.FiniteReciprocity.Inflation"
-   }
-  ],
-  "task": "port-finitereciprocity-l49-1",
-  "date": "2026-10-06"
- },
  "CFT.FiniteReciprocity.NakayamaMapNaturality::backward.isDefEq.respectTransparency=false::naturality_ver_square": {
   "cause": "construction",
   "needs": [
    "CFT.FiniteReciprocity.invTop",
    "CFT.FiniteReciprocity.tnZeroDual"
   ],
-  "note": "Row NOT CAPTURED (.default recording runs out of heartbeats; seamcheck .lake/seams-r6.json); `needs` is the unminimised ours part. After extracting the target-end square (verticalVer_tnTargetDual_inv) and the middle+source square (corDualTate_tnZeroDual_inv_tateZeroEvalIso; both fail only on Mathlib definitions, needs_ours []) and tagging the wrappers verticalVer, verticalInclNorm, rhoHNormQuot (verdict files: tagged), the set shrank from [invTop, tnZeroDual, verticalInclNorm, rhoHNormQuot] to [invTop, tnZeroDual]. Probe with the marker removed: the build is green but the ours-blocked .default check is FAIL before the tags (.lake/seams-r5.json) and HB-TIMEOUT (undecided) after, so the marker stays. invTop / tnZeroDual: attempt owned by the open task port-debt-finitereciprocity-invtop-1 (invTop_apply API lemma). The remaining seam is the final `simp only [rhoNormQuot, rhoHNormQuot, verticalInclNorm, …]; rw [reassoc_of% key]` step, which identifies the `rho (res C)` terms built under the `Classical.decEq` instance of rhoHNormQuot.",
-  "task": "port-finitereciprocity-l49-1",
-  "date": "2026-10-06"
- },
- "CFT.FiniteReciprocity.NakayamaMapNaturality::backward.isDefEq.respectTransparency=false::tnZeroDual_naturality_res_corDual": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Cup.tateCup",
-   "CFT.FiniteReciprocity.invTop",
-   "CFT.FiniteReciprocity.qArrowCharEquiv",
-   "CFT.FiniteReciprocity.qzInclZ",
-   "CFT.FiniteReciprocity.tnZeroDual",
-   "CFT.FiniteReciprocity.torsionArrowEquiv",
-   "CFT.FiniteReciprocity.zmodQZTorsionEquiv",
-   "CFT.Foundations.CompleteResolution.homologyIsoOp",
-   "CFT.Foundations.cokernelTateH0NormTrivialIsoZMod",
-   "CFT.Foundations.qModAddCircleEquiv",
-   "CFT.Foundations.tateCohomologyResTopIso",
-   "CFT.TateNakayama.inv"
-  ],
-  "note": "Row NOT CAPTURED (seamcheck .lake/seams2.json); `needs` is the unminimised ours part. Two members are intrinsic (verdict difficult: CFT.Cup.tateCup, CFT.Foundations.CompleteResolution.homologyIsoOp); six have api-lemma verdicts; invTop, tnZeroDual (and the verdict-less qzInclZ, qModAddCircleEquiv) are owned by the open task port-debt-finitereciprocity-invtop-1. A what-if tag of invTop, tnZeroDual, qzInclZ, qModAddCircleEquiv (`seamcheck --assume …`, .lake/seams-whatif.json) leaves the row NOT CAPTURED with the same set. The proof computes both character values through `tnZeroDual_hom_apply` (`hL`, `hR`) by `rfl`.",
+  "note": "Row NOT CAPTURED (.default recording runs out of heartbeats; seamcheck .lake/seams-r6.json); `needs` is the unminimised ours part. After extracting the target-end square (verticalVer_tnTargetDual_inv) and the middle+source square (corDualTate_tnZeroDual_inv_tateZeroEvalIso; both fail only on Mathlib definitions, needs_ours []) and tagging the wrappers verticalVer, verticalInclNorm, rhoHNormQuot (verdict files: tagged), the set shrank from [invTop, tnZeroDual, verticalInclNorm, rhoHNormQuot] to [invTop, tnZeroDual]. Probe with the marker removed: the build is green but the ours-blocked .default check is FAIL before the tags (.lake/seams-r5.json) and HB-TIMEOUT (undecided) after, so the marker stays. invTop / tnZeroDual: verdicts api-lemma (dashboard/definitions/CFT.FiniteReciprocity.invTop.json, …tnZeroDual.json; task port-debt-finitereciprocity-invtop-1). Re-probe 2026-10-06 (.lake/seams-nmn.json, after invTop_apply_ringEquivCongr): still NOT CAPTURED (DEFAULT-FAIL, heartbeat timeout in the .default recording), unminimised needs_ours still [invTop, tnZeroDual]; the proof never unfolds either by name, so both are members of the unminimised superset, not established load-bearing. The remaining seam is the final `simp only [rhoNormQuot, rhoHNormQuot, verticalInclNorm, …]; rw [reassoc_of% key]` step, which identifies the `rho (res C)` terms built under the `Classical.decEq` instance of rhoHNormQuot.",
   "task": "port-finitereciprocity-l49-1",
   "date": "2026-10-06"
  },
@@ -11914,5 +11877,18 @@
   "reason": "after the source square, the pure tensor `1 ⊗ₜ[ℤ] (tateProfiniteLayerZeroIso …).hom (…)` is typed `ℤ_[p] ⊗[ℤ] ↑↧(A^G ⧸ normFiltration …)` while `(extendScalars …).map (iso.inv ≫ δfixed)` expects `↑((ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).obj (tateProfiniteZeroLayer S.X₃ U₀))`. Measured (task port-debt-classformations-tateprofiniteseamzerodeltabridgecompat-1): `rw [ModuleCat.ExtendScalars.map_tmul]` -> `Did not find an occurrence of the pattern (ConcreteCategory.hom ((ModuleCat.extendScalars ?f).map ?g)) (?s ⊗ₜ[?m] ?m)`, with the `Application type mismatch` note (target not type-correct at `.implicit`). Same carrier diamond as the upstream-annotated `CFT.ProfiniteCohomology.TateConnecting::…::extendScalars_padic_one_tmul_zsmul`. The surrounding `rw [ModuleCat.comp_apply, Iso.hom_inv_id_apply]`/`rfl` ride tagged wrappers (`tateProfiniteLayerZeroIso`, `abelianProfinitePSylow_congr`, `invLimPSylow_addEquiv_invLimPrimary`).",
   "fix": "Upstream: a `ModuleCat.ExtendScalars.map_tmul` stated at the `(restrictScalars f).obj R ⊗ M` spelling (or a reducible `ExtendScalars.obj'` carrier), so the rewrite matches at `.implicit`.",
   "task": "port-debt-classformations-tateprofiniteseamzerodeltabridgecompat-1"
+ },
+ "CFT.FiniteReciprocity.NakayamaMapNaturality::upstream::tnZeroDual_naturality_res_corDual": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.eqToHom",
+   "CharacterModule.dual",
+   "Rep.ihom",
+   "Representation.linHom",
+   "Representation.trivial"
+  ],
+  "note": "Hidden, captured, needs_ours [] (seamcheck .lake/seams-nmn2.json, 2026-10-06; full needs: LinearMap.toAddMonoidHom, Eq.mpr, Rep.ihom, CharacterModule.dual, eqToHom, Representation.trivial, AddMonoidHom.toIntLinearMap, Representation.linHom). The statement composes `tateRes` (landing in `Ĥ⁰(H, Rep.res H.subtype ((Rep.ihom Zrep_G).obj C))`) with the H-side `tnZeroDual` (domain `Ĥ⁰(H, (Rep.ihom Zrep_H).obj (Rep.res H.subtype C))`); the two objects agree only by unfolding Mathlib's Rep.ihom / Representation.linHom / Representation.trivial, which is forced by the port-source statement. `hL`/`hR` now apply `tnZeroDual_hom_apply` in term mode (no unfolding of tnZeroDual; verdict dashboard/definitions/CFT.FiniteReciprocity.tnZeroDual.json), which took the row from NOT CAPTURED (12 CFT definitions in the unminimised superset) to captured upstream-only; the `set_option backward.isDefEq.respectTransparency false in` marker was removed (build green).",
+  "task": "port-debt-finitereciprocity-invtop-1",
+  "date": "2026-10-06"
  }
 }

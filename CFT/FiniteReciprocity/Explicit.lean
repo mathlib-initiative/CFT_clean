@@ -1037,6 +1037,7 @@ noncomputable def deltaFourY (a : ℚ) : (sThree (G := G)).X₂.V :=
     (CFT.TateNakayama.splitAugIdeal (G := G)).hV2 (CFT.Foundations.qSES G).X₂.hV2
     (CFT.TateNakayama.augElt τ) (a : ℚ)
 
+set_option backward.isDefEq.respectTransparency false in
 omit [DecidableEq G] in
 /-- **`G`-invariance of `z = Σ_τ (τ − 1) ⊗ ā`** (`thm:finrec-explicit`).
 For `g' ∈ G`, `ρ g' z = z − |G|·(g'−1) ⊗ ā = z`, since `|G|·ā = (|G|·a) mod ℤ = 0`
@@ -1174,6 +1175,7 @@ theorem deltaFourY_maps_to_deltaFourZ (a : ℚ) :
   rw [Rep.hom_whiskerLeft, Representation.IntertwiningMap.lTensor_apply]
   rfl
 
+set_option backward.isDefEq.respectTransparency.types false in
 omit [DecidableEq G] in
 /-- **`hx`: `f ∘ x = ∂⁰ y`** (`thm:finrec-explicit`), the coboundary computation in
 `I_G ⊗ ℚ`.  With `y = deltaFourY a = W ⊗ a` (`W = Σ_τ (τ−1)`), `d₀₁ y (ρ) = ρ·y − y`,
@@ -1314,6 +1316,7 @@ theorem deltaFourX_transport (a : ℚ) (n : ℤ) (ρ : G) :
   -- agree: `int_smul_eq_zsmul` (uniqueness of `Module ℤ` structures).
   exact int_smul_eq_zsmul _ (-n) (CFT.TateNakayama.augElt ρ)
 
+set_option backward.isDefEq.respectTransparency false in
 omit [DecidableEq G] in
 /-- **δ₄ cochain formula** `\label{thm:finrec-explicit}` (blueprint.tex §sec:finrec):
 `δ₄([z]) = [−g·a·x]` in `Ĥ¹(G, I_G)`, where the right-hand side is the class of
@@ -2554,6 +2557,7 @@ lemma augCocycle_eq_augIdealCocycle :
   apply hinj
   rw [CFT.TateNakayama.augElt_ι, augIdealElt_ι]
 
+set_option backward.isDefEq.respectTransparency.types false in
 open CFT.Foundations in
 /-- **The right-hand column of the (S1)–(S4) chase, composed with `inv`, returns
 `χ(σ)`** (`thm:finrec-explicit`, blueprint.tex §sec:finrec — the deep right-column
@@ -2602,6 +2606,7 @@ theorem rightColumn_inv_eq (hC : CFT.TateNakayama.IsClassModule C)
   change invTop C c hC hγ (n • CFT.TateNakayama.tateClassOfCocycle C c) = _
   rw [map_zsmul, invTop_tateClass, zsmul_eq_mul, mul_one, hχ]
 
+set_option backward.isDefEq.respectTransparency false in
 open CFT.Foundations in
 omit [DecidableEq G] in
 /-- **Bockstein reconciliation** (step 6 of `augCup_eq`, blueprint.tex §sec:finrec).
@@ -2687,6 +2692,7 @@ theorem augCup_hom_eq_middle_cup
   -- `hfun'` up to these definitional coincidences.
   exact hfun'
 
+set_option backward.isDefEq.respectTransparency false in
 open CFT.Foundations in
 omit [DecidableEq G] in
 /-- **Second-column (middle + top) chase output** (`thm:finrec-explicit`,
@@ -2755,6 +2761,7 @@ theorem augCup_eq
   congr 1
   exact hMid.symm
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **`inv (ν(σ̄) ∪ δχ) = χ(σ)`** (`eq:finrec-nu-goal`, blueprint.tex §sec:finrec).
 The connecting-map composite `ν` satisfies the characterizing pairing identity of
 `thm:finrec-nakayama-map`.  The diagram chase through (S1)–(S4) is assembled here
@@ -2963,9 +2970,10 @@ lemma norm_bElt_eq (σ : G) :
     Fintype.sum_equiv (Equiv.mulRight σ) _ _ (fun g => rfl)
   rw [hcancel, sub_self, zero_add]
   refine Prod.ext ?_ ?_
-  · simp only [Prod.fst_sum, cocycleColumnSum]
+  · rw [Prod.fst_sum, cocycleColumnSum]
   · simp only [Prod.snd_sum, Finset.sum_const_zero]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **δ₂ cochain formula** `\label{thm:finrec-explicit}` (blueprint.tex §sec:finrec,
 `rem:finrec-explicit-lean`): the Tate connecting map `δ₂ = deltaTwo` of (S4)
 `eq:tn-ses2` in degree `-1 → 0`, read into `Ĥ⁰(G,C) = Cᴳ/N_G C` via

@@ -82,7 +82,34 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
 variable {A' A A'' : Rep k G}
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency false in
+/-- Pointwise action of the general-`k` quotient transport
+`tateProfiniteLayerZeroQuotEquivGen` on a `mkQ` coset: the class of `y ∈ (A^V)^{G/V}`
+goes to the class of its image `invariantsOfInvariantsEquiv A V y ∈ A^G`.  The junction
+lemma consumers use instead of unfolding the transport (the `Submodule`-quotient and
+`AddSubgroup`-quotient spellings, and the linear and additive invariants-of-invariants
+equivalences, agree here by definition). -/
+theorem tateProfiniteLayerZeroQuotEquivGen_mkQ (A : Rep k G) (V : OpenNormalSubgroup G)
+    (y : (Rep.quotientToInvariants A (V : Subgroup G)).ρ.invariants) :
+    tateProfiniteLayerZeroQuotEquivGen A V
+        ((normSubmodule (Rep.quotientToInvariants A (V : Subgroup G))).mkQ y)
+      = (QuotientAddGroup.mk (invariantsOfInvariantsEquiv A (V : Subgroup G) y)
+          : ↥(A.ρ.invariants) ⧸ normFiltration A V) :=
+  rfl
+
+omit [TotallyDisconnectedSpace G] in
+/-- Pointwise action of the inverse transport `(tateProfiniteLayerZeroQuotEquivGen A V).symm`
+on a coset: the class of `n ∈ A^G` goes to the `mkQ` class of its preimage under the
+invariants-of-invariants identification (the inverse junction of
+`tateProfiniteLayerZeroQuotEquivGen_mkQ`). -/
+theorem tateProfiniteLayerZeroQuotEquivGen_symm_mk (A : Rep k G) (V : OpenNormalSubgroup G)
+    (n : A.ρ.invariants) :
+    (tateProfiniteLayerZeroQuotEquivGen A V).symm
+        (QuotientAddGroup.mk n : ↥(A.ρ.invariants) ⧸ normFiltration A V)
+      = (normSubmodule (Rep.quotientToInvariants A (V : Subgroup G))).mkQ
+          ((invariantsOfInvariantsEquiv A (V : Subgroup G)).symm n) :=
+  rfl
+
+omit [TotallyDisconnectedSpace G] in
 /-- **`k`-linearity of the compact-invariants coset map `q₀`** (separable helper;
 proof child `class-formations-6-5-5-4-2-1-4-1-1-1-1-1`).  The general-`k`
 inverse-limit siblings `tateZeroFromInvariantsToInvLimGen`/`tateZeroFromInvariantsGen`
@@ -140,8 +167,8 @@ theorem tateZeroFromInvariantsGen_map_smul (A : Rep k G) (c : k) (m : (A.ρ).inv
         = (QuotientAddGroup.mk (n : ↥(A.ρ.invariants))
             : ↥(A.ρ.invariants) ⧸ normFiltration A U) := by
       rw [tateProfiniteLayerZeroIsoAddGen_hom_apply,
-        (tateCohomologyZeroIso (Rep.quotientToInvariants A (U : Subgroup G))).inv_hom_id_apply]
-      rfl
+        (tateCohomologyZeroIso (Rep.quotientToInvariants A (U : Subgroup G))).inv_hom_id_apply,
+        tateProfiniteLayerZeroQuotEquivGen_mkQ, LinearEquiv.apply_symm_apply]
     have hcancel := (himg U n).trans h2.symm
     have hc := congrArg (tateProfiniteLayerZeroIsoAddGen A U).inv hcancel
     rwa [(tateProfiniteLayerZeroIsoAddGen A U).hom_inv_id_apply,
@@ -159,7 +186,6 @@ theorem tateZeroFromInvariantsGen_map_smul (A : Rep k G) (c : k) (m : (A.ρ).inv
   rw [hcU U, map_smul]
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **General-`k` degree-`0` naturality** (separable helper; proof child
 `class-formations-6-5-5-4-2-1-4-1-1-1-1-2`).  The same-degree profinite map
 `Θ⁰(j) = tateLESMapj A A'' j 0` intertwines the compact-invariants coset maps
@@ -221,19 +247,19 @@ theorem tateProfiniteMap_zero_tateZeroFromInvariantsGen
     change (tateProfiniteLayerZeroIsoAddGen A'' V).hom
         ((tateProfiniteπ A'' 0 (le_refl 0) V) ((tateProfiniteMap A A'' j 0).hom X0)) = _
     rw [hcompπ, hzAinv, tateProfiniteLayerZeroIsoAddGen_inv_apply,
-      tateProfiniteLayerZeroIsoAddGen_hom_apply]
+      tateProfiniteLayerZeroIsoAddGen_hom_apply, tateProfiniteLayerZeroQuotEquivGen_symm_mk]
     -- Collapse `zeroIso(A'').hom ∘ (map coeff) ∘ zeroIso(A).inv` to `mapQ (coeff)`.
-    have hconj := congrArg (fun mm => mm
-        ((tateProfiniteLayerZeroQuotEquivGen A V).symm
-          (QuotientAddGroup.mk (m : A.ρ.invariants))))
+    have hconj := congrArg (fun mm => ModuleCat.Hom.hom mm
+        ((normSubmodule (Rep.quotientToInvariants A (V : Subgroup G))).mkQ
+          ((invariantsOfInvariantsEquiv A (V : Subgroup G)).symm m)))
         (tateCohomologyFunctor_map_zero_conj (fixedRepMap A A'' j (V : Subgroup G)))
-    simp only [CategoryTheory.comp_apply] at hconj
-    rw [hconj]
+    simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom] at hconj
+    rw [hconj, Submodule.mkQ_apply, Submodule.mapQ_apply, ← Submodule.mkQ_apply,
+      tateProfiniteLayerZeroQuotEquivGen_mkQ]
     -- Reduce the quotient-transport bookkeeping to a representative equality.
-    simp only [tateProfiniteLayerZeroQuotEquivGen]
-    refine congrArg QuotientAddGroup.mk ?_
-    apply Subtype.ext
-    rfl
+    refine congrArg QuotientAddGroup.mk (Subtype.ext ?_)
+    rw [invariantsOfInvariantsEquiv_coeffInvariantsMap, coeffInvariantsMapG_coe,
+      LinearEquiv.apply_symm_apply, hmjm]
   rw [hLHS, hRHS]
 
 omit [TotallyDisconnectedSpace G] in
@@ -507,7 +533,25 @@ theorem tateδ0Gen_tateZeroFromInvariantsGen
   exact tateδ0GenAdd_tateZeroFromInvariantsGen i j hij hexact hmono hA hA'' hj h hSE m''
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency false in
+/-- **Layer inclusion followed by `tateProfiniteMap`, degree `1`, general `k`.**  The
+finite-layer inclusion `colimit.ι` into `tateProfinite A' 1` (through the identification
+`tateProfinite_of_pos`), then the coefficient map, is the layer coefficient map followed by
+the layer inclusion for `A`.  General-`k` sibling (at the literal degree `1`, the spelling
+`layerInfl` uses) of `colimit_ι_comp_eqToHom_comp_tateProfiniteMap`, so that consumers never
+unfold `tateProfinite` to cancel the `eqToHom` pair. -/
+theorem colimit_ι_comp_eqToHom_comp_tateProfiniteMap_oneGen (i : A' ⟶ A)
+    (U : (OpenNormalSubgroup G)ᵒᵖ) :
+    colimit.ι (finiteLayerSystem A' 1) U
+        ≫ eqToHom (tateProfinite_of_pos A' 1 (by norm_num)).symm
+        ≫ tateProfiniteMap A' A i 1
+      = (finiteLayerSystemNatTrans A' A i 1).app U
+        ≫ colimit.ι (finiteLayerSystem A 1) U
+        ≫ eqToHom (tateProfinite_of_pos A 1 (by norm_num)).symm := by
+  rw [tateProfiniteMap_of_pos A' A i 1 (by norm_num), eqToHom_trans_assoc, eqToHom_refl,
+    Category.id_comp]
+  exact ι_colimMap_assoc _ _ _
+
+omit [TotallyDisconnectedSpace G] in
 /-- **General-`k` naturality of finite-layer inflation under `Θ¹(i)`** (helper for
 the composite-zero at `Θ¹(G,A')`).  General-`k` port of `layerInfl_naturality`. -/
 -- blueprint.tex cf:tate-les-lc (iii) (naturality of `infl` under `Θ¹(i)`, general k)
@@ -531,11 +575,11 @@ theorem layerInfl_naturalityGen (i : A' ⟶ A) (U : OpenNormalSubgroup G)
             ≫ (groupCohomology.functor k (G ⧸ (U : Subgroup G)) 1).map
                 (fixedRepMap A' A i (U : Subgroup G)) :=
       CFT.Foundations.tateCohomologyFunctor_map_comp_isoGroupCohomology _ 1
-    rw [layerInfl, layerInfl, tateProfiniteMap_of_pos A' A i 1 (by norm_num)]
-    simp only [Category.assoc, eqToHom_refl, Category.id_comp, Int.toNat_one]
-    rw [ι_colimMap_assoc, finiteLayerSystemNatTrans_app]
-    simp only [Opposite.unop_op, Category.comp_id]
+    rw [layerInfl, layerInfl, Category.assoc, Category.assoc,
+      colimit_ι_comp_eqToHom_comp_tateProfiniteMap_oneGen, finiteLayerSystemNatTrans_app]
+    simp only [Opposite.unop_op]
     rw [reassoc_of% hnat]
+    exact (Category.assoc _ _ _).symm
   have hc := DFunLike.congr_fun (congrArg ModuleCat.Hom.hom hmor) c
   simpa only [ModuleCat.hom_comp, LinearMap.comp_apply] using hc
 
@@ -687,7 +731,6 @@ theorem exists_eq_layerInflGen (B : Rep k G) (y : ↥(tateProfinite B 1)) :
   exact eqToHom_symm_applyGen (tateProfinite_of_pos B 1 (by norm_num)) y
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Refinement step for the residual core** (blueprint `\label{cf:tate-les-lc}`(ii),
 degree-`0`; child `class-formations-6-5-5-4-2-1-4-1-2-5-1-1`).  The inflation
 colimit `layerInfl A` is injective only *up to refinement*: if the
@@ -737,7 +780,6 @@ theorem exists_refine_layerInfl_eq_of_coeff_layerInfl_eq_zeroGen
                   (Rep.quotientToInvariants B (W : Subgroup G)) 1).hom x)) := by
     intro B W x
     rw [layerInfl, ModuleCat.comp_apply, ModuleCat.comp_apply]
-    rfl
   -- The `A'`-side bridge of `c`.
   set zA' : (finiteLayerSystem A' 1).obj (Opposite.op U) :=
     (CFT.Foundations.tateCohomologyIsoGroupCohomology
@@ -796,14 +838,14 @@ theorem exists_refine_layerInfl_eq_of_coeff_layerInfl_eq_zeroGen
             ((CFT.Foundations.tateCohomologyIsoGroupCohomology
               (Rep.quotientToInvariants A' (V : Subgroup G)) 1).inv w)) = 0 := by
       rw [CategoryTheory.Iso.inv_hom_id_apply]
-      change (finiteLayerSystemNatTrans A' A i 1).app (Opposite.op V) w = 0
-      rw [hw, NatTrans.naturality_apply]
-      exact hf0
+      rw [← finiteLayerSystemNatTrans_app A' A i 1 (Opposite.op V)]
+      rw [hw]
+      exact (NatTrans.naturality_apply _ f zA').trans hf0
     have key := h2.trans hrhs0
     have hfin := congrArg (CFT.Foundations.tateCohomologyIsoGroupCohomology
       (Rep.quotientToInvariants A (V : Subgroup G)) 1).inv key
-    rw [CategoryTheory.Iso.hom_inv_id_apply, map_zero] at hfin
-    exact hfin
+    rw [CategoryTheory.Iso.hom_inv_id_apply] at hfin
+    exact hfin.trans (map_zero _)
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Finite-layer seam realisation of the connecting map** (residual core of

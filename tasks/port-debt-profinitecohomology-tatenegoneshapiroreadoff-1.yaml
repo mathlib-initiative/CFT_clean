@@ -1,0 +1,88 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-tatenegoneshapiroreadoff-1
+title: 'Debt reduction: ProfiniteCohomology/TateNegOneShapiroReadOff — 4 set_option, 0 erw: tag restricted neg-one iso + X(-1)/ComplexShape
+  carrier API lemmas'
+status: open
+priority: default
+depends_on: []
+summary: 'The landed module carries 4 scoped core set_options (3 backward.isDefEq.respectTransparency.types=false, 1 maxRecDepth
+  4000), no erw, 4 change tactics (soft). All three transparency flags are carrier/motive-type seams: two are the (completeStandardHomComplex
+  _).X (-1) ≡ (linearYoneda _).obj (op (X (-1))) carrier clash through completeStandardComplex (now tagged, so one is likely
+  immediately freeable), one is the (ComplexShape.down ℤ).symm ≡ up ℤ shape seam of the restricted opposite Hom-complex. maxRecDepth
+  4000 is a resource budget spent on the resCoindHomEquiv adjunction-naturality step. Two sites are already annotated (upstream
+  / construction); readOff_collapse is unannotated and must gain a reason. Plan: free site 4 via the landed completeStandardComplex
+  tag, tag the restricted neg-one iso + repoint to its sibling .hom identity, add .X(-1)/resCoindHomEquiv API lemmas, else
+  record upstream/construction reasons.'
+description: |
+  # Debt reduction — CFT/ProfiniteCohomology/TateNegOneShapiroReadOff.lean
+
+  **Task id:** `port-debt-profinitecohomology-tatenegoneshapiroreadoff-1`
+  **Module (read ONLY via `git -C . show port/cft:<path>`; the integration branch is the local ref `port/cft`):** `CFT/ProfiniteCohomology/TateNegOneShapiroReadOff.lean` (473 lines)
+
+  ## Counts before
+  - **set_option (scoped, core, NOT linter.*): 4** — 3 × `backward.isDefEq.respectTransparency.types false` (lines 114, 223, 339), 1 × `maxRecDepth 4000` (line 222)
+  - **erw: 0**
+  - **change: 4** (soft debt — must NOT rise; lines 275, 284, 330 in `readOffChainMap_negOne_eval` and 363 in `completeStandardHomScNegOneIso_hom_τ₂`)
+
+  ## Edison's principle (2026-10-03, one sentence)
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on *landed* modules, and reduction is **not** hiding — a flag counts as reduced only when the line is gone AND the proof is honest at the standard transparency.
+
+  ## The no-hiding test (a change is NOT a reduction if any of these is true)
+  - it replaces the flag with a `change`/`show`-only bridge (the dashboard counts `change` as soft debt; this module's count of **4** must not rise);
+  - it swaps `erw`↔flag, or moves a marker onto the definition (def-level `set_option`/`attribute`-of-the-flag markers are their own debt — note that an `@[implicit_reducible]` tag on a transparent wrapper is the *endorsed honest fix*, not a marker move);
+  - it `simp`/`unfold`s one of our own defs so seamcheck then reports a hidden `ours` seam (tag the def or use its API lemma instead);
+  - it uses a file-level option, a `sorry`, or any statement/hypothesis change (`python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/TateNegOneShapiroReadOff.lean` must print `rule 5 OK`);
+  - for `maxHeartbeats`/`maxRecDepth`: anything other than a genuinely cheaper proof (a resource flag that stays is recorded by a measured comment, never a fake annotation).
+
+  The two mechanical sweeps (TechDebt §C6, §C19) already removed every flag the compiler did not insist on, so **every remaining site is load-bearing** — this is proof/definition work under PORT_STANDARD §3 (≤ 25 tool calls per definition), not a sweep.
+
+  ## Inventory
+
+  | # | line | declaration | kind | what the proof needs it for |
+  |---|------|-------------|------|------------------------------|
+  | 1 | 114 | `readOff_collapse` | respectTransparency.types | `rw [modifiedHomologyZeroIsoCompleteRestrictedHomNegOne, Iso.trans_inv, Functor.mapIso_inv, readOffChainMap, HomologicalComplex.homologyMap_comp, Category.assoc]; rfl` closes across the `(ComplexShape.down ℤ).symm ≡ up ℤ` shape seam of the restricted op Hom-complex. **No annotation today — must gain a recorded reason.** |
+  | 2 | 222 | `readOffChainMap_negOne_eval` | maxRecDepth 4000 | `hnat` applies `(resCoindAdjunction …).homEquiv_naturality_left` and unifies `resCoindHomEquiv` against the generic `homEquiv` — deep recursion. Resource budget, not a seam. **No annotation of its own and no measured in-code comment today:** annotations.json carries only the `respectTransparency.types` row on this declaration (site 3), whose note merely *mentions* the recdepth; the performance comment at lines ~207-208 documents only the retired `maxHeartbeats 1600000`. Per F40 a resource flag that stays needs a **measured comment**, so if it is not dropped this site must GAIN one (it is NOT already satisfied by the site-3 annotation). |
+  | 3 | 223 | `readOffChainMap_negOne_eval` | respectTransparency.types | opening `rw [ModuleCat.hom_comp, …]` must match the `(completeStandardHomComplex B).X (-1)` carrier (Mathlib `linearYoneda`/`op` spelling). Annotated `upstream` (needs `Representation.coind`, a Mathlib decl; `HomologicalComplex.reshape` already demoted by its own tag). |
+  | 4 | 339 | `completeStandardHomScNegOneIso_hom_τ₂` | respectTransparency.types | τ₂ read-off identifies `(completeStandardHomComplex C).X (-1)` with `Hom(X₋₁, C)` through `completeStandardComplex`. Annotated `construction` (needs `CFT.Foundations.completeStandardComplex`, verdict `tagged`). |
+
+  Full per-site diagnosis, recommended honest approach, and hiding risk are in the task's `sites` field. Note on the module's 4 `change`s: three (275, 284, 330) live in `readOffChainMap_negOne_eval`, one (363) in `completeStandardHomScNegOneIso_hom_τ₂`; the operative rule is the module total must stay ≤ 4.
+
+  ## Grouped plan (by shared spelling clash, ordered by expected yield)
+
+  **Group 1 — the `(completeStandardHomComplex _).X (-1)` carrier seam (sites 4 then 3), FIRST.**
+  Site 4 is the near-free win: `completeStandardComplex` now carries the **landed** `@[implicit_reducible]` tag (CompleteStandardComplex.lean:62-63; its verdict file's last `tried` entry = DONE, green tree 3169 jobs + GATE PASS — the two annotation notes on this module predate this and still wrongly say "blocked on port-cup-l01-1-1", so refresh any note you keep). Delete the `.types false` flag on `completeStandardHomScNegOneIso_hom_τ₂`, rebuild, seamcheck; repoint any residual `rfl` in `heval` to `completeStandardComplex.X_negOne` / `completeStandardComplexRestricted.X` (both already used by `fNegNegOne_comp_dualHomChains_symm` in this file). Then site 3 (same `.X (-1)` carrier clash, same declaration as site 2): add a `(readOffChainMap B).f (-1)` carrier `_apply` lemma at the `standardHomEvalNegOneIso` spelling and swap the opening `rw [ModuleCat.hom_comp,…]`, or descend via `ModuleCat.hom_ext`/`LinearMap.ext` before the `hom_comp`. If the coind/op/linearYoneda carrier is irreducibly Mathlib, keep site 3's existing `upstream` annotation.
+
+  **Group 2 — the `(down ℤ).symm ≡ up ℤ` ComplexShape seam (site 1), SECOND.**
+  `readOff_collapse` has no annotation, so it must end with a recorded reason regardless. Tag `modifiedHomologyZeroIsoCompleteRestrictedHomNegOne` `@[implicit_reducible]` in `CFT/Foundations/CompleteResolutionTateBridgeCoindNegOne.lean` (confirmed a transparent `≪≫` wrapper at line 95 — `modifiedHomologyZeroIsoCompleteStandardHomNegOne (coind B) ≪≫ (homologyFunctor …).mapIso (coindHomComplexIso B)` — mirroring the already-tagged `…CompleteStandardHomNegOne`; write its `dashboard/definitions/CFT.Foundations.modifiedHomologyZeroIsoCompleteRestrictedHomNegOne.json` verdict). Replace the def-unfold `rw …; rfl` by the sibling `.hom` identity `modifiedHomologyZeroIsoTateNegOne_comp_homologyMap_coind` (line 120 of that module — note its LHS is spelled with `tateComplexCoindHomIso`, so you must derive/use an `.inv` form) or a `((homologyFunctor _ _ n).mapIso e).inv = homologyMap e.inv n` junction `@[simp]`/API lemma, so the ComplexShape seam is not crossed by an `rfl` motive. Then drop the flag + `upstream` annotation (ComplexShape.symm/opFunctor) if Mathlib-only, else `construction` pointing at the new tag's verdict.
+
+  **Group 3 — the `resCoindHomEquiv` naturality recursion depth (site 2), THIRD / stretch.**
+  Add a dedicated `Rep.resCoindHomEquiv_naturality_left` API lemma (it does not exist yet) next to `resCoindHomEquiv`/`resCoindAdjunction` in `CFT/Foundations/CompleteResolutionTateBridgeCoind.lean` (which already uses `(resCoindAdjunction …).homEquiv_naturality_left` at line 87), stated at the `resCoindHomEquiv` spelling so `hnat` is a plain rewrite that avoids the deep adjunction whnf; bisect `maxRecDepth` back toward the default and lower/drop it. If it cannot go under default, keep the flag with a **measured recdepth comment** naming the hnat/resCoindHomEquiv step (as the module already does for the retired maxHeartbeats) — **no annotations.json entry**, it is a resource flag, and there is no measured recdepth comment there today so you must add one. Do this in the same `readOffChainMap_negOne_eval` editing pass as site 3.
+
+  ## Procedure
+  1. **Read TechDebt Part I first:** §8 (Defeq & transparency, esp. the "before reaching for `respectTransparency.types false` repoint every `have … := rfl` ladder" and "which definitions may be tagged / the wrapper licence" subsections, and the `port-slab-02-fix-3` note about body-insertion vs tagging — this file's own `fNegNegOne_comp_dualHomChains_symm` already applied that recipe), §10 (erw removal recipe — N/A here, 0 erw, but the order-of-preference governs the tag→API→simp→flag ladder), §13 (proof golf). Then re-read §F40 (the policy) and §F42/§F43 (gate measures a *change*; list the module's own undeclared `needs_ours` rows).
+  2. **Work group by group, in the order above.** After each group: `lake build CFT.ProfiniteCohomology.TateNegOneShapiroReadOff` then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.TateNegOneShapiroReadOff` and read the hidden/declared rows. Because the module has **no `seam-baseline.json` entry** (it is *unmeasured*, not clean — confirmed 0 entries on port/cft), the gate will charge every hidden `ours` row to you — drive hidden ours to 0 or declare/annotate each.
+  3. **When you tag a wrapper or add an API lemma, build the whole family** (a tag in a Foundations module may expose that module's own pre-existing hidden seams; budget them). Write **one `dashboard/definitions/<def>.json` verdict per tagged / api-lemma definition** (e.g. `CFT.Foundations.modifiedHomologyZeroIsoCompleteRestrictedHomNegOne.json`), task `port-debt-profinitecohomology-tatenegoneshapiroreadoff-1`, with the measured evidence.
+  4. **`sweep_erw.py` is N/A** (0 erw); if any later step somehow introduces one, `python3 dashboard/tools/sweep_erw.py run --files CFT/ProfiniteCohomology/TateNegOneShapiroReadOff.lean` is allowed ONLY after the tags/API lemmas, to demote what they freed.
+  5. **Before reporting, run the gate as the orchestrator does** when any ours-bearing FAIL row remains: `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (keep gate cache=none; never disable for speed). A superset row is evidence of nothing — decide it by `min` or a local-irreducible compile.
+
+  ## Exit criteria
+  - `lake build CFT.ProfiniteCohomology.TateNegOneShapiroReadOff` green; `bash scripts/port-gate.sh` = **GATE PASS**.
+  - seamcheck hidden `ours` = 0 on the module (and list every undeclared row with a non-empty `needs_ours` from the seamcheck JSON, not just the gate line).
+  - `set_option` and `erw` counts strictly lower, **OR** every remaining site ends with a reason the ledger can hold: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions have verdicts (a `maxRecDepth`/`maxHeartbeats` that stays gets a **measured comment**, not an annotation). `readOff_collapse` (site 1) MUST gain a reason — it has none today. The `maxRecDepth 4000` site (site 2) MUST gain a measured recdepth comment if it is not dropped — it has none today (the only existing comment covers the retired heartbeats).
+  - `change` count ≤ 4 (not higher).
+  - `python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/TateNegOneShapiroReadOff.lean` prints `rule 5 OK`.
+  - Notes record before/after counts (`set_option`/`erw`/`change`), seamcheck before/after (hidden ours + undeclared-row list), and a per-site outcome table (removed / annotated-upstream / annotated-construction / kept-with-measured-comment). Add a `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out
+  Commit the green work (branch first if on `port/cft`; end commit messages with the attribution line `Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>`), leave the task status open, and write notes: which sites are done, which remain, the last `lake build`/seamcheck/gate result, and the next concrete step. Never leave the tree red or a flag half-removed.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/TateNegOneShapiroReadOff.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 4, "erw": 0, "change": 4, "respectTransparency": 3, "heartbeats_or_recdepth": 1}.

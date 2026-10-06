@@ -1,0 +1,94 @@
+schema_version: '1'
+id: port-debt-foundations-ihomshortexact-1
+title: 'Debt reduction: CFT/Foundations/IhomShortExact.lean — 4 set_option, 0 erw: re-derive ihomPrecomp additivity from NatTrans
+  pre_add/pre_map, add ihomShortComplex_f/_g @[simp] junction lemmas'
+status: open
+priority: default
+depends_on: []
+summary: 'Four scoped `backward.isDefEq.respectTransparency false` flags, all load-bearing after the §C6/§C19 sweeps, no `erw`.
+  Three sit on `ihomPrecomp` additivity/functoriality (`_comp`, `_zero`, `_add`) whose `rw [ihomPrecomp_hom]` proofs need
+  default transparency through the `.hom.toLinearMap` projection; the fix is to re-derive them from the already-flag-free
+  NatTrans-level `pre_zero`/`pre_add`/`MonoidalClosed.pre_map` levers in the same file (the exact pattern `ihomShortComplex.zero`
+  already uses), via a named `rfl` bridge `ihomPrecomp_eq_app`. The fourth sits on `ihomShortComplex_mono_f`, where `exact
+  hmono` must unfold the untagged `ihomShortComplex` structure to see `.f = ihomPrecomp X.g V`; the fix is a `@[simp] ihomShortComplex_f/_g
+  := rfl` junction pair mirroring the existing `_X₁/_X₂/_X₃`. The module has zero annotations today, so every site that cannot
+  be removed must gain a `construction` annotation pointing at `ihomPrecomp`/`ihomShortComplex` (both already have verdicts).
+  Target: all 4 flags gone, hidden ours stays 0, `change` ≤ 6, sigdiff rule 5 OK.'
+description: |
+  # Debt reduction — `CFT/Foundations/IhomShortExact.lean` (task `port-debt-foundations-ihomshortexact-1`)
+
+  **Module:** `CFT/Foundations/IhomShortExact.lean` (461 lines, landed, inherited Foundations module).
+  **Counts before:** 4 scoped core `set_option` (all `backward.isDefEq.respectTransparency false`, lines 89/99/108/377), 0 `erw`, 6 `change` (lines 196, 272, 277, 282, 367, 453). No `maxHeartbeats`/`maxRecDepth`, no `.types=false` variant.
+  **Annotations before (CORRECTED — the module does NOT have zero annotations):** `dashboard/annotations.json` on `port/cft` carries **exactly four** declared-seam entries for this module, one per flag, **all with `cause: "transparency-drift"`** (the "derived-from-file-level" narrowings from the 2026-08-17 scoping conversion):
+  - `CFT.Foundations.IhomShortExact::backward.isDefEq.respectTransparency=false::ihomPrecomp_comp`
+  - `CFT.Foundations.IhomShortExact::backward.isDefEq.respectTransparency=false::ihomPrecomp_zero`
+  - `CFT.Foundations.IhomShortExact::backward.isDefEq.respectTransparency=false::ihomPrecomp_add`
+  - `CFT.Foundations.IhomShortExact::backward.isDefEq.respectTransparency=false::ihomShortComplex_mono_f`
+
+  `transparency-drift` is **neither** `upstream` nor `construction`, so under §F40 it is **not** a holdable cause. Therefore annotation maintenance is part of this task (see Procedure step 6): every flag you REMOVE must have its matching entry **deleted**; any flag that genuinely STAYS must have its entry **converted** to a holdable `upstream`/`construction` cause.
+
+  **Edison's principle (§F40, 2026-10-03):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and *reduction is not hiding the debt* — a site counts only when the flag line is gone **and** the proof is honest at standard transparency.
+
+  ## The no-hiding test (every edit must pass all five)
+  - **No `change`/`show`-only bridge** swapped in for a flag — the dashboard counts `change` as soft debt; this module's `change` count is **6** and must not rise.
+  - **No `erw`↔flag swaps**, and no new `erw` (erw stays **0**).
+  - **No marker relocated onto a definition** as the fix (relocating the scoped `set_option` onto the def is §P3 debt). NB: `@[implicit_reducible]` on a genuinely transparent wrapper *with a `dashboard/definitions/` verdict* is the sanctioned honest fix, **not** this rejected case; the rejected case is moving the scoped `set_option` (or any other marker) onto the def.
+  - **No `simp`/`unfold` of our own `def`** that seamcheck then reports as a hidden `ours` seam; no file-level option; no `sorry`. Use **named `rfl` API lemmas** (e.g. `ihomPrecomp_eq_app`) and **`@[simp]` junction lemmas**, never `rw [ihomPrecomp]` / `simp only [ihomShortComplex]`. **Caveat (precedent):** a `:= rfl` lemma that unfolds an *untagged* def of ours can itself register as a hidden-`ours` seam — see site 4.
+  - **No statement/hypothesis change:** `python3 scripts/port_gate_check.py sigdiff port/cft` on this module must print `rule 5 OK`.
+
+  ## Hidden-`ours` baseline (read before you start)
+  Per `dashboard/definitions/CFT.Foundations.ihomPrecomp.json` (verdict `tagged`, 2026-10-01), this module already carries **~3 pre-existing inherited hidden-`ours` seams on `ihomShortComplex`** ("unchanged theorems, inherited debt"). The §F40/gate hidden-`ours` criterion is **baseline-relative**: the target is **no NEW undeclared `ours` seam vs the merge base**, not an absolute 0. Record the baseline seamcheck rows first. Tagging `ihomShortComplex` (site 4, recommended) would additionally **clear** these pre-existing seams — a bonus inherited-debt reduction §F40 explicitly wants, but not a hard requirement of this task.
+
+  ## Inventory (4 sites, all `respectTransparency`; exact)
+
+  | # | line | decl | kind | why the flag is load-bearing | honest fix |
+  |---|------|------|------|------------------------------|-----------|
+  | 1 | 89 | `ihomPrecomp_comp` | respectTransparency | `rw [ihomPrecomp_hom …]` + closing defeq unify through the `.hom.toLinearMap` projection on the `ihomPrecomp i V = (pre i).app V` morphism (a plain-def spelling clash, §8). | re-derive via `MonoidalClosed.pre_map` at the NatTrans spelling (the flag-free pattern in `ihomShortComplex.zero`, line 196), using a named `rfl` bridge. |
+  | 2 | 99 | `ihomPrecomp_zero` | respectTransparency | same `.hom.toLinearMap` clash on `rw [ihomPrecomp_hom]` + trailing `rfl`. | re-derive from `pre_zero` (line 146, already flag-free) + `NatTrans.app_zero`. |
+  | 3 | 108 | `ihomPrecomp_add` | respectTransparency | same clash on `rw [ihomPrecomp_hom]` (three times). | re-derive from `pre_add` (line 155, already flag-free via `NatTrans.app_add`). |
+  | 4 | 377 | `ihomShortComplex_mono_f` | respectTransparency | `exact hmono` must unfold the untagged `ihomShortComplex` structure to see `.f = ihomPrecomp X.g V`. | **recommended:** `attribute [implicit_reducible] ihomShortComplex` + verdict update, then `exact hmono` (or `rw [ihomShortComplex_f]; exact hmono`). Optional API: `@[simp] ihomShortComplex_f/_g := rfl`. |
+
+  Context already in the file you will reuse: `ihomPrecomp` **is already** `@[implicit_reducible]` (attribute on **line 65**, def at 59–61); `ihomPrecomp_hom` (line 71) is the `_hom` API lemma; `pre_zero` (146), `pre_add` (155, flag-free via `NatTrans.app_add`), `preHom` (167), `pre_zsmul` (178) are the NatTrans-level additivity lemmas; `ihomShortComplex.zero` (196) already does `rw [← NatTrans.comp_app, ← MonoidalClosed.pre_map, X.zero]` **without** the flag (it pays one `change` at line 196 instead); `@[simp] ihomShortComplex_X₁/X₂/X₃ := rfl` exist (202/205/208) but `_f`/`_g` do not; `ihomPrecomp_sum` (**line 120**, flag-free) consumes `ihomPrecomp_add`.
+
+  Existing verdicts to read and update: `dashboard/definitions/CFT.Foundations.ihomPrecomp.json` (verdict `tagged`) and `dashboard/definitions/CFT.Foundations.ihomShortComplex.json` (verdict `api-lemma`; both prior attempts record the tag as the intended clean fix, previously blocked, now permitted). Related precedent debt task: `port-debt-foundations-freetensorhomdualitynaturality-1` (cited in TechDebt §8).
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group 1 — `ihomPrecomp` additivity (sites 99, 108; 2 flags).** First do Step 0 (strip + rebuild; the `@[implicit_reducible]` tag on `ihomPrecomp` postdates the §C6/§C19 sweeps, so the original `rw [ihomPrecomp_hom]` proofs may now pass flag-free through the newly-reducible `.hom.toLinearMap` projection — keep that if it compiles). If not, add once, right after `ihomPrecomp_hom`:
+  `theorem ihomPrecomp_eq_app {N M : Rep k G} (i : N ⟶ M) (V : Rep k G) : ihomPrecomp i V = (MonoidalClosed.pre i).app V := rfl`
+  (the sanctioned named unfolding point — never `rw [ihomPrecomp]`; clean because `ihomPrecomp` is tagged reducible). Then prove `ihomPrecomp_zero` by `rw [ihomPrecomp_eq_app, pre_zero]; rfl` (or `simp [ihomPrecomp_eq_app, pre_zero, NatTrans.app_zero]`), and `ihomPrecomp_add` by `rw [ihomPrecomp_eq_app, ihomPrecomp_eq_app, ihomPrecomp_eq_app, pre_add, NatTrans.app_add]`, at the NatTrans spelling, no flag.
+
+  **Group 2 — `ihomPrecomp` functoriality (site 89; 1 flag).** Step 0 first. Else, using `ihomPrecomp_eq_app`, prove `ihomPrecomp_comp` via `rw [ihomPrecomp_eq_app, ihomPrecomp_eq_app, ihomPrecomp_eq_app, ← NatTrans.comp_app, ← MonoidalClosed.pre_map]` — the same lever `ihomShortComplex.zero` already uses flag-free. (`pre_map : pre (j ≫ i) = pre i ≫ pre j`; the `← pre_map` turns `pre i ≫ pre j` into `pre (j ≫ i)`, then `rw` closes by `rfl`.)
+
+  **Group 3 — `ihomShortComplex` projection (site 377; 1 flag).** Step 0 first. **Recommended fix:** `attribute [implicit_reducible] ihomShortComplex` in this module (full `lake build` required — it is a multi-field structure, not a one-term wrapper), then `exact hmono` closes with the flag gone (or keep `rw [ihomShortComplex_f]; exact hmono` for readability). **Why the tag, not a bare `rfl` junction lemma:** the in-module precedent for `ihomPrecomp` (ihomPrecomp verdict, tasks `port-foundations-l02-1` / `port-slab-01-finalize`) shows a `:= rfl` API lemma did NOT clear the hidden-`ours` seam in `freeTensorHomDuality_naturality`; only the `@[implicit_reducible]` tag did. A fresh `@[simp] ihomShortComplex_f := rfl` on the *untagged* `ihomShortComplex` whose proof unfolds our own def is itself a candidate NEW hidden-`ours` seam, which would push the baseline-relative count above 0 and fail the gate. Tagging makes the projections reducible, so `_X₁/_X₂/_X₃`, the new `_f/_g`, and `exact hmono` are all clean, **and** it clears the 3 pre-existing `ihomShortComplex` seams. You may still add `@[simp] lemma ihomShortComplex_f (X V) : (ihomShortComplex X V).f = ihomPrecomp X.g V := rfl` and `ihomShortComplex_g … := rfl` beside the existing object-projection lemmas as convenience API, but do not rely on them *instead of* the tag to pass the hidden-`ours` gate. The tag is a §F40-sanctioned `@[implicit_reducible]`+verdict fix, **not** the rejected "move a marker onto the def" (which means relocating the scoped `set_option`). Verify with seamcheck either way.
+
+  ## Procedure
+  1. Read **TechDebt Part I §8** (Defeq & transparency, ~lines 928–1588 — especially 'What a `respectTransparency` flag marks', 'Fix', 'Method', the §C18 absorber test, and 'state lemmas in the goal's spelling'), **§10** (`erw` order-of-preference — N/A here since erw=0 but defines the preference order), **§13** (proof golf / restructuring, ~1825+), and **Part III §F40** (the policy, ~line 5862). Read the two existing verdict files and the four existing `transparency-drift` annotations named above.
+  2. **Step 0 for every site:** strip the flag, `lake build CFT.Foundations.IhomShortExact`. The `@[implicit_reducible]` tag on `ihomPrecomp` (line 65) postdates the sweeps, so a flag may already be redundant. Keep anything that still compiles flag-free.
+  3. Work **group by group** in the order above. After each group: `lake build CFT.Foundations.IhomShortExact`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.IhomShortExact` and read both the `hidden` and `declared` rows. **Baseline-relative check:** record the hidden `ours` rows BEFORE any edit (expect ~3 pre-existing on `ihomShortComplex`); after each group there must be **no NEW undeclared `ours` seam** vs that baseline, and list any undeclared row with a non-empty `needs_ours` (§F43). Confirm each closer passes the absorber test: `set_option backward.isDefEq.respectTransparency true in with_implicit <closer>`.
+  4. For each definition you tag or give an API/junction lemma, write/update one verdict file `dashboard/definitions/CFT.Foundations.<def>.json` with `"task": "port-debt-foundations-ihomshortexact-1"` (new: `ihomPrecomp_eq_app`, and `ihomShortComplex_f`/`ihomShortComplex_g` if kept as api-lemmas; update the existing `ihomShortComplex` verdict to record the tag — or the junction lemmas if you did not tag).
+  5. `sweep_erw.py run --files CFT/Foundations/IhomShortExact.lean` is **N/A** here (0 `erw`).
+  6. **Annotation maintenance (do NOT skip — the module's four `transparency-drift` entries are stale once a flag goes):** for every flag you removed, **delete** its `CFT.Foundations.IhomShortExact::…::<decl>` entry from `dashboard/annotations.json`. For any flag that genuinely cannot be removed, **convert** its entry from `transparency-drift` to a holdable cause the ledger can hold — an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation naming `ihomPrecomp`/`ihomShortComplex` (both already have verdicts). Do not leave a `transparency-drift` entry for a flag that no longer exists, and do not leave a residual flag with only a `transparency-drift` cause.
+
+  ## Exit criteria
+  - `lake build CFT.Foundations.IhomShortExact` green.
+  - **GATE PASS** (`port_gate_check.py` / staging gate).
+  - Hidden `ours`: **no NEW undeclared `ours` seam vs the merge-base baseline** (seamcheck before and after; the ~3 pre-existing `ihomShortComplex` seams must not increase — ideally cleared by tagging `ihomShortComplex`). No junction/`rfl` lemma or tag may introduce a new hidden-`ours` seam.
+  - `set_option` count strictly **< 4** and `erw` count **0** — OR every remaining site re-annotated with a holdable cause (`upstream`/`construction`-with-verdicts); and every removed flag's stale `transparency-drift` annotation **deleted**.
+  - `change` count **≤ 6** (not higher).
+  - `python3 scripts/port_gate_check.py sigdiff port/cft` on the module prints `rule 5 OK`.
+  - Notes record before/after `set_option`/`erw`/`change` counts, a per-site outcome table (site → removed-how / annotated-why), seamcheck hidden/declared rows before and after, the annotation deletions/conversions made, and a `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out of budget
+  Commit the green work (whole groups only — never a half-converted proof), leave the task status **open**, and write `notes:` capturing: which groups landed, the current counts, the seamcheck state (including the pre-existing `ihomShortComplex` baseline), which annotations were deleted/converted, and the next group's exact plan so the next worker resumes without re-deriving the diagnosis. Per-definition budget is PORT_STANDARD §3 (≤ 25 tool calls per definition); ~4 definitions are in scope.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/IhomShortExact.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 4, "erw": 0, "change": 6, "respectTransparency": 4, "heartbeats_or_recdepth": 0}.

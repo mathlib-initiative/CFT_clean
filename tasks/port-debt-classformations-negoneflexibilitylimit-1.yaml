@@ -1,0 +1,99 @@
+schema_version: '1'
+id: port-debt-classformations-negoneflexibilitylimit-1
+title: 'Debt reduction: CFT/ClassFormations/NegOneFlexibilityLimit.lean — 4 set_option, 0 erw: pin LinearMap.proj φ to free
+  the OrderDual family seam (mirror i=0)'
+status: open
+priority: default
+depends_on: []
+summary: 'The module carries 4 scoped `set_option backward.isDefEq.respectTransparency.types false in` markers and 0 `erw`.
+  All four trace to ONE root: the Eval def `flexTateNegOneLimitSubEval` uses bare `(LinearMap.proj U)`, forcing `AddCommMonoid`
+  synthesis through the `OrderDual.ofDual = Equiv.refl` type synonym — which only succeeds at `.types` transparency. The honest
+  fix is documented verbatim in TechDebt §8 (line 1360-1361) and already in production in the exact mirror module `DegreeZeroFlexibilityLimit.lean`,
+  which carries zero markers for the identical seam: pin the family with `(φ := fun U : (OpenNormalSubgroup G)ᵒᵈ => F.layerTateNegOneQuot
+  (OrderDual.ofDual U))` and switch the one `rw [mem_…]` to `refine (mem_…).mpr ?_`. That cascade frees all four flags at
+  default transparency with no statement change, no new `change`, and the existing `@[implicit_reducible]` tag (load-bearing
+  downstream) retained. Expected end state: set_option 4→0, erw 0, change 4 (unchanged), and the 4 now-stale `upstream` annotations
+  deleted.'
+description: |
+  # Debt reduction — CFT/ClassFormations/NegOneFlexibilityLimit.lean
+
+  **Module:** `CFT/ClassFormations/NegOneFlexibilityLimit.lean` (344 lines, landed on `port/cft`).
+  **Task id:** `port-debt-classformations-negoneflexibilitylimit-1`.
+
+  ## Counts before
+  - `set_option` (scoped core `… in`, non-linter): **4** — all `backward.isDefEq.respectTransparency.types false` (lines 228, 239, 246, 270).
+  - `erw`: **0**.
+  - `change` (soft-debt baseline, must NOT rise): **4** (lines 123, 180, 264, 336).
+  - `maxHeartbeats` / `maxRecDepth`: 0.
+
+  ## Edison's principle (one sentence)
+  Porting is the priority; idle agents reduce `set_option`/`erw` debt on landed modules, and **reduction is removing the line with the proof still honest at standard transparency — never hiding the debt**.
+
+  ## The no-hiding test (a site counts only if ALL hold)
+  - The `set_option … in` line (or `erw`) is **gone**, and the proof is honest at default transparency (not `respectTransparency.types false`, not a file-level option, no `sorry`).
+  - Not replaced by a `change`/`show`-only bridge: the `change` count (4) **must not rise**, and no new `show`-only bridge stands in for the flag.
+  - No flag↔`erw` swap, and no marker moved onto a definition (def-level markers are themselves debt).
+  - No `simp`/`unfold` of one of our own defs that seamcheck then flags as a hidden `ours` seam; **hidden ours stays 0**.
+  - No statement/hypothesis change: `port_gate_check.py sigdiff port/cft` on this module stays **rule 5 OK**.
+
+  ## The one insight that makes this task easy
+  All four markers have **one root cause and one documented honest fix**, already in production in the mirror module.
+
+  - Root: the degree-`(-1)` Eval definition `flexTateNegOneLimitSubEval` (signature lines 232-234, body line 235) is written `(LinearMap.proj U).comp (F.flexTateNegOneLimitSub).subtype`. With `LinearMap.proj`'s family `φ` implicit, the elaborator must synthesize `AddCommMonoid (∀ i : (OpenNormalSubgroup G)ᵒᵈ, F.layerTateNegOneQuot (OrderDual.ofDual i))`, and matching the OrderDual-indexed carrier only succeeds after unfolding `OrderDual.ofDual`/`OrderDual.toDual` (`Equiv.refl`) — a `.default` step. The downstream `_apply` `rfl`, the cone, and its `IsLimit` all call this Eval, so each inherited the same `.types false` marker. (The existing `upstream` annotations' own note records the naive-removal error verbatim: `failed to synthesize AddCommMonoid ((i : (OpenNormalSubgroup G)ᵒᵈ) → F.layerTateNegOneQuot i) at LinearMap.proj U` — exactly the synthesis the `φ`-pin resolves.)
+  - Fix (TechDebt **§8, lines 1360-1362**, verbatim): *"`LinearMap.proj U` on an `OrderDual`-indexed product fails to synthesize without `.types false`. Pin the family, `(φ := fun U => … (OrderDual.ofDual U))`, and replace `rw [mem_…]` on the resulting submodule by `refine (mem_…).mpr ?_`: that freed all four of a module's flags (`port-classformations-l15-3`)."*
+  - Proof it works: the **exact mirror** `CFT/ClassFormations/DegreeZeroFlexibilityLimit.lean` (the `i = 0` analogue) carries **zero** `set_option` markers. Its `flexTateZeroLimitSubEval` (lines 117-120) uses the pinned `(φ := fun U : (OpenNormalSubgroup G)ᵒᵈ => F.layerTateZeroSub (OrderDual.ofDual U))` form; its `flexTateZeroLimitConeIsLimit` (line 150) uses `refine (mem_flexTateZeroLimitSub _).mpr ?_` (line 153). Copy that spelling into the `(-1)` module.
+
+  This is **not** a sweep (the two mechanical sweeps §C6/§C19 already removed every flag the compiler did not insist on). It is one definition-spelling fix plus a cascade, well under PORT_STANDARD §3's per-definition budget (≤ 25 tool calls/def).
+
+  ## Inventory
+
+  | # | Line | Declaration | Kind | Why the flag is there | Honest fix |
+  |---|------|-------------|------|------------------------|------------|
+  | 1 | 228 | `flexTateNegOneLimitSubEval` (def) | respectTransparency.types | ROOT: bare `LinearMap.proj U` ⇒ `AddCommMonoid` synthesis through `OrderDual.ofDual = Equiv.refl` | Pin `φ` (§8); keep `@[implicit_reducible]` tag |
+  | 2 | 239 | `flexTateNegOneLimitSubEval_apply` (@[simp], `rfl`) | respectTransparency.types | `rfl` reduces the Eval through the same synonym | Drops once site 1 pinned |
+  | 3 | 246 | `negOneQuotLimitCone` (Cone) | respectTransparency.types | leg = Eval; naturality `change`/`exact` over the family | Drops once site 1 pinned |
+  | 4 | 270 | `negOneQuotLimitConeIsLimit` (IsLimit) | respectTransparency.types | `rw [mem_flexTateNegOneLimitSub]` motive over the OrderDual carrier | Drops once site 1 pinned + swap `rw [mem_…]` → `refine (mem_…).mpr ?_` |
+
+  Each marker is preceded by a two-line `-- OrderDual seam: …` comment (module lines 226-227, 237-238, 244-245, 268-269) that explains the workaround. These comments become stale the moment their marker is gone — **delete each `-- OrderDual seam: …` comment pair together with its `set_option … in` line**. (Leave the `-- blueprint.tex …` and the `@[implicit_reducible]` explanatory comments untouched; those describe load-bearing structure, not the removed flag.)
+
+  **Existing ledger state (cite in notes):**
+  - `dashboard/annotations.json` already has 4 entries, all keyed `CFT.ClassFormations.NegOneFlexibilityLimit::backward.isDefEq.respectTransparency.types=false::<decl>` (decls: `flexTateNegOneLimitSubEval`, `flexTateNegOneLimitSubEval_apply`, `negOneQuotLimitCone`, `negOneQuotLimitConeIsLimit`), cause `upstream`, needs `[OrderDual.ofDual, OrderDual.toDual, Equiv.refl]`, note "Inherited from port-source (BUMP-era `.types` marker) … Removal tested in this task: without the marker the build fails … same idiom as `DegreeZeroFlexibilityLimit`." Their removal was tested *naively* (delete-and-build) in `port-classformations-l13-2` and judged upstream; the §8 recipe (pin `φ` + `refine`) was **not** attempted there. These 4 annotations become **stale** once the markers are gone and MUST be deleted.
+  - `dashboard/definitions/CFT.ClassFormations.FlexibleFamily.flexTateNegOneLimitSubEval.json`: verdict `tagged` (`@[implicit_reducible]`, "Transparent wrapper", task port-classformations-l17-1). The tag is load-bearing for downstream `FlexibilityNegOneCompatSquare` / `TateLESQuotZeroLimitIso` (`flexibilityComparison_negOne_invLim_apply`); **keep it**. Append a `tried` entry recording the `φ`-pin that removed the `.types` marker (this task id).
+  - `dashboard/definitions/CFT.ClassFormations.FlexibleFamily.flexTateNegOneLimit.json`: verdict `api-lemma` (`mem_flexTateNegOneLimit`, task port-classformations-l14-1). Unaffected; leave as is.
+  - `negOneQuotLimitCone` / `negOneQuotLimitConeIsLimit` / `flexTateNegOneLimitSubEval_apply` are data/`rfl` declarations (not seamchecked; confirmed: no verdict files exist for them); after the fix they need **no** tag and **no** verdict file.
+
+  ## Grouped plan (ordered by yield)
+  1. **Group 1 — root (sites 228, 239).** Pin `φ` in `flexTateNegOneLimitSubEval`; delete both `set_option … in` and their `-- OrderDual seam:` comment pairs. Expect the cone and IsLimit below to build unchanged after this single edit.
+  2. **Group 2 — cone (site 246).** Delete the `set_option … in` (and its comment pair); leave the body (incl. its one `change` at line 264) intact.
+  3. **Group 3 — IsLimit (site 270).** Delete the `set_option … in` (and its comment pair); swap `rw [mem_flexTateNegOneLimitSub]` → `refine (mem_flexTateNegOneLimitSub _).mpr ?_`.
+
+  ## Procedure
+  0. Read **TechDebt Part I §8** (defeq/transparency; the `LinearMap.proj`/OrderDual recipe at lines 1360-1362 and the OrderDual traps at 1300-1335), **§9** (`set_option … in` placement traps — when you delete a flag, also delete its explanatory `-- OrderDual seam:` comment pair, but do not disturb the `-- blueprint.tex …` comment lines), **§10** (fix-order preference), **§13** (proof golf), and **Part III §F40** (this policy). Open the mirror `DegreeZeroFlexibilityLimit.lean` side-by-side.
+  1. **Group 1:** edit the Eval def body to the pinned form — replace `(LinearMap.proj U)` with `(LinearMap.proj (φ := fun U : (OpenNormalSubgroup G)ᵒᵈ => F.layerTateNegOneQuot (OrderDual.ofDual U)) U)` (exact mirror of `flexTateZeroLimitSubEval`, with `layerTateNegOneQuot`/`flexTateNegOneLimitSub` substituted); keep `@[implicit_reducible]`; delete the `set_option` lines at 228 and 239 and their `-- OrderDual seam:` comment pairs. The `_apply` `rfl` should now hold at default transparency (the mirror's `flexTateZeroLimitSubEval_apply` is a bare `rfl`). Then `lake build CFT.ClassFormations.NegOneFlexibilityLimit`.
+  2. **Group 2 & 3:** delete the remaining two `set_option` lines (and their comment pairs); in Group 3 swap the `rw [mem_flexTateNegOneLimitSub]` to `refine (mem_flexTateNegOneLimitSub _).mpr ?_`. Leave the cone's existing single `change` (line 264) and the `exact hw`/`rfl` tails untouched. Rebuild.
+  3. After **each** group: `lake build CFT.ClassFormations.NegOneFlexibilityLimit` then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.NegOneFlexibilityLimit` — read both the **hidden** (`declared: false` with non-empty `needs_ours`) and **declared** rows; confirm hidden `ours` = 0 and the declared count fell by the markers removed.
+  4. **Downstream safety:** the `@[implicit_reducible]` tag on the Eval is retained, so no seam should re-open, but rebuild and seamcheck the two direct dependents and the l17-1 dependents: `lake build CFT.ClassFormations.NegOneFlexibilityCompare CFT.ClassFormations.NegOneQuotFibreSystem CFT.ClassFormations.FlexibilityNegOneCompatSquare CFT.ClassFormations.TateLESQuotZeroLimitIso`; seamcheck them and confirm no new hidden `ours`.
+  5. **Ledger:** delete the 4 now-stale `upstream` annotations for this module from `dashboard/annotations.json`. Append a `tried` entry (fix = the `φ`-pin + `refine` swap; outcome; seamcheck evidence) with `task: port-debt-classformations-negoneflexibilitylimit-1` to `flexTateNegOneLimitSubEval.json`. Do NOT create verdict files for the cone/IsLimit/apply (data/`rfl` decls, not seamchecked). `sweep_erw.py` is not applicable (0 `erw`); it is only ever allowed AFTER tags/API lemmas, never here.
+  6. **Gate:** run the gate as the orchestrator does — `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (or `python3 scripts/port_gate_check.py sigdiff port/cft` for the sigdiff line) — and confirm `GATE PASS` and `rule 5 OK` for the module.
+
+  ## Exit criteria
+  - Module green (`lake build CFT.ClassFormations.NegOneFlexibilityLimit`) and all named dependents green.
+  - **GATE PASS**; `sigdiff` vs `port/cft` **rule 5 OK**.
+  - Seamcheck **hidden ours = 0**; `set_option` count **4 → 0** (strictly lower); `erw` **0**; `change` **= 4** (not higher).
+  - The four stale `-- OrderDual seam: …` comment pairs are removed along with their markers (no comment survives claiming a default-transparency workaround that no longer exists).
+  - If — contrary to the mirror evidence — any site genuinely cannot be freed, it must end with a cause the ledger can hold (`upstream` naming the Mathlib decl, or `construction` whose defs have verdicts); but the target is 0 remaining, since the i=0 analogue proves 0 is achievable. If the `_apply` `rfl` (site 239) resists after the pin, the defect is that site 228 was not pinned correctly — recheck the Eval body against the mirror, do NOT re-add a marker or wrap the `rfl` in a `change`.
+  - Notes record before/after counts (`set_option`/`erw`/`change`), a **per-site outcome table** (line → removed? how), the seamcheck declared/hidden deltas, the 4 annotation deletions, the verdict append, and a **Lessons:** block (1–5 bullets, e.g. "port-source BUMP-era `.types` markers judged `upstream` by naive delete-and-build can be genuinely honest-fixable by the §8 `φ`-pin — check the mirror module before trusting an inherited `upstream`").
+
+  ## If a session runs out of budget
+  Commit the green groups already landed (module + dependents build; markers removed so far), delete only the annotations whose markers are actually gone, leave the task status open, and write notes with: which groups landed, current `set_option`/`change`/`erw` counts, the exact next edit (which `set_option` line and whether the `refine` swap is done), and the last seamcheck/gate result. Never leave the module red; never leave a marker deleted with the build broken.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/NegOneFlexibilityLimit.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 4, "erw": 0, "change": 4, "respectTransparency": 4, "heartbeats_or_recdepth": 0}.

@@ -122,11 +122,9 @@ theorem dualityPairing_qStar_compat
   rw [hqs] at hnat
   -- Apply the categorical square to the pure tensor `x ⊗ y`.
   have happ := congrArg (fun m => ModuleCat.Hom.hom m (x ⊗ₜ[ℤ] y)) hnat
-  simp only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
-    ModuleCat.id_apply] at happ
+  rw [ModuleCat.comp_apply, ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
+    ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply, ModuleCat.id_apply] at happ
   -- Compose the cup identity with the degree cast and the fixed additive `invG`.
-  refine congrArg (invG C fmC hCd) ?_
-  simp only [ModuleCat.comp_apply]
-  exact congrArg (fun z => (eqToHom hdeg).hom z) happ
+  rw [ModuleCat.comp_apply, ModuleCat.comp_apply, happ]
 
 end CFT.Duality

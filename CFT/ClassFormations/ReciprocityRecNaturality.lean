@@ -193,6 +193,7 @@ theorem rec_layer_naturality (fm : FormationModule A)
   -- Specialise the generic square to `e`, the layer-rep iso `φ`, and `c_K`; the
   -- fundamental-class hypothesis is transported along `reciprocityCocycleLayer_eq`.
   have key := rec_naturality_square (reciprocityQuotientEquiv U K π)
+    (C₁ := (Rep.quotientToInvariants A U.toSubgroup).quotientToInvariants (reciprocityDelta U K))
     (layerQuotientInvariantsIso A (reciprocity_le_toSubgroup U K π))
     (fundamentalCocycleLayer fm K.toOpenSubgroup)
     (fixedRep_isClassModule fm K.toOpenSubgroup)

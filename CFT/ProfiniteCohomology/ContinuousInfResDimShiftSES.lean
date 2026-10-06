@@ -2272,10 +2272,6 @@ theorem layerInfResSESa_comm₂₃ {V V' : LayerInfResIndexCat U}
   simp only [ModuleCat.hom_comp] at key
   exact key
 
--- Flag needed for elaboration: without it `rw [Iso.comp_inv_eq]` below fails
--- ("did not find pattern `?f ≫ Iso.inv ?α`": the hom-type objects `layerInfResSESaX1CohObj`
--- vs the left iso's `groupCohomology` objects only match after unfolding).
-set_option backward.isDefEq.respectTransparency false in
 /-- **The SES-(a) first-term cohomology transition is the change-of-group map.**
 For `V' ≤ V ≤ U`, `layerInfResSESaX1CohMap` (defined via the left-iso
 identifications with `Hⁿ⁺¹(G/U, A^U)`) equals the honest functoriality map
@@ -2294,10 +2290,7 @@ theorem layerInfResSESaX1CohMap_eq_map {V V' : LayerInfResIndexCat U}
           (layerInfResSESaX1RepMap A U h) (n + 1) := by
   -- Split the index objects so their membership proofs become genuine `≤ U`
   -- terms (`hVle`, `hV'le`); the underlying `V.property : layerInfResIndex U V.obj`
-  -- is only *defeq* to `≤ U`.  Together with the local
-  -- `backward.isDefEq.respectTransparency false` (as in Mathlib's own `map_comp`)
-  -- this lets the rewrites bridge the `(invSESa ..).X₁` vs. `quotientToInvariants`
-  -- and `layerInfResIndex` vs. `≤ U` defeqs.
+  -- is only *defeq* to `≤ U`.
   obtain ⟨Vobj, hVle⟩ := V
   obtain ⟨V'obj, hV'le⟩ := V'
   replace hVle : (Vobj.unop : Subgroup G) ≤ (U : Subgroup G) := hVle
@@ -2305,21 +2298,21 @@ theorem layerInfResSESaX1CohMap_eq_map {V V' : LayerInfResIndexCat U}
   have : (Vobj.unop : Subgroup G).Normal := Vobj.unop.isNormal'
   have : (V'obj.unop : Subgroup G).Normal := V'obj.unop.isNormal'
   have : (U : Subgroup G).Normal := U.isNormal'
-  -- Cancel the target left iso (`Iso.comp_inv_eq`), turning the goal into
+  -- Cancel the target left iso (`Iso.comp_inv_eq`, applied to the named iso so its objects are
+  -- the iso's own), turning the goal into
   --   `leftIso_V.hom = map f φ₁ (n+1) ≫ leftIso_{V'}.hom`,
   -- rewrite each `leftIso.hom` as a `groupCohomology.map`
   -- (`groupCohomologyIsoOfCompatiblePair_hom`), combine the RHS composite via
-  -- `groupCohomology.map_comp`, and finish with `groupCohomology.map_congr`.
-  rw [show layerInfResSESaX1CohMap A n U h
-        = (layerInfResLeftIso (A := A) hVle (n + 1)).hom
-            ≫ (layerInfResLeftIso (A := A) hV'le (n + 1)).inv from rfl,
-    layerInfResLeftIso, layerInfResLeftIso, Iso.comp_inv_eq,
+  -- `groupCohomology.map_comp` (as a term: `rw` would need the goal to typecheck with the
+  -- `layerInfResSESaX1CohObj` objects), and finish with `groupCohomology.map_congr`.
+  refine (Iso.comp_inv_eq (layerInfResLeftIso (A := A) hV'le (n + 1))).2 ?_
+  rw [layerInfResLeftIso, layerInfResLeftIso,
     CFT.Foundations.groupCohomologyIsoOfCompatiblePair_hom,
-    CFT.Foundations.groupCohomologyIsoOfCompatiblePair_hom,
-    ← groupCohomology.map_comp (layerInfResSESaLayerHom U h)
-      (layerQuotQuotEquiv hV'le).symm.toMonoidHom (layerInfResSESaX1RepMap A U h)
-      (CFT.Foundations.compatResSymmHom (layerQuotQuotEquiv hV'le)
-        (layerCoeffIso hV'le).symm) (n + 1)]
+    CFT.Foundations.groupCohomologyIsoOfCompatiblePair_hom]
+  refine Eq.trans ?_ (groupCohomology.map_comp (layerInfResSESaLayerHom U h)
+    (layerQuotQuotEquiv hV'le).symm.toMonoidHom (layerInfResSESaX1RepMap A U h)
+    (CFT.Foundations.compatResSymmHom (layerQuotQuotEquiv hV'le)
+      (layerCoeffIso hV'le).symm) (n + 1))
   refine groupCohomology.map_congr ?_ ?_ (n + 1)
   · -- Group-hom side: `eV.symm = f.comp eV'.symm` since `eV'.comp eV'.symm = id`.
     ext x

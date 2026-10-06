@@ -4663,7 +4663,9 @@
   "needs": [
    "groupCohomology.shortComplexH0"
   ],
-  "note": "Inverse form of Mathlib's `groupCohomology.map_H0Iso_hom_f` (Mathlib/RepresentationTheory/Homological/GroupCohomology/Functoriality.lean:258), which Mathlib itself declares under `respectTransparency false`: its statement composes `(H0Iso B).hom : H0 B ⟶ ↧B.ρ.invariants` with `(shortComplexH0 B).f`, whose source `(shortComplexH0 B).X₁` is `↧B.ρ.invariants` only after unfolding the Mathlib definition `groupCohomology.shortComplexH0`. The `cancel_mono (shortComplexH0 C).f` rewrite needs the same unfolding; `refine (cancel_mono _).1` + `simp` (tried) cannot fire `map_H0Iso_hom_f` at `.instances`. Extracted by task port-profinitecohomology-l02-1 out of `layerInfResSESbGApp_naturality_H0`."
+  "note": "Inverse form of Mathlib's `groupCohomology.map_H0Iso_hom_f` (Mathlib/RepresentationTheory/Homological/GroupCohomology/Functoriality.lean:258), which Mathlib itself declares under `respectTransparency false`: its statement composes `(H0Iso B).hom : H0 B ⟶ ↧B.ρ.invariants` with `(shortComplexH0 B).f`, whose source `(shortComplexH0 B).X₁` is `↧B.ρ.invariants` only after unfolding the Mathlib definition `groupCohomology.shortComplexH0`. The `cancel_mono (shortComplexH0 C).f` rewrite needs the same unfolding; `refine (cancel_mono _).1` + `simp` (tried) cannot fire `map_H0Iso_hom_f` at `.instances`. Extracted by task port-profinitecohomology-l02-1 out of `layerInfResSESbGApp_naturality_H0`. Re-verified 2026-10-06 (task port-debt-profinitecohomology-continuousinfresdimshiftses-1): removal probe — without the marker `rw [← cancel_mono (H0Iso C).hom]; refine (cancel_mono (shortComplexH0 C).f).1 ?_; rw [Category.assoc, …]` fails with `Did not find an occurrence of the pattern (?f ≫ ?g) ≫ ?h` / `target expression is not type-correct under the implicit transparency level` (the hypothesis `hg : g ≫ (shortComplexH0 C).f = …` is itself typed only through `shortComplexH0`), and the term variant `hg.trans ((Iso.inv_hom_id_assoc _ _).symm.trans (… ≫= map_H0Iso_hom_f f φ).symm …)` stops at a `simp only [Category.assoc]` on the same mismatch (.lake/scratch/S3.lean). seamcheck (.lake/seams1.json): FAIL, declared, needs [groupCohomology.shortComplexH0], needs_ours []. No reducible `shortComplexH0_X₁` / respectTransparency-free `map_H0Iso` form exists in this Mathlib (8de4fb72; `shortComplexH0` is `@[simps! -isSimp f g]` only). Kept.",
+  "task": "port-debt-profinitecohomology-continuousinfresdimshiftses-1",
+  "date": "2026-10-06"
  },
  "CFT.ProfiniteCohomology.ContinuousInfResDimShiftSES::backward.isDefEq.respectTransparency=false::layerInfResSESbGApp_naturality_H0": {
   "cause": "upstream",
@@ -4672,21 +4674,27 @@
    "groupCohomology.H0Iso",
    "Rep.quotientToInvariantsFunctor"
   ],
-  "note": "Inherited from port-source. seamcheck reports `captured: false` (88-constant unfold trace, no `CFT.*` constant in it); the needs listed are the Mathlib definitions the step actually crosses: the `simpa only [resH0NatIso, NatIso.ofComponents_inv_app] using H0Iso_inv_comp_map …` transport matches `resH0NatIso`'s component `H0Iso (Rep.res H.subtype X)` against the `(shiftUpShortComplex _).X₃` spelling of the object, i.e. unfolds `Rep.quotientToInvariantsFunctor`/`shortComplexH0` (removing the flag: `Type mismatch: After simplification`). No CFT definition is load-bearing after the tags of this task."
+  "note": "Inherited from port-source. seamcheck reports `captured: false` (88-constant unfold trace, no `CFT.*` constant in it); the needs listed are the Mathlib definitions the step actually crosses: the `simpa only [resH0NatIso, NatIso.ofComponents_inv_app] using H0Iso_inv_comp_map …` transport matches `resH0NatIso`'s component `H0Iso (Rep.res H.subtype X)` against the `(shiftUpShortComplex _).X₃` spelling of the object, i.e. unfolds `Rep.quotientToInvariantsFunctor`/`shortComplexH0` (removing the flag: `Type mismatch: After simplification`). No CFT definition is load-bearing after the tags of this task. Re-verified 2026-10-06 (task port-debt-profinitecohomology-continuousinfresdimshiftses-1): consumes `H0Iso_inv_comp_map` (kept, upstream) and states its square on `resH0NatIso`'s `H0Iso` components, so the same `groupCohomology.shortComplexH0`/`Rep.quotientToInvariantsFunctor` unfoldings recur; seamcheck (.lake/seams1.json): FAIL, declared, captured false, needs_ours []. Kept.",
+  "task": "port-debt-profinitecohomology-continuousinfresdimshiftses-1",
+  "date": "2026-10-06"
  },
  "CFT.ProfiniteCohomology.ContinuousInfResDimShiftSES::backward.isDefEq.respectTransparency=false::layerInfResSESaX1CohMap_refl": {
   "cause": "upstream",
   "needs": [
    "Rep.quotientToInvariantsFunctor"
   ],
-  "note": "Inherited from port-source. The two `layerInfResLeftIso` factors are stated on `(Rep.quotientToInvariants A V).quotientToInvariants (U/V)` while `layerInfResSESaX1CohObj` is `groupCohomology (invSESa _ _).X₁`, and `(invSESa _ _).X₁ = (Rep.quotientToInvariantsFunctor k H).obj _` reduces to that object only by unfolding Mathlib's `Rep.quotientToInvariantsFunctor`; `simp only [layerInfResSESaX1CohMap, Iso.hom_inv_id]` leaves `unsolved goals` without the flag."
+  "note": "Inherited from port-source. The two `layerInfResLeftIso` factors are stated on `(Rep.quotientToInvariants A V).quotientToInvariants (U/V)` while `layerInfResSESaX1CohObj` is `groupCohomology (invSESa _ _).X₁`, and `(invSESa _ _).X₁ = (Rep.quotientToInvariantsFunctor k H).obj _` reduces to that object only by unfolding Mathlib's `Rep.quotientToInvariantsFunctor`; `simp only [layerInfResSESaX1CohMap, Iso.hom_inv_id]` leaves `unsolved goals` without the flag. Re-probed 2026-10-06 (task port-debt-profinitecohomology-continuousinfresdimshiftses-1): the iso-pinned term `exact (layerInfResLeftIso … V.property (n + 1)).hom_inv_id` compiles without the flag and seamcheck then reports the row OK, but only because the terminal ascription to the `layerInfResSESaX1CohObj` spelling is not re-checked: `with_implicit exact (…).hom_inv_id` fails with `Type mismatch` (.lake/scratch/S4.lean). That removal would hide the seam behind a default-transparency terminal `exact`, so the flag is kept per TechDebt §C18 / PORT_STANDARD §3 rule 8. Every CFT definition on the path is `implicit_reducible`; upstream fix: `@[implicit_reducible]` on `Rep.quotientToInvariantsFunctor`.",
+  "task": "port-debt-profinitecohomology-continuousinfresdimshiftses-1",
+  "date": "2026-10-06"
  },
  "CFT.ProfiniteCohomology.ContinuousInfResDimShiftSES::backward.isDefEq.respectTransparency=false::layerInfResSESaX1CohMap_comp": {
   "cause": "upstream",
   "needs": [
    "Rep.quotientToInvariantsFunctor"
   ],
-  "note": "Same seam as `layerInfResSESaX1CohMap_refl`: `Iso.inv_hom_id_assoc` must match the middle `layerInfResLeftIso` across the `(invSESa _ _).X₁` vs `Rep.quotientToInvariants` spelling, i.e. through Mathlib's `Rep.quotientToInvariantsFunctor` (without the flag: `unsolved goals`)."
+  "note": "Same seam as `layerInfResSESaX1CohMap_refl`: `Iso.inv_hom_id_assoc` must match the middle `layerInfResLeftIso` across the `(invSESa _ _).X₁` vs `Rep.quotientToInvariants` spelling, i.e. through Mathlib's `Rep.quotientToInvariantsFunctor` (without the flag: `unsolved goals`). Re-probed 2026-10-06 (task port-debt-profinitecohomology-continuousinfresdimshiftses-1): the iso-pinned term `(Category.assoc eV.hom eV'.inv (eV'.hom ≫ eW.inv)).trans (eV.hom ≫= eV'.inv_hom_id_assoc eW.inv)` (with `let eV := layerInfResLeftIso …`) compiles without the flag and seamcheck reports the row OK, but `with_implicit exact` of it fails with `Type mismatch` (.lake/scratch/S5.lean): the terminal ascription to the `layerInfResSESaX1CohObj` spelling unfolds `Rep.quotientToInvariantsFunctor`. Removing the flag that way would hide the seam, so it is kept per TechDebt §C18.",
+  "task": "port-debt-profinitecohomology-continuousinfresdimshiftses-1",
+  "date": "2026-10-06"
  },
  "CFT.Cup.TateComparison::backward.isDefEq.respectTransparency=false::inhomogeneousCochainsStandardIso_hom_f": {
   "cause": "upstream",
@@ -5212,16 +5220,6 @@
    "groupCohomology"
   ],
   "note": "Marker inherited from port-source (task port-profinitecohomology-l06-1). Same mechanism as `cor_comp_inflation`: after `unfold groupCohomology.map` the `homologyMap_comp` rewrite needs Mathlib's `groupCohomology A n` unfolded to `(inhomogeneousCochains A).homology n` (without the marker: `rewrite failed: did not find an occurrence of the pattern`). `layerCor` (ours) was tagged `implicit_reducible` in this task and left the load-bearing set."
- },
- "CFT.ProfiniteCohomology.ContinuousInfResDimShiftSES::backward.isDefEq.respectTransparency=false::layerInfResSESaX1CohMap_eq_map": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Foundations.groupCohomologyIsoOfCompatiblePair",
-   "CFT.Foundations.cochainsIsoOfCompatiblePair"
-  ],
-  "note": "Declared seam of `layerInfResSESaX1CohMap_eq_map` (inherited from port-source). The flag is load-bearing: without it the proof's `rw [Iso.comp_inv_eq]` fails (`Tactic rewrite failed: Did not find an occurrence of the pattern @Eq (?m ⟶ ?m) (?f ≫ Iso.inv ?α) ?g` in a target whose hom type is `layerInfResSESaX1CohObj A n U V ⟶ layerInfResSESaX1CohObj A n U V'`), because the two `layerInfResLeftIso` factors are stated on `(Rep.quotientToInvariants A V).quotientToInvariants (U/V)` while `layerInfResSESaX1CohObj` is `groupCohomology (invSESa _ _).X₁`, the same spelling seam as `layerInfResSESaX1CohMap_refl`/`_comp` (Mathlib's `Rep.quotientToInvariantsFunctor`; a per-step `seam_rfl` on the `layerInfResSESaX1CohMap … = leftIso.hom ≫ leftIso.inv` identification reports `NEEDS [Rep.quotientToInvariantsFunctor]`). Task port-slab-02-fix-4 tagged `layerInfResLeftIso` and `layerQuotQuotEquiv` `@[implicit_reducible]` (verdicts `tagged` under dashboard/definitions/), which removed both from the minimised whole-term set (scripts/seamprobe.py re-measure: `needs_ours` 4 -> 2). The two remaining `CFT.*` definitions already carry `restructured` verdicts (task port-classformations-l04-1: consumers go through `groupCohomologyIsoOfCompatiblePair_hom`, which this proof does); they stay in the whole-term set only because the `.implicit` re-check of the `Iso.comp_inv_eq` step has to see through the iso to reconcile the two object spellings. Removing them needs the upstream seam gone (`(invSESa _ _).X₁` reducing to `Rep.quotientToInvariants` at `.implicit`).",
-  "task": "port-slab-02-fix-4",
-  "date": "2026-09-30"
  },
  "CFT.Duality.DeflationChainMapAssembly::upstream::deflCoeffNeg_norm_mapsTo_ker": {
   "cause": "upstream",
@@ -5770,9 +5768,9 @@
   "needs": [
    "Rep.quotientToInvariantsFunctor"
   ],
-  "note": "Marker on a `def`, so seamcheck does not measure it; the cause is read off the elaboration failure and the measured sibling lemmas, not from a load-bearing set. Load-bearing: without it the naturality field's `rw [Category.comp_id, layerInfResSESaX1CohMap, Category.assoc]` fails (ContinuousInfResDimShiftSES.lean:2481, scratch compile). Every CFT definition on the path is tagged `implicit_reducible` (`layerInfResSESaX1CohObj`, `layerInfResSESaX1Coh`, `layerInfResSESaX1CohMap`, `layerInfResSESaX1CohLeftIso`, dashboard/definitions/), so the residual is the one the measured sibling seams `layerInfResSESaX1CohMap_refl` / `_comp` name: `(invSESa _ _).X₁` is `Rep.quotientToInvariants` only through Mathlib's `Rep.quotientToInvariantsFunctor`.",
-  "task": "port-ledger-hygiene-1",
-  "date": "2026-10-01"
+  "note": "Marker on a `def`, so seamcheck does not measure it; the cause is read off the elaboration failure and the measured sibling lemmas, not from a load-bearing set. Load-bearing: without it the naturality field's `rw [Category.comp_id, layerInfResSESaX1CohMap, Category.assoc]` fails (`did not find pattern (?f ≫ ?g) ≫ ?h`). Every CFT definition on the path is tagged `implicit_reducible` (`layerInfResSESaX1CohObj`, `layerInfResSESaX1Coh`, `layerInfResSESaX1CohMap`, `layerInfResSESaX1CohLeftIso`, dashboard/definitions/), so the residual is the one the measured sibling seams `layerInfResSESaX1CohMap_refl` / `_comp` name: `(invSESa _ _).X₁` is `Rep.quotientToInvariants` only through Mathlib's `Rep.quotientToInvariantsFunctor`. Re-probed 2026-10-06 (task port-debt-profinitecohomology-continuousinfresdimshiftses-1): a term field `(Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) (Iso.inv_hom_id _)).trans …)` compiles without the flag, but it is the hole-unifying variant that fails the `.implicit` re-check on the sibling `_comp`, and its terminal ascription crosses the same `layerInfResSESaX1CohObj` / iso-object spelling whose `with_implicit exact` fails on `_refl`/`_comp` (.lake/scratch/S4.lean, S5.lean); the flag is kept per TechDebt §C18.",
+  "task": "port-debt-profinitecohomology-continuousinfresdimshiftses-1",
+  "date": "2026-10-06"
  },
  "CFT.ProfiniteCohomology.HomologyBarResolutionBridge::backward.isDefEq.respectTransparency=false::H0Iso_hom_eq_groupHomologyIso": {
   "cause": "upstream",
@@ -11270,5 +11268,19 @@
   "note": "RELOCATED, not reduced: the inherited `set_option backward.isDefEq.respectTransparency.types false in` was removed in task port-debt-classformations-flexibilitylayercompact-1 — `hτV` (`simp [tateComplexScNegOneIso]`, stuck on the `ShortComplex.isoMk` object spelling) is now `rfl` (`tateComplexScNegOneIso` is `@[implicit_reducible]`, `ShortComplex.isoMk_hom_τ₂` is definitional); `rw [chainsMap_f_0_comp_chainsIso₀_apply]` became `exact (chainsMap_f_0_comp_chainsIso₀_apply _ _ z.val).trans (congrArg _ hc)`; the `← ModuleCat.comp_apply, Iso.hom_inv_id` peel became `ModuleCat.inv_hom_apply`. The proof now elaborates at standard transparency with no `change`/`show` added, but the row still fails the `.implicit` re-check on Mathlib-only constants (seamcheck .lake/seams_after.json: needs_ours = [], first mismatch `ARG ↑z : ↑(CFT.ClassFormations.flexLayerSc F V    (-1)).X₂ ≠ ↑(HomologicalComplex.sc' (tateComplex (F.residualRep V)) (-2) (-1) 0).X₂…`). The mismatch is Mathlib's homology-carrier design — `ShortComplex.moduleCatLeftHomologyData.H := ↧(ker ⧸ range)` read through `Submodule.Quotient.mk`, `HomologicalComplex.sc`/`sc'` objects, `tateCohomologyFunctor`/`CochainComplex.ConnectData` carriers — and much of it sits in the port-source statement itself (e.g. `Submodule.Quotient.mk z` at type `flexLayerQuot`), so it cannot be removed here. Replaces the former `.types=false` annotation of port-classformations-l11-1.",
   "task": "port-debt-classformations-flexibilitylayercompact-1",
   "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResDimShiftSES::upstream::layerInfResSESaX1CohMap_eq_map": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor",
+   "Rep.homEquiv",
+   "Rep.mkIso",
+   "MulEquiv.toMonoidHom",
+   "Representation.Equiv.mk",
+   "LinearMap.intertwiningMap_of_isIntertwiningMap"
+  ],
+  "note": "RELOCATED, not removed. Marker gone (task port-debt-profinitecohomology-continuousinfresdimshiftses-1): `rw [show … from rfl, …, Iso.comp_inv_eq, …, ← groupCohomology.map_comp …]` became `refine (Iso.comp_inv_eq (layerInfResLeftIso (A := A) hV'le (n + 1))).2 ?_` (iso named, so its objects are the iso's own), the two `groupCohomologyIsoOfCompatiblePair_hom` rewrites, and `refine Eq.trans ?_ (groupCohomology.map_comp …)` as a term (the `rw [← map_comp]` failed without the flag: `target expression is not type-correct under the implicit transparency level`). The row is now a hidden seam with an upstream-only load-bearing set (seamcheck .lake/seams1.json: `needs_ours: []`, was [`CFT.Foundations.groupCohomologyIsoOfCompatiblePair`, `CFT.Foundations.cochainsIsoOfCompatiblePair`] under the flag); the needs listed here are the minimised set's non-convention Mathlib constants (full set: Rep.quotientToInvariantsFunctor plus LinearMap/Submodule/QuotientGroup plumbing). Intrinsic: the statement equates a map between `layerInfResSESaX1CohObj` objects with `groupCohomology.map … (layerInfResSESaX1RepMap A U h)` on `(invSESa _ _).X₁`, while the left isos live on `Rep.quotientToInvariants`; the bridge is Mathlib's plain `Rep.quotientToInvariantsFunctor`.",
+  "task": "port-debt-profinitecohomology-continuousinfresdimshiftses-1",
+  "date": "2026-10-06"
  }
 }

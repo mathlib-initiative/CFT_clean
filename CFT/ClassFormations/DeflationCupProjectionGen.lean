@@ -81,22 +81,21 @@ universe u
 variable {Γ' Γ : Type} [Group Γ'] [Group Γ] [Finite Γ'] [Finite Γ]
   [DecidableEq Γ'] [DecidableEq Γ]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The uniform (all Tate degrees `q`) compatible-pair relabel iso
 `Ĥ^q(Γ, Y) ≅ Ĥ^q(Γ' ⧸ ker π, (Rep.res π Y)^{ker π})` along
 `(kerQuotEquiv π hπ, resFixedTrivIso …)` — the exact relabel appearing inside the
 definition of `tateSurjDeflation`.  Its `q = -1` instance is definitionally
 `negOneKerCompatIso π hπ Y`. -/
+-- A transparent wrapper: an iso relabel, `tateCohomologyIsoOfCompatiblePair` at known
+-- arguments (the compatibility proof is the API lemma `kerQuotEquiv_mk`).  Tagged
+-- `implicit_reducible` so that unfolding it is not a seam (PORT_STANDARD.md rule 2).
+@[implicit_reducible]
 noncomputable def surjDeflCompatIso (π : Γ' →* Γ) (hπ : Function.Surjective π)
     (Y : Rep ℤ Γ) (q : ℤ) :
     tateCohomology Y q ≅
       tateCohomology (Rep.quotientToInvariants (Rep.res π Y) π.ker) q :=
   Foundations.tateCohomologyIsoOfCompatiblePair (kerQuotEquiv π hπ)
-    (resFixedTrivIso π (kerQuotEquiv π hπ)
-      (fun x => by
-        simp only [kerQuotEquiv, QuotientGroup.quotientKerEquivOfSurjective,
-          QuotientGroup.quotientKerEquivOfRightInverse, MulEquiv.coe_mk,
-          Equiv.coe_fn_mk, QuotientGroup.kerLift_mk]) Y) q
+    (resFixedTrivIso π (kerQuotEquiv π hπ) (kerQuotEquiv_mk π hπ) Y) q
 
 omit [DecidableEq Γ'] [DecidableEq Γ] in
 /-- `surjDeflCompatIso` at `q = -1` is definitionally the `q = -1` branch's relabel
@@ -120,7 +119,8 @@ theorem tateSurjDeflation_eq_gen (π : Γ' →* Γ) (hπ : Function.Surjective �
     tateSurjDeflation π hπ Y q hq
       = ProfiniteCohomology.deflation (Rep.res π Y) π.ker q hq
         ≫ (surjDeflCompatIso π hπ Y q).inv := by
-  simp only [tateSurjDeflation, surjDeflCompatIso]
+  rw [tateSurjDeflation]
+  rfl
 
 -- blueprint.tex eq:finrec-infl-cup — general `q ≤ 0` reduction of the honest surjection deflation
 omit [DecidableEq Γ'] [DecidableEq Γ] in

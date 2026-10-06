@@ -105,6 +105,18 @@ set_option linter.unusedDecidableInType false in
 `Θⁱ(Γ/N, Hom_ℤ(A,D)^N)` is a finite group for every `i : ℤ`. -/
 -- blueprint.tex tn:nakayama-tate (finite/Hom form, relative `N`-fixed layer of
 -- cf:nakayama-tate-profinite; finite-group core of the general-`U` extension).
+-- Long proof (≈85 tactic lines); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Mostly: it is a strong induction on `|Γ|` with a faithful base
+--   case and a reduction step, and the step must build the open normal subgroup `K`, the
+--   quotient instances at `Γ/K`, the order decrease and the transport iso.
+-- * General lemma to extract, or a construction to fix?  The f.g./free bookkeeping for `A^K`
+--   (≈30 lines in port-source) is now the shared `finite_quotientToInvariants` /
+--   `free_quotientToInvariants` of `FiniteLayerHomTN`; the base case is
+--   `finite_relativeHomFixedLayer_faithful` and the step's iso is `homFixedReductionIso`.
+--   What remains is glue specific to this induction.
+-- * Strategy suboptimal or circular?  Neither: the route-B′ induction replaced a circular
+--   Hochschild–Serre sandwich (see the comment in the proof); the IH is applied only at the
+--   strictly smaller quotient `Γ/K`.
 theorem finite_relativeHomFixedLayer
     {Γ : Type} [Group Γ] [Finite Γ] [DecidableEq Γ]
     [TopologicalSpace Γ] [IsTopologicalGroup Γ] [DiscreteTopology Γ]

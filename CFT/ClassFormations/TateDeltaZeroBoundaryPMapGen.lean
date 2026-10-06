@@ -179,6 +179,15 @@ and is discharged in `layerInfl_pPrimary_ker_eq_zeroGen` below.
 
 Proof deferred to child `class-formations-6-5-5-4-3-2-1-1-1-1-1`. -/
 -- blueprint.tex cf:tate-les-lc(iii) (N•δ⁰(ker ρ) is a prime-to-p layer inflation, gen k)
+-- Long proof (≈45 tactic lines); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Yes: lift `y` to a compact seam representative, factor the layer
+--   index, apply the same-layer division lift and combine two descent identities.
+-- * General lemma to extract?  The order bound is now
+--   `not_dvd_addOrderOf_zsmul_of_nsmul_eq_zero` (`ProfinitePSylowExact`); the layer-index
+--   factorisation `#(G/V) = M·p^{k_V}` recurs in four proofs of this file pair and could become
+--   a lemma in the module defining `card_smul_layerTate`.
+-- * Strategy suboptimal or circular?  Neither: it works at the refined layer `V` exactly so as
+--   not to need a base lift at `U`.
 theorem exists_layerInfl_Nmul_ker_coprimeGen
     (i : A' ⟶ A) (j : A ⟶ A'') (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -246,21 +255,9 @@ theorem exists_layerInfl_Nmul_ker_coprimeGen
   -- Witness at layer `V`: `w := (N · p^{k_V}) • c₁`.
   refine ⟨V, ((N : ℤ) * (p : ℤ) ^ kV) • c₁, ?_, ?_⟩
   · -- `¬ p ∣ addOrderOf w`: `M • w = N · (#(G/V) • c₁) = 0`, so `addOrderOf w ∣ M`
-    -- (prime to `p`).  The `p^{k_V}` factor kills the `p`-primary part of the
-    -- finite-layer class, leaving order dividing the prime-to-`p` part `M`.
-    set w := ((N : ℤ) * (p : ℤ) ^ kV) • c₁ with hwdef
-    have hMw : (M : ℤ) • w = 0 := by
-      rw [hwdef, smul_smul]
-      have hMN : (M : ℤ) * ((N : ℤ) * (p : ℤ) ^ kV) = (N : ℤ) * (nV : ℤ) := by
-        have hh : (M : ℤ) * (p : ℤ) ^ kV = (nV : ℤ) := by rw [hcardV]; push_cast; ring
-        rw [← hh]; ring
-      rw [hMN, mul_zsmul]
-      have hnVc : (nV : ℤ) • c₁ = 0 := by
-        rw [natCast_zsmul]; exact card_smul_layerTate V 1 c₁
-      rw [hnVc, zsmul_zero]
-    have hMw_nat : (M : ℕ) • w = 0 := by rw [← natCast_zsmul]; exact hMw
-    have hdvd : addOrderOf w ∣ M := addOrderOf_dvd_iff_nsmul_eq_zero.mpr hMw_nat
-    exact fun hdp => hpM (hdp.trans hdvd)
+    -- (prime to `p`): the `p^{k_V}` factor kills the `p`-primary part of the layer class.
+    exact not_dvd_addOrderOf_zsmul_of_nsmul_eq_zero hpM
+      (by rw [← hcardV]; exact card_smul_layerTate V 1 c₁) (N : ℤ)
   · -- `layerInfl A' U (N • c₀) = N • δ⁰(y) = layerInfl A' V ((N·p^{k_V}) • c₁) = layerInfl A' V w`.
     rw [map_zsmul, ← hUc, hδVc, ← map_zsmul, smul_smul]
 
@@ -426,31 +423,11 @@ theorem exists_tateδ0Gen_eq_layerInfl_ker_pSylow_coprime
   have hpN : ¬ p ∣ N := Nat.not_dvd_ordCompl hp hn0
   have hcard : n = N * p ^ k := by
     rw [hNdef, hkdef, mul_comm]; exact (Nat.ordProj_mul_ordCompl_eq_self n p).symm
-  -- The finite layer group is annihilated by `n = #(G/U)`.
-  have hann : n • c₀ = 0 := card_smul_layerTate U 1 c₀
-  have hnz : (n : ℤ) • c₀ = 0 := by rw [natCast_zsmul]; exact hann
-  -- Bézout on the coprime pair `(N, pᵏ)`.
-  have hcop : Nat.Coprime N (p ^ k) :=
-    (Nat.Coprime.symm ((hp.coprime_iff_not_dvd).mpr hpN)).pow_right k
-  have hcopZ : IsCoprime (N : ℤ) ((p : ℤ) ^ k) := by
-    have := (Nat.isCoprime_iff_coprime (m := N) (n := p ^ k)).mpr hcop
-    simpa using this
-  obtain ⟨a, b, hab⟩ := hcopZ
-  -- The prime-to-`p` summand `c := (b·pᵏ)•c₀`.
-  set c := ((b * (p : ℤ) ^ k)) • c₀ with hcdef
-  -- `N • c = 0`, so `addOrderOf c ∣ N` is prime to `p`.
-  have hNc : (N : ℤ) • c = 0 := by
-    rw [hcdef, smul_smul]
-    have hNpk : (N : ℤ) * (b * (p : ℤ) ^ k) = b * (n : ℤ) := by
-      have hh : (N : ℤ) * (p : ℤ) ^ k = (n : ℤ) := by rw [hcard]; push_cast; ring
-      rw [← hh]; ring
-    rw [hNpk, mul_zsmul, hnz, zsmul_zero]
-  have hNc_nat : (N : ℕ) • c = 0 := by rw [← natCast_zsmul]; exact hNc
-  have hdvd : addOrderOf c ∣ N := addOrderOf_dvd_iff_nsmul_eq_zero.mpr hNc_nat
-  have hpc : ¬ p ∣ addOrderOf c := fun hdp => hpN (hdp.trans hdvd)
-  -- `(a·N)•c₀ + c = c₀`, and the `p`-primary summand inflates to `0` (child).
-  have hsplit : (a * (N : ℤ)) • c₀ + c = c₀ := by
-    rw [hcdef, ← add_zsmul, hab, one_zsmul]
+  -- The finite layer group is annihilated by `n = #(G/U)`; Bézout on `(N, pᵏ)` splits `c₀`
+  -- into the `p`-primary summand `(a·N)•c₀` and a summand `c` of order prime to `p`.
+  have hann : (N * p ^ k) • c₀ = 0 := by rw [← hcard]; exact card_smul_layerTate U 1 c₀
+  obtain ⟨a, c, hpc, hsplit⟩ := exists_zsmul_add_eq_of_nsmul_eq_zero_coprime hp hpN hann
+  -- The `p`-primary summand inflates to `0` (child).
   have hchild : layerInfl A' U ((a * (N : ℤ)) • c₀) = 0 :=
     layerInfl_pPrimary_ker_eq_zeroGen i j hij hexact hmono hA' hA hA'' hi hj h hSE
       p hp y hy U c₀ hUc N k hpN hcard a
@@ -595,6 +572,9 @@ retraction `b := ρ x`; that `δ⁰` kills the resulting prime-to-`p` difference
 `x − b` is the finite-layer content.  Proof deferred to
 `class-formations-6-5-5-4-3-2`. -/
 -- blueprint.tex cf:tate-les-lc(iii) (p-Sylow preimage of a p-primary δ⁰-value, general k)
+-- Long proof (≈42 tactic lines); three questions (PORT_STANDARD.md §3 rule 7): the general-`k`
+-- copy of `exists_mem_pSylow_tateδ0_eq`, same answers (topology block + retraction
+-- bookkeeping; the finite-layer content is `tateδ0Gen_ker_pSylowRetraction_primary_eq_zero`).
 theorem exists_mem_pSylow_tateδ0Gen_eq
     (i : A' ⟶ A) (j : A ⟶ A'') (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -659,6 +639,10 @@ profinite `p`-Sylow of `Θ⁰(G,A'')`, landing (well defined by the membership c
 `tateδ0Gen_pSylow_mem_primaryComponent`) in the discrete `p`-primary component of
 `Θ¹(G,A')`. -/
 -- blueprint.tex cf:tate-les-lc(iii) (δ₀p, the by-hand boundary p-map, general k, ~7548–7642)
+-- A transparent wrapper: the codRestriction of the known composite `δ⁰ ∘ (p-Sylow).subtype`
+-- along the membership crux, the same shape as `primaryComponentMap`/`pPrimaryMap`.  Tagged
+-- `implicit_reducible` so that unfolding it is not a seam (PORT_STANDARD.md rule 2).
+@[implicit_reducible]
 noncomputable def tateδ0pGen
     (i : A' ⟶ A) (j : A ⟶ A'') (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -694,7 +678,6 @@ theorem tateδ0pGen_coe
       = (tateδ0Gen i j hij hexact hmono hA' hA hA'' hi hj h hSE).hom
           (x : ↥(tateProfinite A'' 0)) := rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **`(b2⁰)`** (general `k`): exactness at the boundary node `Θ⁰(G,A'')(p)`,
 `Function.Exact (pPrimaryMap Θ⁰(j) p) δ₀p`.
 
@@ -704,6 +687,11 @@ into the `p`-Sylow with the canonical profinite retraction `pSylowRetraction` an
 its naturality across the *continuous* map `Θ⁰(j)` (`continuous_tateLESMapj`),
 mirroring `exact_pSylowMap` / the ℤ proof `tateδ0p_exact_at_A''`. -/
 -- blueprint.tex cf:tate-les-lc(iii) (exactness of the p-part sequence at Θ⁰(A''), general k)
+-- Long proof (≈50 tactic lines); three questions (PORT_STANDARD.md §3 rule 7): the general-`k`
+-- copy of `tateδ0p_exact_at_A''` (`TateDeltaZeroBoundaryPMap`), same answers: the length is the
+-- transported-topology block plus the two exactness inclusions through `tateδ0pGen_coe` /
+-- `pPrimaryMap_coe`; the ker ⊆ range half is `exact_pSylowMap`'s argument for a
+-- non-continuous `δ⁰`; neither suboptimal nor circular.
 theorem tateδ0pGen_exact_at_A''
     (i : A' ⟶ A) (j : A ⟶ A'') (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -742,14 +730,14 @@ theorem tateδ0pGen_exact_at_A''
     have h0 : (tateδ0Gen i j hij hexact hmono hA' hA hA'' hi hj h hSE).hom
         (b : ↥(tateProfinite A'' 0)) = 0 := by
       have := congrArg (Subtype.val) hb
-      simpa [tateδ0pGen] using this
+      rwa [tateδ0pGen_coe, ZeroMemClass.coe_zero] at this
     obtain ⟨x, hx⟩ := hex (b : ↥(tateProfinite A'' 0)) h0
     set x' := pSylowRetraction (↥(tateProfinite A 0)) p hp x with hx'def
     have hx'mem : x' ∈ abelianProfinitePSylow p (↥(tateProfinite A 0)) :=
       pSylowRetraction_mem _ p hp x
     refine ⟨⟨x', hx'mem⟩, ?_⟩
     apply Subtype.ext
-    change (tateLESMapj A A'' j 0).hom x' = (b : ↥(tateProfinite A'' 0))
+    rw [pPrimaryMap_coe]
     have hnat := DFunLike.congr_fun (pSylowRetraction_naturality (↥(tateProfinite A 0)) p hp
       (tateLESMapj A A'' j 0).hom.toAddMonoidHom hcont) x
     simp only [AddMonoidHom.comp_apply] at hnat
@@ -762,12 +750,16 @@ theorem tateδ0pGen_exact_at_A''
   · -- range ⊆ ker: composite-zero `Θ⁰(j) ≫ δ⁰ = 0`.
     rintro ⟨a, rfl⟩
     apply Subtype.ext
-    change (tateδ0Gen i j hij hexact hmono hA' hA hA'' hi hj h hSE).hom
-        ((tateLESMapj A A'' j 0).hom (a : ↥(tateProfinite A 0))) = 0
+    rw [tateδ0pGen_coe, pPrimaryMap_coe, ZeroMemClass.coe_zero]
     have hz := tateLESMapj_comp_tateδ0Gen i j hij hexact hmono hA' hA hA'' hi hj h hSE
-    have := congrArg (fun m : tateProfinite A 0 ⟶ tateProfinite A' 1 =>
-      m.hom (a : ↥(tateProfinite A 0))) hz
-    simpa [ModuleCat.hom_comp, LinearMap.comp_apply] using this
+    have := LinearMap.congr_fun (congrArg ModuleCat.Hom.hom hz) (a : ↥(tateProfinite A 0))
+    rwa [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_zero, LinearMap.zero_apply] at this
+
+/-- The coercion of `primaryComponentMap f p x` is `f ↑x` (definitional; the API lemma the
+exactness proof below rewrites with instead of unfolding `primaryComponentMap`). -/
+private theorem primaryComponentMap_val {X Y : Type*} [AddCommGroup X] [AddCommGroup Y]
+    (f : X →+ Y) (p : ℕ) (x : ↥(AddCommGroup.primaryComponent X p)) :
+    ((primaryComponentMap f p x : Y)) = f (x : X) := rfl
 
 /-- **`(b3⁰)`** (general `k`): exactness at the boundary node `Θ¹(G,A')(p)`,
 `Function.Exact δ₀p (primaryComponentMap Θ¹(i) p)`.
@@ -797,21 +789,19 @@ theorem tateδ0pGen_exact_at_A'
     intro hc0
     have hcker : (tateLESMapι A' A i 1).hom (c : ↥(tateProfinite A' 1)) = 0 := by
       have := congrArg (Subtype.val) hc0
-      simpa [primaryComponentMap] using this
+      rwa [primaryComponentMap_val, ZeroMemClass.coe_zero, LinearMap.toAddMonoidHom_coe] at this
     obtain ⟨x, hx⟩ := hex (c : ↥(tateProfinite A' 1)) hcker
     obtain ⟨b, hbmem, hbc⟩ := exists_mem_pSylow_tateδ0Gen_eq i j hij hexact hmono
       hA' hA hA'' hi hj h hSE p hp c.2 hx
-    exact ⟨⟨b, hbmem⟩, Subtype.ext hbc⟩
+    exact ⟨⟨b, hbmem⟩, Subtype.ext (by rw [tateδ0pGen_coe]; exact hbc)⟩
   · -- range ⊆ ker: composite-zero `δ⁰ ≫ Θ¹(i) = 0`.
     rintro ⟨b, rfl⟩
     apply Subtype.ext
-    change (tateLESMapι A' A i 1).hom
-        ((tateδ0Gen i j hij hexact hmono hA' hA hA'' hi hj h hSE).hom
-          (b : ↥(tateProfinite A'' 0))) = 0
+    rw [primaryComponentMap_val, tateδ0pGen_coe, ZeroMemClass.coe_zero,
+      LinearMap.toAddMonoidHom_coe]
     have hz := tateδ0Gen_comp_tateLESMapι i j hij hexact hmono hA' hA hA'' hi hj h hSE
-    have := congrArg (fun m : tateProfinite A'' 0 ⟶ tateProfinite A 1 =>
-      m.hom (b : ↥(tateProfinite A'' 0))) hz
-    simpa [ModuleCat.hom_comp, LinearMap.comp_apply] using this
+    have := LinearMap.congr_fun (congrArg ModuleCat.Hom.hom hz) (b : ↥(tateProfinite A'' 0))
+    rwa [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_zero, LinearMap.zero_apply] at this
 
 end GenK
 

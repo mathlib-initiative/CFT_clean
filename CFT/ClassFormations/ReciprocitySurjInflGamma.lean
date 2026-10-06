@@ -122,7 +122,8 @@ theorem tateSurjInflation_fixedIncl_map
           ≫ (tateCohomologyIsoGroupCohomology
               (Rep.res (reciprocitySurj U K hUK)
                 (Rep.quotientToInvariants A K.toSubgroup)) 2).inv := by
-    rfl
+    rw [tateSurjInflation]
+    simp only [Int.reduceToNat, eqToHom_refl, Category.id_comp, Category.comp_id]
   have hF : groupCohomology.map (reciprocitySurj U K hUK)
               (𝟙 (Rep.res (reciprocitySurj U K hUK) (Rep.quotientToInvariants A K.toSubgroup))) 2
           ≫ (groupCohomology.functor ℤ (G ⧸ U.toSubgroup) 2).map

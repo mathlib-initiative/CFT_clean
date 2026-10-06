@@ -91,11 +91,7 @@ noncomputable def tateSurjDeflation (π : Γ' →* Γ) (hπ : Function.Surjectiv
     tateCohomology (Rep.res π Y) q ⟶ tateCohomology Y q :=
   ProfiniteCohomology.deflation (Rep.res π Y) π.ker q hq ≫
     (Foundations.tateCohomologyIsoOfCompatiblePair (kerQuotEquiv π hπ)
-      (resFixedTrivIso π (kerQuotEquiv π hπ)
-        (fun x => by
-          simp only [kerQuotEquiv, QuotientGroup.quotientKerEquivOfSurjective,
-            QuotientGroup.quotientKerEquivOfRightInverse, MulEquiv.coe_mk,
-            Equiv.coe_fn_mk, QuotientGroup.kerLift_mk]) Y) q).inv
+      (resFixedTrivIso π (kerQuotEquiv π hπ) (kerQuotEquiv_mk π hπ) Y) q).inv
 
 /-- `tateSurjDeflation` specialises `finiteHeartADeflation` at `q = 2 - i`:
 for a `ℤ`-free finite `Γ`-module `A` and `i ≥ 2`, the two agree definitionally. -/

@@ -107,4 +107,34 @@ theorem exact_pSylowMap {p : ℕ} (hp : p.Prime)
     rintro ⟨a, rfl⟩
     exact Subtype.ext (hfg.apply_apply_eq_zero (a : X))
 
+/-- **Bézout split along `N · pᵏ`** (`p ∤ N`).  An element `c₀` of an abelian group killed by
+`N · pᵏ` is `(a·N)•c₀ + c` with `c := (b·pᵏ)•c₀` of order prime to `p` (`a·N + b·pᵏ = 1`).
+The finite-group finish shared by `exists_tateδ0_eq_layerInfl_ker_pSylow_coprime` and its
+general-`k` sibling `exists_tateδ0Gen_eq_layerInfl_ker_pSylow_coprime` (extracted from both,
+PORT_STANDARD rule 7). -/
+theorem exists_zsmul_add_eq_of_nsmul_eq_zero_coprime {M : Type*} [AddCommGroup M]
+    {p N k : ℕ} (hp : p.Prime) (hpN : ¬ p ∣ N) {c₀ : M} (hc₀ : (N * p ^ k) • c₀ = 0) :
+    ∃ (a : ℤ) (c : M), ¬ p ∣ addOrderOf c ∧ (a * (N : ℤ)) • c₀ + c = c₀ := by
+  have hcop : Nat.Coprime N (p ^ k) :=
+    (Nat.Coprime.symm ((hp.coprime_iff_not_dvd).mpr hpN)).pow_right k
+  obtain ⟨a, b, hab⟩ : IsCoprime (N : ℤ) ((p : ℤ) ^ k) := by
+    simpa using (Nat.isCoprime_iff_coprime (m := N) (n := p ^ k)).mpr hcop
+  refine ⟨a, (b * (p : ℤ) ^ k) • c₀, fun hdp => hpN (hdp.trans ?_), ?_⟩
+  · apply addOrderOf_dvd_of_nsmul_eq_zero
+    rw [← natCast_zsmul, smul_smul,
+      show (N : ℤ) * (b * (p : ℤ) ^ k) = b * ((N * p ^ k : ℕ) : ℤ) by push_cast; ring,
+      mul_zsmul, natCast_zsmul, hc₀, zsmul_zero]
+  · rw [← add_zsmul, hab, one_zsmul]
+
+/-- **Order prime to `p` after a `pᵏ`-multiple.**  If `(M · pᵏ)•c₁ = 0` with `p ∤ M`, then every
+`(N·pᵏ)•c₁` is killed by `M`, so its additive order is prime to `p`.  Extracted from
+`exists_layerInfl_Nmul_ker_coprimeGen` (PORT_STANDARD rule 7). -/
+theorem not_dvd_addOrderOf_zsmul_of_nsmul_eq_zero {A : Type*} [AddCommGroup A]
+    {p M k : ℕ} (hpM : ¬ p ∣ M) {c₁ : A} (hc₁ : (M * p ^ k) • c₁ = 0) (N : ℤ) :
+    ¬ p ∣ addOrderOf ((N * (p : ℤ) ^ k) • c₁) := by
+  refine fun hdp => hpM (hdp.trans (addOrderOf_dvd_of_nsmul_eq_zero ?_))
+  rw [← natCast_zsmul, smul_smul,
+    show (M : ℤ) * (N * (p : ℤ) ^ k) = N * ((M * p ^ k : ℕ) : ℤ) by push_cast; ring,
+    mul_zsmul, natCast_zsmul, hc₁, zsmul_zero]
+
 end CFT.ClassFormations

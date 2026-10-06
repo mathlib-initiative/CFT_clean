@@ -60,17 +60,9 @@ namespace CFT.Duality
 variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 
--- Mark the heavy choice-based / cohomological building blocks `local irreducible` so
--- that the definitional unfolding of `finiteLayerDegOneTNPontryagin` compares its legs
--- as *atoms*: without this, `isDefEq` tries to `whnf` the `Fintype.ofFinite`-based
--- `characterModulePontryaginDualEquiv` and the layer isos, which blows the heartbeat
--- budget.  As atoms the two sides of the coordinate identity are structurally equal.
+-- (port-source made four building blocks `local irreducible` file-wide and raised
+-- `maxRecDepth`; on this tree the proof elaborates without either, so both are gone.)
 omit [TotallyDisconnectedSpace G] in
-attribute [local irreducible] CFT.ProfiniteCohomology.characterModulePontryaginDualEquiv
-  CFT.ClassFormations.finiteLayerDegOneTNCharacterModule
-  CFT.ClassFormations.homFixedLayerDegreeOneCoeffTransport
-  CFT.Foundations.tateCohomologyIsoGroupCohomology in
-set_option maxRecDepth 4000 in
 -- blueprint.tex cf:nakayama-tate-profinite (i = 1) / tn:nakayama-tate (Pontryagin form)
 /-- **Finite-layer coordinate agreement in Pontryagin form** (`i = 1`)
 (`cf:nakayama-tate-profinite`, `i = 1`; `tn:nakayama-tate` at `G ⧸ U₀`).

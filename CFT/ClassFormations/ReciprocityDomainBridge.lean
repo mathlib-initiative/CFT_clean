@@ -141,18 +141,15 @@ noncomputable def recDomainTransport (h : U ≤ K) :
 -- consumers read its components at `.implicit` (PORT_STANDARD rule 3).
 attribute [implicit_reducible] recDomainTransport
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Underlying-`A`-vector computation of `(cohH0FixedIsoInvariants A U).inv` through the
 `H0Iso` identification: it preserves the underlying vector of `A`. -/
 -- blueprint.tex cf:rec (domain identification `H⁰(C^U) ≅ C^G`, underlying-vector computation)
 lemma cohH0FixedIsoInvariants_inv_H0Iso_coe (x : A.ρ.invariants) :
     (((groupCohomology.H0Iso (Rep.quotientToInvariants A U)).hom.hom
         ((cohH0FixedIsoInvariants A U).inv.hom x)).1.1 : A) = (x.1 : A) := by
-  have hstep : (cohH0FixedIsoInvariants A U).inv.hom x
-      = (groupCohomology.H0Iso (Rep.quotientToInvariants A U)).inv.hom
-          ((fixedInvariantsEquiv A U).symm x) := rfl
-  rw [hstep, ModuleCat.hom_inv_apply]
-  rfl
+  simp only [cohH0FixedIsoInvariants, Iso.trans_inv, ModuleCat.hom_comp, LinearMap.comp_apply,
+    LinearEquiv.toModuleIso_inv, ModuleCat.hom_ofHom, LinearEquiv.coe_coe]
+  rw [ModuleCat.hom_inv_apply, fixedInvariantsEquiv_symm_apply_coe_coe]
 
 /-- Underlying-`A`-vector computation of the transport `recDomainTransport` through the
 `H0Iso` identifications: it preserves the underlying vector of `A`. -/
@@ -165,13 +162,9 @@ lemma recDomainTransport_hom_coe (h : U ≤ K)
       = (((groupCohomology.H0Iso
           ((Rep.quotientToInvariants A U).quotientToInvariants
             (K.map (QuotientGroup.mk' U)))).hom.hom w).1.1.1 : A) := by
-  have hstep : (recDomainTransport A h).hom.hom w
-      = (groupCohomology.H0Iso (Rep.quotientToInvariants A K)).inv.hom
-          (recDomainInvEquiv A h
-            ((groupCohomology.H0Iso
-              ((Rep.quotientToInvariants A U).quotientToInvariants
-                (K.map (QuotientGroup.mk' U)))).hom.hom w)) := rfl
-  rw [hstep, ModuleCat.hom_inv_apply, recDomainInvEquiv_coe]
+  simp only [recDomainTransport, Iso.trans_hom, Iso.symm_hom, ModuleCat.hom_comp,
+    LinearMap.comp_apply, LinearEquiv.toModuleIso_hom, ModuleCat.hom_ofHom, LinearEquiv.coe_coe]
+  rw [ModuleCat.hom_inv_apply, recDomainInvEquiv_coe]
 
 end InvEquiv
 

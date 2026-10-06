@@ -229,6 +229,13 @@ theorem reciprocityLayerCohMap_surjective (U K : OpenNormalSubgroup G) (hUK : U 
   simp only [ModuleCat.hom_comp] at h2
   exact h2
 
+/-- A surjective additive map sends a generator of the whole group to a generator of the whole
+group. -/
+private lemma zmultiples_map_eq_top_of_surjective {M N : Type*} [AddGroup M] [AddGroup N]
+    (f : M →+ N) (hf : Function.Surjective f) {x : M}
+    (hx : AddSubgroup.zmultiples x = ⊤) : AddSubgroup.zmultiples (f x) = ⊤ := by
+  rw [← AddMonoidHom.map_zmultiples, hx, AddSubgroup.map_top_of_surjective f hf]
+
 omit [TotallyDisconnectedSpace G] in
 /-- **Deliverable 2, fundamental class.**  The Tate class of the transported cocycle
 `c' = reciprocityCocycleLayer` is a fundamental class of `B^Δ`: transport
@@ -240,11 +247,10 @@ theorem reciprocityLayer_isFundamental (fm : FormationModule A)
     IsFundamentalClass ((Rep.quotientToInvariants A U.toSubgroup).quotientToInvariants
         (reciprocityDelta U K))
       (tateClassOfCocycle _ (reciprocityCocycleLayer fm U K hUK)) := by
-  -- Length (~50 lines): necessary — transport the generator property of `γ_K` across three
-  -- surjections (`eK`, the layer map, `eB`); each `hgen…` block is the same `map_zmultiples` +
-  -- `map_top_of_surjective` pattern. A generic "a surjective additive map sends a generator of ⊤
-  -- to a generator of ⊤" lemma would shorten it (Mathlib-shaped, not done here). Strategy direct;
-  -- the cocycle step now uses the API lemma `reciprocityCocycleLayer_eq`.
+  -- Length (~40 lines): transport the generator property of `γ_K` across three surjections
+  -- (`eK`, the layer map, `eB`); the repeated `map_zmultiples` + `map_top_of_surjective` step is
+  -- extracted as `zmultiples_map_eq_top_of_surjective`. Strategy direct; the cocycle step uses the
+  -- API lemma `reciprocityCocycleLayer_eq`.
   classical
   let : Fintype (G ⧸ K.toSubgroup) := Fintype.ofFinite _
   set B := (Rep.quotientToInvariants A U.toSubgroup).quotientToInvariants
@@ -260,12 +266,10 @@ theorem reciprocityLayer_isFundamental (fm : FormationModule A)
       intro y
       refine ⟨eK.inv.hom y, ?_⟩
       simp
-    have hmap := eK.hom.hom.toAddMonoidHom.map_zmultiples (eK.inv.hom gammaK)
-    rw [hfund, AddSubgroup.map_top_of_surjective _ hsurjK] at hmap
+    have hgen := zmultiples_map_eq_top_of_surjective eK.hom.hom.toAddMonoidHom hsurjK hfund
     have hval : eK.hom.hom.toAddMonoidHom (eK.inv.hom gammaK) = gammaK := by
       simp
-    rw [hval] at hmap
-    exact hmap.symm
+    rwa [hval] at hgen
   have hc' : (groupCohomology.H2π B).hom (reciprocityCocycleLayer fm U K hUK)
       = (groupCohomology.map (reciprocityQuotientEquiv U K hUK).toMonoidHom
           (layerQuotientInvariantsIso A (reciprocity_le_toSubgroup U K hUK)).inv 2).hom
@@ -281,20 +285,16 @@ theorem reciprocityLayer_isFundamental (fm : FormationModule A)
   have hgenc' : AddSubgroup.zmultiples
       ((groupCohomology.H2π B).hom (reciprocityCocycleLayer fm U K hUK)) = ⊤ := by
     rw [hc']
-    have hmap := (groupCohomology.map (reciprocityQuotientEquiv U K hUK).toMonoidHom
-      (layerQuotientInvariantsIso A (reciprocity_le_toSubgroup U K hUK)).inv
-      2).hom.toAddMonoidHom.map_zmultiples gammaK
-    rw [hgenGamma, AddSubgroup.map_top_of_surjective _ hsurjE] at hmap
-    exact hmap.symm
+    exact zmultiples_map_eq_top_of_surjective
+      (groupCohomology.map (reciprocityQuotientEquiv U K hUK).toMonoidHom
+        (layerQuotientInvariantsIso A (reciprocity_le_toSubgroup U K hUK)).inv
+        2).hom.toAddMonoidHom hsurjE hgenGamma
   rw [IsFundamentalClass, tateClassOfCocycle]
   have hsurjB : Function.Surjective eB.inv.hom := by
     intro y
     refine ⟨eB.hom.hom y, ?_⟩
     simp
-  have hmap := eB.inv.hom.toAddMonoidHom.map_zmultiples
-    ((groupCohomology.H2π B).hom (reciprocityCocycleLayer fm U K hUK))
-  rw [hgenc', AddSubgroup.map_top_of_surjective _ hsurjB] at hmap
-  exact hmap.symm
+  exact zmultiples_map_eq_top_of_surjective eB.inv.hom.toAddMonoidHom hsurjB hgenc'
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Index/scalar match** (proof: `class-formations-9-1-2-2-3-1`).  The size of

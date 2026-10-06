@@ -6,6 +6,11 @@
    "fix": "`attribute [implicit_reducible] cohH0FixedIsoInvariants` after the def in CFT/ClassFormations/ReciprocityLayerData.lean; rebuild importers; re-run seamcheck",
    "outcome": "seam removed from cohH0FixedIsoInvariants_inv_H0Iso_coe (remaining need: fixedInvariantsEquiv, which has its own api-lemma verdict)",
    "evidence": "seamcheck before/after on the slab modules (.lake/seams.json, two runs): the definition no longer appears in any `needs`; `lake build` of the six slab modules and of the importers ReciprocityLayerProj / FiniteLayerHomTN stays green."
+  },
+  {
+   "fix": "(review round 1) replace the `have hstep := rfl` ladder in cohH0FixedIsoInvariants_inv_H0Iso_coe by `simp only [cohH0FixedIsoInvariants, Iso.trans_inv, …, LinearEquiv.coe_coe]; rw [ModuleCat.hom_inv_apply, fixedInvariantsEquiv_symm_apply_coe_coe]`",
+   "outcome": "the remaining fixedInvariantsEquiv need is discharged by its api lemma; the marker and annotation are deleted",
+   "evidence": "lake build CFT.ClassFormations.ReciprocityDomainBridge green; seamcheck clean on the lemma"
   }
  ],
  "reason": "Transparent wrapper: the iso composite `groupCohomology.H0Iso _ ≪≫ (fixedInvariantsEquiv A U).toModuleIso`.",

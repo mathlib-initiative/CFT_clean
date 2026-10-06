@@ -55,7 +55,6 @@ universe u
 variable {Γ' Γ : Type} [Group Γ'] [Group Γ] [Finite Γ'] [Finite Γ]
   [DecidableEq Γ'] [DecidableEq Γ]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The compatible pair `(kerQuotEquiv π hπ, resFixedTrivIso …)` relabeling
 `Ĥ⁻¹(Γ' ⧸ ker π, (Rep.res π Y)^{ker π})` back to `Ĥ⁻¹(Γ, Y)` — the exact relabel
 appearing in the definition of `tateSurjDeflation`. -/
@@ -64,17 +63,12 @@ noncomputable def negOneKerCompatIso (π : Γ' →* Γ) (hπ : Function.Surjecti
     tateCohomology Y (-1) ≅
       tateCohomology (Rep.quotientToInvariants (Rep.res π Y) π.ker) (-1) :=
   Foundations.tateCohomologyIsoOfCompatiblePair (kerQuotEquiv π hπ)
-    (resFixedTrivIso π (kerQuotEquiv π hπ)
-      (fun x => by
-        simp only [kerQuotEquiv, QuotientGroup.quotientKerEquivOfSurjective,
-          QuotientGroup.quotientKerEquivOfRightInverse, MulEquiv.coe_mk,
-          Equiv.coe_fn_mk, QuotientGroup.kerLift_mk]) Y) (-1)
+    (resFixedTrivIso π (kerQuotEquiv π hπ) (kerQuotEquiv_mk π hπ) Y) (-1)
 
 -- A transparent wrapper (a relabel of `tateCohomologyIsoOfCompatiblePair` at degree `-1`):
 -- tagged so consumers unfold it at `.implicit` (PORT_STANDARD rule 3).
 attribute [implicit_reducible] negOneKerCompatIso
 
-set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex profinite-cohom:deflation (clause (iii), degree -1); eq:finrec-infl-cup
 omit [DecidableEq Γ'] [DecidableEq Γ] in
 /-- **Degree-`(-1)` reconciliation of the honest surjection deflation.**
@@ -90,8 +84,8 @@ theorem tateSurjDeflation_negOne_eq (π : Γ' →* Γ) (hπ : Function.Surjectiv
     tateSurjDeflation π hπ Y (-1) (by norm_num)
       = deflationTateNegOne (Rep.res π Y) π.ker
         ≫ (negOneKerCompatIso π hπ Y).inv := by
-  simp only [tateSurjDeflation, negOneKerCompatIso]
-  rw [deflation_apply_negOne]
+  rw [tateSurjDeflation_eq_deflation_comp_deflCoeffIso_inv, deflation_apply_negOne, deflCoeffIso_eq,
+    negOneKerCompatIso]
 
 -- blueprint.tex profinite-cohom:deflation (clause (iii), degree -1); eq:finrec-infl-cup
 omit [DecidableEq Γ'] [DecidableEq Γ] in
@@ -140,7 +134,7 @@ theorem tateSurjDeflation_negOne_conj (π : Γ' →* Γ) (hπ : Function.Surject
 section
 open CFT.ProfiniteCup
 
-set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 -- blueprint.tex foundations:conj (Prop. 1.18); foundations:tate-cor-res (Prop. 1.20)
 /-- **Compatible-pair Tate iso at degree `-1` on an explicit norm-kernel class.**
 For a group isomorphism `e : H₁ ≃* H₂`, `A : Rep ℤ H₁`, `B : Rep ℤ H₂` and a
@@ -181,7 +175,6 @@ theorem tateCohomologyIsoOfCompatiblePair_negOne_tateNegOneClass
   rw [hA, hclass, ← ModuleCat.comp_apply, ← ModuleCat.comp_apply, hconj]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex profinite-cohom:deflation (clause (iii), degree -1) — deflation on explicit class
 omit [DecidableEq Γ'] [DecidableEq Γ] in
 /-- **Degree-`(-1)` honest surjection deflation on an explicit norm-kernel class.**
@@ -220,9 +213,13 @@ theorem tateSurjDeflation_negOne_tateNegOneClass (π : Γ' →* Γ)
   -- Cancel the injective compatible-pair iso `.hom` and apply the negOne cochain form.
   apply (ModuleCat.mono_iff_injective (negOneKerCompatIso π hπ A).hom).1 inferInstance
   rw [← ModuleCat.comp_apply, Iso.inv_hom_id, ModuleCat.id_apply]
+  -- The coefficient relabel `resFixedTrivIso` is the identity on vectors (its API lemma).
+  have hval : (resFixedTrivIso π (kerQuotEquiv π hπ) (kerQuotEquiv_mk π hπ) A).hom.hom
+      (normEndo (Rep.res π A) π.ker α) = normToInvariants (Rep.res π A) π.ker α :=
+    Subtype.ext (by rw [resFixedTrivIso_hom_hom_apply, normToInvariants_coe])
   rw [negOneKerCompatIso,
-    tateCohomologyIsoOfCompatiblePair_negOne_tateNegOneClass (hb' := ha')]
-  congr 1
+    tateCohomologyIsoOfCompatiblePair_negOne_tateNegOneClass (hb' := by rw [hval]; exact ha')]
+  simp only [hval]
 
 end
 

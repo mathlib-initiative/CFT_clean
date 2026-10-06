@@ -6,6 +6,11 @@
    "fix": "`attribute [implicit_reducible] negOneKerCompatIso` after the def in CFT/ClassFormations/DeflationCupProjectionNegOne.lean; re-run seamcheck",
    "outcome": "removed from the load-bearing set of tateSurjDeflation_negOne_eq (remaining: tateSurjDeflation, kerQuotEquiv, both with api-lemma verdicts; declared)",
    "evidence": "seamcheck before/after on the slab modules (.lake/seams.json, two runs): the definition no longer appears in any `needs`; `lake build` of the six slab modules and of the importers ReciprocityLayerProj / FiniteLayerHomTN stays green."
+  },
+  {
+   "fix": "(review round 1) the body's inline `fun x => by simp only [kerQuotEquiv, …]` proof (elaborated with the unfolded type `∀ x, π x = π x`) replaced by the API lemma `kerQuotEquiv_mk π hπ` — the same argument `deflCoeffIso` uses — and its `respectTransparency.types false` dropped; tateSurjDeflation_negOne_eq then proved by `rw [tateSurjDeflation_eq_deflation_comp_deflCoeffIso_inv, deflation_apply_negOne, deflCoeffIso_eq, negOneKerCompatIso]`",
+   "outcome": "tateSurjDeflation_negOne_eq passes seamcheck with no marker (with the old inline proof it was a HIDDEN seam on kerQuotEquiv: `ARG negOneKerCompatIso._proof_3 π : ∀ x, π x = π x ≠ ∀ x, kerQuotEquiv π hπ ↑x = π x`); tateSurjDeflation_negOne_tateNegOneClass loses its kerQuotEquiv need and, with `resFixedTrivIso_hom_hom_apply`, its marker",
+   "evidence": "seamcheck CFT.ClassFormations.DeflationCupProjectionNegOne (.lake/rev-seams.json): neither theorem in `fails`; lake build of the four touched modules green"
   }
  ],
  "reason": "Transparent wrapper: a relabel of `Foundations.tateCohomologyIsoOfCompatiblePair (kerQuotEquiv π hπ) (resFixedTrivIso …) (-1)`.",

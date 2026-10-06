@@ -293,7 +293,6 @@ section
 -- `port-source` pinned `attribute [local instance 100000] Rep.hV2` here; deleted in the port: dead
 -- since `Rep.hV2` carries priority 1100 in Mathlib (`TechDebt.md` §C17).
 
-set_option backward.isDefEq.respectTransparency false in
 open CFT.Cup in
 -- blueprint.tex profinite-cohom:deflation-chain (i ≤ -2, surjection framework) — relabel step
 /-- **Relabel step of the surjection-framework fibre-sum deflation.**  Given the
@@ -342,14 +341,8 @@ theorem tateSurjDeflation_tateNegClass_fiberwise_relabel (π : Γ' →* Γ)
       m xbar₀ hxbar₀
   refine ⟨xbar, hxbar, ?_, ?_⟩
   · -- Class equality: unfold `tateSurjDeflation`, then chain the two legs.
-    have hunfold : (tateSurjDeflation π hπ A (Int.negSucc m) hq).hom
-          (CFT.Cup.tateNegClass (Rep.res π A) m x hx)
-        = (Foundations.tateCohomologyIsoOfCompatiblePair (kerQuotEquiv π hπ)
-              (resFixedTrivIso π (kerQuotEquiv π hπ) (kerQuotEquiv_mk π hπ) A)
-              (Int.negSucc m)).inv.hom
-            ((ProfiniteCohomology.deflation (Rep.res π A) π.ker (Int.negSucc m) hq).hom
-              (CFT.Cup.tateNegClass (Rep.res π A) m x hx)) := rfl
-    rw [hunfold, hdefl₀, hrelabel]
+    rw [tateSurjDeflation_eq_deflation_comp_deflCoeffIso_inv, deflCoeffIso_eq,
+      ModuleCat.comp_apply, hdefl₀, hrelabel]
   · -- Fibre-sum characterisation: relabel the `mk' ker π`-fibres to the `π`-fibres.
     intro tbar
     rw [hxbarval tbar,

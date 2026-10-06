@@ -77,7 +77,6 @@ variable {Γ' Γ : Type} [Group Γ'] [Group Γ] [Finite Γ'] [Finite Γ]
 
 /-! ## Hom-side inflation (deliverable 1) -/
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Honest Tate-level inflation across a surjection** `π : Γ' ↠ Γ`
 (`foundations:inf-res`, Prop. 1.29).  For `i ≥ 2` and a `Γ`-module `M`, the
 change-of-group map `Ĥⁱ(Γ, M) ⟶ Ĥⁱ(Γ', Rep.res π M)` is the ordinary
@@ -158,7 +157,6 @@ lemma resIhomIso_hom_hom_apply {k : Type} [CommRing k] {H H' : Type} [Group H] [
     (g : (Rep.res π ((Rep.ihom A).obj B)).V) :
     (resIhomIso π A B).hom.hom g = g := rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Trivial-kernel coefficient descent** (iso (a) of the hand-off).  For a group
 hom `π : H' →* H` and any group isomorphism `e : (H' ⧸ ker π) ≃* H` compatible
 with `π` on the quotient (`he : e [x] = π x`), the `ker π`-fixed points of the
@@ -331,6 +329,8 @@ lemma nakayamaTateDualIso_toAddEquiv_apply {G : Type} [Group G] [Finite G]
   simp only [Iso.trans_hom, asIso_hom, CategoryTheory.Functor.mapIso_hom,
     LinearEquiv.toModuleIso_hom, ModuleCat.hom_comp, LinearMap.comp_apply,
     ModuleCat.hom_ofHom]
+  -- `erw` (here and below): `rw` finds no instance of the lemma's LHS, the goal's coercions
+  -- sit at the `ihom`-object carrier (`default`-defeq only; checked 2026-10, task l48-2).
   erw [codEquiv_apply]
   refine congrArg qModAddCircleEquiv ?_
   rw [ModuleCat.ihom_map_apply]
@@ -580,7 +580,6 @@ lemma map_id_eq_map_resFixedTriv_comp_inf (π : Γ' →* Γ) (hπ : Function.Sur
     Representation.IntertwiningMap.coe_toLinearMap, Function.comp_apply]
   exact (resFixedTrivIso_hom_hom_apply π (kerQuotEquiv π hπ) (kerQuotEquiv_mk π hπ) M a).symm
 
-set_option backward.isDefEq.respectTransparency false in
 omit [DecidableEq Γ'] [DecidableEq Γ] in
 /-- **Inflation factorization** (bridge (2), Tate level).  The honest Tate
 quotient inflation `tateSurjInflation π M i` factors, through the compatible-pair

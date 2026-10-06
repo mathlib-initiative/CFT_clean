@@ -241,7 +241,6 @@ noncomputable def homLayerReducedInflationOrdinary (A C : Rep ℤ G)
   groupCohomology.map (homReducedQuot U K WU WK hUK hWUK)
     (homReducedCoeffMap A C U K WU WK hUK hWUK hfixU) n
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Reduced-target inflation transition at Tate level** in `ℤ`-degree `i ≥ 2`:
 `Ĥⁱ(Γ_U/N_U, Hom(A^{W_U},C^{W_U})^{N_U}) ⟶ Ĥⁱ(Γ_K/N_K, Hom(A^{W_K},C^{W_K})^{N_K})`.
 
@@ -294,7 +293,6 @@ noncomputable def homLayerReducedInflation (A C : Rep ℤ G)
     eqToHom (show tateCohomology CK (i.toNat : ℤ)
           = (_root_.tateCohomologyFunctor i).obj CK by rw [hdeg])
 
-set_option backward.isDefEq.respectTransparency false in
 omit [TotallyDisconnectedSpace G] in
 /-- **Positive-degree compatibility** of the reduced-target inflation transition
 with ordinary group-cohomology change-of-group inflation.  The Tate transition

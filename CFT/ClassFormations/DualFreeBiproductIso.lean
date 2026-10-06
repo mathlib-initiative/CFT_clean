@@ -128,10 +128,6 @@ theorem exists_open_le_stabSubgroup (A : Rep ℤ G) (hA : IsDiscrete A) (t : Fin
         · exact fun g hg => hVle x hxs (Subgroup.mem_inf.mp hg).2
 
 -- blueprint.tex cf:tate-les-lc-surj (finite-layer / continuous-H¹ engine on `Hom(F,C)`)
--- The `AddCommGroup.toIntModule` vs `F.hV2` ℤ-module diamond makes the
--- `LinearMap.ext_on` instance-defeq check fail at default transparency; relax it as
--- `homFixedRepIso` (`FiniteLayerHomTN`) does.
-set_option backward.isDefEq.respectTransparency false in
 /-- **`Hom(F,C)` is discrete.**  For `F`, `C` discrete `G`-modules with `F` finite
 over `ℤ`, the internal hom `(Rep.ihom F).obj C = Hom_ℤ(F,C)` (carrying the
 conjugation action) is discrete: a homomorphism `x` is fixed by `g` once `g` fixes
@@ -169,7 +165,7 @@ theorem isDiscrete_ihom (hF : IsDiscrete F) (hC : IsDiscrete C) [Module.Finite �
   · intro g hg
     obtain ⟨hg₁, hg₂⟩ := Subgroup.mem_inf.mp hg
     -- goal: ((Rep.ihom F).obj C).ρ g x = x
-    change ((Rep.ihom F).obj C).ρ g x = x
+    rw [mem_stabSubgroup]
     -- `erw`: `Rep.ihom_obj_ρ_apply` states its LHS with the coercion at
     -- `Representation k G (A →ₗ[k] B)`, the goal's `.ρ g` coerces at the `Rep` carrier
     -- (`rw` reports "did not find an occurrence"); `simp only` misses the same way.

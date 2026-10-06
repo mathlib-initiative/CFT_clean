@@ -8881,6 +8881,52 @@
   "task": "port-debt-foundations-shapiroglue-1",
   "date": "2026-10-03"
  },
+ "CFT.Foundations.ShapiroStdChangeOfGroup::erw::stdChangeOfGroupChainMap_lifts_id": {
+  "cause": "upstream",
+  "needs": [
+   "MonoidAlgebra.coeffLinearEquiv",
+   "MonoidAlgebra.coeffAddEquiv",
+   "MonoidAlgebra.coeffEquiv"
+  ],
+  "note": "Kept `erw [Finsupp.linearCombination_single]` (task port-debt-foundations-shapirostdchangeofgroup-1); measured: plain `rw` fails 'Did not find an occurrence of the pattern (linearCombination ?R ?v) (single ?a ?c)' because Mathlib's `Rep.standardComplex.ε` is `ofHom` of `linearCombination ∘ₗ ↑(MonoidAlgebra.coeffLinearEquiv k)` typed at `of (ofMulAction …)`, applied to a `MonoidAlgebra.single` element of `(standardComplex k G).X 0`. Identical to the second erw of sibling `CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::barResolution_augmentation_single`. Upstream: a Mathlib `Rep.standardComplex.ε_single` lemma; roadmap L (#32840).",
+  "task": "port-debt-foundations-shapirostdchangeofgroup-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.ShapiroStdChangeOfGroup::maxRecDepth=1024::stdChangeOfGroupChainMap_lifts_id": {
+  "cause": "elab-depth",
+  "needs": [],
+  "note": "Lowered from port-source's `maxRecDepth 4000` (task port-debt-foundations-shapirostdchangeofgroup-1): the single `change` that restates the goal after `Rep.free_ext` (bar generator through `(isoStandardComplex k ↥H).hom.f 0`, `(barCmp H).f 0`, `(isoStandardComplex k G).inv.f 0` and `(shRes H).π.f 0` read as `(barResolution k G).π.f 0`) is checked by a deep default-transparency defeq. Measured: default (512), 600 and 800 give 'maximum recursion depth has been reached' at that `change`; 1024 compiles. The row's load-bearing set is Mathlib-only (see `CFT.Foundations.ShapiroStdChangeOfGroup::upstream::stdChangeOfGroupChainMap_lifts_id`).",
+  "task": "port-debt-foundations-shapirostdchangeofgroup-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.ShapiroStdChangeOfGroup::upstream::barResolution_augmentation_isoInv": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.standardComplex.εToSingle₀",
+   "Rep.standardComplex",
+   "HomologicalComplex.single",
+   "Action.ofMulAction",
+   "Representation.ofMulAction",
+   "classifyingSpaceUniversalCover"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-foundations-shapirostdchangeofgroup-1): the `respectTransparency false` flag and the `erw [hcancel]` fell. `hcancel` is restated at the `.hom` spelling (proof: `← IntertwiningMap.comp_apply, ← Rep.hom_comp, ← comp_f, Iso.inv_hom_id`), and the proof closes with `exact (congrArg ((εToSingle₀ k G).f 0).hom hcancel).trans (by rw [hε]; rfl)`; no `change`/`show`. The row still fails the `.implicit` re-check on Mathlib-only constants (seamcheck `needs`, minimised: `εToSingle₀`, `standardComplex`, `HomologicalComplex.single`, `Action.ofMulAction`/`Representation.ofMulAction`/`classifyingSpaceUniversalCover`, …): Mathlib gives `Rep.barResolution` no `π` lemma (`π := isoStandardComplex.hom ≫ εToSingle₀`), and the closing `exact` reads `(εToSingle₀ k G).f 0` on `(standardComplex k G).X 0 = ofMulAction …` into `(single₀ …).X 0 = trivial k G k` only by unfolding these plain defs. Measured flag-off with the old `rw [show π.f 0 = … from rfl, Rep.hom_comp]` route: 'Did not find an occurrence of the pattern Hom.hom (?f ≫ ?g)' (target not type-correct under implicit). Same seam as `CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::barResolution_augmentation_single`. Upstream: `Rep.barResolution_π_f_zero` lemma; roadmap L (#32840).",
+  "task": "port-debt-foundations-shapirostdchangeofgroup-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.ShapiroStdChangeOfGroup::upstream::stdChangeOfGroupChainMap_lifts_id": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.Functor.mapProjectiveResolution",
+   "Rep.barResolution",
+   "HomologicalComplex.single",
+   "HomologicalComplex.singleMapHomologicalComplex",
+   "Rep.barComplex.isoStandardComplex",
+   "MonoidAlgebra.coeffLinearEquiv"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-foundations-shapirostdchangeofgroup-1): the `respectTransparency false` flag fell. The proof's one pre-existing `change` moved up to right after `Rep.free_ext` (change count unchanged, 1) and now states the whole composite on the generator; factors 1–2 are combined in a local `hf12` (`(congrArg _ hf1).trans (barCmp_f_zero_single ..)`), then `rw [barResolution_augmentation_isoInv, barResolution_augmentation_single, hf12]`. `needs_ours = []` thanks to the `stdChangeOfGroupChainMap` tag (verdict tagged; without it needs_ours = [stdChangeOfGroupChainMap]). The row still fails the `.implicit` re-check on Mathlib-only constants: `(shRes H).π.f 0` reaches `(barResolution k G).π.f 0` through `Functor.mapProjectiveResolution`/`singleMapHomologicalComplex`, and the `Rep.free_ext` source `free k ↥H _` vs `(barResolution k ↥H).complex.X 0` crosses `Rep.barResolution` (flag-off `rw [Rep.comp_apply]` fails 'Application type mismatch'). Same as `CFT.Foundations.ShapiroGlue::upstream::barChangeOfGroupChainMap_lifts_id`; roadmap L (#32840).",
+  "task": "port-debt-foundations-shapirostdchangeofgroup-1",
+  "date": "2026-10-04"
+ },
  "CFT.Cup.CochainDescent::backward.isDefEq.respectTransparency.types=false::homologyπ_cyclesCup_boundary_left": {
   "cause": "upstream",
   "needs": [

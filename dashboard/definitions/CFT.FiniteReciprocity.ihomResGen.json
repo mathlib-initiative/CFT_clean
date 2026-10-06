@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.FiniteReciprocity.ihomResGen",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/FiniteReciprocity/NakayamaPairingGroupIso.lean",
+   "outcome": "ihomResGen_inv_eq: needs_ours [ihomResGen] -> []; residual Mathlib-only (Representation.IntertwiningMap.comp, CategoryTheory.ihom)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.FiniteReciprocity.NakayamaPairingGroupIso before/after the tag; module green"
+  }
+ ],
+ "reason": "Transparent wrapper: the body is the iso composite `(Rep.ihom A₁).mapIso φC ≪≫ (ihomPreIso φB _).symm ≪≫ (resIhomIso _ A₂ C₂).symm`; no data beyond known isos.",
+ "task": "port-finitereciprocity-l57-1",
+ "date": "2026-10-07"
+}

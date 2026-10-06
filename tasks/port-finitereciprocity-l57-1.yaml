@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-finitereciprocity-l57-1
 title: "Port 1 FiniteReciprocity module(s), import level 57, slab 18: NakayamaPairingGroupIso"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l48-2, port-classformations-l56-1, port-finitereciprocity-l48-1]
 summary: "Port 1 module(s) of CFT.FiniteReciprocity from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,25 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  Session 2026-10-07 (worktree_000540): ported CFT/FiniteReciprocity/NakayamaPairingGroupIso.lean; full build green, GATE PASS.
+  - Retired names: none hit. File-level `attribute [local instance] Fintype.ofFinite` deleted outright (dead: module green
+    without it, no named replacement needed). Unused `[Finite]`/`[DecidableEq]` section binders `omit`ted per lemma.
+  - Tagged `@[implicit_reducible]`: `CFT.FiniteReciprocity.ihomResGen` (iso composite) and
+    `CFT.ClassFormations.ihomPreIso` (in CofinalLayerHomTNNonposRecon; Iso of the two `MonoidalClosed.pre` app maps);
+    verdict files under dashboard/definitions/.
+  - `evalPairing_gen_compatiblePair_groupIso` keeps the source's `respectTransparency.types false` marker (load-bearing);
+    annotated (cause construction, needs [CFT.Cup.cupCoeff], citing cupCoeff's api-lemma verdict). Proof repointed to
+    `cupCoeff_hom_tmul` and `resIhomIso_hom_hom_apply` (dropped the `erw [TensorProduct.map_tmul]` and the
+    `have hr := rfl; rw [hr]` ladder). Four `erw` kept, reasons in the in-proof comment.
+  - Remaining hidden seams are Mathlib-only (CategoryTheory.ihom, IntertwiningMap.comp): nothing to do.
+  Lessons:
+  - Next time a goal leaves `(cupCoeff …).hom.toLinearMap (a ⊗ₜ b)` after `simp only [Rep.hom_comp_toLinearMap]`, use
+    `rw [cupCoeff_hom_tmul]`, not a simp argument: simp reported it unused and a later `erw` silently unfolded
+    `cupCoeff` instead (hidden ours seam).
+  - Watch for API lemmas stated through `show T from x` (`ihomPreIso_hom_hom_apply`, `ihom_mapIso_hom_hom_apply`):
+    `show … from` elaborates to a `have`, so `rw` can never match them and every consumer needs `erw`; restating
+    them with a plain type ascription would let consumers `rw`.
+  - Next time seamcheck reports a declared row as not captured, re-measure just that theorem with
+    `seamprobe.probe(module, [decl])` from Python (the CLI truncates rows to 400 chars) to see `needs_ours` after a tag.
+

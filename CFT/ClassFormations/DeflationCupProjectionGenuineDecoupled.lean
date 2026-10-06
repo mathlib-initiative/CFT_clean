@@ -149,6 +149,9 @@ Mirrors `DeflCupGenuineAt` slot-for-slot (the coupled instance being
 `chiD := ψ`, `phibar := evalPairing A C`, `φ' := evalPairing (res π A) D`; see
 `deflCupGenuineAt'_coupled`), but the two slots are now **independent** so each
 admits an independent dimension shift. -/
+-- `@[implicit_reducible]`: a transparent predicate wrapper (a `def` whose body is the
+-- ∀-statement); consumers apply hypotheses of it (precedent: `DeflCupAt`).
+@[implicit_reducible]
 def DeflCupGenuineAt' (π : Γ' →* Γ) (hπ : Function.Surjective π)
     [Finite (Γ' ⧸ π.ker)]
     (p q : ℤ) (hp : p ≤ 0) (hq : 2 ≤ q) (hpq : 2 ≤ p + q) : Prop :=
@@ -185,6 +188,7 @@ def DeflCupGenuineAt' (π : Γ' →* Γ) (hπ : Function.Surjective π)
 
 -- blueprint.tex tn:nakayama-tate (dual form) — genuine fixed-layer evaluation pairing
 omit [Finite Γ'] [Finite Γ] [DecidableEq Γ'] [DecidableEq Γ] in
+set_option backward.isDefEq.respectTransparency false in
 /-- **Genuine fixed-layer evaluation pairing reconciliation.**  For a surjection
 `π : Γ' ↠ Γ`, `A : Rep ℤ Γ`, `D : Rep ℤ Γ'`, the finite-layer coefficient leg
 `tensorCoeff ≫ fixedRepMap (evalPairing (res π A) D)` on the `π.ker`-fixed layer —
@@ -236,7 +240,6 @@ theorem deflCupGenuineAt'_coupled (π : Γ' →* Γ) (hπ : Function.Surjective 
     (H : DeflCupGenuineAt' π hπ p q hp hq hpq) :
     DeflCupGenuineAt π hπ p q hp hq hpq := by
   classical
-  unfold DeflCupGenuineAt' at H
   intro A _ _ C D ψ x y
   -- The pairing-compatibility hypothesis at the coupled evaluation instance.
   have hcompat :

@@ -268,6 +268,16 @@ noncomputable def dualityCoinvMap (A : Rep k G) (n : ℕ) :
     refine Finset.sum_congr rfl fun y _ => ?_
     rw [Rep.smul_hom, Representation.IntertwiningMap.smul_apply, map_smul, LinearMap.smul_apply]
 
+omit [DecidableEq G] in
+/-- The defining formula of `dualityCoinvMap`: the duality sum over the section
+representatives `Fin.partialProd y`.  Consumers rewrite with this instead of unfolding the
+definition. -/
+lemma dualityCoinvMap_apply (A : Rep k G) (n : ℕ) (f : diagonal k G (n + 1) ⟶ A) :
+    dualityCoinvMap A n f = ∑ y : Fin n → G,
+      coinvariantsTensorMk A (diagonal k G (n + 1))
+        (f.hom (MonoidAlgebra.single (Fin.partialProd y) (1 : k)))
+        (MonoidAlgebra.single (Fin.partialProd y) (1 : k)) := rfl
+
 /-- **`k`-linear reduce map into the inhomogeneous chains model.**  Sends an
 equivariant value function `x` (the value-function description of a negative-degree
 `-(n+1)` complete-resolution cochain, i.e. an element of `Hom_G(X_{-(n+1)}, A)`) to
@@ -319,7 +329,7 @@ lemma dualityCoinvMap_ofMulActionValueEquiv_symm (A : Rep k G) (n : ℕ)
           coinvariantsTensorMk A (diagonal k G (n + 1))
             ((x : (Fin (n + 1) → G) → A) (Fin.partialProd y))
             (MonoidAlgebra.single (Fin.partialProd y) (1 : k)) := by
-  simp only [dualityCoinvMap, LinearMap.coe_mk, AddHom.coe_mk]
+  rw [dualityCoinvMap_apply]
   refine Finset.sum_congr rfl fun y _ => ?_
   rw [Rep.ofMulActionValueEquiv_symm_hom_single]
 

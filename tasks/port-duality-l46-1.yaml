@@ -80,4 +80,4 @@ notes: |
     try deleting it once (one targeted build), then annotate under the key `…::backward.isDefEq.respectTransparency.types=false::<decl>`.
   - Watch for: the haveI/letI fix (TechDebt.md Part I table, haveILetI row) unmasks unusedSectionVars in waves of 2;
     on a file whose topology theorems never use the group structure, omit all three binders on every sibling at once.
-
+  harvested: port-slab-17-finalize

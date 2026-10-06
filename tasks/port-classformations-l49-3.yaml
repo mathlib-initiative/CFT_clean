@@ -87,3 +87,4 @@ notes: |
     all 5 here built without it (3 of 4 in HomLayerCoeffReductionInfNat dropped, the fourth kept only as the
     declaration of a construction seam; 1 of 1 in TateLESConnectingUnbounded dropped).
   - Watch for prose `erw` in comments: seamcheck's `weak_markers` reports it from comment text.
+  harvested: port-slab-17-finalize

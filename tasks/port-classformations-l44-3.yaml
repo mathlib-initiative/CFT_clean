@@ -82,4 +82,4 @@ notes: |
     differs only by `homologyFunctor.obj ≡ homology`: `exact addDesc_ι … _ x` closes it and seamcheck classifies the step as convention.
   - Next time, a Prop-valued def's `_iff` verdict (TateNakayama.IsClassModule/IsFundamentalClass) also covers `rw [Def]` and
     `hC ⊤` application sites in consumers: grep dashboard/definitions/ first and repoint, it costs one edit.
-
+  harvested: port-slab-17-finalize

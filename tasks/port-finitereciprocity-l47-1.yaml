@@ -121,4 +121,4 @@ notes: |
     `groupCohomology.cocycles₁_ext` instead.
   - Next time, delete every `respectTransparency.types false in` first and rebuild once: errors name the 4 that are
     load-bearing (11 of 15 were dead), cheaper than testing them one at a time.
-
+  harvested: port-slab-17-finalize

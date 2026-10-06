@@ -89,3 +89,4 @@ notes: |
   - Seamcheck on a 2400-line module takes ~17 min: launch it `setsid nohup` with the gate's own flags (`--cache auto --upstream min
     --hb-recheck-units 40000000 --uncaptured-ours-check-units 1000000`) so the gate run is a cache hit, and do not rebuild the module
     while it runs.
+  harvested: port-slab-17-finalize

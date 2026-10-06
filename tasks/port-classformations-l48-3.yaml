@@ -95,3 +95,4 @@ notes: |
     Noetherian/torsion-free block (a third copy lives as a private lemma in HomStationaryLeg).
   - Next time you insert a regex rename for a retired name, anchor it on both sides: `CFT.Foundations.tateCohomologyFunctor`
     without `(?![\w'])` also rewrote `CFT.Foundations.tateCohomologyFunctor_map_comp_isoGroupCohomology` (Unknown identifier).
+  harvested: port-slab-17-finalize

@@ -134,3 +134,4 @@ notes: |
     the §C18-forbidden terminal-default `exact`, not a reduction.
   - Watch for Mathlib carrying the same flag on its own analogue (`linearYonedaObjResProjectiveResolutionIso`): that is
     ready-made evidence a site is `upstream`, found by `grep -rn linearYonedaObj .lake/packages/mathlib/Mathlib`.
+  harvested: port-slab-17-finalize

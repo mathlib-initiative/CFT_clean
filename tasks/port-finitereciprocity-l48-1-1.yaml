@@ -70,4 +70,4 @@ notes: |
     variant vs ~25 min for a module seamcheck whose ours-blocked check hits HB-TIMEOUT.
   - watch for: a module seamcheck with an undeclared heavy row exceeds the bash 600 s cap (the ours-blocked check
     alone took 1115 s here); run it under nohup and poll.
-
+  harvested: port-slab-17-finalize

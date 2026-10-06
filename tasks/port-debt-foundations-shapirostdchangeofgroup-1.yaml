@@ -153,3 +153,4 @@ notes: |
   - Next time a flag falls because the whole proof became a bare `rfl`/`exact` term, treat seamcheck OK as no signal
     (top-level value vs declared type is unchecked, TechDebt.md l.2940): run `with_implicit` on that term; if it fails,
     the flag was relocated, so restore the proof (or report RELOCATED with a `::upstream::` row), never REDUCED.
+  harvested: port-slab-17-finalize

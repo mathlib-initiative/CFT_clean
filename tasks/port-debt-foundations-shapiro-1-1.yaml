@@ -89,3 +89,4 @@ notes: |
     `have hR : ∀ y, Subtype.val (p := (· ∈ B.ρ.invariants)) ((F.map f).hom y) = f.hom y.1 := fun _ => rfl`.
   - Measured: changing CFT/Foundations/Corestriction.lean costs a ~6 min full `lake build` (4819 jobs); do the
     sigdiff dry run (`python3 scripts/port_gate_check.py sigdiff <base> <files>`) before rebuilding.
+  harvested: port-slab-17-finalize

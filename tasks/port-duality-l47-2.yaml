@@ -88,3 +88,4 @@ notes: |
   - Watch for an uncaptured seamcheck row whose raw `needs` names `CFT.*` constants: run seamcheck with
     `--uncaptured-ours-check-units 1000000` (the gate's setting) before declaring anything — here it came back OK, so
     no marker was needed.
+  harvested: port-slab-17-finalize

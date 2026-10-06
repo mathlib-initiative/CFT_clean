@@ -1,0 +1,45 @@
+schema_version: '1'
+id: port-slab-17-followup-1
+title: 'Remove the inherited hidden ours seam on corArgs / corRep in CFT.Foundations.Corestriction (corCochain_one_apply)'
+status: open
+priority: default
+depends_on: []
+summary: The slab-17 finalize measured the PR window's debt-touched modules and found, in CFT/Foundations/Corestriction.lean, an
+  undeclared uncaptured row whose in-run ours-blocked check FAILED (corCochain_one_apply, needs_ours [corRep, corArgs]). It is
+  inherited (text unchanged since the merge base), so the gate does not charge it, but it is a real hidden `ours` seam. Give
+  `corArgs` the equation/API lemma the proof needs, repoint the proof, write the verdict file(s).
+description: |
+  Found by `port-slab-17-finalize` (tasks/sources/slab-17-report.md §5). Non-blocking (precedent: port-slab-16-followup-1,
+  TechDebt §F43). Module: CFT/Foundations/Corestriction.lean (debt-touched in the slab-17 window by
+  port-debt-foundations-shapiro-1-1, which moved `corNorm_apply_coe` into it).
+
+  Row (`seamcheck.py --upstream superset-ours --hb-recheck-units 40000000 --uncaptured-ours-check-units 1000000`,
+  finalize run 2026-10-06, `.lake/pr-extra-seams.json`):
+    - `CFT.Foundations.corCochain_one_apply` (line ~489): undeclared, `captured: false`, `needs_ours [corRep, corArgs]`,
+      `blockours: FAIL` — the ours-blocked `.default` check fails at
+      `ARG fun h => Eq.refl (CFT.Foundations.corArgs H 1 q σ ((fun i => i) ⟨0, …⟩)) : this ≍ ⋯ → corArgs H 1 q σ … = …`.
+      Cause: the proof ends `funext i; fin_cases i; rfl` — the closing `rfl` unfolds `corArgs`'s `| (_ + 1), q, σ => Fin.cons …`
+      branch at default transparency, and `fin_cases` on `Fin 1` leaves a `HEq`/ctorIdx residue in the term.
+  Superset rows of the same module that also name Corestriction definitions (captured, unminimised in superset-ours mode, all
+  inherited; decide them with `--upstream min` first, they may be over-reported): `corRep_spec`, `corRep_one` (`corRep`),
+  `corCochainMap_eq_corCochainMap'`, `corResComp_eq_corCochainMap'`, `cor_zero`.
+  No verdict file exists for `CFT.Foundations.corArgs` or `CFT.Foundations.corRep`.
+
+  How to do it (PORT_STANDARD §3 rule 3, ≤ 25 tool calls per definition):
+  1. `corArgs` is defined by pattern matching on `n` (Corestriction.lean ~l.137), so it is not a wrapper (no tag). Use its
+     equation lemma: replace `funext i; fin_cases i; rfl` by `funext i; rw [Subsingleton.elim i 0, corArgs]` and close with
+     `Fin.cons_zero` (or add a `corArgs_succ_zero` API lemma `corArgs H (n+1) q σ 0 = ⟨corRep H q * σ 0 * …, _⟩ := rfl`
+     next to the definition and `rw` with it). TechDebt §20 "A `match`-defined def of ours is not a seam until its branch
+     lemmas are tried"; port-slab-16-followup-1's lesson on `fin_cases` on `Fin 1` (`simp [Subsingleton.elim i 0]`).
+  2. `corRep` is an `if … then 1 else q.out` (a choice): not a wrapper. If it stays in the row's minimised `needs_ours`, its
+     characterisation lemma is `corRep_spec`; consumers should use it instead of unfolding.
+  3. Rebuild (`lake build CFT.Foundations.Corestriction`, then a full `lake build`: the module is imported widely, ~6 min,
+     TechDebt §P17 / port-debt-foundations-shapiro-1-1), re-run
+     `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --upstream min --uncaptured-ours-check-units 1000000 --out .lake/seams.json CFT.Foundations.Corestriction`
+     under nohup, and check the row is OK or no longer names `ours`.
+  4. Write `dashboard/definitions/CFT.Foundations.corArgs.json` (and `…corRep.json` if load-bearing) — `api-lemma` if the
+     repoint works, else `difficult` with the pasted error. No statement change (`PORT_GATE_BASE=port/cft python3
+     scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/Corestriction.lean` must print `rule 5 OK`).
+  End the notes with a `Lessons:` block.
+notes: |
+  Filed 2026-10-06 by port-slab-17-finalize (worktree_000498).

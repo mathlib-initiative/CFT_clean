@@ -93,4 +93,4 @@ notes: |
     re-inserts above the docstring did all 4 sites in one pass.
   - Watch for `letI`→`let` linter fixes applied by search-and-replace: the first `letI` after a theorem name is
     usually in its *statement*, not its proof — editing it is a statement change; anchor on `:= by`.
-
+  harvested: port-slab-17-finalize

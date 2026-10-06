@@ -91,3 +91,4 @@ notes: |
   - Next time, the coercion of a `•` on an `invSub`/submodule element of a `Rep ℤ` is `AddSubgroupClass.coe_zsmul`, not
     `Submodule.coe_smul` (the latter misses: the action elaborates as `zsmul`).
   - Never `pkill -f '<pattern>'` from the bash tool with the pattern on the same command line: it kills the tool's own shell.
+  harvested: port-slab-17-finalize

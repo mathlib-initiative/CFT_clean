@@ -146,3 +146,4 @@ notes: |
     eq-lemmas (cost here: 2 module builds, ~7 s each, `lake build CFT.Foundations.TateConnectingReprNegTwo`).
   - Next time, test erw removability flag-off *first* by deleting the enclosing declaration's flag: if the proof breaks
     before the erw line, the erw is coupled to the flag and goes straight to an `erw::` upstream annotation.
+  harvested: port-slab-17-finalize

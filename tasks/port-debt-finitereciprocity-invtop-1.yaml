@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-finitereciprocity-invtop-1
 title: 'Debt reduction: CFT.FiniteReciprocity.invTop / tnZeroDual — invTop_apply API lemma, re-probe three declared rows'
 status: open
-priority: default
+priority: high
 depends_on: []
 summary: 'Spend the per-definition attempt on `CFT.FiniteReciprocity.invTop` and `CFT.FiniteReciprocity.tnZeroDual` (both
   in CFT/FiniteReciprocity/NakayamaMap.lean), which block three declared `ours` rows of the level-49 FiniteReciprocity
@@ -63,3 +63,14 @@ description: |
 notes: |
   Filed by port-finitereciprocity-l49-1 round 3 (2026-10-06) after the reviewer found the three annotations above
   pointing at the completed task port-finitereciprocity-l48-1-1. Ownership of the invTop/tnZeroDual attempt moved here.
+
+  2026-10-06 (port-slab-17-finalize, worktree_000498): this task now BLOCKS port-slab-17-finalize (added to its
+  depends_on; priority raised default -> high for that reason). The slab-level ledger check over the 100 slab-17 modules
+  (`.lake/slab-17-seams.json`, gate flags, --cache none) found `zmodToQModZ_invTop_eq` CAPTURED and declared with
+  needs_ours [CFT.FiniteReciprocity.invTop] and no verdict file; the gate passes it only through the annotation's inline
+  `tried` fallback. A fourth declared row also names these definitions and should be re-checked with the other three:
+  `CFT.ClassFormations.FiniteNakayamaTatePontryaginNat::nakayamaTateDualIso_toAddEquiv_apply` (NOT CAPTURED; unminimised
+  ours superset includes invTop, qzInclZ, CFT.Foundations.qModAddCircleEquiv, CFT.FiniteReciprocity.qArrowCharacterModuleEquiv,
+  none with a verdict). Done when invTop.json (and tnZeroDual.json) exist with a complete verdict, and every ours name in
+  the four rows' minimised `needs_ours` has one (an uncaptured row's superset members need one only if a probe shows them
+  load-bearing: cite the probe in the annotation).

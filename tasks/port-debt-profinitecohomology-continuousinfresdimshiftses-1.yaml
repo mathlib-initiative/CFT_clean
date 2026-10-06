@@ -135,3 +135,4 @@ notes: |
   - `rw [← groupCohomology.map_comp …]` on a goal that mixes spellings fails without the flag ("target expression is
     not type-correct under the implicit transparency level"); `refine Eq.trans ?_ (map_comp …)` does the same step
     without needing the goal to be implicit-type-correct.
+  harvested: port-slab-17-finalize

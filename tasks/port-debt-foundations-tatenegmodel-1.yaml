@@ -184,3 +184,4 @@ notes: |
     delete the rewrite and let `exact` unify — the reviewer rejects that as an absorber; name the crossing with a
     term-mode lemma at the abbrev's spelling (`moduleCatToCycles_coe := LinearMap.codRestrict_apply _ _ x`) and check
     the constant left the row's `needs` in .lake/port-seams.json.
+  harvested: port-slab-17-finalize

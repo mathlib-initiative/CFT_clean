@@ -77,4 +77,4 @@ notes: |
     is a named declaration.
   - Watch for `maxHeartbeats` markers inherited from port-source: here it was not needed once the proof built
     (remove and rebuild before keeping it).
-
+  harvested: port-slab-17-finalize

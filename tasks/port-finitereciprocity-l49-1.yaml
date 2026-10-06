@@ -110,3 +110,4 @@ notes: |
   - After resolving a merge, re-read every `json_union_merge`d verdict `reason` (the union kept a "Not tagged" sentence
     beside a `tagged` verdict), and when the merge brings in a completed version of a task your annotations defer to,
     re-check them (`grep -n <task-id> dashboard/annotations.json`); if it closed without the verdict, file a new open owner.
+  harvested: port-slab-17-finalize

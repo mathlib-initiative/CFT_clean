@@ -80,3 +80,4 @@ notes: |
     statements with and without it (written under `.lake/`) — identical output proves it is dead and can go.
   - Next time, after repointing a retired alias, re-test every "rw fails, so term-mode exact chain" workaround carried over
     from the source: the defeq it dodged may no longer exist, and the chain is then just a long §C18 terminal exact.
+  harvested: port-slab-17-finalize

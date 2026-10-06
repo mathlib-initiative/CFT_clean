@@ -11669,5 +11669,20 @@
   "note": "Ledger gap closed 2026-10-06 (task port-debt-profinitecohomology-tatedeflationrestrictioncompat-1): heartbeat marker on the same declaration as the separately annotated `respectTransparency.types` flag. The cost is the degree -1 presentation-iso telescope (`rw [hDefL, ..., hIso3]` collapsing seven `modifiedHomologyZeroIsoTateNegOne` conjugations over large layer-rep objects) plus the residual quotient descent, i.e. defeq work through the coefficient seams of the three recorded `ours` definitions (all api-lemma verdicts: dashboard/definitions/CFT.ProfiniteCohomology.{compatibleNormKerMap,coeffMapNormKer,coeffNormNormKer}.json). The structural reductions already applied (port-source hygiene-heartbeats-8): `negOne_normEndo_coe` extracted into its own declaration, and the `Submodule.Quotient.mk_surjective` descent replaced by `Submodule.quot_hom_ext`; the post-telescope split is blocked (extract_goal emits eight anonymous `Submodule.mapQ` well-definedness proofs). Floor re-measured on rc3 by bisection (`lake env lean` on a scratch copy): fails at 200000/300000/375000, green at 450000/600000; 600000 kept as merge-build headroom. seamcheck .lake/seams.json: declared, captured=false, DEFAULT-FAIL (`timeout at whnf` at 400000 hb), so the recorded set is an unminimised superset; needs_ours as listed.",
   "task": "port-debt-profinitecohomology-tatedeflationrestrictioncompat-1",
   "date": "2026-10-06"
+ },
+ "CFT.Duality.FiniteLayerCupTNAgreementNonpos::backward.isDefEq.respectTransparency.types=false::profiniteLayerCup_evalPairing_eq_nakayamaPairing": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tensorCoeff"
+  ],
+  "note": "Inherited per-declaration `.types false` from port-source (BUMP A.1). seamcheck's load-bearing set names `CFT.ProfiniteCohomology.tensorCoeff` (verdict `api-lemma`, dashboard/definitions/CFT.ProfiniteCohomology.tensorCoeff.json: `Rep.ofHom` of a `codRestrict`, not a wrapper) plus Mathlib's Tate/homology plumbing (`TateCohomology.isoGroupCohomology`, `HomologicalComplex.homologyMapIso`, `CochainComplex.ConnectData.homologyIsoPos`, `eqToHom`). The proof is `rw [profiniteLayerCup, tateCup_evalPairing_fixedLayer_coeff_reduction]` + monoidal reassociation; the second rewrite matches the unfolded `profiniteLayerCup` body only up to those unfoldings. Without the option: `Failed to rewrite using equation theorems for ProfiniteCup.profiniteLayerCup` (port-duality-l49-3)."
+ },
+ "CFT.Duality.HomRepLayerPPartInflNaturality::backward.isDefEq.respectTransparency.types=false::inflationMap_functor_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor",
+   "groupCohomology.functor"
+  ],
+  "note": "Inherited per-declaration `.types false` from port-source (BUMP A.1); seamcheck lists no `CFT.*` constant. `(groupCohomology.functor ℤ _ n).map ((quotientToInvariantsFunctor ℤ V).map φ)` must be seen through `groupCohomology.functor`/`quotientToInvariantsFunctor` to meet `groupCohomology.map_comp`'s `Rep.res (MonoidHom.id _) (M.quotientToInvariants V) ⟶ …` argument. Without the option: `rewrite failed: Did not find (groupCohomology.functor ?k ?G ?n).map ?φ` (port-duality-l49-3)."
  }
 }

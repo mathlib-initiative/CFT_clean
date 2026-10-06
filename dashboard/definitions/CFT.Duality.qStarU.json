@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.qStarU",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] in CFT/Duality/HomRepLayerSES.lean",
+   "outcome": "layerPPrimaryQMap_deflation_naturality and layerPPrimaryQMap_inflP_naturality no longer name any CFT definition (remaining needs: Mathlib's ShortComplex.cokernelSequence, AddMonoidHom.codRestrict, LinearMap.toAddMonoidHom)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.Duality.FiniteLayerCupTNAgreementNonpos CFT.Duality.HomRepLayerPPartInflNaturality CFT.Duality.HomRepLayerPPartIsoDeflationNat CFT.Duality.HomRepLayerSES (before: .lake/seams.json); full `lake build` green"
+  }
+ ],
+ "reason": "Transparent wrapper: body is `(Rep.quotientToInvariantsFunctor U).map (qStar p hp A C)`, a functor image of a known map.",
+ "task": "port-duality-l49-3",
+ "date": "2026-10-06"
+}

@@ -1,0 +1,86 @@
+schema_version: '1'
+id: port-debt-profinitecup-compatdeltabothposdiscstage2pass-1
+title: 'Debt reduction: CompatDeltaBothPosDiscStage2Pass — 5 set_option, 0 erw: remove the 4 shared linearYonedaObj .X-carrier
+  flags via a local carrier lemma/tag, else keep upstream annotations'
+status: open
+priority: default
+depends_on: []
+summary: 'The module has 5 load-bearing scoped core set_option flags (4× backward.isDefEq.respectTransparency.types false,
+  1× backward.isDefEq.respectTransparency false), 0 erw, 0 change — all 5 already annotated. Four of the five are the SAME
+  upstream seam: Mathlib''s ChainComplex.linearYonedaObj `.X`/cyclesMk carrier (`(homCochainComplex A).X n ≡ (completeStandardComplex
+  ℤ H).X n ⟶ A`), fixable in-repo only by a local `.X`-carrier API lemma or a ShapiroGlue-style section-scoped local tag on
+  the Mathlib carriers; it is blocked upstream (M23/#32840), so the realistic outcome is these four keep their valid `upstream`
+  annotations. The fifth (site 283, tateCupOfDiagonal) is a monoidal-tensor construction seam whose two defs (cyclesCup, linearYonedaCupHomology)
+  already have verdicts; try a plain-rw proof via their interface lemmas but do NOT fall back to the private helper''s `change`
+  bridge. Exit on module green + GATE PASS + hidden ours 0 + sigdiff rule 5 OK + change count not rising.'
+description: |
+  # Debt reduction — `CFT/ProfiniteCup/CompatDeltaBothPosDiscStage2Pass.lean`
+
+  **Task id:** `port-debt-profinitecup-compatdeltabothposdiscstage2pass-1`
+  **Module (landed):** `CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2Pass` (817 lines, on `port/cft`)
+  **Counts before:** 5 scoped core `set_option` (4 × `backward.isDefEq.respectTransparency.types false`, 1 × `backward.isDefEq.respectTransparency false`); 0 `erw`; 0 `change`. (19 `show` tactics exist but the dashboard does not count `show` — only `change` is soft debt.)
+
+  **Edison's principle (2026-10-03, TechDebt §F40):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and *reduction is NOT hiding the debt* — a flag is reduced only when the line is gone AND the proof is honest at standard transparency.
+
+  **The no-hiding test — a site counts as reduced only if ALL five hold:**
+  - The `set_option … in` line is gone AND the proof is honest at standard transparency (fix at the definition with `@[implicit_reducible]` on a transparent wrapper + a `dashboard/definitions/` verdict; an API lemma at the goal's spelling used by plain `rw`/`simp`; a `@[simp]` junction lemma; or proof restructuring per §13).
+  - The dashboard `change` count does NOT rise (no `change`/`show`-only bridge swapped in for the flag), and no `erw`↔flag swap.
+  - No marker moved onto a CFT definition (def-level `implicit_reducible` on our own def is §P3 debt), no `simp`/`unfold` of our own def that seamcheck then flags as a hidden `ours` seam, no file-level option, no `sorry`.
+  - No statement/hypothesis change: `python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCup/CompatDeltaBothPosDiscStage2Pass.lean` must print `rule 5 OK`.
+  - Every site that STAYS ends with a ledger-holdable cause: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions all have `dashboard/definitions/` verdicts.
+
+  > Note: every remaining flag was left by the mechanical sweeps (§C6/§C19) because the compiler insisted on it — each is load-bearing. This is proof/definition work under PORT_STANDARD §3's per-definition budget (≤ 25 tool calls per definition), NOT a sweep. All 5 sites are ALREADY annotated (see below), so the module already meets the *fallback* exit criterion; your job is to try for genuine removal first, and only fall back to confirming/keeping annotations if a removal is blocked within budget.
+
+  ## Inventory
+
+  | Line | Declaration | Kind | Why the flag is load-bearing | Existing annotation |
+  |---|---|---|---|---|
+  | 238 | `homCochainComplex_X_eqToHom_apply'` (private) | `respectTransparency.types` | `(homCochainComplex M).X a` carrier = `(completeStandardComplex ℤ H).X a ⟶ M` only after unfolding Mathlib `linearYonedaObj`/`linearYoneda`/`unop`; `eqToHom` arg + `≫ u` need `.default` type check | `upstream`, needs `ChainComplex.linearYonedaObj` |
+  | 283 | `tateCupOfDiagonal_bridgeInv_homologyπ_tmul` | `respectTransparency` | `simp only [tateCupOfDiagonal, …]` exposes `linearYonedaCupHomology`/`cyclesCup` on the monoidal `za ⊗ₜ zb`; `tensorHom_tmul` vs `ModuleCat.MonoidalCategory` tensor carrier needs `.default` | `construction`, needs `CFT.Cup.cyclesCup` + `CFT.Cup.linearYonedaCupHomology` (both verdicted) |
+  | 311 | `cyclesCup_two_term_eq_toCycles` (private) | `respectTransparency.types` | `cyclesMk`/`iCycles` cochain-argument carriers are the `linearYonedaObj` `.X` carrier; extracted generic lemma (rule 7) consumed by site 703 | `upstream`, needs `ChainComplex.linearYonedaObj` |
+  | 541 | `homologyπ_cyclesMk_botRelabelNegCochain` | `respectTransparency.types` | `(homCochainComplex A).cyclesMk (botRelabelNegCochain …)` argument carrier at `.X (negSucc N)` = same `linearYonedaObj` carrier | `upstream`, needs `ChainComplex.linearYonedaObj` |
+  | 703 | `profiniteCup_delta_both_posDisc_neg_stage2a` | `respectTransparency.types` | Full assembly: `cyclesMk` witnesses + `iCycles_cyclesMk`/`ConcreteCategory.comp_apply` over `homCochainComplex (Rep.quotientToInvariants … W)`; same `linearYonedaObj` carrier at concrete `W`-coefficients | `upstream`, needs `ChainComplex.linearYonedaObj` (note records `Stage2aOutput`/`deflLayerClass` already `@[implicit_reducible]`) |
+
+  Definitions you will name (all verdicts already present on `port/cft`): `CFT.Cup.cyclesCup` = `api-lemma` (interface `cyclesCup_i`); `CFT.Cup.linearYonedaCupHomology` = `restructured` (interface `linearYonedaCupHomology_homologyπ_tmul`); `CFT.ProfiniteCup.deflLayerClass` = `tagged`; `CFT.ProfiniteCup.Stage2aOutput` = `tagged`. The blocking Mathlib declaration is `ChainComplex.linearYonedaObj` (upstream fix = TechDebt M23/M24/M25, Joël Riou PR #32840; not yet available here).
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group 1 — the four `respectTransparency.types` flags (sites 238, 311, 541, 703): one shared Mathlib `linearYonedaObj` `.X`/`cyclesMk` carrier seam.** Highest yield. Under the ≤25-call budget, try in order:
+  1. Add a LOCAL `.X`-carrier identity API lemma next to the existing `homCochainComplex_d_hom₂` — an `_X` iso (`linearYonedaObjXIso` / `homCochainComplex_X`) with a `rfl` `_hom_apply`, M23/M24 shape — and rewrite the `cyclesMk`/`iCycles`/`eqToHom` carriers through it so plain `rw`/`subst` fire. Fix `cyclesCup_two_term_eq_toCycles` (311) FIRST — site 703 reuses it — then 238 and 541.
+  2. If (1) does not land under budget, try ONE section-scoped `attribute [local implicit_reducible] ChainComplex.linearYonedaObj CategoryTheory.linearYoneda HomologicalComplex.unop` (ShapiroGlue §C23/§C21 precedent — this tags the MATHLIB carrier, not a CFT def; determine the exact carrier set, e.g. `unopFunctor`, by the §8 leave-one-out / `with_implicit` procedure). Run a full `lake build` (a tag can break a proof that passed by accident, §C22) and seamcheck (hidden `ours` must stay 0).
+  3. If neither clears the seam gate within budget, the four sites KEEP their existing `upstream` annotations — this is the expected outcome, as the real fix is upstream (M23/#32840). Record that in notes and the roadmap.
+
+  **Group 2 — the plain `respectTransparency` flag (site 283): `tateCupOfDiagonal` monoidal tensor-carrier construction seam.** Lower yield. Drive the proof by `tateCupOfDiagonal`'s simps/`_hom` equation lemma + `ModuleCat.hom_inv_apply` + the interfaces `cyclesCup_i`/`linearYonedaCupHomology_homologyπ_tmul` as plain `rw`, so the `tensorHom_tmul` cancellation runs at `.implicit`. Both defs are already verdicted, so no def work is owed. Do NOT copy the private `tateCupOfDiagonal_tmul_of_bridge` (TateConnectingCochain.lean:306) — it avoids the flag with a `change` (lines 317–320), which would raise the `change` count. If the monoidal carrier cannot be matched at `.implicit`, the site STAYS on its `construction` annotation.
+
+  ## Procedure
+
+  1. Read TechDebt Part I §8 (Defeq & transparency — especially "What a `respectTransparency` flag marks", "Where a tag can live", "In a flagged declaration, state lemmas in the goal's spelling", the absorber test §C18, the seam probe §C20), §10 (erw order of preference — context only, 0 erw here), §13 (proof golf). Read §C21–C23 (ShapiroGlue) for the `linearYonedaObj` carrier precedent, and M23/M24/M25 for the upstream fix shape.
+  2. Work group by group, Group 1 then Group 2. Within Group 1 fix the carrier lemma in `cyclesCup_two_term_eq_toCycles` first.
+  3. After each group: `lake build CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2Pass`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2Pass` and read the hidden/declared rows (hidden `ours` must be 0; list any undeclared row with non-empty `needs_ours`, §F43).
+  4. For each definition you tag or give a new API lemma, write one `dashboard/definitions/<Def>.json` verdict file with `task: port-debt-profinitecup-compatdeltabothposdiscstage2pass-1` (shape: `definition`, `verdict`, `tried` [fix/outcome/evidence], `reason`, `task`, `date`). `python3 dashboard/tools/sweep_erw.py run --files CFT/ProfiniteCup/CompatDeltaBothPosDiscStage2Pass.lean` is allowed ONLY AFTER tags/API lemmas are in place, to demote whatever they freed (there are 0 erw today, so expect this to be a no-op unless a restructure introduces then frees one).
+  5. Update any site that STAYS so its annotation in `dashboard/annotations.json` still names its cause (they already do — confirm, don't churn).
+
+  ## Exit criteria
+
+  - Module green: `lake build CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2Pass` succeeds.
+  - GATE PASS.
+  - seamcheck hidden `ours` = 0.
+  - `set_option` count strictly < 5 (and `erw` ≤ 0) OR every remaining site annotated with a ledger-holdable cause (`upstream` naming the Mathlib decl, or `construction` with verdicted defs).
+  - `change` count NOT higher than 0 (and no new `show`-bridge standing in for a removed flag).
+  - `python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCup/CompatDeltaBothPosDiscStage2Pass.lean` prints `rule 5 OK`.
+  - Notes record before/after counts and a per-site outcome table (removed / kept-with-cause), plus a `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out
+
+  Commit the green work (module must build), leave the task status open, and write notes: which sites you touched, what you tried, the seamcheck before/after, and the exact next step (e.g. "carrier lemma `linearYonedaObjXIso` drafted but site 703 still needs the `cyclesMk` rewrite"). Never leave the module red; revert the last unfinished edit if it does not build.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCup/CompatDeltaBothPosDiscStage2Pass.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 5, "erw": 0, "change": 0, "respectTransparency": 5, "heartbeats_or_recdepth": 0}.

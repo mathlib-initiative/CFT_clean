@@ -1,4 +1,24 @@
 {
+ "CFT.ClassFormations.FiniteNakayamaTatePontryaginNat::backward.isDefEq.respectTransparency.types=false::nakayamaTateDualIso_toAddEquiv_apply": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.nakayamaTateDualIso"
+  ],
+  "note": "The character-value API lemma of `nakayamaTateDualIso` (verdict api-lemma): its proof is the intended unfolding point (`unfold nakayamaTateDualIso`, then three `erw` the build proves load-bearing: `rw` finds no instance at the `ihom`-object carrier). The marker is load-bearing (removing it: `rw [ModuleCat.ihom_map_apply]` fails). seamcheck row is captured=false (minimisation did not converge); its unminimised superset also names nakayamaAdjoint, invTop, zmodQZTorsionEquiv, torsionArrowEquiv, qArrowCharEquiv, qzInclZ, qModAddCircleEquiv, tateCohomologyResTopIso, inv, tateCup.",
+  "task": "port-classformations-l48-2",
+  "date": "2026-10-06"
+ },
+ "CFT.ClassFormations.FiniteNakayamaTateReciprocity::maxRecDepth=4000::nakayamaTatePontryaginEquiv_zrep_zero_eq_reciprocityIso": {
+  "cause": "upstream",
+  "needs": [
+   "AddEquiv.toMultiplicative",
+   "CategoryTheory.Iso.toLinearEquiv",
+   "LinearEquiv.ofLinearMap"
+  ],
+  "note": "Carried over from port-source; load-bearing (removing it: `maximum recursion depth` at the final `exact congrArg Multiplicative.ofAdd key`, also after `simp only [AddEquiv.toMultiplicative_apply_apply, …]`). The goal after `ext x` on the `Multiplicative (Additive (Abelianization Γ))` target pretty-prints as a deep `Additive.toMul` tower. A core `set_option … in`, so seamcheck counts it declared; its load-bearing set is Mathlib-only after the nakayamaTatePontryaginEquiv API lemmas.",
+  "task": "port-classformations-l48-2",
+  "date": "2026-10-06"
+ },
  "CFT.ClassFormations.FlexibilityUNCarrierDescent::upstream::iInf_range_residualNormImage_le_range_unInclusion": {
   "cause": "upstream",
   "needs": [

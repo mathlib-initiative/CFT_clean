@@ -76,6 +76,12 @@ noncomputable def cleanTateDualIso
     (B : Rep ℤ Q) [Module.Free ℤ B] (n : ℤ) :
     tateCohomology ((Rep.ihom B).obj (Zrep (G := Q))) n ≅
       ModuleCat.of ℤ (CharacterModule (tateCohomology B (-n))) := by
+  -- Length (43 lines, ~half comments): necessary as a construction — four named
+  -- identifications assembled into one iso. The `hZ0`/`e0`/`ea`/`codEquiv` codomain pipeline
+  -- duplicates `nakayamaTateDualIso`'s (FiniteNakayamaTatePontryagin); a shared
+  -- `(ihom X).obj (ℚ/ℤ)[#Q] ≃ₗ CharacterModule X` def is the extraction, not done here
+  -- because re-assembling `nakayamaTateDualIso` from it would break its `rfl` bridges
+  -- (`nakayamaTateDualIso_zrep_zero_eq_tnZeroDual`). Strategy direct, not circular.
   classical
   -- `B` is `ℤ`-free, so the `ℤ`-coefficient duality adjoint is an iso (`tn_duality_Z`).
   haveI := tn_duality_Z B n

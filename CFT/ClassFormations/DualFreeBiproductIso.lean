@@ -135,6 +135,10 @@ the finitely many generators `eᵢ` of `F` and the values `x eᵢ` in `C`, and a
 intersection of open stabilisers is open. -/
 theorem isDiscrete_ihom (hF : IsDiscrete F) (hC : IsDiscrete C) [Module.Finite ℤ F] :
     IsDiscrete ((Rep.ihom F).obj C) := by
+  -- Length (46 lines, ~a third comments): necessary — finite generation of `F`, two
+  -- stabiliser intersections (already extracted as `exists_open_le_stabSubgroup`) and a
+  -- pointwise check on generators via `LinearMap.ext_on`. No further general lemma; the
+  -- strategy is the textbook one, not circular.
   classical
   -- Finite generating set of `F` (obtained *before* pinning the module structure,
   -- so it uses the ambient `Module.Finite` hypothesis).

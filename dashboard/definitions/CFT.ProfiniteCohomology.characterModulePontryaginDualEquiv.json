@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.characterModulePontryaginDualEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "use the existing `characterModulePontryaginDualEquiv_apply` / the new `nakayamaTatePontryaginEquiv_apply_eq_*` lemmas instead of unfolding",
+   "outcome": "nakayamaTatePontryaginEquiv_apply no longer needs it",
+   "evidence": "seamcheck FiniteNakayamaTatePontryaginNat: the row listing CFT.ProfiniteCohomology.characterModulePontryaginDualEquiv is gone"
+  }
+ ],
+ "reason": "`MulEquiv.ofBijective` of a counting argument (tactic-built), not a wrapper; `characterModulePontryaginDualEquiv_apply` is the interface",
+ "task": "port-classformations-l48-2",
+ "date": "2026-10-06"
+}

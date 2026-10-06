@@ -11602,19 +11602,6 @@
   "task": "port-finitereciprocity-l48-1",
   "date": "2026-10-06"
  },
- "CFT.FiniteReciprocity.Naturality::backward.isDefEq.respectTransparency=false::naturality_cor_square": {
-  "cause": "construction",
-  "needs": [
-   "CFT.FiniteReciprocity.tnZeroDual",
-   "CFT.FiniteReciprocity.invTop",
-   "CFT.Foundations.characterModuleReflexive",
-   "CFT.Foundations.hTwoZDualIsoAbelianization",
-   "CFT.Foundations.piLinear"
-  ],
-  "note": "Row NOT CAPTURED (130-constant superset); `needs` is the unminimised ours part. The ours-blocked `.default` check FAILS (`seamcheck --uncaptured-ours-check-units 1000000`, this task), so an ours definition is load-bearing — most likely the final `rw [reassoc_of% key]` whose closing `rfl` reconciles the `rho`/`rhoHNormQuot` packaging. The port-source `.types` marker is no longer needed after the extraction of `resDualTate_tnZeroDual_inv_tateZeroEvalIso`, so the theorem is declared with the core marker instead. Verdicts: hTwoZDualIsoAbelianization, piLinear api-lemma; tnZeroDual, invTop, characterModuleReflexive have none yet — minimisation and the per-definition attempt are task port-finitereciprocity-l48-1-1.",
-  "task": "port-finitereciprocity-l48-1",
-  "date": "2026-10-06"
- },
  "CFT.FiniteReciprocity.NaturalityGroupIso::backward.isDefEq.respectTransparency.types=false::tateH0ToTateZero_naturality_groupIso": {
   "cause": "upstream",
   "needs": [

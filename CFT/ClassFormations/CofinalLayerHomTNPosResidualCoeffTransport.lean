@@ -16,7 +16,8 @@ genuinely different:
 
 * the LHS layer `eL_K (homTransition x)` has coefficient
   `Hom(Rep.quotientToInvariants A^K N_K, Rep.quotientToInvariants C^K N_K)`
-  (`(Rep.ihom (Rep.quotientToInvariants (Rep.quotientToInvariants A K) N_K)).obj (Rep.quotientToInvariants (Rep.quotientToInvariants C K) N_K)`);
+  (`(Rep.ihom (Rep.quotientToInvariants (Rep.quotientToInvariants A K) N_K)).obj
+  (Rep.quotientToInvariants (Rep.quotientToInvariants C K) N_K)`);
 * the RHS layer `finiteHeartHomInflationMul … q̄ … (eL_U x)` has coefficient
   `Hom(res q̄ (A^U)^{N_U}, res q̄ (C^U)^{N_U})`
   (`(Rep.ihom (Rep.res q̄ (Rep.quotientToInvariants (Rep.quotientToInvariants A U) N_U))).obj
@@ -47,7 +48,8 @@ its Tate-level image `Ttate` (`coeffTransportTate`).
 ## Reuse
 
 The two coefficient reconciliation isos over `Q_K`
-(`res q̄ (Rep.quotientToInvariants (Rep.quotientToInvariants A U) N_U) ≅ Rep.quotientToInvariants (Rep.quotientToInvariants A K) N_K`, and the same
+(`res q̄ (Rep.quotientToInvariants (Rep.quotientToInvariants A U) N_U) ≅
+Rep.quotientToInvariants (Rep.quotientToInvariants A K) N_K`, and the same
 with `C`) are **not** re-derived here — they are imported as
 `residualCoeffReconIsoA` / `residualCoeffReconIsoC` from `-3-3-1`.  `T` merely
 maps them through `Rep.ihom`.  This module is `ClassFormations`-local (no
@@ -227,13 +229,14 @@ lemma homReducedN_triv (A : Rep ℤ G) (U : OpenNormalSubgroup G)
     ∀ (u : (homReducedN U : Subgroup (G ⧸ (U : Subgroup G))))
         (a : (Rep.quotientToInvariants A (U : Subgroup G))),
       (Rep.quotientToInvariants A (U : Subgroup G)).ρ (u : G ⧸ (U : Subgroup G)) a = a := by
-  letI : (U : Subgroup G).Normal := U.isNormal'
+  let : (U : Subgroup G).Normal := U.isNormal'
   rintro ⟨u, hu⟩ a
   obtain ⟨g, hg, rfl⟩ := hu
   apply Subtype.ext
   change A.ρ g (a.1 : A) = a.1
   exact a.2 ⟨g, hg⟩
 
+omit [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Route-2 morphism form of `homReducedCoeffMap_eq`.**  The honest reduced
 coefficient morphism `homReducedCoeffMap` (which itself carries only `hfixA`)
 equals the abstract `res q̄`/internal-hom coefficient morphism `resIhomIso q̄ …`
@@ -257,7 +260,8 @@ lemma homReducedCoeffMap_eq_mor (A C : Rep ℤ G) (U K : OpenNormalSubgroup G)
       Subgroup.Normal.map (K).isNormal' _ (QuotientGroup.mk'_surjective _)
     homReducedCoeffMap A C U K U K hUK hUK hfixA
       = (Rep.resFunctor (homReducedQuot U K U K hUK hUK)).map
-            (homFixedRepIso (Rep.quotientToInvariants A (U : Subgroup G)) (Rep.quotientToInvariants C (U : Subgroup G))
+            (homFixedRepIso (Rep.quotientToInvariants A (U : Subgroup G))
+                (Rep.quotientToInvariants C (U : Subgroup G))
               (homReducedN U) (homReducedN_triv A U hfixA)).hom
           ≫ (resIhomIso (homReducedQuot U K U K hUK hUK)
               (Rep.quotientToInvariants (Rep.quotientToInvariants A (U : Subgroup G))
@@ -265,14 +269,15 @@ lemma homReducedCoeffMap_eq_mor (A C : Rep ℤ G) (U K : OpenNormalSubgroup G)
               (Rep.quotientToInvariants (Rep.quotientToInvariants C (U : Subgroup G))
                 ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))))).hom
           ≫ coeffTransportMor A C U K hUK hfixA
-          ≫ (homFixedRepIso (Rep.quotientToInvariants A (K : Subgroup G)) (Rep.quotientToInvariants C (K : Subgroup G))
+          ≫ (homFixedRepIso (Rep.quotientToInvariants A (K : Subgroup G))
+                (Rep.quotientToInvariants C (K : Subgroup G))
               (homReducedN K)
               (homReducedN_triv A K (fun a k hk => hfixA a k (hUK hk)))).inv := by
-  letI : (U : Subgroup G).Normal := U.isNormal'
-  letI : (K : Subgroup G).Normal := K.isNormal'
-  letI : ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))).Normal :=
+  let : (U : Subgroup G).Normal := U.isNormal'
+  let : (K : Subgroup G).Normal := K.isNormal'
+  let : ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))).Normal :=
     Subgroup.Normal.map (U).isNormal' _ (QuotientGroup.mk'_surjective _)
-  letI : ((K : Subgroup G).map (QuotientGroup.mk' (K : Subgroup G))).Normal :=
+  let : ((K : Subgroup G).map (QuotientGroup.mk' (K : Subgroup G))).Normal :=
     Subgroup.Normal.map (K).isNormal' _ (QuotientGroup.mk'_surjective _)
   ext
   rfl

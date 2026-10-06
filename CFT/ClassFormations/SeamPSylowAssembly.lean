@@ -109,27 +109,27 @@ theorem exists_tateδ0_eq_layerInfl_pSylow_Nmul_of_seam
   -- (1) Base layer `U` and a base lift `a ∈ K` with `f a = x`.
   obtain ⟨U, a, hax⟩ := exists_seamCompactProj_eq i j hij hA hSE hlcA'' x
   -- Compact-Hausdorff topological-group structure on `K = seamCompactLayer j U`.
-  letI tK : TopologicalSpace ↥(seamCompactLayer j U) :=
+  let tK : TopologicalSpace ↥(seamCompactLayer j U) :=
     seamCompactLayerTopology (j := j) hlcA U
-  haveI : @IsTopologicalAddGroup _ tK _ :=
+  have : @IsTopologicalAddGroup _ tK _ :=
     seamCompactLayer_isTopologicalAddGroup hlcA U
-  haveI : @CompactSpace _ tK := seamCompactLayer_compactSpace hlcA hlcA'' hf U
-  haveI : @T2Space _ tK := seamCompactLayer_t2Space hlcA U
+  have : @CompactSpace _ tK := seamCompactLayer_compactSpace hlcA hlcA'' hf U
+  have : @T2Space _ tK := seamCompactLayer_t2Space hlcA U
   -- Profinite topological-group structure on `T = tateProfinite A'' 0`.
-  letI tT : TopologicalSpace ↥(tateProfinite A'' 0) :=
+  let tT : TopologicalSpace ↥(tateProfinite A'' 0) :=
     tateProfiniteTopologyLC A'' hlcA'' 0 le_rfl
-  haveI : @IsTopologicalAddGroup _ tT _ :=
+  have : @IsTopologicalAddGroup _ tT _ :=
     isTopologicalAddGroup_tateProfiniteLC A'' hlcA'' 0 le_rfl
-  haveI : @CompactSpace _ tT := compactSpace_tateProfiniteLC A'' hlcA'' 0 le_rfl
-  haveI : @T2Space _ tT := t2Space_tateProfiniteLC A'' hlcA'' 0 le_rfl
-  haveI : @TotallyDisconnectedSpace _ tT :=
+  have : @CompactSpace _ tT := compactSpace_tateProfiniteLC A'' hlcA'' 0 le_rfl
+  have : @T2Space _ tT := t2Space_tateProfiniteLC A'' hlcA'' 0 le_rfl
+  have : @TotallyDisconnectedSpace _ tT :=
     totallyDisconnectedSpace_tateProfiniteLC A'' hlcA'' 0 le_rfl
   -- (2) Compact `p`-Sylow lift: `m₁ ∈ K(p)` with `f m₁ = x`.
   obtain ⟨m₁, hm₁mem, hm₁x⟩ :=
     exists_mem_pSylow_map_eq (seamCompactProj j U)
       (seamCompactProj_continuous j hlcA hlcA'' hf U) hp hx ⟨a, hax⟩
   -- The layer index factorization `#(G/U) = N·pᵏ`, `¬ p ∣ N`, `0 < N`.
-  haveI : Finite (G ⧸ (U : Subgroup G)) := inferInstance
+  have : Finite (G ⧸ (U : Subgroup G)) := inferInstance
   set n := Nat.card (G ⧸ (U : Subgroup G)) with hn
   have hn0 : n ≠ 0 := Nat.card_ne_zero.mpr ⟨inferInstance, inferInstance⟩
   set N := ordCompl[p] n with hNdef

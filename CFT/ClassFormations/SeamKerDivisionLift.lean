@@ -101,6 +101,7 @@ private theorem pk_fact_smul_zero {H : Type*} [AddCommGroup H] [Finite H]
   exact addOrderOf_dvd_iff_nsmul_eq_zero.mp hdvd
 
 omit [TopologicalSpace K] [IsTopologicalAddGroup K] [CompactSpace K] [T2Space K] in
+omit [T2Space Θ] in
 /-- **Approximate `pᵏ`-divisibility of a `ker ρ` element in every finite
 quotient** (the prime-to-`p` finite/algebraic half of the compact `pᵏ`-division
 lift, `p'`-mirror of `exists_map_sub_mem_openSubgroup`).  For continuous
@@ -124,7 +125,7 @@ theorem exists_map_pk_sub_mem_openSubgroup (f : K →+ Θ) {p : ℕ} (hp : p.Pri
     ∃ z : K, (p ^ k) • f z - x ∈ V := by
   classical
   set W : AddSubgroup Θ := V.toAddSubgroup with hW
-  haveI : Finite (Θ ⧸ W) := AddSubgroup.quotient_finite_of_isOpen W V.isOpen
+  have : Finite (Θ ⧸ W) := AddSubgroup.quotient_finite_of_isOpen W V.isOpen
   set q : Θ →+ Θ ⧸ W := QuotientAddGroup.mk' W with hq
   obtain ⟨w, hw⟩ := hxr
   -- `q x` has order coprime to `p`.
@@ -165,6 +166,7 @@ theorem exists_map_pk_sub_mem_openSubgroup (f : K →+ Θ) {p : ℕ} (hp : p.Pri
   exact (QuotientAddGroup.eq_iff_sub_mem).mp hqeq'
 
 omit [IsTopologicalAddGroup K] [T2Space K] in
+omit [T2Space Θ] in
 /-- **Compact prime-to-`p` `pᵏ`-division lift through a continuous additive map**
 (blueprint.tex ~7620–7642, `\label{cf:tate-les-lc}`(iii); the `p'`-mirror of
 `exists_mem_pSylow_map_eq`).  Let `K` be a compact Hausdorff abelian topological
@@ -248,21 +250,21 @@ theorem exists_tateδ0_eq_layerInfl_ker_pk_sameLayer
       layerInfl A' U (seamCompactRho i j hexact hmono U a)
         = layerInfl A' U (((p : ℤ) ^ k) • c₁) := by
   -- Profinite topological-group structure on `T = tateProfinite A'' 0`.
-  letI tT : TopologicalSpace ↥(tateProfinite A'' 0) :=
+  let tT : TopologicalSpace ↥(tateProfinite A'' 0) :=
     tateProfiniteTopologyLC A'' hlcA'' 0 le_rfl
-  haveI : @IsTopologicalAddGroup _ tT _ :=
+  have : @IsTopologicalAddGroup _ tT _ :=
     isTopologicalAddGroup_tateProfiniteLC A'' hlcA'' 0 le_rfl
-  haveI : @CompactSpace _ tT := compactSpace_tateProfiniteLC A'' hlcA'' 0 le_rfl
-  haveI : @T2Space _ tT := t2Space_tateProfiniteLC A'' hlcA'' 0 le_rfl
-  haveI : @TotallyDisconnectedSpace _ tT :=
+  have : @CompactSpace _ tT := compactSpace_tateProfiniteLC A'' hlcA'' 0 le_rfl
+  have : @T2Space _ tT := t2Space_tateProfiniteLC A'' hlcA'' 0 le_rfl
+  have : @TotallyDisconnectedSpace _ tT :=
     totallyDisconnectedSpace_tateProfiniteLC A'' hlcA'' 0 le_rfl
   -- Compact-Hausdorff topological-group structure on `K = seamCompactLayer j U`.
-  letI tK : TopologicalSpace ↥(seamCompactLayer j U) :=
+  let tK : TopologicalSpace ↥(seamCompactLayer j U) :=
     seamCompactLayerTopology (j := j) hlcA U
-  haveI : @IsTopologicalAddGroup _ tK _ :=
+  have : @IsTopologicalAddGroup _ tK _ :=
     seamCompactLayer_isTopologicalAddGroup hlcA U
-  haveI : @CompactSpace _ tK := seamCompactLayer_compactSpace hlcA hlcA'' hf U
-  haveI : @T2Space _ tK := seamCompactLayer_t2Space hlcA U
+  have : @CompactSpace _ tK := seamCompactLayer_compactSpace hlcA hlcA'' hf U
+  have : @T2Space _ tK := seamCompactLayer_t2Space hlcA U
   -- Compact prime-to-`p` `pᵏ`-division lift: `a₀ ∈ K` with `f (pᵏ • a₀) = y`.
   obtain ⟨a₀, ha₀⟩ :=
     exists_map_pk_nsmul_eq_of_ker (seamCompactProj j U)

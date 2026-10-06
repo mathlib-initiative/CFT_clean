@@ -67,6 +67,7 @@ noncomputable def reciprocityQuotientEquiv (U K : OpenNormalSubgroup G) (π : U 
     (G ⧸ U.toSubgroup) ⧸ (reciprocityDelta U K) ≃* G ⧸ K.toSubgroup :=
   QuotientGroup.quotientQuotientEquivQuotient _ _ (leOfHom π)
 
+omit [IsTopologicalGroup G] in
 /-- The action of `reciprocityQuotientEquiv` on a double coset `⟦⟦g⟧⟧`: it is
 `⟦g⟧ ∈ G ⧸ K`, matching `QuotientGroup.map U K id (leOfHom π)` on `⟦g⟧`. -/
 theorem reciprocityQuotientEquiv_mk (U K : OpenNormalSubgroup G) (π : U ⟶ K) (g : G) :
@@ -76,6 +77,7 @@ theorem reciprocityQuotientEquiv_mk (U K : OpenNormalSubgroup G) (π : U ⟶ K) 
           (QuotientGroup.mk' U.toSubgroup g) := by
   rfl
 
+omit [IsTopologicalGroup G] in
 /-- The underlying homomorphism of `reciprocityQuotientEquiv`, precomposed with
 the projection `Γ ↠ Γ ⧸ Δ`, equals `QuotientGroup.map U K id (leOfHom π) : Γ → G ⧸ K`.
 This is the group-hom identity underlying the inflation square. -/
@@ -87,6 +89,7 @@ theorem reciprocityQuotientEquiv_comp_mk' (U K : OpenNormalSubgroup G) (π : U �
   induction x using QuotientGroup.induction_on with
   | _ g => exact reciprocityQuotientEquiv_mk U K π g
 
+omit [IsTopologicalGroup G] in
 /-- **The inflation commuting square, on abelianizations.**  The finite-layer
 projection `pr Δ = Abelianization.map (mk' Δ) : Γᵃᵇ → (Γ ⧸ Δ)ᵃᵇ` of
 `CFT.FiniteReciprocity.pr`, transported along `Abelianization.map` of the third-iso
@@ -103,6 +106,7 @@ theorem abelianizationMap_reciprocityQuotientEquiv_comp_pr
           (QuotientGroup.map U.toSubgroup K.toSubgroup (MonoidHom.id G) (leOfHom π)) := by
   rw [Abelianization.map_comp, reciprocityQuotientEquiv_comp_mk']
 
+omit [IsTopologicalGroup G] in
 /-- The same square evaluated at an element `z : Γᵃᵇ = (G ⧸ U)ᵃᵇ`. -/
 theorem abelianizationMap_reciprocityQuotientEquiv_pr_apply
     (U K : OpenNormalSubgroup G) (π : U ⟶ K)
@@ -121,6 +125,7 @@ instance (U K : OpenNormalSubgroup G) :
     Finite ((G ⧸ U.toSubgroup) ⧸ (reciprocityDelta U K)) :=
   Quotient.finite _
 
+omit [TotallyDisconnectedSpace G] in
 /-- The application of the inverse-system transition map `(abelianizedDiagram G).map π`
 to an element `z : (G ⧸ U)ᵃᵇ`, unfolded to the underlying `Abelianization.map`
 of the quotient transition `QuotientGroup.map U K id (leOfHom π)`. -/

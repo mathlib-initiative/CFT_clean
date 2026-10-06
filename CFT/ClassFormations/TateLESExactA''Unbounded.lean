@@ -84,7 +84,7 @@ theorem tateδUnbounded_exact_at_A''_zero :
   have hδ0 : tateδUnbounded i j hij hexact hmono hA' hA hA'' hi hj h hSE 0
       = tateδ0Gen i j hij hexact hmono hA' hA hA'' hi hj h hSE
         ≫ eqToHom (show tateProfinite A' 1 = tateProfinite A' (0 + 1) by norm_num) := by
-    rw [tateδUnbounded, dif_neg (by norm_num : ¬ (0 : ℤ) ≤ -1), dif_pos rfl]
+    rw [tateδUnbounded, dite_eq_right (by norm_num : ¬ (0 : ℤ) ≤ -1), dite_eq_left rfl]
     simp only [eqToHom_refl, Category.id_comp]
   -- Transport the general-`k` seam exactness across the short-complex iso built from the
   -- degree cast on `Θ¹(A')` (the `δ`-target node); the `j`-source/`A''` nodes are refl.
@@ -119,8 +119,8 @@ theorem tateδUnbounded_exact_at_A''_pos (n : ℤ) (hn : 1 ≤ n) :
           n)).Exact := by
   -- Fix the (mathematically vacuous) discrete topology on `k` the positive
   -- machinery lives under; the Tate objects/maps are topology-free.
-  letI : TopologicalSpace k := ⊥
-  letI : DiscreteTopology k := ⟨rfl⟩
+  let : TopologicalSpace k := ⊥
+  let : DiscreteTopology k := ⟨rfl⟩
   -- In the positive range `tateδUnbounded … n = tateδPosGen … n hn`.
   have hδ : tateδUnbounded i j hij hexact hmono hA' hA hA'' hi hj h hSE n
       = tateδPosGen i j hij hA' hA hA'' hSE n hn :=

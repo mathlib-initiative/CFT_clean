@@ -208,7 +208,7 @@ omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 of the explicit `p = -1` cocycle lemma `tateCup_explicit_pNegOne_q_ge_two`
 (`CFT/Cup/TateExplicit.lean`, `q = 3 ≥ 2`) together with `z.property` (the
 degree-`(-1)` cocycle condition placing `negOneTateCoord z ∈ ₙM = ker N_G`) and
-the `3`-cocycle hypothesis `hy` on `yRep`.  Deferred to `dual-1-3-1-1-1-2-2-2`. -/
+the `3`-cocycle hypothesis `hy` on `yRep`. -/
 -- blueprint.tex cup:tate-explicit (Prop. 2.14, p = -1, q = 3) — hcocycle at the finite layer
 theorem finiteLayerCupCochainNegOne_mem_cocycles
     (yRep : (Fin 3 → G ⧸ (V : Subgroup G)) → Rep.quotientToInvariants A (V : Subgroup G))
@@ -334,8 +334,7 @@ evaluation-at-generator continuity `continuous_homRepEv_coord`
 (`CFT/Duality/TopologicalPairing.lean`), which holds precisely for the induced
 `homRepLayerTopology`; the hypothesis `hlctop` pins the free `hlc.topology`
 (underlying `coeffTopology`) to that topology.  Shared by the `i = 0` and
-`i = -1` cup-cochain continuity legs.  Deferred to the proof child
-`dual-1-3-1-1-1-2-1-2-1`. -/
+`i = -1` cup-cochain continuity legs. -/
 -- blueprint.tex dual:topological-pairing (b) — coefficient leg at a fixed point continuous
 theorem finiteLayerCupCoeffEval_continuous
     (hA : IsDiscrete A) (hlcC : IsLevelCompact C)
@@ -535,8 +534,7 @@ Tate coordinate `negOneTateCoord z = z ()`.  Both are the degree-`(-1)` homology
 class of the same Tate-complex `(-1)`-cycle (`(chainsIso₀).inv (z ())`), read
 through the shared `tateComplex`/`tateCohomologyNegOneIso` model; this pins the
 source factor of the homology-agreement statement to the shape consumed by
-`tateCup_explicit_pNegOne_q_ge_two`.  Deferred to the source-identification child
-`dual-1-3-1-1-1-2-2-3-1`. -/
+`tateCup_explicit_pNegOne_q_ge_two`. -/
 -- blueprint.tex dual:topological-pairing (a) / cup:tate-explicit (p = -1) — source class
 theorem negOneSrcClass_eq_tateNegOneClass
     (z : finiteLayerCycles A C V (-1)) :
@@ -688,8 +686,7 @@ cocycle `z` (its image under the projection to `finiteLayerQuot` transported by
 Since `profiniteLayerCup … (· ⊗ yV)` is precisely the homology-level engine of
 `finiteLayerCupChar A C hlc (-1) _ V yV`, this is the descent of the cup character
 through the concrete homology models via `profiniteLayerCup_eq_map` and the
-`tateCup_explicit_pNegOne_q_ge_two` representative lemma.  Deferred to
-`dual-1-3-1-1-1-2-2-3`. -/
+`tateCup_explicit_pNegOne_q_ge_two` representative lemma. -/
 -- blueprint.tex dual:topological-pairing (b) — homology agreement of the i = -1 cup cochain map
 theorem finiteLayerCupCochainNegOne_homology_agreement
     (yRep : (Fin 3 → G ⧸ (V : Subgroup G)) → Rep.quotientToInvariants A (V : Subgroup G))
@@ -702,7 +699,7 @@ theorem finiteLayerCupCochainNegOne_homology_agreement
           (negOneSrcClass A C V z
             ⊗ₜ[ℤ] (groupCohomology.π (Rep.quotientToInvariants A (V : Subgroup G)) 3).hom
               (groupCohomology.cocyclesMk yRep hy)) := by
-  -- Length (89 lines; 131 at port-source): steps 3-4 were extracted (the bridge
+  -- Length (82 lines; 131 at port-source): steps 3-4 were extracted (the bridge
   -- `finiteLayerCupCochainNegOne_H2π_bridge`, and `tateIso_hom_map_inv_π_cocyclesMk` for the
   -- degree-2 coefficient functoriality, which replaced ~25 lines), and a stale plan comment was
   -- dropped. The rest is the two degree-cast normalisations (step 1's `tateCocycleClass`
@@ -719,13 +716,6 @@ theorem finiteLayerCupCochainNegOne_homology_agreement
   -- `tateNegOneClass … ⊗ₜ (iso.inv (π (cocyclesMk yRep hy)))`.
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply,
     ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply]
-  -- Remaining (child `dual-1-3-1-1-1-2-2-3`): identify the `B`-leg with
-  -- `tateCocycleClass (Rep.quotientToInvariants A V) 3 yRep hy`, apply the explicit `p = -1`,
-  -- `q = 3` representative `tateCup_explicit_pNegOne_q_ge_two` (`m = 1`), fold the
-  -- coefficient functoriality `tateCohomologyFunctor.map (fixedRepMap (evalPairing))`
-  -- into the explicit cochain (`tensorCoeff ≫ fixedRepMap = finiteLayerCupCoeff`),
-  -- and identify the `H2π` target model with the
-  -- `tateCohomologyIsoGroupCohomology` transport in degree 2.
   -- Step 1: identify the B-leg with `tateCocycleClass (Rep.quotientToInvariants A V) 3 yRep hy`.
   rw [show ((eqToHom (by norm_num : tateCohomology (Rep.quotientToInvariants A (V : Subgroup G))
             ((Int.toNat 3 : ℕ) : ℤ) = tateCohomology (Rep.quotientToInvariants A (V : Subgroup G))
@@ -772,7 +762,7 @@ theorem finiteLayerCupCochainNegOne_homology_agreement
             (V : Subgroup G))
         (tensorCoeff (homRep A C) A (V : Subgroup G)) 2 (negOneTateCoord A C V z) yRep)
       (CFT.Cup.tateNegOneCupCochain_isCocycle _ _ _ _ _
-        (negOneTateCoord_normCoinvariants_zero A C V z) 1 yRep hy) with hcW
+        (negOneTateCoord_normCoinvariants_zero A C V z) 1 yRep hy)
   refine Eq.trans ?_ (rfl :
     (CFT.Foundations.tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C
         (V : Subgroup G)) 2).hom.hom

@@ -70,8 +70,13 @@ notes: |
     new rfl API lemma `finiteLayerCupCoeffEval_apply_coe` replaced a default-transparency `change`.
   - Declared + annotated: Pos::evalPairing_fixedLayer_coeff_square_swapped and
     Pos::profiniteLayerCup_evalPairing_swapped_eq_nakayamaPairing (tensorCoeff api-lemma verdict,
-    homFixedRepIsoOfSubgroup difficult verdict); NegOne::finiteLayerCupCochainNegOne_mem_cocycles (inherited `.types`).
-  - Long proofs: homology_agreement 131 -> 89 lines (extracted private `tateIso_hom_map_inv_π_cocyclesMk`, dropped stale
+    homFixedRepIsoOfSubgroup difficult verdict); NegOne::finiteLayerCupCochainNegOne_mem_cocycles (inherited `.types`,
+    construction, tateNegOneCupCochain api-lemma verdict); and, `cause: upstream` (seamcheck needs_ours = [], added in
+    review round 1): NegOne::sum_rho_coord_eq_zero_of_tateNorm_eq_zero, NegOne::negOneTateCoord_normCoinvariants_zero,
+    NegOne::negOneSrcClass_eq_tateNegOneClass (`.types`). All six declared seams are annotated.
+  - Review round 1 cleanup: dropped the stale plan comment in homology_agreement (now 82 lines), the unused `with hcW`,
+    and the stale "Deferred to dual-…" sentences in four docstrings.
+  - Long proofs: homology_agreement 131 -> 82 lines (extracted private `tateIso_hom_map_inv_π_cocyclesMk`, dropped stale
     plan comment); mem_cocycles reuses `negOneTateCoord_normCoinvariants_zero` (moved above it) instead of a 35-line inline
     duplicate. Three-question comments on the four proofs > 40 lines.
   Lessons:
@@ -84,3 +89,5 @@ notes: |
   - Next time, replicate the gate's seam step on just your modules (`seamcheck.py --cache none --upstream superset
     --uncaptured-ours-check-units 1000000 …` then `port_gate_check.py seams <json> <files>`, ~4 min for 3 modules):
     uncaptured rows naming `ours` constants are only judged by the ours-blocked check, which the plain run skips.
+  - Next time, annotate every declared marker, including `needs_ours = []` (upstream) rows: the gate only checks `ours`
+    annotations, so a missing upstream entry is caught only by the reviewer (cost a review round here).

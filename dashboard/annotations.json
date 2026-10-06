@@ -99,6 +99,42 @@
   "task": "port-duality-l50-3",
   "date": "2026-10-06"
  },
+ "CFT.Duality.FiniteLayerCupNegOne::backward.isDefEq.respectTransparency.types=false::negOneSrcClass_eq_tateNegOneClass": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyπ",
+   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
+   "CategoryTheory.ShortComplex.leftHomologyπ",
+   "LinearEquiv.funUnique"
+  ],
+  "note": "Marker inherited from port-source (BUMP A.1, `.types` knob): `↥(finiteLayerCycles A C V (-1))` vs `↑(… .sc (-1)).moduleCatLeftHomologyData.K` is default-defeq only, so the `moduleCatCyclesIso_inv_*_apply` rewrites need the knob. `negOneSrcClass` is tagged `@[implicit_reducible]` (this task, verdict tagged); seamcheck (.lake/port-seams-mine.json) row captured, needs_ours = []: the residual unfolds Mathlib's homology models (`HomologicalComplex.homologyπ`, `ShortComplex.moduleCatLeftHomologyData`/`leftHomologyπ`) and `LinearEquiv.funUnique`. Twin of FiniteLayerCupNegMap::negSuccSrcClass_eq_tateNegClass.",
+  "task": "port-duality-l50-3",
+  "date": "2026-10-06"
+ },
+ "CFT.Duality.FiniteLayerCupNegOne::backward.isDefEq.respectTransparency=false::negOneTateCoord_normCoinvariants_zero": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.tateNorm",
+   "CochainComplex.of.d",
+   "groupHomology.inhomogeneousChains.d",
+   "Finsupp.uniqueLinearEquiv"
+  ],
+  "note": "Markers (`respectTransparency false` and `defeqAttrib.useBackward true`) inherited from port-source: the degree-(-1) cocycle condition `z.property` is stated on the Tate complex's `(-1)` differential, which is Mathlib's `Rep.tateNorm` reached through `CochainComplex.of.d`/`CochainComplex.ConnectData`, and it is transported to the coinvariant norm kernel along `groupHomology.chainsIso₀`/`Finsupp.uniqueLinearEquiv`; those identifications are default-defeq only. seamcheck (.lake/port-seams-mine.json) row captured, needs_ours = [] (only Mathlib constants load-bear).",
+  "task": "port-duality-l50-3",
+  "date": "2026-10-06"
+ },
+ "CFT.Duality.FiniteLayerCupNegOne::backward.isDefEq.respectTransparency=false::sum_rho_coord_eq_zero_of_tateNorm_eq_zero": {
+  "cause": "upstream",
+  "needs": [
+   "Finsupp.lsum",
+   "Finsupp.sum",
+   "LinearMap.pi",
+   "Representation.norm"
+  ],
+  "note": "Marker inherited from port-source. At .implicit the `Finsupp.sum_fintype` rewrite under `Rep.tateNorm_eq` fails to typecheck its motive (seamcheck err: `ARG Eq.mpr … Finsupp.sum_fintype e (fun x => ⇑(LinearMap.pi fun x => B.ρ.norm)) …`): the `Finsupp.lsum`-built norm map only matches `Finsupp.sum`/`LinearMap.pi` after unfolding. Stated at clean `Rep ℤ Γ` generality, no CFT definition involved; seamcheck (.lake/port-seams-mine.json) row captured, needs_ours = [].",
+  "task": "port-duality-l50-3",
+  "date": "2026-10-06"
+ },
  "CFT.Duality.FiniteLayerCupTNAgreementPos::backward.isDefEq.respectTransparency=false::evalPairing_fixedLayer_coeff_square_swapped": {
   "cause": "construction",
   "needs": [

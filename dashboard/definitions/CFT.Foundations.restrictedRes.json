@@ -26,11 +26,16 @@
    "fix": "`attribute [implicit_reducible] restrictedRes` at the definition site in CFT/Foundations/TateChangeOfGroup.lean (revision 3 of port-profinitecohomology-l02-4, after merging port/cft: port-profinitecohomology-l01-6-1 closed having tagged `restrictedTateComplexHomologyIso` but not this definition, so the deferral had no owner). Landed together with the companion tag on `tateRes`.",
    "outcome": "WORKS: with both tags, the `set_option backward.isDefEq.respectTransparency false in` marker on CFT.ProfiniteCohomology.TateCohomologyZeroRes::tateZeroπ_comp_tateRes was deleted and the module builds; seamcheck lists no CFT.* constant in that theorem's `needs` any more (only Mathlib's tateComplexFunctor / tateCohomologyFunctor / homologyFunctor / Adjunction.mk' / Rep.resCoindHomEquiv), `hidden_needs_ours` = 0. The annotation entry for that marker was removed. The rule-1 concern recorded above does not apply: rule 1 judges pre-existing files only on added file-level lines.",
    "evidence": "`lake build CFT.ProfiniteCohomology.TateCohomologyZeroRes` green without the marker (.lake/zr.log); `python3 dashboard/tools/seamcheck.py --repo . --out .lake/zr-seams.json CFT.ProfiniteCohomology.TateCohomologyZeroRes`: checked 3, fail 1 (hidden, upstream-only), hidden_needs_ours 0; full `lake build` + `bash scripts/port-gate.sh` green."
+  },
+  {
+   "fix": "Companion API lemma `homologyMap_restrictedRes : HomologicalComplex.homologyMap (restrictedRes A H) n = (tateCohomologyFunctor n).map ((Rep.resCoindAdjunction k H.subtype).unit.app A)` (`rfl`), next to the tag; mirror of `homologyMap_restrictedCor` (task port-debt-foundations-tatechangeofgroup-1).",
+   "outcome": "WORKS: `tateRes_comp_tateδ` rewrites with it (plain `rw`) instead of relying on the definitional reading, and its `backward.isDefEq.respectTransparency false` marker was deleted. The theorem's seamcheck row stays FAIL on Mathlib-only constants (tateCohomologyFunctor / tateComplexFunctor / HomologicalComplex.homologyFunctor: the statement's `tateCohomology` is `(tateCohomologyFunctor n).obj`), so the seam is RELOCATED to a `::upstream::` annotation, not removed.",
+   "evidence": "`lake build CFT.Foundations.TateChangeOfGroup` green without the marker; seamcheck (.lake/seams2.json): tateRes_comp_tateδ needs_ours = []."
   }
  ],
  "reason": "Transparent wrapper: `tateComplex.map ((Rep.resCoindAdjunction k H.subtype).unit.app A)`: `tateComplex.map` of the adjunction unit — a functor applied to a named morphism; mirror of the tagged `restrictedCor`. Tagged `implicit_reducible` at the definition site in CFT/Foundations/TateChangeOfGroup.lean (tag landed by port-profinitecohomology-l02-4).",
  "wrapper": "`tateComplex.map ((Rep.resCoindAdjunction k H.subtype).unit.app A)`: `tateComplex.map` of the adjunction unit — a functor applied to a named morphism; mirror of the tagged `restrictedCor`.",
- "task": "port-profinitecohomology-l01-6-1-1, port-profinitecohomology-l02-4",
+ "task": "port-profinitecohomology-l01-6-1-1, port-profinitecohomology-l02-4, port-debt-foundations-tatechangeofgroup-1",
  "filed_by": "port-profinitecohomology-l02-4",
  "date": "2026-10-01"
 }

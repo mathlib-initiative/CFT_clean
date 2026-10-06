@@ -702,6 +702,35 @@ theorem tateSurjDeflation_tateH0Class (π : Γ' →* Γ) (hπ : Function.Surject
 
 end
 
+-- blueprint.tex foundations:inf-res (Prop. 1.29) — inflation commutes with the Tate degree cast
+/-- **Inflation commutes with `tateDegCast`.**  For a degree equality `m = n`
+(both `≥ 2`), the honest surjection inflation `tateSurjInflation π Z` intertwines
+the Tate degree casts on `Z` and on `Rep.res π Z`.  This is the output-slot
+degree-reconciliation half of route-A ingredient (iii): it lets the `Z`-slot
+inflation leg (`tateSurjInflation_comp_tateδ`) be transported across the
+dimension-shift degree relabel `(p + q) + 1 = (p + 1) + q`.  Proof is a
+`subst` on the degree equality. -/
+theorem tateDegCast_tateSurjInflation (π : Γ' →* Γ) (Z : Rep ℤ Γ)
+    (m n : ℤ) (hmn : m = n) (hm : 2 ≤ m) (hn : 2 ≤ n)
+    (t : tateCohomology Z m) :
+    (tateDegCast (Rep.res π Z) hmn).hom ((tateSurjInflation π Z m hm).hom t)
+      = (tateSurjInflation π Z n hn).hom ((tateDegCast Z hmn).hom t) := by
+  subst hmn
+  simp only [tateDegCast_refl, ModuleCat.id_apply]
+
+omit [Finite Γ'] [Finite Γ] in
+/-- The constant `0`-cochain attached to an invariant `x ∈ Aᴳ` is a `0`-cocycle (`d₀` vanishes
+because `A.ρ (g 0) x = x`).  Module-local twin of the private lemma of the same name in
+`CFT/Cup/TateExplicit.lean` (private there; making it public would change a landed
+signature). -/
+private theorem d_const_invariant_eq_zero {G : Type} [Group G] (A : Rep ℤ G)
+    (x : A.ρ.invariants) :
+    (inhomogeneousCochains.d A 0).hom (fun _ => (x : A)) = 0 := by
+  ext g
+  simp only [inhomogeneousCochains.d, ModuleCat.hom_ofHom, LinearMap.coe_mk, AddHom.coe_mk,
+    x.2 (g 0), Pi.zero_apply (M := fun _ => A), Fin.sum_univ_succ, Fin.sum_univ_zero,
+    add_zero, Fin.val_zero, zero_add, pow_one, neg_one_smul, add_neg_cancel]
+
 -- blueprint.tex eq:finrec-infl-cup — generic-module, generic-degree deflation–cup projection,
 -- native `(0, n)` slot
 /-- **`inflCupProj_gen` — the deflation–cup projection identity at the native
@@ -746,17 +775,8 @@ theorem inflCupProj_gen (π : Γ' →* Γ) (hπ : Function.Surjective π)
     βc hβc
   rw [hLHS, hRHS]
   set α' := resInvariantToInvariant π hπ A α with hα'
-  have hx0A : (inhomogeneousCochains.d A 0).hom (fun _ => (α' : A)) = 0 := by
-    ext g
-    simp only [inhomogeneousCochains.d, ModuleCat.hom_ofHom, LinearMap.coe_mk, AddHom.coe_mk,
-      α'.2 (g 0), Pi.zero_apply (M := fun _ => A), Fin.sum_univ_succ, Fin.sum_univ_zero,
-      add_zero, Fin.val_zero, zero_add, pow_one, neg_one_smul, add_neg_cancel]
-  have hx0resA : (inhomogeneousCochains.d (Rep.res π A) 0).hom
-      (fun _ => (α : Rep.res π A)) = 0 := by
-    ext g
-    simp only [inhomogeneousCochains.d, ModuleCat.hom_ofHom, LinearMap.coe_mk, AddHom.coe_mk,
-      α.2 (g 0), Pi.zero_apply (M := fun _ => Rep.res π A), Fin.sum_univ_succ, Fin.sum_univ_zero,
-      add_zero, Fin.val_zero, zero_add, pow_one, neg_one_smul, add_neg_cancel]
+  have hx0A := d_const_invariant_eq_zero A α'
+  have hx0resA := d_const_invariant_eq_zero (Rep.res π A) α
   have hR : inhomogeneousCochains.d C (0 + n)
       (fun g => φ.hom (CFT.Cup.cupCochain A B 0 n (fun _ => (α' : A)) βc g)) = 0 :=
     CFT.Cup.d_cochain_comp_eq_zero φ
@@ -793,13 +813,8 @@ theorem inflCupProj_gen (π : Γ' →* Γ) (hπ : Function.Surjective π)
     rfl
   -- Both explicit cup classes are wrapped in a Tate degree cast `((0+n:ℕ):ℤ) = (0:ℤ)+n`.
   -- Fold each side to a `tateCocycleClass` under one `tateDegCast` (defeq to the raw
-  -- `eqToHom`), pull the outer inflation across the RHS cast (inline degree-cast /
-  -- inflation commutation, `subst`), and apply `hcore`.
-  have hswap : ∀ {m₀ m₁ : ℤ} (h : m₀ = m₁) (h0 : 2 ≤ m₀) (h1 : 2 ≤ m₁)
-      (t : tateCohomology C m₀),
-      (tateSurjInflation π C m₁ h1).hom ((tateDegCast C h).hom t)
-        = (tateDegCast (Rep.res π C) h).hom ((tateSurjInflation π C m₀ h0).hom t) := by
-    intro m₀ m₁ h h0 h1 t; subst h; simp only [tateDegCast_refl, ModuleCat.id_apply]
+  -- `eqToHom`), pull the outer inflation across the RHS cast
+  -- (`tateDegCast_tateSurjInflation`), and apply `hcore`.
   change (tateDegCast (Rep.res π C)
         (show ((0 + n : ℕ) : ℤ) = 0 + (n : ℤ) by push_cast; ring)).hom
         (CFT.Cup.tateCocycleClass (Rep.res π C) (0 + n)
@@ -811,7 +826,8 @@ theorem inflCupProj_gen (π : Γ' →* Γ) (hπ : Function.Surjective π)
               (show ((0 + n : ℕ) : ℤ) = 0 + (n : ℤ) by push_cast; ring)).hom
             (CFT.Cup.tateCocycleClass C (0 + n)
               (fun g => φ.hom (CFT.Cup.cupCochain A B 0 n (fun _ => (α' : A)) βc g)) hR))
-  rw [hswap (show ((0 + n : ℕ) : ℤ) = 0 + (n : ℤ) by push_cast; ring)
+  rw [← tateDegCast_tateSurjInflation π C _ _
+        (show ((0 + n : ℕ) : ℤ) = 0 + (n : ℤ) by push_cast; ring)
         (by exact_mod_cast (show 2 ≤ 0 + n by omega)) (by omega)]
   exact congrArg
     (fun t => (tateDegCast (Rep.res π C)
@@ -1004,22 +1020,6 @@ private lemma shiftUpPairingLeft_resπ_ladder_g (f : G' →* G)
   exact key
 
 end LadderHelpers
-
--- blueprint.tex foundations:inf-res (Prop. 1.29) — inflation commutes with the Tate degree cast
-/-- **Inflation commutes with `tateDegCast`.**  For a degree equality `m = n`
-(both `≥ 2`), the honest surjection inflation `tateSurjInflation π Z` intertwines
-the Tate degree casts on `Z` and on `Rep.res π Z`.  This is the output-slot
-degree-reconciliation half of route-A ingredient (iii): it lets the `Z`-slot
-inflation leg (`tateSurjInflation_comp_tateδ`) be transported across the
-dimension-shift degree relabel `(p + q) + 1 = (p + 1) + q`.  Proof is a
-`subst` on the degree equality. -/
-theorem tateDegCast_tateSurjInflation (π : Γ' →* Γ) (Z : Rep ℤ Γ)
-    (m n : ℤ) (hmn : m = n) (hm : 2 ≤ m) (hn : 2 ≤ n)
-    (t : tateCohomology Z m) :
-    (tateDegCast (Rep.res π Z) hmn).hom ((tateSurjInflation π Z m hm).hom t)
-      = (tateSurjInflation π Z n hn).hom ((tateDegCast Z hmn).hom t) := by
-  subst hmn
-  simp only [tateDegCast_refl, ModuleCat.id_apply]
 
 -- blueprint.tex foundations:inf-res (Prop. 1.29); eq:finrec-infl-cup — X-slot inflation
 -- crosses the mixed Tate cup (route-A ingredient (iii))

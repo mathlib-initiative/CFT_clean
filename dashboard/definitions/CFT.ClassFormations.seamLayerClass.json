@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.seamLayerClass",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def",
+   "outcome": "no row names it after tagging; it appeared only in the unminimised set of the uncaptured row tateLESMapj_comp_tateδ0",
+   "evidence": "seamcheck before/after on CFT.ClassFormations.TateDeltaZeroConcrete (.lake/seams_tdzc.json -> .lake/seams_tdzc2.json): hidden `ours` rows 12 -> 2 (the two left are uncaptured heartbeat-timeout rows whose recorded sets name other definitions); `lake build CFT.ClassFormations.TateDeltaZeroConcrete` green, warning-free."
+  }
+ ],
+ "reason": "Transparent wrapper: the application `(tateCohomologyIsoGroupCohomology _ 1).inv (H1π _ (seamLayerCocycle …))` of two known maps.",
+ "task": "port-classformations-l47-4",
+ "date": "2026-10-06"
+}

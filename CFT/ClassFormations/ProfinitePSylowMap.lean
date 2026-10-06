@@ -46,6 +46,9 @@ theorem map_mem_pSylow {M N : ModuleCat.{u} k} (f : M ⟶ N) (p : ℕ)
 `map_mem_pSylow`). This is the map appearing in the `p`-part sequence of
 `cf:tate-les-lc`(iii). -/
 -- blueprint.tex cf:tate-les-lc(iii): the profinite p-Sylow functor on morphisms
+-- PORT (PORT_STANDARD.md rule 2): `@[implicit_reducible]` — a transparent wrapper, the
+-- codRestriction of the known composite `f ∘ (p-Sylow).subtype` (the shape of `pSylowMap`).
+@[implicit_reducible]
 noncomputable def pPrimaryMap {M N : ModuleCat.{u} k} (f : M ⟶ N) (p : ℕ) :
     abelianProfinitePSylow p (↥M) →+ abelianProfinitePSylow p (↥N) :=
   (f.hom.toAddMonoidHom.comp (abelianProfinitePSylow p (↥M)).subtype).codRestrict

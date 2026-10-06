@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.seamCompactLayer",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "repoint `exists_seamCompactProjGen_eq` through the existing `mem_seamCompactLayer` (Iff.rfl): `mem_seamCompactLayer.mpr hfix` instead of the raw `hfix` as the membership proof",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . CFT.ClassFormations.SeamPSylowAssemblyGen -> hidden_needs_ours 0 (was 3)"
+  }
+ ],
+ "reason": "Submodule defined by a carrier; its membership lemma is the intended unfolding point (same idiom as the ℤ sibling `exists_seamCompactProj_eq`).",
+ "task": "port-classformations-l51-3",
+ "date": "2026-10-07"
+}

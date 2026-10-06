@@ -1,8 +1,8 @@
 schema_version: '1'
 id: port-slab-15-followup-1
 title: 'Decide two undecided uncaptured seam rows of slab 15 (ContinuousInfResExact ×2)'
-status: open
-priority: default
+status: complete
+priority: high
 depends_on: []
 summary: The slab-15 finalize probed the PR's two undecided uncaptured rows in CFT.ProfiniteCohomology.ContinuousInfResExact (in-run
   ours-blocked `.default` check HB-TIMEOUT at 1M units) at 6M units; both were still running after 56 min and stay undecided. Decide
@@ -34,3 +34,39 @@ description: |
   Lessons go in this task's `notes:` (`Lessons:` block); do not edit TechDebt.md.
 notes: |
   Filed 2026-10-05 by port-slab-15-finalize.
+
+  Outcome (2026-10-06, port-slab-15-followup-1). Both rows decided with the stored-term probe (TechDebt.md Part II §20,
+  "upstream-only-allowed: OK clears the row"): no `ours` definition is load-bearing; each is an `upstream` seam on the one
+  Mathlib def `Rep.quotientToInvariantsFunctor` (plain `def`, no `@[implicit_reducible]`, no `_obj` simp lemma), now annotated.
+  Probe = seamcheck's template filtered to the row, `SeamCheck.run v .implicit none <allow> (units := 4000000)`
+  (`.lake/fu/implprobe.py`, not kept; ~3 s module load).
+  - ContinuousInfResExact.continuousInfResShiftStepLeftContDelta_eq: nothing allowed -> FAIL in 0.4 s,
+    `ARG groupCohomology.δ ⋯ : groupCohomology ((contShiftUpShortComplex A).map (Rep.quotientToInvariantsFunctor k U)).X₃ m ⟶ …
+    ≠ groupCohomology ((contShiftUp A).quotientToInvariants U) m ⟶ …`; ALLOW={Rep.quotientToInvariantsFunctor} -> OK (105 s).
+    Annotation `CFT.ProfiniteCohomology.ContinuousInfResExact::upstream::continuousInfResShiftStepLeftContDelta_eq`.
+  - ContinuousInfResExact.continuousInf_contShiftUp_δ_eq_deg: nothing allowed -> FAIL in 0.2 s,
+    `ARG (relInvariantsDiscreteModelIso B U).inv : discreteModel (B.quotientToInvariants U) ⟶ … ≠ discreteModel
+    (crossInfSourceQ B U).X₁ ⟶ …`; ALLOW={Rep.quotientToInvariantsFunctor} -> OK (164 s).
+    Annotation `CFT.ProfiniteCohomology.ContinuousInfResExact::upstream::continuousInf_contShiftUp_δ_eq_deg`.
+  Why the gate cannot capture them (cost, not `ours`): a per-node timing of the strict check (`isDefEq d aType` > 1.5 s logged)
+  on a scratch copy of the first row: 84 s in the single comparison of the general lemma's instance with the rewritten goal,
+  2 × 10 s typing the continuous δ at the def's clean type. A scratch `@id ((forgottenContCohomologyFunctor m).obj
+  (qTI (contShiftUpShortComplex A).X₃ U) = (…).obj (qTI (contShiftUp A) U)) (Eq.refl _)` costs 6.7 s while the same
+  identity without the functor costs 17 ms: Lean unfolds the implicit_reducible functor before comparing arguments. Variants
+  tried (scratch module importing the built one): plain `exact` without `with_implicit` (same term, 105 s); `exact gen _ U m _ _`
+  (elaboration timeout at whnf). A cure would have to make the goal's and the lemma's objects syntactically equal; `rw` of
+  `contShiftUp A` into `(contShiftUpShortComplex A).X₃` gives a motive that is not type-correct (the δ's type depends on it),
+  so nothing landed. Only the two misleading proof comments ("no default-transparency step") were corrected. No marker, no tag,
+  no verdict file: no `CFT.*` definition is involved.
+
+  Lessons:
+  - Next time a row is undecided at `.default`, run the stored-term `.implicit` probe with an allow set built from the first
+    error's Mathlib constants (`allow := ["Rep.quotientToInvariantsFunctor"]` as a NameSet): an OK decides the row in minutes,
+    where the ours-blocked `.default` probe ran > 56 min at 6M without an answer.
+  - To find what makes a stored-term check slow, time each `isDefEq d aType` inside a copy of seamcheck's `strict` and log
+    the nodes over 1.5 s to a file (`IO.FS.Handle.mk … .append`; `run_cmd` output is buffered): one node held 84 of 105 s.
+  - Watch for `(F.obj X =?= F.obj Y)` with an `@[implicit_reducible]` functor `F`: the checker unfolds `F` before comparing
+    `X`, `Y` (6.7 s vs 17 ms for the bare `X = Y`), so two spellings of one object inside functor images make a row slow
+    enough to go uncaptured. Test an identity at the checker with `@id (lhs = rhs) (Eq.refl _)`: a bare `rfl` lemma is not
+    measured (the top-level value is not compared with the declared type, §20).
+  harvested: port-slab-17-finalize

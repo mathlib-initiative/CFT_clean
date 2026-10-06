@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.homLayerCoeffReductionCohomologyIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] in CFT/ClassFormations/HomLayerCoeffReduction.lean",
+   "outcome": "worked; dependents rebuild green",
+   "evidence": "seamcheck CFT.ClassFormations.HomLayerCoeffReductionInfNat (.lake/seams2.json): homLayerCoeffReductionCohomologyIso_naturality_inf needs only ['Eq.mpr','CategoryTheory.eqToHom'] (was + homLayerCoeffReductionCohomologyIso); its marker was dropped"
+  }
+ ],
+ "reason": "Transparent wrapper: `.symm` of one `tateCohomologyIsoOfCompatiblePair` application under two `letI`s.",
+ "task": "port-classformations-l49-3",
+ "date": "2026-10-07"
+}

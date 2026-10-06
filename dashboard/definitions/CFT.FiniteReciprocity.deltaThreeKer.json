@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.FiniteReciprocity.deltaThreeKer",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "New rfl API lemma `deltaThreeKer_coe`; `negSeamBottom_sTwo_apply` passes `(deltaThreeKer_coe a n hn).symm` instead of `rfl`",
+   "outcome": "seam removed",
+   "evidence": "seamcheck .lake/seams2.json vs .lake/seams3.json"
+  }
+ ],
+ "reason": "Not a wrapper (subtype literal carrying the norm-kernel proof).",
+ "task": "port-finitereciprocity-l47-1",
+ "date": "2026-10-06"
+}

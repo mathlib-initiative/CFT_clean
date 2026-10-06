@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.finiteLayerCupNegMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] in CFT/Duality/FiniteLayerCupNegMap.lean",
+   "outcome": "body is `(isoCocycles₂ _).hom (cocyclesMk (finiteLayerCupNegCochain …) _)`, an application of Mathlib maps; full build green; finiteLayerCupNegMap_continuous no longer needs any CFT definition",
+   "evidence": ".lake/seams.json (before) vs .lake/seams2.json (after): seamcheck on CFT.Duality.FiniteLayerCupNegContinuity/FiniteLayerCupTNAgreement/HomRepLayerPPartIso; full `lake build` green after the tag"
+  }
+ ],
+ "reason": "Transparent wrapper: Mathlib's isoCocycles₂ applied to cocyclesMk of the explicit cochain.",
+ "task": "port-duality-l48-4",
+ "date": "2026-10-06"
+}

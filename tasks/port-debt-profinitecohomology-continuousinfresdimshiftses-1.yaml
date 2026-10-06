@@ -1,0 +1,138 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-continuousinfresdimshiftses-1
+title: 'Debt reduction: ContinuousInfResDimShiftSES — 6 set_option, 0 erw: clear or re-annotate the quotientToInvariantsFunctor
+  + map_H0Iso_hom_f seams'
+status: complete
+priority: default
+depends_on: []
+summary: 'The module has 6 core `set_option backward.isDefEq.respectTransparency false` sites, 0 `erw`, and 12 `change` tactics.
+  All 6 flags are already annotated and every CFT wrapper on their paths is already `@[implicit_reducible]`-tagged, so the
+  residual causes are Mathlib: sites 1–2 rest on `groupCohomology.map_H0Iso_hom_f`/`shortComplexH0` (which Mathlib itself
+  declares under the flag), and sites 3,4,5,6 all rest on the single root `(invSESa _).X₁` vs `quotientToInvariants` reducing
+  only through Mathlib''s `Rep.quotientToInvariantsFunctor.obj`. The task groups the sites by these two roots (plus the construction
+  variant at site 5), has the worker TRY one honest lever per root (morphism-level iso-pinning / object junction lemma; a
+  respectTransparency-free Mathlib restatement) under the ≤25-call budget, and — because net removal is likely 0 — otherwise
+  re-verify load-bearing by removal probe and refresh each `upstream`/`construction` annotation, holding `change` ≤ 12 and
+  sigdiff rule 5 OK, with no def-body respelling (which would merely move the seam onto `layerInfResSESaδ`).'
+description: |
+  # Debt reduction — CFT/ProfiniteCohomology/ContinuousInfResDimShiftSES.lean
+
+  **Module:** `CFT.ProfiniteCohomology.ContinuousInfResDimShiftSES` (2616 lines, landed).
+  **Task id:** `port-debt-profinitecohomology-continuousinfresdimshiftses-1`.
+  **Read everything through git** (`git -C /home/edison/workspace/CFT_clean show port/cft:<path>`); edit only the one module above.
+
+  **Counts before (grep `port/cft`, lock with `python3 dashboard/generate.py`):**
+  - scoped **core** `set_option … in`: **6** — all `backward.isDefEq.respectTransparency false` (0 `maxHeartbeats`/`maxRecDepth`, 0 `linter.*`).
+  - `erw`: **0** (nothing for `dashboard/tools/sweep_erw.py` to demote in this module).
+  - `change` tactics (soft debt): **12** — this number MUST NOT rise.
+
+  **Edison's principle (2026-10-03, F40):** porting is the priority; idle slots reduce `set_option`/`erw` on landed modules, and *reduction is NOT hiding the debt* — a flag is reduced only when the line is gone **and** the proof is honest at standard transparency.
+
+  **The no-hiding test (a change that fails any bullet is rejected):**
+  - The `set_option … in`/`erw` line is **gone** (not swapped for `change`/`show`; the module's `change` count stays ≤ 12).
+  - No `erw`↔flag swap; no flag moved onto a definition (def-level markers are §P3 debt).
+  - No `simp`/`unfold` of our own `def` (e.g. `invSESa`, `groupCohomologyIsoOfCompatiblePair`, `shortComplexH0`) that seamcheck then reports as a hidden `ours` seam; no file-level option; no `sorry`.
+  - No statement/hypothesis change: `python3 scripts/port_gate_check.py sigdiff port/cft` on the module must print **`rule 5 OK`**.
+  - Every site that STAYS ends with a ledger-holdable reason: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions have `dashboard/definitions/` verdicts.
+
+  ## State of play (read before starting)
+
+  All six sites are **already annotated** in `dashboard/annotations.json`, and every CFT wrapper on their proof paths already carries an `@[implicit_reducible]` `tagged` verdict under `dashboard/definitions/` (`layerInfResSESaX1CohObj`, `layerInfResSESaX1CohMap`, `layerInfResSESaX1Coh`, `layerInfResSESaX1CohLeftIso`, `layerInfResLeftIso`, `layerQuotQuotEquiv`). The two mechanical sweeps (§C6, §C19) already removed every non-load-bearing flag. So each remaining flag is load-bearing and the residual constant is **Mathlib**, not ours. This task is therefore *verify + attempt the one honest lever per root + refresh the ledger*, with the honest expectation that **net removal may be 0** — which F40 explicitly allows ("closing that [annotation] gap is part of the task even where nothing can be removed"). Do not force a removal by any hiding move.
+
+  ## Inventory
+
+  | # | Line | Declaration | Kind | Cause (ledger) | Residual (why load-bearing) |
+  |---|------|-------------|------|----------------|------------------------------|
+  | 1 | 1446 | `H0Iso_inv_comp_map` | respectTransparency | upstream | Mathlib `groupCohomology.map_H0Iso_hom_f` is itself declared under the flag; `(shortComplexH0 B).X₁ = ↥invariants` only after unfolding `groupCohomology.shortComplexH0`; `cancel_mono (shortComplexH0 C).f` + `simp [map_H0Iso_hom_f]` need it |
+  | 2 | 1465 | `layerInfResSESbGApp_naturality_H0` | respectTransparency | upstream | consumes site 1 via `simpa [resH0NatIso] using H0Iso_inv_comp_map`; crosses `Rep.quotientToInvariantsFunctor`/`shortComplexH0`; no CFT constant |
+  | 3 | 1822 | `layerInfResSESaX1CohMap_refl` | respectTransparency | upstream | `simp [layerInfResSESaX1CohMap, Iso.hom_inv_id]`: `𝟙 (groupCohomology (invSESa _).X₁)` vs `𝟙 (groupCohomology quotientToInvariants)`; bridge only via Mathlib `Rep.quotientToInvariantsFunctor.obj` |
+  | 4 | 1832 | `layerInfResSESaX1CohMap_comp` | respectTransparency | upstream | same root; `Iso.inv_hom_id_assoc` cancels middle leftIso across the same spelling |
+  | 5 | 2278 | `layerInfResSESaX1CohMap_eq_map` | respectTransparency | construction | same object root at `rw [Iso.comp_inv_eq]`; whole-term set keeps `groupCohomologyIsoOfCompatiblePair`, `cochainsIsoOfCompatiblePair` (both `restructured`) |
+  | 6 | 2454 | `layerInfResSESaX1CohLeftIso` | respectTransparency | upstream | def-level marker; naturality field `rw [Category.comp_id, layerInfResSESaX1CohMap, Category.assoc]` hits the same object seam (§P3 def marker) |
+
+  ## Grouped plan (ordered by potential yield)
+
+  **Group 1 — the `(invSESa _).X₁` vs `quotientToInvariants` object root (sites 3, 4, 6).** Highest potential yield: one honest root fix clears three flags. Root fact: `invSESa.X₁ := (shiftUpInvariantsShortComplex A H).X₁ = ((shiftUpShortComplex A).map (Rep.quotientToInvariantsFunctor k H)).X₁`, while `layerInfResLeftIso` is stated on `(quotientToInvariants A V).quotientToInvariants (U/V)`; the only gap is `Rep.quotientToInvariantsFunctor.obj = Rep.quotientToInvariants`, a Mathlib rfl that is **not** reducible. Levers to TRY, in §10 order:
+  1. Reprove `_refl`/`_comp` and the `layerInfResSESaX1CohLeftIso` naturality field **morphism-level on the explicitly named iso**: `rw [show layerInfResSESaX1CohMap A n U h = (layerInfResLeftIso …).hom ≫ (layerInfResLeftIso …).inv from rfl]` then finish with `Iso.hom_inv_id`/`Iso.inv_hom_id`/`Iso.inv_hom_id_assoc` on that pinned iso, so the resulting `𝟙`/object is the iso's own domain and no cross-spelling `.instances` unification is required.
+  2. If (1) doesn't elaborate, add a `@[simp]` object junction lemma rewriting the CohObj object to the leftIso-domain object and let it fire before the iso lemma.
+
+  If neither elaborates at standard transparency with GATE PASS + hidden-ours 0, KEEP the three flags and refresh their `upstream` annotations naming `Rep.quotientToInvariantsFunctor`, each with a one-line removal-probe record.
+
+  **Group 2 — the compatible-pair `construction` seam (site 5).** Same object root, surfacing at `rw [Iso.comp_inv_eq]`. Do AFTER Group 1: if the root is honestly fixed, re-measure `scripts/seamprobe.py CFT.ProfiniteCohomology.ContinuousInfResDimShiftSES layerInfResSESaX1CohMap_eq_map` — the flag may drop. Else KEEP as `construction`, citing the two existing `restructured` verdicts `CFT.Foundations.groupCohomologyIsoOfCompatiblePair` and `CFT.Foundations.cochainsIsoOfCompatiblePair` (do not re-spend budget on them), and refresh `needs_ours`.
+
+  **Group 3 — Mathlib H⁰ functoriality bridge (sites 1, 2).** Independent, lowest yield (pure Mathlib). `H0Iso_inv_comp_map` is the inverse of Mathlib's `map_H0Iso_hom_f`, which Mathlib declares under the same flag; site 2 consumes it. Try a respectTransparency-free Mathlib restatement (grep Mathlib master for a reducible `shortComplexH0_X₁`, an `isoH0`/`H0π`-based `_apply`, or a newer `map_H0Iso` form) and rewrite with plain `rw`/`simp`. Else KEEP both and refresh `upstream` annotations naming `groupCohomology.map_H0Iso_hom_f` and `groupCohomology.shortComplexH0`. Do NOT restate `H0Iso_inv_comp_map`'s hypotheses at the invariants spelling (sigdiff rule 5).
+
+  ## Procedure
+
+  1. Read **TechDebt.md Part I §8 (Defeq & transparency, ~934–1588), §10 (erw, 1650–1824), §13 (proof golf, 1825–2105)** and **Part III §F40 (~5862)** on `port/cft` first. Note the §10 order-of-preference and §F43 (the gate's hidden-ours count is baseline-relative; also list undeclared rows with non-empty `needs_ours`).
+  2. Baseline: `lake build CFT.ProfiniteCohomology.ContinuousInfResDimShiftSES`; `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.ContinuousInfResDimShiftSES` and record hidden `ours` (expect 0) + declared count + any undeclared rows with non-empty `needs_ours`.
+  3. Work **group by group** in the order above, staying within PORT_STANDARD §3's per-definition budget (**≤ 25 tool calls per definition**). For every flag, first run a **removal probe** (delete the `set_option … in`, build, capture the exact failure) so the "load-bearing" claim is measured, not assumed.
+  4. After each group: `lake build CFT.ProfiniteCohomology.ContinuousInfResDimShiftSES` + the same `seamcheck.py` invocation; read hidden/declared. For any definition you tag or give an API lemma, write one verdict file under `dashboard/definitions/<Decl>.json` with `"task": "port-debt-profinitecohomology-continuousinfresdimshiftses-1"` and the `tried`/`outcome`/`evidence` fields. `python3 dashboard/tools/sweep_erw.py run --files CFT/ProfiniteCohomology/ContinuousInfResDimShiftSES.lean` is allowed ONLY after tags/API lemmas land to demote freed `erw` — but this module has 0 `erw`, so it is N/A unless an API lemma you add introduces and then frees one.
+  5. For every flag that STAYS, write/refresh its `dashboard/annotations.json` entry: `upstream` naming the Mathlib decl (sites 1,2 → `groupCohomology.map_H0Iso_hom_f`/`groupCohomology.shortComplexH0`; sites 3,4,6 → `Rep.quotientToInvariantsFunctor`) or `construction` with verdict'd defs (site 5 → `groupCohomologyIsoOfCompatiblePair`, `cochainsIsoOfCompatiblePair`), each with a short measured note and the probe result.
+
+  ## Exit criteria
+
+  - `lake build CFT.ProfiniteCohomology.ContinuousInfResDimShiftSES` green (and full tree green if any tag touches a dependent).
+  - **GATE PASS** (`python3 scripts/port_gate_check.py …` / the staging gate).
+  - seamcheck hidden `ours` = **0** (baseline-relative, §F43); undeclared rows with non-empty `needs_ours` listed in notes; declared count down by exactly the markers removed.
+  - `set_option` and `erw` counts **strictly lower**, OR every remaining site annotated with a cause the ledger can hold (`upstream`/`construction` with verdicts).
+  - `change` count **not higher** (≤ 12).
+  - `python3 scripts/port_gate_check.py sigdiff port/cft` prints **`rule 5 OK`**.
+  - Notes record **before/after** `set_option`/`erw`/`change` counts and a **per-site outcome table** (removed | kept-upstream | kept-construction, with the Mathlib decl or verdict'd defs named).
+  - A **Lessons:** block of 1–5 bullets (e.g. whether the morphism-level iso-pin lever worked, and the exact Mathlib gap that blocks `(invSESa _).X₁`).
+
+  ## If a session runs out of budget
+
+  Commit the green, honest work only (`lake build` + GATE PASS at the commit); never commit a broken build or a hiding move. Leave the task status **open**. In notes, record: per-site progress, the exact removal-probe failures, which lever was tried and why it was dropped, current before/after counts, and the next concrete step. End commit messages with `Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>`.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/ContinuousInfResDimShiftSES.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 6, "erw": 0, "change": 12, "respectTransparency": 6, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-06 (worker), revised after review round 1: DONE. Counts before → after (grep of the module):
+  core `set_option … in` 6 → 5 (`respectTransparency` 6 → 5; sites 1–4 and 6 kept, site 5 removed), `erw` 0 → 0,
+  `change` tactics 12 → 12. seamcheck
+  (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ProfiniteCohomology.ContinuousInfResDimShiftSES`):
+  before fail 44 / declared 5 / hidden 39 (hidden ours 0); after fail 44 / declared 4 / hidden 40 (hidden ours 0,
+  declared ours 0). The one new hidden row is `layerInfResSESaX1CohMap_eq_map` (site 5), still a visible FAIL with
+  `needs_ours: []` (was [`groupCohomologyIsoOfCompatiblePair`, `cochainsIsoOfCompatiblePair`] under the flag) — RELOCATED,
+  re-keyed `<Module>::upstream::layerInfResSESaX1CohMap_eq_map`. No undeclared row has non-empty `needs_ours`.
+  GATE PASS; sigdiff rule 5 OK.
+
+  Per-site outcome:
+  | # | decl | outcome |
+  | 1 | H0Iso_inv_comp_map | kept-upstream (`groupCohomology.shortComplexH0`, `map_H0Iso_hom_f`); the hypothesis `hg` itself is typed only through `shortComplexH0`, so every flag-free variant (rw/cancel_mono, term `≫=` chain) failed on `(?f ≫ ?g) ≫ ?h` / not type-correct at implicit |
+  | 2 | layerInfResSESbGApp_naturality_H0 | kept-upstream (consumes site 1) |
+  | 3 | layerInfResSESaX1CohMap_refl | kept-upstream `Rep.quotientToInvariantsFunctor` (iso-pinned term `exact (layerInfResLeftIso …).hom_inv_id` compiles; `with_implicit exact` fails, .lake/scratch/S4.lean) |
+  | 4 | layerInfResSESaX1CohMap_comp | kept-upstream `Rep.quotientToInvariantsFunctor` (iso-pinned term with `let eV …` compiles; `with_implicit exact` fails, .lake/scratch/S5.lean) |
+  | 5 | layerInfResSESaX1CohMap_eq_map | marker removed, RELOCATED: `refine (Iso.comp_inv_eq (layerInfResLeftIso … hV'le _)).2 ?_` + `refine Eq.trans ?_ (map_comp …)`; row still a visible FAIL, needs_ours [] (was 2 construction defs) → `::upstream::` key |
+  | 6 | layerInfResSESaX1CohLeftIso (def) | kept-upstream `Rep.quotientToInvariantsFunctor` (term field compiles but is the hole-unifying variant that fails `.implicit` on `_comp`; unmeasured def) |
+  Round-1 review (C5, §C18): the first version removed the markers of sites 3, 4, 6 by terminal default-transparency
+  `exact`s; reverted to the original `simp only`/`rw` proofs under the flag, annotations restored under their
+  `backward.isDefEq.respectTransparency=false` keys with the probe recorded.
+  No tags, no API lemmas, no verdict files (every CFT def on the paths already had a `tagged` verdict).
+
+  Lessons:
+  - Next time a flag exists only because two spellings of one object meet in a `rw`/`simp` (`Iso.hom_inv_id`,
+    `Category.assoc`), try the iso lemma as a term on the *named* iso (`let e := …; exact … e.hom_inv_id`) — but it
+    only counts if the row still FAILs visibly or `with_implicit exact` passes; `(Category.assoc _ _ _)` with holes
+    still fails seamcheck (`ARG … .hom : groupCohomology (…quotientToInvariants…)`) because the holes unify with the goal.
+  - Watch for: seamcheck does NOT re-check the terminal ascription (proof-term type vs statement) at `.implicit` —
+    `layerInfResSESaX1CohMap_refl`/`_comp` reported OK while `with_implicit exact <term>` failed with `Type mismatch`.
+    Run the `with_implicit` oracle (TechDebt.md §8 absorber test) and keep the marker: a removal whose terminal
+    ascription fails with_implicit is §C18 hiding, and RELOCATED applies only when the row still FAILs in seamcheck.
+  - The single Mathlib gap behind `(invSESa _ _).X₁` ≠ `Rep.quotientToInvariants` at `.implicit` is that
+    `Rep.quotientToInvariantsFunctor` is a plain `def` (Mathlib already tags `Rep.invariantsFunctor` and
+    `ShortComplex.map` `@[implicit_reducible]`); an upstream tag would clear sites 3–6 here and ~20
+    hidden rows of this module (top unfolded constant in .lake/seams2.json).
+  - `rw [← groupCohomology.map_comp …]` on a goal that mixes spellings fails without the flag ("target expression is
+    not type-correct under the implicit transparency level"); `refine Eq.trans ?_ (map_comp …)` does the same step
+    without needing the goal to be implicit-type-correct.
+  harvested: port-slab-17-finalize

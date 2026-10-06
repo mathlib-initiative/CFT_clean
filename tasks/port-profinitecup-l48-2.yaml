@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecup-l48-2
 title: "Port 1 ProfiniteCup module(s), import level 48, slab 17: SeamCtsEngineInputS"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l47-4, port-cup-l10-1, port-profinitecup-l32-1]
 summary: "Port 1 module(s) of CFT.ProfiniteCup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,30 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  Session 2026-10-05 (worktree_000465): ported CFT/ProfiniteCup/SeamCtsEngineInputS.lean.
+  - Retired names: `fixedRep X U` -> `Rep.quotientToInvariants X U` (map row `fixedRep`), qualified
+    `CFT.Foundations.tateCohomology` -> Mathlib root `tateCohomology` (map row `Foundations.tateCohomology`).
+    No map entries added.
+  - File-level `attribute [local instance] Fintype.ofFinite` replaced by the module-specific
+    `private noncomputable local instance instFintypeOfFiniteSCEIS` (plain deletion fails: the
+    `tateCohomology` fields of `EngineInputSide` need a `Fintype`).
+  - Tagged `@[implicit_reducible]`: `sALift`, `sAConn` (`(Rep.diagonalHomEquiv …).symm` of an explicit
+    cochain), `sADoublePrime` (`sALift ≫ fixedRepMap …`), and `CFT.Cup.invariantsToHomCochainH0`
+    (`invariantsToHomCochainCyclesH0 A ≫ homologyπ 0`, in CFT/Cup/CochainDescent.lean). Verdict files under
+    dashboard/definitions/. `invariantTrivialHom` (existing api-lemma verdict) cited: consumer repointed
+    to `invariantTrivialHom_hom_apply`. seamcheck: needs_ours = [] on every row, hidden ours = 0.
+  - Declared seams left (all upstream, annotated): `.types false` on inhomogeneousCochainsStandardIso_hom_f_symm,
+    diagonalHomEquiv_standardComplex_d, diagonalHomEquiv_invariantCochainZero; `respectTransparency false` on
+    invariantCochainZero_seamConnectingInvariant_eq. Dropped as dead: one `maxRecDepth` and the
+    `respectTransparency false` on sHclADoublePrime. `erw [Linear.homCongr_symm_apply]` -> `rw`.
+  - `omit … in` added (unusedSectionVars, no statement change in the sigdiff sense) on 10 theorems.
+  Lessons:
+  - Next time, test each per-declaration `set_option` by deleting it alone and rebuilding (a 9-line shell loop
+    over `grep -n ^set_option`, ~20 s per probe here): 2 of 9 were dead after the port.
+  - Next time a def is `(Rep.diagonalHomEquiv …).symm f` typed over `completeStandardComplex.X n`, tag it at once:
+    every consumer that feeds it back to `diagonalHomEquiv` otherwise names it in `needs_ours`
+    (seamcheck errors `ARG <def> : (completeStandardComplex …).X n ⟶ _`).
+  - Watch for seamcheck's `--assume` what-if in `--upstream superset` mode: it did not change `needs_ours`
+    here; only a real tag + rebuild + `--cache none` run (~7 min for this 600-line module) was conclusive.
+  harvested: port-slab-17-finalize

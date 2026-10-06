@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-tatenakayama-l44-1
 title: "Port 3 TateNakayama module(s), import level 44, slab 17: FiniteCoeffFiniteness, SplittingModuleGroupIso, TensorSes"
-status: open
+status: complete
 priority: high
 depends_on: [port-cyclic-l20-1, port-tatenakayama-l22-1, port-tatenakayama-l43-1]
 summary: "Port 3 module(s) of CFT.TateNakayama from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
@@ -57,3 +57,29 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  Done 2026-10-06 (worktree_000444): all three modules ported, green, warning-free, GATE PASS
+  (`bash scripts/port-gate.sh`: hidden ours 0, uncaptured ours-blocked OK 3).
+  - Retired names: `restrictedShortComplex_shortExact … ⊤` (two-line spellings, G₁/G₂) ->
+    `(Rep.shortExact_res (⊤ : Subgroup Gᵢ).subtype).2 (…)`; four whole-application map rows added
+    (TechDebt.md Part III §C15, same proposition, a proof argument of `TateCohomology.δ`).
+  - Tagged `@[implicit_reducible]` (verdict files in dashboard/definitions/): splittingCarrierEquiv,
+    splittingCoeffAddEquiv, splittingIndexEquiv, splittingModuleGroupIso, splittingTopEquiv,
+    resLeftRegularRelabel, tnSes1Tensor, tnSes2Tensor, gammaCupTensor (CFT/TateNakayama/Theorem.lean) and
+    CFT.Foundations.resTrivialIso (`Iso.refl _`, CompleteStandardComplexGroupIso.lean).
+  - Declared seams: none. Revision (reviewer, turn 2): the two `tateCup` markers first declared on
+    `gammaCupTensor_eq_deltaSqTensor` / `tateCup_tateH0Class_one_left_apply` were decorative (the file
+    builds unchanged without them; the gate's `blockours` column is OK) — markers and annotations removed.
+  - All `erw` replaced by `rw` (none kept).
+  - Long proof: `gammaCupTensor_eq_deltaSqTensor` (~95 lines): three-questions comment above it; two
+    helpers extracted (`tateCohomologyFunctor_map_eqToHom_apply`, `tateCup_tateH0Class_one_left_apply`);
+    the rest is intrinsic degree-transport bookkeeping (no tateCup seam; no construction to fix).
+  Lessons:
+  - Next time a source proof splits a whole-application retirement key over two lines, add the map row
+    with the literal `\n` + indentation spelling; sigdiff matches the text, not the term (TechDebt.md Part II §21).
+  - Before declaring a seam on an uncaptured row, check the gate's `blockours` column (or run seamcheck with
+    `--uncaptured-ours-check-units`): `needs_ours` on an uncaptured row is an over-approximation (see
+    dashboard/definitions/CFT.Cup.tateCup.json), and a marker the proof builds unchanged without is not a declaration.
+  - Next time, run `scripts/port-gate.sh` under `nohup … > .lake/gate.log &` and poll: the seam stage alone
+    exceeds the 600 s bash cap, and a foreground call is interrupted and lost.
+  harvested: port-slab-17-finalize

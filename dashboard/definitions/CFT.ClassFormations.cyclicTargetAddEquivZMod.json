@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.cyclicTargetAddEquivZMod",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "consumer `zmodToQModZ_one` (CFT/FiniteReciprocity/Inflation.lean) rewrote with the definition's equation lemma (`rw [cyclicTargetAddEquivZMod, AddEquiv.symm_symm, zmodAddEquivOfGenerator_apply_one]`, the form `zmodToQModZ_charEval` already used) instead of `unfold cyclicTargetAddEquivZMod`",
+   "outcome": "zmodToQModZ_one: needs_ours [cyclicTargetAddEquivZMod] -> [] (row OK)",
+   "evidence": "seamcheck before/after (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.FiniteReciprocity.Inflation CFT.FiniteReciprocity.NakayamaMapNaturality CFT.FiniteReciprocity.NaturalityGroupIsoZMod` → .lake/seams2.json/.lake/seams3.json); `lake build` of the three modules green, 0 warnings"
+  }
+ ],
+ "reason": "No new API lemma was added: the fix is that the consumer (`zmodToQModZ_one`) rewrites with the definition's own equation lemma (`rw [cyclicTargetAddEquivZMod, …]`) instead of `unfold`, so `api-lemma` here means 'the equation lemma is the interface'. Not a wrapper (an `AddEquiv` built in tactic mode with `have` proofs, `(zmodAddEquivOfGenerator hgen hcard).symm`), hence no tag (defining module CFT/ClassFormations/FiniteLayerClassModule.lean; the consumer fix sufficed).",
+ "task": "port-finitereciprocity-l49-1",
+ "date": "2026-10-06"
+}

@@ -1,0 +1,24 @@
+{
+ "definition": "CFT.ClassFormations.homReducedCoeffMap",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "tag `homReducedN` `@[implicit_reducible]` (it clears the statement-level `homReducedN U` vs `U.map (mk' U)` mismatch of `homReducedCoeffMap_eq_mor`)",
+   "outcome": "the theorem still fails, now only at its closing `ext; rfl`: `ARG Eq.refl (Rep.Hom.hom (homReducedCoeffMap A C U K U K hUK hUK hfixA)) … ≠ … = Rep.Hom.hom ((Rep.resFunctor (homReducedQuot …)).map (homFixedRepIso …).hom ≫ (resIhomIso …).hom ≫ coeffTransportMor … ≫ (homFixedRepIso …).inv)`",
+   "evidence": "BLOCK_UNITS=1000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ClassFormations.CofinalLayerHomTNPosResidualCoeffTransport CFT.ClassFormations.homReducedCoeffMap_eq_mor (FAIL, run 2026-10-06)"
+  },
+  {
+   "fix": "tag `coeffTransportMor` `@[implicit_reducible]` (it is `ihomCongrMor (residualCoeffReconIsoA …) (residualCoeffReconMorphismC …)` under four `letI`s)",
+   "outcome": "no change: the same `Eq.refl` failure (the identity is between the bodies of `homReducedCoeffMap`'s `quotInvariantsChange ≫ (quotientToInvariantsFunctor _).map homReducedCoeffStep` and the structure-built isos `homFixedRepIsoOfSubgroup`/`residualCoeffRecon*`); tag reverted",
+   "evidence": "BLOCK_UNITS=1000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ClassFormations.CofinalLayerHomTNPosResidualCoeffTransport CFT.ClassFormations.homReducedCoeffMap_eq_mor (FAIL with the tag, run 2026-10-06)"
+  },
+  {
+   "fix": "API lemma `homReducedCoeffMap_hom_apply_coe` (HomLayerReducedInflation.lean, rfl): on the underlying internal-hom vector `((homReducedCoeffMap …).hom x).1 = (homReducedCoeffStep …).hom x.1`; reprove `homReducedCoeffMap_eq_mor` elementwise: `Rep.hom_ext (DFunLike.ext _ _ fun x => Subtype.ext ?_)`, then `@LinearMap.ext ℤ ℤ _ _ _ _ _ _ (Rep.hV2 _) (Rep.hV2 _) …` (explicit `Rep.hV2` instances dodge the toIntModule/hV2 diamond that plain `LinearMap.ext` hits), then `rw` through homFixedRepIso_{inv,hom}_hom_apply_coe, the `coeffTransportMor` equation lemma, the new carrier-form `ihomCongrMor_hom_apply_apply`, residualCoeffReconMorphismC_hom_coe, resIhomIso_hom_hom_apply, Rep.resMap_hom_apply, this lemma, the tagged homReducedCoeffStep, Foundations.quotInvariantsChange_hom_apply, Submodule.coe_inclusion, and the new `residualCoeffReconIso_inv_coe`",
+   "outcome": "seam removed: the theorem typechecks without the `respectTransparency false` marker and its seamcheck row names no CFT definition; the marker and the annotation are deleted",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --cache none --upstream min --hb-recheck-units 40000000 --uncaptured-ours-check-units 1000000 --out .lake/seam-rev.json CFT.ClassFormations.CofinalLayerHomTNPosResidualCoeffTransport (2026-10-08): homReducedCoeffMap_eq_mor FAIL row with needs_ours [] (only the Mathlib Rep.ihom carrier `↑(A.ihom.obj B)` vs `A →ₗ B` in the statement, Mathlib convention); no marker, no annotation"
+  }
+ ],
+ "reason": "Consumers reach the underlying vector through `homReducedCoeffMap_hom_apply_coe` (rfl, seamcheck-clean). Its one seam here (`homReducedCoeffMap_eq_mor`) is gone; the plain-`LinearMap.ext` diamond recorded at homFixedRepIsoOfSubgroup.json tried[2] is avoided by passing `Rep.hV2` explicitly, and the DFunLike-free ihom carrier is handled by stating the pointwise lemmas in the `show A.V →ₗ[k] B.V from φ` form.",
+ "task": "port-classformations-l50-2",
+ "date": "2026-10-08"
+}

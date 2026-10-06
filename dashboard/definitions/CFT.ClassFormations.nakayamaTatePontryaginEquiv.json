@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.nakayamaTatePontryaginEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "two rfl-API lemmas in its defining module FiniteNakayamaTatePontryagin: `nakayamaTatePontryaginEquiv_apply_eq_qCircleHom` (value at y) and `nakayamaTatePontryaginEquiv_apply_eq_characterModule` (as `characterModulePontryaginDualEquiv` of the CharacterModule-form character, any `Finite` witness); `nakayamaTatePontryaginEquiv_apply` and `nakayamaTatePontryaginEquiv_zrep_zero_eq_reciprocityIso` rewrite with them instead of `have h : … := rfl; rw [h]` ladders",
+   "outcome": "seams removed from both consumers (needs_ours -> [])",
+   "evidence": "seamcheck FiniteNakayamaTatePontryaginNat / FiniteNakayamaTateReciprocity: nakayamaTatePontryaginEquiv_apply no longer fails; zrep_zero_eq_reciprocityIso now needs only Mathlib constants (AddEquiv.toMultiplicative, Iso.toLinearEquiv, LinearEquiv.ofLinearMap)"
+  }
+ ],
+ "reason": "tactic-built `def` (a `MulEquiv.trans` assembled under a `haveI : Finite …` from a theorem), not a transparent wrapper; its unfolding lemmas are the interface",
+ "task": "port-classformations-l48-2",
+ "date": "2026-10-06"
+}

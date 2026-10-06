@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.FiniteReciprocity.tnZeroDual",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "repoint the `hL`/`hR` steps of tnZeroDual_naturality_res_corDual from `rfl` (which unfolds the whole tnZeroDual body: torsionArrowEquiv, qArrowCharEquiv, zmodQZTorsionEquiv, invTop, …) to the existing rfl-API lemma `tnZeroDual_hom_apply` by `rw [ModuleCat.hom_comp, LinearMap.comp_apply, tnZeroDual_hom_apply]`",
+   "outcome": "rw fails: `Did not find an occurrence of the pattern ((ModuleCat.Hom.hom (tnZeroDual ?C ?c ?hC ?hγ).hom) ?α) ?β` with the note `The target expression is not type-correct under the implicit transparency level`. Cause (pp.explicit diff of hypothesis vs goal): the H-side tnZeroDual has domain `tateCohomology ((Rep.ihom Zrep_H).obj (Rep.res H.subtype C)) 0`, the statement composes it after `tateRes` landing in `tateCohomology (Rep.res H.subtype ((Rep.ihom Zrep_G).obj C)) 0`; the two agree only by unfolding Mathlib's Rep.ihom / Representation.linHom / Rep.res — a statement-level identification, not tnZeroDual",
+   "evidence": "lake build CFT.FiniteReciprocity.NakayamaMapNaturality (.lake/w-build3.log, trace_state with pp.explicit)"
+  },
+  {
+   "fix": "use `tnZeroDual_hom_apply` in term mode for `hL`/`hR` (`tnZeroDual_hom_apply (Rep.res H.subtype C) (resClassCocycle C c H) … _ y` and `tnZeroDual_hom_apply C c hC hγ α ((tateCor Zrep H 2).hom y)`), so the elaborator's default-transparency check unfolds only the Mathlib composite/object identifications and never tnZeroDual (same idiom as Naturality.lean's hL/hR, commit b731b4722)",
+   "outcome": "tnZeroDual_naturality_res_corDual went from NOT CAPTURED (unminimised needs_ours of 12 CFT definitions incl. tnZeroDual, invTop, tateCup, homologyIsoOp) to CAPTURED with needs_ours [] (needs = Rep.ihom, Representation.linHom, Representation.trivial, CharacterModule.dual, LinearMap.toAddMonoidHom, AddMonoidHom.toIntLinearMap, eqToHom, Eq.mpr — Mathlib only); its `set_option backward.isDefEq.respectTransparency false in` marker is removed and the build stays green; the row is annotated `cause: upstream`",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --cache none --out .lake/seams-nmn.json CFT.FiniteReciprocity.NakayamaMapNaturality (marker kept) and .lake/seams-nmn2.json (marker removed)"
+  }
+ ],
+ "reason": "tnZeroDual is a tactic-built iso composite (adjoint iso, degree eqToIso, ihom.mapIso of the invariant-map linear equiv, codomain identification), a construction rather than a wrapper; `tnZeroDual_hom_apply` (rfl) is its interface. The remaining declared row naturality_ver_square names tnZeroDual only in an unminimised NOT-CAPTURED superset (its proof never unfolds tnZeroDual; `.default` recording hits the heartbeat limit), so no further fix is owed at the definition",
+ "task": "port-debt-finitereciprocity-invtop-1",
+ "date": "2026-10-06"
+}

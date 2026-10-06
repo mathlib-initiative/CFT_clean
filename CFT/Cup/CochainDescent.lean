@@ -175,6 +175,9 @@ noncomputable def invariantsToHomCochainCyclesH0 (A : Rep k G) :
 `(homCochainComplex A).homology 0`.  Built directly from the complete standard
 resolution — no reference to the Tate comparison bridge. -/
 -- blueprint.tex cup:tate (proof (ii)) — invariants → Hom-complex degree-0 homology
+-- PORT (PORT_STANDARD.md rule 3): `@[implicit_reducible]` — transparent wrapper, the composite
+-- `invariantsToHomCochainCyclesH0 A ≫ homologyπ 0` of two known maps.
+@[implicit_reducible]
 noncomputable def invariantsToHomCochainH0 (A : Rep k G) :
     (Rep.invariantsFunctor k G).obj A ⟶ (homCochainComplex A).homology 0 :=
   invariantsToHomCochainCyclesH0 A ≫ (homCochainComplex A).homologyπ 0

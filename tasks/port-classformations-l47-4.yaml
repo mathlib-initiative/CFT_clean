@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l47-4
 title: "Port 6 ClassFormations module(s), import level 47, slab 17: HomReductionIso, HomStationaryLeg, RelativeTNFgDualBase, TateDeltaZeroConcrete, TateLESExactA', TateLESExactAPos"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l01-2, port-classformations-l07-1, port-classformations-l13-2, port-classformations-l14-4, port-classformations-l33-2, port-classformations-l42-2, port-classformations-l46-3, port-profinitecohomology-l01-5, port-profinitecohomology-l04-1, port-profinitecohomology-l05-2, port-profinitecohomology-l07-2, port-profinitecohomology-l07-3, port-profinitecohomology-l24-1, port-profinitecohomology-l27-1, port-profinitecohomology-l30-1, port-profinitecohomology-l32-1]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
@@ -60,3 +60,33 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10-06 (worker, worktree_000451): all six modules ported, green, warning-free, sigdiff OK.
+  - Retired names: `fixedRep` -> `Rep.quotientToInvariants` (removed from every `open CFT.ProfiniteCohomology (…)` list first),
+    `CFT.Foundations.tateCohomology(Functor)` -> Mathlib root names (`(k := ℤ)` -> `(R := ℤ)`), `CFT.Foundations.tateδ` ->
+    `TateCohomology.δ`. File-level `attribute [local instance] Fintype.ofFinite` -> private named local instances
+    (`instFintypeOfFiniteHomStationaryLeg`, `instFintypeOfFiniteTateDeltaZeroConcrete`; RelativeTNFgDualBase needed none);
+    `HasFiniteBiproducts.of_hasFiniteProducts` -> named local instance; `attribute [local instance 100000] Rep.hV2` (3x) deleted (dead).
+  - Tagged `@[implicit_reducible]` in TateDeltaZeroConcrete (verdict files under dashboard/definitions/): `layerInfl`,
+    `seamCocycleFun`, `seamLayerCocycle`, `seamLayerClass`, `seamConnectingInvariant`, `layerInvariant`, `layerTateConnecting`:
+    hidden `ours` 12 -> 2 uncaptured heartbeat-timeout rows; then `tateδ0_hom_apply` (rfl API lemma, verdict api-lemma) cleared
+    `tateδ0_tateZeroFromInvariants`. Gate: GATE PASS, hidden ours 0, declared ours 1 (`layerInfl_naturality`, needs
+    `tateProfinite`, existing verdict). `seamLayerClass_eq_layerTateConnecting` stays an undecided uncaptured row (ours-blocked
+    check out of its 1e6-unit budget; its recorded `ours` set is empty) — probe with `seam_blockours_probe.py` and larger
+    BLOCK_UNITS if a later finalize wants it decided.
+  - HomStationaryLeg: `IsClassModule` seam removed via `isClassModule_iff` (existing api-lemma verdict); hand-built initial-object
+    colimit cocone replaced by Mathlib's `isIso_ι_of_isInitial`; `finite_free_quotientToInvariants` extracted.
+  - Flags: TateLESExactA' `.types false` and three TateDeltaZeroConcrete flags were dead (removed); four kept, annotated.
+  - Unused port-source binders kept and referenced with `have _ := h` (TechDebt.md §21 binder-names rule): hA
+    (homStationaryTransitionIso), hf/hsurj, hi (x2), hAdisc/hSE, hexact/hmono (layerTateConnecting) — listed for Edison.
+  Lessons:
+  - Next time a port-source proof builds a colimit cocone over an initial index object by hand, use Mathlib's
+    `isIso_ι_of_isInitial` (all transitions iso follow from those out of the initial object by `IsIso.eq_inv_comp`): 40 lines -> 10.
+  - Next time a module defines its own cocycle/class wrappers (`Subtype.mk` of known data, `Quotient.liftOn'` of a known function,
+    composites), tag them `@[implicit_reducible]` before reading the seam list: one tag round cleared 10 of 12 hidden `ours` rows here.
+  - Watch for the `sed`-rename trap on `CFT.Foundations.tateCohomology` (TechDebt.md Part II "rename sed needs the end guard"): it hit
+    `tateCohomologyIsoGroupCohomology` again; use `(?![\w'])`.
+  - Seamcheck on a 2400-line module takes ~17 min: launch it `setsid nohup` with the gate's own flags (`--cache auto --upstream min
+    --hb-recheck-units 40000000 --uncaptured-ours-check-units 1000000`) so the gate run is a cache hit, and do not rebuild the module
+    while it runs.
+  harvested: port-slab-17-finalize

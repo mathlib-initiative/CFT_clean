@@ -82,6 +82,12 @@ def main() -> int:
     if declares_public(SRC, "attributed"):
         bad.append("`declares_public` accepted a private declaration")
 
+    # a declaration with an explicit namespace prefix is a public declaration of its last component
+    # (needed by the verbatim-move exemption: the dotted token is part of the moved signature)
+    rooted = "namespace CFT.X\n\ntheorem _root_.CFT.X.rooted (n : Nat) : n = n := rfl\n"
+    if not declares_public(rooted, "_root_.CFT.X.rooted") or declares_public(rooted, "ooted"):
+        bad.append("`declares_public` mishandled a `_root_.`-prefixed declaration")
+
     if bad:
         print("FAIL:\n  " + "\n  ".join(bad))
         return 1

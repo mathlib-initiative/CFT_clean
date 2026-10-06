@@ -64,6 +64,11 @@ noncomputable def ihomPrecomp {N M : Rep k G} (i : N ⟶ M) (V : Rep k G) :
 -- default-transparency unfolding to see through it (PORT_STANDARD.md §3 rule 2).
 attribute [implicit_reducible] ihomPrecomp
 
+/-- The named unfolding point of `ihomPrecomp`: it is `MonoidalClosed.pre` evaluated at `V`.
+Proofs rewrite with this rather than unfolding the definition. -/
+theorem ihomPrecomp_eq_app {N M : Rep k G} (i : N ⟶ M) (V : Rep k G) :
+    ihomPrecomp i V = (MonoidalClosed.pre i).app V := rfl
+
 lemma ihomPrecomp_id (M V : Rep k G) :
     ihomPrecomp (𝟙 M) V = 𝟙 ((Rep.ihom M).obj V) := by
   rw [ihomPrecomp, MonoidalClosed.pre_id]; rfl
@@ -85,46 +90,6 @@ lemma ihomPrecomp_hom {N M : Rep k G} (i : N ⟶ M) (V : Rep k G) (φ : M.V →�
   -- `lTensor_tmul`/`rTensor_tmul` are `rfl`; `exact` absorbs them definitionally.
   simp only [ihomPrecomp]
   exact h2
-
-set_option backward.isDefEq.respectTransparency false in
-/-- **Contravariance / functoriality on composition.** Precomposition reverses
-composition: for `i : N ⟶ M` and `j : P ⟶ N`, `ihomPrecomp i V ≫ ihomPrecomp j V
-= ihomPrecomp (j ≫ i) V`. Proved by carrier extensionality using `ihomPrecomp_hom`. -/
-lemma ihomPrecomp_comp {N M P : Rep k G} (i : N ⟶ M) (j : P ⟶ N) (V : Rep k G) :
-    ihomPrecomp i V ≫ ihomPrecomp j V = ihomPrecomp (j ≫ i) V := by
-  refine Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun φ => ?_))
-  rw [Rep.hom_comp_toLinearMap, LinearMap.comp_apply, ihomPrecomp_hom, ihomPrecomp_hom,
-    ihomPrecomp_hom, Rep.hom_comp_toLinearMap, ← LinearMap.comp_assoc]
-
-set_option backward.isDefEq.respectTransparency false in
-/-- **Additivity: zero.** `ihomPrecomp` sends the zero morphism to the zero morphism. -/
-lemma ihomPrecomp_zero (N M V : Rep k G) :
-    ihomPrecomp (0 : N ⟶ M) V = 0 := by
-  refine Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun φ => ?_))
-  rw [ihomPrecomp_hom, Rep.zero_hom, Representation.IntertwiningMap.zero_toLinearMap,
-    LinearMap.comp_zero]
-  rfl
-
-set_option backward.isDefEq.respectTransparency false in
-/-- **Additivity: sum of two morphisms.** `ihomPrecomp` is additive in its morphism
-argument. -/
-lemma ihomPrecomp_add {N M : Rep k G} (i i' : N ⟶ M) (V : Rep k G) :
-    ihomPrecomp (i + i') V = ihomPrecomp i V + ihomPrecomp i' V := by
-  refine Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun φ => ?_))
-  rw [ihomPrecomp_hom, Rep.add_hom, Representation.IntertwiningMap.add_toLinearMap,
-    LinearMap.comp_add, Rep.add_hom, Representation.IntertwiningMap.add_toLinearMap,
-    LinearMap.add_apply, ihomPrecomp_hom, ihomPrecomp_hom]
-
-/-- **Additivity: finite sum of morphisms.** `ihomPrecomp` commutes with finite
-sums in its morphism argument. -/
-lemma ihomPrecomp_sum {J : Type*} {N M : Rep k G} (s : Finset J) (m : J → (N ⟶ M))
-    (V : Rep k G) :
-    ihomPrecomp (∑ j ∈ s, m j) V = ∑ j ∈ s, ihomPrecomp (m j) V := by
-  classical
-  induction s using Finset.induction with
-  | empty => simp [ihomPrecomp_zero]
-  | insert a s ha ih =>
-      rw [Finset.sum_insert ha, Finset.sum_insert ha, ihomPrecomp_add, ih]
 
 /-! ## `ℤ`-additivity of `MonoidalClosed.pre` as a natural transformation
 
@@ -162,6 +127,40 @@ theorem pre_add {M N : Rep k G} (u v : N ⟶ M) :
     Preadditive.add_comp, Preadditive.add_comp]
   congr 1 <;> rw [← MonoidalClosed.uncurry_eq, MonoidalClosed.uncurry_pre]
 
+/-- **Contravariance / functoriality on composition.** Precomposition reverses
+composition: for `i : N ⟶ M` and `j : P ⟶ N`, `ihomPrecomp i V ≫ ihomPrecomp j V
+= ihomPrecomp (j ≫ i) V`. Proved at the natural-transformation level from
+`MonoidalClosed.pre_map`. -/
+lemma ihomPrecomp_comp {N M P : Rep k G} (i : N ⟶ M) (j : P ⟶ N) (V : Rep k G) :
+    ihomPrecomp i V ≫ ihomPrecomp j V = ihomPrecomp (j ≫ i) V := by
+  rw [ihomPrecomp_eq_app, ihomPrecomp_eq_app, ihomPrecomp_eq_app, MonoidalClosed.pre_map,
+    NatTrans.comp_app]
+  rfl
+
+/-- **Additivity: zero.** `ihomPrecomp` sends the zero morphism to the zero morphism. -/
+lemma ihomPrecomp_zero (N M V : Rep k G) :
+    ihomPrecomp (0 : N ⟶ M) V = 0 := by
+  rw [ihomPrecomp_eq_app, pre_zero, NatTrans.app_zero]
+  rfl
+
+/-- **Additivity: sum of two morphisms.** `ihomPrecomp` is additive in its morphism
+argument. -/
+lemma ihomPrecomp_add {N M : Rep k G} (i i' : N ⟶ M) (V : Rep k G) :
+    ihomPrecomp (i + i') V = ihomPrecomp i V + ihomPrecomp i' V := by
+  rw [ihomPrecomp_eq_app, ihomPrecomp_eq_app, ihomPrecomp_eq_app, pre_add, NatTrans.app_add]
+  rfl
+
+/-- **Additivity: finite sum of morphisms.** `ihomPrecomp` commutes with finite
+sums in its morphism argument. -/
+lemma ihomPrecomp_sum {J : Type*} {N M : Rep k G} (s : Finset J) (m : J → (N ⟶ M))
+    (V : Rep k G) :
+    ihomPrecomp (∑ j ∈ s, m j) V = ∑ j ∈ s, ihomPrecomp (m j) V := by
+  classical
+  induction s using Finset.induction with
+  | empty => simp [ihomPrecomp_zero]
+  | insert a s ha ih =>
+      rw [Finset.sum_insert ha, Finset.sum_insert ha, ihomPrecomp_add, ih]
+
 /-- **`MonoidalClosed.pre` packaged as an additive group homomorphism**
 `(N ⟶ M) →+ (ihom M ⟶ ihom N)`. -/
 noncomputable def preHom (M N : Rep k G) : (N ⟶ M) →+ ((ihom M) ⟶ (ihom N)) where
@@ -182,8 +181,8 @@ theorem pre_zsmul {M N : Rep k G} (m : ℤ) (u : N ⟶ M) :
 /-- **Contravariant internal-hom dual of a short complex.** Applying `Hom(-, V)` to
 `X : X₁ →f X₂ →g X₃` yields the reversed short complex
 `ihom(X₃,V) → ihom(X₂,V) → ihom(X₁,V)`, with maps `ihomPrecomp X.g` and
-`ihomPrecomp X.f`. The complex identity `f ≫ g = 0` follows from `pre` reversing
-composition (`MonoidalClosed.pre_map`) and `X.zero`. -/
+`ihomPrecomp X.f`. The complex identity `f ≫ g = 0` follows from precomposition
+reversing composition (`ihomPrecomp_comp`), `X.zero` and `ihomPrecomp_zero`. -/
 -- blueprint.tex triviality:p-elementary (Step 2, Hom(-,V) of the ambient SES)
 noncomputable def ihomShortComplex (X : ShortComplex (Rep k G)) (V : Rep k G) :
     ShortComplex (Rep k G) where
@@ -192,12 +191,12 @@ noncomputable def ihomShortComplex (X : ShortComplex (Rep k G)) (V : Rep k G) :
   X₃ := (Rep.ihom X.X₁).obj V
   f := ihomPrecomp X.g V
   g := ihomPrecomp X.f V
-  zero := by
-    change (MonoidalClosed.pre X.g).app V ≫ (MonoidalClosed.pre X.f).app V = 0
-    rw [← NatTrans.comp_app, ← MonoidalClosed.pre_map, X.zero]
-    apply MonoidalClosed.uncurry_injective
-    rw [MonoidalClosed.uncurry_pre, MonoidalClosed.uncurry_eq]
-    simp
+  zero := by rw [ihomPrecomp_comp, X.zero, ihomPrecomp_zero]
+
+-- Transparent wrapper (`ShortComplex.mk (ihomPrecomp X.g V) (ihomPrecomp X.f V) _` on the internal
+-- homs): tagged so that consumers reading its fields need no default-transparency unfolding
+-- (PORT_STANDARD.md §3 rule 2).
+attribute [implicit_reducible] ihomShortComplex
 
 @[simp] lemma ihomShortComplex_X₁ (X : ShortComplex (Rep k G)) (V : Rep k G) :
     (ihomShortComplex X V).X₁ = (Rep.ihom X.X₃).obj V := rfl
@@ -207,6 +206,12 @@ noncomputable def ihomShortComplex (X : ShortComplex (Rep k G)) (V : Rep k G) :
 
 @[simp] lemma ihomShortComplex_X₃ (X : ShortComplex (Rep k G)) (V : Rep k G) :
     (ihomShortComplex X V).X₃ = (Rep.ihom X.X₁).obj V := rfl
+
+@[simp] lemma ihomShortComplex_f (X : ShortComplex (Rep k G)) (V : Rep k G) :
+    (ihomShortComplex X V).f = ihomPrecomp X.g V := rfl
+
+@[simp] lemma ihomShortComplex_g (X : ShortComplex (Rep k G)) (V : Rep k G) :
+    (ihomShortComplex X V).g = ihomPrecomp X.f V := rfl
 
 /-- **Right-exactness of `Hom(-, V)` on a `k`-linearly split SES.** If `X` is short
 exact and the underlying `k`-module SES splits — carried as a `k`-linear retraction
@@ -374,7 +379,6 @@ theorem ihomShortComplex_shortExact_of_injective {X : ShortComplex (Rep k G)}
     (forget₂ (Rep k G) (ModuleCat k))
   exact ShortComplex.shortExact_of_iso e.symm hCSE
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Left-exactness of `Hom(-, V)`, mono half (unconditional in the target).**
 For `X` short exact and any target `V`, the first map of the contravariant
 internal-Hom dual `ihomShortComplex X V` is a monomorphism. This is the
@@ -395,9 +399,7 @@ theorem ihomShortComplex_mono_f {X : ShortComplex (Rep k G)} (hX : X.ShortExact)
     have hh : (ihomPrecomp X.g V).hom.toLinearMap φ
         = (ihomPrecomp X.g V).hom.toLinearMap ψ := h
     rw [ihomPrecomp_hom X.g V φ, ihomPrecomp_hom X.g V ψ] at hh
-    refine LinearMap.ext fun y => ?_
-    obtain ⟨x, rfl⟩ := hg y
-    simpa using LinearMap.congr_fun hh x
+    exact (LinearMap.cancel_right hg).1 hh
   exact hmono
 
 /-- **Middle-exactness of `Hom(-, V)` (unconditional in the target).** For `X`

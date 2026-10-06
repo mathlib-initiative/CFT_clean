@@ -1,0 +1,156 @@
+schema_version: '1'
+id: port-debt-foundations-shapirostdchangeofgroup-1
+title: 'Debt reduction: CFT/Foundations/ShapiroStdChangeOfGroup.lean — 4 set_option, 2 erw: tag stdChangeOfGroupChainMap,
+  restate local hcancel, mirror ShapiroGlue upstream triage'
+status: complete
+priority: default
+depends_on: []
+summary: 'The std-side mirror of ShapiroGlue, 164 lines, 2 defs + 3 lemmas. Inventory: 4 scoped core set_option (3 backward.isDefEq.respectTransparency=false
+  on stdChangeOfGroupChainMap_f_zero / barResolution_augmentation_isoInv / stdChangeOfGroupChainMap_lifts_id, 1 maxRecDepth
+  4000 on the last), 2 erw (erw [hcancel]; erw [Finsupp.linearCombination_single]), 1 change (must not rise). No annotations
+  exist for this module yet. The sibling task port-debt-foundations-shapiroglue-1 already reduced the identical bar-side proofs,
+  so the template is exact: tag stdChangeOfGroupChainMap @[implicit_reducible] like barChangeOfGroupChainMap (+ verdict) and
+  swap the _f_zero rfl for Functor.mapHomologicalComplex_map_f; the erw [hcancel] is genuinely removable by restating the
+  LOCAL have hcancel at the goal''s .hom spelling; the erw [Finsupp.linearCombination_single] and the barResolution.π / mapProjectiveResolution
+  crossings are Mathlib-only (upstream, same needs as the sibling). The dominant hiding trap: do NOT bridge the lifts_id flag
+  with a new change (soft debt would rise).'
+description: |2
+
+  # Debt reduction — `CFT/Foundations/ShapiroStdChangeOfGroup.lean` (task `port-debt-foundations-shapirostdchangeofgroup-1`)
+
+  **Module:** `CFT/Foundations/ShapiroStdChangeOfGroup.lean` (164 lines; 2 defs + 3 lemmas, on `port/cft`). Read everything through git: `git -C /home/edison/workspace/CFT_clean show port/cft:<path>`. Never read the working tree; never change statements.
+
+  **Counts before (verified by recount on port/cft):** 4 scoped core `set_option … in` (3 `backward.isDefEq.respectTransparency false` at lines 78/90/114 + 1 `maxRecDepth 4000` at line 115), 2 `erw` sites (line 108 `erw [hcancel]`, line 161 `erw [Finsupp.linearCombination_single]`), 1 `change` (line 153 — the only real one; the other "change" occurrences are the docstring phrase "change-of-group"). No `linter.*` options. **No annotations exist for this module yet** (inherited `Foundations.*` module — closing that annotation gap is part of this task even where nothing is removed).
+
+  **Edison's principle (2026-10-03, TechDebt §F40):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and *reduction is NOT hiding the debt* — a site counts as reduced only when the line is gone AND the proof is honest at the standard transparency.
+
+  **The no-hiding test (a fix is rejected if it does any of these):**
+  - replaces the flag/erw with a `change`/`show`-only bridge — the dashboard counts `change` as soft debt (confirmed: `::change::`-keyed rows exist in the ledger) and **this module's `change` count (1) must not rise**;
+  - swaps an `erw` for a flag or a flag for an `erw`;
+  - moves a marker onto a definition as the only change, or uses a file-level option / `sorry`;
+  - `simp`/`unfold`s one of our own defs so seamcheck then reports a hidden `ours` seam;
+  - changes any statement or hypothesis — `python3 scripts/port_gate_check.py sigdiff port/cft` on the module must print `rule 5 OK`.
+
+  Both mechanical sweeps (§C6, §C19) already removed every flag the compiler did not insist on, so **every remaining site is load-bearing**: this is proof/definition work under PORT_STANDARD §3's per-definition budget (≤ 25 tool calls per definition), not a sweep. Every site that stays must end with a recorded reason — an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions have verdicts.
+
+  ## Why this module is a near-exact mirror (and the one structural difference)
+  This is the **std-side analogue of `CFT/Foundations/ShapiroGlue.lean`**, whose debt task `port-debt-foundations-shapiroglue-1` (2026-10-03) already reduced the identical bar-side proofs. Read those outcomes first — they are the template and the measured evidence:
+  - `dashboard/definitions/CFT.Foundations.barChangeOfGroupChainMap.json` (verdict `tagged`) and `CFT.Foundations.shRes.json` (verdict `tagged`);
+  - annotations `CFT.Foundations.ShapiroGlue::upstream::barChangeOfGroupChainMap_lifts_id`, `CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::barResolution_augmentation_single`, `CFT.Foundations.ShapiroGlue::upstream::diagonalSuccIsoFree_inv_single_gen`;
+  - `barCmp` / `barCmpComponent` verdicts are `api-lemma` (the @[simp] lemmas `barCmp_f`, `barCmpComponent_hom_single` are what to use, already used here).
+
+  **One real structural difference, do not let the "mirror" framing hide it.** The sibling `barChangeOfGroupChainMap` is a `HomologicalComplex.Hom` *structure literal* (`f i := barChangeOfGroupComp H i`), so its `.f 0` is definitionally the degreewise map: it needs **no** `_f_zero` lemma, and its `barChangeOfGroupChainMap_lifts_id` reaches the goal with **two pre-existing `change`s and NO respectTransparency flag** (the ShapiroGlue flag that "fell" leaves an `upstream` row because the `.implicit` seamcheck re-check still fails on Mathlib constants). The std `stdChangeOfGroupChainMap` is instead a `≫`-*composite* of three chain maps, which has two consequences here:
+  1. `stdChangeOfGroupChainMap_f_zero` has no direct sibling lemma; it legitimately decomposes the composite via `rw [stdChangeOfGroupChainMap, HomologicalComplex.comp_f, HomologicalComplex.comp_f]` before the single `Functor.mapHomologicalComplex` `.map`/`.f` crossing that `simp only [Functor.mapHomologicalComplex_map_f]` closes.
+  2. `stdChangeOfGroupChainMap_lifts_id` currently has **one `change` (line 153) + the flag**, not the sibling's two-change/no-flag shape. A "free" second structural `change` is therefore NOT available — adding one to make the flag fall would raise this module's soft-debt `change` count = hiding. This is the dominant trap (site 114).
+
+  ## Inventory (verified exact against port/cft)
+
+  | line | declaration | kind | text | why load-bearing (diagnosis) | honest approach | hiding risk |
+  |---|---|---|---|---|---|---|
+  | 78 | `stdChangeOfGroupChainMap_f_zero` | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | after `rw [stdChangeOfGroupChainMap, HomologicalComplex.comp_f, HomologicalComplex.comp_f]`, the closing `rfl` crosses Mathlib `Functor.mapHomologicalComplex` `.map`/`.f` defeq (`((resFunctor …).mapHomologicalComplex _).map inv .f 0 = (resFunctor …).map (inv.f 0)`) | tag `stdChangeOfGroupChainMap` `@[implicit_reducible]` (`attribute` form, +verdict) like `barChangeOfGroupChainMap`; swap closing `rfl`→`simp only [Functor.mapHomologicalComplex_map_f]`; drop flag. `rw [stdChangeOfGroupChainMap]` fires the def's equation lemma (syntactic, independent of the tag) | no `change`/`show` bridge; the flag must FALL, not relocate onto the def; after tagging re-check no hidden `ours` on the def |
+  | 90 | `barResolution_augmentation_isoInv` | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | `rw [show (barResolution k G).π.f 0 = … from rfl]` crosses Mathlib `barResolution` (`π := isoStandardComplex.hom ≫ εToSingle₀`, no `π` API lemma) — sibling measured 'not type-correct under implicit' | try off after the erw-fix; if it breaks, keep + `upstream` (needs verified by seamcheck; expect a subset of `Rep.barResolution`, `Rep.barComplex.isoStandardComplex`, `Rep.standardComplex.εToSingle₀`), copy sibling note | no `change`; a kept flag needs a verified Mathlib-only `needs` |
+  | 108 | `barResolution_augmentation_isoInv` | erw | `erw [hcancel]` | **genuinely reducible (verify empirically)**: local `have hcancel` is stated in FunLike-coercion spelling, goal (after `rw [show … from rfl, Rep.comp_apply]`) shows `.hom`-applications → plain `rw` can't match | restate the LOCAL `have hcancel` at the `.hom` spelling (same body: `rw [← Rep.comp_apply, ← HomologicalComplex.comp_f, Iso.inv_hom_id, HomologicalComplex.id_f, Rep.id_apply]`, adjusting coercions), or use `Iso.inv_hom_id_apply`, so plain `rw [hcancel]` fires — local-have change, NOT sigdiff. If it genuinely resists, keep the erw with a cited `upstream`/`construction` annotation rather than any hiding move | no erw→change; no new set_option |
+  | 114 | `stdChangeOfGroupChainMap_lifts_id` | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | reaches `(barResolution k G).π.f 0` through Mathlib `Functor.mapProjectiveResolution` + `singleObjXSelf`/`single`; same crossing as sibling `barChangeOfGroupChainMap_lifts_id` (there the flag fell but an `upstream` row remained) | mirror sibling: explicit `simp only [Functor.mapHomologicalComplex_map_f, HomologicalComplex.singleMapHomologicalComplex_hom_app_self]` + the @[simp] API lemmas `barCmp_f`/`barCmpComponent_hom_single` + the existing single `change`; else keep + `upstream` (sibling's exact needs) | **DOMINANT TRAP: do NOT add a new `change`** — bar side had 2 pre-existing, we have 1; adding one raises soft debt = hiding |
+  | 115 | `stdChangeOfGroupChainMap_lifts_id` | maxRecDepth | `set_option maxRecDepth 4000 in` | default recDepth (512) exceeded: deep `simp only` over `shRes`/`mapProjectiveResolution`/`IntertwiningMap.comp_apply` + `Fintype.ofFinite` instance search (`attribute [local instance] Fintype.ofFinite`, line 49) | after Group 3 trims simp sets, re-measure and lower/remove; else keep + `elab-depth` annotation (model `CFT.Cup.DiagonalNegPos::maxRecDepth=4000::termIso_conj_d_negInt_single`, `needs: []`) | no higher bump to paper over slowness; no file-level |
+  | 161 | `stdChangeOfGroupChainMap_lifts_id` | erw | `erw [Finsupp.linearCombination_single]` | after `rw [Rep.standardComplex.ε]`, `ε` is `ofHom (linearCombination ∘ₗ coeffLinearEquiv)` typed at `of (ofMulAction …)` vs `(standardComplex k G).X 0`; `rw` can't match — identical to sibling `barResolution_augmentation_single`'s 2nd erw (`upstream`) | `upstream`: record cause naming `MonoidAlgebra.coeffLinearEquiv`/`Rep.standardComplex.ε` (verify the set via seamcheck); `sweep_erw.py` demote only after Groups 1-3 land | no erw→change; no ε restatement (sigdiff) |
+
+  ## Grouped plan (ordered by expected yield)
+
+  1. **Tag the wrapper + fix `_f_zero`** (site 78). `attribute [implicit_reducible] stdChangeOfGroupChainMap` right after the def (`attribute` form, NOT `@[...]`, so sigdiff sees an unchanged signature); verdict file `dashboard/definitions/CFT.Foundations.stdChangeOfGroupChainMap.json` (verdict `tagged`, reason "transparent wrapper: the composite of the three comparison chain maps `(isoStandardComplex k ↥H).hom ≫ barCmp H ≫ Res((isoStandardComplex k G).inv)`", task `port-debt-foundations-shapirostdchangeofgroup-1`); closing `rfl`→`simp only [Functor.mapHomologicalComplex_map_f]`; drop flag. Cleanest win + clears consumer seams in `ShapiroStdBarMatch`.
+  2. **`barResolution_augmentation_isoInv`** (sites 108, then 90). Restate the local `have hcancel` to the goal spelling → plain `rw [hcancel]` (removes the erw honestly). Then triage the flag: likely `upstream` (π-less `barResolution`).
+  3. **`stdChangeOfGroupChainMap_lifts_id` respectTransparency** (site 114). Mirror the sibling with named Mathlib lemmas and the existing single `change`; flag falls or is annotated `upstream`. **No new change.**
+  4. **`maxRecDepth 4000`** (site 115). Depends on Group 3; re-measure, lower/remove, else `elab-depth` annotation.
+  5. **ε erw** (site 161). `upstream`, same Mathlib-ε seam as sibling; demote via `sweep_erw.py` only after Groups 1-3.
+
+  ## Procedure
+  1. Read `TechDebt.md` Part I §8 (Defeq & transparency, header at line 934), §10 (`erw`, header at 1650), §13 (proof golf, header at 1866); read Part III §F40 (the policy, line 5862) and §F43 (undeclared rows with non-empty `needs_ours`, line 5923). Read the sibling `ShapiroGlue.lean` proofs `barChangeOfGroupChainMap_lifts_id` and `barResolution_augmentation_single` and their annotations/verdicts (the three ShapiroGlue annotations and the four verdict files named above all exist on `port/cft`).
+  2. Work group by group, in the order above. Stay within ≤ 25 tool calls per definition.
+  3. After each group: `lake build CFT.Foundations.ShapiroStdChangeOfGroup`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.ShapiroStdChangeOfGroup` and read both the hidden and declared seam lists. Hidden `ours` must be 0 (gate baseline-relative); also list any undeclared row with a non-empty `needs_ours` (§F43).
+  4. For every definition you tag or add an API lemma to, write one `dashboard/definitions/<Def>.json` verdict file with task `port-debt-foundations-shapirostdchangeofgroup-1` (at minimum `stdChangeOfGroupChainMap`).
+  5. For every site that stays, write its annotation in `dashboard/annotations.json` with the correct key and a `cause`, seamcheck-verified `needs`, a measured `note`, `task`, `date`:
+     - kept respectTransparency flag → `CFT.Foundations.ShapiroStdChangeOfGroup::backward.isDefEq.respectTransparency=false::<decl>`, `cause: upstream` (or `construction`);
+     - a respectTransparency flag you REMOVED but whose `.implicit` seamcheck re-check still fails on Mathlib constants → `…::upstream::<decl>` (this is the sibling `barChangeOfGroupChainMap_lifts_id` case);
+     - kept `maxRecDepth` → `…::maxRecDepth=4000::<decl>`, `cause: elab-depth`;
+     - kept `erw` → `…::erw::<decl>` (append `::1`/`::2` if two erws share one decl).
+     Copy and adapt the sibling's notes where the mechanism is identical.
+  6. `python3 dashboard/tools/sweep_erw.py run --files CFT/Foundations/ShapiroStdChangeOfGroup.lean` is allowed ONLY after tags/API lemmas are in place, to demote what they freed.
+  7. Check `python3 scripts/port_gate_check.py sigdiff port/cft` on the module prints `rule 5 OK`. Re-run `python3 dashboard/generate.py` (or `grep -c` the three patterns) to get after-counts; confirm `change` count is not higher than 1.
+
+  ## Exit criteria
+  - `lake build CFT.Foundations.ShapiroStdChangeOfGroup` green; GATE PASS.
+  - seamcheck hidden `ours` = 0.
+  - `set_option` and `erw` counts strictly lower than before, OR every remaining site carries an annotation the ledger can hold (`upstream`/`construction`/`elab-depth` with verified `needs`).
+  - `change` count not higher than 1.
+  - sigdiff vs `port/cft` prints `rule 5 OK`.
+  - Notes record before/after counts (set_option/erw/change), seamcheck before/after, GATE PASS, and a per-site outcome table (reduced / annotated-upstream / annotated-construction / annotated-elab-depth).
+  - A `Lessons:` block of 1-5 bullets.
+
+  ## If a session runs out of budget
+  Commit the green work (module must `lake build` and GATE PASS at the commit), leave the task status open, and write `notes:` with: which groups landed, current set_option/erw/change counts, the per-site outcome so far, and the next group to attempt. Never commit a red module or a `sorry`.
+
+  ## Expected realistic outcome
+  On the sibling, most respectTransparency flags fell to `upstream` (Mathlib-only residuals) rather than vanishing, and `barResolution_augmentation_single` kept its flag + both erws as `upstream`. Expect here: site 108 erw removed cleanly; site 78 flag removed via the tag + `mapHomologicalComplex_map_f`; sites 90, 114, 161 most likely `upstream` with verified Mathlib `needs`; site 115 reduced if Group 3 trims the proof, else `elab-depth`. Even a module whose counts barely move but whose six sites all gain a correct annotation (from zero today) satisfies F40.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/ShapiroStdChangeOfGroup.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 4, "erw": 2, "change": 1, "respectTransparency": 3, "heartbeats_or_recdepth": 1}.
+
+  Session 1 (2026-10-04): superseded by the round-2 revision below (reviewer rejected two §C18 relocations).
+
+  Round 2 (2026-10-04): superseded by round 3 below for l.78 only (reviewer: the bare-`rfl` `_f_zero` was a relocation).
+
+  Round 3 (2026-10-04) — DONE. Final counts before → after: core set_option 4 → 4 (respectTransparency 3 → 3;
+  maxRecDepth 4000 → 800, a reduction of the value only), erw 2 → 2, change 1 → 1. No flag removed; the module's
+  proof text is port-source except the maxRecDepth value. No tag, no new declarations, statements unchanged
+  (sigdiff rule 5 OK). Net result of the task: every one of the six sites now carries an honest annotation (zero at
+  filing) and the recursion-depth budget is 5x smaller.
+  Seamcheck after (.lake/seams5.json): 3 checked, 0 OK, 3 FAIL declared (`stdChangeOfGroupChainMap_f_zero`,
+  `barResolution_augmentation_isoInv`, `stdChangeOfGroupChainMap_lifts_id`); hidden 0; needs_ours [] everywhere.
+  Per-site outcome:
+  - l.78 flag on `_f_zero`: KEPT, port-source proof `rw [stdChangeOfGroupChainMap, comp_f, comp_f]; rfl` restored,
+    annotated `…::backward.isDefEq.respectTransparency=false::stdChangeOfGroupChainMap_f_zero` upstream, needs
+    [Functor.mapProjectiveResolution, Rep.barResolution] (seams5, same as seams0). Flag-off the comp_f rewrites cannot
+    match through the `(shRes H).complex` codomain. Round 2's bare `rfl` was RELOCATED, not reduced: seamcheck said OK
+    only because the top-level value is not compared with the declared type (TechDebt.md l.2940); `with_implicit rfl`
+    still failed, and that `rfl` additionally unfolds our `stdChangeOfGroupChainMap`. Reverted.
+  - `stdChangeOfGroupChainMap` tag: DROPPED, verdict file deleted. Measured that it removes no seam: tag on vs tag off
+    gives identical seamcheck on this module (`_f_zero` OK both ways, .lake/seams3.json vs .lake/seams4.json) and on
+    both consumers ShapiroStdBarMatch / ShapiroStdBarReshape (.lake/seams_cons_on.json vs .lake/seams_cons_off.json;
+    neither mentions the def in any `needs`); `stdChange_comp_res_isoStd_hom` (ShapiroStdBarReshape l.78) still needs
+    its flag with the tag on ('rewrite failed', l.88). The round-1 "load-bearing" evidence only existed because the
+    round-1 `lifts_id` bypassed `_f_zero`. PORT_STANDARD rule: a tag only where it removes a seam.
+  - l.90 flag on `barResolution_augmentation_isoInv`: KEPT, port-source text, annotated
+    `…::backward.isDefEq.respectTransparency=false::barResolution_augmentation_isoInv` upstream (flag-off:
+    `Rep.comp_apply` fails after the `show (barResolution k G).π.f 0 = … from rfl`).
+  - l.108 `erw [hcancel]`: KEPT, annotated `…::erw::barResolution_augmentation_isoInv` upstream. Measured flag on:
+    `rw [hcancel]` fails with the port-source, `.hom`-restated, and mixed-spelling `hcancel` alike (hidden carrier
+    `(barResolution k G).complex.X 0`). The round-1 terminal `exact (congrArg _ hcancel).trans …` was reverted.
+  - l.114 flag on `lifts_id`: KEPT, port-source API-lemma route restored (`rw [Rep.comp_apply,
+    stdChangeOfGroupChainMap_f_zero]`, hf1 with its full simp set, `barCmp_f`/`barCmpComponent_hom_single`, both simp
+    sets, the original single final `change`); annotated `…::backward.isDefEq.respectTransparency=false::
+    stdChangeOfGroupChainMap_lifts_id` upstream (flag-off: the first `rw` fails, l.134, even with the tag).
+  - l.115 maxRecDepth: REDUCED 4000 → 800 on the restored text (bisect: 512, 600 fail at the `change`; 800, 1024, 2000,
+    4000 pass), annotated `…::maxRecDepth=800::…` elab-depth.
+  - l.161 `erw [Finsupp.linearCombination_single]`: KEPT, `…::erw::stdChangeOfGroupChainMap_lifts_id` upstream.
+  Round-1 annotations `…::upstream::barResolution_augmentation_isoInv`, `…::upstream::stdChangeOfGroupChainMap_lifts_id`,
+  `…::maxRecDepth=1024::…` removed (their flags are back).
+  Lessons:
+  - Next time you think a tag is load-bearing, measure seamcheck on the module AND its consumers with the tag commented
+    out before writing the verdict: here the only "evidence" was a proof that had bypassed the module's own API lemma,
+    and with that proof restored the tag changed nothing (2 seamcheck runs, ~110 s each on the two consumers).
+  - A removed `erw` that needs a new terminal `exact` fails the absorber test (TechDebt §C18): keep the erw and annotate
+    it; likewise a flag that falls only after a `change` grows to absorb the API-lemma steps has been relocated, not removed.
+  - Next time `rw [h]` fails with a pattern that prints identically to a target subterm, suspect a hidden carrier type
+    (here `(barResolution k G).complex.X 0` vs `(standardComplex k G).X 0` left by a `show … from rfl`): restating the
+    local `have` at any coercion spelling does not help, only an upstream `π` lemma would.
+  - Next time a flag falls because the whole proof became a bare `rfl`/`exact` term, treat seamcheck OK as no signal
+    (top-level value vs declared type is unchecked, TechDebt.md l.2940): run `with_implicit` on that term; if it fails,
+    the flag was relocated, so restore the proof (or report RELOCATED with a `::upstream::` row), never REDUCED.
+  harvested: port-slab-17-finalize

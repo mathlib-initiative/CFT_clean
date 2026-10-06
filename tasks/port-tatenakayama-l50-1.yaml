@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-tatenakayama-l50-1
 title: "Port 1 TateNakayama module(s), import level 50, slab 18: InvGroupIso"
-status: open
+status: complete
 priority: high
 depends_on: [port-finitereciprocity-l48-1, port-finitereciprocity-l49-1, port-tatenakayama-l43-1, port-tatenakayama-l45-1]
 summary: "Port 1 module(s) of CFT.TateNakayama from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,39 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  Session 1 (worker, 2026-10-06), `CFT/TateNakayama/InvGroupIso.lean` ported, green, gate run:
+  - Retired names: qualified `Foundations.tateCohomology` (4 sites, incl. two inside `show` lines) -> Mathlib root
+    `tateCohomology` (RETIREMENT_MAP row `Foundations.tateCohomology`). `Foundations.tateCohomologyIsoNormQuotient` still
+    exists and is kept.
+  - File-level `attribute [local instance] Fintype.ofFinite` deleted outright (not replaced by a named local instance):
+    nothing in the file needs it; the two `convert h using 2 <;> exact Subsingleton.elim _ _` blocks then became plain
+    terms `splitDeltaSq_isIso_of_cohomologicallyTrivial … 0 ⊤`.
+  - `omit … in` on `cokernelNormTransport_trivial_recon` (`[DecidableEq G₁] [DecidableEq G₂]`) and
+    `zmodCastCard_roundtrip` (`[Finite G₁] [DecidableEq G₁] [Finite G₂] [DecidableEq G₂]`): unusedSectionVars /
+    unusedDecidableInType; sigdiff does not flag omit lines (TechDebt.md §21 / Part I table).
+  - Seams: `inv_top_naturality` used `have hL : inv … = e'₁.hom.hom … := rfl` (unfolds `CFT.TateNakayama.inv`) — repointed
+    to the existing API lemma `inv_eq_comp_apply` (verdict `dashboard/definitions/CFT.TateNakayama.inv.json`, api-lemma;
+    cited, no budget spent). The `simp only [he'₁, Iso.trans_hom, …]` step dsimp'd through `Iso.trans`/`Iso.symm`/`asIso`/
+    `eqToIso`; replaced by `rw` so those no longer unfold. Remaining load-bearing set, measured with an `.implicit` probe
+    under `--assume`-style what-ifs: `{Representation.trivial}` only (convention set) — it comes from `inv`'s own
+    composite, where `Rep.res ⊤.subtype (Rep.trivial ℤ G ℤ)` is read as `Rep.trivial ℤ ↥⊤ ℤ`. seamcheck itself leaves the
+    row uncaptured (`.default` recording runs out of heartbeats; `blockours` HB-TIMEOUT at 1M after 18 min) — the probe
+    above is the decision: no `ours` definition is load-bearing. `zmodCastCard_roundtrip` needs `Function.Surjective`
+    (convention). No declared seams, no annotations, no `erw`, no map entries.
+  - Long proof: `inv_top_naturality` ~90 lines; three-questions comment above it (half is `set` abbreviations; factor
+    squares are library lemmas; strategy direct, not circular). No extraction.
+
+  Lessons:
+  - Next time seamcheck leaves a row uncaptured with `blockours: HB-TIMEOUT`, decide it in seconds instead of waiting on
+    the 18-min ours-blocked check: render seamcheck's template restricted to the row, print the first error of
+    `SeamCheck.run v .implicit none SeamCheck.assume`, and re-run with growing `@@ASSUME@@` lists of Mathlib constants
+    until it prints `none` (3–5 s per run here; script was `.lake/implprobe.py`, ~15 lines over `sc.render_template`).
+    If the final assume list holds no `CFT.*` constant, no ours definition is load-bearing.
+  - Next time a proof does `simp only [h_def, Iso.trans_hom, Iso.symm_hom, asIso_inv, eqToIso.hom]` to expand a `set`
+    iso composite, use `rw [h_def]; repeat rw [Iso.trans_hom]; rw [Iso.symm_hom, …]`: simp applies these rfl-lemmas
+    by defeq and makes `Iso.trans`/`Iso.symm`/`asIso`/`eqToIso` load-bearing; `rw` does not.
+  - Next time a source file carries `attribute [local instance] Fintype.ofFinite`, try plain deletion before a named local
+    instance (TechDebt.md Part I `unusedFintypeInType` row): here nothing needed it and `convert … <;> exact
+    Subsingleton.elim _ _` collapsed to a term.
+

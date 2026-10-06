@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TateNakayama.gammaCupTensor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/TateNakayama/Theorem.lean (already landed), rebuild dependents, re-run seamcheck on CFT.TateNakayama.TensorSes and CFT.TateNakayama.Theorem.",
+   "outcome": "no longer named: gammaCupTensor_eq_deltaSqTensor's needs_ours went from [tateCup, gammaCupTensor] to [tateCup]; no Theorem.lean row names it; full build green.",
+   "evidence": ".lake/seams.json (before) vs .lake/seams2.json (after); `lake build` full green."
+  }
+ ],
+ "reason": "Transparent wrapper: the composite `(λ_ _).inv ≫ (ofHom (toSpanSingleton γ) ▷ _) ≫ Cup.tateCup C A (A ⊗ C) (β_ C A).hom 2 n ≫ eqToHom _` of known morphisms; consumers unfold it with `simp only [gammaCupTensor]`.",
+ "task": "port-tatenakayama-l44-1",
+ "date": "2026-10-02"
+}

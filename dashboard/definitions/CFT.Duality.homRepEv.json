@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.homRepEv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper: the AddMonoidHom literal `f ↦ (⟨homRepApply A C f.1 (homRepGen A i), _⟩)ᵢ` (structure of known maps; `homRepEv_apply_coe` is its rfl API lemma))",
+   "outcome": "works: homRepEv_injective and homRepEv_range_eq had homRepEv in needs_ours; after tagging their needs are Mathlib-only (Rep.ihom, LinearMap.toAddMonoidHom, Set.range).",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Duality.TopologicalPairing, before vs after tagging; lake build CFT.Duality.TopologicalPairing green, 0 warnings"
+  }
+ ],
+ "reason": "transparent wrapper: the AddMonoidHom literal `f ↦ (⟨homRepApply A C f.1 (homRepGen A i), _⟩)ᵢ` (structure of known maps; `homRepEv_apply_coe` is its rfl API lemma)",
+ "task": "port-duality-l45-1",
+ "date": "2026-10-05"
+}

@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-slab-17-finalize
 title: 'Slab 17 finalize: verify the 100 landed modules as a whole, check the definition ledger (4/100), write the
   PR report'
-status: open
+status: complete
 priority: high
 depends_on:
 - port-classformations-l44-1
@@ -41,6 +41,7 @@ depends_on:
 - port-tatenakayama-l44-1
 - port-tatenakayama-l45-1
 - port-slab-16-finalize
+- port-debt-finitereciprocity-invtop-1
 summary: All 35 chunks of slab 17 have landed on the integration branch. Verify the slab as a unit against PORT_STANDARD.md,
   run seamcheck over all 100 modules, check that every declared seam's definitions have verdicts under dashboard/definitions/,
   and write tasks/sources/slab-17-report.md for the PR.
@@ -81,3 +82,66 @@ description: |
      No other task edits `TechDebt.md`.
 notes: |
   Regenerated 2026-09-29 after the operator re-level (slab bands from level 44 recut to <= 100 modules). Modules: ClassFormations.CleanFiniteTateDuality, ClassFormations.CofinalH1ZeroDualHomFormation, ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchMid, ClassFormations.CofinalLayerHomTNPosResidualNTRecon, ClassFormations.CofinalLayerNakayamaTatePontryagin, ClassFormations.DualFreeBiproductIso, ClassFormations.DualLayerShortExactLC, ClassFormations.FiniteHeartADeflationDelta, ClassFormations.FiniteLayerDegOneTNChar, ClassFormations.FiniteLayerDegOneTNCharApply, ClassFormations.FiniteLayerDegOneTNPontryagin, ClassFormations.FiniteLayerHomTN, ClassFormations.FiniteNakayamaTateCupIso, ClassFormations.FiniteNakayamaTatePontryagin, ClassFormations.FiniteNakayamaTatePontryaginApply, ClassFormations.FiniteNakayamaTatePontryaginNat, ClassFormations.FiniteNakayamaTateReciprocity, ClassFormations.GenuineHomFixedRepIso, ClassFormations.HomLayerCoeffReduction, ClassFormations.HomLayerCoeffReductionInfNat, ClassFormations.HomLayerDegreeOneCoeffTransport, ClassFormations.HomLayerReducedInflation, ClassFormations.HomReductionIso, ClassFormations.HomStationaryLeg, ClassFormations.InvMap, ClassFormations.LayerShortExactLC, ClassFormations.NegOneNormPreimageASubStep2GImage, ClassFormations.ReciprocityLayerData, ClassFormations.ReciprocityLayerProj, ClassFormations.RelativeNakayamaTatePontryaginFaithful, ClassFormations.RelativeTNFaithful, ClassFormations.RelativeTNFgDualBase, ClassFormations.RelativeTateNakayama, ClassFormations.ResidualNakayamaTatePontryagin, ClassFormations.SeamCompactLayer, ClassFormations.SeamCompactTie, ClassFormations.TateDeltaZeroConcrete, ClassFormations.TateDeltaZeroConcreteGen, ClassFormations.TateLESBoundaryContinuity, ClassFormations.TateLESBoundaryPeelZero, ClassFormations.TateLESBoundaryZeroSnakeCoeffCompZero, ClassFormations.TateLESBoundaryZeroSnakeContinuity, ClassFormations.TateLESBoundaryZeroSnakeExact, ClassFormations.TateLESBoundaryZeroSnakeExactATargetLimit, ClassFormations.TateLESBoundaryZeroSnakeExactCoeffSquare, ClassFormations.TateLESBoundaryZeroSnakeExactInput, ClassFormations.TateLESBoundaryZeroSnakeFactoredLimitContinuity, ClassFormations.TateLESBoundaryZeroSnakeTargetIotaVanish, ClassFormations.TateLESConnectingUnbounded, ClassFormations.TateLESExactA', ClassFormations.TateLESExactA''ZeroLimit, ClassFormations.TateLESExactA'Zero, ClassFormations.TateLESExactAPos, ClassFormations.TateLESLimitExactInputZeroA'', ClassFormations.TateLESStatement, ClassFormations.TateLESThreadSourceClass, ClassFormations.TateSurjInflationDelta, ClassFormations.UNSurjectivityColumnFiniteLayerBridgeZero, Duality.DualPreContinuity, Duality.EvalCupModuleCompat, Duality.FiniteLayerC2Compact, Duality.FiniteLayerCupNegContinuity, Duality.FiniteLayerCupNegMap, Duality.FiniteLayerCupTNAgreement, Duality.FiniteLayerCupTNAgreementNonpos, Duality.HomRepLayerPPartInflNaturality, Duality.HomRepLayerPPartIso, Duality.HomRepLayerPPartIsoDeflationNat, Duality.HomRepLayerSES, Duality.HomRepPrimeToPTorsion, Duality.PrimaryComponent, Duality.TopologicalPairing, FiniteReciprocity.Explicit, FiniteReciprocity.Inflation, FiniteReciprocity.NakayamaMap, FiniteReciprocity.NakayamaMapNaturality, FiniteReciprocity.Naturality, FiniteReciprocity.NaturalityGroupIso, FiniteReciprocity.NaturalityGroupIsoZMod, FiniteReciprocity.Reciprocity, ProfiniteCup.Compat, ProfiniteCup.CompatDeflLayerBothProfiniteApply, ProfiniteCup.CompatDeltaBothPosDisc, ProfiniteCup.CompatDeltaBothPosDiscSeamZeroPackage, ProfiniteCup.CompatDeltaFstLC, ProfiniteCup.CompatDeltaFstLCCore, ProfiniteCup.CompatEvalDeltaDivisiblePosLC, ProfiniteCup.CompatLayerDeltaBothPosLC, ProfiniteCup.CompatLayerDeltaBothSeamPosCts, ProfiniteCup.CompatLayerDeltaBothSeamPosLC, ProfiniteCup.LayerColumnDeltaProfinitePi, ProfiniteCup.ResCupCompat, ProfiniteCup.SeamCtsEngineInputS, ProfiniteCup.SeamCtsEngineInputT, ProfiniteCup.TatePosDeltaReconcile, TateNakayama.FiniteCoeffFiniteness, TateNakayama.ModDFiniteness, TateNakayama.SplitDeltaSqGroupIso, TateNakayama.SplittingModuleGroupIso, TateNakayama.TensorSes
+  2026-10-06 (worker, port-slab-17-finalize, worktree_000498): BLOCKED on port-debt-finitereciprocity-invtop-1 (added to
+  depends_on, raised to priority high, notes extended). No Lean change. All 100 modules present; window 25bb240db..HEAD
+  (= merge-base main): 73 slab modules new, ResCupCompat modified, 26 on main since slab 14; extras = 2 later-slab modules
+  (TateLESExactA'Unbounded, CompatEvalDeltaDivisibleSeamLC) + 25 debt-touched files. Full build green, GATE PASS, tracked
+  sorries [], sorry baseline empty. Slab seamcheck (100 modules, gate flags, --cache none, 24 min): 812 theorems, hidden ours
+  0, declared ours 11 against port/cft and 25bb240db; extras (superset-ours): 804 theorems, rules 2-4 OK against both.
+  Slab-level ledger check FAILS: Inflation.zmodToQModZ_invTop_eq is captured+declared with needs_ours [invTop] and no
+  verdict file (gate passes it on the annotation's inline `tried` what-if); 3 uncaptured declared rows name invTop,
+  tnZeroDual, qzInclZ, qModAddCircleEquiv, qArrowCharacterModuleEquiv (no verdicts). Finding (non-blocking): inherited
+  decided hidden ours seam Corestriction.corCochain_one_apply (blockours FAIL, corArgs) -> port-slab-17-followup-1.
+  (One Lean change after all: the apexNatIso tag, below.) DONE already (do not redo): report tasks/sources/slab-17-report.md, dashboard/slabs/slab-17.json, TechDebt §P17 + §F44 +
+  Part II §8/§20/§21/§22 sharpening (+72/-4), 53 tasks marked `harvested: port-slab-17-finalize`.
+  NEXT SESSION (after invtop-1 lands): re-run seamcheck (gate flags, --cache none) on CFT.FiniteReciprocity.Inflation,
+  .NakayamaMapNaturality, .NakayamaMap and CFT.ClassFormations.FiniteNakayamaTatePontryaginNat; redo
+  `PORT_GATE_BASE=<base> python3 scripts/port_gate_check.py seams` and the ledger scan (every declared row's ours names have a
+  file under dashboard/definitions/); update report §1/§3 and slab-17.json (declared_ours, tags, status), drop the
+  "blocked" wording in TechDebt §P17's title/finding, set status complete. Chunks that merged after 5ac3dd54d belong to the
+  next finalize's harvest. Uncaptured rows (report §4): seamLayerClass_eq_layerTateConnecting decided clean by the
+  allow probe (MIN Mathlib-only); apexIso_hom_tateProfiniteι still undecided (ours-blocked probe at 4M started 12:19; see
+  report §4). UPDATE 14:05: apexIso_hom_tateProfiniteι was a hidden ours seam (ours-blocked FAIL at 4M on
+  CFT.Duality.apexNatIso, an iso-composite wrapper unfolded by `simp only [apexNatIso]`): tagged @[implicit_reducible]
+  in TopologicalPairing (verdict dashboard/definitions/CFT.Duality.apexNatIso.json); allow probe with the 87 recorded
+  Mathlib constants OK after the tag (MIN Mathlib-only); full build green; GATE PASS with the module changed (the gate still
+  lists the row as 1M-undecided — the allow probe is the decision, report §4).
+  UPDATE (merge-race round, worktree_000498): merged port/cft (1f52030aa); conflict only in
+  tasks/port-debt-finitereciprocity-invtop-1.yaml (kept port/cft's status complete / priority default, both notes).
+  invtop-1 is now COMPLETE upstream (zmodToQModZ_invTop_eq marker removed; invTop/tnZeroDual verdicts written), so the
+  dependency is satisfied: the next session runs the NEXT SESSION steps above (incl. re-checking the fourth row
+  FiniteNakayamaTatePontryaginNat::nakayamaTateDualIso_toAddEquiv_apply, not covered by invtop-1's notes). Full build
+  green, GATE PASS after the merge.
+  SESSION 2 (2026-10-06, worktree_000520, tip 83bb1228a): COMPLETE. No Lean change. Full build green (4888 jobs), GATE PASS
+  (no changed Lean files), tracked sorries []. All 37 depends_on complete. Re-measured the 10 slab modules changed since
+  5ac3dd54d (4 invtop-1 modules + TopologicalPairing + 5 touched by l50-2/l51-1/l51-3/l52-1/l53-1; seamcheck --cache none
+  --upstream min, gate hb/uncaptured flags; .lake/slab-17-recheck{,2}.json): rules 2-4 OK against port/cft and 25bb240db;
+  declared ours 11 -> 10, totals 818 theorems / 404 fail / 95 declared / 309 hidden. Ledger scan PASSES: zmodToQModZ_invTop_eq
+  passes now; tnZeroDual_naturality_res_corDual captured Mathlib-only; naturality_ver_square's superset {invTop, tnZeroDual}
+  has verdicts; nakayamaTateDualIso_toAddEquiv_apply decided by the ours-blocked probe with render_template's `assume` list
+  filled (.lake/bo_assume.py): OK with only nakayamaTateDualIso allowed -> qzInclZ/qModAddCircleEquiv/qArrowCharacterModuleEquiv
+  not load-bearing; cited in that row's annotation. Report §1/§3a/§5/§7/§8 and slab-17.json updated; TechDebt §P17 title and
+  finding, §F44 Resolution bullet (ZMod.ringEquivCongr idiom), Part II §20 (+4: the assume-list probe), header; invtop-1 marked
+  harvested. The 17 complete-but-unharvested tasks that merged after 5ac3dd54d (l50-2, l51-3, l51-1, l52-1, l53-1, duality-l50-3,
+  l51-2, l52-1, tatenakayama-l50-1, and 8 port-debt tasks) are left to the next finalize, per session 1's cut.
+  Lessons:
+  - Next time, run the ledger scan (.lake/fin/analyse.py: every declared row's needs_ours against dashboard/definitions/)
+    before writing anything: the gate's `rules 2-4 OK` accepts an inline `tried` record as an attempt, so a captured declared
+    row with no verdict file passes every gate (TechDebt §F44).
+  - Next time, when the merge base has moved to the previous finalize tip (slab PR merged), take the PR window as
+    `git diff --name-status $(git merge-base main HEAD) HEAD -- CFT/` and split it A/M: here 26 of the 100 listed modules were
+    outside the window and 27 window files outside the list.
+  - Measured: the extras' superset-ours run (27 files) outlasted the 100-module slab run (ContinuousInfResExact's two in-run
+    ours-blocked checks, ~17 min each, rows already decided upstream by port-slab-15-followup-1); start both at once and write
+    the report while they run.
+  - Watch for the harvest loop's candidate list: it returns 144 files, ~90 of them pre-convention tasks with no `harvested:`
+    line; intersect with `git diff --name-only <prev finalize tip> HEAD -- tasks/` (53 here).
+  - Next time a row is `blockours: HB-TIMEOUT`, run seam_allow_probe.py with the row's recorded Mathlib constants first
+    (~70 s): its FAIL `ARG` here already named the seam (`apexNatIso`) that the 4M ours-blocked probe confirmed after 48 min;
+    tag/fix, re-run the allow probe, OK decides (TechDebt §20).
+  - (session 2) Next time a declared uncaptured row's superset names verdict-less definitions and the allow probe fails even
+    with ALLCFT, run the ours-blocked probe with the verdicted names as `assume` (copy seam_blockours_probe.py, fill
+    render_template's assume argument) and shrink the list: 4 runs of ~15 s decided it (TechDebt Part II §20).
+  - (session 2) Next time a finalize resumes after a blocker lands, re-measure every slab module in
+    `git diff --name-only <session-1 base> HEAD -- CFT/`, not only the blocker's modules: 6 of the 10 changed modules here were
+    later chunks' edits (the table and totals moved: +6 theorems, -2 failures).

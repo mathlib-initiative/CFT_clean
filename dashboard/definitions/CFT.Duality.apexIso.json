@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.apexIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper: the iso composite `eqToIso (tateProfinite_of_pos …) ≪≫ HasColimit.isoOfNatIso (apexNatIso C) ≪≫ colimit.isoColimitCocone ⟨_, isColimit_forgetFiniteLayerCocone C hCd 2⟩`)",
+   "outcome": "works: apexIso_hom_tateProfiniteι (uncaptured, whnf hb-timeout) had apexIso in its needs_ours; after tagging only ForMathlib's ContRepresentation.relInvariants/relInvariantsRho remain in its recorded set, and apexIso left the recorded sets of the three reflection theorems.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Duality.TopologicalPairing, before vs after tagging; lake build CFT.Duality.TopologicalPairing green, 0 warnings"
+  }
+ ],
+ "reason": "transparent wrapper: the iso composite `eqToIso (tateProfinite_of_pos …) ≪≫ HasColimit.isoOfNatIso (apexNatIso C) ≪≫ colimit.isoColimitCocone ⟨_, isColimit_forgetFiniteLayerCocone C hCd 2⟩`",
+ "task": "port-duality-l45-1",
+ "date": "2026-10-05"
+}

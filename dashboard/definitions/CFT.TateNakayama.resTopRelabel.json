@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TateNakayama.resTopRelabel",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/TateNakayama/SplittingModuleGroupIso.lean; rebuilt dependents green",
+   "outcome": "removed from the load-bearing set of CFT.FiniteReciprocity.tateCohomologyResTopIso_naturality",
+   "evidence": "seamcheck CFT.FiniteReciprocity.InvTopGroupIso: needs_ours before [resTopCompIso, resTopRelabel, resTopSwapIso, tateCohomologyResTopIso], after the tags [resTopCompIso, tateCohomologyResTopIso]"
+  }
+ ],
+ "reason": "Transparent wrapper: the iso composite `resTopSwapIso e A₂ ≪≫ (Rep.resFunctor ⊤.subtype).mapIso ψ`.",
+ "task": "port-finitereciprocity-l51-1",
+ "date": "2026-10-06"
+}

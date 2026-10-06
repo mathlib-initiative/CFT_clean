@@ -58,7 +58,6 @@ variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
 -- blueprint.tex foundations:tate-def (Def. 1.11): target-column transport for the
 -- `-2 → -1` seam. `Ĥ⁻¹` value of the concrete `ker N_G` model on a native cycle.
-set_option backward.isDefEq.respectTransparency false in
 /-- **Target-column compatibility for the `-2 → -1` seam bridge.** On a native
 degree-`(-1)` Tate homology class packaged (as in `tateNegOneToH0_moduleCatHomologyClass`)
 via `homologyIsoSc' (-2) (-1) 0` and `ShortComplex.moduleCatHomologyIso` from the
@@ -68,11 +67,10 @@ quotient class of the degree-`0` chain `(chainsIso₀ A).inv a` (a cycle because
 concrete `ker N_G` class `⟨[a], _⟩` (`[a] = Coinvariants.mk` of `a`).
 
 This is the concrete-object analogue, one degree lower, of the cokernel-side
-target column used at the `-1 → 0` seam. Proof: `tateCohomologyNegOneIsoKerNorm`
-factors (definitionally) as `tateCohomologyNegOneIso A ≪≫ kernelTateToKerNorm A`, so
-postcomposing with the `ker N_G` subtype reduces — via `kernelTateToKerNorm`'s
-`kernelIsIsoComp`/`kernelCompMono`/`ModuleCat.kernelIsoKer` legs — to
-`tateNegOneToH0 A ≫ (groupHomology.H0Iso A).hom`, whose value on this class is
+target column used at the `-1 → 0` seam. Proof: postcomposing
+`tateCohomologyNegOneIsoKerNorm` with the `ker N_G` subtype is
+`tateNegOneToH0 A ≫ (groupHomology.H0Iso A).hom`
+(`tateCohomologyNegOneIsoKerNorm_hom_subtype`), whose value on this class is
 computed by `tateNegOneToH0_moduleCatHomologyClass` as `(H0Iso).inv [a]`; the
 `H0Iso` round-trip leaves `[a]`. Independent of the source-column child
 `finrec-3-3-2-1-1-1-2-1-1-1-1`. -/
@@ -93,29 +91,9 @@ lemma tateCohomologyNegOneIsoKerNorm_hom_moduleCatHomologyClass (A : Rep k G) (a
             apply Subtype.ext
             rw [ZeroMemClass.coe_zero]
             exact ha)⟩ := by
-  -- `tateCohomologyNegOneIsoKerNorm` factors through the abstract kernel model.
-  have hfac : (tateCohomologyNegOneIsoKerNorm A).hom
-      = (tateCohomologyNegOneIso A).hom ≫ (kernelTateToKerNorm A).hom := rfl
-  -- Kernel-transport bookkeeping: `kernelTateToKerNorm` postcomposed with the
-  -- `ker N_G` subtype is `kernel.ι (tateH0Norm A) ≫ H0Iso.hom`.
-  have hsub : (kernelTateToKerNorm A).hom
-        ≫ ModuleCat.ofHom
-            (LinearMap.ker (normCoinvariantsToInvariants A).hom).subtype
-      = kernel.ι (tateH0Norm A) ≫ (groupHomology.H0Iso A).hom := by
-    unfold kernelTateToKerNorm
-    simp only [Iso.trans_hom]
-    rw [Category.assoc, Category.assoc, ModuleCat.kernelIsoKer_hom_ker_subtype]
-    simp only [kernelCompMono_hom, kernelIsIsoComp_hom, kernel.lift_ι]
-    rfl
-  -- Master morphism identity: `kerNorm.hom ≫ subtype = tateNegOneToH0 A ≫ H0Iso.hom`.
-  have hcomp : (tateCohomologyNegOneIsoKerNorm A).hom
-        ≫ ModuleCat.ofHom
-            (LinearMap.ker (normCoinvariantsToInvariants A).hom).subtype
-      = tateNegOneToH0 A ≫ (groupHomology.H0Iso A).hom := by
-    rw [hfac, Category.assoc, hsub, ← Category.assoc]
-    rfl
   apply Subtype.ext
-  set cls := ((tateComplex A).homologyIsoSc' (-2) (-1) 0 (by simp) (by simp)).inv.hom
+  set cls : tateCohomology A (-1) :=
+    ((tateComplex A).homologyIsoSc' (-2) (-1) 0 (by simp) (by simp)).inv.hom
       (((tateComplex A).sc' (-2) (-1) 0).moduleCatHomologyIso.inv.hom
         (Submodule.Quotient.mk
           ⟨(chainsIso₀ A).inv.hom a, by
@@ -124,12 +102,12 @@ lemma tateCohomologyNegOneIsoKerNorm_hom_moduleCatHomologyClass (A : Rep k G) (a
                 ModuleCat.hom_ofHom, LinearMap.comp_apply, LinearMap.comp_apply,
                 ModuleCat.hom_inv_apply, ha, map_zero]
             exact LinearMap.mem_ker.mpr h⟩)) with hcls
-  have e := congrArg
-    (fun m : tateCohomology A (-1) ⟶ (Rep.coinvariantsFunctor k G).obj A => m.hom cls)
-    hcomp
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom,
-    Submodule.coe_subtype] at e
-  rw [e, hcls, tateNegOneToH0_moduleCatHomologyClass A a ha, ModuleCat.hom_inv_apply]
+  have e := congrArg (fun m => m.hom cls) (tateCohomologyNegOneIsoKerNorm_hom_subtype A)
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at e
+  rw [hcls, tateNegOneToH0_moduleCatHomologyClass A a ha] at e
+  rw [← ModuleCat.comp_apply (groupHomology.H0Iso A).inv (groupHomology.H0Iso A).hom,
+    Iso.inv_hom_id, ModuleCat.id_apply] at e
+  exact e
 
 section NegTwoSeam
 
@@ -408,6 +386,15 @@ noncomputable def negTwoSeamBottomMap :
       rfl
     · rw [map_smul, map_smul, negTwoSeamPullback_spec hS x, negTwoSeamDiff]
 
+/-- The underlying recipe of `negTwoSeamBottomMap`: `z ↦ ⟨mk (negTwoSeamPullback hS z), _⟩`.
+The intended unfolding point of the definition; consumers rewrite with it instead of
+unfolding the `LinearMap` structure literal. -/
+lemma negTwoSeamBottomMap_apply (z : cycles₁ S.X₃) :
+    negTwoSeamBottomMap hS z
+      = ⟨Representation.Coinvariants.mk S.X₁.ρ (negTwoSeamPullback hS z),
+          negTwoSeamPullback_mk_mem_ker hS z⟩ :=
+  rfl
+
 /-- **The bottom map kills `boundaries₁` (descent through `H1π`).** Every element
 of `ker (groupHomology.H1π S.X₃)` — i.e. every `1`-boundary, `groupHomology.H1π_eq_zero_iff` —
 is sent to `0` by `negTwoSeamBottomMap`. This is the well-definedness obligation
@@ -428,7 +415,7 @@ lemma negTwoSeamBottomMap_ker_H1π_le :
   obtain ⟨y, hy⟩ := hb
   -- Lift `y` termwise; then `d₂₁ (lift y)` is a lift of `z` with vanishing `d₁₀`.
   apply Subtype.ext
-  rw [negTwoSeamBottomMap, LinearMap.coe_mk, AddHom.coe_mk, ZeroMemClass.coe_zero]
+  rw [negTwoSeamBottomMap_apply, ZeroMemClass.coe_zero]
   have hval := negTwoSeamPullback_mk_eq hS z
     (c := (d₂₁ S.X₂).hom (seamSectionLift hS y)) (d := 0) ?_ ?_
   · -- `mk 0 = mk (pullback z)`, so `mk (pullback z) = 0`.
@@ -463,6 +450,17 @@ noncomputable def tateNegTwoSeamBottom :
         (negTwoSeamBottomMap_ker_H1π_le hS)).comp
       (LinearMap.quotKerEquivOfSurjective (groupHomology.H1π S.X₃).hom
         ((ModuleCat.epi_iff_surjective (groupHomology.H1π S.X₃)).1 inferInstance)).symm.toLinearMap)
+
+/-- The underlying recipe of `tateNegTwoSeamBottom`: transport a class back to
+`cycles₁ S.X₃ ⧸ ker H1π` and apply the descended `negTwoSeamBottomMap`. The intended
+unfolding point of the definition. -/
+lemma tateNegTwoSeamBottom_hom_apply (x : groupHomology S.X₃ 1) :
+    (tateNegTwoSeamBottom hS).hom x
+      = (LinearMap.ker (groupHomology.H1π S.X₃).hom).liftQ (negTwoSeamBottomMap hS)
+          (negTwoSeamBottomMap_ker_H1π_le hS)
+          ((LinearMap.quotKerEquivOfSurjective (groupHomology.H1π S.X₃).hom
+            ((ModuleCat.epi_iff_surjective (groupHomology.H1π S.X₃)).1 inferInstance)).symm x) :=
+  rfl
 
 /-- **Native-coordinate `δ_eq` formula for the Tate snake at the `-2 → -1` seam.**
 
@@ -528,6 +526,11 @@ noncomputable def negTwoCyclesIsoCycles₁ (A : Rep k G) :
       (by simp) (by simp) (by simp)).symm ≪≫
     HomologicalComplex.cyclesMapIso (tateComplexConnectData A).restrictionLEIso 1 ≪≫
     groupHomology.isoCycles₁ A
+
+-- PORT (PORT_STANDARD rule 3): a transparent wrapper — the `≪≫` composite of three known isos
+-- (`restrictionCyclesIso.symm`, `cyclesMapIso restrictionLEIso`, `isoCycles₁`) — so consumers may
+-- unfold it at `.implicit` transparency. Attribute form keeps the `sigdiff` signature text intact.
+attribute [implicit_reducible] negTwoCyclesIsoCycles₁
 
 omit hS in
 set_option backward.isDefEq.respectTransparency false in
@@ -633,6 +636,13 @@ as already encoded in `negTwoSeamBottomMap`.
 The substantive assembly of the three transports is deferred to
 `sorry -- proof: finrec-3-3-2-1-1-1-2-1-1-1-3-1`. -/
 -- blueprint.tex thm:finrec-explicit (δ, deg -2 → -1); foundations:tate-les (Thm. 1.12)
+-- Length (~135 lines). Necessary as written: three element-level transports (source column,
+-- the `δ_eq` cochains `x₃`/`x₂`/`x₁` with their four hypotheses, target column) spliced together;
+-- not circular. Extractable: the `hx₂`/`hx₁` blocks are one-degree-lower copies of the sibling
+-- `tateCohomologyNegOneIso_comp_tateNegSeamBottom`; a general "`δ_eq` at a concrete chain" lemma
+-- stated at the `inhomogeneousChains` spelling would absorb both, but stating it needs Mathlib
+-- component lemmas for `tateComplex.evalNeg` (the upstream `ConnectData.X` seam that also keeps
+-- this declaration's flag), so the extraction waits for that upstream change.
 theorem tateδ_negTwo_bridge (z : groupHomology.cycles₁ S.X₃) :
     (tateCohomologyNegOneIsoKerNorm S.X₁).hom.hom
         ((TateCohomology.δ hS (-2)).hom
@@ -749,7 +759,7 @@ theorem tateδ_negTwo_bridge (z : groupHomology.cycles₁ S.X₃) :
       have hh := congrArg (fun m => (ModuleCat.Hom.hom m) (x₂.hom (1 : k))) hcomp
       refine hh.symm.trans ?_
       change (d₁₀ S.X₂).hom ((chainsIso₁ S.X₂).hom.hom (x₂.hom (1 : k))) = negTwoSeamDiff hS z
-      rw [hchain₂]; rfl
+      rw [hchain₂, negTwoSeamDiff]
     erw [hL, hR]
   -- === Rewrite the source class through `δ_eq`. ===
   have hz : ((tateComplex S.X₃).homologyπ (-2)).hom c
@@ -768,10 +778,10 @@ theorem tateδ_negTwo_bridge (z : groupHomology.cycles₁ S.X₃) :
     (negTwoSeamPullback hS z) (negTwoSeamPullback_norm_eq_zero hS z) x₁ (1 : k) hx₁1 hx₁'
   refine htgt.trans ?_
   apply Subtype.ext
-  simp only [Rep.coinvariantsMk_app_hom, negTwoSeamBottomMap, LinearMap.coe_mk, AddHom.coe_mk]
+  rw [negTwoSeamBottomMap_apply]
+  simp only [Rep.coinvariantsMk_app_hom]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **`H1π` descent identity for `tateNegTwoSeamBottom`.**
 
 By construction `tateNegTwoSeamBottom hS` is the descent of the concrete recipe
@@ -782,9 +792,8 @@ recovers `negTwoSeamBottomMap` on representative cycles. -/
 theorem tateNegTwoSeamBottom_H1π (z : groupHomology.cycles₁ S.X₃) :
     (tateNegTwoSeamBottom hS).hom ((groupHomology.H1π S.X₃).hom z)
       = negTwoSeamBottomMap hS z := by
-  rw [tateNegTwoSeamBottom, ModuleCat.hom_ofHom]
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe,
-    LinearMap.quotKerEquivOfSurjective_symm_apply, Submodule.liftQ_apply]
+  rw [tateNegTwoSeamBottom_hom_apply, LinearMap.quotKerEquivOfSurjective_symm_apply,
+    Submodule.liftQ_apply]
 
 /-- **Commuting-square lemma for `TateCohomology.δ (-2)` at the negative seam.**
 

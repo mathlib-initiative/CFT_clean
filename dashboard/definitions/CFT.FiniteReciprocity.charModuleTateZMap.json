@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.FiniteReciprocity.charModuleTateZMap",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl-API lemma `charModuleTateZMap_hom_apply : (charModuleTateZMap e n).hom χ β = χ ((tateZDualGroupIso e n).hom.hom β)` in CFT/FiniteReciprocity/NaturalityGroupIso.lean; tnZeroDual_naturality_groupIso (CFT/FiniteReciprocity/NaturalityGroupIsoTnZeroDual.lean) rewrites with it and `tnZeroDual_hom_apply` instead of the port-source `hL`/`hR` `:= rfl` restatements, which unfolded the whole tnZeroDual/charModuleTateZMap bodies",
+   "outcome": "tnZeroDual_naturality_groupIso: NOT CAPTURED both before and after (the .default recording hits the heartbeat limit), but the ours-blocked .default check (`blockours`) is OK after the change, i.e. no CFT definition is load-bearing; the theorem carries no marker",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --cache none --uncaptured-ours-check-units 1000000 --hb-recheck-units 40000000 --out .lake/seams2.json CFT.FiniteReciprocity.NaturalityGroupIsoTnZeroDual -> blockours OK"
+  }
+ ],
+ "reason": "charModuleTateZMap is `ModuleCat.ofHom (CharacterModule.dual _)`; the value lemma is the interface consumers rewrite with, so no tag is needed",
+ "task": "port-finitereciprocity-l52-1",
+ "date": "2026-10-06"
+}

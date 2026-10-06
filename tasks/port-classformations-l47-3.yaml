@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l47-3
 title: "Port 6 ClassFormations module(s), import level 47, slab 17: CofinalLayerHomTNNonposResidualPrimalMatchMid, FiniteLayerDegOneTNChar, FiniteNakayamaTatePontryagin, GenuineHomFixedRepIso, HomLayerCoeffReduction, HomLayerDegreeOneCoeffTransport"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l46-3, port-finitereciprocity-l46-1, port-profinitecohomology-l01-6, port-profinitecohomology-l02-3, port-profinitecohomology-l07-2, port-profinitecohomology-l20-1]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
@@ -60,3 +60,37 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  Session 2026-10-06 (worktree_000458): all 6 modules ported, green, GATE PASS.
+  - Retired names: `fixedRep` / `CFT.ProfiniteCohomology.fixedRep` -> `Rep.quotientToInvariants` (and the
+    `open CFT.ProfiniteCohomology (fixedRep …)` import lists trimmed), `Foundations.tateCohomology` ->
+    `tateCohomology`, `CFT.Foundations.tateCohomologyFunctor` -> `tateCohomologyFunctor` (map rows exist).
+  - Rule 1: the file-level `attribute [local instance] Fintype.ofFinite` of FiniteLayerDegOneTNChar and
+    FiniteNakayamaTatePontryagin became module-named `private noncomputable local instance`s (statements
+    mention `tateCohomology` of a `[Finite]` group, so the instance is load-bearing).
+  - Tagged `@[implicit_reducible]` (attribute lines after the defs): `nonposHomMidQuotEquiv` (`MulEquiv.refl _`),
+    `nonposHomMidLayerCompatIso` (`(quotientToInvariantsFunctor S).mapIso ψ`); cleared the only hidden `ours`
+    seam (nonposHomMidDeflationRecon). Verdicts in dashboard/definitions/.
+  - Extractions in the landed FiniteLayerHomTN: `finite_quotientToInvariants` / `free_quotientToInvariants`
+    (invariants of a f.g. free `Rep ℤ` are f.g. free; 2 consumers) and `homFixedRepIsoOfSubgroup` (the plain
+    normal-subgroup Hom/fixed-points iso: `homFixedRepIso` and `genuineHomFixedRepIso` are now one-line
+    instances of it, removing a 44-line duplicate and genuineHomFixedRepIso's scoped `.types false` flag).
+  - Kept: scoped `respectTransparency false` on homLayerCoeffReductionIso (seamcheck does not report it):
+    without it `rw [LinearMap.comp_apply] at hxa` fails on the `(Rep.ihom A).obj C` carrier and the ascription
+    `(x.1 : A.V →ₗ[k] C.V)` reports "Function expected".
+  - Revision (review turn 2): `tnDualCharacterModuleIso` (FiniteLayerDegOneTNChar) was a verbatim twin of
+    `nakayamaTateDualIso` (FiniteNakayamaTatePontryagin, no `[Module.Finite ℤ A]`); FiniteLayerDegOneTNChar now
+    imports that module and the body is `nakayamaTateDualIso C c hC hγ A i` (typechecked directly despite the
+    two differently named private `Fintype.ofFinite` instances); long-proof comment deleted. GATE PASS.
+  Lessons:
+  - Next time a ported module re-builds an iso that already exists for a narrower index type (open normal vs
+    plain normal subgroup), generalise the landed one into an `…OfSubgroup` def and make both one-liners —
+    cheaper than a three-questions comment on a duplicate, and the duplicate's scoped flags go with it. Before
+    writing any three-questions comment, grep the slab's other modules for the body's key steps
+    (`grep -rn "codEquiv\|qArrowCharEquiv" CFT/<Part>`) — a twin inside the same task was missed here.
+  - Next time you insert `omit … in` or a scoped linter option with a script, walk up past `--` comments and
+    the docstring (TechDebt.md §9 trap 1); a helper that removes an existing line directly above the decl and
+    re-inserts above the docstring did all 4 sites in one pass.
+  - Watch for `letI`→`let` linter fixes applied by search-and-replace: the first `letI` after a theorem name is
+    usually in its *statement*, not its proof — editing it is a statement change; anchor on `:= by`.
+  harvested: port-slab-17-finalize

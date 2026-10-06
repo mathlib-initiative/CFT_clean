@@ -1,0 +1,121 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-universalnorms-1
+title: 'Debt reduction: CFT.ProfiniteCohomology.UniversalNorms — 0 set_option, 5 erw: quotient-rep restructuring + Shrink-module
+  diamond'
+status: complete
+priority: default
+depends_on: []
+summary: 'UniversalNorms carries no scoped core set_option (n=0) and 5 erw lemma-sites across 3 calls (581: erw [qm_qm, qm_qm];
+  590: erw [qm_qm, qm_self]; 1172: erw [tensorPadic_equiv_invLim_padic_naturality]), plus 7 soft change tactics that must
+  not rise. qm, tensorPadic_equiv_invLim_padic and padicRange are already @[implicit_reducible] with tagged verdicts, so none
+  of the erw is an "ours" seam — they are Mathlib-spelling clashes. Sites 581/590 (4 of 5) are a Submodule.Quotient-vs-QuotientAddGroup
+  spelling clash inside the def adicCompletionEquivInvLim; the honest fix is §13 restructuring: expose the AdicCompletion
+  component''s representative (mk_surjective) so qm_qm/qm_self reduce by simp [qm, QuotientAddGroup.map_mk] under plain rw,
+  exactly as those two lemmas are themselves proved (and as the right_inv branch at line 595 already does with plain rw).
+  Site 1172 is a harder Module ℤ (Shrink Y) instance diamond (Shrink.instModule vs AddCommGroup.toIntModule) under QuotientAddGroup.congr;
+  fix by restating the Type-0 naturality for the transported instance, else keep one erw with a recorded upstream/construction
+  cause plus a sweep_erw run verdict. Target: erw 5→0 (or every survivor annotated), change ≤7, set_option stays 0, hidden
+  ours 0, sigdiff rule 5 OK.'
+description: |
+  # Debt reduction — CFT.ProfiniteCohomology.UniversalNorms
+
+  **Module:** `CFT/ProfiniteCohomology/UniversalNorms.lean` (Lean name `CFT.ProfiniteCohomology.UniversalNorms`), 1542 lines, landed on `port/cft`.
+  **Task id:** `port-debt-profinitecohomology-universalnorms-1`
+
+  ## Counts before
+  - Scoped **core** `set_option … in` (NOT `linter.*`): **0** — this module has no scoped core option at all (and no `linter.*`, `maxHeartbeats`, `maxRecDepth`, or `respectTransparency` flag either). There is nothing to do on the `set_option` axis; the whole task is `erw`.
+  - `erw` lemma-sites (dashboard counts each lemma inside `erw [a, b]`): **5**, across **3** physical `erw` calls — line 581 `erw [qm_qm, qm_qm]` (2), line 590 `erw [qm_qm, qm_self]` (2), line 1172 `erw [tensorPadic_equiv_invLim_padic_naturality]` (1).
+  - `change` tactics (soft debt, before-number only): **7** (lines 225, 696, 759, 761, 800, 1070, 1374). This count must **not rise**.
+
+  ## Edison's principle (one sentence)
+  Porting is the priority; idle agents reduce `set_option`/`erw` debt on landed modules, and a site counts as reduced only when the marker is gone AND the proof is honest at the standard transparency — never by hiding the debt.
+
+  ## The no-hiding test (a site is NOT reduced if the fix is any of these)
+  - Replace the `erw` by a `change`/`show`-only bridge — the dashboard counts `change` as soft debt and it **must not rise** (it is 7 now).
+  - Swap `erw ↔ a transparency flag`, or move a marker onto a definition.
+  - `simp`/`unfold` of one of our own defs that seamcheck then flags as a hidden `ours` seam.
+  - A file-level option, a `sorry`, or any statement/hypothesis change (sigdiff vs `port/cft` must stay **rule 5 OK**) — this includes **generalising or otherwise editing the signature of an existing landed declaration** (e.g. widening `tensorPadic_equiv_invLim_padic_naturality` from `{X Y : Type}` to `{X Y : Type*}` in place). New helper lemmas with new names are fine; changing an existing signature is not.
+  - Keeping a site with no recorded cause: a survivor must end with an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions have verdict files.
+
+  ## Key context (read before touching anything)
+  The three definition-level fixes are **already done and verdicted**: `CFT.ProfiniteCohomology.qm`, `CFT.ProfiniteCohomology.tensorPadic_equiv_invLim_padic`, and `CFT.ProfiniteCohomology.padicRange` are all `@[implicit_reducible]` with `verdict: tagged` files under `dashboard/definitions/` (`qm` and `tensorPadic_equiv_invLim_padic` from task `port-profinitecohomology-l01-7`, 2026-09-29; `padicRange` likewise tagged). Seamcheck already reports **no `ours` need** for `qm_qm`/`qm_self`/the naturality lemmas (see the evidence in `dashboard/definitions/CFT.ProfiniteCohomology.padicRange.json`, which records no CFT need for `tensorPadic_equiv_invLim_padic_naturality` and `tensorPadic_equiv_invLim_padic'_naturality_coe`). So **none of these 5 `erw` is an "ours" seam** — each is a *Mathlib* spelling clash, which is why `@[implicit_reducible]` on our wrappers did not clear them and why the honest instrument here is proof/`change`-free restructuring (TechDebt §13) or a Mathlib-facing API lemma, not more tagging. `UniversalNorms` has **no entries** in `dashboard/annotations.json` today.
+
+  ## Inventory
+
+  | # | line | declaration | kind | text | why it needs `erw` | honest approach | hiding risk |
+  |---|------|-------------|------|------|--------------------|-----------------|-------------|
+  | 1 | 581 | `adicCompletionEquivInvLim` (forward-image-∈-`invLim Q` obligation, the `toFun … .2` `?_`) | erw (`qm_qm` #1) | `rw [el, em, sq hlk, sq hmk]; erw [qm_qm, qm_qm]` | After `sq`, both sides are `qm _ (qm (le_of_eq (heq k)) (x.val k))`. `x : AdicCompletion (span{p}) B`, so `x.val k : B ⧸ (span{p}^k • ⊤ : Submodule ℤ B)` is a `Submodule.Quotient`, whereas `qm_qm`'s bound `?x : B ⧸ X` is a `QuotientAddGroup` of an `AddSubgroup`. These are defeq (`Submodule.Quotient` = `QuotientAddGroup` of `.toAddSubgroup`) but spelled differently, so `rw`/`kabstract` at reducible transparency cannot abstract the motive; `erw` unfolds at default transparency and matches. | §13 restructuring, no statement change: expose the component's representative before fusing. Because `x.val k` is a projection application, not a free variable, first `generalize (x.val k) = s` (or `set s := x.val k`), then `obtain ⟨w, rfl⟩ := QuotientAddGroup.mk_surjective s` (or `Submodule.Quotient.mk_surjective`). Then `qm _ (mk w)` collapses via the `@[simp]` API `qm_mk`, so the whole chain closes by `simp only [qm_mk]` (or `simp only [qm, QuotientAddGroup.map_mk]` / `rfl`) — the exact recipe by which `qm_qm` and `qm_self` are themselves proved (lines 175, 493). No new def/verdict needed unless you choose to extract a reusable `rfl` component lemma. | Do not instead `change` the goal to the `QuotientAddGroup` spelling (raises `change`), and do not `erw↔flag` swap. Keep `qm` untouched (it is already correctly tagged). If you unfold `qm` via `simp only [qm, …]`, the seamcheck step must still report hidden `ours` = 0; prefer `simp only [qm_mk]` (the public @[simp] lemma) which does not unfold our def. |
+  | 2 | 581 | same | erw (`qm_qm` #2) | same line | same (second fusion) | cleared by the same representative-exposure fix as #1 | same |
+  | 3 | 590 | `adicCompletionEquivInvLim` (`left_inv` obligation) | erw (`qm_qm`) | `erw [qm_qm, qm_self]` | Same Submodule.Quotient-vs-QuotientAddGroup clash on `x.val n` (forward-then-back round trip on the `AdicCompletion` side). Note the asymmetry: the **`right_inv`** branch (line 595) does the identical `rw [qm_qm, qm_self]` with **plain `rw`** because there the element comes from `y : ↥(invLim Q)`, so `y.val n : B ⧸ Q n` is already at the `QuotientAddGroup`/`AddSubgroup` spelling. | §13: after `apply Subtype.ext; funext n; simp only`, `generalize (x.val n) = s` then `obtain ⟨w, rfl⟩ := QuotientAddGroup.mk_surjective s`, then `simp only [qm_mk]` (or `simp [qm, QuotientAddGroup.map_mk]` / `rfl`). Use the line-595 `right_inv` branch as the working template for the target spelling. | As above — no `change`, no flag, hidden `ours` must stay 0. |
+  | 4 | 590 | same | erw (`qm_self`) | same line | same | cleared by the same fix as #3 | same |
+  | 5 | 1172 | `tensorPadic_equiv_invLim_padic'_naturality_coe` | erw (`tensorPadic_equiv_invLim_padic_naturality`) | `erw [tensorPadic_equiv_invLim_padic_naturality]` | After `rw [tensorPadic_equiv_invLim_padic'_coe ×2, shrink_congr_rTensor, ← hψ]` the Type-0 naturality composite `tensorPadic_equiv_invLim_padic (B := Shrink Y) (rTensor ψ …)` sits **under** a `QuotientAddGroup.congr … (Shrink.linearEquiv ℤ Y)` transport, where `ψ`'s `Module ℤ (Shrink Y)` instance is the transported `Shrink.instModule` carried by `Shrink.linearEquiv` (see the `set ψ` comment: it must NOT be `AddCommGroup.toIntModule`). The Type-0 lemma is stated at the default `Module ℤ (Shrink Y)`, so its `LinearMap.rTensor ℤ_[p] φ` pattern is defeq-but-syntactically-different (an instance diamond); `rw` misses it, `erw` sees through at default transparency. | Hardest, lowest yield. Preferred honest fix: add a **NEW** universe-general naturality helper (new name, e.g. `tensorPadic_equiv_invLim_padic_naturality_of_small`; do NOT edit the existing `tensorPadic_equiv_invLim_padic_naturality` signature — that is a sigdiff rule-5 violation) proved directly from the already-existing `padicChain_naturality` + `adicCompletionEquivInvLim_map_coe` (both proved just above, lines 1043 & 1028) at the `Shrink` spelling, so `'_coe` closes by plain `rw`/`exact`; or add a Mathlib-facing API/`@[simp]` lemma reconciling `LinearMap.rTensor ℤ_[p] ψ` across the `Shrink.instModule`/`AddCommGroup.toIntModule` diamond and `rw` through it. If the diamond is genuinely irreducible after an honest attempt within budget, the site **stays** with a recorded cause (see exit criteria). | Note the Type-0 lemma body itself already opens with a `change` (line 1070): do NOT "fix" 1172 by adding another `change`/`show` here — that raises the soft count. Do not weaken `ψ`'s instance to escape the diamond (the `set ψ` comment says the transported instance is load-bearing; changing it risks a statement/term change elsewhere). Do not generalise the existing Type-0 lemma in place. |
+
+  ## Grouped plan (ordered by expected yield)
+
+  ### Group 1 — `adicCompletionEquivInvLim`, forward-membership branch (line 581; sites #1, #2) — highest yield
+  Submodule.Quotient-vs-QuotientAddGroup spelling clash on the `AdicCompletion` component `x.val k`. Immediately after `rw [el, em, sq hlk, sq hmk]`, expose the representative: `generalize (x.val k) = s; obtain ⟨w, rfl⟩ := QuotientAddGroup.mk_surjective s` (or `Submodule.Quotient.mk_surjective`), then replace `erw [qm_qm, qm_qm]` with `simp only [qm_mk]` (or `simp only [qm, QuotientAddGroup.map_mk]`, or `rfl` if the fused `≤`-proofs are definitionally equal). Pure §13 restructuring, Prop obligation inside a `def` (proof irrelevance), no statement change, no new verdict required. 2 sites → 0.
+
+  ### Group 2 — `adicCompletionEquivInvLim`, left-inverse branch (line 590; sites #3, #4)
+  Same clash, same technique, after the existing `apply Subtype.ext; funext n; simp only`. Use the sibling `right_inv` branch at line 595 (already plain `rw [qm_qm, qm_self]`) as the target-spelling template. 2 sites → 0.
+  > Groups 1 and 2 live in one `def` (`adicCompletionEquivInvLim`); do them together under the single per-definition budget and compile once.
+
+  ### Group 3 — `tensorPadic_equiv_invLim_padic'_naturality_coe` (line 1172; site #5) — hardest, do last
+  `Module ℤ (Shrink Y)` instance diamond under `QuotientAddGroup.congr … Shrink.linearEquiv`. Try, in order: (a) prove a **new** universe-general naturality helper (new name; existing lemma signatures untouched) from `padicChain_naturality` (L1043) + `adicCompletionEquivInvLim_map_coe` (L1028) at the `Shrink` spelling so `'_coe` closes by plain `rw`/`exact`; (b) a `@[simp]`/API reconciliation lemma for the `rTensor` instance spelling, used by plain `rw`. If neither lands honestly inside the budget, keep the one `erw` and record its cause. 1 site → 0 or annotated.
+
+  ## Procedure
+  1. Read TechDebt Part I **§8** (defeq & transparency, ~L928–1588), **§10** (`erw`, L1616–1824), **§13** (proof golf, L1825–2105) on `port/cft` before editing. Note §10's removal recipe order (restate source lemma at the goal's spelling → `show` → `@[simp]` seam → `@[implicit_reducible]` → flag) and that a `change`-only bridge or a flag↔`erw` swap is explicitly not a reduction.
+  2. Work **group by group**, respecting PORT_STANDARD §3's per-definition budget (**≤ 25 tool calls per definition**). Groups 1+2 are one definition (`adicCompletionEquivInvLim`); Group 3 is another (`tensorPadic_equiv_invLim_padic'_naturality_coe`).
+  3. After each group: `lake build CFT.ProfiniteCohomology.UniversalNorms`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.UniversalNorms` and read the `hidden`/`declared` output — any new hidden `ours` seam means the fix hid the debt; revert it.
+  4. `sweep_erw.py run --files CFT/ProfiniteCohomology/UniversalNorms.lean` is allowed **only AFTER** any tags/API lemmas are in, to demote what they freed (and to produce the "`rw` was tried and failed" verdict for any survivor). Pass the exact file path to keep the run scoped. Note the Group-1/2 sites are inside a `def` body (Prop fields), so `run` **gates** their verdict (needs-downstream-check) and `apply` skips them without `--include-defs` — prefer the hand restructuring above over relying on the sweep for those.
+  5. Write **one verdict file per tagged / API-lemma definition** you introduce, under `dashboard/definitions/CFT.ProfiniteCohomology.<Name>.json`, with `"task": "port-debt-profinitecohomology-universalnorms-1"`, the `tried`/`outcome`/`evidence`/`reason` fields in the house style (mirror `qm.json`). If Group 1/2 is solved by pure proof restructuring (no new def, no tag, no API lemma), no verdict file is required — but say so in the notes.
+  6. For any Group-3 survivor: add an annotation in `dashboard/annotations.json` keyed `CFT.ProfiniteCohomology.UniversalNorms::backward.isDefEq.respectTransparency=false::tensorPadic_equiv_invLim_padic'_naturality_coe`, following the existing value schema `{ "cause", "needs", "note", "task", "date" }`:
+     - `"cause"`: `"upstream"` (the diamond is a Mathlib-side `Shrink.instModule` vs `AddCommGroup.toIntModule` clash) or `"construction"` (if the survivor leans on one of our defs, which must then have a verdict file).
+     - `"needs"`: the list of declarations the seam depends on — for `upstream`, the Mathlib decls `Shrink.linearEquiv` / `Shrink.instModule` / `QuotientAddGroup.congr`; for `construction`, the fully-qualified CFT defs that have verdicts.
+     - `"note"`: record that `rw` was re-tested and fails on the `Module ℤ (Shrink Y)` diamond (paste the exact "pattern not found" message), and why the honest attempt (new helper / reconciliation lemma) did not land in budget.
+     - `"task"`: `"port-debt-profinitecohomology-universalnorms-1"`; `"date"`: the run date.
+
+  ## Exit criteria
+  - Module green: `lake build CFT.ProfiniteCohomology.UniversalNorms` succeeds.
+  - **GATE PASS** and **hidden `ours` = 0** in seamcheck.
+  - `erw` count **strictly lower** (target 5 → 0) OR every remaining site annotated with a cause the ledger can hold (`upstream` decl named in `needs`, or `construction` with definition verdicts).
+  - `set_option` count stays **0** (do not introduce any).
+  - `change` count **not higher** than 7.
+  - sigdiff vs `port/cft` **rule 5 OK** — no statement/hypothesis changes, including no in-place signature edits to existing landed declarations (new helper lemmas with new names are fine).
+  - Notes record before/after counts and a **per-site outcome table** (line, lemma, fixed/annotated, how).
+  - A **Lessons:** block of 1–5 bullets (e.g. "AdicCompletion components arrive as `Submodule.Quotient`; `generalize` then expose the representative before any `qm_qm` fusion and plain `rw`/`simp [qm_mk]` fires", and whether the `Shrink.instModule` diamond was reconcilable).
+
+  ## If a session runs out
+  Commit the green work (groups that build + pass seamcheck), leave the task status **open**, and write notes: which groups landed, the per-site outcome so far, the exact next group/line to resume, and any verdict/annotation files still owed. Never leave the tree red or a site hidden.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/UniversalNorms.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 0, "erw": 5, "change": 7, "respectTransparency": 0, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-03, worker worktree_000495): DONE. Counts after: set_option_core 0, erw 0 (was 5),
+  change 7 (unchanged), respectTransparency 0; no tags, no annotations, no verdict files (no
+  definition was tagged or given an API lemma — the fixes are three new private restatement lemmas).
+  GATE PASS; seamcheck hidden ours 0 (the only `needs_ours` row, padicChain_naturality, is
+  pre-existing/uncaptured and untouched); sigdiff vs port/cft rule 5 OK.
+
+  Per-site outcome:
+  | site | line (before) | lemma | outcome | how |
+  | 1,2 | 581 | qm_qm ×2 | fixed | new `private qm_qm_submodule` (qm_qm with argument `x : B ⧸ N`, `N : Submodule ℤ B`, `h₁ : N.toAddSubgroup ≤ Y`), proved by `Submodule.Quotient.induction_on` + `rfl`; site is now plain `rw [el, em, sq hlk, sq hmk, qm_qm_submodule ×3]` (3 rewrites: rw rewrites only the instances of the first instantiation) |
+  | 3,4 | 590 | qm_qm, qm_self | fixed | `rw [qm_qm_submodule, qm_self_submodule]` (`private qm_self_submodule`, same spelling) |
+  | 5 | 1172 | tensorPadic_equiv_invLim_padic_naturality | fixed | new `private tensorPadic_equiv_invLim_padic_naturality_shrink`, the Type-0 lemma stated at the exact spelling `_coe` + `shrink_congr_rTensor` produce (map written as `eY.symm ∘ₗ φ ∘ₗ eX`, not a `ψ` binder), proved by `exact` of the Type-0 lemma; used in the same `rw` chain *before* `← hψ` |
+
+  The three new lemmas fail the .implicit re-check with Mathlib-only needs (Submodule.Quotient.mk /
+  Submodule.quotientRel; Shrink.addEquiv / Equiv.addEquiv) — Mathlib convention, the same class as
+  qm_qm itself; the seam is now located in one named statement instead of an erw.
+
+  Lessons:
+  - Next time an `erw` fires on an `AdicCompletion` component (`x.val n : B ⧸ (I^n • ⊤ : Submodule)`) fed to an `AddSubgroup`-quotient map, restate the source lemma with a `Submodule ℤ B` argument and `h : N.toAddSubgroup ≤ Y` (proof: `Submodule.Quotient.induction_on` + `rfl`); `generalize x.val n = s` alone does not help — the clash is in `s`'s type, not in the projection.
+  - Next time a goal comes out of a `Shrink` transport, watch for TWO instance clashes, not one: `Shrink.instAddCommMonoid` vs `AddCommGroup.toAddCommMonoid Shrink.instAddCommGroup` as well as `Shrink.instModule` vs `AddCommGroup.toIntModule`. A restatement whose map is a binder `ψ : Shrink X →ₗ[ℤ] Shrink Y` gets the *search* instances and still fails `rw`; spell the map as the `Shrink.linearEquiv` composite so its instances come from `Shrink.linearEquiv`, and rewrite before folding the `set` variable.
+  - To find which instance differs when `rw` says "pattern not found", `pp.explicit` traces are useless at this size (deep terms elide to `⋯`); reason from where each subterm was produced (which lemma's RHS was rewritten in) instead.
+  harvested: port-slab-17-finalize

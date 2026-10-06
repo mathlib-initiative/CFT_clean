@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l51-3
 title: "Port 3 ClassFormations module(s), import level 51, slab 18: SeamPSylowAssemblyGen, TateDeltaZeroPSylow, TateLESStatementTwoSided"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l02-1, port-classformations-l19-2, port-classformations-l46-3, port-classformations-l47-4, port-classformations-l48-1, port-classformations-l48-3, port-classformations-l49-3, port-classformations-l50-2, port-classformations-l50-3]
 summary: "Port 3 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
@@ -57,3 +57,23 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  Session 1 (2026-10-07, worktree_000515): all three modules ported, full build green, GATE PASS.
+  - Retired names: `CFT.Foundations.tateCohomologyFunctor` -> Mathlib `tateCohomologyFunctor`; `fixedRep` ->
+    `Rep.quotientToInvariants` (both existing map rows).
+  - `@pSylowRetraction` lost its `[T2Space X]` binder on port/cft (ProfinitePSylowRetraction `omit`): dropped the
+    `t2Space_tateProfiniteLC` argument in `hy` of `exists_tateδ0Gen_eq_layerInfl_ker_pk_sameLayer`; added the
+    `hA''`-spelled twin of the existing `hlcA''` row to `tasks/sources/retirement_map.json` (same justification).
+  - Disclosed (sigdiff cannot see them): `omit [TotallyDisconnectedSpace G] in` on `seamCompactProjGen_apply`,
+    `seamCompactProjGen_layer_continuous`, `seamCompactProjGen_continuous` (unusedSectionVars; instance binder only).
+  - Dropped the file-level `attribute [local instance 100000] Rep.hV2` in TateDeltaZeroPSylow: not load-bearing.
+  - Tagged `@[implicit_reducible]` `tateLESComplexA`/`A'`/`A''` (TateLESStatement.lean; `ShortComplex.mk` of known maps).
+    API-lemma repoints: `mem_seamCompactLayer.mpr`, `(seamCompactInvariant_val a).symm`, `seamCompactProjGen_apply` +
+    `layerProjZero_apply`. Verdict files under dashboard/definitions/. Remaining hidden seams: Mathlib-only
+    (`Set.range`, `Representation.invariants`, `Function.Surjective`).
+  Lessons:
+  - Next time, when a port-source proof passes an `_val`/`_apply` rfl lemma where the *reversed* equation is expected,
+    watch for it: it typechecks only by unfolding the definition and seamcheck flags it; `.symm` removes the seam.
+  - Next time a positional `@f … inst …` call breaks after an upstream `omit`, grep `retirement_map.json` for the
+    argument text: the row is keyed on spelling, so each hypothesis name (`hlcA''` vs `hA''`) needs its own row.
+

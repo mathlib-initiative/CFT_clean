@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.FiniteReciprocity.zmodQZ",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def",
+   "outcome": "seam removed in zmodQZ_intCast (needs_ours [zmodQZ] -> []; the row passes)",
+   "evidence": "seamcheck before/after on CFT.FiniteReciprocity.NakayamaMap (.lake/seams.json): hidden `ours` rows 6 -> 0 (captured); `lake build CFT.FiniteReciprocity.NakayamaMap` green, 0 warnings."
+  }
+ ],
+ "reason": "Transparent wrapper: `ZMod.lift (Nat.card G) ⟨qzInclZ, _⟩`, Mathlib's lift applied to a named hom.",
+ "task": "port-finitereciprocity-l46-1",
+ "date": "2026-10-06"
+}

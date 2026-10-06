@@ -1,0 +1,24 @@
+{
+ "definition": "CFT.ClassFormations.coeffTransportMor",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "tag `homReducedN` `@[implicit_reducible]` (it clears the statement-level `homReducedN U` vs `U.map (mk' U)` mismatch of `homReducedCoeffMap_eq_mor`)",
+   "outcome": "the theorem still fails, now only at its closing `ext; rfl`: `ARG Eq.refl (Rep.Hom.hom (homReducedCoeffMap A C U K U K hUK hUK hfixA)) … ≠ … = Rep.Hom.hom ((Rep.resFunctor (homReducedQuot …)).map (homFixedRepIso …).hom ≫ (resIhomIso …).hom ≫ coeffTransportMor … ≫ (homFixedRepIso …).inv)`",
+   "evidence": "BLOCK_UNITS=1000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ClassFormations.CofinalLayerHomTNPosResidualCoeffTransport CFT.ClassFormations.homReducedCoeffMap_eq_mor (FAIL, run 2026-10-06)"
+  },
+  {
+   "fix": "tag `coeffTransportMor` `@[implicit_reducible]` (it is `ihomCongrMor (residualCoeffReconIsoA …) (residualCoeffReconMorphismC …)` under four `letI`s)",
+   "outcome": "no change: the same `Eq.refl` failure (the identity is between the bodies of `homReducedCoeffMap`'s `quotInvariantsChange ≫ (quotientToInvariantsFunctor _).map homReducedCoeffStep` and the structure-built isos `homFixedRepIsoOfSubgroup`/`residualCoeffRecon*`); tag reverted",
+   "evidence": "BLOCK_UNITS=1000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ClassFormations.CofinalLayerHomTNPosResidualCoeffTransport CFT.ClassFormations.homReducedCoeffMap_eq_mor (FAIL with the tag, run 2026-10-06)"
+  },
+  {
+   "fix": "consume it through its equation lemma (`rw [coeffTransportMor]`, a theorem, not a defeq step) and the new pointwise API lemma `ihomCongrMor_hom_apply_apply` (CofinalLayerHomTNPosResidualCoeffTransport.lean, rfl, stated on the ihom carrier)",
+   "outcome": "the only consumer seam (`homReducedCoeffMap_eq_mor`) is gone; no proof needs `coeffTransportMor` unfolded, so no tag is needed",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --cache none --upstream min --hb-recheck-units 40000000 --uncaptured-ours-check-units 1000000 --out .lake/seam-rev.json CFT.ClassFormations.CofinalLayerHomTNPosResidualCoeffTransport (2026-10-08): homReducedCoeffMap_eq_mor FAIL row with needs_ours [] (only the Mathlib Rep.ihom carrier `↑(A.ihom.obj B)` vs `A →ₗ B` in the statement, Mathlib convention); no marker, no annotation"
+  }
+ ],
+ "reason": "A transparent wrapper (`ihomCongrMor` of the two named reconciliation maps under four `letI`s). The earlier `difficult` verdict was wrong: its one seam was really carried by the structure-built `residualCoeffReconIso` (now behind `residualCoeffReconIso_inv_coe`) and the `homReducedCoeffMap` composite (now behind `homReducedCoeffMap_hom_apply_coe`). Left untagged because no consumer needs it to unfold; tag it `@[implicit_reducible]` if one ever does.",
+ "task": "port-classformations-l50-2",
+ "date": "2026-10-08"
+}

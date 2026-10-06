@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecup-l49-2
 title: "Port 1 ProfiniteCup module(s), import level 49, slab 17: CompatLayerDeltaBothSeamPosCts"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l47-4, port-cup-l10-1, port-profinitecup-l27-1, port-profinitecup-l47-1, port-profinitecup-l47-2, port-profinitecup-l48-2]
 summary: "Port 1 module(s) of CFT.ProfiniteCup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,26 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10-06 (worker, worktree_000469): DONE. `CompatLayerDeltaBothSeamPosCts` ported, green, GATE PASS.
+  - Retired names: `fixedRep X U` → `Rep.quotientToInvariants X U` (map row, §C4); qualified
+    `CFT.Foundations.tateCohomology` → Mathlib root `tateCohomology` (map row).
+  - Tagged `CFT.ProfiniteCup.seamEngineInputS` `@[implicit_reducible]` in SeamCtsEngineInputS (structure
+    literal of named declarations; its only consumer is this module) — verdict file written; it left the
+    consumer's load-bearing set.
+  - Declared seam: `profiniteLayerCup_delta_both_seam_pos_cts` keeps `respectTransparency false` (closed-integer
+    degree casts `(0+1)+(2-1)`/`0+2` etc. in the final `exact engineG`); annotation key
+    `CFT.ProfiniteCup.CompatLayerDeltaBothSeamPosCts::backward.isDefEq.respectTransparency=false::profiniteLayerCup_delta_both_seam_pos_cts`
+    (captured=false; unminimised `ours` part all pre-verdicted). `maxHeartbeats 800000` dropped (not needed).
+  - The two copied pairing-square proofs replaced by `layer_pairing_squares` (Compat.lean), which also uses
+    `hann` and so clears the unused-variable warning without a linter option. `omit [TotallyDisconnectedSpace G]`.
+  Lessons:
+  - Next time a ported proof copies the `hleft_fin`/`hright_fin` finite-layer pairing squares, call
+    `layer_pairing_squares hann hleft hright U` (CFT/ProfiniteCup/Compat.lean) instead: it consumes `hann`, so
+    an otherwise-unused statement hypothesis needs no `linter.unusedVariables` marker.
+  - Next time a consumer reads fields of a `structure`-literal `def` (`let d := foo …; d.field`), check seamcheck
+    `needs_ours` for that def: tagging the literal `@[implicit_reducible]` removes it at no cost when every field
+    is a named declaration.
+  - Watch for `maxHeartbeats` markers inherited from port-source: here it was not needed once the proof built
+    (remove and rebuild before keeping it).
+  harvested: port-slab-17-finalize

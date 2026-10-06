@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.FiniteReciprocity.deltaThreeLift",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`sTwo_f_deltaThreeZ` rewrites with the equation lemma (`rw [deltaThreeLift]`) instead of a `change` restating the unfolded tmul",
+   "outcome": "seam removed",
+   "evidence": "seamcheck .lake/seams2.json vs .lake/seams4.json"
+  }
+ ],
+ "reason": "A pinned-instance `tmul` value; its equation lemma is the interface.",
+ "task": "port-finitereciprocity-l47-1",
+ "date": "2026-10-06"
+}

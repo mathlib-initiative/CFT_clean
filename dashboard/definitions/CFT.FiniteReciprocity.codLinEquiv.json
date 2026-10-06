@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.FiniteReciprocity.codLinEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/FiniteReciprocity/NaturalityGroupIso.lean; rebuild dependents; re-run seamcheck",
+   "outcome": "codLinEquiv_naturality_groupIso: needs_ours [linMapRelabel, torsionArrowEquiv, qArrowCharEquiv, torsionRelabel, codLinEquiv] -> []",
+   "evidence": "seamcheck (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.FiniteReciprocity.Naturality CFT.FiniteReciprocity.NaturalityGroupIso`) before/after the tag; `lake build` green."
+  }
+ ],
+ "reason": "Transparent wrapper: the body is `(torsionArrowEquiv _ _).trans (qArrowCharEquiv _)`; also given the rfl-API lemma `codLinEquiv_apply`; no data is constructed beyond known maps.",
+ "task": "port-finitereciprocity-l48-1",
+ "date": "2026-10-06"
+}

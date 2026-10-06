@@ -223,27 +223,20 @@ theorem mem_flexTateNegOneLimit
 theorem mem_flexTateNegOneLimitSub {x} :
     x ∈ F.flexTateNegOneLimitSub ↔ x ∈ F.flexTateNegOneLimit := Iff.rfl
 
--- `OrderDual` seam: the carrier `∀ U : (OpenNormalSubgroup G)ᵒᵈ, layerTateNegOneQuot (ofDual U)`
--- matches the evaluated family only at default transparency (`OrderDual.ofDual` is `Equiv.refl`).
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Evaluation-at-`U` `k`-linear map on `↥(flexTateNegOneLimitSub F)`. -/
 -- `@[implicit_reducible]`: a transparent wrapper — the composite `LinearMap.proj U ∘ₗ subtype` of
 -- named maps.
 @[implicit_reducible]
 noncomputable def flexTateNegOneLimitSubEval (U : (OpenNormalSubgroup G)ᵒᵈ) :
     ↥(F.flexTateNegOneLimitSub) →ₗ[k] F.layerTateNegOneQuot (OrderDual.ofDual U) :=
-  (LinearMap.proj U).comp (F.flexTateNegOneLimitSub).subtype
+  (LinearMap.proj
+    (φ := fun U : (OpenNormalSubgroup G)ᵒᵈ => F.layerTateNegOneQuot (OrderDual.ofDual U))
+    U).comp (F.flexTateNegOneLimitSub).subtype
 
--- `OrderDual` seam: the carrier `∀ U : (OpenNormalSubgroup G)ᵒᵈ, layerTateNegOneQuot (ofDual U)`
--- matches the evaluated family only at default transparency (`OrderDual.ofDual` is `Equiv.refl`).
-set_option backward.isDefEq.respectTransparency.types false in
 @[simp]
 theorem flexTateNegOneLimitSubEval_apply (U : (OpenNormalSubgroup G)ᵒᵈ)
     (x : ↥(F.flexTateNegOneLimitSub)) : F.flexTateNegOneLimitSubEval U x = x.1 U := rfl
 
--- `OrderDual` seam: the carrier `∀ U : (OpenNormalSubgroup G)ᵒᵈ, layerTateNegOneQuot (ofDual U)`
--- matches the evaluated family only at default transparency (`OrderDual.ofDual` is `Equiv.refl`).
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The explicit cone over the concrete quotient inverse system `negOneQuotDiagram`
 with cone point `ModuleCat.of k ↥(flexTateNegOneLimitSub)`; the leg at `V` is
 evaluation at `V`.  Mirror `flexTateZeroLimitCone`. -/
@@ -265,15 +258,12 @@ noncomputable def negOneQuotLimitCone : Cone F.negOneQuotDiagram where
             = (F.negOneSubTransition h).hom (x.1 (OrderDual.toDual V))
         exact hcoh.symm }
 
--- `OrderDual` seam: the carrier `∀ U : (OpenNormalSubgroup G)ᵒᵈ, layerTateNegOneQuot (ofDual U)`
--- matches the evaluated family only at default transparency (`OrderDual.ofDual` is `Equiv.refl`).
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The cone `negOneQuotLimitCone` is a limit cone.  Mirror
 `flexTateZeroLimitConeIsLimit`. -/
 noncomputable def negOneQuotLimitConeIsLimit : IsLimit F.negOneQuotLimitCone where
   lift s := ModuleCat.ofHom
     { toFun := fun x => ⟨fun U => (s.π.app (OrderDual.ofDual U)) x, by
-        rw [mem_flexTateNegOneLimitSub]
+        refine (mem_flexTateNegOneLimitSub _).mpr ?_
         intro i j h
         rw [LinearMap.toAddMonoidHom_coe]
         have hle : (OrderDual.ofDual j : OpenNormalSubgroup G) ≤ OrderDual.ofDual i :=

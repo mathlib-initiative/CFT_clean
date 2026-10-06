@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.FiniteReciprocity.zrepCompatIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/FiniteReciprocity/NaturalityGroupIso.lean; rebuild dependents; re-run seamcheck",
+   "outcome": "tateZDualGroupIso_hom_eq: needs_ours [zrepCompatIso] -> []",
+   "evidence": "seamcheck (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.FiniteReciprocity.Naturality CFT.FiniteReciprocity.NaturalityGroupIso`) before/after the tag; `lake build` green."
+  }
+ ],
+ "reason": "Transparent wrapper: the body is `Rep.mkIso (Representation.Equiv.mk (LinearEquiv.refl ℤ ℤ) _)` (identity iso of known maps); no data is constructed beyond known maps.",
+ "task": "port-finitereciprocity-l48-1",
+ "date": "2026-10-06"
+}

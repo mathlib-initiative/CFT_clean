@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-finitereciprocity-l48-1
 title: "Port 2 FiniteReciprocity module(s), import level 48, slab 17: Naturality, NaturalityGroupIso"
-status: open
+status: complete
 priority: high
 depends_on: [port-finitereciprocity-l47-1]
 summary: "Port 2 module(s) of CFT.FiniteReciprocity from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
@@ -56,3 +56,38 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  Session 2026-10-06 (worktree_000471): both modules ported, green, warning-free; `bash scripts/port-gate.sh` GATE PASS.
+  - Retired names: `Foundations.tateCohomology` → `tateCohomology`, `Foundations.tateCohomologyFunctor` → `tateCohomologyFunctor`,
+    `tateCohomologyFunctor (k := ℤ)` → `(R := ℤ)` (all map rows); deprecated `TensorProduct.induction_on` → `inductionOn`
+    (its `zero` alternative is gone), `LinearEquiv.ofLinear_apply` dropped.
+  - File-level `attribute [local instance] Fintype.ofFinite` → named `noncomputable local instance` (NakayamaMap idiom);
+    omit cascade (3 rounds); `card_smul_tateH2Zrep` keeps `set_option linter.unusedDecidableInType false in` (explicit
+    port-source binder); `invTop_smul_of_tateClass_smul` keeps the unused `hm` via `have _ := hm` (TechDebt §21).
+  - Tagged `@[implicit_reducible]` (transparent wrappers): Naturality: verticalPi, corDualTate, resDualTate, private compZ;
+    NaturalityGroupIso: cokernelNormTransport, tateZDualGroupIso, private compZ, ihomRes, zrepCompatIso, codLinEquiv,
+    torsionRelabel, linMapRelabel; TateNakayama/Theorem: nakayamaAdjoint (curry of a composite). Verdict files written.
+  - API: new rfl lemma `codLinEquiv_apply` (verdict api-lemma for torsionArrowEquiv / qArrowCharEquiv); consumers
+    repointed to `isFundamentalClass_iff`, `corDual_def`/`resDual_def` (rewritten at the hypothesis), `cupCoeff_hom_toLinearMap`
+    / `cupCoeff_hom_tmul`, `Rep.resMap_hom_toLinearMap`, `tnZeroDual_hom_apply` (hL/hR of tnZeroDual_naturality_cor_resDual).
+  - Declared seams: the port-source `.types` markers (compZ_tateCor_compZ_symm, tnTargetDual_dual_tateCor_eq_verLinear,
+    tateH0ToTateZero_naturality_groupIso, new resDualTate_tnZeroDual_inv_tateZeroEvalIso) are load-bearing (tested) and
+    now needs_ours = [] (annotated `upstream`); `maxRecDepth 4000` on tnTargetDual_naturality load-bearing (`perf`);
+    naturality_cor_square declared with the core marker (uncaptured, blockours FAIL) → follow-up port-finitereciprocity-l48-1-1.
+  - `erw` kept twice in NaturalityGroupIso (rw fails, annotated): tateH0Norm_naturality_groupIso, relabelH0_comp_….
+  - Long proofs: naturality_cor_square 116 → 65 lines by extracting resDualTate_tnZeroDual_inv_tateZeroEvalIso; five proofs
+    of 44–70 lines carry the three-questions comment.
+  Lessons:
+  - Next time, test every port-source `respectTransparency.types` marker again after an extraction: the marker on
+    naturality_cor_square only served the extracted `calc`; and a removed marker can turn a declared uncaptured row into a
+    charged hidden `ours` one — run seamcheck with `--uncaptured-ours-check-units 1000000` before dropping it.
+  - Next time a `have h : … := rfl` restates an API lemma's statement (`tnZeroDual_hom_apply`), call the lemma: the gate's
+    ours-blocked check flags exactly these `LET rfl` steps. Where the composite is ill-typed at `.implicit` (carrier
+    `Rep.res H.subtype (Zrep G) = Zrep ↥H`), `Eq.trans (b := <applied form>) rfl (lemma …)` with explicit arguments works;
+    `_` arguments time out in `isDefEq`.
+  - Watch for Mathlib `simps` lemmas stated at a convention-unfolded type (`CharacterModule.dual_apply` at `→+`): they
+    cannot rewrite a `CharacterModule`-typed goal at `.implicit`; an rfl API lemma on our consumer-level composite
+    (`codLinEquiv_apply`) plus one `change` through `dual` is the working route.
+  - Next time, a log-driven unused-simp-arg deleter must read the argument from the message line *after* the header
+    (`rest.split('\n')[1]`); an empty match silently deletes only the commas.
+  harvested: port-slab-17-finalize

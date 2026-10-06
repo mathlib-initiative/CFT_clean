@@ -1,0 +1,14 @@
+{
+ "definition": "Rep.coinvariantsTensorFreeLEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "New API lemma `CFT.Foundations.coinvariantsTensorFreeLEquiv_coinvariantsTensorMk_single` (CFT/Foundations/TateNegModel.lean): Mathlib's `Rep.coinvariantsTensorFreeToFinsupp_mk_tmul_single` restated at the `Rep.coinvariantsTensorFreeLEquiv A β (coinvariantsTensorMk A (free k G β) x (single i (single h r)))` spelling, proved term-mode by the Mathlib lemma; the two `erw [coinvariantsTensorFreeToFinsupp_mk_tmul_single]` sites (`reduce_apply_single_sum`, `coinvariantsTensorFreeLEquiv_map_diagonalSuccIsoFree_coinvariantsTensorMk`) become plain `rw`, and the `rw [coinvariantsTensorMk_apply, coinvariantsTensorFreeLEquiv, LinearEquiv.coe_ofLinearMap]` unfolding before the first is dropped.",
+   "outcome": "success: module green with 0 `erw` (2 -> 0); seamcheck: `reduce_apply_single_sum` passes the .implicit re-check; the other consumer's row (needs Mathlib-only, from its pre-existing `have hmap := rfl`) has no CFT constant.",
+   "evidence": "lake build CFT.Foundations.TateNegModel -> Build completed successfully; .lake/seams.json (python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.TateNegModel): hidden ours only on inherited, untouched theorems."
+  }
+ ],
+ "reason": "Mathlib `abbrev` (`LinearEquiv.ofLinearMap (coinvariantsTensorFreeToFinsupp A α) …`) whose generator lemma is stated on `coinvariantsTensorFreeToFinsupp` applied to `Coinvariants.mk _ (x ⊗ₜ …)`; consumers produce the `coinvariantsTensorMk`/LinearEquiv-coercion spelling, which a plain `rw` cannot reach at reducible transparency. The API lemma at the consumers' spelling is the fix; same template as `coinvariantsTensorFreeLEquiv_mk_tmul_single` in CFT/Foundations/CoindHomTensorIndDuality.lean.",
+ "task": "port-debt-foundations-tatenegmodel-1",
+ "date": "2026-10-06"
+}

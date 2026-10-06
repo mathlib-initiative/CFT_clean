@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-finitereciprocity-l53-1
 title: "Port 2 FiniteReciprocity module(s), import level 53, slab 18: InvTopGroupIsoZmodQZ, NaturalityGroupIsoReciprocity"
-status: open
+status: complete
 priority: high
 depends_on: [port-finitereciprocity-l52-1]
 summary: "Port 2 module(s) of CFT.FiniteReciprocity from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
@@ -56,3 +56,18 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10-06 (worker, port-finitereciprocity-l53-1): both modules ported, green, GATE PASS.
+  - Both files: the file-level `attribute [local instance] Fintype.ofFinite` replaced by a named
+    `noncomputable local instance instFintypeOfFinite<Module>` (idiom of NakayamaMap / NaturalityGroupIsoTnZeroDual).
+  - InvTopGroupIsoZmodQZ: retired `Foundations.tateCohomology` → Mathlib root `tateCohomology` (map row, §C4). No seams.
+  - NaturalityGroupIsoReciprocity: `rho_naturality_groupIso` was a hidden `ours` seam on
+    `CFT.FiniteReciprocity.tateCohomologyGroupIso` (step `h2` did `simp only [tateCohomologyGroupIso, Iso.symm_hom]`).
+    Added the rfl-API lemma `tateCohomologyGroupIso_hom` in NaturalityGroupIso.lean and `rw` with it; verdict
+    `dashboard/definitions/CFT.FiniteReciprocity.tateCohomologyGroupIso.json` (api-lemma). 0 seams in the module.
+  - No erw, no long proofs, no map entries, no declared seams.
+  Lessons:
+  - Next time a proof does `simp only [<our def>, Iso.symm_hom]` on an iso-relabel definition and then `rw`s, expect a
+    hidden seam (simp's delta-unfold changes the goal only up to defeq, the next `rw` motive needs the def unfolded):
+    add the `_hom` rfl-API lemma in the defining module and `rw` with it — costs 3 tool calls, seam gone.
+

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.negSeamPullbackH0",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Interface: its equation lemma (`rw [CFT.Foundations.negSeamPullbackH0]`, used in `negSeamBottomMap_eq_of_data`) and `negSeamBottomMap_apply`",
+   "outcome": "only named by deltaTwo_columnSum, NOT CAPTURED (whnf heartbeat timeout, 164-constant superset)",
+   "evidence": "seamcheck .lake/seams4.json"
+  }
+ ],
+ "reason": "An `H0Iso.inv` of a subtype literal; whether it is load-bearing in the timed-out row is not established.",
+ "task": "port-finitereciprocity-l47-1",
+ "date": "2026-10-06"
+}

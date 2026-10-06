@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.negTwoSeamDiff",
+ "verdict": "restructured",
+ "tried": [
+  {
+   "fix": "Consumer-side: the `rw [hchain₂]; rfl` step of `hR` inside `tateδ_negTwo_bridge` (which closed `(d₁₀ S.X₂).hom (negTwoSeamLift hS z) = negTwoSeamDiff hS z` by unfolding the def) became `rw [hchain₂, negTwoSeamDiff]` — the definition's own equation lemma, which is already the interface every other consumer in the module uses (`negTwoSeamDiff_g_eq_zero`, `negTwoSeamPullback_mk_eq`, …).",
+   "outcome": "WORKS: `negTwoSeamDiff` no longer appears in the needs of `tateδ_negTwo_bridge`.",
+   "evidence": "before: .lake/seams.json (needs_ours [negTwoSeamBottomMap, negTwoSeamDiff]); after: .lake/seams3.json (needs_ours []); command: python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams3.json CFT.Foundations.TateConnectingReprNegTwo"
+  }
+ ],
+ "reason": "One-line definition `(d₁₀ S.X₂).hom (negTwoSeamLift hS z)` whose equation lemma suffices; no tag or new lemma needed, only the consumer's lax `rfl` had to go.",
+ "task": "port-debt-foundations-tateconnectingreprnegtwo-1",
+ "date": "2026-10-04"
+}

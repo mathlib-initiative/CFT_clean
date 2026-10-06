@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.FiniteReciprocity.torsionArrowEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "rfl-API lemma `codLinEquiv_apply : codLinEquiv f x = qModAddCircleEquiv (f x : ℚ ⧸ span ℤ {1})` in CFT/FiniteReciprocity/NaturalityGroupIso.lean (the consumer-level composite of torsionArrowEquiv and qArrowCharEquiv); `codLinEquiv_naturality_groupIso` now rewrites with it instead of `simp only [torsionArrowEquiv, qArrowCharEquiv]; rfl`.",
+   "outcome": "codLinEquiv_naturality_groupIso: needs_ours [..., torsionArrowEquiv, qArrowCharEquiv, ...] -> []; residual needs are Mathlib's (CharacterModule.dual, LinearEquiv.arrowCongr, LinearEquiv.ofEq).",
+   "evidence": "seamcheck (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.FiniteReciprocity.Naturality CFT.FiniteReciprocity.NaturalityGroupIso`) before/after the tag; `lake build` green. (Pointwise `_apply` lemmas directly on torsionArrowEquiv / qArrowCharEquiv were tried first: unused by `simp`, because `codLinEquiv`'s body is only type-correct up to `CharacterModule X = (X →+ AddCircle 1)`, so `LinearEquiv.trans_apply` cannot fire at `.implicit`.)"
+  }
+ ],
+ "reason": "`LinearEquiv.ofLinearMap` of two hand-built linear maps (post-composition with the torsion inclusion / `codRestrict`) — a construction, not a wrapper. Consumers should use `codLinEquiv_apply` (or state the analogous pointwise lemma) rather than unfold.",
+ "task": "port-finitereciprocity-l48-1",
+ "date": "2026-10-06"
+}

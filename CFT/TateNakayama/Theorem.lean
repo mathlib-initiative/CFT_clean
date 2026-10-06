@@ -2053,6 +2053,7 @@ blueprint's order, is the target), specialised at bidegree `(2, n)`, with the le
 factor `Hat H^2(G, C)` pinned to `gamma` via `TensorProduct.mk` (`b |-> gamma tensor b`).
 The trailing `eqToHom` absorbs `2 + n = n + 2`. -/
 -- blueprint.tex tn:nakayama-tate-tensor (~L3939): tensor form gamma-cup
+@[implicit_reducible]
 noncomputable def gammaCupTensor (A : Rep ℤ G) (n : ℤ) :
     tateCohomology A n ⟶ tateCohomology (A ⊗ C) (n + 2) :=
   (λ_ (tateCohomology A n)).inv ≫
@@ -2432,7 +2433,7 @@ obtained by `MonoidalClosed.curry` of the braided pairing — exactly the style 
 `Ĥ²(G, C) ≅ (1/#G)ℤ/ℤ ⊆ ℚ/ℤ` this is the blueprint's adjoint
 `Ĥⁱ(G, Hom(A,C)) → (Ĥ²⁻ⁱ(G, A))ᵛ`. -/
 -- blueprint.tex tn:nakayama-tate (adjoint of cup-then-`inv`)
-noncomputable def nakayamaAdjoint (A : Rep ℤ G) (i : ℤ) :
+@[implicit_reducible] noncomputable def nakayamaAdjoint (A : Rep ℤ G) (i : ℤ) :
     tateCohomology ((Rep.ihom A).obj C) i ⟶
       (ihom (tateCohomology A (2 - i))).obj
         (tateCohomology C (i + (2 - i))) :=

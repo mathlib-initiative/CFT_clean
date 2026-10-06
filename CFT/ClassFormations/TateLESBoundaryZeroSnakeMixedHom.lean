@@ -120,13 +120,6 @@ noncomputable def unMixedSnakeδ_naturality (hV : UNNormImageSurjAt A A'' j V) :
 
 /-! ## The target comparison `<targetPres>` : `cokernel N_{X₁} ⟶ unSnakeTarget` -/
 
--- The descent proof threads a faithful element-level identity through three nested
--- subrepresentation coercions (`unResidualRep ⊆ unLayerRep ⊆ fixedRep`) plus the
--- `normCoinvariantsToInvariants`/`Coinvariants.lift` seam; this genuinely needs slightly
--- more than the default budget for the final defeq (not covered by the transport API,
--- which does not span the residual-norm coercion tower).  It is heavy, not divergent.
-set_option maxHeartbeats 400000 in -- heavy residual-norm coercion-tower defeq (not divergent)
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **The descent condition for `<targetPres>`.**  The residual tying norm
 `N_{G⧸V} = normCoinvariantsToInvariants (unResidualRep A A'' j V)` followed by the
 left-leg inclusion `incl` and the cokernel projection of `unResidualNorm` vanishes.
@@ -137,13 +130,6 @@ Stated over `unResidualRep` (rather than `(unSurjColumn …).X₁`, to which it 
 `unSurjColumn_X₁`) so all `invariants`/coinvariants coercions resolve through a single
 instance path and the `rw`/`reassoc_of%` steps do not hit the `.X₁` transparency seam. -/
 -- blueprint.tex cf:tate-les-lc(i) (`<targetPres>` well-definedness / descent condition)
--- Length (≈ 55 lines): necessary as written — `hval` re-proves the factorization
--- `unResidualNorm_factor` in applied form because the composite form does not reduce across the
--- `normCoinvariantsToInvariants` codomain coercion (see the comment on `hval`); the general
--- lemma to extract would be an applied `unResidualNorm_factor_apply` in
--- `TateLESBoundaryZeroSnakeMixed`, which this port does not add (that module is landed and the
--- lemma has one consumer). The strategy (epi `Coinvariants.mk`, then `cokernel.condition`) is
--- direct and not circular.
 theorem unResidualNorm_descZero :
     normCoinvariantsToInvariants.{u, u} (unResidualRep A A'' j V)
         ≫ ModuleCat.ofHom (unResidualInvariantsIncl A' A A'' i j hexact hmono V)
@@ -151,59 +137,24 @@ theorem unResidualNorm_descZero :
       = 0 := by
   apply ModuleCat.hom_ext
   apply LinearMap.ext
-  intro c
   -- Present the coinvariant class as `Coinvariants.mk ρ x` via surjectivity of `mk`; this
   -- keeps the coinvariants projection in its plain `Coinvariants.mk` form and avoids the
-  -- whnf-divergent `((coinvariantsMk …).app _).hom = Coinvariants.mk _` unfolding.
-  obtain ⟨x, rfl⟩ :=
-    Representation.Coinvariants.mk_surjective (unResidualRep A A'' j V).ρ c
-  -- The factorization `unResidualNorm = incl ∘ N_{G⧸V} ∘ mk` (part (a)) in *applied* form.
-  -- We reprove it applied (rather than consuming `unResidualNorm_factor` via `congr_fun`,
-  -- whose composite `(incl ∘ₗ N.hom ∘ₗ mk) x` does not reduce to `incl (N.hom (mk x))`
-  -- across the poisoned `normCoinvariantsToInvariants` codomain coercion), by the `hmono`
-  -- descent used for `unResidualNorm_factor` itself: after `i.hom`, both sides collapse to
-  -- `Representation.norm (Rep.quotientToInvariants A V).ρ` of the underlying value via the two
-  -- nested
-  -- subrepresentations `unResidualRep ⊆ unLayerRep ⊆ fixedRep`.
-  have hval :
-      unResidualNorm A' A A'' i j hij hexact hmono V x
-        = (unResidualInvariantsIncl A' A A'' i j hexact hmono V)
-            ((normCoinvariantsToInvariants (unResidualRep A A'' j V)).hom
-              (Representation.Coinvariants.mk (unResidualRep A A'' j V).ρ x)) := by
-    apply Subtype.ext
-    refine hmono ?_
-    change i.hom ((unResidualNorm A' A A'' i j hij hexact hmono V x : invariants A'.ρ) : A')
-      = i.hom ((unResidualInvariantsIncl A' A A'' i j hexact hmono V
-          ((normCoinvariantsToInvariants (unResidualRep A A'' j V)).hom
-            (Representation.Coinvariants.mk (unResidualRep A A'' j V).ρ x)) : invariants A'.ρ) : A')
-    rw [unResidualNorm_ihom_coe, unResidualInvariantsIncl_coe, unResidualPreimage_spec,
-      unResidualToA_apply, unLayerNorm_coe, layerNorm]
-    -- Reduce `N_{G⧸V}.hom (mk x)` to `norm (unResidualRep).ρ x` (defeq: `Coinvariants.lift_mk`
-    -- + `LinearMap.codRestrict` coe), matching the `norm`-image side of `e1`.
-    have hNmk : (((normCoinvariantsToInvariants (unResidualRep A A'' j V)).hom
-          (Representation.Coinvariants.mk (unResidualRep A A'' j V).ρ x)) : unResidualRep A A'' j V)
-        = (unResidualRep A A'' j V).ρ.norm x := by
-      rw [normCoinvariantsToInvariants, ModuleCat.hom_ofHom, Representation.Coinvariants.lift_mk,
-        LinearMap.codRestrict_apply]
-    rw [hNmk]
-    have e1 := congrArg
-      (fun w : (layerUniversalNorms A V) => ((w : Rep.quotientToInvariants A V.toSubgroup) : A))
-      (norm_subrepresentation_coe (unLayerRep A V) (unResidualA' A A'' j V)
-        (unResidualA'_le_comap A A'' j V) x)
-    have e2 := congrArg (fun w : Rep.quotientToInvariants A V.toSubgroup => (w : A))
-      (norm_subrepresentation_coe (Rep.quotientToInvariants A V.toSubgroup) (layerUniversalNorms A
-          V)
-        (layerUniversalNorms_le_comap A V) x.1)
-    -- both `norm`s resolve their `Fintype (G ⧸ V)` through the same instance, so no
-    -- bridge is needed
-    exact e2.symm.trans e1.symm
+  -- whnf-divergent `((coinvariantsMk …).app _).hom = Coinvariants.mk _` unfolding.  Consumed
+  -- through `Function.Surjective.forall` rather than `obtain ⟨x, rfl⟩ := … c`, which applies the
+  -- `Function.Surjective` hypothesis as a function (a seam on Mathlib's plain `def`).
+  refine (Representation.Coinvariants.mk_surjective (unResidualRep A A'' j V).ρ).forall.mpr ?_
+  intro x
+  -- The factorization `unResidualNorm = incl ∘ N_{G⧸V} ∘ mk` (part (a)), read on `x`.
+  have hval := LinearMap.congr_fun (unResidualNorm_factor A' A A'' i j hij hexact hmono V) x
+  rw [LinearMap.comp_apply, LinearMap.comp_apply] at hval
   -- `unResidualNorm ≫ cokernel.π unResidualNorm = 0`, read on the element `x`.
   have hc := LinearMap.congr_fun (ModuleCat.hom_ext_iff.mp
     (cokernel.condition (ModuleCat.ofHom (unResidualNorm A' A A'' i j hij hexact hmono V)))) x
   simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply, ModuleCat.hom_zero,
     LinearMap.zero_apply] at hc ⊢
-  rw [← hval]
-  exact hc
+  -- `simpa` rather than `rw [← hval]`: the `rw` motive check times out at `whnf` (200000
+  -- heartbeats) on the `cokernel.π` carrier, while `simp` rewrites inside `hc` directly.
+  simpa only [hval] using hc
 
 /-- **The target-comparison map `<targetPres>`.**  The comparison
 `cokernel N_{X₁} ⟶ unSnakeTarget A' A A'' i j hij hexact hmono V`, where

@@ -1,0 +1,100 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-seampsylowforward-1
+title: 'Debt reduction: SeamPSylowForward — 4 set_option, 0 erw: invLimLayerMap carrier-reconciliation lemma to drop .types
+  flags + 2 change'
+status: open
+priority: default
+depends_on: []
+summary: 'SeamPSylowForward.lean carries 4 load-bearing scoped core set_options (1 respectTransparency, 2 respectTransparency.types,
+  1 maxHeartbeats 400000), 0 erw, and 2 soft-debt `change` tactics. All three transparency/heartbeat problems share one root:
+  the layer `g`-map chase reconciles `invLimLayerMap` built over `A.ρ.invariants` against the layer isos built over `(invariantsFunctor).obj
+  A`. The highest-yield move is a goal-spelling carrier-reconciliation API lemma for `invLimLayerMap_normFiltration_apply`
+  that removes the `.types false` at line 221 and both `change` sites, then likely unblocks the finiteSylow `.types` (285)
+  and heartbeats (284). The pDivisible `respectTransparency` (129) sits on the un-taggable `tateProfinite` dite and may stay
+  — but only with the construction annotation already on file; the maxHeartbeats (284) and the invLimLayerMap `.types` (221)
+  are UNannotated today, so even a zero-removal run must close that ledger gap.'
+description: |
+  ## Debt-reduction task: `CFT/ProfiniteCohomology/SeamPSylowForward.lean`
+
+  **Task id:** `port-debt-profinitecohomology-seampsylowforward-1`
+  **Module (seamcheck name):** `CFT.ProfiniteCohomology.SeamPSylowForward`
+  **Read the integration branch through git only** (`git show port/cft:<path>`); do the work in the normal worktree build.
+
+  ### Counts before (measured on port/cft)
+  - Scoped core `set_option … in`: **4** (1 `backward.isDefEq.respectTransparency`, 2 `backward.isDefEq.respectTransparency.types`, 1 `maxHeartbeats 400000`). No `linter.*`, no one-line `set_option … in <tactic>` form.
+  - `erw`: **0** (sweep_erw.py is therefore N/A for this module — do not run it).
+  - `change` (soft debt, must-not-rise): **2** (lines 271, 375).
+
+  ### Edison's principle (F40, 2026-10-03)
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and **reduction is NOT hiding the debt** — a site counts as reduced only when the line is gone AND the proof is honest at standard transparency.
+
+  ### The no-hiding test (a removal is rejected if ANY bullet is true)
+  - It swaps the flag/erw for a `change`/`show`-only bridge, or swaps erw↔flag, or moves a marker onto a definition.
+  - It `simp`s/`unfold`s one of our own defs so seamcheck then reports a hidden `ours` seam.
+  - It uses a file-level option, a `sorry`, or lowers `maxHeartbeats` to a smaller non-default number without a genuinely cheaper proof.
+  - It changes any statement or hypothesis (`scripts/port_gate_check.py sigdiff port/cft` on this module must print `rule 5 OK`).
+  - The `change` count rises, or hidden `ours` is not 0 after.
+
+  ### Inventory
+  | line | decl | kind | annotated? | why load-bearing (root) |
+  |---|---|---|---|---|
+  | 129 | `…_of_pDivisible` | respectTransparency | yes (construction) | degree-0 `tateProfinite` carrier is the un-taggable `dite` LIMIT branch; `Subtype.val`/injective cancellation through the padic bridge matches only at implicit transparency |
+  | 221 | `invLimLayerMap_normFiltration_apply` | respectTransparency.types | **NO** | `invLimLayerMap`/`normFiltration` over `↥A.ρ.invariants` vs layer isos over `↥((invariantsFunctor).obj A)`; flag reconciles the two AddCommGroup instances so the `change` at 271 type-checks |
+  | 284 | `…_of_finiteSylow` | maxHeartbeats 400000 | **NO** | default 200000 whnf-times-out on nested `abelianProfinitePSylow`/`invLim`/`invLimPrimary`/`primaryComponent` carriers (§C9/§15 re-unfold signature) |
+  | 285 | `…_of_finiteSylow` | respectTransparency.types | yes (construction) | same carrier clash as 221, at the line-375 `change`+`rw [invLimLayerMap_normFiltration_apply]` and the `Subtype.ext` round-trips |
+
+  Existing annotations (`dashboard/annotations.json`): keys for 129 and 285 only, both `construction`, `needs` = [`tateProfinite`, `tateProfiniteMap`, `tateProfiniteδSeam`], citing those three `api-lemma` verdicts. **Lines 221 and 284 have no annotation — closing that gap is part of this task even if nothing is removed (F40).**
+
+  Verdicts to cite / update (all on port/cft under `dashboard/definitions/`):
+  - `tateProfinite` — **api-lemma** (a `dite` of limit/colimit; NOT a wrapper; consumers use `_of_nonpos`/`_of_pos`).
+  - `tateProfiniteMap` — **api-lemma** (`dite`; `_of_nonpos`/`_of_pos`).
+  - `tateProfiniteδSeam` — **api-lemma** (interface `tateProfiniteδSeam_peel`; verdict `port-profinitecup-l46-1`).
+  - `invLimLayerMap` — **tagged** (`@[implicit_reducible]`, wrapper = `QuotientAddGroup.map (B_ l) (C_ l) φ _`; verdict `port-classformations-l31-2`).
+  - `tateProfiniteLayerZeroIso`, `tateProfiniteZeroLayerProj`, `tateProfiniteSeamZeroDeltaHom` (tag `port-classformations-l33-2`), `tateProfiniteZeroPSylow_padic_bridge`, `tateProfiniteZeroPSylow_stab_bridge`, `primaryComponentMap` — all **tagged**.
+
+  ### Grouped plan (ordered by yield)
+
+  **Group A — invLimLayerMap carrier reconciliation (sites 221, 271, 375). Do first.**
+  Root of three of the four problems. The friction is NOT the lack of a `mk` lemma — a generic `@[simp] theorem invLimLayerMap_mk (B_ C_ φ hφ l b) : invLimLayerMap B_ C_ φ hφ l (QuotientAddGroup.mk b) = QuotientAddGroup.mk (φ b) := rfl` **already exists** (CFT/ClassFormations/TateProfiniteZeroPadicBridge.lean:397). The problem (per the module's own comment at lines 267-270) is that plain `rw [invLimLayerMap_mk]` re-checks under `instances` transparency, because `normFiltration` is built over the `↥A.ρ.invariants` AddCommGroup while the consumer presents the quotient over `↥((invariantsFunctor).obj A)` — two different AddCommGroup instances for the same carrier. So the §8 goal-spelling move is a **specialization stated at the consumer's exact `(invariantsFunctor).obj` carrier**, e.g.
+  `invLimLayerMap_normFiltration_mk : invLimLayerMap (normFiltration A) (normFiltration B) φ h L (QuotientAddGroup.mk b) = QuotientAddGroup.mk (φ b)` (LHS/RHS written in the `(invariantsFunctor).obj`-carrier spelling the goal uses),
+  provable by `rfl` / `exact invLimLayerMap_mk …` / `QuotientAddGroup.map_mk'` once the carrier is pinned by the statement so the instances are syntactically the goal's. Then:
+  - Delete the `change` at 271 and close with a plain `rw`/`simp only [invLimLayerMap_normFiltration_mk]` (or `dsimp only [invLimLayerMap]` to the `QuotientAddGroup.map` head, then the Mathlib lemma — allowed only if seamcheck hidden `ours` stays 0). That deletes the `.types false` at 221 and the `change` at 271.
+  - At site 375 the `apply Subtype.ext` is **already present (line 374)** immediately above the `change`. Do NOT add a second one: delete the `change` (375-380) and repoint the existing `rw [invLimLayerMap_normFiltration_apply, …]` (line 381) onto `invLimLayerMap_normFiltration_mk` so it fires without the `.types` flag.
+  - Append a `tried` entry to `dashboard/definitions/CFT.ProfiniteCohomology.invLimLayerMap.json` (task `port-debt-profinitecohomology-seampsylowforward-1`) recording the carrier-reconciliation lemma and that it freed the flag. (The new `_mk` lemma is an API lemma about `invLimLayerMap`, not a new definition, so it needs no separate verdict file.)
+
+  **Group B — finiteSylow heartbeats (site 284). Depends on A.**
+  Profile `python3 dashboard/tools/hbprof.py CFT/ProfiniteCohomology/SeamPSylowForward.lean tateProfiniteδSeam_pSylow_ker_le_range_of_finiteSylow`; expect the whnf cost on the line-375 chase. After A removes the re-unfolding `change`, re-bisect `maxHeartbeats N` one file per budget toward default. Reach 200000 → delete the flag + its two comment blocks. Can't → leave 400000 with a NEW `construction`/`perf` annotation (its defs — `tateProfinite`, `invLimLayerMap`, `primaryComponentMap`, `tateProfiniteZeroPSylow_stab_bridge` — all have verdicts). Never nudge the number as a substitute for a cheaper proof.
+
+  **Group C — construction transparency flags on the dite-carrier chases (sites 129, 285). Lowest yield.**
+  For 285: after A, comment-out-and-rebuild; it may already be dead (if so, delete the flag AND its annotation key `…::backward.isDefEq.respectTransparency.types=false::…of_finiteSylow`). For 129: repoint the step-A seam `rw [tateProfiniteSeamZeroDeltaHom, tateProfiniteδPSeamFixedLayer, tateProfiniteδSeam]` to the tagged `tateProfiniteSeamZeroDeltaHom` / the `tateProfiniteδSeam_peel` interface, add a degree-0 `tateProfinite` `_of_nonpos`-style coercion `_apply` lemma at the goal spelling, then retry deletion. `tateProfinite`/`tateProfiniteMap`/`tateProfiniteδSeam` are api-lemma `dite`/composite seams — **not taggable** — so either flag may legitimately remain: keep the on-file construction annotation (verify `needs` and cited verdicts current), and delete the annotation key for any flag you actually remove.
+
+  ### Procedure
+  1. Read TechDebt Part I **§8** (Defeq & transparency; esp. "state lemmas in the goal's spelling", the "Before reaching for `respectTransparency.types false`" drill, "Prefer `dsimp only [<wrapper>]` then plain `rw`", and the wrapper-licence rules), **§10** (`erw` order-of-preference — for the preference order only; no erw here), **§13** (proof golf — `simp [-lemma]`, read the goal, hbprof), and **§15** (heartbeat profiling, the §C9 nested-abbrev whnf trap). Read the F40 policy (Part III).
+  2. Work **group by group, A → B → C**. Stay within PORT_STANDARD §3's ≤ 25 tool calls per definition — this is proof/definition work, not a sweep.
+  3. After each group: `lake build CFT.ProfiniteCohomology.SeamPSylowForward`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.SeamPSylowForward` and read the hidden/declared rows (hidden `ours` must be 0; note any undeclared row with non-empty `needs_ours`, §F43).
+  4. Write one verdict file per tagged/api-lemma definition touched under `dashboard/definitions/` with task `port-debt-profinitecohomology-seampsylowforward-1` (here: a `tried` update to `invLimLayerMap.json`; a new verdict only if you introduce a genuinely new api-lemma *definition* — note the Group A `_mk` lemma is an API lemma, not a definition, so it is recorded via the `invLimLayerMap.json` `tried` entry).
+  5. Every site that stays ends with a recorded reason the ledger can hold: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions have verdicts. Add the missing annotations for 221/284 if they stay; delete annotation keys for any flag removed.
+  6. `sweep_erw.py run --files CFT/ProfiniteCohomology/SeamPSylowForward.lean` is allowed only AFTER tags/API lemmas land, to demote what they freed — but there are 0 erw here, so skip it.
+
+  ### Exit criteria
+  - Module green: `lake build CFT.ProfiniteCohomology.SeamPSylowForward` clean, 0 warnings.
+  - **GATE PASS** (`scripts/port_gate_check.py` on the module).
+  - Seamcheck hidden `ours` = 0 (before and after); declared count down by the markers removed.
+  - `set_option` and `erw` counts strictly lower, OR every remaining site annotated with a cause the ledger can hold.
+  - `change` count **not higher** than 2 (target 0).
+  - `scripts/port_gate_check.py sigdiff port/cft` on the module prints `rule 5 OK`.
+  - Notes record before/after `set_option`/`erw`/`change` counts and a per-site outcome table (removed / annotated-construction / annotated-upstream), plus a `Lessons:` block of 1–5 bullets.
+
+  ### If a session runs out
+  Commit the green work (module builds + gate pass at the point reached), leave the task status open, and write notes with: before/after counts so far, which sites are done vs pending, the exact next step (e.g. "Group B bisect from 300000"), and any dead-end attempts so the next worker does not repeat them.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/SeamPSylowForward.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 4, "erw": 0, "change": 2, "respectTransparency": 3, "heartbeats_or_recdepth": 1}.

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.homRepApply",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper: `DFunLike.coe (F := homRepLM A C) f a` — the internal-hom element applied at the hV2-pinned linear-map type (a coercion relabel))",
+   "outcome": "works: homRepApply_rho/_add/_zero, homRep_ext, homRepEv_injective, isDiscrete_homRep, homRep_continuous_sigmaMap had needs_ours = [homRepApply] (plus Rep.ihom); after tagging their needs are Mathlib-only (Rep.ihom, Representation.linHom: upstream). The declared `.types false` marker on homRep_continuous_sigmaMap is still load-bearing after the tag (removing it: `typeclass instance problem is stuck AddCommMonoid ?m` at the `simp only [homRepApply, map_sum, map_zsmul]` step) — its residual seam is upstream (Rep.ihom).",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Duality.TopologicalPairing, before vs after tagging; lake build CFT.Duality.TopologicalPairing green, 0 warnings"
+  }
+ ],
+ "reason": "transparent wrapper: `DFunLike.coe (F := homRepLM A C) f a` — the internal-hom element applied at the hV2-pinned linear-map type (a coercion relabel)",
+ "task": "port-duality-l45-1",
+ "date": "2026-10-05"
+}

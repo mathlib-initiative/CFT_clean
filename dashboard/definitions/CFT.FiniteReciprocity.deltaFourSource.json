@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.FiniteReciprocity.deltaFourSource",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`deltaFour_columnSum` proves its `hsrc` by `rw [deltaFourSource]` instead of `:= rfl`",
+   "outcome": "seam removed there; still named by rightColumn_inv_eq, a NOT-CAPTURED row (isDefEq heartbeat timeout, unminimised superset)",
+   "evidence": "seamcheck .lake/seams2.json vs .lake/seams4.json"
+  }
+ ],
+ "reason": "A class built from `tateCohomologyIsoNormQuotient.inv`; its equation lemma is the interface.",
+ "task": "port-finitereciprocity-l47-1",
+ "date": "2026-10-06"
+}

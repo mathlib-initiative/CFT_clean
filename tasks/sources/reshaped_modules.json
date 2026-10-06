@@ -2,6 +2,13 @@
  "_ruling": "Edison's ruling, 2026-09-30 08:30 local (option (b) of tasks/sources/CONTCOHOM_TOPREP.md): Mathlib #41144 is merged, so follow Mathlib's continuous cohomology — the TopRep k G coefficient structure and object-level continuousCohomology — exactly as CFT_clean main already did for TopologicalModels, Inflation and FiniteLayerCocone. Declaration names, hypotheses and mathematical content are preserved; statements are reshaped only along the correspondence table (memo §2), nothing weakened beyond what the table forces. Material that duplicates what Mathlib now provides is DELETED, not re-added; every dropped declaration is recorded under its module's `dropped` (name -> reason) or `dropped_prefixes`. Writing deliverables under new module names to dodge rule 5 is forbidden.",
  "_mechanism": "scripts/port_gate_check.py sigdiff: a module listed under `modules` does not fail on changed statements; each is printed as RESHAPED for the reviewer, who checks it against the table. Every declaration name of the port-source module must still be declared (modulo the retirement map) unless recorded under `dropped` / `dropped_prefixes` — an unrecorded disappearance fails. A `retired` module must not be ported at all (its names go through tasks/sources/retirement_map.json). A new CFT/ module with no port-source counterpart fails unless it is under CFT/ForMathlib/ or recorded under `new_modules` (path -> reason). Merged with the jsonunion driver (.gitattributes), so concurrent additions from several worktrees combine.",
  "modules": {
+  "CFT/ClassFormations/CofinalH1ZeroDualHomFormation.lean": {
+   "reason": "stated against the retired functor-level `continuousCohomology k G n` on `Action (TopModuleCat k) G` (Mathlib #41144 upstreamed it as object-level `continuousCohomology n X` on `TopRep`); `(continuousCohomology k W 1).obj (discreteModel M)` becomes `continuousCohomology 1 (discreteModel M)`, and the functor composite in the proofs uses `ContinuousCohomology.functor`",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
   "CFT/ClassFormations/CofinalH1ZeroResFormation.lean": {
    "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
    "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
@@ -9,8 +16,22 @@
    "dropped": {},
    "dropped_prefixes": []
   },
+  "CFT/ClassFormations/DualLayerShortExactLC.lean": {
+   "reason": "stated against the retired functor-level `continuousCohomology k G n` on `Action (TopModuleCat k) G` (Mathlib #41144 upstreamed it as object-level `continuousCohomology n X` on `TopRep`); `(continuousCohomology k W 1).obj (discreteModel M)` becomes `continuousCohomology 1 (discreteModel M)`, and the functor composite in the proofs uses `ContinuousCohomology.functor`",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
   "CFT/ClassFormations/InvMap.lean": {
    "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/Duality/TopologicalPairing.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep): apexIso and tateProfinite_two_continuousApex_addEquiv have codomain the functor-level (continuousCohomology k G 2).obj (discreteModel C), now continuousCohomology 2 (discreteModel C); apexIso_hom_tateProfiniteι uses continuousInf (discreteModel C) 2 (U : Subgroup G) as the reshaped InvMap/ColimitBridge state it; added by port-duality-l45-1 (not on the original list)",
    "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
    "ruling": "2026-09-30 Edison, option (b)",
    "dropped": {},
@@ -514,6 +535,13 @@
   },
   "CFT/ProfiniteCohomology/ContinuousInfResInflationIntertwine.lean": {
    "reason": "stated against the retired functor-level continuous cohomology (Mathlib #41144 upstreamed it as TopRep with object-level continuousCohomology): the layer-supply hypotheses h1W/h1V/h1U/h1 of shiftLeftMoveBRHS_hom_eq, contShiftUpBRHS_inflation_comm, shiftUpFinite_δ_inflation_comm, contShiftUpInflationIntertwine_app and contShiftUpInflationIntertwine are `IsZero ((continuousCohomology k ↥V 1).obj (discreteModel …))` at port-source, a spelling the `(continuousCohomology k H n).obj` retirement-map row does not match; ported as `IsZero (continuousCohomology 1 (discreteModel …))` (as the landed ContinuousInfResShiftLayerLeftMatch / ContinuousInfResContShiftFinalNatIso they feed); every other statement is port-source's modulo the retirement map (fixedRep → Rep.quotientToInvariants, CFT.Foundations.les_δ → groupCohomology.δ, proofs only: map_hom_congr → groupCohomology.map_congr); added by port-profinitecohomology-l38-1 (not on the original list)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ClassFormations/LayerShortExactLC.lean": {
+   "reason": "stated against the retired functor-level continuous-cohomology API: the hypothesis hH1 of exists_epi_invariantsLayer and layerShortExactLC reads IsZero ((continuousCohomology k ↥(W : Subgroup G) 1).obj (discreteModel (Rep.res W.subtype Sc.X₁))) at port-source and IsZero (continuousCohomology 1 (discreteModel (Rep.res W.subtype Sc.X₁))) here (memo §2 row `continuousCohomology k G n` → object-level `continuousCohomology n X`; the existing `(continuousCohomology k H n).obj` map row does not match the `↥(W : Subgroup G)` spelling); the same form as the landed consumer epi_invariantsMidMap_of_contH1_isZero (ContinuousInvariantsShortExact). Names, hypotheses and content preserved; nothing dropped. Added by port-classformations-l48-3.",
    "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
    "ruling": "2026-09-30 Edison, option (b)",
    "dropped": {},

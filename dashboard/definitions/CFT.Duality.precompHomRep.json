@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.precompHomRep",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "repoint `precompHomRep_eq_lcomp` through the module's own rfl API lemma `precompHomRep_hom_toLinearMap` (`rw` before `LinearMap.ext; rfl`) instead of unfolding the def",
+   "outcome": "removes `CFT.Duality.precompHomRep` from the load-bearing set (the only consumer that needed it); residual needs Mathlib-only (`Rep.ihom`, `LinearMap.llcomp`, `LinearMap.flip`, `LinearMap.lcomp`)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Duality.DualPreContinuity CFT.Duality.FiniteLayerC2Compact CFT.Duality.HomRepPrimeToPTorsion CFT.Duality.PrimaryComponent (before: needs_ours contains it); re-run into .lake/seams2.json (DualPreContinuity, HomRepPrimeToPTorsion, PrimeToPTorsion): needs_ours = [] on every failing theorem"
+  }
+ ],
+ "reason": "Not tagged: `Rep.ofHom ⟨…, proof⟩` carries an equivariance proof; the rfl API lemma `precompHomRep_hom_toLinearMap` already exposes the underlying linear map and consumers use it (and `precompHomRep_eq_lcomp`).",
+ "task": "port-duality-l46-1",
+ "date": "2026-10-02"
+}

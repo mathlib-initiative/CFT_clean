@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l48-2
 title: "Port 6 ClassFormations module(s), import level 48, slab 17: CleanFiniteTateDuality, DualFreeBiproductIso, FiniteLayerDegOneTNPontryagin, FiniteNakayamaTatePontryaginNat, FiniteNakayamaTateReciprocity, HomLayerReducedInflation"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l03-1, port-classformations-l47-3, port-classformations-l47-4, port-finitereciprocity-l47-1, port-profinitecohomology-l07-2, port-profinitecohomology-l07-3, port-profinitecohomology-l22-1, port-tatenakayama-l21-1]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
@@ -60,3 +60,38 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  Completed 2026-10-06 (worker session 1). All 6 modules ported, full build green, `bash scripts/port-gate.sh` GATE PASS
+  (hidden ours 0, declared ours 0, 0 warnings, statements preserved).
+  Retired names: `Foundations.tateCohomology`/`CFT.Foundations.tateCohomology` -> `tateCohomology`;
+  `Foundations.tateCohomologyFunctor` -> `tateCohomologyFunctor`; `fixedRep` -> `Rep.quotientToInvariants`;
+  `map_hom_congr` -> `groupCohomology.map_congr (φ := …)` (binder order, TechDebt §C8). No map entries added.
+  File-level `attribute [local instance]` (Fintype.ofFinite x3, HasFiniteBiproducts.of_hasFiniteProducts x1) replaced by
+  module-specific private named local instances.
+  Tagged `@[implicit_reducible]`: `CFT.FiniteReciprocity.tateZeroNormIso` (iso composite, like rhoNormQuot/reciprocityIso).
+  New API lemmas: `resFixedTrivIso_hom_hom_apply` (Nat module); `nakayamaTatePontryaginEquiv_apply_eq_qCircleHom`,
+  `nakayamaTatePontryaginEquiv_apply_eq_characterModule` (in the landed FiniteNakayamaTatePontryagin, rfl lemmas).
+  Seams fixed by existing API: stabSubgroup (`mem_stabSubgroup`/`coe_stabSubgroup`), IsFundamentalClass (`isFundamentalClass_iff`).
+  All five port-source `respectTransparency false in` markers were dead after the Mathlib retirements and are deleted.
+  Kept: `respectTransparency.types false` on `nakayamaTateDualIso_toAddEquiv_apply` (load-bearing, annotated construction,
+  uncaptured row) and `maxRecDepth 4000` on `nakayamaTatePontryaginEquiv_zrep_zero_eq_reciprocityIso` (load-bearing,
+  annotated upstream). `erw` kept: 1 in DualFreeBiproductIso (`Rep.ihom_obj_ρ_apply`, rw and simp only both fail),
+  3 in nakayamaTateDualIso_toAddEquiv_apply (each rw-tested, "did not find an occurrence").
+  `omit [...] in` added (sigdiff cannot see them; instance binders only): finite_degOneALayer, homReducedBase_mk,
+  homReducedBase_comp_mk', homReduced_N_le, homLayerReducedInflation_eq, nakayamaPairing_res_eq_nakayamaPairingRes_surj,
+  kerQuotEquiv_mk, comp_kerQuotEquiv_mk', map_id_eq_map_resFixedTriv_comp_inf, tateSurjInflation_eq_infFactor;
+  `set_option linter.unusedDecidableInType false in` on the private `zmodQZTorsionEquiv_coe` (explicit binder).
+  Long proofs: cleanTateDualIso (43) and isDiscrete_ihom (46) carry the three-questions comment; the codomain pipeline
+  shared by cleanTateDualIso and nakayamaTateDualIso is the extraction candidate (blocked by the rfl bridge
+  nakayamaTateDualIso_zrep_zero_eq_tnZeroDual).
+  Lessons:
+  - Next time, first try deleting every port-source `respectTransparency false in` marker in a ported ClassFormations
+    file in one go and rebuild: all five here were artefacts of the retired `fixedRep`/hV2 diamond (one 6 s build decided it).
+  - Next time a proof carries `have h : f x = … := rfl; rw [h]` over a tactic-built def from a landed module, add the rfl
+    unfolding lemma in the defining module (stated with an instance binder for any `haveI : Finite …` the def builds
+    internally — Prop, so `rfl` still closes it) and `rw` with it; the rfl-API row is exempt and the consumer goes clean.
+  - Watch for duplicated derivations of `Module.Finite/Free ℤ (Rep.quotientToInvariants A U)`: use
+    `finite_quotientToInvariants`/`free_quotientToInvariants` (FiniteLayerHomTN) — it removed ~30 lines and 20 warnings.
+  - Watch for the `omit` cascade on DecidableEq section binders: removing `set_option linter.unusedDecidableInType` in
+    favour of `omit [DecidableEq …]` took 4 rounds of ~6 s targeted builds (TechDebt §12 `omit` cascade).
+  harvested: port-slab-17-finalize

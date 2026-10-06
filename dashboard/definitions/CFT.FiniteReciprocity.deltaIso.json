@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.FiniteReciprocity.deltaIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def",
+   "outcome": "seam removed in finrec_nakayama_map_spec",
+   "evidence": "seamcheck before/after on CFT.FiniteReciprocity.NakayamaMap (.lake/seams.json): hidden `ours` rows 6 -> 0 (captured); `lake build CFT.FiniteReciprocity.NakayamaMap` green, 0 warnings."
+  }
+ ],
+ "reason": "Transparent wrapper: iso composite `(hTwoZIsoHOneQModZ G).symm ≪≫ (tateCohomologyIsoGroupCohomology Zrep 2).symm`.",
+ "task": "port-finitereciprocity-l46-1",
+ "date": "2026-10-06"
+}

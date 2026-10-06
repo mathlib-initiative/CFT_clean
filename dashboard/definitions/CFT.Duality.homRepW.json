@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.homRepW",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper: `U ⊓ (homRepFix A hA).toOpenSubgroup`)",
+   "outcome": "works: homRep_layer_apply_mem and homRep_continuous_sigmaMap had homRepW in needs_ours (ARG hw : w ∈ homRepW A hA V' ≠ w ∈ V' ⊓ …); after tagging homRep_layer_apply_mem passes and homRepW left every needs set.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Duality.TopologicalPairing, before vs after tagging; lake build CFT.Duality.TopologicalPairing green, 0 warnings"
+  }
+ ],
+ "reason": "transparent wrapper: `U ⊓ (homRepFix A hA).toOpenSubgroup`",
+ "task": "port-duality-l45-1",
+ "date": "2026-10-05"
+}

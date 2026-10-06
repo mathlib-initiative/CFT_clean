@@ -273,6 +273,7 @@ theorem primeToPTorsionIncl_comp_quotientMap (p : ℕ) (hp : p.Prime) (A : Rep �
 /-- **The short exact sequence `0 → T_{p'} → A → A ⧸ T_{p'} → 0`** as a
 `ShortComplex (Rep ℤ G)`. -/
 -- blueprint.tex dual:abstract (ii) Step 3 (SES `0 → T_{p'} → A → A/T_{p'} → 0`)
+@[implicit_reducible]
 noncomputable def primeToPTorsionSES (p : ℕ) (hp : p.Prime) (A : Rep ℤ G) :
     ShortComplex (Rep ℤ G) :=
   ShortComplex.mk (primeToPTorsionIncl p hp A) (quotientMap p hp A)

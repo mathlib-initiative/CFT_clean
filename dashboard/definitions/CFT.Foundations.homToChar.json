@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.homToChar",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "rewrite with the definition's equation lemma (`rw [..., homToChar]`) in hTwoZDual_symm_apply_eval before the closing `rfl`, instead of letting `rfl` unfold it (the pointwise lemma `homToChar_apply` in CFT/Foundations/Transfer.lean is private)",
+   "outcome": "seam removed: hTwoZDual_symm_apply_eval needs_ours [homToChar] -> [] (remaining needs Mathlib-only: `CharacterModule.instAddCommGroup._aux_*`, `LinearEquiv.congrRight`, `addMonoidHomLequivInt`)",
+   "evidence": "seamcheck before/after on CFT.FiniteReciprocity.NakayamaMap (.lake/seams.json): hidden `ours` rows 6 -> 0 (captured); `lake build CFT.FiniteReciprocity.NakayamaMap` green, 0 warnings."
+  }
+ ],
+ "reason": "Transparent `LinearEquiv` composite in an already-landed module (`(LinearEquiv.congrRight qModAddCircleEquiv).trans (addMonoidHomLequivInt ℤ).symm`); the equation-lemma rewrite sufficed at the only consumer here, so Transfer.lean was left untouched. Tagging it `@[implicit_reducible]` is also admissible if a later consumer needs it.",
+ "task": "port-finitereciprocity-l46-1",
+ "date": "2026-10-06"
+}

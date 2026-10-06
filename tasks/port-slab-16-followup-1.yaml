@@ -1,7 +1,7 @@
 schema_version: '1'
 id: port-slab-16-followup-1
 title: 'Remove the inherited hidden ours seams on fNegMid / fNegMidMap in CFT.Foundations.CompleteResolutionComparisonExplicit'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: The slab-16 finalize measured the PR window's debt-touched modules and found, in
@@ -45,3 +45,24 @@ description: |
   Lessons go in this task's `notes:` (`Lessons:` block); do not edit TechDebt.md.
 notes: |
   Filed 2026-10-06 by port-slab-16-finalize.
+  2026-10-06 (port-slab-16-followup-1 worker): done.
+  - Added `fNegMid_hom_apply : (fNegMid H).hom x = fNegMidMap H x := rfl` right after `fNegMid_hom`; the `change` steps in
+    `fNegMid_hom_single_mem` / `fNegMid_hom_single_not_mem` became `rw [fNegMid_hom_apply, fNegMidMap_coeff]`, the one in
+    `fNegMid_norm` became `rw [fNegMid_hom, fNegMidMap_coeff]`. `fin_cases i` in `fNegMid_hom_single_mem` (its proof term kept a
+    List/ctorIdx residue, the uncaptured part of the row) replaced by `simp [ha, Subsingleton.elim i 0]`.
+  - Moved the existing rfl lemma `fNegNegOne_comp_gen` up to right after `fNegNegOne`; the two `have key := rfl; rw [key]`
+    ladders in `fNegNegOne_comp_dualXIso_hom(_comp)` now `rw [fNegNegOne_comp_gen, …]`.
+  - Verdicts: dashboard/definitions/CFT.Foundations.{fNegMid,fNegMidMap,fNegNegOne}.json, all `api-lemma`.
+  - Re-measure (`--cache none --upstream min --uncaptured-ours-check-units 1000000`): hidden needs_ours rows 11 -> 6, the
+    blockours FAIL row gone, not_captured 1 -> 0. The 6 remaining inherited hidden `ours` rows name OTHER definitions, not in
+    this task's scope: `fPos` (fPos_zero_comp_augmentation), `fPosComponent` (fPosComponent_hom_single), `fNeg`/`fNegDown`
+    (fNeg_comm, fNeg_comm_neg, covers_id), `cosetRep` (cosetRep_smul). A future debt task on this module can take them.
+  - Full lake build green; `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` GATE PASS (hidden ours 0, sigdiff rule 5 OK).
+  Lessons:
+  - Next time a hidden row comes from `change <body form>` on a `Rep.ofHom ⟨f, _⟩` morphism, add the element-level rfl lemma
+    `(X).hom x = f x` next to the `.toLinearMap` one; the linear-map-level lemma alone does not rewrite under `.coeff e`.
+  - Next time a row's proof uses `fin_cases` on `Fin 1`, watch for its List/ctorIdx residue in the proof term (it makes the row
+    uncaptured); `simp [Subsingleton.elim i 0]` gives a clean term.
+  - Next time an `--assume <def>` what-if does not clear a row, check whether the row crosses a second definition's body
+    (here `fNegMidMap` under `fNegMid`) before concluding the seam is intrinsic.
+  harvested: port-slab-17-finalize

@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ClassFormations.homLayerCoeffReductionIso",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "fix": "replace the closing `rfl` of `homLayerCoeffReductionOrdinarySquare` (goal `φ.hom.toLinearMap = ψ.hom.toLinearMap` after `groupCohomology.map_congr`) by an elementwise proof: `refine LinearMap.ext fun x => Subtype.ext (LinearMap.ext fun b => ?_)` then the existing `_apply_coe` API lemmas (`homLayerCoeffReductionIso_symm_hom_apply_coe`, `homFixedRepIso_{hom,inv}_hom_apply_coe`)",
+   "outcome": "fails at the first `LinearMap.ext`: the `Module ℤ` diamond on the `Rep.res … (Rep.quotientToInvariants …)` carrier",
+   "evidence": "error: synthesized type class instance is not definitionally equal to expression inferred by typing rules, synthesized AddCommGroup.toIntModule ↑(res ((QuotientGroup.quotientQuotientEquivQuotient …).symm.toMonoidHom.comp (QuotientGroup.map …)) (…quotientToInvariants …)) inferred (res … ).hV2"
+  },
+  {
+   "fix": "same, with instance-free `DFunLike.ext _ _ fun x => Subtype.ext (DFunLike.ext _ _ fun b => ?_)`",
+   "outcome": "fails: the internal-hom carrier `↑(A.ihom.obj C)` has no `DFunLike` instance (its elements are only `show A.V →ₗ[k] C.V from …`-coercible, the form the `_apply_coe` lemmas are stated in)",
+   "evidence": "error: failed to synthesize instance of type class DFunLike (↑(A.ihom.obj C)) (?m.413 x) (?m.414 x)"
+  }
+ ],
+ "reason": "Structure-built `Rep.mkIso (Representation.Equiv.mk …)` — not a wrapper. The one consumer seam (`homLayerCoeffReductionOrdinarySquare`, closing `rfl` on underlying linear maps of a composite of this iso with `quotInvariantsChange`/`fixedIncl`) needs the iso unfolded; an elementwise proof through the existing `_apply_coe` API lemmas is blocked by the `AddCommGroup.toIntModule` vs `.hV2` diamond on the `Rep.res`/ihom carriers and by the ihom carrier having no `DFunLike` instance. A `_hom_toLinearMap` API lemma would have to be stated across the same diamond. Kept declared (`cause: construction`).",
+ "task": "port-classformations-l49-3",
+ "date": "2026-10-07"
+}

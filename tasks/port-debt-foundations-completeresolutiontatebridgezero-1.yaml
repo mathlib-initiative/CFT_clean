@@ -1,0 +1,124 @@
+schema_version: '1'
+id: port-debt-foundations-completeresolutiontatebridgezero-1
+title: 'Debt reduction: CFT.Foundations.CompleteResolutionTateBridgeZero — 2 set_option, 5 erw: adopt the proven homologyIsoSc''
+  helper + tag the ShortComplex wrapper'
+status: complete
+priority: default
+depends_on: []
+summary: 'The module is already landed/green on port/cft (code is done); this is pure debt reduction, no porting. It has 2
+  core `backward.isDefEq.respectTransparency false` flags (standardHomZeroIso def @121; the compat theorem @171) and 5 erw
+  sites across 2 lines (230: reassoc_of% hnat, Category.assoc, reassoc_of% hc; 238: hmap, Iso.inv_hom_id_assoc), 0 `change`.
+  All 5 erw + the @171 flag sit in one theorem whose manual naturality machinery is exactly the packaged helper `HomologicalComplex.homologyMapIso_inv_homologyIsoSc''_inv_homologyMap
+  (-1) 0 1`; the degree-0 Tate mirror `tateCohomologyZeroIso_inv_comp_homologyMap` and the (-1) sibling `modifiedHomologyZeroIsoTateNegOne_comp_homologyMap`
+  already close this exact shape with NO flag and NO erw. Expected honest result: both flags and all 5 erw removed by restructuring
+  to the template (§13) plus tagging standardHomScZeroIso @[implicit_reducible] (mirror of the already-tagged tateComplexScZeroIso/normShortComplexZero/tateCohomologyZeroIso).'
+description: |
+  # Debt reduction — CFT.Foundations.CompleteResolutionTateBridgeZero
+
+  **Module:** `CFT/Foundations/CompleteResolutionTateBridgeZero.lean` (module name `CFT.Foundations.CompleteResolutionTateBridgeZero`)
+  **Task id:** `port-debt-foundations-completeresolutiontatebridgezero-1`
+  **Repository:** `/home/edison/workspace/CFT_clean`, integration branch local ref `port/cft`. This module is already **landed and green** on `port/cft` — the code is done; this is pure debt reduction, not porting.
+
+  ## Counts before
+  - Core scoped `set_option` (non-linter): **2**, both `backward.isDefEq.respectTransparency false` (lines 121, 171).
+  - `erw` sites (per-lemma, dashboard convention): **5** across 2 `erw` lines — line 230 `erw [reassoc_of% hnat, Category.assoc, reassoc_of% hc]` (3), line 238 `erw [hmap, Iso.inv_hom_id_assoc]` (2).
+  - `change` tactics: **0** (must not rise). No `maxHeartbeats`/`maxRecDepth`, no `show`, no `convert`.
+
+  The **five** linter `set_option` lines (three at 92-94 on `standardHom_invariants_eq_ker_d₀₁`, two at 104-105 on `standardHom_normSubmodule_map_ofEq`) are `linter.*` and out of scope.
+
+  ## Edison's principle (one sentence)
+  Porting is the priority; idle agents reduce `set_option`/`erw` debt on landed modules, and **reduction is not hide-the-debt** — a site counts as reduced only when the marker is gone AND the proof is honest at standard transparency.
+
+  ## The no-hiding test (all five must hold)
+  - No `change`/`show`-only bridge substituted for a removed flag; the dashboard `change` count must **not** rise.
+  - No `erw`↔flag swaps, and no marker moved onto a definition to "launder" it.
+  - No file-level options, no `sorry`, no `simp`/`unfold` of **our own** def inside a consumer that seamcheck then flags as a hidden `ours` seam.
+  - No statement/hypothesis/signature change: `sigdiff` vs `port/cft` must stay **rule 5 OK**.
+  - Every site that *stays* ends with a recorded cause the ledger can hold: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose named definitions carry verdict files under `dashboard/definitions/`.
+
+  ## Why these sites are load-bearing (not a sweep)
+  The mechanical sweeps (TechDebt §C6, §C19) already removed every flag/erw the compiler did not insist on. Every remaining site here is real proof/definition work under PORT_STANDARD §3's per-definition budget (**≤ 25 tool calls per definition**). The current annotations for both flags (annotations.json ~lines 2481, 2492) are placeholders: `cause: transparency-drift`, `note: derived-from-file-level`, `test_now: false` — they must be resolved (removed if the flag goes, upgraded to a real cause if it stays).
+
+  ## Inventory
+
+  | line | decl | kind | text | root cause | honest fix |
+  |---|---|---|---|---|---|
+  | 121 | `standardHomZeroIso` (def @130) | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | 4-factor ≪≫ composite; the `homologyMapIso (standardHomScZeroIso B)` junction needs the un-tagged wrapper reducible for the chain-reshape defeq. Its exact mirror `tateCohomologyZeroIso` has the same shape, is tagged, needs no flag. | Tag `standardHomScZeroIso` `@[implicit_reducible]` + verdict; then drop the flag. |
+  | 171 | `tateZeroπ_comp_homologyMap_tateComplexStandardHomIso` (thm @186) | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | Hand-built `homologyIsoSc'` naturality (`hnat`/`hc`) closed by `erw [reassoc_of% …]` across reshape defeq. | Restructure to the packaged helper `homologyMapIso_inv_homologyIsoSc'_inv_homologyMap (-1) 0 1` (templates below); flag + erw both drop. |
+  | 230 | same thm | erw | `reassoc_of% hnat` | manual naturality reassoc under opened transparency | removed by Group 1 restructure |
+  | 230 | same thm | erw | `Category.assoc` | bracketed structural reassoc | moves into `simp only`/plain rw |
+  | 230 | same thm | erw | `reassoc_of% hc` | homologyMap round-trip = 𝟙, internal to the helper | deleted (helper delivers inv-composed form) |
+  | 238 | same thm | erw | `hmap` | goal spelling differs from `hmap` LHS by defeq | plain `rw [hmap]` once goal is in template spelling |
+  | 238 | same thm | erw | `Iso.inv_hom_id_assoc` | bracketed simp lemma | `simp [Iso.inv_hom_id_assoc]` |
+
+  ### Proven templates to copy (flag-free, erw-free, same shape)
+  - `CFT.ProfiniteCohomology.tateCohomologyZeroIso_inv_comp_homologyMap` — `CFT/ProfiniteCohomology/TateCohomologyZeroCoind.lean:135`. **Same degrees (-1) 0 1.** Uses `have tail := HomologicalComplex.homologyMapIso_inv_homologyIsoSc'_inv_homologyMap (-1) 0 1 (by simp) (by simp) (tateComplexStandardHomIso B) (tateComplexScZeroIso B); rw [← completeStandardHomScZeroIso] at tail; rw [Functor.mapIso_hom, HomologicalComplex.homologyFunctor_map]; simp only […]; exact congrArg … tail`. (Note: this template folds the UN-tagged `completeStandardHomScZeroIso` via `rw [← …]`, so Group 1 does NOT depend on the Group-3 tag — the fold is name-substitution, not reducibility.)
+  - `CFT.Foundations.modifiedHomologyZeroIsoTateNegOne_comp_homologyMap` — `CFT/Foundations/CompleteResolutionTateBridgeNegOne.lean:110`. Degree (-1) sibling (helper called at degrees `(-2) (-1) 0`), identical pattern.
+  - Helper lemma: `HomologicalComplex.homologyMapIso_inv_homologyIsoSc'_inv_homologyMap` — `CFT/ForMathlib/Algebra/Homology/ShortComplex/HomologicalComplex.lean:86`. Signature `(φ : K ≅ L) {S} [S.HasHomology] (e : K.sc' i j k ≅ S)` with `i j k hi hk` explicit (hence the `(-1) 0 1 (by simp) (by simp)` prefix in the call).
+
+  ### Verdict files referenced (all EXIST on port/cft unless noted)
+  `tateComplexStandardHomIso` (tagged), `tateComplexScZeroIso` (tagged), `normShortComplexZero` (tagged), `tateCohomologyZeroIso` (tagged), `tateZeroπ` (tagged — file is `dashboard/definitions/CFT.ProfiniteCohomology.tateZeroπ.json`), `standardHomEvalZeroIso` (api-lemma), `completeStandardHomComplex`. **MISSING / to create:** `dashboard/definitions/CFT.Foundations.standardHomScZeroIso.json`. (Note: `standardHomScZeroIso` is structurally identical, modulo namespace qualification, to the already-used `completeStandardHomScZeroIso` — which is itself NOT tagged `@[implicit_reducible]` and has no verdict file; `standardHomScZeroIso` is only referenced inside this module, so tagging it has a local blast radius, to be confirmed by a FULL build.)
+
+  ## Grouped plan (ordered by yield)
+  1. **Compat theorem core (removes flag @171 + 3 erw @230).** Rewrite `tateZeroπ_comp_homologyMap_tateComplexStandardHomIso` (186-238) to the template above. Replace the `hnat` (193-211), `hc` (221-227) and `erw` (230) block inside `hkey` with the helper-lemma `tail`, `rw [← standardHomScZeroIso] at tail`, and the `congrArg` close, adapting to the π-handle statement (derive `hmap : homologyMap f = (tateCohomologyZeroIso B).hom ≫ (standardHomZeroIso B).inv`). Highest yield.
+  2. **Compat theorem tail (removes 2 erw @238).** Finish with `rw [tateZeroπ, standardHomZeroπ, hmap]; simp [Iso.inv_hom_id_assoc]` (template close). `sweep_erw.py run --files …` is permitted ONLY after this, to demote any genuinely-rw erw the helper leaves.
+  3. **standardHomZeroIso def flag @121 (removes 1 flag).** Tag `standardHomScZeroIso` `@[implicit_reducible]` (post-hoc attribute, header byte-identical), write its verdict file, then delete the flag and build. This mirrors the flag-free `tateCohomologyZeroIso`, which carries the TAGGED `tateComplexScZeroIso` in the same `homologyMapIso` junction.
+
+  ## Procedure
+  1. Read TechDebt Part I **§8** (Defeq & transparency, from line 934), **§10** (`erw`, from line 1650), **§13** (proof golf, from line 1866), and the §F40 policy (Part III, search `### F40`, line 5862).
+  2. Work **group by group**. After each group: `lake build CFT.Foundations.CompleteResolutionTateBridgeZero` then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.CompleteResolutionTateBridgeZero` and read the `hidden`/`declared` seams (hidden `ours` must be 0).
+  3. Write **one verdict file per tagged / api-lemma definition** under `dashboard/definitions/` with `task: port-debt-foundations-completeresolutiontatebridgezero-1` (at minimum `CFT.Foundations.standardHomScZeroIso.json`, verdict=tagged, wrapper spelled out as `((HomologicalComplex.shortComplexFunctor' (ModuleCat k) (ComplexShape.up ℤ) (-1) 0 1).mapIso (tateComplexStandardHomIso B)).symm ≪≫ tateComplexScZeroIso B`, build+seamcheck evidence).
+  4. Resolve the two placeholder annotations (annotations.json ~2481, ~2492): **delete** the entry if its flag is gone; if a flag stays, replace `note: derived-from-file-level` with a real `cause=construction` entry whose `needs` name a definition that carries a verdict, or `cause=upstream` naming the Mathlib declaration.
+  5. Confirm `sigdiff` vs `port/cft` is **rule 5 OK** for every touched decl.
+
+  ## Exit criteria
+  - Module green (`lake build` clean); **GATE PASS**.
+  - `hidden ours` seams = 0 for this module.
+  - `set_option` (core) and `erw` counts **strictly lower**, OR every remaining site annotated with a cause the ledger can hold (upstream naming a Mathlib decl, or construction with verdicts). Target: 2→0 set_option, 5→0 erw.
+  - `change` count **not higher** than 0.
+  - `sigdiff` vs `port/cft`: rule 5 OK.
+  - Notes record before/after counts and a per-site outcome table; include a **Lessons:** block of 1-5 bullets.
+
+  ## If a session runs out
+  Commit the green work only (never commit a red build), leave the task status open, and write notes with: which groups landed, current `set_option`/`erw`/`change` counts, which verdict files/annotations were written, and the next concrete step (e.g. "Group 3 flag @121 still present; standardHomScZeroIso tagged + verdict written; retest removal after full build").
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/CompleteResolutionTateBridgeZero.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 5, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  2026-10-06 (worker, session 1) — DONE. Counts before → after: set_option core 2 → 0, erw 5 → 0,
+  change 0 → 0, respectTransparency 2 → 0. Gate: GATE PASS (hidden ours 0, declared ours 0); sigdiff
+  vs port/cft rule 5 OK; full lake build green (4855 jobs).
+
+  Per-site outcome:
+  | site | outcome |
+  |---|---|
+  | flag @121 `standardHomZeroIso` | REMOVED: tagged `standardHomScZeroIso` (and the def builds flag-free) |
+  | flag @171 compat theorem | REMOVED; residual `.implicit` failure is Mathlib-only (`moduleCatLeftHomologyData`) → RELOCATED to `CFT.Foundations.CompleteResolutionTateBridgeZero::upstream::tateZeroπ_comp_homologyMap_tateComplexStandardHomIso` |
+  | erw @230 ×3, @238 ×2 | REMOVED: proof restructured onto `HomologicalComplex.homologyMapIso_inv_homologyIsoSc'_inv_homologyMap (-1) 0 1` (needs the new import `CFT.ForMathlib.Algebra.Homology.ShortComplex.HomologicalComplex`) |
+
+  Tags (post hoc `attribute [implicit_reducible]`, headers byte-identical; verdict files written under
+  dashboard/definitions/): `standardHomScZeroIso` (≪≫ of a functor image and a known iso),
+  `standardHomZeroIso` (≪≫ of four presentation isos, mirror of tagged `tateCohomologyZeroIso`),
+  `standardHomZeroπ` (`mkQ ≫ iso.inv`, mirror of tagged `tateZeroπ`). The last two also removed the
+  baseline hidden seam `standardHomZeroπ_comp_standardHomZeroIso_hom`; `standardHomZeroπ_surjective`
+  still fails `.implicit` on `Function.Bijective` only (Mathlib convention, baseline, left).
+  The two placeholder `transparency-drift` occurrence annotations were deleted.
+
+  Lessons:
+  - Next time, check the "flag-free mirror" claim before planning: `tateCohomologyZeroIso` itself still
+    carries a respectTransparency flag (Mathlib `moduleCatLeftHomologyData` seam), so the mirror theorem
+    can only become flag-free, not seam-free — expect a RELOCATED upstream annotation, not a reduction.
+  - Next time a goal is typed at Mathlib's plain `tateCohomologyFunctor` (`tateZeroπ … ≫ (homologyFunctor 0).map f`),
+    don't `rw`/`simp` its left side (fails: "target expression is not type-correct under implicit"):
+    state a `have key` with the left side spelled at `(tateComplex B).homology 0`, rewrite there, close with `exact key`.
+  - Next time, `dashboard/annotations.json` occurrence entries live under the top-level `occurrences` dict while
+    `<Module>::upstream::<decl>` entries are top-level keys; json round-trips byte-identically with `indent=1, ensure_ascii=False`.
+  harvested: port-slab-17-finalize

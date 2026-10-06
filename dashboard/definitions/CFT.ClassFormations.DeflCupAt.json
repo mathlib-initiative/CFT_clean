@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.DeflCupAt",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the predicate (a `def` whose body is the ∀-statement)",
+   "outcome": "`deflCupAt_step_left` (blockours `NOT-A-PI DeflCupAt` at `intro`) now OK",
+   "evidence": "BLOCK_UNITS=1000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ClassFormations.DeflationCupProjection CFT.ClassFormations.deflCupAt_step_left: OK"
+  }
+ ],
+ "reason": "Transparent predicate wrapper: consumers `intro` into it and apply hypotheses of it.",
+ "task": "port-classformations-l50-2",
+ "date": "2026-10-06"
+}

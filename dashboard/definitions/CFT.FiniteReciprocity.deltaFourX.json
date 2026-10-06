@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.FiniteReciprocity.deltaFourX",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Interface: the equation lemma (`rw [deltaFourX]`) and `deltaFourX_transport`",
+   "outcome": "only named by deltaFourX_coboundary, NOT CAPTURED (92-constant superset)",
+   "evidence": "seamcheck .lake/seams4.json"
+  }
+ ],
+ "reason": "A pinned-instance tmul cochain, not a wrapper.",
+ "task": "port-finitereciprocity-l47-1",
+ "date": "2026-10-06"
+}

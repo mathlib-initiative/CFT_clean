@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecup-l50-1
 title: "Port 1 ProfiniteCup module(s), import level 50, slab 18: CompatEvalDeltaDivisibleSeamLC"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l49-3, port-profinitecup-l46-1, port-profinitecup-l47-1, port-profinitecup-l49-2]
 summary: "Port 1 module(s) of CFT.ProfiniteCup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,29 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  Session 1 (2026-10-06, worktree_000480): COMPLETE, GATE PASS.
+  - Retired names: `fixedRep X U` → `Rep.quotientToInvariants X U` (map row `fixedRep`),
+    `CFT.Foundations.tateCohomology` → `tateCohomology` (map row `Foundations.tateCohomology`);
+    `CFT.Foundations.tateCohomologyIsoGroupCohomology` is still a CFT definition and was kept.
+  - All three `set_option backward.isDefEq.respectTransparency[.types] false in` markers deleted: the
+    module builds without them and seamcheck finds no `ours` seam. No tags, no annotations, no map entries.
+  - The `erw [hy0]` went away with the duplicated "α = ι_W βfin" blocks (hII / hαβ), now the single helper
+    `tateProfiniteι_of_colimit_rep`. The `show … from rfl` unfolding `layerProjZero` became
+    `← layerProjZero_apply`. The inline `deg_cast` became a call to `tateProfiniteι_deg_cast`.
+  - Long proof: `profiniteCup_delta_both_seamLC` had 212 proof lines at port-source. I extracted
+    `cupRight_tateProfiniteι_apply` (clause 3 at element level plus the degree cast) and
+    `hL_leftCupPeel_apply`, and the hR/hL restatements became one `rw` chain: 87 lines now, with a
+    three-questions comment. `profiniteCup_compat_evalDelta_divisibleSeamLC` (41 lines) got a comment too.
+    Its unused hypotheses are marked used with `have _ :=` (same as the pos-lc sibling).
+  - The two new helpers are uncaptured FAIL rows that name `tateProfinite` and `tateCup`. The ours-blocked
+    check passes them (gate: "uncaptured ours-blocked OK 2"), so nothing needed declaring.
+  Lessons:
+  - Next time a port-source theorem has `respectTransparency` markers, delete them all first and rebuild.
+    Here all three were dead on arrival, and the seams went away with them.
+  - Next time a proof restates a `have hX : <25-line equation>` only to `rw [hX]`, rewrite the goal
+    directly with element-level helper lemmas. That cut 212 → 87 lines without touching the strategy.
+  - Next time seamcheck reports an uncaptured row with a huge `needs` set, re-run it with the gate's flags
+    (`--upstream min --uncaptured-ours-check-units 1000000`) before declaring anything. The ours-blocked
+    `.default` check decides whether it is really an `ours` seam; here both rows were OK.
+  harvested: port-slab-17-finalize

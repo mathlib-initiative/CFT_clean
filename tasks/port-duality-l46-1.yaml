@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l46-1
 title: "Port 4 Duality module(s), import level 46, slab 17: DualPreContinuity, FiniteLayerC2Compact, HomRepPrimeToPTorsion, PrimaryComponent"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l01-2, port-classformations-l07-2, port-classformations-l12-2, port-cup-l15-1, port-duality-l01-1, port-duality-l08-1, port-duality-l09-1, port-duality-l45-1]
 summary: "Port 4 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
@@ -58,3 +58,26 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+  Completed 2026-10-02 (worktree_000466). All four modules ported, full build green, GATE PASS.
+  - Retired names: `fixedRep` -> `Rep.quotientToInvariants` (FiniteLayerC2Compact, 58 sites; map row).
+  - HomRepPrimeToPTorsion: dropped the file-level `attribute [local instance 100000] Rep.hV2` (rule 1;
+    unnecessary since Mathlib #44219, TechDebt.md §C17) — builds unchanged.
+  - Tagged `@[implicit_reducible]` (wrappers): `primeToPTorsionSES` (ShortComplex.mk, in PrimeToPTorsion.lean),
+    `qStarRange` (LinearMap.range of a known map), `hApp` (pinned DFunLike.coe), `homRepLevelCompact`
+    (structure literal of named lemmas). `precompHomRep`: api-lemma (consumer rewrites with
+    `precompHomRep_hom_toLinearMap`). Verdicts under dashboard/definitions/.
+  - Two `respectTransparency.types` knobs kept (isContinuousFixedMap_pre, hApp_nsmul): residual needs Mathlib-only
+    (`Rep.ihom`), annotated `cause: upstream`; removing either breaks the build.
+  - Long proofs: isContinuousFixedMap_pre now reuses `IsLevelCompact.isEmbedding_sigmaMap_one` (new import
+    CFT.ClassFormations.DeflationTermCompact), ~75 lines, three-questions comment; cocyclesTwoClassMap_continuous
+    shortened to ~35 lines by extracting the general `continuous_of_isClosed_ker_of_finite`.
+  - unusedSectionVars after the haveI/letI fix: `omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in`
+    on the C2Compact/ClassMap theorems (instance binders only; sigdiff unaffected).
+  Lessons:
+  - Next time, before keeping a long inline "continuous injection compact -> T2 is an embedding" block on level-compact
+    layers, grep `isEmbedding_sigmaMap_one` (CFT/ClassFormations/DeflationTermCompact.lean) — it is often just not imported.
+  - Next time, a `respectTransparency.types false in` BUMP knob whose seamcheck needs are only `Rep.ihom` is upstream:
+    try deleting it once (one targeted build), then annotate under the key `…::backward.isDefEq.respectTransparency.types=false::<decl>`.
+  - Watch for: the haveI/letI fix (TechDebt.md Part I table, haveILetI row) unmasks unusedSectionVars in waves of 2;
+    on a file whose topology theorems never use the group structure, omit all three binders on every sibling at once.
+  harvested: port-slab-17-finalize

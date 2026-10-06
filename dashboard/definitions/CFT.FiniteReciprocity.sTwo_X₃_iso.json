@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.FiniteReciprocity.sTwo_X₃_iso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]`: `λ_ QZMod` — a unitor relabel",
+   "outcome": "seam removed (or never load-bearing after the composite's parts were tagged); dependents green",
+   "evidence": "seamcheck .lake/seams.json (port-source text, wrappers untagged) vs .lake/seams2.json (after the tag): the definition left every row's needs_ours; full module build green and warning-free"
+  }
+ ],
+ "reason": "transparent wrapper: `λ_ QZMod` — a unitor relabel",
+ "task": "port-finitereciprocity-l47-1",
+ "date": "2026-10-06"
+}

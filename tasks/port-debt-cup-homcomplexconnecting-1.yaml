@@ -1,0 +1,108 @@
+schema_version: '1'
+id: port-debt-cup-homcomplexconnecting-1
+title: 'Debt reduction: CFT/Cup/HomComplexConnecting — 5 set_option, 0 erw: drop 1 dead-flag lemma, retry 1 eqToHom API lemma,
+  annotate residual upstream'
+status: complete
+priority: default
+depends_on: []
+summary: 'CFT/Cup/HomComplexConnecting.lean carries 5 scoped core set_options (all `backward.isDefEq.respectTransparency.types=false`),
+  0 erw, 6 change tactics. Two sites (lines 488, 651, the big δ-Leibniz theorems) are already annotated `upstream` and were
+  measured load-bearing by port-slab-05-finalize — leave them. Of the three un-annotated sites, line 621''s lemma `homologyπ_cyclesMk_reindex`
+  is DEAD (zero references in-module and private, so none downstream): deleting it + its flag is a genuine honest −1 if sigdiff
+  stays rule-5-OK. Line 409 (`homCochainComplex_X_eqToHom_apply`) is an API `_apply` lemma whose flag is only on its own statement
+  elaboration; try restating via `ChainComplex.linearYonedaObj_X` (sibling `homCochainComplex_d_apply` is flag-free this way)
+  else annotate upstream. Line 249 (`homComplexδ_homologyπ`) is a Mathlib `forget₂ _ Ab` / `ShortComplex.ShortExact.δ_apply`
+  snake-representative seam — annotate upstream. No CFT definition is load-bearing (homComplexFunctor already tagged). Expected
+  yield −1 to −2 set_options; worst case 0 removed with all residual sites annotated.'
+description: |
+  # Debt reduction — `CFT/Cup/HomComplexConnecting.lean`
+
+  **Task id:** `port-debt-cup-homcomplexconnecting-1`
+  **Module:** `CFT/Cup/HomComplexConnecting.lean` (922 lines; landed, on `port/cft`)
+  **Read the baseline only through git** (`git -C . show port/cft:<path>`); edit the working tree, never the baseline.
+
+  ## Counts before (verified against port/cft)
+  - scoped core `set_option` (NOT `linter.*`): **5** — all `backward.isDefEq.respectTransparency.types false in`, at lines **249, 409, 488, 621, 651** (0 heartbeat, 0 recDepth, 0 other)
+  - `erw`: **0** (none present; `sweep_erw.py` is N/A for this module — and note the script is not checked in on `port/cft` anyway)
+  - `change` tactics: **6** (lines 237, 239, 295, 299, 588, 749) — soft debt; the before-number, must NOT rise.
+
+  ## Edison's principle (one sentence)
+  Porting is the priority; idle slots pay down `set_option`/`erw` on landed modules, and **reduction is removing the debt honestly at standard transparency, never hiding it**.
+
+  ## The no-hiding test (a site is reduced only if ALL hold)
+  - The `set_option … in` line is **gone**, OR the site **stays with a recorded cause the ledger can hold** (an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions have verdicts).
+  - The proof is honest at standard transparency: fix at the definition (`@[implicit_reducible]` on a transparent wrapper + a `dashboard/definitions/` verdict), an API lemma at the goal's spelling used by plain `rw`/`simp`, a `@[simp]` junction lemma, or proof restructuring (§13) — **not** a `change`/`show`-only bridge, **not** an `erw`↔flag swap, **not** a marker moved onto a def, **not** `simp`/`unfold` of our own def that seamcheck flags as hidden `ours`, **not** a file-level option, **not** `sorry`.
+  - `change` count does not rise above **6**.
+  - Hidden `ours` = **0** (seamcheck), and the module's own undeclared rows with non-empty `needs_ours` are listed (§F43 — the gate's `hidden ours` is a change measure; report the module's own rows too).
+  - `python3 scripts/port_gate_check.py sigdiff port/cft` on the module prints **`rule 5 OK`** (no statement/hypothesis change; no public-surface drift).
+  - **No cross-file edit** to pay down this module (§F40 disjoint-file rule). If a site's only honest fix is cross-file, leave it annotated and say so.
+
+  ### On deleting the dead private lemma (line 621) — why it is NOT hiding
+  Deleting a declaration is normally a hiding smell (it can relocate debt into callers). Here it is honest ONLY because the lemma is **genuinely dead**: `git grep homologyπ_cyclesMk_reindex port/cft` returns ONLY its own definition line (625), and it is `private`, so nothing downstream can bind it. The proof obligation disappears entirely — no debt is relocated. This is permitted ONLY if (1) the deadness rebuild stays green AND (2) `sigdiff port/cft` stays `rule 5 OK` after removal. If sigdiff counts the private removal, the deletion is NOT acceptable — restore the lemma and annotate its flag `upstream` instead.
+
+  ## Inventory (5 set_option sites; 0 erw)
+
+  | Line | Declaration | Kind | Status / cause | Honest approach |
+  |---|---|---|---|---|
+  | 249 | `homComplexδ_homologyπ` (theorem) | respectTransparency.types | Un-annotated. Flag on `(map_homComplexFunctor_shortExact hS).δ_apply …` + `exact hδ`: Mathlib's element snake rep lives in `Ab` via `forget₂ (ModuleCat k) Ab`; args/result compared at type level vs the `ChainComplex.linearYonedaObj` carrier. `change` lines 295/299 already respell `forget₂…map`→`homComplexFunctor.map`. homComplexFunctor is `tagged` (verdict `CFT.Cup.homComplexFunctor`, task port-cup-l09-1) → no CFT def load-bearing. | Measure; **annotate `upstream`** (needs `ChainComplex.linearYonedaObj` + `CategoryTheory.ShortComplex.ShortExact.δ_apply`/`forget₂ _ Ab`). No in-file removal (δ_apply restatement is cross-file). |
+  | 409 | `homCochainComplex_X_eqToHom_apply` (private API lemma) | respectTransparency.types | Un-annotated. Flag spans **statement** elaboration (the `set_option … in` covers the type signature): RHS `… ≫ u` forces `(homCochainComplex M).X a` (= `ChainComplex.linearYonedaObj.X`) to unfold to the Hom-type `(X).X a ⟶ M`. Consumed by plain `rw` at 603/766. `homCochainComplex` is an imported `abbrev` (CochainDescent.lean:92, reducible). | **Try genuine −1:** restate at standard transparency mirroring the flag-free sibling `homCochainComplex_d_apply` (line ~420, `simp only [homCochainComplex, ChainComplex.linearYonedaObj_d]; rfl`); attempt `dsimp only [homCochainComplex, ChainComplex.linearYonedaObj_X]` (confirm the exact lemma name — only `…_d` is verified to exist). Gate: green build + no hidden ours on homCochainComplex + sigdiff OK → drop flag. If the **statement will not elaborate** without the flag, or the lemma name does not exist, or seamcheck flags hidden ours → **annotate `upstream`** (`ChainComplex.linearYonedaObj`, `CategoryTheory.eqToHom`). |
+  | 488 | `linearYonedaCupHomology_delta_left` (theorem) | respectTransparency.types | **Already annotated `upstream`** (`[ChainComplex.linearYonedaObj, CategoryTheory.eqToHom]`, task port-slab-05-finalize, 2026-10-01). Measured load-bearing; no CFT def load-bearing. | **No action** beyond re-validating the annotation matches current text. Upstream Mathlib only (cross-file, forbidden). |
+  | 621 | `homologyπ_cyclesMk_reindex` (private lemma) | respectTransparency.types | Un-annotated. **DEAD** — verified zero references in-module and in the whole tree except its own definition (line 625); `private` so none downstream. Flag is dead-code debt. | **Highest yield.** Confirm dead (build without it); if sigdiff stays `rule 5 OK` on removal, **delete lemma + flag** → clean −1. Else restore + annotate `upstream`. |
+  | 651 | `linearYonedaCupHomology_homComplexδ_right` (theorem) | respectTransparency.types | **Already annotated `upstream`** (`[ChainComplex.linearYonedaObj, CategoryTheory.eqToHom]`, task port-slab-05-finalize, 2026-10-01). Measured load-bearing; no CFT def load-bearing. | **No action** beyond re-validating. Upstream Mathlib only. |
+
+  Existing verdicts to cite / rely on (do not re-derive; files are fully-qualified under `dashboard/definitions/`): `CFT.Cup.homComplexFunctor` → **tagged**; `CFT.Cup.homCochainComplexMap`, `CFT.Cup.cyclesCup`, `CFT.Cup.cochainCupMap` → **api-lemma**; `CFT.Cup.linearYonedaCupHomology` → **restructured**; `CFT.Cup.tateToHomComplexNatTrans`, `CFT.Cup.bridgeShortComplexHom` → verdict files present. Module already has 6 annotations in `dashboard/annotations.json` (4 generic `upstream::<decl>` — `homComplexFunctor_map_eq`, `homComplexFunctor_preservesZeroMorphisms`, `linearYonedaFlip_map_shortExact`, `tateCohomologyIsoLinearYonedaHomology_homologyδ_Hom` — plus the 2 `respectTransparency.types=false::…` rows for lines 488/651).
+
+  ## Grouped plan (ordered by expected yield)
+
+  1. **Dead-flag lemma — line 621 (`homologyπ_cyclesMk_reindex`).** Do first; the only expected clean removal. Verify deadness, then delete-if-sigdiff-clean else annotate.
+  2. **eqToHom-on-carrier API lemma — line 409 (`homCochainComplex_X_eqToHom_apply`).** Try the `ChainComplex.linearYonedaObj_X` restatement to drop the flag honestly; else annotate upstream.
+  3. **forget₂ _ Ab / δ_apply seam — line 249 (`homComplexδ_homologyπ`).** Annotate upstream (pure Mathlib); keep the two `change` bridges (295, 299) exactly as-is.
+  4. **Pre-annotated theorems — lines 488, 651.** Re-validate the two existing `upstream` annotations; no edits.
+
+  ## Procedure
+  1. **Read first:** TechDebt.md (port/cft) §8 "Defeq & transparency" (l.934; what a `respectTransparency` flag marks; the tag method; "state lemmas in the goal's spelling"; seamprobe `NEEDS`), §9 (l.1622, set_option placement), §10 (l.1650, erw — N/A here), §13 (l.1866, proof golf), §14 (l.2169, sweep scoped set_options), §F40 (l.5862, the policy), and §F43 (l.5923, report the module's own undeclared `needs_ours` rows, not just the gate's baseline-relative count).
+  2. Branch off `port/cft`. Record before-counts (`git show port/cft:<file> | grep -nE 'set_option|\berw\b|\bchange '` or `python3 dashboard/generate.py`).
+  3. **Work group by group.** After each group: `lake build CFT.Cup.HomComplexConnecting`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Cup.HomComplexConnecting` and read the hidden/declared rows (hidden `ours` must be 0; also run the window flags `--upstream superset-ours --uncaptured-ours-check-units 1000000` once to surface undeclared `needs_ours` rows for the notes). Budget ≤ 25 tool calls per definition (PORT_STANDARD §3).
+  4. For any site you reduce by a tag or API lemma, write/refresh **one verdict file named by the FULLY-QUALIFIED definition**, i.e. `dashboard/definitions/CFT.Cup.<Def>.json` (e.g. `dashboard/definitions/CFT.Cup.homCochainComplexMap.json` — this is the existing on-disk convention; a bare `<Def>.json` will NOT be found). Schema: `definition`, `verdict`, `tried:[{fix,outcome,evidence}]`, `reason`, `task`, `date`; set `task: port-debt-cup-homcomplexconnecting-1`. For sites that stay, add the `upstream` annotation to `dashboard/annotations.json` keyed `CFT.Cup.HomComplexConnecting::backward.isDefEq.respectTransparency.types=false::<decl>` (use the bare declaration name even for `private` lemmas, matching the existing rows), `cause: upstream`, `needs: [...]` (read minimal set via `dashboard/tools/seamprobe.lean`), `note`, `task`, `date`.
+  5. Use `dashboard/tools/seamprobe.lean` to confirm each residual flag's `needs` are **pure Mathlib** (no CFT constant) before annotating `upstream`.
+  6. `sweep_erw.py run --files CFT/Cup/HomComplexConnecting.lean` would normally demote freed `erw` AFTER tags/API lemmas — **N/A** here (0 erw; the script is also not present on `port/cft`).
+  7. `python3 scripts/port_gate_check.py sigdiff port/cft` on the module → must print `rule 5 OK`. Then run the module's gate (cache=none — never disable) to confirm **GATE PASS**.
+
+  ## Exit criteria
+  - Module builds green; **GATE PASS**.
+  - Hidden `ours` = 0 (before and after); module's undeclared `needs_ours` rows listed in notes.
+  - `set_option` count **strictly lower** (target 4, best case 3 if 409 also goes) **OR** every remaining site annotated with a cause the ledger can hold (the two pre-annotated + newly-annotated 249/409/621). `erw` count 0 unchanged.
+  - `change` count ≤ 6 (not higher).
+  - `sigdiff port/cft` on the module: `rule 5 OK`.
+  - Notes record before/after counts (set_option/erw/change), seamcheck before/after, and a **per-site outcome table** (removed / annotated-upstream, with evidence).
+  - A **Lessons:** block of 1–5 bullets (e.g. whether sigdiff counts a dead private removal; whether `ChainComplex.linearYonedaObj_X` exists and dropped the 409 flag).
+
+  ## If a session runs out
+  Commit the green work (whatever groups are done, module building + gate-passing), leave the task status open, and write notes: which sites are removed vs still-flagged, the exact `lake build` / seamcheck / sigdiff state, and the next group to attempt. Never leave the module red or with a hidden `ours` seam; if a restatement attempt went red, revert it before committing.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Cup/HomComplexConnecting.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 5, "erw": 0, "change": 6, "respectTransparency": 5, "heartbeats_or_recdepth": 0}.
+
+  2026-10-06 (worker, worktree_000488; revised after review round 1): DONE, GATE PASS.
+  Counts before -> after: set_option (core) 5 -> 4 (one dead flag removed); erw 0 -> 0; change 6 -> 6. Statements untouched (sigdiff port/cft: rule 5 OK).
+  Per-site outcome:
+  - 249 homComplexδ_homologyπ: REMOVED — the flag was DEAD (proof compiles unchanged without it); deleted with its stale `-- BUMP: A.1` comment. The row still fails .implicit on Mathlib-only constants (LinearMap.toAddMonoidHom, Function.Injective, ComplexShape.up/up') -> RELOCATED, annotated `CFT.Cup.HomComplexConnecting::upstream::homComplexδ_homologyπ`.
+  - 409 homCochainComplex_X_eqToHom_apply: KEPT and annotated `…::backward.isDefEq.respectTransparency.types=false::homCochainComplex_X_eqToHom_apply` (cause upstream: ChainComplex.linearYonedaObj carrier). Without the flag the only closer found was a default-transparency terminal `exact (Category.id_comp u).symm` — round 1 landed that and the reviewer rejected it as hiding (TechDebt §C18, PORT_STANDARD §3 rule 8); restored `subst h; simp` under the flag.
+  - 621 homologyπ_cyclesMk_reindex: KEPT and annotated `…::backward.isDefEq.respectTransparency.types=false::homologyπ_cyclesMk_reindex` (same carrier seam). Deleting the dead private lemma failed sigdiff (rule 5 counts it), so it stays; the `exact Category.id_comp V` replacement of round 1 was likewise reverted to `rw [hWV]; simp` under the flag.
+  - 488 linearYonedaCupHomology_delta_left, 651 linearYonedaCupHomology_homComplexδ_right: re-validated load-bearing (without the flag: `rw` fails at `homCochainComplex_X_eqToHom_apply hdeg` — pattern `(ModuleCat.Hom.hom (eqToHom ⋯)) ?u` not found, the carrier seam); existing upstream annotations unchanged.
+  Seamcheck (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Cup.HomComplexConnecting`): the 409/621 rows are declared, captured, needs_ours []; homComplexδ_homologyπ hidden, captured, needs_ours []; hidden_needs_ours 0 before and after. The module's own undeclared rows with non-empty needs_ours: none.
+  Pre-existing, for the next finalize: the slab-05 `upstream` rows for 488/651 show captured:false with a raw trace naming CFT.Cup.linearYonedaCupHomology (slab-05 finalize measured no ours def load-bearing via local irreducible) — worth re-checking the label.
+  No CFT definition touched; no verdict file needed.
+  Lessons:
+  - Next time, try deleting each rc3 `respectTransparency.types false in` line first to find dead flags (1 of 5 here was dead) — but a flag whose only replacement is a default-level terminal `exact` (e.g. `exact (Category.id_comp u).symm` on a `linearYonedaObj` carrier) stays: check the closer with `set_option backward.isDefEq.respectTransparency true in with_implicit <tac>` before deleting the flag (TechDebt §C18).
+  - Watch for: `port_gate_check.py sigdiff` counts removal of a dead *private* lemma as a rule-5 statement removal — dead private declarations cannot be deleted to pay down debt.
+  - A removed dead flag whose row still fails `.implicit` on Mathlib-only constants is RELOCATED, not reduced: it needs a `<Module>::upstream::<decl>` annotation (PORT_STANDARD rule 6).
+  harvested: port-slab-17-finalize

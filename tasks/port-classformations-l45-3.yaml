@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l45-3
 title: "Port 2 ClassFormations module(s), import level 45, slab 17: ReciprocityLayerData, TateLESExactA''ZeroLimit"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l29-2, port-classformations-l33-2, port-classformations-l44-2, port-classformations-l44-3, port-profinitecohomology-l02-1, port-tatenakayama-l43-1]
 summary: "Port 2 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
@@ -56,3 +56,18 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10-06 (port-classformations-l45-3, worktree_000447): both modules ported, green, GATE PASS.
+  - ReciprocityLayerData: `fixedRep` → `Rep.quotientToInvariants` (map row; `open CFT.ProfiniteCohomology (fixedRep)` dropped);
+    file-level `attribute [local instance] Fintype.ofFinite` deleted (nothing needed it); `omit [IsTopologicalGroup G] in` on the
+    two theorems; `fundamentalCocycleLayer_isFundamental` keeps port-source's `[DecidableEq (G ⧸ U)]` under
+    `set_option linter.unusedDecidableInType false in` (TechDebt.md §12, sigdiff forbids dropping it). Remaining hidden seam:
+    `fundamentalCocycleLayer_H2π` needs only `Function.Surjective` (convention).
+  - TateLESExactA''ZeroLimit: `haveI` → `have`, `omit [TotallyDisconnectedSpace G] in`; the hidden `ours` seam on
+    `unTateA''Zeroα` removed by routing `cont_α` through `unTateA''Zeroα_app` (verdict file `api-lemma`).
+  Lessons:
+  - next time a seam names a `NatTrans` literal (`…α`) fed to a continuity/engine hypothesis, rewrite with its `_app` lemma
+    inside a `fun V => by rw [..._app]; exact …` argument: it cleared the seam with no marker (seamcheck 254 s → 9 s once clean).
+  - next time, budget ~4 min for seamcheck on a module whose failing theorem is DEFAULT-FAIL: the leave-one-out minimisation
+    dominates (`min_ms` 253965 for one theorem here).
+  harvested: port-slab-17-finalize

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.standardHomZeroIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] standardHomZeroIso` at the definition site (CFT/Foundations/CompleteResolutionTateBridgeZero.lean), applied post hoc so the declaration header stays byte-identical to `port-source`",
+   "outcome": "accepted; the seams that needed it are gone",
+   "evidence": "lake build CFT.Foundations.CompleteResolutionTateBridgeZero and the full lake build green; python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.CompleteResolutionTateBridgeZero: seamcheck no longer lists it in the `needs` of `tateZeroπ_comp_homologyMap_tateComplexStandardHomIso` (before the tag: needs [standardHomZeroIso, moduleCatLeftHomologyData, standardHomZeroπ])"
+  }
+ ],
+ "reason": "Transparent wrapper: `homologyIsoSc' (-1) 0 1 ≪≫ homologyMapIso (standardHomScZeroIso B) ≪≫ moduleCatHomologyIso ≪≫ (Submodule.Quotient.equiv …).symm.toModuleIso` — a `≪≫`-relabelling of four known presentation isos; exact mirror of the tagged `CFT.ProfiniteCohomology.tateCohomologyZeroIso`.",
+ "task": "port-debt-foundations-completeresolutiontatebridgezero-1",
+ "date": "2026-10-06"
+}

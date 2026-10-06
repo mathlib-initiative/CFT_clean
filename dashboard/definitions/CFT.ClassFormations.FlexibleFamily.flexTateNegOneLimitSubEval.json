@@ -6,6 +6,12 @@
    "fix": "`@[implicit_reducible]` on the def in CFT/ClassFormations/NegOneFlexibilityLimit.lean (pre-existing module; full build green)",
    "outcome": "flexibilityComparison_negOne_invLim_apply no longer needs it (seams3: only negOneQuotProj left, which has its own api-lemma verdict)",
    "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams3.json CFT.ClassFormations.FlexibilityNegOneCompatSquare CFT.ClassFormations.TateLESQuotZeroLimitIso"
+  },
+  {
+   "fix": "Pin the family in the body: `LinearMap.proj (φ := fun U : (OpenNormalSubgroup G)ᵒᵈ => F.layerTateNegOneQuot (OrderDual.ofDual U)) U` (TechDebt §8 recipe, mirror `flexTateZeroLimitSubEval`), and `refine (mem_flexTateNegOneLimitSub _).mpr ?_` in place of `rw [mem_flexTateNegOneLimitSub]` in `negOneQuotLimitConeIsLimit`; `@[implicit_reducible]` kept",
+   "outcome": "All four `set_option backward.isDefEq.respectTransparency.types false in` markers of the module removed (this def, `_apply`, `negOneQuotLimitCone`, `negOneQuotLimitConeIsLimit`); module and dependents (NegOneFlexibilityCompare, NegOneQuotFibreSystem, FlexibilityNegOneCompatSquare, TateLESQuotZeroLimitIso) green; hidden ours = 0",
+   "evidence": "lake build CFT.ClassFormations.NegOneFlexibilityLimit; python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.NegOneFlexibilityLimit (checked 9, fail 1 hidden upstream-only, hidden_needs_ours 0)",
+   "task": "port-debt-classformations-negoneflexibilitylimit-1"
   }
  ],
  "reason": "Transparent wrapper: the composite `(LinearMap.proj U).comp (flexTateNegOneLimitSub F).subtype` of named maps.",

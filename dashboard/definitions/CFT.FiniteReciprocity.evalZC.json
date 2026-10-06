@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.FiniteReciprocity.evalZC",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def",
+   "outcome": "seam removed in evalPairing_zrep_eq (needs_ours [evalZC] -> [])",
+   "evidence": "seamcheck before/after on CFT.FiniteReciprocity.NakayamaMap (.lake/seams.json): hidden `ours` rows 6 -> 0 (captured); `lake build CFT.FiniteReciprocity.NakayamaMap` green, 0 warnings."
+  }
+ ],
+ "reason": "Transparent wrapper: the body is `MonoidalClosed.unitIsoSelf C` (an alias of Mathlib's monoidal-closed unit iso).",
+ "task": "port-finitereciprocity-l46-1",
+ "date": "2026-10-06"
+}

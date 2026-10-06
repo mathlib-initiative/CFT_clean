@@ -1,0 +1,146 @@
+schema_version: '1'
+id: port-debt-classformations-finitenakayamatatepontryaginnat-1
+title: 'Debt reduction: FiniteNakayamaTatePontryaginNat — 1 set_option, 9 erw: carrier-matched ihom_map_apply API lemmas free
+  the defeq seam'
+status: complete
+priority: default
+depends_on: []
+summary: 'All debt in this landed module (1 core `set_option backward.isDefEq.respectTransparency.types false` + 9 `erw`)
+  is concentrated in one lemma, `nakayamaTateDualIso_toAddEquiv_apply`, and traces to a single defeq seam: Mathlib''s categorical
+  ihom-object carrier `ModuleCat.of ℤ ↥(tateCohomology …)` whose `AddCommGroup` is the `homologyData.left` instance (default-defeq
+  only), so `rw [ModuleCat.ihom_map_apply]` needs the flag and the neighboring rewrites miss as `rw`. The honest plan: a carrier-matched
+  `rfl` twin of `ModuleCat.ihom_map_apply` plus carrier-specialized restatements of our own `codEquiv_apply`/`zmodQZTorsionEquiv_coe`,
+  then `sweep_erw.py` to demote the freed `erw`; the final curry-adjoint `erw` gets a literal `eqToHom` target + `monoidalClosed_curry`/braiding
+  API. The set_option site already carries a ledger-holdable annotation (construction → `nakayamaTateDualIso`, api-lemma,
+  task l48-2, 2026-10-06), so the real upside is the 9 `erw`; if the homology-data instance diamond proves irreducible within
+  the ≤25-call budget, the deliverable is the attempted twins plus a confirmed/upgraded annotation, with no hiding (change
+  count fixed at 2, rule 5 OK, hidden ours 0).'
+description: |
+  # Debt reduction — `CFT/ClassFormations/FiniteNakayamaTatePontryaginNat.lean`
+
+  **Task id:** `port-debt-classformations-finitenakayamatatepontryaginnat-1`
+  **Module (landed, code-complete):** `CFT/ClassFormations/FiniteNakayamaTatePontryaginNat.lean` (619 lines, read ONLY via `git -C . show port/cft:<path>` — never the working tree).
+
+  ## Counts before
+  - scoped **core** `set_option … in` (NOT `linter.*`): **1** — one `backward.isDefEq.respectTransparency.types false` (line 296). The `set_option linter.unusedDecidableInType false in` at line 282 is a linter flag and is out of scope.
+  - **`erw`** (each lemma inside `erw [a, b]` counted separately, as the dashboard does): **9** — line 334 (×1), line 337-338 (×6), line 357 (×2).
+  - **`change`** (before-number only, must not rise): **2** — lines 188 and 196, both inside `resFixedTrivIso`.
+
+  **Every debt site lives in one lemma, `nakayamaTateDualIso_toAddEquiv_apply` (lines ~296-357).** The rest of the module is already honest.
+
+  ## Edison's principle (2026-10-03, one sentence)
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and reduction means the line is GONE and the proof is honest at standard transparency — **never** hide the debt.
+
+  ## The no-hiding test (a site is NOT reduced if the change is any of these)
+  - replacing the flag/`erw` with a `change`/`show`-only bridge (dashboard counts `change` as soft debt; this module's `change` count = 2 must **not** rise);
+  - swapping an `erw` for a flag or a flag for an `erw`;
+  - moving a marker onto a definition (`tateCohomology`, `nakayamaTateDualIso`), a file-level option, a `sorry`, or `simp`/`unfold` of our own def that seamcheck then flags as a hidden `ours` seam;
+  - **relocating the flag onto a new carrier-twin / helper lemma.** A carrier-matched twin (e.g. of `ModuleCat.ihom_map_apply`) counts as a reduction ONLY if it proves at standard transparency — a plain `rfl`, flag-free. A twin (or any new helper) that itself needs `set_option backward.isDefEq.respectTransparency.types false in` to typecheck does not lower the module-wide `set_option` count: it just moves the marker to a declaration that would then need its own ledger annotation. Verify flag-freeness by deleting the flag and recompiling the whole file.
+  - any statement/hypothesis change (`scripts/port_gate_check.py sigdiff port/cft` on the module must stay **rule 5 OK**).
+
+  ## Root cause (read this first)
+  `nakayamaTateDualIso` is a tactic-built `ModuleCat` iso (`asIso nakayamaAdjoint ≪≫ eqToIso ≪≫ ihom.mapIso ≪≫ codEquiv.toModuleIso`), verdict `api-lemma` (`dashboard/definitions/CFT.ClassFormations.nakayamaTateDualIso.json`). Its character-value API lemma `nakayamaTateDualIso_toAddEquiv_apply` proves itself by `unfold nakayamaTateDualIso` then stepwise rewriting. The whole debt comes from **one defeq seam**: Mathlib's categorical internal-hom object `(ihom (tateCohomology A (2-i))).obj (tateCohomology D _)` has carrier `ModuleCat.of ℤ ↥(tateCohomology …)`, whose `AddCommGroup` instance is the homology-data one (`homologyData.left`) — only `default`-defeq to the instance `rw`/`kabstract` synthesize at `instances` transparency for the plain `tateCohomology` carrier. So `rw [ModuleCat.ihom_map_apply]` needs the `.types false` flag, and the surrounding rewrites miss as `rw` and are written `erw`. The l48-2 work (2026-10-06) already factored out the cheap `rfl` lemmas `codEquiv_apply` (line 274) and `zmodQZTorsionEquiv_coe` (line 287) and left the inline "`rw` finds no instance … ihom-object carrier" comment.
+
+  ## Existing ledger state (already holds — confirm, do not regress)
+  - `dashboard/annotations.json` → `CFT.ClassFormations.FiniteNakayamaTatePontryaginNat::backward.isDefEq.respectTransparency.types=false::nakayamaTateDualIso_toAddEquiv_apply`: cause `construction`, needs `[CFT.ClassFormations.nakayamaTateDualIso]`, task `port-classformations-l48-2`, date 2026-10-06. Verdict row `captured=false` (minimisation did not converge).
+  - Verdicts present: `dashboard/definitions/CFT.ClassFormations.nakayamaTateDualIso.json` (api-lemma), `…resFixedTrivIso.json` (api-lemma), `…CFT.FiniteReciprocity.zmodQZTorsionEquiv.json` (api-lemma), `…CFT.TateNakayama.homSideCodEquiv.json` (api-lemma).
+  - So the **set_option site already has a ledger-holdable cause.** The real upside of this task is demoting the 9 `erw`. Realistic outcome: if the homology-data instance diamond is irreducible within budget, the module may already be at its honest floor — in that case the deliverable is the attempted carrier twins + a confirmed/upgraded annotation, not a forced removal.
+
+  ## Inventory (all sites in `nakayamaTateDualIso_toAddEquiv_apply`)
+  | line | kind | text | why it is load-bearing |
+  |---|---|---|---|
+  | 296 | respectTransparency.types | `set_option backward.isDefEq.respectTransparency.types false in` | gates `rw [ModuleCat.ihom_map_apply]` (336, 353) at the ihom carrier (homologyData.left `AddCommGroup`, default-defeq only) |
+  | 334 | erw | `codEquiv_apply` | our `rfl` lemma; generic `X : Type` LHS misses the goal's `↥(tateCohomology …)` carrier |
+  | 337 | erw | `ModuleCat.hom_comp` | composite at ihom carrier after the flag-gated `ihom_map_apply` |
+  | 337 | erw | `LinearMap.comp_apply` | same carrier |
+  | 337 | erw | `ModuleCat.hom_ofHom` | same; beware wrong-`ofHom` match near iso `.inv` |
+  | 338 | erw | `AddEquiv.coe_toLinearEquiv` | `.toLinearEquiv` over `ModuleCat ℤ`; may need a hand-built `_apply` |
+  | 338 | erw | `AddEquiv.trans_apply` | `AddEquiv.trans` of codomain ids |
+  | 338 | erw | `zmodQZTorsionEquiv_coe` | our `rfl` lemma; generic LHS misses the carrier |
+  | 357 | erw | `ModuleCat.hom_comp` | final curry-adjoint relabel via `MonoidalClosed.curry`/braiding |
+  | 357 | erw | `LinearMap.comp_apply` | same final step |
+
+  (Note: lines 336 and 353 are `rw [ModuleCat.ihom_map_apply]`, not `erw` — they are listed under Group 1 only because the line-296 flag gates them; they are NOT part of the 9 `erw` count.)
+
+  ## Grouped plan (ordered by expected yield)
+  1. **Root cause (sites 296, 336, 353).** Build a carrier-matched `rfl` twin of `ModuleCat.ihom_map_apply` whose LHS is the literal `(ihom (ModuleCat.of ℤ ↥(tateCohomology A (2-i)))).obj (ModuleCat.of ℤ ↥(tateCohomology D _))` object the goal carries, so plain `rw` fires → delete the `.types false` flag. The twin must prove **flag-free** at standard transparency (plain `rfl`); if it only proves with the flag, that is relocation (hiding), not reduction — fall to the keep path. If the instance diamond is irreducible here (tateCohomology is inherited Foundations, not redefinable here), keep the flag and re-record it `upstream` (naming the Mathlib `ModuleCat.ihom` / homology-data `AddCommGroup` declaration) or keep the existing `construction`/api-lemma annotation.
+  2. **Our rfl lemmas at the carrier (sites 334, 338·zmodQZTorsionEquiv_coe).** Restate/specialize `codEquiv_apply` and `zmodQZTorsionEquiv_coe` at the literal ihom-object carrier the goal carries (a NEW private helper lemma at the consumer spelling, not a weakening of the existing generic one) → both `erw`→`rw`.
+  3. **The 6-lemma composite / AddEquiv.trans chain (sites 337-338).** After 1-2, replace the generic Mathlib chain with `_toLinearMap`/`Rep.hom_comp` forms and/or one `@[simp]` junction lemma (and a hand-built `AddEquiv.coe_toLinearEquiv` `_apply` if needed); then `sweep_erw.py run` demotes each freed lemma.
+  4. **Final curry-adjoint relabel (site 357).** Give the `eqToHom` transport its target literally (`eqToHom p.symm`, §8) and close with the `MonoidalClosed.curry`/braiding API (the module's comments call this `monoidalClosed_curry` as shorthand; the literal Mathlib declaration is `MonoidalClosed.curry`) → plain `rw`/`exact`; then sweep_erw. Lowest-confidence; if it resists within budget, leave the 2 `erw` with their inline comment under the lemma's declared annotation.
+
+  ## Procedure
+  1. Read `TechDebt.md` on `port/cft` first: Part I **§8** "Defeq & transparency" (esp. the ihom-carrier / `respectTransparency.types` passages ~1430-1520 and "Before reaching for `respectTransparency.types false`…"), **§10** "`erw`" (removal recipe, order of preference; `sweep_erw.py` semantics), **§13** proof golf; and Part III **§F40** (policy you implement) plus **§F42/§F43** (gate measurement caveats).
+  2. Work group by group in the order above. Keep to PORT_STANDARD §3's per-definition budget (≤ 25 tool calls for `nakayamaTateDualIso_toAddEquiv_apply`).
+  3. After each group: `lake build CFT.ClassFormations.FiniteNakayamaTatePontryaginNat`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.FiniteNakayamaTatePontryaginNat` and read the `hidden`/`declared` rows (list every undeclared row with non-empty `needs_ours`, §F43 — the gate's "hidden ours 0" is a change measure, not the module's own inventory).
+  4. For each definition you tag or give a new API lemma, write one `dashboard/definitions/<Def>.json` verdict file with `"task": "port-debt-classformations-finitenakayamatatepontryaginnat-1"`.
+  5. `python3 dashboard/tools/sweep_erw.py run --files CFT/ClassFormations/FiniteNakayamaTatePontryaginNat.lean` is allowed **only after** the tags/API lemmas exist, to demote the `erw` they freed (pass the exact path to keep the run scoped).
+  6. Before reporting, run the gate as the orchestrator does (`PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh`, or `scripts/port_gate_check.py seams`) and `scripts/port_gate_check.py sigdiff port/cft` on the module.
+
+  ## Exit criteria
+  - module green (`lake build` clean, 0 warnings);
+  - **GATE PASS**;
+  - hidden `ours` = 0;
+  - `set_option` **and** `erw` counts strictly lower than before, **OR** every remaining site carries a cause the ledger can hold (an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose named definitions have verdict files) — and no flag was merely relocated onto a new helper/twin lemma;
+  - `change` count **not higher** than 2;
+  - `sigdiff` vs `port/cft` prints **rule 5 OK**;
+  - notes record before/after `set_option`/`erw`/`change` counts, seamcheck hidden/declared before/after, and a per-site outcome table (site → removed / kept+reason);
+  - a `Lessons:` block of 1-5 bullets.
+
+  ## If a session runs out
+  Commit the green, honest work only (never a half-rewritten proof). Leave the task status open, and write notes with: current before/after counts, which groups landed, which `erw`/flag remain and why, and the exact next step (e.g. "carrier twin for `ihom_map_apply` drafted but `rw` still misses on object X — try literal `eqToHom` target next"). Do not leave the module red.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/FiniteNakayamaTatePontryaginNat.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 9, "change": 2, "respectTransparency": 1, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10, worker), corrected in round 2 after review: counts before -> after (module
+  CFT/ClassFormations/FiniteNakayamaTatePontryaginNat.lean): core set_option 1 -> 1; erw 9 -> 5;
+  change 2 -> 2 (no change/show added). seamcheck before = after: ok 9, fail 4, declared 1
+  (nakayamaTateDualIso_toAddEquiv_apply, captured=false), hidden 3 (all upstream-only: invTop_inf_eq,
+  map_id_eq_map_resFixedTriv_comp_inf, comp_kerQuotEquiv_mk'), hidden ours 0.
+
+  Per-site outcome:
+  - flag `respectTransparency.types false` (on the API lemma): KEPT. Root cause is not (only) the
+    homologyData instance: the unfolded `nakayamaTateDualIso` body is type-incorrect at `.implicit`
+    because our `qArrowCharEquiv X : _ ≃ₗ (X →+ AddCircle 1)` (NakayamaMap.lean) is used by our
+    `codEquiv` let-binding (FiniteNakayamaTatePontryagin.lean) at `_ ≃ₗ CharacterModule X`. Both
+    spellings are ours: this is NOT upstream debt; Mathlib's plain-def `CharacterModule` only makes
+    them differ at `.implicit`. Restating `qArrowCharEquiv` would be a port-source statement change
+    (out of scope); re-typing the `codEquiv` step via a new CharacterModule-codomain def is filed as
+    task port-debt-classformations-finitenakayamatatepontryaginnat-2. Annotation note and verdict
+    file of nakayamaTateDualIso updated accordingly (cause stays `construction`).
+  - erw codEquiv_apply: KEPT (twin `codEquiv_apply'` at `X : ModuleCat ℤ`, `P : (ihom X).obj T`
+    tried: `rw` fails with the same CharacterModule mismatch).
+  - erw ModuleCat.hom_comp (first chain): KEPT (motive at `ModuleCat.of ℤ ↑(tateCohomology A (2-i))`
+    with `homologyData.left` instance not type-correct).
+  - erw LinearMap.comp_apply, ModuleCat.hom_ofHom, AddEquiv.trans_apply, zmodQZTorsionEquiv_coe:
+    REMOVED, plain `rw` now (reviewer confirmed each compiles under strict `respectTransparency.types true`).
+  - erw AddEquiv.coe_toLinearEquiv: KEPT (same motive error as hom_comp).
+  - final erw ModuleCat.hom_comp, LinearMap.comp_apply: KEPT. Round 1 replaced it by a bare `rfl`;
+    the reviewer showed that is a repair, not a removal: `with_reducible rfl` (erw's trailing rfl)
+    fails, strict `with_implicit rfl` fails, and the default-transparency rewrite is what identifies
+    `(eqToHom ⋯).hom ((nakayamaPairing D A i).hom (α ⊗ₜ y))` with the `nakayamaAdjoint` composite.
+    Restored with its original comment in round 2.
+
+  Lessons:
+  - next time, before designing carrier twins, remove the flag in a scratch copy
+    (`lake env lean .lake/scratch/X.lean`, ~5 s for this module) and read the "Full error: Application
+    type mismatch" under "not type-correct under the implicit transparency level": here it named the
+    real seam (`CharacterModule` vs `→+`), not the one the task guessed (homologyData instance).
+  - next time, test each lemma of a multi-lemma `erw [a, b, c]` as a separate `rw` in parallel scratch
+    variants: 4 of 6 were plain-`rw`-able, the `erw` was only needed for two of them.
+  - next time, before replacing a closing `erw [...]` by `rfl`, run `with_reducible rfl` and
+    `set_option backward.isDefEq.respectTransparency.types true in with_implicit rfl` on that goal:
+    if only a default-transparency `rfl` closes it, the `erw` stays (a bare `rfl` there is a repair,
+    TechDebt.md §C18 / §8 absorber test).
+  - next time, before calling a `.implicit` type mismatch "upstream", check who owns both sides of the
+    mismatch: a Mathlib plain `def` (`CharacterModule`) only explains the difference; if both
+    spellings are ours, the debt is ours.
+  harvested: port-slab-17-finalize

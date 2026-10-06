@@ -53,9 +53,11 @@ lemma eq_iff_ratios_eq (g g' : Fin (n + 1) → H) :
   · rintro ⟨h₁, h₂⟩
     rw [← Fin.partialProd_left_inv g, ← Fin.partialProd_left_inv g', h₁, h₂]
 
--- measured: without the flag the `MonoidAlgebra.lhom_ext'`/basis elaboration below reports
--- "maximum recursion depth has been reached" (re-tested by deleting the line)
-set_option maxRecDepth 4000 in
+-- measured (port-debt-foundations-dualhomchainsfreeduality-1): the load-bearing step is the
+-- goal restatement after `lhom_ext'`, whose defeq check unfolds `kLinearDualFunctor.map` (Mathlib's
+-- `MonoidalClosed.pre`) against `ihomPrecomp`; it overflows at the default depth and at 600,
+-- compiles at 620 (bisected), kept at 700. Lemma-by-lemma restatement did not get below it.
+set_option maxRecDepth 700 in
 /-- **The free self-duality transported along `diagonalSuccIsoFree` is the permutation-module
 self-duality.**  On the basis `e_g = single g 1` of `k[H^{n+1}]`: `diagonalSuccIsoFree` sends
 `e_g ↦ e_{(ratios g, g 0)}`, `freeDualIso` sends that to the dual-basis functional
@@ -116,6 +118,11 @@ lemma dualHomChainsXEquiv_apply_eq (B : Rep k H) (n : ℕ) (φ : (dualStandardCo
   simp only [diagonalHomEquiv, LinearEquiv.trans_apply,
     Linear.homCongr_apply, Iso.refl_hom, Category.comp_id]
 
+/-- The underlying linear map of `(dualHomChainsXIso B n).hom` is the degreewise Tate duality
+equivalence `dualHomChainsXEquiv B n` (the forward twin of `dualHomChainsXIso_symm_hom_apply`). -/
+lemma dualHomChainsXIso_hom_apply (B : Rep k H) (n : ℕ) (φ) :
+    (ModuleCat.Hom.hom (dualHomChainsXIso B n).hom) φ = dualHomChainsXEquiv B n φ := rfl
+
 section FiniteGroup
 
 -- `Fintype H` enters this lemma's statement only through the `Finite H` instance argument of
@@ -131,21 +138,15 @@ lemma coinvariantsTensorFreeLEquiv_freeTensorHomDualityEquiv_symm (B : Rep k H) 
     B.coinvariantsTensorFreeLEquiv β ((freeTensorHomDualityEquiv B β).symm ψ)
       = (Finsupp.linearEquivFunOnFinite k B β).symm
           (Rep.freeLiftLEquiv k H β B ((freeDualIso β).hom ≫ ψ)) := by
-  change B.coinvariantsTensorFreeLEquiv β ((B.coinvariantsTensorFreeLEquiv β).symm
-    ((Finsupp.linearEquivFunOnFinite k B β).symm
-      (Rep.freeLiftLEquiv k H β B ((Linear.homCongr k (freeDualIso β) (Iso.refl B)).symm ψ)))) = _
-  rw [LinearEquiv.apply_symm_apply]
-  -- `rw [Linear.homCongr_symm_apply]` does not fire: the goal spells the hom through the
-  -- `kLinearDualFunctor`/`ihom` carrier, `erw` is what bridges it (re-tested).
-  erw [Linear.homCongr_symm_apply]
-  exact congrArg (fun m => (Finsupp.linearEquivFunOnFinite k B β).symm
-    (Rep.freeLiftLEquiv k H β B ((freeDualIso β).hom ≫ m))) (Category.comp_id ψ)
+  obtain ⟨ψ, rfl⟩ : ∃ ψ' : (ihom (Rep.free k H β)).obj (Rep.trivial k H k) ⟶ B, ψ' = ψ :=
+    ⟨ψ, rfl⟩
+  unfold freeTensorHomDualityEquiv
+  rw [LinearEquiv.symm_trans_apply, LinearEquiv.symm_trans_apply, LinearEquiv.symm_trans_apply,
+    LinearEquiv.symm_symm, LinearEquiv.apply_symm_apply, Linear.homCongr_symm_apply, Iso.refl_inv,
+    Category.comp_id]
 
 end FiniteGroup
 
--- measured: without the flag the final `erw` chain reports "maximum recursion depth has been
--- reached" (re-tested by deleting the line)
-set_option maxRecDepth 4000 in
 /-- **The degreewise Tate duality iso through the finite free tensor–Hom duality.**
 `dualHomChainsXIso B n : Hom_H((std_H n)^∨, B) ≅ (Fin n → H) →₀ B` equals: pull back along the
 dual of the bar/standard component `(isoStandardComplex k H).inv.f n : std_H n ⟶
@@ -159,19 +160,23 @@ theorem dualHomChainsXIso_hom_eq_freeTensorHomDuality (B : Rep k H) (n : ℕ) :
         ≫ (freeTensorHomDualityIso B (Fin n → H)).inv
         ≫ (B.coinvariantsTensorFreeLEquiv (Fin n → H)).toModuleIso.hom := by
   refine ModuleCat.hom_ext (LinearMap.ext fun φ => ?_)
-  change dualHomChainsXEquiv B n φ
-    = B.coinvariantsTensorFreeLEquiv (Fin n → H)
-        ((freeTensorHomDualityEquiv B (Fin n → H)).symm
-          ((kLinearDualFunctor k H).map ((barComplex.isoStandardComplex k H).inv.f n).op ≫ φ))
-  -- `rw` fails on both lemmas (re-tested individually and as a split): the goal carries the
-  -- `ModuleCat`/`ihom` spelling of the duality's source.
-  erw [dualHomChainsXEquiv_apply_eq, coinvariantsTensorFreeLEquiv_freeTensorHomDualityEquiv_symm]
-  refine congrArg (fun m => (Finsupp.linearEquivFunOnFinite k B (Fin n → H)).symm
-    (Rep.freeLiftLEquiv k H (Fin n → H) B m)) ?_
-  -- reassociate and insert the transported self-duality identity (term-mode `Category.assoc`:
-  -- the `ihom`/`kLinearDualFunctor` carrier seam is definitional but blocks `rw`)
-  exact (Category.assoc _ _ _).symm.trans
-    ((congrArg (· ≫ φ) (freeDualIso_hom_comp_dual_isoStandardComplex_inv_f n).symm).trans
-      (Category.assoc _ _ _))
+  rw [dualHomChainsXIso_hom_apply]
+  obtain ⟨φ, rfl⟩ : ∃ φ' : (dualStandardComplex k H).X n ⟶ B, φ' = φ := ⟨φ, rfl⟩
+  refine Eq.trans ?_ (LinearMap.congr_fun (ModuleCat.hom_comp
+    (((linearYoneda k (Rep k H)).obj B).map
+      ((kLinearDualFunctor k H).map ((barComplex.isoStandardComplex k H).inv.f n).op).op)
+    ((freeTensorHomDualityIso B (Fin n → H)).inv
+      ≫ (B.coinvariantsTensorFreeLEquiv (Fin n → H)).toModuleIso.hom)) φ).symm
+  refine Eq.trans ?_ (LinearMap.congr_fun (ModuleCat.hom_comp
+    (freeTensorHomDualityIso B (Fin n → H)).inv
+    (B.coinvariantsTensorFreeLEquiv (Fin n → H)).toModuleIso.hom) _).symm
+  simp only [LinearMap.comp_apply, linearYoneda_obj_map, freeTensorHomDualityIso,
+    LinearEquiv.toModuleIso_inv, LinearEquiv.toModuleIso_hom, ModuleCat.hom_ofHom,
+    LinearEquiv.coe_coe, Quiver.Hom.unop_op]
+  rw [dualHomChainsXEquiv_apply_eq]
+  refine Eq.trans ?_ (coinvariantsTensorFreeLEquiv_freeTensorHomDualityEquiv_symm B _ _).symm
+  rw [← Category.assoc, ← freeDualIso_hom_comp_dual_isoStandardComplex_inv_f]
+  exact congrArg (fun m => (Finsupp.linearEquivFunOnFinite k B (Fin n → H)).symm
+    (Rep.freeLiftLEquiv k H (Fin n → H) B m)) (Category.assoc _ _ _)
 
 end CFT.Foundations

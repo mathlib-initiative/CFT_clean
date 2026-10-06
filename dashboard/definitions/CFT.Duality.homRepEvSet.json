@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.homRepEvSet",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper: the set-builder `{c | linear relations ∧ U-equivariance}` (a named predicate, membership is the defining conjunction))",
+   "outcome": "works: homRepEv_range_eq had needs_ours = [homRepEvSet, homRepApply, homRepEv]; after tagging its needs are Mathlib-only.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Duality.TopologicalPairing, before vs after tagging; lake build CFT.Duality.TopologicalPairing green, 0 warnings"
+  }
+ ],
+ "reason": "transparent wrapper: the set-builder `{c | linear relations ∧ U-equivariance}` (a named predicate, membership is the defining conjunction)",
+ "task": "port-duality-l45-1",
+ "date": "2026-10-05"
+}

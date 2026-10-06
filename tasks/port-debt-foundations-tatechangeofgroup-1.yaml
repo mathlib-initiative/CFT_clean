@@ -1,0 +1,142 @@
+schema_version: '1'
+id: port-debt-foundations-tatechangeofgroup-1
+title: 'Debt reduction: CFT.Foundations.TateChangeOfGroup — 5 set_option, 0 erw: mirror API lemmas + up-ℤ factor restatements
+  for the coind-iso δ calculus'
+status: complete
+priority: default
+depends_on: []
+summary: 'CFT/Foundations/TateChangeOfGroup.lean carries 5 scoped `backward.isDefEq.respectTransparency false` flags (0 erw,
+  2 change), all currently annotated with the non-ledger cause "transparency-drift". Every CFT def in their load-bearing sets
+  is already tagged/api-lemma''d; the residue is the restricted-vs-standard `up ℤ`/`(down ℤ).symm` ComplexShape clash plus
+  Mathlib functor-object spellings. The clear win is `tateRes_comp_tateδ`: its clean dual `tateδ_comp_tateCor` already drops
+  the flag via `homologyMap_restrictedCor`, so add the missing mirror `homologyMap_restrictedRes`. Two more sites are honest
+  proof/API work; the two `tateCohomologyCoindIso` sites are hardest and may have to stay with a re-filed `upstream`/`construction`
+  cause.'
+description: |2
+
+  # Debt-reduction task: `CFT/Foundations/TateChangeOfGroup.lean`
+
+  **Task id:** `port-debt-foundations-tatechangeofgroup-1`
+  **Module:** `CFT.Foundations.TateChangeOfGroup` (2111 lines, namespace `CFT.Foundations`)
+  **Repo:** `/home/edison/workspace/CFT_clean`, integration branch = local ref `port/cft`.
+
+  ## Counts before (verify with `grep -c`)
+  - Scoped **core** `set_option … in`: **5** — all `backward.isDefEq.respectTransparency false` (no `.types`, no `maxHeartbeats`/`maxRecDepth`, no `linter.*`).
+  - **`erw`: 0** (the only `erw` substrings in the file are inside the word "oth**erw**ise" in comments — there is nothing to sweep; `sweep_erw.py` is N/A here).
+  - **`change` tactics: 2** (lines 1708, 2073, both in `tateConj`/`tateNormGH`-ordinary-range lemmas, not under any flag). This is the soft-debt number that **must not rise**.
+
+  Count commands:
+  ```
+  git show port/cft:CFT/Foundations/TateChangeOfGroup.lean | grep -nE 'set_option' | grep -v linter
+  # erw:   ... | grep -nE '\berw \['      (expect none)
+  # change:... | grep -nE '^\s*change '   (expect 2)
+  ```
+
+  ## Edison's principle (2026-10-03), in one sentence
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and **reduction is NOT hiding the debt** — a site counts as reduced only when the flag line is gone *and* the proof is honest at standard transparency.
+
+  ## The no-hiding test (a site is reduced ONLY if all five hold)
+  - The `set_option … in` line is **gone** (not moved to file level, not moved onto a `def`).
+  - The proof is honest at standard transparency via one of: `@[implicit_reducible]` on a transparent wrapper (with its `dashboard/definitions/` verdict) · an API lemma at the goal's spelling (`_apply`/`_hom`/restated source lemma) used by **plain `rw`/`simp`** · a `@[simp]` junction lemma · proof restructuring (§13). (For heartbeats/recDepth: a genuinely cheaper proof — N/A here.)
+  - **No `change`/`show`-only bridge** replaces the flag; the module's `change` count (2) does **not** rise.
+  - **No** `simp`/`unfold` of one of our own `def`s that `seamcheck` then flags as a hidden `ours` seam; **no** `sorry`; **no** `erw`↔flag swap; **no** file-level option.
+  - **No statement/hypothesis change**: `python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/TateChangeOfGroup.lean` prints **`rule 5 OK`**.
+
+  A site that genuinely cannot be removed is still progress: its annotation must end with a cause the ledger can hold — an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose named definitions all have `dashboard/definitions/` verdicts. **All 5 current annotations carry the non-ledger cause `transparency-drift` ("derived-from-file-level")** — converting the survivors to `upstream`/`construction` is part of this task even where nothing is removed.
+
+  ## Why these 5 are load-bearing (context you don't have to rediscover)
+  The two mechanical sweeps (§C6, §C19) already removed every flag the compiler did not insist on. Every CFT definition in these proofs' load-bearing sets is **already tagged or api-lemma'd** (verdicts exist: `tateCohomologyCoindIso` tagged, `restrictedTateComplexHomologyIso` tagged, `restrictedRes` tagged, `restrictedCor` tagged+api-lemma, `tateComplexCoindHomIso` tagged, `tateComplexStandardHomIso` tagged, `conjNormalCoeff` tagged, `coindResTrace` api-lemma; **`CompleteResolution.homologyIsoOp` verdict = difficult** — thin over a `.choose` `homotopyEquiv`, cannot be tagged). So the residue is **not** our defs: it is the restricted-vs-standard **`ComplexShape.up ℤ` vs `(ComplexShape.down ℤ).symm`** clash and Mathlib functor-object spellings (`tateCohomologyFunctor`/`tateComplexFunctor`/`HomologicalComplex.homologyMapIso` vs `HomologicalComplex.homology`). The sibling module `TateResCorBridge` recorded that this exact residue is cleared by **`up ℤ`-mirror factor lemmas** (it already uses `homologyIsoOp_restricted_std_hom_eq_homologyMap_up`).
+
+  ## Inventory
+
+  | # | line | declaration | kind | why the flag is load-bearing | honest approach |
+  |---|------|-------------|------|------------------------------|-----------------|
+  | 1 | 438 | `tateCohomologyCoindIso_hom_factors` | respectTransparency | three-factor eq lemma; residue is `homologyMapIso.hom = homologyMap _.hom` + `up ℤ`/`(down ℤ).symm` through difficult `homologyIsoOp` | add `up ℤ`-mirror factor lemmas (coind + std analogues of `homologyIsoOp_restricted_std_hom_eq_homologyMap_up`); else re-file `construction`/`upstream` |
+  | 2 | 1053 | `tateCor_comp_tateRes` | respectTransparency | inline `e1 := rfl` (`homologyFunctor.map = homologyMap`), nsmul identity defeq, tagged-wrapper unfold | use the existing private `homologyFunctor_map_eq'` (line 1132) + `homologyMap_restrictedCor`/`_restrictedRes`; plain `rw` for `map_id` |
+  | 3 | 1137 | `tateCohomologyCoindIso_naturality_δ` | respectTransparency | single-source δ-square; `Eq.trans`/`rw` motive crosses `up ℤ`/`(down ℤ).symm` (hardest) | after site 438 is at one `up ℤ` spelling, `rw`/`reassoc_of%` against the factor lemmas; else re-file `construction`/`upstream` |
+  | 4 | 1311 | `tateRes_comp_tateδ` | respectTransparency | relies on `homologyMap (restrictedRes …) = (tateCohomologyFunctor …).map (unit.app)` by rfl; the flag-free dual uses `homologyMap_restrictedCor` | **add `homologyMap_restrictedRes` (`:= rfl`)**, mirror the clean dual `tateδ_comp_tateCor` — clean removal |
+  | 5 | 1639 | `tateComplexIsoOfCompatiblePair_conjNormalCoeff_naturality` | respectTransparency | `rw` motive crosses `tateComplex.map` vs `(tateComplexFunctor k ↥H).map` and `Res ψ` functor-object spelling | named `tateComplex_map_comp` junction (model: `TateGroupIso.relabelTate_naturality`, no flag) + naturality lemmas at functor spelling |
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group A — site 4 (highest yield, do first).** The dual `tateδ_comp_tateCor` (line 1360) already has **no flag** because it rewrites with `homologyMap_restrictedCor` (line 282, `:= rfl`). Add next to it:
+  ```
+  lemma homologyMap_restrictedRes (A : Rep k G) (H : Subgroup G) (n : ℤ) :
+      HomologicalComplex.homologyMap (restrictedRes A H) n
+        = (_root_.tateCohomologyFunctor n).map ((Rep.resCoindAdjunction k H.subtype).unit.app A) :=
+    rfl
+  ```
+  Rewrite `hsquare1` to `by rw [homologyMap_restrictedRes, homologyMap_restrictedRes]; exact (TateCohomology.δ_naturality hS hcoind F n).symm`; delete the `set_option` line.
+
+  **Group B — site 2.** Move/forward-declare `homologyFunctor_map_eq'` (line 1132) above the proof; replace `e1 := rfl` with `(homologyFunctor_map_eq' _ n).symm`; use `homologyMap_restrictedCor` + `homologyMap_restrictedRes` for `key`/`hcomb`; reach `map_id`/`homologyMap_id` by plain `rw`. (Needs Group A's lemma.)
+
+  **Group C — site 5.** Replace the local `mapcomp` `have` with the named junction `TateGroupIso.tateComplex_map_comp` (+ `tateComplex_map_id`), or add the `↥H` analogue, and apply `conjNormalCoeff_naturality`/`relabelTate_naturality` at the `(tateComplexFunctor k ↥H).map` object spelling the `simp only` leaves. Model: `TateGroupIso.relabelTate_naturality` + its flag-free consumer at `TateGroupIso.lean:332`.
+
+  **Group D — sites 1 & 3 (hardest, do last or annotate).** Add `up ℤ`-mirror factor lemmas (coinduced + standard analogues of `homologyIsoOp_restricted_std_hom_eq_homologyMap_up`); restate `tateCohomologyCoindIso_hom_factors` (438) at one `up ℤ` spelling, then `tateCohomologyCoindIso_naturality_δ` (1137) against them (1137 depends on 438). The middle factor `CompleteResolution.homologyIsoOp` is **difficult** (over a `.choose`), so a full removal may be impossible within budget — if so, leave the sites and **re-file the two annotations** as `construction` (naming `CFT.Foundations.CompleteResolution.homologyIsoOp` + `CFT.Foundations.tateCohomologyCoindIso`, both with verdict files) or `upstream` (`ComplexShape.up`/`ComplexShape.down`, `HomologicalComplex.homologyMapIso`, `tateComplexFunctor`).
+
+  ## Procedure
+  1. Read **TechDebt.md Part I §8** (Defeq & transparency; mechanism + the `implicit_reducible`/`show`/`Eq.trans` recipe, ~L928-1588), **§10** (`erw` removal recipe — the order of preference: *restate source lemma at goal spelling → `show` → `@[simp]` junction → `@[implicit_reducible]` tag → only then a scoped flag*, ~L1616-1824), **§13** (proof golf, ~L1825-2105). Read **§F40** (the policy you implement).
+  2. Work **group by group** in yield order A → B → C → D. Keep to **PORT_STANDARD §3's ≤ 25 tool-calls per definition** budget — do not grind a single site past budget; prefer the honest annotation.
+  3. **After each group**: `lake build CFT.Foundations.TateChangeOfGroup`, then
+     `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.TateChangeOfGroup`
+     and read the `hidden`/`declared` rows (hidden `ours` must be **0**; also list any undeclared row with a non-empty `needs_ours`, §F43).
+  4. For every definition you tag or give an API lemma, write/update **one verdict file per definition** under `dashboard/definitions/CFT.Foundations.<def>.json` with `task: port-debt-foundations-tatechangeofgroup-1` (e.g. `restrictedRes.json` gets the `homologyMap_restrictedRes` api-lemma entry; any factor def newly carrying an `up ℤ`-mirror lemma gets one too). Follow the existing verdict-file schema — a `tried` entry is an object `{fix, outcome, evidence}`; copy the pattern of the "Revision 2" entry already in `dashboard/definitions/CFT.Foundations.restrictedCor.json` (which recorded the companion `homologyMap_restrictedCor := rfl` api lemma).
+  5. `sweep_erw.py run --files CFT/Foundations/TateChangeOfGroup.lean` is **N/A** (0 `erw`); it is permitted only AFTER tags/API lemmas to demote freed `erw`, of which there are none here.
+  6. For each surviving site, update its `dashboard/annotations.json` entry from `transparency-drift` to a ledger cause (`upstream` with the Mathlib decl in `needs`, or `construction` with verdict-backed `needs`), keyed `CFT.Foundations.TateChangeOfGroup::backward.isDefEq.respectTransparency=false::<decl>`.
+
+  ## Exit criteria
+  - Module **green** (`lake build CFT.Foundations.TateChangeOfGroup`); **GATE PASS**.
+  - `seamcheck` hidden `ours` = **0**; declared count down by exactly the markers removed.
+  - `set_option` count strictly **lower**, **OR** every remaining site annotated with a ledger-holdable cause (`upstream`/`construction` with verdicts). `erw` stays 0.
+  - `change` count **not higher** than 2.
+  - `python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/TateChangeOfGroup.lean` → **`rule 5 OK`**. (Adding new API/factor lemmas keeps this green — for a pre-existing landed module sigdiff charges only removed/changed baseline signatures, not added declarations; preserve every existing theorem signature.)
+  - Notes record **before/after** counts and a **per-site outcome table** (removed / stayed-with-cause), plus a **Lessons:** block of 1–5 bullets.
+
+  ## If a session runs out
+  Commit the **green** work only (never a red build), leave the task **status open**, and write `notes:` with: counts so far, which groups landed, which sites remain and why, and the next concrete step (e.g. "Group D: `homologyIsoOp` difficult — try the coind-factor `up ℤ` mirror lemma next, else re-file construction"). The next finalize harvests the lessons.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/TateChangeOfGroup.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 5, "erw": 0, "change": 2, "respectTransparency": 5, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-06 (worker, one session). Counts before → after: set_option core 5 → 0; erw 0 → 0; `change` 2 → 2
+  (untouched); file-level options unchanged (the pre-existing `attribute [local instance] Fintype.ofFinite` lines are
+  baseline, not this task's). seamcheck: original state 5 declared rows; after Group A (.lake/seams.json) fail 22,
+  declared 4, hidden 18; final (.lake/seams2.json) fail 20, declared 0, hidden 20 — i.e. 2 rows now pass (sites 1, 5)
+  and 3 became hidden upstream-only rows (sites 2, 3, 4). hidden_needs_ours 1 → 1: the pre-existing uncaptured
+  DEFAULT-FAIL row `tateδ_comp_tateCor` (needs_ours coindResTrace, unminimised superset), untouched; the baseline row
+  `tateRes_naturality` already has needs_ours = [].
+  `sigdiff port/cft` → rule 5 OK. New declaration: `homologyMap_restrictedRes` (API lemma, `rfl`, seamcheck OK).
+
+  Per-site outcome:
+  | site | decl | outcome |
+  |---|---|---|
+  | 1 | tateCohomologyCoindIso_hom_factors | REMOVED: proof is now `rfl` (the `unfold; simp only [Iso.trans_hom,…]` route no longer fires at standard transparency); seamcheck OK at `.implicit` |
+  | 2 | tateCor_comp_tateRes | RELOCATED → `CFT.Foundations.TateChangeOfGroup::upstream::tateCor_comp_tateRes` (needs tateCohomologyFunctor/tateComplexFunctor/homologyFunctor, no CFT const) |
+  | 3 | tateCohomologyCoindIso_naturality_δ | RELOCATED → `::upstream::tateCohomologyCoindIso_naturality_δ` (`show … by simp only [Category.assoc]` steps → explicit `Category.assoc` terms; residue `up ℤ` vs `(down ℤ).symm` + tateCohomologyFunctor) |
+  | 4 | tateRes_comp_tateδ | RELOCATED → `::upstream::tateRes_comp_tateδ` (Group A: `homologyMap_restrictedRes` + term-mode splice; residue = Mathlib `TateCohomology.δ` typed on `tateCohomology`) |
+  | 5 | tateComplexIsoOfCompatiblePair_conjNormalCoeff_naturality | REMOVED: one-term proof `(tateComplexIsoOfCompatiblePair_naturality … (conjNormalCoeff_naturality H σ ψ)).symm` (TateGroupIso already had the general square); seamcheck OK |
+  The 5 marker annotations (cause `transparency-drift`) were deleted from `occurrences`; the 3 relocated rows got
+  top-level `cause: upstream` entries. Verdict file touched: `CFT.Foundations.restrictedRes.json` (api-lemma entry for
+  `homologyMap_restrictedRes`, verdict stays `tagged`). No new tags.
+  Remaining possible polish (not needed, upstream-only): site 2's `tateComplexFunctor`/`homologyFunctor` needs could be
+  dropped with Mathlib's `@[simps]` lemmas `tateComplexFunctor_map` / `HomologicalComplex.homologyFunctor_map`; the
+  `tateCohomologyFunctor` need is statement-level (Mathlib's `tateCohomology := (tateCohomologyFunctor n).obj`).
+
+  Lessons:
+  - Next time, before grinding a chain-level naturality proof, grep the sibling module for the general square: site 5 was
+    a literal instance of `TateGroupIso.tateComplexIsoOfCompatiblePair_naturality` and collapsed to one term.
+  - Next time, try plain `rfl` on a factorisation lemma of an `@[implicit_reducible]` iso composite: it passed both the
+    compiler and seamcheck's `.implicit` re-check where `unfold; simp only [Iso.trans_hom, …]` failed without the flag.
+  - Watch for `show X = Y by simp only [Category.assoc]` inside term chains: without the flag the `simp` makes no progress
+    (target not type-correct at `.implicit` across `up ℤ`/`(down ℤ).symm`); explicit `Category.assoc a b c` (+ `congrArg`) works.
+  - seamcheck on this 2100-line module takes ~15 min with --jobs 6 (> the 600 s tool cap): run it under `nohup … &` and
+    poll; do not rebuild the module while it runs (it reads the .olean); test proof variants in `.lake/scratch/*.lean`
+    with `lake env lean` meanwhile — it does not touch the module's .olean.

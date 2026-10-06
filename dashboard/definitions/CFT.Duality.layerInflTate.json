@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.layerInflTate",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] in CFT/Duality/HomRepLayerPPartInflNaturality.lean",
+   "outcome": "layerInflTate_naturality (simp only [layerInflTate, …] + naturality rewrites) passes the strict check",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.Duality.FiniteLayerCupTNAgreementNonpos CFT.Duality.HomRepLayerPPartInflNaturality CFT.Duality.HomRepLayerPPartIsoDeflationNat CFT.Duality.HomRepLayerSES (before: .lake/seams.json); full `lake build` green"
+  }
+ ],
+ "reason": "Transparent wrapper: a composite `isoGroupCohomology.hom.app ≫ inflObj ≫ isoGroupCohomology.inv.app` of known maps.",
+ "task": "port-duality-l49-3",
+ "date": "2026-10-06"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.FiniteReciprocity.deltaThreeTarget",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Interface: the equation lemma, as for `deltaFourSource` (same construction)",
+   "outcome": "only named by rightColumn_inv_eq, NOT CAPTURED (isDefEq heartbeat timeout); `deltaThree_columnSum`, which produces it, no longer needs it",
+   "evidence": "seamcheck .lake/seams4.json"
+  }
+ ],
+ "reason": "Not a wrapper; whether it is load-bearing in rightColumn_inv_eq cannot be established until that row is minimisable.",
+ "task": "port-finitereciprocity-l47-1",
+ "date": "2026-10-06"
+}

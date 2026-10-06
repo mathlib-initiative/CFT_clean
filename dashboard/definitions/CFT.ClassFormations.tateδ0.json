@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateδ0",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`tateδ0_hom_apply` (`:= rfl`, rfl-api): the element formula `δ⁰ x = QuotientAddGroup.lift … (keq.symm (tateProfinite_zero_addEquiv_invLim A'' x))`; `tateδ0_tateZeroFromInvariants` now `rw`s with it instead of a `change` through the `let`-chain and `ModuleCat.ofHom` structure literal.",
+   "outcome": "seam removed: tateδ0_tateZeroFromInvariants was `blockours: FAIL` (uncaptured, .lake/seams_tdzc3.json); after the change it is captured with needs_ours [] (only Mathlib's `QuotientAddGroup.quotientKerEquivOfRightInverse`/`quotientKerEquivOfSurjective`), gate run .lake/port-seams.json.",
+   "evidence": "seamcheck --hb-recheck-units 40000000 --uncaptured-ours-check-units 1000000 on CFT.ClassFormations.TateDeltaZeroConcrete before/after; `lake build CFT.ClassFormations.TateDeltaZeroConcrete` green."
+  }
+ ],
+ "reason": "Not a wrapper (a descent through `QuotientAddGroup.lift` along a choice-free equivalence, bundled as a `ModuleCat` hom with a `map_smul'` proof); its element formula is the interface.",
+ "task": "port-classformations-l47-4",
+ "date": "2026-10-06"
+}

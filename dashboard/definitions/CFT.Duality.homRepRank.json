@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.homRepRank",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper: `(homRepGenSet A).card`)",
+   "outcome": "works: range_homRepGen had needs_ours = [homRepRank, homRepGen] (ARG y : Fin (homRepRank A) ≠ Fin (homRepGenSet A).card); after tagging homRepRank+homRepGen it passes.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Duality.TopologicalPairing, before vs after tagging; lake build CFT.Duality.TopologicalPairing green, 0 warnings"
+  }
+ ],
+ "reason": "transparent wrapper: `(homRepGenSet A).card`",
+ "task": "port-duality-l45-1",
+ "date": "2026-10-05"
+}

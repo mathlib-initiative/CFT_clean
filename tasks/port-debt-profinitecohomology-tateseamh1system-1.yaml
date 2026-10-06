@@ -1,0 +1,138 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-tateseamh1system-1
+title: 'Debt reduction: TateSeamH1System — 5 set_option, 0 erw: rfl spelling-bridge lemmas (quotientToInvariantsFunctor +
+  comparison-iso), else keep upstream-annotated'
+status: complete
+priority: default
+depends_on: []
+summary: 'TateSeamH1System.lean has 5 scoped core set_option sites (2 respectTransparency, 3 respectTransparency.types), 0
+  erw, and 3 change tactics. All 5 sites are ALREADY upstream-annotated and all three transparent wrappers on the paths are
+  ALREADY @[implicit_reducible]-tagged, so tagging and the annotation gap are done — the remaining unification needs are all
+  Mathlib defs. The honest lever is rfl spelling-bridge lemmas: Group A (sites 461/497/159) shares the Rep.quotientToInvariantsFunctor
+  object clash and is highest yield; Group B (226) and Group C (999) are deeper homology/comparison-iso unfolds, likely partly
+  irreducible. Zero removals is still a valid exit since every site is already annotated; the no-hiding test (no change/show
+  bridge, change count stays ≤3, hidden ours 0, sigdiff rule 5 OK) governs.'
+description: |
+  # Debt-reduction task — CFT/ProfiniteCohomology/TateSeamH1System.lean
+
+  **Task id:** `port-debt-profinitecohomology-tateseamh1system-1`
+  **Module:** `CFT/ProfiniteCohomology/TateSeamH1System.lean` (1056 lines, landed; integration branch `port/cft`)
+  **Counts before (grep on `port/cft`):** scoped core `set_option` = **5** (all `backward.isDefEq.respectTransparency[.types]`, 0 linter.*, 0 heartbeat/recDepth); `erw` = **0**; `change` tactics = **3** (lines 101, 579, 972 — soft debt, must NOT rise).
+
+  **Edison's principle (one sentence):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and *reduction is NOT hiding the debt* — a site counts only when the line is gone AND the proof is honest at standard transparency.
+
+  **The no-hiding test (a removal is valid only if ALL five hold):**
+  - The `set_option … in` line is deleted (not swapped for another flag, not moved onto a definition, not promoted to file level).
+  - No new `change`/`show`-only bridge is introduced to paper over the unification; the module's `change` count does not rise above 3.
+  - No `simp`/`unfold` of one of *our own* defs that seamcheck then reports as a hidden `ours` seam (hidden ours must stay 0).
+  - No statement/hypothesis/signature change: `scripts/port_gate_check.py sigdiff port/cft` on this module stays **rule 5 OK**.
+  - Every site that *stays* ends with a ledger-holdable reason: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions all have `dashboard/definitions/` verdicts.
+
+  ## Important context (read before starting)
+  This is a **hard, already-well-tended module**. All 5 `set_option` sites ALREADY carry `upstream` annotations in `dashboard/annotations.json` (keyed `CFT.ProfiniteCohomology.TateSeamH1System::backward.isDefEq.respectTransparency[.types]=false::<decl>`), and the three transparent wrappers on the proof paths are ALREADY `@[implicit_reducible]`-tagged with verdicts:
+  - `CFT.ProfiniteCohomology.seamConnectingNatTrans` (tagged)
+  - `CFT.ProfiniteCohomology.tateInflationMapH1` (tagged — iso relabel)
+  - `CFT.Foundations.tateCohomologyIsoGroupCohomology` (tagged — `.app` of Mathlib's `TateCohomology.isoGroupCohomology`)
+
+  So **tagging is done** and the annotation gap is **already closed**. The remaining unification needs are all **Mathlib** defs (`Rep.quotientToInvariantsFunctor`, `tateCohomologyFunctor`/`tateComplexFunctor`, `groupCohomology.functor`, `TateCohomology.isoGroupCohomology`, the `CochainComplex.ConnectData` homology isos). The honest lever left is **API/junction `rfl` bridge lemmas at the goal's spelling** (`rfl` validates at DEFAULT transparency, which the `backward.isDefEq.respectTransparency` flags do not govern — so a `rfl` lemma captures the Mathlib defeq once and lets plain `rw`/`simp` rewrite syntactically). If a bridge lemma does not let the plain tactic fire, the site is genuinely upstream and stays annotated — that is a legitimate exit, not a failure. There is **nothing for `sweep_erw.py` to do** (0 `erw`).
+
+  ## Inventory
+
+  | Line | Declaration | Kind | Why the flag is load-bearing (Mathlib `needs`) |
+  |------|-------------|------|-----|
+  | 159 | `seamConnectingNatTrans` (def; marker on `naturality` field) | respectTransparency | `rw [Category.assoc,…]` in naturality finds no `(?f≫?g)≫?h`; object clash `(S.map (quotientToInvariantsFunctor …)).Xᵢ` vs `Rep.quotientToInvariants S.Xᵢ U₀`. needs=[Rep.quotientToInvariantsFunctor] |
+  | 226 | `seamConnectingNatTrans_comp_seamRightNatTrans_app` | respectTransparency.types | `calc` → `Trans Eq Eq` synth fail (l.278); `rw [Category.assoc]` no match (l.279). needs=large all-Mathlib homology list + Rep.quotientToInvariantsFunctor |
+  | 461 | `tateδ_tateInflationMapH1_range_eq_layerδ` | respectTransparency.types | `simp` no progress (`not type-correct under implicit`): `tateInflationMapH1` ARG mismatch, src `tateCohomology (S.X₁.quotientToInvariants U₀) 1` vs δ target `(S.map (quotientToInvariantsFunctor …)).X₁`. needs=[Rep.quotientToInvariantsFunctor] |
+  | 497 | `seamConnectingNatTrans_app_range_eq_layerδ` | respectTransparency | `rw [Category.assoc,…]` no `(?f≫?g)≫?h` (l.521); same object clash as 461. needs=[Rep.quotientToInvariantsFunctor] |
+  | 999 | `tateCohFunctor_one_map_eq` | respectTransparency.types | `rw` to `?g = ?f ≫ Iso.inv ?α` no occurrence (l.1012): `(TateCohomology.isoGroupCohomology 1).app A` type vs `tateCohomology A 1 ≅ groupCohomology A 1`, defeq only after unfolding `tateCohomologyFunctor`/`groupCohomology.functor` ConnectData isos. needs=large all-Mathlib |
+
+  (Precise per-site texts, diagnoses, approaches, and hiding risks are in the `sites` array of this task.)
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group A — `Rep.quotientToInvariantsFunctor` object-spelling clash (sites 461, 497, 159).** Highest yield: three sites, one shared Mathlib cause. Introduce one CFT-side `rfl` bridge lemma set at the goal's spelling —
+  ```
+  @[simp] lemma quotientToInvariantsFunctor_obj_eq
+      (X : Rep ℤ G) (S : Subgroup G) [S.Normal] :
+      (Rep.quotientToInvariantsFunctor (k := ℤ) S).obj X = Rep.quotientToInvariants X S := rfl
+  ```
+  (Mathlib has this defeq — Invariants.lean:264 — but exposes no `_obj` simp lemma.) Compose with Mathlib `ShortComplex.map_X₁/X₃`. Prefer a **morphism-level** `rfl` bridge (equate the two spellings of the actual composite map) to dodge dependent-rewrite motive failures on object equalities. Then plain `rw`/`simp only [<bridge>]` re-exposes the composite so `Category.assoc` / `simp only [ModuleCat.hom_comp]` fire without the flag. Order: **461** (simplest; validates the bridge) → **497** (consumes `tateδ_tateInflationMapH1_range_eq_layerδ`; its downstream consumer `seamFunctorShortComplex_exact` has a `change` at l.579 — do not perturb it) → **159** (naturality field).
+
+  **Group B — comparison-iso / homology-functor reassociation (site 226).** The object half rides Group A's bridge. The homology-functor half already routes through `CFT.Foundations.tateCohomologyFunctor_map_comp_isoGroupCohomology`; restate the two-step `hzero` `calc` and the trailing reassociation as `rw [reassoc_of% …]`/plain-rw chains keyed on that lemma's exact spelling to avoid the `Trans Eq Eq` synth. If homology unfolds remain load-bearing after Group A, keep the flag + refresh its upstream annotation.
+
+  **Group C — degree-1 `.app` comparison-iso identity (site 999).** Deepest Mathlib seam (`tateComplexFunctor`/ConnectData). Try `rfl`/`@[simp]` `.app`-spelling bridges (`tateCohomologyIsoGroupCohomology_hom`/`_inv`, `tateCohomologyFunctor_obj`/`groupCohomology.functor_obj`) so `rw [Iso.eq_comp_inv, Iso.app_hom]` matches. Likely irreducible; attempt last, else keep annotated.
+
+  ## Procedure
+  1. **Read first:** TechDebt.md on `port/cft` — Part I §8 "Defeq & transparency" (~L928–1588), §10 `erw` order-of-preference (L1616–1824), §13 proof golf (L1825–2105); and Part III §F40 (the policy you implement, ~L5862). Read the 5 existing annotations: `git show port/cft:dashboard/annotations.json` (keys containing `TateSeamH1System`) and the three verdicts (`tateInflationMapH1`, `seamConnectingNatTrans`, `CFT.Foundations.tateCohomologyIsoGroupCohomology`).
+  2. **Work group by group** (A → B → C), honoring PORT_STANDARD §3's per-definition budget (≤ 25 tool calls per definition). After each group:
+     - `lake build CFT.ProfiniteCohomology.TateSeamH1System`
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.TateSeamH1System` and read the **hidden** and **declared** rows (hidden ours must be 0; declared should drop by exactly the markers you removed). Per §F43, also list any undeclared rows with a non-empty `needs_ours` (expect none).
+  3. **Verdicts:** write one `dashboard/definitions/<Definition>.json` per newly tagged definition or new API/bridge lemma (fields: `definition`, `verdict`, `tried[]` with `fix`/`outcome`/`evidence`, `reason`, `task: port-debt-profinitecohomology-tateseamh1system-1`, `date`). For any site that STAYS, ensure its `annotations.json` entry is present and accurate (`upstream` naming the Mathlib decl; the 5 keys already exist — refresh the `note`/`needs` if the proof text moved, do not change the key).
+  4. **`sweep_erw.py` is N/A here** (0 `erw`). In general it may be run only AFTER tags/API lemmas land, to demote what they freed: `python3 dashboard/tools/sweep_erw.py run --files CFT/ProfiniteCohomology/TateSeamH1System.lean` — but there is nothing to sweep in this module.
+  5. **Never** read or edit through the working tree in a way that changes statements; verify `scripts/port_gate_check.py sigdiff port/cft` on this module stays **rule 5 OK** after every group.
+
+  ## Exit criteria
+  - Module builds green; full GATE run **PASS** (orchestrator/pre-merge audit, cache unchanged — never disable it).
+  - seamcheck: **hidden ours = 0**; declared `set_option` count strictly lower by the markers removed.
+  - `set_option` count strictly lower **OR** every remaining site annotated with a ledger-holdable cause (the 5 are already upstream-annotated — this floor is met even at zero removals).
+  - `erw` count 0 (unchanged); `change` count ≤ 3 (not higher than before).
+  - `sigdiff` vs `port/cft` = **rule 5 OK**.
+  - Notes record: before/after `set_option`/`erw`/`change` counts (`python3 dashboard/generate.py` or `grep -c` of the three patterns), seamcheck before/after (hidden ours 0 both; declared delta; §F43 undeclared-with-needs_ours list), GATE PASS, and a **per-site outcome table** (line → removed-via-bridge / kept-upstream-annotated).
+  - A **Lessons:** block of 1–5 bullets (what the `rfl`-bridge trick removed, which seams are irreducibly Mathlib, any new reusable junction lemma).
+
+  ## If a session runs out of budget
+  Commit the green work (bridge lemmas + any verdicts, module building clean), leave the task **status open**, and write `notes:` capturing: which sites were removed vs. which remain and why, the exact `lake build`/seamcheck/sigdiff state at stop, and the next concrete step (e.g. "461 removed, 497 blocked on dependent-rewrite motive — try morphism-level bridge"). Do not leave the module red; if a group's edits don't build, revert that group before committing. Landed debt bundles into the slab PR per the standing policy (debt rides slab PRs).
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/TateSeamH1System.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 5, "erw": 0, "change": 3, "respectTransparency": 5, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-06 (worker): outcome = ZERO removals, all five sites shown intrinsic (statement- or
+  def-body-level Mathlib seams); annotations refreshed with the measurements. Counts before = after
+  (grep on CFT/ProfiniteCohomology/TateSeamH1System.lean): set_option 5, erw 0, change 3. Lean file unchanged.
+  seamcheck before (.lake/seams-before.json, 7.5 min): fail 8 = declared 4 + hidden 4, hidden ours 0,
+  hidden upstream-only 4 (unchanged, not in this task's scope); §F43 undeclared rows with non-empty
+  needs_ours: none. After: identical (no Lean change).
+  Per-site outcome (each variant compiled with `lake env lean` on a copy, ~5 s; rows re-measured with
+  scripts/seamprobe.py, ~75 s, and for the def with seamcheck's template restricted to a name prefix):
+  - 159 seamConnectingNatTrans (naturality field): a plain term
+    `(Category.id_comp _).trans ((congrArg _ (congrArg _ h.symm)).trans ((congrArg _ (Category.assoc _ _ _).symm).trans (Category.assoc _ _ _).symm))`
+    builds without the marker, BUT `seamConnectingNatTrans._proof_5` (the naturality proof) FAILs `.implicit`
+    with needs [Rep.quotientToInvariantsFunctor] both with the old rw proof and the new term: the ARG mismatch
+    is in the `app` composite `δ ≫ (Ĥ¹≅H¹ at S.X₁.quotientToInvariants U₀).hom` itself. Kept-upstream-annotated
+    (removing it would hide the seam where the gate cannot see it).
+  - 226 seamConnectingNatTrans_comp_seamRightNatTrans_app: statement contains the same `δ ≫ iso.hom` crossing;
+    kept-upstream-annotated.
+  - 461 tateδ_tateInflationMapH1_range_eq_layerδ: dropping `simp only [ModuleCat.hom_comp]` builds without the
+    marker; seamprobe still FAIL needs [Rep.quotientToInvariantsFunctor] (statement `δ_{U₀} ≫ tateInflationMapH1`
+    crosses spellings). Kept-upstream-annotated (would be RELOCATED, not reduced).
+  - 497 seamConnectingNatTrans_app_range_eq_layerδ: `rw [seamConnectingNatTrans_app]; exact (congrArg _ key.symm).trans
+    (Category.assoc _ _ _).symm` builds without the marker; seamprobe still FAIL same needs (statement RHS crosses).
+    Kept-upstream-annotated.
+  - 999 tateCohFunctor_one_map_eq: `rw [← Category.assoc, Iso.eq_comp_inv]; exact hn` builds without the marker;
+    seamprobe still FAIL needs [groupCohomology.functor] (Mathlib's comparison naturality exists only in functor
+    form). Kept-upstream-annotated.
+  The rfl spelling-bridge plan cannot work here: a bridge `(quotientToInvariantsFunctor S).obj X = X.quotientToInvariants S`
+  lets tactics fire, but the mixed composites are in the STATEMENTS (fixed by port-source) and in the app body, so
+  the `.implicit` re-check fails regardless. Real fix is upstream: make `Rep.quotientToInvariantsFunctor`'s `obj`
+  reducible (e.g. `@[simps]` + `implicit_reducible`) in Mathlib, or `attribute [local implicit_reducible]
+  Rep.quotientToInvariantsFunctor` (TechDebt §1 item 4 fallback, but the task forbids a flag swap).
+  Lessons:
+  - Next time, before removing a respectTransparency marker, check whether the decl's STATEMENT (or a def's body)
+    already composes across two spellings (e.g. `TateCohomology.δ` of `S.map F` followed by a map out of
+    `F.obj`-unfolded objects): then every proof route fails `.implicit` and removal is only a relocation; a
+    term-mode `exact` always gets past the elaborator, so "it builds" proves nothing.
+  - Watch for markers on defs: seamcheck skips `_proof_N` constants, so a flag removed from a def's proof field is
+    invisible to the gate. Measure it by rendering seamcheck's template with the driver anchor
+    `if SeamCheck.internalName env n then continue` replaced by a name-prefix filter (~2 min per module).
+  - Next time, iterate on flag-removal variants with `lake env lean <copy>.lean` in parallel (5 s each for this
+    1000-line module) and re-measure only the touched rows with `scripts/seamprobe.py` (~75 s) instead of the
+    full seamcheck (7.5 min here, dominated by two hidden-upstream rows of 180 s and 120 s).
+  harvested: port-slab-17-finalize

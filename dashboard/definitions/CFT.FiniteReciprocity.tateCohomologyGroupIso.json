@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.FiniteReciprocity.tateCohomologyGroupIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `tateCohomologyGroupIso_hom : (tateCohomologyGroupIso e φ n).hom = (tateCohomologyIsoOfCompatiblePair e φ.symm n).inv := rfl` in the defining module (CFT/FiniteReciprocity/NaturalityGroupIso.lean); the consumer `rho_naturality_groupIso` (step `h2`) now `rw`s with it instead of `simp only [tateCohomologyGroupIso, Iso.symm_hom]` (a delta-unfold that left the goal changed only up to defeq, so the following `rw [Iso.inv_comp_eq]` motive needed the definition to unfold)",
+   "outcome": "WORKS: `rho_naturality_groupIso` passes the strict check; no consumer needs the definition unfolded any more",
+   "evidence": "before: .lake/seams.json listed CFT.FiniteReciprocity.tateCohomologyGroupIso in `needs` of CFT.FiniteReciprocity.rho_naturality_groupIso (hidden); after: `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.FiniteReciprocity.NaturalityGroupIsoReciprocity` → checked 3, fail 0"
+  }
+ ],
+ "reason": "An iso relabel (`.symm` of a compatible-pair iso); the `_hom` rfl-API lemma is the intended unfolding point and repoints the only failing consumer.",
+ "task": "port-finitereciprocity-l53-1",
+ "date": "2026-10-06"
+}

@@ -495,6 +495,23 @@ private theorem qm_self {B : Type*} [AddCommGroup B] {X : AddSubgroup B}
   induction x using QuotientAddGroup.induction_on with
   | _ a => simp [qm]
 
+/-- `qm_qm` restated at the `Submodule`-quotient spelling of its argument: an element of
+`B ⧸ N` for `N : Submodule ℤ B` (e.g. an `AdicCompletion` component) fed to a `qm` out of
+`B ⧸ N.toAddSubgroup`. Mathlib defines the two quotients to agree, but not reducibly, so
+`rw [qm_qm]` cannot instantiate its `B ⧸ X`-typed argument with such an element. -/
+private theorem qm_qm_submodule {B : Type*} [AddCommGroup B] {N : Submodule ℤ B}
+    {Y Z : AddSubgroup B} (h₁ : N.toAddSubgroup ≤ Y) (h₂ : Y ≤ Z) (x : B ⧸ N) :
+    qm h₂ (qm h₁ x) = qm (h₁.trans h₂) x := by
+  induction x using Submodule.Quotient.induction_on with
+  | _ a => rfl
+
+/-- `qm_self` restated at the `Submodule`-quotient spelling of its argument (see
+`qm_qm_submodule`). -/
+private theorem qm_self_submodule {B : Type*} [AddCommGroup B] {N : Submodule ℤ B}
+    (h : N.toAddSubgroup ≤ N.toAddSubgroup) (x : B ⧸ N) : qm h x = x := by
+  induction x using Submodule.Quotient.induction_on with
+  | _ a => rfl
+
 open scoped Pointwise in
 /-- **The `(p)`-adic completion of `B` is the file's concrete inverse limit.** For
 any abelian group `B` and prime `p`, Mathlib's `AdicCompletion (span {p}) B` (the
@@ -575,10 +592,10 @@ noncomputable def adicCompletionEquivInvLim {B : Type*} [AddCommGroup B]
       (x.2 hlk).symm
     have em : x.val m = AdicCompletion.transitionMap (Ideal.span {(p : ℤ)}) B hmk (x.val k) :=
       (x.2 hmk).symm
-    -- `erw` (TechDebt §10): `rw [qm_qm]` fails here — the `AdicCompletion` element `x` sits at
-    -- the `{ f // ∀ hmn, transitionMap _ (f n) = f m }` spelling of its own type, so the
-    -- `qm ?h₂ (qm ?h₁ ?x)` pattern is not found syntactically (checked: rewrite failed).
-    rw [el, em, sq hlk, sq hmk]; erw [qm_qm, qm_qm]
+    -- The component `x.val k` lives in the `Submodule` quotient `B ⧸ P k`, not in
+    -- `B ⧸ (P k).toAddSubgroup`, so fuse with the restated `qm_qm_submodule` (`rw [qm_qm]`
+    -- cannot instantiate its argument: "Did not find an occurrence of the pattern").
+    rw [el, em, sq hlk, sq hmk, qm_qm_submodule, qm_qm_submodule, qm_qm_submodule]
   · -- backward image lies in `AdicCompletion`.
     intro a b hab
     rw [sq' hab, (mem_invLim_iff Q _).1 y.2 b a (hQle hab)]
@@ -586,8 +603,8 @@ noncomputable def adicCompletionEquivInvLim {B : Type*} [AddCommGroup B]
     intro x
     apply Subtype.ext; funext n
     simp only
-    -- `erw` for the same reason as above (`rw [qm_qm, qm_self]`: pattern not found).
-    erw [qm_qm, qm_self]
+    -- `Submodule`-quotient spelling of `x.val n`, as above.
+    rw [qm_qm_submodule, qm_self_submodule]
   · -- right inverse.
     intro y
     apply Subtype.ext; funext n
@@ -1133,6 +1150,31 @@ private theorem shrink_congr_rTensor {X Y : Type*} [AddCommGroup X] [AddCommGrou
       LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply]
   | add u v hu hv => simp only [map_add, hu, hv]
 
+/-- `tensorPadic_equiv_invLim_padic_naturality` restated at the `Shrink` spelling in which
+`tensorPadic_equiv_invLim_padic'_coe` presents it: the modules `Shrink.{0} X`, `Shrink.{0} Y`
+carry Mathlib's transported `Shrink.instAddCommMonoid`/`Shrink.instModule` (in
+`eY⁻¹ ∘ φ ∘ eX`, in the tensor products and in the `Module.Finite` instances), whereas the
+`Type 0` lemma is stated at `AddCommGroup.toIntModule`. The two `ℤ`-module structures agree,
+but not reducibly, so `rw` cannot match the `Type 0` pattern in that goal. -/
+private theorem tensorPadic_equiv_invLim_padic_naturality_shrink {X Y : Type*}
+    [AddCommGroup X] [AddCommGroup Y] [Module.Finite ℤ X] [Module.Finite ℤ Y]
+    [Small.{0} X] [Small.{0} Y] (φ : X →ₗ[ℤ] Y) (x : X ⊗[ℤ] ℤ_[p]) (n : ℕ) :
+    haveI : Module.Finite ℤ (Shrink.{0} X) := Module.Finite.shrink
+    haveI : Module.Finite ℤ (Shrink.{0} Y) := Module.Finite.shrink
+    ((tensorPadic_equiv_invLim_padic p (B := Shrink.{0} Y) (LinearMap.rTensor ℤ_[p]
+        ((Shrink.linearEquiv ℤ Y).symm.toLinearMap ∘ₗ φ ∘ₗ (Shrink.linearEquiv ℤ X).toLinearMap)
+        (TensorProduct.congr (Shrink.linearEquiv ℤ X).symm (LinearEquiv.refl ℤ ℤ_[p]) x))).1 n)
+      = QuotientAddGroup.map (padicRange p (Shrink.{0} X) n) (padicRange p (Shrink.{0} Y) n)
+          ((Shrink.linearEquiv ℤ Y).symm.toLinearMap ∘ₗ φ ∘ₗ
+            (Shrink.linearEquiv ℤ X).toLinearMap).toAddMonoidHom
+          (padicRange_le_comap p _ n)
+          ((tensorPadic_equiv_invLim_padic p (B := Shrink.{0} X)
+            (TensorProduct.congr (Shrink.linearEquiv ℤ X).symm
+              (LinearEquiv.refl ℤ ℤ_[p]) x)).1 n) := by
+  have : Module.Finite ℤ (Shrink.{0} X) := Module.Finite.shrink
+  have : Module.Finite ℤ (Shrink.{0} Y) := Module.Finite.shrink
+  exact tensorPadic_equiv_invLim_padic_naturality p _ _ n
+
 /-- **Base-change naturality of `tensorPadic_equiv_invLim_padic'`** (componentwise,
 universe-general). For a `ℤ`-linear map `φ : X →ₗ[ℤ] Y` between finitely generated
 abelian groups, the universe-general `p`-adic bridge intertwines `φ ⊗ id_{ℤ_p}` with
@@ -1147,8 +1189,8 @@ the reusable core consumed by the factor-3 square (and its packaged form). -/
 -- `ψ` by hand; (2) the reusable core is already extracted upstream of here:
 -- `tensorPadic_equiv_invLim_padic_naturality` (the `Type 0` naturality) and `shrink_congr_rTensor`
 -- do the mathematics, and this proof is the universe transport plus one coset identity;
--- (3) the strategy is the standard shrink-transport, not circular — the remaining `erw` is
--- documented inline (`rw` re-tested there and fails).
+-- (3) the strategy is the standard shrink-transport, not circular; the `Shrink.instModule`
+-- spelling is handled by `tensorPadic_equiv_invLim_padic_naturality_shrink`.
 theorem tensorPadic_equiv_invLim_padic'_naturality_coe {X Y : Type*}
     [AddCommGroup X] [AddCommGroup Y] [Module.Finite ℤ X] [Module.Finite ℤ Y]
     (φ : X →ₗ[ℤ] Y) (x : X ⊗[ℤ] ℤ_[p]) (n : ℕ) :
@@ -1164,12 +1206,11 @@ theorem tensorPadic_equiv_invLim_padic'_naturality_coe {X Y : Type*}
   -- `Shrink.instModule` ones carried by `Shrink.linearEquiv`, not `AddCommGroup.toIntModule`.
   set ψ :=
     (Shrink.linearEquiv ℤ Y).symm.toLinearMap ∘ₗ φ ∘ₗ (Shrink.linearEquiv ℤ X).toLinearMap with hψ
+  -- The naturality composite sits at the `Shrink.instModule` spelling (`rw` with the `Type 0`
+  -- `tensorPadic_equiv_invLim_padic_naturality` fails: "Did not find an occurrence of the
+  -- pattern"), so rewrite with its restatement at that spelling, before folding `ψ`.
   rw [tensorPadic_equiv_invLim_padic'_coe, tensorPadic_equiv_invLim_padic'_coe,
-    shrink_congr_rTensor, ← hψ]
-  -- `erw` (TechDebt §10): `rw` does not find the naturality pattern — in the goal the
-  -- naturality composite appears under the `QuotientAddGroup.congr … (Shrink.linearEquiv …)`
-  -- transport, at a defeq-but-different spelling of the `rTensor` argument (checked).
-  erw [tensorPadic_equiv_invLim_padic_naturality]
+    shrink_congr_rTensor, tensorPadic_equiv_invLim_padic_naturality_shrink, ← hψ]
   -- Remaining: a per-component coset identity relating the two `QuotientAddGroup`
   -- transports through `ψ = eY⁻¹ ∘ φ ∘ eX`.
   generalize (tensorPadic_equiv_invLim_padic p (B := Shrink.{0} X)

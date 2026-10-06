@@ -1,0 +1,143 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-tatecorestrictionnaturality-1
+title: 'Debt reduction: TateCorestrictionNaturality — 5 set_option, 0 erw: drop 2 respectTransparency via restrictionONS_toSubgroup
+  junction, then re-measure 3 maxHeartbeats'
+status: complete
+priority: default
+depends_on: []
+summary: 'The module carries exactly 5 load-bearing core set_options (2 backward.isDefEq.respectTransparency=false, 3 maxHeartbeats
+  400000) across the three naturality-branch theorems, and no erw and no change. The 2 respectTransparency flags (on _neg
+  and _negOne_elem) are the same spelling clash: the restrictionONS H U def vs (U:Subgroup G).subgroupOf H, which the Tate/Ĥ₀
+  iso cancellations (hpair/hpairB/_negOne_elem descent) currently bridge only under relaxed transparency — the honest lever
+  is the existing @[simp] rfl junction restrictionONS_toSubgroup (restrictionONS is @[implicit_reducible], verdict tagged),
+  already used in the i=0 and i=-1 branches, applied before the cancellation so the isos cancel at standard transparency.
+  Two of the three maxHeartbeats are coupled to those flags (re-measure after the transparency fix; drop if under 200000,
+  else keep with a measured perf/construction annotation); the _zero maxHeartbeats has no flag and most likely stays with
+  a measured annotation. Honest exit: every removed flag gone with the proof honest at default transparency, every surviving
+  flag annotated with a verdict-backed cause, hidden ours 0, change not risen, sigdiff rule 5 OK.'
+description: |
+  # Debt reduction — `CFT/ProfiniteCohomology/TateCorestrictionNaturality.lean`
+
+  **Module:** `CFT.ProfiniteCohomology.TateCorestrictionNaturality` (977 lines, landed on `port/cft`).
+  **Task id:** `port-debt-profinitecohomology-tatecorestrictionnaturality-1`.
+
+  **Counts before (core scoped flags only; `linter.*` NOT counted) — verified by reading the module from `port/cft`:**
+  - `set_option` (core) = **5** — 2× `backward.isDefEq.respectTransparency false` (lines 114, 365), 3× `maxHeartbeats 400000` (lines 115, 366, 750)
+  - `erw` = **0** (no `erw` substring anywhere in the file)
+  - `change` = **0** (soft debt — must not rise)
+  - no `maxRecDepth`, no `respectTransparency.types`, no inline (`… in`-on-same-line) core options
+
+  (There are three `set_option linter.unusedVariables false in` at lines 364, 749, 915. They are NOT core debt and are load-bearing for PORT_STANDARD rule 5 — leave them alone.)
+
+  **Edison's principle (§F40, 2026-10-03):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and *reduction is NOT hide the debt* — a site is reduced only when the line is gone AND the proof is honest at the standard transparency.
+
+  **The no-hiding test (a removal that fails any bullet is HIDING, rejected):**
+  - No `change`/`show`-only bridge swapped in for a flag (the dashboard counts `change` as soft debt; its count must stay **0** here).
+  - No `erw`↔flag swaps, and no marker moved onto a definition (`restrictionONS` is already `@[implicit_reducible]`; def-level markers are §P3 debt).
+  - No `simp`/`unfold` of our own `def` that seamcheck then reports as a hidden `ours` seam — use the *named* rfl API lemma (`restrictionONS_toSubgroup`, `*_coe`) instead.
+  - No file-level option, no `sorry`, no statement/hypothesis change (`port_gate_check.py sigdiff` on the module must print `rule 5 OK`).
+  - Every site that STAYS ends with a recorded reason the ledger can hold: an `upstream` annotation naming the Mathlib declaration, or a `construction`/`perf` annotation whose named definitions carry `dashboard/definitions/` verdicts. A cross-file edit to pay down this module VIOLATES §F40's disjoint-file rule — if a site's only honest fix is cross-file, leave it annotated and say so.
+
+  **VERDICT GUARD (read before writing any annotation).** Only these definitions, cited by this module's seams, currently carry `dashboard/definitions/` verdicts and may back a `construction` annotation's `needs`:
+  `restrictionONS` (tagged), `corLayerCoeffIso` (api-lemma), `compatibleNormKerMap` (api-lemma), `corNormKerMap` (tagged), `deflation` (api-lemma), `fixedRepCompatIso` (api-lemma), `modifiedHomologyZeroIsoTateNegOne` (tagged), `CFT.Foundations.infTransCoeffIso` (tagged).
+  **`tateNegIsoHomology` has NO verdict file (none under any namespace), and `fixedRep_invariants_congr` has NO verdict file (it is a private in-module lemma, not a seam-bearing def).** Do NOT list either in a `construction` annotation's `needs` — an annotation that cites an unbacked definition fails the exit criteria. For a surviving `maxHeartbeats` marker prefer a `perf` cause (`needs: []`, with the measured floor in `note`); use `construction` only when the floor is genuinely a seam and you can cite the verdict-backed defs above (or you first write a proper verdict for a def you newly tag).
+
+  ## Inventory (verified against `port/cft`)
+
+  | # | Line | Declaration | Kind | Why the proof needs it | Honest approach | Hiding risk |
+  |---|------|-------------|------|------------------------|-----------------|-------------|
+  | 1 | 365 | `tateLayerCor_naturality_atoms_neg` | respectTransparency=false | i≤-2 `hpair` (line 420) and i=-1 `hpairB` (line 440) cancel `tateNegIsoHomology`/`modifiedHomologyZeroIsoTateNegOne` `.inv ≫ .hom` (resp. `.hom ≫ .inv`) pairs whose objects are `… .quotientToInvariants (restrictionONS H U : Subgroup H)` vs `Rep.quotientToInvariants … ((U:Subgroup G).subgroupOf H)`; the pair's proof `fun f => Iso.inv_hom_id_assoc _ f` only type-checks if the two isos are defeq, which needs `restrictionONS` unfolded past the transparency used through `quotientToInvariants`/`tateNegIsoHomology`. | Restate `hpair`/`hpairB` with both carriers in ONE spelling and normalize the goal to match, using the named `@[simp]` rfl lemma `restrictionONS_toSubgroup` (`simp only [restrictionONS_toSubgroup]`, or `← …` as the i=0 branch does at line 816) BEFORE the cancellation, so `Iso.inv_hom_id_assoc` closes at standard transparency. The junction already fires in this file at line 460 (forward) and 816 (backward). | No `change`/`show`; no `unfold restrictionONS`/`simp [restrictionONS]` (hidden ours); use the named `@[simp]` rfl lemma only. |
+  | 2 | 114 | `tateLayerCor_naturality_atoms_negOne_elem` | respectTransparency=false | Extracted i=-1 finisher. **`restrictionONS` does NOT occur in this declaration (grep count = 0 over lines 124-272).** The flag is consumed in the `congr 1` / two `Subtype.ext` / `conv_lhs`·`conv_rhs` coe-lemma descent where the two `modifiedHomologyZero … quotientToInvariants …` carriers — differing by the `corLayerEquiv`/`subgroupOf`/`.comap` presentation carried by the `hmhz` hypothesis and the `eqToHom hmhz` transport — must unify. | **Do NOT expect `restrictionONS_toSubgroup` to help here — it is a no-op (no `restrictionONS` to rewrite).** The honest spelling tools are already all in use: `mHZ_eqToHom_mk_sub` yields `w'`/`hmk`/`hcoe`; the `_coe` rfl lemmas (`corNormKerMap_coe`, `compatibleNormKerMap_coe`, `corLayerCoeffIso_hom_hom_coe` [local, line 49], `infTransCoeffIso_hom_hom_apply_coe`, `fixedRepCompatIso_hom_apply_coe`) do the underlying-vector descent honestly. The only thing the flag buys is the carrier unification across the `hmhz` eqToHom. Try: strengthen the `hcoe`/`eqToHom_hom_apply_self` step so the carrier match is syntactic at standard transparency. **Realistic outcome: this flag STAYS**, with the existing `construction` annotation (needs `compatibleNormKerMap`, `corLayerCoeffIso` — both verdict-backed) refreshed, UNLESS an in-file rfl API lemma can state that carrier transport at the goal's spelling. If the only honest statement of it is cross-file, leave annotated (§F40 disjoint-file). | No `change`/`show`; no `unfold`/`simp` of our defs (`compatibleNormKerMap`, `corLayerCoeffIso`) — hidden ours; keep the local `corLayerCoeffIso_hom_hom_coe`, don't inline it; statement byte-fixed (it feeds `_neg` at line 474). |
+  | 3 | 366 | `tateLayerCor_naturality_atoms_neg` | maxHeartbeats 400000 | Floor driven by the site-1 relaxed-transparency `isDefEq` whnf (header: the two degree branches were split because one 400000 budget overran). | Coupled to site 1: after the transparency fix, **re-measure** (`#count_heartbeats in` / `lake env lean` bisection on a scratch copy). Drop if ≤200000; else keep at the lowest passing bound with a measured `perf` annotation (`needs: []`, floor in `note`). Only use `construction` if the floor is a seam AND you cite verdict-backed defs (see VERDICT GUARD) — do NOT cite `tateNegIsoHomology` (no verdict). | Do not guess a lower number; a surviving marker MUST be annotated with a measured floor. |
+  | 4 | 115 | `tateLayerCor_naturality_atoms_negOne_elem` | maxHeartbeats 400000 | Extracted so the eqToHom/normEndo descent runs in its own budget; the in-branch version "times out at isDefEq". Cost is the site-2 relaxed-transparency isDefEq over a ~140-line goal. | Coupled to site 2: re-measure after any site-2 change. Drop if ≤200000; else keep with a measured `perf` annotation. The ~140-line statement alone may hold a statement-level floor above default even with the flag gone (cf. the TateCorestrictionLimit `perf` row, measured 376816) — if so, `perf` with the measured statement cost is the right resting place. | Measure, don't guess; no statement shrink (rule 5). |
+  | 5 | 750 | `tateLayerCor_naturality_atoms_zero` | maxHeartbeats 400000 | i=0 branch (~140 lines), **no transparency flag**; genuinely heavy, already hardened with `conv`/`Eq.trans` (not top-level `rw`/`simp`) to avoid rw-motive blowup, with 3 prior extractions (`corInvariants_corLayer_cosetSum`, `corInvariants_doubleLayer_cosetSum`, `tateZeroπ_eqToHom_fixedRep_push`). | Re-measure the floor first. Try lifting the terminal invariants-level coset identity closer (`refine ModuleCat.hom_ext …` at line 860 through the closing `conv_rhs` chain) into a named private lemma at the underlying-vector spelling for its own budget. If still >200000 after honest extraction, keep with a measured `perf` annotation. Use `construction` only with verdict-backed `needs` — do NOT cite `fixedRep_invariants_congr` (no verdict). | Most likely STAYS; no file-level option, no `change`; any extracted helper must keep the public statement byte-identical (rule 5). An extraction that only relocates cost without lowering the main floor is not a reduction — then annotate and stop. |
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group A — the `restrictionONS`↔`subgroupOf` seam (the 2 respectTransparency flags, sites 1 & 2).** The §F40-preferred category exists only for site 1 (`_neg`): an `@[simp]` rfl junction (`restrictionONS_toSubgroup`, `HSideColimit.lean:90`, proof `rfl`) over an `@[implicit_reducible]` def (`restrictionONS`, `HSideColimit.lean:81`, verdict `tagged`). Normalize the spelling in `hpair` (line 420) and `hpairB` (line 440) before the iso cancellations so they close at standard transparency; do `_neg` first. **Site 2 (`_negOne_elem`) is NOT in this category — it contains no `restrictionONS`, so `restrictionONS_toSubgroup` is a no-op there**; its seam is the `corLayerEquiv`/`comap` carrier transport via the `hmhz` eqToHom, and its honest spelling tools (`mHZ_eqToHom_mk_sub` + `_coe` rfl lemmas) are already all in use. Expect site 2 to end as a refreshed `construction` annotation unless an in-file rfl API lemma states the carrier transport at the goal's spelling. Expected: −1 (site 365) to −2 respectTransparency, with the other flag's annotation re-validated.
+
+  **Group B — the coupled maxHeartbeats (sites 3, 4 → on `_neg`, `_negOne_elem`).** Do after Group A; the budgets are driven by the same relaxed-transparency `isDefEq`. Re-measure each; drop if ≤200000, else keep at the smallest passing bound with a measured `perf` annotation (model: `TateCorestrictionLimit::maxHeartbeats=400000::shapiroHomologyIsoNeg_deflationHomology_square`). Do NOT guess a bound; do NOT cite `tateNegIsoHomology` in a `construction` `needs` (no verdict).
+
+  **Group C — the standalone `_zero` maxHeartbeats (site 5).** Lowest yield; most likely stays. No seam — a genuinely heavy ~140-line degree-0 cascade already hardened against rw-motive blowup. One more §13 extraction attempt (the terminal invariants-level identity closer, lines ~860–911), then re-measure, then annotate with a measured `perf` cause if it stays. Do not cite `fixedRep_invariants_congr` in a `construction` `needs` (no verdict). Stay within PORT_STANDARD §3's per-definition budget (≤25 tool calls/definition).
+
+  ## Procedure
+
+  1. **Read first:** TechDebt.md Part I §8 (Defeq & transparency, from ~line 934), §10 (erw; its *order of preference* governs §F40 fixes), §13 (proof golf); and Part III §F40 (the policy, `### F40.` at ~line 5862), §F42/§F43 (gate/`hidden ours` nuances). Read the two existing annotations for this module in `dashboard/annotations.json`:
+     - `CFT.ProfiniteCohomology.TateCorestrictionNaturality::backward.isDefEq.respectTransparency=false::tateLayerCor_naturality_atoms_neg` (`cause: construction`, `needs: [corLayerCoeffIso, deflation]`),
+     - `…::backward.isDefEq.respectTransparency=false::tateLayerCor_naturality_atoms_negOne_elem` (`cause: construction`, `needs: [compatibleNormKerMap, corLayerCoeffIso]`).
+     Their cited verdicts: `corLayerCoeffIso` (api-lemma), `compatibleNormKerMap` (api-lemma), `deflation` (api-lemma); also relevant and verdict-backed: `corNormKerMap` (tagged), `fixedRepCompatIso` (api-lemma), `restrictionONS` (tagged), `modifiedHomologyZeroIsoTateNegOne` (tagged), `CFT.Foundations.infTransCoeffIso` (tagged). There is NO annotation for any of the 3 `maxHeartbeats` markers today — closing that gap (drop, or add a measured annotation) is part of this task.
+  2. **Work group by group** (A → B → C). Stay within PORT_STANDARD §3's per-definition budget (≤25 tool calls per definition); this is proof/definition work, not a sweep — every remaining flag is load-bearing (§C6/§C19 already removed the rest).
+  3. **After each group:** `lake build CFT.ProfiniteCohomology.TateCorestrictionNaturality`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.TateCorestrictionNaturality` and read both the `hidden`/`declared` lines AND (§F43) every undeclared row with a non-empty `needs_ours` directly from `.lake/seams.json`. If your module has ours-bearing FAIL rows, also run the orchestrator-style gate `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (§F42) and decide any superset row by `min`/local-irreducible compile.
+  4. **Verdicts:** write one `dashboard/definitions/<Def>.json` verdict file per definition you NEWLY tag (`@[implicit_reducible]`) or for which you add a NEW API lemma, with `task: port-debt-profinitecohomology-tatecorestrictionnaturality-1`. For definitions you only *cite* in an annotation and that already have verdicts (`restrictionONS`, `corLayerCoeffIso`, `compatibleNormKerMap`, `corNormKerMap`, `deflation`, `fixedRepCompatIso`, `modifiedHomologyZeroIsoTateNegOne`, `CFT.Foundations.infTransCoeffIso`), reference the existing files — do not duplicate. **Do NOT cite `tateNegIsoHomology` or `fixedRep_invariants_congr` as `needs`: neither has a verdict file.**
+  5. **Annotations:** every surviving flag gets/keeps an annotation keyed `<Module>::<opt>=<val>::<decl>` with `cause` (`construction` with verdict-backed `needs`, or — preferred for `maxHeartbeats` — `perf` with a measured heartbeat floor and `needs: []`), a `note` recording what you measured, and the task id. Refresh the two existing `construction` annotations if their fix was attempted and bounced. Re-confirm every `needs` entry has a `dashboard/definitions/` verdict before you commit (the VERDICT GUARD).
+  6. **`sweep_erw.py` is N/A here** (0 erw sites). Do not invent erw work.
+  7. **Debt rides the PR** (§debt-rides-slab-prs): if this lands via a slab PR, add the debt-reductions section and move the dashboard + TechDebt.md counts with the change. `dashboard/tools/debt_pr_section.py` is NOT present on `port/cft` (it lives on the unmerged debt side-branch per memory) — if it is available in your tree use it, otherwise write the debt-reductions section into the PR body by hand.
+
+  ## Exit criteria
+
+  - Module green: `lake build CFT.ProfiniteCohomology.TateCorestrictionNaturality` succeeds.
+  - **GATE PASS** (`scripts/port-gate.sh`, and the `--cache none` orchestrator run if ours-bearing FAILs exist).
+  - **hidden `ours` = 0** (baseline-relative, §F43 — list the module's undeclared `needs_ours` rows before and after; `restrictionONS`/`corLayerCoeffIso`/`compatibleNormKerMap` must NOT appear in any new hidden row).
+  - `set_option` (core) count **strictly lower** than 5, OR every remaining site annotated with a verdict-backed cause the ledger can hold (and every `needs` entry re-confirmed to have a verdict file — not `tateNegIsoHomology`, not `fixedRep_invariants_congr`).
+  - `change` count **not higher** (stays 0); `erw` stays 0.
+  - `python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/TateCorestrictionNaturality.lean` prints **rule 5 OK**.
+  - **Notes** record: before/after `set_option`/`erw`/`change` counts; seamcheck hidden/declared before and after; measured heartbeat floors for every `maxHeartbeats` decision; and a per-site outcome table (site → removed / annotated-construction / annotated-perf, with the measured number or cited verdicts).
+  - A **Lessons:** block of 1–5 bullets (e.g. whether the `restrictionONS_toSubgroup` normalization transfers from the i=0/i=-1 branches to the hpair/hpairB cancellations; whether the `_negOne_elem` carrier seam admits an in-file rfl API lemma or is cross-file-only; whether the heartbeat floors are seam-driven or statement-level).
+
+  ## If a session runs out
+
+  Commit the green work (module builds, gate passes on what's done), leave the task status open, and write notes with: exact before/after counts, which group you were in and the next concrete step, every heartbeat measurement taken, and any site you concluded is cross-file-only (so the next session does not re-derive it). Do not leave the module red or with a lowered-but-unmeasured budget.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/TateCorestrictionNaturality.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 5, "erw": 0, "change": 0, "heartbeats_or_recdepth": 3, "respectTransparency": 2}.
+
+  Session 1 (worker): DONE.
+  Counts: set_option (core) 5 -> 3 (respectTransparency 2 -> 0; maxHeartbeats 3 -> 3, one lowered 400000 -> 300000);
+  erw 0 -> 0; change 0 -> 0. No proof term changed: both respectTransparency flags were simply no longer
+  load-bearing at rc3 (deleting the lines, nothing else, builds). Comments that described the relaxed defeq updated.
+  Heartbeats (`#count_heartbeats in` on a scratch copy under .lake/ with `import Mathlib.Util.CountHeartbeats`):
+    _negOne_elem 309162 flag-free (310973 with the old flag) -> keeps 400000;
+    _neg         325904 flag-free (349145 with the old flag) -> keeps 400000;
+    _zero        249115 -> lowered to 300000. Bisection by sorry-cuts: 185163 up to the invariants residual,
+                 terminal closer ~64k; extraction would leave main >=185k + residual-unification cost (<10% headroom),
+                 judged not a reduction (task rule) -> perf annotation.
+  Per-site outcome:
+    1 _neg respectTransparency          -> REMOVED (builds at standard transparency, no proof edit)
+    2 _negOne_elem respectTransparency  -> REMOVED (same)
+    3 _neg maxHeartbeats 400000         -> annotated construction (key ...::maxHeartbeats=400000::tateLayerCor_naturality_atoms_neg;
+                                           needs corLayerCoeffIso, deflation — api-lemma verdicts), floor 325904 in note
+    4 _negOne_elem maxHeartbeats 400000 -> annotated construction (key ...::maxHeartbeats=400000::tateLayerCor_naturality_atoms_negOne_elem;
+                                           needs compatibleNormKerMap, corLayerCoeffIso — api-lemma verdicts), floor 309162 in note
+    5 _zero maxHeartbeats 300000        -> annotated perf (needs []), floor 249115 in note
+  The two old respectTransparency annotation keys were re-keyed to the maxHeartbeats markers (the gate matches by decl).
+  Seamcheck after: checked 21, FAIL 8, declared 2 (_neg, _negOne_elem — still declared via the maxHeartbeats core
+  marker; FAIL at .implicit with unminimised needs_ours supersets because the default re-check hits its heartbeat
+  budget, min_checks 1), hidden 6 all upstream-only (hidden_needs_ours 0), HB-TIMEOUT 1 (_zero).
+
+  Revision (discussion turn 2): the orchestrator's gate run ended with exit -15 (killed) inside rules 2-4, after
+  build/rule 1/rule 5 had passed. No Lean change was needed: the orchestrator-mode gate re-run here
+  (`env -u TEND_WORKTREE_ID PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh`, i.e. --cache none,
+  --upstream superset-ours, hb-recheck 40M) printed GATE PASS in 3m11s wall (seams: 21 theorems, hidden ours 0,
+  hb-recheck OK 1). The kill was external (wall-clock/load), not a gate verdict.
+
+  Lessons:
+  - Next time a gate report ends in exit -15 with no verdict line, re-run it in orchestrator mode
+    (`env -u TEND_WORKTREE_ID PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh`, logged under .lake/) before touching Lean:
+    a kill is not a failure.
+  - Next time, before reasoning about a respectTransparency flag, delete the line and `lake env lean` the file
+    (~20 s here): both flags in this module were dead at rc3 and the inventory's elaborate fix plan was unnecessary.
+  - Next time, measure heartbeats with `#count_heartbeats in` (note the `#`; it needs `import Mathlib.Util.CountHeartbeats`
+    in a scratch copy, and must precede `omit … in`/`set_option … in`, not follow them).
+  - Next time, locate heartbeat cost by sorry-cut bisection of the proof (several scratch copies compiled in parallel)
+    before attempting an extraction: it tells whether the prefix alone already sits near 200000.
+  - Watch for: a maxHeartbeats line is a core marker for seamcheck, so a row stays `declared` after its transparency
+    flag goes; the gate matches annotations by `::<decl>` suffix, so re-key stale annotations rather than adding twins.
+  harvested: port-slab-17-finalize

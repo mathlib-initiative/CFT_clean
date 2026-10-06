@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l48-3
 title: "Port 6 ClassFormations module(s), import level 48, slab 17: LayerShortExactLC, RelativeNakayamaTatePontryaginFaithful, RelativeTNFaithful, ResidualNakayamaTatePontryagin, SeamCompactTie, TateDeltaZeroConcreteGen"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l07-1, port-classformations-l08-2, port-classformations-l10-1, port-classformations-l12-2, port-classformations-l23-1, port-classformations-l41-3, port-classformations-l44-3, port-classformations-l46-3, port-classformations-l47-3, port-classformations-l47-4, port-profinitecohomology-l08-1, port-tatenakayama-l43-1]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
@@ -60,3 +60,39 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10-06 (worker, worktree_000464): all six modules ported, green, GATE PASS.
+  - Retired names: `fixedRep`/`CFT.ProfiniteCohomology.fixedRep` -> `Rep.quotientToInvariants` (and dropped from the
+    `open CFT.ProfiniteCohomology (...)` lists); `CFT.Foundations.tateCohomologyFunctor` -> `tateCohomologyFunctor`;
+    `(CFT.)Foundations.tateCohomology` -> `tateCohomology` (map rows).
+  - LayerShortExactLC is a reshaped consumer: `(continuousCohomology k ↥(W : Subgroup G) 1).obj X` ->
+    `continuousCohomology 1 X` in two statements (no map row matches that spelling); added to
+    `tasks/sources/reshaped_modules.json`, nothing dropped.
+  - File-level `attribute [local instance] Fintype.ofFinite`: dead in LayerShortExactLC and
+    ResidualNakayamaTatePontryagin (deleted); RelativeTNFaithful needs it only in one proof branch
+    (`letI : Fintype Γ := Fintype.ofFinite Γ`); RelativeNakayamaTatePontryaginFaithful gets
+    `private noncomputable local instance instFintypeOfFiniteRelativeNTPFaithful`.
+  - Seams (TateDeltaZeroConcreteGen): new rfl-api lemmas `tateδ0GenAdd_apply`, `tateδ0Gen_hom_apply` (verdicts
+    `api-lemma` in dashboard/definitions/); `tateLESMapj_comp_tateδ0Gen` now uses `rw` instead of `simp only`.
+    Declared + annotated: `tateZeroFromInvariantsGen_map_smul` (needs `invariantsOfInvariantsEquiv`, cited verdict),
+    `layerInfl_naturalityGen` (needs `tateProfinite`, cited verdict), plus upstream annotations for
+    `exists_refine_layerInfl_eq_of_coeff_layerInfl_eq_zeroGen` and `tateProfiniteMap_zero_tateZeroFromInvariantsGen`.
+    The `respectTransparency.types` flag on `exists_eq_layerInflGen` was dead (removed).
+  - Long proofs: extracted `module_finite_ihom_splitAugIdeal` (RelativeTNFaithful; remaining 114-line proof justified
+    in its comment), `eq_zero_of_eqToHom_apply_eq_zeroGen` (TDZCG); ResidualNakayamaTatePontryagin's 30-line
+    f.g./free block replaced by the landed `finite_quotientToInvariants`/`free_quotientToInvariants` (new import
+    `CFT.ClassFormations.FiniteLayerHomTN`); SeamCompactTie's 20-line `hpre` is one `rw`.
+  - Unused port-source binders kept and used via `have _ := h` (`hfaithful`, `hN`, `hi`, `hAdisc`, `hSE`); two
+    `set_option linter.unusedDecidableInType false in` (RelativeTNFaithful, port-source binds `[DecidableEq Γ]`;
+    TechDebt.md §12) — listed for Edison.
+  Lessons:
+  - Next time a proof times out under seamcheck (uncaptured, huge `needs_ours`), copy it into a throwaway
+    `CFT/<Part>/Scratch*.lean` with 3–4 variants and seamcheck that module (~70 s): here the culprit was a
+    `simp only [ModuleCat.hom_comp, ModuleCat.hom_zero, LinearMap.comp_apply, LinearMap.zero_apply]` whose proof
+    term needed four `CFT` defs unfolded; the same lemmas under `rw` gave `needs = [Function.Surjective]`.
+  - Next time a port-source proof re-derives "invariants of a f.g. free `Rep ℤ` are f.g./free", use
+    `finite_quotientToInvariants`/`free_quotientToInvariants` (FiniteLayerHomTN) instead of the 30-line
+    Noetherian/torsion-free block (a third copy lives as a private lemma in HomStationaryLeg).
+  - Next time you insert a regex rename for a retired name, anchor it on both sides: `CFT.Foundations.tateCohomologyFunctor`
+    without `(?![\w'])` also rewrote `CFT.Foundations.tateCohomologyFunctor_map_comp_isoGroupCohomology` (Unknown identifier).
+  harvested: port-slab-17-finalize

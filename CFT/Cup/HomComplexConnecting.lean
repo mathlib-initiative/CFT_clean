@@ -404,15 +404,14 @@ private lemma iCycles_comp_eqToHom_apply {K : CochainComplex (ModuleCat k) ℤ} 
       = (eqToHom (congrArg (fun n => K.X n) h)).hom ((K.iCycles a).hom z) := by
   subst h; simp
 
+set_option backward.isDefEq.respectTransparency.types false in
 /-- The degree-reindexing `eqToHom` on the `Hom`-cochain object, applied to a cochain
 `u : X_a ⟶ M`, is precomposition of `u` by the resolution's degree-`eqToHom`. -/
 private lemma homCochainComplex_X_eqToHom_apply {M : Rep k G} {a b : ℤ} (h : a = b)
     (u : (homCochainComplex M).X a) :
     (eqToHom (congrArg (fun n => (homCochainComplex M).X n) h)).hom u
       = eqToHom (congrArg (fun n => (completeStandardComplex k G).X n) h.symm) ≫ u := by
-  subst h
-  simp only [eqToHom_refl, ModuleCat.hom_id, LinearMap.id_apply]
-  exact (Category.id_comp u).symm
+  subst h; simp
 
 /-- Degreewise differential of `homCochainComplex A` is precomposition with the
 resolution differential: `∂ f = (X).d m n ≫ f`. -/
@@ -617,6 +616,7 @@ private lemma homologyπ_cyclesMk_zsmul {M : Rep k G} (c : ℤ) (i j : ℤ)
     rw [map_zsmul, iCycles_cyclesMk, iCycles_cyclesMk]
   rw [hcyc, map_zsmul]
 
+set_option backward.isDefEq.respectTransparency.types false in
 /-- Homology-level degree reindexing: for `h : i = j`, transporting a `cyclesMk`
 class along the homology `eqToHom` equals the `cyclesMk` class of the cochain
 reindexed by `eqToHom`. -/
@@ -635,7 +635,7 @@ private lemma homologyπ_cyclesMk_reindex {M : Rep k G} {i j : ℤ} (h : i = j)
           ((homCochainComplex M).cyclesMk V j1 hj1 hV) := by
   subst h
   obtain rfl : i1 = j1 := by rw [← hi1, ← hj1]
-  have hWV' : W = V := by rw [hWV, eqToHom_refl]; exact Category.id_comp V
+  have hWV' : W = V := by rw [hWV]; simp
   subst hWV'
   simp
 

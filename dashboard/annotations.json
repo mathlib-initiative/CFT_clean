@@ -5133,18 +5133,6 @@
   "task": "port-cup-l09-1",
   "date": "2026-09-30"
  },
- "CFT.Cup.HomComplexConnecting::upstream::homCochainComplex_X_eqToHom_apply": {
-  "cause": "upstream",
-  "needs": [
-   "ChainComplex.linearYonedaObj",
-   "CategoryTheory.linearYoneda",
-   "HomologicalComplex.unop",
-   "CategoryTheory.eqToHom"
-  ],
-  "note": "RELOCATED, not reduced (port-debt-cup-homcomplexconnecting-1): the `set_option backward.isDefEq.respectTransparency.types false in` above this private `_apply` lemma was removed — the statement elaborates without it; only the closing `simp` needed it, now `subst h; simp only [eqToHom_refl, ModuleCat.hom_id, LinearMap.id_apply]; exact (Category.id_comp u).symm`. The row still fails the `.implicit` re-check, and intrinsically so: the statement itself writes `eqToHom … ≫ u` with `u : ↑((homCochainComplex M).X a)`, which is `X.X a ⟶ M` only after unfolding Mathlib's `ChainComplex.linearYonedaObj` (a `@[simps! X d]` plain `def`, itself defined under `respectTransparency.types false`). seamcheck .lake/seams.json: hidden, captured, needs_ours [], needs as listed. Upstream fix only (`linearYonedaObj` carrier).",
-  "task": "port-debt-cup-homcomplexconnecting-1",
-  "date": "2026-10-06"
- },
  "CFT.Cup.HomComplexConnecting::upstream::homComplexFunctor_map_eq": {
   "cause": "upstream",
   "needs": [
@@ -5172,19 +5160,6 @@
    "ComplexShape.up'"
   ],
   "note": "RELOCATED, not reduced (port-debt-cup-homcomplexconnecting-1): the `set_option backward.isDefEq.respectTransparency.types false in` (and its `-- BUMP: A.1` comment) above this theorem was dead at rc3 — the proof compiles unchanged without it. The row still fails the `.implicit` re-check on Mathlib-only constants: `ModuleCat.mono_iff_injective` applied to `iCycles` (`Function.Injective` of the `forget₂ _ Ab` / `LinearMap.toAddMonoidHom` coercion, NOT-A-PI at `.implicit`) and the `rfl : n + 1 = n + 1` passed for `(ComplexShape.up ℤ).Rel n (n + 1)` (needs `ComplexShape.up`/`up'`), both inside Mathlib's `ShortComplex.ShortExact.δ_apply` / `HomologicalComplex.cyclesMk` API. seamcheck .lake/seams.json: hidden, captured, needs_ours [] (homComplexFunctor is tagged, verdict dashboard/definitions/CFT.Cup.homComplexFunctor.json).",
-  "task": "port-debt-cup-homcomplexconnecting-1",
-  "date": "2026-10-06"
- },
- "CFT.Cup.HomComplexConnecting::upstream::homologyπ_cyclesMk_reindex": {
-  "cause": "upstream",
-  "needs": [
-   "ChainComplex.linearYonedaObj",
-   "CategoryTheory.linearYoneda",
-   "HomologicalComplex.unop",
-   "CategoryTheory.eqToHom",
-   "LinearMap.toAddMonoidHom"
-  ],
-  "note": "RELOCATED, not reduced (port-debt-cup-homcomplexconnecting-1): the `set_option backward.isDefEq.respectTransparency.types false in` above this private lemma was removed; the lemma itself is kept although it has no consumer, because `sigdiff port/cft` counts the removal of a private declaration as a rule-5 statement removal. The statement elaborates without the flag; only the `simp` closing `W = V` needed it, now `rw [hWV, eqToHom_refl]; exact Category.id_comp V`. The row still fails the `.implicit` re-check intrinsically: the hypothesis `hWV : W = eqToHom … ≫ V` types `V : ↑((homCochainComplex M).X j)` as `X.X j ⟶ M`, which needs Mathlib's `ChainComplex.linearYonedaObj` carrier to unfold (same seam as `homCochainComplex_X_eqToHom_apply`). seamcheck .lake/seams.json: hidden, captured, needs_ours [].",
   "task": "port-debt-cup-homcomplexconnecting-1",
   "date": "2026-10-06"
  },
@@ -6177,6 +6152,31 @@
   "note": "Marker on a `def` (the `liftCycles` construction `cyclesCup`), so seamcheck does not measure it; found unannotated by the slab-5 ledger check (Part II §20, def-level blind spot). Load-bearing (port-slab-05-finalize, 2026-10-01: a copy without it, `lake env lean .lake/scratch/irr/CD_nomarker.lean`, fails at line 413 `rw [cochainCup_leibniz, …]`: `Did not find an occurrence of the pattern (completeStandardComplex ?_ ?_).d (?p + ?q + 1) (?p + ?q) ≫ cochainCup …` — the cocycle arguments are typed in the carrier `↑((homCochainComplex A).X p)` of Mathlib's `ChainComplex.linearYonedaObj`, not `X.X p ⟶ A`; `homCochainComplex` is an `abbrev` over the tagged `completeStandardResolution`). Same residual as the annotated sibling `invariantsToHomCochainCyclesH0_i`, hence `upstream`; `needs` are read off the error, not minimised. Separately, the body's `change` to `X.d … ≫ cochainCup …` unfolds our `cochainCupMap`/`cochainCupBilin` at default (with the marker kept and `cochainCupBilin`, `cochainCup`, `completeStandardComplex` made `local irreducible`, the `change` fails: `.lake/scratch/irr/CD_irr.lean`); a `change` is not a declared seam and def bodies are not measured, so it is listed for the reviewer (slab-05 report §6) — the route out is `cochainCupMap_tmul` (verdict api-lemma, dashboard/definitions/CFT.Cup.cochainCupMap.json) in place of the `change`.",
   "task": "port-slab-05-finalize",
   "date": "2026-10-01"
+ },
+ "CFT.Cup.HomComplexConnecting::backward.isDefEq.respectTransparency.types=false::homCochainComplex_X_eqToHom_apply": {
+  "cause": "upstream",
+  "needs": [
+   "ChainComplex.linearYonedaObj",
+   "CategoryTheory.linearYoneda",
+   "HomologicalComplex.unop",
+   "CategoryTheory.eqToHom"
+  ],
+  "note": "KEPT and annotated (port-debt-cup-homcomplexconnecting-1): the `set_option backward.isDefEq.respectTransparency.types false in` above this private `_apply` lemma is load-bearing for the closing `subst h; simp`: the statement types `u : ↑((homCochainComplex M).X a)` and composes it as `eqToHom … ≫ u`, i.e. as `X.X a ⟶ M`, which holds only after unfolding Mathlib's plain `ChainComplex.linearYonedaObj` carrier (`@[simps! X d]` def, itself defined under `respectTransparency.types false`). Without the flag the only closer found was a default-transparency terminal `exact (Category.id_comp u).symm`, which is hiding, not removal (TechDebt §C18; PORT_STANDARD §3 rule 8), so the flag stays. seamcheck .lake/seams.json: captured, needs_ours [], needs as listed. Upstream fix only (`linearYonedaObj` carrier).",
+  "task": "port-debt-cup-homcomplexconnecting-1",
+  "date": "2026-10-06"
+ },
+ "CFT.Cup.HomComplexConnecting::backward.isDefEq.respectTransparency.types=false::homologyπ_cyclesMk_reindex": {
+  "cause": "upstream",
+  "needs": [
+   "ChainComplex.linearYonedaObj",
+   "CategoryTheory.linearYoneda",
+   "HomologicalComplex.unop",
+   "CategoryTheory.eqToHom",
+   "LinearMap.toAddMonoidHom"
+  ],
+  "note": "KEPT and annotated (port-debt-cup-homcomplexconnecting-1): the `set_option backward.isDefEq.respectTransparency.types false in` above this private lemma is load-bearing for the `rw [hWV]; simp` closing `W = V`: `hWV : W = eqToHom … ≫ V` types `V : ↑((homCochainComplex M).X j)` as `X.X j ⟶ M`, which needs Mathlib's plain `ChainComplex.linearYonedaObj` carrier to unfold (same seam as `homCochainComplex_X_eqToHom_apply`). Without the flag the only closer found was a default-transparency terminal `exact Category.id_comp V`, which is hiding (TechDebt §C18), so the flag stays. The lemma has no consumer but is kept: `sigdiff port/cft` counts removal of a private declaration as a rule-5 statement removal. seamcheck .lake/seams.json: captured, needs_ours [], needs as listed.",
+  "task": "port-debt-cup-homcomplexconnecting-1",
+  "date": "2026-10-06"
  },
  "CFT.Cup.HomComplexConnecting::backward.isDefEq.respectTransparency.types=false::linearYonedaCupHomology_delta_left": {
   "cause": "upstream",

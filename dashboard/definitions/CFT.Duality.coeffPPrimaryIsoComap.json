@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.coeffPPrimaryIsoComap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `coeffPPrimaryIsoComap` in CFT/Duality/PPrimaryReductionCapstone.lean",
+   "outcome": "seam removed in eSrc_coeffPPrimaryIsoComap (residual Equiv.trans/AddEquiv.trans, Mathlib)",
+   "evidence": "seamcheck CFT.Duality.PPrimaryReductionCapstone: before needs=[CFT.Duality.coeffPPrimaryIsoComap, Equiv.trans, AddEquiv.trans], after no CFT constant; lake build green"
+  }
+ ],
+ "reason": "A three-fold `AddEquiv.trans` of `restrictComapEquiv eSrc'`, `coeffPPrimaryIsoProf` and `(restrictComapEquiv eSrc).symm`: an iso composite, a transparent wrapper.",
+ "task": "port-duality-l56-2",
+ "date": "2026-10-06"
+}

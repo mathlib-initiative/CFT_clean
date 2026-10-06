@@ -179,6 +179,8 @@ instance (M : Rep ℤ G) (j : ℤ) : DiscreteTopology (TateDisc M j) := ⟨rfl�
 
 /-- The identity identification `TateDisc M j ≃+ ↥(tateProfinite M j)` (same group;
 only the topology is fixed to discrete). -/
+-- PORT (PORT_STANDARD.md rule 2): `@[implicit_reducible]`, an identity relabel (`AddEquiv.refl`).
+@[implicit_reducible]
 noncomputable def equiv (M : Rep ℤ G) (j : ℤ) : TateDisc M j ≃+ ↥(tateProfinite M j) :=
   AddEquiv.refl (TateDisc M j)
 

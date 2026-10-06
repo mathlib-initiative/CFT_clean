@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.aSidePSylowQMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `aSidePSylowQMap` in CFT/Duality/PrimeToPTorsionPPartIsoProf.lean",
+   "outcome": "seam removed in aSidePSylowQMap_injective and aSidePSylowQMap_surjective_neg",
+   "evidence": "seamcheck CFT.Duality.PrimeToPTorsionPPartIsoProf: before 2 rows needing CFT.Duality.aSidePSylowQMap, after hidden_needs_ours=0; lake build green"
+  }
+ ],
+ "reason": "`(f.comp (abelianProfinitePSylow p _).subtype).codRestrict _ _` for `f = (tateProfiniteMap A (A ⧸ T_{p'}) q j).hom.toAddMonoidHom`: the inline body of the already-tagged `pSylowMap f p` (same shape), a transparent wrapper.",
+ "task": "port-duality-l56-2",
+ "date": "2026-10-06"
+}

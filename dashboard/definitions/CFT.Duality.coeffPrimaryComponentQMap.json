@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.coeffPrimaryComponentQMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `coeffPrimaryComponentQMap` in CFT/Duality/HomRepPPartIsoDisc.lean",
+   "outcome": "seam removed in coeffPrimaryComponentQMap_surjective and coeffPrimaryComponentQMap_injective",
+   "evidence": "seamcheck CFT.Duality.HomRepPPartIsoDisc: before 2 rows needing CFT.Duality.coeffPrimaryComponentQMap, after hidden_needs_ours=0; lake build green, 0 warnings"
+  }
+ ],
+ "reason": "`primaryComponentMap (tateProfiniteMap … (qStar p hp A C) i).hom.toAddMonoidHom p`: the already-tagged functor `primaryComponentMap` applied to a known map, a transparent wrapper.",
+ "task": "port-duality-l56-2",
+ "date": "2026-10-06"
+}

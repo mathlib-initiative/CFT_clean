@@ -240,6 +240,11 @@ theorem reciprocityLayer_isFundamental (fm : FormationModule A)
     IsFundamentalClass ((Rep.quotientToInvariants A U.toSubgroup).quotientToInvariants
         (reciprocityDelta U K))
       (tateClassOfCocycle _ (reciprocityCocycleLayer fm U K hUK)) := by
+  -- Length (~50 lines): necessary — transport the generator property of `γ_K` across three
+  -- surjections (`eK`, the layer map, `eB`); each `hgen…` block is the same `map_zmultiples` +
+  -- `map_top_of_surjective` pattern. A generic "a surjective additive map sends a generator of ⊤
+  -- to a generator of ⊤" lemma would shorten it (Mathlib-shaped, not done here). Strategy direct;
+  -- the cocycle step now uses the API lemma `reciprocityCocycleLayer_eq`.
   classical
   let : Fintype (G ⧸ K.toSubgroup) := Fintype.ofFinite _
   set B := (Rep.quotientToInvariants A U.toSubgroup).quotientToInvariants
@@ -316,6 +321,11 @@ theorem reciprocityLayer_tateInf2_eq_inflation (fm : FormationModule A)
       = (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A U.toSubgroup) 2).inv.hom
           ((CFT.ProfiniteCohomology.inflationMap (A := A) (reciprocity_le_toSubgroup U K hUK) 2).hom
             (fundamentalClassLayer fm K.toOpenSubgroup)) := by
+  -- Length (~67 lines): necessary — (1) the transported class, (2) the composite
+  -- `map e φ.inv ≫ inf = inflationMap` on coefficients, (3) unfolding `tateInf2` and cancelling the
+  -- comparison iso. Step (1) duplicates `reciprocityLayer_isFundamental`'s `hc'`: it is one rewrite
+  -- with `reciprocityCocycleLayer_eq` + `H2π_comp_map_apply`, below extraction value. Step (2) is
+  -- the candidate if a second consumer appears. Strategy direct, not circular.
   classical
   let : Fintype (G ⧸ K.toSubgroup) := Fintype.ofFinite _
   set e := reciprocityQuotientEquiv U K hUK with hedef

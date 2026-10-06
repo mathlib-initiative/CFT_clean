@@ -59,6 +59,59 @@ private lemma partialProd_symm_map {H₁ H₂ : Type} [Group H₁] [Group H₂]
   | zero => simp only [Fin.partialProd_zero, map_one]
   | succ j ih => rw [Fin.partialProd_succ, Fin.partialProd_succ, map_mul, ih]
 
+/-- Pulling a complete-resolution cocycle back along an injective change-of-group chain map:
+if the chain map of `ψ` (along an injective `f`, with `ψ` mono) sends `reduce B m xbar` to
+`reduce A m xbar₀` and `xbar₀` is a complete-resolution cocycle, then so is `xbar`.  Extracted from
+`tateCohomologyIsoOfCompatiblePair_negSucc_inv_tateNegClass` (long-proof rule). -/
+private lemma isCompleteResolutionCocycle_of_chainsMap_reduce
+    {k H₁ H₂ : Type} [CommRing k] [Group H₁] [Group H₂] [Finite H₁] [Finite H₂]
+    [DecidableEq H₁] [DecidableEq H₂] {A : Rep k H₁} {B : Rep k H₂}
+    (f : H₂ →* H₁) (hf : Function.Injective f) (ψ : B ⟶ Rep.res f A) [Mono ψ] (m : ℕ)
+    {xbar : Rep.EquivariantValueFun B (Fin (m + 1) → H₂)}
+    {xbar₀ : Rep.EquivariantValueFun A (Fin (m + 1) → H₁)}
+    (hxbar₀ : CFT.Foundations.IsCompleteResolutionCocycle A m xbar₀)
+    (hrel : (groupHomology.chainsMap f ψ).f m (CFT.Foundations.reduce B m xbar)
+      = CFT.Foundations.reduce A m xbar₀) :
+    CFT.Foundations.IsCompleteResolutionCocycle B m xbar := by
+  rw [← CFT.Foundations.reduce_d_eq_zero_iff]
+  set j := (ComplexShape.down ℕ).next m with hj
+  have hA0 : (groupHomology.inhomogeneousChains A).d m j
+      (CFT.Foundations.reduce A m xbar₀) = 0 := by
+    have h := (CFT.Foundations.reduce_d_eq_zero_iff A m xbar₀).mpr hxbar₀
+    rwa [← hj] at h
+  have : Mono ((groupHomology.chainsMap f ψ).f j) := groupHomology.chainsMap_f_map_mono f ψ hf j
+  apply (ModuleCat.mono_iff_injective ((groupHomology.chainsMap f ψ).f j)).1 inferInstance
+  rw [map_zero]
+  have hcomm := congrArg ModuleCat.Hom.hom ((groupHomology.chainsMap f ψ).comm m j)
+  rw [ModuleCat.hom_comp, ModuleCat.hom_comp] at hcomm
+  have hval := LinearMap.congr_fun hcomm (CFT.Foundations.reduce B m xbar)
+  simp only [LinearMap.comp_apply] at hval
+  rw [← hval, hrel, hA0]
+
+/-- Under the same hypotheses, the change-of-group cycle map sends `reduceCycle B m xbar` to
+`reduceCycle A m xbar₀`.  Extracted from
+`tateCohomologyIsoOfCompatiblePair_negSucc_inv_tateNegClass` (long-proof rule). -/
+private lemma cyclesMap_reduceCycle_of_chainsMap_reduce
+    {k H₁ H₂ : Type} [CommRing k] [Group H₁] [Group H₂] [Finite H₁] [Finite H₂]
+    [DecidableEq H₁] [DecidableEq H₂] {A : Rep k H₁} {B : Rep k H₂}
+    (f : H₂ →* H₁) (ψ : B ⟶ Rep.res f A) (m : ℕ)
+    {xbar : Rep.EquivariantValueFun B (Fin (m + 1) → H₂)}
+    {xbar₀ : Rep.EquivariantValueFun A (Fin (m + 1) → H₁)}
+    (hxbar : CFT.Foundations.IsCompleteResolutionCocycle B m xbar)
+    (hxbar₀ : CFT.Foundations.IsCompleteResolutionCocycle A m xbar₀)
+    (hrel : (groupHomology.chainsMap f ψ).f m (CFT.Foundations.reduce B m xbar)
+      = CFT.Foundations.reduce A m xbar₀) :
+    groupHomology.cyclesMap f ψ m (CFT.Foundations.reduceCycle B m xbar hxbar)
+      = CFT.Foundations.reduceCycle A m xbar₀ hxbar₀ := by
+  apply (ModuleCat.mono_iff_injective (groupHomology.iCycles A m)).1 inferInstance
+  have hpt := congrArg ModuleCat.Hom.hom
+    (HomologicalComplex.cyclesMap_i (groupHomology.chainsMap f ψ) m)
+  rw [ModuleCat.hom_comp, ModuleCat.hom_comp] at hpt
+  have hval := LinearMap.congr_fun hpt (CFT.Foundations.reduceCycle B m xbar hxbar)
+  simp only [LinearMap.comp_apply] at hval
+  rw [hval, CFT.Foundations.iCycles_reduceCycle, CFT.Foundations.iCycles_reduceCycle]
+  exact hrel
+
 set_option backward.isDefEq.respectTransparency false in
 open CFT.Cup in
 -- blueprint.tex foundations:conj (Prop. 1.18) — compatible-pair Tate iso `.inv` on `tateNegClass`
@@ -95,6 +148,14 @@ theorem tateCohomologyIsoOfCompatiblePair_negSucc_inv_tateNegClass
       ∧ ∀ tbar : Fin (m + 1) → H₂,
           ((xbar : (Fin (m + 1) → H₂) → B) tbar : B)
             = φ.inv.hom ((xbar₀ : (Fin (m + 1) → H₁) → A) (fun i => e.symm (tbar i))) := by
+  -- Length (~97 lines, was 121): the steps are distinct — the relabelled value function and its
+  -- equivariance, the chain-level relabel identity `hrelabel`, the cocycle pull-back, the cycle
+  -- map, and the reading of both Tate classes through the homology comparison. Extracted (this
+  -- port): `isCompleteResolutionCocycle_of_chainsMap_reduce` and
+  -- `cyclesMap_reduceCycle_of_chainsMap_reduce`, both general in `f`, `ψ`. A further candidate is
+  -- the `hrelabel`/`hequiv` pair as a change-of-group lemma for `Foundations.reduce` along a group
+  -- isomorphism (it belongs in `Foundations/TateNegModel.lean`). Strategy is the docstring's,
+  -- not circular.
   classical
   have hmn : (Int.negSucc m : ℤ) = -(m + 1) := by rw [Int.negSucc_eq]
   -- The composite coefficient morphism appearing in the homology comparison lemma.
@@ -152,37 +213,13 @@ theorem tateCohomologyIsoOfCompatiblePair_negSucc_inv_tateNegClass
     intro a b hab
     have hb : φ.hom.hom a = φ.hom.hom b := by rw [← hψ a, ← hψ b, hab]
     exact (Rep.mono_iff_injective φ.hom).1 inferInstance hb
-  have hxbar : CFT.Foundations.IsCompleteResolutionCocycle B m xbar := by
-    rw [← CFT.Foundations.reduce_d_eq_zero_iff]
-    set j := (ComplexShape.down ℕ).next m with hj
-    have hA0 : (groupHomology.inhomogeneousChains A).d m j
-        (CFT.Foundations.reduce A m xbar₀) = 0 := by
-      have h := (CFT.Foundations.reduce_d_eq_zero_iff A m xbar₀).mpr hxbar₀
-      rwa [← hj] at h
-    have : Mono ((groupHomology.chainsMap e.symm.toMonoidHom ψ).f j) :=
-      groupHomology.chainsMap_f_map_mono e.symm.toMonoidHom ψ hinj j
-    apply (ModuleCat.mono_iff_injective
-      ((groupHomology.chainsMap e.symm.toMonoidHom ψ).f j)).1 inferInstance
-    rw [map_zero]
-    have hcomm := congrArg ModuleCat.Hom.hom
-      ((groupHomology.chainsMap e.symm.toMonoidHom ψ).comm m j)
-    rw [ModuleCat.hom_comp, ModuleCat.hom_comp] at hcomm
-    have hval := LinearMap.congr_fun hcomm (CFT.Foundations.reduce B m xbar)
-    simp only [LinearMap.comp_apply] at hval
-    rw [← hval, hrelabel, hA0]
+  have hxbar : CFT.Foundations.IsCompleteResolutionCocycle B m xbar :=
+    isCompleteResolutionCocycle_of_chainsMap_reduce e.symm.toMonoidHom hinj ψ m hxbar₀ hrelabel
   -- The change-of-group cycle map sends `reduceCycle B m xbar` to `reduceCycle A m xbar₀`.
   have hcyc : groupHomology.cyclesMap e.symm.toMonoidHom ψ m
         (CFT.Foundations.reduceCycle B m xbar hxbar)
-      = CFT.Foundations.reduceCycle A m xbar₀ hxbar₀ := by
-    apply (ModuleCat.mono_iff_injective (groupHomology.iCycles A m)).1 inferInstance
-    have h1 := HomologicalComplex.cyclesMap_i
-      (groupHomology.chainsMap e.symm.toMonoidHom ψ) m
-    have hpt := congrArg ModuleCat.Hom.hom h1
-    rw [ModuleCat.hom_comp, ModuleCat.hom_comp] at hpt
-    have hval := LinearMap.congr_fun hpt (CFT.Foundations.reduceCycle B m xbar hxbar)
-    simp only [LinearMap.comp_apply] at hval
-    rw [hval, CFT.Foundations.iCycles_reduceCycle, CFT.Foundations.iCycles_reduceCycle]
-    exact hrelabel
+      = CFT.Foundations.reduceCycle A m xbar₀ hxbar₀ :=
+    cyclesMap_reduceCycle_of_chainsMap_reduce e.symm.toMonoidHom ψ m hxbar hxbar₀ hrelabel
   -- The two homology-comparison identifications and their action on the explicit classes.
   set NA := CFT.Foundations.tateCohomologyIsoGroupHomology A (Int.negSucc m) m hmn with hNA
   set NB := CFT.Foundations.tateCohomologyIsoGroupHomology B (Int.negSucc m) m hmn with hNB
@@ -547,6 +584,10 @@ theorem deflCupProj_negSucc (π : Γ' →* Γ) (hπ : Function.Surjective π)
       = (tateSurjInflation π C (Int.negSucc m + p) (by omega)).hom
           ((CFT.Cup.tateCup A B C φ (Int.negSucc m) p).hom
             ((tateSurjDeflation π hπ A (Int.negSucc m) (by omega)).hom a ⊗ₜ[ℤ] b)) := by
+  -- Length (~45 lines): necessary — degree bookkeeping (`p = (m+1) + q`), representative
+  -- extraction, the fibre-sum deflation leg and the two explicit cups, then the cochain identity
+  -- `deflCupProj_negSucc_cochain`. Extracted: `tateSurjInflation_eqToHom_apply` (was a local
+  -- `infEq`). Strategy direct, not circular.
   classical
   have : NeZero m := ⟨by omega⟩
   -- Write `p = (m+1) + q` with `q ≥ 2` (from `p ≥ m + 3`); the target degree is `q`.
@@ -560,14 +601,6 @@ theorem deflCupProj_negSucc (π : Γ' →* Γ) (hπ : Function.Surjective π)
   -- Degree bridge `(q : ℤ) = negSucc m + ((m+1)+q)`.
   have hbridge : ((q : ℕ) : ℤ) = Int.negSucc m + (((m + 1) + q : ℕ) : ℤ) := by
     push_cast [Int.negSucc_eq]; ring
-  -- Commuting the outer inflation on `C` past the degree-bridge `eqToHom`.
-  have infEq : ∀ {u v : ℤ} (huv : u = v) (hu : 2 ≤ u) (hv : 2 ≤ v)
-      (t : tateCohomology C u),
-      (tateSurjInflation π C v hv).hom
-          ((eqToHom (congrArg (tateCohomology C) huv)).hom t)
-        = (eqToHom (congrArg (tateCohomology (Rep.res π C)) huv)).hom
-            ((tateSurjInflation π C u hu).hom t) := by
-    intro u v huv hu hv t; subst huv; simp
   -- Extract explicit representatives of `a` and `b`.
   obtain ⟨x, hx, rfl⟩ := CFT.ProfiniteCup.exists_tateNegClass (Rep.res π A) m a
   obtain ⟨βc, hβc, rfl⟩ := CFT.ProfiniteCup.exists_tateCocycleClass B ((m + 1) + q) b
@@ -584,7 +617,7 @@ theorem deflCupProj_negSucc (π : Γ' →* Γ) (hπ : Function.Surjective π)
   -- Push the fibre-sum deflation on the `A`-slot, then RHS explicit cup.
   rw [hdefl, CFT.Cup.tateCup_explicit_pNeg A B C φ m xbar hxbar q βc hβc]
   -- Reconcile the outer inflation degree cast and push it through.
-  rw [infEq hbridge (by omega) (by omega),
+  rw [tateSurjInflation_eqToHom_apply π C hbridge (by omega) (by omega),
     tateSurjInflation_tateCocycleClass_gen π C q (by omega) _ _]
   -- Both sides: `eqToHom (bridge)` of a `tateCocycleClass (res C) q`; the two underlying
   -- `q`-cochains agree by the residual cochain identity, so the classes agree.

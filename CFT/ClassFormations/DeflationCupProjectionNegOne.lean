@@ -424,6 +424,12 @@ theorem deflCupProj_negOne (π : Γ' →* Γ) (hπ : Function.Surjective π)
       = (tateSurjInflation π C (-1 + p) (by omega)).hom
           ((CFT.Cup.tateCup A B C φ (-1) p).hom
             ((tateSurjDeflation π hπ A (-1) (by norm_num)).hom a ⊗ₜ[ℤ] b)) := by
+  -- Length (~55 lines): necessary — degree bookkeeping (`p = m + 2`), representative extraction,
+  -- the two explicit-cup folds `hcupL`/`hcupR` (each a 10-line statement of the folded class), and
+  -- the reduction to the cochain identity `deflCupProj_negOne_cochain`. General lemma extracted:
+  -- the degree-cast commutation `tateSurjInflation_eqToHom_apply` (was a local `infEq`, duplicated
+  -- in six proofs). Strategy: the blueprint's direct one, not circular (the cochain heart is a
+  -- separate lemma).
   -- Write `p = m + 2` with `m ≥ 1` (from `p ≥ 3`).
   obtain ⟨m, rfl⟩ : ∃ m : ℕ, p = ((m + 2 : ℕ) : ℤ) :=
     ⟨(p - 2).toNat, by
@@ -437,15 +443,8 @@ theorem deflCupProj_negOne (π : Γ' →* Γ) (hπ : Function.Surjective π)
   have ha₀ := normEndo_ker_normCoinvariants_eq_zero π hπ A α hα
   have ha' := normToInvariants_normCoinvariants_eq_zero (Rep.res π A) π.ker α
     (CFT.ProfiniteCup.mem_normKer_of_normCoinvariants_eq_zero (Rep.res π A) α hα)
-  -- Degree bridge and the `eqToHom`-vs-inflation commutation.
+  -- Degree bridge.
   have hbridge : ((m + 1 : ℕ) : ℤ) = (-1) + ((m + 2 : ℕ) : ℤ) := by push_cast; ring
-  have infEq : ∀ {u v : ℤ} (huv : u = v) (hu : 2 ≤ u) (hv : 2 ≤ v)
-      (t : tateCohomology C u),
-      (tateSurjInflation π C v hv).hom
-          ((eqToHom (congrArg (tateCohomology C) huv)).hom t)
-        = (eqToHom (congrArg (tateCohomology (Rep.res π C)) huv)).hom
-            ((tateSurjInflation π C u hu).hom t) := by
-    intro u v huv hu hv t; subst huv; simp
   -- Push honest inflation on the `B`-slot and honest deflation on the `A`-slot.
   rw [tateSurjInflation_tateCocycleClass_gen π B (m + 2) (by omega) βc hβc,
     tateSurjDeflation_negOne_tateNegOneClass π hπ A α hα ha' ha₀]
@@ -480,7 +479,7 @@ theorem deflCupProj_negOne (π : Γ' →* Γ) (hπ : Function.Surjective π)
     rw [CFT.Cup.tateCup_explicit_pNegOne_q_ge_two A B C φ
       (normEndo (Rep.res π A) π.ker α) ha₀ m βc hβc]
     rfl
-  rw [hcupL, hcupR, infEq hbridge (by omega) (by omega),
+  rw [hcupL, hcupR, tateSurjInflation_eqToHom_apply π C hbridge (by omega) (by omega),
     tateSurjInflation_tateCocycleClass_gen π C (m + 1) (by omega) _ _]
   -- Both sides: `eqToHom` of a `tateCocycleClass (res C) (m+1)`; reduce to the cochain identity.
   congr 1

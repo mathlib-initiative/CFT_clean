@@ -99,6 +99,16 @@ noncomputable def tateSurjInflation (π : Γ' →* Γ) (M : Rep ℤ Γ) (i : ℤ
     eqToHom (show tateCohomology (Rep.res π M) (i.toNat : ℤ)
           = tateCohomology (Rep.res π M) i by rw [hdeg])
 
+omit [DecidableEq Γ'] [DecidableEq Γ] in
+/-- `tateSurjInflation` commutes with the degree-relabel `eqToHom`s (a degree cast `u = v`).
+Extracted from the identical `infEq` steps of the `deflCupProj_*` proofs. -/
+theorem tateSurjInflation_eqToHom_apply (π : Γ' →* Γ) (M : Rep ℤ Γ) {u v : ℤ} (huv : u = v)
+    (hu : 2 ≤ u) (hv : 2 ≤ v) (t : tateCohomology M u) :
+    (tateSurjInflation π M v hv).hom ((eqToHom (congrArg (tateCohomology M) huv)).hom t)
+      = (eqToHom (congrArg (tateCohomology (Rep.res π M)) huv)).hom
+          ((tateSurjInflation π M u hu).hom t) := by
+  subst huv; simp
+
 variable (C : Rep ℤ Γ) (c : cocycles₂ C)
 
 /-- **Hom-side inflation of the finite heart** (deliverable 1).  For a surjection

@@ -150,6 +150,11 @@ lemma deflation_tateNeg_desc_plain (n : ℕ) [NeZero n]
               deflationTermNegLift_mem_cycles A U n z.val z.property⟩ :
             ↥(LinearMap.ker
                 ((tateComplex (Rep.quotientToInvariants A U)).sc (Int.negSucc n)).g.hom)) := by
+  -- Length (~49 lines): necessary — one cocycle-membership step per factor of the five-factor
+  -- deflation composite (`hz1`–`hz3`), each peeled through its homology iso. The `peel` helper is
+  -- `Iso.eq_inv_apply`-shaped and local; the factor lemmas are already separate
+  -- (`tateNegIsoHomology_hom_mkQ`, `deflationHomology_mkQ`, `tateNegIsoHomology_inv_mkQ`).
+  -- Strategy direct, not circular.
   have hres : (ComplexShape.embeddingUpIntLE (-1)).f n = Int.negSucc n := by
     simp only [ComplexShape.embeddingUpIntLE_f]; omega
   -- peel helper: `e.hom x = y → x = e.inv y` for a `ModuleCat` iso.

@@ -203,6 +203,10 @@ theorem cohH0FixedIsoInvariants_recDomain (h : U.toSubgroup ≤ K.toSubgroup)
           (Rep.quotientToInvariants A U.toSubgroup) (reciprocityDelta U K)).inv ≫
         (recDomainTransport A h).hom
       = (cohH0FixedIsoInvariants A K.toSubgroup).inv := by
+  -- Length (~55 lines, about half of it the wrapped `invariantsQuotientId` spellings): necessary —
+  -- invert `invariantsQuotientId` through `inf_zero_eq`, reduce to `H0Iso`-injectivity, and chase
+  -- the underlying `A`-vector. The vector chase is already in the API lemmas
+  -- (`cohH0FixedIsoInvariants_inv_H0Iso_coe`, `recDomainTransport_hom_coe`). Strategy direct.
   -- Inverse of `invariantsQuotientId` via `inf_zero_eq` (mirrors `normSubmodule_infl_le`).
   have hinv : (CFT.FiniteReciprocity.invariantsQuotientId
         (Rep.quotientToInvariants A U.toSubgroup) (reciprocityDelta U K)).inv =

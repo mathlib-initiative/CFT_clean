@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l51-2
 title: "Port 6 ClassFormations module(s), import level 51, slab 18: DeflationCupProjectionNegOne, DeflationCupProjectionNegSucc, DeflationSurjNegCochain, GenuineCoeffDescent, ReciprocityDomainBridge, ReciprocityInflGamma"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l01-1, port-classformations-l01-2, port-classformations-l09-1, port-classformations-l45-3, port-classformations-l47-3, port-classformations-l50-2, port-finitereciprocity-l49-1, port-profinitecup-l23-1, port-profinitecup-l24-1]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
@@ -60,3 +60,26 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+  Completed 2026-10-06 (worktree_000514): all six modules ported, green, GATE PASS (hidden ours 0, declared ours 12).
+  Retired names: `fixedRep X U` -> `Rep.quotientToInvariants X U` (incl. `CFT.ProfiniteCohomology.fixedRep`, `open ... (fixedRep)` lines dropped);
+  `Foundations.tateCohomology` -> `tateCohomology`; `CFT.Foundations.map_hom_congr hf φ ψ h n` -> `groupCohomology.map_congr (ψ := …) hf h n`.
+  File-level `attribute [local instance] Fintype.ofFinite` -> named private local instances in the three Deflation files (dead in the other three);
+  every `attribute [local instance 100000] Rep.hV2` deleted (dead, §C17) except the `Submodule.module` half in DeflationSurjNegCochain, kept as a
+  section-local named instance `instSubmoduleModuleDSNC` (the statement's `Submodule.Quotient.mk z` needs it).
+  Tagged `@[implicit_reducible]` (transparent wrappers): reciprocityDelta, reciprocityQuotientEquiv (ReciprocityInflationBridge),
+  cohH0FixedIsoInvariants (ReciprocityLayerData), recDomainTransport, negOneKerCompatIso, deflationTermNegLift, reciprocityLayerCoeffHomInv.
+  New API lemmas: layerQuotientInvariantsLinearEquiv_symm_coe, layerQuotientInvariantsIso_{inv_hom,hom_hom}_coe (ReciprocityLayerTransport),
+  reciprocityCocycleLayer_eq, tateSurjInflation_eqToHom_apply (FiniteNakayamaTatePontryaginNat; four other files still carry a local `infEq` copy).
+  Three port-source `respectTransparency.types false` markers freed by the reciprocityDelta tag and removed; one more (NegOne) was dead.
+  Declared seams (verdicts pre-existing): Cup.pull, compatibleNormKerMap, kerQuotEquiv/resFixedTrivIso, tateSurjDeflation, tateSurjInflation/tateCup,
+  EquivariantValueFun, fixedInvariantsEquiv, IsClassModule. One `erw` kept (hom_eqToHom_res_apply in reciprocityLayerCohMap_section; rw fails).
+  Lessons:
+  - Next time a port-source docstring is followed by a `-- blueprint` line comment, put `omit … in` / `set_option … in` above the docstring:
+    inserting it just above `theorem` puts a command between docstring and declaration (parse error). Script the insertion by walking up past
+    `--` lines and the `/-- … -/` block.
+  - Next time a `.types false` marker's comment names a subgroup/equiv alias seam (`reciprocityDelta U K ≡ K.map …`), tag the alias first and
+    re-test the markers: here one tag freed three markers and cleared seams in six theorems.
+  - Next time an existing `_coe` simp lemma is reported "unused" inside `simp only [...] at h ⊢`, try `rw [lemma]` after the simp: the
+    coercion only appears in its rewritable form after the other simp lemmas fire (recDomain_fwd_mem).
+  - Watch for the same local `have infEq` (eqToHom-vs-`tateSurjInflation` cast commutation) in other ported `deflCup*`/cup files: it is now
+    `tateSurjInflation_eqToHom_apply`; repoint instead of copying.

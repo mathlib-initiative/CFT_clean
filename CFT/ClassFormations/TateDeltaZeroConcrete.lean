@@ -1255,6 +1255,27 @@ noncomputable def tateδ0
         · exact congr(gAdd $(int_smul_eq_zsmul _ c a))
         · exact int_smul_eq_zsmul _ c (gAdd a) }
 
+/-- Unfolding lemma for `tateδ0`: on elements, `δ⁰` is the descended seam map read through the
+inverse-limit model of `Θ⁰` (the interface consumers rewrite with instead of unfolding the
+definition). -/
+theorem tateδ0_hom_apply
+    (i : A' ⟶ A) (j : A ⟶ A'') (hij : i ≫ j = 0)
+    (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
+    (hmono : Function.Injective i.hom.toLinearMap)
+    (hA : IsDiscrete A) (hSE : (ShortComplex.mk i j hij).ShortExact)
+    (hlcA : IsLevelCompact A) (hlcA'' : IsLevelCompact A'')
+    (hf : IsContinuousFixedMap hlcA hlcA'' j)
+    (hsurj : LevelCompactSurjHyp A A'' j)
+    (x : ↥(tateProfinite A'' 0)) :
+    (tateδ0 i j hij hexact hmono hA hSE hlcA hlcA'' hf hsurj).hom x =
+      QuotientAddGroup.lift (tateZeroFromInvariantsToInvLim A'').ker
+        (seamGlobal i j hij hexact hmono hA hSE).toAddMonoidHom
+        (seamGlobal_ker_le i j hij hexact hmono hA hSE hlcA hlcA'' hf hsurj)
+        ((QuotientAddGroup.quotientKerEquivOfSurjective (tateZeroFromInvariantsToInvLim A'')
+            (tateZeroFromInvariantsToInvLim_surjective A'' hlcA'')).symm
+          (tateProfinite_zero_addEquiv_invLim A'' x)) :=
+  rfl
+
 /-- **Defining property of `δ⁰`** (the descent identity, blueprint.tex ~7602–7612).
 For a `G`-fixed representative `m'' ∈ (A'')^G`, `δ⁰` applied to the class
 `q₀(m'') ∈ Θ⁰(G,A'')` equals the element-wise seam value `seamGlobal m''`.  This
@@ -1282,17 +1303,8 @@ theorem tateδ0_tateZeroFromInvariants
           : _ ⧸ (tateZeroFromInvariantsToInvLim A'').ker) := by
     rw [AddEquiv.symm_apply_eq]
     exact (QuotientAddGroup.kerLift_mk _ _).symm
-  change (QuotientAddGroup.lift (tateZeroFromInvariantsToInvLim A'').ker
-        (seamGlobal i j hij hexact hmono hA hSE).toAddMonoidHom
-        (seamGlobal_ker_le i j hij hexact hmono hA hSE hlcA hlcA'' hf hsurj))
-      ((QuotientAddGroup.quotientKerEquivOfSurjective
-          (tateZeroFromInvariantsToInvLim A'') hsurj0).symm
-        ((tateProfinite_zero_addEquiv_invLim A'')
-          ((tateProfinite_zero_addEquiv_invLim A'').symm
-            ((tateZeroFromInvariantsToInvLim A'') m''))))
-    = (seamGlobal i j hij hexact hmono hA hSE) m''
-  rw [AddEquiv.apply_symm_apply, hk, QuotientAddGroup.lift_mk]
-  rfl
+  rw [tateδ0_hom_apply, tateZeroFromInvariants_apply, AddEquiv.apply_symm_apply, hk,
+    QuotientAddGroup.lift_mk, LinearMap.toAddMonoidHom_coe]
 
 /-- **The boundary is computed at a finite layer** (deliverable 2, general form;
 blueprint.tex ~7588–7612, `\label{cf:tate-les-lc}`(iii)).  For *any* element

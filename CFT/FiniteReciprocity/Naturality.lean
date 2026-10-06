@@ -408,10 +408,11 @@ theorem tnTargetDual_dual_tateCor_eq_verLinear (H : Subgroup G) [H.FiniteIndex]
   -- and collapsing the middle `dual(compZ_H.symm) ∘ cor∨ ∘ dual(compZ_G)` to `corDual`.
   have hcdt := congrFun (congrArg (⇑) (cor_dual_eq_transfer (G := G) H)) a
   simp only [LinearMap.comp_apply, LinearEquiv.coe_coe] at hcdt
+  rw [corDual_def] at hcdt
   rw [← hcdt]
   congr 1
   apply CharacterModule.ext; intro t
-  simp only [corDualTate, corDual_def, CharacterModule.dual_apply]
+  simp only [corDualTate, CharacterModule.dual_apply]
   exact congrArg _ (LinearMap.congr_fun (compZ_tateCor_compZ_symm H) t)
 
 /-! ## Restriction / `π` mirror (target-end glue for clause 2)
@@ -569,10 +570,11 @@ theorem tnTargetDual_dual_tateRes_eq_piLinear (H : Subgroup G) [H.FiniteIndex]
   -- and collapsing the middle `dual(compZ_G.symm) ∘ res∨ ∘ dual(compZ_H)` to `resDual`.
   have hrdp := congrFun (congrArg (⇑) (res_dual_eq_pi (G := G) H)) a
   simp only [LinearMap.comp_apply, LinearEquiv.coe_coe] at hrdp
+  rw [resDual_def] at hrdp
   rw [← hrdp]
   congr 1
   apply CharacterModule.ext; intro t
-  simp only [resDualTate, resDual_def, CharacterModule.dual_apply]
+  simp only [resDualTate, CharacterModule.dual_apply]
   exact congrArg _ (LinearMap.congr_fun (compZ_tateRes_compZ_symm H) t)
 
 omit [DecidableEq G] in

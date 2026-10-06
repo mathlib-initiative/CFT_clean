@@ -74,11 +74,6 @@ noncomputable def stdChangeOfGroupChainMap (H : Subgroup G) :
     ((Rep.resFunctor H.subtype).mapHomologicalComplex _).map
       (Rep.barComplex.isoStandardComplex k G).inv
 
--- Transparent wrapper: `stdChangeOfGroupChainMap` is the composite of three already-defined
--- comparison chain maps; tagging it removes the defeq seam in its consumers
--- (PORT_STANDARD.md §5).
-attribute [implicit_reducible] stdChangeOfGroupChainMap
-
 omit [Finite G] in
 /-- The degree-`0` component of `stdChangeOfGroupChainMap` unfolds to the composite
 of the three degree-`0` comparison components. -/
@@ -90,6 +85,7 @@ lemma stdChangeOfGroupChainMap_f_zero (H : Subgroup G) :
   rfl
 
 omit [Finite G] in
+set_option backward.isDefEq.respectTransparency false in
 /-- **Augmentation cancellation on the G-side.**  Applying the G-bar augmentation
 `(barResolution k G).π.f 0` to the image of the G-standard↔bar comparison
 `(isoStandardComplex k G).inv.f 0` recovers the G-standard augmentation
@@ -99,20 +95,22 @@ lemma barResolution_augmentation_isoInv (z : (Rep.standardComplex k G).X 0) :
     ((Rep.barResolution k G).π.f 0).hom
         (((Rep.barComplex.isoStandardComplex k G).inv.f 0).hom z)
       = (Rep.standardComplex.ε k G).hom z := by
-  have hcancel : ((Rep.barComplex.isoStandardComplex k G).hom.f 0).hom
-      (((Rep.barComplex.isoStandardComplex k G).inv.f 0).hom z) = z := by
-    rw [← Representation.IntertwiningMap.comp_apply, ← Rep.hom_comp, ← HomologicalComplex.comp_f,
-      Iso.inv_hom_id, HomologicalComplex.id_f, Rep.hom_id, Representation.IntertwiningMap.id_apply]
-  have hε : (Rep.standardComplex.εToSingle₀ k G).f 0 = Rep.standardComplex.ε k G :=
-    ChainComplex.toSingle₀Equiv_symm_apply_f_zero _ _
-  -- `(barResolution k G).π = (isoStandardComplex k G).hom ≫ εToSingle₀ k G` holds by
-  -- definition only (Mathlib gives `Rep.barResolution` no `π` lemma).
-  exact (congrArg ((Rep.standardComplex.εToSingle₀ k G).f 0).hom hcancel).trans (by rw [hε]; rfl)
+  have hcancel : ((Rep.barComplex.isoStandardComplex k G).hom.f 0)
+      (((Rep.barComplex.isoStandardComplex k G).inv.f 0) z) = z := by
+    rw [← Rep.comp_apply, ← HomologicalComplex.comp_f, Iso.inv_hom_id,
+      HomologicalComplex.id_f, Rep.id_apply]
+  rw [show (Rep.barResolution k G).π.f 0
+      = (Rep.barComplex.isoStandardComplex k G).hom.f 0
+          ≫ (Rep.standardComplex.εToSingle₀ k G).f 0 from rfl,
+    Rep.comp_apply]
+  erw [hcancel]
+  rw [show (Rep.standardComplex.εToSingle₀ k G).f 0 = Rep.standardComplex.ε k G from
+      ChainComplex.toSingle₀Equiv_symm_apply_f_zero _ _]
+  rfl
 
--- `maxRecDepth 1024`: the single `change` below (bar generator through the three comparison
--- components and `(shRes H).π.f 0`) exceeds the default depth 512 (measured: 800 fails).
 omit [Finite G] in
-set_option maxRecDepth 1024 in
+set_option backward.isDefEq.respectTransparency false in
+set_option maxRecDepth 800 in
 /-- **The std-side change-of-group chain map lifts the identity.**  In degree `0`
 the augmentations are compatible:
 `(stdChangeOfGroupChainMap H).f 0 ≫ (shRes H).π.f 0 = (barResolution k ↥H).π.f 0`.
@@ -129,28 +127,33 @@ theorem stdChangeOfGroupChainMap_lifts_id (H : Subgroup G) :
       = (Rep.barResolution k ↥H).π.f 0 := by
   apply Rep.free_ext
   intro x
-  -- The composite of the three comparison components, followed by the augmentation: the
-  -- `resFunctor`/`mapProjectiveResolution`/`singleObjXSelf` wrappers are identities on
-  -- underlying maps, so `(shRes H).π.f 0` acts as `(barResolution k G).π.f 0`.
-  change ((Rep.barResolution k G).π.f 0).hom
-      (((Rep.barComplex.isoStandardComplex k G).inv.f 0).hom
-        (((barCmp H).f 0).hom (((Rep.barComplex.isoStandardComplex k ↥H).hom.f 0).hom
-          (single x (MonoidAlgebra.single (1 : ↥H) 1)))))
-    = ((Rep.barResolution k ↥H).π.f 0).hom (single x (MonoidAlgebra.single (1 : ↥H) 1))
+  rw [Rep.comp_apply, stdChangeOfGroupChainMap_f_zero]
+  -- Compute the composite of the three comparison components on the bar generator.
+  rw [Rep.comp_apply, Rep.comp_apply]
   -- factor 1: ↥H bar↔standard comparison sends the bar generator to the standard
   -- generator `single (fun _ => 1) 1`.
   have hf1 : ((Rep.barComplex.isoStandardComplex k ↥H).hom.f 0).hom
         (single x (MonoidAlgebra.single (1 : ↥H) 1))
       = MonoidAlgebra.single (fun _ : Fin 1 => (1 : ↥H)) (1 : k) := by
-    simp only [Rep.barComplex.isoStandardComplex]
+    simp only [Rep.barComplex.isoStandardComplex,
+      HomologicalComplex.Hom.isoOfComponents_hom_f, Iso.symm_hom]
     exact diagonalSuccIsoFree_inv_single_gen x
+  rw [hf1]
   -- factor 2: `barCmp H` relabels the index along `H.subtype`.
-  have hf12 : ((barCmp H).f 0).hom (((Rep.barComplex.isoStandardComplex k ↥H).hom.f 0).hom
-        (single x (MonoidAlgebra.single (1 : ↥H) 1)))
-      = MonoidAlgebra.single (⇑H.subtype ∘ (fun _ : Fin 1 => (1 : ↥H))) (1 : k) :=
-    (congrArg ((barCmp H).f 0).hom hf1).trans (barCmp_f_zero_single ..)
+  rw [barCmp_f, barCmpComponent_hom_single]
+  -- The `resFunctor` wrapper is the identity on underlying maps, so `(shRes H).π.f 0`
+  -- acts as `(barResolution k G).π.f 0`.
+  simp only [shRes, Functor.mapProjectiveResolution_π, HomologicalComplex.comp_f,
+    Functor.mapHomologicalComplex_map_f, Rep.hom_comp,
+    Representation.IntertwiningMap.comp_apply]
+  simp only [HomologicalComplex.singleMapHomologicalComplex_hom_app_self,
+    Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
+  change ((Rep.barResolution k G).π.f 0).hom
+      (((Rep.barComplex.isoStandardComplex k G).inv.f 0).hom
+        (MonoidAlgebra.single (⇑H.subtype ∘ (fun _ : Fin 1 => (1 : ↥H))) (1 : k)))
+    = ((Rep.barResolution k ↥H).π.f 0).hom (single x (MonoidAlgebra.single (1 : ↥H) 1))
   -- factor 3 + G augmentation collapses to the G-standard counit.
-  rw [barResolution_augmentation_isoInv, barResolution_augmentation_single, hf12]
+  rw [barResolution_augmentation_isoInv, barResolution_augmentation_single]
   -- LHS: `ε (single _ 1) = 1`.
   rw [Rep.standardComplex.ε]
   erw [Finsupp.linearCombination_single]

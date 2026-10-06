@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateSurjDeflation",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl-API lemma `tateSurjDeflation_eq_deflation_comp_deflCoeffIso_inv` (DeflationCupProjection.lean); `inflCupSurj_rhs` (closing `rfl`) and `tateSurjDeflation_tateH0Class` (`simp only [tateSurjDeflation]`) now rewrite with it",
+   "outcome": "both theorems pass the strict check",
+   "evidence": "python3 scripts/seamprobe.py CFT.ClassFormations.DeflationCupProjection inflCupSurj_rhs tateSurjDeflation_tateH0Class: OK"
+  }
+ ],
+ "reason": "Composite of the honest deflation and a compatible-pair iso inverse with an inline proof argument; not a wrapper (the inline proof differs from `kerQuotEquiv_mk`). The API lemma states the factorisation through `deflCoeffIso`.",
+ "task": "port-classformations-l50-2",
+ "date": "2026-10-06"
+}

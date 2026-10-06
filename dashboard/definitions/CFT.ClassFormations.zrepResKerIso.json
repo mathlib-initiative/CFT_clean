@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ClassFormations.zrepResKerIso",
+ "verdict": "restructured",
+ "tried": [
+  {
+   "fix": "rfl-API lemma `zrepResKerIso_hom_hom_apply`; `inflCupSurj_lhs` repointed from `simp only [zrepResKerIso]; rfl`",
+   "outcome": "`inflCupSurj_lhs` no longer needs `zrepResKerIso` (remaining set Mathlib-only: Representation.trivial, MulEquiv.toMonoidHom, IntertwiningMap.id — the port-source statement feeds a `tateCohomology (Rep.res π Zrep) 2` class where `tateCohomology Zrep 2` is expected)",
+   "evidence": "python3 scripts/seamprobe.py CFT.ClassFormations.DeflationCupProjection inflCupSurj_lhs"
+  },
+  {
+   "fix": "body replaced by `(zrepCompatIso (kerQuotEquiv π hπ)).symm` (same type; `zrepCompatIso` is the `@[implicit_reducible]` `LinearEquiv.refl ℤ ℤ` relabel of CFT/FiniteReciprocity/NaturalityGroupIso.lean, which the old body duplicated) and tagged `@[implicit_reducible]`",
+   "outcome": "`hzz : zrepResKerIso.hom = (zrepCompatIso e).symm.hom` in `inflCupSurj_cupBridge` is now `rfl` at `.implicit`",
+   "evidence": "lake build CFT.ClassFormations.DeflationCupProjection green"
+  }
+ ],
+ "reason": "The old body was a hand-written duplicate of `zrepCompatIso`'s inverse; now a transparent wrapper of it.",
+ "task": "port-classformations-l50-2",
+ "date": "2026-10-06"
+}

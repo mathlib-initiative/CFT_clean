@@ -1,0 +1,24 @@
+{
+ "definition": "CFT.ClassFormations.coeffTransportMor",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "fix": "tag `homReducedN` `@[implicit_reducible]` (it clears the statement-level `homReducedN U` vs `U.map (mk' U)` mismatch of `homReducedCoeffMap_eq_mor`)",
+   "outcome": "the theorem still fails, now only at its closing `ext; rfl`: `ARG Eq.refl (Rep.Hom.hom (homReducedCoeffMap A C U K U K hUK hUK hfixA)) … ≠ … = Rep.Hom.hom ((Rep.resFunctor (homReducedQuot …)).map (homFixedRepIso …).hom ≫ (resIhomIso …).hom ≫ coeffTransportMor … ≫ (homFixedRepIso …).inv)`",
+   "evidence": "BLOCK_UNITS=1000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ClassFormations.CofinalLayerHomTNPosResidualCoeffTransport CFT.ClassFormations.homReducedCoeffMap_eq_mor (FAIL, run 2026-10-06)"
+  },
+  {
+   "fix": "tag `coeffTransportMor` `@[implicit_reducible]` (it is `ihomCongrMor (residualCoeffReconIsoA …) (residualCoeffReconMorphismC …)` under four `letI`s)",
+   "outcome": "no change: the same `Eq.refl` failure (the identity is between the bodies of `homReducedCoeffMap`'s `quotInvariantsChange ≫ (quotientToInvariantsFunctor _).map homReducedCoeffStep` and the structure-built isos `homFixedRepIsoOfSubgroup`/`residualCoeffRecon*`); tag reverted",
+   "evidence": "BLOCK_UNITS=1000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ClassFormations.CofinalLayerHomTNPosResidualCoeffTransport CFT.ClassFormations.homReducedCoeffMap_eq_mor (FAIL with the tag, run 2026-10-06)"
+  },
+  {
+   "fix": "elementwise proof through the `_apply`/`_apply_coe` API lemmas (`homFixedRepIso_hom_hom_apply_coe`, `resIhomIso_hom_hom_apply`, `ihomCongrMor_hom_apply`)",
+   "outcome": "not attempted again here: the identical route for the sibling `homLayerCoeffReductionOrdinarySquare` fails at the first `LinearMap.ext` with the `AddCommGroup.toIntModule` vs `.hV2` diamond on the `Rep.res`/ihom carriers, and the ihom carrier has no `DFunLike` instance (recorded with the error text in dashboard/definitions/CFT.ClassFormations.homFixedRepIsoOfSubgroup.json)",
+   "evidence": "dashboard/definitions/CFT.ClassFormations.homFixedRepIsoOfSubgroup.json, tried[2], tried[3]"
+  }
+ ],
+ "reason": "A transparent wrapper (`ihomCongrMor` of two named isos), but tagging it does not change its only seam (`homReducedCoeffMap_eq_mor`): the load-bearing unfolding is of the structure-built isos underneath (`residualCoeffRecon*`, `homFixedRepIsoOfSubgroup`), see tried[1]. Left untagged (no consumer benefits).",
+ "task": "port-classformations-l50-2",
+ "date": "2026-10-06"
+}

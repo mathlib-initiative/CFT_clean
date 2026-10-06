@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ClassFormations.homReducedN",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "rfl-API lemma `mem_homReducedN`; `homReducedN_triv` repointed (`obtain … := (mem_homReducedN U u).1 hu`)",
+   "outcome": "`homReducedN_triv` load-bearing set Mathlib-only",
+   "evidence": "python3 scripts/seamprobe.py CFT.ClassFormations.CofinalLayerHomTNPosResidualCoeffTransport homReducedN_triv"
+  },
+  {
+   "fix": "`@[implicit_reducible]` on the definition (a structure literal bundling `U.map (mk' U)` with its openness/normality proofs)",
+   "outcome": "the port-source statement of `homReducedCoeffMap_eq_mor` mixes `homReducedN U` and `U.map (mk' U)` in the types of its composite; with the tag the statement-level mismatch is gone (the blockours check now fails only at the closing `ext; rfl`)",
+   "evidence": "BLOCK_UNITS=1000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ClassFormations.CofinalLayerHomTNPosResidualCoeffTransport CFT.ClassFormations.homReducedCoeffMap_eq_mor"
+  }
+ ],
+ "reason": "Transparent bundling of known data (`toSubgroup := U.map (mk' U)`).",
+ "task": "port-classformations-l50-2",
+ "date": "2026-10-06"
+}

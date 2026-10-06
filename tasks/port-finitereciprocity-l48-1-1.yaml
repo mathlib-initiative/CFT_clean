@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-finitereciprocity-l48-1-1
 title: "Minimise the declared seam of CFT.FiniteReciprocity.Naturality naturality_cor_square and spend the attempt on tnZeroDual / invTop / characterModuleReflexive"
 status: open
-priority: default
+priority: high
 depends_on: []
 summary: "naturality_cor_square (CFT/FiniteReciprocity/Naturality.lean) is declared with `set_option backward.isDefEq.respectTransparency false in`; its seamcheck row is NOT CAPTURED and the ours-blocked check FAILS, so an `ours` definition is load-bearing. Find which, and give CFT.FiniteReciprocity.tnZeroDual, CFT.FiniteReciprocity.invTop, CFT.Foundations.characterModuleReflexive their per-definition attempt + verdict file."
 description: |

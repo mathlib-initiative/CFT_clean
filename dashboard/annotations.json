@@ -11723,5 +11723,25 @@
   "note": "RELOCATED (task port-debt-cup-diagonal-1): the two proof-internal `respectTransparency` markers are gone, the row still fails the `.implicit` re-check on Mathlib constants only. The statement applies `(… ).hom : ↑(X.X 0) → _` to `MonoidAlgebra.single σ 1 : MonoidAlgebra k H¹₀`, and `diagonalφ_zero_zero_hom_single` emits its tmul at the raw `MonoidAlgebra` module (MonoidAlgebra.instAddCommMonoid/instModule) while the counit tail `hcomp` is stated at `↑(X.X 0)`: the two carriers are identified only through Mathlib's `Rep.standardComplex`/`Action.ofMulAction`/`classifyingSpaceUniversalCover`, so the proof instantiates `hcomp` by application rather than by `rw`. seamcheck: uncaptured (minimisation does not converge, `CFT.Cup.diagonalφ` in the unminimised set) but the ours-blocked `.default` check is OK, i.e. no CFT definition is load-bearing (.lake/seams3.json). Removal needs a Mathlib API identifying `(Rep.standardComplex k G).X 0` with `MonoidAlgebra k (Fin 1 → G)` at reducible transparency.",
   "task": "port-debt-cup-diagonal-1",
   "date": "2026-10-03"
+ },
+ "CFT.Foundations.DualHomChainsFreeDuality::maxRecDepth=700::diagonalSuccIsoFree_hom_comp_freeDualIso_hom_comp_dual": {
+  "cause": "elab-depth",
+  "needs": [],
+  "note": "Lowered from `maxRecDepth 4000` (task port-debt-foundations-dualhomchainsfreeduality-1). Bisected on the current proof: default (512), 520, 560 and 600 give 'maximum recursion depth has been reached' at the goal restatement after `MonoidAlgebra.lhom_ext'` (sorry-bisection: the three tactics before it run at the default depth); 620, 650, 700, 750, 800 compile; kept at 700. The deep defeq is `(kLinearDualFunctor k H).map f.op` (Mathlib's `MonoidalClosed.pre`, through `conjugateEquiv`/`mateEquiv`) against `ihomPrecomp f _`: replacing the restatement by lemma steps (`Rep.hom_comp_toLinearMap`, `LinearMap.comp_apply`, `kLinearDualFunctor_map_op_hom_toLinearMap_apply` as a term) still overflowed at the same comparison, because the statement composes `freeDualIso.hom` (target `(ihom _).obj _`) with `kLinearDualFunctor.map` (source `kLinearDualFunctor.obj _`), which `rw` cannot see through at `.implicit` (`MonoidalClosed.internalHom`). The row's CFT `needs_ours` (`Rep.freeDualIso`, `Rep.freeBasis`, `Rep.ofMulActionDualIso`, uncaptured superset) all have verdicts under dashboard/definitions/; the `change` row is annotated separately (`::change::`).",
+  "task": "port-debt-foundations-dualhomchainsfreeduality-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.DualHomChainsFreeDuality::upstream::dualHomChainsXIso_hom_eq_freeTensorHomDuality": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.op",
+   "HomologicalComplex.opFunctor",
+   "CategoryTheory.MonoidalClosed.internalHom",
+   "CategoryTheory.Linear.leftComp",
+   "CategoryTheory.linearYoneda"
+  ],
+  "note": "RELOCATED, not reduced (transparency): the inherited `set_option maxRecDepth 4000 in`, the goal-restating `change` and the two-lemma `erw` were removed in task port-debt-foundations-dualhomchainsfreeduality-1 — the proof now runs at the default recursion depth through the new rfl-API lemma `dualHomChainsXIso_hom_apply`, `ModuleCat.hom_comp`/`linearYoneda_obj_map`/`LinearEquiv.toModuleIso_*` and plain `rw` of `dualHomChainsXEquiv_apply_eq`. The row still fails the `.implicit` re-check on Mathlib-only constants (seamcheck: needs_ours = []): the port-source statement itself composes morphisms whose objects agree only through Mathlib's `HomologicalComplex.op` (`dualStandardComplex.X n` vs `kLinearDualFunctor.obj (op (standardComplex.X n))`), `MonoidalClosed.internalHom` (`kLinearDualFunctor.obj (op free)` vs `(ihom free).obj trivial`) and the `linearYoneda` carrier, so it cannot be removed here.",
+  "task": "port-debt-foundations-dualhomchainsfreeduality-1",
+  "date": "2026-10-04"
  }
 }

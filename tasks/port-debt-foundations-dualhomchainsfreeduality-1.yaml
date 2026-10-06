@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-dualhomchainsfreeduality-1
 title: 'Debt reduction: DualHomChainsFreeDuality — 2 set_option, 3 erw: rw the ihom/ModuleCat carrier via tags+API, cheapen
   2 maxRecDepth'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: The landed module CFT/Foundations/DualHomChainsFreeDuality.lean carries 2 scoped core `set_option` (both `maxRecDepth
@@ -92,3 +92,40 @@ description: |2
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 3, "change": 3, "respectTransparency": 0, "heartbeats_or_recdepth": 2}.
+
+  Completed 2026-10-04 (port-debt-foundations-dualhomchainsfreeduality-1).
+  Counts before → after (grep on the file): core set_option 2 → 1 (maxRecDepth 4000 → 700 on the
+  survivor), erw 3 → 0, change 3 → 1. Seamcheck before: 8 checked, 5 fail, hidden 3, hidden ours 0;
+  after: 9 checked (new rfl-API lemma), 5 fail, hidden 4, hidden ours 0 (the extra hidden row is
+  dualHomChainsXIso_hom_eq_freeTensorHomDuality, whose maxRecDepth marker went: Mathlib-only needs,
+  annotated `::upstream::` as RELOCATED). GATE PASS; sigdiff vs port/cft rule 5 OK.
+  Per-site outcome:
+  | # | site | outcome | mechanism |
+  | 1 | maxRecDepth, diagonalSuccIsoFree_hom_comp_freeDualIso_hom_comp_dual | kept, lowered 4000 → 700, annotated `maxRecDepth=700` (elab-depth) | sorry-bisection: the deep step is the goal-restating `change` (kLinearDualFunctor.map = MonoidalClosed.pre vs ihomPrecomp); bisected min 620 (600 fails) |
+  | 2 | erw Linear.homCongr_symm_apply | removed | `obtain ⟨ψ, rfl⟩ : ∃ ψ' : (ihom _).obj _ ⟶ B, ψ' = ψ` retypes ψ, then `unfold freeTensorHomDualityEquiv` (tagged) + plain rw chain; the line-134 change is gone too |
+  | 3 | maxRecDepth, dualHomChainsXIso_hom_eq_freeTensorHomDuality | removed (proof runs at default depth) | the depth came from the line-162 change (bisected), not from the erw; replaced by new rfl-API `dualHomChainsXIso_hom_apply` + term-level `ModuleCat.hom_comp` steps + simp of `linearYoneda_obj_map`/`toModuleIso_*` |
+  | 4 | erw dualHomChainsXEquiv_apply_eq | removed | plain rw after retyping φ with the same obtain idiom |
+  | 5 | erw coinvariantsTensorFreeLEquiv_freeTensorHomDualityEquiv_symm | removed | used as a term (`refine Eq.trans ?_ (lemma B _ _).symm`), then `rw [← Category.assoc, ← freeDualIso_hom_comp_dual_isoStandardComplex_inv_f]` + term-mode `Category.assoc` |
+  Cited verdicts (no budget re-spent): CFT.Foundations.ihomPrecomp, freeTensorHomDualityEquiv/Iso,
+  dualHomChainsXEquiv/Iso (tagged), Rep.freeDualIso / Rep.freeBasis / Rep.ofMulActionDualIso.
+  Dead end on site 1: replacing the change by `Rep.hom_comp_toLinearMap` / `LinearMap.comp_apply`
+  / `kLinearDualFunctor_map_op_hom_toLinearMap_apply` as terms still overflowed (the explicit-φ
+  `.trans` hits the same pre-vs-ihomPrecomp comparison; with `_` it unifies by unfolding
+  freeDualIso into `LinearEquiv.ofTop …`). Next step if revisited: a Mathlib-side
+  `MonoidalClosed.pre_app_hom_apply` for Rep, or a twin of
+  `kLinearDualFunctor_map_op_hom_toLinearMap_apply` stated with φ at the `(ihom Y).obj _` carrier.
+  Lessons:
+  - Next time an `erw` sits on a variable whose *binder type* is spelled through a functor object
+    (`(kLinearDualFunctor k H).obj (op X) ⟶ B` fed to a map expecting `(ihom X).obj _ ⟶ B`), retype
+    the variable first with `obtain ⟨ψ, rfl⟩ : ∃ ψ' : <target spelling>, ψ' = ψ := ⟨ψ, rfl⟩`: the
+    goal becomes type-correct at `.implicit` and every downstream `rw` fires; no `change` needed.
+  - Next time a `maxRecDepth` sits on a proof containing a goal-restating `change`, sorry-bisect
+    first (truncate after tactic k, append `sorry`, rebuild): here both flags came from the `change`
+    (not from the `erw` the old comment blamed); `change … = _` restating one side only localises it.
+  - Watch for statements that are ill-typed at `.implicit` (rw reports "target expression is not
+    type-correct"): rewrite with the lemma as a term (`refine Eq.trans ?_ (lemma args).symm`,
+    `LinearMap.congr_fun (ModuleCat.hom_comp f g) φ`) — explicit args elaborate at default, and
+    passing `_` for an argument can make the unifier unfold a tactic-built def (`freeDualIso`).
+  - Next time, put the rfl-API lemma for a `toModuleIso` wrapper's `.hom` (`dualHomChainsXIso_hom_apply`)
+    in its defining module; here it went into the consumer to avoid rebuilding ~2400 dependents.
+

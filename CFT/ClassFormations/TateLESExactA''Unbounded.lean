@@ -96,8 +96,8 @@ theorem tateδUnbounded_exact_at_A''_zero :
   · -- j-square: `tateLESMapj … 0 ≫ 𝟙 = 𝟙 ≫ tateLESMapj … 0`.
     simp
   · -- δ-square: `tateδ0Gen … ≫ eqToHom = 𝟙 ≫ tateδUnbounded … 0`.
-    simp only [Iso.refl_hom, eqToIso.hom, Category.id_comp]
-    exact hδ0.symm
+    dsimp only [Iso.refl_hom, eqToIso.hom]
+    rw [Category.id_comp, hδ0]
 
 /-- **Positive-range exactness at `Θⁿ(G,A'')`, general `k`** (deliverable
 `(b2⁺)`; `\label{cf:tate-les-lc}`(ii)).  For `n ≥ 1`, the short complex

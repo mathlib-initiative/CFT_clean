@@ -616,6 +616,14 @@ noncomputable def resInvariantToInvariant {k : Type} [CommRing k] {H₁ H₂ : T
     obtain ⟨g', rfl⟩ := hπ γ
     exact α.2 g'⟩
 
+/-- **Underlying vector of `resInvariantToInvariant`**: the same vector.  The API consumers use
+instead of unfolding the definition. -/
+theorem resInvariantToInvariant_coe {k : Type} [CommRing k] {H₁ H₂ : Type}
+    [Group H₁] [Group H₂] (π : H₁ →* H₂) (hπ : Function.Surjective π)
+    (A : Rep k H₂) (α : (Rep.res π A).ρ.invariants) :
+    ((resInvariantToInvariant π hπ A α : A.ρ.invariants) : A.V) = (α : (Rep.res π A).V) :=
+  rfl
+
 set_option backward.isDefEq.respectTransparency.types false in
 -- blueprint.tex foundations:conj (Prop. 1.18) — degree-`0` (invariant) form of the compatible-pair Tate iso
 /-- **Degree-`0` companion to `tateCohomologyIsoOfCompatiblePair_hom_tateCocycleClass`.**
@@ -700,7 +708,6 @@ theorem tateCohomologyIsoOfCompatiblePair_hom_tateH0Class
 -- defeq — `Module ℤ` is a subsingleton — but the binder elaborator must be pinned).
 section
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Degree-`0` deflation on an invariant class (the `q = 0` base of ingredient (ii)).**
 For a surjection `π : Γ' ↠ Γ` and a `Γ`-module `A`, the honest quotient deflation
 `tateSurjDeflation π hπ A 0` at Tate degree `0` sends the invariant-represented class
@@ -722,16 +729,14 @@ theorem tateSurjDeflation_tateH0Class (π : Γ' →* Γ) (hπ : Function.Surject
       = CFT.Cup.tateH0Class A (resInvariantToInvariant π hπ A α) := by
   have hcomp := tateCohomologyIsoOfCompatiblePair_hom_tateH0Class
     (kerQuotEquiv π hπ)
-    (resFixedTrivIso π (kerQuotEquiv π hπ)
-      (fun x => by
-        simp only [kerQuotEquiv, QuotientGroup.quotientKerEquivOfSurjective,
-          QuotientGroup.quotientKerEquivOfRightInverse, MulEquiv.coe_mk,
-          Equiv.coe_fn_mk, QuotientGroup.kerLift_mk]) A)
+    (resFixedTrivIso π (kerQuotEquiv π hπ) (kerQuotEquiv_mk π hπ) A)
     (resInvariantToInvariant π hπ A α)
     (CFT.ProfiniteCohomology.invariantsInclToFixed (Rep.res π A) π.ker α)
-    rfl
-  simp only [tateSurjDeflation, ModuleCat.comp_apply]
-  rw [CFT.ProfiniteCup.deflation_tateH0Class, ← hcomp, Iso.hom_inv_id_apply]
+    (Subtype.ext (by
+      rw [resFixedTrivIso_hom_hom_apply, resInvariantToInvariant_coe]
+      rfl))
+  rw [tateSurjDeflation_eq_deflation_comp_deflCoeffIso_inv, deflCoeffIso_eq, ModuleCat.comp_apply,
+    CFT.ProfiniteCup.deflation_tateH0Class, ← hcomp, Iso.hom_inv_id_apply]
 
 end
 
@@ -844,10 +849,12 @@ theorem inflCupProj_gen (π : Γ' →* Γ) (hπ : Function.Surjective π)
           (fun g => φ.hom (CFT.Cup.cupCochain A B 0 n (fun _ => (α' : A)) βc g)) hR]
     refine CFT.FiniteReciprocity.tateCocycleClass_congr (Rep.res π C) (0 + n) _ _ ?_
     funext g
-    simp only [CFT.Cup.pull, CFT.Cup.pairing_cupCochain_zero, CFT.Cup.leftCupHom_hom_apply]
+    simp only [CFT.Cup.pull_apply, CFT.Cup.pairing_cupCochain_zero, CFT.Cup.leftCupHom_hom_apply]
     rw [CFT.Cup.cupCochain_apply]
     have hpre : CFT.Cup.cupPrefix 0 n g = 1 := by simp [CFT.Cup.cupPrefix]
-    simp only [hpre, map_one, Module.End.one_apply, CFT.Cup.pull]
+    simp only [hpre, map_one, Module.End.one_apply, CFT.Cup.pull_apply, Rep.hom_id,
+      Representation.IntertwiningMap.toLinearMap_id, LinearMap.id_coe, id_eq, hα',
+      resInvariantToInvariant_coe]
     rfl
   -- Both explicit cup classes are wrapped in a Tate degree cast `((0+n:ℕ):ℤ) = (0:ℤ)+n`.
   -- Fold each side to a `tateCocycleClass` under one `tateDegCast` (defeq to the raw

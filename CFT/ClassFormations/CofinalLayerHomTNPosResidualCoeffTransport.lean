@@ -207,6 +207,7 @@ N-level `homFixedRepIso` (stated for an `OpenNormalSubgroup` of a profinite grou
 applies over `Γ_U`.  This is the same `N_U` that `cofinalLayerCoeffEquiv`
 (`eL`) forms internally over the abstract finite `Γ`. -/
 -- blueprint.tex cf:nakayama-tate-profinite (residual normal N_U over Γ_U = G⧸U)
+@[implicit_reducible]
 noncomputable def homReducedN (U : OpenNormalSubgroup G) :
     letI : (U : Subgroup G).Normal := U.isNormal'
     OpenNormalSubgroup (G ⧸ (U : Subgroup G)) :=
@@ -215,6 +216,15 @@ noncomputable def homReducedN (U : OpenNormalSubgroup G) :
       { toSubgroup := (U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))
         isOpen' := isOpen_discrete _ }
     isNormal' := Subgroup.Normal.map U.isNormal' _ (QuotientGroup.mk'_surjective _) }
+
+omit [CompactSpace G] [TotallyDisconnectedSpace G] in
+/-- **Membership in `homReducedN U`**: it is the image `U.map (mk' U)`.  The API consumers use
+instead of unfolding the bundled subgroup. -/
+theorem mem_homReducedN (U : OpenNormalSubgroup G) (x : G ⧸ (U : Subgroup G)) :
+    letI : (U : Subgroup G).Normal := U.isNormal'
+    x ∈ (homReducedN U : Subgroup (G ⧸ (U : Subgroup G)))
+      ↔ x ∈ (U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G)) :=
+  Iff.rfl
 
 omit [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **`N_U` acts trivially on `A^U`.**  When `A` is fixed by `U` (`hfixA`), the
@@ -231,7 +241,7 @@ lemma homReducedN_triv (A : Rep ℤ G) (U : OpenNormalSubgroup G)
       (Rep.quotientToInvariants A (U : Subgroup G)).ρ (u : G ⧸ (U : Subgroup G)) a = a := by
   let : (U : Subgroup G).Normal := U.isNormal'
   rintro ⟨u, hu⟩ a
-  obtain ⟨g, hg, rfl⟩ := hu
+  obtain ⟨g, hg, rfl⟩ := (mem_homReducedN U u).1 hu
   apply Subtype.ext
   change A.ρ g (a.1 : A) = a.1
   exact a.2 ⟨g, hg⟩

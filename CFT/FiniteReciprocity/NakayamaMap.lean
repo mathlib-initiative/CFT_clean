@@ -297,6 +297,43 @@ noncomputable def qArrowCharEquiv (X : Type) [AddCommGroup X] [Module ℤ X] :
       ext f x
       simp [LinearMap.toAddMonoidHom_coe])
 
+/-- **`ℚ/ℤ`-valued characters, typed at `CharacterModule`.**  The same identification as
+`qArrowCharEquiv` (post-composition with `qModAddCircleEquiv`), but with codomain literally
+`CharacterModule X` (Mathlib's plain `def`), so that consumers whose target is spelled
+`CharacterModule X` (the `codEquiv` step of `nakayamaTateDualIso`) stay type-correct at
+`.implicit` transparency.  Built field by field rather than as a cast of `qArrowCharEquiv`. -/
+-- blueprint.tex foundations:H-2-ab (ℚ/ℤ coefficient bookkeeping)
+noncomputable def qArrowCharacterModuleEquiv (X : Type) [AddCommGroup X] [Module ℤ X] :
+    (X →ₗ[ℤ] (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)})) ≃ₗ[ℤ] CharacterModule X :=
+  LinearEquiv.ofLinearMap
+    { toFun := fun f => (qModAddCircleEquiv.toLinearMap.comp f).toAddMonoidHom
+      map_add' := fun f g => by ext x; exact map_add qModAddCircleEquiv (f x) (g x)
+      map_smul' := fun c f => by
+        ext x; exact map_smul qModAddCircleEquiv c (f x) }
+    { toFun := fun g =>
+        { toFun := fun x => qModAddCircleEquiv.symm (g x)
+          map_add' := fun x y => by
+            rw [← map_add qModAddCircleEquiv.symm]
+            exact congrArg _ (AddMonoidHom.map_add g x y)
+          map_smul' := fun c x =>
+            map_intCast_smul ((qModAddCircleEquiv.symm.toLinearMap.toAddMonoidHom).comp g)
+              ℤ ℤ c x }
+      map_add' := fun g h => by
+        ext x; exact map_add qModAddCircleEquiv.symm (g x) (h x)
+      map_smul' := fun c g => by
+        ext x; exact map_smul qModAddCircleEquiv.symm c (g x) }
+    (by
+      ext g x
+      exact qModAddCircleEquiv.apply_symm_apply (g x))
+    (by
+      ext f x
+      exact qModAddCircleEquiv.symm_apply_apply (f x))
+
+/-- Value of `qArrowCharacterModuleEquiv`: post-composition with `qModAddCircleEquiv`. -/
+@[simp] lemma qArrowCharacterModuleEquiv_apply (X : Type) [AddCommGroup X] [Module ℤ X]
+    (f : X →ₗ[ℤ] (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)})) (x : X) :
+    qArrowCharacterModuleEquiv X f x = qModAddCircleEquiv (f x) := rfl
+
 /-- **Deliverable 3 — the Tate–Nakayama specialisation** at `i=0`, `A=ℤ`:
 `Ĥ⁰(G, Hom(ℤ,C)) ≅ (Ĥ²(G,ℤ))ᵛ`, where `(-)ᵛ = CharacterModule -`.  Obtained by
 `asIso (nakayamaAdjoint C Zrep 0)` (using `IsIso` from `tn_nakayama_tate`), then

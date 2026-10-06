@@ -25,7 +25,7 @@ Multiplicative Ĥⁱ(Γ, Hom(A',C')) ≃* PontryaginDual (Multiplicative Ĥ²⁻
 * The class-formation invariant map (`FiniteReciprocity.invTop`, blueprint
   `tn:cup-delta-gamma`) plus the `#Γ`-torsion identification
   `ZMod (#Γ) ≅ (1/#Γ)ℤ/ℤ ⊆ ℚ/ℤ` (`FiniteReciprocity.zmodQZTorsionEquiv`) and the
-  torsion/`ℚ/ℤ` arrow bookkeeping (`torsionArrowEquiv`, `qArrowCharEquiv`) turn the
+  torsion/`ℚ/ℤ` arrow bookkeeping (`torsionArrowEquiv`, `qArrowCharacterModuleEquiv`) turn the
   internal-hom `Ĥ²⁻ⁱ(Γ,A') →ₗ[ℤ] Ĥ²(Γ,C')` into `CharacterModule Ĥ²⁻ⁱ(Γ,A')`.
   This is `nakayamaTateDualIso` — the exact general-`i`, general-`A` analogue of
   `FiniteReciprocity.tnZeroDual` (which is the `i = 0`, `A = ℤ` special case).
@@ -110,7 +110,7 @@ noncomputable def nakayamaTateDualIso
         ≃ₗ[ℤ] CharacterModule (tateCohomology A' (2 - i)) :=
     ModuleCat.homLinearEquiv.trans
       ((torsionArrowEquiv (tateCohomology A' (2 - i) : Type) hX).trans
-        (qArrowCharEquiv (tateCohomology A' (2 - i) : Type)))
+        (qArrowCharacterModuleEquiv (tateCohomology A' (2 - i) : Type)))
   -- Assemble: adjoint iso, reindex `i + (2-i) = 2`, post-compose `ihom.mapIso ea`
   -- (kept in `ModuleCat`), then the codomain identification.
   refine asIso (nakayamaAdjoint C' A' i) ≪≫ eqToIso ?_ ≪≫

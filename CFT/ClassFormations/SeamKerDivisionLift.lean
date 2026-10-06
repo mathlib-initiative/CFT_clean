@@ -123,6 +123,8 @@ theorem exists_map_pk_sub_mem_openSubgroup (f : K →+ Θ) {p : ℕ} (hp : p.Pri
     {x : Θ} (hx : pSylowRetraction Θ p hp x = 0) (hxr : x ∈ Set.range f)
     (k : ℕ) (V : OpenAddSubgroup Θ) :
     ∃ z : K, (p ^ k) • f z - x ∈ V := by
+  -- Length (rule 6): necessary (~40 lines: finite quotient, Bézout inversion of `pᵏ`, pull back);
+  -- no extraction; direct, not circular.
   classical
   set W : AddSubgroup Θ := V.toAddSubgroup with hW
   have : Finite (Θ ⧸ W) := AddSubgroup.quotient_finite_of_isOpen W V.isOpen

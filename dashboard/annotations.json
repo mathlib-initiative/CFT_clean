@@ -1,15 +1,4 @@
 {
- "CFT.ClassFormations.CofinalLayerHomTNPosResidualCoeffTransport::backward.isDefEq.respectTransparency=false::homReducedCoeffMap_eq_mor": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ClassFormations.homFixedRepIsoOfSubgroup",
-   "CFT.ClassFormations.homReducedCoeffMap",
-   "CFT.ClassFormations.coeffTransportMor"
-  ],
-  "note": "port-source proof `ext; rfl` (docstring: 'purely definitional'): identifies the reduced coefficient morphism with a composite through the structure-built isos `homFixedRepIsoOfSubgroup` / `residualCoeffRecon*`. seamcheck row uncaptured (unminimised `needs`, 12 CFT constants); the ours-blocked check fails only at the closing `Eq.refl` once `homReducedN` is `@[implicit_reducible]` (tagged here; it removed the statement-level mismatch). Elementwise route blocked by the toIntModule/hV2 diamond and the DFunLike-free ihom carrier (verdict files homFixedRepIsoOfSubgroup.json, homReducedCoeffMap.json, coeffTransportMor.json, difficult).",
-  "task": "port-classformations-l50-2",
-  "date": "2026-10-06"
- },
  "CFT.ClassFormations.DeflationCupProjection::backward.isDefEq.respectTransparency=false::inflCupProj_gen": {
   "cause": "construction",
   "needs": [

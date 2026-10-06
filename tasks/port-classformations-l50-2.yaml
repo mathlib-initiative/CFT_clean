@@ -69,8 +69,16 @@ notes: |
     `resFixedTrivIso_hom_hom_apply` repointed. In CofinalLayer…CoeffTransport: `mem_homReducedN`.
   - Tagged `@[implicit_reducible]`: `homReducedN` (structure literal of known data), `DeflCupAt` (∀-predicate),
     `zrepResKerIso` (body now `(zrepCompatIso (kerQuotEquiv π hπ)).symm`, same type; the old body duplicated it).
-  - Declared (+ annotations): `inflCupProj_gen` (statement passes `(Rep.resFunctor π).map φ` as a pairing on
-    `res A ⊗ res B`), `homReducedCoeffMap_eq_mor` (`ext; rfl` across structure-built isos; uncaptured row).
+  - Declared (+ annotation): `inflCupProj_gen` (statement passes `(Rep.resFunctor π).map φ` as a pairing on
+    `res A ⊗ res B`; its `change … tateDegCast …` is load-bearing: `simp only [← tateDegCast_eq_eqToHom]` alone
+    leaves the `Rep.res π (A ⊗ B)` vs `Rep.res π A ⊗ Rep.res π B` mismatch and the next `rw` fails).
+  Revision 2026-10-08 (reviewer round 1): `homReducedCoeffMap_eq_mor` is no longer a seam (marker and annotation
+  removed; seamcheck row needs_ours []). Elementwise proof: `Rep.hom_ext (DFunLike.ext _ _ fun x => Subtype.ext ?_)`,
+  `@LinearMap.ext ℤ ℤ _ _ _ _ _ _ (Rep.hV2 _) (Rep.hV2 _) _ _ _ fun b => Subtype.ext ?_`, then `rw` through the API
+  lemmas. New rfl API lemmas: `homReducedCoeffMap_hom_apply_coe` (HomLayerReducedInflation),
+  `residualCoeffReconIso_inv_coe` (CofinalLayerHomTNPosResidualNTRecon), `ihomCongrMor_hom_apply_apply` (carrier
+  form, CoeffTransport). Verdicts: homReducedCoeffMap, coeffTransportMor -> api-lemma (rewritten);
+  residualCoeffReconIso -> api-lemma (new). Three-questions comments added to the four 41-46-line proofs.
   - TateLESExactA''Unbounded `tateδUnbounded_exact_at_A''_zero`: `exact hδ0.symm` was a hidden seam; now
     `dsimp only [Iso.refl_hom, eqToIso.hom]; rw [Category.id_comp, hδ0]` (ours-blocked check OK).
   Lessons:
@@ -84,3 +92,11 @@ notes: |
     `set_option … in` as "declared", which then needs an annotation; removing a dead one is cheaper.
   - Watch for API lemmas that already exist in an imported sibling module (`tateSurjInflation_natCast` lives in
     TateSurjInflationDelta): `grep -rn "theorem <def>_"` before adding one, or the build fails with "already declared".
+  - Next time an elementwise proof on a `Rep ℤ` morphism hits "synthesized AddCommGroup.toIntModule … inferred …hV2"
+    at `LinearMap.ext`, pass the instances explicitly (`@LinearMap.ext ℤ ℤ _ _ _ _ _ _ (Rep.hV2 _) (Rep.hV2 _) …`),
+    and state pointwise lemmas on an internal-hom vector as `(show A.V →ₗ[k] B.V from f.hom φ) a = …` (the ihom
+    carrier has no DFunLike): that cleared a seam recorded as `difficult` in two verdict files.
+  - Watch for scratch tests run under `respectTransparency true` while the real theorem still carries the `false`
+    marker: the same `rw` chain fails under the marker; delete the marker first, then elaborate.
+  - Watch for `congr n` closing a goal by default-transparency `rfl`: it was the last hidden `ours` step
+    (residualCoeffReconIso); finish with `congrArg _ (Subtype.ext ?_)` and an API `rw`.

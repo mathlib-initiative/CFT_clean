@@ -123,6 +123,18 @@ noncomputable def ihomCongrMor {k : Type} [CommRing k] {H : Type} [Group H]
       = fB.hom.toLinearMap ∘ₗ φ ∘ₗ eA.inv.hom.toLinearMap :=
   rfl
 
+/-- The `ihomCongrMor eA fB` conjugation on an internal-hom vector, evaluated at a point:
+`(fB ∘ φ ∘ eA⁻¹) a = fB (φ (eA⁻¹ a))`.  Stated on the internal-hom carrier (not on
+`A₁.V →ₗ[k] B₁.V`, the form of `ihomCongrMor_hom_apply`) so it rewrites the elements that
+`Rep.Hom.hom` of an internal-hom morphism produces. -/
+-- blueprint.tex tn:nakayama-tate (Hom form) — ihomCongrMor acts by conjugation, pointwise
+lemma ihomCongrMor_hom_apply_apply {k : Type} [CommRing k] {H : Type} [Group H]
+    {A₁ A₂ B₁ B₂ : Rep k H} (eA : A₁ ≅ A₂) (fB : B₁ ⟶ B₂) (φ : (Rep.ihom A₁).obj B₁)
+    (a : A₂) :
+    (show A₂.V →ₗ[k] B₂.V from (ihomCongrMor eA fB).hom φ) a
+      = fB.hom ((show A₁.V →ₗ[k] B₁.V from φ) (eA.inv.hom a)) :=
+  rfl
+
 /-- **Coefficient transport MORPHISM `T`** over `Q_K = (G ⧸ K) ⧸ N_K`, the honest
 route-2 replacement for `coeffTransportIso` that carries **only** `hAU` (no
 `hfixC`).  Built by `ihomCongrMor` of the kept A-side reconciliation ISO
@@ -247,7 +259,6 @@ lemma homReducedN_triv (A : Rep ℤ G) (U : OpenNormalSubgroup G)
   exact a.2 ⟨g, hg⟩
 
 omit [CompactSpace G] [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Route-2 morphism form of `homReducedCoeffMap_eq`.**  The honest reduced
 coefficient morphism `homReducedCoeffMap` (which itself carries only `hfixA`)
 equals the abstract `res q̄`/internal-hom coefficient morphism `resIhomIso q̄ …`
@@ -256,8 +267,10 @@ followed by the coefficient transport MORPHISM `T = coeffTransportMor` (no
 
 This is the exact analogue of `homReducedCoeffMap_eq` with the C-side iso factor
 `(coeffTransportIso …).hom` replaced by the honest morphism `coeffTransportMor …`;
-the two coincide (both C-side factors are the vector-identity inclusion), so the
-proof is again purely definitional (`ext; rfl`).  Carries only `hAU = hfixA`. -/
+the two coincide (both C-side factors are the vector-identity inclusion).  The proof
+is elementwise: after `Rep.hom_ext` and extensionality on the internal-hom vector it
+rewrites both sides to the same vector through the `_apply`/`_coe` API lemmas of each
+factor.  Carries only `hAU = hfixA`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29); tn:nakayama-tate (Hom form)
 -- morphism form of the reduced Hom inflation coefficient-morphism compatibility (no hfixC)
 lemma homReducedCoeffMap_eq_mor (A C : Rep ℤ G) (U K : OpenNormalSubgroup G)
@@ -290,7 +303,17 @@ lemma homReducedCoeffMap_eq_mor (A C : Rep ℤ G) (U K : OpenNormalSubgroup G)
     Subgroup.Normal.map (U).isNormal' _ (QuotientGroup.mk'_surjective _)
   let : ((K : Subgroup G).map (QuotientGroup.mk' (K : Subgroup G))).Normal :=
     Subgroup.Normal.map (K).isNormal' _ (QuotientGroup.mk'_surjective _)
-  ext
-  rfl
+  refine Rep.hom_ext (DFunLike.ext _ _ fun x => Subtype.ext ?_)
+  refine @LinearMap.ext ℤ ℤ _ _ _ _ _ _ (Rep.hV2 _) (Rep.hV2 _) _ _ _ fun b => Subtype.ext ?_
+  simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
+  rw [homFixedRepIso_inv_hom_apply_coe, coeffTransportMor, ihomCongrMor_hom_apply_apply,
+    residualCoeffReconMorphismC_hom_coe, resIhomIso_hom_hom_apply, Rep.resMap_hom_apply,
+    homFixedRepIso_hom_hom_apply_coe, homReducedCoeffMap_hom_apply_coe, homReducedCoeffStep]
+  simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
+  rw [homFixedRepIso_hom_hom_apply_coe, Foundations.quotInvariantsChange_hom_apply,
+    Submodule.coe_inclusion, Rep.resMap_hom_apply, homFixedRepIso_inv_hom_apply_coe,
+    residualCoeffReconIsoA]
+  refine congrArg _ (congrArg _ (Subtype.ext ?_))
+  rw [residualCoeffReconIso_inv_coe]
 
 end CFT.ClassFormations

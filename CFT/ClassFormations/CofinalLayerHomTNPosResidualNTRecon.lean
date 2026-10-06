@@ -249,6 +249,29 @@ residual layer by the identity on vectors of `M`. -/
       = ((x.1 : (Rep.quotientToInvariants M (U : Subgroup G))).1 : M) :=
   rfl
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+/-- **Compat lemma (inverse)** pinning the `.inv` of the (C) reconciliation iso to the
+underlying-vector identity, the inverse counterpart of `residualCoeffReconIso_hom_coe`. -/
+-- blueprint.tex foundations:inf-res (Prop. 1.29) — residual coeff recon iso inverse: vector-id
+lemma residualCoeffReconIso_inv_coe {k : Type} [CommRing k] (M : Rep k G)
+    (U K : OpenNormalSubgroup G)
+    (hUK : (K : Subgroup G) ≤ (U : Subgroup G)) (hfix : IsFixedBy M (U : Subgroup G))
+    (y : (letI : (K : Subgroup G).Normal := K.isNormal'
+          letI : ((K : Subgroup G).map (QuotientGroup.mk' (K : Subgroup G))).Normal :=
+            Subgroup.Normal.map (K).isNormal' _ (QuotientGroup.mk'_surjective _)
+          Rep.quotientToInvariants (Rep.quotientToInvariants M (K : Subgroup G))
+            ((K : Subgroup G).map (QuotientGroup.mk' (K : Subgroup G))))) :
+    letI : (U : Subgroup G).Normal := U.isNormal'
+    letI : (K : Subgroup G).Normal := K.isNormal'
+    letI : ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))).Normal :=
+      Subgroup.Normal.map (U).isNormal' _ (QuotientGroup.mk'_surjective _)
+    letI : ((K : Subgroup G).map (QuotientGroup.mk' (K : Subgroup G))).Normal :=
+      Subgroup.Normal.map (K).isNormal' _ (QuotientGroup.mk'_surjective _)
+    ((((residualCoeffReconIso M U K hUK hfix).inv.hom y).1
+        : (Rep.quotientToInvariants M (U : Subgroup G))).1 : M)
+      = ((y.1 : (Rep.quotientToInvariants M (K : Subgroup G))).1 : M) :=
+  rfl
+
 /-- **(C-side) coefficient reconciliation iso** for the class module `C`:
 `Rep.res q̄ ((C^U)^{N_U}) ≅ (C^K)^{N_K}`
   (`Rep.quotientToInvariants`). -/

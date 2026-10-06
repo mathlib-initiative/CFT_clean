@@ -342,6 +342,8 @@ theorem inflCupSurj_inflBridge (π : Γ' →* Γ) (hπ : Function.Surjective π)
     (w : tateCohomology ((Rep.res π Z).quotientToInvariants π.ker) 2) :
     (tateInf2 (Rep.res π Z) π.ker).hom w
       = (tateSurjInflation π Z 2 (by norm_num)).hom ((deflCoeffIso π hπ Z 2).inv.hom w) := by
+  -- Length (rule 6): necessary (~40 lines: reduce to `κ.hom u`, then one cocycle computation);
+  -- no reusable piece to extract; direct, not circular.
   -- It suffices to prove the identity on `w = κ.hom u` for `u : Ĥ²(Γ, Z)`; the
   -- original goal follows by taking `u = κ.inv w` and collapsing `κ.hom (κ.inv w) = w`.
   suffices h : ∀ u, (tateInf2 (Rep.res π Z) π.ker).hom ((deflCoeffIso π hπ Z 2).hom.hom u)
@@ -458,6 +460,8 @@ theorem inflCupSurj_cupBridge (π : Γ' →* Γ) (hπ : Function.Surjective π)
           (a ⊗ₜ[ℤ] (Foundations.tateCohomologyIsoOfCompatiblePair (kerQuotEquiv π hπ)
               (zrepResKerIso π hπ) 2).hom b))
       = (nakayamaCup Z).hom ((deflCoeffIso π hπ Z 0).inv.hom a ⊗ₜ[ℤ] b) := by
+  -- Length (rule 6): necessary (~40 lines: two slot relabels + `tateCup_compatiblePair`);
+  -- no extraction (the `hφ` square has no second consumer); direct, not circular.
   -- The quotient-group cup relabels to the `Γ`-side cup through the compatible
   -- pair `κ = (kerQuotEquiv, resFixedTrivIso)` (C-slot) and `zrepResKerIso`
   -- (ℤ-slot), by naturality of `CFT.Cup.tateCup` in the coefficient module

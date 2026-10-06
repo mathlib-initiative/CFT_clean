@@ -106,6 +106,8 @@ theorem exists_tateδ0_eq_layerInfl_pSylow_Nmul_of_seam
       ¬ p ∣ N ∧ Nat.card (G ⧸ (U : Subgroup G)) = N * p ^ k ∧
       (tateδ0 i j hij hexact hmono hA hSE hlcA hlcA'' hf hsurj).hom x
         = layerInfl A' U (N • c₀) := by
+  -- Length (rule 6): necessary (~40 lines, mostly installing the two local topologies);
+  -- no extraction (the assembly steps are already lemmas); direct, not circular.
   -- (1) Base layer `U` and a base lift `a ∈ K` with `f a = x`.
   obtain ⟨U, a, hax⟩ := exists_seamCompactProj_eq i j hij hA hSE hlcA'' x
   -- Compact-Hausdorff topological-group structure on `K = seamCompactLayer j U`.

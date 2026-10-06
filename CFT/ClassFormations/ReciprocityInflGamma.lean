@@ -62,6 +62,7 @@ theorem reciprocity_le_toSubgroup (U K : OpenNormalSubgroup G) (hUK : U ⟶ K) :
   intro x hx
   exact (leOfHom hUK) hx
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Transport of `IsClassModule` along a group isomorphism and a compatible
 coefficient isomorphism.**  If `e : G₁ ≃* G₂` is a group isomorphism of finite
 groups, `C₂ : Rep ℤ G₂` is a class module, and `φ : Rep.res e.toMonoidHom C₂ ≅ C₁`

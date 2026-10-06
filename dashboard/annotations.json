@@ -1,4 +1,118 @@
 {
+ "CFT.ClassFormations.DeflationCupProjectionNegOne::backward.isDefEq.respectTransparency.types=false::deflCupProj_negOne_cochain": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.pull"
+  ],
+  "note": "The port-source statement passes `(Rep.resFunctor π).map φ : res (A ⊗ B) ⟶ res C` (or `pull π (𝟙 (res D))`) where the cochain-level `CFT.Cup.pull` / `tateCup` API expects a morphism out of `res A ⊗ res B`; it typechecks only by unfolding `pull` together with the monoidal structure of `Rep.res` (Mathlib `Representation.tprod`). The proofs already use the `pull_apply` API; the remaining unfolding is in the statement's types, so it cannot be removed here without a statement change. (verdict: dashboard/definitions/CFT.Cup.pull.json, api-lemma)"
+ },
+ "CFT.ClassFormations.DeflationCupProjectionNegOne::backward.isDefEq.respectTransparency=false::deflCupAt_negOne": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.tateSurjInflation",
+   "CFT.Cup.tateCup"
+  ],
+  "note": "Deflation–cup leg braided to the native slot: the statement's cup `tateCup (res A) (res B) (res C) ((resFunctor π).map φ)` and the inflation leg `tateSurjInflation` only line up after unfolding both (seamcheck: not fully captured, the minimised set is an upper bound). Both definitions already have verdicts (`tateCup`: difficult); declared per rule 3. (verdict: dashboard/definitions/CFT.ClassFormations.tateSurjInflation.json, api-lemma); (verdict: dashboard/definitions/CFT.Cup.tateCup.json, difficult)"
+ },
+ "CFT.ClassFormations.DeflationCupProjectionNegOne::backward.isDefEq.respectTransparency=false::tateCohomologyIsoOfCompatiblePair_negOne_tateNegOneClass": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.compatibleNormKerMap"
+  ],
+  "note": "The compatible-pair Tate iso at degree -1 is read on norm-kernel classes through `compatibleNormKerMap`; the proof closes by matching its `Submodule.mapQ`/`liftQ` body. The definition already has its API verdict; per PORT_STANDARD rule 3 the seam is declared, not re-attempted. (verdict: dashboard/definitions/CFT.ProfiniteCohomology.compatibleNormKerMap.json, api-lemma)"
+ },
+ "CFT.ClassFormations.DeflationCupProjectionNegOne::backward.isDefEq.respectTransparency=false::tateSurjDeflation_negOne_eq": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.tateSurjDeflation",
+   "CFT.ClassFormations.kerQuotEquiv"
+  ],
+  "note": "Reconciles `tateSurjDeflation π hπ Y (-1)` with `deflationTateNegOne ≫ negOneKerCompatIso.inv` by unfolding `tateSurjDeflation` (whose inline `kerQuotEquiv` proof differs syntactically from the one in `negOneKerCompatIso`); `negOneKerCompatIso` itself was tagged here and left the load-bearing set. (verdict: dashboard/definitions/CFT.ClassFormations.tateSurjDeflation.json, api-lemma); (verdict: dashboard/definitions/CFT.ClassFormations.kerQuotEquiv.json, api-lemma)"
+ },
+ "CFT.ClassFormations.DeflationCupProjectionNegOne::backward.isDefEq.respectTransparency=false::tateSurjDeflation_negOne_tateNegOneClass": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.kerQuotEquiv",
+   "CFT.ClassFormations.resFixedTrivIso"
+  ],
+  "note": "The degree -1 surjection deflation on explicit classes: the compatible-pair relabel carries the inline proof `simp only [kerQuotEquiv, …]` of `kerQuotEquiv (mk x) = π x` and the `resFixedTrivIso` `Rep.mkIso` literal, both unfolded when matching vectors. Both definitions already have verdicts; declared per rule 3. (verdict: dashboard/definitions/CFT.ClassFormations.kerQuotEquiv.json, api-lemma); (verdict: dashboard/definitions/CFT.ClassFormations.resFixedTrivIso.json, api-lemma)"
+ },
+ "CFT.ClassFormations.DeflationCupProjectionNegSucc::backward.isDefEq.respectTransparency.types=false::pull_tateNegCupCochain": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.pull"
+  ],
+  "note": "The port-source statement passes `(Rep.resFunctor π).map φ : res (A ⊗ B) ⟶ res C` (or `pull π (𝟙 (res D))`) where the cochain-level `CFT.Cup.pull` / `tateCup` API expects a morphism out of `res A ⊗ res B`; it typechecks only by unfolding `pull` together with the monoidal structure of `Rep.res` (Mathlib `Representation.tprod`). The proofs already use the `pull_apply` API; the remaining unfolding is in the statement's types, so it cannot be removed here without a statement change. (verdict: dashboard/definitions/CFT.Cup.pull.json, api-lemma)"
+ },
+ "CFT.ClassFormations.DeflationCupProjectionNegSucc::backward.isDefEq.respectTransparency=false::Phi_pull": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.pull"
+  ],
+  "note": "Seam on `CFT.Cup.pull` (with Mathlib's `Representation.IntertwiningMap.id`): `pull π (𝟙 (Rep.res π D))` is compared with `Psi`/`Phi` of the restricted representation, whose coefficient identity only matches the `pull` body after unfolding. Repointing the `simp only [pull]` step to the `pull_apply` API (done) did not clear it: the residual unfolding sits in the statement's coefficient morphism. (verdict: dashboard/definitions/CFT.Cup.pull.json, api-lemma)"
+ },
+ "CFT.ClassFormations.DeflationCupProjectionNegSucc::backward.isDefEq.respectTransparency=false::Psi_pull": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.pull"
+  ],
+  "note": "Seam on `CFT.Cup.pull` (with Mathlib's `Representation.IntertwiningMap.id`): `pull π (𝟙 (Rep.res π D))` is compared with `Psi`/`Phi` of the restricted representation, whose coefficient identity only matches the `pull` body after unfolding. Repointing the `simp only [pull]` step to the `pull_apply` API (done) did not clear it: the residual unfolding sits in the statement's coefficient morphism. (verdict: dashboard/definitions/CFT.Cup.pull.json, api-lemma)"
+ },
+ "CFT.ClassFormations.DeflationCupProjectionNegSucc::backward.isDefEq.respectTransparency=false::deflCupAt_negSucc": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.tateSurjInflation",
+   "CFT.Cup.tateCup"
+  ],
+  "note": "Deflation–cup leg braided to the native slot: the statement's cup `tateCup (res A) (res B) (res C) ((resFunctor π).map φ)` and the inflation leg `tateSurjInflation` only line up after unfolding both (seamcheck: not fully captured, the minimised set is an upper bound). Both definitions already have verdicts (`tateCup`: difficult); declared per rule 3. (verdict: dashboard/definitions/CFT.ClassFormations.tateSurjInflation.json, api-lemma); (verdict: dashboard/definitions/CFT.Cup.tateCup.json, difficult)"
+ },
+ "CFT.ClassFormations.DeflationCupProjectionNegSucc::backward.isDefEq.respectTransparency=false::tateCohomologyIsoOfCompatiblePair_negSucc_inv_tateNegClass": {
+  "cause": "construction",
+  "needs": [
+   "Rep.EquivariantValueFun"
+  ],
+  "note": "The compatible-pair Tate iso (inverse) at degree ≤ -2 on explicit negative classes: the chain-level comparison goes through `Rep.homEquiv`/`EquivariantValueFun` values, unfolded when matching the transported representative. The definition already has its API verdict; declared per rule 3. (verdict: dashboard/definitions/Rep.EquivariantValueFun.json, api-lemma)"
+ },
+ "CFT.ClassFormations.DeflationCupProjectionNegSucc::backward.isDefEq.respectTransparency=false::tateSurjDeflation_tateNegClass_fiberwise_relabel": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.tateSurjDeflation"
+  ],
+  "note": "Relabel step: unfolds `tateSurjDeflation` into the subgroup deflation followed by the compatible-pair `.inv` relabel to re-express the `mk' π.ker` fibre sum as the `π` fibre sum. The definition already has its API verdict (`tateSurjDeflation_eq_deflation_comp_deflCoeffIso_inv`), whose `deflCoeffIso` form does not match this proof's compatible-pair spelling; declared per rule 3. (verdict: dashboard/definitions/CFT.ClassFormations.tateSurjDeflation.json, api-lemma)"
+ },
+ "CFT.ClassFormations.DeflationSurjNegCochain::backward.isDefEq.respectTransparency.types=false::deflationTermNegLift_mem_cycles": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.shortComplexFunctor"
+  ],
+  "note": "Port-source `respectTransparency.types false` marker, load-bearing (removing it breaks the build: `rewrite` fails / type mismatch). The load-bearing set is Mathlib-only: the term-level `tateComplex`/`inhomogeneousChains` short complexes are read through `HomologicalComplex.shortComplexFunctor` and the homology functors; no Mathlib API states the needed `sc`/`homology` component equations for `tateCohomologyFunctor` (TechDebt.md Part III, 'Mathlib's Tate functor has no map equation'). (`deflationTermNegLift` itself was tagged and left the load-bearing set.)"
+ },
+ "CFT.ClassFormations.DeflationSurjNegCochain::backward.isDefEq.respectTransparency.types=false::deflation_apply_negClass": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "HomologicalComplex.shortComplexFunctor",
+   "tateCohomologyFunctor"
+  ],
+  "note": "Port-source `respectTransparency.types false` marker, load-bearing (removing it breaks the build: `rewrite` fails / type mismatch). The load-bearing set is Mathlib-only: the term-level `tateComplex`/`inhomogeneousChains` short complexes are read through `HomologicalComplex.shortComplexFunctor` and the homology functors; no Mathlib API states the needed `sc`/`homology` component equations for `tateCohomologyFunctor` (TechDebt.md Part III, 'Mathlib's Tate functor has no map equation')."
+ },
+ "CFT.ClassFormations.DeflationSurjNegCochain::backward.isDefEq.respectTransparency.types=false::deflation_tateNeg_desc_plain": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "HomologicalComplex.shortComplexFunctor",
+   "tateCohomologyFunctor"
+  ],
+  "note": "Port-source `respectTransparency.types false` marker, load-bearing (removing it breaks the build: `rewrite` fails / type mismatch). The load-bearing set is Mathlib-only: the term-level `tateComplex`/`inhomogeneousChains` short complexes are read through `HomologicalComplex.shortComplexFunctor` and the homology functors; no Mathlib API states the needed `sc`/`homology` component equations for `tateCohomologyFunctor` (TechDebt.md Part III, 'Mathlib's Tate functor has no map equation')."
+ },
+ "CFT.ClassFormations.DeflationSurjNegCochain::backward.isDefEq.respectTransparency=false::tateSurjDeflation_tateNegClass": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.tateSurjDeflation",
+   "CFT.ClassFormations.kerQuotEquiv"
+  ],
+  "note": "Port-source marker kept: the proof is `simp only [tateSurjDeflation, …]; rw [deflation_apply_negClass …]`, and the statement repeats the inline `simp only [kerQuotEquiv, …]` proof of the compatible pair. Both definitions already have verdicts; declared per rule 3. (verdict: dashboard/definitions/CFT.ClassFormations.tateSurjDeflation.json, api-lemma); (verdict: dashboard/definitions/CFT.ClassFormations.kerQuotEquiv.json, api-lemma)"
+ },
  "CFT.ClassFormations.FlexibilityUNCarrierDescent::upstream::iInf_range_residualNormImage_le_range_unInclusion": {
   "cause": "upstream",
   "needs": [
@@ -36,6 +150,27 @@
    "Rep.quotientToInvariantsFunctor"
   ],
   "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l12-1). `TateCohomology.δ hSfix` is typed on `(S.map (Rep.quotientToInvariantsFunctor ℤ N)).Xᵢ`, the compatible-pair isos on `Sᵢ.quotientToInvariants N`; composing them unfolds Mathlib's `Rep.quotientToInvariantsFunctor`. Without the flag the `calc`/`rw [reassoc_of% key]` steps fail (`Did not find an occurrence of the pattern ((…).hom ≫ TateCohomology.δ hSfix m) ≫ ?h`). Fix upstream: a `quotientToInvariantsFunctor_obj` that is reducible, or state the δ-naturality on the functor-image spelling."
+ },
+ "CFT.ClassFormations.ReciprocityDomainBridge::backward.isDefEq.respectTransparency=false::cohH0FixedIsoInvariants_inv_H0Iso_coe": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.fixedInvariantsEquiv"
+  ],
+  "note": "The `hstep` restatement reads `(cohH0FixedIsoInvariants A U).inv` (tagged here) through `(fixedInvariantsEquiv A U).symm`, a `LinearEquiv` literal unfolded by the closing `rfl`. The definition already has its API verdict; declared per rule 3. (verdict: dashboard/definitions/CFT.ClassFormations.fixedInvariantsEquiv.json, api-lemma)"
+ },
+ "CFT.ClassFormations.ReciprocityInflGamma::backward.isDefEq.respectTransparency=false::isClassModule_of_mulEquiv": {
+  "cause": "construction",
+  "needs": [
+   "CFT.TateNakayama.IsClassModule"
+  ],
+  "note": "Transport of `IsClassModule` along a group isomorphism and a rep iso: the proof destructures the `IsClassModule` predicate (`Subgroup.map`/`MulEquiv.subgroupMap` images of subgroups) by unfolding it. The definition already has its API verdict; declared per rule 3. (verdict: dashboard/definitions/CFT.TateNakayama.IsClassModule.json, api-lemma)"
+ },
+ "CFT.ClassFormations.ReciprocityInflGamma::erw=::reciprocityLayerCohMap_section": {
+  "cause": "upstream",
+  "needs": [
+   "CFT.Foundations.hom_eqToHom_res_apply"
+  ],
+  "note": "`erw [CFT.Foundations.hom_eqToHom_res_apply hP]` kept: `rw` fails with 'Did not find an occurrence of the pattern' (tested in port-classformations-l51-2) — the `eqToHom` factor of the tagged `reciprocityLayerCoeffHomInv` sits between `Rep.res (e.comp e⁻¹)` and `Rep.res (MonoidHom.id _)` spellings that match only up to instance-level unfolding. The other three `erw` of this chunk (two `Rep.hom_comp`, one `ModuleCat.hom_inv_apply`) were demoted to `rw`."
  },
  "CFT.ClassFormations.TateLESBoundaryZeroSnakeMixedCore::backward.isDefEq.respectTransparency=false::unMixedSnakeSrcReconcile": {
   "cause": "upstream",

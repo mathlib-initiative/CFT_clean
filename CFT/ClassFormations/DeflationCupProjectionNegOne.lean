@@ -74,6 +74,7 @@ noncomputable def negOneKerCompatIso (π : Γ' →* Γ) (hπ : Function.Surjecti
 -- tagged so consumers unfold it at `.implicit` (PORT_STANDARD rule 3).
 attribute [implicit_reducible] negOneKerCompatIso
 
+set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex profinite-cohom:deflation (clause (iii), degree -1); eq:finrec-infl-cup
 omit [DecidableEq Γ'] [DecidableEq Γ] in
 /-- **Degree-`(-1)` reconciliation of the honest surjection deflation.**
@@ -139,6 +140,7 @@ theorem tateSurjDeflation_negOne_conj (π : Γ' →* Γ) (hπ : Function.Surject
 section
 open CFT.ProfiniteCup
 
+set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex foundations:conj (Prop. 1.18); foundations:tate-cor-res (Prop. 1.20)
 /-- **Compatible-pair Tate iso at degree `-1` on an explicit norm-kernel class.**
 For a group isomorphism `e : H₁ ≃* H₂`, `A : Rep ℤ H₁`, `B : Rep ℤ H₂` and a
@@ -179,6 +181,7 @@ theorem tateCohomologyIsoOfCompatiblePair_negOne_tateNegOneClass
   rw [hA, hclass, ← ModuleCat.comp_apply, ← ModuleCat.comp_apply, hconj]
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex profinite-cohom:deflation (clause (iii), degree -1) — deflation on explicit class
 omit [DecidableEq Γ'] [DecidableEq Γ] in
 /-- **Degree-`(-1)` honest surjection deflation on an explicit norm-kernel class.**
@@ -224,9 +227,8 @@ theorem tateSurjDeflation_negOne_tateNegOneClass (π : Γ' →* Γ)
 end
 
 section
--- Pin `Rep.hV2` as the `Module ℤ` instance so the norm sums over `A.V` use the
--- same `ℤ`-module structure `Finset.sum_nbij'` synthesises (avoids the `Module ℤ`
--- diamond `A.hV2` vs `AddCommGroup.toIntModule`; cf. `tasks/sources/ELABORATION.md`).
+-- `port-source` pinned `attribute [local instance 100000] Rep.hV2` here; deleted in the port: dead
+-- since `Rep.hV2` carries priority 1100 in Mathlib (`TechDebt.md` §C17).
 
 open CFT.Cup in
 -- blueprint.tex profinite-cohom:deflation (clause iii, deg -1) — descended coeff-norm lies in ₙA
@@ -487,6 +489,7 @@ theorem deflCupProj_negOne (π : Γ' →* Γ) (hπ : Function.Surjective π)
 
 end
 
+set_option backward.isDefEq.respectTransparency false in
 open CFT.Cup in
 -- blueprint.tex eq:finrec-infl-cup — deflation–cup leg, q = -1 branch (braid to (-1, p))
 omit [DecidableEq Γ'] [DecidableEq Γ] in

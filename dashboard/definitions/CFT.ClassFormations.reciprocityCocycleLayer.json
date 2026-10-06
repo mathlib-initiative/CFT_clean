@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.reciprocityCocycleLayer",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl-API lemma `reciprocityCocycleLayer_eq` (the `mapCocycles₂` image of `fundamentalCocycleLayer fm K`) next to the def in CFT/ClassFormations/ReciprocityInflGamma.lean; the `hc'` steps of reciprocityLayer_isFundamental and reciprocityLayer_tateInf2_eq_inflation rewrite with it instead of closing by a default-transparency `exact`",
+   "outcome": "seam removed from reciprocityLayer_isFundamental and reciprocityLayer_tateInf2_eq_inflation",
+   "evidence": "seamcheck before/after on the slab modules (.lake/seams.json, two runs): the definition no longer appears in any `needs`; `lake build` of the six slab modules and of the importers ReciprocityLayerProj / FiniteLayerHomTN stays green."
+  }
+ ],
+ "reason": "A tactic-built def (`classical`, a `haveI` Fintype instance, then `exact`), not a clean wrapper; the unfolding equation is the interface.",
+ "task": "port-classformations-l51-2",
+ "date": "2026-10-06"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.cohH0FixedIsoInvariants",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] cohH0FixedIsoInvariants` after the def in CFT/ClassFormations/ReciprocityLayerData.lean; rebuild importers; re-run seamcheck",
+   "outcome": "seam removed from cohH0FixedIsoInvariants_inv_H0Iso_coe (remaining need: fixedInvariantsEquiv, which has its own api-lemma verdict)",
+   "evidence": "seamcheck before/after on the slab modules (.lake/seams.json, two runs): the definition no longer appears in any `needs`; `lake build` of the six slab modules and of the importers ReciprocityLayerProj / FiniteLayerHomTN stays green."
+  }
+ ],
+ "reason": "Transparent wrapper: the iso composite `groupCohomology.H0Iso _ ≪≫ (fixedInvariantsEquiv A U).toModuleIso`.",
+ "task": "port-classformations-l51-2",
+ "date": "2026-10-06"
+}

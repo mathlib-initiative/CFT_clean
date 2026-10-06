@@ -59,6 +59,7 @@ private lemma partialProd_symm_map {H₁ H₂ : Type} [Group H₁] [Group H₂]
   | zero => simp only [Fin.partialProd_zero, map_one]
   | succ j ih => rw [Fin.partialProd_succ, Fin.partialProd_succ, map_mul, ih]
 
+set_option backward.isDefEq.respectTransparency false in
 open CFT.Cup in
 -- blueprint.tex foundations:conj (Prop. 1.18) — compatible-pair Tate iso `.inv` on `tateNegClass`
 /-- **Compatible-pair Tate iso (inverse) on an explicit negative Tate class (`q ≤ -2`).**
@@ -252,10 +253,10 @@ theorem deflation_tateNegClass_fiberwise_int (π : Γ' →* Γ)
   exact CFT.ProfiniteCup.deflation_tateNegClass_fiberwise' (Rep.res π A) π.ker m x hx hq
 
 section
--- Pin `Rep.hV2` as the `Module ℤ` instance to avoid the `Module ℤ` diamond
--- (`A.hV2` vs `AddCommGroup.toIntModule`) when the negative-Tate binders and the
--- compatible-pair relabel are specialised at `k = ℤ`; cf. `tasks/sources/ELABORATION.md`.
+-- `port-source` pinned `attribute [local instance 100000] Rep.hV2` here; deleted in the port: dead
+-- since `Rep.hV2` carries priority 1100 in Mathlib (`TechDebt.md` §C17).
 
+set_option backward.isDefEq.respectTransparency false in
 open CFT.Cup in
 -- blueprint.tex profinite-cohom:deflation-chain (i ≤ -2, surjection framework) — relabel step
 /-- **Relabel step of the surjection-framework fibre-sum deflation.**  Given the
@@ -264,10 +265,9 @@ subgroup fibre-sum deflation leg outputs `xbar₀`, `hxbar₀`, `hdefl₀`, `hX�
 compatible-pair Tate iso `.inv` (via
 `tateCohomologyIsoOfCompatiblePair_negSucc_inv_tateNegClass`) that finishes the
 definition of `tateSurjDeflation` and re-expresses the `mk' π.ker`-fibre-sum as the
-`π`-fibre-sum.  Split off (with the `Rep.hV2` local instance) from
-`tateSurjDeflation_tateNegClass_fiberwise` so the `k = ℤ` compatible-pair relabel
-avoids the `Module ℤ` diamond that the subgroup deflation leg would otherwise
-re-trigger under the same local instance. -/
+`π`-fibre-sum.  Split off from `tateSurjDeflation_tateNegClass_fiberwise` so the
+`k = ℤ` compatible-pair relabel avoids the `Module ℤ` diamond that the subgroup
+deflation leg would otherwise re-trigger. -/
 theorem tateSurjDeflation_tateNegClass_fiberwise_relabel (π : Γ' →* Γ)
     (hπ : Function.Surjective π) (A : Rep ℤ Γ) (m : ℕ) [NeZero m]
     (hq : (Int.negSucc m : ℤ) ≤ 0)
@@ -366,6 +366,7 @@ end
 
 section
 
+set_option backward.isDefEq.respectTransparency false in
 omit [Finite Γ'] [Finite Γ] [DecidableEq Γ'] [DecidableEq Γ] in
 /-- **`Ψ` commutes with the honest inflation `pull π (𝟙 …)`.**  Surjection-framework
 analogue of `CFT.ProfiniteCup.Psi_infCochain`: the homogeneous comparison map `Ψ`
@@ -385,6 +386,7 @@ theorem Psi_pull (π : Γ' →* Γ) (D : Rep ℤ Γ) (n : ℕ) (y : (Fin n → �
   rw [harg]
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 omit [Finite Γ'] [Finite Γ] [DecidableEq Γ'] [DecidableEq Γ] in
 /-- **`Φ` commutes with the honest inflation `pull π (𝟙 …)`.**  Surjection-framework
 analogue of `CFT.ProfiniteCup.Phi_infCochain`: the homogeneous-to-inhomogeneous
@@ -597,6 +599,7 @@ theorem deflCupProj_negSucc (π : Γ' →* Γ) (hπ : Function.Surjective π)
     intro c₁ c₂ h₁ h₂ hcc; subst hcc; rfl
   exact key _ _ _ _ (deflCupProj_negSucc_cochain π hπ A B C φ m q x xbar hX βc)
 
+set_option backward.isDefEq.respectTransparency false in
 open CFT.Cup in
 -- blueprint.tex eq:finrec-infl-cup — deflation–cup leg, q ≤ -2 branch (braid to (Int.negSucc m, p))
 omit [DecidableEq Γ'] [DecidableEq Γ] in

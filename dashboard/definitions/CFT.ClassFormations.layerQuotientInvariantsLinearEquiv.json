@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.layerQuotientInvariantsLinearEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "repointed recDomain_fwd_mem to the existing rfl-API lemma `layerQuotientInvariantsLinearEquiv_coe` (`rw` after the `simp only`; as a simp argument it was unused); new rfl-API lemma `layerQuotientInvariantsLinearEquiv_symm_coe` in CFT/ClassFormations/ReciprocityLayerTransport.lean, used by recDomain_bwd_mem",
+   "outcome": "seam removed from recDomain_fwd_mem, recDomain_bwd_mem and reciprocityLayer_tateInf2_eq_inflation",
+   "evidence": "seamcheck before/after on the slab modules (.lake/seams.json, two runs): the definition no longer appears in any `needs`; `lake build` of the six slab modules and of the importers ReciprocityLayerProj / FiniteLayerHomTN stays green."
+  }
+ ],
+ "reason": "A `LinearEquiv` structure literal with membership proofs, not a wrapper; its vector-level apply lemmas (identity on the underlying `A`-vectors) are the interface.",
+ "task": "port-classformations-l51-2",
+ "date": "2026-10-06"
+}

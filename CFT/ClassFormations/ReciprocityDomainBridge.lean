@@ -141,6 +141,7 @@ noncomputable def recDomainTransport (h : U ≤ K) :
 -- consumers read its components at `.implicit` (PORT_STANDARD rule 3).
 attribute [implicit_reducible] recDomainTransport
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Underlying-`A`-vector computation of `(cohH0FixedIsoInvariants A U).inv` through the
 `H0Iso` identification: it preserves the underlying vector of `A`. -/
 -- blueprint.tex cf:rec (domain identification `H⁰(C^U) ≅ C^G`, underlying-vector computation)

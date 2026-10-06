@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.reciprocityQuotientEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] reciprocityQuotientEquiv` after the def in CFT/ClassFormations/ReciprocityInflationBridge.lean; rebuild importers; re-run seamcheck",
+   "outcome": "seam removed from reciprocityLayer_isClassModule, reciprocityLayerCohMap_surjective, reciprocityLayerCohMap_section, reciprocityLayer_tateInf2_eq_inflation, reciprocityLayer_isFundamental",
+   "evidence": "seamcheck before/after on the slab modules (.lake/seams.json, two runs): the definition no longer appears in any `needs`; `lake build` of the six slab modules and of the importers ReciprocityLayerProj / FiniteLayerHomTN stays green."
+  }
+ ],
+ "reason": "Transparent wrapper: a relabel of `QuotientGroup.quotientQuotientEquivQuotient _ _ (leOfHom π)`.",
+ "task": "port-classformations-l51-2",
+ "date": "2026-10-06"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.negOneKerCompatIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] negOneKerCompatIso` after the def in CFT/ClassFormations/DeflationCupProjectionNegOne.lean; re-run seamcheck",
+   "outcome": "removed from the load-bearing set of tateSurjDeflation_negOne_eq (remaining: tateSurjDeflation, kerQuotEquiv, both with api-lemma verdicts; declared)",
+   "evidence": "seamcheck before/after on the slab modules (.lake/seams.json, two runs): the definition no longer appears in any `needs`; `lake build` of the six slab modules and of the importers ReciprocityLayerProj / FiniteLayerHomTN stays green."
+  }
+ ],
+ "reason": "Transparent wrapper: a relabel of `Foundations.tateCohomologyIsoOfCompatiblePair (kerQuotEquiv π hπ) (resFixedTrivIso …) (-1)`.",
+ "task": "port-classformations-l51-2",
+ "date": "2026-10-06"
+}

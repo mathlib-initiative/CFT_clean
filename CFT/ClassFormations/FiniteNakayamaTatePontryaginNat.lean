@@ -363,8 +363,8 @@ lemma nakayamaTateDualIso_toAddEquiv_apply {G : Type} [Group G] [Finite G]
   -- After pushing the relabel through `ihom.map`, both sides are the same `eqToHom`
   -- transport of the curry-adjoint value: definitionally equal by `monoidalClosed_curry`/braiding
   -- unfolding (now cheap, the outer identifications having been peeled).  This step was an
-  -- `erw` of `ModuleCat.hom_comp`, `LinearMap.comp_apply` whose rewrites were never needed: it closed
-  -- by its trailing `rfl`.
+  -- `erw` of `ModuleCat.hom_comp`, `LinearMap.comp_apply` whose rewrites were never needed:
+  -- it closed by its trailing `rfl`.
   rfl
 
 /-- **Applied form of the finite Nakayama–Tate Pontryagin equivalence**

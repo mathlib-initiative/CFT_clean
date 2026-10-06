@@ -251,7 +251,7 @@ theorem tateProfiniteZero_padic_addEquiv_layerComponent_evalAux
     normPadicCofinalEquiv_apply p _ hfin hdir hcof hdir (kerPrimary_directed _ p hdir)
       (smulRange_pow_directed p) (smulRange_pow_le_kerPrimary _ p)
       (kerPrimary_le_smulRange_pow _ p hcof)]
-  erw [rTensor_congr_refl_comp p _ (tateProfiniteZeroLayerProj A U₀).hom]
+  rw [rTensor_congr_refl_comp p _ (tateProfiniteZeroLayerProj A U₀).hom]
   refine (tensorPadic_equiv_invLim_padic'_naturality_coe p _ _ n).trans ?_
   rw [AddEquiv.apply_symm_apply]
   -- Reduced (peeled) goal:

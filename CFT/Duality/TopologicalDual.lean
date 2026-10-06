@@ -1177,6 +1177,7 @@ pairing map `θᵢ` (`dual:topological-pairing`(b)).  The bare function
 `thetaLeZeroCts` packaged as `Ĥⁱ(G,Hom(A,C)) →+ Ĥ²⁻ⁱ(G,A)^∨`, ready to be promoted
 to `≃ₜ+` once `dual-1-3-1` supplies continuity. -/
 -- blueprint.tex dual:topological-pairing (b) (θᵢ as AddMonoidHom, i ≤ 0)
+@[implicit_reducible]
 noncomputable def thetaLeZeroCtsHom (A C : Rep ℤ G) [Module.Finite ℤ A]
     (fmC : FormationModule C) (hCd : IsDiscrete C) (i : ℤ) (hi : i ≤ 0)
     (hlc : IsLevelCompact (homRep A C))
@@ -1234,6 +1235,7 @@ pairing map `θᵢ` (`dual:topological-pairing`(b)).  Since the assembled map is
 continuous unconditionally (discrete source), this can be promoted directly to
 `≃ₜ+` in the `dual-4` assembly. -/
 -- blueprint.tex dual:topological-pairing (b) (θᵢ as AddMonoidHom, i ≥ 2)
+@[implicit_reducible]
 noncomputable def thetaGeTwoCtsHom (A C : Rep ℤ G) [Module.Finite ℤ A]
     (fmC : FormationModule C) (hCd : IsDiscrete C) (i : ℤ) (hi : 2 ≤ i)
     (hj : (2 - i : ℤ) ≤ 0)
@@ -1286,6 +1288,7 @@ theorem thetaOneCts_map_add (A C : Rep ℤ G) [Module.Finite ℤ A]
 pairing map `θ₁` (`dual:topological-pairing`(b)).  Continuous unconditionally
 (discrete source), so promotable directly to `≃ₜ+` in the `dual-4` assembly. -/
 -- blueprint.tex dual:topological-pairing (b) (θᵢ as AddMonoidHom, i = 1)
+@[implicit_reducible]
 noncomputable def thetaOneCtsHom (A C : Rep ℤ G) [Module.Finite ℤ A]
     (fmC : FormationModule C) (hCd : IsDiscrete C) :
     TateDisc (homRep A C) 1 →+ (TateDisc A 1 →ₜ+ QModZd) where

@@ -1730,6 +1730,7 @@ pairing `dualityPairing₁`.  As an abstract additive map this *is*
 the dual — matching `thetaLeZero`/`thetaGeTwo`.  (The topological/continuity
 refinement of the codomain is deferred to `dual-1-3`.) -/
 -- blueprint.tex dual:topological-pairing (b) (adjoint pairing θᵢ, i = 1)
+@[implicit_reducible]
 noncomputable def thetaOne (A C : Rep ℤ G) [Module.Finite ℤ A]
     (fmC : FormationModule C) (hCd : IsDiscrete C) :
     ↥(tateProfinite (homRep A C) 1) →+ ↥(tateProfinite A 1) →+ QModZ :=

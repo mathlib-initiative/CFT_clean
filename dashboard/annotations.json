@@ -238,6 +238,16 @@
   "task": "port-debt-foundations-shapiro-1",
   "date": "2026-10-05"
  },
+ "CFT.Foundations.Shapiro::backward.isDefEq.respectTransparency=false::shEval1": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.coind",
+   "Representation.coindV"
+  ],
+  "note": "Declared seam, documented-open debt, NOT reduced (task port-debt-foundations-shapiro-1, revision 2). The flag guards the membership sub-proof `hinv'` of the def body: evaluating the invariance equation `(coind H.subtype A).ρ (H.subtype h) x = x` at `1`. Mathlib's `Representation.coind` is elaborated under `respectTransparency.types false` and its `restrict` proof `fun x hx g h₁ => …` reads `coindV` membership by unfolding, so the evaluated form `↑((funLeft …).restrict ⋯ ↑x) 1` is ill-typed at `.implicit`. No API route exists: `with_implicit rw [Representation.coind_apply, LinearMap.coe_restrict_apply, LinearMap.funLeft_apply]` fails (`Application type mismatch … expected ∀ x ∈ coindV …, funLeft … x ∈ coindV …`), and `with_implicit simp only [Representation.coind_apply, LinearMap.coe_restrict_apply, LinearMap.funLeft_apply, one_mul]` stops at the `restrict` term. The revision-1 attempt (a `have` ascribing the evaluated type to `congrArg …`) only hid the seam (TechDebt Part I, PORT_STANDARD §3 rule 8) and was reverted. No CFT constant. Upstream: an evaluation simp lemma `Representation.coind_apply_coe_apply : ((coind φ ρ h) f).1 h₁ = f.1 (h₁ * h)` in Mathlib's Coinduced.lean, or a `coind` body typed at implicit.",
+  "task": "port-debt-foundations-shapiro-1",
+  "date": "2026-10-05"
+ },
  "CFT.Foundations.Shapiro::upstream::shPhi_naturality": {
   "cause": "upstream",
   "needs": [
@@ -3111,6 +3121,10 @@
   "CFT.Foundations.Shapiro::backward.isDefEq.respectTransparency=false::cor_comp_sh_eq_zero": {
    "cause": "construction",
    "reason": "Refreshed 2026-10-05 (task port-debt-foundations-shapiro-1): flag measured load-bearing as the declaration of an `ours` seam (`CFT.Foundations.corNorm`) — see the top-level annotation `CFT.Foundations.Shapiro::backward.isDefEq.respectTransparency=false::cor_comp_sh_eq_zero` for the seam and the fix."
+  },
+  "CFT.Foundations.Shapiro::backward.isDefEq.respectTransparency=false::shEval1": {
+   "cause": "upstream",
+   "reason": "Refreshed 2026-10-05 (task port-debt-foundations-shapiro-1, revision 2): flag measured load-bearing (Mathlib's `Representation.coind` evaluation has no implicit-transparency route) — see the top-level annotation `CFT.Foundations.Shapiro::backward.isDefEq.respectTransparency=false::shEval1` for the seam and the upstream fix."
   },
   "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::groupCohomologyIso_barResolution_hom": {
    "cause": "upstream",

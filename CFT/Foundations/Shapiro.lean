@@ -1245,6 +1245,7 @@ section DegreeZero
 
 variable (H : Subgroup G) (A : Rep k H)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Evaluation-at-1 on invariants.** For a `G`-invariant coinduced function
 `x ∈ (coind H.subtype A)ᴳ`, its value `x(1) ∈ A` is `H`-invariant, so evaluation
 at `1 : G` defines a `k`-linear map `(coind H.subtype A)ᴳ →ₗ[k] Aᴴ`.
@@ -1269,8 +1270,13 @@ noncomputable def shEval1 :
     -- `G`-invariance of `x`
     have hinv : ((coind H.subtype A).ρ (H.subtype h)) x.1 = x.1 :=
       (Representation.mem_invariants _ _).1 x.2 (H.subtype h)
-    have hinv' : (x.1 : G → A) (1 * H.subtype h) = (x.1 : G → A) 1 :=
-      congrArg (fun z : A.ρ.coindV H.subtype => (z : G → A) 1) hinv
+    -- Mathlib's `Representation.coind` body is ill-typed at `.implicit` transparency (its
+    -- `restrict` proof reads `coindV` membership by unfolding), so evaluating `hinv` at `1`
+    -- needs the flag above; no `with_implicit` rewrite route exists (task
+    -- port-debt-foundations-shapiro-1, dashboard/definitions/CFT.Foundations.shEval1.json).
+    have hinv' : (x.1 : G → A) (1 * H.subtype h) = (x.1 : G → A) 1 := by
+      have := congrArg (fun z : A.ρ.coindV H.subtype => (z : G → A) 1) hinv
+      simpa [Representation.coind_apply] using this
     rw [mul_one] at hc
     rw [one_mul] at hinv'
     exact hc.symm.trans hinv'⟩
@@ -1519,9 +1525,8 @@ theorem cor_comp_sh_eq_zero (B : Rep k G) (H : Subgroup G) [Finite (G ⧸ H)] :
     intro x σ
     have hinv : ((coind H.subtype A).ρ σ) x.1 = x.1 :=
       (Representation.mem_invariants _ _).1 x.2 σ
-    have h2 : (x.1 : G → A) (1 * σ) = (x.1 : G → A) 1 :=
-      congrArg (fun z : A.ρ.coindV H.subtype => (z : G → A) 1) hinv
-    rwa [one_mul] at h2
+    have h2 := congrArg (fun z : A.ρ.coindV H.subtype => (z : G → A) 1) hinv
+    simpa [Representation.coind_apply] using h2
   -- Its value at `1` is `H`-invariant.
   have ha : ∀ (x : (coind H.subtype A).ρ.invariants) (h : H),
       A.ρ h ((x.1 : G → A) 1) = (x.1 : G → A) 1 := by

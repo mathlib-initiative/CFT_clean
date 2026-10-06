@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.tateHomRepPSylow",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the def",
+   "outcome": "works: the seam rows (PrimaryComponentPackaging.isClosed_comap_tateHomRepPSylow) drop the definition from needs; remaining needs are Mathlib only (convention/upstream); dependents build",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.Duality.PrimaryComponentPackaging CFT.Duality.PrimeToPTorsionPPartIsoDisc CFT.Duality.PrimaryComponent: no FAIL row names a CFT.* definition"
+  }
+ ],
+ "reason": "Transparent wrapper. CFT/Duality/PrimaryComponent.lean: `abelianProfinitePSylow p ↥(tateProfinite (homRep A C) i)` — a plain alias of the p-Sylow subgroup at a fixed carrier, no case split or construction.",
+ "task": "port-duality-l55-2",
+ "date": "2026-10-04"
+}

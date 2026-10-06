@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-continuousinfresshiftlayerleft-1
 title: 'Debt reduction: ContinuousInfResShiftLayerLeft — 3 set_option, 1 erw: coeff-map API lemmas + Foundations kernel.ι
   compat'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The module has 3 scoped core flags (all backward.isDefEq.respectTransparency=false) and 1 erw; before-change count
@@ -92,3 +92,21 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 1, "change": 4, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (worker, 2026-10-03) — all three groups landed, no Foundations edit.
+  Counts before → after: set_option (core) 3 → 0; erw 1 → 0; change 4 → 2 (the two kept: the degree-normalising
+  `change` in `layerKerInfRightMap_comp_ι` and the re-elaboration `change` in `layerKerInfRightKernelIso`).
+  Per-site outcome:
+  | site | decl | outcome |
+  |---|---|---|
+  | L136 flag + `change` | layerInfResShiftLeftInflMap_refl | removed: new API lemma `layerInfResShiftLeftCoeffMap_refl_toLinearMap`; `hf` re-proved by `rw [quotMap_comp_mk', …, QuotientGroup.map_mk]` instead of `ext g; rfl`. Residual hidden row Mathlib-only (`Representation.IntertwiningMap.id`, closing `rfl` of `LinearMap.id = (𝟙 X).hom.toLinearMap`) → annotated `::upstream::` (RELOCATED). |
+  | L158 flag + `change` | layerInfResShiftLeftInflMap_comp | removed: new API lemma `layerInfResShiftLeftCoeffMap_comp_toLinearMap`; residual hidden row Mathlib-only (`QuotientGroup.map` bookkeeping) → `::upstream::` (RELOCATED). |
+  | L379 erw | layerKerInfRightKernelObjIso_hom_comp_ι | removed: plain `rw [kernelIsoOfEq_hom_comp_ι (g := ((evaluation _ _).obj V).map _)]` (instantiate the lemma at the goal's spelling, TechDebt §10). Row HB-TIMEOUT at default budget, FAIL Mathlib-only at 40M units → `::upstream::` (RELOCATED). |
+  | L427 flag | layerKerInfRightMap_comp_ι | removed WITHOUT the Foundations lemma: `rw [hcoeff]` then `refine (CFT.Foundations.kerInflationFunctorChange_comp_ι_assoc _ _ _ _ _ _ _).trans ?_` (the existing hand-associated lemma; a bare `rw` misses because the composite's middle object is `(kerInflationFunctor _ _).obj _`), `tail` via `refine (groupCohomology.map_comp _ _ _ _ _).symm.trans ?_`, close by `exact congrArg (kernel.ι _ ≫ ·) tail`. Row HB-TIMEOUT at default, FAIL Mathlib-only (needs_ours empty) at 40M → `::upstream::` (RELOCATED). |
+  Ledger: deleted the two `::backward.isDefEq.respectTransparency=false::layerInfResShiftLeftInflMap_refl/_comp` construction entries; added four `::upstream::` entries. Verdict written: dashboard/definitions/CFT.ProfiniteCohomology.layerInfResShiftLeftCoeffMap.json (api-lemma). Cited: layerInfResShiftCoeffIncl (api-lemma), kerInflationFunctor / shiftUpFunctor (tagged). No verdict needed for kerInflationShiftFunctorChange/shiftUp (not in any needs set).
+  Seamcheck (CFT.ProfiniteCohomology.ContinuousInfResShiftLayerLeft): before — 3 declared ours rows (2 annotated, 1 not); after — declared 0, hidden ours 0, fail 4 hidden Mathlib-only + 2 HB-TIMEOUT (both FAIL Mathlib-only under `--hb-recheck-units 40000000`, .lake/seams4.json). F43: no undeclared row with non-empty needs_ours (layerInfResShiftInf_naturality_aux and shiftUpChange_comp_fixedIncl_eq are pre-existing Mathlib-only rows).
+  Lessons:
+  - Next time a coefficient goal of `groupCohomology.map_congr` compares a tagged composite with `𝟙`/a composite, state the identity/composition law at the `.hom.toLinearMap` spelling and prove it pointwise with the `_val` lemma on BOTH sides; closing one side by defeq leaves a hidden `ours` seam on the inner `Rep.ofHom` (seamcheck caught `layerInfResShiftCoeffIncl`).
+  - Next time a `rw [← Category.assoc]` / `rw [lemma_assoc]` fails on a functor-object composite (`(F ⋙ G).obj` vs `kernel (…)`), apply the existing hand-associated lemma with `refine (lemma …).trans ?_` and close with `congrArg (f ≫ ·) h` instead of a flag: unification by elaboration is checked honest by seamcheck (needs_ours empty here).
+  - Next time an `erw [lemma]` crosses a Mathlib `evaluation`/`app` spelling, first try `rw [lemma (g := <goal's spelling>)]`; instantiating the implicit to the goal's form made a plain `rw` match.
+  - Watch for HB-TIMEOUT rows after removing a flag: the gate does not fail on them, but the `--hb-recheck-units 40000000` probe takes ~15–20 min per module (run it under `nohup … &` and poll; the 600 s bash cap kills a foreground run).

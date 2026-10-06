@@ -76,6 +76,7 @@ variable {A' A A'' : Rep k G} (i : A' ⟶ A) (j : A ⟶ A'')
 the middle node `Θⁿ(G,A)` (any degree `n`).  The composite is zero because
 `i ≫ j = 0`, whence `tateProfiniteMap` of the composite vanishes. -/
 -- blueprint.tex cf:tate-les-lc (the node Θⁿ(G,A))
+@[implicit_reducible]
 noncomputable def tateLESComplexA (n : ℤ) : ShortComplex (ModuleCat.{u} k) :=
   ShortComplex.mk (tateLESMapι A' A i n) (tateLESMapj A A'' j n)
     (by
@@ -88,6 +89,7 @@ noncomputable def tateLESComplexA (n : ℤ) : ShortComplex (ModuleCat.{u} k) :=
 at the node `Θⁿ(G,A'')` (negative range `n ≤ -1`, where the boundary `δⁿ` is
 defined). -/
 -- blueprint.tex cf:tate-les-lc (the node Θⁿ(G,A''), n ≤ -1)
+@[implicit_reducible]
 noncomputable def tateLESComplexA'' (n : ℤ) (hn : n ≤ -1) :
     ShortComplex (ModuleCat.{u} k) :=
   ShortComplex.mk (tateLESMapj A A'' j n)
@@ -98,6 +100,7 @@ noncomputable def tateLESComplexA'' (n : ℤ) (hn : n ≤ -1) :
 `cf:tate-les-lc`(i) at the node `Θⁿ⁺¹(G,A')` (negative range `n ≤ -1`, i.e. the
 target degree `n+1 ≤ 0`). -/
 -- blueprint.tex cf:tate-les-lc (the node Θⁿ⁺¹(G,A'), n ≤ -1)
+@[implicit_reducible]
 noncomputable def tateLESComplexA' (n : ℤ) (hn : n ≤ -1) :
     ShortComplex (ModuleCat.{u} k) :=
   ShortComplex.mk (tateδLES A' A A'' i j hij hexact hmono hA' hA hA'' hi hj h n hn)

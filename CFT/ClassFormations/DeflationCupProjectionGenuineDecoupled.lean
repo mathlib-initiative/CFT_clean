@@ -76,8 +76,9 @@ open CFT.Foundations CFT.TateNakayama CFT.FiniteReciprocity CFT.ProfiniteCohomol
 namespace CFT.ClassFormations
 
 /-- Mathlib's `tateCohomology` needs `Fintype`; the binders here are `[Finite _]`. Replaces
-port-source's file-level `attribute [local instance] Fintype.ofFinite` (rule 1). -/
-private noncomputable local instance instFintypeOfFiniteDeflationCupProjectionGenuineDecoupled (α : Type*) [Finite α] :
+port-source's file-level `Fintype.ofFinite` local instance (rule 1). -/
+private noncomputable local instance instFintypeOfFiniteDeflCupGenuineDecoupled
+    (α : Type*) [Finite α] :
     Fintype α :=
   Fintype.ofFinite α
 
@@ -106,6 +107,7 @@ noncomputable def genuineDeflation (π : Γ' →* Γ) (hπ : Function.Surjective
   ProfiniteCohomology.deflation B π.ker p hp ≫
     (Foundations.tateCohomologyIsoOfCompatiblePair (kerQuotEquiv π hπ) χ p).inv
 
+omit [DecidableEq Γ'] [DecidableEq Γ] in
 /-- `finiteHeartHomDeflationGenuine` is the coupled `ihom`-instance of the generic
 `genuineDeflation` (with `B := ihom(res π A) D`, `Bbar := ihom A C`, `χ := φ`).
 Definitionally equal. -/
@@ -182,6 +184,7 @@ def DeflCupGenuineAt' (π : Γ' →* Γ) (hπ : Function.Surjective π)
 /-! ## The fixed-layer pairing reconciliation and the coupled bridge lemma -/
 
 -- blueprint.tex tn:nakayama-tate (dual form) — genuine fixed-layer evaluation pairing
+omit [Finite Γ'] [Finite Γ] [DecidableEq Γ'] [DecidableEq Γ] in
 /-- **Genuine fixed-layer evaluation pairing reconciliation.**  For a surjection
 `π : Γ' ↠ Γ`, `A : Rep ℤ Γ`, `D : Rep ℤ Γ'`, the finite-layer coefficient leg
 `tensorCoeff ≫ fixedRepMap (evalPairing (res π A) D)` on the `π.ker`-fixed layer —
@@ -207,14 +210,14 @@ theorem evalPairing_genuineFixed_bridge (π : Γ' →* Γ) (hπ : Function.Surje
           (Rep.quotientToInvariants D π.ker) := by
   apply Rep.hom_ext
   refine DFunLike.ext _ _ fun v => ?_
-  induction v using TensorProduct.induction_on with
-  | zero => simp only [map_zero]
+  induction v using TensorProduct.inductionOn with
   | add u w hu hw => simp only [map_add, hu, hw]
   | tmul g a₀ =>
     apply Subtype.ext
     rfl
 
 -- blueprint.tex eq:finrec-infl-cup — coupled-instance bridge for the decoupled predicate
+omit [DecidableEq Γ'] [DecidableEq Γ] in
 /-- **Coupled-instance bridge lemma.**  The decoupled predicate `DeflCupGenuineAt'`
 implies the coupled predicate `DeflCupGenuineAt`: instantiating the decoupled
 uniformity at the coupled evaluation instance
@@ -232,6 +235,7 @@ theorem deflCupGenuineAt'_coupled (π : Γ' →* Γ) (hπ : Function.Surjective 
     [Finite (Γ' ⧸ π.ker)] (p q : ℤ) (hp : p ≤ 0) (hq : 2 ≤ q) (hpq : 2 ≤ p + q)
     (H : DeflCupGenuineAt' π hπ p q hp hq hpq) :
     DeflCupGenuineAt π hπ p q hp hq hpq := by
+  classical
   intro A _ _ C D ψ x y
   -- The pairing-compatibility hypothesis at the coupled evaluation instance.
   have hcompat :

@@ -67,6 +67,8 @@ variable {G : Type}
 
 variable (A : Rep ℤ G) [Module.Finite ℤ A] [Module.Free ℤ A] {C : Rep ℤ G}
 
+-- `hA` is kept for `port-source`'s signature (rule 5); the construction does not use it.
+set_option linter.unusedVariables false in
 /-- **Per-`U` cofinal nonpositive-degree layer Nakayama–Tate `MulEquiv` (Pontryagin
 form, `i ≤ 0`).**  For `U : OpenNormalSubgroup G` with `hAU : A^U = A` on the
 cofinal trivializing subsystem, the group isomorphism
@@ -101,21 +103,20 @@ noncomputable def cofinalHomSideNonposLayerPontryaginEquiv (hA : IsDiscrete A)
   letI : DecidableEq (G ⧸ (U : Subgroup G)) := Classical.decEq _
   -- Finiteness/freeness of `A^{U}` as a `ℤ`-module.
   haveI hAnoeth : @IsNoetherian ℤ ↑A _ _ A.hV2 := by
-    convert isNoetherian_of_isNoetherianRing_of_finite ℤ ↑A using 2 <;>
-      try (first | rfl | exact Subsingleton.elim _ _)
+    convert isNoetherian_of_isNoetherianRing_of_finite ℤ ↑A using 2
   have hFG := hAnoeth.noetherian
     (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2
       (A.ρ.comp (U : Subgroup G).subtype))
   haveI hfinA : Module.Finite ℤ (Rep.quotientToInvariants A (U : Subgroup G)) := by
     convert (@Module.Finite.iff_fg ℤ ↑A _ _ A.hV2
       (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2
-        (A.ρ.comp (U : Subgroup G).subtype))).mpr hFG using 2 <;>
-      try (first | rfl | exact Subsingleton.elim _ _)
+        (A.ρ.comp (U : Subgroup G).subtype))).mpr hFG using 2
+    exact Subsingleton.elim _ _
   -- `isTorsionFree_int_iff_isAddTorsionFree` and Mathlib's `IsAddTorsionFree → IsTorsionFree ℤ` instance are
   -- over `AddCommGroup.toIntModule`; the hypotheses are over `A.hV2` (the default since Mathlib #44219).
   haveI hATF : IsAddTorsionFree ↑A :=
     Module.isTorsionFree_int_iff_isAddTorsionFree.mp
-      (by convert (inferInstance : Module.IsTorsionFree ℤ A) using 2 <;> exact Subsingleton.elim _ _)
+      (by convert (inferInstance : Module.IsTorsionFree ℤ A) using 2; exact Subsingleton.elim _ _)
   haveI hTFA : Module.IsTorsionFree ℤ ↑A :=
     ⟨fun r hr x y h => zsmul_right_injective (by simpa [isRegular_iff_ne_zero] using hr)
       (by simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h)⟩

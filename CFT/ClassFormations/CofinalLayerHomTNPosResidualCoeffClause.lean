@@ -59,8 +59,9 @@ namespace CFT.ClassFormations
 open CFT.ProfiniteCohomology (IsFixedBy)
 
 /-- Mathlib's `tateCohomology` needs `Fintype`; the binders here are `[Finite _]`. Replaces
-port-source's file-level `attribute [local instance] Fintype.ofFinite` (rule 1). -/
-private noncomputable local instance instFintypeOfFiniteCofinalLayerHomTNPosResidualCoeffClause (α : Type*) [Finite α] :
+port-source's file-level `Fintype.ofFinite` local instance (rule 1). -/
+private noncomputable local instance instFintypeOfFiniteResidualCoeffClause
+    (α : Type*) [Finite α] :
     Fintype α :=
   Fintype.ofFinite α
 
@@ -70,6 +71,7 @@ variable {G : Type}
 
 variable (A : Rep ℤ G) [Module.Finite ℤ A] [Module.Free ℤ A] {C : Rep ℤ G}
 
+omit [CompactSpace G] [TotallyDisconnectedSpace G] [Module.Finite ℤ A] [Module.Free ℤ A] in
 /-- **Ordinary-level coefficient square** underlying the Tate coefficient clause
 `-3-2-2`.  At ordinary group cohomology (degree `n`), the reduced-target inflation
 `homLayerReducedInflationOrdinary` (`= groupCohomology.map q̄ homReducedCoeffMap n`)
@@ -118,11 +120,11 @@ theorem cofinalHomSidePosLayerReducedHomTransition_coeffClause_ordinary
                 ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G))))).hom n
         ≫ groupCohomology.map (MonoidHom.id _)
             (coeffTransportMor A C U.unop K.unop (leOfHom f.unop) hAU) n := by
-  letI : (U.unop : Subgroup G).Normal := (U.unop).isNormal'
-  letI : (K.unop : Subgroup G).Normal := (K.unop).isNormal'
-  letI : ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G))).Normal :=
+  let : (U.unop : Subgroup G).Normal := (U.unop).isNormal'
+  let : (K.unop : Subgroup G).Normal := (K.unop).isNormal'
+  let : ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G))).Normal :=
     Subgroup.Normal.map (U.unop).isNormal' _ (QuotientGroup.mk'_surjective _)
-  letI : ((K.unop : Subgroup G).map (QuotientGroup.mk' (K.unop : Subgroup G))).Normal :=
+  let : ((K.unop : Subgroup G).map (QuotientGroup.mk' (K.unop : Subgroup G))).Normal :=
     Subgroup.Normal.map (K.unop).isNormal' _ (QuotientGroup.mk'_surjective _)
   rw [homLayerReducedInflationOrdinary]
   rw [← groupCohomology.map_comp, ← groupCohomology.map_comp, ← groupCohomology.map_comp,
@@ -132,6 +134,7 @@ theorem cofinalHomSidePosLayerReducedHomTransition_coeffClause_ordinary
   · rw [homReducedCoeffMap_eq_mor]
     rfl
 
+omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] [Module.Free ℤ A] in
 /-- **Tate-level coefficient square** underlying the coefficient clause `-3-2-2`.
 The morphism-level identity, in `ModuleCat ℤ` at Tate degree `i` (`i ≥ 2`), that the
 element-level clause `cofinalHomSidePosLayerReducedHomTransition_coeffClause`
@@ -168,9 +171,9 @@ theorem cofinalHomSidePosLayerReducedHomTransition_tateSquare
       Subgroup.Normal.map (U.unop).isNormal' _ (QuotientGroup.mk'_surjective _)
     letI : ((K.unop : Subgroup G).map (QuotientGroup.mk' (K.unop : Subgroup G))).Normal :=
       Subgroup.Normal.map (K.unop).isNormal' _ (QuotientGroup.mk'_surjective _)
-    haveI hFU : Finite (G ⧸ (U.unop : Subgroup G)) :=
+    haveI : Finite (G ⧸ (U.unop : Subgroup G)) :=
       Subgroup.quotient_finite_of_isOpen _ (U.unop).isOpen
-    haveI hFK : Finite (G ⧸ (K.unop : Subgroup G)) :=
+    haveI : Finite (G ⧸ (K.unop : Subgroup G)) :=
       Subgroup.quotient_finite_of_isOpen _ (K.unop).isOpen
     letI : Fintype (G ⧸ (U.unop : Subgroup G)) := Fintype.ofFinite _
     letI : Fintype (G ⧸ (K.unop : Subgroup G)) := Fintype.ofFinite _
@@ -190,16 +193,16 @@ theorem cofinalHomSidePosLayerReducedHomTransition_tateSquare
     -- the Tate square cancel syntactically (`Iso.inv_hom_id`).  Without the shared
     -- instances the `homReducedN`-form `Fintype`/`DecidableEq` would resolve to a
     -- *distinct* (though defeq) derived instance and the junctions would not cancel.
-    letI finQU : Fintype ((G ⧸ (U.unop : Subgroup G)) ⧸
+    letI : Fintype ((G ⧸ (U.unop : Subgroup G)) ⧸
         ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G)))) :=
       Fintype.ofFinite _
-    letI finQK : Fintype ((G ⧸ (K.unop : Subgroup G)) ⧸
+    letI : Fintype ((G ⧸ (K.unop : Subgroup G)) ⧸
         ((K.unop : Subgroup G).map (QuotientGroup.mk' (K.unop : Subgroup G)))) :=
       Fintype.ofFinite _
-    letI decQU : DecidableEq ((G ⧸ (U.unop : Subgroup G)) ⧸
+    letI : DecidableEq ((G ⧸ (U.unop : Subgroup G)) ⧸
         ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G)))) :=
       Classical.decEq _
-    letI decQK : DecidableEq ((G ⧸ (K.unop : Subgroup G)) ⧸
+    letI : DecidableEq ((G ⧸ (K.unop : Subgroup G)) ⧸
         ((K.unop : Subgroup G).map (QuotientGroup.mk' (K.unop : Subgroup G)))) :=
       Classical.decEq _
     homLayerReducedInflation A C U.unop K.unop U.unop K.unop
@@ -225,24 +228,24 @@ theorem cofinalHomSidePosLayerReducedHomTransition_tateSquare
                 ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G))))).hom
         ≫ (_root_.tateCohomologyFunctor i).map
             (coeffTransportMor A C U.unop K.unop (leOfHom f.unop) hAU) := by
-  letI : (U.unop : Subgroup G).Normal := (U.unop).isNormal'
-  letI : (K.unop : Subgroup G).Normal := (K.unop).isNormal'
-  letI : ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G))).Normal :=
+  let : (U.unop : Subgroup G).Normal := (U.unop).isNormal'
+  let : (K.unop : Subgroup G).Normal := (K.unop).isNormal'
+  let : ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G))).Normal :=
     Subgroup.Normal.map (U.unop).isNormal' _ (QuotientGroup.mk'_surjective _)
-  letI : ((K.unop : Subgroup G).map (QuotientGroup.mk' (K.unop : Subgroup G))).Normal :=
+  let : ((K.unop : Subgroup G).map (QuotientGroup.mk' (K.unop : Subgroup G))).Normal :=
     Subgroup.Normal.map (K.unop).isNormal' _ (QuotientGroup.mk'_surjective _)
-  haveI hFU : Finite (G ⧸ (U.unop : Subgroup G)) :=
+  have : Finite (G ⧸ (U.unop : Subgroup G)) :=
     Subgroup.quotient_finite_of_isOpen _ (U.unop).isOpen
-  haveI hFK : Finite (G ⧸ (K.unop : Subgroup G)) :=
+  have : Finite (G ⧸ (K.unop : Subgroup G)) :=
     Subgroup.quotient_finite_of_isOpen _ (K.unop).isOpen
-  letI : Fintype (G ⧸ (U.unop : Subgroup G)) := Fintype.ofFinite _
-  letI : Fintype (G ⧸ (K.unop : Subgroup G)) := Fintype.ofFinite _
-  letI : DecidableEq (G ⧸ (U.unop : Subgroup G)) := Classical.decEq _
-  letI : DecidableEq (G ⧸ (K.unop : Subgroup G)) := Classical.decEq _
-  haveI : Finite ((G ⧸ (U.unop : Subgroup G)) ⧸
+  let : Fintype (G ⧸ (U.unop : Subgroup G)) := Fintype.ofFinite _
+  let : Fintype (G ⧸ (K.unop : Subgroup G)) := Fintype.ofFinite _
+  let : DecidableEq (G ⧸ (U.unop : Subgroup G)) := Classical.decEq _
+  let : DecidableEq (G ⧸ (K.unop : Subgroup G)) := Classical.decEq _
+  have : Finite ((G ⧸ (U.unop : Subgroup G)) ⧸
       ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G)))) :=
     Finite.of_surjective _ (QuotientGroup.mk'_surjective _)
-  haveI : Finite ((G ⧸ (K.unop : Subgroup G)) ⧸
+  have : Finite ((G ⧸ (K.unop : Subgroup G)) ⧸
       ((K.unop : Subgroup G).map (QuotientGroup.mk' (K.unop : Subgroup G)))) :=
     Finite.of_surjective _ (QuotientGroup.mk'_surjective _)
   -- Name the residual double-quotient `Fintype`/`DecidableEq` instances (in the raw
@@ -251,21 +254,21 @@ theorem cofinalHomSidePosLayerReducedHomTransition_tateSquare
   -- `homReducedN`-form quotient unfolds to this same `Subgroup.map` form and returns
   -- exactly these terms, so the `tateCohomologyIsoGroupCohomology` comparison-iso
   -- junctions in the Tate square cancel syntactically.
-  letI finQU : Fintype ((G ⧸ (U.unop : Subgroup G)) ⧸
+  let : Fintype ((G ⧸ (U.unop : Subgroup G)) ⧸
       ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G)))) :=
     Fintype.ofFinite _
-  letI finQK : Fintype ((G ⧸ (K.unop : Subgroup G)) ⧸
+  let : Fintype ((G ⧸ (K.unop : Subgroup G)) ⧸
       ((K.unop : Subgroup G).map (QuotientGroup.mk' (K.unop : Subgroup G)))) :=
     Fintype.ofFinite _
-  letI decQU : DecidableEq ((G ⧸ (U.unop : Subgroup G)) ⧸
+  let : DecidableEq ((G ⧸ (U.unop : Subgroup G)) ⧸
       ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G)))) :=
     Classical.decEq _
-  letI decQK : DecidableEq ((G ⧸ (K.unop : Subgroup G)) ⧸
+  let : DecidableEq ((G ⧸ (K.unop : Subgroup G)) ⧸
       ((K.unop : Subgroup G).map (QuotientGroup.mk' (K.unop : Subgroup G)))) :=
     Classical.decEq _
   obtain ⟨n, rfl⟩ : ∃ n : ℕ, i = (n : ℤ) :=
     ⟨i.toNat, (Int.toNat_of_nonneg (by omega)).symm⟩
-  haveI : NeZero n := ⟨by omega⟩
+  have : NeZero n := ⟨by omega⟩
   have hconv : ∀ {Q : Type} [Group Q] [Finite Q] [DecidableEq Q]
       {X Y : Rep ℤ Q} (φ : X ⟶ Y),
       (_root_.tateCohomologyFunctor (n : ℤ)).map φ
@@ -296,6 +299,7 @@ theorem cofinalHomSidePosLayerReducedHomTransition_tateSquare
   -- `Iso.inv_hom_id` fires and `reassoc_of% hord` closes the ordinary square.
   rw [reassoc_of% hord]
 
+omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] [Module.Free ℤ A] in
 /-- **Coefficient clause `-3-2-2`.**  The `homFixedRepIso`-transported coefficient
 equiv `eL` intertwines the reduced Hom-side inflation transition
 `cofinalHomSidePosLayerReducedHomTransition` (over `q̄` mod `T`) with the abstract
@@ -319,9 +323,9 @@ theorem cofinalHomSidePosLayerReducedHomTransition_coeffClause
             (QuotientGroup.mk' (U.unop : Subgroup G)))))) :
     letI : (U.unop : Subgroup G).Normal := (U.unop).isNormal'
     letI : (K.unop : Subgroup G).Normal := (K.unop).isNormal'
-    haveI hFU : Finite (G ⧸ (U.unop : Subgroup G)) :=
+    haveI : Finite (G ⧸ (U.unop : Subgroup G)) :=
       Subgroup.quotient_finite_of_isOpen _ (U.unop).isOpen
-    haveI hFK : Finite (G ⧸ (K.unop : Subgroup G)) :=
+    haveI : Finite (G ⧸ (K.unop : Subgroup G)) :=
       Subgroup.quotient_finite_of_isOpen _ (K.unop).isOpen
     letI : Fintype (G ⧸ (U.unop : Subgroup G)) := Fintype.ofFinite _
     letI : Fintype (G ⧸ (K.unop : Subgroup G)) := Fintype.ofFinite _
@@ -368,36 +372,36 @@ theorem cofinalHomSidePosLayerReducedHomTransition_coeffClause
                 (Rep.quotientToInvariants A (U.unop : Subgroup G)) (Rep.quotientToInvariants C (U.unop : Subgroup G))
                 (homReducedN_triv A U.unop hAU) i x)))) := by
   classical
-  letI : (U.unop : Subgroup G).Normal := (U.unop).isNormal'
-  letI : (K.unop : Subgroup G).Normal := (K.unop).isNormal'
-  letI : ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G))).Normal :=
+  let : (U.unop : Subgroup G).Normal := (U.unop).isNormal'
+  let : (K.unop : Subgroup G).Normal := (K.unop).isNormal'
+  let : ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G))).Normal :=
     Subgroup.Normal.map (U.unop).isNormal' _ (QuotientGroup.mk'_surjective _)
-  letI : ((K.unop : Subgroup G).map (QuotientGroup.mk' (K.unop : Subgroup G))).Normal :=
+  let : ((K.unop : Subgroup G).map (QuotientGroup.mk' (K.unop : Subgroup G))).Normal :=
     Subgroup.Normal.map (K.unop).isNormal' _ (QuotientGroup.mk'_surjective _)
-  haveI hFU : Finite (G ⧸ (U.unop : Subgroup G)) :=
+  have : Finite (G ⧸ (U.unop : Subgroup G)) :=
     Subgroup.quotient_finite_of_isOpen _ (U.unop).isOpen
-  haveI hFK : Finite (G ⧸ (K.unop : Subgroup G)) :=
+  have : Finite (G ⧸ (K.unop : Subgroup G)) :=
     Subgroup.quotient_finite_of_isOpen _ (K.unop).isOpen
-  letI : Fintype (G ⧸ (U.unop : Subgroup G)) := Fintype.ofFinite _
-  letI : Fintype (G ⧸ (K.unop : Subgroup G)) := Fintype.ofFinite _
-  letI : DecidableEq (G ⧸ (U.unop : Subgroup G)) := Classical.decEq _
-  letI : DecidableEq (G ⧸ (K.unop : Subgroup G)) := Classical.decEq _
-  haveI : Finite ((G ⧸ (U.unop : Subgroup G)) ⧸
+  let : Fintype (G ⧸ (U.unop : Subgroup G)) := Fintype.ofFinite _
+  let : Fintype (G ⧸ (K.unop : Subgroup G)) := Fintype.ofFinite _
+  let : DecidableEq (G ⧸ (U.unop : Subgroup G)) := Classical.decEq _
+  let : DecidableEq (G ⧸ (K.unop : Subgroup G)) := Classical.decEq _
+  have : Finite ((G ⧸ (U.unop : Subgroup G)) ⧸
       ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G)))) :=
     Finite.of_surjective _ (QuotientGroup.mk'_surjective _)
-  haveI : Finite ((G ⧸ (K.unop : Subgroup G)) ⧸
+  have : Finite ((G ⧸ (K.unop : Subgroup G)) ⧸
       ((K.unop : Subgroup G).map (QuotientGroup.mk' (K.unop : Subgroup G)))) :=
     Finite.of_surjective _ (QuotientGroup.mk'_surjective _)
-  letI : Fintype ((G ⧸ (U.unop : Subgroup G)) ⧸
+  let : Fintype ((G ⧸ (U.unop : Subgroup G)) ⧸
       ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G)))) :=
     Fintype.ofFinite _
-  letI : Fintype ((G ⧸ (K.unop : Subgroup G)) ⧸
+  let : Fintype ((G ⧸ (K.unop : Subgroup G)) ⧸
       ((K.unop : Subgroup G).map (QuotientGroup.mk' (K.unop : Subgroup G)))) :=
     Fintype.ofFinite _
-  letI : DecidableEq ((G ⧸ (U.unop : Subgroup G)) ⧸
+  let : DecidableEq ((G ⧸ (U.unop : Subgroup G)) ⧸
       ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G)))) :=
     Classical.decEq _
-  letI : DecidableEq ((G ⧸ (K.unop : Subgroup G)) ⧸
+  let : DecidableEq ((G ⧸ (K.unop : Subgroup G)) ⧸
       ((K.unop : Subgroup G).map (QuotientGroup.mk' (K.unop : Subgroup G)))) :=
     Classical.decEq _
   -- Morphism-level Tate square (proof deferred to probe assembly).

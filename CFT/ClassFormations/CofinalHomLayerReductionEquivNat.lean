@@ -88,7 +88,7 @@ noncomputable def cofinalHomSidePosLayerReductionIso (C : Rep ℤ G) (i : ℤ)
     eqToIso (by rw [Int.toNat_of_nonneg (by omega : (0:ℤ) ≤ i)]) ≪≫
     homLayerCoeffReductionCohomologyIso A C U.unop U.unop hAU (le_refl _) i
 
-omit [Module.Free ℤ A] in
+omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] [Module.Free ℤ A] in
 /-- `cofinalHomSidePosLayerReductionEquiv` is the additive/`Multiplicative`
 packaging of the composite iso `cofinalHomSidePosLayerReductionIso`.  Definitional
 (`rfl`). -/
@@ -99,7 +99,7 @@ theorem cofinalHomSidePosLayerReductionEquiv_eq (C : Rep ℤ G) (i : ℤ) (hi : 
           (cofinalHomSidePosLayerReductionIso A C i hi U hAU).toLinearEquiv.toAddEquiv := by
   rfl
 
-omit [Module.Free ℤ A] in
+omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] [Module.Free ℤ A] in
 /-- **Unfolding of `cofinalHomSidePosLayerReductionIso.hom`** into its two grouped
 factors: the comparison `(tateCohomologyIsoGroupCohomology …).symm.hom ≫ eqToHom …`
 followed by the coefficient-reduction `homLayerCoeffReductionCohomologyIso.hom` at
@@ -121,6 +121,7 @@ theorem cofinalHomSidePosLayerReductionIso_hom_eq (C : Rep ℤ G) (i : ℤ) (hi 
   rw [cofinalHomSidePosLayerReductionIso, Iso.trans_hom, Iso.trans_hom, eqToIso.hom,
     ← Category.assoc]
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Assembled morphism-level naturality square of the cofinal Hom-side reduction
 factor** (`i ≥ 2`).  For a transition `f : U ⟶ K` of
 `((trivializingProperty A).FullSubcategory)ᵒᵖ`-shape (`K.unop ≤ U.unop`, both
@@ -150,6 +151,7 @@ theorem cofinalHomSidePosLayerReductionIso_hom_naturality (C : Rep ℤ G)
   change inflationMap (A := (Rep.ihom A).obj C) (leOfHom f.unop) i.toNat ≫ _ = _
   rw [← Category.assoc, h1, Category.assoc, h2, ← Category.assoc]
 
+omit [TotallyDisconnectedSpace G] in
 /-- **The deliverable: assembled per-transition naturality of
 `cofinalHomSidePosLayerReductionEquiv`** (`i ≥ 2`), in `Multiplicative`
 function-application form.

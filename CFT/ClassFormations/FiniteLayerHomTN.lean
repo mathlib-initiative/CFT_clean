@@ -147,6 +147,7 @@ this is `Hom_ℤ(A^U, C^U)`.  **This identification is FALSE for general `U`** �
 is precisely the trivial-`U`-action hypothesis that makes it hold. -/
 -- blueprint.tex tn:nakayama-tate (finite/Hom form; coefficient identification at a
 -- trivial-action layer). See also profinite-cohom:colim (the modules `A^U` over `G/U`).
+@[implicit_reducible]
 noncomputable def homFixedRepIso {k : Type} [CommRing k] (A C : Rep k G)
     (U : OpenNormalSubgroup G)
     (htriv : ∀ (u : (U : Subgroup G)) (a : A), A.ρ (u : G) a = a) :

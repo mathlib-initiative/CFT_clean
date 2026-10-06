@@ -164,6 +164,7 @@ theorem layerQ_tate_primaryComponent_eq_bot [Module.Finite ℤ A.V]
 underlying the finite Tate functoriality of the layer map `q*^U`, restricted to
 `p`-primary components. -/
 -- blueprint.tex dual:abstract (ii) Step 3 (`q*` on p-parts, finite layer)
+@[implicit_reducible]
 noncomputable def layerPPrimaryQMap (U : OpenNormalSubgroup G)
     [Finite (G ⧸ (U : Subgroup G))] (i : ℤ) :
     AddCommGroup.primaryComponent

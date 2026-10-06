@@ -82,6 +82,7 @@ applying the evaluation pairing on the fixed points
 so the (later) homology-agreement obligation matches through
 `profiniteLayerCup_eq_map`. -/
 -- blueprint.tex dual:topological-pairing (b) — finite-layer eval coeff leg (p ≤ -2)
+@[implicit_reducible]
 noncomputable def finiteLayerCupCoeffNeg :
     (Rep.quotientToInvariants (homRep A C) (V : Subgroup G) ⊗ Rep.quotientToInvariants A
         (V : Subgroup G)) ⟶
@@ -170,6 +171,7 @@ the degree-`i` Tate cocycle `x` and the fixed cocycle representative `yRep` of
 `Phi C 2 (tateNegCupCochain … (n+1) 2 (bridge x) (Psi A N yRep))` with the
 coefficient leg `finiteLayerCupCoeffNeg` and `bridge x = negSuccTateValue A C V n x`. -/
 -- blueprint.tex cup:tate-explicit (Prop. 2.14, p ≤ -2, q = 2) — explicit inhomogeneous 2-cochain
+@[implicit_reducible]
 noncomputable def finiteLayerCupNegCochain (n : ℕ)
     (yRep : (Fin ((n + 1) + 2) → (G ⧸ (V : Subgroup G))) → Rep.quotientToInvariants A
         (V : Subgroup G))
@@ -223,6 +225,7 @@ in the compact model `cocycles₂ (Rep.quotientToInvariants C V)` of `dual-1-3-1
 Mathlib low-degree comparison `isoCocycles₂` applied to `cocyclesMk` of the
 explicit cup cochain (`finiteLayerCupNegCochain_isCocycle`). -/
 -- blueprint.tex dual:topological-pairing (b) — finite-layer cup cochain map (i ≤ -2)
+@[implicit_reducible]
 noncomputable def finiteLayerCupNegMap (n : ℕ) [NeZero n]
     (yRep : (Fin ((n + 1) + 2) → (G ⧸ (V : Subgroup G))) → Rep.quotientToInvariants A
         (V : Subgroup G))

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.finiteLayerCupCoeffNeg",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] in CFT/Duality/FiniteLayerCupNegMap.lean",
+   "outcome": "body is the composite `tensorCoeff ≫ fixedRepMap (evalPairing A C)` of two existing maps (a transparent wrapper); full build green; drops out of the needs of finiteLayerCupCoeffNegRight_coe",
+   "evidence": ".lake/seams.json (before) vs .lake/seams2.json (after): seamcheck on CFT.Duality.FiniteLayerCupNegContinuity/FiniteLayerCupTNAgreement/HomRepLayerPPartIso; full `lake build` green after the tag"
+  }
+ ],
+ "reason": "Transparent wrapper: a categorical composite of two named maps, no new data.",
+ "task": "port-duality-l48-4",
+ "date": "2026-10-06"
+}

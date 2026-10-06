@@ -31,6 +31,26 @@ namespace CFT.ProfiniteCup
 
 universe u
 
+/-- Monoidal bookkeeping for the endgame of `profiniteLayerCup_layerRes_compat_id`: once the
+`B`-factor chain `c₂ ≫ … ≫ c₅` is identified with `e₃ ≫ d₂ ≫ d₃` and the target chain
+`t₁ ≫ e₂ ≫ t₂` with `e₄ ≫ t₁' ≫ t₂'`, the two whiskered composites agree by
+`whisker_exchange`. Stated over an arbitrary monoidal category so that it is applied by
+unification, without rewriting inside the cohomology objects. -/
+private theorem resCupId_whiskerChain {C : Type*} [Category C] [MonoidalCategory C]
+    {X₀ Y X P P₁ P₂ P₃ P₄ P₅ Q₁ Q₂ Q₃ T T₁ T₂ T₁' T₂' R : C}
+    (a : X₀ ⟶ Y) (b : Y ⟶ X) (c₁ : P ⟶ P₁) (c₂ : P₁ ⟶ P₂) (c₃ : P₂ ⟶ P₃) (c₄ : P₃ ⟶ P₄)
+    (e₁ : P₄ ⟶ P₅) (c₅ : P₅ ⟶ Q₃) (e₃ : P₁ ⟶ Q₁) (d₂ : Q₁ ⟶ Q₂) (d₃ : Q₂ ⟶ Q₃)
+    (cup : X ⊗ Q₃ ⟶ T) (t₁ : T ⟶ T₁) (e₂ : T₁ ⟶ T₂) (t₂ : T₂ ⟶ R)
+    (e₄ : T ⟶ T₁') (t₁' : T₁' ⟶ T₂') (t₂' : T₂' ⟶ R)
+    (h₁ : c₂ ≫ c₃ ≫ c₄ ≫ e₁ ≫ c₅ = e₃ ≫ d₂ ≫ d₃)
+    (h₂ : t₁ ≫ e₂ ≫ t₂ = e₄ ≫ t₁' ≫ t₂') :
+    a ▷ P ≫ b ▷ P ≫ X ◁ c₁ ≫ X ◁ c₂ ≫ X ◁ c₃ ≫ X ◁ c₄ ≫ X ◁ e₁ ≫ X ◁ c₅ ≫ cup ≫ t₁ ≫ e₂ ≫ t₂
+      = a ▷ P ≫ Y ◁ c₁ ≫ Y ◁ e₃ ≫ Y ◁ d₂ ≫ (b ▷ Q₂ ≫ X ◁ d₃ ≫ cup) ≫ e₄ ≫ t₁' ≫ t₂' := by
+  have h₁' : X ◁ c₂ ≫ X ◁ c₃ ≫ X ◁ c₄ ≫ X ◁ e₁ ≫ X ◁ c₅ = X ◁ e₃ ≫ X ◁ d₂ ≫ X ◁ d₃ := by
+    simp only [← MonoidalCategory.whiskerLeft_comp, h₁]
+  rw [reassoc_of% h₁', h₂]
+  simp only [Category.assoc, MonoidalCategory.whisker_exchange_assoc]
+
 section ResCupCompat
 
 -- Single canonical enumeration for every `Fintype` demand in this file. The source carried a
@@ -1062,6 +1082,7 @@ theorem resLayerCoeffK_cup_fold (H : Subgroup G) [CompactSpace H]
   rw [tateCup_map_comp, resLayerCoeffK_tensorCoeff_naturality]
   exact (tateCup_comp_map _ _ _ _ _ _ i m).symm
 
+omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Identity-pairing core of the finite-layer res–cup square**
 (`profinite-cup-8-2-3-1`). The transport-heavy heart of
@@ -1199,11 +1220,6 @@ theorem profiniteLayerCup_layerRes_compat_id
   slice_rhs 4 5 => rw [CFT.Cup.tateCup_comp_map]
   slice_rhs 4 4 => rw [← CFT.Cup.tateCup_comp_map]
   slice_rhs 4 5 => rw [← resLayerCoeffK_cup_fold A B H U i m]
-  have castB := tateCohomologyIsoOfCompatiblePair_eqToHom_cast
-      (corLayerEquiv H (U : Subgroup G))
-      (resResSymmIso (corLayerEquiv H (U : Subgroup G))
-        (Rep.quotientToInvariants (Rep.res H.subtype B) ((U : Subgroup G).subgroupOf H)))
-      (show ((m.toNat : ℤ)) = m from Int.toNat_of_nonneg (by omega))
   simp only [Category.assoc, MonoidalCategory.whiskerLeft_comp,
     MonoidalCategory.comp_whiskerRight]
   simp only [← MonoidalCategory.comp_whiskerRight_assoc]
@@ -1212,28 +1228,50 @@ theorem profiniteLayerCup_layerRes_compat_id
     ← MonoidalCategory.whisker_exchange_assoc]
   nth_rewrite 2 [MonoidalCategory.whisker_exchange_assoc]
   simp only [MonoidalCategory.comp_whiskerRight, Category.assoc]
-  set XA := (_root_.tateCohomologyFunctor i).obj (Rep.quotientToInvariants A (U : Subgroup G)) with
-      hXA
-  set ZB := (_root_.tateCohomologyFunctor m).obj
-      (Rep.quotientToInvariants (Rep.res H.subtype B) ((U : Subgroup G).subgroupOf H)) with hZB
-  set oA := tateCohomologyIsoOfCompatiblePair (corLayerEquiv H (U : Subgroup G))
+  -- Endgame: normalise the `restrictionONS` spelling, push every `▷` to the front so the
+  -- `A`-factor relabel `oA.hom ▷ _ … oA.inv ▷ _` cancels, then close by the monoidal
+  -- bookkeeping lemma `resCupId_whiskerChain` with the two degree-cast identities.
+  simp only [restrictionONS_toSubgroup]
+  simp only [MonoidalCategory.tensorHom_def, MonoidalCategory.whisker_exchange_assoc,
+    Category.assoc, MonoidalCategory.hom_inv_whiskerRight_assoc]
+  -- The `B`-factor chain: degree cast `m.toNat ↔ m` slid past `tateRes`, the coefficient map
+  -- and the relabel `oB` (whose `hom`/`inv` then cancel).
+  have hdegB : ∀ d d' : ℤ, (h : d = d') →
+      tateRes (Rep.quotientToInvariants B (U : Subgroup G)) (corLayerSubgroup H (U : Subgroup G)) d
+        ≫ (_root_.tateCohomologyFunctor d).map (resLayerCoeffK B H U)
+        ≫ (tateCohomologyIsoOfCompatiblePair (corLayerEquiv H (U : Subgroup G))
+            (resResSymmIso (corLayerEquiv H (U : Subgroup G))
+              (Rep.quotientToInvariants (Rep.res H.subtype B) ((U : Subgroup G).subgroupOf H)))
+                d).hom
+        ≫ eqToHom (show tateCohomology
+              (Rep.quotientToInvariants (Rep.res H.subtype B) ((U : Subgroup G).subgroupOf H)) d
+            = tateCohomology
+              (Rep.quotientToInvariants (Rep.res H.subtype B) ((U : Subgroup G).subgroupOf H)) d'
+            by rw [h])
+        ≫ (tateCohomologyIsoOfCompatiblePair (corLayerEquiv H (U : Subgroup G))
+            (resResSymmIso (corLayerEquiv H (U : Subgroup G))
+              (Rep.quotientToInvariants (Rep.res H.subtype B) ((U : Subgroup G).subgroupOf H)))
+                d').inv
+      = eqToHom (show tateCohomology (Rep.quotientToInvariants B (U : Subgroup G)) d
+            = tateCohomology (Rep.quotientToInvariants B (U : Subgroup G)) d' by rw [h])
+        ≫ tateRes (Rep.quotientToInvariants B (U : Subgroup G))
+            (corLayerSubgroup H (U : Subgroup G)) d'
+        ≫ (_root_.tateCohomologyFunctor d').map (resLayerCoeffK B H U) := by
+    intro d d' h
+    subst h
+    simp
+  -- The target chain: degree cast `i + m ↔ (i + m).toNat` slid past the target relabel.
+  have castAB := tateCohomologyIsoOfCompatiblePair_eqToHom_cast
+      (corLayerEquiv H (U : Subgroup G))
       (resResSymmIso (corLayerEquiv H (U : Subgroup G))
-        (Rep.quotientToInvariants (Rep.res H.subtype A) ((U : Subgroup G).subgroupOf H))) i with hoA
-  set oB := tateCohomologyIsoOfCompatiblePair (corLayerEquiv H (U : Subgroup G))
-      (resResSymmIso (corLayerEquiv H (U : Subgroup G))
-        (Rep.quotientToInvariants (Rep.res H.subtype B) ((U : Subgroup G).subgroupOf H)))
-            (m.toNat : ℤ) with hoB
-  let legA : _ ≅ _ := MonoidalCategory.whiskerRightIso oA ZB
-  let legB : _ ≅ _ := MonoidalCategory.whiskerLeftIso XA oB
-  have hlegA_hom : legA.hom = oA.hom ▷ ZB := rfl
-  have hlegA_inv : legA.inv = oA.inv ▷ ZB := rfl
-  have hlegB_hom : legB.hom = XA ◁ oB.hom := rfl
-  have hlegB_inv : legB.inv = XA ◁ oB.inv := rfl
-  -- Remaining obligation (the licensed sorry): the final `oA.hom ▷ _ ≫ _ ◁ oB.inv` per-factor
-  -- Fintype-subsingleton `eqToHom` identity between the two whiskered relabel legs.
-  sorry -- OPERATOR-ACCEPTED (gate profinite-cup-8-2-3-1-7-OPERATOR-DECISION-GATE,
-  -- 2026-07-20): res-cup transport per-factor Fintype-subsingleton eqToHom identity
+        (Rep.quotientToInvariants (Rep.res H.subtype A ⊗ Rep.res H.subtype B)
+          ((U : Subgroup G).subgroupOf H)))
+      (show i + m = ((i + m).toNat : ℤ) from (Int.toNat_of_nonneg (by omega)).symm)
+  refine resCupId_whiskerChain _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ?_ ?_
+  · exact hdegB _ _ (Int.toNat_of_nonneg (by omega))
+  · exact (reassoc_of% castAB) _
 
+omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Finite-layer res–cup compatibility for `profiniteLayerCup`**
 (`profinite-cup-8-2-3`, finite-layer input to `prop:profinite-cup-compat` (iii)).

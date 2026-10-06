@@ -1090,17 +1090,18 @@ set_option backward.isDefEq.respectTransparency.types false in
 identity `𝟙 (A⊗B)` and the coefficient map is `tensorCoeff` (so the target is the
 raw tensor `A⊗B`). The general-`φ` statement follows from this by `cup:tate`(i)
 coefficient functoriality (`profiniteLayerCup_eq_id_comp_map`) plus coefficient
-naturality of `layerRes`. Deferred to the follow-up proof task; it carries the
+naturality of `layerRes`. It carries the
 same transport content as the landed inflation twin
 `profiniteLayerCup_deflation_square_id` (Basic.lean). -/
 -- blueprint.tex prop:profinite-cup-compat (iii) (identity-pairing res-cup core)
--- Length (~140 lines, ending in the licensed sorry): the unfinished transport prefix of the
--- identity-pairing core. Necessary as far as it goes: each step is one bridge lemma of this
--- file (`tateComposite_eq_isoGC_layerRes*`, `tateLayerRelabel_fixedInclRes_commute`,
+-- Length (~165 lines): necessary — each step is one bridge lemma of this file
+-- (`tateComposite_eq_isoGC_layerRes*`, `tateLayerRelabel_fixedInclRes_commute`,
 -- `resLayerCoeffK_cup_fold`, `cupCoeff_resResSymmIso_tensorCoeff_id`) applied with its object
--- bookkeeping; those are the extracted lemmas. Not circular (the general-`φ` theorem below is
--- derived from this one). The residual cost is construction: the `restrictionONS`/`subgroupOf`
--- quotient-instance relabels, which the sorry's follow-up must settle before any further split.
+-- bookkeeping; those are the extracted lemmas, and the purely monoidal endgame is extracted as
+-- `resCupId_whiskerChain`. Not circular (the general-`φ` theorem below is derived from this
+-- one). The residual length is construction: the `restrictionONS`/`subgroupOf` quotient-instance
+-- relabels and the `toNat` degree casts (`hdegB`, `castAB`), which have no further reusable
+-- consumer to justify another split.
 theorem profiniteLayerCup_layerRes_compat_id
     (H : Subgroup G) [CompactSpace H]
     (i m : ℤ) (hi : i ≤ 0) (hm : 1 ≤ m) (hq : 1 ≤ i + m)

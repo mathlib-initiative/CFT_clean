@@ -1373,6 +1373,13 @@ theorem thetaGeTwo_eq_dualityPairing₂ (A C : Rep ℤ G) [Module.Finite ℤ A]
     thetaGeTwo A C fmC hCd i hi = dualityPairing₂ A C fmC hCd i hi :=
   rfl
 
+/-- `thetaLeZero` (the adjoint of `dualityPairing`) is `dualityPairing` itself.  The rfl API
+lemma consumers rewrite with instead of unfolding. -/
+theorem thetaLeZero_eq_dualityPairing (A C : Rep ℤ G) [Module.Finite ℤ A]
+    (fmC : FormationModule C) (hCd : IsDiscrete C) (i : ℤ) (hi : i ≤ 0) :
+    thetaLeZero A C fmC hCd i hi = dualityPairing A C fmC hCd i hi :=
+  rfl
+
 /-- **The finite-layer duality pairing** for `i ≥ 2` (`dual:topological-pairing`(b),
 the `⟨-,-⟩ᵢ` at the layer `U`, swapped roles): the swapped finite-layer cup
 `profiniteLayerCup A (Hom(A,C)) C ((β_ A (Hom(A,C))).hom ≫ evalPairing) (2-i) i`

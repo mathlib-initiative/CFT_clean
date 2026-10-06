@@ -643,6 +643,25 @@ theorem finiteLayerCupChar_continuous_zero (A C : Rep ℤ G) [Module.Finite ℤ 
   rw [← hyVrep]
   exact finiteLayerCupChar_agree_zero A C hlc V yVrep z
 
+/-- **Cocycle representative of a group-cohomology class.**  Every class
+`y ∈ Hⁿ(H, M)` is `π (cocyclesMk f hf)` for an inhomogeneous `n`-cocycle `f`; shared by the
+`i = -1` and `i ≤ -2` branches of `finiteLayerCupChar_continuous`. -/
+private lemma exists_cocyclesMk_rep {H : Type} [Group H] (M : Rep.{0} ℤ H) (n : ℕ)
+    (y : groupCohomology M n) :
+    ∃ (f : (Fin n → H) → M) (hf : inhomogeneousCochains.d M n f = 0),
+      (groupCohomology.π M n).hom (groupCohomology.cocyclesMk f hf) = y := by
+  induction y using groupCohomology_induction_on with | h c => ?_
+  have hy : inhomogeneousCochains.d M n (groupCohomology.iCocycles M n c) = 0 := by
+    have h2 := congrArg (fun m : groupCohomology.cocycles M n ⟶ _ => m.hom c)
+      ((groupCohomology.inhomogeneousCochains M).iCycles_d (i := n) (j := n + 1))
+    simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_zero,
+      LinearMap.zero_apply, CochainComplex.of.d] at h2
+    exact h2
+  have hmk : groupCohomology.cocyclesMk (groupCohomology.iCocycles M n c) hy = c := by
+    apply (ModuleCat.mono_iff_injective (groupCohomology.iCocycles M n)).1 inferInstance
+    rw [groupCohomology.iCocycles_mk]
+  exact ⟨_, hy, by rw [hmk]⟩
+
 /-- **`i = -1` branch of `finiteLayerCupChar_continuous`** (`dual:topological-pairing`(b)).
 Compact-source continuity in degree `-1`, from the descent helper fed the `i = -1` cochain
 map `finiteLayerCupCochainNegOne` (continuous by `finiteLayerCupCochainNegOne_continuous`)
@@ -658,37 +677,9 @@ theorem finiteLayerCupChar_continuous_negOne (A C : Rep ℤ G) [Module.Finite �
     @Continuous _ _ _ (⊥ : TopologicalSpace ↥(groupCohomology (Rep.quotientToInvariants C
         (V : Subgroup G)) 2))
       (finiteLayerCupChar A C hlc (-1) (by norm_num) V yV) := by
-  have : Epi (groupCohomology.π (Rep.quotientToInvariants A (V : Subgroup G)) 3) := by
-    change Epi ((groupCohomology.inhomogeneousCochains (Rep.quotientToInvariants A
-        (V : Subgroup G))).homologyπ 3)
-    infer_instance
-  obtain ⟨c, hc⟩ :=
-    (ModuleCat.epi_iff_surjective (groupCohomology.π (Rep.quotientToInvariants A
-        (V : Subgroup G)) 3)).1
-      inferInstance yV
-  have hy : inhomogeneousCochains.d (Rep.quotientToInvariants A (V : Subgroup G)) 3
-      (groupCohomology.iCocycles (Rep.quotientToInvariants A (V : Subgroup G)) 3 c) = 0 := by
-    have h := (groupCohomology.inhomogeneousCochains (Rep.quotientToInvariants A
-        (V : Subgroup G))).iCycles_d
-      (i := 3) (j := 3 + 1)
-    have h2 := congrArg
-      (fun m : groupCohomology.cocycles (Rep.quotientToInvariants A (V : Subgroup G)) 3 ⟶ _
-          => m.hom c) h
-    simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_zero,
-      LinearMap.zero_apply, CochainComplex.of.d] at h2
-    exact h2
-  have hmk : groupCohomology.cocyclesMk
-      (groupCohomology.iCocycles (Rep.quotientToInvariants A (V : Subgroup G)) 3 c) hy = c := by
-    apply (ModuleCat.mono_iff_injective
-      (groupCohomology.iCocycles (Rep.quotientToInvariants A (V : Subgroup G)) 3)).1 inferInstance
-    rw [groupCohomology.iCocycles_mk]
-  have hyV : (groupCohomology.π (Rep.quotientToInvariants A (V : Subgroup G)) 3).hom
-      (groupCohomology.cocyclesMk
-        (groupCohomology.iCocycles (Rep.quotientToInvariants A (V : Subgroup G)) 3 c) hy) = yV := by
-    rw [hmk, hc]
+  obtain ⟨f, hy, hyV⟩ := exists_cocyclesMk_rep (Rep.quotientToInvariants A (V : Subgroup G)) 3 yV
   refine finiteLayerCupChar_continuous_of_branch A C fmC hC hlc (-1) (by norm_num) V yV
-    (finiteLayerCupCochainNegOne A C V
-      (groupCohomology.iCocycles (Rep.quotientToInvariants A (V : Subgroup G)) 3 c) hy)
+    (finiteLayerCupCochainNegOne A C V f hy)
     (finiteLayerCupCochainNegOne_continuous A C hlc V hA hC hlctop _ hy) (fun z => ?_)
   rw [← hyV]
   exact finiteLayerCupChar_agree_negOne A C hlc V _ hy z
@@ -772,14 +763,6 @@ helper `finiteLayerCupChar_continuous_of_branch` fed the `finiteLayerCupNegMap` 
 `finiteLayerCupChar_agree_negSucc`.  The degree-`n+1+1+2` class `yV` (transported from
 `(2 - i).toNat`) is represented by an inhomogeneous cocycle via `groupCohomology.π`
 (epi/surjective); the transport back is cancelled by `eqToHom` composition. -/
--- Long proof (≈60 tactic lines), PORT_STANDARD rule 7.
--- * Necessary? Mostly: it picks a cocycle representative of the degree-cast class `yV`
---   (epi of `groupCohomology.π`), proves it is a cocycle and that the casts cancel, then feeds
---   `finiteLayerCupChar_continuous_of_branch`; the bulk is the `n + 1 + 1 + 2` degree bookkeeping.
--- * General lemma / construction? The representative-and-cast step is shared with the `i = -1`
---   branch only up to the degree; a common lemma would need the same casts as parameters and
---   would not be shorter. The descent itself is already extracted (`…_of_branch`).
--- * Strategy? Direct and non-circular.
 -- blueprint.tex dual:topological-pairing (b) (finite-layer cup character continuous, i ≤ -2)
 theorem finiteLayerCupChar_continuous_negSucc (A C : Rep ℤ G) [Module.Finite ℤ A]
     (fmC : FormationModule C) (hA : IsDiscrete A) (hC : IsLevelCompact C)
@@ -798,63 +781,22 @@ theorem finiteLayerCupChar_continuous_negSucc (A C : Rep ℤ G) [Module.Finite �
   have cancel : ∀ {X Y : ModuleCat ℤ} (pfxy : X = Y) (w : X),
       (eqToHom pfxy.symm).hom ((eqToHom pfxy).hom w) = w := by
     rintro X Y rfl w; rfl
-  -- `π` in degree `n+1+1+2` is epi, so the transported `yV` has a cocycle representative.
-  have : Epi (groupCohomology.π (Rep.quotientToInvariants A (V : Subgroup G)) (n + 1 + 1
-      + 2)) := by
-    change Epi ((groupCohomology.inhomogeneousCochains
-      (Rep.quotientToInvariants A (V : Subgroup G))).homologyπ (n + 1 + 1 + 2))
-    infer_instance
-  obtain ⟨c, hc⟩ :=
-    (ModuleCat.epi_iff_surjective
-        (groupCohomology.π (Rep.quotientToInvariants A (V : Subgroup G)) (n + 1 + 1
-            + 2))).1 inferInstance
-      ((eqToHom (congrArg (groupCohomology (Rep.quotientToInvariants A (V : Subgroup G)))
-          hdd0)).hom yV)
-  have hy : inhomogeneousCochains.d (Rep.quotientToInvariants A (V : Subgroup G)) (n + 1 + 1 + 2)
-      (groupCohomology.iCocycles (Rep.quotientToInvariants A (V : Subgroup G)) (n + 1 + 1
-          + 2) c) = 0 := by
-    have h := (groupCohomology.inhomogeneousCochains (Rep.quotientToInvariants A
-        (V : Subgroup G))).iCycles_d
-      (i := n + 1 + 1 + 2) (j := (n + 1 + 1 + 2) + 1)
-    have h2 := congrArg
-      (fun m : groupCohomology.cocycles (Rep.quotientToInvariants A (V : Subgroup G)) (n + 1 + 1
-          + 2) ⟶ _ =>
-        m.hom c) h
-    simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_zero,
-      LinearMap.zero_apply, CochainComplex.of.d] at h2
-    exact h2
-  have hmk : groupCohomology.cocyclesMk
-      (groupCohomology.iCocycles (Rep.quotientToInvariants A (V : Subgroup G)) (n + 1 + 1
-          + 2) c) hy = c := by
-    apply (ModuleCat.mono_iff_injective
-      (groupCohomology.iCocycles (Rep.quotientToInvariants A (V : Subgroup G)) (n + 1 + 1
-          + 2))).1 inferInstance
-    rw [groupCohomology.iCocycles_mk]
-  have hyVd : (groupCohomology.π (Rep.quotientToInvariants A (V : Subgroup G)) (n + 1 + 1 + 2)).hom
-      (groupCohomology.cocyclesMk
-        (groupCohomology.iCocycles (Rep.quotientToInvariants A (V : Subgroup G)) (n + 1 + 1
-            + 2) c) hy)
-      = (eqToHom (congrArg (groupCohomology (Rep.quotientToInvariants A (V : Subgroup G)))
-          hdd0)).hom yV := by
-    rw [hmk, hc]
+  -- A cocycle representative of the transported class; the transport back cancels.
+  obtain ⟨f, hy, hf⟩ := exists_cocyclesMk_rep (Rep.quotientToInvariants A (V : Subgroup G))
+    (n + 1 + 1 + 2)
+    ((eqToHom (congrArg (groupCohomology (Rep.quotientToInvariants A (V : Subgroup G))) hdd0)).hom
+      yV)
   have hyV : (eqToHom (congrArg (groupCohomology (Rep.quotientToInvariants A (V : Subgroup G)))
       hdd0).symm).hom
       ((groupCohomology.π (Rep.quotientToInvariants A (V : Subgroup G)) (n + 1 + 1 + 2)).hom
-        (groupCohomology.cocyclesMk
-          (groupCohomology.iCocycles (Rep.quotientToInvariants A (V : Subgroup G)) (n + 1 + 1
-              + 2) c) hy))
-      = yV := by
-    rw [hyVd]
+        (groupCohomology.cocyclesMk f hy)) = yV := by
+    rw [hf]
     exact cancel _ yV
   refine finiteLayerCupChar_continuous_of_branch A C fmC hC hlc (Int.negSucc (n + 1))
-    (Int.negSucc_lt_zero (n + 1)).le V yV
-    (finiteLayerCupNegMap A C V (n + 1)
-      (groupCohomology.iCocycles (Rep.quotientToInvariants A (V : Subgroup G)) (n + 1 + 1
-          + 2) c) hy)
+    (Int.negSucc_lt_zero (n + 1)).le V yV (finiteLayerCupNegMap A C V (n + 1) f hy)
     (finiteLayerCupNegMap_continuous A C hA hC hlc V (n + 1) hlctop _ hy) (fun z => ?_)
   rw [← hyV]
-  exact finiteLayerCupChar_agree_negSucc A C hlc V n
-    (groupCohomology.iCocycles (Rep.quotientToInvariants A (V : Subgroup G)) (n + 1 + 1 + 2) c) hy z
+  exact finiteLayerCupChar_agree_negSucc A C hlc V n f hy z
 
 /-- **Continuity of the finite-layer cup character** (`dual:topological-pairing`(b),
 regime `i ≤ 0`), the residual analytic obligation of the compact-source continuity of
@@ -1006,9 +948,8 @@ theorem thetaLeZero_continuous (A C : Rep ℤ G) [Module.Finite ℤ A]
             (Additive.toMul x)) := hSrcπ V (Additive.toMul x)
     simp only [Function.comp_apply, thetaLeZeroCts_apply_apply,
       QModZd.ofHom_apply]
-    change QModZd.equiv.symm (dualityPairing A C fmC hCd i hi (eSrc x) (TateDisc.equiv A (2 - i) y))
-      = _
-    rw [← hyV, dualityPairing_reflection A C fmC hCd i hi V (eSrc x) yV]
+    rw [Function.uncurry_apply_pair, thetaLeZero_eq_dualityPairing, ← hyV,
+      dualityPairing_reflection A C fmC hCd i hi V (eSrc x) yV]
     exact congrArg (fun z => QModZd.equiv.symm (finiteLayerDualityPairing A C fmC i hi V z yV)) hsrc
   rw [hfun]
   refine Continuous.comp ?_ ?_

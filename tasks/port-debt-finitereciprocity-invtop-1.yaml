@@ -112,3 +112,4 @@ notes: |
     it took tnZeroDual_naturality_res_corDual from NOT CAPTURED to captured.
   - Next time, diff hypothesis vs goal of a failed rewrite with `set_option pp.explicit true in trace_state` and a
     token-level difflib over the build log: it named the Rep.ihom/Rep.res object mismatch in one call.
+  harvested: port-slab-17-finalize

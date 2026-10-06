@@ -11,7 +11,7 @@ tracker, and it is generated.
 | **III. Log** | what we actually did — every campaign, every failure | *append-only*, newest last |
 | **IV. Mathlib TODOs** | the Mathlib changes this repo wants: the exact change, where it goes, what it retires here | *curated* — update an entry when its PR opens or lands; live status is in `roadmap.json` |
 
-Last updated: **2026-10-06** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: slab 17 measured, blocked on one verdict (§P17, §F44; its lessons sharpened into Part II §8, §20, §21, §22), slab 16 closed (§P16, §F43; its lessons sharpened into Part II §8, §20, §21, §F40), slab 15 closed (§P15; its lessons sharpened into Part I §3, §9, Part II §8, §10, §12, §13, §15, §20, §F42), slab 14 closed (§P14, §F42; its lessons sharpened into Part I §3, §4, Part II §8, §13, §20, §21), slab 13 closed (§P13, §F41; its lessons sharpened into Part II §8, §12, §13, §17, §20, §21), idle-slot debt reduction (§F40, Edison), slab 12 closed (§P12, §F39; its lessons sharpened into Part I §9, Part II §8, §10, §13, §16, §20, §21), slab 11 closed (§P11; its lessons sharpened into Part II §8, §10, §20, §21), the sorry campaign
+Last updated: **2026-10-06** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: slab 17 closed (§P17, §F44; its lessons sharpened into Part II §8, §20, §21, §22), slab 16 closed (§P16, §F43; its lessons sharpened into Part II §8, §20, §21, §F40), slab 15 closed (§P15; its lessons sharpened into Part I §3, §9, Part II §8, §10, §12, §13, §15, §20, §F42), slab 14 closed (§P14, §F42; its lessons sharpened into Part I §3, §4, Part II §8, §13, §20, §21), slab 13 closed (§P13, §F41; its lessons sharpened into Part II §8, §12, §13, §17, §20, §21), idle-slot debt reduction (§F40, Edison), slab 12 closed (§P12, §F39; its lessons sharpened into Part I §9, Part II §8, §10, §13, §16, §20, §21), slab 11 closed (§P11; its lessons sharpened into Part II §8, §10, §20, §21), the sorry campaign
 (§C24: all four licensed sorries proved; Part II §22, §20; Part IV M45–M48), the sorry gate (§D),
 §F33, slab 10 closed (§P10; its lessons sharpened into Part I §3, Part II §8, §13, §17, §20, §21), slab 9 closed (§P9, §F37; its lessons sharpened into Part I §9, Part II §8, §12, §13, §16, §20, §21), slab 8 closed (§P8, §F36; its lessons sharpened into Part II §8, §12, §20, §21), slab 7 closed (§P7; its lessons sharpened into Part II §8, §13, §16, §20, §21), slab 6 closed (§P6, §F35; its lessons sharpened into Part I §4, Part II §8, §12, §13, §20, §21), slab 5 closed (§P5, §F34; its lessons sharpened into Part II §8, §13, §20, §21), slab 4 closed
 (§P4; its lessons sharpened into Part I §6A.6, Part II §8, §10, §12, §13, §20, §21), slab 3 closed
@@ -2908,6 +2908,10 @@ theorems of `CFT_clean` depended on such unfolding and only 227 carried a marker
     `blockours: None` row was measured without it: re-run at 1M before judging. A `blockours: HB-TIMEOUT` row is only listed:
     decide it with `BLOCK_UNITS=6000000 seam_blockours_probe.py` under `setsid nohup` (~23 min) — `tateLESA'LimitExact`'s was a
     FAIL (`port-classformations-l33-2`; at 4M a DEFAULT-FAIL row in `-l32-1` hid a terminal `exact` through an `ours` def).
+    A *declared* uncaptured row whose superset names definitions without verdicts: the probe takes no `--assume`, so copy it and
+    fill `render_template`'s `assume` argument with the verdicted names (`blockOurs` lets them unfold), then shrink the list —
+    `OK` with only `nakayamaTateDualIso` allowed (14 s at 4M) cleared four verdict-less names from
+    `nakayamaTateDualIso_toAddEquiv_apply`, where the stored-term allow probe failed even with every CFT def (`port-slab-17-finalize`).
     The check's Lean time is not the gate's cost: a module's wall time is its slowest slice (10 rows, 363 s, +0 s wall,
     `port-slab-12-finalize-1`); when a check is split between the Lean template and Python, pass Python's row classification
     into the template and have the gate name every row it should have judged and did not (`uncaptured unjudged`, same task).
@@ -5969,6 +5973,9 @@ it judged and try the cure your own annotation names (slab-9 report §5, §7 ite
   attempt, it writes `dashboard/definitions/<def>.json` (`difficult` with the pasted error, or a fix verified and `deferred` to
   a named task) — or lands the row blocked on that task. A finalize treats inline-only rows as missing and depends on the
   owning task rather than filing a twin (`port-slab-17-finalize` → `port-debt-finitereciprocity-invtop-1`).
+- **Resolution** (`port-debt-finitereciprocity-invtop-1`). `invTop` ended in `hcard ▸ AddEquiv.refl _`; next time a definition ends
+  in such a cardinality cast, rebuild it on Mathlib's congr equiv (`ZMod.ringEquivCongr h`, `finCongr`): consumers peel it with
+  `subst` + `ZMod.ringEquivCongr_refl_apply`, and an rfl `_apply` lemma clears the row (`needs_ours [invTop]` → OK).
 
 ## P. The cft → CFT_clean port (2026-09-29 →)
 
@@ -6603,7 +6610,7 @@ merged into `main` with a merge commit, so `port/cft` stays an ancestor. Slab 1 
   `tateComplexIsoOfCompatiblePair_hom` API, twin-theorem diffing before the three-questions comment. Gate/tool commits in the
   window: none (`git log 7a108fcbf..HEAD -- scripts/ dashboard/tools/ PORT_STANDARD.md`).
 
-### P17. Port slab 17 — 100 modules, 73 new; one `ours` seam behind a 1M-undecided row fixed by a tag, blocked on one inline-only verdict (2026-10-06)
+### P17. Port slab 17 — 100 modules, 73 new; one `ours` seam behind a 1M-undecided row fixed by a tag, one inline-only verdict made real before closing (2026-10-06)
 
 - **Scope and result.** 35 chunk tasks (levels 44–49) landed 100 modules (43.5 kloc): 73 new in the PR window (28.9 kloc; 5
   reshaped modules, 8 reshaped statements), `ResCupCompat` modified (last licensed sorry filled: census baseline empty), 26 on
@@ -6614,8 +6621,9 @@ merged into `main` with a merge commit, so `port/cft` stays an ancestor. Slab 1 
   declared ours 11; uncaptured ours-blocked OK 22, HB-TIMEOUT 2`. Ledger: 182 verdicts name slab-17 chunks (135 tagged, 45
   api-lemma, 2 difficult); 2250 ledger-wide (28 difficult, 0 deferred). One Lean change: `@[implicit_reducible]` on `apexNatIso`.
 - **The finding** (§F44): the ledger scan found `zmodToQModZ_invTop_eq`'s definition `invTop` with no verdict file, passed by the
-  gate's inline-attempt fallback; the finalize depends on the existing owner `port-debt-finitereciprocity-invtop-1` (raised to
-  `high`). Of the two rows the in-run ours-blocked check left undecided at 1M, `seamLayerClass_eq_layerTateConnecting` is clean
+  gate's inline-attempt fallback; the finalize blocked on the existing owner `port-debt-finitereciprocity-invtop-1` (raised to
+  `high`), which removed the marker and wrote the verdicts; session 2 re-measured the 10 changed slab modules (`rules 2-4 OK`,
+  report-17 §3a) and decided the last uncaptured row by an ours-blocked probe with an `assume` list (Part II §20). Of the two rows the in-run ours-blocked check left undecided at 1M, `seamLayerClass_eq_layerTateConnecting` is clean
   (allow probe, Mathlib-only `MIN`) and `TopologicalPairing.apexIso_hom_tateProfiniteι` was a seam: FAIL at 4M on the iso
   composite `apexNatIso` (a `simp only [apexNatIso]` delta step), tagged, allow probe OK after. An inherited decided hidden
   `ours` seam in the debt-touched `Corestriction` went to non-blocking `port-slab-17-followup-1` (§F43 again; report-17 §4).

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.finiteLayerDegOneTNCharacterModule",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl-API lemma `finiteLayerDegOneTNCharacterModule_apply` (FiniteLayerDegOneTNChar.lean): the value is `(nakayamaTateDualIso C₀ c hC hγ A₀ 1).toLinearEquiv.toAddEquiv z y`, with the f.g./free instances on `A^{U₀}` as arguments; the consumer `finiteLayerDegOneTNCharacterModule_apply_apply` now `rw`s with it (and `nakayamaTateDualIso_toAddEquiv_apply`) instead of a `have hval := rfl` ladder",
+   "outcome": "seam removed: before, uncaptured DEFAULT-FAIL row naming 12 CFT definitions (finiteLayerDegOneTNCharacterModule, tnDualCharacterModuleAddEquiv, tnDualCharacterModuleIso, nakayamaTateDualIso, invTop, zmodQZTorsionEquiv, …); after, needs only `IsSMulRegular`, `Function.Injective` (Mathlib)",
+   "evidence": "seamcheck CFT.ClassFormations.FiniteLayerDegOneTNCharApply CFT.ClassFormations.FiniteLayerDegOneTNChar (.lake/seams.json vs .lake/seams4.json in worktree_000476)"
+  }
+ ],
+ "reason": "tactic-built (`classical`, local instance `have`s, `h21 ▸ tnDualCharacterModuleAddEquiv …`), not a transparent wrapper; the value lemma is the interface",
+ "task": "port-classformations-l49-2",
+ "date": "2026-10-06"
+}

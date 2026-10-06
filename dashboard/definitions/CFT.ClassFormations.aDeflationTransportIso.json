@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.aDeflationTransportIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def (body is the single application `Foundations.tateCohomologyIsoOfCompatiblePair (kerQuotEquiv π hπ) (resFixedTrivIso …) n`, an iso relabel)",
+   "outcome": "removed from the load-bearing set of `deflationTransport_tateδ_naturality` (needs_ours [aDeflationTransportIso] -> []); the remaining declared seam is upstream (`Rep.quotientToInvariantsFunctor`), annotated",
+   "evidence": "seamcheck CFT.ClassFormations.FiniteHeartADeflationDelta before/after (.lake/seams.json vs .lake/seams2.json in worktree_000476)"
+  }
+ ],
+ "reason": "transparent wrapper: one application of `tateCohomologyIsoOfCompatiblePair` to named arguments, no structure literal or proof obligations",
+ "task": "port-classformations-l49-2",
+ "date": "2026-10-06"
+}

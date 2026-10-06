@@ -1,7 +1,7 @@
 schema_version: '1'
 id: port-debt-foundations-shapiro-1-1
 title: 'Debt reduction: move corNorm_apply_coe into CFT.Foundations.Corestriction and drop the last flag of CFT.Foundations.Shapiro (cor_comp_sh_eq_zero)'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The last `set_option backward.isDefEq.respectTransparency false in` of CFT/Foundations/Shapiro.lean (on `cor_comp_sh_eq_zero`)
@@ -65,3 +65,27 @@ description: |
   record the error in the verdict file and leave the flag; do not hide the seam.
 notes: |
   Filed 2026-10-05 by port-debt-foundations-shapiro-1 (its only unresolved site).
+
+  Done 2026-10-06. `corNorm_apply_coe` moved verbatim (statement and `_root_.CFT.Foundations.` token kept,
+  so rule 5's verbatim-move exemption applies) from CFT/Cup/Functorial.lean to CFT/Foundations/Corestriction.lean
+  right after `corNorm`. In `cor_comp_sh_eq_zero` the `change corNormRaw …` step is gone: `invariantsFunctor_map_hom`
+  dropped from the `simp only` (it rewrites to `LinearMap.codRestrict … ⋯` whose proof argument
+  `Rep.invariantsFunctor._proof_2` is ill-typed at `.implicit`, so every later `rw` failed with "motive/target not
+  type-correct"), a local rfl `hR` reads `↑((invariantsFunctor k G).map ν).hom y` as `ν.hom y.1`, then
+  `rw [hR, corNorm_apply_coe, shEval1_coe_apply, shCounit_hom_apply, corNormRaw, LinearMap.sum_apply]`. Flag replaced
+  by `attribute [local implicit_reducible] groupCohomology.functor in`. Seamcheck: row needs_ours = [] (Mathlib-only
+  residue: `hR`'s codRestrict/Submodule.subtype and the `heq` quotient-equivalence `change`); annotation re-keyed
+  `CFT.Foundations.Shapiro::upstream::cor_comp_sh_eq_zero`, occurrences entry deleted, corNorm verdict `tried` extended.
+  Gate fix: `declares_public` in scripts/port_gate_check.py did not recognise a declaration written with a
+  namespace prefix (`theorem _root_.CFT.Foundations.corNorm_apply_coe`), so the verbatim move was reported as a
+  removed statement; it now accepts a dotted token ending in the short name (regression case in
+  scripts/test_port_gate_sigitems.py). The byte-identical signature check is unchanged.
+
+  Lessons:
+  - Next time you move a `_root_.`-prefixed lemma, keep the `_root_.Ns.` token in the destination: rule 5's
+    verbatim-move exemption compares the normalised signature byte-for-byte, name token included.
+  - Next time a `simp only [... , Rep.invariantsFunctor_map_hom]` leaves a goal on which `rw` reports "target not
+    type-correct under implicit", drop that simp lemma and read the value with a local rfl
+    `have hR : ∀ y, Subtype.val (p := (· ∈ B.ρ.invariants)) ((F.map f).hom y) = f.hom y.1 := fun _ => rfl`.
+  - Measured: changing CFT/Foundations/Corestriction.lean costs a ~6 min full `lake build` (4819 jobs); do the
+    sigdiff dry run (`python3 scripts/port_gate_check.py sigdiff <base> <files>`) before rebuilding.

@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-finitereciprocity-l47-1-1
 title: "Decide the two HB-TIMEOUT seamcheck rows of CFT.FiniteReciprocity.Explicit (deltaThree_columnSum, tateCohomologyNegOneIsoKerNorm_deltaThreeSource)"
 status: open
-priority: default
+priority: high
 depends_on: []
 summary: "Two undeclared, uncaptured rows of `CFT/FiniteReciprocity/Explicit.lean` time out even at `.default` transparency (seamcheck `default: DEFAULT-FAIL`, `default_hb: true`), so the gate cannot say whether they need one of our definitions. Decide them (probe at a larger budget or shrink the proof term), then fix, declare + annotate, or record them as upstream."
 description: |

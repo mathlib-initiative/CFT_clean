@@ -1,0 +1,14 @@
+{
+ "definition": "_private.CFT.ClassFormations.TateLESConnectingUnbounded.0.CFT.ClassFormations.tateδPosWrap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the private def (CFT/ClassFormations/TateLESConnectingUnbounded.lean)",
+   "outcome": "worked; module builds warning-free",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ClassFormations.TateLESConnectingUnbounded -> tateδUnbounded_pos no longer fails (hidden_needs_ours 0, was 1)"
+  }
+ ],
+ "reason": "Transparent wrapper: `tateδPosGen` evaluated at the discrete topology `⊥` on `k` (two `letI`s and one application).",
+ "task": "port-classformations-l49-3",
+ "date": "2026-10-07"
+}

@@ -7110,7 +7110,7 @@
    "TensorProduct.liftAux",
    "Submodule.Quotient.mk"
   ],
-  "note": "Declared at port-source; load-bearing set Mathlib-only (seamcheck, task port-profinitecohomology-l20-1; 100 constants, the representative ones listed): the `groupHomology.indIso` / `Rep.indCoindIso` coefficient objects only match after unfolding Mathlib's induced/coinduced representation and coinvariants constructions (`Representation.ind`, `Representation.coind`, `Representation.Coinvariants.ker`); the theorem fails even at default transparency without the flag. The final `convert h using 6` reconciles two defeq `DecidableEq (Q ⧸ N)` representations."
+  "note": "Declared at port-source; load-bearing set Mathlib-only (seamcheck, task port-profinitecohomology-l20-1; 100 constants, the representative ones listed): the `groupHomology.indIso` / `Rep.indCoindIso` coefficient objects only match after unfolding Mathlib's induced/coinduced representation and coinvariants constructions (`Representation.ind`, `Representation.coind`, `Representation.Coinvariants.ker`); the theorem fails even at default transparency without the flag. Re-tested 2026-10-06 (task port-debt-profinitecohomology-homologycoindisocoinf-1): with the tail now `rw [show QuotientGroup.instDecidableEq… N = fun a b => Classical.propDecidable _ from Subsingleton.elim _ _]; exact h` (no `convert`), removing the flag makes the very first `groupHomology.map_id_comp` rewrite fail (`Did not find an occurrence of the pattern`): the composite's intermediate object `(Rep.quotientToCoinvariantsFunctor k N).obj (Rep.ind …)` meets `quotientToCoinvariants (Rep.ind …)` only by unfolding Mathlib's functor (it has only `obj_V`/`map_hom_toLinearMap` simps lemmas, no `_obj`). The .implicit re-check (seamcheck) names Mathlib constants only, `needs_ours` = [] (incl. `Rep.quotientToCoinvariantsFunctor`, `Rep.indCoindIso`)."
  },
  "CFT.ProfiniteCohomology.CoeffNormCoindBridge::maxRecDepth=4000::coeffNorm_coindCoinvIso_coindFixedIso_compat": {
   "cause": "construction",
@@ -11708,5 +11708,21 @@
    "groupCohomology.functor"
   ],
   "note": "Inherited per-declaration `.types false` from port-source (BUMP A.1); seamcheck lists no `CFT.*` constant. `(groupCohomology.functor ℤ _ n).map ((quotientToInvariantsFunctor ℤ V).map φ)` must be seen through `groupCohomology.functor`/`quotientToInvariantsFunctor` to meet `groupCohomology.map_comp`'s `Rep.res (MonoidHom.id _) (M.quotientToInvariants V) ⟶ …` argument. Without the option: `rewrite failed: Did not find (groupCohomology.functor ?k ?G ?n).map ?φ` (port-duality-l49-3)."
+ },
+ "CFT.ProfiniteCohomology.HomologyCoindIsoCoinf::maxHeartbeats=400000::coindCoinvIso_hom": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToCoinvariantsFunctor"
+  ],
+  "note": "Kept budget, statement-size: `#count_heartbeats in` measures 326146 heartbeats (task port-debt-profinitecohomology-homologycoindisocoinf-1). Elaborating the statement alone is the cost: the first composite `(quotientToCoinvariantsFunctor k N).map _ ≫ (quotientToCoinvariantsIndCorLayerIso B N K).hom` costs 238164 heartbeats by itself, because Mathlib's `(Rep.quotientToCoinvariantsFunctor k N).obj X` meets `X.quotientToCoinvariants N` only after unfolding the functor (no `_obj` simp lemma). The `rfl` proof is not the cost; a structural `simp only [coindCoinvIso, Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom]` did not bring it under 200000. `coindCoinvIso` has verdict api-lemma (this lemma is that API). seamcheck: OK."
+ },
+ "CFT.ProfiniteCohomology.HomologyCoindIsoCoinf::maxHeartbeats=800000::coindCoinvIso_coinflation_shapiro_compat": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToCoinvariantsFunctor",
+   "Rep.indCoindIso",
+   "groupHomology.indIso"
+  ],
+  "note": "Kept budget, statement-size: `#count_heartbeats in` measures 482790 heartbeats (task port-debt-profinitecohomology-homologycoindisocoinf-1), unchanged (482714) after the tail `convert h using 6` became a `Subsingleton.elim` DecidableEq rewrite + `exact h`, so the convert was not the cost; above 400000, hence the 800000 step. The cost is the six-factor square over Mathlib's `groupHomology.indIso` / `Rep.indCoindIso` / `quotientToCoinvariantsFunctor` coefficient objects (see the respectTransparency entry for the same theorem). The maxRecDepth 8000 that used to sit beside it was removed (default suffices)."
  }
 }

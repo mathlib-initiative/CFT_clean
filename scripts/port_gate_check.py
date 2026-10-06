@@ -10,8 +10,10 @@
                                   "count":   declared `ours` per 100 theorems <= slab budget (tasks/port-slabs.json)
                                   "attempt": every declared `ours` annotation carries an attempt record for
                                              each CFT definition it needs (tried / reason / evidence); no count cap
+                                a `--upstream superset-ours` row it would charge on an unminimised `needs_ours`
+                                is first re-measured in `min` mode (scripts/seamprobe.py; needs the build)
 """
-import functools, json, os, re, subprocess, sys
+import functools, json, os, re, subprocess, sys, time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -28,6 +30,7 @@ SIG_NAME = re.compile(r'(?:private |protected |noncomputable |nonrec |scoped |lo
 # columns preserved).  `port-gate.sh` runs this script as `python3 scripts/port_gate_check.py`, so
 # its own directory is on `sys.path`; the tests import it the same way.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(1, str(Path(__file__).resolve().parent.parent / "dashboard/tools"))   # seamcheck (attached_block)
 from sorry_check import strip_comments  # noqa: E402
 
 @functools.lru_cache(maxsize=4096)
@@ -397,13 +400,38 @@ def decl_blocks(text, short):
         out.append(" ".join(text[m.start(): nxt.start() if nxt else len(text)].split()))
     return out
 
+def decl_preambles(text, short):
+    """For every block of `decl_blocks(text, short)` (same order), the CODE lines Lean attaches to it from
+    above -- `set_option … in`, `open … in`, `omit … in`, `attribute [...] in`, `@[...]` lines, lone
+    modifiers -- found by seamcheck's own upward walk (`attached_block`: over blank lines, `--` comments,
+    docstrings and block comments), whitespace-normalised.  Docstrings and comments are walked over but NOT
+    returned, as seamcheck does not read markers from prose: a comment- or docstring-only edit above a
+    theorem leaves it inherited (the choice is deliberate -- prose cannot change what the checker
+    measures), while adding, removing or editing any attached `… in` line does not (task
+    port-slab-14-finalize-1, gap 1)."""
+    import seamcheck  # dashboard/tools; imported lazily so the sigdiff/warnings subcommands do not need it
+    lines = text.split("\n")
+    out = []
+    for m in re.finditer(r"^(?:@\[[^\]]*\]\s*)?(?:private |protected |noncomputable |nonrec |scoped )*(?:theorem|lemma|instance|def|abbrev)\s+" + decl_name_re(short), text, re.M):
+        start = text.count("\n", 0, m.start())
+        _, code = seamcheck.attached_block(lines, start)
+        out.append([" ".join(l.split()) for l in code.split("\n") if l.strip()])
+    return out
+
 def inherited_theorem(base_src, cur_src, short):
     """A theorem whose text is byte-identical (modulo whitespace) to the merge-base version cannot have gained
     a seam from this PR: whatever the checker finds on it is inherited debt.  When several declarations share
-    the short name, all of them must be unchanged (the checker's row does not say which one it measured)."""
+    the short name, all of them must be unchanged (the checker's row does not say which one it measured).
+
+    "Its text" includes the attached preamble (`decl_preambles`): `decl_blocks` starts at the keyword line,
+    so deleting the `set_option backward.isDefEq.respectTransparency false in` (or any `… in`) above an
+    unchanged theorem turned a declared row into a hidden one that rule 2 still skipped as inherited
+    (task port-slab-14-finalize-1; slab 14 had 27 theorems that lost a marker, and
+    `TateCorLayerCoeffTransport.tateTransportTailPrefix_conj` hid an `ours` seam that way until a reviewer
+    read the JSON)."""
     if base_src is None: return False
     a = decl_blocks(base_src, short); b = decl_blocks(cur_src, short)
-    return bool(a) and a == b
+    return bool(a) and a == b and decl_preambles(base_src, short) == decl_preambles(cur_src, short)
 
 TASK_KEYS = {"schema_version", "id", "title", "status", "priority", "depends_on", "summary", "description", "notes"}
 def cmd_tasks():
@@ -530,6 +558,25 @@ def blockours_report(d, uncaptured_unjudged):
         lines.insert(0, "   uncaptured rows the ours-blocked check could not decide (neither OK nor a seam -- probe each):")
     return lines, counts
 
+CHARGES = ("hidden", "unannotated", "bad_attempt")
+
+def superset_ours_row(f):
+    """A seamcheck FAIL row written by `--upstream superset-ours` whose block-all-ours check failed (or timed out):
+    `needs_ours` is EVERY `ours` constant of the unminimised recorded set (task port-slab-14-finalize-1, gap 2).
+    JSON written before seamcheck recorded `needs_ours_superset` is read off the same evidence: a `superset` row
+    naming an `ours` constant can only come from that mode (plain `superset` minimises every ours-bearing row)."""
+    if "needs_ours_superset" in f: return bool(f["needs_ours_superset"])
+    return bool(f.get("captured") and f.get("upstream_superset") and ours_needs(f))
+
+def superset_probe(module, names, timeout):
+    """`scripts/seamprobe.py`'s `probe` in `min` mode on `names` of `module`: `(rows, output, timed_out)`.
+    A separate function so the self-test (scripts/test_port_gate_superset.py) can replace it."""
+    import seamprobe
+    try:
+        return seamprobe.probe(module, names, timeout=timeout, tag="gate-superset-probe")
+    except Exception as e:   # a probe that cannot run decides nothing: the row stays charged, with the reason
+        return [], f"{module}: error: seamprobe failed: {e}", False
+
 def cmd_seams(seams_json, files):
     d = json.load(open(seams_json))
     conv = set(json.load(open(REPO / "dashboard/convention.json"))["constants"])
@@ -545,6 +592,100 @@ def cmd_seams(seams_json, files):
     hidden, unannotated, bad_attempt, declared, theorems = [], [], [], [], 0
     uncaptured_unjudged = []   # (module, name, ours, why): uncaptured hidden rows naming ours constants, no blockours verdict
     timed_out_new = []
+    pending = []   # (module, row, src, acts): `superset-ours` rows the gate would charge on an unminimised `needs_ours`
+
+    def judge(mod, f, ours, bo_fail, src, note=None):
+        """Rule 2/3 judgment of one captured (or `blockours: FAIL`) row given its `ours` set: a list of
+        `(kind, payload)` actions -- `hidden` / `unannotated` / `bad_attempt` (charges, CHARGES), `declared`
+        (counted for count mode's budget), `inherited`. `note` is appended to a charge's constant list (the
+        reason an unminimised `superset-ours` set stayed charged)."""
+        if not ours: return []                                       # convention / upstream: not budgeted
+        short = f["name"].split(".")[-1]
+        body = re.search(r"(theorem|lemma)\s+" + decl_name_re(short) + r".*?:=\s*(.{0,20})", src, re.S)
+        if body and body.group(2).strip().split("\n")[0].strip() in RFL: return []   # definitional API lemma
+        extra = [note] if note else []
+        if not f["declared"]:
+            if short in baseline.get(mod, []): return []             # inherited debt, tracked by the dashboard, not this PR's
+            if inherited_theorem(base_srcs[mod], src, short): return [("inherited", None)]   # text unchanged since the merge base
+            return [("hidden", (mod, short, ours + extra if not bo_fail else
+                                ours + ["(uncaptured: unminimised; ours-blocked .default check FAILED: "
+                                        + (f.get("blockours_err") or "")[:200] + ")"]))]
+        acts = [("declared", (mod, short))]
+        keys = [k for k in ann if k.startswith(mod + "::") and (k.endswith("::" + short) or ("::" + short + "::") in k)]
+        entries = [ann[k] for k in keys if isinstance(ann[k], dict) and ann[k].get("cause") in ("construction", "upstream", "perf")]
+        if not entries:
+            if inherited_theorem(base_srcs[mod], src, short): return acts + [("inherited", None)]   # declared before the port, never annotated
+            return acts + [("unannotated", (mod, short))]
+        if cfg.get("mode") == "attempt":
+            # every CFT definition the proof needs must have a complete verdict in the ledger
+            # (or, as a fallback, an attempt record inline in this annotation)
+            e = entries[0]
+            inline = {t.get("definition") for t in (e.get("tried") or []) if isinstance(t, dict) and t.get("outcome") and t.get("evidence")}
+            def complete(defn):
+                v = ledger.get(defn)
+                if isinstance(v, dict) and v.get("verdict") in ("tagged", "api-lemma", "restructured"): return True
+                if isinstance(v, dict) and v.get("verdict") == "deferred": return bool(v.get("task")) and bool(v.get("tried"))
+                if isinstance(v, dict) and v.get("verdict") == "difficult":
+                    return bool(v.get("tried")) and bool(v.get("reason")) and all(t.get("outcome") and t.get("evidence") for t in v["tried"] if isinstance(t, dict))
+                return defn in inline and bool(e.get("reason"))
+            missing = [c for c in ours if not complete(c)]
+            if missing:
+                acts.append(("bad_attempt", (mod, short, missing + extra)))
+        return acts
+
+    def apply(acts):
+        for k, x in acts:
+            {"hidden": hidden, "unannotated": unannotated, "bad_attempt": bad_attempt, "declared": declared,
+             "inherited": inherited}[k].append(x)
+
+    def remeasure_superset_rows(pending, conv):
+        """Gap 2 of task port-slab-14-finalize-1: re-measure, in `min` mode, every `superset-ours` row the gate
+        would charge, and re-judge it on the minimised `needs_ours`; yields `(module, row, src, acts)`."""
+        groups = {}
+        for mod, f, src, acts in pending: groups.setdefault(mod, []).append((f, src, acts))
+        off = os.environ.get("PORT_GATE_SUPERSET_REMEASURE", "1") == "0"
+        to = int(os.environ.get("PORT_GATE_SUPERSET_PROBE_TIMEOUT", "3600"))
+        results, t0 = {}, time.time()
+        if not off:
+            from concurrent.futures import ThreadPoolExecutor
+            with ThreadPoolExecutor(max_workers=max(1, int(os.environ.get("PORT_GATE_JOBS", "6")))) as ex:
+                futs = {mod: ex.submit(superset_probe, mod, sorted({f["name"] for f, _, _ in rows}), to)
+                        for mod, rows in groups.items()}
+                results = {mod: fu.result() for mod, fu in futs.items()}
+        tally = {"cleared": 0, "charged (minimised)": 0, "undecided": 0}
+        lines = []
+        for mod, rows in groups.items():
+            prows, out, timed_out = results.get(mod, ([], "", False))
+            by_name = {r["name"]: r for r in prows}
+            for f, src, acts in rows:
+                r = by_name.get(f["name"])
+                if off: why = "re-measure off: PORT_GATE_SUPERSET_REMEASURE=0"
+                elif r is None and timed_out: why = f"min re-measure timed out after {to} s"
+                elif r is None:
+                    err = next((l for l in out.split("\n") if ": error" in l), "no row, no error")
+                    why = "min re-measure produced no row: " + err[:160]
+                elif r["status"] == "OK": why = None
+                elif r["status"] == "FAIL" and r.get("captured") and not r.get("upstream_superset") and not r.get("hb_superset"):
+                    why = None
+                else: why = f"min re-measure undecided: {r['status']}" + ("" if r.get("captured", True) else " NOT-CAPTURED")
+                if why is None:
+                    ours = sorted(set(r.get("needs_ours") or []) - conv) if r["status"] == "FAIL" else []
+                    new = judge(mod, dict(f, needs=r.get("needs") or [], needs_ours=ours), ours, False, src)
+                    charged = any(k in CHARGES for k, _ in new)
+                    tally["charged (minimised)" if charged else "cleared"] += 1
+                    lines.append(f"     {mod}::{f['name']}  superset {len(ours_needs(f))} ours -> min {ours or '[]'}"
+                                 f" ({r['status']}, {r.get('ms')} ms): {'CHARGED' if charged else 'clear'}")
+                    yield mod, f, src, new
+                else:
+                    tally["undecided"] += 1
+                    lines.append(f"     {mod}::{f['name']}  superset {len(ours_needs(f))} ours: kept ({why})")
+                    note = f"(superset-ours: unminimised -- every ours constant of the recorded set; {why})"
+                    yield mod, f, src, judge(mod, f, sorted(set(ours_needs(f)) - conv), False, src, note=note)
+        print(f"   superset-ours rows the gate would charge, re-measured in min mode: {sum(map(len, groups.values()))} row(s) "
+              f"in {len(groups)} module(s), {time.time() - t0:.0f} s; " + ", ".join(f"{k} {v}" for k, v in tally.items() if v))
+        for l in lines: print(l)
+
+    inherited = []
     for m in d["modules"]:
         theorems += m["ok"] + m["fail"]
         # `completed` (seamcheck's SEAMCHECK-DONE sentinel) is the authoritative signal that the
@@ -566,7 +707,6 @@ def cmd_seams(seams_json, files):
         p = Path(m["module"].replace(".", "/") + ".lean")
         src = p.read_text(encoding="utf-8", errors="ignore") if p.exists() else ""
         if m["module"] not in base_srcs: base_srcs[m["module"]] = show(base, str(p)) if base else None
-        inherited_n = 0
         for f in m["fails"]:
             # An uncaptured row (`.default` recording or minimisation did not converge) has an unminimised `needs`;
             # it used to be skipped outright, and 2 of slab 12's 9 uncaptured hidden rows naming `ours` constants
@@ -588,41 +728,16 @@ def cmd_seams(seams_json, files):
                     else: why = "the check did not run on this row (seamcheck saw it as declared: source changed since?)"
                     uncaptured_unjudged.append((m["module"], f["name"], ours_u, why))
                 continue
-            res = set(f.get("needs") or []) - conv
             ours = sorted(set(ours_needs(f)) - conv)
             if bo_fail and not ours:                                 # heartbeat-DEFAULT-FAIL row: the trace is a prefix
                 ours = ["(no ours constant in the recorded prefix: .default recording ran out of heartbeats)"]
-            if not ours: continue                                    # convention / upstream: not budgeted
-            short = f["name"].split(".")[-1]
-            body = re.search(r"(theorem|lemma)\s+" + decl_name_re(short) + r".*?:=\s*(.{0,20})", src, re.S)
-            if body and body.group(2).strip().split("\n")[0].strip() in RFL: continue   # definitional API lemma
-            if not f["declared"]:
-                if short in baseline.get(m["module"], []): continue          # inherited debt, tracked by the dashboard, not this PR's
-                if inherited_theorem(base_srcs[m["module"]], src, short): inherited_n += 1; continue   # theorem text unchanged since the merge base
-                hidden.append((m["module"], short, ours if not bo_fail else
-                               ours + ["(uncaptured: unminimised; ours-blocked .default check FAILED: "
-                                       + (f.get("blockours_err") or "")[:200] + ")"])); continue
-            declared.append((m["module"], short))
-            keys = [k for k in ann if k.startswith(m["module"] + "::") and (k.endswith("::" + short) or ("::" + short + "::") in k)]
-            entries = [ann[k] for k in keys if isinstance(ann[k], dict) and ann[k].get("cause") in ("construction", "upstream", "perf")]
-            if not entries:
-                if inherited_theorem(base_srcs[m["module"]], src, short): inherited_n += 1; continue   # declared before the port, never annotated: inherited
-                unannotated.append((m["module"], short)); continue
-            if cfg.get("mode") == "attempt":
-                # every CFT definition the proof needs must have a complete verdict in the ledger
-                # (or, as a fallback, an attempt record inline in this annotation)
-                e = entries[0]
-                inline = {t.get("definition") for t in (e.get("tried") or []) if isinstance(t, dict) and t.get("outcome") and t.get("evidence")}
-                def complete(defn):
-                    v = ledger.get(defn)
-                    if isinstance(v, dict) and v.get("verdict") in ("tagged", "api-lemma", "restructured"): return True
-                    if isinstance(v, dict) and v.get("verdict") == "deferred": return bool(v.get("task")) and bool(v.get("tried"))
-                    if isinstance(v, dict) and v.get("verdict") == "difficult":
-                        return bool(v.get("tried")) and bool(v.get("reason")) and all(t.get("outcome") and t.get("evidence") for t in v["tried"] if isinstance(t, dict))
-                    return defn in inline and bool(e.get("reason"))
-                missing = [c for c in ours if not complete(c)]
-                if missing:
-                    bad_attempt.append((m["module"], short, missing))
+            acts = judge(m["module"], f, ours, bo_fail, src)
+            if superset_ours_row(f) and any(k in CHARGES for k, _ in acts):
+                pending.append((m["module"], f, src, acts)); continue   # re-measured in `min` mode below
+            apply(acts)
+    if pending:
+        for mod, f, src, acts in remeasure_superset_rows(pending, conv):
+            apply(acts)
     unmeasured = unmeasured_modules(d)
     hb = sum(m.get("hb_timeout", 0) for m in d["modules"])
     hb_lines, rechecked = hb_report(d)

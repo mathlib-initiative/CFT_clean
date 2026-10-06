@@ -1,0 +1,115 @@
+schema_version: '1'
+id: port-debt-profinitecup-basic-1
+title: 'Debt reduction: CFT/ProfiniteCup/Basic.lean — 2 set_option, 6 erw: normalize the groupCohomology.functor-obj carrier,
+  then tackle the ShortComplex LeftHomologyData cycles/homology seams; ledger the cu'
+status: complete
+priority: default
+depends_on: []
+summary: CFT/ProfiniteCup/Basic.lean has 2 scoped core set_option sites (both respectTransparency-family) and 6 erw lemma-sites,
+  concentrated in three declarations; change count is 6 and must not rise. Highest-yield target is the lone erw [hcol] in
+  profiniteLayerCupPos_apply (a groupCohomology.functor-obj carrier mismatch that a Mathlib obj-identity simp lemma can normalize
+  so plain rw matches). The 5 erws + respectTransparency.types flag in tateH0ToTateZero_comp_tateCohomologyZeroIso_hom are
+  Mathlib ShortComplex.LeftHomologyData.ofHasKernelOfHasCokernel cycles/homology carrier seams around the tagged tateSC0/tateComplexScZeroIso/normShortComplexZero
+  chase — demote what tags free, retain the rest with upstream erw= annotations and a measured construction/upstream flag
+  annotation. The respectTransparency flag on cupCoeff_infTransCoeffIso_tensorCoeff_id is already construction-annotated and
+  blocked on a cross-module cupCoeff res-tensor eval lemma; verify the ledger holds and retain.
+description: |
+  ## Debt reduction — CFT/ProfiniteCup/Basic.lean (task port-debt-profinitecup-basic-1)
+
+  **Module:** `CFT/ProfiniteCup/Basic.lean` (2857 lines), landed on `port/cft`.
+
+  **Counts before (grep on `port/cft`):** scoped **core** `set_option … in` = **2** (both `respectTransparency`-family; the `set_option linter.unusedDecidableInType false in` at line 760 is a linter flag and is OUT of scope), `erw` = **6** lemma-sites (dashboard counts one item per lemma inside `erw [a, b]`), `change` = **6** (lines 224, 327, 502, 638, 2095, 2720). No `maxHeartbeats`/`maxRecDepth`.
+
+  **Edison's principle (2026-10-03, TechDebt §F40):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and **reduction is NOT hiding the debt** — a site counts as reduced only when the line is gone *and* the proof is honest at standard transparency.
+
+  **The no-hiding test (a site is NOT reduced if any of these is how the line went away):**
+  - a `change`/`show`-only bridge replaces the flag or `erw` (the dashboard counts `change` as soft debt; the module's `change` count is 6 and must **not** rise);
+  - an `erw`↔flag swap in either direction;
+  - a marker is moved onto one of our own definitions, or our own `def` is `simp`/`unfold`ed so seamcheck then reports a hidden `ours` seam;
+  - a file-level option, a `sorry`, or any statement/hypothesis change (`sigdiff` vs `port/cft` must stay `rule 5 OK`).
+
+  Both mechanical sweeps (TechDebt §C6, §C19) already removed every flag the compiler did not insist on, so every remaining site is load-bearing: this is proof/definition work under PORT_STANDARD §3's per-definition budget (≤ 25 tool calls per definition), not a sweep.
+
+  ### Inventory
+
+  | # | Line | Declaration | Kind | Site | Root cause | Honest approach |
+  |---|------|-------------|------|------|------------|-----------------|
+  | 1 | 1016 | `tateH0ToTateZero_comp_tateCohomologyZeroIso_hom` | `respectTransparency.types` | `set_option backward.isDefEq.respectTransparency.types false in` | type-level isDefEq on the ShortComplex cycles/homology carriers of `ofHasKernelOfHasCokernel (tateSC0 A)` vs `(tateSC0 A).cycles/.homology`; coupled to sites 2–6 | demote the erws first; delete if chase then closes at standard transparency, else retain + measured `construction`/`upstream` annotation |
+  | 2 | 1076 | `tateH0ToTateZero_comp_tateCohomologyZeroIso_hom` | `erw` | `reassoc_of% hci` (1/3) | `cyclesIso.inv` codomain is `(tateSC0 A).cycles` only up to unfolding | Mathlib cycles-carrier @[simp]/API normalization, then plain `rw`; else retain+upstream |
+  | 3 | 1076 | `tateH0ToTateZero_comp_tateCohomologyZeroIso_hom` | `erw` | `← CFT.Foundations.tateKer0Iso_hom_subtype` (2/3) | CFT api-lemma on the already-tagged `tateKer0Iso`; blocked only by the ill-typed term from site 2 | re-test as plain `rw` after site 2 fixed |
+  | 4 | 1076 | `tateH0ToTateZero_comp_tateCohomologyZeroIso_hom` | `erw` | `Iso.inv_hom_id_assoc` (3/3) | generic Mathlib cancel; downstream of sites 2–3 | demotes once carrier normalized |
+  | 5 | 1086 | `tateH0ToTateZero_comp_tateCohomologyZeroIso_hom` | `erw` | `ShortComplex.LeftHomologyData.π_comp_leftHomologyIso_inv_assoc` | homology objects of `tateSC0 A` vs its `ofHasKernelOfHasCokernel` data agree only by unfolding | Mathlib homology-carrier normalization; else retain+upstream |
+  | 6 | 1093 | `tateH0ToTateZero_comp_tateCohomologyZeroIso_hom` | `erw` | `reassoc_of% hP` | local `have`; `ker d₀₁ ⧸ range` matches cycles object only by unfolding | demotes once carrier normalized |
+  | 7 | 1463 | `cupCoeff_infTransCoeffIso_tensorCoeff_id` | `respectTransparency` | `set_option backward.isDefEq.respectTransparency false in` | closing `rfl` needs `cupCoeff`/`tensorCoeff` on a pure tensor; **already construction-annotated**; real fix is a cross-module `res`-tensor cupCoeff eval lemma | RETAIN; verify ledger; out of scope to fix here |
+  | 8 | 2287 | `profiniteLayerCupPos_apply` | `erw` | `erw [hcol]` | `cupH x y` expected in `(groupCohomology.functor _ _ (m+n)).obj _` but is `groupCohomology (A'⊗B') (m+n)`; functor-obj carrier not type-correct at `.implicit` | normalize functor-obj with Mathlib simp lemma, then plain `rw`; **highest yield** |
+
+  Existing annotations for this module (dashboard/annotations.json): exactly one — site 7's `CFT.ProfiniteCup.Basic::backward.isDefEq.respectTransparency=false::cupCoeff_infTransCoeffIso_tensorCoeff_id` (cause `construction`, needs `CFT.ProfiniteCohomology.tensorCoeff` + `CFT.Cup.cupCoeff`, task `port-profinitecup-l26-1`). Verdicts present for every definition named in this task: `cupCoeff` (api-lemma), `tensorCoeff` (api-lemma), `tateKer0Iso` (tagged, provides `tateKer0Iso_hom_subtype`), `tateComplexScZeroIso` (tagged), `normShortComplexZero` (tagged), `cokernelTateToNorm0`, `tateCohomologyIsoGroupCohomology` (tagged), `infTransCoeffIso` (tagged). `tateSC0`/`tateSC0Map`/`tateW0` are reducible `abbrev`s (no verdict file needed).
+
+  ### Grouped plan (ordered by expected yield)
+
+  **Group A — `profiniteLayerCupPos_apply` (site 8), 1 erw, cleanest.** Normalize the `groupCohomology.functor` object carrier with the Mathlib obj-identity simp lemma (confirm its name — `functor_map` is already used at line ~2293; find the `.obj` companion), then `rw [ModuleCat.hom_inv_apply]`/`rw [hcol]` and drop the `erw`. If no honest obj-normalization exists in Mathlib within budget, retain and ledger `upstream` keyed `CFT.ProfiniteCup.Basic::erw=::profiniteLayerCupPos_apply` naming `groupCohomology.functor`.
+
+  **Group B — `tateH0ToTateZero_comp_tateCohomologyZeroIso_hom` (sites 1–6), the coupled cluster.** Single root cause: Mathlib `ShortComplex.LeftHomologyData.ofHasKernelOfHasCokernel (tateSC0 A)` cycles/homology carriers. (1) Find/confirm Mathlib `@[simp]`/API junction lemmas for `cyclesIso`/`leftHomologyIso`/homology-data carriers. (2) `simp only` them to make each goal syntactic and demote erws **one site per proof per compile** (§10): site 2 first → sites 3, 4 should follow → then sites 5, 6. (3) With the chase at standard transparency, delete the flag (site 1). Any erw not honestly demotable within the per-def budget is retained and ledgered `upstream` keyed `CFT.ProfiniteCup.Basic::erw=::tateH0ToTateZero_comp_tateCohomologyZeroIso_hom` naming `ShortComplex.LeftHomologyData.ofHasKernelOfHasCokernel` (use the convention's `::1`/`::2` per-lemma suffixes on this base key when more than one lemma inside the line-1076 erw is retained); if the flag must stay, measure load-bearing constants and annotate it `upstream` (needs_ours empty → Mathlib) or `construction` (needs = the tagged CFT defs it threads). Expect several genuine Mathlib carrier seams to be retained-and-annotated rather than removed.
+
+  **Group C — `cupCoeff_infTransCoeffIso_tensorCoeff_id` (site 7), verify-only.** The only honest fix is a `cupCoeff` evaluation lemma on the `res e (X⊗Y)` tensor carrier in `CFT.Cup.ChangeOfGroup` — a different module, so OUT OF SCOPE (disjoint-files invariant). Verify the existing construction annotation still matches the site and record it as retained-blocked-cross-module.
+
+  ### Procedure
+
+  1. Read TechDebt.md Part I §8 (Defeq & transparency, lines ~928–1588 — note "state lemmas in the goal's spelling" and the stored-term/load-bearing probe), §10 (`erw`, ~1616–1824 — the removal recipe order: restate at the goal's spelling → `show` → `@[simp]` seam → restructure → *only then* a flag; and "convert at most one site per proof per compile"), §13 (proof golf, ~1825–2105). Re-read §F40 (the policy you implement).
+  2. Work group by group in the order A → B → C.
+  3. After each group: `lake build CFT.ProfiniteCup.Basic`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCup.Basic` and read `hidden`/`declared` (hidden `ours` must be 0 throughout).
+  4. For every definition you tag or give an API lemma, write one verdict file under `dashboard/definitions/` with `task: port-debt-profinitecup-basic-1`. (Most defs here already have verdicts; new ones are unlikely but tag-and-verdict if you introduce one.)
+  5. `python3 dashboard/tools/sweep_erw.py run --files CFT/ProfiniteCup/Basic` (note: the script lives under **dashboard/tools/**, not `scripts/`; `--files` is a substring match) is allowed ONLY AFTER any tags/API lemmas land, to demote the `erw`s those freed. It compiles scratch copies and never edits the tree.
+  6. For any flag/erw that stays, add its annotation to `dashboard/annotations.json`: an `upstream` entry naming the Mathlib declaration (erw key form `CFT.ProfiniteCup.Basic::erw=::<decl>`, with `::1`/`::2` suffixes for individual lemmas inside a multi-lemma `erw`; flag key form `CFT.ProfiniteCup.Basic::<opt>=<val>::<decl>`), or a `construction` entry whose `needs` definitions all have verdicts. An erw that cannot be honestly removed within budget is RETAINED and ledgered with an `upstream` erw annotation — NOT relocated into a near-clone lemma.
+
+  ### Exit criteria
+
+  - `lake build CFT.ProfiniteCup.Basic` green.
+  - Full gate `bash scripts/port-gate.sh` PASS.
+  - seamcheck hidden `ours` = **0**.
+  - `set_option` and `erw` counts strictly lower than before, **OR** every remaining site carries a cause the ledger can hold (an `upstream` annotation naming the Mathlib decl, or a `construction` annotation whose definitions have verdicts).
+  - `change` count **not higher** than 6.
+  - `python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCup/Basic.lean` prints `rule 5 OK`.
+  - Notes record before/after `set_option`/`erw`/`change` counts and a per-site outcome table (removed / retained+annotation-key), plus a `Lessons:` block of 1–5 bullets.
+
+  ### If a session runs out of budget
+
+  Commit the green work (module builds, gate PASS for what you have), leave the task status open, and write notes: which sites were removed, which are retained with which annotation key, what the next worker should try (which Mathlib ShortComplex carrier lemma to hunt, or confirmation that group B is a genuine upstream seam). Never leave the tree red.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCup/Basic.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 6, "change": 6, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  ## Outcome (2026-10-05)
+  Counts before -> after (grep on CFT/ProfiniteCup/Basic.lean): core `set_option … in` 2 -> 2; `erw` lemma-sites 6 -> 1;
+  `change` 6 -> 6; file-level options 0 -> 0. sigdiff vs port/cft: rule 5 OK. seamcheck (.lake/seams1.json): hidden `ours`
+  rows = 1, `profiniteLayerCup_deflation_square_id` (pre-existing, untouched, captured=false: its minimisation hits the
+  400000-heartbeat limit, so the gate does not judge it); no row touched here gained an `ours` need.
+
+  | # | Site | Outcome |
+  |---|------|---------|
+  | 1 | `respectTransparency.types` flag, `tateH0ToTateZero_comp_tateCohomologyZeroIso_hom` | RETAINED + new annotation `CFT.ProfiniteCup.Basic::backward.isDefEq.respectTransparency.types=false::tateH0ToTateZero_comp_tateCohomologyZeroIso_hom` (`upstream`; needs `tateCohomologyFunctor`, `ShortComplex.LeftHomologyData.ofHasKernelOfHasCokernel`, `ShortComplex.moduleCatLeftHomologyData`; seamcheck needs_ours = []). Without it the first `simp only [Iso.trans_hom, …]` after unfolding `tateCohomologyIsoNormQuotient`/`tateCohomologyZeroIso` fails: `homologyIsoSc'` lives on `(tateComplex A).homology 0`, the declared type on `(tateCohomologyFunctor 0).obj A` (Mathlib plain def, no `obj` API). |
+  | 2–4 | `erw [reassoc_of% hci, ← tateKer0Iso_hom_subtype, Iso.inv_hom_id_assoc]` | REMOVED: `hci` restated with the goal's `(tateKer0Iso A).inv` prefix and `cochainsIso₀` suffix (proof `(tateKer0Iso A).inv ≫= (reassoc_of% …cyclesIso_inv_comp_iCycles) _`), then plain `rw` for all three. |
+  | 5 | `erw [LeftHomologyData.π_comp_leftHomologyIso_inv_assoc]` (+ the `hfold := rfl` step) | REMOVED: `hπ` packages `π_comp_leftHomologyIso_inv` + `homologyπ_comp_leftHomologyIso_inv` (Mathlib API, replaces the `rfl` hfold) with the `(tateKer0Iso A).inv` prefix and a free tail `r`; applied by `refine (hπ _).trans ?_`. Reviewer r1 measured: this step passes with `set_option backward.isDefEq.respectTransparency.types true in` on it and under `with_implicit`, so it does not lean on the flag. |
+  | 6 | `erw [reassoc_of% hP]` | RETAINED (review r1) + new annotation `CFT.ProfiniteCup.Basic::erw=::tateH0ToTateZero_comp_tateCohomologyZeroIso_hom` (`upstream`; `ShortComplex.moduleCatLeftHomologyData`, `ofHasKernelOfHasCokernel`). The r1 replacement `refine ((reassoc_of% hP) _).trans ?_` fails with the `.types` flag set to true on that tactic (an erw→flag swap, §F40), and so does the strict `erw`. Measured in r2 (scratch `.lake/scratch/v*.lean`, flag true on each new tactic): `simp only [← Category.assoc] at hP ⊢; rw [hP]` only partially reassociates; `have hP' := hP =≫ (π ≫ e)` + `simp only [Category.assoc] at hP'` leaves hP' unassociated; `have hq : π ≫ e = ModuleCat.ofHom (e.symm ∘ₗ mkQ) := rfl; rw [hq]` PASSES, but then even `?f ≫ ?g ≫ ?h` does not match, and `← Category.assoc` with every argument written out fails at the second junction (identical printed pattern; implicit objects `kernel _`/`.K`/`↧ker` differ). Every junction of the residual chain is spelled two ways, so the step is entangled with the flag. |
+  | 7 | `respectTransparency` flag, `cupCoeff_infTransCoeffIso_tensorCoeff_id` | RETAINED, verified: existing `construction` annotation (needs `tensorCoeff`, `cupCoeff`, both verdict api-lemma) still matches the seamcheck row (declared, needs_ours = the same two). Blocked cross-module on a `cupCoeff` eval lemma on the `res e (X ⊗ Y)` carrier in CFT.Cup.ChangeOfGroup. |
+  | 8 | `erw [hcol]`, `profiniteLayerCupPos_apply` | REMOVED (commit 90c8d99d3): `hcol`'s binder typed in the goal's spelling `(groupCohomology.functor k _ (m + n)).obj _`, proof `Iso.inv_hom_id_apply`, then plain `rw [hcol]`. Row is a hidden upstream-only seam (groupCohomology.functor etc.), as before. |
+
+  Validation (r2, after merging port/cft 74f68d607): full `lake build` green (4786 jobs); `bash scripts/port-gate.sh` GATE PASS (.lake/gate-r2.log). Validation (r1): full `lake build` green (4786 jobs); `bash scripts/port-gate.sh` GATE PASS (hidden ours 0; the only uncaptured
+  row is the pre-existing `profiniteLayerCup_deflation_square_id` HB-TIMEOUT, untouched here).
+
+  No definitions tagged, no verdict files written (every CFT definition involved already had one; the residual needs are Mathlib-only).
+
+  Lessons:
+  - In a `.types false`-flagged declaration, test every replacement of an `erw` (`rw` *or* `refine (h _).trans ?_`) with `set_option backward.isDefEq.respectTransparency.types true in` on that one tactic before counting it as removed; `Eq.trans` unification silently uses the flag.
+  - Next time an `erw` fails because the goal is "not type-correct at `.implicit`", restate the rewrite lemma with the goal's exact prefix (`f ≫= (reassoc_of% h) _`) so the pattern has no metavariable whose type must be unified across the carrier mismatch; then plain `rw` matches syntactically.
+  - Watch for Mathlib defs whose API lemmas are themselves ill-typed at `.implicit` (`ShortComplex.π_moduleCatCyclesIso_hom`: `.H` vs `of (ker ⧸ range)`; `homologyIsoCokernelLift` has no API at all): after such a rewrite no `rw` can fire on the tail, and the seam is upstream — measure with seamcheck (needs_ours = []) and annotate `upstream`, do not spend the per-definition budget.
+  - Next time, run seamcheck in the background with plain `nohup … &` (not `( … &)`, which the bash tool reaps) and never `pkill -f` a pattern that also occurs in your own command line (it kills the tool's shell, exit -15); seamcheck on this 2.9k-line module took ~25 min wall at --jobs 4.
+  harvested: port-slab-15-finalize

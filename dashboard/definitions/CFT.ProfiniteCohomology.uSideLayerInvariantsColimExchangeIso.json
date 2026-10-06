@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.uSideLayerInvariantsColimExchangeIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`layerInfResColimSquareRight`: `rw [layerInfResRightColimIso, Iso.trans_hom, uSideLayerInvariantsColimExchangeIso_hom]` instead of `simp only [… uSideLayerInvariantsColimExchangeIso_hom …]` (simp's `Category.assoc` step compared the iso's codomain with `Forward`'s at default)",
+   "outcome": "seam removed: `layerInfResColimSquareRight` passes the strict check",
+   "evidence": ".lake/seams.json (before) vs .lake/seams3.json (after), `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 CFT.ProfiniteCohomology.ContinuousInfResExact CFT.ProfiniteCohomology.ContinuousInfResRecColimGeneric CFT.ProfiniteCohomology.ContinuousInfResDiagram`; targeted `lake build` green"
+  }
+ ],
+ "reason": "`asIso` of the forward exchange map; `uSideLayerInvariantsColimExchangeIso_hom` (rfl) is its API, used with `rw`.",
+ "task": "port-profinitecohomology-l40-1",
+ "date": "2026-10-05"
+}

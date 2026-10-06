@@ -1,0 +1,111 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-homologyrestrictionshapirocoeffalignmentdegone-1
+title: 'Debt reduction: HomologyRestrictionShapiroCoeffAlignmentDegOne — 4 set_option, 2 erw: fuse barResolution/barComplex
+  fold, verdict Tate seams'
+status: complete
+priority: default
+depends_on: []
+summary: 'The landed module has 4 core set_option (all backward.isDefEq.respectTransparency.types=false, lines 269/321/380/618),
+  2 erw (lines 376/417, both `← HomologicalComplex.homologyMap_comp` folds), and 1 change (line 367, soft-debt baseline that
+  must not rise). All four flags already carry `upstream` annotations and were proven load-bearing by the one-marker test,
+  so this is proof/definition work, not a sweep. Highest-yield lever is Group 1: four of the six sites (321/376/380/417) share
+  one `(Rep.barResolution k ↥K).complex` vs Mathlib `barComplex` fold junction, honestly removable by restating a barComplex-spelled
+  companion of `groupHomologyIso_barResolution_hom` so the fold becomes a plain rw. The two singletons (negative-Tate ConnectData
+  cycles inclusion at 269, `_root_.tateCohomology` vs functor spelling at 618) are deep Mathlib conventions likely to stay
+  upstream with refreshed annotations. Exit requires module green, GATE PASS, hidden ours 0, counts strictly lower or every
+  survivor ledger-annotated, change count not up, and sigdiff rule 5 OK.'
+description: |
+  # Debt reduction — CFT.ProfiniteCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOne
+
+  **Task id:** `port-debt-profinitecohomology-homologyrestrictionshapirocoeffalignmentdegone-1`
+  **Module:** `CFT/ProfiniteCohomology/HomologyRestrictionShapiroCoeffAlignmentDegOne.lean` (landed on `port/cft`, 700 lines)
+  **Counts before:** 4 core `set_option` (all `backward.isDefEq.respectTransparency.types=false`) · 2 `erw` · 1 `change` · 0 `maxHeartbeats`/`maxRecDepth`
+  (the two `set_option linter.unusedDecidableInType false in` at lines 268/293 are linter flags, NOT counted — leave them.)
+
+  **Edison's principle (F40, 2026-10-03):** porting is the priority; idle agents reduce `set_option`s and `erw`s on landed modules, and **reduction is NOT hiding the debt** — a site counts as reduced only when the marker line is gone AND the proof is honest at standard transparency.
+
+  **The no-hiding test (all five must hold):**
+  - The `set_option … in` line or the `erw` is physically GONE — not relocated onto the definition, not swapped marker-for-marker (flag↔erw).
+  - The proof is honest at standard transparency: confirmed by the §C18 absorber test (`with_implicit`) on every demoted tactic, or the one-marker-at-a-time `lake env lean` test for a removed flag.
+  - No new `change`/`show`-only bridge: the module's `change` count (currently **1**, line 367) does NOT rise, and seamcheck hidden `ours` stays **0** (no `simp`/`unfold` of our own `def` that becomes a hidden seam).
+  - No statement/hypothesis change and no file-level escape: `python3 scripts/port_gate_check.py sigdiff port/cft <file>` prints `rule 5 OK`; no file-level option, no `sorry`, no `attribute [local implicit_reducible]` smuggle.
+  - Every site that STAYS ends with a ledger-holdable reason: an `upstream` annotation naming the Mathlib declaration (refreshed with current line + fresh evidence), or a `construction` annotation whose definitions each have a `dashboard/definitions/` verdict. Each definition you tag or add-API-lemma-for gets its own verdict file under this task id.
+
+  ## Site inventory
+
+  | Line | Declaration | Kind | Diagnosis (why it is load-bearing) | Honest approach | Existing annotation |
+  |---|---|---|---|---|---|
+  | 269 | `negTateCyclesIso_hom_iCycles` | respectTransparency.types | `(tateComplex A).iCycles (Int.negSucc n)` vs restricted ConnectData cochain-complex cycles inclusion (`Cup.negTateCyclesIso = restrictionCyclesIso.symm ≪≫ cyclesMapIso restrictionLEIso`); `tateComplex` = `ConnectData.cochainComplex` restricted along `embeddingUpIntLE`. No CFT def unfolds. | @[simp]/API junction lemma aligning the `tateComplex` cycles inclusion with `restrictionLEIso_hom_f`/`restrictionCyclesIso` at the goal spelling; likely irreducible → keep `upstream`. | `upstream`, needs ComplexShape.embeddingUpIntLE / ConnectData.*; Mathlib decls Cup.negTateCyclesIso, CochainComplex.ConnectData.restrictionLEIso |
+  | 321 | `groupHomologyπ_comp_groupHomologyIso_pos_hom_cyclesLevel` | respectTransparency.types | `ψ = ProjectiveResolution.lift … (Rep.barResolution k ↥K) pos` typed over `(Rep.barResolution k ↥K).complex`; `groupHomologyIso_barResolution_hom` targets Mathlib `barComplex k ↥K`. Flag lets the fold + `rfl` go through. | Restated barComplex-spelled companion of `groupHomologyIso_barResolution_hom` / fused fold API lemma → plain `rw`, flag drops. | `upstream`, needs Rep.barResolution, groupHomology, tensorObj, HomologicalComplex.single |
+  | 376 | `groupHomologyπ_comp_groupHomologyIso_pos_hom_cyclesLevel` | erw | `erw [← HomologicalComplex.homologyMap_comp]`: `rw` motive ill-typed at `instances` (ψ over `(barResolution).complex` vs barComplex slot). Same junction as 321. | Becomes plain `rw` after the Group-1 API lemma; confirm/demote via `sweep_erw.py run`. | (erw: site comment, no seam-ledger entry) |
+  | 380 | `homologyMap_fused_eq_groupHomologyIso_pos` | respectTransparency.types | Same barResolution/barComplex seam as 321 (STEP-2 recognition lemma). | Same Group-1 API lemma drops this flag too. | `upstream`, needs Rep.barResolution, groupHomology, tensorObj, HomologicalComplex.single |
+  | 417 | `homologyMap_fused_eq_groupHomologyIso_pos` | erw | Same fold as 376. | Becomes plain `rw` after the Group-1 API lemma; `sweep_erw.py run`. | (erw: site comment) |
+  | 618 | `indCoind_coeff_alignment_pos_deg_one` | respectTransparency.types | `w' : _root_.tateCohomology (coind …) (-2)` vs `tateCohomologyFunctor`/`tateComplexFunctor`/`homologyFunctor` object spellings in `tateCohomologyIsoGroupHomology`/`tateComplexCoindHomIso`/inner lemma. No CFT def. | Bridge/@[simp] lemma `_root_.tateCohomology = functor object` (or restate inner lemma at `_root_.tateCohomology`); likely stays `upstream`. | `upstream`, needs tateCohomologyFunctor, tateComplexFunctor, homologyFunctor, ComplexShape.down'/up' |
+
+  All four flags already carry `upstream` annotations (keyed `…::backward.isDefEq.respectTransparency.types=false::<decl>`) and were marked load-bearing by the one-marker test (tasks port-profinitecohomology-l13-1). This is proof/definition work, NOT a sweep: §C6/§C19 already removed every compiler-optional flag.
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group 1 — barResolution/barComplex fold (sites 321, 376, 380, 417; 4 of 6 sites, one fix).**
+  Add a CFT companion of `CFT.Foundations.groupHomologyIso_barResolution_hom` — or a dedicated fused fold API lemma — stated at the `barComplex k ↥K` / `(Rep.barResolution k ↥K).complex` spelling so that `homologyMap (inhomogeneousChainsIso C).hom 1 ≫ homologyMap ((coinvariantsTensor …).map ψ) 1` matches a PLAIN `rw [← HomologicalComplex.homologyMap_comp]`. Then the `rfl`/`homologyπ_naturality` tails close under standard transparency and both flags drop. Precedent for this exact junction (but via a `change`, which is forbidden to ADD here): `CFT.Foundations.barResolution_homologyπ_comp_groupHomologyIso_inv_H0Iso`. After the API lemma lands, `sweep_erw.py run` the file to demote the two folds, and §C18-absorber-test each demoted `rw`.
+
+  **Group 2 — negative-Tate cycles inclusion (site 269; 1 site).**
+  @[simp]/API junction lemma aligning `(tateComplex A).iCycles (Int.negSucc n)` with `CochainComplex.ConnectData.restrictionLEIso_hom_f`/`restrictionCyclesIso`. Deep Mathlib convention; most likely stays `upstream`.
+
+  **Group 3 — Tate cohomology object spelling (site 618; 1 site).**
+  Bridge/@[simp] lemma equating `_root_.tateCohomology X (-2)` with the functor object spelling, or restate `indCoind_coeff_alignment_pos_deg_one_inner`/`tateCohomologyIsoGroupHomology` at `_root_.tateCohomology`. The involved CFT defs (`tateComplexCoindHomIso`, `completeStandardHomComplexIsoGroupHomology`) are already tagged — do not disturb them. Likely stays `upstream`.
+
+  ## Procedure
+
+  1. Read TechDebt Part I §8 (defeq & transparency — `respectTransparency` mechanism, `@[implicit_reducible]` method, the §C18 absorber test), §10 (erw removal recipe + `sweep_erw` semantics + the "compile-only acceptance is not enough, re-test with the flag on" warning), and §13 (proof golf) from `port/cft:TechDebt.md`. Read the F40 policy (search `### F40`).
+  2. Read the module and the two source lemmas it leans on: `CFT/Foundations/ShapiroGlueHomology.lean` (`groupHomologyIso_barResolution_hom`, and `barResolution_homologyπ_comp_groupHomologyIso_inv_H0Iso` for the junction precedent) and `CFT/Foundations/GroupHomologyIsoComparison.lean` (`groupHomologyIso_comparison_eq_homologyMap`).
+  3. Work group by group, Group 1 first. Stay within PORT_STANDARD §3's per-definition budget: ≤ 25 tool calls per definition, ≤ 1 session per load-bearing definition.
+  4. After each group: `lake build CFT.ProfiniteCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOne`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOne` and read the `hidden`/`declared` rows (hidden `ours` must stay 0; declared count drops by exactly the flags removed).
+  5. For every definition you tag `@[implicit_reducible]` or add an API lemma for, write one `dashboard/definitions/<Def>.json` verdict file (format: `definition`, `verdict`, `wrapper`/`tried[]` with fix/outcome/evidence, `reason`, `task: port-debt-profinitecohomology-homologyrestrictionshapirocoeffalignmentdegone-1`, `date`).
+  6. `sweep_erw.py run --files CFT/ProfiniteCohomology/HomologyRestrictionShapiroCoeffAlignmentDegOne.lean` is allowed ONLY AFTER the tags/API lemmas are in place, to demote the folds they freed — never as a first move. Read each verdict; an erw still present after the sweep is "rw tried and failed" evidence only if the verdict says so (keep its site comment naming the run).
+  7. For every flag that cannot be honestly removed within budget, refresh its existing `upstream` annotation in `dashboard/annotations.json` with the current line number and a fresh one-marker `lake env lean` evidence line; do not downgrade it to a weaker cause.
+
+  ## Exit criteria
+  - Module green (`lake build` of the module and dependents).
+  - `GATE PASS` (orchestrator/pre-merge audit, cache=none — never disabled for speed).
+  - seamcheck hidden `ours` = 0.
+  - `set_option` and `erw` counts strictly lower than before (4 / 2) OR every remaining site annotated with a cause the ledger can hold (`upstream` naming the Mathlib decl, or `construction` with per-definition verdicts).
+  - `change` count NOT higher than 1 (line 367).
+  - `scripts/port_gate_check.py sigdiff port/cft <file>` prints `rule 5 OK`.
+  - Notes record before/after counts (`set_option`/`erw`/`change`, via `grep -c` or `dashboard/generate.py`), before/after seamcheck (hidden `ours` 0 both times; declared down by the markers removed), `GATE PASS`, and a per-site outcome table (one row per site: removed-via-X / kept-upstream-refreshed).
+  - A `Lessons:` block of 1–5 bullets for the next finalize to harvest.
+
+  ## If a session runs out
+  Commit the green work (branch first if on the default branch; co-author trailer), leave the task status open, and write notes capturing: which sites were removed vs kept, the current before/after counts, the last green `lake build` + seamcheck state, and the next concrete step (e.g. "Group 1 API lemma drafted, fold still `erw` — sweep_erw verdict pending"). Do not merge a partially-reduced module as "done".
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/HomologyRestrictionShapiroCoeffAlignmentDegOne.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 4, "erw": 2, "change": 1, "respectTransparency": 4, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-03 (worker). Counts before -> after (grep -c on the module):
+  core `set_option` 4 -> 2 (both remaining `respectTransparency.types=false`), `erw` 2 -> 2, `change` 1 -> 1.
+  seamcheck before (.lake/seams0.json): fail 11 = declared 4 + hidden 7, hidden ours 0.
+  seamcheck after (.lake/seams.json): fail 11 = declared 2 + hidden 9, hidden ours 0 (the two rows moved
+  declared -> hidden with identical Mathlib-only needs; reported as RELOCATED, not reduced).
+  Per-site outcome:
+  | 269 `negTateCyclesIso_hom_iCycles` flag | kept, `upstream` annotation refreshed (Mathlib `ConnectData.restrictionLEIso` components typed at `ConnectData.X (negSucc n)`; a plain-rw rewrite reaches `iCycles ≫ (restrictionXIso _).inv ≫ (restrictionXIso _).hom` and `Iso.inv_hom_id` cannot match) |
+  | 321 `groupHomologyπ_comp_groupHomologyIso_pos_hom_cyclesLevel` flag | removed: it was load-bearing only for `commψ`'s `by simp` (comp_id across `single.obj … X 0`), now the term `.trans (Category.comp_id _)`; row RELOCATED to `…::upstream::groupHomologyπ_comp_groupHomologyIso_pos_hom_cyclesLevel` |
+  | 376 erw (now 378) | kept: rw, rw with both factors explicit, and naturality on each side separately all fail; the theorem STATEMENT composes the barComplex and `(barResolution).complex` spellings, so a crossing is intrinsic; site comment updated |
+  | 380 `homologyMap_fused_eq_groupHomologyIso_pos` flag | removed (same `commψ` fix); RELOCATED to `…::upstream::homologyMap_fused_eq_groupHomologyIso_pos` |
+  | 417 erw (now 419) | kept, same junction as 378 |
+  | 618 `indCoind_coeff_alignment_pos_deg_one` flag (now 620) | kept, `upstream` refreshed (the `hmor` composite joins `homologyIsoOp`'s `(down ℤ).symm`-shaped homology with `completeStandardHomComplex` (already tagged); no CFT def left to tag) |
+  The Group-1 "barComplex-spelled companion" lemma was not added: it would only move the erw into
+  HomologyBarResolutionBridge (relocation), because the junction is in the consumers' own statements.
+  No definition was tagged or given an API lemma, so no verdict file was written.
+  Lessons:
+  - Next time, before attacking a load-bearing flag, find the exact tactic it carries (remove it and read the first error): here two of four "barResolution junction" flags were only carrying a `by simp` side goal, fixed by a one-term `.trans (Category.comp_id _)`.
+  - Next time, check whether the theorem STATEMENT itself composes two spellings (e.g. `(inhomogeneousChainsIso C).hom ≫ F.map (lift … (barResolution k K) pos)`): then no companion lemma can make the fold a plain `rw`; the crossing is intrinsic and the erw/flag is honest upstream debt.
+  - Watch for seamcheck cost on this module: ~520 s wall for 17 theorems (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 …`); run it in the background with nohup and poll, the bash tool caps at 600 s.
+  harvested: port-slab-15-finalize

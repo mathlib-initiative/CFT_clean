@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.resHShiftUpAcyclicResolutionSES",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (CFT/Foundations/CorestrictionResolution.lean)",
+   "outcome": "landed; removes the seam named below",
+   "evidence": "Before: `standardNormCohomologyMap_comm_δ_hH` was a hidden `ours` seam with needs [resHShiftUpAcyclicResolutionSES] (seams-before). After the tag its row needs only `ComplexShape.up`/`up'` (convention). The `attribute [local irreducible] resHAcyclicResolution` guard on `_hH` and on `standardNormCohomologyMap_comm_δ` is untouched; module build time unchanged (21-22 s, `lake build CFT.Foundations.CorestrictionResolution`). seamcheck before/after (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams4.json CFT.Foundations.CorestrictionResolution`): module FAIL 19 -> 15, declared 7 -> 2, hidden ours 7 -> 5 (the 5 left are unchanged baseline theorems)"
+  }
+ ],
+ "reason": "Transparent wrapper (PORT_STANDARD.md §3): a structure literal (`AcyclicResolutionSES`) of known components (the restricted SES, `resHAcyclicResolution _ H`, `standardCochainMapRes _`, proof fields). Tagging lets consumers see through it at `.implicit` transparency instead of declaring `respectTransparency false`.",
+ "wrapper": "a structure literal (`AcyclicResolutionSES`) of known components (the restricted SES, `resHAcyclicResolution _ H`, `standardCochainMapRes _`, proof fields)",
+ "task": "port-debt-foundations-corestrictionresolution-1",
+ "date": "2026-10-05"
+}

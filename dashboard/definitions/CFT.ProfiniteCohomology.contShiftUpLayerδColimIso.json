@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.contShiftUpLayerδColimIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "body rewritten as a term (`have hδ … ; iso composite`), API lemma `contShiftUpLayerδColimIso_hom` (the `.hom` as the composite, proved by `rw [contShiftUpLayerδColimIso]; simp only [Iso.trans_hom, Iso.symm_hom, asIso_hom]`); `layerInfResInf_contShiftUp_colim_δ_reduce` rewrites with it instead of its `have hbr : … := rfl`",
+   "outcome": "seam removed",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.ContinuousInfResRecColim: `layerInfResInf_contShiftUp_colim_δ_reduce` hidden `ours` (LET rfl needs contShiftUpLayerδColimIso) → OK"
+  }
+ ],
+ "reason": "An iso composite carrying an `IsIso` instance argument (`asIso` of a connecting map): the `_hom` lemma is the API consumers need.",
+ "task": "port-profinitecohomology-l39-1",
+ "date": "2026-10-07"
+}

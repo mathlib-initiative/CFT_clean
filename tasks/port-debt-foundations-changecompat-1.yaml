@@ -1,0 +1,88 @@
+schema_version: '1'
+id: port-debt-foundations-changecompat-1
+title: 'Debt reduction: CFT.Foundations.ChangeCompat — 7 set_option, 0 erw: restate δ/map_congr endpoints at Rep.res spellings
+  to drop respectTransparency'
+status: open
+priority: default
+depends_on: []
+summary: CFT/Foundations/ChangeCompat.lean (2367 lines) carries 7 load-bearing scoped `set_option backward.isDefEq.respectTransparency
+  false in` flags, 0 `erw`, and 20 `change` tactics. All 7 flags are already annotated (6 transparency-drift narrowed from
+  the old file-level flag, 1 port-defeq-debt on cor_comp_inf). They survive because term-mode congrArg/map_congr chains must
+  unify endpoints across two Mathlib-level defeq seams — `groupCohomology.δ`'s `ShortComplex.X₁/X₃` vs `conj/res/cor`'s `Rep.res`,
+  and `(resFunctor _).obj` vs `Rep.res` — that the existing `shiftUpIter`/`corCochainMap` tags did not reach. Honest fix is
+  §8/§13 API/junction lemmas that restate the single-step naturalities and SES endpoints at the `Rep.res` spelling the goals
+  carry, so plain rw/exact match at standard transparency; never a change/show bridge (change count must not rise).
+description: |
+  # Debt reduction — CFT/Foundations/ChangeCompat.lean (task port-debt-foundations-changecompat-1)
+
+  **Module:** `CFT.Foundations.ChangeCompat` (`CFT/Foundations/ChangeCompat.lean`, 2367 lines, landed).
+  **Counts before (measured on `port/cft`):** scoped core `set_option` = **7** (all `backward.isDefEq.respectTransparency false in`; 0 maxHeartbeats, 0 maxRecDepth — both retired per in-file comments at L641-644 and L1890-1891), `erw` = **0**, `change` tactics = **20**.
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle agents reduce `set_option`/`erw` debt on landed modules, and *reduction is NOT hiding the debt* — a flag is reduced only when the line is gone AND the proof is honest at standard transparency.
+
+  **The no-hiding test — a site counts as reduced only if ALL hold:**
+  - The `set_option … in` line is gone and the proof compiles at the default transparency (no file-level flag, no `sorry`).
+  - No `change`/`show`-only bridge was added to stand in for the flag — the module's `change` count (20) must **not** rise.
+  - No marker was merely moved onto a definition, and no `simp`/`unfold` of one of our own defs that `seamcheck` then flags as a hidden `ours` seam (hidden `ours` must stay 0).
+  - The statement/hypotheses are unchanged — `port_gate_check.py sigdiff port/cft` on the file prints `rule 5 OK`.
+  - Every site that *stays* ends with a recorded cause the ledger can hold: an `upstream` annotation naming the Mathlib decl, or a `construction` annotation whose definitions each have a `dashboard/definitions/` verdict. The current `transparency-drift` / `port-defeq-debt` causes are NOT terminal ledger-holdable causes — a staying site must be converted to one of those two, not merely refreshed.
+
+  ## Why these flags are still here
+
+  The two §C6/§C19 mechanical sweeps already removed every flag the compiler did not insist on, so each of the 7 is load-bearing. All 7 already have annotations (6 narrowed from the old file-level flag, cause `transparency-drift`, note `derived-from-file-level`; 1 `port-defeq-debt` on `cor_comp_inf`). The file has **zero** MonoidAlgebra/Finsupp content: its proofs are `eqToHom`-transport and term-mode `congrArg` chains that repeatedly unify two Mathlib-level defeq seams — (a) `groupCohomology.δ` endpoints typed via `(ShortComplex.map …).X₁/.X₃` against `conj`/`res`/`cor`/`dcTerm`/`shiftUpIter_δ` endpoints typed via `Rep.res`, and (b) `(Rep.resFunctor _).obj` vs `Rep.res`. Note `shiftUpIter`/`shiftUp`/`shiftUpHom`/`shiftUpMapIso` and `corCochainMap`/`cor` are **already** `@[implicit_reducible]` (verdicts `dashboard/definitions/CFT.Foundations.shiftUpIter.json`, `…corCochainMap.json`); those tags cleared *other* theorems' seams but not these, so the residual work is API/junction-lemma spelling fixes, not more tagging. (The live annotations' `reason` text is stale — it says "2371 lines" and "shadowed by the bump's file-level flag at line 16"; the file is 2367 lines and has no file-level flag today, so all 7 scoped flags are live. Refresh that text when you touch an annotation.)
+
+  ## Inventory
+
+  | Line | Declaration | Kind | Cause (annotation) | Why load-bearing |
+  |---|---|---|---|---|
+  | 73 | `inf_naturality` | respectTransparency | transparency-drift | `map_congr (by ext x; rfl) …`: coeff rfl must unfold Mathlib `quotientToInvariantsFunctor.map φ` |
+  | 312 | `conj_res` | respectTransparency | transparency-drift | `map_congr` coeff branch `ext x; rfl` must identify `Rep.res (V↪H) (A|_H)` with `A|_V` |
+  | 702 | `conj_shiftUpIter_δ_naturality` | respectTransparency | transparency-drift | induction-on-p congrArg chain: δ `X₁/X₃` vs `conj` `Rep.res`; `resFunctor.obj` vs `Rep.res` |
+  | 1082 | `dcTerm_shiftUpIter_δ_naturality` | respectTransparency | transparency-drift | same skeleton, `dcTerm`/`dcTerm_shiftUp_δ_naturality` |
+  | 1188 | `corRes_shiftUpIter_δ_naturality` | respectTransparency | transparency-drift | same skeleton, opaque `corRes`/`corRes_shiftUp_δ_naturality` (comments cite the X₁/X₃↔A/shiftUp seam) |
+  | 1313 | `resCor_shiftUpIter_δ_naturality` | respectTransparency | transparency-drift | same skeleton, `shiftUpIter_δ_G`/`res∘cor`/`resCor_shiftUp_δ_naturality` (comments cite the X₁/X₃↔A/shiftUp seam) |
+  | 1889 | `cor_comp_inf` | respectTransparency | port-defeq-debt (dep: ChangeOfGroup) | folded `homologyMap` composites only reducibly-defeq to `homologyMap_corCochainMap'` output; `congrArg` on `infCorCochainMap_comp_inf` |
+
+  (`change`-tactic lines, for the no-rise invariant: 375, 421, 613, 616, 639, 815, 920, 927, 1442, 1455, 1464, 1482, 1487, 1513, 1517, 1534, 1544, 1650, 2108, 2288 = 20. Verified against the module on `port/cft`: the only other textual `change` hits are prose in docstrings, e.g. L200 "conjugation change the group".)
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group 1 — iterated δ-naturality family (L702, L1082, L1188, L1313).** Four sites, one shared fix. All four mirror `conj_shiftUpIter_δ_naturality` (`hcomm` eqToHom-commute, `step` single-step naturality, `hB` whisker, `congrArg … (ih …)`). (1) Add `@[simp]` junction lemmas collapsing the SES-endpoint spellings: `(shiftUpShortComplex_res_shortExact A H).X₁ = A`, `.X₃ = shiftUp A`, and the `shiftUpShortComplex_shortExact`/`shiftUpIter_δ_G` analogues resCor uses. (2) Add a `@[simp]` normalization `(Rep.resFunctor _).obj A = Rep.res _ A`. (3) Only if a residual mismatch remains, restate the single-step `*_shiftUp_δ_naturality` lemma at the `Rep.res` spelling. Validate each with `scripts/seamprobe.py --assume <const>` (what-if) before applying — the `shiftUpIter.json` verdict shows exactly this seam shape (`((shiftUpShortComplex (shiftUpIter A p)).map (resFunctor H.subtype)).X₃`), so the `--assume` probe is the right instrument.
+
+  **Group 2 — direct `map_congr` naturality (L73, L312).** Both end in `groupCohomology.map_congr (by ext x; rfl) …` where the load-bearing `ext x; rfl` unfolds a Mathlib coefficient map. (Note the sibling `res_naturality`/`conj_naturality`, which use the same `ext x; rfl` pattern through `Rep.resFunctor`, need NO flag — confirming the flag here is specific to `quotientToInvariantsFunctor` and `Rep.res`-on-inclusion.) inf_naturality: add a `@[simp]` apply-lemma for `(Rep.quotientToInvariantsFunctor H).map φ` on underlying vectors (+ `A.ρ.quotientToInvariants_lift`). conj_res: add a `@[simp]` lemma for `Rep.res`-functoriality on the subgroup inclusion; keep the existing `simp [Subgroup.coe_inclusion]` group-hom branch. Turn each `by ext x; rfl` into `by ext x; simp [<junction>]`.
+
+  **Group 3 — `cor_comp_inf` (L1889).** One site, hardest. `corCochainMap` is already tagged, so this is a spelling match: restate `homologyMap_corCochainMap'` (or add an `_apply` variant) at the exact folded-composite spelling the goal carries so the three `← HomologicalComplex.homologyMap_comp` and the final `congrArg (homologyMap · n) infCorCochainMap_comp_inf.symm` match by plain `rw`. The annotation's `show`-the-reduced-form idea is a show/change bridge — rejected. If it cannot be retired within the per-definition budget, keep the flag but convert its annotation from `port-defeq-debt` to a terminal ledger-holdable cause — a `construction` annotation (depends_on ChangeOfGroup) whose named definitions (the restated `homologyMap_corCochainMap'` variant) each carry a `dashboard/definitions/` verdict, or an `upstream` annotation if the residual turns out to be a genuine Mathlib defeq — and record why in notes.
+
+  ## Procedure
+
+  1. Read `TechDebt.md` Part I **§8 Defeq & transparency** (from ~L933), **§10 `erw`** (from ~L1638; its order-of-preference governs the fix choice even though there are 0 erw here), and **§13 proof golf** before touching code. Read this module and the existing annotations (`dashboard/annotations.json` → `occurrences`, keys `CFT.Foundations.ChangeCompat::…`) and the two relevant verdicts (`CFT.Foundations.shiftUpIter.json`, `CFT.Foundations.corCochainMap.json`).
+  2. Work **group by group**, Group 1 → 2 → 3. Make the smallest honest change; prefer an API/junction lemma at the goal's spelling over tagging (the `shiftUpIter`/`corCochainMap` wrappers are already tagged and did not suffice; do not tag the opaque `corRes`).
+  3. After each group: `lake build CFT.Foundations.ChangeCompat`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.ChangeCompat` and read the `hidden`/`declared` rows (hidden `ours` must be 0; declared count must drop by the markers you removed). Use `--assume <const>` for a what-if before committing to a tag/lemma.
+  4. For every definition you tag or add an API/junction lemma for, write one `dashboard/definitions/<Definition>.json` verdict (schema: `definition`, `verdict` ∈ {`api-lemma`,`tagged`,`restructured`}, `tried`[{`fix`,`outcome`,`evidence`}], `reason`, `task: \"port-debt-foundations-changecompat-1\"`, `date`). Example api-lemma verdict: `dashboard/definitions/CFT.ClassFormations.AddInvLim.json`.
+  5. `sweep_erw.py run --files CFT/Foundations/ChangeCompat.lean` is allowed **only AFTER** the tags/API lemmas land, to demote anything they freed — not as a first move (and there are 0 erw here, so it is unlikely to apply).
+
+  ## Exit criteria
+
+  - `lake build CFT.Foundations.ChangeCompat` green; full-tree build still green.
+  - `GATE PASS` (the orchestrator/pre-merge audit, cache unchanged — never disable it for speed).
+  - `seamcheck` on the module: hidden `ours` = 0.
+  - `set_option` count strictly lower than 7 (and `erw` ≤ 0) **OR** every remaining site carries a cause the ledger can hold (an `upstream` annotation naming the Mathlib decl, or a `construction` annotation whose definitions all have verdicts). For any site that stays, you must **convert** its annotation to `upstream` or `construction`-with-verdicts — the existing `transparency-drift` / `port-defeq-debt` causes are NOT terminal, so a date/line refresh alone does not satisfy this.
+  - `change` count ≤ 20 (not higher); no `erw` introduced.
+  - `python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/ChangeCompat.lean` prints `rule 5 OK`.
+  - Notes record before/after `set_option`/`erw`/`change` counts, seamcheck hidden/declared before and after, `GATE PASS`, and a per-site outcome table (one row per line 73/312/702/1082/1188/1313/1889: reduced | annotated-and-kept, with the lemma/verdict added).
+  - A `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out of budget
+
+  Commit the green work (whatever groups are fully done and building green), leave the task status **open**, and write `notes:` capturing: which sites are reduced vs still flagged, the before/after counts so far, any half-built junction lemma and why it did not yet close, and the next concrete step. Never leave the module red or the gate failing; never land a `sorry` or a file-level flag to force green.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/ChangeCompat.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 7, "erw": 0, "change": 20, "respectTransparency": 7, "heartbeats_or_recdepth": 0}.

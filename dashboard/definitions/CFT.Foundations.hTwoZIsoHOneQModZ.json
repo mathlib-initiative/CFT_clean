@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.hTwoZIsoHOneQModZ",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`hTwoZIsoHOneQModZ_inv : (hTwoZIsoHOneQModZ G).inv = groupCohomology.δ (qSES_shortExact G) 1 2 rfl := rfl` in CFT/Foundations/HMinusTwo.lean; `cor_hTwo_eq_conj_hOne`/`res_hTwo_eq_conj_hOne` rewrite with it before `exact cor_δ …`/`res_comm_δ …`",
+   "outcome": "WORKS: the definition left the load-bearing set of every theorem in CFT.Foundations.Transfer that needed it; full `lake build` green; `bash scripts/port-gate.sh` GATE PASS (hidden ours 0, declared ours 0).",
+   "evidence": "needs before (seamcheck, .lake/seams3.json): cor_hTwo_eq_conj_hOne and res_hTwo_eq_conj_hOne listed `CFT.Foundations.hTwoZIsoHOneQModZ` (hidden ours); after (.lake/port-seams.json, gate run): needs Mathlib-only `[LinearMap.ofClass, Representation.trivial, Iso.toLinearEquiv, LinearEquiv.ofLinearMap]`, annotated `::upstream::`."
+  }
+ ],
+ "reason": "Consumers unfolded the definition; an rfl/equation-lemma API lemma stated at the consumers' spelling removes the unfolding (no tag: the task forbids tags in Transfer.lean/HMinusTwo.lean).",
+ "task": "port-debt-foundations-transfer-1",
+ "date": "2026-10-05"
+}

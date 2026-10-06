@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l40-1
 title: "Port 2 ProfiniteCohomology module(s), import level 40, slab 15: ContinuousInfResExact, ContinuousInfResRecColimGeneric"
-status: open
+status: complete
 priority: high
 depends_on: [port-profinitecohomology-l01-2, port-profinitecohomology-l01-3, port-profinitecohomology-l02-1, port-profinitecohomology-l03-1, port-profinitecohomology-l03-2, port-profinitecohomology-l06-1, port-profinitecohomology-l07-1, port-profinitecohomology-l07-2, port-profinitecohomology-l08-1, port-profinitecohomology-l09-1, port-profinitecohomology-l10-1, port-profinitecohomology-l24-1, port-profinitecohomology-l25-1, port-profinitecohomology-l31-1, port-profinitecohomology-l32-1, port-profinitecohomology-l33-1, port-profinitecohomology-l35-1, port-profinitecohomology-l36-1, port-profinitecohomology-l39-1, port-ruling-contcohom-toprep]
 summary: "Port 2 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 15; per-definition attempt budget: 25 tool calls)."
@@ -57,3 +57,96 @@ notes: |
   2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology
   subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md). Resumes when Edison rules.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 40).
+  2026-10-05 (worker, session 2): both modules ported, green, gate-clean.
+  ContinuousInfResRecColimGeneric is a reshaped consumer (one hvanish hypothesis, functor-level ->
+  object-level continuousCohomology), recorded in tasks/sources/reshaped_modules.json (precedent l32-1).
+  Seam pass (seamcheck .lake/seams.json -> .lake/seams3.json): hidden `ours` 9 -> 0.
+  Tagged @[implicit_reducible] (wrappers): layerInfResRes, layerInfResDiagram (in the landed
+  ContinuousInfResDiagram), errorLayerLeftCohIsoΦ, errorLayerLeftChangeMidΦ, errorLayerLeftEpiNatTransΦ,
+  continuousInfResShiftStepMiddleDelta, continuousInfResShiftStepRightDelta, forgetContinuousResToApex.
+  API-lemma repoints: continuousResToInvariants_comp_ιApex / continuousInfResShiftStepRightIso_comp_ιApex
+  are now `:= rfl`; equivariance uses continuousInfResShiftStepRightApexIso_hom and
+  uSideColimConjRepresentation_mk; comm_right_apex uses the `_hom` lemmas plus the new rfl-API
+  uSideForgottenδConj_eq_rightDelta; layerRes_eq_res_comp_layerTransportMap uses layerGroupEquiv_mk;
+  codomain_square's hτ1 uses kerInflationRecShortComplexChange_τ₁. Verdicts: 18 files under
+  dashboard/definitions/. Declared + annotated: comm_right_apex (.types, upstream homologyFunctor; the
+  erw kept, rw/simp fail on the same diamond), domain_square (construction, Foundations verdicts cited),
+  codomain_square (construction), errorLayerLeftEpiAppΦ_epi (upstream).
+  2026-10-05 (worker, session 3): gate re-run on 987c8e452 (tags layerInfResRightObjIso /
+  layerInfResRightUSideIso in the landed ContinuousInfResRightUSide; declares
+  contLayerIso_inv_comp_forget_continuousLayerRes, whose row only appears in the gate's 40M hb-recheck,
+  hb_superset). Two rows (continuousInf_contShiftUp_δ_eq_deg, continuousInfResShiftStepLeftContDelta_eq)
+  stay undecided by the 1M-unit ours-blocked check (listed, not failing). A full gate run takes ~1 h here.
+  2026-10-05 (worker, session 4, revision after the orchestrator's gate timed out on
+  ContinuousInfResExact: 3600 s, "unmeasured"). Cause: contLayerIso_inv_comp_forget_continuousLayerRes
+  was an HB-TIMEOUT row whose 40M re-check FAILed (it was a declared seam), so seamcheck then ran its
+  `.default` recording and superset/ours checks at the 40M budget as well; the slice never got past it.
+  Fix (no statement of a port-source declaration changed): the proof's local `have eᵢ : … := rfl`
+  (default-transparency `let` seams) became rfl-API lemmas layerInfResRes_app_eq_ofHom,
+  layerInfResRightUSideIso_hom_app_eq, uSideLayerInvariantsToDiagram_app_eq (all three defs tagged earlier)
+  and layerTransportNatTrans_app_layer_eq (:= layerTransportNatTrans_app_eq_explicit, stated at a general
+  layer W, instantiated at `(layerInfResIndex U).ι.obj V`); the inline `hres` (an `id`-cast seam from
+  `simp only` with rfl lemmas through resToInvariantsHigher) became resToInvariantsHigher_eqToHom_subtype_eq_res,
+  proved by `rw`. The row is now OK (40M re-check 259 s); its marker and annotation are removed.
+  Orchestrator settings replicated (`--cache none --upstream superset-ours --hb-recheck-units 40000000
+  --uncaptured-ours-check-units 1000000`): the module completes in 2470 s (before the general-layer
+  restatement, which took that row from 250 s to 90 s). Still heavy, all OK after the 40M re-check:
+  layerInfResColimSquareRight_layer 434 s, forgetContinuousResToApex_eq_colimit_ι 269 s, contLayerIso… 259 s;
+  plus two undecided ours-blocked checks (continuousInf_contShiftUp_δ_eq_deg, continuousInfResShiftStepLeftContDelta_eq,
+  ~1000 s each, run in parallel). Root cause measured: under seamcheck's canUnfold predicate,
+  `(uSideColimDiagram A U n).obj V =?= ((layerInfResIndex U).ι ⋙ uSideLayerSystem A ↑U n).obj V` costs 224k
+  heartbeat units and `uSideLayerSystem.obj ((layerInfResIndex U).ι.obj V) =?= uSideLayerSystem.obj V.obj` 189k,
+  paid again at every occurrence. Unifying those spellings in the three heavy proofs is the next speed-up if
+  the module ever times out again.
+  2026-10-05 (worker, session 5): worker gate on 644a60d25 (Lean identical to HEAD) -> GATE PASS
+  (.lake/gate-r2.log, 15:56-16:34; hidden ours 0, declared ours 1, hb-recheck OK 5, 2 undecided ours-blocked rows
+  listed, not failing). The orchestrator feedback of turn 2 is the 987c8e452 timeout fixed in session 4.
+  port/cft (79d6b6f48) merges cleanly (git merge-tree); not merged here.
+  2026-10-07 (worker, session 6, reviewer turn 4): (1) errorLayerLeftEpiNatTransΦ_domain_square now follows
+  its twin errorLayerLeftEpiNatTrans_domain_square: `rw [groupCohomologyIsoOfCompatiblePair_hom]` (not in
+  `simp only`) and the coefficient legs through Rep.hom_comp/resMap/compatResSymmHom/conjQuotientFunctor_map/
+  conjQuotientHom_hom/invSESbChangeτ₃ `_hom_toLinearMap` before `exact hk`. Compiles with no marker; seamcheck
+  (.lake/seams-gen.json): hidden, captured, needs_ours = [] (Rep.mkIso / LinearEquiv.refl / groupCohomology:
+  Mathlib-convention) -> marker and annotation removed. Rewriting the φ legs further with
+  `Rep.mkIso_inv_hom_toLinearMap` makes the target ill-typed at `.implicit` (carrier of Rep.of conjQuotientRep
+  vs the H¹ object), so the twin's stopping point is kept. (2) continuousInfResShiftStep_comm_right_apex: the
+  three rfl-API lemmas are applied by `rw`; seamcheck row captured, default-ok, needs_ours = [] -> `upstream` is
+  honest; ours-blocked probe at 10M units OK (116 s); flag-off compile still fails at `rw [reassoc_of% hc]`
+  (re-measured). (3) continuousInf_contShiftUp_δ_eq_deg: `convert … <;> rfl` -> `<;> with_implicit rfl` (the side
+  goals are X₃/X₁ projections of tagged wrappers and Mathlib's relInvariantsFunctor.obj; comment added).
+  Undecided rows (δ_eq_deg, continuousInfResShiftStepLeftContDelta_eq): recorded needs hold no CFT constant;
+  ours-blocked check HB-TIMEOUT at 1M (~1000 s each); `PROBE_TAG=<decl> BLOCK_UNITS=10000000
+  seam_blockours_probe.py CFT.ProfiniteCohomology.ContinuousInfResExact CFT.ProfiniteCohomology.<decl>` did not
+  finish either (probe's 5400 s wall timeout, both rows; still undecided). Decided instead with the `with_implicit`
+  oracle (TechDebt.md §8): the closing step of each (`convert key.symm using 3 <;> rfl`, resp. `exact
+  layerContAgreementIso_groupCohomologyδ_eq_contδ_gen …`) elaborates under `with_implicit`, and is now written so
+  in the source; the earlier steps are `simp only`/`rw` with plain lemmas. So both rows are checker timeouts, not
+  default seams.
+  Worker gate on the final Lean (.lake/gate-r3.log): GATE PASS — hidden ours 0, declared ours 0, hb-recheck OK 5,
+  the same 2 undecided ours-blocked rows listed (not failing).
+  Docs: conjQuotientRepresentation / conjRepresentation / layerInfResRight{Obj,USide}Iso verdicts now say
+  contLayerIso_inv_comp_forget_continuousLayerRes stopped being a seam in session 4; invariantsLinearEquivCongr has
+  its own reason; stale "deferred" comments fixed.
+  Lessons:
+  - Next time a seam row is an HB-TIMEOUT at 400k, remove the seam instead of declaring it: after a FAILing
+    40M re-check seamcheck runs `.default` + superset + ours checks at 40M (up to ~30 min each), which alone
+    blows the gate's 3600 s module timeout on the orchestrator's `--cache none` (superset-ours) run.
+  - Next time, before reporting a heavy module, replicate the orchestrator's run:
+    `seamcheck.py --cache none --upstream superset-ours --hb-recheck-units 40000000
+    --uncaptured-ours-check-units 1000000 --timeout 7200 <Module>`; the worker gate (cache auto, upstream min)
+    passed here while the orchestrator's timed out. Never run two gates in one worktree (both write
+    .lake/port-seams.json).
+  - Next time, read `needs_ours` and repoint to rfl-API lemmas: a tactic-local `have e : T := rfl` is a `let`
+    whose type the checker compares at `.implicit`, and `simp only [rfl-lemma]` leaves an `id` cast; a standalone
+    `theorem … := rfl` plus `rw [it]` removes both (most rows here had an existing `_hom`/`_mk`/`_τ₁` lemma).
+  - Watch for two spellings of one object (`(uSideColimDiagram A U n).obj V` / `uSideLayerSystem.obj (ι.obj V)` /
+    `… V.obj`): each occurrence costs ~200k heartbeat units in seamcheck. A lemma stated at a general layer `W`
+    and instantiated at `ι.obj V` took one row from 250 s to 90 s. To find the cost, log heartbeats per
+    `isDefEq` in a copy of `SeamCheck.strict` (check `letE` types too, or the `let` seams are missed).
+  - Next time a ported module consumes continuousCohomology hypotheses but is not in reshaped_modules.json,
+    add the entry (sigdiff fails otherwise; the file merges by jsonunion).
+  - Next time a ported theorem has an already-landed twin (A-specialised vs generic Φ), diff the two proofs
+    before declaring a seam: the twin's `rw`-based route removed a 4-definition `construction` declaration here.
+  - Next time a `convert … <;> rfl` closes object-identity side goals, try `<;> with_implicit rfl` first: it
+    passes when the unfolded wrappers are tagged, and the reviewer reads plain `rfl` as a §C18 default seam.
+  harvested: port-slab-15-finalize

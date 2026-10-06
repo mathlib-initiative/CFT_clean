@@ -318,7 +318,6 @@ theorem groupHomology_map_eq_homologyMap_chainsMap
     groupHomology.map f φ n
       = HomologicalComplex.homologyMap (groupHomology.chainsMap f φ) n := rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 omit [Finite G] [DecidableEq G] [Finite ↥K] in
 /-- **RHS cycles-level descent of the positive-part `groupHomologyIso` presentation.**
 
@@ -355,7 +354,7 @@ theorem groupHomologyπ_comp_groupHomologyIso_pos_hom_cyclesLevel :
   set pos := completeStandardRestrictedPosResolution (k := k) (G := G) K with hpos
   set ψ := ProjectiveResolution.lift (𝟙 (Rep.trivial k ↥K k)) (Rep.barResolution k ↥K) pos with hψ
   have commψ : ψ.f 0 ≫ pos.π.f 0 = (Rep.barResolution k ↥K).π.f 0 :=
-    (ProjectiveResolution.lift_commutes_zero _ _ _).trans (by simp)
+    (ProjectiveResolution.lift_commutes_zero _ _ _).trans (Category.comp_id _)
   have h1 : (groupHomologyIso C 1 pos).hom
       = (groupHomologyIso C 1 (Rep.barResolution k ↥K)).hom
         ≫ HomologicalComplex.homologyMap
@@ -373,11 +372,13 @@ theorem groupHomologyπ_comp_groupHomologyIso_pos_hom_cyclesLevel :
   -- `erw` kept for the fold only: `rw` finds no `homologyMap _ ≫ homologyMap _` because its
   -- motive is ill-typed at `instances` (`ψ` is typed over `(Rep.barResolution k ↥K).complex`,
   -- the slot over Mathlib's bar-complex spelling); the naturality step is a plain `rw`.
+  -- Re-tried (port-debt-…-alignmentdegone-1): `rw`, `rw` with both factors explicit, and
+  -- naturality on each side separately all fail at this junction ("did not find an
+  -- occurrence"); the statement itself composes the two spellings, so a crossing is intrinsic.
   erw [← HomologicalComplex.homologyMap_comp]
   rw [HomologicalComplex.homologyπ_naturality]
   rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 omit [Finite G] [DecidableEq G] [Finite ↥K] in
 /-- **STEP 2 recognition (lift-independent).**  The homology map of the fused RHS comparison
 chain map `(inhomogeneousChainsIso C).hom ≫ coinvariantsTensor.map ψ` (with `ψ` the
@@ -403,7 +404,7 @@ theorem homologyMap_fused_eq_groupHomologyIso_pos :
   set pos := completeStandardRestrictedPosResolution (k := k) (G := G) K with hpos
   set ψ := ProjectiveResolution.lift (𝟙 (Rep.trivial k ↥K k)) (Rep.barResolution k ↥K) pos with hψ
   have commψ : ψ.f 0 ≫ pos.π.f 0 = (Rep.barResolution k ↥K).π.f 0 :=
-    (ProjectiveResolution.lift_commutes_zero _ _ _).trans (by simp)
+    (ProjectiveResolution.lift_commutes_zero _ _ _).trans (Category.comp_id _)
   have h1 : (groupHomologyIso C 1 pos).hom
       = (groupHomologyIso C 1 (Rep.barResolution k ↥K)).hom
         ≫ HomologicalComplex.homologyMap
@@ -414,6 +415,7 @@ theorem homologyMap_fused_eq_groupHomologyIso_pos :
   rw [h1, CFT.Foundations.groupHomologyIso_barResolution_hom]
   -- `erw`: `rw` finds no `homologyMap _ ≫ homologyMap _` (motive ill-typed at `instances`:
   -- `ψ` is typed over `(Rep.barResolution k ↥K).complex`, the slot over Mathlib's bar complex).
+  -- Same intrinsic junction as in `groupHomologyπ_comp_groupHomologyIso_pos_hom_cyclesLevel`.
   erw [← HomologicalComplex.homologyMap_comp]
   rfl
 

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.layerInfResRes",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/ContinuousInfResDiagram.lean (its defining, already-landed module)",
+   "outcome": "seam removed: `layerInfResDiagram_homology_colim_isZero_base` (ContinuousInfResExact) no longer needs it; ContinuousInfResDiagram's own fails need only Mathlib constants after the tag",
+   "evidence": ".lake/seams.json (before) vs .lake/seams3.json (after), `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 CFT.ProfiniteCohomology.ContinuousInfResExact CFT.ProfiniteCohomology.ContinuousInfResRecColimGeneric CFT.ProfiniteCohomology.ContinuousInfResDiagram`; targeted `lake build` green"
+  }
+ ],
+ "reason": "Transparent wrapper: natural transformation whose `app` is the already-tagged `layerInfResResApp` and whose `naturality` is a `Prop` field (same shape as the tagged `layerInfResInf`).",
+ "task": "port-profinitecohomology-l40-1",
+ "date": "2026-10-05"
+}

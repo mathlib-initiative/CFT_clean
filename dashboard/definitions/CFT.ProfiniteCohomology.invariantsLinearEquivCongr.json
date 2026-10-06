@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.invariantsLinearEquivCongr",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`continuousInfResShiftStepRightIso_comp_ιApex` restated as a `:= rfl` API lemma (was `hom_ext; LinearMap.ext; rfl`); `continuousInfResShiftStep_comm_right` rewrites with it",
+   "outcome": "seam removed: `continuousInfResShiftStepRightIso_comp_ιApex` is now the rfl-API point",
+   "evidence": ".lake/seams.json (before) vs .lake/seams3.json (after), `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 CFT.ProfiniteCohomology.ContinuousInfResExact CFT.ProfiniteCohomology.ContinuousInfResRecColimGeneric CFT.ProfiniteCohomology.ContinuousInfResDiagram`; targeted `lake build` green"
+  }
+ ],
+ "reason": "Construction, not a wrapper: a `LinearEquiv` built by `where` from an equivariant linear iso `e : M ≃ₗ[k] N` (`toFun x := ⟨e x.1, _⟩`, `invFun y := ⟨e.symm y.1, _⟩`, with invariance and additivity/smul proof fields) restricting `e` to the invariants submodules `ρ.invariants ≃ₗ σ.invariants`. Its only consumer, `continuousInfResShiftStepRightIso` (= `(invariantsLinearEquivCongr … apexIso …).toModuleIso`), is read through the rfl-API lemma `continuousInfResShiftStepRightIso_comp_ιApex` (`.1` of the image is `e x.1`), so no consumer proof unfolds this definition.",
+ "task": "port-profinitecohomology-l40-1",
+ "date": "2026-10-05"
+}

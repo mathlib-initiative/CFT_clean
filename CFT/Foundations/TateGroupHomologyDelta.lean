@@ -36,16 +36,12 @@ attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory CategoryTheory.Limits groupHomology
 
--- The `homologyIsoNeg` unfolding needs slightly different `simp` sets at `X₁`/`X₃`;
--- keep a uniform set and silence the (harmless) unused-argument linter.
-
 namespace CFT.Foundations
 
 universe u
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Naturality of `CochainComplex.ConnectData.restrictionLEIso` with respect to
 `CochainComplex.ConnectData.map`: the restriction to degrees `≤ -1` of the connecting chain map
 `h.map h' fK fL` is identified, through `restrictionLEIso`, with the chain map `fK`. -/
@@ -62,10 +58,9 @@ lemma connectData_restrictionMap_map_comp_restrictionLEIso
   have hf : (ComplexShape.embeddingUpIntLE (-1)).f n = Int.negSucc n := by
     simp only [ComplexShape.embeddingUpIntLE_f]; omega
   rw [HomologicalComplex.restrictionMap_f' _ _ hf]
-  simp only [HomologicalComplex.comp_f, CochainComplex.ConnectData.restrictionLEIso,
-    CochainComplex.ConnectData.map, HomologicalComplex.Hom.isoOfComponents_hom_f,
-    HomologicalComplex.Hom.isoOfComponents_inv_f, HomologicalComplex.restrictionXIso,
-    eqToIso.hom, eqToIso.inv, Category.assoc]
+  simp only [HomologicalComplex.comp_f, CochainComplex.ConnectData.restrictionLEIso_hom_f,
+    CochainComplex.ConnectData.restrictionLEIso_inv_f, CochainComplex.ConnectData.map_f]
+  exact (Category.assoc _ _ _).symm
 
 /-- Naturality of `CochainComplex.ConnectData.restrictionLEIso` for the Tate complex:
 the restriction (to degrees `≤ -1`) of the Tate chain map `tateComplex.map φ` is identified,
@@ -76,7 +71,6 @@ lemma restrictionMap_tateComplexMap_comp_restrictionLEIso {X Y : Rep k G} (φ : 
       (tateComplexConnectData X).restrictionLEIso.hom ≫ chainsMap (MonoidHom.id G) φ :=
   connectData_restrictionMap_map_comp_restrictionLEIso _ _ _ _ _
 
-set_option linter.unusedSimpArgs false in
 /-- **Chain interface for `TateCohomology.δ` in the negative range** (`Ĥ^{-(n+2)} → Ĥ^{-(n+1)}`,
   `n ≥ 0`).
 
@@ -163,8 +157,7 @@ theorem tateδ_comp_isoGroupHomology {S : ShortComplex (Rep k G)} (hS : S.ShortE
       = R3.inv ≫ HomologicalComplex.homologyMap
           (tateComplexConnectData S.X₃).restrictionLEIso.hom (n + 1) := by
     simp only [tateCohomologyIsoGroupHomology, TateCohomology.isoGroupHomology,
-      NatIso.ofComponents_hom_app, CochainComplex.ConnectData.homologyIsoNeg, Iso.trans_hom,
-      Iso.symm_hom, HomologicalComplex.homologyMapIso_hom]
+      CochainComplex.ConnectData.homologyIsoNeg]
     refine congrArg (· ≫ _) (congrArg Iso.inv ?_)
     exact restrictionHomologyIso_congr e (tateComplex S.X₃) (n + 1)
       (by simp) (by simp)
@@ -181,8 +174,7 @@ theorem tateδ_comp_isoGroupHomology {S : ShortComplex (Rep k G)} (hS : S.ShortE
       = R1.inv ≫ HomologicalComplex.homologyMap
           (tateComplexConnectData S.X₁).restrictionLEIso.hom n := by
     simp only [tateCohomologyIsoGroupHomology, TateCohomology.isoGroupHomology,
-      NatIso.ofComponents_hom_app, CochainComplex.ConnectData.homologyIsoNeg, Iso.trans_hom,
-      Iso.symm_hom, HomologicalComplex.homologyMapIso_hom]
+      CochainComplex.ConnectData.homologyIsoNeg]
     refine congrArg (· ≫ _) (congrArg Iso.inv ?_)
     exact restrictionHomologyIso_congr e (tateComplex S.X₁) n
       (by simp) (by cases n <;> simp)
@@ -243,7 +235,8 @@ noncomputable def tateNegOneRestrictionIncl (A : Rep k G) :
       ((K.restriction e).shape 0 _ (by simp [ComplexShape.next, ComplexShape.down_Rel]))
   K.homologyι (-1) ≫ iso1.inv ≫ iso2.inv
 
-set_option backward.isDefEq.respectTransparency false in
+attribute [implicit_reducible] tateNegOneRestrictionIncl
+
 /-- The defining property of `tateNegOneRestrictionIncl`: post-composed with the (iso)
 `homologyι` at position `0` of the restricted complex, the inclusion is exactly the
 canonical map `homologyι (-1)` of the full Tate complex transported through
@@ -260,10 +253,10 @@ lemma tateNegOneRestrictionIncl_comp_homologyι (A : Rep k G) :
           (ComplexShape.embeddingUpIntLE (-1)) 1 0 (by simp) (i' := -2)
           (by simp [ComplexShape.embeddingUpIntLE_f])
           (by simp [ComplexShape.embeddingUpIntLE_f]) (by simp)).inv := by
-  simp only [tateNegOneRestrictionIncl, Category.assoc,
-    HomologicalComplex.isoHomologyι_inv_hom_id, Category.comp_id]
+  rw [tateNegOneRestrictionIncl]
+  exact (Category.assoc _ _ _).trans (congrArg (_ ≫ ·) (by
+    simp only [Category.assoc, HomologicalComplex.isoHomologyι_inv_hom_id, Category.comp_id]))
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Naturality of `tateNegOneRestrictionIncl` against `homologyMap`** (the boundary
 target-column morphism `f₃` of the `n = 0` restricted Tate snake).
 
@@ -285,9 +278,9 @@ lemma tateNegOneRestrictionIncl_naturality {A B : Rep k G} (φ : A ⟶ B) :
         HomologicalComplex.homologyMap
           (HomologicalComplex.restrictionMap ((tateComplexFunctor k G).map φ)
             (ComplexShape.embeddingUpIntLE (-1))) 0 := by
-  -- Term-mode calc (NO tactic `rw`/`simp` through `restrictionOpcyclesIso`, whose numeral
-  -- side-proofs are only defeq at `default` transparency; `rw` re-checks the motive at
-  -- `instances` transparency and fails — see the parent task notes on the transparency trap).
+  -- Term mode throughout (no tactic `rw`/`simp`): the statement composes `homologyMap … (-1)`
+  -- (into `K.homology (-1)`) with `tateNegOneRestrictionIncl` (out of `tateCohomology A (-1)`),
+  -- an ill-typed motive at `instances` transparency (Mathlib's plain `tateCohomologyFunctor`).
   set e : (ComplexShape.down ℕ).Embedding (ComplexShape.up ℤ) :=
     ComplexShape.embeddingUpIntLE (-1) with he
   set φ' := (tateComplexFunctor k G).map φ
@@ -304,52 +297,24 @@ lemma tateNegOneRestrictionIncl_naturality {A B : Rep k G} (φ : A ⟶ B) :
       (by simp [he, ComplexShape.embeddingUpIntLE_f])
       (by simp [he, ComplexShape.embeddingUpIntLE_f]) (by simp)
   refine (cancel_mono ((((tateComplexFunctor k G).obj B).restriction e).homologyι 0)).mp ?_
-  calc
-      (HomologicalComplex.homologyMap φ' (-1) ≫ tateNegOneRestrictionIncl B) ≫
-          (((tateComplexFunctor k G).obj B).restriction e).homologyι 0
-        = HomologicalComplex.homologyMap φ' (-1) ≫ (tateNegOneRestrictionIncl B ≫
-            (((tateComplexFunctor k G).obj B).restriction e).homologyι 0) :=
-          Category.assoc _ _ _
-      _ = HomologicalComplex.homologyMap φ' (-1) ≫
-            (((tateComplexFunctor k G).obj B).homologyι (-1) ≫ (iso1 B).inv) :=
-          congrArg (HomologicalComplex.homologyMap φ' (-1) ≫ ·)
-            (tateNegOneRestrictionIncl_comp_homologyι B)
-      _ = (HomologicalComplex.homologyMap φ' (-1) ≫
-            ((tateComplexFunctor k G).obj B).homologyι (-1)) ≫ (iso1 B).inv :=
-          (Category.assoc _ _ _).symm
-      _ = (((tateComplexFunctor k G).obj A).homologyι (-1) ≫
-            HomologicalComplex.opcyclesMap φ' (-1)) ≫ (iso1 B).inv :=
-          congrArg (· ≫ (iso1 B).inv)
-            (HomologicalComplex.homologyι_naturality (φ := φ') (i := (-1 : ℤ)))
-      _ = ((tateComplexFunctor k G).obj A).homologyι (-1) ≫
-            (HomologicalComplex.opcyclesMap φ' (-1) ≫ (iso1 B).inv) :=
-          Category.assoc _ _ _
-      _ = ((tateComplexFunctor k G).obj A).homologyι (-1) ≫ ((iso1 A).inv ≫
-            HomologicalComplex.opcyclesMap (HomologicalComplex.restrictionMap φ' e) 0) :=
-          congrArg (((tateComplexFunctor k G).obj A).homologyι (-1) ≫ ·) key
-      _ = (((tateComplexFunctor k G).obj A).homologyι (-1) ≫ (iso1 A).inv) ≫
-            HomologicalComplex.opcyclesMap (HomologicalComplex.restrictionMap φ' e) 0 :=
-          (Category.assoc _ _ _).symm
-      _ = (tateNegOneRestrictionIncl A ≫
-            (((tateComplexFunctor k G).obj A).restriction e).homologyι 0) ≫
-            HomologicalComplex.opcyclesMap (HomologicalComplex.restrictionMap φ' e) 0 :=
-          congrArg
-            (· ≫ HomologicalComplex.opcyclesMap (HomologicalComplex.restrictionMap φ' e) 0)
-            (tateNegOneRestrictionIncl_comp_homologyι A).symm
-      _ = tateNegOneRestrictionIncl A ≫
-            ((((tateComplexFunctor k G).obj A).restriction e).homologyι 0 ≫
-            HomologicalComplex.opcyclesMap (HomologicalComplex.restrictionMap φ' e) 0) :=
-          Category.assoc _ _ _
-      _ = tateNegOneRestrictionIncl A ≫
-            (HomologicalComplex.homologyMap (HomologicalComplex.restrictionMap φ' e) 0 ≫
-            (((tateComplexFunctor k G).obj B).restriction e).homologyι 0) :=
-          congrArg (tateNegOneRestrictionIncl A ≫ ·)
-            (HomologicalComplex.homologyι_naturality
-              (φ := HomologicalComplex.restrictionMap φ' e) (i := 0)).symm
-      _ = (tateNegOneRestrictionIncl A ≫
-            HomologicalComplex.homologyMap (HomologicalComplex.restrictionMap φ' e) 0) ≫
-            (((tateComplexFunctor k G).obj B).restriction e).homologyι 0 :=
-          (Category.assoc _ _ _).symm
+  -- `Eq.trans` chain rather than `calc`: the steps' `Eq` types agree only up to
+  -- `tateCohomologyFunctor`, which `calc`'s `Trans` synthesis cannot see through.
+  exact (Category.assoc _ _ _).trans <|
+    (congrArg (HomologicalComplex.homologyMap φ' (-1) ≫ ·)
+      (tateNegOneRestrictionIncl_comp_homologyι B)).trans <|
+    (Category.assoc _ _ _).symm.trans <|
+    (congrArg (· ≫ (iso1 B).inv)
+      (HomologicalComplex.homologyι_naturality (φ := φ') (i := (-1 : ℤ)))).trans <|
+    (Category.assoc _ _ _).trans <|
+    (congrArg (((tateComplexFunctor k G).obj A).homologyι (-1) ≫ ·) key).trans <|
+    (Category.assoc _ _ _).symm.trans <|
+    (congrArg (· ≫ HomologicalComplex.opcyclesMap (HomologicalComplex.restrictionMap φ' e) 0)
+      (tateNegOneRestrictionIncl_comp_homologyι A).symm).trans <|
+    (Category.assoc _ _ _).trans <|
+    (congrArg (tateNegOneRestrictionIncl A ≫ ·)
+      (HomologicalComplex.homologyι_naturality
+        (φ := HomologicalComplex.restrictionMap φ' e) (i := 0)).symm).trans <|
+    (Category.assoc _ _ _).symm
 
 /-- **Boundary cycles-column comparison at the `-1` seam** (`n = 0`).
 
@@ -374,6 +339,8 @@ noncomputable def tateNegOneRestrictionCyclesMap (A : Rep k G) :
       (by simp [e, ComplexShape.embeddingUpIntLE_f])).inv) _ rfl (by
         rw [(K.restriction e).shape 0 _
           (by simp [ComplexShape.next, ComplexShape.down_Rel]), comp_zero])
+
+attribute [implicit_reducible] tateNegOneRestrictionCyclesMap
 
 /-- **Naturality of the boundary seam cycles comparison `tateNegOneRestrictionCyclesMap`.**
 
@@ -400,7 +367,6 @@ lemma tateNegOneRestrictionCyclesMap_naturality {A B : Rep k G} (φ : A ⟶ B) :
     HomologicalComplex.restrictionMap_f' _ (ComplexShape.embeddingUpIntLE (-1)) he0]
   simp [Iso.inv_hom_id_assoc]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Boundary inter-row square `comm₂₃` (`homologyπ`) at position `0`.** The seam cycles
 comparison `tateNegOneRestrictionCyclesMap` followed by the restricted `homologyπ` at `0`
 equals the full-complex `homologyπ (-1)` followed by the boundary inclusion
@@ -418,8 +384,11 @@ lemma tateNegOneRestrictionCyclesMap_comp_homologyπ (A : Rep k G) :
       ((tateComplexFunctor k G).obj A).homologyπ (-1) ≫ tateNegOneRestrictionIncl A := by
   refine (cancel_mono ((((tateComplexFunctor k G).obj A).restriction
     (ComplexShape.embeddingUpIntLE (-1))).homologyι 0)).mp ?_
-  rw [Category.assoc, Category.assoc]
-  erw [tateNegOneRestrictionIncl_comp_homologyι]
+  -- Peel the boundary inclusion off the (statement-level ill-typed at `.implicit`) right-hand
+  -- side first; the remaining goal lives entirely in the restricted complex.
+  refine Eq.trans ?_ ((Category.assoc _ _ _).trans
+    (congrArg (((tateComplexFunctor k G).obj A).homologyπ (-1) ≫ ·)
+      (tateNegOneRestrictionIncl_comp_homologyι A))).symm
   simp only [tateNegOneRestrictionCyclesMap, Category.assoc,
     HomologicalComplex.homology_π_ι, HomologicalComplex.homology_π_ι_assoc,
     HomologicalComplex.liftCycles_i_assoc,
@@ -586,7 +555,32 @@ theorem tateδ_boundary_factor {S : ShortComplex (Rep k G)} (hS : S.ShortExact) 
     ShortComplex.SnakeInput.naturality_δ f
   exact (congrArg ((R S.X₃).hom ≫ ·) hnat).trans (Iso.hom_inv_id_assoc _ _)
 
-set_option backward.isDefEq.respectTransparency false in
+/-- **Opcycles-column identity at the `-1` seam.** The inverse of the interior opcycles
+restriction iso `restrictionOpcyclesIso … 1 0` (chain-degree `0` / tate-degree `-1`) followed by
+`opcyclesMap restrictionLEIso 0` is the Tate degree-`(-1)` opcycles seam iso
+`tateOpcyclesIsoNegOne` followed by `opcyclesIso₀⁻¹`: both send the degree-`(-1)` representative
+to its coinvariants class.  Stated at the `tateComplex A` spelling (the domain of
+`restrictionLEIso`), so it typechecks at `.implicit` transparency; this is the bridge that
+`tateNegOneRestrictionIncl_comp_restrictionLEIso` rewrites with. -/
+-- blueprint.tex foundations:tate-les (Thm. 1.12), n = 0 boundary seam target column
+@[reassoc]
+lemma tateNegOneRestrictionOpcyclesIso_inv_comp_opcyclesMap (A : Rep k G) :
+    ((tateComplex A).restrictionOpcyclesIso
+        (ComplexShape.embeddingUpIntLE (-1)) 1 0 (by simp) (i' := -2)
+        (by simp [ComplexShape.embeddingUpIntLE_f])
+        (by simp [ComplexShape.embeddingUpIntLE_f]) (by simp)).inv ≫
+      HomologicalComplex.opcyclesMap (tateComplexConnectData A).restrictionLEIso.hom 0 =
+    (tateOpcyclesIsoNegOne A).hom ≫ (groupHomology.opcyclesIso₀ A).inv := by
+  rw [Iso.eq_comp_inv, Category.assoc, ← cancel_epi ((tateComplex A).pOpcycles (-1)),
+    pOpcycles_tateOpcyclesIsoNegOne_coinvariants,
+    HomologicalComplex.pOpcycles_restrictionOpcyclesIso_inv_assoc,
+    HomologicalComplex.p_opcyclesMap_assoc, groupHomology.pOpcycles_comp_opcyclesIso_hom,
+    CochainComplex.ConnectData.restrictionLEIso_hom_f]
+  -- `restrictionXIso.inv ≫ restrictionXIso.hom` across Mathlib's `ConnectData.X` spelling of
+  -- `(tateComplex A).X (-1) = (inhomogeneousChains A).X 0` (Mathlib's own `restrictionLEIso_hom_f`
+  -- is stated across it), so the cancellation is closed in term mode.
+  exact Iso.inv_hom_id_assoc _ _
+
 /-- **Target-column identification at the `-1` seam.** The boundary inclusion
 `tateNegOneRestrictionIncl A : Ĥ⁻¹(A) ↪ restricted-homology-0(A)` composed with the
 restriction/chains comparison `homologyMap restrictionLEIso 0` (which identifies
@@ -602,40 +596,34 @@ lemma tateNegOneRestrictionIncl_comp_restrictionLEIso (A : Rep k G) :
     tateNegOneRestrictionIncl A ≫
         HomologicalComplex.homologyMap (tateComplexConnectData A).restrictionLEIso.hom 0 =
       tateNegOneToH0 A := by
-  -- Both sides land in `(inhomogeneousChains A).homology 0`; the target homology→opcycles
-  -- map `homologyι 0` is an iso there (top of a chain complex), so we cancel it.
-  rw [← cancel_mono ((inhomogeneousChains A).homologyι 0)]
   -- `homologyι 0 = H0Iso.hom ≫ opcyclesIso₀.inv` (`H0Iso = isoHomologyι₀ ≪≫ opcyclesIso₀`).
   have hι : (inhomogeneousChains A).homologyι 0
-      = (groupHomology.H0Iso A).hom ≫ (groupHomology.opcyclesIso₀ A).inv := by
-    rw [groupHomology.H0Iso, Iso.trans_hom, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-    rfl
-  -- RHS (in isolation, so no ill-typed opcycles map interferes with the motive):
-  -- `tateNegOneToH0 ≫ homologyι 0 = homologyι (-1) ≫ tateOpcyclesIsoNegOne.hom ≫ opcyclesIso₀.inv`.
+      = (groupHomology.H0Iso A).hom ≫ (groupHomology.opcyclesIso₀ A).inv :=
+    ((Category.assoc _ _ _).trans
+      ((congrArg ((ChainComplex.isoHomologyι₀ (inhomogeneousChains A)).hom ≫ ·)
+        (groupHomology.opcyclesIso₀ A).hom_inv_id).trans (Category.comp_id _))).symm
+  -- RHS: `tateNegOneToH0 ≫ homologyι 0`
+  --   `= homologyι (-1) ≫ tateOpcyclesIsoNegOne.hom ≫ opcyclesIso₀.inv`.
   have hRHS : tateNegOneToH0 A ≫ (inhomogeneousChains A).homologyι 0
       = (tateComplex A).homologyι (-1) ≫
           (tateOpcyclesIsoNegOne A).hom ≫ (groupHomology.opcyclesIso₀ A).inv := by
     rw [hι, ← Category.assoc, tateNegOneToH0_H0Iso_hom]
     exact Category.assoc _ _ _
-  -- Rewrite the (still type-correct) RHS first, before the LHS naturality step introduces
-  -- the defeq-but-not-syntactic `opcyclesMap` term that would break motive checking.
-  rw [hRHS]
-  -- LHS: naturality of `homologyι` and the boundary inclusion reduce to `homologyι (-1)`.
-  simp only [Category.assoc]
-  erw [HomologicalComplex.homologyι_naturality, ← Category.assoc,
-    tateNegOneRestrictionIncl_comp_homologyι]
-  simp only [Category.assoc]
-  -- Factor off the shared `homologyι (-1)` and reduce to the opcycles-column identity.
-  congr 1
-  rw [Iso.eq_comp_inv, Category.assoc]
-  -- Cancel the epi `pOpcycles (-1)` and evaluate both seam columns on coinvariants.
-  rw [← cancel_epi ((tateComplex A).pOpcycles (-1)),
-    pOpcycles_tateOpcyclesIsoNegOne_coinvariants]
-  erw [HomologicalComplex.pOpcycles_restrictionOpcyclesIso_inv_assoc,
-    HomologicalComplex.p_opcyclesMap_assoc,
-    groupHomology.pOpcycles_comp_opcyclesIso_hom]
+  -- Both sides land in `(inhomogeneousChains A).homology 0`, where `homologyι 0` is an iso (top
+  -- of a chain complex), so we cancel it.  The statement composes `tateNegOneRestrictionIncl`
+  -- (into the `tateComplexFunctor`-spelled restriction) with `homologyMap restrictionLEIso`
+  -- (out of the `tateComplex`-spelled one), so the LHS is assembled by term-mode `Eq.trans`:
+  -- naturality of `homologyι`, the boundary inclusion's defining property, and the
+  -- opcycles-column bridge `tateNegOneRestrictionOpcyclesIso_inv_comp_opcyclesMap`.
+  refine (cancel_mono ((inhomogeneousChains A).homologyι 0)).mp (Eq.trans ?_ hRHS.symm)
+  exact (Category.assoc _ _ _).trans <|
+    (congrArg (tateNegOneRestrictionIncl A ≫ ·)
+      (HomologicalComplex.homologyι_naturality
+        (φ := (tateComplexConnectData A).restrictionLEIso.hom) (i := 0))).trans <|
+    (tateNegOneRestrictionIncl_comp_homologyι_assoc A _).trans <|
+    congrArg ((tateComplex A).homologyι (-1) ≫ ·)
+      (tateNegOneRestrictionOpcyclesIso_inv_comp_opcyclesMap A)
 
-set_option linter.unusedSimpArgs false in
 /-- **Boundary seam square at the `-2 → -1` seam** (`n = 0` replacement for
 `tateδ_comp_isoGroupHomology`, which requires `[NeZero n]`).
 
@@ -683,8 +671,7 @@ theorem tateδ_comp_tateNegOneToH0 {S : ShortComplex (Rep k G)} (hS : S.ShortExa
       = R3.inv ≫ HomologicalComplex.homologyMap
           (tateComplexConnectData S.X₃).restrictionLEIso.hom 1 := by
     simp only [tateCohomologyIsoGroupHomology, TateCohomology.isoGroupHomology,
-      NatIso.ofComponents_hom_app, CochainComplex.ConnectData.homologyIsoNeg, Iso.trans_hom,
-      Iso.symm_hom, HomologicalComplex.homologyMapIso_hom]
+      CochainComplex.ConnectData.homologyIsoNeg]
     refine congrArg (· ≫ _) (congrArg Iso.inv ?_)
     exact restrictionHomologyIso_congr e (tateComplex S.X₃) 1
       (by simp) (by simp)

@@ -53,6 +53,13 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
+/-- A morphism of representations commutes with the norm `N_G` on elements
+(the elementwise form of `Rep.norm_comm`). -/
+lemma repHom_norm_apply {A B : Rep k G} (f : A ⟶ B) (x : A.V) :
+    f.hom (A.ρ.norm x) = B.ρ.norm (f.hom x) := by
+  simp only [Representation.norm, LinearMap.coe_sum, Finset.sum_apply, map_sum]
+  exact Finset.sum_congr rfl fun σ _ => Rep.hom_comm_apply f σ x
+
 section NegSeam
 
 variable {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
@@ -80,6 +87,17 @@ lemma negSeam_exact {y : S.X₂} (hy : S.g.hom y = 0) :
   have h := (ShortComplex.moduleCat_exact_iff _).1
     (hS.exact.map (forget₂ (Rep k G) (ModuleCat k)))
   exact h y hy
+
+/-- An element of `S.X₁` whose image under the mono `S.f` is a norm `N_G c` is
+`G`-invariant (`N_G c` is invariant and `S.f` is an injective `G`-hom). -/
+lemma negSeam_mem_invariants_of_f_eq_norm {x : S.X₁} {c : S.X₂}
+    (h : S.f.hom x = S.X₂.ρ.norm c) : x ∈ S.X₁.ρ.invariants := by
+  rw [Representation.mem_invariants]
+  intro g
+  have hinj : Function.Injective S.f.hom := (Rep.mono_iff_injective _).1 hS.mono_f
+  apply hinj
+  rw [Rep.hom_comm_apply S.f g x, h]
+  exact S.X₂.ρ.self_norm_apply g c
 
 /-- **Lift of a coinvariant class to `S.X₂`.** For `ā ∈ (S.X₃)_G` we first pick a
 representative `x₃ ∈ S.X₃` (`Representation.Coinvariants.mk_surjective`) and then
@@ -116,13 +134,13 @@ lemma negSeamNorm_g_eq_zero
     rw [← hmk] at h2
     exact h2
   -- The section lifts `x₃`, and `S.g` commutes with the norm.
-  have hg : S.g.hom (negSeamLift hS ā.1) = x₃ := negSeamSection_spec hS x₃
+  have hg : S.g.hom (negSeamLift hS ā.1) = x₃ := by
+    rw [negSeamLift]
+    exact negSeamSection_spec hS x₃
   have hnat : S.g.hom (S.X₂.ρ.norm (negSeamLift hS ā.1))
-      = S.X₃.ρ.norm (S.g.hom (negSeamLift hS ā.1)) := by
-    simp only [Representation.norm, LinearMap.coe_sum, Finset.sum_apply, map_sum]
-    exact Finset.sum_congr rfl fun σ _ => Rep.hom_comm_apply S.g σ _
+      = S.X₃.ρ.norm (S.g.hom (negSeamLift hS ā.1)) := repHom_norm_apply S.g _
   calc S.g.hom (negSeamNorm hS ā.1)
-      = S.g.hom (S.X₂.ρ.norm (negSeamLift hS ā.1)) := rfl
+      = S.g.hom (S.X₂.ρ.norm (negSeamLift hS ā.1)) := by rw [negSeamNorm]
     _ = S.X₃.ρ.norm (S.g.hom (negSeamLift hS ā.1)) := hnat
     _ = S.X₃.ρ.norm x₃ := by rw [hg]
     _ = 0 := hzero
@@ -144,13 +162,8 @@ lemma negSeamPullback_spec
 `S.f a = N_G c` is invariant, so `a` is invariant. -/
 lemma negSeamPullback_mem_invariants
     (ā : LinearMap.ker (normCoinvariantsToInvariants S.X₃).hom) :
-    negSeamPullback hS ā ∈ S.X₁.ρ.invariants := by
-  rw [Representation.mem_invariants]
-  intro g
-  have hinj : Function.Injective S.f.hom := (Rep.mono_iff_injective _).1 hS.mono_f
-  apply hinj
-  rw [Rep.hom_comm_apply S.f g (negSeamPullback hS ā), negSeamPullback_spec hS ā]
-  exact negSeamNorm_mem_invariants hS ā.1 g
+    negSeamPullback hS ā ∈ S.X₁.ρ.invariants :=
+  negSeam_mem_invariants_of_f_eq_norm hS (by rw [negSeamPullback_spec, negSeamNorm])
 
 /-- The pull-back packaged as an element of `(S.X₁)ᴳ = groupCohomology.H0`, via the
 representative iso `groupCohomology.H0Iso`. Step 4 preparation. -/
@@ -361,7 +374,6 @@ lemma tateCohomologyNegOneIso_trans_kernelTateToKerNorm (A : Rep k G) :
     (tateCohomologyNegOneIso A).hom ≫ (kernelTateToKerNorm A).hom
       = (tateCohomologyNegOneIsoKerNorm A).hom := rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Concrete-kernel inclusion is the tying map.** Postcomposing
 `tateCohomologyNegOneIsoKerNorm A` with the concrete-kernel inclusion
 `ker (N_G : A_G → Aᴳ) ↪ A_G` recovers the tying map `tateNegOneToH0 A` followed by
@@ -486,7 +498,6 @@ theorem tateδ_negOne_δ_eq {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
   (TateCohomology.map_tateComplexFunctor_shortExact hS).δ_eq (-1) 0 (by rfl) x₃ hx₃ x₂ hx₂ x₁ hx₁ 1
     ((ComplexShape.up ℤ).next_eq' (by rfl))
 
-set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex thm:finrec-explicit (δ₃, deg -1 → 0): source value lemma, liftCycles form.
 /-- **Source value lemma, `liftCycles`/`homologyπ` representative form.**
 Repackages `tateCohomologyNegOneIsoKerNorm_moduleCatHomologyClass` on the
@@ -524,14 +535,13 @@ lemma tateCohomologyNegOneIso_kernelTateToKerNorm_liftCycles (A : Rep k G)
             (((tateComplex A).sc' (-2) (-1) 0).moduleCatCyclesIso.inv.hom cyc) := by
     have hmono : Function.Injective ((tateComplex A).iCycles (-1)).hom :=
       (ModuleCat.mono_iff_injective _).1 inferInstance
-    have hR : ((tateComplex A).sc' (-2) (-1) 0).iCycles.hom
-        (((tateComplex A).sc' (-2) (-1) 0).moduleCatCyclesIso.inv.hom cyc) = cyc.1 := by
-      rw [← ModuleCat.comp_apply, ShortComplex.moduleCatCyclesIso_inv_iCycles]
-      rfl
     apply hmono
-    rw [← ModuleCat.comp_apply, HomologicalComplex.liftCycles_i, hxt,
-      ← ModuleCat.comp_apply, HomologicalComplex.cyclesIsoSc'_inv_iCycles]
-    erw [hR]
+    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, HomologicalComplex.liftCycles_i, hxt,
+      ← LinearMap.comp_apply ((tateComplex A).iCycles (-1)).hom, ← ModuleCat.hom_comp,
+      HomologicalComplex.cyclesIsoSc'_inv_iCycles]
+    -- Default-level closer (upstream seam, see the `::upstream::` annotation): `cyc : ↥ker` is
+    -- read as an element of `moduleCatLeftHomologyData.K`, a Mathlib plain-def unfolding.
+    exact (ShortComplex.moduleCatCyclesIso_inv_iCycles_apply _ cyc).symm
   -- Rewrite the `liftCycles ≫ homologyπ` representative into the abstract class form.
   have hclass :
       ((tateComplex A).liftCycles x₃ 0 ((ComplexShape.up ℤ).next_eq' (by rfl)) hx₃
@@ -573,6 +583,15 @@ finally reconciles the two cokernel classes via the diagram-chase well-definedne
 lemmas `negSeam_pullback_diff_mem_norm_range` and `negSeam_cokernel_pi_norm_range`.
 (finrec-3-2-1-3-1-1-2-2.) -/
 -- blueprint.tex thm:finrec-explicit (δ₃, deg -1 → 0); foundations:tate-les (Thm. 1.12)
+-- Length (~190 lines): necessary in substance — it is the whole δ₃ chase (generator cochain,
+-- lift, seam norm, pull-back, two cokernel classes). Extracted so far: `repHom_norm_apply`
+-- and `negSeam_mem_invariants_of_f_eq_norm` (shared with the recipe lemmas above), plus the
+-- earlier `tateδ_negOne_δ_eq` / `_liftCycles` / `tateCohomologyIsoNormQuotient_hom_liftCycles`.
+-- The remaining blocks (`hx₂`, `hx₁'`, `hx₁`) are the `(tateComplex _).X n` vs
+-- `(inhomogeneous(Co)chains _).X m` naturality squares: extracting them would give each its
+-- own copy of the upstream `respectTransparency` seam, so they stay here under the one flag.
+-- The strategy is not circular and the constructions are not at fault (the friction is the
+-- Mathlib `CochainComplex.ConnectData` spelling, see `dashboard/annotations.json`).
 theorem tateCohomologyNegOneIso_comp_tateNegSeamBottom
     {S : ShortComplex (Rep k G)} (hS : S.ShortExact) :
     (tateCohomologyNegOneIso S.X₃).hom ≫ tateNegSeamBottom hS
@@ -623,20 +642,11 @@ theorem tateCohomologyNegOneIso_comp_tateNegSeamBottom
   have hgc₂ : S.g.hom c₂ = a := negSeamSection_spec hS a
   -- `S.g (N_G c₂) = 0`.
   have hgNorm : S.g.hom (S.X₂.ρ.norm c₂) = 0 := by
-    have hnat : S.g.hom (S.X₂.ρ.norm c₂) = S.X₃.ρ.norm (S.g.hom c₂) := by
-      simp only [Representation.norm, LinearMap.coe_sum, Finset.sum_apply, map_sum]
-      exact Finset.sum_congr rfl fun σ _ => Rep.hom_comm_apply S.g σ c₂
-    rw [hnat, hgc₂, ha]
+    rw [repHom_norm_apply, hgc₂, ha]
   -- Pull `N_G c₂` back along the mono `S.f`.
   set a₁val : S.X₁ := (negSeam_exact hS hgNorm).choose with ha₁def
   have ha₁spec : S.f.hom a₁val = S.X₂.ρ.norm c₂ := (negSeam_exact hS hgNorm).choose_spec
-  have ha₁inv : a₁val ∈ S.X₁.ρ.invariants := by
-    rw [Representation.mem_invariants]
-    intro σ
-    have hinj : Function.Injective S.f.hom := (Rep.mono_iff_injective _).1 hS.mono_f
-    apply hinj
-    rw [Rep.hom_comm_apply S.f σ a₁val, ha₁spec]
-    exact S.X₂.ρ.self_norm_apply σ c₂
+  have ha₁inv : a₁val ∈ S.X₁.ρ.invariants := negSeam_mem_invariants_of_f_eq_norm hS ha₁spec
   -- The `x₂`, `x₁`, `a₁` data for `tateδ_negOne_δ_eq`.
   set x₂ :=
     ModuleCat.ofHom (LinearMap.toSpanSingleton k _ ((groupHomology.chainsIso₀ S.X₂).inv.hom c₂))
@@ -733,7 +743,7 @@ theorem tateCohomologyNegOneIso_comp_tateNegSeamBottom
     rw [← ModuleCat.comp_apply ((tateCohomologyNegOneIso S.X₃).hom)
         ((kernelTateToKerNorm S.X₃).hom)]
     rw [tateCohomologyNegOneIso_kernelTateToKerNorm_liftCycles S.X₃ a ha x₃ (1 : k) hxt hx₃]
-    rfl
+    exact negSeamBottom_hom_apply hS ā
   -- === RHS ===
   have hRHS : (TateCohomology.δ hS (-1) ≫ (tateCohomologyIsoNormQuotient S.X₁).hom).hom
         (((tateComplex S.X₃).homologyπ (-1)).hom c)
@@ -769,7 +779,8 @@ theorem tateCohomologyNegOneIso_comp_tateNegSeamBottom
     sub_mem (negSeamPullback_mem_invariants hS ā) ha₁inv
   have hkey := negSeam_cokernel_pi_norm_range _ hmem hw
   have hpb : negSeamPullbackH0 hS ā = (groupCohomology.H0Iso S.X₁).inv.hom
-      ⟨negSeamPullback hS ā, negSeamPullback_mem_invariants hS ā⟩ := rfl
+      ⟨negSeamPullback hS ā, negSeamPullback_mem_invariants hS ā⟩ := by
+    rw [negSeamPullbackH0]
   rw [hpb, ← sub_eq_zero, ← map_sub]
   have hcongr : (groupCohomology.H0Iso S.X₁).inv.hom ⟨negSeamPullback hS ā,
         negSeamPullback_mem_invariants hS ā⟩

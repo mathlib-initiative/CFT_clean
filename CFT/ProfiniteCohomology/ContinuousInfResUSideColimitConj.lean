@@ -120,6 +120,49 @@ theorem uSideLayerConjEndo_eq_id_of_mem (u : G) (hu : u ∈ (↑U : Subgroup G))
   rw [uSideLayerConjEndo, CFT.Foundations.conjEndo_eq_id_of_mem _ _ _ hmem,
     Category.id_comp, Iso.hom_inv_id]
 
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+/-- The layer quotient map `G ⧸ V' ↠ G ⧸ V` sends the class of `σ` to the class of `σ`
+(`QuotientGroup.map_mk` at `MonoidHom.id`, with the `V' ≤ V` hypothesis in the spelling of the
+layer lemmas, which `rw [QuotientGroup.map_mk]` does not match).  Used in
+`uSideInflationMap_layerConjEndo`. -/
+-- blueprint.tex triviality:sylow (2) — layer quotient map on classes
+theorem quotientMap_id_mk {V' V : Subgroup G} [V'.Normal] [V.Normal] (h : V' ≤ V) (σ : G) :
+    QuotientGroup.map V' V (MonoidHom.id G) h (σ : G ⧸ V') = (σ : G ⧸ V) :=
+  rfl
+
+/-- Conjugates of a commuting square commute: if `L ≫ c' = c ≫ L`, then the conjugates
+`e₁.hom ≫ L ≫ e₂.inv`, `e₂.hom ≫ c' ≫ e₂.inv`, `e₁.hom ≫ c ≫ e₁.inv` satisfy the same relation.
+The shape of `uSideInflationMap_layerConjEndo` (both maps are conjugated by
+`finiteGroupCohomologyIso`). -/
+theorem iso_conj_comm_of_comm {C : Type*} [Category C] {X X' Y Y' : C} (e₁ : X' ≅ X)
+    (e₂ : Y' ≅ Y) (L : X ⟶ Y) (c : X ⟶ X) (c' : Y ⟶ Y) (w : L ≫ c' = c ≫ L) :
+    (e₁.hom ≫ L ≫ e₂.inv) ≫ (e₂.hom ≫ c' ≫ e₂.inv)
+      = (e₁.hom ≫ c ≫ e₁.inv) ≫ (e₁.hom ≫ L ≫ e₂.inv) := by
+  simp only [Category.assoc, Iso.inv_hom_id_assoc, reassoc_of% w]
+
+omit [TopologicalSpace k] [DiscreteTopology k] [IsTopologicalGroup G] [CompactSpace G]
+    [TotallyDisconnectedSpace G] in
+/-- `layerRangeInflMap_conjEndo_naturality` at the class of an element `σ : G`, with the
+image `QuotientGroup.map V' V id h ↑σ` rewritten to `↑σ` (`quotientMap_id_mk`).  Its statement
+names no `QuotientGroup.map`, so `uSideInflationMap_layerConjEndo` reads it without the
+`V' ≤ V` vs `V' ≤ V.comap id` identification (a Mathlib-convention step, kept here). -/
+-- blueprint.tex triviality:sylow (2) — conj-naturality of the layer inflation, at a class
+theorem layerRangeInflMap_conjEndo_naturality_mk (σ : G) {V' V : OpenNormalSubgroup G}
+    (h : (V' : Subgroup G) ≤ (V : Subgroup G)) :
+    haveI : (V : Subgroup G).Normal := V.isNormal'
+    haveI : (V' : Subgroup G).Normal := V'.isNormal'
+    haveI := layerHom_range_normal U V
+    haveI := layerHom_range_normal U V'
+    layerRangeInflMap A (↑U : Subgroup G) h n ≫
+        CFT.Foundations.conjEndo (Rep.quotientToInvariants A (V' : Subgroup G))
+          ((layerHom (↑U : Subgroup G) V').range) (σ : G ⧸ (V' : Subgroup G)) n
+      = CFT.Foundations.conjEndo (Rep.quotientToInvariants A (V : Subgroup G))
+            ((layerHom (↑U : Subgroup G) V).range) (σ : G ⧸ (V : Subgroup G)) n ≫
+          layerRangeInflMap A (↑U : Subgroup G) h n := by
+  have hcore := layerRangeInflMap_conjEndo_naturality A U h (σ : G ⧸ (V' : Subgroup G)) n
+  rw [quotientMap_id_mk] at hcore
+  exact hcore
+
 omit [TotallyDisconnectedSpace G] in
 /-- **Compatibility of the per-layer conjugation with the layer inflation**
 transition maps (the main content of this node): for `V' ≤ V ≤ U`, the
@@ -136,18 +179,11 @@ theorem uSideInflationMap_layerConjEndo (σ : G) {V' V : OpenNormalSubgroup G}
   have : (V' : Subgroup G).Normal := V'.isNormal'
   have := layerHom_range_normal U V
   have := layerHom_range_normal U V'
-  have hcore :
-      layerRangeInflMap A (↑U : Subgroup G) h n ≫
-          CFT.Foundations.conjEndo (Rep.quotientToInvariants A (V' : Subgroup G))
-            ((layerHom (↑U : Subgroup G) V').range) (σ : G ⧸ (V' : Subgroup G)) n
-        = CFT.Foundations.conjEndo (Rep.quotientToInvariants A (V : Subgroup G))
-              ((layerHom (↑U : Subgroup G) V).range) (σ : G ⧸ (V : Subgroup G)) n ≫
-            layerRangeInflMap A (↑U : Subgroup G) h n :=
-    layerRangeInflMap_conjEndo_naturality A U h (σ : G ⧸ (V' : Subgroup G)) n
-  rw [uSideInflationMap, uSideLayerConjEndo, uSideLayerConjEndo]
-  simp only [Category.assoc]
-  rw [Iso.inv_hom_id_assoc, Iso.inv_hom_id_assoc]
-  rw [reassoc_of% hcore]
+  -- One application of the conjugation lemma: rewriting with the definitions' equation
+  -- lemmas instead left a stored term whose `.implicit` check ran out of 4M heartbeats
+  -- (the two spellings `(uSideLayerSystem …).obj (op V)` / `(forgetTopModuleCat k).obj …`
+  -- of the layer value are reconciled inside every rewrite motive).
+  exact iso_conj_comm_of_comm _ _ _ _ _ (layerRangeInflMap_conjEndo_naturality_mk A U n σ h)
 
 /-- The **conjugation natural endomorphism** of the `↥U`-side diagram `F` for a
 fixed `σ : G`: the per-layer endomorphisms `uSideLayerConjEndo`, natural in the

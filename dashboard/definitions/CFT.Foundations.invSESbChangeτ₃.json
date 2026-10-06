@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.invSESbChangeτ₃",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `CFT.Foundations.invSESbChangeτ₃_hom_toLinearMap` (rfl: the underlying linear map is `(conjH1Change …).hom`), stated in ContinuousInfResRecColim.lean (the defining module CFT/Foundations/InflationRestrictionGroupChange.lean has 269 transitive importers; moving the lemma there is a free follow-up); `errorLayerLeftEpiNatTrans_domain_square` rewrites with it",
+   "outcome": "seam removed",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.ContinuousInfResRecColim: `errorLayerLeftEpiNatTrans_domain_square` (needs invSESbChangeτ₃ via the final `exact hk`) → see task notes"
+  }
+ ],
+ "reason": "`Rep.ofHom ⟨(conjH1Change …).hom, tactic intertwining proof⟩`: the `_hom_toLinearMap` lemma is the intended API (tagging would also do; not done to avoid rebuilding all Foundations importers).",
+ "task": "port-profinitecohomology-l39-1",
+ "date": "2026-10-07"
+}

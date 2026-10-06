@@ -717,6 +717,7 @@ of the finite-layer abstract inflation–restriction diagram: componentwise the
 corestricted restriction `layerInfResResApp`.  Naturality (restriction commutes
 with inflation) is `inflationMap_comp_res` corestricted to the invariants term. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — restriction natural transformation
+@[implicit_reducible]
 noncomputable def layerInfResRes : layerInfResMid A n U ⟶ layerInfResRight A n U where
   app V := layerInfResResApp A n U V
   naturality := by
@@ -762,6 +763,7 @@ transformations with the componentwise zero-composite
 `layerInfResInfApp_comp_resApp_zero`.  This is the object the sibling proof
 tasks `triviality-2-3-1-1-1-3-1-1-2` and `-3` consume. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — the layer inf–res ShortComplex
+@[implicit_reducible]
 noncomputable def layerInfResDiagram (hn : 1 ≤ n) :
     ShortComplex (LayerInfResIndexCat U ⥤ ModuleCat.{u} k) :=
   ShortComplex.mk (layerInfResInf A n U) (layerInfResRes A n U) (by

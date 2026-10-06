@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.corDual",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`corDual_def : corDual G H = CharacterModule.dual (cor (Rep.trivial ℤ G ℤ) H 2).hom := rfl`; `cor_dual_eq_transfer` uses `rw [corDual_def]` instead of `simp only [corDual]`",
+   "outcome": "WORKS: the definition left the load-bearing set of every theorem in CFT.Foundations.Transfer that needed it; full `lake build` green; `bash scripts/port-gate.sh` GATE PASS (hidden ours 0, declared ours 0).",
+   "evidence": "cor_dual_eq_transfer needs_ours before (.lake/seams.json): `[hTwoZDualIsoAbelianization, corDual]`; after (.lake/seams2.json, .lake/port-seams.json): `[]`."
+  }
+ ],
+ "reason": "Consumers unfolded the definition; an rfl/equation-lemma API lemma stated at the consumers' spelling removes the unfolding (no tag: the task forbids tags in Transfer.lean/HMinusTwo.lean).",
+ "task": "port-debt-foundations-transfer-1",
+ "date": "2026-10-05"
+}

@@ -118,6 +118,13 @@
    "dropped": {},
    "dropped_prefixes": []
   },
+  "CFT/ProfiniteCohomology/ContinuousInfResRecColimGeneric.lean": {
+   "reason": "consumer of the reshaped continuous-cohomology API, not in the operator's initial 33-module list (added by port-profinitecohomology-l40-1): its one continuous statement, the hvanish hypothesis of `isZero_colimit_layerKerInfLeftΦ_fixedRep_ofGeneric`, `IsZero ((continuousCohomology k ↥U i).obj (discreteModel …))` becomes `IsZero (continuousCohomology i (discreteModel …))` (CONTCOHOM_TOPREP.md §2, functor-level → object-level); every other statement is port-source's verbatim; no declaration dropped; one lemma added (`layerInfResRawInflΦ_one_eq_conjH1Change_comp`, extracted from `errorLayerLeftEpiNatTransΦ_domain_square`, long-proof rule)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
   "CFT/ProfiniteCohomology/ContinuousInfResUSideColimit.lean": {
    "reason": "stated against the retired functor-level continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep): uSideLayerInfResColimIso's codomain is (forgetTopModuleCat k).obj ((continuousCohomology k ↥U n).obj (discreteModel …)), now the object-level continuousCohomology n (discreteModel …) of the landed ClosedSubgroupColimit.uSideLayerColimitIso; added by port-profinitecohomology-l32-1 (not on the original list)",
    "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
@@ -161,7 +168,7 @@
    "dropped_prefixes": []
   },
   "CFT/ProfiniteCohomology/ContinuousInfResRecColim.lean": {
-   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep); ported by port-profinitecohomology-l39-1: every hypothesis `IsZero ((continuousCohomology k ↥U i).obj (discreteModel …))` becomes `IsZero (continuousCohomology i (discreteModel …))`; `continuousInf X n U` → `continuousInf (discreteModel X) n (U : Subgroup G)`, `continuousInflationMap B n hle` → `continuousInflationMap (discreteModel B) n hle` (the reshaped cocone maps, as in the landed ContinuousInfResMidColimit); fixedRep → Rep.quotientToInvariants, les_δ → groupCohomology.δ, map_hom_congr → groupCohomology.map_congr (retirement map); no declaration dropped, statements otherwise unchanged",
    "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
    "ruling": "2026-09-30 Edison, option (b)",
    "dropped": {},

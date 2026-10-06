@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.errorLayerLeftCohIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition",
+   "outcome": "seam removed",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.ContinuousInfResRecColim: `errorLayerLeftEpiNatTrans_domain_square` needs list lost errorLayerLeftCohIso after the tag"
+  }
+ ],
+ "reason": "Iso relabel: `(groupCohomologyIsoOfCompatiblePair e_V φ m).symm` for Noether's third iso `e_V` and the identity coefficient iso `φ = Rep.mkIso (LinearEquiv.refl …)` (only a Prop-valued intertwining proof is tactic-built).",
+ "task": "port-profinitecohomology-l39-1",
+ "date": "2026-10-07"
+}

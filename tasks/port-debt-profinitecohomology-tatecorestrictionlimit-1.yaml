@@ -1,0 +1,141 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-tatecorestrictionlimit-1
+title: 'Debt reduction: CFT/ProfiniteCohomology/TateCorestrictionLimit.lean — 6 set_option, 1 erw: drop the Category.assoc
+  erw via reassoc_of%, ledger the 5 upstream/instance seams'
+status: complete
+priority: default
+depends_on: []
+summary: 'TateCorestrictionLimit.lean (1345 lines) carries 6 core scoped set_options (3 maxHeartbeats: 547/679/792; 1 respectTransparency:
+  599; 2 respectTransparency.types: 797/983) and 1 erw (line 775, `erw [Category.assoc]`), with 1 `change` (line 466) that
+  must not rise. Only ONE site is a genuine honest removal: the `erw [Category.assoc]` is a concrete-vs-generic `Category.toCategoryStruct`
+  instance-path mismatch that `rw [reassoc_of% deflationHomology_eq]` dodges — drop it. The three heartbeats are statement-level
+  Fintype/DecidableEq instance-synthesis costs (measured, well over the 200000 default) and the two `.types` flags are the
+  `TateCohomology.isoGroupHomology` / `groupHomology.functor` statement seam (same mechanism as the ClassFormations.GeneralDegreeInclusionSquare
+  upstream annotations); all are load-bearing after the §C6/§C19 sweeps, so they are RETAINED. The real bulk of the task is
+  the ledger gap: 5 of the 6 set_option sites have NO annotations.json entry today (only `corLayerCoinvShapiro_coeffNorm_recon`
+  is annotated), so each retained site gets an `upstream`/`maxHeartbeats=` annotation (or a `construction` one with verdicts
+  if seamcheck names an `ours` constant). Expected outcome: erw 1→0, set_option 6→6 but every site ledgered, change unchanged,
+  gate PASS, hidden ours 0.'
+description: |
+  # Debt reduction — `CFT/ProfiniteCohomology/TateCorestrictionLimit.lean`
+
+  **Task id:** `port-debt-profinitecohomology-tatecorestrictionlimit-1`
+  **Module:** `CFT.ProfiniteCohomology.TateCorestrictionLimit` (1345 lines, landed; read everything through `git -C <repo> show port/cft:<path>`, never the working tree, and never modify any other module's statements).
+
+  ## Counts before (verify with `python3 dashboard/generate.py` or `grep -c`)
+  - **Core scoped `set_option … in`: 6** — 3 `maxHeartbeats` (lines 547, 679, 792), 1 `backward.isDefEq.respectTransparency` (599), 2 `backward.isDefEq.respectTransparency.types` (797, 983). No `linter.*`, no `maxRecDepth`, no one-line `set_option … in <tactic>` forms.
+  - **`erw`: 1** — line 775, `erw [Category.assoc]` (one lemma = one site), inside `shapiroHomologyIsoNeg_deflationHomology_square`.
+  - **`change`: 1** — line 466, inside `corInvariants_deflation_square_zero` (counted for the before-number only; it is NOT a site to touch, and the count must NOT rise).
+
+  ## Edison's principle (2026-10-03, TechDebt §F40)
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and **reduction is not hiding the debt** — a site counts as reduced only when the line is gone *and* the proof is honest at the standard transparency.
+
+  ## The no-hiding test (five bullets — a site fails if ANY is true)
+  - A `set_option`/`erw` was replaced by a `change`/`show`-only bridge (the dashboard counts `change` as soft debt; its count must not rise above 1 here).
+  - An `erw` was swapped for a flag, or a flag for an `erw`.
+  - A marker was moved onto a definition, or our own `def` is now `simp`/`unfold`-ed so seamcheck reports a hidden `ours` seam, or a file-level option was introduced.
+  - A `sorry`, or any statement/hypothesis change (`python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/TateCorestrictionLimit.lean` must print `rule 5 OK`).
+  - A site that stays has no recorded cause: every retained site ends with an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions already have `dashboard/definitions/` verdicts.
+
+  > Reality check: the two mechanical sweeps (§C6, §C19) already removed every flag the compiler did not insist on. Every remaining site here is load-bearing. This is proof/definition work under PORT_STANDARD §3's per-definition budget (≤ 25 tool calls per definition), not a sweep. **The one genuine removal is the `erw`.** The rest are upstream/instance seams whose main deliverable is closing the ledger gap: 5 of the 6 `set_option` sites have NO `annotations.json` entry today (only `corLayerCoinvShapiro_coeffNorm_recon` is annotated).
+
+  ## Inventory
+
+  | line | declaration | kind | why the proof needs it (diagnosis) | honest approach / disposition |
+  |---|---|---|---|---|
+  | 775 | `shapiroHomologyIsoNeg_deflationHomology_square` | `erw` | `rw [Category.assoc]` fails (checked 2026-10-02): goal morphisms carry the concrete `(ModuleCat.moduleCategory k).toCategoryStruct`, `Category.assoc`'s pattern is the generic `Category.toCategoryStruct ?inst` → kabstract 'did not find'. `erw` bridges the instance path. Not an ours-seam. | **REMOVE.** `rw [reassoc_of% (deflationHomology_eq (Rep.coind K.subtype (Rep.res K.subtype B)) N n), deflationHomology_eq (Rep.res K.subtype B) (N.subgroupOf K) n]` right-associates the deflation split directly at the concrete category, so the `conv_lhs => rhs; erw [Category.assoc]` line is deleted. **Keep the existing `simp only [groupHomology.functor_map]` line** (the downstream `← groupHomology.map_id_comp` / `coeffNorm_coindCoinvIso_coindFixedIso_compat` steps need the `groupHomology.map` spelling, which reassoc_of% does not produce). Fallbacks: explicit `rw [show (a ≫ b) ≫ c = a ≫ b ≫ c from Category.assoc _ _ _]`, or `@[reassoc]` on `deflationHomology_eq` in Deflation.lean (note: that edits another module and rebuilds its cone — use only if the in-file routes fail). Also delete the 3 comment lines (769, 771–772) that mention `erw` (seamcheck `weak_markers` greps proof text). |
+  | 679 | `shapiroHomologyIsoNeg_deflationHomology_square` | `maxHeartbeats 800000` | Statement cost measured 376816 (instance synthesis of coind/layer `Fintype`/`DecidableEq` diamonds) + assembly re-elaboration from explicit `Category.assoc` re-associations. | **RETAIN + ledger.** After the erw→reassoc cleanup, re-measure; lower the value only if the measurement allows (line stays — lowering is NOT a reduction). Annotate `maxHeartbeats=<value>::shapiroHomologyIsoNeg_deflationHomology_square`. |
+  | 547 | `coindResTrace_comp_deflationHomology_layer` | `maxHeartbeats 600000` | Measured 399857 statement-synthesis heartbeats (`Fintype (Q ⧸ N)`/`DecidableEq` diamonds); body is 2 rewrites + `exact`. | **RETAIN + ledger** `maxHeartbeats=600000::coindResTrace_comp_deflationHomology_layer`. |
+  | 792 | `shapiroTateNeg_deflationTateNeg_square` | `maxHeartbeats 400000` | BUMP A.1; no measured number in-file — **measure it**. Threads the `isoGroupHomology` statement seam. | **MEASURE.** Remove if under the 200000 default; else RETAIN + `maxHeartbeats=<value>::…` annotation. |
+  | 797 | `shapiroTateNeg_deflationTateNeg_square` | `backward.isDefEq.respectTransparency.types` | Raises the metavar-type check so `Iso.symm_hom`/`trans_hom`/`eq_comp_inv` + the `hShapRK/hShapD/hcfix/hcompat'` legs thread `tateCohomology A i ≡ (tateCohomologyFunctor i).obj A` / `groupHomology A n ≡ (groupHomology.functor k G n).obj A` baked into `TateCohomology.isoGroupHomology`. Same mechanism as the `ClassFormations.GeneralDegreeInclusionSquare` upstream annotations. | **RETAIN + `upstream` annotation** keyed `::backward.isDefEq.respectTransparency.types=false::shapiroTateNeg_deflationTateNeg_square` naming `groupHomology.functor`/`TateCohomology.isoGroupHomology` — unless the cheap restatement attempt (legs at the `groupHomology X n` spelling) compiles flag-off. If seamcheck instead names `tateCohomologyIsoGroupHomology`/`shapiroHomologyIsoNeg`/`tateNegIsoHomology` as `ours` (the proof already `simp only`-unfolds them), use `construction` — those defs already carry verdicts. |
+  | 983 | `tateCor_comp_deflation_negOne` | `backward.isDefEq.respectTransparency.types` | Five conjugated legs (`hD1/hcompat/hcor2/hcor1/hD2`) through the local `conv_of` Iso rearrangement, threading `modifiedHomologyZeroIsoTateNegOne` / `tateCohomologyIsoOfCompatiblePair` against the presentation spellings — same `.types` seam. | **RETAIN + `upstream` annotation** keyed `::…=false::tateCor_comp_deflation_negOne` (or `construction` if seamcheck names an `ours` constant — `deflationTateNegOne` already has an api-lemma verdict; `modifiedHomologyZeroIsoTateNegOne`/`tateCohomologyIsoOfCompatiblePair` are tagged). Try the cheap `*_conj`-at-spelling restatement first. |
+  | 599 | `corLayerCoinvShapiro_coeffNorm_recon` | `backward.isDefEq.respectTransparency` | **Already ledgered** (`upstream`, task port-profinitecohomology-l22-1): needs_ours=[]; residue is Mathlib `Rep.mkIso`/`Representation.Equiv.mk (LinearEquiv.refl _)` of `resSymmResSelfIso` + `Rep.hom_comp_toLinearMap` split across `Rep.res (e.symm.symm)`. | **VERIFY only.** Confirm the annotation still holds; refresh its seams reference if drifted. No code change (removal needs upstream Rep.mkIso-at-Rep.res lemmas). |
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group 1 — the erw + its heartbeat (lines 775, 679), highest yield: the only genuine removal.**
+  Replace the `deflationHomology_eq`+erw pair with `reassoc_of%` as above (keep the intervening `simp only [groupHomology.functor_map]`). Build, then re-measure and ledger the 800000 heartbeat (stays).
+
+  **Group 2 — the `isoGroupHomology`/`groupHomology.functor` `.types` seam (lines 797, 983) + the 400000 heartbeat (792).**
+  These two `.types` flags are the same statement-level seam the `ClassFormations.GeneralDegreeInclusionSquare` entries already record. Attempt the cheap restatement of the conjugation legs at the `groupHomology X n` spelling; if that fails (expected — it is a Mathlib statement-shape issue), ledger each as `upstream` (or `construction` if seamcheck reports our tagged/verdict-backed defs). Measure the 792 heartbeat and remove-or-ledger.
+
+  **Group 3 — the statement-synthesis heartbeat (line 547).** Ledger only.
+
+  **Group 4 — the already-annotated respectTransparency flag (line 599).** Verify only.
+
+  ## Procedure (for a fresh worker)
+  1. **Read first:** TechDebt.md Part I §8 (Defeq & transparency — the `respectTransparency` mechanism, "state lemmas in the goal's spelling", the absorber/`with_implicit` tests), §10 (`erw` removal recipe and its order of preference), §13 (proof golf), and Part III §F40 (this policy) + §F42 (run the gate as the orchestrator does when you have ours-bearing FAIL rows). Also read the existing annotations for this module and the sibling `ClassFormations.GeneralDegreeInclusionSquare::...::iInf_tateProfiniteTransition_range_le_inclusion` entry as a model for the `.types` upstream note.
+  2. **Work group by group.** After each group: `lake build CFT.ProfiniteCohomology.TateCorestrictionLimit`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.TateCorestrictionLimit` and read the hidden/declared rows for the decls you touched (hidden ours must be 0).
+  3. **Verdict files:** write one `dashboard/definitions/<Def>.json` per definition you newly tag or give an API lemma, with `"task": "port-debt-profinitecohomology-tatecorestrictionlimit-1"`. (For this module you likely add no new tags — every named def already has a verdict: `tateLayerCor`/`corLayerCoeff`/`corLayerCoeffIso`/`TateCorDeflationSquare`/`corLayerSource|TargetDiagram` tagged; `coindFixedIso`/`deflationHomology`/`deflationTateNegOne`/`coindResTrace`/`corLayerCoinvCoeffIso` api-lemma; `tateCohomologyIsoOfCompatiblePair`/`tateCohomologyCoindIso`/`shapiroHomologyIsoNeg`/`tateCorHomologyNeg`/`corLayerCoinvShapiroCompatIso`/`modifiedHomologyZeroIsoTateNegOne`/`tateCohomologyIsoGroupHomology` tagged.) If a `construction` annotation cites a def, confirm its verdict exists — do not stub one.
+  4. **erw demotion tool** `python3 dashboard/tools/sweep_erw.py run --files CFT/ProfiniteCohomology/TateCorestrictionLimit.lean` is allowed **only AFTER** the reassoc fix, to confirm nothing else demotes; it is not the primary instrument here (the single erw is removed by hand, not by the sweep). NOTE the real path is `dashboard/tools/sweep_erw.py`, not `scripts/sweep_erw.py`.
+  5. **Annotations:** for every retained site add its `annotations.json` entry. Transparency keys: `CFT.ProfiniteCohomology.TateCorestrictionLimit::backward.isDefEq.respectTransparency.types=false::<decl>`. Heartbeat keys: `CFT.ProfiniteCohomology.TateCorestrictionLimit::maxHeartbeats=<value>::<decl>` (such keys exist, e.g. `CFT.ProfiniteCohomology.Deflation::maxHeartbeats=400000::deflation_thirdIso_naturality_negOne`). Each entry: `cause` (`upstream`/`construction`), `needs`, a mechanism-level `note` with the measured heartbeats and the seams-file name, `task`, `date`.
+
+  ## Exit criteria
+  - Module green: `lake build CFT.ProfiniteCohomology.TateCorestrictionLimit`.
+  - Full gate PASS: `bash scripts/port-gate.sh` (and, if you have ours-bearing FAIL rows, `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` per §F42).
+  - `seamcheck` on the module: **hidden ours 0**; declared count down by any marker removed; every remaining declared row annotated.
+  - **`erw` count strictly lower** (1 → 0). `set_option` count lower OR every remaining site annotated with a ledger-holdable cause (realistically 6 → 6 with all 6 now annotated; any `.types`/400000 line that compiles flag-off at default is removed instead).
+  - **`change` count not higher** (stays 1).
+  - `python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/TateCorestrictionLimit.lean` prints `rule 5 OK`.
+  - Notes record before/after `set_option`/`erw`/`change` counts and a per-site outcome table (removed / retained+ledgered / verified), plus the measured heartbeats for 679/547/792.
+  - A **Lessons:** block of 1–5 bullets.
+
+  ## An erw that cannot be honestly removed
+  If `reassoc_of%` and both fallbacks fail within budget, the `erw [Category.assoc]` is **RETAINED and ledgered** with an `upstream` erw annotation keyed `CFT.ProfiniteCohomology.TateCorestrictionLimit::erw=::shapiroHomologyIsoNeg_deflationHomology_square` (such `::erw=::` keys exist in annotations.json), naming the Mathlib `CategoryTheory.Category.assoc`/`ModuleCat.moduleCategory` instance-path mismatch — it is **not** relocated into a near-clone lemma and **not** swapped for a flag.
+
+  ## If a session runs out
+  Commit the green work (erw removal + whatever annotations landed), leave the task status open, and write notes: before/after counts so far, which sites are done vs pending, the measured heartbeats, and the next concrete step (e.g. "ledger the 547 heartbeat; re-measure 792"). Never leave the tree red.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/TateCorestrictionLimit.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 6, "erw": 1, "change": 1, "heartbeats_or_recdepth": 3, "respectTransparency": 3}.
+
+  Session 2026-10-05 (worker, worktree_000418). Counts before -> after: set_option core 6 -> 4, erw 1 -> 0, change 1 -> 1 (erw removal honest only since the revision: see below).
+  Per-site outcome table:
+  - `erw [Category.assoc]` in `shapiroHomologyIsoNeg_deflationHomology_square`: REMOVED (revision, after reviewer round 1).
+    `reassoc_of% deflationHomology_eq` and `rw [Category.assoc]` both fail after the split: `deflationHomology_eq` composes
+    through `(groupHomology.functor _ _ n).obj X`, which agrees with `groupHomology X n` only by unfolding Mathlib's
+    `groupHomology.functor`. Round 1's local `hdefl` (`rw [deflationHomology_eq, groupHomology.functor_map]; exact
+    Category.assoc _ _ _`) only moved that unfolding into a default-transparency `exact` (§C18; rejected). Fix: new API
+    lemma in the defining module, `Deflation.lean`: `@[reassoc] lemma deflationHomology_eq_coinflationHomology_map :
+    deflationHomology A U n = coinflationHomology A U n ≫ groupHomology.map (MonoidHom.id (G ⧸ U)) (coeffNorm A U) n`
+    (proved by the term `deflationHomology_eq A U n`, so no `CFT` def unfolds; the single Mathlib `groupHomology.functor`
+    reconciliation lives in the API lemma, once). The site is `rw [deflationHomology_eq_coinflationHomology_map_assoc,
+    deflationHomology_eq_coinflationHomology_map (Rep.res K.subtype B) (N.subgroupOf K) n]`; `hdefl` and the
+    `simp only [groupHomology.functor_map]` are gone. `with_implicit` test (temporary wraps, built 2026-10-05): both that
+    `rw` and the closing `exact (Category.assoc _ _ _).symm` pass at `.implicit`.
+  - `maxHeartbeats 800000` (same decl): LOWERED to 400000 + ledgered (perf; key `…::maxHeartbeats=400000::shapiroHomologyIsoNeg_deflationHomology_square`,
+    top-level and `occurrences`). With the API-lemma split the proof builds at 400000; with the option deleted the statement
+    times out at the 200000 default (`(deterministic) timeout at isDefEq` at the statement, line 728). In-file record: 376816
+    statement-only. (Lowering is not a reduction: the line stays.)
+  - `maxHeartbeats 600000` on `coindResTrace_comp_deflationHomology_layer`: RETAINED + ledgered (perf, 399857 in-file record).
+  - `maxHeartbeats 400000` on `shapiroTateNeg_deflationTateNeg_square`: REMOVED (module builds flag-off at the 200000 default;
+    a genuine reduction — heartbeats are not a seam).
+  - `.types` flag on `shapiroTateNeg_deflationTateNeg_square`: RETAINED + `upstream` annotation (needs `groupHomology.functor`,
+    `TateCohomology.isoGroupHomology`, `tateCohomologyFunctor`; seamcheck row needs_ours = [], DEFAULT-FAIL at the 400000 recheck
+    budget). Flag-off errors: unsolved goals at hShapRK/hShapD, rewrite failure at the closing rw chain.
+  - `.types` flag on `tateCor_comp_deflation_negOne`: REMOVED but RELOCATED (proof compiles flag-off; the row still fails
+    `.implicit` on Mathlib-only `Submodule.mapQ`/`liftQ`/`Quotient.mk`): top-level `…::upstream::tateCor_comp_deflation_negOne`.
+  - `respectTransparency` on `corLayerCoinvShapiro_coeffNorm_recon`: VERIFIED (seamcheck needs set identical to the existing
+    annotation, needs_ours = []); an `occurrences` entry added for the dashboard.
+  Seamcheck (`--upstream superset`): 13 FAIL, 4 declared, 9 hidden, hidden needs_ours 0. No new definition verdicts (no `ours` named).
+
+  Lessons:
+  - Next time, before writing a heartbeat/`.types` ledger entry, delete all candidate flags at once and build once: Lean keeps
+    elaborating after an error, so one 55 s build tells you which sites are really load-bearing (2 of 3 here were not).
+  - Next time an `erw [Category.assoc]` survives because a `*_eq` lemma is stated through `(F.functor ..).map`/`.obj`,
+    restate the `*_eq` lemma at the `groupHomology.map` spelling in the DEFINING module, with `@[reassoc]` (here
+    `deflationHomology_eq_coinflationHomology_map`), and rewrite with it; a local `have` split closed by `exact` only
+    moves the unfolding (§C18, rejected in review). Verify with temporary `with_implicit` wraps on the site's tactics.
+  - Next time, do not run `hbprof.py` on a 1300-line module under load: two parallel runs did not finish in 15 min (a plain
+    module build is 53 s); use the in-file `#count_heartbeats` record or measure on an idle machine.
+  - Next time, never `pkill -f <pattern>` from the bash tool with a pattern that also matches the tool's own command line: it
+    kills the tool call (exit -15); kill by pid from `ps`.
+  harvested: port-slab-15-finalize

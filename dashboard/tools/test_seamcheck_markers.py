@@ -13,7 +13,9 @@ Regression cases, all measured on real layouts in `CFT/ProfiniteCohomology/*.lea
   * the marker of declaration *n+1* must not be read as a marker of declaration *n* (its lines sit
     between the two);
   * prose in a docstring that quotes the marker is not a marker;
-  * `change` / `erw` in a proof body are recorded, but they do not declare a transparency seam.
+  * `change` / `erw` in a proof body are recorded, but they do not declare a transparency seam;
+  * an `@[simp] theorem … := rfl` one-liner ends the upward walk of the declaration below it (its
+    marker is its own; task port-slab-14-finalize-1).
 """
 from __future__ import annotations
 
@@ -59,6 +61,10 @@ theorem marked_below (n : \u2115) : n = n := rfl
 in prose is not a marker. -/
 theorem quoted_only (n : \u2115) : n = n := rfl
 
+{MARK}
+@[simp] theorem oneliner (n : \u2115) : n = n := rfl
+theorem after_oneliner (n : \u2115) : n = n := rfl
+
 end CFT.Test
 """
 
@@ -88,6 +94,10 @@ def main() -> int:
     expect("unmarked_between", False, erw=True)                 # neighbours' markers must not leak in
     expect("marked_below", True)                                # blank line between marker and docstring
     expect("quoted_only", False)                                # prose is not a marker
+    # task port-slab-14-finalize-1: an `@[…] theorem …` one-liner is a declaration, not an attribute line of the
+    # next one -- walking past it leaked its own marker to `after_oneliner`
+    expect("oneliner", True)
+    expect("after_oneliner", False)
     if file_core:
         bad.append("file_core: True, expected False")
 
@@ -100,7 +110,7 @@ def main() -> int:
     if bad:
         print("FAIL:\n  " + "\n  ".join(bad))
         return 1
-    print("OK: 6 marker-attachment cases")
+    print("OK: 8 marker-attachment cases")
     return 0
 
 

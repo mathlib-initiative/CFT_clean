@@ -84,6 +84,11 @@ noncomputable def verLinear [H.FiniteIndex] [Finite (G ⧸ H)] :
     Additive (Abelianization G) →ₗ[ℤ] Additive (Abelianization H) :=
   (MonoidHom.toAdditive (Ver G H)).toIntLinearMap
 
+omit [Finite G] in
+/-- `verLinear` on a generator: `Ver` read through the `Additive` tag. -/
+theorem verLinear_ofMul [H.FiniteIndex] [Finite (G ⧸ H)] (a : Abelianization G) :
+    verLinear G H (Additive.ofMul a) = Additive.ofMul (Ver G H a) := rfl
+
 /-- The **Pontryagin dual of corestriction** in degree `2`,
 `cor^∨ : (H²(G, ℤ))^∨ → (H²(H, ℤ))^∨`, where `(-)^∨ = CharacterModule -` and
 `cor : H²(H, ℤ) → H²(G, ℤ)` is `CFT.Foundations.cor` (`foundations:cor`).  The
@@ -94,6 +99,11 @@ noncomputable def corDual [Finite (G ⧸ H)] :
     CharacterModule (groupCohomology (Rep.trivial ℤ G ℤ) 2) →ₗ[ℤ]
       CharacterModule (groupCohomology (Rep.res H.subtype (Rep.trivial ℤ G ℤ)) 2) :=
   CharacterModule.dual (cor (Rep.trivial ℤ G ℤ) H 2).hom
+
+omit [Finite G] in
+/-- `corDual` is the character dual of degree-2 corestriction (its defining equation). -/
+theorem corDual_def [Finite (G ⧸ H)] :
+    corDual G H = CharacterModule.dual (cor (Rep.trivial ℤ G ℤ) H 2).hom := rfl
 
 /-- The H¹(·, ℚ/ℤ)-level **corestriction dual** `cor^∨ : (H¹(G, ℚ/ℤ))^∨ →
 (H¹(H, ℚ/ℤ))^∨`, the Pontryagin dual of degree-1 corestriction on the trivial
@@ -147,7 +157,8 @@ theorem cor_hTwo_eq_conj_hOne (H : Subgroup G) [Finite H] [Finite (G ⧸ H)] :
       -- involved — `(qSES G).map (Rep.resFunctor H.subtype)` and `qSES H` — are defeq
       -- (restriction of a trivial rep is the trivial rep), and `ShortComplex.ShortExact`
       -- is `Prop`-valued, so the two δ's are defeq by proof irrelevance.
-      cor_δ (qSES_shortExact G) H 1 2 rfl
+      by rw [hTwoZIsoHOneQModZ_inv, hTwoZIsoHOneQModZ_inv]
+         exact cor_δ (qSES_shortExact G) H 1 2 rfl
     -- `A = i.hom ≫ B ↔ i.inv ≫ A = B`.
     exact (Iso.inv_comp_eq _).mp key
   -- Take `.hom` and unfold the `toLinearEquiv` bookkeeping.
@@ -156,7 +167,6 @@ theorem cor_hTwo_eq_conj_hOne (H : Subgroup G) [Finite H] [Finite (G ⧸ H)] :
     CategoryTheory.Iso.toLinearMap_toLinearEquiv]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **`foundations:transfer` helper (a): δ-descent of the corestriction dual.**
 The degree-2 corestriction dual `corDual` is intertwined, via the character-module
 `congr` of the connecting isomorphisms `δ : H²(·, ℤ) ≅ H¹(·, ℚ/ℤ)`
@@ -183,10 +193,9 @@ theorem cor_dual_delta_descent (H : Subgroup G) [Finite H] [Finite (G ⧸ H)] :
     CharacterModule.dual (cor (Rep.trivial ℤ G ℤ) H 2).hom
       = CharacterModule.dual (hTwoZIsoHOneQModZ H).toLinearEquiv.toLinearMap ∘ₗ
           CharacterModule.dual (cor (QZMod (G := G)) H 1).hom ∘ₗ
-            CharacterModule.dual (hTwoZIsoHOneQModZ G).toLinearEquiv.symm.toLinearMap := by
-  rw [← CharacterModule.dual_comp, ← CharacterModule.dual_comp]
-  congr 1
-  exact cor_hTwo_eq_conj_hOne G H
+            CharacterModule.dual (hTwoZIsoHOneQModZ G).toLinearEquiv.symm.toLinearMap :=
+  (congrArg CharacterModule.dual (cor_hTwo_eq_conj_hOne G H)).trans
+    ((CharacterModule.dual_comp _ _).trans (congrArg (_ ∘ₗ ·) (CharacterModule.dual_comp _ _)))
 
 /-
 **`foundations:transfer` helper lemmas (deferred).**  The identification
@@ -427,6 +436,10 @@ theorem cor_hOne_eq_precomp_ver (H : Subgroup G) [H.FiniteIndex] [Finite H]
     (hOneQModZIsoHom G).toLinearEquiv.toLinearMap ∘ₗ (cor (QZMod (G := G)) H 1).hom
       = LinearMap.lcomp ℤ (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)}) (verLinear G H) ∘ₗ
           (hOneQModZIsoHom H).toLinearEquiv.toLinearMap := by
+  -- Length (56 lines): necessary — two crux lemmas (`cor_apply_H1IsoOfIsTrivial`,
+  -- `corCosetSum_eq_comp_ver`) are already extracted; what remains is generator-level
+  -- bookkeeping of `hOneQModZIsoHom`/`toMultiplicativeRight`. No construction is wrong (the
+  -- `verLinear` step goes through the API lemma `verLinear_ofMul`); not circular.
   -- Assembly of the two crux sub-lemmas: the degree-1 `homologyMap`/`H1π`/
   -- `isoCocycles₁` bridge (`cor_apply_H1IsoOfIsTrivial`, `foundations-9-4-1-3-1`)
   -- and the transfer/coset-sum matchup (`corCosetSum_eq_comp_ver`,
@@ -449,10 +462,7 @@ theorem cor_hOne_eq_precomp_ver (H : Subgroup G) [H.FiniteIndex] [Finite H]
   rw [hOneQModZIsoHom_apply, homAbelianizationAddEquiv_apply_of,
     cor_apply_H1IsoOfIsTrivial]
   -- RHS: `verLinear (of x) = of (Ver (of x))`, then unfold the presentation.
-  change _ = ((hOneQModZIsoHom H).toLinearEquiv.toLinearMap
-        (H1π (Rep.res H.subtype (QZMod (G := G))) f))
-        (Additive.ofMul (Ver G H (Abelianization.of x)))
-  rw [hOneQModZIsoHom_apply]
+  rw [verLinear_ofMul, hOneQModZIsoHom_apply]
   -- The degree-1 character of `H` behind the H-side presentation.
   set χ : Additive H →+ (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)}) :=
     (groupCohomology.H1IsoOfIsTrivial (QZMod (G := H))).hom
@@ -619,6 +629,41 @@ private theorem hom_eqToIso_hom_apply {A : Type} [AddCommGroup A]
   subst hm
   rfl
 
+omit [Finite G] in
+/-- `(hTwoZDualIsoAbelianization G).symm` evaluated: Pontryagin reflexivity followed by
+the character dual of the presentation `H²(G, ℤ) ≃ (Gᵃᵇ →ₗ ℚ/ℤ) ≃ CharacterModule Gᵃᵇ`.
+Shared by `cor_dual_eq_transfer` and `res_dual_eq_pi`. -/
+theorem hTwoZDualIsoAbelianization_symm_apply_eq [Finite G] (x : Additive (Abelianization G)) :
+    (hTwoZDualIsoAbelianization G).toLinearEquiv.symm x
+      = CharacterModule.dual
+          ((hTwoZIsoHOneQModZ G ≪≫ hOneQModZIsoHom G).toLinearEquiv.trans (homToChar G)).toLinearMap
+          (characterModuleReflexive (Additive (Abelianization G)) x) := by
+  rw [CategoryTheory.Iso.toLinearEquiv_symm, CategoryTheory.Iso.toLinearEquiv_apply,
+    hTwoZDualIsoAbelianization]
+  simp only [CategoryTheory.Iso.trans_symm, CategoryTheory.Iso.trans_hom,
+    CategoryTheory.Iso.symm_hom, LinearEquiv.toModuleIso]
+  rw [ModuleCat.comp_apply, hom_eqToIso_inv_apply, ConcreteCategory.hom_ofHom,
+    LinearEquiv.coe_coe, LinearEquiv.symm_trans_apply, LinearEquiv.symm_symm,
+    CharacterModule.congr, LinearEquiv.symm_ofLinearMap, LinearEquiv.coe_ofLinearMap,
+    homToChar]
+
+omit [Finite G] in
+/-- `hTwoZDualIsoAbelianization G` evaluated: the character dual of the inverse
+presentation followed by inverse Pontryagin reflexivity.  Shared by
+`cor_dual_eq_transfer` and `res_dual_eq_pi`. -/
+theorem hTwoZDualIsoAbelianization_apply_eq [Finite G]
+    (y : CharacterModule (groupCohomology (Rep.trivial ℤ G ℤ) 2)) :
+    (hTwoZDualIsoAbelianization G).toLinearEquiv y
+      = (characterModuleReflexive (Additive (Abelianization G))).symm
+          (CharacterModule.dual
+            ((hTwoZIsoHOneQModZ G ≪≫ hOneQModZIsoHom G).toLinearEquiv.trans
+                (homToChar G)).symm.toLinearMap y) := by
+  rw [CategoryTheory.Iso.toLinearEquiv_apply, hTwoZDualIsoAbelianization]
+  simp only [CategoryTheory.Iso.trans_hom, LinearEquiv.toModuleIso]
+  rw [ModuleCat.comp_apply, hom_eqToIso_hom_apply, ConcreteCategory.hom_ofHom,
+    LinearEquiv.coe_coe, LinearEquiv.trans_apply, CharacterModule.congr,
+    LinearEquiv.coe_ofLinearMap, homToChar]
+
 set_option backward.isDefEq.respectTransparency false in
 /-- **`foundations:transfer` (main clause).**  Under the isomorphisms
 `(H²(·, ℤ))^∨ ≅ (·)ᵃᵇ` of `foundations:H-2-ab` (`hTwoZDualIsoAbelianization`), the
@@ -636,6 +681,10 @@ theorem cor_dual_eq_transfer (H : Subgroup G) [H.FiniteIndex] [Finite H]
         corDual G H ∘ₗ
           ((hTwoZDualIsoAbelianization G).toLinearEquiv).symm.toLinearMap)
       = verLinear G H := by
+  -- Length (58 lines): necessary — an assembly of helpers (a)-(c); the two
+  -- `hTwoZDualIsoAbelianization` evaluations are extracted (`…_symm_apply_eq`, `…_apply_eq`,
+  -- shared with `res_dual_eq_pi`). The remaining length is the `Module ℤ` diamond on
+  -- `CharacterModule` (Mathlib), not a CFT construction; not circular.
   -- Assembly of helpers (a) `cor_dual_delta_descent`, (b) `cor_hOne_eq_precomp_ver`,
   -- (c) `dual_precomp_ver_eq_ver` against the factorization of
   -- `hTwoZDualIsoAbelianization`.
@@ -664,35 +713,11 @@ theorem cor_dual_eq_transfer (H : Subgroup G) [H.FiniteIndex] [Finite H]
                 CharacterModule.dual (hTwoZIsoHOneQModZ G).toLinearEquiv.symm.toLinearMap := by
     rw [cor_dual_delta_descent G H, hb]
     simp only [CharacterModule.dual_comp, LinearMap.comp_assoc]
-  simp only [corDual]
+  rw [corDual_def]
   rw [hcorN]
   apply LinearMap.ext; intro x
   simp only [LinearMap.comp_apply]
-  have hDG : (hTwoZDualIsoAbelianization G).toLinearEquiv.symm x
-      = CharacterModule.dual
-          ((hTwoZIsoHOneQModZ G ≪≫ hOneQModZIsoHom G).toLinearEquiv.trans (homToChar G)).toLinearMap
-          (characterModuleReflexive (Additive (Abelianization G)) x) := by
-    rw [CategoryTheory.Iso.toLinearEquiv_symm, CategoryTheory.Iso.toLinearEquiv_apply]
-    simp only [hTwoZDualIsoAbelianization, CategoryTheory.Iso.trans_symm,
-      CategoryTheory.Iso.trans_hom, CategoryTheory.Iso.symm_hom,
-      LinearEquiv.toModuleIso]
-    rw [ModuleCat.comp_apply, hom_eqToIso_inv_apply, ConcreteCategory.hom_ofHom,
-      LinearEquiv.coe_coe, LinearEquiv.symm_trans_apply, LinearEquiv.symm_symm,
-      CharacterModule.congr, LinearEquiv.symm_ofLinearMap, LinearEquiv.coe_ofLinearMap,
-      homToChar]
-  have hDH : ∀ y, (hTwoZDualIsoAbelianization ↑H).toLinearEquiv y
-      = (characterModuleReflexive (Additive (Abelianization ↑H))).symm
-          (CharacterModule.dual
-            ((hTwoZIsoHOneQModZ ↑H ≪≫ hOneQModZIsoHom ↑H).toLinearEquiv.trans
-                (homToChar ↑H)).symm.toLinearMap y) := by
-    intro y
-    rw [CategoryTheory.Iso.toLinearEquiv_apply]
-    simp only [hTwoZDualIsoAbelianization, CategoryTheory.Iso.trans_hom,
-      LinearEquiv.toModuleIso]
-    rw [ModuleCat.comp_apply, hom_eqToIso_hom_apply, ConcreteCategory.hom_ofHom,
-      LinearEquiv.coe_coe, LinearEquiv.trans_apply, CharacterModule.congr,
-      LinearEquiv.coe_ofLinearMap, homToChar]
-  erw [hDG, hDH]
+  erw [hTwoZDualIsoAbelianization_symm_apply_eq G x, hTwoZDualIsoAbelianization_apply_eq H]
   rw [LinearEquiv.symm_apply_eq]
   apply CharacterModule.ext
   intro χ
@@ -740,6 +765,12 @@ noncomputable def piLinear (H : Subgroup G) :
     Additive (Abelianization ↥H) →ₗ[ℤ] Additive (Abelianization G) :=
   (MonoidHom.toAdditive (Abelianization.map H.subtype)).toIntLinearMap
 
+omit [Finite G] in
+/-- `piLinear` on a generator: `Abelianization.map H.subtype` read through the
+`Additive` tag. -/
+theorem piLinear_ofMul (H : Subgroup G) (a : Abelianization ↥H) :
+    piLinear G H (Additive.ofMul a) = Additive.ofMul (Abelianization.map H.subtype a) := rfl
+
 /-- The **Pontryagin dual of restriction** in degree `2`,
 `res^∨ : (H²(H, ℤ))^∨ → (H²(G, ℤ))^∨`, where `res : H²(G, ℤ) → H²(H, ℤ)` is
 `CFT.Foundations.res` (`foundations:res`), a thin wrapper over
@@ -749,6 +780,11 @@ noncomputable def resDual (H : Subgroup G) :
     CharacterModule (groupCohomology (Rep.res H.subtype (Rep.trivial ℤ G ℤ)) 2) →ₗ[ℤ]
       CharacterModule (groupCohomology (Rep.trivial ℤ G ℤ) 2) :=
   CharacterModule.dual (res (Rep.trivial ℤ G ℤ) H 2).hom
+
+omit [Finite G] in
+/-- `resDual` is the character dual of degree-2 restriction (its defining equation). -/
+theorem resDual_def (H : Subgroup G) :
+    resDual G H = CharacterModule.dual (res (Rep.trivial ℤ G ℤ) H 2).hom := rfl
 
 /-- The H¹(·, ℚ/ℤ)-level **restriction dual** `res^∨ : (H¹(H, ℚ/ℤ))^∨ →
 (H¹(G, ℚ/ℤ))^∨`, the Pontryagin dual of degree-1 restriction on the trivial
@@ -774,14 +810,14 @@ theorem res_hTwo_eq_conj_hOne (H : Subgroup G) [Finite H] [Finite (G ⧸ H)] :
       = (hTwoZIsoHOneQModZ G).hom ≫ res (QZMod (G := G)) H 1 ≫ (hTwoZIsoHOneQModZ H).inv := by
     have key : (hTwoZIsoHOneQModZ G).inv ≫ res (Rep.trivial ℤ G ℤ) H 2
         = res (QZMod (G := G)) H 1 ≫ (hTwoZIsoHOneQModZ H).inv :=
-      (res_comm_δ (qSES_shortExact G) H 1 2 rfl).symm
+      by rw [hTwoZIsoHOneQModZ_inv, hTwoZIsoHOneQModZ_inv]
+         exact (res_comm_δ (qSES_shortExact G) H 1 2 rfl).symm
     exact (Iso.inv_comp_eq _).mp key
   rw [hmc]
   simp only [CategoryTheory.Iso.toLinearEquiv_symm,
     CategoryTheory.Iso.toLinearMap_toLinearEquiv]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **`res^∨ = π` helper (a): δ-descent of the restriction dual.**  Mirror of
 `cor_dual_delta_descent`: `res^∨` in degree 2 is intertwined, via the character
 duals of the connecting isomorphisms `hTwoZIsoHOneQModZ`, with the H¹-level
@@ -791,10 +827,9 @@ theorem res_dual_delta_descent (H : Subgroup G) [Finite H] [Finite (G ⧸ H)] :
     CharacterModule.dual (res (Rep.trivial ℤ G ℤ) H 2).hom
       = CharacterModule.dual (hTwoZIsoHOneQModZ G).toLinearEquiv.toLinearMap ∘ₗ
           CharacterModule.dual (res (QZMod (G := G)) H 1).hom ∘ₗ
-            CharacterModule.dual (hTwoZIsoHOneQModZ H).toLinearEquiv.symm.toLinearMap := by
-  rw [← CharacterModule.dual_comp, ← CharacterModule.dual_comp]
-  congr 1
-  exact res_hTwo_eq_conj_hOne G H
+            CharacterModule.dual (hTwoZIsoHOneQModZ H).toLinearEquiv.symm.toLinearMap :=
+  (congrArg CharacterModule.dual (res_hTwo_eq_conj_hOne G H)).trans
+    ((CharacterModule.dual_comp _ _).trans (congrArg (_ ∘ₗ ·) (CharacterModule.dual_comp _ _)))
 
 open groupCohomology in
 omit [Finite G] in
@@ -858,11 +893,8 @@ theorem res_hOne_eq_precomp_incl (H : Subgroup G) [Finite H] [Finite (G ⧸ H)] 
   rw [hOneQModZIsoHom_apply, homAbelianizationAddEquiv_apply_of,
     res_apply_H1IsoOfIsTrivial]
   -- RHS: `piLinear (of s) = of (H.subtype s)`, then unfold the G-side presentation.
-  rw [LinearMap.lcomp_apply]
-  change _ = (hOneQModZIsoHom G).toLinearEquiv.toLinearMap (H1π (QZMod (G := G)) f)
-      (Additive.ofMul (Abelianization.of (H.subtype s)))
-  rw [hOneQModZIsoHom_apply, homAbelianizationAddEquiv_apply_of,
-    H1IsoOfIsTrivial_H1π_apply_apply]
+  rw [LinearMap.lcomp_apply, piLinear_ofMul, Abelianization.map_of, hOneQModZIsoHom_apply,
+    homAbelianizationAddEquiv_apply_of, H1IsoOfIsTrivial_H1π_apply_apply]
   rfl
 
 omit [Finite G] in
@@ -925,6 +957,10 @@ theorem res_dual_eq_pi (H : Subgroup G) [H.FiniteIndex] [Finite H]
         resDual G H ∘ₗ
           ((hTwoZDualIsoAbelianization H).toLinearEquiv).symm.toLinearMap)
       = piLinear G H := by
+  -- Length (99 lines): necessary — mirror of `cor_dual_eq_transfer` with the extra
+  -- `change` that respells the defeq-tainted composite; the `hTwoZDualIsoAbelianization`
+  -- evaluations are extracted (shared lemmas above). A further split would only cut the
+  -- diamond-bound evaluation chain in two (Mathlib `Module ℤ` diamond); not circular.
   -- Assembly of helpers (a) `res_dual_delta_descent`, (b) `res_hOne_eq_precomp_incl`,
   -- (c) `dual_precomp_incl_eq_pi` against the factorization of
   -- `hTwoZDualIsoAbelianization`, exactly mirroring `cor_dual_eq_transfer` with
@@ -981,36 +1017,11 @@ theorem res_dual_eq_pi (H : Subgroup G) [H.FiniteIndex] [Finite H]
               CharacterModule.dual (hOneQModZIsoHom H).toLinearEquiv.symm.toLinearMap ∘ₗ
                 CharacterModule.dual (hTwoZIsoHOneQModZ H).toLinearEquiv.symm.toLinearMap := by
     rw [hcomp]; exact hsplit
-  simp only [resDual]
+  rw [resDual_def]
   rw [hresN]
   apply LinearMap.ext; intro x
   simp only [LinearMap.comp_apply]
-  have hDsrc : (hTwoZDualIsoAbelianization ↑H).toLinearEquiv.symm x
-      = CharacterModule.dual
-          ((hTwoZIsoHOneQModZ ↑H ≪≫ hOneQModZIsoHom ↑H).toLinearEquiv.trans
-              (homToChar ↑H)).toLinearMap
-          (characterModuleReflexive (Additive (Abelianization ↥H)) x) := by
-    rw [CategoryTheory.Iso.toLinearEquiv_symm, CategoryTheory.Iso.toLinearEquiv_apply]
-    simp only [hTwoZDualIsoAbelianization, CategoryTheory.Iso.trans_symm,
-      CategoryTheory.Iso.trans_hom, CategoryTheory.Iso.symm_hom,
-      LinearEquiv.toModuleIso]
-    rw [ModuleCat.comp_apply, hom_eqToIso_inv_apply, ConcreteCategory.hom_ofHom,
-      LinearEquiv.coe_coe, LinearEquiv.symm_trans_apply, LinearEquiv.symm_symm,
-      CharacterModule.congr, LinearEquiv.symm_ofLinearMap, LinearEquiv.coe_ofLinearMap,
-      homToChar]
-  have hDtgt : ∀ y, (hTwoZDualIsoAbelianization G).toLinearEquiv y
-      = (characterModuleReflexive (Additive (Abelianization G))).symm
-          (CharacterModule.dual
-            ((hTwoZIsoHOneQModZ G ≪≫ hOneQModZIsoHom G).toLinearEquiv.trans
-                (homToChar G)).symm.toLinearMap y) := by
-    intro y
-    rw [CategoryTheory.Iso.toLinearEquiv_apply]
-    simp only [hTwoZDualIsoAbelianization, CategoryTheory.Iso.trans_hom,
-      LinearEquiv.toModuleIso]
-    rw [ModuleCat.comp_apply, hom_eqToIso_hom_apply, ConcreteCategory.hom_ofHom,
-      LinearEquiv.coe_coe, LinearEquiv.trans_apply, CharacterModule.congr,
-      LinearEquiv.coe_ofLinearMap, homToChar]
-  erw [hDsrc, hDtgt]
+  erw [hTwoZDualIsoAbelianization_symm_apply_eq H x, hTwoZDualIsoAbelianization_apply_eq G]
   rw [LinearEquiv.symm_apply_eq]
   apply CharacterModule.ext
   intro χ

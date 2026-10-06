@@ -49,8 +49,13 @@ with definitional seams between the presentations of the same object (`(csHomCon
 `(barResolution k G).complex.X n` vs `free_G (Fin n → G)`).  Under the default
 `backward.isDefEq.respectTransparency` these seams make `rw`/`simp` fail even on syntactically
 present patterns (the target is not type-correct at `instances` transparency); the proof therefore
-runs with `backward.isDefEq.respectTransparency false` (as the residual theorem itself does) and
-crosses the two remaining seams with `erw` (each checked: plain `rw` fails there).  Hand-typed
+runs with `backward.isDefEq.respectTransparency false` (as the residual theorem itself does).  The
+two seams the source crossed with default-transparency rewrites are now crossed by plain `rw`
+with lemmas stated at the goal's own spelling:
+`coindHomDuality_eq_tensorIndTransport_barResolution` (the coind Hom-duality
+component with its `coinvariantsTensorIndHom` factor at `(barResolution k G).complex.X n`) and the
+`linearYoneda`-level cancellation `hid'` (whose identity lands at the object spelling the goal
+already uses, so no `Functor.map_id` has to cross `res (X^∨)` vs `(res X)^∨`).  Hand-typed
 morphisms mentioning `Rep k ↥K` can pick a different `Monoid ↥K` instance path than the goal's;
 every cancellation is therefore done with `_` (unified from the goal) rather than with a retyped
 term.
@@ -101,17 +106,43 @@ lemma crossConnectCochainMap_f_negSucc (n : ℕ) :
         ≫ ((linearYoneda k (Rep k ↥K)).obj (Rep.res K.subtype A)).map (barCmpLiftNegOp K n) :=
   rfl
 
+open scoped Classical in
+/-- **`coindHomDuality_eq_tensorIndTransport` at the bar-resolution spelling.**  The coind
+Hom-duality component on `(free_G (Fin n → G))^∨` is the eight-factor ind/tensor transport
+`tensorIndTransport K C (Fin n → G)`, unfolded, with its `coinvariantsTensorIndHom` factor written
+at `(barResolution k G).complex.X n` — the spelling of that object in the degree-`n` leaf
+`coindHomDualityLeaf` (the two spellings agree only by unfolding Mathlib's `Rep.barResolution`), so
+that the leaf can rewrite with it by plain `rw`. -/
+theorem coindHomDuality_eq_tensorIndTransport_barResolution (C : Rep.{u} k ↥K) (n : ℕ) :
+    (resCoindYonedaIso C).inv.app
+        (op ((kLinearDualFunctor k G).obj (op (Rep.free k G (Fin n → G)))))
+      = (freeTensorHomDualityIso (Rep.coind K.subtype C) (Fin n → G)).inv
+        ≫ ((Rep.coind K.subtype C).coinvariantsTensorFreeLEquiv (Fin n → G)).toModuleIso.hom
+        ≫ ModuleCat.ofHom (Finsupp.mapRange.linearMap C.indCoindIso.inv.hom.toLinearMap)
+        ≫ ((Rep.ind K.subtype C).coinvariantsTensorFreeLEquiv (Fin n → G)).toModuleIso.inv
+        ≫ Rep.coinvariantsTensorIndHom K.subtype C ((barResolution k G).complex.X n)
+        ≫ ((coinvariantsTensor k ↥K).obj C).map
+            (resFreeIso k K Quotient.out (fun q => Quotient.out_eq q) (Fin n → G)).hom
+        ≫ (freeTensorHomDualityIso C ((Fin n → G) × Quotient (QuotientGroup.rightRel K))).hom
+        ≫ ((linearYoneda k (Rep k ↥K)).obj C).map
+            ((kLinearDualFunctor k ↥K).map
+              (resFreeIso k K Quotient.out (fun q => Quotient.out_eq q)
+                (Fin n → G)).inv.op).op := by
+  rw [coindHomDuality_eq_tensorIndTransport, tensorIndTransport]
+  rfl
+
 -- PORT: the source's `set_option maxHeartbeats 800000 in` and
 -- `set_option backward.defeqAttrib.useBackward true in` are both dropped — the proof elaborates
 -- within the default heartbeat budget without them (verified by rebuilding this module).  The
--- remaining `backward.isDefEq.respectTransparency false` IS load-bearing: without it the very
--- first `rw [resBarToBarComponent]` fails ("Did not find an occurrence of the pattern"), because
--- the composite is typed through `(mapProjectiveResolution (barResolution k G)).complex.X n`,
--- only defeq to `res (free k G (Fin n → G))`.  Annotated as
+-- remaining `backward.isDefEq.respectTransparency false` IS load-bearing: without it the
+-- `rw [Functor.map_comp …]` right after `rw [resBarToBarComponent]` fails ("Did not find an
+-- occurrence of the pattern"), because `map`'s implicit object is
+-- `(mapProjectiveResolution (barResolution k G)).complex.X n` while the composite inside is typed
+-- at `res (free k G (Fin n → G))`; the closing `rfl` also unfolds `barCmpLift`.  Annotated as
 -- `CFT.Foundations.CoindHomDualityLeafAssembly::
 --   backward.isDefEq.respectTransparency=false::coindHomDualityLeaf`.
 --
--- Long proof (46 lines), the three questions.  (a) Is the length necessary?  Yes: the identity is
+-- Long proof (52 lines), the three questions.  (a) Is the length necessary?  Yes: the identity is
 -- an equality of two ~15-factor closed-form composites and the proof is one linear pass — open
 -- the closed forms (1), cancel the shared outer factors (2), replace the eight-factor ind/tensor
 -- chain by the packaged coind Hom-duality component (3), move that component along naturality and
@@ -156,8 +187,8 @@ theorem coindHomDualityLeaf (n : ℕ) :
           (Rep.res K.subtype A).indCoindIso.inv.hom.toLinearMap) :=
     ModuleCat.hom_ext (groupHomology.chainsMap_id_f_hom_eq_mapRange n _)
   rw [resBarToBarComponent]
-  -- PORT: the source used `erw` here; plain `rw` succeeds under the scoped
-  -- `backward.isDefEq.respectTransparency false`.
+  -- PORT: the source used a default-transparency rewrite here; plain `rw` succeeds under
+  -- the scoped `backward.isDefEq.respectTransparency false`.
   rw [Functor.map_comp ((coinvariantsTensor k ↥K).obj (Rep.res K.subtype A))]
   rw [hcm, dualHomChainsXIso_hom_eq_freeTensorHomDuality,
     dualHomChainsXIso_hom_eq_freeTensorHomDuality]
@@ -172,13 +203,12 @@ theorem coindHomDualityLeaf (n : ℕ) :
     (freeDualTranspose (resBarDualComparison K n)), kLinearDualFunctor_map_freeDualTranspose]
   simp only [resBarDualComparison, op_comp, Functor.map_comp, Category.assoc]
   -- (3) the eight-factor ind/tensor chain on `free_G (Fin n → G)` is the coind Hom-duality
-  -- component there (`coindHomDuality_eq_tensorIndTransport`); `erw` crosses the
-  -- `(barResolution k G).complex.X n` / `free k G (Fin n → G)` seam.  `rw` fails here
-  -- ("Did not find an occurrence of the pattern"): the two spellings of that object are only
-  -- defeq, so `erw` is kept.
-  have h3 := coindHomDuality_eq_tensorIndTransport K (Rep.res K.subtype A) (Fin n → G)
-  rw [tensorIndTransport] at h3
-  erw [← reassoc_of% h3]
+  -- component there.  The goal writes the `coinvariantsTensorIndHom` factor at
+  -- `(barResolution k G).complex.X n`, so the lemma is used in the form stated at that spelling
+  -- (`coindHomDuality_eq_tensorIndTransport_barResolution`); with the `free k G (Fin n → G)`
+  -- form plain `rw` finds no occurrence (the source crossed it with a default-transparency
+  -- rewrite).
+  rw [← reassoc_of% coindHomDuality_eq_tensorIndTransport_barResolution K (Rep.res K.subtype A) n]
   -- (4) naturality of `resCoindYonedaIso` in the `G`-module moves the component to
   -- `(std_G n)^∨`; the two bar/standard conjugations then cancel.
   rw [NatTrans.naturality_assoc, Functor.comp_map, Functor.op_map, Quiver.Hom.unop_op,
@@ -191,13 +221,18 @@ theorem coindHomDualityLeaf (n : ℕ) :
     rw [← Functor.map_comp, ← op_comp, ← Functor.map_comp, ← HomologicalComplex.comp_f,
       Iso.inv_hom_id, HomologicalComplex.id_f, CategoryTheory.Functor.map_id, op_id,
       CategoryTheory.Functor.map_id]
-  slice_rhs 2 3 =>
-    rw [← Functor.map_comp, ← op_comp, hid, op_id]
-    -- `rw` fails on this `Functor.map_id` (the identity produced by `op_id` sits at the
-    -- `res (…)^∨` spelling of the object, not the `(res …)^∨` one the lemma instantiates to);
-    -- `erw` is kept.
-    erw [CategoryTheory.Functor.map_id]
-  simp only [Category.assoc]
+  have hid' : ((linearYoneda k (Rep k ↥K)).obj (Rep.res K.subtype A)).map
+        ((kLinearDualFunctor k ↥K).map
+          ((Rep.resFunctor K.subtype).map ((barComplex.isoStandardComplex k G).inv.f n)).op).op
+      ≫ ((linearYoneda k (Rep k ↥K)).obj (Rep.res K.subtype A)).map
+        ((kLinearDualFunctor k ↥K).map
+          ((Rep.resFunctor K.subtype).map ((barComplex.isoStandardComplex k G).hom.f n)).op).op
+      = 𝟙 _ := by
+    rw [← Functor.map_comp, ← op_comp, hid, op_id, CategoryTheory.Functor.map_id]
+  -- `hid'` is `hid` pushed through `Hom(-, C)`: its identity is elaborated at the object
+  -- spelling of its own left side, so the plain `rw` below needs no `Functor.map_id` at the
+  -- `res (X^∨)` spelling (the source's `slice_rhs` + default-transparency `Functor.map_id`).
+  rw [reassoc_of% hid']
   -- both sides are now `rcy.app _ ≫ Hom(g_{-(n+1)}, C) ≫ Hom((isoStandardComplex⁻¹)^∨, C)` up to
   -- the definitional retypings `barCmpLiftNegOp`/`barCmpLiftNeg` and
   -- `cs_G.X (-(n+1)) = (std_G n)^∨`

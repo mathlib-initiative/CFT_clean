@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.verLinear",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`verLinear_ofMul : verLinear G H (Additive.ofMul a) = Additive.ofMul (Ver G H a) := rfl`; `cor_hOne_eq_precomp_ver` uses `rw [verLinear_ofMul, hOneQModZIsoHom_apply]` instead of a goal-restating `change`",
+   "outcome": "WORKS: the definition left the load-bearing set of every theorem in CFT.Foundations.Transfer that needed it; full `lake build` green; `bash scripts/port-gate.sh` GATE PASS (hidden ours 0, declared ours 0).",
+   "evidence": "cor_hOne_eq_precomp_ver needs before (.lake/seams.json): `[…, CFT.Foundations.verLinear, …]`; after (.lake/seams2.json, .lake/port-seams.json): Mathlib-only; `change` count of the module 12 → 10 together with piLinear."
+  }
+ ],
+ "reason": "Consumers unfolded the definition; an rfl/equation-lemma API lemma stated at the consumers' spelling removes the unfolding (no tag: the task forbids tags in Transfer.lean/HMinusTwo.lean).",
+ "task": "port-debt-foundations-transfer-1",
+ "date": "2026-10-05"
+}

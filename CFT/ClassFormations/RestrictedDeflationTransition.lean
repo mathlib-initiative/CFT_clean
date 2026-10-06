@@ -273,16 +273,19 @@ theorem restrictedDeflationTateNegOne_comp_modifiedHomologyZeroToHomologyZero :
   -- Transform the LHS to the RHS with `reassoc`-flattened rewrites (plain `Category.assoc`
   -- does not fire on these `ModuleCat` composites; `reassoc_of%` flattens at elaboration).
   rw [reassoc_of% hmapQeq]
-  -- `erw` kept here and in the next two calls: `dashboard/tools/sweep_erw.py run` (2026-10-01)
-  -- found no `rw` demotion.
-  erw [← reassoc_of% tateCohomologyIsoOfCompatiblePair_negOne_conj
-      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm
-        (restrictedInfTransCoeffIso h SU hU)]
-  erw [tateCohomologyIsoOfCompatiblePair_negOne_comp_modifiedHomologyZeroToHomologyZero
-      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm
-        (restrictedInfTransCoeffIso h SU hU)]
-  erw [reassoc_of% modifiedHomologyZeroToHomologyZero_comp_restrictedDeflationHomologyLE
-      h SV SU hV hU hcompat]
+  -- The three source lemmas are stated at the `modifiedHomologyZero` object spelling,
+  -- the goal at the `ModuleCat.of` spelling of the `ofHom (mapQ …)` factors: unfold the
+  -- (tagged) wrapper on both sides so plain `rw` matches the composites.
+  have hconj := reassoc_of% tateCohomologyIsoOfCompatiblePair_negOne_conj
+    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm
+      (restrictedInfTransCoeffIso h SU hU)
+  have hpair := tateCohomologyIsoOfCompatiblePair_negOne_comp_modifiedHomologyZeroToHomologyZero
+    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm
+      (restrictedInfTransCoeffIso h SU hU)
+  have hmono := reassoc_of% modifiedHomologyZeroToHomologyZero_comp_restrictedDeflationHomologyLE
+    h SV SU hV hU hcompat
+  dsimp only [modifiedHomologyZero] at hconj hpair hmono ⊢
+  rw [← hconj, hpair, hmono]
 
 end RestrictedDeflTransition
 
@@ -369,7 +372,6 @@ theorem restrictedDeflationTateNegOne_self {U : OpenNormalSubgroup G}
   rw [restrictedDeflationTateNegOne, step, Iso.inv_hom_id]
 
 -- blueprint.tex cf:flexibility (restricted deflation, degrees ≤ -2, homology core)
-set_option backward.isDefEq.respectTransparency false in
 /-- **Homology core of the degree `≤ -2` trivial-layer identity.**  The restricted
 analogue of `deflationHomology_quotOfQuot_self_transport`: over the trivial layer
 `V = U`, `S_V = S_U`, the restricted homology deflation `restrictedDeflationHomologyLE`
@@ -405,8 +407,7 @@ theorem restrictedDeflationHomologyLE_self_transport {U : OpenNormalSubgroup G}
       = 𝟙 (groupHomology (Rep.subrepresentation
         (Rep.quotientToInvariants A U.toSubgroup) SU hU) n) := by
   simp only [MulEquiv.symm_symm]
-  rw [restrictedDeflationHomologyLE, coinflationHomology_eq, groupHomology.functor_map]
-  rw [← groupHomology.map_comp, ← groupHomology.map_comp]
+  rw [restrictedDeflationHomologyLE_as_map, ← groupHomology.map_comp]
   refine (groupHomology.map_congr
       (A := Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU)
       (B := Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU)
@@ -860,13 +861,12 @@ theorem inclusion_naturality_negOne (F : FlexibleFamily A) {V U : OpenNormalSubg
   rw [Iso.hom_inv_id_assoc eRV, Iso.hom_inv_id_assoc eFV, Iso.hom_inv_id_assoc eFVP,
     Iso.hom_inv_id_assoc eRV, Iso.hom_inv_id_assoc eRU]
   rw [Iso.hom_inv_id eFU]
-  -- `erw` kept: `dashboard/tools/sweep_erw.py run` (2026-10-01) found no `rw` demotion.
-  erw [Category.comp_id, Category.comp_id]
+  dsimp only [modifiedHomologyZero]
+  rw [Category.comp_id, Category.comp_id]
   -- Reduced to equality of the composite norm-kernel `Submodule.mapQ`s, checked
   -- elementwise on the norm-kernel representatives.
   -- Normalise `fixedRep`/`modifiedHomologyZero` so the `Submodule.mapQ` composites
   -- become syntactically type-correct, then merge them into single `ofHom`s.
-  dsimp only [modifiedHomologyZero]
   simp only [← ModuleCat.ofHom_comp]
   apply ModuleCat.hom_ext
   simp only [ModuleCat.hom_ofHom]
@@ -1473,7 +1473,7 @@ noncomputable def subrepUDf (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ :
     subrepUD h D.SU₁ D.hU₁ ⟶ subrepUD h D.SU₂ D.hU₂ :=
   Rep.liftHomOfSurj
     (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.toMonoidHom
-    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.surjective
+    (by rw [MulEquiv.coe_toMonoidHom]; exact MulEquiv.surjective _)
     ((restrictedInfTransCoeffIso h D.SU₁ D.hU₁).hom ≫ D.fU
       ≫ (restrictedInfTransCoeffIso h D.SU₂ D.hU₂).inv)
 
@@ -1485,13 +1485,12 @@ noncomputable def subrepUDg (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ :
     subrepUD h D.SU₂ D.hU₂ ⟶ subrepUD h D.SU₃ D.hU₃ :=
   Rep.liftHomOfSurj
     (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.toMonoidHom
-    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.surjective
+    (by rw [MulEquiv.coe_toMonoidHom]; exact MulEquiv.surjective _)
     ((restrictedInfTransCoeffIso h D.SU₂ D.hU₂).hom ≫ D.gU
       ≫ (restrictedInfTransCoeffIso h D.SU₃ D.hU₃).inv)
 
 attribute [implicit_reducible] subrepUDg
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- `res e` of `subrepUDf` is `φ₁ ≫ D.fU ≫ φ₂⁻¹`. -/
 lemma subrepUDf_resFunctor_map (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
     (Rep.resFunctor
@@ -1502,10 +1501,8 @@ lemma subrepUDf_resFunctor_map (D : CompatibleRestrictedSES' (A₁ := A₁) (A�
         ≫ (restrictedInfTransCoeffIso h D.SU₂ D.hU₂).inv := by
   apply Rep.hom_ext
   apply Representation.IntertwiningMap.ext
-  rw [Rep.resMap_hom_toLinearMap]
-  simp only [subrepUDf, Rep.liftHomOfSurj_toLinearMap]
+  rw [Rep.resMap_hom_toLinearMap, subrepUDf, Rep.liftHomOfSurj_toLinearMap]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- `res e` of `subrepUDg` is `φ₂ ≫ D.gU ≫ φ₃⁻¹`. -/
 lemma subrepUDg_resFunctor_map (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
     (Rep.resFunctor
@@ -1516,8 +1513,7 @@ lemma subrepUDg_resFunctor_map (D : CompatibleRestrictedSES' (A₁ := A₁) (A�
         ≫ (restrictedInfTransCoeffIso h D.SU₃ D.hU₃).inv := by
   apply Rep.hom_ext
   apply Representation.IntertwiningMap.ext
-  rw [Rep.resMap_hom_toLinearMap]
-  simp only [subrepUDg, Rep.liftHomOfSurj_toLinearMap]
+  rw [Rep.resMap_hom_toLinearMap, subrepUDg, Rep.liftHomOfSurj_toLinearMap]
 
 /-- Intertwining of `subrepUDf` with `D.fU`. -/
 -- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
@@ -2749,9 +2745,8 @@ theorem restrictedDeflationTransition_naturality_hom_negOne (hi : (-1 : ℤ) ≤
   rw [Iso.hom_inv_id_assoc eV, Iso.hom_inv_id_assoc eV', Iso.hom_inv_id_assoc eV,
     Iso.hom_inv_id_assoc eU]
   rw [Iso.hom_inv_id eU']
-  -- `erw` kept: `dashboard/tools/sweep_erw.py run` (2026-10-01) found no `rw` demotion.
-  erw [Category.comp_id, Category.comp_id]
   dsimp only [modifiedHomologyZero]
+  rw [Category.comp_id, Category.comp_id]
   simp only [← ModuleCat.ofHom_comp]
   apply ModuleCat.hom_ext
   simp only [ModuleCat.hom_ofHom]

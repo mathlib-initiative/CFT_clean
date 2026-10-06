@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.uSideColimConjRepresentation",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`continuousInfResShiftStepRightApexIso_equivariant`: `rw [uSideColimConjRepresentation_mk]` (existing rfl-API) before the terminal `exact happ`, instead of letting `exact` unfold the representation",
+   "outcome": "seam removed: `continuousInfResShiftStepRightApexIso_equivariant` no longer needs it",
+   "evidence": ".lake/seams.json (before) vs .lake/seams3.json (after), `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 CFT.ProfiniteCohomology.ContinuousInfResExact CFT.ProfiniteCohomology.ContinuousInfResRecColimGeneric CFT.ProfiniteCohomology.ContinuousInfResDiagram`; targeted `lake build` green"
+  }
+ ],
+ "reason": "Representation built by `QuotientGroup.lift` of `σ ↦ (colimMap (uSideColimConjNatTrans … σ)).hom`; `uSideColimConjRepresentation_mk` is its API on classes.",
+ "task": "port-profinitecohomology-l40-1",
+ "date": "2026-10-05"
+}

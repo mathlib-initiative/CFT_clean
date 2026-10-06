@@ -1,7 +1,7 @@
 schema_version: '1'
 id: port-slab-14-finalize-1
 title: 'port gate: a removed set_option above an unchanged theorem must not make it inherited; superset-ours over-reports charged by rules 2-3'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: Two gate gaps found by the slab-14 finalize (tasks/sources/slab-14-report.md §3-§4, TechDebt §F42). (1) The inherited test
@@ -54,3 +54,43 @@ description: |
   Lessons go in this task's `notes:` (`Lessons:` block); do not edit TechDebt.md.
 notes: |
   Filed 2026-10-05 by port-slab-14-finalize.
+
+  Done 2026-10-05 (session 1).
+  Gap 1: `inherited_theorem` now also compares `decl_preambles` -- the code lines seamcheck's own `attached_block`
+  attaches above the keyword (`set_option/open/omit/variable/attribute … in`, `@[…]`, lone modifiers), whitespace-
+  normalised; docstrings and `--`/block comments are walked over but NOT compared (documented choice: prose cannot
+  change what seamcheck measures, and seamcheck reads no marker from it). Self-tests: 10 new cases in
+  scripts/test_port_gate_inherited.py (marker removed / maxHeartbeats removed / value edited / marker added / `open … in`
+  added / attribute added -> not inherited; docstring-, comment-, blank-line-only edits -> inherited); 5 of them fail on
+  the old code. Textual sweep of the slab-14 window (`.lake/f1/flip.py 0809f3009`): 33 of 2234 declarations in the 134
+  changed files flip inherited -> judged (the 27 lost-marker theorems of slab-14-report §4 + heartbeat-value edits +
+  2 added `variable … in`). seamcheck (gate settings, superset-ours) on six debt-touched modules holding 20 of them
+  (Foundations.{TotalComplexQuasiIso,TotalComplexAssembly,InflationRestriction},
+  ProfiniteCohomology.{HomologyBarResolutionBridge,TransportTailNormalForm,CorLayerCoeffTransportRep}), then
+  `PORT_GATE_BASE=0809f3009 port_gate_check.py seams`: 332 theorems, hidden ours 0, rules 2-4 OK -- the 10 flipped FAIL
+  rows all have `needs_ours []`, no spurious charge.
+  Side fix found by the sweep: seamcheck's `attached_block` walked past an `@[simp] lemma … := rfl` one-liner (ATTR_LINE_RE
+  matched it), so a previous one-liner's `set_option … in` would count as the NEXT declaration's marker
+  (TotalComplexQuasiIso.innerTruncFunctor read `@[simp] lemma embLE_f` as its preamble). It now stops at a line that is
+  itself a declaration header; marker_core is identical over all 13523 declarations of the tree before/after
+  (`.lake/f1/markers_dump.py`); test case added to dashboard/tools/test_seamcheck_markers.py (fails on the old code).
+  Gap 2: option (b). seamcheck rows carry `needs_ours_superset` (a `superset` row still naming `ours` = block-all-ours
+  failed); `port_gate_check.py seams` collects the rows it would CHARGE (hidden, unannotated, missing verdict) from such
+  rows, re-measures them per module in `min` mode with `scripts/seamprobe.py` `probe()` (new function; CLI unchanged,
+  script now `.lake/<tag>-<module>.lean`), in parallel (PORT_GATE_JOBS), and re-judges on the minimised `needs_ours`;
+  a timed-out/undecided probe keeps the unminimised charge with the reason in the message. PORT_GATE_SUPERSET_REMEASURE=0
+  = old behaviour; PORT_GATE_SUPERSET_PROBE_TIMEOUT (3600). `min` mode untouched (Lean template unchanged). Self-test
+  scripts/test_port_gate_superset.py (8 cases, probe faked), wired into scripts/port-gate.sh. Measured (port-gate.sh
+  comment): superset-ours 569 s vs min 556 s wall on the three modules; re-measure off reproduces the report (hidden 2
+  vs 0809f3009, rule 3 snakeTargetπ₂Iso vs port/cft); on: 3 rows cleared in +140 s, rules 2-4 OK.
+
+  Lessons:
+  - Next time a gate test compares "the declaration's text", reuse seamcheck's `attached_block` rather than a second
+    regex: the gate and the checker then agree on what a marker is, and the shared walk's bugs surface in both.
+  - Next time you change a source-walking helper in seamcheck, diff `source_markers` over the whole tree before and
+    after (13523 declarations, < 1 s): it proves the change moves no `declared` flag.
+  - Watch for: `superset-ours` was not faster than `min` on the three slab-14 modules (569 s vs 556 s side by side,
+    --jobs 6); its gain is module-dependent, so measure it before relying on it for gate wall time.
+  - Next time a check would charge an over-approximation, re-measure exactly the charged rows (here 3 rows, 140 s,
+    import-dominated) instead of tightening the whole run.
+  harvested: port-slab-15-finalize

@@ -1,0 +1,12 @@
+{
+ "slab": 15,
+ "date": "2026-10-05",
+ "modules": 22,
+ "modules_measured": 22,
+ "theorems_checked": 215,
+ "hidden_ours_charged": 0,
+ "declared_ours": 0,
+ "tags_landed": 53,
+ "report": "tasks/sources/slab-15-report.md",
+ "source": "tasks/sources/slab-15-report.md §1, §3, §4 and §8 (port-slab-15-finalize, worktree_000431, base 7a108fcbf): `python3 dashboard/tools/seamcheck.py --repo . --cache none --jobs 8 --timeout 3600 --hb-recheck-units 40000000 --uncaptured-ours-check-units 1000000 --out .lake/slab-15-seams.json <the 22 present slab modules>` (2026-10-05 21:44-22:28 CEST, script_errors 0, timed_out 0, hb_timeout 0), then `PORT_GATE_BASE` = port/cft and 392e92e5c (= git merge-base main HEAD) `python3 scripts/port_gate_check.py seams .lake/slab-15-seams.json` -> both `215 theorems in 22 module(s); hidden ours 0; declared ours 0; mode attempt; hb-recheck OK 5; uncaptured ours-blocked OK 3, HB-TIMEOUT 3`. declared_ours counts captured declared rows naming ours constants; 5 uncaptured declared rows name them, one of which (ContinuousInfResRecColim.errorLayerLeftEpiNatTrans_codomain_square) FAILED the ours-blocked probe and was fixed by this finalize (report §3). The 3 undecided rows: 1 inherited, 2 new in ContinuousInfResExact carried by port-slab-15-followup-1. PR-window extras (30 files, .lake/pr-extra-seams.json, --upstream superset-ours): 1418 theorems, rules 2-4 OK against both bases. tags_landed 53 = verdict files with verdict `tagged` whose task is a slab-15 chunk (17 already counted by slab 14 as window extras). The task's generated list holds 53 modules; 31 were re-levelled (report header)."
+}

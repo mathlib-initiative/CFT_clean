@@ -3,6 +3,7 @@ Copyright (c) 2024 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
+import CFT.Cup.Functorial
 import CFT.Cup.Tate
 import CFT.Cup.TateGroupIso
 import CFT.Cup.TransportApi
@@ -145,7 +146,6 @@ private theorem tateZeroPi_tateCup_zero_zero (A B C : Rep k G) (phi : A ⊗ B �
   exact key
 
 -- blueprint.tex cup:res-cor-inf (iv) -- invariants-level Tate norm identity (base case)
-set_option backward.isDefEq.respectTransparency false in
 /-- Invariants-level Tate norm identity underlying the (0,0) base case of the
 Tate-range projection formula. For `a` in `(Res A)^H` and `b` in `B^G`, the
 coset-sum `N_{G/H} = corInvariants` satisfies `N_{G/H}(a b) = (N_{G/H} a) b`.
@@ -171,16 +171,12 @@ private theorem corInvariants_invariantsBilin (A B C : Rep k G) (phi : A ⊗ B �
         (CFT.ProfiniteCohomology.invariantsResSubgroupMap B H b) : C.V))
       = phi.hom ((a : A.V) ⊗ₜ[k] (b : B.V)) :=
     (invariantsBilin_apply_coe _ _ _ _ a _).trans rfl
-  rw [hcoe C _, hvalL]
-  change (∑ q : Quotient (QuotientGroup.rightRel H),
-        C.ρ (q.out)⁻¹ (phi.hom ((a : A.V) ⊗ₜ[k] (b : B.V))))
-      = phi.hom ((CFT.Foundations.corInvariants A H a : A.V) ⊗ₜ[k] (b : B.V))
+  rw [hcoe C _, hvalL, invariantsBilin_apply_coe A B C phi]
   rw [hcoe A a, TensorProduct.sum_tmul, map_sum]
   have hrho : ∀ g : G, (A ⊗ B).ρ g ((a : A.V) ⊗ₜ[k] (b : B.V))
       = A.ρ g (a : A.V) ⊗ₜ[k] B.ρ g (b : B.V) := by
     intro g
-    rw [Rep.tensor_ρ]
-    rfl
+    rw [Rep.tensor_ρ, Representation.tprod_apply, TensorProduct.map_tmul]
   refine Finset.sum_congr rfl (fun q _ => ?_)
   rw [← Rep.hom_comm_apply phi (q.out)⁻¹, hrho (q.out)⁻¹,
     show B.ρ (q.out)⁻¹ (b : B.V) = (b : B.V) from b.2 _]
@@ -684,7 +680,6 @@ private lemma shiftUpPairingLeft_res_ladder_g (A B C : Rep k G) (φ : A ⊗ B �
     Rep.hom_comp_toLinearMap, LinearMap.comp_apply, Rep.hom_whiskerRight] at key ⊢
   exact key
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem tateCup_cor_proj_step_left_mpr (p q : ℤ) :
     TateCorProjAt (k := k) (G := G) p q → TateCorProjAt (k := k) (G := G) (p + 1) q := by
   -- Length (rule 7): necessary. One dimension-shift step instantiates
@@ -1166,7 +1161,25 @@ theorem tateH0ToTateZero_comp_tateRes_zero (X : Rep k G) (H : Subgroup G)
   rw [hA, ← Category.assoc, ← h1, Category.assoc, h2, ← Category.assoc, hrec]
 
 omit [Finite G] in
-set_option backward.isDefEq.respectTransparency.types false in
+/-- **Restriction of the invariants pairing, on pure tensors.**  `resInv` carries the
+whole-group pairing value `invariantsBilin A B C φ a b` to the value of any pairing `ψ`
+of the restricted modules that agrees with `φ` on pure tensors.  The junction through
+which `invariantsCup_resH0` meets the restricted pairing `(Rep.resFunctor H.subtype).map φ`
+(Mathlib's strict-monoidal `Rep.res` of a tensor) without unfolding `resInv` or
+`invariantsBilin`: both are read through their value lemmas. -/
+-- blueprint.tex cup:res-cor-inf (iii) (Tate range): invariants-level junction
+private theorem resInv_invariantsBilin_of_agree (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
+    (H : Subgroup G) (ψ : Rep.res H.subtype A ⊗ Rep.res H.subtype B ⟶ Rep.res H.subtype C)
+    (hψ : ∀ (x : A) (y : B), ψ.hom (x ⊗ₜ[k] y) = φ.hom (x ⊗ₜ[k] y))
+    (a : A.ρ.invariants) (b : B.ρ.invariants) :
+    CFT.Foundations.resInv C H (invariantsBilin A B C φ a b)
+      = invariantsBilin _ _ _ ψ (CFT.Foundations.resInv A H a)
+          (CFT.Foundations.resInv B H b) := by
+  apply Subtype.ext
+  rw [CFT.Foundations.resInv_apply_coe, invariantsBilin_apply_coe, invariantsBilin_apply_coe,
+    CFT.Foundations.resInv_apply_coe, CFT.Foundations.resInv_apply_coe, hψ]
+
+omit [Finite G] in
 /-- **Restriction is natural for the invariants pairing** (blueprint
 `cup:res-cor-inf`(iii), Tate range, invariants level). The degree-`0` invariants
 cup `invariantsCup` commutes with the restriction of invariants `resH0`:
@@ -1192,9 +1205,14 @@ theorem invariantsCup_resH0 (A B C : Rep k G) (φ : A ⊗ B ⟶ C) (H : Subgroup
             ((Rep.resFunctor H.subtype).map φ))) := by
     apply ModuleCat.hom_ext
     refine TensorProduct.ext' fun a b => ?_
-    apply Subtype.ext
-    rfl
-  rw [invariantsCup, resH0, resH0, resH0, invariantsCup]
+    rw [ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply,
+      ModuleCat.hom_tensorHom, TensorProduct.map_tmul, ModuleCat.hom_ofHom, ModuleCat.hom_ofHom,
+      ModuleCat.hom_ofHom, ModuleCat.hom_ofHom, ModuleCat.hom_ofHom, TensorProduct.lift.tmul,
+      TensorProduct.lift.tmul]
+    exact resInv_invariantsBilin_of_agree A B C φ H _ (fun _ _ => rfl) a b
+  rw [invariantsCup.eq_1 A B C φ, resH0, resH0, resH0,
+    invariantsCup.eq_1 (Rep.res H.subtype A) (Rep.res H.subtype B) (Rep.res H.subtype C)
+      ((Rep.resFunctor H.subtype).map φ)]
   simp only [Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom_assoc,
     Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
   rw [reassoc_of% key, MonoidalCategory.tensorHom_comp_tensorHom_assoc]
@@ -1812,7 +1830,6 @@ private lemma h0Conj_H0Iso_hom_coe (X : Rep k G) (H : Subgroup G) [Finite ↥H]
   rfl
 
 omit [Finite G] in
-set_option backward.isDefEq.respectTransparency.types false in
 -- blueprint.tex foundations:conj (Prop. 1.18): invariants-level multiplicativity of `h0Conj`
 /-- **Invariants-level multiplicativity of the degree-`0` conjugation.**  The
 invariants pairing `invariantsCup` induced by a restricted pairing `φ'` is
@@ -1837,7 +1854,11 @@ private lemma invariantsCup_comp_h0Conj (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
           invariantsCup (Rep.res H.subtype A) (Rep.res H.subtype B) (Rep.res H.subtype C)
             ((Rep.resFunctor H.subtype).map φ)) (x ⊗ₜ[k] y)
   rw [ModuleCat.comp_apply, ModuleCat.comp_apply,
-    ModuleCat.MonoidalCategory.tensorHom_tmul, invariantsCup_apply, invariantsCup_apply]
+    ModuleCat.MonoidalCategory.tensorHom_tmul,
+    invariantsCup_apply (Rep.res H.subtype A) (Rep.res H.subtype B) (Rep.res H.subtype C)
+      ((Rep.resFunctor H.subtype).map φ),
+    invariantsCup_apply (Rep.res H.subtype A) (Rep.res H.subtype B) (Rep.res H.subtype C)
+      ((Rep.resFunctor H.subtype).map φ)]
   -- Compare the two `H⁰(H, Res C)` elements by their invariants representatives.
   have inj : Function.Injective
       ⇑(groupCohomology.H0Iso (Rep.res H.subtype C)).hom :=
@@ -1846,7 +1867,11 @@ private lemma invariantsCup_comp_h0Conj (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
   apply Subtype.ext
   -- LHS: `h0Conj C` acts by `C.ρ σ`; RHS: cancel `.inv`, `h0Conj A/B` act by `ρ σ`.
   rw [h0Conj_H0Iso_hom_coe C H σ, CategoryTheory.Iso.inv_hom_id_apply,
-    CategoryTheory.Iso.inv_hom_id_apply, invariantsBilin_coe, invariantsBilin_coe,
+    CategoryTheory.Iso.inv_hom_id_apply,
+    invariantsBilin_coe (Rep.res H.subtype A) (Rep.res H.subtype B) (Rep.res H.subtype C)
+      ((Rep.resFunctor H.subtype).map φ),
+    invariantsBilin_coe (Rep.res H.subtype A) (Rep.res H.subtype B) (Rep.res H.subtype C)
+      ((Rep.resFunctor H.subtype).map φ),
     h0Conj_H0Iso_hom_coe A H σ, h0Conj_H0Iso_hom_coe B H σ]
   -- Diagonal multiplicativity of `ρ σ` through the `G`-equivariant pairing `φ`.
   have hequiv : ∀ (u : A.V) (v : B.V),
@@ -1860,7 +1885,6 @@ private lemma invariantsCup_comp_h0Conj (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
   exact hequiv _ _
 
 -- blueprint.tex cup:res-cor-inf (i) (Tate range) — base case (0,0)
-set_option backward.isDefEq.respectTransparency false in
 /-- **Base case `(0,0)`** of the Tate-range conjugation ring-map identity
 (`ConjAgreesAt … 0 0`). Both cups are the invariants pairing `invariantsCup`
 (`IsTateCup.degree_zero` for `tateCup`), and `tateConj` at degree `0` is induced

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.cofinalNonposResCoeffIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "use the existing rfl API lemma `cofinalNonposResCoeffIso_hom_apply_coe` (NakayamaTateNonposResidualNTRecon.lean) instead of closing by `rfl`: in `cofinalNonposResCoeffIso_eq_residualCoeffReconIso` `ext x; exact (cofinalNonposResCoeffIso_hom_apply_coe …).trans (residualCoeffReconIso_hom_coe …).symm`; in `cofinalNonposResOrdinarySquare` the coefficient bullet goes `simp only [Rep.hom_comp_toLinearMap, Rep.resMap_hom_toLinearMap, fixedIncl_hom_toLinearMap]; refine DFunLike.ext _ _ fun x => ?_; refine Subtype.ext ?_` and closes by chaining `infTransCoeffIso_hom_hom_apply_coe` / `cofinalNonposResCoeffIso_hom_apply_coe`",
+   "outcome": "seam removed (no CFT.* constant in `needs` of either theorem)",
+   "evidence": "same seamcheck run as cofinalNonposReducedQuot.json (2026-10-08)"
+  }
+ ],
+ "reason": "Structure-built `Rep.mkIso (Representation.Equiv.mk …)` with hand-written fixed-point proofs: not a wrapper, not tagged. Its `.hom` is the identity on underlying vectors, exposed by `cofinalNonposResCoeffIso_hom_apply_coe`; consumers rewrite with that.",
+ "task": "port-classformations-l56-2",
+ "date": "2026-10-08"
+}

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l58-1
 title: "Port 5 ClassFormations module(s), import level 58, slab 18: CofinalLayerHomTNPos, DeflationCupProjectionGenuine, HomLayerReductionEquivNat, LayerHomTNPosPerUHomCoeff, LayerHomTNPosPerUHomTransition"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l01-2, port-classformations-l46-3, port-classformations-l47-3, port-classformations-l48-2, port-classformations-l49-2, port-classformations-l49-3, port-classformations-l50-2, port-classformations-l51-2, port-classformations-l57-1]
 summary: "Port 5 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,33 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10-07 (worker, worktree_000543): all five modules ported, full build green, `bash scripts/port-gate.sh` GATE PASS.
+  - Retired names repointed (map rows, no new rows): `fixedRep X U` / `CFT.ProfiniteCohomology.fixedRep` ->
+    `Rep.quotientToInvariants X U` (also removed from `open CFT.ProfiniteCohomology (…)` in HomLayerReductionEquivNat);
+    `Foundations.tateCohomology`/`CFT.Foundations.tateCohomology`/`Foundations.tateCohomologyFunctor` -> Mathlib root;
+    `CFT.Foundations.infTransEquiv` -> `QuotientGroup.quotientQuotientEquivQuotient` (CofinalLayerHomTNPos).
+  - No `CFT.*` definition in any seam's load-bearing set: nothing tagged, no verdict files.
+  - Markers removed as not load-bearing: `respectTransparency false` on `homLayerHatComparison_naturality_inf` and on
+    the def `reducedHomCoeffMorphism`, `.types` on `homSidePosLayerReductionIso_hom_eq`. Kept: `.types` on
+    `cofinalHomSidePosLayerASideEquiv_naturality_aSide` (without it the `rw [… , MulEquiv.apply_symm_apply]` fails;
+    needs only `FiniteGrp.of`, annotated `cause: upstream`). Hidden upstream seams annotated `<Module>::upstream::<decl>`:
+    `cofinalHomSidePosLayerReducedATransition_apply_aSide`, `tateInflation_hom_eq_tateInf_hom`,
+    `homSidePosLayerReductionEquiv_naturality`.
+  - Two `set_option linter.unusedVariables false in` (port-source) replaced by `have _ := fm` in the def bodies
+    (`cofinalHomSidePosLayerReducedHomTransition`, `homSidePosLayerReducedHomTransition`), same for the unused `hA` of
+    `cofinalHomSidePosLayerPontryaginEquiv` (TechDebt.md §21: binder names are text; listed for Edison).
+  - DeflationCupProjectionGenuine: file-level `attribute [local instance] Fintype.ofFinite` -> private named local
+    instance `instFintypeOfFiniteDeflationCupProjectionGenuine` (plain deletion fails: `Fintype Γ` for `tateCohomology`).
+  - CofinalLayerHomTNPos: the 28-line inline Noetherian/torsion-free/free argument in
+    `cofinalHomSidePosLayerRelativeNTEquiv` replaced by the landed `finite_quotientToInvariants` /
+    `free_quotientToInvariants` (FiniteLayerHomTN); the proof is now under 40 lines. No erw in these files.
+  Lessons:
+  - Next time, before keeping a long inline instance argument in a ported def (Noetherian -> f.g. -> torsion-free -> free
+    for `A^U`), grep `CFT/` for a landed lemma: `free_quotientToInvariants` / `finite_quotientToInvariants`
+    (FiniteLayerHomTN) and `finite_free_quotientToInvariants` (HomLayerProfiniteFinite) already cover it.
+  - Next time, test every port-source `respectTransparency` marker by deleting it (3 of 4 here were dead after the
+    `fixedRep` retirement), including markers on `def`s, which seamcheck never measures.
+  - Watch for `rw [h, …]` followed by a closing `rfl` in port-source proofs: here the `rw` already closed the goal
+    (its `rfl` attempt succeeds) and the trailing `rfl` errored "No goals to be solved"; delete it, nothing else.
+

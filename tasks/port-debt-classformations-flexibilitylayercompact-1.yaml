@@ -1,0 +1,98 @@
+schema_version: '1'
+id: port-debt-classformations-flexibilitylayercompact-1
+title: 'Debt reduction: FlexibilityLayerCompact — 6 set_option, 0 erw: carrier-bridge API/@[simp] lemmas at the ShortComplex/Finsupp
+  spelling (all 6 already upstream-annotated)'
+status: open
+priority: default
+depends_on: []
+summary: CFT.ClassFormations.FlexibilityLayerCompact carries 6 scoped core set_options (all `backward.isDefEq.respectTransparency.types
+  false`), 0 `erw`, and 10 `change`. All 6 sit on the transition-lift / presentation-bridge / continuity proofs and ALREADY
+  have `upstream` annotations re-tested in port-classformations-l11-1 after the five transition-lift wrappers were tagged
+  `@[implicit_reducible]` (verdicts on disk; hidden ours already 0) — so the module already passes F40's "every remaining
+  site annotated" exit branch. The genuine-reduction lever NOT yet tried is §8/§10's restated-API-lemma / @[simp]-junction-lemma
+  that bridges the `tateComplex`/`CochainComplex.ConnectData` carrier spelling to the `ShortComplex`/`Finsupp` one so plain
+  rw/simp closes without relaxing `.types`; where that fails the honest outcome is re-verify + refresh the upstream annotation,
+  never hide. Expected yield is low (genuine Mathlib-carrier seams); three groups ordered A>B>C.
+description: |
+  # Debt reduction — `CFT/ClassFormations/FlexibilityLayerCompact.lean`
+
+  **Module:** `CFT.ClassFormations.FlexibilityLayerCompact` (2031 lines, landed on `port/cft`).
+  **Task id:** `port-debt-classformations-flexibilitylayercompact-1`.
+
+  ## Counts before (verify with `git show port/cft:… | grep -c`)
+  - Scoped **core** `set_option … in` (NOT `linter.*`): **6** — all `backward.isDefEq.respectTransparency.types false` (lines 594, 979, 1468, 1667, 1775, 1896; the `set_option` mention at L393 is a docstring, not a directive).
+  - `erw`: **0**.
+  - `change` tactics (soft debt, must not rise): **10**.
+  - `maxHeartbeats`/`maxRecDepth`: 0.
+
+  ## Edison's principle (F40, one sentence)
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and **reduction is removing the line with an honest proof at standard transparency — never hiding the debt** (TechDebt §F40, 2026-10-03).
+
+  ## The no-hiding test (a site is reduced ONLY if all five hold)
+  - The `set_option … in` line is **gone** and the proof is honest at standard transparency (fix at the def with `@[implicit_reducible]` + verdict, an API lemma at the goal's spelling used by plain `rw`/`simp`, a `@[simp]` junction lemma, or §13 restructuring).
+  - No `change`/`show`-only bridge replaces the flag — the module's **`change` count stays ≤ 10**.
+  - No marker moved onto a definition, no `simp`/`unfold` of our own `def` that seamcheck then flags as a **hidden `ours`** seam, no file-level option, no `sorry`.
+  - No statement/hypothesis change: `port_gate_check.py sigdiff port/cft` on the module prints **`rule 5 OK`**.
+  - Any site that **stays** ends with a ledger-holdable cause: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions have verdicts.
+
+  ## IMPORTANT — read before you start: this module is already at the F40 "annotated" exit state
+  All 6 set_option sites **already carry `upstream` annotations** in `dashboard/annotations.json` (keyed `CFT.ClassFormations.FlexibilityLayerCompact::backward.isDefEq.respectTransparency.types=false::<decl>`), written by **`port-classformations-l11-1` (2026-10-01)**. That task:
+  - tagged the **five** transition-lift wrappers `@[implicit_reducible]` — `flexTransitionLiftComp`, `flexTransitionLiftPsi`, `flexTransitionLiftAux`, `tateNegReindexXIso`, `flexLayerHomologyEquiv` — each with a `tagged` verdict on disk under `dashboard/definitions/` (files named `CFT.ClassFormations.<decl>.json`, NOT module-qualified); **`flexTransitionLift` itself is NOT `@[implicit_reducible]`** (its body is a `cast` along a degree equation, so tagging would not help) and instead carries an **`api-lemma`** verdict (`CFT.ClassFormations.flexTransitionLift.json`) routed through `flexTransitionLift_eq` — taking **hidden `needs_ours` 4 → 0**;
+  - then **re-tested removal** of all 6 markers and found removal still fails (`Did not find an occurrence of the pattern` / `simp made no progress`) because the pattern is spelled at the `tateComplex`/`CochainComplex.ConnectData` carrier and the goal at the `ShortComplex`/`Finsupp` one;
+  - recorded each as `cause: upstream` with a `needs` list of Mathlib constants and a note that the minimised load-bearing set holds **no CFT constant**.
+
+  So the F40 **"OR every remaining site annotated with a cause the ledger can hold"** branch is **already satisfied**, and the **wrapper-tagging lever is exhausted**. Do **not** repeat `@[implicit_reducible]` tagging — it was tried and the verdicts stand (and `flexTransitionLift`'s `api-lemma` route likewise stands — do not re-tag it).
+
+  **Your genuine-reduction lever** (what the prior task did *not* try) is TechDebt §8/§10's **restated API lemma / `@[simp]` junction lemma at the goal's spelling** that bridges the carrier clash so plain `rw`/`simp` closes **without** relaxing `.types`. Attempt it per site within the §3 budget. Expected yield is **low** — these are genuine Mathlib-carrier (`tateComplex`/`ConnectData` ↔ `ShortComplex`/`Finsupp`) seams — so for every site that resists, the honest outcome is **re-verify + refresh the existing upstream annotation** (update its `needs` list and `task` to this task id after re-running seamcheck), *not* a hide.
+
+  ## Inventory (all 6 are `respectTransparency.types`; all already `upstream`-annotated)
+
+  | # | line | declaration | why the marker is load-bearing (spelling clash) | honest approach to try | hiding risk |
+  |---|------|-------------|--------------------------------------------------|------------------------|-------------|
+  | 1 | 594 | `flexLayer_continuous_transition_of_lift` | quotient-universal-property `isQuotientMap_mkQ.continuous_iff.mpr (key.congr …)` + `simp [Submodule.mkQ_apply]`, and two `Equiv.toHomeomorphOfIsInducing … ⟨rfl⟩` transports; `ShortComplex.moduleCatLeftHomologyData`/`tateComplex` vs `flexLayerQuot`/`Submodule.mkQ`. Sole non-convention Mathlib const: `Equiv.toHomeomorphOfIsInducing`. | Restate the two inducing-by-rfl transports as one abstract-topology API lemma taking the `⟨rfl⟩` isInducing facts as hypotheses (§13 slab-9 engine, `port-classformations-l19-1`); and/or a `@[simp]` lemma `moduleCatLeftHomologyData.π.hom` ↔ `Submodule.Quotient.mk` so `key.congr` matches `mkQ ∘ ψ_Z` under plain simp. | `change`/`show` into ShortComplex spelling (change ≤ 10); marker onto `flexLayerHomologyEquiv`/`flexLayerBoundaries`. |
+  | 2 | 979 | `flexTransitionLift_desc` (i ≤ -2) | after the intentional `change` (L1023) into `Rep.subrepresentation` spelling, peels four induced-homology `mkQ` identities + four membership facts across `tateComplex` carrier vs `sc`/`ker` spelling. Non-convention: `Iso.toLinearEquiv`, `tateCohomologyFunctor`. | `@[simp]` junction lemmas for the four `mkQ` identities at the exact `.sc (Int.negSucc n)`/kernel spelling the goal carries post-`change`. Shares with #6 (Group A). Keep the existing `change`. | more `change`/`show`; `simp`/`unfold` of `restrictedDeflationTateNegLayer`/`tateComplex` (hidden ours). |
+  | 3 | 1468 | `flexTermTopology_continuous_restrictedInfTransTateTerm` | `hDomEq`/`hCodEq` are `rfl` (topology = `induced addEquivFunOnFinite Pi`); coordinate `change (eC (L x)) t = …` (L1558) reads `ConnectData.X`/`tateComplex` at its `Fin n →₀`/Pi spelling. Non-convention: `Finsupp.addEquivFunOnFinite` (also `ConnectData.X`/`.cochainComplex`). | Restate `restrictedInfTransTateTerm_negSucc_single` and the `addEquivFunOnFinite` coe (`eC f s = f s`) as `_apply`/`_coe` API lemmas at the Pi/Finsupp spelling used by plain rw. Lowest yield (pure Mathlib Finsupp/ConnectData design). | `simp`/`unfold` of `tateComplex`/`subrepUD`/`tateNegTermTopology` (hidden ours); no `change`-only restatement beyond the one already present (L1558). |
+  | 4 | 1667 | `flexPresentationBridgeAux` | chases a class through `modifiedHomologyZeroIsoNormShortComplexH`, bridge γ = `tateComplexScNegOneIso.inv ≫ isoSc'.inv`, reads off via `ShortComplex.moduleCatHomologyIso_hom_homologyMap_π` (local alias `flexModuleCatHomologyIso_hom_homologyMap_mkQ'`, L1654); `normShortComplex`/`isoMk` vs `(tateComplex M).sc (-1)`. Non-convention: `tateCohomologyFunctor`, `Submodule.quotEquivOfEq`, `Quot.congr`. | Restate a `_hom_τ₂`/isoMk-component lemma (γ.τ₂ = id on the shared middle term) so `homologyMap γ` peels under plain rw. Shares with #5 (Group B). | `change`/`show`-only bridge across the two homology models; marker onto `tateComplexScNegOneIso`. |
+  | 5 | 1775 | `flexTransitionLift_negOne_chainsIso₀` | `change`-pinned (L1810/1823), evaluates on `chainsIso₀` via `restrictedInfTransTateTerm_negSucc_single`/`chainsIso₀_hom_hom_single` across `ConnectData.restrictionLEIso` carrier. Review round already extracted `chainsIso₀_inv_hom_apply`/`chainsIso₀_hom_hom_single` (moved chainsIso₀ out). Residual non-convention: `CochainComplex.ConnectData.restrictionLEIso`. | `@[simp]` restitution of the `restrictionLEIso`/`_negSucc_single` identity at the `Fin 0 →₀` spelling for Helper B. Shares with #4 (Group B). | `change`/`show` (≤ 10); marker onto `flexTransitionLiftPsi`/`flexTransitionLiftComp` (already tagged). |
+  | 6 | 1896 | `flexTransitionLift_desc_neg_one` (i = -1) | norm-boundary descent via `flexPresentationBridgeNegOne` at V/U; `change` (L1940/1971) + explicit type-ascription on `hconj` keep the `≫` composite in `F.residualRep` spelling; `Submodule.mapQ`/`mkQ`/`liftQ` + `isoMk` peels across `tateComplex.sc`/ConnectData carrier. **No CFT constant in the minimised set**; the residual Mathlib `needs` are structural (`CochainComplex.ConnectData.X`/`.cochainComplex`, `ShortComplex.isoMk`, `Submodule.mapQ`/`mkQ`/`liftQ`) — the cleanest upstream case of the six (not literally "all convention"). | `@[simp]` junction lemma for the `modifiedHomologyZeroIsoTateNegOne`/`Submodule.mapQ` conjugation at the `F.residualRep` spelling so `hconj` closes without the ascription-forced relaxation. Shares with #2 (Group A). | keep the legitimate ascription pin; no `change`/`show`-only bridge; no unfold of `restrictedDeflationTateNegOne`/`modifiedHomologyZero` (hidden ours). |
+
+  Companion `upstream` rows already in `annotations.json` for this module (not set_option sites — hidden-seam API lemmas, leave them unless your work changes their load-bearing set): `chainsIso₀_inv_hom_apply`, `chainsTermTopology_continuous_chainsMap_f`, `flexTransitionLiftPsi_norm_ker`.
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group A (highest yield) — four-factor descent `mkQ` identities — sites 979, 1896.** Same carrier clash (`tateComplex.sc`/`moduleCatHomologyIso` vs `ShortComplex`/kernel). Add `@[simp]` junction lemmas for the induced-homology `mkQ` identities at the exact `.sc (Int.negSucc n)`/`F.residualRep` spelling the goals carry after their existing `change`s; one shared lemma set may discharge both markers.
+
+  **Group B (medium) — negOne presentation bridge — sites 1667, 1775.** Both run through `tateComplexScNegOneIso`/`chainsIso₀`/`modifiedHomologyZeroIsoTateNegOne` via the ConnectData carrier. Add the γ.τ₂-is-identity component lemma and the `restrictionLEIso` single-identity at the `Fin 0 →₀` spelling. The chainsIso₀ half is already extracted; only `ConnectData.restrictionLEIso` residue remains (likely roadmap-only).
+
+  **Group C (lowest) — topology/continuity plumbing — sites 594, 1468.** Induced-by-rfl transports (594) and Finsupp/Pi `addEquivFunOnFinite` carrier (1468). Restate the homeomorphism transports as one abstract-topology lemma (§13 engine) and the `_negSucc_single`/coe steps as `_apply`/`_coe` lemmas. Sole non-convention constants (`Equiv.toHomeomorphOfIsInducing`, `Finsupp.addEquivFunOnFinite`) are Mathlib design — expect to refresh, not remove; still attempt the API-lemma lever within budget before conceding.
+
+  ## Procedure
+  1. **Read first:** TechDebt Part I **§8** (defeq & transparency — `show` beats `rw`; read `pp.explicit`; instance/object spelling traps), **§10** (`erw` removal recipe & preference order: restate source lemma → `show` → `@[simp]` seam lemma → `@[implicit_reducible]` → only then a flag; the `change`-only-bridge / flag-swap-is-not-a-reduction rule), **§13** (proof golf / the homeomorphism-transport and shared-skeleton engines), **§14**, and **§F40/§F42/§F43** in Part III. Read the six annotations and the five wrapper `tagged` verdicts + the `flexTransitionLift` `api-lemma` verdict so you don't redo tagging.
+  2. **Baseline:** `lake build CFT.ClassFormations.FlexibilityLayerCompact`; `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.FlexibilityLayerCompact` and read `hidden`/`declared`. Because this module has ours-bearing rows, also run the gate the way the orchestrator does when you reach the exit check — `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (§F42). Per **§F43**, record the module's **own** undeclared rows with non-empty `needs_ours` from the seamcheck JSON (not the gate's change-relative `hidden ours` line), and decide uncaptured ones by their `blockours` column.
+  3. **Work group by group**, A → B → C, one definition at a time under PORT_STANDARD §3's **≤ 25 tool calls per definition** budget. After each group: `lake build <module>` + the seamcheck command above; read `hidden`/`declared`.
+  4. **Verdicts:** one `dashboard/definitions/CFT.ClassFormations.<Definition>.json` verdict file per **newly tagged def or new API-lemma def** (verdict `tagged`/`api-lemma`, with `tried`/`outcome`/`evidence`/`reason`), `task: port-debt-classformations-flexibilitylayercompact-1`. (No new verdict is needed for a site you merely re-annotate as `upstream`.)
+  5. **`sweep_erw.py`:** there are **0 `erw`** in this module, so `sweep_erw.py run` is **not applicable** — it is permitted only AFTER tags/API lemmas to demote `erw` they freed, and there are none to demote here.
+  6. For any site a marker cannot honestly leave: **do not hide.** Re-run seamcheck, confirm the clash is upstream, and **refresh** its `annotations.json` entry (`needs` list + `task` → this task id), keeping the `cause: upstream` verdict (or `construction` with verdicts if a new CFT def becomes load-bearing).
+
+  ## Exit criteria
+  - Module **green** (`lake build`), **GATE PASS** (including the `--cache none` orchestrator run), full build if touched shared `ForMathlib` lemmas.
+  - **Hidden `ours` = 0** before and after (it already is); list the module's undeclared `needs_ours` rows both times (§F43).
+  - `set_option` and `erw` counts **strictly lower** OR **every remaining site annotated** with a ledger-holdable cause (all 6 already are — so refreshing a resisting site's annotation is a valid close, but attempt genuine removal first).
+  - **`change` count not higher than 10.**
+  - `port_gate_check.py sigdiff port/cft <module file>` prints **`rule 5 OK`**.
+  - Notes record **before/after** set_option / erw / change counts and a **per-site outcome table** (removed-with-fix | annotation-refreshed-upstream), plus the seamcheck JSON undeclared-row list before/after.
+  - A **`Lessons:`** block of 1–5 bullets (e.g. which carrier-bridge lemma shapes matched/failed, whether the `tateComplex`↔`ShortComplex` seam is genuinely Mathlib-roadmap).
+
+  ## If a session runs out
+  Commit the **green** work only (any landed API/`@[simp]` lemma + its verdict + any marker actually removed), leave the task **status open**, and write **notes** with: counts so far, which group/site you were on, the exact seamcheck JSON paths, the lemma shapes tried and their failure messages, and the next site to attempt — so the next session resumes without re-deriving the inventory. Never leave a half-removed marker that breaks the build; if a removal doesn't compile, restore the marker and refresh its annotation instead.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/FlexibilityLayerCompact.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 6, "erw": 0, "change": 10, "respectTransparency": 6, "heartbeats_or_recdepth": 0}.

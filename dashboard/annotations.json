@@ -6406,50 +6406,6 @@
   "task": "port-classformations-l13-2",
   "date": "2026-10-06"
  },
- "CFT.ClassFormations.NegOneFlexibilityLimit::backward.isDefEq.respectTransparency.types=false::flexTateNegOneLimitSubEval": {
-  "cause": "upstream",
-  "needs": [
-   "OrderDual.ofDual",
-   "OrderDual.toDual",
-   "Equiv.refl"
-  ],
-  "note": "Inherited from port-source (BUMP-era `.types` marker): the carrier `∀ U : (OpenNormalSubgroup G)ᵒᵈ, F.layerTateNegOneQuot (OrderDual.ofDual U)` of `flexTateNegOneLimitSub` matches the evaluated family `F.layerTateNegOneQuot U'` only after unfolding Mathlib's `OrderDual.ofDual`/`OrderDual.toDual` (`Equiv.refl`). Removal tested in this task: without the marker the build fails (`failed to synthesize AddCommMonoid ((i : (OpenNormalSubgroup G)ᵒᵈ) → F.layerTateNegOneQuot i)` at `LinearMap.proj U`, and the dependent `rfl`/`change`/`rw [mem_flexTateNegOneLimitSub]` steps of the cone and its `IsLimit`). No CFT definition involved: the marker sits on a data declaration (not seamchecked); same idiom as `DegreeZeroFlexibilityLimit`.",
-  "task": "port-classformations-l13-2",
-  "date": "2026-10-06"
- },
- "CFT.ClassFormations.NegOneFlexibilityLimit::backward.isDefEq.respectTransparency.types=false::flexTateNegOneLimitSubEval_apply": {
-  "cause": "upstream",
-  "needs": [
-   "OrderDual.ofDual",
-   "OrderDual.toDual",
-   "Equiv.refl"
-  ],
-  "note": "Inherited from port-source (BUMP-era `.types` marker): the carrier `∀ U : (OpenNormalSubgroup G)ᵒᵈ, F.layerTateNegOneQuot (OrderDual.ofDual U)` of `flexTateNegOneLimitSub` matches the evaluated family `F.layerTateNegOneQuot U'` only after unfolding Mathlib's `OrderDual.ofDual`/`OrderDual.toDual` (`Equiv.refl`). Removal tested in this task: without the marker the build fails (`failed to synthesize AddCommMonoid ((i : (OpenNormalSubgroup G)ᵒᵈ) → F.layerTateNegOneQuot i)` at `LinearMap.proj U`, and the dependent `rfl`/`change`/`rw [mem_flexTateNegOneLimitSub]` steps of the cone and its `IsLimit`). No CFT definition involved: the marker sits on a data declaration (not seamchecked); same idiom as `DegreeZeroFlexibilityLimit`.",
-  "task": "port-classformations-l13-2",
-  "date": "2026-10-06"
- },
- "CFT.ClassFormations.NegOneFlexibilityLimit::backward.isDefEq.respectTransparency.types=false::negOneQuotLimitCone": {
-  "cause": "upstream",
-  "needs": [
-   "OrderDual.ofDual",
-   "OrderDual.toDual",
-   "Equiv.refl"
-  ],
-  "note": "Inherited from port-source (BUMP-era `.types` marker): the carrier `∀ U : (OpenNormalSubgroup G)ᵒᵈ, F.layerTateNegOneQuot (OrderDual.ofDual U)` of `flexTateNegOneLimitSub` matches the evaluated family `F.layerTateNegOneQuot U'` only after unfolding Mathlib's `OrderDual.ofDual`/`OrderDual.toDual` (`Equiv.refl`). Removal tested in this task: without the marker the build fails (`failed to synthesize AddCommMonoid ((i : (OpenNormalSubgroup G)ᵒᵈ) → F.layerTateNegOneQuot i)` at `LinearMap.proj U`, and the dependent `rfl`/`change`/`rw [mem_flexTateNegOneLimitSub]` steps of the cone and its `IsLimit`). No CFT definition involved: the marker sits on a data declaration (not seamchecked); same idiom as `DegreeZeroFlexibilityLimit`.",
-  "task": "port-classformations-l13-2",
-  "date": "2026-10-06"
- },
- "CFT.ClassFormations.NegOneFlexibilityLimit::backward.isDefEq.respectTransparency.types=false::negOneQuotLimitConeIsLimit": {
-  "cause": "upstream",
-  "needs": [
-   "OrderDual.ofDual",
-   "OrderDual.toDual",
-   "Equiv.refl"
-  ],
-  "note": "Inherited from port-source (BUMP-era `.types` marker): the carrier `∀ U : (OpenNormalSubgroup G)ᵒᵈ, F.layerTateNegOneQuot (OrderDual.ofDual U)` of `flexTateNegOneLimitSub` matches the evaluated family `F.layerTateNegOneQuot U'` only after unfolding Mathlib's `OrderDual.ofDual`/`OrderDual.toDual` (`Equiv.refl`). Removal tested in this task: without the marker the build fails (`failed to synthesize AddCommMonoid ((i : (OpenNormalSubgroup G)ᵒᵈ) → F.layerTateNegOneQuot i)` at `LinearMap.proj U`, and the dependent `rfl`/`change`/`rw [mem_flexTateNegOneLimitSub]` steps of the cone and its `IsLimit`). No CFT definition involved: the marker sits on a data declaration (not seamchecked); same idiom as `DegreeZeroFlexibilityLimit`.",
-  "task": "port-classformations-l13-2",
-  "date": "2026-10-06"
- },
  "CFT.ClassFormations.NegOneUNBridgeRepresentative::backward.isDefEq.respectTransparency.types=false::unLayerHomologyEquiv_symm_tateNegOneClass": {
   "cause": "upstream",
   "needs": [

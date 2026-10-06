@@ -1,0 +1,89 @@
+schema_version: '1'
+id: port-debt-classformations-tatedeltazeroconcrete-1
+title: 'Debt reduction: CFT.ClassFormations.TateDeltaZeroConcrete — 4 set_option, 0 erw: colimit-model tateProfiniteMap API
+  lemmas + honest map_smul'''
+status: open
+priority: default
+depends_on: []
+summary: 'The Rep ℤ G degree-0 δ⁰ module carries 4 load-bearing scoped core flags (2 respectTransparency, 2 respectTransparency.types)
+  and 0 erw; 15 change tactics. Three sites are declared seams with existing annotations; tateδ0 is an unrecorded def-level
+  flag. The main lever (sites 3,4) is to route the layerInfl↔colimit(finiteLayerSystem)↔tateProfiniteMap steps through the
+  already-landed positive-degree API lemmas eqToHom_tateProfinite_of_pos_comp_tateProfiniteMap / colimit_ι_comp_eqToHom_comp_tateProfiniteMap
+  at the literal degree 1 (the pattern that cleared tateProfinite''s own verdict), never cancelling the tateProfinite_of_pos
+  eqToHom pair by unfolding the dite. Site 2 is cleanest: rebuild tateδ0''s map_smul'' honestly so ModuleCat.ofHom needs no
+  .types flag. Site 1''s norm/quotientToInvariantsFunctor carrier clash is likely genuine Mathlib-design and may stay upstream.
+  Realistic yield: 1-3 flags removed; any site that stays keeps a ledger-holdable cause.'
+description: |
+  # Debt reduction — CFT/ClassFormations/TateDeltaZeroConcrete.lean
+
+  **Module:** `CFT.ClassFormations.TateDeltaZeroConcrete` (landed; read via `git -C <repo> show port/cft:<path>`, never the working tree). This is the `Rep ℤ G` specialization of the concrete degree-`0` connecting map `δ⁰`; the general-`k` twin is `TateDeltaZeroConcreteGen` and is **out of scope** (it carries its own near-identical flags — do not touch it). File is 2501 lines; the first ~1157 lines run over `variable {k G} [CommRing k]` (`Rep k G`), and from line ~1178 the degree-`0` boundary section is over `Rep ℤ G`.
+
+  **Counts before:** `set_option` (scoped core, non-`linter.*`) = **4** (2 `respectTransparency`, 2 `respectTransparency.types`); `erw` = **0**; `change` = **15**. `sweep_erw.py` is therefore **not applicable** here (no `erw`).
+
+  **Task id for every verdict/annotation you write:** `port-debt-classformations-tatedeltazeroconcrete-1`.
+
+  **Edison's principle (2026-10-03, TechDebt §F40, one sentence):** porting is the priority; idle slots reduce `set_option`/`erw` on landed modules, and a site counts as reduced only when the flag line is **gone** *and* the proof is honest at standard transparency — reduction is not hiding.
+
+  **The no-hiding test — a removal that does ANY of these is rejected:**
+  - replacing the flag with a `change`/`show`-only bridge — the dashboard counts `change` as soft debt and this module's count (**15**) must not rise;
+  - swapping a flag for an `erw`, or an `erw` for a flag (and there are 0 `erw` to trade with);
+  - moving/keeping a marker on a definition (def-level markers are the §P3 debt — site 2 is already one, so it must be eliminated or explicitly documented, never silently left), or a file-level option;
+  - `simp`/`unfold` of one of our own `def`s such that seamcheck then reports a hidden `ours` seam; or a `sorry`;
+  - any statement/hypothesis change — `python3 scripts/port_gate_check.py sigdiff port/cft` on this module must print `rule 5 OK`.
+  Every site that *stays* ends with a ledger-holdable cause: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions have `dashboard/definitions/` verdicts.
+
+  ## Inventory
+
+  | # | Line | Decl (kind) | Flag | Declared seam / annotation today |
+  |---|------|-------------|------|----------------------------------|
+  | 1 | 732 | `layerInfl_seamLayerClass_norm_eq_zero` (theorem) | `respectTransparency.types false` | yes — `cause=upstream`, needs `Rep.quotientToInvariantsFunctor, Rep.norm, Representation.ofQuotient, LinearMap.ofClass` (task `port-classformations-l47-4`) |
+  | 2 | 1213 | `tateδ0` (noncomputable def) | `respectTransparency.types false` | **no annotation** — unrecorded **def-level** flag (does not move hidden/declared counts, only the raw `set_option` count) |
+  | 3 | 1553 | `layerInfl_naturality` (theorem) | `respectTransparency false` | yes — `cause=construction`, needs `CFT.ProfiniteCohomology.tateProfinite` (api-lemma verdict `port-profinitecohomology-l32-1`); `layerInfl` is `@[implicit_reducible]` (verdict `port-classformations-l47-4`) |
+  | 4 | 1915 | `exists_refine_layerInfl_eq_of_coeff_layerInfl_eq_zero` (theorem) | `respectTransparency false` | yes — `cause=upstream`, needs `groupCohomology.functor` (task `port-classformations-l47-4`) |
+
+  Already-present verdicts to **cite, not re-spend**: `CFT.ClassFormations.layerInfl` (tagged), `CFT.ProfiniteCohomology.tateProfinite` (api-lemma), `CFT.ProfiniteCohomology.tateProfiniteMap` (api-lemma), `CFT.Foundations.tateCohomologyIsoGroupCohomology` (tagged), `CFT.ProfiniteCohomology.finiteLayerSystemNatTrans` / `fixedRepMap` / `tateProfinite_zero_addEquiv_invLim` (tagged), `CFT.ClassFormations.tateZeroFromInvariantsToInvLim` (api-lemma).
+
+  **The lever (read it before starting):** `CFT/ProfiniteCohomology/TateLES.lean` already provides, for `A B : Rep ℤ G`, `¬ i ≤ 0`:
+  - `eqToHom_tateProfinite_of_pos_comp_tateProfiniteMap` (`:1496`): `eqToHom (tateProfinite_of_pos A i hi).symm ≫ tateProfiniteMap A B f i = colimMap (finiteLayerSystemNatTrans A B f i.toNat) ≫ eqToHom (tateProfinite_of_pos B i hi).symm`
+  - `colimit_ι_comp_eqToHom_comp_tateProfiniteMap` (`:1507`): the same after `colimit.ι … U`.
+  These keep the `tateProfinite_of_pos` `eqToHom` pair **bundled** so the `tateProfinite` dite is never unfolded — the move that put `tateProfinite` out of `needs_ours` in its own verdict and cleared `TateLES.tateProfinitePadicLES_exact₁_w_seam`. Because the rewrite does not match `Int.toNat ?i =?= 1`, instantiate at the literal 1 with a `have … (by norm_num)` and reassociate in term mode.
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group A (do first — sites 3 & 4): colimit-model API lemmas.** Replace, in both proofs, the hand cancellation (`rw [tateProfiniteMap_of_pos …]; simp only […, Int.toNat_one]; rw [ι_colimMap_assoc, …]`) with `eqToHom_tateProfinite_of_pos_comp_tateProfiniteMap` / `colimit_ι_comp_eqToHom_comp_tateProfiniteMap` at degree 1 via a `have`. Expect the flag to drop on `layerInfl_naturality` (site 3). On `exists_refine_…` (site 4) the `layerInfl`/`hunfold`/`hbridge` cancellations clean up the same way, but the `finiteLayerSystem.obj (op V) = (groupCohomology.functor ℤ _ 1).obj _` vs `groupCohomology _ 1` clash is Mathlib's `groupCohomology.functor` and may remain; if seamcheck still shows `needs_ours = []` with only `groupCohomology.functor`, leave site 4 as a (refreshed) `upstream` annotation.
+
+  **Group B (do second — site 2): honest `tateδ0` `map_smul'`.** `.types false` is on the def only because `map_smul' := fun c a => by convert! gAdd.map_zsmul c a using 1; …` leaves type-level ℤ-smul goals that fail at `.implicit`. Rewrite as an explicit term, e.g. `map_smul' := fun c a => by rw [int_smul_eq_zsmul, gAdd.map_zsmul, int_smul_eq_zsmul]`, or `ModuleCat.ofHom (AddMonoidHom.toIntLinearMap gAdd)` — **watch** the `AddCommGroup.toIntModule` vs `ModuleCat` ℤ-module diamond (see `TateLESLimitExactInput.lean` ~336, in `CFT/ClassFormations/`); if `toIntLinearMap` triggers it, keep the explicit rewrite on the `ModuleCat` instance. No verdict file is owed (no declared seam); confirm `lake build` is flag-free and seamcheck does not newly *declare* `tateδ0`.
+
+  **Group C (do last / may stay — site 1): `Rep.norm` along `quotientToInvariantsFunctor`.** Try to make `rw [hvalmap]`/`rw [hval]` fire at `.implicit` by stating in THIS module a `@[simp]` junction lemma `(((quotientToInvariantsFunctor k U).map j).hom v).val = j.hom v.val` (the current `rfl` `hvalmap`) and a `Rep.norm_comm` `_val` apply lemma. If the residue is still Mathlib-only (`Rep.quotientToInvariantsFunctor`, `Rep.norm`, `Representation.ofQuotient`, `LinearMap.ofClass`) with `needs_ours = []`, the flag is Mathlib-design: keep it with its existing `upstream` annotation refreshed.
+
+  ## Procedure
+
+  1. Read TechDebt Part I **§8** (Defeq & transparency — the `respectTransparency` mechanism and the `with_implicit` absorber test), **§10** (removal preference order: restate source lemma at the goal's spelling → `@[simp]` junction → `@[implicit_reducible]` on our `def` → only then a flag), and **§13** (proof golf / restructuring). Read **§F40** (the policy you implement) and the three existing annotations for this module in `dashboard/annotations.json`.
+  2. Work **group by group** (A → B → C). After each group: `lake build CFT.ClassFormations.TateDeltaZeroConcrete`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.TateDeltaZeroConcrete` and read the `hidden`/`declared` rows (and, per §F43, list every undeclared row with a non-empty `needs_ours` from the JSON, deciding uncaptured ones by their `blockours` column).
+  3. For every definition you tag `@[implicit_reducible]` or give a new API/`_apply`/`_hom` lemma, write one `dashboard/definitions/<def>.json` verdict with `task: port-debt-classformations-tatedeltazeroconcrete-1`. Cite (do not rewrite) the existing verdicts listed above.
+  4. `sweep_erw.py run --files CFT/ClassFormations/TateDeltaZeroConcrete.lean` is **allowed only AFTER** tags/API lemmas land, to demote freed `erw` — but this module has 0 `erw`, so it is not used here.
+  5. Run the gate as the orchestrator does before reporting (§F42): `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (and `python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/TateDeltaZeroConcrete.lean`).
+
+  ## Exit criteria
+
+  - `lake build CFT.ClassFormations.TateDeltaZeroConcrete` green, warning-free; **GATE PASS**.
+  - `hidden ours` = 0 (both the before and after gate runs; it is a *change* measure — also list the module's own undeclared `needs_ours` rows per §F43).
+  - `set_option` and `erw` counts **strictly lower**, OR every remaining site carries a cause the ledger can hold (`upstream` naming the Mathlib decl, or `construction` whose defs have verdicts).
+  - `change` count **not higher** than 15.
+  - `python3 scripts/port_gate_check.py sigdiff port/cft` on the module prints **`rule 5 OK`**.
+  - Notes record before/after `set_option`/`erw`/`change` counts (`grep -c` of the three patterns) and a **per-site outcome table** (removed / stayed-with-cause), plus a `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out of budget (PORT_STANDARD §3: ≤ 25 tool calls per definition)
+
+  Commit the green work (whatever flags were honestly removed, with their verdict files), leave the task status **open**, and write `notes:` recording which group/site is done, the current counts, and the next step (e.g. "Group A done, site 3 flag removed via colimit API lemma; site 4 residual is `groupCohomology.functor`, pending upstream decision; Groups B/C untouched"). Never land a partial change that leaves the module red or a flag swapped for a `change`.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/TateDeltaZeroConcrete.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 4, "erw": 0, "change": 15, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.

@@ -3113,7 +3113,6 @@ theorem deltaTwo_columnSum (σ : G) :
           (CFT.TateNakayama.splittingφToAug_bElt C c σ))
       (norm_bElt_eq C c σ).symm]
   rfl
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **`ν(σ̄) = [Σ_τ c(τ,σ)]` in `Ĥ⁰(G,C) = Cᴳ/N_G C`** (`thm:finrec-explicit`,
 blueprint.tex §sec:finrec).  Transporting the connecting-map composite value
 `ν(σ̄) ∈ Ĥ⁰(G,C)` to the norm-quotient description
@@ -3127,17 +3126,18 @@ the column sum.  This is the cochain content of the diagram chase: unwinding
 theorem nu_eq_columnSumClass (σ : G) :
     (CFT.Foundations.tateCohomologyIsoNormQuotient C).hom.hom
         ((nu C c).hom (Additive.ofMul (Abelianization.of σ))) =
-      cocycleColumnSumClass C c σ := by
-  -- `ν = tateHNegTwoIsoAbelianization.inv ≫ δ₁ ≫ δ₂` (`nu_eq`); unfold the composite.
-  rw [nu_eq]
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
-  -- δ₁ formula (`finrec-3-3-2-1-1`): σ̄ ↦ [σ − 1] = augEltCoinvKer σ.
-  rw [deltaOne_augElt σ]
-  -- δ₂ formula (`finrec-3-3-2-1-2`): [σ − 1] ↦ [Σ_τ c(τ,σ)] mod N_G C.
-  rw [show augEltCoinvKer (G := G) σ = augNegOneClass (G := G) σ from rfl]
-  exact deltaTwo_columnSum C c σ
+      cocycleColumnSumClass C c σ :=
+  -- `ν = recipAbelianizationIso.inv ≫ δ₁ ≫ δ₂` (`nu_eq`, all tagged wrappers): push the
+  -- δ₁ formula (`deltaOne_augElt`, σ̄ ↦ [σ − 1]) through `δ₂`, then apply the δ₂ formula
+  -- (`deltaTwo_columnSum`, [σ − 1] ↦ [Σ_τ c(τ,σ)] mod N_G C; `augNegOneClass` is the
+  -- tagged alias of `augEltCoinvKer`).
+  -- `a₁` is given with `Additive.ofMul` elaborated at `Abelianization G`, so the badly
+  -- elaborated statement subterm of `deltaOne_augElt` never enters the proof term.
+  (congrArg (a₁ := (deltaOne (G := G)).hom ((recipAbelianizationIso (G := G)).inv.hom
+      (Additive.ofMul (Abelianization.of σ) : Additive (Abelianization G))))
+    (fun y => (CFT.Foundations.tateCohomologyIsoNormQuotient C).hom.hom
+    ((deltaTwo C c).hom y)) (deltaOne_augElt σ)).trans (deltaTwo_columnSum C c σ)
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Explicit Nakayama map** `\label{thm:finrec-explicit}` (blueprint.tex
 §sec:finrec): for an inhomogeneous `2`-cocycle `c` representing the fundamental
 class `γ`, the Nakayama map `ρ` of `thm:finrec-nakayama-map`, read in
@@ -3154,14 +3154,13 @@ theorem finrec_explicit (hC : CFT.TateNakayama.IsClassModule C)
     (hγ : CFT.TateNakayama.IsFundamentalClass C (CFT.TateNakayama.tateClassOfCocycle C c))
     (σ : G) :
     (rhoNormQuot C c hC hγ).hom.hom (Additive.ofMul (Abelianization.of σ)) =
-      cocycleColumnSumClass C c σ := by
-  -- `rhoNormQuot = rho ≫ tateCohomologyIsoNormQuotient`, so the LHS is the
+      cocycleColumnSumClass C c σ :=
+  -- `rhoNormQuot = rho ≪≫ tateCohomologyIsoNormQuotient` (tagged), so the LHS is the
   -- transport of `ρ(σ̄)`.  Replace `ρ(σ̄)` by `ν(σ̄)` (`nu_eq_rho`) and apply the
   -- cochain identification `nu_eq_columnSumClass`.
-  rw [← nu_eq_columnSumClass C c σ]
-  simp only [rhoNormQuot, Iso.trans_hom, ModuleCat.hom_comp, LinearMap.comp_apply]
-  congr 1
-  exact (nu_eq_rho C c hC hγ (Additive.ofMul (Abelianization.of σ))).symm
+  (congrArg (CFT.Foundations.tateCohomologyIsoNormQuotient C).hom.hom
+    (nu_eq_rho C c hC hγ (Additive.ofMul (Abelianization.of σ))).symm).trans
+    (nu_eq_columnSumClass C c σ)
 
 
 end CFT.FiniteReciprocity

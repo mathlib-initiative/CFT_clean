@@ -1,0 +1,127 @@
+schema_version: '1'
+id: port-debt-classformations-tatedeltazeroconcretegen-1
+title: 'Debt reduction: CFT.ClassFormations.TateDeltaZeroConcreteGen — 4 set_option, 0 erw: local coset/colimit API lemmas,
+  2 upstream seams likely stay'
+status: complete
+priority: default
+depends_on: []
+summary: 'The landed general-k degree-0 connecting-map module carries 4 scoped core set_options (all backward.isDefEq.respectTransparency
+  family: 3 =false + 1 .types=false), 0 erw, 7 change. All four already have complete annotations (2 construction, 2 upstream)
+  from port-classformations-l48-3. Highest yield is the two `construction` sites (85, 510): add local API lemmas (`tateProfiniteLayerZeroQuotEquivGen_mk`
+  + invariants-equiv `_coe`; a general-k restatement of `eqToHom_tateProfinite_of_pos_comp_tateProfiniteMap`) so the terminal
+  `rfl`/colimit-leg steps run under plain rw. Site 690 may yield to normalizing `groupCohomology.functor.obj/.map` with the
+  Mathlib `groupCohomology.functor_map`/`_obj` lemma already used at line 874; site 162 is a genuine Mathlib-internal coset-functor
+  defeq and most likely stays upstream. No hiding: the change count (7) must not rise and no flag may migrate onto a def.'
+description: |
+  # Debt reduction — CFT/ClassFormations/TateDeltaZeroConcreteGen.lean (task port-debt-classformations-tatedeltazeroconcretegen-1)
+
+  **Module:** `CFT/ClassFormations/TateDeltaZeroConcreteGen.lean` (1154 lines; the landed general-`CommRing`-`k`, `UNSurjHyp`-based degree-`0` connecting map `δ⁰` of the level-compact Tate LES, blueprint `cf:tate-les-lc`(ii)/(iii)).
+
+  **Counts before (grep `set_option`/`erw`/`change` on `git show port/cft:<path>`):**
+  - scoped core `set_option … in` (NOT `linter.*`): **4** — all `backward.isDefEq.respectTransparency` family: 3 × `respectTransparency false` (lines 85, 510, 690) + 1 × `respectTransparency.types false` (line 162). No `maxHeartbeats`/`maxRecDepth`.
+  - `erw`: **0** (the only grep hit, line 95, is the substring "lay**erw**ise" in a comment).
+  - `change`: **7** (lines 221, 564, 573, 799, 912, 1102, 1141) — soft debt; **this number must not rise.**
+
+  **Edison's principle (one sentence):** porting is the priority; idle agents reduce `set_option`/`erw` debt on landed modules, and *reduction is NOT hiding the debt* — a site counts as reduced only when the marker is gone AND the proof is honest at the standard transparency (TechDebt §F40).
+
+  **The no-hiding test — a reduction is rejected if it does ANY of these:**
+  - replaces the marker with a `change`/`show`-only bridge (the dashboard counts `change` as soft debt; its count must stay ≤ 7);
+  - swaps `erw`↔flag in either direction;
+  - moves a marker onto a definition (def-level markers are §P3 debt), or uses a file-level option / `sorry`;
+  - `simp`/`unfold`s one of *our own* defs so seamcheck then reports a hidden `ours` seam;
+  - changes any statement or hypothesis (`port_gate_check.py sigdiff port/cft` on the module must print `rule 5 OK`).
+
+  ## Why every site is load-bearing
+
+  The two mechanical sweeps (TechDebt §C6, §C19) already removed every flag the compiler did not insist on, and all four sites already carry **complete annotations** from `port-classformations-l48-3` (2026-10-06): 2 `construction` (85, 510), 2 `upstream` (162, 690). This is proof/definition work under PORT_STANDARD §3's per-definition budget (≤ 25 tool calls per definition), not a sweep. Each site that stays must end with a ledger-held reason: its existing `upstream` annotation (Mathlib decl named) or a `construction` annotation whose definitions have `dashboard/definitions/` verdicts.
+
+  ## Inventory
+
+  | Line | Declaration | Kind | Annotation | Diagnosis (spelling that disagrees) | Honest approach |
+  |---|---|---|---|---|---|
+  | 85 | `tateZeroFromInvariantsGen_map_smul` | respectTransparency | construction, needs `invariantsOfInvariantsEquiv` (api-lemma verdict) | Terminal `rfl` of inner `have h2` in `hfU` (~136-148): `tateProfiniteLayerZeroQuotEquivGen A U (mkQ ((invariantsOfInvariantsEquiv A U).symm n)) = QuotientAddGroup.mk n` — crosses Submodule-quotient vs AddSubgroup-quotient AND the `invariantsOfInvariantsEquiv`/`…AddEquiv` pair. `tateProfiniteLayerZeroQuotEquivGen = QuotientAddGroup.congr … (invariantsOfInvariantsAddEquiv A V) rfl` (@[implicit_reducible], TateProfiniteZeroInvLim.lean:747). | Local `tateProfiniteLayerZeroQuotEquivGen_mk` (prove by `rfl` or via the multiplicative Mathlib `QuotientGroup.congr_mk` — NOTE `QuotientAddGroup.congr_mk`/`congr_mk'` do NOT exist in Mathlib; only `congr` carries `@[to_additive]`, and both `congr_mk`/`congr_mk'` are `rfl`) + invariants-equiv `_coe` reconciliation; terminal `rfl` → plain rw. |
+  | 162 | `tateProfiniteMap_zero_tateZeroFromInvariantsGen` | respectTransparency.types | upstream, needs `Rep.quotientToInvariantsFunctor`, `QuotientAddGroup.map`, `LinearMap.ofClass`, `Quotient.liftOn'` (all Mathlib) | `hLHS` block (~210-245): layer-`V` component of `Θ⁰(j)` is `(Rep.quotientToInvariantsFunctor V).map j` on `A^G/B_V` cosets; matches `QuotientAddGroup.map` only after unfolding Mathlib's `quotientToInvariantsFunctor`/`QuotientAddGroup.map`. `change` at line 221 feeds this. | @[simp] junction lemma restating the functor-map coset formula; **most likely stays upstream** (genuine Mathlib defeq). |
+  | 510 | `layerInfl_naturalityGen` | respectTransparency | construction, needs `tateProfinite` (api-lemma verdict) | `hmor` block (~521-535): `tateProfinite` must unfold to `colimit (finiteLayerSystem _ 1)` so `layerInfl`'s `eqToHom (tateProfinite_of_pos …)` legs compose with `colimit.ι`/`ι_colimMap`. ℤ API lemma `eqToHom_tateProfinite_of_pos_comp_tateProfiniteMap` is `Rep ℤ G`-only (TateLES.lean:1496). | Local general-`k` restatement of that composition lemma + reuse the `hunfold` layerInfl-unfold already inside site 690; plain rw. |
+  | 690 | `exists_refine_layerInfl_eq_of_coeff_layerInfl_eq_zeroGen` | respectTransparency | upstream, needs `groupCohomology.functor` (Mathlib) | Last bullet (~785-805): finite-layer objects are `(groupCohomology.functor k _ 1).obj _` but the Tate bridge lands in `groupCohomology _ 1`; the `set w … with hw` + `change` (line 799) + naturality step need `groupCohomology.functor` unfolded. | Normalize with Mathlib `groupCohomology.functor_obj`/`functor_map` (the latter already used at line 874) before the naturality step; drop the flag. |
+
+  ## Grouped plan (ordered by expected yield)
+
+  1. **Group A — coset-transport spelling (site 85, construction).** Highest yield: we control the quotient-transport def. Add the two local API lemmas — `tateProfiniteLayerZeroQuotEquivGen_mk` (prove by `rfl` / multiplicative `QuotientGroup.congr_mk`; `QuotientAddGroup.congr_mk` is NOT a Mathlib name) and an `invariantsOfInvariantsAddEquiv`/`invariantsOfInvariantsEquiv` reconciliation `_coe` lemma — then rewrite the terminal `rfl`.
+  2. **Group B — `layerInfl` colimit legs (site 510, construction).** High yield: port the ℤ composition API lemma to general `k` locally and factor a shared `layerInfl_apply` helper (site 690 already contains the unfold at `hunfold`). After adding it, confirm via seamcheck JSON that the `rw [layerInfl]` row is NOT reported as a hidden `ours` seam.
+  3. **Group C — `groupCohomology.functor` coercion (site 690, upstream).** Medium: the needed Mathlib `functor_map`/`functor_obj` lemmas already exist (`functor` is `@[simps]`) and `functor_map` is used at line 874 of this file.
+  4. **Group D — layer-`V` functor coset map (site 162, upstream).** Lowest: most likely a genuine Mathlib-internal defeq that stays annotated; attempt a @[simp] junction lemma, then stop at budget.
+
+  ## Procedure
+
+  1. Read TechDebt Part I §8 (defeq & transparency), §10 (`erw` removal recipe — order of preference: restate source lemma at the goal's spelling → `show` the reduced form → `@[simp]` junction lemma → `@[implicit_reducible]` on our def → only then a scoped flag), §13 (proof golf) on `port/cft` **before touching the module**. Read files only through `git -C <repo> show port/cft:<path>`; the integration branch is the local ref `port/cft`.
+  2. Work **group by group**, cheapest honest fix first within each group. Prefer: API lemma at the goal's spelling used by plain `rw`/`simp` → `@[simp]` junction lemma → proof restructuring (§13). Keep every new helper **in this module** (one-module-per-task disjoint-file rule — do NOT edit `TateProfiniteZeroInvLim.lean`, `TateLES.lean`, or `TateDeltaZeroConcrete.lean`, even where an annotation names them as the natural home).
+  3. After each group: `lake build CFT.ClassFormations.TateDeltaZeroConcreteGen`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.TateDeltaZeroConcreteGen` and read both the `hidden`/`declared` lines AND, from `.lake/seams.json`, every undeclared row with a non-empty `needs_ours` (the gate's `hidden ours` is a change-measure; §F43). Hidden `ours` must be 0.
+  4. For each definition you tag or restate via an API lemma, write exactly one `dashboard/definitions/<Def>.json` verdict file with `task: port-debt-classformations-tatedeltazeroconcretegen-1` (`tateProfiniteLayerZeroQuotEquivGen`, `invariantsOfInvariantsEquiv`, `invariantsOfInvariantsAddEquiv`, `tateProfinite`, `layerInfl` already have verdicts — confirm or extend, do not duplicate).
+  5. `python3 dashboard/tools/sweep_erw.py run --files CFT/ClassFormations/TateDeltaZeroConcreteGen.lean` is allowed ONLY AFTER tags/API lemmas are in, to demote what they freed — but this module has 0 `erw`, so it is a no-op here; skip unless a new site appears.
+  6. For any site that cannot be honestly reduced within budget, leave the marker and keep/refresh its annotation (the two `upstream` ones already name their Mathlib decls; the two `construction` ones already name verdict-backed defs). An annotated load-bearing site is an acceptable outcome under §F40.
+
+  ## Exit criteria
+
+  - module green (`lake build` clean);
+  - `GATE PASS` — run the gate as the orchestrator does when ours-bearing FAIL rows exist: `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (TechDebt §F42; keep cache=none, never disable for speed);
+  - hidden `ours` = 0 (confirm from the seamcheck JSON, not only the gate line);
+  - `set_option` and `erw` counts strictly lower than 4/0, OR every remaining site annotated with a ledger-holdable cause (`upstream` naming the Mathlib decl, or `construction` with verdict-backed defs);
+  - `change` count ≤ 7 (not higher);
+  - `python3 scripts/port_gate_check.py sigdiff port/cft` on the module prints `rule 5 OK`;
+  - notes record before/after `set_option`/`erw`/`change` counts, before/after seamcheck (hidden `ours` both times + the undeclared `needs_ours` rows), `GATE PASS`, and a per-site outcome table (removed / kept-annotated, with the lemma added or the Mathlib decl cited);
+  - a `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out of budget
+
+  Commit the green work (branch first if on the default branch; commit message ends with the attribution line), leave the task status open, and write `notes:` with: which groups are done, the current before/after counts, which sites remain and why, and the next concrete step (e.g. "Group B: general-k restatement of `eqToHom_tateProfinite_of_pos_comp_tateProfiniteMap` compiles; `ι_colimMap_assoc` rw still mismatches — try `change`-free `reassoc_of%` next"). Never leave the module red.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/TateDeltaZeroConcreteGen.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 4, "erw": 0, "change": 7, "respectTransparency": 4, "heartbeats_or_recdepth": 0}.
+
+  ## Session 2026-10-07 (worker) — outcome
+
+  Counts before → after (grep on the module): scoped core `set_option` 4 → **0**; `erw` 0 → 0;
+  `change` 7 → **6** (the `change` at old line 799 became `rw [← finiteLayerSystemNatTrans_app]`).
+  No def-level marker, no file-level option, no sorry; `sigdiff port/cft` → `rule 5 OK`.
+
+  Seamcheck (`--cache none`) before → after: declared 4 → 0; hidden 14 → 19 (the four former
+  declared rows + the new rfl-body junction lemma `tateProfiniteLayerZeroQuotEquivGen_mkQ`);
+  hidden `ours` 0 → 0; declared `ours` 2 → 0 (`needs_ours` empty on every row). Every remaining
+  row needs only convention-set Mathlib constants.
+
+  | Old line | Declaration | Outcome |
+  |---|---|---|
+  | 85 | `tateZeroFromInvariantsGen_map_smul` | marker removed; `invariantsOfInvariantsEquiv` out of needs via new rfl junction lemma `tateProfiniteLayerZeroQuotEquivGen_mkQ`. RELOCATED: still fails `.implicit` on `Submodule.quotientRel` (+`Function.Injective`) → `…::upstream::tateZeroFromInvariantsGen_map_smul` |
+  | 162 | `tateProfiniteMap_zero_tateZeroFromInvariantsGen` | marker removed via new `tateProfiniteLayerZeroQuotEquivGen_symm_mk` (rewrite the inverse transport to a `mkQ` coset *before* applying `tateCohomologyFunctor_map_zero_conj`, so the composite is applied at a `Submodule`-quotient element) + landed `invariantsOfInvariantsEquiv_coeffInvariantsMap`. RELOCATED: `Submodule.quotientRel` (inherited from the landed statement of `tateProfiniteLayerZeroIsoAddGen_inv_apply`) → `…::upstream::tateProfiniteMap_zero_tateZeroFromInvariantsGen` |
+  | 510 | `layerInfl_naturalityGen` | marker removed; `tateProfinite` out of needs via new `colimit_ι_comp_eqToHom_comp_tateProfiniteMap_oneGen` (general-k, literal degree 1). RELOCATED: `groupCohomology.functor` (final `(Category.assoc _ _ _).symm`) → `…::upstream::layerInfl_naturalityGen` |
+  | 690 | `exists_refine_layerInfl_eq_of_coeff_layerInfl_eq_zeroGen` | marker removed (`change` → `rw [← finiteLayerSystemNatTrans_app]`, naturality/`map_zero` term-mode, redundant `rfl` dropped). RELOCATED: `groupCohomology.functor` → `…::upstream::exists_refine_layerInfl_eq_of_coeff_layerInfl_eq_zeroGen` |
+
+  Definitions: no new tag, no new verdict file — the existing verdicts are confirmed and were
+  cited, not re-spent: `invariantsOfInvariantsEquiv` (api-lemma, port-classformations-l07-1),
+  `tateProfinite` (api-lemma, port-profinitecohomology-l32-1), `tateProfiniteLayerZeroQuotEquivGen`
+  / `layerInfl` (tagged). The four old `backward…` annotation keys were replaced by the four
+  `::upstream::` keys above (same position in annotations.json).
+
+  Lessons:
+  - Next time a `respectTransparency.types false` sits on a quotient-transport proof, rewrite the
+    AddSubgroup-quotient element into its `Submodule.mkQ` form with an rfl junction lemma *before*
+    applying a `ModuleCat` composite to it: `simp only [comp_apply]` silently does nothing when the
+    argument's type is the other quotient spelling (it reported "unused simp arg", not an error).
+  - Next time a ℤ-only `tateProfinite` colimit-leg API lemma is missing for general k, restate it
+    locally at the literal degree `1` (the spelling `layerInfl` uses); `rw` cannot instantiate
+    `Int.toNat ?i` against `1` (TateLES precedent), and the local statement drops `tateProfinite`
+    from `needs` at once.
+  - Watch for: removing a marker usually leaves a row failing on convention-set Mathlib constants
+    (`groupCohomology.functor`, `Submodule.quotientRel`); `rw [Category.assoc]`/`rw [map_zero]`
+    refuse such goals, `exact (Category.assoc _ _ _).symm` / `hfin.trans (map_zero _)` close them —
+    report the row as RELOCATED with an `::upstream::` annotation, not as a reduction.
+  - Module rebuild cost here is ~20 s (`lake build CFT.ClassFormations.TateDeltaZeroConcreteGen`),
+    seamcheck ~2–3 min; iterate on the module directly rather than through scratch files.

@@ -11001,45 +11001,6 @@
   ],
   "note": "Load-bearing set Mathlib-only after tagging `CFT.Duality.hApp` `@[implicit_reducible]` (seamcheck, task port-duality-l46-1): the `ℕ`-action on `↑(homRep X Y)` agrees with the one on the pinned linear-map type `hLM X Y` only by unfolding `Rep.ihom`. Removing the flag breaks `rw [← LinearMap.smul_apply]` (`did not find an occurrence of the pattern`). Fix upstream: a `Rep.ihom` carrier/smul API lemma."
  },
- "CFT.ClassFormations.TateDeltaZeroConcreteGen::backward.isDefEq.respectTransparency.types=false::tateProfiniteMap_zero_tateZeroFromInvariantsGen": {
-  "cause": "upstream",
-  "needs": [
-   "Rep.quotientToInvariantsFunctor",
-   "QuotientAddGroup.map",
-   "LinearMap.ofClass",
-   "Quotient.liftOn'"
-  ],
-  "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l48-3; needs_ours empty): the layer-`V` component of `Θ⁰(j)` is `(Rep.quotientToInvariantsFunctor V).map j` acting on `A^G/B_V` cosets, which only matches the `QuotientAddGroup.map` coset formula after unfolding Mathlib's `Rep.quotientToInvariantsFunctor`/`QuotientAddGroup.map`. Removing the marker breaks the build (`Tactic rewrite failed: Did not find an occurrence of the pattern`).",
-  "task": "port-classformations-l48-3",
-  "date": "2026-10-06"
- },
- "CFT.ClassFormations.TateDeltaZeroConcreteGen::backward.isDefEq.respectTransparency=false::exists_refine_layerInfl_eq_of_coeff_layerInfl_eq_zeroGen": {
-  "cause": "upstream",
-  "needs": [
-   "groupCohomology.functor"
-  ],
-  "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l48-3): general-k twin of TateDeltaZeroConcrete's `exists_refine_layerInfl_eq_of_coeff_layerInfl_eq_zero`; the finite-layer system's objects are `(groupCohomology.functor k _ 1).obj _` while the Tate bridge lands in `groupCohomology _ 1`, so the transition-naturality step only typechecks after unfolding Mathlib's `groupCohomology.functor`. Removing the marker breaks the build (`No goals to be solved`, `rewrite failed`).",
-  "task": "port-classformations-l48-3",
-  "date": "2026-10-06"
- },
- "CFT.ClassFormations.TateDeltaZeroConcreteGen::backward.isDefEq.respectTransparency=false::layerInfl_naturalityGen": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ProfiniteCohomology.tateProfinite"
-  ],
-  "note": "Load-bearing set (seamcheck, task port-classformations-l48-3): `tateProfinite` (unfolded to `colimit (finiteLayerSystem _ 1)` so the `eqToHom (tateProfinite_of_pos _ 1 _)` legs of `layerInfl` compose with `colimit.ι`), plus Mathlib's `eqToHom`/`groupCohomology.functor`/`Eq.mpr`. `tateProfinite` already has a verdict (api-lemma, port-profinitecohomology-l32-1); its API lemmas (`eqToHom_tateProfinite_of_pos_comp_tateProfiniteMap`, TateLES) are stated for `Rep ℤ G` only, and this is the general-k twin of TateDeltaZeroConcrete's `layerInfl_naturality` (same annotation there). Removing the marker breaks the build (`Tactic rewrite failed: Did not find an occurrence of the pattern`).",
-  "task": "port-classformations-l48-3",
-  "date": "2026-10-06"
- },
- "CFT.ClassFormations.TateDeltaZeroConcreteGen::backward.isDefEq.respectTransparency=false::tateZeroFromInvariantsGen_map_smul": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ProfiniteCohomology.invariantsOfInvariantsEquiv"
-  ],
-  "note": "Load-bearing set (seamcheck, task port-classformations-l48-3): `invariantsOfInvariantsEquiv` plus Mathlib's quotient plumbing (`QuotientAddGroup.map`/`congr`/`lift`, `Submodule.mkQ`, `Quotient.liftOn'`). The step is the terminal `rfl` of `h2`: `tateProfiniteLayerZeroQuotEquivGen A U (mkQ ((invariantsOfInvariantsEquiv A U).symm n)) = QuotientAddGroup.mk n`, which crosses the Submodule-vs-AddSubgroup quotient spelling and the `invariantsOfInvariantsAddEquiv`/`invariantsOfInvariantsEquiv` pair (two different structure-built equivalences with the same underlying map). `invariantsOfInvariantsEquiv` already has a verdict (api-lemma, port-classformations-l07-1); a clean proof needs a `tateProfiniteLayerZeroQuotEquivGen_mk`-style lemma in `TateProfiniteZeroInvLim`, outside this chunk. The proof elaborates without the marker; the marker declares the seam the checker finds.",
-  "task": "port-classformations-l48-3",
-  "date": "2026-10-06"
- },
  "CFT.ProfiniteCup.SeamCtsEngineInputS::backward.isDefEq.respectTransparency.types=false::diagonalHomEquiv_invariantCochainZero": {
   "cause": "upstream",
   "needs": [
@@ -12272,5 +12233,51 @@
    "EquivLike.toEquiv"
   ],
   "note": "Hidden seam, Mathlib-only load-bearing set: after `simp only [AddEquiv.toMultiplicative_apply_apply, …]` the terminal `congrArg Multiplicative.ofAdd key` identifies `(Iso.toLinearEquiv e).toAddEquiv x` with `e.hom x`; the non-convention constants are Mathlib's `CategoryTheory.Iso.toLinearEquiv`, `AddEquivClass.toAddEquiv` and `Inhabited.default` (no `Iso.toLinearEquiv_apply`-style simp lemma fires on the coerced form). Roadmap only (task port-classformations-l58-1)."
+ },
+ "CFT.ClassFormations.TateDeltaZeroConcreteGen::upstream::exists_refine_layerInfl_eq_of_coeff_layerInfl_eq_zeroGen": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-classformations-tatedeltazeroconcretegen-1): the `respectTransparency false` marker is gone (the `change` to `finiteLayerSystemNatTrans.app` became `rw [← finiteLayerSystemNatTrans_app]`, the naturality and `map_zero` steps term-mode), but the row still fails the `.implicit` re-check with needs = [groupCohomology.functor] only (needs_ours empty; the constant is in dashboard/convention.json). The finite-layer system's objects are `groupCohomology _ 1` while its transition/coefficient maps are `(groupCohomology.functor k _ 1).map _`, so `NatTrans.naturality_apply`/`map_zero` meet the element only after unfolding Mathlib's `groupCohomology.functor` (no `_obj` simp lemma reducible enough). Fix upstream: `groupCohomology.functor` `@[implicit_reducible]` or an `_obj` lemma at reducible transparency.",
+  "task": "port-debt-classformations-tatedeltazeroconcretegen-1",
+  "date": "2026-10-07"
+ },
+ "CFT.ClassFormations.TateDeltaZeroConcreteGen::upstream::layerInfl_naturalityGen": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-classformations-tatedeltazeroconcretegen-1): the `respectTransparency false` marker is gone and `tateProfinite` left the load-bearing set (the `eqToHom (tateProfinite_of_pos …)` pair is now cancelled by the local API lemma `colimit_ι_comp_eqToHom_comp_tateProfiniteMap_oneGen`, the general-k degree-1 sibling of TateLES's ℤ lemma, per the `tateProfinite` api-lemma verdict). The row still fails the `.implicit` re-check with needs = [groupCohomology.functor] only (convention set): the final reassociation `(Category.assoc _ _ _).symm` composes `(groupCohomology.functor k _ 1).map φ` with `colimit.ι (finiteLayerSystem A 1)`, whose source is `groupCohomology _ 1`; `rw [Category.assoc]` refuses the goal as not type-correct at `.implicit`. Fix upstream as for `groupCohomology.functor`.",
+  "task": "port-debt-classformations-tatedeltazeroconcretegen-1",
+  "date": "2026-10-07"
+ },
+ "CFT.ClassFormations.TateDeltaZeroConcreteGen::upstream::tateProfiniteMap_zero_tateZeroFromInvariantsGen": {
+  "cause": "upstream",
+  "needs": [
+   "Submodule.quotientRel"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-classformations-tatedeltazeroconcretegen-1): the `respectTransparency.types false` marker is gone (the transport is now rewritten with the local junction lemmas `tateProfiniteLayerZeroQuotEquivGen_symm_mk`/`_mkQ` and the representative step closed by `invariantsOfInvariantsEquiv_coeffInvariantsMap`, no `simp only [tateProfiniteLayerZeroQuotEquivGen]`/`rfl`). The row still fails the `.implicit` re-check with needs = [Submodule.quotientRel, Function.Injective] (both in the convention set, needs_ours empty): the landed API `tateProfiniteLayerZeroIsoAddGen_inv_apply` feeds an `AddSubgroup`-quotient element to the `Submodule`-quotient map `tateCohomologyZeroIso.inv`, and the two quotient types agree only by unfolding Mathlib's `Submodule.quotientRel`. Fix upstream: a reducible `Submodule.Quotient` ↔ `QuotientAddGroup` carrier identification.",
+  "task": "port-debt-classformations-tatedeltazeroconcretegen-1",
+  "date": "2026-10-07"
+ },
+ "CFT.ClassFormations.TateDeltaZeroConcreteGen::upstream::tateZeroFromInvariantsGen_map_smul": {
+  "cause": "upstream",
+  "needs": [
+   "Submodule.quotientRel"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-classformations-tatedeltazeroconcretegen-1): the `respectTransparency false` marker is gone and `invariantsOfInvariantsEquiv` left the load-bearing set (the terminal `rfl` of `h2` is now `rw [tateProfiniteLayerZeroQuotEquivGen_mkQ, LinearEquiv.apply_symm_apply]`, a local rfl junction lemma per the `invariantsOfInvariantsEquiv` api-lemma verdict). The row still fails the `.implicit` re-check with needs = [Submodule.quotientRel, Function.Injective] (convention set, needs_ours empty): the same `Submodule`-vs-`AddSubgroup` quotient carrier junction as in `tateProfiniteMap_zero_tateZeroFromInvariantsGen`, inherited from the landed statement of `tateProfiniteLayerZeroIsoAddGen_hom_apply`.",
+  "task": "port-debt-classformations-tatedeltazeroconcretegen-1",
+  "date": "2026-10-07"
+ },
+ "CFT.FiniteReciprocity.Explicit::backward.isDefEq.respectTransparency.types=false::recipAbelianizationIso_inv_ofMul_eq_tateNegClass": {
+  "cause": "upstream",
+  "needs": [
+   "AddEquiv.toIntLinearEquiv",
+   "Additive"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck: AddEquiv.toIntLinearEquiv, Equiv.trans, Additive, Equiv.neg, LinearEquiv.toModuleIso, ...; needs_ours empty). Two Mathlib-side mismatches: (1) the statement's `Additive.ofMul (Abelianization.of σ)` is elaborated against the `ModuleCat.of ℤ (Additive (Abelianization G))` carrier, so `Additive.ofMul` is instantiated at `α := Additive (Abelianization G)` and its argument `Abelianization.of σ : Abelianization G` only fits after unfolding Mathlib's plain def `Additive` (seamcheck err `ARG Abelianization.of σ : Abelianization G ≠ ↑↧(Additive (Abelianization G))`) — avoidable only where that subterm stays out of the proof term (nu_eq_columnSumClass and finrec_explicit now pass `.implicit` that way), which this rw-based proof cannot do; (2) the body of `CFT.Foundations.tateHNegTwoIsoAbelianization` builds its `toModuleIso` from `groupHomology.H1AddEquivOfIsTrivial` (Mathlib provides only an `AddEquiv`) via `AddEquiv.toIntLinearEquiv`, so `AddCommGroup.toIntModule` must meet `H₁`'s own `ModuleCat` module instance: after `rw [recipAbelianizationIso, tateHNegTwoIsoAbelianization]` the target is not type-correct at `.implicit` (`homologyData.left.2.isModule` vs `(groupHomology.H1 _).isModule`), and every flag-free variant (rw ladder, term-mode `H1AddEquivOfIsTrivial_symm_ofMul σ⁻¹`, generic-`x` rfl helper) fails with `Type mismatch` (task port-debt-finitereciprocity-explicit-1). A tag on `tateHNegTwoIsoAbelianization` cannot help (the proof already unfolds it explicitly); removing (2) needs a ℤ-linear `H₁ ≅ Gᵃᵇ` at `H₁.isModule` (Mathlib gap, or a restructure of the Foundations def with a 446-module rebuild); (2) remains whatever proof is chosen.",
+  "task": "port-debt-finitereciprocity-explicit-1",
+  "date": "2026-10-06"
  }
 }

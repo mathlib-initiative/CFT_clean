@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-finitereciprocity-explicit-1
 title: 'Debt reduction: CFT/FiniteReciprocity/Explicit — 11 set_option, 0 erw: re-test 3 un-annotated .types on tagged wrappers;
   API-lemma the rest'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/FiniteReciprocity/Explicit carries 11 load-bearing scoped core set_option markers (6 `backward.isDefEq.respectTransparency.types
@@ -96,3 +96,73 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 11, "erw": 0, "change": 28, "respectTransparency": 5, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-06 (worker, task port-debt-finitereciprocity-explicit-1):
+  Counts before -> after: set_option 11 -> 9 (`.types` 6 -> 4, plain respectTransparency 5 -> 5), erw 0 -> 0,
+  `change` 28 -> 28. 2 reductions (3116, 3140): after the review round both rows pass `.implicit`
+  (seamcheck `--cache none`, .lake/seams3.json: ok 29 -> 30, fail 38 -> 37 vs the round-1 run; neither
+  row is a FAIL), so neither carries an annotation. (Round 1 wrongly called both relocations; review
+  round 2 showed 3140 was a reduction, and making `congrArg`'s `a₁` explicit turned 3116 into one too.)
+
+  Per-site outcome:
+  | L | decl | outcome |
+  |---|---|---|
+  | 516 | recipAbelianizationIso_inv_ofMul_eq_tateNegClass | kept; annotated `upstream` (needs AddEquiv.toIntLinearEquiv, Additive) |
+  | 587 | deltaOne_augElt | kept (load-bearing for elaboration); existing construction annotation |
+  | 1049 | deltaFourZ_isInvariant | kept; existing construction annotation (declares a real ours seam, see below) |
+  | 1192 | deltaFourX_coboundary | kept; same |
+  | 2637 | rightColumn_inv_eq | kept; same |
+  | 2686 | deltaIso_hom_eq_tateδ_qSES | kept; same (hTwoZIsoHOneQModZ_inv API lemma already used; the residue is the `(1:ℤ)+1 = 2` eqToHom + qSES.X₁ = Zrep in `exact key2`) |
+  | 2772 | augCup_eq | kept; same (tateCup difficult) |
+  | 2844 | nu_pairing_identity | kept; same (tateCup difficult) |
+  | 3056 | deltaTwo_columnSum | kept; same |
+  | 3116 | nu_eq_columnSumClass | REMOVED (reduction): term proof `congrArg (a₁ := δ₁ (recip.inv (Additive.ofMul (of σ) : Additive (Abelianization G)))) … (deltaOne_augElt σ) |>.trans (deltaTwo_columnSum …)`; row passes `.implicit`; `show … from rfl` bridge gone |
+  | 3140 | finrec_explicit | REMOVED (reduction): term proof via nu_eq_rho + nu_eq_columnSumClass, row passes `.implicit`; `simp only [rhoNormQuot]` gone |
+
+  Why the group-A statements fight `.implicit`: the statements `… (Additive.ofMul (Abelianization.of σ))` elaborate
+  `Additive.ofMul` at `α := ↑(ModuleCat.of ℤ (Additive (Abelianization G)))` (= `Additive (Abelianization G)`),
+  so the argument `Abelianization.of σ : Abelianization G` typechecks only after unfolding Mathlib's plain def
+  `Additive` (seamcheck err `ARG Abelianization.of σ : Abelianization G ≠ ↑↧(Additive (Abelianization G))`).
+  That mismatch only bites when the badly elaborated subterm is itself a subterm of the PROOF term (the
+  checker re-infers its type); comparing it by isDefEq against a cleanly elaborated
+  `(Additive.ofMul (of σ) : Additive (Abelianization G))` succeeds at `.implicit`. In 3140, `nu_eq_rho`'s
+  generic `σ : Additive (Abelianization G)` re-elaborates it cleanly; in 3116 it first arrived through
+  `deltaOne_augElt`'s statement as `congrArg`'s inferred `a₁`, and giving `a₁` explicitly (clean spelling)
+  removed it. Any `rw`/`simp` whose motive contains the bad term still fails without the `.types` flag
+  ("target expression is not type-correct under the implicit transparency"), which is why L516 (rw ladder
+  through tateHNegTwoIsoAbelianization) keeps its flag. L516 additionally unfolds
+  `CFT.Foundations.tateHNegTwoIsoAbelianization`, whose body is itself not `.implicit`-type-correct
+  (`AddEquiv.toIntLinearEquiv` of Mathlib's `groupHomology.H1AddEquivOfIsTrivial` gives
+  `AddCommGroup.toIntModule`, meeting `H₁`'s `ModuleCat` module `homologyData.left.2.isModule`); tagging it
+  cannot help (it is already unfolded by `rw`), so it was NOT tagged and has no verdict file (seamcheck never
+  names it; the annotation is upstream). Restructuring it with a genuine `H₁.isModule`-linear equiv would rebuild
+  446 dependents and still leave the `Additive` statement seam.
+
+  Leave-one-out: removing all 7 other markers still ELABORATES (only 516 and 587 are needed by the
+  elaborator), but seamcheck then reports each of the 7 as a hidden `ours` row (needs_ours: augElt, deltaFourY/X,
+  deltaFourSource/deltaThreeTarget, hTwoZIsoHOneQModZ, tateCup, negSeamPullbackH0/negSeamBottomMap) — those
+  markers are declarations of real seams, not elaboration aids; removing them would be hiding. Restored.
+
+  Undeclared rows with non-empty needs_ours (§F43): `deltaThree_columnSum` (L2588) — NOT CAPTURED (whnf
+  heartbeat timeout, 164-constant superset naming negSeamPullbackH0/negSeamBottomMap); pre-existing baseline row,
+  the proof only uses the API lemmas (`tateNegSeamBottom_sTwo_apply`, `tateCohomologyNegOneIso_comp_tateNegSeamBottom`);
+  both definitions already carry api-lemma verdicts. Decided: no action (a superset row is not evidence).
+
+  Exit criteria met (count 11 -> 9, every remaining site annotated: construction with verdicts on every named
+  definition, or upstream). Groups C/B/E/D were not reworked this session; further yield there needs real `_apply`
+  API work at the consumer spelling (a proof rewrite per site, not a flag swap). Gate: `PORT_GATE_SEAM_CACHE=none
+  bash scripts/port-gate.sh` -> GATE PASS (hidden ours 0; the seam stage alone runs > 10 min, run it under nohup).
+
+  Lessons:
+  - Next time, run leave-one-out AND seamcheck together before believing a marker is "un-tested": in this module 7
+    of 11 markers came off with the module still green, yet each then showed up as a hidden `ours` row — elaboration
+    success says nothing about whether the marker declares a seam.
+  - Next time a statement has `Additive.ofMul x` at a `ModuleCat.of ℤ (Additive …)` carrier: it fails `.implicit` only
+    if that subterm appears in the proof term. Use a term-mode `congrArg … |>.trans …` proof (no motive, no flag) and
+    keep the subterm out: route through a lemma stated for generic `x : Additive (Abelianization G)` (`nu_eq_rho`,
+    finrec_explicit), or pass `congrArg`'s `a₁` explicitly with `(Additive.ofMul (of σ) : Additive (Abelianization G))`
+    (nu_eq_columnSumClass). Only if neither works annotate `::upstream::`.
+  - Next time, check a wrapper's own body at `.implicit` before proposing to tag it: `tateHNegTwoIsoAbelianization`
+    is ill-typed at `.implicit` (toIntLinearEquiv vs ModuleCat H₁ module), so a tag would not remove anything.
+  - Measured: a full seamcheck of this 3.2k-line module takes ~110 s with `--jobs 4`; the module itself builds in
+    ~15 s (`lake build CFT.FiniteReciprocity.Explicit`), so leave-one-out sweeps here are cheap.

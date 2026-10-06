@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.tateDual",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "use the existing `tateDual_apply` API lemma by `rw` (not `simp only`, whose dsimp step leaves an `id` cast that re-checks only by unfolding `tateDual`) in DualExactRow.tateDual_exact's naturality squares",
+   "outcome": "seam removed: tateDual_exact no longer needs tateDual",
+   "evidence": "seamcheck CFT.Duality.DualExactRow: before needs_ours=[CFT.Duality.ctsHomCharacterEquiv, CFT.Duality.tateDual], after needs_ours=[]"
+  }
+ ],
+ "reason": "`tateDual f` is an `AddMonoidHom` structure built by `ContinuousAddMonoidHom.comp` with proved `map_zero'`/`map_add'`: not a wrapper; `tateDual_apply` is the consumer API.",
+ "task": "port-duality-l57-2",
+ "date": "2026-10-06"
+}

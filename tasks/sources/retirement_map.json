@@ -1272,5 +1272,12 @@
   "sites": 1,
   "replacement": "(Rep.shortExact_res (⊤ : Subgroup G₂).subtype).2 (splittingSes2_shortExact C₂ c₂)",
   "techdebt": "TechDebt.md Part III §C15 table (Group-change rebuild, commit c79a71c2e): lemma `restrictedShortComplex_shortExact hS H` (TateChangeOfGroup) -> `(Rep.shortExact_res H.subtype).2 hS`, 'same (18 uses rewritten)'; the bare row of this map has no replacement because the argument order changes, so each argument spelling needs a whole-application key (precedent: the `restrictedShortComplex_shortExact (splittingSes1_shortExact (G := G)) H` rows of port-tatenakayama-l43-1; TechDebt.md Part II §21). Same proposition, a proof argument of `TateCohomology.δ` (proof-irrelevant): no statement change. Here `H = ⊤` and the group is `G₁`/`G₂`, split over two lines as in port-source. Added by task port-tatenakayama-l44-1 for CFT/TateNakayama/SplittingModuleGroupIso.lean (`splittingSes1_top_δ_naturality`, `splittingSes2_top_δ_naturality`)."
+ },
+ {
+  "removed": "tateCohomologyFunctor (k := k)",
+  "files": 1,
+  "sites": 2,
+  "replacement": "tateCohomologyFunctor (R := k)",
+  "techdebt": "TechDebt.md Part III §C4 alias table: `tateCohomologyFunctor` shadowed Mathlib's identical name (Mathlib/RepresentationTheory/Homological/TateCohomology/Basic.lean:140), and the deleted CFT alias named its ring binder `k` where Mathlib's is `R`; a named-argument site needs only the binder renamed (same constant, same arguments). Sibling of the `tateCohomologyFunctor (k := ℤ)` row (whole-application key; it must come after the `Foundations.tateCohomologyFunctor` row, which strips the prefix first). Sites: private lemma `tateFunctor_map_degree_cast` in CFT/Duality/FiniteLayerCupNegMap.lean (task port-duality-l47-2)."
  }
 ]

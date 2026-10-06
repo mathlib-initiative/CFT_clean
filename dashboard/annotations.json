@@ -82,6 +82,19 @@
   ],
   "note": "Inherited from port-source (per-declaration flag, already scoped there). Only Mathlib definitions load-bear (seamcheck: needs_ours = []). Without the flag, `rw [← ModuleCat.comp_apply, M.X₃.liftCycles_i]` fails to find `liftCycles ≫ iCycles` in the `ConcreteCategory.hom` goal produced by `ModuleCat.mono_iff_injective`, and a morphism-level restatement (`cancel_mono` then `liftCycles_i`) fails on the `Hom` type of the `ModuleCat.of k k ⟶ cycles` equation (the category instance reached through `CochainComplex (ModuleCat k) ℤ` vs `ModuleCat k`): Mathlib's `HomologicalComplex.liftCycles_i` is itself proved under `backward.isDefEq.respectTransparency false`. Port task port-classformations-l13-4."
  },
+ "CFT.Duality.FiniteLayerCupNegMap::backward.isDefEq.respectTransparency.types=false::negSuccSrcClass_eq_tateNegClass": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyπ",
+   "HomologicalComplex.iCycles",
+   "CochainComplex.ConnectData.cochainComplex",
+   "tateCohomologyFunctor",
+   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData"
+  ],
+  "note": "Marker inherited from port-source (BUMP A.1, `.types` knob): without it `rw [ShortComplex.moduleCatCyclesIso_inv_iCycles_apply]` fails (\"Did not find an occurrence\", the goal's `iCycles` is `(finiteLayerSc …).iCycles` vs `(tateComplex _).iCycles` spelled through Mathlib's `CochainComplex.ConnectData`/`tateComplexFunctor`). After `@[implicit_reducible]` on `CFT.Duality.negSuccSrcClass` (this task) seamcheck's load-bearing set names no CFT constant; the residual unfolds Mathlib's Tate-complex construction (`tateCohomologyFunctor`, `HomologicalComplex.homologyπ`, `ShortComplex.moduleCatLeftHomologyData`).",
+  "task": "port-duality-l47-2",
+  "date": "2026-10-06"
+ },
  "CFT.Duality.HomRepProfiniteTopologyLC::backward.isDefEq.respectTransparency=false::eSrc_continuous_toLC": {
   "cause": "upstream",
   "needs": [

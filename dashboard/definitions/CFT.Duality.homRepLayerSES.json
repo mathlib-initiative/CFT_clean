@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.homRepLayerSES",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in its defining module (ported in this task), rebuild, re-run seamcheck.",
+   "outcome": "seam removed in homRepLayerSES_shortExact",
+   "evidence": "seamcheck (`dashboard/tools/seamcheck.py --jobs 3`) before/after, .lake/seams.json: hidden `ours` in CFT.Duality.HomRepLayerSES 3 -> 0, CFT.Duality.FiniteLayerCupNegMap 1 -> 0 (negSuccSrcClass_eq_tateNegClass's needs no longer name a CFT constant); `lake build` of the three slab modules green."
+  }
+ ],
+ "reason": "Transparent wrapper: `ShortComplex.cokernelSequence (qStarU p hp A C U)`, a one-application relabel of Mathlib's cokernel sequence.",
+ "task": "port-duality-l47-2",
+ "date": "2026-10-06"
+}

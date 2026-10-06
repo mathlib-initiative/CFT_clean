@@ -1361,7 +1361,7 @@ lemma zmodToQModZ_invTop_eq {G' : Type} [Group G'] [Finite G'] [DecidableEq G']
       = zmodToQModZ hT
           (CFT.TateNakayama.inv C d hC hγ (⊤ : Subgroup G')
             ((Foundations.tateCohomologyResTopIso C 2).inv.hom W)) := by
-  rw [invTop_apply, zmodToQModZ_ringEquivCongr]
+  rw [invTop_apply_ringEquivCongr, zmodToQModZ_ringEquivCongr]
 
 /-- **`prop:finrec-inflation` — the pointwise inflation pairing identity.**  For
 `σ ∈ Γᵃᵇ` (write `σ̄ = pr σ`) and `χ̄ ∈ H¹(Γ/Δ, ℚ/ℤ)`,

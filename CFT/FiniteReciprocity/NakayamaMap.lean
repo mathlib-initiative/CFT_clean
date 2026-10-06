@@ -126,7 +126,7 @@ noncomputable def invTop (hC : IsClassModule C)
 
 /-- **Value of `invTop`** — the API consumers use instead of unfolding `invTop`:
 `invTop W` is `inv ⊤ (resTopIso⁻¹ W)` pushed along `ZMod.ringEquivCongr (#⊤ = #G)`. -/
-theorem invTop_apply (hC : IsClassModule C)
+theorem invTop_apply_ringEquivCongr (hC : IsClassModule C)
     (hγ : IsFundamentalClass C (tateClassOfCocycle C c)) (W : tateCohomology C 2) :
     invTop C c hC hγ W =
       ZMod.ringEquivCongr (Nat.card_congr (Subgroup.topEquiv (G := G)).toEquiv)
@@ -747,7 +747,7 @@ theorem invTop_tateClass (hC : IsClassModule C)
     invTop C c hC hγ (tateClassOfCocycle C c) = 1 := by
   -- `invTop γ = ringEquivCongr _ (inv ⊤ (resTopIso.inv γ))`, the middle map sends `γ ↦ 1`
   -- (`CFT.TateNakayama.inv_resTopIso_inv_tateClass`), and a ring equivalence sends `1 ↦ 1`.
-  rw [invTop_apply, CFT.TateNakayama.inv_resTopIso_inv_tateClass C c hC hγ, map_one]
+  rw [invTop_apply_ringEquivCongr, CFT.TateNakayama.inv_resTopIso_inv_tateClass C c hC hγ, map_one]
 
 /-- **The `H`-level invariant map sends the restricted fundamental class to `1`.**
 Same normalisation as `invTop_tateClass`, for the subgroup `H` and the restricted

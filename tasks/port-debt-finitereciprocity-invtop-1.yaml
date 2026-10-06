@@ -67,7 +67,7 @@ notes: |
   Session 1 (2026-10-06):
   - invTop (NakayamaMap.lean): body rewritten (statement unchanged) to a term-mode composite ending in Mathlib's
     `(ZMod.ringEquivCongr (Nat.card_congr Subgroup.topEquiv.toEquiv)).toAddEquiv` instead of `hcard ▸ AddEquiv.refl _`;
-    new rfl-API lemma `invTop_apply`. `invTop_tateClass` now `rw [invTop_apply, inv_resTopIso_inv_tateClass, map_one]`
+    new rfl-API lemma `invTop_apply` (renamed round 2, see below). `invTop_tateClass` now `rw [invTop_apply, inv_resTopIso_inv_tateClass, map_one]`
     (its `erw` and cast helper gone). Inflation.lean: new `zmodToQModZ_ringEquivCongr`; `zmodToQModZ_invTop_eq` is
     `rw [invTop_apply, zmodToQModZ_ringEquivCongr]`, marker + annotation removed (row 1 cleared).
   - tnZeroDual_naturality_res_corDual (row 3): `hL`/`hR` now apply `tnZeroDual_hom_apply` in term mode instead of `rfl`.
@@ -81,7 +81,17 @@ notes: |
     gone — not load-bearing, no verdict written.
   - Verdicts: dashboard/definitions/CFT.FiniteReciprocity.invTop.json, CFT.FiniteReciprocity.tnZeroDual.json (api-lemma).
 
+  Round 2 (2026-10-06, reviewer): the new lemma was renamed `invTop_apply` -> `invTop_apply_ringEquivCongr`, because
+  `CFT.FiniteReciprocity.invTop_apply` is port-source's name (CFT/FiniteReciprocity/InvTopGroupIso.lean:118, RHS via
+  `zmodCastCard (Subgroup.topEquiv)`; unported, task port-finitereciprocity-l51-1). Users repointed (invTop_tateClass,
+  zmodToQModZ_invTop_eq, invTop verdict file, naturality_ver_square annotation note). Hand-off paragraph added to
+  tasks/port-finitereciprocity-l51-1.yaml: its `invTop_apply` must be proved from `invTop_apply_ringEquivCongr` plus
+  agreement of `ZMod.ringEquivCongr h` and `zmodCastCard Subgroup.topEquiv` (both ring maps: `ZMod.intCast_surjective`,
+  `map_intCast`, `zmodCastCard_intCast`); `castTop_eq_zmodCastCard` is no longer on that path.
+
   Lessons:
+  - Next time you add a new declaration while changing a body, `git grep -n '<name>' port-source -- CFT` first: an
+    unported port-source module may own the name with a different statement (cost here: one review round).
   - Next time a definition ends in a `h ▸ AddEquiv.refl _` cardinality cast, replace the cast by Mathlib's
     `ZMod.ringEquivCongr h` (or `finCongr`, `Equiv.cast`-free congr equivs) in the body: consumers then peel it with
     `subst` + `ZMod.ringEquivCongr_refl_apply` and `map_one`, and the rfl `_apply` lemma clears the seam.

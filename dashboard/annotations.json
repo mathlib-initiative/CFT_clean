@@ -3019,10 +3019,6 @@
    "depends_on": [],
    "note": "derived-from-file-level"
   },
-  "CFT.Foundations.Shapiro::backward.isDefEq.respectTransparency=false::cor_comp_sh_eq_zero": {
-   "cause": "construction",
-   "reason": "Refreshed 2026-10-05 (task port-debt-foundations-shapiro-1, revision 3): flag re-measured load-bearing as the declaration of an `ours` seam (`CFT.Foundations.corNorm`) only — the coind evaluation moved to `coind_invariants_apply_eq` — see the top-level annotation `CFT.Foundations.Shapiro::backward.isDefEq.respectTransparency=false::cor_comp_sh_eq_zero`."
-  },
   "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::groupCohomologyIso_barResolution_hom": {
    "cause": "upstream",
    "reason": "Refreshed 2026-10-03 (task port-debt-foundations-shapiroglue-1): flag measured load-bearing; Mathlib-only load-bearing set — see the top-level annotation `CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::groupCohomologyIso_barResolution_hom` for the seam and the upstream fix."
@@ -10951,15 +10947,6 @@
   "task": "port-debt-foundations-shapiro-1",
   "date": "2026-10-05"
  },
- "CFT.Foundations.Shapiro::backward.isDefEq.respectTransparency=false::cor_comp_sh_eq_zero": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Foundations.corNorm"
-  ],
-  "note": "Declared seam (task port-debt-foundations-shapiro-1). Re-measured in revision 3 on the current code (after the coind evaluation was extracted to `coind_invariants_apply_eq`, which `hconst` now cites): replacing the flag by `attribute [local implicit_reducible] groupCohomology.functor in` compiles (`lake env lean`, no errors; without that attribute the closing `rw [groupCohomology.functor_map, e3]` fails: `Did not find an occurrence of the pattern @Eq (?m ⟶ groupCohomology.H0 B) …`), but seamcheck (`.lake/seams-m.json`) then reports a HIDDEN `ours` row, needs_ours = [CFT.Foundations.corNorm] (minimal: needs_ours_superset false), err `ARG Rep.invariantsFunctor._proof_2 …`; the `Representation.coind._proof_1` residue that revision 2's row carried is gone (it is now declared on `coind_invariants_apply_eq`). The ours seam is the `change corNormRaw B H …` step of the invariants identity `hinv`, which reads `↑(corNorm B H y)` as `corNormRaw B H ↑y`. `corNorm` is a structure-literal linear map with verdict `api-lemma` (dashboard/definitions/CFT.Foundations.corNorm.json), but its rfl API lemma `CFT.Foundations.corNorm_apply_coe` lives in CFT/Cup/Functorial.lean, downstream of this module; the task scope forbids touching Corestriction.lean, so the flag stays as the declaration of that seam. Fix (task port-debt-foundations-shapiro-1-1): move `corNorm_apply_coe` next to `corNorm`, `rw` with it instead of the `change`, and replace the flag by the local `groupCohomology.functor` attribute (residue then `upstream`).",
-  "task": "port-debt-foundations-shapiro-1",
-  "date": "2026-10-05"
- },
  "CFT.Foundations.Shapiro::upstream::shPhi_naturality": {
   "cause": "upstream",
   "needs": [
@@ -11519,6 +11506,23 @@
   ],
   "note": "Marker inherited from port-source (BUMP A.1, `.types` knob): without it `rw [ShortComplex.moduleCatCyclesIso_inv_iCycles_apply]` fails (\"Did not find an occurrence\", the goal's `iCycles` is `(finiteLayerSc …).iCycles` vs `(tateComplex _).iCycles` spelled through Mathlib's `CochainComplex.ConnectData`/`tateComplexFunctor`). After `@[implicit_reducible]` on `CFT.Duality.negSuccSrcClass` (this task) seamcheck's load-bearing set names no CFT constant; the residual unfolds Mathlib's Tate-complex construction (`tateCohomologyFunctor`, `HomologicalComplex.homologyπ`, `ShortComplex.moduleCatLeftHomologyData`).",
   "task": "port-duality-l47-2",
+  "date": "2026-10-06"
+ },
+ "CFT.Foundations.Shapiro::upstream::cor_comp_sh_eq_zero": {
+  "cause": "upstream",
+  "needs": [
+   "LinearMap.ofClass",
+   "Subgroup.subtype",
+   "QuotientGroup.quotientRightRelEquivQuotientLeftRel",
+   "groupCohomology.functor",
+   "Quotient.mk",
+   "Quot.map",
+   "Submodule.subtype",
+   "Quotient.map'",
+   "LinearMap.codRestrict"
+  ],
+  "note": "RELOCATED, ours seam removed (task port-debt-foundations-shapiro-1-1): the flag fell, replaced by `attribute [local implicit_reducible] groupCohomology.functor in` (load-bearing: without it the closing `rw [groupCohomology.functor_map, e3]` fails). The former `ours` seam on `CFT.Foundations.corNorm` (the `change corNormRaw B H …` step of `hinv`) is gone: the rfl API lemma `corNorm_apply_coe` moved from CFT/Cup/Functorial.lean next to `corNorm` in CFT/Foundations/Corestriction.lean and is used by `rw`; the right-hand side `↑((invariantsFunctor k G).map (shCounit H B)).hom x` is read by a local rfl `hR` (Mathlib's `invariantsFunctor_map_hom` simp lemma produces a term ill-typed at `.implicit`: `Rep.invariantsFunctor._proof_2` expects the `Representation.coind …` spelling). Seamcheck row (`.lake/seams.json`): needs_ours = [], err `LET fun x => rfl …` (`hR`, through `LinearMap.codRestrict`/`Submodule.subtype`) plus the `heq` quotient-equivalence `change`. Upstream: an `invariantsFunctor_map_hom_apply_coe` simp lemma typed at implicit in Mathlib's Invariants.lean.",
+  "task": "port-debt-foundations-shapiro-1-1",
   "date": "2026-10-06"
  }
 }

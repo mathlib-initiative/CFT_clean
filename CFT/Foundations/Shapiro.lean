@@ -1497,7 +1497,9 @@ end DegreeZero
 
 section DegreeZeroCounit
 
-set_option backward.isDefEq.respectTransparency false in
+-- `groupCohomology.functor k G 0` is opened so that the closing
+-- `rw [groupCohomology.functor_map, e3]` sees the `map` of the functor (Mathlib definition).
+attribute [local implicit_reducible] groupCohomology.functor in
 /-- **Corestriction correspondence, degree 0** (blueprint `foundations:shapiro`,
 Prop. 1.13). The `n = 0` instance of `cor_comp_sh_eq`: the ordinary Shapiro
 isomorphism `sh H (Res B) 0` followed by degree-0 corestriction `cor B H 0`
@@ -1522,8 +1524,8 @@ theorem cor_comp_sh_eq_zero (B : Rep k G) (H : Subgroup G) [Finite (G ⧸ H)] :
   -- inversion `G ⧸ H ≃ H \ G`). A general lemma to extract? `hconst` ("a `G`-invariant coinduced
   -- function is constant") was shared with `shEval1`'s membership proof: extracted as
   -- `coind_invariants_apply_eq`, which also isolates the upstream `Representation.coind` seam.
-  -- Wrong construction or circular? No. The flag here declares only the `corNorm` seam of the
-  -- `change corNormRaw …` step (task port-debt-foundations-shapiro-1-1).
+  -- Wrong construction or circular? No. The `corNorm` value is read through its API lemma
+  -- `corNorm_apply_coe` (task port-debt-foundations-shapiro-1-1).
   classical
   set A := Rep.res H.subtype B with hA
   -- A `G`-invariant coinduced function is constant (`coind_invariants_apply_eq`).
@@ -1543,12 +1545,16 @@ theorem cor_comp_sh_eq_zero (B : Rep k G) (H : Subgroup G) [Finite (G ⧸ H)] :
     apply LinearMap.ext
     intro x
     apply Subtype.ext
-    -- Reduce both sides to values.
-    simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply,
-      invariantsFunctor_map_hom]
-    change corNormRaw B H ((shEval1 H A x : A))
-        = (shCounit H B).hom (x.1 : (coind H.subtype (Rep.res H.subtype B)).V)
-    rw [shEval1_coe_apply, shCounit_hom_apply, corNormRaw, LinearMap.sum_apply]
+    -- Reduce both sides to values: `corNorm` through its API lemma `corNorm_apply_coe`, the
+    -- `invariantsFunctor` side through the rfl `hR` (Mathlib's `invariantsFunctor_map_hom`
+    -- rewrites it to a term ill-typed at `.implicit`).
+    have hR : ∀ y : (coind H.subtype A).ρ.invariants,
+        Subtype.val (p := fun b => b ∈ B.ρ.invariants)
+            (((invariantsFunctor k G).map (shCounit H B)).hom y)
+          = (shCounit H B).hom (y.1 : (coind H.subtype (Rep.res H.subtype B)).V) := fun _ => rfl
+    simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply]
+    rw [hR, corNorm_apply_coe, shEval1_coe_apply, shCounit_hom_apply, corNormRaw,
+      LinearMap.sum_apply]
     -- Reindex the right-coset sum by inversion `e : G ⧸ H ≃ H \ G`.
     set e : G ⧸ H ≃ Quotient (QuotientGroup.rightRel H) :=
       (QuotientGroup.quotientRightRelEquivQuotientLeftRel H).symm with he

@@ -210,9 +210,10 @@ theorem finiteLayerCupCochainNegOne_mem_cocycles
     (z : finiteLayerCycles A C V (-1)) :
     finiteLayerCupCochainNegOneRaw A C V yRep z ∈ cocycles₂ (Rep.quotientToInvariants C
         (V : Subgroup G)) := by
-  -- Length (51 lines with comments): necessary. The norm-kernel premise was extracted (it duplicated
-  -- `negOneTateCoord_normCoinvariants_zero`, ~35 lines inline at port-source); what remains is
-  -- the inhomogeneous-`d₂` → `d₂₃` translation on `![g, h, j]` (three `contractNth` faces).
+  -- Length (51 lines with comments): necessary. The norm-kernel premise was extracted (it
+  -- duplicated `negOneTateCoord_normCoinvariants_zero`, ~35 lines inline at port-source); what
+  -- remains is the inhomogeneous-`d₂` → `d₂₃` translation on `![g, h, j]` (three `contractNth`
+  -- faces).
   -- A general lemma `d₂ f = 0 → (fun p => f ![p.1, p.2]) ∈ cocycles₂` (via Mathlib's
   -- `comp_d₂₃_eq`) would absorb it; it has one consumer here, so not extracted.
   -- Direct, not circular.

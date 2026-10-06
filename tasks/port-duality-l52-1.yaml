@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l52-1
 title: "Port 2 Duality module(s), import level 52, slab 18: FiniteLayerCupCochainZeroHomology, FiniteLayerDegOneInvMapBridge"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l44-3, port-cup-l22-1, port-duality-l51-2, port-finitereciprocity-l49-1, port-finitereciprocity-l51-1, port-profinitecup-l26-1]
 summary: "Port 2 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
@@ -56,3 +56,26 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  Completed 2026-10 by worker (worktree_000506). Both modules ported, green, GATE PASS.
+  - Retired names: `fixedRep X U` / `CFT.ProfiniteCohomology.fixedRep` -> `Rep.quotientToInvariants X U`
+    (map row; the `open CFT.ProfiniteCohomology (fixedRep)` line deleted); qualified
+    `CFT.Foundations.tateCohomology` -> Mathlib root `tateCohomology` (map row). `AddMonoidHom.coe_coe`
+    (deprecated) -> `AddMonoidHom.coe_ofClass`.
+  - FiniteLayerDegOneInvMapBridge: file-level `attribute [local instance] Fintype.ofFinite` was dead, deleted;
+    `[IsTopologicalGroup G]` dropped from the section `variable` line (unused by every theorem; equivalent to
+    `omit` on both); `set_option linter.unusedDecidableInType false in` on the two theorems whose port-source
+    statement binds `[DecidableEq G']` explicitly.
+  - FiniteLayerCupCochainZeroHomology: the inherited default-transparency rewrite of `tateCup_explicit_p0`
+    against the `profiniteLayerCup` unfolding is now a plain `rw`, after
+    `dsimp only [Int.reduceToNat, Int.reduceAdd, Nat.reduceAdd] at hexp ⊢; simp only [eqToHom_refl, id_apply]`.
+    New general lemma `H2π_eq_π_cocyclesMk_reindex` replaces the two duplicated `have`s; main proof now 36 lines.
+    `omit [TotallyDisconnectedSpace G] [Module.Finite ℤ ↑A] in` on two theorems (linter).
+  - Seams: 0 hidden ours, 0 declared. The one uncaptured row (`finiteLayerCupCochainMapZero_H2π`, superset
+    names `tensorCoeff`/`tateCup`) passes the gate's ours-blocked check; both definitions already have verdicts.
+  Lessons:
+  - Next time a default-transparency rewrite fails only because a definition's `eqToHom` casts sit at
+    `Int.toNat 2` / `0 + 2` indices, run `dsimp only [Int.reduceToNat, Int.reduceAdd, Nat.reduceAdd] at h ⊢`
+    then `simp only [eqToHom_refl, CategoryTheory.id_apply]`: the dsimprocs normalise the dependent indices
+    (defeq, so no motive error) and plain `rw` matches.
+

@@ -291,8 +291,9 @@ private lemma zmodQZTorsionEquiv_coe {G : Type} [Group G] [Finite G] [DecidableE
         ℚ ⧸ Submodule.span ℤ {(1 : ℚ)}) = zmodQZ (G := G) a := rfl
 
 -- The unfolded body of `nakayamaTateDualIso` is not type-correct at `.implicit` transparency:
--- `qArrowCharEquiv X : … ≃ₗ (X →+ AddCircle 1)` is used at `… ≃ₗ CharacterModule X` (Mathlib's
--- `CharacterModule` is a plain `def`), and the `ihom`-object carrier
+-- our `qArrowCharEquiv X : … ≃ₗ (X →+ AddCircle 1)` is used by our `codEquiv` let-binding at
+-- `… ≃ₗ CharacterModule X` (two of our own spellings; Mathlib's `CharacterModule` being a plain
+-- `def` only makes them differ at `.implicit`), and the `ihom`-object carrier
 -- `ModuleCat.of ℤ ↑(tateCohomology A (2 - i))` carries the `homologyData.left` `AddCommGroup`
 -- instance (`default`-defeq only).  Every rewrite in the unfolded goal therefore needs the flag
 -- (without it `rw [ModuleCat.ihom_map_apply]` fails, motive not type-correct).
@@ -361,11 +362,9 @@ lemma nakayamaTateDualIso_toAddEquiv_apply {G : Type} [Group G] [Finite G]
         = (ihom (tateCohomology A (2 - i))).map (eqToHom hd)),
     ModuleCat.ihom_map_apply]
   -- After pushing the relabel through `ihom.map`, both sides are the same `eqToHom`
-  -- transport of the curry-adjoint value: definitionally equal by `monoidalClosed_curry`/braiding
-  -- unfolding (now cheap, the outer identifications having been peeled).  This step was an
-  -- `erw` of `ModuleCat.hom_comp`, `LinearMap.comp_apply` whose rewrites were never needed:
-  -- it closed by its trailing `rfl`.
-  rfl
+  -- transport of the curry-adjoint value; `erw` closes it by `monoidalClosed_curry`/braiding
+  -- definitional unfolding (now cheap, the outer identifications having been peeled).
+  erw [ModuleCat.hom_comp, LinearMap.comp_apply]
 
 /-- **Applied form of the finite Nakayama–Tate Pontryagin equivalence**
 (`cf:nakayama-tate-profinite`, finite layer; `tn:nakayama-tate` Pontryagin-dual

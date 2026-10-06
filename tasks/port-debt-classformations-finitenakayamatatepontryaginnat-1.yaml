@@ -100,32 +100,34 @@ description: |
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 9, "change": 2, "respectTransparency": 1, "heartbeats_or_recdepth": 0}.
 
-  Session 1 (2026-10, worker): counts before -> after (module CFT/ClassFormations/FiniteNakayamaTatePontryaginNat.lean):
-  core set_option 1 -> 1; erw 9 -> 3; change 2 -> 2 (no change/show added). seamcheck before = after:
-  ok 9, fail 4, declared 1 (nakayamaTateDualIso_toAddEquiv_apply, captured=false), hidden 3 (all
-  upstream-only: invTop_inf_eq, map_id_eq_map_resFixedTriv_comp_inf, comp_kerQuotEquiv_mk'), hidden ours 0.
+  Session 1 (2026-10, worker), corrected in round 2 after review: counts before -> after (module
+  CFT/ClassFormations/FiniteNakayamaTatePontryaginNat.lean): core set_option 1 -> 1; erw 9 -> 5;
+  change 2 -> 2 (no change/show added). seamcheck before = after: ok 9, fail 4, declared 1
+  (nakayamaTateDualIso_toAddEquiv_apply, captured=false), hidden 3 (all upstream-only: invTop_inf_eq,
+  map_id_eq_map_resFixedTriv_comp_inf, comp_kerQuotEquiv_mk'), hidden ours 0.
 
   Per-site outcome:
   - flag `respectTransparency.types false` (on the API lemma): KEPT. Root cause is not (only) the
     homologyData instance: the unfolded `nakayamaTateDualIso` body is type-incorrect at `.implicit`
-    because `qArrowCharEquiv X : _ ≃ₗ (X →+ AddCircle 1)` is used at `_ ≃ₗ CharacterModule X`
-    (Mathlib `CharacterModule` is a plain def; no bridging equiv in Mathlib). Every `rw` motive in the
-    unfolded goal is then ill-typed without the flag. Annotation note in dashboard/annotations.json
-    updated with this; verdict file of nakayamaTateDualIso got a second `tried` entry.
+    because our `qArrowCharEquiv X : _ ≃ₗ (X →+ AddCircle 1)` (NakayamaMap.lean) is used by our
+    `codEquiv` let-binding (FiniteNakayamaTatePontryagin.lean) at `_ ≃ₗ CharacterModule X`. Both
+    spellings are ours: this is NOT upstream debt; Mathlib's plain-def `CharacterModule` only makes
+    them differ at `.implicit`. Restating `qArrowCharEquiv` would be a port-source statement change
+    (out of scope); re-typing the `codEquiv` step via a new CharacterModule-codomain def is filed as
+    task port-debt-classformations-finitenakayamatatepontryaginnat-2. Annotation note and verdict
+    file of nakayamaTateDualIso updated accordingly (cause stays `construction`).
   - erw codEquiv_apply: KEPT (twin `codEquiv_apply'` at `X : ModuleCat ℤ`, `P : (ihom X).obj T`
     tried: `rw` fails with the same CharacterModule mismatch).
   - erw ModuleCat.hom_comp (first chain): KEPT (motive at `ModuleCat.of ℤ ↑(tateCohomology A (2-i))`
     with `homologyData.left` instance not type-correct).
   - erw LinearMap.comp_apply, ModuleCat.hom_ofHom, AddEquiv.trans_apply, zmodQZTorsionEquiv_coe:
-    REMOVED, plain `rw` now.
+    REMOVED, plain `rw` now (reviewer confirmed each compiles under strict `respectTransparency.types true`).
   - erw AddEquiv.coe_toLinearEquiv: KEPT (same motive error as hom_comp).
-  - final erw ModuleCat.hom_comp, LinearMap.comp_apply: REMOVED, replaced by `rfl` (the erw closed via
-    its trailing rfl; the rewrites were inert). The lemma was already declared, so this does not hide
-    a seam.
-  The only way to remove the flag would be to change `nakayamaTateDualIso`'s body so that its
-  codomain step is typed at `X →+ AddCircle 1` up to a Mathlib-API iso into `CharacterModule X`;
-  Mathlib has no such API (CharacterModule.lean: only `congr`, `dual`, `homEquiv`, curry/uncurry), so
-  this is an upstream convention, not worth a follow-up here.
+  - final erw ModuleCat.hom_comp, LinearMap.comp_apply: KEPT. Round 1 replaced it by a bare `rfl`;
+    the reviewer showed that is a repair, not a removal: `with_reducible rfl` (erw's trailing rfl)
+    fails, strict `with_implicit rfl` fails, and the default-transparency rewrite is what identifies
+    `(eqToHom ⋯).hom ((nakayamaPairing D A i).hom (α ⊗ₜ y))` with the `nakayamaAdjoint` composite.
+    Restored with its original comment in round 2.
 
   Lessons:
   - next time, before designing carrier twins, remove the flag in a scratch copy
@@ -134,6 +136,10 @@ notes: |
     real seam (`CharacterModule` vs `→+`), not the one the task guessed (homologyData instance).
   - next time, test each lemma of a multi-lemma `erw [a, b, c]` as a separate `rw` in parallel scratch
     variants: 4 of 6 were plain-`rw`-able, the `erw` was only needed for two of them.
-  - next time, watch for a closing `erw [...]` that is really a `rfl` (erw's trailing rfl closes the
-    goal): try `rfl` first.
-
+  - next time, before replacing a closing `erw [...]` by `rfl`, run `with_reducible rfl` and
+    `set_option backward.isDefEq.respectTransparency.types true in with_implicit rfl` on that goal:
+    if only a default-transparency `rfl` closes it, the `erw` stays (a bare `rfl` there is a repair,
+    TechDebt.md §C18 / §8 absorber test).
+  - next time, before calling a `.implicit` type mismatch "upstream", check who owns both sides of the
+    mismatch: a Mathlib plain `def` (`CharacterModule`) only explains the difference; if both
+    spellings are ours, the debt is ours.

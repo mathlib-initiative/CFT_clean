@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l45-1
 title: "Port 1 Duality module(s), import level 45, slab 17: TopologicalPairing"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l01-1, port-classformations-l02-1, port-classformations-l44-3, port-cup-l19-1, port-duality-l01-1, port-duality-l25-1, port-profinitecohomology-l02-1, port-profinitecohomology-l04-1, port-profinitecohomology-l05-2, port-profinitecohomology-l07-3, port-profinitecohomology-l24-1, port-profinitecup-l26-1]
 summary: "Port 1 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,39 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  Session 2026-10-05/06 (worker, worktree_000448): module ported, green, 0 warnings.
+  - TopRep reshape (CONTCOHOM_TOPREP.md §2) for the apex/continuous-cohomology part (`apexIso`, `continuousCohomology 2
+    (discreteModel C)`, `continuousInf`), names/hypotheses kept.
+  - Tagged `@[implicit_reducible]` (verdict files under dashboard/definitions/): `apexIso` (iso composite), `homRepApply`
+    (coercion relabel), `homRepEv`, `homRepEvSet`, `homRepGen`, `homRepRank`, `homRepW`. The four `homRepProfiniteGrp*`
+    wrappers in Duality/ProfiniteAssembly were already tagged (existing verdicts cited; not touched here).
+  - Revision (review turn 2): `homRepFix` is a `.choose`, not a wrapper — tag removed; verdict `api-lemma`:
+    `homRepFix_spec` unfolds it via the equation lemma (`revert g; rw [homRepFix]; intro g; exact …choose_spec`), strict
+    check clean. Dropped the `e1 := rfl`/`rw` ladder (use `sigmaMap_apply`); `hRHS` via `AddSubmonoidClass.coe_finsetSum`
+    + `AddSubgroupClass.coe_zsmul`; `hap`/`hapL` via `LinearMap.toAddMonoidHom_coe` / `simp only [..., LinearMap.coe_mk]`.
+  - For Edison: `homRep_isLevelCompact` has an unused hypothesis `fmC : FormationModule C` (port-source statement, kept for
+    sigdiff); silenced with `have _ := fmC` instead of `set_option linter.unusedVariables false in`.
+  - API lemmas (rfl, the intended unfolding point): `dualityPairing_apply`, `finiteLayerDualityPairing_apply`, and the `₂`/`₁`
+    variants; the three `*_reflection` proofs `rw` with them instead of `change` (before: blockours FAIL on all three; after:
+    blockours OK).
+  - Declared seam: `homRep_continuous_sigmaMap` (`respectTransparency.types false`), annotated `upstream` (`Rep.ihom` carrier).
+  - Unjudged: `apexIso_hom_tateProfiniteι` is uncaptured with blockours HB-TIMEOUT at 10^6 units (recorded set names only
+    ForMathlib's `ContRepresentation.relInvariants`/`relInvariantsRho`); its one `erw` is kept (`rw` fails: diagram at
+    `finiteLayerSystem C (Int.toNat 2)` vs the lemma's `finiteLayerSystem C 2`).
+  - Extractions: `homRepGen_exists_lift` (from `homRepEv_range_eq`), `isClosed_setOf_imp` (from `homRepEv_isClosed_set`);
+    three-question comments on the five proofs > 40 lines (none > 100).
+  Lessons:
+  - Next time, when a reflection/characterisation theorem opens with `change <unfolded def value>`, add a `<def>_apply`
+    rfl lemma next to the def and `rw` with it: that alone turned three uncaptured blockours-FAIL rows into OK here.
+  - Next time, run seamcheck with the gate's flags (`--cache auto --upstream min --hb-recheck-units 40000000
+    --uncaptured-ours-check-units 1000000`) under `nohup … &`: on this 1700-line module it took ~20 min (one blockours unit
+    alone >15 min), far past the 600 s tool cap; the plain invocation does not run the blockours check at all, so its
+    uncaptured rows say nothing about the gate verdict.
+  - Watch for `rw … at h` on a hypothesis about `liftQ (ker φ) g hle`: rewriting `φ` breaks the motive (`hle : φ.ker ≤ …`);
+    compute the two sides as separate `have`s and `rw [← h1, h, h2]` in the goal instead.
+  - Next time, `unfold d at h` does not remove a seam on a `.choose`-bodied `d` (the hypothesis is cast by defeq); in the
+    spec lemma `revert h; rw [d]; intro h` instead — the rewrite goes through `d.eq_1` and the strict check passes.
+  - Next time, the coercion of a `•` on an `invSub`/submodule element of a `Rep ℤ` is `AddSubgroupClass.coe_zsmul`, not
+    `Submodule.coe_smul` (the latter misses: the action elaborates as `zsmul`).
+  - Never `pkill -f '<pattern>'` from the bash tool with the pattern on the same command line: it kills the tool's own shell.

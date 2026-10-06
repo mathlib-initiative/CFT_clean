@@ -11181,5 +11181,14 @@
   "note": "New theorem, extracted from `sh_zero` (task port-debt-foundations-shapiro-1), with `attribute [local implicit_reducible] Rep.barResolution CategoryTheory.Functor.mapProjectiveResolution in` (both measured load-bearing): `linYonedaPrecomp (barResolution k H) …` is typed at `(barResolution k H).complex` while `inhomogeneousCochainsIso A` is typed at `barComplex k H`, and `shRes H` reaches the bar resolution through `Functor.mapProjectiveResolution`. The former `erw [hcoev]`/`erw [hsymm]` are plain `rw`: `hcoev`/`hsymm` now quantify over the element at the goal's spelling (`((barResolution k H).complex.linearYonedaObj k A).X 0`, resp. `((barComplex k G).linearYonedaObj k (coind A)).X 0`) with a type ascription to the `Rep` hom on the right-hand side. The row still fails the `.implicit` re-check on Mathlib-only constants (the local `have`s are generator-evaluation facts read off Mathlib's isos). Upstream: generator-evaluation lemmas for `inhomogeneousCochainsIso` and `resCoindHomEquiv`; roadmap L (#32840).",
   "task": "port-debt-foundations-shapiro-1",
   "date": "2026-10-05"
+ },
+ "CFT.Duality.TopologicalPairing::backward.isDefEq.respectTransparency.types=false::homRep_continuous_sigmaMap": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.ihom"
+  ],
+  "note": "Load-bearing set Mathlib-only after `homRepApply` was tagged `@[implicit_reducible]` (seamcheck, task port-duality-l45-1; before the tag: [Rep.ihom, CFT.Duality.homRepApply, CFT.Duality.homRepW]). The element of the internal-hom carrier `↑(homRep A C) = ↑((Rep.ihom A).obj C)` is used at the hV2-pinned linear-map type `homRepLM A C`, which is only definitional through Mathlib's `Rep.ihom`. Removing the flag breaks `simp only [homRepApply, map_sum, map_zsmul]` (`typeclass instance problem is stuck AddCommMonoid ?m`). Fix upstream: a reducible `Rep.ihom_obj` carrier lemma / `FunLike` instance on `(Rep.ihom A).obj C`.",
+  "task": "port-duality-l45-1",
+  "date": "2026-10-05"
  }
 }

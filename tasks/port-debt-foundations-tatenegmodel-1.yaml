@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-tatenegmodel-1
 title: 'Debt reduction: Foundations.TateNegModel — 5 set_option, 2 erw: normalize the reduce/ModuleCat seam, add a coinvariantsTensorFreeLEquiv
   API lemma, respell π/functor changes'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'TateNegModel.lean carries 5 scoped core `set_option backward.isDefEq.respectTransparency false in` (lines 326, 466,
@@ -113,3 +113,56 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 5, "erw": 2, "change": 8, "respectTransparency": 5, "heartbeats_or_recdepth": 0}.
+
+  Done 2026-10-06 (port-debt-foundations-tatenegmodel-1). Counts before -> after (CFT/Foundations/TateNegModel.lean):
+  set_option_core 5 -> 1, respectTransparency 5 -> 1, erw 2 -> 0, change (tactics) 8 -> 6, heartbeats 0 -> 0.
+  sigdiff vs port/cft rule 5 OK (only additions); GATE PASS (hidden ours 0, declared ours 0).
+
+  Per-site outcome:
+  - #6 reduce_apply_single_sum (erw): demoted to rw via NEW `coinvariantsTensorFreeLEquiv_coinvariantsTensorMk_single`
+    (term-mode, Mathlib's coinvariantsTensorFreeToFinsupp_mk_tmul_single at the coinvariantsTensorMk spelling);
+    verdict dashboard/definitions/Rep.coinvariantsTensorFreeLEquiv.json (api-lemma). Row now passes .implicit.
+  - #7 coinvariantsTensorFreeLEquiv_map_diagonalSuccIsoFree_coinvariantsTensorMk (erw): demoted to rw, same lemma.
+    Row still fails .implicit on Mathlib-only constants from its pre-existing `have hmap := rfl` (not ours).
+  - #1 reduce_apply (flag): REMOVED. Without the flag `simp only` closes the goal; the terminal `rfl` was deleted.
+    Row passes .implicit.
+  - #2 dualityCoinvMap_injective (flag): REMOVED (same: inner `rfl` deleted). RELOCATED: row still fails on
+    Function.Injective only (NOT-A-PI convention); annotation `CFT.Foundations.TateNegModel::upstream::dualityCoinvMap_injective`.
+  - #4 reduceCycle_π_eq_zero_iff_boundary (flag): REMOVED. The flag was needed only by
+    `rw [LinearMap.codRestrict_apply]` on `S.moduleCatToCycles w`; replaced by direct `exact`/`rw [hval]`.
+    The `change S.homologyπ.hom z = 0 ↔ _` stays (baseline): `rw [groupHomology.π, HomologicalComplex.homologyπ]`
+    succeeds but leaves ModuleCat.Hom.hom's type args at `cycles A n`/`groupHomology A n`, so the next rw fails
+    "not type-correct under implicit" — intrinsic Mathlib seam, cite dashboard/definitions/HomologicalComplex.cycles.json
+    (difficult). RELOCATED; annotation `CFT.Foundations.TateNegModel::upstream::reduceCycle_π_eq_zero_iff_boundary`.
+  - #5 tateNegClass_map (flag + 2 change): REMOVED with both changes. NEW `tateCohomologyIsoGroupHomology_inv_comp_map`
+    (term-mode: `(isoGroupHomology m n hmn).inv.naturality φ).symm`, stated on the wrapper's objects
+    `groupHomology A n`/`tateCohomology A m`), then a single rw chain
+    `tateNegClass, ← ModuleCat.comp_apply, <lemma>, ModuleCat.comp_apply, π_map_apply, cyclesMap_reduceCycle`.
+    Row passes .implicit. tateCohomologyIsoGroupHomology already had a `tagged` verdict (cited, budget not re-spent).
+  - #3 inhomogeneousChains_d_dualHomChainsXEquiv (flag): KEPT, annotation re-caused `upstream` (occurrences entry
+    updated + top-level key with needs [HomologicalComplex.unop, CategoryTheory.linearYoneda]). Root: the STATEMENT
+    of dualHomChainsXIso_symm_comm (CompleteResolutionTateBridge, out of scope) composes maps whose shared object is
+    `((linearYoneda k _).obj B).obj (op X)` vs `(dualStandardComplexHomComplex B).X (n+1)`; every rw on that
+    composite (Iso.eq_comp_inv, ModuleCat.hom_comp at hpt, dualHomChainsXIso_symm_hom_apply) fails without the flag.
+    Tried: congrArg/LinearMap.congr_fun pointwise + rw chain (same error). Fix needs CompleteResolutionTateBridge:
+    restate dualHomChainsXIso with source `(dualStandardComplexHomComplex B).X n` or add an `_X` iso API.
+  - Extra: the gate's inherited-block check (blocks run to the next DECL_START, which does not stop at a removed
+    `set_option … in` line before a docstring) made `dualityCoinvMap_ofMulActionValueEquiv_symm` non-inherited, exposing
+    its hidden ours seam on `dualityCoinvMap`; fixed with NEW `dualityCoinvMap_apply` (:= rfl) and
+    `rw [dualityCoinvMap_apply]`; verdict dashboard/definitions/CFT.Foundations.dualityCoinvMap.json (api-lemma).
+  Annotations for the 4 removed flags deleted from dashboard/annotations.json (occurrences section).
+
+  Lessons:
+  - Next time, before writing an API lemma for a flagged terminal `rfl`, just delete the flag and compile: in
+    reduce_apply/dualityCoinvMap_injective the `simp only` already closed the goal without the flag, and the error
+    was "No goals" — the `rfl` was the only thing the flag supported.
+  - Next time a proof crosses `(F.obj A)` vs the object a wrapper iso is stated on (`groupHomology.functor`,
+    `tateCohomologyFunctor`), state the naturality square once on the wrapper's own objects as a term-mode lemma
+    (`(NatIso.inv.naturality φ).symm`) and rewrite with `← ModuleCat.comp_apply`/`ModuleCat.comp_apply`: it removed a
+    flag and two `change`s in one step (tateNegClass_map).
+  - Watch for: removing a `set_option … in` line directly ABOVE a docstring changes the gate's text block of the
+    PREVIOUS declaration (port_gate_check `decl_blocks` runs to the next DECL_START), so that declaration loses its
+    `inherited` status and its old hidden seams are charged — budget for fixing the neighbour's seam too.
+  - Watch for: when the seam is in an out-of-scope lemma's STATEMENT (objects agreeing only through Mathlib
+    `HomologicalComplex.unop`/`mapHomologicalComplex`), no consumer-side rw survives; record upstream and point at
+    the defining module rather than burning the budget (inhomogeneousChains_d_dualHomChainsXEquiv).

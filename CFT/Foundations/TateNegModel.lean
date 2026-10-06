@@ -371,7 +371,7 @@ spelling.**  `Rep.coinvariantsTensorFreeLEquiv` sends the class `⟦ x ⊗ singl
 to `single i (r • A.ρ h⁻¹ x)`.  This is Mathlib's
 `Rep.coinvariantsTensorFreeToFinsupp_mk_tmul_single` restated at the
 `coinvariantsTensorMk`/`LinearEquiv` spelling the consumers below produce, so they rewrite with
-it by plain `rw` instead of `erw`. -/
+it by plain `rw`. -/
 lemma coinvariantsTensorFreeLEquiv_coinvariantsTensorMk_single (A : Rep k G)
     {β : Type u} [DecidableEq β] (x : A) (i : β) (h : G) (r : k) :
     Rep.coinvariantsTensorFreeLEquiv A β

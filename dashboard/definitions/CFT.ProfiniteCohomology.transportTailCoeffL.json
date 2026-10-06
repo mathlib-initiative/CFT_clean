@@ -6,9 +6,14 @@
    "fix": "@[implicit_reducible]: composite coeffNorm ≫ indUnitCoeff ≫ indMap … behind an instance-only `haveI`",
    "outcome": "removed from every load-bearing set in CorLayerCoeffTransportRep; dependents rebuild green",
    "evidence": "seamcheck .lake/seams.json (before) vs .lake/seams2.json (after): CorLayerCoeffTransportRep needs_ours went from {transportTailNormalForm, transportTailCoeffR, transportTailTailShared, transportTailCoeffShared, transportTailCoeffL} to {} on transportTailNormalForm_eq_map_coeffR, transportTailCoeffL_hom_mk, transportTailCoeffR_hom_mk; full lake build green (4441 jobs)"
+  },
+  {
+   "fix": "API lemma `transportTailCoeffL_hom_mk_apply` (value on a coinvariants generator, split into the composite's factors at the definition's own domain spelling `(quotientToCoinvariantsFunctor U).obj A`) in addition to the tag",
+   "outcome": "replaces the `allowUnsafeReducibility` + `attribute [local reducible] Rep.quotientToCoinvariantsFunctor` + `respectTransparency.types` apparatus on transportTailCoeffL_hom_mk; the consumer now compiles with no set_option; the lemma's and the consumer's rows keep only the Mathlib `Rep.quotientToCoinvariantsFunctor` statement-level junction (annotated `::upstream::`)",
+   "evidence": "lake build CFT.ProfiniteCohomology.CorLayerCoeffTransportRep green, 0 warnings; seamcheck --uncaptured-ours-check-units 1000000 .lake/seams3.json: needs_ours = [] on every row (transportTailCoeffR_hom_mk uncaptured, blockours OK)"
   }
  ],
- "reason": "Transparent composite wrapper.",
+ "reason": "Transparent composite wrapper. Consumers splitting it on generators use the API lemma transportTailCoeffL_hom_mk_apply (task port-debt-profinitecohomology-corlayercoefftransportrep-1).",
  "task": "port-profinitecohomology-l13-1",
  "date": "2026-10-02"
 }

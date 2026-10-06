@@ -6624,37 +6624,6 @@
   "task": "port-classformations-l17-2-1",
   "date": "2026-10-02"
  },
- "CFT.ProfiniteCohomology.CorLayerCoeffTransportRep::backward.isDefEq.respectTransparency.types=false::transportTailCoeffL_hom_mk": {
-  "cause": "upstream",
-  "needs": [
-   "Multiset.sum",
-   "Representation.quotient",
-   "Representation.Equiv.symm",
-   "Representation.Coinvariants.ker",
-   "Representation.ofQuotient",
-   "Representation.IntertwiningMap.comp",
-   "Rep.quotientToCoinvariantsFunctor"
-  ],
-  "note": "Captured row, load-bearing set Mathlib-only after tagging transportTailCoeffL / transportTailCoeffShared implicit_reducible (seamcheck before: those two ours in needs; after: .lake/seams5.json). The leading `coeffNorm A U` factor is typed at `quotientToCoinvariants A U` while the composite's domain is `(quotientToCoinvariantsFunctor U).obj A` (Mathlib's functor, made locally reducible for this declaration only, `attribute … in`). Probe: compiles with `quotientToCoinvariantsIndCorLayerIso indEquivRes corLayerEquiv coeffNorm transportTailCoeffLRho` locally irreducible, so no further CFT definition is load-bearing. Marker load-bearing with the terminal `exact Rep.indMap_mk …`; replacing that `exact` by `rw (transparency := .implicit) [Rep.indMap_mk]` lets the marker go but makes the row NOT-CAPTURED (default re-check times out; trace prefix names transportTailCoeffLSigma / indEquivResLinearEquiv / transportTailCoeffLRho), so the `exact` form is kept (round-2 revision, task port-profinitecohomology-l13-1)."
- },
- "CFT.ProfiniteCohomology.CorLayerCoeffTransportRep::backward.isDefEq.respectTransparency.types=false::transportTailCoeffR_hom_mk": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ProfiniteCohomology.quotientToCoinvariantsIndCorLayerIso",
-   "CFT.ProfiniteCohomology.quotientToCoinvariantsIndIso",
-   "Rep.indComp",
-   "Rep.indFunctorCompIso"
-  ],
-  "note": "Row NOT-CAPTURED: seamcheck's default re-check hits the 400000-heartbeat whnf limit, so `needs` is the `ours` part of the 127-constant trace prefix (.lake/seams5.json); all four have existing api-lemma verdicts, and the proof uses quotientToCoinvariantsIndCorLayerIso_hom_mk rather than unfolding the iso. Round-2 revision: port-source's `attribute [local reducible] corLayerCoinvCoeff transportTailCoeffShared in` is GONE (the `map_sum` and generator rewrites now run at `rw (transparency := .implicit)`, through the implicit_reducible tags on both), as are the two `change`s and `maxRecDepth 4000`. The marker stays: without it `Rep.hom_comp` cannot split `iso.hom ≫ indMap …` (`rw` finds no `Hom.hom (?f ≫ ?g)`), also when rewritten at `.implicit`. Reshaping to get the row captured: splitting the per-summand step into its own lemma fails at statement elaboration (200000-heartbeat whnf timeout matching the iso codomain `Rep.ind L (corLayerCoinvCoeff …)` with indMap's domain `Rep.ind L (Rep.res e.symm D₀)`)."
- },
- "CFT.ProfiniteCohomology.CorLayerCoeffTransportRep::backward.isDefEq.respectTransparency.types=false::transportTailNormalForm_eq_map_coeffR": {
-  "cause": "upstream",
-  "needs": [
-   "groupHomology.functor",
-   "Rep.quotientToCoinvariantsFunctor"
-  ],
-  "note": "Load-bearing set Mathlib-only after tagging transportTailNormalForm / transportTailCoeffR / transportTailTailShared / transportTailCoeffShared implicit_reducible (seamcheck before: those four ours + these two; after: these two). The folded `groupHomology.map_id_comp` chain mixes `(groupHomology.functor k _ n).map` with `groupHomology.map`, and `(quotientToCoinvariantsFunctor U).obj A` with `quotientToCoinvariants A U`. Marker load-bearing: deleting it alone fails to elaborate (one-marker-at-a-time `lake env lean` test, task port-profinitecohomology-l13-1)."
- },
  "CFT.ProfiniteCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOne::backward.isDefEq.respectTransparency.types=false::indCoind_coeff_alignment_pos_deg_one": {
   "cause": "upstream",
   "needs": [
@@ -11978,5 +11947,50 @@
    "CategoryTheory.eqToHom"
   ],
   "note": "`erw [CFT.Foundations.hom_eqToHom_res_apply hP]` kept: `rw` fails with 'Did not find an occurrence of the pattern' (tested in port-classformations-l51-2). The mismatch is in Mathlib spellings: the `eqToHom` factor (of the tagged `reciprocityLayerCoeffHomInv`) is typed between `Rep.res (e.toMonoidHom.comp e.symm.toMonoidHom)` and `Rep.res (MonoidHom.id _)`, which agree only after unfolding `MonoidHom.comp`/`MonoidHom.id` inside `Rep.res`'s instance arguments; our lemma `hom_eqToHom_res_apply` is only the rewrite being applied. The other three `erw` of this chunk (two `Rep.hom_comp`, one `ModuleCat.hom_inv_apply`) were demoted to `rw`."
+ },
+ "CFT.ProfiniteCohomology.CorLayerCoeffTransportRep::upstream::transportTailCoeffL_hom_mk": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToCoinvariantsFunctor"
+  ],
+  "note": "RELOCATED (task port-debt-profinitecohomology-corlayercoefftransportrep-1): port-source's `set_option allowUnsafeReducibility true in` + `attribute [local reducible] Rep.quotientToCoinvariantsFunctor in` + `respectTransparency.types` marker are all GONE; the leading-factor split goes through the new API lemma `transportTailCoeffL_hom_mk_apply` (rfl), after which the `indUnitCoeff_hom_apply`/`map_sum` rewrites and the terminal `exact Rep.indMap_mk …` run at default settings. Row captured, load-bearing set Mathlib-only (seamcheck .lake/seams3.json: needs = [Rep.quotientToCoinvariantsFunctor], needs_ours = []). The statement applies `(Φ).hom`, whose domain is spelled `(quotientToCoinvariantsFunctor U).obj A`, to `Representation.Coinvariants.mk (A.ρ.comp U.subtype) x : Coinvariants (A.ρ.comp U.subtype)`; the two carriers agree only after unfolding Mathlib's plain `def` `Rep.quotientToCoinvariantsFunctor` (seamcheck err: `ARG (Coinvariants.mk …) x : Representation.Coinvariants … ≠ ↑((Rep.quotientToCoinvariantsFunctor k U).obj A)`). Statement-level, so no proof restructuring removes the row; fix upstream: `quotientToCoinvariantsFunctor`'s `obj` reducible (`@[implicit_reducible]`/`abbrev`) or a `quotientToCoinvariants`-typed functor.",
+  "task": "port-debt-profinitecohomology-corlayercoefftransportrep-1",
+  "date": "2026-10-07"
+ },
+ "CFT.ProfiniteCohomology.CorLayerCoeffTransportRep::upstream::transportTailCoeffL_hom_mk_apply": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToCoinvariantsFunctor"
+  ],
+  "note": "New API lemma (task port-debt-profinitecohomology-corlayercoefftransportrep-1) replacing the `attribute [local reducible] Rep.quotientToCoinvariantsFunctor` apparatus on `transportTailCoeffL_hom_mk`: `(transportTailCoeffL A U K).hom ⟦x⟧ = (indMap L ρ).hom ((indUnitCoeff …).hom ((coeffNorm A U).hom ⟦x⟧))` by `rfl`. Captured, needs_ours = [] (transportTailCoeffL / transportTailCoeffShared / transportTailCoeffLRho are implicit_reducible, verdicts `tagged`). The statement applies `(Φ).hom`, whose domain is spelled `(quotientToCoinvariantsFunctor U).obj A`, to `Representation.Coinvariants.mk (A.ρ.comp U.subtype) x : Coinvariants (A.ρ.comp U.subtype)`; the two carriers agree only after unfolding Mathlib's plain `def` `Rep.quotientToCoinvariantsFunctor` (seamcheck err: `ARG (Coinvariants.mk …) x : Representation.Coinvariants … ≠ ↑((Rep.quotientToCoinvariantsFunctor k U).obj A)`). Statement-level, so no proof restructuring removes the row; fix upstream: `quotientToCoinvariantsFunctor`'s `obj` reducible (`@[implicit_reducible]`/`abbrev`) or a `quotientToCoinvariants`-typed functor.",
+  "task": "port-debt-profinitecohomology-corlayercoefftransportrep-1",
+  "date": "2026-10-07"
+ },
+ "CFT.ProfiniteCohomology.CorLayerCoeffTransportRep::upstream::transportTailCoeffR_hom_mk": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToCoinvariantsFunctor"
+  ],
+  "note": "RELOCATED (task port-debt-profinitecohomology-corlayercoefftransportrep-1): the `respectTransparency.types` marker is GONE (the former `construction` annotation naming quotientToCoinvariantsIndCorLayerIso / quotientToCoinvariantsIndIso / Rep.indComp / Rep.indFunctorCompIso is retired): the three-factor split goes through the new API lemma `transportTailCoeffR_hom_mk_apply`, the rest of the proof is unchanged. Row NOT-CAPTURED (the `.default` re-check of the stored term hits 400000 heartbeats at `whnf`, so `needs` holds a trace prefix naming those four CFT constants), but the ours-blocked `.default` check is OK (seamcheck --uncaptured-ours-check-units 1000000, .lake/seams3.json: blockours = OK): the term elaborates with every `ours` definition opaque, so no CFT definition is load-bearing. The remaining seam is the statement's, recorded here. The statement applies `(Φ).hom`, whose domain is spelled `(quotientToCoinvariantsFunctor U).obj A`, to `Representation.Coinvariants.mk (A.ρ.comp U.subtype) x : Coinvariants (A.ρ.comp U.subtype)`; the two carriers agree only after unfolding Mathlib's plain `def` `Rep.quotientToCoinvariantsFunctor` (seamcheck err: `ARG (Coinvariants.mk …) x : Representation.Coinvariants … ≠ ↑((Rep.quotientToCoinvariantsFunctor k U).obj A)`). Statement-level, so no proof restructuring removes the row; fix upstream: `quotientToCoinvariantsFunctor`'s `obj` reducible (`@[implicit_reducible]`/`abbrev`) or a `quotientToCoinvariants`-typed functor.",
+  "task": "port-debt-profinitecohomology-corlayercoefftransportrep-1",
+  "date": "2026-10-07"
+ },
+ "CFT.ProfiniteCohomology.CorLayerCoeffTransportRep::upstream::transportTailCoeffR_hom_mk_apply": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToCoinvariantsFunctor"
+  ],
+  "note": "New API lemma (task port-debt-profinitecohomology-corlayercoefftransportrep-1) replacing the `respectTransparency.types` marker on `transportTailCoeffR_hom_mk`: `(transportTailCoeffR A U K).hom ⟦x⟧ = (indMap L (indEquivRes e D₀).inv).hom (iso.hom.hom (((quotientToCoinvariantsFunctor U).map (indUnitCoeff A K)).hom ⟦x⟧))`, proved by `Rep.hom_comp`/`comp_apply` instantiated (a bare `rfl` exceeds maxRecDepth; matching `Rep.hom_comp` needs the marker). The `indMap` factor's domain/codomain are ascribed (`Rep.ind L (corLayerCoinvCoeff A U K) ⟶ transportTailCoeffShared A U K`): without the ascription statement elaboration times out (200000 heartbeats) unifying `↑(transportTailCoeffShared …)` with `↑(Rep.ind L (Rep.ind e D₀))`. Captured, needs_ours = []. The statement applies `(Φ).hom`, whose domain is spelled `(quotientToCoinvariantsFunctor U).obj A`, to `Representation.Coinvariants.mk (A.ρ.comp U.subtype) x : Coinvariants (A.ρ.comp U.subtype)`; the two carriers agree only after unfolding Mathlib's plain `def` `Rep.quotientToCoinvariantsFunctor` (seamcheck err: `ARG (Coinvariants.mk …) x : Representation.Coinvariants … ≠ ↑((Rep.quotientToCoinvariantsFunctor k U).obj A)`). Statement-level, so no proof restructuring removes the row; fix upstream: `quotientToCoinvariantsFunctor`'s `obj` reducible (`@[implicit_reducible]`/`abbrev`) or a `quotientToCoinvariants`-typed functor.",
+  "task": "port-debt-profinitecohomology-corlayercoefftransportrep-1",
+  "date": "2026-10-07"
+ },
+ "CFT.ProfiniteCohomology.CorLayerCoeffTransportRep::upstream::transportTailNormalForm_eq_map_coeffR": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToCoinvariantsFunctor"
+  ],
+  "note": "RELOCATED (task port-debt-profinitecohomology-corlayercoefftransportrep-1): the `respectTransparency.types` marker is GONE: `transportTailPrefix`'s two `groupHomology.functor` images are put in `map (id)` form by the private rfl lemma `transportTailPrefix_eq_map` (seamcheck OK), and the two `groupHomology.map_id_comp` unfoldings of `map (id) Φ_R` are instantiated (`φ`, and the source object `A := (quotientToCoinvariantsFunctor U).obj (Rep.ind K.subtype (Rep.res K.subtype A))`) instead of matched. The stored term still fails the `.implicit` re-check with needs = [Rep.quotientToCoinvariantsFunctor] (captured, needs_ours = [], .lake/seams3.json; `groupHomology.functor` is no longer load-bearing): the instantiated `map_id_comp` for `iso.hom` is typed at the `quotientToCoinvariants` spelling (`iso.hom`'s domain) while it is used at the `(quotientToCoinvariantsFunctor U).obj` spelling (`Φ_R`'s middle object), a junction no rewrite reaches (it sits in implicit object arguments of `groupHomology.map`/`≫`). Fix upstream as for the sibling rows: `quotientToCoinvariantsFunctor`'s `obj` reducible.",
+  "task": "port-debt-profinitecohomology-corlayercoefftransportrep-1",
+  "date": "2026-10-07"
  }
 }

@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-corlayercoefftransportrep-1
 title: 'Debt reduction: CorLayerCoeffTransportRep — 4 set_option, 0 erw: drop the allowUnsafeReducibility apparatus; re-confirm
   3 respectTransparency.types seams'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CorLayerCoeffTransportRep.lean carries 4 scoped core set_options (3 `backward.isDefEq.respectTransparency.types
@@ -105,3 +105,38 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 4, "erw": 0, "change": 0, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-07), outcome. Counts before -> after (CorLayerCoeffTransportRep.lean): set_option core 4 -> 0
+  (respectTransparency.types 3 -> 0, allowUnsafeReducibility 1 -> 0, plus the paired `attribute [local reducible]
+  Rep.quotientToCoinvariantsFunctor in` -> 0); erw 0 -> 0; change 0 -> 0 (no tactic `change`/`show` added).
+  Per-site table (port/cft line numbers):
+  - 357+358 allowUnsafeReducibility + attribute [local reducible] (transportTailCoeffL_hom_mk): REMOVED. New API lemma
+    `transportTailCoeffL_hom_mk_apply` (rfl) states Φ_L on a generator split into its three factors at the composite's own
+    domain spelling; the proof's first step is `rw [transportTailCoeffL_hom_mk_apply]`.
+  - 359 respectTransparency.types (transportTailCoeffL_hom_mk): REMOVED with the above (one-marker test: without the
+    API lemma, deleting it fails `rw [indUnitCoeff_hom_apply]` "did not find (Hom.hom (indUnitCoeff ?A ?K)) ?x": the
+    simp-only'd `Rep.hom_comp` did not split `coeffNorm A U ≫ …`). Row RELOCATED: captured, needs = [Rep.quotientToCoinvariantsFunctor].
+  - 433 respectTransparency.types (transportTailCoeffR_hom_mk): REMOVED. New API lemma `transportTailCoeffR_hom_mk_apply`,
+    proved by `Rep.hom_comp (f := …)` / `comp_apply ..` instantiated (bare `rfl` exceeds maxRecDepth). Row RELOCATED:
+    uncaptured (default re-check whnf HB), blockours OK => no CFT def load-bearing; `construction` annotation retired.
+  - 180 respectTransparency.types (transportTailNormalForm_eq_map_coeffR): REMOVED. Private rfl lemma
+    `transportTailPrefix_eq_map` (seamcheck OK) + `groupHomology.map_id_comp` instantiated with `φ` and the source object
+    `A := (quotientToCoinvariantsFunctor U).obj (Rep.ind K.subtype (Rep.res K.subtype A))`. Row RELOCATED: needs =
+    [Rep.quotientToCoinvariantsFunctor] (groupHomology.functor no longer load-bearing).
+  Annotations: the three `…::backward.isDefEq.respectTransparency.types=false::…` keys deleted; five
+  `CFT.ProfiniteCohomology.CorLayerCoeffTransportRep::upstream::…` keys added (the three theorems + the two new API lemmas),
+  all naming Rep.quotientToCoinvariantsFunctor (statement-level junction: `Coinvariants.mk … x` fed to a hom whose domain
+  is `(quotientToCoinvariantsFunctor U).obj A`). Verdict files transportTailCoeffL / transportTailCoeffR: `tried` entry
+  for the API lemma appended (verdict stays `tagged`). Seamcheck evidence: .lake/seams3.json (hidden ours 0).
+  Lessons:
+  - Next time a `respectTransparency.types` flag only serves `rw [Rep.hom_comp]`/`comp_apply`/`map_id_comp` across an
+    object junction, instantiate the lemma with named args (`Rep.hom_comp (f := F)`, `map_id_comp (A := <goal's object
+    spelling>) (φ := …)`, `refine Eq.trans (comp_apply ..) ?_`): the instantiation unifies at default, matching does
+    not; this removed all 4 set_options here (TechDebt Part III "rw failing … instantiate the lemma" generalises to
+    `Functor.map`/`groupHomology.map` implicit object args — pass the object, not just the morphism).
+  - Watch for: a `rfl` API lemma `(Φ).hom ⟦x⟧ = …` can exceed maxRecDepth when Φ is a long composite over induced
+    objects; prove it by instantiated `Rep.hom_comp` + `IntertwiningMap.comp_apply ..` instead of raising maxRecDepth.
+  - Watch for: statement elaboration timeouts unifying `↑(wrapper)` with `↑(Rep.ind …)` carriers in an `Eq`; ascribe the
+    last factor's type at the wrapper (`(f : X ⟶ transportTailCoeffShared A U K).hom …`), which unifies at Hom level cheaply.
+  - A removed flag whose row still fails on Mathlib-only constants is RELOCATED, not reduced: check uncaptured rows with
+    `seamcheck --uncaptured-ours-check-units 1000000` (blockours OK) before claiming no CFT def is load-bearing.

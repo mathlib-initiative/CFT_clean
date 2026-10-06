@@ -99,8 +99,9 @@ notes: |
   `PORT_GATE_BASE=<base> python3 scripts/port_gate_check.py seams` and the ledger scan (every declared row's ours names have a
   file under dashboard/definitions/); update report §1/§3 and slab-17.json (declared_ours, tags, status), drop the
   "blocked" wording in TechDebt §P17's title/finding, set status complete. Chunks that merged after 5ac3dd54d belong to the
-  next finalize's harvest. The two undecided uncaptured rows (report §4: seamLayerClass_eq_layerTateConnecting,
-  apexIso_hom_tateProfiniteι) were probed at 4M units (.lake/fin/bo-{a,b}.log in worktree_000498); see report §8 addendum.
+  next finalize's harvest. Uncaptured rows (report §4): seamLayerClass_eq_layerTateConnecting decided clean by the
+  allow probe (MIN Mathlib-only); apexIso_hom_tateProfiniteι still undecided (ours-blocked probe at 4M started 12:19; see
+  report §8 addendum) — if still open, re-probe with seam_blockours_probe.py at BLOCK_UNITS>=4000000 under nohup.
   Lessons:
   - Next time, run the ledger scan (.lake/fin/analyse.py: every declared row's needs_ours against dashboard/definitions/)
     before writing anything: the gate's `rules 2-4 OK` accepts an inline `tried` record as an attempt, so a captured declared

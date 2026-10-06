@@ -7,6 +7,11 @@
    "fix": "`@[implicit_reducible]` on `CFT.Foundations.completeStandardComplexRestricted.coaugmentation` (transparent wrapper: `(Rep.resFunctor H.subtype).map (completeStandardComplex.coaugmentation k G)` — the functor image of a known map).",
    "outcome": "WORKS: `completeStandardComplexRestrictedRelabelIso_coaugmentation_comp_inv_f_negOne` and `d_zero_negOne_eq` no longer need it (seamcheck .lake/port-seams.json: no CFT residual; residuals = ['LinearMap.ofClass', 'Representation.trivial', 'Subgroup.subtype', 'MulEquiv.toMonoidHom'] resp. ['Representation.IntertwiningMap.comp'], all Mathlib. Module-level `hidden_needs_ours = 0`.)",
    "evidence": "lake build (full, 3169 jobs): `Build completed successfully` with all five tags in place (.lake/worker-build.log)."
+  },
+  {
+   "fix": "API lemma `CFT.Foundations.completeStandardComplexRestricted.coaugmentation_hom_toLinearMap` (`(coaugmentation H).hom.toLinearMap = (completeStandardComplex.coaugmentation k G).hom.toLinearMap`, `rfl`), added in CFT/Foundations/CompleteResolutionComparisonExplicit.lean (task port-debt-foundations-completeresolutioncomparisonexplicit-1).",
+   "outcome": "WORKS: even with the tag, `rw [completeStandardComplexRestricted.coaugmentation]` exposes a `(Rep.resFunctor H.subtype).obj (Rep.trivial k G k)` source that is `Rep.trivial k ↥H k` only after unfolding Mathlib's `Representation.trivial` ('Application type mismatch … expected … Rep.trivial k ↥H k'). At the `toLinearMap` level the carriers agree, so the lemma lets `coaugmentation_comp_fNegNegOne` drop its `respectTransparency false` flag and both `erw`s; seamcheck on the module: the lemma itself passes, the consumer's residual is the convention constant `Representation.IntertwiningMap.comp` only.",
+   "evidence": "lake build CFT.Foundations.CompleteResolutionComparisonExplicit green; python3 dashboard/tools/seamcheck.py … CFT.Foundations.CompleteResolutionComparisonExplicit (.lake/seams3.json)."
   }
  ],
  "reason": "Transparent wrapper, tagged; the tag is the standard's own fix (PORT_STANDARD.md rule 3 / §5) and the full build stays green.",

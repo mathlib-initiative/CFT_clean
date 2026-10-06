@@ -1,0 +1,137 @@
+schema_version: '1'
+id: port-debt-foundations-diagonalhomequivcomp-1
+title: 'Debt reduction: CFT.Foundations.DiagonalHomEquivComp — 2 set_option, 9 erw: restate iso sources at goal spelling,
+  annotate diagonalSuccIsoFree flags upstream'
+status: complete
+priority: default
+depends_on: []
+summary: 'CFT.Foundations.DiagonalHomEquivComp carries 2 `backward.isDefEq.respectTransparency false` flags (lines 52, 75)
+  and 9 `erw` lemma-sites (lines 68,69,71,88,89,91-93), all inside the two auxiliary lemmas that compute Mathlib''s `Rep.diagonalSuccIsoFree`
+  on single generators; it has 4 `change` steps and zero annotations today. The honest yield is `erw` demotion via source-lemma
+  restatement/restructuring (§10), while both flags are near-certain `upstream` terminals — three sibling tasks (CompleteResolutionTateBridge,
+  ShapiroGlue, HomologyBarResolutionBridge) already measured the identical flag load-bearing because Mathlib ships no `_apply`
+  lemma for this iso on single generators. Every `erw` sits inside a flagged decl, so the §C18 trap governs: a sweep_erw demotion
+  that only compiles because the flag unifies at default transparency is hiding, not reduction. Deliverable: demote what honest
+  restatements free, annotate survivors upstream, write verdict files, keep change ≤ 4 and sigdiff rule 5 OK.'
+description: |
+  # Debt reduction: `CFT/Foundations/DiagonalHomEquivComp.lean` (task `port-debt-foundations-diagonalhomequivcomp-1`)
+
+  Module (absolute): `/home/edison/workspace/CFT_clean/CFT/Foundations/DiagonalHomEquivComp.lean` · module id `CFT.Foundations.DiagonalHomEquivComp` · 143 lines, landed on `port/cft`.
+
+  ## Counts before
+  - **scoped core `set_option` (non-linter): 2** — both `backward.isDefEq.respectTransparency false` (lines 52, 75).
+  - **`erw`: 9** lemma-sites (dashboard counts each lemma inside `erw [a, b]` separately): lines 68, 69, 71 (inverse lemma); 88, 89, 91, 92, 93 (forward lemma). Physically 8 `erw [...]` lines — line 92 carries two lemmas (`Rep.hom_tensorHom`, `Representation.IntertwiningMap.tensor_apply`), which is why the lemma-site count is 9.
+  - **`change`: 4** (soft debt, for the before-number only): lines 105, 121, 124, 127 — all in the two public `diagonalHomEquiv_apply` / `diagonalHomEquiv_symm_apply` theorems.
+  - maxHeartbeats / maxRecDepth: 0. linter `set_option`: 0. Annotations for this module today: **0** (confirmed against `dashboard/annotations.json`).
+
+  ## Edison's principle (one sentence)
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and a site is reduced only when the line is gone AND the proof is honest at the standard transparency — **reduction is not hiding the debt** (§F40).
+
+  ## The no-hiding test (a change that does any of these is rejected)
+  - No flag↔`erw` swap, and no replacing a flag or `erw` with a `change`/`show`-only bridge — the `change` count (4) must not rise.
+  - No moving a marker onto a definition (def-level markers are §P3 debt), and no `simp`/`unfold` of a def that seamcheck then reports as a hidden `ours` seam.
+  - No file-level option, no `sorry`.
+  - No statement/hypothesis change: `port_gate_check.py sigdiff port/cft` on the module must stay `rule 5 OK` (note `diagonalSuccIsoFree_hom_hom_single` is reused by `TateNegModel.lean`).
+  - A demoted `rw` inside a `respectTransparency false` declaration that compiles only because the enclosing flag unifies at default transparency is **not** a reduction (§C18): it moved the defeq into the flag. Re-test every demotion with the flag toggled on for that one tactic (`with_implicit`).
+
+  ## Why this module is mostly `upstream` (read before starting)
+  Both flags sit on the two auxiliary lemmas that compute Mathlib's `Rep.diagonalSuccIsoFree` on `Finsupp.single` generators. **Mathlib ships no `_apply` lemma for this iso on single generators** — the module docstring says it re-establishes `Rep.diagonalHomEquiv_apply`/`_symm_apply`, both removed upstream. Three prior debt tasks tried to remove the identical flag on the identical computation and all kept it as `upstream`:
+  - `CFT.Foundations.CompleteResolutionTateBridge::…::diagonalSuccIsoFree_hom_single` — revision 2 ran `with_implicit (change …)`; it **FAILED**; flag + simp args restored (`upstream`).
+  - `CFT.Foundations.ShapiroGlue::upstream::diagonalSuccIsoFree_inv_single_gen` — "RELOCATED, not reduced"; `upstream`.
+  - `CFT.ProfiniteCohomology.HomologyBarResolutionBridge::…::diagonalSuccIsoFree_inv_hval` — deadtest load-bearing; `upstream` (but it DID demote one `erw` to `rw [Representation.linearizeTrivialIso_symm_apply]; rw [barAug_mu]` — the restructuring precedent to copy).
+
+  So: measure first (the removal attempt is mandatory, not optional), but expect the two flags to end as `upstream` annotations, and expect the real countable yield to be `erw` demotions via source-lemma restatement / restructuring. Closing the annotation gap (0 → fully annotated) is itself required deliverable work under §F40 — and that includes a **separate** `::erw::` annotation for every `erw` that stays load-bearing (see the Ledger note below).
+
+  ## Ledger note — an `erw` is NOT covered by the flag annotation
+  `erw` seams and flag (`backward.isDefEq.respectTransparency=false`) seams are distinct ledger entries with distinct key namespaces and distinct `needs` lists. The ledger has 27 live `::erw::` annotations, and at least one decl (`CFT.Foundations.TateConnectingReprNeg::tateCohomologyNegOneIso_comp_tateNegSeamBottom`) carries **both** a flag annotation and its own separate `::erw::` annotation. Therefore: when an `erw` cannot be demoted honestly and stays inside a flagged decl, it still needs **its own** annotation keyed `CFT.Foundations.DiagonalHomEquivComp::erw::<decl>` (append `::1`, `::2`, … if more than one `erw` rewrite survives in the same decl), with its own measured `needs` list. Do not assume the enclosing flag's `upstream` annotation covers it.
+
+  ## Inventory
+  | line | decl | kind | text | why load-bearing (clash) | honest approach |
+  |---|---|---|---|---|---|
+  | 52 | `diagonalSuccIsoFree_inv_hom_single` | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | `Rep.diagonalSuccIsoFree.inv` unfolds into μ/linearizeOfMulActionIso/linearizeTrivialIso/leftRegularTensorTrivialIsoFree carriers; coercions defeq-not-syntactic to `MonoidAlgebra`/`single` normal form | absorber test → keep + `upstream` ann (Rep.diagonalSuccIsoFree, Action.diagonalSuccIsoTensorTrivial, Representation.linearizeOfMulActionIso, Representation.linearizeMap, Representation.LinearizeMonoidal.μ, Representation.leftRegularTensorTrivialIsoFree — measured `needs` from seamcheck, not this guess) |
+  | 68 | ″ | erw | `Representation.LinearizeMonoidal.μ_apply_single_single` | lax-monoidal μ on `single⊗single` under IntertwiningMap/ConcreteCategory.hom coercions | restate at coerced spelling → plain `rw`; sweep_erw after; absorber-test; if it stays, its own `::erw::diagonalSuccIsoFree_inv_hom_single` ann |
+  | 69 | ″ | erw | `Representation.linearizeMap_single` | `linearizeMap` on `single` under same blob | restate/restructure → `rw`; absorber-test; if it stays load-bearing, keep + its **own** `::erw::` ann (NOT covered by the flag ann — see Ledger note) |
+  | 71 | ″ | erw | `Action.diagonalSuccIsoTensorTrivial_inv_hom_apply` | `Action`-level inv-hom under Rep→Action forgetful coercion | API/`@[simp]` form at Rep.hom spelling, else in-file restatement; if it stays, its **own** `::erw::` ann |
+  | 75 | `diagonalSuccIsoFree_hom_hom_single` | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | `Rep.diagonalSuccIsoFree.hom` unfolds into δ/diagonalSuccIsoTensorTrivial.hom/hom_tensorHom/leftRegularTensorTrivialIsoFree carriers | absorber test (CompleteResolutionTateBridge FAILED this) → keep + `upstream` ann (Rep.diagonalSuccIsoFree, Representation.leftRegularTensorTrivialIsoFree, Action.diagonalSuccIsoTensorTrivial, Representation.LinearizeMonoidal.δ, Representation.linearizeMap — measured `needs` from seamcheck). Statement is reused by `TateNegModel.lean`: keep it rule-5 OK. |
+  | 88 | ″ | erw | `Representation.linearizeMap_single` | forward analog of 69 | restructure w/ preceding spelling-fix `rw`; sweep after; if it stays, its **own** `::erw::` ann |
+  | 89 | ″ | erw | `Action.diagonalSuccIsoTensorTrivial_hom_hom_apply` | forward analog of 71 | API/restatement at Rep.hom spelling; if it stays, its **own** `::erw::` ann |
+  | 91 | ″ | erw | `Representation.LinearizeMonoidal.δ_apply_single` | lax-monoidal δ on `single` under coercions (1st of 4-lemma block) | restate δ_apply_single at coerced spelling; split block after; if it stays, its **own** `::erw::` ann (`::1` etc.) |
+  | 92 | ″ | erw | `Rep.hom_tensorHom`, `Representation.IntertwiningMap.tensor_apply` | tensor-hom of the two legs (2nd/3rd of block) | `tensor_apply` restatement; §10 dead-rewrite check; survivors each get their **own** `::erw::` ann |
+  | 93 | ″ | erw | `Representation.leftRegularTensorTrivialIsoFree_apply_single_tmul_single` | deepest carrier Mathlib exposes no Rep.hom `_apply` for (4th of block) | in-file restatement if it enables `rw`; else it is the core reason the flag is `upstream` **and** it gets its **own** `::erw::` ann (not folded into the flag ann) |
+
+  ## Grouped plan (ordered by expected yield)
+  **Group 1 — Forward iso `diagonalSuccIsoFree_hom_hom_single` (sites 75, 88, 89, 91, 92, 93).** Largest `erw` cluster, highest yield. Restate each Mathlib source lemma at the coerced goal spelling for a plain `rw`, or restructure (HomologyBarResolutionBridge `linearizeTrivialIso_symm_apply` precedent); run `sweep_erw.py run` only AFTER restatements; apply only splits that pass the §C18 absorber test. Then measure/annotate the flag; give every surviving `erw` its own `::erw::` annotation.
+
+  **Group 2 — Inverse iso `diagonalSuccIsoFree_inv_hom_single` (sites 52, 68, 69, 71).** Same recipe, 3 `erw` + 1 flag.
+
+  **Group 3 — Ledger hygiene + change guard (lines 105, 121, 124, 127).** This module has ZERO annotations today — closing that gap is part of the task even where nothing is removed (§F40). (a) one `dashboard/definitions/CFT.Foundations.<name>.json` verdict file per new api-lemma / tagged def you introduce in groups 1–2; (b) an `upstream` annotation per surviving flag, keyed `CFT.Foundations.DiagonalHomEquivComp::backward.isDefEq.respectTransparency=false::<decl>`; (c) a **separate** `::erw::<decl>` annotation (keyed `CFT.Foundations.DiagonalHomEquivComp::erw::<decl>`, indexed `::1`/`::2` per surviving rewrite) for every `erw` that stays load-bearing — these are distinct ledger entries from the flag annotation and are required by §F40, not optional. Do NOT touch the 4 `change` steps (105, 121, 124, 127) — they bridge `Rep.hom_comp`/`freeLift` spellings and are soft debt that must not rise; the `change` count must end ≤ 4. Finish with `port_gate_check.py sigdiff port/cft` on the module → must print `rule 5 OK`.
+
+  ## Procedure
+  1. **Read first:** TechDebt Part I §8 (Defeq & transparency — the `@[implicit_reducible]` method and the §C18 absorber/`with_implicit` test), §10 (`erw` — the removal recipe and the "sweep is compile-only, not enough inside a flagged decl" warning), §13 (proof golf). Re-read the three sibling annotations above (CompleteResolutionTateBridge, ShapiroGlue, HomologyBarResolutionBridge) and the one `::erw::`+flag example `TateConnectingReprNeg::tateCohomologyNegOneIso_comp_tateNegSeamBottom` for the annotation style.
+  2. **Work group by group**, honoring the per-definition budget (PORT_STANDARD §3, ≤ 25 tool calls per definition). For each `erw`: try the §10 recipe (restate source lemma at goal spelling → `show` reduced form → `@[simp]` junction lemma → `@[implicit_reducible]` on our own def — the last is N/A here, every carrier is Mathlib's). Only then `python3 dashboard/tools/sweep_erw.py run --files CFT/Foundations/DiagonalHomEquivComp.lean` to demote what the restatements freed; apply a demotion only if `with_implicit` on that tactic still succeeds with the flag on.
+  3. **After each group:** `lake build CFT.Foundations.DiagonalHomEquivComp`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.DiagonalHomEquivComp` and read the hidden/declared rows (hidden `ours` must be 0).
+  4. **Verdicts & annotations:** one `dashboard/definitions/CFT.Foundations.<name>.json` per tagged/api-lemma definition you introduce (fields: `definition`, `verdict`, `tried[]` with fix/outcome/evidence, `reason`, `task: port-debt-foundations-diagonalhomequivcomp-1`, `date`). Each flag that stays gets an `upstream` annotation in `dashboard/annotations.json` keyed `CFT.Foundations.DiagonalHomEquivComp::backward.isDefEq.respectTransparency=false::<decl>` with the measured note (absorber-test verdict + the Mathlib `needs` list read from seamcheck). Each `erw` that stays gets its **own** `upstream` (or `construction`) annotation keyed `CFT.Foundations.DiagonalHomEquivComp::erw::<decl>` (indexed `::1`/`::2` per surviving rewrite), with its own measured `needs` list — the flag annotation does not cover it.
+
+  ## Exit criteria
+  - `lake build CFT.Foundations.DiagonalHomEquivComp` green; GATE PASS.
+  - Hidden `ours` seams: 0 (seamcheck before and after).
+  - `set_option` and `erw` counts strictly lower than 2 / 9, **OR** every remaining site carries a cause the ledger can hold — an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions have verdicts — with surviving flags and surviving `erw`s each carrying their own key. Declared count down by exactly the markers removed.
+  - `change` count ≤ 4 (not higher).
+  - `port_gate_check.py sigdiff port/cft` on the module prints `rule 5 OK`.
+  - Notes record before/after counts for all three patterns, seamcheck hidden/declared before and after, and a per-site outcome table (site → removed | annotated-upstream | annotated-construction).
+  - A `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out of budget
+  Commit the green work on a branch (never leave the tree red), leave the task status open, and write `notes:` capturing: which sites were removed vs measured-load-bearing, the absorber-test verdicts so far, any half-written restatement lemma and why it stalled, and the remaining per-site TODO (including which surviving `erw`s still need their `::erw::` annotation). The next session resumes from the notes; do not re-measure what is already recorded.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/DiagonalHomEquivComp.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 9, "change": 4, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  2026-10-05 session (port-debt-foundations-diagonalhomequivcomp-1), closed.
+  Counts before → after: respectTransparency flags 2 → 1; `erw` lemma-sites 9 → 5 (physical `erw` lines 8 → 4);
+  `change` 4 → 4 (untouched); file-level options 0 → 0.
+  Seamcheck (whole module, .lake/seams.json): before checked 5 / fail 4 (declared 1, hidden 3, hidden ours 0);
+  after checked 5 / fail 4 (declared 1, hidden 3, hidden ours 0). The 3 hidden rows are the three public
+  `diagonalHomEquiv_*` theorems, Mathlib-only needs (`Rep.homEquiv`, `Linear.homCongr`, `freeLiftLEquiv`, …:
+  Mathlib convention, unchanged). The private inverse lemma (not in seamcheck's default sweep) re-measured with
+  `scripts/seamprobe.py … diagonalSuccIsoFree_inv_hom_single`: OK — a real removal, not a relocation.
+  What was done: `diagonalSuccIsoFree_inv_hom_single` is now derived from `diagonalSuccIsoFree_hom_hom_single`
+  at `Fin.partialProd x` (`simp only [Fin.partialProd_zero, Fin.partialProd_succ, inv_mul_cancel_left] at h;
+  rw [← h, Rep.inv_hom_apply]`), so the inverse lemma needs neither flag nor erw (passes `with_implicit rw`).
+  Forward lemma: flag measured load-bearing (flag-off: first `erw`/`rw` target is ill-typed at `.implicit` because
+  the body of Mathlib's abbrev `Rep.diagonalSuccIsoTensorTrivial` is `Iso.trans (X := Rep.diagonal …)
+  (Rep.linearizationOfMulActionIso …)` whose source is `(Rep.linearization k G).obj (Action.ofMulAction …)`).
+  Per-site table:
+  | site | outcome |
+  |---|---|
+  | flag inv lemma (old l.52) | removed (restructure; seamprobe OK) |
+  | erw μ_apply_single_single (old 68) | removed (restructure) |
+  | erw linearizeMap_single (old 69) | removed (restructure) |
+  | erw diagonalSuccIsoTensorTrivial_inv_hom_apply (old 71) | removed (restructure) |
+  | flag fwd lemma (old 75) | annotated-upstream `::backward.isDefEq.respectTransparency=false::diagonalSuccIsoFree_hom_hom_single` |
+  | erw linearizeMap_single (old 88) | annotated-upstream `::erw::diagonalSuccIsoFree_hom_hom_single` (strict rw fails) |
+  | erw Action…hom_hom_apply (old 89) | annotated-upstream `::erw::…::1` (strict rw fails; deletion leaves goal open) |
+  | erw δ_apply_single (old 91) | annotated-upstream `::erw::…::2` (rw compiles under flag only; strict `with_implicit rw` fails) |
+  | erw Rep.hom_tensorHom (old 92a) | annotated-upstream `::erw::…::3` (strict rw fails) |
+  | erw IntertwiningMap.tensor_apply (old 92b) | removed: demoted to `rw`, passes `set_option …respectTransparency true in with_implicit rw` |
+  | erw leftRegularTensorTrivialIsoFree_apply_single_tmul_single (old 93) | annotated-upstream `::erw::…::4` (strict rw fails) |
+  Legacy `occurrences` ledger: inverse-lemma flag entry deleted (site gone), forward entry re-caused `upstream`.
+  No CFT definition is involved (needs_ours = [] everywhere), so no verdict files.
+  Lessons:
+  - Next time a module carries a flagged computation of an iso in both directions, derive the cheaper direction
+    from the other with `Rep.inv_hom_apply`/`Rep.hom_inv_apply` (Mathlib `Rep/Basic.lean`): one flagged
+    declaration instead of two, and the derived one passes `.implicit` (here: flag 2→1, erw 9→5 in one edit).
+  - Watch for seamcheck skipping `private` declarations: re-measure a private lemma whose flag you removed with
+    `python3 scripts/seamprobe.py <Module> <name>` before claiming the removal.
+  - Next time, split a multi-lemma `erw [a, b, c, d]` into one-lemma lines and probe each demotion in parallel
+    probe copies (`lake env lean .lake/probe/Sk.lean &`, ~3 s each), then the strict
+    `set_option …respectTransparency true in with_implicit rw` only on those that compile: 1 of 6 survived here.
+  harvested: port-slab-16-finalize

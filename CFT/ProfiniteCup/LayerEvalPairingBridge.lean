@@ -72,15 +72,52 @@ variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 variable (M C : Rep ℤ G) (V : OpenNormalSubgroup G)
   (hVfix : ∀ (m : ↑M) (g : (V.toSubgroup : Subgroup G)), M.ρ g m = m)
 
--- The pure-tensor evaluation formula `(Cup.evalPairing A B).hom (f ⊗ₜ a) = f a` is
--- reused from its single source of truth `CFT.Cup.evalPairing_hom_tmul`
--- (`CFT/Cup/TateAssocShiftRight.lean`, next to the `evalPairing` definition). It is
--- polymorphic in the base ring and group, so it applies both at `G` and at the layer
--- quotient `G ⧸ V`; we instantiate it at `k := ℤ` via `erw` in the proof below, where
--- the module instances already match and the `ModuleCat ℤ` diamond does not arise.
+omit [TotallyDisconnectedSpace G] in
+/-- **The layer pairing bridge for abstract pairings** (the value-level content of
+`layerEvalPairing_bridge`). For any coefficient pairing `p : homRep M C ⊗ M ⟶ C` acting
+on pure tensors as evaluation (`hp`) and any pairing
+`q : homRep (M^V) (N_V C) ⊗ M^V ⟶ N_V C` acting as `layerHomApplyMV` (`hq`), the
+carrier-restricted coefficient pairing `tensorCoeff ≫ fixedRepMap p` equals `q ≫ (N_V C ↪ C^V)`.
+
+Stated over abstract pairings typed at `homRep` so that every step is a plain `rw` at the
+standard transparency: `Cup.evalPairing M C` is typed at `(ihom M).obj C ⊗ M ⟶ C`, which is
+`homRep M C ⊗ M ⟶ C` only after unfolding Mathlib's `CategoryTheory.ihom`, so the
+`evalPairing` instance of this identity is ill-typed at `.implicit` and no `rw` fires on it. -/
+-- blueprint.tex prop:profinite-cup-compat (ii) (finite-layer coefficient identification)
+theorem layerEvalPairing_bridge_of_pairing [Module.Finite ℤ M] [Module.Free ℤ M]
+    (p : homRep M C ⊗ M ⟶ C)
+    (hp : ∀ (f : ↑(homRep M C)) (m : ↑M), p.hom (f ⊗ₜ m) = homApply M C f m)
+    (q : homRep (Rep.quotientToInvariants M V.toSubgroup) (layerUniversalNormsRep C V) ⊗
+        Rep.quotientToInvariants M V.toSubgroup ⟶ layerUniversalNormsRep C V)
+    (hq : ∀ f x, q.hom (f ⊗ₜ x) = layerHomApplyMV M C V f x) :
+    MonoidalCategory.tensorHom (layerHomFixedRepIso M C V hVfix).hom
+          (𝟙 (Rep.quotientToInvariants M V.toSubgroup)) ≫
+        MonoidalCategory.tensorHom (layerUniversalNormsSubtype (homRep M C) V)
+          (𝟙 (Rep.quotientToInvariants M V.toSubgroup)) ≫
+        tensorCoeff (homRep M C) M V.toSubgroup ≫
+          fixedRepMap ((homRep M C) ⊗ M) C p V.toSubgroup
+      = q ≫ layerUniversalNormsSubtype C V := by
+  apply Rep.hom_ext
+  apply Representation.IntertwiningMap.toLinearMap_injective
+  apply TensorProduct.ext'
+  intro φ x
+  apply Subtype.ext
+  -- Evaluate both composites (built from `IntertwiningMap.comp`/`.tensor`) at `φ ⊗ₜ x`.
+  simp only [Rep.hom_comp, Rep.hom_tensorHom,
+    Representation.IntertwiningMap.toLinearMap_apply,
+    Representation.IntertwiningMap.comp_apply]
+  rw [Representation.IntertwiningMap.tensor_apply, Representation.IntertwiningMap.tensor_apply,
+    CFT.ClassFormations.fixedRepMap_val, tensorCoeff_hom_apply_tmul, hp, hq]
+  simp only [Rep.hom_id, Representation.IntertwiningMap.id_apply]
+  -- Identify the LHS via the value-level compat square `layerHomFixedRepIso_compat_apply`,
+  -- then reconcile `layerHomMk M V hVfix (x : ↑M) = x`; both sides are then the value of
+  -- `layerHomApplyMV M C V φ x` in `C`.
+  rw [layerHomFixedRepIso_compat_apply M C V hVfix φ (x : ↑M)]
+  have hmk : layerHomMk M V hVfix (x : ↑M) = x := Subtype.ext (layerHomMk_coe M V hVfix _)
+  rw [hmk]
+  rfl
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency false in
 /-- **The layer evaluation-pairing morphism bridge** (bullet 3 of the
 `profinite-cup-10-5-3-3-2` route; consumed by the cohomology-level single-term
 bridge/assembly `10-5-3-3-2`/`-3`).
@@ -103,36 +140,15 @@ theorem layerEvalPairing_bridge [Module.Finite ℤ M] [Module.Free ℤ M] :
         tensorCoeff (homRep M C) M V.toSubgroup ≫
           fixedRepMap ((homRep M C) ⊗ M) C (Cup.evalPairing M C) V.toSubgroup
       = Cup.evalPairing (Rep.quotientToInvariants M V.toSubgroup) (layerUniversalNormsRep C V) ≫
-          layerUniversalNormsSubtype C V := by
-  apply Rep.hom_ext
-  apply Representation.IntertwiningMap.toLinearMap_injective
-  apply TensorProduct.ext'
-  intro φ x
-  apply Subtype.ext
-  -- Evaluate both composites (built from `IntertwiningMap.comp`/`.tensor`) at `φ ⊗ₜ x`.
-  simp only [Rep.hom_comp, Rep.hom_tensorHom,
-    Representation.IntertwiningMap.toLinearMap_apply,
-    Representation.IntertwiningMap.comp_apply]
-  -- `erw`, not `rw`: `rw` finds no instance of the pattern (the tensor's `Module ℤ` slots on
-  -- the `quotientToInvariants` carriers differ syntactically from the lemma's).
-  erw [Representation.IntertwiningMap.tensor_apply]
-  simp only [Representation.IntertwiningMap.toLinearMap_apply]
-  rw [CFT.ClassFormations.fixedRepMap_val, tensorCoeff_hom_apply_tmul]
-  -- Reduce both eval pairings (LHS over `G`, RHS over `G ⧸ V`) to raw applications.
-  -- `erw`, not `rw`: `rw` reports "did not find an occurrence of the pattern
-  -- `(evalPairing ?A ?B).hom (?f ⊗ₜ ?a)`" (same instance mismatch in the `⊗ₜ`).
-  erw [CFT.Cup.evalPairing_hom_tmul, CFT.Cup.evalPairing_hom_tmul]
-  -- Identify the LHS via the value-level compat square `layerHomFixedRepIso_compat_apply`,
-  -- then reconcile `layerHomMk M V hVfix (x : ↑M) = x`.  The RHS is `φ x`, definitionally
-  -- `layerHomApplyMV M C V φ x`, so the goal closes by `rfl`.
-  change homApply M C _ (x : ↑M) = _
-  rw [layerHomFixedRepIso_compat_apply M C V hVfix φ (x : ↑M)]
-  have hmk : layerHomMk M V hVfix (x : ↑M) = x := Subtype.ext rfl
-  rw [hmk]
-  rfl
+          layerUniversalNormsSubtype C V :=
+  -- Instantiate the abstract bridge at the two evaluation pairings; the pure-tensor formulas are
+  -- `CFT.Cup.evalPairing_hom_tmul` (polymorphic in ring and group: used over `G` and `G ⧸ V`).
+  -- The statement itself crosses Mathlib's `ihom`/`homRep` spelling (see the docstring above).
+  layerEvalPairing_bridge_of_pairing M C V hVfix (Cup.evalPairing M C)
+    (fun f m => Cup.evalPairing_hom_tmul M C f m) _
+    (fun f x => Cup.evalPairing_hom_tmul _ _ f x)
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency false in
 /-- **The single-term layer evaluation-cup bridge** (`profinite-cup-10-5-3-3-2`,
 cohomology level). For a finitely generated `ℤ`-free discrete `G`-module `M`, a
 coefficient `C` and an open normal `V` fixing `M` (`hVfix`), the finite-layer
@@ -212,7 +228,7 @@ theorem profiniteLayerCup_evalPairing_bridge [Module.Finite ℤ M] [Module.Free 
       (by
         have h := layerEvalPairing_bridge M C V hVfix
         rw [MonoidalCategory.tensorHom_comp_tensorHom_assoc, Category.comp_id, ← hjHom] at h
-        simpa only [Category.comp_id] using h) i m
+        exact h) i m
   rw [CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id,
     Category.comp_id] at hbridge
   -- The generic first-factor/second-factor interchange split.

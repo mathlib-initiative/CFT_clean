@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.coeffRelabelYonedaIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] coeffRelabelYonedaIso` at the definition site (CFT/Foundations/TateCorGroupIso.lean)",
+   "outcome": "WORKS: leaves needs_ours of `restrictedHomComplexRelabelIso_factor` and of the declared `tateComplexCoindHomIso_relabel_compat` (now only relabelStandardHomComplexXIso/Iso, verdict api-lemma). `restrictedHomComplexRelabelIso_factor` stays (inherited) on homRelabelEquiv, compatiblePairSubCoeffIso, restrRelabel*, relabelStandardHomComplexRestrictedIso, coeffRelabelHomEquiv.",
+   "evidence": "`lake build CFT.Foundations.TateCorGroupIso` and full `lake build` green with the tag (.lake/worker-build.log); seamcheck `--upstream superset --cache none` before (.lake/seams0.json) / after (.lake/seams1.json)"
+  }
+ ],
+ "reason": "Transparent wrapper: a natural iso assembled by `NatIso.ofComponents` from the named components `(coeffRelabelHomEquiv e φ H₂ Q.unop).toModuleIso`; the naturality field is a proof. Tagged `implicit_reducible` at the definition site.",
+ "task": "port-debt-foundations-tatecorgroupiso-1",
+ "date": "2026-10-05",
+ "wrapper": "a natural iso assembled by `NatIso.ofComponents` from the named components `(coeffRelabelHomEquiv e φ H₂ Q.unop).toModuleIso`; the naturality field is a proof."
+}

@@ -980,6 +980,13 @@
   "techdebt": "TechDebt.md Part III §C4 table (alias sweep 2026-08-18, commit 79319596f): `fixedRep` -> `Rep.quotientToInvariants`, the same retirement as the bare `fixedRep` row above (the thin `abbrev fixedRep A U := A.quotientToInvariants U` deleted when CFT/ProfiniteCohomology/FiniteLayers.lean was cleaned). Fully qualified spelling: sigdiff's `(?<![\\w.])` lookbehind never fires after a dot (same situation as the `CFT.Foundations.tateCohomology` / `CFT.Foundations.tateδ` rows). Same term, no statement change. Added by task port-profinitecup-l16-1 for the 2 statement sites of `tateCup_layerUniversalNorms_delta_both_eval_pushC` in CFT/ProfiniteCup/LayerDualColumn.lean."
  },
  {
+  "removed": "ProfiniteCohomology.fixedRep",
+  "files": 1,
+  "sites": 3,
+  "replacement": "Rep.quotientToInvariants",
+  "techdebt": "TechDebt.md Part III §C4 table (alias sweep 2026-08-18, commit 79319596f): `fixedRep` -> `Rep.quotientToInvariants`, the same retirement as the bare `fixedRep` and `CFT.ProfiniteCohomology.fixedRep` rows above (the thin `abbrev fixedRep A U := A.quotientToInvariants U` deleted when CFT/ProfiniteCohomology/FiniteLayers.lean was cleaned). Partially qualified spelling (inside `namespace CFT`): sigdiff's `(?<![\\w.])` lookbehind never fires after a dot, so neither existing row matches. Same term, no statement change. Added by task port-triviality-l42-1 for the 3 statement sites in CFT/Triviality/Sylow.lean (`cohomologicallyTrivial_fixedRep_of`, `cohomologicallyTrivial_of_forall_fixedRep`, `cohomologicallyTrivial_iff_fixedRep`)."
+ },
+ {
   "removed": "CFT.Foundations.cohomology",
   "files": 1,
   "sites": 4,
@@ -1202,5 +1209,40 @@
   "sites": 2,
   "replacement": "unSnakeTargetInvLimIso_inv_π_apply",
   "techdebt": "Not a retirement over Mathlib: a homonym collision created inside the port (same situation as the `deflCoeffNeg_hom_coe` / `tateZeroTransition_mk` rows). Commit ee617ea9c (PORT_STANDARD.md §3 rule 3, 'give the definition the API lemma consumers should use') added the MORPHISM-level cone-leg law `@[reassoc] theorem CFT.ClassFormations.unSnakeTargetInvLimIso_inv_π : (unSnakeTargetInvLimIso …).inv ≫ limit.π (unSnakeTargetDiagram …) U = ModuleCat.ofHom (unSnakeTargetLimitSubEval … U)` next to its definition in the earlier, landed CFT/ClassFormations/TateLESBoundaryZeroSnake.lean (judged against the merge base, so it cannot be renamed back; its consumer is CFT/ClassFormations/TateLESBoundaryZeroSnakeTargetTopology.lean). port-source declares the ELEMENT form under the same name in CFT/ClassFormations/TateLESBoundaryZeroSnakeExactCoeffSquare.lean (`(limit.π … U).hom ((unSnakeTargetInvLimIso …).inv.hom z) = z.1 U`); Lean cannot hold both (`has already been declared`). The element form keeps port-source's statement verbatim (same binders, hypotheses and conclusion) under Mathlib's naming convention for the applied form of a morphism equation, `unSnakeTargetInvLimIso_inv_π_apply` (cf. `limit.isoLimitCone_inv_π` / its elementwise `_apply`). port-source's only consumer of the element form is `unSnakeTargetReconcile_cof_inv_π` in the same module (git grep unSnakeTargetInvLimIso_inv_π port-source), repointed. Added by task port-classformations-l46-1."
+ },
+ {
+  "removed": "restrictedShortComplex_shortExact hS H",
+  "files": 1,
+  "sites": 1,
+  "replacement": "(Rep.shortExact_res H.subtype).2 hS",
+  "techdebt": "TechDebt.md Part III §C15 table (Group-change rebuild, commit c79a71c2e): lemma `restrictedShortComplex_shortExact hS H` (TateChangeOfGroup) -> `(Rep.shortExact_res H.subtype).2 hS`, 'same (18 uses rewritten)'; the bare row of this map has no replacement because the argument order changes, so each argument spelling needs a whole-application key (precedent: the `restrictedShortComplex_shortExact hSA H` rows of port-cup-l28-1; TechDebt.md Part II §21). Same proposition, a proof argument of `TateCohomology.δ` (proof-irrelevant): no statement change. Added by task port-tatenakayama-l43-1 for CFT/TateNakayama/Theorem.lean (`isIso_tateδ_of_middle_acyclic`, `splitDelta1_one_eq_augCocycle_class`, `splitDeltaSq_cup_left_ses1`, `splitDeltaSq_cup_left_ses2`, `tateCohomologyResTopIso_hom_comp_tateδ`)"
+ },
+ {
+  "removed": "restrictedShortComplex_shortExact hS ⊤",
+  "files": 1,
+  "sites": 1,
+  "replacement": "(Rep.shortExact_res (⊤ : Subgroup G).subtype).2 hS",
+  "techdebt": "TechDebt.md Part III §C15 table (Group-change rebuild, commit c79a71c2e): lemma `restrictedShortComplex_shortExact hS H` (TateChangeOfGroup) -> `(Rep.shortExact_res H.subtype).2 hS`, 'same (18 uses rewritten)'; the bare row of this map has no replacement because the argument order changes, so each argument spelling needs a whole-application key (precedent: the `restrictedShortComplex_shortExact hSA H` rows of port-cup-l28-1; TechDebt.md Part II §21). Same proposition, a proof argument of `TateCohomology.δ` (proof-irrelevant): no statement change. Added by task port-tatenakayama-l43-1 for CFT/TateNakayama/Theorem.lean (`isIso_tateδ_of_middle_acyclic`, `splitDelta1_one_eq_augCocycle_class`, `splitDeltaSq_cup_left_ses1`, `splitDeltaSq_cup_left_ses2`, `tateCohomologyResTopIso_hom_comp_tateδ`)"
+ },
+ {
+  "removed": "restrictedShortComplex_shortExact (splittingSes1_shortExact (G := G)) H",
+  "files": 1,
+  "sites": 2,
+  "replacement": "(Rep.shortExact_res H.subtype).2 (splittingSes1_shortExact (G := G))",
+  "techdebt": "TechDebt.md Part III §C15 table (Group-change rebuild, commit c79a71c2e): lemma `restrictedShortComplex_shortExact hS H` (TateChangeOfGroup) -> `(Rep.shortExact_res H.subtype).2 hS`, 'same (18 uses rewritten)'; the bare row of this map has no replacement because the argument order changes, so each argument spelling needs a whole-application key (precedent: the `restrictedShortComplex_shortExact hSA H` rows of port-cup-l28-1; TechDebt.md Part II §21). Same proposition, a proof argument of `TateCohomology.δ` (proof-irrelevant): no statement change. Added by task port-tatenakayama-l43-1 for CFT/TateNakayama/Theorem.lean (`isIso_tateδ_of_middle_acyclic`, `splitDelta1_one_eq_augCocycle_class`, `splitDeltaSq_cup_left_ses1`, `splitDeltaSq_cup_left_ses2`, `tateCohomologyResTopIso_hom_comp_tateδ`)"
+ },
+ {
+  "removed": "restrictedShortComplex_shortExact\n        (splittingSes1_shortExact (G := G)) H",
+  "files": 1,
+  "sites": 1,
+  "replacement": "(Rep.shortExact_res H.subtype).2 (splittingSes1_shortExact (G := G))",
+  "techdebt": "TechDebt.md Part III §C15 table (Group-change rebuild, commit c79a71c2e): lemma `restrictedShortComplex_shortExact hS H` (TateChangeOfGroup) -> `(Rep.shortExact_res H.subtype).2 hS`, 'same (18 uses rewritten)'; the bare row of this map has no replacement because the argument order changes, so each argument spelling needs a whole-application key (precedent: the `restrictedShortComplex_shortExact hSA H` rows of port-cup-l28-1; TechDebt.md Part II §21). Same proposition, a proof argument of `TateCohomology.δ` (proof-irrelevant): no statement change. Added by task port-tatenakayama-l43-1 for CFT/TateNakayama/Theorem.lean (`isIso_tateδ_of_middle_acyclic`, `splitDelta1_one_eq_augCocycle_class`, `splitDeltaSq_cup_left_ses1`, `splitDeltaSq_cup_left_ses2`, `tateCohomologyResTopIso_hom_comp_tateδ`)"
+ },
+ {
+  "removed": "restrictedShortComplex_shortExact (splittingSes2_shortExact C c) H",
+  "files": 1,
+  "sites": 2,
+  "replacement": "(Rep.shortExact_res H.subtype).2 (splittingSes2_shortExact C c)",
+  "techdebt": "TechDebt.md Part III §C15 table (Group-change rebuild, commit c79a71c2e): lemma `restrictedShortComplex_shortExact hS H` (TateChangeOfGroup) -> `(Rep.shortExact_res H.subtype).2 hS`, 'same (18 uses rewritten)'; the bare row of this map has no replacement because the argument order changes, so each argument spelling needs a whole-application key (precedent: the `restrictedShortComplex_shortExact hSA H` rows of port-cup-l28-1; TechDebt.md Part II §21). Same proposition, a proof argument of `TateCohomology.δ` (proof-irrelevant): no statement change. Added by task port-tatenakayama-l43-1 for CFT/TateNakayama/Theorem.lean (`isIso_tateδ_of_middle_acyclic`, `splitDelta1_one_eq_augCocycle_class`, `splitDeltaSq_cup_left_ses1`, `splitDeltaSq_cup_left_ses2`, `tateCohomologyResTopIso_hom_comp_tateδ`)"
  }
 ]

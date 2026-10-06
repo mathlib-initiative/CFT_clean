@@ -1,0 +1,123 @@
+schema_version: '1'
+id: port-debt-profinitecup-layerevalpairingbridge-1
+title: 'Debt reduction: CFT/ProfiniteCup/LayerEvalPairingBridge.lean — 2 set_option, 3 erw: kill the quotientToInvariants
+  Module-ℤ ⊗ₜ clash with applied-form rw, else annotate'
+status: complete
+priority: default
+depends_on: []
+summary: 'LayerEvalPairingBridge holds 2 scoped `backward.isDefEq.respectTransparency false` markers and 3 `erw` lemma-sites
+  (1 `IntertwiningMap.tensor_apply`, 2 `Cup.evalPairing_hom_tmul`), all in the element-level proof of `layerEvalPairing_bridge`,
+  plus 1 soft `change`. Every erw and the first marker share one root cause: after `TensorProduct.ext''` the `⊗ₜ` lives on
+  the `Rep.quotientToInvariants M V` carrier, whose `Module ℤ` slot synthesizes `AddCommGroup.toIntModule` while the source
+  lemmas expect the `Submodule.module`/`instSubmoduleModuleLEPB` path, so plain `rw` finds no occurrence. The honest fix is
+  to restructure the element proof into the applied-reduction `have hL/have hR` shape used by the sibling `CompatDeflLayerBothProfinite.botFwdCoeff_cochainCup`
+  (which `rw`s the same lemmas with no marker) and/or align the `Module ℤ` instances via `Subsingleton.elim`, demoting the
+  erws to plain `rw` and dropping the marker; the second marker (`profiniteLayerCup_evalPairing_bridge`) is upstream (Mathlib
+  `CategoryTheory.ihom` diamond) and already annotated — keep it. Reduction here is removing lines honestly or annotating
+  load-bearing survivors, never a `change`/`show` bridge or an erw↔flag swap.'
+description: |
+  # Debt-reduction task — `CFT/ProfiniteCup/LayerEvalPairingBridge.lean` (port-debt-profinitecup-layerevalpairingbridge-1)
+
+  ## Header
+
+  - **Module:** `CFT/ProfiniteCup/LayerEvalPairingBridge.lean` (236 lines, landed on `port/cft`).
+  - **Counts before:** 2 scoped core `set_option` (both `backward.isDefEq.respectTransparency false`, lines 83 and 135), 3 `erw` lemma-sites (line 118: `Representation.IntertwiningMap.tensor_apply`; line 124: `CFT.Cup.evalPairing_hom_tmul` ×2 — one `erw` line, two lemmas), 1 `change` (line 128, soft). No `maxHeartbeats`/`maxRecDepth`, no `linter.*` options.
+  - **Prior pass:** this module was already worked in task `port-profinitecup-l27-1`; that pass concluded the two `erw` are load-bearing (`rw` reports "did not find an occurrence of the pattern") and kept them under the whole-theorem marker, which carries the `construction` annotation below. This task is a genuine retry of the demotion using the `resMap_pairing_comp_botLayerCoeffFwdIso`-style restructure + `Subsingleton.elim` instance-align; the **annotate** exit for the erws is the likely outcome, so do not over-spend the 25-call budget chasing a demotion that the prior pass already found resistant.
+  - **Edison's principle (2026-10-03):** porting is the priority; idle slots do debt reduction on `set_option`s and `erw`s in landed modules, and **reduction is NOT hiding the debt** — a site counts only when the line is gone *and* the proof is honest at the standard transparency, or when the surviving site carries a cause the ledger can hold.
+  - **No-hiding test (a change is rejected if any bullet is true):**
+    1. The `set_option … in` / `erw` was replaced by a `change`- or `show`-only bridge (the dashboard counts `change` as soft debt; the module's `change` count, currently **1**, must not rise).
+    2. An `erw` became a scoped flag, or a flag became an `erw` (flag↔erw swap).
+    3. A marker was moved onto a definition, or our own `def` was `simp`/`unfold`ed so seamcheck then reports a hidden `ours` seam.
+    4. A file-level option, a `set_option linter.X false`, or a `sorry` appeared.
+    5. Any statement or hypothesis changed (`scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCup/LayerEvalPairingBridge.lean` must print `rule 5 OK`).
+
+  ## Inventory
+
+  | # | Line | Decl | Kind | Text | Why the proof needs it (spelling clash) | Honest approach | Hiding risk |
+  |---|------|------|------|------|------------------------------------------|-----------------|-------------|
+  | 1 | 83 | `layerEvalPairing_bridge` | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | Whole-theorem marker. Annotated `construction`, needs `[CFT.ProfiniteCohomology.tensorCoeff, CFT.ProfiniteCup.layerHomLinearEquiv]` (both verdict `api-lemma`). Load-bearing: without it the plain `rw [fixedRepMap_val, tensorCoeff_hom_apply_tmul]` (line 120) and the `change`/`rw` chain (128-131) stop matching, because the `⊗ₜ` and the eval-pairing arguments sit on the `Rep.quotientToInvariants M V` carrier whose `Module ℤ` instance is only `.default`-defeq to the lemmas' (`AddCommGroup.toIntModule` vs the local `instSubmoduleModuleLEPB`/`Submodule.module`). | Contingent on Group 1/2: once the three erws are demoted to plain `rw` via the applied-reduction restructure, re-test the theorem with the marker **off** (strip it, recompile). If it compiles, the marker goes. If the plain `rw`s still need it, the marker stays — it already carries a `construction` annotation whose two definitions have verdicts, so it is held. | Do not swap the marker for a `change`/`show` bridge; do not move it onto a def; keep `tensorCoeff`/`layerHomLinearEquiv` verdicts cited, don't re-spend them. |
+  | 2 | 118 | `layerEvalPairing_bridge` | erw | `erw [Representation.IntertwiningMap.tensor_apply]` | After `simp only [Rep.hom_comp, Rep.hom_tensorHom, IntertwiningMap.toLinearMap_apply, IntertwiningMap.comp_apply]` the goal is `(f.tensor g) (φ ⊗ₜ x)` with the `⊗ₜ` on the `quotientToInvariants M V` carrier. `rw` finds no occurrence: the lemma's `⊗ₜ` `Module ℤ` slot synthesizes `AddCommGroup.toIntModule`, the goal's is `instSubmoduleModuleLEPB`/`Submodule.module`. (`Representation.IntertwiningMap.tensor_apply` is a Mathlib lemma — it is not declared in CFT and `rw`s with it fire with no marker across `CFT/Cup/*`; NOT yet `erw=`-annotated here.) | §10 recipe. Restructure the element proof into the `have hL : … = pairing.hom (…)` / `have hR …` applied-reduction shape of the sibling **`CompatDeflLayerBothProfinite.resMap_pairing_comp_botLayerCoeffFwdIso`** (CompatDeflLayerBothProfinite.lean **lines 307-337**: `apply Rep.hom_ext; apply IntertwiningMap.toLinearMap_injective; apply TensorProduct.ext'; intro a b; have hL …; have hR … := by rw [… Representation.IntertwiningMap.tensor_apply, tensorCoeff_hom_apply_tmul, …]; exact Subtype.ext (hL.trans hR.symm)` — **plain `rw`, no marker, on the ⊥-carrier**). NOTE: `botFwdCoeff_cochainCup` (same file, line 343) is a DIFFERENT lemma and does carry a `respectTransparency.types` marker — it is not the precedent. The remaining obstacle is the carrier `Module ℤ` instance: bridge it with `Subsingleton.elim` (`Module ℤ` is subsingleton — §8's `subst`/`Subsingleton.elim` route: `have h : ‹Module ℤ _› = instSubmoduleModuleLEPB := Subsingleton.elim _ _; rw [h]`) so the lemma fires as plain `rw`. `TensorCoeffNaturality.tensorCoeff_naturality` (lines 49-70) is **NOT a template to copy**: its comment states `IntertwiningMap.tensor_apply` does not fire on the Rep tensor object and it works around that with a `change` — doing the same here would raise the `change` count (hiding). Treat it only as evidence the demotion may fail → go to the annotate exit. | Do not substitute a bare `change`-only bridge (would raise the `change` count); do not keep the erw while adding a marker. If `sweep_erw.py run` confirms `rw` genuinely fails after the restructure, keep the `erw` and add an `erw=` annotation (see Group 1). |
+  | 3 | 124 | `layerEvalPairing_bridge` | erw | `erw [CFT.Cup.evalPairing_hom_tmul, …]` (first lemma) | Reduces the **LHS** eval pairing (over `G`) to a raw application. `rw` reports "did not find an occurrence of the pattern `(evalPairing ?A ?B).hom (?f ⊗ₜ ?a)`": same `⊗ₜ` carrier-instance clash as site 2, **compounded** by the source lemma's deliberate coercion `(f : ((Rep.ihom A).obj B).V)`, which the source note (`CFT/Cup/TateAssocShiftRight.lean` ~1358-1369) states is **not** type-correct at `.implicit` (a standalone `⊗ₜ` statement does not even elaborate at `k := ℤ` because of the `ModuleCat ℤ` / `AddCommGroup.toIntModule` vs the tensor object's instance diamond). `evalPairing` itself is tagged `@[implicit_reducible]` (verdict `tagged`). | Same restructure as site 2 reaches these two `rw`s; try to demote them together. If the carrier-instance align (`Subsingleton.elim`) makes `evalPairing_hom_tmul` fire as plain `rw`, the erw goes. The source lemma cannot be restated standalone (the note forbids it), so do NOT add a new `_tmul'` in `TateAssocShiftRight.lean`; the fix is goal-local. | As site 2. |
+  | 4 | 124 | `layerEvalPairing_bridge` | erw | `erw […, CFT.Cup.evalPairing_hom_tmul]` (second lemma) | Reduces the **RHS** eval pairing (over `G ⧸ V`) to a raw application; identical mechanism to site 3, on the quotient carrier. | As site 3 (the two fire or fail together). | As site 2. |
+  | 5 | 135 | `profiniteLayerCup_evalPairing_bridge` | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | Whole-theorem marker. Annotated `upstream`, needs `[CategoryTheory.ihom]` (Mathlib only): `Cup.evalPairing M C : (ihom M).obj C ⊗ M ⟶ C` vs `homRep M C ⊗ M` needs Mathlib's `CategoryTheory.ihom` unfolded; without the marker the assembly step fails "Type mismatch: After simplification". | Genuinely upstream. **No removal expected** — the only honest fix is an upstream Mathlib API lemma spelling `(ihom M).obj C` at reducible transparency (roadmap, not budgeted). Keep the marker; re-run seamcheck to confirm the `upstream` annotation still holds (needs set Mathlib-only). | Do not swap for an `erw`/`change`; do not delete without an upstream lemma (would reintroduce a hidden seam). |
+
+  Soft note (not a target): line 128 `change homApply M C _ (x : ↑M) = _` — the one `change`. It is honest here (identifies `homApply` at its pinned linear-map type; `homApply` is tagged). Any fix for the groups below must leave the `change` count at **1** or lower; do not add a second `change` to retire an erw.
+
+  ## Grouped plan (ordered by expected yield)
+
+  - **Group 1 — `IntertwiningMap.tensor_apply` erw on the `quotientToInvariants` carrier (site 2).** *Highest yield / cheapest.* There is a working plain-`rw` precedent for this exact lemma in a sibling ProfiniteCup module (`CompatDeflLayerBothProfinite.resMap_pairing_comp_botLayerCoeffFwdIso`, **no marker**), so demotion is most plausible here. Plan: read the `have hL/have hR` applied-reduction shape of `CompatDeflLayerBothProfinite.resMap_pairing_comp_botLayerCoeffFwdIso` (lines 307-337); refactor the `layerEvalPairing_bridge` element proof (lines 107-132, from `apply TensorProduct.ext'` onward) into that shape; where the `⊗ₜ` carrier `Module ℤ` instance blocks `rw`, insert `rw [show (‹Module ℤ _›) = instSubmoduleModuleLEPB from Subsingleton.elim _ _]` (or `subst`) **before** the `IntertwiningMap.tensor_apply` rewrite. Target: site 2 becomes plain `rw`. If, as in the prior pass `port-profinitecup-l27-1`, `rw` still reports no occurrence after the restructure, stop and annotate (exit path in step 7) — do **not** reach for a `change`/`show` bridge (that is the `tensorCoeff_naturality` technique, which is hiding here).
+
+  - **Group 2 — `evalPairing_hom_tmul` erws, LHS+RHS (sites 3, 4).** *2 sites, harder.* Same restructure and the same instance-align reach these two `rw`s. The extra obstacle is the source lemma's `.implicit`-incorrect coercion, so these may resist demotion even after the carrier instances line up. Plan: fold sites 3+4 into the Group-1 `have hL/have hR` (LHS pairing in `hL`, RHS pairing in `hR`); attempt plain `rw [evalPairing_hom_tmul]` on each; if `sweep_erw.py run` proves `rw` still fails, stop and annotate (exit path below). Do **not** restate `evalPairing_hom_tmul` in its defining module.
+
+  - **Group 3 — the `layerEvalPairing_bridge` marker (site 1).** *Contingent, up to 1 set_option.* Only after Groups 1-2 land: strip the line-83 marker, recompile `CFT.ProfiniteCup.LayerEvalPairingBridge`. If green, the marker is reduced. If red, restore it and keep its existing `construction` annotation (verdicts present); record in notes that it stays and why (the plain `rw`s at 120/128-131 still need default transparency for the carrier instances).
+
+  - **Group 4 — the `profiniteLayerCup_evalPairing_bridge` marker (site 5).** *Lowest yield (expect 0).* Upstream Mathlib `CategoryTheory.ihom` diamond. Re-run seamcheck on the module to confirm the `upstream` annotation's needs set is still Mathlib-only; leave the marker and annotation in place. No budget spend beyond verification.
+
+  ## Procedure
+
+  1. **Read first:** TechDebt Part I §8 (Defeq & transparency — the `@[implicit_reducible]` method, the instance-argument / `Subsingleton.elim`/`subst` route, the absorber test with `with_implicit`), §10 (`erw` — the removal recipe order, `sweep_erw.py`, and "when `rw` fails where `erw` works, the mismatch was baked in earlier"), §13 (proof golf — `simp [-lemma]`, scratch-file iteration with `lake env lean`). Read the source lemma `CFT/Cup/TateAssocShiftRight.lean` ~1358-1383 (`evalPairing_hom_tmul` and its `ModuleCat ℤ` diamond note) and the sibling proofs: the real precedent `CFT/ProfiniteCup/CompatDeflLayerBothProfinite.lean` **`resMap_pairing_comp_botLayerCoeffFwdIso` (lines 307-337)** — plain `rw [IntertwiningMap.tensor_apply, tensorCoeff_hom_apply_tmul]` in `have hL/have hR`, no marker — and `CFT/ProfiniteCohomology/TensorCoeffNaturality.lean` `tensorCoeff_naturality` (lines 49-70) **as a counter-example** (it uses `change` because `tensor_apply` will not fire there — do not copy that move, it would raise the `change` count).
+  2. **Budget:** PORT_STANDARD §3 — ≤ 25 tool calls per definition, ≤ 1 session per load-bearing definition. The one definition under work is `layerEvalPairing_bridge`; `profiniteLayerCup_evalPairing_bridge` is verify-only.
+  3. **Work group by group** (1 → 2 → 3 → 4). Iterate on a scratch file (`lake env lean .lake/scratch/*.lean` importing the built module, ~3-5 s/attempt) before touching the tree.
+  4. **After each group:** `lake build CFT.ProfiniteCup.LayerEvalPairingBridge`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCup.LayerEvalPairingBridge` and read both `hidden` (must be 0 `ours`) and `declared`. Re-test any demoted `rw` **with the marker switched on for that one tactic** (the absorber test, §8/§10): a `rw` that only matches because the whole-theorem flag is unifying implicit args at default transparency has not been reduced — it moved the debt into the flag.
+  5. **Verdict files:** write one `dashboard/definitions/<Def>.json` per definition you newly tag `@[implicit_reducible]` or give an API lemma to, with `"task": "port-debt-profinitecup-layerevalpairingbridge-1"`. (The definitions this proof already leans on — `tensorCoeff`, `layerHomLinearEquiv`, `layerHomFwd`, `evalPairing`, `fixedRepMap`, `layerHomFixedRepIso`, `layerHomMk`, `homApply`, `layerHomApplyMV`, `layerUniversalNormsSubtype` — all already have verdicts; cite, do not re-spend.)
+  6. **`sweep_erw.py` is allowed only AFTER tags/API lemmas exist, to demote what they freed:** `python3 dashboard/tools/sweep_erw.py run --files CFT/ProfiniteCup/LayerEvalPairingBridge.lean` (pass the exact path so the run stays scoped). Its survivors inside a flagged declaration are "`rw` was tried and failed" evidence — but re-verify each survivor with the flag off for that tactic before trusting the verdict.
+  7. **Annotation path for load-bearing survivors (expected for sites 3/4, possibly 2 — the prior pass kept all three):** add an `erw=` entry to `dashboard/annotations.json` keyed `CFT.ProfiniteCup.LayerEvalPairingBridge::erw=::layerEvalPairing_bridge::<n>` with a cause the ledger can hold — `construction` with `needs` naming the carrier `Module ℤ` clash definitions (all already verdict-bearing) for the `tensor_apply` site, or `upstream` with `needs: ["CategoryTheory.ihom"]` for the `evalPairing_hom_tmul` sites (matching the module's existing `profiniteLayerCup_evalPairing_bridge` upstream annotation). Every surviving site ends with a recorded reason.
+
+  ## Exit criteria
+
+  - `lake build CFT.ProfiniteCup.LayerEvalPairingBridge` green, and the full module's downstream dependents build (at least `LayerEvalPairingBridgeSwappedAlpha`, `LayerEvalPairingBridgeTorsion`, and any `profiniteLayerCup_evalPairing_bridge` consumers).
+  - **GATE PASS:** run the gate as the orchestrator does when ours-bearing FAIL rows exist — `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (keep cache=none; never disable the audit for speed).
+  - **hidden `ours` = 0** in seamcheck before and after.
+  - **`set_option` and `erw` counts strictly lower OR** every remaining site annotated with a cause the ledger can hold (the two markers already are; add `erw=` annotations for any erw that stays).
+  - **`change` count not higher** than 1.
+  - **`scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCup/LayerEvalPairingBridge.lean`** prints `rule 5 OK`.
+  - **Notes** (in the task's `notes:`) record: before/after `set_option`/`erw`/`change` counts (from `python3 dashboard/generate.py` or `grep -c` of the three patterns), seamcheck hidden/declared before and after, `GATE PASS`, and a per-site outcome table (site → removed / annotated-kept, with the one-line reason).
+  - **Lessons:** a 1-5 bullet `Lessons:` block (e.g. whether the `Subsingleton.elim` instance-align demoted the `quotientToInvariants` erws; whether `evalPairing_hom_tmul` is demotable at all given its `.implicit`-incorrect source coercion; whether stripping the marker held after the erws went).
+
+  ## If a session runs out
+
+  Commit the green work (an intermediate state with some erws demoted is fine as long as `lake build` and the gate pass and `change` has not risen), leave the task status open, and write `notes:` capturing: which sites were demoted/removed vs still erw, the exact scratch experiment that was in flight, the before/after counts so far, and the next group to attempt. Do not leave the tree red or a marker/erw count worse than the "before" line.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCup/LayerEvalPairingBridge.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 3, "change": 1, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-04 (worker): DONE. Counts (grep of the module vs port/cft): set_option 2 -> 0, erw 3 lemma-sites
+  (2 lines) -> 0, change 1 -> 0. seamcheck before: 2 declared (markers), hidden ours 0; after: 0 declared, 3 hidden,
+  all upstream-only (hidden ours 0), each with a top-level `<Module>::upstream::<decl>` annotation (the two old
+  `respectTransparency=false` annotations replaced). GATE PASS (`PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh`),
+  full `lake build` green, sigdiff `rule 5 OK`.
+  Root cause was NOT the `Module ℤ` carrier clash the filing assumed: the trace of the failing `rw` says "target
+  expression is not type-correct under the implicit transparency" because the *statement* passes
+  `Cup.evalPairing M C : (ihom M).obj C ⊗ M ⟶ C` where `homRep M C ⊗ M ⟶ C` is expected (and likewise the RHS
+  `evalPairing (M^V) (N_V C)` has source `(ihom _).obj _ ⊗ _` vs the LHS's `homRep _ _ ⊗ _`); these agree only after
+  unfolding Mathlib's `CategoryTheory.ihom`. Every `rw` motive containing that subterm fails at `.implicit`.
+  Fix: new theorem `layerEvalPairing_bridge_of_pairing` with abstract pairings `p : homRep M C ⊗ M ⟶ C`,
+  `q : homRep (M^V) (N_V C) ⊗ M^V ⟶ N_V C` and pure-tensor hypotheses `hp`/`hq`; its proof is all plain `rw`, no marker,
+  no `change`. `layerEvalPairing_bridge` is the term instantiation at the two `evalPairing`s with
+  `Cup.evalPairing_hom_tmul` (the ihom crossing now sits in one application: RELOCATED, annotated upstream).
+  Per site: (1) marker on layerEvalPairing_bridge -> removed, relocated to upstream hidden seam (ihom, Rep.ihom);
+  (2) erw tensor_apply -> plain rw in the aux; (3)/(4) erw evalPairing_hom_tmul x2 -> replaced by `hp`/`hq` rewrites,
+  evalPairing_hom_tmul used as a term at the instantiation; (5) marker on profiniteLayerCup_evalPairing_bridge ->
+  removed: only `simpa only [Category.comp_id] using h` needed it (simp's reducible closing check); `exact h` after the
+  existing `rw … at h` closes without the marker; relocated to upstream hidden seam (ihom). The soft `change` went with
+  the rewrite chain. The private `instSubmoduleModuleLEPB` local instance is still load-bearing (removing it: "synthesized
+  type class instance is not definitionally equal" at `TensorProduct.ext'`) -- kept.
+  Lessons:
+  - Next time a `rw` fails on a goal built from a statement that feeds `Cup.evalPairing A C` (typed at `(ihom A).obj C`)
+    into a slot typed at `homRep A C`, read the "not type-correct under the implicit transparency" note before blaming
+    instances: generalise the pairing into a hypothesis-carrying lemma (`p`, `hp : p.hom (f ⊗ₜ m) = …`) and instantiate;
+    the whole proof becomes plain `rw` and only the one-term instantiation crosses `ihom`.
+  - Watch for `simpa … using h` as the sole reason for a whole-theorem `respectTransparency` marker: simp's closing check is
+    reducible; when `h` already has the goal's shape, `exact h` (default defeq) needs no marker.
+  - The same idiom should free `LayerEvalPairingBridgeSwappedAlpha.layerEvalPairing_bridge_braided` (same annotation
+    note, same marker + two erw) and the evalPairing consumers in `LayerEvalPairingBridgeTorsion`; not done here (scope).
+
+  harvested: port-slab-16-finalize

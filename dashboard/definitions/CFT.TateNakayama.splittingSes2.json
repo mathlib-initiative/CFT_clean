@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TateNakayama.splittingSes2",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]`: `ShortComplex.mk (splittingIncl C c) (splittingφToAug C c) _` — a `ShortComplex.mk` of known maps",
+   "outcome": "seam removed from splittingSes2_shortExact, isIso_tateδ_homIhomSes2, splittingSes2_res_tateδ_one_isIso, splittingModule_res_tateCohomology_isZero; module green, warning-free",
+   "evidence": "seamcheck CFT.TateNakayama.Theorem (.lake/seams.json): first run (port-source text, flags kept) hidden needs_ours listed CFT.TateNakayama.splittingSes2; after the fix `port_gate_check.py seams` reports hidden ours 0, declared ours 0, rules 2-4 OK"
+  }
+ ],
+ "reason": "transparent wrapper: `ShortComplex.mk (splittingIncl C c) (splittingφToAug C c) _` — a `ShortComplex.mk` of known maps",
+ "task": "port-tatenakayama-l43-1",
+ "date": "2026-10-05"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.tateCohomologyResTopIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "consumers rewrite with its equation lemma (`rw [Foundations.tateCohomologyResTopIso]`) before applying the `tateCohomologyIsoOfCompatiblePair` API (`_hom_comp_isoGroupCohomology`, `_δ_naturality`)",
+   "outcome": "seam removed from tateCohomologyResTopIso_inv_eq_tateRes, tateCohomologyResTopIso_hom_comp_tateδ",
+   "evidence": "seamcheck CFT.TateNakayama.Theorem (.lake/seams.json): first run (port-source text, flags kept) hidden needs_ours listed CFT.Foundations.tateCohomologyResTopIso; after the fix `port_gate_check.py seams` reports hidden ours 0, declared ours 0, rules 2-4 OK"
+  }
+ ],
+ "reason": "specialisation of `tateCohomologyIsoOfCompatiblePair`; its equation lemma exposes the compatible-pair API, which is what consumers use",
+ "task": "port-tatenakayama-l43-1",
+ "date": "2026-10-05"
+}

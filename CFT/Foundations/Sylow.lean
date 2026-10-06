@@ -81,6 +81,13 @@ subgroups `H ∩ U` are cofinal among the open normal subgroups of `H`. -/
 def IsProP (p : ℕ) (H : Subgroup G) : Prop :=
   ∀ U : OpenNormalSubgroup G, IsPGroup p (layerImage H U)
 
+/-- Unfolding lemma for `IsProP` (API lemma: consumers rewrite with it instead of unfolding the
+definition). -/
+-- blueprint.tex foundations:profinite-sylow (Prop): the pro-`p` condition.
+theorem isProP_iff {p : ℕ} {H : Subgroup G} :
+    IsProP p H ↔ ∀ U : OpenNormalSubgroup G, IsPGroup p (layerImage H U) :=
+  Iff.rfl
+
 /-- A closed subgroup `Gₚ` of a profinite group `G` is a **`p`-Sylow subgroup**
 when it is pro-`p` and its (supernatural) index `[G : Gₚ]` is prime to `p`, both
 conditions read off the finite layers `G ⧸ U`.  Equivalently, the image of `Gₚ`

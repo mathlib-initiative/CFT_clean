@@ -1,0 +1,143 @@
+schema_version: '1'
+id: port-debt-foundations-coindhomtensorindduality-1
+title: 'Debt reduction: Foundations.CoindHomTensorIndDuality — 0 set_option, 9 erw: restate Rep/IntertwiningMap .hom carrier
+  lemmas to plain rw'
+status: complete
+priority: default
+depends_on: []
+summary: 'CoindHomTensorIndDuality.lean carries 0 scoped core set_option and 9 erw sites (4 change, untouched), all in two
+  declarations: the generator lemma tensorIndChain_mk_tmul_single (2) and the main theorem coindHomDuality_eq_tensorIndTransport
+  (7). Every erw bridges a Rep/ModuleCat/ihom/IntertwiningMap carrier spelling of the same map — not a flag the compiler needs
+  — so the honest fix is the proven sibling template: add `:= rfl` API restatements of the Mathlib/CFT lemmas (Rep.sum_hom,
+  IntertwiningMap.sum_apply/comp_apply, Rep.hom_comp, coinvariantsTensorIndHom_mk_tmul_indVMk) at the goal''s exact spelling,
+  reuse FreeTensorHomDualityNaturality''s already-imported comp_freeDualIso_inv_hom_apply / freeDual_hom_toLinearMap_apply,
+  then demote with sweep_erw. Goal: erw 9 → as low as possible, hidden ours 0, change ≤ 4, sigdiff rule 5 OK, every residual
+  annotated upstream (the module has zero annotations today).'
+description: |
+  # Debt reduction — `CFT/Foundations/CoindHomTensorIndDuality.lean`
+
+  **Module:** `CFT.Foundations.CoindHomTensorIndDuality` (331 lines, landed on `port/cft`).
+  **Task id:** `port-debt-foundations-coindhomtensorindduality-1`.
+
+  **Counts before (grep on `git show port/cft:<path>`):**
+  - scoped **core `set_option … in`**: **0** (none in the file; `respectTransparency` 0, heartbeat/recdepth 0).
+  - **`erw` sites**: **9** (8 `erw` lines; line 300 is `erw [Rep.hom_comp, Representation.IntertwiningMap.comp_apply]` = 2 sites, counted as the dashboard does).
+  - **`change` tactics (soft debt, must-not-rise baseline)**: **4** (lines 77, 207, 253, 323).
+
+  **Edison's principle (2026-10-03, TechDebt §F40):** porting is the priority; idle agents reduce `set_option`/`erw` on landed modules, and *reduction is NOT hiding the debt* — a site counts only when the line is gone AND the proof is honest at standard transparency.
+
+  **The no-hiding test (all five must hold):**
+  - No `erw`→`change`/`show`-only bridge. The `change` count must stay **≤ 4** (dashboard counts `change` as soft debt).
+  - No `erw`↔flag swap. This file has **0** `set_option`s; adding one to kill an `erw` is strictly worse and rejected.
+  - No `simp`/`unfold` of our own `def`s (`tensorIndTransport`, and the tagged wrappers `resFreeIso`, `freeTensorHomDualityEquiv`/`Iso`, `resCoindYonedaIso`, `coinvariantsTensorMapEval`) that seamcheck then flags as a hidden `ours` seam. No file-level option, no `sorry`, no def-level marker move.
+  - No statement/hypothesis change: `python3 scripts/port_gate_check.py sigdiff port-source CFT/Foundations/CoindHomTensorIndDuality.lean` must print **rule 5 OK**. **This is a landed module, so the gate judges it `baseline − worktree` (`scripts/port-gate.sh` runs `sigdiff $BASE` on pre-existing files, and `sig_items` captures the whole statement up to `:=`): EVERY existing declaration must keep its signature byte-identical — not only the two headline declarations but every helper lemma (`tensorIndChain_mk_tmul_single`, `coinvariantsTensorFreeLEquiv_mk_tmul_single`, `quotient_liftOn_eq_out`, …). Both `port-source` and the baseline declare these with identical signatures, so restating any of them trips rule 5.** New API lemmas are *additions*, which is fine; restating or re-spelling an existing declaration is not.
+  - Every site that stays ends with a recorded cause: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions have verdicts. **This module has zero annotations today** — closing that gap is part of the task.
+
+  ## Why this is honest proof work, not a sweep
+
+  The two mechanical sweeps (§C6, §C19) already removed every flag the compiler did not insist on, so every remaining `erw` is load-bearing. The in-file comments (lines 263–265, 296–299) state the cause directly: *each `erw` bridges the `Rep`/`ModuleCat`/`ihom`/`IntertwiningMap` carrier spellings of the same map, where `rw`'s `kabstract` does not find the pattern.* The honest fix (§10 removal recipe, in preference order: restate the source lemma at the goal's spelling → `@[simp]` junction lemma → `@[implicit_reducible]` tag → only then a flag) is the same template already executed on the sibling module `FreeTensorHomDualityNaturality` (task `port-debt-foundations-freetensorhomdualitynaturality-1`): add `:= rfl` API lemmas restating the Mathlib/CFT lemmas at the exact carrier spelling, repoint the `erw` to plain `rw`, and let the new lemmas concentrate the carrier crossing as **upstream-only** hidden seams (needs_ours `[]`), each annotated `…::upstream::<lemma>`. Every such restatement is a NEW declaration beside (or local to) the goal — never an edit to an existing declaration's statement.
+
+  All 9 sites live in exactly two declarations:
+  - `tensorIndChain_mk_tmul_single` (lemma, lines 182–212): sites 204, 206.
+  - `coindHomDuality_eq_tensorIndTransport` (theorem, lines 239–330): sites 251, 266, 270, 281, 300 (×2), 310.
+
+  The key wrappers are **already tagged** (dashboard/definitions verdicts): `resFreeIso` (tagged), `freeTensorHomDualityEquiv`/`Iso` (tagged), `resCoindYonedaIso` (tagged), `coinvariantsTensorMapEval` (tagged), `tensorIndTransport` (api-lemma). So no new tag is expected here — the residual seams are the *carrier crossings* the tags don't resolve, which need API lemmas. **Reuse:** `FreeTensorHomDualityNaturality.lean` is imported by this module and already exposes `comp_freeDualIso_inv_hom_apply` (line 160) and `freeDual_hom_toLinearMap_apply` (line 169), which restate `IntertwiningMap.comp_apply`/`toLinearMap_apply` at the `Module.Dual` functional spelling — try these before adding anything for site 300/281, but note they are stated for `freeDualIso.inv` on the G-side, whereas sites 281/300 are on the `K`-side via `resFreeIso.inv`; expect to add K-side `:= rfl` analogues if the instances do not line up.
+
+  ## Inventory
+
+  | # | line | decl | kind | lemma / text | why `erw` (carrier clash) | honest fix |
+  |---|------|------|------|--------------|---------------------------|-----------|
+  | 1 | 204 | tensorIndChain_mk_tmul_single | erw | `erw [h1]` (h1 = Mathlib `coinvariantsTensorIndHom_mk_tmul_indVMk`) | goal arg `Coinvariants.mk (x ⊗ₜ single … 1)` vs lemma's `IndV.mk … x` (`indVMk`) carrier | NEW CFT API lemma `coinvariantsTensorIndHom_mk_tmul_single` at the `single` spelling → plain `rw` |
+  | 2 | 206 | tensorIndChain_mk_tmul_single | erw | `erw [coinvariantsTensor_map_mk_tmul]` (CFT) | `((coinvariantsTensor).obj C).map h` via ModuleCat `.hom` coercion vs Rep-functor-apply | NEW `.hom`-applied `_apply` restatement → plain `rw` |
+  | 3 | 251 | coindHomDuality_eq_tensorIndTransport | erw | `erw [tensorIndChain_mk_tmul_single …]` (CFT, local) | post-`simp only` LHS via `ModuleCat.ofHom`/`LinearEquiv.coe_coe` vs lemma's `.hom`/`mapRange.linearMap` | §13: extend the preceding simp-set (preferred); OR add a NEW auxiliary lemma (e.g. `tensorIndChain_mk_tmul_single_apply`) at the post-simp spelling and `rw` with it. Do NOT restate the baseline-tracked `tensorIndChain_mk_tmul_single` itself (rule 5). |
+  | 4 | 266 | coindHomDuality_eq_tensorIndTransport | erw | `erw [Rep.sum_hom]` (Mathlib) | `(∑ f).hom` where the `≫`/map composite carries an ihom carrier | NEW `:= rfl` restatement of `Rep.sum_hom` at ihom spelling |
+  | 5 | 270 | coindHomDuality_eq_tensorIndTransport | erw | `erw [Representation.IntertwiningMap.sum_apply]` (Mathlib) | `(∑).hom.toLinearMap (toDual …)` vs `IntertwiningMap`/`toLinearMap` spelling | NEW `:= rfl` restatement at `Hom.hom.toLinearMap` spelling |
+  | 6 | 281 | coindHomDuality_eq_tensorIndTransport | erw | `erw [hL]` (local `:= rfl`) | hL's LHS spelling vs goal `Hom.hom.toLinearMap` carrier | promote the LOCAL `have hL` to a NEW named API lemma `resCoindHomEquiv_symm_toDual_eval` at goal spelling (local `have`s are untracked, so this is an addition) |
+  | 7 | 300 | coindHomDuality_eq_tensorIndTransport (hR) | erw | `erw [Rep.hom_comp, …]` (Mathlib) | `(f ≫ g).hom` with ihom precomposition carrier | reuse sibling `comp_freeDualIso_inv_hom_apply`/`freeDual_hom_toLinearMap_apply` if the K-side instance fits, else NEW `:= rfl` K-side analogues |
+  | 8 | 300 | coindHomDuality_eq_tensorIndTransport (hR) | erw | `erw […, IntertwiningMap.comp_apply]` (Mathlib) | same ihom precomposition carrier | same as #7 |
+  | 9 | 310 | coindHomDuality_eq_tensorIndTransport | erw | `erw [Finset.sum_congr rfl (fun q _ => hR q)]` | downstream of 266/270/300: sum spelling not yet aligned | re-test as `rw` after Group 1; confirm via `sweep_erw` |
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group 1 — Rep/IntertwiningMap `.hom` carrier lemmas (sites 266, 270, 300×2, 310; up to 5).** Add NEW `:= rfl` API restatements of `Rep.sum_hom`, `Representation.IntertwiningMap.sum_apply`, `Rep.hom_comp`, `Representation.IntertwiningMap.comp_apply` at the ihom / `Module.Dual` spelling the goal carries. First try reusing the already-imported `comp_freeDualIso_inv_hom_apply` / `freeDual_hom_toLinearMap_apply` for the comp/toLinearMap steps (note they are G-side / `freeDualIso.inv`, whereas 281/300 are K-side / `resFreeIso.inv`); add new lemmas only for gaps. Repoint 266/270/300 to plain `rw`; 310 should then demote. Highest yield, proven template.
+
+  **Group 2 — generator-chain carriers in `tensorIndChain_mk_tmul_single` (sites 204, 206; 2).** Add a NEW `single`-spelled restatement of Mathlib `coinvariantsTensorIndHom_mk_tmul_indVMk` and a NEW `.hom`-applied `_apply` of our `coinvariantsTensor_map_mk_tmul`. The existing `change` at line 207 stays. Do not touch the statement of `tensorIndChain_mk_tmul_single` itself (rule 5).
+
+  **Group 3 — simp-set normalization for the chain rewrite (site 251; 1; depends on Group 2).** Make `rw [tensorIndChain_mk_tmul_single …]` fire by extending the preceding `simp only` in the theorem with carrier-normalization lemmas so the goal lands in the lemma's `.hom`/`mapRange.linearMap` spelling (preferred); OR add a NEW auxiliary `:= rfl` lemma (e.g. `tensorIndChain_mk_tmul_single_apply`) stated at the post-simp `ModuleCat.ofHom`/`LinearEquiv.coe_coe` spelling and `rw` with it. **Keep `tensorIndChain_mk_tmul_single` byte-identical** — it is in the baseline (and in `port-source`) and `sigdiff` charges `baseline − worktree` for this landed module, so restating it fails rule 5. §13 restructuring; do not unfold `tensorIndTransport`.
+
+  **Group 4 — local `:= rfl` bridge hL (site 281; 1).** Promote the local `have hL : … := rfl` to a NEW named API lemma `resCoindHomEquiv_symm_toDual_eval` stated at the goal's exact `Hom.hom.toLinearMap (toDual …)` spelling (still `:= rfl`), so the step becomes plain `rw`. The local `have` is untracked, so this is a pure addition. Isolated, low risk.
+
+  ## Procedure for the executing worker
+
+  1. Read TechDebt Part I §8 (defeq & transparency), §10 (`erw`, incl. the "counted per rewrite" and `sweep_erw` paragraphs), §13 (proof golf) on `port/cft` before touching anything. Read files only through `git -C . show port/cft:<path>` for reference; edit the working tree.
+  2. Work **group by group** in the order above. After each group:
+     - `lake build CFT.Foundations.CoindHomTensorIndDuality`
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.CoindHomTensorIndDuality` — read the `hidden`/`declared` rows; hidden `ours` must stay 0.
+  3. For every new tagged def or API-lemma def, write one `dashboard/definitions/<def>.json` verdict file with `"task": "port-debt-foundations-coindhomtensorindduality-1"` (verdict `api-lemma` or `tagged`, a `tried` entry with fix/outcome/evidence, and a `reason`). For every residual `erw` that cannot be demoted, add an `upstream` annotation to `dashboard/annotations.json` keyed `CFT.Foundations.CoindHomTensorIndDuality::upstream::<decl-or-lemma>` naming the Mathlib declaration in `needs`.
+  4. `python3 dashboard/tools/sweep_erw.py run --files CFT/Foundations/CoindHomTensorIndDuality.lean` is allowed **only AFTER** the API lemmas land, to demote what they freed (site 310 especially). Do not run it as a first move.
+  5. Keep every existing statement byte-identical: `python3 scripts/port_gate_check.py sigdiff port-source CFT/Foundations/CoindHomTensorIndDuality.lean` → rule 5 OK (and the authoritative check is `bash scripts/port-gate.sh`, which compares the landed module against the merge base); and `python3 scripts/port_gate_check.py global-options CFT/Foundations/CoindHomTensorIndDuality.lean` (rule 1).
+
+  ## Exit criteria
+
+  - Module green (`lake build CFT.Foundations.CoindHomTensorIndDuality`), full **GATE PASS** (`bash scripts/port-gate.sh`).
+  - seamcheck **hidden `ours` = 0**.
+  - `erw` count **strictly lower** than 9 **OR** every remaining `erw` site annotated with a cause the ledger can hold (upstream Mathlib decl, or construction w/ verdicts). `set_option` stays 0.
+  - `change` count **not higher** than 4. `sigdiff` vs `port/cft` **rule 5 OK** (no existing declaration restated or dropped; only additions).
+  - notes record before/after counts (set_option/erw/change) and a per-site outcome table (demoted-to-rw / annotated-upstream), plus a **Lessons:** block of 1–5 bullets.
+
+  ## If a session runs out
+
+  Commit the green work (compiling, gate-passing state only — never a red build), leave the task status open, and write `notes:` recording which groups/sites are done, which remain, the current counts, and any dead-end spellings tried, so the next worker resumes without re-deriving the inventory.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/CoindHomTensorIndDuality.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 0, "erw": 9, "change": 4, "respectTransparency": 0, "heartbeats_or_recdepth": 0}.
+
+  Done 2026-10-05. Counts before → after: set_option 0 → 0; erw 9 → 6; change 4 → 3; respectTransparency 0 → 0.
+  Two NEW API lemmas (additions only; every existing signature byte-identical):
+  - `coinvariantsTensorIndHom_mk_tmul_indVMk_apply` — Mathlib's `coinvariantsTensorIndHom_mk_tmul_indVMk` restated at the
+    `.hom` / `Coinvariants.mk (Ind A ⊗ B).ρ (IndV.mk … ⊗ₜ y)` spelling (proof: the Mathlib lemma, term mode).
+  - `coinvariantsTensorMk_compr₂_apply` — `(coinvariantsTensorMk A B).compr₂ f a b = f (Coinvariants.mk (A ⊗ B).ρ (a ⊗ₜ b))`
+    `:= rfl`, for any `k`-linear `f` (not only `.hom` of a ModuleCat map: the RHS of the main goal is a `∘ₗ` composite).
+  Per-site outcome (line numbers of port/cft at filing):
+  | # | line | site | outcome |
+  |---|------|------|---------|
+  | 1 | 204 | `erw [h1]` | demoted: `rw [coinvariantsTensorIndHom_mk_tmul_indVMk_apply, …]` (local `have h1` and the `coinvariantsTensorMk_apply` step deleted) |
+  | 2 | 206 | `erw [coinvariantsTensor_map_mk_tmul]` | demoted to plain `rw` (fires once the generator is at the `(C ⊗ X).ρ` spelling) |
+  | — | 207 | `change … Representation.free …` | removed: `simp only [Representation.free_single_single, mul_one]` then `rw [resFreeIso_hom_single]` |
+  | 3 | 251 | `erw [tensorIndChain_mk_tmul_single …]` | demoted: the simp set no longer contains `LinearMap.compr₂_apply` (it also unfolded the reducible `coinvariantsTensorMk`, leaving `TensorProduct.mk`/`tprod`); `rw [coinvariantsTensorMk_compr₂_apply, coinvariantsTensorMk_compr₂_apply]` between two `simp only`s instead |
+  | 4 | 266 | `erw [Rep.sum_hom]` | kept, annotated `…::erw=::coindHomDuality_eq_tensorIndTransport` (upstream: `linearYoneda`, `Rep.ihom`) |
+  | 5 | 270 | `erw [IntertwiningMap.sum_apply]` | kept, `…::1`; `rw [toLinearMap_sum]` works but `LinearMap.sum_apply` then fails (Module.Dual vs ihom carrier) |
+  | 6 | 281 | `erw [hL]` | kept, `…::2` |
+  | 7-8 | 300 | `erw [Rep.hom_comp, comp_apply]` | kept, `…::3`, `…::4` |
+  | 9 | 310 | `erw [Finset.sum_congr rfl (fun q _ => hR q)]` | kept, `…::5` |
+  Why sites 4-9 cannot be demoted here: from the `change` at (old) line 253 on, the goal is NOT type-correct at `.implicit`
+  (Lean's note on every `rw` failure): the summands compose an element of Mathlib's `linearYoneda` carrier with `≫`, and
+  the dual-basis ext feeds `Module.Dual` functionals to maps out of the `Rep.ihom` carrier. A `:= rfl` restatement
+  (Group 1/4 of the plan) does not help: `rw` fails on assigning the pattern metavariables in an ill-typed target, not on
+  the lemma spelling. The real fix is upstream (a `linearYoneda`-carrier equivalence / reducible `Rep.ihom`), or a
+  rewrite of the second half that never leaves Hom-module elements (no Mathlib ext lemma for `linearYoneda` carriers).
+  seamcheck (gate run, 10 theorems, completed): hidden `ours` 0, declared 0; both new API lemmas pass `.implicit`.
+  No definitions tagged, no verdict files needed (no `CFT.*` constant in any `needs`). The two touched declarations
+  stay hidden upstream-only seams, now annotated `…::upstream::coindHomDuality_eq_tensorIndTransport` /
+  `…::upstream::tensorIndChain_mk_tmul_single`. Note: a plain `seamcheck.py --jobs 4` run stops after 6 declarations
+  with `completed: false` (as in dashboard/seams-port-audit.json, "checked": 6); the gate's invocation completes.
+
+  Lessons:
+  - Next time a `simp only [LinearMap.compr₂_apply, …]` follows `coinvariantsTensor_hom_ext`, watch for it unfolding the
+    reducible `coinvariantsTensorMk` too (the generator ends at `TensorProduct.mk`/`Representation.tprod`, no lemma
+    matches): drop `compr₂_apply` and `rw` with a `:= rfl` `coinvariantsTensorMk_compr₂_apply` stated for any linear `f`
+    (`simp` would not fire it; `rw` once per side does).
+  - Next time a residual `rw` failure carries Lean's "target expression is not type-correct under the `implicit`
+    transparency level" note, stop adding `:= rfl` restatements: the failure is in assigning the pattern's metavariables,
+    so only removing the ill-typed term (here a `change` composing `linearYoneda`-carrier elements with `≫`) helps.
+  - Next time you background seamcheck, start it with `(setsid nohup … &)`: a plain `nohup … &` dies with the bash call,
+    a `timeout` leaves its `lean` child orphaned, and `pkill -f <pattern>` kills your own shell (exit -15).
+  harvested: port-slab-16-finalize

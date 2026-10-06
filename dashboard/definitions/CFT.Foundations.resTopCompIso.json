@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.resTopCompIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "consumers in CFT/TateNakayama/Theorem.lean rewrite with its equation lemma (`rw [Foundations.resTopCompIso]`) before `Rep.hom_ext rfl` / `rfl`; not tagged here to avoid rebuilding the whole tree below CFT.Foundations.TateGroupIso for two consumers",
+   "outcome": "seam removed from tateCohomologyResTopIso_hom_comp_tateδ, tateCohomologyResTopIso_inv_eq_tateRes",
+   "evidence": "seamcheck CFT.TateNakayama.Theorem (.lake/seams.json): first run (port-source text, flags kept) hidden needs_ours listed CFT.Foundations.resTopCompIso; after the fix `port_gate_check.py seams` reports hidden ours 0, declared ours 0, rules 2-4 OK"
+  }
+ ],
+ "reason": "an iso relabel (`Rep.mkIso` of `LinearEquiv.refl`); tagging `@[implicit_reducible]` is the alternative if more consumers appear",
+ "task": "port-tatenakayama-l43-1",
+ "date": "2026-10-05"
+}

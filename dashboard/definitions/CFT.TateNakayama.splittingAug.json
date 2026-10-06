@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TateNakayama.splittingAug",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "none needed in consumers: the API lemma `splittingAug_hom_apply` (CFT/TateNakayama/SplittingModule.lean) is what every proof uses",
+   "outcome": "appears only in the unminimised needs_ours superset of the uncaptured row nakayamaPairing_shift_fold (declared, annotated); no captured row needs it",
+   "evidence": "seamcheck CFT.TateNakayama.Theorem (.lake/seams.json, .lake/port-seams.json): no captured FAIL row names splittingAug"
+  }
+ ],
+ "reason": "concrete `Rep.ofHom` of a linear map with an intertwining proof (not a wrapper); `splittingAug_hom_apply` is its interface",
+ "task": "port-tatenakayama-l43-1",
+ "date": "2026-10-05"
+}

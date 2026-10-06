@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.restrictedHomComplexRelabelIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] restrictedHomComplexRelabelIso` at the definition site (CFT/Foundations/TateCorGroupIso.lean)",
+   "outcome": "WORKS: leaves needs_ours of `restrictedHomComplexRelabelIso_factor` and of the declared `tateComplexCoindHomIso_relabel_compat`. The tag alone does not let that theorem's `respectTransparency` flag drop (the residual is the `up ℤ`/`(down ℤ).symm` shape reshape plus the api-lemma'd relabelStandardHomComplex isos; see its annotation).",
+   "evidence": "`lake build CFT.Foundations.TateCorGroupIso` and full `lake build` green with the tag (.lake/worker-build.log); seamcheck `--upstream superset --cache none` before (.lake/seams0.json) / after (.lake/seams1.json)"
+  }
+ ],
+ "reason": "Transparent wrapper: the `≪≫` composite of two functor images of known isos: `(NatIso.mapHomologicalComplex (coeffRelabelYonedaIso e φ H₂) _).app _).symm` and `mapHomologicalComplex.mapIso` of the op of `completeStandardComplexRestrictedRelabelIso e H₂`. Tagged `implicit_reducible` at the definition site.",
+ "task": "port-debt-foundations-tatecorgroupiso-1",
+ "date": "2026-10-05",
+ "wrapper": "the `≪≫` composite of two functor images of known isos: `(NatIso.mapHomologicalComplex (coeffRelabelYonedaIso e φ H₂) _).app _).symm` and `mapHomologicalComplex.mapIso` of the op of `completeStandardComplexRestrictedRelabelIso e H₂`."
+}

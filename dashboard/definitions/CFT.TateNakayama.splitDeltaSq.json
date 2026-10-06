@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TateNakayama.splitDeltaSq",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]`: composite `δ₁ ≫ δ₂ ≫ eqToHom _` of two Mathlib connecting maps",
+   "outcome": "seam removed from splittingSes2_res_tateδ_one_isIso, cohomologicallyTrivial_of_splitDeltaSq_isIso; module green, warning-free",
+   "evidence": "seamcheck CFT.TateNakayama.Theorem (.lake/seams.json): first run (port-source text, flags kept) hidden needs_ours listed CFT.TateNakayama.splitDeltaSq; after the fix `port_gate_check.py seams` reports hidden ours 0, declared ours 0, rules 2-4 OK"
+  }
+ ],
+ "reason": "transparent wrapper: composite `δ₁ ≫ δ₂ ≫ eqToHom _` of two Mathlib connecting maps",
+ "task": "port-tatenakayama-l43-1",
+ "date": "2026-10-05"
+}

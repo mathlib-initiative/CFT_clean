@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-changecompat-1
 title: 'Debt reduction: CFT.Foundations.ChangeCompat — 7 set_option, 0 erw: restate δ/map_congr endpoints at Rep.res spellings
   to drop respectTransparency'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: CFT/Foundations/ChangeCompat.lean (2367 lines) carries 7 load-bearing scoped `set_option backward.isDefEq.respectTransparency
@@ -86,3 +86,41 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 7, "erw": 0, "change": 20, "respectTransparency": 7, "heartbeats_or_recdepth": 0}.
+  
+  Session 2026-10-05 (worker, task port-debt-foundations-changecompat-1) — DONE.
+  Counts before → after (CFT/Foundations/ChangeCompat.lean): scoped `set_option` 7 → 0; `erw` 0 → 0; `change` tactics 20 → 20
+  (pattern `^\s*(·\s*)?change |;\s*change |by change `). seamcheck on the module: before fail 42 (declared 7, hidden 35, hidden-needs-ours 14);
+  after fail 36 (declared 0, hidden 36, hidden-needs-ours 12, measured — two pre-existing hidden `ours` seams also removed). GATE PASS
+  (65 theorems, hidden ours 0, declared ours 0); `sigdiff port/cft` rule 5 OK; full `lake build` green (4788 jobs).
+  Per-site outcome:
+  | L73  inf_naturality                    | flag removed; RELOCATED → `CFT.Foundations.ChangeCompat::upstream::inf_naturality` (statement-level `quotientToInvariantsFunctor`/`Rep.res` seam; term-mode `map_comp.symm.trans (map_congr …).trans map_comp`) |
+  | L312 conj_res                          | flag removed; RELOCATED → `…::upstream::conj_res` (statement-level `Rep.res` composition seam; same term-mode chain) |
+  | L702 conj_shiftUpIter_δ_naturality     | REDUCED: now passes the `.implicit` re-check |
+  | L1082 dcTerm_shiftUpIter_δ_naturality  | REDUCED: passes `.implicit` |
+  | L1188 corRes_shiftUpIter_δ_naturality  | REDUCED: passes `.implicit` |
+  | L1313 resCor_shiftUpIter_δ_naturality  | REDUCED: passes `.implicit` |
+  | L1889 cor_comp_inf                     | flag removed; RELOCATED → `…::upstream::cor_comp_inf` (needs only Mathlib `groupCohomology`; `unfold groupCohomology.map` + `rw [← homologyMap_comp]` replaced by a congrArg/trans chain) |
+  The 7 `occurrences` entries for the retired flags are deleted from dashboard/annotations.json. No definitions tagged, no API lemma
+  added, no verdict files written (no `ours` definition remains load-bearing in these rows). Bonus: `dcTerm_shiftUp_δ_naturality`
+  (`simp only [dcTerm]` → `rw [dcTerm, dcTerm]`) and `res_cor_eq_sum_dcTerm` (`simp only [corRes] at natL` → `rw [corRes, corRes] at natL`)
+  now pass `.implicit`; `dashboard/seam-baseline.json` still lists the former — left for the finalize to prune.
+  Why the δ-family flags were not really about X₁/X₃ vs Rep.res: the four proofs already elaborated without the flag on today's
+  port/cft (the shiftUpIter tags fixed that); what kept them failing the `.implicit` re-check was (a) `hcomm`'s `subst hm; simp`, which
+  closes `eqToHom h ≫ f = f` by `id_comp` up to unfolding `eqToHom` of a non-`rfl` proof, and (b) the zero case's
+  `simp only [shiftUpIter_δ, …]`, which uses the structural-recursion equation as a *dsimp* (rfl) lemma, leaving a defeq gap that
+  unfolds `shiftUpIter_δ`. Fixes: `hcomm := (eqToHom_naturality (fun m => f m) hm).symm`; zero case `rw [shiftUpIter_δ, shiftUpIter_δ]`
+  then `exact hcomm n (n + 0) rfl`.
+  Lessons:
+  - Next time a flagged proof is suspected load-bearing, first delete ALL the module's flags in one edit and build once (≈6 s here):
+    4 of the 7 "load-bearing" flags of this module were already dead on port/cft.
+  - Next time, never close an equation-compiler unfolding with `simp only [f]` / `simp only [f] at h` (f a plain def or structural
+    recursion): its equation lemmas are rfl-lemmas, so simp applies them as dsimp and the proof term needs `f` unfolded — a hidden
+    `ours` seam. `rw [f, f]` (one per distinct instance) produces an `Eq.mpr` and passes `.implicit`.
+  - Next time you commute `eqToHom` past a family of maps, use Mathlib `eqToHom_naturality (fun m => f m) hm` instead of
+    `subst hm; simp`; the latter unfolds `eqToHom` of the `by rw [hm]` proof.
+  - When `rw [← groupCohomology.map_comp]` / `rw [← homologyMap_comp]` fails with "target expression is not type-correct under the
+    implicit transparency level", a `(map_comp …).symm.trans (… .trans (map_comp …))` term needs no flag; the residual seam is the
+    statement's and is `upstream` (record it as RELOCATED).
+  - A per-declaration strict checker in a scratch file (copy `strict` from dashboard/tools/seamcheck.py into `.lake/scratch/T.lean`,
+    `import` the built module, `#strict <decl>`) answers "does this proof pass `.implicit`?" in ~3 s vs ~55 s for a seamcheck run.
+  harvested: port-slab-16-finalize

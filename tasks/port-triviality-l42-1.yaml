@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-triviality-l42-1
 title: "Port 1 Triviality module(s), import level 42, slab 16: Sylow"
-status: open
+status: complete
 priority: high
 depends_on: [port-profinitecohomology-l01-2, port-profinitecohomology-l02-1, port-profinitecohomology-l31-1, port-profinitecohomology-l33-1, port-profinitecohomology-l41-1, port-triviality-l01-1]
 summary: "Port 1 module(s) of CFT.Triviality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 16; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,32 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 42).
+  Session 1 (2026-10-02, worktree_000435): CFT/Triviality/Sylow.lean ported, green, GATE PASS.
+  - Retired name: `ProfiniteCohomology.fixedRep A U` -> `Rep.quotientToInvariants A U` (3 statement
+    sites); added the partially-qualified `ProfiniteCohomology.fixedRep` row to
+    tasks/sources/retirement_map.json + RETIREMENT_MAP.md (TechDebt Part III §C4), since sigdiff's
+    lookbehind does not fire after a dot and neither the bare nor the `CFT.`-qualified row matched.
+  - `cohomologicallyTrivial_res`: port-source hand-built `L ≃ₜ* L.map H.subtype` and an
+    `Action.mkIso` coefficient iso (retired `Action (TopModuleCat k)` API, ~60 lines); replaced by the
+    already-landed `ProfiniteCohomology.isZero_continuousCohomology_res_subgroupOf_iff`
+    (ClosedSubgroupTransport), proof now ~15 lines. Statement unchanged.
+  - `CFT.IsProP`: verdict `api-lemma` (dashboard/definitions/CFT.IsProP.json); added
+    `CFT.isProP_iff` (Iff.rfl) in CFT/Foundations/Sylow.lean, used in `isProP_map_subtype`.
+    Foundations.Sylow's inherited seams on IsProP (`isProSylow_conjugate`, `exists_isProSylow_ge`,
+    `exists_isProSylow`) can be repointed to it by whoever cleans that module.
+  - Linter: `omit [T2Space G]` / `omit [IsTopologicalGroup G]` on the declarations the
+    unusedSectionVars linter named (same precedent as SylowVanish); `haveI` -> `have`; `show` -> dropped.
+  - Remaining seams: 4 hidden, all upstream/convention (Subgroup.subtype, IsClosedMap, QuotientGroup.mk',
+    MonoidHom.mk'); no `ours`, no declared seams, no erw.
+  Lessons:
+  - Next time, before rebuilding a transport by hand in a port, grep the landed ProfiniteCohomology
+    helpers (`grep -rn "≃ₜ\*" CFT --include=*.lean | grep "def "`): ClosedSubgroupTransport already
+    packages `L ≃ₜ* L.map H.subtype` plus its coefficient iso and IsZero-iff, which deleted ~50 lines here.
+  - Next time a `TopRep` coefficient iso between two `discreteModel`s is needed, build the `Rep`-level
+    iso (`Rep.mkIso (Representation.Equiv.mk (LinearEquiv.refl k A) …)`) and push it through
+    `discreteModelFunctor.mapIso`; a `TopRep.ofHom ⟨ContinuousLinearMap.id k _, …⟩` literal fails
+    because `discreteModel`'s `⊥` topology is not found by instance search on the `Rep` carrier.
+  - Watch for partially-qualified retired names (`ProfiniteCohomology.fixedRep` inside `namespace CFT`):
+    each qualification level needs its own retirement-map row.
+
+  harvested: port-slab-16-finalize

@@ -23,6 +23,7 @@ landed early in this window. Every check below was run against `port/cft` and `3
 |---|---|---|
 | full build | `lake build` | `Build completed successfully (4788 jobs)`; the only warning is the licensed `ResCupCompat` sorry |
 | gate | `bash scripts/port-gate.sh` (`.lake/gate.log`) | `GATE PASS (no changed Lean files)`; `SORRY GATE PASS: 1 licensed sorries (baseline 1), 0 tracked` |
+| gate after the §3 fix | `bash scripts/port-gate.sh` (`.lake/gate2.log`) and `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (orchestrator mode, `.lake/gate3.log`) | both `GATE PASS`: `rule 5 OK: 0 warnings`, `statements preserved in 2 file(s)`, `seams: 30 theorems in 2 module(s); hidden ours 0; declared ours 0` → `rules 2-4 OK` |
 | tracked sorries | `python3 scripts/sorry_check.py --tracked-json` | `[]` |
 | rules 2–4, slab | `PORT_GATE_BASE=<base> python3 scripts/port_gate_check.py seams .lake/slab-15-seams.json <22 files>` | both bases: `215 theorems in 22 module(s); hidden ours 0; declared ours 0; mode attempt; hb-recheck OK 5; uncaptured ours-blocked OK 3, HB-TIMEOUT 3` → `rules 2-4 OK`; the 3 undecided rows are in §4 |
 | rules 2–4, PR-window extras | same over `.lake/pr-extra-seams.json` (30 files, orchestrator's `--upstream superset-ours` mode) | both bases: `1418 theorems in 30 module(s); hidden ours 0; declared ours 8; mode attempt; hb-recheck OK 13, FAIL 1; uncaptured ours-blocked OK 55, HB-TIMEOUT 5` → `rules 2-4 OK`; against `392e92e5c` the gate re-measured 1 superset row in `min` mode (`TateConnecting.tateProfiniteδNeg_comp_π`: superset 1 ours → min `[]`, cleared, 77 s) |
@@ -106,7 +107,8 @@ dashboard/tools/seam_blockours_probe.py CFT.ProfiniteCohomology.ContinuousInfRes
 rebuild; they go to the non-blocking **`port-slab-15-followup-1`** (precedent `port-slab-14-followup-1`). The gate's own verdict on both is
 "listed, not judged".
 The declared uncaptured RecColim row of §3 was probed too (4M; FAIL before, OK after the fix), and its twin in `RecColimGeneric`
-(4M, after the fix): PROBE3.
+(4M, after the fix): **OK** (3254 s) — its `construction` annotation (`kerInflationRecShortComplexChange`, api-lemma) now
+overstates the row; it stays declared (port-source marker) and the gate is satisfied either way (reviewer item 2).
 
 ## 5. Per-module measurements
 
@@ -191,5 +193,5 @@ a lemma beside them (reviewer item 4).
   (`dashboard/convention.json` is rejected as `--mathlib` input).
 * `PORT_GATE_BASE=392e92e5c python3 scripts/port_gate_check.py sigdiff port-source <3 added>`; `… sigdiff 392e92e5c <31 modified>`.
 * Probes: §3, §4. Classification: `port_gate_check.inherited_theorem` against `392e92e5c`.
-* `lake build` → `.lake/worker-build.log`; `bash scripts/port-gate.sh` → `.lake/gate.log`, `.lake/gate2.log` (after the §3 fix); tables
+* `lake build` → `.lake/worker-build.log`; `bash scripts/port-gate.sh` → `.lake/gate.log`, `.lake/gate2.log`, `.lake/gate3.log` (after the §3 fix; the second with `PORT_GATE_SEAM_CACHE=none`); tables
   `.lake/fin/analyse.py`, `.lake/fin/static.py`, spans `.lake/fin/spans.py`.

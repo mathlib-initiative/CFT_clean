@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l41-1
 title: "Port 2 ProfiniteCohomology module(s), import level 41, slab 16: ContinuousInfResFixedRep, ContinuousInfResStabilisation"
-status: open
+status: complete
 priority: high
 depends_on: [port-profinitecohomology-l01-1, port-profinitecohomology-l02-1, port-profinitecohomology-l05-1, port-profinitecohomology-l36-1, port-profinitecohomology-l40-1, port-ruling-contcohom-toprep]
 summary: "Port 2 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 16; per-definition attempt budget: 25 tool calls)."
@@ -57,3 +57,23 @@ notes: |
   2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology
   subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md). Resumes when Edison rules.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 41).
+  2026-10-05 (worker, port-profinitecohomology-l41-1): both modules ported on the reshaped TopRep API
+  (Edison's ruling, CONTCOHOM_TOPREP.md §2); reasons recorded in tasks/sources/reshaped_modules.json.
+  ContinuousInfResFixedRep: `fixedRepTop B Ũ` → `(relInvariantsFunctor k Ũ).obj (discreteModel B)`;
+  descentLayerCoeffIso = relInvariantsDiscreteModelIso ≪≫ discreteModelFunctor.mapIso descentLayerRepIso,
+  codomain `TopRep.res ((contHom φ : _ →ₜ* _) : _ →* _) …` so continuousCohomologyTransport applies directly;
+  fixedRep → Rep.quotientToInvariants. ContinuousInfResStabilisation: functor-level → object-level only.
+  Seams: the four hidden upstream-only seams (QuotientGroup.mk' vs mk, closedSubgroupReindexObj vs
+  subgroupOf) removed with `QuotientGroup.coe_mk'`/`ker_mk'`+`MonoidHom.ker_le_comap` and an `ext` proof of
+  `(Ũ : Subgroup ↥H) = U.subgroupOf H` + `rw`; seamcheck: 0 failing theorems in both modules. No tags, no
+  declared seams, no erw, no file-level options, no proof > 40 lines (the main descent proof shrank to
+  ~38 by `IsZero.of_mono`).
+  Lessons:
+  - next time, a `have h : (W' : Subgroup _) = W.subgroupOf U := rfl` for `closedSubgroupReindexObj` is a
+    hidden seam (OpenSubgroup.comap/Subgroup.subgroupOf unfold); prove it by `ext x; rw [Subgroup.mem_subgroupOf];
+    exact mem_closedSubgroupReindexObj _ x` and `rw` with it before applying a `subgroupOf`-stated lemma.
+  - next time, for `U ≤ K.comap (mk' U)` use `(QuotientGroup.ker_mk' U).symm.trans_le (MonoidHom.ker_le_comap _ K)`;
+    `(QuotientGroup.eq_one_iff u).mpr hu` typed at `mk' U u = 1` is a seam on `MonoidHom.mk'`/`QuotientGroup.mk'`.
+  - next time, "mono into a zero object" is `IsZero.of_mono f hY` (one line), not a cancel_mono ladder.
+
+  harvested: port-slab-16-finalize

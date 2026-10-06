@@ -114,7 +114,8 @@ notes: |
   | 1775 | flexTransitionLift_negOne_chainsIso₀ | `hτV := rfl` (was `simp [tateComplexScNegOneIso]`); `exact (chainsMap_f_0_comp_chainsIso₀_apply _ _ z.val).trans ..`; `ModuleCat.inv_hom_apply` |
   | 1896 | flexTransitionLift_desc_neg_one | `rw [← comp_apply, tateNorm_cochains, comp_apply]; rfl` -> `exact ConcreteCategory.congr_hom (tateNorm_cochains _) z.val` |
   Seamcheck (.lake/seams_after.json, not committed): 56 checked, 23 FAIL, all hidden upstream-only, hidden needs_ours 0
-  (before: same 23 rows, the six above were `.types`-declared; the 17 others unchanged, needs_ours [] throughout).
+  (before — not re-measured this session: the six above carried `.types` markers + annotations, hidden needs_ours 0 per
+  port-classformations-l11-1; the 17 other rows' proofs were not touched).
   The residual `.implicit` failures are in the port-source statements themselves (e.g. `Submodule.Quotient.mk z : ker ⧸ range`
   at type `flexLayerQuot = ↑moduleCatLeftHomologyData.H`; `z : (sc (-1)).X₂` fed to a map on `(sc' (-2) (-1) 0).X₂`).
 

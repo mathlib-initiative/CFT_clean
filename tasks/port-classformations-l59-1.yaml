@@ -82,6 +82,13 @@ notes: |
     `finite_quotientToInvariants`/`free_quotientToInvariants`); `tateSquare` ~70 lines (comment: half is the instance
     prelude, which is load-bearing); `coeffClause` shrank from 66 to 6 lines (the restated `hsq` and the instance prelude
     were dead).
+  - Revision (review round 1): unused port-source binder for Edison — `hA : IsDiscrete A` of
+    `cofinalHomSideNonposLayerPontryaginEquiv` (CofinalLayerHomTNNonpos) is kept for the signature and silenced with
+    `have _ := hA` (the scoped `set_option linter.unusedVariables false in` was removed, TechDebt.md Part II §8).
+    `tateSquare`'s comment corrected: `hconv` is fully general and should be extracted next to
+    `tateCohomologyFunctor_map_comp_isoGroupCohomology` in `Foundations/TateGroupIso.lean` (port-source has no such
+    lemma; CofinalNonposGenuineGammaRel, ReciprocitySurjInflGamma, NakayamaTateNonposResidualASideLeg re-derive it) —
+    left local here to avoid rebuilding the Foundations closure for one consumer.
 
   Lessons:
   - Next time a port-source file carries `attribute [local reducible] X` for instance alignment, first check whether `X`
@@ -98,3 +105,6 @@ notes: |
     squares is the usual culprit, and tagging those wrappers took the row from a heartbeat timeout to `default-ok`.
   - Watch for a seamcheck run concurrent with a rebuild of a module it is checking: its ours-blocked check reports
     "object file … error" and the module comes out UNMEASURED — never rebuild while seamcheck runs.
+  - Next time a port-source binder is unused, silence it with `have _ := h` as the first tactic, never with a scoped
+    `set_option linter.unusedVariables false in` — the zero-warnings gate cannot see the suppression but the reviewer
+    rejects it (TechDebt.md Part II §8).

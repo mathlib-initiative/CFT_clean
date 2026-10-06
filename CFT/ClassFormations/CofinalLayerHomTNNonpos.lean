@@ -67,8 +67,6 @@ variable {G : Type}
 
 variable (A : Rep ℤ G) [Module.Finite ℤ A] [Module.Free ℤ A] {C : Rep ℤ G}
 
--- `hA` is kept for `port-source`'s signature (rule 5); the construction does not use it.
-set_option linter.unusedVariables false in
 /-- **Per-`U` cofinal nonpositive-degree layer Nakayama–Tate `MulEquiv` (Pontryagin
 form, `i ≤ 0`).**  For `U : OpenNormalSubgroup G` with `hAU : A^U = A` on the
 cofinal trivializing subsystem, the group isomorphism
@@ -96,6 +94,8 @@ noncomputable def cofinalHomSideNonposLayerPontryaginEquiv (hA : IsDiscrete A)
   -- prelude at `G ⧸ U`. Extracted: the f.g./free argument for `A^U` (17 lines in
   -- `port-source`) is now `finite_quotientToInvariants`/`free_quotientToInvariants`. No
   -- construction is wrong and the strategy is direct.
+  -- `hA` is kept for `port-source`'s signature (rule 5); the construction does not use it.
+  have _ := hA
   classical
   haveI := neZero_twoSubToNat hi
   have hdeg2 : (((2 - i).toNat : ℤ)) = 2 - i := Int.toNat_of_nonneg (by omega)

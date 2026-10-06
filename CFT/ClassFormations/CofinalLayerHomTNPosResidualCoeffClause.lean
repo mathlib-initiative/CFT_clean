@@ -249,11 +249,14 @@ theorem cofinalHomSidePosLayerReducedHomTransition_tateSquare
   -- the `hconv` rewrites need in exactly the statement's form — deleting it fails with
   -- "failed to synthesize DecidableEq ((G ⧸ K) ⧸ …)". The mathematical content is ~15 lines
   -- (Tate ↔ ordinary conjugation `hconv`, cancel the comparison isos, close with the ordinary
-  -- square). Lemma to extract: `hconv` is general (Tate functor map as a conjugate of
-  -- `groupCohomology.map`), but stays local because it is stated at `(n : ℤ)` after the
-  -- `obtain`. Construction: the repeated prelude is the cost of stating everything over raw
-  -- `G ⧸ U` quotients with `letI` telescopes rather than a bundled finite layer. Strategy: direct,
-  -- not circular.
+  -- square). Lemma to extract: `hconv` is general over `Q`, `X`, `Y`, `n : ℕ` (Tate functor
+  -- map as a conjugate of `groupCohomology.map`) and belongs next to
+  -- `tateCohomologyFunctor_map_comp_isoGroupCohomology` in `Foundations/TateGroupIso.lean`; it
+  -- stays local here only because adding it there rebuilds the whole `Foundations` closure for
+  -- one consumer in this slab (several later `ClassFormations` modules re-derive it and should
+  -- share it once it is extracted). Construction: the repeated prelude is the cost of stating
+  -- everything over raw `G ⧸ U` quotients with `letI` telescopes rather than a bundled finite
+  -- layer. Strategy: direct, not circular.
   let : (U.unop : Subgroup G).Normal := (U.unop).isNormal'
   let : (K.unop : Subgroup G).Normal := (K.unop).isNormal'
   let : ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G))).Normal :=

@@ -11507,5 +11507,18 @@
   "note": "The final `exact engineG` matches the transported `tateCupOfDiagonal_delta_both_heart_class` instance against the goal across closed-integer degree casts (`(0+1)+(2-1)` vs `0+2`, `2-1` vs `1`, `1+1` vs `2`, `.toNat`) carried by `eqToHom`s and `tateCohomologyIsoGroupCohomology` at those degrees; `Int.add`/`Int.toNat` do not reduce at `.implicit`, so the marker is needed. `seamEngineInputS` was removed from the load-bearing set by tagging it `@[implicit_reducible]` (this task). Seamcheck row captured=false (minimisation exceeds 400000 heartbeats), so `needs` is the unminimised `ours` part, every entry with a verdict: `tateCup` (difficult, `Exists.choose`), `tensorCoeff`/`cyclesCup`/`tateComplexIsoLinearYoneda` (api-lemma), `linearYonedaCupHomology` (restructured).",
   "task": "port-profinitecup-l49-2",
   "date": "2026-10-06"
+ },
+ "CFT.Duality.FiniteLayerCupNegMap::backward.isDefEq.respectTransparency.types=false::negSuccSrcClass_eq_tateNegClass": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyπ",
+   "HomologicalComplex.iCycles",
+   "CochainComplex.ConnectData.cochainComplex",
+   "tateCohomologyFunctor",
+   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData"
+  ],
+  "note": "Marker inherited from port-source (BUMP A.1, `.types` knob): without it `rw [ShortComplex.moduleCatCyclesIso_inv_iCycles_apply]` fails (\"Did not find an occurrence\", the goal's `iCycles` is `(finiteLayerSc …).iCycles` vs `(tateComplex _).iCycles` spelled through Mathlib's `CochainComplex.ConnectData`/`tateComplexFunctor`). After `@[implicit_reducible]` on `CFT.Duality.negSuccSrcClass` (this task) seamcheck's load-bearing set names no CFT constant; the residual unfolds Mathlib's Tate-complex construction (`tateCohomologyFunctor`, `HomologicalComplex.homologyπ`, `ShortComplex.moduleCatLeftHomologyData`).",
+  "task": "port-duality-l47-2",
+  "date": "2026-10-06"
  }
 }

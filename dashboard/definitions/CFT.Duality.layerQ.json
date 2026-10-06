@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.layerQ",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in its defining module (ported in this task), rebuild, re-run seamcheck.",
+   "outcome": "seam removed in layerQ_exists_killedBy",
+   "evidence": "seamcheck (`dashboard/tools/seamcheck.py --jobs 3`) before/after, .lake/seams.json: hidden `ours` in CFT.Duality.HomRepLayerSES 3 -> 0, CFT.Duality.FiniteLayerCupNegMap 1 -> 0 (negSuccSrcClass_eq_tateNegClass's needs no longer name a CFT constant); `lake build` of the three slab modules green."
+  }
+ ],
+ "reason": "Transparent wrapper: `cokernel (qStarU p hp A C U)`, a name for Mathlib's cokernel object.",
+ "task": "port-duality-l47-2",
+ "date": "2026-10-06"
+}

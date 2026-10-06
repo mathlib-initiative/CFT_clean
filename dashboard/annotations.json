@@ -7114,21 +7114,26 @@
   ],
   "note": "Only Mathlib definitions load-bear (seamcheck: needs_ours = [], needs = [tateComplexFunctor, tateCohomologyFunctor]). The proof is the image of `tateCorLayerBridge_relabel_chain` under `HomologicalComplex.homologyFunctor`; the resulting equation is typed at `homologyFunctor.obj (tateComplex _)` while the statement is typed at `tateCohomology _ i`, a Mathlib abbrev for `(tateCohomologyFunctor i).obj _` with `tateCohomologyFunctor` a plain def. Fix upstream: a reducible identification of `(tateCohomologyFunctor n).obj M` with `(tateComplex M).homology n`. Port task port-profinitecohomology-l23-1 (review round 2)."
  },
- "CFT.ProfiniteCohomology.TateCorestrictionNaturality::backward.isDefEq.respectTransparency=false::tateLayerCor_naturality_atoms_neg": {
+ "CFT.ProfiniteCohomology.TateCorestrictionNaturality::maxHeartbeats=400000::tateLayerCor_naturality_atoms_neg": {
   "cause": "construction",
   "needs": [
    "CFT.ProfiniteCohomology.corLayerCoeffIso",
    "CFT.ProfiniteCohomology.deflation"
   ],
-  "note": "Seamcheck (task port-profinitecohomology-l25-1): the negative-degree branch cancels `tateNegIsoHomology` inverse-hom pairs whose objects agree only up to the `restrictionONS H U` / `U.subgroupOf H` defeq and the corLayerCoeffIso / deflation constructions (both `api-lemma` verdicts: dashboard/definitions/CFT.ProfiniteCohomology.corLayerCoeffIso.json, CFT.ProfiniteCohomology.deflation.json). Port-source declared the same marker; the residual seam is the presentation change between the two layer subgroups, which no API lemma states."
+  "note": "Task port-debt-profinitecohomology-tatecorestrictionnaturality-1: the former `backward.isDefEq.respectTransparency false` marker was removed — the proof (including the `hpair`/`hpairB` restrictionONS↔subgroupOf presentation-pair cancellations) elaborates at standard transparency with no proof change (verified by `lake build`). The surviving marker is the heartbeat budget: measured floor 325904 heartbeats (`#count_heartbeats in`, flag-free; 349145 with the old flag), so 400000 is the lowest 100000-granular bound. seamcheck still reports the row FAIL at `.implicit` with an unminimised needs_ours superset [corLayerCoeffIso, deflation] (default re-check hits its heartbeat budget, min_checks 1, so the set cannot be minimised); both carry `api-lemma` verdicts (dashboard/definitions/CFT.ProfiniteCohomology.corLayerCoeffIso.json, CFT.ProfiniteCohomology.deflation.json). Earlier history: port task port-profinitecohomology-l25-1."
  },
- "CFT.ProfiniteCohomology.TateCorestrictionNaturality::backward.isDefEq.respectTransparency=false::tateLayerCor_naturality_atoms_negOne_elem": {
+ "CFT.ProfiniteCohomology.TateCorestrictionNaturality::maxHeartbeats=400000::tateLayerCor_naturality_atoms_negOne_elem": {
   "cause": "construction",
   "needs": [
    "CFT.ProfiniteCohomology.compatibleNormKerMap",
    "CFT.ProfiniteCohomology.corLayerCoeffIso"
   ],
-  "note": "Seamcheck (task port-profinitecohomology-l25-1): the degree-(-1) elementwise descent crosses the `restrictionONS`/`subgroupOf` presentation seam inside compatibleNormKerMap / corLayerCoeffIso terms (both `api-lemma` verdicts: dashboard/definitions/CFT.ProfiniteCohomology.compatibleNormKerMap.json, CFT.ProfiniteCohomology.corLayerCoeffIso.json); port-source declared the same marker. Removing it needs the presentation change stated as an API lemma on the normKer maps."
+  "note": "Task port-debt-profinitecohomology-tatecorestrictionnaturality-1: the former `backward.isDefEq.respectTransparency false` marker was removed — the elementwise degree-(-1) descent elaborates at standard transparency with no proof change (verified by `lake build`). The surviving marker is the heartbeat budget: measured floor 309162 heartbeats (`#count_heartbeats in`, flag-free; 310973 with the old flag — the flag never paid for the cost, the ~140-line statement and the eqToHom/normEndo descent do), so 400000 is the lowest 100000-granular bound. seamcheck still reports the row FAIL at `.implicit` with an unminimised needs_ours superset [compatibleNormKerMap, corLayerCoeffIso] (default re-check hits its heartbeat budget, min_checks 1); both carry `api-lemma` verdicts (dashboard/definitions/CFT.ProfiniteCohomology.compatibleNormKerMap.json, CFT.ProfiniteCohomology.corLayerCoeffIso.json). Earlier history: port task port-profinitecohomology-l25-1."
+ },
+ "CFT.ProfiniteCohomology.TateCorestrictionNaturality::maxHeartbeats=300000::tateLayerCor_naturality_atoms_zero": {
+  "cause": "perf",
+  "needs": [],
+  "note": "Task port-debt-profinitecohomology-tatecorestrictionnaturality-1: measured floor 249115 heartbeats (`#count_heartbeats in`); no transparency marker and no seamcheck FAIL row (seamcheck reports HB-TIMEOUT at its own budget). Cost split (sorry-cut bisection): crux prefix + deflation unfolding 22k, tateZeroπ push simp 62k, hsub + `tateZeroπ_eqToHom_fixedRep_push` rw 65k, cascade simp 35k (185163 up to the invariants-level residual), terminal coset-sum closer 64k. Extracting the closer would leave the main proof at >=185k + the cost of unifying a ~40-line residual statement (with an eqToHom over the comap/subgroupOf fixedRep objects) — within 10% of the default budget, so not a reduction; lowered from 400000 to 300000 instead."
  },
  "CFT.ProfiniteCohomology.TateDeflationRestrictionCompat::backward.isDefEq.respectTransparency.types=false::hSide_deflation_transition_transport_inner_negOne": {
   "cause": "construction",

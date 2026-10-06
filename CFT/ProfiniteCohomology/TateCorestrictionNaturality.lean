@@ -103,15 +103,11 @@ private lemma eqToHom_hom_apply_self {X Y : ModuleCat.{u} k} (h : X = Y) (z : X)
 -- overran a single 400000 budget after both branches were completed.  The public
 -- `tateLayerCor_naturality_atoms` below simply dispatches on the sign of `i`.
 
--- `respectTransparency false`: the negative-degree branch cancels
--- `tateNegIsoHomology` inverse–hom pairs whose objects agree only up to the
--- `restrictionONS H •`/`•.subgroupOf H` defeq (a `def`, beyond `instances`
--- transparency), mirroring `ResSylow`/`ResCupCompat`. No heartbeat override.
--- The `i = -1` branch runs a full degree-(-1) presentation-iso descent (converting
--- every Tate factor to its `modifiedHomologyZeroIsoTateNegOne` `Submodule.mapQ`
--- form) whose two presentation-seam cancellations (`hpairB`, `hEqConj`) each cross
--- the `restrictionONS`↔`subgroupOf` defeq under the relaxed transparency toggle.
-set_option backward.isDefEq.respectTransparency false in
+-- No transparency override (task port-debt-profinitecohomology-tatecorestrictionnaturality-1):
+-- the `restrictionONS H •`/`•.subgroupOf H` presentation pairs (`hpair`, `hpairB`) and
+-- the degree-(-1) descent below elaborate at standard transparency.  The heartbeat
+-- overrides are measured floors (`#count_heartbeats`): `_negOne_elem` 309162,
+-- `_neg` 325904, `_zero` 249115 (the ~140-line goal, not a transparency seam).
 set_option maxHeartbeats 400000 in
 -- blueprint.tex profinite-cohom:functor-limit (c) (degree-(-1) residual `Ĥ₀` class identity)
 -- Extracted elementwise finisher of the `i = -1` branch of
@@ -362,7 +358,6 @@ private lemma modifiedHomologyZeroIso_eqToHom_conj {K : Type u} [Group K] (R : R
 -- `fun x hx => …` membership proof is unused, and renaming it changes the signature
 -- (PORT_STANDARD rule 5; the sigdiff is textual).
 set_option linter.unusedVariables false in
-set_option backward.isDefEq.respectTransparency false in
 set_option maxHeartbeats 400000 in
 -- blueprint.tex profinite-cohom:functor-limit (c) (negative-degree branch, i < 0)
 omit [TotallyDisconnectedSpace G] [Finite (G ⧸ H)] [TotallyDisconnectedSpace ↥H] in
@@ -383,7 +378,7 @@ theorem tateLayerCor_naturality_atoms_neg
   -- Extracted: the eight degree descents above and the finisher `_negOne_elem`; the two
   -- degrees use different presentation isos, so their descents cannot share a statement.
   -- What stays is context-specific: the crux steps and the `hpair`/`hpairB` presentation-pair
-  -- cancellations (the annotated construction seam). Not suboptimal, not circular.
+  -- cancellations. Not suboptimal, not circular.
   classical
   have hqn : (quotOfQuot (V : Subgroup G) (U : Subgroup G)).Normal :=
     (‹(U : Subgroup G).Normal›).map (QuotientGroup.mk' (V : Subgroup G))
@@ -415,8 +410,8 @@ theorem tateLayerCor_naturality_atoms_neg
         push_cast [hcast]; omega⟩
     have : NeZero n := ⟨by omega⟩
     have hsq := deflationHomology_transition_bridge_corLayer A H V U hVU hVH hUH i n hmn
-    -- The `restrictionONS H U` / `U.subgroupOf H` presentation pair (objects agree only
-    -- up to the relaxed defeq: the annotated construction seam).
+    -- The `restrictionONS H U` / `U.subgroupOf H` presentation pair (objects agree by
+    -- the `restrictionONS` defeq; `restrictionONS` is `@[implicit_reducible]`).
     have hpair : ∀ {W : ModuleCat k}
         (f : groupHomology (Rep.quotientToInvariants (Rep.res H.subtype A)
             ((U : Subgroup G).subgroupOf H)) n ⟶ W),
@@ -747,7 +742,7 @@ private lemma corInvariants_doubleLayer_cosetSum
 -- `fun x hx => …` membership proof is unused, and renaming it changes the signature
 -- (PORT_STANDARD rule 5; the sigdiff is textual).
 set_option linter.unusedVariables false in
-set_option maxHeartbeats 400000 in
+set_option maxHeartbeats 300000 in
 -- blueprint.tex profinite-cohom:functor-limit (c) (degree-zero branch, i = 0)
 omit [TotallyDisconnectedSpace G] [TotallyDisconnectedSpace ↥H] in
 theorem tateLayerCor_naturality_atoms_zero

@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-tatecorestrictionnaturality-1
 title: 'Debt reduction: TateCorestrictionNaturality — 5 set_option, 0 erw: drop 2 respectTransparency via restrictionONS_toSubgroup
   junction, then re-measure 3 maxHeartbeats'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The module carries exactly 5 load-bearing core set_options (2 backward.isDefEq.respectTransparency=false, 3 maxHeartbeats
@@ -98,3 +98,37 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 5, "erw": 0, "change": 0, "heartbeats_or_recdepth": 3, "respectTransparency": 2}.
+
+  Session 1 (worker): DONE.
+  Counts: set_option (core) 5 -> 3 (respectTransparency 2 -> 0; maxHeartbeats 3 -> 3, one lowered 400000 -> 300000);
+  erw 0 -> 0; change 0 -> 0. No proof term changed: both respectTransparency flags were simply no longer
+  load-bearing at rc3 (deleting the lines, nothing else, builds). Comments that described the relaxed defeq updated.
+  Heartbeats (`#count_heartbeats in` on a scratch copy under .lake/ with `import Mathlib.Util.CountHeartbeats`):
+    _negOne_elem 309162 flag-free (310973 with the old flag) -> keeps 400000;
+    _neg         325904 flag-free (349145 with the old flag) -> keeps 400000;
+    _zero        249115 -> lowered to 300000. Bisection by sorry-cuts: 185163 up to the invariants residual,
+                 terminal closer ~64k; extraction would leave main >=185k + residual-unification cost (<10% headroom),
+                 judged not a reduction (task rule) -> perf annotation.
+  Per-site outcome:
+    1 _neg respectTransparency          -> REMOVED (builds at standard transparency, no proof edit)
+    2 _negOne_elem respectTransparency  -> REMOVED (same)
+    3 _neg maxHeartbeats 400000         -> annotated construction (key ...::maxHeartbeats=400000::tateLayerCor_naturality_atoms_neg;
+                                           needs corLayerCoeffIso, deflation — api-lemma verdicts), floor 325904 in note
+    4 _negOne_elem maxHeartbeats 400000 -> annotated construction (key ...::maxHeartbeats=400000::tateLayerCor_naturality_atoms_negOne_elem;
+                                           needs compatibleNormKerMap, corLayerCoeffIso — api-lemma verdicts), floor 309162 in note
+    5 _zero maxHeartbeats 300000        -> annotated perf (needs []), floor 249115 in note
+  The two old respectTransparency annotation keys were re-keyed to the maxHeartbeats markers (the gate matches by decl).
+  Seamcheck after: checked 21, FAIL 8, declared 2 (_neg, _negOne_elem — still declared via the maxHeartbeats core
+  marker; FAIL at .implicit with unminimised needs_ours supersets because the default re-check hits its heartbeat
+  budget, min_checks 1), hidden 6 all upstream-only (hidden_needs_ours 0), HB-TIMEOUT 1 (_zero).
+
+  Lessons:
+  - Next time, before reasoning about a respectTransparency flag, delete the line and `lake env lean` the file
+    (~20 s here): both flags in this module were dead at rc3 and the inventory's elaborate fix plan was unnecessary.
+  - Next time, measure heartbeats with `#count_heartbeats in` (note the `#`; it needs `import Mathlib.Util.CountHeartbeats`
+    in a scratch copy, and must precede `omit … in`/`set_option … in`, not follow them).
+  - Next time, locate heartbeat cost by sorry-cut bisection of the proof (several scratch copies compiled in parallel)
+    before attempting an extraction: it tells whether the prefix alone already sits near 200000.
+  - Watch for: a maxHeartbeats line is a core marker for seamcheck, so a row stays `declared` after its transparency
+    flag goes; the gate matches annotations by `::<decl>` suffix, so re-key stale annotations rather than adding twins.
+

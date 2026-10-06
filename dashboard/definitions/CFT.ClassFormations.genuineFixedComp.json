@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.genuineFixedComp",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "the existing `@[simp] genuineFixedComp_coe` (`:= rfl`, underlying map `subtype ∘ₗ g`) is the interface; the surjectivity half of `genuineFixedComp_bijective` closed `Subtype.ext` by `rfl` through the `LinearMap.codRestrict` definiens, now `rw [genuineFixedComp_coe]; exact LinearMap.subtype_comp_codRestrict _ _ _`",
+   "outcome": "seam removed: genuineFixedComp_bijective no longer needs any CFT definition",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ClassFormations.FiniteNakayamaTatePontryaginNatDeflGenuineRecon: genuineFixedComp_bijective needs [Rep.ihom, Subgroup.subtype, Submodule.subtype, Function.Injective, Function.Surjective] (was + CFT.ClassFormations.genuineFixedComp, LinearMap.codRestrict, LinearMap.llcomp, …); lake build green, 0 warnings"
+  }
+ ],
+ "reason": "a `LinearMap.codRestrict` of a `LinearMap.llcomp` with a membership proof, not a transparent wrapper; its `_coe` rfl-lemma is the interface",
+ "task": "port-classformations-l56-1",
+ "date": "2026-10-06"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.FiniteReciprocity.tateZeroNormIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the iso composite `tateZeroEvalIso C ≪≫ tateCohomologyIsoNormQuotient C` (same treatment as its siblings `rhoNormQuot`, `reciprocityIso`)",
+   "outcome": "seam removed from reciprocityIso_eq_bridged; NakayamaMap and its 10 dependents rebuild green",
+   "evidence": "seamcheck FiniteNakayamaTateReciprocity: before, hidden FAIL reciprocityIso_eq_bridged needs [CFT.FiniteReciprocity.tateZeroNormIso] (err at Iso.trans_assoc); after the tag the row is gone"
+  }
+ ],
+ "reason": "transparent wrapper: an iso composite of two named isos",
+ "task": "port-classformations-l48-2",
+ "date": "2026-10-06"
+}

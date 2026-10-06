@@ -377,9 +377,6 @@ noncomputable def aDescHom (j : ℤ) (hj : 1 ≤ j)
     colimit.desc (finiteLayerSystem A j.toNat) (aDescCocone A j.toNat z)
 
 omit [TotallyDisconnectedSpace G] in
--- BUMP: A.1 (`respectTransparency.types`): `(aDescCocone …).pt ≡ circleModule` /
--- `tateProfinite_of_pos` eqToHom seam.
-set_option backward.isDefEq.respectTransparency.types false in
 theorem aDescHom_aColimitLayerιHom (j : ℤ) (hj : 1 ≤ j)
     (z : ProfiniteGrp.limit
       (haveI : NeZero j.toNat := ⟨by omega⟩; aLayerPontryaginDualDiagram A j.toNat))
@@ -391,7 +388,7 @@ theorem aDescHom_aColimitLayerιHom (j : ℤ) (hj : 1 ≤ j)
   have : NeZero j.toNat := ⟨by omega⟩
   rw [aColimitLayerιHom, aDescHom]
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
-  erw [eqToHom_hom_eqToHom_hom_gen', ← ModuleCat.comp_apply, colimit.ι_desc]
+  rw [eqToHom_hom_eqToHom_hom_gen', ← ModuleCat.comp_apply, colimit.ι_desc]
   change (aDescCoconeLeg A j.toNat z (op U)).hom x = _
   rw [aDescCoconeLeg_apply, aDualEltOp_op]
 

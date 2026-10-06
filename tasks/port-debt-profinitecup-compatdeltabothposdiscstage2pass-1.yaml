@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecup-compatdeltabothposdiscstage2pass-1
 title: 'Debt reduction: CompatDeltaBothPosDiscStage2Pass — 5 set_option, 0 erw: remove the 4 shared linearYonedaObj .X-carrier
   flags via a local carrier lemma/tag, else keep upstream annotations'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The module has 5 load-bearing scoped core set_option flags (4× backward.isDefEq.respectTransparency.types false,
@@ -84,3 +84,28 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 5, "erw": 0, "change": 0, "respectTransparency": 5, "heartbeats_or_recdepth": 0}.
+
+  2026-10-06 session (worker): counts before {"set_option_core": 5, "erw": 0, "change": 0}, after {"set_option_core": 4, "erw": 0, "change": 0}.
+  seamcheck (python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2Pass):
+  before ok 8 / fail_declared 5 (site 283 not captured) ; after ok 9 / fail 12 / fail_declared 4 / hidden_needs_ours 0 / not_captured 0.
+
+  Per-site outcome:
+  | Site | Declaration | Outcome |
+  |---|---|---|
+  | 283 | tateCupOfDiagonal_bridgeInv_homologyπ_tmul | REMOVED: flag line gone, proof is one plain `rw [tateCupOfDiagonal, ModuleCat.hom_comp ×2, LinearMap.comp_apply ×2, ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.hom_inv_apply ×2, linearYonedaCupHomology_homologyπ_tmul]`; seamcheck row OK at `.implicit` (no relocation); its `construction` annotation deleted. No `change`/`show` added. |
+  | 238 | homCochainComplex_X_eqToHom_apply' | KEPT, `upstream` (ChainComplex.linearYonedaObj). Tried `subst h; exact (Category.id_comp u).symm` without the flag: compiles, but the row stays FAIL with Mathlib-only needs — the STATEMENT `eqToHom … ≫ u` with `u : ↑((homCochainComplex M).X a)` is type-correct only after unfolding linearYonedaObj (seamcheck err `ARG u : ↑((homCochainComplex M).X a) ≠ X a ⟶ M`), so removal would be a RELOCATION, not a reduction; reverted. |
+  | 311 | cyclesCup_two_term_eq_toCycles | KEPT, `upstream`. Statement-level: `cyclesMk a₁` with `a₁ : X (p+1) ⟶ A₁` (err `ARG a₁ : … ⟶ A₁ ≠ ↑((forget₂ _ Ab).obj ((homCochainComplex A₁).X (p+1)))`). No local API lemma can retype a hypothesis; retyping `a₁` as a cochain-complex element moves the same mismatch into `cochainCup … a₁`. |
+  | 541 | homologyπ_cyclesMk_botRelabelNegCochain | KEPT, `upstream`; same statement-level carrier mismatch (`botRelabelNegCochain A N y : X (negSucc N) ⟶ A` fed to `cyclesMk`). |
+  | 703 | profiniteCup_delta_both_posDisc_neg_stage2a | KEPT, `upstream`; same (`a_conn` fed to `cyclesMk`). |
+  The section-scoped `attribute [local implicit_reducible] ChainComplex.linearYonedaObj …` (plan step 2) was not tried: a local tag
+  is invisible to the gate's recheck (TechDebt §8 "Where a tag can live"), so it can only relocate these rows, and the
+  mismatch is in the statements. The real fix is upstream (M23/#32840: a reducible `linearYonedaObj` `.X` carrier).
+
+  Lessons:
+  - Next time, before spending budget on a `respectTransparency.types` site, read the seamcheck `err` field: an `ARG x : T ≠ T'`
+    mismatch on a *hypothesis/statement* variable (e.g. a `X n ⟶ A` cochain fed to `cyclesMk`) means the statement itself is
+    only type-correct at `.default` — no proof or local API lemma removes it; keep the `upstream` annotation and move on.
+  - Next time a flagged proof starts with `simp only [<implicit_reducible wrapper>, …]`, try the same steps as one plain
+    `rw [wrapper, ModuleCat.hom_comp, LinearMap.comp_apply, …, <interface lemma>]` under `with_implicit` in a scratch file
+    (`lake env lean .lake/scratch/x.lean`, ~3 s) before running seamcheck (~85 s): the `simp only` form was what needed the flag here.
+

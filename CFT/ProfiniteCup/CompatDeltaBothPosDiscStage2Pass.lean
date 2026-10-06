@@ -278,9 +278,6 @@ private lemma iCycles_cyclesMk' {M : Rep ℤ H} (i j : ℤ)
   simpa only [forget₂Ab_apply₂] using h
 
 omit [DecidableEq H] in
--- Declared seam: unfolding `tateCupOfDiagonal` exposes `linearYonedaCupHomology` and
--- `cyclesCup` (both `api-lemma` verdicts; `dashboard/annotations.json`).
-set_option backward.isDefEq.respectTransparency false in
 /-- **Descent of `tateCupOfDiagonal` on chain-level homology classes.**  On the
 tensor of two classes presented as `bridge.inv (homologyπ za)` and
 `bridge.inv (homologyπ zb)` (the form of `deflLayerClass` and, via
@@ -301,9 +298,9 @@ theorem tateCupOfDiagonal_bridgeInv_homologyπ_tmul (D : DiagonalApprox ℤ H)
       = (tateCohomologyIsoLinearYonedaHomology Cc (p + q)).inv.hom
           (((homCochainComplex Cc).homologyπ (p + q)).hom
             ((cyclesCup D φ p q).hom (za ⊗ₜ[ℤ] zb))) := by
-  simp only [tateCupOfDiagonal, ModuleCat.comp_apply,
-    ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.hom_inv_apply]
-  rw [linearYonedaCupHomology_homologyπ_tmul]
+  rw [tateCupOfDiagonal, ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply,
+    LinearMap.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.hom_inv_apply,
+    ModuleCat.hom_inv_apply, linearYonedaCupHomology_homologyπ_tmul]
 
 omit [DecidableEq H] in
 -- `linearYonedaObj` carrier seam: the cochains are morphisms `X_n ⟶ A` fed to

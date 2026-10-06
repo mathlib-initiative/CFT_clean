@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-flexibilitynegonecompatsquare-1
 title: 'Debt reduction: CFT.ClassFormations.FlexibilityNegOneCompatSquare — 4 set_option (2 respectTransparency, 2 maxHeartbeats),
   0 erw: api-lemma the isoQuot/coeffMapNormKer seams, drop heartbeat caps'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Four scoped core set_options (2 backward.isDefEq.respectTransparency=false, 2 maxHeartbeats), zero erw, zero change.
@@ -90,3 +90,21 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 4, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 2}.
+
+  Session 1 (2026-10-03) — done. Counts before → after: set_option (core) 4 → 0, erw 0 → 0, change 0 → 0.
+  seamcheck hidden ours: 0 → 0 (rows naming a CFT definition: 2 declared construction → 0).
+  Per-site outcome:
+  | # | decl | before | after |
+  |---|------|--------|-------|
+  | 1 | flexibilityComparison_negOne_layer | respectTransparency (construction: coeffMapNormKer) | flag removed; closing `exact h` replaced by `h.trans` + `Submodule.mapQ_apply` + `congrArg Submodule.Quotient.mk` + `Subtype.ext` + `exact coeffMapNormKer_coe …` (no `congr 1`: it closes the goal by default-level rfl, hiding the seam). Row still FAILs on Mathlib-only constants (OrderDual.toDual/ofDual from the statement itself, Rep.subtype): RELOCATED to `…::upstream::flexibilityComparison_negOne_layer` |
+  | 2 | flexibilityComparison_negOne_invLim_apply | respectTransparency (construction: negOneQuotProj) | flag removed; hEval := `flexTateNegOneLimitSubEval_apply.trans negOneQuotProj_apply_coe` stated at the goal's spelling and fed to an `Eq.trans` term (the old simp-set repoint was unused, a direct `.trans` works). Residual all in convention.json (OrderDual.*, LinearMap.proj, Submodule.subtype, Equiv.refl): RELOCATED to `…::upstream::flexibilityComparison_negOne_invLim_apply` |
+  | 3 | flexibilityComparison_negOne_invLim_apply | maxHeartbeats 400000 | removed (real reduction): the cost was the two `set … with` (≈0.65 s + 1.0 s, each rewrites the whole context) and the final `rw` ladder; spelled out w1/w2 and assembled by one `Eq.trans` term (exact 0.1 s). Compiles under `set_option maxHeartbeats 150000 in` (lake build). No tag/lemma on tateProfiniteNegOneInvLimIso / flexibilityLimitNegOneIsoModel was needed (no verdict written for them). |
+  | 4 | flexibilityComparison_negOne_compatSquare | maxHeartbeats 800000 | removed (real reduction): new rfl api-lemma `tateProfiniteNegOneIsoQuot_hom_apply` (no cap, seamcheck OK; verdict api-lemma) for hThom, and the final `rw [hRHS]` + `rw [hSinv, hThom, invLim_apply, hTe]` (2.0 s; each rw ~0.4–0.7 s on this goal) replaced by one `Eq.trans` term (0.08 s); hRHS by `simp only` instead of `rw`. Compiles under 150000. |
+  The in-source "measured" attribution of site 4 to the hThom `rfl` was only partly right: `maxHeartbeats` is per declaration (cumulative), and after fixing hThom the budget ran out at the declaration header (`whnf` at 228:0) — the rw ladder was the main cost.
+  sigdiff vs port/cft: rule 5 OK. GATE: see final report of this session.
+
+  Lessons:
+  - Next time a `maxHeartbeats` timeout moves to the declaration's own position (`<line>:0`) after a local fix, remember the budget is cumulative per declaration: profile with `set_option profiler true in` + `lake env lean -DmaxSynthPendingDepth=3 …` (plain `lake env lean` without the lakefile's leanOptions gives different errors) and attack the biggest tactic, not the one the error names.
+  - Next time a long proof uses `set x := e with h` on a big ModuleCat goal, watch for its cost (≈1 s each here, it rewrites every hypothesis); and replace a terminal `rw [h₁, h₂, …]` ladder of hypotheses by one `Eq.trans`/`congrArg` term — 2.0 s → 0.08 s here, and it is honest at `.implicit` (seamcheck needs_ours []).
+  - Next time you strip a respectTransparency flag and the proof still compiles, do not stop: `exact h`/`congr 1` close the gap at default transparency and seamcheck reports the same `ours` need as hidden; replace them with the API lemma via `.trans`/`congrArg` (here `coeffMapNormKer_coe`, where `rw` could not match the `↑` under the differently-spelled normKer type but `exact`/`.trans` of the lemma could).
+  - Next time, for a few rows use `python3 scripts/seamprobe.py <Module> <decl…>` — but it costs as much as the module import plus the probed rows (≈6 min here, the same as the full module seamcheck), so batch all rows into one call.

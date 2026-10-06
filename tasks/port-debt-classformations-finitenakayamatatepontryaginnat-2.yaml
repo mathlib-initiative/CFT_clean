@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-finitenakayamatatepontryaginnat-2
 title: 'Debt reduction: FiniteNakayamaTatePontryaginNat — retype the codEquiv step of nakayamaTateDualIso at CharacterModule
   to free the respectTransparency flag'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The one remaining core flag of CFT/ClassFormations/FiniteNakayamaTatePontryaginNat.lean (`set_option backward.isDefEq.respectTransparency.types
@@ -59,3 +59,24 @@ description: |
 notes: |
   Filed 2026-10 by task port-debt-classformations-finitenakayamatatepontryaginnat-1 (reviewer round 1 asked for a
   follow-up or a concrete reason; the experiment is cheap and plausibly removes the flag's first cause).
+
+  Outcome (2026-10-07): added `CFT.FiniteReciprocity.qArrowCharacterModuleEquiv` (+ `@[simp]` rfl `_apply`) in
+  NakayamaMap.lean, codomain literally `CharacterModule X`, built field by field; `nakayamaTateDualIso`'s `codEquiv`
+  now uses it (body only; type unchanged); private `codEquiv_apply` restated with it. Without the flag the API lemma
+  now ELABORATES (needs `erw [ModuleCat.ihom_map_apply]` at both uses, i.e. 7 erw rewrites), but seamcheck then flags
+  it as a HIDDEN `ours` seam: the closing `erw [ModuleCat.hom_comp, LinearMap.comp_apply]` matches only by unfolding
+  `nakayamaAdjoint` at default. So the flag stays declared; annotation note and
+  dashboard/definitions/CFT.ClassFormations.nakayamaTateDualIso.json updated with the new first `.implicit` error.
+  erw count unchanged (5); none of the five demotes to `rw` with or without the flag (checked one by one).
+  Step 4: `tnZeroDual` (NakayamaMap) and `CleanFiniteTateDuality` keep `qArrowCharEquiv`: their modules carry no
+  respectTransparency flag, so switching them buys nothing.
+  Lessons:
+  - Next time, before removing a declared flag, run seamcheck on the flag-free build: "elaborates without the flag"
+    is not "seam-free" — an `erw` that matches by default-unfolding an `ours` def turns the declared seam into a
+    hidden one (gate failure). Measured: `seamcheck.py … CFT.ClassFormations.FiniteNakayamaTatePontryaginNat`, ~50 s.
+  - Watch for `Module ℤ (CharacterModule X)`: instance synthesis picks `AddCommGroup.toIntModule`, not Mathlib's
+    `CharacterModule.instModule`; a field-by-field equiv into `CharacterModule X` must prove `map_smul'` for zsmul
+    (`ext x; exact map_smul qModAddCircleEquiv c (f x)`), and `simp` inside its fields fails at `.implicit` because
+    the `toFun` body is an `X →+ AddCircle 1` term — use term-mode `exact` proofs there.
+  - Watch for `rw [ModuleCat.ihom_map_apply]` / `LinearEquiv.toModuleIso_hom` on `(ihom X).obj T` objects: they match
+    only `ModuleCat.of` objects, so without `respectTransparency.types false` they need `erw` (Mathlib-convention).

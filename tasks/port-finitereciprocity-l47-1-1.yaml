@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-finitereciprocity-l47-1-1
 title: "Decide the two HB-TIMEOUT seamcheck rows of CFT.FiniteReciprocity.Explicit (deltaThree_columnSum, tateCohomologyNegOneIsoKerNorm_deltaThreeSource)"
-status: open
+status: complete
 priority: high
 depends_on: []
 summary: "Two undeclared, uncaptured rows of `CFT/FiniteReciprocity/Explicit.lean` time out even at `.default` transparency (seamcheck `default: DEFAULT-FAIL`, `default_hb: true`), so the gate cannot say whether they need one of our definitions. Decide them (probe at a larger budget or shrink the proof term), then fix, declare + annotate, or record them as upstream."
@@ -45,3 +45,50 @@ description: |
   3. Record the outcome in `notes:` with a `Lessons:` block.
 notes: |
   Filed by port-finitereciprocity-l47-1 (worktree_000459) at the reviewer's request (round-1 feedback, C5/C7).
+
+  Outcome (worktree_000472, 2026-10-06): both rows decided, no `ours` seam, nothing declared.
+  - `tateCohomologyNegOneIsoKerNorm_deltaThreeSource`: now CAPTURED (`default-ok`), needs `[LinearMap.ker,
+    Set.singleton]` only = Mathlib convention (the `⟨_, proof⟩ : ker N` Subtype.mk inside the unfolded
+    `deltaThreeSource`). Cause of the old timeout: the five `set` abbreviations. Under seamcheck's `.default` replay
+    (a custom `withCanUnfoldPred`, which switches off Lean's whnf/defeq caches) the `let`-bound `X₃`/`QZ`/`φ`/`w`/`v`
+    made each `rw` motive check (`id`/`Eq.mpr`) blow up: >1.1M heartbeats → 4.5k once the terms are spelled out.
+    The closing `rfl` (left unitor at a point, an `.implicit` failure) is replaced by the API chain
+    `Rep.forget₂_moduleCat_map, ModuleCat.hom_ofHom, sTwo_X₃_iso, Rep.hom_inv_leftUnitor,
+    IntertwiningMap.toLinearMap_apply, Equiv.coe_toIntertwiningMap, TensorProduct.lid_symm_apply`, and the
+    `congr 1` that unfolded `deltaThreeKer` (ours) by a new rfl-API lemma `deltaThreeKer_val` (the
+    `Rep.coinvariantsMk` spelling of `deltaThreeKer_coe`).
+  - `deltaThree_columnSum`: still uncaptured (`default-hb`): its `.default` replay needs ~970k heartbeats against
+    seamcheck's 400k recording budget. Decided by the ours-blocked probe:
+    `PROBE_TAG=v2 BLOCK_UNITS=4000000 python3 dashboard/tools/seam_blockours_probe.py CFT.FiniteReciprocity.Explicit
+    CFT.FiniteReciprocity.deltaThree_columnSum` → `OK` (840 s); the gate's own 1M-unit ours-blocked check now
+    also returns OK (`uncaptured ours-blocked OK 1`, no HB-TIMEOUT row left). So no `CFT.*` definition is load-bearing: the row is
+    upstream/convention (its `.implicit` failure is the Mathlib `x ∈ ρ.invariants` Subtype.mk carried by the
+    statements of `deltaThreeTarget`/`tateNegSeamBottom_sTwo_apply`). The recorded prefix naming
+    `negSeamPullbackH0`/`negSeamBottomMap` is replay noise, not a seam.
+    The proof was restructured (no `set`, no `have hS`; (B)/(C) as `key : ∀ w, … → …` on a bound `w`; (C) by
+    rewriting with the morphism square instead of `simp … at` + `Eq.trans`), which removed the `let` cost but not
+    the residual ~970k. That residual is where the `k`-generic square
+    `tateCohomologyNegOneIso_comp_tateNegSeamBottom` instantiated at `ℤ` meets this file's statements:
+    `Rep ℤ G` is spelled over `Int.instSemiring` here and over `CommSemiring.toSemiring (CommRing.toCommSemiring
+    Int.instCommRing)` in the generic lemma. Comparing the two spellings under a projection
+    (`ConcreteCategory.hom`/`CategoryStruct.comp`/`Iso.hom`) makes the cache-less replay unfold
+    `tateNegSeamBottom`/`TateCohomology.δ` instead of comparing the (cheap, ~70 heartbeats) instance arguments:
+    851k for `(negOneIso.hom ≫ tateNegSeamBottom)` and 113k for `(δ ≫ IsoNormQuotient.hom)`. Tried and measured
+    (none goes below 400k): a concrete-spelled `have hsq : <square at sTwo> := lemma _` (the `let` check itself
+    >1M), and a `k`-generic helper `δ w = IsoNQ.inv y` from `bottom (negOneIso w) = y` (852k + 305k where the
+    concrete facts meet it). The elaborator and kernel are not affected (the module builds in ~14 s).
+
+  Lessons:
+  - Next time a seamcheck row is `DEFAULT-FAIL`/`default-hb`, profile it before probing at a bigger budget: replay
+    the strict check per application with `withCanUnfoldPred (canUnfoldDefault)` (that is what switches the caches
+    off) and print the heartbeats of every `isDefEq` (a 60-line `run_cmd` copy of `SeamCheck.strict`; ~45 s per
+    run). It found the heavy steps in one run, where the blind 1M/4M probes cost 1590 s and 840 s.
+  - Next time, do not use `set … with` in proofs that seamcheck must replay: each `let` abbreviation makes every
+    later `rw` motive check expensive at cache-less `.default` (1.1M → 4.5k heartbeats here by spelling the terms
+    out). Use a `have key : ∀ w, … → …` on a bound variable when a term repeats too often.
+  - Watch for `Rep ℤ G` spelled two ways (`Int.instSemiring` in concrete statements, `CommRing`-derived in
+    `k`-generic lemmas): wherever they meet under a projection, the replay unfolds the morphisms instead of the
+    instance arguments; a row like that stays uncaptured however the proof is phrased, and the ours-blocked probe at
+    4M units is the way to decide it.
+  - Watch for `pkill -f <pattern>`/`ps | grep <pattern> | xargs kill` in the bash tool: the tool's own shell command
+    line contains the pattern and gets killed (exit -15). Kill by the PIDs read in a separate call.

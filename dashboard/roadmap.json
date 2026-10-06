@@ -403,6 +403,12 @@
    "commit": "9eeefcb07",
    "date": "2026-10-06",
    "note": "22 modules (levels 36–40, ~11.7 kloc): ProfiniteCohomology continuous inf-res ColimIso system (3 new ContinuousInfRes{Exact,RecColim,RecColimGeneric}; 19 already on main); full build 4788 jobs green, GATE PASS, SORRY GATE PASS (1 licensed ResCupCompat, 0 tracked), rules 2-5 OK (hidden ours 0); bundles §F40 debt batches 9-11 + slab-14-followup-1."
+  },
+  {
+   "label": "Port slab 16 (PR #36)",
+   "commit": "6478a2c0f",
+   "date": "2026-10-06",
+   "note": "slab 16 — 29 modules (levels 41–43): lake build OK (4792 jobs); GATE PASS; 1 licensed sorry (ResCupCompat); hidden ours 0, declared ours 3; rules 2–5 OK. Counts recomputed by generate.py from the tree."
   }
  ]
 }

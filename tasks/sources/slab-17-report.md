@@ -2,10 +2,12 @@
 
 Task `port-slab-17-finalize` (worktree_000498, base `5ac3dd54d`), 2026-10-06. Numbers come from the commands in §8; `.lake/` is
 gitignored, so this report is the durable record. **One Lean change**: `@[implicit_reducible]` on the iso-composite wrapper
-`CFT.Duality.apexNatIso` (§4), which removes a hidden `ours` seam the gate could not see. **Status: blocked** on one missing verdict (§3): the
-slab-level ledger check fails on `CFT.FiniteReciprocity.invTop`, owned by the open task `port-debt-finitereciprocity-invtop-1`,
-which this finalize now depends on. Everything else below is measured and final; the next finalize session re-runs §3 (and the
-two FiniteReciprocity modules' seamcheck) once that task lands, updates §1/§3, and sets the task complete.
+`CFT.Duality.apexNatIso` (§4), which removes a hidden `ours` seam the gate could not see. **Status: complete.** Session 1
+found one missing verdict (§3: `CFT.FiniteReciprocity.invTop`) and blocked on its owner `port-debt-finitereciprocity-invtop-1`;
+that task landed (`invTop` re-built on `ZMod.ringEquivCongr` with an rfl `_apply` lemma; verdicts `invTop.json`,
+`tnZeroDual.json`), and session 2 (worktree_000520, tip `83bb1228a`, 2026-10-06) re-measured the changed slab modules and
+re-ran the ledger scan: **it passes** (§3, §3a). Session-2 numbers supersede session 1's where §3a says so; the rest of the
+report is session 1's measurement.
 
 All **100 listed modules are present**. **PR base.** `main` is at `6478a2c0f`, and `git merge-base main HEAD` = `25bb240db` (the
 slab-16 finalize tip): the slab-16 PR has merged, so the `port/cft` → `main` window is exactly `25bb240db..HEAD`. In it: **73 slab
@@ -27,7 +29,10 @@ early (`ClassFormations.TateLESExactA'Unbounded`, `port-classformations-l50-3`; 
 | rules 2–4, window extras | same over `.lake/pr-extra-seams.json` (27 files, `--upstream superset-ours`) | both bases: `804 theorems in 27 module(s); hidden ours 0; declared ours 2; mode attempt; hb-recheck OK 6; uncaptured ours-blocked OK 7, FAIL 1, HB-TIMEOUT 2` → `rules 2-4 OK`; the FAIL row is inherited (§4, `port-slab-17-followup-1`) |
 | rule 1 | `PORT_GATE_BASE=25bb240db python3 scripts/port_gate_check.py global-options <101 window files>` | `rule 1 OK … (5 inherited line(s) in pre-existing files)` |
 | statements | `PORT_GATE_BASE=25bb240db python3 scripts/port_gate_check.py sigdiff port-source <75 new>`; `… sigdiff 25bb240db <26 modified>` | `rule 5 OK` in 75 and 26 files; 5 reshaped modules print 8 statements (§2) |
-| slab-level ledger check | every declared row naming an `ours` constant against `dashboard/definitions/` (`.lake/fin/analyse.py`) | **FAIL**: 1 captured declared row without a verdict file (`zmodToQModZ_invTop_eq` → `invTop`), 3 uncaptured declared rows whose unminimised sets name 5 definitions without one (§3) |
+| slab-level ledger check (session 1) | every declared row naming an `ours` constant against `dashboard/definitions/` (`.lake/fin/analyse.py`) | **FAIL**: 1 captured declared row without a verdict file (`zmodToQModZ_invTop_eq` → `invTop`), 3 uncaptured declared rows whose unminimised sets name 5 definitions without one (§3) |
+| full build, gate (session 2, tip `83bb1228a`) | `lake build`; `bash scripts/port-gate.sh` | `Build completed successfully (4888 jobs)`; `GATE PASS (no changed Lean files)`, `SORRY GATE PASS: 0 licensed sorries (baseline 0), 0 tracked`; tracked sorries `[]` |
+| rules 2–4, re-measured modules (session 2) | `seamcheck.py` on the 10 slab modules changed since `5ac3dd54d` (§3a), then `port_gate_check.py seams` against `port/cft` and `25bb240db` | `rules 2-4 OK` against both bases (§3a); the four FiniteReciprocity/Nakayama modules: `76 theorems in 4 module(s); hidden ours 0; declared ours 0; uncaptured ours-blocked OK 1` |
+| slab-level ledger check (session 2) | `.lake/ledger.py` over the re-measured JSONs; ours-blocked probe with an `assume` list for the uncaptured row (§3a) | **PASS**: every captured declared row's `needs_ours` has a verdict file; the remaining uncaptured row's only load-bearing `ours` definition (`nakayamaTateDualIso`) has one |
 
 ## 2. What is in the slab
 
@@ -55,7 +60,7 @@ early (`ClassFormations.TateLESExactA'Unbounded`, `port-classformations-l50-3`; 
   (PORT_STANDARD §4/§6: `shosonoda/pontryagin` data/ sanctioned as a Pontryagin-duality reference), `a3933f7a7` (the `ResCupCompat`
   fill's `--discharge` of the last licensed sorry: the census baseline is now empty).
 
-## 3. Declared rows and their verdicts (rule 3) — the blocking finding
+## 3. Declared rows and their verdicts (rule 3) — session 1's blocking finding (resolved, §3a)
 
 The slab has 97 declared rows. 11 are captured and name `ours` constants (the gate's `declared ours 11`); 10 of them cite complete
 verdicts:
@@ -92,6 +97,40 @@ fails on the `AddCommGroup.toIntModule` vs `.hV2` diamond of the `Rep.res` carri
 no `DFunLike` instance; `homFixedRepIsoOfSubgroup` (`port-duality-l48-4`, `-l49-3`) — the consumer's statement is itself ill-typed
 at `.implicit` (`Rep.ihom` vs `ihom`: `rw [Rep.hom_comp]` reports "not type-correct under the implicit transparency"). Both cite the
 pasted errors; both would go with an `@[implicit_reducible]` `Rep.ihom` upstream.
+
+## 3a. Session 2 (2026-10-06, worktree_000520, tip `83bb1228a`): the ledger scan passes
+
+`port-debt-finitereciprocity-invtop-1` landed (session 1 of that task + one review round). Ten slab modules changed after session
+1's measurement (`git diff --name-only 5ac3dd54d HEAD -- CFT/`): the four the task touched (`FiniteReciprocity.{Inflation,
+NakayamaMap, NakayamaMapNaturality}`, re-check of `ClassFormations.FiniteNakayamaTatePontryaginNat`), `Duality.TopologicalPairing`
+(session 1's tag) and five touched by later chunks (`CofinalLayerHomTNPosResidualNTRecon`, `HomLayerReducedInflation` —
+`port-classformations-l50-2`; `TateLESStatement` — `-l51-3`; `FiniteReciprocity.NaturalityGroupIso` — `port-finitereciprocity-l51-1..l53-1`;
+`TateNakayama.SplittingModuleGroupIso` — `-l51-1`). All ten re-measured (`seamcheck.py --cache none --jobs 8 --timeout 3600 --upstream min
+--hb-recheck-units 40000000 --uncaptured-ours-check-units 1000000`; `.lake/slab-17-recheck.json` 4 modules, 13 min wall;
+`.lake/slab-17-recheck2.json` 6 modules, 33 min wall, the tail being `apexIso_hom_tateProfiniteι`'s 1161 s in-run check), then
+`port_gate_check.py seams` against `port/cft` and `25bb240db`: `76 theorems in 4 module(s); hidden ours 0; declared ours 0;
+uncaptured ours-blocked OK 1` and `108 theorems in 6 module(s); hidden ours 0; declared ours 0; uncaptured ours-blocked OK 4,
+HB-TIMEOUT 1` (the `apexIso_hom_tateProfiniteι` row, decided clean after the tag by session 1's allow probe, §4) → **`rules 2-4 OK`**
+both. The slab's captured declared `ours` rows are now **10**, all citing complete verdicts (§3's table).
+
+The four rows of §3:
+
+| row | session 1 | session 2 |
+|---|---|---|
+| `Inflation.zmodToQModZ_invTop_eq` | captured, declared, `needs_ours [invTop]`, no verdict | **passes** (`rw [invTop_apply_ringEquivCongr, zmodToQModZ_ringEquivCongr]`); marker gone; `invTop.json` (api-lemma) |
+| `NakayamaMapNaturality.tnZeroDual_naturality_res_corDual` | uncaptured, declared | captured, undeclared, `needs_ours []` (Mathlib-only, annotated `…::upstream::…`); `tnZeroDual.json` (api-lemma) |
+| `NakayamaMapNaturality.naturality_ver_square` | uncaptured, declared | uncaptured, declared, superset `[invTop, tnZeroDual]` — both verdicts exist |
+| `FiniteNakayamaTatePontryaginNat.nakayamaTateDualIso_toAddEquiv_apply` | uncaptured, declared, superset of 11 incl. `invTop`, `qzInclZ`, `qModAddCircleEquiv`, `qArrowCharacterModuleEquiv` | uncaptured, declared; **ours-blocked probe** decides: only `nakayamaTateDualIso` (api-lemma) is load-bearing |
+
+The last row needed a probe the tools do not offer directly. The stored-term allow probe (`seam_allow_probe.py`, 4M) fails with the
+row's 198 recorded constants, with `+nakayamaAdjoint`, and even with `ALLCFT` (2951 constants) — a Mathlib constant outside the
+recorded set is missing, so leave-one-out is impossible. The ours-blocked probe (`seam_blockours_probe.py`, 4M) FAILs with every
+`ours` constant blocked (the `unfold nakayamaTateDualIso` step) and, on a copy whose `render_template` call fills the `assume`
+list (`.lake/bo_assume.py`, `ASSUME=…`), is **OK** with the 9 verdicted names allowed, with `{nakayamaTateDualIso, nakayamaAdjoint}`,
+and with `nakayamaTateDualIso` alone (14 s each). So `qzInclZ`, `qModAddCircleEquiv`, `qArrowCharacterModuleEquiv` (and `invTop`)
+are not load-bearing and need no verdict; the probe is cited in the row's annotation (`dashboard/annotations.json`, the only file
+this session changed besides the report, `slab-17.json`, TechDebt and task files). `invtop-1`'s note that these names "only ever"
+appeared in row 3's superset was wrong — row 4 carried them too.
 
 ## 4. Hidden and uncaptured rows
 
@@ -134,7 +173,8 @@ pasted errors; both would go with an `@[implicit_reducible]` `Rep.ihom` upstream
 
 ## 5. Per-module measurements
 
-Slab (`.lake/slab-17-seams.json`, `--upstream min`). `where`: `new` = new in this PR, `mod` = on `main` and modified, `main` =
+Slab (`.lake/slab-17-seams.json`, `--upstream min`; the 10 rows re-measured in session 2 — §3a — and the totals row come from
+`.lake/slab-17-recheck{,2}.json` at tip `83bb1228a`). `where`: `new` = new in this PR, `mod` = on `main` and modified, `main` =
 unchanged on `main`. `erw` and `set_option … in` count occurrences outside comments (`.lake/fin/static.py`).
 
 | module | where | lines | thms | fail | hidden | declared | uncaptured | hb-timeout | `implicit_reducible` | `erw` | `set_option … in` |
@@ -142,7 +182,7 @@ unchanged on `main`. `erw` and `set_option … in` count occurrences outside com
 | `ClassFormations.CleanFiniteTateDuality` | new | 154 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `ClassFormations.CofinalH1ZeroDualHomFormation` | new | 129 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchMid` | new | 218 | 3 | 3 | 3 | 0 | 0 | 0 | 2 | 0 | 1 |
-| `ClassFormations.CofinalLayerHomTNPosResidualNTRecon` | new | 412 | 6 | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `ClassFormations.CofinalLayerHomTNPosResidualNTRecon` | new | 435 | 7 | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `ClassFormations.CofinalLayerNakayamaTatePontryagin` | new | 148 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `ClassFormations.DualFreeBiproductIso` | new | 191 | 3 | 1 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
 | `ClassFormations.DualLayerShortExactLC` | new | 136 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -160,7 +200,7 @@ unchanged on `main`. `erw` and `set_option … in` count occurrences outside com
 | `ClassFormations.HomLayerCoeffReduction` | new | 266 | 2 | 1 | 1 | 0 | 0 | 0 | 1 | 0 | 1 |
 | `ClassFormations.HomLayerCoeffReductionInfNat` | new | 322 | 6 | 5 | 4 | 1 | 0 | 0 | 0 | 0 | 1 |
 | `ClassFormations.HomLayerDegreeOneCoeffTransport` | new | 78 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `ClassFormations.HomLayerReducedInflation` | new | 359 | 4 | 1 | 1 | 0 | 0 | 0 | 1 | 0 | 0 |
+| `ClassFormations.HomLayerReducedInflation` | new | 390 | 5 | 1 | 1 | 0 | 0 | 0 | 1 | 0 | 0 |
 | `ClassFormations.HomReductionIso` | new | 98 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `ClassFormations.HomStationaryLeg` | new | 489 | 5 | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `ClassFormations.InvMap` | new | 487 | 11 | 6 | 6 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -193,7 +233,7 @@ unchanged on `main`. `erw` and `set_option … in` count occurrences outside com
 | `ClassFormations.TateLESExactA'Zero` | new | 177 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `ClassFormations.TateLESExactAPos` | new | 96 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `ClassFormations.TateLESLimitExactInputZeroA''` | main | 246 | 6 | 2 | 2 | 0 | 0 | 0 | 2 | 0 | 0 |
-| `ClassFormations.TateLESStatement` | new | 868 | 14 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 3 |
+| `ClassFormations.TateLESStatement` | new | 871 | 14 | 0 | 0 | 0 | 0 | 0 | 3 | 0 | 3 |
 | `ClassFormations.TateLESThreadSourceClass` | main | 214 | 7 | 2 | 2 | 0 | 0 | 0 | 2 | 0 | 0 |
 | `ClassFormations.TateSurjInflationDelta` | new | 172 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `ClassFormations.UNSurjectivityColumnFiniteLayerBridgeZero` | main | 111 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -210,13 +250,13 @@ unchanged on `main`. `erw` and `set_option … in` count occurrences outside com
 | `Duality.HomRepLayerSES` | new | 227 | 6 | 5 | 5 | 0 | 0 | 0 | 4 | 0 | 0 |
 | `Duality.HomRepPrimeToPTorsion` | new | 408 | 25 | 9 | 8 | 1 | 0 | 0 | 2 | 0 | 1 |
 | `Duality.PrimaryComponent` | new | 110 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `Duality.TopologicalPairing` | new | 1738 | 40 | 16 | 15 | 1 | 4 | 0 | 7 | 1 | 1 |
+| `Duality.TopologicalPairing` | new | 1739 | 40 | 16 | 15 | 1 | 4 | 0 | 8 | 1 | 1 |
 | `FiniteReciprocity.Explicit` | new | 3167 | 67 | 39 | 28 | 11 | 10 | 0 | 14 | 0 | 11 |
-| `FiniteReciprocity.Inflation` | new | 1578 | 34 | 21 | 17 | 4 | 1 | 0 | 19 | 0 | 5 |
-| `FiniteReciprocity.NakayamaMap` | new | 824 | 20 | 9 | 9 | 0 | 1 | 0 | 10 | 1 | 0 |
-| `FiniteReciprocity.NakayamaMapNaturality` | new | 481 | 7 | 5 | 3 | 2 | 2 | 0 | 0 | 0 | 2 |
+| `FiniteReciprocity.Inflation` | new | 1565 | 35 | 20 | 17 | 3 | 1 | 0 | 19 | 0 | 4 |
+| `FiniteReciprocity.NakayamaMap` | new | 815 | 21 | 8 | 8 | 0 | 1 | 0 | 10 | 0 | 0 |
+| `FiniteReciprocity.NakayamaMapNaturality` | new | 483 | 7 | 5 | 4 | 1 | 1 | 0 | 0 | 0 | 1 |
 | `FiniteReciprocity.Naturality` | new | 1097 | 29 | 16 | 13 | 3 | 1 | 0 | 7 | 0 | 3 |
-| `FiniteReciprocity.NaturalityGroupIso` | new | 893 | 21 | 10 | 8 | 2 | 1 | 0 | 8 | 2 | 3 |
+| `FiniteReciprocity.NaturalityGroupIso` | new | 910 | 23 | 10 | 8 | 2 | 1 | 0 | 8 | 2 | 3 |
 | `FiniteReciprocity.NaturalityGroupIsoZMod` | new | 136 | 2 | 2 | 2 | 0 | 0 | 0 | 1 | 0 | 0 |
 | `FiniteReciprocity.Reciprocity` | new | 135 | 4 | 0 | 0 | 0 | 0 | 0 | 5 | 0 | 0 |
 | `ProfiniteCup.Compat` | main | 4983 | 65 | 40 | 16 | 24 | 14 | 0 | 4 | 14 | 24 |
@@ -237,11 +277,12 @@ unchanged on `main`. `erw` and `set_option … in` count occurrences outside com
 | `TateNakayama.FiniteCoeffFiniteness` | new | 139 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `TateNakayama.ModDFiniteness` | new | 91 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `TateNakayama.SplitDeltaSqGroupIso` | new | 98 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `TateNakayama.SplittingModuleGroupIso` | new | 552 | 19 | 10 | 10 | 0 | 0 | 0 | 6 | 0 | 0 |
+| `TateNakayama.SplittingModuleGroupIso` | new | 559 | 19 | 10 | 10 | 0 | 0 | 0 | 9 | 0 | 0 |
 | `TateNakayama.TensorSes` | new | 591 | 15 | 5 | 5 | 0 | 2 | 0 | 2 | 0 | 0 |
-| **total** | | **43455** | **812** | **406** | **309** | **97** | **64** | **0** | **126** | **20** | **122** |
+| **total** | | **43517** | **818** | **404** | **309** | **95** | **63** | **0** | **133** | **19** | **120** |
 
-Seam totals (`seam_report.py`): 406 strict failures (50.0 % of 812), declared 97, hidden 309; 8 `:= rfl` API lemmas excluded;
+Seam totals (`seam_report.py`, session 1, before the §3a re-measure — which moves them to 818 theorems, 404 failures, 95 declared,
+309 hidden, hidden `ours` still 0): 406 strict failures (50.0 % of 812), declared 97, hidden 309; 8 `:= rfl` API lemmas excluded;
 buckets (all failures): ours 11, upstream 89, convention 235, unknown 63; hidden only: ours **0**, upstream 60, convention 215,
 unknown 27. Top non-convention upstream constants: `Rep.quotientToInvariantsFunctor` ×36, `CategoryTheory.Iso.toLinearEquiv` ×14,
 `Representation.subrepresentation` ×12, `TypeCat.endEquiv` ×8, `tateCohomologyFunctor` ×7.
@@ -297,8 +338,8 @@ half-sentence ("while The graded-commutativity sign").
 2. The 6 retirement-map rows (§2), in particular the four line-broken whole-application keys.
 3. The finalize's tag on `CFT.Duality.apexNatIso` (§4: a wrapper; the seam it removed sat behind a 1M-undecided row) and the
    slab's two `difficult` verdicts (§3).
-4. The `invTop` row (§3): until `port-debt-finitereciprocity-invtop-1` lands, the slab carries a captured declared seam whose
-   definition has only an inline what-if record.
+4. The `invTop` row (§3, §3a): resolved by `port-debt-finitereciprocity-invtop-1` (marker removed, verdicts written); check
+   §3a's ours-blocked probe on `nakayamaTateDualIso_toAddEquiv_apply`, cited in its annotation.
 5. The twin long proofs in `TateDeltaZeroConcrete{,Gen}` (§6).
 6. Harvest (TechDebt §P17, §F44): 53 tasks marked `harvested: port-slab-17-finalize`; `git diff --stat TechDebt.md` in §8.
 
@@ -313,5 +354,9 @@ half-sentence ("while The graded-commutativity sign").
   (`dashboard/convention.json` is rejected as `--mathlib`: it has no `summary`).
 * `python3 dashboard/tools/seam_allow_probe.py CFT.Duality.TopologicalPairing apexIso_hom_tateProfiniteι <87 constants> 4000000`;
   `PROBE_TAG=… BLOCK_UNITS=4000000 python3 dashboard/tools/seam_blockours_probe.py <Module> <decl>` for the two §4 rows.
+* Session 2: the two `seamcheck.py` runs of §3a; `PORT_GATE_BASE={port/cft,25bb240db} python3 scripts/port_gate_check.py seams
+  .lake/slab-17-recheck{,2}.json <files>`; `.lake/ledger.py` (declared rows' `needs_ours` vs `dashboard/definitions/`);
+  `ASSUME=<names> PROBE_TAG=row4d BLOCK_UNITS=4000000 python3 .lake/bo_assume.py CFT.ClassFormations.FiniteNakayamaTatePontryaginNat
+  CFT.ClassFormations.nakayamaTateDualIso_toAddEquiv_apply` (the probe with `render_template`'s `assume` filled).
 * `lake build` → `.lake/worker-build.log`; `bash scripts/port-gate.sh` → `.lake/gate.log`; tables `.lake/fin/table.py`,
   `.lake/fin/static.py`, `.lake/fin/delta.py`, ledger `.lake/fin/analyse.py`.

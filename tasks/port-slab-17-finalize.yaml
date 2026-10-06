@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-slab-17-finalize
 title: 'Slab 17 finalize: verify the 100 landed modules as a whole, check the definition ledger (4/100), write the
   PR report'
-status: open
+status: complete
 priority: high
 depends_on:
 - port-classformations-l44-1
@@ -112,6 +112,18 @@ notes: |
   dependency is satisfied: the next session runs the NEXT SESSION steps above (incl. re-checking the fourth row
   FiniteNakayamaTatePontryaginNat::nakayamaTateDualIso_toAddEquiv_apply, not covered by invtop-1's notes). Full build
   green, GATE PASS after the merge.
+  SESSION 2 (2026-10-06, worktree_000520, tip 83bb1228a): COMPLETE. No Lean change. Full build green (4888 jobs), GATE PASS
+  (no changed Lean files), tracked sorries []. All 37 depends_on complete. Re-measured the 10 slab modules changed since
+  5ac3dd54d (4 invtop-1 modules + TopologicalPairing + 5 touched by l50-2/l51-1/l51-3/l52-1/l53-1; seamcheck --cache none
+  --upstream min, gate hb/uncaptured flags; .lake/slab-17-recheck{,2}.json): rules 2-4 OK against port/cft and 25bb240db;
+  declared ours 11 -> 10, totals 818 theorems / 404 fail / 95 declared / 309 hidden. Ledger scan PASSES: zmodToQModZ_invTop_eq
+  passes now; tnZeroDual_naturality_res_corDual captured Mathlib-only; naturality_ver_square's superset {invTop, tnZeroDual}
+  has verdicts; nakayamaTateDualIso_toAddEquiv_apply decided by the ours-blocked probe with render_template's `assume` list
+  filled (.lake/bo_assume.py): OK with only nakayamaTateDualIso allowed -> qzInclZ/qModAddCircleEquiv/qArrowCharacterModuleEquiv
+  not load-bearing; cited in that row's annotation. Report §1/§3a/§5/§7/§8 and slab-17.json updated; TechDebt §P17 title and
+  finding, §F44 Resolution bullet (ZMod.ringEquivCongr idiom), Part II §20 (+4: the assume-list probe), header; invtop-1 marked
+  harvested. The 17 complete-but-unharvested tasks that merged after 5ac3dd54d (l50-2, l51-3, l51-1, l52-1, l53-1, duality-l50-3,
+  l51-2, l52-1, tatenakayama-l50-1, and 8 port-debt tasks) are left to the next finalize, per session 1's cut.
   Lessons:
   - Next time, run the ledger scan (.lake/fin/analyse.py: every declared row's needs_ours against dashboard/definitions/)
     before writing anything: the gate's `rules 2-4 OK` accepts an inline `tried` record as an attempt, so a captured declared
@@ -127,4 +139,9 @@ notes: |
   - Next time a row is `blockours: HB-TIMEOUT`, run seam_allow_probe.py with the row's recorded Mathlib constants first
     (~70 s): its FAIL `ARG` here already named the seam (`apexNatIso`) that the 4M ours-blocked probe confirmed after 48 min;
     tag/fix, re-run the allow probe, OK decides (TechDebt §20).
-
+  - (session 2) Next time a declared uncaptured row's superset names verdict-less definitions and the allow probe fails even
+    with ALLCFT, run the ours-blocked probe with the verdicted names as `assume` (copy seam_blockours_probe.py, fill
+    render_template's assume argument) and shrink the list: 4 runs of ~15 s decided it (TechDebt Part II §20).
+  - (session 2) Next time a finalize resumes after a blocker lands, re-measure every slab module in
+    `git diff --name-only <session-1 base> HEAD -- CFT/`, not only the blocker's modules: 6 of the 10 changed modules here were
+    later chunks' edits (the table and totals moved: +6 theorems, -2 failures).

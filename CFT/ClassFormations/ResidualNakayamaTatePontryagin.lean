@@ -13,8 +13,8 @@ import CFT.ClassFormations.RelativeTateNakayama
 For a **finite** group `Γ`, a normal subgroup `N ⊴ Γ`, a class module
 `D : Rep ℤ Γ` (`CFT.TateNakayama.IsClassModule`), and a finitely generated
 `ℤ`-free `Γ`-module `A`, the `N`-invariants layers
-`A^N = Rep.quotientToInvariants A N` and `D^N = Rep.quotientToInvariants D N` are, respectively, a finitely
-generated `ℤ`-free module and a class module for the **quotient** group
+`A^N = Rep.quotientToInvariants A N` and `D^N = Rep.quotientToInvariants D N` are, respectively,
+a finitely generated `ℤ`-free module and a class module for the **quotient** group
 `Q = Γ ⧸ N` (the latter is `CFT.ClassFormations.isClassModule_fixedRep`).
 
 Applying the **complete** full-group finite Nakayama–Tate Pontryagin duality
@@ -54,9 +54,6 @@ Cycle-safe: `ClassFormations`-local, no `CFT/Duality/` import.  No new axioms.
 open CategoryTheory
 
 namespace CFT.ClassFormations
-
--- Finite refactor (p15-finite-refactor-1-1-1, FACT-1): uniform Fintype.ofFinite
-attribute [local instance] Fintype.ofFinite
 
 universe u
 
@@ -106,23 +103,23 @@ noncomputable def residualNakayamaTatePontryaginEquiv
   -- of the f.g. `ℤ`-module `A`, hence f.g. over the Noetherian ring `ℤ` (the same
   -- diamond bridge used across `CFT/ClassFormations/`).
   haveI hAnoeth : @IsNoetherian ℤ ↑A _ _ A.hV2 := by
-    convert isNoetherian_of_isNoetherianRing_of_finite ℤ ↑A using 2 <;>
-      try (first | rfl | exact Subsingleton.elim _ _)
+    convert isNoetherian_of_isNoetherianRing_of_finite ℤ ↑A using 2
   have hFG := hAnoeth.noetherian
     (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2 (A.ρ.comp (N : Subgroup Γ).subtype))
   haveI hfinA : Module.Finite ℤ (Rep.quotientToInvariants A N) := by
     convert (@Module.Finite.iff_fg ℤ ↑A _ _ A.hV2
       (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2
-        (A.ρ.comp (N : Subgroup Γ).subtype))).mpr hFG using 2 <;>
-      try (first | rfl | exact Subsingleton.elim _ _)
+        (A.ρ.comp (N : Subgroup Γ).subtype))).mpr hFG using 2
+    first | rfl | exact Subsingleton.elim _ _
   -- **`A^N` is `ℤ`-free.**  A f.g. torsion-free module over the PID `ℤ`; the
   -- torsion-freeness of `A^N` is inherited from the free (hence torsion-free) `A`
   -- via the injective inclusion `A^N ↪ A` (`IsAddTorsionFree`, diamond-free).
-  -- `isTorsionFree_int_iff_isAddTorsionFree` and Mathlib's `IsAddTorsionFree → IsTorsionFree ℤ` instance are
-  -- over `AddCommGroup.toIntModule`; the hypotheses are over `A.hV2` (the default since Mathlib #44219).
+  -- `isTorsionFree_int_iff_isAddTorsionFree` and Mathlib's `IsAddTorsionFree → IsTorsionFree ℤ`
+  -- instance are over `AddCommGroup.toIntModule`; the hypotheses are over `A.hV2` (the default
+  -- since Mathlib #44219).
   haveI hATF : IsAddTorsionFree ↑A :=
     Module.isTorsionFree_int_iff_isAddTorsionFree.mp
-      (by convert (inferInstance : Module.IsTorsionFree ℤ A) using 2 <;> exact Subsingleton.elim _ _)
+      (by convert (inferInstance : Module.IsTorsionFree ℤ A) using 2; exact Subsingleton.elim _ _)
   haveI hTFA : Module.IsTorsionFree ℤ ↑A :=
     ⟨fun r hr x y h => zsmul_right_injective (by simpa [isRegular_iff_ne_zero] using hr)
       (by simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h)⟩
@@ -133,9 +130,11 @@ noncomputable def residualNakayamaTatePontryaginEquiv
       simp at h'
       simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h'))⟩
   -- f.g. + torsion-free over the PID `ℤ` ⇒ free
-  haveI hfreeA : Module.Free ℤ (Rep.quotientToInvariants A N) := Module.free_of_finite_type_torsion_free'
+  haveI hfreeA : Module.Free ℤ (Rep.quotientToInvariants A N) :=
+    Module.free_of_finite_type_torsion_free'
   -- **Direct instance** of the complete full-group NT Pontryagin duality over `Q`.
-  exact nakayamaTatePontryaginEquiv (Rep.quotientToInvariants D N) c hDN hγ (Rep.quotientToInvariants A N) i
+  exact nakayamaTatePontryaginEquiv (Rep.quotientToInvariants D N) c hDN hγ
+    (Rep.quotientToInvariants A N) i
 
 omit [DecidableEq Γ] in
 /-- **Factorization accessor** (`class-formations-8-1-1-1-2-1-3-1-2-1-1-1-3-1`,
@@ -159,7 +158,8 @@ theorem residualNakayamaTatePontryaginEquiv_eq
     (hγ : CFT.TateNakayama.IsFundamentalClass (Rep.quotientToInvariants D N)
       (CFT.TateNakayama.tateClassOfCocycle (Rep.quotientToInvariants D N) c))
     (i : ℤ)
-    [Module.Finite ℤ (Rep.quotientToInvariants A N)] [Module.Free ℤ (Rep.quotientToInvariants A N)] :
+    [Module.Finite ℤ (Rep.quotientToInvariants A N)]
+    [Module.Free ℤ (Rep.quotientToInvariants A N)] :
     residualNakayamaTatePontryaginEquiv N A hD c hγ i
       = nakayamaTatePontryaginEquiv (Rep.quotientToInvariants D N) c
           (isClassModule_fixedRep N D hD) hγ (Rep.quotientToInvariants A N) i :=

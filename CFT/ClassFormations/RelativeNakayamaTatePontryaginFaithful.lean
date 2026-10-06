@@ -32,10 +32,13 @@ open CFT.ProfiniteCohomology (botLayerSourceIso multiplicativeCtsHom)
 
 namespace CFT.ClassFormations
 
--- Route P (p15-finite-refactor-8-1): Fintype hypothesis binders generalized to
--- [Finite _]; enumerations needed by definition bodies / Mathlib APIs are supplied
--- locally via Fintype.ofFinite (proof-irrelevance defeq, Route-P idiom).
-attribute [local instance] Fintype.ofFinite
+-- `Fintype` out of `[Finite]` for Mathlib's Tate cohomology: the source carried a file-level
+-- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids; a named
+-- `local instance` is `instanceReducible`, so statements stay defeq-interchangeable with the
+-- `Fintype.ofFinite _` spelling.
+private noncomputable local instance instFintypeOfFiniteRelativeNTPFaithful (α : Type*) [Finite α] :
+    Fintype α :=
+  Fintype.ofFinite α
 
 variable {Γ : Type} [Group Γ] [Finite Γ] [DecidableEq Γ]
 

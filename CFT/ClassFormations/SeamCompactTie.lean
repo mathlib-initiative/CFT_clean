@@ -46,6 +46,7 @@ universe u
 variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
   [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G]
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Layer-`W` tie continuity** (blueprint.tex cf:tate-les-lc(iii)).  The degree-`0`
 tie `m ↦ tateH0ToTateZero (H0Iso.inv ((invariantsOfInvariantsEquiv A W).symm m))`
 (i.e. `A^G → Ĥ⁰(G/W, A^W)`) is continuous from `invariantsTopology hlc` to
@@ -58,24 +59,24 @@ theorem tateZeroInvariantsTie_continuous (A : Rep k G) (hlc : IsLevelCompact A)
       (fun m => (CFT.Foundations.tateH0ToTateZero (Rep.quotientToInvariants A (W : Subgroup G))).hom
         ((groupCohomology.H0Iso (Rep.quotientToInvariants A (W : Subgroup G))).inv.hom
           ((invariantsOfInvariantsEquiv A (W : Subgroup G)).symm m))) := by
-  haveI : (W : Subgroup G).Normal := W.isNormal'
+  have : (W : Subgroup G).Normal := W.isNormal'
   set B := Rep.quotientToInvariants A (W : Subgroup G) with hBdef
   set hlcB := interLevelCompact A W hlc with hhlcB
-  letI tI : TopologicalSpace (invariants A.ρ) := invariantsTopology hlc
-  letI tB : TopologicalSpace (invariants B.ρ) := invariantsTopology hlcB
-  letI tNorm : TopologicalSpace (invariants B.ρ ⧸ normSubmodule B) :=
+  let tI : TopologicalSpace (invariants A.ρ) := invariantsTopology hlc
+  let tB : TopologicalSpace (invariants B.ρ) := invariantsTopology hlcB
+  let tNorm : TopologicalSpace (invariants B.ρ ⧸ normSubmodule B) :=
     TopologicalSpace.coinduced ⇑(normSubmodule B).mkQ tB
-  letI twhole : TopologicalSpace ((_root_.tateCohomologyFunctor 0).obj B) :=
+  let twhole : TopologicalSpace ((_root_.tateCohomologyFunctor 0).obj B) :=
     wholeLayerTopology hlc W 0
-  haveI hcompact : @CompactSpace _ twhole := wholeLayerTopology_compactSpace hlc W 0
+  have hcompact : @CompactSpace _ twhole := wholeLayerTopology_compactSpace hlc W 0
   -- `tNorm` is Hausdorff: the quotient of the compact-Hausdorff invariants group of
   -- `B` by the closed submodule `normSubmodule B`, whose closedness transports across
   -- the `invariantsOfInvariantsEquiv` homeomorphism from the closed denominator
   -- `N_{G/W}(A)^W ∩ A^G` (`tateZeroDenom_isClosed`).
-  haveI hT2 : @T2Space _ tNorm := by
-    haveI hcompA : @CompactSpace _ tI := invariants_compactSpace hlc
-    haveI hT2B : @T2Space _ tB := invariants_t2Space hlcB
-    haveI hAGB : @IsTopologicalAddGroup _ tB _ := invariants_topologicalAddGroup hlcB
+  have hT2 : @T2Space _ tNorm := by
+    have hcompA : @CompactSpace _ tI := invariants_compactSpace hlc
+    have hT2B : @T2Space _ tB := invariants_t2Space hlcB
+    have hAGB : @IsTopologicalAddGroup _ tB _ := invariants_topologicalAddGroup hlcB
     have hincl : @Continuous _ _ tI tB
         ⇑(invariantsOfInvariantsEquiv A (W : Subgroup G)).symm :=
       continuous_invariantsInclToFixed_base A hlc W

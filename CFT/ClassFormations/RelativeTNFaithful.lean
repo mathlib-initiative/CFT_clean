@@ -53,10 +53,10 @@ open CategoryTheory Rep CFT.Foundations CFT.TateNakayama
 
 namespace CFT.ClassFormations
 
--- Finite refactor (p15-finite-refactor-1-1-1, FACT-1): uniform Fintype.ofFinite
-attribute [local instance] Fintype.ofFinite
 
-
+-- port-source's statement binds `[DecidableEq Γ]` explicitly (sigdiff forbids dropping it;
+-- TechDebt.md §12 `unusedDecidableInType`).
+set_option linter.unusedDecidableInType false in
 /-- **`N ≠ ⊥` faithful-action sub-case** of the relative finite Tate–Nakayama
 base case (route B', gap g1).  Same statement as
 `finite_relativeHomFixedLayer_faithful` with the extra hypothesis `hN : N ≠ ⊥`,
@@ -79,6 +79,9 @@ theorem finite_relativeHomFixedLayer_faithful_ne_bot
     Finite ((_root_.tateCohomologyFunctor i).obj
       (Rep.quotientToInvariants ((Rep.ihom A).obj D) (N : Subgroup Γ))) := by
   classical
+  -- `hfaithful` and `hN` are part of port-source's statement but not needed by this proof.
+  have _ := hfaithful
+  have _ := hN
   -- The proof is degree-agnostic: it descends via the (degree-free) relative
   -- dimension shifts `finite_relativeTNDimShift_of_finite_cokernel` to the
   -- (degree-free) f.g.-dual base `finite_relativeHomDualFixedLayer`, with all
@@ -86,11 +89,11 @@ theorem finite_relativeHomFixedLayer_faithful_ne_bot
   -- finite Nakayama–Tate `tn_nakayama_tate_finite` is finite in every degree.
   -- Discrete topology on the finite `Γ` (feeds the topological hypotheses of the
   -- `Hom(A,-)`-splitting SESs and the coh-trivial layer lemma `-3-1-5`).
-  letI : TopologicalSpace Γ := ⊥
-  haveI : DiscreteTopology Γ := ⟨rfl⟩
-  haveI : IsTopologicalGroup Γ := inferInstance
-  letI : Fintype ↥N := Fintype.ofFinite _
-  letI : DecidableEq ↥N := Classical.decEq _
+  let : TopologicalSpace Γ := ⊥
+  have : DiscreteTopology Γ := ⟨rfl⟩
+  have : IsTopologicalGroup Γ := inferInstance
+  let : Fintype ↥N := Fintype.ofFinite _
+  let : DecidableEq ↥N := Classical.decEq _
   -- Fundamental cocycle for the class module `D` over `Γ`.
   obtain ⟨c, hγ⟩ :=
     RelativeTateNakayama.exists_fundamentalCocycle_of_isClassModule D hD
@@ -126,8 +129,8 @@ theorem finite_relativeHomFixedLayer_faithful_ne_bot
   -- Tate–Nakayama over the finite subgroup `N`, with the restricted class module
   -- `D|_N` (`isClassModule_restrict`) — exactly the `hN` two-liner of
   -- `finite_relativeHomFixedLayer`.
-  haveI : Module.Finite ℤ (Rep.res N.subtype A) := (inferInstance : Module.Finite ℤ A)
-  haveI : Module.Free ℤ (Rep.res N.subtype A) := (inferInstance : Module.Free ℤ A)
+  have : Module.Finite ℤ (Rep.res N.subtype A) := (inferInstance : Module.Finite ℤ A)
+  have : Module.Free ℤ (Rep.res N.subtype A) := (inferInstance : Module.Free ℤ A)
   have hDN : CFT.TateNakayama.IsClassModule (Rep.res N.subtype D) :=
     CFT.TateNakayama.isClassModule_restrict D hD N
   obtain ⟨cN, hγN⟩ :=
@@ -149,41 +152,43 @@ theorem finite_relativeHomFixedLayer_faithful_ne_bot
       rw [hS1def, Functor.mapShortComplex_obj, ShortComplex.map_X₁]; rfl
     rw [hX1]
     -- `I_G = splitAugIdeal` is f.g. over `ℤ` (submodule of the f.g. free `ℤ[Γ]`).
-    letI hIG : Module ℤ ↑(CFT.TateNakayama.splitAugIdeal (G := Γ)) :=
+    let hIG : Module ℤ ↑(CFT.TateNakayama.splitAugIdeal (G := Γ)) :=
       (CFT.TateNakayama.splitAugIdeal (G := Γ)).hV2
-    haveI hsc :
+    have hsc :
         @SMulCommClass ℤ ℤ ↑(CFT.TateNakayama.splitAugIdeal (G := Γ))
           (CFT.TateNakayama.splitAugIdeal (G := Γ)).hV2.toDistribMulAction.toDistribSMul.toSMul
-          (CFT.TateNakayama.splitAugIdeal (G := Γ)).hV2.toDistribMulAction.toDistribSMul.toSMul := by
+          (CFT.TateNakayama.splitAugIdeal
+            (G := Γ)).hV2.toDistribMulAction.toDistribSMul.toSMul := by
       have he : (CFT.TateNakayama.splitAugIdeal (G := Γ)).hV2
           = AddCommGroup.toIntModule ↑(CFT.TateNakayama.splitAugIdeal (G := Γ)) :=
         Subsingleton.elim _ _
       rw [he]; infer_instance
-    letI hReg : Module ℤ ↑(Rep.leftRegular ℤ Γ) := (Rep.leftRegular ℤ Γ).hV2
+    let hReg : Module ℤ ↑(Rep.leftRegular ℤ Γ) := (Rep.leftRegular ℤ Γ).hV2
     have hinj0 : Function.Injective
         (Limits.kernel.ι (CFT.TateNakayama.splittingAug (G := Γ))).hom :=
       (Rep.mono_iff_injective _).1 inferInstance
-    haveI hfinReg : Module.Finite ℤ ↑(Rep.leftRegular ℤ Γ) :=
+    have hfinReg : Module.Finite ℤ ↑(Rep.leftRegular ℤ Γ) :=
       inferInstanceAs (Module.Finite ℤ ↑(Rep.leftRegular ℤ Γ))
-    haveI hnoeth : IsNoetherian ℤ ↑(Rep.leftRegular ℤ Γ) :=
+    have hnoeth : IsNoetherian ℤ ↑(Rep.leftRegular ℤ Γ) :=
       isNoetherian_of_isNoetherianRing_of_finite ℤ _
-    haveI hfinIG : Module.Finite ℤ ↑(CFT.TateNakayama.splitAugIdeal (G := Γ)) := by
+    have hfinIG : Module.Finite ℤ ↑(CFT.TateNakayama.splitAugIdeal (G := Γ)) := by
       have hfin :=
         Module.Finite.of_injective
           (Limits.kernel.ι (CFT.TateNakayama.splittingAug (G := Γ))).hom.toLinearMap hinj0
-      convert hfin using 2 <;> exact Subsingleton.elim _ _
+      convert hfin using 2
     -- Hence `Hom(A,I_G)` is f.g. over `ℤ` (`Module.Finite.linearMap`).
-    haveI hfinHom :
+    have hfinHom :
         Module.Finite ℤ ((Rep.ihom A).obj (CFT.TateNakayama.splitAugIdeal (G := Γ))) := by
-      have hf2 : @Module.Free ℤ ↑A _ A.hV1.toAddCommMonoid A.hV2 := inferInstance  -- over `A.hV2`, the default since Mathlib #44219
-      have hfin2 : @Module.Finite ℤ ↑A _ A.hV1.toAddCommMonoid A.hV2 := inferInstance  -- over `A.hV2`, the default since Mathlib #44219
+      -- over `A.hV2`, the default since Mathlib #44219
+      have hf2 : @Module.Free ℤ ↑A _ A.hV1.toAddCommMonoid A.hV2 := inferInstance
+      have hfin2 : @Module.Finite ℤ ↑A _ A.hV1.toAddCommMonoid A.hV2 := inferInstance
       have key := @Module.Finite.linearMap ℤ ℤ ↑A
         ↑(CFT.TateNakayama.splitAugIdeal (G := Γ)) _ _ A.hV1 A.hV2 hf2 hfin2
         (CFT.TateNakayama.splitAugIdeal (G := Γ)).hV1
         (CFT.TateNakayama.splitAugIdeal (G := Γ)).hV2
         (CFT.TateNakayama.splitAugIdeal (G := Γ)).hV2 hsc hfinIG
-      convert key using 2 <;> first | rfl | exact Subsingleton.helim rfl _ _
-    haveI hfinRes : Module.Finite ℤ
+      convert key using 2 <;> rfl
+    have hfinRes : Module.Finite ℤ
         (Rep.res N.subtype ((Rep.ihom A).obj (CFT.TateNakayama.splitAugIdeal (G := Γ)))) :=
       hfinHom
     exact Foundations.finite_tateCohomology
@@ -219,11 +224,15 @@ theorem finite_relativeHomFixedLayer_faithful_ne_bot
   -- Feed the base up through `shift1` (`(i-1)-1 = i-2`) then through `shift2`
   -- (`S2.X₃ = S1.X₁ = Hom(A,I_G)`), landing on the target `Θⁱ(Γ/N, Hom(A,D)^N)`.
   have hmid1 : Finite (tateCohomology
-      (Rep.quotientToInvariants ((Rep.ihom A).obj (CFT.TateNakayama.splitAugIdeal (G := Γ))) N) (i - 1)) := by
+      (Rep.quotientToInvariants ((Rep.ihom A).obj (CFT.TateNakayama.splitAugIdeal (G := Γ))) N)
+        (i - 1)) := by
     rw [shift1, show (i - 1) - 1 = i - 2 from by ring]
     exact hbase
   exact shift2.mpr hmid1
 
+-- port-source's statement binds `[DecidableEq Γ]` explicitly (sigdiff forbids dropping it;
+-- TechDebt.md §12 `unusedDecidableInType`).
+set_option linter.unusedDecidableInType false in
 /-- **Faithful-action base case of relative finite Tate–Nakayama finiteness**
 (route B', gap g1).  For a finite group `Γ`, a normal subgroup `N ⊴ Γ` acting
 **faithfully** on the finitely generated `ℤ`-free `Γ`-module `A`
@@ -256,13 +265,14 @@ theorem finite_relativeHomFixedLayer_faithful
     -- `exists_fundamentalCocycle_of_isClassModule`).  This is a genuine,
     -- machine-checked discharge of the `N = ⊥` case of the base case.
     subst hN
+    let : Fintype Γ := Fintype.ofFinite Γ
     -- Fundamental cocycle for the class module `D` over `Γ`.
     obtain ⟨cΓ, hγΓ⟩ :=
       RelativeTateNakayama.exists_fundamentalCocycle_of_isClassModule D hD
     -- `Θⁱ(Γ, Hom(A,D))` is finite (first conjunct of finite TN on `Γ`).
     have hΓ : Finite (tateCohomology ((Rep.ihom A).obj D) i) :=
       (CFT.TateNakayama.tn_nakayama_tate_finite D cΓ hD hγΓ A i).1
-    haveI : Finite ((_root_.tateCohomologyFunctor i).obj ((Rep.ihom A).obj D)) := hΓ
+    have : Finite ((_root_.tateCohomologyFunctor i).obj ((Rep.ihom A).obj D)) := hΓ
     -- Transport finiteness across the ⊥-layer source identification
     -- `Θⁱ(Γ/⊥, Hom(A,D)^⊥) ≅ Θⁱ(Γ, Hom(A,D))`.
     exact Finite.of_equiv _

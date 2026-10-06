@@ -9,8 +9,6 @@ import CFT.ClassFormations.LevelCompactMap
 import CFT.ClassFormations.RelativeTNDimShift
 import CFT.ProfiniteCohomology.ContinuousInvariantsShortExact
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # UD-free finite-layer fixed-point SES and seam-class = layer-connecting bridge
 
@@ -159,6 +157,7 @@ theorem exists_epi_invariantsLayer [TopologicalSpace k] [DiscreteTopology k]
   exact ⟨W, hW, epi_invariantsMidMap_of_contH1_isZero hSE (W : Subgroup G)
     W.toOpenSubgroup.isClosed hLC₂.isDiscrete h1⟩
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Deliverable 1: UD-free finite-layer fixed-point short-exactness.** For a
 level-compact short exact sequence `Sc` with continuous fixed maps and
 `UNSurjHyp`, and any open normal lower bound `W₀`, there is an open normal
@@ -194,6 +193,7 @@ section SeamLC
 
 variable {A' A A'' : Rep k G}
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Deliverable 2: UD-free seam class = ordinary connecting map.** The UD-free
 analog of `seamLayerClass_eq_layerConnecting` (`TateDeltaZeroConcrete.lean`): with
 the fixed-point layer short-exactness `hSWe` taken **abstractly** as a hypothesis

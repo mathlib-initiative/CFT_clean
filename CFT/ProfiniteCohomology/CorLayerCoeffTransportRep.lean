@@ -172,12 +172,18 @@ noncomputable def transportTailTailShared (n : ℕ) :
           (quotientToCoinvariants (Rep.res K.subtype A) (U.subgroupOf K))).hom n
     ≫ corLayerCoeffHomologyTransport A U K n
 
--- BUMP: Lean v4.35 `backward.isDefEq.respectTransparency.types` (BUMP.md A.1, translation 5).
--- The goal mixes `groupHomology.map (id) _ n` with `(groupHomology.functor k _ n).map _`
--- and `Rep.hom_comp` splits across the def-baked `transportTailCoeffShared` seam; both
--- were unified at `default` pre-bump. Mathlib's own `groupHomology.functor`/`map_id_comp`
--- carry the same knob. Original proofs unchanged.
-set_option backward.isDefEq.respectTransparency.types false in
+omit [DecidableEq G] [Finite ↥U] [DecidableEq (G ⧸ U)] [Finite ↥K] in
+/-- `transportTailPrefix` with its two `groupHomology.functor` images in `map (id)` form, stated
+at the prefix's own object spellings so that consumers need not match `groupHomology.functor_map`
+across the `(quotientToCoinvariantsFunctor U).obj` / `quotientToCoinvariants` junction. -/
+private theorem transportTailPrefix_eq_map (n : ℕ) :
+    transportTailPrefix A U K n
+      = groupHomology.map (MonoidHom.id (G ⧸ U))
+          ((Rep.quotientToCoinvariantsFunctor (k := k) U).map (indUnitCoeff A K)) n
+        ≫ groupHomology.map (MonoidHom.id (G ⧸ U))
+          (quotientToCoinvariantsIndCorLayerIso A U K).hom n :=
+  rfl
+
 omit [DecidableEq G] [Finite ↥U] in
 /-- **RHS factored form of the transport-tail normal form.**
 
@@ -209,12 +215,21 @@ theorem transportTailNormalForm_eq_map_coeffR (n : ℕ) [NeZero n] :
   have : Fintype ↥(U.subgroupOf K) := Fintype.ofFinite _
   have : Fintype ↥(corLayerSubgroup K U) := Fintype.ofFinite _
   have : DecidableRel ⇑(QuotientGroup.rightRel K) := Classical.decRel _
-  -- Unfold both sides and the shared Shapiro prefix; bridge the two endofunctor-form
-  -- `(functor).map` factors of `transportTailPrefix` to `map (id)` form.
-  simp only [transportTailNormalForm, transportTailPrefix, transportTailCoeffR,
-    transportTailTailShared, groupHomology.functor_map]
-  -- Fold the three leading `map (id)` coefficient factors into `map (id) Φ_R`.
-  rw [groupHomology.map_id_comp, groupHomology.map_id_comp]
+  -- Unfold both sides; `transportTailPrefix_eq_map` puts the prefix's two endofunctor-form
+  -- `(functor).map` factors in `map (id)` form at the prefix's own object spellings.
+  rw [transportTailNormalForm, transportTailPrefix_eq_map]
+  simp only [transportTailCoeffR, transportTailTailShared]
+  -- Unfold the RHS `map (id) Φ_R` into its three `map (id)` coefficient factors.  Both
+  -- `map_id_comp`s are instantiated (`φ`, and the source object at its
+  -- `(quotientToCoinvariantsFunctor U).obj` spelling) rather than matched: matching would need
+  -- the mvar type checks across Mathlib's `quotientToCoinvariantsFunctor.obj` junction, which
+  -- port-source bought with a `respectTransparency.types` marker.
+  rw [groupHomology.map_id_comp (φ := (Rep.quotientToCoinvariantsFunctor (k := k) U).map
+      (indUnitCoeff A K))]
+  rw [groupHomology.map_id_comp
+    (A := (Rep.quotientToCoinvariantsFunctor (k := k) U).obj
+      (Rep.ind K.subtype (Rep.res K.subtype A)))
+    (φ := (quotientToCoinvariantsIndCorLayerIso A U K).hom)]
   -- Both sides are now the same five-factor chain; reassociate the folded triple and
   -- close (the leading `map (id)` factors match up to the associativity bracketing that
   -- `map_id_comp` introduced, so one `congr 1` discharges the residual defeq).

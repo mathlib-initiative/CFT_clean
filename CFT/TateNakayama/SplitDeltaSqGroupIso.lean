@@ -87,52 +87,12 @@ theorem splitDeltaSq_top_naturality (n : ℤ) :
       = splitDeltaSq C₂ c₂ ⊤ n
           ≫ (tateCohomologyIsoOfCompatiblePair (splittingTopEquiv e)
               (resTopRelabel e φ.symm) (n + 2)).hom := by
-  -- The two per-SES δ-naturality squares chain over the shared middle object
-  -- `I_G`; the `eqToHom` glue transports `(n+1)+1 = n+2` through the target iso.
-  -- Because the two `TateCohomology.δ`s of `splitDeltaSq` compose only up to a defeq of the
-  -- middle object presentations, the assembly is done in term mode (checked at
-  -- default transparency) rather than by `rw`/`slice` (which recheck at the
-  -- restrictive `instances` transparency and reject the defeq).
+  -- δ² = δ₂ ∘ δ₁, glued from the two per-SES naturality squares and the `eqToHom` square.
   simp only [splitDeltaSq]
-  set T := (tateCohomologyIsoOfCompatiblePair (splittingTopEquiv e)
-    (resTopRelabel e (resTrivialRelabel e)) n).hom with hT
-  set Cout := (tateCohomologyIsoOfCompatiblePair (splittingTopEquiv e)
-    (resTopRelabel e φ.symm) (n + 2)).hom with hCout
-  set d1g1 := TateCohomology.δ ((Rep.shortExact_res (⊤ : Subgroup G₁).subtype).2
-    (splittingSes1_shortExact (G := G₁))) n with hd1g1
-  set d1g2 := TateCohomology.δ ((Rep.shortExact_res (⊤ : Subgroup G₂).subtype).2
-    (splittingSes1_shortExact (G := G₂))) n with hd1g2
-  set d2g1 := TateCohomology.δ ((Rep.shortExact_res (⊤ : Subgroup G₁).subtype).2
-    (splittingSes2_shortExact C₁ (splittingCocycleRelabel e C₂ c₂ C₁ φ))) (n + 1) with hd2g1
-  set d2g2 := TateCohomology.δ ((Rep.shortExact_res (⊤ : Subgroup G₂).subtype).2
-    (splittingSes2_shortExact C₂ c₂)) (n + 1) with hd2g2
-  set A := (tateCohomologyIsoOfCompatiblePair (splittingTopEquiv e)
-    (resTopRelabel e (splitAugIdealGroupIso e)) (n + 1)).hom with hA
-  set C' := (tateCohomologyIsoOfCompatiblePair (splittingTopEquiv e)
-    (resTopRelabel e φ.symm) ((n + 1) + 1)).hom with hC'
-  set e1 := eqToHom (show tateCohomology
-      (Rep.res (⊤ : Subgroup G₁).subtype C₁) ((n + 1) + 1)
-      = tateCohomology (Rep.res (⊤ : Subgroup G₁).subtype C₁) (n + 2)
-      by congr 1; ring) with he1
-  set e2 := eqToHom (show tateCohomology
-      (Rep.res (⊤ : Subgroup G₂).subtype C₂) ((n + 1) + 1)
-      = tateCohomology (Rep.res (⊤ : Subgroup G₂).subtype C₂) (n + 2)
-      by congr 1; ring) with he2
-  have h1 : T ≫ d1g1 = d1g2 ≫ A := splittingSes1_top_δ_naturality e n
-  have h2 : A ≫ d2g1 = d2g2 ≫ C' := splittingSes2_top_δ_naturality e C₂ c₂ C₁ φ (n + 1)
-  have h3 : C' ≫ e1 = e2 ≫ Cout :=
+  rw [reassoc_of% (splittingSes1_top_δ_naturality e n),
+    reassoc_of% (splittingSes2_top_δ_naturality e C₂ c₂ C₁ φ (n + 1)),
     tateCohomologyIsoOfCompatiblePair_eqToHom_naturality e (resTopRelabel e φ.symm)
-      (show (n + 1) + 1 = n + 2 by ring)
-  exact
-    (Category.assoc T d1g1 (d2g1 ≫ e1)).symm.trans <|
-    (congrArg (· ≫ d2g1 ≫ e1) h1).trans <|
-    (Category.assoc d1g2 A (d2g1 ≫ e1)).trans <|
-    (congrArg (d1g2 ≫ ·)
-      ((Category.assoc A d2g1 e1).symm.trans <|
-        (congrArg (· ≫ e1) h2).trans <|
-        (Category.assoc d2g2 C' e1).trans <|
-        congrArg (d2g2 ≫ ·) h3)).trans <|
-    (congrArg (d1g2 ≫ ·) (Category.assoc d2g2 e2 Cout).symm).trans
-    (Category.assoc d1g2 (d2g2 ≫ e2) Cout).symm
+      (show (n + 1) + 1 = n + 2 by ring)]
+  simp only [Category.assoc]
 
 end CFT.TateNakayama

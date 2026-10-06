@@ -16,6 +16,11 @@
    "fix": "rfl-API lemma `corNorm_apply_coe : ↑(corNorm X H y) = corNormRaw X H ↑y` (declared in CFT/Cup/Functorial.lean under `CFT.Foundations`, next to its only consumer, to avoid rebuilding the Foundations closure) together with the junction lemma `CFT.Cup.cup00_res_apply_coe`, which states `cup00_apply_coe` with the coercion spelled `@Subtype.val _ (· ∈ (Rep.res H.subtype (A ⊗ B)).ρ.invariants)` — exactly the spelling `corNorm (A ⊗ B) H` produces; `corNorm_cup00` now closes by `rw [corNorm_apply_coe (A ⊗ B) H (cup00 …), cup00_res_apply_coe, resInv_apply_coe, cup00_apply_coe, corNorm_apply_coe]` instead of its `change`",
    "outcome": "the closing `change` and the `.types` marker of `corNorm_cup00` are gone; the theorem's load-bearing set has no `CFT` constant left (Mathlib's `Rep.res`/tensor identification only, annotated `CFT.Cup.Functorial::upstream::corNorm_cup00`)",
    "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams-after.json CFT.Cup.Functorial: corNorm_cup00 needs_ours = []"
+  },
+  {
+   "fix": "moved the rfl-API lemma `corNorm_apply_coe` (same statement, `_root_.CFT.Foundations.` prefix dropped since the namespace is `CFT.Foundations`) from CFT/Cup/Functorial.lean to CFT/Foundations/Corestriction.lean right after `corNorm`, and replaced the `change corNormRaw …` step of CFT.Foundations.cor_comp_sh_eq_zero by `rw [hR, corNorm_apply_coe, …]` (local rfl `hR` for the `invariantsFunctor` side); the theorem's flag replaced by `attribute [local implicit_reducible] groupCohomology.functor in`",
+   "outcome": "cor_comp_sh_eq_zero flag-free, no `CFT` constant left in its load-bearing set (Mathlib-only residue annotated `CFT.Foundations.Shapiro::upstream::cor_comp_sh_eq_zero`); corNorm_cup00 unchanged",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.Shapiro: cor_comp_sh_eq_zero needs_ours = [] (task port-debt-foundations-shapiro-1-1)"
   }
  ],
  "reason": "Structure-literal linear map (not a wrapper, so not tagged); consumers go through the rfl `_apply_coe` lemma. The earlier `difficult` record failed only for want of the `Rep.res`-of-tensor junction (`cup00_res_apply_coe`) that re-spells the coercion the consumer statement produces.",

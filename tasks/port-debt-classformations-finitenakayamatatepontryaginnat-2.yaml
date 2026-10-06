@@ -1,0 +1,61 @@
+schema_version: '1'
+id: port-debt-classformations-finitenakayamatatepontryaginnat-2
+title: 'Debt reduction: FiniteNakayamaTatePontryaginNat — retype the codEquiv step of nakayamaTateDualIso at CharacterModule
+  to free the respectTransparency flag'
+status: open
+priority: default
+depends_on: []
+summary: 'The one remaining core flag of CFT/ClassFormations/FiniteNakayamaTatePontryaginNat.lean (`set_option backward.isDefEq.respectTransparency.types
+  false in` on `nakayamaTateDualIso_toAddEquiv_apply`) is forced by a mismatch between two of OUR spellings: `CFT.FiniteReciprocity.qArrowCharEquiv`
+  (NakayamaMap.lean) has codomain `X →+ AddCircle (1 : ℚ)`, while the `codEquiv` let-binding in `CFT.ClassFormations.nakayamaTateDualIso`
+  (FiniteNakayamaTatePontryagin.lean) uses it at `CharacterModule X`. Experiment: give the codEquiv step a codomain-correct
+  ingredient without changing any port-source statement, then retry removing the flag and the remaining erw.'
+description: |
+  # Retype the `codEquiv` step of `nakayamaTateDualIso`
+
+  Module consuming the fix: `CFT/ClassFormations/FiniteNakayamaTatePontryaginNat.lean`, lemma
+  `nakayamaTateDualIso_toAddEquiv_apply` (declared `respectTransparency.types false`, annotation
+  `CFT.ClassFormations.FiniteNakayamaTatePontryaginNat::backward.isDefEq.respectTransparency.types=false::nakayamaTateDualIso_toAddEquiv_apply`,
+  cause `construction`, needs `CFT.ClassFormations.nakayamaTateDualIso`).
+  Definition to change: `CFT.ClassFormations.nakayamaTateDualIso` in
+  `CFT/ClassFormations/FiniteNakayamaTatePontryagin.lean` (the `let codEquiv : … ≃ₗ[ℤ] CharacterModule (tateCohomology A' (2 - i)) :=
+  ModuleCat.homLinearEquiv.trans ((torsionArrowEquiv _ hX).trans (qArrowCharEquiv _))` binding).
+
+  ## Why the flag is needed (measured in task port-debt-classformations-finitenakayamatatepontryaginnat-1)
+  Removing the flag in a scratch copy and building gives, at `rw [ModuleCat.ihom_map_apply]`:
+  "target expression is not type-correct under the implicit transparency level … Application type mismatch:
+  qArrowCharEquiv ↑(tateCohomology A (2 - i)) has type … (↑(tateCohomology A (2 - i)) →+ AddCircle 1) … but is
+  expected to have type … CharacterModule ↑(tateCohomology A (2 - i))". Mathlib's `CharacterModule` is a plain
+  `def`, so `X →+ AddCircle 1` and `CharacterModule X` differ at `.implicit`. Both spellings are ours; this is
+  not upstream debt. A second, independent obstacle: the `ihom`-object carrier
+  `ModuleCat.of ℤ ↑(tateCohomology A (2 - i))` carries the `homologyData.left` `AddCommGroup` instance, which is why
+  `erw [ModuleCat.hom_comp]` and `erw [AddEquiv.coe_toLinearEquiv]` stay `erw` (motive not type-correct as `rw`).
+
+  ## Constraints
+  - `qArrowCharEquiv`'s statement is port-source's: do NOT change its codomain (prime directive; sigdiff would fail).
+  - `nakayamaTateDualIso`'s type is port-source's too; only its body may change.
+  - No hiding (TechDebt §F40 / §C18): the flag may not move onto a new helper; a new def whose body only typechecks
+    by unfolding `CharacterModule` is fine as a definition, but every theorem stated about it must pass seamcheck.
+
+  ## Approach
+  1. Add (in `CFT/FiniteReciprocity/NakayamaMap.lean`, next to `qArrowCharEquiv`) a new definition
+     `qArrowCharacterModuleEquiv X : (X →ₗ[ℤ] ℚ ⧸ span ℤ {1}) ≃ₗ[ℤ] CharacterModule X`, built directly (same
+     fields as `qArrowCharEquiv`, so its type is literally `CharacterModule X`), plus an `_apply` `rfl` lemma
+     stated at `CharacterModule X`. Check the `_apply` lemma with `with_implicit rfl`.
+  2. Use it in the `codEquiv` binding of `nakayamaTateDualIso` instead of `qArrowCharEquiv`; rebuild every consumer of
+     `nakayamaTateDualIso` (grep `nakayamaTateDualIso` under `CFT/`) — they go through the API lemmas
+     `nakayamaTateDualIso_toAddEquiv_apply` / `nakayamaTateDualIso_zrep_zero_eq_tnZeroDual`.
+  3. Restate `codEquiv_apply` (private, FiniteNakayamaTatePontryaginNat.lean ~l.274) with the new equiv, delete the
+     flag in a scratch copy and read the next `.implicit` error. If only the `homologyData.left` carrier remains, record
+     that in the annotation (cause stays `construction`) and stop.
+  4. Check whether `tnZeroDual` / `CleanFiniteTateDuality` use the same `codEquiv` pattern and would benefit.
+  Budget: ≤ 25 tool calls on `nakayamaTateDualIso`; append the outcome to
+  `dashboard/definitions/CFT.ClassFormations.nakayamaTateDualIso.json` `tried`.
+
+  ## Exit criteria
+  GATE PASS; flag removed (or the annotation note updated with the new first `.implicit` error); erw count of the
+  module not higher than 5; no statement change (`scripts/port_gate_check.py sigdiff port/cft` rule 5 OK); notes with
+  a `Lessons:` block.
+notes: |
+  Filed 2026-10 by task port-debt-classformations-finitenakayamatatepontryaginnat-1 (reviewer round 1 asked for a
+  follow-up or a concrete reason; the experiment is cheap and plausibly removes the flag's first cause).

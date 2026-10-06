@@ -2,8 +2,22 @@
  "_ruling": "Edison's ruling, 2026-09-30 08:30 local (option (b) of tasks/sources/CONTCOHOM_TOPREP.md): Mathlib #41144 is merged, so follow Mathlib's continuous cohomology — the TopRep k G coefficient structure and object-level continuousCohomology — exactly as CFT_clean main already did for TopologicalModels, Inflation and FiniteLayerCocone. Declaration names, hypotheses and mathematical content are preserved; statements are reshaped only along the correspondence table (memo §2), nothing weakened beyond what the table forces. Material that duplicates what Mathlib now provides is DELETED, not re-added; every dropped declaration is recorded under its module's `dropped` (name -> reason) or `dropped_prefixes`. Writing deliverables under new module names to dodge rule 5 is forbidden.",
  "_mechanism": "scripts/port_gate_check.py sigdiff: a module listed under `modules` does not fail on changed statements; each is printed as RESHAPED for the reviewer, who checks it against the table. Every declaration name of the port-source module must still be declared (modulo the retirement map) unless recorded under `dropped` / `dropped_prefixes` — an unrecorded disappearance fails. A `retired` module must not be ported at all (its names go through tasks/sources/retirement_map.json). A new CFT/ module with no port-source counterpart fails unless it is under CFT/ForMathlib/ or recorded under `new_modules` (path -> reason). Merged with the jsonunion driver (.gitattributes), so concurrent additions from several worktrees combine.",
  "modules": {
+  "CFT/ClassFormations/CofinalH1ZeroDualHomFormation.lean": {
+   "reason": "stated against the retired functor-level `continuousCohomology k G n` on `Action (TopModuleCat k) G` (Mathlib #41144 upstreamed it as object-level `continuousCohomology n X` on `TopRep`); `(continuousCohomology k W 1).obj (discreteModel M)` becomes `continuousCohomology 1 (discreteModel M)`, and the functor composite in the proofs uses `ContinuousCohomology.functor`",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
   "CFT/ClassFormations/CofinalH1ZeroResFormation.lean": {
    "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ClassFormations/DualLayerShortExactLC.lean": {
+   "reason": "stated against the retired functor-level `continuousCohomology k G n` on `Action (TopModuleCat k) G` (Mathlib #41144 upstreamed it as object-level `continuousCohomology n X` on `TopRep`); `(continuousCohomology k W 1).obj (discreteModel M)` becomes `continuousCohomology 1 (discreteModel M)`, and the functor composite in the proofs uses `ContinuousCohomology.functor`",
    "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
    "ruling": "2026-09-30 Edison, option (b)",
    "dropped": {},

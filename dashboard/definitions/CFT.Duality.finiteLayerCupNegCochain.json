@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.finiteLayerCupNegCochain",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] in CFT/Duality/FiniteLayerCupNegMap.lean",
+   "outcome": "body is one application `Phi … (tateNegCupCochain … (negSuccTateValue …) (Psi …))`; full build green; together with finiteLayerCupNegMap removes the hidden ours seam of finiteLayerCupNegMap_continuous (now Mathlib-only needs)",
+   "evidence": ".lake/seams.json (before) vs .lake/seams2.json (after): seamcheck on CFT.Duality.FiniteLayerCupNegContinuity/FiniteLayerCupTNAgreement/HomRepLayerPPartIso; full `lake build` green after the tag"
+  }
+ ],
+ "reason": "Transparent wrapper: a single application of existing Cup operations (Phi/tateNegCupCochain/Psi).",
+ "task": "port-duality-l48-4",
+ "date": "2026-10-06"
+}

@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ClassFormations.nakayamaTateDualIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "its character-value API is `nakayamaTateDualIso_toAddEquiv_apply` (FiniteNakayamaTatePontryaginNat) plus `nakayamaTateDualIso_zrep_zero_eq_tnZeroDual`; consumers (`nakayamaTatePontryaginEquiv_apply`, `…_zrep_zero_eq_reciprocityIso`) now rewrite with them",
+   "outcome": "consumers seam-free; the API lemma's own proof is the intended unfolding point (`unfold nakayamaTateDualIso` + three `erw`), kept declared (`respectTransparency.types false`, load-bearing: removing it fails `rw [ModuleCat.ihom_map_apply]`)",
+   "evidence": "seamcheck FiniteNakayamaTatePontryaginNat: nakayamaTateDualIso_toAddEquiv_apply declared, captured=false (minimisation did not converge, 208-constant superset); every other row naming nakayamaTateDualIso is gone"
+  },
+  {
+   "fix": "debt pass (task port-debt-classformations-finitenakayamatatepontryaginnat-1): demote the API lemma's nine `erw` to `rw`; carrier twin of `codEquiv_apply` stated at `X : ModuleCat ℤ` / `P : (ihom X).obj T`; removing the `respectTransparency.types false` flag",
+   "outcome": "four of nine `erw` removed (`LinearMap.comp_apply`, `ModuleCat.hom_ofHom`, `AddEquiv.trans_apply`, `zmodQZTorsionEquiv_coe` now plain `rw`); five kept (`codEquiv_apply`, `ModuleCat.hom_comp` x2, `AddEquiv.coe_toLinearEquiv`, closing `LinearMap.comp_apply`: the closing pair's default-transparency match unfolds our `nakayamaAdjoint`, `with_reducible rfl` and strict `with_implicit rfl` fail) and the flag kept: the unfolded body is not type-correct at `.implicit` (our `qArrowCharEquiv X : _ ≃ₗ (X →+ AddCircle 1)` used by our `codEquiv` let-binding at `_ ≃ₗ CharacterModule X` -- two of our own spellings, Mathlib's plain-def `CharacterModule` only makes them differ at `.implicit`; the fix is a statement change of `qArrowCharEquiv` (out of scope) or a re-typing of `codEquiv`, filed as port-debt-classformations-finitenakayamatatepontryaginnat-2 -- plus the `homologyData.left` instance on the `ihom`-object carrier), so the twin's `rw` still fails",
+   "evidence": "without the flag: `rw [ModuleCat.ihom_map_apply]` -> 'target expression is not type-correct under the implicit transparency level ... Application type mismatch: qArrowCharEquiv ↑(tateCohomology A (2 - i)) has type ... (↑(tateCohomology A (2 - i)) →+ AddCircle 1) ... but is expected to have type ... CharacterModule ↑(tateCohomology A (2 - i))'; twin `rw [codEquiv_apply']` fails with the same mismatch; seamcheck row unchanged (declared, captured=false, hidden ours 0)"
+  }
+ ],
+ "reason": "tactic-built `ModuleCat` iso (`asIso nakayamaAdjoint ≪≫ eqToIso ≪≫ ihom.mapIso ≪≫ codEquiv.toModuleIso` with `let`-bound linear equivs and a `congr` obligation), not a transparent wrapper; the element-level lemma is the interface",
+ "task": "port-classformations-l48-2",
+ "date": "2026-10-06"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.resFixedTrivIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl-API lemma `resFixedTrivIso_hom_hom_apply` (forward map is the identity on vectors, codomain-restricted) next to the existing `_inv_hom_apply`; `map_id_eq_map_resFixedTriv_comp_inf` closes its coefficient goal by `ext a; simp only [...]; exact (resFixedTrivIso_hom_hom_apply …).symm` instead of `by rfl`",
+   "outcome": "seam removed (needs_ours [resFixedTrivIso] -> [])",
+   "evidence": "seamcheck CFT.ClassFormations.FiniteNakayamaTatePontryaginNat (.lake/seams.json): before, hidden FAIL map_id_eq_map_resFixedTriv_comp_inf needs CFT.ClassFormations.resFixedTrivIso; after, only Mathlib constants (LinearMap.ofClass, IntertwiningMap.comp/id, Submodule.subtype)"
+  }
+ ],
+ "reason": "tactic-built `Rep.mkIso` of a `Representation.Equiv` structure literal with proof obligations, not a transparent wrapper; its vector-level apply lemmas are the interface",
+ "task": "port-classformations-l48-2",
+ "date": "2026-10-06"
+}

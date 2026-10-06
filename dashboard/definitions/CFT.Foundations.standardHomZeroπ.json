@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.standardHomZeroπ",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] standardHomZeroπ` at the definition site (CFT/Foundations/CompleteResolutionTateBridgeZero.lean), applied post hoc so the declaration header stays byte-identical to `port-source`",
+   "outcome": "accepted; the seams that needed it are gone",
+   "evidence": "lake build CFT.Foundations.CompleteResolutionTateBridgeZero and the full lake build green; python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.CompleteResolutionTateBridgeZero: the baseline hidden seam `standardHomZeroπ_comp_standardHomZeroIso_hom` (needs [standardHomZeroπ]) is gone, and `standardHomZeroπ` left the `needs` of `standardHomZeroπ_surjective` and `tateZeroπ_comp_homologyMap_tateComplexStandardHomIso`"
+  }
+ ],
+ "reason": "Transparent wrapper: `ModuleCat.ofHom (Submodule.mkQ (normSubmodule B)) ≫ (standardHomZeroIso B).inv` — a composite of two known morphisms; exact mirror of the tagged `CFT.ProfiniteCohomology.tateZeroπ`.",
+ "task": "port-debt-foundations-completeresolutiontatebridgezero-1",
+ "date": "2026-10-06"
+}

@@ -22,6 +22,14 @@
   ],
   "note": "Same mechanism as `iInf_tateProfiniteTransition_range_le_inclusion` in this module: `TateCohomology.isoGroupHomology` components are typed at `(groupHomology.functor k _ n).obj X`; `simpa [ModuleCat.hom_comp]` on the naturality square needs that object to be `groupHomology X n` at instance transparency. Without the flag: `Type mismatch: After simplification` at the three `simpa ... using h2` steps (task port-classformations-l12-1)."
  },
+ "CFT.ClassFormations.HomLayerCoeffReductionInfNat::backward.isDefEq.respectTransparency=false::homLayerCoeffReductionOrdinarySquare": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.homLayerCoeffReductionIso",
+   "CFT.ClassFormations.homFixedRepIsoOfSubgroup"
+  ],
+  "note": "Closing `rfl` of the coefficient side of `groupCohomology.map_congr` compares the underlying linear maps of composites through the structure-built `Rep.mkIso` isos `homLayerCoeffReductionIso` / `homFixedRepIsoOfSubgroup`; an elementwise proof via their `_apply_coe` lemmas is blocked by the `AddCommGroup.toIntModule` vs `.hV2` diamond (verdict files dashboard/definitions/CFT.ClassFormations.homLayerCoeffReductionIso.json and …homFixedRepIsoOfSubgroup.json, difficult). The wrappers `homReducedCoeffStep`/`homFixedRepIso` were tagged by port-classformations-l49-3 and left the load-bearing set."
+ },
  "CFT.ClassFormations.IhomDimShiftDeflationDelta::backward.isDefEq.respectTransparency=false::genuineDeflationTransport_tateδ_naturality": {
   "cause": "upstream",
   "needs": [
@@ -228,6 +236,15 @@
   "note": "RELOCATED, not reduced (task port-debt-foundations-changecompat-1): the scoped `respectTransparency false` flag fell; the proof is now the term `(map_comp _ _ _ _ n).symm.trans ((map_congr (by ext x; rfl) (by ext x; rfl) n).trans (map_comp _ _ _ _ n))`, no `rw`/`change`/`erw`. seamcheck still fails the `.implicit` re-check with a Mathlib-only load-bearing set: the STATEMENT applies `groupCohomology.map (MonoidHom.id (G ⧸ H))` to `(Rep.quotientToInvariantsFunctor k H).map φ : (quotientToInvariantsFunctor k H).obj A ⟶ _`, where a map out of `Rep.res (MonoidHom.id _) (A.quotientToInvariants H)` is expected; the two objects agree only after Mathlib's plain `Rep.quotientToInvariantsFunctor` (and the `Rep.res (MonoidHom.id _)` coercions) unfold. Without the flag the old `rw [← groupCohomology.map_comp]` fails (`target expression is not type-correct under the implicit transparency level`). Upstream: `@[simps]`/reducible `quotientToInvariantsFunctor` obj; nothing in CFT can (statement fixed by port-source).",
   "task": "port-debt-foundations-changecompat-1",
   "date": "2026-10-05"
+ },
+ "CFT.Foundations.CompleteResolutionTateBridgeZero::upstream::tateZeroπ_comp_homologyMap_tateComplexStandardHomIso": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-foundations-completeresolutiontatebridgezero-1): the scoped `respectTransparency false` flag and all five `erw` fell; the proof now uses the packaged helper `HomologicalComplex.homologyMapIso_inv_homologyIsoSc'_inv_homologyMap (-1) 0 1` (as `tateCohomologyZeroIso_inv_comp_homologyMap` does), with no `change`/`show`/`erw`. seamcheck still fails the `.implicit` re-check on the Mathlib-only constant `moduleCatLeftHomologyData`: the four-factor presentation `homologyIsoSc' ≪≫ homologyMapIso _ ≪≫ moduleCatHomologyIso ≪≫ (Submodule.Quotient.equiv …).symm.toModuleIso` (the body of the tagged `tateCohomologyZeroIso`/`standardHomZeroIso`) composes `S.moduleCatHomologyIso : S.homology ≅ S.moduleCatLeftHomologyData.H` with an iso out of `ModuleCat.of k (ker g ⧸ range moduleCatToCycles)`, which agree only by unfolding Mathlib's plain `def moduleCatLeftHomologyData` (same seam as `tateCohomologyZeroIso` in `CFT.ProfiniteCohomology.TateCohomologyZero`, which carries the flag). The goal itself is typed at Mathlib's plain `tateCohomologyFunctor` (no `obj` simps lemma), so `rw`/`simp` cannot act on its left side in place; the proof states the left side at `(tateComplex B).homology 0` and closes with `exact`. Upstream: make `moduleCatLeftHomologyData` reducible (or state `moduleCatHomologyIso` at the literal quotient), give `tateCohomologyFunctor` `@[simps]`; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-completeresolutiontatebridgezero-1",
+  "date": "2026-10-06"
  },
  "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::cokernelMapIso_tateSC0_naturality": {
   "cause": "upstream",
@@ -2470,28 +2487,6 @@
    "depends_on": [],
    "note": "derived-from-file-level"
   },
-  "CFT.Foundations.CompleteResolutionTateBridgeZero::backward.isDefEq.respectTransparency=false::standardHomZeroIso": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `standardHomZeroIso` needs it. standardHomScZeroIso and tateZeroπ_comp_homologyMap_tateComplexStandardHomIso identify the degree -1/0/1 slice of completeStandardHomComplex (a reshape over (down Z).symm = up Z) with the Tate-side normShortComplexZero through tateComplexStandardHomIso; the hnat/hkey steps close with erw [reassoc_of% hnat] across instance-path defeq that strict transparency rejects after the bump. No MonoidAlgebra involvement — pure shape/instance-path drift, blanket-swept flag.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test plain removal (blast 33 — high value). If the two erw sites in tateZeroπ_comp_homologyMap_tateComplexStandardHomIso fail, replace them with term-mode reassociation (Category.assoc/congrArg composition) exactly as the sibling NegOne file already does, then delete the flag.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.CompleteResolutionTateBridge"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.CompleteResolutionTateBridgeZero::backward.isDefEq.respectTransparency=false::tateZeroπ_comp_homologyMap_tateComplexStandardHomIso": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateZeroπ_comp_homologyMap_tateComplexStandardHomIso` needs it. standardHomScZeroIso and tateZeroπ_comp_homologyMap_tateComplexStandardHomIso identify the degree -1/0/1 slice of completeStandardHomComplex (a reshape over (down Z).symm = up Z) with the Tate-side normShortComplexZero through tateComplexStandardHomIso; the hnat/hkey steps close with erw [reassoc_of% hnat] across instance-path defeq that strict transparency rejects after the bump. No MonoidAlgebra involvement — pure shape/instance-path drift, blanket-swept flag.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test plain removal (blast 33 — high value). If the two erw sites in tateZeroπ_comp_homologyMap_tateComplexStandardHomIso fail, replace them with term-mode reassociation (Category.assoc/congrArg composition) exactly as the sibling NegOne file already does, then delete the flag.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.CompleteResolutionTateBridge"
-   ],
-   "note": "derived-from-file-level"
-  },
   "CFT.Foundations.CompleteStandardBarComparison::backward.isDefEq.respectTransparency=false::completeStandardBarIso_hom_f_zero_comp_augmentation": {
    "cause": "transparency-drift",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `completeStandardBarIso_hom_f_zero_comp_augmentation` needs it. The file's content is definitional bookkeeping: barResolution_π_eq is rfl (unfolding Rep.barResolution's packaging), and completeStandardBarIso_hom_f_zero_comp_augmentation ends in rfl relying on completeAugmentation k H being definitionally Rep.standardComplex.ε (a CompleteResolutionSeam def) and the positive half of completeStandardComplex being definitionally Rep.standardComplex. These cross-module semireducible unfolds drifted under the bump's stricter unification and the sweep added the flag. Zero MonoidAlgebra markers.",
@@ -2716,33 +2711,6 @@
     "CFT.Foundations.StandardComplexGroupIso",
     "CFT.Foundations.DualStandardComplexGroupIso"
    ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.ExtResolutionComparison::backward.isDefEq.respectTransparency=false::homologyMap_unopFunctor_map_op": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `homologyMap_unopFunctor_map_op` needs it. Bump-added, but the ledger's round-2 table explicitly marks this one 'probably genuine — its 3 errors were purely transparency, cleared by the flag alone with no proof changes'. The file's op/unop homology bookkeeping is intrinsically defeq-heavy: homologyMap_unopFunctor_map_op relies on the rfl-have hround that (opFunctor V c.symm).map ((unopFunctor V c).map ψ.op).op = ψ, plus erw [op_comp, op_comp_unop, Quiver.Hom.op_unop], and linYonedaPrecomp unfolds rightOp/mapHomologicalComplex layers — all unification through semireducible op/unop wrappers. No MonoidAlgebra involvement.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Do not plain-remove yet. Narrow file-level to scoped flags on the three declarations the bump errors actually touched (the homologyUnop/homologyOp conjugation lemmas and the isoExt comparison), then eliminate each by replacing the erw defeq bridges with show-installed spellings or explicit Quiver.Hom.op_unop rewrites.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.ExtResolutionComparison::backward.isDefEq.respectTransparency=false::homologyMap_opFunctor_map_op": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `homologyMap_opFunctor_map_op` needs it. Bump-added, but the ledger's round-2 table explicitly marks this one 'probably genuine — its 3 errors were purely transparency, cleared by the flag alone with no proof changes'. The file's op/unop homology bookkeeping is intrinsically defeq-heavy: homologyMap_unopFunctor_map_op relies on the rfl-have hround that (opFunctor V c.symm).map ((unopFunctor V c).map ψ.op).op = ψ, plus erw [op_comp, op_comp_unop, Quiver.Hom.op_unop], and linYonedaPrecomp unfolds rightOp/mapHomologicalComplex layers — all unification through semireducible op/unop wrappers. No MonoidAlgebra involvement.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Do not plain-remove yet. Narrow file-level to scoped flags on the three declarations the bump errors actually touched (the homologyUnop/homologyOp conjugation lemmas and the isoExt comparison), then eliminate each by replacing the erw defeq bridges with show-installed spellings or explicit Quiver.Hom.op_unop rewrites.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.ExtResolutionComparison::backward.isDefEq.respectTransparency=false::isoExt_comparison_eq_homologyMap": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `isoExt_comparison_eq_homologyMap` needs it. Bump-added, but the ledger's round-2 table explicitly marks this one 'probably genuine — its 3 errors were purely transparency, cleared by the flag alone with no proof changes'. The file's op/unop homology bookkeeping is intrinsically defeq-heavy: homologyMap_unopFunctor_map_op relies on the rfl-have hround that (opFunctor V c.symm).map ((unopFunctor V c).map ψ.op).op = ψ, plus erw [op_comp, op_comp_unop, Quiver.Hom.op_unop], and linYonedaPrecomp unfolds rightOp/mapHomologicalComplex layers — all unification through semireducible op/unop wrappers. No MonoidAlgebra involvement.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Do not plain-remove yet. Narrow file-level to scoped flags on the three declarations the bump errors actually touched (the homologyUnop/homologyOp conjugation lemmas and the isoExt comparison), then eliminate each by replacing the erw defeq bridges with show-installed spellings or explicit Quiver.Hom.op_unop rewrites.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [],
    "note": "derived-from-file-level"
   },
   "CFT.Foundations.FiniteRepZeroModelCochain::backward.isDefEq.respectTransparency=false::cochainEquiv": {
@@ -3018,10 +2986,6 @@
    "test_now": false,
    "depends_on": [],
    "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.Shapiro::backward.isDefEq.respectTransparency=false::cor_comp_sh_eq_zero": {
-   "cause": "construction",
-   "reason": "Refreshed 2026-10-05 (task port-debt-foundations-shapiro-1, revision 3): flag re-measured load-bearing as the declaration of an `ours` seam (`CFT.Foundations.corNorm`) only — the coind evaluation moved to `coind_invariants_apply_eq` — see the top-level annotation `CFT.Foundations.Shapiro::backward.isDefEq.respectTransparency=false::cor_comp_sh_eq_zero`."
   },
   "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::groupCohomologyIso_barResolution_hom": {
    "cause": "upstream",
@@ -4705,9 +4669,9 @@
    "HomologicalComplex.comp",
    "CategoryTheory.linearYoneda"
   ],
-  "note": "Only Mathlib definitions are load-bearing: the component isos of `linearYonedaBarStandardIso` are `Linear.homCongr` maps on `↧(eval.obj barComplex ⟶ A)`, which is only default-defeq to Mathlib's `((Rep.barComplex k G).linearYonedaObj k A).X i` (`ChainComplex.linearYonedaObj` / `CategoryTheory.linearYoneda` / `HomologicalComplex.unop`), so the definition body itself is ill-typed at `.implicit`. Our own wrappers (`linearYonedaBarStandardIso`, `inhomogeneousCochainsStandardIso`) are tagged `@[implicit_reducible]` in this contribution and no longer appear in the seamcheck residual. Removal TRIED (task port-cup-l03-1): deleting the marker gives `simp made no progress` with the note `The target expression is not type-correct under the implicit transparency level`. One `erw [Linear.homCongr_apply]` kept: `rw` fails (`Did not find an occurrence of the pattern (homCongr ?k ?f₁ ?f₂) ?f`); the other two rewrites and the trailing `erw [ModuleCat.hom_ofHom]` were demoted to `rw` (dashboard/tools/sweep_erw.py).",
-  "task": "port-cup-l03-1",
-  "date": "2026-10-01"
+  "note": "Only Mathlib definitions are load-bearing: the component isos of `linearYonedaBarStandardIso` are `Linear.homCongr` maps on `↧(eval.obj barComplex ⟶ A)`, which is only default-defeq to Mathlib's `((Rep.barComplex k G).linearYonedaObj k A).X i` (`ChainComplex.linearYonedaObj` / `CategoryTheory.linearYoneda` / `HomologicalComplex.unop`), so the definition body itself is ill-typed at `.implicit`. Our own wrappers (`linearYonedaBarStandardIso`, `inhomogeneousCochainsStandardIso`) are tagged `@[implicit_reducible]` in this contribution and no longer appear in the seamcheck residual. Removal TRIED (task port-cup-l03-1): deleting the marker gives `simp made no progress` with the note `The target expression is not type-correct under the implicit transparency level`. One `erw [Linear.homCongr_apply]` kept: `rw` fails (`Did not find an occurrence of the pattern (homCongr ?k ?f₁ ?f₂) ?f`); the other two rewrites and the trailing `erw [ModuleCat.hom_ofHom]` were demoted to `rw` (dashboard/tools/sweep_erw.py). Re-tested 2026-10-06 (task port-debt-cup-tatecomparison-1, scratch copies under .lake/scratch/): deleting the marker still gives `simp made no progress` (target not type-correct at `implicit`, argument `fun i => (homCongr k …).toModuleIso`); with the marker, `erw [Linear.homCongr_apply]` -> `rw` still fails `Did not find an occurrence of the pattern (homCongr ?k ?f₁ ?f₂) ?f` (application type mismatch: `↑(homCongr …)` is a linear map on `eval.obj barComplex ⟶ A`, expected on `↑((barComplex.linearYonedaObj k A).X n)`). The seam is intrinsic to the fixed statement: its RHS `isoStandardComplex.inv.f n ≫ _ : standardComplex.X n ⟶ A` is compared at carrier `↑((standardComplex.linearYonedaObj k A).X n)`, so the statement itself is ill-typed at `.implicit` (shown by rewriting with it: `Application type mismatch … has type (Rep.standardComplex k G).X 0 ⟶ A but is expected to have type ↑(((Rep.standardComplex k G).linearYonedaObj k A).X 0)`), and no junction lemma at that carrier can be well-typed at `.implicit` either. The whole statement is `rfl` at default (compiles without the marker), but `with_implicit rfl` fails (`The left-hand side … is not definitionally equal`), so per TechDebt §C18 the `rfl` golf would hide the seam and was not applied; marker and `erw` kept. Mathlib's own analogue `groupCohomology.linearYonedaObjResProjectiveResolutionIso` carries the same `respectTransparency false`; the lever is upstream (tagging `ChainComplex.linearYonedaObj`/`linearYoneda`/`HomologicalComplex.unop`, TechDebt §C23).",
+  "task": "port-debt-cup-tatecomparison-1",
+  "date": "2026-10-06"
  },
  "CFT.Cup.TateComparison::backward.isDefEq.respectTransparency=false::inhomogeneousCochainsStandardIso_hom_f_zero": {
   "cause": "upstream",
@@ -4729,9 +4693,9 @@
    "Representation.linearize",
    "TypeCat.endEquiv"
   ],
-  "note": "Only Mathlib definitions are load-bearing: the component isos of `linearYonedaBarStandardIso` are `Linear.homCongr` maps on `↧(eval.obj barComplex ⟶ A)`, which is only default-defeq to Mathlib's `((Rep.barComplex k G).linearYonedaObj k A).X i` (`ChainComplex.linearYonedaObj` / `CategoryTheory.linearYoneda` / `HomologicalComplex.unop`), so the definition body itself is ill-typed at `.implicit`. Our own wrappers (`linearYonedaBarStandardIso`, `inhomogeneousCochainsStandardIso`) are tagged `@[implicit_reducible]` in this contribution and no longer appear in the seamcheck residual. Removal TRIED (task port-cup-l03-1): deleting the marker gives `simp made no progress` with the note `The target expression is not type-correct under the implicit transparency level`. One `erw [Linear.homCongr_apply]` kept: `rw` fails (`Did not find an occurrence of the pattern (homCongr ?k ?f₁ ?f₂) ?f`); the other three rewrites of the source's `erw` were demoted to `rw` (dashboard/tools/sweep_erw.py).",
-  "task": "port-cup-l03-1",
-  "date": "2026-10-01"
+  "note": "Only Mathlib definitions are load-bearing: the component isos of `linearYonedaBarStandardIso` are `Linear.homCongr` maps on `↧(eval.obj barComplex ⟶ A)`, which is only default-defeq to Mathlib's `((Rep.barComplex k G).linearYonedaObj k A).X i` (`ChainComplex.linearYonedaObj` / `CategoryTheory.linearYoneda` / `HomologicalComplex.unop`), so the definition body itself is ill-typed at `.implicit`. Our own wrappers (`linearYonedaBarStandardIso`, `inhomogeneousCochainsStandardIso`) are tagged `@[implicit_reducible]` in this contribution and no longer appear in the seamcheck residual. Removal TRIED (task port-cup-l03-1): deleting the marker gives `simp made no progress` with the note `The target expression is not type-correct under the implicit transparency level`. One `erw [Linear.homCongr_apply]` kept: `rw` fails (`Did not find an occurrence of the pattern (homCongr ?k ?f₁ ?f₂) ?f`); the other three rewrites of the source's `erw` were demoted to `rw` (dashboard/tools/sweep_erw.py). Re-tested 2026-10-06 (task port-debt-cup-tatecomparison-1, scratch copies under .lake/scratch/): deleting the marker still gives `simp made no progress` (target not type-correct at `implicit`); with the marker, `erw [Linear.homCongr_apply]` -> `rw` still fails `Did not find an occurrence of the pattern (homCongr ?k ?f₁ ?f₂) ?f`. Group-A lever tried: deriving this lemma from `inhomogeneousCochainsStandardIso_hom_f` (`rw [inhomogeneousCochainsStandardIso_hom_f]` then the `diagonalHomEquiv` unfolding) without the marker fails at the next `simp` with `Application type mismatch … has type (Rep.standardComplex k G).X 0 ⟶ A but is expected to have type ↑(((Rep.standardComplex k G).linearYonedaObj k A).X 0)`: both statements are ill-typed at `.implicit` (RHS a morphism, LHS an element of the linear-Yoneda carrier), so the seam is intrinsic to the fixed statement. `rfl` / `rw [_hom_f]; rfl` compile without the marker but fail under `with_implicit rfl`, so per TechDebt §C18 they were not applied.",
+  "task": "port-debt-cup-tatecomparison-1",
+  "date": "2026-10-06"
  },
  "CFT.Cup.TateComparison::backward.isDefEq.respectTransparency=false::linearYonedaBarStandardIso": {
   "cause": "upstream",
@@ -4741,9 +4705,9 @@
    "HomologicalComplex.unop",
    "Rep.barComplex.isoStandardComplex"
   ],
-  "note": "Definition-level marker (BUMP A.1 carry-over). The differential square rewrites `Linear.leftComp_apply`/`Linear.homCongr_apply` through the carrier `↧(eval.obj barComplex ⟶ A)`, only default-defeq to Mathlib's `(linearYonedaObj k A).X i`. Removal TRIED (task port-cup-l03-1): without the marker `rw`/`erw` fail with `Did not find an occurrence of the pattern (Linear.leftComp ?R ?Z ?f) ?g` (application type mismatch at `.implicit`). The `erw` is kept for the same reason (plain `rw [Linear.leftComp_apply]` fails with that message; splitting to `erw [Linear.leftComp_apply]; rw [Linear.homCongr_apply, …]` fails on `homCongr_apply` likewise).",
-  "task": "port-cup-l03-1",
-  "date": "2026-10-01"
+  "note": "Definition-level marker (BUMP A.1 carry-over). The differential square rewrites `Linear.leftComp_apply`/`Linear.homCongr_apply` through the carrier `↧(eval.obj barComplex ⟶ A)`, only default-defeq to Mathlib's `(linearYonedaObj k A).X i`. Removal TRIED (task port-cup-l03-1): without the marker `rw`/`erw` fail with `Did not find an occurrence of the pattern (Linear.leftComp ?R ?Z ?f) ?g` (application type mismatch at `.implicit`). The `erw` is kept for the same reason (plain `rw [Linear.leftComp_apply]` fails with that message; splitting to `erw [Linear.leftComp_apply]; rw [Linear.homCongr_apply, …]` fails on `homCongr_apply` likewise). Re-tested 2026-10-06 (task port-debt-cup-tatecomparison-1, scratch copies under .lake/scratch/): deleting the marker still fails `Did not find an occurrence of the pattern (Linear.leftComp ?R ?Z ?f) ?g` (application type mismatch on `ModuleCat.ofHom (Linear.leftComp k A ((Rep.standardComplex k G).d (i + 1) i))`); with the marker, `erw` -> `rw` on the first lemma fails the same way. The component isos `(Linear.homCongr k _ (Iso.refl A)).toModuleIso` are typed at `eval.obj barComplex ⟶ A`, which is only default-defeq to `↑((barComplex.linearYonedaObj k A).X i)`; any component map into `ChainComplex.linearYonedaObj` must unfold that plain Mathlib def, so no restated junction is well-typed at `.implicit`. The §13 restructure (`refine ModuleCat.hom_ext (LinearMap.ext fun f => ?_); exact ((Rep.barComplex.isoStandardComplex k G).inv.comm_assoc (i + 1) i f).symm`) compiles even without the marker, but `with_implicit exact …` fails (`Application type mismatch: The argument f …`), so per TechDebt §C18 it would hide the seam and was not applied; the 4 `erw` stay. Mathlib's own `groupCohomology.linearYonedaObjResProjectiveResolutionIso` (GroupCohomology/Shapiro.lean) builds the same kind of `isoOfComponents` under `set_option backward.isDefEq.respectTransparency false in`.",
+  "task": "port-debt-cup-tatecomparison-1",
+  "date": "2026-10-06"
  },
  "CFT.Cup.TateNegChainRepr::backward.isDefEq.respectTransparency=false::negTateCyclesIso_inv_iCycles": {
   "cause": "upstream",
@@ -8202,7 +8166,7 @@
    "CategoryTheory.ShortComplex.homologyData",
    "Set"
   ],
-  "note": "seamcheck (.lake/port-seams.json): declared, needs_ours = [] — only Mathlib definitions unfold. Measured 2026-10-04 by deleting the marker: the `calc` fails (\"failed to synthesize `Trans` instance Trans Eq Eq\" at l.278) and `rw` of `Category.assoc` finds no `(?f ≫ ?g) ≫ ?h` (l.279): the steps relate morphisms between `(S.map (Rep.quotientToInvariantsFunctor ℤ U₀)).X₁`-spelled and `Rep.quotientToInvariants`-spelled `tateCohomology`/`groupCohomology` objects, which only agree after unfolding `Rep.quotientToInvariantsFunctor`, `tateCohomologyFunctor`/`groupCohomology` and the homology API listed in `needs`.",
+  "note": "seamcheck (.lake/port-seams.json): declared, needs_ours = [] — only Mathlib definitions unfold. Measured 2026-10-04 by deleting the marker: the `calc` fails (\"failed to synthesize `Trans` instance Trans Eq Eq\" at l.278) and `rw` of `Category.assoc` finds no `(?f ≫ ?g) ≫ ?h` (l.279): the steps relate morphisms between `(S.map (Rep.quotientToInvariantsFunctor ℤ U₀)).X₁`-spelled and `Rep.quotientToInvariants`-spelled `tateCohomology`/`groupCohomology` objects, which only agree after unfolding `Rep.quotientToInvariantsFunctor`, `tateCohomologyFunctor`/`groupCohomology` and the homology API listed in `needs`. Re-measured 2026-10-06 (task port-debt-profinitecohomology-tateseamh1system-1): the statement's `δ ≫ (tateCohomologyIsoGroupCohomology (S.X₁.quotientToInvariants U₀) 1).hom` crosses the `(S.map …).X₁` / `quotientToInvariants` spellings (same ARG as `seamConnectingNatTrans._proof_5`), so no proof route can pass `.implicit`; marker kept.",
   "task": "port-profinitecohomology-l33-1",
   "date": "2026-10-04"
  },
@@ -8240,7 +8204,7 @@
    "CategoryTheory.ShortComplex.homologyData",
    "CategoryTheory.ShortComplex.homologyMapIso"
   ],
-  "note": "seamcheck (.lake/port-seams.json): declared, needs_ours = [] — only Mathlib definitions unfold. Measured 2026-10-04 by deleting the marker: the `rw` to `?g = ?f ≫ Iso.inv ?α` (l.1012) finds no occurrence: `(TateCohomology.isoGroupCohomology 1).app A` has type `(tateCohomologyFunctor ↑1).obj A ≅ (groupCohomology.functor ℤ H 1).obj A`, which matches `tateCohomology A ↑1 ≅ groupCohomology A 1` only after unfolding Mathlib's `tateCohomologyFunctor`/`tateComplexFunctor`/`groupCohomology.functor` and the `ConnectData` homology isos in `needs`.",
+  "note": "seamcheck (.lake/port-seams.json): declared, needs_ours = [] — only Mathlib definitions unfold. Measured 2026-10-04 by deleting the marker: the `rw` to `?g = ?f ≫ Iso.inv ?α` (l.1012) finds no occurrence: `(TateCohomology.isoGroupCohomology 1).app A` has type `(tateCohomologyFunctor ↑1).obj A ≅ (groupCohomology.functor ℤ H 1).obj A`, which matches `tateCohomology A ↑1 ≅ groupCohomology A 1` only after unfolding Mathlib's `tateCohomologyFunctor`/`tateComplexFunctor`/`groupCohomology.functor` and the `ConnectData` homology isos in `needs`. Re-measured 2026-10-06 (task port-debt-profinitecohomology-tateseamh1system-1): `rw [← Category.assoc, Iso.eq_comp_inv]; exact hn` builds without the marker, but `scripts/seamprobe.py` still reports FAIL needs [groupCohomology.functor] (ARG `groupCohomology.map (MonoidHom.id H) φ 1 : groupCohomology A 1 ⟶ groupCohomology B 1 ≠ (groupCohomology.functor ℤ H 1).obj A ⟶ …`): Mathlib states the comparison naturality only in functor form (`TateCohomology.isoGroupCohomology`, `CFT.Foundations.tateCohomologyFunctor_map_comp_isoGroupCohomology`), and `rw [tateCohomologyFunctor_map_comp_isoGroupCohomology φ 1]` finds no instance. Marker kept.",
   "task": "port-profinitecohomology-l33-1",
   "date": "2026-10-04"
  },
@@ -8249,7 +8213,7 @@
   "needs": [
    "Rep.quotientToInvariantsFunctor"
   ],
-  "note": "seamcheck (.lake/port-seams.json): declared, needs_ours = [] — only Mathlib definitions unfold. Measured 2026-10-04 by deleting the marker: `simp` makes no progress (l.491; \"target expression is not type-correct under the `implicit` transparency level\"): `tateInflationMapH1 hVU₀` has source `tateCohomology (S.X₁.quotientToInvariants U₀) 1`, the layer `δ` has target `tateCohomology (S.map (Rep.quotientToInvariantsFunctor ℤ U₀)).X₁ 1` (seamcheck ARG mismatch on `tateInflationMapH1`).",
+  "note": "seamcheck (.lake/port-seams.json): declared, needs_ours = [] — only Mathlib definitions unfold. Measured 2026-10-04 by deleting the marker: `simp` makes no progress (l.491; \"target expression is not type-correct under the `implicit` transparency level\"): `tateInflationMapH1 hVU₀` has source `tateCohomology (S.X₁.quotientToInvariants U₀) 1`, the layer `δ` has target `tateCohomology (S.map (Rep.quotientToInvariantsFunctor ℤ U₀)).X₁ 1` (seamcheck ARG mismatch on `tateInflationMapH1`). Re-measured 2026-10-06 (task port-debt-profinitecohomology-tateseamh1system-1): dropping `simp only [ModuleCat.hom_comp]` (the `exact (LinearMap.range_comp_of_range_eq_top …).symm` closes the goal up to default defeq) builds without the marker, but `scripts/seamprobe.py` still reports FAIL needs [Rep.quotientToInvariantsFunctor] (the statement's `δ_{U₀} ≫ tateInflationMapH1` crosses the two spellings). `rw [ModuleCat.hom_comp]` fails like `simp`. Marker kept: removing it would relocate, not reduce.",
   "task": "port-profinitecohomology-l33-1",
   "date": "2026-10-04"
  },
@@ -8258,7 +8222,7 @@
   "needs": [
    "Rep.quotientToInvariantsFunctor"
   ],
-  "note": "Marker on the def (its `naturality` field); seamcheck does not list defs, so `needs` is read off the measured failure: without the marker `rw [Category.assoc, Category.assoc, h]` fails with \"Did not find an occurrence of the pattern (?f ≫ ?g) ≫ ?h ... The target expression is not type-correct under the `implicit` transparency level\" (line 194, measured 2026-10-04). The component `TateCohomology.δ (layerShortExact …) 0 ≫ (Ĥ¹ ≅ H¹).hom ≫ inflationMap` lives between objects spelled `(S.map (Rep.quotientToInvariantsFunctor ℤ U₀)).Xᵢ` (from the SES) and `Rep.quotientToInvariants S.Xᵢ U₀` (from the comparison iso / `finiteLayerSystem`), identified only by unfolding Mathlib's `Rep.quotientToInvariantsFunctor` — the same need seamcheck reports for `seamConnectingNatTrans_app_range_eq_layerδ`. The CFT wrappers on the path (`seamSourceConst`, `restrictedFiniteLayerSystem` abbrevs, `finiteLayerSystem` implicit_reducible) are already transparent; also tried a `simp only [Functor.const_obj_map, Category.id_comp, Category.assoc, h]` proof: `Category.id_comp`/`assoc` do not fire for the same object mismatch.",
+  "note": "Marker on the def (its `naturality` field); seamcheck does not list defs, so `needs` is read off the measured failure: without the marker `rw [Category.assoc, Category.assoc, h]` fails with \"Did not find an occurrence of the pattern (?f ≫ ?g) ≫ ?h ... The target expression is not type-correct under the `implicit` transparency level\" (line 194, measured 2026-10-04). The component `TateCohomology.δ (layerShortExact …) 0 ≫ (Ĥ¹ ≅ H¹).hom ≫ inflationMap` lives between objects spelled `(S.map (Rep.quotientToInvariantsFunctor ℤ U₀)).Xᵢ` (from the SES) and `Rep.quotientToInvariants S.Xᵢ U₀` (from the comparison iso / `finiteLayerSystem`), identified only by unfolding Mathlib's `Rep.quotientToInvariantsFunctor` — the same need seamcheck reports for `seamConnectingNatTrans_app_range_eq_layerδ`. The CFT wrappers on the path (`seamSourceConst`, `restrictedFiniteLayerSystem` abbrevs, `finiteLayerSystem` implicit_reducible) are already transparent; also tried a `simp only [Functor.const_obj_map, Category.id_comp, Category.assoc, h]` proof: `Category.id_comp`/`assoc` do not fire for the same object mismatch. Re-measured 2026-10-06 (task port-debt-profinitecohomology-tateseamh1system-1): a plain-term naturality proof (`(Category.id_comp _).trans ((congrArg _ (congrArg _ h.symm)).trans ((congrArg _ (Category.assoc _ _ _).symm).trans (Category.assoc _ _ _).symm))`) builds WITHOUT the marker, but the naturality proof `seamConnectingNatTrans._proof_5` FAILs the `.implicit` re-check with needs [Rep.quotientToInvariantsFunctor] both before and after (ARG on `(tateCohomologyIsoGroupCohomology (S.X₁.quotientToInvariants U₀) 1).hom` after the `δ` whose target is spelled `(S.map …).X₁`) — the mismatch is in the `app` composite itself, so dropping the marker would only hide it (seamcheck skips `_proof_N` constants; measured with seamcheck's template restricted to the `seamConnectingNatTrans.` prefix). Marker kept.",
   "task": "port-profinitecohomology-l33-1",
   "date": "2026-10-04"
  },
@@ -8267,7 +8231,7 @@
   "needs": [
    "Rep.quotientToInvariantsFunctor"
   ],
-  "note": "seamcheck (.lake/port-seams.json): declared, needs_ours = [] — only Mathlib definitions unfold. Measured 2026-10-04 by deleting the marker: `rw [Category.assoc …]` finds no `(?f ≫ ?g) ≫ ?h` (l.521): same `Rep.quotientToInvariantsFunctor` object mismatch between the layer `δ` and `tateInflationMapH1 hVU₀` as `tateδ_tateInflationMapH1_range_eq_layerδ`.",
+  "note": "seamcheck (.lake/port-seams.json): declared, needs_ours = [] — only Mathlib definitions unfold. Measured 2026-10-04 by deleting the marker: `rw [Category.assoc …]` finds no `(?f ≫ ?g) ≫ ?h` (l.521): same `Rep.quotientToInvariantsFunctor` object mismatch between the layer `δ` and `tateInflationMapH1 hVU₀` as `tateδ_tateInflationMapH1_range_eq_layerδ`. Re-measured 2026-10-06 (task port-debt-profinitecohomology-tateseamh1system-1): replacing `rw [seamConnectingNatTrans_app, Category.assoc, key]` by `rw [seamConnectingNatTrans_app]; exact (congrArg _ key.symm).trans (Category.assoc _ _ _).symm` builds without the marker, but `scripts/seamprobe.py` still reports FAIL needs [Rep.quotientToInvariantsFunctor] (the statement's RHS `δ_V ≫ (Ĥ¹ ≅ H¹).hom` itself crosses the two spellings). Marker kept: removing it would relocate, not reduce.",
   "task": "port-profinitecohomology-l33-1",
   "date": "2026-10-04"
  },
@@ -10951,15 +10915,6 @@
   "task": "port-debt-foundations-shapiro-1",
   "date": "2026-10-05"
  },
- "CFT.Foundations.Shapiro::backward.isDefEq.respectTransparency=false::cor_comp_sh_eq_zero": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Foundations.corNorm"
-  ],
-  "note": "Declared seam (task port-debt-foundations-shapiro-1). Re-measured in revision 3 on the current code (after the coind evaluation was extracted to `coind_invariants_apply_eq`, which `hconst` now cites): replacing the flag by `attribute [local implicit_reducible] groupCohomology.functor in` compiles (`lake env lean`, no errors; without that attribute the closing `rw [groupCohomology.functor_map, e3]` fails: `Did not find an occurrence of the pattern @Eq (?m ⟶ groupCohomology.H0 B) …`), but seamcheck (`.lake/seams-m.json`) then reports a HIDDEN `ours` row, needs_ours = [CFT.Foundations.corNorm] (minimal: needs_ours_superset false), err `ARG Rep.invariantsFunctor._proof_2 …`; the `Representation.coind._proof_1` residue that revision 2's row carried is gone (it is now declared on `coind_invariants_apply_eq`). The ours seam is the `change corNormRaw B H …` step of the invariants identity `hinv`, which reads `↑(corNorm B H y)` as `corNormRaw B H ↑y`. `corNorm` is a structure-literal linear map with verdict `api-lemma` (dashboard/definitions/CFT.Foundations.corNorm.json), but its rfl API lemma `CFT.Foundations.corNorm_apply_coe` lives in CFT/Cup/Functorial.lean, downstream of this module; the task scope forbids touching Corestriction.lean, so the flag stays as the declaration of that seam. Fix (task port-debt-foundations-shapiro-1-1): move `corNorm_apply_coe` next to `corNorm`, `rw` with it instead of the `change`, and replace the flag by the local `groupCohomology.functor` attribute (residue then `upstream`).",
-  "task": "port-debt-foundations-shapiro-1",
-  "date": "2026-10-05"
- },
  "CFT.Foundations.Shapiro::upstream::shPhi_naturality": {
   "cause": "upstream",
   "needs": [
@@ -11493,6 +11448,122 @@
   ],
   "note": "Same as augCup_eq: after tagging the wrappers the only ours constant is `CFT.Cup.tateCup` (Exists.choose, verdict difficult); row NOT CAPTURED (108-constant superset).",
   "task": "port-finitereciprocity-l47-1",
+  "date": "2026-10-06"
+ },
+ "CFT.ProfiniteCup.CompatLayerDeltaBothSeamPosCts::backward.isDefEq.respectTransparency=false::profiniteLayerCup_delta_both_seam_pos_cts": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.cyclesCup",
+   "CFT.Cup.linearYonedaCupHomology",
+   "CFT.Cup.tateComplexIsoLinearYoneda",
+   "CFT.Cup.tateCup",
+   "CFT.ProfiniteCohomology.tensorCoeff"
+  ],
+  "note": "The final `exact engineG` matches the transported `tateCupOfDiagonal_delta_both_heart_class` instance against the goal across closed-integer degree casts (`(0+1)+(2-1)` vs `0+2`, `2-1` vs `1`, `1+1` vs `2`, `.toNat`) carried by `eqToHom`s and `tateCohomologyIsoGroupCohomology` at those degrees; `Int.add`/`Int.toNat` do not reduce at `.implicit`, so the marker is needed. `seamEngineInputS` was removed from the load-bearing set by tagging it `@[implicit_reducible]` (this task). Seamcheck row captured=false (minimisation exceeds 400000 heartbeats), so `needs` is the unminimised `ours` part, every entry with a verdict: `tateCup` (difficult, `Exists.choose`), `tensorCoeff`/`cyclesCup`/`tateComplexIsoLinearYoneda` (api-lemma), `linearYonedaCupHomology` (restructured).",
+  "task": "port-profinitecup-l49-2",
+  "date": "2026-10-06"
+ },
+ "CFT.Duality.FiniteLayerCupNegMap::backward.isDefEq.respectTransparency.types=false::negSuccSrcClass_eq_tateNegClass": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyπ",
+   "HomologicalComplex.iCycles",
+   "CochainComplex.ConnectData.cochainComplex",
+   "tateCohomologyFunctor",
+   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData"
+  ],
+  "note": "Marker inherited from port-source (BUMP A.1, `.types` knob): without it `rw [ShortComplex.moduleCatCyclesIso_inv_iCycles_apply]` fails (\"Did not find an occurrence\", the goal's `iCycles` is `(finiteLayerSc …).iCycles` vs `(tateComplex _).iCycles` spelled through Mathlib's `CochainComplex.ConnectData`/`tateComplexFunctor`). After `@[implicit_reducible]` on `CFT.Duality.negSuccSrcClass` (this task) seamcheck's load-bearing set names no CFT constant; the residual unfolds Mathlib's Tate-complex construction (`tateCohomologyFunctor`, `HomologicalComplex.homologyπ`, `ShortComplex.moduleCatLeftHomologyData`).",
+  "task": "port-duality-l47-2",
+  "date": "2026-10-06"
+ },
+ "CFT.Foundations.Shapiro::upstream::cor_comp_sh_eq_zero": {
+  "cause": "upstream",
+  "needs": [
+   "LinearMap.ofClass",
+   "Subgroup.subtype",
+   "QuotientGroup.quotientRightRelEquivQuotientLeftRel",
+   "groupCohomology.functor",
+   "Quotient.mk",
+   "Quot.map",
+   "Submodule.subtype",
+   "Quotient.map'",
+   "LinearMap.codRestrict"
+  ],
+  "note": "RELOCATED, ours seam removed (task port-debt-foundations-shapiro-1-1): the flag fell, replaced by `attribute [local implicit_reducible] groupCohomology.functor in` (load-bearing: without it the closing `rw [groupCohomology.functor_map, e3]` fails). The former `ours` seam on `CFT.Foundations.corNorm` (the `change corNormRaw B H …` step of `hinv`) is gone: the rfl API lemma `corNorm_apply_coe` moved from CFT/Cup/Functorial.lean next to `corNorm` in CFT/Foundations/Corestriction.lean and is used by `rw`; the right-hand side `↑((invariantsFunctor k G).map (shCounit H B)).hom x` is read by a local rfl `hR` (Mathlib's `invariantsFunctor_map_hom` simp lemma produces a term ill-typed at `.implicit`: `Rep.invariantsFunctor._proof_2` expects the `Representation.coind …` spelling). Seamcheck row (`.lake/seams.json`): needs_ours = [], err `LET fun x => rfl …` (`hR`, through `LinearMap.codRestrict`/`Submodule.subtype`) plus the `heq` quotient-equivalence `change`. Upstream: an `invariantsFunctor_map_hom_apply_coe` simp lemma typed at implicit in Mathlib's Invariants.lean.",
+  "task": "port-debt-foundations-shapiro-1-1",
+  "date": "2026-10-06"
+ },
+ "CFT.ClassFormations.FiniteNakayamaTatePontryaginNat::backward.isDefEq.respectTransparency.types=false::nakayamaTateDualIso_toAddEquiv_apply": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.nakayamaTateDualIso"
+  ],
+  "note": "The character-value API lemma of `nakayamaTateDualIso` (verdict api-lemma): its proof is the intended unfolding point (`unfold nakayamaTateDualIso`, then five `erw` the build proves load-bearing: `codEquiv_apply`, `ModuleCat.hom_comp`, `AddEquiv.coe_toLinearEquiv`, and the closing `ModuleCat.hom_comp`, `LinearMap.comp_apply` (its default-transparency match unfolds `nakayamaAdjoint`; `with_reducible rfl` and strict `with_implicit rfl` both fail there); the other four former `erw` (`LinearMap.comp_apply`, `ModuleCat.hom_ofHom`, `AddEquiv.trans_apply`, `zmodQZTorsionEquiv_coe`) are plain `rw` since task port-debt-classformations-finitenakayamatatepontryaginnat-1). The marker is load-bearing (removing it: `rw [ModuleCat.ihom_map_apply]` fails, motive not type-correct): the unfolded body is not type-correct at `.implicit` because our `qArrowCharEquiv X : _ ≃ₗ (X →+ AddCircle 1)` is used by our `codEquiv` let-binding at `_ ≃ₗ CharacterModule X` (two of our own spellings, not upstream debt; Mathlib's plain-def `CharacterModule` only makes them differ at `.implicit`; restating `qArrowCharEquiv` is a port-source statement change, out of scope; a wrapper-def experiment is task port-debt-classformations-finitenakayamatatepontryaginnat-2) and the `ihom`-object carrier `ModuleCat.of ℤ ↑(tateCohomology A (2 - i))` carries the `homologyData.left` AddCommGroup instance; a carrier twin of `codEquiv_apply` at `X : ModuleCat ℤ` was tried and also misses for the first reason. seamcheck row is captured=false (minimisation did not converge); its unminimised superset also names nakayamaAdjoint, invTop, zmodQZTorsionEquiv, torsionArrowEquiv, qArrowCharEquiv, qzInclZ, qModAddCircleEquiv, tateCohomologyResTopIso, inv, tateCup.",
+  "task": "port-classformations-l48-2",
+  "date": "2026-10-06"
+ },
+ "CFT.ClassFormations.FiniteNakayamaTateReciprocity::maxRecDepth=4000::nakayamaTatePontryaginEquiv_zrep_zero_eq_reciprocityIso": {
+  "cause": "upstream",
+  "needs": [
+   "AddEquiv.toMultiplicative",
+   "CategoryTheory.Iso.toLinearEquiv",
+   "LinearEquiv.ofLinearMap"
+  ],
+  "note": "Carried over from port-source; load-bearing (removing it: `maximum recursion depth` at the final `exact congrArg Multiplicative.ofAdd key`, also after `simp only [AddEquiv.toMultiplicative_apply_apply, …]`). The goal after `ext x` on the `Multiplicative (Additive (Abelianization Γ))` target pretty-prints as a deep `Additive.toMul` tower. A core `set_option … in`, so seamcheck counts it declared; its load-bearing set is Mathlib-only after the nakayamaTatePontryaginEquiv API lemmas.",
+  "task": "port-classformations-l48-2",
+  "date": "2026-10-06"
+ },
+ "CFT.ClassFormations.FiniteHeartADeflationDelta::backward.isDefEq.respectTransparency=false::deflationTransport_tateδ_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "note": "Statement and proof mix `(Rep.quotientToInvariantsFunctor ℤ π.ker).obj (Rep.res π X)` (from `hSfix`, the `S.map` short complex) with `(Rep.res π X).quotientToInvariants π.ker` (from `aDeflationTransportIso`/`deflation`); Mathlib's `quotientToInvariantsFunctor` is a plain `def` (not `implicit_reducible`) with no `obj` simp lemma, so `TateCohomology.δ hSfix m` only composes with the transport iso at default transparency (without the marker: `calc` Trans failure and `simp made no progress`, 'not type-correct under implicit'). The CFT definition `aDeflationTransportIso` was in the load-bearing set and is now tagged `@[implicit_reducible]` (verdict file), leaving only Mathlib constants (seamcheck needs_ours = []). Removal needs an upstream `quotientToInvariantsFunctor_obj` rfl-simp lemma / `implicit_reducible` tag."
+ },
+ "CFT.Foundations.ExtResolutionComparison::upstream::homologyMap_unopFunctor_map_op": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.unopFunctor",
+   "HomologicalComplex.opFunctor",
+   "HomologicalComplex.op",
+   "HomologicalComplex.unop",
+   "HomologicalComplex.homologyUnop",
+   "CategoryTheory.Iso.unop"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-foundations-extresolutioncomparison-1): the scoped `respectTransparency false` flag and the 4-lemma `erw [op_comp, op_comp_unop, Quiver.Hom.op_unop, Category.assoc]` fell; the proof is now the term `((Iso.eq_comp_inv _).2 (congrArg Quiver.Hom.unop (homologyOp_hom_naturality ((unopFunctor V c).map ψ.op) n)).symm).trans (Category.assoc _ _ _)` — no `rw`/`change`/`erw`, no rfl-have. seamcheck still fails the `.implicit` re-check on Mathlib-only constants (the `needs` list): the STATEMENT types its LHS at `((unopFunctor V c).obj (op L)).homology n` but its RHS at `L.unop.homology n` (via `L.homologyUnop`), and `homologyOp_hom_naturality` applied to `(unopFunctor V c).map ψ.op` speaks of `homologyMap ((opFunctor V c.symm).map ((unopFunctor V c).map ψ.op).op)`, which is `homologyMap ψ` only through the `K.unop.op ≡ K` round trip; both need Mathlib's plain `def`s `unopFunctor`/`opFunctor`/`HomologicalComplex.op`/`unop` and `homologyUnop := (K.unop.homologyOp i).unop` to unfold. Without the flag every `rw` fails (`target expression is not type-correct under the implicit transparency level`). Upstream: a Mathlib `homologyUnop_hom_naturality` (the `unop` analogue of `homologyOp_hom_naturality`) stated at `unopFunctor` spelling would remove it; nothing in CFT can (statement fixed by port-source).",
+  "task": "port-debt-foundations-extresolutioncomparison-1",
+  "date": "2026-10-05"
+ },
+ "CFT.Foundations.ExtResolutionComparison::upstream::isoExt_comparison_eq_homologyMap": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ProjectiveResolution.isoExt",
+   "Ext",
+   "ChainComplex.linearYonedaObj",
+   "HomologicalComplex.homologyFunctor",
+   "CategoryTheory.Iso.unop"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-foundations-extresolutioncomparison-1): the scoped `respectTransparency false` flag fell; the proof no longer unfolds `isoExt` by `rw`/`simp only [Iso.trans_inv, …]`/`congr 1` but closes with the term `(Category.assoc _ _ _).trans (congrArg (_ ≫ ·) (Category.assoc _ _ _).symm)` after `rw [homologyMap_linYonedaPrecomp, hkey']`. seamcheck still fails the `.implicit` re-check on Mathlib-only constants: Mathlib's `ProjectiveResolution.isoExt` is typed at `((Ext R C n).obj (op X)).obj Y ≅ (P.complex.linearYonedaObj R Y).homology n` but built from `(P.isoLeftDerivedObj F n).unop.symm ≪≫ (homologyUnop _ _).symm`, whose objects are `unop ((F.leftDerived n).obj X)`, `unop ((homologyFunctor …).obj _)` and `((F.mapHomologicalComplex _).obj P.complex).unop.homology n`; identifying `(Q.isoExt n Y).inv ≫ (P.isoExt n Y).hom` with that composite needs `isoExt`, `Ext`, `ChainComplex.linearYonedaObj` and `homologyFunctor` to unfold (the same object mismatch is already in the statement of `homologyMap_linYonedaPrecomp`, which port-source fixes). Without the flag `simp only [Iso.trans_inv, …]` makes no progress and `rw [unop_comp]` fails (`target expression is not type-correct under the implicit transparency level`). Upstream: `isoExt_hom`/`isoExt_inv` component lemmas in Mathlib, or `isoExt` stated with `Ext` unfolded, would remove it.",
+  "task": "port-debt-foundations-extresolutioncomparison-1",
+  "date": "2026-10-05"
+ },
+ "CFT.Duality.FiniteLayerCupNegContinuity::backward.isDefEq.respectTransparency=false::finiteLayerCupCoeffNegRight_coe": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tensorCoeff"
+  ],
+  "note": "Task port-duality-l48-4. The port-source proof is `change …; rfl` through the coefficient leg `finiteLayerCupCoeffNeg = tensorCoeff ≫ fixedRepMap (evalPairing A C)`; `finiteLayerCupCoeffNeg` and `fixedRepMap` are tagged `@[implicit_reducible]`, the remaining CFT constant is `tensorCoeff` (a `Rep.ofHom` of a `codRestrict`, verdict api-lemma in dashboard/definitions/CFT.ProfiniteCohomology.tensorCoeff.json, task port-profinitecohomology-l22-1). Repointing through `tensorCoeff_hom_apply_tmul` is blocked by the rest of the row: the uncaptured residual also unfolds Mathlib's `Rep.ihom`/`ihom.ev`/braiding to evaluate `evalPairing` on a pure tensor (the same upstream mismatch recorded at `CFT.Cup.evalPairing_hom_tmul`), and there is no `fixedRepMap` value lemma; seamcheck row uncaptured (ours-blocked .default check fails), so the marker is kept.",
+  "task": "port-duality-l48-4",
+  "date": "2026-10-06"
+ },
+ "CFT.Duality.FiniteLayerCupTNAgreement::backward.isDefEq.respectTransparency=false::evalPairing_fixedLayer_coeff_square": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.homFixedRepIsoOfSubgroup",
+   "CFT.ProfiniteCohomology.tensorCoeff"
+  ],
+  "note": "Task port-duality-l48-4. The tmul case is `rfl` across `tensorCoeff` (verdict api-lemma, port-profinitecohomology-l22-1) and the tactic-built `homFixedRepIsoOfSubgroup` (verdict difficult, this task: dashboard/definitions/CFT.ClassFormations.homFixedRepIsoOfSubgroup.json); the wrapper `homFixedRepIso` is now `@[implicit_reducible]`. Repointing through `homFixedRepIso_hom_hom_apply_coe` fails because the port-source statement itself (`(homFixedRepIso …).hom ⊗ₘ 𝟙 _ ≫ evalPairing (A^U) (C^U)`) is not type-correct at .implicit (Mathlib `Rep.ihom` vs `ihom`): `rw [Rep.hom_comp]` reports 'The target expression is not type-correct under the implicit transparency level'.",
+  "task": "port-duality-l48-4",
   "date": "2026-10-06"
  }
 }

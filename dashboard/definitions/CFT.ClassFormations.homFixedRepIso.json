@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ClassFormations.homFixedRepIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] in CFT/ClassFormations/FiniteLayerHomTN.lean",
+   "outcome": "body is `homFixedRepIsoOfSubgroup A C (U : Subgroup G) htriv` (pure specialisation); full build green (all 9 importers rebuilt); evalPairing_fixedLayer_coeff_square's needs now name homFixedRepIsoOfSubgroup instead",
+   "evidence": ".lake/seams.json (before) vs .lake/seams2.json (after): seamcheck on CFT.Duality.FiniteLayerCupNegContinuity/FiniteLayerCupTNAgreement/HomRepLayerPPartIso; full `lake build` green after the tag"
+  },
+  {
+   "fix": "@[implicit_reducible] in CFT/ClassFormations/FiniteLayerHomTN.lean",
+   "outcome": "worked; dependents rebuild green",
+   "evidence": "seamcheck CFT.ClassFormations.HomLayerCoeffReductionInfNat (.lake/seams2.json): homLayerCoeffReductionOrdinarySquare no longer needs homFixedRepIso"
+  }
+ ],
+ "reason": "Transparent wrapper: specialisation of homFixedRepIsoOfSubgroup to an open normal subgroup. | Transparent wrapper: `homFixedRepIsoOfSubgroup A C (U : Subgroup G) htriv`.",
+ "task": "port-duality-l48-4, port-classformations-l49-3",
+ "date": "2026-10-07"
+}

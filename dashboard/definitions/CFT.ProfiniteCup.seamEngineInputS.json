@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.ProfiniteCup.seamEngineInputS",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper: an `EngineInputSide` structure literal whose fields are the named declarations sALift/sAConn/sADoublePrime/sHga/sHfa/sHaConn/sHaDoublePrime/sSeamBridge/sHclADoublePrime of the same module plus `seamLayerClass` and `tateH0ToTateZero ∘ H0Iso.inv`).",
+   "outcome": "WORKS: the definition leaves the load-bearing set of its only consumer CFT.ProfiniteCup.profiniteLayerCup_delta_both_seam_pos_cts (its projections `dS.clConn`/`dS.clDoublePrime` now reduce at .implicit); the remaining seam there is the closed-integer degree casts.",
+   "evidence": "seamcheck on CFT.ProfiniteCup.CompatLayerDeltaBothSeamPosCts: before the tag needs_ours = [cyclesCup, tensorCoeff, seamEngineInputS, tateComplexIsoLinearYoneda, linearYonedaCupHomology, tateCup]; after, seamEngineInputS is gone from needs_ours; module builds green."
+  }
+ ],
+ "reason": "Transparent wrapper (structure literal of named declarations); tagged.",
+ "wrapper": "`EngineInputSide` structure literal of named declarations of CFT.ProfiniteCup.SeamCtsEngineInputS.",
+ "task": "port-profinitecup-l49-2",
+ "date": "2026-10-06"
+}

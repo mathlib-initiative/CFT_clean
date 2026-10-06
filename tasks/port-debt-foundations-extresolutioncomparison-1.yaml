@@ -1,0 +1,116 @@
+schema_version: '1'
+id: port-debt-foundations-extresolutioncomparison-1
+title: 'Debt reduction: Foundations/ExtResolutionComparison — 3 set_option, 4 erw: peel op/unop erw, de-simp homology-op,
+  API the isoExt unop junction'
+status: complete
+priority: default
+depends_on: []
+summary: 'The code is already done: this is a landed Foundations BASELINE module, not one of slab 17''s new modules (slab
+  17 = the ClassFormations/Duality/FiniteReciprocity/ProfiniteCup levels 44-49 push; its finalize task is still open, so slab
+  17 is landed/in-staging but not yet finalized/PR''d — reports exist only through slab-16). The module carries 3 scoped `backward.isDefEq.respectTransparency
+  false` flags and one 4-lemma `erw`, all op/unop + derived-functor defeq on MATHLIB definitions (no MonoidAlgebra, and no
+  CFT def is the blocker). The ledger marks the flags "probably genuine." Honest reduction: sweep_erw-demote the associativity/round-trip
+  erw lemmas, de-`simp` the covariant homology-op naturality proof, add unop-junction API lemmas for the isoExt helper; any
+  flag that proves load-bearing is upgraded from the current `derived-from-file-level` stub annotation to a precise `upstream`
+  annotation naming the Mathlib declaration. No hiding: the `change` count is 0 and must stay 0.'
+description: |
+  # Debt reduction — CFT/Foundations/ExtResolutionComparison.lean  (task `port-debt-foundations-extresolutioncomparison-1`)
+
+  **Module:** `CFT/Foundations/ExtResolutionComparison.lean` (179 lines; landed Foundations **baseline** module — it is NOT one of slab 17's modules; slab 17 = the ClassFormations/Duality/FiniteReciprocity/ProfiniteCup/TateNakayama levels 44–49 push, whose `port-slab-17-finalize` is still `open` and whose report/`slab-17.json` do not yet exist). Read everything via `git show port/cft:<path>` from `/home/edison/workspace/CFT_clean`; never read or edit the working tree directly for inspection.
+
+  **Counts before (grep of port/cft):** `set_option` core = **3** (all `backward.isDefEq.respectTransparency false`, lines 46 / 74 / 124), `erw` = **4** lemma-sites (one `erw [op_comp, op_comp_unop, Quiver.Hom.op_unop, Category.assoc]` at line 62; the dashboard counts each lemma in the bracket as its own site), `change` = **0**. (Verified against port/cft: these are the only core `set_option`s — no `linter.*` — and the only `erw`; there is no `convert`/`unfold`/`show`/`change`/`simp_rw` and no `maxHeartbeats`/`maxRecDepth`.)
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle slots reduce `set_option`/`erw` on landed modules, and reduction is *never* hiding the debt.
+
+  **The no-hiding test — a site counts as reduced only if ALL hold:**
+  - The `set_option … in` line (or the `erw` lemma) is **gone** AND the proof is honest at standard transparency (fix at the def with `@[implicit_reducible]` + a `dashboard/definitions/` verdict; an API lemma at the goal's spelling — `_apply`/`_hom`/restated source lemma — used by plain `rw`/`simp`; a `@[simp]` junction lemma; or §13 restructuring).
+  - `change` count does **not** rise — it is 0 here, so a `change`/`show`-only bridge is hiding and is rejected.
+  - No flag↔`erw` swap, no marker moved onto a def (def-level markers are §P3 debt), no `simp`/`unfold` of our own def that seamcheck then reports as a hidden `ours` seam, no file-level option, no `sorry`.
+  - No statement/hypothesis change: `scripts/port_gate_check.py sigdiff port/cft` on the module prints `rule 5 OK`.
+  - Every site that **stays** ends with a ledger-holdable reason: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions have verdicts.
+
+  **Existing ledger state (cite, don't duplicate):** all three flags already have entries in `dashboard/annotations.json` — but **nested under the top-level `occurrences` object, NOT at the JSON root**. Look them up as `annotations['occurrences']['CFT.Foundations.ExtResolutionComparison::backward.isDefEq.respectTransparency=false::<decl>']` for `<decl>` ∈ {`homologyMap_unopFunctor_map_op`, `homologyMap_opFunctor_map_op`, `isoExt_comparison_eq_homologyMap`}; there is **no** top-level key by that name (a root lookup returns nothing). Each entry is `cause: transparency-drift`, `note: derived-from-file-level`, `test_now: false`, `difficulty: M`, `depends_on: []`; the `reason` cites the ledger's round-2 table marking them "probably genuine — the 3 errors were purely transparency, cleared by the flag alone with no proof changes." **Caution:** each entry's stored `fix` text reads "replacing the erw defeq bridges with *show-installed spellings* or explicit `Quiver.Hom.op_unop` rewrites" — the *show-installed spellings* half is a `change`/`show` bridge and is **HIDING under F40**; do NOT follow it (`change` is 0 and must stay 0). Use only the honest routes below. There is **no** `erw` annotation, **no** verdict for `linYonedaPrecomp` (our def, line 105), and no verdict for the Mathlib op/unop defs (none expected) — confirmed: `dashboard/definitions/` has no file for any decl of this module. All three flags are op/unop + derived-functor defeq on **Mathlib** declarations — no MonoidAlgebra, and no CFT def is the blocker. Treat the flags as genuinely hard; the near-certain wins are the `erw` demotions and converting any immovable flag's stub into a precise `upstream` annotation (write the upgraded annotation back into the same `occurrences` namespace it currently lives in).
+
+  ## Inventory
+
+  | line | decl | kind | text | why it is needed | honest approach |
+  |---|---|---|---|---|---|
+  | 46 | `homologyMap_unopFunctor_map_op` | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | `rfl`-have `hround` (op∘unop∘op round-trip) + final `exact hop.symm` unify only after Mathlib `homologyOp`/`homologyUnop` Iso defs and `op_comp`/`op_comp_unop` unfold | sweep_erw the line-62 erw; term-derive reassociation (`congrArg Quiver.Hom.op hop`) as OUR `rfl` eqn; use `homologyOp_hom_naturality` directly (already `have`-bound at line 55); else `upstream`-annotate |
+  | 74 | `homologyMap_opFunctor_map_op` | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | closing `simp` must cancel Mathlib `homologyOpNatIso` components + reconcile `(opFunctor ⋙ homologyFunctor).map φ.op` vs `(homologyFunctor).op.map φ.op` up to defeq | de-`simp` with explicit NatIso/assoc rewrites or a `@[simp]` junction lemma; else `upstream`-annotate `homologyOpNatIso` |
+  | 124 | `isoExt_comparison_eq_homologyMap` | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | unification across the derived-functor layer: `isoExt`→`isoLeftDerivedObj` composites + `unop_comp`/`Iso.unop_*` boundary at the two `congr 1` + `exact unop_comp.symm` | OUR-side `@[simp]`/`_hom`/`_apply` lemmas at the unop junction + restate isoExt composite; else `upstream`-annotate `isoExt`/`isoLeftDerivedObj`/`isoLeftDerivedObj_hom_naturality` |
+  | 62 | `homologyMap_unopFunctor_map_op` | erw: `op_comp` | `erw [op_comp, op_comp_unop, Quiver.Hom.op_unop, Category.assoc]` | op of a `homologyUnop`-conjugated composite, defeq-not-syntactic to `op_comp` LHS | sweep_erw split; else OUR `rfl`-restatement |
+  | 62 | `homologyMap_unopFunctor_map_op` | erw: `op_comp_unop` | (same bracket) | op-of-composite vs unop-coerced factors from the two `homologyUnop` isos | sweep_erw split; else OUR `rfl`-restatement at unop spelling |
+  | 62 | `homologyMap_unopFunctor_map_op` | erw: `Quiver.Hom.op_unop` | (same bracket) | op/unop round-trip `f.unop.op = f` (annotation cites this one) | high-probability sweep_erw demotion to plain `rw` |
+  | 62 | `homologyMap_unopFunctor_map_op` | erw: `Category.assoc` | (same bracket) | plain reassociation swept into the bracket | lowest-hanging: sweep_erw almost certainly splits to `rw [Category.assoc]` |
+
+  ## Grouped plan (ordered by expected yield)
+
+  1. **G1 — op/unop round-trip in `homologyMap_unopFunctor_map_op` (flag@46 + all 4 erw@62).** Highest yield (5/7 sites). (a) sweep_erw to peel `Category.assoc`, `Quiver.Hom.op_unop` (and whatever else it proves) to plain `rw`; (b) replace the op_comp/op_comp_unop dance with Mathlib `homologyOp_hom_naturality`/`homologyUnop` API + a term-derived `rfl` reassociation; (c) retest flag removal. If immovable (likely), `upstream`-annotate.
+  2. **G2 — covariant naturality in `homologyMap_opFunctor_map_op` (flag@74).** Cheap proof, good odds. De-`simp` the close with explicit `NatIso`/`Iso.inv_hom_id_app`/`Functor.comp_map`/`Category.assoc`, or add a `@[simp]` junction lemma; retest; else `upstream`-annotate `homologyOpNatIso`.
+  3. **G3 — derived-functor/unop layer in `isoExt_comparison_eq_homologyMap` (flag@124).** Hardest (M). Add OUR `@[simp]`/`_hom`/`_apply` lemmas at the unop junction (companion to `homologyMap_linYonedaPrecomp`, mirroring `linYonedaObjMapIso_symm_hom_f`/`linYonedaPrecomp_f_hom_apply`) + restate the isoExt composite; verdict each new lemma's def; else `upstream`-annotate `isoExt`/`isoLeftDerivedObj`/`isoLeftDerivedObj_hom_naturality`.
+  4. **G4 — ledger hygiene (optional, last): tag `linYonedaPrecomp`@105 + verdict.** Our transparent wrapper with no verdict (`noncomputable def` at line 105; no data of its own). Leave-one-out test `@[implicit_reducible]`; keep + write a `tagged` verdict only if it demotes a flag or is needed; otherwise leave untagged and note it. `@[implicit_reducible]` on our own transparent wrapper is the SANCTIONED honest fix, not a "marker moved onto a def" (that phrase means a set_option/respectTransparency flag). Guard with seamcheck (hidden ours stays 0). This closes the inherited-module annotation gap even if nothing is removed.
+
+  ## Procedure
+
+  1. Read **TechDebt Part I §8** (defeq & transparency), **§10** (erw removal recipe + `sweep_erw`), **§13** (proof golf) and **Part III §F40** (this policy) before touching Lean. Honest-fix preference order is §10's: restate source lemma at the goal spelling → `@[simp]` junction lemma → `@[implicit_reducible]` on OUR def (+verdict) → only then a scoped flag; a `change`/`show`-only bridge or a flag↔erw swap is **not** a reduction.
+  2. Work group by group in the order above. Budget ≤ 25 tool calls per definition (PORT_STANDARD §3).
+  3. After each group: `lake build CFT.Foundations.ExtResolutionComparison`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.ExtResolutionComparison`. Read the hidden and declared rows; per §F43, also list from the JSON (not the gate line) every undeclared row with a non-empty `needs_ours`, both before and after, and decide any uncaptured one by its `blockours` column.
+  4. For each definition you tag `@[implicit_reducible]` or give an API lemma, write one verdict file under `dashboard/definitions/<Def>.json` with `"task": "port-debt-foundations-extresolutioncomparison-1"` (format: `definition`, `verdict`, `tried` with fix/outcome/evidence, `reason`, `task`, `date`).
+  5. `python3 dashboard/tools/sweep_erw.py run --files CFT/Foundations/ExtResolutionComparison.lean` is allowed **only AFTER** tags/API lemmas, to demote what they freed (it recompiles the whole file and accepts a split only under an identical warning multiset). Pass the exact file path to keep the run scoped.
+  6. After removing any marker, re-read that theorem's seamcheck row: `declared: false` with a non-empty `needs_ours` is a new seam to re-declare (rule 6). When a flag survives and you upgrade its stub to `upstream`, edit the entry **in place in the `occurrences` namespace** of `dashboard/annotations.json` (that is where it lives); delete any annotation whose seam disappeared (rule 6).
+
+  ## Exit criteria
+
+  - Module green (`lake build CFT.Foundations.ExtResolutionComparison`), full build unaffected.
+  - **GATE PASS.** Because the module has ours-bearing rows, run the gate as the orchestrator does — `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (or `PORT_GATE_SEAM_CACHE=none` + `port_gate_check.py seams`), §F42 — not just the worker `cache=auto` gate.
+  - Hidden `ours` = 0 (and the undeclared-`needs_ours` list from §F43 is clean or each row decided).
+  - `set_option` and `erw` counts **strictly lower**, OR every remaining site annotated with a cause the ledger can hold (`upstream` naming the Mathlib declaration, or `construction` with definition verdicts). Delete any annotation whose seam disappeared (rule 6).
+  - `change` count **not higher** (stays 0).
+  - `scripts/port_gate_check.py sigdiff port/cft` on the module prints `rule 5 OK`.
+  - Notes record before/after counts for `set_option`/`erw`/`change`, seamcheck before/after (hidden ours + declared), a per-site outcome table (removed / kept-with-upstream / kept-with-construction+verdict), and a `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out
+
+  Commit the green work (module must build), leave the task `status: open`, and write `notes:` capturing what was tried per site — especially the sweep_erw verdicts and any leave-one-out `@[implicit_reducible]` results — so the next session does not repeat dead ends. Never leave the module non-building or the gate failing; if a change cannot be made green, revert it before committing.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/ExtResolutionComparison.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 4, "change": 0, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-05), worker:
+  Counts before -> after (grep of the module): set_option core 3 -> 0, respectTransparency 3 -> 0, erw 4 lemma-sites -> 0,
+  change 0 -> 0 (no show/change/convert/unfold added).
+  seamcheck before: checked 5, ok 2, fail 3 (all declared, needs Mathlib-only, needs_ours empty), hidden ours 0.
+  seamcheck after:  checked 5, ok 3, fail 2 (both hidden, Mathlib-only needs, needs_ours empty -> hidden ours 0; both
+  now carry root `::upstream::` annotations). No undeclared row with non-empty needs_ours, before or after (F43).
+  Per-site outcome:
+  - flag@homologyMap_opFunctor_map_op: REMOVED (reduced). Proof is now the term `(NatIso.naturality_2 _ _).symm`;
+    seamcheck OK at .implicit. Occurrence annotation deleted.
+  - erw@homologyMap_unopFunctor_map_op (op_comp, op_comp_unop, Quiver.Hom.op_unop, Category.assoc): REMOVED; the whole
+    rfl-have/rw/erw ladder replaced by the term
+    `((Iso.eq_comp_inv _).2 (congrArg Quiver.Hom.unop (homologyOp_hom_naturality ((unopFunctor V c).map ψ.op) n)).symm).trans (Category.assoc _ _ _)`.
+  - flag@homologyMap_unopFunctor_map_op: RELOCATED (not reduced): flag gone, row still fails .implicit on Mathlib-only
+    constants (unopFunctor/opFunctor/HomologicalComplex.op/unop/homologyUnop/Iso.unop) because the STATEMENT mixes
+    `(unopFunctor V c).obj (op L)` and `L.unop`. Root annotation
+    `CFT.Foundations.ExtResolutionComparison::upstream::homologyMap_unopFunctor_map_op`.
+  - flag@isoExt_comparison_eq_homologyMap: RELOCATED: the `rw [isoExt]`/`simp only`/`congr 1` tail replaced by
+    `rw [hkey']; exact (Category.assoc _ _ _).trans (congrArg (_ ≫ ·) (Category.assoc _ _ _).symm)`; residual
+    .implicit failure needs Mathlib's isoExt/Ext/linearYonedaObj/homologyFunctor. Root annotation
+    `CFT.Foundations.ExtResolutionComparison::upstream::isoExt_comparison_eq_homologyMap`.
+  - The three `occurrences` stubs (transparency-drift, derived-from-file-level) deleted: their flags no longer exist.
+  - G4 (`linYonedaPrecomp` tag): not done — seamcheck names no CFT definition in any row, so a tag removes no seam;
+    left untagged, no verdict file needed.
+  Dead ends: with the flags off, any `rw` on the goals of the two relocated theorems fails ("target expression is not
+  type-correct under the implicit transparency level") because the statements themselves are only default-typed;
+  only whole-term proofs elaborate. A junction lemma for `isoExt` components would just move the same Mathlib seam.
+  Lessons:
+  - Next time a theorem's statement is itself only default-typed (two spellings of one object, e.g. `(unopFunctor V c).obj (op L)` vs `L.unop`), stop trying `rw`/`simp` without the flag: build the proof as one term (`Iso.eq_comp_inv`/`congrArg Quiver.Hom.unop`/`Category.assoc` `.trans` chains), which elaborates at default with the flag off; then record the row as RELOCATED with a root `::upstream::` annotation.
+  - Next time a goal reads `F.map f = α.hom.app _ ≫ G.map f ≫ α.inv.app _`, close it with `(NatIso.naturality_2 α f).symm`: it passes the .implicit recheck where `simp` needed the flag.
+  - Watch for `rw [isoExt]`-style unfolding of a Mathlib def whose body is typed at different objects than its signature (`ProjectiveResolution.isoExt` at `Ext` vs `leftDerived`): it leaves a goal that is not implicit-type-correct, and every later `simp only` "makes no progress".

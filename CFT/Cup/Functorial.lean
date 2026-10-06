@@ -283,11 +283,6 @@ Tate/ordinary degree `(0,0)`, where the projection formula becomes the elementar
 the diagonal tensor action and `σ · b = b` for `b ∈ Bᴳ`, so the `b`-factor is
 constant across coset summands and factors out of the sum. -/
 
-/-- The underlying element of the degree-`0` norm `corNorm X H y` is `corNormRaw X H ↑y`. -/
-theorem _root_.CFT.Foundations.corNorm_apply_coe (X : Rep k G) (H : Subgroup G)
-    [Fintype (G ⧸ H)] (y : (Rep.res H.subtype X).ρ.invariants) :
-    ((corNorm X H y : X.ρ.invariants) : X) = corNormRaw X H (y : X) := rfl
-
 /-- The underlying element of `resInv X H x` is `↑x`. -/
 theorem _root_.CFT.Foundations.resInv_apply_coe (X : Rep k G) (H : Subgroup G)
     (x : X.ρ.invariants) :

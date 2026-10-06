@@ -43,7 +43,6 @@ variable {V : Type*} [Category V] [Abelian V]
   [K.HasHomology n] [L.HasHomology n]
   [K.unop.HasHomology n] [L.unop.HasHomology n]
 
-set_option backward.isDefEq.respectTransparency false in
 omit [K.unop.HasHomology n] [L.unop.HasHomology n] in
 /-- Naturality of `HomologicalComplex.homologyUnop`: the homology of the
 `unop`'d chain map is conjugate to the `unop` of the homology map by the
@@ -51,17 +50,10 @@ omit [K.unop.HasHomology n] [L.unop.HasHomology n] in
 theorem homologyMap_unopFunctor_map_op :
     HomologicalComplex.homologyMap ((HomologicalComplex.unopFunctor V c).map ψ.op) n =
       (L.homologyUnop n).hom ≫ (HomologicalComplex.homologyMap ψ n).unop ≫
-        (K.homologyUnop n).inv := by
-  have hop := HomologicalComplex.homologyOp_hom_naturality
-      ((HomologicalComplex.unopFunctor V c).map ψ.op) n
-  have hround : (HomologicalComplex.opFunctor V c.symm).map
-      ((HomologicalComplex.unopFunctor V c).map ψ.op).op = ψ := rfl
-  rw [hround] at hop
-  apply Quiver.Hom.op_inj
-  simp only [HomologicalComplex.homologyUnop, Iso.unop_hom, Iso.unop_inv]
-  erw [op_comp, op_comp_unop, Quiver.Hom.op_unop, Category.assoc]
-  rw [Iso.eq_inv_comp]
-  exact hop.symm
+        (K.homologyUnop n).inv :=
+  ((Iso.eq_comp_inv _).2 (congrArg Quiver.Hom.unop
+    (HomologicalComplex.homologyOp_hom_naturality
+      ((HomologicalComplex.unopFunctor V c).map ψ.op) n)).symm).trans (Category.assoc _ _ _)
 
 end KeyHomologyUnop
 
@@ -71,7 +63,6 @@ variable {V : Type*} [Category V] [Abelian V]
   {ι : Type*} {c : ComplexShape ι}
   {K L : HomologicalComplex V c} (φ : K ⟶ L) (n : ι)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Naturality of `HomologicalComplex.homologyOp`: the homology of the
 `op`'d chain map `(opFunctor V c).map φ.op` is conjugate to the `op` of the
 homology map by the `homologyOp` isomorphisms.  This is the `opFunctor`
@@ -88,10 +79,8 @@ theorem homologyMap_opFunctor_map_op :
         HomologicalComplex.homologyFunctor Vᵒᵖ c.symm n).map φ.op =
       (HomologicalComplex.homologyOpNatIso V c n).hom.app (op L) ≫
         (HomologicalComplex.homologyFunctor V c n).op.map φ.op ≫
-          (HomologicalComplex.homologyOpNatIso V c n).inv.app (op K) := by
-  have hnat := (HomologicalComplex.homologyOpNatIso V c n).hom.naturality φ.op
-  rw [← Category.assoc, ← hnat, Category.assoc]
-  simp
+          (HomologicalComplex.homologyOpNatIso V c n).inv.app (op K) :=
+  (NatIso.naturality_2 _ _).symm
 
 end KeyHomologyOp
 
@@ -121,7 +110,6 @@ theorem homologyMap_linYonedaPrecomp (φ : P.complex ⟶ Q.complex) (Y : C) (n :
             (ComplexShape.down ℕ)).obj P.complex).homologyUnop n).inv :=
   homologyMap_unopFunctor_map_op _ n
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Ext resolution-comparison helper.** For two projective resolutions `P Q`
 of the same object `X`, a chain map `φ : P.complex ⟶ Q.complex` lifting the
 identity of `X`, an object `Y` and `n : ℕ`, the canonical comparison of the two
@@ -133,7 +121,6 @@ theorem isoExt_comparison_eq_homologyMap (φ : P.complex ⟶ Q.complex)
     (Q.isoExt (R := R) n Y).inv ≫ (P.isoExt (R := R) n Y).hom =
       HomologicalComplex.homologyMap (linYonedaPrecomp P Q φ Y) n := by
   rw [homologyMap_linYonedaPrecomp]
-  rw [ProjectiveResolution.isoExt, ProjectiveResolution.isoExt]
   set F := ((linearYoneda R C).obj Y).rightOp with hF
   have hkey : (P.isoLeftDerivedObj F n).inv ≫ (Q.isoLeftDerivedObj F n).hom =
       (F.mapHomologicalComplex (ComplexShape.down ℕ) ⋙
@@ -146,13 +133,8 @@ theorem isoExt_comparison_eq_homologyMap (φ : P.complex ⟶ Q.complex)
   have hkey' : HomologicalComplex.homologyMap
         ((F.mapHomologicalComplex (ComplexShape.down ℕ)).map φ) n
       = (P.isoLeftDerivedObj F n).inv ≫ (Q.isoLeftDerivedObj F n).hom := hkey.symm
-  simp only [Iso.trans_inv, Iso.trans_hom, Iso.symm_inv, Iso.symm_hom, Iso.unop_hom, Iso.unop_inv,
-    Category.assoc]
-  congr 1
-  rw [← Category.assoc]
-  congr 1
   rw [hkey']
-  exact unop_comp.symm
+  exact (Category.assoc _ _ _).trans (congrArg (_ ≫ ·) (Category.assoc _ _ _).symm)
 
 /-- **Lift-independence of the `Ext` resolution comparison on homology.**  For two
 projective resolutions `P Q` of the same object `X`, *any* two chain maps

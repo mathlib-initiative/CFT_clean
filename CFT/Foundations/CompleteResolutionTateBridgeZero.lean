@@ -10,6 +10,7 @@ Authors: CFT contributors
 -- auto-justify measured cross-part defeq breaks, no per-batch gate.
 import CFT.Foundations.CompleteResolutionTateBridge
 import CFT.ProfiniteCohomology.TateCohomologyZero
+import CFT.ForMathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 
 /-!
 # Foundations: degree-`0` module presentation of the standard Hom bridge
@@ -88,6 +89,7 @@ noncomputable def standardHomScZeroIso (B : Rep k H) :
   ((HomologicalComplex.shortComplexFunctor' (ModuleCat k) (ComplexShape.up ℤ)
         (-1) 0 1).mapIso (tateComplexStandardHomIso B)).symm ≪≫
     CFT.ProfiniteCohomology.tateComplexScZeroIso B
+attribute [implicit_reducible] standardHomScZeroIso
 
 set_option linter.unusedFintypeInType false in
 set_option linter.unusedDecidableInType false in
@@ -118,7 +120,6 @@ theorem standardHom_normSubmodule_map_ofEq (B : Rep k H) :
         (CFT.ProfiniteCohomology.normShortComplexZero B).moduleCatToCycles :=
   CFT.ProfiniteCohomology.normSubmodule_map_ofEq B
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-`0` invariants presentation of the standard Hom-complex.**  The
 degree-`0` homology of `completeStandardHomComplex B` is isomorphic to the Tate
 degree-`0` presentation `B^H / N_H B`.  This mirrors
@@ -148,6 +149,16 @@ noncomputable def standardHomZeroπ (B : Rep k H) :
   ModuleCat.ofHom (Submodule.mkQ (CFT.ProfiniteCohomology.normSubmodule B)) ≫
     (standardHomZeroIso B).inv
 
+/-!
+`standardHomScZeroIso` (a `≪≫` of a functor image and a known short-complex iso),
+`standardHomZeroIso` (a `≪≫`-relabelling of four presentation isos) and `standardHomZeroπ`
+(a composite `mkQ ≫ iso.inv`) are transparent wrappers, the exact mirrors of the tagged
+`tateComplexScZeroIso`/`tateCohomologyZeroIso`/`tateZeroπ`; their consumers have to see through
+them, so they are tagged `implicit_reducible` (PORT_STANDARD.md §3 rule 2).  The attribute is
+applied post hoc so the declaration headers stay byte-identical to `port-source`.
+-/
+attribute [implicit_reducible] standardHomZeroIso standardHomZeroπ
+
 /-- Compatibility: `standardHomZeroπ` followed by the presentation iso is the
 quotient projection `B^H → B^H / N_H B` (mirror of
 `tateZeroπ_comp_tateCohomologyZeroIso_hom`). -/
@@ -168,7 +179,6 @@ theorem standardHomZeroπ_surjective (B : Rep k H) :
   exact (ConcreteCategory.bijective_of_isIso (standardHomZeroIso B).inv).2.comp
     (Submodule.mkQ_surjective _)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-`0` bridge compatibility.**  The Tate degree-`0` handle
 `tateZeroπ B`, pushed through the degree-`0` homology map of the chain
 isomorphism `tateComplexStandardHomIso B`, is exactly the standard-Hom
@@ -181,60 +191,33 @@ are assembled through the *same* norm-quotient presentation
 degree-`0` short-complex image of `(tateComplexStandardHomIso B).symm`.  The
 remaining discrepancy is the naturality square of `homologyIsoSc'` for the
 chain map `(tateComplexStandardHomIso B).hom`, supplied by
-`HomologicalComplex.homologyFunctorIso'`. -/
+`HomologicalComplex.homologyMapIso_inv_homologyIsoSc'_inv_homologyMap`. -/
 -- blueprint.tex foundations:tate-def (Def. 1.11) — degree-`0` bridge compatibility
 theorem tateZeroπ_comp_homologyMap_tateComplexStandardHomIso (B : Rep k H) :
     CFT.ProfiniteCohomology.tateZeroπ B ≫
         (HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) 0).map
           (tateComplexStandardHomIso B).hom
       = standardHomZeroπ B := by
-  -- Naturality square of `homologyIsoSc'` for the chain iso, reduced to the
-  -- naturality of `natIsoSc'` under `ShortComplex.homologyMap`.
-  have hnat :
-      (HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) 0).map
-          (tateComplexStandardHomIso B).hom ≫
-        ((completeStandardHomComplex B).homologyIsoSc' (-1) 0 1
-            (by simp) (by simp)).hom
-      = ((tateComplex B).homologyIsoSc' (-1) 0 1
-            (by simp) (by simp)).hom ≫
-          ShortComplex.homologyMap
-            ((HomologicalComplex.shortComplexFunctor' (ModuleCat k)
-                (ComplexShape.up ℤ) (-1) 0 1).map (tateComplexStandardHomIso B).hom) := by
-    have h := (HomologicalComplex.natIsoSc' (ModuleCat k) (ComplexShape.up ℤ)
-        (-1) 0 1 (by simp) (by simp)).hom.naturality (tateComplexStandardHomIso B).hom
-    have h2 := congrArg
-      (fun g => (ShortComplex.homologyFunctor (ModuleCat k)).map g) h
-    simp only [ShortComplex.homologyFunctor_map,
-      ShortComplex.homologyMap_comp] at h2
-    simp only [HomologicalComplex.homologyFunctor_map, HomologicalComplex.homologyMap,
-      HomologicalComplex.homologyIsoSc', ShortComplex.homologyMapIso_hom]
-    exact h2
-  -- The core identity: `homologyMap f ≫ (standardHomZeroIso B).hom`
-  -- equals `(tateCohomologyZeroIso B).hom`, since both presentation isos share
-  -- the norm-quotient tail and `standardHomScZeroIso` is `tateComplexScZeroIso`
-  -- precomposed with the degree-`0` image of `(tateComplexStandardHomIso B).symm`.
-  have hkey :
-      (HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) 0).map
-            (tateComplexStandardHomIso B).hom ≫ (standardHomZeroIso B).hom
-        = (CFT.ProfiniteCohomology.tateCohomologyZeroIso B).hom := by
-    rw [standardHomZeroIso, CFT.ProfiniteCohomology.tateCohomologyZeroIso]
-    have hc :
-        ShortComplex.homologyMap ((HomologicalComplex.shortComplexFunctor' (ModuleCat k)
-              (ComplexShape.up ℤ) (-1) 0 1).map (tateComplexStandardHomIso B).hom)
-          ≫ ShortComplex.homologyMap ((HomologicalComplex.shortComplexFunctor' (ModuleCat k)
-              (ComplexShape.up ℤ) (-1) 0 1).map (tateComplexStandardHomIso B).inv) = 𝟙 _ := by
-      rw [← ShortComplex.homologyMap_comp, ← CategoryTheory.Functor.map_comp,
-        Iso.hom_inv_id, CategoryTheory.Functor.map_id, ShortComplex.homologyMap_id]
-    simp only [standardHomScZeroIso, Iso.trans_hom, Iso.symm_hom, Functor.mapIso_inv,
-      ShortComplex.homologyMapIso_hom, ShortComplex.homologyMap_comp, Category.assoc]
-    erw [reassoc_of% hnat, Category.assoc, reassoc_of% hc]
-  -- Rearranged: `homologyMap f = (tateCohomologyZeroIso B).hom ≫ (standardHomZeroIso B).inv`.
-  have hmap :
-      (HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) 0).map
-          (tateComplexStandardHomIso B).hom
-        = (CFT.ProfiniteCohomology.tateCohomologyZeroIso B).hom ≫ (standardHomZeroIso B).inv := by
-    exact (Iso.eq_comp_inv _).mpr hkey
-  rw [CFT.ProfiniteCohomology.tateZeroπ, standardHomZeroπ, Category.assoc]
-  erw [hmap, Iso.inv_hom_id_assoc]
+  -- `homologyMap` of the chain iso, transported through `homologyIsoSc'`/`homologyMapIso`.
+  have tail := HomologicalComplex.homologyMapIso_inv_homologyIsoSc'_inv_homologyMap (-1) 0 1
+    (by simp) (by simp) (tateComplexStandardHomIso B)
+    (CFT.ProfiniteCohomology.tateComplexScZeroIso B)
+  rw [← standardHomScZeroIso] at tail
+  -- The left side with `tateZeroπ`/`tateCohomologyZeroIso` spelled out on `tateComplex B`'s
+  -- homology (their codomain `(tateCohomologyFunctor 0).obj B` is Mathlib's plain `def`, so
+  -- the goal cannot be rewritten in place).
+  have key :
+      (ModuleCat.ofHom (Submodule.mkQ (CFT.ProfiniteCohomology.normSubmodule B)) ≫
+          ((tateComplex B).homologyIsoSc' (-1) 0 1 (by simp) (by simp) ≪≫
+            ShortComplex.homologyMapIso (CFT.ProfiniteCohomology.tateComplexScZeroIso B) ≪≫
+              (CFT.ProfiniteCohomology.normShortComplexZero B).moduleCatHomologyIso ≪≫
+                (Submodule.Quotient.equiv _ _
+                  (LinearEquiv.ofEq _ _ (CFT.ProfiniteCohomology.invariants_eq_ker_d₀₁ B))
+                  (CFT.ProfiniteCohomology.normSubmodule_map_ofEq B)).symm.toModuleIso).inv) ≫
+          HomologicalComplex.homologyMap (tateComplexStandardHomIso B).hom 0 =
+        standardHomZeroπ B := by
+    simp only [standardHomZeroπ, standardHomZeroIso, Iso.trans_inv, Category.assoc]
+    rw [tail]
+  exact key
 
 end CFT.Foundations

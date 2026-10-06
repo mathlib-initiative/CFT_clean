@@ -144,6 +144,37 @@ noncomputable def nakayamaTatePontryaginEquiv
   exact (AddEquiv.toMultiplicative D.toLinearEquiv.toAddEquiv).trans
     (characterModulePontryaginDualEquiv ↥(tateCohomology A' (2 - i)))
 
+/-- **Unfolding lemma for `nakayamaTatePontryaginEquiv`** (the API consumers use instead of
+unfolding it): the Pontryagin character of `z`, evaluated at `y`, is the `qCircleHom`-image of
+the `CharacterModule`-form character `nakayamaTateDualIso … z` evaluated at `y`. -/
+theorem nakayamaTatePontryaginEquiv_apply_eq_qCircleHom
+    (hC : IsClassModule C')
+    (hγ : IsFundamentalClass C' (tateClassOfCocycle C' c))
+    (A' : Rep ℤ Γ) [Module.Free ℤ A'] [Module.Finite ℤ A'] (i : ℤ)
+    (z : Multiplicative ↥(tateCohomology ((Rep.ihom A').obj C') i))
+    (y : Multiplicative ↥(tateCohomology A' (2 - i))) :
+    nakayamaTatePontryaginEquiv C' c hC hγ A' i z y
+      = qCircleHom (Multiplicative.ofAdd
+          (((nakayamaTateDualIso C' c hC hγ A' i).toLinearEquiv.toAddEquiv z.toAdd :
+              ↥(tateCohomology A' (2 - i)) →+ AddCircle (1 : ℚ)) y.toAdd)) :=
+  rfl
+
+/-- **Unfolding lemma for `nakayamaTatePontryaginEquiv`, `CharacterModule` form**: the
+Pontryagin character of `z` is `characterModulePontryaginDualEquiv` of the
+`CharacterModule`-form character `nakayamaTateDualIso … z` (any `Finite` witness on the
+A-side Tate group: it is a `Prop`). -/
+theorem nakayamaTatePontryaginEquiv_apply_eq_characterModule
+    (hC : IsClassModule C')
+    (hγ : IsFundamentalClass C' (tateClassOfCocycle C' c))
+    (A' : Rep ℤ Γ) [Module.Free ℤ A'] [Module.Finite ℤ A'] (i : ℤ)
+    [Finite ↥(tateCohomology A' (2 - i))]
+    (z : Multiplicative ↥(tateCohomology ((Rep.ihom A').obj C') i)) :
+    nakayamaTatePontryaginEquiv C' c hC hγ A' i z
+      = characterModulePontryaginDualEquiv ↥(tateCohomology A' (2 - i))
+          (Multiplicative.ofAdd
+            ((nakayamaTateDualIso C' c hC hγ A' i).toLinearEquiv.toAddEquiv z.toAdd)) :=
+  rfl
+
 /-- **Finite-group heart of `cf:rec` at `i = 0`, `A = ℤ`** (STEP B core,
 `class-formations-10-1-2-2`).  The general-`i`, general-`A` Nakayama–Tate
 `CharacterModule`-form iso `nakayamaTateDualIso` specialises, at `i = 0` and

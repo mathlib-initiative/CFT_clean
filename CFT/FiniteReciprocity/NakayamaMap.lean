@@ -104,6 +104,9 @@ noncomputable def tateZeroEvalIso :
 functoriality of `evalZC` with `tateCohomologyIsoNormQuotient C`.  The
 norm-quotient description is reused, not re-derived. -/
 -- blueprint.tex foundations:tate-def
+-- Transparent wrapper (an iso composite `tateZeroEvalIso C ≪≫ tateCohomologyIsoNormQuotient C`),
+-- like `rhoNormQuot`/`reciprocityIso`.
+@[implicit_reducible]
 noncomputable def tateZeroNormIso :
     tateCohomology ((Rep.ihom (Zrep (G := G))).obj C) 0 ≅ cokernel (tateH0Norm C) :=
   tateZeroEvalIso C ≪≫ tateCohomologyIsoNormQuotient C

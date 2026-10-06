@@ -189,6 +189,8 @@ A declared `set_option … in` with a cause is acceptable; a semireducible termi
 (`@[implicit_reducible]`, API lemma) over marking every consumer. `erw` only after `rw` fails.
 Read `TechDebt.md` Part I before touching Lean.
 
+**External references for a deferred `sorry` (Edison, 2026-10-06).** When a `sorry` concerns **Pontryagin duality**, the `data/` directory of `https://github.com/shosonoda/pontryagin/tree/main/data` is a sanctioned mathematical reference (the statements, tables and definitions it records) — consult it only to understand the mathematics. **Do not read, open, or copy any Lean (`.lean`) code from that repository**: its code is low quality, must never inform our proofs, and any fetch is restricted to the `data/` path. The proof we land stays our own work, matching `cft`.
+
 ## 5. Effort (decided)
 
 No pilot: the full port, slabs of 50–120 modules, cost ceiling **$3000**. Up to 3 worker sessions
@@ -201,6 +203,8 @@ that is the expected case, and rules 2 and 5 are written so that it costs nothin
 request_changes in 449).
 
 ## 6. Decisions log
+
+2026-10-06 (Edison): for a deferred `sorry` about **Pontryagin duality**, the `data/` directory of `shosonoda/pontryagin` (`https://github.com/shosonoda/pontryagin/tree/main/data`) is a sanctioned mathematical reference; its Lean code is explicitly **off-limits** (low quality — never read or copy it; restrict any fetch to `data/`). See §4. This note is given to the tend workers and the operator.
 
 2026-10-01: `dashboard/tools/seamcheck.py` marker detection fixed in both directions — a core
 `set_option … in` is now found wherever Lean accepts it (the old regex required it to sit exactly

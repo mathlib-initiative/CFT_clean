@@ -100,11 +100,16 @@ pasted errors; both would go with an `@[implicit_reducible]` `Rep.ihom` upstream
     at whnf; ours-blocked 1325 s out of budget). The chunk (`port-classformations-l47-4`) recorded it as undecided.
   - `TopologicalPairing.apexIso_hom_tateProfiniteι` (prefix names only ForMathlib's `ContRepresentation.relInvariants{,Rho}`;
     1178 s out of budget). The chunk (`port-duality-l45-1`) recorded it as unjudged.
-  Probes this session: the stored-term `.implicit` allow probe with the 87 recorded Mathlib constants allowed **FAILS** on
+  **`seamLayerClass_eq_layerTateConnecting` is decided: not a seam.** The stored-term `.implicit` allow probe
+  (`seam_allow_probe.py`, 4M units) with only the 134 recorded Mathlib constants allowed passes (`WITH-ALLOW(134) OK`, 86 s) and
+  minimises to `MIN [LinearMap.toAddMonoidHom, LinearMap.ofClass, Rep.quotientToInvariantsFunctor, Submodule.subtype,
+  LinearMap.codRestrict, AddEquiv.symm]` — Mathlib only (upstream; `Rep.quotientToInvariantsFunctor` again).
+  For `apexIso_hom_tateProfiniteι` the same probe with its 87 recorded Mathlib constants allowed **FAILS** on
   `apexIso_hom_tateProfiniteι` (`ARG congrArg (fun x => x ≫ (forgetTopModuleCat ℤ).map (continuousInf …)) (Category.id_comp
   (NatIso.ofComponents (bridgeU C …) …))`, 70 s) — the prefix is incomplete, so this decides nothing; ours-blocked probes at
-  4M units (`seam_blockours_probe.py`, `.lake/fin/bo-{a,b}.log`) were started at 12:19 — see the addendum at the end of §8.
-  Neither row is charged by the gate (`rules 2-4 OK`); both are reviewer item 3.
+  4M units (`seam_blockours_probe.py`, `.lake/fin/bo-b.log`) was started at 12:19 — see the addendum at the end of §8; an allow
+  probe with the whole convention set (3077 Mathlib constants) does not compile (code-generator recursion depth on the literal list).
+  The row is not charged by the gate (`rules 2-4 OK`); reviewer item 3.
 * No hidden captured row names an `ours` constant (`hidden ours 0` against both bases; `seam_report.py`: hidden buckets ours 0,
   upstream 60, convention 215, unknown 27).
 * **Extras: one decided hidden `ours` seam, inherited.** `Foundations.Corestriction.corCochain_one_apply`: undeclared, uncaptured,
@@ -285,7 +290,8 @@ half-sentence ("while The graded-commutativity sign").
 
 1. The 8 reshaped statements (§2) against `CONTCOHOM_TOPREP.md` §2.
 2. The 6 retirement-map rows (§2), in particular the four line-broken whole-application keys.
-3. The two undecided uncaptured rows (§4) and the slab's two `difficult` verdicts (§3).
+3. The undecided uncaptured row `apexIso_hom_tateProfiniteι` (§4; its twin is decided clean) and the slab's two `difficult`
+   verdicts (§3).
 4. The `invTop` row (§3): until `port-debt-finitereciprocity-invtop-1` lands, the slab carries a captured declared seam whose
    definition has only an inline what-if record.
 5. The twin long proofs in `TateDeltaZeroConcrete{,Gen}` (§6).

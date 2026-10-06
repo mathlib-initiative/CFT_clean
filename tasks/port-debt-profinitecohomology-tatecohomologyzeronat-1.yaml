@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-tatecohomologyzeronat-1
 title: 'Debt reduction: ProfiniteCohomology.TateCohomologyZeroNat — 4 set_option, 0 erw: API-lemma the two drift f₀/reflection
   proofs; confirm 2 upstream conj'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The module carries 4 scoped `backward.isDefEq.respectTransparency false` flags, 0 erw, 0 change tactics. Two flags
@@ -100,3 +100,27 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 4, "erw": 0, "change": 0, "respectTransparency": 4, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-08) — done.
+  Counts: set_option core 4 → 2 (both remaining are the pre-existing `cause: upstream` conj theorems); erw 0 → 0;
+  change 0 → 0. sigdiff (`PORT_GATE_BASE=port/cft … sigdiff port/cft`) on TateCohomologyZeroNat + TateCohomologyZero: rule 5 OK.
+  Seamcheck TateCohomologyZeroNat: before hidden 9 / declared 4 (hidden_needs_ours 0); after hidden 6 / declared 2
+  (hidden_needs_ours 0). Rows that went OK: compatibleInvariantsMap_comap_norm_le (was declared),
+  compatibleInvariantsMap_norm_le, coeffInvariantsMap_norm_le (were hidden, Mathlib-only LinearMap.range/Submodule.copy).
+  Per-site outcome:
+  | line 104 compatibleInvariantsMap_comap_norm_le | removed (row now OK) |
+  | line 134 tateComplexIsoOfCompatiblePair_hom_f_zero | relocated-upstream: `…TateCohomologyZeroNat::upstream::tateComplexIsoOfCompatiblePair_hom_f_zero` (needs ConnectData.X/cochainComplex/map — the statement itself composes a `(tateComplex A).X 0` morphism with `cochainsIso₀ A`) |
+  | line 160 tateCohomologyIsoOfCompatiblePair_zero_conj | confirmed-upstream (needs_ours []) |
+  | line 295 tateCohomologyFunctor_map_zero_conj | confirmed-upstream (needs_ours []) |
+  Also recorded the pre-existing hidden `tateComplexFunctor_map_f_zero` (same X-crossing statement) as
+  `…::upstream::tateComplexFunctor_map_f_zero`. Stale `occurrences` entries for the two removed flags deleted.
+  New API lemma: `tateNormToInvariants_apply_coe` (TateCohomologyZero.lean, after the post-hoc tag block, not @[simp] to avoid
+  changing downstream simp sets); noted in the existing tateNormToInvariants verdict. No tags added (none needed).
+  Lessons:
+  - next time a proof `refine ⟨y, ?_⟩`s into `x ∈ LinearMap.range f` (or `rintro x ⟨y, rfl⟩` out of it), write
+    `LinearMap.mem_range.2 ⟨y, ?_⟩` / `obtain ⟨y, rfl⟩ := LinearMap.mem_range.1 hx` (and `Submodule.mem_comap.2`): the anonymous
+    constructor unfolds Mathlib's `LinearMap.range`/`Submodule.copy` and is a hidden seam at `.implicit`.
+  - next time a `codRestrict` wrapper is unfolded by `simp only [wrapper]`, add a `_apply_coe := rfl` lemma instead: the unfolded
+    `_proof_1` is ill-typed at `.implicit` ("Application type mismatch … expected ∀ c, norm c ∈ invariants") and blocks later `rw`s.
+  - watch for statements that compose `(tateComplex A).X n` morphisms with `cochainsIso₀`/`inhomogeneousCochains` ones: the seam is
+    in the statement (Mathlib's `ConnectData.X`), so no proof rewrite removes it — annotate `upstream` and stop.

@@ -1246,6 +1246,21 @@ section DegreeZero
 variable (H : Subgroup G) (A : Rep k H)
 
 set_option backward.isDefEq.respectTransparency false in
+/-- **A `G`-invariant coinduced function is constant.** For `x ∈ (coind H.subtype A)ᴳ` and
+`σ : G`, `x(σ) = x(1)`: evaluate the invariance `(coind H.subtype A).ρ σ x = x` at `1`.
+
+The flag declares an `upstream` seam: Mathlib's `Representation.coind` body is ill-typed at
+`.implicit` transparency (its `restrict` proof reads `coindV` membership by unfolding), so
+evaluating `(coind φ ρ σ) f` at a point has no implicit route (task
+port-debt-foundations-shapiro-1, dashboard/definitions/CFT.Foundations.shEval1.json). This lemma is
+the single place where that evaluation happens; `shEval1` and `cor_comp_sh_eq_zero` consume it. -/
+theorem coind_invariants_apply_eq (x : (coind H.subtype A).ρ.invariants) (σ : G) :
+    (x.1 : G → A) σ = (x.1 : G → A) 1 := by
+  have hinv : ((coind H.subtype A).ρ σ) x.1 = x.1 :=
+    (Representation.mem_invariants _ _).1 x.2 σ
+  have h2 := congrArg (fun z : A.ρ.coindV H.subtype => (z : G → A) 1) hinv
+  simpa [Representation.coind_apply] using h2
+
 /-- **Evaluation-at-1 on invariants.** For a `G`-invariant coinduced function
 `x ∈ (coind H.subtype A)ᴳ`, its value `x(1) ∈ A` is `H`-invariant, so evaluation
 at `1 : G` defines a `k`-linear map `(coind H.subtype A)ᴳ →ₗ[k] Aᴴ`.
@@ -1267,19 +1282,9 @@ noncomputable def shEval1 :
     -- coinduction condition at `g = 1`
     have hc : (x.1 : G → A) (H.subtype h * 1) = A.ρ h ((x.1 : G → A) 1) :=
       (Representation.mem_coindV H.subtype A.ρ (x.1 : G → A)).1 x.1.2 h 1
-    -- `G`-invariance of `x`
-    have hinv : ((coind H.subtype A).ρ (H.subtype h)) x.1 = x.1 :=
-      (Representation.mem_invariants _ _).1 x.2 (H.subtype h)
-    -- Mathlib's `Representation.coind` body is ill-typed at `.implicit` transparency (its
-    -- `restrict` proof reads `coindV` membership by unfolding), so evaluating `hinv` at `1`
-    -- needs the flag above; no `with_implicit` rewrite route exists (task
-    -- port-debt-foundations-shapiro-1, dashboard/definitions/CFT.Foundations.shEval1.json).
-    have hinv' : (x.1 : G → A) (1 * H.subtype h) = (x.1 : G → A) 1 := by
-      have := congrArg (fun z : A.ρ.coindV H.subtype => (z : G → A) 1) hinv
-      simpa [Representation.coind_apply] using this
-    rw [mul_one] at hc
-    rw [one_mul] at hinv'
-    exact hc.symm.trans hinv'⟩
+    -- `G`-invariance of `x`: it is constant
+    rw [mul_one, coind_invariants_apply_eq H A x (H.subtype h)] at hc
+    exact hc.symm⟩
   map_add' x y := by
     apply Subtype.ext; rfl
   map_smul' r x := by
@@ -1515,18 +1520,15 @@ theorem cor_comp_sh_eq_zero (B : Rep k G) (H : Subgroup G) [Finite (G ⧸ H)] :
   -- Long proof (~75 lines), the three questions. Necessary? Mostly: the categorical part is the
   -- last four lines; the bulk is the invariants identity `hinv` (a coset-sum reindexing by
   -- inversion `G ⧸ H ≃ H \ G`). A general lemma to extract? `hconst` ("a `G`-invariant coinduced
-  -- function is constant") is reusable but has no second consumer yet. Wrong construction or
-  -- circular? No.
+  -- function is constant") was shared with `shEval1`'s membership proof: extracted as
+  -- `coind_invariants_apply_eq`, which also isolates the upstream `Representation.coind` seam.
+  -- Wrong construction or circular? No. The flag here declares only the `corNorm` seam of the
+  -- `change corNormRaw …` step (task port-debt-foundations-shapiro-1-1).
   classical
   set A := Rep.res H.subtype B with hA
-  -- A `G`-invariant coinduced function is constant.
+  -- A `G`-invariant coinduced function is constant (`coind_invariants_apply_eq`).
   have hconst : ∀ (x : (coind H.subtype A).ρ.invariants) (σ : G),
-      (x.1 : G → A) σ = (x.1 : G → A) 1 := by
-    intro x σ
-    have hinv : ((coind H.subtype A).ρ σ) x.1 = x.1 :=
-      (Representation.mem_invariants _ _).1 x.2 σ
-    have h2 := congrArg (fun z : A.ρ.coindV H.subtype => (z : G → A) 1) hinv
-    simpa [Representation.coind_apply] using h2
+      (x.1 : G → A) σ = (x.1 : G → A) 1 := coind_invariants_apply_eq H A
   -- Its value at `1` is `H`-invariant.
   have ha : ∀ (x : (coind H.subtype A).ρ.invariants) (h : H),
       A.ρ h ((x.1 : G → A) 1) = (x.1 : G → A) 1 := by

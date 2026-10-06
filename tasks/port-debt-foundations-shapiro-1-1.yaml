@@ -19,10 +19,13 @@ description: |
   `cor_comp_sh_eq_zero` (Shapiro.lean, section `DegreeZeroCounit`) keeps
   `set_option backward.isDefEq.respectTransparency false in`, annotated top-level as
   `CFT.Foundations.Shapiro::backward.isDefEq.respectTransparency=false::cor_comp_sh_eq_zero`
-  (`cause: construction`, `needs: [CFT.Foundations.corNorm]`). Measured in that task: with the flag replaced by
-  `attribute [local implicit_reducible] groupCohomology.functor in` (above the docstring) the module compiles,
-  but seamcheck then reports a HIDDEN `ours` row `cor_comp_sh_eq_zero  needs_ours = [CFT.Foundations.corNorm]`:
-  the step
+  (`cause: construction`, `needs: [CFT.Foundations.corNorm]`). Measured in that task's revision 3, on the code
+  it landed (the `Representation.coind` evaluation `hconst` is now the separate theorem `coind_invariants_apply_eq`,
+  which carries its own declared `upstream` flag, so it is NOT this task's concern): with the flag replaced by
+  `attribute [local implicit_reducible] groupCohomology.functor in` (above the docstring) the module compiles
+  (without that attribute the closing `rw [groupCohomology.functor_map, e3]` fails), but seamcheck then reports a
+  HIDDEN `ours` row `cor_comp_sh_eq_zero  needs_ours = [CFT.Foundations.corNorm]` (minimal, not a superset; err
+  `ARG Rep.invariantsFunctor._proof_2 …`; no `Representation.coind` residue left on this row): the step
 
   ```
   change corNormRaw B H ((shEval1 H A x : A))
@@ -47,8 +50,10 @@ description: |
      then continue with `rw [shEval1_coe_apply, shCounit_hom_apply, corNormRaw, LinearMap.sum_apply]`. If the right-hand
      side needs its coercion respelled, a local rfl `have` at the goal's spelling is the idiom used for `hsymm` in
      `sh_zero_cochain` (quantify over the element at the goal's type, type-ascribe on the right).
-  3. Replace the flag by `attribute [local implicit_reducible] groupCohomology.functor in` (measured sufficient for the
-     closing `rw [... groupCohomology.functor_map, e3]`).
+  3. Replace the flag by `attribute [local implicit_reducible] groupCohomology.functor in` (measured in revision 3 of
+     port-debt-foundations-shapiro-1 to make the theorem compile flag-off on the current code; the remaining
+     seamcheck failure was the `corNorm` row only — re-run seamcheck after step 2 to confirm the row now names no
+     CFT constant; if a Mathlib-only residue remains, that is the `upstream` annotation of step 4).
   4. `lake build` (full: Corestriction is upstream of much of the tree), then
      `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.Shapiro`: the row
      must show `needs_ours = []`. Replace the top-level annotation by `CFT.Foundations.Shapiro::upstream::cor_comp_sh_eq_zero`

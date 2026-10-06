@@ -1169,6 +1169,7 @@ additive map this *is* `dualityPairing`, whose codomain `Ĥ²⁻ⁱ(G,A) →+ QM
 the underlying group of the dual.  (The topological/continuity refinement of the
 codomain is deferred to `dual-1-3`; see the section comment.) -/
 -- blueprint.tex dual:topological-pairing (b) (adjoint pairing θᵢ, i ≤ 0)
+@[implicit_reducible]
 noncomputable def thetaLeZero (A C : Rep ℤ G) [Module.Finite ℤ A]
     (fmC : FormationModule C) (hCd : IsDiscrete C) (i : ℤ) (hi : i ≤ 0) :
     ↥(tateProfinite (homRep A C) i) →+ ↥(tateProfinite A (2 - i)) →+ QModZ :=
@@ -1177,6 +1178,7 @@ noncomputable def thetaLeZero (A C : Rep ℤ G) [Module.Finite ℤ A]
 /-- **The adjoint pairing map** `θᵢ` for `i ≥ 2` (`dual:topological-pairing`(b)):
 the adjoint of the swapped duality pairing `dualityPairingSwapped`. -/
 -- blueprint.tex dual:topological-pairing (b) (adjoint pairing θᵢ, i ≥ 2)
+@[implicit_reducible]
 noncomputable def thetaGeTwo (A C : Rep ℤ G) [Module.Finite ℤ A]
     (fmC : FormationModule C) (hCd : IsDiscrete C) (i : ℤ) (hi : 2 ≤ i) :
     ↥(tateProfinite (homRep A C) i) →+ ↥(tateProfinite A (2 - i)) →+ QModZ :=
@@ -1361,6 +1363,14 @@ theorem dualityPairing₂_apply (A C : Rep ℤ G) [Module.Finite ℤ A]
             (by omega) (by omega) (by omega) ≫
           eqToHom (by rw [show i + (2 - i) = 2 by ring]))
         (x ⊗ₜ[ℤ] y)) :=
+  rfl
+
+/-- `thetaGeTwo` (the adjoint of `dualityPairingSwapped`) is the duality pairing
+`dualityPairing₂`: the two pairings are built from the same swapped cup by the same
+hand-uncurrying.  The rfl API lemma consumers rewrite with instead of unfolding. -/
+theorem thetaGeTwo_eq_dualityPairing₂ (A C : Rep ℤ G) [Module.Finite ℤ A]
+    (fmC : FormationModule C) (hCd : IsDiscrete C) (i : ℤ) (hi : 2 ≤ i) :
+    thetaGeTwo A C fmC hCd i hi = dualityPairing₂ A C fmC hCd i hi :=
   rfl
 
 /-- **The finite-layer duality pairing** for `i ≥ 2` (`dual:topological-pairing`(b),

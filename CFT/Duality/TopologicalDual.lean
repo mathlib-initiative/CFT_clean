@@ -128,6 +128,7 @@ synonym so the discrete-topology instance does not leak onto the bare `QModZ`
 (which the rest of the development keeps topology-free).  We deliberately avoid
 Mathlib's `PontryaginDual`/`Circle`, whose coefficient object is `ℝ/ℤ`, not `ℚ/ℤ`. -/
 -- blueprint.tex dual:topological-pairing (b) (coefficient object ℚ/ℤ of `X^∨`)
+@[implicit_reducible]
 def QModZd : Type := QModZ
 
 namespace QModZd
@@ -138,9 +139,11 @@ instance : DiscreteTopology QModZd := ⟨rfl⟩
 
 /-- The identity identification `QModZd ≃+ QModZ` (both are `ℚ/ℤ`; only the
 topology differs). -/
+@[implicit_reducible]
 def equiv : QModZd ≃+ QModZ := AddEquiv.refl QModZ
 
 /-- Reinterpret a `ℚ/ℤ`-valued hom as landing in the discrete `QModZd`. -/
+@[implicit_reducible]
 def ofHom {X : Type*} [AddZeroClass X] (f : X →+ QModZ) : X →+ QModZd := f
 
 @[simp] theorem ofHom_apply {X : Type*} [AddZeroClass X] (f : X →+ QModZ) (x : X) :
@@ -256,6 +259,7 @@ content is continuity of the assembled map on the *compact* source. -/
 `θᵢ(eSrc x)` on the discrete `A`-side incarnation `TateDisc A (2-i)`.  Continuity of
 each character is automatic (`TateDisc` is discrete). -/
 -- blueprint.tex dual:topological-pairing (b) (θᵢ into Hom_cts, i ≤ 0)
+@[implicit_reducible]
 noncomputable def thetaLeZeroCts (A C : Rep ℤ G) [Module.Finite ℤ A]
     (fmC : FormationModule C) (hCd : IsDiscrete C) (i : ℤ) (hi : i ≤ 0)
     (hlc : IsLevelCompact (homRep A C))
@@ -301,7 +305,6 @@ theorem dualityPairing_eq_invG_cup (A C : Rep ℤ G) [Module.Finite ℤ A]
   classical
   have hm : (1 : ℤ) ≤ 2 - i := by omega
   have hq : (1 : ℤ) ≤ i + (2 - i) := by omega
-  have hdegℤ : i + (2 - i) = 2 := by ring
   -- The finite-layer characterization of the chosen cup (its `choose_spec`), read as
   -- `IsProfiniteCupPairing` (definitionally the same ∀-U statement).
   have hchar : CFT.ProfiniteCup.IsProfiniteCupPairing (homRep A C) A C (evalPairing A C)
@@ -315,12 +318,7 @@ theorem dualityPairing_eq_invG_cup (A C : Rep ℤ G) [Module.Finite ℤ A]
     CFT.ProfiniteCup.profiniteCup_compat_inflation (homRep A C) A C (evalPairing A C)
       i (2 - i) hi hm hq _ cup hchar (hcup.1 hi hm hq)
   -- Unfold `dualityPairing` to the `invG ∘ (chosen cup cast)` form, then rewrite the cup.
-  change invG C fmC hCd (ModuleCat.Hom.hom
-      (Classical.choose (CFT.ProfiniteCup.exists_profiniteCupPairing
-          (homRep A C) A C (evalPairing A C) i (2 - i) hi hm hq) ≫
-        eqToHom (by rw [hdegℤ]))
-      (x ⊗ₜ[ℤ] y)) = _
-  rw [huniq]
+  rw [dualityPairing_apply, huniq]
 
 open MonoidalCategory in
 /-- **Whole-group `inv_G ∘ cup` bridge for the vertical pairing map** `θ = thetaLeZeroCts`
@@ -420,6 +418,7 @@ evaluation pairing (cast to degree `2`).  It is the residual analytic leg: the
 second leg (the invariant map `inv_{G/V}`) lands in the **finite** class group
 `H²(G/V, C^V)`, whose continuity is automatic. -/
 -- blueprint.tex dual:topological-pairing (b) (finite-layer cup with fixed y, i ≤ 0)
+@[implicit_reducible]
 noncomputable def finiteLayerCupChar (A C : Rep ℤ G) [Module.Finite ℤ A]
     (hlc : IsLevelCompact (homRep A C)) (i : ℤ) (hi : i ≤ 0) (V : OpenNormalSubgroup G)
     (yV : ↥(groupCohomology (Rep.quotientToInvariants A (V : Subgroup G)) (2 - i).toNat)) :
@@ -1011,10 +1010,6 @@ Source `Ĥⁱ(G,Hom(A,C))` discrete (`i ≥ 1`); target dual of the profinite
 assembled map is continuous automatically (discrete source); the non-trivial
 content is that each `θᵢ x` is continuous on the *profinite* `A`-side. -/
 
--- BUMP (A.1): the `rw [← hpi]` motive carries `xU : (finiteLayerSystem …).obj (op U)` against
--- `groupCohomology (Rep.quotientToInvariants …) i.toNat`, `default`-defeq only; needs the `.types`
--- knob.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Continuity of the value characters `θᵢ x` for `i ≥ 2`**
 (`dual:topological-pairing`(b)): for a fixed source class `x`, the character
 `θᵢ(x) : Ĥ²⁻ⁱ(G,A) →+ ℚ/ℤ` is continuous on the profinite incarnation
@@ -1072,9 +1067,8 @@ theorem thetaGeTwo_value_continuous (A C : Rep ℤ G) [Module.Finite ℤ A]
       AddEquiv.coe_toAddMonoidHom]
     have hpi : ModuleCat.Hom.hom (tateProfiniteπ A (2 - i) hj U) (eTgt w)
         = (limit.π F' U) (Additive.toMul w) := hTgtπ U (Additive.toMul w)
-    change (dualityPairing₂ A C fmC hCd i hi (TateDisc.equiv (homRep A C) i x)
-        (eTgt w) : QModZd) = _
-    rw [← hxU, dualityPairing₂_reflection A C fmC hCd i hi U xU (eTgt w), ← hpi]
+    rw [thetaGeTwo_eq_dualityPairing₂, ← hxU,
+      dualityPairing₂_reflection A C fmC hCd i hi U xU (eTgt w), ← hpi]
   rw [hfun]
   exact continuous_of_discreteTopology.comp
     ((ProfiniteGrp.Hom.hom (limit.π F' U)).continuous.comp continuous_toMul)
@@ -1085,6 +1079,7 @@ theorem thetaGeTwo_value_continuous (A C : Rep ℤ G) [Module.Finite ℤ A]
 `TateDisc (homRep A C) i` it sends `x` to the character `θᵢ(x)` on the profinite
 `A`-side incarnation, continuous by `thetaGeTwo_value_continuous`. -/
 -- blueprint.tex dual:topological-pairing (b) (θᵢ into Hom_cts, i ≥ 2)
+@[implicit_reducible]
 noncomputable def thetaGeTwoCts (A C : Rep ℤ G) [Module.Finite ℤ A]
     (fmC : FormationModule C) (hCd : IsDiscrete C) (i : ℤ) (hi : 2 ≤ i)
     (hj : (2 - i : ℤ) ≤ 0)
@@ -1132,6 +1127,7 @@ has discrete domain), so this regime is **fully proved** here. -/
 `TateDisc (homRep A C) 1` it sends `x` to the character `θ₁(x)` on the discrete
 `A`-side incarnation `TateDisc A 1`; continuity of each character is automatic. -/
 -- blueprint.tex dual:topological-pairing (b) (θᵢ into Hom_cts, i = 1)
+@[implicit_reducible]
 noncomputable def thetaOneCts (A C : Rep ℤ G) [Module.Finite ℤ A]
     (fmC : FormationModule C) (hCd : IsDiscrete C) :
     TateDisc (homRep A C) 1 → (TateDisc A 1 →ₜ+ QModZd) :=

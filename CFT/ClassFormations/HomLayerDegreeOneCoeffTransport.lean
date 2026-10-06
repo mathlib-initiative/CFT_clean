@@ -75,4 +75,18 @@ noncomputable def homFixedLayerDegreeOneCoeffTransport
       (tateCohomologyFunctor 1).mapIso
         (homFixedRepIso A C U₀ htriv)).toLinearEquiv.toAddEquiv
 
+omit [TotallyDisconnectedSpace G] in
+/-- The value of `homFixedLayerDegreeOneCoeffTransport` (its rfl API lemma, the intended
+unfolding point for consumers): the reversed degree bridge `Ĥ¹ ≅ H¹` followed by the
+coefficient transport, applied as a morphism. -/
+theorem homFixedLayerDegreeOneCoeffTransport_apply
+    (A C : Rep ℤ G) (U₀ : OpenNormalSubgroup G)
+    (htriv : ∀ (u : (U₀ : Subgroup G)) (a : A), A.ρ (u : G) a = a)
+    (x : groupCohomology (Rep.quotientToInvariants ((Rep.ihom A).obj C) (U₀ : Subgroup G)) 1) :
+    homFixedLayerDegreeOneCoeffTransport A C U₀ htriv x
+      = ((CFT.Foundations.tateCohomologyIsoGroupCohomology
+            (Rep.quotientToInvariants ((Rep.ihom A).obj C) (U₀ : Subgroup G)) 1).symm ≪≫
+          (tateCohomologyFunctor 1).mapIso (homFixedRepIso A C U₀ htriv)).hom.hom x :=
+  rfl
+
 end CFT.ClassFormations

@@ -86,25 +86,34 @@ private lemma homFixedLayerTransport_eq (A C : Rep ℤ G) (U₀ : OpenNormalSubg
           ((groupCohomology.map (MonoidHom.id (G ⧸ (U₀ : Subgroup G)))
               (homFixedRepIso A C U₀ htriv).hom 1).hom x_U) := by
   have : (U₀ : Subgroup G).Normal := U₀.isNormal'
-  have key : homFixedLayerDegreeOneCoeffTransport A C U₀ htriv x_U
-      = ((tateCohomologyIsoGroupCohomology
-              (Rep.quotientToInvariants (homRep A C) (U₀ : Subgroup G)) 1).symm ≪≫
-            (tateCohomologyFunctor 1).mapIso
-              (homFixedRepIso A C U₀ htriv)).hom.hom x_U := rfl
-  rw [key, Iso.trans_hom, ModuleCat.comp_apply, Iso.symm_hom, Functor.mapIso_hom]
+  rw [CFT.ClassFormations.homFixedLayerDegreeOneCoeffTransport_apply, Iso.trans_hom,
+    ModuleCat.comp_apply, Iso.symm_hom, Functor.mapIso_hom]
   -- naturality of `(isoGroupCohomology 1).inv`
   have nat := (TateCohomology.isoGroupCohomology (R := ℤ)
       (G := G ⧸ (U₀ : Subgroup G)) 1).inv.naturality (homFixedRepIso A C U₀ htriv).hom
   have natApp := ConcreteCategory.congr_hom nat x_U
-  -- `simp only [ModuleCat.comp_apply]` no longer fires here: the composite's middle object is
-  -- `(groupCohomology.functor ℤ _ 1).obj _`, only `default`-defeq to `groupCohomology _ 1`
-  -- (BUMP.md A.1); `erw` unifies at `default`.
+  -- `rw`/`simp only [ModuleCat.comp_apply]` do not fire here (`rw`: "did not find an occurrence
+  -- of `(ConcreteCategory.hom (?f ≫ ?g)) ?x`"; `ModuleCat.hom_comp` likewise): the composite's
+  -- middle object is `(groupCohomology.functor ℤ _ 1).obj _`, only `default`-defeq to
+  -- `groupCohomology _ 1` (BUMP.md A.1, Mathlib's plain `groupCohomology.functor`); `erw`
+  -- unifies at `default`.
   erw [ModuleCat.comp_apply, ModuleCat.comp_apply] at natApp
   -- `groupCohomology.functor.map = groupCohomology.map (id) _ 1`
   simp only [groupCohomology.functor_map] at natApp
   -- `(isoGroupCohomology 1).inv.app M = (tateCohomologyIsoGroupCohomology M 1).inv`
   simp only [CFT.Foundations.tateCohomologyIsoGroupCohomology, Iso.app_inv]
   exact natApp.symm
+
+/-- The two presentations of the canonical map `ℚ ⧸ span ℤ {1} → ℚ/ℤ` agree:
+`spanToZmultiples` (into `QModZ`) and `qModAddCircleEquiv` (into `AddCircle (1 : ℚ)`,
+which is `QModZ` by definition). -/
+private lemma spanToZmultiples_eq_qModAddCircleEquiv (q : ℚ ⧸ Submodule.span ℤ {(1 : ℚ)}) :
+    spanToZmultiples q = (qModAddCircleEquiv q : QModZ) := by
+  induction q using Submodule.Quotient.induction_on with
+  | _ q =>
+    rw [spanToZmultiples, Submodule.liftQ_apply, qModAddCircleEquiv,
+      LinearEquiv.coe_ofLinearMap, Submodule.liftQ_apply, AddMonoidHom.coe_toIntLinearMap,
+      AddMonoidHom.coe_toIntLinearMap, CFT.ClassFormations.qmodHom]
 
 omit [TotallyDisconnectedSpace G] in
 -- blueprint.tex cf:nakayama-tate-profinite (i = 1) / tn:nakayama-tate (dual form, finite layer)
@@ -155,13 +164,7 @@ theorem finiteLayerDualityPairing₁_eq_charCoord
       ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A (U₀ : Subgroup G)) 1).inv.hom
           y_U)]
   -- LHS: unfold `finiteLayerDualityPairing₁` to `invLayer` of the both-positive cup.
-  have lhsDef : finiteLayerDualityPairing₁ A C fmC U₀ x_U y_U
-      = ((invLayer C fmC U₀.toOpenSubgroup
-          (ModuleCat.Hom.hom
-              (CFT.ProfiniteCup.profiniteLayerCupPos (homRep A C) A C (CFT.Cup.evalPairing A C)
-                  1 1 le_rfl le_rfl U₀ ≫ eqToHom hobj)
-            (x_U ⊗ₜ[ℤ] y_U)) : cyclicTarget _) : QModZ) := rfl
-  rw [lhsDef]
+  rw [finiteLayerDualityPairing₁_apply]
   -- LHS invariant map: `invLayer = spanToZmultiples ∘ zmodQZ ∘ invTop`.
   rw [finiteLayerInvMapBridge (C := C) fmC U₀.toOpenSubgroup hn
       (fundamentalCocycleLayer fmC U₀.toOpenSubgroup)
@@ -198,7 +201,6 @@ theorem finiteLayerDualityPairing₁_eq_charCoord
     rfl
   -- `spanToZmultiples` and `qModAddCircleEquiv` are the same canonical map
   -- `ℚ ⧸ span ℤ {1} → QModZ` (defeq), so the remaining equality is definitional.
-  rw [hB]
-  rfl
+  rw [hB, spanToZmultiples_eq_qModAddCircleEquiv]
 
 end CFT.Duality

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l53-1
 title: "Port 4 ClassFormations module(s), import level 53, slab 18: DeflationCupProjectionNakayama, HomLayerProfiniteFinite, RelativeTNFaithfulPontryagin, TateLESStatementPPart"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l01-2, port-classformations-l02-1, port-classformations-l03-1, port-classformations-l04-1, port-classformations-l19-2, port-classformations-l21-1, port-classformations-l44-3, port-classformations-l46-1, port-classformations-l47-3, port-classformations-l48-3, port-classformations-l51-3, port-classformations-l52-2, port-cup-l13-1, port-profinitecohomology-l06-2, port-profinitecohomology-l07-3]
 summary: "Port 4 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
@@ -58,3 +58,32 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+  Completed 2026-10-06 (worktree_000529): all four modules ported, full build green, GATE PASS (hidden ours 0, declared 0).
+  - Retired names: `fixedRep` (opened from ProfiniteCohomology) -> `Rep.quotientToInvariants` (HomLayerProfiniteFinite;
+    dead `open ... (fixedRep)` dropped in RelativeTNFaithfulPontryagin); `Foundations.tateCohomology(Functor)` -> Mathlib's
+    `tateCohomology(Functor)` (DeflationCupProjectionNakayama). No map entries added.
+  - File-level `attribute [local instance] Fintype.ofFinite` (DeflationCupProjectionNakayama): plain deletion failed
+    (Mathlib `tateCohomology` needs Fintype), replaced by `private ... instFintypeOfFiniteDCPNakayama`.
+  - Tagged `@[implicit_reducible]` (verdict files written): `resIhomIso` (Rep.mkIso of LinearEquiv.refl),
+    `finiteHeartHomInflation` (alias of tateSurjInflation), `finiteHeartHomInflationMul` (toMultiplicative of a composite)
+    in FiniteNakayamaTatePontryaginNat; `pPrimaryMap` (codRestrict, shape of the tagged pSylowMap) in ProfinitePSylowMap.
+  - API lemmas `tateδUnbounded_zero` / `tateδUnbounded_zero_apply` added to TateLESConnectingUnbounded (verdict api-lemma).
+  - nakayamaPairing_inf_eq: the heart deflation is now rewritten with `tateSurjDeflation_eq_finiteHeartADeflation`
+    instead of being matched by defeq in the final `exact`.
+  - Long proofs: tateLES_pPart 145 -> 64 lines (extracted part-(ii) node exactness for the unbounded family, the
+    transported-topology p-Sylow block, the Function.Exact bridge; comment above it); nakayamaPairing_defl_eq_core
+    75 -> 32 (extracted `tateCup_swapEvalPairing_resIhomIso`); finite_tateLayer_homRep 58 -> 30 (extracted
+    `finite_free_quotientToInvariants`).
+  - Remaining hidden rows are upstream-only (eqToHom/Eq.mpr, IsSMulRegular) or ours-blocked OK (tateSurjInflation,
+    tateCup in the two Nakayama cup identities).
+  Lessons:
+  - Next time a seamcheck row is uncaptured (min_checks 1, huge `needs`), run seamcheck with the gate's
+    `--upstream superset --uncaptured-ours-check-units 1000000` before spending budget: its `blockours` verdict says
+    whether any `ours` constant is really load-bearing (here 2 of 4 such rows were OK and needed nothing); ~130 s for two modules.
+  - Watch for `Rep.hom_ext` + `TensorProduct.ext'` goals over `Rep.res`/`Rep.ihom` carriers: they are not type-correct at
+    `.implicit`, so no `rw`/`simp` API lemma fires; tagging the iso-relabel definition is the only cheap fix.
+  - Next time a ported proof matches a definition against its specialization in a terminal `exact` (e.g.
+    `tateSurjDeflation` vs `finiteHeartADeflation`), look for the existing `_eq_` reconciliation lemma and `rw` with it
+    up front; the docstring usually names it even when the proof does not use it.
+  - Next time the linter says "goal is a proposition, so `let` is preferred over `letI`", apply it to every flagged
+    line (`letI`->`let`, `haveI`->`have`): tactic-mode `let`/`have` still register local instances.

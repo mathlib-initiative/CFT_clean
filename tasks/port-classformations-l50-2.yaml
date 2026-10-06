@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l50-2
 title: "Port 6 ClassFormations module(s), import level 50, slab 18: CofinalLayerHomTNPosResidualCoeffTransport, DeflationCupProjection, ReciprocityInflationBridge, SeamKerDivisionLift, SeamPSylowAssembly, TateLESExactA''Unbounded"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l02-1, port-classformations-l03-1, port-classformations-l09-2, port-classformations-l19-2, port-classformations-l48-2, port-classformations-l49-2, port-classformations-l49-3, port-cup-l22-1, port-cup-l28-1, port-finitereciprocity-l48-1, port-finitereciprocity-l49-1, port-profinitecohomology-l01-1, port-profinitecup-l26-1]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
@@ -61,7 +61,7 @@ notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
 
-  Session 2026-10-06 (worktree_000496): all six modules present, green, warnings zero, statements = port-source
+  Session 2026-10-06 (worktree_000496): GATE PASS (49 theorems, hidden ours 0, uncaptured ours-blocked OK 5). All six modules present, green, warnings zero, statements = port-source
   (one map row: the dropped `T2Space` positional argument of `pSylowRetraction`, see retirement_map.json).
   - Seams cleared by API lemmas (new, rfl bodies, in DeflationCupProjection): `tateSurjInflation_two`,
     `tateSurjDeflation_eq_deflation_comp_deflCoeffIso_inv`, `deflCoeffIso_eq`, `zrepResKerIso_hom_hom_apply`,

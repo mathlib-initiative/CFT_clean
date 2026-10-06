@@ -93,6 +93,7 @@ layer's own open normal subgroup, so the residual quotient at `V` is
 `homReducedQuot` (`HomLayerReducedInflation.lean`) specialised to
 `U = W_U = V`, `K = W_K = W`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — reduced quotient q̄ (i ≤ 0 cofinal layer)
+@[implicit_reducible]
 noncomputable def cofinalNonposReducedQuot (V W : OpenNormalSubgroup G)
     (hWV : (W : Subgroup G) ≤ (V : Subgroup G)) :
     letI : (V : Subgroup G).Normal := V.isNormal'

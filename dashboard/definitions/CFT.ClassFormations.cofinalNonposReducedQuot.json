@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.cofinalNonposReducedQuot",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the def (NakayamaTateNonposResidualNTRecon.lean); its body is `homReducedQuot V W V W hWV hWV`, a pure specialisation wrapper",
+   "outcome": "seam removed: `cofinalNonposResCoeffIso_eq_residualCoeffReconIso` (stated across `Rep.res (cofinalNonposReducedQuot …)` vs `Rep.res (homReducedQuot …)`) and `cofinalNonposResOrdinarySquare` no longer list it in `needs`",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.NakayamaTateNonposResidualCSideOrdinarySquare CFT.ClassFormations.NakayamaTateNonposResidualCoeffIsoBridge (2026-10-08): Bridge 0 fails; OrdinarySquare remaining needs are Mathlib-convention only"
+  }
+ ],
+ "reason": "Transparent wrapper: a one-term specialisation of `homReducedQuot` with no structure of its own; consumers state results across both spellings.",
+ "task": "port-classformations-l56-2",
+ "date": "2026-10-08"
+}

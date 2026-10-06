@@ -1597,10 +1597,7 @@ theorem sTwo_f_deltaThreeZ (a : ℚ) (n : ℤ) (hn : (n : ℚ) = Fintype.card G 
           (MonoidAlgebra.single σ (1 : ℤ)) abar := by
     simp only [Representation.norm, LinearMap.coe_sum, Finset.sum_apply]
     refine Finset.sum_congr rfl (fun σ _ => ?_)
-    change (sTwo (G := G)).X₂.ρ σ (deltaThreeLift a)
-        = @TensorProduct.tmul ℤ _ _ _ _ _
-            (Rep.leftRegular ℤ G).hV2 (CFT.Foundations.QZMod (G := G)).hV2
-            (MonoidAlgebra.single σ (1 : ℤ)) abar
+    rw [deltaThreeLift]
     -- `ℚ/ℤ` factor is trivial, so `ρ σ (x ⊗ ā) = (leftRegular.ρ σ x) ⊗ ā` definitionally.
     change @TensorProduct.tmul ℤ _ _ _ _ _
           (Rep.leftRegular ℤ G).hV2 (CFT.Foundations.QZMod (G := G)).hV2

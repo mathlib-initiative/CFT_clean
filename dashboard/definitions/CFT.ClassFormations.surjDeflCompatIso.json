@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.surjDeflCompatIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `surjDeflCompatIso` (CFT/ClassFormations/DeflationCupProjectionGen.lean), its compatibility proof replaced by the API lemma `kerQuotEquiv_mk`; the same replacement in the body of `tateSurjDeflation` (CFT/ClassFormations/DeflationCupProjection.lean, body only, signature untouched); `tateSurjDeflation_eq_gen` proved by `rw [tateSurjDeflation]; rfl` instead of `simp only [tateSurjDeflation, surjDeflCompatIso]`.",
+   "outcome": "`tateSurjDeflation_eq_gen` passes the strict check (was hidden FAIL, needs_ours [kerQuotEquiv] through the inline `simp only [kerQuotEquiv, …]` proof inlined from both bodies); the `.types false` marker on `surjDeflCompatIso` was dropped.",
+   "evidence": "seamcheck .lake/seams3.json on CFT.ClassFormations.DeflationCupProjectionGen: checked 3, fail 0; full `lake build` green."
+  }
+ ],
+ "reason": "Transparent wrapper: an iso relabel, `tateCohomologyIsoOfCompatiblePair (kerQuotEquiv π hπ) (resFixedTrivIso π (kerQuotEquiv π hπ) (kerQuotEquiv_mk π hπ) Y) q` at known arguments; it is literally the relabel inside `tateSurjDeflation`.",
+ "task": "port-classformations-l52-2",
+ "date": "2026-10-06"
+}

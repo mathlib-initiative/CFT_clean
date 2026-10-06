@@ -45,6 +45,7 @@ variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+set_option backward.isDefEq.respectTransparency false in
 /-- **Trivial-action coefficient square for the evaluation pairing**
 (blueprint `tn:nakayama-tate` coefficient identification at a finite layer).
 

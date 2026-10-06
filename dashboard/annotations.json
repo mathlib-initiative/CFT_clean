@@ -11508,6 +11508,15 @@
   "task": "port-profinitecup-l49-2",
   "date": "2026-10-06"
  },
+ "CFT.Duality.FiniteLayerCupNegContinuity::backward.isDefEq.respectTransparency=false::finiteLayerCupCoeffNegRight_coe": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tensorCoeff"
+  ],
+  "note": "Task port-duality-l48-4. The port-source proof is `change …; rfl` through the coefficient leg `finiteLayerCupCoeffNeg = tensorCoeff ≫ fixedRepMap (evalPairing A C)`; `finiteLayerCupCoeffNeg` and `fixedRepMap` are tagged `@[implicit_reducible]`, the remaining CFT constant is `tensorCoeff` (a `Rep.ofHom` of a `codRestrict`, verdict api-lemma in dashboard/definitions/CFT.ProfiniteCohomology.tensorCoeff.json, task port-profinitecohomology-l22-1). Repointing through `tensorCoeff_hom_apply_tmul` is blocked by the rest of the row: the uncaptured residual also unfolds Mathlib's `Rep.ihom`/`ihom.ev`/braiding to evaluate `evalPairing` on a pure tensor (the same upstream mismatch recorded at `CFT.Cup.evalPairing_hom_tmul`), and there is no `fixedRepMap` value lemma; seamcheck row uncaptured (ours-blocked .default check fails), so the marker is kept.",
+  "task": "port-duality-l48-4",
+  "date": "2026-10-06"
+ },
  "CFT.Duality.FiniteLayerCupNegMap::backward.isDefEq.respectTransparency.types=false::negSuccSrcClass_eq_tateNegClass": {
   "cause": "upstream",
   "needs": [
@@ -11519,6 +11528,16 @@
   ],
   "note": "Marker inherited from port-source (BUMP A.1, `.types` knob): without it `rw [ShortComplex.moduleCatCyclesIso_inv_iCycles_apply]` fails (\"Did not find an occurrence\", the goal's `iCycles` is `(finiteLayerSc …).iCycles` vs `(tateComplex _).iCycles` spelled through Mathlib's `CochainComplex.ConnectData`/`tateComplexFunctor`). After `@[implicit_reducible]` on `CFT.Duality.negSuccSrcClass` (this task) seamcheck's load-bearing set names no CFT constant; the residual unfolds Mathlib's Tate-complex construction (`tateCohomologyFunctor`, `HomologicalComplex.homologyπ`, `ShortComplex.moduleCatLeftHomologyData`).",
   "task": "port-duality-l47-2",
+  "date": "2026-10-06"
+ },
+ "CFT.Duality.FiniteLayerCupTNAgreement::backward.isDefEq.respectTransparency=false::evalPairing_fixedLayer_coeff_square": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.homFixedRepIsoOfSubgroup",
+   "CFT.ProfiniteCohomology.tensorCoeff"
+  ],
+  "note": "Task port-duality-l48-4. The tmul case is `rfl` across `tensorCoeff` (verdict api-lemma, port-profinitecohomology-l22-1) and the tactic-built `homFixedRepIsoOfSubgroup` (verdict difficult, this task: dashboard/definitions/CFT.ClassFormations.homFixedRepIsoOfSubgroup.json); the wrapper `homFixedRepIso` is now `@[implicit_reducible]`. Repointing through `homFixedRepIso_hom_hom_apply_coe` fails because the port-source statement itself (`(homFixedRepIso …).hom ⊗ₘ 𝟙 _ ≫ evalPairing (A^U) (C^U)`) is not type-correct at .implicit (Mathlib `Rep.ihom` vs `ihom`): `rw [Rep.hom_comp]` reports 'The target expression is not type-correct under the implicit transparency level'.",
+  "task": "port-duality-l48-4",
   "date": "2026-10-06"
  }
 }

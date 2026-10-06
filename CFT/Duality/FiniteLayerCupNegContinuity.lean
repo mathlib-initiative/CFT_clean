@@ -76,8 +76,8 @@ noncomputable abbrev finiteLayerCupCoeffNegRight
     (Rep.quotientToInvariants A (V : Subgroup G)).hV2
   fun m => (finiteLayerCupCoeffNeg A C V).hom (m ⊗ₜ[ℤ] w)
 
-omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G]
-  [Module.Finite ℤ A] in
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
+set_option backward.isDefEq.respectTransparency false in
 /-- **Underlying `C`-value of the finite-layer coefficient pairing**: for `m ∈
 Hom(A,C)^V` and `w ∈ A^V`, the coefficient pairing `finiteLayerCupCoeffNegRight w m`
 evaluates the hom `m` at the `A`-point `w`.  This is the element-level content of

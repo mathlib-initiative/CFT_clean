@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l48-4
 title: "Port 3 Duality module(s), import level 48, slab 17: FiniteLayerCupNegContinuity, FiniteLayerCupTNAgreement, HomRepLayerPPartIso"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l01-2, port-classformations-l47-3, port-cup-l22-1, port-duality-l02-1, port-duality-l45-1, port-duality-l47-2, port-tatenakayama-l21-1]
 summary: "Port 3 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
@@ -57,3 +57,34 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10-06 (worker, worktree_000473): all three modules ported, green, warning-free, GATE PASS.
+  - Retired names repointed: `fixedRep X U` -> `Rep.quotientToInvariants X U` (map row; also dropped from the
+    `open CFT.ProfiniteCohomology (…)` list); `CFT.Foundations.tateCohomology` -> `tateCohomology`;
+    `CFT.Foundations.tateCohomologyFunctor (k := ℤ)` -> `tateCohomologyFunctor (R := ℤ)` (existing rows);
+    `AddMonoid.IsTorsion` -> `IsAddTorsion` (row); proof-only: `tate_exact₁` (gone from Foundations) ->
+    Mathlib `TateCohomology.exact₁` (same statement, the old wrapper's body); deprecated
+    `TensorProduct.induction_on` -> `TensorProduct.inductionOn` (no `zero` case). No map entries added.
+  - File-level lines removed: `open scoped Classical` (NegContinuity: nothing needed it; the extracted
+    `continuous_negSuccTateValue_apply` carries `open scoped Classical in` because `negSuccTateValue` does);
+    `attribute [local instance] Fintype.ofFinite` (TNAgreement: not needed; PPartIso: private local instance
+    `instFintypeOfFiniteHomRepLayerPPartIso`); `attribute [local instance 100000] Rep.hV2` (dead since §C17).
+  - Tagged `@[implicit_reducible]` (wrappers; verdict files written): `finiteLayerCupCoeffNeg` (composite
+    `tensorCoeff ≫ fixedRepMap`), `finiteLayerCupNegCochain` and `finiteLayerCupNegMap` (single applications) in
+    FiniteLayerCupNegMap.lean; `homFixedRepIso` (specialisation of `homFixedRepIsoOfSubgroup`) in
+    FiniteLayerHomTN.lean; `layerPPrimaryQMap` here. Hidden ours 6 -> 2.
+  - Declared (+ annotations, cause construction): `finiteLayerCupCoeffNegRight_coe` (tensorCoeff, verdict
+    api-lemma) and `evalPairing_fixedLayer_coeff_square` (tensorCoeff + homFixedRepIsoOfSubgroup, verdict
+    difficult written here: the port-source statement is not type-correct at .implicit, Rep.ihom vs ihom).
+  - `profiniteLayerCupPos_apply_eq_tateCup`: port-source `[DecidableEq (G ⧸ U)]` kept under
+    `set_option linter.unusedDecidableInType false in` (precedent TateNakayama/Duality.lean).
+  - Long proofs: finiteLayerCupNegMap_continuous 102 -> ~70 lines (extracted `continuous_negSuccTateValue_apply`);
+    finiteLayerCupCoeffNeg_apply_continuous ~55 lines: three-questions comments on both.
+  Lessons:
+  - Watch for `attribute [local instance] X in` on a declaration: the gate's rule 1 counts it as file-level too;
+    use the private local instance idiom (`ConcreteLayerDeflationNonpos.lean`) or a `have` in the proof.
+  - Next time an uncaptured seamcheck row names a tactic-built CFT iso inside a port-source statement, first try a
+    `rw [Rep.hom_comp]` on it: "target expression is not type-correct under the implicit transparency level" is
+    the proof that the seam is in the statement (Rep.ihom vs ihom), which settles a `difficult` verdict in 2 calls.
+  - Next time a module's sibling wrappers were ported in an earlier chunk (here FiniteLayerCupNegMap), tag them from
+    the consumer's chunk: the full rebuild of their importers cost one 15 s `lake build`, and it removed 4 of 6 rows.

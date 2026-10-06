@@ -70,6 +70,10 @@ noncomputable def negOneKerCompatIso (π : Γ' →* Γ) (hπ : Function.Surjecti
           QuotientGroup.quotientKerEquivOfRightInverse, MulEquiv.coe_mk,
           Equiv.coe_fn_mk, QuotientGroup.kerLift_mk]) Y) (-1)
 
+-- A transparent wrapper (a relabel of `tateCohomologyIsoOfCompatiblePair` at degree `-1`):
+-- tagged so consumers unfold it at `.implicit` (PORT_STANDARD rule 3).
+attribute [implicit_reducible] negOneKerCompatIso
+
 -- blueprint.tex profinite-cohom:deflation (clause (iii), degree -1); eq:finrec-infl-cup
 omit [DecidableEq Γ'] [DecidableEq Γ] in
 /-- **Degree-`(-1)` reconciliation of the honest surjection deflation.**

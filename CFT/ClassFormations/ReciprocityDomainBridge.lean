@@ -135,6 +135,10 @@ noncomputable def recDomainTransport (h : U ≤ K) :
     (recDomainInvEquiv A h).toModuleIso ≪≫
       (groupCohomology.H0Iso (Rep.quotientToInvariants A K)).symm
 
+-- A transparent wrapper (the iso composite `H0Iso ≪≫ toModuleIso ≪≫ H0Iso.symm`): tagged so
+-- consumers read its components at `.implicit` (PORT_STANDARD rule 3).
+attribute [implicit_reducible] recDomainTransport
+
 /-- Underlying-`A`-vector computation of `(cohH0FixedIsoInvariants A U).inv` through the
 `H0Iso` identification: it preserves the underlying vector of `A`. -/
 -- blueprint.tex cf:rec (domain identification `H⁰(C^U) ≅ C^G`, underlying-vector computation)
@@ -176,8 +180,6 @@ variable (A : Rep ℤ G) (U K : OpenNormalSubgroup G) (π : U ⟶ K)
 -- Linter kept off: the two `[DecidableEq …]` binders are part of the port-source statement;
 -- dropping them would change the signature (PORT_STANDARD rule 5).
 set_option linter.unusedDecidableInType false in
--- BUMP: A.1 (`respectTransparency.types`): `reciprocityDelta U K ≡ Subgroup.map (mk' U) K` seam.
-set_option backward.isDefEq.respectTransparency.types false in
 omit [IsTopologicalGroup G] in
 /-- **The degree-`0` domain-identification bridge** (`class-formations-9-1-3`).
 With `Γ = G⧸U`, `Δ = K/U`, `B = Rep.quotientToInvariants A U`, the domain identification

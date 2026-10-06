@@ -57,6 +57,10 @@ inflation setup `prop:finrec-inflation` with `Γ = G ⧸ U`. -/
 def reciprocityDelta (U K : OpenNormalSubgroup G) : Subgroup (G ⧸ U.toSubgroup) :=
   (K.toSubgroup).map (QuotientGroup.mk' U.toSubgroup)
 
+-- A transparent wrapper (the image subgroup `K.map (mk' U)`): tagged so consumers see
+-- `reciprocityDelta U K` as `K.map (mk' U)` at `.implicit` (PORT_STANDARD rule 3).
+attribute [implicit_reducible] reciprocityDelta
+
 instance (U K : OpenNormalSubgroup G) : (reciprocityDelta U K).Normal :=
   Subgroup.Normal.map inferInstance (QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
 
@@ -66,6 +70,10 @@ instance (U K : OpenNormalSubgroup G) : (reciprocityDelta U K).Normal :=
 noncomputable def reciprocityQuotientEquiv (U K : OpenNormalSubgroup G) (π : U ⟶ K) :
     (G ⧸ U.toSubgroup) ⧸ (reciprocityDelta U K) ≃* G ⧸ K.toSubgroup :=
   QuotientGroup.quotientQuotientEquivQuotient _ _ (leOfHom π)
+
+-- A transparent wrapper (a relabel of `QuotientGroup.quotientQuotientEquivQuotient`): tagged so
+-- consumers unfold it at `.implicit` (PORT_STANDARD rule 3).
+attribute [implicit_reducible] reciprocityQuotientEquiv
 
 omit [IsTopologicalGroup G] in
 /-- The action of `reciprocityQuotientEquiv` on a double coset `⟦⟦g⟧⟧`: it is

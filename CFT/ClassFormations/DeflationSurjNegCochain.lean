@@ -99,6 +99,10 @@ noncomputable def deflationTermNegLift (n : ℕ) :
           (ComplexShape.embeddingUpIntLE (-1)) (i := n) (i' := Int.negSucc n)
           (by simp only [ComplexShape.embeddingUpIntLE_f]; omega)).hom
 
+-- A transparent wrapper (the five-factor composite of known term maps): tagged so consumers
+-- read the composite at `.implicit` (PORT_STANDARD rule 3).
+attribute [implicit_reducible] deflationTermNegLift
+
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Cocycle preservation of `deflationTermNegLift`**: the term-level lift carries
 the Tate cocycles `ker ((tateComplex A).sc (Int.negSucc n)).g` into the target

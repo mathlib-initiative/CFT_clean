@@ -158,8 +158,10 @@ noncomputable def reciprocityLayerCoeffHomInv (U K : OpenNormalSubgroup G) (hUK 
           (Rep.quotientToInvariants A K.toSubgroup)
       rw [hfg])
 
--- BUMP: A.1 (`respectTransparency.types`): `reciprocityDelta U K ≡ Subgroup.map (mk' U) K` seam.
-set_option backward.isDefEq.respectTransparency.types false in
+-- A transparent wrapper (the composite `(resFunctor e⁻¹).map iso.hom ≫ eqToHom _`): tagged so
+-- consumers read the composite at `.implicit` (PORT_STANDARD rule 3).
+attribute [implicit_reducible] reciprocityLayerCoeffHomInv
+
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- The transported layer cohomology map `H²(G/K, C^K) → H²(Γ/Δ, B^Δ)`
 (`groupCohomology.map` along `e = reciprocityQuotientEquiv` and the layer-rep iso)
@@ -285,7 +287,6 @@ theorem reciprocityDelta_natCard_eq_relIndex (U K : OpenNormalSubgroup G) (_hUK 
   -- (`Subgroup.relIndex_ker`); here `ker (mk' U) = U` (`QuotientGroup.ker_mk'`).
   rw [reciprocityDelta, ← Subgroup.relIndex_ker, QuotientGroup.ker_mk']
 
-set_option backward.isDefEq.respectTransparency.types false in
 omit [TotallyDisconnectedSpace G] in
 /-- **Bridge identity (a)** (proof: `class-formations-9-1-2-2-3-2`).  The finite
 `tateInf2` of the transported layer fundamental class equals the positive-range

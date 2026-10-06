@@ -106,6 +106,12 @@ notes: |
   in TopologicalPairing (verdict dashboard/definitions/CFT.Duality.apexNatIso.json); allow probe with the 87 recorded
   Mathlib constants OK after the tag (MIN Mathlib-only); full build green; GATE PASS with the module changed (the gate still
   lists the row as 1M-undecided — the allow probe is the decision, report §4).
+  UPDATE (merge-race round, worktree_000498): merged port/cft (1f52030aa); conflict only in
+  tasks/port-debt-finitereciprocity-invtop-1.yaml (kept port/cft's status complete / priority default, both notes).
+  invtop-1 is now COMPLETE upstream (zmodToQModZ_invTop_eq marker removed; invTop/tnZeroDual verdicts written), so the
+  dependency is satisfied: the next session runs the NEXT SESSION steps above (incl. re-checking the fourth row
+  FiniteNakayamaTatePontryaginNat::nakayamaTateDualIso_toAddEquiv_apply, not covered by invtop-1's notes). Full build
+  green, GATE PASS after the merge.
   Lessons:
   - Next time, run the ledger scan (.lake/fin/analyse.py: every declared row's needs_ours against dashboard/definitions/)
     before writing anything: the gate's `rules 2-4 OK` accepts an inline `tried` record as an attempt, so a captured declared

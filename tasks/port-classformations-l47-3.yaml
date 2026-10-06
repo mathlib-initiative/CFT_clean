@@ -78,10 +78,16 @@ notes: |
   - Kept: scoped `respectTransparency false` on homLayerCoeffReductionIso (seamcheck does not report it):
     without it `rw [LinearMap.comp_apply] at hxa` fails on the `(Rep.ihom A).obj C` carrier and the ascription
     `(x.1 : A.V →ₗ[k] C.V)` reports "Function expected".
+  - Revision (review turn 2): `tnDualCharacterModuleIso` (FiniteLayerDegOneTNChar) was a verbatim twin of
+    `nakayamaTateDualIso` (FiniteNakayamaTatePontryagin, no `[Module.Finite ℤ A]`); FiniteLayerDegOneTNChar now
+    imports that module and the body is `nakayamaTateDualIso C c hC hγ A i` (typechecked directly despite the
+    two differently named private `Fintype.ofFinite` instances); long-proof comment deleted. GATE PASS.
   Lessons:
   - Next time a ported module re-builds an iso that already exists for a narrower index type (open normal vs
     plain normal subgroup), generalise the landed one into an `…OfSubgroup` def and make both one-liners —
-    cheaper than a three-questions comment on a duplicate, and the duplicate's scoped flags go with it.
+    cheaper than a three-questions comment on a duplicate, and the duplicate's scoped flags go with it. Before
+    writing any three-questions comment, grep the slab's other modules for the body's key steps
+    (`grep -rn "codEquiv\|qArrowCharEquiv" CFT/<Part>`) — a twin inside the same task was missed here.
   - Next time you insert `omit … in` or a scoped linter option with a script, walk up past `--` comments and
     the docstring (TechDebt.md §9 trap 1); a helper that removes an existing line directly above the decl and
     re-inserts above the docstring did all 4 sites in one pass.

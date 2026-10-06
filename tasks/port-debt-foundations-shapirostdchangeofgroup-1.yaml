@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-shapirostdchangeofgroup-1
 title: 'Debt reduction: CFT/Foundations/ShapiroStdChangeOfGroup.lean — 4 set_option, 2 erw: tag stdChangeOfGroupChainMap,
   restate local hcancel, mirror ShapiroGlue upstream triage'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The std-side mirror of ShapiroGlue, 164 lines, 2 defs + 3 lemmas. Inventory: 4 scoped core set_option (3 backward.isDefEq.respectTransparency=false
@@ -101,3 +101,31 @@ description: |2
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 4, "erw": 2, "change": 1, "respectTransparency": 3, "heartbeats_or_recdepth": 1}.
+
+  Session 1 (2026-10-04) — DONE. GATE PASS (full lake build 4806 jobs green; sigdiff vs port/cft rule 5 OK).
+  Counts before → after: core set_option 4 → 1 (respectTransparency 3 → 0; maxRecDepth 4000 → 1024), erw 2 → 1, change 1 → 1.
+  Seamcheck before (.lake/seams0.json): 3 checked, 0 OK, 3 FAIL declared, needs_ours [] everywhere.
+  Seamcheck after (.lake/seams1.json): 1 OK (`stdChangeOfGroupChainMap_f_zero`), 1 FAIL declared (`lifts_id`, maxRecDepth/erw/change),
+  1 FAIL hidden Mathlib-only (`barResolution_augmentation_isoInv`); hidden ours 0, needs_ours [] everywhere.
+  Per-site outcome:
+  - l.78 flag on `_f_zero`: REDUCED. `stdChangeOfGroupChainMap` tagged (attribute form; verdict
+    dashboard/definitions/CFT.Foundations.stdChangeOfGroupChainMap.json, `tagged`). The planned
+    `rw [stdChangeOfGroupChainMap, comp_f, comp_f]` route fails flag-off (the composite's codomain `(shRes H).complex` vs
+    `mapHomologicalComplex.obj` makes `(?f ≫ ?g).f ?i` unmatchable); a bare `rfl` compiles flag-off AND passes seamcheck .implicit.
+  - l.90 flag on `barResolution_augmentation_isoInv`: RELOCATED → `…::upstream::barResolution_augmentation_isoInv` (hidden, Mathlib-only).
+  - l.108 `erw [hcancel]`: REDUCED. hcancel restated at `.hom` spelling; but `rw [hcancel]` still fails (target ill-typed at implicit
+    after the `show π.f 0 = … from rfl`), so the proof closes with `exact (congrArg (εToSingle₀.f 0).hom hcancel).trans (by rw [hε]; rfl)`.
+  - l.114 flag on `lifts_id`: RELOCATED → `…::upstream::stdChangeOfGroupChainMap_lifts_id`. The one existing `change` moved to right
+    after `Rep.free_ext` (count unchanged); factors combined in local `hf12`. The tag is load-bearing here (tag off: needs_ours =
+    [stdChangeOfGroupChainMap], .lake/seams2.json).
+  - l.115 maxRecDepth: REDUCED 4000 → 1024 (600/800 fail at the `change`), annotated `…::maxRecDepth=1024::…` elab-depth.
+  - l.161 `erw [Finsupp.linearCombination_single]`: KEPT, `…::erw::stdChangeOfGroupChainMap_lifts_id` upstream (rw: pattern not found).
+  Lessons:
+  - Next time a `≫`-composite def's codomain is a relabelled object (`(shRes H).complex` vs `F.mapHomologicalComplex.obj _`), try a bare
+    `rfl` before `rw [def, comp_f]`: the rw pattern fails flag-off, while the `rfl` passed the `.implicit` re-check once the def was tagged.
+  - Next time a `rw [h]` fails only because an earlier `show … from rfl` left the target ill-typed at implicit, restating `h` does not
+    help; close with `exact (congrArg f h).trans (by rw [..]; rfl)` and annotate the row `upstream::` (rule 6, relocated).
+  - Next time a hypothesis RHS is a raw `MonoidAlgebra.single`, do not `rw` it into a `Hom.hom` argument flag-off (ill-typed at implicit,
+    the next rw fails): combine it with the consumer lemma in one local `have` via `(congrArg _ h).trans (lemma ..)`.
+  - Next time you keep a `maxRecDepth`, bisect it (`for v in …; sed …; lake build`): here 4000 → 1024 cost two 4 s builds.
+

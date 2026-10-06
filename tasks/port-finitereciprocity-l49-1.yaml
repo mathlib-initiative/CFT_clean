@@ -93,16 +93,20 @@ notes: |
     the `show … from rfl` rewrites and the terminal `rfl` are gone (no `erw` left in the three modules). Same API lemma
     replaces the `show … from rfl` ladder in tateIso_hom_naturality; H1IsoOfIsTrivial_qzModInf1 uses `rw [qzModInf1]`.
   - cyclicTargetAddEquivZMod verdict `reason` now says the fix is the consumer rewriting with the equation lemma.
+  Round 3 (2026-10-06): the merge brought in l48-1-1 as `complete` without invTop/tnZeroDual verdicts, orphaning the
+  three annotations that deferred to it; filed tasks/port-debt-finitereciprocity-invtop-1.yaml (open, depends_on [])
+  with the invTop_apply recipe and the re-probe, and repointed the three annotations to it.
   Lessons:
   - Next time, tag every wrapper `def` of a freshly ported module in one pass before the first seamcheck re-run: 20 tags
     in Inflation cleared 15 of 18 ours rows in one 5-minute seamcheck instead of one row per round.
-  - Watch for a stale olean when a seamcheck runs right after a failed experimental build: the module reports
-    `SCRIPT-ERR` with checked=0; rebuild green before every seamcheck run.
-  - `seamcheck --assume <def>` is a cheap what-if before spending a tag in a landed module: here it showed tagging invTop
-    would not clear `zmodToQModZ_invTop_eq` (an API lemma is needed), saving a NakayamaMap rebuild.
-  - Declared NOT-CAPTURED rows are skipped by the gate's attempt check (port_gate_check.py judge loop), so their
-    annotation is for the reviewer; only captured declared rows need complete verdicts for every `needs` definition.
   - Next time, extract a self-contained `have` square of a long proof into a private lemma before declaring the proof:
     the short lemma is usually captured, so seamcheck names its exact `ours` set (here it exposed the wrapper verticalVer).
-  - Watch for the ours-blocked `.default` probe on an uncaptured row: after tags it can run ~18 min to HB-TIMEOUT
-    (`seamcheck --uncaptured-ours-check-units 1000000`); run such probes with nohup and poll, not inside a 600 s call.
+  - `seamcheck --assume <def>` is a cheap what-if before spending a tag in a landed module (it showed tagging invTop would
+    not clear `zmodToQModZ_invTop_eq`). Declared NOT-CAPTURED rows are skipped by the gate's attempt check
+    (port_gate_check.py judge loop): only captured declared rows need complete verdicts for every `needs` definition.
+  - Watch for seamcheck operational traps: a stale olean after a failed experimental build gives `SCRIPT-ERR`
+    checked=0 (rebuild green first); the ours-blocked `.default` probe on an uncaptured row can run ~18 min to
+    HB-TIMEOUT (`--uncaptured-ours-check-units 1000000`) — run it under nohup and poll.
+  - After resolving a merge, re-read every `json_union_merge`d verdict `reason` (the union kept a "Not tagged" sentence
+    beside a `tagged` verdict), and when the merge brings in a completed version of a task your annotations defer to,
+    re-check them (`grep -n <task-id> dashboard/annotations.json`); if it closed without the verdict, file a new open owner.

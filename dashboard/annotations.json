@@ -228,7 +228,7 @@
   "needs": [
    "CFT.FiniteReciprocity.invTop"
   ],
-  "reason": "`invTop` (CFT/FiniteReciprocity/NakayamaMap.lean) is a tactic-built `AddEquiv` ending in the cast `hcard ▸ AddEquiv.refl _`; the proof unfolds it (`simp only [invTop]`) and closes with an `rfl` that identifies `(tateCohomologyResTopIso C 2).symm.toLinearEquiv.toAddEquiv` with `.inv.hom` and the internal `Fintype.ofFinite ↥⊤`. Tagging `invTop` would not cure the row (what-if below), so the fix is an `invTop_apply` API lemma at the definition, which belongs to the open task port-finitereciprocity-l48-1-1 (it owns the invTop attempt; not done here to avoid a second verdict on the same definition).",
+  "reason": "`invTop` (CFT/FiniteReciprocity/NakayamaMap.lean) is a tactic-built `AddEquiv` ending in the cast `hcard ▸ AddEquiv.refl _`; the proof unfolds it (`simp only [invTop]`) and closes with an `rfl` that identifies `(tateCohomologyResTopIso C 2).symm.toLinearEquiv.toAddEquiv` with `.inv.hom` and the internal `Fintype.ofFinite ↥⊤`. Tagging `invTop` would not cure the row (what-if below), so the fix is an `invTop_apply` API lemma at the definition, which belongs to the open task port-debt-finitereciprocity-invtop-1 (it owns the invTop attempt; ownership moved there from the completed port-finitereciprocity-l48-1-1, which wrote no invTop verdict).",
   "tried": [
    {
     "definition": "CFT.FiniteReciprocity.invTop",
@@ -246,7 +246,7 @@
    "CFT.FiniteReciprocity.invTop",
    "CFT.FiniteReciprocity.tnZeroDual"
   ],
-  "note": "Row NOT CAPTURED (.default recording runs out of heartbeats; seamcheck .lake/seams-r6.json); `needs` is the unminimised ours part. After extracting the target-end square (verticalVer_tnTargetDual_inv) and the middle+source square (corDualTate_tnZeroDual_inv_tateZeroEvalIso; both fail only on Mathlib definitions, needs_ours []) and tagging the wrappers verticalVer, verticalInclNorm, rhoHNormQuot (verdict files: tagged), the set shrank from [invTop, tnZeroDual, verticalInclNorm, rhoHNormQuot] to [invTop, tnZeroDual]. Probe with the marker removed: the build is green but the ours-blocked .default check is FAIL before the tags (.lake/seams-r5.json) and HB-TIMEOUT (undecided) after, so the marker stays. invTop / tnZeroDual: attempt owned by the open task port-finitereciprocity-l48-1-1 (invTop_apply API lemma). The remaining seam is the final `simp only [rhoNormQuot, rhoHNormQuot, verticalInclNorm, …]; rw [reassoc_of% key]` step, which identifies the `rho (res C)` terms built under the `Classical.decEq` instance of rhoHNormQuot.",
+  "note": "Row NOT CAPTURED (.default recording runs out of heartbeats; seamcheck .lake/seams-r6.json); `needs` is the unminimised ours part. After extracting the target-end square (verticalVer_tnTargetDual_inv) and the middle+source square (corDualTate_tnZeroDual_inv_tateZeroEvalIso; both fail only on Mathlib definitions, needs_ours []) and tagging the wrappers verticalVer, verticalInclNorm, rhoHNormQuot (verdict files: tagged), the set shrank from [invTop, tnZeroDual, verticalInclNorm, rhoHNormQuot] to [invTop, tnZeroDual]. Probe with the marker removed: the build is green but the ours-blocked .default check is FAIL before the tags (.lake/seams-r5.json) and HB-TIMEOUT (undecided) after, so the marker stays. invTop / tnZeroDual: attempt owned by the open task port-debt-finitereciprocity-invtop-1 (invTop_apply API lemma). The remaining seam is the final `simp only [rhoNormQuot, rhoHNormQuot, verticalInclNorm, …]; rw [reassoc_of% key]` step, which identifies the `rho (res C)` terms built under the `Classical.decEq` instance of rhoHNormQuot.",
   "task": "port-finitereciprocity-l49-1",
   "date": "2026-10-06"
  },
@@ -266,7 +266,7 @@
    "CFT.Foundations.tateCohomologyResTopIso",
    "CFT.TateNakayama.inv"
   ],
-  "note": "Row NOT CAPTURED (seamcheck .lake/seams2.json); `needs` is the unminimised ours part. Two members are intrinsic (verdict difficult: CFT.Cup.tateCup, CFT.Foundations.CompleteResolution.homologyIsoOp); six have api-lemma verdicts; invTop and tnZeroDual are owned by the open task port-finitereciprocity-l48-1-1. A what-if tag of invTop, tnZeroDual, qzInclZ, qModAddCircleEquiv (`seamcheck --assume …`, .lake/seams-whatif.json) leaves the row NOT CAPTURED with the same set. The proof computes both character values through `tnZeroDual_hom_apply` (`hL`, `hR`) by `rfl`.",
+  "note": "Row NOT CAPTURED (seamcheck .lake/seams2.json); `needs` is the unminimised ours part. Two members are intrinsic (verdict difficult: CFT.Cup.tateCup, CFT.Foundations.CompleteResolution.homologyIsoOp); six have api-lemma verdicts; invTop, tnZeroDual (and the verdict-less qzInclZ, qModAddCircleEquiv) are owned by the open task port-debt-finitereciprocity-invtop-1. A what-if tag of invTop, tnZeroDual, qzInclZ, qModAddCircleEquiv (`seamcheck --assume …`, .lake/seams-whatif.json) leaves the row NOT CAPTURED with the same set. The proof computes both character values through `tnZeroDual_hom_apply` (`hL`, `hR`) by `rfl`.",
   "task": "port-finitereciprocity-l49-1",
   "date": "2026-10-06"
  },

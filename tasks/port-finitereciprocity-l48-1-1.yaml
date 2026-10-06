@@ -45,6 +45,8 @@ notes: |
   `corDualTate_tnZeroDual_inv_tateZeroEvalIso` and tagging verticalVer, verticalInclNorm, rhoHNormQuot (Naturality.lean),
   `NakayamaMapNaturality::naturality_ver_square` names only [invTop, tnZeroDual] (.lake/seams-r6.json); with its marker
   removed the ours-blocked `.default` check is HB-TIMEOUT, so re-probe it once invTop_apply lands.
+  Ownership moved (port-finitereciprocity-l49-1 round 3, 2026-10-06): the invTop / tnZeroDual attempt and the re-probe of
+  the three rows above now belong to the open task port-debt-finitereciprocity-invtop-1 (this task completed without them).
 
   Session 1 (port-finitereciprocity-l48-1-1, 2026-10-06): seam removed, marker and annotation dropped.
   - Bisection: split the proof into `verticalPi_tnTargetDual_inv` (target square, was `e_target`),

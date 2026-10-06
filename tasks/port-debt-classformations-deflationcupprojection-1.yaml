@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-deflationcupprojection-1
 title: 'Debt reduction: CFT/ClassFormations/DeflationCupProjection.lean — 4 set_option, 0 erw: try to drop the degree-0 .types
   flag, annotate the 2 compatible-pair-iso defs, keep the pre-annotated inflCupProj'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The module has 4 scoped core set_option sites (all backward.isDefEq.respectTransparency-family: 3 .types, 1 plain),
@@ -90,3 +90,35 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 4, "erw": 0, "change": 2, "respectTransparency": 4, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-07 (worker, worktree_000548) — outcome.
+  Counts before → after: set_option core 4 → 1 (the pre-annotated inflCupProj_gen); erw 0 → 0; change 2 → 2.
+  seamcheck after (module): 29 checked, 15 FAIL, declared 2 (inflCupProj_gen, d_const_invariant_eq_zero), hidden 13,
+  hidden needs_ours 5 — all 5 (deflCupAt_base, deflCupAt_base_gen, deflCupAt_step_left, tateSurjInflation_tateCup_left_step,
+  inflCupSurj_cupBridge) are text-unchanged since the merge base (inherited, not touched here). Before: the two defs are not
+  seamcheck rows; tateH0Class was a declared row (flag) and is now a hidden upstream-only row.
+  Per-site table:
+  | 75  tateSurjDeflation (def)  | REMOVED — the flag was simply not load-bearing; body unchanged, builds at standard settings. |
+  | 291 deflCoeffIso (def)       | REMOVED — the only thing needing it was the inline `simp only [kerQuotEquiv, …]` proof of the
+                                   compatibility hypothesis; replaced by the named lemma `kerQuotEquiv_mk π hπ` (proof-irrelevant,
+                                   `deflCoeffIso_eq := rfl` still holds, downstream builds unchanged). |
+  | 627 tateCohomologyIsoOfCompatiblePair_hom_tateH0Class | flag REMOVED, row RELOCATED (still fails `.implicit` on
+                                   Mathlib-only constants: groupCohomology / tateCohomologyFunctor): annotated
+                                   `CFT.ClassFormations.DeflationCupProjection::upstream::tateCohomologyIsoOfCompatiblePair_hom_tateH0Class`.
+                                   Fix: the elementwise simp lemma `groupCohomology.map_id_comp_H0Iso_hom_apply` was replaced by
+                                   `rw [← ConcreteCategory.comp_apply, map_id_comp_H0Iso_hom, ConcreteCategory.comp_apply, …]`
+                                   and the `codRestrict_apply` simp dropped. |
+  | 772 inflCupProj_gen          | KEPT pre-annotated (construction; needs CFT.Cup.pull, resInvariantToInvariant, CFT.Cup.leftCupHom all have verdicts). |
+  No new definition verdicts (no tag / API lemma added); no map entries.
+
+  Lessons:
+  - Next time, before annotating a `.types` flag on a `def` "not honestly removable", delete it and compile: on
+    tateSurjDeflation it was dead, and on deflCoeffIso only an inline `simp only [kerQuotEquiv, …]` side proof needed it —
+    swap such side proofs for the named lemma (here `kerQuotEquiv_mk`) and the flag goes.
+  - Watch for Mathlib `@[elementwise]` lemmas generated under `respectTransparency false` (e.g.
+    `groupCohomology.map_id_comp_H0Iso_hom_apply`): instantiated at `Rep.res e B` their RHS is ill-typed at `.implicit`
+    ("target expression is not type-correct under the implicit transparency"), so every later `simp`/`rw` stalls. Use the
+    categorical lemma with `rw [← ConcreteCategory.comp_apply, L, ConcreteCategory.comp_apply]` instead.
+  - Probe flags with `lake env lean <file>` (≈6 s here) rather than `lake build`; seamcheck on this module costs ≈550 s
+    (minimisation), so run it once, in the background, after the probes.
+

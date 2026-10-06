@@ -120,6 +120,28 @@ theorem qmodzd_factor_through_range (φ₂ : Y →ₜ+ Z) (ψ : Y →ₜ+ QModZd
   exact hkey y
 
 omit [T2Space Z] in
+/-- A continuous `ℚ/ℤ`-character `ψ'` of a subgroup `H` of a profinite abelian group `Z`
+vanishes on the trace `N ∩ H` of some open subgroup `N` of `Z`: its kernel is open in `↥H`
+(`QModZd` is discrete), hence induced from an open neighbourhood of `0` in `Z`, which
+contains an open subgroup. -/
+theorem exists_openAddSubgroup_qmodzd_vanishing (H : AddSubgroup Z) (ψ' : (↥H) →ₜ+ QModZd) :
+    ∃ N : AddSubgroup Z, IsOpen (N : Set Z) ∧ ∀ x : ↥H, (x : Z) ∈ N → ψ' x = 0 := by
+  have hSopen : IsOpen {y : ↥H | ψ' y = 0} := by
+    have hpre : {y : ↥H | ψ' y = 0} = ψ' ⁻¹' {0} := by ext y; simp
+    rw [hpre]
+    exact (isOpen_discrete {(0 : QModZd)}).preimage (map_continuous ψ')
+  obtain ⟨V, hVopen, hV⟩ := isOpen_induced_iff.mp hSopen
+  have h0V : (0 : Z) ∈ V := by
+    have h0S : (0 : ↥H) ∈ {y : ↥H | ψ' y = 0} := by simp
+    rw [← hV] at h0S
+    simpa using h0S
+  obtain ⟨U, hUV⟩ :=
+    ProfiniteGrp.exist_openNormalAddSubgroup_sub_open_nhds_of_zero hVopen h0V
+  refine ⟨U.toOpenAddSubgroup.toAddSubgroup, U.toOpenAddSubgroup.isOpen, fun x hx => ?_⟩
+  have hx0 : x ∈ {y : ↥H | ψ' y = 0} := by rw [← hV]; exact hUV hx
+  exact hx0
+
+omit [T2Space Z] in
 /-- **Extension of a continuous `ℚ/ℤ`-character from a closed subgroup.**  A
 continuous character `ψ' : ↥H →ₜ+ QModZd` of a *closed* subgroup `H` of a
 profinite (compact, T2, totally disconnected) abelian group `Z` extends to a
@@ -134,6 +156,14 @@ duality.  Deferred to the proof child `dual-5-2-2-2-lowerexact-1-1-2`. -/
 theorem qmodzd_extend_closed_subgroup (H : AddSubgroup Z)
     (hH : IsClosed (H : Set Z)) (ψ' : (↥H) →ₜ+ QModZd) :
     ∃ χ : Z →ₜ+ QModZd, ∀ h : ↥H, χ (h : Z) = ψ' h := by
+  -- Length (~70 lines, rule 7): (1) necessary? Mostly: two `QuotientAddGroup.lift`
+  -- descents (`ψ'` and `H → Z ⧸ N` through `K = N ∩ H`), injectivity of the second, and
+  -- the final element trace. (2) Extracted: the topological step (an open subgroup on
+  -- whose trace `ψ'` vanishes) is `exists_openAddSubgroup_qmodzd_vanishing`; the
+  -- remaining algebra is the injective map `H ⧸ (N ∩ H) ↪ Z ⧸ N`, a candidate for
+  -- Mathlib's `QuotientAddGroup.map` + `ker_map` API, not a construction of ours to fix.
+  -- (3) Strategy: the standard finite-layer argument (cogenerator `ℚ/ℤ` at `Z ⧸ N`),
+  -- not circular.
   -- `hH` (closedness) is part of port-source's statement but the open-kernel argument
   -- below does not use it; the `have` keeps the binder referenced (TechDebt.md §21).
   have _ := hH
@@ -142,32 +172,12 @@ theorem qmodzd_extend_closed_subgroup (H : AddSubgroup Z)
   -- `QModZd.equiv` is the identity, only the topology differs).
   set ψ'q : ↥H →+ CFT.ClassFormations.QModZ :=
     QModZd.equiv.toAddMonoidHom.comp ψ'.toAddMonoidHom with hψ'q
-  -- The kernel `{ψ' = 0}` is open in `↥H` (`{0}` is open in the discrete `QModZd`
-  -- and `ψ'` is continuous), hence induced from an open set `V ⊆ Z`.
-  have hSopen : IsOpen {y : ↥H | ψ' y = 0} := by
-    have hpre : {y : ↥H | ψ' y = 0} = ψ' ⁻¹' {0} := by ext y; simp
-    rw [hpre]
-    exact (isOpen_discrete {(0 : QModZd)}).preimage (map_continuous ψ')
-  obtain ⟨V, hVopen, hV⟩ := isOpen_induced_iff.mp hSopen
-  have h0V : (0 : Z) ∈ V := by
-    have h0S : (0 : ↥H) ∈ {y : ↥H | ψ' y = 0} := by simp
-    rw [← hV] at h0S
-    simpa using h0S
-  -- Profinite `Z`: an open subgroup `N` sits inside the open neighbourhood `V` of `0`.
-  obtain ⟨U, hUV⟩ :=
-    ProfiniteGrp.exist_openNormalAddSubgroup_sub_open_nhds_of_zero hVopen h0V
-  set N : AddSubgroup Z := U.toOpenAddSubgroup.toAddSubgroup with hN
-  have hNopen : IsOpen (N : Set Z) := U.toOpenAddSubgroup.isOpen
-  have hNV : (N : Set Z) ⊆ V := hUV
+  -- An open subgroup `N ⊆ Z` on whose trace on `H` the character `ψ'` vanishes.
+  obtain ⟨N, hNopen, hNψ⟩ := exists_openAddSubgroup_qmodzd_vanishing H ψ'
   -- The (discrete) finite-index quotient `Z ⧸ N` and its projection `q`.
   set q : Z →+ (Z ⧸ N) := QuotientAddGroup.mk' N with hq
-  -- `ψ'` vanishes on `N ∩ H`, since `N ⊆ V` and `V ∩ H ⊆ ker ψ'`.
-  have hann : ∀ x : ↥H, (x : Z) ∈ N → ψ'q x = 0 := by
-    intro x hx
-    have hxV : (x : Z) ∈ V := hNV hx
-    have hx0 : x ∈ {y : ↥H | ψ' y = 0} := by rw [← hV]; exact hxV
-    simp only [Set.mem_ofPred_eq] at hx0
-    simp [hψ'q, hx0]
+  have hann : ∀ x : ↥H, (x : Z) ∈ N → ψ'q x = 0 := fun x hx => by
+    simp [hψ'q, hNψ x hx]
   set K : AddSubgroup ↥H := N.comap H.subtype with hK
   have hψker : K ≤ ψ'q.ker := by
     intro x hx

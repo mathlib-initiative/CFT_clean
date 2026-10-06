@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.charModAddCongr",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new `@[simp] charModAddCongr_apply : charModAddCongr e f y = f (e.symm y) := rfl` in CFT/ClassFormations/FiniteLayerDegOneTNPontryagin.lean; the consumer's terminal `rfl` replaced by `exact (charModAddCongr_apply e f y).symm`",
+   "outcome": "seam removed in finiteLayerDualityPairing₁_eq_pontryagin",
+   "evidence": "seamcheck CFT.Duality.FiniteLayerDegOnePontryaginCoord after the change: needs_ours = [CFT.ClassFormations.finiteLayerDegOneTNPontryagin] only"
+  }
+ ],
+ "reason": "Structure literal (`toFun`/`invFun` + proofs), not a wrapper of a Mathlib term; the apply lemma is the API.",
+ "task": "port-duality-l54-2",
+ "date": "2026-10-07"
+}

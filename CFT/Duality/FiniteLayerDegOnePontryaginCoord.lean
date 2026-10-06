@@ -95,37 +95,9 @@ theorem finiteLayerDualityPairing₁_eq_pontryagin
             (groupCohomology (Rep.quotientToInvariants A (U₀ : Subgroup G)) 1)).symm
           (finiteLayerDegOneTNPontryagin A fmC U₀ htriv x_U) y_U := by
   classical
-  have : (U₀ : Subgroup G).Normal := U₀.isNormal'
   let : TopologicalSpace (groupCohomology (Rep.quotientToInvariants A (U₀ : Subgroup G)) 1) := ⊥
   have : DiscreteTopology (groupCohomology (Rep.quotientToInvariants A (U₀ : Subgroup G)) 1) :=
     ⟨rfl⟩
-  have hAnoeth : @IsNoetherian ℤ ↑A _ _ A.hV2 := by
-    convert isNoetherian_of_isNoetherianRing_of_finite ℤ ↑A using 2
-  have hFG := hAnoeth.noetherian
-    (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2 (A.ρ.comp (U₀ : Subgroup G).subtype))
-  have hfinA : Module.Finite ℤ (Rep.quotientToInvariants A (U₀ : Subgroup G)) := by
-    convert (@Module.Finite.iff_fg ℤ ↑A _ _ A.hV2
-      (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2
-        (A.ρ.comp (U₀ : Subgroup G).subtype))).mpr hFG using 2
-    exact Subsingleton.elim _ _
-  -- `isTorsionFree_int_iff_isAddTorsionFree` and Mathlib's `IsAddTorsionFree → IsTorsionFree ℤ`
-  -- instance are over `AddCommGroup.toIntModule`; the hypotheses are over `A.hV2` (the
-  -- default since Mathlib #44219).
-  have hATF : IsAddTorsionFree ↑A :=
-    Module.isTorsionFree_int_iff_isAddTorsionFree.mp
-      (by convert (inferInstance : Module.IsTorsionFree ℤ A) using 2; exact Subsingleton.elim _ _)
-  have hTFA : Module.IsTorsionFree ℤ ↑A :=
-    ⟨fun r hr x y h => zsmul_right_injective (by simpa [isRegular_iff_ne_zero] using hr)
-      (by simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h)⟩
-  -- the invariants submodule inherits torsion-freeness (scalar action computed in `A`)
-  have hTF : Module.IsTorsionFree ℤ (Rep.quotientToInvariants A (U₀ : Subgroup G)) :=
-    ⟨fun r hr x y h => Subtype.ext (hTFA.isSMulRegular hr (by
-      have h' := congrArg Subtype.val h
-      simp at h'
-      simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h'))⟩
-  -- f.g. + torsion-free over the PID `ℤ` ⇒ free
-  have hfreeA : Module.Free ℤ (Rep.quotientToInvariants A (U₀ : Subgroup G)) :=
-    Module.free_of_finite_type_torsion_free'
   have hMfin : Finite (groupCohomology (Rep.quotientToInvariants A (U₀ : Subgroup G)) 1) :=
     finite_degOneALayer A fmC U₀
   -- Unfold the Pontryagin packaging (four-leg `.trans` chain) applied to `x_U` into its
@@ -148,9 +120,8 @@ theorem finiteLayerDualityPairing₁_eq_pontryagin
       (algDualPontryaginEquiv
           (groupCohomology (Rep.quotientToInvariants A (U₀ : Subgroup G)) 1)).symm
           (characterModulePontryaginDualAddEquiv
-            (groupCohomology (Rep.quotientToInvariants A (U₀ : Subgroup G)) 1) X) = X := by
-    intro X
-    exact AddEquiv.symm_apply_apply _ X
+            (groupCohomology (Rep.quotientToInvariants A (U₀ : Subgroup G)) 1) X) = X :=
+    fun X => AddEquiv.symm_apply_apply _ X
   rw [finiteLayerDualityPairing₁_eq_charCoord A C fmC U₀ htriv x_U y_U, hunfold, hcancel]
   exact (CFT.ClassFormations.charModAddCongr_apply
     (CFT.Foundations.tateCohomologyIsoGroupCohomology

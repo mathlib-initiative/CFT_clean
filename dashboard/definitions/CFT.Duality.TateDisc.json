@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.TateDisc",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `TateDisc` in CFT/Duality/TopologicalDual.lean",
+   "outcome": "seam removed in its consumers (PrimeToPTorsionTateVanish.primeToPTorsion_tate_primaryComponent_eq_bot; TateProfiniteOnePadicPrimaryBridge.tateProfinitePadicOnePrimary_addEquiv is now a term-mode `.trans` with no `exact`-through-TateDisc)",
+   "evidence": "seamcheck CFT.Duality.PrimeToPTorsionTateVanish: before needs_ours=[CFT.Duality.TateDisc], after no ours row; lake build of TopologicalDual and its 5 dependants green, 0 warnings"
+  }
+ ],
+ "reason": "Type synonym `def TateDisc M j : Type := ↥(tateProfinite M j)` carrying the discrete topology, the same pattern as the already-tagged `QModZd`; instance search runs at `.instances`, so the `⊥` topology does not leak onto `↥(tateProfinite M j)`.",
+ "task": "port-duality-l54-2",
+ "date": "2026-10-07"
+}

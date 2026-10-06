@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.tensorRightModCast",
+ "verdict": "restructured",
+ "tried": [
+  {
+   "fix": "body `by rw [Subsingleton.elim m₁ m₂]` (an `Eq.mpr` cast) replaced by `(@TensorProduct.congr … m₁ … m₂ (LinearEquiv.refl ℤ ℤ_[p]) ((AddEquiv.refl N).toIntLinearEquiv (modM := m₁) (modM₂ := m₂))).toAddEquiv`; statement unchanged",
+   "outcome": "`tensorRightModCast_tmul` / `_symm_tmul` become `:= rfl` API lemmas (rfl-api) instead of `obtain rfl; rfl` seams; `tateProfinitePadicOneCarrierEquiv_tmul` becomes `rfl`",
+   "evidence": "seamcheck CFT.Duality.TateProfiniteOnePadicPrimaryBridge: needs_ours rows 4 -> 0 (with the two api-lemma verdicts of this task); lake build green"
+  }
+ ],
+ "reason": "A cast along `Subsingleton.elim` cannot be seen through at `.implicit`; the cast-free `TensorProduct.congr` construction is definitionally the identity on simple tensors.",
+ "task": "port-duality-l54-2",
+ "date": "2026-10-07"
+}

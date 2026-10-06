@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ClassFormations.finiteLayerDegOneTNPontryagin",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` considered",
+   "outcome": "not applied: tactic-built (`classical`, `haveI`, `exact` four-leg `.trans`); a plain `rfl` proof of its apply lemma hits maxRecDepth",
+   "evidence": "lake build CFT.ClassFormations.FiniteLayerDegOneTNPontryagin with `:= rfl`: `maximum recursion depth has been reached`"
+  },
+  {
+   "fix": "new API lemma `finiteLayerDegOneTNPontryagin_apply` (last two legs applied to the CharacterModule form; proved by `simp only [finiteLayerDegOneTNPontryagin, AddEquiv.trans_apply]`, `open Classical in` for the decidability instance the body's `classical` introduces); the consumer's `hunfold` is now that lemma",
+   "outcome": "seam removed in finiteLayerDualityPairing₁_eq_pontryagin",
+   "evidence": "seamcheck CFT.Duality.FiniteLayerDegOnePontryaginCoord CFT.ClassFormations.FiniteLayerDegOneTNPontryagin: no ours row (remaining hidden row needs Mathlib only: CharacterModule, IsSMulRegular, Iso.toLinearEquiv …)"
+  }
+ ],
+ "reason": "Tactic-built composite whose unfolding is expensive; consumers use `finiteLayerDegOneTNPontryagin_apply`.",
+ "task": "port-duality-l54-2",
+ "date": "2026-10-07"
+}

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l54-1
 title: "Port 6 ClassFormations module(s), import level 54, slab 18: FiniteNakayamaTatePontryaginNatDefl, FiniteNakayamaTatePontryaginNatInfl, HomLayerReductionIsoPair, NakayamaTateProfiniteTarget, ReciprocityRecNaturality, RelativeHomTNPontryagin"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l47-3, port-classformations-l48-2, port-classformations-l51-2, port-classformations-l52-2, port-classformations-l53-1, port-finitereciprocity-l48-1, port-finitereciprocity-l53-1, port-profinitecohomology-l05-2, port-profinitecohomology-l06-2]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
@@ -60,3 +60,38 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  Session 2026-10-06 (worktree_000530): all six modules ported, green, gate-clean.
+  - Retired names repointed (map rows): `fixedRep`/`CFT.ProfiniteCohomology.fixedRep` -> `Rep.quotientToInvariants` (also dropped from
+    the `open CFT.ProfiniteCohomology (...)` lists, where an unknown name fails the whole `open`), `(CFT.)Foundations.tateCohomology(Functor)`
+    -> Mathlib root names, `(CFT.)Foundations.infTransEquiv` -> `QuotientGroup.quotientQuotientEquivQuotient`. No map entries added.
+  - File-level `attribute [local instance] Fintype.ofFinite` (4 files) -> named `private noncomputable local instance` (repo idiom).
+  - Linter: `haveI/letI` -> `have/let` in proofs, `omit [...] in` for unused section instances, `dif_pos/dif_neg` -> `dite_eq_left/right`.
+  - Tagged `@[implicit_reducible]` (wrappers): finiteHeartAInflation, finiteHeartHomDeflationMul, finiteHeartHomDeflation (body restructured
+    to the alias `tateSurjDeflation …`, which is the same composite up to a proof argument), homTateProfiniteGrp, homTateAddEquiv,
+    homTateContinuousAddEquiv, aSideAddEquiv, tateProfiniteEquivOfGrp / tateProfiniteHomeomorphOfGrp / tateProfiniteContinuousAddEquivOfGrp
+    (TateProfiniteGrpTransport), abMapModule (FiniteReciprocity/NaturalityGroupIso). API-lemma proofs: nakayamaTatePontryaginEquiv_apply_eq_characterModule,
+    layerHomToMulCont_apply (+ the CMH equation lemmas), reciprocityCocycleLayer_eq, private abMapModule_toMul_apply.
+  - Declared seam kept: ReciprocityRecNaturality::recDomainTransport_apply_compatiblePair (port-source's `.types false` marker), annotated
+    `cause: construction` citing the existing api-lemma verdicts of layerQuotientInvariantsIso/LinearEquiv (l51-2).
+  - rec_layer_naturality: re-proved (rec_naturality_square evaluated at `w`, cocycle switched by `reciprocityCocycleLayer_eq`, `C₁` passed
+    explicitly in its `reciprocityDelta` spelling). Load-bearing set now `[Additive]` (convention: the statement itself applies
+    `Additive.toMul` at α = the ModuleCat carrier). port-source's proof was `captured: false` (seamcheck's `.default` recording, and the
+    gate's ours-blocked check, ran > 10 min on it).
+
+  Lessons:
+  - Next time a seamcheck row is `captured: false` / DEFAULT-FAIL, do not trust its `needs` (it is the unminimised superset): copy
+    `.lake/seamprobe-<Module>.lean`, replace the final `run_cmd` by one calling `SeamCheck.run v .implicit none <allow>` on the theorem
+    (theorem values via `match ci with | .thmInfo t => t.value`; `ci.value!` panics), and read the ARG message — 3 s per probe versus
+    50 s for `scripts/seamprobe.py`, and it names the exact failing application.
+  - When seamcheck's `.default` recording (or the gate's ours-blocked check) runs out of heartbeats on a theorem built from a
+    general lemma (here `rec_naturality_square`), pass the implicit arguments that the lemma would infer from an iso's type in the
+    *goal's* spelling (`(C₁ := …reciprocityDelta…)` instead of the iso's `K.map (mk' U)`): the final `exact` then matches
+    syntactically and the `.default` re-check drops from a timeout to 0.4 s. Bisect with `sorry`-truncated copies of the proof
+    (three test theorems, one build, one 3 s probe) to find the step.
+  - Watch for statements of the form `Additive.toMul ((f : ModuleCat.of ℤ (Additive X) ⟶ _).hom x)`: the elaborator instantiates `α` as
+    the ModuleCat carrier, so the statement needs `Additive` to unfold; proofs must keep `Additive.toMul` with the goal's `α` (state
+    helper equalities pointwise, `congrArg Additive.toMul h`), and a `fun _ => rfl` relating it to `Abelianization.map` can blow up at
+    `.default` — prove it with simp lemmas in a separate (private) lemma.
+  - When an `open Foo (a b c)` list contains a retired name the whole `open` fails and every other name in it reports "Unknown
+    identifier"; fix the `open` line first before reading the rest of the error list.

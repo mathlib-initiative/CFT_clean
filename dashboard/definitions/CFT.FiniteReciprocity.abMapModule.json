@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.FiniteReciprocity.abMapModule",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` in CFT/FiniteReciprocity/NaturalityGroupIso.lean, plus a private API lemma `abMapModule_toMul_apply` in ReciprocityRecNaturality",
+   "outcome": "works: transparent wrapper: `CFT.Foundations.abMap e.toMonoidHom` (abMap/abMapLin already tagged)",
+   "evidence": "rec_layer_naturality: the strict `.implicit` re-check of the stored term passes with only `Additive` (convention) allowed to unfold (.lake/strictprobe.lean: SeamCheck.run v .implicit none {Additive} -> none); lake build CFT.FiniteReciprocity.NaturalityGroupIso and its dependents green"
+  }
+ ],
+ "reason": "transparent wrapper: `CFT.Foundations.abMap e.toMonoidHom` (abMap/abMapLin already tagged)",
+ "task": "port-classformations-l54-1",
+ "date": "2026-10-06"
+}

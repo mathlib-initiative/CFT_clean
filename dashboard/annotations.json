@@ -11341,5 +11341,81 @@
   "note": "Load-bearing set (seamcheck, task port-classformations-l48-3): `invariantsOfInvariantsEquiv` plus Mathlib's quotient plumbing (`QuotientAddGroup.map`/`congr`/`lift`, `Submodule.mkQ`, `Quotient.liftOn'`). The step is the terminal `rfl` of `h2`: `tateProfiniteLayerZeroQuotEquivGen A U (mkQ ((invariantsOfInvariantsEquiv A U).symm n)) = QuotientAddGroup.mk n`, which crosses the Submodule-vs-AddSubgroup quotient spelling and the `invariantsOfInvariantsAddEquiv`/`invariantsOfInvariantsEquiv` pair (two different structure-built equivalences with the same underlying map). `invariantsOfInvariantsEquiv` already has a verdict (api-lemma, port-classformations-l07-1); a clean proof needs a `tateProfiniteLayerZeroQuotEquivGen_mk`-style lemma in `TateProfiniteZeroInvLim`, outside this chunk. The proof elaborates without the marker; the marker declares the seam the checker finds.",
   "task": "port-classformations-l48-3",
   "date": "2026-10-06"
+ },
+ "CFT.ProfiniteCup.SeamCtsEngineInputS::backward.isDefEq.respectTransparency.types=false::diagonalHomEquiv_invariantCochainZero": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.IntertwiningMap.comp",
+   "MulAction.toEndHom",
+   "MulEquiv.toMonoidHom",
+   "CategoryTheory.Linear.leftComp",
+   "Representation.ofMulAction",
+   "classifyingSpaceUniversalCover",
+   "Rep.standardComplex.ε",
+   "Rep.standardComplex",
+   "MonoidAlgebra.mapDomainLinearMap",
+   "Action.ofMulAction",
+   "Representation.linearize",
+   "TypeCat.endEquiv",
+   "MonoidAlgebra.single"
+  ],
+  "note": "seamcheck (task port-profinitecup-l48-2) names only Mathlib definitions (needs_ours = []; the former `CFT.Cup.invariantTrivialHom` need was removed by its API lemma `invariantTrivialHom_hom_apply`, see dashboard/definitions/CFT.Cup.invariantTrivialHom.json). Marker load-bearing (build fails without it): `invariantCochainZero A a : (completeStandardResolution k G).complex.X 0 ⟶ A` is fed to `Rep.diagonalHomEquiv`, which expects `Rep.diagonal k G 1 ⟶ A` — Mathlib's `Rep.standardComplex` unfolds."
+ },
+ "CFT.ProfiniteCup.SeamCtsEngineInputS::backward.isDefEq.respectTransparency.types=false::diagonalHomEquiv_standardComplex_d": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.unop",
+   "ChainComplex.linearYonedaObj",
+   "MulAction.toEndHom",
+   "MulEquiv.toMonoidHom",
+   "CategoryTheory.Linear.leftComp",
+   "Representation.ofMulAction",
+   "classifyingSpaceUniversalCover",
+   "Rep.standardComplex",
+   "CategoryTheory.linearYoneda",
+   "MonoidAlgebra.mapDomainLinearMap",
+   "Action.ofMulAction",
+   "Representation.linearize",
+   "TypeCat.endEquiv"
+  ],
+  "note": "seamcheck (task port-profinitecup-l48-2) names only Mathlib definitions (needs_ours = []). Marker load-bearing as at port-source (build fails without it): a cochain `c : (Rep.standardComplex k G).X n ⟶ A` is fed to `Rep.diagonalHomEquiv`, which expects `Rep.diagonal k G (n+1) ⟶ A`; the identification unfolds Mathlib's `Rep.standardComplex` / `classifyingSpaceUniversalCover` and the `linearYonedaObj` carrier."
+ },
+ "CFT.ProfiniteCup.SeamCtsEngineInputS::backward.isDefEq.respectTransparency.types=false::inhomogeneousCochainsStandardIso_hom_f_symm": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.unop",
+   "Equiv.trans",
+   "ChainComplex.linearYonedaObj",
+   "MulAction.toEndHom",
+   "MulEquiv.toMonoidHom",
+   "Representation.ofMulAction",
+   "classifyingSpaceUniversalCover",
+   "Rep.standardComplex",
+   "CategoryTheory.linearYoneda",
+   "MonoidAlgebra.mapDomainLinearMap",
+   "Action.ofMulAction",
+   "LinearEquiv.trans",
+   "Representation.linearize",
+   "TypeCat.endEquiv"
+  ],
+  "note": "seamcheck (task port-profinitecup-l48-2) names only Mathlib definitions (needs_ours = []). Marker load-bearing as at port-source (build fails without it): `(Rep.diagonalHomEquiv k G n A).symm f : Rep.diagonal k G (n+1) ⟶ A` is compared with the carrier `((Rep.standardComplex k G).linearYonedaObj k A).X n`, equal only by unfolding Mathlib's `Rep.standardComplex` / `ChainComplex.linearYonedaObj` / `linearYoneda` (BUMP A.1 carrier mismatch)."
+ },
+ "CFT.ProfiniteCup.SeamCtsEngineInputS::backward.isDefEq.respectTransparency=false::invariantCochainZero_seamConnectingInvariant_eq": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.IntertwiningMap.comp",
+   "Representation.invariants",
+   "MulAction.toEndHom",
+   "MulEquiv.toMonoidHom",
+   "Representation.ofMulAction",
+   "classifyingSpaceUniversalCover",
+   "Rep.standardComplex",
+   "MonoidAlgebra.mapDomainLinearMap",
+   "Function.Injective",
+   "Action.ofMulAction",
+   "Representation.linearize",
+   "TypeCat.endEquiv"
+  ],
+  "note": "seamcheck (task port-profinitecup-l48-2) names only Mathlib definitions (needs_ours = []; `sALift` / `sADoublePrime` are tagged `@[implicit_reducible]`). Marker load-bearing (without it `rw [CFT.Foundations.diagonalHomEquiv_apply]` finds no instance of the pattern): the S-side cochains are typed over `completeStandardComplex.X 0` and `⟨mlift, hmW⟩` takes `hmW : ∀ g, ρ g mlift = mlift` as membership in Mathlib's `Representation.invariants`; both junctions unfold Mathlib definitions (`Rep.standardComplex`, `Representation.invariants`)."
  }
 }

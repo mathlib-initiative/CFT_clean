@@ -74,7 +74,8 @@ for a general `φ`).  When applying it at `φ := genuineCoeffDescent … hcoll`,
 `genuineCoeffDescent … hcoll = genuinePhiOfPsi … hcoll` requested by the follow-up
 task `class-formations-8-1-1-1-2-1-3-1-2-2-1-1-3-3-5-2-1-1`.  Built as
 `resIhomIso ≪≫ ihomCongr (resFixedTrivIso) hcoll ≪≫ genuineHomFixedRepIso.symm`; the A-slot descent
-`resFixedTrivIso` is available because `res π A` is inflated through `π`, so `ker π` acts trivially. -/
+`resFixedTrivIso` is available because `res π A` is inflated through `π`, so `ker π` acts
+trivially. -/
 -- blueprint.tex cf:nakayama-tate-profinite (dual form) + foundations:inf-res (Prop. 1.29)
 -- + cf:inv-map (ii) — genuine coefficient descent φ (honest, through D's ker π-invariants)
 noncomputable def genuineCoeffDescent (π : Γ' →* Γ) (hπ : Function.Surjective π)

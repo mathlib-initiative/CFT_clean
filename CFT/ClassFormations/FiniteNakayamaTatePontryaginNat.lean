@@ -58,12 +58,19 @@ open CFT.Foundations CFT.TateNakayama CFT.FiniteReciprocity CFT.ProfiniteCohomol
 
 namespace CFT.ClassFormations
 
+-- `Fintype` out of `[Finite]` (`tateCohomology`): `port-source` carried a file-level
+-- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids. A
+-- named `local instance` is `instanceReducible`, so the statements stay defeq-interchangeable
+-- with the `Fintype.ofFinite _` spelling of the neighbouring modules.
+private noncomputable local instance instFintypeOfFiniteFiniteNakayamaTatePontryaginNat
+    (α : Type*) [Finite α] : Fintype α :=
+  Fintype.ofFinite α
+
 universe u
 
 -- Route P (p15-finite-refactor-8-1): Fintype hypothesis binders generalized to
 -- [Finite _]; enumerations needed by definition bodies / Mathlib APIs are supplied
 -- locally via Fintype.ofFinite (proof-irrelevance defeq, Route-P idiom).
-attribute [local instance] Fintype.ofFinite
 
 variable {Γ' Γ : Type} [Group Γ'] [Group Γ] [Finite Γ'] [Finite Γ]
   [DecidableEq Γ'] [DecidableEq Γ]
@@ -265,6 +272,7 @@ private lemma codEquiv_apply {G : Type} [Group G] [Finite G] (X : Type)
     ((ModuleCat.homLinearEquiv ≪≫ₗ (torsionArrowEquiv (G := G) X hX ≪≫ₗ qArrowCharEquiv X)) P) y
       = qModAddCircleEquiv (↑(P.hom y) : ℚ ⧸ Submodule.span ℤ {(1 : ℚ)}) := rfl
 
+set_option linter.unusedDecidableInType false in
 /-- **Subtype value of `invTop › zmodQZTorsionEquiv`**, factored as a `rfl`-lemma so
 the (cheap) unfolding of the `AddEquiv.toLinearEquiv`/`AddEquiv.trans` codomain
 identification is owned here.  The underlying `ℚ/ℤ`-value of `(e › zmodQZTorsionEquiv) z`
@@ -356,7 +364,8 @@ This is honest definitional unfolding of the composite
 reduced to the already-established character-value computation
 `nakayamaTateDualIso_toAddEquiv_apply`; it isolates the "NT side = `inv ∘ cup`"
 content the finite-layer reconciliation crux needs. -/
--- blueprint.tex cf:nakayama-tate-profinite / tn:nakayama-tate (Pontryagin form: NT = inv ∘ tateCup(evalPairing))
+-- blueprint.tex cf:nakayama-tate-profinite / tn:nakayama-tate
+-- (Pontryagin form: NT = inv ∘ tateCup(evalPairing))
 theorem nakayamaTatePontryaginEquiv_apply {G : Type} [Group G] [Finite G]
     [DecidableEq G] (D : Rep ℤ G) (d : cocycles₂ D) (hD : IsClassModule D)
     (hδ : IsFundamentalClass D (tateClassOfCocycle D d))
@@ -458,6 +467,7 @@ theorem invTop_inf_eq (π : Γ' →* Γ) (hπ : Function.Surjective π)
   field_simp
 
 
+omit [Finite Γ] [DecidableEq Γ'] [DecidableEq Γ] in
 /-- **Bridge (1): surjection-side pairing ↔ ker-π subgroup restricted pairing.**
 The surjection analogue of `CFT.FiniteReciprocity.nakayamaPairing_res_eq_nakayamaPairingRes`
 (`Naturality.lean:467`, whose subgroup proof is `rfl`).  Generically in the class
@@ -486,7 +496,7 @@ theorem nakayamaPairing_res_eq_nakayamaPairingRes_surj (π : Γ' →* Γ)
     nakayamaPairing (Rep.res π.ker.subtype (Rep.res π C))
         (Rep.res π.ker.subtype (Rep.res π A)) i
       = nakayamaPairingRes (Rep.res π C) (Rep.res π A) π.ker i := by
-  letI : Fintype ↥π.ker := Fintype.ofFinite _
+  let : Fintype ↥π.ker := Fintype.ofFinite _
   rfl
 
 -- `nakayamaPairing_inf_eq` (the inflation cup-pairing projection formula
@@ -518,6 +528,7 @@ library, so `inf` is the only available inflation object.  (The original
 deliverable's "↔ tateRes π.ker" phrasing was type-impossible — inflation goes UP
 into `Γ'`, subgroup restriction goes DOWN into `↥π.ker`; see the task notes.) -/
 
+omit [Finite Γ'] [Finite Γ] [DecidableEq Γ'] [DecidableEq Γ] in
 /-- Compatibility of `kerQuotEquiv` with the canonical quotient map:
 `kerQuotEquiv π hπ [x] = π x`.  Extracted from the inline proof already used in
 `finiteHeartADeflation`. -/
@@ -528,6 +539,7 @@ lemma kerQuotEquiv_mk (π : Γ' →* Γ) (hπ : Function.Surjective π) (x : Γ'
   -- structure literal; the statement is `rfl` (`QuotientGroup.kerLift_mk` is `rfl`).
   QuotientGroup.kerLift_mk π x
 
+omit [Finite Γ'] [Finite Γ] [DecidableEq Γ'] [DecidableEq Γ] in
 /-- `π` factors as `(kerQuotEquiv π hπ).toMonoidHom ∘ (mk' ker π)` — the first
 isomorphism theorem, as a `MonoidHom` equality. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — first isomorphism theorem factorization
@@ -537,6 +549,7 @@ lemma comp_kerQuotEquiv_mk' (π : Γ' →* Γ) (hπ : Function.Surjective π) :
   simp only [MonoidHom.comp_apply, QuotientGroup.mk'_apply, MulEquiv.coe_toMonoidHom]
   exact kerQuotEquiv_mk π hπ x
 
+omit [Finite Γ'] [Finite Γ] [DecidableEq Γ'] [DecidableEq Γ] in
 /-- **Group-cohomology inflation factorization** (bridge (2), group level).  The
 inflation `groupCohomology.map π (𝟙 (Rep.res π M))` (from the quotient `Γ` up to
 `Γ'`) factors, through the first-isomorphism identification `Γ ≅ Γ'/ker π`, as the
@@ -558,6 +571,7 @@ lemma map_id_eq_map_resFixedTriv_comp_inf (π : Γ' →* Γ) (hπ : Function.Sur
     (by rfl) n
 
 set_option backward.isDefEq.respectTransparency false in
+omit [DecidableEq Γ'] [DecidableEq Γ] in
 /-- **Inflation factorization** (bridge (2), Tate level).  The honest Tate
 quotient inflation `tateSurjInflation π M i` factors, through the compatible-pair
 Tate iso `Φ = tateCohomologyIsoOfCompatiblePair (kerQuotEquiv π hπ) resFixedTrivIso`,

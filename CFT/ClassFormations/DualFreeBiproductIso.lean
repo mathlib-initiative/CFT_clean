@@ -65,8 +65,11 @@ variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 section BiproductIso
 
 -- `Rep ℤ ↥W` has finite biproducts (derived from finite products); needed for the
--- `⨁`-decomposition target below.  (Same device as `HomStationaryLeg`.)
-attribute [local instance] CategoryTheory.Limits.HasFiniteBiproducts.of_hasFiniteProducts
+-- `⨁`-decomposition target below.  One named local instance instead of `port-source`'s
+-- file-level `attribute [local instance]` (port standard rule 1).
+private local instance instHasFiniteBiproductsRepIntDualFreeBiproductIso (H : Type) [Group H] :
+    HasFiniteBiproducts (Rep ℤ H) :=
+  HasFiniteBiproducts.of_hasFiniteProducts
 
 variable (F C : Rep ℤ G) [Module.Finite ℤ F] [Module.Free ℤ F]
   (W : Subgroup G) (htriv : IsFixedBy F W)
@@ -93,9 +96,9 @@ noncomputable def freeBiproductResIso :
   -- exactly as `isZero_tateCohomology_ihom_trivialFree` (`HomStationaryLeg`) does.
   -- Since Mathlib #44219 the ambient witnesses are already over `F.hV2`, which `Rep.res` keeps.
   haveI hfin : @Module.Finite ℤ ↑(Rep.res W.subtype F) _ _ (Rep.res W.subtype F).hV2 := by
-    convert (inferInstance : Module.Finite ℤ ↑F) using 2 <;> exact Subsingleton.elim _ _
+    convert (inferInstance : Module.Finite ℤ ↑F) using 2
   haveI hfree : @Module.Free ℤ ↑(Rep.res W.subtype F) _ _ (Rep.res W.subtype F).hV2 := by
-    convert (inferInstance : Module.Free ℤ ↑F) using 2 <;> exact Subsingleton.elim _ _
+    convert (inferInstance : Module.Free ℤ ↑F) using 2
   exact @ihomTrivialFreeBiprodIso ℤ _ _ ↥W _ (Rep.res W.subtype F) (Rep.res W.subtype C)
     hfin hfree (fun w a => htriv a (W.subtype w) w.2)
 
@@ -144,10 +147,11 @@ theorem isDiscrete_ihom (hF : IsDiscrete F) (hC : IsDiscrete C) [Module.Finite �
   -- `C.hV2` (matching the internal-hom carrier and `Rep.ihom_obj_ρ_apply`), pinning
   -- them as the ambient instances so `ext_on` and the element coercion all land on
   -- the same side of the `AddCommGroup.toIntModule` vs `hV2` diamond.
-  letI : Module ℤ (↑F : Type _) := F.hV2
-  letI : Module ℤ (↑C : Type _) := C.hV2
+  let : Module ℤ (↑F : Type _) := F.hV2
+  let : Module ℤ (↑C : Type _) := C.hV2
   -- Transport the span equation onto `F.hV2`.
-  have hs : @Submodule.span ℤ ↑F _ _ F.hV2 (↑s) = ⊤ := hs0  -- already over `F.hV2` since Mathlib #44219
+  -- already over `F.hV2` since Mathlib #44219
+  have hs : @Submodule.span ℤ ↑F _ _ F.hV2 (↑s) = ⊤ := hs0
   intro x
   -- The carrier of `(Rep.ihom F).obj C` is definitionally `↑F →ₗ[ℤ] ↑C`, so `φ := x`
   -- is a plain `rfl`.

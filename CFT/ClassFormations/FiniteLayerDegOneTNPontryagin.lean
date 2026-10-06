@@ -59,11 +59,9 @@ noncomputable def charModAddCongr {X Y : Type*} [AddCommGroup X] [AddCommGroup Y
   invFun g := g.comp e.toAddMonoidHom
   left_inv f := by
     ext x
-    simp only [AddMonoidHom.comp_apply]
     exact congrArg f (e.symm_apply_apply x)
   right_inv g := by
     ext y
-    simp only [AddMonoidHom.comp_apply]
     exact congrArg g (e.apply_symm_apply y)
   map_add' f g := by
     ext x; rfl
@@ -74,6 +72,7 @@ variable {G : Type}
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Finiteness of the degree-1 A-side finite layer** `H¹(G ⧸ U₀, A^{U₀})`.
 For a f.g. `ℤ`-free `A` and a formation module `C`, the finite quotient `G ⧸ U₀`
 has finite degree-1 cohomology with the f.g. coefficients `A^{U₀}`.  Finiteness of
@@ -87,36 +86,13 @@ theorem finite_degOneALayer
     {C : Rep ℤ G} (fm : FormationModule C) (U₀ : OpenNormalSubgroup G) :
     Finite (groupCohomology (Rep.quotientToInvariants A (U₀ : Subgroup G)) 1) := by
   classical
-  haveI : (U₀ : Subgroup G).Normal := U₀.isNormal'
-  haveI hAnoeth : @IsNoetherian ℤ ↑A _ _ A.hV2 := by
-    convert isNoetherian_of_isNoetherianRing_of_finite ℤ ↑A using 2 <;>
-      try (first | rfl | exact Subsingleton.elim _ _)
-  have hFG := hAnoeth.noetherian
-    (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2 (A.ρ.comp (U₀ : Subgroup G).subtype))
-  haveI hfinA : Module.Finite ℤ (Rep.quotientToInvariants A (U₀ : Subgroup G)) := by
-    convert (@Module.Finite.iff_fg ℤ ↑A _ _ A.hV2
-      (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2
-        (A.ρ.comp (U₀ : Subgroup G).subtype))).mpr hFG using 2 <;>
-      try (first | rfl | exact Subsingleton.elim _ _)
-  -- `isTorsionFree_int_iff_isAddTorsionFree` and Mathlib's `IsAddTorsionFree → IsTorsionFree ℤ` instance are
-  -- over `AddCommGroup.toIntModule`; the hypotheses are over `A.hV2` (the default since Mathlib #44219).
-  haveI hATF : IsAddTorsionFree ↑A :=
-    Module.isTorsionFree_int_iff_isAddTorsionFree.mp
-      (by convert (inferInstance : Module.IsTorsionFree ℤ A) using 2 <;> exact Subsingleton.elim _ _)
-  haveI hTFA : Module.IsTorsionFree ℤ ↑A :=
-    ⟨fun r hr x y h => zsmul_right_injective (by simpa [isRegular_iff_ne_zero] using hr)
-      (by simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h)⟩
-  -- the invariants submodule inherits torsion-freeness (scalar action computed in `A`)
-  haveI hTF : Module.IsTorsionFree ℤ (Rep.quotientToInvariants A (U₀ : Subgroup G)) :=
-    ⟨fun r hr x y h => Subtype.ext (hTFA.isSMulRegular hr (by
-      have h' := congrArg Subtype.val h
-      simp at h'
-      simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h'))⟩
-  -- f.g. + torsion-free over the PID `ℤ` ⇒ free
-  haveI hfreeA : Module.Free ℤ (Rep.quotientToInvariants A (U₀ : Subgroup G)) := Module.free_of_finite_type_torsion_free'
+  have : (U₀ : Subgroup G).Normal := U₀.isNormal'
+  have := finite_quotientToInvariants A (U₀ : Subgroup G)
+  have := free_quotientToInvariants A (U₀ : Subgroup G)
   have h21 : (2 : ℤ) - 1 = 1 := by norm_num
-  haveI hfinTate : Finite (↥(tateCohomology (Rep.quotientToInvariants A (U₀ : Subgroup G)) 1)) := by
-    have := (CFT.TateNakayama.tn_nakayama_tate_finite (Rep.quotientToInvariants C (U₀ : Subgroup G))
+  have hfinTate : Finite (↥(tateCohomology (Rep.quotientToInvariants A (U₀ : Subgroup G)) 1)) := by
+    have := (CFT.TateNakayama.tn_nakayama_tate_finite
+      (Rep.quotientToInvariants C (U₀ : Subgroup G))
       (fundamentalCocycleLayer fm U₀.toOpenSubgroup)
       (fm.isClassModule_fixed U₀.toOpenSubgroup)
       (fundamentalCocycleLayer_isFundamental fm U₀.toOpenSubgroup)
@@ -144,45 +120,20 @@ noncomputable def finiteLayerDegOneTNPontryagin
     {C : Rep ℤ G} (fm : FormationModule C)
     (U₀ : OpenNormalSubgroup G)
     (htriv : ∀ (u : (U₀ : Subgroup G)) (a : A), A.ρ (u : G) a = a) :
-    letI : TopologicalSpace (groupCohomology (Rep.quotientToInvariants A (U₀ : Subgroup G)) 1) := ⊥
+    letI : TopologicalSpace
+      (groupCohomology (Rep.quotientToInvariants A (U₀ : Subgroup G)) 1) := ⊥
     groupCohomology (Rep.quotientToInvariants ((Rep.ihom A).obj C) (U₀ : Subgroup G)) 1 ≃+
       Additive (PontryaginDual (Multiplicative
         (groupCohomology (Rep.quotientToInvariants A (U₀ : Subgroup G)) 1))) := by
   classical
   haveI : (U₀ : Subgroup G).Normal := U₀.isNormal'
-  -- `A^{U₀} = Rep.quotientToInvariants A U₀` is f.g. `ℤ`-free (same derivation as `finite_homFixedLayer`).
-  haveI hAnoeth : @IsNoetherian ℤ ↑A _ _ A.hV2 := by
-    convert isNoetherian_of_isNoetherianRing_of_finite ℤ ↑A using 2 <;>
-      try (first | rfl | exact Subsingleton.elim _ _)
-  have hFG := hAnoeth.noetherian
-    (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2 (A.ρ.comp (U₀ : Subgroup G).subtype))
-  haveI hfinA : Module.Finite ℤ (Rep.quotientToInvariants A (U₀ : Subgroup G)) := by
-    convert (@Module.Finite.iff_fg ℤ ↑A _ _ A.hV2
-      (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2
-        (A.ρ.comp (U₀ : Subgroup G).subtype))).mpr hFG using 2 <;>
-      try (first | rfl | exact Subsingleton.elim _ _)
-  -- `isTorsionFree_int_iff_isAddTorsionFree` and Mathlib's `IsAddTorsionFree → IsTorsionFree ℤ` instance are
-  -- over `AddCommGroup.toIntModule`; the hypotheses are over `A.hV2` (the default since Mathlib #44219).
-  haveI hATF : IsAddTorsionFree ↑A :=
-    Module.isTorsionFree_int_iff_isAddTorsionFree.mp
-      (by convert (inferInstance : Module.IsTorsionFree ℤ A) using 2 <;> exact Subsingleton.elim _ _)
-  haveI hTFA : Module.IsTorsionFree ℤ ↑A :=
-    ⟨fun r hr x y h => zsmul_right_injective (by simpa [isRegular_iff_ne_zero] using hr)
-      (by simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h)⟩
-  -- the invariants submodule inherits torsion-freeness (scalar action computed in `A`)
-  haveI hTF : Module.IsTorsionFree ℤ (Rep.quotientToInvariants A (U₀ : Subgroup G)) :=
-    ⟨fun r hr x y h => Subtype.ext (hTFA.isSMulRegular hr (by
-      have h' := congrArg Subtype.val h
-      simp at h'
-      simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h'))⟩
-  -- f.g. + torsion-free over the PID `ℤ` ⇒ free
-  haveI hfreeA : Module.Free ℤ (Rep.quotientToInvariants A (U₀ : Subgroup G)) := Module.free_of_finite_type_torsion_free'
   -- Finiteness of the A-side finite layer `H¹(G/U₀, A^{U₀})`, factored out into the
   -- named lemma `finite_degOneALayer` so that coordinate-agreement consumers can pick
   -- up the *same* `Finite` instance for the Pontryagin-dual last leg.
   haveI hfinH : Finite (groupCohomology (Rep.quotientToInvariants A (U₀ : Subgroup G)) 1) :=
     finite_degOneALayer A fm U₀
-  letI : TopologicalSpace (groupCohomology (Rep.quotientToInvariants A (U₀ : Subgroup G)) 1) := ⊥
+  letI : TopologicalSpace
+    (groupCohomology (Rep.quotientToInvariants A (U₀ : Subgroup G)) 1) := ⊥
   -- The `.trans` assembly of the three pieces plus the A-side `Ĥ¹ ≅ H¹` congruence.
   exact
     (homFixedLayerDegreeOneCoeffTransport A C U₀ htriv).trans

@@ -78,12 +78,14 @@ noncomputable abbrev homReducedBase (WU WK : OpenNormalSubgroup G)
   QuotientGroup.map (WK : Subgroup G) (WU : Subgroup G) (MonoidHom.id G)
     (le_of_le_of_eq hWUK (Subgroup.comap_id (WU : Subgroup G)).symm)
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 @[simp] lemma homReducedBase_mk (WU WK : OpenNormalSubgroup G)
     (hWUK : (WK : Subgroup G) ≤ (WU : Subgroup G)) (a : G) :
     letI : (WU : Subgroup G).Normal := WU.isNormal'
     letI : (WK : Subgroup G).Normal := WK.isNormal'
     homReducedBase WU WK hWUK (QuotientGroup.mk a) = QuotientGroup.mk a := rfl
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 lemma homReducedBase_comp_mk' (WU WK : OpenNormalSubgroup G)
     (hWUK : (WK : Subgroup G) ≤ (WU : Subgroup G)) :
     letI : (WU : Subgroup G).Normal := WU.isNormal'
@@ -92,6 +94,7 @@ lemma homReducedBase_comp_mk' (WU WK : OpenNormalSubgroup G)
       = QuotientGroup.mk' (WU : Subgroup G) := by
   ext a; rfl
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- Auxiliary containment `N_K ≤ N_U.comap (base)`: the base surjection carries
 `N_K = K.map (mk' W_K)` into `N_U = U.map (mk' W_U)` because `K ≤ U` and
 `base ∘ mk' W_K = mk' W_U`. -/
@@ -103,8 +106,8 @@ lemma homReduced_N_le (U K WU WK : OpenNormalSubgroup G)
     ((K : Subgroup G).map (QuotientGroup.mk' (WK : Subgroup G))) ≤
       ((U : Subgroup G).map (QuotientGroup.mk' (WU : Subgroup G))).comap
         (homReducedBase WU WK hWUK) := by
-  letI : (WU : Subgroup G).Normal := WU.isNormal'
-  letI : (WK : Subgroup G).Normal := WK.isNormal'
+  let : (WU : Subgroup G).Normal := WU.isNormal'
+  let : (WK : Subgroup G).Normal := WK.isNormal'
   rw [Subgroup.map_le_iff_le_comap, Subgroup.comap_comap, homReducedBase_comp_mk']
   exact hUK.trans (Subgroup.le_comap_map _ _)
 
@@ -146,8 +149,10 @@ noncomputable def homReducedCoeffStep (A C : Rep ℤ G)
     letI : (WU : Subgroup G).Normal := WU.isNormal'
     letI : (WK : Subgroup G).Normal := WK.isNormal'
     Rep.res (homReducedBase WU WK hWUK)
-        ((Rep.ihom (Rep.quotientToInvariants A (WU : Subgroup G))).obj (Rep.quotientToInvariants C (WU : Subgroup G))) ⟶
-      (Rep.ihom (Rep.quotientToInvariants A (WK : Subgroup G))).obj (Rep.quotientToInvariants C (WK : Subgroup G)) :=
+        ((Rep.ihom (Rep.quotientToInvariants A (WU : Subgroup G))).obj
+          (Rep.quotientToInvariants C (WU : Subgroup G))) ⟶
+      (Rep.ihom (Rep.quotientToInvariants A (WK : Subgroup G))).obj
+        (Rep.quotientToInvariants C (WK : Subgroup G)) :=
   letI : (WU : Subgroup G).Normal := WU.isNormal'
   letI : (WK : Subgroup G).Normal := WK.isNormal'
   (Rep.resFunctor (homReducedBase WU WK hWUK)).map
@@ -195,7 +200,8 @@ noncomputable def homReducedCoeffMap (A C : Rep ℤ G) (U K WU WK : OpenNormalSu
       ((K : Subgroup G).map (QuotientGroup.mk' (WK : Subgroup G)))
       ((U : Subgroup G).map (QuotientGroup.mk' (WU : Subgroup G)))
       (homReduced_N_le U K WU WK hUK hWUK)
-      ((Rep.ihom (Rep.quotientToInvariants A (WU : Subgroup G))).obj (Rep.quotientToInvariants C (WU : Subgroup G))) ≫
+      ((Rep.ihom (Rep.quotientToInvariants A (WU : Subgroup G))).obj
+          (Rep.quotientToInvariants C (WU : Subgroup G))) ≫
     (Rep.quotientToInvariantsFunctor ℤ
         ((K : Subgroup G).map (QuotientGroup.mk' (WK : Subgroup G)))).map
       (homReducedCoeffStep A C WU WK hWUK hfixU)
@@ -289,6 +295,7 @@ noncomputable def homLayerReducedInflation (A C : Rep ℤ G)
           = (_root_.tateCohomologyFunctor i).obj CK by rw [hdeg])
 
 set_option backward.isDefEq.respectTransparency false in
+omit [TotallyDisconnectedSpace G] in
 /-- **Positive-degree compatibility** of the reduced-target inflation transition
 with ordinary group-cohomology change-of-group inflation.  The Tate transition
 `homLayerReducedInflation` is, after conjugating by the comparison isomorphisms
@@ -313,30 +320,36 @@ theorem homLayerReducedInflation_eq (A C : Rep ℤ G)
     haveI : NeZero i.toNat := ⟨by omega⟩
     homLayerReducedInflation A C U K WU WK hUK hWUK hfixU i hi
       = eqToHom (show (_root_.tateCohomologyFunctor i).obj
-              (Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants A (WU : Subgroup G))).obj
+              (Rep.quotientToInvariants
+                ((Rep.ihom (Rep.quotientToInvariants A (WU : Subgroup G))).obj
                   (Rep.quotientToInvariants C (WU : Subgroup G)))
                 ((U : Subgroup G).map (QuotientGroup.mk' (WU : Subgroup G))))
             = tateCohomology
-                (Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants A (WU : Subgroup G))).obj
+                (Rep.quotientToInvariants
+                ((Rep.ihom (Rep.quotientToInvariants A (WU : Subgroup G))).obj
                     (Rep.quotientToInvariants C (WU : Subgroup G)))
                   ((U : Subgroup G).map (QuotientGroup.mk' (WU : Subgroup G))))
                 (i.toNat : ℤ) by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ i)]) ≫
         (CFT.Foundations.tateCohomologyIsoGroupCohomology
-            (Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants A (WU : Subgroup G))).obj
+            (Rep.quotientToInvariants
+              ((Rep.ihom (Rep.quotientToInvariants A (WU : Subgroup G))).obj
                 (Rep.quotientToInvariants C (WU : Subgroup G)))
               ((U : Subgroup G).map (QuotientGroup.mk' (WU : Subgroup G)))) i.toNat).hom ≫
         homLayerReducedInflationOrdinary A C U K WU WK hUK hWUK hfixU i.toNat ≫
         (CFT.Foundations.tateCohomologyIsoGroupCohomology
-            (Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants A (WK : Subgroup G))).obj
+            (Rep.quotientToInvariants
+              ((Rep.ihom (Rep.quotientToInvariants A (WK : Subgroup G))).obj
                 (Rep.quotientToInvariants C (WK : Subgroup G)))
               ((K : Subgroup G).map (QuotientGroup.mk' (WK : Subgroup G)))) i.toNat).inv ≫
         eqToHom (show tateCohomology
-                (Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants A (WK : Subgroup G))).obj
+                (Rep.quotientToInvariants
+              ((Rep.ihom (Rep.quotientToInvariants A (WK : Subgroup G))).obj
                     (Rep.quotientToInvariants C (WK : Subgroup G)))
                   ((K : Subgroup G).map (QuotientGroup.mk' (WK : Subgroup G))))
                 (i.toNat : ℤ)
             = (_root_.tateCohomologyFunctor i).obj
-              (Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants A (WK : Subgroup G))).obj
+              (Rep.quotientToInvariants
+              ((Rep.ihom (Rep.quotientToInvariants A (WK : Subgroup G))).obj
                   (Rep.quotientToInvariants C (WK : Subgroup G)))
                 ((K : Subgroup G).map (QuotientGroup.mk' (WK : Subgroup G))))
               by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ i)]) := by

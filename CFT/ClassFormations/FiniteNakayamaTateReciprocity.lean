@@ -52,10 +52,17 @@ open CFT.TateNakayama CFT.FiniteReciprocity CFT.ProfiniteCohomology
 
 namespace CFT.ClassFormations
 
+-- `Fintype` out of `[Finite]` (`tateCohomology`): `port-source` carried a file-level
+-- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids. A
+-- named `local instance` is `instanceReducible`, so the statements stay defeq-interchangeable
+-- with the `Fintype.ofFinite _` spelling of the neighbouring modules.
+private noncomputable local instance instFintypeOfFiniteFiniteNakayamaTateReciprocity
+    (α : Type*) [Finite α] : Fintype α :=
+  Fintype.ofFinite α
+
 -- Route P (p15-finite-refactor-8-1): Fintype hypothesis binders generalized to
 -- [Finite _]; enumerations needed by definition bodies / Mathlib APIs are supplied
 -- locally via Fintype.ofFinite (proof-irrelevance defeq, Route-P idiom).
-attribute [local instance] Fintype.ofFinite
 
 variable {Γ : Type} [Group Γ] [Finite Γ] [DecidableEq Γ]
 variable (C' : Rep ℤ Γ) (c : cocycles₂ C')

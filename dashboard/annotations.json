@@ -4782,15 +4782,6 @@
   "task": "port-profinitecohomology-l03-1",
   "date": "2026-10-02"
  },
- "CFT.Cup.Diagonal::backward.isDefEq.respectTransparency=false::diagonalφ_counit_hom_single": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Cup.diagonalφ"
-  ],
-  "note": "Proof-internal markers on the two carrier-crossing rewrites (`rw [hcomp]`, `rw [one_smul]`; the source had `erw` there, `rw` works under the marker). The tmul emitted by `diagonalφ_zero_zero_hom_single` lives at the raw `H¹₀`-`Finsupp` carrier while the counit tail `hcomp` is stated at `↑(X.X 0)`; bridging them is Mathlib's `Action.ofMulAction`/`Rep.standardComplex`/`classifyingSpaceUniversalCover` carrier identification. seamcheck could not minimise the load-bearing set (captured=false); `CFT.Cup.diagonalφ` is the only CFT constant in it. `diagonalφ` is a six-way case split, not a wrapper: verdict api-lemma, dashboard/definitions/CFT.Cup.diagonalφ.json. A whole-theorem marker breaks the `LinearMap.rTensor_tmul` rewrites of `hcomp`, hence the tactic-level placement.",
-  "task": "port-cup-l06-1",
-  "date": "2026-10-01"
- },
  "CFT.Cup.DiagonalDifferential::backward.isDefEq.respectTransparency=false::termIso_d_seam": {
   "cause": "upstream",
   "needs": [
@@ -5711,24 +5702,6 @@
   ],
   "note": "Captured declared row with no `ours` constant; its load-bearing set (.lake/slab-05-seams.json) is convention plus Mathlib's `tateCohomologyFunctor` (not in dashboard/convention.json), which makes it `upstream` (Part II §20), so it needs this annotation although the gate (ours only) did not ask. First failing argument: `(CFT.Cup.tateComplexIsoLinearYoneda A).hom.f 0 : (tateComplex A).X 0 ⟶ (… .linearYonedaObj k A).X 0` read across the Tate-complex / linear-Yoneda carriers. Found unannotated by the slab-5 ledger check.",
   "task": "port-slab-05-finalize",
-  "date": "2026-10-01"
- },
- "CFT.Cup.Diagonal::backward.isDefEq.respectTransparency=false::rw": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Cup.diagonalφ"
-  ],
-  "note": "Alias for the proof-internal markers on `rw [hcomp]` / `rw [one_smul]` inside `diagonalφ_counit_hom_single` (Diagonal.lean:1334/1337): dashboard/generate.py keys a tactic-level `set_option … in` by the tactic it covers, while the gate reads the declaration key. The analysis is the entry `CFT.Cup.Diagonal::backward.isDefEq.respectTransparency=false::diagonalφ_counit_hom_single` (construction; `CFT.Cup.diagonalφ`, verdict api-lemma, dashboard/definitions/CFT.Cup.diagonalφ.json). Re-measured in this task (.lake/hygiene-seams.json): unchanged, NOT-CAPTURED, `CFT.Cup.diagonalφ` the only CFT constant; blanking the first marker breaks the proof at line 1335.",
-  "task": "port-ledger-hygiene-1",
-  "date": "2026-10-01"
- },
- "CFT.Cup.Diagonal::backward.isDefEq.respectTransparency=false::rw::1": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Cup.diagonalφ"
-  ],
-  "note": "Alias for the proof-internal markers on `rw [hcomp]` / `rw [one_smul]` inside `diagonalφ_counit_hom_single` (Diagonal.lean:1334/1337): dashboard/generate.py keys a tactic-level `set_option … in` by the tactic it covers, while the gate reads the declaration key. The analysis is the entry `CFT.Cup.Diagonal::backward.isDefEq.respectTransparency=false::diagonalφ_counit_hom_single` (construction; `CFT.Cup.diagonalφ`, verdict api-lemma, dashboard/definitions/CFT.Cup.diagonalφ.json). Re-measured in this task (.lake/hygiene-seams.json): unchanged, NOT-CAPTURED, `CFT.Cup.diagonalφ` the only CFT constant; blanking the first marker breaks the proof at line 1335.",
-  "task": "port-ledger-hygiene-1",
   "date": "2026-10-01"
  },
  "CFT.Duality.TateNegHomologyIsoSc::backward.isDefEq.respectTransparency=false::correction_tail_eq": {
@@ -11739,5 +11712,16 @@
   "cause": "perf",
   "needs": [],
   "note": "Task port-debt-profinitecohomology-tatecorestrictionnaturality-1: measured floor 249115 heartbeats (`#count_heartbeats in`); no transparency marker and no seamcheck FAIL row (seamcheck reports HB-TIMEOUT at its own budget). Cost split (sorry-cut bisection): crux prefix + deflation unfolding 22k, tateZeroπ push simp 62k, hsub + `tateZeroπ_eqToHom_fixedRep_push` rw 65k, cascade simp 35k (185163 up to the invariants-level residual), terminal coset-sum closer 64k. Extracting the closer would leave the main proof at >=185k + the cost of unifying a ~40-line residual statement (with an eqToHom over the comap/subgroupOf fixedRep objects) — within 10% of the default budget, so not a reduction; lowered from 400000 to 300000 instead."
+ },
+ "CFT.Cup.Diagonal::upstream::diagonalφ_counit_hom_single": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.standardComplex",
+   "Action.ofMulAction",
+   "classifyingSpaceUniversalCover"
+  ],
+  "note": "RELOCATED (task port-debt-cup-diagonal-1): the two proof-internal `respectTransparency` markers are gone, the row still fails the `.implicit` re-check on Mathlib constants only. The statement applies `(… ).hom : ↑(X.X 0) → _` to `MonoidAlgebra.single σ 1 : MonoidAlgebra k H¹₀`, and `diagonalφ_zero_zero_hom_single` emits its tmul at the raw `MonoidAlgebra` module (MonoidAlgebra.instAddCommMonoid/instModule) while the counit tail `hcomp` is stated at `↑(X.X 0)`: the two carriers are identified only through Mathlib's `Rep.standardComplex`/`Action.ofMulAction`/`classifyingSpaceUniversalCover`, so the proof instantiates `hcomp` by application rather than by `rw`. seamcheck: uncaptured (minimisation does not converge, `CFT.Cup.diagonalφ` in the unminimised set) but the ours-blocked `.default` check is OK, i.e. no CFT definition is load-bearing (.lake/seams3.json). Removal needs a Mathlib API identifying `(Rep.standardComplex k G).X 0` with `MonoidAlgebra k (Fin 1 → G)` at reducible transparency.",
+  "task": "port-debt-cup-diagonal-1",
+  "date": "2026-10-03"
  }
 }

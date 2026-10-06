@@ -11,9 +11,14 @@
    "fix": "Residual: `diagonalφ_counit_hom_single` (uncaptured: leave-one-out minimisation failed, `CFT.Cup.diagonalφ` appears in the full unfolded set).",
    "outcome": "The seam there is the carrier crossing between the raw `H¹₀`-`Finsupp` tmul emitted by `diagonalφ_zero_zero_hom_single` and `↑(X.X 0)` (Action.ofMulAction / Rep.standardComplex); declared with a proof-internal marker on the two crossing rewrites (whole-theorem marker breaks the `hcomp` rewrites).",
    "evidence": "annotation CFT.Cup.Diagonal::backward.isDefEq.respectTransparency=false::diagonalφ_counit_hom_single"
+  },
+  {
+   "fix": "Task port-debt-cup-diagonal-1: removed the two proof-internal `backward.isDefEq.respectTransparency false` markers from `diagonalφ_counit_hom_single`; after `rw [diagonalφ_zero_zero_hom_single]` the counit tail `hcomp` is instantiated by application (`exact (hcomp _ _).trans (by rw [augmentation_hom_single]; exact one_smul k _)`) instead of by `rw`.",
+   "outcome": "The row is now undeclared, still uncaptured, `CFT.Cup.diagonalφ` in the unminimised set; the gate's ours-blocked `.default` check (every `ours` constant refused) passes, so `diagonalφ` is NOT load-bearing there: the crossing is Mathlib's carrier identification only (annotation CFT.Cup.Diagonal::upstream::diagonalφ_counit_hom_single).",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --cache none --upstream superset --hb-recheck-units 40000000 --uncaptured-ours-check-units 1000000 --out .lake/seams3.json CFT.Cup.Diagonal: blockours_rows [{name: CFT.Cup.diagonalφ_counit_hom_single, status: OK}], fail_declared 0."
   }
  ],
- "reason": "API lemmas exist and are used; the one remaining declared seam is a Mathlib linearize-carrier crossing, not an unfolding of the case split.",
+ "reason": "API lemmas exist and are used; no remaining seam in CFT.Cup.Diagonal has `diagonalφ` load-bearing (the last one, diagonalφ_counit_hom_single, is a Mathlib linearize-carrier crossing: ours-blocked check OK).",
  "task": "port-cup-l06-1",
  "date": "2026-10-01"
 }

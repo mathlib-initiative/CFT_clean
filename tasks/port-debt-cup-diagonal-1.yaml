@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-cup-diagonal-1
 title: 'Debt reduction: CFT.Cup.Diagonal — 2 set_option, 2 erw: restate zero-zero tmul at X.X 0 carrier + bridge the Rep unit
   spelling'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/Cup/Diagonal.lean carries 2 scoped core set_options (both backward.isDefEq.respectTransparency=false, on diagonalφ_counit_hom_single)
@@ -91,3 +91,33 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 2, "change": 4, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-03 (worker): done. Counts before -> after: set_option (core) 2 -> 0, erw 2 -> 0, change 4 -> 4,
+  respectTransparency 2 -> 0, heartbeats/recdepth 0 -> 0. sigdiff `rule 5 OK` (no statement touched).
+
+  Per-site outcome:
+  | line (port/cft) | decl | site | outcome |
+  |---|---|---|---|
+  | 1376 | diagonalφ_aug | erw [leftUnitor_naturality] | REMOVED: new lemma `trivial_whiskerLeft_leftUnitor_tensorUnit` (f : Y ⟶ Rep.trivial k H k; `Rep.trivial k H k ◁ f ≫ (λ_ (𝟙_ (Rep k H))).hom = (λ_ Y).hom ≫ f`, term proof `leftUnitor_naturality f`), used by plain `rw`. seamcheck: the junction and diagonalφ_aug both pass `.implicit` (OK rows), so this is a genuine reduction. |
+  | 1378 | diagonalφ_aug | erw [Category.id_comp] | REMOVED: the mismatch is `X.X (0 + 0)` (source of `diagonalφ k H 0 0`, the comp's object) vs `X.X 0` (the `𝟙` of `diagonalφ_counit`), i.e. core `Int` `0 + 0 = 0`, not a Rep object spelling; closed by `exact Category.id_comp _`. Row OK at `.implicit`. |
+  | 1334 | diagonalφ_counit_hom_single | respectTransparency (rw [hcomp]) | REMOVED / RELOCATED to `CFT.Cup.Diagonal::upstream::diagonalφ_counit_hom_single`: after `rw [diagonalφ_zero_zero_hom_single]` the goal is ill-typed at `.implicit`, so `rw` refuses everything; `exact (hcomp _ _).trans (by rw [augmentation_hom_single]; exact one_smul k _)`. Row still fails `.implicit` (uncaptured) but the ours-blocked `.default` check is OK: no CFT definition load-bearing. |
+  | 1337 | diagonalφ_counit_hom_single | respectTransparency (rw [one_smul]) | same as 1334 (term `one_smul k _`). |
+  Ledger: removed the construction annotation `…::backward.isDefEq.respectTransparency=false::diagonalφ_counit_hom_single`
+  and its two generate.py aliases (`::rw`, `::rw::1`); added `CFT.Cup.Diagonal::upstream::diagonalφ_counit_hom_single`;
+  appended a `tried` entry to dashboard/definitions/CFT.Cup.diagonalφ.json (verdict stays api-lemma).
+  Carrier question settled from the live term (MetaM dump of the statement): `diagonalφ_zero_zero_hom_single`'s tmul is at
+  `MonoidAlgebra k H¹₀` with `MonoidAlgebra.instAddCommMonoid`/`instModule` — the annotation was right, the docstring
+  was wrong (docstrings corrected). A primed restatement at `↑(X.X 0)` (`TensorProduct.tmul (M := (X.X 0).V) …`) does
+  not help: its arguments `MonoidAlgebra.single σ 1` are still raw-typed, so the goal stays ill-typed at `.implicit`.
+
+  Lessons:
+  - Next time a `rw` fails with "target expression is not type-correct under the `implicit` transparency level", stop
+    rewriting: the statement itself crosses a carrier, so instantiate the lemma by application (`exact (h _ _).trans …`,
+    `exact one_smul k _`) and let the ours-blocked check decide whether any CFT def is load-bearing.
+  - Next time an `erw [Category.id_comp]` sits after a degree-`(p+q)` map at `p = q = 0`, check the comp's object
+    arguments with `pp.explicit`: it is `X.X (0 + 0)` vs `X.X 0` (Int arithmetic), not an object-spelling problem;
+    `exact Category.id_comp _` passes `.implicit`.
+  - Next time a whiskered unit is spelled `Rep.trivial k G k` against a `λ_ (𝟙_ (Rep k G))`, a junction lemma whose proof
+    is the bare term `leftUnitor_naturality f` (elaborated against the mixed spelling) removes the `erw` and passes `.implicit`.
+  - To read which instances a statement's tmul uses, a 10-line MetaM `#eval` printing `rhs.getAppArgs` with
+    `pp.explicit` is far cheaper than `trace_state` (whose output elides the subterm behind `⋯`).

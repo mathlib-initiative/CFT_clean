@@ -1267,12 +1267,11 @@ and is consumed by `exists_diagonalApprox` to build the structure.
 Proof strategy (see task `cup-12-1-3-1` notes): rewrite `ε ⊗ₘ ε` via
 `MonoidalCategory.tensorHom_def` + `MonoidalCategory.leftUnitor_naturality` so the
 computation lives in `𝟙_ ⊗ X₀` (never `𝟙_ ⊗ 𝟙_`, whose module instances make
-`whnf` diverge), then evaluate on the permutation basis.  The remaining obstacle
-is that `diagonalφ_zero_zero_hom_single` (via `phiNonneg_zero_zero_hom_single`)
-emits a tmul at *raw `Finsupp`* module instances rather than at `↑(X.X 0)`'s
-Rep-tensor instances, so `rTensor_apply`/`tensor_apply`/`map_tmul` all stall on a
-divergent `isDefEq`.  Fixing the emitted instances (or a `reindexDiag`-transparent
-counit lemma) unblocks the categorical proof above.
+`whnf` diverge), then evaluate on the permutation basis.  The evaluation is
+`diagonalφ_counit_hom_single`: `diagonalφ_zero_zero_hom_single` (via
+`phiNonneg_zero_zero_hom_single`) emits a tmul at *raw `MonoidAlgebra`* module
+instances rather than at `↑(X.X 0)`'s Rep-tensor instances, so the generic counit
+computation is applied to it as a term, not by `rw`.
 
 blueprint.tex `cup:tate` (eq. `cup-diag-aug`). -/
 /- **Counit form of the augmentation normalisation.**  Applying the augmentation
@@ -1283,15 +1282,6 @@ unit-tensor module instances make `whnf` diverge); the full normalisation
 unitor via `leftUnitor_naturality`.
 
 blueprint.tex `cup:tate` (eq. `cup-diag-aug`). -/
--- PORT (PORT_STANDARD.md rule 2): declared seam — the tmul emitted by
--- `diagonalφ_zero_zero_hom_single` lives at the raw `H¹₀`-`Finsupp` carrier while `hcomp` is
--- stated at `↑(X.X 0)`, so the `hcomp`/`one_smul` rewrites only typecheck through the
--- `Action.ofMulAction`/`Rep.standardComplex` carrier identification (seamcheck: not captured,
--- `CFT.Cup.diagonalφ` in the unfolded set).  Annotation:
--- `CFT.Cup.Diagonal::backward.isDefEq.respectTransparency=false::diagonalφ_counit_hom_single`.
--- The marker sits on the two carrier-crossing steps inside the proof (it replaces the source's
--- `erw`s, which become plain `rw` under it): on the whole theorem it changes how the `hcomp`
--- rewrites (`LinearMap.rTensor_tmul`) unify and breaks them.
 /-- The counit composite `φ_{0,0} ≫ (ε ▷ X₀) ≫ λ` evaluated on the
 permutation-basis element `single σ 1` returns `single σ 1`.  Indexed by the
 degree-0 vertex type `H¹₀` (rather than the defeq `Fin (0+1) → H`) so that the
@@ -1300,9 +1290,9 @@ consumes this via a single `MonoidAlgebra.lhom_ext'`.
 
 The proof computes the counit tail on a generic pure tensor `a ⊗ₜ b`
 (`a b : ↑(X.X 0)`) so `rTensor`/`lid` fire at the Rep-tensor module instances of
-`X.X 0`, then feeds `a = b = single σ 1` via `diagonalφ_zero_zero_hom_single`
-(whose emitted tmul already lives at that same `↑(X.X 0 ⊗ X.X 0)` module),
-avoiding the `⇑(X.X 0)`-vs-raw-`Finsupp` `whnf`. -/
+`X.X 0`, then feeds `a = b = single σ 1` via `diagonalφ_zero_zero_hom_single`.  That
+lemma's tmul lives at the raw `MonoidAlgebra k H¹₀` module, not at `↑(X.X 0)`, so the
+generic computation is applied as a term rather than by `rw`. -/
 lemma diagonalφ_counit_hom_single (σ : H¹₀) :
     (diagonalφ k H 0 0 ≫ ((completeStandardComplex.augmentation k H) ▷ ((X).X 0))
           ≫ (λ_ ((X).X 0)).hom).hom (MonoidAlgebra.single σ (1 : k))
@@ -1311,8 +1301,7 @@ lemma diagonalφ_counit_hom_single (σ : H¹₀) :
   -- *generic* pure tensor `a ⊗ₜ b` with `a b : ↑(X.X 0)`, so every `rTensor`/`lid`
   -- rewrite fires at the Rep-tensor module instances of `X.X 0` (no `whnf`
   -- reconciliation against raw `Finsupp`), then feed `a = b = single σ 1` via
-  -- `diagonalφ_zero_zero_hom_single` (whose emitted tmul already lives at that
-  -- same module, being the codomain `↑(X.X 0 ⊗ X.X 0)` of `diagonalφ 0 0`).
+  -- `diagonalφ_zero_zero_hom_single`.
   have hcomp : ∀ a b : ((X).X 0),
       (((completeStandardComplex.augmentation k H) ▷ ((X).X 0))
             ≫ (λ_ ((X).X 0)).hom).hom (a ⊗ₜ[k] b)
@@ -1330,12 +1319,14 @@ lemma diagonalφ_counit_hom_single (σ : H¹₀) :
   change (((completeStandardComplex.augmentation k H) ▷ ((X).X 0))
         ≫ (λ_ ((X).X 0)).hom).hom ((diagonalφ k H 0 0).hom (MonoidAlgebra.single σ (1 : k)))
       = MonoidAlgebra.single σ (1 : k)
+  -- `diagonalφ_zero_zero_hom_single` emits its tmul at the raw `MonoidAlgebra k H¹₀` carrier
+  -- (`MonoidAlgebra.instAddCommMonoid`/`instModule`), while `hcomp` is stated at `↑(X.X 0)`; the
+  -- two are identified only through Mathlib's `Rep.standardComplex`/`Action.ofMulAction`/
+  -- `classifyingSpaceUniversalCover` carrier, which `rw` refuses to cross.  Instantiate `hcomp`
+  -- by application instead (the elaborator crosses the carrier), and close `1 • b = b` with
+  -- `one_smul` as a term for the same reason.
   rw [diagonalφ_zero_zero_hom_single]
-  set_option backward.isDefEq.respectTransparency false in
-  rw [hcomp]
-  rw [augmentation_hom_single]
-  set_option backward.isDefEq.respectTransparency false in
-  rw [one_smul]
+  exact (hcomp _ _).trans (by rw [augmentation_hom_single]; exact one_smul k _)
 
 @[reassoc]
 lemma diagonalφ_counit :
@@ -1353,6 +1344,16 @@ lemma diagonalφ_counit :
   rw [Rep.hom_id]
   exact diagonalφ_counit_hom_single k H σ
 
+omit [Finite H] [DecidableEq H] in
+/-- `leftUnitor_naturality` at a morphism `f : Y ⟶ Rep.trivial k H k` (such as the augmentation),
+with the whiskered unit spelled `Rep.trivial k H k` (the codomain of `f`, as `tensorHom_def`
+produces it) and the unitor at `𝟙_ (Rep k H)` (as `DiagonalApprox.aug` states it).  The two
+spellings are identified by Mathlib's `Rep` monoidal structure (`tensorUnit := Rep.trivial k G k`),
+which is what lets `rw` replace the source's `erw` on `leftUnitor_naturality` here. -/
+lemma trivial_whiskerLeft_leftUnitor_tensorUnit {Y : Rep k H} (f : Y ⟶ Rep.trivial k H k) :
+    Rep.trivial k H k ◁ f ≫ (λ_ (𝟙_ (Rep k H))).hom = (λ_ Y).hom ≫ f :=
+  leftUnitor_naturality f
+
 /-- **Augmentation normalisation `eq:cup-diag-aug`** for the explicit family:
 `(ε ⊗ ε) φ_{0,0}` followed by the left unitor equals the augmentation `ε`.  This
 matches the `aug` field of `DiagonalApprox` verbatim (with `φ := diagonalφ`) and
@@ -1369,13 +1370,11 @@ theorem diagonalφ_aug :
       = completeStandardComplex.augmentation k H := by
   rw [MonoidalCategory.tensorHom_def]
   simp only [Category.assoc]
-  -- `erw` kept (PORT_STANDARD.md rule 5, `rw` tried): the whiskered unit is spelled
-  -- `Rep.trivial k H k` (the codomain of `augmentation`), not `𝟙_ (Rep k H)`, so `rw` cannot
-  -- match `leftUnitor_naturality`, and the `𝟙 (X.X 0)` left by `diagonalφ_counit_assoc` is not
-  -- syntactically `Category.id_comp`'s either (both: "did not find an occurrence").
-  erw [MonoidalCategory.leftUnitor_naturality]
-  rw [diagonalφ_counit_assoc]
-  erw [Category.id_comp]
+  rw [trivial_whiskerLeft_leftUnitor_tensorUnit, diagonalφ_counit_assoc]
+  -- The statement composes `diagonalφ k H 0 0 : X.X (0 + 0) ⟶ _` with `augmentation : X.X 0 ⟶ _`,
+  -- so the remaining `𝟙 (X.X 0) ≫ augmentation` sits in a composite whose source is spelled
+  -- `X.X (0 + 0)`; `Category.id_comp` is closed by the elaborator's `0 + 0 = 0` (core `Int`).
+  exact Category.id_comp _
 
 
 -- NOTE (task `cup-12-1-2-6-3-5`): the `q = 0` RHS-term-2 composite

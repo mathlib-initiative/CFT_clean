@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.seamCompactProjGen",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "same repoint as layerProjZero: `rw [seamCompactProjGen_apply]` before the layer computation",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . CFT.ClassFormations.SeamPSylowAssemblyGen -> hidden_needs_ours 0 (was 3)"
+  }
+ ],
+ "reason": "Bundled `→+` structure; `seamCompactProjGen_apply` (rfl) is its unfolding lemma.",
+ "task": "port-classformations-l51-3",
+ "date": "2026-10-07"
+}

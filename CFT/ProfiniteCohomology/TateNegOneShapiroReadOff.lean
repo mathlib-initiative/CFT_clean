@@ -104,14 +104,7 @@ lemma readOffChainMap_f_negOne_apply (B : Rep k ↥H)
           (CFT.Foundations.fNegNegOne H ≫ ψ) :=
   rfl
 
--- BUMP (Lean v4.31 → v4.35, BUMP.md A.1): `backward.isDefEq.respectTransparency.types` now
--- defaults to `true`, so the `(ComplexShape.down ℤ).symm ≡ up ℤ` seam of the opposite
--- Hom-complex (`modifiedHomologyZeroIsoCompleteRestrictedHomNegOne`) and the
--- `(completeStandardHomComplex B).X (-1) ≡ (linearYoneda …).obj (op (X (-1)))` carrier seam of
--- `standardHomEvalNegOneIso` no longer unify inside `rw` motives.  Per-declaration opt-out, as
--- Mathlib does and as `TateChangeOfGroup` did; the three declarations below carry it.
 omit [DecidableEq ↥H] in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Step A: collapse the restricted presentation into a single homology map.**
 The middle homology map of `f.op` postcomposed with the restricted presentation's
 inverse equals the homology map of the composite chain map `readOffChainMap B`
@@ -124,10 +117,16 @@ lemma readOff_collapse (B : Rep k ↥H) :
       = HomologicalComplex.homologyMap (readOffChainMap B) (-1) ≫
         (modifiedHomologyZeroIsoCompleteStandardHomNegOne
           (Rep.coind H.subtype B : Rep.{u, u, u} k G)).inv := by
-  rw [modifiedHomologyZeroIsoCompleteRestrictedHomNegOne, Iso.trans_inv,
-    Functor.mapIso_inv, readOffChainMap, HomologicalComplex.homologyMap_comp,
-    Category.assoc]
-  rfl
+  -- The statement's two sides live over the defeq-but-distinct shapes `(ComplexShape.down ℤ).symm`
+  -- (the opposite complex) and `ComplexShape.up ℤ` (the presentation), so no `rw` motive over
+  -- the whole goal typechecks at the standard transparency; unfold our two definitions through
+  -- their equation lemmas and close with the term `homologyMap_comp` + `assoc` (upstream seam:
+  -- `ComplexShape.symm`/`down`/`up`, annotated `…::upstream::readOff_collapse`).
+  rw [modifiedHomologyZeroIsoCompleteRestrictedHomNegOne, readOffChainMap]
+  exact ((congrArg (· ≫ (modifiedHomologyZeroIsoCompleteStandardHomNegOne
+          (Rep.coind H.subtype B : Rep.{u, u, u} k G)).inv)
+    (HomologicalComplex.homologyMap_comp _ (coindHomComplexIso B).inv (-1))).trans
+    (Category.assoc _ _ _)).symm
 
 /-- **Factorization of `fNegNegOne ≫ (dual-bridge singleton)` through `fNegMid`.**
 Composing the degree-`(-1)` comparison component `fNegNegOne` with the negative-bridge
@@ -336,7 +335,6 @@ section ScNegOneTauTwo
 
 variable {H' : Type u} [Group H'] [Fintype H'] [DecidableEq H'] (C : Rep k H')
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Middle component of the degree-`(-1)` Hom short-complex iso is the evaluation
 iso.**  The `τ₂` (middle, degree `-1`) component of `completeStandardHomScNegOneIso C`
 is the degree-`(-1)` evaluation isomorphism `standardHomEvalNegOneIso C`
@@ -353,20 +351,20 @@ theorem completeStandardHomScNegOneIso_hom_τ₂ :
   rw [CFT.Foundations.completeStandardHomScNegOneIso, Iso.trans_hom, ShortComplex.comp_τ₂,
     Iso.symm_hom, Functor.mapIso_inv, HomologicalComplex.shortComplexFunctor'_map_τ₂]
   have hτ : (tateComplexScNegOneIso C).hom.τ₂ = (groupHomology.chainsIso₀ C).hom := by
-    simp [tateComplexScNegOneIso]
+    rw [tateComplexScNegOneIso]
+    exact ShortComplex.isoMk_hom_τ₂ _ _ _ _ _
   rw [hτ]
   -- The evaluation core: `(hom.f (-1)) ≫ evalIso = chainsIso₀`.
   have heval : (CFT.Foundations.tateComplexStandardHomIso C).hom.f (-1)
         ≫ (CFT.Foundations.standardHomEvalNegOneIso C).hom
       = (groupHomology.chainsIso₀ C).hom := by
     refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
-    change (ModuleCat.Hom.hom (CFT.Foundations.standardHomEvalNegOneIso C).hom)
-        ((ModuleCat.Hom.hom ((CFT.Foundations.tateComplexStandardHomIso C).hom.f (-1))) x)
-      = (ModuleCat.Hom.hom (groupHomology.chainsIso₀ C).hom) x
     have h2 : (ModuleCat.Hom.hom ((CFT.Foundations.tateComplexStandardHomIso C).hom.f (-1))) x
         = (CFT.Foundations.dualHomChainsXEquiv C 0).symm x := rfl
-    rw [CFT.Foundations.standardHomEvalNegOneIso_hom_apply, h2, LinearEquiv.apply_symm_apply]
-    rfl
+    exact (congrArg (ModuleCat.Hom.hom (CFT.Foundations.standardHomEvalNegOneIso C).hom) h2).trans
+      ((CFT.Foundations.standardHomEvalNegOneIso_hom_apply C _).trans
+        (congrArg (fun y : (Fin 0 → H') →₀ C => y default)
+          (LinearEquiv.apply_symm_apply (CFT.Foundations.dualHomChainsXEquiv C 0) x)))
   rw [← heval]
   exact ((HomologicalComplex.eval (ModuleCat k) (ComplexShape.up ℤ) (-1)).mapIso
     (CFT.Foundations.tateComplexStandardHomIso C)).inv_hom_id_assoc _

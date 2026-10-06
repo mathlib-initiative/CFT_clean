@@ -149,7 +149,7 @@ lemma tateH0Norm_naturality_groupIso :
 iso `φ`, built with `Limits.cokernel.map` from the degree-0 (co)homology
 transports and the naturality square `tateH0Norm_naturality_groupIso`. -/
 -- blueprint.tex def:finrec-rec (transport of `Cᴳ/N_G C` under a group iso)
-noncomputable def cokernelNormTransport :
+@[implicit_reducible] noncomputable def cokernelNormTransport :
     cokernel (tateH0Norm C₁) ⟶ cokernel (tateH0Norm C₂) :=
   cokernel.map (f := tateH0Norm C₁) (tateH0Norm C₂)
     (groupHomologyIsoOfCompatiblePair e φ.symm 0).hom
@@ -193,7 +193,7 @@ coefficient iso is the canonical `Foundations.resTrivialIso e : res e (ℤ) ≅ 
 this is `Foundations.tateCohomologyIsoOfCompatiblePair e (resTrivialIso e) n`,
 an iso `Ĥⁿ(G₂,ℤ) ≅ Ĥⁿ(G₁,ℤ)`. -/
 -- blueprint.tex foundations:conj (Prop. 1.18): group-iso relabel of Ĥⁿ(-,ℤ).
-noncomputable def tateZDualGroupIso (e : G₁ ≃* G₂) (n : ℤ) :
+@[implicit_reducible] noncomputable def tateZDualGroupIso (e : G₁ ≃* G₂) (n : ℤ) :
     tateCohomology (Zrep (G := G₂)) n ≅
       tateCohomology (Zrep (G := G₁)) n :=
   Foundations.tateCohomologyIsoOfCompatiblePair e (Foundations.resTrivialIso e) n
@@ -211,7 +211,7 @@ noncomputable def charModuleTateZMap (e : G₁ ≃* G₂) (n : ℤ) :
 /-- The degree-`2` Tate–group comparison iso on trivial `ℤ`-coefficients, as a
 `ℤ`-linear equivalence `Ĥ²(K, ℤ) ≃ₗ H²(K, ℤ)` (local copy of the `compZ` used in
 `Naturality.lean`). -/
-private noncomputable def compZ (K : Type) [Group K] [Finite K] :
+@[implicit_reducible] private noncomputable def compZ (K : Type) [Group K] [Finite K] :
     tateCohomology (Zrep (G := K)) 2 ≃ₗ[ℤ]
       groupCohomology (Zrep (G := K)) 2 :=
   (tateCohomologyIsoGroupCohomology (Zrep (G := K)) 2).toLinearEquiv
@@ -479,7 +479,7 @@ itself conjugated by the two evaluation isos.  We phrase `ihomRes` through that
 identification, so it is *the* internal-hom relabel expressed via the unit iso;
 by construction the evaluation square (`hcomp` below) commutes definitionally. -/
 -- blueprint.tex foundations:tate-def (Def. 1.11): internal-hom relabel via evalZC
-noncomputable def ihomRes (φ : C₁ ≅ Rep.res e.toMonoidHom C₂) :
+@[implicit_reducible] noncomputable def ihomRes (φ : C₁ ≅ Rep.res e.toMonoidHom C₂) :
     (Rep.ihom (Zrep (G := G₁))).obj C₁ ≅
       Rep.res e.toMonoidHom ((Rep.ihom (Zrep (G := G₂))).obj C₂) :=
   evalZC C₁ ≪≫ φ ≪≫ (Rep.resFunctor e.toMonoidHom).mapIso (evalZC C₂).symm
@@ -530,7 +530,7 @@ trivially on `ℤ`, so the canonical iso is the identity on `ℤ`.
 This is the coefficient compatible pair used to relabel the `Zrep`-coefficient
 Tate cohomology `Ĥⁱ(G, ℤ)` along `e`. -/
 -- blueprint.tex foundations:tate-def (Def. 1.11): `ℤ` is a canonically `e`-invariant coefficient
-noncomputable def zrepCompatIso :
+@[implicit_reducible] noncomputable def zrepCompatIso :
     Zrep (G := G₁) ≅ Rep.res e.toMonoidHom (Zrep (G := G₂)) :=
   Rep.mkIso <| Representation.Equiv.mk (LinearEquiv.refl ℤ ℤ) (fun g => by
     -- both `Zrep (G := G₁)` and the restricted `Zrep (G := G₂)` act trivially
@@ -790,6 +790,7 @@ CharacterModule (Ĥ²(G,ℤ))`, obtained from `torsionArrowEquiv` and
 lives, `homLinearEquiv` being the canonical `ihom`-object/`LinearMap`
 identification. -/
 -- blueprint.tex thm:finrec-nakayama-map (LinearMap core of the codomain identification)
+@[implicit_reducible]
 noncomputable def codLinEquiv {G : Type} [Group G] [Finite G] [DecidableEq G] :
     (tateCohomology (Zrep (G := G)) 2 →ₗ[ℤ]
         (Submodule.torsionBy ℤ (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)}) (Nat.card G : ℤ)))
@@ -797,6 +798,15 @@ noncomputable def codLinEquiv {G : Type} [Group G] [Finite G] [DecidableEq G] :
   (torsionArrowEquiv (tateCohomology (Zrep (G := G)) 2 : Type)
       (fun x => card_smul_tateH2Zrep x)).trans
     (qArrowCharEquiv (tateCohomology (Zrep (G := G)) 2 : Type))
+
+/-- Pointwise API for `codLinEquiv`: the character attached to `f` is `f`, read in `ℚ/ℤ`,
+followed by `qModAddCircleEquiv`. -/
+theorem codLinEquiv_apply {G : Type} [Group G] [Finite G] [DecidableEq G]
+    (f : tateCohomology (Zrep (G := G)) 2 →ₗ[ℤ]
+        (Submodule.torsionBy ℤ (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)}) (Nat.card G : ℤ)))
+    (x : tateCohomology (Zrep (G := G)) 2) :
+    codLinEquiv (G := G) f x = qModAddCircleEquiv (f x : ℚ ⧸ Submodule.span ℤ {(1 : ℚ)}) :=
+  rfl
 
 /-- **The codomain identification of `tnZeroDual`.**  The canonical composite
 `(ihom (Ĥ²(G,ℤ))).obj ((ℚ/ℤ)[#G]) ≃ₗ CharacterModule (Ĥ²(G,ℤ))` built from
@@ -820,7 +830,7 @@ lemma card_eq_of_groupIso (e : G₁ ≃* G₂) : Nat.card G₁ = Nat.card G₂ :
 so the canonical `LinearEquiv.ofEq` transports between them, preserving the
 underlying `ℚ/ℤ`-value. -/
 -- blueprint.tex thm:finrec-nakayama-map ((1/#G)ℤ/ℤ transports canonically, #G₁ = #G₂)
-noncomputable def torsionRelabel (e : G₁ ≃* G₂) :
+@[implicit_reducible] noncomputable def torsionRelabel (e : G₁ ≃* G₂) :
     (Submodule.torsionBy ℤ (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)}) (Nat.card G₁ : ℤ))
       ≃ₗ[ℤ] (Submodule.torsionBy ℤ (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)}) (Nat.card G₂ : ℤ)) :=
   LinearEquiv.ofEq _ _ (by rw [card_eq_of_groupIso e])
@@ -832,7 +842,7 @@ via `tateZDualGroupIso e 2` (contravariant: precompose with its forward map
 (`#G₁ = #G₂`).  Composing with `ModuleCat.homLinearEquiv` on each side gives the
 internal-hom-object relabel consumed by `class-formations-9-1-4-2-3-4`. -/
 -- blueprint.tex thm:finrec-nakayama-map (degree-2/torsion relabel on the LinearMap core)
-noncomputable def linMapRelabel (e : G₁ ≃* G₂) :
+@[implicit_reducible] noncomputable def linMapRelabel (e : G₁ ≃* G₂) :
     (tateCohomology (Zrep (G := G₁)) 2 →ₗ[ℤ]
         (Submodule.torsionBy ℤ (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)}) (Nat.card G₁ : ℤ)))
       ≃ₗ[ℤ] (tateCohomology (Zrep (G := G₂)) 2 →ₗ[ℤ]
@@ -856,9 +866,12 @@ lemma codLinEquiv_naturality_groupIso (e : G₁ ≃* G₂)
     codLinEquiv (G := G₂) (linMapRelabel e f)
       = CharacterModule.dual (tateZDualGroupIso e 2).hom.hom (codLinEquiv (G := G₁) f) := by
   ext x
-  simp only [codLinEquiv, linMapRelabel, torsionRelabel, torsionArrowEquiv, qArrowCharEquiv,
-    CharacterModule.dual_apply]
-  rfl
+  rw [codLinEquiv_apply]
+  -- `CharacterModule.dual g L = L.comp g` pointwise (Mathlib's `dual`, stated at `→+`).
+  change _ = codLinEquiv (G := G₁) f ((tateZDualGroupIso e 2).hom.hom x)
+  rw [codLinEquiv_apply]
+  simp only [linMapRelabel, torsionRelabel, LinearEquiv.arrowCongr_apply, Iso.toLinearEquiv_symm,
+    Iso.symm_symm_eq, Iso.toLinearEquiv_apply, LinearEquiv.coe_ofEq_apply]
 
 end ZrepDualTorsion
 

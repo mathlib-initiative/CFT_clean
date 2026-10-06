@@ -213,7 +213,7 @@ abelianization functoriality `Abelianization.map H.subtype` (as a `ℤ`-linear m
 on the `Additive`-abelianizations).  This is the left vertical of clause 2
 (`it:finrec-nat-cor`). -/
 -- blueprint.tex prop:finrec-naturality (2) (π induced by H ↪ G)
-noncomputable def verticalPi (H : Subgroup G) :
+@[implicit_reducible] noncomputable def verticalPi (H : Subgroup G) :
     ModuleCat.of ℤ (Additive (Abelianization ↥H)) ⟶
       ModuleCat.of ℤ (Additive (Abelianization G)) :=
   ModuleCat.ofHom (MonoidHom.toAdditive (Abelianization.map H.subtype)).toIntLinearMap
@@ -309,7 +309,7 @@ private theorem eqToIso_inv_apply {A : Type} [AddCommGroup A] {m1 m2 : Module �
 /-- Abbreviation for the degree-`2` Tate–group comparison iso on the trivial
 `ℤ`-module of the group `K`, as a `ℤ`-linear equivalence
 `Ĥ²(K, ℤ) ≃ₗ H²(K, ℤ)`. -/
-private noncomputable def compZ (K : Type) [Group K] [Finite K] :
+@[implicit_reducible] private noncomputable def compZ (K : Type) [Group K] [Finite K] :
     tateCohomology (Zrep (G := K)) 2 ≃ₗ[ℤ]
       groupCohomology (Zrep (G := K)) 2 :=
   (tateCohomologyIsoGroupCohomology (Zrep (G := K)) 2).toLinearEquiv
@@ -374,7 +374,7 @@ private theorem compZ_tateCor_compZ_symm (H : Subgroup G) [Finite ↑H]
 
 /-- The dual corestriction `cor∨` on the Tate target `(Ĥ²(-, ℤ))ᵛ`: the Pontryagin
 dual of the degree-`2` Tate corestriction `tateCor`. -/
-noncomputable def corDualTate (H : Subgroup G) [Finite ↑H] :
+@[implicit_reducible] noncomputable def corDualTate (H : Subgroup G) [Finite ↑H] :
     CharacterModule (tateCohomology (Zrep (G := G)) 2) →ₗ[ℤ]
       CharacterModule (tateCohomology
         (Rep.res H.subtype (Zrep (G := G))) 2) :=
@@ -411,7 +411,7 @@ theorem tnTargetDual_dual_tateCor_eq_verLinear (H : Subgroup G) [H.FiniteIndex]
   rw [← hcdt]
   congr 1
   apply CharacterModule.ext; intro t
-  simp only [corDualTate, corDual, CharacterModule.dual_apply]
+  simp only [corDualTate, corDual_def, CharacterModule.dual_apply]
   exact congrArg _ (LinearMap.congr_fun (compZ_tateCor_compZ_symm H) t)
 
 /-! ## Restriction / `π` mirror (target-end glue for clause 2)
@@ -452,7 +452,7 @@ private theorem compZ_tateRes_compZ_symm (H : Subgroup G) [Finite ↑H]
 
 /-- The dual restriction `res∨` on the Tate target `(Ĥ²(-, ℤ))ᵛ`: the Pontryagin
 dual of the degree-`2` Tate restriction `tateRes`. -/
-noncomputable def resDualTate (H : Subgroup G) [Finite ↑H] :
+@[implicit_reducible] noncomputable def resDualTate (H : Subgroup G) [Finite ↑H] :
     CharacterModule (tateCohomology
         (Rep.res H.subtype (Zrep (G := G))) 2) →ₗ[ℤ]
       CharacterModule (tateCohomology (Zrep (G := G)) 2) :=
@@ -572,7 +572,7 @@ theorem tnTargetDual_dual_tateRes_eq_piLinear (H : Subgroup G) [H.FiniteIndex]
   rw [← hrdp]
   congr 1
   apply CharacterModule.ext; intro t
-  simp only [resDualTate, resDual, CharacterModule.dual_apply]
+  simp only [resDualTate, resDual_def, CharacterModule.dual_apply]
   exact congrArg _ (LinearMap.congr_fun (compZ_tateRes_compZ_symm H) t)
 
 omit [DecidableEq G] in
@@ -869,14 +869,14 @@ theorem exists_coprime_smul_of_isFundamentalClass
     Nat.finite_of_card_ne_zero (by rw [hcardA]; exact Nat.card_pos.ne')
   -- `γ` generates the whole group, so `γ' ∈ zmultiples γ`: `γ' = m • γ` for some `m`.
   have hmem : γ' ∈ AddSubgroup.zmultiples γ := by
-    rw [hγ]; exact AddSubgroup.mem_top _
+    rw [(isFundamentalClass_iff _ _).1 hγ]; exact AddSubgroup.mem_top _
   obtain ⟨m, hm⟩ := AddSubgroup.mem_zmultiples_iff.mp hmem
   refine ⟨m, ?_, hm.symm⟩
   -- Both generators have additive order `#(Ĥ²) = #G`.
   have hordγ : addOrderOf γ = Nat.card G := by
-    rw [← Nat.card_zmultiples γ, hγ, AddSubgroup.card_top, hcardA]
+    rw [← Nat.card_zmultiples γ, (isFundamentalClass_iff _ _).1 hγ, AddSubgroup.card_top, hcardA]
   have hordγ' : addOrderOf γ' = Nat.card G := by
-    rw [← Nat.card_zmultiples γ', hγ', AddSubgroup.card_top, hcardA]
+    rw [← Nat.card_zmultiples γ', (isFundamentalClass_iff _ _).1 hγ', AddSubgroup.card_top, hcardA]
   -- `addOrderOf (m • γ) = addOrderOf (m.natAbs • γ)` (sign is irrelevant).
   have habs : addOrderOf (m • γ) = addOrderOf (m.natAbs • γ) := by
     rcases Int.natAbs_eq m with h | h
@@ -932,7 +932,7 @@ lemma invTop_smul_of_tateClass_smul
   have _ := hm
   -- `γ = [c]` generates `Ĥ²(G,C)` (`hγ`), so `x = k • γ` for some `k : ℤ`.
   have hxmem : x ∈ AddSubgroup.zmultiples (tateClassOfCocycle C c) := by
-    rw [hγ]; exact AddSubgroup.mem_top _
+    rw [(isFundamentalClass_iff _ _).1 hγ]; exact AddSubgroup.mem_top _
   obtain ⟨k, hk⟩ := AddSubgroup.mem_zmultiples_iff.mp hxmem
   -- Key normalisation: `m • invTop c' (γ) = invTop c' (m • γ) = invTop c' (γ') = 1`.
   have hkey : m • invTop C c' hC hγ' (tateClassOfCocycle C c) = 1 := by

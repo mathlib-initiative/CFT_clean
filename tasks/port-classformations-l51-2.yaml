@@ -102,6 +102,9 @@ notes: |
     before writing the annotation: in this task all seven such seams (four in round 1, three in round 2) disappeared that way, each
     in 1-3 builds; a terminal `rfl` closing through `ModuleCat.ofHom (mapQ f)` is undone by `ModuleCat.ofHom_apply` (not
     `ModuleCat.hom_ofHom`: after `← ModuleCat.comp_apply` the head is `ConcreteCategory.hom`) + `Submodule.mapQ_apply`.
+    Also watch for defs passing an inline `by simp only [d, …]` proof where the API lemma (`kerQuotEquiv_mk`) exists: the aux proof
+    gets the unfolded type, so every comparison with a lemma-built twin is a seam on `d`. Compiling without the marker is not enough;
+    re-run seamcheck.
   - Next time a port-source docstring is followed by a `-- blueprint` line comment, put `omit … in` / `set_option … in` above the docstring:
     inserting it just above `theorem` puts a command between docstring and declaration (parse error). Script the insertion by walking up past
     `--` lines and the `/-- … -/` block.
@@ -109,9 +112,5 @@ notes: |
     re-test the markers: here one tag freed three markers and cleared seams in six theorems.
   - Next time an existing `_coe` simp lemma is reported "unused" inside `simp only [...] at h ⊢`, try `rw [lemma]` after the simp: the
     coercion only appears in its rewritable form after the other simp lemmas fire (recDomain_fwd_mem).
-  - Next time a definition already has an api-lemma verdict, use that lemma on the failing proof before declaring the seam ("cite and
-    move on" forbids re-attempting the fix, not using it), and watch for defs passing an
-    inline `by simp only [d, …]` proof where the API lemma (`kerQuotEquiv_mk`) exists: the aux proof gets the unfolded type, so every
-    comparison with a lemma-built twin is a seam on `d`. Compiling without the marker is not enough; re-run seamcheck.
   - Watch for the same local `have infEq` (eqToHom-vs-`tateSurjInflation` cast commutation) in other ported `deflCup*`/cup files: it is now
     `tateSurjInflation_eqToHom_apply`; repoint instead of copying.

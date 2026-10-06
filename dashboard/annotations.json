@@ -965,6 +965,48 @@
   "task": "port-debt-profinitecohomology-continuousinfresreccolim-1",
   "date": "2026-10-07"
  },
+ "CFT.ProfiniteCohomology.ContinuousInfResShiftLayerLeft::upstream::layerInfResShiftLeftInflMap_comp": {
+  "cause": "upstream",
+  "needs": [
+   "QuotientGroup.map",
+   "QuotientGroup.lift",
+   "Con.lift"
+  ],
+  "note": "RELOCATED (not a reduction): the former `respectTransparency=false` marker (construction, needs `layerInfResShiftCoeffIncl`) is gone — the coefficient goal now closes through the API lemma `layerInfResShiftLeftCoeffMap_comp_toLinearMap` and no `CFT` constant is load-bearing (seamcheck needs_ours empty). The residual hidden row is Mathlib's quotient-group bookkeeping: unifying the `groupCohomology.map_comp` group hom `f.comp g` with the `hf` equation goes through `QuotientGroup.map`/`QuotientGroup.lift`/`Con.lift` on `mk`. Mathlib-design seam (no `QuotientGroup.map` comp simp-normal form at `.implicit`); roadmap only.",
+  "task": "port-debt-profinitecohomology-continuousinfresshiftlayerleft-1",
+  "date": "2026-10-03"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResShiftLayerLeft::upstream::layerInfResShiftLeftInflMap_refl": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.IntertwiningMap.id"
+  ],
+  "note": "RELOCATED (not a reduction): the former `respectTransparency=false` marker (construction, needs `layerInfResShiftCoeffIncl`) is gone — the coefficient goal now closes by `rw [layerInfResShiftLeftCoeffMap_refl_toLinearMap]` and no `CFT` constant is load-bearing. The residual hidden row is the closing `rfl` of `LinearMap.id = (𝟙 X).hom.toLinearMap`, which unfolds Mathlib's `Representation.IntertwiningMap.id` (`Rep.hom_id` does not fire syntactically on the `Rep.Hom.hom (𝟙 _)` produced by `groupCohomology.map_id`). Mathlib-side seam; roadmap only.",
+  "task": "port-debt-profinitecohomology-continuousinfresshiftlayerleft-1",
+  "date": "2026-10-03"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResShiftLayerLeft::upstream::layerKerInfRightKernelObjIso_hom_comp_ι": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.evaluation",
+   "CategoryTheory.Limits.kernelIsoOfEq",
+   "CategoryTheory.Limits.PreservesKernel.iso"
+  ],
+  "note": "RELOCATED (not a reduction): the former `erw [kernelIsoOfEq_hom_comp_ι]` is now a plain `rw` with `g := ((evaluation _ _).obj V).map _` instantiated (the goal's spelling). The row was HB-TIMEOUT at the default budget; `seamcheck.py --hb-recheck-units 40000000` gives FAIL with an unminimised (hb_superset) Mathlib-only load-bearing set (54 constants, needs_ours empty; e.g. `kernelIsoOfEq`, `PreservesKernel.iso`, `HasLimit.isoOfNatIso`, `groupCohomology.cochainsMap`). Mathlib's `evaluation`/kernel-iso plumbing; roadmap only.",
+  "task": "port-debt-profinitecohomology-continuousinfresshiftlayerleft-1",
+  "date": "2026-10-03"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResShiftLayerLeft::upstream::layerKerInfRightMap_comp_ι": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.Limits.kernel.ι",
+   "groupCohomology.functor",
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "note": "RELOCATED (not a reduction): the former `respectTransparency=false` marker is gone — the change factor is peeled with the hand-associated Foundations lemma `kerInflationFunctorChange_comp_ι_assoc` (applied by `refine`, since the composite's middle object is spelled `(kerInflationFunctor _ _).obj _`), the residual `groupCohomology.map` composite is collapsed by `groupCohomology.map_comp` as a term, and the goal closes by `congrArg`. The row was HB-TIMEOUT at the default budget; `seamcheck.py --hb-recheck-units 40000000` gives FAIL with an unminimised (hb_superset) Mathlib-only load-bearing set (86 constants, needs_ours empty; e.g. `groupCohomology.functor`, `Rep.quotientToInvariantsFunctor`, `QuotientGroup.map`, homology/kernel plumbing). No `CFT` constant (in particular not `kerInflationShiftFunctorChange`/`shiftUp`) is load-bearing.",
+  "task": "port-debt-profinitecohomology-continuousinfresshiftlayerleft-1",
+  "date": "2026-10-03"
+ },
  "CFT.ProfiniteCohomology.HomologyDeflationTransitionBridgeCorLayerFull::backward.isDefEq.respectTransparency=false::deflationHomology_transition_bridge_corLayer_hstar": {
   "cause": "construction",
   "needs": [
@@ -9088,20 +9130,6 @@
    "CategoryTheory.ShortComplex.functorEquivalence"
   ],
   "note": "port-source `.types` marker, load-bearing (without it `rw [hchange]` / `Category.id_comp` cannot see `Rep.res (MonoidHom.id _) (Φ V)` as `Φ V`: `Tactic rewrite failed: Did not find an occurrence of the pattern 𝟙 ?m ≫ ?f`). The defeq is Mathlib's `Rep.res_id` (`res (MonoidHom.id G) M = M := rfl`, structure eta through `Rep.of`/`resFunctor`) and the `ShortComplex.functorEquivalence` object form. Row is `captured: false` (default-hb: truncated trace), so it was decided by elaboration with every `ours` definition blocked: the theorem with its marker and `attribute [local irreducible]` on all 17 semireducible CFT definitions in the transitive CFT closure of its statement and proof (kerInflationRecShortComplexChange, kerInflationRecShortComplexFunctorChange, indChange, shiftUpι, shiftUpMap, kerInflationChangeNatTrans, groupCohomologyChangeNatTrans, invConnecting, conjQuotientRepresentation, conjRepresentation, kerInfShiftCompNatTrans, invSESaArrow, invSESbChangeτ₁NatTrans, invSESbChangeτ₁, invSESbChangeτ₁ImageMap, invSESbChangeτ₁Arrow, invSESbChangeτ₂NatTrans; every other CFT constant there is implicit_reducible/reducible) elaborates (`lake env lean .lake/scratch/IR1.lean`, exit 0, task port-profinitecohomology-l35-1); control without the marker fails (IR0); the attribute is effective under the marker (an `rfl` through kerInflationRecShortComplexChange fails, NEG). So no `ours` definition is load-bearing."
- },
- "CFT.ProfiniteCohomology.ContinuousInfResShiftLayerLeft::backward.isDefEq.respectTransparency=false::layerInfResShiftLeftInflMap_comp": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ProfiniteCohomology.layerInfResShiftCoeffIncl"
-  ],
-  "note": "Same coefficient goal as `layerInfResShiftLeftInflMap_refl` (composition form, `layerInfResSESbX2RawFull_comp` on invariant vectors via `change`). Verdict cited: dashboard/definitions/CFT.ProfiniteCohomology.layerInfResShiftCoeffIncl.json (api-lemma)."
- },
- "CFT.ProfiniteCohomology.ContinuousInfResShiftLayerLeft::backward.isDefEq.respectTransparency=false::layerInfResShiftLeftInflMap_refl": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ProfiniteCohomology.layerInfResShiftCoeffIncl"
-  ],
-  "note": "The coefficient goal of `groupCohomology.map_congr` compares `layerInfResShiftLeftCoeffMap` (tagged) with `𝟙` on invariant vectors; reading the inner `layerInfResShiftCoeffIncl` through its API lemma `layerInfResShiftCoeffIncl_hom_toLinearMap` fails here because the domain is the `Rep.res quotMap` form and `Rep.hom_id`/`_val` do not fire syntactically. Verdict cited: dashboard/definitions/CFT.ProfiniteCohomology.layerInfResShiftCoeffIncl.json (api-lemma)."
  },
  "CFT.ProfiniteCohomology.SeamPSylowForward::backward.isDefEq.respectTransparency=false::tateProfiniteδSeam_pSylow_ker_le_range_of_pDivisible": {
   "cause": "construction",

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.layerInfResShiftLeftCoeffMap",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Added the coefficient-level API lemmas `layerInfResShiftLeftCoeffMap_refl_toLinearMap` (`(layerInfResShiftLeftCoeffMap B U (le_refl V)).hom.toLinearMap = LinearMap.id`) and `layerInfResShiftLeftCoeffMap_comp_toLinearMap` (`f₂.hom.toLinearMap ∘ₗ f₁.hom.toLinearMap = f₁₂.hom.toLinearMap`), proved from the existing `@[simp] layerInfResShiftLeftCoeffMap_val` plus `layerInfResSESbX2RawFull_refl`/`_comp` (the `_val` lemma is used on BOTH sides of the composition law, so no unfolding of `layerInfResShiftCoeffIncl` is needed). `layerInfResShiftLeftInflMap_refl`/`_comp` now close the `groupCohomology.map_congr` coefficient goal by `rw [layerInfResShiftLeftCoeffMap_refl_toLinearMap]; rfl` / `rw [Rep.hom_comp_toLinearMap, Rep.resMap_hom_toLinearMap, layerInfResShiftLeftCoeffMap_comp_toLinearMap]`.",
+   "outcome": "Both `set_option backward.isDefEq.respectTransparency false in` markers and both `change` lines removed; the rows no longer list any `CFT.*` constant (needs_ours empty). A first version of the `_comp` API lemma that closed the RHS by defeq instead of `_val` was itself a hidden `ours` seam on `layerInfResShiftCoeffIncl` — fixed by `.trans (layerInfResShiftLeftCoeffMap_val B U (h₂.trans h₁) x).symm`.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams3.json CFT.ProfiniteCohomology.ContinuousInfResShiftLayerLeft -> checked 13, fail 4 (all hidden, hidden_needs_ours 0, declared 0); `layerInfResShiftLeftInflMap_refl` needs only `Representation.IntertwiningMap.id`, `_comp` only Mathlib `QuotientGroup.map` bookkeeping; the two API lemmas are OK rows."
+  }
+ ],
+ "reason": "A tagged composite (`quotInvariantsChange ≫ (quotientToInvariantsFunctor _).map (layerInfResShiftCoeffIncl B h)`) whose inner `layerInfResShiftCoeffIncl` is a plain `Rep.ofHom` (api-lemma verdict); consumers compare it with `𝟙`/composites at the `toLinearMap` level, so the identity/composition laws at that spelling are its API.",
+ "task": "port-debt-profinitecohomology-continuousinfresshiftlayerleft-1",
+ "date": "2026-10-03"
+}

@@ -111,6 +111,34 @@ theorem layerInfResShiftLeftCoeffMap_val {V' V : Subgroup G} [V.Normal] [V'.Norm
       = layerInfResSESbX2RawFull B h (x : (layerInfResShiftFixed B V).V) :=
   rfl
 
+/-- Identity law of the shifted inflation-source coefficient morphism, on underlying
+linear maps (the spelling of the coefficient goal of `groupCohomology.map_congr`): for
+`V' = V` it is the identity (`layerInfResSESbX2RawFull_refl` on invariant vectors). -/
+-- blueprint.tex foundations:inf-res (Prop. 1.29)
+theorem layerInfResShiftLeftCoeffMap_refl_toLinearMap {V : Subgroup G} [V.Normal] :
+    (layerInfResShiftLeftCoeffMap B U (le_refl V)).hom.toLinearMap = LinearMap.id := by
+  ext x
+  rw [LinearMap.id_apply]
+  exact (layerInfResShiftLeftCoeffMap_val B U _ x).trans
+    (LinearMap.congr_fun (layerInfResSESbX2RawFull_refl B V) _)
+
+/-- Composition law of the shifted inflation-source coefficient morphisms, on underlying
+linear maps (the spelling of the coefficient goal of `groupCohomology.map_congr` after
+`Rep.hom_comp_toLinearMap`/`Rep.resMap_hom_toLinearMap`): `layerInfResSESbX2RawFull_comp`
+on invariant vectors. -/
+-- blueprint.tex foundations:inf-res (Prop. 1.29)
+theorem layerInfResShiftLeftCoeffMap_comp_toLinearMap {W V' V : Subgroup G}
+    [W.Normal] [V'.Normal] [V.Normal] (h₁ : V' ≤ V) (h₂ : W ≤ V') :
+    (layerInfResShiftLeftCoeffMap B U h₂).hom.toLinearMap ∘ₗ
+        (layerInfResShiftLeftCoeffMap B U h₁).hom.toLinearMap =
+      (layerInfResShiftLeftCoeffMap B U (h₂.trans h₁)).hom.toLinearMap := by
+  ext x
+  rw [LinearMap.comp_apply]
+  exact ((layerInfResShiftLeftCoeffMap_val B U h₂ _).trans
+    (congrArg _ (layerInfResShiftLeftCoeffMap_val B U h₁ x))).trans
+    ((LinearMap.congr_fun (layerInfResSESbX2RawFull_comp B h₁ h₂) _).trans
+      (layerInfResShiftLeftCoeffMap_val B U (h₂.trans h₁) x).symm)
+
 /-! ## The shifted inflation-source transition on cohomology -/
 
 /-- **The shifted inflation-source transition** for `V' ≤ V ≤ U`:
@@ -133,7 +161,6 @@ noncomputable def layerInfResShiftLeftInflMap {V' V : Subgroup G} [V.Normal] [V'
       (layerImgQuot U V') (layerImgQuot U V) (layerImgQuot_le_comap U h))
     (layerInfResShiftLeftCoeffMap B U h) n
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Identity law of the shifted inflation-source transition: for `V' = V` the
 induced sub-quotient projection is the identity and the coefficient morphism
 reduces to `𝟙` (`layerInfResSESbX2RawFull_refl`), so `groupCohomology.map_id`
@@ -145,17 +172,16 @@ theorem layerInfResShiftLeftInflMap_refl {V : Subgroup G} [V.Normal] (n : ℕ) :
         (layerImgQuot U V) (layerImgQuot U V) (layerImgQuot_le_comap U (le_refl V))
       = MonoidHom.id ((G ⧸ V) ⧸ layerImgQuot U V) := by
     ext g
-    rfl
+    rw [quotMap_comp_mk', MonoidHom.comp_assoc, MonoidHom.comp_apply, MonoidHom.comp_apply,
+      MonoidHom.comp_apply, MonoidHom.comp_apply, MonoidHom.id_apply, QuotientGroup.mk'_apply,
+      QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.map_mk, MonoidHom.id_apply]
   rw [layerInfResShiftLeftInflMap]
   refine Eq.trans (groupCohomology.map_congr hf ?_ n)
     (groupCohomology.map_id
       (B := (layerInfResShiftFixed B V).quotientToInvariants (layerImgQuot U V)) (n := n))
-  ext x
-  change layerInfResSESbX2RawFull B (le_refl V) (x : (layerInfResShiftFixed B V).V) = _
-  rw [layerInfResSESbX2RawFull_refl]
+  rw [layerInfResShiftLeftCoeffMap_refl_toLinearMap]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Composition law of the shifted inflation-source transition (transitivity for
 `W ≤ V' ≤ V`): `groupCohomology.map_comp` collapses the composite, whose group hom
 composition is the sub-quotient projection-tower identity and whose coefficient
@@ -173,7 +199,12 @@ theorem layerInfResShiftLeftInflMap_comp {W V' V : Subgroup G}
       = quotMap (QuotientGroup.map W V (MonoidHom.id G) (by simpa using h₂.trans h₁))
         (layerImgQuot U W) (layerImgQuot U V) (layerImgQuot_le_comap U (h₂.trans h₁)) := by
     ext g
-    rfl
+    rw [MonoidHom.comp_apply, MonoidHom.comp_apply, MonoidHom.comp_apply,
+      ← MonoidHom.comp_apply (quotMap (QuotientGroup.map W V' _ _) _ _ _), quotMap_comp_mk',
+      MonoidHom.comp_apply, ← MonoidHom.comp_apply (quotMap (QuotientGroup.map V' V _ _) _ _ _),
+      quotMap_comp_mk', quotMap_comp_mk']
+    simp only [MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.map_mk,
+      MonoidHom.id_apply]
   have hcomp := groupCohomology.map_comp
     (quotMap (QuotientGroup.map V' V (MonoidHom.id G) (by simpa using h₁))
       (layerImgQuot U V') (layerImgQuot U V) (layerImgQuot_le_comap U h₁))
@@ -183,11 +214,8 @@ theorem layerInfResShiftLeftInflMap_comp {W V' V : Subgroup G}
   rw [layerInfResShiftLeftInflMap, layerInfResShiftLeftInflMap, layerInfResShiftLeftInflMap]
   refine hcomp.symm.trans ?_
   refine groupCohomology.map_congr hf ?_ n
-  ext x
-  change layerInfResSESbX2RawFull B h₂ (layerInfResSESbX2RawFull B h₁
-          (x : (layerInfResShiftFixed B V).V))
-      = layerInfResSESbX2RawFull B (h₂.trans h₁) (x : (layerInfResShiftFixed B V).V)
-  rw [← LinearMap.comp_apply, layerInfResSESbX2RawFull_comp]
+  rw [Rep.hom_comp_toLinearMap, Rep.resMap_hom_toLinearMap,
+    layerInfResShiftLeftCoeffMap_comp_toLinearMap]
 
 /-! ## The LEFT (inflation-source) functor over `LayerInfResIndexCat U` -/
 
@@ -372,11 +400,11 @@ theorem layerKerInfRightKernelObjIso_hom_comp_ι (m : ℕ) (V : LayerInfResIndex
     Category.assoc, Category.assoc]
   rw [← evaluation_obj_map (LayerInfResIndexCat U) (ModuleCat.{u} k) V
       (kernel.ι (layerInfResShiftInf B (m + 2) U)), PreservesKernel.iso_inv_ι]
-  -- `erw`: the kernel object is `kernel (((evaluation _ _).obj V).map _)` while
-  -- `kernelIsoOfEq_hom_comp_ι` is keyed on `kernel.ι ((layerInfResShiftInf _ _ _).app V)`; the
-  -- two agree only by unfolding Mathlib's `evaluation`, and rewriting `evaluation_obj_map` first
-  -- makes the motive ill-typed (the `HasKernel` instance argument mentions the old form).
-  erw [kernelIsoOfEq_hom_comp_ι]
+  -- The kernel inclusion is now `kernel.ι (((evaluation _ _).obj V).map _)`: instantiate
+  -- `kernelIsoOfEq_hom_comp_ι` at that spelling (`g := …`) so a plain `rw` matches it.
+  rw [kernelIsoOfEq_hom_comp_ι
+    (g := ((evaluation (LayerInfResIndexCat U) (ModuleCat.{u} k)).obj V).map
+      (layerInfResShiftInf B (m + 2) U))]
   -- Residual: `eqToHom (object bridge) ≫ kernel.ι = kernel.ι`, the bridge being defeq to `𝟙`.
   rw [eqToHom_comp_iff (by rw [layerKerInfRight_obj, CFT.Foundations.kerInflationFunctor_obj])]
   simp
@@ -424,7 +452,6 @@ theorem shiftUpChange_comp_fixedIncl_eq {V' V : Subgroup G} [V.Normal] [V'.Norma
   rw [← layerInfResShiftCoeffIncl_hom_toLinearMap] at hf
   exact hf.symm
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **RIGHT-term transition vs. kernel inclusion (layer form).**  The hand-built
 RIGHT transition `layerKerInfRightMap B (m+1) U h` (the shifted change map
 `kerInflationShiftFunctorChange` post-composed with the coefficient functoriality
@@ -442,20 +469,21 @@ and rewriting the fused coefficient morphism `shiftUpChange q (B^V) ≫ shiftUpM
 `cokernelπ_shiftUpChange`, `cokernelπ_shiftUpMap`, `layerInfResSESbX2RawFull_fac`)
 and the change factor (`kerInflationFunctorChange_comp_ι`); the residual is the
 invariants-cohomology `map_hom_congr` identifying the fused change/coefficient map
-with `layerInfResShiftLeftCoeffMap`.  The obstruction that keeps this out of the
-abstract engine is a transparency landmine: unfolding `kerInflationShiftFunctorChange`
-(`shiftUp = cokernel …`) exposes a composite whose middle object is only
-defeq-well-typed, so `rw`/`simp` produce goals that are not type-correct under
-`instances` transparency (see `ELABORATION.md`).  This is precisely the `kernel.ι`
-compatibility lemma the abstract engine leaves open for `kerInflationShiftFunctorChange`
-(cf. `InflationRestrictionGroupChange.lean`), now at the layer form. -/
+with `layerInfResShiftLeftCoeffMap`.  Unfolding `kerInflationShiftFunctorChange`
+(`shiftUp = cokernel …`) exposes composites whose middle objects are spelled
+`(kerInflationFunctor _ _).obj _` rather than `kernel (inf _ _ _)`, so a bare
+`rw [← Category.assoc]` / `rw [← groupCohomology.map_comp]` does not match; the change
+factor is therefore peeled with the hand-associated
+`kerInflationFunctorChange_comp_ι_assoc` and the residual composite is collapsed with
+`groupCohomology.map_comp` applied as a term (`refine`), and closed by `congrArg`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — RIGHT-term transition vs. kernel.ι (layer form)
 -- Length (~50 lines). Necessary: peel two coefficient-functoriality factors and one change
 -- factor off a kernel inclusion, then identify the residual `groupCohomology.map` composite;
 -- the `hcoeff`/`tail` statements are long only because they spell out the produced objects so
 -- the change map's codomain stays syntactically equal to the next domain. General lemma: the
--- missing one is the `kernel.ι` compatibility of `kerInflationShiftFunctorChange` in
--- `Foundations` (see the docstring); with it this proof is a two-line corollary. Not circular.
+-- `kernel.ι` compatibility of `kerInflationShiftFunctorChange` in `Foundations` would make this
+-- a two-line corollary; not extracted here (it would touch the inherited Foundations module and
+-- this layer form is its only consumer). Not circular.
 theorem layerKerInfRightMap_comp_ι {V' V : Subgroup G} [V.Normal] [V'.Normal]
     (h : V' ≤ V) :
     layerKerInfRightMap B (m + 1) U h
@@ -491,7 +519,8 @@ theorem layerKerInfRightMap_comp_ι {V' V : Subgroup G} [V.Normal] [V'.Normal]
               ⋙ groupCohomology.functor k ((G ⧸ V') ⧸ layerImgQuot U V') (m + 1 + 1)).map
               (layerInfResShiftCoeffIncl B h) :=
     kerInflationFunctor_map_comp_ι _ _ _
-  rw [hcoeff, ← Category.assoc, kerInflationFunctorChange_comp_ι, Category.assoc]
+  rw [hcoeff]
+  refine (CFT.Foundations.kerInflationFunctorChange_comp_ι_assoc _ _ _ _ _ _ _).trans ?_
   -- Residual: identify the fused change/coefficient `groupCohomology.map` composite
   -- with the shifted inflation-source transition via `map_hom_congr`.
   have tail :
@@ -507,12 +536,13 @@ theorem layerKerInfRightMap_comp_ι {V' V : Subgroup G} [V.Normal] [V'.Normal]
             ⋙ groupCohomology.functor k ((G ⧸ V') ⧸ layerImgQuot U V') (m + 1 + 1)).map
             (layerInfResShiftCoeffIncl B h)
       = layerInfResShiftLeftInflMap B U h (m + 1 + 1) := by
-    rw [Functor.comp_map, groupCohomology.functor_map, ← groupCohomology.map_comp,
-      layerInfResShiftLeftInflMap, layerInfResShiftLeftCoeffMap]
+    rw [Functor.comp_map, groupCohomology.functor_map]
+    refine (groupCohomology.map_comp _ _ _ _ _).symm.trans ?_
+    rw [layerInfResShiftLeftInflMap, layerInfResShiftLeftCoeffMap]
     refine groupCohomology.map_congr ?_ ?_ (m + 1 + 1)
     · ext g; rfl
     · ext x; rfl
-  rw [tail]
+  exact congrArg (kernel.ι _ ≫ ·) tail
 
 /-- **The RIGHT term as a categorical kernel of the shifted layer inflation.**
 The RIGHT-term functor `layerKerInfRight B (m+1) U` (per layer the degree-`(m+2)`

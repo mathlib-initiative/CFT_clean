@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-duality-finitelayercupnegone-1
 title: 'Debt reduction: CFT/Duality/FiniteLayerCupNegOne.lean — 5 set_option, 0 erw: restructure mem_cocycles motive, re-confirm
   upstream defeq seams'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/Duality/FiniteLayerCupNegOne.lean carries 5 scoped core set_option flags (2 respectTransparency, 2 respectTransparency.types,
@@ -88,3 +88,31 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 5, "erw": 0, "change": 6, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-07 (worker). Counts before -> after: set_option_core 5 -> 1, erw 0 -> 0, change 6 -> 6,
+  respectTransparency 2 -> 0 (only the `.types` flag on negOneSrcClass_eq_tateNegOneClass remains).
+  Per-site outcome:
+  | site | declaration | outcome | decisive evidence |
+  |---|---|---|---|
+  | 135 | sum_rho_coord_eq_zero_of_tateNorm_eq_zero | flag removed, RELOCATED (convention) | builds without it; seamcheck row captured, needs_ours [], L = {Representation.norm, Finsupp.lsum} (both convention); annotation re-keyed `::upstream::` |
+  | 158 | negOneTateCoord_normCoinvariants_zero (useBackward) | removed | redundant: module builds without it |
+  | 159 | negOneTateCoord_normCoinvariants_zero | flag removed, RELOCATED (upstream) | builds without it; row captured, needs_ours [], residue = `show … from z.1` carrier cast through ConnectData.X/shortComplexFunctor' + isEmptyElim vs Fin.elim0; `::upstream::` annotation |
+  | 204 | finiteLayerCupCochainNegOne_mem_cocycles | flag removed; construction cause REMOVED; RELOCATED (convention) | flag was never needed (stale BUMP comment deleted). The uncaptured row (superset needs_ours [tateNegOneCupCochain]) came from `fin_cases` (List noConfusion at .implicit) and the closing `module`; replaced by `funext (Matrix.cons_val_succ …)`, `Fin.cases` + `simp [Fin.contractNth]`, sign powers via `norm_num` to `-1`/`-(-1)`, `neg_one_smul`/`neg_smul`/`neg_neg` + `abel`. Row now captured, needs_ours [], L ⊆ convention (Fin.cons, Matrix.vecCons, Fin.contractNth, Fin.cases) |
+  | 527 | negOneSrcClass_eq_tateNegOneClass | kept, upstream | without the flag the goal itself is ill-typed at .implicit (`z : ↥finiteLayerCycles` where `moduleCatLeftHomologyData.K` is expected); morphism-level rewrites (`← ModuleCat.comp_apply, moduleCatCyclesIso_inv_iCycles`) fail the same way; annotation refreshed |
+  Bonus (§F43): finiteLayerCupCochainNegOne_H2π_bridge (undeclared, uncaptured, superset needs_ours [tensorCoeff,
+  tateNegOneCupCochain]) — its `fin_cases i <;> rfl` replaced by `Fin.cases rfl …`: row now captured, needs_ours [].
+  Remaining undeclared row with non-empty needs_ours: finiteLayerCupCochainNegOne_homology_agreement (uncaptured, text
+  unchanged = inherited; err at `ModuleCat.id_apply` under `TensorProduct.tmul`, not a fin_cases artefact).
+  No tags, no new verdict files (no CFT definition load-bears any more in the rows touched).
+
+  Lessons:
+  - Next time, before believing "every flag is load-bearing" in a debt task, delete each flag and `lake env lean` the file
+    (5 s here): 4 of 5 flags inherited from port-source compiled away, the sweeps' verdict was stale.
+  - Next time an uncaptured row names an `ours` constant with err `noConfusion_of_Nat List.ctorIdx`, look for `fin_cases`:
+    its List-membership proof fails .implicit and leaves the row uncaptured with a spurious superset; `Fin.cases` (or
+    `Matrix.cons_val_succ` for tails) makes the row captured with needs_ours [] (2 rows here).
+  - Next time a `module`/`abel` close over a `Rep ℤ` carrier hits a kernel type mismatch, keep a `let : Module ℤ _ := _.hV2`
+    pin and normalise the signs with Module-only lemmas (`neg_one_smul`, `neg_smul`, `neg_neg`; rewrite `(-1)^2` to
+    `-(-1)`, never to `1`, since `one_smul` goes through `MulAction` and misses the pin), then `abel`.
+  - Measure with `scripts/seamprobe.py <Module> <decl>` (≈5 s per row) rather than re-running the full seamcheck (≈80 s).
+

@@ -6683,19 +6683,29 @@
   "task": "port-debt-profinitecohomology-homologyrestrictionshapirocoeffalignmentdegone-1",
   "date": "2026-10-03"
  },
- "CFT.ClassFormations.FlexibilityNegOneCompatSquare::backward.isDefEq.respectTransparency=false::flexibilityComparison_negOne_invLim_apply": {
-  "cause": "construction",
+ "CFT.ClassFormations.FlexibilityNegOneCompatSquare::upstream::flexibilityComparison_negOne_invLim_apply": {
+  "cause": "upstream",
   "needs": [
-   "CFT.ClassFormations.FlexibleFamily.negOneQuotProj"
+   "OrderDual.toDual",
+   "OrderDual.ofDual",
+   "Equiv.refl"
   ],
-  "note": "seamcheck (task port-classformations-l17-1): the final `exact F.flexibilityComparison_negOne_layer hi x U` identifies the evaluated `(F.negOneQuotProj x).1 (toDual U)` with `F.negOneQuotComp x (toDual U)` by unfolding the `LinearMap` structure `negOneQuotProj`. Its verdict is `api-lemma` (dashboard/definitions/CFT.ClassFormations.FlexibleFamily.negOneQuotProj.json, `negOneQuotProj_apply_coe`); cited, not re-spent. Repointing tried here: adding `negOneQuotProj_apply_coe` (and `flexTateNegOneLimitSubEval_apply`) to the `hMod` simp set — both reported unused (the evaluation sits under the `OrderDual`-typed carrier, the same seam that makes `flexTateNegOneLimitSubEval_apply` need `respectTransparency.types`). The other definitions this proof needed (`tateNegOneLimitSubEval`, `flexTateNegOneLimitSubEval`, `tateNegOneLimitCone`) were tagged `@[implicit_reducible]` in this task."
+  "note": "RELOCATED, not reduced (task port-debt-classformations-flexibilitynegonecompatsquare-1): the `respectTransparency=false` flag and the `maxHeartbeats 400000` cap are gone and the former `construction` seam on `FlexibleFamily.negOneQuotProj` is removed (the evaluated thread is now read through `flexTateNegOneLimitSubEval_apply` + `negOneQuotProj_apply_coe`, and the assembly is one `Eq.trans` chain instead of `set`/`rw`). The row still fails the `.implicit` re-check on Mathlib-only constants, all in dashboard/convention.json (seamprobe min: OrderDual.toDual, OrderDual.ofDual, LinearMap.proj, Submodule.subtype, Equiv.refl): `OrderDual.toDual (OrderDual.ofDual U')` against `U'`, and the layer lemma's own statement types `negOneQuotComp x (toDual U) : layerTateNegOneQuot (ofDual (toDual U))` where `layerTateNegOneQuot U` is expected. `OrderDual.toDual`/`ofDual` are plain `Equiv.refl` defs in Mathlib; fix upstream (reducible `toDual`/`ofDual`) or with an `OrderDual`-free indexing of the layer statement.",
+  "evidence": "python3 scripts/seamprobe.py CFT.ClassFormations.FlexibilityNegOneCompatSquare flexibilityComparison_negOne_layer flexibilityComparison_negOne_invLim_apply (2026-10-03): FAIL, needs [OrderDual.toDual, OrderDual.ofDual, LinearMap.proj, Submodule.subtype, Equiv.refl], needs_ours [].",
+  "task": "port-debt-classformations-flexibilitynegonecompatsquare-1",
+  "date": "2026-10-03"
  },
- "CFT.ClassFormations.FlexibilityNegOneCompatSquare::backward.isDefEq.respectTransparency=false::flexibilityComparison_negOne_layer": {
-  "cause": "construction",
+ "CFT.ClassFormations.FlexibilityNegOneCompatSquare::upstream::flexibilityComparison_negOne_layer": {
+  "cause": "upstream",
   "needs": [
-   "CFT.ProfiniteCohomology.coeffMapNormKer"
+   "OrderDual.toDual",
+   "OrderDual.ofDual",
+   "Rep.subtype"
   ],
-  "note": "seamcheck (task port-classformations-l17-1): the closing `exact h` (from `tateNegOne_coeffMap_conj`) matches `Submodule.mapQ … (coeffMapNormKer (F.inclusion U))` on the class `negOneQuotComp x U` against the class of the same underlying vector, which unfolds the `codRestrict` wrapper `coeffMapNormKer`. Its verdict is `api-lemma` (dashboard/definitions/CFT.ProfiniteCohomology.coeffMapNormKer.json, `coeffMapNormKer_coe`); cited, not re-spent. The other definitions this proof needed (`negOneQuotComp`, `profiniteLayerTateNegOneIso`) were tagged `@[implicit_reducible]` in this task."
+  "note": "RELOCATED, not reduced (task port-debt-classformations-flexibilitynegonecompatsquare-1): the `respectTransparency=false` flag is gone and the former `construction` seam on `CFT.ProfiniteCohomology.coeffMapNormKer` is removed (closing step now `Submodule.mapQ_apply` + `congrArg Submodule.Quotient.mk` + `Subtype.ext` + `coeffMapNormKer_coe`, as in `inclusion_naturality_negOne`). The row still fails the `.implicit` re-check on Mathlib-only constants (seamprobe min: OrderDual.toDual, OrderDual.ofDual, Submodule.inclusion, Rep.subtype, Submodule.subtype, LinearMap.codRestrict, Equiv.refl; only `Rep.subtype` is outside dashboard/convention.json). The statement itself applies `(F.layerTateNegOneSub U).inv` (domain `layerTateNegOneQuot U`) to `negOneQuotComp x (toDual U) : layerTateNegOneQuot (ofDual (toDual U))`, which is type-correct only after unfolding Mathlib's `Equiv.refl`-based `OrderDual.toDual`/`ofDual`; the last step identifies `(F.inclusion U).hom ↑y` with the underlying vector through Mathlib's `Rep.subtype` (`@[simps!]` but no usable `_hom` lemma; Mathlib `Rep.subtype` in RepresentationTheory/Rep/Basic.lean). Fix upstream: a `Rep.subtype_hom_apply` lemma and reducible `OrderDual.toDual`/`ofDual`.",
+  "evidence": "python3 scripts/seamprobe.py CFT.ClassFormations.FlexibilityNegOneCompatSquare flexibilityComparison_negOne_layer flexibilityComparison_negOne_invLim_apply (2026-10-03): FAIL, needs [OrderDual.toDual, OrderDual.ofDual, Submodule.inclusion, Rep.subtype, Submodule.subtype, LinearMap.codRestrict, Equiv.refl], needs_ours [].",
+  "task": "port-debt-classformations-flexibilitynegonecompatsquare-1",
+  "date": "2026-10-03"
  },
  "CFT.ProfiniteCohomology.CorLayerCoeffTransport::upstream::corLayerCoeff_transport_tail_rhs_eq_normalForm": {
   "cause": "upstream",

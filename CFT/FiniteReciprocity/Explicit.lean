@@ -534,6 +534,10 @@ lemma recipAbelianizationIso_inv_ofMul_eq_tateNegClass (σ : G) :
     (recipAbelianizationIso (G := G)).inv.hom (Additive.ofMul (Abelianization.of σ))
       = CFT.Cup.tateNegClass (Rep.trivial ℤ G ℤ) 1 (sigmaBarCocycle σ)
           (sigmaBarCocycle_isCocycle σ) := by
+  -- Length (~45 lines): necessary. Two presentations of `Ĥ⁻²(G,ℤ)` (homological
+  -- `H₁ ≅ Gᵃᵇ` vs the complete-resolution `tateNegClass`) are bridged by hand because no
+  -- Mathlib/CFT lemma compares them; the general lemma would be that comparison for any
+  -- trivial module (a `TateNegModel` API item), not a local extraction. Not circular.
   -- `-Additive.ofMul (Abelianization.of σ) = Additive.ofMul (Abelianization.of σ⁻¹)`.
   have hneg : Additive.ofMul (Abelianization.of σ⁻¹)
       = -(Additive.ofMul (Abelianization.of σ)) := by
@@ -605,6 +609,11 @@ theorem deltaOne_augElt (σ : G) :
         ((recipAbelianizationIso (G := G)).inv.hom
           (Additive.ofMul (Abelianization.of σ)))
       = augEltCoinvKer σ := by
+  -- Length (~50 lines): necessary. Steps: source representative through
+  -- `Ĥ⁻² ≅ H₁`, the `-2 → -1` seam square, then the concrete seam value on the `σ`-cycle;
+  -- each step is already a named lemma (`recipAbelianizationIso_inv_ofMul_eq_tateNegClass`,
+  -- `negTwoSeamBottomMap_singleOneCycle_inv`), what remains is iso bookkeeping. No
+  -- further extraction pays; strategy is the blueprint's, not circular.
   -- `-Additive.ofMul (Abelianization.of σ) = Additive.ofMul (Abelianization.of σ⁻¹)`.
   have hneg : Additive.ofMul (Abelianization.of σ⁻¹)
       = -(Additive.ofMul (Abelianization.of σ)) := by
@@ -1047,6 +1056,11 @@ The underlying invariance computation is deferred to `finrec-3-2-1-3-3-3`. -/
 theorem deltaFourZ_isInvariant (a : ℚ) (n : ℤ) (hn : (n : ℚ) = Fintype.card G * a)
     (g' : G) :
     (sThree (G := G)).X₃.ρ g' (deltaFourZ a) = deltaFourZ a := by
+  -- Length (~70 lines): necessary as written. Most of it is the `Rep ℤ`
+  -- `Module ℤ` tensor diamond (BUMP.md §A.1): every `tmul` must carry the pinned `hV2`
+  -- instances, so `smul_tmul`/`sum_tmul` are applied through explicit bilinear maps. The
+  -- general lemma to extract is a pinned-instance `tmul` API for `Rep ℤ` whiskerings
+  -- (a construction issue of the tensor structure, not of this proof). Not circular.
   -- Pin the `Rep`-bundled `Module ℤ` (`hV2`) on the two tensor factors as *local*
   -- instances, so instance resolution consistently uses `hV2` (not the competing global
   -- `AddCommGroup.toIntModule`) throughout `map_sum`/`map_nsmul`/tensor lemmas below.
@@ -1187,6 +1201,12 @@ and `ρ·W = W − |G|·(ρ−1)` (the `hWinv` reindexing of `deltaFourZ_isInvar
 theorem deltaFourX_coboundary (a : ℚ) (n : ℤ) (hn : (n : ℚ) = Fintype.card G * a) :
     ⇑(sThree (G := G)).f.hom ∘ deltaFourX a n
       = groupCohomology.d₀₁ (sThree (G := G)).X₂ (deltaFourY a) := by
+  -- Length (~100 lines): intrinsic here, justified. The computation itself
+  -- (`∂⁰(W ⊗ a)(ρ) = (ρ−1) ⊗ (−n)`) is three lines on paper; the bulk (`hrhs`, ~60 lines)
+  -- routes every tensor manipulation through pinned-`hV2` bilinear maps because generic
+  -- `smul_tmul`/`sub_tmul` rewrites stall on the `Rep ℤ` `Module ℤ` diamond (BUMP.md §A.1).
+  -- Extracting `hrhs` alone would only move the same lines; the real fix is a pinned
+  -- `tmul` API for `Rep ℤ` whiskerings (construction), out of scope for this port.
   let iM : Module ℤ ↑(CFT.TateNakayama.splitAugIdeal (G := G)) :=
     (CFT.TateNakayama.splitAugIdeal (G := G)).hV2
   let iQ : Module ℤ ↑((CFT.Foundations.qSES G).X₂) :=
@@ -1333,6 +1353,12 @@ theorem deltaFour_columnSum (a : ℚ) (n : ℤ) (hn : (n : ℚ) = Fintype.card G
             (CFT.TateNakayama.splitAugIdeal (G := G)) 1).inv.hom
         ((groupCohomology.H1π (CFT.TateNakayama.splitAugIdeal (G := G))).hom
           ((-n) • augCocycle (G := G))) := by
+  -- Length (~100 lines): intrinsic here, justified. Three independent pieces:
+  -- Mathlib's `δ₀_apply` on the explicit lift (`hδ`), the `tateδ 0`/`δ` seam
+  -- (`cokernelπ_comp_tateδ_zero`), and functoriality of `H¹` along `sThree_X₁_iso` (`hfun`,
+  -- ~45 lines of cocycle-level transport through `cochainsIso₁`). `hfun` is the extraction
+  -- candidate; it is kept inline because its statement mentions the local cocycle built
+  -- from `hx` and would need the same `deltaFourX`/`augCocycle` binders. Not circular.
   -- The lift `1`-cochain `x = deltaFourX a n` satisfies `f ∘ x = ∂⁰ y`.
   have hx : ⇑(sThree (G := G)).f.hom ∘ deltaFourX a n
       = groupCohomology.d₀₁ (sThree (G := G)).X₂ (deltaFourY a) :=
@@ -1563,6 +1589,10 @@ right, `N_G (1 ⊗ ā) = Σ_σ σ·(single 1 1) ⊗ ā = Σ_σ single σ 1 ⊗ �
 theorem sTwo_f_deltaThreeZ (a : ℚ) (n : ℤ) (hn : (n : ℚ) = Fintype.card G * a) :
     (sTwo (G := G)).f.hom (deltaThreeZ a)
       = (sTwo (G := G)).X₂.ρ.norm (deltaThreeLift a) := by
+  -- Length (~70 lines): necessary as written; the arithmetic
+  -- (`Σ_τ (τ−1) ⊗ ā = N_G(1 ⊗ ā)` using `|G|·ā = 0`) is short, the rest is the pinned-`hV2`
+  -- `tmul` bookkeeping of the `Rep ℤ` tensor diamond (BUMP.md §A.1); same missing general
+  -- `tmul` API as `deltaFourZ_isInvariant`. Not circular.
   let iL : Module ℤ ↑(Rep.leftRegular ℤ G) := (Rep.leftRegular ℤ G).hV2
   let iI : Module ℤ ↑(CFT.TateNakayama.splitAugIdeal (G := G)) :=
     (CFT.TateNakayama.splitAugIdeal (G := G)).hV2
@@ -1702,6 +1732,10 @@ theorem deltaFive_augIdealCocycle :
             (CFT.TateNakayama.splitAugIdeal (G := G)) 1).inv.hom
           ((H1π (CFT.TateNakayama.splitAugIdeal (G := G))).hom (augIdealCocycle (G := G))))
       = (H2π C).hom c := by
+  -- Length (~60 lines): necessary. It is Mathlib's degree-1 connecting map
+  -- (`δ₁_apply`-style) on an explicit lift: the lift (`hg`, `hy`), the coboundary identity
+  -- (`hx`), then the seam into Tate degree. Each piece is a direct application; no general
+  -- lemma beyond Mathlib's is missing. Not circular.
   set hS := CFT.TateNakayama.splittingSes2_shortExact C c with hS_def
   -- The `φ`-lift `y = b_•` of `x` along (S4) and the target cochain `x = c`.
   set y : G → (CFT.TateNakayama.SplittingModule C c) :=
@@ -1961,6 +1995,11 @@ theorem topSquareCupContraction_coinvMk_eq (σ : G)
       = ((Rep.coinvariantsMk ℤ G).app (CFT.Foundations.QZMod (G := G))).hom
           ((hOneQModZIsoHom (G := G)).hom.hom χ
             (Additive.ofMul (Abelianization.of σ))) := by
+  -- Length (~95 lines): necessary as written. It evaluates the explicit
+  -- `(-2,1)` cup element of `CFT.Cup.tateNegTwoQ1CupElement` on the indicator cocycle; the
+  -- sum collapses to the `τ = σ⁻¹` term and the left unitor reads it off. The general lemma
+  -- would be a closed form of `tateNegTwoQ1CupElement` on indicator cocycles (a Cup API
+  -- item); strategy follows the blueprint, not circular.
   -- The σ̄-indicator value `σ̄![1,τ] = [τ = σ⁻¹]`.
   have hsb : ∀ τ : G, (sigmaBarCocycle σ : (Fin 2 → G) → ℤ) ![1, τ]
       = if τ = σ⁻¹ then (1 : ℤ) else 0 := by
@@ -2092,6 +2131,9 @@ theorem topSquareCupContraction_eq_coinvClass (σ : G)
             have hz := charValue_card_smul χ (Additive.ofMul (Abelianization.of σ))
             rw [Nat.card_eq_fintype_card, natCast_zsmul] at hz
             exact hz⟩ := by
+  -- Length (~60 lines): necessary; transports the element-level formula of
+  -- `topSquareCupContraction_coinvMk_eq` through the norm-kernel isomorphisms. Pure
+  -- bookkeeping between named lemmas, no further extraction. Not circular.
   set E := CFT.Cup.tateNegTwoQ1CupElement (Rep.trivial ℤ G ℤ)
       (CFT.Foundations.QZMod (G := G)) ((sTwo (G := G)).X₃) (𝟙 _)
       (sigmaBarCocycle σ) y with hE
@@ -2154,6 +2196,10 @@ theorem topSquareCup_eq_coinvClass
             have hz := charValue_card_smul χ σ
             rw [Nat.card_eq_fintype_card, natCast_zsmul] at hz
             exact hz⟩ := by
+  -- Length (~95 lines): necessary as written. Chains the low-degree explicit
+  -- cup formula `tateCup_explicit_pNegTwo_q1` with the two presentation bridges (σ̄ and χ)
+  -- and the contraction lemma; the general lemma would be the cup formula stated directly
+  -- on `Gᵃᵇ × H¹`, a Cup API item. Not circular.
   classical
   -- Reduce the abstract abelianization class `σ` to a group element `g` (both
   -- `Additive.ofMul` and `Abelianization.of = QuotientGroup.mk` are surjective).
@@ -2257,6 +2303,9 @@ theorem topSquareOutput_eq_deltaThreeSource
                   (CFT.Foundations.QZMod (G := G)) 1).inv.hom χ))
         = deltaThreeSource (G := G) a n hn
       ∧ charEval (G := G) χ σ = (n : ZMod (Nat.card G)) := by
+  -- Length (~65 lines): necessary; identifies the top-square output with the
+  -- δ₃ source by choosing a ℚ-lift of `χ(σ)` and checking both coordinates (the class and
+  -- the character value). No general lemma is missing. Not circular.
   classical
   set q := (hOneQModZIsoHom (G := G)).hom.hom χ σ with hq_def
   obtain ⟨a, ha⟩ := Submodule.Quotient.mk_surjective (Submodule.span ℤ {(1 : ℚ)}) q
@@ -2440,6 +2489,12 @@ applies the negative-seam square lemma
 -- blueprint.tex thm:finrec-explicit (δ₃ : ā ↦ Σ_τ (τ−1)⊗ā on representatives)
 theorem deltaThree_columnSum (a : ℚ) (n : ℤ) (hn : (n : ℚ) = Fintype.card G * a) :
     (deltaThree (G := G)).hom (deltaThreeSource a n hn) = deltaThreeTarget a n hn := by
+  -- Length (~100 lines): intrinsic here, justified. Steps (A)–(C) below are
+  -- the negative-seam square (`tateCohomologyNegOneIso_comp_tateNegSeamBottom`) instantiated
+  -- at the transported class: (A) identifies its concrete-kernel image with `deltaThreeKer`
+  -- (~55 lines of norm-kernel transport through `sTwo_X₃_iso`), (B)/(C) apply the square and
+  -- cancel `tateCohomologyIsoNormQuotient`. (A) is the extraction candidate but depends on
+  -- the local `set` abbreviations of the transport; not circular.
   have hS := sTwo_shortExact (G := G)
   set QZ := CFT.Foundations.QZMod (G := G) with hQZ
   set X₃ := (sTwo (G := G)).X₃ with hX₃
@@ -2721,6 +2776,9 @@ theorem augCup_eq
         = - (deltaFour (G := G)).hom
               ((deltaThree (G := G)).hom (deltaThreeSource (G := G) a n hn))
       ∧ charEval (G := G) χ σ = (n : ZMod (Nat.card G)) := by
+  -- Length (~45 lines): necessary; assembles the top and middle squares
+  -- (`topSquareCup_eq_coinvClass`, `augCup_hom_eq_middle_cup`, `alpha_cup_delta_middle`),
+  -- each a named lemma. Not circular.
   obtain ⟨a, n, hn, hcup, hchar⟩ := topSquareOutput_eq_deltaThreeSource (G := G) σ χ
   refine ⟨a, n, hn, ?_, hchar⟩
   set sBar := (recipAbelianizationIso (G := G)).inv.hom σ with hsBar
@@ -2993,6 +3051,9 @@ theorem deltaTwo_columnSum (σ : G) :
     (CFT.Foundations.tateCohomologyIsoNormQuotient C).hom.hom
         ((deltaTwo C c).hom (augNegOneClass (G := G) σ))
       = cocycleColumnSumClass C c σ := by
+  -- Length (~40 lines): necessary; evaluates the negative-seam bottom map on
+  -- the φ-lift `bElt σ` and the pullback `Σ_τ c(τ,σ)` via `negSeamBottomMap_eq_of_data`.
+  -- Not circular.
   have hS := CFT.TateNakayama.splittingSes2_shortExact C c
   have hsq := CFT.Foundations.tateCohomologyNegOneIso_comp_tateNegSeamBottom hS
   have happ := congrArg

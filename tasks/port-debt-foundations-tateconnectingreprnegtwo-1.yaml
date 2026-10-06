@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-tateconnectingreprnegtwo-1
 title: 'Debt reduction: CFT.Foundations.TateConnectingReprNegTwo — 4 set_option, 4 erw: API/tag negTwoSeam maps, factorise
   iso seams, defeq-exact the erws'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The module carries 4 scoped `backward.isDefEq.respectTransparency=false` flags and 4 `erw` sites (8 `change` tactics,
@@ -108,3 +108,41 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 4, "erw": 4, "change": 8, "respectTransparency": 4, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-04) — done. Counts (module file): set_option 4 -> 2, erw 4 -> 4 (2 lines), change 8 -> 8.
+  Seamcheck before (.lake/seams.json at HEAD of this session after G2/G3 edits; original baseline row in
+  dashboard/seam-baseline.json): fail 10, declared 2, hidden 8, hidden_needs_ours 1 (negTwoCyclesIsoCycles₁_inv_iCycles).
+  After (.lake/seams3.json): fail 10, declared 2, hidden 8, hidden_needs_ours 0; declared rows needs_ours = [].
+  Per-site outcome:
+  - tateCohomologyNegOneIsoKerNorm_hom_moduleCatHomologyClass (flag): flag REMOVED, proof now uses the flag-free
+    `tateCohomologyNegOneIsoKerNorm_hom_subtype` (sibling structure), no hfac/hsub `rfl`s. Row still fails `.implicit`
+    on Mathlib-only constants (statement puts a `(inhomogeneousChains A).X 0` element into `(tateComplex A).sc'` cycles)
+    -> RELOCATED, annotated `<M>::upstream::tateCohomologyNegOneIsoKerNorm_hom_moduleCatHomologyClass`.
+  - tateNegTwoSeamBottom_H1π (flag): REMOVED (real reduction; row passes `.implicit`). New rfl API lemma
+    `tateNegTwoSeamBottom_hom_apply`; verdict dashboard/definitions/CFT.Foundations.tateNegTwoSeamBottom.json (api-lemma).
+  - homologyπ_tateCohomologyIsoGroupHomology_negTwo (flag): KEPT, annotated-upstream (top-level, cause upstream).
+    G4 eq-lemma not landed: `NatIso.ofComponents_hom_app` cannot match Mathlib's `isoGroupHomology` (components typed at
+    `homology`, Mathlib defines it under the flag), and flag-off the chase fails at `homologyπ_restrictionHomologyIso_inv_assoc`
+    (homologyIsoNeg's local `have` HasHomology instance). An eq-lemma would only relocate the flag into Tate.lean.
+  - tateδ_negTwo_bridge (flag): KEPT, annotated-upstream; needs_ours emptied (negTwoSeamBottomMap via new
+    `negTwoSeamBottomMap_apply`, negTwoSeamDiff via its equation lemma). Flag-off: key2 `Iso.eq_comp_inv`, x₂/x₁
+    `Module k ↑((tateComplex _).X n)` synthesis, final rfl.
+  - tateδ_negTwo_bridge erw ×4 (hx₂, hx₁): KEPT, annotated `<M>::erw::tateδ_negTwo_bridge` (upstream). Flag-off confirmation
+    impossible: with the flag off the proof fails before these lines (x₂/x₁ do not elaborate), so any replacement would ride
+    the flag.
+  - Bonus: `attribute [implicit_reducible] negTwoCyclesIsoCycles₁` (iso composite wrapper) removed the baseline hidden-ours
+    row negTwoCyclesIsoCycles₁_inv_iCycles; dashboard/seam-baseline.json entry emptied.
+  Verdicts written: negTwoSeamBottomMap (api-lemma), negTwoSeamDiff (restructured), negTwoCyclesIsoCycles₁ (tagged),
+  tateNegTwoSeamBottom (api-lemma). negTwoSeamBottom not tagged (no consumer, a tag would remove no seam).
+  Stale diagnostic `occurrences` entries for the two removed flags deleted.
+  Lessons:
+  - Next time, when a `rw [ModuleCat.hom_ofHom]` fails because the def's declared domain is an abstract ModuleCat
+    (`groupHomology A n`) rather than `ModuleCat.of k _`, add a `_hom_apply := rfl` API lemma at the declared spelling
+    instead of keeping a flag: it passes `.implicit` with no tag (tateNegTwoSeamBottom_H1π).
+  - Next time, in a `congrArg (fun m => m.hom cls) h` chase, give `set cls : tateCohomology A n := …` its type: untyped,
+    `cls` lives in `(tateComplex A).homology n` and `LinearMap.comp_apply` silently stops firing (unused-simp-arg warning).
+  - Watch for flags inside Mathlib itself (`TateCohomology.isoGroupHomology`, `ConnectData.homologyIsoNeg` with a local
+    `have` instance): a CFT eq-lemma over them can only relocate the flag; annotate upstream instead of attempting G4-style
+    eq-lemmas (cost here: 2 module builds, ~7 s each, `lake build CFT.Foundations.TateConnectingReprNegTwo`).
+  - Next time, test erw removability flag-off *first* by deleting the enclosing declaration's flag: if the proof breaks
+    before the erw line, the erw is coupled to the flag and goes straight to an `erw::` upstream annotation.

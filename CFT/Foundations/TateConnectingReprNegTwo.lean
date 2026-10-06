@@ -636,6 +636,13 @@ as already encoded in `negTwoSeamBottomMap`.
 The substantive assembly of the three transports is deferred to
 `sorry -- proof: finrec-3-3-2-1-1-1-2-1-1-1-3-1`. -/
 -- blueprint.tex thm:finrec-explicit (δ, deg -2 → -1); foundations:tate-les (Thm. 1.12)
+-- Length (~135 lines). Necessary as written: three element-level transports (source column,
+-- the `δ_eq` cochains `x₃`/`x₂`/`x₁` with their four hypotheses, target column) spliced together;
+-- not circular. Extractable: the `hx₂`/`hx₁` blocks are one-degree-lower copies of the sibling
+-- `tateCohomologyNegOneIso_comp_tateNegSeamBottom`; a general "`δ_eq` at a concrete chain" lemma
+-- stated at the `inhomogeneousChains` spelling would absorb both, but stating it needs Mathlib
+-- component lemmas for `tateComplex.evalNeg` (the upstream `ConnectData.X` seam that also keeps
+-- this declaration's flag), so the extraction waits for that upstream change.
 theorem tateδ_negTwo_bridge (z : groupHomology.cycles₁ S.X₃) :
     (tateCohomologyNegOneIsoKerNorm S.X₁).hom.hom
         ((TateCohomology.δ hS (-2)).hom

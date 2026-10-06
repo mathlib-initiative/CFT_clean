@@ -10616,7 +10616,25 @@
   "test_now": false,
   "depends_on": []
  },
- "CFT.ClassFormations.TateDeltaZeroConcrete::backward.isDefEq.respectTransparency.types=false::layerInfl_seamLayerClass_norm_eq_zero": {
+ "CFT.ClassFormations.TateDeltaZeroConcrete::upstream::exists_refine_layerInfl_eq_of_coeff_layerInfl_eq_zero": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor"
+  ],
+  "note": "RELOCATED (task port-debt-classformations-tatedeltazeroconcrete-1): the `respectTransparency false` marker is removed and the proof compiles flag-free (the `hunfold` trailing `rfl` dropped; the final `map_zero` step closes by `hfin.trans (map_zero _)` instead of `rw … at hfin`). The row still fails the `.implicit` re-check on Mathlib's `groupCohomology.functor` only (seamcheck needs = [groupCohomology.functor], needs_ours = []): `CFT.Foundations.tateCohomologyFunctor_map_comp_isoGroupCohomology` mixes `groupCohomology X n` (the codomain of `tateCohomologyIsoGroupCohomology`) with `(groupCohomology.functor k G n).obj X` (the domain of `functor.map`), so every consumer of that naturality square needs `groupCohomology.functor` unfolded. Fix upstream: `TateCohomology.isoGroupCohomology` / `groupCohomology.functor` with `obj` reducible, or a `groupCohomology.map`-form naturality lemma.",
+  "task": "port-debt-classformations-tatedeltazeroconcrete-1",
+  "date": "2026-10-06"
+ },
+ "CFT.ClassFormations.TateDeltaZeroConcrete::upstream::layerInfl_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor"
+  ],
+  "note": "RELOCATED (task port-debt-classformations-tatedeltazeroconcrete-1): the `respectTransparency false` marker is removed. The former `ours` need `CFT.ProfiniteCohomology.tateProfinite` is gone: the layer-inclusion-then-`Θ¹(i)` step is now the local `hι` (`tateProfiniteMap_of_pos`, `eqToHom_trans_assoc`, `ι_colimMap_assoc`), which keeps the `tateProfinite_of_pos` `eqToHom` pair bundled instead of cancelling it through the dite. The remaining load-bearing set is Mathlib's `groupCohomology.functor` alone (seamcheck needs = [groupCohomology.functor], needs_ours = []): the naturality square `tateCohomologyFunctor_map_comp_isoGroupCohomology`, restated with `(finiteLayerSystemNatTrans A' A i 1).app (op U)` for `functor.map`, identifies `(groupCohomology.functor ℤ _ 1).obj X` with `groupCohomology X 1`.",
+  "task": "port-debt-classformations-tatedeltazeroconcrete-1",
+  "date": "2026-10-06"
+ },
+ "CFT.ClassFormations.TateDeltaZeroConcrete::upstream::layerInfl_seamLayerClass_norm_eq_zero": {
   "cause": "upstream",
   "needs": [
    "Rep.quotientToInvariantsFunctor",
@@ -10624,26 +10642,8 @@
    "Representation.ofQuotient",
    "LinearMap.ofClass"
   ],
-  "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l47-4): the norm element of `Rep.quotientToInvariants A U₀` is pushed along `(Rep.quotientToInvariantsFunctor U₀).map j`, whose carrier is only defeq to the `Representation.ofQuotient` invariants after unfolding Mathlib's `Rep.quotientToInvariantsFunctor`/`Rep.norm`. Removing the marker breaks the build (`rewrite failed`).",
-  "task": "port-classformations-l47-4",
-  "date": "2026-10-06"
- },
- "CFT.ClassFormations.TateDeltaZeroConcrete::backward.isDefEq.respectTransparency=false::exists_refine_layerInfl_eq_of_coeff_layerInfl_eq_zero": {
-  "cause": "upstream",
-  "needs": [
-   "groupCohomology.functor"
-  ],
-  "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l47-4): the finite-layer system's objects are `(groupCohomology.functor ℤ _ 1).obj _` while the Tate bridge lands in `groupCohomology _ 1`; the transition-naturality step only typechecks after unfolding Mathlib's `groupCohomology.functor`. Removing the marker breaks the build (`No goals to be solved`).",
-  "task": "port-classformations-l47-4",
-  "date": "2026-10-06"
- },
- "CFT.ClassFormations.TateDeltaZeroConcrete::backward.isDefEq.respectTransparency=false::layerInfl_naturality": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ProfiniteCohomology.tateProfinite"
-  ],
-  "note": "Load-bearing set (seamcheck, task port-classformations-l47-4): `tateProfinite` (unfolded to `colimit (finiteLayerSystem _ 1)` so that the `eqToHom (tateProfinite_of_pos _ 1 _)` legs of `layerInfl` compose with `colimit.ι`), plus Mathlib's `eqToHom`/`groupCohomology.functor`/`Eq.mpr`. `tateProfinite` already has a verdict (api-lemma, port-profinitecohomology-l32-1); this proof moves across the degree-`1` identification `tateProfinite_of_pos`, which is an `Eq` of objects, so the remaining unfolding is the cast through that object equation, not a wrapper of this module (the module's own wrappers, `layerInfl` included, are now `@[implicit_reducible]`). Without the marker the build fails at the `rw` that matches the colimit leg (verified: removing the flag gives `Tactic rewrite failed: Did not find an occurrence of the pattern`).",
-  "task": "port-classformations-l47-4",
+  "note": "RELOCATED (task port-debt-classformations-tatedeltazeroconcrete-1): the `respectTransparency.types false` marker is removed and the proof compiles flag-free (`exact (hval'.trans (hvalmap _)).symm` instead of `rw [hvalmap] at hval'`, which could not match the `ConcreteCategory.hom` coercion of `Rep.norm_comm_apply`). The row still fails the `.implicit` re-check on Mathlib constants only (needs_ours = []; minimised set includes Rep.quotientToInvariantsFunctor, Rep.norm, Representation.ofQuotient, LinearMap.ofClass, LinearMap.restrict/domRestrict/codRestrict): the norm of `Rep.quotientToInvariants A U₀` pushed along `(Rep.quotientToInvariantsFunctor U₀).map j` lives on a carrier that is the `Representation.ofQuotient` invariants only after unfolding Mathlib's `Rep.quotientToInvariantsFunctor`/`Rep.norm`.",
+  "task": "port-debt-classformations-tatedeltazeroconcrete-1",
   "date": "2026-10-06"
  },
  "CFT.Foundations.Shapiro::backward.isDefEq.respectTransparency=false::coind_invariants_apply_eq": {

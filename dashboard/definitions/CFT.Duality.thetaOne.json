@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.thetaOne",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` in CFT/Duality/TopologicalPairing.lean (as its siblings `thetaGeTwo`/`thetaLeZero`, already tagged)",
+   "outcome": "seam removed in its consumer",
+   "evidence": "seamcheck on CFT.Duality.TopologicalPairingSeamBridge (.lake/seams.json -> .lake/seams2.json): thetaOneCts_eq_invG_cup needs only `AddEquiv.refl`/`Equiv.refl` (upstream) afterwards; full `lake build` green"
+  }
+ ],
+ "reason": "Pure alias `thetaOne := dualityPairing₁`.",
+ "task": "port-duality-l54-3",
+ "date": "2026-10-07"
+}

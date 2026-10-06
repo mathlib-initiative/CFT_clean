@@ -37,6 +37,15 @@
   ],
   "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l12-1). `TateCohomology.δ hSfix` is typed on `(S.map (Rep.quotientToInvariantsFunctor ℤ N)).Xᵢ`, the compatible-pair isos on `Sᵢ.quotientToInvariants N`; composing them unfolds Mathlib's `Rep.quotientToInvariantsFunctor`. Without the flag the `calc`/`rw [reassoc_of% key]` steps fail (`Did not find an occurrence of the pattern ((…).hom ≫ TateCohomology.δ hSfix m) ≫ ?h`). Fix upstream: a `quotientToInvariantsFunctor_obj` that is reducible, or state the δ-naturality on the functor-image spelling."
  },
+ "CFT.ClassFormations.InflationForwardMorphismNTNat::backward.isDefEq.respectTransparency.types=false::nakayamaTateDualIso_infMor_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "CharacterModule"
+  ],
+  "note": "Declared seam whose load-bearing set is Mathlib-only (seamcheck, task port-classformations-l56-1). `nakayamaTateDualIso`'s values are `CharacterModule` homs; after `AddMonoidHom.ext`, `rw [AddMonoidHom.comp_apply]` must see the composite through Mathlib's `CharacterModule` (a plain def for `A →+ AddCircle`) at instance transparency. Removing the flag: `Tactic rewrite failed: Did not find an occurrence of the pattern (AddMonoidHom.comp ?g ?f) ?x`. Fix upstream: make `CharacterModule` reducible or state the `CharacterModule` API on it.",
+  "task": "port-classformations-l56-1",
+  "date": "2026-10-06"
+ },
  "CFT.ClassFormations.TateLESBoundaryZeroSnakeMixedCore::backward.isDefEq.respectTransparency=false::unMixedSnakeSrcReconcile": {
   "cause": "upstream",
   "needs": [

@@ -82,6 +82,7 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
 variable {A' A A'' : Rep k G}
 
 omit [TotallyDisconnectedSpace G] in
+set_option backward.isDefEq.respectTransparency false in
 /-- **`k`-linearity of the compact-invariants coset map `q₀`** (separable helper;
 proof child `class-formations-6-5-5-4-2-1-4-1-1-1-1-1`).  The general-`k`
 inverse-limit siblings `tateZeroFromInvariantsToInvLimGen`/`tateZeroFromInvariantsGen`
@@ -352,6 +353,27 @@ noncomputable def tateδ0GenAdd
         (tateZeroFromInvariantsToInvLimGen_surjective A'' hA'')).symm.toAddMonoidHom.comp
       (tateProfinite_zero_addEquiv_invLimGen A'').toAddMonoidHom)
 
+/-- Pointwise unfolding of `tateδ0GenAdd`: the descended seam applied through the
+quotient-kernel and inverse-limit identifications.  The interface consumers use instead
+of unfolding the definition. -/
+theorem tateδ0GenAdd_apply
+    (i : A' ⟶ A) (j : A ⟶ A'') (hij : i ≫ j = 0)
+    (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
+    (hmono : Function.Injective i.hom.toLinearMap)
+    (hA : IsLevelCompact A) (hA'' : IsLevelCompact A'')
+    (hj : IsContinuousFixedMap hA hA'' j)
+    (h : UNSurjHyp A A'' j)
+    (hSE : (ShortComplex.mk i j hij).ShortExact) (x : ↥(tateProfinite A'' 0)) :
+    tateδ0GenAdd i j hij hexact hmono hA hA'' hj h hSE x
+      = QuotientAddGroup.lift (tateZeroFromInvariantsToInvLimGen A'').ker
+          (seamGlobal i j hij hexact hmono hA.isDiscrete hSE).toAddMonoidHom
+          (seamGlobal_ker_leGen i j hij hexact hmono hA hA'' hj h hSE)
+        ((QuotientAddGroup.quotientKerEquivOfSurjective
+            (tateZeroFromInvariantsToInvLimGen A'')
+            (tateZeroFromInvariantsToInvLimGen_surjective A'' hA'')).symm
+          ((tateProfinite_zero_addEquiv_invLimGen A'') x)) :=
+  rfl
+
 /-- **Descent identity for the additive seam** (element-wise recipe): the additive
 descent applied to `q₀(m'') = tateZeroFromInvariantsGen A'' m''` is the seam value
 `seamGlobal m''`.  General-`k` port of `tateδ0_tateZeroFromInvariants`. -/
@@ -382,17 +404,7 @@ theorem tateδ0GenAdd_tateZeroFromInvariantsGen
           : _ ⧸ (tateZeroFromInvariantsToInvLimGen A'').ker) := by
     rw [AddEquiv.symm_apply_eq]
     exact (QuotientAddGroup.kerLift_mk _ _).symm
-  change (QuotientAddGroup.lift (tateZeroFromInvariantsToInvLimGen A'').ker
-        (seamGlobal i j hij hexact hmono hA.isDiscrete hSE).toAddMonoidHom
-        (seamGlobal_ker_leGen i j hij hexact hmono hA hA'' hj h hSE))
-      ((QuotientAddGroup.quotientKerEquivOfSurjective
-          (tateZeroFromInvariantsToInvLimGen A'')
-          (tateZeroFromInvariantsToInvLimGen_surjective A'' hA'')).symm
-        ((tateProfinite_zero_addEquiv_invLimGen A'')
-          (tateZeroFromInvariantsGen A'' m'')))
-    = (seamGlobal i j hij hexact hmono hA.isDiscrete hSE) m''
-  rw [hgen, hk, QuotientAddGroup.lift_mk]
-  rfl
+  rw [tateδ0GenAdd_apply, hgen, hk, QuotientAddGroup.lift_mk, LinearMap.toAddMonoidHom_coe]
 
 /-- **`k`-linearity of the additive seam descent.**  Using surjectivity of
 `q₀ = tateZeroFromInvariantsGen A''` (level compactness of `A''`), the descent
@@ -447,6 +459,20 @@ noncomputable def tateδ0Gen
         rw [RingHom.id_apply]
         exact tateδ0GenAdd_map_smul i j hij hexact hmono hA hA'' hj h hSE c x }
 
+/-- Pointwise unfolding of `tateδ0Gen`: its underlying map is the additive descent
+`tateδ0GenAdd`.  The interface consumers use instead of unfolding the definition. -/
+theorem tateδ0Gen_hom_apply
+    (i : A' ⟶ A) (j : A ⟶ A'') (hij : i ≫ j = 0)
+    (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
+    (hmono : Function.Injective i.hom.toLinearMap)
+    (hA' : IsLevelCompact A') (hA : IsLevelCompact A) (hA'' : IsLevelCompact A'')
+    (hi : IsContinuousFixedMap hA' hA i) (hj : IsContinuousFixedMap hA hA'' j)
+    (h : UNSurjHyp A A'' j)
+    (hSE : (ShortComplex.mk i j hij).ShortExact) (x : ↥(tateProfinite A'' 0)) :
+    (tateδ0Gen i j hij hexact hmono hA' hA hA'' hi hj h hSE).hom x
+      = tateδ0GenAdd i j hij hexact hmono hA hA'' hj h hSE x :=
+  rfl
+
 /-- **Defining property of `δ⁰`** (the element-wise descent recipe, general `k`).
 For `m'' ∈ (A'')^G`, `δ⁰(q₀ m'') = seamGlobal m''`.  General-`k` sibling of
 `tateδ0_tateZeroFromInvariants`. -/
@@ -464,8 +490,7 @@ theorem tateδ0Gen_tateZeroFromInvariantsGen
     (tateδ0Gen i j hij hexact hmono hA' hA hA'' hi hj h hSE).hom
         (tateZeroFromInvariantsGen A'' m'')
       = seamGlobal i j hij hexact hmono hA.isDiscrete hSE m'' := by
-  change tateδ0GenAdd i j hij hexact hmono hA hA'' hj h hSE
-      (tateZeroFromInvariantsGen A'' m'') = _
+  rw [tateδ0Gen_hom_apply]
   exact tateδ0GenAdd_tateZeroFromInvariantsGen i j hij hexact hmono hA hA'' hj h hSE m''
 
 omit [TotallyDisconnectedSpace G] in
@@ -561,16 +586,18 @@ theorem tateLESMapj_comp_tateδ0Gen
   apply ModuleCat.hom_ext
   refine LinearMap.ext fun x => ?_
   obtain ⟨m, rfl⟩ := tateZeroFromInvariantsGen_surjective A hA x
+  have hmG : ∀ g : G, A.ρ g (m : A) = m := (A.ρ.mem_invariants _).1 m.2
   have hinv : j.hom (m : A) ∈ (A''.ρ).invariants :=
     (A''.ρ.mem_invariants _).2 (fun g => by
-      rw [← Rep.hom_comm_apply j g (m : A)]; exact congrArg j.hom (m.2 g))
-  simp only [ModuleCat.hom_comp, ModuleCat.hom_zero, LinearMap.comp_apply,
-    LinearMap.zero_apply]
-  rw [tateProfiniteMap_zero_tateZeroFromInvariantsGen j m hinv,
+      rw [← Rep.hom_comm_apply j g (m : A), hmG g])
+  -- `rw`, not `simp only`: the `simp only` proof term needed `tateδ0Gen`, `tateProfiniteMap`, …
+  -- unfolded at default transparency (seamcheck: timeout at `.implicit`).
+  rw [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_zero, LinearMap.zero_apply,
+    tateProfiniteMap_zero_tateZeroFromInvariantsGen j m hinv,
     tateδ0Gen_tateZeroFromInvariantsGen i j hij hexact hmono hA' hA hA'' hi hj h hSE
       ⟨j.hom (m : A), hinv⟩]
   exact seamGlobal_eq_zero_of_exists_isGInvariant_lift i j hij hexact hmono hA.isDiscrete hSE
-    ⟨j.hom (m : A), hinv⟩ (m : A) (fun g => m.2 g) rfl
+    ⟨j.hom (m : A), hinv⟩ (m : A) hmG rfl
 
 /-- **Composite-zero at `Θ¹(G,A')`** (deliverable 2; `\label{cf:tate-les-lc}`(ii),
 degree `0`, general `k`).  `δ⁰ ≫ Θ¹(i) = 0`.  General-`k` port of
@@ -610,7 +637,6 @@ private theorem eqToHom_symm_applyGen {M N : ModuleCat k} (h : M = N) (a : M) :
   rw [← ModuleCat.comp_apply, eqToHom_trans, eqToHom_refl, ModuleCat.id_apply]
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Joint surjectivity of `layerInfl` onto `Θ¹(G,B)`** (helper for exactness at
 `Θ¹(G,A')`; blueprint `\label{cf:tate-les-lc}`(iii), the inflation colimit).
 Every class `y ∈ Θ¹(G,B) = H¹(G,B)` is inflated from a single finite layer:

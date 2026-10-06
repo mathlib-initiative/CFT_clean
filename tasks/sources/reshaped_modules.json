@@ -16,6 +16,13 @@
    "dropped": {},
    "dropped_prefixes": []
   },
+  "CFT/ClassFormations/LayerShortExactLC.lean": {
+   "reason": "stated against the retired functor-level continuous-cohomology API: the hypothesis hH1 of exists_epi_invariantsLayer and layerShortExactLC reads IsZero ((continuousCohomology k ↥(W : Subgroup G) 1).obj (discreteModel (Rep.res W.subtype Sc.X₁))) at port-source and IsZero (continuousCohomology 1 (discreteModel (Rep.res W.subtype Sc.X₁))) here (memo §2 row `continuousCohomology k G n` → object-level `continuousCohomology n X`; the existing `(continuousCohomology k H n).obj` map row does not match the `↥(W : Subgroup G)` spelling); the same form as the landed consumer epi_invariantsMidMap_of_contH1_isZero (ContinuousInvariantsShortExact). Names, hypotheses and content preserved; nothing dropped. Added by port-classformations-l48-3.",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
   "CFT/ProfiniteCohomology/ClosedSubgroupTransport.lean": {
    "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep): discreteModelResSubgroupMapIso's codomain is Action.res (TopModuleCat k) φ, and continuousCohomology_res_subgroupMap_iso / isZero_continuousCohomology_res_subgroupOf_iff use the functor-level (continuousCohomology k S n).obj; added by port-profinitecohomology-l02-1-2 as the task description prescribes (not on the original list)",
    "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",

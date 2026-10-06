@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-homologymackeycoinvariantsbridge-1
 title: 'Debt reduction: HomologyMackeyCoinvariantsBridge — 4 set_option, 0 erw: cheaper transport-slide proof, close the lone
   maxHeartbeats gap'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Module `HomologyMackeyCoinvariantsBridge` has 4 core `set_option` sites (1 `maxHeartbeats=600000`, 3 `respectTransparency=false`)
@@ -90,3 +90,29 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 4, "erw": 0, "change": 0, "respectTransparency": 3, "heartbeats_or_recdepth": 1}.
+
+  Session 1 (worker, 2026-10-06) — DONE.
+  Diagnosis: the `maxHeartbeats 600000` on `coinflation_transportTailPrefix_slide` paid for elaborating the
+  *statement*, not the `rw`: `coinflationHomology (corLayerIndCoeff A K) U n ≫ (groupHomology.functor …).map _`
+  timed out at 200000 with `sorry` as proof (9.8 s), and took 20 ms when spelled `corLayerIndCoeff.{u, u}`.
+  `corLayerIndCoeff.{u_1,u_2} : Rep.{u_2} k G → Rep.{max u_1 u_2} k G` had a spare universe (TechDebt §8
+  "A spare universe switches off the defeq cache"): the postponed `max ?v u =?= u` made Lean unfold
+  `quotientToCoinvariants (corLayerIndCoeff …)` against itself (trace: identical-looking terms, 💥).
+  Fix at the root: `omit A K in variable (A : Rep.{u} k G) (K : Subgroup G) in` on `corLayerIndCoeff` and
+  `corLayerIndCoeff_def` (CoinvariantsIndCorLayer.lean; statement text unchanged, every use is at Rep.{u};
+  same idiom as the indUnitCoeff pin in TransportTailNormalForm).
+  Counts (core set_option) — Bridge: 4 → 3 (maxHeartbeats removed; erw 0 → 0; change 0 → 0).
+  Spill-over in the same chain, each verified by building without the line: HomologyIndIsoCoinf 4 maxHeartbeats
+  removed (`indIso_coinflation_corLayer_compat_sealed` 300000, `…_functorForm_sealed` / `…_sealed2` / `…_sealed3`
+  600000; their 4 annotations deleted); CoinvariantsIndCorLayer `maxHeartbeats 400000` on
+  `quotientToCoinvariantsIndCorLayerIso` removed (unannotated inline-comment site). Total −6 set_option.
+  Per-site table (Bridge, port/cft line numbers):
+  | 101 maxHeartbeats=600000 slide | REMOVED (universe pin; genuine cost cut, not a lowered ceiling) |
+  | 105 respectTransparency slide | KEPT, upstream annotation unchanged. Flag-off, `reassoc_of%` finds no pattern (goal ill-typed at .implicit at the `(groupHomology.functor).obj`/`groupHomology` junction). A term proof (`congrArg … |>.trans (… =≫ _)`) compiles flag-free but seamcheck then reports a hidden upstream-only row (groupHomology.functor, Rep.quotientToCoinvariantsFunctor) = relocation, not reduction; not landed. |
+  | 127 respectTransparency slide_compat_sealed | KEPT, construction (corLayerIndCoeff, api-lemma seal). After the pin it compiles flag-off, but seamcheck then reports it as a HIDDEN ours seam needing corLayerIndCoeff — so the flag stays declared. |
+  | 180 respectTransparency …_eq_homologyRes_deflation | KEPT, construction. Flag-off variant `rw [indUnitCoeffSealed_eq, groupHomology.functor_map, Iso.hom_inv_id_assoc]` compiles (and drops the dead `simp only`), but is a hidden ours seam (corLayerIndCoeff, via the elaborated statement of `coinflation_slide_compat_sealed`, whose `groupHomology.map (id) (indUnitCoeffSealed A K)` has implicit B := raw `Rep.ind …`). Group B (restated cancellation lemma) therefore cannot help: the seam is in a consumed statement, not in the cancellation. |
+  seamcheck (Bridge) before/after: declared 3 / hidden ours 0, unchanged.
+  Lessons:
+  - Next time a `maxHeartbeats` sits on a short `rw`/`exact` proof, first elaborate the statement alone with `sorry` (`lake env lean` scratch, `profiler true`): here the whole cost was the statement, so no proof golf could ever have removed it.
+  - Next time, `#check @f` under `pp.universes true` for every CFT definition in a slow statement: a def taking `(A : Rep k G)` from a section `variable` silently gets a spare universe (`Rep.{max u_1 u_2}` codomain); pin it with `omit A in variable (A : Rep.{u} k G) in` (statement text unchanged, sigdiff OK) — one pin here freed 6 heartbeat bumps across 3 modules (TechDebt.md §8 spare-universe rule, applied to a new def).
+  - Watch for flags that become flag-off-compilable after a pin: compiling is not removal — seamcheck turned both corLayerIndCoeff sites into hidden ours rows, so re-run seamcheck before deleting any respectTransparency marker.

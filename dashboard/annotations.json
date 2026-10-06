@@ -10856,6 +10856,13 @@
   "task": "port-debt-foundations-tatenegmodel-1",
   "date": "2026-10-06"
  },
+ "CFT.FiniteReciprocity.InvTopGroupIso::backward.isDefEq.respectTransparency=false::tateCohomologyResTopIso_naturality": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.resTopCompIso"
+  ],
+  "note": "After tagging CFT.TateNakayama.resTopRelabel / resTopSwapIso @[implicit_reducible] (dashboard/definitions/ verdicts, this task) and rewriting with the equation lemma of CFT.Foundations.tateCohomologyResTopIso (its api-lemma verdict), seamcheck's load-bearing set keeps CFT.Foundations.resTopCompIso (verdict api-lemma, task port-tatenakayama-l43-1; `simp only [Foundations.resTopCompIso]` before the closing `rfl` is applied here and does not clear it) together with Mathlib constants (Rep.mkIso, Representation.Equiv.mk, LinearEquiv.refl, MulEquiv.trans, Equiv.trans, Representation.IntertwiningMap.comp/id). The proof goes through tateCohomologyIsoOfCompatiblePair_trans, whose composite coefficient iso `Iso.refl _ ≪≫ (Rep.resFunctor e₁).mapIso φ₂ ≪≫ φ₁` is only type-correct at default transparency (Rep.res of a MulEquiv.trans composite), so the goal of the `_congr_group` side condition is ill-typed at .implicit and simp cannot rewrite inside it; the linear-map equality closes by rfl. Removing it needs resTopCompIso tagged in CFT/Foundations/TateGroupIso.lean (rebuilds the tree below it) and an implicit-type-correct restatement of tateCohomologyIsoOfCompatiblePair_trans."
+ },
  "CFT.FiniteReciprocity.NakayamaMap::erw=::invTop_tateClass": {
   "cause": "upstream",
   "needs": [

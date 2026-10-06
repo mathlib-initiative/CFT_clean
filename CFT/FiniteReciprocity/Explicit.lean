@@ -3131,7 +3131,11 @@ theorem nu_eq_columnSumClass (σ : G) :
   -- δ₁ formula (`deltaOne_augElt`, σ̄ ↦ [σ − 1]) through `δ₂`, then apply the δ₂ formula
   -- (`deltaTwo_columnSum`, [σ − 1] ↦ [Σ_τ c(τ,σ)] mod N_G C; `augNegOneClass` is the
   -- tagged alias of `augEltCoinvKer`).
-  (congrArg (fun y => (CFT.Foundations.tateCohomologyIsoNormQuotient C).hom.hom
+  -- `a₁` is given with `Additive.ofMul` elaborated at `Abelianization G`, so the badly
+  -- elaborated statement subterm of `deltaOne_augElt` never enters the proof term.
+  (congrArg (a₁ := (deltaOne (G := G)).hom ((recipAbelianizationIso (G := G)).inv.hom
+      (Additive.ofMul (Abelianization.of σ) : Additive (Abelianization G))))
+    (fun y => (CFT.Foundations.tateCohomologyIsoNormQuotient C).hom.hom
     ((deltaTwo C c).hom y)) (deltaOne_augElt σ)).trans (deltaTwo_columnSum C c σ)
 
 /-- **Explicit Nakayama map** `\label{thm:finrec-explicit}` (blueprint.tex

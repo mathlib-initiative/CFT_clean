@@ -3000,33 +3000,6 @@
    "cause": "upstream",
    "reason": "Refreshed 2026-10-03 (task port-debt-foundations-shapiroglue-1): flag measured load-bearing; Mathlib-only load-bearing set — see the top-level annotation `CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::barResolution_homologyπ_comp_groupCohomologyIso_inv_H0Iso` for the seam and the upstream fix."
   },
-  "CFT.Foundations.ShapiroGlueHomology::backward.isDefEq.respectTransparency=false::groupHomologyIso_barResolution_hom": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `groupHomologyIso_barResolution_hom` needs it. The file contains no MonoidAlgebra/Finsupp work at all (zero boundary tokens); it is pure homological algebra whose proofs lean on defeq crossings: groupHomologyIso_barResolution_hom closes with `erw [Iso.inv_hom_id]` plus a trailing `rfl` cancelling the two torIso factors, and barResolution_homologyπ_comp_groupHomologyIso_inv_H0Iso uses a `change` to hop the `barComplex k G` / `(barResolution k G).complex` presentation seam so homologyπ_naturality type-checks. After 1406 Mathlib commits these instance-path/unfolding defeqs stopped succeeding at strict transparency and the bump added the file-level flag.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test plain removal first (level 0, blast 3, independent per the ledger). If it fails, the failures will be at the change/erw/rfl sites: install controlled spellings with `show`/named seam equalities (e.g. state the barResolution-complex-equals-barComplex identification once and rewrite with it) instead of relying on isDefEq, then delete the flag.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.ShapiroGlueHomology::backward.isDefEq.respectTransparency=false::barResolution_homologyπ_comp_groupHomologyIso_inv_H0Iso": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `barResolution_homologyπ_comp_groupHomologyIso_inv_H0Iso` needs it. The file contains no MonoidAlgebra/Finsupp work at all (zero boundary tokens); it is pure homological algebra whose proofs lean on defeq crossings: groupHomologyIso_barResolution_hom closes with `erw [Iso.inv_hom_id]` plus a trailing `rfl` cancelling the two torIso factors, and barResolution_homologyπ_comp_groupHomologyIso_inv_H0Iso uses a `change` to hop the `barComplex k G` / `(barResolution k G).complex` presentation seam so homologyπ_naturality type-checks. After 1406 Mathlib commits these instance-path/unfolding defeqs stopped succeeding at strict transparency and the bump added the file-level flag.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test plain removal first (level 0, blast 3, independent per the ledger). If it fails, the failures will be at the change/erw/rfl sites: install controlled spellings with `show`/named seam equalities (e.g. state the barResolution-complex-equals-barComplex identification once and rewrite with it) instead of relying on isDefEq, then delete the flag.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.ShapiroGlueHomology::backward.isDefEq.respectTransparency=false::groupHomologyIso_inv_eq_barResolution": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `groupHomologyIso_inv_eq_barResolution` needs it. The file contains no MonoidAlgebra/Finsupp work at all (zero boundary tokens); it is pure homological algebra whose proofs lean on defeq crossings: groupHomologyIso_barResolution_hom closes with `erw [Iso.inv_hom_id]` plus a trailing `rfl` cancelling the two torIso factors, and barResolution_homologyπ_comp_groupHomologyIso_inv_H0Iso uses a `change` to hop the `barComplex k G` / `(barResolution k G).complex` presentation seam so homologyπ_naturality type-checks. After 1406 Mathlib commits these instance-path/unfolding defeqs stopped succeeding at strict transparency and the bump added the file-level flag.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test plain removal first (level 0, blast 3, independent per the ledger). If it fails, the failures will be at the change/erw/rfl sites: install controlled spellings with `show`/named seam equalities (e.g. state the barResolution-complex-equals-barComplex identification once and rewrite with it) instead of relying on isDefEq, then delete the flag.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
   "CFT.Foundations.ShapiroIndIsoFold::backward.isDefEq.respectTransparency=false::indIso_hom_eq_homologyMap_chainsTensor_factors": {
    "cause": "transparency-drift",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `indIso_hom_eq_homologyMap_chainsTensor_factors` needs it. The file's single theorem indIso_hom_eq_homologyMap_chainsTensor_factors ends with `exact (Category.assoc _ _ _).symm`, which by its own docstring reconciles the `barComplex k G` / `(barResolution k G).complex` presentation seam by isDefEq because a plain `rw [Category.assoc]` rejects it under instances transparency. No MonoidAlgebra content is involved; post-bump, that unification through Mathlib's semireducible barResolution/mapProjectiveResolution definitions needs the legacy lax-transparency behavior, hence the bump-added file-level flag.",
@@ -8430,6 +8403,49 @@
   ],
   "note": "RELOCATED, not reduced (task port-debt-foundations-shapiroglue-1): the flag fell (with it off, 15 of the 18 arguments of the post-`step1` `simp only` cannot fire, so the list is cut to `[Action.tensorObj_V, tensor_V, tensor_ρ]` and the closing `exact` of Mathlib's own `linearizeMap_single`/`μ_apply_single_single`/`diagonalSuccIsoTensorTrivial_inv_hom_apply` chain absorbs the rest by default-transparency unfolding). The row still fails the `.implicit` re-check on the Mathlib monoidal linearization blob only (unminimised set; model `CFT.ProfiniteCohomology.TateCorestrictionLimit::…::corLayerCoinvShapiro_coeffNorm_recon`). Upstream: a Mathlib `Rep.diagonalSuccIsoFree_inv_hom_single` lemma (Mathlib runs this argument inline as the local `have H` in `Rep.barComplex.d_comp_diagonalSuccIsoFree_inv_eq`).",
   "task": "port-debt-foundations-shapiroglue-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Foundations.ShapiroGlueHomology::upstream::barResolution_homologyπ_comp_groupHomologyIso_inv_H0Iso": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.barResolution",
+   "groupHomology"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-foundations-shapirogluehomology-1): the flag and the `change` fell (proof now: the unchanged `hinv` with its `unfold groupHomology Rep.barResolution`, then the `homologyπ_naturality` square and `π_comp_H0Iso_hom` composed as a term). Measured flag-off: `rw [Rep.barResolution_complex]` (the planned lever) has no type-correct motive ('motive is not type correct … homologyMap (inhomogeneousChainsIso A).inv 0 has type … ⟶ (inhomogeneousChains A).homology 0 but is expected … ⟶ groupHomology A 0'), and the old `rw [homologyπ_naturality, Category.assoc]` after the `change` fails at `Category.assoc` on `(H0Iso A).hom`. The row still fails the `.implicit` re-check on Mathlib-only constants: the statement itself (via `hinv`, which is `groupHomologyIso_barResolution_hom` inverted) crosses both seams. `groupHomology A n` is Mathlib's plain `def` for `(inhomogeneousChains A).homology n` and `(Rep.barResolution k G).complex` reaches `barComplex k G` only through Mathlib's plain `def Rep.barResolution`; Mathlib's own `groupHomologyIsoTor` composes `isoOfQuasiIsoAt (HomotopyEquiv.ofIso (inhomogeneousChainsIso A)).hom n : (inhomogeneousChains A).homology n ≅ _` where `groupHomology A n ≅ _` is expected, so every `rw`/`simp` that touches the unfolded comparison iso reports 'target not type-correct under implicit'. Upstream: make `groupHomology` reducible / `@[implicit_reducible]` and `Rep.barResolution` reducible (or state `groupHomologyIsoTor`'s defining lemma at the `groupHomology` spelling); roadmap L (#32840), M1 (#44272). Nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-shapirogluehomology-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Foundations.ShapiroGlueHomology::upstream::groupHomologyIso_barResolution_hom": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.barResolution",
+   "isoOfQuasiIsoAt",
+   "HomotopyEquiv.ofIso",
+   "groupHomology"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-foundations-shapirogluehomology-1): the flag and the `erw [Iso.inv_hom_id, Category.comp_id]` + closing `rfl` fell (proof now: `rw [groupHomologyIso, Iso.trans_hom, groupHomologyIsoTor]` then the `torIso` cancellation `Category.assoc ▸ Iso.inv_hom_id ▸ Category.comp_id` as a term). Measured flag-off: `rw [Iso.inv_hom_id]` after the unfold fails ('Application type mismatch: isoOfQuasiIsoAt … has type … (inhomogeneousChains A).homology n … expected … groupHomology A n'), and the inner `Iso.trans_hom` never fires under `simp only`. The statement itself equates a `groupHomology A n ⟶ ((barResolution k G).complex…).homology n` arrow with `homologyMap (inhomogeneousChainsIso A).hom n`, so the row still fails the `.implicit` re-check on Mathlib-only constants (statement-level seam; `Rep.barResolution_complex` does not apply — `torIso` takes the resolution, not its `.complex`). `groupHomology A n` is Mathlib's plain `def` for `(inhomogeneousChains A).homology n` and `(Rep.barResolution k G).complex` reaches `barComplex k G` only through Mathlib's plain `def Rep.barResolution`; Mathlib's own `groupHomologyIsoTor` composes `isoOfQuasiIsoAt (HomotopyEquiv.ofIso (inhomogeneousChainsIso A)).hom n : (inhomogeneousChains A).homology n ≅ _` where `groupHomology A n ≅ _` is expected, so every `rw`/`simp` that touches the unfolded comparison iso reports 'target not type-correct under implicit'. Upstream: make `groupHomology` reducible / `@[implicit_reducible]` and `Rep.barResolution` reducible (or state `groupHomologyIsoTor`'s defining lemma at the `groupHomology` spelling); roadmap L (#32840), M1 (#44272). Nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-shapirogluehomology-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Foundations.ShapiroGlueHomology::upstream::groupHomologyIso_inv_eq_barResolution": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "groupHomologyIso",
+   "Rep.Tor",
+   "HomologicalComplex.single"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-foundations-shapirogluehomology-1): the flag fell; the only flag-off failure was `(by simpa using comm)` for the `comm` hypothesis of `ProjectiveResolution.isoLeftDerivedObj_hom_naturality` at `f = 𝟙`, now `comm.trans (Category.comp_id _).symm`. The row still fails the `.implicit` re-check on Mathlib-only constants: that hypothesis is `φ.f 0 ≫ Q.π.f 0 = P.π.f 0 ≫ 𝟙 (Rep.trivial k H k)` where `P.π.f 0` lands in `((ChainComplex.single₀ _).obj (Rep.trivial k H k)).X 0` (Mathlib plain `HomologicalComplex.single`), and `torIso` vs `isoLeftDerivedObj`/`(Tor k H n).obj A` unfolds `Rep.Tor`/`homologyFunctor`. Upstream: an `isoLeftDerivedObj_hom_naturality` variant for `f = 𝟙` (or with `comm` stated via `singleObjXSelf`), reducible `Rep.Tor`; roadmap L (#32840).",
+  "task": "port-debt-foundations-shapirogluehomology-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Foundations.ShapiroGlueHomology::upstream::homologyπ_comp_groupHomologyIso_inv_H0Iso": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.barResolution"
+  ],
+  "note": "Never flagged; recorded by task port-debt-foundations-shapirogluehomology-1 for completeness. The statement ascribes `cyclesMap (inhomogeneousChainsIso A).inv 0 ≫ …` (source `((barComplex k G).coinvariantsTensorObj A).cycles 0`) the type `((barResolution k G).complex.coinvariantsTensorObj A).cycles 0 ⟶ _`: statement-level crossing of Mathlib's plain `def Rep.barResolution`. Upstream: reducible `Rep.barResolution` (or `@[simps complex]` lemma usable at implicit); roadmap L (#32840).",
+  "task": "port-debt-foundations-shapirogluehomology-1",
   "date": "2026-10-03"
  },
  "CFT.Cup.CochainDescent::backward.isDefEq.respectTransparency.types=false::homologyπ_cyclesCup_boundary_left": {

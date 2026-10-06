@@ -60,7 +60,6 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G] [DecidableEq G]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Bar-resolution comparison (homology side).** For the bar resolution the
 `groupHomologyIso = groupHomologyIsoTor ≪≫ torIso` factorization has its two
 `torIso (barResolution k G)` factors cancel, so `groupHomologyIso A n
@@ -70,12 +69,12 @@ This is the homology dual of `groupCohomologyIso_barResolution_hom`.
 theorem groupHomologyIso_barResolution_hom (A : Rep k G) (n : ℕ) :
     (groupHomologyIso A n (Rep.barResolution k G)).hom =
       HomologicalComplex.homologyMap (groupHomology.inhomogeneousChainsIso A).hom n := by
-  rw [groupHomologyIso, groupHomologyIsoTor]
-  simp only [Iso.trans_hom, Iso.symm_hom, Category.assoc]
-  erw [Iso.inv_hom_id, Category.comp_id]
-  rfl
+  -- Mathlib's `groupHomologyIsoTor` body starts at `(inhomogeneousChains A).homology n` where its
+  -- type says `groupHomology A n` (plain Mathlib `def`), so no `rw`/`simp` can enter it; the
+  -- cancellation of the two `torIso (barResolution k G) n` factors is stated as a term instead.
+  rw [groupHomologyIso, Iso.trans_hom, groupHomologyIsoTor]
+  exact (Category.assoc _ _ _).trans ((congrArg _ (Iso.inv_hom_id _)).trans (Category.comp_id _))
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-0 comparison glue for the bar resolution (homology side).** The
 transported comparison map
 `(groupHomologyIso A 0 (barResolution k G)).inv ≫ (H0Iso A).hom`, precomposed with
@@ -101,19 +100,15 @@ theorem barResolution_homologyπ_comp_groupHomologyIso_inv_H0Iso (A : Rep k G) :
     rw [Iso.hom_inv_id, groupHomologyIso_barResolution_hom]
     unfold groupHomology Rep.barResolution
     rw [← HomologicalComplex.homologyMap_comp, Iso.hom_inv_id, HomologicalComplex.homologyMap_id]
-  rw [hinv, ← Category.assoc]
-  -- Realign the bar complex to `barComplex k G` (defeq to `(barResolution k G).complex`) so the
-  -- `homologyπ_naturality` square with `inhomogeneousChainsIso` type-checks.
-  change (HomologicalComplex.homologyπ ((barComplex k G).coinvariantsTensorObj A) 0 ≫
-        HomologicalComplex.homologyMap (groupHomology.inhomogeneousChainsIso A).inv 0) ≫
-      (groupHomology.H0Iso A).hom
-    = HomologicalComplex.cyclesMap (groupHomology.inhomogeneousChainsIso A).inv 0 ≫
-        ((groupHomology.cyclesIso₀ A).hom ≫ (Rep.coinvariantsMk k G).app A)
-  rw [HomologicalComplex.homologyπ_naturality, Category.assoc]
-  congr 1
-  exact groupHomology.π_comp_H0Iso_hom (A := A)
+  rw [hinv]
+  -- After `hinv` the goal mixes the `(barResolution k G).complex`/`barComplex k G` and
+  -- `groupHomology A 0`/`(inhomogeneousChains A).homology 0` spellings (Mathlib plain defs), so
+  -- `rw [Rep.barResolution_complex]` has no type-correct motive; the `homologyπ_naturality` square
+  -- and `π_comp_H0Iso_hom` are composed as a term.
+  exact ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ (groupHomology.H0Iso A).hom)
+      (HomologicalComplex.homologyπ_naturality _ _))).trans
+    ((Category.assoc _ _ _).trans (congrArg _ (groupHomology.π_comp_H0Iso_hom A)))
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Resolution-independence of the degree-`n` comparison (arbitrary `P` reduces
 to the bar resolution), homology side.** For a group `H`, coefficient module
 `A : Rep k H`, an arbitrary projective resolution `P` of `Rep.trivial k H k`, and
@@ -142,7 +137,7 @@ theorem groupHomologyIso_inv_eq_barResolution {H : Type u} [Group H] [DecidableE
         ((F.mapHomologicalComplex (ComplexShape.down ℕ)).map φ) n
       = (torIso A P n).inv ≫ (torIso A (Rep.barResolution k H) n).hom := by
     have hnat := ProjectiveResolution.isoLeftDerivedObj_hom_naturality (𝟙 (Rep.trivial k H k)) P
-      (Rep.barResolution k H) φ (by simpa using comm) F n
+      (Rep.barResolution k H) φ (comm.trans (Category.comp_id _).symm) F n
     rw [CategoryTheory.Functor.map_id, Category.id_comp] at hnat
     rw [Iso.eq_inv_comp]
     exact hnat.symm

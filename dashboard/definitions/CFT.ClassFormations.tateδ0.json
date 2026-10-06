@@ -4,7 +4,7 @@
  "tried": [
   {
    "fix": "`tateδ0_hom_apply` (`:= rfl`, rfl-api): the element formula `δ⁰ x = QuotientAddGroup.lift … (keq.symm (tateProfinite_zero_addEquiv_invLim A'' x))`; `tateδ0_tateZeroFromInvariants` now `rw`s with it instead of a `change` through the `let`-chain and `ModuleCat.ofHom` structure literal.",
-   "outcome": "ours-blocked `.default` check of tateδ0_tateZeroFromInvariants was FAIL before (seamcheck .lake/seams_tdzc3.json, `blockours: FAIL`, `ARG Eq.mpr … QuotientAddGroup.lift …`); re-measured by the gate run after the change (see task notes).",
+   "outcome": "seam removed: tateδ0_tateZeroFromInvariants was `blockours: FAIL` (uncaptured, .lake/seams_tdzc3.json); after the change it is captured with needs_ours [] (only Mathlib's `QuotientAddGroup.quotientKerEquivOfRightInverse`/`quotientKerEquivOfSurjective`), gate run .lake/port-seams.json.",
    "evidence": "seamcheck --hb-recheck-units 40000000 --uncaptured-ours-check-units 1000000 on CFT.ClassFormations.TateDeltaZeroConcrete before/after; `lake build CFT.ClassFormations.TateDeltaZeroConcrete` green."
   }
  ],

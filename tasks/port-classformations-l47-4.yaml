@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l47-4
 title: "Port 6 ClassFormations module(s), import level 47, slab 17: HomReductionIso, HomStationaryLeg, RelativeTNFgDualBase, TateDeltaZeroConcrete, TateLESExactA', TateLESExactAPos"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l01-2, port-classformations-l07-1, port-classformations-l13-2, port-classformations-l14-4, port-classformations-l33-2, port-classformations-l42-2, port-classformations-l46-3, port-profinitecohomology-l01-5, port-profinitecohomology-l04-1, port-profinitecohomology-l05-2, port-profinitecohomology-l07-2, port-profinitecohomology-l07-3, port-profinitecohomology-l24-1, port-profinitecohomology-l27-1, port-profinitecohomology-l30-1, port-profinitecohomology-l32-1]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
@@ -69,7 +69,11 @@ notes: |
     `HasFiniteBiproducts.of_hasFiniteProducts` -> named local instance; `attribute [local instance 100000] Rep.hV2` (3x) deleted (dead).
   - Tagged `@[implicit_reducible]` in TateDeltaZeroConcrete (verdict files under dashboard/definitions/): `layerInfl`,
     `seamCocycleFun`, `seamLayerCocycle`, `seamLayerClass`, `seamConnectingInvariant`, `layerInvariant`, `layerTateConnecting`:
-    hidden `ours` 12 -> 2 uncaptured heartbeat-timeout rows.
+    hidden `ours` 12 -> 2 uncaptured heartbeat-timeout rows; then `tateδ0_hom_apply` (rfl API lemma, verdict api-lemma) cleared
+    `tateδ0_tateZeroFromInvariants`. Gate: GATE PASS, hidden ours 0, declared ours 1 (`layerInfl_naturality`, needs
+    `tateProfinite`, existing verdict). `seamLayerClass_eq_layerTateConnecting` stays an undecided uncaptured row (ours-blocked
+    check out of its 1e6-unit budget; its recorded `ours` set is empty) — probe with `seam_blockours_probe.py` and larger
+    BLOCK_UNITS if a later finalize wants it decided.
   - HomStationaryLeg: `IsClassModule` seam removed via `isClassModule_iff` (existing api-lemma verdict); hand-built initial-object
     colimit cocone replaced by Mathlib's `isIso_ι_of_isInitial`; `finite_free_quotientToInvariants` extracted.
   - Flags: TateLESExactA' `.types false` and three TateDeltaZeroConcrete flags were dead (removed); four kept, annotated.

@@ -60,7 +60,8 @@ notes: |
   - `deltaThree_columnSum`: still uncaptured (`default-hb`): its `.default` replay needs ~970k heartbeats against
     seamcheck's 400k recording budget. Decided by the ours-blocked probe:
     `PROBE_TAG=v2 BLOCK_UNITS=4000000 python3 dashboard/tools/seam_blockours_probe.py CFT.FiniteReciprocity.Explicit
-    CFT.FiniteReciprocity.deltaThree_columnSum` → `OK` (840 s). So no `CFT.*` definition is load-bearing: the row is
+    CFT.FiniteReciprocity.deltaThree_columnSum` → `OK` (840 s); the gate's own 1M-unit ours-blocked check now
+    also returns OK (`uncaptured ours-blocked OK 1`, no HB-TIMEOUT row left). So no `CFT.*` definition is load-bearing: the row is
     upstream/convention (its `.implicit` failure is the Mathlib `x ∈ ρ.invariants` Subtype.mk carried by the
     statements of `deltaThreeTarget`/`tateNegSeamBottom_sTwo_apply`). The recorded prefix naming
     `negSeamPullbackH0`/`negSeamBottomMap` is replay noise, not a seam.

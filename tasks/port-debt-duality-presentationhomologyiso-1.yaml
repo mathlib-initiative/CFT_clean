@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-duality-presentationhomologyiso-1
 title: 'Debt reduction: CFT.Duality.PresentationHomologyIso — 5 set_option, 0 erw: API-lemma the tateCohomologyFunctor.obj↔tateComplex.homology
   seam'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/Duality/PresentationHomologyIso.lean carries 5 scoped core set_options — all `set_option backward.isDefEq.respectTransparency
@@ -84,3 +84,39 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 5, "erw": 0, "change": 0, "respectTransparency": 5, "heartbeats_or_recdepth": 0}.
+
+  Closed 2026-10-06 (worker session 1). Counts before -> after: set_option core 5 -> 0, erw 0 -> 0, change 0 -> 0
+  (no `show` added either). seamcheck: hidden ours 0 -> 0; declared 5 -> 0; the 5 formerly-flagged rows are now
+  hidden upstream-only (needs_ours = []) and are RELOCATED, not reduced: their annotations were re-keyed from
+  `::backward.isDefEq.respectTransparency=false::<decl>` to `CFT.Duality.PresentationHomologyIso::upstream::<decl>`
+  (same position in dashboard/annotations.json, `needs` refreshed from seamcheck, note says why).
+  Per-site outcome (port/cft line -> outcome, mechanism):
+  - 227 tateNegIsoHomology_eq_homologyIsoSc'_trans: flag removed (relocated). Proof is now the term
+    `Iso.ext (tateNegIsoHomology_hom_eq_homologyIsoSc'_comp' _ m)`; `simp only [Iso.trans_hom]` could not fire
+    because the `≪≫` middle objects (`tateComplex.sc'` vs `inhomogeneousChains.sc'` homology) differ at `.implicit`.
+  - 275 deflNegSc_homologyMap_eq: flag removed (relocated). After the two Iso-form rewrites and
+    `simp only [deflNegSc, ShortComplex.homologyMap_comp]`, closed by `symm; exact trans_symm_conj_eq …
+    (deflNegSc_middle_homMk_homologyMap_eq …)`, a new private lemma over an arbitrary category.
+  - 320 deflNegSc_homologyMap_groupHomology_eq: flag removed (relocated). Term
+    `(Iso.inv_comp_eq _).mpr ((Iso.eq_comp_inv _).mp ((deflNegSc_homologyMap_eq …).trans (Category.assoc …).symm))`.
+  - 381 / 449 deflNegSc_homologyMap_eq_deflationTateNeg(') : flags removed (relocated). The ill-typed `key`
+    restatement is gone; `exact conj_ladder_eq _ _ h1 h2 h4 (deflationTateNeg_eq _ _ _ _ _)` (h4' at 449), a second
+    private generic lemma. h1/h2/h4 and the degree proofs kept.
+  No junction lemma `(tateCohomologyFunctor i).obj M = (tateComplex M).homology i` was added: it cannot help, the
+  mismatch is in implicit object arguments of `≫`/`Eq` (the statements of 275/320/381/449 are themselves not
+  type-correct at `.implicit` — Lean says so before the first tactic), which no rewrite reaches. So no
+  dashboard/definitions verdict was written (no CFT definition is load-bearing; deflNegSc etc. already tagged).
+  Statements unchanged (sigdiff rule 5 OK); full build green; GATE PASS.
+
+  Lessons:
+  - Next time a flagged proof's goal is "not type-correct under the implicit transparency level" (two spellings of
+    one object in implicit args of `≫`), stop trying `simp`/`rw` and junction `rfl` lemmas: state the algebra once as
+    a private lemma over an arbitrary category (all objects variables) and `exact` it — its instantiation crosses
+    the junction by default-level unification and the flag drops (PresentationHomologyIso: 5 -> 0 in ~15 compiles).
+  - Watch for argument order with such generic lemmas: put the side whose isos are syntactically visible
+    (`(α ≪≫ β.symm).hom`) on the LHS and `symm` the goal first; `(lemma … h).symm` elaborates without the expected
+    type and leaves the `α`s unassigned.
+  - Term-mode iff steps (`(Iso.inv_comp_eq _).mpr ((Iso.eq_comp_inv _).mp …)`) cancel conjugating isos where
+    `simp only [Iso.inv_hom_id_assoc]` "makes no progress" on a mixed-spelling goal.
+  - Removing such a flag only relocates the seam (row stays FAIL, Mathlib-only): re-key the annotation to
+    `<Module>::upstream::<decl>` in place and refresh `needs` from `.lake/seams.json` (`fails[].needs`).

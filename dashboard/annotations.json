@@ -184,6 +184,19 @@
   ],
   "note": "Load-bearing set Mathlib-only (seamcheck, task port-duality-l22-1): the closing `simp only [Iso.trans_hom, Iso.symm_hom]` makes no progress without the flag: the `≪≫` composite crosses the `tateComplex.sc'` ↔ `inhomogeneousChains.sc'` object boundary, which is only definitional through Mathlib's `CochainComplex.ConnectData.cochainComplex`/`X`/`d` and `HomologicalComplex.shortComplexFunctor'`. Fix upstream: API lemmas identifying `(tateCohomologyFunctor n).obj M` with `(tateComplex M).homology n` at reducible transparency."
  },
+ "CFT.FiniteReciprocity.NakayamaMap::erw=::invTop_tateClass": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.Iso.toLinearEquiv",
+   "LinearEquiv.coe_toAddEquiv",
+   "AddEquiv.trans"
+  ],
+  "reason": "`rw [CFT.TateNakayama.inv_resTopIso_inv_tateClass C c hC hγ]` reports `Did not find an occurrence` (also after `simp only [Iso.toLinearEquiv_apply, Iso.symm_hom]`, which makes no progress): the goal carries `↑(tateCohomologyResTopIso C 2).symm.toLinearEquiv x`, which matches the lemma's `(tateCohomologyResTopIso C 2).inv.hom x` only after unfolding Mathlib's `Iso.toLinearEquiv` coercion (re-measured, task port-finitereciprocity-l46-1).",
+  "fix": "Upstream: an `Iso.toLinearEquiv_symm_apply`-style simp lemma for `ModuleCat` isos stated with the `AddEquiv` coercion, or restate `invTop` through `.inv.hom` instead of `.symm.toLinearEquiv.toAddEquiv`.",
+  "difficulty": "S",
+  "test_now": false,
+  "depends_on": []
+ },
  "CFT.Foundations.ChangeCompat::upstream::conj_res": {
   "cause": "upstream",
   "needs": [

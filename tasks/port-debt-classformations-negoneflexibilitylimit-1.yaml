@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-negoneflexibilitylimit-1
 title: 'Debt reduction: CFT/ClassFormations/NegOneFlexibilityLimit.lean — 4 set_option, 0 erw: pin LinearMap.proj φ to free
   the OrderDual family seam (mirror i=0)'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The module carries 4 scoped `set_option backward.isDefEq.respectTransparency.types false in` markers and 0 `erw`.
@@ -97,3 +97,18 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 4, "erw": 0, "change": 4, "respectTransparency": 4, "heartbeats_or_recdepth": 0}.
+
+  2026-10-06 (worker): done in one session.
+  Counts: set_option 4 -> 0; erw 0 -> 0; change 4 -> 4.
+  Per-site outcome:
+  - 228 flexTateNegOneLimitSubEval: removed — body pinned `LinearMap.proj (φ := fun U : (OpenNormalSubgroup G)ᵒᵈ => F.layerTateNegOneQuot (OrderDual.ofDual U)) U`; `@[implicit_reducible]` kept.
+  - 239 flexTateNegOneLimitSubEval_apply: removed — bare `rfl` holds after the pin (seamcheck OK).
+  - 246 negOneQuotLimitCone: removed — body unchanged.
+  - 270 negOneQuotLimitConeIsLimit: removed — `rw [mem_flexTateNegOneLimitSub]` -> `refine (mem_flexTateNegOneLimitSub _).mpr ?_`.
+  The four `-- OrderDual seam:` comment pairs deleted with their markers.
+  Seamcheck: 9 checked, 8 OK, 1 hidden upstream-only (flexibilityLimitNegOneIsoModel_inv_π, needs OrderDual.toDual/ofDual/Equiv.refl, Mathlib convention, theorem untouched and never flagged); hidden ours 0, declared ours 0.
+  Ledger: 4 `upstream` annotations `CFT.ClassFormations.NegOneFlexibilityLimit::backward.isDefEq.respectTransparency.types=false::*` deleted; a `tried` entry appended to dashboard/definitions/CFT.ClassFormations.FlexibleFamily.flexTateNegOneLimitSubEval.json (verdict stays `tagged`).
+  Dependents NegOneFlexibilityCompare, NegOneQuotFibreSystem, FlexibilityNegOneCompatSquare, TateLESQuotZeroLimitIso green; full build green; PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh -> GATE PASS.
+  Lessons:
+  - Next time, before trusting an inherited `upstream` annotation for an OrderDual `.types` marker that was judged by deleting the marker and rebuilding, try the TechDebt §8 `φ`-pin recipe on the root def. Here it freed all four markers with one edit to the def body plus one `rw` -> `refine (….mpr ?_)` swap.
+  - Next time, look for the root data definition first: markers on the downstream data/`rfl` declarations (the cone, the IsLimit, `_apply`) were only inherited from the bare `LinearMap.proj U`, and they went away once the root was pinned.

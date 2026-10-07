@@ -60,3 +60,37 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+  2026-10-06 (worker, worktree_000556): all six modules ported, green, warning-free.
+  - Retired names: `fixedRep` / `CFT.ProfiniteCohomology.fixedRep` -> `Rep.quotientToInvariants` (open lists dropped),
+    `(CFT.)Foundations.tateCohomology` -> Mathlib root, `open CFT.Foundations (tateCohomology tateCohomologyFunctor)` dropped,
+    `tateCohomologyFunctor (k := ℤ)` -> `(R := ℤ)`, `(CFT.)Foundations.infTransEquiv` ->
+    `QuotientGroup.quotientQuotientEquivQuotient`; `Foundations.tateCohomologyFunctor` removed from two `simp only` lists.
+    No map entries added. File-level `attribute [local instance] Fintype.ofFinite` -> named private local instances;
+    NegOneCrux's `attribute [local instance 100000] Rep.hV2 Submodule.module` -> a section-local `Submodule.module` instance.
+  - Tagged `@[implicit_reducible]` (transparent wrappers): cofinalResidualQuotientEquiv, cofinalResidualLayerCollapseIso,
+    trivialQuotInvLinearEquiv (CofinalLayerF2Collapse), residualCoeffReconIsoA (…ResidualNTRecon),
+    cofinalHomSidePosLayerASideEquiv (CofinalLayerHomTNPos), trivialFixedZrepIso (NonposDomain), residualASideQuotEquiv,
+    residualASideCollapseCoeffIso, residualASideLayerCompatIso (ASideMatch).
+  - API lemmas: pontryaginDualLayerCongr_apply/_symm_apply (RelativeTNFaithfulPontryagin; clears the 4 CodomainBridge seams),
+    trivialQuotInvIso_hom_hom_apply (F2Collapse). reverseCoeff: verdict difficult (see its file).
+  - Declared + annotated (verdicts cited): DeflationRange p0 / pairing bridge / two extracted cochain cruxes (Cup.pull,
+    resFixedTrivIso); ASideMatch tateCP_symm_hom_eq, PRE, ASideMatch (uncaptured); ResidualNTAside PontryaginEquiv
+    naturality; plus annotations for the five load-bearing port-source `respectTransparency.types` flags. One `.types`
+    flag (cofinalHomSidePosLayerResidualASideMatch) was dead and is replaced by the standard marker.
+  - Long proofs: extracted `deflCupGenuine'_negOne_cochain_eq` / `deflCupGenuine'_negSucc_cochain_eq` from the 174/186-line
+    port-source proofs; three-question comments on the rest; `cofinalDomainBridge_eq_domainEvalBridge` (161 incl. 40
+    comment lines) justified in writing.
+  - erw: 8 demoted by sweep_erw (dashboard/tools/sweep_erw.py, compile-verified); the 15 kept rewrites are the ones
+    the sweep proved `rw` cannot do: NonposDomain 3 (`ModuleCat.comp_apply`×2, `inv_hom_apply`), ASideMatch 4
+    (`reciprocityQuotientEquiv_mk`×2, `PontryaginDual.map_apply`/`layerHomToMulCont_apply`), DeflationRange 9
+    (three p0 cup/transport/inflation lemmas across the degree cast; `Rep.comp_apply`/`tensor_apply`×3 sites, the
+    `hV2` vs `toIntModule` carrier mismatch).
+  Lessons:
+  - Next time a seam names a definition whose rfl `_apply` lemma you add, watch for `simp only [foo_apply]`: simp uses rfl
+    lemmas as dsimp steps, so the proof term still unfolds `foo` and seamcheck still charges it; use `rw [foo_apply]`.
+  - Next time a `have hcochain_eq : … := by` block dominates a > 100-line port-source proof, extract it mechanically: the
+    statement lines dedent by 2, the body by 2, the binders are the `obtain`/`intro` locals it mentions (grep the block
+    for each local); two extractions took 4 builds total (`port-classformations-l61-1`).
+  - Watch for the omit-insertion script missing `@[simp] lemma` lines (regex anchored on `lemma`): the `omit` lands on the
+    next declaration and fails with "cannot omit referenced section variable".
+  - Next time the gate's seam stage times out at 600 s, run it with `nohup … &` and poll: 9 modules took ~30 min.

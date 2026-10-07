@@ -107,6 +107,11 @@ noncomputable def genuineDeflation (π : Γ' →* Γ) (hπ : Function.Surjective
   ProfiniteCohomology.deflation B π.ker p hp ≫
     (Foundations.tateCohomologyIsoOfCompatiblePair (kerQuotEquiv π hπ) χ p).inv
 
+-- Transparent wrapper (PORT_STANDARD rule 3): the composite of the honest Tate deflation with the
+-- inverse compatible-pair iso. Tagged so consumers see the composite at `.implicit`; see
+-- `dashboard/definitions/CFT.ClassFormations.genuineDeflation.json`.
+attribute [implicit_reducible] genuineDeflation
+
 omit [DecidableEq Γ'] [DecidableEq Γ] in
 /-- `finiteHeartHomDeflationGenuine` is the coupled `ihom`-instance of the generic
 `genuineDeflation` (with `B := ihom(res π A) D`, `Bbar := ihom A C`, `χ := φ`).

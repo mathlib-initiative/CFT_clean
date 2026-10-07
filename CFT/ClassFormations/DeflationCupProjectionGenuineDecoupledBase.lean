@@ -258,6 +258,9 @@ theorem deflGenuine_inner_factor {k : Type} [CommRing k]
 
 -- blueprint.tex eq:finrec-infl-cup — pointwise cochain identity of the `(0, 2)` base slot
 omit [Finite Γ'] [Finite Γ] [DecidableEq Γ'] [DecidableEq Γ] in
+-- Declared seam: needs `CFT.Cup.pull`, `resFixedTrivIso` (verdicts: api-lemma; see
+-- dashboard/annotations.json).
+set_option backward.isDefEq.respectTransparency false in
 /-- **Cochain core of the base slot `(0, 2)`.**  For the `χ`-matched invariant `xbar` of
 `x₀` (`hxbar_def`, the choice made by `exists_invariant_of_compatiblePair`) and any
 `2`-cochain `yc`, the inflation of the `chiD`-transported downstairs cup cochain
@@ -265,6 +268,13 @@ omit [Finite Γ'] [Finite Γ] [DecidableEq Γ'] [DecidableEq Γ] in
 `infCochain`/`pull` scaffolding and both degree-`(0, 2)` cups are collapsed
 (`pairing_cupCochain_zero`/`leftCupHom`), leaving the fixed-layer pairing identity `hcompat`.
 Extracted from `deflCupGenuine'_base` (long-proof rule). -/
+-- Long proof (≈60 lines incl. comments); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Mostly: one `funext`, the quotient relabel `hg`, two cup collapses,
+--   then the pairing reconciliation through `hcompat`; six of the lines are the `Module ℤ` pins
+--   (`hV2` vs `AddCommGroup.toIntModule`, BUMP.md §A.1), an rc3 Mathlib design point.
+-- * Extract / fix a construction?  This proof *is* the extraction from `deflCupGenuine'_base`
+--   (which was > 100 lines).  `hg` (`kerQuotEquiv π hπ ∘ mk' = π`) is four lines and local.
+-- * Suboptimal or circular?  No: a straight cochain-level computation.
 theorem deflCupGenuine'_base_cochain_eq (π : Γ' →* Γ) (hπ : Function.Surjective π)
     (B : Rep ℤ Γ') (Bbar : Rep ℤ Γ)
     (χ : Rep.res (kerQuotEquiv π hπ).toMonoidHom Bbar ≅ Rep.quotientToInvariants B π.ker)
@@ -293,7 +303,7 @@ theorem deflCupGenuine'_base_cochain_eq (π : Γ' →* Γ) (hπ : Function.Surje
   -- quotient labels `e [g i] = π (g i)` are relabelled, and BOTH degree-`(0,2)`
   -- cup cochains are collapsed through `pairing_cupCochain_zero`/`leftCupHom`.
   funext g
-  simp only [CFT.ProfiniteCup.infCochain, CFT.Cup.pull]
+  simp only [CFT.ProfiniteCup.infCochain, CFT.Cup.pull_apply]
   -- Relabel the quotient group elements `e [g i] = π (g i)`.
   have hg : (fun i => (kerQuotEquiv π hπ).toMonoidHom
         (QuotientGroup.mk' π.ker (g i))) = (fun i => π (g i)) := by
@@ -303,7 +313,7 @@ theorem deflCupGenuine'_base_cochain_eq (π : Γ' →* Γ) (hπ : Function.Surje
   rw [hg]
   -- Collapse the `p = 0` cups through the pairings on both sides.
   rw [CFT.Cup.pairing_cupCochain_zero, CFT.Cup.leftCupHom_hom_apply,
-    CFT.Cup.pairing_cupCochain_zero, CFT.Cup.leftCupHom_hom_apply, CFT.Cup.pull]
+    CFT.Cup.pairing_cupCochain_zero, CFT.Cup.leftCupHom_hom_apply, CFT.Cup.pull_apply]
   -- Remaining, strictly-smaller obligation (no cochains/cups left): the pointwise
   -- fixed-layer pairing reconciliation `quotientToInvariants_lift ∘ chiD ∘ phibar`
   -- on `xbar ⊗ w` equals `φ'` on `x₀ ⊗ w`, via `hcompat` + the χ-match
@@ -360,6 +370,13 @@ inflation `RelativeInflation.tateInflation π.ker D 2` with the core's `tateInf`
 bridge (`evalPairing_genuineFixed_bridge`, `hcompat`).
 
 The pointwise cochain core is `deflCupGenuine'_base_cochain_eq`. -/
+-- Long proof (≈45 lines, half comments); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  It is a linear chain of API rewrites (representatives, deflation
+--   of an `H⁰` class, explicit `(0, 2)` cups on both sides, compatible-pair transport, output
+--   inflation), each one line plus its comment.
+-- * Extract / fix a construction?  Done: the cochain core is `deflCupGenuine'_base_cochain_eq`,
+--   and `genuineDeflation` is tagged `@[implicit_reducible]` (transparent composite).
+-- * Suboptimal or circular?  No.
 theorem deflCupGenuine'_base (π : Γ' →* Γ) (hπ : Function.Surjective π)
     [Finite (Γ' ⧸ π.ker)] :
     DeflCupGenuineAt' π hπ 0 2 (le_refl 0) (le_refl 2) (by norm_num) := by

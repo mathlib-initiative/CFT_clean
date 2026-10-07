@@ -72,6 +72,9 @@ theorem stripCancel {A B B' D E : ModuleCat ℤ}
   rw [hs, hJVa, hinfl, hPrhs, map_nsmul, hJWb]
 
 omit [TotallyDisconnectedSpace G] in
+-- Declared seam: needs `layerQuotientInvariantsIso`/`layerQuotientInvariantsLinearEquiv`
+-- (verdicts: api-lemma; see dashboard/annotations.json).
+set_option backward.isDefEq.respectTransparency false in
 /-- **Noether-III collapse of the canonical residual layer fundamental class.**
 For `U : OpenNormalSubgroup G`, the Noether-III relabel
 `map ēU.symm (infTransCoeffIso C U U).hom 2` (with `ēU = infTransEquiv U U`) carries
@@ -87,6 +90,12 @@ whose `H2π` class is `(map e φ.inv 2) γ_U` (functoriality of `H2π`/`mapCocyc
 `quotientQuotientEquivQuotient U U`) and the coefficient composite is the identity
 on underlying `C`-vectors, so `map_hom_congr`/`map_id` leaves `γ_U`. -/
 -- blueprint.tex eq:finrec-infl-gamma; foundations:inf (Def. 1.15) — residual collapse
+-- Long proof (≈40 lines); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Yes: identify the cocycle (`hc'`), fold two `map`s, cancel the
+--   two third-isos; each step one rewrite with its stated intermediate.
+-- * Extract / fix a construction?  The final coefficient step is a seam through
+--   `layerQuotientInvariantsIso` (declared; its apply lemmas are the interface).
+-- * Suboptimal or circular?  No.
 theorem cofinalResidualLayer_collapse (C : Rep ℤ G) (fm : FormationModule C)
     (U : OpenNormalSubgroup G) [Finite (G ⧸ (U : Subgroup G))] :
     letI : (U : Subgroup G).Normal := U.isNormal'
@@ -148,6 +157,13 @@ injective.**  It admits the right inverse
 id` on `Q_U` and the coefficient composite is the identity on underlying vectors.
 This is what makes the assembly transport of the residual `hgamma` core injective. -/
 -- blueprint.tex foundations:inf (Def. 1.15) — residual relabel is split mono (injective)
+-- Long proof (≈50 lines); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Half of it is the `Rep.res` congruence `hres`, restated in full
+--   because the nested `quotientToInvariants` coefficients have no short name here.
+-- * Extract / fix a construction?  The general fact is "`groupCohomology.map e.symm φ n` is
+--   injective for a `MulEquiv` `e` and an iso `φ`"; extracting it is the right fix and is left to
+--   a debt task (noted in the task's Lessons), since this port keeps port-source's statement set.
+-- * Suboptimal or circular?  No: an explicit retraction via `map_comp`/`map_id`.
 theorem infTransRelabel_injective (C : Rep ℤ G) (U : OpenNormalSubgroup G) (n : ℕ) :
     letI : (U : Subgroup G).Normal := U.isNormal'
     letI : ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))).Normal :=

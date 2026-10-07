@@ -12034,6 +12034,14 @@
   "task": "port-debt-foundations-shapirogluehomology-1",
   "date": "2026-10-03"
  },
+ "CFT.ClassFormations.NakayamaTateNonposResidualCollapse::backward.isDefEq.respectTransparency=false::cofinalResidualLayer_collapse": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.layerQuotientInvariantsIso",
+   "CFT.ClassFormations.layerQuotientInvariantsLinearEquiv"
+  ],
+  "note": "The final step (the coefficient composite `(resFunctor ēU.symm).map φ.inv ≫ infTransCoeffIso.hom` is `𝟙` on underlying vectors) is closed by `rfl` through `layerQuotientInvariantsIso`; both definitions already carry `api-lemma` verdicts (dashboard/definitions/CFT.ClassFormations.layerQuotientInvariantsIso.json, ...LinearEquiv.json) — cited, budget not re-spent (task port-classformations-l60-1)."
+ },
  "CFT.ClassFormations.NakayamaTateNonposResidualNTRecon::backward.isDefEq.respectTransparency.types=false::nakayamaPairing_moduleIso_eq": {
   "cause": "construction",
   "needs": [
@@ -12203,6 +12211,14 @@
    "FiniteGrp.of"
   ],
   "note": "Hidden seam with no `CFT` constant in the load-bearing set: the argument `χ` is typed against the `tateCohomologyFunctor` layer while `aSidePosLayerDualFunctor` expects the `FiniteGrp.of`-wrapped `(tateProfiniteDiagram A (2 - i) _).obj U.unop`; `FiniteGrp.of` is a Mathlib structure constructor (convention set). Mathlib-convention, nothing to fix here (task port-classformations-l58-1)."
+ },
+ "CFT.ClassFormations.DeflationCupProjectionGenuineDecoupledBase::backward.isDefEq.respectTransparency=false::deflCupGenuine'_base_cochain_eq": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.pull",
+   "CFT.ClassFormations.resFixedTrivIso"
+  ],
+  "note": "Extracted (long-proof rule) from port-source's `deflCupGenuine'_base`. The pointwise reconciliation closes `hres`/`hqf`/the final step by `rfl` through the vector action of `resFixedTrivIso` and `pull`; both definitions already carry `api-lemma` verdicts (dashboard/definitions/CFT.ClassFormations.resFixedTrivIso.json, CFT.Cup.pull.json) — cited, budget not re-spent; the repoint onto their apply lemmas (`resFixedTrivIso_hom_hom_apply`, `pull_apply`) is the open follow-up those verdicts name (task port-classformations-l60-1)."
  },
  "CFT.ClassFormations.DeflationCupProjectionGenuine::upstream::tateInflation_hom_eq_tateInf_hom": {
   "cause": "upstream",

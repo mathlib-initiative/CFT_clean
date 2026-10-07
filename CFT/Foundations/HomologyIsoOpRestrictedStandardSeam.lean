@@ -74,6 +74,17 @@ universe u
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
     (A : Rep.{u} k G) (K : Subgroup G) [Finite ↥K] [DecidableEq ↥K]
 
+/-- Restatement of the `hom` component of the transparent iso composite
+`completeStandardHomComplexIsoGroupHomology`: the transported inverse of
+`tateComplexStandardHomIso` on degree-`-2` homology, followed by Mathlib's Tate/group-homology
+comparison.  Proved by `rfl`: the definition is an `@[implicit_reducible]` iso composite. -/
+private theorem completeStandardHomComplexIsoGroupHomology_hom_eq
+    {k Γ : Type u} [CommRing k] [Group Γ] [Finite Γ] [DecidableEq Γ] (M : Rep.{u} k Γ) :
+    (completeStandardHomComplexIsoGroupHomology M).hom
+      = HomologicalComplex.homologyMap (tateComplexStandardHomIso M).inv (-2 : ℤ)
+          ≫ (tateCohomologyIsoGroupHomology M (-2) 1 (by norm_num)).hom := by
+  rfl
+
 /-- **The Tate-bridge peel for the homology `(-2) ↔ (+1)` seam (std/complete leg).**
 
 The two middle factors of `tateCohomologyCoindIso_hom_factors` on the standard leg,
@@ -106,21 +117,11 @@ theorem homologyIsoOp_restricted_std_hom_seam_peel :
             (completeStandardResolutionRestricted (k := k) K)
             (completeStandardResolution k ↥K) (-2)).hom
           ≫ (completeStandardHomComplexIsoGroupHomology (Rep.res K.subtype A)).hom := by
-  have key : (tateCohomologyIsoGroupHomology (Rep.res K.subtype A) (-2) 1 (by norm_num)).hom
-      = HomologicalComplex.homologyMap
-            (tateComplexStandardHomIso (Rep.res K.subtype A)).hom (-2)
-          ≫ (completeStandardHomComplexIsoGroupHomology (Rep.res K.subtype A)).hom := by
-    rw [tateCohomologyIsoGroupHomology_eq]
-    exact tateComplexStandardHomIso_homologyMap_eq_homologyIsoNeg (Rep.res K.subtype A)
-  -- Cancel only the `tateComplexStandardHomIso` pair, leaving the abstract
-  -- `homologyIsoOp` factor untouched (rewriting it would open the folded-`up ℤ` seam).
-  -- `key` rewrites the rightmost factor (cleanly typed at the `tateComplex` end); then
-  -- the `inv ≫ hom = id` cancellation acts on the `completeStandardHomComplex`-typed
-  -- inner pair, targeted by fixing the leading factor of `Category.assoc`.
-  erw [key,
-    ← Category.assoc
-      (HomologicalComplex.homologyMap (tateComplexStandardHomIso (Rep.res K.subtype A)).inv (-2)),
-    ← HomologicalComplex.homologyMap_comp, Iso.inv_hom_id,
-    HomologicalComplex.homologyMap_id, Category.id_comp]
+  -- After the rewrite both sides agree up to instance paths (`Rep k ↥K` via
+  -- `SubmonoidClass.toMonoid` vs `Subgroup.toGroup`) and the `@[implicit_reducible]` wrapper
+  -- `completeStandardHomComplex` naming the middle object of `≫`; `rfl` closes it at
+  -- instance transparency (`rw`'s own closing `rfl` is reducible-only).
+  rw [completeStandardHomComplexIsoGroupHomology_hom_eq]
+  rfl
 
 end CFT.ProfiniteCohomology

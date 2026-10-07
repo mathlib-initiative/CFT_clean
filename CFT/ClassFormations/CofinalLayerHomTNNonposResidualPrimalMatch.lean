@@ -130,6 +130,10 @@ along `e` using `q̄.ker.map e = S` (from `residualNonposHomKer_eq_comap` and
 `map_comap_eq_self_of_surjective`).  Nonpos Hom analogue of the pos A-side
 `residualASideQuotEquiv`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — nonpos residual layer quotient relabel
+-- `@[implicit_reducible]`: a transparent wrapper (a `QuotientGroup.congr` relabel along
+-- `cofinalResidualQuotientEquiv W`), so consumers see through it at `.implicit`
+-- (PORT_STANDARD rule 3).
+@[implicit_reducible]
 noncomputable def residualNonposHomQuotEquiv (V W : OpenNormalSubgroup G)
     (hVW : (W : Subgroup G) ≤ (V : Subgroup G)) :
     letI : (V : Subgroup G).Normal := V.isNormal'
@@ -152,6 +156,42 @@ noncomputable def residualNonposHomQuotEquiv (V W : OpenNormalSubgroup G)
       exact Subgroup.map_comap_eq_self_of_surjective
         (cofinalResidualQuotientEquiv W).surjective _)
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+/-- `residualNonposHomQuotEquiv` on a triple coset: `⟦⟦⟦g⟧⟧⟧ ↦ ⟦⟦g⟧⟧`.  The API consumers use
+instead of unfolding the `QuotientGroup.congr` relabel. -/
+lemma residualNonposHomQuotEquiv_mk (V W : OpenNormalSubgroup G)
+    (hVW : (W : Subgroup G) ≤ (V : Subgroup G)) (g : G) :
+    letI : (V : Subgroup G).Normal := V.isNormal'
+    letI : (W : Subgroup G).Normal := W.isNormal'
+    letI : ((W : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G))).Normal :=
+      Subgroup.Normal.map W.isNormal' _ (QuotientGroup.mk'_surjective _)
+    residualNonposHomQuotEquiv V W hVW
+        (QuotientGroup.mk (QuotientGroup.mk (QuotientGroup.mk g)))
+      = QuotientGroup.mk (QuotientGroup.mk g) := by
+  let : (V : Subgroup G).Normal := V.isNormal'
+  let : (W : Subgroup G).Normal := W.isNormal'
+  rw [residualNonposHomQuotEquiv, QuotientGroup.congr_mk]
+  exact congrArg QuotientGroup.mk (QuotientGroup.quotientQuotientEquivQuotient_apply_mk _ _ _ g)
+
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+/-- The inverse of `kerQuotEquiv q̄` (`q̄ = cofinalNonposReducedQuot V W hVW`) on a double coset:
+`⟦⟦g⟧⟧ ↦ ⟦⟦⟦g⟧⟧⟧`. -/
+lemma kerQuotEquiv_cofinalNonposReducedQuot_symm_mk (V W : OpenNormalSubgroup G)
+    (hVW : (W : Subgroup G) ≤ (V : Subgroup G)) (g : G) :
+    letI : (V : Subgroup G).Normal := V.isNormal'
+    letI : (W : Subgroup G).Normal := W.isNormal'
+    (kerQuotEquiv (cofinalNonposReducedQuot V W hVW)
+        (cofinalNonposReducedQuot_surjective V W hVW)).symm
+        (QuotientGroup.mk (QuotientGroup.mk g))
+      = QuotientGroup.mk (QuotientGroup.mk (QuotientGroup.mk g)) := by
+  let : (V : Subgroup G).Normal := V.isNormal'
+  let : (W : Subgroup G).Normal := W.isNormal'
+  rw [MulEquiv.symm_apply_eq, kerQuotEquiv_mk, cofinalNonposReducedQuot]
+  change QuotientGroup.map _ _ (homReducedBase V W hVW)
+      (homReduced_N_le V W V W hVW hVW)
+      (QuotientGroup.mk (QuotientGroup.mk g)) = _
+  rw [QuotientGroup.map_mk, homReducedBase_mk]
+
 /-- **Nonpos Hom-side residual collapse coefficient iso** (`φ` input to the general
 deflation transport lemma).  Under the `N_W = N_V = ⊥` cofinal collapse the domain
 internal-hom coefficient `ihom (A^W) (C^W)` on `G/W`, pulled back along the residual
@@ -171,6 +211,9 @@ argument for `deflation_compatiblePair_naturality_general` at `(Γ, Γ') = (G/W,
 `A = ihom (A^W)(C^W)`, `B = Rep.res q̄ (ihom (A^V-par)(C^V-par))`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29); tn:nakayama-tate (dual form)
 -- nonpos Hom-side residual collapse coeff iso
+-- `@[implicit_reducible]`: a transparent wrapper (a `≪≫` composite of five coefficient isos), so
+-- consumers see through it at `.implicit` (PORT_STANDARD rule 3).
+@[implicit_reducible]
 noncomputable def residualNonposHomCollapseCoeffIso (V W : OpenNormalSubgroup G)
     (hVW : (W : Subgroup G) ≤ (V : Subgroup G))
     (hfixA : IsFixedBy A (V : Subgroup G)) (hfixC : IsFixedBy C (V : Subgroup G)) :
@@ -366,6 +409,9 @@ deflation transport lemma): the `k = ℤ` instantiation of the generic
 `ihom (A^W)(C^W)` since `A`, `C` are fixed by `V ⊇ W`), `S₁ = q̄.ker` (trivial on
 `res q̄ (ihom A^V-par C^V-par)` since it is a kernel), `eQ = residualNonposHomQuotEquiv`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — nonpos Hom-side residual layer coeff iso
+-- `@[implicit_reducible]`: a transparent wrapper (one application of `layerCompatIsoOfTrivial`), so
+-- consumers see through it at `.implicit` (PORT_STANDARD rule 3).
+@[implicit_reducible]
 noncomputable def residualNonposHomLayerCompatIso (V W : OpenNormalSubgroup G)
     (hVW : (W : Subgroup G) ≤ (V : Subgroup G))
     (hfixA : IsFixedBy A (V : Subgroup G)) (hfixC : IsFixedBy C (V : Subgroup G)) :
@@ -426,6 +472,9 @@ primal-match RHS is `((tateCohomologyFunctor i).mapIso HCR).hom ≫ finiteHeartH
 (cf. D3's RHS `(tateCohomologyFunctor i).map (resIhomIso q̄ …).inv ≫ …` composed
 with `T_V`). -/
 -- blueprint.tex tn:nakayama-tate (dual form) — nonpos Hom-side RHS coefficient recon
+-- `@[implicit_reducible]`: a transparent wrapper (a `≪≫` composite of `cofinalNonposCoeffTransport`
+-- and `resIhomIso`), so consumers see through it at `.implicit` (PORT_STANDARD rule 3).
+@[implicit_reducible]
 noncomputable def residualNonposHomCoeffRecon (V W : OpenNormalSubgroup G)
     (hVW : (W : Subgroup G) ≤ (V : Subgroup G))
     (hfixA : IsFixedBy A (V : Subgroup G)) (hfixC : IsFixedBy C (V : Subgroup G)) :
@@ -474,6 +523,9 @@ It is the underlying iso of `cofinalLayerCoeffEquiv` (see
 morphism-level `≅`, which the `MulEquiv` packaging hides.  Body is identical to
 `cofinalLayerCoeffEquiv`'s modulo the `AddEquiv.toMultiplicative` wrapper. -/
 -- blueprint.tex cf:nakayama-tate-profinite (cofinal trivial-action coefficient iso `eL`, ≅ form)
+-- `@[implicit_reducible]`: a transparent wrapper (`(tateCohomologyFunctor i).mapIso` of
+-- `homFixedRepIso`), so consumers see through it at `.implicit` (PORT_STANDARD rule 3).
+@[implicit_reducible]
 noncomputable def cofinalLayerCoeffRepIso
     (N : Subgroup Γ) [N.Normal]
     [Finite (Γ ⧸ N)] [DecidableEq (Γ ⧸ N)]
@@ -855,29 +907,9 @@ theorem cofinalNonposHomSideLayerResidualPrimalMatchPOST (i : ℤ) (hi : i ≤ 0
     have hInf : (QuotientGroup.quotientQuotientEquivQuotient (W : Subgroup G) (V : Subgroup G)
           hVW).symm (QuotientGroup.mk g) = QuotientGroup.mk (QuotientGroup.mk g) :=
       QuotientGroup.quotientQuotientEquivQuotient_symm_mk _ _ hVW g
-    have hKer : (kerQuotEquiv qbar hqs).symm
-          (QuotientGroup.mk (QuotientGroup.mk g))
-        = QuotientGroup.mk (QuotientGroup.mk (QuotientGroup.mk g)) := by
-      rw [MulEquiv.symm_apply_eq, kerQuotEquiv_mk]
-      change qbar (QuotientGroup.mk (QuotientGroup.mk g)) = QuotientGroup.mk (QuotientGroup.mk g)
-      rw [hqbar]
-      change QuotientGroup.map _ _ (homReducedBase V W hVW)
-          (homReduced_N_le V W V W hVW hVW)
-          (QuotientGroup.mk (QuotientGroup.mk g)) = _
-      rw [QuotientGroup.map_mk, homReducedBase_mk]
-    have hRes : (residualNonposHomQuotEquiv V W hVW)
-          (QuotientGroup.mk (QuotientGroup.mk (QuotientGroup.mk g)))
-        = QuotientGroup.mk (QuotientGroup.mk g) := by
-      change (QuotientGroup.congr _ _ (cofinalResidualQuotientEquiv W) _)
-          (QuotientGroup.mk (QuotientGroup.mk (QuotientGroup.mk g)))
-        = QuotientGroup.mk (QuotientGroup.mk g)
-      rw [QuotientGroup.congr_mk]
-      have he : cofinalResidualQuotientEquiv W
-          (QuotientGroup.mk (QuotientGroup.mk g)) = QuotientGroup.mk g :=
-        QuotientGroup.quotientQuotientEquivQuotient_apply_mk _ _ _ g
-      rw [he]
     simp only [MulEquiv.trans_apply, MulEquiv.symm_symm, MulEquiv.refl_apply]
-    rw [hQQ, hInf, hMid, hKer, hRes]
+    rw [hQQ, hInf, hMid, kerQuotEquiv_cofinalNonposReducedQuot_symm_mk,
+      residualNonposHomQuotEquiv_mk]
   · -- Coefficient linear-map equality: every coefficient iso is identity on vectors.
     -- Coefficient underlying-linear-map equality of the two folded compatible pairs.
     -- Every component coefficient iso (`φEL = homFixedRepIso`, `reverseCoeff` of

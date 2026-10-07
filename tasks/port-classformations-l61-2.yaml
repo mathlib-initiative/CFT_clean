@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l61-2
 title: "Port 1 ClassFormations module(s), import level 61, slab 19: ResidualReciprocityBridge"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l23-1, port-classformations-l60-1, port-finitereciprocity-l53-1]
 summary: "Port 1 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,17 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10-06 (worker, worktree_000557): ported `CFT/ClassFormations/ResidualReciprocityBridge.lean`. Gate PASS.
+  - Retired names: `fixedRep` → `Rep.quotientToInvariants` (map row; the `open CFT.ProfiniteCohomology (fixedRep)` line dropped).
+  - `omit [TotallyDisconnectedSpace G] in` on `cofinalResidualReciprocityBridge` (unused-section-variable linter; sigdiff accepts it,
+    same as the neighbouring `cofinalResidualCocycleLayer_isFundamental`).
+  - Seam removed, none declared: port-source passed `cofinalResidualCocycleLayer_isFundamental fm U` where the transported cocycle
+    `mapCocycles₂ e_N φ.inv (fundamentalCocycleLayer …)` was expected (needs: cofinalResidualCocycleLayer, reciprocityCocycleLayer,
+    cofinalResidualLayerCollapseIso, cofinalResidualQuotientEquiv). Now rewritten through the existing API lemma
+    `cofinalResidualCocycleLayer_eq_transport`; verdict `dashboard/definitions/CFT.ClassFormations.cofinalResidualCocycleLayer.json` (api-lemma).
+  Lessons:
+  - Next time a proof argument's type mentions a definition that a rfl-lemma rewrites, and other arguments depend on it
+    (cocycle + fundamentality proof), use `generalize <proof> = hγ; generalize hc : <def-term> = c at hγ ⊢; rw [<eq-lemma>] at hc; subst hc`
+    — not `simp only [<eq-lemma>]`: simp applies a `rfl`-proved lemma as a dsimp step, so the term still holds an `Eq.refl` cast and
+    seamcheck still reports the seam (measured: seamcheck on CFT.ClassFormations.ResidualReciprocityBridge, 1 FAIL with simp, 0 with subst).

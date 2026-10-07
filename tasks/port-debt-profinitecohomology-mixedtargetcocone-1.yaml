@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-mixedtargetcocone-1
 title: 'Debt reduction: CFT/ProfiniteCohomology/MixedTargetCocone.lean — 3 set_option, 0 erw: retire glue flag (720), keep
   2 annotated seams'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Small landed module (958 lines): 3 scoped `backward.isDefEq.respectTransparency=false` flags, 0 erw, 3 change. Two
@@ -90,3 +90,30 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 3, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-07 (worker, worktree_000606):
+  Counts: set_option (core, respectTransparency) 3 -> 2; erw 0 -> 0; change 3 -> 3. sigdiff vs port/cft: rule 5 OK.
+  Per-site outcome:
+    - 616 `mixedLayerInflationMap_comp_mixedTargetGroupTransport` (Sq1): KEEP, declared construction seam, annotation
+      unchanged (needs layerGroupEquiv, quotientProj; both verdict files present, cited not re-spent).
+    - 720 body of `mixedLayerInflationMap_comp_mixedTargetFront`: REMOVED (G1 step 1). The tactic-scoped flag was moot
+      after l11-2's `@[implicit_reducible]` tags; the same `rw [← Category.assoc, Sq1, Category.assoc, Sq2,
+      Category.assoc]` chain builds unchanged. No new change/show, no annotation, no verdict file.
+    - 903 `mixedLayerRes_comp_mixedTargetLeg`: KEEP, declared construction seam, annotation unchanged (needs
+      relInvariants, layerGroupEquiv; verdict files present).
+  Seamcheck (worker settings, --jobs 4, default 1500 s timeout) was partial: the module timed out in minimisation
+  (min_ms_max 862 s); hidden needs_ours 0 on what completed; `mixedLayerInflationMap_comp_mixedTargetFront` and its
+  `_assoc` are hb-timeout rows at the 400k strict budget (~19 s each) -- the gate re-checks them at 40M.
+  Gate (bash scripts/port-gate.sh, full): GATE PASS -- 19 theorems, hidden ours 0, declared ours 2 (616, 903);
+  hb-recheck at 40M: mixedLayerInflationMap_comp_mixedTargetFront{,_assoc} OK (~87 s each), and
+  mixedTargetLeg_eq_comparison_comp_hSideLeg FAIL with a superset `needs` naming mixedTargetLeg /
+  continuousCohomologyCochainsTransport / relInvariants, cleared by the gate's min re-measure (pre-existing, untouched).
+  Undecided (pre-existing, untouched): Sq2 mixedLayerInflationMapQ_comp_mixedTargetCoeffCohMap is an uncaptured row whose
+  ours-blocked check ran out of its 1M budget (586 s) -- a future debt task may probe it with
+  dashboard/tools/seam_blockours_probe.py and a larger BLOCK_UNITS.
+  Lessons:
+    - Next time, before restructuring a tactic-scoped `set_option backward.isDefEq.respectTransparency false in rw`,
+      just delete it and rebuild the module: once the wrappers it was papering over are `@[implicit_reducible]`, the
+      `rw` keyed match sees through them and the flag is dead (here: 13 s build, first try).
+    - Watch for: worker-side `seamcheck.py` on this module exceeds the 600 s bash cap and its own 1500 s module timeout
+      (minimisation dominates, one row 862 s); run it under nohup and let `port-gate.sh` (3600 s timeout) be the verdict.

@@ -61,8 +61,9 @@ theorem pontryaginDualLayerCongr_trans {X Y Z : ModuleCat ℤ}
   refine MulEquiv.ext (fun χ => PontryaginDual.ext (fun p => ?_))
   -- Both sides evaluate `χ` at a `layerHomToMulCont`-image of `p`; the images agree
   -- because `(e ≪≫ f).hom = e.hom ≫ f.hom` and `layerHomToMulCont` is functorial.
-  simp only [pontryaginDualLayerCongr, MulEquiv.coe_mk, Equiv.coe_fn_mk,
-    MulEquiv.trans_apply, PontryaginDual.map_apply, layerHomToMulCont_apply,
+  rw [MulEquiv.trans_apply, pontryaginDualLayerCongr_apply, pontryaginDualLayerCongr_apply,
+    pontryaginDualLayerCongr_apply]
+  simp only [PontryaginDual.map_apply, layerHomToMulCont_apply,
     Iso.trans_hom, ModuleCat.hom_comp, LinearMap.comp_apply, toAdd_ofAdd]
 
 /-- `pontryaginDualLayerCongr` respects identities: dualising `Iso.refl X` is the
@@ -72,8 +73,8 @@ theorem pontryaginDualLayerCongr_refl {X : ModuleCat ℤ}
     [TopologicalSpace (Multiplicative ↥X)] [DiscreteTopology (Multiplicative ↥X)] :
     pontryaginDualLayerCongr (Iso.refl X) = MulEquiv.refl (PontryaginDual (Multiplicative ↥X)) := by
   refine MulEquiv.ext (fun χ => PontryaginDual.ext (fun p => ?_))
-  simp only [pontryaginDualLayerCongr, MulEquiv.coe_mk, Equiv.coe_fn_mk,
-    PontryaginDual.map_apply, layerHomToMulCont_apply, Iso.refl_hom,
+  rw [pontryaginDualLayerCongr_apply]
+  simp only [PontryaginDual.map_apply, layerHomToMulCont_apply, Iso.refl_hom,
     ModuleCat.hom_id, LinearMap.id_apply, ofAdd_toAdd, MulEquiv.refl_apply]
 
 /-- `pontryaginDualLayerCongr` respects inverses: dualising `e.symm` equals the
@@ -122,9 +123,8 @@ theorem pontryaginDualLayerCongr_symm_trans_tail {L R T : ModuleCat ℤ} {W : Ty
     (pontryaginDualLayerCongr e3).trans ((pontryaginDualLayerCongr eCoh).symm.trans C)
       = (pontryaginDualLayerCongr (eCoh.symm ≪≫ e3)).trans C := by
   refine MulEquiv.ext (fun χ => ?_)
-  simp only [MulEquiv.trans_apply, pontryaginDualLayerCongr_symm]
-  rw [pontryaginDualLayerCongr_trans]
-  rfl
+  rw [pontryaginDualLayerCongr_trans, MulEquiv.trans_apply, MulEquiv.trans_apply,
+    MulEquiv.trans_apply, MulEquiv.trans_apply, pontryaginDualLayerCongr_symm]
 
 /-- **The two dualisers agree.**  For a `ModuleCat ℤ` iso `e : X ≅ Y` of finite
 discrete layers, the topological Pontryagin-dual congruence `pontryaginDualLayerCongr e`
@@ -158,7 +158,7 @@ theorem pontryaginDualLayerCongr_eq_charDual_congr {X Y : ModuleCat ℤ}
     Multiplicative.toAdd
       ((CFT.ProfiniteCohomology.characterModulePontryaginDualEquiv ↥Y).symm χ) with hcc
   -- `dual e.hom.hom cc = cc.comp (e.hom.hom).toAddMonoidHom`.
-  rw [CharacterModule.dual_apply]
+  rw [CharacterModule.dual_apply, pontryaginDualLayerCongr_apply]
   -- Hom-level naturality of the reconciliation equiv at `g = e.hom.hom.toAddMonoidHom`.
   rw [CFT.ProfiniteCohomology.characterModulePontryaginDualEquiv_naturality
         (e.hom.hom).toAddMonoidHom cc]

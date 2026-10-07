@@ -260,6 +260,7 @@ full range: one fixed first-slot degree stratum).  The full-range dispatch
 `deflCupGenuine'_at` is a machine-checked case split that consumes them. -/
 
 omit [DecidableEq Γ'] [DecidableEq Γ] in
+set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex eq:finrec-infl-cup — decoupled genuine deflation–cup, first slot `p = 0`
 /-- **First-slot stratum `p = 0`** of the decoupled genuine deflation–cup identity,
 for every second-slot degree `q ≥ 2`.  Generalizes the `(0, 2)` corner
@@ -524,6 +525,7 @@ private noncomputable local instance (priority := 100000) instSubmoduleModuleDCP
   Submodule.module p
 
 omit [Finite Γ'] [Finite Γ] [DecidableEq Γ'] [DecidableEq Γ] in
+set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex eq:finrec-infl-cup — pointwise fixed-layer pairing bridge
 /-- **Pointwise fixed-layer pairing bridge.**  On underlying vectors `vB : Bbar`,
 `vA : A`, the downstairs transported inflated pairing `qtiLift_D ∘ chiD ∘ phibar`
@@ -572,6 +574,7 @@ theorem genuineFixedPairing_bridge (π : Γ' →* Γ) (hπ : Function.Surjective
   rfl
 
 omit [DecidableEq Γ'] [DecidableEq Γ] in
+set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex eq:finrec-infl-cup — decoupled genuine deflation–cup, first slot `p = -1`
 /-- **First-slot stratum `p = -1`** of the decoupled genuine deflation–cup
 identity, for every second-slot degree `q ≥ 3` (so `p + q ≥ 2`).  The genuine
@@ -762,6 +765,7 @@ theorem deflCupGenuine'_at_negOne (π : Γ' →* Γ) (hπ : Function.Surjective 
 end NegOneCrux
 
 omit [DecidableEq Γ'] [DecidableEq Γ] in
+set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex eq:finrec-infl-cup — decoupled genuine deflation–cup, first slot `p ≤ -2`
 /-- **First-slot stratum `p ≤ -2`** of the decoupled genuine deflation–cup
 identity, written `p = Int.negSucc m` with `m ≥ 1` and `q ≥ m + 3` (so

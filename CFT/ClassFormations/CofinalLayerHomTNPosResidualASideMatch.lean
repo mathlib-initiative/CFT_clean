@@ -140,6 +140,7 @@ omit [Finite H₁] [Finite H₂] in
     (φ : Rep.res e.toMonoidHom B ≅ A) (a : A.V) :
     (reverseCoeff e φ).hom.hom a = φ.inv.hom a := rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Symm identity for the compatible-pair Tate iso.**  The forward map of the
 reversed compatible pair `(e.symm, reverseCoeff e φ)` is the inverse of the
 compatible-pair Tate iso `(e, φ)`.  Proven by folding
@@ -196,6 +197,7 @@ This is the `φ : Rep.res e A ≅ B` argument for
 `deflation_compatiblePair_naturality_general` at
 `(Γ, Γ') = (G/K, Q_K)`, `A = A^K`, `B = Rep.res q̄ ((A^U)^{N_U})`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — residual A-side collapse coeff iso
+@[implicit_reducible]
 noncomputable def residualASideCollapseCoeffIso
     {U K : (OpenNormalSubgroup G)ᵒᵖ} (f : U ⟶ K)
     (hAU : IsFixedBy A (U.unop : Subgroup G)) :
@@ -277,6 +279,7 @@ transport lemma).  The descent of the residual collapse
 `QuotientGroup.congr` along `e` using `q̄.ker.map e = S`
 (from `residualASideKer_eq_comap` and `map_comap_eq_self_of_surjective`). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — residual layer quotient relabel
+@[implicit_reducible]
 noncomputable def residualASideQuotEquiv
     {U K : (OpenNormalSubgroup G)ᵒᵖ} (f : U ⟶ K) :
     letI : (U.unop : Subgroup G).Normal := (U.unop).isNormal'
@@ -364,6 +367,7 @@ residual collapse `e = cofinalResidualQuotientEquiv K`, `φ = residualASideColla
 `S₂ = quotOfQuot K U` (trivial on `A^K` since `A` is fixed by `U ⊇ K`),
 `S₁ = q̄.ker` (trivial on `res q̄ A_par` since it is a kernel), `eQ = residualASideQuotEquiv`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — residual A-side layer coeff iso
+@[implicit_reducible]
 noncomputable def residualASideLayerCompatIso
     {U K : (OpenNormalSubgroup G)ᵒᵖ} (f : U ⟶ K)
     (hAU : IsFixedBy A (U.unop : Subgroup G)) :
@@ -477,6 +481,7 @@ lemma residualASide_group_iso_eq
   rw [hL1, hL2, hR1, hR2]
 
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ ↑A] [Module.Free ℤ ↑A] in
+set_option backward.isDefEq.respectTransparency false in
 /-- **PRE clause** of the STEP-B pure compatible-pair composition identity in
 `cofinalHomSidePosLayerResidualASidePrimalMatch` (child
 `class-formations-8-1-1-1-2-1-3-1-2-1-1-1-3-3-2-1-1-1`).  The K-side Noether-III

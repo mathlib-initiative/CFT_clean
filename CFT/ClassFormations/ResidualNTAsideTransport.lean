@@ -182,6 +182,7 @@ theorem nakayamaTateDualIso_coeffModuleIso_naturality
       tateCohomology C' 2 from by norm_num)).hom ?_
   exact nakayamaPairing_coeffModuleIso_eq C' ψ i x y
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Pontryagin-form A-module transport-naturality of
 `nakayamaTatePontryaginEquiv`** (the exact form `-3-2-3` chains).  For a `Rep`-iso
 `ψ : A₁ ≅ A₂` over the finite group `Γ` of `ℤ`-free f.g. modules and the fixed

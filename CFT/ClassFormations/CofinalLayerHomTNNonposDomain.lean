@@ -79,6 +79,7 @@ giving the trivial `Q`-module `ℤ`.  The middle level is transported through th
 invariants-on-a-quotient functor `Rep.quotientToInvariantsFunctor N`
 (`.obj X = X.quotientToInvariants N = Rep.quotientToInvariants X N`). -/
 -- blueprint.tex tn:nakayama-tate / rem:finrec-inflation-lean ((ℤ)^U)^N = ℤ, A = ℤ trivial
+@[implicit_reducible]
 noncomputable def trivialFixedZrepIso (U : OpenNormalSubgroup G) :
     letI : (U : Subgroup G).Normal := U.isNormal'
     letI : ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))).Normal :=

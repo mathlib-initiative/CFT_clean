@@ -53,6 +53,7 @@ variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 its underlying map sends the double coset `⟦⟦g⟧⟧` to `⟦g⟧`.  Since
 `reciprocityDelta U U = N`, its type collapses `Γ ⧸ N` down to `Γ`. -/
 -- blueprint.tex eq:finrec-infl-gamma (residual group iso, Δ = N = U/U ≅ ⊥)
+@[implicit_reducible]
 noncomputable def cofinalResidualQuotientEquiv (U : OpenNormalSubgroup G) :
     (G ⧸ (U : Subgroup G)) ⧸ ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G)))
       ≃* G ⧸ (U : Subgroup G) :=
@@ -73,6 +74,7 @@ This is the `K = U` case of `layerQuotientInvariantsIso`, the identity on
 underlying `C`-vectors (both sides are
 `Rep.quotientToInvariants` layers of `C`, definitionally). -/
 -- blueprint.tex cf:rec (D-side residual layer collapse, N = U/U)
+@[implicit_reducible]
 noncomputable def cofinalResidualLayerCollapseIso (C : Rep ℤ G) (U : OpenNormalSubgroup G) :
     Rep.quotientToInvariants (Rep.quotientToInvariants C (U : Subgroup G))
         ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))) ≅
@@ -109,6 +111,7 @@ variable {H : Type} [Group H]
 `CFT.FiniteReciprocity.zrepInvEquiv`, but with **no** finiteness hypotheses so it
 applies to the profinite base group `G`). -/
 -- blueprint.tex rem:finrec-inflation-lean ((ℤ)^M = ℤ, module level, general base)
+@[implicit_reducible]
 noncomputable def trivialQuotInvLinearEquiv (M : Subgroup H) :
     Representation.invariants ((Rep.trivial ℤ H ℤ).ρ.comp M.subtype) ≃ₗ[ℤ] ℤ :=
   haveI : Representation.IsTrivial ((Rep.trivial ℤ H ℤ).ρ.comp M.subtype) :=
@@ -129,6 +132,13 @@ noncomputable def trivialQuotInvIso (M : Subgroup H) [M.Normal] :
     refine QuotientGroup.induction_on g fun a => ?_
     ext x
     rfl)
+
+/-- The forward map of `trivialQuotInvIso` is `trivialQuotInvLinearEquiv` (API lemma: consumers
+rewrite with it instead of unfolding the `Rep.mkIso`). -/
+theorem trivialQuotInvIso_hom_hom_apply (M : Subgroup H) [M.Normal]
+    (x : (Rep.trivial ℤ H ℤ).quotientToInvariants M) :
+    (trivialQuotInvIso M).hom.hom x = trivialQuotInvLinearEquiv M x :=
+  rfl
 
 end Aside
 

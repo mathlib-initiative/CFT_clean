@@ -102,19 +102,24 @@ lemma tateH0Norm_naturality_groupIso :
     ≫ (groupCohomology.shortComplexH0 C₂).f) := mono_comp' hmi1 hmi2
   refine (cancel_mono ((groupCohomology.H0Iso C₂).hom
     ≫ (groupCohomology.shortComplexH0 C₂).f)).1 ?_
-  -- Push the change-of-group maps through the Mathlib naturality squares of
-  -- `H0Iso` (`H0π_comp_map`, `H0π_comp_H0Iso_hom`, `map_H0Iso_hom_f`) and
-  -- cancel the `inv ≫ hom`s.
-  -- Also unfold `shortComplexH0.f` to the explicit invariants inclusion
-  -- `ofHom (ρ.invariants.subtype)` so the `inv ≫ hom` on `C₁` cancels
-  -- syntactically (the object between `H0Iso.hom` and the inclusion matches).
+  -- Push the homology change-of-group map through the Mathlib naturality squares of
+  -- `H0Iso` (`H0π_comp_map`, `H0π_comp_H0Iso_hom`).
   simp only [Category.assoc, groupHomology.H0π_comp_map_assoc,
-    groupHomology.H0π_comp_H0Iso_hom_assoc, groupCohomology.map_H0Iso_hom_f]
-  -- Cancel the residual `inv ≫ hom` on the `C₁` cohomology side.  `erw` is
-  -- needed here: the object between `H0Iso.hom` and `shortComplexH0.f` only
-  -- matches up to the definitional unfolding of `(shortComplexH0 C₁).X₁`.
-  erw [(groupCohomology.H0Iso C₂).inv_hom_id_assoc,
-    (groupCohomology.H0Iso C₁).inv_hom_id_assoc]
+    groupHomology.H0π_comp_H0Iso_hom_assoc]
+  -- The `C₁` side: push the cohomology map through `H0Iso` (Mathlib's `map_H0Iso_hom_f`) and
+  -- cancel `inv ≫ hom`.  Stated as a separate square because `map_H0Iso_hom_f` is stated with the
+  -- two codomain spellings `(shortComplexH0 C₂).X₂` / `↧C₂` on its two sides: rewriting with it
+  -- inside the goal leaves a composite no `Iso.inv_hom_id_assoc` instance matches.
+  have hC₁ : (groupCohomology.H0Iso C₁).inv
+        ≫ groupCohomology.map e.symm.toMonoidHom (compatResSymmHom e φ.symm) 0
+        ≫ (groupCohomology.H0Iso C₂).hom ≫ (groupCohomology.shortComplexH0 C₂).f
+      = (groupCohomology.shortComplexH0 C₁).f
+        ≫ Rep.Hom.toModuleCatHom (A := Rep.res e.symm.toMonoidHom C₁)
+            (compatResSymmHom e φ.symm) :=
+    (Iso.inv_comp_eq _).2 (groupCohomology.map_H0Iso_hom_f _ _)
+  -- Cancel `inv ≫ hom` on the `C₂` side (`h` given explicitly: the object it starts at is
+  -- `↧invariants`, the domain of `(shortComplexH0 C₂).f` only after unfolding), then fold `hC₁`.
+  rw [(groupCohomology.H0Iso C₂).inv_hom_id_assoc (groupCohomology.shortComplexH0 C₂).f, hC₁]
   -- The residual square is the cross-group naturality of the concrete norm
   -- `N : A_G → Aᴳ`.  We prove it at the `Rep`-hom level (dodging the `ModuleCat ℤ`
   -- module diamond `AddCommGroup.toIntModule` vs `hV2`) and transport it through
@@ -261,7 +266,6 @@ private theorem tnTargetDual_hom_apply (K : Type) [Group K] [Finite K]
     CategoryTheory.Iso.toLinearEquiv_apply]
 
 omit [DecidableEq G₁] [DecidableEq G₂] in
-set_option maxRecDepth 4000 in
 /-- **Group-iso relabel-invariance of `tnTargetDual`.**  The target-end iso
 `(Ĥ²(G,ℤ))ᵛ ≅ Gᵃᵇ` intertwines the Pontryagin-dual relabel `charModuleTateZMap e 2`
 with the abelianization relabel `abMapModule e`.  This is the crux factor of the
@@ -304,7 +308,9 @@ theorem tnTargetDual_naturality (e : G₁ ≃* G₂) :
     rw [LinearEquiv.apply_symm_apply]
     exact hy
   -- Assemble the naturality square element-wise.
-  ext w
+  -- `ext w : 2` (hom ext, then linear-map ext): an unbounded `ext` keeps applying the
+  -- `Additive`/`Abelianization` ext lemmas to the codomain and blows the recursion depth.
+  ext w : 2
   rw [ModuleCat.comp_apply, ModuleCat.comp_apply]
   rw [charModuleTateZMap, ModuleCat.ofHom_apply, tnTargetDual_hom_apply,
     tnTargetDual_hom_apply, abMapModule, Foundations.abMap, ModuleCat.ofHom_apply]
@@ -394,16 +400,13 @@ lemma relabelH0_comp_cochainsMap_eq_groupCohomologyIso_inv :
     apply Representation.IntertwiningMap.toLinearMap_injective
     ext v
     simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_toLinearMap,
-      LinearMap.coe_comp, Function.comp_apply, Iso.symm_hom]
-    erw [hom_eqToHom_res_apply]
+      LinearMap.coe_comp, Function.comp_apply, Iso.symm_hom,
+      Representation.IntertwiningMap.toLinearMap_apply]
+    rw [hom_eqToHom_res_apply]
     exact Iso.hom_inv_id_apply φ v
   rw [hc, groupCohomology.map_id]
 
 omit [DecidableEq G₁] [DecidableEq G₂] in
--- BUMP: `tateComplexIsoOfCompatiblePair e φ.symm` is typed at `tateComplex C₂ ≅ tateComplex C₁`
--- while the unfolded `tateCohomologyIsoOfCompatiblePair` sees it at
--- `(tateComplexFunctor ℤ G₂).obj C₂ ≅ …` (a `def` seam, BUMP.md A.1 translation 5).
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Group-iso naturality of the tying surjection `tateH0ToTateZero`.**  The
 degree-`0` surjection `H⁰(G, -) ↠ Ĥ⁰(G, -)` intertwines the degree-`0`
 cohomology transport `groupCohomologyIsoOfCompatiblePair e φ.symm 0` with the
@@ -418,26 +421,17 @@ lemma tateH0ToTateZero_naturality_groupIso :
       = tateH0ToTateZero C₁ ≫ (tateCohomologyGroupIso e φ 0).hom := by
   -- Rewrite the target's `Ĥ⁰` relabel as the inverse of the compatible-pair Tate iso.
   rw [tateCohomologyGroupIso, Iso.symm_hom, Iso.eq_comp_inv, Category.assoc]
-  -- Chain-level: the compatible-pair Tate complex iso factors as the identity-coefficient
-  -- relabel followed by the coefficient map `tateComplex.map φ.symm.hom`.
-  have hchain : (tateComplexIsoOfCompatiblePair e φ.symm).hom
-      = (tateComplexIsoOfCompatiblePair e (Iso.refl (Rep.res e.toMonoidHom C₂))).hom
-        ≫ tateComplex.map φ.symm.hom := by
-    simp only [tateComplexIsoOfCompatiblePair, Functor.mapIso_refl, Iso.trans_hom,
-      Functor.mapIso_hom, relabelTateIso, asIso_hom, tateComplexFunctor_map, Iso.refl_hom]
-    change relabelTate e C₂ ≫ tateComplex.map φ.symm.hom
-      = (relabelTate e C₂ ≫ 𝟙 (tateComplex (Rep.res e.toMonoidHom C₂)))
-        ≫ tateComplex.map φ.symm.hom
-    rw [Category.comp_id]
-  -- Decompose the compatible-pair Tate iso (degree 0) accordingly.
+  -- Decompose the compatible-pair Tate iso (degree 0) as the identity-coefficient relabel
+  -- followed by the coefficient map: the coefficient-naturality square of
+  -- `tateCohomologyIsoOfCompatiblePair` for the pair `(𝟙 C₂, φ.symm.hom)`.
   have hdec : (tateCohomologyIsoOfCompatiblePair e φ.symm 0).hom
       = (tateCohomologyIsoOfCompatiblePair e
             (Iso.refl (Rep.res e.toMonoidHom C₂)) 0).hom
         ≫ (tateCohomologyFunctor 0).map φ.symm.hom := by
-    dsimp only [tateCohomologyIsoOfCompatiblePair]
-    simp only [Functor.mapIso_hom]
-    rw [hchain]
-    exact (HomologicalComplex.homologyFunctor (ModuleCat ℤ) (ComplexShape.up ℤ) 0).map_comp _ _
+    have h := tateCohomologyIsoOfCompatiblePair_naturality e
+      (Iso.refl (Rep.res e.toMonoidHom C₂)) φ.symm (𝟙 C₂) φ.symm.hom
+      (by rw [CategoryTheory.Functor.map_id, Category.id_comp, Iso.refl_hom, Category.id_comp]) 0
+    rwa [CategoryTheory.Functor.map_id, Category.id_comp] at h
   rw [hdec]
   -- Fold the identity-coefficient relabel via the existing degree-0 lemma.
   rw [reassoc_of% (tateH0ToTateZero_comp_tateCohomologyIsoOfCompatiblePair_zero e C₂)]

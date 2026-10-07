@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ClassFormations.trivialFixedZrepIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] (body `(quotientToInvariantsFunctor _).mapIso (trivialQuotInvIso _) ≪≫ trivialQuotInvIso _`)",
+   "outcome": "full build green; named only in the unminimised superset of the declared `cofinalDomainBridge_eq_domainEvalBridge`",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --out .lake/seams2.json <the six l61-1 modules>"
+  },
+  {
+   "fix": "none (re-measurement, review round 2)",
+   "outcome": "re-measured after the PREFIX extraction (`cofinalDomainPrefix_eq`): no longer in any row's minimised needs_ours",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --cache none --out .lake/seam-npd.json CFT.ClassFormations.CofinalLayerHomTNNonposDomain"
+  }
+ ],
+ "reason": "Transparent wrapper: a functor image composed with an iso.",
+ "task": "port-classformations-l61-1",
+ "date": "2026-10-06"
+}

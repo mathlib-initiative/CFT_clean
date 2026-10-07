@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.pontryaginDualLayerCongr",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl-API lemmas `pontryaginDualLayerCongr_apply` / `_symm_apply` (RelativeTNFaithfulPontryagin); consumers `rw` with them instead of `simp only [pontryaginDualLayerCongr, MulEquiv.coe_mk, …]`; `pontryaginDualLayerCongr_symm` (rfl) used by `rw`, not `simp` (simp applies rfl lemmas as dsimp steps, leaving the unfolding in the proof term)",
+   "outcome": "the four seams in CofinalLayerCodomainBridge (`_trans`, `_refl`, `_symm_trans_tail`, `_eq_charDual_congr`) no longer need any CFT definition",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --out .lake/seams3.json CFT.ClassFormations.CofinalLayerCodomainBridge"
+  }
+ ],
+ "reason": "A `MulEquiv` structure built from two `PontryaginDual.map`s; its application lemmas are the API.",
+ "task": "port-classformations-l61-1",
+ "date": "2026-10-06"
+}

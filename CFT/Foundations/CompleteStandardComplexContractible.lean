@@ -40,10 +40,6 @@ matched at the norm seam `∂₀ = ε ≫ μ` via `d_zero_negOne_eq` together wi
 identification `completeCoseam = standardAug (trivial)` proved below.
 -/
 
--- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary.
-attribute [local instance] Fintype.ofFinite
-
 open CategoryTheory MonoidalCategory MonoidalClosed
 
 universe u
@@ -79,6 +75,7 @@ lemma uncurry_unitIsoSelf_inv {C : Type*} [Category C] [MonoidalCategory C]
     all_goals rfl
   rw [h, uncurry_curry]
 
+set_option backward.isDefEq.respectTransparency false in
 omit [Finite H] in
 /-- **The coaugmentation equals the standard-cochain augmentation.**  Both
 `completeCoseam k H` and `standardAug (Rep.trivial k H k)` are the `k`-linear
@@ -98,6 +95,7 @@ lemma completeCoseam_eq_standardAug :
 /-- The `forget₂`-image of the norm-seam glue as a `ChainComplex.ConnectData`
 over `ModuleCat k` (the two halves being the underlying `k`-module complexes of
 the positive and negative parts). -/
+@[implicit_reducible]
 noncomputable def forget₂ConnectData :
     ChainComplex.ConnectData
       (((forget₂ (Rep k H) (ModuleCat k)).mapHomologicalComplex _).obj
@@ -116,6 +114,12 @@ noncomputable def forget₂ConnectData :
     simp only [Functor.map_comp, Functor.map_zero] at this
     exact this
 
+omit [Finite H] in
+/-- The seam of `forget₂ConnectData` is the `forget₂`-image of the norm seam. -/
+@[simp] lemma forget₂ConnectData_d₀ :
+    (forget₂ConnectData k H).d₀ = (forget₂ (Rep k H) (ModuleCat k)).map (completeSeam k H) :=
+  rfl
+
 /-- The glued complex of the `forget₂`'d halves is isomorphic to the `forget₂` of
 the complete standard complex.  Componentwise the identity; the only content is
 that `forget₂` commutes with the glued differentials degreewise (definitional in
@@ -131,11 +135,23 @@ noncomputable def forget₂ChainComplexIso :
     (fun i j hij => by
       obtain n | n := i <;> obtain m | m := j
       · -- ofNat n, ofNat m
-        simp only [Iso.refl_hom]; erw [Category.id_comp]
+        simp only [Int.ofNat_eq_natCast, ChainComplex.ConnectData.chainComplex_X,
+          ChainComplex.ConnectData.X_ofNat, Functor.mapHomologicalComplex_obj_X,
+          Rep.forget₂_moduleCat_obj, completeStandardComplex.X_ofNat, Iso.refl_hom,
+          Functor.mapHomologicalComplex_obj_d, completeStandardComplex.d_ofNat,
+          Rep.forget₂_moduleCat_map, Category.id_comp, ChainComplex.ConnectData.chainComplex_d,
+          ChainComplex.ConnectData.d_ofNat, Category.comp_id]
       · obtain _ | n := n
         · obtain _ | m := m
           · -- degree 0 ↦ -1 seam
-            simp only [Iso.refl_hom]; erw [Category.id_comp]
+            simp only [Int.ofNat_eq_natCast, Int.cast_ofNat_Int,
+              ChainComplex.ConnectData.chainComplex_X, ChainComplex.ConnectData.X_zero,
+              Functor.mapHomologicalComplex_obj_X, Rep.forget₂_moduleCat_obj, Int.reduceNegSucc,
+              Int.reduceNeg, completeStandardComplex.X_negOne, completeStandardComplex.X_zero,
+              Iso.refl_hom, Functor.mapHomologicalComplex_obj_d,
+              completeStandardComplex.d_zero_negOne, Rep.forget₂_moduleCat_map, Category.id_comp,
+              ChainComplex.ConnectData.X_negOne, ChainComplex.ConnectData.chainComplex_d,
+              ChainComplex.ConnectData.d_zero_negOne, forget₂ConnectData_d₀, Category.comp_id]
           · -- 0 ↦ negSucc (m+1): not a differential
             exact absurd hij (by
             simp only [ComplexShape.down_Rel, Int.negSucc_eq, Int.ofNat_eq_natCast]
@@ -149,7 +165,12 @@ noncomputable def forget₂ChainComplexIso :
             simp only [ComplexShape.down_Rel, Int.negSucc_eq, Int.ofNat_eq_natCast]
             omega)
       · -- negSucc n, negSucc m
-        simp only [Iso.refl_hom]; erw [Category.id_comp])
+        simp only [ChainComplex.ConnectData.chainComplex_X, ChainComplex.ConnectData.X_negSucc,
+          Functor.mapHomologicalComplex_obj_X, Rep.forget₂_moduleCat_obj,
+          completeStandardComplex.X_negSucc, Iso.refl_hom, Functor.mapHomologicalComplex_obj_d,
+          completeStandardComplex.d_negSucc, Rep.forget₂_moduleCat_map, Category.id_comp,
+          ChainComplex.ConnectData.chainComplex_d, ChainComplex.ConnectData.d_negSucc,
+          Category.comp_id])
 
 set_option backward.isDefEq.respectTransparency false in
 omit [Finite H] in
@@ -168,8 +189,7 @@ theorem completeStandardComplex.contractible :
   have hseam : (forget₂ConnectData k H).d₀
       = (Rep.standardComplex.forget₂ToModuleCatHomotopyEquiv k H).hom.f 0
         ≫ (standardCochain_forget₂_homotopyEquiv (Rep.trivial k H k)).inv.f 0 := by
-    change (forget₂ (Rep k H) (ModuleCat k)).map (completeSeam k H) = _
-    rw [Rep.standardComplex.forget₂ToModuleCatHomotopyEquiv_f_0_eq,
+    rw [forget₂ConnectData_d₀, Rep.standardComplex.forget₂ToModuleCatHomotopyEquiv_f_0_eq,
       standardCochain_forget₂_homotopyEquiv_inv_f_zero,
       completeSeam, ← completeCoseam_eq_standardAug]
     simp only [Functor.map_comp]

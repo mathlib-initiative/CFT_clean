@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.residualCoeffReconLinearEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "cite the iso-level API of `residualCoeffReconIso` (`residualCoeffReconIso_inv_coe` and its hom counterpart, verdict api-lemma, task port-classformations-l50-2), whose carrier this LinearEquiv is",
+   "outcome": "named only in the unminimised superset of the declared `cofinalHomSidePosLayerResidualASidePrimalMatch` (`.default` re-check out of heartbeats); no captured row needs it",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams4.json CFT.ClassFormations.CofinalLayerHomTNPosResidualASideMatch …"
+  }
+ ],
+ "reason": "Structure-built LinearEquiv (identity on vectors); consumers go through the `residualCoeffReconIso` lemmas.",
+ "task": "port-classformations-l61-1",
+ "date": "2026-10-06"
+}

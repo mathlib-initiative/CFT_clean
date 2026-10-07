@@ -75,4 +75,22 @@ noncomputable def pontryaginDualLayerCongr {X Y : ModuleCat ℤ}
     rw [this, ofAdd_toAdd]
   map_mul' x y := map_mul (PontryaginDual.map (layerHomToMulCont e.hom)) x y
 
+/-- The forward map of `pontryaginDualLayerCongr e` is `PontryaginDual.map` of
+`layerHomToMulCont e.hom` (API lemma: consumers rewrite with it instead of unfolding). -/
+theorem pontryaginDualLayerCongr_apply {X Y : ModuleCat ℤ}
+    [TopologicalSpace (Multiplicative ↥X)] [DiscreteTopology (Multiplicative ↥X)]
+    [TopologicalSpace (Multiplicative ↥Y)] [DiscreteTopology (Multiplicative ↥Y)]
+    (e : X ≅ Y) (χ : PontryaginDual (Multiplicative ↥Y)) :
+    pontryaginDualLayerCongr e χ = PontryaginDual.map (layerHomToMulCont e.hom) χ :=
+  rfl
+
+/-- The inverse map of `pontryaginDualLayerCongr e` is `PontryaginDual.map` of
+`layerHomToMulCont e.inv`. -/
+theorem pontryaginDualLayerCongr_symm_apply {X Y : ModuleCat ℤ}
+    [TopologicalSpace (Multiplicative ↥X)] [DiscreteTopology (Multiplicative ↥X)]
+    [TopologicalSpace (Multiplicative ↥Y)] [DiscreteTopology (Multiplicative ↥Y)]
+    (e : X ≅ Y) (χ : PontryaginDual (Multiplicative ↥X)) :
+    (pontryaginDualLayerCongr e).symm χ = PontryaginDual.map (layerHomToMulCont e.inv) χ :=
+  rfl
+
 end CFT.ClassFormations

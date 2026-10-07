@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ClassFormations.trivialQuotInvIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl API lemma `trivialQuotInvIso_hom_hom_apply` (CofinalLayerF2Collapse): `(trivialQuotInvIso M).hom.hom x = trivialQuotInvLinearEquiv M x`; tagging rejected (a `Rep.mkIso` of an equivariant LinearEquiv, not a wrapper)",
+   "outcome": "module green; the only seam naming it is the unminimised superset of the declared `cofinalDomainBridge_eq_domainEvalBridge` (DEFAULT-FAIL row), whose `hcomp` square closes by `ext; rfl` on composite isos — repointing that square through the lemma was not attempted in this session",
+   "evidence": "lake build CFT.ClassFormations.CofinalLayerF2Collapse"
+  },
+  {
+   "fix": "none (re-measurement, review round 2)",
+   "outcome": "re-measured after the PREFIX extraction: still in the minimised needs_ours of the declared `cofinalDomainPrefix_eq` (with the `difficult` homFixedRepIsoOfSubgroup / homLayerCoeffReductionIso), through the `hcomp` square's `ext; rfl`; repointing `hcomp` through `trivialQuotInvIso_hom_hom_apply` not attempted — the seam would stay declared for the two difficult definitions",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --cache none --out .lake/seam-npd.json CFT.ClassFormations.CofinalLayerHomTNNonposDomain"
+  }
+ ],
+ "reason": "Structure-built iso; its application lemma is the API.",
+ "task": "port-classformations-l61-1",
+ "date": "2026-10-06"
+}

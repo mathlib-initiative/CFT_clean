@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-slab-18-followup-1
 title: 'Re-try two diamond-based difficult verdicts (homLayerCoeffReductionIso, genuineResIhomFixedIso) with the explicit-hV2 ext idiom'
 status: complete
-priority: default
+priority: high
 depends_on: []
 summary: The slab-18 finalize found that two standing `difficult` verdicts cite, as the intrinsic obstruction, the
   `AddCommGroup.toIntModule` vs `Rep.hV2` diamond at `LinearMap.ext` (and the ihom carrier having no `DFunLike`) — the exact

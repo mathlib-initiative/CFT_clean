@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-completeresolutioncomparison-1
 title: 'Debt reduction: Foundations.CompleteResolutionComparison — 5 set_option, 0 erw: restate the toModuleMonoidAlgebra/asModule
   rfl-bridges honestly or annotate upstream'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT.Foundations.CompleteResolutionComparison carries 5 scoped `backward.isDefEq.respectTransparency false` flags
@@ -95,3 +95,42 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 5, "erw": 0, "change": 10, "respectTransparency": 5, "heartbeats_or_recdepth": 0}.
+
+  Outcome 2026-10-07 (this session). Counts (grep -c): set_option 5 -> 0, erw 0 -> 0, change 10 -> 8.
+  seamcheck (--upstream superset-ours --uncaptured-ours-check-units 1000000), before: 23 checked, 13 FAIL
+  (5 declared = the five flagged sites, all needs_ours []; 8 undeclared, ONE with non-empty needs_ours:
+  `CompleteResolution.lift`, captured, needs_ours [private liftUp, liftDown] — a hidden ours seam from
+  `hf0/hfm1 := rfl`, `hu := by cases m <;> rfl` and the `ofNat` case of `comm` reading the Nat.rec values).
+  After: 27 checked, 12 FAIL, 0 declared, hidden_needs_ours 0 — every remaining undeclared row has
+  needs_ours [] (Mathlib-only). GATE PASS with PORT_GATE_SEAM_CACHE=none (hidden ours 0, declared ours 0).
+  sigdiff vs port/cft: rule 5 OK.
+
+  Per-site outcome (all five flags are gone; each row still fails `.implicit` on Mathlib-only constants,
+  so each is RELOCATED, not reduced, under a top-level `<Module>::upstream::<decl>` key; the five stale
+  `occurrences` entries were deleted):
+  | site | edit | annotation (upstream, root `Representation.asModule`) |
+  | liftStep | `toModuleMonoidAlgebra.preimage (ModuleCat.ofHom L)` round-trip -> `Rep.ofHom ((equivLinearMapAsModule _ _).symm L)` + `Rep.hom_ext` + `(equivLinearMapAsModule _ _).injective` + `b.ext`; closing by `congrArg … hL |>.trans key`; `hTmap` and the `change` deleted | asModule, equivLinearMapAsModule, forget₂, Basis.constr |
+  | liftBaseAug | same restructure | asModule, equivLinearMapAsModule, Basis.constr |
+  | freeAvgProjection | `F.ρ.asModule` ascription on the first calc term (the Trans Eq Eq failure was Eq-at-V vs Eq-at-asModule) | asModule, asModuleEquiv, coeffLinearEquiv, Finsupp.lsum (P_apply/hρ rfls) |
+  | freeCoextend | `Φlin` typed at its natural carrier type `N →ₗ[k] F`; last `comp_apply` by `exact` | asModule, IntertwiningMap.comp, Finset.sum (Φlin_apply rfl) |
+  | sourceFactor | `hr` closed by `LinearMap.ext fun m => hi ?_` and an `exact` chain instead of `simp only [comp_apply]`/`rw [hir, hap]` | asModule, forget₂, Limits.image (hdC/hap rfls; the `SourceFactor.hr` field type itself mixes asModule and V) |
+  Hidden ours seam in `lift`: removed by four private API lemmas (`liftUp_zero_fst`, `liftUp_succ_fst`,
+  `liftDown_zero`, `liftDown_succ_snd_fst`, each `rw` with the equation lemma); verdicts `api-lemma` in
+  dashboard/definitions/_private…CompleteResolution.liftUp.json / .liftDown.json.
+  The `Rep.toModuleMonoidAlgebra` route is a dead end: `toModuleMonoidAlgebra.obj F` is not
+  implicit-defeq to `↧F.ρ.asModule` and Mathlib has no `_obj` lemma, so `rw`/`simp` cannot pass `preimage`.
+
+  Lessons:
+  - Next time a proof turns a `k[H]`-linear `L : ρ.asModule →ₗ[k[H]] σ.asModule` into a `Rep` map, use
+    `Rep.ofHom ((Representation.IntertwiningMap.equivLinearMapAsModule _ _).symm L)` and compare with
+    `Rep.hom_ext`, `(equivLinearMapAsModule _ _).injective`, `Basis.ext`; the
+    `Rep.toModuleMonoidAlgebra.preimage (ModuleCat.ofHom L)` route cannot be rewritten without
+    `respectTransparency false`.
+  - Next time a `let` linear map is ascribed `ρ.asModule →ₗ … σ.asModule` but built from `ρ g`-composites,
+    retype it at its natural carrier type (`N →ₗ[k] F`): the `rw [_apply]` steps then typecheck without the flag.
+  - Next time a `calc` mixing `V` and `ρ.asModule` fails with `Trans Eq Eq`, ascribe the first term
+    `( … : ρ.asModule)` instead of reaching for the flag.
+  - Watch for: `rw [d]` with a non-recursive def's equation lemma rewrites only the first instantiation of
+    its explicit arguments; for a lemma whose two sides apply `d` at `m + 1` and `m`, write `rw [d, d]`
+    (one `rw [d]` + `rfl` leaves a hidden ours seam on `d`, seen in seamcheck).
+

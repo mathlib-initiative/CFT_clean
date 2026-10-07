@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-cup-diagonalnegneg-1
 title: 'Debt reduction: CFT.Cup.DiagonalNegNeg — 0 set_option, 3 erw: restate the smul/seam frame API lemmas at the q=-1 spelling
   so plain rw fires'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/Cup/DiagonalNegNeg.lean carries 0 core set_options and 3 erw sites (2 physical `erw [...]` lines: 2 lemmas at
@@ -137,3 +137,28 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 0, "erw": 3, "change": 3, "respectTransparency": 0, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-07) — DONE.
+  Counts: set_option core 0 → 0; erw 3 → 0 (2 lines → 0); change 3 → 3 (untouched, still `upstream::Fin.removeNth`).
+  Seamcheck after: 21 theorems, 11 FAIL all hidden-upstream/Mathlib-only, hidden ours 0, declared ours 0; the one
+  `needs_ours` row (`negneg_seam_face_frame` → `Rep.ofMulActionDualIso`, untouched proof, uncaptured) passes the gate's
+  ours-blocked re-check (verdict already exists: dashboard/definitions/Rep.ofMulActionDualIso.json).
+  Per-site outcome:
+  | L529 site 1 (`eqToHom_termIso_inv_single_smul hM`) | fixed | new `eqToHom_termIso_negSucc_inv_single_smul k H (M + 1) hM` |
+  | L529 site 2 (`eqToHom_termIso_inv_single_smul h0`) | fixed | new `eqToHom_termIso_negSucc_inv_single_smul k H 0 h0` |
+  | L649 (`reindexDiag_phiNegPos_comp_oneTensorSeam_termIso_inv_single`) | fixed | new `…_termIso_inv_single_of` (P, hP : P = 0) |
+  After the rw in L529 the residual goal differs only by `finCongr`/`Fin.cast` identities and an eta/`termEntries
+  (negSucc _)` binder type: `simp only [finCongr_apply, Fin.cast_eq_self]; rfl` closes it (row stays Mathlib-only).
+  Both new lemmas live in CFT/Cup/DiagonalNegNeg.lean (no upstream rebuild). Verdict files:
+  dashboard/definitions/CFT.Cup.eqToHom_termIso_negSucc_inv_single_smul.json,
+  dashboard/definitions/CFT.Cup.reindexDiag_phiNegPos_comp_oneTensorSeam_termIso_inv_single_of.json.
+  sigdiff vs port/cft: rule 5 OK. Full build green; bash scripts/port-gate.sh: GATE PASS.
+  Lessons:
+  - Next time a "crossed" eqToHom frame (source spelled `-(↑(m+1))`, element at `termIso (Int.negSucc m)`) blocks rw, do not
+    write a generic target-indexed mirror (it is ill-typed for a ≠ b); state the mirror over `m : ℕ` at exactly the two defeq
+    spellings — rw then matches `M + 2` against `?m + 1` through Nat offset unification.
+  - Next time a frame lemma hardcodes a literal index the goal reaches as `(-1+1).toNat`, add a sibling with a variable index
+    and `hP : P = 0` (RHS unchanged), and pass the index with a type ascription `(-1 + 1 : ℤ).toNat`: un-ascribed, the
+    numeral stays a postponed metavariable and rw reports a misleading "did not find pattern".
+  - Watch for: rw's closing `rfl` is reducible, so a goal that erw closed silently may need an explicit tail
+    (`simp only [finCongr_apply, Fin.cast_eq_self]; rfl`) after the demotion — that tail is Mathlib-only for seamcheck.

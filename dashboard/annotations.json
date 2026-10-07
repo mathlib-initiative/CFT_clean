@@ -7095,14 +7095,14 @@
   "needs": [
    "Representation.tprod"
   ],
-  "note": "Load-bearing set Mathlib-convention only (Representation.tprod, in dashboard/convention.json); marker inherited from port-source, checked in task port-profinitecup-l29-1 (seamcheck: needs_ours empty)."
+  "note": "Load-bearing set Mathlib-convention only (Representation.tprod, in dashboard/convention.json); marker inherited from port-source, checked in task port-profinitecup-l29-1 (seamcheck: needs_ours empty); revalidated in port-debt-profinitecup-compatdefllayerbothprofinite-1 (declared:true, needs_ours empty; dropping the flag breaks the closing rewrite on the res (A ⊗ B) vs res A ⊗ res B source mismatch)."
  },
  "CFT.ProfiniteCup.CompatDeflLayerBothProfinite::backward.isDefEq.respectTransparency.types=false::deflLayer_chainLeibniz_both_profinite": {
   "cause": "upstream",
   "needs": [
    "Rep.quotientToInvariantsFunctor"
   ],
-  "note": "Load-bearing set Mathlib-only (Rep.quotientToInvariantsFunctor: the layer short complexes `S.map (quotientToInvariantsFunctor W)` are matched against the explicit Rep.quotientToInvariants carriers of the finite-ambient heart); marker inherited from port-source, checked in task port-profinitecup-l29-1 (seamcheck: needs_ours empty)."
+  "note": "Load-bearing set Mathlib-only (Rep.quotientToInvariantsFunctor: the layer short complexes `S.map (quotientToInvariantsFunctor W)` are matched against the explicit Rep.quotientToInvariants carriers of the finite-ambient heart); marker inherited from port-source, checked in task port-profinitecup-l29-1 (seamcheck: needs_ours empty); revalidated in port-debt-profinitecup-compatdefllayerbothprofinite-1 (declared:true, needs_ours empty; dropping the flag breaks rw [botFwdCoeff_botBwdCoeff] on the obtained witnesses typed at (T.map F).X_i)."
  },
  "CFT.ProfiniteCup.LayerCorProjection::backward.isDefEq.respectTransparency=false::corLayerRelabel_cancel": {
   "cause": "upstream",

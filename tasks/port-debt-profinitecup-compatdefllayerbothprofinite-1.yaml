@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecup-compatdefllayerbothprofinite-1
 title: 'Debt reduction: CompatDeflLayerBothProfinite — 3 set_option, 0 erw: cheaper-proof the maxRecDepth, revalidate 2 upstream
   respectTransparency seams'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Module CFT/ProfiniteCup/CompatDeflLayerBothProfinite.lean has 3 core scoped set_options (2 backward.isDefEq.respectTransparency.types=false,
@@ -87,3 +87,14 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 1}.
+  Session 2026-10 (worker): before {"set_option_core": 3, "erw": 0, "change": 0}; after {"set_option_core": 2, "erw": 0, "change": 0}.
+  Per-site outcome:
+  | Line | Decl | Flag | Outcome |
+  |---|---|---|---|
+  | 339 | botFwdCoeff_cochainCup | respectTransparency.types | kept-annotated-upstream (Representation.tprod); re-checked declared:true, needs_ours []. Dropping it: the closing `rw` fails, `(res).map pairing` typed at res (A ⊗ B) vs res A ⊗ res B. |
+  | 467 | deflLayer_chainLeibniz_both_profinite | respectTransparency.types | kept-annotated-upstream (Rep.quotientToInvariantsFunctor); re-checked declared:true, needs_ours []. Dropping it: `rw [botFwdCoeff_botBwdCoeff]` fails on witnesses typed at `(T.map F).X₂.quotientToInvariants ⊥`. Removing it would only RELOCATE a Mathlib-only seam (rule 6), so I made no attempt. |
+  | 473 | deflLayer_chainLeibniz_both_profinite | maxRecDepth 4000 | REMOVED (with the stale FACT-1 comment). The unchanged proof builds at the default depth (512): `lake env lean` on a copy with the line deleted had no errors. No restructuring was needed. |
+  Seamcheck: `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCup.CompatDeflLayerBothProfinite`. Every FAIL row has needs_ours []. Hidden ours = 0.
+  Lessons:
+  - Next time a task targets a `maxRecDepth`/`maxHeartbeats` cap, first compile a copy with the line deleted (`sed '/^set_option maxRecDepth N in$/d' F > .lake/scratch/A.lean; lake env lean .lake/scratch/A.lean`, about 4 s here). The FACT-1 depth had gone away since the cap was written, so the planned restructure was not needed.
+  - Next time you scratch-compile, run `lake env lean` from the repo root. From inside `.lake/scratch` it fails with "unknown module prefix 'CFT'".

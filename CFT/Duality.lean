@@ -1,0 +1,150 @@
+/-
+Copyright (c) 2024 CFT contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: CFT contributors
+-/
+import CFT.Duality.TopologicalPairing
+import CFT.Duality.TopologicalDual
+import CFT.Duality.TopologicalPairingSwappedBridge
+import CFT.Duality.TopologicalPairingSeamBridge
+import CFT.Duality.TateLESDeltaRungPos
+import CFT.Duality.TateLESDeltaRungPosSquare
+import CFT.Duality.TateLESDeltaRungOne
+import CFT.Duality.TateLESDeltaRungOneSquare
+import CFT.Duality.TopologicalIsoPackaging
+import CFT.Duality.FiniteLayerCompact
+import CFT.Duality.FiniteLayerC2Compact
+import CFT.Duality.FiniteLayerCupNegBridge
+import CFT.Duality.FiniteLayerCupNegMap
+import CFT.Duality.FiniteLayerCupNegContinuity
+import CFT.Duality.FiniteLayerCupNegOne
+import CFT.Duality.FiniteLayerCupCochainZero
+import CFT.Duality.FiniteLayerCupCochainZeroHomology
+import CFT.Duality.DeflationChainMapPos
+import CFT.Duality.PrimaryComponent
+import CFT.Duality.PrimaryComponentExtension
+import CFT.Duality.PrimaryComponentOneIso
+import CFT.Duality.DeflationChainMapNeg
+import CFT.Duality.DeflNegHomologyMap
+import CFT.Duality.DeflationCompatPairBridge
+import CFT.Duality.DeflationChainMapNegContinuous
+import CFT.Duality.DeflationChainMapAssembly
+import CFT.Duality.DeflationLayerPreservation
+import CFT.Duality.DeflationZeroCyclesMap
+import CFT.Duality.ConcreteLayerDeflationNonpos
+import CFT.Duality.ConcreteLayerTransition
+import CFT.Duality.ConcreteLayerTransitionNegContinuous
+import CFT.Duality.ConcreteLayerTransitionZeroContinuous
+import CFT.Duality.ConcreteLayerTransitionContinuous
+import CFT.Duality.FiniteLayerCompatSquare
+import CFT.Duality.FiniteLayerCupTNAgreement
+import CFT.Duality.FiniteLayerCupTNAgreementNonpos
+import CFT.Duality.FiniteLayerCupTNAgreementPos
+import CFT.Duality.PresentationBridgeNegOne
+import CFT.Duality.HomRep
+import CFT.Duality.FiniteLayerHomologyTransitionContinuous
+import CFT.Duality.ProfiniteAssembly
+import CFT.Duality.HomRepProfiniteTopologyLC
+import CFT.Duality.PresentationHomologyIso
+import CFT.Duality.TateNegHomologyIsoSc
+import CFT.Duality.DeflationCoeffCochainNegOne
+import CFT.Duality.ThirdIsoReconcile
+import CFT.Duality.ThirdIsoPresentationCompat
+import CFT.Duality.Abstract
+import CFT.Duality.FreeBijectivityNonpos
+import CFT.Duality.FreeBijectivityOne
+import CFT.Duality.FreeBijectivityOnePrimary
+import CFT.Duality.TargetDualIdentificationPos
+import CFT.Duality.CoordinateAgreementPos
+import CFT.Duality.CoordinateAgreementPosThetaLayer
+import CFT.Duality.FreeBijectivityPos
+import CFT.Duality.CodomainDualBridge
+import CFT.Duality.DualExactRow
+import CFT.Duality.GeneralBijectivityNonpos
+import CFT.Duality.GeneralBijectivityLadder
+import CFT.Duality.GeneralBijectivityNonposPrimary
+import CFT.Duality.GeneralBijectivityNonposPrimarySquares
+import CFT.Duality.GeneralBijectivityNonposPrimaryRows
+import CFT.Duality.GeneralBijectivityNonposPrimaryAssembly
+import CFT.Duality.GeneralBijectivityOnePrimary
+import CFT.Duality.GeneralBijectivityPosPrimary
+import CFT.Duality.SeamConnectingPrimary
+import CFT.Duality.GeneralBijectivityPosDualSES
+import CFT.Duality.GeneralBijectivityPosPrimaryDeltaSquare
+import CFT.Duality.GeneralBijectivityPosPrimaryDeltaF2
+import CFT.Duality.GeneralBijectivityPosPrimaryDeltaSquareLHS
+import CFT.Duality.GeneralBijectivityPosPrimaryRaisedTransport
+import CFT.Duality.GeneralBijectivityPosPrimaryRows
+import CFT.Duality.GeneralBijectivityOnePrimaryRows
+import CFT.Duality.GeneralBijectivityOnePrimarySquares
+import CFT.Duality.GeneralBijectivityOnePrimaryLowerRow
+import CFT.Duality.GeneralBijectivityOnePrimaryExactRows
+import CFT.Duality.GeneralBijectivityOnePrimaryLowerExactRows
+import CFT.Duality.GeneralBijectivityOnePrimaryLowerDiscExactRows
+import CFT.Duality.GeneralBijectivityOnePrimaryDeltaSquare
+import CFT.Duality.GeneralBijectivityOnePrimaryDeltaSquareLCInstantiable
+import CFT.Duality.GeneralBijectivityOnePrimaryAssembly
+import CFT.Duality.GeneralBijectivityPosPrimarySquares
+import CFT.Duality.SeamZeroPSylowComapCtsMap
+import CFT.Duality.SeamZeroPSylowComapRange
+import CFT.Duality.SeamZeroDeltaLadderRung
+import CFT.Duality.GeneralBijectivityPosBoundary
+import CFT.Duality.GeneralBijectivityPosBoundaryRows
+import CFT.Duality.GeneralBijectivityPos
+import CFT.Duality.GeneralBijectivityPosReduction
+import CFT.Duality.PosFunctorialitySquares
+import CFT.Duality.OneFunctorialitySquares
+import CFT.Duality.GeneralBijectivityPosBoundarySquares
+import CFT.Duality.GeneralBijectivityPosBoundaryDeltaSquare
+import CFT.Duality.GeneralBijectivityPosBoundaryAssembly
+import CFT.Duality.GeneralBijectivityRows
+import CFT.Duality.PSylowDualExactRow
+import CFT.Duality.PSylowANegExactRow
+import CFT.Duality.PSylowDualFunctionExactRows
+import CFT.Duality.DualPreContinuity
+import CFT.Duality.FreePresentation
+import CFT.Duality.PrimeToPTorsion
+import CFT.Duality.HomRepPrimeToPTorsion
+import CFT.Duality.EvalCupModuleCompat
+import CFT.Duality.EvalCupModuleCompatPosSwapped
+import CFT.Duality.PairingCompatQuotient
+import CFT.Duality.HomRepLayerSES
+import CFT.Duality.HomRepLayerPPartIso
+import CFT.Duality.HomRepLayerPPartInflNaturality
+import CFT.Duality.HomRepLayerPPartIsoDeflationNat
+import CFT.Duality.PrimeToPTorsionVanish
+import CFT.Duality.PrimeToPTorsionTateVanish
+import CFT.Duality.HomRepCokerTateVanish
+import CFT.Duality.ProfiniteDeflationLimPass
+import CFT.Duality.HomRepPPartIsoDisc
+import CFT.Duality.HomRepPPartIsoProf
+import CFT.Duality.PrimeToPTorsionPPartIsoDisc
+import CFT.Duality.PrimeToPTorsionPPartIsoProf
+import CFT.Duality.PPrimaryReductionCapstone
+import CFT.Duality.GeneralBijectivityOneReduction
+import CFT.Duality.TateFunctorialityContinuity
+import CFT.Duality.AlgDualPontryagin
+import CFT.Duality.FiniteLayerDegOneInvMapBridge
+import CFT.Duality.FiniteLayerDegOneCharCoord
+import CFT.Duality.FiniteLayerDegOnePontryaginCoord
+import CFT.Duality.FiniteLayerPairingReconcileHomSlotNonpos
+import CFT.Duality.FiniteLayerPairingReconcileNonpos
+import CFT.Duality.FiniteLayerPairingResidualCollapseNonpos
+import CFT.Duality.FiniteLayerPairingReconcileSlotsPos
+import CFT.Duality.FiniteLayerPairingReconcilePos
+import CFT.Duality.CoordinateAgreementPosLayerSurj
+import CFT.Duality.CoordinateAgreementPosRHSLayer
+import CFT.Duality.CoordinateAgreementNonpos
+import CFT.Duality.TorsionTensorPadic
+import CFT.Duality.TateProfiniteOnePadicPrimaryBridge
+import CFT.Duality.SeamRangePrimary
+
+/-!
+# Part 10: the abstract duality theorem (aggregator)
+
+This module aggregates Part 10 of the blueprint (`\label{sec:dual}`), the
+abstract duality theorem. Currently it wires in the topological-pairing
+proposition (`CFT.Duality.TopologicalPairing`, `dual:topological-pairing`); the
+abstract duality theorem `dual:abstract` will be added under `CFT/Duality/` by
+the follow-up tasks `dual-2`/`dual-4`/`dual-5`.
+-/

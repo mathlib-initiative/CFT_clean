@@ -1,0 +1,88 @@
+/-
+Copyright (c) 2024 CFT contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: CFT contributors
+-/
+import CFT.ProfiniteCup.Basic
+import CFT.ProfiniteCup.CompatLeibnizCore
+import CFT.ProfiniteCup.Compat
+import CFT.ProfiniteCup.TatePosDeltaReconcile
+import CFT.ProfiniteCup.ResCupCompat
+import CFT.ProfiniteCup.RestrictionNaturality
+import CFT.ProfiniteCup.CorestrictionNaturality
+import CFT.ProfiniteCup.ContinuousDelta
+import CFT.ProfiniteCup.TateNegOnePresentation
+import CFT.ProfiniteCup.DeflationTateNegOne
+import CFT.ProfiniteCup.DeflationTateNegBridge
+import CFT.ProfiniteCup.DeflationTateNeg
+import CFT.ProfiniteCup.DeflationFiberSum
+import CFT.ProfiniteCup.LayerCorProjection
+import CFT.ProfiniteCup.LayerDualColumn
+import CFT.ProfiniteCup.LayerColumnDelta
+import CFT.ProfiniteCup.LayerColumnDeltaProfinitePi
+import CFT.ProfiniteCup.HomLayerFinGen
+import CFT.ProfiniteCup.HomLayerFinGenRep
+import CFT.ProfiniteCup.UNSurjHypProvider
+import CFT.ProfiniteCup.UNLayerFunctorialBridge
+import CFT.ProfiniteCup.LayerEvalPairingBridge
+import CFT.ProfiniteCup.LayerEvalPairingBridgeSwappedAlpha
+import CFT.ProfiniteCup.LayerEvalPairingBridgeSwappedAlphaSeam
+import CFT.ProfiniteCup.LayerEvalPairingBridgeTorsion
+import CFT.ProfiniteCup.LayerEvalPairingBridgeTorsionDelta
+import CFT.ProfiniteCup.LayerEvalPairingBridgeTorsionDeltaGeneric
+import CFT.ProfiniteCup.LayerEvalPairingAssembly
+import CFT.ProfiniteCup.LayerDualColumnDeltaNaturality
+import CFT.ProfiniteCup.LayerTerm2FirstFactor
+import CFT.ProfiniteCup.CompatDeltaFstLCCore
+import CFT.ProfiniteCup.CompatDeltaFstLC
+import CFT.ProfiniteCup.CompatEvalDeltaDivisiblePosLC
+import CFT.ProfiniteCup.CompatEvalDeltaDivisibleSeamLC
+import CFT.ProfiniteCup.TatePosLayerCoproj
+import CFT.ProfiniteCup.CompatLayerDeltaBothPosLC
+import CFT.ProfiniteCup.CompatLayerDeltaBothSeamPosLC
+import CFT.ProfiniteCup.CompatLayerDeltaBothSeamPosCts
+import CFT.ProfiniteCup.LayerCupToDiagonal
+import CFT.ProfiniteCup.CompatDeltaBothPosDisc
+import CFT.ProfiniteCup.CompatDeltaBothPosDiscStage1
+import CFT.ProfiniteCup.CompatDeltaBothPosDiscStage1NegOne
+import CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2Pass
+import CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2NegFactor
+import CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2NegFactorNegOne
+import CFT.ProfiniteCup.CompatDeltaBothPosDiscSeamZeroRepr
+import CFT.ProfiniteCup.CompatDeltaBothPosDiscSeamZeroReprAt
+import CFT.ProfiniteCup.CompatDeltaBothPosDiscSeamStage2aChain
+import CFT.ProfiniteCup.CompatDeltaBothPosDiscSeamStage2aPass
+import CFT.ProfiniteCup.CompatDeltaBothPosDiscSeamZeroPackage
+import CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2bFactor
+import CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2AhatConn
+import CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2PosConn
+import CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2
+import CFT.ProfiniteCup.CtsDeltaWholeGroup
+import CFT.ProfiniteCup.CompatPosDiscRepr
+import CFT.ProfiniteCup.CompatNegDiscRepr
+import CFT.ProfiniteCup.CompatNegDiscReprBridge
+import CFT.ProfiniteCup.CompatCommonLayer
+import CFT.ProfiniteCup.CompatCommonLayerNegOne
+import CFT.ProfiniteCup.CompatPosDiscBothHeart
+import CFT.ProfiniteCup.CompatPosLayerDatumBridge
+import CFT.ProfiniteCup.CompatPosLayerModelBridge
+import CFT.ProfiniteCup.CompatPosLayerModelBridgeComparison
+import CFT.ProfiniteCup.CompatPosLayerModelBridgeInf
+import CFT.ProfiniteCup.CompatPosLayerModelBridgeLayerModel
+import CFT.ProfiniteCup.CompatDeflLayerBotRelabel
+import CFT.ProfiniteCup.CompatDeflLayerBothProfinite
+import CFT.ProfiniteCup.CompatDeflLayerBothProfiniteApply
+import CFT.ProfiniteCup.CompatDeflLayerBothProfiniteNegOne
+import CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2PassNegOneBridge
+import CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2PassNegOne
+import CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2NegOne
+import CFT.ProfiniteCup.SeamCtsEngineInputS
+import CFT.ProfiniteCup.SeamCtsEngineInputT
+
+/-!
+# Part 8: the profinite cup product (aggregator)
+
+This module re-exports the Part 8 development (`profinite-cup`). Currently it
+gathers the continuous-cochain description of the connecting map
+(`ContinuousDelta.lean`, `profinite-cup:cts-delta`).
+-/

@@ -1,0 +1,129 @@
+schema_version: '1'
+id: port-debt-classformations-finitenakayamatatepontryaginnatdeflgenuinerecon-1
+title: 'Debt reduction: FiniteNakayamaTatePontryaginNatDeflGenuineRecon — 0 set_option, 3 erw: restate Rep.ihom_obj_ρ_apply
+  at the Rep-carrier coercion spelling'
+status: complete
+priority: default
+depends_on: []
+summary: 'The module carries no scoped core set_option and 3 erw, all of them `erw [Rep.ihom_obj_ρ_apply]` (lines 137, 173,
+  193) sitting on the same carrier-coercion clash: Mathlib''s lemma states its LHS with `.ρ g` coerced at `Representation
+  k G (A.V →ₗ[k] B.V)`, while the goals coerce `.ρ g` at the `Rep` carrier `↑((Rep.ihom _).obj _).V`, which is only default-defeq,
+  so plain `rw`/`simp` miss. The honest fix (TechDebt §10 top recipe) is a single `rfl` API lemma `ihom_obj_ρ_apply_coe` stated
+  at the goal''s carrier spelling (the `show … from` idiom this family already uses in `genuineFixedComp_coe` / `genuineResIhomFixedIso_inv_hom_apply_coe`),
+  then replace all three `erw` with plain `rw [ihom_obj_ρ_apply_coe]`. One `change` (line 87, `genuineFixedComp_mem`) is pre-existing
+  soft debt and must not rise. Target: erw 3→0, change unchanged, one api-lemma verdict, GATE PASS, hidden ours 0, sigdiff
+  vs port/cft rule 5 OK.'
+description: |
+  # Debt reduction — CFT/ClassFormations/FiniteNakayamaTatePontryaginNatDeflGenuineRecon.lean
+
+  **Task id:** `port-debt-classformations-finitenakayamatatepontryaginnatdeflgenuinerecon-1`
+  **File (read + edit this one file only):** `CFT/ClassFormations/FiniteNakayamaTatePontryaginNatDeflGenuineRecon.lean` (282 lines, landed; exists at `port/cft`)
+
+  ## Counts before (verified on port/cft)
+  - scoped core `set_option … in` (NOT `linter.*`): **0**
+  - `erw` lemma-sites: **3** — all `erw [Rep.ihom_obj_ρ_apply]` at lines **137, 173, 193**
+  - `change` (soft, before-number only): **1** — line 87
+  - `respectTransparency` / `maxHeartbeats` / `maxRecDepth`: **0**
+  - NB: a raw `grep -c "erw"` on the file returns **8**, because 5 of those are *comment* lines (129, 135-136, 166, 171-172, 191-192). `dashboard/generate.py` strips `--` comments before counting, so its erw count is **3**. This discrepancy matters at exit (see Procedure step 2a and Exit criteria): the stale comments must be reworded or `grep -c`/seamcheck `weak_markers` will still report `erw`.
+
+  ## Edison's principle (F40, 2026-10-03)
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and **reduction is NOT hiding** — a site is reduced only when the line is gone AND the proof is honest at the standard transparency.
+
+  ## The no-hiding test (all five must hold)
+  - No `change`/`show`-only bridge replaces the `erw` (the dashboard counts `change` as soft debt; that count must not rise above 1).
+  - No `erw`↔flag swap and no flag↔`erw` swap (no new `set_option backward.isDefEq.respectTransparency…`, no file-level option).
+  - No marker moved onto a definition; no `simp`/`unfold` of one of our own defs that seamcheck then reports as a hidden `ours` seam.
+  - No `sorry`, no statement/hypothesis change: `port_gate_check.py sigdiff port/cft` on the file must stay **rule 5 OK**.
+  - Every site that stays ends with a recorded cause the ledger can hold: an `upstream` annotation naming the Mathlib decl, or a `construction` annotation whose definitions have `dashboard/definitions/` verdicts. (All three `erw` are expected to be removed, so no site should stay; the new ours constant `ihom_obj_ρ_apply_coe` is instead captured by a `dashboard/definitions/` api-lemma verdict.)
+
+  ## Why all three `erw` are one problem
+  Mathlib `Rep.ihom_obj_ρ_apply` (`.lake/packages/mathlib/Mathlib/RepresentationTheory/Rep/Basic.lean:766`, `@[simp]`, `:= rfl`) states its LHS as
+  `DFunLike.coe (F := Representation k G (↑A.V →ₗ[k] ↑B.V)) ((Rep.ihom A).obj B).ρ g x`
+  — the `.ρ g` coercion runs through the `Representation k G (A.V →ₗ[k] B.V)` DFunLike. All three goals here coerce `.ρ g` through the **`Rep` carrier** `↑((Rep.ihom _).obj _).V`. The two carrier types are defeq (`((Rep.ihom A).obj B)` is `Rep.of (Representation.linHom A.ρ B.ρ)`, carrier defeq to `A.V →ₗ[k] B.V`) but **only at `default` transparency**, so `rw`/`simp only` miss and `erw`'s default-transparency kabstract is used. This is a known recurring clash in this family: identical note and `erw` kept in `DualFreeBiproductIso.lean:173-176`; `RelativeTNCoeffId.lean:131-137,162` uses `change` instead. No reusable carrier-spelling restatement exists in the tree yet (checked).
+
+  ## Honest fix (TechDebt §10 preference #1: restate the source lemma at the spelling the goal carries)
+  Add one generic `rfl` lemma to THIS module and repoint all three `erw` to plain `rw`:
+
+  ```
+  theorem ihom_obj_ρ_apply_coe {A B : Rep k G} (g : G) (x : ↥((Rep.ihom A).obj B).V) :
+      ((Rep.ihom A).obj B).ρ g x = B.ρ g ∘ₗ (x : A.V →ₗ[k] B.V) ∘ₗ A.ρ g⁻¹ := rfl
+  ```
+
+  (generic over `{k G} [CommRing k] [Group G]`, or under the section's `{k} [CommRing k] {H H'} [Group H] [Group H']` if you keep it inside `section GenericRecon`). LHS carries no `F :=` override, so it matches the `Rep`-carrier coercion the three goals use; RHS uses the `(x : A.V →ₗ[k] B.V)` type-ascription idiom this file already uses in `genuineFixedComp_coe` (line 108-110) and `genuineResIhomFixedIso_inv_hom_apply_coe` (line 241) — the ascription is valid because the carrier is default-defeq to `A.V →ₗ[k] B.V`, and the kernel accepts `:= rfl`. The lemma fires under plain `rw` at `instances` transparency with no flag. This is the exact route the `genuineResIhomFixedIso` verdict (`dashboard/definitions/CFT.ClassFormations.genuineResIhomFixedIso.json`, task `port-slab-18-followup-1`) used for the *consumer* modules — generic `_coe`/`_apply` lemmas on `Rep` carriers dodge the `Rep.hV2` vs `AddCommGroup.toIntModule` diamond; read it first.
+
+  **On `@[simp]`:** the attribute is NOT required — plain `rw [ihom_obj_ρ_apply_coe]` and `simp only [ihom_obj_ρ_apply_coe]` both take the lemma by name. Prefer a plain `theorem` (no `@[simp]`): as a tree-wide rfl lemma on `((Rep.ihom A).obj B).ρ g x` that is rfl-equal to Mathlib's own `@[simp] Rep.ihom_obj_ρ_apply`, tagging it `@[simp]` would change simp-normal forms in every downstream module importing this one. If you do keep `@[simp]`, rebuild the downstream importers and confirm nothing regresses before landing.
+
+  ## Inventory
+
+  | line | decl | kind | text | fix |
+  |---|---|---|---|---|
+  | 137 | `genuineFixedComp_bijective` (surjectivity) | erw | `erw [Rep.ihom_obj_ρ_apply] at hfs` | `rw [ihom_obj_ρ_apply_coe] at hfs` |
+  | 173 | `genuineFixedComp_equivariant_apply` | erw | `erw [Rep.ihom_obj_ρ_apply]; rw [hkey]` | `rw [ihom_obj_ρ_apply_coe, hkey]` |
+  | 193 | `genuineFixedComp_equivariant_apply` | erw | `erw [Rep.ihom_obj_ρ_apply]` | `rw [ihom_obj_ρ_apply_coe]` (pin `(A := Rep.res π A) (B := D)` or `simp only [ihom_obj_ρ_apply_coe]` if the preceding `show … from rfl` blocks it) |
+  | 87 | `genuineFixedComp_mem` | change (soft) | `change D.ρ (s : H') (…) = …` | leave unless a trivially clean `dsimp only [ihom_obj_ρ_apply_coe]`+`LinearMap.comp_apply` removes it; never add a `change` |
+
+  Comment lines that mention `erw` and MUST be reworded once the tactics are gone: **129, 135-136, 166, 171-172, 191-192** (see Procedure step 2a).
+
+  ## Grouped plan (ordered by yield)
+  1. **Enabler + site 137** — add `ihom_obj_ρ_apply_coe`, repoint line 137, build, seamcheck, write its verdict. Produces the lemma everything else reuses.
+  2. **Sites 173 + 193** (`genuineFixedComp_equivariant_apply`) — reuse the lemma, no new declarations.
+  3. **Line 87 `change`** — protect the soft-debt invariant (do-not-increase); optional honest reduction only if trivially clean.
+
+  ## Procedure
+  1. Read TechDebt Part I **§8** (Defeq & transparency, incl. `@[implicit_reducible]` and the API-lemma-at-goal-spelling recipe), **§10** (`erw`, the removal recipe, the `change`-is-soft-debt rule, and the "do not write `erw` in a comment — seamcheck's `weak_markers` greps proof text" rule), **§13** (proof golf) on `port/cft`. Read `dashboard/definitions/CFT.ClassFormations.genuineResIhomFixedIso.json`, `genuineFixedComp.json`, `genuinePhiOfPsi.json` for the family's conventions and the diamond warning (F45).
+  2. **Group 1:** add `ihom_obj_ρ_apply_coe` (plain `theorem`, see "On `@[simp]`" above); edit line 137 to `rw [ihom_obj_ρ_apply_coe] at hfs`; leave `hres`/`simp only [Module.End.one_eq_id]` untouched.
+     2a. **Reword the stale `erw` comments** for this theorem (lines 129, 135-136) so the word `erw` no longer appears in the `genuineFixedComp_bijective` body — e.g. "`rw [ihom_obj_ρ_apply_coe]` fires where the raw Mathlib lemma needed `erw` (its LHS coerces `.ρ g` at `Representation k G (A →ₗ[k] B)`, the goal at the `Rep` carrier)". This is required: `seamcheck.py` sets `marker_erw` by `re.search(r"\berw\b", body)` over the WHOLE decl body including comments, and `grep -c erw` (an F40-sanctioned count) would otherwise still report these lines.
+     - `lake build CFT.ClassFormations.FiniteNakayamaTatePontryaginNatDeflGenuineRecon`
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.FiniteNakayamaTatePontryaginNatDeflGenuineRecon` — read `hidden`/`declared` AND `weak_markers` (confirm `genuineFixedComp_bijective` no longer lists `erw` once the comments are reworded); the three theorems now pick up `ihom_obj_ρ_apply_coe` as a needed `ours` constant, which is fine because it is captured and gets a verdict.
+     - Write `dashboard/definitions/CFT.ClassFormations.ihom_obj_ρ_apply_coe.json`: `{"definition":"CFT.ClassFormations.ihom_obj_ρ_apply_coe","verdict":"api-lemma","tried":[{"fix":"rfl restatement of Mathlib Rep.ihom_obj_ρ_apply at the Rep-carrier coercion spelling (no F:= override), used by plain rw at sites 137/173/193","outcome":"all three erw removed; proofs compile at standard transparency","evidence":"<seamcheck line + lake build green>"}],"reason":"restated Mathlib lemma at the goal's carrier spelling so rw matches where erw was needed","task":"port-debt-classformations-finitenakayamatatepontryaginnatdeflgenuinerecon-1","date":"<today>"}`.
+  3. **Group 2:** edit lines 173 and 193; **reword the stale `erw` comments at lines 166, 171-172, 191-192** in `genuineFixedComp_equivariant_apply` the same way (step 2a rationale applies); `lake build` + seamcheck again; read hidden/declared AND `weak_markers` (confirm `genuineFixedComp_equivariant_apply` no longer lists `erw`).
+  4. **Group 3:** verify the line-87 `change` is still present and unchanged (or honestly removed); confirm the `change` count did not rise.
+  5. `python3 dashboard/tools/sweep_erw.py run --files CFT/ClassFormations/FiniteNakayamaTatePontryaginNatDeflGenuineRecon.lean` is allowed **only now**, after the lemma exists, to confirm no `erw` survives / demote anything the lemma freed — never as the first move.
+  6. Run the gate as the orchestrator does when any row is ours-bearing: `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (F42), and `python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/FiniteNakayamaTatePontryaginNatDeflGenuineRecon.lean`.
+
+  ## Exit criteria
+  - Module builds green; full gate prints **GATE PASS**; `sigdiff port/cft` → **rule 5 OK**.
+  - **hidden ours = 0**: list every undeclared seamcheck row with a non-empty `needs_ours` before and after (from the JSON, not the gate line — F43); any uncaptured row decided by its `blockours` column; the new `ihom_obj_ρ_apply_coe` dependency is *declared* with an api-lemma verdict, not hidden.
+  - `erw` count strictly lower: **3 → 0**. Confirm by BOTH `dashboard/generate.py` (tactic-site count) AND a raw `grep -c "erw"` on the file (must read 0 — i.e. the stale comments were reworded; if a site is genuinely kept it must be annotated with a cause the ledger holds and shown as a genuine `sweep_erw` survivor with its `rw` error recorded).
+  - No `erw` left in `weak_markers` for any decl in the module's seamcheck row (i.e. no residual `erw` token in any proof body or comment).
+  - `change` count **not higher** (stays ≤ 1).
+  - Notes record before/after `set_option`/`erw`/`change` counts (`grep -c` or `python3 dashboard/generate.py`, and note the comment-vs-code discrepancy), seamcheck before/after (hidden + weak_markers), GATE PASS, and a per-site outcome table (137/173/193/87). Add a **Lessons:** block of 1–5 bullets (e.g. whether `simp only` vs pinned `rw` was needed at site 193; whether the generic lemma should later be lifted to a shared module so `DualFreeBiproductIso`/`RelativeTNCoeffId` reuse it; whether to keep it `@[simp]`).
+
+  ## If a session runs out of budget (PORT_STANDARD §3: ≤ 25 tool calls per definition)
+  Commit the green work (lemma + whichever sites are done, module building, gate passing on what landed), leave the task status **open**, and write notes: which sites are repointed, which remain `erw`, which comments are reworded, the exact `rw` error for any site that resisted, and the current counts. Never leave the module red or the gate failing; never force a site with a `change`/flag to 'finish'. A verified fix that belongs in another file is `deferred` with the task named, never `difficult`.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/FiniteNakayamaTatePontryaginNatDeflGenuineRecon.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 0, "erw": 3, "change": 1, "respectTransparency": 0, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-07 (complete).
+  Counts before → after: scoped core set_option 0 → 0; erw tactic sites 3 → 0 (dashboard/generate.py: 0 `::erw` keys for
+  the module; raw `grep -c erw` 8 → 0, the 5 comment mentions reworded/removed); change 1 → 1 (line 87, now ~94, untouched).
+  Seamcheck before (port/cft): fail_hidden 5, hidden_needs_ours 0, weak_markers erw on genuineFixedComp_bijective and
+  genuineFixedComp_equivariant_apply. After: fail_hidden 5 (same rows, all Mathlib-only needs: Rep.ihom, Submodule.subtype,
+  …), hidden_needs_ours 0, no erw in any weak_markers; the new lemma ihom_obj_ρ_apply_coe checks OK.
+  Added `theorem ihom_obj_ρ_apply_coe` (plain theorem, no @[simp], := rfl) in section GenericRecon; verdict
+  dashboard/definitions/CFT.ClassFormations.ihom_obj_ρ_apply_coe.json (api-lemma).
+  Per-site: 137 (genuineFixedComp_bijective) `rw [ihom_obj_ρ_apply_coe] at hfs` — plain, unpinned;
+  173 (hσ in genuineFixedComp_equivariant_apply) `rw [ihom_obj_ρ_apply_coe (A := …) (B := …) (x := φ), hkey]` — pinned;
+  193 `rw [ihom_obj_ρ_apply_coe (A := Rep.res π A) (B := D) (x := subtype ∘ₗ φ)]` — pinned;
+  87 change — left as is (soft debt unchanged).
+  Lessons:
+  - next time, when the goal applies `.ρ g` of a `Rep.ihom` object to a plain `LinearMap` (not a carrier element), expect
+    an unpinned carrier-spelling lemma to miss: the goal term itself is not type-correct at `implicit` (rw reports "target
+    expression is not type-correct under the implicit transparency"); pin `(A := …) (B := …) (x := φ)` by name — the
+    elaborator accepts `x := φ` at default once A, B are fixed, and kabstract then matches syntactically. `(x := φ)`
+    alone fails (mvars in the expected type) and `simp only [lemma]` makes no progress.
+  - next time, the `ihom_obj_ρ_apply_coe` restatement is generic over the group: lift it to a shared module (e.g. a
+    CFT/ForMathlib Rep file) when DualFreeBiproductIso.lean:173 (erw) / RelativeTNCoeffId.lean:131-162 (change) are reduced,
+    rather than restating it a third time.
+  - watch for: `python3 dashboard/generate.py` rewrites dashboard/index.html and SUMMARY.md in place; `git checkout` them
+    before committing a debt task.
+

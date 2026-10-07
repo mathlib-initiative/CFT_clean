@@ -1,0 +1,92 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-continuousinfresreccolimgeneric-1
+title: 'Debt reduction: ContinuousInfResRecColimGeneric — 3 set_option, 0 erw: drop 2 respectTransparency by mirroring the
+  flag-free A-twin, verify+record the 3rd'
+status: open
+priority: default
+depends_on: []
+summary: 'The module has 3 scoped core set_options (all backward.isDefEq.respectTransparency=false), 0 erw, 3 change tactics.
+  Two sites (errorLayerLeftEpiAppΦ_epi L105, errorLayerLeftEpiNatTransΦ L348) are the same `(layerKerInfLeftΦ).obj ≡ kernel(kerInfShiftPcat)`
+  boundary whose A-hard-wired twins (errorLayerLeftEpiApp_epi, errorLayerLeftEpiNatTrans in ContinuousInfResRecColim.lean)
+  are already flag-free with byte-identical proofs after the @[implicit_reducible] tags landed — high chance of honest removal;
+  L348 is currently UN-annotated so it must end in a removal or a recorded reason. The third site (errorLayerLeftEpiNatTransΦ_codomain_square
+  L298) folds the δ-epi naturality and the A-twin re-measure (2026-10-07) showed flag-off hides conjQuotientRepresentation
+  (an ours constant) — expected keep, verify-and-record only. Expected yield: 2 of 3 set_options removed, the surviving one
+  annotated with existing verdicts; change count must stay ≤3; no erw to touch.'
+description: |
+  # Debt reduction — CFT/ProfiniteCohomology/ContinuousInfResRecColimGeneric.lean
+
+  Task id: `port-debt-profinitecohomology-continuousinfresreccolimgeneric-1`. Read everything through `git -C /home/edison/workspace/CFT_clean show port/cft:<path>`; the integration branch is the local ref `port/cft`. Work on a build checkout per the swarm's normal flow; do not invent statement changes.
+
+  ## Counts before (this module, port/cft)
+  - Scoped **core** `set_option … in` (not `linter.*`): **3**, all `backward.isDefEq.respectTransparency false`.
+    - L105 on `instance errorLayerLeftEpiAppΦ_epi`
+    - L298 on `theorem errorLayerLeftEpiNatTransΦ_codomain_square`
+    - L348 on `noncomputable def errorLayerLeftEpiNatTransΦ`
+  - `erw`: **0** (nothing to demote; `sweep_erw.py` is not needed here).
+  - `change` tactics: **3** (L81 inside `errorLayerLeftCohIsoΦ`'s carrier-iso proof, L247 inside `errorLayerLeftEpiNatTransΦ_domain_square`, L365 inside `errorLayerLeftEpiNatTransΦ.naturality`). This is the soft-debt baseline — **it must not rise**.
+  - `maxHeartbeats`/`maxRecDepth`: 0.
+
+  ## Edison's principle (one sentence)
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and a site is reduced only when the line is **gone and the proof is honest at standard transparency** — never by hiding the debt (TechDebt §F40).
+
+  ## The no-hiding test (a site is NOT reduced if any of these is true)
+  - the `set_option … in` was replaced by a `change`/`show`-only bridge, or the module's `change` count rose above 3;
+  - an `erw`↔flag swap happened, or a marker was moved onto a definition (def-level flag = §P3 debt);
+  - a `simp`/`unfold` of one of our own defs (`layerKerInfLeftΦ`, `conjQuotientRepresentation`, …) leaves a hidden `ours` seam that seamcheck flags;
+  - a file-level option, a `sorry`, or any statement/hypothesis change was introduced (`port_gate_check.py sigdiff port/cft` must print `rule 5 OK`);
+  - the flag was dropped but seamcheck/seamprobe `needs_ours` names a CFT constant (the flag was only hiding it).
+
+  ## Inventory
+
+  | Line | Declaration | Kind | Why the flag is load-bearing | Ledger today |
+  |---|---|---|---|---|
+  | 348 | `errorLayerLeftEpiNatTransΦ` (def) | respectTransparency | `naturality` proof's associativity `rw`s see `(layerKerInfLeftΦ).obj Q ≡ kernel(kerInfShiftPcat …)` only at reduced transparency; boundary crosses Mathlib `ShortComplex.functorEquivalence.inverse` on top of tagged CFT wrappers | **NO annotation** (ledger gap) |
+  | 105 | `errorLayerLeftEpiAppΦ_epi` (instance) | respectTransparency | `rw [errorLayerLeftEpiAppΦ]; epi_comp` unifies the body's codomain `kernel(kerInfShiftPcat …)` with the ascribed `(layerKerInfLeftΦ).obj V` — same boundary as L348 | `upstream`, needs `ShortComplex.functorEquivalence`, `FunctorEquivalence.inverse` (Mathlib-only, no ours) |
+  | 298 | `errorLayerLeftEpiNatTransΦ_codomain_square` (thm) | respectTransparency | δ-epi `hnat` + `kerInfShiftLeftEpi_change_square` fold matches only up to `Normal`-instance / `conjQuotientRepresentation` defeq | `construction`, needs `kerInflationRecShortComplexChange` (api-lemma); note: "may over-declare, pending re-measure" |
+
+  Facts to lean on (already landed on port/cft):
+  - A-hard-wired twins in `CFT/ProfiniteCohomology/ContinuousInfResRecColim.lean` are the precedent. `errorLayerLeftEpiApp_epi` (L161) and `errorLayerLeftEpiNatTrans` (L432) are **already flag-free** with proofs that are **structurally identical** to the Φ versions (modulo the `A` ↔ `sys` / `Rep.quotientToInvariants A` ↔ `sys.Φ` coefficient substitution — not a literal byte-for-byte copy) — their `set_option`s were removed once the tags landed (the `respectTransparency false` wording that survives above each is an explanatory comment only, with no `set_option` line). The twin `errorLayerLeftEpiNatTrans_codomain_square` (theorem at L396, flag at L386) **still carries the flag**: sibling task `port-debt-profinitecohomology-continuousinfresreccolim-1` re-measured it (2026-10-07) and found flag-off hides `conjQuotientRepresentation` (`needs_ours` non-empty) → reverted.
+  - Enabling `@[implicit_reducible]` tags already in place (in-source): `errorLayerLeftEpiNatTransΦ`, `errorLayerLeftCohIsoΦ`, `errorLayerLeftChangeMidΦ`, `layerKerInfLeftΦ` (SESGeneric:467/468), `layerKerInfRecShortComplexΦ` (SESGeneric:455/456), `kerInfShiftPcat` (has a verdict file). Note that `errorLayerLeftEpiNatTransΦ`, `errorLayerLeftCohIsoΦ`, `errorLayerLeftChangeMidΦ`, `layerKerInfLeftΦ`, `layerKerInfRecShortComplexΦ` are tagged in-source but currently have **no** `dashboard/definitions/` verdict file — see step 4.
+  - rfl API lemma `layerKerInfLeftΦ_obj` (SESGeneric:497), proven `rfl`: `(layerKerInfLeftΦ U sys m).obj V = (kerInfShiftKerPcatFunctor (layerImgQuot U V…) m).obj (sys.Φ V)` — the goal's-spelling restatement to reach for if functorEquivalence blocks a flag-free `rw`. This is a named restatement lemma used by plain `rw`, NOT an `unfold`/`simp` of `layerKerInfLeftΦ`; it is on the approved side of the no-hiding test.
+  - Difference that may matter: the A-twin's `layerKerInfLeft` is a **direct** functor whose `layerKerInfLeftMap`/obj is a plain functor application, whereas `layerKerInfLeftΦ.obj` is `.X₁` of a ShortComplex built by `ShortComplex.functorEquivalence.inverse` — so the Φ boundary has one extra Mathlib layer the A-case did not. Measure; do not assume the A-twin removal transfers for free.
+  - `errorLayerLeftEpiNatTransΦ_domain_square` (theorem at ≈L221) is already **flag-free** (comment "No transparency marker …"); leave it.
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group 1 — L348 `errorLayerLeftEpiNatTransΦ` (do first; closes the ledger gap).** Same spelling clash as L105. Delete the `set_option … in`, `lake build`. If the build fails on the associativity `rw`s (functorEquivalence boundary), insert a goal's-spelling restatement before the chain: `rw [layerKerInfLeftΦ_obj]` and/or the `layerKerInfSCMapΦ` τ-API (named rfl/API lemmas, not a `change`/`show` bridge) so the squares' middle objects are syntactic, then the `rw [← Category.assoc, …]` chain. Build + seamcheck. Outcome A: green, hidden ours 0 → flag removed (no annotation existed, nothing to delete). Outcome B: residual `needs_ours` names a CFT constant → revert, keep the flag, and **add** an `upstream` annotation keyed `CFT.ProfiniteCohomology.ContinuousInfResRecColimGeneric::backward.isDefEq.respectTransparency=false::errorLayerLeftEpiNatTransΦ` naming `ShortComplex.functorEquivalence`/`FunctorEquivalence.inverse` (mirror the L105 entry). Either way this site ends with a recorded reason.
+
+  **Group 2 — L105 `errorLayerLeftEpiAppΦ_epi`.** Apply the group-1 result (plain removal, or removal after `rw [layerKerInfLeftΦ_obj]`). Its existing annotation already certifies a Mathlib-only residual, so a flag-off build with hidden ours 0 is the expected honest outcome; then **delete** the now-dead annotation entry. If a CFT constant appears in `needs_ours`, keep the flag and refresh the existing `upstream` annotation's `task`/`date` to this task.
+
+  **Group 3 — L298 `errorLayerLeftEpiNatTransΦ_codomain_square` (do last; verify-and-record).** Distinct boundary (`conjQuotientRepresentation`), not the LEFT-term clash. Re-measure flag-off with `python3 scripts/seamprobe.py` (or `dashboard/tools/seam_blockours_probe.py`) at the gate budget. Expected, matching the A-twin: flag-off hides `conjQuotientRepresentation` → **keep** the flag. Fix the annotation so its cause and `needs` match the probe and cite only verdicts that exist: `CFT.Foundations.kerInflationRecShortComplexChange` (api-lemma) and `CFT.Foundations.conjQuotientRepresentation` (api-lemma). Remove the flag only if the probe returns empty `needs_ours` at a real budget. Do not reorder the `omit … in` / `set_option … in` lines (current order — `omit` above `set_option` — is the seamcheck-correct one per TechDebt §9).
+
+  ## Procedure
+  1. Read TechDebt Part I **§8 "Defeq & transparency"** (line ~934), **§9 `set_option` placement** (~1636), **§10 "erw"** (~1664), **§13 "Proof golf"** (~1880), and Part III **§F40** (~5904) before touching code. Read the A-twin proofs at ContinuousInfResRecColim.lean:161 and :432 — they are the pattern.
+  2. Work **group by group** in the order above (L348 → L105 → L298). Keep each group's edit minimal.
+  3. After each group: `lake build CFT.ProfiniteCohomology.ContinuousInfResRecColimGeneric`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.ContinuousInfResRecColimGeneric` and read the **hidden** and **declared** rows; for any kept flag, read `needs_ours`. For L298 also run the ours-blocked probe.
+  4. One verdict file per definition you newly tag or add an API lemma for, under `dashboard/definitions/`, with `task: port-debt-profinitecohomology-continuousinfresreccolimgeneric-1`. If you lean on the Φ LEFT-term wrappers as the construction cause, note that `layerKerInfLeftΦ` and `layerKerInfRecShortComplexΦ` are tagged in-source but have **no verdict file** — add one (verdict: tagged, transparent wrapper, with the build/seamcheck evidence). Do not re-tag; they are already `@[implicit_reducible]`.
+  5. `sweep_erw.py` is not applicable (0 erw). Do not run it.
+  6. Final: `python3 scripts/port_gate_check.py sigdiff port/cft` on the module → must be `rule 5 OK`; run the module through the gate (`scripts/port-gate.sh`) → `GATE PASS` (keep cache as the gate sets it; never disable cache for speed).
+
+  ## Exit criteria
+  - Module builds green; **GATE PASS**.
+  - `seamcheck` hidden `ours` = **0** (and list any undeclared rows with non-empty `needs_ours`).
+  - `set_option` and `erw` counts **strictly lower** than before, OR every remaining site carries a cause the ledger can hold (an `upstream` annotation naming the Mathlib decl, or a `construction` annotation whose definitions have verdicts). Expected realistic end state: 2 of 3 set_options removed (L348, L105), L298 kept with a correct construction/upstream annotation citing existing verdicts; erw stays 0.
+  - `change` count **not higher** than 3.
+  - `sigdiff` vs port/cft = `rule 5 OK`.
+  - Notes record before/after counts and a **per-site outcome table** (removed / kept-with-reason, and the seamcheck + probe numbers).
+  - A **Lessons:** block of 1–5 bullets (e.g. whether the A-twin flag-free pattern transfers across the extra `functorEquivalence` layer; whether `layerKerInfLeftΦ_obj` was needed; the L298 conjQuotientRepresentation residue).
+
+  ## If the session runs out
+  Commit only green work (never a red tree); leave the task status open; write `notes:` with the per-site outcome table so far (which flags were removed, which re-measurements ran and their numbers, any verdict/annotation files added), and the next action. Do not leave a flag removed with a failing build or a hidden ours seam — revert that site first.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/ContinuousInfResRecColimGeneric.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 3, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.

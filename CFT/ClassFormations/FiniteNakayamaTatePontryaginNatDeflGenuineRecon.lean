@@ -71,6 +71,13 @@ section GenericRecon
 
 variable {k : Type} [CommRing k] {H H' : Type} [Group H] [Group H']
 
+/-- Mathlib's `Rep.ihom_obj_ρ_apply`, restated with `.ρ g` coerced at the `Rep` carrier
+`((Rep.ihom A).obj B).V` (Mathlib's statement coerces at `Representation k G (A →ₗ[k] B)`,
+which plain `rw` does not match against goals that carry the `Rep`-carrier coercion). -/
+theorem ihom_obj_ρ_apply_coe {G : Type} [Group G] {A B : Rep k G} (g : G)
+    (x : ((Rep.ihom A).obj B).V) :
+    ((Rep.ihom A).obj B).ρ g x = B.ρ g ∘ₗ (x : A.V →ₗ[k] B.V) ∘ₗ A.ρ g⁻¹ := rfl
+
 /-- Post-composition with `D^{ker π} ↪ D.V` sends a hom `A.V →ₗ D^{ker π}` to a
 `ker π`-invariant hom `A.V →ₗ D.V`: because `ker π` acts *trivially* on the
 inflated first slot `Rep.res π A`, the internal-hom conjugation reduces to the
@@ -126,15 +133,13 @@ theorem genuineFixedComp_bijective (π : H' →* H) (A : Rep k H) (D : Rep k H')
     exact DFunLike.congr_fun h2 x
   · rintro ⟨f, hf⟩
     -- The invariant hom `f` (as a plain `LinearMap` inside `codRestrict`) lands in
-    -- `D^{ker π}`; `erw [ihom_obj_ρ_apply]` exposes the internal-hom conjugation.
+    -- `D^{ker π}`; `rw [ihom_obj_ρ_apply_coe]` exposes the internal-hom conjugation.
     refine ⟨LinearMap.codRestrict (invariants (D.ρ.comp π.ker.subtype)) f (fun a => ?_), ?_⟩
     · rw [Representation.mem_invariants]
       intro s
       have hfs := (Representation.mem_invariants _ _).mp hf s
       rw [MonoidHom.comp_apply] at hfs
-      -- `erw` (`rw` finds no occurrence): the lemma coerces `.ρ g` at
-      -- `Representation k G (A →ₗ[k] B)`, the goal at the `Rep` carrier.
-      erw [Rep.ihom_obj_ρ_apply] at hfs
+      rw [ihom_obj_ρ_apply_coe] at hfs
       have hres : (Rep.res π A).ρ (π.ker.subtype s)⁻¹ = 1 := by
         rw [Rep.coe_res_obj_ρ', map_inv,
           show π (π.ker.subtype s) = 1 from MonoidHom.mem_ker.mp s.2, inv_one, map_one]
@@ -163,14 +168,14 @@ theorem genuineFixedComp_equivariant_apply (π : H' →* H) (e : (H' ⧸ π.ker)
     rw [Rep.coe_res_obj_ρ', Rep.coe_res_obj_ρ']
     congr 1
     rw [MulEquiv.coe_toMonoidHom, ← QuotientGroup.mk_inv, he]
-  -- Expand the internal-hom action on the source (`φ` genuine, so `erw` fires).
+  -- Expand the internal-hom action on the source (at the `Rep`-carrier spelling).
   have hσ : ((Rep.ihom (Rep.res e.toMonoidHom A)).obj (Rep.quotientToInvariants D π.ker)).ρ
         (QuotientGroup.mk g) φ
       = (Rep.quotientToInvariants D π.ker).ρ (QuotientGroup.mk g) ∘ₗ φ ∘ₗ
           (Rep.res π A).ρ g⁻¹ := by
-    -- `erw` (`rw` finds no occurrence): the lemma coerces `.ρ g` at
-    -- `Representation k G (A →ₗ[k] B)`, the goal at the `Rep` carrier.
-    erw [Rep.ihom_obj_ρ_apply]; rw [hkey]
+    -- `φ` is a plain `LinearMap`, so the carrier element is pinned by name.
+    rw [ihom_obj_ρ_apply_coe (A := Rep.res e.toMonoidHom A)
+      (B := Rep.quotientToInvariants D π.ker) (x := φ), hkey]
   apply Subtype.ext
   show ((genuineFixedComp π A D
         (((Rep.ihom (Rep.res e.toMonoidHom A)).obj (Rep.quotientToInvariants D π.ker)).ρ
@@ -188,9 +193,8 @@ theorem genuineFixedComp_equivariant_apply (π : H' →* H) (e : (H' ⧸ π.ker)
               (Rep.res π A).V →ₗ[k] D.V)
         from rfl,
     genuineFixedComp_coe]
-  -- `erw` (`rw` finds no occurrence): the lemma coerces `.ρ g` at
-  -- `Representation k G (A →ₗ[k] B)`, the goal at the `Rep` carrier.
-  erw [Rep.ihom_obj_ρ_apply]
+  rw [ihom_obj_ρ_apply_coe (A := Rep.res π A) (B := D)
+    (x := (invariants (D.ρ.comp π.ker.subtype)).subtype ∘ₗ φ)]
   refine LinearMap.ext fun x => ?_
   rfl
 

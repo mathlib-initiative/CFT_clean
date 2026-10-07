@@ -1,0 +1,109 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-continuousinfresexact-1
+title: 'Debt reduction: ContinuousInfResExact — 1 set_option, 2 erw: Mathlib homologyFunctor δ-diamond, remove via homologyFunctor_map
+  API or re-validate upstream'
+status: complete
+priority: default
+depends_on: []
+summary: 'ContinuousInfResExact has 1 core set_option (line 1606, `respectTransparency.types false`) and 1 erw (line 1665,
+  2 lemma-sites), both on `continuousInfResShiftStep_comm_right_apex`, plus 3 baseline `change` tactics. Both removable sites
+  are already declared `cause: upstream` (needs `HomologicalComplex.homologyFunctor`, task l40-1) and the own wrappers `forgottenContCohomologyFunctor`/`forgottenContCochainComplex`
+  are already implicit_reducible-tagged — so tagging is done and the residual is a pure Mathlib `homologyFunctor`/`homologyMap`-vs-`homology`
+  object diamond. The only honest removal route is a Mathlib API lemma at the goal''s spelling (restated `hc''` / `homologyFunctor_map`);
+  a count drop is not guaranteed and a re-validated KEEP with a refreshed upstream annotation is a legitimate F40 outcome.
+  The drafted task forbids the tempting hiding moves here (change-bridge, erw/flag swap, unfolding the tagged own defs).'
+description: |
+  ## Debt-reduction task: `CFT/ProfiniteCohomology/ContinuousInfResExact.lean`
+
+  **Task id:** `port-debt-profinitecohomology-continuousinfresexact-1`
+  **Module:** `CFT/ProfiniteCohomology/ContinuousInfResExact.lean` (2040 lines, landed on `port/cft`)
+  **Counts before:** core `set_option` (non-linter) = **1**; `erw` lemma-sites = **2**; `change` (soft debt, baseline) = **3**.
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and reduction is *not* hiding — a site counts as reduced only when the line is gone AND the proof is honest at standard transparency.
+
+  **No-hiding test (a site is NOT reduced if the fix is any of these):**
+  - a `change`/`show`-only bridge replacing the flag/erw (the `change` count, 3, must not rise);
+  - an `erw`↔flag swap in either direction;
+  - moving a marker onto a definition, or a file-level option / `sorry`;
+  - `simp`/`unfold` of our own `def` that seamcheck then flags as a hidden `ours` seam;
+  - any statement/hypothesis change (`scripts/port_gate_check.py sigdiff port/cft` must stay `rule 5 OK`).
+
+  ### Up-front reality (read before you start)
+  All removable debt in this module is concentrated in **one declaration**, `continuousInfResShiftStep_comm_right_apex`, and **both sites are already declared `cause: upstream`** (annotation key `CFT.ProfiniteCohomology.ContinuousInfResExact::backward.isDefEq.respectTransparency.types=false::continuousInfResShiftStep_comm_right_apex`, `needs: ["HomologicalComplex.homologyFunctor"]`, task `port-profinitecohomology-l40-1`, 2026-10-05). That annotation's probe found `needs_ours = []` (minimal set Mathlib-only: `homologyFunctor`, `homologyMap`, ShortComplex homology data) and `BLOCKOURS-DEFAULT OK`, and it already names the `erw` as kept for the same diamond. Our own wrappers `forgottenContCohomologyFunctor` and `forgottenContCochainComplex` are **already `@[implicit_reducible]`** with verdicts (`dashboard/definitions/`, task `port-profinitecohomology-l06-1`). So tagging is done; the only honest removal route left is a **Mathlib-facing API lemma at the goal's spelling**. A count drop is NOT guaranteed — a re-validated KEEP with a refreshed upstream annotation is a legitimate F40 outcome ("closing that gap is part of the task even where nothing can be removed"). Do not reach for a hiding move to force the number down.
+
+  ### Inventory (site index · line · decl · kind · why · honest approach · hiding risk)
+  | # | line | decl | kind | why it is there | honest approach | hiding risk |
+  |---|------|------|------|-----------------|-----------------|-------------|
+  | 1 | 1606 | `continuousInfResShiftStep_comm_right_apex` | `respectTransparency.types` | Guards `rw [reassoc_of% hc]` (1664). hc is spelled via `(forgottenContCohomologyFunctor m).obj X` (= `homology (forgottenContCochainComplex.obj X) m` only via implicit_reducible + Mathlib `homologyFunctor` unfold); LHS is a `homologyMap` codomain. At `instances` transparency `rewrite` finds no occurrence; `.types false` relaxes the type-level check so it matches. | §8/§10 API-lemma route: restate `hc` as `hc'` on the `homologyFunctor`-applied object (source restatement at goal's spelling), OR `rw` a Mathlib `_obj` junction lemma to unify spellings, then `rw [reassoc_of% hc']` flag-free. Else KEEP + refresh upstream annotation. | No `change`/`show` bridge; no erw/flag swap; no new def-marker; no unfold of own defs; no stmt change. |
+  | 2 | 1665 | `continuousInfResShiftStep_comm_right_apex` | `erw` (`Iso.hom_inv_id_assoc`) | Residual `oU_S.hom ≫ oU_S.inv` on RHS across the same `(forgottenContCohomologyFunctor m).obj` vs `homology (...).m` diamond; `rw`/`simp only` refuse the cancellation at `instances`, `erw` cancels up to full defeq. | §10 Mathlib-API-first: `rw [HomologicalComplex.homologyFunctor_map]` / `homologyMapIso_inv` / `Iso.hom_inv_id_apply` to unify spelling, then plain `rw [Iso.hom_inv_id_assoc]`. Only lands if Group 1 unifies the spelling. | No change-bridge, no flag swap, no own-def unfold; `sweep_erw.py` only AFTER an API lemma lands. |
+  | 3 | 1665 | `continuousInfResShiftStep_comm_right_apex` | `erw` (`Category.assoc`) | Trailing reassociation of a term still spelled through the diamond; plain `rw [Category.assoc]` not type-correct at `.implicit`. | Falls out once Groups 1-2 unify the spelling; then plain `rw`. No independent fix. | Demoting only one of the two erw lemmas leaves one erw site on the ledger — fix both or keep both. |
+
+  The 3 `change` tactics (lines 1071, 1083, 1946; in `layerInfResDiagram_homology_colim_isZero_base` ×2 and `mono_layerInfResDiagram_map_colim_f`) are the soft-debt baseline. Do not touch them and do not let the count exceed 3.
+
+  ### Grouped plan (ordered by expected yield)
+  - **Group 1 (site 1, line 1606):** remove the `.types false` flag by unifying the `(forgottenContCohomologyFunctor m).obj X` ↔ `homology (forgottenContCochainComplex.obj X) m` spelling with a Mathlib-facing API lemma (restated `hc'`, or a `_obj` junction lemma), then `rw [reassoc_of% hc']`. Highest yield — the one count drop the module can offer.
+  - **Group 2 (site 2, line 1665 `Iso.hom_inv_id_assoc`):** `rw [HomologicalComplex.homologyFunctor_map]` (or `homologyMapIso_inv`/`Iso.hom_inv_id_apply`) then plain `rw [Iso.hom_inv_id_assoc]`. Shares Group 1's root cause.
+  - **Group 3 (site 3, line 1665 `Category.assoc`):** resolves automatically once Groups 1-2 unify the spelling; confirm it demotes to plain `rw`. Run `sweep_erw.py` only here.
+  - **Group 4 (validation & ledger):** build + seamcheck after every group; verdict files for any new/retagged def; refresh the upstream annotation for every site that stays; final sigdiff/gate.
+
+  ### Procedure
+  1. Read TechDebt Part I **§8** (Defeq & transparency, ~934-1635), **§10** (erw, ~1664-1879, note the order-of-preference and "Check Mathlib's API before keeping an inherited bridge": `homologyFunctor_map`, `homologyMapIso_inv`, `Iso.hom_inv_id_apply`), and **§13** (proof golf, ~1880-2182) before editing. Confirm the existing annotations: `git show port/cft:dashboard/annotations.json` (grep `ContinuousInfResExact`) and the verdicts `git show port/cft:dashboard/definitions/CFT.ProfiniteCohomology.forgottenContCohomologyFunctor.json` and `...forgottenContCochainComplex.json`.
+  2. Work **group by group** (1 → 2 → 3). Stay within PORT_STANDARD §3's per-definition budget: ≤ 25 tool calls for `continuousInfResShiftStep_comm_right_apex`.
+  3. After each group: `lake build CFT.ProfiniteCohomology.ContinuousInfResExact`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.ContinuousInfResExact`; read the `hidden` rows (ours must stay 0) and the `declared` rows (down by any markers removed; list any undeclared row with a non-empty `needs_ours`, §F43).
+  4. For every definition you tag or every API lemma you add, write **one** `dashboard/definitions/<Name>.json` verdict with `"task": "port-debt-profinitecohomology-continuousinfresexact-1"` and the seamcheck evidence.
+  5. `python3 dashboard/tools/sweep_erw.py run --files CFT/ProfiniteCohomology/ContinuousInfResExact.lean` is allowed **only AFTER** the tags/API lemmas land, to demote what they freed — never as the opening move.
+  6. For every site that remains, leave a ledger-holding reason: the existing `upstream` annotation (refresh its note with the fresh seamcheck line so it matches the current proof) or, for anything new, a `construction` annotation whose definitions have verdicts.
+
+  ### Exit criteria
+  - Module green (`lake build` clean); **GATE PASS**.
+  - `seamcheck` hidden `ours` = **0**.
+  - `set_option` and `erw` counts strictly lower than before, **OR** every remaining site carries a ledger-holdable cause (an `upstream` annotation naming the Mathlib declaration, here `HomologicalComplex.homologyFunctor`; or a `construction` annotation whose defs have verdicts).
+  - `change` count **not higher** than 3.
+  - `python3 scripts/port_gate_check.py sigdiff port/cft` prints **rule 5 OK** for the module.
+  - Notes record before/after counts (`set_option`/`erw`/`change`), a per-site outcome table (removed / kept-annotated), seamcheck before+after, and a **Lessons:** block of 1-5 bullets.
+
+  ### If the session runs out
+  Commit the green work only (never a red build), leave the task status **open**, and write `notes:` with: current before/after counts, which group you reached, the per-site outcome so far, the last seamcheck result, and the next concrete step. Do not force a count reduction with a hiding move to "finish".
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/ContinuousInfResExact.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 2, "change": 3, "respectTransparency": 1, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-07 (worker): outcome KEEP (re-validated, annotation refreshed). No Lean change.
+  Counts before -> after: set_option core 1 -> 1, erw lemma-sites 2 -> 2, change 3 -> 3.
+  Per-site outcome:
+    #1 line 1606 `.types false` on continuousInfResShiftStep_comm_right_apex: KEPT, upstream annotation refreshed
+       (`…::backward.isDefEq.respectTransparency.types=false::continuousInfResShiftStep_comm_right_apex`).
+    #2/#3 line 1665 `erw [Iso.hom_inv_id_assoc, Category.assoc]`: KEPT (named in the same annotation).
+  Why no API lemma exists: the diamond is already in the statements of our ContinuousChangeCompat lemmas
+  (`forget_continuousRes_eq`, `homologyMap_resForgottenCochainMap`, `continuousForgottenRes_comm_δ`), which compose a
+  `homologyMap` (codomain `homology (fcc.obj X) n`) with `forgottenContCohomologyObjIso`/`δ` (spelled
+  `(forgottenContCohomologyFunctor n).obj X`); `forgottenContCohomologyObjIso` and `forgetHomologyNatIso` are themselves
+  spelled through Mathlib's `homologyFunctor`, so no goal-spelling restatement exists without a cast, and the statements
+  are frozen by port-source. Even `simp only [ModuleCat.hom_comp]` cannot split such a comp (the term is ill-typed at
+  `.implicit`), so elementwise routes die at the same place.
+  Dead ends (all in .lake/scratch, ~4 s per run): without marker — `rw [reassoc_of% hc]`, `simp only [reassoc_of% hc]`,
+  `congr 1; rw [← Category.assoc MD, ← Category.assoc, hc]`, `ext x; simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
+  at hx ⊢; rw [hx]`; with marker, without erw — `rw [.., Iso.hom_inv_id_assoc]`, `simp only [Category.assoc,
+  Iso.hom_inv_id_assoc]`, `rw [← Category.assoc, ← Category.assoc, Iso.hom_inv_id]`, `simp only [← Category.assoc,
+  Iso.hom_inv_id, Category.comp_id]`.
+  Seamcheck before = after (no Lean change): row declared, weak_markers [erw], needs_ours = [], module hidden_needs_ours = 0
+  (fail 7: 1 declared, 6 hidden upstream-only; 5 hb_timeout rows).
+  The only real fix is upstream of this module: restating the ContinuousChangeCompat lemmas so that `homologyMap` and the
+  bridge isos share one spelling (statement change -> not allowed in the port), or Mathlib making
+  `HomologicalComplex.homologyFunctor` obj reducible.
+  Lessons:
+  - Next time, before planning an API-lemma removal of a `homologyFunctor`-diamond flag, check whether the *statements* of the
+    lemmas the proof consumes already mix `homology (K) n` with `(F ⋙ homologyFunctor).obj`; if they do, no consumer-side
+    lemma can remove the seam — go straight to re-validate + refresh annotation.
+  - Next time, prototype goal-state variants in a scratch file importing the built module (`lake env lean .lake/scratch/T.lean`,
+    ~4 s) instead of rebuilding the 2000-line module; seamcheck on this module costs ~560 s at --jobs 4.
+  - Watch for: elementwise (`ext x; simp only [ModuleCat.hom_comp]`) is not an escape from an ill-typed-at-implicit comp —
+    `hom_comp` itself fails to match it.

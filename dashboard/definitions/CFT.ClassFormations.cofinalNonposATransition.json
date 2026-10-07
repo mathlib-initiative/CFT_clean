@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.cofinalNonposATransition",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] cofinalNonposATransition` after the def in the already-landed CFT/ClassFormations/NakayamaTateNonposLayerNatural.lean (signature text untouched); rebuild dependents; re-run seamcheck on NakayamaTateNonposResidualASideLeg.",
+   "outcome": "removed from the load-bearing set of cofinalNonposASideLeg",
+   "evidence": "seamcheck before/after (.lake/seams3.json runs): cofinalNonposASideLeg needs_ours went [tateSurjInflation, cofinalNonposATransition, cofinalNonposASideFactorIso, cofinalNonposASideFactor, finiteHeartAInflationCMH, pontryaginDualLayerCongr] -> [tateSurjInflation, cofinalNonposASideFactor, finiteHeartAInflationCMH, pontryaginDualLayerCongr] -> [finiteHeartAInflationCMH, pontryaginDualLayerCongr]; cofinalNonposASidePrimalMatch lost cofinalNonposASideFactorIso; full `lake build` green."
+  }
+ ],
+ "reason": "Transparent wrapper: the body is `(PontryaginDual.map (layerHomToMulCont ((finiteLayerSystem A (2 - i).toNat).map ((trivializingProperty A).ι.map f).op))).toMonoidHom`, i.e. a `.toMonoidHom` of a Mathlib map applied to a known layer morphism.",
+ "task": "port-classformations-l64-2",
+ "date": "2026-10-07"
+}

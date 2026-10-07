@@ -6,9 +6,14 @@
    "fix": "@[implicit_reducible] on all four of cofinalNonposASideFactor, cofinalCodomainBridge, cofinalCodomainCollapseIso, cofinalCodomainBridgeResidual",
    "outcome": "cofinalNonposASideFactor_trans_cofinalCodomainBridge (CofinalLayerCodomainBridgeCompat) becomes seam-free for ours: remaining load-bearing set is Mathlib's groupCohomology.functor only; full build green",
    "evidence": "seamcheck needs before: [cofinalCodomainBridge, cofinalCodomainBridgeResidual, groupCohomology.functor, cofinalCodomainCollapseIso, cofinalNonposASideFactor]; after: [groupCohomology.functor]"
+  },
+  {
+   "fix": "`attribute [implicit_reducible] cofinalNonposASideFactor` after the def in the already-landed CFT/ClassFormations/NakayamaTateNonposLayerNatural.lean (signature text untouched); rebuild dependents; re-run seamcheck.",
+   "outcome": "removed from the load-bearing set of cofinalNonposASideLeg",
+   "evidence": "seamcheck before/after (.lake/seams3.json runs): cofinalNonposASideLeg needs_ours went [tateSurjInflation, cofinalNonposATransition, cofinalNonposASideFactorIso, cofinalNonposASideFactor, finiteHeartAInflationCMH, pontryaginDualLayerCongr] -> [tateSurjInflation, cofinalNonposASideFactor, finiteHeartAInflationCMH, pontryaginDualLayerCongr] -> [finiteHeartAInflationCMH, pontryaginDualLayerCongr]; cofinalNonposASidePrimalMatch lost cofinalNonposASideFactorIso; full `lake build` green."
   }
  ],
- "reason": "Transparent wrapper: `pontryaginDualLayerCongr` of the composite layer iso `(Ĥ↔H).symm ≪≫ eqToIso ≪≫ CP.symm` of known isos (CFT/ClassFormations/NakayamaTateNonposLayerNatural.lean).",
- "task": "port-classformations-l64-1",
+ "reason": "Transparent wrapper: `pontryaginDualLayerCongr` of the composite layer iso `(Ĥ↔H).symm ≪≫ eqToIso ≪≫ CP.symm` of known isos (CFT/ClassFormations/NakayamaTateNonposLayerNatural.lean). | Transparent wrapper (iso relabel): the tactic body only builds `let`s and ends in `exact pontryaginDualLayerCongr e3` with `e3 = (tateCohomologyIsoGroupCohomology _ _).symm ≪≫ eqToIso _ ≪≫ (tateCohomologyIsoOfCompatiblePair _ _ _).symm`; `cofinalNonposASideFactor_eq` (rfl) records it as `pontryaginDualLayerCongr (cofinalNonposASideFactorIso …)`.",
+ "task": "port-classformations-l64-1, port-classformations-l64-2",
  "date": "2026-10-07"
 }

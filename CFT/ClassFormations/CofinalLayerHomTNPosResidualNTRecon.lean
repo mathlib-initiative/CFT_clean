@@ -389,6 +389,10 @@ noncomputable def residualCoeffReconMorphismC (C : Rep ℤ G) (U K : OpenNormalS
         ((K : Subgroup G).map (QuotientGroup.mk' (K : Subgroup G))) :=
   residualCoeffReconMorphism C U K hUK
 
+-- Transparent wrapper: tagged so consumers see through it at `.implicit` transparency
+-- (PORT_STANDARD.md §3 rule 3).
+attribute [implicit_reducible] residualCoeffReconMorphismC
+
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Compat lemma** for the C-side forward reconciliation morphism, pinning its
 `.hom` to the underlying-vector identity (mirrors `residualCoeffReconIso_hom_coe`

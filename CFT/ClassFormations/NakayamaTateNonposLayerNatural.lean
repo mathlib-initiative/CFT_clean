@@ -297,6 +297,10 @@ noncomputable def cofinalNonposATransition (i : ℤ) (hi : i ≤ 0)
   (PontryaginDual.map (layerHomToMulCont
       ((finiteLayerSystem A (2 - i).toNat).map ((trivializingProperty A).ι.map f).op))).toMonoidHom
 
+-- Transparent wrapper: tagged so consumers see through it at `.implicit` transparency
+-- (PORT_STANDARD.md §3 rule 3).
+attribute [implicit_reducible] cofinalNonposATransition
+
 /-- **First intermediate transition `tau1 f`** between the `f1`-targets at `V` and
 `W`, for a morphism `f : V ⟶ W` of the trivializing subsystem: the Hom-side
 deflation transition `cofinalNonposHomTransition` conjugated through the reduction

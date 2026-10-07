@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.ihom_obj_ρ_apply_coe",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "rfl restatement of Mathlib Rep.ihom_obj_ρ_apply at the Rep-carrier coercion spelling (no F:= override), used by plain rw at sites 137/173/193 (sites 173/193 pin A, B and x by name because the goal passes a plain LinearMap where the Rep carrier is expected)",
+   "outcome": "all three erw removed; proofs compile at standard transparency; seamcheck rows unchanged (5 hidden, all Mathlib-only needs, hidden_needs_ours 0) and erw gone from weak_markers",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.FiniteNakayamaTatePontryaginNatDeflGenuineRecon: fail_hidden 5, hidden_needs_ours 0, ihom_obj_ρ_apply_coe OK, weak_markers of genuineFixedComp_bijective/genuineFixedComp_equivariant_apply [] (were ['erw']); lake build CFT.ClassFormations.FiniteNakayamaTatePontryaginNatDeflGenuineRecon green, 0 warnings"
+  }
+ ],
+ "reason": "restated Mathlib lemma at the goal's carrier spelling so rw matches where erw was needed",
+ "task": "port-debt-classformations-finitenakayamatatepontryaginnatdeflgenuinerecon-1",
+ "date": "2026-10-07"
+}

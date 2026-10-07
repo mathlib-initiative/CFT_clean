@@ -1,0 +1,115 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-homologyrestrictionshapirocoeffalignmentdegonenaturalitypushmid-1
+title: 'Debt reduction: HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPushMid — 1 set_option, 0 erw: narrow/annotate
+  lone maxHeartbeats bump'
+status: complete
+priority: default
+depends_on: []
+summary: 'This landed module holds exactly one debt site: a single inherited `maxHeartbeats 800000` bump on `indIso_hom_eq_midMap_outerMap_carrier`
+  (line 69); it has zero `erw` and zero `change` tactics. The cap is burned by the final defeq reconciling two `≫` junctions
+  over Mathlib''s `Rep.barResolution`/`barComplex` and `Representation.trivial`; the honest fix targets (`midMap_fold`, `barGroupHomologyIso_inv_peel_carrier`)
+  live in the out-of-scope parent module, so the drafted task first attempts a within-file cheaper proof (profile with hbprof.py,
+  then close by opaque-arrow `Category.assoc` reassociation, removing the bump only if it compiles under 150000 with headroom),
+  and otherwise bisects the true minimum, narrows the cap, and refreshes the existing ledger-holding `perf` annotation. Exit
+  requires module green, GATE PASS, hidden ours 0, change count not above 0, and sigdiff rule 5 OK.'
+description: |
+  # Debt reduction — CFT.ProfiniteCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPushMid
+
+  **Module:** `CFT/ProfiniteCohomology/HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPushMid.lean`
+  **Task id:** `port-debt-profinitecohomology-homologyrestrictionshapirocoeffalignmentdegonenaturalitypushmid-1`
+  **Read everything through git only:** `git -C /home/edison/workspace/CFT_clean show port/cft:<path>`. Never read or edit the working tree except the one file you are allowed to change (this module). Do not touch any other module's file.
+
+  ## Counts before (dashboard method)
+  - scoped **core `set_option`** (non-`linter.*`): **1** — `maxHeartbeats` 1, `respectTransparency` 0, `maxRecDepth` 0
+  - **`erw`** (lemma-sites): **0** — every `erw` token in the file is inside a docstring/comment, not a tactic
+  - **`change`** tactics: **0**
+
+  This is a one-site module. Its only debt is a single inherited `maxHeartbeats 800000` bump. It already carries a strong `perf` annotation, so the realistic success is either an honest removal (cap gone, proof compiles with headroom) or a measured narrowing + refreshed annotation. Do **not** manufacture churn.
+
+  ## Edison's principle (§F40, 2026-10-03)
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and **reduction is NOT hiding the debt** — a site counts as reduced only when the line is gone *and* the proof is honest at the standard transparency.
+
+  ## The no-hiding test (a removal that fails any bullet is rejected)
+  - No `change`/`show`-only bridge standing in for the flag (dashboard `change` count must not rise above 0).
+  - No flag↔`erw` swap, and no `backward.isDefEq` transparency-flag swap to dodge the whnf.
+  - No moving the marker onto a definition or into a **parent-module** helper (`midMap_fold`, `barGroupHomologyIso_inv_peel_carrier`) — that is `§P3` def-level debt and edits another task's file.
+  - No `sorry`, no file-level option, no `simp`/`unfold` of one of our own defs that seamcheck then flags as a hidden `ours` seam.
+  - No statement/hypothesis change: `scripts/port_gate_check.py sigdiff port/cft` on this module must stay `rule 5 OK`.
+
+  ## Inventory (1 site)
+  | line | decl | kind | text | why needed | honest approach | hiding risk |
+  |---|---|---|---|---|---|---|
+  | 69 | `indIso_hom_eq_midMap_outerMap_carrier` | maxHeartbeats | `set_option maxHeartbeats 800000 in` | Proof is `rw [barGroupHomologyIso_inv_peel_carrier A K instK comm]` then `conv_rhs => rw [midMap_fold]`. Both rewrites key on opaque heads and are individually cheap; the cap is burned by the final defeq reconciling the two `≫` junctions — Mathlib's `Rep.barResolution` complex spelling (`barComplex k G` vs `(Rep.barResolution k G).complex`) at the restricted-bar `groupHomologyIso` index, plus `Representation.trivial` in the comparison `φ`. Residual is Mathlib-only; carriers `midMap`/`outerMap` are reached via rfl folds, so `needs_ours` is expected empty. | Heartbeat headroom rule (TechDebt ~L1872, §12: drop only if the final text compiles under `maxHeartbeats 150000`, checked by compiling) + §15 (hbprof/bisect): profile → try to close by opaque-arrow `Category.assoc` reassociation instead of an implicit deep-whnf rfl; drop the bump only if it then compiles under `maxHeartbeats 150000` with margin. Else bisect the true minimum, narrow with headroom, refresh the perf annotation. | change/show bridge; marker moved to parent `midMap_fold`/`peel_carrier`; flag swap; narrowing misreported as a count reduction. |
+
+  Existing annotation (keep it ledger-holding): key `CFT.ProfiniteCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPushMid::maxHeartbeats=800000::indIso_hom_eq_midMap_outerMap_carrier`, `cause: perf`, `needs: [Rep.barResolution, Representation.trivial]`, prior task `port-profinitecohomology-l12-1`. `cause: perf` IS ledger-holding (`scripts/port_gate_check.py` accepts `cause in construction|upstream|perf`). None of `midMap`/`outerMap`/`midMap_fold` has a `dashboard/definitions/` verdict file today (only unrelated `fNegMidMap`, `groupHomologyIsoOfCompatiblePair` exist) — you only create a verdict file if G1 adds an in-file tag/API-lemma def.
+
+  ## Grouped plan (ordered by yield)
+
+  **G1 (primary) — honest removal via profile + reassociation.** Read first: TechDebt's heartbeat headroom rule (~L1872, §12 "Warning hygiene": drop a bump only if the final text compiles under `set_option maxHeartbeats 150000 in` = 75% of the 200000 default, verified by compiling not profiling) and §15 (profiling/bisect). Profile: `python3 dashboard/tools/hbprof.py CFT/ProfiniteCohomology/HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPushMid.lean indIso_hom_eq_midMap_outerMap_carrier`. Read the per-tactic split and the whnf/isDefEq table (expect the `barComplex`/`barResolution` reconcile). Attempt a cheaper close that keeps every unification on opaque heads: after the two rewrites, discharge the remaining `≫`-shape by `simp only [Category.assoc]` / explicit `Category.assoc`/`Iso.hom_inv_id` rather than a deep-whnf rfl (secondary idea: the §13 "composite over an abstract `{C} [Category C]`" trick, which dropped a `maxHeartbeats 800000` in `port-classformations-l10-1-1`). If the edited proof compiles under `set_option maxHeartbeats 150000 in` with margin, **delete the bump** (set_option 1→0) and update the docstring lines citing "800000".
+
+  **G2 (fallback) — measure-and-narrow + annotation refresh.** If removal would require moving the marker to the parent or a change/show bridge (the expected outcome: the honest fix targets are out-of-scope parent lemmas and the residual is a Mathlib `barResolution`/`barComplex`/`trivial` defeq), bisect the operational minimum (`maxHeartbeats N in`, one file per N; §15), set the cap to the measured minimum with headroom, rewrite line 69's `-- measured` comment to the bisected `fails-at`/`passes-at`, and refresh the annotation (change its key to `...::maxHeartbeats=<newval>::...`; keep `cause: perf`; set `needs` to exactly the Mathlib constants in the hbprof whnf table; new `evidence`; `task` = this task id; today's date). Narrowing does **not** lower the `set_option` count — report it as quality, not a reduction.
+
+  **G3 (verify-and-hold).** Always: seamcheck before/after, gate, sigdiff, and the change/erw guards (below).
+
+  ## Procedure
+  1. Read `TechDebt.md` on `port/cft`: Part I §8 (defeq/transparency context, L934), the heartbeat headroom rule (~L1872, §12 "Warning hygiene"), §10 (erw order-of-preference, L1664), §13 (proof golf, L1880), and §15 (hbprof + bisect, L2271).
+  2. Work group by group (G1 then, only if needed, G2). After each change: `lake build CFT.ProfiniteCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPushMid`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPushMid` and read the `hidden`/`declared` rows.
+  3. If G1 adds an in-file tag or API lemma, write one `dashboard/definitions/<Def>.json` verdict per such def, stamped with this task id. (No parent defs — out of scope.)
+  4. `python3 dashboard/tools/sweep_erw.py run --files CFT/ProfiniteCohomology/HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPushMid.lean` is allowed **only after** any tags/API lemmas land, to demote what they freed — but this module has **0 erw**, so expect it to be a no-op; do not use it to manufacture work.
+  5. Run `python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPushMid.lean` and confirm `rule 5 OK`.
+
+  ## Exit criteria
+  - Module green (`lake build` clean) and **GATE PASS** (the full merge gate is the orchestrator's `scripts/port_gate_check.py`; locally confirm `lake build`, seamcheck, and sigdiff rule 5).
+  - seamcheck hidden `ours` = **0** (record any undeclared row with non-empty `needs_ours`, §F43 — expect none).
+  - `set_option` count **strictly lower** (bump removed) **OR** the single remaining site annotated with a cause the ledger holds (refreshed `perf` with Mathlib-only `needs` + measured `evidence`). `erw` stays 0.
+  - `change` count **not higher** (stays 0).
+  - sigdiff vs `port/cft`: **rule 5 OK**.
+  - Notes record before/after counts, the hbprof per-tactic result, the bisection (if run), and a per-site outcome table (site 69: removed | narrowed 800000→N | kept+annotated).
+  - A **Lessons:** block of 1–5 bullets (e.g. whether the barResolution/barComplex junction whnf is reducible within one module, or is intrinsically a parent/Mathlib seam).
+
+  ## If a session runs out
+  Commit only green work (never a broken `lake build`), leave the task status **open**, and write `notes:` capturing: current counts, the hbprof output, which budget the last green text used, and the next concrete step. Do not lower the cap below a value you have actually compiled.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPushMid.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 0, "change": 0, "respectTransparency": 0, "heartbeats_or_recdepth": 1}.
+
+  Session 1 (2026-10-07): DONE — site removed.
+  Counts before/after: set_option_core 1 -> 0 (maxHeartbeats 1 -> 0), erw 0 -> 0, change 0 -> 0, respectTransparency 0 -> 0.
+  Per-site outcome:
+  | line | decl | outcome |
+  |---|---|---|
+  | 69 | indIso_hom_eq_midMap_outerMap_carrier | removed (bump dead once the statement writes `Rep.ind.{_, _, _, u}`) |
+  Diagnosis: the timeout was never in the proof. Without the bump, `lake env lean` on a scratch copy reports
+  `97:12: (deterministic) timeout at whnf` at the STATEMENT's `≫` junction
+  (`inhomogeneousChainsIso (ind C)).hom ≫ coinvariantsTensorResProjectiveResolutionIso.inv`, i.e. elaborating
+  `(barComplex k G).coinvariantsTensorObj _ =?= (barResolution k G).complex.coinvariantsTensorObj _` while
+  `Rep.ind`'s 4th universe is still a metavariable). Writing `Rep.ind.{_, _, _, u}` (the annotation Mathlib's
+  `groupHomology.indIso` and our `indIso_hom_eq_chainMap_comp_groupHomologyIso_inv_classical` already use) makes the
+  declaration elaborate under `maxHeartbeats 40000`; `Rep.resFunctor.{u}` alone does not help (fails at 40000).
+  Statement unchanged: a scratch `run_cmd` compared the elaborated type with port-source's (`Expr ==` true, levels [u]);
+  sigdiff vs port/cft: rule 5 OK. Proof untouched (two keyed rewrites).
+  hbprof.py was not usable: it did not finish in 590 s on this module (no output) — scratch-file bisection was faster.
+  Annotation: the `::maxHeartbeats=800000::` entry is replaced by
+  `<Module>::upstream::indIso_hom_eq_midMap_outerMap_carrier` (cause upstream, needs Rep.barResolution,
+  Representation.trivial): seamcheck still reports this row as a hidden Mathlib-only seam (needs_ours []), so per
+  PORT_STANDARD rule 6 it is RELOCATED as an upstream record, not counted as a transparency reduction.
+  seamcheck after: 4 checked, 2 hidden fails, both needs_ours [] (this theorem and indIso_hom_eq_carriers_classical,
+  unchanged baseline rows). No definitions tagged, no verdict files.
+
+  Lessons:
+  - Next time a `maxHeartbeats` bump sits on a theorem whose STATEMENT composes Mathlib isos over `Rep.ind`/`resFunctor`,
+    first compile without the bump and read the error position: a timeout located in the signature means elaboration
+    of a `≫` junction, and an explicit universe (`Rep.ind.{_, _, _, u}`, per Mathlib's own comment in
+    `GroupHomology/Shapiro.lean`) can remove it without changing the elaborated statement.
+  - Verify "statement unchanged" for such source edits with a scratch `run_cmd` comparing `ConstantInfo.type` by
+    `==` against a `sorry`-copy of the port-source statement; sigdiff alone is text-level evidence.
+  - `dashboard/tools/hbprof.py` did not finish within the 600 s bash cap on this 250-line module; a scratch copy under
+    `.lake/scratch/` compiled with `lake env lean` at a lowered `maxHeartbeats` is the cheaper bisection (about 5 s each).

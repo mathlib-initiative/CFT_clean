@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.cofinalNonposASideFactorIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def in CFT/ClassFormations/NakayamaTateNonposResidualASideLeg.lean (ported in this task); rebuild; re-run seamcheck.",
+   "outcome": "removed from the load-bearing sets of cofinalNonposASideLeg and cofinalNonposASidePrimalMatch",
+   "evidence": "seamcheck before/after (.lake/seams3.json runs): cofinalNonposASideLeg needs_ours went [tateSurjInflation, cofinalNonposATransition, cofinalNonposASideFactorIso, cofinalNonposASideFactor, finiteHeartAInflationCMH, pontryaginDualLayerCongr] -> [tateSurjInflation, cofinalNonposASideFactor, finiteHeartAInflationCMH, pontryaginDualLayerCongr] -> [finiteHeartAInflationCMH, pontryaginDualLayerCongr]; cofinalNonposASidePrimalMatch lost cofinalNonposASideFactorIso; full `lake build` green."
+  }
+ ],
+ "reason": "Transparent wrapper: an iso composite `(tateCohomologyIsoGroupCohomology _ _).symm ≪≫ eqToIso _ ≪≫ (tateCohomologyIsoOfCompatiblePair _ _ _).symm` of known isos (the ModuleCat-level `e3` of cofinalNonposASideFactor).",
+ "task": "port-classformations-l64-2",
+ "date": "2026-10-07"
+}

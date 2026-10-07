@@ -66,7 +66,6 @@ universe u
 variable {k G : Type u} [CommRing k] [Group G] [DecidableEq G]
     (A : Rep.{u} k G) (K : Subgroup G)
 
-set_option maxHeartbeats 800000 in -- two giant-object junction whnf (peel + fold); technique 4/6
 /-- **Combined seam-killed, explicit-`DecidableEq` MIDDLE∘OUTER bar-side carrier peel**
 (`p15-degree-one-anchor-1-3-2`, route M1).
 
@@ -85,6 +84,14 @@ augmentation-compatibility hypothesis `comm` are exactly those of the OUTER peel
 `barGroupHomologyIso_inv_peel_carrier`, which this lemma consumes to remove the seam-carrying
 `barRes'` factor.
 
+The explicit universe `Rep.ind.{_, _, _, u}` in the statement (the same annotation Mathlib's
+`groupHomology.indIso` and `indIso_hom_eq_chainMap_comp_groupHomologyIso_inv_classical` use) does
+not change the elaborated statement; it fixes the induced representation's universe before the
+`≫` junction `(barComplex k G).coinvariantsTensorObj _ =`
+`(barResolution k G).complex.coinvariantsTensorObj _` is unified.  Without it, elaborating that
+junction whnf-storms past 200000 heartbeats (port-source carried `maxHeartbeats 800000` for it);
+with it the declaration elaborates under 40000.
+
 -- blueprint.tex foundations:shapiro (Prop. 1.13); foundations:restr-complete (Lemma 1.19) -/
 theorem indIso_hom_eq_midMap_outerMap_carrier (instK : DecidableEq ↥K)
     (comm : (ProjectiveResolution.lift (𝟙 (Rep.trivial k ↥K k))
@@ -93,7 +100,8 @@ theorem indIso_hom_eq_midMap_outerMap_carrier (instK : DecidableEq ↥K)
         ≫ (completeStandardRestrictedPosResolution (k := k) (G := G) K).π.f 0
       = ((Rep.resFunctor K.subtype).mapProjectiveResolution (Rep.barResolution k G)).π.f 0) :
     HomologicalComplex.homologyMap
-          ((groupHomology.inhomogeneousChainsIso (Rep.ind K.subtype (Rep.res K.subtype A))).hom ≫
+          ((groupHomology.inhomogeneousChainsIso
+              (Rep.ind.{_, _, _, u} K.subtype (Rep.res K.subtype A))).hom ≫
             (groupHomology.coinvariantsTensorResProjectiveResolutionIso K (Rep.res K.subtype A)
                 (Rep.barResolution k G)).inv) 1
         ≫ (@groupHomologyIso k ↥K _ _ instK (Rep.res K.subtype A) 1

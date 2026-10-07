@@ -728,16 +728,17 @@ theorem continuous_tateProfiniteδNeg (S : ShortComplex (Rep ℤ G)) (hS : S.Sho
       (tateProfiniteConnectingFiniteLayerNatTrans S hS U₀ h₁ h₂ h₃ i hi)
       (forget₂ FiniteGrp ProfiniteGrp) with hM
   -- `hom`-side compatibility of the cofinality iso with the projections.
-  have hom_pi : (Functor.Initial.limitIso F G₁).hom ≫ limit.π G₁ (F.obj V)
+  have hom_pi : (Functor.Initial.limitIso F G₁).hom ≫ limit.π G₁ V.1
       = limit.π (F ⋙ G₁) V := by
-    rw [← Iso.eq_inv_comp]
-    rw [Functor.Initial.limitIso_inv, limit.pre_π]
+    rw [← Iso.eq_inv_comp, Functor.Initial.limitIso_inv]
+    exact (limit.pre_π G₁ F V).symm
   -- `inv`-side compatibility of the cofinality iso with the projections.
   have inv_pi : (Functor.Initial.limitIso F G₃).inv ≫ limit.π (F ⋙ G₃) V
-      = limit.π G₃ (F.obj V) := by
-    rw [Functor.Initial.limitIso_inv, limit.pre_π]
-  rw [Category.assoc, Category.assoc]
-  erw [hom_pi, limMap_π M V, ← Category.assoc, inv_pi]
+      = limit.π G₃ V.1 := by
+    rw [Functor.Initial.limitIso_inv]
+    exact limit.pre_π G₃ F V
+  rw [Category.assoc, Category.assoc, hom_pi,
+    limMap_π (F := F ⋙ G₃) (G := F ⋙ G₁) M V, ← Category.assoc, inv_pi]
   rfl
 
 end LES

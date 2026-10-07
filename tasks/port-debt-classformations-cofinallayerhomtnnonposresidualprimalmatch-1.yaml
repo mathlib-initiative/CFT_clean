@@ -1,0 +1,121 @@
+schema_version: '1'
+id: port-debt-classformations-cofinallayerhomtnnonposresidualprimalmatch-1
+title: 'Debt reduction: CofinalLayerHomTNNonposResidualPrimalMatch — 5 set_option, 0 erw: apply-lemmas for the collapse-coeff
+  iso rfls'
+status: complete
+priority: default
+depends_on: []
+summary: 'Landed module, already through l62-1 (10 wrappers tagged, erw eliminated, one option dropped): 5 scoped core set_option
+  sites remain (2 `respectTransparency`, 3 `respectTransparency.types`), 0 erw, 7 `change`. All 5 are declared seams with
+  annotations citing verdicts that all exist. Keystone is site 261 (`residualNonposHomCollapseCoeffIso_hom_hom_apply_coe`),
+  whose `simp only [ourDef]; rfl` is the one clearly-reducible "unfold our own def" pattern and feeds POST (775) and the main
+  deliverable (971). Site 347 is genuinely `upstream` (Mathlib `Rep.ihom`/`linHom` carrier diamond) and will HOLD. Realistic
+  honest outcome: drop site 261 (and possibly 775/971/597) by adding underlying-vector apply lemmas (`cofinalNonposCoeffTransport_hom_hom_apply_coe`,
+  mid-iso apply lemmas) so the rfls close at standard transparency; otherwise re-confirm each remaining annotation holds.
+  Inventory taken at port/cft SHA 2bb0800e (ref is live — re-inventory before editing).'
+description: |
+  # Debt reduction — CFT/ClassFormations/CofinalLayerHomTNNonposResidualPrimalMatch.lean
+
+  **Task id:** `port-debt-classformations-cofinallayerhomtnnonposresidualprimalmatch-1`
+  **Module:** `CFT/ClassFormations/CofinalLayerHomTNNonposResidualPrimalMatch.lean` (1126 lines)
+  **Repository:** `/home/edison/workspace/CFT_clean`, integration branch = local ref `port/cft`.
+  **Baseline:** inventory taken at `port/cft` SHA `2bb0800e8fa5d3b6e9f7aec899c5a9e9ef398c13` (the ref is LIVE and moves under you — re-run the inventory greps on the current `port/cft` before editing; a "Genuine"-variant rewrite of this module was observed in flight).
+
+  ## Counts before
+  - scoped core `set_option … in` (non-`linter.*`): **5** — 2 × `backward.isDefEq.respectTransparency false` (lines 261, 971), 3 × `backward.isDefEq.respectTransparency.types false` (lines 347, 597, 775).
+  - `erw`: **0** (already eliminated in commit `6e2bcc0c1`).
+  - `change` tactics: **7** (lines 94, 106, 190, 339, 344, 362, 456) — the soft-debt before-number; it must **not rise**.
+  - heartbeat/recdepth options: **0**.
+
+  This module is already well-worked: `l62-1` tagged 10 transparent wrappers `@[implicit_reducible]`, added the API lemmas `residualNonposHomQuotEquiv_mk` / `kerQuotEquiv_cofinalNonposReducedQuot_symm_mk`, removed the `erw`, and dropped one non-load-bearing option. **All 5 remaining sites are already declared seams with annotations** (in `dashboard/annotations.json`) citing `dashboard/definitions/` verdicts that all exist. So this is proof/definition work under PORT_STANDARD §3 (≤ 25 tool calls per definition), not a sweep.
+
+  ## Edison's principle (F40, one sentence)
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and **reduction is removing the line with an honest proof at standard transparency — never hiding the debt.**
+
+  ## The no-hiding test (a change is rejected if it does any of these)
+  - replaces the option with a `change`/`show`-only bridge (the dashboard counts `change` as soft debt; the count of 7 must not rise);
+  - swaps `erw`↔flag, or moves a marker onto a definition (def-level markers are the §P3 debt);
+  - `simp`/`unfold` of one of our own `def`s that seamcheck then reports as a hidden `ours` seam;
+  - a file-level option, a `sorry`, or any statement/hypothesis change (`port_gate_check.py sigdiff port/cft` on the module must print `rule 5 OK`);
+  - holds a site with a cause that no longer explains it (e.g. keeping a `construction` note when the real residual need is the Mathlib `Rep.ihom` carrier → that is `upstream`).
+
+  ## Inventory (read each proof before touching it)
+
+  | Line | Declaration | Kind | Why the proof needs it | Honest approach | Hiding risk |
+  |---|---|---|---|---|---|
+  | 261 | `residualNonposHomCollapseCoeffIso_hom_hom_apply_coe` | `respectTransparency` | `simp only [residualNonposHomCollapseCoeffIso, cofinalNonposCoeffTransport, Iso.trans_hom, Rep.hom_comp, …comp_apply]; rfl`: unfolds our tagged iso and `cofinalNonposCoeffTransport` (NonposRecon.lean:155, **no apply lemma**), then `rfl` equates the 5-leg `≪≫` composite's underlying map (resIhomIso=refl, ihomPreIso, mapIso of layerQuotientInvariantsIso, cofinalNonposCoeffTransport=residualCoeffReconIso legs, (resIhomIso).symm) with `x1` on the W-fixed vector, through Mathlib `Rep.ihom` linHom carrier. | Add rfl lemma `cofinalNonposCoeffTransport_hom_hom_apply_coe` + `resIhomIso`/`ihomPreIso` apply lemmas; reuse `residualCoeffReconIso_hom_coe/_inv_coe`, `layerQuotientInvariantsIso_hom_hom_coe/_inv_hom_coe`; rewrite to `simp only [<apply lemmas>]; rfl` at standard transparency. **Keystone** (feeds 775, 971). | no `change`/`show` bridge; no `simp only [ourDef]`; if residual need is only `Rep.ihom`, re-annotate `upstream`. |
+  | 347 | `ihom_apply_eq_self_of_apply_eq_one` (private) | `respectTransparency.types` | `change (Representation.linHom X.ρ Y.ρ) g v = v; refine (…mem_invariants_iff_comm…).2 ?_; simp only […]` — the internal-hom carrier `((Rep.ihom X).obj Y).V` is Mathlib `linHom`, a `Module ℤ` diamond; the carrier TYPES are compared below default transparency. | Genuinely **upstream**. Try the linHom-instance-explicit statement once; expected fail → **HOLD** with existing `upstream`/`Rep.ihom` annotation, re-verified. | do not relabel as `construction`; no file-level option. |
+  | 597 | `cofinalNonposHomSideLayerResidualPrimalMatchPRE` | `respectTransparency.types` | Two closing proofs after `…congr_group`: group-iso `ext x; rfl` and coefficient `rfl` against `reverseCoeff e P` (`P` from `cofinalResidualLayerCollapseIso` = layerQuotientInvariantsIso); `.types` = carrier diamond on the collapse isos. heL/hf1 already pass `with_implicit`. | Rewrite coefficient `rfl` via `layerQuotientInvariantsIso_*_coe` + `resIhomIso`/`ihomPreIso` + a `reverseCoeff` apply lemma; prove group-iso clause pointwise via relabel equations; drop `.types`. | no bridges; if residual need is only `Rep.ihom`, split to `upstream`. |
+  | 775 | `cofinalNonposHomSideLayerResidualPrimalMatchPOST` | `respectTransparency.types` | Coefficient clause `simp only [nonposHomMidLayerCompatIso, nonposHomMidCollapseCoeffIso]` (unfold our Mid-module defs) + `Eq.trans ?_ (residualNonposHomCollapseCoeffIso_hom_hom_apply_coe …).symm; rfl`; closes through `homFixedRepIsoOfSubgroup` (difficult) and `kerQuotEquiv` (api-lemma). | Add `nonposHomMid{LayerCompatIso,CollapseCoeffIso}_hom_hom_apply_coe` in the Mid module; rewrite with them + the honest site-261 lemma; drop `.types`. **Depends on Group A.** | no `simp only [ourMidDef]`; no `show` bridges; cross-module edit — rebuild Mid + this + importers. |
+  | 971 | `cofinalNonposHomSideLayerResidualPrimalMatch` (deliverable) | `respectTransparency` | `deflation_compatiblePair_naturality_general` with `(by ext g; rfl)` / `(fun _ => rfl)` side conditions + `rw [show deflation … = … from by rw [hgen, Iso.inv_hom_id_assoc]]`; the non-types flag unfolds the tagged residual compatible-pair wrappers down to `layerCompatIsoOfTrivial` + reconciliation isos. | Prove the side conditions via `residualNonposHomQuotEquiv_mk`/relabel API; restructure the `rw [show …]` to match at standard transparency once Group A's apply lemmas exist; drop the flag. **Depends on Groups A/B.** | never move the marker onto a tagged def; no file-level; statement must stay rule-5 OK. |
+
+  ## Grouped plan (ordered by expected yield)
+
+  - **A — collapse-coeff apply lemmas (keystone):** site 261. Give every `≪≫` leg an underlying-vector apply lemma (add `cofinalNonposCoeffTransport_hom_hom_apply_coe`, `resIhomIso_…`, `ihomPreIso_…`; reuse the reconciliation/layer-collapse ones), rewrite 261 to `simp only [<apply lemmas>]; rfl` at standard transparency, drop the option. Unblocks B and D. Verdict file per new api-lemma definition.
+  - **C — PRE closing rfls:** site 597. Rewrite the two closing `rfl`s with the Group-A apply lemmas + a `reverseCoeff` apply lemma and a pointwise relabel proof; drop `.types`. Self-contained.
+  - **B — Mid-module apply lemmas for POST:** site 775. Add `nonposHomMid{LayerCompatIso,CollapseCoeffIso}_hom_hom_apply_coe` in `CofinalLayerHomTNNonposResidualPrimalMatchMid.lean`; rewrite POST's coefficient clause; drop `.types`. Depends on A; cross-module.
+  - **D — main deliverable:** site 971. Honest side conditions + term-match restructure; drop the flag. Depends on A/B; do not touch the signature.
+  - **E — upstream hold:** site 347. Try once, else HOLD with the `upstream`/`Rep.ihom` annotation.
+
+  ## Procedure
+  1. **Read first:** TechDebt.md Part I §8 "Defeq & transparency" (esp. "In a flagged declaration, state lemmas in the goal's spelling", ~1043; "repoint every `have h : f … = … := rfl` ladder", ~1479), §10 `erw`, §13 proof golf; and Part III **§F40** (the policy) and §F42/§F43 (gate-measurement traps).
+  2. **Re-inventory** on current `port/cft` (the ref moves): `grep -nE 'set_option' <file>`, `grep -nw erw <file>`, `grep -cE '(^|;|=> )[[:space:]]*change ' <file>`. Read files only via `git -C /home/edison/workspace/CFT_clean show port/cft:<path>`; never edit the working tree except the module(s) you are reducing.
+  3. **Work group by group** in the order A, C, B, D, E. After each group:
+     - `lake build CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatch` (and, for Group B, build the Mid module and importers too);
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatch` and read the `hidden`/`declared` rows (hidden `ours` must stay 0; declared count should fall by each option removed; list any undeclared row with non-empty `needs_ours`, §F43);
+     - write ONE `dashboard/definitions/<Def>.json` verdict file per newly tagged or api-lemma definition, `task: port-debt-classformations-cofinallayerhomtnnonposresidualprimalmatch-1`, with the before/after seamcheck evidence.
+  4. `sweep_erw.py run --files CFT/ClassFormations/CofinalLayerHomTNNonposResidualPrimalMatch.lean` is allowed **only after** the tags/API lemmas are in, to demote any `erw`/flag they freed — never as the first move (there are 0 erw today).
+  5. For any site you cannot honestly remove, leave the `set_option` and ensure its annotation holds: `upstream` naming the Mathlib declaration, or `construction` whose `needs` definitions all have `dashboard/definitions/` verdicts (cite them; do not re-spend budget on verdicts that already exist). Update the annotation note if your work changed why the option is load-bearing.
+  6. **Gate as the orchestrator does** (this module has `ours`-bearing rows): `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` for the module; and `python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/CofinalLayerHomTNNonposResidualPrimalMatch.lean` must print `rule 5 OK` (also for the Mid module if edited).
+
+  ## Exit criteria
+  - Module green (`lake build`), **GATE PASS**, hidden `ours` = 0 in seamcheck both before and after.
+  - `set_option` and `erw` counts **strictly lower**, OR every remaining site carries an annotation the ledger can hold (`upstream` with a Mathlib decl, or `construction` with verdict-backed `needs`).
+  - `change` count **≤ 7** (not higher).
+  - `sigdiff port/cft` = `rule 5 OK` for every file touched.
+  - Notes record before/after `set_option`/`erw`/`change` counts and a per-site outcome table (removed / held-upstream / held-construction, with the deciding seamcheck evidence), plus a **Lessons:** block of 1–5 bullets (e.g. whether the collapse-iso chain is construction-reducible or bottoms out at the `Rep.ihom` linHom carrier).
+
+  ## If a session runs out of budget
+  Commit the green work (only the module, the Mid module if edited, and the new `dashboard/definitions/`/`annotations.json` entries), leave the task status open, and write notes with: current before/after counts, which groups landed, which sites remain and why, the last seamcheck/gate result, and the next concrete step. Do not leave the tree non-building; if a group is half-done, revert that group's edits before committing.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/CofinalLayerHomTNNonposResidualPrimalMatch.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 5, "erw": 0, "change": 7, "respectTransparency": 5, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-07), worktree_000596. Counts before → after: set_option_core 5 → 4 (respectTransparency 2 → 1,
+  .types 3 → 3), erw 0 → 0, change 7 → 7. sigdiff port/cft: rule 5 OK. Hidden `ours` stays 0 (seamcheck with
+  --uncaptured-ours-check-units 1000000 --hb-recheck-units 40000000, .lake/seams2.json).
+
+  Per-site outcome:
+  | site | decl | outcome | evidence |
+  |---|---|---|---|
+  | 261 | residualNonposHomCollapseCoeffIso_hom_hom_apply_coe | REMOVED (relocated: `::upstream::` annotation) | new proof: one `key` rfl folding the 6-leg chain to `reconC.inv (collapseC.inv (x1 (collapseA.hom (reconA.hom a))))`, then existing apply lemmas `residualCoeffReconIso_inv_coe`, `cofinalResidualLayerCollapseIso_symm_hom_apply_coe`, `_hom_apply_coe`, `residualCoeffReconIso_hom_coe`. Row now undeclared, uncaptured, `blockours=OK` (1.7 s) → no ours load-bearing; the strict failure is Mathlib `CategoryTheory.ihom` vs `Rep.ihom` / `MonoidalClosed.pre`. No new API lemma was needed (the four already existed). |
+  | 347 | ihom_apply_eq_self_of_apply_eq_one | HELD upstream | needs = [Rep.ihom] only; existing annotation holds; build fails without `.types` (unsolved goals). |
+  | 597 | …PRE | HELD construction | without `.types` the build fails in `hcomp` (`simp only [Iso.trans_hom]` cannot distribute across the `ihomPreIso` leg, typed `(ihom X).obj Y`, against the `Rep.ihom`-typed `mapIso` leg); the closing coefficient `rfl` is `(Iso.refl ≪≫ res.mapIso psi1 ≪≫ psiW).hom.toLinearMap = (reverseCoeff e P).hom.toLinearMap`, needing vector-level lemmas for `homFixedRepIso`, `homLayerCoeffReductionIso`, `nonposHomMidCollapseCoeffIso` (Mid module) and `reverseCoeff` — not attempted this session. |
+  | 775 | …POST | HELD construction | without `.types` the in-STATEMENT proof `fun x => by simp only [kerQuotEquiv, …]` (line ~868) fails, and the coefficient clause fails; the statement-internal proof cannot be edited without touching the statement text. Annotation holds (verdicts cited). |
+  | 971 | …PrimalMatch (deliverable) | HELD construction (option no longer build-load-bearing) | `hcompatφ` repointed to `layerCompatIsoOfTrivial_hom_hom_apply_coe`; the module builds green without the option, but the row is DEFAULT-FAIL (heartbeats) and its ours-blocked check is HB-TIMEOUT at 1M units after 884 s → undecided, so the declaration was restored rather than risk a hidden seam. Annotation note updated. |
+
+  Next concrete steps (if anyone resumes): (a) 971 — run `dashboard/tools/seam_blockours_probe.py` on the deliverable with a
+  larger BLOCK_UNITS in the background (≫ 884 s); if OK, drop the option and re-annotate `upstream`. (b) 597 — state
+  `ihomPreIso`-leg rewrites in `Rep.ihom` spelling (a `Rep`-specialised `ihomPreIso` stated with `(Rep.ihom X).obj Z`
+  would let `Iso.trans_hom` distribute), then prove the coefficient clause pointwise as in site 261.
+
+  Lessons:
+  - Next time a `simp only [ourIso, Iso.trans_hom, comp_apply]; rfl` proof unfolds structure-built isos, state ONE `key` equation
+    "LHS = leg_n (… (leg_1 x))" closed by `rfl` (only tagged wrappers + Mathlib unfold) and peel the legs with existing
+    `_coe` apply lemmas; seamcheck's ours-blocked check then reports OK even though the row still fails `.implicit`.
+  - Watch for `ihomPreIso` (stated with `CategoryTheory.ihom`, i.e. `(X ⟹ Y)`) composed with `Rep.ihom`-typed legs: `simp`/`rw`
+    with `Iso.trans_hom`/`comp_apply` silently stops distributing at that junction (motive not type-correct at `.implicit`);
+    this, not our definitions, is the residual of the whole collapse-iso chain.
+  - Removing a flag the build no longer needs is not enough on a heartbeat-DEFAULT-FAIL row: the gate's ours-blocked check
+    can come back HB-TIMEOUT (884 s at 1M units here) = undecided; measure with
+    `seamcheck.py --uncaptured-ours-check-units 1000000` (≈17 min for this module) before deciding.
+  - Statement-internal proofs (`fun x => by simp only [kerQuotEquiv, …]` inside a theorem signature) pin a flag on the
+    theorem that no proof edit can remove without a statement-text change; leave such sites HELD.

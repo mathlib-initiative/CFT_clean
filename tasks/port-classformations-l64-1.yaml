@@ -95,6 +95,9 @@ notes: |
     `show homLayerCoeffReductionCohomologyIso … from rfl` rewrite replaced by the wrappers' equation lemmas
     (`rw [cofinalLayerCoeffRepIso, ← tateCohomologyIsoOfCompatiblePair_refl_eq_mapIso]`,
     `rw [homLayerCoeffReductionCohomologyIso, Iso.symm_inv]`). 152 -> 106 lines; rule-7 comment rewritten.
+    Its gate row is now Mathlib-only (needs_ours []; homFixedRepIsoOfSubgroup left the set with hφEL), so the annotation
+    became `cause: upstream`; the marker stays (load-bearing: the `← tateCP_symm_hom_eq … (MulEquiv.refl _) _ i` motive fails
+    without it on the inline OpenNormalSubgroup literal's coercion).
   - PRE_residual: the `heL`/`hf1` rfl-haves replaced by `rw [cofinalLayerCoeffRepIso]` /
     `rw [homLayerCoeffReductionCohomologyIso, Iso.symm_inv]` (68 -> 58 lines).
   Lessons:

@@ -25,11 +25,15 @@
   "note": "Only Mathlib definitions unfold (the `Rep.ihom` carrier read as linear maps, the `quotientToInvariants` subrepresentation); the `.types` option is load-bearing (rewrite fails without it, l64-1)."
  },
  "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeReconcile::backward.isDefEq.respectTransparency=false::cofinalNonposHomSideLayerResidualPrimalMatchHfixCFreePOST_alliso": {
-  "cause": "construction",
+  "cause": "upstream",
   "needs": [
-   "CFT.ClassFormations.homFixedRepIsoOfSubgroup"
+   "QuotientGroup.quotientQuotientEquivQuotient",
+   "MulEquiv.symm",
+   "MulEquiv.toMonoidHom",
+   "Subgroup.map",
+   "SetLike.coe"
   ],
-  "note": "The gate's ours-blocked `.default` check FAILED on this uncaptured row: the coefficient clause closes by `rfl` through `homFixedRepIsoOfSubgroup` (verdict `difficult`, port-duality-l48-4; the sibling Route-1 POST is declared for the same step) — cited, budget not re-spent. Marker added by l64-1 to declare it."
+  "note": "After the l64-1 review rework (hφEL rfl-ladder replaced by `rw [cofinalLayerCoeffRepIso, ← tateCohomologyIsoOfCompatiblePair_refl_eq_mapIso]`) the gate's row has needs_ours = [] (uncaptured DEFAULT-FAIL, recorded set Mathlib-only; `homFixedRepIsoOfSubgroup` left the set). The marker is load-bearing (without it the `rw [← tateCP_symm_hom_eq … (MulEquiv.refl _) _ i]` motive fails: the `homFixedRepIso` leg's type is `Rep ℤ (_ ⧸ ↑{OpenNormalSubgroup literal})`, which matches `Subgroup.map (QuotientGroup.mk' V) V` only through Mathlib's `SetLike.coe`/structure-projection unfolding; the folded group relabels go through `quotientQuotientEquivQuotient`/`MulEquiv.symm`). Marker added by l64-1."
  },
  "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeReconcile::backward.isDefEq.respectTransparency=false::nonposHomHfixCFreePRE_residual": {
   "cause": "construction",

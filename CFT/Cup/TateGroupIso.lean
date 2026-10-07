@@ -388,7 +388,7 @@ theorem tateCupOfRelabel_degree_zero (e : H₁ ≃* H₂) (A B C : Rep k H₂) (
     MonoidalCategory.tensorHom (CFT.Foundations.tateH0ToTateZero A)
         (CFT.Foundations.tateH0ToTateZero B) ≫ tateCupOfRelabel (k := k) e A B C φ 0 0 =
       invariantsCup A B C φ ≫ CFT.Foundations.tateH0ToTateZero C := by
-  -- Unfold the transported family and normalise the output degree `0 + 0 = 0`.
+  -- Unfold the transported family.
   simp only [tateCupOfRelabel]
   -- Fuse `(τA ⊗ τB) ≫ (iA ⊗ iB)` into `((τA ≫ iA) ⊗ (τB ≫ iB))`.
   rw [MonoidalCategory.tensorHom_comp_tensorHom_assoc,
@@ -399,14 +399,15 @@ theorem tateCupOfRelabel_degree_zero (e : H₁ ≃* H₂) (A B C : Rep k H₂) (
       ((Rep.resFunctor.{u} e.toMonoidHom).obj A)
       ((Rep.resFunctor.{u} e.toMonoidHom).obj B)
       ((Rep.resFunctor.{u} e.toMonoidHom).obj C) (relabelTatePairing e φ))]
-  -- BUMP (A.1): the goal is already right-associated here; the former `erw [Category.assoc]`
-  -- now unfolds `invariantsCup` to find a bracket, hiding the pattern of the next rewrite.
-  -- The closing `rfl` is discharged by `erw` itself (BUMP.md A.3).  The two `erw` below
-  -- survive `dashboard/tools/sweep_erw.py run` (port-cup-l22-1): as plain `rw` they fail.
-  rw [reassoc_of% (invariantsCup_relabelH0_naturality e A B C φ)]
-  erw [← reassoc_of%
+  -- The output degree is spelled `0 + 0` in the trailing `.inv` but `0` in the `.hom` produced
+  -- by the bridge lemma, so `Iso.hom_inv_id` cannot match: move the `.inv` across with
+  -- `Iso.comp_inv_eq` instead; the closing `rfl` only identifies `0 + 0` with `0` in `ℤ`
+  -- (`with_implicit rfl` passes).
+  rw [reassoc_of% (invariantsCup_relabelH0_naturality e A B C φ), ← reassoc_of%
     (CFT.Foundations.tateH0ToTateZero_comp_tateCohomologyIsoOfCompatiblePair_zero e C)]
-  erw [Iso.hom_inv_id]; rw [Category.comp_id]
+  simp only [← Category.assoc]
+  rw [Iso.comp_inv_eq]
+  rfl
 
 /-- Clause (iii) (`delta_left`) of `IsTateCup` for the transported family
 `tateCupOfRelabel e`: conjugate `tateCup_isTateCup.delta_left` on `H₁` by the
@@ -516,7 +517,6 @@ theorem tateCupOfRelabel_isTateCup (e : H₁ ≃* H₂) :
   delta_left := tateCupOfRelabel_delta_left e
   delta_right := tateCupOfRelabel_delta_right e
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Compatible-pair (group-relabeling) naturality of the Tate cup product.**
 
 For a group isomorphism `e : H₁ ≃* H₂`, coefficient representations
@@ -559,13 +559,15 @@ theorem tateCup_compatiblePair (e : H₁ ≃* H₂)
   have hsq : MonoidalCategory.tensorHom φA.hom φB.hom ≫ φ'
       = relabelTatePairing e φ ≫ φC.hom := by
     apply Rep.hom_ext
-    apply Representation.IntertwiningMap.toLinearMap_injective
+    apply Representation.IntertwiningMap.ext
     apply TensorProduct.ext'
     intro a b
     have key := congr(($hφ).hom.toLinearMap (a ⊗ₜ[k] b))
+    rw [Rep.hom_comp_toLinearMap, Rep.hom_comp_toLinearMap, LinearMap.comp_apply,
+      LinearMap.comp_apply, cupCoeff_hom_tmul, Rep.resMap_hom_toLinearMap] at key
     simp only [Rep.hom_comp_toLinearMap, LinearMap.comp_apply, Rep.hom_tensorHom,
-      Representation.IntertwiningMap.toLinearMap_tensor, cupCoeff_hom_toLinearMap,
-      relabelTatePairing_hom_toLinearMap] at key ⊢
+      Representation.IntertwiningMap.toLinearMap_tensor, relabelTatePairing_hom_toLinearMap]
+    rw [TensorProduct.map_tmul]
     exact key
   have hfun := (tateCup_isTateCup (k := k) (G := H₁)).functorial
     φA.hom φB.hom φC.hom (relabelTatePairing e φ) φ' hsq p q

@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-finitenakayamatatepontryaginnatdeflgenuinerecon-1
 title: 'Debt reduction: FiniteNakayamaTatePontryaginNatDeflGenuineRecon — 0 set_option, 3 erw: restate Rep.ihom_obj_ρ_apply
   at the Rep-carrier coercion spelling'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The module carries no scoped core set_option and 3 erw, all of them `erw [Rep.ihom_obj_ρ_apply]` (lines 137, 173,
@@ -102,3 +102,28 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 0, "erw": 3, "change": 1, "respectTransparency": 0, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-07 (complete).
+  Counts before → after: scoped core set_option 0 → 0; erw tactic sites 3 → 0 (dashboard/generate.py: 0 `::erw` keys for
+  the module; raw `grep -c erw` 8 → 0, the 5 comment mentions reworded/removed); change 1 → 1 (line 87, now ~94, untouched).
+  Seamcheck before (port/cft): fail_hidden 5, hidden_needs_ours 0, weak_markers erw on genuineFixedComp_bijective and
+  genuineFixedComp_equivariant_apply. After: fail_hidden 5 (same rows, all Mathlib-only needs: Rep.ihom, Submodule.subtype,
+  …), hidden_needs_ours 0, no erw in any weak_markers; the new lemma ihom_obj_ρ_apply_coe checks OK.
+  Added `theorem ihom_obj_ρ_apply_coe` (plain theorem, no @[simp], := rfl) in section GenericRecon; verdict
+  dashboard/definitions/CFT.ClassFormations.ihom_obj_ρ_apply_coe.json (api-lemma).
+  Per-site: 137 (genuineFixedComp_bijective) `rw [ihom_obj_ρ_apply_coe] at hfs` — plain, unpinned;
+  173 (hσ in genuineFixedComp_equivariant_apply) `rw [ihom_obj_ρ_apply_coe (A := …) (B := …) (x := φ), hkey]` — pinned;
+  193 `rw [ihom_obj_ρ_apply_coe (A := Rep.res π A) (B := D) (x := subtype ∘ₗ φ)]` — pinned;
+  87 change — left as is (soft debt unchanged).
+  Lessons:
+  - next time, when the goal applies `.ρ g` of a `Rep.ihom` object to a plain `LinearMap` (not a carrier element), expect
+    an unpinned carrier-spelling lemma to miss: the goal term itself is not type-correct at `implicit` (rw reports "target
+    expression is not type-correct under the implicit transparency"); pin `(A := …) (B := …) (x := φ)` by name — the
+    elaborator accepts `x := φ` at default once A, B are fixed, and kabstract then matches syntactically. `(x := φ)`
+    alone fails (mvars in the expected type) and `simp only [lemma]` makes no progress.
+  - next time, the `ihom_obj_ρ_apply_coe` restatement is generic over the group: lift it to a shared module (e.g. a
+    CFT/ForMathlib Rep file) when DualFreeBiproductIso.lean:173 (erw) / RelativeTNCoeffId.lean:131-162 (change) are reduced,
+    rather than restating it a third time.
+  - watch for: `python3 dashboard/generate.py` rewrites dashboard/index.html and SUMMARY.md in place; `git checkout` them
+    before committing a debt task.
+

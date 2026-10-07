@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-finitereciprocity-nakayamapairinggroupiso-1
 title: 'Debt reduction: CFT/FiniteReciprocity/NakayamaPairingGroupIso — 1 set_option, 5 erw: restate ihom-carrier API lemmas
   at goal spelling'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The whole file''s debt sits in one proof, evalPairing_gen_compatiblePair_groupIso (lines 94-190): one scoped backward.isDefEq.respectTransparency.types=false
@@ -98,3 +98,39 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 5, "change": 0, "heartbeats_or_recdepth": 0, "respectTransparency": 1}.
+
+  Session 1 (2026-10-08) — DONE, GATE PASS. Counts before → after: set_option 1 → 0, erw 5 → 0, change 0 → 0,
+  heartbeats/recdepth 0 → 0. Commit 11fef55f7.
+
+  Per-site outcome (old line numbers):
+  - 94 `respectTransparency.types false` flag → REMOVED. Its real job was the type check of the `?g := evalPairing`
+    assignment in `simp only [Rep.hom_comp_toLinearMap]`: the composite `cupCoeff ≫ evalPairing A₁ C₁` has middle object
+    `(Rep.ihom A₁).obj C₁ ⊗ A₁` but `evalPairing` is typed on `(ihom A₁).obj C₁ ⊗ A₁`. Replaced by
+    `rw [Rep.hom_comp_toLinearMap (B := (Rep.ihom A₁).obj C₁ ⊗ A₁) (g := evalPairing A₁ C₁)]`, after which
+    `cupCoeff_hom_tmul` fires by plain `rw` (no cupCoeff API change needed). Row now hidden upstream-only
+    (needs CategoryTheory.ihom, Rep.ihom, IntertwiningMap.comp; previously ~80 consts incl. CFT.Cup.cupCoeff) →
+    annotation re-keyed `…::upstream::evalPairing_gen_compatiblePair_groupIso`, noted RELOCATED (rule 6).
+  - 163 erw evalPairing_hom_tmul → `rw [evalPairing_toLinearMap_tmul_ihom]` (new, local).
+  - 166 erw ihom_mapIso_hom_hom_apply → `rw [ihom_mapIso_hom_hom_apply_ihom]` (new, local, show-free).
+  - 167 erw ihomPreIso_hom_hom_apply → `rw [ihomPreIso_hom_hom_apply_ihom]` (new, local, show-free); needed a prior
+    `rw [Rep.hom_comp_toLinearMap (A := (Rep.ihom (res A₂)).obj (res C₂)) (f := ihomPreIso…hom) (g := mapIso…hom)]`
+    because simp could not split that mixed-spelling inner composite either.
+  - 176+178 erw Rep.hom_comp / evalPairing_hom_tmul → one `rw [resMap_evalPairing_comp_tmul_ihom]` (new, local).
+  Absorber test: subsumed — the flag is gone, every demotion is validated flag-free by the build.
+  New lemmas (section `GoalSpelling` in this module; the module is a leaf, so no downstream rebuild): all four are hidden
+  upstream-only rows (Rep.ihom / CategoryTheory.ihom), annotated `cause: upstream`. No definition tagged, no new verdict
+  file (cupCoeff/evalPairing/ihomPreIso/resIhomIso/ihomResGen verdicts cited, unchanged). `Rep.hV2` pins left as is.
+
+  Lessons:
+  - Next time a `respectTransparency.types false` flag sits on a proof whose statement mixes `ihom A` and `Rep.ihom A`,
+    look first at the composite splits: `simp only [Rep.hom_comp_toLinearMap]` fails because the `?g` assignment is type-checked
+    at instances transparency; `rw [Rep.hom_comp_toLinearMap (B := <goal's middle object>) (g := <morphism>)]` (A B C are
+    explicit binders there and in `Rep.hom_comp`, so pass them by name) removes the flag outright.
+  - Next time an `erw` matches a `Rep.Hom.hom` term, read the "Full error" of the failing `rw`: it names the object argument
+    of `Rep.Hom.hom`/`≫` whose spelling differs. Restate the lemma with `Rep.Hom.hom (A := …) (B := …)` and
+    `DFunLike.coe (F := X.V →ₗ[k] Y.V)` at exactly that spelling; it then fires by plain `rw` even though the target is not
+    type-correct at `.implicit`.
+  - Watch for: a `rw [Rep.hom_comp]` cannot split a composite whose `Rep.Hom.hom` source and `≫` source are spelled
+    differently (`res((Rep.ihom A).obj B ⊗ A)` vs `res((ihom A).obj B ⊗ A)`); state the whole step as one junction lemma
+    proved by `congrArg` instead.
+  - Scratch-file loop that made this cheap: `lake env lean .lake/scratch/S.lean` on a copy of the module (~3.5 s per try).

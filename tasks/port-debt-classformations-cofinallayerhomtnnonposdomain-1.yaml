@@ -1,0 +1,95 @@
+schema_version: '1'
+id: port-debt-classformations-cofinallayerhomtnnonposdomain-1
+title: 'Debt reduction: CFT.ClassFormations.CofinalLayerHomTNNonposDomain — 1 set_option, 3 erw: unify NQ_res Fintype/DecidableEq
+  witnesses + repoint hcomp through API lemmas'
+status: open
+priority: default
+depends_on: []
+summary: 'The module holds exactly 1 core scoped set_option (backward.isDefEq.respectTransparency.types=false on cofinalDomainPrefix_eq,
+  line 408) and 3 erw sites (lines 582×2, 583×1, all in cofinalDomainBridge_eq_domainEvalBridge); change count is 1 (line
+  576) and must not rise. The three erw are one root cause: cofinalDomainBridge and cofinalDomainCollapse each bake their
+  own Fintype.ofFinite / Classical.decEq on Q=(G⧸U)⧸N, so the two tateCohomologyIsoNormQuotient residual occurrences are defeq
+  but not syntactic; the honest fix is the Subsingleton.elim/subst instance-unification route (§8, port-slab-02-fix-4/-5),
+  after which ModuleCat.inv_hom_apply and both ModuleCat.comp_apply fire as plain rw (confirm with sweep_erw.py). The set_option
+  sits on an hcomp coefficient square that closes ext;rfl through three defs; its minimised needs_ours is [homFixedRepIsoOfSubgroup,
+  homLayerCoeffReductionIso, trivialQuotInvIso] — trivialQuotInvIso and homLayerCoeffReductionIso now have working API-lemma/explicit-hV2-ext
+  levers (the latter refuted its diamond-difficulty in port-slab-18-followup-1), but homFixedRepIsoOfSubgroup is intrinsic
+  (statement composes through Rep.ihom), so the flag may stay and must then be re-measured and its existing construction annotation
+  + three verdicts refreshed. Highest yield first: the 3 erw (mechanical instance unification), then the 1 set_option (may
+  stay annotated).'
+description: |
+  # Debt reduction — CFT/ClassFormations/CofinalLayerHomTNNonposDomain.lean
+
+  **Task id:** `port-debt-classformations-cofinallayerhomtnnonposdomain-1`
+  **Module (dotted):** `CFT.ClassFormations.CofinalLayerHomTNNonposDomain`  (640 lines, landed on `port/cft`)
+  **Read the source only through git:** `git -C /home/edison/workspace/CFT_clean show port/cft:CFT/ClassFormations/CofinalLayerHomTNNonposDomain.lean`
+
+  ## Counts before
+  - core scoped `set_option … in` (non-linter): **1** (`backward.isDefEq.respectTransparency.types false`, line 408)
+  - `erw`: **3** (line 582 counts 2 lemmas, line 583 counts 1 — dashboard counts each lemma)
+  - `change` (soft, must NOT rise): **1** (line 576)
+  - `maxHeartbeats`/`maxRecDepth`: 0
+
+  ## Edison's principle (2026-10-03)
+  Porting is the priority; idle slots reduce `set_option`s and `erw`s on landed modules, and **reduction is NOT hiding the debt**.
+
+  ## The no-hiding test (a site is reduced only if ALL hold)
+  - The `set_option … in` line or the `erw` is **gone**, AND the proof is honest at standard transparency (fix at the definition with `@[implicit_reducible]` + a `dashboard/definitions/` verdict; an API lemma at the goal's spelling used by plain `rw`/`simp`; a `@[simp]` junction lemma; proof restructuring §13; or a genuinely cheaper proof for heartbeats/recdepth).
+  - NOT a `change`/`show`-only bridge; the `change` count (currently 1) must **not** rise.
+  - NOT an `erw`↔flag swap, NOT a marker moved onto a definition, NOT `simp`/`unfold` of our own def that seamcheck then flags as a hidden `ours` seam, NOT a file-level option, NOT `sorry`.
+  - NO statement/hypothesis change: `python3 scripts/port_gate_check.py sigdiff port/cft` on the module must print **`rule 5 OK`**.
+  - Every site that STAYS ends with a recorded cause the ledger can hold: an `upstream` annotation naming the Mathlib decl, or a `construction` annotation whose definitions all have verdicts.
+
+  Both mechanical sweeps (§C6, §C19) already removed every flag the compiler did not insist on — every remaining site is load-bearing, so this is proof/definition work under PORT_STANDARD §3 (≤ 25 tool calls per definition), not a sweep.
+
+  ## Inventory
+
+  | # | line | decl | kind | why it is there | honest approach |
+  |---|------|------|------|-----------------|-----------------|
+  | 1 | 408 | `cofinalDomainPrefix_eq` | `respectTransparency.types=false` | `hcomp` square (484-494) closes `rw [hmQ,hfA]; ext; rfl` through 3 coefficient isos landing in `Rep.ihom`/`MonoidalClosed.pre` carriers whose metavar-assignment TYPES disagree at `.implicit`; flag raises those checks to `.default`. Root: port-source BUMP, `MonoidalClosed.pre`/`Rep.ihom` seam. | Repoint `hcomp` through `trivialQuotInvIso_hom_hom_apply` + `homLayerCoeffReductionIso_symm_hom_apply_coe` (explicit-hV2 ext idiom, l50-2) + `homFixedRepIso_{hom,inv}_hom_apply_coe`; drop flag; re-test with `.types true` absorber. May stay if `homFixedRepIsoOfSubgroup` (difficult, intrinsic ihom carrier) blocks. |
+  | 2 | 582 | `cofinalDomainBridge_eq_domainEvalBridge` | `erw` (1st `ModuleCat.comp_apply`) | distributes 1st `evalZC ≫ NQ` node; misses as plain rw due to Q `Fintype`/`DecidableEq` mismatch | plain `rw`/`simp` after group-1 instance unification; sweep_erw.py to confirm |
+  | 3 | 582 | `cofinalDomainBridge_eq_domainEvalBridge` | `erw` (2nd `ModuleCat.comp_apply`) | distributes 2nd `evalZC ≫ NQ` node; same mismatch | same as #2 |
+  | 4 | 583 | `cofinalDomainBridge_eq_domainEvalBridge` | `erw` `ModuleCat.inv_hom_apply` | **genuine content**: cancels `NQ_res.inv ∘ NQ_res.hom`; the two `tateCohomologyIsoNormQuotient residual` occurrences are defeq but carry different baked `Fintype.ofFinite`/`Classical.decEq` on Q (one from `cofinalDomainBridge`, one from `cofinalDomainCollapse`) | `Subsingleton.elim`/`subst` unify witnesses (§8 port-slab-02-fix-5), then plain `rw [ModuleCat.inv_hom_apply]`/`Iso.inv_hom_id_apply` |
+
+  ### Dashboard state to cite (all verified against `port/cft` on 2026-10-07)
+  - Annotation (already present): `CFT.ClassFormations.CofinalLayerHomTNNonposDomain::backward.isDefEq.respectTransparency.types=false::cofinalDomainPrefix_eq` — `cause: construction`, `needs: [CFT.ClassFormations.homFixedRepIsoOfSubgroup, CFT.ClassFormations.homLayerCoeffReductionIso, CFT.ClassFormations.trivialQuotInvIso]`, `task: port-classformations-l61-1`. **Its `note` is STALE**: it still reads "homFixedRepIsoOfSubgroup, homLayerCoeffReductionIso difficult (l48-4/l49-3); trivialQuotInvIso api-lemma", but the `homLayerCoeffReductionIso` verdict is now **api-lemma** (see below). Refresh this note in Group 3.
+  - Verdicts (`dashboard/definitions/`): `trivialFixedZrepIso`, `cofinalLayerNof`, `cofinalDomainBridge`, `cofinalDomainCollapse`, `domainEvalBridge`, `ihomPreIso` → **tagged**; `trivialQuotInvIso` → **api-lemma** (`task port-classformations-l61-1`, date 2026-10-06; `trivialQuotInvIso_hom_hom_apply` exists; repointing `hcomp` through it *explicitly recorded as not attempted* in the verdict's `tried`); `homFixedRepIso` → **tagged**; `homFixedRepIsoOfSubgroup` → **difficult** (date 2026-10-07, task port-duality-l48-4/port-classformations-l49-3; intrinsic Rep.ihom carrier — its `tried` pastes the exact "not type-correct under the implicit transparency level" error from composing `(homFixedRepIso).hom ⊗ₘ 𝟙` against `evalPairing` spelled through ihom, no API lemma crosses it); `homLayerCoeffReductionIso` → **api-lemma** (verdict dated 2026-10-08, task `port-slab-18-followup-1`: the explicit-hV2 ext idiom refuted the earlier `difficult`/diamond reason by fixing its sole consumer seam `homLayerCoeffReductionOrdinarySquare` in `HomLayerCoeffReductionInfNat`). NOTE: that fix was applied to `homLayerCoeffReductionOrdinarySquare`, **not** to THIS site's `hcomp` — the lever is live but UNSPENT here; re-spend it on `hcomp` (F42/F45) and refresh the stale annotation note above.
+  - API lemmas verified to exist: `trivialQuotInvIso_hom_hom_apply` (CofinalLayerF2Collapse.lean:146), `homLayerCoeffReductionIso_symm_hom_apply_coe` (HomLayerCoeffReduction.lean:160), `homFixedRepIso_hom_hom_apply_coe` / `_inv_hom_apply_coe` (FiniteLayerHomTN.lean:164/178). `tateZeroNormIso C = tateZeroEvalIso C ≪≫ tateCohomologyIsoNormQuotient C` (NakayamaMap.lean:110-112).
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group 1 (yield 3 — do first): unify the NQ_res `Fintype`/`DecidableEq` witnesses in `cofinalDomainBridge_eq_domainEvalBridge`.** All three erw are HYPOTHESISED to share one root cause (confirm, do not assume — line 580 already runs `simp only [… ModuleCat.comp_apply]`, so the line-582 erw fire only on nodes simp could not reach). Fix: after the opening `unfold`/`simp only [tateZeroNormIso, …]`, insert the `Subsingleton.elim`/`subst` unification (opaque `have hf : Finite ((G⧸U)⧸N)`, `subst` the `Fintype` witness against `@Fintype.ofFinite _ hf`, and `rw [show Classical.decEq _ = ‹_› from Subsingleton.elim _ _]`). Then `erw [ModuleCat.inv_hom_apply]` → `rw [ModuleCat.inv_hom_apply]` (or `Iso.inv_hom_id_apply`) and both `ModuleCat.comp_apply` → plain `rw`/`simp only`. Prefer, if cleaner and type-preserving, deriving Q's instances in both def bodies from one canonical source (e.g. the already-tagged `cofinalLayerNof U`) — this edits def BODIES only and leaves the def TYPES (hence `sigdiff`) unchanged, so re-verify the three affected defs still tag and refresh their verdicts. Confirm with `python3 dashboard/tools/sweep_erw.py run --files CFT/ClassFormations/CofinalLayerHomTNNonposDomain.lean`, re-verifying the splits in combination — and NOT before the instance fix (its compile-only acceptance is not sufficient, §10/§C18).
+
+  **Group 2 (yield 0-1 — second): drop the `.types false` flag on `cofinalDomainPrefix_eq`.** Repoint `hcomp` (484-494) through the three API lemmas at the goal's spelling: `trivialQuotInvIso_hom_hom_apply` (rfl); `homLayerCoeffReductionIso_symm_hom_apply_coe` via the explicit-hV2 ext idiom (`@LinearMap.ext ℤ ℤ _ _ _ _ _ _ (Rep.hV2 _) (Rep.hV2 _) …` then `Subtype.ext`, **never** `DFunLike.ext` on the ihom carrier — that is the l50-2/F45 lesson that made this lever live); `homFixedRepIso_{hom,inv}_hom_apply_coe` (rfl). Delete the flag, then re-test the closer under `set_option backward.isDefEq.respectTransparency.types true in <tac>` (the `.types` absorber: if it passes flag-on AND flag-off, the removal is clean). If `homFixedRepIsoOfSubgroup`'s intrinsic ihom-carrier mismatch keeps `.types false` load-bearing (verified `difficult` for its own seams; whether it surfaces in THIS `hcomp` ext;rfl is genuinely uncertain), **keep the flag** and go to Group 3.
+
+  **Group 3 (yield 0 — ledger hygiene): record the cause of anything that stays.** For a surviving `set_option`: re-measure `needs_ours` (`--cache none`), update the existing construction annotation's `needs`/`note` (in particular correct the stale "homLayerCoeffReductionIso difficult" clause to api-lemma), and refresh every named verdict (date + `task: port-debt-classformations-cofinallayerhomtnnonposdomain-1`); if the true root is upstream, convert to an `upstream` annotation naming `MonoidalClosed.pre`/`Rep.ihom`. For any surviving `erw`: record the sweep_erw.py verdict as the "`rw` was tried and failed" evidence (site comment or one comment naming the run).
+
+  ## Procedure
+  1. Read TechDebt Part I **§8** (Defeq & transparency — the `respectTransparency` mechanism, the `Subsingleton.elim`/`subst` route for `Fintype.ofFinite` vs ambient `Fintype`, the opaque-`have hf` "occurs at" caveat, the absorber test §C18), **§10** (`erw` removal recipe and per-lemma counting; the `.types true` re-test), **§13** (proof golf). Read **§F40** (this policy), and **F42/F43/F45** (ours-blocked over-report; `change`/`simp only [def]` first targets; instance-diamond is evidence about the tactic, not the definition, and a later chunk's idiom can refute a standing `difficult`).
+  2. Work **group by group**, Group 1 first. After each group: `lake build CFT.ClassFormations.CofinalLayerHomTNNonposDomain` then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.CofinalLayerHomTNNonposDomain` and read the `hidden`/`declared` rows (hidden `ours` must be 0; list every undeclared row with non-empty `needs_ours`).
+  3. For every definition you tag or give an API lemma, write/refresh one `dashboard/definitions/<def>.json` verdict file with `task: port-debt-classformations-cofinallayerhomtnnonposdomain-1`.
+  4. `sweep_erw.py run --files CFT/ClassFormations/CofinalLayerHomTNNonposDomain.lean` is allowed only **after** the tags/API lemmas/instance unification, to demote what they freed (not as a first move).
+  5. Before reporting, run the gate as the orchestrator does when any ours-bearing FAIL row exists: `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (F42) — a `--min` superset row is evidence of nothing; decide by `min` or a local-irreducible compile.
+
+  ## Exit criteria
+  - Module builds green; **GATE PASS**.
+  - `seamcheck` hidden `ours` = 0 (both before and after; it is a change measure — also list the module's own undeclared non-empty-`needs_ours` rows per F43).
+  - `set_option` and `erw` counts **strictly lower**, OR every remaining site carries a cause the ledger can hold (upstream annotation, or construction annotation whose defs all have verdicts).
+  - `change` count **not higher** than 1.
+  - `python3 scripts/port_gate_check.py sigdiff port/cft` on the module prints **`rule 5 OK`**.
+  - `notes:` record before/after `set_option`/`erw`/`change` counts, a per-site outcome table (removed / stayed+cause), the seamcheck before/after, and `GATE PASS`.
+  - A **Lessons:** block of 1-5 bullets.
+
+  ## If a session runs out
+  Commit the green work (branch off `port/cft`, never commit on `port/cft` directly), leave the task status **open**, and write `notes:` with: which sites are done vs pending, the exact failing goal/error for any blocked site, the counts so far, and the next concrete step. Do not leave the tree dirty or the module red.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/CofinalLayerHomTNNonposDomain.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 3, "change": 1, "respectTransparency": 1, "heartbeats_or_recdepth": 0}.

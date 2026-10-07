@@ -59,6 +59,14 @@ noncomputable def cofinalResidualQuotientEquiv (U : OpenNormalSubgroup G) :
       ≃* G ⧸ (U : Subgroup G) :=
   reciprocityQuotientEquiv U U (𝟙 U)
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+/-- The residual group iso sends the double coset `⟦⟦g⟧⟧` to `⟦g⟧` (API lemma: consumers rewrite
+with this instead of unfolding `cofinalResidualQuotientEquiv` and `reciprocityQuotientEquiv`). -/
+theorem cofinalResidualQuotientEquiv_mk (U : OpenNormalSubgroup G) (g : G) :
+    cofinalResidualQuotientEquiv U (QuotientGroup.mk (QuotientGroup.mk g)) =
+      (QuotientGroup.mk g : G ⧸ (U : Subgroup G)) :=
+  rfl
+
 /-! ## Deliverable 3: the D-side layer collapse `(C^U)^N ≅ C^U` -/
 
 variable {C : Rep ℤ G}

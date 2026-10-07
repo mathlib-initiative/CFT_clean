@@ -88,6 +88,34 @@ lemma reindexDiag_phiNegPos_comp_oneTensorSeam_termIso_inv_single (Q : ℕ) [NeZ
     MonoidalCategory.id_whiskerRight, Rep.hom_id,
     Representation.IntertwiningMap.id_apply]
 
+/-- **Seam-leg frame at a variable positive-factor index.**  The form of
+`reindexDiag_phiNegPos_comp_oneTensorSeam_termIso_inv_single` whose `phiNegPos` index is a
+variable `P` with `hP : P = 0`, so consumers that reach the seam leg at another spelling of `0`
+(e.g. `(-1 + 1).toNat` after `subst q = -1`) rewrite with plain `rw`; the right-hand side is the
+base lemma's, at the literal `0`. -/
+lemma reindexDiag_phiNegPos_comp_oneTensorSeam_termIso_inv_single_of (P Q : ℕ) [NeZero Q]
+    (hP : P = 0) (A' B' C' : ℤ) (hA : A' = -(Q : ℤ)) (hB : -(P : ℤ) - (Q : ℤ) = B')
+    (hC : (P : ℤ) = C') (c : Fin (termEntries A') → H) :
+    (reindexDiag k H hA hB hC (phiNegPos k H P Q)
+        ≫ MonoidalCategory.tensorHom (𝟙 ((completeStandardComplex k H).X B'))
+            ((completeStandardComplex k H).d C' (-1))).hom
+        ((termIso k H A').inv.hom (MonoidAlgebra.single c (1 : k)))
+      = (MonoidalCategory.tensorHom
+            (eqToHom (congrArg (completeStandardComplex k H).X
+              (show -(0 : ℤ) - (Q : ℤ) = B' by rw [← hB, hP, Nat.cast_zero])))
+            (𝟙 ((completeStandardComplex k H).X (-1 : ℤ)))).hom
+          ((MonoidalCategory.tensorHom
+              (𝟙 ((completeStandardComplex k H).X (-(0 : ℤ) - (Q : ℤ))))
+              ((completeStandardComplex k H).d (0 : ℤ) (-1))).hom
+            ((phiNegPos k H 0 Q).hom
+              ((mixedDomainIso k H Q).inv.hom
+                (MonoidAlgebra.single
+                  (fun i : Fin Q =>
+                    c (finCongr (show Q = termEntries A' by rw [hA, termEntries_neg]) i))
+                  (1 : k))))) := by
+  subst hP
+  exact reindexDiag_phiNegPos_comp_oneTensorSeam_termIso_inv_single k H Q A' B' C' hA hB hC c
+
 /-- **Frame reconciliation `reindexDiag(φneg) ↔ φneg` on a basis single.**
 The fully-negative diagonal family `φneg a' b` already has domain
 `termIso k H (-(↑(a'+b+2)))`, so — unlike the `phiNegPos` analogue
@@ -472,6 +500,18 @@ private lemma neg_one_pow_last_termEntries_negOnePow (p : ℤ) (hp : p < 0) :
       rw [Int.negSucc_eq]; push_cast; ring,
     Int.negOnePow_neg, Int.cast_negOnePow_natCast]
 
+/-- **Degree transport of a `negSucc`-spelled basis single.**  The `Int.negSucc m` mirror of
+`eqToHom_termIso_inv_single_smul`: the `eqToHom` frame starts at the `-(↑(m + 1))` spelling while
+the basis single is spelled at `termIso (Int.negSucc m)` (the two degrees agree only through
+`Int.neg`).  Stated at that crossed spelling so consumers rewrite with plain `rw`. -/
+lemma eqToHom_termIso_negSucc_inv_single_smul (m : ℕ) {b : ℤ} (h : -(↑(m + 1) : ℤ) = b)
+    (e : (X).X (-(↑(m + 1) : ℤ)) = (X).X b) (c : Fin (termEntries (Int.negSucc m)) → H)
+    (r : k) :
+    (eqToHom e).hom ((termIso k H (Int.negSucc m)).inv.hom (MonoidAlgebra.single c r))
+      = (termIso k H b).inv.hom
+          (MonoidAlgebra.single (fun i => c (finCongr (congrArg termEntries h).symm i)) r) :=
+  eqToHom_termIso_inv_single_smul h e c r
+
 /-- **Explicit-arity frame of the interior co-face branch of `diagonalφ_neg_seam_matching`**
 (`p ≤ -2`, `q = -1`).  After the three frame helpers, the interior (`Fin.castSucc`) co-face
 positions of the LHS leg must match RHS term1.  In the ℤ statement the arities are spelled
@@ -523,10 +563,10 @@ theorem negneg_seam_interior_frame {L L' N M b : ℕ} {P C : ℤ} (c : Fin L →
   · simp only [map_sum, TensorProduct.sum_tmul]
     refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun t _ => ?_
     rw [tensorHom_apply_tmul]
-    -- `erw` kept: the RHS singles live at `termIso (Int.negSucc _)` while the frames start at
-    -- `X.X (-↑(M + 2))` / `X.X (-↑(0 + 1))` (the helpers' own spellings, defeq only through
-    -- `Int.neg`); plain `rw`/`simp only` do not match `eqToHom_termIso_inv_single_smul`.
-    erw [eqToHom_termIso_inv_single_smul hM, eqToHom_termIso_inv_single_smul h0]
+    rw [eqToHom_termIso_negSucc_inv_single_smul k H (M + 1) hM,
+      eqToHom_termIso_negSucc_inv_single_smul k H 0 h0]
+    simp only [finCongr_apply, Fin.cast_eq_self]
+    rfl
 
 /-- **Explicit-arity frame of the seam face of `diagonalφ_neg_seam_matching`**
 (`p ≤ -2`, `q = -1`, co-face position `Fin.last`).  The final co-face insertion of the LHS
@@ -645,9 +685,8 @@ theorem diagonalφ_neg_seam_matching (p q : ℤ) (hp : p ≤ -2) (hqb : q = -1)
   -- `phiNegPos ∘ (1⊗seam)` frame helper.
   rw [eqToHom_termIso_inv_single' k H (p + -1 + 1) (p + (-1 + 1)) (by ring) c,
     ← Representation.IntertwiningMap.comp_apply, ← Rep.hom_comp]
-  -- `erw` kept: plain `rw` does not find the pattern (dashboard/tools/sweep_erw.py, 2026-09-30).
-  erw [reindexDiag_phiNegPos_comp_oneTensorSeam_termIso_inv_single (k := k) (H := H)
-    (Q := (-(p + (-1 + 1))).toNat)]
+  rw [reindexDiag_phiNegPos_comp_oneTensorSeam_termIso_inv_single_of k H (-1 + 1 : ℤ).toNat
+    (-(p + (-1 + 1))).toNat rfl]
   -- Alexander–Whitney seam split: the interior co-face positions (`Fin.castSucc`) match RHS
   -- term1, the final one (the seam vertex) RHS term2; both in explicit-arity frames.
   rw [Fin.sum_univ_castSucc, map_add]

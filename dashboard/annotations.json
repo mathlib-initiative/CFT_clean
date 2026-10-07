@@ -17,10 +17,10 @@
  "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeReconcile::backward.isDefEq.respectTransparency.types=false::cofinalNonposHomSideLayerResidualPrimalMatchHfixCFreePRE": {
   "cause": "construction",
   "needs": [
-   "CFT.ClassFormations.homLayerCoeffReductionIso",
-   "CFT.ClassFormations.homFixedRepIsoOfSubgroup"
+   "CFT.ClassFormations.layerQuotientInvariantsLinearEquiv",
+   "CFT.ClassFormations.layerQuotientInvariantsIso"
   ],
-  "note": "seamcheck could not minimise this row (`.default` re-check ran out of heartbeats, captured=false); the `ours` part of the recorded set is the coefficient-reduction iso `homLayerCoeffReductionIso` (verdict `api-lemma`, port-slab-18-followup-1) and `homFixedRepIsoOfSubgroup` (verdict `difficult`, port-duality-l48-4) — cited, budget not re-spent. port-source's own marker; it is not load-bearing for elaboration (build green without it, l64-1) and is kept as the declaration."
+  "note": "seamcheck could not minimise this row (`.default` re-check ran out of heartbeats, captured=false); the `ours` part of its recorded set is the layer-collapse pair `layerQuotientInvariantsIso`/`…LinearEquiv` (verdict `api-lemma`, port-classformations-l51-2), reached through `nonposHomHfixCFreeResidualCollapseIso`/`cofinalResidualLayerCollapseIso` in the `hmor` step — cited, budget not re-spent. port-source's own marker; not load-bearing for elaboration (build green without it, l64-1), kept as the declaration. The residual coefficient identity was extracted to `nonposHomHfixCFreePRE_residual` (rule 7)."
  },
  "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeReconcile::backward.isDefEq.respectTransparency.types=false::sfixedImageVfixed": {
   "cause": "upstream",
@@ -31,6 +31,21 @@
    "LinearMap.restrict"
   ],
   "note": "Only Mathlib definitions unfold (the `Rep.ihom` carrier read as linear maps, the `quotientToInvariants` subrepresentation); the `.types` option is load-bearing (rewrite fails without it, l64-1)."
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeReconcile::backward.isDefEq.respectTransparency=false::cofinalNonposHomSideLayerResidualPrimalMatchHfixCFreePOST_alliso": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.homFixedRepIsoOfSubgroup"
+  ],
+  "note": "The gate's ours-blocked `.default` check FAILED on this uncaptured row: the coefficient clause closes by `rfl` through `homFixedRepIsoOfSubgroup` (verdict `difficult`, port-duality-l48-4; the sibling Route-1 POST is declared for the same step) — cited, budget not re-spent. Marker added by l64-1 to declare it."
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeReconcile::backward.isDefEq.respectTransparency=false::nonposHomHfixCFreePRE_residual": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.homLayerCoeffReductionIso",
+   "CFT.ClassFormations.homFixedRepIsoOfSubgroup"
+  ],
+  "note": "Extracted from port-source's PRE proof (rule 7, l64-1). Its closing `rfl`s (`heL`, `hf1`, the `_congr_group` group/coefficient clauses) see through `homLayerCoeffReductionIso` (verdict `api-lemma`, port-slab-18-followup-1) and `homFixedRepIsoOfSubgroup` (verdict `difficult`, port-duality-l48-4) — the same steps the sibling Route-1 PRE declares; cited, budget not re-spent. Row uncaptured (`.default` re-check out of heartbeats); the listed set is the `ours` part of the recorded prefix."
  },
  "CFT.ClassFormations.FlexibilityUNCarrierDescent::upstream::iInf_range_residualNormImage_le_range_unInclusion": {
   "cause": "upstream",

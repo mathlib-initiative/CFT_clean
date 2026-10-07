@@ -947,6 +947,7 @@ theorem residualNonposHomLayerCompatMor_isIso
       residualNonposHomLayerCompatMor_hom_surjective A C V W hVW hfixA⟩
 
 omit [TotallyDisconnectedSpace G] in
+set_option backward.isDefEq.respectTransparency false in
 /-- **(child `…-2-2-2`) all-iso POST reconciliation** — the honest hfixC-free POST
 with the mixed `map(mor) ≫ CP(eQ, refl).inv` target leg already folded (via the
 naturality bridge in the parent POST proof) into the single compatible-pair iso

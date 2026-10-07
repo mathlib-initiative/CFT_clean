@@ -141,9 +141,12 @@ theorem tateProfiniteZeroPSylow_stab_bridge_factor12
     (invLimPSylow_addEquiv_invLimPrimary_naturality
       (A := S.X₂) (B := S.X₃) (f := S.g) (p := p))
     (abelianProfinitePSylow_congr p (tateProfinite_zero_addEquiv_invLim S.X₂) w)
-  -- Close by a term: transport along `hF1` under `e₂`, then `hF2`.  The former
-  -- `rw [hF1]; exact hF2` cost > 150k heartbeats (`rw`'s `kabstract` over the nested carriers);
-  -- this close compiles at `maxHeartbeats 20000`.
+  -- Close: simp-normalise `hF2` (API rewrite, so the terminal term needs no unfolding of
+  -- `AddMonoidHom.comp` / `AddEquiv.toAddMonoidHom`), then the term close — transport along
+  -- `hF1` under `e₂`, then `hF2`.  The former `rw [hF1]; exact hF2` cost > 150k heartbeats
+  -- (`rw`'s `kabstract` over the nested carriers); this close compiles at `maxHeartbeats 20000`
+  -- and passes with `with_implicit` on the terminal `exact`.
+  simp only [AddMonoidHom.comp_apply, AddEquiv.coe_toAddMonoidHom] at hF2
   exact (congrArg (invLimPSylow_addEquiv_invLimPrimary (normFiltration S.X₃) p) hF1).trans hF2
 
 end Factor12

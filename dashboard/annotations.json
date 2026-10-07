@@ -12522,38 +12522,6 @@
   "note": "The coefficient leg of `tateCohomologyIsoOfCompatiblePair_congr_group` is ill-typed at `.implicit` (`res e (res e.symm A)` vs `res (e.trans e.symm) A`), so it closes only by `change`, unfolding `reverseCoeff`. Verdict difficult (this task).",
   "task": "port-classformations-l61-1"
  },
- "CFT.ClassFormations.DeflationCupProjectionGenuineDecoupledRange::backward.isDefEq.respectTransparency=false::deflCupGenuine'_at_p0": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Cup.pull"
-  ],
-  "note": "Cochain-level cup reconciliation evaluates `Cup.pull` (the `cochainsMap` underlying function) pointwise by defeq; the per-vector pairing step now goes through `genuineFixedPairing_bridge`, so `resFixedTrivIso` is no longer needed here. Verdict api-lemma (port-cup-l21-1); cited, not re-attempted (rule 3).",
-  "task": "port-classformations-l61-1"
- },
- "CFT.ClassFormations.DeflationCupProjectionGenuineDecoupledRange::backward.isDefEq.respectTransparency=false::deflCupGenuine'_negOne_cochain_eq": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Cup.pull"
-  ],
-  "note": "Extracted cochain crux of the `p = -1` stratum; the fibrewise reindexing evaluates `Cup.pull` pointwise by defeq. Verdict api-lemma (port-cup-l21-1); cited.",
-  "task": "port-classformations-l61-1"
- },
- "CFT.ClassFormations.DeflationCupProjectionGenuineDecoupledRange::backward.isDefEq.respectTransparency=false::deflCupGenuine'_negSucc_cochain_eq": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Cup.pull"
-  ],
-  "note": "Extracted cochain crux of the negative strata; `Cup.pull` unfolds pointwise (the pairing step `hpair` is now `genuineFixedPairing_bridge`, so `resFixedTrivIso` is no longer needed here). Verdict api-lemma (port-cup-l21-1); cited.",
-  "task": "port-classformations-l61-1"
- },
- "CFT.ClassFormations.DeflationCupProjectionGenuineDecoupledRange::backward.isDefEq.respectTransparency=false::genuineFixedPairing_bridge": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ClassFormations.resFixedTrivIso"
-  ],
-  "note": "port-source's terminal `rfl` sees `resFixedTrivIso`'s underlying map (identity on vectors) through `hcompat`; verdict api-lemma (port-classformations-l48-2). Cited.",
-  "task": "port-classformations-l61-1"
- },
  "CFT.ClassFormations.ResidualNTAsideTransport::backward.isDefEq.respectTransparency.types=false::nakayamaPairing_coeffModuleIso_eq": {
   "cause": "construction",
   "needs": [
@@ -12790,6 +12758,48 @@
   ],
   "note": "RELOCATED from the declaration-level `backward.isDefEq.respectTransparency false` flag (task port-debt-classformations-deflationcupprojectiongenuinedecoupledbase-1). The `ours` part of the old seam is gone: `pull` is now consumed by `rw [pull_apply]` (the `simp only [..., pull_apply]` step had used the rfl-lemma as a definitional dsimp step, re-checked at default) and `resFixedTrivIso` by `resFixedTrivIso_hom_hom_apply` (both existing api-lemma verdicts, cited). The residual hidden row (seamcheck needs_ours = []) is the `rw [← hcompat]` motive: the port-source hypothesis `hcompat` equates a morphism out of `Rep.res e Bbar ⊗ Rep.res e A` (the `tensorHom` side) with `(Rep.resFunctor e).map phibar ≫ chiD.hom` out of `Rep.res e (Bbar ⊗ A)`; the two domains agree only by unfolding Mathlib's monoidal structure on `Rep` / `Rep.res` (`Representation.tprod`, `Rep.quotientToInvariantsFunctor`, `MulEquiv.toMonoidHom`, ...). The seam is in the statement's typing (rule 5 forbids restating it); Mathlib roadmap: a reducible `Rep.res_tensorObj` identification.",
   "task": "port-debt-classformations-deflationcupprojectiongenuinedecoupledbase-1",
+  "date": "2026-10-07"
+ },
+ "CFT.ClassFormations.DeflationCupProjectionGenuineDecoupledRange::upstream::deflCupGenuine'_at_p0": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.tprod",
+   "inhomogeneousCochains.d"
+  ],
+  "note": "The proof's own `CFT` seams are gone (task port-debt-classformations-deflationcupprojectiongenuinedecoupledrange-1): the `respectTransparency` flag was removed after repointing `CFT.Cup.pull` / `resFixedTrivIso` steps to their api lemmas (`rw [pull_apply]`, `resFixedTrivIso_hom_hom_apply`); `seamcheck` now reports `needs_ours = []`. The row still fails the `.implicit` re-check on Mathlib constants only, first at the statement's hypothesis `hcompat`: its two sides are typed at `Rep.res e Bbar ⊗ Rep.res e A` and `(Rep.resFunctor e).obj (Bbar ⊗ A)`, equal only after unfolding Mathlib's `Representation.tprod` (restriction is not strictly monoidal at instance transparency). The statement is port-source's (sigdiff), so the seam is relocated, not reduced. Fix upstream: a reducible `Rep.res_tensor` spelling (or `resFunctor` as a strict monoidal functor at `.implicit`). Additionally the cocycle proof inside `tateCup_explicit_p0`'s statement (`simp [inhomogeneousCochains.d, …]`) is only type-correct after unfolding Mathlib's `inhomogeneousCochains.d`; the three degree-cast `erw`s are gone (fused casts via `eqToHom_hom_eqToHom_hom`).",
+  "task": "port-debt-classformations-deflationcupprojectiongenuinedecoupledrange-1",
+  "date": "2026-10-07"
+ },
+ "CFT.ClassFormations.DeflationCupProjectionGenuineDecoupledRange::upstream::deflCupGenuine'_negOne_cochain_eq": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.tprod",
+   "Representation.ofQuotient",
+   "Representation.subrepresentation"
+  ],
+  "note": "The proof's own `CFT` seams are gone (task port-debt-classformations-deflationcupprojectiongenuinedecoupledrange-1): the `respectTransparency` flag was removed after repointing `CFT.Cup.pull` / `resFixedTrivIso` steps to their api lemmas (`rw [pull_apply]`, `resFixedTrivIso_hom_hom_apply`); `seamcheck` now reports `needs_ours = []`. The row still fails the `.implicit` re-check on Mathlib constants only, first at the statement's hypothesis `hcompat`: its two sides are typed at `Rep.res e Bbar ⊗ Rep.res e A` and `(Rep.resFunctor e).obj (Bbar ⊗ A)`, equal only after unfolding Mathlib's `Representation.tprod` (restriction is not strictly monoidal at instance transparency). The statement is port-source's (sigdiff), so the seam is relocated, not reduced. Fix upstream: a reducible `Rep.res_tensor` spelling (or `resFunctor` as a strict monoidal functor at `.implicit`). Additionally the pre-existing `change` (χ-equivariance on `Rep.quotientToInvariants B π.ker`) unfolds Mathlib's `Representation.ofQuotient`/`subrepresentation` carrier.",
+  "task": "port-debt-classformations-deflationcupprojectiongenuinedecoupledrange-1",
+  "date": "2026-10-07"
+ },
+ "CFT.ClassFormations.DeflationCupProjectionGenuineDecoupledRange::upstream::deflCupGenuine'_negSucc_cochain_eq": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.tprod",
+   "Equiv.piCongrRight"
+  ],
+  "note": "The proof's own `CFT` seams are gone (task port-debt-classformations-deflationcupprojectiongenuinedecoupledrange-1): the `respectTransparency` flag was removed after repointing `CFT.Cup.pull` / `resFixedTrivIso` steps to their api lemmas (`rw [pull_apply]`, `resFixedTrivIso_hom_hom_apply`); `seamcheck` now reports `needs_ours = []`. The row still fails the `.implicit` re-check on Mathlib constants only, first at the statement's hypothesis `hcompat`: its two sides are typed at `Rep.res e Bbar ⊗ Rep.res e A` and `(Rep.resFunctor e).obj (Bbar ⊗ A)`, equal only after unfolding Mathlib's `Representation.tprod` (restriction is not strictly monoidal at instance transparency). The statement is port-source's (sigdiff), so the seam is relocated, not reduced. Fix upstream: a reducible `Rep.res_tensor` spelling (or `resFunctor` as a strict monoidal functor at `.implicit`). Additionally `hpc : (Equiv.piCongrRight …) sbar = …` closes by `rfl` through Mathlib's `Equiv.piCongrRight`.",
+  "task": "port-debt-classformations-deflationcupprojectiongenuinedecoupledrange-1",
+  "date": "2026-10-07"
+ },
+ "CFT.ClassFormations.DeflationCupProjectionGenuineDecoupledRange::upstream::genuineFixedPairing_bridge": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.tprod",
+   "Rep.quotientToInvariantsFunctor",
+   "LinearMap.codRestrict"
+  ],
+  "note": "The proof's own `CFT` seams are gone (task port-debt-classformations-deflationcupprojectiongenuinedecoupledrange-1): the `respectTransparency` flag was removed after repointing `CFT.Cup.pull` / `resFixedTrivIso` steps to their api lemmas (`rw [pull_apply]`, `resFixedTrivIso_hom_hom_apply`); `seamcheck` now reports `needs_ours = []`. The row still fails the `.implicit` re-check on Mathlib constants only, first at the statement's hypothesis `hcompat`: its two sides are typed at `Rep.res e Bbar ⊗ Rep.res e A` and `(Rep.resFunctor e).obj (Bbar ⊗ A)`, equal only after unfolding Mathlib's `Representation.tprod` (restriction is not strictly monoidal at instance transparency). The statement is port-source's (sigdiff), so the seam is relocated, not reduced. Fix upstream: a reducible `Rep.res_tensor` spelling (or `resFunctor` as a strict monoidal functor at `.implicit`). Additionally the closing `rw [h]; rfl` identifies `(Rep.resMap e phibar ≫ chiD.hom).hom x` with `chiD.hom (phibar x)` through `Rep.quotientToInvariantsFunctor`/`LinearMap.codRestrict` (Mathlib).",
+  "task": "port-debt-classformations-deflationcupprojectiongenuinedecoupledrange-1",
   "date": "2026-10-07"
  }
 }

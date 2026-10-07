@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.cofinalHomSidePosLayerReducedHomTransition",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition; body: `(homLayerReducedInflation …).hom.toAddMonoidHom.toMultiplicative` (plus a discarded `have _ := fm`)",
+   "outcome": "`cofinalHomSidePosLayerReducedHomTransition_coeffClause` (gate: hidden ours, needs [coeffTransportTateMor, cofinalHomSidePosLayerReducedHomTransition, cofinalLayerCoeffEquiv] via its terminal `exact congrArg Multiplicative.ofAdd happ`) now needs only Mathlib constants; full `lake build` green with 0 warnings in the rebuilt dependents",
+   "evidence": "python3 scripts/seamprobe.py CFT.ClassFormations.CofinalLayerHomTNPosResidualCoeffClause cofinalHomSidePosLayerReducedHomTransition_coeffClause: FAIL [LinearMap.toAddMonoidHom, AddEquiv.toMultiplicative, AddMonoidHom.toMultiplicative, CategoryTheory.Iso.toLinearEquiv, Multiplicative, LinearEquiv.ofLinearMap] default-ok (no CFT constant)"
+  }
+ ],
+ "reason": "Transparent wrapper: `homLayerReducedInflation` repackaged via `AddMonoidHom.toMultiplicative`.",
+ "task": "port-classformations-l59-1",
+ "date": "2026-10-07"
+}

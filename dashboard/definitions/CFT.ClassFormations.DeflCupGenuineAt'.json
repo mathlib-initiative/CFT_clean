@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ClassFormations.DeflCupGenuineAt'",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`unfold DeflCupGenuineAt' at H` in `deflCupGenuineAt'_coupled` (equation-lemma rewrite instead of a tag)",
+   "outcome": "still FAIL, needs [CFT.ClassFormations.DeflCupGenuineAt', Representation.tprod]: the application of `H` to `hcompat` still checks against the def's body",
+   "evidence": "python3 dashboard/tools/seamcheck.py ... CFT.ClassFormations.DeflationCupProjectionGenuineDecoupled (gate settings): deflCupGenuineAt'_coupled needs_ours [DeflCupGenuineAt']"
+  },
+  {
+   "fix": "`@[implicit_reducible]` on the predicate (a `def` whose body is the ∀-statement), `unfold` reverted",
+   "outcome": "`deflCupGenuineAt'_coupled` needs only `Representation.tprod` (Mathlib); no `ours` constant left",
+   "evidence": "python3 scripts/seamprobe.py CFT.ClassFormations.DeflationCupProjectionGenuineDecoupled \"deflCupGenuineAt'_coupled\": FAIL [Representation.tprod]"
+  }
+ ],
+ "reason": "Transparent predicate wrapper: consumers apply hypotheses of it (same verdict and idiom as `CFT.ClassFormations.DeflCupAt`).",
+ "task": "port-classformations-l59-1",
+ "date": "2026-10-07"
+}

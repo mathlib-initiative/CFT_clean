@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.cofinalLayerCoeffEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition; body: a `MulEquiv` relabel of `(tateCohomologyFunctor i).mapIso (homFixedRepIso A D Uof htriv)` (`AddEquiv.toMultiplicative` of its `toLinearEquiv`) under a local discrete topology",
+   "outcome": "`cofinalHomSidePosLayerReducedHomTransition_coeffClause` (gate: hidden ours, needs [coeffTransportTateMor, cofinalHomSidePosLayerReducedHomTransition, cofinalLayerCoeffEquiv] via its terminal `exact congrArg Multiplicative.ofAdd happ`) now needs only Mathlib constants; full `lake build` green with 0 warnings in the rebuilt dependents",
+   "evidence": "python3 scripts/seamprobe.py CFT.ClassFormations.CofinalLayerHomTNPosResidualCoeffClause cofinalHomSidePosLayerReducedHomTransition_coeffClause: FAIL [LinearMap.toAddMonoidHom, AddEquiv.toMultiplicative, AddMonoidHom.toMultiplicative, CategoryTheory.Iso.toLinearEquiv, Multiplicative, LinearEquiv.ofLinearMap] default-ok (no CFT constant)"
+  }
+ ],
+ "reason": "Transparent relabel of an existing iso: consumers (`cofinalHomSidePosLayerReducedHomTransition_coeffClause`) evaluate it against a morphism-level square, which needs its body.",
+ "task": "port-classformations-l59-1",
+ "date": "2026-10-07"
+}

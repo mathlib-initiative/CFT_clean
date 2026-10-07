@@ -372,6 +372,9 @@ the cofinal reduction groups `W_U = U.unop`, `W_K = K.unop`, repackaged via
 the honest reduced inflation itself does not consume it (the body names it in a
 discarded `have` so the unused-variable linter stays on). -/
 -- blueprint.tex cf:nakayama-tate-profinite (cofinal reduced Hom-side transition, `i ≥ 2`)
+-- `@[implicit_reducible]`: a transparent wrapper (`homLayerReducedInflation` repackaged via
+-- `AddMonoidHom.toMultiplicative`).
+@[implicit_reducible]
 noncomputable def cofinalHomSidePosLayerReducedHomTransition (fm : FormationModule C)
     (i : ℤ) (hi : 2 ≤ i)
     {U K : (OpenNormalSubgroup G)ᵒᵖ} (f : U ⟶ K)

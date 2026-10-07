@@ -186,6 +186,9 @@ noncomputable def coeffTransportMor (A C : Rep ℤ G) (U K : OpenNormalSubgroup 
 `ModuleCat ℤ`-morphism (NOT an iso `.mapIso`).  The route-2 replacement for
 `coeffTransportTate` carrying only `hAU`. -/
 -- blueprint.tex tn:nakayama-tate (Hom form) — Tate-level coefficient transport morphism Ttate
+-- `@[implicit_reducible]`: a transparent wrapper
+-- (`(tateCohomologyFunctor i).map coeffTransportMor`).
+@[implicit_reducible]
 noncomputable def coeffTransportTateMor (A C : Rep ℤ G) (U K : OpenNormalSubgroup G)
     (hUK : (K : Subgroup G) ≤ (U : Subgroup G))
     (hfixA : IsFixedBy A (U : Subgroup G)) (i : ℤ) :

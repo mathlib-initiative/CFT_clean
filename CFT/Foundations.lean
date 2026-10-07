@@ -66,6 +66,7 @@ import CFT.Foundations.InflationRestriction
 import CFT.Foundations.InflationRestrictionGroupChange
 import CFT.Foundations.InvariantsIhom
 import CFT.Foundations.LongExactSequence
+import CFT.Foundations.LowDegree
 import CFT.Foundations.AcyclicResolution
 import CFT.Foundations.TotalComplexQuasiIso
 import CFT.Foundations.TotalComplexAssembly

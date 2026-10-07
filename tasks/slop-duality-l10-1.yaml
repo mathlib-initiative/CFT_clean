@@ -1,7 +1,7 @@
 schema_version: "1"
 id: slop-duality-l10-1
 title: "Slop-port 3 CFT.Duality module(s), import level 10: CoordinateAgreementPosRHSLayer, FreeBijectivityNonpos, PrimaryComponentOneIso"
-status: open
+status: complete
 priority: default
 depends_on: [slop-classformations-l06-1, slop-duality-l09-1]
 summary: "Copy 3 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 and make them BUILD GREEN as real proofs. Slop track: no cleanup, only honesty (zero sorry/axiom) + build. See prompts/worker.md."
@@ -16,3 +16,4 @@ description: |
     - `CFT/Duality/PrimaryComponentOneIso.lean` (292 lines)
 notes: |
   Generated 2026-10-07 by scripts/gen_slop_tasks.py (slop track).
+  2026-10-07 worker: all 3 modules copied verbatim from port-source; built green with no changes needed. lake build OK (5199 jobs), census 0 sorries/0 axioms, SLOP GATE PASS.

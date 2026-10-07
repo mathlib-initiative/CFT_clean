@@ -63,7 +63,7 @@
    "CFT.ClassFormations.layerQuotientInvariantsLinearEquiv",
    "CFT.ClassFormations.layerQuotientInvariantsIso"
   ],
-  "note": "The closing `rfl` of the `hcomp` square compares `(cofinalResidualLayerCollapseIso C K).symm` after `fixedIncl` with the forward ψ₀ on underlying `C`-vectors and sees through the `Rep.mkIso` of `layerQuotientInvariantsIso` (verdict `api-lemma`, cited, not re-spent); the vector API lemmas need the `Rep.hV2`-instance `ext` step that fails at `k = ℤ` here (see the `fixedInflIso` record). Task port-classformations-l63-1."
+  "note": "The closing `rfl` of the `hcomp` square compares `(cofinalResidualLayerCollapseIso C K).symm` after `fixedIncl` with the forward ψ₀ on underlying `C`-vectors and sees through the `Rep.mkIso` of `layerQuotientInvariantsIso` (verdict `api-lemma`, cited, not re-spent); the vector API lemmas need the `Rep.hV2`-instance `ext` step that fails at `k = ℤ` here. Task port-classformations-l63-1."
  },
  "CFT.ClassFormations.ResidualInflationHgamma::backward.isDefEq.respectTransparency=false::residualInflationHgammaPsi_hom": {
   "cause": "construction",
@@ -71,17 +71,9 @@
    "CFT.ClassFormations.residualCoeffReconLinearEquiv",
    "CFT.ClassFormations.layerQuotientInvariantsLinearEquiv",
    "CFT.ClassFormations.layerQuotientInvariantsIso",
-   "CFT.ProfiniteCohomology.fixedInflIso",
    "CFT.ClassFormations.residualCoeffReconIso"
   ],
-  "note": "`Subtype.ext; Subtype.ext; rfl` through the three structure-built isos composed by the tagged wrapper `residualInflationHgammaPsi` (`fixedInflIso` verdict `difficult` in this task; `layerQuotientInvariantsIso`/`residualCoeffRecon*` verdict `api-lemma`, cited). Task port-classformations-l63-1."
- },
- "CFT.ClassFormations.ResidualInflationHgamma::backward.isDefEq.respectTransparency=false::residualInflationHgamma_step3": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ProfiniteCohomology.fixedInflIso"
-  ],
-  "note": "`hgi : (fixedInflIso …).symm.hom = fixedIncl …` closes by `Rep.hom_ext; rfl`; the linear-map API route fails on the `Rep.hV2`/`AddCommGroup.toIntModule` instance mismatch at `k = ℤ` (record dashboard/definitions/CFT.ProfiniteCohomology.fixedInflIso.json, verdict `difficult`). Task port-classformations-l63-1."
+  "note": "After `rw [residualInflationHgammaPsi]` and the `fixedInflIso` API lemma `fixedInflIso_inv_eq_fixedIncl` (verdict `api-lemma`), `Subtype.ext; Subtype.ext; rfl` still sees through the structure-built isos `cofinalResidualLayerCollapseIso` / `residualCoeffReconIsoC` (`layerQuotientInvariantsIso`/`residualCoeffRecon*` verdict `api-lemma`, cited, not re-spent). Task port-classformations-l63-1."
  },
  "CFT.ClassFormations.TateLESBoundaryZeroSnakeMixedCore::backward.isDefEq.respectTransparency=false::unMixedSnakeSrcReconcile": {
   "cause": "upstream",

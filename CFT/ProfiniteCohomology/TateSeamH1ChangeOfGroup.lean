@@ -121,6 +121,14 @@ noncomputable def fixedInflIso (h : V ≤ U₀) (hA : IsFixedBy A U₀) :
   hom_inv_id := by apply Rep.hom_ext; ext x; rfl
   inv_hom_id := by apply Rep.hom_ext; ext x; rfl
 
+/-- Morphism-level API for `fixedInflIso`: its inverse is the coefficient inclusion
+`fixedIncl h : A^{U₀} ↪ A^V`. Consumers rewrite with this instead of unfolding the
+structure-built iso (a vector-level comparison hits the `Rep.hV2` vs `toIntModule`
+instance mismatch at `k = ℤ`). -/
+theorem fixedInflIso_inv_eq_fixedIncl (h : V ≤ U₀) (hA : IsFixedBy A U₀) :
+    (fixedInflIso A h hA).inv = fixedIncl (A := A) h :=
+  rfl
+
 end Component
 
 section SES

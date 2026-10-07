@@ -88,12 +88,21 @@ notes: |
     (its notes list the fixes): HfixCFreeDefs apply lemma -> term `rfl`; NakayamaTateNonposResidualHgamma `hdef` ->
     `tateSurjInflation_two`; Genuine match -> new API lemma `layerCompatIsoOfCompat_hom_hom_apply_coe` + declared/annotated
     (ours-blocked check HB-TIMEOUT, superset needs all have api-lemma verdicts).
+  Session 3 (2026-10-07, same worktree, reviewer request_changes): removed the three stray `port-debt-*` task copies swept
+    in by `git add` in 48eeb68d6; new morphism-level API lemma `fixedInflIso_inv_eq_fixedIncl` (`rfl`, TateSeamH1ChangeOfGroup)
+    -> `fixedInflIso` verdict `api-lemma` (was `difficult`); `residualInflationHgamma_step3` no longer needs any `ours`
+    definition (marker and annotation removed; residual seam Mathlib-only), `residualInflationHgammaPsi_hom` drops
+    `fixedInflIso` from its needs (still declared for `residualCoeffRecon*`/`layerQuotientInvariants*`); the shared
+    `#ker π₂ = #ker q̄` block extracted as `natCard_ker_reciprocitySurj_eq`, used in step3 and ClassId, comments updated.
   Lessons:
+  - Next time, stage paths explicitly (`git add CFT/... dashboard/... tasks/<own-id>*.yaml`), never `git add -A`/`.`: an
+    untracked copy of another task's file rode along and would have reopened three completed tasks on merge.
+  - Next time, when a `.toLinearMap` API lemma on a structure-built `Rep ℤ` iso fails at `IntertwiningMap.ext` on
+    `Rep.hV2`/`toIntModule` (BUMP.md §A.1), state it at the morphism level (`iso.inv = wrapper`, `rfl`) and consume it by a separate `rw`: inside a `simp only` set it did not fire
+    under `(resFunctor e).map`, and seamcheck still listed the definition.
   - Next time, run sed renames with `perl -Mutf8 -CSD` (or a Python regex): byte-mode `\bfixedRep\b` also matched
     `fixedRepρMk'Coe` (ρ is not a word char in byte mode) and renamed a private lemma.
   - Next time, before re-proving a coarse/genuine twin's coset steps, grep the landed twin for extracted API lemmas
     (`kerQuotEquiv_cofinalNonposReducedQuot_symm_mk`): reusing them cut 27 lines and an `erw` in one edit.
-  - Watch for `Rep ℤ` vector-level `IntertwiningMap.ext` failing on `Rep.hV2` vs `AddCommGroup.toIntModule`
-    (BUMP.md §A.1): an API lemma stated with `.toLinearMap` cannot be consumed there; state it at the element level.
   - Next time, rebuild before seamcheck after any edit (even comments): a stale olean vs live source is uncacheable and
     the background run silently re-measures (~7 min per module with the ours-blocked check).

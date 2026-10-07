@@ -192,13 +192,33 @@ theorem residualInflationHgammaPsi_hom
             (Rep.quotientToInvariants C (U : Subgroup G))).V) :
     ((cofinalResidualLayerCollapseIso C U).symm).hom.hom x
       = (residualInflationHgammaPsi C U K hKU hfixU).hom.hom x := by
+  rw [residualInflationHgammaPsi]
+  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom]
+  rw [CFT.ProfiniteCohomology.fixedInflIso_inv_eq_fixedIncl]
   apply Subtype.ext
   apply Subtype.ext
   rfl
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+/-- **`#ker π₂ = #ker q̄`.**  The reciprocity surjection `π₂ = reciprocitySurj K U hKU` and the
+residual reduced surjection `q̄ = homReducedQuot U K U K` have kernels of the same cardinality:
+they are conjugate under the `⊥`-collapse group isos (`homReducedQuot_conj_reciprocitySurj`).
+Shared `#ker` reconciliation of `residualInflationHgamma_step3` and
+`residualInflationForwardHgammaClassId`. -/
+-- blueprint.tex eq:finrec-infl-gamma — `#ker` reconciliation
+theorem natCard_ker_reciprocitySurj_eq (U K : OpenNormalSubgroup G) (hKU : K ⟶ U) :
+    Nat.card ↥(reciprocitySurj K U hKU).ker
+      = Nat.card ↥(homReducedQuot U K U K (reciprocity_le_toSubgroup K U hKU)
+          (reciprocity_le_toSubgroup K U hKU)).ker := by
+  have hker := congrArg MonoidHom.ker (homReducedQuot_conj_reciprocitySurj U K hKU)
+  simp only [MulEquiv.toMonoidHom_eq_coe] at hker
+  rw [MonoidHom.ker_mulEquiv_comp, MonoidHom.ker_comp_mulEquiv] at hker
+  rw [hker]
+  exact Nat.card_congr
+    ((cofinalResidualQuotientEquiv K).symm.subgroupMap (reciprocitySurj K U hKU).ker).toEquiv
+
 set_option linter.unusedDecidableInType false in
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency false in
 /-- **STEP 3 of the `hgamma`-at-`q̄` assembly (the residual-collapse class transport).**
 After STEP 1 + the compatible-pair transport `residualTateSurjInflation_transport`, the
 remaining obligation is to identify the domain compatible-pair Tate iso `iso_dom`
@@ -217,14 +237,14 @@ using `cofinalResidualCocycleLayer_eq_transport` (K side) and `mapCocycles₂` f
 `#ker q̄ = #ker (reciprocitySurj K U hKU)` via `homReducedQuot_conj_reciprocitySurj` +
 `QuotientGroup.ker_map`. -/
 -- blueprint.tex eq:finrec-infl-gamma / cf:inv-map(ii) — STEP 3: residual-collapse class transport
--- Long proof (≈70 lines); three questions (PORT_STANDARD.md §3 rule 6):
+-- Long proof (≈60 lines); three questions (PORT_STANDARD.md §3 rule 6):
 -- * Is the length necessary?  Yes: it is one naturality square of
---   `tateCohomologyIsoOfCompatiblePair` (`hcomp`, a vector-level identity), its application to
---   the inflated class, STEP 2 (`tateSurjInflation_fixedIncl_inflGammaRel`) and the
---   `#ker π₂ = #ker q̄` reconciliation through `homReducedQuot_conj_reciprocitySurj`.
--- * Extract / fix a construction?  The `#ker` reconciliation is shared verbatim with
---   `residualInflationForwardHgammaClassId`; it is ≈10 lines with statement-specific subgroups,
---   so it stays inline.  `residualInflationHgammaPsi` is a wrapper and is tagged.
+--   `tateCohomologyIsoOfCompatiblePair` (`hcomp`), its application to the inflated class,
+--   STEP 1 (`hgi`, via the API lemma `fixedInflIso_inv_eq_fixedIncl`), STEP 2
+--   (`tateSurjInflation_fixedIncl_inflGammaRel`) and the `mapCocycles₂` functoriality of STEP 4.
+-- * Extract / fix a construction?  Done: the `#ker π₂ = #ker q̄` reconciliation, shared verbatim
+--   with `residualInflationForwardHgammaClassId`, is the lemma `natCard_ker_reciprocitySurj_eq`.
+--   `residualInflationHgammaPsi` is a wrapper and is tagged.
 -- * Suboptimal or circular?  No.
 theorem residualInflationHgamma_step3
     (C : Rep ℤ G) (fm : FormationModule C)
@@ -284,9 +304,7 @@ theorem residualInflationHgamma_step3
   -- `hnat : Ĥ²(g) ≫ (iso e Ξ).hom = (iso e ψ).hom`.
   -- STEP 1 identification of the inflation inclusion `g = fixedIncl`.
   have hgi : g = CFT.ProfiniteCohomology.fixedIncl (reciprocity_le_toSubgroup K U hKU) := by
-    rw [hg_def]
-    apply Rep.hom_ext
-    rfl
+    rw [hg_def, Iso.symm_hom, CFT.ProfiniteCohomology.fixedInflIso_inv_eq_fixedIncl]
   -- STEP 2 (`tateSurjInflation_fixedIncl_inflGammaRel`, delivered-U := K, delivered-K := U).
   have hstep2 := tateSurjInflation_fixedIncl_inflGammaRel (A := C) fm K U hKU
   -- Cocycle transport identity (STEP 4): `mapCocycles₂ e Ξ.hom` factors through the
@@ -315,21 +333,10 @@ theorem residualInflationHgamma_step3
             (cofinalResidualCocycleLayer fm K) := by
     rw [classIsoCocycle, cofinalResidualCocycleLayer_eq_transport]
     exact hcomp2app
-  -- STEP 5: `#ker (reciprocitySurj K U hKU) = #ker q̄` via the `⊥`-collapse conjugation.
-  have hconj := homReducedQuot_conj_reciprocitySurj U K hKU
-  have hker := congrArg MonoidHom.ker hconj
-  simp only [MulEquiv.toMonoidHom_eq_coe] at hker
-  rw [MonoidHom.ker_mulEquiv_comp, MonoidHom.ker_comp_mulEquiv] at hker
-  have hkercard : Nat.card ↥(reciprocitySurj K U hKU).ker
-      = Nat.card ↥(homReducedQuot U K U K (reciprocity_le_toSubgroup K U hKU)
-          (reciprocity_le_toSubgroup K U hKU)).ker := by
-    rw [hker]
-    exact Nat.card_congr
-      ((cofinalResidualQuotientEquiv K).symm.subgroupMap
-        (reciprocitySurj K U hKU).ker).toEquiv
-  -- Assemble.
+  -- Assemble; STEP 5 is `natCard_ker_reciprocitySurj_eq` (`#ker π₂ = #ker q̄`).
   rw [← hnat, ModuleCat.hom_comp, LinearMap.comp_apply, hgi, hstep2, map_nsmul,
-    tateCohomologyIsoOfCompatiblePair_hom_tateClassOfCocycle, hcocy, hkercard]
+    tateCohomologyIsoOfCompatiblePair_hom_tateClassOfCocycle, hcocy,
+    natCard_ker_reciprocitySurj_eq U K hKU]
 
 set_option linter.unusedDecidableInType false in
 omit [TotallyDisconnectedSpace G] in
@@ -539,12 +546,13 @@ reintroduces `hfixU`).  Models for the `#ker` bookkeeping: `residualInflationHga
 inclusion). -/
 -- blueprint.tex eq:finrec-infl-gamma / cf:inv-map(ii) — STEP C: honest
 -- inflation-of-fundamental-class identity
--- Long proof (≈80 lines); three questions (PORT_STANDARD.md §3 rule 6):
+-- Long proof (≈70 lines); three questions (PORT_STANDARD.md §3 rule 6):
 -- * Is the length necessary?  Yes: reverse STEP A / STEP B, STEP 1
 --   (`residualInflationHgamma_step1`), the compatible-pair transport, one naturality square
---   (`hcomp`), STEP 2 and the `#ker π₂ = #ker q̄` reconciliation, each a few lines.
--- * Extract / fix a construction?  The steps are already extracted lemmas (STEP A/B/1/2 and the
---   transport); what remains is their glue.
+--   (`hcomp`) and STEP 2, each a few lines.
+-- * Extract / fix a construction?  The steps are already extracted lemmas (STEP A/B/1/2, the
+--   transport, and the `#ker π₂ = #ker q̄` reconciliation `natCard_ker_reciprocitySurj_eq` shared
+--   with `residualInflationHgamma_step3`); what remains is their glue.
 -- * Suboptimal or circular?  No; it is the morphism-route twin of `residualInflationHgamma`.
 theorem residualInflationForwardHgammaClassId
     (C : Rep ℤ G) (fm : FormationModule C)
@@ -645,19 +653,7 @@ theorem residualInflationForwardHgammaClassId
   rw [map_nsmul, tateCohomologyIsoOfCompatiblePair_hom_tateClassOfCocycle,
     cofinalResidualCocycleLayer_eq_transport fm K, Iso.symm_hom]
   -- Reconcile the two `#ker` presentations `#ker π₂ = #ker q̄`.
-  refine congrArg (fun n => n • _) ?_
-  have hconj := homReducedQuot_conj_reciprocitySurj U K hKU
-  have hker := congrArg MonoidHom.ker hconj
-  simp only [MulEquiv.toMonoidHom_eq_coe] at hker
-  rw [MonoidHom.ker_mulEquiv_comp, MonoidHom.ker_comp_mulEquiv] at hker
-  have hkercard : Nat.card ↥(reciprocitySurj K U hKU).ker
-      = Nat.card ↥(homReducedQuot U K U K (reciprocity_le_toSubgroup K U hKU)
-          (reciprocity_le_toSubgroup K U hKU)).ker := by
-    rw [hker]
-    exact Nat.card_congr
-      ((cofinalResidualQuotientEquiv K).symm.subgroupMap
-        (reciprocitySurj K U hKU).ker).toEquiv
-  exact hkercard
+  exact congrArg (fun n => n • _) (natCard_ker_reciprocitySurj_eq U K hKU)
 
 set_option linter.unusedDecidableInType false in
 omit [TotallyDisconnectedSpace G] in

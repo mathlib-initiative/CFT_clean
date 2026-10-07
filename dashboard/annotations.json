@@ -7070,21 +7070,40 @@
   ],
   "note": "Load-bearing set Mathlib-only after tagging relabelφ/resTensorIso/DiagonalApprox.relabel @[implicit_reducible] (seamcheck, task port-profinitecup-l28-1). The marker is load-bearing for elaboration: without it `simp only [cochainCup_def, …]` no longer fires on the LHS and the `ι.inv.f r ≫ ι.hom.f r ≫ g` cancellation cannot match, because `((res e).mapHomologicalComplex _).obj X₂).X r` is only default-defeq to `(res e).obj (X₂.X r)` (Mathlib's `Functor.mapHomologicalComplex`). With the marker the two former `erw` are plain `rw`."
  },
- "CFT.ProfiniteCup.LayerEvalPairingBridgeTorsion::backward.isDefEq.respectTransparency=false::profiniteLayerCup_evalPairing_bridge_torsion": {
-  "cause": "construction",
+ "CFT.ProfiniteCup.LayerEvalPairingBridgeTorsion::upstream::profiniteLayerCup_evalPairing_bridge_torsion": {
+  "cause": "upstream",
   "needs": [
-   "CFT.ProfiniteCohomology.tensorCoeff",
-   "CFT.Cup.tateCup"
+   "CategoryTheory.ihom",
+   "Rep.ihom",
+   "Rep.quotientToInvariantsFunctor"
   ],
-  "note": "Declared, not load-bearing for elaboration (builds without it since step 1 moved to residualBridge_tensorCoeff_compat), but the stored term fails the .implicit check and seamcheck's default re-check hits the 400k-heartbeat limit (DEFAULT-FAIL), so no minimal load-bearing set was captured (task port-profinitecup-l28-1). The CFT definitions in its unfold set carry verdicts (cited, not re-spent): tateCup difficult (port-cup-l22-1-1-1), tensorCoeff api-lemma (port-profinitecohomology-l22-1); residualBridge and cruxHom were tagged here. Likely residual: the `hpl := rfl` restatement of profiniteLayerCup's body and the two `functorial` instantiations typed through tateCup (same residual as LayerCupToDiagonal, port-profinitecup-l27-1)."
+  "note": "Hidden seam, no `ours` definition load-bearing. RELOCATED, not reduced: the former whole-theorem `respectTransparency` marker was not load-bearing for elaboration and is removed (task port-debt-profinitecup-layerevalpairingbridgetorsion-1). seamcheck's `.default` recording of the stored term runs out of heartbeats (DEFAULT-FAIL, uncaptured: 82 constants, the `ours` ones `CFT.ProfiniteCohomology.tensorCoeff` (api-lemma) and `CFT.Cup.tateCup` (difficult)), but the ours-blocked `.default` check (`--uncaptured-ours-check-units 1000000`, every `ours` constant refused) is OK (778 s), so the residual is Mathlib-only: the statement and `hφ` cross `Cup.evalPairing`'s `(ihom _).obj _` typing against `homRep` and `cruxRight.X₁` against `Rep.quotientToInvariantsFunctor`, exactly as `residualBridge_tensorCoeff_compat` (listed `needs` are that crossing; the set is unminimised).",
+  "task": "port-debt-profinitecup-layerevalpairingbridgetorsion-1",
+  "date": "2026-10-05"
  },
- "CFT.ProfiniteCup.LayerEvalPairingBridgeTorsion::backward.isDefEq.respectTransparency=false::residualBridge_tensorCoeff_compat": {
-  "cause": "construction",
+ "CFT.ProfiniteCup.LayerEvalPairingBridgeTorsion::upstream::residualBridge_tensorCoeff_compat": {
+  "cause": "upstream",
   "needs": [
-   "CFT.ProfiniteCohomology.tensorCoeff",
-   "CFT.ClassFormations.unSurjColumnResidualLayerRepIso"
+   "CategoryTheory.ihom",
+   "Rep.ihom",
+   "Rep.quotientToInvariantsFunctor"
   ],
-  "note": "Extracted in task port-profinitecup-l28-1 from step 1 of profiniteLayerCup_evalPairing_bridge_torsion. seamcheck did not capture a minimal set; the unfold set's CFT definitions carry verdicts (cited, not re-spent): tensorCoeff api-lemma (port-profinitecohomology-l22-1), unSurjColumnResidualLayerRepIso restructured (port-classformations-l12-3); residualBridge and cruxHom were tagged here. The marker is load-bearing: without it `rw [fixedRepMap_val, tensorCoeff_hom_apply_tmul]` reports no occurrence (the `quotientToInvariants` carrier's `Module ℤ` instance is only default-defeq to the lemma's), and the two `erw` (IntertwiningMap.tensor_apply, Cup.evalPairing_hom_tmul) fail as `rw` for the same reason."
+  "note": "Hidden seam, load-bearing set Mathlib-only (seamcheck). RELOCATED, not reduced: the statement itself is ill-typed at `.implicit` -- `Cup.evalPairing SA.X₃ C : (ihom SA.X₃).obj C ⊗ SA.X₃ ⟶ C` is passed to `fixedRepMap (homRep SA.X₃ C ⊗ SA.X₃) C`, which agrees only after unfolding Mathlib's `CategoryTheory.ihom`, and `Cup.evalPairing (SA.X₃^V) (N_V C)` is composed after `cruxHom.τ₁ : _ ⟶ cruxRight.X₁`, whose carrier `homRep ((SA.map (Rep.quotientToInvariantsFunctor V)).X₃) _` agrees only after unfolding Mathlib's `Rep.quotientToInvariantsFunctor`. The proof is now the one-line instantiation of `residualBridge_tensorCoeff_compat_of_pairing` at the two evaluation pairings; the former whole-theorem `respectTransparency` marker and its four `erw` are gone (task port-debt-profinitecup-layerevalpairingbridgetorsion-1). Fix upstream: a reducible spelling of `(ihom A).obj B` as `(Rep.ihom A).obj B`.",
+  "task": "port-debt-profinitecup-layerevalpairingbridgetorsion-1",
+  "date": "2026-10-05"
+ },
+ "CFT.ProfiniteCup.LayerEvalPairingBridgeTorsion::upstream::residualBridge_tensorCoeff_compat_of_pairing": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ihom",
+   "Function.Injective",
+   "Rep.quotientToInvariantsFunctor",
+   "Representation.IntertwiningMap.comp",
+   "Representation.IntertwiningMap.id"
+  ],
+  "note": "Hidden seam, load-bearing set Mathlib-only (seamcheck): `apply Representation.IntertwiningMap.toLinearMap_injective` (Mathlib states injectivity through `Function.Injective`), the `IntertwiningMap.comp`/`.id` values of `Rep.hom_comp`/`Rep.hom_tensorHom`, and the `hq` instance at `f : cruxRight.X₁` read as `homRep (SA.X₃^V) (N_V C)` (through `Rep.quotientToInvariantsFunctor`/`CategoryTheory.ihom`). Mathlib convention; every rewrite in the proof is a plain `rw` with no marker (free-side twin `LayerEvalPairingBridge::upstream::layerEvalPairing_bridge_of_pairing`).",
+  "task": "port-debt-profinitecup-layerevalpairingbridgetorsion-1",
+  "date": "2026-10-05"
  },
  "CFT.ProfiniteCohomology.LayerTransportColimHomology::backward.isDefEq.respectTransparency=false::ι_hSideLayerColimHomologyIso_hom": {
   "cause": "construction",

@@ -228,7 +228,50 @@ theorem residualBridge_apply_eq_tau1
   rw [← hy]
   exact fixedRepMap_val SA.X₂ SA.X₃ SA.g V y
 
-set_option backward.isDefEq.respectTransparency false in
+/-- **Value-level compat square for abstract pairings** (the content of
+`residualBridge_tensorCoeff_compat`). For any coefficient pairing
+`p : homRep SA.X₃ C ⊗ SA.X₃ ⟶ C` acting on pure tensors as evaluation (`hp`) and any pairing
+`q : cruxRight.X₁ ⊗ SA.X₃^V ⟶ N_V C` (where `cruxRight.X₁ = homRep (SA.X₃^V) (N_V C)`)
+acting as `layerHomApplyMV` (`hq`), the two coefficient pairings pulled back to
+`cruxLeft.X₁` along `residualBridge` / `cruxHom.τ₁` agree.
+
+Stated over abstract pairings typed at the carriers the proof's rewrites see (`homRep`, and
+`cruxRight.X₁` — the codomain of `cruxHom.τ₁`), so that every step is a plain `rw` at the
+standard transparency: `Cup.evalPairing M C` is typed at `(ihom M).obj C ⊗ M ⟶ C`, which is
+`homRep M C ⊗ M ⟶ C` only after unfolding Mathlib's `CategoryTheory.ihom`, and
+`cruxRight.X₁` is `homRep (SA.X₃^V) (N_V C)` only after unfolding
+`Rep.quotientToInvariantsFunctor` (the free-side twin is
+`layerEvalPairing_bridge_of_pairing`). -/
+-- blueprint.tex rem:profinite-cup-fingen (value square, torsion end)
+theorem residualBridge_tensorCoeff_compat_of_pairing
+    (hSD : Cup.DualLeftExact SA C)
+    (hSA_V : (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
+      (V.toSubgroup : Subgroup G))).ShortExact)
+    (hdiv : LayerUniversalNormsDivisible C)
+    (p : homRep SA.X₃ C ⊗ SA.X₃ ⟶ C)
+    (hp : ∀ (f : ↑(homRep SA.X₃ C)) (m : ↑SA.X₃), p.hom (f ⊗ₜ m) = homApply SA.X₃ C f m)
+    (q : (cruxRight SA C V).X₁ ⊗ Rep.quotientToInvariants SA.X₃ V.toSubgroup ⟶
+        layerUniversalNormsRep C V)
+    (hq : ∀ f x, q.hom (f ⊗ₜ x) = layerHomApplyMV SA.X₃ C V f x) :
+    MonoidalCategory.tensorHom (residualBridge SA C V hSD)
+          (𝟙 (Rep.quotientToInvariants SA.X₃ V.toSubgroup)) ≫
+        (tensorCoeff (homRep SA.X₃ C) SA.X₃ V.toSubgroup ≫
+          fixedRepMap ((homRep SA.X₃ C) ⊗ SA.X₃) C p V.toSubgroup)
+      = MonoidalCategory.tensorHom (cruxHom hVfix1 hVfix2 hSA_V hdiv).τ₁
+          (𝟙 (Rep.quotientToInvariants SA.X₃ V.toSubgroup)) ≫
+        (q ≫ layerUniversalNormsSubtype C V) := by
+  apply Rep.hom_ext
+  apply Representation.IntertwiningMap.toLinearMap_injective
+  apply TensorProduct.ext'
+  intro ψ x
+  apply Subtype.ext
+  simp only [Rep.hom_comp, Rep.hom_tensorHom,
+    Representation.IntertwiningMap.toLinearMap_apply,
+    Representation.IntertwiningMap.comp_apply]
+  rw [Representation.IntertwiningMap.tensor_apply, Representation.IntertwiningMap.tensor_apply,
+    fixedRepMap_val, CFT.ProfiniteCohomology.tensorCoeff_hom_apply_tmul, hp, hq]
+  exact residualBridge_apply_eq_tau1 hVfix1 hVfix2 hSD hSA_V hdiv ψ x
+
 /-- **Value-level compat square of the torsion-end bridge** (step 1 of
 `profiniteLayerCup_evalPairing_bridge_torsion`).  The two coefficient pairings, pulled
 back to the reduced carrier `cruxLeft.X₁` along `residualBridge` / `cruxHom.τ₁`
@@ -249,26 +292,13 @@ theorem residualBridge_tensorCoeff_compat
           (𝟙 (Rep.quotientToInvariants SA.X₃ V.toSubgroup)) ≫
         (Cup.evalPairing (Rep.quotientToInvariants SA.X₃ V.toSubgroup)
             (layerUniversalNormsRep C V) ≫
-          layerUniversalNormsSubtype C V) := by
-  apply Rep.hom_ext
-  apply Representation.IntertwiningMap.toLinearMap_injective
-  apply TensorProduct.ext'
-  intro ψ x
-  apply Subtype.ext
-  simp only [Rep.hom_comp, Rep.hom_tensorHom,
-    Representation.IntertwiningMap.toLinearMap_apply,
-    Representation.IntertwiningMap.comp_apply]
-  -- `erw` (twice) is load-bearing: `rw` reports no occurrence of `IntertwiningMap.tensor_apply`
-  -- / `Cup.evalPairing_hom_tmul` — the simp-normal `(f.tensor g) (ψ ⊗ₜ x)` sits on the
-  -- `quotientToInvariants` carrier whose `Module ℤ` instance is only default-defeq to the
-  -- lemma's (same diagnosis as `LayerEvalPairingBridge`, port-profinitecup-l27-1).
-  erw [Representation.IntertwiningMap.tensor_apply,
-    Representation.IntertwiningMap.tensor_apply]
-  rw [fixedRepMap_val, CFT.ProfiniteCohomology.tensorCoeff_hom_apply_tmul]
-  erw [Cup.evalPairing_hom_tmul, Cup.evalPairing_hom_tmul]
-  exact residualBridge_apply_eq_tau1 hVfix1 hVfix2 hSD hSA_V hdiv ψ x
+          layerUniversalNormsSubtype C V) :=
+  -- Instantiate the abstract square at the two evaluation pairings; the statement itself
+  -- crosses Mathlib's `ihom`/`homRep` spelling (see the docstring above).
+  residualBridge_tensorCoeff_compat_of_pairing hVfix1 hVfix2 hSD hSA_V hdiv
+    (Cup.evalPairing SA.X₃ C) (fun f m => Cup.evalPairing_hom_tmul SA.X₃ C f m) _
+    (fun f x => Cup.evalPairing_hom_tmul _ _ f x)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **The torsion-end coefficient-cup bridge** (the deliverable of
 `profinite-cup-10-5-3-3-3-1-2-1`; torsion analogue of
 `profiniteLayerCup_evalPairing_bridge`, valid with `SA.X₃` only

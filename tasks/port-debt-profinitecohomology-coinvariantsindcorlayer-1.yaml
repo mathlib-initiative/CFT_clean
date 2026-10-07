@@ -125,6 +125,11 @@ notes: |
   | 218 | `erw [Rep.indMap_mk]` | removed | plain `rw` |
   | 219 | `erw [indEquivRes_hom_mk]` | removed | plain `rw` |
   All rewrites are now one `rw [...]` chain.
+  Gate (port-gate.sh, GATE PASS, ~60 min wall of which ~58 min seamcheck): the hom_mk row hits the 40M-unit hb-recheck
+  (deterministic whnf timeout, needs a superset incl. our quotientToCoinvariantsIndIso/Rep.indComp/Rep.indFunctorCompIso/
+  indEquivResLinearEquiv — all already verdict-backed, matching the needs_ours the task predicted at filing) and the
+  ours-blocked check is undecided (1M units); hidden ours 0, rules 2-4 OK. Not changed by this edit (the row was an
+  hb_timeout row at port/cft too: 16.8 s before vs 17.1 s after in the plain seamcheck).
 
   Lessons:
   - next time an `erw` precedes a `rw [show … from rfl]` "realignment", try plain `rw` first and expect the realignment to

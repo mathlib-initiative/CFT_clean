@@ -12344,6 +12344,28 @@
   "note": "PREFIX extracted from `cofinalDomainBridge_eq_domainEvalBridge` (which is now seam-free in `ours`). port-source BUMP flag (`MonoidalClosed.pre` carrier seam), load-bearing; uncaptured row, `needs` = seamcheck's minimised `needs_ours`. The coefficient square `hcomp` closes by `ext; rfl` through the three coefficient isos. Verdicts: homFixedRepIsoOfSubgroup, homLayerCoeffReductionIso difficult (l48-4/l49-3); trivialQuotInvIso api-lemma (this task).",
   "task": "port-classformations-l61-1"
  },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposStepBCodomain::backward.isDefEq.respectTransparency=false::cofinalCodomainCollapseIso_eq_relabel_collapseQ": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.LeftHomologyData.liftK",
+   "HomologicalComplex.homologyFunctor",
+   "groupCohomology",
+   "inhomogeneousCochains.d",
+   "tateCohomologyFunctor"
+  ],
+  "note": "port-source flag, load-bearing (without it the proof fails with a `Type mismatch` in the closing steps, measured 2026-10-07). seamcheck's recorded set has no CFT constant (`needs_ours: []`; uncaptured DEFAULT-FAIL row); the Mathlib constants are the Tate-to-group-cohomology transport (`tateCohomologyIsoGroupCohomology` through `homologyFunctor` / `groupCohomology` at degree `2 - 0`). One `erw` kept (`tateCohomologyFunctor_map_comp_isoGroupCohomology … 2`): plain `rw` fails with `did not find an occurrence of the pattern` (the goal carries the `2 - 0` degree spelling); the other three `erw` sites were demoted to `rw` (each tested by a whole-file compile).",
+  "task": "port-classformations-l65-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposStepBDomain::backward.isDefEq.respectTransparency=false::cokernelNormTransport_eq_cofinalDomainCollapse": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.layerQuotientInvariantsIso",
+   "CFT.ClassFormations.layerQuotientInvariantsLinearEquiv",
+   "CFT.ClassFormations.reverseCoeff"
+  ],
+  "note": "Marker inside the proof, on the closing `rfl` of `hiso`: after `rw [tateCohomologyGroupIso_hom, ← tateCP_symm_hom_eq e φ.symm 0]` the goal compares `tateCohomologyIsoOfCompatiblePair e.symm (reverseCoeff e φ.symm) 0` with the Noether-III `tateCohomologyIsoOfCompatiblePair (quotientQuotientEquivQuotient U U _).symm (infTransCoeffIso C U U _) 0`; the two coefficient isos agree only after unfolding `reverseCoeff` and the `layerQuotientInvariantsIso` packaging of `cofinalResidualLayerCollapseIso` (identity on vectors). The `tateCohomologyGroupIso` unfolding of port-source's `show … from rfl` was removed (API lemma `tateCohomologyGroupIso_hom`). Uncaptured row; `needs` = seamcheck's recorded ours set; ours-blocked check HB-TIMEOUT at 1M units (887 s). Verdicts: reverseCoeff difficult, layerQuotientInvariantsIso / layerQuotientInvariantsLinearEquiv api-lemma (no API lemma relates `reverseCoeff` to `infTransCoeffIso`).",
+  "task": "port-classformations-l65-1"
+ },
  "CFT.ClassFormations.CofinalLayerHomTNPosResidualASideMatch::backward.isDefEq.respectTransparency.types=false::cofinalHomSidePosLayerResidualASidePrimalMatch": {
   "cause": "construction",
   "needs": [

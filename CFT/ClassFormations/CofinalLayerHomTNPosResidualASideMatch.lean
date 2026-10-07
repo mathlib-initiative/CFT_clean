@@ -258,7 +258,7 @@ theorem residualASideKer_eq_comap
         = QuotientGroup.mk g := by
       change cofinalResidualQuotientEquiv K.unop
           (QuotientGroup.mk' _ (QuotientGroup.mk' _ g)) = _
-      erw [cofinalResidualQuotientEquiv, reciprocityQuotientEquiv_mk]
+      rw [cofinalResidualQuotientEquiv]; erw [reciprocityQuotientEquiv_mk]
       rfl
     rw [he]
     constructor
@@ -469,7 +469,7 @@ lemma residualASide_group_iso_eq
     rw [QuotientGroup.congr_mk]
     have he : cofinalResidualQuotientEquiv K.unop
         (QuotientGroup.mk (QuotientGroup.mk g)) = QuotientGroup.mk g := by
-      erw [cofinalResidualQuotientEquiv, reciprocityQuotientEquiv_mk]
+      rw [cofinalResidualQuotientEquiv]; erw [reciprocityQuotientEquiv_mk]
       rfl
     rw [he]
   -- Assemble both sides.

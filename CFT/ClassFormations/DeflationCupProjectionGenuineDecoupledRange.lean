@@ -293,14 +293,14 @@ theorem deflCupGenuine'_at_p0 (π : Γ' →* Γ) (hπ : Function.Surjective π)
     (CFT.ProfiniteCohomology.invariantsInclToFixed B π.ker x₀)]
   -- RHS: push the honest degree-`n` inflation through the `A`-cocycle class, then make
   -- the `Γ'`-cup explicit at the native `(0, n)` orientation.
-  erw [tateSurjInflation_tateCocycleClass_gen π A n (by omega) yc hyc]
+  rw [tateSurjInflation_tateCocycleClass_gen π A n (by omega) yc hyc]
   erw [CFT.Cup.tateCup_explicit_p0 B (Rep.res π A) D φ' x₀ n
     (CFT.Cup.pull π (𝟙 (Rep.res π A)) n yc)
     (CFT.Cup.d_pull_eq_zero π (𝟙 (Rep.res π A)) n yc hyc)]
   -- Make the LHS `Γ`-cup explicit at the native `(0, n)` orientation.
   set xbar := Classical.choose (exists_invariant_of_compatiblePair (kerQuotEquiv π hπ) χ
     (CFT.ProfiniteCohomology.invariantsInclToFixed B π.ker x₀)) with hxbar_def
-  erw [CFT.Cup.tateCup_explicit_p0 Bbar A Dbar phibar xbar n yc hyc]
+  rw [CFT.Cup.tateCup_explicit_p0 Bbar A Dbar phibar xbar n yc hyc]
   -- Push the `chiD` compatible-pair transport onto the cochain.  Degrees are all
   -- `0 + n` here (the native output length of the `(0, n)`-cup), which is defeq to
   -- the predicate's `((0 : ℤ) + ↑n).toNat` but not to the literal `n`.
@@ -359,7 +359,7 @@ theorem deflCupGenuine'_at_p0 (π : Γ' →* Γ) (hπ : Function.Surjective π)
     let : Module ℤ ↑D := D.hV2
     let : Module ℤ ↥(Representation.invariants (MonoidHom.comp D.ρ π.ker.subtype)) :=
       (Representation.invariants (MonoidHom.comp D.ρ π.ker.subtype)).module
-    erw [Rep.comp_apply, Rep.comp_apply, Representation.IntertwiningMap.tensor_apply]
+    erw [Rep.comp_apply]; rw [Rep.comp_apply]; erw [Representation.IntertwiningMap.tensor_apply]
     rw [← hspec]
     have hqf : ∀ Z : ↑(Rep.quotientToInvariants (B ⊗ Rep.res π A) π.ker),
         (Rep.Hom.hom (Rep.ofHom (D.ρ.quotientToInvariants_lift π.ker)))
@@ -563,7 +563,7 @@ theorem genuineFixedPairing_bridge (π : Γ' →* Γ) (hπ : Function.Surjective
   let : Module ℤ ↑D := D.hV2
   let : Module ℤ ↥(Representation.invariants (MonoidHom.comp D.ρ π.ker.subtype)) :=
     (Representation.invariants (MonoidHom.comp D.ρ π.ker.subtype)).module
-  erw [Rep.comp_apply, Rep.comp_apply, Representation.IntertwiningMap.tensor_apply]
+  erw [Rep.comp_apply]; rw [Rep.comp_apply]; erw [Representation.IntertwiningMap.tensor_apply]
   have hqf : ∀ Z : ↑(Rep.quotientToInvariants (B ⊗ Rep.res π A) π.ker),
       (Rep.Hom.hom (Rep.ofHom (D.ρ.quotientToInvariants_lift π.ker)))
           ((ConcreteCategory.hom (fixedRepMap (B ⊗ Rep.res π A) D φ' π.ker)) Z)
@@ -613,7 +613,7 @@ theorem deflCupGenuine'_at_negOne (π : Γ' →* Γ) (hπ : Function.Surjective 
     exists_normKerMatched_compatiblePair_negOne π hπ χ (normToInvariants B π.ker b) ha'
   rw [hinner]
   -- Push the honest second-slot inflation through the `A`-cocycle class.
-  erw [tateSurjInflation_tateCocycleClass_gen π A (m + 2) (by omega) yc hyc]
+  rw [tateSurjInflation_tateCocycleClass_gen π A (m + 2) (by omega) yc hyc]
   -- Make both cups explicit at the native negative-first-slot `(-1, m+2)` orientation.
   have hcupL : (CFT.Cup.tateCup Bbar A Dbar phibar (-1) ((m + 2 : ℕ) : ℤ)).hom
         (CFT.Cup.tateNegOneClass Bbar w hw ⊗ₜ[ℤ] CFT.Cup.tateCocycleClass A (m + 2) yc hyc)
@@ -882,7 +882,7 @@ theorem deflCupGenuine'_at_negSucc (π : Γ' →* Γ) (hπ : Function.Surjective
           ((Rep.Hom.hom chiD.hom) (phibar.hom ((Rep.Hom.hom χ.inv) v ⊗ₜ[ℤ] a)))
         = φ'.hom ((↑v : ↑B) ⊗ₜ[ℤ] a)
       rw [← hres, ← Rep.comp_apply, ← hcompat]
-      erw [Rep.comp_apply, Rep.comp_apply, Representation.IntertwiningMap.tensor_apply]
+      erw [Rep.comp_apply]; rw [Rep.comp_apply]; erw [Representation.IntertwiningMap.tensor_apply]
       rw [hvmatch]
       have hqf : ∀ Z : ↑(Rep.quotientToInvariants (B ⊗ Rep.res π A) π.ker),
           (Rep.Hom.hom (Rep.ofHom (D.ρ.quotientToInvariants_lift π.ker)))

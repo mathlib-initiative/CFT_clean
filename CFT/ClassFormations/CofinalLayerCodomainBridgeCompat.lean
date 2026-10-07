@@ -110,7 +110,8 @@ noncomputable def cofinalCodomainBridgeResidual (U : OpenNormalSubgroup G)
     letI : (U : Subgroup G).Normal := U.isNormal'
     PontryaginDual (Multiplicative
         ↥((_root_.tateCohomologyFunctor (2 - (0 : ℤ))).obj
-            (Rep.quotientToInvariants (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G))
+            (Rep.quotientToInvariants (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ)
+                (U : Subgroup G))
               ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))))))
       ≃* Multiplicative (Additive (Abelianization (G ⧸ (U : Subgroup G)))) := by
   classical

@@ -96,7 +96,8 @@ by the identity on underlying `M`-vectors.  This is the `φ = refl` analogue of
 deflation core can instantiate it at `residualNonposHomQuotEquiv`/`q̄.ker`. -/
 -- blueprint.tex foundations:conj (Prop. 1.18) — φ = refl descent of the coefficient iso to layers
 noncomputable def fixedRepReflBridgeIso :
-    Rep.res eQ.toMonoidHom (Rep.quotientToInvariants M S₂) ≅ Rep.quotientToInvariants (Rep.res e.toMonoidHom M) S₁ :=
+    Rep.res eQ.toMonoidHom (Rep.quotientToInvariants M
+        S₂) ≅ Rep.quotientToInvariants (Rep.res e.toMonoidHom M) S₁ :=
   Rep.mkIso <| Representation.Equiv.mk
     (fixedRepReflBridgeLinearEquiv e M S₂ S₁ eQ hker) <| by
     intro g
@@ -182,10 +183,12 @@ noncomputable def residualNonposHomBridgeIso (V W : OpenNormalSubgroup G)
     letI : (V : Subgroup G).Normal := V.isNormal'
     letI : (W : Subgroup G).Normal := W.isNormal'
     Rep.res (residualNonposHomQuotEquiv V W hVW).toMonoidHom
-        (Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj (Rep.quotientToInvariants C (W : Subgroup G)))
+        (Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj
+            (Rep.quotientToInvariants C (W : Subgroup G)))
           (Foundations.quotOfQuot (W : Subgroup G) (V : Subgroup G))) ≅
       Rep.quotientToInvariants (Rep.res (cofinalResidualQuotientEquiv W).toMonoidHom
-          ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj (Rep.quotientToInvariants C (W : Subgroup G))))
+          ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj
+              (Rep.quotientToInvariants C (W : Subgroup G))))
         (cofinalNonposReducedQuot V W hVW).ker :=
   -- `hfixA` is part of port-source's interface (the honest STEP-B inputs); the bridge
   -- itself does not need it.
@@ -193,7 +196,8 @@ noncomputable def residualNonposHomBridgeIso (V W : OpenNormalSubgroup G)
   letI : (V : Subgroup G).Normal := V.isNormal'
   letI : (W : Subgroup G).Normal := W.isNormal'
   fixedRepReflBridgeIso (cofinalResidualQuotientEquiv W)
-    ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj (Rep.quotientToInvariants C (W : Subgroup G)))
+    ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj
+        (Rep.quotientToInvariants C (W : Subgroup G)))
     (Foundations.quotOfQuot (W : Subgroup G) (V : Subgroup G))
     (cofinalNonposReducedQuot V W hVW).ker
     (residualNonposHomQuotEquiv V W hVW)
@@ -209,16 +213,20 @@ lemma residualNonposHomBridgeIso_hom_apply_coe (V W : OpenNormalSubgroup G)
     (x : letI : (V : Subgroup G).Normal := V.isNormal'
          letI : (W : Subgroup G).Normal := W.isNormal'
          (Rep.res (residualNonposHomQuotEquiv V W hVW).toMonoidHom
-           (Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj (Rep.quotientToInvariants C (W : Subgroup G)))
+           (Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj
+               (Rep.quotientToInvariants C (W : Subgroup G)))
              (Foundations.quotOfQuot (W : Subgroup G) (V : Subgroup G)))).V) :
     letI : (V : Subgroup G).Normal := V.isNormal'
     letI : (W : Subgroup G).Normal := W.isNormal'
     ((((residualNonposHomBridgeIso A C V W hVW hfixA).hom.hom x :
         (Rep.quotientToInvariants (Rep.res (cofinalResidualQuotientEquiv W).toMonoidHom
-            ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj (Rep.quotientToInvariants C (W : Subgroup G))))
+            ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj
+                (Rep.quotientToInvariants C (W : Subgroup G))))
           (cofinalNonposReducedQuot V W hVW).ker).V) :
-        ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj (Rep.quotientToInvariants C (W : Subgroup G))))) =
-      (x : ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj (Rep.quotientToInvariants C (W : Subgroup G)))) :=
+        ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj
+            (Rep.quotientToInvariants C (W : Subgroup G))))) =
+      (x : ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj
+          (Rep.quotientToInvariants C (W : Subgroup G)))) :=
   rfl
 
 omit [TotallyDisconnectedSpace G] in
@@ -251,7 +259,8 @@ theorem nonposHomHfixCFreeDeflBridge (i : ℤ) (V W : OpenNormalSubgroup G)
             (residualNonposHomBridgeIso A C V W hVW hfixA) i).inv
         ≫ (tateCohomologyIsoOfCompatiblePair (residualNonposHomQuotEquiv V W hVW)
             (Iso.refl (Rep.res (residualNonposHomQuotEquiv V W hVW).toMonoidHom
-              (Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj (Rep.quotientToInvariants C (W : Subgroup G)))
+              (Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants A
+                  (W : Subgroup G))).obj (Rep.quotientToInvariants C (W : Subgroup G)))
                 (Foundations.quotOfQuot (W : Subgroup G) (V : Subgroup G))))) i).hom := by
   have hcp := tateCP_inv_comp_refl_hom (residualNonposHomQuotEquiv V W hVW)
     (residualNonposHomBridgeIso A C V W hVW hfixA) i

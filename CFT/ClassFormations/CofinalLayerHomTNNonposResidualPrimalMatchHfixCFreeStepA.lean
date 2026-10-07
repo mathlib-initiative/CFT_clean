@@ -118,7 +118,8 @@ noncomputable def nonposHomHfixCFreeDeflInputTransport (i : ℤ)
             (Rep.quotientToInvariants (Rep.quotientToInvariants C (V : Subgroup G))
               ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))))) ⟶
       (_root_.tateCohomologyFunctor i).obj
-        ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj (Rep.quotientToInvariants C (W : Subgroup G))) :=
+        ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj
+            (Rep.quotientToInvariants C (W : Subgroup G))) :=
   letI : (V : Subgroup G).Normal := V.isNormal'
   letI : (W : Subgroup G).Normal := W.isNormal'
   letI : ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))).Normal :=
@@ -131,7 +132,8 @@ noncomputable def nonposHomHfixCFreeDeflInputTransport (i : ℤ)
   (_root_.tateCohomologyFunctor i).map (residualNonposHomCollapseCoeffMor A C V W hVW hfixA) ≫
     (tateCohomologyIsoOfCompatiblePair (cofinalResidualQuotientEquiv W)
       (Iso.refl (Rep.res (cofinalResidualQuotientEquiv W).toMonoidHom
-        ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj (Rep.quotientToInvariants C (W : Subgroup G))))) i).inv
+        ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj
+            (Rep.quotientToInvariants C (W : Subgroup G))))) i).inv
 
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] [Module.Free ℤ A] in
 /-- **Honest (hfixC-free) STEP-A coefficient-naturality SQUARE of the reduced-Hom-layer
@@ -173,7 +175,8 @@ theorem nonposHomHfixCFreeDeflStepANatSquare (i : ℤ) (hi : i ≤ 0)
             (residualNonposHomCollapseCoeffMor A C V W hVW hfixA)
           ≫ CFT.ProfiniteCohomology.deflation
             (Rep.res (cofinalResidualQuotientEquiv W).toMonoidHom
-              ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj (Rep.quotientToInvariants C (W : Subgroup G))))
+              ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj
+                  (Rep.quotientToInvariants C (W : Subgroup G))))
             (cofinalNonposReducedQuot V W hVW).ker i hi := by
   let : (V : Subgroup G).Normal := V.isNormal'
   let : (W : Subgroup G).Normal := W.isNormal'

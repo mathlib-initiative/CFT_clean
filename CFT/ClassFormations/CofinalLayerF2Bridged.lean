@@ -36,7 +36,8 @@ accessors `cofinalNonposRelativeNTFactor_apply`,
 `cofinalLayerNakayamaTatePontryaginEquiv_eq`,
 `residualNakayamaTatePontryaginEquiv_eq`) into
 `nakayamaTatePontryaginEquiv (Rep.quotientToInvariants(Rep.quotientToInvariants C U)N) c hDN hγ
-    (Rep.quotientToInvariants(Rep.quotientToInvariants(triv)U)N) 0 (cofinalLayerCoeffEquiv N … y)`.  Rewriting the
+    (Rep.quotientToInvariants(Rep.quotientToInvariants(triv)U)N) 0 (cofinalLayerCoeffEquiv N … y)`.
+     Rewriting the
 domain coeff factor by `-3-3-1` turns `cofinalLayerCoeffEquiv … y` into
 `ofAdd (coeffModuleTateHomMap … (cofinalResidualZrepCollapseIsoQ U) 0
         (toAdd (cofinalF2DomainCoeffBridge U htriv y)))`, which is *exactly* the
@@ -77,9 +78,11 @@ theorem cofinalNonposRelativeNTFactor_eq_residualCore
     (hAU : IsFixedBy (Rep.trivial ℤ G ℤ) (U : Subgroup G))
     (htriv : ∀ (u : ↥((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))))
       (a : Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G)),
-      (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G)).ρ (u : G ⧸ (U : Subgroup G)) a = a)
+      (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ)
+          (U : Subgroup G)).ρ (u : G ⧸ (U : Subgroup G)) a = a)
     (y : Multiplicative ↥((_root_.tateCohomologyFunctor 0).obj
-        (Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G))).obj
+        (Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ)
+            (U : Subgroup G))).obj
             (Rep.quotientToInvariants C (U : Subgroup G)))
           ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G)))))) :
     letI : (U : Subgroup G).Normal := U.isNormal'
@@ -130,9 +133,11 @@ theorem cofinalNonposRelativeNTFactor_eq_reciprocityIso_bridged
     (hAU : IsFixedBy (Rep.trivial ℤ G ℤ) (U : Subgroup G))
     (htriv : ∀ (u : ↥((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))))
       (a : Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G)),
-      (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G)).ρ (u : G ⧸ (U : Subgroup G)) a = a)
+      (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ)
+          (U : Subgroup G)).ρ (u : G ⧸ (U : Subgroup G)) a = a)
     (y : Multiplicative ↥((_root_.tateCohomologyFunctor 0).obj
-        (Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G))).obj
+        (Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ)
+            (U : Subgroup G))).obj
             (Rep.quotientToInvariants C (U : Subgroup G)))
           ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G)))))) :
     letI : (U : Subgroup G).Normal := U.isNormal'

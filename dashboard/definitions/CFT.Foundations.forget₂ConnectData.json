@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.forget₂ConnectData",
+ "verdict": "tagged",
+ "wrapper": "`ChainComplex.ConnectData` structure literal of known data: `d₀ := (forget₂ (Rep k H) (ModuleCat k)).map (completeSeam k H)` plus its two vanishing proofs, over the `forget₂`-images of `Rep.standardComplex k H` and `dualStandardComplex k H` (same shape as the already-tagged `completeStandardComplexConnectData`)",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `CFT.Foundations.forget₂ConnectData` in CFT/Foundations/CompleteStandardComplexContractible.lean, plus the rfl API lemma `forget₂ConnectData_d₀ : (forget₂ConnectData k H).d₀ = (forget₂ …).map (completeSeam k H)` (@[simp]) consumed by `forget₂ChainComplexIso` (seam branch) and `completeStandardComplex.contractible` (replaces a `change`).",
+   "outcome": "WORKS: `CFT.Foundations.forget₂ConnectData` no longer appears in `needs_ours` of `completeStandardComplex.contractible`; the three `erw [Category.id_comp]` in `forget₂ChainComplexIso` became plain `simp only` with the component lemmas; the remaining load-bearing `ours` definition of the flag is `CFT.Foundations.standardCochain` (verdict difficult). Module and dependents build green.",
+   "evidence": "seamcheck before (.lake/seams.json): completeStandardComplex.contractible needs_ours ['CFT.Foundations.forget₂ConnectData', 'CFT.Foundations.standardCochain']; after (.lake/seams2.json): needs_ours ['CFT.Foundations.standardCochain']. Flag removal retested after the tag: fails with `The target expression is not type-correct under the implicit transparency level … completeCoseam k H … expected to have type … (dualStandardComplex k H).X 0` (the standardCochain/Mathlib shape seam, not this definition)."
+  }
+ ],
+ "reason": "Transparent wrapper (ConnectData literal of known maps) tagged in its defining module; the residual seam of its consumer is through `standardCochain` only.",
+ "task": "port-debt-foundations-completestandardcomplexcontractible-1",
+ "date": "2026-10-06"
+}

@@ -4382,6 +4382,24 @@
   "task": "port-debt-foundations-inflationrestriction-1-1",
   "date": "2026-10-04"
  },
+ "CFT.Foundations.CompleteStandardComplexContractible::backward.isDefEq.respectTransparency=false::completeCoseam_eq_standardAug": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.standardCochain"
+  ],
+  "note": "Declared by this task (was a hidden ours seam, seamcheck needs_ours ['CFT.Foundations.standardCochain']). The statement itself crosses the seam: `completeCoseam k H : trivial ⟶ (ihom X₀).obj trivial` vs `standardAug trivial : trivial ⟶ (standardCochain trivial).X 0` agree only by unfolding `standardCochain` (verdict difficult: intrinsic `(down ℕ).symm`-vs-`up ℕ` shape seam, dashboard/definitions/CFT.Foundations.standardCochain.json). Not removable without a statement change or the `standardCochain` restructure.",
+  "task": "port-debt-foundations-completestandardcomplexcontractible-1",
+  "date": "2026-10-06"
+ },
+ "CFT.Foundations.CompleteStandardComplexContractible::backward.isDefEq.respectTransparency=false::completeStandardComplex.contractible": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.standardCochain"
+  ],
+  "note": "Applies `ChainComplex.ConnectData.contractible_of_homotopyEquiv` with the negative half `forget₂(dualStandardComplex k H)` but the transported homotopy equivalence `standardCochain_forget₂_homotopyEquiv (Rep.trivial k H k)` on `forget₂(standardCochain trivial)`; `hseam` equates `forget₂.map (completeSeam k H)` (target `(dualStandardComplex k H).X 0`) with `… ≫ forget₂.map (standardAug trivial)` (target `(standardCochain trivial).X 0`). `dualStandardComplex k H = standardCochain trivial` is rfl only through `standardCochain`'s body, whose `(down ℕ).symm`-vs-`up ℕ` shape seam is intrinsic (verdict difficult, dashboard/definitions/CFT.Foundations.standardCochain.json). This task tagged `forget₂ConnectData` @[implicit_reducible] (needs_ours before ['CFT.Foundations.forget₂ConnectData','CFT.Foundations.standardCochain'], after ['CFT.Foundations.standardCochain']) and retested flag removal: fails at `simp only [Functor.map_comp]` after `rw [completeSeam]` with `The target expression is not type-correct under the implicit transparency level … completeCoseam k H has type trivial ⟶ (ihom (X 0)).obj trivial but is expected to have type trivial ⟶ (dualStandardComplex k H).X 0`. Removal needs the multi-module shape-transport restructure of `standardCochain`.",
+  "task": "port-debt-foundations-completestandardcomplexcontractible-1",
+  "date": "2026-10-06"
+ },
  "CFT.Foundations.CompleteStandardHomIntertwiner::backward.isDefEq.respectTransparency=false::completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda": {
   "cause": "upstream",
   "needs": [

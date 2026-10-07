@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ProfiniteCohomology.homologyPointwiseIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "drop the scoped `respectTransparency false`; close the inner naturality by `homologyMap_mapNatTrans` stated at the `S.map`/`homologyMap` spelling (exact of a typed `by rw …`), the outer one by `NatTrans.ext <| funext fun j => mapHomologyIso_hom_naturality φ _`",
+   "outcome": "def elaborates with no flag (`lake env lean CFT/ProfiniteCohomology/HomologyColimit.lean` clean)",
+   "evidence": "without the flag the original `rw [hmap, homologyMap_mapNatTrans, Category.assoc, …]` failed: `Did not find an occurrence of the pattern (?f ≫ ?g) ≫ ?h … not type-correct under the implicit transparency level` (objects `(S.map (eval j)).homology` vs `((E.functor ⋙ _).obj S).obj j`)"
+  },
+  {
+   "fix": "API lemmas `homologyPointwiseIso_hom_app_app`, `homologyPointwiseIso_inv_app_app` (@[simp], proved by `rw [homologyPointwiseIso.eq_1]` — propositional, not the rfl-unfold `simp only [homologyPointwiseIso]`, which seamcheck still charged to the def) and `ι_colimMap_homologyPointwiseIso_inv_app`; `post_functorObj_isIso` repointed to them",
+   "outcome": "seamcheck hidden ours 0 for the module; `post_functorObj_isIso` needs only `ShortComplex.homologyFunctor`, `ShortComplex.FunctorEquivalence.functor` (upstream)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.HomologyColimit -> hidden_needs_ours 0 (before: post_functorObj_isIso needs_ours [homologyPointwiseIso, colimitMapShortComplexIso])"
+  }
+ ],
+ "reason": "Not a transparent wrapper (NatIso.ofComponents with a naturality proof); its components are the intended unfolding point, exposed as @[simp] API lemmas. Remaining `.implicit` failures in the lemmas are Mathlib-only (homologyFunctor has no obj/map lemmas).",
+ "task": "port-debt-profinitecohomology-homologycolimit-1",
+ "date": "2026-10-07"
+}

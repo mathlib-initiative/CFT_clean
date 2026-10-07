@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-layeragreementdelta-1
 title: 'Debt reduction: ProfiniteCohomology.LayerAgreementDelta — 3 set_option, 0 erw: bridge the groupCohomology plain-def
   seam or refresh upstream annotations'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'LayerAgreementDelta (576 lines) carries 3 scoped core markers, all `backward.isDefEq.respectTransparency false`,
@@ -88,3 +88,41 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 0, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-07), GATE PASS (`bash scripts/port-gate.sh`: sorry census, full build 5169 jobs, rule 1, rule 5 warnings
+  + sigdiff, rules 2-4 hidden ours 0 / declared ours 0; `sigdiff port/cft` on the module: rule 5 OK).
+  Counts before -> after (module CFT/ProfiniteCohomology/LayerAgreementDelta.lean): core `set_option … in` 3 -> 2
+  (respectTransparency 3 -> 2), `erw` 0 -> 0, tactic `change` 0 -> 0.
+  seamcheck before (.lake/seams_before.json) -> after (.lake/seams.json): 16 checked, 9 FAIL both; declared 3 -> 2, hidden
+  6 -> 7, hidden ours 0 -> 0 (every hidden row upstream-only: groupCohomology / cochainsFunctor / homologyFunctor / ComplexShape.up).
+  NB: the baseline already read sites 393/432 `declared: true` (not false as the inventory predicted).
+  Per-site outcome:
+  | site | decl | outcome |
+  | 393 | layerAgreement_bridged_inv | flag REMOVED, RELOCATED (not a reduction of the ledger): proof restructured to cancel the
+    forward/inverse bridged composites while the junction is still `groupCohomology R n`, then `rw [layerAgreement_bridged_hom] at H`;
+    elaborates without the flag; the `.implicit` re-check still fails on Mathlib-only constants (the statement itself mixes
+    `groupCohomology R n` with `.homology n`), so the row is hidden-upstream and re-keyed as
+    `CFT.ProfiniteCohomology.LayerAgreementDelta::upstream::layerAgreement_bridged_inv` (cause upstream). |
+  | 432 | layerContAgreementIso_groupCohomologyδ_eq_contδ | KEPT + annotation refreshed: forward construction from Part (1) +
+    `Iso.eq_comp_inv` works flag-free up to a final reassociation, which fails because the `≫` junction objects are
+    `.homology n` (from the statement of `forgottenContCochainComplexNatIso_δ_naturality`) vs `groupCohomology X n`
+    (`simp only [Category.assoc]` no progress; `rfl` whnf timeout). Header reordered to `omit … in` above `set_option … in`. |
+  | 502 | …_contδ_gen | KEPT + annotation refreshed: G2 `simp only [ShortComplex.map_X₁, map_X₃]` works and `rw [reassoc_of% recX3]`
+    fires flag-free, but the next `← Category.assoc` fails ("target expression is not type-correct under the implicit
+    transparency level"), the same `groupCohomology`/`.homology` junction. |
+  Also: two docstring lines starting with the word `opaque` were rewrapped (seamcheck's DECL_RE read them as `opaque`
+  declarations, so `layerAgreement_bridged_inv`'s "body" swallowed the next theorem's `set_option` and the row read
+  `declared: true` after the marker was gone). No definitions tagged, no verdict files (no CFT definition is load-bearing).
+  Next honest lever (upstream): a Mathlib-side statement of `HomologySequence.δ_naturality` / `groupCohomology.δ` in the
+  `groupCohomology` spelling (or `groupCohomology` made `implicit_reducible`) would remove sites 432/502 and the hidden row.
+  Lessons:
+  - Next time a marker guards an `eqToHom`-bridged inverse leg, cancel forward ≫ inverse while both are in the SAME spelling
+    and only then `rw [forward_lemma] at H`: the flag disappears because no rewrite crosses the spelling (layerAgreement_bridged_inv).
+  - Next time seamcheck reads a theorem `declared: true` with no marker on it, check for a docstring line beginning with a
+    declaration keyword (`opaque`, `instance`, `example`, …): `source_markers`' DECL_RE matches it at column 0 and shifts the
+    marker attribution to the preceding theorem (tool gap in dashboard/tools/seamcheck.py `DECL_RE`).
+  - Next time a δ-naturality square mixes `groupCohomology X n` with `(cochainsFunctor.obj X).homology n`, budget zero for
+    flag removal: the `≫` junction labels are inherited from the lemma statement and no `simp`/`rw` can relabel them
+    without unfolding the plain `def groupCohomology` (Mathlib's own `groupCohomology_induction_on` carries the same flag).
+  - seamcheck on this 577-line module costs ~7 min (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 …`): iterate on
+    flag removal with a scratch file under `.lake/scratch/` (`lake env lean`, ~3 s) and run seamcheck only twice.

@@ -1,0 +1,119 @@
+schema_version: '1'
+id: port-debt-foundations-completeresolutionseam-1
+title: 'Debt reduction: CFT/Foundations/CompleteResolutionSeam.lean — 3 set_option, 0 erw: API-lemma the dual-term X₀ type
+  clash, demote 2 change bridges (dualStandardComplex_d / ε-on-single)'
+status: complete
+priority: default
+depends_on: []
+summary: 'Module has 3 scoped `backward.isDefEq.respectTransparency false` flags (on standardComplex_d_comp_completeSeam,
+  completeSeam_comp_dual_d, completeSeam_hom_single), 0 erw, and 2 `change` tactics (soft-debt baseline, must not rise). All
+  three flags share ONE root cause: `rw [completeSeam]` unfolds the seam to a body whose codomain `(ihom X₀).obj k` is only
+  rfl-equal (not syntactic) to the declared `(dualStandardComplex k H).X 0`, a plain-`def` reduction gated behind Mathlib''s
+  `HomologicalComplex.opFunctor`/`MonoidalClosed.internalHom` that `.implicit` transparency can''t cross. Sites 2 and 3 additionally
+  carry a `change` across the dual differential / ε-on-single that is covered by the existing `@[simp] rfl` lemma `dualStandardComplex_d`
+  and by an ε-on-`single` API lemma — demote those first (lowers change debt, tests flag independence), then attack the shared
+  X-term clash with the rfl-API `dualStandardComplex_X` by plain rw. Removal was tried and failed 2026-09-30; the current
+  `monoidalgebra-refactor` annotations are stale ("plausibly stale", test_now False) and must be retested, then either removed
+  or re-annotated with a ledger-holdable `upstream`/`construction` cause.'
+description: |
+  # Debt reduction — CFT/Foundations/CompleteResolutionSeam.lean
+
+  **Module:** `CFT/Foundations/CompleteResolutionSeam.lean` (243 lines, read via `git -C . show port/cft:<path>`; the integration branch is the local ref `port/cft`).
+  **Task id:** `port-debt-foundations-completeresolutionseam-1`.
+
+  **Counts before (grep the three patterns / `python3 dashboard/generate.py`):**
+  - scoped core `set_option … in` (NOT `linter.*`): **3** — all `backward.isDefEq.respectTransparency false`, at lines 135, 143, 203.
+  - `erw`: **0** (nothing to sweep here; `dashboard/tools/sweep_erw.py` is N/A for this module).
+  - `change` tactics: **2** (lines 160-161 and 220-222; soft debt baseline — this number MUST NOT rise). Measured module-wide by grep over the whole file, so a new lemma may not smuggle a `change` back in.
+  - `maxHeartbeats`/`maxRecDepth`: **0**.
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and reduction is NOT hiding the debt — a site counts as reduced only when the flag/`erw` line is gone AND the proof is honest at the standard transparency.
+
+  **The no-hiding test (a site is NOT reduced if the fix is any of these):**
+  - a `change`/`show`-only bridge standing in for the flag (the dashboard counts `change` as soft debt: that count must not rise, and `change`s moved into a new helper lemma still count);
+  - an `erw`↔flag swap, or moving a marker onto a definition (def-level markers are their own debt);
+  - a `simp`/`unfold` of one of our own `def`s that seamcheck then reports as a hidden `ours` seam; a file-level option; a `sorry`;
+  - any statement/hypothesis change — `python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/CompleteResolutionSeam.lean` must print `rule 5 OK`;
+  - a re-annotation that keeps a flag the compiler does NOT insist on (retest removal first; only a genuinely load-bearing flag may stay, and then only under an `upstream`/`construction` cause).
+
+  > **Ignore the stale annotation's own `fix` guidance.** Each of the three `occurrences` entries ends with a `fix` that says "insert a `show` of the linearCombination∘coeffLinearEquiv form at that site rather than restoring the flag." That is a `show`-only bridge and is REJECTED by §F40. Supersede it with the honest-API levers below.
+
+  ## Why every site exists — the one root cause
+
+  `completeSeam k H` is declared with codomain `(dualStandardComplex k H).X 0` (line 132) but its body `completeAugmentation k H ≫ completeCoseam k H` has codomain `(ihom ((Rep.standardComplex k H).X 0)).obj (Rep.trivial k H k)`. These are rfl-equal — exactly the lemma `dualStandardComplex_X` (`DualStandardComplex.lean:178`, `:= rfl`) — but NOT syntactic. The reduction `(dualStandardComplex).X 0 ⇝ (ihom X₀).obj k` is a plain-`def` step behind Mathlib's `HomologicalComplex.opFunctor` (`Mathlib/Algebra/Homology/Opposite.lean:115`), our `kLinearDualFunctor`, and `MonoidalClosed.internalHom` (`Mathlib/CategoryTheory/Monoidal/Closed/Basic.lean:289`), none reducible. So every `rw [completeSeam]` (and the two `change`s) needs `.default` transparency, which the flag supplies. The five definitions of the module (`completeAugmentation`, `completeSeamTensor`, `completeCoseam`, `completeSeam`, `completeStandardComplexConnectData`) are ALREADY `@[implicit_reducible]` with verdict files; `dualStandardComplex` is ALSO already tagged (`dashboard/definitions/CFT.Foundations.dualStandardComplex.json`). The three remaining flags are on LEMMAS, not defs. Removal was tried and failed 2026-09-30 (`port-slab-02-fix-3`); the current annotations carry cause `monoidalgebra-refactor` with `note: derived-from-file-level`, `test_now: False`, and admit the flag is 'plausibly stale' — they are stale and not a cause the ledger can hold.
+
+  > **Where the annotations live:** the three entries are NOT top-level keys of `dashboard/annotations.json`; they are nested inside the top-level `occurrences` object (keyed `CFT.Foundations.CompleteResolutionSeam::backward.isDefEq.respectTransparency=false::<decl>`), which `generate.py` joins onto the live scan (see the file's `_comment`). Group 4's re-annotation edits these `occurrences` entries.
+
+  ## Inventory
+
+  | # | line | lemma | kind | second crossing | existing annotation (under `occurrences`) |
+  |---|------|-------|------|-----------------|---------------------|
+  | 1 | 135 | `standardComplex_d_comp_completeSeam` | respectTransparency | — (only `rw [completeSeam]`) | `monoidalgebra-refactor`, stale, test_now False |
+  | 2 | 143 | `completeSeam_comp_dual_d` | respectTransparency | `change` @160-161 → dual differential `d 0 1 = pre(d 1 0)` | same |
+  | 3 | 203 | `completeSeam_hom_single` | respectTransparency | `change` @220-222 → ε-on-`single` MonoidAlgebra spelling | same |
+
+  (The two `change`s are the sites 2 and 3 second crossings. Both are covered by honest API: site 2 by the existing `@[simp] rfl` lemma `dualStandardComplex_d` (`DualStandardComplex.lean:195`); site 3 by a new ε-on-`single` lemma. `Rep.standardComplex.ε` is `ofHom ⟨Finsupp.linearCombination (fun _↦1) ∘ₗ (MonoidAlgebra.coeffLinearEquiv k).toLinearMap, _⟩` at `Mathlib/RepresentationTheory/Homological/Resolution.lean:261`, so the site-3 `change` crosses `completeAugmentation → ε → that LinearMap`.)
+
+  ## Grouped plan (ordered by yield × tractability)
+
+  **Group 1 — demote site 2's `change` to `dualStandardComplex_d`.** The junction lemma already exists and is `@[simp] := rfl`. Replace `completeSeam_comp_dual_d`'s `change …` (lines 160-161) with `rw [dualStandardComplex_d]` (n=0). Cheapest win: removes one `change`, tests the flag. Handle the resulting `d (0+1) 0` vs `d 1 0` literal with an HONEST numeral normalization — `norm_num`, a `Nat` lemma (`Nat.zero_add`), or by stating a `d 1 0`-spelled `dualStandardComplex_d_zero`/`_assoc` variant — NOT by introducing a new `show`/`change` (that would create fresh soft-debt).
+
+  **Group 2 — demote site 3's `change` to an ε-on-`single` API lemma.** Add `completeAugmentation_hom_single (g a) : (completeAugmentation k H).hom.toLinearMap (MonoidAlgebra.single g a) = a`, proved **without any `change`** — unfold ε's Mathlib body (`Rep.standardComplex.ε = ofHom ⟨linearCombination (fun _↦1) ∘ₗ coeffLinearEquiv, _⟩`) by `simp only [completeAugmentation, …]`/`rw`, then close with `MonoidAlgebra.coeff_single`, `Finsupp.linearCombination_single`. Unfolding the MATHLIB def `ε` is not a hidden-`ours` seam (seamcheck flags only our defs). Then `rw [completeAugmentation_hom_single]` in place of the `change` at 220-222. This removes the 2nd `change` (the module-wide `change` count must actually drop — it is not enough to relocate it into the new lemma), isolates the MonoidAlgebra spelling, and tests the flag. It is a lemma → no verdict file.
+
+  **Group 3 — cross the `(dualStandardComplex).X 0` vs `(ihom X₀).obj k` clash with rfl-API, not the flag** (sites 1, 2, 3, the shared blocker). Try, in order: (1) `rw [dualStandardComplex_X]` to pre-normalise the seam codomain so `rw [completeSeam]`'s motive is type-correct at `.implicit` (plain rw against a rfl-API lemma — allowed; note rewriting an object-equality inside a hom-type may itself need care, so treat this as a candidate to test, not a certainty); (2) restructure with `reassoc_of% standardComplex_d_comp_completeAugmentation` / a `@[reassoc]` form so `completeSeam` is not unfolded across the boundary (esp. site 1); (3) a `@[simp]` junction lemma if a residual remains. No `show`/`eqToHom`/bare `change` papering. Lower odds (failed 2026-09-30); box to PORT_STANDARD §3's ≤25 tool calls per definition and fall through to Group 4.
+
+  **Group 4 — retest + re-annotate survivors.** Begin each group by deleting the site's flag (keep the `omit [Fintype H] in` line below it — §9) and `lake build`; the annotation's own `fix` asks for this retest. For any flag that genuinely survives, REPLACE its stale `monoidalgebra-refactor` entry (under the `occurrences` object of `dashboard/annotations.json`) with a ledger-holdable cause: `upstream` naming `HomologicalComplex.opFunctor` + `MonoidalClosed.internalHom` for the X-term clash (sites 1, 2, cross-ref the existing `dualStandardComplex` verdict `dashboard/definitions/CFT.Foundations.dualStandardComplex.json`), `upstream` naming `Rep.standardComplex.ε` / the MonoidAlgebra #38714 spelling for site 3. Add a fresh `tried` record (fix/outcome/evidence/`task: port-debt-foundations-completeresolutionseam-1`). Closing the stale-annotation gap is required F40 work even where nothing can be removed. Do NOT re-annotate a flag you did not finish diagnosing.
+
+  ## Procedure
+
+  1. Read TechDebt.md on port/cft **Part I §8 Defeq & transparency** (line ~934: what a `respectTransparency` flag marks, the absorber/`with_implicit` test, where a tag can live), **§9 `set_option … in` placement** (line ~1636, four parser traps — why the `omit [Fintype H] in` below each flag must be kept when you delete the flag line), **§10 erw** (line ~1664: removal recipe order — restate source lemma → `show`/`@[simp]` junction → `@[implicit_reducible]` → flag last), and **§13 proof golf** (line ~1880: block a normalisation with `simp [-lemma]`; `trace_state`/`pp.explicit` before guessing; minimise simp sets). Read **Part III §F40** (line ~5904, the policy) and **§F43** (line ~5965, a debt task's inventory is the module's own rows, not the gate's change-measure).
+  2. Work group by group in the order above. For each group, first retest flag removal for its sites, then apply the honest fix.
+  3. After each group: `lake build CFT.Foundations.CompleteResolutionSeam`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.CompleteResolutionSeam` and read the `hidden`/`declared` rows AND every undeclared row with a non-empty `needs_ours` (§F43) — hidden `ours` must be 0 both before and after.
+  4. Verdict files: only a TAGGED def or a def you give new API needs `dashboard/definitions/<def>.json` with `task: port-debt-foundations-completeresolutionseam-1`. A new lemma (e.g. `completeAugmentation_hom_single`) needs none. `dualStandardComplex` already has one — cite it in annotations, do not duplicate.
+  5. `sweep_erw.py` is N/A (0 erw). If a future tag frees nothing to demote, skip it.
+  6. Before reporting, run the gate as the orchestrator does when ours-bearing FAIL rows exist: `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (§F42), and `python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/CompleteResolutionSeam.lean` → must be `rule 5 OK`.
+
+  ## Exit criteria
+
+  - Module green (`lake build CFT.Foundations.CompleteResolutionSeam`).
+  - **GATE PASS** (orchestrator-style `--cache none` run).
+  - hidden `ours` = 0 (unchanged baseline).
+  - `set_option` count AND `erw` count strictly lower than before (3 / 0) — OR every remaining site annotated with a cause the ledger can hold (`upstream` naming the Mathlib decl, or `construction` whose defs have verdicts); the stale `monoidalgebra-refactor` annotations must be gone either way.
+  - `change` count (grep module-wide, including any new lemma) NOT higher than 2 (target: lower — Groups 1 and 2 should take it toward 0; a `change` relocated into `completeAugmentation_hom_single` does NOT count as a demotion).
+  - sigdiff vs port/cft: `rule 5 OK` (adding the new lemma `completeAugmentation_hom_single` is additive and must not alter any existing statement).
+  - Notes record before/after counts (set_option / erw / change) and a per-site outcome table (removed | demoted-change | re-annotated-upstream/construction), plus the seamcheck before/after lines.
+  - A `Lessons:` block of 1-5 bullets.
+
+  ## If a session runs out of budget
+
+  Commit the green work only (never a red tree), leave the task status open, and write notes capturing: which sites were retested and their build results, which `change`s were demoted, exact compiler errors for any flag whose removal failed (paste them), and the remaining per-site plan. Do not re-annotate a flag you did not finish diagnosing.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/CompleteResolutionSeam.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 2, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+
+  2026-10-07 session (worker): DONE, GATE PASS (`PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh`), full `lake build` green
+  (5175 jobs), sigdiff vs port/cft `rule 5 OK`.
+  Counts (module-wide grep): set_option_core 3 -> 0, respectTransparency 3 -> 0, erw 0 -> 0, change 2 -> 0, heartbeats 0 -> 0.
+  Per-site outcome:
+  | site | lemma | outcome |
+  | 1 | standardComplex_d_comp_completeSeam | flag removed; term `(reassoc_of% standardComplex_d_comp_completeAugmentation k H) (completeCoseam k H) |>.trans zero_comp`; RELOCATED -> top-level `CFT.Foundations.CompleteResolutionSeam::upstream::standardComplex_d_comp_completeSeam` |
+  | 2 | completeSeam_comp_dual_d | flag removed; `change` demoted to `rw [dualStandardComplex_d]` + `exact (Category.assoc _ _ _).trans ((completeAugmentation k H ≫= key).trans comp_zero)`; RELOCATED -> `...::upstream::completeSeam_comp_dual_d` |
+  | 3 | completeSeam_hom_single | flag removed; ε-on-single `change` demoted to new lemma `completeAugmentation_hom_single` (no change inside: `simp [Rep.standardComplex.ε]` on Mathlib's own ε, then `exact`); RELOCATED -> `...::upstream::completeSeam_hom_single` (statement-level seam: `single g a` in the `X 0` carrier) |
+  New lemma `completeAugmentation_hom_single`: hidden upstream row (needs Rep.standardComplex.ε, MonoidAlgebra.single) -> `...::upstream::completeAugmentation_hom_single`.
+  The three stale `monoidalgebra-refactor` entries under `occurrences` are deleted. No def tagged, no verdict file (all needs Mathlib-only).
+  Seamcheck before: checked 6, fail 5 (declared 3, hidden 2, hidden_needs_ours 0). After: checked 7, fail 6 (declared 0, hidden 6,
+  hidden_needs_ours 0) — all rows fail on Mathlib-only constants (HomologicalComplex.opFunctor/op, MonoidalClosed.internalHom,
+  Rep.ihom, classifyingSpaceUniversalCover), i.e. the X-term clash is intrinsic to the statement `completeSeam : X₀ ⟶ (dualStandardComplex).X 0`.
+  Lessons:
+  - Next time a `rw [wrapper]` fails with "target expression is not type-correct under the implicit transparency level" because the def's declared codomain is only rfl-equal to its body's, skip `rw`/`dsimp` and give the proof as a term (`reassoc_of% h g |>.trans zero_comp`, `(f ≫= key).trans comp_zero`): elaboration's `exact`/expected-type check crosses at default without the flag, and seamcheck still records the seam as upstream.
+  - Watch for `dsimp only [wrapper, X_rfl_lemma]` as a fix for an object clash: it rewrites the explicit objects but not instance arguments, leaving an unclosable-by-`rw` `0 = 0` (zero instances at different objects).
+  - Next time an ε-on-`single` computation needs a `change`, prove it on Mathlib's own `Rep.standardComplex.ε` (`simp [Rep.standardComplex.ε]` closes it at `ofMulAction` types) and `exact` it into the `X 0`-typed statement; `Rep.hom_ofHom` does not fire through the `X 0` source.
+  - The gate does not charge hidden rows whose `needs` are Mathlib-only (`judge` returns [] when `ours` is empty), so flag removals that leave upstream rows pass; the `::upstream::` annotation is rule-6 bookkeeping only.

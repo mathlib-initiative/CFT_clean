@@ -269,6 +269,12 @@ agree under the `N_W = ⊥` collapse.  This is the `i ≤ 0` inflation-dual mirr
 the pos-degree primal match `cofinalHomSidePosLayerResidualASidePrimalMatch`.
 Deferred to the child task. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29); cf:nakayama-tate-profinite (i ≤ 0)
+-- Long proof (≈46 lines incl. comments); three questions (PORT_STANDARD.md §3 rule 6):
+-- * Is the length necessary?  Yes: three `_comp_isoGroupCohomology` restatements (≈15 lines of
+--   explicit Noether-III / reconciliation terms) feed one rewrite into the ordinary square.
+-- * Extract / fix a construction?  The ordinary core is already extracted
+--   (`cofinalNonposASideOrdinarySquare`, `cofinalNonposASide_CP_degree_cast`); nothing further.
+-- * Suboptimal or circular?  No.
 theorem cofinalNonposASidePrimalMatch (i : ℤ) (hi : i ≤ 0)
     {V W : (trivializingProperty A).FullSubcategory} (f : V ⟶ W) :
     letI : (V.obj : Subgroup G).Normal := V.obj.isNormal'

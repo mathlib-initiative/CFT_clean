@@ -74,6 +74,22 @@ private noncomputable local instance instFintypeOfFiniteCofinalNonposGenuineGamm
 variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 
+/-- **Tate coefficient functoriality in degree `2` via the comparison isos.**  The
+Tate-range map `(tateCohomologyFunctor 2).map φ` coincides, under
+`tateCohomologyIsoGroupCohomology`, with the ordinary `groupCohomology.map (id) φ 2`.
+(`exact` bridges the `↑(2:ℕ)` vs `(2:ℤ)` degree literals definitionally.)  Extracted from
+the proof of `cofinalNonposGammaBridge`. -/
+private lemma tateCohomologyFunctor_map_two_eq {Q : Type} [Group Q] [Finite Q]
+    {X Y : Rep ℤ Q} (φ : X ⟶ Y) :
+    (tateCohomologyFunctor (2 : ℤ)).map φ
+      = ((Foundations.tateCohomologyIsoGroupCohomology X 2).hom
+          ≫ groupCohomology.map (MonoidHom.id Q) φ 2)
+        ≫ (Foundations.tateCohomologyIsoGroupCohomology Y 2).inv := by
+  have hnat := Foundations.tateCohomologyFunctor_map_comp_isoGroupCohomology
+    (k := ℤ) (G := Q) φ 2
+  rw [groupCohomology.functor_map] at hnat
+  exact (CategoryTheory.Iso.eq_comp_inv _).mpr hnat
+
 -- port-source binds the `DecidableEq` instances explicitly (statement kept, TechDebt §12).
 set_option linter.unusedDecidableInType false in
 set_option backward.isDefEq.respectTransparency false in
@@ -86,6 +102,14 @@ tateSurjInflation` presentation (in which `residualInflationForwardHgamma` is st
 Pure change-of-group functoriality: both diagonals are `groupCohomology.map q̄` at
 agreeing (vector-identity) coefficient morphisms. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29); eq:finrec-infl-gamma — presentation bridge
+-- Long proof (≈75 lines incl. comments); three questions (PORT_STANDARD.md §3 rule 6):
+-- * Is the length necessary?  Mostly: the logic is "rewrite every map into
+--   `groupCohomology.map` form, cancel the comparison isos, fuse, `map_congr`"; ≈25 lines are
+--   the explicit `hcp'` restatement at the `(2 : ℤ)` literal, which the rewrite needs.
+-- * Extract / fix a construction?  Done: the degree-2 functoriality helper became the private
+--   lemma `tateCohomologyFunctor_map_two_eq`, and the hand-unfolding of `tateSurjInflation`
+--   (≈35 lines) was replaced by its API lemma `tateSurjInflation_two`.
+-- * Suboptimal or circular?  No.
 theorem cofinalNonposGammaBridge
     (C : Rep ℤ G) (V W : OpenNormalSubgroup G)
     (hVW : (V : Subgroup G) ≤ (W : Subgroup G))
@@ -127,63 +151,16 @@ theorem cofinalNonposGammaBridge
   -- `Ĥ²(Q_V, res q̄ C^W-par)` comparison-iso junction between `tateSurjInflation` and
   -- the coefficient functoriality map cancels syntactically.
   simp only [cofinalNonposReducedQuot]
-  -- **Helper (functoriality via the comparison isos).**  The Tate-range coefficient
-  -- functoriality map coincides, under `tateCohomologyIsoGroupCohomology`, with the
-  -- ordinary `groupCohomology.map (id)`.  (`exact` bridges the `↑(2:ℕ)` vs `(2:ℤ)`
-  -- degree literals definitionally.)
-  have hconv : ∀ {Q : Type} [Group Q] [Finite Q] [DecidableEq Q]
-      {X Y : Rep ℤ Q} (φ : X ⟶ Y),
-      (tateCohomologyFunctor (2 : ℤ)).map φ
-        = ((Foundations.tateCohomologyIsoGroupCohomology X 2).hom
-            ≫ groupCohomology.map (MonoidHom.id Q) φ 2)
-          ≫ (Foundations.tateCohomologyIsoGroupCohomology Y 2).inv := by
-    intro Q _ _ _ X Y φ
-    have hnat := Foundations.tateCohomologyFunctor_map_comp_isoGroupCohomology
-      (k := ℤ) (G := Q) φ 2
-    rw [groupCohomology.functor_map] at hnat
-    exact (CategoryTheory.Iso.eq_comp_inv _).mpr hnat
   -- **Helper (compatible-pair via the comparison isos).**
   have hcp := Foundations.tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupCohomology
     (kerQuotEquiv (homReducedQuot W V W V hVW hVW)
       (cofinalNonposReducedQuot_surjective W V hVW))
     (genuineCSlotCollapse C V W hVW) 2
-  -- **Helper (surjective-quotient inflation, clean degree `2`).**  Working at a general
-  -- `↑n` degree lets `Int.toNat_natCast` reduce `(↑n).toNat = n` (including the `NeZero`
-  -- instance, present as `[NeZero n]`), so the internal comparison isos and degree-relabel
-  -- `eqToHom`s reduce; the `(2 : ℤ)` specialisation follows definitionally.
-  have hsurjGen : ∀ (n : ℕ) [NeZero n] (hn : 2 ≤ (n : ℤ)),
-      tateSurjInflation (homReducedQuot W V W V hVW hVW)
-          (Rep.quotientToInvariants (Rep.quotientToInvariants C (W : Subgroup G))
-            ((W : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G)))) (n : ℤ) hn
-        = (Foundations.tateCohomologyIsoGroupCohomology
-              (Rep.quotientToInvariants (Rep.quotientToInvariants C (W : Subgroup G))
-                ((W : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G)))) n).hom
-          ≫ groupCohomology.map (homReducedQuot W V W V hVW hVW)
-              (𝟙 (Rep.res (homReducedQuot W V W V hVW hVW)
-                (Rep.quotientToInvariants (Rep.quotientToInvariants C (W : Subgroup G))
-                  ((W : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G)))))) n
-          ≫ (Foundations.tateCohomologyIsoGroupCohomology
-              (Rep.res (homReducedQuot W V W V hVW hVW)
-                (Rep.quotientToInvariants (Rep.quotientToInvariants C (W : Subgroup G))
-                  ((W : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G))))) n).inv := by
-    intro n _ hn
-    rw [tateSurjInflation]
-    simp only [Int.toNat_natCast, eqToHom_refl, Category.id_comp, Category.comp_id]
-  have hsurj : tateSurjInflation (homReducedQuot W V W V hVW hVW)
-        (Rep.quotientToInvariants (Rep.quotientToInvariants C (W : Subgroup G))
-          ((W : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G)))) (2 : ℤ) (by norm_num)
-      = (Foundations.tateCohomologyIsoGroupCohomology
-            (Rep.quotientToInvariants (Rep.quotientToInvariants C (W : Subgroup G))
-              ((W : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G)))) 2).hom
-        ≫ groupCohomology.map (homReducedQuot W V W V hVW hVW)
-            (𝟙 (Rep.res (homReducedQuot W V W V hVW hVW)
-              (Rep.quotientToInvariants (Rep.quotientToInvariants C (W : Subgroup G))
-                ((W : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G)))))) 2
-        ≫ (Foundations.tateCohomologyIsoGroupCohomology
-            (Rep.res (homReducedQuot W V W V hVW hVW)
-              (Rep.quotientToInvariants (Rep.quotientToInvariants C (W : Subgroup G))
-                ((W : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G))))) 2).inv :=
-    hsurjGen 2 (by norm_num)
+  -- **Helper (surjective-quotient inflation, degree `2`)**: the API lemma
+  -- `tateSurjInflation_two` (rfl), instead of unfolding `tateSurjInflation`.
+  have hsurj := tateSurjInflation_two (homReducedQuot W V W V hVW hVW)
+    (Rep.quotientToInvariants (Rep.quotientToInvariants C (W : Subgroup G))
+      ((W : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G))))
   -- Restate the compatible-pair `.hom` with a `(2 : ℤ)` degree literal (defeq bridge).
   have hcp' : (Foundations.tateCohomologyIsoOfCompatiblePair
         (kerQuotEquiv (homReducedQuot W V W V hVW hVW)
@@ -205,8 +182,8 @@ theorem cofinalNonposGammaBridge
   -- Rewrite the compatible-pair `.hom`, the surjective-quotient inflation, the coefficient
   -- functoriality map, and unfold `RelativeInflation.tateInflation` into `groupCohomology.map`
   -- / comparison-iso form.
-  rw [hcp', hsurj, hconv, RelativeInflation.tateInflation, RelativeInflation.inflation,
-    groupCohomology.infNatTrans_app]
+  rw [hcp', hsurj, tateCohomologyFunctor_map_two_eq, RelativeInflation.tateInflation,
+    RelativeInflation.inflation, groupCohomology.infNatTrans_app]
   -- Cancel every internal comparison-iso junction (`isoGC.inv ≫ isoGC.hom`).
   simp only [Category.assoc, Iso.inv_hom_id_assoc]
   -- Cancel the leading `Ĥ²(Q_W, C^W-par) ≅ H²` comparison iso, left-associate, and

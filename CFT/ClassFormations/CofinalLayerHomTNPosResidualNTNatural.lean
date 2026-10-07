@@ -73,6 +73,29 @@ variable {G : Type}
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 
+/-- **Invariants of a finite free `ℤ`-representation are free.**  `M^N` is finitely
+generated (`module_finite_fixedRep`) and torsion-free (the scalar action is computed in
+`M`), hence free.  Over `M.hV2`: Mathlib's `IsAddTorsionFree → IsTorsionFree ℤ` route is
+over `AddCommGroup.toIntModule` (the default since Mathlib #44219), hence the `convert`s.
+Extracted from the proof of `cofinalHomSidePosLayerResidualNTEquiv_naturality`. -/
+private lemma module_free_fixedRep {Γ : Type} [Group Γ] (M : Rep ℤ Γ) [Module.Finite ℤ M]
+    [Module.Free ℤ M] (N : Subgroup Γ) [N.Normal] :
+    Module.Free ℤ (Rep.quotientToInvariants M N) := by
+  have : Module.Finite ℤ (Rep.quotientToInvariants M N) := by
+    convert module_finite_fixedRep M N using 2
+  have hATF : IsAddTorsionFree ↑M :=
+    Module.isTorsionFree_int_iff_isAddTorsionFree.mp
+      (by convert (inferInstance : Module.IsTorsionFree ℤ M) using 2; exact Subsingleton.elim _ _)
+  have hTFM : Module.IsTorsionFree ℤ ↑M :=
+    ⟨fun r hr x y h => zsmul_right_injective (by simpa [isRegular_iff_ne_zero] using hr)
+      (by simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h)⟩
+  have : Module.IsTorsionFree ℤ (Rep.quotientToInvariants M N) :=
+    ⟨fun r hr x y h => Subtype.ext (hTFM.isSMulRegular hr (by
+      have h' := congrArg Subtype.val h
+      simp at h'
+      simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h'))⟩
+  exact Module.free_of_finite_type_torsion_free'
+
 variable (A : Rep ℤ G) [Module.Finite ℤ A] [Module.Free ℤ A] {C : Rep ℤ G}
 
 set_option maxHeartbeats 400000 in
@@ -87,6 +110,21 @@ inflation/deflation-dual naturality of the residual Nakayama–Tate Pontryagin f
 stated so the glue `-3-4` composes it after the coefficient clause `-3-2-2`. -/
 -- blueprint.tex cf:nakayama-tate-profinite (residual clause of the cofinal Hom-side
 --   positive-degree naturality square, `i ≥ 2`); tn:nakayama-tate (dual form)
+-- Long proof (≈185 lines incl. comments); three questions (PORT_STANDARD.md §3 rule 6):
+-- * Is the length necessary?  The logic is four rewrites (`hInflMor`, `hFac`, `hAside`, the
+--   coefficient-iso naturality) and a closing `rfl`.  The bulk is (a) ≈30 lines of local instances
+--   on the double quotients `(G ⧸ U) ⧸ U.map (mk' U)` that the statement's `letI`s inline and the
+--   proof's explicit terms need again, and (b) ≈110 lines of fully explicit double-fixed
+--   coefficient terms in `hInflMor` / `hFac` / `hAside` / the `show`: the unifier cannot recover
+--   them (port-source's heartbeat note), so they cannot become `_`.
+-- * Extract / fix a construction?  Extracted: `module_free_fixedRep` (the invariants-are-free
+--   argument, −25 lines).  The remaining terms are single applications of landed lemmas
+--   (`nakayamaTatePontryaginEquiv_infMor_naturality`, `coeffTransportTateMor_hom_factor`,
+--   `cofinalHomSidePosLayerResidualASideMatch`); extracting them only moves the same term text
+--   into new statements.  What would shorten it is a bundled "residual layer" structure carrying
+--   the double-fixed modules and their instances — a construction change across the residual
+--   modules, out of scope for a port.
+-- * Suboptimal or circular?  No: a direct rewrite chain, no circular dependency.
 theorem cofinalHomSidePosLayerResidualNTEquiv_naturality
     (fm : FormationModule C) (i : ℤ) (hi : 2 ≤ i)
     {U K : (OpenNormalSubgroup G)ᵒᵖ} (f : U ⟶ K)
@@ -217,37 +255,8 @@ theorem cofinalHomSidePosLayerResidualNTEquiv_naturality
   let : DecidableEq ((G ⧸ (K.unop : Subgroup G)) ⧸
       ((K.unop : Subgroup G).map (QuotientGroup.mk' (K.unop : Subgroup G)))) :=
     Classical.decEq _
-  have hfinAU : Module.Finite ℤ (Rep.quotientToInvariants A (U.unop : Subgroup G)) := by
-    -- `module_finite_fixedRep` is stated for `Rep k G`, hence over `AddCommGroup.toIntModule`
-    convert module_finite_fixedRep A _ using 2
-  have hfinAK : Module.Finite ℤ (Rep.quotientToInvariants A (K.unop : Subgroup G)) := by
-    -- `module_finite_fixedRep` is stated for `Rep k G`, hence over `AddCommGroup.toIntModule`
-    convert module_finite_fixedRep A _ using 2
-  -- `isTorsionFree_int_iff_isAddTorsionFree` and Mathlib's `IsAddTorsionFree → IsTorsionFree ℤ`
-  -- instance are over `AddCommGroup.toIntModule`; the hypotheses are over `A.hV2` (the default
-  -- since Mathlib #44219).
-  have hATF : IsAddTorsionFree ↑A :=
-    Module.isTorsionFree_int_iff_isAddTorsionFree.mp
-      (by convert (inferInstance : Module.IsTorsionFree ℤ A) using 2; exact Subsingleton.elim _ _)
-  have hTFA : Module.IsTorsionFree ℤ ↑A :=
-    ⟨fun r hr x y h => zsmul_right_injective (by simpa [isRegular_iff_ne_zero] using hr)
-      (by simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h)⟩
-  -- the invariants submodule inherits torsion-freeness (scalar action computed in `A`)
-  have : Module.IsTorsionFree ℤ (Rep.quotientToInvariants A (U.unop : Subgroup G)) :=
-    ⟨fun r hr x y h => Subtype.ext (hTFA.isSMulRegular hr (by
-      have h' := congrArg Subtype.val h
-      simp at h'
-      simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h'))⟩
-  have : Module.Free ℤ (Rep.quotientToInvariants A
-      (U.unop : Subgroup G)) := Module.free_of_finite_type_torsion_free'
-  -- the invariants submodule inherits torsion-freeness (scalar action computed in `A`)
-  have : Module.IsTorsionFree ℤ (Rep.quotientToInvariants A (K.unop : Subgroup G)) :=
-    ⟨fun r hr x y h => Subtype.ext (hTFA.isSMulRegular hr (by
-      have h' := congrArg Subtype.val h
-      simp at h'
-      simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h'))⟩
-  have : Module.Free ℤ (Rep.quotientToInvariants A
-      (K.unop : Subgroup G)) := Module.free_of_finite_type_torsion_free'
+  have := module_free_fixedRep A (U.unop : Subgroup G)
+  have := module_free_fixedRep A (K.unop : Subgroup G)
   have hfinAUN : Module.Finite ℤ
       (Rep.quotientToInvariants (Rep.quotientToInvariants A (U.unop : Subgroup G))
       ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G)))) :=

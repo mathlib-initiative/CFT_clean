@@ -129,43 +129,43 @@ comparing the coefficient at `single d 1` reduces to `1 = ∑_g [g • c = d]`
 
 Implementation note on the Lean plumbing: the carrier of `(Rep.standardComplex k H).X 0`
 is *definitionally* `k[Fin 1 → H]` (`xIso 0 = Iso.refl`) but displays opaquely as
-`k[((classifyingSpaceUniversalCover H).obj ⟨0⟩).V]`, and the `dualStandardComplex_xIso`
-introduces the carrier `Fin (0 + 1) → H`.  The proof therefore reduces the left-hand side
-to the genuine `k`-linear functional `1 • ε` via `completeSeam_hom_single`
-(dodging the internal-hom carrier), and then bridges the right-hand side to the clean
-`k[Fin 1 → H]` dual-basis functional with a single `change` (a `defeq` step justified
-by the `rfl`-lemmas `Rep.norm_apply`, `Rep.ofMulActionDualIso_hom_hom_apply` and
-`xIso 0 = Iso.refl`), avoiding any fragile defeq-rewrite through the opaque carrier.  The scoped
-`respectTransparency` flag is upstream: the goal feeds `single c 1 : k[Fin 1 → H]` to maps
-on Mathlib's `classifyingSpaceUniversalCover` carrier, so even `simp only
-[Representation.IntertwiningMap.coe_id]` cannot rewrite the `xIso` factor away. -/
+`k[((classifyingSpaceUniversalCover H).obj ⟨0⟩).V]`.  The proof keeps the self-duality
+`Rep.ofMulActionDualIso` on the left as `(ofMulActionDualIso _).inv` and reaches it only
+through its API: `hφ` identifies the seam on `single c 1` with
+`(ofMulActionDualIso _).hom.hom (norm (single c 1))` (via `completeSeam_hom_single` and
+`Rep.ofMulActionDualIso_hom_hom_apply`), and Mathlib's `Rep.inv_hom_apply` cancels the
+iso; the definition itself is never unfolded (the proof elaborates with
+`attribute [local irreducible] Rep.ofMulActionDualIso`).  The scoped
+`respectTransparency` flag remains for Mathlib's carrier: the goal feeds
+`single c 1 : k[Fin 1 → H]` to maps on the `classifyingSpaceUniversalCover` carrier
+(`Rep.standardComplex.X 0`, `Rep.standardComplex.ε`, `Rep.standardComplex.xIso`). -/
 theorem completeSeam_comp_dualXIso_eq_norm :
     completeSeam k H ≫ (dualStandardComplex_xIso k H 0).hom
       = (Rep.standardComplex.xIso k H 0).hom
         ≫ Rep.norm (Rep.ofMulAction k H (Fin 1 → H)) := by
   rw [dualStandardComplex_xIso_hom]
   simp only [Nat.reduceAdd]
-  rw [Iso.comp_inv_eq]
   refine Rep.hom_ext (Representation.IntertwiningMap.ext
     (MonoidAlgebra.lhom_ext' fun (c : Fin 1 → H) => LinearMap.ext_ring ?_))
   simp only [LinearMap.comp_apply, MonoidAlgebra.lsingle_apply]
-  refine (completeSeam_hom_single k H c 1).trans ?_
-  rw [one_smul]
-  refine MonoidAlgebra.lhom_ext' fun (d : Fin 1 → H) => LinearMap.ext_ring ?_
-  rw [LinearMap.comp_apply, MonoidAlgebra.lsingle_apply]
-  refine (augmentation_single k H d).trans ?_
-  rw [LinearMap.comp_apply, MonoidAlgebra.lsingle_apply]
-  -- The composite `((xIso.hom ≫ norm) ≫ ofMulActionDualIso.hom)` applied to `single c 1`
-  -- and evaluated at `single d 1` is *definitionally* the dual-basis functional of the norm
-  -- (`xIso = Iso.refl`, `norm_apply`/`ofMulActionDualIso_hom_hom_apply` are `rfl`); the
-  -- `Fin (0 + 1)` and `Fin 1` carriers agree up to `defeq`.
-  change (1 : k) = (MonoidAlgebra.basis (Fin 1 → H) k).toDual
-      (Representation.norm (Representation.ofMulAction k H (Fin 1 → H))
-        (MonoidAlgebra.single c 1))
-      (MonoidAlgebra.single d 1)
-  rw [Representation.norm, LinearMap.coe_sum, Finset.sum_apply, map_sum,
-    LinearMap.coe_sum, Finset.sum_apply]
-  simp only [Representation.ofMulAction_single, toDual_single]
-  exact (sum_ite_smul_eq k H c d).symm
+  have hφ : (completeSeam k H).hom.toLinearMap (MonoidAlgebra.single c 1)
+      = (Rep.ofMulActionDualIso (k := k) (H := H) (Fin 1 → H)).hom.hom
+          (Representation.norm (Representation.ofMulAction k H (Fin 1 → H))
+            (MonoidAlgebra.single c 1)) := by
+    rw [completeSeam_hom_single, one_smul, Rep.ofMulActionDualIso_hom_hom_apply]
+    refine MonoidAlgebra.lhom_ext' fun (d : Fin 1 → H) => LinearMap.ext_ring ?_
+    rw [LinearMap.comp_apply, MonoidAlgebra.lsingle_apply, LinearMap.comp_apply,
+      MonoidAlgebra.lsingle_apply]
+    refine (augmentation_single k H d).trans ?_
+    rw [Representation.norm, LinearMap.coe_sum,
+      Finset.sum_apply, map_sum, LinearMap.coe_sum, Finset.sum_apply]
+    simp only [Representation.ofMulAction_single]
+    exact (sum_ite_smul_eq k H c d).symm.trans
+      (Finset.sum_congr rfl fun g _ => (toDual_single k H (g • c) d).symm)
+  rw [Rep.hom_comp, Representation.IntertwiningMap.comp_toLinearMap, LinearMap.comp_apply]
+  refine (congrArg _ hφ).trans ((Rep.inv_hom_apply
+    (e := Rep.ofMulActionDualIso (k := k) (H := H) (Fin 1 → H)) (x := _)).trans ?_)
+  -- `xIso 0 = Iso.refl` and `Rep.norm_apply` are `rfl` (Mathlib definitions only).
+  rfl
 
 end CFT.Foundations

@@ -11944,6 +11944,23 @@
   "task": "port-debt-foundations-shapirogluehomology-1",
   "date": "2026-10-03"
  },
+ "CFT.ClassFormations.NakayamaTateNonposLayerResidualNTEquiv::backward.isDefEq.respectTransparency.types=false::rw": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.ihom",
+   "CategoryTheory.ihom"
+  ],
+  "note": "Tactic-level `set_option backward.isDefEq.respectTransparency.types false in` at the head of the proof of `cofinalNonposCoeffTransport_hom_comp_ihom_map` (the Rep-level bridge extracted from `cofinalNonposLayerResidualNTEquiv_naturality`, where port-source carried the flag on the whole theorem). seamcheck (captured): load-bearing set `[Rep.ihom, CategoryTheory.ihom]`, Mathlib-only. Without the flag `simp only [Iso.trans_hom, …]` cannot split `(Rep.ihom X).mapIso _ ≪≫ ihomPreIso _ _` (the two isos meet at `(Rep.ihom X).obj Y` vs `(ihom X).obj Y`, Mathlib's two spellings of the internal-hom carrier) and the `erw [← (MonoidalClosed.pre _).naturality _]` finds no occurrence (task port-classformations-l65-2). Same carrier mismatch as the `HomTensor::…::ihom_shortExact_of_injective` entry.",
+  "task": "port-classformations-l65-2",
+  "date": "2026-10-08"
+ },
+ "CFT.ClassFormations.NakayamaTateNonposLayerResidualNTEquiv::maxHeartbeats=800000::cofinalNonposLayerResidualNTEquiv_naturality": {
+  "cause": "perf",
+  "needs": [],
+  "note": "Kept port-source's budget: the theorem fails at 400000 (`whnf` deterministic timeout) and at the default 200000, passes at 800000 (measured by rebuilding the module, task port-classformations-l65-2). Cost: the STEP-1 `residualNakayamaTatePontryaginEquiv_eq` and STEP-2 `nakayamaTatePontryaginEquiv_deflation_naturality` rewrites unify through the double-fixed residual carriers under `Rep.res q̄`. The core option keeps the row `declared`; seamcheck could not minimise it (captured: false, an unminimised 127-constant superset); the transparency flag that port-source had on this theorem now sits only on the extracted `cofinalNonposCoeffTransport_hom_comp_ihom_map`.",
+  "task": "port-classformations-l65-2",
+  "date": "2026-10-08"
+ },
  "CFT.ClassFormations.NakayamaTateNonposResidualNTRecon::backward.isDefEq.respectTransparency.types=false::nakayamaPairing_moduleIso_eq": {
   "cause": "construction",
   "needs": [

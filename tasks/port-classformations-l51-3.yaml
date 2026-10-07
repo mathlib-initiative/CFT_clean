@@ -77,3 +77,4 @@ notes: |
   - Next time a positional `@f … inst …` call breaks after an upstream `omit`, grep `retirement_map.json` for the
     argument text: the row is keyed on spelling, so each hypothesis name (`hlcA''` vs `hA''`) needs its own row.
 
+  harvested: port-slab-18-finalize

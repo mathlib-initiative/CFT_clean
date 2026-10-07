@@ -122,3 +122,4 @@ notes: |
   - Probe flags with `lake env lean <file>` (≈6 s here) rather than `lake build`; seamcheck on this module costs ≈550 s
     (minimisation), so run it once, in the background, after the probes.
 
+  harvested: port-slab-18-finalize

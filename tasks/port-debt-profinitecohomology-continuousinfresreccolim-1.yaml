@@ -98,3 +98,4 @@ notes: |
   - Next time, probe the pieces of a big closing `exact` with `seam_change "x" (lhs ≫ _ = _)` / `(_ = rhs ≫ _)` holes (dashboard/tools/seamprobe.lean): `seam_exact` on the whole term diverged even at 4M heartbeats, the hole probes isolated the blocking composite in 50 s.
   - Watch for composition-object seams: when a lemma's morphisms meet a goal only through a `ShortComplex.map` projection (`(X.map F).X₁` vs `F.obj X.X₁`) in the implicit object arguments of `≫`, no rfl object lemma or `rw` can repair it; the fix is at the definition's stated codomain, not in the consumer.
   - Quick flag-off iteration loop: copy the declaration into `.lake/scratch/X.lean` importing the module itself (rename it with a prime) and `lake env lean` it — 3–5 s per try instead of a module rebuild.
+  harvested: port-slab-18-finalize

@@ -95,3 +95,4 @@ notes: |
     `.default` — prove it with simp lemmas in a separate (private) lemma.
   - When an `open Foo (a b c)` list contains a retired name the whole `open` fails and every other name in it reports "Unknown
     identifier"; fix the `open` line first before reading the rest of the error list.
+  harvested: port-slab-18-finalize

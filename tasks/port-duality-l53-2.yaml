@@ -89,3 +89,4 @@ notes: |
     over 100 in these two files; port-source's file did not warn because the shorter name fit.
   - Next time, run `scripts/port-gate.sh` with `nohup … &` and poll: with 5 changed modules its seam step alone exceeds one 600 s call.
   - Next time, put `set_option … in` above `omit … in`: the reverse order trips the "Unscoped option" linter (TechDebt.md §9).
+  harvested: port-slab-18-finalize

@@ -80,3 +80,4 @@ notes: |
     rewrite with `IntertwiningMap.comp_apply`; on `quotientToInvariants` carriers this then hits the
     `hV2` vs `AddCommGroup.toIntModule` mismatch (BUMP.md §A.1) — a vector-level `rfl` there is an intrinsic seam.
 
+  harvested: port-slab-18-finalize

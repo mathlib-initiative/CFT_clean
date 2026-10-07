@@ -63,3 +63,4 @@ notes: |
     `corCochainMap` was tagged in port-foundations-tag-pass-2 but `corCochainMap'` was not.
   - Seamcheck of a single 1600-line Foundations module takes ~22 s with `--jobs 4`; iterate on it directly rather than
     reasoning about which rows superset mode over-reports.
+  harvested: port-slab-18-finalize

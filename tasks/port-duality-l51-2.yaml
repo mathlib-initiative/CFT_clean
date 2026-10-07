@@ -80,3 +80,4 @@ notes: |
   - `rw [map_add]` on `ModuleCat.Hom.hom e (z + z')` fails (instance spelling of the carrier) where
     `congrArg Subtype.val (map_add e.hom.hom z z')` typechecks; `LinearMap.map_add` dot notation hits the
     `toIntModule` vs `isModule` mismatch (BUMP.md §A.1), the generic `map_add` does not.
+  harvested: port-slab-18-finalize

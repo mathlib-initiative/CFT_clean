@@ -125,3 +125,4 @@ notes: |
     report the row as RELOCATED with an `::upstream::` annotation, not as a reduction.
   - Module rebuild cost here is ~20 s (`lake build CFT.ClassFormations.TateDeltaZeroConcreteGen`),
     seamcheck ~2–3 min; iterate on the module directly rather than through scratch files.
+  harvested: port-slab-18-finalize

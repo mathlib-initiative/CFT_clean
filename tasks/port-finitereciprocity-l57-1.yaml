@@ -77,3 +77,4 @@ notes: |
   - Next time seamcheck reports a declared row as not captured, re-measure just that theorem with
     `seamprobe.probe(module, [decl])` from Python (the CLI truncates rows to 400 chars) to see `needs_ours` after a tag.
 
+  harvested: port-slab-18-finalize

@@ -78,3 +78,4 @@ notes: |
     `LinearEquiv.ofInjective`/`codRestrict`, expect the `AddCommGroup.toIntModule` vs `Submodule.module` diamond on
     `range`; the basis route avoids it (the port-source authors chose it for that reason).
 
+  harvested: port-slab-18-finalize

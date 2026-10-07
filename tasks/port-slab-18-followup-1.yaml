@@ -1,0 +1,40 @@
+schema_version: '1'
+id: port-slab-18-followup-1
+title: 'Re-try two diamond-based difficult verdicts (homLayerCoeffReductionIso, genuineResIhomFixedIso) with the explicit-hV2 ext idiom'
+status: open
+priority: default
+depends_on: []
+summary: The slab-18 finalize found that two standing `difficult` verdicts cite, as the intrinsic obstruction, the
+  `AddCommGroup.toIntModule` vs `Rep.hV2` diamond at `LinearMap.ext` (and the ihom carrier having no `DFunLike`) — the exact
+  pair of errors that port-classformations-l50-2 (reviewer round 1) got past with `Rep.hom_ext (DFunLike.ext _ _ fun x =>
+  Subtype.ext ?_)` + `@LinearMap.ext ℤ ℤ _ _ _ _ _ _ (Rep.hV2 _) (Rep.hV2 _) _ _ _ fun b => Subtype.ext ?_`, turning its own
+  two `difficult` verdicts (homReducedCoeffMap, coeffTransportMor) into `api-lemma`. Re-spend the attempt on the two
+  definitions below with that idiom and update (or confirm, with the new pasted error) their verdict files.
+description: |
+  Found by `port-slab-18-finalize` (tasks/sources/slab-18-report.md §3, TechDebt §F45). Non-blocking: both verdict files are
+  complete records; the question is whether their `reason` ("intrinsic") still holds.
+
+  1. `CFT.ClassFormations.homLayerCoeffReductionIso` (verdict dashboard/definitions/CFT.ClassFormations.homLayerCoeffReductionIso.json,
+     `difficult`, port-classformations-l49-3). Consumer: `homLayerCoeffReductionOrdinarySquare` in
+     CFT/ClassFormations/HomLayerCoeffReductionInfNat.lean (declared, annotation key
+     `CFT.ClassFormations.HomLayerCoeffReductionInfNat::backward.isDefEq.respectTransparency=false::homLayerCoeffReductionOrdinarySquare`).
+     The verdict's two tries were plain `LinearMap.ext` (instance clash) and an all-`DFunLike.ext` chain (fails on the ihom
+     carrier). Not tried: the l50-2 mix — `DFunLike.ext` on the outer `Rep` morphism / Subtype, `@LinearMap.ext … (Rep.hV2 _)
+     (Rep.hV2 _)` with the instances passed explicitly on the ihom vectors (`_` slots get synthesised as `toIntModule`, so pass
+     them), then `rw` through `homLayerCoeffReductionIso_symm_hom_apply_coe`, `homFixedRepIso_{hom,inv}_hom_apply_coe`; state any
+     missing pointwise lemma on an ihom vector as `(show A.V →ₗ[ℤ] B.V from f.hom φ) a = …` (precedent:
+     `homReducedCoeffMap_hom_apply_coe` in CFT/ClassFormations/HomLayerReducedInflation.lean, `ihomCongrMor_hom_apply_apply`
+     in CFT/ClassFormations/CofinalLayerHomTNPosResidualCoeffTransport.lean; the proof of `homReducedCoeffMap_eq_mor`).
+  2. `CFT.ClassFormations.genuineResIhomFixedIso` (verdict `difficult`, port-classformations-l57-1). Consumers: the two
+     declared rows `GenuineCoeffDescentReconcile.genuineCoeffDescent_eq_genuinePhiOfPsi` and
+     `DeflationCupProjectionGenuineDecoupled.evalPairing_genuineFixed_bridge` (their annotations in
+     dashboard/annotations.json list it). Its try failed with "synthesized AddCommGroup.toIntModule
+     ↥(Representation.invariants …) inferred (((Rep.res π A).ihom.obj D) …).hV2" — the same clash; apply the same idiom.
+
+  For each: ≤ 25 tool calls (PORT_STANDARD §3 rule 3). If the seam goes, remove the marker and annotation and set the verdict
+  to `api-lemma` (list the new lemma); if it stays, append the new try (fix / outcome / pasted error) to the verdict's `tried`
+  and keep `difficult`. `homFixedRepIsoOfSubgroup` (port-duality-l48-4) is NOT in scope: its consumer statement is ill-typed at
+  `.implicit` (`Rep.ihom` vs `ihom`), a different obstruction. Verify: `lake build` of the touched modules, seamcheck on them
+  with the gate flags (`--cache none --uncaptured-ours-check-units 1000000`), `bash scripts/port-gate.sh` → GATE PASS.
+notes: |
+  Filed 2026-10-07 by port-slab-18-finalize (worktree_000552).

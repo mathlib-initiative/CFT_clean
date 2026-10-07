@@ -140,3 +140,4 @@ notes: |
     last factor's type at the wrapper (`(f : X ⟶ transportTailCoeffShared A U K).hom …`), which unifies at Hom level cheaply.
   - A removed flag whose row still fails on Mathlib-only constants is RELOCATED, not reduced: check uncaptured rows with
     `seamcheck --uncaptured-ours-check-units 1000000` (blockours OK) before claiming no CFT def is load-bearing.
+  harvested: port-slab-18-finalize

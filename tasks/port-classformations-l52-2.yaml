@@ -91,3 +91,4 @@ notes: |
     once, and restore only those the build rejects (3 of 5 went here).
   - `Int.toNat 2` on a literal: `simp only [Int.reduceToNat]` (there is no `Int.toNat_ofNat`).
   - `bash scripts/port-gate.sh` exceeds one 600 s tool call once seamcheck starts: run it under `nohup … &` and poll the log.
+  harvested: port-slab-18-finalize

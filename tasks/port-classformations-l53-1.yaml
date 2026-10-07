@@ -87,3 +87,4 @@ notes: |
     up front; the docstring usually names it even when the proof does not use it.
   - Next time the linter says "goal is a proposition, so `let` is preferred over `letI`", apply it to every flagged
     line (`letI`->`let`, `haveI`->`have`): tactic-mode `let`/`have` still register local instances.
+  harvested: port-slab-18-finalize

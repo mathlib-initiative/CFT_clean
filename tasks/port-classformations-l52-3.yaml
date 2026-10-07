@@ -67,3 +67,4 @@ notes: |
     first and rebuild before converting it: in this slab (here and TateDeltaZeroPSylow) it was never load-bearing.
   - Next time a ported proof sits just over 40 lines, try moving one-line goals (`hb1g`, `Function.update_self …`)
     into the `refine` tuple and `rcases eq_or_ne n 0 with rfl | hn` for case splits before writing the rule-6 comment.
+  harvested: port-slab-18-finalize

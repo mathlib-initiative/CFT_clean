@@ -128,3 +128,4 @@ notes: |
     `open CategoryTheory`-less contexts — write `CategoryTheory.Functor.map_id`.
   - Next time a duplicated private lemma is de-duplicated across modules, the public home must use the
     removed private lemma's exact name, or port_gate_check sigdiff reports it as a deletion.
+  harvested: port-slab-18-finalize

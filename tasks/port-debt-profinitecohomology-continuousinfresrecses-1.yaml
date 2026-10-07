@@ -125,3 +125,4 @@ notes: |
     rewrite fails "did not find"; with the evaluation spelling the chain closes by `rw` alone, no trailing `rfl`.
   - Watch for seamcheck on this module taking ~20 min wall (`min_ms_total` 720 s, 5 HB-timeout rows): run it under
     `nohup … &` and poll, a foreground call hits the 600 s tool cap.
+  harvested: port-slab-18-finalize

@@ -6594,15 +6594,6 @@
   ],
   "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l15-3). `tateComplexIsoOfCompatiblePair e φ = relabelTateIso e B ≪≫ (tateComplexFunctor k H₁).mapIso φ` composes an iso between `tateComplex _` objects with one between `(tateComplexFunctor k H₁).obj _` objects; the `≪≫` only typechecks after unfolding Mathlib's `tateComplexFunctor`. Without the flag `simp only [transportTateIso, tateComplexIsoOfCompatiblePair, Iso.trans_inv, …]` leaves the goal untouched and `rw [Iso.trans_inv]` fails (`Did not find an occurrence of the pattern (?α ≪≫ ?β).inv`; target not type-correct at `implicit`). Fix upstream: `tateComplexFunctor_obj` reducible (or `tateComplexFunctor` an `abbrev` over `tateComplex`)."
  },
- "CFT.Cup.TateGroupIso::backward.isDefEq.respectTransparency.types=false::tateCup_compatiblePair": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Cup.cupCoeff"
-  ],
-  "note": "Declared marker carried over from port-source; removing it breaks the `simp` closing `hA`/`hB` (unsolved goals). The pairing square now goes through `cupCoeff_hom_toLinearMap`, but `cupCoeff` stays load-bearing in the elaborated term; it has an `api-lemma` verdict (dashboard/definitions/CFT.Cup.cupCoeff.json). `relabelTatePairing`/`tateCupOfRelabel` were tagged by this task and left the set.",
-  "task": "port-cup-l22-1",
-  "date": "2026-10-01"
- },
  "CFT.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat::backward.isDefEq.respectTransparency.types=false::moduleCatHomologyIso_hom_homologyMap_mkQ": {
   "cause": "upstream",
   "needs": [
@@ -12593,5 +12584,15 @@
   ],
   "note": "Unfolds `nakayamaTatePontryaginEquiv` to reach the dual-iso naturality. Verdict api-lemma (port-classformations-l48-2); cited.",
   "task": "port-classformations-l61-1"
+ },
+ "CFT.Cup.TateGroupIso::upstream::tateCup_compatiblePair": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.IntertwiningMap.comp",
+   "Representation.IntertwiningMap.tensor"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-cup-tategroupiso-1): the `respectTransparency.types` flag is gone. The pairing square `hsq` now goes through `Representation.IntertwiningMap.ext` (no `Function.Injective` beta-redex) and rewrites `key` elementwise with the rfl-API `cupCoeff_hom_tmul` + `Rep.resMap_hom_toLinearMap`, so `CFT.Cup.cupCoeff` left the load-bearing set (api-lemma verdict, dashboard/definitions/CFT.Cup.cupCoeff.json); `with_implicit exact key` passes. The row still fails the `.implicit` re-check only on Mathlib's `Representation.IntertwiningMap.comp`/`.tensor`: the `rw`/`simp` with `Rep.hom_comp_toLinearMap`/`Rep.hom_tensorHom`/`toLinearMap_tensor` builds `Eq.mpr` motives whose types mention `(f ≫ g).hom` and `(f ⊗ₘ g).hom`, which agree with the `IntertwiningMap.comp`/`.tensor` spelling only after unfolding those Mathlib defs (same convention row as `relabelTatePairing_naturality`). Upstream: state Mathlib's `Rep` hom API (`Rep.hom_comp_toLinearMap`, `Rep.hom_tensorHom`) at the `IntertwiningMap.comp`/`.tensor` spelling consumers see; nothing in CFT can remove it.",
+  "task": "port-debt-cup-tategroupiso-1",
+  "date": "2026-10-03"
  }
 }

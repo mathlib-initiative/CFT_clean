@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-cup-tategroupiso-1
 title: 'Debt reduction: CFT/Cup/TateGroupIso.lean — 1 set_option, 2 erw: demote degree-0 erw via goal-spelling API, drop types
   flag in compatiblePair'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: CFT/Cup/TateGroupIso.lean (landed, 588 lines) carries 1 scoped core set_option (respectTransparency.types, line 519)
@@ -88,3 +88,21 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 2, "change": 2, "respectTransparency": 1, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-03), worker: all three sites removed; GATE PASS.
+  Counts before -> after: set_option (core, scoped) 1 -> 0; erw 2 -> 0; change 2 -> 2 (lines 102, 309, untouched); respectTransparency 1 -> 0.
+  Final seamcheck (.lake/seams.json): hidden_needs_ours 0, declared 0; 7 hidden rows, all Mathlib-only (convention).
+
+  Per-site outcome:
+  | Site | Decl | Outcome |
+  |---|---|---|
+  | erw L407 | tateCupOfRelabel_degree_zero | REDUCED: plain `rw [← reassoc_of% tateH0ToTateZero_comp_..._zero e C]` now fires (relabelH0 was tagged since the port-cup-l22-1 note was written). |
+  | erw L409 | tateCupOfRelabel_degree_zero | REDUCED: the real clash was the degree index (`.inv` at `0 + 0`, `.hom` at `0`), not the restricted-rep carrier. Replaced by `simp only [← Category.assoc]; rw [Iso.comp_inv_eq]; rfl`; `with_implicit rfl` passes; the row passes seamcheck. |
+  | types flag L519 | tateCup_compatiblePair | REMOVED, row RELOCATED: `hsq` now uses `Representation.IntertwiningMap.ext` (drops the Function.Injective beta-redex) and `rw [..., cupCoeff_hom_tmul, Rep.resMap_hom_toLinearMap] at key` + `simp only [...]` + `rw [TensorProduct.map_tmul]` on the goal; `with_implicit exact key` passes. cupCoeff left the needs set (existing api-lemma verdict cited, no new verdict). Remaining Mathlib-only needs `Representation.IntertwiningMap.comp/.tensor`; annotation re-keyed `CFT.Cup.TateGroupIso::upstream::tateCup_compatiblePair` (old construction key removed). |
+
+  No definitions tagged, no API lemmas added, no map entries.
+
+  Lessons:
+  - Next time, before diagnosing an `erw` as a carrier clash, replace it with `rw` + `trace_state` and read the failing pattern: here the "carrier" seam was a `0 + 0` vs `0` degree index, cured by `Iso.comp_inv_eq` (move the `.inv` across) instead of `Iso.hom_inv_id`, while `rw [add_zero]` fails (motive not type-correct).
+  - Next time, watch for `simp only [foo_tmul]` silently not firing on `a ⊗ₜ b` whose factors live in restricted-rep carriers; the plain `rw [foo_tmul]` does fire, and the unused-simp-arg linter is the tell that `exact` is about to unfold the definition (here `cupCoeff`) instead.
+  - Next time, prefer `apply Representation.IntertwiningMap.ext` to `apply Representation.IntertwiningMap.toLinearMap_injective`: it removes `Function.Injective` from seamcheck's needs set (the beta-redex `(fun f => f.toLinearMap) _` goes away too).

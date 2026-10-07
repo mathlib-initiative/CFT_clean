@@ -12594,5 +12594,70 @@
   "note": "RELOCATED, not reduced (task port-debt-cup-tategroupiso-1): the `respectTransparency.types` flag is gone. The pairing square `hsq` now goes through `Representation.IntertwiningMap.ext` (no `Function.Injective` beta-redex) and rewrites `key` elementwise with the rfl-API `cupCoeff_hom_tmul` + `Rep.resMap_hom_toLinearMap`, so `CFT.Cup.cupCoeff` left the load-bearing set (api-lemma verdict, dashboard/definitions/CFT.Cup.cupCoeff.json); `with_implicit exact key` passes. The row still fails the `.implicit` re-check only on Mathlib's `Representation.IntertwiningMap.comp`/`.tensor`: the `rw`/`simp` with `Rep.hom_comp_toLinearMap`/`Rep.hom_tensorHom`/`toLinearMap_tensor` builds `Eq.mpr` motives whose types mention `(f ≫ g).hom` and `(f ⊗ₘ g).hom`, which agree with the `IntertwiningMap.comp`/`.tensor` spelling only after unfolding those Mathlib defs (same convention row as `relabelTatePairing_naturality`). Upstream: state Mathlib's `Rep` hom API (`Rep.hom_comp_toLinearMap`, `Rep.hom_tensorHom`) at the `IntertwiningMap.comp`/`.tensor` spelling consumers see; nothing in CFT can remove it.",
   "task": "port-debt-cup-tategroupiso-1",
   "date": "2026-10-03"
+ },
+ "CFT.Foundations.ShapiroStdBarMatch::upstream::gci_barRes_inv": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology",
+   "Rep.barResolution"
+  ],
+  "note": "Hidden seam with no `CFT` constant in the load-bearing set (seamcheck, task port-debt-foundations-shapirostdbarmatch-1, re-run after the erw removal). The statement equates `(groupCohomologyIso B n (Rep.barResolution k G)).inv` with a composite whose first factor is `homologyMapIso (inhomogeneousCochainsIso B) n`, typed at `(inhomogeneousCochains B).homology n` where `groupCohomology B n` is expected, and whose resolution is spelled through `Rep.barResolution`'s `.complex`. `groupCohomology` and `Rep.barResolution` are plain Mathlib defs; the junction is statement-level. Upstream: make `groupCohomology` / `Rep.barResolution` `@[implicit_reducible]` or state `groupCohomologyIso`'s defining lemma at the `groupCohomology` spelling (same seam as the `CFT.Foundations.ShapiroGlueHomology::upstream::*` homology twins).",
+  "task": "port-debt-foundations-shapirostdbarmatch-1",
+  "date": "2026-10-07"
+ },
+ "CFT.Foundations.ShapiroStdBarMatch::upstream::gci_coind_comp_shPhi": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology",
+   "Rep.barResolution"
+  ],
+  "note": "Hidden seam with no `CFT` constant in the load-bearing set (seamcheck, task port-debt-foundations-shapirostdbarmatch-1, re-run after the erw removal). After `rw [gci_barRes_inv, homologyMap_shPhi_expand, ← homologyMapIso_inv, ← homologyMapIso_hom]` the closing `exact Iso.inv_hom_id_assoc _ _` bridges only the statement-level `groupCohomology (coind B) n` vs `(inhomogeneousCochains (coind B)).homology n` and the `Rep.barResolution` spelling of the source; `HomologicalComplex.homologyMapIso` no longer unfolds (needs equal to the pre-erw-removal row). Upstream: `groupCohomology` / `Rep.barResolution` transparency, as in `CFT.Foundations.ShapiroStdBarMatch::upstream::gci_barRes_inv`.",
+  "task": "port-debt-foundations-shapirostdbarmatch-1",
+  "date": "2026-10-07"
+ },
+ "CFT.Foundations.ShapiroStdBarMatch::upstream::gci_coind_comp_shPhi_assoc": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology"
+  ],
+  "note": "Hidden seam with no `CFT` constant in the load-bearing set (seamcheck, task port-debt-foundations-shapirostdbarmatch-1, re-run after the erw removal). Reassociated form of `gci_coind_comp_shPhi`; the argument `homologyMap (shPhi H B) n` is typed at `(inhomogeneousCochains (coind B)).homology n` where the statement's `groupCohomologyIso … .inv` lands in `groupCohomology (coind B) n`. Mathlib's plain `def groupCohomology` unfolds; statement-level. Upstream as in `CFT.Foundations.ShapiroStdBarMatch::upstream::gci_barRes_inv`.",
+  "task": "port-debt-foundations-shapirostdbarmatch-1",
+  "date": "2026-10-07"
+ },
+ "CFT.Foundations.ShapiroStdBarMatch::upstream::homologyMap_ThetaStd_comp_barComparison_matching": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology",
+   "Rep.barResolution"
+  ],
+  "note": "Hidden seam with no `CFT` constant in the load-bearing set (seamcheck, task port-debt-foundations-shapirostdbarmatch-1, re-run after the erw removal). `(groupCohomologyIso B n (Rep.barResolution k H)).inv` is typed at `((Rep.barResolution k H).complex.linearYonedaObj k B).homology n ⟶ groupCohomology B n` and composed against `inhomogeneousCochains`-side homology maps; `groupCohomology` and `Rep.barResolution` unfold at the statement junction. The term-mode `.trans (congrArg (_ ≫ ·) …)` reassociation that replaced the `erw` left the needs identical to the pre-change row. Upstream as in `CFT.Foundations.ShapiroStdBarMatch::upstream::gci_barRes_inv`.",
+  "task": "port-debt-foundations-shapirostdbarmatch-1",
+  "date": "2026-10-07"
+ },
+ "CFT.Foundations.ShapiroStdBarMatch::upstream::homologyMap_ThetaStd_transport_naturality_residual": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.unop",
+   "ComplexShape.down'",
+   "HomologicalComplex.op",
+   "CategoryTheory.Functor.mapProjectiveResolution",
+   "Rep.barResolution",
+   "ChainComplex.linearYonedaObj",
+   "ComplexShape.up'",
+   "ComplexShape.down",
+   "ComplexShape.up"
+  ],
+  "note": "Hidden seam with no `CFT` constant in the load-bearing set (seamcheck, task port-debt-foundations-shapirostdbarmatch-1, re-run after the erw removal). Inherited long proof. The `CFT` need `stdLinearYonedaIsoNaturalityEndpointCoind` was removed by its API lemma `stdLinearYonedaIsoNaturalityEndpointCoind_hom` (verdict api-lemma); the remaining load-bearing set is Mathlib's: `ChainComplex.linearYonedaObj` is built through `HomologicalComplex.op`/`unop` and `ComplexShape.up'`/`down'`, so matching `linearYonedaObj` of `mapProjectiveResolution`/`Rep.barResolution` against cochain-complex homology unfolds them. Upstream: `ChainComplex.linearYonedaObj` `_X`/`_d` API at implicit transparency, `Rep.barResolution` / `Functor.mapProjectiveResolution` transparency.",
+  "task": "port-debt-foundations-shapirostdbarmatch-1",
+  "date": "2026-10-07"
+ },
+ "CFT.Foundations.ShapiroStdBarMatch::upstream::homologyMap_shPhi_expand": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.barResolution"
+  ],
+  "note": "Hidden seam with no `CFT` constant in the load-bearing set (seamcheck, task port-debt-foundations-shapirostdbarmatch-1, re-run after the erw removal). `linearYonedaObjResProjectiveResolutionIso (Rep.barResolution k G) B` is typed through `(Rep.barResolution k G).complex.linearYonedaObj` while `shPhi`'s source is spelled via the bar complex; `Rep.barResolution` (plain Mathlib def) unfolds at the statement junction. Upstream: `Rep.barResolution` `@[implicit_reducible]` / a `Rep.barResolution_complex` simp-normal spelling usable at `linearYonedaObj`.",
+  "task": "port-debt-foundations-shapirostdbarmatch-1",
+  "date": "2026-10-07"
  }
 }

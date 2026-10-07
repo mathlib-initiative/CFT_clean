@@ -121,7 +121,7 @@ lemma gci_coind_comp_shPhi (H : Subgroup G) (B : Rep k ↥H) (n : ℕ) :
             (Rep.barResolution k G) B).inv n := by
   rw [gci_barRes_inv, homologyMap_shPhi_expand,
     ← HomologicalComplex.homologyMapIso_inv, ← HomologicalComplex.homologyMapIso_hom]
-  erw [Iso.inv_hom_id_assoc]
+  exact Iso.inv_hom_id_assoc _ _
 
 omit [Finite G] in
 /-- Reassociated form of `gci_coind_comp_shPhi`. -/
@@ -285,19 +285,20 @@ theorem homologyMap_ThetaStd_transport_naturality_residual
   -- between definitionally-equal complexes).
   have EC : HomologicalComplex.homologyMap
         (stdLinearYonedaIsoNaturalityEndpointCoind H B).hom n = 𝟙 _ := by
-    have h1 : (stdLinearYonedaIsoNaturalityEndpointCoind H B).hom = 𝟙 _ := by
-      apply HomologicalComplex.hom_ext; intro m; rfl
-    rw [h1]; exact HomologicalComplex.homologyMap_id _ _
+    rw [stdLinearYonedaIsoNaturalityEndpointCoind_hom]
+    exact HomologicalComplex.homologyMap_id _ _
   -- Assemble: expand `ThetaStd`, discharge the `endC` bridge, then thread the
   -- coefficient square `CS` and the H-side square `HS`.
   rw [homologyMap_ThetaStd_eq_coef_comp_barCmpLiftStd,
       homologyMap_ThetaStdCoef_eq_naturalityEndpoint_inv, EC]
-  erw [Category.id_comp]
-  -- goal: ((RCYinvStd ≫ endR.inv) ≫ barCmpLiftStd) ≫ cmpH = cmpG.hom ≫ bt.inv ≫ lyp
-  refine (((Category.assoc _ _ _).trans (Category.assoc _ _ _)).trans
+  -- goal: ((𝟙 ≫ RCYinvStd ≫ endR.inv) ≫ barCmpLiftStd) ≫ cmpH = cmpG.hom ≫ bt.inv ≫ lyp;
+  -- the `𝟙` sits at the `linearYonedaObj`/`mapHomologicalComplex` junction (Mathlib
+  -- `ChainComplex.linearYonedaObj`), so it is absorbed in term mode.
+  refine ((congrArg (fun x => (x ≫ _) ≫ _) (Category.id_comp _)).trans
+    (((Category.assoc _ _ _).trans (Category.assoc _ _ _)).trans
     (congrArg (fun x => HomologicalComplex.homologyMap
         ((NatIso.mapHomologicalComplex (resCoindYonedaIso B)
-          (ComplexShape.down ℕ).symm).inv.app ((Rep.standardComplex k G).op)) n ≫ x) HS)).trans ?_
+          (ComplexShape.down ℕ).symm).inv.app ((Rep.standardComplex k G).op)) n ≫ x) HS))).trans ?_
   have hCS := reassoc_of% CS
   exact hCS _
 
@@ -339,7 +340,7 @@ theorem homologyMap_ThetaStd_comp_barComparison_matching
   -- Discharge the `groupCohomologyIso` / `inhomogeneousCochainsIso` bookkeeping, then
   -- close with the cross-resolution transport naturality residual.
   rw [gci_barRes_inv B n, hshRes_inv, gci_barRes_inv B n]
-  erw [gci_coind_comp_shPhi_assoc H B n]
-  exact homologyMap_ThetaStd_transport_naturality_residual H B n
+  exact (homologyMap_ThetaStd_transport_naturality_residual H B n).trans
+    (congrArg (_ ≫ ·) (gci_coind_comp_shPhi_assoc H B n _).symm)
 
 end CFT.Foundations

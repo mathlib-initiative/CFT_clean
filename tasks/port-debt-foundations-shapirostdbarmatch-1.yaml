@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-shapirostdbarmatch-1
 title: 'Debt reduction: ShapiroStdBarMatch — 0 set_option, 3 erw: demote 2 erw to rw (homologyMap functoriality + 𝟙 goal-spelling),
   restate own helper for the 3rd'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/Foundations/ShapiroStdBarMatch.lean (landed, 345 lines) carries no scoped core set_option and no change tactic
@@ -74,3 +74,54 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 0, "erw": 3, "change": 0, "respectTransparency": 0, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-03 (worker): DONE. Counts before → after (ShapiroStdBarMatch): set_option 0 → 0; erw 3 → 0; change 0 → 0.
+  seamcheck ShapiroStdBarMatch before (.lake/seams-before.json): 6 FAIL rows, all hidden, hidden_needs_ours = 1
+  (`homologyMap_ThetaStd_transport_naturality_residual` needed `stdLinearYonedaIsoNaturalityEndpointCoind` through EC's
+  `hom_ext; rfl` — a hidden ours seam the baseline `[]` did not list, shielded only by the "text unchanged" inheritance rule).
+  After (re-run 2026-10-07 after the review fix, .lake/seams.json): 6 FAIL rows, hidden_needs_ours = 0. Per row, needs
+  before → after:
+    gci_barRes_inv: [groupCohomology, Rep.barResolution] → unchanged (proof not touched).
+    gci_coind_comp_shPhi: [groupCohomology, Rep.barResolution] → [groupCohomology, Rep.barResolution] (round 1 had grown it
+      by HomologicalComplex.homologyMapIso — the closing `exact` was unfolding Mathlib's iso; fixed in round 2, see below).
+    gci_coind_comp_shPhi_assoc: [groupCohomology] → unchanged (proof not touched).
+    homologyMap_shPhi_expand: [Rep.barResolution] → unchanged (proof not touched).
+    homologyMap_ThetaStd_comp_barComparison_matching: [groupCohomology, Rep.barResolution] → identical.
+    homologyMap_ThetaStd_transport_naturality_residual: [HomologicalComplex.unop, ComplexShape.down', HomologicalComplex.op,
+      CFT.Foundations.stdLinearYonedaIsoNaturalityEndpointCoind, Functor.mapProjectiveResolution, HomologicalComplex.id,
+      Rep.barResolution, ChainComplex.linearYonedaObj, ComplexShape.up', ComplexShape.down, ComplexShape.up] → same minus
+      stdLinearYonedaIsoNaturalityEndpointCoind (ours, removed by the API lemma) and HomologicalComplex.id.
+  All 6 remaining hidden rows are Mathlib-only and now carry top-level `CFT.Foundations.ShapiroStdBarMatch::upstream::<decl>`
+  annotations (§F40 ledger reason; needs = seamcheck's list; upstream fix = `groupCohomology` / `Rep.barResolution` /
+  `ChainComplex.linearYonedaObj` transparency or API at the statement spelling). GATE PASS; sigdiff rule 5 OK (both files).
+  Per-site outcome:
+  - line 124 (`gci_coind_comp_shPhi`): demoted → `rw [gci_barRes_inv, homologyMap_shPhi_expand,
+    ← HomologicalComplex.homologyMapIso_inv, ← HomologicalComplex.homologyMapIso_hom]` + `exact Iso.inv_hom_id_assoc _ _`
+    (reviewer's form, round 2). The plain-rw functoriality chain (`← Category.assoc, ← homologyMap_comp, …`) fails at the outer
+    `≫` (statement junction `groupCohomology (coind B) n` vs `homology (inhomogeneousCochains (coindFunctor … B)) n` is not
+    type-correct at instances), but the `← homologyMapIso_*` fold DOES work and is the honest step to keep; the remaining
+    `exact` bridges only the statement-level groupCohomology/barResolution junction. Round 1 had dropped the fold and closed with
+    `exact Iso.inv_hom_id_assoc (homologyMapIso _ n) _`, which grew the row's needs by homologyMapIso (seam moved, not removed).
+  - line 295 (residual): demoted → `𝟙` absorbed in term mode `congrArg (fun x => (x ≫ _) ≫ _) (Category.id_comp _)` at the
+    head of the existing refine chain. Re-spelling EC's `𝟙` at the mapHomologicalComplex object (the suggested fix) does not
+    help: the mismatch is `homology` at `ComplexShape.up ℕ` vs `(down ℕ).symm` (Mathlib `linearYonedaObj`), one side always
+    mismatches. EC now rewrites with the NEW API lemma `stdLinearYonedaIsoNaturalityEndpointCoind_hom` (`:= rfl`, in
+    ShapiroThetaStdPresentation) instead of unfolding the def; verdict `api-lemma` in
+    dashboard/definitions/CFT.Foundations.stdLinearYonedaIsoNaturalityEndpointCoind.json (no tag, per the task).
+  - line 342 (`..._matching`): demoted → `exact (residual).trans (congrArg (_ ≫ ·) (gci_coind_comp_shPhi_assoc H B n _).symm)`.
+    `rw`/`reassoc_of%` fail: the goal is not type-correct at instances (`barResolution.complex` vs `barComplex`,
+    `groupCohomology` junctions, Mathlib defs). `gci_coind_comp_shPhi_assoc` kept untouched.
+  No declaration deleted or re-typed; one declaration added (the API lemma).
+  Lessons:
+  - Next time, before planning an `erw`→`rw` swap, read the seamcheck `err`/build note "target expression is not type-correct
+    under the implicit transparency": if the *statement* has a Mathlib-def junction (`groupCohomology`, `Rep.barResolution`,
+    `ChainComplex.linearYonedaObj`), no `rw` of the surrounding `≫` can fire; go straight to a term-mode `exact`/`congrArg`
+    (Mathlib-only needs = convention) instead of trying lemma re-spellings.
+  - Next time, run seamcheck on the module BEFORE editing: an untouched theorem's hidden `ours` seam is exempt only while its
+    text is byte-identical to the merge base, so editing it (even just to drop an erw) makes the gate charge the old seam.
+    Here that forced an API lemma for `stdLinearYonedaIsoNaturalityEndpointCoind`.
+  - Next time, after replacing an `erw` by a closing `exact`, diff the row's seamcheck `needs` before/after: a NEW entry
+    (here `HomologicalComplex.homologyMapIso`) means the `exact` absorbed an API rewrite you dropped (TechDebt Part II §8);
+    keep the Mathlib API fold (`← homologyMapIso_inv/_hom`) and let the `exact` bridge only the statement junction.
+  - Watch for task-plan "honest approach" recipes that were not compiled: two of three here were type-incorrect at
+    instances; budget one build to test each before committing to the plan.

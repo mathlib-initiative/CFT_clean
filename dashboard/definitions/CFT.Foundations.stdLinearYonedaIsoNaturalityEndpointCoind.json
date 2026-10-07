@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.stdLinearYonedaIsoNaturalityEndpointCoind",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `stdLinearYonedaIsoNaturalityEndpointCoind_hom : (stdLinearYonedaIsoNaturalityEndpointCoind H B).hom = 𝟙 _ := rfl` added right after the definition (CFT/Foundations/ShapiroThetaStdPresentation.lean); the consumer `homologyMap_ThetaStd_transport_naturality_residual` (CFT/Foundations/ShapiroStdBarMatch.lean, local `EC`) now rewrites with it instead of `HomologicalComplex.hom_ext; intro m; rfl` (which unfolded the definition).",
+   "outcome": "seamcheck: `homologyMap_ThetaStd_transport_naturality_residual` no longer lists the definition in `needs_ours` (before: needs_ours = [stdLinearYonedaIsoNaturalityEndpointCoind]; after: needs Mathlib constants only). The new lemma's own seamcheck row needs only Mathlib `ComplexShape.*` constants (and its body is `rfl`, a definitional API lemma).",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.ShapiroStdBarMatch CFT.Foundations.ShapiroThetaStdPresentation: ShapiroStdBarMatch hidden_needs_ours 0 (before, .lake/seams-before.json: 1); full `lake build` green (5145 jobs)."
+  }
+ ],
+ "reason": "Degreewise-`Iso.refl` iso between `(standardComplex k G).linearYonedaObj k (coind B)` and the `(down ℕ).symm` `mapHomologicalComplex` transport; its `hom` is the identity chain map, which is exactly what consumers need. API lemma chosen over a tag on the task's instruction (no marker on the definition).",
+ "task": "port-debt-foundations-shapirostdbarmatch-1",
+ "date": "2026-10-03"
+}

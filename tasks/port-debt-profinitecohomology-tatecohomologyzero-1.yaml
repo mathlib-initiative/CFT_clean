@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-tatecohomologyzero-1
 title: 'Debt reduction: CFT.ProfiniteCohomology.TateCohomologyZero — 3 set_option, 0 erw: free tateCohomologyZeroIso def flag;
   keep 2 upstream seams'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Module CFT/ProfiniteCohomology/TateCohomologyZero.lean has 3 scoped `backward.isDefEq.respectTransparency false`
@@ -119,3 +119,20 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 1, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-07, worker): DONE, GATE PASS.
+  Counts before -> after: set_option_core 3 -> 2, erw 0 -> 0, change 1 -> 1 (line 90 untouched).
+  seamcheck before/after (.lake/seams.json / .lake/seams2.json): 7 checked, 4 FAIL, declared 2, hidden 2
+  (tateZeroπ_surjective, normSubmodule_map_ofEq; both needs_ours [] — Mathlib-only), hidden_needs_ours 0 -> 0.
+  Per-site:
+  | site | decl | outcome | evidence |
+  |---|---|---|---|
+  | 118 | tateCohomologyZeroIso (def) | REMOVED | Without the flag the body failed with `failed to synthesize AddCommMonoid (↥(d₀₁ A).hom.ker ⧸ (normShortComplexZero A).moduleCatToCycles.range)`: the `_ _` submodule arguments of `Submodule.Quotient.equiv` were being solved from the expected domain `moduleCatLeftHomologyData.H`. Writing them explicitly (`normSubmodule A`, `LinearMap.range (normShortComplexZero A).moduleCatToCycles`) and the `LinearEquiv.ofEq` target as `LinearMap.ker (d₀₁ A).hom` (otherwise it elaborates as `ker (normShortComplexZero A).g.hom` and `tateCohomologyZeroIso_hom` no longer closes) makes the body elaborate flag-free; the elaborated term is the one consumers already used (full build green, 5169 jobs, no consumer edited). Defs are data, not seamcheck rows, so nothing relocated; the type is unchanged (sigdiff rule 5 OK). Stale `occurrences` ledger entry (`cause: port-defeq-debt`) deleted. |
+  | 163 | tateCohomologyZeroIso_hom | kept, upstream reconfirmed | statement now elaborates flag-free; proof: `simp only` reports `Iso.trans_hom`/`homologyMapIso_hom` unused, goal `(… ≪≫ …).hom = …` remains (the `≪≫` junction `moduleCatLeftHomologyData.H` vs `ModuleCat.of k (ker ⧸ range)` lives in the def's own term). needs_ours []. Annotation gained `reconfirmed`. |
+  | 199 | homologyMap_normShortComplexZero_comp_presentation | kept, upstream reconfirmed | first `rw` fails: `Did not find an occurrence of the pattern ?f ≫ ?g ≫ ?h`. needs_ours []. Annotation gained `reconfirmed`. |
+
+  Lessons:
+  - next time a `respectTransparency` flag sits on a DEF whose body is an iso chain, first try writing every `_` explicitly: the flag here was load-bearing only for metavariable solving from a Mathlib-def-typed expected type (it surfaced as a `synthInstanceFailed`, not a type mismatch), and the "intrinsic upstream junction" prior in the ledger was wrong.
+  - watch for `_` arguments re-elaborating to a different-but-defeq spelling (`ker (normShortComplexZero A).g.hom` vs `ker (d₀₁ A).hom`): consumers' `simp`/`rw` stop matching; pin the spelling the old elaboration produced (read it from the downstream theorem's goal).
+  - seamcheck only checks Prop-typed constants, so a flag removed from a def counts as a genuine reduction once the body elaborates flag-free and the full build is green — verify with the full build, not the module build.
+

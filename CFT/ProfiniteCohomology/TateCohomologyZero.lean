@@ -115,20 +115,25 @@ theorem normSubmodule_map_ofEq (A : Rep k G) :
   rw [normSubmodule, ← LinearMap.range_comp]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The degree-`0` Tate presentation `A^G / N_G A ≅ Ĥ⁰(G, A) = H^0(tateComplex A)`
 of `profinite-cohom:deflation` (ii): `Ĥ⁰(G, A)` is `ker(d₀₁)/im(tateNorm)`, which
 under `A^G = ker(d₀₁)` (`invariants_eq_ker_d₀₁`) and `N_G A = im(tateNorm)`
 (`normSubmodule_map_ofEq`) is `A^G / N_G A`. -/
 -- blueprint.tex profinite-cohom:deflation (ii) (Ĥ⁰(G,A) ≅ A^G / N_G A)
+-- The two submodules of `Submodule.Quotient.equiv` and the target of `LinearEquiv.ofEq` are
+-- given explicitly: left as `_`, they are solved from the expected domain
+-- `moduleCatLeftHomologyData.H`, whose carrier only becomes `ker ⧸ range` by unfolding Mathlib's
+-- plain `def moduleCatLeftHomologyData`, and the quotient's `AddCommMonoid` instance is then not
+-- found at standard transparency.
 noncomputable def tateCohomologyZeroIso (A : Rep k G) :
     (tateCohomologyFunctor 0).obj A ≅
       ModuleCat.of k (A.ρ.invariants ⧸ normSubmodule A) :=
   ((tateComplex A).homologyIsoSc' (-1) 0 1 (by simp) (by simp)) ≪≫
     ShortComplex.homologyMapIso (tateComplexScZeroIso A) ≪≫
       (normShortComplexZero A).moduleCatHomologyIso ≪≫
-        (Submodule.Quotient.equiv _ _
-          (LinearEquiv.ofEq _ _ (invariants_eq_ker_d₀₁ A))
+        (Submodule.Quotient.equiv (normSubmodule A)
+          (LinearMap.range (normShortComplexZero A).moduleCatToCycles)
+          (LinearEquiv.ofEq _ (LinearMap.ker (d₀₁ A).hom) (invariants_eq_ker_d₀₁ A))
           (normSubmodule_map_ofEq A)).symm.toModuleIso
 
 /-- The canonical surjection `A^G ↠ Ĥ⁰(G, A)`: the quotient map

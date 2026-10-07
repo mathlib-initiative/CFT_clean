@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-restrictionlimit-1
 title: 'Debt reduction: ProfiniteCohomology.RestrictionLimit — 3 set_option, 0 erw: honest-remove or confirm-upstream 3 map_comp
   transparency seams'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/ProfiniteCohomology/RestrictionLimit.lean carries 3 scoped core set_options (all backward.isDefEq.respectTransparency=false),
@@ -100,3 +100,25 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 0, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-07 (worker): outcome = all 3 sites kept-upstream; no Lean change.
+  Counts before/after: set_option_core 3/3, respectTransparency 3/3, erw 0/0, change 0/0, heartbeats 0/0.
+  seamcheck before/after (.lake/seams0.json): fail 12, declared 3, hidden 9 (all upstream-only), hidden_needs_ours 0.
+
+  | site | decl | outcome | levers measured |
+  |---|---|---|---|
+  | 181 | layerRes_eq_res_layerImage | kept-upstream | `rw (transparency := .implicit) [← map_comp]` -> pattern not found; `simp only [← map_comp]` -> no progress |
+  | 205 | map_e_fixedInclRes_eq_transport_coeff | kept-upstream | `simp only` -> no progress; term form `(map_congr …).trans (map_comp …)` compiles flag-free BUT seamcheck reports a hidden FAIL on Mathlib-only constants = relocation (rule 6), reverted |
+  | 249 | layerRes_comp_canonicalInf | kept-upstream | `.implicit` rw -> pattern not found at first fold; `simp only` -> simp arg unused |
+
+  Root cause: Mathlib's `groupCohomology.map_comp` statement `map (f.comp g) ((resFunctor g).map φ ≫ ψ)` is itself only
+  well-typed by identifying `res (f.comp g) A` with `res g (res f A)` (plain Mathlib `Rep.res`), and it carries the flag;
+  Lean's error note "target expression is not type-correct under the implicit transparency level" confirms the goals
+  after the honest equation-lemma unfolds are already implicit-ill-typed. The three annotations in dashboard/annotations.json
+  got a `reconfirmed` field with these measurements. No definitions tagged, no verdict files (the four CFT defs already have them).
+
+  Lessons:
+  - Next time a `← groupCohomology.map_comp` fold needs the flag, read Lean's "not type-correct under the implicit transparency level" note first: it means the goal itself (here `fixedInclRes` typed over `res (f.comp g)` used at `res g (res f _)`) is implicit-ill-typed, so no tactic-level lever can remove the flag; annotate upstream and stop.
+  - Watch for the term form `(map_congr …).trans (map_comp …)`: it compiles WITHOUT the flag (term elaboration unifies at default), but seamcheck then reports a hidden upstream FAIL — that is relocation (PORT_STANDARD rule 6), not reduction; always seamcheck a flag-free term form before counting it.
+  - The flag-free `simp only [← map_comp]` in `layerResNatTrans.naturality` is not transferable evidence: there the goal is implicit-well-typed; check with a scratch file (`lake env lean .lake/scratch/T.lean`, ~3 s) before editing the module.
+

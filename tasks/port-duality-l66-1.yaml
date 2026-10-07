@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l66-1
 title: "Port 1 Duality module(s), import level 66, slab 19: FiniteLayerPairingReconcileHomSlotNonpos"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l60-1, port-classformations-l65-1, port-finitereciprocity-l57-1]
 summary: "Port 1 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,25 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+  2026-10 (worker, worktree_000613): DONE, GATE PASS. `CFT/Duality/FiniteLayerPairingReconcileHomSlotNonpos.lean` ported.
+  - Retired names: `fixedRep X U` -> `X.quotientToInvariants U` (map row `fixedRep`, TechDebt §C4); the
+    `open CFT.ProfiniteCohomology (fixedRep IsFixedBy)` line failing on `fixedRep` also made `IsFixedBy` unknown.
+  - The port-source proof was one 160-line block carrying `set_option backward.isDefEq.respectTransparency.types false in`
+    (seamcheck: DEFAULT-FAIL, uncaptured). Split into: `cofinalResidualQuotientEquiv_trans_symm` (new group-iso API lemma,
+    seam-free), `cofinalNonposHomSlotReconcile_iso` (the iso identity R ≪≫ L = M ≪≫ P; keeps the `.types false` marker,
+    annotated `cause: upstream` — the refl-pair lemma types `homFixedRepIso` as `Rep.res (MulEquiv.refl _).toMonoidHom X ≅ Y`,
+    defeq only by unfolding Mathlib's `Rep.res`), and the theorem itself (now 15 lines, no marker; its only seam is the
+    Mathlib `Iso.toLinearEquiv`/`AddEquiv.toMultiplicative` `change`, needs_ours empty).
+  - No CFT definition needed a new verdict: every CFT def involved was already tagged (cofinalNonposReductionFactor,
+    cofinalLayerCoeffRepIso, homLayerCoeffReductionCohomologyIso, cofinalResidualQuotientEquiv, reciprocityQuotientEquiv).
+  - Warnings fixed: letI/haveI -> let/have in proofs, `show` -> `change`, unused `hN` binder dropped,
+    `omit [TotallyDisconnectedSpace G] in` on the theorem (unusedSectionVars).
+  Lessons:
+  - Next time a ported proof's instance `letI` block is only there for the statement, try deleting it from the proof first:
+    here the defs fix their own `Fintype` instances (`instFintypeOfFiniteLocal`), so the proof needed none, and an
+    extracted lemma must take only `[DecidableEq Q]` (the one instance the statement's `Classical.decEq` really feeds).
+  - Watch for `Iso.toLinearEquiv_apply` / `LinearEquiv.coe_ofLinearMap` silently not firing on Tate-cohomology carriers
+    (simp reports them unused, `rw` "did not find pattern"); a single `change` to the `.hom.hom` form is the cheap exit
+    and seamcheck classifies it as Mathlib-only.
+  - To reduce `R ≪≫ L = X` to `L = R.symm ≪≫ X` without restating, use
+    `refine Eq.trans ?_ (Iso.self_symm_id_assoc R _); congr 1` (`conv_rhs => rw [← …]` fails: the pattern is a metavariable).

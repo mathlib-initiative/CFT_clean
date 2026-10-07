@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-completestandardcomplexcontractible-1
 title: 'Debt reduction: CFT.Foundations.CompleteStandardComplexContractible — 1 set_option, 3 erw: tag forget₂ConnectData
   for the flag, junction lemma to kill the three id_comp erw'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Landed inherited module (zero annotations today) carrying 1 scoped core flag and 3 erw. The flag `backward.isDefEq.respectTransparency
@@ -91,3 +91,34 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 3, "change": 2, "respectTransparency": 1, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-06 (worker). Counts before → after (CFT/Foundations/CompleteStandardComplexContractible.lean):
+  respectTransparency 1 → 2 (one removed-and-retested site kept, one newly DECLARED formerly-hidden seam), erw 3 → 0,
+  change 2 → 1, file-level `attribute [local instance] Fintype.ofFinite` 1 → 0 (unused: no declaration's elaborated
+  signature mentions Fintype; checked with #check, sigdiff rule 5 OK).
+
+  Per-site outcome:
+  | # | site | outcome |
+  |---|------|---------|
+  | 1 | flag on `completeStandardComplex.contractible` | annotated-construction (key `…::respectTransparency=false::contractible` — the gate matches the last dotted component, not `completeStandardComplex.contractible`). Tagging `forget₂ConnectData` removed it from needs_ours (before [forget₂ConnectData, standardCochain], after [standardCochain]); flag removal retested and fails: `rw [completeSeam]` leaves a target not type-correct at .implicit (`completeCoseam k H : trivial ⟶ (ihom X₀).obj trivial` expected `… ⟶ (dualStandardComplex k H).X 0`). Residual is `standardCochain` (verdict difficult) + Mathlib op/mapHomologicalComplex. |
+  | 2–4 | `erw [Category.id_comp]` ×3 in `forget₂ChainComplexIso` | reduced-by-junction-lemma: new `@[simp] forget₂ConnectData_d₀ … := rfl` + per-branch `simp only` with the existing component lemmas (`ConnectData.chainComplex_d/X`, `d_ofNat/d_negSucc/d_zero_negOne`, `completeStandardComplex.d_*`/`X_*`, `Functor.mapHomologicalComplex_obj_d/X`). |
+  | — | `change` in `hseam` | replaced by `rw [forget₂ConnectData_d₀]`. The `change` in `completeCoseam_eq_standardAug` stays. |
+  | — | `completeCoseam_eq_standardAug` (hidden ours seam at the baseline, needs_ours [standardCochain]) | DECLARED (`set_option … in`) + annotated construction (`…::completeCoseam_eq_standardAug`): the statement itself equates morphisms with targets `(ihom X₀).obj trivial` and `(standardCochain trivial).X 0`. |
+
+  Verdict written: dashboard/definitions/CFT.Foundations.forget₂ConnectData.json (tagged; ConnectData literal of known data,
+  same shape as the tagged completeStandardComplexConnectData). `forget₂ChainComplexIso` untouched (a def; seamcheck does not
+  row it), no verdict needed. seamcheck before: 3 checked, 3 fail, 1 declared, 2 hidden, hidden ours 1; after: 4 checked
+  (+ forget₂ConnectData_d₀ OK), 3 fail, 2 declared, hidden ours 0 (the remaining hidden row `uncurry_unitIsoSelf_inv` is
+  Mathlib-only). GATE: see final report.
+
+  Lessons:
+  - next time, key a dotted declaration's annotation by its LAST name component (`<Mod>::<flag>::contractible`, not
+    `::completeStandardComplex.contractible`): port_gate_check.py `judge` matches `name.split(".")[-1]`, so the full dotted key
+    reads as "declared without an annotation".
+  - next time, for `isoOfComponents` comm squares with `Iso.refl` components, drop `erw [Category.id_comp]` for one
+    `simp only` with the glue component lemmas plus an rfl `@[simp]` lemma for the record's `d₀` (find the list with `simp?`).
+  - next time, test a file-level `attribute [local instance] Fintype.ofFinite` for plain removal first: here no declaration
+    used it, and rule 1 fails any changed file that still carries it.
+  - watch for a flag whose residual `needs_ours` is `standardCochain` (verdict difficult): any proof that unfolds `completeSeam`
+    or `standardAug` against `dualStandardComplex` hits it; do not spend budget again, cite the verdict.
+

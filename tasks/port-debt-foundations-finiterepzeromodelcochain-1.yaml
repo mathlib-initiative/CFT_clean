@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-finiterepzeromodelcochain-1
 title: 'Debt reduction: CFT.Foundations.FiniteRepZeroModelCochain — 3 set_option, 0 erw: name the subgroupMap + mapHomologicalComplex
   defeq bridges, drop flags'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Module carries 3 scoped `backward.isDefEq.respectTransparency false` flags (one each on the def `cochainEquiv`,
@@ -85,3 +85,33 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 3, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+  Session 1 (2026-10-07): done. Counts before → after: set_option_core 3 → 0, respectTransparency 3 → 0, erw 0 → 0,
+  change 3 → 3 (lines 61 `coe_subgroupMap_symm`, 85 `cochainEquiv.map_smul'`, 152 `isZero_…` — untouched pre-existing
+  soft debt). Term-mode `show … from rfl` bridge in `isZero_groupCohomology_model_iff` removed (not re-introduced).
+  Seamcheck (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.FiniteRepZeroModelCochain`)
+  after: checked 5, ok 1 (`cochainEquiv`), fail 4, all hidden with needs_ours = [] (hidden_needs_ours 0):
+  `res_ModelRep_ρ_apply` [Subgroup.subtype] and `coe_subgroupMap_symm` [Subgroup.map, MulEquiv.symm] (untouched, pre-existing),
+  `cochainEquiv_comm_d` [ModuleCat.restrictScalars, RestrictScalars.obj'] (was also MulEquiv.subgroupMap, Equiv.image,
+  MulEquiv.submonoidMap, MulEquiv.symm, EquivLike.toEquiv, Subgroup.subtype before the ρ-term fix),
+  `isZero_groupCohomology_model_iff` [groupCohomology, ZSMul.zsmul, ModuleCat.restrictScalars, RestrictScalars.obj'/map'].
+  Per-site outcome:
+  - line 65 `cochainEquiv` (def): REMOVED — plain removal works, seamcheck OK at .implicit.
+  - line 115 `cochainEquiv_comm_d`: flag removed, RELOCATED → annotated-upstream(ModuleCat.restrictScalars) under top-level key
+    `CFT.Foundations.FiniteRepZeroModelCochain::upstream::cochainEquiv_comm_d`. The statement itself is only type-correct at
+    default (cochainEquiv is typed on the restrictScalars-image carrier and applied to `d.hom x : X.X (n+1)`), so no proof
+    can clear it. Fixes: `rw [cochainEquiv_apply A H … x g]` instantiated explicitly (three sites), ρ-term `rfl` →
+    `rw [… Subgroup.coe_subtype, coe_subgroupMap_symm]`.
+  - line 149 `isZero_groupCohomology_model_iff`: flag removed, RELOCATED → annotated-upstream(groupCohomology,
+    ModuleCat.restrictScalars) under `CFT.Foundations.FiniteRepZeroModelCochain::upstream::isZero_groupCohomology_model_iff`;
+    `show … from rfl` → `Functor.mapHomologicalComplex_obj_d`.
+  The three stale `transparency-drift` entries under `occurrences` in dashboard/annotations.json are deleted (their flags are gone).
+  No definitions tagged, no API lemmas added, no verdict files needed (needs_ours empty everywhere).
+  Lessons:
+  - Next time a flag-less `rw [foo_apply]` fails with "target expression is not type-correct under the implicit
+    transparency level" because the statement applies a map typed on a Mathlib-def carrier (here `restrictScalars`-image)
+    to an element of the underlying carrier, instantiate the lemma fully (`rw [foo_apply A H n x g]`): explicit arguments
+    are elaborated at default, kabstract then matches syntactically and no flag is needed.
+  - Next time, try removing all `respectTransparency` flags of a small module at once and build before planning per-site
+    fixes: here 2 of 3 sites needed nothing and the third needed only explicit instantiation (one build, ~4 s).
+  - Watch for: a bare `rfl` closer leaves Mathlib defs (`MulEquiv.subgroupMap`, `Equiv.image`) in seamcheck's needs even
+    without a flag; rewriting with the in-file equation lemma (`coe_subgroupMap_symm`) shrinks the load-bearing set.

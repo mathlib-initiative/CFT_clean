@@ -275,6 +275,29 @@
   "task": "port-debt-foundations-completeresolutiontatebridgezero-1",
   "date": "2026-10-06"
  },
+ "CFT.Foundations.FiniteRepZeroModelCochain::upstream::cochainEquiv_comm_d": {
+  "cause": "upstream",
+  "needs": [
+   "ModuleCat.restrictScalars",
+   "ModuleCat.RestrictScalars.obj'"
+  ],
+  "note": "RELOCATED (task port-debt-foundations-finiterepzeromodelcochain-1): the `respectTransparency` flag is removed and the proof compiles at default settings, but the stored term still fails the `.implicit` re-check with a Mathlib-only load-bearing set (seamcheck: needs = [ModuleCat.restrictScalars, ModuleCat.RestrictScalars.obj'], needs_ours = []). The statement itself is not type-correct at `.implicit`: `cochainEquiv A H (n + 1)` is typed on `(((restrictScalars (algebraMap ℤ k)).mapHomologicalComplex _).obj X).X (n+1)` and is applied to `(inhomogeneousCochains.d _ n).hom x : X.X (n+1)`; only Mathlib's plain `ModuleCat.restrictScalars`/`RestrictScalars.obj'` separate the carriers. Without the flag, `rw [cochainEquiv_apply]` failed (`Did not find an occurrence of the pattern (cochainEquiv ?A ?H ?n) ?f ?g₀ … The target expression is not type-correct under the implicit transparency level`): fixed by instantiating `cochainEquiv_apply` explicitly (elaborated at default, so kabstract matches syntactically). The ρ-term's bare `rfl` (which unfolded `MulEquiv.subgroupMap`/`Equiv.image`/`MulEquiv.symm`/`Subgroup.subtype`) is replaced by `rw [Subgroup.coe_subtype, coe_subgroupMap_symm]`, which removed those constants from the load-bearing set. Fix upstream: make `ModuleCat.restrictScalars` objects reducible (`@[implicit_reducible]`); locally it would need `cochainEquiv` typed on `X.X n` (a statement change, not allowed).",
+  "task": "port-debt-foundations-finiterepzeromodelcochain-1",
+  "date": "2026-10-07"
+ },
+ "CFT.Foundations.FiniteRepZeroModelCochain::upstream::isZero_groupCohomology_model_iff": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology",
+   "ModuleCat.restrictScalars",
+   "ModuleCat.RestrictScalars.obj'",
+   "ModuleCat.RestrictScalars.map'",
+   "ZSMul.zsmul"
+  ],
+  "note": "RELOCATED (task port-debt-foundations-finiterepzeromodelcochain-1): the `respectTransparency` flag is removed and the proof compiles at default settings; the `show (…mapHomologicalComplex…).obj X).d i (i+1) = restrictScalars.map (X.d i (i+1)) from rfl` bridge is replaced by Mathlib's simp lemma `Functor.mapHomologicalComplex_obj_d`. The stored term still fails the `.implicit` re-check with a Mathlib-only load-bearing set (seamcheck: needs_ours = []): the pre-existing `change` unfolds Mathlib's plain `groupCohomology` to `(inhomogeneousCochains _).homology n`, and `isZero_homology_iff_of_linearEquiv _ _ (fun i => cochainEquiv A H i)` feeds `x : (restrictScalars-image).X i` where the inhomogeneous-cochain carrier is expected (plain `ModuleCat.restrictScalars`/`RestrictScalars.obj'`/`map'`; `ZSMul.zsmul` from the ℤ-module structure of the restricted carrier). Fix upstream: `groupCohomology` / `ModuleCat.restrictScalars` objects reducible, or a Mathlib iso `groupCohomology A n ≅ (inhomogeneousCochains A).homology n` with an `IsZero` transfer.",
+  "task": "port-debt-foundations-finiterepzeromodelcochain-1",
+  "date": "2026-10-07"
+ },
  "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::cokernelMapIso_tateSC0_naturality": {
   "cause": "upstream",
   "needs": [
@@ -2650,33 +2673,6 @@
     "CFT.Foundations.StandardComplexGroupIso",
     "CFT.Foundations.DualStandardComplexGroupIso"
    ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.FiniteRepZeroModelCochain::backward.isDefEq.respectTransparency=false::cochainEquiv": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `cochainEquiv` needs it. No MonoidAlgebra or Finsupp at all: the cochain carriers are plain function spaces. The defeq exposure is cross-universe/bundling drift — cochainEquiv_comm_d closes its ρ-term with a bare rfl relying on coe_subgroupMap_symm-style defeq of MulEquiv.subgroupMap coercions, and isZero_groupCohomology_model_iff asserts (restrictScalars.mapHomologicalComplex).obj X .d ≡ restrictScalars.map (X.d) by `show … from rfl`. General unification drift after the bump made these reducible-transparency unfoldings fragile, hence the sweep added the flag.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Plain removal is worth an immediate try (171-line level-1 leaf; the `show`-rfl is a structural projection likely fine strict). If the ρ-term rfl fails, replace it with rw [coe_subgroupMap_symm] — the bridging lemma already exists in this file.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.FiniteRepZeroModelCochain::backward.isDefEq.respectTransparency=false::cochainEquiv_comm_d": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `cochainEquiv_comm_d` needs it. No MonoidAlgebra or Finsupp at all: the cochain carriers are plain function spaces. The defeq exposure is cross-universe/bundling drift — cochainEquiv_comm_d closes its ρ-term with a bare rfl relying on coe_subgroupMap_symm-style defeq of MulEquiv.subgroupMap coercions, and isZero_groupCohomology_model_iff asserts (restrictScalars.mapHomologicalComplex).obj X .d ≡ restrictScalars.map (X.d) by `show … from rfl`. General unification drift after the bump made these reducible-transparency unfoldings fragile, hence the sweep added the flag.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Plain removal is worth an immediate try (171-line level-1 leaf; the `show`-rfl is a structural projection likely fine strict). If the ρ-term rfl fails, replace it with rw [coe_subgroupMap_symm] — the bridging lemma already exists in this file.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.FiniteRepZeroModelCochain::backward.isDefEq.respectTransparency=false::isZero_groupCohomology_model_iff": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `isZero_groupCohomology_model_iff` needs it. No MonoidAlgebra or Finsupp at all: the cochain carriers are plain function spaces. The defeq exposure is cross-universe/bundling drift — cochainEquiv_comm_d closes its ρ-term with a bare rfl relying on coe_subgroupMap_symm-style defeq of MulEquiv.subgroupMap coercions, and isZero_groupCohomology_model_iff asserts (restrictScalars.mapHomologicalComplex).obj X .d ≡ restrictScalars.map (X.d) by `show … from rfl`. General unification drift after the bump made these reducible-transparency unfoldings fragile, hence the sweep added the flag.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Plain removal is worth an immediate try (171-line level-1 leaf; the `show`-rfl is a structural projection likely fine strict). If the ρ-term rfl fails, replace it with rw [coe_subgroupMap_symm] — the bridging lemma already exists in this file.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [],
    "note": "derived-from-file-level"
   },
   "CFT.Foundations.GroupHomologyIsoChangeOfResolution::backward.isDefEq.respectTransparency=false::groupHomologyIso_inv_eq": {

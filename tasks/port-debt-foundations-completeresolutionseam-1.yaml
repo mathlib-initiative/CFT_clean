@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-completeresolutionseam-1
 title: 'Debt reduction: CFT/Foundations/CompleteResolutionSeam.lean — 3 set_option, 0 erw: API-lemma the dual-term X₀ type
   clash, demote 2 change bridges (dualStandardComplex_d / ε-on-single)'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Module has 3 scoped `backward.isDefEq.respectTransparency false` flags (on standardComplex_d_comp_completeSeam,
@@ -98,3 +98,22 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 2, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+
+  2026-10-07 session (worker): DONE, GATE PASS (`PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh`), full `lake build` green
+  (5175 jobs), sigdiff vs port/cft `rule 5 OK`.
+  Counts (module-wide grep): set_option_core 3 -> 0, respectTransparency 3 -> 0, erw 0 -> 0, change 2 -> 0, heartbeats 0 -> 0.
+  Per-site outcome:
+  | site | lemma | outcome |
+  | 1 | standardComplex_d_comp_completeSeam | flag removed; term `(reassoc_of% standardComplex_d_comp_completeAugmentation k H) (completeCoseam k H) |>.trans zero_comp`; RELOCATED -> top-level `CFT.Foundations.CompleteResolutionSeam::upstream::standardComplex_d_comp_completeSeam` |
+  | 2 | completeSeam_comp_dual_d | flag removed; `change` demoted to `rw [dualStandardComplex_d]` + `exact (Category.assoc _ _ _).trans ((completeAugmentation k H ≫= key).trans comp_zero)`; RELOCATED -> `...::upstream::completeSeam_comp_dual_d` |
+  | 3 | completeSeam_hom_single | flag removed; ε-on-single `change` demoted to new lemma `completeAugmentation_hom_single` (no change inside: `simp [Rep.standardComplex.ε]` on Mathlib's own ε, then `exact`); RELOCATED -> `...::upstream::completeSeam_hom_single` (statement-level seam: `single g a` in the `X 0` carrier) |
+  New lemma `completeAugmentation_hom_single`: hidden upstream row (needs Rep.standardComplex.ε, MonoidAlgebra.single) -> `...::upstream::completeAugmentation_hom_single`.
+  The three stale `monoidalgebra-refactor` entries under `occurrences` are deleted. No def tagged, no verdict file (all needs Mathlib-only).
+  Seamcheck before: checked 6, fail 5 (declared 3, hidden 2, hidden_needs_ours 0). After: checked 7, fail 6 (declared 0, hidden 6,
+  hidden_needs_ours 0) — all rows fail on Mathlib-only constants (HomologicalComplex.opFunctor/op, MonoidalClosed.internalHom,
+  Rep.ihom, classifyingSpaceUniversalCover), i.e. the X-term clash is intrinsic to the statement `completeSeam : X₀ ⟶ (dualStandardComplex).X 0`.
+  Lessons:
+  - Next time a `rw [wrapper]` fails with "target expression is not type-correct under the implicit transparency level" because the def's declared codomain is only rfl-equal to its body's, skip `rw`/`dsimp` and give the proof as a term (`reassoc_of% h g |>.trans zero_comp`, `(f ≫= key).trans comp_zero`): elaboration's `exact`/expected-type check crosses at default without the flag, and seamcheck still records the seam as upstream.
+  - Watch for `dsimp only [wrapper, X_rfl_lemma]` as a fix for an object clash: it rewrites the explicit objects but not instance arguments, leaving an unclosable-by-`rw` `0 = 0` (zero instances at different objects).
+  - Next time an ε-on-`single` computation needs a `change`, prove it on Mathlib's own `Rep.standardComplex.ε` (`simp [Rep.standardComplex.ε]` closes it at `ofMulAction` types) and `exact` it into the `X 0`-typed statement; `Rep.hom_ofHom` does not fire through the `X 0` source.
+  - The gate does not charge hidden rows whose `needs` are Mathlib-only (`judge` returns [] when `ours` is empty), so flag removals that leave upstream rows pass; the `::upstream::` annotation is rule-6 bookkeeping only.

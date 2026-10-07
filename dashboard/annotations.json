@@ -11210,33 +11210,33 @@
  "CFT.FiniteReciprocity.Inflation::backward.isDefEq.respectTransparency=false::deltaIso_comm_infl": {
   "cause": "upstream",
   "needs": [
+   "Rep.quotientToInvariantsFunctor",
    "Representation.Equiv.symm",
    "LinearMap.ofClass",
    "Submodule.topEquiv",
-   "Rep.quotientToInvariantsFunctor",
    "Equiv.trans"
   ],
-  "note": "The ours part of the source seam (qzModQuotInvIso, qrepQuotInvIso, zrepInvEquiv, qzModInvEquiv, zrepQuotInvIso, qrepInvEquiv, hTwoZIsoHOneQModZ) is gone: the six coefficient isos are tagged `@[implicit_reducible]` and `hcomm`/`hnat` rewrite with `hTwoZIsoHOneQModZ_inv`. The residue is Mathlib's: the objects of `(qSES G).map (Rep.quotientToInvariantsFunctor H)` vs `Zrep.quotientToInvariants H`; without the marker `rw [reassoc_of% hnat, hcomm]` fails (pattern not found), also with an extra `Category.assoc`.",
-  "task": "port-finitereciprocity-l49-1",
-  "date": "2026-10-06"
+  "note": "Re-verified 2026-10-08 (seamcheck .lake/seams.json: declared, captured, needs_ours = []; the ours part — the six coefficient isos — stays tagged `@[implicit_reducible]`, task port-finitereciprocity-l49-1). Without the marker the build fails at `rw [reassoc_of% hnat, hcomm]` in `hC`: `reassoc_of% hnat` fires, then `hcomm` is not found in `(map … (qzModQuotInvIso H).inv 1 ≫ δ hXH 1 2 _) ≫ inf Zrep H 2`; `simp only [Category.assoc, hcomm]` makes no progress because that target is not type-correct at `implicit` (the codomain of `δ hXH` is `groupCohomology ((qSES G).map (Rep.quotientToInvariantsFunctor H)).X₁ 2`, the domain of `inf Zrep H 2` is `groupCohomology (Zrep.quotientToInvariants H) 2`; equal only by unfolding Mathlib's `quotientToInvariantsFunctor`, which has no `@[simps obj]`). The shape is forced by the statement of `CFT.Foundations.inf_comm_δ` (port-source, takes `hXH : (X.map (quotientToInvariantsFunctor H)).ShortExact`). Cure upstream: `@[simps obj]` on `Rep.quotientToInvariantsFunctor`.",
+  "task": "port-debt-finitereciprocity-inflation-1",
+  "date": "2026-10-08"
  },
  "CFT.FiniteReciprocity.Inflation::backward.isDefEq.respectTransparency=false::inf_zero_eq": {
   "cause": "upstream",
   "needs": [
    "groupCohomology.shortComplexH0"
   ],
-  "note": "port-source marker kept: removing it fails at `rw [Category.assoc, groupCohomology.map_H0Iso_hom_f …]` (\"did not find an occurrence of the pattern (?f ≫ ?g) ≫ ?h\"): the target object of `(H0Iso B).hom` is matched against `(shortComplexH0 B).X₂` only up to unfolding Mathlib's `shortComplexH0`. No CFT constant in the load-bearing set (seamcheck .lake/seams3.json).",
-  "task": "port-finitereciprocity-l49-1",
-  "date": "2026-10-06"
+  "note": "Re-verified 2026-10-08 (seamcheck .lake/seams.json: declared, captured, needs = [groupCohomology.shortComplexH0], needs_ours = []). Without the marker the build fails at `rw [Category.assoc, groupCohomology.map_H0Iso_hom_f …]` (\"did not find an occurrence of the pattern (?f ≫ ?g) ≫ ?h\"; Lean: the target `(inf ≫ (H0Iso B₀).hom) ≫ (shortComplexH0 B₀).f` is not type-correct at `implicit`: `↧B₀.ρ.invariants` vs `(shortComplexH0 B₀).X₁`). The mismatch is baked into Mathlib's own API: `groupCohomology.map_H0Iso_hom_f` and `map_id_comp_H0Iso_hom` (Functoriality.lean) state `(H0Iso B).hom ≫ (shortComplexH0 B).f` and themselves carry `set_option backward.isDefEq.respectTransparency false in`; Mathlib has no `H0Iso` lemma phrased with `Submodule.subtype`, so no junction lemma can avoid it. Cure upstream: `shortComplexH0` with reducible objects / `@[simps X₁]`.",
+  "task": "port-debt-finitereciprocity-inflation-1",
+  "date": "2026-10-08"
  },
  "CFT.FiniteReciprocity.Inflation::backward.isDefEq.respectTransparency=false::infl_cup": {
   "cause": "construction",
   "needs": [
    "CFT.Cup.tateCup"
   ],
-  "note": "Row NOT CAPTURED (seamcheck .lake/seams3.json); `needs` is the unminimised ours part. `CFT.Cup.tateCup` has verdict difficult (task port-cup-l22-1-1-1: the body is `(exists_unique_isTateCup).exists.choose`, no tag possible). The proof goes through the explicit `p = 0` formula `tateCup_explicit_p0` and a closing `change` to the explicit cocycle classes. Declared with the core marker so the row is not a hidden uncaptured seam.",
-  "task": "port-finitereciprocity-l49-1",
-  "date": "2026-10-06"
+  "note": "Re-verified 2026-10-08. The marker is NOT load-bearing for elaboration (the module builds without it) but is the declaration of a real seam: with it removed, seamcheck (.lake/seams2.json) reports the row as hidden, needs_ours = [CFT.Cup.tateCup], captured = false (fails even with all 175 recorded `.default` constants unfoldable; residue: the `0 + 2` vs `2` degree carriers of the `𝟙`/`eqToHom` casts left by `tateCup_explicit_p0`), hidden_needs_ours 0 -> 1. `CFT.Cup.tateCup` has verdict difficult (dashboard/definitions/CFT.Cup.tateCup.json: body `(exists_unique_isTateCup).exists.choose`, untaggable). Replacing the closing `change` by `simp only [Category.id_comp, Category.comp_id, ModuleCat.comp_apply]` + `rw [← CFT.Cup.tateCocycleClass.eq_1 …]` works only WITHOUT the marker (with it the `rw` pattern `ModuleCat.Hom.hom …` is not found against `ConcreteCategory.hom …`), and does not make the row pass, so it was not kept.",
+  "task": "port-debt-finitereciprocity-inflation-1",
+  "date": "2026-10-08"
  },
  "CFT.FiniteReciprocity.NakayamaMapNaturality::backward.isDefEq.respectTransparency=false::naturality_ver_square": {
   "cause": "construction",

@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecup-layerevalpairingbridgetorsion-1
 title: 'Debt reduction: ProfiniteCup/LayerEvalPairingBridgeTorsion — 2 set_option, 4 erw: homRep-typed _of_pairing extraction
   + relocate cup marker'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The module holds exactly 2 scoped core set_options (both backward.isDefEq.respectTransparency=false, lines 231 and
@@ -133,3 +133,31 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 4, "change": 1, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-05 (worker): all three groups landed.
+  Counts before -> after: set_option core 2 -> 0 (respectTransparency 2 -> 0); erw 4 -> 0; change 1 -> 1.
+  seamcheck before: fail 4 = declared 2 (both construction) + hidden 2 (residualBridge_apply_eq_tau1, pre_app_homApply;
+  Mathlib-only, untouched). After: fail 5, declared 0, hidden 5, hidden ours 0 (the one row naming ours constants,
+  profiniteLayerCup_evalPairing_bridge_torsion, is DEFAULT-FAIL/uncaptured but its ours-blocked .default check is OK,
+  778 s; `--uncaptured-ours-check-units 1000000`).
+  Per-site outcomes:
+  | 1 | 231 residualBridge_tensorCoeff_compat set_option | REMOVED; proof = instantiation of new `_of_pairing`; RELOCATED to `::upstream::residualBridge_tensorCoeff_compat` (CategoryTheory.ihom, Rep.ihom, Rep.quotientToInvariantsFunctor) |
+  | 2 | 265 erw tensor_apply | plain rw in `_of_pairing` |
+  | 3 | 265 erw tensor_apply | plain rw in `_of_pairing` |
+  | 4 | 268 erw evalPairing_hom_tmul | became the `hp` hypothesis (rw [hp]) |
+  | 5 | 268 erw evalPairing_hom_tmul | became the `hq` hypothesis (rw [hq]) |
+  | 6 | 271 profiniteLayerCup_evalPairing_bridge_torsion set_option | REMOVED (not load-bearing); RELOCATED to `::upstream::profiniteLayerCup_evalPairing_bridge_torsion` on the ours-blocked OK |
+  New lemma `residualBridge_tensorCoeff_compat_of_pairing` annotated `::upstream::` (Function.Injective,
+  IntertwiningMap.comp/.id, ihom, quotientToInvariantsFunctor). Deviation from the task sketch: `q` must be typed at
+  `(cruxRight SA C V).X₁ ⊗ SA.X₃^V ⟶ N_V C`, not `homRep (SA.X₃^V) (N_V C) ⊗ …` — with the homRep spelling `rw [hq]`
+  fails ("motive is not type correct at implicit": `q ≫ layerUniversalNormsSubtype` is composed after `cruxHom.τ₁`,
+  whose codomain `cruxRight.X₁` is homRep only through `Rep.quotientToInvariantsFunctor`). No definition tagged, no
+  verdict file written. sigdiff rule 5 OK.
+  Lessons:
+  - Next time, type an `_of_pairing` abstraction's morphism at the exact carrier the surrounding composite exposes
+    (here `cruxRight.X₁`, the codomain of `cruxHom.τ₁`), not at its "mathematical" spelling: otherwise the rw motive
+    is ill-typed at `.implicit` and the extraction fails for the same reason the flag was there.
+  - Next time a declared marker's row is DEFAULT-FAIL/uncaptured, run seamcheck with
+    `--uncaptured-ours-check-units 1000000` (what the gate runs) before deciding to restore the marker: an OK
+    ours-blocked check licenses an `upstream` relocation; it cost 778 s of Lean time here, so launch it with nohup and poll.
+

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: slop-duality-l22-1
 title: "Slop-port 3 CFT.Duality module(s), import level 22: GeneralBijectivityNonposPrimaryAssembly, GeneralBijectivityOnePrimaryLowerDiscExactRows, GeneralBijectivityOnePrimaryLowerExactRows"
-status: open
+status: complete
 priority: default
 depends_on: [slop-classformations-l11-1, slop-duality-l15-1, slop-duality-l19-1, slop-duality-l19-2, slop-duality-l21-1]
 summary: "Copy 3 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 and make them BUILD GREEN as real proofs. Slop track: no cleanup, only honesty (zero sorry/axiom) + build. See prompts/worker.md."
@@ -16,3 +16,4 @@ description: |
     - `CFT/Duality/GeneralBijectivityOnePrimaryLowerExactRows.lean` (563 lines)
 notes: |
   Generated 2026-10-07 by scripts/gen_slop_tasks.py (slop track).
+  2026-10-07 worker: ported all 3 modules. NonposPrimaryAssembly and OnePrimaryLowerDiscExactRows verbatim; OnePrimaryLowerExactRows: CFT.Foundations.tateδ -> TateCohomology.δ (2 sites). Whole tree builds, census 0, SLOP GATE PASS.

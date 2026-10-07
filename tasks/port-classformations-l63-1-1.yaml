@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l63-1-1
 title: "Clear the three remaining hidden ours seams of the l63-1 ClassFormations modules (Genuine match, HfixCFreeDefs collapse-coeff apply, NakayamaTateNonposResidualHgamma)"
-status: open
+status: complete
 priority: high
 depends_on: []
 summary: "Three uncaptured theorems in CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchGenuine, CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeDefs and CFT.ClassFormations.NakayamaTateNonposResidualHgamma are hidden `ours` seams (gate: ours-blocked .default check FAILED); seven CFT definitions they unfold have no verdict yet. Spend the per-definition attempt, then remove or declare+annotate each seam so `bash scripts/port-gate.sh` passes for task port-classformations-l63-1."
@@ -43,3 +43,17 @@ notes: |
   Filed 2026-10-07 by the worker of port-classformations-l63-1 (worktree_000573), out of context budget after the warning pass,
   the six wrapper tags and the API-lemma repoints. The `fixedInflIso` attempt (verdict `difficult`) shows the trap to avoid:
   `Representation.IntertwiningMap.ext` on `Rep ℤ` morphisms fails on `Rep.hV2` vs `AddCommGroup.toIntModule`.
+  Done 2026-10-07 in the same worktree (session 2 of port-classformations-l63-1, after the gate bounced the contribution):
+  - HfixCFreeDefs `residualNonposHomCollapseCoeffMor_hom_apply_coe`: the `simp only [...]; rfl` proof is a plain term `rfl`
+    (it is the definition's own API lemma; the gate's definitional-API-lemma rule exempts it). No verdicts needed for the
+    six recorded definitions: re-measured row is captured with ours [] (.lake/s3.json).
+  - NakayamaTateNonposResidualHgamma `cofinalNonposResidualHgamma`: `hdef := rfl` repointed to the landed API lemma
+    `tateSurjInflation_two`; row cleared (no FAIL). `fundamentalCocycleLayer` needs no verdict.
+  - Genuine `cofinalNonposHomSideLayerResidualPrimalMatchGenuine`: new API lemma `layerCompatIsoOfCompat_hom_hom_apply_coe`
+    (rfl) used for `hcompatφ`; verdict file `CFT.ClassFormations.layerCompatIsoOfCompat.json` (api-lemma). The ours-blocked
+    check is now HB-TIMEOUT (874 s at 1M units), so the theorem is declared + annotated like its coarse twin.
+  Lessons:
+  - Next time, before declaring an uncaptured `rfl`-closing `_apply` lemma, try the whole proof as term `rfl`: the gate
+    treats a `:= rfl` body as a definitional API lemma, and `simp only [def]; rfl` usually reduces to it.
+  - Next time, grep for an existing degree-specialised API lemma (`tateSurjInflation_two`) before keeping a `have h : … := rfl`
+    unfolding; one-token repoints cleared a whole uncaptured row here.

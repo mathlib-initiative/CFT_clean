@@ -1,4 +1,13 @@
 {
+ "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchGenuine::backward.isDefEq.respectTransparency=false::cofinalNonposHomSideLayerResidualPrimalMatchGenuine": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.layerCompatIsoOfCompat",
+   "CFT.ClassFormations.layerQuotientInvariantsLinearEquiv",
+   "CFT.ClassFormations.layerQuotientInvariantsIso"
+  ],
+  "note": "Genuine twin of the declared coarse `cofinalNonposHomSideLayerResidualPrimalMatch`: `deflation_compatiblePair_naturality_general` takes the group-compatibility argument `(by ext g; rfl)` on the residual quotient relabels. The `hcompatφ` argument now uses the new API lemma `layerCompatIsoOfCompat_hom_hom_apply_coe` (verdict `api-lemma`, this task); `layerQuotientInvariants*` verdict `api-lemma` (cited). Uncaptured row: the ours-blocked `.default` check runs out of 1M units (HB-TIMEOUT, 874 s, .lake/s3.json), so the recorded set is an unminimised superset and the seam is declared rather than claimed removed. Task port-classformations-l63-1."
+ },
  "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchGenuine::backward.isDefEq.respectTransparency=false::residualNonposHomCollapseCoeffIsoGenuine_hom_hom_apply_coe": {
   "cause": "construction",
   "needs": [

@@ -316,6 +316,18 @@ noncomputable def layerCompatIsoOfCompat {k : Type} [CommRing k]
       rw [← hc]
       rfl)
 
+/-- **Underlying-vector action of `layerCompatIsoOfCompat`.**  On underlying vectors the
+layer compat iso applies `φ`'s underlying map to `x.1` (the API lemma consumers use instead of
+unfolding the structure-built `Rep.mkIso`; mirrors `layerCompatIsoOfTrivial_hom_hom_apply_coe`). -/
+lemma layerCompatIsoOfCompat_hom_hom_apply_coe {k : Type} [CommRing k]
+    {H₁ H₂ : Type} [Group H₁] [Group H₂] (e : H₁ ≃* H₂)
+    {B : Rep k H₂} {D : Rep k H₁} (φ : Rep.res e.toMonoidHom B ≅ D)
+    (S₂ : Subgroup H₂) [S₂.Normal] (S₁ : Subgroup H₁) [S₁.Normal]
+    (eQ : (H₁ ⧸ S₁) ≃* (H₂ ⧸ S₂))
+    (hcompat : ∀ z : H₁, eQ (QuotientGroup.mk z) = QuotientGroup.mk (e z))
+    (hS : S₁ = S₂.comap e.toMonoidHom) (x : (Rep.quotientToInvariants B S₂).V) :
+    ((layerCompatIsoOfCompat e φ S₂ S₁ eQ hcompat hS).hom.hom x).1 = φ.hom.hom x.1 := rfl
+
 /-- **GENUINE nonpos Hom-side residual layer coefficient iso** (`φQ` input to the
 general deflation transport lemma, honest-C^W variant): the genuine analogue of
 `residualNonposHomLayerCompatIso`
@@ -748,6 +760,7 @@ theorem cofinalNonposHomSideLayerResidualPrimalMatchPREGenuine (i : ℤ)
 variable [Module.Finite ℤ A] [Module.Free ℤ A]
 
 omit [Module.Finite ℤ A] [Module.Free ℤ A] [TotallyDisconnectedSpace G] in
+set_option backward.isDefEq.respectTransparency false in
 /-- **GENUINE nonpos Hom-side morphism-level primal deflation match** (deliverable of
 `class-formations-8-1-1-1-2-1-3-1-2-2-1-1-3-3-6-2`).
 
@@ -866,7 +879,7 @@ theorem cofinalNonposHomSideLayerResidualPrimalMatchGenuine (i : ℤ) (hi : i �
     (residualNonposHomQuotEquiv V W hVW)
     (residualNonposHomLayerCompatIsoGenuine A C V W hVW hfixA)
     (by ext g; rfl)
-    (fun _ => rfl)
+    (fun x => layerCompatIsoOfCompat_hom_hom_apply_coe _ _ _ _ _ _ _ x)
     i hi
   rw [show deflation ((Rep.ihom (Rep.res qbar Apar)).obj CparW) qbar.ker i hi
         = (Foundations.tateCohomologyIsoOfCompatiblePair

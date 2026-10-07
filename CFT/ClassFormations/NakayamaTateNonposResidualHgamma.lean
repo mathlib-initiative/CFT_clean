@@ -276,12 +276,13 @@ theorem cofinalNonposResidualHgamma
       = (groupCohomology.H2π CV).hom cV := by
     rw [tateClassOfCocycle]
     simp
-  -- `tateSurjInflation` at degree 2 unfolds (`rfl`) to `map q̄` sandwiched by the
-  -- comparison isos.
+  -- `tateSurjInflation` at degree 2 is `map q̄` sandwiched by the comparison isos
+  -- (its API lemma `tateSurjInflation_two`).
   have hdef : (tateSurjInflation q CV 2 (le_refl 2))
       = (tateCohomologyIsoGroupCohomology CV 2).hom
           ≫ groupCohomology.map q (𝟙 (Rep.res q CV)) 2
-          ≫ (tateCohomologyIsoGroupCohomology (Rep.res q CV) 2).inv := rfl
+          ≫ (tateCohomologyIsoGroupCohomology (Rep.res q CV) 2).inv :=
+    tateSurjInflation_two q CV
   rw [hdef]
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
   rw [hcancel, hcore, tateClassOfCocycle]

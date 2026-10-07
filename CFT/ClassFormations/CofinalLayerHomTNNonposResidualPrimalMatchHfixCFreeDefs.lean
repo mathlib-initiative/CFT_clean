@@ -292,10 +292,7 @@ lemma residualNonposHomCollapseCoeffMor_hom_apply_coe
               (Rep.quotientToInvariants (Rep.quotientToInvariants C (V : Subgroup G))
                 ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))).V
             from x1)
-          (collapseReindexA A V W hVW hfixA a)).1).1 := by
-  simp only [residualNonposHomCollapseCoeffMor, nonposCoeffTransportMor_eq_ihomCongrMor,
-    Functor.mapIso_hom, Rep.hom_comp,
-    Representation.IntertwiningMap.comp_apply]
+          (collapseReindexA A V W hVW hfixA a)).1).1 :=
   rfl
 
 /-- `(Rep.quotientToInvariants M S).ρ (mk' S g)` acts as `M.ρ g` on underlying `M`-vectors (`rfl`;

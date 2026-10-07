@@ -103,7 +103,6 @@ noncomputable def deflationTermNegLift (n : ℕ) :
 -- read the composite at `.implicit` (PORT_STANDARD rule 3).
 attribute [implicit_reducible] deflationTermNegLift
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Cocycle preservation of `deflationTermNegLift`**: the term-level lift carries
 the Tate cocycles `ker ((tateComplex A).sc (Int.negSucc n)).g` into the target
 Tate cocycles.  Each of the five factors is a cocycle-preserving map, threaded
@@ -123,8 +122,7 @@ lemma deflationTermNegLift_mem_cycles (n : ℕ) [NeZero n] :
     _ (LinearMap.mem_ker.mp h1)
   have h3 := tateNegTermInv_restrictionXIso_mem_cycles (Rep.quotientToInvariants A U) n
     ⟨_, LinearMap.mem_ker.mpr h2⟩
-  simpa only [deflationTermNegLift, deflationChainsTerm, ModuleCat.hom_comp,
-    LinearMap.comp_apply] using h3
+  exact h3
 
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Descent identity pinning the plain-coefficient degree-`(≤ -2)` deflation to
@@ -205,7 +203,6 @@ lemma deflation_tateNeg_desc_plain (n : ℕ) [NeZero n]
   simp only [deflationTermNegLift, deflationChainsTerm, ModuleCat.hom_comp,
     LinearMap.comp_apply, ht2, ht1]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Class-level form of `deflation_tateNeg_desc_plain`.**  Cancelling the outer
 `moduleCatHomologyIso.hom`, the honest degree-`(≤ -2)` deflation sends the class
 of the Tate cocycle `z` to the class of its `deflationTermNegLift`-image, both in
@@ -225,11 +222,8 @@ lemma deflation_apply_negClass (n : ℕ) [NeZero n]
               ↥(LinearMap.ker
                   ((tateComplex (Rep.quotientToInvariants A U)).sc (Int.negSucc n)).g.hom))) := by
   have h := deflation_tateNeg_desc_plain A U n hi z
-  have h' := congrArg
-    (fun w => ((tateComplex (Rep.quotientToInvariants A U)).sc
-      (Int.negSucc n)).moduleCatHomologyIso.inv.hom w) h
-  rw [← ModuleCat.comp_apply, Iso.hom_inv_id, ModuleCat.id_apply] at h'
-  exact h'
+  rw [← h]
+  exact (ModuleCat.inv_hom_apply _ _).symm
 
 end Plain
 
@@ -257,8 +251,8 @@ omit [DecidableEq Γ'] [DecidableEq Γ] in
 /-- **The Tate degree `q ≤ -2` cochain form of the honest surjection deflation**
 (the deliverable, `class-formations-…-4-3-2-1-2`).  For `π : Γ' ↠ Γ` surjective,
 `Y : Rep ℤ Γ`, and `n ≥ 1` (so `q = Int.negSucc n ≤ -2`, homology degree `n`), the
-honest quotient deflation `tateSurjDeflation π hπ Y (Int.negSucc n)` sends the
-class of a Tate cocycle `z` (at degree `Int.negSucc n` of `Rep.res π Y`) to the
+honest quotient deflation `tateSurjDeflation π hπ Y (Int.negSucc n)` sends the class
+of a Tate cocycle `z` (at degree `Int.negSucc n` of `Rep.res π Y`) to the
 compatible-pair `.inv` coefficient relabel (to `Y`) of the class of the
 `deflationChainsTerm (Rep.res π Y) π.ker n`-image of the transported
 representative (packaged inside `deflationTermNegLift`).
@@ -289,8 +283,8 @@ theorem tateSurjDeflation_tateNegClass (π : Γ' →* Γ) (hπ : Function.Surjec
                 ↥(LinearMap.ker
                     ((tateComplex (Rep.quotientToInvariants (Rep.res π Y) π.ker)).sc
                       (Int.negSucc n)).g.hom)))) := by
-  simp only [tateSurjDeflation, ModuleCat.comp_apply]
-  rw [deflation_apply_negClass (Rep.res π Y) π.ker n hq z]
+  rw [tateSurjDeflation_eq_deflation_comp_deflCoeffIso_inv, deflCoeffIso_eq, ModuleCat.comp_apply,
+    deflation_apply_negClass (Rep.res π Y) π.ker n hq z]
 
 end
 

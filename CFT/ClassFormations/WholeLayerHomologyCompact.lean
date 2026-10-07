@@ -953,7 +953,6 @@ noncomputable def wholeInfTransTateTerm (i : ℤ) :
       (tateComplex (Rep.quotientToInvariants A U.toSubgroup)).X i :=
   (wholeInfTransTateComplexIso A hVU).hom.f i
 
-set_option backward.isDefEq.respectTransparency.types false in
 omit [TotallyDisconnectedSpace G] in
 /-- **Concrete coefficient action of `wholeInfTransTateTerm` on a chain
 generator** (negative degree `i = Int.negSucc n`).  Verbatim plain-layer
@@ -968,33 +967,7 @@ lemma wholeInfTransTateTerm_negSucc_single (n : ℕ)
           (fun i => QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup hVU (x i))
           ((CFT.Foundations.infTransCoeffIso A V.toSubgroup U.toSubgroup hVU).hom.hom a) := by
   rw [wholeInfTransTateTerm, wholeInfTransTateComplexIso,
-    CFT.Foundations.tateComplexIsoOfCompatiblePair, Iso.trans_hom,
-    HomologicalComplex.comp_f, Functor.mapIso_hom, CFT.Foundations.relabelTateIso,
-    asIso_hom, ModuleCat.comp_apply]
-  rw [show (CFT.Foundations.relabelTate
-        (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup hVU).symm
-        (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
-          (quotOfQuot V.toSubgroup U.toSubgroup))).f (Int.negSucc n) (Finsupp.single x a)
-      = (groupHomology.chainsMap
-          (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-              hVU).symm.symm.toMonoidHom
-          (CFT.Foundations.resSymmResHom
-            (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup hVU).symm
-            (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
-              (quotOfQuot V.toSubgroup U.toSubgroup)))).f n (Finsupp.single x a) from rfl,
-    groupHomology.chainsMap_f_single]
-  simp only [MulEquiv.symm_symm,
-    MulEquiv.coe_toMonoidHom, Function.comp_def]
-  change (groupHomology.chainsMap (MonoidHom.id (G ⧸ U.toSubgroup))
-      (CFT.Foundations.infTransCoeffIso A V.toSubgroup U.toSubgroup hVU).hom).f n
-      (Finsupp.single
-        (fun i => QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup hVU (x i))
-            a)
-    = Finsupp.single
-        (fun i => QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup hVU (x i))
-        ((CFT.Foundations.infTransCoeffIso A V.toSubgroup U.toSubgroup hVU).hom.hom a)
-  rw [groupHomology.chainsMap_f_single]
-  rfl
+    CFT.Foundations.tateComplexIsoOfCompatiblePair_hom_f_negSucc_single, MulEquiv.symm_symm]
 
 /-- **The six-factor term composite realizing the whole-layer transition lift**
 (`cf:flexibility`, whole layer, degree `i = Int.negSucc n`).  Plain-layer

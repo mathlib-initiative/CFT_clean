@@ -1,0 +1,19 @@
+schema_version: "1"
+id: slop-classformations-l04-1
+title: "Slop-port 4 CFT.ClassFormations module(s), import level 4: CofinalLayerHomTNNonposASideTransportRecon, CofinalLayerHomTNNonposCoeffClause, CofinalLayerHomTNPosApply, CofinalPosLayerTransitionNaturality"
+status: open
+priority: default
+depends_on: [slop-classformations-l01-1, slop-classformations-l02-1, slop-classformations-l03-1, slop-classformations-l03-2]
+summary: "Copy 4 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 and make them BUILD GREEN as real proofs. Slop track: no cleanup, only honesty (zero sorry/axiom) + build. See prompts/worker.md."
+description: |
+  Slop chunk `slop-classformations-l04-1` · import level 4. Every dependency is already in this repository or in a chunk
+  this task depends on. Follow `prompts/worker.md`: copy each module from `port-source`, make it build
+  green by any honest means (no sorry/admit/axiom), run `scripts/slop-gate.sh`.
+
+  ## Modules (copy from `port-source`, then make them build)
+    - `CFT/ClassFormations/CofinalLayerHomTNNonposASideTransportRecon.lean` (362 lines)
+    - `CFT/ClassFormations/CofinalLayerHomTNNonposCoeffClause.lean` (180 lines)
+    - `CFT/ClassFormations/CofinalLayerHomTNPosApply.lean` (242 lines)
+    - `CFT/ClassFormations/CofinalPosLayerTransitionNaturality.lean` (127 lines)
+notes: |
+  Generated 2026-10-07 by scripts/gen_slop_tasks.py (slop track).

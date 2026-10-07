@@ -1,0 +1,19 @@
+schema_version: "1"
+id: slop-duality-l21-1
+title: "Slop-port 4 CFT.Duality module(s), import level 21: GeneralBijectivityNonposPrimaryRows, GeneralBijectivityOnePrimaryDeltaSquareLCInstantiable, GeneralBijectivityOnePrimaryExactRows, GeneralBijectivityOnePrimarySquares"
+status: open
+priority: default
+depends_on: [slop-classformations-l11-1, slop-duality-l13-1, slop-duality-l14-1, slop-duality-l15-1, slop-duality-l18-1, slop-duality-l20-1, slop-duality-l20-2]
+summary: "Copy 4 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 and make them BUILD GREEN as real proofs. Slop track: no cleanup, only honesty (zero sorry/axiom) + build. See prompts/worker.md."
+description: |
+  Slop chunk `slop-duality-l21-1` · import level 21. Every dependency is already in this repository or in a chunk
+  this task depends on. Follow `prompts/worker.md`: copy each module from `port-source`, make it build
+  green by any honest means (no sorry/admit/axiom), run `scripts/slop-gate.sh`.
+
+  ## Modules (copy from `port-source`, then make them build)
+    - `CFT/Duality/GeneralBijectivityNonposPrimaryRows.lean` (617 lines)
+    - `CFT/Duality/GeneralBijectivityOnePrimaryDeltaSquareLCInstantiable.lean` (124 lines)
+    - `CFT/Duality/GeneralBijectivityOnePrimaryExactRows.lean` (177 lines)
+    - `CFT/Duality/GeneralBijectivityOnePrimarySquares.lean` (257 lines)
+notes: |
+  Generated 2026-10-07 by scripts/gen_slop_tasks.py (slop track).

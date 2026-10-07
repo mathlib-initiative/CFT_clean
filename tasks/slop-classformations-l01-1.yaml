@@ -1,0 +1,19 @@
+schema_version: "1"
+id: slop-classformations-l01-1
+title: "Slop-port 4 CFT.ClassFormations module(s), import level 1: CofinalLayerHomTNNonposResidualPrimalMatchGenuine, CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeDefs, FiniteNakayamaTatePontryaginNatDeflGenuineNat, NakayamaTateNonposLayerNatural"
+status: open
+priority: default
+depends_on: []
+summary: "Copy 4 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 and make them BUILD GREEN as real proofs. Slop track: no cleanup, only honesty (zero sorry/axiom) + build. See prompts/worker.md."
+description: |
+  Slop chunk `slop-classformations-l01-1` · import level 1. Every dependency is already in this repository or in a chunk
+  this task depends on. Follow `prompts/worker.md`: copy each module from `port-source`, make it build
+  green by any honest means (no sorry/admit/axiom), run `scripts/slop-gate.sh`.
+
+  ## Modules (copy from `port-source`, then make them build)
+    - `CFT/ClassFormations/CofinalLayerHomTNNonposResidualPrimalMatchGenuine.lean` (858 lines)
+    - `CFT/ClassFormations/CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeDefs.lean` (449 lines)
+    - `CFT/ClassFormations/FiniteNakayamaTatePontryaginNatDeflGenuineNat.lean` (430 lines)
+    - `CFT/ClassFormations/NakayamaTateNonposLayerNatural.lean` (612 lines)
+notes: |
+  Generated 2026-10-07 by scripts/gen_slop_tasks.py (slop track).

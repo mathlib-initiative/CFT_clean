@@ -1,0 +1,16 @@
+schema_version: "1"
+id: slop-duality-l07-1
+title: "Slop-port 1 CFT.Duality module(s), import level 7: CoordinateAgreementPosLayerSurj"
+status: open
+priority: default
+depends_on: [slop-classformations-l06-1]
+summary: "Copy 1 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 and make them BUILD GREEN as real proofs. Slop track: no cleanup, only honesty (zero sorry/axiom) + build. See prompts/worker.md."
+description: |
+  Slop chunk `slop-duality-l07-1` · import level 7. Every dependency is already in this repository or in a chunk
+  this task depends on. Follow `prompts/worker.md`: copy each module from `port-source`, make it build
+  green by any honest means (no sorry/admit/axiom), run `scripts/slop-gate.sh`.
+
+  ## Modules (copy from `port-source`, then make them build)
+    - `CFT/Duality/CoordinateAgreementPosLayerSurj.lean` (90 lines)
+notes: |
+  Generated 2026-10-07 by scripts/gen_slop_tasks.py (slop track).

@@ -1,0 +1,17 @@
+schema_version: "1"
+id: slop-duality-l06-1
+title: "Slop-port 2 CFT.Duality module(s), import level 6: FiniteLayerPairingReconcileNonpos, FiniteLayerPairingReconcilePos"
+status: open
+priority: default
+depends_on: [slop-classformations-l03-1, slop-classformations-l04-1, slop-duality-l05-1]
+summary: "Copy 2 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 and make them BUILD GREEN as real proofs. Slop track: no cleanup, only honesty (zero sorry/axiom) + build. See prompts/worker.md."
+description: |
+  Slop chunk `slop-duality-l06-1` · import level 6. Every dependency is already in this repository or in a chunk
+  this task depends on. Follow `prompts/worker.md`: copy each module from `port-source`, make it build
+  green by any honest means (no sorry/admit/axiom), run `scripts/slop-gate.sh`.
+
+  ## Modules (copy from `port-source`, then make them build)
+    - `CFT/Duality/FiniteLayerPairingReconcileNonpos.lean` (318 lines)
+    - `CFT/Duality/FiniteLayerPairingReconcilePos.lean` (490 lines)
+notes: |
+  Generated 2026-10-07 by scripts/gen_slop_tasks.py (slop track).

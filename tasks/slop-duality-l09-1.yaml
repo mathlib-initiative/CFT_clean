@@ -1,0 +1,18 @@
+schema_version: "1"
+id: slop-duality-l09-1
+title: "Slop-port 3 CFT.Duality module(s), import level 9: CoordinateAgreementNonpos, FreeBijectivityOne, TargetDualIdentificationPos"
+status: open
+priority: default
+depends_on: [slop-classformations-l08-1, slop-duality-l06-1]
+summary: "Copy 3 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 and make them BUILD GREEN as real proofs. Slop track: no cleanup, only honesty (zero sorry/axiom) + build. See prompts/worker.md."
+description: |
+  Slop chunk `slop-duality-l09-1` · import level 9. Every dependency is already in this repository or in a chunk
+  this task depends on. Follow `prompts/worker.md`: copy each module from `port-source`, make it build
+  green by any honest means (no sorry/admit/axiom), run `scripts/slop-gate.sh`.
+
+  ## Modules (copy from `port-source`, then make them build)
+    - `CFT/Duality/CoordinateAgreementNonpos.lean` (157 lines)
+    - `CFT/Duality/FreeBijectivityOne.lean` (254 lines)
+    - `CFT/Duality/TargetDualIdentificationPos.lean` (422 lines)
+notes: |
+  Generated 2026-10-07 by scripts/gen_slop_tasks.py (slop track).

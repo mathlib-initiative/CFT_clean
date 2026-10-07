@@ -1,0 +1,33 @@
+schema_version: "1"
+id: slop-aggregators
+title: "Slop-port the 9 missing part aggregators and wire CFT.lean (final task)"
+status: open
+priority: default
+depends_on: [slop-classformations-l01-1, slop-classformations-l01-2, slop-classformations-l02-1, slop-classformations-l02-2, slop-classformations-l02-3, slop-classformations-l03-1, slop-classformations-l03-2, slop-classformations-l03-3, slop-classformations-l04-1, slop-classformations-l05-1, slop-classformations-l06-1, slop-classformations-l07-1, slop-classformations-l08-1, slop-classformations-l09-1, slop-classformations-l10-1, slop-classformations-l11-1, slop-classformations-l12-1, slop-duality-l04-1, slop-duality-l05-1, slop-duality-l06-1, slop-duality-l07-1, slop-duality-l09-1, slop-duality-l10-1, slop-duality-l11-1, slop-duality-l12-1, slop-duality-l13-1, slop-duality-l14-1, slop-duality-l15-1, slop-duality-l16-1, slop-duality-l17-1, slop-duality-l18-1, slop-duality-l18-2, slop-duality-l19-1, slop-duality-l19-2, slop-duality-l20-1, slop-duality-l20-2, slop-duality-l21-1, slop-duality-l21-2, slop-duality-l22-1, slop-duality-l23-1, slop-duality-l24-1, slop-duality-l25-1, slop-foundations-l01-1]
+summary: "Port the 9 missing part-aggregator modules from `port-source` (dropping the retired import) and re-wire CFT.lean to import every part, after every slop chunk has landed. Build green, census 0."
+description: |
+  Runs last (depends on every slop chunk). For each MISSING aggregator below: `git show port-source:<path> > <path>`,
+  then DROP any `import` line for the retired module `CFT.ProfiniteCohomology.ContinuousCohomologyBasic`
+  (Mathlib #41144, never ported). Do NOT recreate the retired module.
+
+  Then RE-WIRE the already-present `CFT.lean` (it currently imports only `CFT.ForMathlib` + `CFT.Foundations`)
+  to additionally `import` every part aggregator (CFT.ClassFormations, CFT.Cup, CFT.Cyclic, CFT.Duality, CFT.FiniteReciprocity, CFT.ProfiniteCohomology, CFT.ProfiniteCup, CFT.TateNakayama, CFT.Triviality).
+
+  LEAVE the already-present aggregators as-is — do NOT overwrite them from source: ['CFT', 'CFT.Foundations'].
+
+  Full `lake build` green; `python3 scripts/sorry_check.py --list | tail -1` = `total 0 sorries, 0 axioms`;
+  `scripts/slop-gate.sh` = SLOP GATE PASS.
+
+  ## Missing part aggregators (copy from `port-source`)
+    - `CFT/ClassFormations.lean`
+    - `CFT/Cup.lean`
+    - `CFT/Cyclic.lean`
+    - `CFT/Duality.lean`
+    - `CFT/FiniteReciprocity.lean`
+    - `CFT/ProfiniteCohomology.lean`
+    - `CFT/ProfiniteCup.lean`
+    - `CFT/TateNakayama.lean`
+    - `CFT/Triviality.lean`
+notes: |
+  Generated 2026-10-07 by scripts/gen_slop_tasks.py (slop track). Drops retired ['CFT.ProfiniteCohomology.ContinuousCohomologyBasic'].
+  Already present (do not clobber): ['CFT', 'CFT.Foundations'].

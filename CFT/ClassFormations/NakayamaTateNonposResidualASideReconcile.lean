@@ -154,7 +154,11 @@ lemma cofinalNonposASide_aIso_symm_eq (i : ℤ) (U : OpenNormalSubgroup G) :
       (reverseCoeff e0 φ0) (cofinalResidualLayerCollapseIso A U).symm (2 - i) ?_ ?_
     · rw [he0, MulEquiv.symm_symm]
       exact infTransEquiv_self_eq_cofinalResidualQuotientEquiv U
-    · rfl
+    · refine DFunLike.ext _ _ fun a => Subtype.ext (Subtype.ext ?_)
+      simp only [Representation.IntertwiningMap.toLinearMap_apply]
+      rw [reverseCoeff_hom_hom_apply e0 φ0, cofinalResidualLayerCollapseIso_symm_hom_apply_coe,
+        ← Foundations.infTransCoeffIso_hom_hom_apply_coe (h := le_refl _), ← hφ0,
+        Iso.inv_hom_id_apply]
   rw [← hsymm, hcg]
 
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] [Module.Free ℤ A] in

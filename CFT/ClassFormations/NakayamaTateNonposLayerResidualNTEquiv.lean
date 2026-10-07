@@ -64,6 +64,49 @@ private lemma module_free_fixedRep_nonpos {Γ : Type} [Group Γ] (M : Rep ℤ Γ
       simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h'))⟩
   exact Module.free_of_finite_type_torsion_free'
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+/-- **Rep-level coefficient bridge** (STEP 3 crux of
+`cofinalNonposLayerResidualNTEquiv_naturality`): the coefficient transport
+`cofinalNonposCoeffTransport` followed by the internal-hom map along the C-side residual
+reconciliation equals the `MonoidalClosed.pre` precomposition along the A-side one
+(bifunctoriality of `Rep.ihom` + naturality of `MonoidalClosed.pre`).  Extracted from the
+proof of `cofinalNonposLayerResidualNTEquiv_naturality`. -/
+lemma cofinalNonposCoeffTransport_hom_comp_ihom_map (A C : Rep ℤ G) (V W : OpenNormalSubgroup G)
+    (hVW : (V : Subgroup G) ≤ (W : Subgroup G))
+    (hfixA : IsFixedBy A (W : Subgroup G)) (hfixC : IsFixedBy C (W : Subgroup G)) :
+    letI : (V : Subgroup G).Normal := V.isNormal'
+    letI : (W : Subgroup G).Normal := W.isNormal'
+    letI : ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))).Normal :=
+      Subgroup.Normal.map V.isNormal' _ (QuotientGroup.mk'_surjective _)
+    letI : ((W : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G))).Normal :=
+      Subgroup.Normal.map W.isNormal' _ (QuotientGroup.mk'_surjective _)
+    (cofinalNonposCoeffTransport A C V W hVW hfixA hfixC).hom
+        ≫ (Rep.ihom (Rep.res (cofinalNonposReducedQuot W V hVW)
+            (Rep.quotientToInvariants (Rep.quotientToInvariants A (W : Subgroup G))
+              ((W : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G)))))).map
+          (residualCoeffReconIsoC C W V hVW hfixC).hom
+      = (MonoidalClosed.pre (residualCoeffReconIsoA A W V hVW hfixA).hom).app
+          (Rep.quotientToInvariants (Rep.quotientToInvariants C (V : Subgroup G))
+            ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))) := by
+  -- The `ihom`/`MonoidalClosed.pre` naturality rewrite below matches the `Rep.res q̄` carriers
+  -- only with the BUMP A.1 `respectTransparency.types` relaxation (removing it: the `erw`
+  -- finds no occurrence of the `pre.naturality` pattern).
+  set_option backward.isDefEq.respectTransparency.types false in
+  rw [cofinalNonposCoeffTransport]
+  simp only [Iso.trans_hom, Functor.mapIso_hom, ihomPreIso, Iso.symm_hom, Category.assoc,
+    cofinalNonposReducedQuot]
+  erw [← (MonoidalClosed.pre (residualCoeffReconIsoA A W V hVW hfixA).hom).naturality
+      (residualCoeffReconIsoC C W V hVW hfixC).hom]
+  rw [show (Rep.ihom (Rep.quotientToInvariants (Rep.quotientToInvariants A (V : Subgroup G))
+          ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))))).map
+        (residualCoeffReconIsoC C W V hVW hfixC).inv
+      = (ihom (Rep.quotientToInvariants (Rep.quotientToInvariants A (V : Subgroup G))
+          ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))))).map
+        (residualCoeffReconIsoC C W V hVW hfixC).inv from rfl]
+  erw [← CategoryTheory.Functor.map_comp_assoc]
+  rw [Iso.inv_hom_id, CategoryTheory.Functor.map_id]
+  exact Category.id_comp _
+
 variable (A : Rep ℤ G) [Module.Finite ℤ A] [Module.Free ℤ A] (hA : IsDiscrete A)
   {C : Rep ℤ G} (fm : FormationModule C)
 
@@ -308,28 +351,8 @@ theorem cofinalNonposLayerResidualNTEquiv_naturality (i : ℤ) (hi : i ≤ 0)
           = residualCoeffReconIsoA A W.obj V.obj
             (leOfHom ((trivializingProperty A).ι.map f)) W.property :=
       cofinalNonposResCoeffIso_eq_residualCoeffReconIso A W.obj V.obj _ W.property
-    -- The `ihom`/`MonoidalClosed.pre` naturality rewrite below matches the `Rep.res q̄` carriers
-    -- only with the BUMP A.1 `respectTransparency.types` relaxation (removing it: the `erw`
-    -- finds no occurrence of the `pre.naturality` pattern).
-    set_option backward.isDefEq.respectTransparency.types false in
-    rw [hφdef, hψdef, hbr, hbrA, cofinalNonposCoeffTransport]
-    simp only [Iso.trans_hom, Functor.mapIso_hom, ihomPreIso, Iso.symm_hom, Category.assoc,
-      cofinalNonposReducedQuot]
-    erw [← (MonoidalClosed.pre (residualCoeffReconIsoA A W.obj V.obj
-        (leOfHom ((trivializingProperty A).ι.map f)) W.property).hom).naturality
-        (residualCoeffReconIsoC C W.obj V.obj
-          (leOfHom ((trivializingProperty A).ι.map f)) hfixC).hom]
-    rw [show (Rep.ihom (Rep.quotientToInvariants (Rep.quotientToInvariants A (V.obj : Subgroup G))
-            ((V.obj : Subgroup G).map (QuotientGroup.mk' (V.obj : Subgroup G))))).map
-          (residualCoeffReconIsoC C W.obj V.obj
-            (leOfHom ((trivializingProperty A).ι.map f)) hfixC).inv
-        = (ihom (Rep.quotientToInvariants (Rep.quotientToInvariants A (V.obj : Subgroup G))
-            ((V.obj : Subgroup G).map (QuotientGroup.mk' (V.obj : Subgroup G))))).map
-          (residualCoeffReconIsoC C W.obj V.obj
-            (leOfHom ((trivializingProperty A).ι.map f)) hfixC).inv from rfl]
-    erw [← CategoryTheory.Functor.map_comp_assoc]
-    rw [Iso.inv_hom_id, CategoryTheory.Functor.map_id]
-    exact Category.id_comp _
+    rw [hφdef, hψdef, hbr, hbrA]
+    exact cofinalNonposCoeffTransport_hom_comp_ihom_map A C V.obj W.obj _ W.property hfixC
   -- STEP 3 (B)/(A)/endgame: consume `hbridgeRep` through the class-module transport
   -- naturality (B), the module-argument transport naturality (A), and the
   -- `pontryaginDualLayerCongr` inverse.

@@ -8758,19 +8758,38 @@
   ],
   "note": "Uncaptured row: the only `ours` constant left in its (unminimised) trace after tagging errorLayer / layerInfResRawInfl / errorLayerModuleIsoObj is finiteGroupCohomologyIso (verdict api-lemma, task port-profinitecohomology-l24-1). Declared rather than hidden because the gate's ours-blocked check of the hidden row ran out of budget (1 082 s, HB-TIMEOUT) and left the module UNMEASURED; the proof's `hL`/`hR` `rfl` steps identify the forgotten error-layer transition with `layerInfResRawInfl` and the u-side transition with `uSideInflationMap` (port-source's proof). Task port-profinitecohomology-l34-1."
  },
- "CFT.ProfiniteCohomology.ContinuousInfResUSideColimitConjIntrinsic::backward.isDefEq.respectTransparency=false::uSideConj_rho_mem_relInvariants": {
-  "cause": "construction",
+ "CFT.ProfiniteCohomology.ContinuousInfResUSideColimitConjIntrinsic::upstream::uSideLayerQuotConj_ordinary_square": {
+  "cause": "upstream",
   "needs": [
-   "ContRepresentation.relInvariants"
+   "CategoryTheory.eqToHom",
+   "Con.lift",
+   "Con.liftOn",
+   "ContinuousMulEquiv.symm",
+   "Eq.mpr",
+   "LinearEquiv.ofLinearMap",
+   "LinearMap.codRestrict",
+   "LinearMap.domRestrict",
+   "LinearMap.intertwiningMap_of_isIntertwiningMap",
+   "LinearMap.ofClass",
+   "LinearMap.restrict",
+   "MonoidHom.mk'",
+   "MonoidHom.range",
+   "Quotient.liftOn'",
+   "Quotient.mk",
+   "Representation.IntertwiningMap.comp",
+   "Representation.IntertwiningMap.id",
+   "Representation.ofQuotient",
+   "Representation.subrepresentation",
+   "Set.range",
+   "Subgroup.copy",
+   "Subgroup.inclusion",
+   "Submodule.inclusion",
+   "Submodule.subtype",
+   "groupCohomology.functor"
   ],
-  "note": "Membership in `(discreteModel (res A)).ρ.relInvariants W` is read as membership in `Representation.invariants` of `res A` restricted to `W` (both `∀ w ∈ W, w • a = a`); relInvariants has an api-lemma verdict (mem_relInvariants, task port-slab-02-fix-3-1-1), but `rw [mem_relInvariants]` cannot be used here: the statement's `a : A.V` makes the rewrite elaborate the carrier as `↑A` without the discrete topology (failed to synthesize TopologicalSpace ↑A). Task port-profinitecohomology-l34-1."
- },
- "CFT.ProfiniteCohomology.ContinuousInfResUSideColimitConjIntrinsic::backward.isDefEq.respectTransparency=false::uSideLayerQuotConj_ordinary_square": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ProfiniteCohomology.layerGroupEquiv"
-  ],
-  "note": "port-source's ordinary-cohomology square; the group identity `hHom` reads `layerGroupEquiv ⟦u⟧` as `⟦u⟧` through two `show … from rfl` steps (layerGroupEquiv: verdict api-lemma, `layerGroupEquiv_mk`, task port-profinitecohomology-l07-2; repointing those steps is left to the dashboard's restructure pass). The marker also covers the final `erw [Representation.IntertwiningMap.comp_apply]` (sweep_erw: `rw` fails). Task port-profinitecohomology-l34-1."
+  "note": "RELOCATED, not reduced: the `backward.isDefEq.respectTransparency false` flag is removed and the row's needs_ours is now [] (the two `show … from rfl` steps through `layerGroupEquiv` became `rw` with `layerGroupEquiv_mk` / `uSideQuotConjContinuousMulEquiv_symm_mk`, the final `erw [IntertwiningMap.comp_apply]` became `rw [Rep.resMap_hom_apply]; rfl`). The residual `.implicit` failure is on Mathlib constants only (minimised seamcheck set, .lake/seams2.json): the range-membership proof `⟨h, rfl⟩` inside `layerGroupEquiv_mk`'s statement (MonoidHom.range / Subgroup.copy / Set.range), the `eqToHom` of `Subgroup.inclusion (le_refl)` from `map_inclusion_eqToHom`, and the restrict/codRestrict/ofLinearMap/intertwiningMap_of_isIntertwiningMap layers of the coefficient maps. Roadmap only.",
+  "task": "port-debt-profinitecohomology-continuousinfresusidecolimitconjintrinsic-1",
+  "date": "2026-10-07"
  },
  "CFT.ProfiniteCohomology.ContinuousInfResRecSES::backward.isDefEq.respectTransparency=false::kerInfShiftKerPcatFunctorChange_naturality": {
   "cause": "upstream",

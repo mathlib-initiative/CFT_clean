@@ -257,6 +257,18 @@ theorem uSideQuotConj_desc :
   refine MonoidHom.ext fun u => ?_
   rfl
 
+omit [CompactSpace G] [TotallyDisconnectedSpace G] in
+/-- The inverse descended conjugation on classes: `φ̄⁻¹ ⟦u⟧ = ⟦φ⁻¹ u⟧` (API lemma: consumers
+rewrite with it instead of unfolding `uSideQuotConjContinuousMulEquiv`). -/
+-- blueprint.tex triviality:sylow (2) — the descended conjugation on classes
+@[simp]
+theorem uSideQuotConjContinuousMulEquiv_symm_mk (u : ↥(U : Subgroup G)) :
+    (uSideQuotConjContinuousMulEquiv U σ V).toMulEquiv.symm (QuotientGroup.mk u)
+      = (QuotientGroup.mk ((uSideConjContinuousMulEquiv U σ).toMulEquiv.symm u) :
+          ↥(U : Subgroup G) ⧸
+            (restrictionONS (↑U : Subgroup G) V.obj.unop : Subgroup ↥(U : Subgroup G))) :=
+  rfl
+
 /-- The `W = V ∩ U`-fixed submodule of `res A` (`A^W ⊆ A`, `W ⊴ ↥U`). -/
 private noncomputable abbrev descInvSub : Submodule k A.V :=
   Representation.invariants ((Rep.res (U : Subgroup G).subtype A).ρ.comp
@@ -313,7 +325,6 @@ noncomputable def uSideQuotConjCoeffLinearEquiv :
       simp only [LinearMap.comp_apply, LinearMap.coe_restrict_apply, LinearMap.id_coe, id_eq]
       rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply])
 
-set_option backward.isDefEq.respectTransparency false in
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- σ-conjugation `a ↦ τ · a` preserves the relative invariants `A^W` of the discrete model
 (the carrier of `(TopRep.relInvariantsFunctor k W).obj (discreteModel (res A))`); the
@@ -324,7 +335,19 @@ theorem uSideConj_rho_mem_relInvariants (τ : G) {a : A.V}
       (restrictionONS (↑U : Subgroup G) V.obj.unop : Subgroup ↥(U : Subgroup G))) :
     A.ρ τ a ∈ (discreteModel (Rep.res (U : Subgroup G).subtype A)).ρ.relInvariants
       (restrictionONS (↑U : Subgroup G) V.obj.unop : Subgroup ↥(U : Subgroup G)) :=
-  fun w hw => uSideConj_rho_mem_invariants A U V τ (a := a) (fun w' => ha w' w'.2) ⟨w, hw⟩
+  (ContRepresentation.mem_relInvariants (discreteModel (Rep.res (U : Subgroup G).subtype A)).ρ
+      (restrictionONS (↑U : Subgroup G) V.obj.unop : Subgroup ↥(U : Subgroup G))).2 fun w hw => by
+    have h := (Representation.mem_invariants _ _).1
+      (uSideConj_rho_mem_invariants A U V τ (a := a)
+        ((Representation.mem_invariants _ _).2 fun w' => by
+          rw [MonoidHom.comp_apply, Subgroup.subtype_apply]
+          exact (ContRepresentation.mem_relInvariants
+            (discreteModel (Rep.res (U : Subgroup G).subtype A)).ρ
+            (restrictionONS (↑U : Subgroup G) V.obj.unop : Subgroup ↥(U : Subgroup G))).1
+            ha w' w'.2))
+      ⟨w, hw⟩
+    rw [MonoidHom.comp_apply, Subgroup.subtype_apply] at h
+    exact h
 
 /-- **The descended coefficient iso** `ē : A^W ≅ (res φ̄).obj A^W` on the `W`-fixed
 points, induced by `a ↦ σ · a` (`uSideQuotConjCoeffLinearEquiv`).  Equivariance is
@@ -654,7 +677,6 @@ theorem uSideLayerQuotConj_ordinary :
   exact congrArg _ (ContinuousCohomology.map_congr (ContinuousMonoidHom.ext fun _ => rfl)
     (by ext x; rfl) n)
 
-set_option backward.isDefEq.respectTransparency false in
 omit [TopologicalSpace k] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **The ordinary-cohomology finite-quotient square** (`triviality-…-1-1-1-1-3-1`):
 the ordinary layer transport `layerTransportMap` intertwines the ordinary
@@ -717,14 +739,18 @@ theorem uSideLayerQuotConj_ordinary_square :
           (Subgroup.inclusion (CFT.Foundations.conjSubgroup_eq_self K sbar).symm.le
             (f_L (QuotientGroup.mk u)))
     apply Subtype.ext
-    -- LHS coerced into `G ⧸ V`: `f_L (f_b ⟦u⟧) = ⟨⟦σ⁻¹ u σ⟧, _⟩`, so its coe is
-    -- `⟦σ⁻¹ u σ⟧` — this is definitional (`f_b`/`layerHom`/symm are all `rfl`).
-    rw [show ((f_L (f_b (QuotientGroup.mk u)) : K) : G ⧸ (V.obj.unop : Subgroup G))
-        = QuotientGroup.mk (σ⁻¹ * ((u : ↥(↑U : Subgroup G)) : G) * σ) from rfl]
+    -- LHS coerced into `G ⧸ V`: `f_L (f_b ⟦u⟧) = ⟨⟦σ⁻¹ u σ⟧, _⟩`, read through the API lemmas
+    -- `uSideQuotConjContinuousMulEquiv_symm_mk` (`f_b`) and `layerGroupEquiv_mk` (`f_L`, via `hL`).
+    have hL : ∀ u' : ↥(↑U : Subgroup G),
+        ((layerGroupEquiv (↑U : Subgroup G) V.obj.unop (QuotientGroup.mk u') : K) :
+          G ⧸ (V.obj.unop : Subgroup G)) = layerHom (↑U : Subgroup G) V.obj.unop u' :=
+      fun u' => congrArg Subtype.val (layerGroupEquiv_mk _ _ u')
+    rw [hfLdef, hfbdef, MulEquiv.coe_toMonoidHom, MulEquiv.coe_toMonoidHom,
+      uSideQuotConjContinuousMulEquiv_symm_mk, hL]
     -- RHS coerced into `G ⧸ V`: `sbar⁻¹ · (f_L ⟦u⟧ : G⧸V) · sbar`, and `f_L ⟦u⟧` coe is `⟦u⟧`.
-    rw [CFT.Foundations.coe_conjHom_apply, Subgroup.coe_inclusion,
-      show ((f_L (QuotientGroup.mk u) : K) : G ⧸ (V.obj.unop : Subgroup G))
-        = QuotientGroup.mk ((u : ↥(↑U : Subgroup G)) : G) from rfl, hsbardef]
+    rw [CFT.Foundations.coe_conjHom_apply, Subgroup.coe_inclusion, hL, layerHom_apply,
+      layerHom_apply, uSideConjContinuousMulEquiv_symm_apply, QuotientGroup.mk'_apply,
+      QuotientGroup.mk'_apply, hsbardef]
     rw [← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
   -- Step 3: assemble both sides into a single `groupCohomology.map` and compare.
   rw [hOrd]
@@ -748,8 +774,10 @@ theorem uSideLayerQuotConj_ordinary_square :
   -- Both `eqToHom`s act as the identity on carriers; the remaining underlying maps
   -- (`transportCoeff` = fixed-submodule inclusion, `ordEbar`/`conjCoeff` = `a ↦ σ·a`,
   -- round-trip = `id`) then agree definitionally on the fixed vector `a`.
-  rw [CFT.Foundations.hom_eqToHom_res_apply]
-  erw [Representation.IntertwiningMap.comp_apply]
+  -- `Rep.resMap_hom_apply` (not `erw [IntertwiningMap.comp_apply]`) exposes the composite;
+  -- the remaining equality closes by `rfl` at `.implicit` transparency.
+  rw [CFT.Foundations.hom_eqToHom_res_apply, Rep.resMap_hom_apply]
+  rfl
 
 omit [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- The H-side coefficient identification `hSideCoeffIso` at the layer `V` of the `↥U`-side

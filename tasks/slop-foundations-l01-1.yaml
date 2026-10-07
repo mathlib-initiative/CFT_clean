@@ -1,7 +1,7 @@
 schema_version: "1"
 id: slop-foundations-l01-1
 title: "Slop-port 1 CFT.Foundations module(s), import level 1: LowDegree"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: "Copy 1 module(s) of CFT.Foundations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 and make them BUILD GREEN as real proofs. Slop track: no cleanup, only honesty (zero sorry/axiom) + build. See prompts/worker.md."
@@ -14,3 +14,5 @@ description: |
     - `CFT/Foundations/LowDegree.lean` (96 lines)
 notes: |
   Generated 2026-10-07 by scripts/gen_slop_tasks.py (slop track).
+  2026: ported CFT/Foundations/LowDegree.lean verbatim from port-source; built unchanged on v4.35.0-rc3.
+  Added import to CFT/Foundations.lean. Whole-tree build green, census 0, SLOP GATE PASS.

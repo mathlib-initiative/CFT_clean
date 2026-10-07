@@ -300,6 +300,7 @@ transition" `homSidePosLayerReducedHomTransition`.  Because `f1` is an isomorphi
 on the trivializing subsystem, the `f1`-factor naturality is immediate; the genuine
 Nakayama–Tate content sits in the `f2`-factor square relating `tau1` to `tau2`. -/
 -- blueprint.tex cf:nakayama-tate-profinite (i ≤ 0, first intermediate transition tau1)
+@[implicit_reducible]
 noncomputable def cofinalNonposReducedHomTransition (i : ℤ) (hi : i ≤ 0)
     {V W : (trivializingProperty A).FullSubcategory} (f : V ⟶ W) :
     letI : (V.obj : Subgroup G).Normal := V.obj.isNormal'
@@ -331,6 +332,7 @@ dualization factor `f3`.  This is the `i ≤ 0` cofinal analogue of the pos "red
 A transition" `homSidePosLayerReducedATransition` — defined by transport through
 `f3`, so that the `f3`-factor naturality is immediate. -/
 -- blueprint.tex cf:nakayama-tate-profinite (i ≤ 0, second intermediate transition tau2)
+@[implicit_reducible]
 noncomputable def cofinalNonposReducedATransition (i : ℤ) (hi : i ≤ 0)
     {V W : (trivializingProperty A).FullSubcategory} (f : V ⟶ W) :
     letI : (V.obj : Subgroup G).Normal := V.obj.isNormal'

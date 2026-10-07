@@ -162,6 +162,7 @@ Composite of the three vector-identity isos assembling
 All three underlying maps are the identity on `C`-vectors, so `ψ`'s underlying map
 agrees with `φ = (cofinalResidualLayerCollapseIso C U).symm` (`hψ` below). -/
 -- blueprint.tex eq:finrec-infl-gamma — domain coeff iso for the q̄ transport
+@[implicit_reducible]
 noncomputable def residualInflationHgammaPsi
     (C : Rep ℤ G) (U K : OpenNormalSubgroup G) (hKU : K ⟶ U)
     (hfixU : IsFixedBy C (U : Subgroup G))
@@ -418,9 +419,8 @@ theorem tateSurjInflation_tateClassOfCocycle
   have key : tateSurjInflation π M 2 (le_refl 2)
       = (Foundations.tateCohomologyIsoGroupCohomology M 2).hom
         ≫ groupCohomology.map π (𝟙 (Rep.res π M)) 2
-        ≫ (Foundations.tateCohomologyIsoGroupCohomology (Rep.res π M) 2).inv := by
-    simp only [tateSurjInflation]
-    rfl
+        ≫ (Foundations.tateCohomologyIsoGroupCohomology (Rep.res π M) 2).inv :=
+    tateSurjInflation_two π M
   have happ := congrArg (fun m => m.hom (tateClassOfCocycle M c)) key
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at happ
   rw [happ]

@@ -200,7 +200,7 @@ theorem invTopGenuine_deflInfl_eq (π : Γ' →* Γ) (hπ : Function.Surjective 
   -- (`hγ`), so `x = m • γ_C`; every map below is additive, so both sides reduce
   -- to the base case `x = γ_C`.
   have hx : x ∈ AddSubgroup.zmultiples (tateClassOfCocycle C c) := by
-    rw [hγ]; exact AddSubgroup.mem_top x
+    rw [(CFT.TateNakayama.isFundamentalClass_iff C _).mp hγ]; exact AddSubgroup.mem_top x
   obtain ⟨m, hm⟩ := AddSubgroup.mem_zmultiples_iff.mp hx
   rw [← hm]
   -- LHS: `inf(transport(m•γ_C)) = m • inf(transport γ_C) = m • (#ker • γ_D)`
@@ -419,20 +419,10 @@ theorem nakayamaTatePontryaginEquiv_deflationGenuine_naturality (π : Γ' →* �
   set g : ↥(tateCohomology A (2 - i)) →+
       ↥(tateCohomology (Rep.res π A) (2 - i)) :=
     (finiteHeartAInflation π A i hi).hom.toAddMonoidHom with hg
-  rw [show nakayamaTatePontryaginEquiv C c hC hγ A i
-        (finiteHeartHomDeflationGenuineMul π hπ A D C φ i hi x)
-      = characterModulePontryaginDualEquiv _
-          (Multiplicative.ofAdd
-            ((nakayamaTateDualIso C c hC hγ A i).toLinearEquiv.toAddEquiv
-              (Multiplicative.toAdd
-                (finiteHeartHomDeflationGenuineMul π hπ A D C φ i hi x)))) from rfl,
-    show nakayamaTatePontryaginEquiv D cD hD hδ (Rep.res π A) i x
-      = characterModulePontryaginDualEquiv _
-          (Multiplicative.ofAdd
-            ((nakayamaTateDualIso D cD hD hδ (Rep.res π A) i).toLinearEquiv.toAddEquiv
-              (Multiplicative.toAdd x))) from rfl]
+  rw [nakayamaTatePontryaginEquiv_apply_eq_characterModule,
+    nakayamaTatePontryaginEquiv_apply_eq_characterModule]
   rw [show finiteHeartAInflationCMH π A i hi = multiplicativeCtsHom g by
-    apply ContinuousMonoidHom.ext; intro _; rfl]
+    apply ContinuousMonoidHom.ext; intro _; rw [finiteHeartAInflationCMH]; rfl]
   rw [← characterModulePontryaginDualEquiv_naturality g
     ((nakayamaTateDualIso D cD hD hδ (Rep.res π A) i).toLinearEquiv.toAddEquiv
       (Multiplicative.toAdd x))]

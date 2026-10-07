@@ -531,6 +531,10 @@ theorem cofinalNonposHomSideLayerResidualPrimalMatchPOSTGenuine (i : ℤ) (hi : 
       rw [QuotientGroup.congr_mk]
       have he : cofinalResidualQuotientEquiv W
           (QuotientGroup.mk (QuotientGroup.mk g)) = QuotientGroup.mk g := by
+        -- `rw` was tried and fails: the double coset lives in the quotient by
+        -- `Subgroup.map (mk' W) W` (the type of `cofinalResidualQuotientEquiv`), while
+        -- `reciprocityQuotientEquiv_mk` is stated at the quotient by `reciprocityDelta W W`
+        -- (a plain `def`); only default-transparency `kabstract` identifies the two.
         erw [cofinalResidualQuotientEquiv, reciprocityQuotientEquiv_mk]
         rfl
       rw [he]

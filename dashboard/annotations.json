@@ -12304,14 +12304,6 @@
   ],
   "note": "The final step (the coefficient composite `(resFunctor ēU.symm).map φ.inv ≫ infTransCoeffIso.hom` is `𝟙` on underlying vectors) is closed by `rfl` through `layerQuotientInvariantsIso`; both definitions already carry `api-lemma` verdicts (dashboard/definitions/CFT.ClassFormations.layerQuotientInvariantsIso.json, ...LinearEquiv.json) — cited, budget not re-spent (task port-classformations-l60-1)."
  },
- "CFT.ClassFormations.DeflationCupProjectionGenuineDecoupledBase::backward.isDefEq.respectTransparency=false::deflCupGenuine'_base_cochain_eq": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Cup.pull",
-   "CFT.ClassFormations.resFixedTrivIso"
-  ],
-  "note": "Extracted (long-proof rule) from port-source's `deflCupGenuine'_base`. The pointwise reconciliation closes `hres`/`hqf`/the final step by `rfl` through the vector action of `resFixedTrivIso` and `pull`; both definitions already carry `api-lemma` verdicts (dashboard/definitions/CFT.ClassFormations.resFixedTrivIso.json, CFT.Cup.pull.json) — cited, budget not re-spent; the repoint onto their apply lemmas (`resFixedTrivIso_hom_hom_apply`, `pull_apply`) is the open follow-up those verdicts name (task port-classformations-l60-1)."
- },
  "CFT.ProfiniteCup.LayerEvalPairingBridgeTorsion::upstream::profiniteLayerCup_evalPairing_bridge_torsion": {
   "cause": "upstream",
   "needs": [
@@ -12750,5 +12742,54 @@
   "evidence": "seamcheck .lake/seams.json (task port-debt-profinitecohomology-tatenegonenaturality-1): FAIL hidden, needs [LinearMap.ofClass, Rep.homEquiv, Representation.IntertwiningMap.comp, ConnectData.map, ConnectData.cochainComplex, ConnectData.X, LinearMap.intertwiningMap_of_isIntertwiningMap], needs_ours [].",
   "task": "port-debt-profinitecohomology-tatenegonenaturality-1",
   "date": "2026-10-08"
+ },
+ "CFT.ClassFormations.DeflationCupProjectionGenuineDecoupledBase::erw=::deflCupGenuine'_base": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.eqToHom",
+   "Int.toNat"
+  ],
+  "reason": "`erw [tateCohomologyIsoOfCompatiblePair_hom_tateCocycleClass (kerQuotEquiv π hπ) chiD …]` (degree-2 lemma): in the goal the compatible-pair iso sits at degree `↑((0 : ℤ) + 2).toNat` (from `DeflCupGenuineAt'`) and its argument is `(eqToHom _).hom ((eqToHom _).hom (tateCocycleClass Dbar (0 + 2) … ))` (the `DeflCupGenuineAt'` degree cast over the `(0, 2)`-cup's own cast); the match succeeds only by K-reducing both `eqToHom`s between definitionally equal Tate groups and normalising `(0 + 2 : ℕ)` / `((0 : ℤ) + 2).toNat` to `2`, at default transparency. Plain `rw` reports `Did not find an occurrence of the pattern (ConcreteCategory.hom (tateCohomologyIsoOfCompatiblePair … 2).hom) (tateCocycleClass Dbar 2 … ?hy)`; `sweep_erw.py run` (2026-10-07): not demotable. The other three degree-cast `erw`s of this proof were demoted to plain `rw` via the call-site restatements `tateSurjInflation_two_tateCocycleClass` / `tateCup_explicit_p0_two` (this task). The same `eqToHom` absorption also closes the final `exact tateCocycleClass_congr …` (the theorem's pre-existing upstream hidden row, needs `CategoryTheory.eqToHom`).",
+  "fix": "Restate the step with the two casts explicit: an `eqToHom`-fusion lemma, a degree-naturality lemma `(isoOCP e φ b).hom ((eqToHom _).hom z) = (eqToHom _).hom ((isoOCP e φ a).hom z)` (by `subst`), and the general-degree `tateCohomologyIsoOfCompatiblePair_hom_tateCocycleClass_gen` — which lives downstream in `DeflationCupProjectionGenuineDecoupledRange` and would have to move up; the output-inflation step would then need an `eqToHom`-carrying variant of `deflGenuine_output_inflation_tateCocycleClass` as well.",
+  "task": "port-debt-classformations-deflationcupprojectiongenuinedecoupledbase-1",
+  "date": "2026-10-07"
+ },
+ "CFT.ClassFormations.DeflationCupProjectionGenuineDecoupledBase::erw=::deflCupGenuine'_base_cochain_eq": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.tprod",
+   "Rep.quotientToInvariantsFunctor",
+   "MulEquiv.toMonoidHom"
+  ],
+  "reason": "`erw [Rep.comp_apply]` (Mathlib) after `rw [← hres, ← Rep.comp_apply, ← hcompat]`: the goal applies the composite `(χ.hom ⊗ₘ (resFixedTrivIso …).hom) ≫ tensorCoeff … ≫ fixedRepMap …` (domain `Rep.res e Bbar ⊗ Rep.res e A`, from the port-source hypothesis `hcompat`) to the tensor `↑xbar ⊗ₜ yc …` typed over `Rep.res e (Bbar ⊗ A)` (from `hres`), and the `⊗ₜ` carries `AddCommGroup.toIntModule` vs each carrier's `hV2`. Plain `rw [Rep.comp_apply]` reports `Did not find an occurrence of the pattern (ConcreteCategory.hom (?f ≫ ?g)) ?a` (Application type mismatch); `sweep_erw.py run` (2026-10-07): not demotable. The second `Rep.comp_apply` (next line) is plain `rw`.",
+  "fix": "Upstream: a reducible identification of `Rep.res e (X ⊗ Y)` with `Rep.res e X ⊗ Rep.res e Y` (Mathlib's monoidal structure on `Rep.res`), and a `Module ℤ` on `Rep` carriers that agrees reducibly with `AddCommGroup.toIntModule` (BUMP.md §A.1); then both rewrites and the relocated `::upstream::deflCupGenuine'_base_cochain_eq` seam become plain.",
+  "task": "port-debt-classformations-deflationcupprojectiongenuinedecoupledbase-1",
+  "date": "2026-10-07"
+ },
+ "CFT.ClassFormations.DeflationCupProjectionGenuineDecoupledBase::erw=::deflCupGenuine'_base_cochain_eq::1": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.tprod",
+   "Rep.quotientToInvariantsFunctor",
+   "MulEquiv.toMonoidHom"
+  ],
+  "reason": "`erw [Representation.IntertwiningMap.tensor_apply]` (Mathlib): the same domain/instance mismatch on `(χ.hom ⊗ₘ (resFixedTrivIso …).hom) (↑xbar ⊗ₜ yc …)`. Plain `rw` reports `Did not find an occurrence of the pattern (Representation.IntertwiningMap.tensor ?f ?g) (?v ⊗ₜ ?w)` (Application type mismatch); `simp only [Rep.hom_tensorHom]` first does not help (the element is still typed over `Rep.res e (Bbar ⊗ A)`); `sweep_erw.py run` (2026-10-07): not demotable.",
+  "fix": "Upstream: a reducible identification of `Rep.res e (X ⊗ Y)` with `Rep.res e X ⊗ Rep.res e Y` (Mathlib's monoidal structure on `Rep.res`), and a `Module ℤ` on `Rep` carriers that agrees reducibly with `AddCommGroup.toIntModule` (BUMP.md §A.1); then both rewrites and the relocated `::upstream::deflCupGenuine'_base_cochain_eq` seam become plain.",
+  "task": "port-debt-classformations-deflationcupprojectiongenuinedecoupledbase-1",
+  "date": "2026-10-07"
+ },
+ "CFT.ClassFormations.DeflationCupProjectionGenuineDecoupledBase::upstream::deflCupGenuine'_base_cochain_eq": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor",
+   "Representation.tprod",
+   "MulEquiv.toMonoidHom",
+   "Submodule.subtype",
+   "LinearMap.codRestrict",
+   "LinearMap.ofClass"
+  ],
+  "note": "RELOCATED from the declaration-level `backward.isDefEq.respectTransparency false` flag (task port-debt-classformations-deflationcupprojectiongenuinedecoupledbase-1). The `ours` part of the old seam is gone: `pull` is now consumed by `rw [pull_apply]` (the `simp only [..., pull_apply]` step had used the rfl-lemma as a definitional dsimp step, re-checked at default) and `resFixedTrivIso` by `resFixedTrivIso_hom_hom_apply` (both existing api-lemma verdicts, cited). The residual hidden row (seamcheck needs_ours = []) is the `rw [← hcompat]` motive: the port-source hypothesis `hcompat` equates a morphism out of `Rep.res e Bbar ⊗ Rep.res e A` (the `tensorHom` side) with `(Rep.resFunctor e).map phibar ≫ chiD.hom` out of `Rep.res e (Bbar ⊗ A)`; the two domains agree only by unfolding Mathlib's monoidal structure on `Rep` / `Rep.res` (`Representation.tprod`, `Rep.quotientToInvariantsFunctor`, `MulEquiv.toMonoidHom`, ...). The seam is in the statement's typing (rule 5 forbids restating it); Mathlib roadmap: a reducible `Rep.res_tensorObj` identification.",
+  "task": "port-debt-classformations-deflationcupprojectiongenuinedecoupledbase-1",
+  "date": "2026-10-07"
  }
 }

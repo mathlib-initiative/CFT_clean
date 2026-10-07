@@ -94,6 +94,8 @@ noncomputable def cofinalNonposReductionFactor (i : ℤ) (hi : i ≤ 0)
               (Rep.quotientToInvariants C (U : Subgroup G)))
               ((U : Subgroup G).map
                 (QuotientGroup.mk' (U : Subgroup G))))) :=
+  -- `hi` is kept for `port-source`'s signature (rule 5); the reduction iso holds in every degree.
+  have _ := hi
   AddEquiv.toMultiplicative
     (homLayerCoeffReductionCohomologyIso A C U U hAU (le_refl _) i).toLinearEquiv.toAddEquiv
 
@@ -119,6 +121,10 @@ noncomputable def cofinalNonposRelativeNTFactor (i : ℤ) (hi : i ≤ 0)
             (Rep.quotientToInvariants (Rep.quotientToInvariants A (U : Subgroup G))
               ((U : Subgroup G).map
                 (QuotientGroup.mk' (U : Subgroup G)))))) := by
+  -- `hi`, `hAU` are kept for `port-source`'s signature (rule 5); the construction does not use
+  -- them.
+  have _ := hi
+  have _ := hAU
   classical
   haveI := neZero_twoSubToNat hi
   letI : (U : Subgroup G).Normal := (U).isNormal'
@@ -128,33 +134,9 @@ noncomputable def cofinalNonposRelativeNTFactor (i : ℤ) (hi : i ≤ 0)
   haveI : DiscreteTopology (G ⧸ (U : Subgroup G)) :=
     QuotientGroup.discreteTopology (U).toOpenSubgroup.isOpen
   letI : DecidableEq (G ⧸ (U : Subgroup G)) := Classical.decEq _
-  haveI hAnoeth : @IsNoetherian ℤ ↑A _ _ A.hV2 := by
-    convert isNoetherian_of_isNoetherianRing_of_finite ℤ ↑A using 2 <;>
-      try (first | rfl | exact Subsingleton.elim _ _)
-  have hFG := hAnoeth.noetherian
-    (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2
-      (A.ρ.comp (U : Subgroup G).subtype))
-  haveI hfinA : Module.Finite ℤ (Rep.quotientToInvariants A (U : Subgroup G)) := by
-    convert (@Module.Finite.iff_fg ℤ ↑A _ _ A.hV2
-      (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2
-        (A.ρ.comp (U : Subgroup G).subtype))).mpr hFG using 2 <;>
-      try (first | rfl | exact Subsingleton.elim _ _)
-  -- `isTorsionFree_int_iff_isAddTorsionFree` and Mathlib's `IsAddTorsionFree → IsTorsionFree ℤ` instance are
-  -- over `AddCommGroup.toIntModule`; the hypotheses are over `A.hV2` (the default since Mathlib #44219).
-  haveI hATF : IsAddTorsionFree ↑A :=
-    Module.isTorsionFree_int_iff_isAddTorsionFree.mp
-      (by convert (inferInstance : Module.IsTorsionFree ℤ A) using 2 <;> exact Subsingleton.elim _ _)
-  haveI hTFA : Module.IsTorsionFree ℤ ↑A :=
-    ⟨fun r hr x y h => zsmul_right_injective (by simpa [isRegular_iff_ne_zero] using hr)
-      (by simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h)⟩
-  -- the invariants submodule inherits torsion-freeness (scalar action computed in `A`)
-  haveI hTF : Module.IsTorsionFree ℤ (Rep.quotientToInvariants A (U : Subgroup G)) :=
-    ⟨fun r hr x y h => Subtype.ext (hTFA.isSMulRegular hr (by
-      have h' := congrArg Subtype.val h
-      simp at h'
-      simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h'))⟩
-  -- f.g. + torsion-free over the PID `ℤ` ⇒ free
-  haveI hfreeA : Module.Free ℤ (Rep.quotientToInvariants A (U : Subgroup G)) := Module.free_of_finite_type_torsion_free'
+  -- Finiteness/freeness of `A^{U}` as a `ℤ`-module (the shared lemmas of `FiniteLayerHomTN`).
+  haveI := finite_quotientToInvariants A (U : Subgroup G)
+  haveI := free_quotientToInvariants A (U : Subgroup G)
   haveI hN : ((U : Subgroup G).map
       (QuotientGroup.mk' (U : Subgroup G))).Normal :=
     Subgroup.Normal.map (U).isNormal' _ (QuotientGroup.mk'_surjective _)
@@ -180,6 +162,7 @@ noncomputable def cofinalNonposRelativeNTFactor (i : ℤ) (hi : i ≤ 0)
     ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G)))
     (Rep.quotientToInvariants A (U : Subgroup G)) hD c hcγ htriv i
 
+omit [TotallyDisconnectedSpace G] in
 open scoped Classical in
 /-- **Factorization accessor** for the nonpos relative NT factor `f2`.
 `cofinalNonposRelativeNTFactor` is *definitionally* the direct instance of the
@@ -217,7 +200,8 @@ theorem cofinalNonposRelativeNTFactor_apply (i : ℤ) (hi : i ≤ 0)
   rfl
 
 /-- **Factor `f3`: A-side dualization.**  Noether-III collapse at `H = F = U`
-(`QuotientGroup.quotientQuotientEquivQuotient`/`infTransCoeffIso`), then the `Ĥ^{2-i} ↔ H^{2-i}` comparison
+(`QuotientGroup.quotientQuotientEquivQuotient`/`infTransCoeffIso`), then the `Ĥ^{2-i} ↔ H^{2-i}`
+comparison
 (`tateCohomologyIsoGroupCohomology`, `2 - i ≥ 2 ≥ 1`), dualized by
 `pontryaginDualLayerCongr`.  On the trivializing subsystem this is an isomorphism
 carrying no change-of-group content.  Same `f3` `let` as
@@ -261,6 +245,7 @@ noncomputable def cofinalNonposASideFactor (i : ℤ) (hi : i ≤ 0)
         (Rep.quotientToInvariants A (U : Subgroup G)) (2 - i).toNat).symm ≪≫ hcast ≪≫ aIso.symm
   exact pontryaginDualLayerCongr e3
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Factorization of the per-`U` cofinal equiv** as `f1.trans (f2.trans f3)`.
 This is the shape the assembly task `-5` uses to reduce the pointwise square to the
 three per-factor naturality lemmas.  Definitional (`rfl`): the three factors above
@@ -324,12 +309,14 @@ noncomputable def cofinalNonposReducedHomTransition (i : ℤ) (hi : i ≤ 0)
     letI : ((W.obj : Subgroup G).map (QuotientGroup.mk' (W.obj : Subgroup G))).Normal :=
       Subgroup.Normal.map (W.obj).isNormal' _ (QuotientGroup.mk'_surjective _)
     Multiplicative ↥((_root_.tateCohomologyFunctor i).obj
-          (Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants A (V.obj : Subgroup G))).obj
+          (Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants A
+              (V.obj : Subgroup G))).obj
               (Rep.quotientToInvariants C (V.obj : Subgroup G)))
               ((V.obj : Subgroup G).map
                 (QuotientGroup.mk' (V.obj : Subgroup G))))) →*
       Multiplicative ↥((_root_.tateCohomologyFunctor i).obj
-          (Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants A (W.obj : Subgroup G))).obj
+          (Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants A
+              (W.obj : Subgroup G))).obj
               (Rep.quotientToInvariants C (W.obj : Subgroup G)))
               ((W.obj : Subgroup G).map
                 (QuotientGroup.mk' (W.obj : Subgroup G))))) :=
@@ -370,6 +357,7 @@ noncomputable def cofinalNonposReducedATransition (i : ℤ) (hi : i ≤ 0)
 
 /-! ### The three per-factor naturality lemmas (statements; proofs deferred) -/
 
+omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] [Module.Free ℤ A] in
 /-- **`f1`-factor naturality** (reduction factor).  For a morphism `f : V ⟶ W` of
 the trivializing subsystem, the reduction factor `f1` intertwines the Hom-side
 deflation transition `Fmap f` (`cofinalNonposHomTransition`) with the first
@@ -399,6 +387,7 @@ stated and proved in the downstream module
 `class-formations-8-1-1-1-2-1-3-1-2-2-1-1-3-3`), which must live *below* the genuine
 clause modules it consumes, so it cannot be stated here without an import cycle. -/
 
+omit [TotallyDisconnectedSpace G] in
 /-- **`f3`-factor naturality** (A-side dualization factor).  For a morphism
 `f : V ⟶ W` of the trivializing subsystem, the A-side dualization factor `f3`
 intertwines the second intermediate transition `tau2 f`
@@ -477,33 +466,9 @@ noncomputable def cofinalNonposEL (i : ℤ)
   letI : DecidableEq ((G ⧸ (U.obj : Subgroup G)) ⧸
       ((U.obj : Subgroup G).map (QuotientGroup.mk' (U.obj : Subgroup G)))) :=
     Classical.decEq _
-  haveI hAnoeth : @IsNoetherian ℤ ↑A _ _ A.hV2 := by
-    convert isNoetherian_of_isNoetherianRing_of_finite ℤ ↑A using 2 <;>
-      try (first | rfl | exact Subsingleton.elim _ _)
-  have hFG := hAnoeth.noetherian
-    (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2
-      (A.ρ.comp (U.obj : Subgroup G).subtype))
-  haveI hfinA : Module.Finite ℤ (Rep.quotientToInvariants A (U.obj : Subgroup G)) := by
-    convert (@Module.Finite.iff_fg ℤ ↑A _ _ A.hV2
-      (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2
-        (A.ρ.comp (U.obj : Subgroup G).subtype))).mpr hFG using 2 <;>
-      try (first | rfl | exact Subsingleton.elim _ _)
-  -- `isTorsionFree_int_iff_isAddTorsionFree` and Mathlib's `IsAddTorsionFree → IsTorsionFree ℤ` instance are
-  -- over `AddCommGroup.toIntModule`; the hypotheses are over `A.hV2` (the default since Mathlib #44219).
-  haveI hATF : IsAddTorsionFree ↑A :=
-    Module.isTorsionFree_int_iff_isAddTorsionFree.mp
-      (by convert (inferInstance : Module.IsTorsionFree ℤ A) using 2 <;> exact Subsingleton.elim _ _)
-  haveI hTFA : Module.IsTorsionFree ℤ ↑A :=
-    ⟨fun r hr x y h => zsmul_right_injective (by simpa [isRegular_iff_ne_zero] using hr)
-      (by simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h)⟩
-  -- the invariants submodule inherits torsion-freeness (scalar action computed in `A`)
-  haveI hTF : Module.IsTorsionFree ℤ (Rep.quotientToInvariants A (U.obj : Subgroup G)) :=
-    ⟨fun r hr x y h => Subtype.ext (hTFA.isSMulRegular hr (by
-      have h' := congrArg Subtype.val h
-      simp at h'
-      simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h'))⟩
-  -- f.g. + torsion-free over the PID `ℤ` ⇒ free
-  haveI hfreeA : Module.Free ℤ (Rep.quotientToInvariants A (U.obj : Subgroup G)) := Module.free_of_finite_type_torsion_free'
+  -- Finiteness/freeness of `A^{U}` as a `ℤ`-module (the shared lemmas of `FiniteLayerHomTN`).
+  haveI := finite_quotientToInvariants A (U.obj : Subgroup G)
+  haveI := free_quotientToInvariants A (U.obj : Subgroup G)
   have htriv : ∀ (u : ↥((U.obj : Subgroup G).map (QuotientGroup.mk' (U.obj : Subgroup G))))
       (a : Rep.quotientToInvariants A (U.obj : Subgroup G)),
       (Rep.quotientToInvariants A (U.obj : Subgroup G)).ρ (u : G ⧸ (U.obj : Subgroup G)) a = a := by
@@ -515,8 +480,10 @@ noncomputable def cofinalNonposEL (i : ℤ)
     rw [hu1]; simp
   exact cofinalLayerCoeffEquiv
     ((U.obj : Subgroup G).map (QuotientGroup.mk' (U.obj : Subgroup G)))
-    (Rep.quotientToInvariants A (U.obj : Subgroup G)) (Rep.quotientToInvariants C (U.obj : Subgroup G)) htriv i
+    (Rep.quotientToInvariants A (U.obj : Subgroup G)) (Rep.quotientToInvariants C
+        (U.obj : Subgroup G)) htriv i
 
+omit [TotallyDisconnectedSpace G] [Module.Free ℤ A] [Module.Finite ℤ A] in
 /-- **Deliverable 3: the underlying-morphism reconciliation lemma**
 (`class-formations-8-1-1-1-2-1-3-1-2-2-1-1-3-1-1`).
 
@@ -535,7 +502,8 @@ coefficient transport iso `T_V` (`cofinalNonposCoeffTransportTate`):
 
 Both sides are the honest Tate deflation over the quotient-of-quotient `Q_V ↠ Q_W`,
 so the two `deflation ≫ tateCohomologyIsoOfCompatiblePair` presentations coincide
-(`tateProfiniteDiagram`'s `(QuotientGroup.quotientQuotientEquivQuotient).symm`/`infTransCoeffIso` presentation vs
+(`tateProfiniteDiagram`'s `(QuotientGroup.quotientQuotientEquivQuotient).symm`/`infTransCoeffIso`
+presentation vs
 `finiteHeartHomDeflation`'s `kerQuotEquiv q̄ hq̄`/`resFixedTrivIso` presentation).
 The coefficient clause `-3-1` consumes this directly. -/
 -- blueprint.tex cf:nakayama-tate-profinite (i ≤ 0) ; tn:nakayama-tate (dual form)
@@ -599,14 +567,11 @@ theorem cofinalNonposReducedHomTransition_eq_finiteHeartHomDeflationMul (i : ℤ
     finiteHeartHomDeflationMul, residualNonposHomCoeffRecon] at happ ⊢
   simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
     AddEquiv.toMultiplicative_apply_apply, AddEquiv.toMultiplicative_apply_symm_apply,
-    AddEquiv.toAddMonoidHom_eq_coe, AddMonoidHom.toMultiplicative_apply_apply,
-    AddMonoidHom.coe_coe, AddEquiv.coe_mk, AddHom.toFun_eq_coe, LinearMap.coe_toAddHom,
-    LinearEquiv.invFun_eq_symm, Equiv.coe_fn_mk, toAdd_ofAdd, LinearEquiv.coe_toAddEquiv,
+    AddMonoidHom.toMultiplicative_apply_apply, toAdd_ofAdd, LinearEquiv.coe_toAddEquiv,
     LinearEquiv.coe_addEquiv_apply, LinearMap.toAddMonoidHom_coe,
-    CategoryTheory.Iso.toLinearMap_toLinearEquiv, CategoryTheory.Iso.toLinearEquiv_apply,
-    CategoryTheory.Iso.toLinearEquiv_symm, Functor.mapIso_hom, Iso.trans_hom,
-    Iso.symm_hom, Functor.map_comp, ModuleCat.hom_comp, LinearMap.comp_apply,
-    ModuleCat.inv_hom_apply, ModuleCat.hom_inv_apply] at happ ⊢
-  convert happ using 2 <;> rfl
+    CategoryTheory.Iso.toLinearEquiv_apply, Functor.mapIso_hom, Iso.trans_hom, Iso.symm_hom,
+    Functor.map_comp, ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.inv_hom_apply] at happ ⊢
+  convert happ using 2
+  rfl
 
 end CFT.ClassFormations

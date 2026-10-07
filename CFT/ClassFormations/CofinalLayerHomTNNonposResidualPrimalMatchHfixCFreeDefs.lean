@@ -96,19 +96,21 @@ noncomputable def layerCompatMorOfTrivial {k : Type} [CommRing k]
     (S₂ : Subgroup H₂) [S₂.Normal] (S₁ : Subgroup H₁) [S₁.Normal]
     (eQ : (H₁ ⧸ S₁) ≃* (H₂ ⧸ S₂))
     (hcompat : ∀ z : H₁, eQ (QuotientGroup.mk z) = QuotientGroup.mk (e z))
-    (hfix : ∀ (x : (Rep.quotientToInvariants D S₁).V) (s : H₂), s ∈ S₂ → B.ρ s (φ.hom x.1) = φ.hom x.1) :
+    (hfix : ∀ (x : (Rep.quotientToInvariants D S₁).V) (s : H₂), s ∈ S₂ →
+      B.ρ s (φ.hom x.1) = φ.hom x.1) :
     Rep.quotientToInvariants D S₁ ⟶ Rep.res eQ.toMonoidHom (Rep.quotientToInvariants B S₂) :=
   Rep.ofHom <| LinearMap.intertwiningMap_of_isIntertwiningMap _ _
     ({ toFun := fun x => ⟨φ.hom x.1, fun s => hfix x (s : H₂) s.2⟩
        map_add' := fun x y => Subtype.ext (map_add φ.hom x.1 y.1)
        map_smul' := fun c x => Subtype.ext (map_smul φ.hom c x.1) } :
-      (Rep.quotientToInvariants D S₁).V →ₗ[k] (Rep.res eQ.toMonoidHom (Rep.quotientToInvariants B S₂)).V) <| by
+      (Rep.quotientToInvariants D S₁).V →ₗ[k] (Rep.res eQ.toMonoidHom
+          (Rep.quotientToInvariants B S₂)).V) <| by
     intro g x
     refine QuotientGroup.induction_on g fun z => ?_
     apply Subtype.ext
     have hc := Rep.hom_comm_apply φ z x.1
     -- `hc : φ.hom (D.ρ z x.1) = (res e B).ρ z (φ.hom x.1) = B.ρ (e z) (φ.hom x.1)`
-    show φ.hom ((Rep.quotientToInvariants D S₁).ρ (QuotientGroup.mk z) x).1
+    change φ.hom ((Rep.quotientToInvariants D S₁).ρ (QuotientGroup.mk z) x).1
         = ((Rep.quotientToInvariants B S₂).ρ (eQ.toMonoidHom (QuotientGroup.mk z))
             ⟨φ.hom x.1, fun s => hfix x (s : H₂) s.2⟩ : (Rep.quotientToInvariants B S₂).V).1
     rw [show eQ.toMonoidHom (QuotientGroup.mk z) = QuotientGroup.mk (e z) from hcompat z]
@@ -122,9 +124,11 @@ lemma layerCompatMorOfTrivial_hom_apply_coe {k : Type} [CommRing k]
     (S₂ : Subgroup H₂) [S₂.Normal] (S₁ : Subgroup H₁) [S₁.Normal]
     (eQ : (H₁ ⧸ S₁) ≃* (H₂ ⧸ S₂))
     (hcompat : ∀ z : H₁, eQ (QuotientGroup.mk z) = QuotientGroup.mk (e z))
-    (hfix : ∀ (x : (Rep.quotientToInvariants D S₁).V) (s : H₂), s ∈ S₂ → B.ρ s (φ.hom x.1) = φ.hom x.1)
+    (hfix : ∀ (x : (Rep.quotientToInvariants D S₁).V) (s : H₂), s ∈ S₂ →
+      B.ρ s (φ.hom x.1) = φ.hom x.1)
     (x : (Rep.quotientToInvariants D S₁).V) :
-    (((layerCompatMorOfTrivial e φ S₂ S₁ eQ hcompat hfix).hom x : (Rep.quotientToInvariants B S₂).V) : B.V)
+    (((layerCompatMorOfTrivial e φ S₂ S₁ eQ hcompat hfix).hom x :
+      (Rep.quotientToInvariants B S₂).V) : B.V)
       = φ.hom x.1 := rfl
 
 -- Pin the coefficient reps to universe `0` (`G : Type`) to avoid the ihom-carrier
@@ -171,7 +175,8 @@ noncomputable def residualNonposHomCollapseCoeffMor (V W : OpenNormalSubgroup G)
           (Rep.quotientToInvariants (Rep.quotientToInvariants C (V : Subgroup G))
             ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))))) ⟶
       Rep.res (cofinalResidualQuotientEquiv W).toMonoidHom
-        ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj (Rep.quotientToInvariants C (W : Subgroup G))) :=
+        ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj (Rep.quotientToInvariants C
+            (W : Subgroup G))) :=
   letI : (V : Subgroup G).Normal := V.isNormal'
   letI : (W : Subgroup G).Normal := W.isNormal'
   letI : ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))).Normal :=
@@ -196,7 +201,8 @@ noncomputable def residualNonposHomCollapseCoeffMor (V W : OpenNormalSubgroup G)
           (Rep.quotientToInvariants C (W : Subgroup G)))).inv ≫
     -- re-assemble the internal hom under `res e`
     (resIhomIso (cofinalResidualQuotientEquiv W).toMonoidHom
-        (Rep.quotientToInvariants A (W : Subgroup G)) (Rep.quotientToInvariants C (W : Subgroup G))).inv
+        (Rep.quotientToInvariants A (W : Subgroup G)) (Rep.quotientToInvariants C
+            (W : Subgroup G))).inv
 
 set_option backward.isDefEq.respectTransparency false in
 /-- **`W`-fixed → `V`-par reindexing of an `A`-vector.**  For `A` fixed by `V ⊇ W`
@@ -214,6 +220,8 @@ noncomputable def collapseReindexA (V W : OpenNormalSubgroup G)
       Subgroup.Normal.map V.isNormal' _ (QuotientGroup.mk'_surjective _)
     (Rep.quotientToInvariants (Rep.quotientToInvariants A (V : Subgroup G))
       ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))).V :=
+  -- `hVW` is kept for `port-source`'s signature (rule 5); the reindexing only uses `hfixA`.
+  have _ := hVW
   letI : (V : Subgroup G).Normal := V.isNormal'
   letI : ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))).Normal :=
     Subgroup.Normal.map V.isNormal' _ (QuotientGroup.mk'_surjective _)
@@ -229,6 +237,7 @@ noncomputable def collapseReindexA (V W : OpenNormalSubgroup G)
         exact hu'
       simp only [MonoidHom.comp_apply, hval'', map_one, Module.End.one_apply]⟩
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Underlying-vector action of `residualNonposHomCollapseCoeffMor`.**  For an
 internal-hom vector `x1 : Hom(A^V-par, C^V-par)` and a `W`-fixed underlying vector
 `a : (Rep.quotientToInvariants A W).V`, the morphism's `.hom` applied to `x1` and evaluated at `a`
@@ -263,8 +272,10 @@ lemma residualNonposHomCollapseCoeffMor_hom_apply_coe
       Subgroup.Normal.map V.isNormal' _ (QuotientGroup.mk'_surjective _)
     letI : ((W : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G))).Normal :=
       Subgroup.Normal.map W.isNormal' _ (QuotientGroup.mk'_surjective _)
-    letI : Module ℤ (↑(Rep.quotientToInvariants A (W : Subgroup G)) : Type) := (Rep.quotientToInvariants A (W : Subgroup G)).hV2
-    letI : Module ℤ (↑(Rep.quotientToInvariants C (W : Subgroup G)) : Type) := (Rep.quotientToInvariants C (W : Subgroup G)).hV2
+    letI : Module ℤ (↑(Rep.quotientToInvariants A (W : Subgroup G)) : Type) :=
+      (Rep.quotientToInvariants A (W : Subgroup G)).hV2
+    letI : Module ℤ (↑(Rep.quotientToInvariants C (W : Subgroup G)) : Type) :=
+      (Rep.quotientToInvariants C (W : Subgroup G)).hV2
     letI : Module ℤ (↑(Rep.quotientToInvariants (Rep.quotientToInvariants A (V : Subgroup G))
         ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))) : Type) :=
       (Rep.quotientToInvariants (Rep.quotientToInvariants A (V : Subgroup G))
@@ -273,7 +284,8 @@ lemma residualNonposHomCollapseCoeffMor_hom_apply_coe
         ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))) : Type) :=
       (Rep.quotientToInvariants (Rep.quotientToInvariants C (V : Subgroup G))
         ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))).hV2
-    (((show (Rep.quotientToInvariants A (W : Subgroup G)).V →ₗ[ℤ] (Rep.quotientToInvariants C (W : Subgroup G)).V
+    (((show (Rep.quotientToInvariants A (W : Subgroup G)).V →ₗ[ℤ] (Rep.quotientToInvariants C
+        (W : Subgroup G)).V
           from (residualNonposHomCollapseCoeffMor A C V W hVW hfixA).hom x1) a).1)
       = (((show (Rep.quotientToInvariants (Rep.quotientToInvariants A (V : Subgroup G))
                 ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))).V →ₗ[ℤ]
@@ -282,24 +294,25 @@ lemma residualNonposHomCollapseCoeffMor_hom_apply_coe
             from x1)
           (collapseReindexA A V W hVW hfixA a)).1).1 := by
   simp only [residualNonposHomCollapseCoeffMor, nonposCoeffTransportMor_eq_ihomCongrMor,
-    Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom, Rep.hom_comp,
+    Functor.mapIso_hom, Rep.hom_comp,
     Representation.IntertwiningMap.comp_apply]
   rfl
 
 /-- `(Rep.quotientToInvariants M S).ρ (mk' S g)` acts as `M.ρ g` on underlying `M`-vectors (`rfl`;
 local copy of `fixedRep_ρ_mk_coe`, whose module is not imported here). -/
-private lemma Rep.quotientToInvariantsρMk'Coe {H : Type} [Group H] (M : Rep ℤ H)
+private lemma fixedRepρMk'Coe {H : Type} [Group H] (M : Rep ℤ H)
     (S : Subgroup H) [S.Normal] (g : H) (x : (Rep.quotientToInvariants M S).V) :
-    (((Rep.quotientToInvariants M S).ρ (QuotientGroup.mk' S g) x : (Rep.quotientToInvariants M S).V) : M) = M.ρ g (x : M) :=
+    (((Rep.quotientToInvariants M S).ρ
+        (QuotientGroup.mk' S g) x : (Rep.quotientToInvariants M S).V) : M) = M.ρ g (x : M) :=
   rfl
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **`W`-layer fixedness of the honest collapse morphism's image.**  For `u ∈ V`,
 the class `mk' W u ∈ quotOfQuot W V` fixes the internal-hom vector
 `(residualNonposHomCollapseCoeffMor …).hom x1` applied at `a`, because that image's
 underlying `C`-vector is `V`-fixed (it factors through `C^V ↪ C^W`), so `C.ρ u`
 fixes it.  Phrased with statement-position `→ₗ` casts so the ihom carrier is
 applicable; feeds the `hfix` hypothesis of `layerCompatMorOfTrivial`. -/
-
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — W-layer fixedness of the collapse image
 lemma residualNonposHomCollapseCoeffMor_image_Wfixed
     (V W : OpenNormalSubgroup G)
@@ -314,27 +327,31 @@ lemma residualNonposHomCollapseCoeffMor_image_Wfixed
                ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))))).V))
     (a : (Rep.quotientToInvariants A (W : Subgroup G)).V) (u : G) (hu : u ∈ (V : Subgroup G)) :
     letI : (W : Subgroup G).Normal := W.isNormal'
-    letI : Module ℤ (↑(Rep.quotientToInvariants A (W : Subgroup G)) : Type) := (Rep.quotientToInvariants A (W : Subgroup G)).hV2
-    letI : Module ℤ (↑(Rep.quotientToInvariants C (W : Subgroup G)) : Type) := (Rep.quotientToInvariants C (W : Subgroup G)).hV2
+    letI : Module ℤ (↑(Rep.quotientToInvariants A (W : Subgroup G)) : Type) :=
+      (Rep.quotientToInvariants A (W : Subgroup G)).hV2
+    letI : Module ℤ (↑(Rep.quotientToInvariants C (W : Subgroup G)) : Type) :=
+      (Rep.quotientToInvariants C (W : Subgroup G)).hV2
     (Rep.quotientToInvariants C (W : Subgroup G)).ρ (QuotientGroup.mk' (W : Subgroup G) u)
-        ((show (Rep.quotientToInvariants A (W : Subgroup G)).V →ₗ[ℤ] (Rep.quotientToInvariants C (W : Subgroup G)).V
+        ((show (Rep.quotientToInvariants A (W : Subgroup G)).V →ₗ[ℤ] (Rep.quotientToInvariants C
+            (W : Subgroup G)).V
           from (residualNonposHomCollapseCoeffMor A C V W hVW hfixA).hom x1) a)
-      = ((show (Rep.quotientToInvariants A (W : Subgroup G)).V →ₗ[ℤ] (Rep.quotientToInvariants C (W : Subgroup G)).V
+      = ((show (Rep.quotientToInvariants A (W : Subgroup G)).V →ₗ[ℤ] (Rep.quotientToInvariants C
+          (W : Subgroup G)).V
           from (residualNonposHomCollapseCoeffMor A C V W hVW hfixA).hom x1) a) := by
-  letI : (V : Subgroup G).Normal := V.isNormal'
-  letI : (W : Subgroup G).Normal := W.isNormal'
-  letI : ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))).Normal :=
+  let : (V : Subgroup G).Normal := V.isNormal'
+  let : (W : Subgroup G).Normal := W.isNormal'
+  let : ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))).Normal :=
     Subgroup.Normal.map V.isNormal' _ (QuotientGroup.mk'_surjective _)
-  letI : Module ℤ (↑(Rep.quotientToInvariants (Rep.quotientToInvariants C (V : Subgroup G))
+  let : Module ℤ (↑(Rep.quotientToInvariants (Rep.quotientToInvariants C (V : Subgroup G))
       ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))) : Type) :=
     (Rep.quotientToInvariants (Rep.quotientToInvariants C (V : Subgroup G))
       ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))).hV2
-  letI : Module ℤ (↑(Rep.quotientToInvariants (Rep.quotientToInvariants A (V : Subgroup G))
+  let : Module ℤ (↑(Rep.quotientToInvariants (Rep.quotientToInvariants A (V : Subgroup G))
       ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))) : Type) :=
     (Rep.quotientToInvariants (Rep.quotientToInvariants A (V : Subgroup G))
       ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))).hV2
   apply Subtype.ext
-  rw [Rep.quotientToInvariantsρMk'Coe C (W : Subgroup G) u,
+  rw [fixedRepρMk'Coe C (W : Subgroup G) u,
     residualNonposHomCollapseCoeffMor_hom_apply_coe A C V W hVW hfixA x1 a]
   exact ((show (Rep.quotientToInvariants (Rep.quotientToInvariants A (V : Subgroup G))
               ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))).V →ₗ[ℤ]
@@ -370,7 +387,7 @@ private theorem ihomFixedOfImageFixed {k : Type u} {H : Type v} [CommRing k]
     [Group H] {X Y : Rep.{w} k H} (f : X.V →ₗ[k] Y.V) (g : H) (hX : X.ρ g = 1)
     (hcomm : ∀ a, Y.ρ g (f a) = f a) :
     ((Rep.ihom X).obj Y).ρ g f = f := by
-  show (Representation.linHom X.ρ Y.ρ) g f = f
+  change (Representation.linHom X.ρ Y.ρ) g f = f
   refine (Representation.linHom.mem_invariants_iff_comm (X := X) (Y := Y) f g).2 ?_
   rw [hX]
   simp only [Module.End.one_eq_id, LinearMap.comp_id]
@@ -416,7 +433,8 @@ noncomputable def residualNonposHomLayerCompatMor (V W : OpenNormalSubgroup G)
               ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))))))
         (cofinalNonposReducedQuot V W hVW).ker ⟶
       Rep.res (residualNonposHomQuotEquiv V W hVW).toMonoidHom
-        (Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj (Rep.quotientToInvariants C (W : Subgroup G)))
+        (Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj
+            (Rep.quotientToInvariants C (W : Subgroup G)))
           (Foundations.quotOfQuot (W : Subgroup G) (V : Subgroup G))) :=
   letI : (V : Subgroup G).Normal := V.isNormal'
   letI : (W : Subgroup G).Normal := W.isNormal'
@@ -441,7 +459,8 @@ noncomputable def residualNonposHomLayerCompatMor (V W : OpenNormalSubgroup G)
       refine ihomFixedOfImageFixed
         ((residualNonposHomCollapseCoeffMor A C V W hVW hfixA).hom x.1) s
         (fixedRepTrivOfFixedBy A hfixA s ⟨u, hu, hval⟩) (fun a => ?_)
-      -- goal: `(Rep.quotientToInvariants C W).ρ s (φ.hom x.1 a) = φ.hom x.1 a`; `s = mk' W u`, `u ∈ V`
+      -- goal: `(Rep.quotientToInvariants C W).ρ s (φ.hom x.1 a) = φ.hom x.1 a`; `s = mk' W u`, `u
+      -- ∈ V`
       rw [show s = QuotientGroup.mk' (W : Subgroup G) u from hval.symm]
       exact residualNonposHomCollapseCoeffMor_image_Wfixed A C V W hVW hfixA x.1 a u hu)
 

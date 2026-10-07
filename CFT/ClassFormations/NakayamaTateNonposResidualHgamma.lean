@@ -20,7 +20,8 @@ tool `nakayamaTatePontryaginEquiv_deflation_naturality`
 cofinalNonposReducedQuot V W hWV` and the CANONICAL residual layer cocycles used by
 `residualNakayamaTatePontryaginEquiv`.
 
-For the class module `C_V = Rep.quotientToInvariants (Rep.quotientToInvariants C V) N_V` over `Q_V` with the
+For the class module `C_V = Rep.quotientToInvariants (Rep.quotientToInvariants C V) N_V` over `Q_V`
+with the
 canonical residual fundamental cocycle `cofinalResidualCocycleLayer fm V`, and the
 `(C)`-transported W-side canonical residual cocycle
 `c' = classIsoCocycle (cofinalNonposResCCoeffIso C V W hWV hfix).symm
@@ -58,7 +59,9 @@ open CFT.Foundations CFT.TateNakayama CFT.FiniteReciprocity CFT.ProfiniteCohomol
 open CFT.ProfiniteCohomology (IsFixedBy)
 
 namespace CFT.ClassFormations
--- Route P (p15-finite-refactor-8-5): Fintype hypothesis binders generalized to [Finite _]; enumerations needed by definition bodies / Mathlib APIs supplied locally via Fintype.ofFinite (proof-irrelevance defeq).
+-- Route P (p15-finite-refactor-8-5): Fintype hypothesis binders generalized to [Finite _];
+-- enumerations needed by definition bodies / Mathlib APIs supplied locally via Fintype.ofFinite
+-- (proof-irrelevance defeq).
 -- A named private local instance replaces port-source's file-level
 -- `attribute [local instance] Fintype.ofFinite` (PORT_STANDARD rule 1).
 private noncomputable local instance instFintypeOfFiniteNakayamaTateNonposResidualHgamma
@@ -90,10 +93,12 @@ variable {G : Type}
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Ordinary group-cohomology core of the nonpos residual `hgamma`** (child
 `class-formations-8-1-1-1-2-1-3-1-2-2-1-1-3-2-3-1-1`).  The residual
 quotient-of-quotient inflation `map q̄` carries the (`H2π`-representative of the)
-canonical residual fundamental class of `C_V = Rep.quotientToInvariants (Rep.quotientToInvariants C V) N_V` over
+canonical residual fundamental class of
+`C_V = Rep.quotientToInvariants (Rep.quotientToInvariants C V) N_V` over
 `Q_V` to `#ker q̄` times the (`H2π`-representative of the) `(C)`-transported W-side
 canonical residual fundamental class on `Rep.res q̄ C_V`.
 
@@ -118,7 +123,8 @@ theorem cofinalNonposResidualHgammaCore
           (𝟙 (Rep.res (cofinalNonposReducedQuot V W hWV)
             (Rep.quotientToInvariants (Rep.quotientToInvariants C (V : Subgroup G))
               ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))))) 2).hom
-        ((groupCohomology.H2π (Rep.quotientToInvariants (Rep.quotientToInvariants C (V : Subgroup G))
+        ((groupCohomology.H2π (Rep.quotientToInvariants (Rep.quotientToInvariants C
+            (V : Subgroup G))
             ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))))).hom
           (cofinalResidualCocycleLayer fm V))
       = (Nat.card ↥(cofinalNonposReducedQuot V W hWV).ker)
@@ -128,18 +134,18 @@ theorem cofinalNonposResidualHgammaCore
               (classIsoCocycle (cofinalNonposResCCoeffIso C V W hWV hfix).symm
                 (cofinalResidualCocycleLayer fm W)) := by
   classical
-  letI : (V : Subgroup G).Normal := V.isNormal'
-  letI : (W : Subgroup G).Normal := W.isNormal'
-  letI : ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))).Normal :=
+  let : (V : Subgroup G).Normal := V.isNormal'
+  let : (W : Subgroup G).Normal := W.isNormal'
+  let : ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))).Normal :=
     Subgroup.Normal.map (V).isNormal' _ (QuotientGroup.mk'_surjective _)
-  letI : ((W : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G))).Normal :=
+  let : ((W : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G))).Normal :=
     Subgroup.Normal.map (W).isNormal' _ (QuotientGroup.mk'_surjective _)
-  haveI : Finite (G ⧸ (V : Subgroup G)) :=
+  have : Finite (G ⧸ (V : Subgroup G)) :=
     Subgroup.quotient_finite_of_isOpen (V : Subgroup G) V.isOpen
-  letI : Fintype (G ⧸ (V : Subgroup G)) := Fintype.ofFinite _
-  haveI : Finite (G ⧸ (W : Subgroup G)) :=
+  let : Fintype (G ⧸ (V : Subgroup G)) := Fintype.ofFinite _
+  have : Finite (G ⧸ (W : Subgroup G)) :=
     Subgroup.quotient_finite_of_isOpen (W : Subgroup G) W.isOpen
-  letI : Fintype (G ⧸ (W : Subgroup G)) := Fintype.ofFinite _
+  let : Fintype (G ⧸ (W : Subgroup G)) := Fintype.ofFinite _
   set q := cofinalNonposReducedQuot V W hWV with hq
   set CV := Rep.quotientToInvariants (Rep.quotientToInvariants C (V : Subgroup G))
     ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))) with hCV
@@ -204,12 +210,14 @@ theorem cofinalNonposResidualHgammaCore
   -- Assemble via the generic injective cancellation.
   exact stripCancel _ _ _ _ _ hsq hJW hP _ _ _ _ _ _ hJVa hinfl hJWb hPrhs
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Nonpos residual fundamental-class inflation compatibility `hgamma` at `q̄`**
 (deliverable `class-formations-8-1-1-1-2-1-3-1-2-2-1-1-3-2-3-1`).  The exact
 `hgamma` hypothesis of `nakayamaTatePontryaginEquiv_deflation_naturality` at
 `π = q̄ = cofinalNonposReducedQuot V W hWV`, for the CANONICAL residual layer
 cocycles: the Tate inflation of the canonical residual fundamental class of
-`C_V = Rep.quotientToInvariants (Rep.quotientToInvariants C V) N_V` equals `#ker q̄` times the `(C)`-transported
+`C_V = Rep.quotientToInvariants (Rep.quotientToInvariants C V) N_V` equals `#ker q̄` times the
+`(C)`-transported
 W-side canonical residual fundamental class on `Rep.res q̄ C_V`.
 
 Both cocycles are reciprocity-derived (canonical), so the unit is forced to `1`
@@ -241,11 +249,11 @@ theorem cofinalNonposResidualHgamma
               (classIsoCocycle (cofinalNonposResCCoeffIso C V W hWV hfix).symm
                 (cofinalResidualCocycleLayer fm W)) := by
   classical
-  letI : (V : Subgroup G).Normal := V.isNormal'
-  letI : (W : Subgroup G).Normal := W.isNormal'
-  letI : ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))).Normal :=
+  let : (V : Subgroup G).Normal := V.isNormal'
+  let : (W : Subgroup G).Normal := W.isNormal'
+  let : ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))).Normal :=
     Subgroup.Normal.map (V).isNormal' _ (QuotientGroup.mk'_surjective _)
-  letI : ((W : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G))).Normal :=
+  let : ((W : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G))).Normal :=
     Subgroup.Normal.map (W).isNormal' _ (QuotientGroup.mk'_surjective _)
   have hcore := cofinalNonposResidualHgammaCore C fm V W hWV hfix
   set q := cofinalNonposReducedQuot V W hWV with hq
@@ -258,9 +266,7 @@ theorem cofinalNonposResidualHgamma
   have hcancel : (tateCohomologyIsoGroupCohomology CV 2).hom.hom (tateClassOfCocycle CV cV)
       = (groupCohomology.H2π CV).hom cV := by
     rw [tateClassOfCocycle]
-    have h := congrArg (fun m => m.hom ((groupCohomology.H2π CV).hom cV))
-      (tateCohomologyIsoGroupCohomology CV 2).inv_hom_id
-    simpa using h
+    simp
   -- `tateSurjInflation` at degree 2 unfolds (`rfl`) to `map q̄` sandwiched by the
   -- comparison isos.
   have hdef : (tateSurjInflation q CV 2 (le_refl 2))

@@ -24,7 +24,8 @@ compatibility hypothesis
               = (Nat.card ↥π.ker) • tateClassOfCocycle (Rep.res π C) c'`.
 
 For the residual clause `π = q̄ = homReducedQuot U K U K`, the class module on the
-base `Q_U = (G/U)/N_U` is `Cres = Rep.quotientToInvariants (Rep.quotientToInvariants C U) N_U`, and the CANONICAL
+base `Q_U = (G/U)/N_U` is `Cres = Rep.quotientToInvariants (Rep.quotientToInvariants C U) N_U`, and
+the CANONICAL
 invariant-normalized residual fundamental cocycles are
 `cofinalResidualCocycleLayer fm U` (base side) and its `K`-analog transported to
 `Rep.res q̄ Cres` via `classIsoCocycle (residualCoeffReconIsoC …).symm`.
@@ -60,7 +61,9 @@ open CFT.Foundations CFT.TateNakayama CFT.FiniteReciprocity
 open CFT.ProfiniteCohomology (IsFixedBy)
 
 namespace CFT.ClassFormations
--- Route P (p15-finite-refactor-8-5): Fintype hypothesis binders generalized to [Finite _]; enumerations needed by definition bodies / Mathlib APIs supplied locally via Fintype.ofFinite (proof-irrelevance defeq).
+-- Route P (p15-finite-refactor-8-5): Fintype hypothesis binders generalized to [Finite _];
+-- enumerations needed by definition bodies / Mathlib APIs supplied locally via Fintype.ofFinite
+-- (proof-irrelevance defeq).
 -- A named private local instance replaces port-source's file-level
 -- `attribute [local instance] Fintype.ofFinite` (PORT_STANDARD rule 1).
 private noncomputable local instance instFintypeOfFiniteResidualInflationHgamma
@@ -101,6 +104,8 @@ theorem tateCohomologyIsoOfCompatiblePair_hom_tateClassOfCocycle
     ← groupCohomology.H2π_comp_map_apply]
   exact happ
 
+set_option linter.unusedDecidableInType false in
+omit [TotallyDisconnectedSpace G] in
 /-- **STEP 1: the codomain compatible-pair Tate iso carries the canonical residual
 fundamental class back to the layer fundamental class.**  For `C` a formation module
 and `U : OpenNormalSubgroup G`, the *inverse* of the degree-`2` compatible-pair Tate
@@ -114,7 +119,8 @@ inner term `iso_cod.inv.hom (tateClass Cres c_U)` with `tateClass M₂ γ_U`, ob
 applying the reusable helper `tateCohomologyIsoOfCompatiblePair_hom_tateClassOfCocycle`
 (`L1`) and the definitional cocycle transport `cofinalResidualCocycleLayer_eq_transport`,
 then cancelling the iso with `Iso.inv_hom_id_apply`. -/
--- blueprint.tex eq:finrec-infl-gamma / cf:inv-map(ii) — STEP 1: iso_cod.inv on the canonical residual class
+-- blueprint.tex eq:finrec-infl-gamma / cf:inv-map(ii) — STEP 1: iso_cod.inv on the canonical
+-- residual class
 theorem residualInflationHgamma_step1
     (C : Rep ℤ G) (fm : FormationModule C) (U : OpenNormalSubgroup G)
     [Finite (G ⧸ (U : Subgroup G))]
@@ -171,6 +177,7 @@ noncomputable def residualInflationHgammaPsi
     ≪≫ (cofinalResidualLayerCollapseIso C K).symm
     ≪≫ (residualCoeffReconIsoC C U K (reciprocity_le_toSubgroup K U hKU) hfixU).symm
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **`ψ` is the same vector-identity as `φ = (cofinalResidualLayerCollapseIso C U).symm`.**
 Discharges the `hψ` hypothesis of `residualTateSurjInflation_transport`: both
 underlying maps send a `C^U`-vector to the same underlying `C`-vector. -/
@@ -187,6 +194,8 @@ theorem residualInflationHgammaPsi_hom
   apply Subtype.ext
   rfl
 
+set_option linter.unusedDecidableInType false in
+omit [TotallyDisconnectedSpace G] in
 /-- **STEP 3 of the `hgamma`-at-`q̄` assembly (the residual-collapse class transport).**
 After STEP 1 + the compatible-pair transport `residualTateSurjInflation_transport`, the
 remaining obligation is to identify the domain compatible-pair Tate iso `iso_dom`
@@ -221,7 +230,8 @@ theorem residualInflationHgamma_step3
         ((K : Subgroup G).map (QuotientGroup.mk' (K : Subgroup G))))] :
     (Foundations.tateCohomologyIsoOfCompatiblePair (cofinalResidualQuotientEquiv K)
         (residualInflationHgammaPsi C U K hKU hfixU) 2).hom.hom
-        ((tateSurjInflation (reciprocitySurj K U hKU) (Rep.quotientToInvariants C (U : Subgroup G)) 2
+        ((tateSurjInflation (reciprocitySurj K U hKU) (Rep.quotientToInvariants C
+            (U : Subgroup G)) 2
               (by norm_num)).hom
           (tateClassOfCocycle (Rep.quotientToInvariants C (U : Subgroup G))
             (fundamentalCocycleLayer fm U.toOpenSubgroup)))
@@ -309,11 +319,14 @@ theorem residualInflationHgamma_step3
   rw [← hnat, ModuleCat.hom_comp, LinearMap.comp_apply, hgi, hstep2, map_nsmul,
     tateCohomologyIsoOfCompatiblePair_hom_tateClassOfCocycle, hcocy, hkercard]
 
+set_option linter.unusedDecidableInType false in
+omit [TotallyDisconnectedSpace G] in
 /-- **hgamma inflation fundamental-class compatibility at `q̄` for the canonical
 residual fundamental cocycles.**  For `K ≤ U` (both `OpenNormalSubgroup`s), with
 `C` a formation module fixed by `U`, the residual reduced surjection
 `q̄ = homReducedQuot U K U K` inflates the CANONICAL invariant-normalized residual
-fundamental class of `Cres = Rep.quotientToInvariants (Rep.quotientToInvariants C U) N_U` over `Q_U` to
+fundamental class of `Cres = Rep.quotientToInvariants (Rep.quotientToInvariants C U) N_U` over
+`Q_U` to
 `#ker q̄` times the CANONICAL residual fundamental class transported to
 `Rep.res q̄ Cres` from the `K`-side canonical cocycle.
 
@@ -356,8 +369,10 @@ theorem residualInflationHgamma
   -- `φ = (cofinalResidualLayerCollapseIso C U).symm`, `γ_U = fundamentalCocycleLayer fm U`,
   -- `iso_cod = tateCohomologyIsoOfCompatiblePair eCod φ 2`, and
   -- `ψ = residualInflationHgammaPsi` (with `hψ = residualInflationHgammaPsi_hom`):
-  --  * STEP 1 (`residualInflationHgamma_step1`): `iso_cod.inv (tateClass Cres c_U) = tateClass M₂ γ_U`;
-  --  * transport (`residualTateSurjInflation_transport`): `iso_cod.hom ≫ ts q̄ = ts π₂ ≫ iso_dom.hom`.
+  --  * STEP 1 (`residualInflationHgamma_step1`): `iso_cod.inv (tateClass Cres c_U) = tateClass M₂
+  -- γ_U`;
+  --  * transport (`residualTateSurjInflation_transport`): `iso_cod.hom ≫ ts q̄ = ts π₂ ≫
+  -- iso_dom.hom`.
   -- Chaining these rewrites `LHS = iso_dom.hom (ts π₂ (tateClass M₂ γ_U))`, which is the
   -- STEP-3 goal `residualInflationHgamma_step3`.
   have hstep1 := residualInflationHgamma_step1 C fm U
@@ -384,6 +399,7 @@ theorem residualInflationHgamma
   rw [hclass]
   exact happ.trans (residualInflationHgamma_step3 C fm U K hKU hfixU)
 
+set_option linter.unusedDecidableInType false in
 /-- **STEP A — functoriality of `tateSurjInflation` in degree `2` on Tate classes.**
 For a group hom `π : Γ' →* Γ` and a `2`-cocycle `c` on `M : Rep ℤ Γ`, the honest
 surjection inflation sends the Tate class of `c` to the Tate class of the
@@ -411,6 +427,7 @@ theorem tateSurjInflation_tateClassOfCocycle
   simp only [tateClassOfCocycle]
   rw [Iso.inv_hom_id_apply, groupCohomology.H2π_comp_map_apply]
 
+set_option linter.unusedDecidableInType false in
 /-- **STEP B — morphism-naturality of `tateClassOfCocycle` in the coefficient module.**
 The morphism analogue of `classIsoCocycle_hcompat`: for a plain `Rep`-morphism
 `φ : X ⟶ Y` over a fixed finite group `Γ` and a `2`-cocycle `d` on `X`, the induced
@@ -450,7 +467,8 @@ is a vector-identity) and the strict monoid-hom conjugation
 (`eCod_U ∘ q̄ = π₂ ∘ eDom`), so `Rep.res eDom (Rep.res π₂ C^U) = Rep.res q̄ (Rep.res eCod_U C^U)`
 (the `eqToIso` factor, valid by `Rep.res`-composition defeq + the conjugation), and
 then `(resFunctor q̄).mapIso (collapse C U)` back to `Rep.res q̄ Cres_U`. -/
--- blueprint.tex eq:finrec-infl-gamma — hfix-free domain coeff iso for the q̄ transport (morphism route)
+-- blueprint.tex eq:finrec-infl-gamma — hfix-free domain coeff iso for the q̄ transport (morphism
+-- route)
 noncomputable def residualInflationForwardHgammaPsi
     (C : Rep ℤ G) (U K : OpenNormalSubgroup G) (hKU : K ⟶ U)
     [Finite (G ⧸ (U : Subgroup G))] [Finite (G ⧸ (K : Subgroup G))] :
@@ -466,6 +484,7 @@ noncomputable def residualInflationForwardHgammaPsi
           (reciprocity_le_toSubgroup K U hKU))).mapIso
             (cofinalResidualLayerCollapseIso C U)).symm
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **`ψ₀` is the vector-identity `(cofinalResidualLayerCollapseIso C U).symm`.**
 Discharges the `hψ` hypothesis of `residualTateSurjInflation_transport` (both
 underlying maps are the identity on `C`-vectors). -/
@@ -483,6 +502,8 @@ theorem residualInflationForwardHgammaPsi_hom
   rw [CFT.Foundations.hom_eqToHom_res_apply]
   rfl
 
+set_option linter.unusedDecidableInType false in
+omit [TotallyDisconnectedSpace G] in
 /-- **STEP C — the honest `cf:inv-map`(ii) inflation-of-fundamental-class identity.**
 The genuinely-new content isolated by the STEP A/STEP B machine-checked reduction of
 `residualInflationForwardHgamma`: a pure cocycle-*class* comparison over `Q_K`, with
@@ -504,7 +525,8 @@ directly, WITHOUT the hfix-consuming iso `residualCoeffReconIsoC` (reintroducing
 reintroduces `hfixU`).  Models for the `#ker` bookkeeping: `residualInflationHgamma`
 (iso route, with `hfixU`) and `tateSurjInflation_fixedIncl_inflGammaRel` (reciprocity
 inclusion). -/
--- blueprint.tex eq:finrec-infl-gamma / cf:inv-map(ii) — STEP C: honest inflation-of-fundamental-class identity
+-- blueprint.tex eq:finrec-infl-gamma / cf:inv-map(ii) — STEP C: honest
+-- inflation-of-fundamental-class identity
 theorem residualInflationForwardHgammaClassId
     (C : Rep ℤ G) (fm : FormationModule C)
     (U K : OpenNormalSubgroup G) (hKU : K ⟶ U)
@@ -594,9 +616,11 @@ theorem residualInflationForwardHgammaClassId
       (tateClassOfCocycle (Rep.quotientToInvariants C (U : Subgroup G))
         (fundamentalCocycleLayer fm U.toOpenSubgroup)))) hnat
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hnatapp
-  -- hnatapp : iso_K.hom (fixedIncl_* Z) = φ_* (iso_dom₀.hom Z), with Z = inf_π₂ (tateClass C^U γ_U).
+  -- hnatapp : iso_K.hom (fixedIncl_* Z) = φ_* (iso_dom₀.hom Z), with Z = inf_π₂ (tateClass C^U
+  -- γ_U).
   rw [← hnatapp]
-  -- STEP 2 (`tateSurjInflation_fixedIncl_inflGammaRel`): fixedIncl_* Z = #ker π₂ • tateClass C^K γ_K.
+  -- STEP 2 (`tateSurjInflation_fixedIncl_inflGammaRel`): fixedIncl_* Z = #ker π₂ • tateClass C^K
+  -- γ_K.
   rw [tateSurjInflation_fixedIncl_inflGammaRel (A := C) fm K U hKU]
   -- Push `iso_K.hom` across the scalar and onto the canonical residual K-cocycle.
   rw [map_nsmul, tateCohomologyIsoOfCompatiblePair_hom_tateClassOfCocycle,
@@ -616,12 +640,16 @@ theorem residualInflationForwardHgammaClassId
         (reciprocitySurj K U hKU).ker).toEquiv
   exact hkercard
 
+set_option linter.unusedDecidableInType false in
+omit [TotallyDisconnectedSpace G] in
 /-- **hgamma, honest forward-morphism route (drops `hfixU`/`hfixC`).**  The exact
 `hgamma` hypothesis consumed by the route-2 change-of-group core primitive
 `nakayamaTatePontryaginEquiv_infMor_naturality`
 (`InflationForwardMorphismNTNat.lean`), at
-`π = q̄ = homReducedQuot U K U K`, `C = Cres_U = Rep.quotientToInvariants (Rep.quotientToInvariants C U) N_U`,
-`c = cofinalResidualCocycleLayer fm U`, `D = Cres_K = Rep.quotientToInvariants (Rep.quotientToInvariants C K) N_K`,
+`π = q̄ = homReducedQuot U K U K`,
+`C = Cres_U = Rep.quotientToInvariants (Rep.quotientToInvariants C U) N_U`,
+`c = cofinalResidualCocycleLayer fm U`,
+`D = Cres_K = Rep.quotientToInvariants (Rep.quotientToInvariants C K) N_K`,
 `cD = cofinalResidualCocycleLayer fm K`, and the **honest forward morphism**
 `φ = residualCoeffReconMorphismC C U K hKU : res q̄ Cres_U ⟶ Cres_K` (`K ≤ U` only).
 

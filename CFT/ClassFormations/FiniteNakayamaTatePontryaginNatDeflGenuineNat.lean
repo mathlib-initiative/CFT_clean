@@ -90,6 +90,8 @@ variable (C : Rep ℤ Γ) (c : cocycles₂ C)
 
 /-! ## The genuine-fine `invTop` inflation compatibility (strictly-smaller obligation) -/
 
+set_option linter.unusedDecidableInType false in
+omit [DecidableEq Γ'] [DecidableEq Γ] in
 /-- **Genuine-fine degree-`2` fundamental-class inflation relation** (`cf:inv-map`
 (ii), the crux of `invTopGenuine_deflInfl_eq`).  For a surjection `π : Γ' ↠ Γ`, a
 class module `C` on `Γ` with fundamental class `γ_C = tateClassOfCocycle C c`, a
@@ -135,14 +137,21 @@ theorem tateInflation_transport_gammaRel (π : Γ' →* Γ) (hπ : Function.Surj
     (RelativeInflation.tateInflation π.ker D 2).hom
         ((Foundations.tateCohomologyIsoOfCompatiblePair (kerQuotEquiv π hπ) ψ 2).hom
           (tateClassOfCocycle C c))
-      = (Nat.card ↥π.ker) • tateClassOfCocycle D cD :=
-  hgamma
+      = (Nat.card ↥π.ker) • tateClassOfCocycle D cD := by
+  -- `hC`, `hγ`, `hD`, `hδ` are kept for `port-source`'s signature (rule 5); the relation is
+  -- `hgamma`.
+  have _ := hC
+  have _ := hγ
+  have _ := hD
+  have _ := hδ
+  exact hgamma
 
 /-- **Genuine-fine invariant-map inflation compatibility at degree `2`**
 (`cf:inv-map` (ii) / `eq:finrec-infl-gamma`, genuine descent form; the genuine-`D`
 analogue of `invTop_inf_eq` / `invTop_infMor_eq`).  For a surjection `π : Γ' ↠ Γ`, a
 class module `C` on `Γ` (cocycle `c`), a genuine class module `D` on `Γ'` (cocycle
-`cD`), and the C-level identification `ψ : Rep.res (kerQuotEquiv π hπ) C ≅ Rep.quotientToInvariants D
+`cD`), and the C-level identification
+`ψ : Rep.res (kerQuotEquiv π hπ) C ≅ Rep.quotientToInvariants D
 π.ker`, the composite degree-`2` transfer
 
   `Ĥ²(Γ, C) --transport ψ--> Ĥ²(Γ'⧸π.ker, D^π.ker) --inf--> Ĥ²(Γ', D)`
@@ -366,7 +375,8 @@ heart** (`tn:nakayama-tate` dual form, `i ≤ 0`; the honest primitive that esca
 (with fundamental cocycle `c`), a **genuine** class module `D` on `Γ'` (with
 fundamental cocycle `cD`), a `ℤ`-free f.g. `A` on `Γ` (inflated to `Rep.res π A`), and
 the class-formation coefficient descent
-`φ : Rep.res (kerQuotEquiv π hπ) (ihom(A, C)) ≅ Rep.quotientToInvariants (ihom(res π A, D)) π.ker`, the
+`φ : Rep.res (kerQuotEquiv π hπ) (ihom(A, C)) ≅ Rep.quotientToInvariants (ihom(res π A, D)) π.ker`,
+the
 finite Nakayama–Tate Pontryagin heart equivalences intertwine
 
   `nakayamaTatePontryaginEquiv_{Γ,C} ∘ finiteHeartHomDeflationGenuineMul`
@@ -402,9 +412,9 @@ theorem nakayamaTatePontryaginEquiv_deflationGenuine_naturality (π : Γ' →* �
       = PontryaginDual.map (finiteHeartAInflationCMH π A i hi)
           (nakayamaTatePontryaginEquiv D cD hD hδ (Rep.res π A) i x) := by
   classical
-  haveI hfin : Finite ↥(tateCohomology A (2 - i)) :=
+  have hfin : Finite ↥(tateCohomology A (2 - i)) :=
     (tn_nakayama_tate_finite C c hC hγ A i).2
-  haveI hfin' : Finite ↥(tateCohomology (Rep.res π A) (2 - i)) :=
+  have hfin' : Finite ↥(tateCohomology (Rep.res π A) (2 - i)) :=
     (tn_nakayama_tate_finite D cD hD hδ (Rep.res π A) i).2
   set g : ↥(tateCohomology A (2 - i)) →+
       ↥(tateCohomology (Rep.res π A) (2 - i)) :=

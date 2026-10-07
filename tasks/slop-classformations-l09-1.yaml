@@ -1,7 +1,7 @@
 schema_version: "1"
 id: slop-classformations-l09-1
 title: "Slop-port 1 CFT.ClassFormations module(s), import level 9: CofinalLayerHomTNNonposStepBAssembly"
-status: open
+status: complete
 priority: default
 depends_on: [slop-classformations-l03-1, slop-classformations-l03-2, slop-classformations-l08-1]
 summary: "Copy 1 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 and make them BUILD GREEN as real proofs. Slop track: no cleanup, only honesty (zero sorry/axiom) + build. See prompts/worker.md."
@@ -14,3 +14,8 @@ description: |
     - `CFT/ClassFormations/CofinalLayerHomTNNonposStepBAssembly.lean` (144 lines)
 notes: |
   Generated 2026-10-07 by scripts/gen_slop_tasks.py (slop track).
+  2026-10-07 slop session: ported CFT/ClassFormations/CofinalLayerHomTNNonposStepBAssembly.lean from
+  port-source. Only fix: `CFT.ProfiniteCohomology.fixedRep` is retired in this tree, so dropped the
+  `open CFT.ProfiniteCohomology (fixedRep)` and replaced the two `fixedRep (Rep.trivial ℤ G ℤ) U` terms
+  with `Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) U` (its former abbrev body). Module builds, whole
+  tree builds, census 0, SLOP GATE PASS.

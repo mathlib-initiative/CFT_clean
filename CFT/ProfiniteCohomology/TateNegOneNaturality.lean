@@ -49,7 +49,6 @@ section GeneralGroup
 
 variable {k : Type u} [CommRing k] {G : Type u} [Group G] [Finite G]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The augmentation quotient submodule `(I_G A).comap {}_{N_G}A` equals the
 boundary submodule `range (moduleCatToCycles)` of `normShortComplex A`.  This is
 the defining equality behind `modifiedHomologyZeroIsoNormShortComplexH`; naming it
@@ -59,10 +58,8 @@ left-homology data. -/
 lemma normShortComplex_range_toCycles (A : Rep k G) :
     LinearMap.range (normShortComplex A).moduleCatToCycles
       = Submodule.comap (LinearMap.ker (normShortComplex A).g.hom).subtype
-          (Representation.Coinvariants.ker A.ρ) := by
-  rw [LinearMap.range_codRestrict]
-  congr 1
-  exact range_d₁₀_eq_coinvariantsKer A
+          (Representation.Coinvariants.ker A.ρ) :=
+  (LinearMap.range_codRestrict _ _ _).trans (congrArg _ (range_d₁₀_eq_coinvariantsKer A))
 
 end GeneralGroup
 
@@ -131,7 +128,6 @@ lemma compatibleNormKerMap_augmentation_le (e : H₁ ≃* H₂) {A : Rep k H₁}
     compatibleNormKerMap_coe]
   exact compatible_hom_coinvariantsKer_le e φ hx
 
-set_option backward.isDefEq.respectTransparency false in
 open groupHomology in
 /-- **Degree-`(-1)` component of the compatible-pair Tate chain map.**  Through
 `chainsIso₀`, the degree-`(-1)` component of `(tateComplexIsoOfCompatiblePair e φ).hom`
@@ -142,23 +138,14 @@ lemma tateComplexIsoOfCompatiblePair_hom_f_negOne (e : H₁ ≃* H₂) {A : Rep 
     {B : Rep k H₂} (φ : Rep.res e.toMonoidHom B ≅ A) :
     (tateComplexIsoOfCompatiblePair e φ).hom.f (-1) ≫ (chainsIso₀ A).hom
       = (chainsIso₀ B).hom ≫ φ.hom.toModuleCatHom := by
-  have h1 : (tateComplexIsoOfCompatiblePair e φ).hom
-      = relabelTate e B ≫ tateComplex.map φ.hom := by
-    simp only [tateComplexIsoOfCompatiblePair, Iso.trans_hom, relabelTateIso, asIso_hom,
-      Functor.mapIso_hom, tateComplexFunctor_map]
   have hf : (tateComplexIsoOfCompatiblePair e φ).hom.f (-1)
       = (groupHomology.chainsMap e.symm.toMonoidHom
           (resSymmResHom e B ≫ (Rep.resFunctor e.symm.toMonoidHom).map φ.hom)).f 0 := by
-    calc (tateComplexIsoOfCompatiblePair e φ).hom.f (-1)
-        = (relabelChains e B).f 0
-            ≫ (groupHomology.chainsMap (MonoidHom.id H₁) φ.hom).f 0 := by
-          rw [h1]; rfl
-      _ = (relabelChains e B ≫ groupHomology.chainsMap (MonoidHom.id H₁) φ.hom).f 0 :=
-          (HomologicalComplex.comp_f _ _ _).symm
-      _ = _ := by rw [relabelChains_comp]
+    rw [tateComplexIsoOfCompatiblePair_hom, HomologicalComplex.comp_f, ← relabelChains_comp,
+      HomologicalComplex.comp_f]
+    rfl
   rw [hf]
-  erw [groupHomology.chainsMap_f_0_comp_chainsIso₀]
-  congr 1
+  exact groupHomology.chainsMap_f_0_comp_chainsIso₀ e.symm.toMonoidHom _
 
 /-- **Degree-`(-1)` naturality bridge (conjugated `mapQ` form).**  For a group
 isomorphism `e : H₁ ≃* H₂`, `A : Rep k H₁`, `B : Rep k H₂`, and a compatible

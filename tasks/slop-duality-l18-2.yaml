@@ -1,7 +1,7 @@
 schema_version: "1"
 id: slop-duality-l18-2
 title: "Slop-port 3 CFT.Duality module(s), import level 18: PosFunctorialitySquares, SeamConnectingPrimary, SeamZeroPSylowComapCtsMap"
-status: open
+status: complete
 priority: default
 depends_on: [slop-duality-l17-1]
 summary: "Copy 3 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 and make them BUILD GREEN as real proofs. Slop track: no cleanup, only honesty (zero sorry/axiom) + build. See prompts/worker.md."
@@ -16,3 +16,6 @@ description: |
     - `CFT/Duality/SeamZeroPSylowComapCtsMap.lean` (234 lines)
 notes: |
   Generated 2026-10-07 by scripts/gen_slop_tasks.py (slop track).
+  2026 worker: PosFunctorialitySquares ported verbatim (built as-is). SeamConnectingPrimary and
+  SeamZeroPSylowComapCtsMap ported with retired-name repointing only: `CFT.Foundations.tateδ` -> `TateCohomology.δ`,
+  `fixedRep` -> `Rep.quotientToInvariants` (same as landed TateLES). Whole-tree build green, census 0, SLOP GATE PASS.

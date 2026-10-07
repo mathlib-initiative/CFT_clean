@@ -141,13 +141,15 @@ noncomputable def relabelStandardComplexHom (e : G₁ ≃* G₂) :
     apply Rep.hom_ext
     apply Representation.IntertwiningMap.toLinearMap_injective
     refine MonoidAlgebra.lhom_ext' fun (c : Fin (j + 1 + 1) → G₂) => LinearMap.ext_ring ?_
+    -- the ascription spells the `G₂`-side generator at `k[Fin (j+2) → G₂]` (Mathlib's `d_apply`
+    -- binder type) rather than at the `classifyingSpaceUniversalCover` carrier, so plain `rw` fires
     change ((standardComplex k G₁).d (j + 1) j).hom
         ((resDiagCongr e (j + 1 + 1)).hom.hom (MonoidAlgebra.single c (1 : k)))
       = (resDiagCongr e (j + 1)).hom.hom
-          (((standardComplex k G₂).d (j + 1) j).hom (MonoidAlgebra.single c (1 : k)))
-    rw [resDiagCongr_hom_single]
-    rw [Rep.standardComplex.d_apply]; erw [Rep.standardComplex.d_apply]
-    rw [Rep.standardComplex.d_of]; erw [Rep.standardComplex.d_of]; rw [map_sum]
+          (((standardComplex k G₂).d (j + 1) j).hom
+            (MonoidAlgebra.single c (1 : k) : MonoidAlgebra k (Fin (j + 1 + 1) → G₂)))
+    rw [resDiagCongr_hom_single, Rep.standardComplex.d_apply, Rep.standardComplex.d_apply,
+      Rep.standardComplex.d_of, Rep.standardComplex.d_of, map_sum]
     refine Finset.sum_congr rfl fun p _ => ?_
     rw [resDiagCongr_hom_single, relabelPi_comp_succAbove]
 
@@ -155,11 +157,9 @@ noncomputable def relabelStandardComplexHom (e : G₁ ≃* G₂) :
 -- degreewise family `(resDiagCongr e (n + 1)).hom` (the `comm'` field is a proof).
 attribute [implicit_reducible] relabelStandardComplexHom
 
-set_option backward.isDefEq.respectTransparency false in
 instance relabelStandardComplexHom_f_isIso (e : G₁ ≃* G₂) (n : ℕ) :
-    IsIso ((relabelStandardComplexHom (k := k) e).f n) := by
-  dsimp only [relabelStandardComplexHom]
-  infer_instance
+    IsIso ((relabelStandardComplexHom (k := k) e).f n) :=
+  Iso.isIso_hom (resDiagCongr e (n + 1))
 
 instance relabelStandardComplexHom_isIso (e : G₁ ≃* G₂) :
     IsIso (relabelStandardComplexHom (k := k) e) :=
@@ -214,17 +214,20 @@ noncomputable def standardComplexRelabelIso (e : G₁ ≃* G₂) :
 -- swapped.
 attribute [implicit_reducible] standardComplexRelabelIso
 
-set_option backward.isDefEq.respectTransparency false in
-@[simp] lemma standardComplexRelabelIso_hom_f (e : G₁ ≃* G₂) (n : ℕ) :
-    (standardComplexRelabelIso (k := k) e).hom.f n = (resDiagCongr e (n + 1)).inv := by
-  simp only [standardComplexRelabelIso, Iso.symm_hom, relabelStandardComplex, asIso_inv,
-    HomologicalComplex.Hom.inv_f_apply, relabelStandardComplexHom]
-  exact IsIso.inv_eq_of_hom_inv_id (resDiagCongr e (n + 1)).hom_inv_id
-
 @[simp] lemma standardComplexRelabelIso_inv_f (e : G₁ ≃* G₂) (n : ℕ) :
     (standardComplexRelabelIso (k := k) e).inv.f n = (resDiagCongr e (n + 1)).hom := by
   simp only [standardComplexRelabelIso, Iso.symm_inv, relabelStandardComplex, asIso_hom]
   rfl
+
+/- Read off from `inv_hom_id` and `standardComplexRelabelIso_inv_f` rather than through
+`HomologicalComplex.Hom.inv_f_apply`, whose `inv` lives in the res-functor image category. -/
+@[simp] lemma standardComplexRelabelIso_hom_f (e : G₁ ≃* G₂) (n : ℕ) :
+    (standardComplexRelabelIso (k := k) e).hom.f n = (resDiagCongr e (n + 1)).inv := by
+  have h := congrArg (fun f => HomologicalComplex.Hom.f f n)
+    (standardComplexRelabelIso (k := k) e).inv_hom_id
+  simp only [HomologicalComplex.comp_f, standardComplexRelabelIso_inv_f,
+    HomologicalComplex.id_f] at h
+  exact (Iso.hom_comp_eq_id (resDiagCongr e (n + 1))).1 h
 
 /-- **Augmentation compatibility of the positive-half relabel iso.**  The degree-`0`
 component intertwines the standard augmentations `ε : k[G¹] → k` of the two groups:

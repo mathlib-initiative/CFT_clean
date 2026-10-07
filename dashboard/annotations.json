@@ -3042,24 +3042,6 @@
    ],
    "note": "derived-from-file-level"
   },
-  "CFT.Foundations.StandardComplexGroupIso::backward.isDefEq.respectTransparency=false::relabelStandardComplexHom_f_isIso": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `relabelStandardComplexHom_f_isIso` needs it. The file is wall-to-wall MonoidAlgebra boundary work (42 grep hits): `resDiagCongr` and the relabel chain map are built from `MonoidAlgebra.mapDomainLinearMap` with `MonoidAlgebra.lhom_ext' + LinearMap.ext_ring` extensionality and `coeff_single`/`linearCombination_single` computations — exactly the round-2 migration recipes. Its post-bump errors were the refactor mismatch, since fully migrated; the ledger's round-2 table explicitly lists this module as \"test removal\", i.e. the flag was masking the mismatch rather than a genuine defeq need.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Plain removal: delete line 9, `rm -rf .lake/build`, `lake build CFT.Foundations.StandardComplexGroupIso`. Level 0 (imports no debt file, blast 14), so a failure attributes cleanly to this module and would point at the few `change`-into-`mapDomainLinearMap` steps, which could then take scoped flags or `MonoidAlgebra.mapDomainLinearMap_single` rewrites.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.StandardComplexGroupIso::backward.isDefEq.respectTransparency=false::(standardComplexRelabelIso": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `(standardComplexRelabelIso` needs it. The file is wall-to-wall MonoidAlgebra boundary work (42 grep hits): `resDiagCongr` and the relabel chain map are built from `MonoidAlgebra.mapDomainLinearMap` with `MonoidAlgebra.lhom_ext' + LinearMap.ext_ring` extensionality and `coeff_single`/`linearCombination_single` computations — exactly the round-2 migration recipes. Its post-bump errors were the refactor mismatch, since fully migrated; the ledger's round-2 table explicitly lists this module as \"test removal\", i.e. the flag was masking the mismatch rather than a genuine defeq need.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Plain removal: delete line 9, `rm -rf .lake/build`, `lake build CFT.Foundations.StandardComplexGroupIso`. Level 0 (imports no debt file, blast 14), so a failure attributes cleanly to this module and would point at the few `change`-into-`mapDomainLinearMap` steps, which could then take scoped flags or `MonoidAlgebra.mapDomainLinearMap_single` rewrites.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
   "CFT.Foundations.StandardResolution::backward.isDefEq.respectTransparency=false::standardAug_comp_d": {
    "cause": "transparency-drift",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `standardAug_comp_d` needs it. Zero Finsupp/MonoidAlgebra involvement — the module's defeq load is internal-hom and functor-image plumbing: `standardCochain` is `((ihomInto A).mapHomologicalComplex _).obj (standardComplex k G).op`, and proofs identify its components by unfolding (`standardCochain_X := rfl`, the `change`-based `PreservesZeroMorphisms` instances, erw chains in the Exactness section). Post-bump, 1406 Mathlib commits shifted those instance paths and the sweep added the file-level flag; pre-bump the file needed only the scoped flag on `standardCochainInvariantsIso`.",
@@ -8697,6 +8679,18 @@
   "note": "Flag removed this task (compiles without it). Row still fails the `.implicit` re-check on Mathlib-only constants [`ComplexShape.up'`, `ComplexShape.up`] (convention set; .lake/seams4.json, needs_ours = []): RELOCATED, not reduced.",
   "task": "port-debt-foundations-totalcomplexassembly-1",
   "date": "2026-10-04"
+ },
+ "CFT.Foundations.StandardComplexGroupIso::upstream::standardComplexRelabelIso_hom_f": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.standardComplex",
+   "classifyingSpaceUniversalCover",
+   "Action.ofMulAction",
+   "Representation.ofMulAction"
+  ],
+  "note": "Relocated, not reduced. The `backward.isDefEq.respectTransparency false` flag fell in task port-debt-foundations-standardcomplexgroupiso-1: the proof now reads the component off `inv_hom_id` and `standardComplexRelabelIso_inv_f` (`congrArg (·.f n)`, `simp only [comp_f, id_f]`, `Iso.hom_comp_eq_id`) instead of `HomologicalComplex.Hom.inv_f_apply`, so no `IsIso` instance has to be synthesised in the res-functor image category. The row still fails the `.implicit` re-check on Mathlib-only constants because the statement itself is seam-typed: `(standardComplexRelabelIso e).hom.f n : (standardComplex k G₁).X n ⟶ (res …).X n` is equated with `(resDiagCongr e (n+1)).inv : ofMulAction k G₁ (Fin (n+1) → G₁) ⟶ res (ofMulAction k G₂ …)`, and the objects agree only by unfolding Mathlib's `Rep.standardComplex`/`classifyingSpaceUniversalCover` (`Rep.standardComplex.xIso := Iso.refl`, bridged in Mathlib by the `Action.V (Action.ofMulAction G (Fin (n+1) → G)) ≟ Fin (n+1) → G` unif_hint). Same mechanism as the hidden row `standardComplexRelabelIso_inv_f`. The statement is the port-source one (and `@[simp]`, consumed downstream), so it cannot be respelled through `xIso` here. Upstream: make `Rep.standardComplex.X n` reducibly `Rep.ofMulAction k G (Fin (n+1) → G)`.",
+  "task": "port-debt-foundations-standardcomplexgroupiso-1",
+  "date": "2026-10-03"
  },
  "CFT.Foundations.StandardResolution::backward.isDefEq.respectTransparency=false::standardAug_comp_d": {
   "cause": "construction",

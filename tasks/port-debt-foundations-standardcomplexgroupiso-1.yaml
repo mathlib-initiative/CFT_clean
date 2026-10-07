@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-standardcomplexgroupiso-1
 title: 'Debt reduction: CFT/Foundations/StandardComplexGroupIso.lean — 2 set_option, 2 erw: restate standardComplex.d at carrier
   spelling + honest res-image IsIso'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: Four load-bearing debt sites in a Foundations relabel-iso module whose wrapper defs are already @[implicit_reducible]-tagged.
@@ -103,3 +103,45 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 2, "change": 11, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-03), outcome. Counts before/after: set_option_core 2 -> 0, erw 2 -> 0,
+  change 11 -> 11 (one existing `change` re-spelled, none added), respectTransparency 2 -> 0.
+  Seamcheck (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams-*.json
+  CFT.Foundations.StandardComplexGroupIso`): before checked 11 / ok 7 / fail 4 (declared 2, hidden 2,
+  hidden ours 0); after checked 11 / ok 8 / fail 3 (declared 0, hidden 3, hidden ours 0). No row has a
+  non-empty `needs_ours`, before or after.
+
+  Per-site table:
+  - L149/L150 erw (relabelStandardComplexHom.comm'): REDUCED. The `change` now ascribes the G₂-side
+    generator `(MonoidAlgebra.single c 1 : MonoidAlgebra k (Fin (j+1+1) → G₂))`, so it is spelled at
+    `d_apply`'s binder type instead of at the `classifyingSpaceUniversalCover` carrier; then one plain
+    `rw [resDiagCongr_hom_single, d_apply, d_apply, d_of, d_of, map_sum]`. No restated lemma needed.
+    The definition's proof is not a failing seamcheck row before or after.
+  - L158 flag (relabelStandardComplexHom_f_isIso): REDUCED. Term-mode `Iso.isIso_hom (resDiagCongr e (n+1))`
+    (no instance search); the row now passes the `.implicit` re-check (OK).
+  - L217 flag (standardComplexRelabelIso_hom_f): RELOCATED (flag gone, row hidden upstream-only).
+    The proof is now `congrArg (·.f n) inv_hom_id`, `simp only [comp_f, standardComplexRelabelIso_inv_f, id_f] at h`,
+    `Iso.hom_comp_eq_id`, so no `inv_f_apply`/res-image `IsIso`. The row still fails `.implicit` because the
+    statement is seam-typed (`.hom.f n : (standardComplex k G₁).X n ⟶ …` equated with `(resDiagCongr …).inv`;
+    the objects only match by unfolding `Rep.standardComplex`), like the existing hidden row `_inv_f`.
+    Annotated `CFT.Foundations.StandardComplexGroupIso::upstream::standardComplexRelabelIso_hom_f`. The lemma
+    was moved below `_inv_f` because it uses it; statement and `@[simp]` are unchanged (sigdiff rule 5 OK).
+  - The two stale `monoidalgebra-refactor` occurrence entries were deleted, since their flags are gone.
+  The 2026-09-30 verdicts on relabelStandardComplex/standardComplexRelabelIso ("marker has to stay")
+  are superseded for the marker only; the tags stand. No new definitions were tagged or given API lemmas,
+  so there are no new verdict files.
+
+  Lessons:
+  - Next time a Mathlib `standardComplex.d_apply`/`d_of` `rw` misses on a generator living at the
+    `classifyingSpaceUniversalCover` carrier, ascribe the generator in the existing `change`
+    (`(single c 1 : MonoidAlgebra k (Fin _ → G))`) and use plain `rw`. Neither `erw` nor a restated lemma
+    is needed. This likely also frees the kept erws in CompleteResolutionComparisonExplicit `fPos.comm'`.
+  - Next time `IsIso f` is needed where `f` unfolds to `i.hom` across a res-functor-image object, give
+    `Iso.isIso_hom i` as a term rather than `dsimp; infer_instance`. Elaboration unifies the objects at
+    default, and the result passes the `.implicit` re-check.
+  - Next time the goal is `(asIso f).inv.f n = …` (or `Iso.symm`), derive it from `inv_hom_id` plus the
+    already-proved `_inv_f`/`_hom_f` lemma and `Iso.hom_comp_eq_id`. That avoids
+    `HomologicalComplex.Hom.inv_f_apply` and its `IsIso` synthesis in the image category.
+  - Watch for prior verdicts that say "marker has to stay": the one here only tested `letI` of the
+    instance, not avoiding the instance. Spend about 3 scratch-file calls on such alternatives before
+    trusting it.

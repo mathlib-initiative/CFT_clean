@@ -184,7 +184,6 @@ private lemma cofinalNonposASide_functor_map_degree_cast {k H : Type}
           ≫ eqToHom (by rw [h]) := by
   subst h; simp
 
-set_option backward.isDefEq.respectTransparency false in
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 omit [Module.Finite ℤ A] [Module.Free ℤ A] in
 /-- **Ordinary group-cohomology core of the A-side primal match** (`i ≤ 0`).
@@ -248,7 +247,14 @@ theorem cofinalNonposASideOrdinarySquare
     simp only [cofinalNonposReducedQuot, MonoidHom.comp_id]
     exact hrel.symm
   · -- coefficient morphisms agree on underlying `A`-vectors
-    rfl
+    simp only [Rep.hom_comp_toLinearMap, Rep.resMap_hom_toLinearMap, fixedIncl_hom_toLinearMap]
+    refine DFunLike.ext _ _ fun x => ?_
+    refine Subtype.ext ?_
+    simp only [LinearMap.comp_apply, Representation.IntertwiningMap.toLinearMap_apply,
+      Rep.hom_id, Representation.IntertwiningMap.id_apply, Submodule.coe_inclusion]
+    exact (infTransCoeffIso_hom_hom_apply_coe A _ _ _ _).trans
+      ((cofinalNonposResCoeffIso_hom_apply_coe A W.obj V.obj hVW W.property x).trans
+        (infTransCoeffIso_hom_hom_apply_coe A _ _ _ x).symm)
 
 set_option backward.isDefEq.respectTransparency false in
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] [Module.Free ℤ A] in
@@ -341,7 +347,82 @@ theorem cofinalNonposASidePrimalMatch (i : ℤ) (hi : i ≤ 0)
   rw [cofinalNonposASideOrdinarySquare A f (2 - i).toNat]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
+omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] [Module.Free ℤ A] in
+/-- Pointwise `rfl`-evaluation of the deflation tool's A-side leg
+`PontryaginDual.map (finiteHeartAInflationCMH q̄ M i hi)`, stated at the
+`tateCohomologyFunctor`-object spelling of `cofinalNonposASideLeg` so that `rw` fires there. -/
+private lemma cofinalNonposASideLeg_lhs_apply (i : ℤ) (hi : i ≤ 0)
+    {V W : (trivializingProperty A).FullSubcategory} (f : V ⟶ W) :
+    letI : (V.obj : Subgroup G).Normal := V.obj.isNormal'
+    letI : (W.obj : Subgroup G).Normal := W.obj.isNormal'
+    letI : ((V.obj : Subgroup G).map (QuotientGroup.mk' (V.obj : Subgroup G))).Normal :=
+      Subgroup.Normal.map (V.obj).isNormal' _ (QuotientGroup.mk'_surjective _)
+    letI : ((W.obj : Subgroup G).map (QuotientGroup.mk' (W.obj : Subgroup G))).Normal :=
+      Subgroup.Normal.map (W.obj).isNormal' _ (QuotientGroup.mk'_surjective _)
+    haveI := neZero_twoSubToNat hi
+    ∀ (χ : PontryaginDual (Multiplicative ↥((tateCohomologyFunctor (2 - i)).obj
+          (Rep.res (cofinalNonposReducedQuot W.obj V.obj
+              (leOfHom ((trivializingProperty A).ι.map f)))
+            (Rep.quotientToInvariants (Rep.quotientToInvariants A (W.obj : Subgroup G))
+              ((W.obj : Subgroup G).map (QuotientGroup.mk' (W.obj : Subgroup G))))))))
+      (y : Multiplicative ↥((tateCohomologyFunctor (2 - i)).obj
+          (Rep.quotientToInvariants (Rep.quotientToInvariants A (W.obj : Subgroup G))
+            ((W.obj : Subgroup G).map (QuotientGroup.mk' (W.obj : Subgroup G)))))),
+    ((PontryaginDual.map (finiteHeartAInflationCMH
+        (cofinalNonposReducedQuot W.obj V.obj (leOfHom ((trivializingProperty A).ι.map f)))
+        (Rep.quotientToInvariants (Rep.quotientToInvariants A (W.obj : Subgroup G))
+          ((W.obj : Subgroup G).map (QuotientGroup.mk' (W.obj : Subgroup G)))) i hi) :
+        PontryaginDual (Multiplicative ↥((tateCohomologyFunctor (2 - i)).obj
+          (Rep.res (cofinalNonposReducedQuot W.obj V.obj
+              (leOfHom ((trivializingProperty A).ι.map f)))
+            (Rep.quotientToInvariants (Rep.quotientToInvariants A (W.obj : Subgroup G))
+              ((W.obj : Subgroup G).map (QuotientGroup.mk' (W.obj : Subgroup G))))))) →*
+        PontryaginDual (Multiplicative ↥((tateCohomologyFunctor (2 - i)).obj
+          (Rep.quotientToInvariants (Rep.quotientToInvariants A (W.obj : Subgroup G))
+            ((W.obj : Subgroup G).map (QuotientGroup.mk' (W.obj : Subgroup G))))))) χ) y
+      = χ (Multiplicative.ofAdd ((finiteHeartAInflation
+          (cofinalNonposReducedQuot W.obj V.obj (leOfHom ((trivializingProperty A).ι.map f)))
+          (Rep.quotientToInvariants (Rep.quotientToInvariants A (W.obj : Subgroup G))
+            ((W.obj : Subgroup G).map (QuotientGroup.mk' (W.obj : Subgroup G)))) i hi).hom
+          (Multiplicative.toAdd y))) := fun _ _ => rfl
+
+omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] [Module.Free ℤ A] in
+/-- Pointwise `rfl`-evaluation of the honest cofinal A-side transition `tau2`
+(`cofinalNonposReducedATransition`) after the coefficient-reconciliation transport, stated at
+the spelling of `cofinalNonposASideLeg` so that `rw` fires there: a character `χ` is pulled
+back along the ModuleCat composite of the primal match `cofinalNonposASidePrimalMatch`. -/
+private lemma cofinalNonposASideLeg_rhs_apply (i : ℤ) (hi : i ≤ 0)
+    {V W : (trivializingProperty A).FullSubcategory} (f : V ⟶ W) :
+    letI : (V.obj : Subgroup G).Normal := V.obj.isNormal'
+    letI : (W.obj : Subgroup G).Normal := W.obj.isNormal'
+    letI : ((V.obj : Subgroup G).map (QuotientGroup.mk' (V.obj : Subgroup G))).Normal :=
+      Subgroup.Normal.map (V.obj).isNormal' _ (QuotientGroup.mk'_surjective _)
+    letI : ((W.obj : Subgroup G).map (QuotientGroup.mk' (W.obj : Subgroup G))).Normal :=
+      Subgroup.Normal.map (W.obj).isNormal' _ (QuotientGroup.mk'_surjective _)
+    haveI := neZero_twoSubToNat hi
+    ∀ (χ : PontryaginDual (Multiplicative ↥((tateCohomologyFunctor (2 - i)).obj
+          (Rep.res (cofinalNonposReducedQuot W.obj V.obj
+              (leOfHom ((trivializingProperty A).ι.map f)))
+            (Rep.quotientToInvariants (Rep.quotientToInvariants A (W.obj : Subgroup G))
+              ((W.obj : Subgroup G).map (QuotientGroup.mk' (W.obj : Subgroup G))))))))
+      (y : Multiplicative ↥((tateCohomologyFunctor (2 - i)).obj
+          (Rep.quotientToInvariants (Rep.quotientToInvariants A (W.obj : Subgroup G))
+            ((W.obj : Subgroup G).map (QuotientGroup.mk' (W.obj : Subgroup G)))))),
+    ((cofinalNonposReducedATransition A i hi f).comp
+          (pontryaginDualLayerCongr
+            ((tateCohomologyFunctor (2 - i)).mapIso
+              (cofinalNonposResACoeffIso A W.obj V.obj
+                (leOfHom ((trivializingProperty A).ι.map f)) W.property))).symm.toMonoidHom) χ y
+      = χ (Multiplicative.ofAdd
+          (((tateCohomologyFunctor (2 - i)).mapIso
+              (cofinalNonposResACoeffIso A W.obj V.obj
+                (leOfHom ((trivializingProperty A).ι.map f)) W.property)).inv.hom
+            ((cofinalNonposASideFactorIso A i hi V.obj).hom.hom
+              (((finiteLayerSystem A (2 - i).toNat).map
+                  ((trivializingProperty A).ι.map f).op).hom
+                ((cofinalNonposASideFactorIso A i hi W.obj).inv.hom
+                  (Multiplicative.toAdd y)))))) := fun _ _ => rfl
+
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] [Module.Free ℤ A] in
 /-- **A-side leg identity for the nonpos residual clause** (`i ≤ 0`, deliverable
 `class-formations-8-1-1-1-2-1-3-1-2-2-1-1-3-2-2`).
@@ -398,15 +479,9 @@ theorem cofinalNonposASideLeg (i : ℤ) (hi : i ≤ 0)
   have happ := congrArg (fun m => (ModuleCat.Hom.hom m) (Multiplicative.toAdd y))
     (cofinalNonposASidePrimalMatch A i hi f)
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at happ
-  simp only [cofinalNonposReducedATransition, cofinalNonposATransition,
-    cofinalNonposASideFactor_eq, finiteHeartAInflationCMH, MonoidHom.comp_apply,
-    MulEquiv.coe_toMonoidHom, ContinuousMonoidHom.coe_toMonoidHom,
-    pdlc_apply', pdlc_symm_apply', PontryaginDual.map_apply, layerHomToMulCont_apply]
-  -- `rw` fails here: the coercion of `PontryaginDual.map` in the goal carries the
-  -- call-site layer topology instance (deleting these makes the terminal `exact` absorb
-  -- the unfolding; the strict `with_implicit exact` re-test fails, TechDebt.md §8).
-  erw [PontryaginDual.map_apply, layerHomToMulCont_apply]
-  erw [PontryaginDual.map_apply, layerHomToMulCont_apply]
-  exact congrArg (fun z => χ (Multiplicative.ofAdd z)) happ
+  -- Both legs are evaluated pointwise by the `rfl`-lemmas `cofinalNonposASideLeg_lhs_apply` /
+  -- `cofinalNonposASideLeg_rhs_apply`, stated at this goal's layer spelling so plain `rw`
+  -- fires; what is left is `happ`.
+  rw [cofinalNonposASideLeg_lhs_apply A i hi f, cofinalNonposASideLeg_rhs_apply A i hi f, happ]
 
 end CFT.ClassFormations

@@ -12831,24 +12831,6 @@
   "note": "Flag from port-source. Uncaptured row (the .default recording runs out of heartbeats), so `needs` is the unminimised CFT part of the superset: the change-of-group presentation bridge unfolds the Tate surjective inflation composite and the first-isomorphism-theorem relabel. Verdicts cited: tateSurjInflation api-lemma, kerQuotEquiv api-lemma (both port-classformations-l50-2). The flag on the sibling cofinalNonposGenuineGammaRel was removed (seam-free at .implicit).",
   "task": "port-classformations-l64-2"
  },
- "CFT.ClassFormations.NakayamaTateNonposResidualASideLeg::backward.isDefEq.respectTransparency=false::cofinalNonposASideLeg": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ClassFormations.finiteHeartAInflationCMH",
-   "CFT.ClassFormations.pontryaginDualLayerCongr",
-   "CFT.ClassFormations.tateSurjInflation"
-  ],
-  "note": "Hidden in port-source (closed by two `erw [PontryaginDual.map_apply, layerHomToMulCont_apply]` + a terminal `exact`); now declared, with both `erw` kept: `rw` fails (`Did not find an occurrence of the pattern ((PontryaginDual.map ?f) ?x) ?y` — the coercion of `PontryaginDual.map` carries the call-site layer topology instance), and deleting them makes the terminal `exact` absorb the unfolding (`set_option backward.isDefEq.respectTransparency true in with_implicit exact …` fails with `Type mismatch` on the erw-free text, TechDebt.md §8 absorber test). Tagging cofinalNonposATransition, cofinalNonposASideFactor and cofinalNonposASideFactorIso (transparent wrappers, this task) cut the load-bearing set from 6 CFT definitions to these 3 (seamcheck minimisation varies between runs; the gate's run keeps tateSurjInflation). Verdicts cited: finiteHeartAInflationCMH api-lemma (l54-1), pontryaginDualLayerCongr api-lemma (l61-1), tateSurjInflation api-lemma (l50-2).",
-  "task": "port-classformations-l64-2"
- },
- "CFT.ClassFormations.NakayamaTateNonposResidualASideLeg::backward.isDefEq.respectTransparency=false::cofinalNonposASideOrdinarySquare": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ClassFormations.cofinalNonposResCoeffIso"
-  ],
-  "note": "Flag from port-source. The coefficient leg of `groupCohomology.map_congr` closes by `rfl` on underlying vectors, which unfolds the structure-built reconciliation iso. Verdict cited: cofinalNonposResCoeffIso api-lemma (port-classformations-l56-2).",
-  "task": "port-classformations-l64-2"
- },
  "CFT.Foundations.ShapiroResidual::upstream::homologyMap_Theta_comp_completeStandardHomComplexIsoGroupCohomology": {
   "cause": "upstream",
   "needs": [
@@ -13098,5 +13080,32 @@
    "CFT.ClassFormations.homFixedRepIsoOfSubgroup"
   ],
   "note": "Extracted from port-source's PRE proof (rule 7, l64-1). Its closing `rfl`s (`heL`, `hf1`, the `_congr_group` group/coefficient clauses) see through `homLayerCoeffReductionIso` (verdict `api-lemma`, port-slab-18-followup-1) and `homFixedRepIsoOfSubgroup` (verdict `difficult`, port-duality-l48-4) — the same steps the sibling Route-1 PRE declares; cited, budget not re-spent. Row uncaptured (`.default` re-check out of heartbeats); the listed set is the `ours` part of the recorded prefix."
+ },
+ "CFT.ClassFormations.NakayamaTateNonposResidualASideLeg::backward.isDefEq.respectTransparency=false::cofinalNonposASidePrimalMatch": {
+  "cause": "upstream",
+  "needs": [
+   "tateCohomologyFunctor",
+   "tateComplexFunctor",
+   "HomologicalComplex.homologyFunctor",
+   "TateCohomology.isoGroupCohomology",
+   "groupCohomology.functor"
+  ],
+  "note": "Flag from port-source, load-bearing: without it the final `rw [cofinalNonposASideOrdinarySquare A f (2 - i).toNat]` fails (`Tactic rewrite failed: Did not find an occurrence of the pattern groupCohomology.map (cofinalNonposReducedQuot …) (𝟙 …) (2 - i).toNat ≫ …`) because the preceding `simp only [Category.assoc, Iso.inv_hom_id, Iso.inv_hom_id_assoc]` can no longer reassociate/cancel the `tateCohomologyIsoGroupCohomology` inv/hom pairs inserted by the `_comp_isoGroupCohomology` restatements: their objects are spelled `tateCohomology X n` on one side and `(tateCohomologyFunctor n).obj X` on the other, equal only after unfolding Mathlib's plain `tateCohomologyFunctor` (:= tateComplexFunctor ⋙ homologyFunctor, no `_obj` simp lemma). seamcheck --cache none (this task): declared, needs_ours [] (uncaptured: the .default recording runs out of heartbeats, so `needs` is the unminimised superset — it contains no CFT constant at all). The three CFT wrappers it rides (cofinalNonposASideFactorIso, tateCohomologyIsoOfCompatiblePair, tateCohomologyIsoGroupCohomology) are already @[implicit_reducible]. Same upstream seam as `CFT.Foundations.TateGroupIso::upstream::tateCohomologyIsoGroupCohomology_eq`. Upstream: give `tateCohomologyFunctor` `@[simps]` (or make it reducible); nothing in CFT can remove it.",
+  "task": "port-debt-classformations-nakayamatatenonposresidualasideleg-1",
+  "date": "2026-10-08"
+ },
+ "CFT.ClassFormations.NakayamaTateNonposResidualASideLeg::upstream::cofinalNonposASideOrdinarySquare": {
+  "cause": "upstream",
+  "needs": [
+   "LinearMap.ofClass",
+   "Representation.IntertwiningMap.comp",
+   "Representation.IntertwiningMap.id",
+   "Submodule.inclusion",
+   "Submodule.subtype",
+   "LinearMap.codRestrict"
+  ],
+  "note": "RELOCATED (PORT_STANDARD rule 6), not a flag kept: the `respectTransparency=false` flag fell (task port-debt-classformations-nakayamatatenonposresidualasideleg-1) when the coefficient bullet of `groupCohomology.map_congr` stopped closing by `rfl` and was rewritten through the API lemmas `infTransCoeffIso_hom_hom_apply_coe` / `cofinalNonposResCoeffIso_hom_apply_coe` (verdict CFT.ClassFormations.cofinalNonposResCoeffIso api-lemma, port-classformations-l56-2), exactly as in the flag-free sibling `cofinalNonposResOrdinarySquare`. The CFT definition `cofinalNonposResCoeffIso` is no longer load-bearing. The row still fails the `.implicit` re-check (ARG of the terminal `Eq.trans` chain), on Mathlib constants only, all six in the convention set (dashboard/convention.json): the `simp only [Rep.hom_comp_toLinearMap, …]` normal form leaves `IntertwiningMap.comp/id` and `Submodule.inclusion` spellings that agree with the API lemmas' only after unfolding. Mathlib-convention; roadmap only.",
+  "task": "port-debt-classformations-nakayamatatenonposresidualasideleg-1",
+  "date": "2026-10-08"
  }
 }

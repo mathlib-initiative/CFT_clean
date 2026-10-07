@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-nakayamatatenonposresidualasideleg-1
 title: 'Debt reduction: NakayamaTateNonposResidualASideLeg — 3 set_option, 4 erw: API-lemma coeff rfl; settle primal-match
   flag; restructure leg erw'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Landed module has 3 core `backward.isDefEq.respectTransparency=false` flags (on cofinalNonposASideOrdinarySquare/PrimalMatch/Leg)
@@ -102,3 +102,22 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 4, "change": 0, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-08, worktree_000603). Counts before -> after (this file): core set_option 3 -> 1,
+  erw 4 -> 0, change 0 -> 0 (respectTransparency 3 -> 1). sigdiff vs port/cft: rule 5 OK. Gate
+  (PORT_GATE_SEAM_CACHE=none): GATE PASS, 10 theorems, hidden ours 0, declared ours 0.
+
+  Per-site outcome:
+  | site | decl | outcome |
+  |---|---|---|
+  | l.187 flag | cofinalNonposASideOrdinarySquare | REMOVED (Group A: coefficient bullet ported from the sibling cofinalNonposResOrdinarySquare via infTransCoeffIso_hom_hom_apply_coe + cofinalNonposResCoeffIso_hom_apply_coe; cites cofinalNonposResCoeffIso api-lemma verdict, l56-2). Row still FAILs .implicit on 6 convention-set Mathlib constants (LinearMap.ofClass, IntertwiningMap.comp/id, Submodule.inclusion/subtype, LinearMap.codRestrict) -> RELOCATED: annotation re-keyed to `<Module>::upstream::cofinalNonposASideOrdinarySquare` (rule 6). needs_ours before [cofinalNonposResCoeffIso], after []. |
+  | l.253 flag | cofinalNonposASidePrimalMatch | KEPT, gap closed: annotated `cause: upstream` (needs tateCohomologyFunctor, tateComplexFunctor, homologyFunctor, TateCohomology.isoGroupCohomology, groupCohomology.functor). Build needs it: without it `simp only [Category.assoc, Iso.inv_hom_id…]` cannot reassociate/cancel the TGI inv/hom pairs (objects spelled `tateCohomology X n` vs `(tateCohomologyFunctor n).obj X`) and the final `rw [cofinalNonposASideOrdinarySquare …]` fails. needs_ours [] before and after (uncaptured superset, no CFT constant). |
+  | l.344 flag | cofinalNonposASideLeg | REMOVED and the row now PASSES .implicit (seam gone; construction annotation deleted). Note: the flag was already not build-load-bearing (file compiled without it, erw kept); it only declared the seam. needs_ours before [finiteHeartAInflationCMH, pontryaginDualLayerCongr, tateSurjInflation]; after removing the erw via simp it was [pontryaginDualLayerCongr]; final: row OK. |
+  | l.408/409 erw x4 | cofinalNonposASideLeg | REMOVED: two private `fun _ _ => rfl` evaluation lemmas stated at the leg's exact spelling (cofinalNonposASideLeg_lhs_apply: PontryaginDual.map (finiteHeartAInflationCMH …) χ y = χ (ofAdd (inf.hom (toAdd y))), with the MonoidHom ascription at the tateCohomologyFunctor-object types; cofinalNonposASideLeg_rhs_apply: the whole RHS `(tau2.comp (pdlc …).symm.toMonoidHom) χ y` = χ (ofAdd (primal-match composite)) ). Proof is now `rw [lhs_apply, rhs_apply, happ]`. |
+  No definition tagged; no new verdict file (the rfl lemmas are module-local evaluation lemmas, rfl-api bucket).
+
+  Lessons:
+  - Next time an `erw` sits on a pointwise Pontryagin-dual goal whose coercion carries a different object spelling (`tateCohomology X n` vs `(tateCohomologyFunctor n).obj X`), write a private `∀ χ y, … := fun _ _ => rfl` evaluation lemma by copying the statement's own LHS/RHS (with a `(… : A →* B)` ascription at the statement's types when the statement coerces a ContinuousMonoidHom); plain `rw` then fires, and evaluating the WHOLE side at once (not piecewise via simp of the wrapper's API lemmas) is what removed the last `ours` need (pontryaginDualLayerCongr).
+  - Next time, test each `respectTransparency` flag for build-load-bearing-ness first (`lake env lean` on the file, ~5 s): this leg's flag was dead at build level and only declared a seam; it is the seam (seamcheck), not the build, that decides what the fix must reach.
+  - Watch for seamcheck's `weak_markers` text match: a comment containing the word `erw` is reported as an erw marker; phrase comments without the bare token.
+  - When a flag falls but the row still FAILs on convention-only constants, rule 6 forbids deleting the annotation: re-key it to `<Module>::upstream::<decl>` (the gate ignores non-ours rows, so nothing else checks this).

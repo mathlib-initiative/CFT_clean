@@ -99,7 +99,8 @@ private noncomputable local instance instFintypeOfFiniteHfixCFreeReconcile (α :
 
 /-- **`mapIso(P).inv ≫ CP(e, refl).inv = CP(e, P).inv`.**  Coefficient naturality of the
 compatible-pair Tate iso at `g = 𝟙 B`, `fₐ = P.hom`: `CP(e, P) = CP(e, refl) ≪≫ mapIso P`.
-Extracted from the honest PRE reconciliation (`PORT_STANDARD.md` §3 rule 7). -/
+Extracted from the honest PRE reconciliation and reused by the POST
+(`PORT_STANDARD.md` §3 rule 7). -/
 -- blueprint.tex foundations:conj (Prop. 1.18) — CP(e,P) = CP(e,refl) ≪≫ map P
 lemma tateCP_mapIso_inv_comp_refl_inv {k : Type u} [CommRing k]
     {H₁ H₂ : Type u} [Group H₁] [Group H₂] [Finite H₁] [Finite H₂]
@@ -299,15 +300,13 @@ theorem cofinalNonposHomSideLayerResidualPrimalMatchHfixCFreePRE (i : ℤ)
             (Iso.refl (Rep.res (cofinalResidualQuotientEquiv W).toMonoidHom
               ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj
                   (Rep.quotientToInvariants C (W : Subgroup G))))) i).inv := by
-  -- Length (rule 7; 238 lines at port-source, 123 now): the extraction attempt moved the
-  -- residual coefficient identity (`nonposHomHfixCFreePRE_residual`), the generic
-  -- `tateCP_mapIso_inv_comp_refl_inv` and the collapse iso
-  -- (`nonposHomHfixCFreeResidualCollapseIso`) out.  What remains is intrinsic: nine instance
-  -- `let`s from the statement's `letI` telescope, and `hRHS`, whose `e1`/`e2`/`calc` steps only
-  -- re-associate composites whose *types* are ~10 lines each; port-source spells the
-  -- re-association out because `rw` hits motive errors across the semireducible
-  -- `cofinalNonposReducedQuot` spelling (its in-proof comment).  Strategy is the Route-1 PRE's;
-  -- not circular.
+  -- Length (rule 7; 238 lines at port-source, 40 now): the residual coefficient identity
+  -- (`nonposHomHfixCFreePRE_residual`), the generic `tateCP_mapIso_inv_comp_refl_inv` and the
+  -- collapse iso (`nonposHomHfixCFreeResidualCollapseIso`) are extracted; port-source's
+  -- 75-line `hRHS` re-association (`e1`/`e2`/`calc`, written against motive errors on the then
+  -- semireducible `cofinalNonposReducedQuot`, now `@[implicit_reducible]`) is one `rw` chain.
+  -- What remains: seven instance `let`s from the statement's `letI` telescope, and `hmor`, whose
+  -- statement spells ~10-line types.  Strategy is the Route-1 PRE's; not circular.
   let : (V : Subgroup G).Normal := V.isNormal'
   let : (W : Subgroup G).Normal := W.isNormal'
   let : ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))).Normal :=
@@ -335,102 +334,11 @@ theorem cofinalNonposHomSideLayerResidualPrimalMatchHfixCFreePRE (i : ℤ)
     simp only [Iso.trans_inv, Functor.mapIso_inv, Functor.mapIso_hom, Iso.symm_inv,
       Category.assoc, Iso.inv_hom_id_assoc]
     rfl
-  -- Transform the honest deflation-transport source RHS into `ψ_tate ≫ CP(e, P).inv`.
-  have hRHS :
-      (_root_.tateCohomologyFunctor i).map
-            (resIhomIso (cofinalNonposReducedQuot V W hVW)
-              (Rep.quotientToInvariants (Rep.quotientToInvariants A (V : Subgroup G))
-                ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))))
-              (Rep.quotientToInvariants (Rep.quotientToInvariants C (V : Subgroup G))
-                ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))))).inv
-          ≫ (_root_.tateCohomologyFunctor i).map
-              (residualNonposHomCollapseCoeffMor A C V W hVW hfixA)
-          ≫ (Foundations.tateCohomologyIsoOfCompatiblePair (cofinalResidualQuotientEquiv W)
-              (Iso.refl (Rep.res (cofinalResidualQuotientEquiv W).toMonoidHom
-                ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj
-                    (Rep.quotientToInvariants C (W : Subgroup G))))) i).inv
-        = (_root_.tateCohomologyFunctor i).map (nonposCoeffTransportMor A C V W hVW hfixA)
-          ≫ (Foundations.tateCohomologyIsoOfCompatiblePair (cofinalResidualQuotientEquiv W) P
-              i).inv := by
-    -- Fold the two leading `map`s (`resIhomIso q̄` cancels the leading `resIhomIso q̄`
-    -- of the honest collapse morphism), leaving `ψ_tate ≫ mapIso(P).inv`.
-    have hlead :
-        (_root_.tateCohomologyFunctor i).map
-              (resIhomIso (cofinalNonposReducedQuot V W hVW)
-                (Rep.quotientToInvariants (Rep.quotientToInvariants A (V : Subgroup G))
-                  ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))))
-                (Rep.quotientToInvariants (Rep.quotientToInvariants C (V : Subgroup G))
-                  ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))))).inv
-            ≫ (_root_.tateCohomologyFunctor i).map
-                (residualNonposHomCollapseCoeffMor A C V W hVW hfixA)
-          = (_root_.tateCohomologyFunctor i).map (nonposCoeffTransportMor A C V W hVW hfixA)
-            ≫ ((_root_.tateCohomologyFunctor i).mapIso P).inv := by
-      -- Prove the two `map_comp` splits on their *own* spelling (LHS all-cofinal, RHS
-      -- all-homReduced) and bridge across the semireducible `cofinalNonposReducedQuot`
-      -- wrapper only via `congrArg`/`exact`, which tolerate the defeq at default
-      -- transparency.
-      have e1 :
-          (_root_.tateCohomologyFunctor i).map
-                (resIhomIso (cofinalNonposReducedQuot V W hVW)
-                  (Rep.quotientToInvariants (Rep.quotientToInvariants A (V : Subgroup G))
-                    ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))))
-                  (Rep.quotientToInvariants (Rep.quotientToInvariants C (V : Subgroup G))
-                    ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))))).inv
-              ≫ (_root_.tateCohomologyFunctor i).map
-                  (residualNonposHomCollapseCoeffMor A C V W hVW hfixA)
-            = (_root_.tateCohomologyFunctor i).map
-                ((resIhomIso (cofinalNonposReducedQuot V W hVW)
-                    (Rep.quotientToInvariants (Rep.quotientToInvariants A (V : Subgroup G))
-                      ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))))
-                    (Rep.quotientToInvariants (Rep.quotientToInvariants C (V : Subgroup G))
-                      ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))))).inv
-                  ≫ residualNonposHomCollapseCoeffMor A C V W hVW hfixA) :=
-        ((_root_.tateCohomologyFunctor i).map_comp _ _).symm
-      have e2 :
-          (_root_.tateCohomologyFunctor i).map (nonposCoeffTransportMor A C V W hVW hfixA)
-              ≫ ((_root_.tateCohomologyFunctor i).mapIso P).inv
-            = (_root_.tateCohomologyFunctor i).map
-                (nonposCoeffTransportMor A C V W hVW hfixA ≫ P.inv) := by
-        rw [Functor.mapIso_inv, ← CategoryTheory.Functor.map_comp]
-      rw [e1, e2]
-      exact congrArg (_root_.tateCohomologyFunctor i).map hmor
-    -- Post-compose with the group-relabel leg via `congrArg`/`Category.assoc` to avoid
-    -- `rw`-motive defeq issues (`cofinalNonposReducedQuot` is a semireducible wrapper of
-    -- `homReducedQuot`, so the two domain spellings differ syntactically).
-    calc
-      _ = ((_root_.tateCohomologyFunctor i).map
-              (resIhomIso (cofinalNonposReducedQuot V W hVW)
-                (Rep.quotientToInvariants (Rep.quotientToInvariants A (V : Subgroup G))
-                  ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))))
-                (Rep.quotientToInvariants (Rep.quotientToInvariants C (V : Subgroup G))
-                  ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))))).inv
-            ≫ (_root_.tateCohomologyFunctor i).map
-                (residualNonposHomCollapseCoeffMor A C V W hVW hfixA))
-          ≫ (Foundations.tateCohomologyIsoOfCompatiblePair (cofinalResidualQuotientEquiv W)
-              (Iso.refl (Rep.res (cofinalResidualQuotientEquiv W).toMonoidHom
-                ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj
-                    (Rep.quotientToInvariants C (W : Subgroup G))))) i).inv :=
-        (Category.assoc _ _ _).symm
-      _ = ((_root_.tateCohomologyFunctor i).map (nonposCoeffTransportMor A C V W hVW hfixA)
-            ≫ ((_root_.tateCohomologyFunctor i).mapIso P).inv)
-          ≫ (Foundations.tateCohomologyIsoOfCompatiblePair (cofinalResidualQuotientEquiv W)
-              (Iso.refl (Rep.res (cofinalResidualQuotientEquiv W).toMonoidHom
-                ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj
-                    (Rep.quotientToInvariants C (W : Subgroup G))))) i).inv :=
-        congrArg (· ≫ _) hlead
-      _ = (_root_.tateCohomologyFunctor i).map (nonposCoeffTransportMor A C V W hVW hfixA)
-          ≫ (((_root_.tateCohomologyFunctor i).mapIso P).inv
-            ≫ (Foundations.tateCohomologyIsoOfCompatiblePair (cofinalResidualQuotientEquiv W)
-                (Iso.refl (Rep.res (cofinalResidualQuotientEquiv W).toMonoidHom
-                  ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj
-                      (Rep.quotientToInvariants C (W : Subgroup G))))) i).inv) :=
-        Category.assoc _ _ _
-      _ = (_root_.tateCohomologyFunctor i).map (nonposCoeffTransportMor A C V W hVW hfixA)
-          ≫ (Foundations.tateCohomologyIsoOfCompatiblePair (cofinalResidualQuotientEquiv W) P
-              i).inv :=
-        congrArg (_ ≫ ·) hCP
-  rw [hres]
-  exact hRHS.symm
+  -- Fold: `ψ_tate ≫ CP(e, P).inv = ψ_tate ≫ mapIso(P).inv ≫ CP(e, refl).inv` (`hCP`), then
+  -- both sides are `map (_ ≫ _) ≫ CP(e, refl).inv`, equal by `hmor`.
+  rw [hres, ← hCP, Functor.mapIso_inv, ← Functor.map_comp_assoc, ← Functor.map_comp_assoc,
+    hmor]
+
 theorem layerCompatMorOfTrivial_isIso {k : Type} [CommRing k]
     {H₁ H₂ : Type} [Group H₁] [Group H₂] (e : H₁ ≃* H₂)
     {B : Rep k H₂} {D : Rep k H₁} (φ : D ⟶ Rep.res e.toMonoidHom B)
@@ -1162,15 +1070,15 @@ theorem cofinalNonposHomSideLayerResidualPrimalMatchHfixCFreePOST (i : ℤ)
               (Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants A
                   (W : Subgroup G))).obj (Rep.quotientToInvariants C (W : Subgroup G)))
                 (Foundations.quotOfQuot (W : Subgroup G) (V : Subgroup G))))) i).inv := by
-  -- Length (rule 7, 57 lines): necessary — instance `let`s from the statement plus one
-  -- naturality bridge (`map mor ≫ CP(eQ, refl).inv` → `CP(eQ, (asIso mor).symm).inv`) before
-  -- the all-iso reconciliation `…POST_alliso`, which carries the real work.  Not circular.
+  -- Length (rule 7, 36 lines): instance `let`s from the statement, then the naturality bridge
+  -- (`map mor ≫ CP(eQ, refl).inv` → `CP(eQ, (asIso mor).symm).inv`) is the extracted
+  -- `tateCP_mapIso_inv_comp_refl_inv`, and `…POST_alliso` carries the real work.  Not circular.
   -- MACHINE-CHECKED REDUCTION.  The honest layer-compat morphism `mor` is an
   -- isomorphism on the fixed layer (child `…-2-2-1`, `IsIso` fact below); with
   -- `K := (asIso mor).symm : res eQ M_B ≅ M_A`, the mixed target leg
   -- `map(mor) ≫ CP(eQ, refl).inv` folds into the single compatible-pair iso
   -- `CP(eQ, K).inv` by coefficient-module naturality of the compatible-pair Tate iso
-  -- (`tateCohomologyIsoOfCompatiblePair_naturality`, using `K.inv = mor`).  The
+  -- (`tateCP_mapIso_inv_comp_refl_inv`, using `K.inv = mor`).  The
   -- residual all-isomorphism reconciliation is child `…-2-2-2`.
   let : (V : Subgroup G).Normal := V.isNormal'
   let : (W : Subgroup G).Normal := W.isNormal'
@@ -1189,36 +1097,12 @@ theorem cofinalNonposHomSideLayerResidualPrimalMatchHfixCFreePOST (i : ℤ)
   let : DecidableEq ((G ⧸ (W : Subgroup G)) ⧸
       ((W : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G)))) := Classical.decEq _
   have hiso := residualNonposHomLayerCompatMor_isIso A C V W hVW hfixA
-  -- The honest layer-compat morphism's induced iso `M_A ≅ res eQ M_B`, and `K := its symm`.
-  set MB :=
-      Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj
-          (Rep.quotientToInvariants C (W : Subgroup G)))
-      (Foundations.quotOfQuot (W : Subgroup G) (V : Subgroup G)) with hMB
-  set K := (asIso (residualNonposHomLayerCompatMor A C V W hVW hfixA)).symm with hKdef
-  -- Coefficient-module naturality: `CP(eQ, K) = CP(eQ, refl) ≪≫ mapIso K`.
-  have hnat := Foundations.tateCohomologyIsoOfCompatiblePair_naturality
-    (residualNonposHomQuotEquiv V W hVW)
-    (Iso.refl (Rep.res (residualNonposHomQuotEquiv V W hVW).toMonoidHom MB))
-    K (𝟙 MB) K.hom (by rw [CategoryTheory.Functor.map_id, Iso.refl_hom]) i
-  rw [CategoryTheory.Functor.map_id, Category.id_comp] at hnat
-  have hCPiso :
-      Foundations.tateCohomologyIsoOfCompatiblePair (residualNonposHomQuotEquiv V W hVW) K i
-        = Foundations.tateCohomologyIsoOfCompatiblePair (residualNonposHomQuotEquiv V W hVW)
-            (Iso.refl (Rep.res (residualNonposHomQuotEquiv V W hVW).toMonoidHom MB)) i
-          ≪≫ (_root_.tateCohomologyFunctor i).mapIso K := by
-    refine Iso.ext ?_
-    simp only [Iso.trans_hom, Functor.mapIso_hom]
-    exact hnat
-  -- The naturality bridge: `map(mor) ≫ CP(eQ, refl).inv = CP(eQ, K).inv`.
-  have hbridge :
-      (_root_.tateCohomologyFunctor i).map (residualNonposHomLayerCompatMor A C V W hVW hfixA)
-          ≫ (Foundations.tateCohomologyIsoOfCompatiblePair (residualNonposHomQuotEquiv V W hVW)
-              (Iso.refl (Rep.res (residualNonposHomQuotEquiv V W hVW).toMonoidHom MB)) i).inv
-        = (Foundations.tateCohomologyIsoOfCompatiblePair (residualNonposHomQuotEquiv V W hVW)
-              K i).inv := by
-    rw [hCPiso, Iso.trans_inv, Functor.mapIso_inv]
-    -- `K.inv = (asIso mor).symm.inv = (asIso mor).hom = mor` (defeq).
-    rfl
+  -- The naturality bridge `map(mor) ≫ CP(eQ, refl).inv = CP(eQ, (asIso mor).symm).inv` is
+  -- `tateCP_mapIso_inv_comp_refl_inv` at `P := (asIso mor).symm`; `Iso.symm_inv`/`asIso_hom`
+  -- turn its `mapIso(P).inv` into `map mor`.
+  have hbridge := tateCP_mapIso_inv_comp_refl_inv (residualNonposHomQuotEquiv V W hVW)
+    (asIso (residualNonposHomLayerCompatMor A C V W hVW hfixA)).symm i
+  rw [Functor.mapIso_inv, Iso.symm_inv, asIso_hom] at hbridge
   rw [hbridge]
   exact cofinalNonposHomSideLayerResidualPrimalMatchHfixCFreePOST_alliso A C i V W hVW hfixA
 

@@ -94,6 +94,7 @@ internal hom of the genuine fine module `D = C^W-par`, with NO `res q̄` wrappin
 (contrast the coarse `residualNonposHomCoeffRecon`, whose target is
 `res q̄ (ihom (A^V-par) (C^V-par))`). -/
 -- blueprint.tex tn:nakayama-tate (dual form) — GENUINE nonpos Hom-side RHS coefficient recon
+@[implicit_reducible]
 noncomputable def residualNonposHomCoeffReconGenuine (V W : OpenNormalSubgroup G)
     (hVW : (W : Subgroup G) ≤ (V : Subgroup G))
     (hfixA : IsFixedBy A (V : Subgroup G)) :
@@ -156,6 +157,7 @@ This is the `φ : Rep.res e A ≅ B` argument for
 `A = ihom (A^W)(C^W)`, `B = ihom (res q̄ A^V-par)(C^W-par)`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29); tn:nakayama-tate (dual form)
 -- GENUINE nonpos Hom-side residual collapse coeff iso (honest C^W, no hfixC)
+@[implicit_reducible]
 noncomputable def residualNonposHomCollapseCoeffIsoGenuine (V W : OpenNormalSubgroup G)
     (hVW : (W : Subgroup G) ≤ (V : Subgroup G))
     (hfixA : IsFixedBy A (V : Subgroup G)) :
@@ -333,6 +335,7 @@ by `V`, since the `C`-slot conjugation factor `C.ρ u` is the identity only unde
 gives the SAME iso `deflation_compatiblePair_naturality_general` consumes as `φQ`
 (both are pinned to `fixedRepCompatIso` there), while carrying only `hfixA`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — GENUINE nonpos Hom-side residual layer coeff iso
+@[implicit_reducible]
 noncomputable def residualNonposHomLayerCompatIsoGenuine (V W : OpenNormalSubgroup G)
     (hVW : (W : Subgroup G) ≤ (V : Subgroup G))
     (hfixA : IsFixedBy A (V : Subgroup G)) :
@@ -388,6 +391,16 @@ class-formation descent `cofinalNonposGenuineCoeffDescent A C W V hVW` (honest
 `C^V`/`C^W` split).  The crux underlying-vector identity is now the genuine collapse
 coeff apply lemma `residualNonposHomCollapseCoeffIsoGenuine_hom_hom_apply_coe`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — GENUINE nonpos Hom-side STEP-B POST clause
+-- Long proof (≈125 lines); three questions (PORT_STANDARD.md §3 rule 6):
+-- * Is the length necessary?  ≈30 lines re-enter the statement's instance context and name the
+--   coefficient iso `φEL`; the group-iso clause is a pointwise computation on `⟦⟦g⟧⟧`, and the
+--   coefficient clause an "identity on vectors" computation.
+-- * Extract / fix a construction?  Done: the two coset computations now use the landed coarse
+--   POST's API lemmas `kerQuotEquiv_cofinalNonposReducedQuot_symm_mk` /
+--   `residualNonposHomQuotEquiv_mk` (−27 lines, and the default-transparency rewrite they hid is
+--   gone).  The rest folds five compatible pairs into one, the same intrinsic bookkeeping as the
+--   landed coarse POST (`CofinalLayerHomTNNonposResidualPrimalMatch.lean`).
+-- * Suboptimal or circular?  No; it mirrors the landed coarse POST step for step.
 theorem cofinalNonposHomSideLayerResidualPrimalMatchPOSTGenuine (i : ℤ) (hi : i ≤ 0)
     (V W : OpenNormalSubgroup G)
     (hVW : (W : Subgroup G) ≤ (V : Subgroup G))
@@ -507,39 +520,12 @@ theorem cofinalNonposHomSideLayerResidualPrimalMatchPOSTGenuine (i : ℤ) (hi : 
           (le_refl _) (QuotientGroup.mk (QuotientGroup.mk g))
         = QuotientGroup.mk g :=
       quotientQuotientEquivQuotient_mk_mk (V : Subgroup G) (V : Subgroup G) (le_refl _) g
-    have hInf : (QuotientGroup.quotientQuotientEquivQuotient (W : Subgroup G)
-        (V : Subgroup G) hVW).symm
-          (QuotientGroup.mk g) = QuotientGroup.mk (QuotientGroup.mk g) := by
-      rw [MulEquiv.symm_apply_eq]
-      simp
-    have hKer : (kerQuotEquiv qbar hqs).symm
-          (QuotientGroup.mk (QuotientGroup.mk g))
-        = QuotientGroup.mk (QuotientGroup.mk (QuotientGroup.mk g)) := by
-      rw [MulEquiv.symm_apply_eq, kerQuotEquiv_mk]
-      change qbar (QuotientGroup.mk (QuotientGroup.mk g)) = QuotientGroup.mk (QuotientGroup.mk g)
-      rw [hqbar]
-      change QuotientGroup.map _ _ (homReducedBase V W hVW)
-          (homReduced_N_le V W V W hVW hVW)
-          (QuotientGroup.mk (QuotientGroup.mk g)) = _
-      rw [QuotientGroup.map_mk, homReducedBase_mk]
-    have hRes : (residualNonposHomQuotEquiv V W hVW)
-          (QuotientGroup.mk (QuotientGroup.mk (QuotientGroup.mk g)))
-        = QuotientGroup.mk (QuotientGroup.mk g) := by
-      change (QuotientGroup.congr _ _ (cofinalResidualQuotientEquiv W) _)
-          (QuotientGroup.mk (QuotientGroup.mk (QuotientGroup.mk g)))
-        = QuotientGroup.mk (QuotientGroup.mk g)
-      rw [QuotientGroup.congr_mk]
-      have he : cofinalResidualQuotientEquiv W
-          (QuotientGroup.mk (QuotientGroup.mk g)) = QuotientGroup.mk g := by
-        -- `rw` was tried and fails: the double coset lives in the quotient by
-        -- `Subgroup.map (mk' W) W` (the type of `cofinalResidualQuotientEquiv`), while
-        -- `reciprocityQuotientEquiv_mk` is stated at the quotient by `reciprocityDelta W W`
-        -- (a plain `def`); only default-transparency `kabstract` identifies the two.
-        erw [cofinalResidualQuotientEquiv, reciprocityQuotientEquiv_mk]
-        rfl
-      rw [he]
+    have hInf : (QuotientGroup.quotientQuotientEquivQuotient (W : Subgroup G) (V : Subgroup G)
+          hVW).symm (QuotientGroup.mk g) = QuotientGroup.mk (QuotientGroup.mk g) :=
+      QuotientGroup.quotientQuotientEquivQuotient_symm_mk _ _ hVW g
     simp only [MulEquiv.trans_apply, MulEquiv.symm_symm, MulEquiv.refl_apply]
-    rw [hQQ, hInf, hMid, hKer, hRes]
+    rw [hQQ, hInf, hMid, kerQuotEquiv_cofinalNonposReducedQuot_symm_mk,
+      residualNonposHomQuotEquiv_mk]
   · -- Coefficient linear-map equality: every coefficient iso is identity on vectors.
     -- Coefficient underlying-linear-map equality of the two folded compatible pairs.
     -- Every component coefficient iso (`φEL = homFixedRepIso`, `reverseCoeff` of
@@ -597,6 +583,17 @@ endpoints differ (honest fine `C^W-par` in place of the coarse pulled-back
 `HCR_gen` is coefficient-agnostic (depends only on the shared prefix `P`), so its
 proof carries over verbatim. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — GENUINE nonpos Hom-side STEP-B PRE clause
+-- Long proof (≈120 lines); three questions (PORT_STANDARD.md §3 rule 6):
+-- * Is the length necessary?  Mostly: ≈10 lines re-enter the statement's `letI` instance
+--   context, ≈45 lines are the explicit `set` coefficient composites (`P`, `gW`, `psi1`) and the
+--   unfoldings `heL`/`hf1` that name them; the proof proper is three compatible-pair moves
+--   (coefficient naturality, `_trans`, `_congr_group`), each a few lines.
+-- * Extract / fix a construction?  Considered, as for the landed coarse PRE: the general
+--   "absorb a coefficient iso into a compatible pair" lemma is
+--   `tateCohomologyIsoOfCompatiblePair_naturality` itself, and `hCeIso` is specific to
+--   `residualNonposHomCollapseCoeffIsoGenuine`.  The remaining length is the bookkeeping of five
+--   distinct coefficient isos and is intrinsic to the statement.
+-- * Suboptimal or circular?  No; same shape as the landed coarse PRE.
 theorem cofinalNonposHomSideLayerResidualPrimalMatchPREGenuine (i : ℤ)
     (V W : OpenNormalSubgroup G)
     (hVW : (W : Subgroup G) ≤ (V : Subgroup G))
@@ -771,6 +768,12 @@ genuine analogue of the landed `nonposHomMidDeflationRecon`/`…PRE`/`…POST` c
 the honest C^V/C^W split replacing the coarse `res q̄ C^W`). -/
 -- blueprint.tex cf:nakayama-tate-profinite (i ≤ 0) ; tn:nakayama-tate (dual form)
 -- foundations:inf-res (Prop. 1.29) — GENUINE nonpos Hom-side primal deflation match
+-- Long proof (≈64 lines); three questions (PORT_STANDARD.md §3 rule 6):
+-- * Is the length necessary?  ≈20 lines re-enter the statement's instance context and `set` the
+--   residual coefficients; STEP A is one application of
+--   `deflation_compatiblePair_naturality_general`, STEP B three rewrites.
+-- * Extract / fix a construction?  PRE, POST and the MID recon are already extracted lemmas.
+-- * Suboptimal or circular?  No; the landed coarse match has the same shape.
 theorem cofinalNonposHomSideLayerResidualPrimalMatchGenuine (i : ℤ) (hi : i ≤ 0)
     (V W : OpenNormalSubgroup G)
     (hVW : (W : Subgroup G) ≤ (V : Subgroup G))

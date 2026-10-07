@@ -179,6 +179,7 @@ noncomputable def residualInflationHgammaPsi
     ≪≫ (residualCoeffReconIsoC C U K (reciprocity_le_toSubgroup K U hKU) hfixU).symm
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+set_option backward.isDefEq.respectTransparency false in
 /-- **`ψ` is the same vector-identity as `φ = (cofinalResidualLayerCollapseIso C U).symm`.**
 Discharges the `hψ` hypothesis of `residualTateSurjInflation_transport`: both
 underlying maps send a `C^U`-vector to the same underlying `C`-vector. -/
@@ -197,6 +198,7 @@ theorem residualInflationHgammaPsi_hom
 
 set_option linter.unusedDecidableInType false in
 omit [TotallyDisconnectedSpace G] in
+set_option backward.isDefEq.respectTransparency false in
 /-- **STEP 3 of the `hgamma`-at-`q̄` assembly (the residual-collapse class transport).**
 After STEP 1 + the compatible-pair transport `residualTateSurjInflation_transport`, the
 remaining obligation is to identify the domain compatible-pair Tate iso `iso_dom`
@@ -215,6 +217,15 @@ using `cofinalResidualCocycleLayer_eq_transport` (K side) and `mapCocycles₂` f
 `#ker q̄ = #ker (reciprocitySurj K U hKU)` via `homReducedQuot_conj_reciprocitySurj` +
 `QuotientGroup.ker_map`. -/
 -- blueprint.tex eq:finrec-infl-gamma / cf:inv-map(ii) — STEP 3: residual-collapse class transport
+-- Long proof (≈70 lines); three questions (PORT_STANDARD.md §3 rule 6):
+-- * Is the length necessary?  Yes: it is one naturality square of
+--   `tateCohomologyIsoOfCompatiblePair` (`hcomp`, a vector-level identity), its application to
+--   the inflated class, STEP 2 (`tateSurjInflation_fixedIncl_inflGammaRel`) and the
+--   `#ker π₂ = #ker q̄` reconciliation through `homReducedQuot_conj_reciprocitySurj`.
+-- * Extract / fix a construction?  The `#ker` reconciliation is shared verbatim with
+--   `residualInflationForwardHgammaClassId`; it is ≈10 lines with statement-specific subgroups,
+--   so it stays inline.  `residualInflationHgammaPsi` is a wrapper and is tagged.
+-- * Suboptimal or circular?  No.
 theorem residualInflationHgamma_step3
     (C : Rep ℤ G) (fm : FormationModule C)
     (U K : OpenNormalSubgroup G) (hKU : K ⟶ U)
@@ -504,6 +515,7 @@ theorem residualInflationForwardHgammaPsi_hom
 
 set_option linter.unusedDecidableInType false in
 omit [TotallyDisconnectedSpace G] in
+set_option backward.isDefEq.respectTransparency false in
 /-- **STEP C — the honest `cf:inv-map`(ii) inflation-of-fundamental-class identity.**
 The genuinely-new content isolated by the STEP A/STEP B machine-checked reduction of
 `residualInflationForwardHgamma`: a pure cocycle-*class* comparison over `Q_K`, with
@@ -527,6 +539,13 @@ reintroduces `hfixU`).  Models for the `#ker` bookkeeping: `residualInflationHga
 inclusion). -/
 -- blueprint.tex eq:finrec-infl-gamma / cf:inv-map(ii) — STEP C: honest
 -- inflation-of-fundamental-class identity
+-- Long proof (≈80 lines); three questions (PORT_STANDARD.md §3 rule 6):
+-- * Is the length necessary?  Yes: reverse STEP A / STEP B, STEP 1
+--   (`residualInflationHgamma_step1`), the compatible-pair transport, one naturality square
+--   (`hcomp`), STEP 2 and the `#ker π₂ = #ker q̄` reconciliation, each a few lines.
+-- * Extract / fix a construction?  The steps are already extracted lemmas (STEP A/B/1/2 and the
+--   transport); what remains is their glue.
+-- * Suboptimal or circular?  No; it is the morphism-route twin of `residualInflationHgamma`.
 theorem residualInflationForwardHgammaClassId
     (C : Rep ℤ G) (fm : FormationModule C)
     (U K : OpenNormalSubgroup G) (hKU : K ⟶ U)

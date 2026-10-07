@@ -110,6 +110,15 @@ finite-layer `inflationMap hWV`, then `reciprocityLayer_inflGammaRel`
 `classIsoCocycle_hcompat` for the transported W-side class. -/
 -- blueprint.tex eq:finrec-infl-gamma; cf:nakayama-tate-profinite (i ≤ 0)
 -- (ordinary group-cohomology core of the residual hgamma)
+-- Long proof (≈75 lines); three questions (PORT_STANDARD.md §3 rule 6):
+-- * Is the length necessary?  ≈15 lines re-enter the statement's instance context; the rest is
+--   the six numbered steps of the docstring, each one application of a landed lemma
+--   (`cofinalResidualLayer_collapse`, `cofinalNonposResOrdinarySquare`,
+--   `infTransRelabel_injective`, `H2π_map_classIsoCocycle`) plus the finite index count (6a).
+-- * Extract / fix a construction?  The index count `[V:W] = #ker q̄` (≈15 lines) is specific to
+--   `cofinalNonposReducedQuot`; the general content (`relIndex_ker`, `comap_equiv_eq_map_symm'`)
+--   is already Mathlib's.  No construction is wrong.
+-- * Suboptimal or circular?  No; the injectivity of the two relabels reduces the goal directly.
 theorem cofinalNonposResidualHgammaCore
     (C : Rep ℤ G) (fm : FormationModule C) (V W : OpenNormalSubgroup G)
     (hWV : (W : Subgroup G) ≤ (V : Subgroup G)) (hfix : IsFixedBy C (V : Subgroup G)) :

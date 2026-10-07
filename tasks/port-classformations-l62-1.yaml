@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l62-1
 title: "Port 6 ClassFormations module(s), import level 62, slab 19: CofinalLayerF2DomainCoeff, CofinalLayerF2ResidualCore, CofinalLayerHomTNNonposResidualPrimalMatch, CofinalLayerHomTNPosResidualCoeffTransportFactor, FiniteNakayamaTatePontryaginNatDeflGenuineCup, ResidualTateSurjInflationTransport"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l01-2, port-classformations-l47-3, port-classformations-l48-2, port-classformations-l49-2, port-classformations-l50-2, port-classformations-l56-1, port-classformations-l61-1, port-classformations-l61-2]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."
@@ -60,3 +60,41 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10-07 (worker, worktree_000569): all six modules ported, green, warning-free.
+  Retired names: `fixedRep` → `Rep.quotientToInvariants` (and dropped from `open CFT.ProfiniteCohomology (…)`),
+  `Foundations.tateCohomology` → `tateCohomology`, `Foundations.tateCohomologyFunctor` → `_root_.tateCohomologyFunctor`,
+  `tateCohomologyFunctor (k := ℤ)` → `(R := ℤ)`, `Foundations.infTransEquiv` → `QuotientGroup.quotientQuotientEquivQuotient`
+  (its `_comp_mk'_mk'` proof → `quotientQuotientEquivQuotient_symm_mk`), `map_hom_congr hg _ _ (DFunLike.ext _ _ h)` →
+  `groupCohomology.map_congr hg (LinearMap.ext h)`. `finiteHeartHomDeflation` is now an alias of `tateSurjDeflation`, so
+  PrimalMatch's `rw [finiteHeartHomDeflation, …]` needed `tateSurjDeflation` added.
+  File-level `attribute [local instance] Fintype.ofFinite` → named private instances in ResidualCore and GenuineCup (dead in the
+  other three files). Both `erw [cofinalResidualQuotientEquiv, reciprocityQuotientEquiv_mk]` → Mathlib's
+  `quotientQuotientEquivQuotient_apply_mk`. One `respectTransparency false in` (ihom triviality) was not load-bearing: removed.
+  Tagged `@[implicit_reducible]` (13 wrappers, verdict files under dashboard/definitions/): in PrimalMatch
+  `residualNonposHomQuotEquiv`, `residualNonposHomCollapseCoeffIso`, `residualNonposHomLayerCompatIso`, `residualNonposHomCoeffRecon`,
+  `cofinalLayerCoeffRepIso`; `cofinalF2DomainCoeffBridge`; landed: `residualCoeffReconIsoC`, `cofinalNonposCoeffTransport`,
+  `ihomCongrMor`, `DeflCupGenuineAt`, `finiteHeartHomDeflationGenuineMul`, `cofinalResidualZrepCollapseIso`, `…IsoQ`.
+  API lemmas added (PrimalMatch): `residualNonposHomQuotEquiv_mk`, `kerQuotEquiv_cofinalNonposReducedQuot_symm_mk`.
+  Declared seams (annotated; every CFT definition cites an existing api-lemma/difficult verdict): PrimalMatch PRE, POST, main,
+  `residualNonposHomCollapseCoeffIso_hom_hom_apply_coe`; Factor `coeffTransportTateMor_hom_factor`; ResidualTateSurj
+  `tateSurjInflation_natural_of_compatible`; F2DomainCoeff `ihomPreIso_trivialFixedZrep_symm_comp_coeffModuleTateHomMap`
+  (+ one upstream annotation, `ihom_apply_eq_self_of_apply_eq_one`). All `.types false in` markers re-tested: load-bearing.
+  Long proofs: ResidualCore main (98), PrimalMatch PRE (120), POST (125, after extracting two API lemmas), main (64): comments
+  above each; the remaining length is statement-mirroring instance/`set` context.
+  Follow-up for the owner of DeflationCupProjection: its literal-degree API `tateSurjInflation_two` sits downstream of
+  ResidualTateSurjInflationTransport; moving it next to `tateSurjInflation` (FiniteNakayamaTatePontryaginNat) would clear that seam.
+
+  Lessons:
+  - Next time a port-source proof does `rw [someAlias]` and the alias's body changed in an earlier port (here
+    `finiteHeartHomDeflation` became `tateSurjDeflation …`), add the new head to the same `rw` — the error shows the new head in
+    the goal ("did not find deflation … in … tateSurjDeflation …").
+  - Next time `erw [cofinalResidualQuotientEquiv, reciprocityQuotientEquiv_mk]; rfl` proves `e ⟦⟦g⟧⟧ = ⟦g⟧`, use
+    `QuotientGroup.quotientQuotientEquivQuotient_apply_mk _ _ _ g` (both wrappers are `@[implicit_reducible]`): no `erw`, no seam.
+  - Watch for seamcheck minimisation cost on a proof that identifies two constructions by `rfl` (`show e₁.hom = e₂.hom from rfl`):
+    CofinalLayerF2DomainCoeff took ≈1280 s min_ms under load 20 (`python3 dashboard/tools/seamcheck.py … --jobs 1
+    CFT.ClassFormations.CofinalLayerF2DomainCoeff`), over the default 1500 s timeout on a busy box; run it in the background
+    with nohup at once, and never `pkill -f` a pattern that also matches your own shell command (it killed the tool call).
+  - `.lake/fixw.py`-style log-driven fixing (haveI/letI, show→change, `omit` cascade, `unusedDecidableInType`) cleared 116
+    warnings in 4 build rounds; after an `omit [DecidableEq Γ]`, re-test the paired `unusedDecidableInType false in` — it
+    became redundant on all four theorems where the omitted binder was the flagged one.

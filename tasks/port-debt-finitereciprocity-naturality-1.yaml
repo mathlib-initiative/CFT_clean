@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-finitereciprocity-naturality-1
 title: 'Debt reduction: CFT.FiniteReciprocity.Naturality — 3 set_option, 0 erw: mirror res-side proofs to drop 3 `.types`
   flags, else confirm upstream'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/FiniteReciprocity/Naturality.lean carries 3 scoped core set_options (all `backward.isDefEq.respectTransparency.types
@@ -95,3 +95,30 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 4, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-07 (worker, worktree_000600): DONE.
+  Counts before -> after (tactic lines; docstring hits at L52/L950 excluded): set_option core 3 -> 0; erw 0 -> 0;
+  `change` 4 -> 2 (the two inside `compZ_tate{Cor,Res}_compZ_symm` are gone; L370 and L1059 untouched).
+  Seamcheck: before (per the l48-1 annotations) hidden ours 0 / declared 3 (all needs_ours []); after (.lake/seams.json, uncached) hidden ours 0 /
+  declared 0; FAIL rows 16, all Mathlib-only needs except the pre-existing uncaptured `rho_smul_of_tateClass_smul`
+  (needs_ours [CFT.Cup.tateCup], ours-blocked check OK, unchanged). No CFT definition was tagged or given an API lemma
+  (none named), so no verdict files.
+  Per-site outcome (all three RELOCATED under rule 6, not reductions: the rows still fail `.implicit` on Mathlib-only
+  constants, now under `CFT.FiniteReciprocity.Naturality::upstream::<decl>` annotations; the old
+  `::backward.isDefEq.respectTransparency.types=false::` keys are deleted):
+  | site | decl | mechanism | outcome |
+  | L378 | compZ_tateCor_compZ_symm | `conv_rhs => rw [← (compZ ↑H).apply_symm_apply y]`; `exact key ((compZ ↑H).symm y)` | flag gone, relocated upstream (Representation.trivial) |
+  | L410 | tnTargetDual_dual_tateCor_eq_verLinear | outer `tnTargetDual_H` unfolding and the `hcdt` step via `congrArg`/`Eq.trans` instead of `rw` | flag gone, relocated upstream (Representation.trivial, CharacterModule.dual) |
+  | L731 | resDualTate_tnZeroDual_inv_tateZeroEvalIso | the 4-step `calc` replaced by the same steps chained with `Eq.trans` | flag gone, relocated upstream (Representation.trivial, Rep.ihom unit isos) |
+  Bonus: res-side twin `compZ_tateRes_compZ_symm` given the same conv_rhs/exact proof (drops a `change`).
+  sigdiff vs port/cft: rule 5 OK. GATE PASS (cached and PORT_GATE_SEAM_CACHE=none).
+  Lessons:
+  - Next time a `.types` flag guards a `rw`/`calc` across a definitional carrier (`Rep.res f (trivial) = trivial`),
+    try term mode first: `exact key x`, `Eq.trans`/`congrArg` chains and `conv_rhs => rw [← e.apply_symm_apply y]`
+    elaborate at default transparency and need no flag; only `rw` motives and `calc`'s `Trans` synthesis check at
+    `.implicit`. All three sites of this module went that way in ~10 tool calls.
+  - Next time, rewrite on the side that does NOT cross the carrier (expand `y = e (e.symm y)` on the RHS) instead of
+    collapsing `e (e.symm y)` inside a hypothesis whose type sits at the other carrier spelling: that removes the
+    `change` bridges too.
+  - Watch for: a removed flag whose row still fails `.implicit` on Mathlib-only constants is a RELOCATION (rule 6):
+    re-key its annotation to `<Module>::upstream::<decl>` with the seamcheck `needs`, do not count it as a reduction.

@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-tateles-1
 title: 'Debt reduction: CFT.ProfiniteCohomology.TateLES — 2 set_option, 4 erw: restate limit.π haves at V.1; retype δ off
   quotientToInvariantsFunctor'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'TateLES.lean (2046 lines) carries 2 scoped core set_options (both backward.isDefEq.respectTransparency.types false,
@@ -91,3 +91,32 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 4, "change": 7, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-07 (worker, worktree_000584). Counts before → after: set_option_core 2 → 2 (both kept, annotations
+  refreshed) · erw 4 → 0 · change 7 → 7. sigdiff `rule 5 OK`; GATE PASS (hidden ours 0, declared ours 0).
+
+  Per-site outcome:
+  | Site | Outcome | How |
+  |---|---|---|
+  | L740 `erw [hom_pi …]` | reduced (rw) | local `have hom_pi`/`inv_pi` restated at `limit.π G V.1`, closed by `rw [← Iso.eq_inv_comp, Functor.Initial.limitIso_inv]; exact (limit.pre_π G₁ F V).symm` (the `F.obj V ≟ V.1` step is `.implicit`-defeq because `trivializingIncl` is tagged; seamcheck: `continuous_tateProfiniteδNeg` absent from `fails`). No new lemma in LayerShortExact needed. |
+  | L740 `limMap_π M V` | reduced (rw) | the clash was not `M.app` but functor associativity: `M`'s type is `(F ⋙ T) ⋙ forget₂ ⟶ …` while the goal has `limit.π (F ⋙ G₁)` with `G₁ = T ⋙ forget₂`; `limMap_π (F := F ⋙ G₃) (G := F ⋙ G₁) M V` elaborates at the goal spelling and rewrites. |
+  | L740 `← Category.assoc`, `inv_pi` | reduced (rw) | same bracket, now one plain `rw`. |
+  | L939 `tateProfinitePadicLES_comp_zero₃` | kept + annotation refreshed (upstream `Rep.quotientToInvariantsFunctor`) | stripped: `rw [← Category.assoc …]` fails in `hfrontW`/`hfront`/`hz` — the `≫` between `tateProfiniteπ` (target `Rep.quotientToInvariants X W`) and `TateCohomology.δ` (source `(S.map (quotientToInvariantsFunctor W)).X₃`) has a middle object defeq only after unfolding the Mathlib functor; it sits in a dependent comp argument, so no junction lemma can be rewritten in. |
+  | L1200 `tateProfinitePadicLES_exact₃_seam` | kept + annotation refreshed (upstream) | stripped: `unsolved goals` in the `hδeq` factorisation, same clash. |
+
+  The gate reports one pre-existing undecided uncaptured row (`tateProfiniteLES_exact₂`, ours-blocked check out of budget,
+  needs `tateProfiniteMap` which already has an `api-lemma` verdict); untouched by this task.
+
+  Lessons:
+  - Next time an `erw [limMap_π α j]` fails as `rw`, check functor associativity before suspecting `α.app`: a
+    `whiskerRight` natTrans is typed at `(F ⋙ T) ⋙ H` while the goal says `F ⋙ (T ⋙ H)`; naming `limMap_π (F := …) (G := …)`
+    at the goal spelling makes it a plain `rw` with no new lemma.
+  - Next time a local `have` spells a limit index as `F.obj V` with `F` an `implicit_reducible` wrapper, restate it at the
+    goal's spelling (`V.1`) and close it with `exact (lemma).symm` — honest at `.implicit`, cheaper than a junction lemma in an
+    upstream module that would rebuild ~1700 dependents.
+  - Next time a `respectTransparency.types` flag guards `tateProfiniteπ … ≫ TateCohomology.δ (layerShortExact …)`, do not spend
+    budget on junction lemmas: the clash is in the middle object of a dependent `≫`, and only an upstream `@[simps obj]` on
+    `Rep.quotientToInvariantsFunctor` removes it (same as the TateConnecting `erw=` precedent).
+  - Measured: seamcheck on TateLES alone takes ~16 min wall (`--jobs 4`), the full gate ~15 min beyond the build; run both
+    under `nohup … &` and poll, since one bash call caps at 600 s.
+

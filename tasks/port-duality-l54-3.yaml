@@ -74,3 +74,4 @@ notes: |
     (rule 5) even though the source built quietly; plain `have` is the fix.
   - Next time, run `scripts/port-gate.sh` under nohup and poll: with two large pre-existing modules in the changed set
     (TopologicalDual, TopologicalPairing) the seam step alone exceeds one 600 s tool call.
+  harvested: port-slab-18-finalize

@@ -166,3 +166,4 @@ notes: |
     is ill-typed at `.implicit` (toIntLinearEquiv vs ModuleCat H₁ module), so a tag would not remove anything.
   - Measured: a full seamcheck of this 3.2k-line module takes ~110 s with `--jobs 4`; the module itself builds in
     ~15 s (`lake build CFT.FiniteReciprocity.Explicit`), so leave-one-out sweeps here are cheap.
+  harvested: port-slab-18-finalize

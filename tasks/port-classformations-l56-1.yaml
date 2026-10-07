@@ -86,3 +86,4 @@ notes: |
   - Watch for seamcheck's `script_errors: object file … ` on a module edited after its last build: it reports
     0 checked theorems, not a failure — rebuild the module before reading the JSON.
 
+  harvested: port-slab-18-finalize

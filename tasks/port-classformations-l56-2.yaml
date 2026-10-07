@@ -78,3 +78,4 @@ notes: |
     after a `Rep.hom_comp_toLinearMap` normalisation; close by an explicit `.trans` chain of the instantiated
     lemmas instead — seamcheck leaves only Mathlib-convention constants.
 
+  harvested: port-slab-18-finalize

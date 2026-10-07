@@ -95,3 +95,4 @@ notes: |
   - Watch for stale `.olean`s after `git checkout` of a module: seamcheck reports `SCRIPT-ERR`, checked 0 — rebuild first.
   - The gate's rfl-API exemption regex takes the first `:=` after the theorem name, so a named argument like
     `(R := ℤ)` in a statement defeats it; do not rely on it for such lemmas.
+  harvested: port-slab-18-finalize

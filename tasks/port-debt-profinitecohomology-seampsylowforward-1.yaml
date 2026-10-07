@@ -134,3 +134,4 @@ notes: |
     replacing one `have` body by `sorry` per copy and running them in parallel: 6 s per round, vs 160 s
     for one `hbprof.py` run, which reported no per-tactic breakdown for this async proof.
 
+  harvested: port-slab-18-finalize

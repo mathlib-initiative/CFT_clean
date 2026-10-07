@@ -128,3 +128,4 @@ notes: |
     in-proof terms differ from the goal and can blow `maxRecDepth`; delete the local `have` first and re-test before restructuring.
   - Seamcheck counts a `maxRecDepth` marker as "declared": removing one turns its Mathlib-only FAIL row hidden, so add the
     `<Module>::upstream::<decl>` annotation (rule 6) and compare against a before-run (`seamcheck --out .lake/seams-before.json` on `git show HEAD:` copy).
+  harvested: port-slab-18-finalize

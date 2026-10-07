@@ -316,9 +316,12 @@ theorem cofinalHomSidePosLayerReducedHomTransition_tateSquare
   -- Unfold `homReducedN` to the raw `Subgroup.map` form (matching
   -- `homLayerReducedInflation`), then cancel the internal comparison isos
   -- (`tateIso.inv ≫ tateIso.hom = 𝟙`) and the degree-relabel `eqToHom`s.
-  simp only [homReducedN, finiteHeartHomInflation, tateSurjInflation, Int.toNat_natCast,
-    Category.assoc, Iso.inv_hom_id_assoc, eqToHom_refl, Category.id_comp,
-    Category.comp_id]
+  -- Unfold `tateSurjInflation` by `rw` (its equation lemma), not inside `simp only`: simp
+  -- applies the rfl equation by `dsimp`, which left a hidden `ours` seam on the definition
+  -- (slab-18 finalize, allow probe).
+  rw [finiteHeartHomInflation, tateSurjInflation]
+  simp only [homReducedN, Int.toNat_natCast, Category.assoc, Iso.inv_hom_id_assoc, eqToHom_refl,
+    Category.id_comp, Category.comp_id]
   -- The residual comparison-iso junctions `isoGC(X).inv ≫ isoGC(X).hom` now cancel
   -- during the `simp only […, Iso.inv_hom_id_assoc, …]` above: with `homReducedN`
   -- implicit-reducible the two `isoGC` factors of each junction (one from the

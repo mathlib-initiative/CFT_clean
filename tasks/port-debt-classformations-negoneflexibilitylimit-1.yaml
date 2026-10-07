@@ -112,3 +112,4 @@ notes: |
   Lessons:
   - Next time, before trusting an inherited `upstream` annotation for an OrderDual `.types` marker that was judged by deleting the marker and rebuilding, try the TechDebt §8 `φ`-pin recipe on the root def. Here it freed all four markers with one edit to the def body plus one `rw` -> `refine (….mpr ?_)` swap.
   - Next time, look for the root data definition first: markers on the downstream data/`rfl` declarations (the cone, the IsLimit, `_apply`) were only inherited from the bare `LinearMap.proj U`, and they went away once the root was pinned.
+  harvested: port-slab-18-finalize

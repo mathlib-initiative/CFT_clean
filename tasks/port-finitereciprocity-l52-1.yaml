@@ -77,3 +77,4 @@ notes: |
     `--uncaptured-ours-check-units 1000000 --hb-recheck-units 40000000 --cache none` (12 s on this module) before
     spending any definition budget: `blockours OK` means no ours definition is load-bearing.
 
+  harvested: port-slab-18-finalize

@@ -73,3 +73,4 @@ notes: |
   - next time, state a `have` in the exact form the cited lemma produces (`⇑(CharacterModule.dual g)` not
     `⇑(dual g).toAddMonoidHom`) and convert at the use site with a coe lemma; a mismatched ascription is a seam.
 
+  harvested: port-slab-18-finalize

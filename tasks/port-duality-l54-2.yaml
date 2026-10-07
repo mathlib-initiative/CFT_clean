@@ -90,3 +90,4 @@ notes: |
     - `simp only [tensorHom_tmul, id_apply] at h` left an `.implicit`-ill-typed `congrArg (tmul …)` charged to our
       definitions; the same rewrites as `rw … at h` were clean (PairingCompatQuotient).
 
+  harvested: port-slab-18-finalize

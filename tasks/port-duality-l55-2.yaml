@@ -80,3 +80,4 @@ notes: |
   - Next time, run seamcheck with the gate's `--uncaptured-ours-check-units 1000000` when a row is
     `captured: false`: the default run leaves it unjudged and its unminimised `needs` lists CFT constants
     (`tateProfinite`) that the ours-blocked check then clears (OK).
+  harvested: port-slab-18-finalize

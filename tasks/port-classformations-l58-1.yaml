@@ -89,3 +89,4 @@ notes: |
   - Watch for `rw [h, …]` followed by a closing `rfl` in port-source proofs: here the `rw` already closed the goal
     (its `rfl` attempt succeeds) and the trailing `rfl` errored "No goals to be solved"; delete it, nothing else.
 
+  harvested: port-slab-18-finalize

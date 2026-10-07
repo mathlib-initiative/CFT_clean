@@ -136,3 +136,4 @@ notes: |
   - Next time an `erw` sits under a `respectTransparency false` flag, measure strict `erw` vs strict `rw` with
     `set_option backward.isDefEq.respectTransparency true in with_implicit …` (one scratch `lake env lean .lake/<copy>.lean`
     per variant, ~3 s) and cite the result in the `erw=` annotation; a plain-`rw` compile under the flag is not evidence.
+  harvested: port-slab-18-finalize

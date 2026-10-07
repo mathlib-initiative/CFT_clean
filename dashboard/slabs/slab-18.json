@@ -1,0 +1,12 @@
+{
+ "slab": 18,
+ "date": "2026-10-07",
+ "modules": 98,
+ "modules_measured": 98,
+ "theorems_checked": 533,
+ "hidden_ours_charged": 0,
+ "declared_ours": 10,
+ "tags_landed": 96,
+ "report": "tasks/sources/slab-18-report.md",
+ "source": "tasks/sources/slab-18-report.md §1, §3, §4 and §8. port-slab-18-finalize (worktree_000552, base b87b07d33): `python3 dashboard/tools/seamcheck.py --repo . --cache none --jobs 16 --timeout 3600 --hb-recheck-units 40000000 --uncaptured-ours-check-units 1000000 --out .lake/slab-18-seams.json <the 98 slab modules>` (2026-10-07 02:58-03:21 CEST, script_errors 0, timed_out 0, unmeasured_modules []) -> `port_gate_check.py seams` against port/cft and a11f88e2f (= git merge-base main HEAD): 533 theorems, hidden ours 0, declared ours 10 (10 captured declared rows naming ours constants, all with verdict files; ledger scan over all 17 declared ours rows passes), uncaptured ours-blocked OK 18, HB-TIMEOUT 2. The two HB-TIMEOUT rows decided with seam_allow_probe.py at 4M: inv_top_naturality clean; cofinalHomSidePosLayerReducedHomTransition_tateSquare a hidden ours seam on tateSurjInflation, removed by the finalize's one Lean change (rw the equation instead of simp only [tateSurjInflation]); re-measured .lake/slab-18-recheck.json: rules 2-4 OK, allow probe OK with Mathlib constants only. Window extras (34 files, .lake/pr-extra-seams.json, superset-ours): 519 theorems, hidden ours 0, declared ours 6, rules 2-4 OK. tags_landed 96 = verdict files with verdict `tagged` whose task is a slab-18 chunk."
+}

@@ -92,3 +92,4 @@ notes: |
     `TateDisc.equiv`) versus ones it does not (the `apply_symm_apply` motive in the δ-rung squares): try
     deleting every BUMP `.types` knob once after tagging.
 
+  harvested: port-slab-18-finalize

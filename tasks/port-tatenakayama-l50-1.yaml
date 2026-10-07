@@ -91,3 +91,4 @@ notes: |
     instance (TechDebt.md Part I `unusedFintypeInType` row): here nothing needed it and `convert … <;> exact
     Subsingleton.elim _ _` collapsed to a term.
 
+  harvested: port-slab-18-finalize

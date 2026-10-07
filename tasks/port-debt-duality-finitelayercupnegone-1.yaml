@@ -116,3 +116,4 @@ notes: |
     `-(-1)`, never to `1`, since `one_smul` goes through `MulAction` and misses the pin), then `abel`.
   - Measure with `scripts/seamprobe.py <Module> <decl>` (≈5 s per row) rather than re-running the full seamcheck (≈80 s).
 
+  harvested: port-slab-18-finalize

@@ -140,3 +140,4 @@ notes: |
   - seamcheck on this 2100-line module takes ~15 min with --jobs 6 (> the 600 s tool cap): run it under `nohup … &` and
     poll; do not rebuild the module while it runs (it reads the .olean); test proof variants in `.lake/scratch/*.lean`
     with `lake env lean` meanwhile — it does not touch the module's .olean.
+  harvested: port-slab-18-finalize

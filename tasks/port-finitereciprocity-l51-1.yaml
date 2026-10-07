@@ -94,3 +94,4 @@ notes: |
     `rw [← _trans]` blocks simp (no `Iso.trans_hom` rewriting) and needs a declared seam; an implicit-type-correct
     restatement there would clear its consumers.
 
+  harvested: port-slab-18-finalize

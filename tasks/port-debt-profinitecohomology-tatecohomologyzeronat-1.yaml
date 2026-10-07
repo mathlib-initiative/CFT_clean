@@ -124,3 +124,4 @@ notes: |
     `_proof_1` is ill-typed at `.implicit` ("Application type mismatch … expected ∀ c, norm c ∈ invariants") and blocks later `rw`s.
   - watch for statements that compose `(tateComplex A).X n` morphisms with `cochainsIso₀`/`inhomogeneousCochains` ones: the seam is
     in the statement (Mathlib's `ConnectData.X`), so no proof rewrite removes it — annotate `upstream` and stop.
+  harvested: port-slab-18-finalize

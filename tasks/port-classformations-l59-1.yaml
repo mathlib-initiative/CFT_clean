@@ -108,3 +108,4 @@ notes: |
   - Next time a port-source binder is unused, silence it with `have _ := h` as the first tactic, never with a scoped
     `set_option linter.unusedVariables false in` — the zero-warnings gate cannot see the suppression but the reviewer
     rejects it (TechDebt.md Part II §8).
+  harvested: port-slab-18-finalize

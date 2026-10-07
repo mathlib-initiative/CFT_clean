@@ -100,3 +100,4 @@ notes: |
     marker: the same `rw` chain fails under the marker; delete the marker first, then elaborate.
   - Watch for `congr n` closing a goal by default-transparency `rfl`: it was the last hidden `ours` step
     (residualCoeffReconIso); finish with `congrArg _ (Subtype.ext ?_)` and an API `rw`.
+  harvested: port-slab-18-finalize

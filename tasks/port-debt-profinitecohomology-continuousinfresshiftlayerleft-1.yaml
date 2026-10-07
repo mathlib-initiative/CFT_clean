@@ -110,3 +110,4 @@ notes: |
   - Next time a `rw [← Category.assoc]` / `rw [lemma_assoc]` fails on a functor-object composite (`(F ⋙ G).obj` vs `kernel (…)`), apply the existing hand-associated lemma with `refine (lemma …).trans ?_` and close with `congrArg (f ≫ ·) h` instead of a flag: unification by elaboration is checked honest by seamcheck (needs_ours empty here).
   - Next time an `erw [lemma]` crosses a Mathlib `evaluation`/`app` spelling, first try `rw [lemma (g := <goal's spelling>)]`; instantiating the implicit to the goal's form made a plain `rw` match.
   - Watch for HB-TIMEOUT rows after removing a flag: the gate does not fail on them, but the `--hb-recheck-units 40000000` probe takes ~15–20 min per module (run it under `nohup … &` and poll; the 600 s bash cap kills a foreground run).
+  harvested: port-slab-18-finalize

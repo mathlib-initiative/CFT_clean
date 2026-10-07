@@ -91,3 +91,4 @@ notes: |
     uncaptured rows naming `ours` constants are only judged by the ours-blocked check, which the plain run skips.
   - Next time, annotate every declared marker, including `needs_ours = []` (upstream) rows: the gate only checks `ours`
     annotations, so a missing upstream entry is caught only by the reviewer (cost a review round here).
+  harvested: port-slab-18-finalize

@@ -114,3 +114,4 @@ notes: |
     coercion only appears in its rewritable form after the other simp lemmas fire (recDomain_fwd_mem).
   - Watch for the same local `have infEq` (eqToHom-vs-`tateSurjInflation` cast commutation) in other ported `deflCup*`/cup files: it is now
     `tateSurjInflation_eqToHom_apply`; repoint instead of copying.
+  harvested: port-slab-18-finalize

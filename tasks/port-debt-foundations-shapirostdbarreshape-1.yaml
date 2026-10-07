@@ -1,0 +1,83 @@
+schema_version: '1'
+id: port-debt-foundations-shapirostdbarreshape-1
+title: 'Debt reduction: CFT.Foundations.ShapiroStdBarReshape — 3 set_option, 0 erw: add component _f API lemmas to drop 3
+  respectTransparency flags'
+status: open
+priority: default
+depends_on: []
+summary: 'The module carries 3 scoped core flags, all backward.isDefEq.respectTransparency=false (lines 78/97/128), 0 erw
+  and 0 change; no top-level annotations exist today (only an occurrences pre-triage). The honest keystone is site 2 (stdSide_reshape_chain_eq):
+  add a rfl @[simp] component lemma linYonedaPrecomp_f plus companions for barCmpLiftStd and restrictedStdLinearYonedaIsoNaturalityEndpoint,
+  rewrite both sides to the φ.f n ≫ g spelling and drop the flag. Site 3 (homologyMap_stdSide_reshape_eq) is expected to fall
+  out once site 2 is clean. Site 1 (stdChange_comp_res_isoStd_hom) has its only honest fix at the root definition stdChangeOfGroupChainMap
+  in a different module, out of this single-file task''s scope, so it most likely stays and must be closed with a construction
+  annotation + verdicts. Target: counts strictly lower or every surviving site annotated, hidden ours 0, change not higher,
+  GATE PASS, sigdiff rule 5 OK.'
+description: |
+  # Debt reduction — CFT.Foundations.ShapiroStdBarReshape
+
+  **Module:** `CFT/Foundations/ShapiroStdBarReshape.lean` (186 lines, landed; integration branch `port/cft`)
+  **Task id:** `port-debt-foundations-shapirostdbarreshape-1`
+
+  **Counts before:** 3 scoped core `set_option … in` — all `backward.isDefEq.respectTransparency false` (lines 78, 97, 128) · 0 `erw` · 0 `change` · 0 `maxHeartbeats`/`maxRecDepth`. No `linter.*` scoped options in scope.
+
+  **Annotation state:** no top-level annotations for this module today (inherited Foundations module). `dashboard/annotations.json` holds an **`occurrences`** pre-triage for all three sites (cause `port-defeq-debt`, difficulty M) — read it, it names the fix for each.
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle agents reduce `set_option`/`erw` debt on landed modules, and reduction is NOT hiding the debt — a site counts only when the flag line is gone AND the proof is honest at standard transparency.
+
+  ## The no-hiding test (every removed site must pass all five)
+
+  1. The `set_option … in` line is physically gone AND the proof closes at standard transparency — no new file-level option, no marker relocated onto a `def`.
+  2. No `change`/`show`-only bridge stands in for the removed flag — the dashboard counts `change` as soft debt and this module's `change` count (0) must not rise.
+  3. No `erw` appears in place of a removed flag (no flag↔`erw` swap). This module has 0 `erw`; it must still have 0.
+  4. No `simp`/`unfold` of one of our own defs (`stdChangeOfGroupChainMap`, `barResolution`, `barComplex.isoStandardComplex`, `linYonedaPrecomp`, …) that seamcheck then reports as a hidden `ours` seam. Hidden `ours` stays 0.
+  5. No statement/hypothesis/`sorry` change: `python3 scripts/port_gate_check.py sigdiff port/cft` on this module prints `rule 5 OK`. Any site that STAYS carries a terminal cause the ledger can hold — an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions have `dashboard/definitions/` verdicts (cause `port-defeq-debt` is NOT terminal).
+
+  ## Inventory
+
+  | # | Line | Declaration | Kind | Diagnosis (why the flag is load-bearing) | Honest approach | Hiding risk |
+  |---|------|-------------|------|------------------------------------------|-----------------|-------------|
+  | 1 | 78 | `stdChange_comp_res_isoStd_hom` (84) | respectTransparency | `rw` cancels `Res(iso.inv) ≫ Res(iso.hom)` in `stdChangeOfGroupChainMap`; kabstract patterns straddle the `barComplex` vs `(barResolution k ↥H).complex` projection mismatch (named in-file). Even `Category.comp_id` is motive-ill-typed under `instances`, so a term-mode `congrArg` closes it; flag identifies the glued endpoints. | **Root fix is cross-module** — restate `stdChangeOfGroupChainMap` over canonical endpoints in `ShapiroStdChangeOfGroup.lean`; then `congrArg`→`rw [Category.comp_id]` and the flag drops. Out of this single-file task's scope, and local surgery "buys nothing" (occurrences). Expect to KEEP + `construction` annotation (`stdChangeOfGroupChainMap`, `barResolution`/`isoStandardComplex` projection) with verdicts. | change/show bridge; `simp`/`unfold` of our def (hidden ours); marker onto the def; file-level option. |
+  | 2 | 97 | `stdSide_reshape_chain_eq` (98) | respectTransparency | Closes `exact hcancel g`, transporting a clean-typed equation to the `ext`-supplied `g` by defeq. Needs `(linYonedaPrecomp P Q φ B).f n`, `barCmpLiftStd`, `restrictedStdLinearYonedaIsoNaturalityEndpoint` components to reduce to literal `φ.f n ≫ g`; strict transparency blocks the unfold. | Add `@[simp]` rfl component lemma `linYonedaPrecomp_f` (= `ModuleCat.ofHom (Linear.leftComp R Y (φ.f n))`, from the def's docstring; companion to this file's `linYonedaObjMapIso_hom_f`, line 70) + `.f n` lemmas for `barCmpLiftStd` and the endpoint iso; rewrite both sides to `… ≫ g` and close with plain `rw`/`simp`. | change-only bridge into `… ≫ g`; `unfold linYonedaPrecomp`; flag→erw. |
+  | 3 | 128 | `homologyMap_stdSide_reshape_eq` (146) | respectTransparency | `hL`/`hR` `rw [HomologicalComplex.homologyMap_comp]` abstract composites whose middle objects run through `((resFunctor.op ⋙ linearYoneda B).mapHomologicalComplex (down ℕ).symm)` — the cross-shape op boundary ("elaboration wall"). | **Gated on site 2:** clean `stdSide_reshape_chain_eq` first, then retest plain removal (final step is `congrArg` over it — may only inherit). Else extract `hL`/`hR` as lemmas with explicit `(down ℕ).symm` shape ascriptions. If it survives, KEEP + `upstream` naming `homologyMap_comp`/`mapHomologicalComplex`. | file-level option; change bridge; leaving cause `port-defeq-debt`. |
+
+  ## Grouped plan (yield order)
+
+  - **Group 1 (keystone) — site 2.** The three `respectTransparency` flags all come from the same family of degreewise-`rfl` spellings. Installing `linYonedaPrecomp_f` + `barCmpLiftStd`/`restrictedStdLinearYonedaIsoNaturalityEndpoint` component lemmas is the one honest, reusable move, and it is what unblocks Group 2. Do this first.
+  - **Group 2 — site 3.** Retest removal after Group 1; extract `hL`/`hR` only if needed.
+  - **Group 3 — site 1.** Root is cross-module; most likely a KEEP closed by annotation + verdicts. Do last; don't burn budget chasing a local fix the ledger says doesn't exist.
+
+  ## Procedure
+
+  1. **Read first:** TechDebt Part I §8 (what a `respectTransparency` flag marks — a plain `def` between two spellings; tag vs API-lemma; the absorber test §C18 `with_implicit`), §10 (the `erw`/flag removal recipe in preference order: restate source lemma at the goal's spelling → `show` → `@[simp]` junction lemma → `@[implicit_reducible]` on our def → only then a flag), §13 (proof golf: block a normalization with `simp [-foo]`, minimize `simp?` sets). Then read the three `occurrences` entries for this module in `dashboard/annotations.json` (keys `CFT.Foundations.ShapiroStdBarReshape::backward.isDefEq.respectTransparency=false::<decl>`) — they carry the per-site `reason`/`fix`/`depends_on`.
+  2. **Work group by group** in the order above. Keep each definition's work within the PORT_STANDARD §3 per-definition budget (≤ 25 tool calls per definition).
+  3. **After each group:** `lake build CFT.Foundations.ShapiroStdBarReshape` (and `lake build CFT.Foundations.ExtResolutionComparison` if you put `linYonedaPrecomp_f` there), then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.ShapiroStdBarReshape` and read the `hidden`/`declared` rows and any non-empty `needs_ours` (hidden `ours` must read 0 before and after; declared count drops by the markers removed).
+  4. **Verdicts:** one `dashboard/definitions/<Definition>.json` per tagged / api-lemma definition you add or lean on — e.g. `CFT.Foundations.linYonedaPrecomp.json`, `CFT.Foundations.barCmpLiftStd.json`, `CFT.Foundations.restrictedStdLinearYonedaIsoNaturalityEndpoint.json` (api-lemma), and for a kept site 1 the `construction` defs (`stdChangeOfGroupChainMap`, `barResolution`, `barComplex.isoStandardComplex`). Each file: `{definition, verdict (tagged|api-lemma|construction), tried:[{fix,outcome,evidence}], reason, task:"port-debt-foundations-shapirostdbarreshape-1", date}`. Note existing verdicts you can cite rather than re-spend: `barCmp` (api-lemma, `barCmp_f`), `linYonedaObjMapIso` (tagged `@[implicit_reducible]`), `restrictedStandardComplex` (tagged), `barCmpLift` (exists).
+  5. **`sweep_erw.py run --files CFT/Foundations/ShapiroStdBarReshape.lean`** is allowed ONLY after tags/API lemmas are in, to demote what they freed. This module has 0 `erw`, so this is normally a no-op — run it only if an edit introduced a demotable `erw`.
+  6. If you must keep a site, write its terminal annotation (`upstream` with the Mathlib decl named, or `construction` with every named def's verdict present) into `dashboard/annotations.json` under the site key; do not leave cause `port-defeq-debt`.
+
+  ## Exit criteria
+
+  - `lake build CFT.Foundations.ShapiroStdBarReshape` green (plus `ExtResolutionComparison` if touched).
+  - GATE PASS (`scripts/port_gate_check.py` on the module).
+  - Hidden `ours` = 0 (seamcheck, before and after); list the module's undeclared rows with a non-empty `needs_ours` (§F43) in notes.
+  - `set_option` count strictly lower than 3 **OR** every remaining site annotated with a terminal cause (upstream / construction-with-verdicts). `erw` stays 0.
+  - `change` count not higher than 0.
+  - `port_gate_check.py sigdiff port/cft` on the module: `rule 5 OK`.
+  - Notes record before/after `set_option`/`erw`/`change` counts and a per-site outcome table (removed vs kept+annotated, with the reason and any verdict files added), plus seamcheck hidden/declared before/after.
+  - **Lessons:** a 1–5 bullet block for the next finalize to harvest.
+
+  ## If a session runs out
+
+  Commit the green work (the API/component lemmas and any flags already removed that build clean), leave the task status **open**, and write `notes:` with the before/after counts, which sites are done vs pending, the verdict files added, and the exact next step (e.g. "site 3 retest pending site 2 landing"). Do not leave the module red or a flag half-removed.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/ShapiroStdBarReshape.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 0, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.

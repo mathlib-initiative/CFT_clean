@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.cofinalDomainBridge",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] (body: `≪≫` of four landed isos under the quotient instances)",
+   "outcome": "module green; `cofinalDomainBridge_eq_domainEvalBridge` (which `unfold`s it) went from hidden needs_ours=[cofinalDomainBridge, domainEvalBridge, cofinalDomainCollapse] to needs_ours=[] once the three were tagged",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --cache none --out .lake/seam-npd.json CFT.ClassFormations.CofinalLayerHomTNNonposDomain"
+  }
+ ],
+ "reason": "Transparent wrapper: an iso composite.",
+ "task": "port-classformations-l61-1",
+ "date": "2026-10-07"
+}

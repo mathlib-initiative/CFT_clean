@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.cofinalLayerNof",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] (body: the `OpenNormalSubgroup` structure literal on `U.map (mk' U)`, extracted from the `let Nof` copied in `cofinalDomainBridge` and its iso-triangle at port-source)",
+   "outcome": "module green; no seam row names it",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --cache none --out .lake/seam-npd.json CFT.ClassFormations.CofinalLayerHomTNNonposDomain"
+  }
+ ],
+ "reason": "Transparent wrapper: a structure literal whose subgroup field is `U.map (mk' U)`; consumers (`homFixedRepIso … (cofinalLayerNof U) (trivialFixed_map_mk'_triv U)`) need that field at `.implicit`.",
+ "task": "port-classformations-l61-1",
+ "date": "2026-10-07"
+}

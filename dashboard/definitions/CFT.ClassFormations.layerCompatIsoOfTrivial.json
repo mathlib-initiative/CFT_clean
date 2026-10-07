@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.layerCompatIsoOfTrivial",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "existing API lemma `layerCompatIsoOfTrivial_hom_hom_apply_coe` (port-source, same module, rfl); no consumer in this slab unfolds the definition by name",
+   "outcome": "named only in the unminimised superset of the declared `cofinalHomSidePosLayerResidualASidePrimalMatch` (its `.default` re-check runs out of 400000 heartbeats, so seamcheck cannot minimise); no captured row needs it",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams4.json CFT.ClassFormations.CofinalLayerHomTNPosResidualASideMatch …"
+  }
+ ],
+ "reason": "A `Rep.mkIso` of a hand-built `LinearEquiv` (not a wrapper); its application lemma is the API.",
+ "task": "port-classformations-l61-1",
+ "date": "2026-10-06"
+}

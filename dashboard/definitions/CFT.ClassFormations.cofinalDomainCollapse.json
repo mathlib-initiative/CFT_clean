@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.cofinalDomainCollapse",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] (body: norm-quotient iso, Noether-III `tateCohomologyIsoOfCompatiblePair`, norm-quotient iso)",
+   "outcome": "module green; see cofinalDomainBridge (same measurement)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --cache none --out .lake/seam-npd.json CFT.ClassFormations.CofinalLayerHomTNNonposDomain"
+  }
+ ],
+ "reason": "Transparent wrapper: an iso composite.",
+ "task": "port-classformations-l61-1",
+ "date": "2026-10-07"
+}

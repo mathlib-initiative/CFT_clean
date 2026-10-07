@@ -417,6 +417,7 @@ and `residualCoeffReconMorphism_hom_coe`). -/
 `Rep.res q̄ ((A^U)^{N_U}) ≅ (A^K)^{N_K}`
   (`Rep.quotientToInvariants`). -/
 -- blueprint.tex tn:nakayama-tate (dual form) — A-side residual coefficient reconciliation
+@[implicit_reducible]
 noncomputable def residualCoeffReconIsoA (A : Rep ℤ G) (U K : OpenNormalSubgroup G)
     (hUK : (K : Subgroup G) ≤ (U : Subgroup G)) (hfix : IsFixedBy A (U : Subgroup G)) :
     letI : (U : Subgroup G).Normal := U.isNormal'

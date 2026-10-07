@@ -44,6 +44,7 @@ namespace CFT.Foundations
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **CRUX2 bar-level residual.**  The genuine cross-group / yoneda-transport core
 of `homologyMap_Theta_comp_completeStandardHomComplexIsoGroupCohomology` *after*
 the Tate machinery has been eliminated on both sides via the single-group
@@ -84,15 +85,17 @@ theorem homologyMap_Theta_comp_barComparison_residual
   -- (`-5-2-3`).  No Tate machinery and no fold back through
   -- `completeStandardHomComplexIsoGroupCohomology` (that would be the circularity
   -- trap recorded in the task notes).
-  -- The final reassociation is a term: the statement's RHS composes
+  -- Why the declaration keeps its `respectTransparency false` flag (upstream seam):
+  -- the statement's RHS composes
   -- `(groupCohomologyIso _ n (barResolution k G)).inv : _ ⟶ groupCohomology _ n` with
   -- `homologyMap (shPhi H B) n`, whose source is `(inhomogeneousCochains _).homology n`,
-  -- so the target is type-correct only through Mathlib's plain `groupCohomology`
-  -- (seamcheck: `groupCohomology`, `Rep.barResolution`) and `simp only [Category.assoc]`
-  -- cannot match it; `Category.assoc` applied by elaboration does.
+  -- so the target is type-correct only through Mathlib's plain `def groupCohomology`
+  -- (seamcheck: `groupCohomology`, `Rep.barResolution`).  Without the flag both
+  -- rewrites fire but the closing `simp only [Category.assoc]` cannot match the
+  -- ill-typed `≫` middle object; only a default-transparency `exact` term closes it.
   rw [reassoc_of% homologyMap_Theta_reindex,
     homologyMap_ThetaStd_comp_barComparison_matching]
-  exact ((Category.assoc _ _ _).trans (congrArg _ (Category.assoc _ _ _))).symm
+  simp only [Category.assoc]
 
 -- blueprint.tex foundations:restr-complete (Lemma 1.19); foundations:shapiro (Prop. 1.13)
 theorem homologyMap_Theta_comp_completeStandardHomComplexIsoGroupCohomology
@@ -217,13 +220,22 @@ theorem tateSh_hom_comp_iso (H : Subgroup G) [Finite ↥H] (B : Rep k ↥H)
     homologyIsoOp_restricted_std_hom_eq_homologyMap_up,
     HomologicalComplex.homologyMapIso_inv]
   -- WALL A CLEARED (foundations-10-2-5-2-1-1-1-1-1-1-2-3-1-2): the middle-pair
-  -- cancellation.  The folded `reshape rfl ((mapHC down.symm).obj (op ...))`
-  -- junction objects agree with the genuine `up ℤ` ones only through
-  -- `ComplexShape.symm`; under the declaration's `respectTransparency false` flag
-  -- the plain `rw` matcher identifies them (task
-  -- `port-debt-foundations-shapiroresidual-1` retired the former
-  -- default-transparency rewrite here).
-  rw [reassoc_of% (homologyMap_tateComplexStandardHomIso_inv_hom_id H B ↑n _ _)]
+  -- cancellation via plain
+  --   `rw [reassoc_of% (homologyMap_tateComplexStandardHomIso_inv_hom_id H B ↑n _ _)]`
+  -- fails with "target expression is not type-correct under `instances`": the
+  -- folded `reshape rfl ((mapHC down.symm).obj (op ...))` junction objects reduce
+  -- (under `instances` transparency, which cannot unfold `ComplexShape.symm` to
+  -- see `(down ℤ).symm ≡ up ℤ`) to the *underlying* `down.symm` complex, so the
+  -- reassoc motive elaborates `((mapHC down.symm).obj (op ...)).homology` where
+  -- `up ℤ` is expected.  The fix is to run the *same* `reassoc_of%` rewrite under
+  -- `erw`, whose default-transparency `kabstract` DOES unfold `ComplexShape.symm`
+  -- and identifies the reshape-rfl junction homology objects with the genuine
+  -- `up ℤ` ones, so the middle pair cancels and the motive is type-correct.
+  -- Strict test (task port-debt-foundations-shapiroresidual-1): under
+  -- `set_option backward.isDefEq.respectTransparency true in rw [...]` the pattern is
+  -- not found, so the plain `rw` that compiles here only does so because the
+  -- declaration's flag absorbs the `e`; the `erw` stays.
+  erw [reassoc_of% (homologyMap_tateComplexStandardHomIso_inv_hom_id H B ↑n _ _)]
   -- STEP 2 (genuine CRUX2 commutation), reduced post-step-1 goal:
   --   homologyMap (tateComplexCoindHomComplexMapUp H B) n ≫
   --     homologyMap (barCmpLiftHomComplexMapUp H B) n ≫
@@ -249,7 +261,7 @@ theorem tateSh_hom_comp_iso (H : Subgroup G) [Finite ↥H] (B : Rep k ↥H)
   -- split back and reassociate, then close with the homology-level identity (-5).
   -- Every homologyMap composition here crosses a reshape-rfl junction
   -- (`(down ℤ).symm ≡ up ℤ`) that `instances` transparency cannot see, so plain
-  -- `rw` refuses ("not type-correct under `instances`") and a
+  -- `rw` refuses ("not type-correct under `instances`") and `erw`'s
   -- default-transparency `kabstract` `whnf`-diverges on the nested reshape
   -- objects (>250s at 4M heartbeats = loop, ELABORATION.md meta-rule).  The
   -- structural fix (ELABORATION.md technique 10) is to drop the transparency

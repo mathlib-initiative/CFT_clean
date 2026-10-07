@@ -84,14 +84,15 @@ description: |
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 1, "change": 0, "heartbeats_or_recdepth": 0, "respectTransparency": 2}.
 
-  Session 2026-10-08 (worker). Counts before -> after: set_option core 2 -> 1, erw 1 -> 0, change (tactic) 0 -> 0,
-  respectTransparency 2 -> 1. seamcheck CFT.Foundations.ShapiroResidual: hidden `ours` 0 before, 0 after (3/3 rows fail
-  `.implicit`, all with Mathlib-only `needs`; no row has non-empty `needs_ours`).
+  Session 2026-10-08 (worker), revised after reviewer round 1. Counts before -> after: set_option core 2 -> 2, erw 1 -> 1,
+  change (tactic) 0 -> 0, respectTransparency 2 -> 2. No site was removed; every staying site now carries a holdable cause
+  (exit criterion "every remaining site carries a recorded holdable cause"). seamcheck CFT.Foundations.ShapiroResidual: hidden
+  `ours` 0 before, 0 after (3/3 rows fail `.implicit`, all with Mathlib-only `needs`; no row has non-empty `needs_ours`).
 
   | site | decl | outcome |
   |---|---|---|
-  | 47 flag | homologyMap_Theta_comp_barComparison_residual | REMOVED, RELOCATED: `rw [reassoc_of% homologyMap_Theta_reindex, homologyMap_ThetaStd_comp_barComparison_matching]` then the term `((Category.assoc _ _ _).trans (congrArg _ (Category.assoc _ _ _))).symm`. No `@[reassoc]` needed: both rws fire without the flag; only the closing `simp only [Category.assoc]` needed it, because the STATEMENT composes `(groupCohomologyIso _ n (barResolution k G)).inv : _ ⟶ groupCohomology _ n` with `homologyMap (shPhi H B) n` (source `(inhomogeneousCochains _).homology n`). Old occurrences key dropped; new top-level `CFT.Foundations.ShapiroResidual::upstream::homologyMap_Theta_comp_barComparison_residual` (needs groupCohomology, Rep.barResolution). |
-  | 226 erw | tateSh_hom_comp_iso | REMOVED: plain `rw` works under the declaration's existing flag (it was never a flag swap: the flag covered the whole proof already). `erw` scrubbed from the surrounding comments. No `_up` API lemma was needed, so no tateComplexStandardHomIso verdict entry. |
+  | 47 flag | homologyMap_Theta_comp_barComparison_residual | STAYS, annotation UPGRADED in place: occurrences key `...::backward.isDefEq.respectTransparency=false::homologyMap_Theta_comp_barComparison_residual` cause transparency-drift -> upstream (needs groupCohomology, Rep.barResolution). Flag-free attempt (`tried`): both rws (`reassoc_of% homologyMap_Theta_reindex`, `homologyMap_ThetaStd_comp_barComparison_matching`) fire, then `simp only [Category.assoc]` stalls because the STATEMENT composes `(groupCohomologyIso _ n (barResolution k G)).inv : _ ⟶ groupCohomology _ n` with `homologyMap (shPhi H B) n` (source `(inhomogeneousCochains _).homology n`), ill-typed at `.instances`; only a default-transparency terminal `exact` term closes it, which is a repair (PORT_STANDARD §4), so the flag stays. Comment above the closer says why. |
+  | 226 erw | tateSh_hom_comp_iso | STAYS, original comment restored plus the strict test: `set_option backward.isDefEq.respectTransparency true in rw [reassoc_of% (homologyMap_tateComplexStandardHomIso_inv_hom_id H B ↑n _ _)]` fails ("Did not find an occurrence of the pattern"); the plain `rw` compiles only because the whole-proof flag absorbs the `e` (TechDebt §8/§10). Recorded as tried[2] on the tateSh_hom_comp_iso annotation. |
   | 122 flag | tateSh_hom_comp_iso | STAYS, annotation UPGRADED in place: occurrences key `...::backward.isDefEq.respectTransparency=false::tateSh_hom_comp_iso` cause transparency-drift -> upstream (needs groupCohomology, tateCohomologyFunctor, tateComplexFunctor, HomologicalComplex.homologyFunctor, ComplexShape.symm/down/up), with three `tried` entries. |
 
   Also annotated (no proof change) the pre-existing hidden upstream seam
@@ -112,12 +113,12 @@ notes: |
 
   Lessons:
   - Next time, before restructuring a flagged proof, run seamcheck and read `err`: when the STATEMENT itself composes across a
-    Mathlib plain def (`groupCohomology`, `tateCohomology`), no proof can pass `.implicit`; budget for a RELOCATED flag + upstream
-    annotation, not for a seam-free proof.
-  - Next time, test `erw -> rw` under the declaration's existing `respectTransparency false` flag first: in a whole-proof-flagged
-    theorem the flag already makes the plain `rw` matcher see the junction, so the erw is free to drop (1-call win).
+    Mathlib plain def (`groupCohomology`, `tateCohomology`), no proof can pass `.implicit`; budget for an upstream annotation
+    upgrade on the staying flag, not for a seam-free proof.
+  - Watch for: inside a whole-proof-flagged declaration an `erw -> rw` that compiles is absorbed by the flag; run the strict
+    per-tactic test (`set_option backward.isDefEq.respectTransparency true in rw [...]`) before demoting (TechDebt §8, §10).
   - Watch for: when a target is ill-typed at `.instances`, `simp only [Category.assoc]` silently stalls on the bad `≫` (the
-    middle object mismatches); the honest close is the term `((Category.assoc _ _ _).trans (congrArg _ (Category.assoc _ _ _))).symm`.
+    middle object mismatches) and only a default-transparency `exact` term closes it; that term is a repair, not a removal
+    (absorber test, TechDebt §8 / §C18), so the flag stays and gets an upstream annotation.
   - Watch for: `rw`'s closing `rfl` and `congrArg` glue across `(mapHC (down ℤ).symm).obj X` vs `reshape rfl (...)` homology objects
     can `whnf`-diverge (200000 heartbeats); use `rewrite` to avoid the trailing rfl when isolating which step diverges.
-

@@ -1,0 +1,102 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-restrictionlimit-1
+title: 'Debt reduction: ProfiniteCohomology.RestrictionLimit — 3 set_option, 0 erw: honest-remove or confirm-upstream 3 map_comp
+  transparency seams'
+status: open
+priority: default
+depends_on: []
+summary: 'CFT/ProfiniteCohomology/RestrictionLimit.lean carries 3 scoped core set_options (all backward.isDefEq.respectTransparency=false),
+  0 erw, 0 change tactics. Each sits on a bifunctoriality theorem (layerRes_eq_res_layerImage, map_e_fixedInclRes_eq_transport_coeff,
+  layerRes_comp_canonicalInf) whose proof does rw [← groupCohomology.map_comp]; the flag is needed because Mathlib''s own
+  groupCohomology.map_comp carries the identical flag — folding a composite requires identifying Rep.res (f.comp g) A with
+  Rep.res g (Rep.res f A), defeq only up to unfolding Mathlib''s Rep.res/IntertwiningMap.comp. All four CFT defs involved
+  (restrictionQuotientMap, fixedInclRes, restrictionLayerEquiv, layerRes) are already @[implicit_reducible]-tagged with verdicts,
+  and all three sites already carry upstream annotations naming groupCohomology.map_comp. Realistic outcome: the honest removal
+  (rw (transparency := .implicit) / term form, §C18-verified) likely fails because it would relocate the Mathlib plain-def
+  unfold into a terminal rfl, so the task is to try that cheaply once per group and otherwise refresh/confirm the three upstream
+  annotations with the measured delete-the-flag failure — no hiding, sigdiff rule 5 OK, change count stays 0.'
+description: |
+  # Debt reduction — `CFT/ProfiniteCohomology/RestrictionLimit.lean`
+
+  **Module (seamcheck name):** `CFT.ProfiniteCohomology.RestrictionLimit`
+  **Task id:** `port-debt-profinitecohomology-restrictionlimit-1`
+  **Read everything through git** (`git -C /home/edison/workspace/CFT_clean show port/cft:<path>`); the integration branch is the local ref `port/cft`.
+
+  ## Counts before
+  - scoped **core** `set_option … in`: **3** — all `backward.isDefEq.respectTransparency false` (lines 181, 205, 249)
+  - `erw`: **0**
+  - `maxHeartbeats` / `maxRecDepth`: **0**
+  - `change` tactics: **0** (the seven textual "change" hits are all in docstrings/comments — lines 188, 190, 194, 207, 210, 213, 236; the before-number for `change` is 0)
+  - module length: 541 lines
+
+  ## Edison's principle (§F40, 2026-10-03)
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and **reduction is NOT hiding the debt** — a site counts as reduced only when the marker line is gone *and* the proof is honest at the standard transparency.
+
+  ## The no-hiding test (a removal that fails any bullet is rejected)
+  - No `change`/`show`-only bridge standing in for the flag — the dashboard counts `change` as soft debt and this module's `change` count (0) must not rise.
+  - No `erw`↔flag swap, and no marker moved onto a definition (every CFT def here is already `@[implicit_reducible]`-tagged; a def-level marker is §P3 debt).
+  - No `simp`/`unfold` of our own `def` **used to close a goal by defeq** that seamcheck then reports as a hidden `ours` seam; no file-level `set_option`; no `sorry`. (An honest `rw`/`simp only` with a def's *equation lemma* that merely exposes the `map … ≫ map …` pattern — as the existing `layerResNatTrans.naturality` proof does — is allowed; the arbiter is seamcheck's hidden-`ours` count staying 0, not the appearance of a def name in a tactic.)
+  - No statement/hypothesis change: `python3 scripts/port_gate_check.py sigdiff port/cft` on the module must print **rule 5 OK**.
+  - Every site that *stays* ends with a ledger-holdable reason: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions have verdicts.
+
+  ## Why this module is expected to be a confirm-upstream task
+  All four CFT definitions involved — `restrictionQuotientMap`, `fixedInclRes`, `restrictionLayerEquiv`, `layerRes` — are **already** `@[implicit_reducible]`-tagged with verdicts under `dashboard/definitions/` (tasks `port-profinitecohomology-l05-2`, `-l08-1`). All three set_option sites **already** carry `upstream` annotations in `dashboard/annotations.json` naming `groupCohomology.map_comp`. The root cause: every one of the three proofs does `rw [← groupCohomology.map_comp]`, and **Mathlib's own `groupCohomology.map_comp` is declared with the identical `set_option backward.isDefEq.respectTransparency false in`** (`…/GroupCohomology/Functoriality.lean:160`, lemma at :162). Folding a `map … ≫ map …` composite requires identifying `Rep.res (f.comp g) A` with `Rep.res g (Rep.res f A)`, which is defeq only after unfolding Mathlib's plain defs `Rep.res` / `Representation.IntertwiningMap.comp`. The two mechanical sweeps (§C6, §C19) already stripped every compiler-non-essential flag, so each remaining site is load-bearing.
+
+  **Counter-evidence to weigh — do NOT skip the cheap attempts.** This same module's `layerResNatTrans.naturality` proof (near line 504, **no** `set_option` on it — confirmed: the only three `set_option` lines in the file are 181/205/249) folds `← groupCohomology.map_comp` **flag-free** inside `simp only [inflationMap, layerRes, ← groupCohomology.map_comp]`. That is a *different* composite (through `restrictionQuotientMap_comp_infl`, with `QuotientGroup.map … (MonoidHom.id G)`), and `simp` discharges the coefficient defeq differently than `rw`, so it does **not** prove the three `rw`-based sites can drop the flag — but it is direct in-repo evidence that the `← map_comp` fold is not categorically flag-bound here. Treat "stays upstream" as the **expected** outcome, not a foregone one: run every cheap lever in step 3 before confirming upstream.
+
+  ## Inventory
+  | line | declaration | kind | the `← map_comp` fold | status |
+  |---|---|---|---|---|
+  | 181 | `layerRes_eq_res_layerImage` | respectTransparency | 1 fold; group iso `restrictionLayerEquiv`, `map_congr restrictionLayerEquiv_comp_subtype.symm` | upstream-annotated |
+  | 205 | `map_e_fixedInclRes_eq_transport_coeff` | respectTransparency | 1 fold; `map_congr (by rw [MonoidHom.comp_id])` | upstream-annotated |
+  | 249 | `layerRes_comp_canonicalInf` | respectTransparency | 2 folds (both sides of the square); `map_congr restrictionQuotientMap_comp_mk'` | upstream-annotated (blueprint result) |
+
+  Each proof's shape is `rw [… , ← groupCohomology.map_comp(, ← groupCohomology.map_comp)]; refine groupCohomology.map_congr <grouphom-eq> ?_ n; ext x; rfl`. Deleting a flag reproduces `Tactic rewrite failed: Did not find an occurrence of the pattern map ?f ?φ ?n ≫ map ?g ?ψ ?n`.
+
+  ## Grouped plan (ordered by expected yield)
+  **Group 1 — factorisation theorems (sites 181, 205).** Single-fold `← map_comp` through `restrictionLayerEquiv`. One shared honest technique set to attempt (below), ≤ 25 tool calls across both.
+
+  **Group 2 — compatibility square (site 249).** Double-fold `← map_comp` through `restrictionQuotientMap_comp_mk'`; the load-bearing blueprint statement — guard sigdiff integrity. ≤ 25 tool calls.
+
+  ## Procedure
+  1. **Read first:** TechDebt Part I §8 (Defeq & transparency — in particular "What a `respectTransparency` flag marks", the §C18 absorber test, the `rw (transparency := .implicit)` lever ~line 1589, and the `(map_comp …).symm.trans (map_congr …)` term-form recipe ~line 1131), §10 (erw order of preference), §13 (proof golf). Read §F40 (the policy), §F41 (hidden-`ours` from simp-delta of our defs), and §F43 (undeclared rows with non-empty `needs_ours`).
+  2. **Baseline:** `lake build CFT.ProfiniteCohomology.RestrictionLimit`; `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.RestrictionLimit` and read the hidden/declared rows (hidden `ours` must be 0 now; also list any undeclared row with a non-empty `needs_ours`). Record the 3/0/0 before-counts.
+  3. **Work group by group.** For each group:
+     a. Comment out that group's flag(s), `lake build …`, capture the exact failure (expected: `Did not find an occurrence of the pattern map ?f ?φ ?n ≫ map ?g ?ψ ?n`).
+     b. Attempt the honest removal, in order: `rw (transparency := .implicit) [← groupCohomology.map_comp]` (seam-free by construction — it sees through the already-tagged `implicit_reducible` CFT wrappers but **not** Mathlib's plain `Rep.res`); failing that, the term form `(groupCohomology.map_comp …).symm.trans (groupCohomology.map_congr …)`.
+     c. **`simp only` fold lever** (evidence: `layerResNatTrans.naturality` in this file folds `← map_comp` flag-free). Keep the honest equation-lemma unfolds (`rw [layerRes, CFT.Foundations.res, …]`, and for site 249 `rw [layerRes, canonicalInf, canonicalInf, infNatTrans_app, infNatTrans_app, CFT.Foundations.res, …]`), but replace the final `← groupCohomology.map_comp` **`rw`** with `simp only [← groupCohomology.map_comp]` (the **Mathlib** lemma ONLY — do **not** add `layerRes`/`canonicalInf`/`Foundations.res` to this `simp only` set; a simp-delta of our own defs used to close by defeq is the hidden-`ours` move §F41 warns about). This counts as an honest removal **only if** the flag line is gone, the build is green, **and** the step-3d seamcheck shows hidden `ours` still 0. If seamcheck reports a new hidden `ours` row, or the build still needs the flag, **revert and confirm upstream**.
+     d. **§C18 absorber test** any survivor of b/c: wrap the terminal `ext x; rfl` in `with_implicit`. If the edited proof fails under `.implicit` where the flagged original passed, the edit merely relocated Mathlib's `Rep.res` plain-def unfold into the terminal tactic → **revert and keep the flag**.
+     e. After the group, `lake build CFT.ProfiniteCohomology.RestrictionLimit` + the seamcheck command above; read hidden/declared (hidden `ours` must still be 0).
+     f. For any definition you newly tag or any API lemma you add, write one verdict file per definition under `dashboard/definitions/` with `task: port-debt-profinitecohomology-restrictionlimit-1`. (None is expected here — the four defs already have verdicts.)
+     g. For any site that stays, confirm/refresh its `upstream` annotation in `dashboard/annotations.json` (keep cause=upstream; keep `groupCohomology.map_comp` in `needs`; update the `note`/`tried` with the measured delete-marker failure, the fact that Mathlib's `map_comp` itself carries the flag, and the measured `.implicit`/term-form/`simp only` outcomes).
+  4. **`sweep_erw.py` is N/A** (0 erw). If a later edit ever introduced an erw, `python3 dashboard/tools/sweep_erw.py run --files CFT/ProfiniteCohomology/RestrictionLimit.lean` is allowed **only after** tags/API lemmas, to demote what they freed — never as a first move.
+  5. **Final gate:** `python3 scripts/port_gate_check.py sigdiff port/cft` → rule 5 OK; `bash scripts/port-gate.sh` → GATE PASS.
+
+  ## Exit criteria
+  - Module green (`lake build CFT.ProfiniteCohomology.RestrictionLimit`).
+  - GATE PASS.
+  - seamcheck hidden `ours` = 0 (before and after).
+  - `set_option` and `erw` counts strictly lower **OR** every remaining site annotated with a ledger-holdable cause (realistic here: all 3 stay, each `upstream`-annotated naming `groupCohomology.map_comp`).
+  - `change` count not higher than 0.
+  - sigdiff vs port/cft prints rule 5 OK.
+  - notes record before/after counts and a per-site outcome table (site → removed | kept-upstream, with the one-line reason and which lever — `.implicit` / term-form / `simp only` / delete — was measured).
+  - a `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out
+  Commit only green work (`lake build` passing), leave the task status open, and write a notes entry: the before/after counts, which groups were attempted, the exact `with_implicit` / `.implicit` / `simp only` outcomes, and the next untried step. Never leave a broken build or a half-removed flag.
+
+  ## Lessons (scaffold — fill in on completion)
+  - (e.g.) "Mathlib `groupCohomology.map_comp` carries `respectTransparency false`; any `rw [← map_comp]` across `Rep.res` of a composite inherits it — annotate `upstream`, spend no budget."
+  - (e.g.) "`simp only [← groupCohomology.map_comp]` folded/did-not-fold the composite flag-free here vs `rw`; result: … (record whether it dropped a flag honestly or raised a hidden `ours` seam)."
+  - …
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/RestrictionLimit.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 0, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.

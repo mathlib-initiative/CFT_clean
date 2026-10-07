@@ -1,0 +1,88 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-homologycolimit-1
+title: 'Debt reduction: CFT/ProfiniteCohomology/HomologyColimit.lean — 3 set_option, 0 erw: promote the β/δ component identities
+  (hβ, hφ) and the two NatIso.ofComponents rfl-crossings to @[simp] API lemmas, t'
+status: open
+priority: default
+depends_on: []
+summary: 'HomologyColimit.lean carries three scoped `set_option backward.isDefEq.respectTransparency false in` flags (lines
+  114, 161, 224) on `homologyPointwiseIso`, `colimitMapShortComplexIso`, and `post_functorObj_isIso`, plus one load-bearing
+  `change` (line 266); no `erw`. All three flags exist because the AB5-core assembly discharges `NatIso.ofComponents` naturality
+  and the final `IsIso` proof by bare `rfl`/`change`/`show … from rfl` crossings that unfold functor-category composites (`ShortComplex.FunctorEquivalence.functor`,
+  `whiskeringRight`, `homologyFunctor`, `ShortComplex.colimitCocone`, `colim.mapShortComplex`) and our own `homologyPointwiseIso`/`colimitMapShortComplexIso`
+  past the `.implicit` boundary. The honest fix is to promote the two in-proof component handles already present in `post_functorObj_isIso`
+  — `hβ` (the β leg) and `hφ` (the δ component) — plus the `homologyMap_mapNatTrans` identity to standalone `@[simp]`/`@[reassoc]`
+  API lemmas at the goal''s spelling, which (i) lets `homologyPointwiseIso`/`colimitMapShortComplexIso` close their naturality
+  by rewriting instead of `rfl`, and (ii) makes `post_functorObj_isIso` rewrite with no `change`/`rfl` defeq crossing. Only
+  `post_functorObj_isIso` carries a genuine hidden-`ours` seam (it unfolds our two isos); fixing A+B first makes C fall out.
+  Expected: 3 → 0 set_option, change 1 → 0, erw unchanged at 0; two api-lemma verdict files under dashboard/definitions/.'
+description: |
+  ## Debt-reduction task `port-debt-profinitecohomology-homologycolimit-1`
+
+  **Module:** `CFT/ProfiniteCohomology/HomologyColimit.lean` (landed on `port/cft`, 336 lines)
+  **Read the current state ONLY through git** (`git -C /home/edison/workspace/CFT_clean show port/cft:<path>`); do not read the working tree for ground truth. You WILL edit the working tree of `/home/edison/workspace/CFT_clean` to do the fix, but never change any statement/signature.
+
+  **Counts before (verified against port/cft):** 3 scoped core `set_option backward.isDefEq.respectTransparency false in` (lines 114, 161, 224; plain variant, no `.types`) · 0 `erw` · 1 `change` (line 266, inside `post_functorObj_isIso`). No `maxHeartbeats`/`maxRecDepth`, no `linter.*` options, no other `backward.*` flags. The three flags scope onto `homologyPointwiseIso` (def@130), `colimitMapShortComplexIso` (def@171), `post_functorObj_isIso` (lemma@238); `homologyColimitIso` (def@201) has no flag.
+
+  **Edison's principle (F40, 2026-10-03):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and *reduction is NOT hide-the-debt* — a site counts as reduced only when the flag line is gone AND the proof is honest at standard transparency. A site that genuinely cannot be made flag-free within budget is NOT a failure: it stays, re-caused from the `port-defeq-debt` placeholder to a ledger-holdable cause (`upstream` naming the Mathlib decls, or `construction` naming our def with a verdict). Removing the `port-defeq-debt` placeholder — either by removing the flag or by re-causing it to an accurate, substantiated cause — is the real deliverable.
+
+  ### The no-hiding test (all five must hold)
+  - No flag replaced by a `change`/`show`-only bridge — the dashboard counts `change` as soft debt; the module's `change` count must NOT rise above 1 (this task targets 0).
+  - No `erw`↔flag swap and no new `erw` (stays at 0).
+  - No marker moved onto a definition, no def-level `set_option`, no file-level option, no `sorry`.
+  - No `simp`/`unfold` of OUR OWN def left in a *consumer* proof that seamcheck then flags as an undeclared `ours` seam — a def's unfolding lives only inside its own `@[simp]`/api lemma (the rfl-api point); consumers use the lemma.
+  - No statement or hypothesis change: `python3 scripts/port_gate_check.py sigdiff port/cft` on the module prints `rule 5 OK`. (Changing a `def`'s *construction body* — e.g. rebuilding an iso via `isoMk` — is allowed; only the signature must be preserved.)
+
+  Both mechanical sweeps (TechDebt §C6, §C19) already removed every flag the compiler did not insist on, so all three remaining sites are load-bearing: this is proof/definition work under PORT_STANDARD §3's per-definition budget (≤ 25 tool calls per definition), not a sweep.
+
+  **Terminology note on "ours seam":** the site-C diagnosis below calls `post_functorObj_isIso` "the only genuine *ours* seam" in the sense that its proof unfolds OUR OWN defs (`colimitMapShortComplexIso`, `homologyPointwiseIso`). This is distinct from seamcheck's "hidden" row, which means *undeclared*. The three current sites are DECLARED (they have `occurrences` annotations), so seamcheck's hidden-`ours` count is already 0; keep it 0 throughout and after. When this task says "close the ours seam" it means: make `post_functorObj_isIso` stop needing to unfold our defs at `.default`, so that after the flag is dropped seamcheck still reports hidden `ours` = 0 with no undeclared `needs_ours` row for it.
+
+  ### Inventory
+
+  | line | declaration | kind | why the proof needs it | honest approach | hiding risk |
+  |---|---|---|---|---|---|
+  | 114 | `homologyPointwiseIso` (def, δ step) | respectTransparency | Both `NatIso.ofComponents` naturality obligations closed by `have hmap … := rfl` (inner 140-143, outer 151-155) + a trailing bare `rfl` (146) in the inner block only; the rfls unfold Mathlib plain defs `ShortComplex.FunctorEquivalence.functor`, `Functor.whiskeringRight`, `ShortComplex.homologyFunctor` past `.implicit`. Crossing is Mathlib-side (upstream/convention for this def's own elaboration; needs_ours is empty here). | §8 API lemma: prove the two `hmap` identities via `Functor.comp_map` + the whiskering/`FunctorEquivalence`/`homologyFunctor` simp lemmas instead of `rfl`; replace the trailing `rfl` (146) with the matching `ShortComplex.homologyMap`/`mapHomologyIso` component lemma; drop flag. Expose `homologyPointwiseIso_inv_app_app` / `_hom_app_app` as `@[simp]` (proof `simp only [homologyPointwiseIso, NatIso.ofComponents_{inv,hom}_app]` — the def's own rfl-api point). | Not a `change`/`show`-only bridge; not a def-level marker. If the Mathlib unfolding cannot be respelled within the 25-call budget: keep flag, re-cause annotation to `upstream` naming the three Mathlib decls — never left as `port-defeq-debt`. |
+  | 161 | `colimitMapShortComplexIso` (def, β step) | respectTransparency | Component is `IsColimit.coconePointUniqueUpToIso` into `ShortComplex.colimitCocone`, whose point is only *definitionally* `colim.mapShortComplex.obj S`; naturality closes each `ShortComplex.hom_ext` goal with `simp [ShortComplex.colimitCocone, π₁, π₂, π₃]` + bare `rfl` (187) crossing Mathlib plain defs `ShortComplex.colimitCocone`/`Functor.mapShortComplex`. NB: Mathlib itself flags `colimitCocone`/`isColimitπ*` with `respectTransparency false` (ShortComplex/Limits.lean), so this crossing is upstream-inherent. | §8 'make it propositional'. **Preferred route (keeps the def body):** keep the `coconePointUniqueUpToIso` construction and close naturality by `IsColimit.comp_coconePointUniqueUpToIso_hom` (which is `@[reassoc (attr := simp)]`) rewrites, adding a small `colimitCocone_pt`-characterization lemma if the point identification needs to be made propositional; drop flag. **Alternative route:** rebuild the component via `ShortComplex.isoMk` from three degreewise colimit-comparison isos with explicit squares — but then the `hβ` proof below must be re-derived (it no longer goes through `comp_coconePointUniqueUpToIso_hom`). Expose `colimitMapShortComplexIso_ι_hom_app` (the β leg) as `@[reassoc]`. If genuinely irremovable in budget (likely, given the upstream flag): keep flag, re-cause to `upstream` naming `ShortComplex.colimitCocone`/`Functor.mapShortComplex`. | The api-lemma's own body may `simp only [colimitMapShortComplexIso, …]` (rfl-api); consumers must use the lemma, never unfold the def, or the ours seam returns. No `change`/`show`-only bridge; no def-level marker. |
+  | 224 | `post_functorObj_isIso` (lemma, θ assembly) | respectTransparency | The only site whose proof unfolds our own `colimitMapShortComplexIso` + `homologyPointwiseIso`. Uses `change` (266, the module's single one, body 266-271), `show … from rfl` (273-275: identifies `(homologyFunctor _).map (S.mapNatTrans …)` with `ShortComplex.homologyMap …` — true by `rfl` because `homologyFunctor` is defined `map f := homologyMap f`), bare `rfl` (278). All need `.default` to unfold functor-category composites and our two isos. | §8 api-lemma + §13: once A/B lemmas exist, plus a one-line restatement `(ShortComplex.homologyFunctor _).map (S.mapNatTrans …) = ShortComplex.homologyMap (…) := rfl` (an upstream/Mathlib-only defeq, used by `rw`, replacing the `show … from rfl`), rewrite `hpost` through `colimit.ι_post`, the hβ/hφ lemmas, `ShortComplex.homologyMap_mapNatTrans`, `Iso.{inv_hom_id,hom_inv_id}_assoc`, `colim.ι_app`, `colimit.ι_map` with NO `change` (delete 266), NO `show … from rfl`, NO terminal `rfl`; drop flag. | Deleting the flag while leaving the `change` is laundering; seamcheck still sees the unfold behind a `change`. After the fix, seamcheck must report hidden `ours` = 0 for this lemma. If irremovable in budget: keep flag, re-cause to `construction` naming `colimitMapShortComplexIso` + `homologyPointwiseIso`, each of which must then carry a verdict file. |
+
+  **Existing annotations (dashboard/annotations.json, under the top-level `occurrences` object, keys `CFT.ProfiniteCohomology.HomologyColimit::backward.isDefEq.respectTransparency=false::{homologyPointwiseIso,colimitMapShortComplexIso,post_functorObj_isIso}`):** all three currently have `cause: port-defeq-debt` with a detailed `reason` + `fix` (difficulty M, `test_now: false`, `depends_on: []`). This cause is a placeholder the ledger cannot hold under F40 — on completion, **delete** the `occurrences` entry for any site whose flag is removed, and for any site that must stay re-cause it to `upstream` (naming the Mathlib decls) or `construction` (naming our def, with its verdict). (Note: these entries live under `occurrences`, not at the JSON top level.)
+
+  **Existing verdicts:** NONE for any decl in this module (`dashboard/definitions/CFT.ProfiniteCohomology.{homologyPointwiseIso,colimitMapShortComplexIso,homologyColimitIso,post_functorObj_isIso,…}.json` all absent). Use the `tagged`/`api-lemma` verdict format shown in `CFT.ProfiniteCohomology.midShortComplex.json` and `…coeffShortComplex.json` (shape `{definition, verdict, tried:[{fix,outcome,evidence}], reason, task, date}`; `api-lemma` is an established verdict value).
+
+  ### Grouped plan (ordered by yield / dependency)
+
+  **Group A (δ) — `homologyPointwiseIso` [line 114].** Respell the two `NatIso.ofComponents` naturality rfl-crossings via the functor/whiskering simp API; expose `hφ` as `@[simp] homologyPointwiseIso_inv_app_app` (+ `_hom_app_app`). Clears flag 1 (crossing is upstream, so this is the likely-removable one) and provides the δ component site C consumes.
+
+  **Group B (β) — `colimitMapShortComplexIso` [line 161].** Make naturality propositional via `IsColimit.comp_coconePointUniqueUpToIso_hom` (preferred: keep the def body + a `colimitCocone_pt` lemma; alternative: `ShortComplex.isoMk` rebuild, which then needs a re-derived hβ proof); expose `hβ` as `@[reassoc] colimitMapShortComplexIso_ι_hom_app`. Try to clear flag 2; because Mathlib itself flags `colimitCocone`, this is the site most likely to stay — if so, re-cause its annotation to `upstream`. Either way it provides the β leg site C consumes.
+
+  **Group C (θ) — `post_functorObj_isIso` [line 224].** Consume A+B lemmas plus the `homologyFunctor.map = homologyMap` restatement to eliminate `change` (266), `show … from rfl` (273-275) and the terminal `rfl` (278); drop flag 3. Removes the module's single `change` (1 → 0) and closes the one real ours seam. Depends on A and B. If a kept B flag means the `colimitMapShortComplexIso` unfold cannot be fully routed through lemmas, keep flag 3 too and re-cause to `construction`.
+
+  ### Procedure
+  1. Read TechDebt Part I §8 (Defeq & transparency; ~928-1588 — 'What a respectTransparency flag marks', 'Fix', the absorber/`with_implicit` test §C18) and §13 (proof golf), plus PORT_STANDARD §3 (per-definition budget ≤ 25 tool calls; verdict-file schema) and §5 (api-lemma / wrapper rules). §10 (erw) is not needed — zero erw here.
+  2. Work group by group in order A → B → C.
+  3. After EACH group: `lake build CFT.ProfiniteCohomology.HomologyColimit`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.HomologyColimit` and read the hidden/declared rows — hidden `ours` must stay 0 (list any undeclared row with a non-empty `needs_ours`, §F43).
+  4. Write one verdict file per def you add an API lemma to (or tag), under `dashboard/definitions/CFT.ProfiniteCohomology.<Def>.json`, with `"task": "port-debt-profinitecohomology-homologycolimit-1"` and the `{definition, verdict, tried:[{fix,outcome,evidence}], reason, task, date}` shape. Expected: `homologyPointwiseIso` (verdict `api-lemma`); `colimitMapShortComplexIso` as `api-lemma` if its flag is removed, or (if its flag stays as `upstream`) no def verdict is required — but if site C keeps its flag with a `construction` cause, both consumed defs need verdict files. `post_functorObj_isIso` is a lemma, not a def — no file for it.
+  5. `sweep_erw.py run --files CFT/ProfiniteCohomology/HomologyColimit.lean` (tool at `dashboard/tools/sweep_erw.py`) is allowed ONLY after the tags/API lemmas land, to demote anything they freed — there are no erw here, so expect a no-op; do not use it as a shortcut.
+  6. Update `dashboard/annotations.json` (`occurrences` object: delete removed sites, re-cause survivors to `upstream`/`construction`) and regenerate the dashboard (`python3 dashboard/generate.py`) so the before/after counts move with the change.
+
+  ### Exit criteria
+  - `lake build CFT.ProfiniteCohomology.HomologyColimit` green; full gate `GATE PASS`.
+  - seamcheck: hidden `ours` = 0 (both before and after).
+  - `set_option` count strictly lower (target 0/3) AND `erw` count not higher (stays 0) — OR every remaining site annotated with a cause the ledger can hold (`upstream` naming the Mathlib decl, or `construction` with a complete verdict). No `port-defeq-debt` placeholder left under `occurrences` for this module.
+  - `change` count not higher than 1 (target 0).
+  - `python3 scripts/port_gate_check.py sigdiff port/cft` on the module prints `rule 5 OK`.
+  - Notes record before/after counts (`set_option`/`erw`/`change`), seamcheck hidden/declared before/after, and a per-site outcome table (line → removed / kept-with-`upstream` / kept-with-`construction`), plus a `Lessons:` block of 1-5 bullets.
+
+  ### If a session runs out of budget
+  Commit the green work (only if the module builds and the gate passes on what is committed), leave the task status open, and write `notes:` capturing: which groups landed, the current counts, the seamcheck deltas, and the exact next step (which `have`/`show`/`rfl` crossing remains and the lemma that would close it). Never leave the module red or the gate failing on a commit.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/HomologyColimit.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 1, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.

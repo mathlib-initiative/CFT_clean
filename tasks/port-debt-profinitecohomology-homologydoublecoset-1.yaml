@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-homologydoublecoset-1
 title: 'Debt reduction: CFT/ProfiniteCohomology/HomologyDoubleCoset.lean — 0 set_option, 4 erw: local nested-res eqToHom API
   lemmas demote the one erw to rw'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The module carries zero core set_options and a single erw line (4 lemma-items, line 290) inside dcTermHomology_zero_H0Iso;
@@ -118,3 +118,31 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 0, "erw": 4, "change": 3, "heartbeats_or_recdepth": 0, "respectTransparency": 0}.
+  
+  Session 1 (2026-10-07): done in one pass.
+  Counts before -> after: set_option_core 0 -> 0; erw 4 -> 0; change 3 -> 3 (lines untouched); respectTransparency 0 -> 0.
+  Added two private lemmas just above `dcTermHomology_zero_H0Iso` (both `omit [Finite G] in`, one-line
+  `eq_of_heq (hom_eqToHom_apply h x)` proofs, generic over Mathlib `Rep.res`/`eqToHom` only):
+  `hom_eqToHom_res_res_apply` (A|_p|_f = A|_q|_g, two middle groups) and `hom_eqToHom_res_res_single_apply`
+  (A|_g = A|_p|_f — note the step-(3) relabel is single -> nested, i.e. the reverse of what the filing said:
+  `groupHomology.map (inclusion) φ` needs `φ : A|_{Lσ} ⟶ A|_U|_{incl}`).
+  Per-site outcome:
+  | # | item | outcome |
+  | 1 | hom_eqToHom_res_apply (1st) | -> rw [hom_eqToHom_res_res_apply] |
+  | 2 | conjCoeffHomology_hom_apply | -> rw (bystander freed) |
+  | 3 | hom_eqToHom_res_apply (2nd) | -> rw [hom_eqToHom_res_res_single_apply] |
+  | 4 | map_sum | -> rw (bystander freed) |
+  The `all_goals rfl` tail (the deferred `h` side goals of erw) is gone; the bullet was flattened.
+  seamcheck: fail_hidden 6 -> 6 (all upstream-only), hidden_needs_ours 0 -> 0, declared 0 -> 0;
+  dcTermHomology_zero_H0Iso still needs only [Eq.mpr, CategoryTheory.eqToHom] (Mathlib convention, from key_eq).
+  Verdict file dcTermHomology.json: appended a `tried` entry; verdict unchanged (api-lemma).
+  GATE PASS; sigdiff vs port/cft rule 5 OK.
+  Lessons:
+  - next time an `erw` exists only because a source lemma fixes one inner `A'` across both sides of an `eqToHom`
+    between differently nested `Rep.res` towers, restate it at the goal's nesting with independent group-hom
+    binders (one-line `eq_of_heq (hom_eqToHom_apply h x)`); `rw` then fills `h` from the term and the erw `rfl`
+    side goals disappear.
+  - next time read the direction of each `eqToHom` off the consuming `groupHomology.map f φ` (φ : A ⟶ res f B)
+    rather than off the task text: the filing had the step-(3) shape reversed.
+  - watch for: `seamcheck.py` does not rebuild a stashed file, so a `git stash` "before" measurement re-reads the
+    current olean; take before-numbers from the filing or rebuild first.

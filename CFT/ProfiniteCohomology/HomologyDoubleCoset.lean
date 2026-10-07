@@ -245,6 +245,26 @@ theorem corHomology_res_zero_H0Iso (A : Rep.{u} k G) (U H : Subgroup G) (x : A.V
       groupHomology.H0π_comp_H0Iso_hom_apply]
   rfl
 
+omit [Finite G] in
+/-- Nested-restriction variant of `CFT.Foundations.hom_eqToHom_res_apply`: an `eqToHom`
+between two doubly-restricted representations `A|_{p}|_{f} = A|_{q}|_{g}` (possibly through
+different middle groups) acts as the identity on carriers. -/
+private theorem hom_eqToHom_res_res_apply {G' H₁' H₂' K' : Type u} [Group G'] [Group H₁']
+    [Group H₂'] [Group K'] {A' : Rep k K'} {f : G' →* H₁'} {p : H₁' →* K'} {g : G' →* H₂'}
+    {q : H₂' →* K'} (h : Rep.res f (Rep.res p A') = Rep.res g (Rep.res q A'))
+    (x : Rep.res f (Rep.res p A')) :
+    (Hom.hom (eqToHom h)) x = x :=
+  eq_of_heq (hom_eqToHom_apply h x)
+
+omit [Finite G] in
+/-- Single-to-nested variant of `CFT.Foundations.hom_eqToHom_res_apply`: an `eqToHom`
+`A|_{g} = A|_{p}|_{f}` acts as the identity on carriers. -/
+private theorem hom_eqToHom_res_res_single_apply {G' H' K' : Type u} [Group G'] [Group H']
+    [Group K'] {A' : Rep k K'} {g : G' →* K'} {f : G' →* H'} {p : H' →* K'}
+    (h : Rep.res g A' = Rep.res f (Rep.res p A')) (x : Rep.res g A') :
+    (Hom.hom (eqToHom h)) x = x :=
+  eq_of_heq (hom_eqToHom_apply h x)
+
 /-- **Base-degree (`n = 0`) `H0Iso` characterization of one homology double-coset
 summand.**  Transported through `H0Iso` on both ends and read off on coinvariants,
 `dcTermHomology U H A σ 0` sends `[x]` to `[∑_{d ∈ K_σ\H} A.ρ (σ · d.out) x]` — the
@@ -281,17 +301,11 @@ theorem dcTermHomology_zero_H0Iso (U H : Subgroup G) (A : Rep.{u} k G) (σ : G) 
   -- Read off the coefficient chain: the `eqToHom`s are identities on carriers and
   -- `conjCoeffHomology` acts as `A.ρ σ`; then flatten the coset sum.
   congr 1
-  -- `erw`, not `rw`: each `eqToHom` relates `Rep.res f (Rep.res g A)` to
-  -- `Rep.res f' (Rep.res g' A)`
-  -- (or to `Rep.res f' A`) with a *different* inner representation, while
-  -- `hom_eqToHom_res_apply` needs the same one; its pattern matches only after the nested
-  -- `Rep.res` unfolds (`rw` fails: "did not find an occurrence of the pattern
-  -- (Hom.hom (eqToHom ?h)) ?x"). The equations it leaves for `h` close by `rfl` below.
-  erw [hom_eqToHom_res_apply, conjCoeffHomology_hom_apply, hom_eqToHom_res_apply, map_sum]
-  · refine Finset.sum_congr rfl (fun c _ => ?_)
-    rw [Rep.res_obj_ρ, MonoidHom.comp_apply, ← Module.End.mul_apply, ← map_mul,
-      Subgroup.coe_subtype]
-  all_goals rfl
+  rw [hom_eqToHom_res_res_apply, conjCoeffHomology_hom_apply, hom_eqToHom_res_res_single_apply,
+    map_sum]
+  refine Finset.sum_congr rfl (fun c _ => ?_)
+  rw [Rep.res_obj_ρ, MonoidHom.comp_apply, ← Module.End.mul_apply, ← map_mul,
+    Subgroup.coe_subtype]
 
 /-! ## Double-coset reindexing of right cosets
 

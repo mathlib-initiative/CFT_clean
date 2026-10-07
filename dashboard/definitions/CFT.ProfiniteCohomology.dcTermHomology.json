@@ -6,6 +6,12 @@
    "fix": "in `dcTermHomology_shiftDown_δ_res_naturality`, `rw [dcTermHomology, dcTermHomology]` (the definition's equation lemma) in place of `simp only [dcTermHomology, Category.assoc]` (dsimp-unfolding)",
    "outcome": "worked: `dcTermHomology` left the load-bearing set; what remains is Mathlib-only (`Eq.mpr`, `LinearMap.ofClass`, `CategoryTheory.eqToHom`, `Representation.IntertwiningMap.comp/id`, from the `Rep.hom_ext; ext; rfl` coefficient squares)",
    "evidence": "scripts/seamprobe.py CFT.ProfiniteCohomology.HomologyDoubleCosetDelta dcTermHomology_shiftDown_δ_res_naturality -> FAIL [Eq.mpr, LinearMap.ofClass, CategoryTheory.eqToHom, Representation.IntertwiningMap.comp, Representation.IntertwiningMap.id]"
+  },
+  {
+   "fix": "in `dcTermHomology_zero_H0Iso`, two private nested-res API lemmas (`hom_eqToHom_res_res_apply`: `A|_p|_f = A|_q|_g` with different middle groups; `hom_eqToHom_res_res_single_apply`: `A|_g = A|_p|_f`) stated at the exact spelling of the step-(1) and step-(3) coefficient `eqToHom`s of the composite, generic over Mathlib `Rep.res`/`eqToHom`",
+   "outcome": "worked: the coefficient-chain `erw [hom_eqToHom_res_apply, conjCoeffHomology_hom_apply, hom_eqToHom_res_apply, map_sum]` became plain `rw` (erw 4 -> 0), the trailing `all_goals rfl` side goals vanished; hidden ours stays 0; verdict unchanged (api-lemma)",
+   "evidence": "lake build CFT.ProfiniteCohomology.HomologyDoubleCoset green; seamcheck.py CFT.ProfiniteCohomology.HomologyDoubleCoset -> fail_hidden 6, hidden_needs_ours 0 (dcTermHomology_zero_H0Iso needs only [Eq.mpr, CategoryTheory.eqToHom])",
+   "task": "port-debt-profinitecohomology-homologydoublecoset-1"
   }
  ],
  "reason": "a five-factor composite with `eqToHom` coefficient relabels: a construction, not a transparent wrapper; its equation lemma is the API consumers rewrite with.",

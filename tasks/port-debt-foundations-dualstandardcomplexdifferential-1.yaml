@@ -1,0 +1,99 @@
+schema_version: '1'
+id: port-debt-foundations-dualstandardcomplexdifferential-1
+title: 'Debt reduction: Foundations/DualStandardComplexDifferential — 2 set_option, 4 erw: drop pre_app flag via ihomPrecomp
+  API, annotate MonoidAlgebra carrier upstream'
+status: open
+priority: default
+depends_on: []
+summary: 'Two scoped `backward.isDefEq.respectTransparency false` flags (lines 75, 138) and 4 erw sites (lines 164, 168),
+  0 `change`, 0 linter options. Site 1 (`pre_app_hom_apply''`) is a genuine removable win: route the closing `rfl` through
+  the already-tagged `ihomPrecomp`''s rfl API (`ihomPrecomp_eq_app` + `ihomPrecomp_hom`). The `toDual_single_single₂`/`one_mul`
+  erws (line 168) demote to `simp only` via the local API lemma (line 170 already does). The main-theorem flag (line 138)
+  and its `standardComplex.d_of`/`map_sum` erws (line 164) sit on the Mathlib `Action.ofMulAction .V` ↔ `MonoidAlgebra`/`Finsupp`
+  carrier that Mathlib''s own `standardComplex.d_eq` papers over with a unif_hint + the same flag; likely stays and is re-annotated
+  `cause: upstream` with needs_ours=[] evidence. All CFT constants on the paths are tagged/api-lemma''d (verdicts cited),
+  so needs_ours is expected empty throughout.'
+description: |
+  # Debt reduction — CFT.Foundations.DualStandardComplexDifferential
+
+  **Module:** `CFT/Foundations/DualStandardComplexDifferential.lean` (landed; read via `git -C /home/edison/workspace/CFT_clean show port/cft:<path>`).
+  **Module name for build/seamcheck:** `CFT.Foundations.DualStandardComplexDifferential`.
+  **Task id for verdict files:** `port-debt-foundations-dualstandardcomplexdifferential-1`.
+
+  ## Counts before
+  - scoped core `set_option … in` (non-linter): **2** — both `backward.isDefEq.respectTransparency false` (lines 75, 138).
+  - `maxHeartbeats` / `maxRecDepth`: **0**.
+  - `erw` sites: **4** across 2 tactics — `erw [standardComplex.d_of, map_sum]` (line 164) and `erw [toDual_single_single₂, one_mul]` (line 168).
+  - `change`: **0** (this number MUST NOT rise).
+  - `set_option linter.*`: 0 (out of scope).
+
+  ## Edison's principle (one sentence)
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and **reduction is making the line go away with an honest proof at standard transparency — never hiding the debt** (§F40).
+
+  ## The no-hiding test (a site is NOT reduced if any of these is how it "went away")
+  - a `change`/`show`-only bridge replaced the flag/erw (dashboard counts `change` as soft debt; it must stay at 0 here);
+  - an `erw` became a flag, or a flag became an `erw` (swap, not a fix);
+  - a marker moved onto a definition, or became a file-level option, or a `sorry` appeared;
+  - `simp`/`unfold` of **our own `def`** that seamcheck then reports as a hidden `ours` seam (using our own **lemmas** via `rw`/`simp` is fine);
+  - any statement/hypothesis change — `python3 scripts/port_gate_check.py sigdiff port/cft` on the module must print `rule 5 OK`.
+
+  ## Inventory
+
+  | # | line | decl | kind | site | why it is there | honest approach | hiding risk |
+  |---|------|------|------|------|-----------------|-----------------|-------------|
+  | 1 | 75 | `pre_app_hom_apply'` | respectTransparency | `set_option … respectTransparency false in` | closing `rfl` identifies `((pre i).app X).hom φ` with `(ihomPrecomp i X).hom.toLinearMap φ` across `ihomPrecomp`'s body, the `Rep.ihom`/`ihom` object spelling and the `ModuleCat.Hom` coercion | `rw [← ihomPrecomp_eq_app]; exact ihomPrecomp_hom i X φ` (named rfl bridge + API lemma, both in `IhomShortExact.lean`); add a ModuleCat coercion lemma if the `.hom φ` vs `.hom.toLinearMap φ` gap remains | no `change`/`show`; no `simp only [ihomPrecomp]`/`unfold` |
+  | 2 | 138 | `dualStandardComplex_xIso_conj_d` | respectTransparency | `set_option … respectTransparency false in` | whole-theorem flag over the carrier seam: `standardComplex.d`'s domain `(Action.ofMulAction k H (Fin (n+2)→H)).V` vs `MonoidAlgebra k (Fin (n+2)→H) = _ →₀ _`; the same seam Mathlib's `standardComplex.d_eq` covers with a unif_hint + this flag | after Groups B+C, strip + measure; if blocked, re-annotate `cause: upstream` with needs_ours=[] | no file-level flag; no `change`/`show`; no erw↔flag swap |
+  | 3 | 164 | `dualStandardComplex_xIso_conj_d` | erw | `standardComplex.d_of` | `d_of` (@[simp]) stated at `MonoidAlgebra` spelling; goal arg at the `(Action.ofMulAction …).V` carrier → keyed `rw` misses | try `simp only [standardComplex.d_of]`; else extract `standardComplex_d_single_eq` at the goal spelling and `rw` | don't bury erw under the flag; don't `show`-bridge |
+  | 4 | 164 | `dualStandardComplex_xIso_conj_d` | erw | `map_sum` | generic `map_sum`; erw only because summands inherit the carrier spelling from d_of | plain `rw`/`simp only [map_sum]` once d_of fires right | confirm plain rw after site 3 |
+  | 5 | 168 | `dualStandardComplex_xIso_conj_d` | erw | `toDual_single_single₂` | our local API lemma; already fired via `simp only` on line 170 (RHS branch); erw only because summand at carrier spelling | `simp only [toDual_single_single₂, one_mul]` | fine to simp the *lemma*; verify needs_ours stays [] |
+  | 6 | 168 | `dualStandardComplex_xIso_conj_d` | erw | `one_mul` | normalizes `1 * (-1)^p` from `toDual_single_single₂` | folds into the same `simp only` | no residual erw |
+
+  ## Existing annotations / verdicts to cite (do not re-spend attempts)
+  - `dashboard/annotations.json` rows for this module (lines ~2673 and ~2684): both `cause: monoidalgebra-refactor`, `note: derived-from-file-level` — legacy, pre-F40; upgrade to `upstream` with evidence if the flags stay.
+  - `dashboard/definitions/CFT.Foundations.ihomPrecomp.json` — **tagged** `@[implicit_reducible]` + api-lemma (`ihomPrecomp_eq_app`, `ihomPrecomp_hom`). Powers Group A.
+  - `dashboard/definitions/CFT.Foundations.dualStandardComplex_xIso.json` — **tagged**.
+  - `dashboard/definitions/CFT.Foundations.dualStandardComplex.json` — **tagged**.
+  - `dashboard/definitions/Rep.ofMulActionDualIso.json` — **api-lemma** (lives in namespace `Rep`, so seamcheck's `CFT.`-prefix classifier counts it upstream).
+  - Mathlib: `Rep.standardComplex.d_of` (`@[simp]`), `Rep.standardComplex.d_eq` (carries `unif_hint (Action.V (Action.ofMulAction G (Fin (n+1)→G)) ≟ Fin (n+1)→G)` + `backward.isDefEq.respectTransparency false`) — `Mathlib/RepresentationTheory/Homological/Resolution.lean`.
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group A (do first, independent): `pre_app_hom_apply'` flag (site 1).** Highest-confidence removal; does not touch the main theorem. Reroute the closing `rfl` through `ihomPrecomp_eq_app` + `ihomPrecomp_hom`. Expected: −1 set_option.
+
+  **Group C (cheap, inside the main theorem): `toDual_single_single₂`/`one_mul` erws (sites 5,6).** Demote `erw` → `simp only [toDual_single_single₂, one_mul]`, mirroring line 170. Expected: −2 erw.
+
+  **Group B (hardest, last): main-theorem flag + `standardComplex.d_of`/`map_sum` erws (sites 2,3,4).** Try simp/rw for d_of; else extract one API lemma at the goal spelling; then strip the flag and MEASURE. Likely the Mathlib carrier (same as `d_eq`) keeps the flag — then re-annotate `cause: upstream`, needs_ours=[]. Expected: best −1 set_option −2 erw; worst 0 removed, legacy rows upgraded.
+
+  ## Procedure
+  1. **Read first:** TechDebt.md on `port/cft` — Part I §8 (Defeq & transparency; the `@[implicit_reducible]` method, the `with_implicit` absorber test, "show beats rw" — but remember §F40 forbids a `show`-only bridge as a *reduction*), §10 (`erw` removal recipe, in order of preference), §13 (proof golf); Part III §F40 (the policy you implement), §F43/§F44 (how to count hidden `ours` and when a row needs a verdict). Also re-read the module and the two annotation rows.
+  2. **Work group by group, in order A → C → B.** After each group:
+     - `lake build CFT.Foundations.DualStandardComplexDifferential`
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.DualStandardComplexDifferential` and read the hidden/declared rows + per-row `needs_ours`.
+     - Keep each definition's work under PORT_STANDARD §3's budget (≤ 25 tool calls per definition). This is proof/definition work, not a sweep — every remaining site is load-bearing (the §C6/§C19 sweeps already removed every non-load-bearing flag).
+  3. **Verdict files.** Write one `dashboard/definitions/<def>.json` per definition you tag or give an API lemma, with `task: port-debt-foundations-dualstandardcomplexdifferential-1`. Group A relies only on already-verdicted `ihomPrecomp`; if you extract `standardComplex_d_single_eq` (Group B) it is an API lemma on a Mathlib def, so record it in the module/annotation note rather than inventing a verdict for a Mathlib constant.
+  4. **`sweep_erw.py` is allowed only AFTER tags/API lemmas**, to demote what they freed, and scoped to this file: `python3 dashboard/tools/sweep_erw.py run --files CFT/Foundations/DualStandardComplexDifferential.lean`. Never run it as the first move.
+  5. **Before reporting, run the gate as the orchestrator does** when any ours-bearing FAIL row remains: `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (§F42). A superset row is evidence of nothing — decide it by `min` or a local-irreducible compile; write a verdict only for a definition that is genuinely load-bearing.
+  6. **Any site that stays** ends with a cause the ledger can hold: an `upstream` annotation naming the Mathlib declaration(s) (`Rep.standardComplex.d`, `Action.ofMulAction`, `d_eq`'s unif_hint, `MonoidAlgebra`→`Finsupp`), or a `construction` annotation whose definitions have verdicts. Replace the two legacy `monoidalgebra-refactor` rows with proper F40 causes + needs_ours=[] evidence from the seamcheck JSON — even where nothing can be removed, closing that annotation gap is part of the task.
+
+  ## Exit criteria
+  - Module green: `lake build CFT.Foundations.DualStandardComplexDifferential` succeeds.
+  - `GATE PASS` (orchestrator-style `PORT_GATE_SEAM_CACHE=none` run when ours-bearing FAIL rows exist).
+  - Hidden `ours` = 0 (baseline-relative, §F43): also list every undeclared row with a non-empty `needs_ours` before and after; none may be introduced.
+  - `set_option` and `erw` counts strictly lower than before (2 / 4), OR every remaining site is annotated with a cause the ledger can hold (`upstream` naming the Mathlib decl, or `construction` with verdicts).
+  - `change` count not higher than 0.
+  - `python3 scripts/port_gate_check.py sigdiff port/cft` on the module prints `rule 5 OK`.
+  - Notes record before/after counts for all three patterns and a per-site outcome table (removed / demoted / annotated-upstream), plus a `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out of budget
+  Commit the green work (module must build), leave the task status open, and write notes capturing: which sites were removed/demoted/annotated, the current before/after counts, the exact seamcheck command + the rows still carrying `needs_ours`, and the next concrete step (e.g. "Group B flag still on; d_of resists simp — try the extracted `standardComplex_d_single_eq` lemma, else finish the `upstream` re-annotation"). Never leave the module red.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/DualStandardComplexDifferential.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 4, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.

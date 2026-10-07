@@ -1,0 +1,89 @@
+schema_version: '1'
+id: port-debt-foundations-corestrictionbar-1
+title: 'Debt reduction: CFT.Foundations.CorestrictionBar — 2 set_option, 2 erw: res-map junction demotes erw+flag; annotate
+  the Mathlib iso seam'
+status: open
+priority: default
+depends_on: []
+summary: CFT/Foundations/CorestrictionBar.lean (port/cft) carries 2 scoped `backward.isDefEq.respectTransparency false` flags
+  and 2 `erw` (both `barResolution_π_f_zero_single`), all in the Augmentation section; `change` count is 4. Group 1 (flag@245
+  + erw@273 + erw@276 on `corBarComponent_zero_comp_π`) is one coupled res-functor/object-spelling seam and is genuinely removable
+  by a `Rep.res_map_hom_toLinearMap`-based element junction lemma plus a res-spelling restatement of `barResolution_π_f_zero_single`,
+  demoting both erw to rw and dropping the flag (target erw 2→0, set_option 2→1). Group 2 (flag@187 on `barResolution_π_f_zero_single`)
+  mirrors the exact scoped flag Mathlib itself carries on `Rep.barComplex.d_comp_diagonalSuccIsoFree_inv_eq`; its load-bearing
+  set is Mathlib-only, so the realistic honest outcome is an `upstream` annotation (the current `monoidalgebra-refactor` cause
+  is not ledger-holdable). Both existing annotations must be reclassified; cite the existing `resFree*` tagged verdicts, do
+  not re-spend them.
+description: |
+  # Debt reduction — `CFT/Foundations/CorestrictionBar.lean`
+
+  **Module:** `CFT.Foundations.CorestrictionBar` (read from `port/cft`; 282 lines).
+  **Task id:** `port-debt-foundations-corestrictionbar-1`.
+
+  **Counts before (grep/dashboard on `port/cft`):** 2 scoped core `set_option` (both `backward.isDefEq.respectTransparency false`, lines 187 & 245) · 2 `erw` (both `barResolution_π_f_zero_single`, lines 273 & 276) · 4 `change` tactics (lines 94, 102, 135, 203) · 0 heartbeat/recDepth · 0 `sorry`. All scoped flags and both erw live in the `Augmentation` section.
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle agents reduce `set_option`/`erw` debt on landed modules, and reduction is **NOT** hiding the debt — a site counts as reduced only when the line is gone **and** the proof is honest at the standard transparency.
+
+  **The no-hiding test (a change is a reduction only if ALL hold):**
+  - The `set_option … in` line or the `erw` is **gone**, and the fix is an honest one: `@[implicit_reducible]` on a transparent wrapper (+ verdict), an API lemma at the goal's spelling (`_apply`/`_hom`/restated source lemma) used by plain `rw`/`simp`, a `@[simp]` junction lemma, proof restructuring (§13), or a genuinely cheaper proof for heartbeats.
+  - **No** `change`/`show`-only bridge replacing a flag/erw (the dashboard counts `change` as soft debt; this module's `change` count of **4 must not rise**).
+  - **No** `erw`↔flag swap in either direction, and **no** moving a marker onto a definition as a substitute for a real fix (`simp`/`unfold` of our own `def` that seamcheck then flags as a hidden `ours` seam is hiding).
+  - **No** file-level option, **no** `sorry`, **no** statement/hypothesis change (`python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/CorestrictionBar.lean` must print `rule 5 OK`; same for any ingredient file you touch).
+  - Every site that **stays** ends with a cause the ledger can hold: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions have verdicts. The two existing annotations on this module carry cause `monoidalgebra-refactor` (the `corBarComponent_zero_comp_π` entry is noted `derived-from-file-level`; the `barResolution_π_f_zero_single` entry's `reason` still mentions a now-removed file-level flag at "line 12" — that flag is gone, line 12 is an import), which is **not** ledger-holdable — reclassify or delete them.
+
+  ## Inventory
+
+  | Line | Decl | Kind | Text | Why it is there (short) |
+  |---|---|---|---|---|
+  | 245 | `corBarComponent_zero_comp_π` | respectTransparency | `set_option … respectTransparency false in` | Raises transparency so the two erw below can match across the res-functor / barComplex-object wrappers. Coupled with 273 & 276. |
+  | 273 | `corBarComponent_zero_comp_π` | erw | `erw [barResolution_π_f_zero_single]` (LHS) | Generator sits in `Rep.free k H (Fin 0 → H)` (codomain of `corBarComponent`) but `π.f 0`'s domain is `(barComplex k H).X 0` — defeq, not syntactic. |
+  | 276 | `corBarComponent_zero_comp_π` | erw | `erw [barResolution_π_f_zero_single]` (RHS) | Term is `((resFunctor H.subtype).map (π.f 0)).hom …`; defeq to `(π.f 0).hom …` via `Rep.resMap_hom_toLinearMap` (rfl) but not syntactic. |
+  | 187 | `barResolution_π_f_zero_single` | respectTransparency | `set_option … respectTransparency false in` | `hgen` reproduces (n=0) Mathlib's `Rep.barComplex.d_comp_diagonalSuccIsoFree_inv_eq` through `diagonalSuccIsoFree.inv`/`leftRegularTensorTrivialIsoFree`/`linearizeMap`/`standardComplex.ε`. Mathlib carries the same scoped flag (Resolution.lean:359-360, plus two `unif_hint`s); load-bearing set is Mathlib-only. |
+
+  **Existing ledger state (cite, do not re-spend):** ingredient defs are already `tagged @[implicit_reducible]` with verdicts — `dashboard/definitions/CFT.Foundations.{resFreeIso,resFreeLift,resFreeLinearEquiv,resFreeIndexEquiv,resFreeProdEquiv}.json` and `corArgs.json` (api-lemma). The two module annotations to fix are keyed `CFT.Foundations.CorestrictionBar::backward.isDefEq.respectTransparency=false::{barResolution_π_f_zero_single, corBarComponent_zero_comp_π}` in `dashboard/annotations.json` (both `monoidalgebra-refactor`). `corArgs'` has **no** verdict file yet. The relevant Mathlib read-off is `Rep.resMap_hom_toLinearMap : (resMap f p).hom.toLinearMap = p.hom.toLinearMap := rfl` (`Mathlib/RepresentationTheory/Rep/Res.lean:55`; the old name `res_map_hom_toLinearMap` is a deprecated alias at line 59 — use the new name).
+
+  ## Grouped plan (ordered by yield)
+
+  **G1 — `corBarComponent_zero_comp_π` cluster (flag@245 + erw@273 + erw@276).** One coupled seam; genuinely removable → target erw 2→0, set_option 2→1.
+  - RHS (276): add a `@[simp]` element-level junction `res_map_hom_apply : ((resFunctor f).map p).hom x = p.hom x` (proved `rfl` / from Mathlib's `Rep.resMap_hom_toLinearMap`, `Mathlib/RepresentationTheory/Rep/Res.lean:55`), **or** restate `barResolution_π_f_zero_single` at the res spelling. Then `rw`.
+  - LHS (273): restate `barResolution_π_f_zero_single` at the `Rep.free k H (Fin 0 → H)` generator spelling (a new `_single`/`_apply` sibling), **or** add a `@[simp]` object read-off for `(barComplex k H).X 0` (compare `corBarTau`'s use of `Rep.barComplex.d_def`). Then `rw`.
+  - Delete flag@245; rebuild; seamcheck → needs_ours must be 0; delete both removed annotation entries. If a residual flag is still needed after both erw are plain `rw` (the `apply res_free_ext` step itself can rely on the `(barComplex k G).X 0` ↔ `free k G (Fin 0 → G)` object seam), do **not** leave it `monoidalgebra-refactor`: reclassify to `upstream`/`construction` with the seamcheck-measured needs. If `corArgs'` appears in the load-bearing set, replace the `hz` bare `rfl` with a `corArgs'` branch equation and add `dashboard/definitions/CFT.Foundations.corArgs'.json` (api-lemma, this task).
+
+  **G2 — `barResolution_π_f_zero_single` (flag@187).** Budget-boxed attempt at `@[simp]` read-offs for `diagonalSuccIsoFree.inv` single-single and `standardComplex.ε`; expect it NOT to demote (Mathlib carries the same flag — and two `unif_hint`s — on the parallel lemma `Rep.barComplex.d_comp_diagonalSuccIsoFree_inv_eq`). Honest outcome: keep the flag and **reclassify** the annotation to `upstream`, `needs = [Rep.diagonalSuccIsoFree, Rep.barComplex.d_comp_diagonalSuccIsoFree_inv_eq, Rep.leftRegularTensorTrivialIsoFree, Rep.standardComplex.ε]`, evidence = the needs_ours=0 seamcheck run, `task`/`date` set.
+
+  **G3 — OPTIONAL soft-debt.** Only if spare budget and only if it strictly lowers `change`: demote the `change`-through-`resFreeIso` steps (94, 102, 135) via `@[simp]` read-offs on `resFreeIso`/`resFreeLift`/`resFreeLinearEquiv` in `RestrictedFree.lean`. Leave line 203 (part of the G2 seam). Never raise `change` or add flags to do this.
+
+  ## Procedure (a fresh worker runs this)
+
+  1. **Read first:** TechDebt Part I §8 ("what a `respectTransparency` flag marks" + "Where a tag can live"), §10 (erw removal recipe, in its order of preference: restate source lemma → `show` of reduced form → `@[simp]` seam lemma → `@[implicit_reducible]` → scoped flag), §13 (proof golf); Part III §F40 (this policy), §F42, §F43. Read the module and the two existing annotations — they are your starting diagnosis.
+  2. **Baseline:** `lake build CFT.Foundations.CorestrictionBar` (green at HEAD). Record before-counts (2/2/4). Seamcheck before, both the gate form and the window form, and from the JSON (not the gate line) list every undeclared row with a non-empty `needs_ours`, deciding uncaptured ones by their `blockours` column (§F43):
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams-before.json CFT.Foundations.CorestrictionBar`
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --upstream superset-ours --uncaptured-ours-check-units 1000000 --out .lake/seams-before-win.json CFT.Foundations.CorestrictionBar`
+  3. **Work group by group, G1 then G2** (G3 last, optional). After **each** group: `lake build CFT.Foundations.CorestrictionBar`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.CorestrictionBar` and read `hidden`/`declared`. Convert **at most one erw per proof per compile** (§10) — the two erw share one proof, so one per build.
+  4. `python3 dashboard/tools/sweep_erw.py run --files CFT/Foundations/CorestrictionBar.lean` is allowed **only after** the tags/API lemmas are in, to demote what they freed — never as the first move.
+  5. **Verdicts:** write one `dashboard/definitions/<def>.json` per NEW tagged/api-lemma definition, `task: port-debt-foundations-corestrictionbar-1`. Cite the existing `resFree*`/`corArgs` verdicts; do not re-spend them. No new definition is expected to need tagging for G1 (it reuses already-tagged defs + new API lemmas).
+  6. **Annotations:** delete the entry for any flag/erw you removed; for any site that stays, write a ledger-holdable annotation (`upstream` naming the Mathlib decls, or `construction` with verdicts).
+  7. **Final gate (orchestrator-style, §F42):** `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` on the changed modules; `python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/CorestrictionBar.lean` (and `…/RestrictedFree.lean` if touched) must print `rule 5 OK`.
+
+  ## Exit criteria
+  - `lake build CFT.Foundations.CorestrictionBar` green (and any ingredient file touched); full build not broken.
+  - **GATE PASS** (cache=none).
+  - **hidden `ours` = 0** before and after; list the module's undeclared `needs_ours` rows from the seamcheck JSON and show each is removed, decided, or annotated.
+  - `set_option` and `erw` counts **strictly lower** than 2/2, **or** every remaining site carries a ledger-holdable annotation. Target: erw 2→0, set_option 2→1.
+  - **`change` count not higher than 4.**
+  - `sigdiff` vs `port/cft` = `rule 5 OK` (new API lemmas are separate declarations, not statement edits).
+  - **Notes** record: before/after counts for set_option/erw/change; seamcheck hidden/declared before/after; GATE PASS; a per-site outcome table (line · decl · kind · outcome ∈ {removed, annotated-upstream, annotated-construction}); and a **Lessons:** block of 1–5 bullets.
+
+  ## If a session runs out
+  Commit the green work (any demoted erw/flag whose `lake build` + seamcheck are green), leave the task status **open**, and write `notes:` with: which sites are done and which remain, the exact failing goal for the next session (`set_option pp.explicit true` dump at the stuck `rw`/erw), and partial before/after counts. Never leave the tree red; never land a `change`/flag swap to "finish."
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/CorestrictionBar.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 2, "change": 4, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.

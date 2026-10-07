@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.residualCoeffReconIsoC",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the def (CFT/ClassFormations/CofinalLayerHomTNPosResidualNTRecon.lean)",
+   "outcome": "cofinalNonposHomSideLayerResidualPrimalMatch / residualNonposHomCollapseCoeffIso_hom_hom_apply_coe no longer list it in needs_ours",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 5 --out .lake/seams5.json <the 5 l62-1 modules> (before/after the tag); lake build green"
+  }
+ ],
+ "reason": "transparent wrapper: an alias of `residualCoeffReconIso C U K hUK hfix` (same shape as the already-tagged `residualCoeffReconIsoA`)",
+ "task": "port-classformations-l62-1",
+ "date": "2026-10-07"
+}

@@ -120,6 +120,10 @@ built from the *same first two factors* of `f1`'s `cofinalDomainBridge`: the
 is the domain bridge `-3-3-2` uses to fold the `f2` domain coefficient factor into
 the `-3-2` residual-core identity. -/
 -- blueprint.tex cf:nakayama-tate-profinite (f2 Hom-domain coefficient bridge D)
+-- `@[implicit_reducible]`: a transparent wrapper (a `MulEquiv.trans` of `cofinalLayerCoeffEquiv`
+-- and a `toMultiplicative` `mapIso`), so consumers see through it at `.implicit`
+-- (PORT_STANDARD rule 3).
+@[implicit_reducible]
 noncomputable def cofinalF2DomainCoeffBridge
     (U : OpenNormalSubgroup G)
     [Finite (G ⧸ (U : Subgroup G))] [DecidableEq (G ⧸ (U : Subgroup G))]

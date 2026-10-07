@@ -258,11 +258,11 @@ noncomputable def residualNonposHomCollapseCoeffIso (V W : OpenNormalSubgroup G)
           ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))))).symm
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+set_option backward.isDefEq.respectTransparency false in
 /-- **Underlying-vector action of `residualNonposHomCollapseCoeffIso`.**  For an
 internal-hom vector `x1 : Hom(A^W, C^W)` and an `A^V`-par vector
 `a : (Rep.quotientToInvariants (Rep.quotientToInvariants A V) N_V).V`, the `.hom.hom` of the
-collapse coefficient
-iso, applied to `x1` and evaluated at `a`, is — on underlying `C.V` vectors — just
+collapse coefficient iso, applied to `x1` and evaluated at `a`, is — on underlying `C.V` vectors — just
 `x1` applied to the `W`-fixed underlying vector `a.1.1`.
 
 This is the sole crux the nonpos Hom-side POST coefficient clause
@@ -604,6 +604,17 @@ pair `Ce_id`, matching the residual reconciliation `HCR` (`residualNonposHomCoef
 against the collapse compatible pair `Ce`
 (`residualNonposHomCollapseCoeffIso`). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — nonpos Hom-side STEP-B PRE clause
+-- Long proof (≈120 lines); three questions (PORT_STANDARD.md §3 rule 6):
+-- * Is the length necessary?  Mostly: ≈10 lines re-enter the statement's `letI` instance
+--   context, ≈45 lines are the explicit `set` coefficient composites (`P`, `gW`, `psi1`) and the
+--   `rfl` unfoldings `heL`/`hf1` that name them; the proof proper is three compatible-pair moves
+--   (coefficient naturality, `_trans`, `_congr_group`), each a few lines.
+-- * Extract / fix a construction?  Considered: the coefficient-naturality collapse `hCeIso` is
+--   specific to `residualNonposHomCollapseCoeffIso`, whose wrappers are now
+--   `@[implicit_reducible]`; a general "absorb a coefficient iso into a compatible pair" lemma is
+--   `tateCohomologyIsoOfCompatiblePair_naturality` itself.  The remaining length is the
+--   bookkeeping of five distinct coefficient isos and is intrinsic to the statement.
+-- * Suboptimal or circular?  No; same shape as the landed positive-degree PRE.
 theorem cofinalNonposHomSideLayerResidualPrimalMatchPRE (i : ℤ)
     (V W : OpenNormalSubgroup G)
     (hVW : (W : Subgroup G) ≤ (V : Subgroup G))
@@ -775,6 +786,15 @@ the ker-quotient compatible pair `Cker`, as morphisms
 
 Deferred (self) to the child task. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — nonpos Hom-side STEP-B POST clause
+-- Long proof (≈125 lines); three questions (PORT_STANDARD.md §3 rule 6):
+-- * Is the length necessary?  ≈25 lines re-enter the statement's instance context and name the
+--   coefficient iso `φEL`; the group-iso clause is a pointwise computation on `⟦⟦g⟧⟧`, and the
+--   coefficient clause an "identity on vectors" computation.
+-- * Extract / fix a construction?  Done here: the two coset computations `hKer`/`hRes` became the
+--   API lemmas `kerQuotEquiv_cofinalNonposReducedQuot_symm_mk` and
+--   `residualNonposHomQuotEquiv_mk` (−20 lines), and the wrappers it unfolds are tagged.  The
+--   rest folds five compatible pairs into one and is intrinsic.
+-- * Suboptimal or circular?  No.
 theorem cofinalNonposHomSideLayerResidualPrimalMatchPOST (i : ℤ) (hi : i ≤ 0)
     (V W : OpenNormalSubgroup G)
     (hVW : (W : Subgroup G) ≤ (V : Subgroup G))
@@ -950,6 +970,7 @@ theorem cofinalNonposHomSideLayerResidualPrimalMatchPOST (i : ℤ) (hi : i ≤ 0
 
 omit [TotallyDisconnectedSpace G] in
 omit [Module.Finite ℤ ↑A] [Module.Free ℤ ↑A] in
+set_option backward.isDefEq.respectTransparency false in
 /-- **Nonpos Hom-side morphism-level primal deflation-match core** (item-2
 deliverable of `class-formations-8-1-1-1-2-1-3-1-2-2-1-1-3-1-1-1`).
 
@@ -987,6 +1008,12 @@ differ by the Noether-III coefficient reduction `homLayerCoeffReductionIso`, so 
 is genuine (non-`rfl`) content, strictly smaller than the original monolith. -/
 -- blueprint.tex cf:nakayama-tate-profinite (i ≤ 0) ; tn:nakayama-tate (dual form)
 -- foundations:inf-res (Prop. 1.29) — nonpos Hom-side primal deflation match
+-- Long proof (≈64 lines); three questions (PORT_STANDARD.md §3 rule 6):
+-- * Is the length necessary?  ≈20 lines re-enter the statement's instance context and `set` the
+--   residual coefficients; STEP A is one application of
+--   `deflation_compatiblePair_naturality_general`, STEP B three rewrites.
+-- * Extract / fix a construction?  PRE, POST and the MID recon are already extracted lemmas.
+-- * Suboptimal or circular?  No.
 theorem cofinalNonposHomSideLayerResidualPrimalMatch (i : ℤ) (hi : i ≤ 0)
     (V W : OpenNormalSubgroup G)
     (hVW : (W : Subgroup G) ≤ (V : Subgroup G))

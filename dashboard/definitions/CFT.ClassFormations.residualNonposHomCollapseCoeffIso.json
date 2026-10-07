@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.residualNonposHomCollapseCoeffIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the def (CFT/ClassFormations/CofinalLayerHomTNNonposResidualPrimalMatch.lean)",
+   "outcome": "PRE, the main theorem and residualNonposHomCollapseCoeffIso_hom_hom_apply_coe no longer list it in needs_ours",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 5 --out .lake/seams5.json <the 5 l62-1 modules> (before/after the tag); lake build green"
+  }
+ ],
+ "reason": "transparent wrapper: a `≪≫` composite of `resIhomIso`, `ihomPreIso`, a `mapIso`, `cofinalNonposCoeffTransport` and `(resIhomIso …).symm`",
+ "task": "port-classformations-l62-1",
+ "date": "2026-10-07"
+}

@@ -1,4 +1,55 @@
 {
+ "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatch::backward.isDefEq.respectTransparency.types=false::cofinalNonposHomSideLayerResidualPrimalMatchPOST": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.kerQuotEquiv",
+   "CFT.ClassFormations.homFixedRepIsoOfSubgroup"
+  ],
+  "note": "The coefficient clause closes by `rfl` through `homFixedRepIsoOfSubgroup` (verdict `difficult`, port-duality-l48-4) and the `kerQuotEquiv` relabel (verdict `api-lemma`, port-classformations-l50-2); every listed definition already has an `api-lemma`/`difficult` verdict under dashboard/definitions/ (cited, budget not re-spent); the l62-1 tags removed the wrappers of this module from the set. The `.types` option is load-bearing (build fails without it, l62-1)."
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatch::backward.isDefEq.respectTransparency.types=false::cofinalNonposHomSideLayerResidualPrimalMatchPRE": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.layerQuotientInvariantsLinearEquiv",
+   "CFT.ClassFormations.layerQuotientInvariantsIso"
+  ],
+  "note": "The `heL`/`hf1` `rfl` steps see through the layer-collapse isos `layerQuotientInvariantsIso`/`…LinearEquiv` (verdict `api-lemma`, port-classformations-l51-2); every listed definition already has an `api-lemma`/`difficult` verdict under dashboard/definitions/ (cited, budget not re-spent); the l62-1 tags removed the wrappers of this module from the set. The `.types` option is load-bearing (build fails without it, l62-1)."
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatch::backward.isDefEq.respectTransparency.types=false::ihom_apply_eq_self_of_apply_eq_one": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.ihom"
+  ],
+  "note": "Only Mathlib's `Rep.ihom` must unfold (the internal-hom carrier is `linHom`); the `.types` option is load-bearing (l62-1)."
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatch::backward.isDefEq.respectTransparency=false::cofinalNonposHomSideLayerResidualPrimalMatch": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.layerCompatIsoOfTrivial",
+   "CFT.ClassFormations.residualCoeffReconLinearEquiv",
+   "CFT.ClassFormations.layerQuotientInvariantsLinearEquiv",
+   "CFT.ClassFormations.layerQuotientInvariantsIso",
+   "CFT.ClassFormations.residualCoeffReconIso"
+  ],
+  "note": "`deflation_compatiblePair_naturality_general` is applied with `(by ext g; rfl)` / `(fun _ => rfl)` compatibility arguments that unfold the residual compatible-pair data down to `layerCompatIsoOfTrivial` and the residual reconciliation isos (all verdict `api-lemma`: port-classformations-l61-1, -l51-2, -l50-2); every listed definition already has an `api-lemma`/`difficult` verdict under dashboard/definitions/ (cited, budget not re-spent); the l62-1 tags removed the wrappers of this module from the set."
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatch::backward.isDefEq.respectTransparency=false::residualNonposHomCollapseCoeffIso_hom_hom_apply_coe": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.residualCoeffReconLinearEquiv",
+   "CFT.ClassFormations.layerQuotientInvariantsLinearEquiv",
+   "CFT.ClassFormations.layerQuotientInvariantsIso",
+   "CFT.ClassFormations.residualCoeffReconIso"
+  ],
+  "note": "Element-level `simp only [...]; rfl` through the residual reconciliation isos (verdict `api-lemma`, port-classformations-l61-1 / -l51-2 / -l50-2); every listed definition already has an `api-lemma`/`difficult` verdict under dashboard/definitions/ (cited, budget not re-spent); the l62-1 tags removed the wrappers of this module from the set."
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNPosResidualCoeffTransportFactor::backward.isDefEq.respectTransparency.types=false::coeffTransportTateMor_hom_factor": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.coeffTransportMor"
+  ],
+  "note": "Unfolds `coeffTransportMor` (verdict `api-lemma`, port-classformations-l50-2: its `_hom_apply` lemmas are the consumer API; here the factorisation is stated at the morphism level). `ihomCongrMor` left the set once tagged (l62-1). The `.types` option is load-bearing (build fails without it)."
+ },
  "CFT.ClassFormations.FlexibilityUNCarrierDescent::upstream::iInf_range_residualNormImage_le_range_unInclusion": {
   "cause": "upstream",
   "needs": [
@@ -45,6 +96,13 @@
   "note": "Declared seam whose load-bearing set is Mathlib-only (seamcheck, task port-classformations-l56-1). `nakayamaTateDualIso`'s values are `CharacterModule` homs; after `AddMonoidHom.ext`, `rw [AddMonoidHom.comp_apply]` must see the composite through Mathlib's `CharacterModule` (a plain def for `A →+ AddCircle`) at instance transparency. Removing the flag: `Tactic rewrite failed: Did not find an occurrence of the pattern (AddMonoidHom.comp ?g ?f) ?x`. Fix upstream: make `CharacterModule` reducible or state the `CharacterModule` API on it.",
   "task": "port-classformations-l56-1",
   "date": "2026-10-06"
+ },
+ "CFT.ClassFormations.ResidualTateSurjInflationTransport::backward.isDefEq.respectTransparency=false::tateSurjInflation_natural_of_compatible": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.tateSurjInflation"
+  ],
+  "note": "`hdef₁`/`hdef₂` are `rfl` unfoldings of `tateSurjInflation` at degree 2 (verdict `api-lemma`, port-classformations-l50-2). The literal-degree API lemma `tateSurjInflation_two` lives in `DeflationCupProjection`, outside this module's import closure (tried: `Unknown identifier tateSurjInflation_two`); moving it upstream is a follow-up for the module owner."
  },
  "CFT.ClassFormations.TateLESBoundaryZeroSnakeMixedCore::backward.isDefEq.respectTransparency=false::unMixedSnakeSrcReconcile": {
   "cause": "upstream",

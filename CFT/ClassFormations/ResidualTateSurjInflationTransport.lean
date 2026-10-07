@@ -57,6 +57,7 @@ namespace CFT.ClassFormations
 -- locally via Fintype.ofFinite (proof-irrelevance defeq, Route-P idiom).
 
 set_option linter.unusedDecidableInType false in
+set_option backward.isDefEq.respectTransparency false in
 /-- **`tateSurjInflation` naturality across a compatible pair of intertwined
 surjections.**  Given group isos `eCod : H₁ ≃* H₂`, `eDom : H₁' ≃* H₂'`,
 surjections (or arbitrary group homs) `π₁ : H₁' →* H₁`, `π₂ : H₂' →* H₂`

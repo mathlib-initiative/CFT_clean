@@ -120,6 +120,14 @@ equals `abMapModule e_N` of the finite-heart codomain bridge applied to the
 residual-core NT at `Rep.quotientToInvariants (Rep.quotientToInvariants (triv ℤ) U) N` (transported
 from `Zrep`). -/
 -- blueprint.tex tn:nakayama-tate, def:finrec-rec (f2 residual-core NT = bridged ρ_{G/U}⁻¹, N = U/U)
+-- Long proof (≈98 lines); three questions (PORT_STANDARD.md §3 rule 6):
+-- * Is the length necessary?  The logic is three steps (A-side transport `hE2`, the finite heart
+--   at `Q`, the codomain bridge); ≈60 lines are the explicit statements of `hE2` and of the
+--   instantiated heart, which repeat the goal's double-fixed coefficient terms verbatim.
+-- * Extract / fix a construction?  `hE2` is already one application of the landed
+--   `nakayamaTatePontryaginEquiv_coeffModuleIso_naturality`; extracting it would only move the
+--   same term text into a second statement.  No construction is at fault.
+-- * Suboptimal or circular?  No: a direct rewrite chain, no circular dependency.
 theorem cofinalResidualCoreNakayamaTatePontryaginEquiv_eq_reciprocityIso
     [DecidableEq (G ⧸ (U : Subgroup G))]
     [DecidableEq ((G ⧸ (U : Subgroup G)) ⧸

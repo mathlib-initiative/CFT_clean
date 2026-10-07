@@ -114,7 +114,7 @@ notes: |
     ~50-deep `Additive.toMul` tower); `ext w : 2` builds at default depth. The row's Mathlib-only seam (`hcoh`'s
     `rfl`, CharacterModule wrappers) was previously declared via the marker; now `…::upstream::tnTargetDual_naturality`.
   No definitions tagged, no API lemmas added, so no `dashboard/definitions/` verdicts were needed.
-  Validation: `lake build` → Build completed successfully; `bash scripts/port-gate.sh` → see final report.
+  Validation: `lake build` → Build completed successfully (5139 jobs); `bash scripts/port-gate.sh` → GATE PASS (hidden ours 0, declared ours 0).
 
   Lessons:
   - Next time a proof needs `maxRecDepth`, look for an unbounded `ext`: on maps into `Additive (Abelianization G)`

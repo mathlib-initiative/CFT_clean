@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.fixedInflIso",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "fix": "API lemma `fixedInflIso_inv_hom_toLinearMap : (fixedInflIso A h hA).inv.hom.toLinearMap = Submodule.inclusion (invariants_comp_subtype_mono h) := rfl` in CFT/ProfiniteCohomology/TateSeamH1ChangeOfGroup.lean, consumed in `residualInflationHgamma_step3`'s `hgi` by `rw [hg_def, Iso.symm_hom]; apply Rep.hom_ext; exact Representation.IntertwiningMap.ext ((fixedInflIso_inv_hom_toLinearMap C _ hfixU).trans (fixedIncl_hom_toLinearMap C _).symm)`",
+   "outcome": "fails at the consumer: `synthesized type class instance is not definitionally equal to expression inferred by typing rules, synthesized AddCommGroup.toIntModule ↑(Rep.res (ProfiniteCohomology.layerQuot ⋯) (C.quotientToInvariants ↑U.toOpenSubgroup)) inferred (Rep.res (ProfiniteCohomology.layerQuot ⋯) (C.quotientToInvariants ↑U.toOpenSubgroup)).hV2` (also with `refine Representation.IntertwiningMap.ext ?_` and with `apply Representation.IntertwiningMap.toLinearMap_injective`); reverted",
+   "evidence": "lake build CFT.ClassFormations.ResidualInflationHgamma, 2026-10-07 (three variants, same error at the `ext` step)"
+  }
+ ],
+ "reason": "Structure-built iso (`hom := fixedInflHom`, `inv := Rep.ofHom ⟨codRestrict …⟩`), not a wrapper. The consumer comparison is a vector-level identity of `Rep ℤ` morphisms, and every linear-map-level route hits the `Rep.hV2` vs `AddCommGroup.toIntModule` instance mismatch at `k = ℤ` (BUMP.md §A.1) before the API lemma can fire; only the `Rep.hom_ext; rfl` comparison (default transparency) closes it. A ℤ-specialised `fixedInflIso_inv_eq_fixedIncl` stated at the `Rep.hV2` instance would be the next attempt; the seam is declared in ResidualInflationHgamma meanwhile.",
+ "task": "port-classformations-l63-1",
+ "date": "2026-10-07"
+}

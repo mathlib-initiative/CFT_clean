@@ -60,3 +60,31 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  Session 1 (2026-10-07, worktree_000573): all six modules ported, green, warning-free.
+  - Retired names: `fixedRep` -> `Rep.quotientToInvariants` (map row; also in prose), `CFT.Foundations.tateCohomology` /
+    `Foundations.tateCohomology` -> Mathlib `tateCohomology` (the `open CFT.Foundations (tateCohomology tateCohomologyFunctor)`
+    lines deleted), `Foundations.infTransEquiv` -> `QuotientGroup.quotientQuotientEquivQuotient`,
+    `Foundations.tateCohomologyFunctor (k := ℤ)` -> `tateCohomologyFunctor (R := ℤ)`. No map entries added.
+  - File-level `attribute [local instance] Fintype.ofFinite` (3 files) -> named `private noncomputable local instance`.
+  - Tagged `@[implicit_reducible]` (transparent wrappers): `cofinalNonposReducedHomTransition`, `cofinalNonposReducedATransition`
+    (MonoidHom.comp of three maps), `residualInflationHgammaPsi` (iso composite), `residualNonposHomCoeffReconGenuine`
+    (one `ihomPreIso`), `residualNonposHomCollapseCoeffIsoGenuine` (≪≫ composite), `residualNonposHomLayerCompatIsoGenuine`
+    (one `layerCompatIsoOfCompat`) — the coarse twins carry the same tags.
+  - Seams removed by API lemmas: `isFundamentalClass_iff`, `nakayamaTatePontryaginEquiv_apply_eq_characterModule`,
+    `finiteHeartAInflationCMH` equation lemma, `tateSurjInflation_two`, landed `kerQuotEquiv_cofinalNonposReducedQuot_symm_mk` /
+    `residualNonposHomQuotEquiv_mk` (also removed the only `erw`).
+  - Declared (annotated): ResidualInflationHgamma `residualInflationForwardHgammaClassId`, `residualInflationHgammaPsi_hom`,
+    `residualInflationHgamma_step3`; new verdict `fixedInflIso` = difficult (Rep.hV2 vs toIntModule at the `ext` step).
+  - Unused statement hypotheses kept with `have _ := h` (TechDebt §21); `[DecidableEq]` binders kept with
+    `set_option linter.unusedDecidableInType false in` (TechDebt §12 row).
+  - Re-proof of `Module.Finite/Free (A^U)` replaced by `finite_quotientToInvariants`/`free_quotientToInvariants` (as upstream).
+  Lessons:
+  - Next time, run sed renames with `perl -Mutf8 -CSD` (or a Python regex): byte-mode `\bfixedRep\b` also matched
+    `fixedRepρMk'Coe` (ρ is not a word char in byte mode) and renamed a private lemma.
+  - Next time, before re-proving a coarse/genuine twin's coset steps, grep the landed twin for extracted API lemmas
+    (`kerQuotEquiv_cofinalNonposReducedQuot_symm_mk`): reusing them cut 27 lines and an `erw` in one edit.
+  - Watch for `Rep ℤ` vector-level `IntertwiningMap.ext` failing on `Rep.hV2` vs `AddCommGroup.toIntModule`
+    (BUMP.md §A.1): an API lemma stated with `.toLinearMap` cannot be consumed there; state it at the element level.
+  - Next time, rebuild before seamcheck after any edit (even comments): a stale olean vs live source is uncacheable and
+    the background run silently re-measures (~7 min per module with the ours-blocked check).

@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-finitereciprocity-inflation-1
 title: 'Debt reduction: CFT.FiniteReciprocity.Inflation — 3 set_option, 0 erw: re-verify/refresh 2 upstream + 1 construction
   respectTransparency flags, remove only if an upstream/junction lemma lands'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The module was already reduced in task port-finitereciprocity-l49-1 (2026-10-06): every wrapper def on the proof
@@ -82,3 +82,16 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 12, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-08 (worker): outcome = no removal possible; hidden ours stays 0; 3 annotations refreshed.
+  Counts before/after: set_option core 3/3, erw 0/0, change 12/12, respectTransparency 3/3. Lean file unchanged.
+  Seamcheck (.lake/seams.json, unchanged module): fail 20, declared 3, hidden 17, hidden_needs_ours 0, not_captured 1 (infl_cup).
+  Per-site outcome:
+  | Line | Decl | Removed? | Evidence |
+  | 160 | inf_zero_eq | no, annotation refreshed (upstream) | without flag `rw [Category.assoc, map_H0Iso_hom_f]` fails; target ill-typed at implicit (`↧B.ρ.invariants` vs `(shortComplexH0 B).X₁`). Mathlib's own `map_H0Iso_hom_f`/`map_id_comp_H0Iso_hom` carry the same flag; no subtype-phrased H0Iso lemma exists. |
+  | 838 | infl_cup | no, annotation refreshed (construction, CFT.Cup.tateCup difficult) | flag not needed to elaborate, but without it seamcheck (.lake/seams2.json) reports a hidden uncaptured row with needs_ours [CFT.Cup.tateCup] (hidden_needs_ours 0 -> 1): removal would hide, not reduce. |
+  | 1266 | deltaIso_comm_infl | no, annotation refreshed (upstream) | without flag `rw [reassoc_of% hnat, hcomm]` fails; `simp only [Category.assoc, hcomm]` makes no progress, target ill-typed at implicit (`(qSES G).map (quotientToInvariantsFunctor H)).X₁` vs `Zrep.quotientToInvariants H`), shape forced by `Foundations.inf_comm_δ`'s statement. |
+  Lessons:
+  - Next time, before removing a respectTransparency flag that the build does not need, run seamcheck without it: a flag can be a pure declaration (infl_cup builds without it but its row turns into a hidden needs_ours seam).
+  - Next time, check whether Mathlib's own lemma you rewrite with carries `set_option backward.isDefEq.respectTransparency false in` (e.g. `groupCohomology.map_H0Iso_hom_f`): then the seam is upstream by construction and no local junction lemma can cure it — skip straight to the annotation.
+  - Watch for: `rw [← Def.eq_1 …]` as a replacement for a closing `change` can work only with the flag absent; with `respectTransparency false` the `ModuleCat.Hom.hom` vs `ConcreteCategory.hom` key mismatch makes the rewrite fail. Measured cost: Inflation rebuilds in ~14 s, seamcheck ~300 s (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.FiniteReciprocity.Inflation`).

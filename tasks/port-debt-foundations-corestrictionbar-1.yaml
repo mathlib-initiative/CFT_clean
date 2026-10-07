@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-corestrictionbar-1
 title: 'Debt reduction: CFT.Foundations.CorestrictionBar — 2 set_option, 2 erw: res-map junction demotes erw+flag; annotate
   the Mathlib iso seam'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: CFT/Foundations/CorestrictionBar.lean (port/cft) carries 2 scoped `backward.isDefEq.respectTransparency false` flags
@@ -87,3 +87,34 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 2, "change": 4, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  ## Outcome (2026-10-04, worker session 1)
+
+  Counts before → after (CFT/Foundations/CorestrictionBar.lean): set_option 2 → 2 · erw 2 → 0 · change 4 → 2 · sorry 0 → 0.
+  Seamcheck (gate form, `.lake/seams*.json`): before 5 checked / 3 FAIL (declared 2, hidden 1 — `corBarComponent_hom_single'`
+  needs_ours [CFT.Foundations.corBarComponent]; `corBarComponent_zero_comp_π` declared with needs_ours [CFT.Foundations.corArgs']);
+  after 7 checked / 2 FAIL (both declared, needs_ours [] on both, hidden 0). `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh`:
+  GATE PASS (full build green, 5139 jobs). sigdiff vs port/cft: rule 5 OK.
+
+  | Line (old) | Decl | Kind | Outcome |
+  |---|---|---|---|
+  | 273 | corBarComponent_zero_comp_π | erw | removed: plain `rw [barResolution_π_f_zero_free_single]` (new read-off at the `Rep.Hom.hom (A := free k G (Fin 0 → G))` spelling) |
+  | 276 | corBarComponent_zero_comp_π | erw | removed: plain `rw [barResolution_π_f_zero_res_single]` (new read-off at the goal's `(A := res H.subtype (free …)) (B := (single₀ (trivial k H k)).X 0)` spelling) |
+  | 271 | corBarComponent_zero_comp_π | bare `rfl` on corArgs' (`hz`) | removed: unnecessary, the read-off holds for every `x : Fin 0 → G`; corArgs' left the load-bearing set, so no corArgs' verdict needed |
+  | 245 | corBarComponent_zero_comp_π | respectTransparency | annotated-upstream (needs Rep.barResolution, HomologicalComplex.single, Representation.trivial): the STATEMENT is ill-typed at .implicit, so without the flag the first `rw [Rep.hom_comp]` fails ("target expression is not type-correct under the implicit transparency level") and `simp only` cannot fire |
+  | 187 | barResolution_π_f_zero_single | respectTransparency | annotated-upstream: statement-level (codomain carrier is `k` only through HomologicalComplex.single) + ports Mathlib's flagged `d_comp_diagonalSuccIsoFree_inv_eq` `have H`. Removal test: module still compiles but 16/18 args of the second `simp only` in `hgen` go unused — the terminal `exact` would close it by defeq (hiding), so kept |
+  | 94, 102 | corBarComponent_hom_single' | change (soft) | removed (G3): `rw [corBarComponent, resFreeLift, Rep.hom_comp, IntertwiningMap.comp_apply, resFreeIso, Rep.mkIso_hom_hom_apply, Equiv.toLinearMap_mk', LinearEquiv.coe_coe, resFreeLinearEquiv_single_single, Rep.hom_ofHom, freeLift_single_single, free_single_single]`; this also removed the pre-existing hidden `ours` seam on corBarComponent |
+
+  Annotations: both `…::backward.isDefEq.respectTransparency=false::{barResolution_π_f_zero_single, corBarComponent_zero_comp_π}`
+  rewritten to `cause: upstream` with needs/reason/fix/task/date — top-level keys (what port_gate_check reads, inserted in sorted
+  position) and the legacy `occurrences` rows rewritten in place (precedent 7efd2d31f). No definition tagged, no verdict file
+  written (no CFT definition is load-bearing any more); existing resFree* verdicts untouched. Lines 135 (corBarTau d-square) and
+  203 (G2 seam) `change`s left.
+
+  Lessons:
+  - Next time, before trying to drop a respectTransparency flag, check whether the theorem STATEMENT is ill-typed at `.implicit` (seamcheck `err` starts `ARG <term> : <type>` naming a statement subterm, or the rw error says "target expression is not type-correct under the implicit transparency level"): then every rewrite on the goal needs the flag and the honest outcome is an `upstream` annotation, not a removal.
+  - Next time an `erw` bridges an implicit-argument spelling (`Rep.Hom.hom`'s `A`/`B`), state the read-off with explicit `(A := …) (B := …)` copied from the `pp.explicit` goal — a lemma for a general `f : H →* G` or with the "natural" types elaborates different `Monoid ↥H`/object arguments and kabstract will not match.
+  - Watch for a flag removal that still compiles: count the `linter.unusedSimpArgs` warnings it produces — many newly-unused simp args mean the work moved into a terminal `exact` by defeq (hiding), so keep the flag.
+  - Next time, a `change` through a Mathlib `Rep.mkIso`/`Representation.Equiv.mk` wrapper becomes plain `rw` with `Rep.mkIso_hom_hom_apply, Representation.Equiv.toLinearMap_mk', LinearEquiv.coe_coe` (and `Rep.hom_ofHom` for the `abbrev Rep.freeLift`); `rw [ourDef]` first takes our own plain def out of the seam's load-bearing set.
+  - `dashboard/annotations.json` keeps legacy rows under the nested `occurrences` object; the gate reads only top-level keys — next time, add the top-level key and rewrite the legacy row (a naive top-level-only lookup misses the existing entry).
+

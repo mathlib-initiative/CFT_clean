@@ -222,6 +222,20 @@ lemma tateComplexIsoOfCompatiblePair_hom (e : H₁ ≃* H₂) {A : Rep k H₁} {
     (tateComplexIsoOfCompatiblePair e φ).hom = relabelTate e B ≫ tateComplex.map φ.hom :=
   rfl
 
+/-- **The chain action of `tateComplexIsoOfCompatiblePair e φ` in negative degree.**  On a chain
+generator `single x a` of the degree-`Int.negSucc n` Tate term (the `n`-chains `Hⁿ →₀ B`), the
+compatible-pair isomorphism relabels the tuple along `e.symm` and applies `φ` to the coefficient.
+Both factors (`relabelTate e B` and `tateComplex.map φ.hom`) are `groupHomology.chainsMap` in
+negative degree, so this is `chainsMap_f_single` twice. -/
+-- blueprint.tex foundations:conj (Prop. 1.18); foundations:tate-cor-res (Prop. 1.20)
+lemma tateComplexIsoOfCompatiblePair_hom_f_negSucc_single (e : H₁ ≃* H₂) {A : Rep k H₁}
+    {B : Rep k H₂} (φ : Rep.res e.toMonoidHom B ≅ A) (n : ℕ) (x : Fin n → H₂) (a : B.V) :
+    ((tateComplexIsoOfCompatiblePair e φ).hom.f (Int.negSucc n)) (Finsupp.single x a)
+      = Finsupp.single (fun i => e.symm (x i)) (φ.hom.hom a) :=
+  (congrArg ((tateComplex.map φ.hom).f (Int.negSucc n)).hom
+    (chainsMap_f_single e.symm.toMonoidHom (resSymmResHom e B) n x a)).trans
+    (chainsMap_f_single (MonoidHom.id H₁) φ.hom n _ _)
+
 /-- **The natural isomorphism `Ĥⁿ(H₂, B) ≅ Ĥⁿ(H₁, A)` induced by a compatible
 pair `(e, φ)`.**  For a group isomorphism `e : H₁ ≃* H₂`, `A : Rep k H₁`,
 `B : Rep k H₂`, and a compatible coefficient isomorphism

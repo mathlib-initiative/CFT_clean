@@ -710,13 +710,6 @@ term map alone.  Stating this term action with `layerNormTransition` would be
 unfaithful, so the coefficient is (correctly) `restrictedInfTransCoeffIso.hom`. -/
 -- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
 --   (restricted third-iso, deg-i term coefficient action on `A`-vectors)
--- Proof length (≈50 lines; PORT_STANDARD rule 6). Necessary as written: it evaluates the
--- degree-`negSucc n` component of `tateComplexIsoOfCompatiblePair e φ` on a chain generator,
--- which takes the relabel/coefficient split (`h1`), the `tateComplex ≡ tateComplexFunctor.obj`
--- seam (two `change`s, BUMP A.1) and `chainsMap_f_single` twice. A general lemma
--- (`tateComplexIsoOfCompatiblePair_hom_f_negSucc_single` in `Foundations`) would make this a
--- corollary, but this is its only consumer, so it is not extracted here. The strategy is
--- direct (no detour, not circular).
 lemma restrictedInfTransTateTerm_negSucc_single (n : ℕ)
     (x : Fin n → ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup))
     (a : (subrepUD h SU hU).V) :
@@ -725,60 +718,10 @@ lemma restrictedInfTransTateTerm_negSucc_single (n : ℕ)
           (fun i => QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
               (toSubgroup_le h) (x i))
           ((restrictedInfTransCoeffIso h SU hU).hom.hom a) := by
-  -- `restrictedInfTransTateTerm (negSucc n)` is the degree-`(negSucc n)` component
-  -- of `tateComplexIsoOfCompatiblePair e φ = relabelTateIso e B ≪≫ (tateComplexFunctor).mapIso φ`,
-  -- i.e. the composite of the group relabel and the coefficient map at chain degree `n`.
-  -- BUMP: A.1 — `Iso.trans_hom` no longer fires on the `tateComplex ≡ tateComplexFunctor.obj`
-  -- seam inside `tateComplexIsoOfCompatiblePair`; the split is definitional (translation 4).
-  have h1 : (CFT.Foundations.tateComplexIsoOfCompatiblePair
-        (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-            (toSubgroup_le h)).symm
-        (restrictedInfTransCoeffIso h SU hU)).hom
-      = CFT.Foundations.relabelTate
-          (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-              (toSubgroup_le h)).symm (subrepUD h SU hU)
-        ≫ tateComplex.map (restrictedInfTransCoeffIso h SU hU).hom := rfl
-  rw [restrictedInfTransTateTerm, restrictedInfTransTateComplexIso, h1,
-    HomologicalComplex.comp_f]
-  -- `ModuleCat.comp_apply` no longer fires across the same seam; state the pointwise composite.
-  change ((tateComplex.map (restrictedInfTransCoeffIso h SU hU).hom).f (Int.negSucc n))
-      (((CFT.Foundations.relabelTate
-        (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-            (toSubgroup_le h)).symm
-        (subrepUD h SU hU)).f (Int.negSucc n)) (Finsupp.single x a)) = _
-  -- both halves are `groupHomology.chainsMap` in negative degree (defeq `.f (negSucc n) = .f n`),
-  -- and `chainsMap_f_single` computes each on the chain generator `single x a`.
-  rw [show (CFT.Foundations.relabelTate
-        (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-            (toSubgroup_le h)).symm
-        (subrepUD h SU hU)).f (Int.negSucc n) (Finsupp.single x a)
-      = (groupHomology.chainsMap
-          (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-              (toSubgroup_le h)).symm.symm.toMonoidHom
-          (CFT.Foundations.resSymmResHom
-            (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-                (toSubgroup_le h)).symm
-            (subrepUD h SU hU))).f n (Finsupp.single x a) from rfl,
-    groupHomology.chainsMap_f_single]
-  -- the relabel-coefficient (`resSymmResHom`) is the identity on `A`-vectors,
-  -- and the tuple reindex collapses along
-  -- `e.symm.symm = QuotientGroup.quotientQuotientEquivQuotient`.
-  simp only [MulEquiv.symm_symm,
-    MulEquiv.coe_toMonoidHom, Function.comp_def]
-  -- the outer coefficient factor is `chainsMap (id) φ.hom` at chain degree `n`
-  -- (defeq `(tateComplexFunctor.map φ.hom).f (negSucc n) = (chainsMap id φ.hom).f n`);
-  -- convert it (definitionally) and evaluate on the generator via `chainsMap_f_single`.
-  change (groupHomology.chainsMap (MonoidHom.id (G ⧸ U.toSubgroup))
-      (restrictedInfTransCoeffIso h SU hU).hom).f n
-      (Finsupp.single
-        (fun i => QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-            (toSubgroup_le h) (x i)) a)
-    = Finsupp.single
-        (fun i => QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-            (toSubgroup_le h) (x i))
-        ((restrictedInfTransCoeffIso h SU hU).hom.hom a)
-  rw [groupHomology.chainsMap_f_single]
-  rfl
+  -- the chain-generator action of `tateComplexIsoOfCompatiblePair` (extracted to `Foundations`,
+  -- shared with `wholeInfTransTateTerm_negSucc_single`), with `e.symm.symm = e`.
+  rw [restrictedInfTransTateTerm, restrictedInfTransTateComplexIso,
+    CFT.Foundations.tateComplexIsoOfCompatiblePair_hom_f_negSucc_single, MulEquiv.symm_symm]
 
 /-- Local name of the shared `ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ`
 (`CFT/ForMathlib/Algebra/Homology/ShortComplex/ModuleCat.lean`), which replaced this

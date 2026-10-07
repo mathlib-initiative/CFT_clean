@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecup-layerevalpairingbridgeswappedalpha-1
 title: 'Debt reduction: LayerEvalPairingBridgeSwappedAlpha — 1 set_option, 3 erw: extract braided _of_pairing helper, concrete
   term-mode'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The single theorem layerEvalPairing_bridge_braided carries one whole-theorem backward.isDefEq.respectTransparency=false
@@ -110,3 +110,34 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 3, "change": 1, "respectTransparency": 1, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-04): all three groups landed in one commit; GATE PASS, full build green.
+  Counts before → after: set_option 1 → 0, erw 3 → 0, change 1 → 0 (respectTransparency 1 → 0).
+
+  Per-site outcome:
+  | site | outcome |
+  |---|---|
+  | l.83 respectTransparency on layerEvalPairing_bridge_braided | REMOVED. Concrete theorem is now a term-mode instantiation of the new `layerEvalPairing_bridge_braided_of_pairing`; residual hidden Mathlib-only row (needs `CategoryTheory.ihom`, `Rep.ihom`; statement ill-typed at `.implicit`) annotated `…SwappedAlpha::upstream::layerEvalPairing_bridge_braided` (RELOCATED). |
+  | l.125 erw tensor_apply | plain `rw` (×2, one per leg) inside the helper. |
+  | l.135 erw evalPairing_hom_tmul ×2 | gone: braiding collapsed into `hp`/`hq`, supplied term-mode as `(evalPairing_braiding_hom_tmul …).trans (Cup.evalPairing_hom_tmul …)`. |
+  | l.139 change | gone, subsumed by `rw [hp, hq]`. |
+  Helper row: hidden, Mathlib-only (`Function.Injective`, `Rep.subtype`, `IntertwiningMap.comp`/`.id`, `Submodule.subtype`) → `…SwappedAlpha::upstream::layerEvalPairing_bridge_braided_of_pairing`. Old `backward…=false::layerEvalPairing_bridge_braided` annotation deleted. seamcheck: hidden ours 0, declared 0; the private braided lemma is OK at `.implicit`. No new definitions, no tags, no verdict files.
+
+  Braided lemma: kept `private` in this file (`evalPairing_braiding_hom_tmul`), stated as a swap
+  `((β_ A ((ihom A).obj B)).hom ≫ evalPairing A B).hom (a ⊗ₜ f) = (evalPairing A B).hom (f ⊗ₜ a)` with
+  `f : ((ihom A).obj B).V`, proved by `rw [Rep.hom_comp, IntertwiningMap.comp_apply, Rep.hom_braiding,
+  Representation.Equiv.coe_toIntertwiningMap, Representation.TensorProduct.comm_apply]`; it is NOT the
+  `= f a` form the plan suggested (see Lessons).
+
+  Lessons:
+  - Next time a braided analogue of a Rep pure-tensor lemma is needed, state it as the swap
+    `(β ≫ e) (a ⊗ₜ f) = e (f ⊗ₜ a)` with every object spelled `(ihom A).obj B` (the spelling of
+    `evalPairing`'s domain) and chain with the unbraided lemma by `.trans` in term mode; spelling it
+    `β_ A ((Rep.ihom A).obj B)` makes `rw [Rep.hom_comp]` miss (the `≫` crosses `Rep.ihom`/`ihom`), and
+    coercing a linear map into the `ihom` carrier makes `comm_apply` miss (statement not type-correct at `.implicit`).
+  - Watch for `Rep.hom_braiding` leaving a `Representation.Equiv.toIntertwiningMap` coercion: insert
+    `Representation.Equiv.coe_toIntertwiningMap` before `Representation.TensorProduct.comm_apply` or the rw finds no pattern.
+  - The `_of_pairing` + term-mode recipe of the two siblings transfers verbatim to the braided case
+    (one session, ~20 tool calls); check with a scratch file under `.lake/scratch/` via `lake env lean` to
+    try several lemma spellings in one ~3 s call instead of rebuilding the module.
+

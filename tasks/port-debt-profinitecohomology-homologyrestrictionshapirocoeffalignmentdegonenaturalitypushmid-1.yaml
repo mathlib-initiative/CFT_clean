@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-homologyrestrictionshapirocoeffalignmentdegonenaturalitypushmid-1
 title: 'Debt reduction: HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPushMid — 1 set_option, 0 erw: narrow/annotate
   lone maxHeartbeats bump'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'This landed module holds exactly one debt site: a single inherited `maxHeartbeats 800000` bump on `indIso_hom_eq_midMap_outerMap_carrier`
@@ -80,3 +80,36 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 0, "change": 0, "respectTransparency": 0, "heartbeats_or_recdepth": 1}.
+
+  Session 1 (2026-10-07): DONE — site removed.
+  Counts before/after: set_option_core 1 -> 0 (maxHeartbeats 1 -> 0), erw 0 -> 0, change 0 -> 0, respectTransparency 0 -> 0.
+  Per-site outcome:
+  | line | decl | outcome |
+  |---|---|---|
+  | 69 | indIso_hom_eq_midMap_outerMap_carrier | removed (bump dead once the statement writes `Rep.ind.{_, _, _, u}`) |
+  Diagnosis: the timeout was never in the proof. Without the bump, `lake env lean` on a scratch copy reports
+  `97:12: (deterministic) timeout at whnf` at the STATEMENT's `≫` junction
+  (`inhomogeneousChainsIso (ind C)).hom ≫ coinvariantsTensorResProjectiveResolutionIso.inv`, i.e. elaborating
+  `(barComplex k G).coinvariantsTensorObj _ =?= (barResolution k G).complex.coinvariantsTensorObj _` while
+  `Rep.ind`'s 4th universe is still a metavariable). Writing `Rep.ind.{_, _, _, u}` (the annotation Mathlib's
+  `groupHomology.indIso` and our `indIso_hom_eq_chainMap_comp_groupHomologyIso_inv_classical` already use) makes the
+  declaration elaborate under `maxHeartbeats 40000`; `Rep.resFunctor.{u}` alone does not help (fails at 40000).
+  Statement unchanged: a scratch `run_cmd` compared the elaborated type with port-source's (`Expr ==` true, levels [u]);
+  sigdiff vs port/cft: rule 5 OK. Proof untouched (two keyed rewrites).
+  hbprof.py was not usable: it did not finish in 590 s on this module (no output) — scratch-file bisection was faster.
+  Annotation: the `::maxHeartbeats=800000::` entry is replaced by
+  `<Module>::upstream::indIso_hom_eq_midMap_outerMap_carrier` (cause upstream, needs Rep.barResolution,
+  Representation.trivial): seamcheck still reports this row as a hidden Mathlib-only seam (needs_ours []), so per
+  PORT_STANDARD rule 6 it is RELOCATED as an upstream record, not counted as a transparency reduction.
+  seamcheck after: 4 checked, 2 hidden fails, both needs_ours [] (this theorem and indIso_hom_eq_carriers_classical,
+  unchanged baseline rows). No definitions tagged, no verdict files.
+
+  Lessons:
+  - Next time a `maxHeartbeats` bump sits on a theorem whose STATEMENT composes Mathlib isos over `Rep.ind`/`resFunctor`,
+    first compile without the bump and read the error position: a timeout located in the signature means elaboration
+    of a `≫` junction, and an explicit universe (`Rep.ind.{_, _, _, u}`, per Mathlib's own comment in
+    `GroupHomology/Shapiro.lean`) can remove it without changing the elaborated statement.
+  - Verify "statement unchanged" for such source edits with a scratch `run_cmd` comparing `ConstantInfo.type` by
+    `==` against a `sorry`-copy of the port-source statement; sigdiff alone is text-level evidence.
+  - `dashboard/tools/hbprof.py` did not finish within the 600 s bash cap on this 250-line module; a scratch copy under
+    `.lake/scratch/` compiled with `lake env lean` at a lowered `maxHeartbeats` is the cheaper bisection (about 5 s each).

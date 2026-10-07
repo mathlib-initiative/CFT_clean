@@ -11,9 +11,14 @@
    "fix": "none (re-measurement, review round 2)",
    "outcome": "re-measured after the PREFIX extraction: still in the minimised needs_ours of the declared `cofinalDomainPrefix_eq` (with the `difficult` homFixedRepIsoOfSubgroup / homLayerCoeffReductionIso), through the `hcomp` square's `ext; rfl`; repointing `hcomp` through `trivialQuotInvIso_hom_hom_apply` not attempted — the seam would stay declared for the two difficult definitions",
    "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --cache none --out .lake/seam-npd.json CFT.ClassFormations.CofinalLayerHomTNNonposDomain"
+  },
+  {
+   "fix": "none (ledger refresh)",
+   "outcome": "re-measured at `CofinalLayerHomTNNonposDomain.cofinalDomainPrefix_eq` (seamcheck `--cache none`, min): needs_ours still [homFixedRepIsoOfSubgroup, homLayerCoeffReductionIso, trivialQuotInvIso], all from `hcomp`'s `ext; rfl`. Deleting the theorem's `.types false` flag leaves `hcomp` compiling but breaks `hmid`/the closing `rw` (Rep.ihom vs CategoryTheory.ihom junction in `mQ`, upstream), so the flag stays whatever this definition does; verdict unchanged (api-lemma): repointing `hcomp` through `trivialQuotInvIso_hom_hom_apply` NOT attempted, same reason.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --cache none --out .lake/seams2.json CFT.ClassFormations.CofinalLayerHomTNNonposDomain; flag deleted + lake env lean on the module"
   }
  ],
  "reason": "Structure-built iso; its application lemma is the API.",
- "task": "port-classformations-l61-1",
- "date": "2026-10-06"
+ "task": "port-debt-classformations-cofinallayerhomtnnonposdomain-1",
+ "date": "2026-10-08"
 }

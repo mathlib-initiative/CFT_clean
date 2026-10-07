@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-cofinallayerhomtnnonposdomain-1
 title: 'Debt reduction: CFT.ClassFormations.CofinalLayerHomTNNonposDomain — 1 set_option, 3 erw: unify NQ_res Fintype/DecidableEq
   witnesses + repoint hcomp through API lemmas'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The module holds exactly 1 core scoped set_option (backward.isDefEq.respectTransparency.types=false on cofinalDomainPrefix_eq,
@@ -93,3 +93,43 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 3, "change": 1, "respectTransparency": 1, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-08). Counts before -> after: set_option core 1 -> 1, erw 3 -> 3, change 1 -> 1 (no
+  reduction; every remaining site now carries a cause the ledger holds). Proofs and statements unchanged
+  (only a docstring correction and a site comment in the .lean file).
+
+  Per-site outcome:
+  | # | site | outcome |
+  |---|------|---------|
+  | 1 | `.types false` on `cofinalDomainPrefix_eq` | STAYED, construction annotation refreshed. Deleting the flag: `hcomp` still elaborates, but `hmid`'s `rw [hmQ, Functor.map_comp, Functor.map_comp]` and the closing `rw [hmid, key, …]` fail ("target not type-correct at `.implicit`"): `mQ` composes `Rep.ihom`-typed and `CategoryTheory.ihom`-typed objects (upstream junction). seamcheck `needs_ours` (min, `--cache none`) unchanged: homFixedRepIsoOfSubgroup / homLayerCoeffReductionIso / trivialQuotInvIso, all from `hcomp`'s `ext; rfl`. Stale "homLayerCoeffReductionIso difficult" corrected to api-lemma; the three verdict files got a `tried` entry + date/task. |
+  | 2-4 | 3 `erw` in `cofinalDomainBridge_eq_domainEvalBridge` | STAYED, new `::erw=::` upstream annotations (`needs: [CategoryTheory.ihom]`). The Fintype/DecidableEq hypothesis is FALSE (`tateCohomology` only needs `Finite`, a Prop). Real cause: the unfolded composites `(F3 ≪≫ tateZeroEvalIso ≪≫ NQ_res).hom` / `(M ≪≫ tateZeroEvalIso ≪≫ NQ_C).hom` have `Iso.trans` nodes whose middle object is `(Rep.ihom A).obj B` on one side and `(ihom A).obj B` on the other, so no `rw`/`simp` pattern binding the `ihom`-typed factor matches at instance transparency. `sweep_erw.py run`: 0/3 demotable. Also: the first two `erw`s actually split the outer `NQ_C` (unfolding the tagged `tateCohomologyIsoNormQuotient`), not the `evalZC ≫ NQ` node. |
+
+  seamcheck before/after (identical file proofs): 6 checked, 2 ok, 4 fail; hidden ours 0; 3 hidden upstream-only
+  (`cofinalDomainBridge_eq_domainEvalBridge` needs CategoryTheory.ihom + Tate functors; `coe_map_mk'_self_eq_one`;
+  `domainEvalBridge_hom_domainEvalSrc`); 1 declared (`cofinalDomainPrefix_eq`).
+
+  Dead end (do not retry as is): an erw-free, change-free proof that restates both sides elementwise as their factor
+  chains by `rfl` (`hL`/`hR`) then `rw [hL, hR, Iso.hom_inv_id_assoc, cofinalDomainPrefix_eq]` COMPILES (5 s,
+  `Meta.check` 362 ms), but seamcheck's `.default` recording of it runs out of heartbeats (row uncaptured,
+  `default_hb`) and `seam_blockours_probe.py` at 1M units did not finish in 500 s; with `hL` sorried the row is
+  `default-ok, min, needs [CategoryTheory.ihom]` — the misaligned elementwise `rfl` is the cost. A morphism-level
+  variant (aligned `hB/hC/hD := rfl`, then `Category.assoc`) is blocked by the same junction (at F2|F3, F3|evalRes
+  and M|evalC). Next step if anyone retries: cross each junction with an explicitly instantiated
+  `Iso.trans_hom α β` / `Category.assoc f g h` used through `Eq.trans`/`congrArg` (elaborator-level, aligned, only
+  `ihom` unfolds), never through `rw`; or fix upstream (a reducible `(ihom A).obj B = (Rep.ihom A).obj B` spelling).
+  Repointing `hcomp` through the three API lemmas would at best turn the flag's annotation `upstream`; not done.
+
+  GATE: see the commit; `bash scripts/port-gate.sh` run at the end of the session.
+
+  Lessons:
+  - Next time, before acting on an `erw` diagnosis in a task description, replace the `erw` by `rw` and read Lean's
+    "Full error": here the hypothesised Fintype-witness mismatch was a `Rep.ihom`/`CategoryTheory.ihom` object
+    mismatch (the note names the offending argument and both types) — one compile, 5 s.
+  - Watch for `rw`/`simp` blocked by an ill-typed-at-`.implicit` node: a pattern variable bound to the factor whose
+    type is spelled differently from the node's implicit object fails even for `Iso.trans_hom`/`Category.assoc`;
+    only elaborator-level unification (`exact`, `Eq.trans`, explicit lemma instances) crosses it.
+  - Next time an erw-free rewrite needs a big `rfl` restatement, measure it with
+    `python3 scripts/seamprobe.py <Module> <decl>` (≈45 s) before landing: `Meta.check` passing fast says nothing
+    about seamcheck's `.default` recording, which ran out of heartbeats on a misaligned elementwise `rfl` here.
+  - `lake env lean` on a scratch copy under `.lake/scratch/` with a `trace_state`/`rw` swap is the cheapest way to get
+    the real failing goal of a landed module (≈5 s per try, no rebuild of dependents).

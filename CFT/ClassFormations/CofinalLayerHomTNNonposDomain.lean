@@ -545,10 +545,11 @@ cancellation of the norm-quotient / cokernel layer:
   norm-quotient iso `tateCohomologyIsoNormQuotient (Rep.quotientToInvariants C U)` (`NQ_Cred`) sits
   outermost on both sides;
 * the double-quotient round trip `NQ_res.inv ∘ NQ_res.hom` of the residual coefficient
-  `(C^U)^N` is cancelled by the defeq-tolerant `ModuleCat.inv_hom_apply` (the two
-  `NQ_res` occurrences are defeq but carry syntactically different baked
-  `Fintype`/`DecidableEq` witnesses — iso/morphism-level cancellation fails, elementwise
-  `erw` absorbs the mismatch);
+  `(C^U)^N` is cancelled by the defeq-tolerant `ModuleCat.inv_hom_apply` (the `NQ_res.hom`
+  sits at the end of the unsplit composite `(F3 ≪≫ tateZeroEvalIso ≪≫ NQ_res).hom`, whose
+  `Iso.trans` node composes a `Rep.ihom`-typed object with a `CategoryTheory.ihom`-typed
+  one — Mathlib's `MonoidalClosed (Rep k G)` instance — so it does not split at instance
+  transparency and elementwise `erw` absorbs the mismatch);
 * the shared `NQ_Cred` (and its internal `homologyIsoCokernelLift`, `homologyIsoSc'`
   factors) is peeled by `congrArg`, reducing to the residual PREFIX equality.
 
@@ -579,6 +580,11 @@ theorem cofinalDomainBridge_eq_domainEvalBridge (fm : FormationModule C)
   simp only [CFT.FiniteReciprocity.tateZeroNormIso, Iso.trans_hom, Iso.symm_hom,
     ModuleCat.comp_apply]
   -- Distribute the `evalZC ≫ NQ` nodes; cancel the residual norm-quotient round trip.
+  -- `erw` (upstream, `CategoryTheory.ihom`): every plain `rw`/`simp` here fails with "target
+  -- not type-correct at `.implicit`" because the unfolded composites join `Rep.ihom`- and
+  -- `ihom`-typed objects; `sweep_erw.py run`: 0/3 demotable (task
+  -- port-debt-classformations-cofinallayerhomtnnonposdomain-1, which also refuted the
+  -- `Fintype`/`DecidableEq`-witness hypothesis).
   erw [ModuleCat.comp_apply, ModuleCat.comp_apply]
   erw [ModuleCat.inv_hom_apply]
   -- Peel the shared `NQ_Cred` (its `homologyIsoCokernelLift`/`homologyIsoSc'` factors).

@@ -1,0 +1,101 @@
+schema_version: '1'
+id: port-debt-classformations-cofinallayerhomtnposresidualasidematch-1
+title: 'Debt reduction: CofinalLayerHomTNPosResidualASideMatch — 5 set_option, 4 erw: add _mk + Pontryagin apply lemmas, keep
+  carrier-seam flags annotated'
+status: open
+priority: default
+depends_on: []
+summary: 'Drafted debt task for CFT/ClassFormations/CofinalLayerHomTNPosResidualASideMatch.lean (899 lines): 5 core set_option
+  (all respectTransparency-family: 3 plain + 2 .types, 0 heartbeat/recdepth), 4 erw, 10 change. All 5 flags are already construction-annotated
+  carrier seams with verdicts, so the real yield is the 4 erw: G1 adds `cofinalResidualQuotientEquiv_mk := rfl` to retire
+  the two identical erw at 263/483, and G2 adds a composite Pontryagin-dual `_apply` junction lemma for the finiteHeartADeflationCMH
+  instance-diamond erw at 891 (×2). G3/G4 attempt the flags but likely KEEP them annotated (reverseCoeff verdict is ''difficult'';
+  the rest are port-source BUMP carrier seams).
+
+  NOTE TO ORCHESTRATOR (user''s two questions): (1) Remaining to port: ~168 CFT modules on port/cft still carry a `sorry`
+  (out of 1158 total CFT/*.lean; ~314 sorry tokens), concentrated in ClassFormations (Deflation/Flexibility/NegOneNormPreimage/RestrictedNorm/TateLESBoundary
+  families). (2) API rate: this run saw NO rate limiting — every tool call succeeded — so per your instruction the real porting
+  job stays the course and the slop/slabbing job is not prioritized ahead of it; switch to finishing the slop job first only
+  if rate-limit errors actually appear.'
+description: |
+  # Debt reduction — CFT.ClassFormations.CofinalLayerHomTNPosResidualASideMatch
+
+  **Module:** `CFT/ClassFormations/CofinalLayerHomTNPosResidualASideMatch.lean` (899 lines, landed on `port/cft`)
+  **Task id:** `port-debt-classformations-cofinallayerhomtnposresidualasidematch-1`
+  **Counts before:** 5 core `set_option` (all `backward.isDefEq.respectTransparency*`: 3 plain + 2 `.types`; 0 maxHeartbeats/maxRecDepth) · 4 `erw` rewrites · 10 `change` (soft).
+
+  **Edison's principle (F40, 2026-10-03):** porting is the priority; idle agents reduce `set_option`/`erw` debt on landed modules, and *reduction is NOT hiding the debt* — a site counts only when the flag/`erw` is gone AND the proof is honest at standard transparency.
+
+  **The no-hiding test (a reduction is rejected if it does any of these):**
+  - replaces the flag/`erw` with a `change`/`show`-only bridge (the dashboard counts `change` as soft debt — the module's 10 must NOT rise);
+  - swaps `erw` ↔ a transparency flag (or vice versa);
+  - moves a marker onto a definition, or `simp`/`unfold`s one of our own defs so seamcheck then reports a hidden *ours* seam;
+  - uses a file-level option, `sorry`, or any statement/hypothesis change (sigdiff vs `port/cft` must stay "rule 5 OK").
+
+  Both mechanical sweeps (TechDebt §C6, §C19) already removed every flag the compiler did not insist on, so every one of the 9 sites below is load-bearing: this is proof/definition work under PORT_STANDARD §3's per-definition budget (≤ 25 tool calls per definition), not a sweep.
+
+  ## State of the ledger for this module
+
+  All 5 `set_option` sites are ALREADY in `dashboard/annotations.json`, each `cause: construction` with definition verdicts cited (see per-site notes). The 4 `erw` sites are currently UNannotated — they are the primary reduction target. So the realistic yield is: retire the 4 `erw` (groups G1, G2) honestly; for the 5 flags (G3, G4) attempt genuine removal and otherwise re-confirm the construction annotations hold.
+
+  ## Inventory
+
+  | line | decl | kind | why it is there (short) | honest fix |
+  |---|---|---|---|---|
+  | 143 | `tateCP_symm_hom_eq` | respectTransparency | `_congr_group` coeff leg ill-typed at `.implicit` (`res e (res e.symm A)` vs `res (e.trans e.symm) A`); `change` at 164 unfolds `reverseCoeff` | KEEP (reverseCoeff verdict 'difficult'); needs upstream `_trans` with explicit res-composition iso |
+  | 263 | `residualASideKer_eq_comap` (`he`) | erw | `reciprocityQuotientEquiv_mk` stated at `mk'`/`QuotientGroup.map` spelling ≠ `mk g` | add `cofinalResidualQuotientEquiv_mk := rfl`, use plain `rw`/`simp` |
+  | 483 | `residualASide_group_iso_eq` (`he`) | erw | identical fact to 263 | same lemma as 263 |
+  | 491 | `…PrimalMatchPRE` | respectTransparency | compatible-pair carrier defeq; rfl-closers `hcomp`/`he2`/`hcompiso` | try identity-on-vectors api-lemmas; else KEEP (construction) |
+  | 609 | `…PrimalMatchPOST` | respectTransparency.types | homReducedQuot/kerQuotEquiv/resFixedTrivIso carrier `.types` for final rfl | try carrier api-lemma; else KEEP (construction) |
+  | 695 | `…PrimalMatch` | respectTransparency.types | port-source BUMP: homReducedQuot/tateProfiniteDiagram carrier; `change` at 748 + rfl at 838 | try tateProfiniteDiagram/finiteHeartADeflation `_apply`; else KEEP (construction) |
+  | 841 | `…ResidualASideMatch` | respectTransparency | Pontryagin/Multiplicative carrier defeq for `congr 2`/`exact happ` | clear erw 891 first; else KEEP (construction) |
+  | 891 | `…ResidualASideMatch` | erw (#1 `PontryaginDual.map_apply`) | instance (Multiplicative/DiscreteTopology) diamond on finiteHeartADeflationCMH leg stops simp | composite rfl `_apply` junction lemma |
+  | 891 | `…ResidualASideMatch` | erw (#2 `layerHomToMulCont_apply`) | same instance diamond | same lemma as #1 |
+
+  ## Grouped plan (ordered by expected yield)
+
+  **G1 — shared `cofinalResidualQuotientEquiv ⟦⟦g⟧⟧ ↦ ⟦g⟧` (sites 263, 483; -2 erw).**
+  Add `@[simp] theorem cofinalResidualQuotientEquiv_mk (U : OpenNormalSubgroup G) (g : G) : cofinalResidualQuotientEquiv U (QuotientGroup.mk (QuotientGroup.mk g)) = QuotientGroup.mk g := rfl`. Preferred home: `CFT/ClassFormations/CofinalLayerF2Collapse.lean` beside the def (benefits all consumers; the def is already `@[implicit_reducible]`, verdict 'tagged'). Acceptable alternative: a `private` lemma in this module. Then both `he` proofs become `rw [cofinalResidualQuotientEquiv_mk]`. NOTE: at site 263 the local `he` is stated via `.toMonoidHom` and the proof first `change`s into the `QuotientGroup.mk'` spelling (the pre-existing `change` at 261, already counted in the 10), so a bare `rw` may not match there — use `simp [cofinalResidualQuotientEquiv_mk]` (the file already carries `QuotientGroup.mk'_apply`-style normalization) or keep the `change` and match the spelling; do NOT add any new `change`. Site 483's `he` is already at the lemma's exact spelling, so `rw [cofinalResidualQuotientEquiv_mk]` closes it directly. Cleanest win.
+
+  **G2 — Pontryagin-dual `finiteHeartADeflationCMH` leg (site 891 ×2; -2 erw if feasible).**
+  `finiteHeartADeflationCMH π hπ A i hi = layerHomToMulCont (finiteHeartADeflation …)` (FiniteNakayamaTatePontryaginNat.lean:259). The `simp only` already lists `PontryaginDual.map_apply`, `layerHomToMulCont_apply` but they miss the finiteHeartADeflationCMH-derived occurrence because its `Multiplicative/DiscreteTopology` instance differs. Add a composite rfl apply-lemma (mirror the file's existing `pdlc_apply`/`pdlc_symm_apply`) at the exact goal spelling capturing `PontryaginDual.map (finiteHeartADeflationCMH …) χ y`, and feed it to the single `simp only` so the `erw` disappears. If no rfl spelling beats the instance diamond, KEEP both legs and add erw-keyed construction annotations `…::erw=::cofinalHomSidePosLayerResidualASideMatch::1` / `::2` citing the finiteHeartADeflationCMH / layerHomToMulCont / pontryaginDualLayerCongr verdicts (all exist).
+
+  **G3 — carrier-seam flags on PRE/POST/PrimalMatch/Match (sites 491, 609, 695, 841).**
+  Load-bearing port-source BUMP / carrier seams, already `construction`-annotated with verdicts. Do G1/G2 first (clearing erw 891 may let the 841 flag's scope shrink). For each, try a carrier-spelling api-lemma (identity-on-vectors `_hom_coe` for PRE; `resFixedTrivIso`/`kerQuotEquiv` `.types` `_apply` for POST; `tateProfiniteDiagram`/`finiteHeartADeflation` `_apply` for PrimalMatch) that lets the terminal `rfl`/`change` close at `.default`. Expected yield low; if a flag survives, KEEP and re-confirm its construction annotation + `needs` still match the proof.
+
+  **G4 — `tateCP_symm_hom_eq` (site 143).**
+  reverseCoeff verdict 'difficult': the `res`-composition identification is baked into `tateCohomologyIsoOfCompatiblePair_trans`/`_congr_group`. Honest removal needs those lemmas restated upstream with an explicit `Rep.res`-composition iso (Foundations/ForMathlib staging) — outside this module's budget. Default: KEEP; annotation + verdict already hold it.
+
+  ## Procedure
+
+  1. Read TechDebt Part I §8 (Defeq & transparency, header at ~934), §10 (`erw`, header at ~1664), §13 (proof golf), and the F40 policy (Part III, search `### F40`, at ~5904). Read this module and the 5 existing annotations (`dashboard/annotations.json`, grep `CofinalLayerHomTNPosResidualASideMatch`) and the cited verdicts in `dashboard/definitions/`.
+  2. Work group by group in the order G1 → G2 → G3 → G4. Stay within ≤ 25 tool calls per definition.
+  3. After each group: `lake build CFT.ClassFormations.CofinalLayerHomTNPosResidualASideMatch` (and the def's home module if you edited CofinalLayerF2Collapse), then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.CofinalLayerHomTNPosResidualASideMatch` and read both the hidden and declared sections. Hidden *ours* must be 0.
+  4. For every definition you tag `@[implicit_reducible]` or give an api-lemma, write one verdict file under `dashboard/definitions/` with `task: port-debt-classformations-cofinallayerhomtnposresidualasidematch-1` (record the fix tried, outcome, evidence). Update `cofinalResidualQuotientEquiv`'s verdict if you add `cofinalResidualQuotientEquiv_mk` there.
+  5. `sweep_erw.py run --files CFT/ClassFormations/CofinalLayerHomTNPosResidualASideMatch.lean` is allowed ONLY AFTER the tags/api-lemmas are in place, to demote whatever they freed — never as a first move.
+  6. For any site that must stay, leave a recorded cause: an `upstream` annotation naming the Mathlib decl, or a `construction` annotation whose named definitions all have verdicts (the 5 flags already have these — re-confirm `needs` matches).
+
+  ## Exit criteria
+
+  - Module green (`lake build` clean) and GATE PASS.
+  - seamcheck hidden *ours* = 0.
+  - `set_option` and `erw` counts strictly lower than 5 / 4, OR every remaining site annotated with a cause the ledger can hold (construction-with-verdicts or upstream).
+  - `change` count not higher than 10.
+  - sigdiff vs `port/cft` stays "rule 5 OK" (no statement/hypothesis drift).
+  - Notes record before/after counts and a per-site outcome table (reduced / kept+annotated).
+  - A `Lessons:` block of 1-5 bullets.
+
+  ## If a session runs out
+
+  Commit the green work only (never a red tree), leave the task status open, and write notes capturing: which groups landed, per-site before/after, which flags/erw remain and why, and the next concrete step. Do not leave the module red; if mid-edit, revert to the last green state before committing.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/CofinalLayerHomTNPosResidualASideMatch.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 5, "erw": 4, "change": 10, "respectTransparency": 5, "heartbeats_or_recdepth": 0}.

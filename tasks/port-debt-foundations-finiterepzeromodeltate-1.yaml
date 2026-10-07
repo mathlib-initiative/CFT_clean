@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-finiterepzeromodeltate-1
 title: 'Debt reduction: CFT.Foundations.FiniteRepZeroModelTate — 3 set_option, 0 erw: honest the 3 respectTransparency norm/tateComplex
   seams (instance-identify + junction lemmas, else annotate upstream)'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/Foundations/FiniteRepZeroModelTate.lean (absolute: /home/edison/workspace/CFT_clean/CFT/Foundations/FiniteRepZeroModelTate.lean)
@@ -103,3 +103,44 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 3, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+
+  2026-10-07 session (worker): DONE, GATE PASS (PORT_GATE_SEAM_CACHE=none), full build green (5175 jobs).
+  Counts before -> after: scoped core set_option 3 -> 0; erw 0 -> 0; change 3 -> 3 (the hd₀ `change` moved into the
+  extracted lemma `tateComplex_d_negSucc_add_one`; the other two untouched). sigdiff rule 5 OK.
+  Per site:
+  - norm_comm: REMOVED, honest. The flag only absorbed the final `exact (MulEquiv.apply_symm_apply …).symm`, which
+    needed `MulEquiv.subgroupMap`/`Subgroup.subtype` unfolding; replaced by `rw [MulEquiv.toEquiv_eq_coe,
+    MulEquiv.coe_toEquiv, MulEquiv.coe_subgroupMap_apply, MulEquiv.apply_symm_apply, Subgroup.subtype_apply]`.
+    seamcheck: FAIL(declared) -> OK. (No `Fintype` instance clash existed: `Equiv.sum_comp` rewrote fine.)
+  - tateNorm_comm: RELOCATED (flag removed, row still fails on Mathlib-only constants) -> top-level
+    `…::upstream::tateNorm_comm`. The seam is in the statement: `cochainEquiv A H 0` applied to a `k`-carrier
+    element (`ModuleCat.restrictScalars`/`RestrictScalars.obj'`). Proof now: `funext`, junction lemma
+    `cochainEquiv_apply_of_X`, induction with plain `rw`.
+  - isZero_tateCohomology_model_iff: RELOCATED -> top-level `…::upstream::isZero_tateCohomology_model_iff`. The ours
+    part removed: `chainEquiv` tagged @[implicit_reducible] (relabel `.toIntLinearEquiv`, verdict tagged), `tateEquiv`
+    given `tateEquiv_ofNat_apply`/`tateEquiv_negSucc_apply` (equation-lemma proofs, verdict api-lemma; a tag was
+    measured to work but rejected: degree-wise match, not a wrapper). The four in-proof differential identities were
+    extracted into `tateComplex_d_ofNat_add_one`/`tateComplex_d_negSucc_add_one` (generic in `M : Rep R G`), so the
+    proof is now 39 lines (was ~60).
+  The five new junction lemmas are hidden upstream-only rows (their statements cross Mathlib's restrictScalars /
+  ConnectData carriers, like Mathlib's own `tateComplex_d_ofNat := rfl`); each has a top-level `::upstream::` entry.
+  The three provisional `occurrences` (`transparency-drift`) entries were deleted.
+  seamcheck before (.lake/seams.json): 11 checked, 5 FAIL — 3 declared (norm_comm, tateNorm_comm, isZero_… with
+  needs_ours [chainEquiv, tateEquiv]), 2 hidden upstream (chainCarrierEquiv_comm_d, chainCarrierEquiv_single).
+  After (.lake/seams5.json): 16 checked, 9 FAIL, 0 declared, needs_ours = [] on every row, hidden ours 0.
+  Not touched: the file-level `attribute [local instance] Fintype.ofFinite` (removal measured: ~10 `failed to
+  synthesize Fintype Γ` errors from the `[Fintype]`-keyed ModelRep tier) and the two pre-existing hidden-upstream
+  rows (simp's `Subgroup.coe_subtype` dsimp step; `chainCarrierEquiv_single`'s closing `rfl` through `Equiv.piCongrRight`).
+  Lessons:
+  - Next time, strip every flag first and build: here 2 of 3 flags were dead on arrival (norm_comm and
+    isZero_… compiled without them); the work is then only in seamcheck's needs, not in compile errors.
+  - Next time a goal applies a `restrictScalars`-domain equiv to a `k`-carrier element (`cochainEquiv A H 0 (f.hom x)`),
+    state the `_apply` lemma with the argument at the k-carrier and prove it by applying the original `_apply`; the
+    original `rw [cochainEquiv_apply]` and `map_add`/`map_zero` on the equiv do not match ("Did not find an
+    occurrence", stuck `ZeroHomClass`) once the flag is gone.
+  - Next time a `match`-on-`ℤ` definition (`tateEquiv`) is load-bearing after `subst` produced `Int.ofNat m + 1`,
+    give it `_ofNat_apply`/`_negSucc_apply` lemmas by `rw [<def>]` and bridge the `+ 1` spelling with a local
+    `have e (y) : f (Int.ofNat m + 1) y = … := f_ofNat_apply (m + 1) y`; `rw` with the `(m + 1)` instance does not
+    match `Int.ofNat m + 1`.
+  - Watch for universe mismatch when extracting a generic lemma about `tateComplex`/`inhomogeneousCochains.d`:
+    `{R G : Type*}` gives a confusing "Type mismatch … (tateComplex ?m).X" error; use one universe `{R G : Type u}`.

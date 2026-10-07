@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l64-2
 title: "Port 3 ClassFormations module(s), import level 64, slab 19: CofinalLayerHomTNPosResidualNTNatural, CofinalNonposGenuineGammaRel, NakayamaTateNonposResidualASideLeg"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l01-2, port-classformations-l48-3, port-classformations-l49-3, port-classformations-l55-1, port-classformations-l56-1, port-classformations-l60-1, port-classformations-l61-1, port-classformations-l62-1, port-classformations-l63-1]
 summary: "Port 3 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."
@@ -57,3 +57,33 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10-07 (worker, worktree_000586): all three modules ported, green, warning-free.
+  Retired names repointed (map rows, no new map entries): `fixedRep`/`CFT.ProfiniteCohomology.fixedRep` ->
+  `Rep.quotientToInvariants` (and dropped from the `open CFT.ProfiniteCohomology (...)` lists; port-source's
+  `simp only [fixedRep, ...]` unfoldings of the abbrev were DELETED, not repointed: `simp only [Rep.quotientToInvariants]`
+  unfolds Mathlib's definition and caused a heartbeat timeout), `infTransEquiv` -> `QuotientGroup.quotientQuotientEquivQuotient`,
+  `Foundations.tateCohomologyFunctor` -> `tateCohomologyFunctor`, `(k := ℤ)` -> `(R := ℤ)`, `map_hom_congr ?_ _ _ ?_ n` ->
+  `groupCohomology.map_congr ?_ ?_ n` (§C8). The `open CFT.Foundations (tateCohomology tateCohomologyFunctor)` line was removed.
+  File-level `attribute [local instance] Fintype.ofFinite` -> named private local instance (precedent CofinalLayerF2ResidualCore).
+  Tagged (transparent wrappers; verdict files written): `cofinalNonposATransition`, `cofinalNonposASideFactor` (both via an
+  `attribute [implicit_reducible]` line in NakayamaTateNonposLayerNatural.lean), `residualCoeffReconMorphismC` (same, in
+  CofinalLayerHomTNPosResidualNTRecon.lean), `cofinalNonposASideFactorIso` (`@[implicit_reducible]`, new module).
+  Seams: `cofinalNonposASideLeg` was hidden in port-source -> declared + annotated (needs finiteHeartAInflationCMH,
+  pontryaginDualLayerCongr; both api-lemma); its two `erw` deleted (the terminal `exact` already closes the goal).
+  Flag on `cofinalNonposGenuineGammaRel` removed (seam-free). Kept + annotated: `cofinalNonposGammaBridge`,
+  `cofinalNonposASideOrdinarySquare`; `cofinalHomSidePosLayerResidualNTEquiv_naturality` keeps `maxHeartbeats 400000`
+  (fails at 150000, passes at 200000: no headroom) annotated `perf`; `cofinalNonposASidePrimalMatch` keeps its flag (no CFT needs).
+  Long proofs: NTNatural main theorem ≈185 lines (extracted `module_free_fixedRep`; justification comment), GammaBridge ≈75
+  (extracted `tateCohomologyFunctor_map_two_eq`, `tateSurjInflation_two` API instead of hand-unfolding), PrimalMatch ≈46.
+  Lessons:
+  - next time, when a retired abbrev appears inside `simp only [...]`/`unfold`, delete it rather than mapping it: the map's
+    replacement is a real Mathlib `def`, and unfolding it (`simp only [Rep.quotientToInvariants]`) caused a 200000-heartbeat
+    timeout three tactics later.
+  - watch for a multi-line `omit … in` between `set_option … in` and the docstring: seamcheck's `attached_block` only follows
+    lines ending in `in`, so the marker was attributed to the PREVIOUS declaration (declared/hidden swapped). Split it into
+    two one-line `omit … in` commands.
+  - next time, run `bash scripts/port-gate.sh` under `nohup … &` and poll: the seam stage alone outlasts the 600 s bash cap.
+  - a port-source `erw [PontryaginDual.map_apply, layerHomToMulCont_apply]` before a terminal `exact congrArg … happ` can be
+    deleted outright once the theorem is declared (the `exact` does the same definitional step); `rw` cannot match the
+    call-site layer-topology coercion.

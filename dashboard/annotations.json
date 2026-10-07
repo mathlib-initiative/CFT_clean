@@ -1,14 +1,12 @@
 {
- "CFT.ClassFormations.CofinalLayerHomTNNonposDomain::backward.isDefEq.respectTransparency.types=false::cofinalDomainBridge_eq_domainEvalBridge": {
+ "CFT.ClassFormations.CofinalLayerHomTNNonposDomain::backward.isDefEq.respectTransparency.types=false::cofinalDomainPrefix_eq": {
   "cause": "construction",
   "needs": [
    "CFT.ClassFormations.homFixedRepIsoOfSubgroup",
    "CFT.ClassFormations.homLayerCoeffReductionIso",
-   "CFT.ClassFormations.trivialFixedZrepIso",
-   "CFT.ClassFormations.trivialQuotInvIso",
-   "CFT.ClassFormations.trivialQuotInvLinearEquiv"
+   "CFT.ClassFormations.trivialQuotInvIso"
   ],
-  "note": "port-source BUMP flag (`MonoidalClosed.pre` carrier seam), load-bearing. Uncaptured row (DEFAULT-FAIL): unminimised superset. The coefficient square `hcomp` closes by `ext; rfl` through the coefficient-collapse isos. Verdicts: homFixedRepIsoOfSubgroup, homLayerCoeffReductionIso difficult (l48-4/l49-3); trivialFixedZrepIso, trivialQuotInvLinearEquiv tagged (this task); trivialQuotInvIso api-lemma (this task).",
+  "note": "PREFIX extracted from `cofinalDomainBridge_eq_domainEvalBridge` (which is now seam-free in `ours`). port-source BUMP flag (`MonoidalClosed.pre` carrier seam), load-bearing; uncaptured row, `needs` = seamcheck's minimised `needs_ours`. The coefficient square `hcomp` closes by `ext; rfl` through the three coefficient isos. Verdicts: homFixedRepIsoOfSubgroup, homLayerCoeffReductionIso difficult (l48-4/l49-3); trivialQuotInvIso api-lemma (this task).",
   "task": "port-classformations-l61-1"
  },
  "CFT.ClassFormations.CofinalLayerHomTNPosResidualASideMatch::backward.isDefEq.respectTransparency.types=false::cofinalHomSidePosLayerResidualASidePrimalMatch": {
@@ -64,10 +62,9 @@
  "CFT.ClassFormations.DeflationCupProjectionGenuineDecoupledRange::backward.isDefEq.respectTransparency=false::deflCupGenuine'_at_p0": {
   "cause": "construction",
   "needs": [
-   "CFT.Cup.pull",
-   "CFT.ClassFormations.resFixedTrivIso"
+   "CFT.Cup.pull"
   ],
-  "note": "Cochain-level cup reconciliation unfolds `Cup.pull` (the `cochainsMap` underlying function) and `resFixedTrivIso` (Rep.mkIso construction) behind the `Module ℤ` pins (`hV2` vs `toIntModule`). Both have verdicts (api-lemma: port-cup-l21-1, port-classformations-l48-2); cited, not re-attempted (rule 3).",
+  "note": "Cochain-level cup reconciliation evaluates `Cup.pull` (the `cochainsMap` underlying function) pointwise by defeq; the per-vector pairing step now goes through `genuineFixedPairing_bridge`, so `resFixedTrivIso` is no longer needed here. Verdict api-lemma (port-cup-l21-1); cited, not re-attempted (rule 3).",
   "task": "port-classformations-l61-1"
  },
  "CFT.ClassFormations.DeflationCupProjectionGenuineDecoupledRange::backward.isDefEq.respectTransparency=false::deflCupGenuine'_negOne_cochain_eq": {
@@ -81,10 +78,9 @@
  "CFT.ClassFormations.DeflationCupProjectionGenuineDecoupledRange::backward.isDefEq.respectTransparency=false::deflCupGenuine'_negSucc_cochain_eq": {
   "cause": "construction",
   "needs": [
-   "CFT.Cup.pull",
-   "CFT.ClassFormations.resFixedTrivIso"
+   "CFT.Cup.pull"
   ],
-  "note": "Extracted cochain crux of the negative strata; `Cup.pull` and `resFixedTrivIso` unfold under the `Module ℤ` pins. Both have verdicts (api-lemma); cited.",
+  "note": "Extracted cochain crux of the negative strata; `Cup.pull` unfolds pointwise (the pairing step `hpair` is now `genuineFixedPairing_bridge`, so `resFixedTrivIso` is no longer needed here). Verdict api-lemma (port-cup-l21-1); cited.",
   "task": "port-classformations-l61-1"
  },
  "CFT.ClassFormations.DeflationCupProjectionGenuineDecoupledRange::backward.isDefEq.respectTransparency=false::genuineFixedPairing_bridge": {

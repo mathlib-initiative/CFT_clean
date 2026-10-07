@@ -96,6 +96,37 @@ noncomputable def trivialFixedZrepIso (U : OpenNormalSubgroup G) :
       (trivialQuotInvIso (U : Subgroup G))
     ≪≫ trivialQuotInvIso ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G)))
 
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+/-- Every element of `N = U.map (mk' U)` is the trivial coset in `G ⧸ U`. -/
+theorem coe_map_mk'_self_eq_one (U : Subgroup G) [U.Normal]
+    (u : ↥(U.map (QuotientGroup.mk' U))) : (u : G ⧸ U) = 1 := by
+  obtain ⟨g, hg, hgu⟩ := u.2
+  rw [← hgu]
+  exact (QuotientGroup.eq_one_iff g).mpr hg
+
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+/-- `N = U.map (mk' U)` acts trivially on `(ℤ)^U` (shared by `cofinalDomainBridge` and
+`cofinalDomainPrefix_eq`). -/
+theorem trivialFixed_map_mk'_triv (U : OpenNormalSubgroup G)
+    (u : ↥((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))))
+    (a : Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G)) :
+    (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G)).ρ
+      (u : G ⧸ (U : Subgroup G)) a = a := by
+  rw [coe_map_mk'_self_eq_one (U : Subgroup G) u]; simp
+
+-- `@[implicit_reducible]`: a transparent wrapper (a structure literal on `U.map (mk' U)`);
+-- consumers need `↑(cofinalLayerNof U) = U.map (mk' U)` to hold at `.implicit`.
+/-- `N = U.map (mk' U)` as an `OpenNormalSubgroup` of the discrete finite `G ⧸ U`. -/
+@[implicit_reducible]
+noncomputable def cofinalLayerNof (U : OpenNormalSubgroup G) :
+    OpenNormalSubgroup (G ⧸ (U : Subgroup G)) where
+  toSubgroup := (U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))
+  isOpen' := by
+    have : DiscreteTopology (G ⧸ (U : Subgroup G)) :=
+      QuotientGroup.discreteTopology U.toOpenSubgroup.isOpen
+    exact isOpen_discrete _
+  isNormal' := Subgroup.Normal.map U.isNormal' _ (QuotientGroup.mk'_surjective _)
+
 /-- **STEP B factor `f1` domain bridge** (`class-formations-10-1-2-2-4-1`,
 deliverable (2)).
 
@@ -123,13 +154,10 @@ This is the "safe first landing"; the compatibility square vs `recLayerHom` is
 `class-formations-10-1-2-2-4-2`. -/
 -- blueprint.tex tn:nakayama-tate / def:finrec-rec / foundations:tate-def
 -- (STEP B factor f1 domain bridge, A = ℤ trivial, i = 0)
--- Long proof (≈56 lines incl. comments); three questions (PORT_STANDARD.md §3 rule 7):
--- * Is the length necessary?  Yes: a `def` assembling four isos (Noether-III change of group,
---   coefficient collapse, `tateZeroNormIso`), plus the finite/discrete-quotient instances at
---   `G ⧸ U` and `(G ⧸ U) ⧸ N` the Tate API needs; a third of the lines are comments.
--- * Extract / fix a construction?  The instance block recurs across the cofinal modules; a shared
---   `OpenNormalSubgroup` instance lemma would shorten it (not done in the port).
--- * Suboptimal or circular?  No: a straight composite of named isos.
+-- `@[implicit_reducible]`: a transparent wrapper, an iso composite (`≪≫` of four landed isos)
+-- under the quotient instances;
+-- `cofinalDomainBridge_eq_domainEvalBridge` unfolds it at `.implicit`.
+@[implicit_reducible]
 noncomputable def cofinalDomainBridge (fm : FormationModule C)
     (U : OpenNormalSubgroup G)
     (hAU : IsFixedBy (Rep.trivial ℤ G ℤ) (U : Subgroup G)) :
@@ -146,8 +174,6 @@ noncomputable def cofinalDomainBridge (fm : FormationModule C)
   haveI : Finite (G ⧸ (U : Subgroup G)) :=
     Subgroup.quotient_finite_of_isOpen (U : Subgroup G) U.isOpen
   letI : Fintype (G ⧸ (U : Subgroup G)) := Fintype.ofFinite _
-  haveI : DiscreteTopology (G ⧸ (U : Subgroup G)) :=
-    QuotientGroup.discreteTopology U.toOpenSubgroup.isOpen
   letI : DecidableEq (G ⧸ (U : Subgroup G)) := Classical.decEq _
   haveI hN : ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))).Normal :=
     Subgroup.Normal.map U.isNormal' _ (QuotientGroup.mk'_surjective _)
@@ -158,30 +184,14 @@ noncomputable def cofinalDomainBridge (fm : FormationModule C)
       ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G)))) := Fintype.ofFinite _
   letI : DecidableEq ((G ⧸ (U : Subgroup G)) ⧸
       ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G)))) := Classical.decEq _
-  -- `N = U.map (mk' U)` as an `OpenNormalSubgroup` of the discrete finite `G ⧸ U`.
-  let Nof : OpenNormalSubgroup (G ⧸ (U : Subgroup G)) :=
-    { toOpenSubgroup :=
-        { toSubgroup := (U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))
-          isOpen' := isOpen_discrete _ }
-      isNormal' := hN }
-  -- `N` acts trivially on `(ℤ)^U` (every element of `N` is the trivial coset).
-  have htriv : ∀ (u : ↥((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))))
-      (a : Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G)),
-      (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G)).ρ
-        (u : G ⧸ (U : Subgroup G)) a = a := by
-    rintro u a
-    have hu1 : (u : G ⧸ (U : Subgroup G)) = 1 := by
-      obtain ⟨g, hg, hgu⟩ := u.2
-      rw [← hgu]
-      exact (QuotientGroup.eq_one_iff g).mpr hg
-    rw [hu1]; simp
   -- **Factor 1**: coefficient/degree reduction (Tate-degree, `W = U`, `i = 0`).
   refine (homLayerCoeffReductionCohomologyIso (Rep.trivial ℤ G ℤ) C U U hAU (le_refl _) 0)
     ≪≫ ?_
   -- **Factor 2**: trivial-`N`-action coefficient iso on the Tate layer.
   refine (_root_.tateCohomologyFunctor 0).mapIso
       (homFixedRepIso (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G))
-        (Rep.quotientToInvariants C (U : Subgroup G)) Nof htriv)
+        (Rep.quotientToInvariants C (U : Subgroup G)) (cofinalLayerNof U)
+        (trivialFixed_map_mk'_triv U))
     ≪≫ ?_
   -- **Factor 3**: trivial-coefficient collapse `((ℤ)^U)^N ≅ Zrep` in the `Hom` domain.
   refine (_root_.tateCohomologyFunctor 0).mapIso
@@ -217,6 +227,10 @@ cokernel (tateH0Norm ((C^U)^N))
 This is the reusable object identification consumed by the compatibility square
 `cofinalDomainBridge_eq_recLayer_domain` (and by STEP B's assembly `-6`). -/
 -- blueprint.tex tn:nakayama-tate / foundations:inf (Noether-III collapse on Ĥ⁰, coeff C, deg 0)
+-- `@[implicit_reducible]`: a transparent wrapper, an iso composite (norm-quotient, Noether-III,
+-- norm-quotient) under the quotient instances;
+-- `cofinalDomainBridge_eq_domainEvalBridge` unfolds it at `.implicit`.
+@[implicit_reducible]
 noncomputable def cofinalDomainCollapse (U : OpenNormalSubgroup G) :
     letI : (U : Subgroup G).Normal := U.isNormal'
     cokernel (tateH0Norm (Rep.quotientToInvariants (Rep.quotientToInvariants C (U : Subgroup G))
@@ -287,6 +301,10 @@ and `-4-2-3` (`domainEvalBridge = recProjection ∘ (cohH0FixedIsoInvariants).in
 Keep `A = ℤ`, `i = 0` exact; no new axioms. -/
 -- blueprint.tex tn:nakayama-tate / foundations:tate-def / def:finrec-rec
 -- (STEP B factor f1 DIRECT single-quotient domain iso, A = ℤ trivial, i = 0)
+-- `@[implicit_reducible]`: a transparent wrapper, an iso composite (`mapIso` of a coefficient
+-- iso, then `tateZeroNormIso`);
+-- `cofinalDomainBridge_eq_domainEvalBridge` unfolds it at `.implicit`.
+@[implicit_reducible]
 noncomputable def domainEvalBridge (U : OpenNormalSubgroup G)
     (hAU : IsFixedBy (Rep.trivial ℤ G ℤ) (U : Subgroup G)) :
     letI : (U : Subgroup G).Normal := U.isNormal'
@@ -389,116 +407,54 @@ theorem domainEvalBridge_hom_domainEvalSrc (U : OpenNormalSubgroup G)
 omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency.types false in
 -- blueprint.tex tn:nakayama-tate / foundations:inf
--- (STEP B factor f1 domain iso-triangle, A = ℤ trivial, i = 0)
-/-- **STEP B factor `f1` domain bridge iso-triangle** (`class-formations-10-1-2-2-4-2-2`,
-piece b.2): the double-quotient domain route
-(`cofinalDomainBridge` then the Noether-III cokernel collapse `cofinalDomainCollapse`)
-equals the direct single-quotient domain iso `domainEvalBridge`, as an equality of isos
-`Ĥ⁰(G/U, Hom(ℤ,C)^U) ≅ cokernel(tateH0Norm(C^U))`.
+-- (STEP B factor f1 domain PREFIX: change of group + coefficient naturality, A = ℤ, i = 0)
+/-- **Cokernel-free PREFIX of the `f1` domain iso-triangle**
+(`class-formations-10-1-2-2-4-2-2-1`).  As morphisms into
+`tateCohomology (Rep.quotientToInvariants C U) 0`, the double-quotient coefficient reduction
+(`homLayerCoeffReductionCohomologyIso`, `homFixedRepIso` at `N = U.map (mk' U)`,
+`ihomPreIso (trivialFixedZrepIso U)`, `tateZeroEvalIso` of the residual `(C^U)^N`, then the
+Noether-III change of group `tateCohomologyIsoOfCompatiblePair`) equals the single-quotient
+coefficient-eval (`homFixedRepIso` at `U`, `ihomPreIso (trivialQuotInvIso U)`,
+`tateZeroEvalIso (C^U)`).
 
-MACHINE-CHECKED REDUCTION.  The proof performs, and `lake build` verifies, the full
-cancellation of the norm-quotient / cokernel layer:
-
-* the two defs are folded (`Iso.trans`, `ModuleCat.comp_apply`) so the shared
-  norm-quotient iso `tateCohomologyIsoNormQuotient (Rep.quotientToInvariants C U)` (`NQ_Cred`) sits
-  outermost on both sides;
-* the double-quotient round trip `NQ_res.inv ∘ NQ_res.hom` of the residual coefficient
-  `(C^U)^N` is cancelled by the defeq-tolerant `ModuleCat.inv_hom_apply` (the two
-  `NQ_res` occurrences are defeq but carry syntactically different baked
-  `Fintype`/`DecidableEq` witnesses — iso/morphism-level cancellation fails, elementwise
-  `erw` absorbs the mismatch);
-* the shared `NQ_Cred` (and its internal `homologyIsoCokernelLift`, `homologyIsoSc'`
-  factors) is peeled by `congrArg`, reducing to the residual PREFIX equality.
-
-The residual PREFIX is cokernel-free (lands in `tateCohomology (Rep.quotientToInvariants C U) 0`):
-it is
-pure change-of-group + coefficient naturality relating the double-quotient coefficient
-reduction (`homLayerCoeffReductionCohomologyIso`, `homFixedRepIso`,
-`ihomPreIso (trivialFixedZrepIso _)`, `tateZeroEvalIso residual`,
-`tateCohomologyIsoOfCompatiblePair` = Noether-III change of group) to the single-quotient
-coefficient-eval (`homFixedRepIso`, `ihomPreIso (trivialQuotInvIso _)`,
-`tateZeroEvalIso (Rep.quotientToInvariants C U)`).  It is discharged by the child proof task
-`class-formations-10-1-2-2-4-2-2-1`. -/
--- Long proof (≈161 lines incl. comments); three questions (PORT_STANDARD.md §3 rule 7):
--- * Is the length necessary?  ≈40 lines are comments and ≈30 are the finite/discrete quotient
---   instances and the triviality facts `htriv`/`htriv'`; the remainder is the change-of-group
---   slide (`key`), the `f1` cancellation (`hf1`) and the coefficient square (`hcomp`).
--- * Extract / fix a construction?  Tried to isolate a reusable piece: `hcomp` is three lines
---   (`ext; rfl`) and `hmorph` is stated on the `set` abbreviations `fA`/`mQ`, whose bodies are
---   long `Rep` composites — an extracted lemma would restate them in its signature and be no
---   shorter.  The intrinsic length is the two coefficient composites; a construction fix would
---   be an API for `homLayerCoeffReductionIso` (verdict `difficult`, port-classformations-l49-3).
+Proof: the Noether-III iso shares its group iso `e' = (infTransEquiv U U).symm` with
+`f1 = (tateCohomologyIsoOfCompatiblePair e' φf1.symm 0).inv`, so sliding the coefficient
+composite `mQ = f2 · f3 · evalRes` across it (`tateCohomologyIsoOfCompatiblePair_naturality`)
+turns `map mQ ≫ CP.hom` into `(iso e' φf1.symm 0).hom ≫ map fA`, and `f1` cancels; the only
+coefficient obligation is the underlying-vector square `hcomp`. -/
+-- Long proof (≈73 proof lines incl. comments); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Yes: two `set` coefficient composites (`fA`, `mQ`, ≈16 lines),
+--   the coefficient square `hcomp`, the naturality slide `key`, the `f1` identification `hf1`
+--   and the fold `hmid`; ≈10 lines are comments.
+-- * Extract / fix a construction?  This lemma *is* the extraction from
+--   `cofinalDomainBridge_eq_domainEvalBridge` (port-source's child `-4-2-2-1`).
 -- * Suboptimal or circular?  No: one naturality slide plus one cancellation.
-theorem cofinalDomainBridge_eq_domainEvalBridge (fm : FormationModule C)
-    (U : OpenNormalSubgroup G)
-    (hAU : IsFixedBy (Rep.trivial ℤ G ℤ) (U : Subgroup G)) :
-    cofinalDomainBridge fm U hAU ≪≫ cofinalDomainCollapse U = domainEvalBridge U hAU := by
-  classical
-  apply Iso.ext
-  refine ModuleCat.hom_ext ?_
-  refine DFunLike.ext _ _ fun z => ?_
-  -- Fold both sides so the shared `NQ_Cred` is outermost (defeq).
-  change (cofinalDomainCollapse U).hom.hom ((cofinalDomainBridge fm U hAU).hom.hom z)
-      = (domainEvalBridge U hAU).hom.hom z
-  unfold cofinalDomainCollapse cofinalDomainBridge domainEvalBridge
-  simp only [CFT.FiniteReciprocity.tateZeroNormIso, Iso.trans_hom, Iso.symm_hom,
-    ModuleCat.comp_apply]
-  -- Distribute the `evalZC ≫ NQ` nodes; cancel the residual norm-quotient round trip.
-  erw [ModuleCat.comp_apply, ModuleCat.comp_apply]
-  erw [ModuleCat.inv_hom_apply]
-  -- Peel the shared `NQ_Cred` (its `homologyIsoCokernelLift`/`homologyIsoSc'` factors).
-  refine congrArg _ ?_
-  refine congrArg _ ?_
-  refine congrArg _ ?_
-  -- Residual cokernel-free PREFIX in `tateCohomology (Rep.quotientToInvariants C U) 0`: the
-  -- double-quotient
-  -- coefficient reduction (`homLayerCoeffReductionCohomologyIso`, `homFixedRepIso`,
-  -- `ihomPreIso (trivialFixedZrepIso _)`, `tateZeroEvalIso residual`, Noether-III change of
-  -- group `tateCohomologyIsoOfCompatiblePair`) equals the single-quotient coefficient-eval
-  -- (`homFixedRepIso`, `ihomPreIso (trivialQuotInvIso _)`, `tateZeroEvalIso
-  -- (Rep.quotientToInvariants C U)`),
-  -- both applied to `z`.  Pure change-of-group + coefficient naturality, no cokernel.
-  --
-  -- MACHINE-CHECKED LOSSY REDUCTION (`class-formations-10-1-2-2-4-2-2-1`): the entire
-  -- change-of-group naturality slide + `f1` cancellation is performed and `lake build`-
-  -- verified below.  The Noether-III `tateCohomologyIsoOfCompatiblePair` (CP, group iso
-  -- `e' = (infTransEquiv U U).symm`) shares its group iso with `f1`
-  -- (`homLayerCoeffReductionCohomologyIso = (iso e' φf1.symm 0).symm`), so sliding the
-  -- coefficient composite `m_Q = f2·f3·evalRes-coeff` (a `Rep Q`-morphism) across CP via
-  -- `tateCohomologyIsoOfCompatiblePair_naturality` turns `map m_Q ≫ CP.hom` into
-  -- `(iso e' φf1.symm 0).hom ≫ map fA`; the `(iso e' φf1.symm 0).hom` then cancels
-  -- `f1.hom = (iso e' φf1.symm 0).inv` on `z`, leaving `map fA z`, which is defeq to the
-  -- RHS `evalCred ∘ mapRHS` since `fA := mapRHScoeff ≫ evalZC (Rep.quotientToInvariants C U)`.
-  -- The only
-  -- residual obligation is the coefficient compatibility square `hcomp`, a cokernel-free,
-  -- cohomology-free, underlying-ℤ-vector equality of `Rep (G/U)`-morphisms.
-  classical
-  let : (U : Subgroup G).Normal := U.isNormal'
-  have : Finite (G ⧸ (U : Subgroup G)) :=
-    Subgroup.quotient_finite_of_isOpen (U : Subgroup G) U.isOpen
-  let : Fintype (G ⧸ (U : Subgroup G)) := Fintype.ofFinite _
-  have : DiscreteTopology (G ⧸ (U : Subgroup G)) :=
-    QuotientGroup.discreteTopology U.toOpenSubgroup.isOpen
-  let : DecidableEq (G ⧸ (U : Subgroup G)) := Classical.decEq _
-  have hN : ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))).Normal :=
-    Subgroup.Normal.map U.isNormal' _ (QuotientGroup.mk'_surjective _)
-  have : Finite ((G ⧸ (U : Subgroup G)) ⧸
-      ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G)))) := inferInstance
-  let Nof : OpenNormalSubgroup (G ⧸ (U : Subgroup G)) :=
-    { toOpenSubgroup :=
-        { toSubgroup := (U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))
-          isOpen' := isOpen_discrete _ }
-      isNormal' := hN }
-  have htriv : ∀ (u : ↥((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))))
-      (a : Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G)),
-      (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G)).ρ
-        (u : G ⧸ (U : Subgroup G)) a = a := by
-    rintro u a
-    have hu1 : (u : G ⧸ (U : Subgroup G)) = 1 := by
-      obtain ⟨g, hg, hgu⟩ := u.2
-      rw [← hgu]
-      exact (QuotientGroup.eq_one_iff g).mpr hg
-    rw [hu1]; simp
+theorem cofinalDomainPrefix_eq (U : OpenNormalSubgroup G)
+    (hAU : IsFixedBy (Rep.trivial ℤ G ℤ) (U : Subgroup G)) [(U : Subgroup G).Normal]
+    [((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))).Normal]
+    [Finite (G ⧸ (U : Subgroup G))] :
+    (homLayerCoeffReductionCohomologyIso (Rep.trivial ℤ G ℤ) C U U hAU (le_refl _) 0).hom
+        ≫ ((tateCohomologyFunctor 0).mapIso
+            (homFixedRepIso (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G))
+              (Rep.quotientToInvariants C (U : Subgroup G)) (cofinalLayerNof U)
+              (trivialFixed_map_mk'_triv U))).hom
+        ≫ ((tateCohomologyFunctor 0).mapIso
+            (ihomPreIso (trivialFixedZrepIso U)
+              (Rep.quotientToInvariants (Rep.quotientToInvariants C (U : Subgroup G))
+                ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))))).symm).hom
+        ≫ (CFT.FiniteReciprocity.tateZeroEvalIso
+            (Rep.quotientToInvariants (Rep.quotientToInvariants C (U : Subgroup G))
+              ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))))).hom
+        ≫ (Foundations.tateCohomologyIsoOfCompatiblePair
+            (QuotientGroup.quotientQuotientEquivQuotient (U : Subgroup G) (U : Subgroup G)
+                (le_refl _)).symm
+            (Foundations.infTransCoeffIso C (U : Subgroup G) (U : Subgroup G) (le_refl _)) 0).hom
+      = ((tateCohomologyFunctor 0).mapIso
+            (homFixedRepIso (Rep.trivial ℤ G ℤ) C U (fun u a => hAU a (u : G) u.2)
+              ≪≫ ihomPreIso (trivialQuotInvIso (U : Subgroup G)).symm
+                  (Rep.quotientToInvariants C (U : Subgroup G)))).hom
+        ≫ (CFT.FiniteReciprocity.tateZeroEvalIso (Rep.quotientToInvariants C
+            (U : Subgroup G))).hom := by
   have htriv' : ∀ (u : (U : Subgroup G)) (a : Rep.trivial ℤ G ℤ),
       (Rep.trivial ℤ G ℤ).ρ (u : G) a = a := fun u a => hAU a (u : G) u.2
   -- Abbreviations for the residual coefficient and the eval reduction morphism `fA`.
@@ -519,7 +475,8 @@ theorem cofinalDomainBridge_eq_domainEvalBridge (fm : FormationModule C)
           (U : Subgroup G))).obj
           (Rep.quotientToInvariants C (U : Subgroup G))) N ⟶ residual :=
     (homFixedRepIso (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G))
-            (Rep.quotientToInvariants C (U : Subgroup G)) Nof htriv).hom
+            (Rep.quotientToInvariants C (U : Subgroup G)) (cofinalLayerNof U)
+              (trivialFixed_map_mk'_triv U)).hom
       ≫ (ihomPreIso (trivialFixedZrepIso U) residual).inv
       ≫ (CFT.FiniteReciprocity.evalZC residual).hom with hmQ
   -- The coefficient compatibility square (child obligation): cokernel-free, cohomology-
@@ -549,48 +506,94 @@ theorem cofinalDomainBridge_eq_domainEvalBridge (fm : FormationModule C)
                 (le_refl _)).symm
             (homLayerCoeffReductionIso (Rep.trivial ℤ G ℤ) C U U hAU (le_refl _)).symm 0).inv :=
     rfl
-  -- The composite-morphism identity for the PREFIX (the reduction proper).
-  have hmorph :
-      (homLayerCoeffReductionCohomologyIso (Rep.trivial ℤ G ℤ) C U U hAU (le_refl _) 0).hom
-          ≫ ((tateCohomologyFunctor 0).mapIso
-              (homFixedRepIso (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G))
-                (Rep.quotientToInvariants C (U : Subgroup G)) Nof htriv)).hom
+  -- Fold `f2 · f3 · evalRes` into `(tateCohomologyFunctor 0).map mQ`.
+  have hmid :
+      ((tateCohomologyFunctor 0).mapIso
+            (homFixedRepIso (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G))
+              (Rep.quotientToInvariants C (U : Subgroup G)) (cofinalLayerNof U)
+              (trivialFixed_map_mk'_triv U))).hom
           ≫ ((tateCohomologyFunctor 0).mapIso
               (ihomPreIso (trivialFixedZrepIso U) residual).symm).hom
           ≫ (CFT.FiniteReciprocity.tateZeroEvalIso residual).hom
-          ≫ (Foundations.tateCohomologyIsoOfCompatiblePair
-              (QuotientGroup.quotientQuotientEquivQuotient (U : Subgroup G) (U : Subgroup G)
-                  (le_refl _)).symm
-              (Foundations.infTransCoeffIso C (U : Subgroup G) (U : Subgroup G) (le_refl _)) 0).hom
-        = ((tateCohomologyFunctor 0).mapIso
-              (homFixedRepIso (Rep.trivial ℤ G ℤ) C U htriv'
-                ≪≫ ihomPreIso (trivialQuotInvIso (U : Subgroup G)).symm
-                    (Rep.quotientToInvariants C (U : Subgroup G)))).hom
-          ≫ (CFT.FiniteReciprocity.tateZeroEvalIso (Rep.quotientToInvariants C
-              (U : Subgroup G))).hom := by
-    -- Fold `f2 · f3 · evalRes` into `(tateCohomologyFunctor 0).map mQ`.
-    have hmid :
-        ((tateCohomologyFunctor 0).mapIso
-              (homFixedRepIso (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G))
-                (Rep.quotientToInvariants C (U : Subgroup G)) Nof htriv)).hom
-            ≫ ((tateCohomologyFunctor 0).mapIso
-                (ihomPreIso (trivialFixedZrepIso U) residual).symm).hom
-            ≫ (CFT.FiniteReciprocity.tateZeroEvalIso residual).hom
-          = (tateCohomologyFunctor 0).map mQ := by
-      rw [hmQ, Functor.map_comp, Functor.map_comp]
-      simp only [CFT.FiniteReciprocity.tateZeroEvalIso,
-        Functor.mapIso_hom, Functor.mapIso_symm, Functor.mapIso_inv, Iso.symm_hom]
-      rfl
-    -- Reassociate, fold `mQ`, slide across CP, cancel `f1`, fold the RHS eval.
-    rw [show ∀ {V W X Y Z : ModuleCat ℤ} (a : V ⟶ W) (b : W ⟶ X) (c : X ⟶ Y)
-            (d : Y ⟶ Z) (e : Z ⟶ _), a ≫ b ≫ c ≫ d ≫ e = a ≫ (b ≫ c ≫ d) ≫ e from
-          fun a b c d e => by simp only [Category.assoc]]
-    rw [hmid, key, ← Category.assoc, hf1, Iso.inv_hom_id, Category.id_comp, hfA]
+        = (tateCohomologyFunctor 0).map mQ := by
+    rw [hmQ, Functor.map_comp, Functor.map_comp]
     simp only [CFT.FiniteReciprocity.tateZeroEvalIso,
-      Functor.mapIso_hom, Functor.map_comp]
+      Functor.mapIso_hom, Functor.mapIso_symm, Functor.mapIso_inv, Iso.symm_hom]
     rfl
-  -- Apply the composite identity to `z`.
-  have happ := congrArg (fun m => (ConcreteCategory.hom m) z) hmorph
+  -- Reassociate, fold `mQ`, slide across CP, cancel `f1`, fold the RHS eval.
+  rw [show ∀ {V W X Y Z : ModuleCat ℤ} (a : V ⟶ W) (b : W ⟶ X) (c : X ⟶ Y)
+          (d : Y ⟶ Z) (e : Z ⟶ _), a ≫ b ≫ c ≫ d ≫ e = a ≫ (b ≫ c ≫ d) ≫ e from
+        fun a b c d e => by simp only [Category.assoc]]
+  rw [hmid, key, ← Category.assoc, hf1, Iso.inv_hom_id, Category.id_comp, hfA]
+  simp only [CFT.FiniteReciprocity.tateZeroEvalIso,
+    Functor.mapIso_hom, Functor.map_comp]
+  rfl
+
+omit [TotallyDisconnectedSpace G] in
+-- blueprint.tex tn:nakayama-tate / foundations:inf
+-- (STEP B factor f1 domain iso-triangle, A = ℤ trivial, i = 0)
+/-- **STEP B factor `f1` domain bridge iso-triangle** (`class-formations-10-1-2-2-4-2-2`,
+piece b.2): the double-quotient domain route
+(`cofinalDomainBridge` then the Noether-III cokernel collapse `cofinalDomainCollapse`)
+equals the direct single-quotient domain iso `domainEvalBridge`, as an equality of isos
+`Ĥ⁰(G/U, Hom(ℤ,C)^U) ≅ cokernel(tateH0Norm(C^U))`.
+
+MACHINE-CHECKED REDUCTION.  The proof performs, and `lake build` verifies, the full
+cancellation of the norm-quotient / cokernel layer:
+
+* the two defs are folded (`Iso.trans`, `ModuleCat.comp_apply`) so the shared
+  norm-quotient iso `tateCohomologyIsoNormQuotient (Rep.quotientToInvariants C U)` (`NQ_Cred`) sits
+  outermost on both sides;
+* the double-quotient round trip `NQ_res.inv ∘ NQ_res.hom` of the residual coefficient
+  `(C^U)^N` is cancelled by the defeq-tolerant `ModuleCat.inv_hom_apply` (the two
+  `NQ_res` occurrences are defeq but carry syntactically different baked
+  `Fintype`/`DecidableEq` witnesses — iso/morphism-level cancellation fails, elementwise
+  `erw` absorbs the mismatch);
+* the shared `NQ_Cred` (and its internal `homologyIsoCokernelLift`, `homologyIsoSc'`
+  factors) is peeled by `congrArg`, reducing to the residual PREFIX equality.
+
+The residual PREFIX is cokernel-free (lands in `tateCohomology (Rep.quotientToInvariants C U) 0`):
+it is
+pure change-of-group + coefficient naturality relating the double-quotient coefficient
+reduction (`homLayerCoeffReductionCohomologyIso`, `homFixedRepIso`,
+`ihomPreIso (trivialFixedZrepIso _)`, `tateZeroEvalIso residual`,
+`tateCohomologyIsoOfCompatiblePair` = Noether-III change of group) to the single-quotient
+coefficient-eval (`homFixedRepIso`, `ihomPreIso (trivialQuotInvIso _)`,
+`tateZeroEvalIso (Rep.quotientToInvariants C U)`).  It is proved as the separate lemma
+`cofinalDomainPrefix_eq` (port-source's child `class-formations-10-1-2-2-4-2-2-1`). -/
+-- Length (≈35 lines incl. comments): under the 40-line threshold since the PREFIX
+-- `cofinalDomainPrefix_eq`, the triviality fact `trivialFixed_map_mk'_triv` and `cofinalLayerNof`
+-- were extracted (≈160 lines before).
+theorem cofinalDomainBridge_eq_domainEvalBridge (fm : FormationModule C)
+    (U : OpenNormalSubgroup G)
+    (hAU : IsFixedBy (Rep.trivial ℤ G ℤ) (U : Subgroup G)) :
+    cofinalDomainBridge fm U hAU ≪≫ cofinalDomainCollapse U = domainEvalBridge U hAU := by
+  classical
+  apply Iso.ext
+  refine ModuleCat.hom_ext ?_
+  refine DFunLike.ext _ _ fun z => ?_
+  -- Fold both sides so the shared `NQ_Cred` is outermost (defeq).
+  change (cofinalDomainCollapse U).hom.hom ((cofinalDomainBridge fm U hAU).hom.hom z)
+      = (domainEvalBridge U hAU).hom.hom z
+  unfold cofinalDomainCollapse cofinalDomainBridge domainEvalBridge
+  simp only [CFT.FiniteReciprocity.tateZeroNormIso, Iso.trans_hom, Iso.symm_hom,
+    ModuleCat.comp_apply]
+  -- Distribute the `evalZC ≫ NQ` nodes; cancel the residual norm-quotient round trip.
+  erw [ModuleCat.comp_apply, ModuleCat.comp_apply]
+  erw [ModuleCat.inv_hom_apply]
+  -- Peel the shared `NQ_Cred` (its `homologyIsoCokernelLift`/`homologyIsoSc'` factors).
+  refine congrArg _ ?_
+  refine congrArg _ ?_
+  refine congrArg _ ?_
+  -- Residual cokernel-free PREFIX in `tateCohomology (Rep.quotientToInvariants C U) 0`, applied
+  -- to `z`: `cofinalDomainPrefix_eq` in the instance context the unfolded defs carry.
+  let : (U : Subgroup G).Normal := U.isNormal'
+  have : Finite (G ⧸ (U : Subgroup G)) :=
+    Subgroup.quotient_finite_of_isOpen (U : Subgroup G) U.isOpen
+  have : ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))).Normal :=
+    Subgroup.Normal.map U.isNormal' _ (QuotientGroup.mk'_surjective _)
+  have happ := congrArg (fun m => (ConcreteCategory.hom m) z)
+    (cofinalDomainPrefix_eq (C := C) U hAU)
   simp only [ModuleCat.comp_apply] at happ
   exact happ
 

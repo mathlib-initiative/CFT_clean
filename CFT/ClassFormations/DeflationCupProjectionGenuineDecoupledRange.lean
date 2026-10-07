@@ -259,6 +259,67 @@ cochain proofs are deferred to their own children (each strictly smaller than th
 full range: one fixed first-slot degree stratum).  The full-range dispatch
 `deflCupGenuine'_at` is a machine-checked case split that consumes them. -/
 
+section FixedLayerPairing
+-- `port-source` pinned `attribute [local instance 100000] Rep.hV2 Submodule.module` before the
+-- `p = -1` stratum (opened earlier here so `genuineFixedPairing_bridge` also serves `p = 0`; the
+-- `Rep.hV2` half is dead since `TechDebt.md` §C17); the port standard (rule 1) forbids
+-- `attribute [local instance]`, so a named section-local instance carries the `Submodule.module`
+-- datum (idiom of `CFT/ClassFormations/DeflationSurjNegCochain.lean`): without it a bare
+-- `⊗ₜ[ℤ]` on an invariants carrier synthesizes `AddCommGroup.toIntModule` instead.
+private noncomputable local instance (priority := 100000) instSubmoduleModuleDCPGDR
+    {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M] (p : Submodule R M) :
+    Module R p :=
+  Submodule.module p
+
+omit [Finite Γ'] [Finite Γ] [DecidableEq Γ'] [DecidableEq Γ] in
+set_option backward.isDefEq.respectTransparency false in
+-- blueprint.tex eq:finrec-infl-cup — pointwise fixed-layer pairing bridge
+/-- **Pointwise fixed-layer pairing bridge.**  On underlying vectors `vB : Bbar`,
+`vA : A`, the downstairs transported inflated pairing `qtiLift_D ∘ chiD ∘ phibar`
+agrees with the upstairs pairing `φ'` after matching the first factor through
+`χ.hom`.  Element-level extraction of the fixed-layer compatibility datum
+`hcompat`; owning this defeq once keeps the per-`t` term of the `p = -1` cochain
+crux free of the res-tensor `Module ℤ` diamond (technique 1). -/
+theorem genuineFixedPairing_bridge (π : Γ' →* Γ) (hπ : Function.Surjective π)
+    [Finite (Γ' ⧸ π.ker)]
+    {B : Rep ℤ Γ'} {Bbar : Rep ℤ Γ}
+    (χ : Rep.res (kerQuotEquiv π hπ).toMonoidHom Bbar ≅ Rep.quotientToInvariants B π.ker)
+    {A : Rep ℤ Γ}
+    {D : Rep ℤ Γ'} {Dbar : Rep ℤ Γ}
+    (chiD : Rep.res (kerQuotEquiv π hπ).toMonoidHom Dbar ≅ Rep.quotientToInvariants D π.ker)
+    (phibar : Bbar ⊗ A ⟶ Dbar) (φ' : B ⊗ Rep.res π A ⟶ D)
+    (hcompat :
+      MonoidalCategory.tensorHom χ.hom
+          (resFixedTrivIso π (kerQuotEquiv π hπ) (kerQuotEquiv_mk π hπ) A).hom
+        ≫ ProfiniteCohomology.tensorCoeff B (Rep.res π A) π.ker
+        ≫ ProfiniteCohomology.fixedRepMap (B ⊗ Rep.res π A) D φ' π.ker
+      = (Rep.resFunctor (kerQuotEquiv π hπ).toMonoidHom).map phibar ≫ chiD.hom)
+    (vB : Bbar) (vA : A) :
+    (Rep.ofHom (D.ρ.quotientToInvariants_lift π.ker)).hom
+        (chiD.hom.hom (phibar.hom (vB ⊗ₜ[ℤ] vA)))
+      = φ'.hom ((χ.hom.hom vB : B) ⊗ₜ[ℤ] vA) := by
+  have hres : ∀ z : (Bbar ⊗ A : Rep ℤ Γ),
+      ((Rep.resFunctor (kerQuotEquiv π hπ).toMonoidHom).map phibar) z = phibar z :=
+    fun _ => rfl
+  rw [← hres, ← Rep.comp_apply, ← hcompat]
+  let : Module ℤ ↑(Rep.quotientToInvariants B π.ker) := (Rep.quotientToInvariants B π.ker).hV2
+  let : Module ℤ ↑(Rep.quotientToInvariants (Rep.res π A) π.ker) :=
+      (Rep.quotientToInvariants (Rep.res π A) π.ker).hV2
+  let : Module ℤ ↑(Rep.res (kerQuotEquiv π hπ).toMonoidHom Bbar) :=
+    (Rep.res (kerQuotEquiv π hπ).toMonoidHom Bbar).hV2
+  let : Module ℤ ↑(Rep.res (kerQuotEquiv π hπ).toMonoidHom A) :=
+    (Rep.res (kerQuotEquiv π hπ).toMonoidHom A).hV2
+  let : Module ℤ ↑D := D.hV2
+  let : Module ℤ ↥(Representation.invariants (MonoidHom.comp D.ρ π.ker.subtype)) :=
+    (Representation.invariants (MonoidHom.comp D.ρ π.ker.subtype)).module
+  erw [Rep.comp_apply]; rw [Rep.comp_apply]; erw [Representation.IntertwiningMap.tensor_apply]
+  have hqf : ∀ Z : ↑(Rep.quotientToInvariants (B ⊗ Rep.res π A) π.ker),
+      (Rep.Hom.hom (Rep.ofHom (D.ρ.quotientToInvariants_lift π.ker)))
+          ((ConcreteCategory.hom (fixedRepMap (B ⊗ Rep.res π A) D φ' π.ker)) Z)
+        = (Rep.Hom.hom φ') (Z : ↑(B ⊗ Rep.res π A)) := fun _ => rfl
+  rw [hqf, tensorCoeff_hom_apply_tmul]
+  rfl
+
 omit [DecidableEq Γ'] [DecidableEq Γ] in
 set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex eq:finrec-infl-cup — decoupled genuine deflation–cup, first slot `p = 0`
@@ -271,11 +332,14 @@ representative an inhomogeneous `q`-cocycle (`exists_tateCocycleClass A q`); the
 native `(0, q)` Tate-cup formula `tateCup_explicit_p0` is already general in `q`,
 as is the honest second-slot inflation `tateSurjInflation_tateCocycleClass_gen`.
 The target datum `(D, Dbar, chiD)` stays FIXED. -/
--- Long proof (≈96 lines incl. comments); three questions (PORT_STANDARD.md §3 rule 7):
+-- Long proof (≈75 lines incl. comments, ≈95 before the bridge reuse); three questions
+-- (PORT_STANDARD.md §3 rule 7):
 -- * Is the length necessary?  Mostly: representatives, genuine deflation, two explicit `(0, n)`
 --   cups, the fused degree cast, then the cochain reconciliation `hcochain`; ≈25 lines comments.
--- * Extract / fix a construction?  The cochain step mirrors `deflCupGenuine'_base_cochain_eq`;
---   the degree-cast fusing is `eqToHom_hom_eqToHom_hom`/`tateInflation_hom_eqToHom` (extracted).
+-- * Extract / fix a construction?  Done: the per-vector pairing step (a verbatim copy of the
+--   bridge body at port-source, ≈25 lines incl. six `Module ℤ` pins) is now one `rw` by
+--   `genuineFixedPairing_bridge` plus the χ-match `hspec`; the degree-cast fusing is
+--   `eqToHom_hom_eqToHom_hom`/`tateInflation_hom_eqToHom` (extracted).
 -- * Suboptimal or circular?  No.
 theorem deflCupGenuine'_at_p0 (π : Γ' →* Γ) (hπ : Function.Surjective π)
     [Finite (Γ' ⧸ π.ker)] (q : ℤ) (hq : 2 ≤ q) :
@@ -349,30 +413,9 @@ theorem deflCupGenuine'_at_p0 (π : Γ' →* Γ) (hπ : Function.Surjective π)
     have hspec := Classical.choose_spec (exists_invariant_of_compatiblePair
       (kerQuotEquiv π hπ) χ (CFT.ProfiniteCohomology.invariantsInclToFixed B π.ker x₀))
     rw [← hxbar_def] at hspec
-    -- Fold the goal's LHS `chiD.hom (phibar t)` into the composite morphism.
-    have hres : ∀ z : (Bbar ⊗ A : Rep ℤ Γ),
-        ((Rep.resFunctor (kerQuotEquiv π hπ).toMonoidHom).map phibar) z = phibar z :=
-      fun _ => rfl
+    -- Fold `qlift ∘ chiD ∘ phibar` through the fixed-layer bridge, then the χ-match.
     simp only [Representation.IntertwiningMap.toLinearMap_apply]
-    rw [← hres, ← Rep.comp_apply, ← hcompat]
-    -- Pin every carrier's `Module ℤ` to its `hV2`/submodule instance to kill the diamond.
-    let : Module ℤ ↑(Rep.quotientToInvariants B π.ker) := (Rep.quotientToInvariants B π.ker).hV2
-    let : Module ℤ ↑(Rep.quotientToInvariants (Rep.res π A) π.ker) :=
-        (Rep.quotientToInvariants (Rep.res π A) π.ker).hV2
-    let : Module ℤ ↑(Rep.res (kerQuotEquiv π hπ).toMonoidHom Bbar) :=
-      (Rep.res (kerQuotEquiv π hπ).toMonoidHom Bbar).hV2
-    let : Module ℤ ↑(Rep.res (kerQuotEquiv π hπ).toMonoidHom A) :=
-      (Rep.res (kerQuotEquiv π hπ).toMonoidHom A).hV2
-    let : Module ℤ ↑D := D.hV2
-    let : Module ℤ ↥(Representation.invariants (MonoidHom.comp D.ρ π.ker.subtype)) :=
-      (Representation.invariants (MonoidHom.comp D.ρ π.ker.subtype)).module
-    erw [Rep.comp_apply]; rw [Rep.comp_apply]; erw [Representation.IntertwiningMap.tensor_apply]
-    rw [← hspec]
-    have hqf : ∀ Z : ↑(Rep.quotientToInvariants (B ⊗ Rep.res π A) π.ker),
-        (Rep.Hom.hom (Rep.ofHom (D.ρ.quotientToInvariants_lift π.ker)))
-            ((ConcreteCategory.hom (fixedRepMap (B ⊗ Rep.res π A) D φ' π.ker)) Z)
-          = (Rep.Hom.hom φ') (Z : ↑(B ⊗ Rep.res π A)) := fun _ => rfl
-    rw [hqf, tensorCoeff_hom_apply_tmul, Rep.id_apply]
+    rw [genuineFixedPairing_bridge π hπ χ chiD phibar φ' hcompat, ← hspec]
     rfl
   exact CFT.FiniteReciprocity.tateCocycleClass_congr D (0 + n) _ _ hcochain_eq
 
@@ -523,66 +566,6 @@ theorem tateInflation_hom_eqToHom (π : Γ' →* Γ) [Finite (Γ' ⧸ π.ker)]
           ((RelativeInflation.tateInflation π.ker M b).hom z) := by
   have hbc : b = c := by exact_mod_cast h
   subst hbc; simp
-
-section NegOneCrux
--- `port-source` pinned `attribute [local instance 100000] Rep.hV2 Submodule.module` here (the
--- `Rep.hV2` half is dead since `TechDebt.md` §C17); the port standard (rule 1) forbids
--- `attribute [local instance]`, so a named section-local instance carries the `Submodule.module`
--- datum (idiom of `CFT/ClassFormations/DeflationSurjNegCochain.lean`): without it a bare
--- `⊗ₜ[ℤ]` on an invariants carrier synthesizes `AddCommGroup.toIntModule` instead.
-private noncomputable local instance (priority := 100000) instSubmoduleModuleDCPGDR
-    {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M] (p : Submodule R M) :
-    Module R p :=
-  Submodule.module p
-
-omit [Finite Γ'] [Finite Γ] [DecidableEq Γ'] [DecidableEq Γ] in
-set_option backward.isDefEq.respectTransparency false in
--- blueprint.tex eq:finrec-infl-cup — pointwise fixed-layer pairing bridge
-/-- **Pointwise fixed-layer pairing bridge.**  On underlying vectors `vB : Bbar`,
-`vA : A`, the downstairs transported inflated pairing `qtiLift_D ∘ chiD ∘ phibar`
-agrees with the upstairs pairing `φ'` after matching the first factor through
-`χ.hom`.  Element-level extraction of the fixed-layer compatibility datum
-`hcompat`; owning this defeq once keeps the per-`t` term of the `p = -1` cochain
-crux free of the res-tensor `Module ℤ` diamond (technique 1). -/
-theorem genuineFixedPairing_bridge (π : Γ' →* Γ) (hπ : Function.Surjective π)
-    [Finite (Γ' ⧸ π.ker)]
-    {B : Rep ℤ Γ'} {Bbar : Rep ℤ Γ}
-    (χ : Rep.res (kerQuotEquiv π hπ).toMonoidHom Bbar ≅ Rep.quotientToInvariants B π.ker)
-    {A : Rep ℤ Γ}
-    {D : Rep ℤ Γ'} {Dbar : Rep ℤ Γ}
-    (chiD : Rep.res (kerQuotEquiv π hπ).toMonoidHom Dbar ≅ Rep.quotientToInvariants D π.ker)
-    (phibar : Bbar ⊗ A ⟶ Dbar) (φ' : B ⊗ Rep.res π A ⟶ D)
-    (hcompat :
-      MonoidalCategory.tensorHom χ.hom
-          (resFixedTrivIso π (kerQuotEquiv π hπ) (kerQuotEquiv_mk π hπ) A).hom
-        ≫ ProfiniteCohomology.tensorCoeff B (Rep.res π A) π.ker
-        ≫ ProfiniteCohomology.fixedRepMap (B ⊗ Rep.res π A) D φ' π.ker
-      = (Rep.resFunctor (kerQuotEquiv π hπ).toMonoidHom).map phibar ≫ chiD.hom)
-    (vB : Bbar) (vA : A) :
-    (Rep.ofHom (D.ρ.quotientToInvariants_lift π.ker)).hom
-        (chiD.hom.hom (phibar.hom (vB ⊗ₜ[ℤ] vA)))
-      = φ'.hom ((χ.hom.hom vB : B) ⊗ₜ[ℤ] vA) := by
-  have hres : ∀ z : (Bbar ⊗ A : Rep ℤ Γ),
-      ((Rep.resFunctor (kerQuotEquiv π hπ).toMonoidHom).map phibar) z = phibar z :=
-    fun _ => rfl
-  rw [← hres, ← Rep.comp_apply, ← hcompat]
-  let : Module ℤ ↑(Rep.quotientToInvariants B π.ker) := (Rep.quotientToInvariants B π.ker).hV2
-  let : Module ℤ ↑(Rep.quotientToInvariants (Rep.res π A) π.ker) :=
-      (Rep.quotientToInvariants (Rep.res π A) π.ker).hV2
-  let : Module ℤ ↑(Rep.res (kerQuotEquiv π hπ).toMonoidHom Bbar) :=
-    (Rep.res (kerQuotEquiv π hπ).toMonoidHom Bbar).hV2
-  let : Module ℤ ↑(Rep.res (kerQuotEquiv π hπ).toMonoidHom A) :=
-    (Rep.res (kerQuotEquiv π hπ).toMonoidHom A).hV2
-  let : Module ℤ ↑D := D.hV2
-  let : Module ℤ ↥(Representation.invariants (MonoidHom.comp D.ρ π.ker.subtype)) :=
-    (Representation.invariants (MonoidHom.comp D.ρ π.ker.subtype)).module
-  erw [Rep.comp_apply]; rw [Rep.comp_apply]; erw [Representation.IntertwiningMap.tensor_apply]
-  have hqf : ∀ Z : ↑(Rep.quotientToInvariants (B ⊗ Rep.res π A) π.ker),
-      (Rep.Hom.hom (Rep.ofHom (D.ρ.quotientToInvariants_lift π.ker)))
-          ((ConcreteCategory.hom (fixedRepMap (B ⊗ Rep.res π A) D φ' π.ker)) Z)
-        = (Rep.Hom.hom φ') (Z : ↑(B ⊗ Rep.res π A)) := fun _ => rfl
-  rw [hqf, tensorCoeff_hom_apply_tmul]
-  rfl
 
 omit [DecidableEq Γ'] [DecidableEq Γ] in
 set_option backward.isDefEq.respectTransparency false in
@@ -804,7 +787,7 @@ theorem deflCupGenuine'_at_negOne (π : Γ' →* Γ) (hπ : Function.Surjective 
     hmatch yc
   exact CFT.FiniteReciprocity.tateCocycleClass_congr D (m + 1) _ _ hcochain_eq
 
-end NegOneCrux
+end FixedLayerPairing
 
 omit [DecidableEq Γ'] in
 set_option backward.isDefEq.respectTransparency false in
@@ -813,14 +796,16 @@ set_option backward.isDefEq.respectTransparency false in
 `genuineDeflation_tateNegClass` (the fibre-sum `hX₀` and the χ-relabel `hval`), the inflated
 `chiD`-transport of the downstairs negative cup cochain on `xbar` equals the upstairs one on
 `x₀`. -/
--- Long proof (≈118 lines incl. comments); three questions (PORT_STANDARD.md §3 rule 7):
--- * Is the length necessary?  ≈20 lines are the `Module ℤ` pins (`hV2` vs `toIntModule`,
---   BUMP.md §A.1) and ≈30 are comments; the rest is the per-vector pairing `hpair`, the
---   quotient relabel `hσ`, and the fibrewise regrouping of the upstairs sum.
+-- Long proof (≈89 proof lines incl. comments, ≈118 before the bridge reuse); three questions
+-- (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  ≈20 are comments; the rest is the per-vector pairing `hpair`,
+--   the quotient relabel `hσ`, and the fibrewise regrouping of the upstairs sum.
 -- * Extract / fix a construction?  This proof *is* the extraction from
---   `deflCupGenuine'_at_negSucc` (186 lines at port-source); the tactic content left is ≈70
---   lines.  `hpair` (≈25 lines) is the twin of `genuineFixedPairing_bridge` stated on
---   `χ.inv v`; deriving it from the bridge is the next shortening step (not attempted here).
+--   `deflCupGenuine'_at_negSucc` (186 lines at port-source).  `hpair` is now
+--   `genuineFixedPairing_bridge` at `vB := χ.inv v` plus `Iso.inv_hom_id_apply` (it was a
+--   ≈25-line copy of the bridge body), and ten of the eleven `Module ℤ` pins went with it
+--   (each removal compile-checked); the remaining one supplies `Submodule.module`, the
+--   `FixedLayerPairing` section instance the bridge's statement is elaborated with.
 -- * Suboptimal or circular?  No.
 theorem deflCupGenuine'_negSucc_cochain_eq (π : Γ' →* Γ) (hπ : Function.Surjective π)
     [Finite (Γ' ⧸ π.ker)]
@@ -858,23 +843,8 @@ theorem deflCupGenuine'_negSucc_cochain_eq (π : Γ' →* Γ) (hπ : Function.Su
           (CFT.Cup.Psi (Rep.res π A) ((m + 1) + q')
             (CFT.Cup.pull π (𝟙 (Rep.res π A)) ((m + 1) + q') yc))) := by
   classical
-  -- Pin every carrier's `Module ℤ` to its `Rep` structure field `hV2`, killing the
-  -- `AddCommGroup.toIntModule` diamond so freshly-written `⊗ₜ[ℤ]` match the cochain
-  -- tensors (see ELABORATION.md; `k = ℤ`).
-  let : Module ℤ ↑B := B.hV2
-  let : Module ℤ ↑Bbar := Bbar.hV2
-  let : Module ℤ ↑A := A.hV2
-  let : Module ℤ ↑D := D.hV2
-  let : Module ℤ ↑(Rep.res π A) := (Rep.res π A).hV2
-  let : Module ℤ ↑(Rep.quotientToInvariants B π.ker) := (Rep.quotientToInvariants B π.ker).hV2
-  let : Module ℤ ↑(Rep.quotientToInvariants (Rep.res π A) π.ker) :=
-      (Rep.quotientToInvariants (Rep.res π A) π.ker).hV2
-  let : Module ℤ ↑(Rep.res (kerQuotEquiv π hπ).toMonoidHom Bbar) :=
-    (Rep.res (kerQuotEquiv π hπ).toMonoidHom Bbar).hV2
-  let : Module ℤ ↑(Rep.res (kerQuotEquiv π hπ).toMonoidHom A) :=
-    (Rep.res (kerQuotEquiv π hπ).toMonoidHom A).hV2
-  let : Module ℤ ↑(Rep.res (kerQuotEquiv π hπ).toMonoidHom Dbar) :=
-    (Rep.res (kerQuotEquiv π hπ).toMonoidHom Dbar).hV2
+  -- Pin the invariants carrier's `Module ℤ` to `Submodule.module` (the `FixedLayerPairing` section
+  -- instance, which this theorem sits outside of): `genuineFixedPairing_bridge` is stated with it.
   let : Module ℤ ↥(Representation.invariants (MonoidHom.comp D.ρ π.ker.subtype)) :=
     (Representation.invariants (MonoidHom.comp D.ρ π.ker.subtype)).module
   -- **(1) Per-vector fixed-layer pairing identity** (threads `hcompat`), the genuine
@@ -888,22 +858,8 @@ theorem deflCupGenuine'_negSucc_cochain_eq (π : Γ' →* Γ) (hπ : Function.Su
     intro v a
     have hvmatch : (Rep.Hom.hom χ.hom) ((Rep.Hom.hom χ.inv) v) = v :=
       Iso.inv_hom_id_apply χ v
-    have hres : ∀ z : ↑(Bbar ⊗ A : Rep ℤ Γ),
-        (Rep.Hom.hom ((Rep.resFunctor (kerQuotEquiv π hπ).toMonoidHom).map phibar)) z
-          = phibar.hom z := fun _ => rfl
-    -- Fold `chiD ∘ phibar` into the compatible composite and rewrite by `hcompat`.
-    change (Rep.Hom.hom (Rep.ofHom (D.ρ.quotientToInvariants_lift π.ker)))
-        ((Rep.Hom.hom chiD.hom) (phibar.hom ((Rep.Hom.hom χ.inv) v ⊗ₜ[ℤ] a)))
-      = φ'.hom ((↑v : ↑B) ⊗ₜ[ℤ] a)
-    rw [← hres, ← Rep.comp_apply, ← hcompat]
-    erw [Rep.comp_apply]; rw [Rep.comp_apply]; erw [Representation.IntertwiningMap.tensor_apply]
-    rw [hvmatch]
-    have hqf : ∀ Z : ↑(Rep.quotientToInvariants (B ⊗ Rep.res π A) π.ker),
-        (Rep.Hom.hom (Rep.ofHom (D.ρ.quotientToInvariants_lift π.ker)))
-            ((ConcreteCategory.hom (fixedRepMap (B ⊗ Rep.res π A) D φ' π.ker)) Z)
-          = (Rep.Hom.hom φ') (Z : ↑(B ⊗ Rep.res π A)) := fun _ => rfl
-    rw [hqf, tensorCoeff_hom_apply_tmul]
-    rfl
+    rw [Representation.IntertwiningMap.toLinearMap_apply,
+      genuineFixedPairing_bridge π hπ χ chiD phibar φ' hcompat, hvmatch]
   -- **(2) Reduce the outer inflation/pull/Φ layer** pointwise on `g : Fin q' → Γ'`.
   funext g
   simp only [CFT.ProfiniteCup.infCochain, CFT.Cup.pull, CFT.Cup.Phi, LinearMap.coe_mk,

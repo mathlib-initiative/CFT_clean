@@ -1,0 +1,94 @@
+schema_version: '1'
+id: port-debt-classformations-cofinallayerhomtnnonposresidualprimalmatchgenuine-1
+title: 'Debt reduction: CofinalLayerHomTNNonposResidualPrimalMatchGenuine — 4 set_option, 0 erw: close the 2 unannotated .types
+  PRE/POST rows'
+status: open
+priority: default
+depends_on: []
+summary: 'The landed genuine twin carries 4 core set_option sites (2 backward.isDefEq.respectTransparency=false, 2 .types=false),
+  0 erw, 4 change. All four underlying definitions are already tagged/api-lemma''d (task l63-1) and 2 of the 4 seams (the
+  apply-coe lemma L198 and the deliverable L763) are already declared in annotations.json. The live gap is the two UNANNOTATED
+  .types rows — the PRE (L581) and POST (L387) theorems — whose coarse twins in CofinalLayerHomTNNonposResidualPrimalMatch.lean
+  were found load-bearing and declared (l62-1). After a budgeted honest removal attempt per site, the concrete deliverable
+  is to close the §F43 undeclared-row gap: declare PRE/POST as construction seams citing the already-landed api-lemma/difficult
+  verdicts, with hidden ours staying 0 and change not rising.'
+description: |
+  # Debt reduction — CFT/ClassFormations/CofinalLayerHomTNNonposResidualPrimalMatchGenuine.lean
+
+  **Module (read via git only):** `git -C /home/edison/workspace/CFT_clean show port/cft:CFT/ClassFormations/CofinalLayerHomTNNonposResidualPrimalMatchGenuine.lean` (905 lines, landed).
+  **Task id:** `port-debt-classformations-cofinallayerhomtnnonposresidualprimalmatchgenuine-1`.
+
+  ## Counts before
+  - **set_option (scoped core, not linter.*): 4** — all `backward.isDefEq.respectTransparency` family: 2 plain `=false` (L198, L763), 2 `.types=false` (L387, L581). 0 `maxHeartbeats`/`maxRecDepth`.
+  - **erw: 0**
+  - **change: 4** (L72, L75 in `fixedRep_apply_eq_one_of_fixedBy`; L312, L315 in `layerCompatIsoOfCompat`) — honest goal-reshaping before `rw`/`exact`, counted as soft debt. **Must not rise.**
+
+  ## Edison's principle (one sentence)
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and reduction means the line is *gone with an honest standard-transparency proof* — **never** hiding the debt (TechDebt §F40).
+
+  ## The no-hiding test (five bullets) — a "reduction" is rejected if it does ANY of these
+  1. Replaces the flag with a `change`/`show`-only bridge (the dashboard counts `change` as soft debt; the count must not go above 4).
+  2. Swaps `erw`↔flag, or `.types`↔`=false`, or marker→definition (def-level markers are §P3 debt).
+  3. `simp`/`unfold` of our own `def` that seamcheck then reports as a **hidden `ours`** seam; a file-level option; a `sorry`.
+  4. Any statement/hypothesis change — `port_gate_check.py sigdiff port/cft` on the module must stay **rule 5 OK** (note `hi` is deliberately kept via `have _ := hi` for the port-source signature).
+  5. A remaining site left **without a recorded cause** — every surviving flag needs an `upstream` annotation naming the Mathlib decl, or a `construction` annotation whose cited definitions all have `dashboard/definitions/` verdicts.
+
+  ## State of play (READ THIS — most mechanical work is already done)
+  This module is the **genuine twin** of the landed coarse `CFT/ClassFormations/CofinalLayerHomTNNonposResidualPrimalMatch.lean`, which was fully reduced-and-declared (tasks l50-2, l51-2, l61-1, l62-1). A prior task **`port-classformations-l63-1`** already:
+  - **Tagged all four definitions** of this module — verdict files exist on `port/cft`:
+    - `residualNonposHomCoeffReconGenuine` → `tagged`
+    - `residualNonposHomCollapseCoeffIsoGenuine` → `tagged`
+    - `residualNonposHomLayerCompatIsoGenuine` → `tagged`
+    - `layerCompatIsoOfCompat` → `api-lemma` (the `layerCompatIsoOfCompat_hom_hom_apply_coe` rfl lemma; deliberately **not** tagged, tagging would expose its `Representation.Equiv` literal).
+  - **Declared 2 of the 4 seams** in `dashboard/annotations.json` (both `respectTransparency=false`): the deliverable `cofinalNonposHomSideLayerResidualPrimalMatchGenuine` (L763) and the apply-coe lemma `residualNonposHomCollapseCoeffIsoGenuine_hom_hom_apply_coe` (L198). Both are `construction` with needs that resolve to `api-lemma` verdicts, and both notes record the seam as an **uncaptured ours-blocked superset** (one HB-TIMEOUT at 874 s, one FAILED gate check) — i.e. declared, not claimed-removed.
+
+  **The live gap:** the two `.types=false` rows — **PRE (L581)** and **POST (L387)** — are **NOT annotated**, even though their coarse twins are declared load-bearing ("`.types` option is load-bearing, build fails without it", l62-1). Closing this §F43 gap is the concrete deliverable of this task.
+
+  ## Inventory
+  | Line | Decl | Kind | Status | Honest handle |
+  |---|---|---|---|---|
+  | 198 | `residualNonposHomCollapseCoeffIsoGenuine_hom_hom_apply_coe` (lemma) | `respectTransparency` | **declared** (construction) | terminal `rfl` through 4 mkIso legs; try per-leg `*_apply_coe` chain, else confirm declaration |
+  | 387 | `cofinalNonposHomSideLayerResidualPrimalMatchPOSTGenuine` (theorem) | `respectTransparency.types` | **UNANNOTATED** | eL_V/f1_V reindexing breaks type-level defeq at closing `rfl`; restate API lemma for the coeff clause, else declare (twin of coarse POST) |
+  | 581 | `cofinalNonposHomSideLayerResidualPrimalMatchPREGenuine` (theorem) | `respectTransparency.types` | **UNANNOTATED** | two closing `rfl`s (`congr_group`) see through layer-collapse isos; supply `P`/reverseCoeff apply-coe, else declare (twin of coarse PRE) |
+  | 763 | `cofinalNonposHomSideLayerResidualPrimalMatchGenuine` (theorem) | `respectTransparency` | **declared** (construction) | STEP-A `deflation_compatiblePair_naturality_general`; HB-TIMEOUT superset, verify-and-hold |
+
+  ## Grouped plan (ordered by yield)
+  **Group 1 — the two UNANNOTATED `.types` rows PRE/POST (L387, L581).** The actual deliverable. Per site: budgeted honest-removal attempt (API lemma at the goal's exact spelling, or `@[simp]` junction lemma, so the terminal `rfl` becomes plain `rw`/`simp` at standard transparency, then drop the flag). If still load-bearing — expected, since the coarse l62-1 round-2 found only the closing `rfl`s fail under `.implicit` — write one `construction` annotation each (see templates below), mirroring the coarse twins and citing the already-landed verdicts.
+
+  **Group 2 — the collapse-coeff apply lemma (L198), already declared.** Attempt to replace the terminal `rfl` by chaining `residualCoeffReconIso`/`layerQuotientInvariantsIso` `*_hom_hom_apply_coe` lemmas. If it does not fall fast (coarse twin was not removable; l63-1 logged ours-blocked FAIL), stop and confirm the existing declaration's needs still resolve to verdicts.
+
+  **Group 3 — the deliverable STEP-A (L763), already declared.** Verify-and-hold only: the residual seam is an 874 s HB-TIMEOUT superset; do not fight the heartbeat. Confirm the existing annotation's needs (`layerCompatIsoOfCompat`, `layerQuotientInvariantsLinearEquiv`, `layerQuotientInvariantsIso`) all still have verdict files.
+
+  ## Procedure
+  1. **Read first:** TechDebt Part I **§8 "Defeq & transparency"** (header ~L934), **§10 "erw"** (header ~L1664), **§13 "proof golf"** (header ~L1880); and **§F40** (the policy, ~L5904) + **§F43** (undeclared-row / hidden-ours metric, ~L5965) + **§F44** (verdict-file requirement, ~L5978). Then read the coarse twins `cofinalNonposHomSideLayerResidualPrimalMatchPRE`/`...POST` on `port/cft` and their `annotations.json` entries — the genuine PRE/POST are structurally identical (the file's own docstrings say so). The coarse PRE declares `needs:[layerQuotientInvariantsLinearEquiv, layerQuotientInvariantsIso]`; the coarse POST declares `needs:[kerQuotEquiv, homFixedRepIsoOfSubgroup]` — use these as the ground truth and compare against the genuine rows' actual `needs_ours`.
+  2. **Baseline:** `grep -cE '\berw\b'` and `grep -cE '\bchange\b'` the module; record 4 set_option / 0 erw / 4 change. Run `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchGenuine` and record, from the JSON (not the gate line), every row for this module: `declared` vs `hidden`, and each row's `needs_ours`. Confirm **hidden ours = 0** and that PRE/POST appear as undeclared rows with non-empty `needs_ours` (§F43).
+  3. **Work group by group.** After each group: `lake build CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchGenuine`, then re-run seamcheck as above and re-read `hidden`/`declared`. For any definition you newly tag or give an API lemma, write one `dashboard/definitions/<decl>.json` verdict file with `"task": "port-debt-classformations-cofinallayerhomtnnonposresidualprimalmatchgenuine-1"`. (All four defs here are already tagged/api-lemma'd, so you likely add verdicts only for NEW helper API lemmas you introduce.)
+  4. **For each site that stays**, add/confirm its `annotations.json` entry. `.types` key format (confirmed in the ledger): `CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchGenuine::backward.isDefEq.respectTransparency.types=false::<decl>`. Templates to adapt — **set `needs` to the row's actual `needs_ours` from the seamcheck JSON, not the template verbatim; every entry listed must have a `dashboard/definitions/` verdict (§F43/§F44), and the template defs below all do on `port/cft`**:
+     - PRE: `needs: ["CFT.ClassFormations.layerQuotientInvariantsLinearEquiv", "CFT.ClassFormations.layerQuotientInvariantsIso"]` (matches the coarse PRE exactly), note "only the two closing `rfl`s of the `_congr_group` step fail under `.implicit`; both cited isos api-lemma (l51-2)".
+     - POST: start from the coarse POST's declared `needs: ["CFT.ClassFormations.kerQuotEquiv", "CFT.ClassFormations.homFixedRepIsoOfSubgroup"]`; the genuine POST closes through the crux apply lemma `residualNonposHomCollapseCoeffIsoGenuine_hom_hom_apply_coe`, so if the genuine row's `needs_ours` also lists the collapse-coeff isos, add from `["CFT.ClassFormations.layerQuotientInvariantsIso", "CFT.ClassFormations.layerQuotientInvariantsLinearEquiv", "CFT.ClassFormations.residualCoeffReconIso", "CFT.ClassFormations.residualCoeffReconLinearEquiv"]` (all api-lemma). **Prune to the row's actual needs_ours — do not list a def that is not in needs_ours.** Note "coefficient clause closes through the crux apply lemma `residualNonposHomCollapseCoeffIsoGenuine_hom_hom_apply_coe` + the eL_V `homFixedRepIsoOfSubgroup`/`kerQuotEquiv` relabels; verdicts difficult/api-lemma".
+     - Each must set `"cause": "construction"` and `"task": "port-debt-classformations-cofinallayerhomtnnonposresidualprimalmatchgenuine-1"`.
+  5. **`sweep_erw.py run --files CFT/ClassFormations/CofinalLayerHomTNNonposResidualPrimalMatchGenuine.lean`** is allowed **only AFTER** any new tag/API lemma lands, to demote what they freed. There is no `erw` here, so this is only relevant if a restructuring introduces then removes one — in practice skip it.
+  6. **Debt bundles into the slab PR** (§F40, MEMORY debt-rides-slab-prs): regenerate the dashboard (`python3 dashboard/generate.py`) and emit the PR debt section per the established slab-PR workflow; move TechDebt.md counts with the change.
+
+  ## Exit criteria
+  - `lake build CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchGenuine` **green**; full **GATE PASS** (`scripts/port-gate.sh`, cache=none per the orchestrator).
+  - **hidden ours = 0** (seamcheck JSON), both before and after — and **no undeclared row with non-empty `needs_ours`** remains: PRE and POST are now either removed or declared (§F43).
+  - `set_option` and `erw` counts **strictly lower**, OR every remaining site has a cause the ledger can hold (upstream, or construction with all needs carrying verdicts). Realistic target: 4→4 set_option with **all 4 declared** (the 2 new PRE/POST declarations close the gap); a genuine removal of any is a bonus, not required.
+  - **`change` count ≤ 4** (not higher).
+  - `sigdiff` vs port/cft **rule 5 OK**.
+  - Notes record **before/after counts** and a **per-site outcome table** (removed / declared-construction / declared-upstream, with the cited verdicts).
+  - A **Lessons:** block of 1–5 bullets.
+
+  ## If a session runs out
+  Commit only green work (module builds + gate clean for what landed), leave the task **status open**, and write `notes:` capturing: which sites were attempted, the seamcheck before/after rows (declared/hidden + needs_ours), any annotation/verdict files added, and the exact next step (e.g. "PRE declared; POST removal attempt via `@[simp]` junction lemma for infTransCoeffIso in progress — if it fails, declare with the POST template"). Never leave a flag removed with a red build, and never leave a new hidden `ours` row.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/CofinalLayerHomTNNonposResidualPrimalMatchGenuine.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 4, "erw": 0, "change": 4, "respectTransparency": 4, "heartbeats_or_recdepth": 0}.

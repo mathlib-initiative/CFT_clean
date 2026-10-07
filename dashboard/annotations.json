@@ -3828,28 +3828,6 @@
    "task": "port-debt-profinitecohomology-deflation-1",
    "date": "2026-10-07"
   },
-  "CFT.ProfiniteCohomology.TateNegOneNaturality::backward.isDefEq.respectTransparency=false::normShortComplex_range_toCycles": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `normShortComplex_range_toCycles` needs it. Degree-(-1) sibling of TateCohomologyZeroNat with the same proof texture and no MonoidAlgebra sites: tateComplexIsoOfCompatiblePair_hom_f_negOne unfolds TateGroupIso's compatible-pair iso via 'rw [h1]; rfl' (line 155) plus an erw over chainsMap_f_0_comp_chainsIso₀, and the main conj theorem pins its homologyMap bridge by rfl (line 251) with change-steps on Representation.norm kernels (208-209) and terminal rfl on quotient representatives. Unlike ZeroNat, no scoped flags exist here yet, so the file-level flag is the only carrier.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Narrow file-level to scoped: delete line 10 and put 'set_option backward.isDefEq.respectTransparency false in' on tateCohomologyIsoOfCompatiblePair_negOne_conj (line 176) and, if needed, tateComplexIsoOfCompatiblePair_hom_f_negOne — placed ABOVE the docstrings per the ledger rule; then chip at those two with the same helper lemmas planned for the ZeroNat pair.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.TateGroupIso"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.ProfiniteCohomology.TateNegOneNaturality::backward.isDefEq.respectTransparency=false::tateComplexIsoOfCompatiblePair_hom_f_negOne": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateComplexIsoOfCompatiblePair_hom_f_negOne` needs it. Degree-(-1) sibling of TateCohomologyZeroNat with the same proof texture and no MonoidAlgebra sites: tateComplexIsoOfCompatiblePair_hom_f_negOne unfolds TateGroupIso's compatible-pair iso via 'rw [h1]; rfl' (line 155) plus an erw over chainsMap_f_0_comp_chainsIso₀, and the main conj theorem pins its homologyMap bridge by rfl (line 251) with change-steps on Representation.norm kernels (208-209) and terminal rfl on quotient representatives. Unlike ZeroNat, no scoped flags exist here yet, so the file-level flag is the only carrier.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Narrow file-level to scoped: delete line 10 and put 'set_option backward.isDefEq.respectTransparency false in' on tateCohomologyIsoOfCompatiblePair_negOne_conj (line 176) and, if needed, tateComplexIsoOfCompatiblePair_hom_f_negOne — placed ABOVE the docstrings per the ledger rule; then chip at those two with the same helper lemmas planned for the ZeroNat pair.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.TateGroupIso"
-   ],
-   "note": "derived-from-file-level"
-  },
   "CFT.ProfiniteCohomology.TateCohomologyZero::backward.isDefEq.respectTransparency=false::tateCohomologyZeroIso": {
    "cause": "port-defeq-debt",
    "reason": "This module's file-level flag was invisible to the scanner until 2026-08-17 (docstring prose containing `/-` broke comment tracking) and was converted the same day: the compiler confirmed only `tateCohomologyZeroIso` needs lax transparency — its construction crosses the H^0/invariants defeq boundary.",
@@ -12702,5 +12680,34 @@
    "CFT.ClassFormations.coeffTransportMor"
   ],
   "note": "Unfolds `coeffTransportMor` (verdict `api-lemma`, port-classformations-l50-2: its `_hom_apply` lemmas are the consumer API; here the factorisation is stated at the morphism level). `ihomCongrMor` left the set once tagged (l62-1). The `.types` option is load-bearing (build fails without it)."
+ },
+ "CFT.ProfiniteCohomology.TateNegOneNaturality::upstream::normShortComplex_range_toCycles": {
+  "cause": "upstream",
+  "needs": [
+   "LinearMap.ker",
+   "Set.singleton"
+  ],
+  "mathlib": "CategoryTheory.ShortComplex.moduleCatToCycles (abbrev `S.f.hom.codRestrict _ S.moduleCat_zero_apply`)",
+  "note": "Relocated from a scoped `backward.isDefEq.respectTransparency false` flag (removed by this task; flag-free build green, proof is now the term `(LinearMap.range_codRestrict _ _ _).trans (congrArg _ (range_d₁₀_eq_coinvariantsKer A))`). The remaining `.implicit` failure is inside Mathlib's abbrev `ShortComplex.moduleCatToCycles`: its body passes `S.moduleCat_zero_apply : ∀ x, S.g (S.f x) = 0` where `codRestrict` expects `∀ c, S.f c ∈ ker S.g`, which matches only after unfolding `LinearMap.ker` membership. Any use of `range_codRestrict` on it unfolds the abbrev. No CFT constant is load-bearing (needs_ours = []).",
+  "evidence": "seamcheck .lake/seams.json (task port-debt-profinitecohomology-tatenegonenaturality-1): FAIL hidden, needs [LinearMap.ker, Set.singleton], needs_ours []; err 'ARG CategoryTheory.ShortComplex.moduleCat_zero_apply (normShortComplex A) : ∀ (x : …X₁), … ≠ …'.",
+  "task": "port-debt-profinitecohomology-tatenegonenaturality-1",
+  "date": "2026-10-08"
+ },
+ "CFT.ProfiniteCohomology.TateNegOneNaturality::upstream::tateComplexIsoOfCompatiblePair_hom_f_negOne": {
+  "cause": "upstream",
+  "needs": [
+   "CochainComplex.ConnectData.X",
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.map",
+   "LinearMap.intertwiningMap_of_isIntertwiningMap",
+   "LinearMap.ofClass",
+   "Rep.homEquiv",
+   "Representation.IntertwiningMap.comp"
+  ],
+  "mathlib": "tateComplex (CochainComplex.ConnectData.cochainComplex / ConnectData.X) — no reducible `(tateComplex A).X (-1) = (inhomogeneousChains A).X 0` object lemma",
+  "note": "Relocated from a scoped `backward.isDefEq.respectTransparency false` flag and an `erw [groupHomology.chainsMap_f_0_comp_chainsIso₀]; congr 1` (both removed by this task), mirroring the degree-0 twin `TateCohomologyZeroNat::upstream::tateComplexIsoOfCompatiblePair_hom_f_zero`: the proof now goes through the API lemmas `tateComplexIsoOfCompatiblePair_hom` and `relabelChains_comp` and closes with a plain `exact groupHomology.chainsMap_f_0_comp_chainsIso₀ e.symm.toMonoidHom _`. The remaining `.implicit` failure is in the statement itself: `(tateComplexIsoOfCompatiblePair e φ).hom.f (-1) ≫ (chainsIso₀ A).hom` composes a `(tateComplex A).X (-1)` morphism with an `(inhomogeneousChains A).X 0` one (Mathlib `ConnectData.X`), and the closing lemma's `(resSymmResHom e B ≫ …).toModuleCatHom` matches `φ.hom.toModuleCatHom` only through the Mathlib internals of the tagged wrapper `resSymmResHom` (`Rep.homEquiv`, `intertwiningMap_of_isIntertwiningMap`). No CFT constant is load-bearing (needs_ours = []).",
+  "evidence": "seamcheck .lake/seams.json (task port-debt-profinitecohomology-tatenegonenaturality-1): FAIL hidden, needs [LinearMap.ofClass, Rep.homEquiv, Representation.IntertwiningMap.comp, ConnectData.map, ConnectData.cochainComplex, ConnectData.X, LinearMap.intertwiningMap_of_isIntertwiningMap], needs_ours [].",
+  "task": "port-debt-profinitecohomology-tatenegonenaturality-1",
+  "date": "2026-10-08"
  }
 }

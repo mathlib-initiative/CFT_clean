@@ -107,6 +107,13 @@ composed with the braiding that puts `Hom(A,B) = (Rep.ihom A).obj B` on the left
 noncomputable def evalPairing (A B : Rep ℤ G) : (Rep.ihom A).obj B ⊗ A ⟶ B :=
   (β_ ((Rep.ihom A).obj B) A).hom ≫ (ihom.ev A).app B
 
+omit [Finite G] in
+/-- The evaluation pairing on a pure tensor `f ⊗ₜ a` is `f a` (the definition's unfolding point:
+braiding then the closed-structure counit; consumers rewrite with it instead of unfolding). -/
+theorem evalPairing_hom_apply_tmul (A B : Rep ℤ G) (f : (Rep.ihom A).obj B) (a : A) :
+    (evalPairing A B).hom (f ⊗ₜ[ℤ] a) = (show A.V →ₗ[ℤ] B.V from f) a :=
+  rfl
+
 set_option backward.isDefEq.respectTransparency.types false in
 omit [Finite G] in
 /-- **Naturality of the evaluation pairing in the coefficient.** For `g : X ⟶ Y`

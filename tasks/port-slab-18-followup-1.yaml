@@ -48,6 +48,10 @@ notes: |
     (DeflationCupProjectionGenuineDecoupled): new API lemmas `genuineResIhomFixedIso_inv_hom_apply_coe`
     (FiniteNakayamaTatePontryaginNatDeflGenuineRecon) and `ihomCongr_hom_apply_apply` (CofinalLayerHomTNPosResidualCoeffTransport).
   homFixedRepIsoOfSubgroup untouched (out of scope).
+  Revision 2026-10-09 (reviewer round 1, C5): evalPairing_genuineFixed_bridge's tmul case no longer uses local rfl haves /
+  `change`; it is one `rw` through `ProfiniteCohomology.fixedRepMap_hom_apply_coe` (new, TateFunctor, general Subgroup),
+  `CFT.Cup.tensorHom_apply_tmul` (existing), `tensorCoeff_hom_apply_tmul`, `TateNakayama.evalPairing_hom_apply_tmul`
+  (new, Duality), `genuineResIhomFixedIso_inv_hom_apply_coe`, `resFixedTrivIso_hom_hom_apply`. Verdict file updated.
   Lessons:
   - Next time, ext on an internal-hom vector with `LinearMap.ext (R := ℤ) (M := A.V) (M₃ := C.V) fun b => ?_` (the binder is
     `M₃`, not `M₂`); `DFunLike.ext` fails there (no `DFunLike` on `↑(A.ihom.obj C)`).
@@ -55,10 +59,15 @@ notes: |
     subterm: rewriting it before a `show`-stated pointwise lemma makes the goal ill-typed at `.implicit` and the next `rw`
     reports "Did not find an occurrence … not type-correct under the implicit transparency level". Leave it folded; the tagged
     wrapper unfolds in the closing `rfl`.
-  - Next time a Mathlib lemma like `IntertwiningMap.tensor_apply` hits the `toIntModule`/`hV2` diamond on a
-    `quotientToInvariants` carrier, state the step as a local `have … := rfl` whose RHS is
-    `@TensorProduct.tmul ℤ _ _ _ _ _ (Rep.hV2 _) (Rep.hV2 _) x y` (passing `Rep.hV2 _` positionally to `tensor_apply` gives
-    "Did not find an occurrence"); the have unfolds Mathlib only.
+  - Next time a pure-tensor step hits the `toIntModule`/`hV2` diamond (`IntertwiningMap.tensor_apply` fails on a
+    `quotientToInvariants` carrier), rewrite with a lemma stated generically on `Rep` carriers instead:
+    `CFT.Cup.tensorHom_apply_tmul : (f ⊗ₘ g) (a ⊗ₜ[k] b) = f a ⊗ₜ[k] g b` (DiagonalComposite) matches where the Mathlib
+    lemma does not. Never bridge with a local `have … := rfl` / `change`: the reviewer counts it as the seam relocated
+    (PORT_STANDARD §4, TechDebt §C18).
+  - Next time an internal-hom apply lemma is stated with `show A.V →ₗ[k] B.V from g` (e.g.
+    `genuineResIhomFixedIso_inv_hom_apply_coe`), give the producer of that subterm a lemma whose RHS has the same
+    `show` shape (`TateNakayama.evalPairing_hom_apply_tmul : (evalPairing A B).hom (f ⊗ₜ a) = (show A.V →ₗ[ℤ] B.V from f) a`),
+    so the consumer is one `rw` chain with no goal-restating `change`.
   - Next time a pointwise step needs a `Subtype.val` pushed through a CFT morphism with only a `_toLinearMap` API lemma
     (`fixedIncl`), rewrite at the linear-map level before ext: `← toLinearMap_apply` after ext re-synthesises the instance and
     hits the diamond.

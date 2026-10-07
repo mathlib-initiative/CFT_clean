@@ -11777,25 +11777,14 @@
   "note": "Deflation–cup leg braided to the native slot: the statement's cup `tateCup (res A) (res B) (res C) ((resFunctor π).map φ)` and the inflation leg `tateSurjInflation` only line up after unfolding both (seamcheck: not fully captured, the minimised set is an upper bound). Both definitions already have verdicts (`tateCup`: difficult); declared per rule 3. (verdict: dashboard/definitions/CFT.ClassFormations.tateSurjInflation.json, api-lemma); (verdict: dashboard/definitions/CFT.Cup.tateCup.json, difficult)"
  },
  "CFT.ClassFormations.DeflationCupProjectionNegSucc::backward.isDefEq.respectTransparency.types=false::pull_tateNegCupCochain": {
-  "cause": "construction",
+  "cause": "upstream",
   "needs": [
-   "CFT.Cup.pull"
+   "Representation.tprod",
+   "LinearMap.ofClass"
   ],
-  "note": "The port-source statement passes `(Rep.resFunctor π).map φ : res (A ⊗ B) ⟶ res C` (or `pull π (𝟙 (res D))`) where the cochain-level `CFT.Cup.pull` / `tateCup` API expects a morphism out of `res A ⊗ res B`; it typechecks only by unfolding `pull` together with the monoidal structure of `Rep.res` (Mathlib `Representation.tprod`). The proofs already use the `pull_apply` API; the remaining unfolding is in the statement's types, so it cannot be removed here without a statement change. (verdict: dashboard/definitions/CFT.Cup.pull.json, api-lemma)"
- },
- "CFT.ClassFormations.DeflationCupProjectionNegSucc::backward.isDefEq.respectTransparency=false::Phi_pull": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Cup.pull"
-  ],
-  "note": "Seam on `CFT.Cup.pull` (with Mathlib's `Representation.IntertwiningMap.id`): `pull π (𝟙 (Rep.res π D))` is compared with `Psi`/`Phi` of the restricted representation, whose coefficient identity only matches the `pull` body after unfolding. Repointing the `simp only [pull]` step to the `pull_apply` API (done) did not clear it: the residual unfolding sits in the statement's coefficient morphism. (verdict: dashboard/definitions/CFT.Cup.pull.json, api-lemma)"
- },
- "CFT.ClassFormations.DeflationCupProjectionNegSucc::backward.isDefEq.respectTransparency=false::Psi_pull": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Cup.pull"
-  ],
-  "note": "Seam on `CFT.Cup.pull` (with Mathlib's `Representation.IntertwiningMap.id`): `pull π (𝟙 (Rep.res π D))` is compared with `Psi`/`Phi` of the restricted representation, whose coefficient identity only matches the `pull` body after unfolding. Repointing the `simp only [pull]` step to the `pull_apply` API (done) did not clear it: the residual unfolding sits in the statement's coefficient morphism. (verdict: dashboard/definitions/CFT.Cup.pull.json, api-lemma)"
+  "note": "Load-bearing set is Mathlib-only since the proof now rewrites with `CFT.Cup.pull_id_apply` instead of unfolding `pull` (seamcheck needs: LinearMap.ofClass, Representation.tprod). The port-source statement passes `(show Rep.res π A ⊗ Rep.res π B ⟶ Rep.res π C from (Rep.resFunctor π).map φ)`: `res π (A ⊗ B) ⟶ res π C` matches `res A ⊗ res B ⟶ res C` only by unfolding Mathlib's `Representation.tprod` (the monoidal structure of `Rep.res` is not reducibly strict). Without the flag the statement elaborates but `tateNegCupCochain_apply` cannot fire on the RHS (`rewrite failed ... ∑ i, ?f i` on `tateNegCupCochain (res A) (res B) (res C) (Rep.resMap π φ) …`); removing it needs a statement change (rule 5). Fix upstream: a reducible `Rep.res` tensor-object identification / `Rep.resMap` monoidal coherence lemma.",
+  "task": "port-debt-classformations-deflationcupprojectionnegsucc-1",
+  "date": "2026-10-08"
  },
  "CFT.ClassFormations.DeflationCupProjectionNegSucc::backward.isDefEq.respectTransparency=false::deflCupAt_negSucc": {
   "cause": "construction",
@@ -11803,7 +11792,7 @@
    "CFT.ClassFormations.tateSurjInflation",
    "CFT.Cup.tateCup"
   ],
-  "note": "Deflation–cup leg braided to the native slot: the statement's cup `tateCup (res A) (res B) (res C) ((resFunctor π).map φ)` and the inflation leg `tateSurjInflation` only line up after unfolding both (seamcheck: not fully captured, the minimised set is an upper bound). Both definitions already have verdicts (`tateCup`: difficult); declared per rule 3. (verdict: dashboard/definitions/CFT.ClassFormations.tateSurjInflation.json, api-lemma); (verdict: dashboard/definitions/CFT.Cup.tateCup.json, difficult)"
+  "note": "Deflation–cup leg braided to the native slot: the statement's cup `tateCup (res A) (res B) (res C) ((resFunctor π).map φ)` and the inflation leg `tateSurjInflation` only line up after unfolding both (seamcheck: not fully captured, the minimised set is an upper bound). Both definitions already have verdicts (`tateCup`: difficult); declared per rule 3. (verdict: dashboard/definitions/CFT.ClassFormations.tateSurjInflation.json, api-lemma); (verdict: dashboard/definitions/CFT.Cup.tateCup.json, difficult) Reconfirmed by task port-debt-classformations-deflationcupprojectionnegsucc-1 (seamcheck 2026-10-08: still declared; needs include CFT.Cup.tateCup and CFT.ClassFormations.tateSurjInflation; `tateCup` is a `Classical.choose`, not tagged)."
  },
  "CFT.ClassFormations.DeflationSurjNegCochain::backward.isDefEq.respectTransparency.types=false::deflation_tateNeg_desc_plain": {
   "cause": "upstream",

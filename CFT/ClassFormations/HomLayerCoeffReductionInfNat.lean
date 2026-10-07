@@ -185,7 +185,6 @@ lemma tateCohomologyIsoOfCompatiblePair_hom_degree_cast {k H₁ H₂ : Type}
   subst h; simp
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Ordinary group-cohomology coefficient-reduction inflation square** (`n ≥ 1`).
 The genuine mathematical content of the coefficient-reduction inflation square,
 at the ordinary group-cohomology level.  The change-of-group map `ē_U` conjugate
@@ -231,11 +230,21 @@ theorem homLayerCoeffReductionOrdinarySquare (A C : Rep ℤ G)
     Subgroup.Normal.map (U).isNormal' _ (QuotientGroup.mk'_surjective _)
   let : ((K : Subgroup G).map (QuotientGroup.mk' (WK : Subgroup G))).Normal :=
     Subgroup.Normal.map (K).isNormal' _ (QuotientGroup.mk'_surjective _)
-  rw [inflationMap, homLayerReducedInflationOrdinary, homReducedCoeffMap,
+  rw [inflationMap, homLayerReducedInflationOrdinary,
     ← groupCohomology.map_comp, ← groupCohomology.map_comp]
   refine groupCohomology.map_congr
     (homLayerCoeffReductionRelabelHom U K WU WK hUK hWUK hWU_le hWK_le) ?_ n
-  rfl
+  rw [Rep.hom_comp_toLinearMap _ (fixedIncl hUK), CFT.ProfiniteCohomology.fixedIncl_hom_toLinearMap]
+  refine @LinearMap.ext ℤ ℤ _ _ _ _ _ _ (Rep.hV2 _) (Rep.hV2 _) _ _ _ fun x => Subtype.ext ?_
+  refine LinearMap.ext (R := ℤ) (M := A.V) (M₃ := C.V) fun b => ?_
+  simp only [LinearMap.comp_apply, Submodule.coe_inclusion, Rep.hom_comp,
+    Representation.IntertwiningMap.toLinearMap_apply, Representation.IntertwiningMap.comp_apply]
+  rw [Rep.resMap_hom_apply, Rep.resMap_hom_apply, homLayerCoeffReductionIso_symm_hom_apply_coe,
+    homLayerCoeffReductionIso_symm_hom_apply_coe, homReducedCoeffMap_hom_apply_coe,
+    homReducedCoeffStep]
+  simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
+  rw [homFixedRepIso_hom_hom_apply_coe, Foundations.quotInvariantsChange_hom_apply,
+    Submodule.coe_inclusion, Rep.resMap_hom_apply, homFixedRepIso_inv_hom_apply_coe]
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Coefficient-reduction inflation square at Tate level** (`i ≥ 2`) — the

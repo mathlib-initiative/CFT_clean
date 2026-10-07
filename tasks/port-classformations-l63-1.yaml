@@ -3,7 +3,7 @@ id: port-classformations-l63-1
 title: "Port 6 ClassFormations module(s), import level 63, slab 19: CofinalLayerHomTNNonposResidualPrimalMatchGenuine, CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeDefs, FiniteNakayamaTatePontryaginNatDeflGenuineNat, NakayamaTateNonposLayerNatural, NakayamaTateNonposResidualHgamma, ResidualInflationHgamma"
 status: open
 priority: high
-depends_on: [port-classformations-l08-1, port-classformations-l49-2, port-classformations-l52-2, port-classformations-l55-1, port-classformations-l56-1, port-classformations-l56-2, port-classformations-l59-1, port-classformations-l60-1, port-classformations-l62-1, port-profinitecohomology-l08-2]
+depends_on: [port-classformations-l08-1, port-classformations-l49-2, port-classformations-l52-2, port-classformations-l55-1, port-classformations-l56-1, port-classformations-l56-2, port-classformations-l59-1, port-classformations-l60-1, port-classformations-l62-1, port-profinitecohomology-l08-2, port-classformations-l63-1-1]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."
 description: |
   Slab 19 · chunk `port-classformations-l63-1` · import level 63 (all imports are already in this repository or in chunks this task depends on).
@@ -79,6 +79,11 @@ notes: |
   - Unused statement hypotheses kept with `have _ := h` (TechDebt §21); `[DecidableEq]` binders kept with
     `set_option linter.unusedDecidableInType false in` (TechDebt §12 row).
   - Re-proof of `Module.Finite/Free (A^U)` replaced by `finite_quotientToInvariants`/`free_quotientToInvariants` (as upstream).
+  - Gate status at the end of session 1: everything passes except rule 2 on three uncaptured hidden `ours` rows
+    (Genuine `cofinalNonposHomSideLayerResidualPrimalMatchGenuine`, HfixCFreeDefs `residualNonposHomCollapseCoeffMor_hom_apply_coe`,
+    NakayamaTateNonposResidualHgamma `cofinalNonposResidualHgamma`) whose definitions lack verdicts: child task
+    port-classformations-l63-1-1. `residualNonposHomCollapseCoeffIsoGenuine_hom_hom_apply_coe` declared + annotated.
+    Status stays open until the child lands and the gate passes.
   Lessons:
   - Next time, run sed renames with `perl -Mutf8 -CSD` (or a Python regex): byte-mode `\bfixedRep\b` also matched
     `fixedRepρMk'Coe` (ρ is not a word char in byte mode) and renamed a private lemma.

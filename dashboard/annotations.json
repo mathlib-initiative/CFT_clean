@@ -1,4 +1,14 @@
 {
+ "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchGenuine::backward.isDefEq.respectTransparency=false::residualNonposHomCollapseCoeffIsoGenuine_hom_hom_apply_coe": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.residualCoeffReconLinearEquiv",
+   "CFT.ClassFormations.layerQuotientInvariantsLinearEquiv",
+   "CFT.ClassFormations.layerQuotientInvariantsIso",
+   "CFT.ClassFormations.residualCoeffReconIso"
+  ],
+  "note": "Underlying-vector `rfl` lemma of the (tagged) genuine collapse coefficient iso: the closing `rfl` sees through the structure-built `Rep.mkIso`s `layerQuotientInvariantsIso` and `residualCoeffReconIso` it composes (both verdict `api-lemma`, cited, not re-spent); uncaptured row, ours-blocked check FAILED in the gate. Task port-classformations-l63-1."
+ },
  "CFT.ClassFormations.FlexibilityUNCarrierDescent::upstream::iInf_range_residualNormImage_le_range_unInclusion": {
   "cause": "upstream",
   "needs": [

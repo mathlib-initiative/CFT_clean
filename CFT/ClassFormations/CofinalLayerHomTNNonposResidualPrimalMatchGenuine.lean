@@ -195,6 +195,7 @@ noncomputable def residualNonposHomCollapseCoeffIsoGenuine (V W : OpenNormalSubg
     residualNonposHomCoeffReconGenuine A C V W hVW hfixA
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+set_option backward.isDefEq.respectTransparency false in
 /-- **Underlying-vector action of `residualNonposHomCollapseCoeffIsoGenuine`.**  The
 genuine analogue of `residualNonposHomCollapseCoeffIso_hom_hom_apply_coe`
 (`CofinalLayerHomTNNonposResidualPrimalMatch.lean:222`): for an internal-hom vector

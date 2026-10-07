@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-deflationcupprojectiongenuinedecoupledbase-1
 title: 'Debt reduction: DeflationCupProjectionGenuineDecoupledBase — 1 set_option, 6 erw: api-lemma repoint + restated degree-cast
   call-site lemmas'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Landed module has 1 scoped core set_option (backward.isDefEq.respectTransparency=false on deflCupGenuine''_base_cochain_eq,
@@ -93,3 +93,40 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 6, "change": 1, "respectTransparency": 1, "heartbeats_or_recdepth": 0}.
+  
+  Session 2026-10-07 (worker). Counts before -> after (grep on the module): core set_option 1 -> 0; erw 6 -> 3;
+  change 1 -> 1 (line 174, untouched); goal-restating show 0 -> 0 (only the pre-existing `show … from rfl` type ascription
+  at line 130). seamcheck before: hidden ours 0 (the flagged row declared, construction [pull, resFixedTrivIso]); after:
+  12 theorems checked (2 new helpers OK), hidden ours 0, declared 0; the 4 undeclared FAIL rows all have needs_ours = []
+  (deflCupGenuine'_base_cochain_eq, deflGenuine_output_inflation, exists_invariant_of_compatiblePair, deflCupGenuine'_base).
+  `sigdiff port/cft` rule 5 OK; GATE PASS.
+
+  Per-site outcome:
+  - flag on deflCupGenuine'_base_cochain_eq: REMOVED, row RELOCATED (rule 6) to
+    `…::upstream::deflCupGenuine'_base_cochain_eq`. The ours part went away by repointing: `simp only [infCochain, pull_apply]`
+    -> `simp only [infCochain]; rw [pull_apply]` (simp used the rfl-lemma `pull_apply` as a dsimp step, re-checked at default
+    => needs CFT.Cup.pull), and the closing `rfl` now follows `rw [resFixedTrivIso_hom_hom_apply]`. Verdicts cited, none authored.
+    Residual needs (Mathlib only): the `rw [← hcompat]` motive — hcompat's sides are typed over `res e Bbar ⊗ res e A` vs
+    `res e (Bbar ⊗ A)` (statement-level, port-source).
+  - erw tateSurjInflation_tateCocycleClass_gen (old 404): REDUCED -> `rw [tateSurjInflation_two_tateCocycleClass]` (new call-site
+    lemma at the literal degree `2`, proved by the gen lemma as a term; seamcheck OK).
+  - erw tateCup_explicit_p0 ×2 (old 405, 411): REDUCED -> `rw [tateCup_explicit_p0_two]` (new call-site lemma, literal degree 2,
+    RHS written with `tateCocycleClass C (0 + 2)`; seamcheck OK).
+  - erw tateCohomologyIsoOfCompatiblePair_hom_tateCocycleClass (old 414): KEPT, `upstream` annotation `…::erw=::deflCupGenuine'_base`
+    (the match K-reduces two `eqToHom` degree casts and normalises `(0+2).toNat`; plain rw: "Did not find an occurrence").
+  - erw Rep.comp_apply / IntertwiningMap.tensor_apply (old 348, 350): KEPT, `upstream` annotations
+    `…::erw=::deflCupGenuine'_base_cochain_eq` and `::1` (element typed over `res e (Bbar ⊗ A)`, composite over
+    `res e Bbar ⊗ res e A`, plus the hV2 / toIntModule diamond; `simp only [Rep.hom_tensorHom]` first does not help).
+    `sweep_erw.py run` after the helpers: 0/3 demotable.
+  Next step if anyone resumes 414: an eqToHom-fusion lemma + a degree-naturality lemma for tateCohomologyIsoOfCompatiblePair
+  (by `subst`) + moving `tateCohomologyIsoOfCompatiblePair_hom_tateCocycleClass_gen` up from …DecoupledRange, plus an
+  eqToHom-carrying variant of deflGenuine_output_inflation_tateCocycleClass — four lemmas for one erw; not done here.
+
+  Lessons:
+  - Next time a flagged proof uses `simp only [..., f_apply]` where `f_apply` is proved by `rfl`, replace it with `rw [f_apply]`:
+    simp applies rfl-lemmas as dsimp steps, which seamcheck re-checks at default and charges to `f` (here CFT.Cup.pull).
+  - Next time seamcheck's `err` is truncated, copy the tool to dashboard/tools/_x.py with the `[:160]`/`.take 200` limits raised
+    and run with `--assume <all-but-one constants>`: the remaining failing node is the one needing the excluded constant.
+  - Watch for `erw` whose match K-reduces `eqToHom` between defeq Tate groups (degree casts like `↑((0:ℤ)+2).toNat`): a
+    restated lemma cannot fix it without explicit eqToHom-naturality lemmas; literal-vs-cast degree mismatches
+    (`2` vs `((2:ℕ):ℤ)`), by contrast, are fixed by a call-site restatement proved by the general lemma as a plain term.

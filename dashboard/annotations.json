@@ -248,6 +248,24 @@
   "task": "port-debt-foundations-changecompat-1",
   "date": "2026-10-05"
  },
+ "CFT.Foundations.CompleteResolutionSeamNorm::backward.isDefEq.respectTransparency=false::completeSeam_comp_dualXIso_eq_norm": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.standardComplex.xIso",
+   "Rep.standardComplex",
+   "classifyingSpaceUniversalCover",
+   "Action.ofMulAction",
+   "MonoidAlgebra.basis"
+  ],
+  "reason": "Load-bearing, measured in port-debt-foundations-completeresolutionseamnorm-1 (rounds 1-2): the proof must cross Mathlib's opaque carrier `(Rep.standardComplex k H).X 0 = k[((classifyingSpaceUniversalCover H).obj ⟨0⟩).V]` vs `ofMulAction k H (Fin 1 → H)` (`Rep.standardComplex.xIso = Iso.refl`, bridged only by `unif_hint`s in Mathlib's Resolution.lean). Without the flag the proof fails at the first carrier crossing (flag off: `rw [LinearMap.comp_apply, MonoidAlgebra.lsingle_apply, …]` after the `lhom_ext'` inside `hφ`, and the outer `rw [Rep.hom_comp, IntertwiningMap.comp_toLinearMap, LinearMap.comp_apply]`, both fail 'Tactic `rewrite` failed: Did not find an occurrence of the pattern'). Strict tests (`set_option backward.isDefEq.respectTransparency true in with_implicit …`): the `rw [completeSeam_hom_single, one_smul, Rep.ofMulActionDualIso_hom_hom_apply]` and `refine (congrArg _ hφ).trans ((Rep.inv_hom_apply …).trans ?_)` steps PASS; `refine (augmentation_single k H d).trans ?_`, `(sum_ite_smul_eq …).symm.trans (Finset.sum_congr rfl … toDual_single …)` and the closing `rfl` (`xIso 0 = Iso.refl`, `Rep.norm_apply`) FAIL (type mismatch on the classifying-space carrier) — these are relocations under the flag of the former `erw`/`change`, needing only Mathlib definitions. Our self-duality `Rep.ofMulActionDualIso` is NOT load-bearing: the proof keeps it as `(ofMulActionDualIso _).inv` and reaches it only through `Rep.ofMulActionDualIso_hom_hom_apply` and Mathlib's `Rep.inv_hom_apply`; it elaborates with `attribute [local irreducible] Rep.ofMulActionDualIso in` (probe .lake/tmp/P2.lean), and seamcheck (.lake/seams-rev.json) lists `needs_ours: []` for the row and no `Rep.ofMulActionDualIso` in `needs`.",
+  "fix": "Upstream: Mathlib evaluation / basis-extensionality lemmas for `Rep.standardComplex.X n` typed at `k[Fin (n+1) → G]` (an `xIso_hom_apply`, an `lhom_ext` on the X-carrier indexed by `Fin (n+1) → G`), or a reducible classifying-space carrier; then the flag and the relocated `trans`/`rfl` steps go. Same cause as `CFT.Foundations.CompleteResolutionComparisonExplicit::erw=::fPos`.",
+  "difficulty": "M",
+  "test_now": false,
+  "depends_on": [
+   "CFT.Foundations.CompleteResolutionSeam",
+   "CFT.Foundations.DualStandardComplex"
+  ]
+ },
  "CFT.Foundations.CompleteResolutionTateBridgeZero::upstream::tateZeroπ_comp_homologyMap_tateComplexStandardHomIso": {
   "cause": "upstream",
   "needs": [
@@ -2317,15 +2335,22 @@
    "note": "derived-from-file-level"
   },
   "CFT.Foundations.CompleteResolutionSeamNorm::backward.isDefEq.respectTransparency=false::completeSeam_comp_dualXIso_eq_norm": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `completeSeam_comp_dualXIso_eq_norm` needs it. completeSeam_comp_dualXIso_eq_norm is proved by coefficient comparison on basis vectors: toDual_single evaluates MonoidAlgebra.basis(...).toDual on MonoidAlgebra.single, and the delta-sum lemma sum_ite_smul_eq feeds it — computations that live exactly on the single/basis defeq the MonoidAlgebra structure refactor changed. The bump flag keeps those basis-vector reductions unifying; the module is not on the round-2 migrated list, so the need is probably still live.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Migrate the basis computations: prove @[simp] coeff lemmas for `(MonoidAlgebra.basis _ k).toDual` on `MonoidAlgebra.single` at the current spelling (extending toDual_single) so the final theorem rewrites instead of relying on lax defeq, then delete the flag and rebuild.",
+   "cause": "upstream",
+   "needs": [
+    "Rep.standardComplex.xIso",
+    "Rep.standardComplex",
+    "classifyingSpaceUniversalCover",
+    "Action.ofMulAction",
+    "MonoidAlgebra.basis"
+   ],
+   "reason": "Load-bearing, measured in port-debt-foundations-completeresolutionseamnorm-1 (rounds 1-2): the proof must cross Mathlib's opaque carrier `(Rep.standardComplex k H).X 0 = k[((classifyingSpaceUniversalCover H).obj ⟨0⟩).V]` vs `ofMulAction k H (Fin 1 → H)` (`Rep.standardComplex.xIso = Iso.refl`, bridged only by `unif_hint`s in Mathlib's Resolution.lean). Without the flag the proof fails at the first carrier crossing (flag off: `rw [LinearMap.comp_apply, MonoidAlgebra.lsingle_apply, …]` after the `lhom_ext'` inside `hφ`, and the outer `rw [Rep.hom_comp, IntertwiningMap.comp_toLinearMap, LinearMap.comp_apply]`, both fail 'Tactic `rewrite` failed: Did not find an occurrence of the pattern'). Strict tests (`set_option backward.isDefEq.respectTransparency true in with_implicit …`): the `rw [completeSeam_hom_single, one_smul, Rep.ofMulActionDualIso_hom_hom_apply]` and `refine (congrArg _ hφ).trans ((Rep.inv_hom_apply …).trans ?_)` steps PASS; `refine (augmentation_single k H d).trans ?_`, `(sum_ite_smul_eq …).symm.trans (Finset.sum_congr rfl … toDual_single …)` and the closing `rfl` (`xIso 0 = Iso.refl`, `Rep.norm_apply`) FAIL (type mismatch on the classifying-space carrier) — these are relocations under the flag of the former `erw`/`change`, needing only Mathlib definitions. Our self-duality `Rep.ofMulActionDualIso` is NOT load-bearing: the proof keeps it as `(ofMulActionDualIso _).inv` and reaches it only through `Rep.ofMulActionDualIso_hom_hom_apply` and Mathlib's `Rep.inv_hom_apply`; it elaborates with `attribute [local irreducible] Rep.ofMulActionDualIso in` (probe .lake/tmp/P2.lean), and seamcheck (.lake/seams-rev.json) lists `needs_ours: []` for the row and no `Rep.ofMulActionDualIso` in `needs`.",
+   "fix": "Upstream: Mathlib evaluation / basis-extensionality lemmas for `Rep.standardComplex.X n` typed at `k[Fin (n+1) → G]` (an `xIso_hom_apply`, an `lhom_ext` on the X-carrier indexed by `Fin (n+1) → G`), or a reducible classifying-space carrier; then the flag and the relocated `trans`/`rfl` steps go. Same cause as `CFT.Foundations.CompleteResolutionComparisonExplicit::erw=::fPos`.",
    "difficulty": "M",
    "test_now": false,
    "depends_on": [
-    "CFT.Foundations.CompleteResolutionSeam"
-   ],
-   "note": "derived-from-file-level"
+    "CFT.Foundations.CompleteResolutionSeam",
+    "CFT.Foundations.DualStandardComplex"
+   ]
   },
   "CFT.Foundations.CompleteResolutionTateBridge::backward.isDefEq.respectTransparency=false::inhomogeneousCochainsStandardHomIso_hom_f_zero_single": {
    "cause": "upstream",

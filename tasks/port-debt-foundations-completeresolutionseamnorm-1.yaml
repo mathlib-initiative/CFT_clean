@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-completeresolutionseamnorm-1
 title: 'Debt reduction: CompleteResolutionSeamNorm.lean — 1 set_option, 3 erw: collapse LHS via completeSeam_hom_single, bridge
   RHS with rfl @[simp] API lemmas'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/Foundations/CompleteResolutionSeamNorm.lean carries one load-bearing scoped flag (backward.isDefEq.respectTransparency=false)
@@ -85,3 +85,21 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 3, "change": 1, "heartbeats_or_recdepth": 0, "respectTransparency": 1}.
+
+  Session 1 (2026-10-07, worker) + round-2 revision (reviewer C2/C5: the round-1 `upstream` label was dishonest — its `change` crossed our `Rep.ofMulActionDualIso` by defeq; and `.trans` replacements were mislabelled REMOVED).
+  Counts: port/cft {set_option_core: 1, erw: 3, change: 1}; now {set_option_core: 1, erw: 0, change: 0}.
+  Per-site outcome (strict test = `set_option backward.isDefEq.respectTransparency true in with_implicit <step>`; note `with_implicit` takes the rest of the tactic block, so a later-line error means the step itself passed):
+  | Site | Outcome |
+  |---|---|
+  | erw `completeSeam_hom_apply` / `completeCoseam_toLinearMap` (+ `rw [completeSeam_functional]`) | REMOVED: inside `hφ`, whose statement is spelled cleanly, plain `rw [completeSeam_hom_single, one_smul, Rep.ofMulActionDualIso_hom_hom_apply]` works and PASSES the strict test. |
+  | erw/rw `augmentation_single` | RELOCATED into the flagged declaration: `refine (augmentation_single k H d).trans ?_` FAILS the strict test (type mismatch on the classifying-space carrier; Mathlib-only). |
+  | `change` to the dual-basis functional (crossed `Rep.ofMulActionDualIso` by defeq) | CFT part REMOVED: `rw [Iso.comp_inv_eq]` dropped; the iso stays as `(ofMulActionDualIso _).inv` and is cancelled by `refine (congrArg _ hφ).trans ((Rep.inv_hom_apply …).trans ?_)` (strict test PASSES). Mathlib part RELOCATED: the closing `rfl` (`xIso 0 = Iso.refl`, `Rep.norm_apply`) FAILS the strict test; `toDual_single` moved from `simp only` to `(sum_ite_smul_eq …).symm.trans (Finset.sum_congr rfl …)` (FAILS strict: RELOCATED). |
+  | respectTransparency flag | KEPT, `cause: upstream` now honest: proof elaborates with `attribute [local irreducible] Rep.ofMulActionDualIso in` (probe .lake/tmp/P2.lean); seamcheck (.lake/seams-rev.json) row needs are Mathlib-only (`Rep.standardComplex`, `.xIso`, `classifyingSpaceUniversalCover`, `Rep.norm`, `MonoidAlgebra.basis`, …), `needs_ours: []`. Flag off: `rw [LinearMap.comp_apply, MonoidAlgebra.lsingle_apply, …]` inside `hφ` and the outer `rw [Rep.hom_comp, …]` fail 'Did not find an occurrence'. Both annotation copies (top-level + occurrences) updated; `Rep.ofMulActionDualIso` dropped from `needs`. |
+  dashboard/definitions/Rep.ofMulActionDualIso.json: verdict stays api-lemma; added a `tried` entry recording this consumer's repointing and the irreducible-probe evidence.
+  The private helpers `completeSeam_hom_apply`, `completeCoseam_toLinearMap`, `completeSeam_functional` are unused but KEPT: deleting them fails sigdiff rule 5.
+
+  Lessons:
+  - Next time a proof ends with a `change` that crosses one of our isos, test it with `attribute [local irreducible] <Def> in` before calling the seam upstream; the fix that worked here was to keep the iso on the side where it sits as `.inv`, prove a `have` stating the other side as `e.hom.hom x` via the API lemma, and cancel with Mathlib's `Rep.inv_hom_apply` instead of moving it across with `Iso.comp_inv_eq`.
+  - Next time a `rw` with a lemma misses on the `(Rep.standardComplex k G).X n` carrier, restate the subgoal as a `have` spelled in the lemma's own terms: inside it the plain `rw` fires and passes the strict test. `refine (lemma …).trans ?_` only relocates the `erw` under the flag (TechDebt.md §8, slab-17 bullet); it does not remove it.
+  - Next time, check that a debt-reduction edit does not orphan a declared seam's annotation: an annotation with a non-gate cause (`monoidalgebra-refactor`) only passes while the theorem text is unchanged since the merge base (`inherited_theorem` in scripts/port_gate_check.py); the gate reads only TOP-LEVEL keys of dashboard/annotations.json, so update the top-level entry as well as `occurrences`.
+  - Next time, do not delete now-unused private helpers in a landed module: sigdiff counts private lemmas, so removal is a rule-5 failure.

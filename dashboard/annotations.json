@@ -1211,9 +1211,9 @@
    "LinearEquiv.ofEq",
    "CategoryTheory.ShortComplex.moduleCatLeftHomologyData"
   ],
-  "note": "seamcheck: load-bearing set is Mathlib-only (`(tateCohomologyFunctor 0).obj A` vs `(tateComplex A).homology 0`, and the ModuleCat left-homology quotient presentation); `hidden_needs_ours = 0`. The marker is load-bearing for elaboration: removing it breaks `rw [HomologicalComplex.π_homologyIsoSc'_hom_assoc, …]` (line 100, `Did not find an occurrence of the pattern`).",
-  "task": "port-profinitecohomology-l03-3",
-  "date": "2026-10-02"
+  "note": "Statement-level Mathlib seam, re-measured 2026-10-07 (port-debt-profinitecohomology-tatenormsnakeinputhom-1; marker line 92, lemma line 102). The statement itself is type-correct only at `default`: `(tateComplex A).homologyπ 0 : cycles 0 ⟶ (tateComplex A).homology 0` is equated with `(tateCyclesIsoZero A).hom ≫ tateZeroπ A`, whose codomain is `(tateCohomologyFunctor 0).obj A` — Mathlib's plain `def tateCohomologyFunctor := tateComplexFunctor ⋙ HomologicalComplex.homologyFunctor _ _ n` has no `obj` lemma, so no proof of this statement can be honest at `.implicit` and no CFT-side restatement is possible without changing the `port-source` statement. seamcheck (.lake/seams.json) load-bearing set is Mathlib-only (`tateCohomologyFunctor`, `tateComplexFunctor`, `HomologicalComplex.homologyFunctor`, plus the ModuleCat left-homology quotient presentation `ShortComplex.moduleCatLeftHomologyData`, `Submodule.Quotient.equiv`, `LinearEquiv.ofEq`, `Submodule.mapQ`/`liftQ`/`mkQ`); `hidden_needs_ours = 0`. Tried: (1) drop the marker → `rw [HomologicalComplex.π_homologyIsoSc'_hom_assoc, …]` fails (`Did not find an occurrence of the pattern`; Lean: target `homologyπ 0 ≫ (homologyIsoSc' … ≪≫ …).hom` not type-correct under `implicit`, `homologyIsoSc'` has type `homology 0 ≅ _` but expected `(tateCohomologyFunctor 0).obj A ≅ _`); (2) route through the API lemma `tateCohomologyZeroIso_hom` instead of unfolding `tateCohomologyZeroIso` → that rewrite fires, but the next `rw [HomologicalComplex.homologyπ_naturality_assoc]` fails the same way (the `key` composite `homologyπ 0 ≫ (tateCohomologyZeroIso A).hom` is itself ill-typed at `implicit`). All CFT wrappers involved are already `implicit_reducible` with `tagged` verdicts. Roadmap: an upstream `@[simps obj]`/`tateCohomologyFunctor_obj` in Mathlib.",
+  "task": "port-debt-profinitecohomology-tatenormsnakeinputhom-1",
+  "date": "2026-10-07"
  },
  "CFT.ProfiniteCohomology.TateNormSnakeInputHom::backward.isDefEq.respectTransparency=false::tateNormSnake_comm₂₃_seam": {
   "cause": "upstream",
@@ -1222,9 +1222,9 @@
    "tateComplexFunctor",
    "HomologicalComplex.homologyFunctor"
   ],
-  "note": "seamcheck: load-bearing set is Mathlib-only (`(tateCohomologyFunctor 0).obj A` vs `(tateComplex A).homology 0`). Marker is load-bearing: without it `rw [tateComplex_homologyπ_zero_eq, …]` fails (`Did not find an occurrence of the pattern`).",
-  "task": "port-profinitecohomology-l03-3",
-  "date": "2026-10-02"
+  "note": "Statement-level Mathlib seam, re-measured 2026-10-07 (port-debt-profinitecohomology-tatenormsnakeinputhom-1; marker line 156, lemma line 161): the RHS `(tateComplex A).homologyπ 0 ≫ (tateZeroCokernelIso A).inv` composes `… ⟶ (tateComplex A).homology 0` with a map out of `(tateCohomologyFunctor 0).obj A`, type-correct only by unfolding Mathlib's plain `tateCohomologyFunctor`/`tateComplexFunctor`/`HomologicalComplex.homologyFunctor` (seamcheck load-bearing set, Mathlib-only; `hidden_needs_ours = 0`). Marker load-bearing: without it `rw [tateComplex_homologyπ_zero_eq, Category.assoc, …]` fails at `Category.assoc` (`Did not find an occurrence of the pattern (?f ≫ ?g) ≫ ?h`; argument `(tateCyclesIsoZero A).hom ≫ tateZeroπ A` has the wrong type at `implicit`). Even a flag-free proof would only relocate the same Mathlib-only row into a hidden one (the unmarked sibling `tateNormSnake_comm₀₁_seam` is exactly that hidden row), so the declared marker is kept.",
+  "task": "port-debt-profinitecohomology-tatenormsnakeinputhom-1",
+  "date": "2026-10-07"
  },
  "CFT.ProfiniteCohomology.TateProfiniteZeroInvLim::backward.isDefEq.respectTransparency.types=false::tateProfiniteTransition_zero_eq_quotientMap": {
   "cause": "upstream",
@@ -5256,9 +5256,9 @@
    "tateComplexFunctor",
    "HomologicalComplex.homologyFunctor"
   ],
-  "note": "Marker on a `def` (the `SnakeInput.Hom` assembly), so seamcheck does not measure it. Load-bearing (port-slab-03-finalize, 2026-09-30: compiled a copy without it, `lake env lean .lake/scratch/TNSIH.lean`): the three `comm₂₃` components fail with `Type mismatch` at `exact tateNormSnake_comm₂₃_seam T.Xᵢ` because `simp only [Category.assoc, normSnakeL₃XᵢIso_v₂₃, Iso.inv_hom_id, Category.comp_id]` leaves `(… ≫ (normSnakeL₃XᵢIso hT).inv) ≫ (normSnakeL₃XᵢIso hT).hom` unsimplified. Same seam family as `tateNormSnake_comm₂₃_seam` (its measured load-bearing set is Mathlib-only), hence `upstream`; the `needs` are that lemma's, not measured here.",
-  "task": "port-slab-03-finalize",
-  "date": "2026-09-30"
+  "note": "Marker on a `def` (the `SnakeInput.Hom` assembly, marker line 217, def line 221), so seamcheck does not measure it. Re-measured 2026-10-07 (port-debt-profinitecohomology-tatenormsnakeinputhom-1, scratch compiles `lake env lean .lake/scratch/T4.lean`/`T5.lean`): without it the three `comm₂₃` components fail with `Type mismatch` at `exact tateNormSnake_comm₂₃_seam T.Xᵢ` (the `simp only [Category.assoc, normSnakeL₃XᵢIso_v₂₃, Iso.inv_hom_id, Category.comp_id]` leaves `(… ≫ (normSnakeL₃XᵢIso hT).inv) ≫ (normSnakeL₃XᵢIso hT).hom`); a pure-`rw` rewrite of the component (`rw [snakeInputHomNegOneL₃_τ₁, ← Category.assoc, ← tateNormSnake_comm₂₃_seam, …]`) fails at the first reassociation because the goal `homologyπ 0 ≫ (tateZeroCokernelIso T.X₁).inv ≫ (normSnakeL₃X₁Iso hT).inv` is ill-typed at `implicit` (`(tateCohomologyFunctor 0).obj T.X₁` vs `HomologicalComplex.homology (tateComplex T.X₁) 0`). The clash is between Mathlib's `HomologySequence.snakeInput` (spelled with `homology`) and the `port-source` statement of `tateZeroCokernelIso` (spelled with `tateCohomologyFunctor`), so it is the same Mathlib-only family as `tateNormSnake_comm₂₃_seam`, hence `upstream`. Extracting the `comm₂₃` field into a flagged helper would only relocate the marker, so it stays on the def.",
+  "task": "port-debt-profinitecohomology-tatenormsnakeinputhom-1",
+  "date": "2026-10-07"
  },
  "CFT.ProfiniteCup.HomLayerFinGenRep::backward.isDefEq.respectTransparency=false::layerHomFixedRepIso_compat_apply": {
   "cause": "upstream",

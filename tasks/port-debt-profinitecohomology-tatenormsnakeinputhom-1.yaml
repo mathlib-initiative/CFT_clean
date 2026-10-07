@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-tatenormsnakeinputhom-1
 title: 'Debt reduction: ProfiniteCohomology.TateNormSnakeInputHom — 3 respectTransparency set_option, 0 erw: restate the degree-0
   Tate homology seam at the goal spelling, else refresh upstream'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The module carries 3 scoped `backward.isDefEq.respectTransparency false` flags (no `erw`; 12 `change` tactics as
@@ -84,3 +84,33 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 12, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+
+  Outcome 2026-10-07 (confirm-and-refresh; no Lean change). Counts before = after:
+  {"set_option_core": 3, "respectTransparency": 3, "erw": 0, "change": 12}. seamcheck before = after
+  (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.TateNormSnakeInputHom`):
+  checked 9, fail 6, declared 2, hidden 4, hidden_needs_ours 0, hidden_needs_upstream_only 4.
+
+  Per-site outcome:
+  | # | decl | outcome | evidence |
+  |---|------|---------|----------|
+  | 1 | tateComplex_homologyπ_zero_eq (marker l.92) | kept + upstream annotation refreshed | statement is ill-typed at `.implicit` (`homology 0` vs `(tateCohomologyFunctor 0).obj A`); flag dropped → `rw [π_homologyIsoSc'_hom_assoc]` fails; via API lemma `tateCohomologyZeroIso_hom` the next `rw [homologyπ_naturality_assoc]` fails the same way |
+  | 2 | tateNormSnake_comm₂₃_seam (l.156) | kept + refreshed | statement ill-typed at `.implicit` (RHS composes `homology 0` with a map out of `tateCohomologyFunctor` obj); flag dropped → `rw [Category.assoc]` fails |
+  | 3 | tateNormSnakeInputHom (def, l.217) | kept + refreshed | flag dropped → 3× `Type mismatch` at `exact tateNormSnake_comm₂₃_seam`; pure-`rw` field rewrite fails at first reassociation (goal ill-typed at `.implicit`) |
+
+  Root cause: every site is a *statement-level* clash between Mathlib's `HomologySequence.snakeInput` /
+  `homologyπ` (spelled `(tateComplex A).homology n`) and `port-source` statements of `tateZeroπ` /
+  `tateZeroCokernelIso` / `tateCohomologyZeroIso` (spelled `(tateCohomologyFunctor n).obj A`). Mathlib's plain
+  `def tateCohomologyFunctor` has no `obj` lemma, so no proof can be honest at `.implicit`; the bridge lemma the
+  filing suggested cannot exist without restating those `port-source` statements. Dropping flag 2 with a different
+  proof would at best relocate the row into a hidden upstream one (the unmarked sibling `tateNormSnake_comm₀₁_seam`
+  is exactly that). `tateZeroπ` not touched, so no verdict file written.
+
+  Lessons:
+  - Next time, before attempting a "goal-spelling bridge" on a debt site, check whether the *statement* itself is
+    type-correct at `.implicit` (seamcheck's `err` field starts with `ARG <statement subterm>`): if it mixes
+    `(tateCohomologyFunctor n).obj A` with `(tateComplex A).homology n`, the seam is intrinsic to the frozen
+    statement and only a Mathlib `tateCohomologyFunctor_obj`/`@[simps obj]` can remove it — refresh the annotation
+    and stop (this cost ~10 tool calls to confirm).
+  - Watch for API lemmas that rewrite fine but leave a target that is ill-typed at `.implicit`
+    (`tateCohomologyZeroIso_hom` here): the next `rw` fails with "target expression is not type-correct under the
+    `implicit` transparency" — the lemma moved the seam, it did not remove it.

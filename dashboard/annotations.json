@@ -1,4 +1,24 @@
 {
+ "CFT.ClassFormations.CofinalLayerHomTNPosResidualNTNatural::maxHeartbeats=400000::cofinalHomSidePosLayerResidualNTEquiv_naturality": {
+  "cause": "perf",
+  "needs": [
+   "CFT.ClassFormations.residualCoeffReconMorphismC",
+   "CFT.ClassFormations.tateSurjInflation",
+   "CFT.TateNakayama.IsClassModule",
+   "CFT.TateNakayama.IsFundamentalClass"
+  ],
+  "note": "Declared by port-source's `maxHeartbeats 400000` only (no transparency flag; the proof elaborates at default respectTransparency). Measured on the ported text: fails at 150000 (`whnf` timeout), passes at 200000, so the budget stays (TechDebt.md §12 headroom rule). Uncaptured row: the .default recording runs out of heartbeats, so `needs` is the unminimised CFT part of the superset. Verdicts: residualCoeffReconMorphismC tagged here (pure alias of residualCoeffReconMorphism; it left the superset after tagging), tateSurjInflation api-lemma (l50-2), IsClassModule / IsFundamentalClass api-lemma (port-tatenakayama-l21-1).",
+  "task": "port-classformations-l64-2"
+ },
+ "CFT.ClassFormations.CofinalNonposGenuineGammaRel::backward.isDefEq.respectTransparency=false::cofinalNonposGammaBridge": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.kerQuotEquiv",
+   "CFT.ClassFormations.tateSurjInflation"
+  ],
+  "note": "Flag from port-source. Uncaptured row (the .default recording runs out of heartbeats), so `needs` is the unminimised CFT part of the superset: the change-of-group presentation bridge unfolds the Tate surjective inflation composite and the first-isomorphism-theorem relabel. Verdicts cited: tateSurjInflation api-lemma, kerQuotEquiv api-lemma (both port-classformations-l50-2). The flag on the sibling cofinalNonposGenuineGammaRel was removed (seam-free at .implicit).",
+  "task": "port-classformations-l64-2"
+ },
  "CFT.ClassFormations.FlexibilityUNCarrierDescent::upstream::iInf_range_residualNormImage_le_range_unInclusion": {
   "cause": "upstream",
   "needs": [
@@ -37,6 +57,23 @@
   "note": "Declared seam whose load-bearing set is Mathlib-only (seamcheck, task port-classformations-l56-1). `nakayamaTateDualIso`'s values are `CharacterModule` homs; after `AddMonoidHom.ext`, `rw [AddMonoidHom.comp_apply]` must see the composite through Mathlib's `CharacterModule` (a plain def for `A →+ AddCircle`) at instance transparency. Removing the flag: `Tactic rewrite failed: Did not find an occurrence of the pattern (AddMonoidHom.comp ?g ?f) ?x`. Fix upstream: make `CharacterModule` reducible or state the `CharacterModule` API on it.",
   "task": "port-classformations-l56-1",
   "date": "2026-10-06"
+ },
+ "CFT.ClassFormations.NakayamaTateNonposResidualASideLeg::backward.isDefEq.respectTransparency=false::cofinalNonposASideLeg": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.finiteHeartAInflationCMH",
+   "CFT.ClassFormations.pontryaginDualLayerCongr"
+  ],
+  "note": "Hidden in port-source (closed by two `erw [PontryaginDual.map_apply, layerHomToMulCont_apply]` + a terminal `exact`); now declared, and the two `erw` are gone (`rw` cannot match: the coercion of `PontryaginDual.map` in the goal carries the call-site layer topology instance; the terminal `exact congrArg … happ` closes the goal by the same definitional unfolding). Tagging cofinalNonposATransition, cofinalNonposASideFactor and cofinalNonposASideFactorIso (transparent wrappers, this task) and the existing tateSurjInflation API cut the load-bearing set from 6 CFT definitions to these 2; verdicts cited: finiteHeartAInflationCMH api-lemma (l54-1), pontryaginDualLayerCongr api-lemma (l61-1).",
+  "task": "port-classformations-l64-2"
+ },
+ "CFT.ClassFormations.NakayamaTateNonposResidualASideLeg::backward.isDefEq.respectTransparency=false::cofinalNonposASideOrdinarySquare": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.cofinalNonposResCoeffIso"
+  ],
+  "note": "Flag from port-source. The coefficient leg of `groupCohomology.map_congr` closes by `rfl` on underlying vectors, which unfolds the structure-built reconciliation iso. Verdict cited: cofinalNonposResCoeffIso api-lemma (port-classformations-l56-2).",
+  "task": "port-classformations-l64-2"
  },
  "CFT.ClassFormations.TateLESBoundaryZeroSnakeMixedCore::backward.isDefEq.respectTransparency=false::unMixedSnakeSrcReconcile": {
   "cause": "upstream",

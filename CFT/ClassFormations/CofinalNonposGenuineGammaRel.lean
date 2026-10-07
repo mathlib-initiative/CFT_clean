@@ -240,7 +240,6 @@ theorem cofinalNonposGammaBridge
 
 -- port-source binds the `DecidableEq` instances explicitly (statement kept, TechDebt §12).
 set_option linter.unusedDecidableInType false in
-set_option backward.isDefEq.respectTransparency false in
 omit [TotallyDisconnectedSpace G] in
 /-- **Genuine residual fundamental-class inflation compatibility `hgamma` at `q̄`**
 (deliverable `class-formations-8-…-3-3-9`).  The exact `hgamma` hypothesis of

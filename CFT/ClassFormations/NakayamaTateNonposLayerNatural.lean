@@ -207,7 +207,6 @@ comparison
 carrying no change-of-group content.  Same `f3` `let` as
 `cofinalHomSideNonposLayerPontryaginEquiv`. -/
 -- blueprint.tex cf:nakayama-tate-profinite (i ≤ 0, cofinal A-side dualization factor f3)
-@[implicit_reducible]
 noncomputable def cofinalNonposASideFactor (i : ℤ) (hi : i ≤ 0)
     (U : OpenNormalSubgroup G) :
     letI : (U : Subgroup G).Normal := U.isNormal'
@@ -245,6 +244,10 @@ noncomputable def cofinalNonposASideFactor (i : ℤ) (hi : i ≤ 0)
     (CFT.Foundations.tateCohomologyIsoGroupCohomology
         (Rep.quotientToInvariants A (U : Subgroup G)) (2 - i).toNat).symm ≪≫ hcast ≪≫ aIso.symm
   exact pontryaginDualLayerCongr e3
+
+-- Transparent wrapper: tagged so consumers see through it at `.implicit` transparency
+-- (PORT_STANDARD.md §3 rule 3).
+attribute [implicit_reducible] cofinalNonposASideFactor
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Factorization of the per-`U` cofinal equiv** as `f1.trans (f2.trans f3)`.
@@ -284,7 +287,6 @@ object action of the restricted A-side functor
 `(trivializingProperty A).ι ⋙ aSideLayerDualFunctor A (2 - i).toNat`, as a
 `MonoidHom` — the target side of the naturality square. -/
 -- blueprint.tex cf:nakayama-tate-profinite (i ≤ 0, A-side deflation-dual transition)
-@[implicit_reducible]
 noncomputable def cofinalNonposATransition (i : ℤ) (hi : i ≤ 0)
     {V W : (trivializingProperty A).FullSubcategory} (f : V ⟶ W) :
     haveI := neZero_twoSubToNat hi
@@ -293,6 +295,10 @@ noncomputable def cofinalNonposATransition (i : ℤ) (hi : i ≤ 0)
   haveI := neZero_twoSubToNat hi
   (PontryaginDual.map (layerHomToMulCont
       ((finiteLayerSystem A (2 - i).toNat).map ((trivializingProperty A).ι.map f).op))).toMonoidHom
+
+-- Transparent wrapper: tagged so consumers see through it at `.implicit` transparency
+-- (PORT_STANDARD.md §3 rule 3).
+attribute [implicit_reducible] cofinalNonposATransition
 
 /-- **First intermediate transition `tau1 f`** between the `f1`-targets at `V` and
 `W`, for a morphism `f : V ⟶ W` of the trivializing subsystem: the Hom-side

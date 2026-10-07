@@ -109,7 +109,7 @@ notes: |
   same shape as the tagged completeStandardComplexConnectData). `forget₂ChainComplexIso` untouched (a def; seamcheck does not
   row it), no verdict needed. seamcheck before: 3 checked, 3 fail, 1 declared, 2 hidden, hidden ours 1; after: 4 checked
   (+ forget₂ConnectData_d₀ OK), 3 fail, 2 declared, hidden ours 0 (the remaining hidden row `uncurry_unitIsoSelf_inv` is
-  Mathlib-only). GATE: see final report.
+  Mathlib-only). GATE PASS (bash scripts/port-gate.sh, full build 5139 jobs green).
 
   Lessons:
   - next time, key a dotted declaration's annotation by its LAST name component (`<Mod>::<flag>::contractible`, not

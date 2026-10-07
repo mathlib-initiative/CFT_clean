@@ -87,8 +87,11 @@ notes: |
   rules 2-4 OK; layerKerInfLeftMap_refl decided clean; quotientToCoinvariantsIndCorLayerIso_hom_mk (inherited) stays undecided (4M
   whnf timeout, report §4). Filed non-blocking port-slab-18-followup-1 (re-try the diamond-based difficult verdicts
   homLayerCoeffReductionIso, genuineResIhomFixedIso with l50-2's explicit-hV2 ext idiom; TechDebt §F45). Report
-  tasks/sources/slab-18-report.md, dashboard/slabs/slab-18.json, TechDebt §P18 + §F45 + Part II §8/§16/§20/§F44 sharpening
-  (+68/-6), 53 tasks marked `harvested: port-slab-18-finalize`.
+  tasks/sources/slab-18-report.md, dashboard/slabs/slab-18.json, TechDebt §P18 + §F45 + Part II §8/§16/§20 sharpening,
+  53 tasks marked `harvested: port-slab-18-finalize`. Review round 1 (7b): three additions restated existing rules
+  (rfl-lemma sets in `simp only` = §20's rfl-lemma entry; rebuild under a running seamcheck = §20's scratch-copy rule;
+  cast-free `Subsingleton.elim` rebuild = §16's diamond entry); folded into those entries in place, P18 pointers and
+  number sources (`.lake/fin/ledger.py`, `.lake/fin/static.py`) fixed. Net TechDebt growth +61.
   Lessons:
   - Next time a 1M `blockours: HB-TIMEOUT` row's allow probe FAILs, copy seam_allow_probe.py with `.take 400` raised to ~12000
     before probing candidate sets: the full `ARG` type mismatch named the definition (`tateSurjInflation` under its tagged alias)
@@ -101,3 +104,5 @@ notes: |
   - Watch for the harvest window: `git diff --name-only <prev finalize tip> HEAD -- tasks/` misses the chunks the previous
     finalize deferred; intersect the candidate list with `git diff --name-only <prev finalize session-1 base> HEAD` (53 here, 17
     of them deferred by report-17).
+  - Next time a finalize harvests a lesson into TechDebt, grep the file for the lesson's key token (`Iso.trans_hom`,
+    `Subsingleton.elim`, `seamcheck reads`) first and sharpen the hit in place: round 1 was rejected for three restatements.

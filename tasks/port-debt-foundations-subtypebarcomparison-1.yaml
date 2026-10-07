@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-subtypebarcomparison-1
 title: 'Debt reduction: CFT/Foundations/SubtypeBarComparison.lean — 1 set_option, 6 erw: restate standardComplex d-on-single
   at the hom spelling; re-test the respectTransparency flag vs the landed restrictedS'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: The module carries one scoped core flag (`backward.isDefEq.respectTransparency false` on `barCmpComponent`, line
@@ -105,3 +105,37 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 6, "change": 8, "respectTransparency": 1, "heartbeats_or_recdepth": 0}.
+  Completed 2026-10-04 (worker). Counts before -> after: set_option_core 1 -> 0; erw (per-rewrite) 6 -> 0; change 8 -> 8.
+  seamcheck before/after: 5 FAIL rows both times, hidden ours 2 -> 2 (unchanged, both inherited: `barCmpLift_covers`
+  needs barCmpZero (in dashboard/seam-baseline.json); `barCmpComponent_hom_single` needs barCmpComponent (text unchanged
+  since merge base; barCmpComponent has an api-lemma verdict)); the new helper passes at .implicit. GATE PASS (also with
+  PORT_GATE_SEAM_CACHE=none); sigdiff vs port/cft rule 5 OK.
+  Per-site outcomes:
+  - L61 respectTransparency on barCmpComponent: REMOVED. Not freed by the restrictedStandardComplex tag alone: `ext c`
+    introduced `c : ((classifyingSpaceUniversalCover ↥H).obj _).V`, so the later rw of `ofMulAction_single` saw an
+    ill-typed-at-.implicit target. Replaced `ext c` by `refine MonoidAlgebra.lhom_ext' fun (c : Fin (n + 1) → ↥H) =>
+    LinearMap.ext_ring ?_` (binder ascription fixes the carrier spelling); the existing `change` stays (dropping it leaves
+    `Representation.linearize … classifyingSpaceUniversalCover` and `MonoidHom.comp ((standardComplex k G).X n).ρ` which
+    `ofMulAction_single` does not match).
+  - L121 d_apply x2, L122 d_of x2: REMOVED via new `@[simp] standardComplex_d_hom_single` (term proof
+    `(d_apply k G (single c r)).trans (d_single c r)`; a `rw [d_apply]` inside the helper fails because Mathlib's
+    `d_apply` statement is itself ill-typed at .implicit — the term-mode `trans` elaborates fine and seamcheck passes it).
+  - L122 map_sum: REMOVED, plain `rw` after the helper.
+  - L124 barCmpComponent_hom_single: REMOVED; plain `rw`/`simp only` fail (Eq carrier is `↑((standardComplex k G).X j)`
+    while the lemma lives at `↑((restrictedStandardComplex H).X j)`), so the leaf is
+    `exact (barCmpComponent_hom_single H j (c ∘ p.succAbove) _).symm` (comp-assoc + res-carrier defeq, inside a def
+    field, which seamcheck does not check).
+  - Stale `occurrences` entry for the barCmpComponent flag deleted from dashboard/annotations.json (flag gone).
+  - change at L117 (restricted→standard differential): kept; no `restrictedStandardComplex` d-API lemma exists and
+    removing it makes `standardComplex_d_hom_single` miss.
+  Lessons:
+  - Next time a removed respectTransparency flag breaks an `ext c` proof on a `Rep.standardComplex` carrier, replace
+    `ext c` by `MonoidAlgebra.lhom_ext' fun (c : Fin (n + 1) → G) => LinearMap.ext_ring ?_`: the ascription keeps the
+    index tuple at `Fin _ → G` instead of `(classifyingSpaceUniversalCover G).obj _).V`, which is what kills `rw`.
+  - Next time Mathlib's lemma is stated under `respectTransparency.types false` (e.g. `Rep.standardComplex.d_apply`),
+    restate it as a CFT-local lemma proved in term mode with `.trans` — `rw [d_apply]` fails even inside the restatement,
+    but the term elaborates and passes seamcheck, and consumers then use plain `rw`.
+  - Watch for: seamcheck checks theorems only (13 here), not proof fields of a `def` like `barCmp.comm'`, so seams there
+    are unmeasured; also, changing the text of an inherited hidden-ours theorem (`barCmpComponent_hom_single`) makes it
+    charged — leave it untouched unless the seam is actually removed (a `rw [barCmpComponent, Rep.hom_ofHom]` attempt
+    fails: the def body itself is ill-typed at .implicit against the classifyingSpaceUniversalCover carrier).

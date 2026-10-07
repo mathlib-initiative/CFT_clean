@@ -93,7 +93,9 @@ lemma chainCarrierEquiv_single (n : ℕ) (g : Fin n → ↥H) (a : A.V) :
 chain half, between the scalar-restricted inhomogeneous chains of
 `Rep.res H.subtype A` and the inhomogeneous chains of the model.  Every additive
 equivalence between `ℤ`-modules is `ℤ`-linear (`AddEquiv.toIntLinearEquiv`), so no
-scalar-restriction bookkeeping is needed at the carrier level. -/
+scalar-restriction bookkeeping is needed at the carrier level.  Tagged
+`@[implicit_reducible]`: it is the relabel `(chainCarrierEquiv A H n).toIntLinearEquiv`. -/
+@[implicit_reducible]
 noncomputable def chainEquiv (n : ℕ) :
     ((ModuleCat.restrictScalars (algebraMap ℤ k)).obj
         ((inhomogeneousChains (Rep.res H.subtype A)).X n))
@@ -157,7 +159,6 @@ lemma chainCarrierEquiv_comm_d (n : ℕ)
 
 /-! ### The norm-seam commutation -/
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The pointwise norm-reindexing identity underlying the seam commutation:
 `φ.symm (norm_src a) = norm_mod (φ.symm a)`, where the norm `∑_σ σ • a` reindexes
 over `↥H₀` back to `↥H` along `e.subgroupMap : ↥H ≃* ↥H₀`. -/
@@ -175,27 +176,36 @@ lemma norm_comm (a : A.V) :
   intro h _
   rw [res_ModelRep_ρ_apply', LinearEquiv.apply_symm_apply, Rep.coe_res_obj_ρ']
   congr 3
-  exact (MulEquiv.apply_symm_apply (Shrink.mulEquiv.{0} (α := Γ)) (H.subtype h)).symm
+  rw [MulEquiv.toEquiv_eq_coe, MulEquiv.coe_toEquiv, MulEquiv.coe_subgroupMap_apply,
+    MulEquiv.apply_symm_apply, Subgroup.subtype_apply]
 
-set_option backward.isDefEq.respectTransparency false in
+/-- `cochainEquiv_apply` with the argument at the unrestricted carrier
+`(inhomogeneousCochains (Rep.res H.subtype A)).X n` (the codomain spelling of
+`Rep.tateNorm`), so that it rewrites goals whose argument is not displayed through
+`ModuleCat.restrictScalars`. -/
+lemma cochainEquiv_apply_of_X (n : ℕ) (f : (inhomogeneousCochains (Rep.res H.subtype A)).X n)
+    (g₀ : Fin n → ↥(modelSubgroup H)) :
+    cochainEquiv A H n f g₀ =
+      (Shrink.linearEquiv.{0} ℤ A.V).symm (f fun t => ((modelGroupEquiv Γ).subgroupMap H).symm
+        (g₀ t)) :=
+  cochainEquiv_apply A H n f g₀
+
 /-- Commutation of the reindex `LinearEquiv`s with the Tate norm seam
 `Rep.tateNorm` (the connecting differential of the Tate complex at `-1 → 0`). -/
 lemma tateNorm_comm (x : (inhomogeneousChains (Rep.res H.subtype A)).X 0) :
     cochainEquiv A H 0 ((Rep.tateNorm (Rep.res H.subtype A)).hom x)
       = (Rep.tateNorm (Rep.res (modelSubgroup H).subtype (ModelRep A))).hom
           (chainCarrierEquiv A H 0 x) := by
+  funext g₀
+  rw [cochainEquiv_apply_of_X]
   induction x using Finsupp.induction_linear with
-  | zero =>
-    rw [map_zero, map_zero, map_zero]
-    exact (map_zero _).symm
+  | zero => rw [map_zero, map_zero, map_zero, Pi.zero_apply, Pi.zero_apply, map_zero]
   | add p q hp hq =>
-    rw [map_add]
-    rw [map_add]
-    rw [map_add, map_add, hp, hq]
+    rw [map_add, map_add, Pi.add_apply, map_add, map_add, Pi.add_apply, hp, hq]
   | single g a =>
-    funext g₀
-    rw [Rep.tateNorm_eq, Rep.tateNorm_eq, chainCarrierEquiv_single, cochainEquiv_apply]
-    simp only [ModuleCat.hom_ofHom, Finsupp.lsum_single, LinearMap.pi_apply]
+    rw [Rep.tateNorm_eq, Rep.tateNorm_eq, chainCarrierEquiv_single, ModuleCat.hom_ofHom,
+      ModuleCat.hom_ofHom, Finsupp.lsum_single, Finsupp.lsum_single, LinearMap.pi_apply,
+      LinearMap.pi_apply]
     exact norm_comm A H a
 
 /-! ### The Tate-complex `LinearEquiv` -/
@@ -213,9 +223,38 @@ noncomputable def tateEquiv (i : ℤ) :
   | Int.ofNat n => cochainEquiv A H n
   | Int.negSucc n => chainEquiv A H n
 
+/-- `tateEquiv` in nonnegative degrees is `cochainEquiv`. -/
+lemma tateEquiv_ofNat_apply (n : ℕ)
+    (x : (((ModuleCat.restrictScalars (algebraMap ℤ k)).mapHomologicalComplex
+          (ComplexShape.up ℤ)).obj (tateComplex (Rep.res H.subtype A))).X (Int.ofNat n)) :
+    tateEquiv A H (Int.ofNat n) x = cochainEquiv A H n x := by
+  rw [tateEquiv]
+
+/-- `tateEquiv` in negative degrees is `chainEquiv`. -/
+lemma tateEquiv_negSucc_apply (n : ℕ)
+    (x : (((ModuleCat.restrictScalars (algebraMap ℤ k)).mapHomologicalComplex
+          (ComplexShape.up ℤ)).obj (tateComplex (Rep.res H.subtype A))).X (Int.negSucc n)) :
+    tateEquiv A H (Int.negSucc n) x = chainEquiv A H n x := by
+  rw [tateEquiv]
+
 /-! ### The Tate-cohomology `IsZero` transfer -/
 
-set_option backward.isDefEq.respectTransparency false in
+/-- The Tate differential `d n (n + 1)` in the `Int.ofNat` spelling produced by case analysis
+on the degree is the inhomogeneous-cochain differential. -/
+lemma tateComplex_d_ofNat_add_one {R G : Type u} [CommRing R] [Group G] [Fintype G]
+    (M : Rep R G) (m : ℕ) :
+    (tateComplex M).d (Int.ofNat m) (Int.ofNat m + 1) = inhomogeneousCochains.d M m := by
+  simp only [Int.ofNat_eq_natCast, tateComplex_d_ofNat, CochainComplex.of_d]
+
+/-- The Tate differential `d (-(m+2)) (-(m+1))` in the `Int.negSucc` spelling produced by case
+analysis on the degree is the inhomogeneous-chain differential. -/
+lemma tateComplex_d_negSucc_add_one {R G : Type u} [CommRing R] [Group G] [Fintype G]
+    (M : Rep R G) (m : ℕ) :
+    (tateComplex M).d (Int.negSucc (m + 1)) (Int.negSucc (m + 1) + 1)
+      = inhomogeneousChains.d M m := by
+  change (tateComplex M).d (-((m : ℤ) + 2)) (-((m : ℤ) + 1)) = _
+  simp only [tateComplex_d_neg, ChainComplex.of_d]
+
 /-- **Deliverable C (Tate).**  Two-way `IsZero` transfer of Tate cohomology across
 the Type-0 `ℤ`-model, for every subgroup `H ≤ Γ` and degree `n : ℤ`. -/
 theorem isZero_tateCohomology_model_iff (n : ℤ) :
@@ -238,44 +277,23 @@ theorem isZero_tateCohomology_model_iff (n : ℤ) :
     subst hrel
     obtain (m | m) := i
     · -- `i = m ≥ 0`: cochain differential
-      have hd : (((ModuleCat.restrictScalars (algebraMap ℤ k)).mapHomologicalComplex
-            (ComplexShape.up ℤ)).obj (tateComplex (Rep.res H.subtype A))).d
-              (Int.ofNat m) (Int.ofNat m + 1)
-            = (ModuleCat.restrictScalars (algebraMap ℤ k)).map
-                (inhomogeneousCochains.d (Rep.res H.subtype A) m) := by
-        have hsrc : (tateComplex (Rep.res H.subtype A)).d (Int.ofNat m) (Int.ofNat m + 1)
-            = inhomogeneousCochains.d (Rep.res H.subtype A) m := by
-          simp only [Int.ofNat_eq_natCast, tateComplex_d_ofNat, CochainComplex.of_d]
-        rw [hCd]; exact congrArg _ hsrc
-      have hd₀ : (tateComplex (Rep.res (modelSubgroup H).subtype (ModelRep A))).d
-              (Int.ofNat m) (Int.ofNat m + 1)
-            = (inhomogeneousCochains.d (Rep.res (modelSubgroup H).subtype (ModelRep A)) m) := by
-        simp only [Int.ofNat_eq_natCast, tateComplex_d_ofNat, CochainComplex.of_d]
-      rw [hd, hd₀]
+      have e (y) : tateEquiv A H (Int.ofNat m + 1) y = cochainEquiv A H (m + 1) y :=
+        tateEquiv_ofNat_apply A H (m + 1) y
+      rw [tateEquiv_ofNat_apply, e, hCd, tateComplex_d_ofNat_add_one,
+        tateComplex_d_ofNat_add_one]
       exact cochainEquiv_comm_d A H m x
     · obtain (_ | m) := m
       · -- `i = -1`, `j = 0`: the norm seam.  The connecting differential
         -- `d (negSucc 0) (negSucc 0 + 1) = tateNorm` holds definitionally.
-        rw [hCd]
+        have e (y) : tateEquiv A H (Int.negSucc 0 + 1) y = cochainEquiv A H 0 y :=
+          tateEquiv_ofNat_apply A H 0 y
+        rw [tateEquiv_negSucc_apply, e, hCd]
         exact tateNorm_comm A H x
       · -- `i = -(m+2)`, `j = -(m+1)`: chain differential
-        have hd : (((ModuleCat.restrictScalars (algebraMap ℤ k)).mapHomologicalComplex
-              (ComplexShape.up ℤ)).obj (tateComplex (Rep.res H.subtype A))).d
-                (Int.negSucc (m + 1)) (Int.negSucc (m + 1) + 1)
-              = (ModuleCat.restrictScalars (algebraMap ℤ k)).map
-                  (inhomogeneousChains.d (Rep.res H.subtype A) m) := by
-          -- `negSucc (m+1) = -(m+2)` and `negSucc (m+1) + 1 = -(m+1)` definitionally
-          have hsrc : (tateComplex (Rep.res H.subtype A)).d (-((m : ℤ) + 2)) (-((m : ℤ) + 1))
-              = inhomogeneousChains.d (Rep.res H.subtype A) m := by
-            simp only [tateComplex_d_neg, ChainComplex.of_d]
-          rw [hCd]; exact congrArg _ hsrc
-        have hd₀ : (tateComplex (Rep.res (modelSubgroup H).subtype (ModelRep A))).d
-                (Int.negSucc (m + 1)) (Int.negSucc (m + 1) + 1)
-              = (inhomogeneousChains.d (Rep.res (modelSubgroup H).subtype (ModelRep A)) m) := by
-          change (tateComplex (Rep.res (modelSubgroup H).subtype (ModelRep A))).d
-                (-((m : ℤ) + 2)) (-((m : ℤ) + 1)) = _
-          simp only [tateComplex_d_neg, ChainComplex.of_d]
-        rw [hd, hd₀]
+        have e (y) : tateEquiv A H (Int.negSucc (m + 1) + 1) y = chainEquiv A H m y :=
+          tateEquiv_negSucc_apply A H m y
+        rw [tateEquiv_negSucc_apply, e, hCd, tateComplex_d_negSucc_add_one,
+          tateComplex_d_negSucc_add_one]
         exact chainCarrierEquiv_comm_d A H m x
   · -- not adjacent: both differentials vanish
     rw [HomologicalComplex.shape _ i j hrel,

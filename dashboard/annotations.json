@@ -2706,42 +2706,6 @@
    "depends_on": [],
    "note": "derived-from-file-level"
   },
-  "CFT.Foundations.FiniteRepZeroModelTate::backward.isDefEq.respectTransparency=false::norm_comm": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `norm_comm` needs it. The module glues chainEquiv (i<0) and cochainEquiv (i≥0) into tateEquiv along the Rep.tateNorm seam of tateComplex, so its proofs constantly identify degree-i components of the scalar-restricted tateComplex with chains/cochains spellings across the ℤ-indexed gluing — defeq seams in Tate.lean's complex assembly, not MonoidAlgebra sites (the Finsupp here are inhomogeneous chains with Rep-carrier values, which stay Finsupp). Post-bump strict unification stops seeing those seam identifications, hence the flag.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Unwind after CFT.Foundations.Tate's own flag: the seam spellings this file leans on are Tate's. Then delete and rebuild; residual failures should be fixed by naming the degree-wise tateComplex.X identifications as lemmas (mirroring tateNorm_eq) rather than relying on defeq at the seam.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.FiniteRepZeroModelCochain"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.FiniteRepZeroModelTate::backward.isDefEq.respectTransparency=false::tateNorm_comm": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateNorm_comm` needs it. The module glues chainEquiv (i<0) and cochainEquiv (i≥0) into tateEquiv along the Rep.tateNorm seam of tateComplex, so its proofs constantly identify degree-i components of the scalar-restricted tateComplex with chains/cochains spellings across the ℤ-indexed gluing — defeq seams in Tate.lean's complex assembly, not MonoidAlgebra sites (the Finsupp here are inhomogeneous chains with Rep-carrier values, which stay Finsupp). Post-bump strict unification stops seeing those seam identifications, hence the flag.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Unwind after CFT.Foundations.Tate's own flag: the seam spellings this file leans on are Tate's. Then delete and rebuild; residual failures should be fixed by naming the degree-wise tateComplex.X identifications as lemmas (mirroring tateNorm_eq) rather than relying on defeq at the seam.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.FiniteRepZeroModelCochain"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.FiniteRepZeroModelTate::backward.isDefEq.respectTransparency=false::isZero_tateCohomology_model_iff": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `isZero_tateCohomology_model_iff` needs it. The module glues chainEquiv (i<0) and cochainEquiv (i≥0) into tateEquiv along the Rep.tateNorm seam of tateComplex, so its proofs constantly identify degree-i components of the scalar-restricted tateComplex with chains/cochains spellings across the ℤ-indexed gluing — defeq seams in Tate.lean's complex assembly, not MonoidAlgebra sites (the Finsupp here are inhomogeneous chains with Rep-carrier values, which stay Finsupp). Post-bump strict unification stops seeing those seam identifications, hence the flag.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Unwind after CFT.Foundations.Tate's own flag: the seam spellings this file leans on are Tate's. Then delete and rebuild; residual failures should be fixed by naming the degree-wise tateComplex.X identifications as lemmas (mirroring tateNorm_eq) rather than relying on defeq at the seam.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.FiniteRepZeroModelCochain"
-   ],
-   "note": "derived-from-file-level"
-  },
   "CFT.Foundations.GroupHomologyIsoChangeOfResolution::backward.isDefEq.respectTransparency=false::groupHomologyIso_inv_eq": {
    "cause": "transparency-drift",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `groupHomologyIso_inv_eq` needs it. groupHomologyIso_inv_eq terminates on its final rw with the goal closed only up to the (barResolution k H).complex ≡ barComplex k H middle-object seam — the file's own closing comment says the seam is 'closed at default transparency', i.e. under this flag. The two ShapiroGlueHomology lemmas it chains are stated on opposite sides of that seam, so the terminal unification must cross it; no MonoidAlgebra is touched in this file itself.",
@@ -9816,6 +9780,89 @@
   "note": "Pre-existing hidden seam, re-measured (task port-debt-foundations-transfer-1). Before: needs `[…, CFT.Foundations.hTwoZIsoHOneQModZ, …]` (the proof read `(hTwoZIsoHOneQModZ ·).inv` as `δ` by unfolding). Now `key` rewrites with the new rfl API lemma `hTwoZIsoHOneQModZ_inv` (CFT/Foundations/HMinusTwo.lean) before `exact res_comm_δ (qSES_shortExact G) H 1 2 rfl`, and the load-bearing set is Mathlib-only: (1) `Representation.trivial` — `res_comm_δ`'s H-side `δ` is over the restricted SES `(qSES G).map (Rep.resFunctor H.subtype)`, the goal's over `qSES H`; the two short complexes agree only after `Representation.trivial` unfolds under `Rep.res` (statement-level `Rep.res`/trivial-rep seam, the same as the module's flagged declarations); (2) `Iso.toLinearEquiv`/`LinearEquiv.ofLinearMap`/`LinearMap.ofClass` — the closing `rfl` after `simp only [Iso.toLinearEquiv_symm, Iso.toLinearMap_toLinearEquiv]` identifies `(f ≫ g ≫ h).hom` with the `∘ₗ` of the `toLinearEquiv` legs. Upstream only (Mathlib `Rep.res` of `Rep.trivial`; `Iso.toLinearEquiv` API).",
   "task": "port-debt-foundations-transfer-1",
   "date": "2026-10-05"
+ },
+ "CFT.Foundations.FiniteRepZeroModelTate::upstream::cochainEquiv_apply_of_X": {
+  "cause": "upstream",
+  "needs": [
+   "ModuleCat.restrictScalars",
+   "ModuleCat.RestrictScalars.obj'"
+  ],
+  "note": "Junction lemma added by this task: `cochainEquiv_apply` restated with the argument at the unrestricted carrier `(inhomogeneousCochains (Rep.res H.subtype A)).X n` (the codomain of Mathlib's `Rep.tateNorm`), proved by applying `cochainEquiv_apply`. The statement applies `cochainEquiv` (domain `(ModuleCat.restrictScalars (algebraMap ℤ k)).obj …`) to an element of the `k`-module carrier; the two carriers agree only by unfolding Mathlib's plain defs `ModuleCat.restrictScalars` / `ModuleCat.RestrictScalars.obj'` (seamcheck .lake/seams5.json, needs_ours = []). Upstream: a reducible carrier for `ModuleCat.restrictScalars` objects (or a `restrictScalars` carrier equiv API) in Mathlib.",
+  "task": "port-debt-foundations-finiterepzeromodeltate-1",
+  "date": "2026-10-07"
+ },
+ "CFT.Foundations.FiniteRepZeroModelTate::upstream::isZero_tateCohomology_model_iff": {
+  "cause": "upstream",
+  "needs": [
+   "ModuleCat.restrictScalars",
+   "ModuleCat.RestrictScalars.obj'",
+   "ModuleCat.RestrictScalars.map'",
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.X",
+   "CochainComplex.ConnectData.d",
+   "tateComplexConnectData",
+   "tateComplexFunctor",
+   "tateCohomologyFunctor",
+   "HomologicalComplex.homologyFunctor",
+   "AddEquiv.toIntLinearEquiv",
+   "AddEquiv.toLinearEquiv"
+  ],
+  "note": "RELOCATED, not reduced: the `set_option backward.isDefEq.respectTransparency false in` on this theorem was removed (task port-debt-foundations-finiterepzeromodeltate-1). The ours part of the seam is gone: `chainEquiv` tagged `@[implicit_reducible]` (relabel `(chainCarrierEquiv A H n).toIntLinearEquiv`, verdict dashboard/definitions/CFT.Foundations.chainEquiv.json) and `tateEquiv` given the equation-lemma API `tateEquiv_ofNat_apply`/`tateEquiv_negSucc_apply` (verdict dashboard/definitions/CFT.Foundations.tateEquiv.json); seamcheck .lake/seams5.json then reports needs_ours = []. What remains is Mathlib's: the degree-`i` object of `tateComplex` (built with `CochainComplex.ConnectData` from `tateComplexConnectData`) is identified with the (restrict-scalars) inhomogeneous chains/cochains only by unfolding `CochainComplex.ConnectData.{cochainComplex,X,d}`, `ModuleCat.restrictScalars`/`RestrictScalars.{obj',map'}`, the opening `change` from `tateCohomology` to `homology` unfolds `tateCohomologyFunctor`/`tateComplexFunctor`/`HomologicalComplex.homologyFunctor`, and `chainEquiv`'s coercion unfolds `AddEquiv.toIntLinearEquiv`. Same family as the `CFT.Duality.PresentationHomologyIso::upstream::*` rows. Upstream: Mathlib `tateComplex_X_ofNat`/`_negSucc` identification isos (or reducible `ConnectData.X`).",
+  "task": "port-debt-foundations-finiterepzeromodeltate-1",
+  "date": "2026-10-07"
+ },
+ "CFT.Foundations.FiniteRepZeroModelTate::upstream::tateComplex_d_negSucc_add_one": {
+  "cause": "upstream",
+  "needs": [
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.X",
+   "CochainComplex.ConnectData.d"
+  ],
+  "note": "Junction lemma added by this task (extracted from `isZero_tateCohomology_model_iff`, where it was a `have` under the flag): Mathlib's `tateComplex_d_neg` restated at the `Int.negSucc (m + 1)` / `Int.negSucc (m + 1) + 1` indices produced by case analysis, with the raw `inhomogeneousChains.d M m` on the right. Its statement types `inhomogeneousChains.d M m` as a map between `(tateComplex M).X` objects, which agree with the chain objects only by unfolding Mathlib's `CochainComplex.ConnectData.{cochainComplex,X,d}` — Mathlib's own `tateComplex_d_neg` (`:= rfl`) carries the same seam. needs_ours = [] (seamcheck .lake/seams5.json). Upstream: as for `isZero_tateCohomology_model_iff`.",
+  "task": "port-debt-foundations-finiterepzeromodeltate-1",
+  "date": "2026-10-07"
+ },
+ "CFT.Foundations.FiniteRepZeroModelTate::upstream::tateComplex_d_ofNat_add_one": {
+  "cause": "upstream",
+  "needs": [
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.X",
+   "CochainComplex.ConnectData.d"
+  ],
+  "note": "Junction lemma added by this task (extracted from `isZero_tateCohomology_model_iff`): Mathlib's `tateComplex_d_ofNat` restated at the `Int.ofNat m` / `Int.ofNat m + 1` indices produced by case analysis, with the raw `inhomogeneousCochains.d M m` on the right. Cross-type statement through Mathlib's `CochainComplex.ConnectData.{cochainComplex,X,d}`, exactly as Mathlib's own `tateComplex_d_ofNat` (`:= rfl`). needs_ours = [] (seamcheck .lake/seams5.json).",
+  "task": "port-debt-foundations-finiterepzeromodeltate-1",
+  "date": "2026-10-07"
+ },
+ "CFT.Foundations.FiniteRepZeroModelTate::upstream::tateEquiv_negSucc_apply": {
+  "cause": "upstream",
+  "needs": [
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.X"
+  ],
+  "note": "API lemma for the CFT definition `tateEquiv` (verdict dashboard/definitions/CFT.Foundations.tateEquiv.json), proved by its equation lemma (`rw [tateEquiv]`), not by unfolding. The statement applies `chainEquiv A H n` to an element of `((restrictScalars).mapHomologicalComplex _).obj (tateComplex _)).X (Int.negSucc n)`, which is the chain object only through Mathlib's `CochainComplex.ConnectData.{cochainComplex,X}`. needs_ours = [] (seamcheck .lake/seams5.json).",
+  "task": "port-debt-foundations-finiterepzeromodeltate-1",
+  "date": "2026-10-07"
+ },
+ "CFT.Foundations.FiniteRepZeroModelTate::upstream::tateEquiv_ofNat_apply": {
+  "cause": "upstream",
+  "needs": [
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.X",
+   "ZSMul.zsmul"
+  ],
+  "note": "API lemma for the CFT definition `tateEquiv` (verdict dashboard/definitions/CFT.Foundations.tateEquiv.json), proved by its equation lemma (`rw [tateEquiv]`). The statement applies `cochainEquiv A H n` to an element of the degree-`Int.ofNat n` object of the restrict-scalars Tate complex, the cochain object only through Mathlib's `CochainComplex.ConnectData.{cochainComplex,X}` (`ZSMul.zsmul`: the ℤ-module structure on that object). needs_ours = [] (seamcheck .lake/seams5.json).",
+  "task": "port-debt-foundations-finiterepzeromodeltate-1",
+  "date": "2026-10-07"
+ },
+ "CFT.Foundations.FiniteRepZeroModelTate::upstream::tateNorm_comm": {
+  "cause": "upstream",
+  "needs": [
+   "ModuleCat.restrictScalars",
+   "ModuleCat.RestrictScalars.obj'"
+  ],
+  "note": "RELOCATED, not reduced: the `set_option backward.isDefEq.respectTransparency false in` on this lemma was removed (task port-debt-foundations-finiterepzeromodeltate-1); the proof now goes through the junction lemma `cochainEquiv_apply_of_X` and plain `rw`. The remaining seam is in the statement itself: it applies `cochainEquiv A H 0` (domain the `ModuleCat.restrictScalars (algebraMap ℤ k)` object) to `(Rep.tateNorm _).hom x`, an element of the `k`-module carrier, which typechecks only by unfolding Mathlib's `ModuleCat.restrictScalars` / `ModuleCat.RestrictScalars.obj'`. needs_ours = [] (seamcheck .lake/seams5.json). Upstream: as for `cochainEquiv_apply_of_X`.",
+  "task": "port-debt-foundations-finiterepzeromodeltate-1",
+  "date": "2026-10-07"
  },
  "CFT.Foundations.FreeTensorHomDualityNaturality::upstream::comp_freeDualIso_inv_hom_apply": {
   "cause": "upstream",

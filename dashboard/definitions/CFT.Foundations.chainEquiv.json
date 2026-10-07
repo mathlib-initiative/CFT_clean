@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.chainEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `chainEquiv` in CFT/Foundations/FiniteRepZeroModelTate.lean (its defining module).",
+   "outcome": "WORKS. `chainEquiv A H n := (chainCarrierEquiv A H n).toIntLinearEquiv` is a pure relabel of an existing `AddEquiv` as a `ℤ`-linear equivalence (an iso relabel, PORT_STANDARD §3). After the tag it is no longer in the load-bearing set of `isZero_tateCohomology_model_iff` (whose `respectTransparency` flag was removed in the same contribution). No consumer outside this module.",
+   "evidence": "seamcheck before (.lake/seams.json, flag still on): isZero_tateCohomology_model_iff needs_ours = [CFT.Foundations.chainEquiv, CFT.Foundations.tateEquiv]; after the tag + tateEquiv API lemmas, flag removed (.lake/seams5.json): needs_ours = [] on every row of the module. An API-lemma alternative (`chainEquiv_apply : chainEquiv A H n x = chainCarrierEquiv A H n x` by `rw [chainEquiv, AddEquiv.coe_toIntLinearEquiv]`) failed: `Did not find an occurrence of the pattern ⇑(AddEquiv.toIntLinearEquiv ?e)` (the coercion's module instances differ by the restrict-scalars carrier)."
+  }
+ ],
+ "reason": "Transparent wrapper (`AddEquiv.toIntLinearEquiv` of `chainCarrierEquiv`) — tagged; the seam that needed it is cleared and the module builds green.",
+ "wrapper": "`(chainCarrierEquiv A H n).toIntLinearEquiv` — relabel of a known `AddEquiv`.",
+ "task": "port-debt-foundations-finiterepzeromodeltate-1",
+ "date": "2026-10-07"
+}

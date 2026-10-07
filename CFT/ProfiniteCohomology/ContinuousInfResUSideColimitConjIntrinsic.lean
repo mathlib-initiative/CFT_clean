@@ -687,7 +687,7 @@ ordinary-group-cohomology heart of the finite-quotient match, obtained after the
 continuous↔ordinary reduction `uSideLayerQuotConj_ordinary`; it is a naturality
 square of `groupCohomology.map` under the layer identification. -/
 -- blueprint.tex triviality:sylow (2) — layerTransportMap intertwines the ordinary conjugations
--- Length (72 lines, half of them comments): necessary — three independent steps (fold the
+-- Length (78 lines, half of them comments): necessary — three independent steps (fold the
 -- ordinary avatar into one `groupCohomology.map`, the group-theoretic conjugation identity
 -- `hHom`, the coefficient comparison).  Step 1 is the extracted
 -- `groupCohomology_functor_map_comp_map`; `hHom` is a single-use identity about this layer's

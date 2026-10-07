@@ -11805,22 +11805,6 @@
   ],
   "note": "Deflation–cup leg braided to the native slot: the statement's cup `tateCup (res A) (res B) (res C) ((resFunctor π).map φ)` and the inflation leg `tateSurjInflation` only line up after unfolding both (seamcheck: not fully captured, the minimised set is an upper bound). Both definitions already have verdicts (`tateCup`: difficult); declared per rule 3. (verdict: dashboard/definitions/CFT.ClassFormations.tateSurjInflation.json, api-lemma); (verdict: dashboard/definitions/CFT.Cup.tateCup.json, difficult)"
  },
- "CFT.ClassFormations.DeflationSurjNegCochain::backward.isDefEq.respectTransparency.types=false::deflationTermNegLift_mem_cycles": {
-  "cause": "upstream",
-  "needs": [
-   "HomologicalComplex.shortComplexFunctor"
-  ],
-  "note": "Port-source `respectTransparency.types false` marker, load-bearing (removing it breaks the build: `rewrite` fails / type mismatch). The load-bearing set is Mathlib-only: the term-level `tateComplex`/`inhomogeneousChains` short complexes are read through `HomologicalComplex.shortComplexFunctor` and the homology functors; no Mathlib API states the needed `sc`/`homology` component equations for `tateCohomologyFunctor` (TechDebt.md Part III, 'Mathlib's Tate functor has no map equation'). (`deflationTermNegLift` itself was tagged and left the load-bearing set.)"
- },
- "CFT.ClassFormations.DeflationSurjNegCochain::backward.isDefEq.respectTransparency.types=false::deflation_apply_negClass": {
-  "cause": "upstream",
-  "needs": [
-   "HomologicalComplex.homologyFunctor",
-   "HomologicalComplex.shortComplexFunctor",
-   "tateCohomologyFunctor"
-  ],
-  "note": "Port-source `respectTransparency.types false` marker, load-bearing (removing it breaks the build: `rewrite` fails / type mismatch). The load-bearing set is Mathlib-only: the term-level `tateComplex`/`inhomogeneousChains` short complexes are read through `HomologicalComplex.shortComplexFunctor` and the homology functors; no Mathlib API states the needed `sc`/`homology` component equations for `tateCohomologyFunctor` (TechDebt.md Part III, 'Mathlib's Tate functor has no map equation')."
- },
  "CFT.ClassFormations.DeflationSurjNegCochain::backward.isDefEq.respectTransparency.types=false::deflation_tateNeg_desc_plain": {
   "cause": "upstream",
   "needs": [
@@ -11833,10 +11817,9 @@
  "CFT.ClassFormations.DeflationSurjNegCochain::backward.isDefEq.respectTransparency=false::tateSurjDeflation_tateNegClass": {
   "cause": "construction",
   "needs": [
-   "CFT.ClassFormations.tateSurjDeflation",
    "CFT.ClassFormations.kerQuotEquiv"
   ],
-  "note": "Port-source marker kept: the proof is `simp only [tateSurjDeflation, …]; rw [deflation_apply_negClass …]`, and the statement repeats the inline `simp only [kerQuotEquiv, …]` proof of the compatible pair. Both definitions already have verdicts; declared per rule 3. (verdict: dashboard/definitions/CFT.ClassFormations.tateSurjDeflation.json, api-lemma); (verdict: dashboard/definitions/CFT.ClassFormations.kerQuotEquiv.json, api-lemma)"
+  "note": "Marker kept (load-bearing for the STATEMENT, not the proof): the statement's inline compatible-pair proof `fun x => by simp only [kerQuotEquiv, …, Equiv.coe_fn_mk, QuotientGroup.kerLift_mk]` is part of the type (rule 5) and fails without the flag (`Equiv.coe_fn_mk`/`kerLift_mk` do not fire: unsolved `{ toFun := ⇑(QuotientGroup.kerLift π), … } ↑x = π x`). The proof was repointed to the rfl-API `tateSurjDeflation_eq_deflation_comp_deflCoeffIso_inv` + `deflCoeffIso_eq` (port-debt-classformations-deflationsurjnegcochain-1), so `tateSurjDeflation` left the load-bearing set; only the statement's `kerQuotEquiv` unfolding remains. (verdict: dashboard/definitions/CFT.ClassFormations.kerQuotEquiv.json, api-lemma)"
  },
  "CFT.ClassFormations.ReciprocityInflGamma::erw=::reciprocityLayerCohMap_section": {
   "cause": "upstream",
@@ -12865,5 +12848,25 @@
    "CFT.ClassFormations.residualCoeffReconIso"
   ],
   "note": "After `rw [residualInflationHgammaPsi]` and the `fixedInflIso` API lemma `fixedInflIso_inv_eq_fixedIncl` (verdict `api-lemma`), `Subtype.ext; Subtype.ext; rfl` still sees through the structure-built isos `cofinalResidualLayerCollapseIso` / `residualCoeffReconIsoC` (`layerQuotientInvariantsIso`/`residualCoeffRecon*` verdict `api-lemma`, cited, not re-spent). Task port-classformations-l63-1."
+ },
+ "CFT.ClassFormations.DeflationSurjNegCochain::upstream::deflationTermNegLift_mem_cycles": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.shortComplexFunctor"
+  ],
+  "note": "Flag removed by port-debt-classformations-deflationsurjnegcochain-1 (RELOCATED, not a reduction): the proof now elaborates flag-free (`exact h3` through the tagged `deflationTermNegLift`/`deflationChainsTerm`) but the term still fails the `.implicit` re-check on Mathlib-only constants: the cocycle memberships are spelled through `HomologicalComplex.shortComplexFunctor` (`(K.sc i).g` vs `K.d i (next i)`, Mathlib's `shortComplexFunctor_obj_g` is a default-transparency `rfl`). No CFT constant in the load-bearing set; same Mathlib seam as the private helper `chainsMap_f_mem_ker_sc_g'`.",
+  "task": "port-debt-classformations-deflationsurjnegcochain-1",
+  "date": "2026-10-08"
+ },
+ "CFT.ClassFormations.DeflationSurjNegCochain::upstream::deflation_apply_negClass": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "HomologicalComplex.shortComplexFunctor",
+   "tateCohomologyFunctor"
+  ],
+  "note": "Flag removed by port-debt-classformations-deflationsurjnegcochain-1 (RELOCATED, not a reduction): the proof is now `rw [← deflation_tateNeg_desc_plain …]; exact (ModuleCat.inv_hom_apply _ _).symm` and elaborates flag-free, but the term inherits the statement-level Mathlib seam of `deflation_tateNeg_desc_plain`: `deflation … : tateCohomology _ q ⟶ _` is applied to `moduleCatHomologyIso.inv` landing in `(sc q).homology`, which agree only by unfolding `tateCohomologyFunctor` / `HomologicalComplex.homologyFunctor` / `shortComplexFunctor` (Mathlib's Tate functor has no object/map equation, TechDebt.md Part III). No CFT constant in the load-bearing set.",
+  "task": "port-debt-classformations-deflationsurjnegcochain-1",
+  "date": "2026-10-08"
  }
 }

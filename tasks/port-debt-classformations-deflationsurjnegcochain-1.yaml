@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-deflationsurjnegcochain-1
 title: 'Debt reduction: CFT.ClassFormations.DeflationSurjNegCochain — 4 set_option, 0 erw: repoint surj deflation to rfl-API;
   confirm 3 upstream Tate-functor markers'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'DeflationSurjNegCochain.lean carries 4 scoped core set_option sites (all backward.isDefEq.respectTransparency family),
@@ -101,3 +101,37 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 4, "erw": 0, "change": 0, "respectTransparency": 4, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-08 (worker). Counts before → after: set_option_core 4 → 2, erw 0 → 0, change 0 → 0, show 0 → 0.
+  seamcheck: hidden ours 0 → 0; declared ours 1 (tateSurjDeflation_tateNegClass, needs kerQuotEquiv only). GATE PASS,
+  sigdiff rule 5 OK.
+  Per-site outcome:
+  - L106 deflationTermNegLift_mem_cycles (.types false): flag REMOVED, RELOCATED. `simpa only [deflationTermNegLift, …]`
+    replaced by `exact h3` (both defs already implicit_reducible). Term still fails the .implicit re-check on
+    Mathlib-only `HomologicalComplex.shortComplexFunctor` → annotation re-keyed to
+    `CFT.ClassFormations.DeflationSurjNegCochain::upstream::deflationTermNegLift_mem_cycles`.
+  - L129 deflation_tateNeg_desc_plain (.types false): KEPT. Flag-free, `simp only [ModuleCat.comp_apply]` makes no
+    progress because the STATEMENT is not type-correct at .implicit: `moduleCatHomologyIso.inv` is applied to
+    `Submodule.Quotient.mk z : ker/range` where `↑(sc q).moduleCatLeftHomologyData.H` is expected, and its output
+    `(sc q).homology` feeds `deflation … : tateCohomology _ q ⟶ _` (tateCohomologyFunctor). Fixing needs a statement
+    change (rule 5) or a Mathlib Tate-functor object/map equation (TechDebt M18(c)). Upstream annotation unchanged.
+  - L208 deflation_apply_negClass (.types false): flag REMOVED, RELOCATED. Proof now `rw [← h]; exact
+    (ModuleCat.inv_hom_apply _ _).symm`; term inherits L129's statement-level seam → annotation re-keyed to
+    `…::upstream::deflation_apply_negClass`.
+  - L255 tateSurjDeflation_tateNegClass (full false): KEPT, proof repointed to the rfl-API
+    `tateSurjDeflation_eq_deflation_comp_deflCoeffIso_inv` + `deflCoeffIso_eq` (tateSurjDeflation left the needs set).
+    The flag is load-bearing for the statement's inline `simp only [kerQuotEquiv, …]` proof: unsolved
+    `{ toFun := ⇑(QuotientGroup.kerLift π), invFun := …, … } ↑x = π x` (Equiv.coe_fn_mk / kerLift_mk unused) — part of
+    the type, cannot be touched. Annotation updated (needs: kerQuotEquiv only). set_option/omit order preserved.
+  Also reflowed one docstring line beginning with the word "class": seamcheck's DECL_RE read it as a declaration
+  `of`, which extended the previous lemma's body over the next declaration's `set_option` marker (false `declared`).
+  Lessons:
+  - next time, before trusting seamcheck's `declared` column, check no docstring line starts with a declaration
+    keyword (`class`, `instance`, `def`, `theorem`…): DECL_RE matches it and the previous declaration's body swallows
+    the next marker (`python3 -c 'import seamcheck; seamcheck.source_markers(Path(f))'` in dashboard/tools shows it).
+  - next time, cancel a ModuleCat iso on applied elements with `ModuleCat.inv_hom_apply`/`hom_inv_apply` via `exact`
+    (its `ConcreteCategory.hom` spelling does not `rw`-match `ModuleCat.Hom.hom`, but `exact` unifies); the
+    `← ModuleCat.comp_apply` / `← LinearMap.comp_apply` ladders fail without `.types false` when an object is a
+    Tate-functor homology.
+  - next time, when a declaration's statement carries an inline `by` proof (here the compatible-pair hypothesis),
+    test flag removal on the statement first: the flag may be load-bearing for the TYPE, so no proof repoint frees it.

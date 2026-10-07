@@ -272,7 +272,6 @@ private noncomputable local instance (priority := 100000) instSubmoduleModuleDCP
   Submodule.module p
 
 omit [Finite Γ'] [Finite Γ] [DecidableEq Γ'] [DecidableEq Γ] in
-set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex eq:finrec-infl-cup — pointwise fixed-layer pairing bridge
 /-- **Pointwise fixed-layer pairing bridge.**  On underlying vectors `vB : Bbar`,
 `vA : A`, the downstairs transported inflated pairing `qtiLift_D ∘ chiD ∘ phibar`
@@ -298,30 +297,68 @@ theorem genuineFixedPairing_bridge (π : Γ' →* Γ) (hπ : Function.Surjective
     (Rep.ofHom (D.ρ.quotientToInvariants_lift π.ker)).hom
         (chiD.hom.hom (phibar.hom (vB ⊗ₜ[ℤ] vA)))
       = φ'.hom ((χ.hom.hom vB : B) ⊗ₜ[ℤ] vA) := by
-  have hres : ∀ z : (Bbar ⊗ A : Rep ℤ Γ),
-      ((Rep.resFunctor (kerQuotEquiv π hπ).toMonoidHom).map phibar) z = phibar z :=
-    fun _ => rfl
-  rw [← hres, ← Rep.comp_apply, ← hcompat]
-  let : Module ℤ ↑(Rep.quotientToInvariants B π.ker) := (Rep.quotientToInvariants B π.ker).hV2
-  let : Module ℤ ↑(Rep.quotientToInvariants (Rep.res π A) π.ker) :=
-      (Rep.quotientToInvariants (Rep.res π A) π.ker).hV2
-  let : Module ℤ ↑(Rep.res (kerQuotEquiv π hπ).toMonoidHom Bbar) :=
-    (Rep.res (kerQuotEquiv π hπ).toMonoidHom Bbar).hV2
-  let : Module ℤ ↑(Rep.res (kerQuotEquiv π hπ).toMonoidHom A) :=
-    (Rep.res (kerQuotEquiv π hπ).toMonoidHom A).hV2
-  let : Module ℤ ↑D := D.hV2
-  let : Module ℤ ↥(Representation.invariants (MonoidHom.comp D.ρ π.ker.subtype)) :=
-    (Representation.invariants (MonoidHom.comp D.ρ π.ker.subtype)).module
-  erw [Rep.comp_apply]; rw [Rep.comp_apply]; erw [Representation.IntertwiningMap.tensor_apply]
+  have h := congrArg (fun f => (Rep.ofHom (D.ρ.quotientToInvariants_lift π.ker)).hom
+    (f.hom (vB ⊗ₜ[ℤ] vA : (Rep.res (kerQuotEquiv π hπ).toMonoidHom Bbar ⊗
+      Rep.res (kerQuotEquiv π hπ).toMonoidHom A : Rep ℤ (Γ' ⧸ π.ker))))) hcompat
+  simp only at h
+  rw [Rep.hom_comp, Rep.hom_comp, Rep.hom_tensorHom, Representation.IntertwiningMap.comp_apply,
+    Representation.IntertwiningMap.comp_apply, Representation.IntertwiningMap.tensor_apply] at h
   have hqf : ∀ Z : ↑(Rep.quotientToInvariants (B ⊗ Rep.res π A) π.ker),
       (Rep.Hom.hom (Rep.ofHom (D.ρ.quotientToInvariants_lift π.ker)))
           ((ConcreteCategory.hom (fixedRepMap (B ⊗ Rep.res π A) D φ' π.ker)) Z)
         = (Rep.Hom.hom φ') (Z : ↑(B ⊗ Rep.res π A)) := fun _ => rfl
-  rw [hqf, tensorCoeff_hom_apply_tmul]
+  rw [hqf, tensorCoeff_hom_apply_tmul, resFixedTrivIso_hom_hom_apply] at h
+  rw [h]
   rfl
 
+-- Degree-cast bookkeeping for the `p = 0`, `p = -1`, `p ≤ -2` output reconciliations.
+/-- **Fusion of two applied degree-cast `eqToHom`s** on `ModuleCat ℤ`.  Purely
+technical: `(eqToHom h₁).hom ((eqToHom h₂).hom z) = (eqToHom (h₂.trans h₁)).hom z`.
+Used to collapse the *predicate degree cast* composed with the *cup degree bridge*
+into a single cast `Ĥ(m+1) ≅ Ĥ((-1+(m+2)).toNat)` in `deflCupGenuine'_at_negOne`. -/
+theorem eqToHom_hom_eqToHom_hom {X Y Z : ModuleCat ℤ} (h₁ : Y = Z) (h₂ : X = Y) (z : X) :
+    (eqToHom h₁).hom ((eqToHom h₂).hom z) = (eqToHom (h₂.trans h₁)).hom z := by
+  subst h₁; subst h₂; simp
+
+-- Degree-cast commutation of the compatible-pair transport (moves the cast outward).
+/-- **Compatible-pair transport commutes with a degree-cast `eqToHom`.**  For
+`h : a = c` in `ℤ`, the transport at degree `c` applied to the `a→c` cast of `z`
+equals the `a→c` cast (on the target module) of the transport at degree `a`.
+Proof by `subst h`.  Lets `deflCupGenuine'_at_negOne` move the fused output degree
+cast past `tateCohomologyIsoOfCompatiblePair chiD` so the transport acts at the
+honest degree `m + 1` (where `tateCohomologyIsoOfCompatiblePair_hom_tateCocycleClass_gen`
+applies). -/
+theorem tateCohomologyIsoOfCompatiblePair_hom_eqToHom
+    {H₁ H₂ : Type} [Group H₁] [Group H₂] [Finite H₁] [Finite H₂]
+    (e : H₁ ≃* H₂) {A : Rep ℤ H₁} {B : Rep ℤ H₂} (φ : Rep.res e.toMonoidHom B ≅ A)
+    {a c : ℤ} (h : a = c) (z : tateCohomology B a) :
+    (Foundations.tateCohomologyIsoOfCompatiblePair e φ c).hom
+        ((eqToHom (congrArg (tateCohomology B) h)).hom z)
+      = (eqToHom (congrArg (tateCohomology A) h)).hom
+          ((Foundations.tateCohomologyIsoOfCompatiblePair e φ a).hom z) := by
+  subst h; simp
+
+omit [Finite Γ] [DecidableEq Γ'] [DecidableEq Γ] in
+-- Degree-cast commutation of the genuine output inflation (moves the cast outward).
+/-- **Genuine relative inflation commutes with a degree-cast `eqToHom`.**  For a
+natural degree `c` and `h : a = (c : ℤ)`, the inflation at degree `c` applied to the
+`a→c` cast of `z` equals the `a→c` cast (on the target) of the inflation read at
+the natural degree matching `a`.  Here `a` is supplied as `(b : ℕ)` cast so the
+inflation on the right is well-typed at degree `b`.  Proof by `subst`.  Lets
+`deflCupGenuine'_at_negOne` move the fused output degree cast past
+`RelativeInflation.tateInflation` so the inflation acts at the honest degree
+`m + 1`. -/
+theorem tateInflation_hom_eqToHom (π : Γ' →* Γ) [Finite (Γ' ⧸ π.ker)]
+    (M : Rep ℤ Γ') {b c : ℕ} [NeZero b] [NeZero c] (h : (b : ℤ) = (c : ℤ))
+    (z : tateCohomology (Rep.quotientToInvariants M π.ker) (b : ℤ)) :
+    (RelativeInflation.tateInflation π.ker M c).hom
+        ((eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants M π.ker)) h)).hom z)
+      = (eqToHom (congrArg (tateCohomology M) h)).hom
+          ((RelativeInflation.tateInflation π.ker M b).hom z) := by
+  have hbc : b = c := by exact_mod_cast h
+  subst hbc; simp
+
 omit [DecidableEq Γ'] [DecidableEq Γ] in
-set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex eq:finrec-infl-cup — decoupled genuine deflation–cup, first slot `p = 0`
 /-- **First-slot stratum `p = 0`** of the decoupled genuine deflation–cup identity,
 for every second-slot degree `q ≥ 2`.  Generalizes the `(0, 2)` corner
@@ -332,14 +369,17 @@ representative an inhomogeneous `q`-cocycle (`exists_tateCocycleClass A q`); the
 native `(0, q)` Tate-cup formula `tateCup_explicit_p0` is already general in `q`,
 as is the honest second-slot inflation `tateSurjInflation_tateCocycleClass_gen`.
 The target datum `(D, Dbar, chiD)` stays FIXED. -/
--- Long proof (≈75 lines incl. comments, ≈95 before the bridge reuse); three questions
+-- Long proof (≈86 lines incl. comments, ≈95 before the bridge reuse); three questions
 -- (PORT_STANDARD.md §3 rule 7):
 -- * Is the length necessary?  Mostly: representatives, genuine deflation, two explicit `(0, n)`
 --   cups, the fused degree cast, then the cochain reconciliation `hcochain`; ≈25 lines comments.
 -- * Extract / fix a construction?  Done: the per-vector pairing step (a verbatim copy of the
 --   bridge body at port-source, ≈25 lines incl. six `Module ℤ` pins) is now one `rw` by
 --   `genuineFixedPairing_bridge` plus the χ-match `hspec`; the degree-cast fusing is
---   `eqToHom_hom_eqToHom_hom`/`tateInflation_hom_eqToHom` (extracted).
+--   `eqToHom_hom_eqToHom_hom`/`tateCohomologyIsoOfCompatiblePair_hom_eqToHom`/
+--   `tateInflation_hom_eqToHom` (extracted, shared with the `p < 0` strata), which replaced
+--   three default-transparency `erw`s.  `hcochain_eq` (≈35 lines) could follow the `p < 0`
+--   strata into its own `_cochain_eq` lemma if a second consumer appears.
 -- * Suboptimal or circular?  No.
 theorem deflCupGenuine'_at_p0 (π : Γ' →* Γ) (hπ : Function.Surjective π)
     [Finite (Γ' ⧸ π.ker)] (q : ℤ) (hq : 2 ≤ q) :
@@ -365,21 +405,31 @@ theorem deflCupGenuine'_at_p0 (π : Γ' →* Γ) (hπ : Function.Surjective π)
   -- RHS: push the honest degree-`n` inflation through the `A`-cocycle class, then make
   -- the `Γ'`-cup explicit at the native `(0, n)` orientation.
   rw [tateSurjInflation_tateCocycleClass_gen π A n (by omega) yc hyc]
-  erw [CFT.Cup.tateCup_explicit_p0 B (Rep.res π A) D φ' x₀ n
+  rw [CFT.Cup.tateCup_explicit_p0 B (Rep.res π A) D φ' x₀ n
     (CFT.Cup.pull π (𝟙 (Rep.res π A)) n yc)
     (CFT.Cup.d_pull_eq_zero π (𝟙 (Rep.res π A)) n yc hyc)]
   -- Make the LHS `Γ`-cup explicit at the native `(0, n)` orientation.
   set xbar := Classical.choose (exists_invariant_of_compatiblePair (kerQuotEquiv π hπ) χ
     (CFT.ProfiniteCohomology.invariantsInclToFixed B π.ker x₀)) with hxbar_def
   rw [CFT.Cup.tateCup_explicit_p0 Bbar A Dbar phibar xbar n yc hyc]
-  -- Push the `chiD` compatible-pair transport onto the cochain.  Degrees are all
-  -- `0 + n` here (the native output length of the `(0, n)`-cup), which is defeq to
-  -- the predicate's `((0 : ℤ) + ↑n).toNat` but not to the literal `n`.
-  erw [tateCohomologyIsoOfCompatiblePair_hom_tateCocycleClass_gen (kerQuotEquiv π hπ) chiD (0 + n)
-    (fun g => phibar.hom (((CFT.Cup.cupCochain Bbar A 0 n) fun _ => (xbar : Bbar)) yc g))]
-  -- Output-inflation reconciliation `tateInflation ⇝ tateInf` followed by
-  -- `tateInf_tateCocycleClass`.
-  erw [deflGenuine_output_inflation_tateCocycleClass_gen π hπ D (0 + n) (by omega) _ _]
+  -- Fuse the two degree-cast `eqToHom`s (predicate cast ∘ cup bridge) on both sides into a
+  -- single cast `Ĥ(0+n) ≅ Ĥ((0+n).toNat)`, commute the `chiD` transport and the output
+  -- inflation past it, and fold the explicit cup outputs back to `tateCocycleClass` at the
+  -- native output length `0 + n`.
+  rw [eqToHom_hom_eqToHom_hom, eqToHom_hom_eqToHom_hom]
+  have hcast : ((0 + n : ℕ) : ℤ) = (((0 : ℤ) + (n : ℤ)).toNat : ℤ) := by omega
+  have : NeZero ((0 : ℤ) + (n : ℤ)).toNat := ⟨by omega⟩
+  rw [tateCohomologyIsoOfCompatiblePair_hom_eqToHom (kerQuotEquiv π hπ) chiD hcast,
+    tateInflation_hom_eqToHom π D hcast,
+    ← CFT.Cup.tateCocycleClass.eq_1 Dbar (0 + n), ← CFT.Cup.tateCocycleClass.eq_1 D (0 + n)]
+  -- Push the `chiD` compatible-pair transport onto the cochain, then the output-inflation
+  -- reconciliation `tateInflation ⇝ tateInf` followed by `tateInf_tateCocycleClass`.
+  rw [tateCohomologyIsoOfCompatiblePair_hom_tateCocycleClass_gen (kerQuotEquiv π hπ) chiD (0 + n)
+    (fun g => phibar.hom (((CFT.Cup.cupCochain Bbar A 0 n) fun _ => (xbar : Bbar)) yc g)),
+    deflGenuine_output_inflation_tateCocycleClass_gen π hπ D (0 + n) (by omega) _ _]
+  -- Both sides are now `eqToHom(Ĥ(0+n) ≅ Ĥ T).hom (tateCocycleClass D (0+n) …)`; peel the
+  -- shared cast.
+  congr 1
   -- The pointwise cochain identity reconciling the downstairs transported pairing
   -- `chiD ∘ phibar` (inflated) with the upstairs pairing `φ'` — the genuinely-smaller
   -- mathematical crux, deferred to the child task.
@@ -397,7 +447,8 @@ theorem deflCupGenuine'_at_p0 (π : Γ' →* Γ) (hπ : Function.Surjective π)
     -- pairing identity `quotientToInvariants_lift ∘ chiD ∘ phibar` on `xbar ⊗ w`
     -- equals `φ'` on `x₀ ⊗ w`, via `hcompat` + the χ-match.
     funext g
-    simp only [CFT.ProfiniteCup.infCochain, CFT.Cup.pull]
+    simp only [CFT.ProfiniteCup.infCochain]
+    rw [CFT.Cup.pull_apply]
     -- Relabel the quotient group elements `e [g i] = π (g i)`.
     have hg : (fun i => (kerQuotEquiv π hπ).toMonoidHom
           (QuotientGroup.mk' π.ker (g i))) = (fun i => π (g i)) := by
@@ -407,7 +458,7 @@ theorem deflCupGenuine'_at_p0 (π : Γ' →* Γ) (hπ : Function.Surjective π)
     rw [hg]
     -- Collapse the `p = 0` cups through the pairings on both sides.
     rw [CFT.Cup.pairing_cupCochain_zero, CFT.Cup.leftCupHom_hom_apply,
-      CFT.Cup.pairing_cupCochain_zero, CFT.Cup.leftCupHom_hom_apply, CFT.Cup.pull]
+      CFT.Cup.pairing_cupCochain_zero, CFT.Cup.leftCupHom_hom_apply, CFT.Cup.pull_apply]
     -- The χ-match: the underlying vector of `χ.hom xbar` in `Rep.quotientToInvariants B π.ker` is
     -- `x₀`.
     have hspec := Classical.choose_spec (exists_invariant_of_compatiblePair
@@ -520,55 +571,7 @@ theorem exists_normKerMatched_compatiblePair_negOne
   -- Apply `.inv` and cancel via `Iso.hom_inv_id`.
   rw [← h, ← ModuleCat.comp_apply, Iso.hom_inv_id, ModuleCat.id_apply]
 
--- Degree-cast bookkeeping for the `p = -1` stratum output reconciliation.
-/-- **Fusion of two applied degree-cast `eqToHom`s** on `ModuleCat ℤ`.  Purely
-technical: `(eqToHom h₁).hom ((eqToHom h₂).hom z) = (eqToHom (h₂.trans h₁)).hom z`.
-Used to collapse the *predicate degree cast* composed with the *cup degree bridge*
-into a single cast `Ĥ(m+1) ≅ Ĥ((-1+(m+2)).toNat)` in `deflCupGenuine'_at_negOne`. -/
-theorem eqToHom_hom_eqToHom_hom {X Y Z : ModuleCat ℤ} (h₁ : Y = Z) (h₂ : X = Y) (z : X) :
-    (eqToHom h₁).hom ((eqToHom h₂).hom z) = (eqToHom (h₂.trans h₁)).hom z := by
-  subst h₁; subst h₂; simp
-
--- Degree-cast commutation of the compatible-pair transport (moves the cast outward).
-/-- **Compatible-pair transport commutes with a degree-cast `eqToHom`.**  For
-`h : a = c` in `ℤ`, the transport at degree `c` applied to the `a→c` cast of `z`
-equals the `a→c` cast (on the target module) of the transport at degree `a`.
-Proof by `subst h`.  Lets `deflCupGenuine'_at_negOne` move the fused output degree
-cast past `tateCohomologyIsoOfCompatiblePair chiD` so the transport acts at the
-honest degree `m + 1` (where `tateCohomologyIsoOfCompatiblePair_hom_tateCocycleClass_gen`
-applies). -/
-theorem tateCohomologyIsoOfCompatiblePair_hom_eqToHom
-    {H₁ H₂ : Type} [Group H₁] [Group H₂] [Finite H₁] [Finite H₂]
-    (e : H₁ ≃* H₂) {A : Rep ℤ H₁} {B : Rep ℤ H₂} (φ : Rep.res e.toMonoidHom B ≅ A)
-    {a c : ℤ} (h : a = c) (z : tateCohomology B a) :
-    (Foundations.tateCohomologyIsoOfCompatiblePair e φ c).hom
-        ((eqToHom (congrArg (tateCohomology B) h)).hom z)
-      = (eqToHom (congrArg (tateCohomology A) h)).hom
-          ((Foundations.tateCohomologyIsoOfCompatiblePair e φ a).hom z) := by
-  subst h; simp
-
-omit [Finite Γ] [DecidableEq Γ'] [DecidableEq Γ] in
--- Degree-cast commutation of the genuine output inflation (moves the cast outward).
-/-- **Genuine relative inflation commutes with a degree-cast `eqToHom`.**  For a
-natural degree `c` and `h : a = (c : ℤ)`, the inflation at degree `c` applied to the
-`a→c` cast of `z` equals the `a→c` cast (on the target) of the inflation read at
-the natural degree matching `a`.  Here `a` is supplied as `(b : ℕ)` cast so the
-inflation on the right is well-typed at degree `b`.  Proof by `subst`.  Lets
-`deflCupGenuine'_at_negOne` move the fused output degree cast past
-`RelativeInflation.tateInflation` so the inflation acts at the honest degree
-`m + 1`. -/
-theorem tateInflation_hom_eqToHom (π : Γ' →* Γ) [Finite (Γ' ⧸ π.ker)]
-    (M : Rep ℤ Γ') {b c : ℕ} [NeZero b] [NeZero c] (h : (b : ℤ) = (c : ℤ))
-    (z : tateCohomology (Rep.quotientToInvariants M π.ker) (b : ℤ)) :
-    (RelativeInflation.tateInflation π.ker M c).hom
-        ((eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants M π.ker)) h)).hom z)
-      = (eqToHom (congrArg (tateCohomology M) h)).hom
-          ((RelativeInflation.tateInflation π.ker M b).hom z) := by
-  have hbc : b = c := by exact_mod_cast h
-  subst hbc; simp
-
 omit [DecidableEq Γ'] [DecidableEq Γ] in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Cochain crux of the `p = -1` stratum** (extracted from `deflCupGenuine'_at_negOne`).
 The inflated `chiD`-transport of the downstairs `(-1, m+2)` cup cochain on `w` equals the
 upstairs cup cochain on `b`, whenever `χ` matches `w` with the norm `N_{ker π} b`. -/
@@ -631,8 +634,9 @@ theorem deflCupGenuine'_negOne_cochain_eq (π : Γ' →* Γ) (hπ : Function.Sur
           (tateNegOneCupCochain Bbar A Dbar phibar (m + 1) w yc)) σ
       = ∑ t : Γ, φ'.hom (B.ρ (s t) (normEndo B π.ker b) ⊗ₜ[ℤ]
           A.ρ t (yc (Fin.cons t⁻¹ (fun i => π (σ i))))) := by
-    simp only [CFT.ProfiniteCup.infCochain, CFT.Cup.pull,
-      Representation.IntertwiningMap.toLinearMap_apply]
+    simp only [CFT.ProfiniteCup.infCochain]
+    rw [CFT.Cup.pull_apply]
+    simp only [Representation.IntertwiningMap.toLinearMap_apply]
     have hg : (fun i => (kerQuotEquiv π hπ).toMonoidHom (QuotientGroup.mk' π.ker (σ i)))
         = fun i => π (σ i) := by
       funext i; rw [QuotientGroup.mk'_apply]; exact kerQuotEquiv_mk π hπ (σ i)
@@ -667,7 +671,8 @@ theorem deflCupGenuine'_negOne_cochain_eq (π : Γ' →* Γ) (hπ : Function.Sur
         = φ'.hom (B.ρ τ' b ⊗ₜ[ℤ]
           A.ρ (π τ') (yc (Fin.cons (π τ')⁻¹ (fun i => π (σ i))))) := by
       intro τ'
-      simp only [CFT.Cup.pull, Rep.hom_id, Representation.IntertwiningMap.toLinearMap_id,
+      rw [CFT.Cup.pull_apply]
+      simp only [Rep.hom_id, Representation.IntertwiningMap.toLinearMap_id,
         LinearMap.id_coe, id_eq, MonoidHom.comp_apply, hcons, map_inv]
     rw [Finset.sum_congr rfl (fun τ' _ => hstep τ')]
     -- Fibrewise reindex `∑_{τ'} = ∑_t ∑_{u∈ker}`.
@@ -790,7 +795,6 @@ theorem deflCupGenuine'_at_negOne (π : Γ' →* Γ) (hπ : Function.Surjective 
 end FixedLayerPairing
 
 omit [DecidableEq Γ'] in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Cochain crux of the `p = Int.negSucc m` stratum** (extracted from
 `deflCupGenuine'_at_negSucc`).  Given the genuine-deflation witnesses of
 `genuineDeflation_tateNegClass` (the fibre-sum `hX₀` and the χ-relabel `hval`), the inflated
@@ -862,8 +866,9 @@ theorem deflCupGenuine'_negSucc_cochain_eq (π : Γ' →* Γ) (hπ : Function.Su
       genuineFixedPairing_bridge π hπ χ chiD phibar φ' hcompat, hvmatch]
   -- **(2) Reduce the outer inflation/pull/Φ layer** pointwise on `g : Fin q' → Γ'`.
   funext g
-  simp only [CFT.ProfiniteCup.infCochain, CFT.Cup.pull, CFT.Cup.Phi, LinearMap.coe_mk,
-    AddHom.coe_mk, MulEquiv.coe_toMonoidHom]
+  simp only [CFT.ProfiniteCup.infCochain, CFT.Cup.Phi, LinearMap.coe_mk, AddHom.coe_mk]
+  rw [CFT.Cup.pull_apply]
+  simp only [MulEquiv.coe_toMonoidHom]
   -- Relabel the quotient argument `partialProd (e ∘ mk' ∘ g) = π ∘ partialProd g`.
   have hσ : (Fin.partialProd fun i => (kerQuotEquiv π hπ) ((QuotientGroup.mk' π.ker) (g i)))
       = fun j => π (Fin.partialProd g j) := by
@@ -914,7 +919,8 @@ theorem deflCupGenuine'_negSucc_cochain_eq (π : Γ' →* Γ) (hπ : Function.Su
           (@Fin.append (m + 1) (q' + 1) Γ' (fun k => (τ'.1) k.rev) σ')
         = (Psi A ((m + 1) + q') yc) ARG := by
     intro τ'
-    simp only [Cup.pull, Rep.hom_id, Representation.IntertwiningMap.toLinearMap_id,
+    rw [Cup.pull_apply]
+    simp only [Rep.hom_id, Representation.IntertwiningMap.toLinearMap_id,
       LinearMap.id_coe, id_eq]
     exact congrArg _ (harg τ')
   -- Normalise the downstairs reindex `(piCongrRight e) sbar = e ∘ sbar`.

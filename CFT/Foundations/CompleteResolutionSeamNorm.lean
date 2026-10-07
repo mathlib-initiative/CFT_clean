@@ -119,9 +119,8 @@ set_option backward.isDefEq.respectTransparency false in
 
 blueprint.tex `foundations:tate-def` (Def. 1.11).
 
-The mathematics is fully reduced by the private lemmas above (`completeSeam_hom_apply`,
-`completeSeam_functional`, `completeCoseam_toLinearMap`, `augmentation_single`,
-`completeSeamTensor_hom_tmul`, `toDual_single`, `sum_ite_smul_eq`, and
+The mathematics is fully reduced by the API lemma `completeSeam_hom_single` and the
+private lemmas above (`augmentation_single`, `toDual_single`, `sum_ite_smul_eq`, and
 `Rep.ofMulActionDualIso_hom_hom_apply`): on `single c 1`, the seam produces the
 augmentation functional `ε`, the self-duality is the dual-basis map
 `(MonoidAlgebra.basis _ k).toDual`, and `Rep.norm (single c 1) = ∑_g single (g • c) 1`;
@@ -132,11 +131,14 @@ Implementation note on the Lean plumbing: the carrier of `(Rep.standardComplex k
 is *definitionally* `k[Fin 1 → H]` (`xIso 0 = Iso.refl`) but displays opaquely as
 `k[((classifyingSpaceUniversalCover H).obj ⟨0⟩).V]`, and the `dualStandardComplex_xIso`
 introduces the carrier `Fin (0 + 1) → H`.  The proof therefore reduces the left-hand side
-to the genuine `k`-linear functional `(curry φ).flip 1 = ε` via `completeSeam_functional`
+to the genuine `k`-linear functional `1 • ε` via `completeSeam_hom_single`
 (dodging the internal-hom carrier), and then bridges the right-hand side to the clean
 `k[Fin 1 → H]` dual-basis functional with a single `change` (a `defeq` step justified
 by the `rfl`-lemmas `Rep.norm_apply`, `Rep.ofMulActionDualIso_hom_hom_apply` and
-`xIso 0 = Iso.refl`), avoiding any fragile `erw` through the opaque carrier. -/
+`xIso 0 = Iso.refl`), avoiding any fragile `erw` through the opaque carrier.  The scoped
+`respectTransparency` flag is upstream: the goal feeds `single c 1 : k[Fin 1 → H]` to maps
+on Mathlib's `classifyingSpaceUniversalCover` carrier, so even `simp only
+[Representation.IntertwiningMap.coe_id]` cannot rewrite the `xIso` factor away. -/
 theorem completeSeam_comp_dualXIso_eq_norm :
     completeSeam k H ≫ (dualStandardComplex_xIso k H 0).hom
       = (Rep.standardComplex.xIso k H 0).hom
@@ -147,10 +149,11 @@ theorem completeSeam_comp_dualXIso_eq_norm :
   refine Rep.hom_ext (Representation.IntertwiningMap.ext
     (MonoidAlgebra.lhom_ext' fun (c : Fin 1 → H) => LinearMap.ext_ring ?_))
   simp only [LinearMap.comp_apply, MonoidAlgebra.lsingle_apply]
-  erw [completeSeam_hom_apply, augmentation_single, completeCoseam_toLinearMap]
-  rw [completeSeam_functional]
+  refine (completeSeam_hom_single k H c 1).trans ?_
+  rw [one_smul]
   refine MonoidAlgebra.lhom_ext' fun (d : Fin 1 → H) => LinearMap.ext_ring ?_
-  rw [LinearMap.comp_apply, MonoidAlgebra.lsingle_apply, augmentation_single]
+  rw [LinearMap.comp_apply, MonoidAlgebra.lsingle_apply]
+  refine (augmentation_single k H d).trans ?_
   rw [LinearMap.comp_apply, MonoidAlgebra.lsingle_apply]
   -- The composite `((xIso.hom ≫ norm) ≫ ofMulActionDualIso.hom)` applied to `single c 1`
   -- and evaluated at `single d 1` is *definitionally* the dual-basis functional of the norm

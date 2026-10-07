@@ -2317,15 +2317,23 @@
    "note": "derived-from-file-level"
   },
   "CFT.Foundations.CompleteResolutionSeamNorm::backward.isDefEq.respectTransparency=false::completeSeam_comp_dualXIso_eq_norm": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `completeSeam_comp_dualXIso_eq_norm` needs it. completeSeam_comp_dualXIso_eq_norm is proved by coefficient comparison on basis vectors: toDual_single evaluates MonoidAlgebra.basis(...).toDual on MonoidAlgebra.single, and the delta-sum lemma sum_ite_smul_eq feeds it — computations that live exactly on the single/basis defeq the MonoidAlgebra structure refactor changed. The bump flag keeps those basis-vector reductions unifying; the module is not on the round-2 migrated list, so the need is probably still live.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Migrate the basis computations: prove @[simp] coeff lemmas for `(MonoidAlgebra.basis _ k).toDual` on `MonoidAlgebra.single` at the current spelling (extending toDual_single) so the final theorem rewrites instead of relying on lax defeq, then delete the flag and rebuild.",
+   "cause": "upstream",
+   "needs": [
+    "Rep.standardComplex.xIso",
+    "Rep.standardComplex",
+    "classifyingSpaceUniversalCover",
+    "Action.ofMulAction",
+    "MonoidAlgebra.basis",
+    "Rep.ofMulActionDualIso"
+   ],
+   "reason": "Load-bearing, measured in port-debt-foundations-completeresolutionseamnorm-1: the proof must cross Mathlib's opaque carrier `(Rep.standardComplex k H).X 0 = k[((classifyingSpaceUniversalCover H).obj ⟨0⟩).V]` vs `ofMulAction k H (Fin 1 → H)` (`Rep.standardComplex.xIso = Iso.refl`, bridged only by `unif_hint`s in Mathlib's Resolution.lean). Without the flag the first step after the rfl API lemma `dualStandardComplex_xIso_hom` fails: `rw [Iso.comp_inv_eq]` reports 'The target expression is not type-correct under the `implicit` transparency level … (ofMulActionDualIso (Fin 1 → H)).inv has type (ihom (ofMulAction k H (Fin 1 → H))).obj (Rep.trivial k H k) ⟶ … but is expected to have type (dualStandardComplex k H).X 0 ⟶ …'. With the flag, routing the RHS through Mathlib's rfl lemmas instead of the one `change` also fails: after `simp only [Rep.hom_comp, …, Rep.standardComplex.xIso, Iso.refl_hom, Rep.hom_id]` the goal holds `(IntertwiningMap.id ((standardComplex k H).X 0).ρ) (MonoidAlgebra.single c 1)` with `single c 1 : k[Fin 1 → H]`, and neither `IntertwiningMap.id_apply` nor `IntertwiningMap.coe_id` fires (the application is ill-typed at instance transparency), so the `change` stays. The three-lemma `erw` is gone (LHS via the API lemma `completeSeam_hom_single` + `refine (…).trans`). The only CFT-module constant in seamcheck's trace, `Rep.ofMulActionDualIso`, has verdict api-lemma (dashboard/definitions/Rep.ofMulActionDualIso.json); the proof reaches it only through its rfl API lemmas `dualStandardComplex_xIso_hom` / `ofMulActionDualIso_hom_hom_apply`.",
+   "fix": "Upstream: Mathlib evaluation / basis-extensionality lemmas for `Rep.standardComplex.X n` typed at `k[Fin (n+1) → G]` (an `xIso_hom_apply`, an `lhom_ext` on the X-carrier indexed by `Fin (n+1) → G`), or a reducible classifying-space carrier; then the flag and the `change` go. Same cause as `CFT.Foundations.CompleteResolutionComparisonExplicit::erw=::fPos`.",
    "difficulty": "M",
    "test_now": false,
    "depends_on": [
-    "CFT.Foundations.CompleteResolutionSeam"
-   ],
-   "note": "derived-from-file-level"
+    "CFT.Foundations.CompleteResolutionSeam",
+    "CFT.Foundations.DualStandardComplex"
+   ]
   },
   "CFT.Foundations.CompleteResolutionTateBridge::backward.isDefEq.respectTransparency=false::inhomogeneousCochainsStandardHomIso_hom_f_zero_single": {
    "cause": "upstream",

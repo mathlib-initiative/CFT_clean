@@ -467,10 +467,6 @@ lemma botLayer_shortExact (T : ShortComplex (Rep ℤ G)) (W : OpenNormalSubgroup
 set_option backward.isDefEq.respectTransparency.types false in
 open CFT.Cup in
 omit [TotallyDisconnectedSpace G] in
--- Finite refactor (FACT-1): the migrated (uniform `Fintype.ofFinite`) Tate
--- coefficients deepen the `botFwdCoeff`/`eqToHom` `rw`-chain term below past the
--- default recursion depth; this is term depth, not an instance loop.
-set_option maxRecDepth 4000 in
 /-- **Profinite-ambient reconciliation of the level-`W` two-sided chain δ-Leibniz
 heart** (route-(1) final-assembly wrapper of `deflLayer_chainLeibniz_both`).
 

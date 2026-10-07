@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-wholelayerhomologycompact-1
 title: 'Debt reduction: CFT/ClassFormations/WholeLayerHomologyCompact.lean — 3 set_option, 0 erw: mirror the flex RELOCATION
   (drop flags, honest at default) + extract one Foundations chains-term API lemma'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The whole-layer module is the verbatim analogue of FlexibilityLayerCompact, whose three identical `respectTransparency.types=false`
@@ -103,3 +103,27 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 10, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-07, worker): all three sites done; set_option 3 -> 0, erw 0 -> 0, change 10 -> 9
+  (counted `grep -nE '^\s*change\b'`). Seamcheck before: declared 3 (all needs_ours = []), hidden ours 0;
+  after (.lake/seams_w.json): declared 0, hidden 26, hidden ours 0 — every row needs_ours = [].
+  Per-site outcome:
+  | # | decl | outcome |
+  | 1 | wholeLayerLayer_continuous_transition_of_lift | RELOCATED-upstream: dropped `simp only [Function.comp_apply, Submodule.mkQ_apply]`, plain `exact (hdesc z).symm` (flex mirror) |
+  | 2 | wholeInfTransTateTerm_negSucc_single | REDUCED via API lemma: new `CFT.Foundations.tateComplexIsoOfCompatiblePair_hom_f_negSucc_single` (TateGroupIso, plain term, two `chainsMap_f_single`); proof is now a 4-step `rw`; flag and the L990 `change` gone; residual row needs only `ConnectData.cochainComplex`/`X` (port-source statement spelling) -> `::upstream::` |
+  | 3 | wholeTransitionLift_desc | RELOCATED-upstream: `rw [h1, h2, h3, …]` -> `congrArg`/`Eq.trans` chain through `deflationHomology`, `tateNegIsoHomology.inv`, `tateCohomologyIsoOfCompatiblePair.hom` (flex mirror); kept the one `change`; dropped now-unused simp arg `LinearMap.comp_apply` |
+  Bonus: `restrictedInfTransTateTerm_negSucc_single` (RestrictedDeflationNeg) is now the same 4-step corollary
+  (its change count 4 -> 2; its "not extracted, only consumer" comment removed). Annotations re-keyed to
+  `<Module>::upstream::<decl>` (3 in WholeLayerHomologyCompact) and added for the new Foundations lemma and the
+  restricted consumer; `tried` entry appended to dashboard/definitions/CFT.Foundations.tateComplexIsoOfCompatiblePair.json
+  (verdict stays `tagged`). sigdiff vs port/cft: rule 5 OK on the 3 files. Full `lake build` green.
+
+  Lessons:
+  - Next time a `negSucc` Tate-term chain-generator computation needs a flag or `change`s, prove it once at the
+    defining iso as a plain term `(congrArg (g.f _).hom (chainsMap_f_single …)).trans (chainsMap_f_single …)` —
+    term-mode unification crosses `tateComplex.X (negSucc n) ≡ chains n` at default with no `change`; consumers then
+    `rw [wrapper, iso, lemma, MulEquiv.symm_symm]`.
+  - Next time, do not fear touching a Foundations module for an API lemma: rebuilding its ~870 dependents took
+    about 10 minutes of wall time (`lake build` 5160 jobs, one background run polled from .lake/worker-build.log).
+  - Next time you replace a `rw [h1, h2, …]` factor peel by a `congrArg` chain, rerun the linter: the
+    `LinearMap.comp_apply` arg of the preceding `simp only` became unused (rule 5 warning).

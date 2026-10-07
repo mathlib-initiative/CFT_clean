@@ -119,7 +119,7 @@ notes: |
   `ihom` unfolds), never through `rw`; or fix upstream (a reducible `(ihom A).obj B = (Rep.ihom A).obj B` spelling).
   Repointing `hcomp` through the three API lemmas would at best turn the flag's annotation `upstream`; not done.
 
-  GATE: see the commit; `bash scripts/port-gate.sh` run at the end of the session.
+  GATE PASS (`bash scripts/port-gate.sh`, 2026-10-08: full build 5160 jobs green, rule 5 statements preserved, seams hidden ours 0).
 
   Lessons:
   - Next time, before acting on an `erw` diagnosis in a task description, replace the `erw` by `rw` and read Lean's

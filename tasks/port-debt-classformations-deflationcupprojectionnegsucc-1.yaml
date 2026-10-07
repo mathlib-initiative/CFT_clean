@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-deflationcupprojectionnegsucc-1
 title: 'Debt reduction: DeflationCupProjectionNegSucc — 4 set_option, 0 erw: pull-id API frees Psi_pull/Phi_pull; confirm
   2 load-bearing seams'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'DeflationCupProjectionNegSucc.lean (689 lines) has 4 core set_option sites — all backward.isDefEq.respectTransparency{,.types}
@@ -75,3 +75,18 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 4, "erw": 0, "change": 4, "respectTransparency": 4, "heartbeats_or_recdepth": 0}.
+  Session 2026-10-08 (worker). Counts before → after: set_option core 4 → 2; erw 0 → 0; change 4 → 4; no flag added in
+  any file (CFT/Cup/ChangeOfGroup.lean still has 0 `set_option backward`).
+  Per-site outcome:
+  | Decl | Outcome | Evidence |
+  |---|---|---|
+  | Psi_pull | REMOVED | new `CFT.Cup.pull_id_apply` (@[simp], proved by `rw [pull_apply, Rep.hom_id, IntertwiningMap.toLinearMap_id, LinearMap.id_apply]`); proof is `simp only [Psi, pull_id_apply, LinearMap.coe_mk, AddHom.coe_mk, MonoidHom.coe_comp, Function.comp_apply, harg]`; seamcheck: not in fails |
+  | Phi_pull | REMOVED | same lemma; seamcheck: not in fails |
+  | pull_tateNegCupCochain | confirmed, cause now `upstream` | proof repointed `simp only [pull, …]` → `simp only [pull_id_apply, tateNegCupCochain_apply]`; needs drop `CFT.Cup.pull`, residual Mathlib-only {Representation.tprod, LinearMap.ofClass}. Without the `.types` flag the statement elaborates but `tateNegCupCochain_apply` cannot rewrite the RHS (`Rep.resMap π φ : res (A⊗B) ⟶ res C` vs `res A ⊗ res B ⟶ res C`); fixing it needs a statement change (rule 5). Annotation rewritten as upstream. |
+  | deflCupAt_negSucc | confirmed, annotation refreshed | needs still include CFT.Cup.tateCup (difficult) and tateSurjInflation (api-lemma); not attempted (Group C rule) |
+  Annotations for Psi_pull/Phi_pull deleted; `dashboard/definitions/CFT.Cup.pull.json` gained a `tried` entry.
+  Gate: `bash scripts/port-gate.sh` → GATE PASS (hidden ours 0 in DeflationCupProjectionNegSucc and Cup.ChangeOfGroup).
+  Lessons:
+  - Next time an API lemma is meant to *remove* a seam, do not prove it by `rfl`: `simp` applies rfl-lemmas as dsimp steps, so the consumer's proof term still contains the definitional unfolding and seamcheck still reports the def (measured here: `pull_id_apply := rfl` left Psi_pull/Phi_pull failing with needs `CFT.Cup.pull`; proving it by `rw [pull_apply, …]` cleared both).
+  - Next time, specialise the application lemma to the identity coefficient (`pull φ (𝟙 (Rep.res φ M))`) rather than reusing the generic `pull_apply`: the generic one leaves a `(𝟙 _).hom.toLinearMap` residue whose `IntertwiningMap.id` unfolding is what kept the flag load-bearing.
+  - Watch for a statement-level `show T from e` coercion: the flag may not be needed to elaborate the statement, yet every rewrite lemma on the RHS fails to unify without it — that is a rule-5 block, re-classify the annotation to `upstream` once the `CFT.*` unfoldings are routed through API.

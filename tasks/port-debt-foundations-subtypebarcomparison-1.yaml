@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-subtypebarcomparison-1
 title: 'Debt reduction: CFT/Foundations/SubtypeBarComparison.lean — 1 set_option, 6 erw: restate standardComplex d-on-single
   at the hom spelling; re-test the respectTransparency flag vs the landed restrictedS'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: The module carries one scoped core flag (`backward.isDefEq.respectTransparency false` on `barCmpComponent`, line
@@ -105,3 +105,45 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 6, "change": 8, "respectTransparency": 1, "heartbeats_or_recdepth": 0}.
+  Completed 2026-10-04 (worker); revised after review (worktree_000563, turn 2).
+  Counts before -> after: set_option_core 1 -> 1 (kept, now annotated upstream); erw (per-rewrite) 6 -> 0; change 8 -> 8.
+  seamcheck before/after: 5 FAIL rows both times, hidden ours 2 -> 2 (unchanged, both inherited: `barCmpLift_covers`
+  needs barCmpZero (in dashboard/seam-baseline.json); `barCmpComponent_hom_single` needs barCmpComponent (text unchanged
+  since merge base; barCmpComponent has an api-lemma verdict)); the new helper passes at .implicit. GATE PASS;
+  sigdiff vs port/cft rule 5 OK.
+  Per-site outcomes:
+  - L61 respectTransparency on barCmpComponent: KEPT, declared and annotated `upstream`
+    (`CFT.Foundations.SubtypeBarComparison::backward.isDefEq.respectTransparency=false::barCmpComponent`, needs
+    `classifyingSpaceUniversalCover`, `Action.ofMulAction`). Not freed by the restrictedStandardComplex tag: `ext c`
+    introduces `c : ((classifyingSpaceUniversalCover ↥H).obj _).V` and the later `rw [ofMulAction_single]` target is
+    ill-typed at .implicit. The first submission replaced `ext c` by
+    `refine MonoidAlgebra.lhom_ext' fun (c : Fin (n + 1) → ↥H) => LinearMap.ext_ring ?_`; it compiles flag-free but the
+    reviewer's probe (`with_implicit refine …`) fails with the same carrier mismatch, so that was a RELOCATION (TechDebt
+    Part I third blind spot), now reverted to the original `ext c` + flag. Option-1 (clean proof) not found: every route
+    needs the carrier read as `Fin (n+1) → ↥H` (xIso is `Iso.refl`, so it carries the same seam; Mathlib's own
+    `standardComplex.d_eq` needs the flag + a `unif_hint`). Upstream fix recorded in the annotation note.
+  - L121 d_apply x2, L122 d_of x2: REMOVED via new `@[simp] standardComplex_d_hom_single` (term proof
+    `(d_apply k G (single c r)).trans (d_single c r)`; a `rw [d_apply]` inside the helper fails because Mathlib's
+    `d_apply` statement is itself ill-typed at .implicit — the term-mode `trans` elaborates (reviewer probe: also under
+    `respectTransparency.types true`) and seamcheck passes it).
+  - L122 map_sum: REMOVED, plain `rw` after the helper.
+  - L124 barCmpComponent_hom_single: REMOVED; leaf is `exact (barCmpComponent_hom_single H j (c ∘ p.succAbove) _).symm`,
+    which passes `with_implicit exact` (reviewer probe); plain `rw`/`simp only` fail because the goal after the L117
+    `change` is ill-typed at .implicit.
+  - Stale `occurrences` entry (cause `monoidalgebra-refactor`) for the barCmpComponent flag deleted from
+    dashboard/annotations.json, superseded by the top-level upstream entry.
+  - change at L117 (restricted→standard differential): kept; no `restrictedStandardComplex` d-API lemma exists and
+    removing it makes `standardComplex_d_hom_single` miss.
+  Lessons:
+  - Watch for: a binder ascription on `lhom_ext'` (`fun (c : Fin (n + 1) → G) => …`) revives a flag-free `ext` on a
+    `Rep.standardComplex` carrier, but it fails `with_implicit`: it relocates the respectTransparency flag rather than
+    removing it, so keep the flag and annotate `upstream` (needs `classifyingSpaceUniversalCover`, `Action.ofMulAction`).
+  - Next time Mathlib's lemma is stated under `respectTransparency.types false` (e.g. `Rep.standardComplex.d_apply`),
+    restate it as a CFT-local lemma proved in term mode with `.trans` — `rw [d_apply]` fails even inside the restatement,
+    but the term elaborates and passes seamcheck, and consumers then use plain `rw`.
+  - Next time a `rw` fails after a `change` whose result is ill-typed at .implicit, try a leaf `exact (lemma …).symm`
+    and verify it with `with_implicit exact` — here `exact` passed where `rw` could not even match.
+  - Watch for: seamcheck checks theorems only, not proof fields/bodies of a `def` (`barCmp.comm'`, `barCmpComponent`),
+    so a flag removal there must be verified by hand with `with_implicit` on each unifying tactic; also, changing the
+    text of an inherited hidden-ours theorem (`barCmpComponent_hom_single`) makes it charged — leave it untouched unless
+    the seam is actually removed.

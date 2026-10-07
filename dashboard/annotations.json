@@ -3046,15 +3046,6 @@
    "depends_on": [],
    "note": "derived-from-file-level"
   },
-  "CFT.Foundations.SubtypeBarComparison::backward.isDefEq.respectTransparency=false::barCmpComponent": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `barCmpComponent` needs it. The file lives squarely on the Finsupp/MonoidAlgebra boundary (30 MonoidAlgebra references): `barCmpComponent` is `MonoidAlgebra.mapDomainLinearMap` on the standard complex, and `barCmp.comm'` proceeds by `MonoidAlgebra.lhom_ext' … LinearMap.ext_ring` plus `change` between the restricted-G differential and the G differential \"on underlying maps\". The bump flag covered the refactor mismatch, but the visible API is already the fully migrated round-2 vocabulary (mapDomainLinearMap_single, lhom_ext', ofMulAction_single), which is exactly the ledger's \"migrated but still flagged\" profile.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test removal per the ledger procedure: delete line 12, rm -rf .lake/build, `lake build CFT.Foundations.SubtypeBarComparison`. Blast radius 23 makes this the highest-value item in the batch. If the `change` across `restrictedStandardComplex` vs `standardComplex k G` differentials fails strictly, state that agreement as one @[simp] lemma on `.hom` components instead of restoring the flag.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
   "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateKer0Iso_hom_subtype": {
    "cause": "upstream",
    "needs": [
@@ -12426,5 +12417,15 @@
   "note": "Applies `ChainComplex.ConnectData.contractible_of_homotopyEquiv` with the negative half `forget₂(dualStandardComplex k H)` but the transported homotopy equivalence `standardCochain_forget₂_homotopyEquiv (Rep.trivial k H k)` on `forget₂(standardCochain trivial)`; `hseam` equates `forget₂.map (completeSeam k H)` (target `(dualStandardComplex k H).X 0`) with `… ≫ forget₂.map (standardAug trivial)` (target `(standardCochain trivial).X 0`). `dualStandardComplex k H = standardCochain trivial` is rfl only through `standardCochain`'s body, whose `(down ℕ).symm`-vs-`up ℕ` shape seam is intrinsic (verdict difficult, dashboard/definitions/CFT.Foundations.standardCochain.json). This task tagged `forget₂ConnectData` @[implicit_reducible] (needs_ours before ['CFT.Foundations.forget₂ConnectData','CFT.Foundations.standardCochain'], after ['CFT.Foundations.standardCochain']) and retested flag removal: fails at `simp only [Functor.map_comp]` after `rw [completeSeam]` with `The target expression is not type-correct under the implicit transparency level … completeCoseam k H has type trivial ⟶ (ihom (X 0)).obj trivial but is expected to have type trivial ⟶ (dualStandardComplex k H).X 0`. Removal needs the multi-module shape-transport restructure of `standardCochain`.",
   "task": "port-debt-foundations-completestandardcomplexcontractible-1",
   "date": "2026-10-06"
+ },
+ "CFT.Foundations.SubtypeBarComparison::backward.isDefEq.respectTransparency=false::barCmpComponent": {
+  "cause": "upstream",
+  "needs": [
+   "classifyingSpaceUniversalCover",
+   "Action.ofMulAction"
+  ],
+  "note": "Load-bearing set Mathlib-only (task port-debt-foundations-subtypebarcomparison-1, `with_implicit` probe 2026-10-04). The equivariance proof inside `Rep.ofHom ⟨mapDomainLinearMap …, _⟩` runs `ext c`, which introduces `c : ((classifyingSpaceUniversalCover ↥H).obj (op [n])).V` (the carrier `Rep.standardComplex` exposes through `linearization`); `MonoidAlgebra.mapDomainLinearMap k k (fun c : Fin (n + 1) → ↥H => …) (single c 1)` and `Representation.ofMulAction_single` only typecheck once that carrier is read as `Fin (n + 1) → ↥H`, which needs Mathlib's plain defs `classifyingSpaceUniversalCover` (obj) and `Action.ofMulAction` (V) to unfold. Without the flag the `rw [Representation.ofMulAction_single]` fails with 'target expression is not type-correct under the implicit transparency level … argument c has type ((classifyingSpaceUniversalCover ↥H).obj (Opposite.op { len := n })).V but is expected to have type Fin (n + 1) → ↥H'. A binder ascription (`lhom_ext' fun (c : Fin (n + 1) → ↥H) => …`) compiles flag-free but fails `with_implicit` with the same mismatch, i.e. it only relocates the seam (TechDebt Part I, third blind spot), so the flag is kept declared. Mathlib's own `Rep.standardComplex.d_eq` needs the same flag plus a `unif_hint` for `Action.V (Action.ofMulAction G (Fin (n + 1) → G))`. Upstream fix: a reducible/`@[implicit_reducible]` `classifyingSpaceUniversalCover` obj (or a `unif_hint` at the `(classifyingSpaceUniversalCover G).obj _` spelling), or an `ext` lemma for `(Rep.standardComplex k G).X n` stated over `Fin (n + 1) → G`. No `CFT.*` constant in the load-bearing set.",
+  "task": "port-debt-foundations-subtypebarcomparison-1",
+  "date": "2026-10-04"
  }
 }

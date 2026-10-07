@@ -84,6 +84,13 @@ notes: |
     CofinalLayerHomTNPosResidualNTNatural deleted; sigdiff excuses the move); NTNatural and RelativeNT use it.
     `NakayamaTateNonposLayerResidualNTEquiv` still has a private twin `module_free_fixedRep_nonpos` (not in this task).
   - Five proofs of 110-140 lines carry the three-questions comment; none > 200.
+  - Also tagged `nonposCoeffTransportMor` / `nonposCoeffTransportTateMor` (wrappers; verdict files written). NTNatural's
+    main theorem still needs `coeffTransportMor` (api-lemma verdict) at STEP 3 (`hFac`); annotated construction. Open fix:
+    an rfl lemma `nonposCoeffTransportTateMor … = coeffTransportTateMor …` rewritten into `hFac`.
+  - Ours-blocked probes on the perf-declared rows (4M units): RelativeNT OK; NTNatural FAIL (above); PrimalMatch DeflCore
+    FAILed at the bridge vector step (repointed to `residualNonposHomBridgeIso_hom_apply_coe`), re-probe undecided at 2400 s.
+  - Gate: `bash scripts/port-gate.sh` -> GATE PASS (36 theorems in 10 modules; hidden ours 0; declared ours 2; one
+    inherited HB-TIMEOUT row in NakayamaTateNonposLayerNatural, `cofinalNonposReducedHomTransition_eq_finiteHeartHomDeflationMul`).
 
   Lessons:
   - Next time, before porting a module that `rw`s through a landed definition, diff that definition against

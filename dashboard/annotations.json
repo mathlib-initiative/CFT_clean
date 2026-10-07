@@ -12366,6 +12366,28 @@
   "note": "Marker inside the proof, on the closing `rfl` of `hiso`: after `rw [tateCohomologyGroupIso_hom, ← tateCP_symm_hom_eq e φ.symm 0]` the goal compares `tateCohomologyIsoOfCompatiblePair e.symm (reverseCoeff e φ.symm) 0` with the Noether-III `tateCohomologyIsoOfCompatiblePair (quotientQuotientEquivQuotient U U _).symm (infTransCoeffIso C U U _) 0`; the two coefficient isos agree only after unfolding `reverseCoeff` and the `layerQuotientInvariantsIso` packaging of `cofinalResidualLayerCollapseIso` (identity on vectors). The `tateCohomologyGroupIso` unfolding of port-source's `show … from rfl` was removed (API lemma `tateCohomologyGroupIso_hom`). Uncaptured row; `needs` = seamcheck's recorded ours set; ours-blocked check HB-TIMEOUT at 1M units (887 s). Verdicts: reverseCoeff difficult, layerQuotientInvariantsIso / layerQuotientInvariantsLinearEquiv api-lemma (no API lemma relates `reverseCoeff` to `infTransCoeffIso`).",
   "task": "port-classformations-l65-1"
  },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposResidualNTNatural::maxHeartbeats=800000::cofinalHomSideNonposLayerResidualNTEquiv_naturality": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.coeffTransportMor"
+  ],
+  "note": "Declared by its heartbeat marker (port-source's 800000; 200000 times out at `whnf`, measured 2026-10-07). Uncaptured row (seamcheck DEFAULT-FAIL; its unminimised trace names IsFundamentalClass / tateSurjInflation / IsClassModule, all api-lemma). The ours-blocked probe (`BLOCK_UNITS=4000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ClassFormations.CofinalLayerHomTNNonposResidualNTNatural CFT.ClassFormations.cofinalHomSideNonposLayerResidualNTEquiv_naturality`) FAILs at STEP 3: `hFac` (`coeffTransportTateMor_hom_factor`, stated with `coeffTransportTateMor`/`homReducedQuot`) is used at the `nonposCoeffTransportTateMor`/`cofinalNonposReducedQuot` spelling; after tagging `nonposCoeffTransportMor`/`nonposCoeffTransportTateMor` (this task) and with `cofinalNonposReducedQuot` already tagged, `coeffTransportMor` (verdict api-lemma) is what still unfolds. Fix: an rfl API lemma `nonposCoeffTransportTateMor … = coeffTransportTateMor …` in CofinalLayerHomTNNonposCoeffTransportMor, rewritten into `hFac`.",
+  "task": "port-classformations-l65-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNPosRelativeNTNatural::maxRecDepth=4000::cofinalHomSidePosLayerRelativeNTEquiv_naturality": {
+  "cause": "perf",
+  "needs": [],
+  "note": "port-source's `maxRecDepth 4000` is load-bearing (without it: `maximum recursion depth has been reached` at the closing rewrite chain, measured 2026-10-07); its `maxHeartbeats 400000` and `.types false` were dropped (not needed on rc3). Uncaptured row (unminimised trace names IsFundamentalClass, cofinalLayerNakayamaTatePontryaginEquiv); the ours-blocked probe is OK — no CFT definition is load-bearing (`BLOCK_UNITS=4000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ClassFormations.CofinalLayerHomTNPosRelativeNTNatural CFT.ClassFormations.cofinalHomSidePosLayerRelativeNTEquiv_naturality`: OK, 1541 s).",
+  "task": "port-classformations-l65-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFree::maxHeartbeats=400000::nonposHomHfixCFreeDeflCoreRecon": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.fixedRepReflBridgeLinearEquiv"
+  ],
+  "note": "Declared by its heartbeat marker (port-source's 400000; 200000 times out at `whnf`, measured 2026-10-07). Uncaptured row; recorded ours set {fixedRepReflBridgeLinearEquiv} (verdict api-lemma). The ours-blocked probe FAILed at the `(fun _ => rfl)` vector-identity argument of `deflation_compatiblePair_naturality_general` (`↑((residualNonposHomBridgeIso …).hom x) = ↑x`); that argument now uses the API lemma `residualNonposHomBridgeIso_hom_apply_coe` (`.trans rfl` over Mathlib's `Iso.refl`). Re-probe after the fix did not finish (`BLOCK_UNITS=4000000 … seam_blockours_probe.py … nonposHomHfixCFreeDeflCoreRecon`, killed at 2400 s): undecided, so the annotation keeps the recorded ours set.",
+  "task": "port-classformations-l65-1"
+ },
  "CFT.ClassFormations.CofinalLayerHomTNPosResidualASideMatch::backward.isDefEq.respectTransparency.types=false::cofinalHomSidePosLayerResidualASidePrimalMatch": {
   "cause": "construction",
   "needs": [

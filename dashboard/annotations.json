@@ -12040,14 +12040,55 @@
   "task": "port-duality-l56-2",
   "date": "2026-10-06"
  },
- "CFT.FiniteReciprocity.NakayamaPairingGroupIso::backward.isDefEq.respectTransparency.types=false::evalPairing_gen_compatiblePair_groupIso": {
-  "cause": "construction",
+ "CFT.FiniteReciprocity.NakayamaPairingGroupIso::upstream::evalPairing_gen_compatiblePair_groupIso": {
+  "cause": "upstream",
   "needs": [
-   "CFT.Cup.cupCoeff"
+   "CategoryTheory.ihom",
+   "Rep.ihom",
+   "Representation.IntertwiningMap.comp"
   ],
-  "note": "Declared seam (seamcheck row not captured: `needs` is the unminimised superset; its only CFT constant is `CFT.Cup.cupCoeff`, verdict api-lemma in dashboard/definitions/CFT.Cup.cupCoeff.json, cited — the proof now goes through `cupCoeff_hom_tmul`; `ihomResGen` and `ihomPreIso` were tagged @[implicit_reducible] and dropped out). The first failing argument is the `erw [CFT.Cup.evalPairing_hom_tmul A₂ C₂]` on the RHS: `evalPairing` is typed on `(A ⟹ C) ⊗ A` while the goal carries `(Rep.ihom A).obj C` under `Rep.resFunctor`, identified only by unfolding Mathlib's `CategoryTheory.ihom`/`Rep.ihom` (`rw` reports the instance mismatch). Removing the `respectTransparency.types false` flag: `rewrite failed ... (Rep.Hom.hom (Cup.cupCoeff ..)).toLinearMap (?a ⊗ₜ ?b)` not found. The `Rep.hV2` pins are load-bearing (removing them: `synthesized type class instance is not definitionally equal`).",
-  "task": "port-finitereciprocity-l57-1",
-  "date": "2026-10-07"
+  "note": "RELOCATED (rule 6): the declared `respectTransparency.types false` flag and the five `erw` were removed by restating the element-level API at the goal's spelling (the `GoalSpelling` lemmas of this module) and splitting the two mixed-spelling composites with `Rep.hom_comp_toLinearMap` at explicit objects. The row still fails the `.implicit` re-check, now on Mathlib constants only (seamcheck needs: CategoryTheory.ihom, Rep.ihom, Representation.IntertwiningMap.comp; previously ~80 constants including CFT.Cup.cupCoeff): the statement itself composes the `Rep.ihom`-typed `cupCoeff` with the `ihom`-typed `evalPairing`, and an internal-hom vector is applied as a linear map. Mathlib design: `CategoryTheory.ihom` (the `MonoidalClosed` right adjoint) and `Rep.ihom` are plain defs, so `(ihom A).obj B`, `(Rep.ihom A).obj B` and `A.V →ₗ[k] B.V` agree only at default transparency.",
+  "task": "port-debt-finitereciprocity-nakayamapairinggroupiso-1",
+  "date": "2026-10-08"
+ },
+ "CFT.FiniteReciprocity.NakayamaPairingGroupIso::upstream::evalPairing_toLinearMap_tmul_ihom": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.ihom"
+  ],
+  "note": "Goal-spelling junction lemma: restates `CFT.Cup.evalPairing_hom_tmul` with the `Rep.Hom.hom` source `(Rep.ihom A).obj B ⊗ A` and an internal-hom vector applied through the `LinearMap` coercion; the statement is well-typed only at default transparency (seamcheck needs: Rep.ihom). Mathlib design: `CategoryTheory.ihom` (the `MonoidalClosed` right adjoint) and `Rep.ihom` are plain defs, so `(ihom A).obj B`, `(Rep.ihom A).obj B` and `A.V →ₗ[k] B.V` agree only at default transparency.",
+  "task": "port-debt-finitereciprocity-nakayamapairinggroupiso-1",
+  "date": "2026-10-08"
+ },
+ "CFT.FiniteReciprocity.NakayamaPairingGroupIso::upstream::ihomPreIso_hom_hom_apply_ihom": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.ihom"
+  ],
+  "note": "Goal-spelling junction lemma: `show`-free restatement of `CFT.ClassFormations.ihomPreIso_hom_hom_apply` with the `Rep.ihom`-spelled source (seamcheck needs: Rep.ihom). Mathlib design: `CategoryTheory.ihom` (the `MonoidalClosed` right adjoint) and `Rep.ihom` are plain defs, so `(ihom A).obj B`, `(Rep.ihom A).obj B` and `A.V →ₗ[k] B.V` agree only at default transparency.",
+  "task": "port-debt-finitereciprocity-nakayamapairinggroupiso-1",
+  "date": "2026-10-08"
+ },
+ "CFT.FiniteReciprocity.NakayamaPairingGroupIso::upstream::ihom_mapIso_hom_hom_apply_ihom": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ihom",
+   "Rep.ihom"
+  ],
+  "note": "Goal-spelling junction lemma: `show`-free restatement of `CFT.ClassFormations.ihom_mapIso_hom_hom_apply` with the `ihom`-spelled source (seamcheck needs: Rep.ihom, CategoryTheory.ihom). Mathlib design: `CategoryTheory.ihom` (the `MonoidalClosed` right adjoint) and `Rep.ihom` are plain defs, so `(ihom A).obj B`, `(Rep.ihom A).obj B` and `A.V →ₗ[k] B.V` agree only at default transparency.",
+  "task": "port-debt-finitereciprocity-nakayamapairinggroupiso-1",
+  "date": "2026-10-08"
+ },
+ "CFT.FiniteReciprocity.NakayamaPairingGroupIso::upstream::resMap_evalPairing_comp_tmul_ihom": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ihom",
+   "Rep.ihom",
+   "LinearMap.ofClass"
+  ],
+  "note": "Goal-spelling junction lemma: `res(evalPairing A B) ≫ g` on a pure tensor, with the `Rep.Hom.hom` source `res((Rep.ihom A).obj B ⊗ A)` while the composite's own source is `ihom`-spelled; `Rep.hom_comp` cannot match such a term, so the lemma is proved by `congrArg` on `evalPairing_hom_tmul` (seamcheck needs: Rep.ihom, CategoryTheory.ihom, LinearMap.ofClass). Mathlib design: `CategoryTheory.ihom` (the `MonoidalClosed` right adjoint) and `Rep.ihom` are plain defs, so `(ihom A).obj B`, `(Rep.ihom A).obj B` and `A.V →ₗ[k] B.V` agree only at default transparency.",
+  "task": "port-debt-finitereciprocity-nakayamapairinggroupiso-1",
+  "date": "2026-10-08"
  },
  "CFT.ClassFormations.DeflationForwardMorphismNTNat::backward.isDefEq.respectTransparency.types=false::nakayamaTateDualIso_deflMor_naturality": {
   "cause": "upstream",

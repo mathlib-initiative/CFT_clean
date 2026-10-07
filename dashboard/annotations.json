@@ -13134,6 +13134,40 @@
   "note": "Declared by its heartbeat marker (port-source's 400000; 200000 times out at `whnf`, measured 2026-10-07). Uncaptured row; recorded ours set {fixedRepReflBridgeLinearEquiv} (verdict api-lemma). The ours-blocked probe FAILed at the `(fun _ => rfl)` vector-identity argument of `deflation_compatiblePair_naturality_general` (`↑((residualNonposHomBridgeIso …).hom x) = ↑x`); that argument now uses the API lemma `residualNonposHomBridgeIso_hom_apply_coe` (`.trans rfl` over Mathlib's `Iso.refl`). Re-probe after the fix did not finish (`BLOCK_UNITS=4000000 … seam_blockours_probe.py … nonposHomHfixCFreeDeflCoreRecon`, killed at 2400 s): undecided, so the annotation keeps the recorded ours set.",
   "task": "port-classformations-l65-1"
  },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposASideTransportRecon::maxHeartbeats=800000::cofinalNonposASideTransportRecon": {
+  "cause": "perf",
+  "needs": [],
+  "note": "Declared by port-source's per-declaration options. Measured 2026-10-09 by compiling copies with each option removed (`lake env lean .lake/t/Recon*.lean`): `maxHeartbeats 800000` load-bearing (200000: `timeout at whnf` at the declaration), `maxRecDepth 4000` load-bearing (`maximum recursion depth has been reached` at the `hstep` term, the `nakayamaTatePontryaginEquiv_coeffModuleIso_naturality` application checked against its ascribed type; both re-measured after the tag below, unchanged), `synthInstance.maxHeartbeats 100000` NOT load-bearing (dropped). Uncaptured row (seamcheck DEFAULT-FAIL, default_hb; its unminimised trace names 13 CFT constants). The ours-blocked probe FAILed at the ascribed `hstep` (`BLOCK_UNITS=4000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ClassFormations.CofinalLayerHomTNNonposASideTransportRecon CFT.ClassFormations.cofinalNonposASideTransportRecon`: `FAIL: LET …nakayamaTatePontryaginEquiv_coeffModuleIso_naturality …`, 120 s): `nakayamaTatePontryaginEquiv_coeffModuleIso_naturality` is stated at `Multiplicative.ofAdd ((coeffModuleTateHomMap … (residualCoeffReconIsoA …) i).hom (toAdd y))` and `hstep` at `AddEquiv.toMultiplicative (cofinalNonposGenuineAInputTransport …).toLinearEquiv.toAddEquiv y`, so the plain def `cofinalNonposGenuineAInputTransport` had to unfold. Fixed at the definition: `cofinalNonposGenuineAInputTransport` is now `@[implicit_reducible]` (a `Functor.mapIso` of the tagged `residualNonposHomCoeffReconGenuine`; verdict tagged). Re-probe after the tag: OK (same command, 1006 s) -- no CFT definition is load-bearing; the row is perf only.",
+  "task": "port-classformations-l66-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNPosApply::upstream::cofinalHomSidePosLayerPontryaginEquiv_apply_residual": {
+  "cause": "upstream",
+  "needs": [
+   "PontryaginDual.map",
+   "ContinuousMonoidHom.compLeft",
+   "tateCohomologyFunctor",
+   "ModuleCat.homEquiv"
+  ],
+  "note": "Hidden, uncaptured row (seamcheck DEFAULT-FAIL: the `.default` recording hits 400000 heartbeats at `whnf`, so its 235-constant set is unminimised). The ours-blocked `.default` check is OK (seamcheck's gate run, blockours OK, 944 s at 1M units): no CFT definition is load-bearing. The proof is one `rw` chain (`cofinalHomSidePosLayerPontryaginEquiv_apply`, `cofinalHomSidePosLayerASideEquiv_eq`, `pdlc_apply'`, `PontryaginDual.map_apply`, `layerHomToMulCont_apply`, …) whose closing `Eq.refl` identifies the character's carrier through Mathlib's `PontryaginDual.map` (= `ContinuousMonoidHom.compLeft`) and the `tateCohomologyFunctor`/`ModuleCat.homEquiv` packaging of the layer maps; `needs` lists those, the non-convention Mathlib constants of the recorded set most plausibly load-bearing (the set itself could not be minimised).",
+  "task": "port-classformations-l66-1"
+ },
+ "CFT.ClassFormations.CofinalPosLayerTransitionNaturality::maxRecDepth=4000::cofinalPosLayerTransitionNaturality": {
+  "cause": "perf",
+  "needs": [],
+  "note": "port-source's `maxRecDepth 4000` is load-bearing (without it: `maximum recursion depth has been reached` at the closing `exact congrArg Additive.ofMul key`, measured 2026-10-09 by `lake env lean .lake/t/NatNoRec.lean`, a copy without the option). Uncaptured row (unminimised trace names cofinalHomSidePosLayerPontryaginEquiv, cofinalLayerNakayamaTatePontryaginEquiv, invTop, …); the ours-blocked probe is OK -- no CFT definition is load-bearing (`BLOCK_UNITS=4000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ClassFormations.CofinalPosLayerTransitionNaturality CFT.ClassFormations.cofinalPosLayerTransitionNaturality`: OK, 93 s). The terminal `exact` crosses only Mathlib's `Additive`/`Multiplicative`/`forget₂ (ModuleCat ℤ) AddCommGrpCat` packaging.",
+  "task": "port-classformations-l66-1"
+ },
+ "CFT.ClassFormations.CofinalPosLayerTransitionNaturality::upstream::cofinalHomSidePosLayerPontryaginEquiv_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "PontryaginDual",
+   "PontryaginDual.map",
+   "ContinuousMonoidHom.compLeft",
+   "tateCohomologyFunctor"
+  ],
+  "note": "Hidden, captured row (seamcheck upstream superset: needs_ours = []); the ours-blocked probe is OK too (`BLOCK_UNITS=4000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ClassFormations.CofinalPosLayerTransitionNaturality CFT.ClassFormations.cofinalHomSidePosLayerPontryaginEquiv_naturality`: OK). The crossing is the closing `rfl` after the four-lemma `rw` chain: both sides print identically (`PontryaginDual.map (layerHomToMulCont ((tateProfiniteDiagram A (2 - i) _).map f.unop)) (…)`) but `with_reducible_and_instances rfl` fails -- the hidden `DFunLike.coe` carrier `PontryaginDual (Multiplicative ↑(…obj (unop U)))` is reached through Mathlib's `PontryaginDual`/`PontryaginDual.map` (`ContinuousMonoidHom.compLeft`) and the `tateCohomologyFunctor` object spelling (seamcheck err: `ARG (cofinalHomSidePosLayerPontryaginEquiv A hA fm i hi U hAU) x : PontryaginDual (Multiplicative ↑((tateProfiniteDiagram …`). `needs` = the non-convention Mathlib constants of the recorded set (`tateProfiniteDiagram` is `@[implicit_reducible]`).",
+  "task": "port-classformations-l66-1"
+ },
  "CFT.ProfiniteCohomology.HomologyColimit::upstream::homologyPointwiseIso_hom_app_app": {
   "cause": "upstream",
   "needs": [

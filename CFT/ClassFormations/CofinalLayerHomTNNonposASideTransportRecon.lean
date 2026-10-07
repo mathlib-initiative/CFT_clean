@@ -78,11 +78,6 @@ variable (A : Rep ℤ G) [Module.Finite ℤ A] [Module.Free ℤ A]
   {C : Rep ℤ G} (fm : FormationModule C)
 
 set_option maxRecDepth 4000 in
-set_option synthInstance.maxHeartbeats 100000 in
--- The `Module.Free`/`Module.Finite` synthesis for the doubly-fixed residual carriers
--- `Rep.quotientToInvariants (Rep.quotientToInvariants A U) N_U` walks a deep instance chain; the
--- default synthInstance budget (20000) is insufficient for the two occurrences in the STATEMENT type (the proof
--- body reuses the cached `haveI`s), so it is raised here (a one-shot deep search, no loop).
 set_option maxHeartbeats 800000 in
 -- The doubly-fixed residual coefficient carriers
 -- (`Rep.quotientToInvariants (Rep.quotientToInvariants A W.obj) N_W` and its `Rep.res q̄` pullback) make the final `nakayamaTatePontryaginEquiv` /
@@ -134,14 +129,14 @@ theorem cofinalNonposASideTransportRecon (i : ℤ) (hi : i ≤ 0)
           (A.ρ.comp (V.obj : Subgroup G).subtype))).mpr
         (hAnoethV.noetherian (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2
           (A.ρ.comp (V.obj : Subgroup G).subtype))) using 2
-      try (first | rfl | exact Subsingleton.elim _ _)
+      exact Subsingleton.elim _ _
     haveI hfinAW : Module.Finite ℤ (Rep.quotientToInvariants A (W.obj : Subgroup G)) := by
       convert (@Module.Finite.iff_fg ℤ ↑A _ _ A.hV2
         (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2
           (A.ρ.comp (W.obj : Subgroup G).subtype))).mpr
         (hAnoethV.noetherian (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2
           (A.ρ.comp (W.obj : Subgroup G).subtype))) using 2
-      try (first | rfl | exact Subsingleton.elim _ _)
+      exact Subsingleton.elim _ _
     -- `isTorsionFree_int_iff_isAddTorsionFree` and Mathlib's `IsAddTorsionFree → IsTorsionFree ℤ`
     -- instance are over `AddCommGroup.toIntModule`; the hypotheses are over `A.hV2` (the default
     -- since Mathlib #44219).
@@ -221,14 +216,18 @@ theorem cofinalNonposASideTransportRecon (i : ℤ) (hi : i ≤ 0)
               (cofinalNonposGenuineAInputTransport A C i V.obj W.obj
                 (leOfHom ((trivializingProperty A).ι.map f)) W.property).toLinearEquiv.toAddEquiv
               y)) := by
-  -- Length (rule 6, ~105 lines): necessary, and already cut from 152 by reusing the extracted
-  -- `module_finite_fixedRep` / `module_free_fixedRep` for the instance block. What remains is
-  -- (i) ~35 lines re-entering the statement's `letI` instance telescope as local instances (the
-  -- statement inlines them; `hstep`'s type and the `set`/`refine` terms need them for synthesis),
-  -- and (ii) ~45 lines of `hstep`'s explicit type, which is what lets the A-module naturality
-  -- lemma apply to `T^A_V y` up to defeq (`rw` cannot see through the transport). The strategy is
-  -- direct (one naturality lemma + the `-3-3-7` clause), not circular; shrinking (i) further needs
-  -- a bundled residual-layer instance context shared by the whole cofinal family, not a local
+  -- Length (rule 6, ~120 lines incl. this comment): necessary, and already cut from 152 by
+  -- reusing the extracted `module_finite_fixedRep` / `module_free_fixedRep` for the instance
+  -- block. What remains is (i) ~35 lines re-entering the statement's `letI` instance
+  -- telescope as local instances (the statement inlines them; `hstep`'s type and the
+  -- `set`/`refine` terms need them for synthesis), and (ii) ~45 lines of `hstep`'s explicit
+  -- type, which is what lets the A-module naturality lemma apply to `T^A_V y` up to defeq
+  -- (`rw` cannot see through the transport). That defeq is `.implicit`-clean since
+  -- `cofinalNonposGenuineAInputTransport` is `@[implicit_reducible]`; an `_apply` lemma cannot
+  -- replace the ascription, as its two sides live over the `cofinalNonposReducedQuot` vs
+  -- `homReducedQuot` spellings of the same carrier. The strategy is direct (one naturality
+  -- lemma + the `-3-3-7` clause), not circular; shrinking (i) further needs a bundled
+  -- residual-layer instance context shared by the whole cofinal family, not a local
   -- extraction.
   classical
   let : (V.obj : Subgroup G).Normal := V.obj.isNormal'

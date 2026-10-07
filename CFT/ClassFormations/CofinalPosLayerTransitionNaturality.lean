@@ -119,7 +119,8 @@ theorem cofinalPosLayerTransitionNaturality (hA : IsDiscrete A)
   -- STEP 2: bridge the STEP 1 multiplicative identity to the additive/`AddCommGrpCat`
   -- residual.  The source-side finite-layer inflation and the target-side
   -- deflation-dual functor both unfold to `Multiplicative`/`Additive` transport of
-  -- the same underlying maps, so `simp` reconciles the packaging and STEP 1 closes it.
+  -- the same underlying maps, so the STEP 1 identity, pushed through `Additive.ofMul`,
+  -- is the goal up to that (Mathlib-only) packaging.
   have key := cofinalHomSidePosLayerPontryaginEquiv_naturality A hA fm i hi
     ((trivializingProperty A).ι.op.map f) V.unop.property W.unop.property
     (Multiplicative.ofAdd x)

@@ -114,6 +114,15 @@ theorem pull_apply {M : Rep k G'} {N : Rep k H} (f : (Rep.resFunctor.{u} φ).obj
     (n : ℕ) (c : (Fin n → G') → M) (g : Fin n → H) :
     pull φ f n c g = f.hom.toLinearMap (c (fun i => φ (g i))) := rfl
 
+/-- `pull` along the identity coefficient map of `Rep.res φ M` is plain precomposition with
+`φ`; unlike `pull_apply` this leaves no `(𝟙 _).hom.toLinearMap` residue.  Proved by
+rewriting (not `rfl`) so that `simp` uses it as a propositional rewrite rather than a
+definitional (`dsimp`) step, which would leave the unfolding of `pull` in consumers' terms. -/
+@[simp]
+theorem pull_id_apply (M : Rep k G') (n : ℕ) (c : (Fin n → G') → M) (g : Fin n → H) :
+    pull φ (𝟙 (Rep.res φ M)) n c g = c (fun i => φ (g i)) := by
+  rw [pull_apply, Rep.hom_id, Representation.IntertwiningMap.toLinearMap_id, LinearMap.id_apply]
+
 theorem cochainsMap_f_hom_apply {M : Rep k G'} {N : Rep k H}
     (f : (Rep.resFunctor.{u} φ).obj M ⟶ N) (n : ℕ) (c : (Fin n → G') → M) :
     ((cochainsMap φ f).f n).hom c = pull φ f n c := rfl

@@ -275,6 +275,43 @@
   "task": "port-debt-foundations-completeresolutiontatebridgezero-1",
   "date": "2026-10-06"
  },
+ "CFT.Foundations.ShapiroStdBarReshape::backward.isDefEq.respectTransparency=false::homologyMap_stdSide_reshape_eq": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.barResolution",
+   "ComplexShape.up",
+   "ComplexShape.down",
+   "ChainComplex.linearYonedaObj",
+   "HomologicalComplex.op",
+   "HomologicalComplex.unop",
+   "CategoryTheory.Functor.mapProjectiveResolution"
+  ],
+  "note": "Statement-level seam, load-bearing set Mathlib-only (seamcheck needs_ours []): the composed `homologyMap`s mix the `(up ℕ)` complex `(restrictedStandardComplex H).linearYonedaObj k B` with the `(down ℕ).symm` complexes of `(Res.op ⋙ linearYoneda B).mapHomologicalComplex`, and `barComplex` with `(barResolution _ _).complex`. Retested after `stdSide_reshape_chain_eq` became ours-free: without the flag `rw [HomologicalComplex.homologyMap_comp]` in `hL`/`hR` fails (`Did not find an occurrence of the pattern HomologicalComplex.homologyMap (?φ ≫ ?ψ) ?i`). Fix upstream: the cross-shape identification `up ℕ` vs `(down ℕ).symm` is a Mathlib design point (`ComplexShape.up`/`down` are plain defs).",
+  "task": "port-debt-foundations-shapirostdbarreshape-1"
+ },
+ "CFT.Foundations.ShapiroStdBarReshape::backward.isDefEq.respectTransparency=false::stdChange_comp_res_isoStd_hom": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.barResolution",
+   "CategoryTheory.Functor.mapProjectiveResolution"
+  ],
+  "note": "Statement-level seam, load-bearing set Mathlib-only (seamcheck: needs Rep.barResolution, Functor.mapProjectiveResolution; needs_ours []). The fixed statement composes `stdChangeOfGroupChainMap H : (barResolution k ↥H).complex ⟶ (shRes H).complex` with `Res.map (barComplex.isoStandardComplex k G).hom : Res(barComplex k G) ⟶ _` and equates it with a map out of `barComplex k ↥H`; `(barResolution k G).complex` is `barComplex k G` only after unfolding Mathlib's plain `Rep.barResolution` (and `mapProjectiveResolution` for `shRes`). Without the flag the first `rw [stdChangeOfGroupChainMap, Category.assoc, …]` fails (`Did not find an occurrence of the pattern (?f ≫ ?g) ≫ ?h`). Restating `stdChangeOfGroupChainMap` over `barComplex` would change its port-source statement; fix upstream: a reducible `Rep.barResolution_complex : (barResolution k G).complex = barComplex k G` spelling.",
+  "task": "port-debt-foundations-shapirostdbarreshape-1"
+ },
+ "CFT.Foundations.ShapiroStdBarReshape::backward.isDefEq.respectTransparency=false::stdSide_reshape_chain_eq": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.barResolution",
+   "ComplexShape.up",
+   "ComplexShape.down",
+   "ChainComplex.linearYonedaObj",
+   "HomologicalComplex.op",
+   "HomologicalComplex.unop",
+   "CategoryTheory.linearYoneda"
+  ],
+  "note": "Statement-level seam, load-bearing set Mathlib-only after this task (seamcheck needs_ours went from 8 CFT defs — restrictedStdLinearYonedaIsoNaturalityEndpoint, barCmpLiftStd, barCmpLiftConnectMap, restrictedHomComplexIso, barCmpLift, barCmpFamily, barStdComparisonOpMap, linYonedaPrecomp — to []). The proof now reads every factor off component API lemmas (`restrictedStdLinearYonedaIsoNaturalityEndpoint_inv_f_hom_apply`, `barCmpLiftStd_f_hom_apply`, `linYonedaObjMapIso_hom_f_hom_apply`, `resLinearYoneda_map_barStdComparisonOpMap_f_hom_apply`, `linYonedaPrecomp_f_hom_apply`). What remains is the statement: the LHS lives over `(restrictedStandardComplex H).linearYonedaObj` (shape `up ℕ`) ending at `(barComplex k ↥H).linearYonedaObj`, the RHS over `(down ℕ).symm` complexes ending at `(barResolution k ↥H).complex.linearYonedaObj`; equating them unfolds Mathlib's `ComplexShape.up/down`, `linearYonedaObj`, `HomologicalComplex.op/unop`, `Rep.barResolution`. Without the flag `rw [HomologicalComplex.comp_f]` fails on both `hn` and the goal (`Did not find an occurrence of the pattern (?f ≫ ?g).f ?i`).",
+  "task": "port-debt-foundations-shapirostdbarreshape-1"
+ },
  "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::cokernelMapIso_tateSC0_naturality": {
   "cause": "upstream",
   "needs": [
@@ -1743,17 +1780,17 @@
    "depends_on": []
   },
   "CFT.Foundations.ShapiroStdBarReshape::backward.isDefEq.respectTransparency=false::stdChange_comp_res_isoStd_hom": {
-   "cause": "port-defeq-debt",
+   "cause": "upstream",
    "reason": "The rw chain unfolds `stdChangeOfGroupChainMap` and cancels `Res(iso.inv) ≫ Res(iso.hom)` via `Functor.map_comp`/`map_id`, but the kabstract patterns sit across the `barComplex`/`(barResolution k ↥H).complex` projection mismatch the in-file comment names explicitly — even the final `𝟙`-cancellation cannot use `Category.comp_id` (motive not type-correct under `instances`) and is done by term-mode `congrArg` instead. The flag makes the rw motives identify the defeq-glued endpoints inherited from `stdChangeOfGroupChainMap`.",
-   "fix": "Fix the root, not this site: once `stdChangeOfGroupChainMap` is restated over canonical endpoints (its own entry), this lemma's objects match syntactically, the `congrArg` dodge becomes `rw [Category.comp_id]`, and the flag drops. Pure local surgery otherwise buys nothing.",
+   "fix": "Resolved by task port-debt-foundations-shapirostdbarreshape-1: load-bearing set is Mathlib-only (seamcheck needs_ours []); see the top-level entry under this key for the terminal `upstream` annotation. Previous fix proposal: Fix the root, not this site: once `stdChangeOfGroupChainMap` is restated over canonical endpoints (its own entry), this lemma's objects match syntactically, the `congrArg` dodge becomes `rw [Category.comp_id]`, and the flag drops. Pure local surgery otherwise buys nothing.",
    "difficulty": "M",
    "test_now": false,
    "depends_on": []
   },
   "CFT.Foundations.ShapiroStdBarReshape::backward.isDefEq.respectTransparency=false::stdSide_reshape_chain_eq": {
-   "cause": "port-defeq-debt",
+   "cause": "upstream",
    "reason": "After `hom_ext` and componentwise reduction, the proof closes with `exact hcancel g`, which transports the clean-typed equation to the `ext`-supplied element purely by defeq — the comment says \"every factor-action holds by rfl\". That identification needs `(linYonedaPrecomp P Q φ B).f n` and the `barCmpLiftStd`/endpoint-iso components to reduce to literal precomposition `φ.f n ≫ g`, i.e. unfolding `linYonedaPrecomp` (ExtResolutionComparison) and the degreewise-rfl endpoint isos, which strict transparency blocks.",
-   "fix": "Install spellings you control: add @[simp] component-application lemmas — `linYonedaPrecomp_f` in ExtResolutionComparison (companion to this file's own `linYonedaObjMapIso_hom_f`) and one for `barCmpLiftStd`/`restrictedStdLinearYonedaIsoNaturalityEndpoint` — then rewrite both sides to `... ≫ g` form before closing, so no lax defeq is needed and the flag drops.",
+   "fix": "Resolved by task port-debt-foundations-shapirostdbarreshape-1: load-bearing set is Mathlib-only (seamcheck needs_ours []); see the top-level entry under this key for the terminal `upstream` annotation. Previous fix proposal: Install spellings you control: add @[simp] component-application lemmas — `linYonedaPrecomp_f` in ExtResolutionComparison (companion to this file's own `linYonedaObjMapIso_hom_f`) and one for `barCmpLiftStd`/`restrictedStdLinearYonedaIsoNaturalityEndpoint` — then rewrite both sides to `... ≫ g` form before closing, so no lax defeq is needed and the flag drops.",
    "difficulty": "M",
    "test_now": false,
    "depends_on": [
@@ -1761,9 +1798,9 @@
    ]
   },
   "CFT.Foundations.ShapiroStdBarReshape::backward.isDefEq.respectTransparency=false::homologyMap_stdSide_reshape_eq": {
-   "cause": "port-defeq-debt",
+   "cause": "upstream",
    "reason": "The hL/hR steps `rw [HomologicalComplex.homologyMap_comp]` must abstract composites whose middle objects are spelled through `((resFunctor.op ⋙ linearYoneda B).mapHomologicalComplex (down ℕ).symm)` — the cross-shape op boundary the docstring itself calls \"the documented elaboration wall\". Even with the composites pre-formed to keep `homologyMap_comp` on-shape, the rw motives still need the flag to be type-correct across the `(down ℕ).symm` junction and the `linYonedaPrecomp` endpoints.",
-   "fix": "First clean `stdSide_reshape_chain_eq` (whose statement supplies the composite), then test plain removal here — the proof was already restructured to dodge the cross-shape collapse and may only be inheriting the need. If it still fails, extract hL and hR as standalone lemmas with explicit shape ascriptions on the middle objects.",
+   "fix": "Resolved by task port-debt-foundations-shapirostdbarreshape-1: load-bearing set is Mathlib-only (seamcheck needs_ours []); see the top-level entry under this key for the terminal `upstream` annotation. Previous fix proposal: First clean `stdSide_reshape_chain_eq` (whose statement supplies the composite), then test plain removal here — the proof was already restructured to dodge the cross-shape collapse and may only be inheriting the need. If it still fails, extract hL and hR as standalone lemmas with explicit shape ascriptions on the middle objects.",
    "difficulty": "M",
    "test_now": false,
    "depends_on": [

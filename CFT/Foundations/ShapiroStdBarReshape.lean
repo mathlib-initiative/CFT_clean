@@ -72,6 +72,12 @@ lemma linYonedaObjMapIso_hom_f {X Y : ChainComplex (Rep k G) ℕ}
     ((linYonedaObjMapIso e B).hom.f n)
       = ModuleCat.ofHom (Linear.leftComp k B (e.hom.f n)) := rfl
 
+omit [Finite G] [DecidableEq G] in
+/-- Elementwise form of `linYonedaObjMapIso_hom_f`: precomposition by `e.hom.f n`. -/
+lemma linYonedaObjMapIso_hom_f_hom_apply {X Y : ChainComplex (Rep k G) ℕ}
+    (e : X ≅ Y) (B : Rep k G) (n : ℕ) (x : Y.X n ⟶ B) :
+    ((linYonedaObjMapIso e B).hom.f n).hom x = e.hom.f n ≫ x := rfl
+
 variable (H : Subgroup G) [Finite ↥H] [DecidableEq ↥H] (B : Rep k ↥H)
 
 omit [Finite G] [DecidableEq G] [Finite ↥H] [DecidableEq ↥H] in
@@ -95,6 +101,10 @@ lemma stdChange_comp_res_isoStd_hom :
     (Category.comp_id (barCmp H))
 
 set_option backward.isDefEq.respectTransparency false in
+/-- **The std-side reshape identity, at the chain level.**  Both composites are
+precomposition by `(isoStandardComplex k ↥H).hom ≫ barCmp H`.  The flag marks the
+statement-level seam between the `(up ℕ)` and `(down ℕ).symm` spellings of the endpoints
+and between `barComplex` and `(barResolution _ _).complex` (Mathlib definitions only). -/
 lemma stdSide_reshape_chain_eq :
     (restrictedStdLinearYonedaIsoNaturalityEndpoint (H := H) B).inv
       ≫ barCmpLiftStd H B
@@ -105,25 +115,21 @@ lemma stdSide_reshape_chain_eq :
         ≫ linYonedaPrecomp (Rep.barResolution k ↥H) (shRes H)
             (stdChangeOfGroupChainMap H) B := by
   refine HomologicalComplex.hom_ext _ _ (fun n => ?_)
-  -- Both sides are precomposition by the same underlying `Rep k ↥H` chain map
-  -- `bar(↥H) → Res(std G)`.  The `Res`-images of the two G-level comparison isos in
-  -- `stdChangeOfGroupChainMap` cancel (chain-level `stdChange_comp_res_isoStd_hom`),
-  -- leaving `(isoStd ↥H).hom ≫ barCmp H` on both sides.  Prove this over a clean-typed
-  -- hom `x`, then transport it to the element `g` supplied by `ext` (defeq: every
-  -- factor-action holds by `rfl`).
   have hn := congrArg (fun φ => HomologicalComplex.Hom.f φ n)
     (stdChange_comp_res_isoStd_hom (k := k) H)
   rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f,
     Functor.mapHomologicalComplex_map_f] at hn
-  have hcancel : ∀ (x : (restrictedStandardComplex H).X n ⟶ B),
-      (Rep.barComplex.isoStandardComplex k ↥H).hom.f n ≫ (barCmp H).f n ≫ x
-        = (stdChangeOfGroupChainMap H).f n
-            ≫ (Rep.resFunctor H.subtype).map
-                ((Rep.barComplex.isoStandardComplex k G).hom.f n) ≫ x := by
-    intro x
-    rw [reassoc_of% hn]
+  -- Both sides are precomposition by the same underlying `Rep k ↥H` chain map
+  -- `bar(↥H) → Res(std G)`: read each factor's action off its component API lemma, then
+  -- cancel the two G-level comparison isos with `hn`.
   refine ModuleCat.hom_ext (LinearMap.ext (fun g => ?_))
-  exact hcancel g
+  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, HomologicalComplex.comp_f,
+    ModuleCat.hom_comp, ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply,
+    LinearMap.comp_apply, LinearMap.comp_apply,
+    restrictedStdLinearYonedaIsoNaturalityEndpoint_inv_f_hom_apply, barCmpLiftStd_f_hom_apply,
+    linYonedaObjMapIso_hom_f_hom_apply,
+    resLinearYoneda_map_barStdComparisonOpMap_f_hom_apply]
+  exact ((reassoc_of% hn) g).symm.trans (linYonedaPrecomp_f_hom_apply _ _ _ _ _ _).symm
 
 set_option backward.isDefEq.respectTransparency false in
 /-- **The std-side reshape identity, on ℕ-homology** (task

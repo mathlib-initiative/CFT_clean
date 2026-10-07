@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.restrictedStdLinearYonedaIsoNaturalityEndpoint",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `restrictedStdLinearYonedaIsoNaturalityEndpoint_inv_f_hom_apply` (CFT/Foundations/ShapiroRestrictedHomConnectData.lean): `((e H B).inv.f n).hom x = x`, by `rfl`; consumers rewrite with it instead of unfolding the degreewise-`Iso.refl` reshape",
+   "outcome": "WORKS: `CFT.Foundations.stdSide_reshape_chain_eq` no longer names this definition in its load-bearing set; `lake build CFT.Foundations.ShapiroStdBarReshape` green",
+   "evidence": "seamcheck after (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.Foundations.ShapiroStdBarReshape`): `stdSide_reshape_chain_eq` needs_ours [] (before, .lake/seams0.json: needs_ours = restrictedStdLinearYonedaIsoNaturalityEndpoint, barCmpFamily, barCmpLiftStd, restrictedHomComplexIso, barCmpLiftConnectMap, barStdComparisonOpMap, barCmpLift, linYonedaPrecomp); the new lemma is a `rfl` definitional API lemma whose own .implicit row fails on Mathlib constants only (statement-level carrier spelling)"
+  }
+ ],
+ "reason": "Not tagged: the def is `HomologicalComplex.Hom.isoOfComponents` with an inline differential-compatibility proof (`simp only [Iso.refl_hom]; rfl`) between the `(up ℕ)` and `(down ℕ).symm` spellings, not a functor composite; the elementwise API lemma is what consumers need.",
+ "task": "port-debt-foundations-shapirostdbarreshape-1",
+ "date": "2026-10-08"
+}

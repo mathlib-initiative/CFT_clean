@@ -1,7 +1,7 @@
 schema_version: "1"
 id: slop-classformations-l01-1
 title: "Slop-port 4 CFT.ClassFormations module(s), import level 1: CofinalLayerHomTNNonposResidualPrimalMatchGenuine, CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeDefs, FiniteNakayamaTatePontryaginNatDeflGenuineNat, NakayamaTateNonposLayerNatural"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: "Copy 4 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 and make them BUILD GREEN as real proofs. Slop track: no cleanup, only honesty (zero sorry/axiom) + build. See prompts/worker.md."
@@ -17,3 +17,8 @@ description: |
     - `CFT/ClassFormations/NakayamaTateNonposLayerNatural.lean` (612 lines)
 notes: |
   Generated 2026-10-07 by scripts/gen_slop_tasks.py (slop track).
+  2026 worker session: all 4 modules copied from port-source and build green as real proofs.
+  Fixes: retirement-map renames only (fixedRep -> Rep.quotientToInvariants;
+  [CFT.]Foundations.tateCohomology -> tateCohomology (Mathlib), dropped
+  `open CFT.Foundations (tateCohomology tateCohomologyFunctor)`; [CFT.]Foundations.infTransEquiv ->
+  QuotientGroup.quotientQuotientEquivQuotient). Whole-tree build green, census 0, SLOP GATE PASS.

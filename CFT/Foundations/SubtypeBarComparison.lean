@@ -58,6 +58,7 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G] (H : Subgroup G)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The degree-`n` component of the subgroup-inclusion comparison chain map:
 `(standardComplex k ↥H).X n ⟶ (restrictedStandardComplex H).X n`, the `↥H`-equivariant `k`-linear
 map `Finsupp.mapDomain (fun c => H.subtype ∘ c)` postcomposing each index tuple with the inclusion
@@ -69,7 +70,7 @@ noncomputable def barCmpComponent (n : ℕ) :
     (Rep.standardComplex k ↥H).X n ⟶ (restrictedStandardComplex (k := k) H).X n :=
   Rep.ofHom ⟨MonoidAlgebra.mapDomainLinearMap k k (fun c : Fin (n + 1) → ↥H => H.subtype ∘ c),
     fun g => by
-    refine MonoidAlgebra.lhom_ext' fun (c : Fin (n + 1) → ↥H) => LinearMap.ext_ring ?_
+    ext c
     simp only [LinearMap.coe_comp, Function.comp_apply]
     change MonoidAlgebra.mapDomainLinearMap k k (fun c : Fin (n + 1) → ↥H => H.subtype ∘ c)
         ((Representation.ofMulAction k ↥H (Fin (n + 1) → ↥H) g) (MonoidAlgebra.single c 1))

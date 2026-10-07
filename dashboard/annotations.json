@@ -265,6 +265,16 @@
   "task": "port-debt-foundations-completeresolutiontatebridgezero-1",
   "date": "2026-10-06"
  },
+ "CFT.Foundations.SubtypeBarComparison::backward.isDefEq.respectTransparency=false::barCmpComponent": {
+  "cause": "upstream",
+  "needs": [
+   "classifyingSpaceUniversalCover",
+   "Action.ofMulAction"
+  ],
+  "note": "Load-bearing set Mathlib-only (task port-debt-foundations-subtypebarcomparison-1, `with_implicit` probe 2026-10-04). The equivariance proof inside `Rep.ofHom ⟨mapDomainLinearMap …, _⟩` runs `ext c`, which introduces `c : ((classifyingSpaceUniversalCover ↥H).obj (op [n])).V` (the carrier `Rep.standardComplex` exposes through `linearization`); `MonoidAlgebra.mapDomainLinearMap k k (fun c : Fin (n + 1) → ↥H => …) (single c 1)` and `Representation.ofMulAction_single` only typecheck once that carrier is read as `Fin (n + 1) → ↥H`, which needs Mathlib's plain defs `classifyingSpaceUniversalCover` (obj) and `Action.ofMulAction` (V) to unfold. Without the flag the `rw [Representation.ofMulAction_single]` fails with 'target expression is not type-correct under the implicit transparency level … argument c has type ((classifyingSpaceUniversalCover ↥H).obj (Opposite.op { len := n })).V but is expected to have type Fin (n + 1) → ↥H'. A binder ascription (`lhom_ext' fun (c : Fin (n + 1) → ↥H) => …`) compiles flag-free but fails `with_implicit` with the same mismatch, i.e. it only relocates the seam (TechDebt Part I, third blind spot), so the flag is kept declared. Mathlib's own `Rep.standardComplex.d_eq` needs the same flag plus a `unif_hint` for `Action.V (Action.ofMulAction G (Fin (n + 1) → G))`. Upstream fix: a reducible/`@[implicit_reducible]` `classifyingSpaceUniversalCover` obj (or a `unif_hint` at the `(classifyingSpaceUniversalCover G).obj _` spelling), or an `ext` lemma for `(Rep.standardComplex k G).X n` stated over `Fin (n + 1) → G`. No `CFT.*` constant in the load-bearing set.",
+  "task": "port-debt-foundations-subtypebarcomparison-1",
+  "date": "2026-10-04"
+ },
  "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::cokernelMapIso_tateSC0_naturality": {
   "cause": "upstream",
   "needs": [

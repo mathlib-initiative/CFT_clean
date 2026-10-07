@@ -44,9 +44,6 @@ open CategoryTheory Rep Opposite CFT.ProfiniteCohomology
 
 namespace CFT.ClassFormations
 
--- FACT-1 (finite-refactor): canonical enumeration file-wide; binders generalized.
-attribute [local instance] Fintype.ofFinite
-
 variable {G : Type}
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]

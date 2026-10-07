@@ -209,7 +209,7 @@ theorem nonposHomHfixCFreeDeflCoreRecon (i : ℤ) (hi : i ≤ 0)
     (residualNonposHomQuotEquiv V W hVW)
     (residualNonposHomBridgeIso A C V W hVW hfixA)
     (by ext g; rfl)
-    (fun _ => rfl)
+    (fun x => (residualNonposHomBridgeIso_hom_apply_coe A C V W hVW hfixA x).trans rfl)
     i hi
   have hbridge := nonposHomHfixCFreeDeflBridge A C i V W hVW hfixA
   have hpost := cofinalNonposHomSideLayerResidualPrimalMatchHfixCFreePOST A C i V W hVW hfixA

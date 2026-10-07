@@ -135,7 +135,7 @@ to the genuine `k`-linear functional `1 • ε` via `completeSeam_hom_single`
 (dodging the internal-hom carrier), and then bridges the right-hand side to the clean
 `k[Fin 1 → H]` dual-basis functional with a single `change` (a `defeq` step justified
 by the `rfl`-lemmas `Rep.norm_apply`, `Rep.ofMulActionDualIso_hom_hom_apply` and
-`xIso 0 = Iso.refl`), avoiding any fragile `erw` through the opaque carrier.  The scoped
+`xIso 0 = Iso.refl`), avoiding any fragile defeq-rewrite through the opaque carrier.  The scoped
 `respectTransparency` flag is upstream: the goal feeds `single c 1 : k[Fin 1 → H]` to maps
 on Mathlib's `classifyingSpaceUniversalCover` carrier, so even `simp only
 [Representation.IntertwiningMap.coe_id]` cannot rewrite the `xIso` factor away. -/

@@ -118,6 +118,23 @@ set_option maxHeartbeats 800000 in
 -- change-of-quotient deflation intertwining.  Classified slow (not a loop): fails at 400000
 -- (`whnf` timeout, measured 2026-10), passes at 800000.
 omit [TotallyDisconnectedSpace G] in
+-- Long proof (≈155 lines incl. comments); three questions (PORT_STANDARD.md §3 rule 6):
+-- * Is the length necessary?  The logic is two `residualNakayamaTatePontryaginEquiv_eq`
+--   rewrites, the deflation-naturality rewrite (STEP 2), the A-side leg (STEP 4) and the
+--   endgame chain of (A), `hcrux`, (B).  The bulk is (a) ≈45 lines of local instances
+--   (normality, `Fintype`, `DecidableEq` on the double quotients, `Module.Finite/Free` on the
+--   fixed layers): the statement's term-mode `letI`/`haveI` inline their values, so `intro`
+--   brings none of them back and the explicit terms below need them again; (b) ≈40 lines of
+--   fully explicit residual terms in the STEP-2 `rw` and the `set`s, which the unifier cannot
+--   recover (port-source's heartbeat note).
+-- * Extract / fix a construction?  Extracted: `module_free_fixedRep_nonpos` (invariants of a
+--   finite free module are free, −45 lines, replacing the inline Noetherian/torsion-free
+--   argument) and `cofinalNonposCoeffTransport_hom_comp_ihom_map` (the Rep-level bridge
+--   `hbridgeRep`, −30 lines; it carries the only `respectTransparency.types` relaxation,
+--   previously on this whole theorem).  What would shorten the rest is a bundled "residual
+--   layer" structure carrying the double-fixed modules and their instances — a construction
+--   change across the residual modules, out of scope for a port.
+-- * Suboptimal or circular?  No: a direct rewrite chain through landed lemmas, no circularity.
 /-- **Nonpos residual-clause deliverable lemma** (`i ≤ 0`, `-3-2`).  See module
 docstring; DEFLATION mirror of the pos deliverable `-1-1-1-3-3-3-3`. -/
 -- blueprint.tex cf:nakayama-tate-profinite (i ≤ 0, residual deflation clause) ;

@@ -191,8 +191,8 @@ bridges induced by `h` recovers the value at `R`.  A pure `subst` bookkeeping
 lemma: used by the concrete instance (`-5-4-1-2-2`) to reconcile the SES-projection
 coefficients `X.X₁`/`X.X₃` with the finite-layer `Rep.quotientToInvariants _ U` coefficients
 (these are definitionally equal, but the elaborator must not `whnf` the equality
-inside `groupCohomology`/`forgottenContCohomologyFunctor`, so it is carried as an
-opaque `eqToHom`). -/
+inside `groupCohomology`/`forgottenContCohomologyFunctor`, so it is carried as an opaque
+`eqToHom`). -/
 theorem homologyMap_forgottenContCochainComplexNatIso_app_eqToHom
     {R S : Rep.{u} k Q} (h : R = S) (n : ℕ) :
     eqToHom (congrArg (fun T => (forgottenContCohomologyFunctor n).obj T) h) ≫
@@ -386,11 +386,6 @@ theorem layerAgreement_bridged_hom (B : Rep.{u} k G) (U : OpenNormalSubgroup G)
   rw [reassoc_of% forgottenContCohomologyObjIso_layerContAgreementIso]
   exact homologyMap_forgottenContCochainComplexNatIso_app_eqToHom h n
 
--- Declared seam, `upstream` (`dashboard/annotations.json`):
--- `homologyMap (natIso.hom.app R) n ≫ _` is only well-typed after unfolding Mathlib's
--- `groupCohomology R n` to `(inhomogeneousCochains R).homology n`, so `simp`/`rw` must cross
--- that defeq at default transparency.
-set_option backward.isDefEq.respectTransparency false in
 omit [T2Space G] [TotallyDisconnectedSpace G] in
 /-- **The `eqToHom`-bridged reconciliation square, inverse leg**: the inverse of the composite
 in `layerAgreement_bridged_hom` is `homologyMap` of `forgottenContCochainComplexNatIso.inv` at
@@ -407,21 +402,28 @@ theorem layerAgreement_bridged_inv (B : Rep.{u} k G) (U : OpenNormalSubgroup G)
       = HomologicalComplex.homologyMap
           ((forgottenContCochainComplexNatIso (k := k) (Q := G ⧸ (U : Subgroup G))).inv.app R)
           n := by
-  have H : HomologicalComplex.homologyMap
-      ((forgottenContCochainComplexNatIso (k := k) (Q := G ⧸ (U : Subgroup G))).hom.app R) n ≫
+  -- Cancel the forward and inverse bridged composites while both are still spelled with
+  -- `groupCohomology R n` at their junction (pure iso/`eqToHom` bookkeeping), and only then fold
+  -- the forward composite into `homologyMap` with `layerAgreement_bridged_hom`: no rewrite has to
+  -- cross the `groupCohomology R n` / `.homology n` spelling, so no transparency flag is needed.
+  have H : (eqToHom (congrArg (fun T => (forgottenContCohomologyFunctor n).obj T) h) ≫
+        (forgottenContCohomologyObjIso n (Rep.quotientToInvariants B (U : Subgroup G))).hom ≫
+        (forgetTopModuleCat k).map ((ContinuousCohomology.functor k _ n).map
+          (relInvariantsDiscreteModelIso B (U : Subgroup G)).inv) ≫
+        (layerContAgreementIso B U n).hom ≫
+        eqToHom (congrArg (fun T => groupCohomology T n) h.symm)) ≫
       eqToHom (congrArg (fun T => groupCohomology T n) h) ≫
         (layerContAgreementIso B U n).symm.hom ≫
         (forgetTopModuleCat k).map ((ContinuousCohomology.functor k _ n).map
           (relInvariantsDiscreteModelIso B (U : Subgroup G)).hom) ≫
         (forgottenContCohomologyObjIso n (Rep.quotientToInvariants B (U : Subgroup G))).inv ≫
         eqToHom (congrArg (fun T => (forgottenContCohomologyFunctor n).obj T) h.symm) = 𝟙 _ := by
-    -- Expand `homologyMap (natIso.hom.app R)` back into the bridged composite and cancel.
-    rw [← layerAgreement_bridged_hom B U h n]
     simp only [Iso.symm_hom, Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
       Iso.hom_inv_id_assoc]
     rw [← Functor.map_comp_assoc, ← CategoryTheory.Functor.map_comp, Iso.inv_hom_id,
       CategoryTheory.Functor.map_id]
     simp
+  rw [layerAgreement_bridged_hom B U h n] at H
   exact (Iso.hom_comp_eq_id ((HomologicalComplex.homologyFunctor _ _ n).mapIso
     ((forgottenContCochainComplexNatIso (k := k) (Q := G ⧸ (U : Subgroup G))).app R))).mp H
 
@@ -429,8 +431,8 @@ theorem layerAgreement_bridged_inv (B : Rep.{u} k G) (U : OpenNormalSubgroup G)
 -- between the two bridged legs needs Mathlib's `groupCohomology R n` unfolded to
 -- `((cochainsFunctor k Q).obj R).homology n`; no CFT definition is load-bearing (all our
 -- wrappers on the path are `@[implicit_reducible]`).
-set_option backward.isDefEq.respectTransparency false in
 omit [T2Space G] [TotallyDisconnectedSpace G] in
+set_option backward.isDefEq.respectTransparency false in
 /-- **Concrete δ-compatibility over `Q = G ⧸ U`** — the finite-layer connecting
 map `groupCohomology.δ` of the `U`-invariants SES, transported through the
 finite-layer agreement isos (`forgottenContCohomologyObjIso ≫
@@ -447,8 +449,8 @@ The SES-projection coefficients `X.X₁ = Rep.quotientToInvariants A U` and
 (`contShiftUpInvariants_X1_eq`, `contShiftUpInvariants_X3_eq`), but the elaborator
 must not `whnf` those equalities inside
 `groupCohomology`/`forgottenContCohomologyFunctor` (the `X₃`/cokernel side is a
-colimit, so a naive `= δ` boundary diverges); they are therefore carried as
-opaque `eqToHom` object bridges along the cheap object `rfl`s. -/
+colimit, so a naive `= δ` boundary diverges); they are therefore carried as opaque
+`eqToHom` object bridges along the cheap object `rfl`s. -/
 -- blueprint.tex foundations:inf-res / profinite-cohom:colim (finite-layer δ = continuous δ)
 theorem layerContAgreementIso_groupCohomologyδ_eq_contδ
     (A : Rep.{u} k G) (U : OpenNormalSubgroup G) (m : ℕ) (_hA : IsDiscrete A)

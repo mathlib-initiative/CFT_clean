@@ -4620,17 +4620,6 @@
   "task": "port-slab-02-fix-3",
   "date": "2026-09-30"
  },
- "CFT.ProfiniteCohomology.LayerAgreementDelta::backward.isDefEq.respectTransparency=false::layerAgreement_bridged_inv": {
-  "cause": "upstream",
-  "needs": [
-   "groupCohomology",
-   "groupCohomology.cochainsFunctor",
-   "HomologicalComplex.homologyFunctor",
-   "CategoryTheory.eqToHom"
-  ],
-  "note": "New helper of the revision of task port-profinitecohomology-l07-2 (extracted from the concrete δ lemma). `homologyMap (forgottenContCochainComplexNatIso.hom.app R) n ≫ eqToHom (… groupCohomology R n …) ≫ …` is only well-typed after unfolding Mathlib's `groupCohomology R n` to `(inhomogeneousCochains R).homology n` = `((cochainsFunctor k Q).obj R).homology n`; without the marker `simp only [Iso.symm_hom, Category.assoc, …]` makes no progress (`The target expression is not type-correct under the implicit transparency level … Application type mismatch`). seamcheck (.lake/seams_f.json): needs_ours = [].",
-  "task": "port-profinitecohomology-l07-2"
- },
  "CFT.ProfiniteCohomology.LayerAgreementDelta::backward.isDefEq.respectTransparency=false::layerContAgreementIso_groupCohomologyδ_eq_contδ": {
   "cause": "upstream",
   "needs": [
@@ -4642,8 +4631,9 @@
    "CategoryTheory.Functor.isoWhiskerLeft",
    "CategoryTheory.eqToHom"
   ],
-  "note": "Re-measured in the revision of task port-profinitecohomology-l07-2 (.lake/seams_f.json): after tagging `forgottenContCochainComplexIso`, `forgottenContCochainComplexNatIso` (this module) and `bridgeU` (ColimitBridge) `@[implicit_reducible]` (verdicts `tagged`, dashboard/definitions/), on top of the wrappers tagged in the first session (`forgetHomologyNatIso`, `sccompatForget`, `forgottenContCohomology{Nat,Obj}Iso`, `layerContAgreementIso`, `relInvariantsDiscreteModelIso`), `needs_ours` is empty: no CFT definition is load-bearing any more, cause reclassified `construction` -> `upstream`. The proof is now `rw` with `layerAgreement_bridged_hom` / `layerAgreement_bridged_inv` and the Part (1) δ-naturality; what remains is Mathlib: `groupCohomology R n` vs `((cochainsFunctor k Q).obj R).homology n` across the `eqToHom` bridges; measured: with the marker removed, `rw [← reassoc_of% forgottenContCochainComplexNatIso_δ_naturality …]` fails (`Did not find an occurrence of the pattern (homologyMap … ≫ groupCohomology.δ …) ≫ ?h`). This theorem additionally carries `eqToHom` bridges along `contShiftUpInvariants_X{1,3}_eq` (port-source's statement).",
-  "task": "port-profinitecohomology-l07-2"
+  "note": "Re-measured by task port-debt-profinitecohomology-layeragreementdelta-1 (.lake/seams.json, 2026-10-07): declared, needs_ours = [], not captured (the `.implicit` re-check exhausts 400000 heartbeats in `whnf`); every CFT wrapper on the path keeps its `tagged` verdict. Honest attempt (G1): build the equation forward from Part (1) -- `rw [← layerAgreement_bridged_hom …] at part1`, then `Iso.eq_comp_inv ((homologyFunctor _ _ (m+1)).mapIso (natIso.app X₁))` and `rw [Functor.mapIso_inv, Iso.app_inv, homologyFunctor_map_eq_homologyMap, ← layerAgreement_bridged_inv …] at H` all succeed without the marker, but the result `δ = ((F₃ ≫ gδ) ≫ G₁)` carries `≫` junctions whose implicit object is `((cochainsFunctor k Q).obj X).homology n` (inherited from the statement of `forgottenContCochainComplexNatIso_δ_naturality` and of `Iso.eq_comp_inv`) while the goal's are `groupCohomology X n`: `simp only [Category.assoc]` makes no progress (unused simp arg), `rfl` times out in `whnf` (200000). The relabelling of a `≫` junction from `.homology n` to `groupCohomology X n` is exactly Mathlib's plain `def groupCohomology` (the original `rw [← reassoc_of% forgottenContCochainComplexNatIso_δ_naturality …]` still fails without the marker: `Did not find an occurrence of the pattern`). Kept. Header reordered to `omit … in` above `set_option … in` (TechDebt §9). Mathlib precedent: `groupCohomology_induction_on` (Mathlib/RepresentationTheory/Homological/GroupCohomology/Basic.lean) carries the identical `backward.isDefEq.respectTransparency false` flag for the same plain-`def` unfolding. Previous measurement (task port-profinitecohomology-l07-2): Re-measured in the revision of task port-profinitecohomology-l07-2 (.lake/seams_f.json): after tagging `forgottenContCochainComplexIso`, `forgottenContCochainComplexNatIso` (this module) and `bridgeU` (ColimitBridge) `@[implicit_reducible]` (verdicts `tagged`, dashboard/definitions/), on top of the wrappers tagged in the first session (`forgetHomologyNatIso`, `sccompatForget`, `forgottenContCohomology{Nat,Obj}Iso`, `layerContAgreementIso`, `relInvariantsDiscreteModelIso`), `needs_ours` is empty: no CFT definition is load-bearing any more, cause reclassified `construction` -> `upstream`. The proof is now `rw` with `layerAgreement_bridged_hom` / `layerAgreement_bridged_inv` and the Part (1) δ-naturality; what remains is Mathlib: `groupCohomology R n` vs `((cochainsFunctor k Q).obj R).homology n` across the `eqToHom` bridges; measured: with the marker removed, `rw [← reassoc_of% forgottenContCochainComplexNatIso_δ_naturality …]` fails (`Did not find an occurrence of the pattern (homologyMap … ≫ groupCohomology.δ …) ≫ ?h`). This theorem additionally carries `eqToHom` bridges along `contShiftUpInvariants_X{1,3}_eq` (port-source's statement).",
+  "task": "port-debt-profinitecohomology-layeragreementdelta-1",
+  "date": "2026-10-07"
  },
  "CFT.ProfiniteCohomology.LayerAgreementDelta::backward.isDefEq.respectTransparency=false::layerContAgreementIso_groupCohomologyδ_eq_contδ_gen": {
   "cause": "upstream",
@@ -4653,10 +4643,12 @@
    "HomologicalComplex.homologyFunctor",
    "CategoryTheory.ShortComplex.homology",
    "Rep.quotientToInvariantsFunctor",
-   "CategoryTheory.Functor.isoWhiskerLeft"
+   "CategoryTheory.Functor.isoWhiskerLeft",
+   "CategoryTheory.ShortComplex.map"
   ],
-  "note": "Re-measured in the revision of task port-profinitecohomology-l07-2 (.lake/seams_f.json): after tagging `forgottenContCochainComplexIso`, `forgottenContCochainComplexNatIso` (this module) and `bridgeU` (ColimitBridge) `@[implicit_reducible]` (verdicts `tagged`, dashboard/definitions/), on top of the wrappers tagged in the first session (`forgetHomologyNatIso`, `sccompatForget`, `forgottenContCohomology{Nat,Obj}Iso`, `layerContAgreementIso`, `relInvariantsDiscreteModelIso`), `needs_ours` is empty: no CFT definition is load-bearing any more, cause reclassified `construction` -> `upstream`. What remains is Mathlib: the layer-SES objects `(S.map (Rep.quotientToInvariantsFunctor U)).X{1,3}` are only definitionally `Rep.quotientToInvariants S.X{1,3} U` (`ShortComplex.map`, functor `.obj`), and `groupCohomology R n` only definitionally `((cochainsFunctor k Q).obj R).homology n`; measured: with the marker removed, `rw [reassoc_of% recX3, …]` fails (`Tactic rewrite failed: Did not find an occurrence of the pattern`, LayerAgreementDelta.lean l.567).",
-  "task": "port-profinitecohomology-l07-2"
+  "note": "Re-measured by task port-debt-profinitecohomology-layeragreementdelta-1 (.lake/seams.json, 2026-10-07): declared, needs_ours = [], not captured (`.implicit` re-check exhausts 400000 heartbeats in `whnf`). Honest attempt (G2+G1): with the marker removed, `simp only [CategoryTheory.ShortComplex.map_X₁, CategoryTheory.ShortComplex.map_X₃] at recX3 recX1 part1 ⊢` does rewrite the layer-SES objects to `(Rep.quotientToInvariantsFunctor k U).obj S.Xᵢ` and `rw [reassoc_of% recX3]` then fires, but the next step `← Category.assoc` fails: `The target expression is not type-correct under the implicit transparency level` -- the `homologyMap (natIso.hom.app _) m ≫ groupCohomology.δ hSQ …` junction is `.homology m` on one side and `groupCohomology _ m` on the other (Mathlib's plain `def groupCohomology`; the same relabelling that blocks the concrete lemma above). Kept. Mathlib precedent: `groupCohomology_induction_on` (Mathlib/RepresentationTheory/Homological/GroupCohomology/Basic.lean) carries the identical `backward.isDefEq.respectTransparency false` flag for the same plain-`def` unfolding. Previous measurement (task port-profinitecohomology-l07-2): Re-measured in the revision of task port-profinitecohomology-l07-2 (.lake/seams_f.json): after tagging `forgottenContCochainComplexIso`, `forgottenContCochainComplexNatIso` (this module) and `bridgeU` (ColimitBridge) `@[implicit_reducible]` (verdicts `tagged`, dashboard/definitions/), on top of the wrappers tagged in the first session (`forgetHomologyNatIso`, `sccompatForget`, `forgottenContCohomology{Nat,Obj}Iso`, `layerContAgreementIso`, `relInvariantsDiscreteModelIso`), `needs_ours` is empty: no CFT definition is load-bearing any more, cause reclassified `construction` -> `upstream`. What remains is Mathlib: the layer-SES objects `(S.map (Rep.quotientToInvariantsFunctor U)).X{1,3}` are only definitionally `Rep.quotientToInvariants S.X{1,3} U` (`ShortComplex.map`, functor `.obj`), and `groupCohomology R n` only definitionally `((cochainsFunctor k Q).obj R).homology n`; measured: with the marker removed, `rw [reassoc_of% recX3, …]` fails (`Tactic rewrite failed: Did not find an occurrence of the pattern`, LayerAgreementDelta.lean l.567).",
+  "task": "port-debt-profinitecohomology-layeragreementdelta-1",
+  "date": "2026-10-07"
  },
  "CFT.ProfiniteCohomology.ShapiroHomologyDelta::upstream::indIso_naturality_δ": {
   "cause": "upstream",
@@ -13216,6 +13208,18 @@
   ],
   "note": "API lemma (the β leg, new in this task): the RHS `S.mapNatTrans (colim.ι j) : S.map (evaluation j) ⟶ …` has the LHS's type `F₀.obj j ⟶ …` (`F₀ := (FunctorEquivalence.functor J _).obj S`) only by unfolding Mathlib's `ShortComplex.FunctorEquivalence.functor`; our def is unfolded via `rw [colimitMapShortComplexIso.eq_1]`, needs_ours = [].",
   "task": "port-debt-profinitecohomology-homologycolimit-1",
+  "date": "2026-10-07"
+ },
+ "CFT.ProfiniteCohomology.LayerAgreementDelta::upstream::layerAgreement_bridged_inv": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology",
+   "groupCohomology.cochainsFunctor",
+   "HomologicalComplex.homologyFunctor",
+   "CategoryTheory.eqToHom"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-profinitecohomology-layeragreementdelta-1): the `set_option backward.isDefEq.respectTransparency false in` marker was removed by restructuring the proof -- the forward and inverse bridged composites are cancelled while their junction is still spelled `groupCohomology R n` (pure iso/eqToHom bookkeeping), and only then is the forward composite folded into `homologyMap` with `rw [layerAgreement_bridged_hom] at H` -- so the proof elaborates under the default `respectTransparency`. The `.implicit` re-check still fails (seamcheck .lake/seams.json: hidden, captured, needs_ours = [], needs = groupCohomology, groupCohomology.cochainsFunctor, HomologicalComplex.homologyFunctor, CategoryTheory.eqToHom, Eq.mpr; err at the final `Iso.hom_comp_eq_id` step): the theorem's own statement equates a morphism out of `groupCohomology R n` with `homologyMap (natIso.inv.app R) n` out of `((cochainsFunctor k Q).obj R).homology n`, so any proof term crosses Mathlib's plain `def groupCohomology A n := (inhomogeneousCochains A).homology n` once. Previously keyed as the declared marker `backward.isDefEq.respectTransparency=false::layerAgreement_bridged_inv` (task port-profinitecohomology-l07-2). Mathlib precedent: `groupCohomology_induction_on` (Mathlib/RepresentationTheory/Homological/GroupCohomology/Basic.lean) carries the identical `backward.isDefEq.respectTransparency false` flag for the same plain-`def` unfolding.",
+  "task": "port-debt-profinitecohomology-layeragreementdelta-1",
   "date": "2026-10-07"
  }
 }

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l61-1
 title: "Port 6 ClassFormations module(s), import level 61, slab 19: CofinalLayerCodomainBridge, CofinalLayerHomTNNonposDomain, CofinalLayerHomTNPosResidualASideMatch, CofinalResidualQuotConjugation, DeflationCupProjectionGenuineDecoupledRange, ResidualNTAsideTransport"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l45-3, port-classformations-l46-3, port-classformations-l47-3, port-classformations-l48-2, port-classformations-l49-2, port-classformations-l51-2, port-classformations-l52-2, port-classformations-l53-1, port-classformations-l55-1, port-classformations-l56-1, port-classformations-l58-1, port-classformations-l59-1, port-classformations-l60-1, port-finitereciprocity-l46-1, port-profinitecohomology-l20-1]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."

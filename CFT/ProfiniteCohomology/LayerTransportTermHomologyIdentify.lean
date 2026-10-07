@@ -111,17 +111,16 @@ noncomputable def hSysHomologyIso (hHc : IsClosed (H : Set G)) (n : ℕ) :
         (homologyFunctorN (k := k) n))).symm
 
 omit [T2Space G] [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency false in
 private lemma uSys_hom_app (n : ℕ) (U : (OpenNormalSubgroup G)ᵒᵖ) :
     (uSysHomologyIso A H n).hom.app U
       = (homologyFunctorN (k := k) n).map ((uSideCochainContSystemIso A H n).hom.app U) := by
-  simp only [uSysHomologyIso, Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app,
-    Functor.isoWhiskerRight_hom, Functor.whiskerRight_app, uSideBridgeNatIso,
-    uSideCochainBridgeNatIso, NatIso.ofComponents_inv_app,]
-  rw [← Category.assoc]
-  -- `erw` kept: neither lemma matches as `rw` (the `NatIso.ofComponents … .inv.app U` leg and
-  -- the identity on `(uSideOrdinarySystem A H n).obj U` are spelled at a different object).
-  erw [Iso.inv_hom_id, Category.id_comp]
+  rw [uSysHomologyIso, Iso.trans_hom, Iso.trans_hom, NatTrans.comp_app, NatTrans.comp_app,
+    Iso.symm_hom, Iso.symm_hom, Functor.isoWhiskerRight_hom, Functor.whiskerRight_app,
+    uSideCochainBridgeNatIso_inv_app, ← uSideBridgeNatIso_hom_app]
+  -- The statement itself compares `(uSideOrdinarySystem A H n).obj U = groupCohomology _ n`
+  -- with `(homologyFunctorN n).obj _`; they agree only through Mathlib's `groupCohomology`
+  -- definition, so the cancellation is closed by `exact` (annotated `upstream`).
+  exact Iso.inv_hom_id_app_assoc _ _ _
 
 omit [T2Space G] in
 /-- **H-side unfolding of the per-`U` codomain identification** (`triviality:sylow`
@@ -148,7 +147,6 @@ theorem hSysHomologyIso_inv_app [CompactSpace ↑H] (hHc : IsClosed (H : Set G))
 
 omit [TopologicalSpace k] [DiscreteTopology k] [CompactSpace G] [T2Space G]
   [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Cochain-complex-level core identity** (`triviality:sylow` (2),
 `prop:colim-finite`).  The genuine remaining mathematical content of
 `layerTransportMap_eq_conj_homologyMap_core`, after all the
@@ -172,12 +170,13 @@ theorem layerTransport_core_cochain_identity (n : ℕ) (U : (OpenNormalSubgroup 
         ≫ contCochainComplexPost (transportCoeff A H U.unop)
         ≫ (contFiniteLayerCochainSystemIso (Rep.res H.subtype A)).hom.app
             ((restrictionIndexFunctor H).obj U) := by
-  -- Length (~50 lines): necessary as written — the two iso unfoldings (`hinv`, `hR`) and the
-  -- degreewise cochain computation are each irreducible steps.  Extractable lemma: an
-  -- element-level `cochainsMapOfCompatiblePair_f_apply` API (it would replace `hinv`'s `rfl`
-  -- and the degreewise `show`, and remove this theorem's declared seam); not added here
-  -- because `cochainsIsoOfCompatiblePair` already has a `restructured` verdict.  Strategy is
-  -- direct (cancel the iso on the left, compare degreewise), not circular.
+  -- Length (~55 lines): necessary as written — the two iso unfoldings (`hinv`, `hR`) and the
+  -- degreewise cochain computation are each irreducible steps, now all by API rewrites
+  -- (`asIso_hom`, `cochainsMap_f_hom`, `contCochainInclusion_f_apply`,
+  -- `contCochainComplexPost_f_hom_apply`).  The degreewise rewrite chain could become a
+  -- `cochainsMapOfCompatiblePair_f_hom_apply` lemma in `CFT.Foundations.CohomologyGroupIso`
+  -- once a second consumer needs it.  Strategy is direct (cancel the iso on the left, compare
+  -- degreewise), not circular.
   have : (U.unop : Subgroup G).Normal := U.unop.isNormal'
   have : ((U.unop : Subgroup G).subgroupOf H).Normal := U.unop.isNormal'.subgroupOf H
   -- Work with the inverse of the domain-side relabelling iso, whose components
@@ -188,10 +187,14 @@ theorem layerTransport_core_cochain_identity (n : ℕ) (U : (OpenNormalSubgroup 
       = contCochainInclusion (uSideContRep A H U.unop)
         ≫ cochainsMapOfCompatiblePair (layerGroupEquiv H U.unop)
             (Iso.refl (uSideContRep A H U.unop)) := by
+    have hc : (cochainsIsoOfCompatiblePair (layerGroupEquiv H U.unop)
+        (Iso.refl (uSideContRep A H U.unop))).hom
+        = cochainsMapOfCompatiblePair (layerGroupEquiv H U.unop)
+            (Iso.refl (uSideContRep A H U.unop)) := by
+      rw [cochainsIsoOfCompatiblePair, asIso_hom]
     simp only [uSideCochainContSystemIso, Iso.trans_inv, Iso.symm_inv, NatTrans.comp_app,
-      uSideContCochainSystemInhomogIso, uSideInhomogRelabelIso,
-      uSideContCochainInclusionAppIso, cochainsIsoOfCompatiblePair]
-    rfl
+      uSideContCochainSystemInhomogIso, uSideInhomogRelabelIso, NatIso.ofComponents_hom_app,
+      uSideContCochainInclusionAppIso, asIso_hom, hc]
   -- Reformulated core identity: multiply the goal on the left by
   -- `(uSideCochainContSystemIso).inv.app U`.
   have key : (uSideCochainContSystemIso A H n).inv.app U
@@ -213,18 +216,23 @@ theorem layerTransport_core_cochain_identity (n : ℕ) (U : (OpenNormalSubgroup 
     apply LinearMap.ext
     intro x
     funext g
-    -- Both composites are definitionally the layer-group relabelling of `x`
-    -- pushed through the coefficient inclusion `transportCoeff`; the domain-side
-    -- factor relabels by `layerGroupEquiv.symm` then `layerGroupEquiv`, cancelling.
-    change (transportCoeff A H U.unop).hom
-        (x.val (fun i => (layerGroupEquiv H U.unop).symm
-          ((layerGroupEquiv H U.unop) (g i))))
-      = (transportCoeff A H U.unop).hom (x.val g)
-    have hg : (fun i => (layerGroupEquiv H U.unop).symm
-          ((layerGroupEquiv H U.unop) (g i))) = g := by
+    -- Both composites are the layer-group relabelling of `x` pushed through `transportCoeff`;
+    -- the domain-side factor relabels by `layerGroupEquiv.symm` then `layerGroupEquiv`.
+    rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, HomologicalComplex.comp_f,
+      ModuleCat.hom_comp, ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply,
+      LinearMap.comp_apply, LinearMap.comp_apply, contCochainInclusion_f_apply,
+      contCochainInclusion_f_apply, contCochainComplexPost_f_hom_apply,
+      cochainsMapOfCompatiblePair, cochainsMap_f_hom, cochainsMap_f_hom]
+    simp only [LinearMap.comp_apply, LinearMap.compLeft_apply, Function.comp_apply]
+    rw [LinearMap.funLeft_apply, LinearMap.compLeft_apply, Function.comp_apply,
+      LinearMap.funLeft_apply, compatResSymmHom_hom_toLinearMap, Iso.refl_inv]
+    have hg : ⇑(layerGroupEquiv H U.unop).symm.toMonoidHom
+        ∘ ⇑(layerGroupEquiv H U.unop).toMonoidHom ∘ g = g := by
       funext i
-      exact (layerGroupEquiv H U.unop).symm_apply_apply (g i)
-    rw [hg]
+      rw [Function.comp_apply, Function.comp_apply, MulEquiv.coe_toMonoidHom,
+        MulEquiv.coe_toMonoidHom, MulEquiv.symm_apply_apply]
+    rw [hg, Rep.hom_id, Representation.IntertwiningMap.toLinearMap_id, LinearMap.id_apply,
+      Representation.IntertwiningMap.toLinearMap_apply]
   -- Cancel the iso on the left to recover the stated (hom-app) identity.
   exact (Iso.inv_comp_eq ((uSideCochainContSystemIso A H n).app U)).mp key
 
@@ -271,9 +279,10 @@ theorem layerTransportMap_eq_conj_homologyMap_core (hHc : IsClosed (H : Set G))
             ((restrictionIndexFunctor H).obj U)) := by
     rw [hSysHomologyIso_inv_app A H hHc n U]
     rw [hcancel]
-    -- `erw` kept: `rw [Category.comp_id]` fails, the identity sits at an object spelled with
-    -- `Colimit.lean`'s private `homologyFunctorN` abbreviation.
-    erw [Category.comp_id]
+    -- `hSideOrdinarySystem.obj U = groupCohomology _ n` against `(homologyFunctorN n).obj _`:
+    -- the two objects agree only through Mathlib's `groupCohomology` definition, so
+    -- `rw [Category.comp_id]` cannot match; `exact` closes it (annotated `upstream`).
+    exact Category.comp_id _
   rw [hcod]
   -- Reduce the term-wise map to `Hⁿ` of the underlying cochain-complex identity
   -- (P1 + the core cochain identity), then split it into the three factors.

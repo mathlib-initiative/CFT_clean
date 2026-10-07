@@ -7037,23 +7037,6 @@
   ],
   "note": "Same mechanism as `LayerEvalPairingBridge::layerEvalPairing_bridge` (task port-profinitecup-l27-1): without the marker `rw [CFT.Cup.evalPairing_hom_tmul]` finds no occurrence; unfold set uncaptured (78 constants), CFT definitions in it carry api-lemma verdicts (cited). Two `erw` kept for the same reason as there (rw: 'did not find an occurrence of the pattern')."
  },
- "CFT.ProfiniteCohomology.LayerTransportTermHomologyIdentify::backward.isDefEq.respectTransparency=false::layerTransport_core_cochain_identity": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ProfiniteCohomology.contCochainComplexPost",
-   "CFT.Foundations.cochainsIsoOfCompatiblePair"
-  ],
-  "note": "Seamcheck (task port-profinitecohomology-l27-1) after tagging the uSide*/contFiniteLayer* wrappers: the load-bearing CFT set is `contCochainComplexPost` (verdict api-lemma, port-profinitecohomology-l03-1) and `cochainsIsoOfCompatiblePair` (verdict restructured, port-classformations-l04-1); both verdicts cited, budget not re-spent. The proof's degreewise `show` computes `cochainsMapOfCompatiblePair`, `contCochainInclusion` and `contCochainComplexPost` on a cochain `x` at once; removing the seam means an element-level `_f_apply` API for `cochainsMapOfCompatiblePair` (none exists yet) plus `contCochainComplexPost_f_hom_apply`."
- },
- "CFT.ProfiniteCohomology.LayerTransportTermHomologyIdentify::backward.isDefEq.respectTransparency=false::uSys_hom_app": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ProfiniteCohomology.finiteGroupCohomologyIso",
-   "CFT.ProfiniteCohomology.homogInhomogCochainIso",
-   "CFT.ProfiniteCohomology.finiteContCochainComplexIso"
-  ],
-  "note": "Seamcheck (task port-profinitecohomology-l27-1): DEFAULT-FAIL row (not captured); `needs_ours` names `finiteGroupCohomologyIso` (verdict api-lemma, port-profinitecohomology-l24-1), `homogInhomogCochainIso` (api-lemma, port-profinitecohomology-l02-1-1), `finiteContCochainComplexIso` (api-lemma, port-profinitecohomology-l03-1); verdicts cited. The seam is the `erw [Iso.inv_hom_id, Category.id_comp]` cancelling `(finiteGroupCohomologyIso _ n).inv` against the `NatIso.ofComponents … .inv.app U` leg of `uSideCochainBridgeNatIso`, whose objects are spelled through `Colimit.lean`'s private `homologyFunctorN`; `rw` fails even under the flag (`Did not find an occurrence of the pattern Iso.inv ?self ≫ Iso.hom ?self`), and `simp only [NatIso.ofComponents_inv_app]` does not fire there."
- },
  "CFT.ProfiniteCup.CompatDeflLayerBotRelabel::backward.isDefEq.respectTransparency.types=false::DiagonalApprox.relabel": {
   "cause": "upstream",
   "needs": [
@@ -12313,5 +12296,25 @@
   "note": "The tmul case is port-source's `Subtype.ext; rfl`: both sides send `g ⊗ₜ a₀` to `g a₀`, but only after unfolding the four Rep.mkIso/codRestrict constructions on the path. Every one already has a verdict (genuineFixedComp, resFixedTrivIso, tensorCoeff: api-lemma; genuineResIhomFixedIso: difficult — the `Rep.hV2` vs `AddCommGroup.toIntModule` carrier mismatch of `quotientToInvariants`, which is what blocks a rewrite through their apply lemmas, as in GenuineCoeffDescentReconcile::genuineCoeffDescent_eq_genuinePhiOfPsi). Cited, not re-attempted (rule 3). seamcheck row uncaptured; ours-blocked .default check FAIL.",
   "task": "port-classformations-l59-1",
   "date": "2026-10-07"
+ },
+ "CFT.ProfiniteCohomology.LayerTransportTermHomologyIdentify::upstream::layerTransportMap_eq_conj_homologyMap_core": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology",
+   "HomologicalComplex.homologyFunctor"
+  ],
+  "note": "Hidden seam with no `CFT` constant in the load-bearing set (seamcheck needs: HomologicalComplex.homologyFunctor, groupCohomology). The statement itself is only well-typed through Mathlib's semireducible `groupCohomology`: inside `hcod`, `(hSysHomologyIso A H hHc n).inv.app U` lands in `hSideOrdinarySystem.obj U = groupCohomology _ n` while the right side lands in `(homologyFunctorN n).obj (finiteLayerCochainSystem _ |>.obj _)`. The former `erw [Category.comp_id]` (rw: the identity's object and the composite's codomain differ syntactically) is replaced by `exact Category.comp_id _`; the row is unchanged (hidden, upstream-only before and after) — RELOCATED, not reduced. Fix upstream: a reducible `groupCohomology` (or an `_obj`-level API identifying it with `homologyFunctor.obj`).",
+  "task": "port-debt-profinitecohomology-layertransporttermhomologyidentify-1",
+  "date": "2026-10-05"
+ },
+ "CFT.ProfiniteCohomology.LayerTransportTermHomologyIdentify::upstream::uSys_hom_app": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology",
+   "HomologicalComplex.homologyFunctor"
+  ],
+  "note": "RELOCATED from the former `backward.isDefEq.respectTransparency=false::uSys_hom_app` construction entry. The proof now rewrites with the API lemmas `uSideCochainBridgeNatIso_inv_app` and `uSideBridgeNatIso_hom_app` (no flag, no `erw`) and closes with `exact Iso.inv_hom_id_app_assoc _ _ _`; seamcheck (no flag) leaves only Mathlib constants: the statement compares `(uSideOrdinarySystem A H n).obj U = groupCohomology _ n` with `(homologyFunctorN n).obj _`, which agree only through Mathlib's semireducible `groupCohomology`/`homologyFunctor`. The former `needs_ours` (finiteGroupCohomologyIso, homogInhomogCochainIso, finiteContCochainComplexIso) left the load-bearing set.",
+  "task": "port-debt-profinitecohomology-layertransporttermhomologyidentify-1",
+  "date": "2026-10-05"
  }
 }

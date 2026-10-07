@@ -1,7 +1,7 @@
 schema_version: '1'
 id: port-debt-profinitecohomology-layertransporttermhomologyidentify-1
 title: 'Debt reduction: LayerTransportTermHomologyIdentify — 2 set_option, 3 erw: unblock structural rw past private homologyFunctorN'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'LayerTransportTermHomologyIdentify.lean carries 2 scoped `backward.isDefEq.respectTransparency false` flags (uSys_hom_app
@@ -84,3 +84,23 @@ description: |2
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 3, "change": 2, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-05) — done. Counts before → after: set_option_core 2 → 0 (respectTransparency 2 → 0),
+  erw 3 → 0, change 2 → 1 (line-219 `change` gone; line-310 baseline `change` untouched), heartbeats 0 → 0.
+  Seamcheck (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams5.json <module>`):
+  before fail 5 = declared 2 + hidden 3 (hidden_needs_ours 0, upstream-only 3); after fail 4 = declared 0 + hidden 4
+  (hidden_needs_ours 0, upstream-only 4). No undeclared row has non-empty `needs_ours` (§F43: none to decide).
+  Per-site outcome:
+  | # | decl | site | outcome |
+  |---|------|------|---------|
+  | 1 | uSys_hom_app | respectTransparency flag | REMOVED from source; row RELOCATED: still fails .implicit on Mathlib-only `groupCohomology`/`homologyFunctor` (the statement compares `uSideOrdinarySystem.obj U = groupCohomology _ n` with `(homologyFunctorN n).obj _`); annotation `…::upstream::uSys_hom_app` replaces the old construction entry. Former needs_ours (finiteGroupCohomologyIso, homogInhomogCochainIso, finiteContCochainComplexIso) left the load-bearing set. |
+  | 2,3 | uSys_hom_app | erw [Iso.inv_hom_id, Category.id_comp] | REMOVED: `rw` with the existing API lemmas `uSideCochainBridgeNatIso_inv_app`, `← uSideBridgeNatIso_hom_app`, then `exact Iso.inv_hom_id_app_assoc _ _ _` (the exact bridges the Mathlib-only object mismatch of the statement). |
+  | 4 | layerTransport_core_cochain_identity | respectTransparency flag | REMOVED, seam gone (row OK in seamcheck): `hinv` by `simp only [..., NatIso.ofComponents_hom_app, asIso_hom, hc]` with `hc` proved by `rw [cochainsIsoOfCompatiblePair, asIso_hom]` (replaces the closing `rfl`); degreewise `change` replaced by rewrites with `HomologicalComplex.comp_f`, `ModuleCat.hom_comp`, `contCochainInclusion_f_apply`, `contCochainComplexPost_f_hom_apply`, `cochainsMap_f_hom`, `LinearMap.funLeft_apply`/`compLeft_apply`, `compatResSymmHom_hom_toLinearMap`, `Rep.hom_id`, `IntertwiningMap.toLinearMap_id`. Old construction annotation deleted. |
+  | 5 | layerTransportMap_eq_conj_homologyMap_core | erw [Category.comp_id] | REMOVED (`exact Category.comp_id _`); row unchanged (hidden, upstream-only before and after: same groupCohomology statement mismatch) — RELOCATED, annotated `…::upstream::layerTransportMap_eq_conj_homologyMap_core`. |
+  No definition tagged, no API lemma added, no verdict file written (existing verdicts were cited; `homologyFunctorN` was never the cause — the mismatch is Mathlib's `groupCohomology` vs `homologyFunctor.obj`).
+
+  Lessons:
+  - Next time, before blaming a private abbrev for an `erw`, read the `rw` failure's "not type-correct under the `implicit` transparency" note and the full `Application type mismatch`: here the real mismatch was `uSideOrdinarySystem.obj U = groupCohomology _ n` (Mathlib def) vs `homologyFunctor.obj`, intrinsic to the statement, so the honest end state is an `upstream` annotation, not a tag.
+  - Next time, test whether a `respectTransparency` flag is load-bearing for compilation at all (`lake env lean` the file without it): both flags here were pure seam declarations, removable once the `rfl`/`change` steps became API rewrites.
+  - Watch for `rw [NatIso.ofComponents_hom_app]`: the autoParam `naturality` makes `rw` try `aesop_cat` and fail; use it inside `simp only` instead.
+  - Next time, replace a closing `simp only [ourDef]; rfl` with a local `have hc : (ourDef ..).hom = .. := by rw [ourDef, asIso_hom]` fed to `simp only`: it drops the definition from seamcheck's `needs_ours` without touching the defining module (and without a Foundations-wide rebuild).

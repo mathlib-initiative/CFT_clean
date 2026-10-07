@@ -1,0 +1,94 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-seamstabbridge-1
+title: 'Debt reduction: ProfiniteCohomology/SeamStabBridge — 3 set_option, 0 erw: cheapen factor12 heartbeats, ledger 2 tateProfinite
+  statement seams'
+status: open
+priority: default
+depends_on: []
+summary: 'SeamStabBridge (landed, port/cft) has 3 scoped core set_option sites and no erw/change. Two are `backward.isDefEq.respectTransparency
+  false` on `tateProfiniteZeroPSylow_stab_bridge_factor12` (L111) and `_map_naturality` (L182): both are the SAME statement-level
+  seam — the fixed statement coerces `(w : ↥(tateProfinite S.X₂ 0))` into `(tateProfiniteMap … 0).hom`, elaborating through
+  the degree-0 `dite` branch of `tateProfinite`. They are unremovable without a statement change and are already ledgered
+  (construction annotation + `tateProfinite` api-lemma verdict); they stay. The only reduction candidate is `maxHeartbeats
+  400000` on factor12 (L107): the p-adic analogue `tateProfiniteZeroPSylow_padic_bridge_naturality` proves all three factors
+  at the 200k default with no flag by reshaping both sides with `conv … rw [..._apply]`, so attempt that §13 respelling and
+  drop the flag if it compiles at 150k; otherwise keep it with a `maxHeartbeats=400000` perf annotation. Net: count 3→2 on
+  success, else 3 fully ledgered. No erw, change must stay 0, sigdiff rule 5 OK.'
+description: |
+  # Debt-reduction task: `CFT/ProfiniteCohomology/SeamStabBridge.lean`
+
+  **Task id:** `port-debt-profinitecohomology-seamstabbridge-1`
+  **Module (landed, read from `port/cft`):** `CFT.ProfiniteCohomology.SeamStabBridge` (239 lines)
+  **Counts before:** scoped core `set_option` = **3** (1 `maxHeartbeats` + 2 `backward.isDefEq.respectTransparency`), `erw` = **0**, `change` = **0**.
+
+  **Edison's principle (2026-10-03, §F40):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and *reduction is NOT hiding the debt* — a site counts as reduced only when the line is gone AND the proof is honest at the standard transparency.
+
+  **The no-hiding test (a change is rejected if any bullet is true):**
+  - It swaps a flag for a `change`/`show`-only bridge — the `change` count (0) must not rise.
+  - It swaps `erw`↔flag, adds an `erw`, uses a file-level option, or a `sorry`.
+  - It moves a marker onto a definition to dodge the flag (def-level `@[implicit_reducible]` is §P3 debt; the one existing carrier tag is already verdict-backed — don't add new ones).
+  - It `simp`/`unfold`s one of our own defs so that seamcheck then reports a hidden `ours` seam.
+  - It changes any statement/hypothesis — `python3 scripts/port_gate_check.py sigdiff port/cft` on this module must print `rule 5 OK`.
+
+  Both mechanical sweeps (§C6, §C19) already removed every flag the compiler did not insist on, so **every remaining site is load-bearing**: this is proof/definition work under PORT_STANDARD §3's per-definition budget (≤ 25 tool calls per definition), not a sweep.
+
+  ## Inventory
+
+  | Line | Decl | Kind | Text | Why it is there | Honest approach |
+  |---|---|---|---|---|---|
+  | 107 | `…_stab_bridge_factor12` | maxHeartbeats | `set_option maxHeartbeats 400000 in` | Closing `rw [hF1]; exact hF2` unifies the factor-2 square through nested `abelianProfinitePSylow`/`invLim`/`invLimPrimary` subtype carriers; the decl also runs under `respectTransparency=false` (L111) so defeq runs at default transparency. Measured to fail at 200k. | §13 cheaper proof (p-adic `conv … rw [..._apply]` template); drop flag iff final text compiles at `maxHeartbeats 150000`, else keep + `maxHeartbeats=400000` perf annotation. |
+  | 111 | `…_stab_bridge_factor12` | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | Statement coerces `(w : ↥(tateProfinite S.X₂ 0))` into `(tateProfiniteMap … 0).hom`; `tateProfinite … 0` is a `dite` case-split at literal 0 (not a wrapper), so the coercion is not type-correct at implicit transparency (§8). | **KEEP** — fixed statement. Already ledgered: construction annotation (needs `tateProfinite`) + `tateProfinite` api-lemma verdict. Verify. |
+  | 182 | `…_stab_bridge_map_naturality` | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | Same `tateProfinite` degree-0 statement coercion as L111; proof also unfolds the carrier via `simp only [tateProfiniteZeroPSylow_stab_bridge, AddEquiv.trans_apply]` (honest: carrier has a `tagged` transparent-wrapper verdict). | **KEEP** — fixed statement. Construction annotation + `tateProfinite` verdict + carrier `tagged` verdict already present. Verify no hidden ours regression. |
+
+  `tateProfiniteZeroPSylow_stab_bridge_factor3` (L160) carries only `omit … in` — already flag-free, leave it.
+
+  ### Existing ledger (cite; do not duplicate)
+  - `dashboard/annotations.json`: `…SeamStabBridge::backward.isDefEq.respectTransparency=false::tateProfiniteZeroPSylow_stab_bridge_factor12` and `…::tateProfiniteZeroPSylow_stab_bridge_map_naturality` — both cause `construction`, needs `[CFT.ProfiniteCohomology.tateProfinite]`, task `port-profinitecohomology-l33-1`. The factor12 note also records the `maxHeartbeats 400000` as 'measured: fails at the 200k default' — but there is **no dashboard-keyed `maxHeartbeats=…` entry** for it; that is the ledger gap to close if the flag stays.
+  - `dashboard/definitions/CFT.ProfiniteCohomology.tateProfinite.json` — verdict `api-lemma` (task `port-profinitecohomology-l32-1`); records that `@[implicit_reducible]` on `tateProfinite` was tried and rejected (it is a `dite`, not a wrapper).
+  - `dashboard/definitions/CFT.ProfiniteCohomology.tateProfiniteZeroPSylow_stab_bridge.json` — verdict `tagged` (transparent wrapper `e₁.trans (e₂.trans e₃)`; the simp-unfold is honest, carrier in no load-bearing set).
+  - `dashboard/definitions/CFT.ProfiniteCohomology.tateProfiniteMap.json` — verdict `api-lemma` (`_of_nonpos`/`_of_pos`).
+
+  ### The lever for Group 1
+  `tateProfiniteZeroPSylow_padic_bridge_naturality` (`CFT/ClassFormations/TateProfiniteZeroPadicBridge.lean` ~L1446) is the p-adic analogue of this whole g-square. It proves **all three factors in one theorem at the 200k default with NO flag**, because (a) it reshapes both sides with `conv_lhs => rw [tateProfiniteZeroPSylow_padic_bridge_apply …]` / `conv_rhs => rw […]` (an `_apply` API lemma at ~L358) before a syntactic close, and (b) its statement phrases naturality as an `AddMonoidHom.comp` equality, so it never builds the `⟨…, …⟩` subtype element and never needs `respectTransparency=false`. The stab version split into factor12 + factor3 because the stab carrier (with `invLimPrimaryStabEquiv`) is heavier; factor12 is just factors 1+2 but carries the forced `respectTransparency=false`, which is the likely cause of the 400k budget.
+
+  ## Grouped plan (ordered by yield)
+
+  **Group 1 — maxHeartbeats on factor12 (L107).** The only count-reducing site. Respell factor12's close to mirror the p-adic `conv … rw [..._apply]` reshaping so the final step is `rfl`/syntactic `exact`; measure at `maxHeartbeats 150000`. Drop the flag (3→2) if green, else keep + perf annotation. (See procedure.)
+
+  **Group 2 — respectTransparency statement seams (L111, L182).** No removal (fixed statement). Verify the two construction annotations + `tateProfinite` verdict still hold after Group 1.
+
+  **Group 3 — carrier/clean-site integrity + GATE (L182 carrier simp, L160 factor3).** Confirm the `@[implicit_reducible]` carrier stays a verdict-backed wrapper with no hidden ours seam; factor3 stays flag-free; close with sigdiff rule 5 OK + GATE PASS.
+
+  ## Procedure
+
+  1. **Read first:** TechDebt Part I §8 (Defeq & transparency — 'What a `respectTransparency` flag marks', 'A tag is not always enough' for statement-at-literal seams), §13 (Proof golf — the heartbeat-drop rule: a dropped flag's **final text must compile under `set_option maxHeartbeats 150000 in`**, checked by compiling not profiling; re-measure on the final text), §10 (erw order — n/a here, 0 erw). Read `tateProfiniteZeroPSylow_padic_bridge_naturality` and `…_padic_bridge_apply` as the Group-1 template.
+  2. **Work group by group.** After each group:
+     - `lake build CFT.ProfiniteCohomology.SeamStabBridge`
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.SeamStabBridge`
+     - Read the hidden/declared rows: **hidden ours must be 0**; each declared row for L111/L182 must still need only `tateProfinite`; the carrier must appear in no load-bearing set.
+  3. **Group 1 specifically:** attempt the conv-reshaping; if the final text builds at `maxHeartbeats 150000`, delete L107 and its two-line comment. If it still needs >150k, keep the flag, add to `dashboard/annotations.json` a `CFT.ProfiniteCohomology.SeamStabBridge::maxHeartbeats=400000::tateProfiniteZeroPSylow_stab_bridge_factor12` entry (cause `perf`, needs the nested carriers / `tateProfinite`, task `port-debt-profinitecohomology-seamstabbridge-1`), re-measure the real budget by bisection (§15), and correct the in-source `-- measured` comment.
+  4. **Verdict files:** one file per tagged/api-lemma definition you newly introduce goes under `dashboard/definitions/` with `task: port-debt-profinitecohomology-seamstabbridge-1`. If Group 1 lands a new `_apply`/API lemma, write its verdict. Do not duplicate `tateProfinite` / carrier verdicts; append a `tried` record to them only if you learned something.
+  5. **`sweep_erw.py`** (`run --files <exact path>`) is **not applicable** — 0 erw. Do not introduce any. (It is only ever allowed AFTER tags/API lemmas, to demote what they freed.)
+
+  ## Exit criteria
+  - Module green (`lake build CFT.ProfiniteCohomology.SeamStabBridge`).
+  - GATE PASS.
+  - Hidden `ours` = 0 (before and after).
+  - `set_option` count strictly lower (3→2, maxHeartbeats dropped) **OR** every remaining site annotated with a cause the ledger can hold (the 2 respectTransparency already are; the maxHeartbeats gets a `maxHeartbeats=400000` entry if it stays).
+  - `erw` count = 0 (unchanged); `change` count not higher (stays 0).
+  - `python3 scripts/port_gate_check.py sigdiff port/cft` → `rule 5 OK`.
+  - `notes:` record before/after counts and a per-site outcome table (`site | kind | decl | before | action | after | ledger`), plus a **Lessons:** block of 1–5 bullets.
+
+  ## If a session runs out
+  Commit the green work (module must build), leave the task status **open**, and write `notes:` with: what was measured (heartbeat bisection numbers on the final text, seamcheck hidden/declared rows), which group is done, and the exact next step. Never leave the module red.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/SeamStabBridge.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 1}.

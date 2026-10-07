@@ -872,6 +872,20 @@
   "date": "2026-10-03",
   "minimised": false
  },
+ "CFT.Foundations.TateGroupIso::upstream::tateComplexIsoOfCompatiblePair_hom_f_negSucc_single": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.homEquiv",
+   "CochainComplex.ConnectData.map",
+   "CochainComplex.ConnectData.cochainComplex",
+   "MulEquiv.toMonoidHom",
+   "CochainComplex.ConnectData.X",
+   "LinearMap.intertwiningMap_of_isIntertwiningMap"
+  ],
+  "note": "New API lemma (task port-debt-classformations-wholelayerhomologycompact-1): the chain-generator action of `tateComplexIsoOfCompatiblePair e φ` in degree `Int.negSucc n`, proved as a plain term (`congrArg … (chainsMap_f_single …)).trans (chainsMap_f_single …)`) at default transparency, no flag, no `change`. Our wrappers `tateComplexIsoOfCompatiblePair`/`relabelTateIso`/`relabelTate`/`relabelChains`/`resSymmResHom` are already `@[implicit_reducible]`; the row fails the `.implicit` re-check on Mathlib-only constants (seamcheck .lake/seams_w.json: needs_ours = [], first mismatch `ARG (CategoryTheory.ConcreteCategory.hom     ((groupHomology.chainsMap e.symm.toMonoidHom (CFT.Foundations.resSymmResHom…`) — the statement writes `Finsupp.single x a` at the Tate term `(tateComplex B).X (Int.negSucc n)`, a chains term only through `CochainComplex.ConnectData.cochainComplex`/`X`, and `chainsMap_f_single` is read across `tateComplex.map`/`ConnectData.map`. Upstream: a Mathlib `tateComplex.X_negSucc`/`tateComplex.map_f_negSucc` API.",
+  "task": "port-debt-classformations-wholelayerhomologycompact-1",
+  "date": "2026-10-07"
+ },
  "CFT.Foundations.TotalComplexQuasiIso::upstream::augColColumn_exactAt_zero": {
   "cause": "upstream",
   "needs": [
@@ -5425,6 +5439,16 @@
   ],
   "note": "Homology-model bookkeeping between `ShortComplex.moduleCatHomologyIso`/`moduleCatLeftHomologyData` and `HomologicalComplex.homologyπ`/`iCycles` (rewrites through `ShortComplex.moduleCatCyclesIso_inv_iCycles` and the restriction isos). After tagging `tateNegTermHom`/`tateNegTermInv` (and the extracted `tateNegCyclesHom`/`tateNegCyclesInv`) `implicit_reducible` (task port-classformations-l09-1) the load-bearing set is Mathlib-only; removing the marker breaks the `rw`s (`Did not find an occurrence of the pattern`, measured)."
  },
+ "CFT.ClassFormations.RestrictedDeflationNeg::upstream::restrictedInfTransTateTerm_negSucc_single": {
+  "cause": "upstream",
+  "needs": [
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.X"
+  ],
+  "note": "Proof replaced in task port-debt-classformations-wholelayerhomologycompact-1 (bonus consumer): the 50-line `h1`-rfl-split + two-`change` evaluation became `rw [restrictedInfTransTateTerm, restrictedInfTransTateComplexIso, tateComplexIsoOfCompatiblePair_hom_f_negSucc_single, MulEquiv.symm_symm]` (the module's `change` count drops by 2). The row was never flagged; it fails the `.implicit` re-check only on `CochainComplex.ConnectData.cochainComplex`/`X` (seamcheck .lake/seams_w.json: needs_ours = [], first mismatch `ARG Finsupp.single x   a : (Fin n → (G ⧸ ↑V.toOpenSubgroup) ⧸ CFT.Foundations.quotOfQuot ↑V.toOpenSubgroup ↑U.toOpenSubg…`): the port-source statement writes `Finsupp.single x a` at type `(tateComplex _).X (Int.negSucc n)`. Nothing in CFT can remove it.",
+  "task": "port-debt-classformations-wholelayerhomologycompact-1",
+  "date": "2026-10-07"
+ },
  "CFT.ClassFormations.RestrictedDeflationTransition::upstream::restrictedDeflationHomologyLE_self_transport": {
   "cause": "upstream",
   "needs": [
@@ -6613,15 +6637,15 @@
   "task": "port-classformations-l16-4",
   "date": "2026-10-04"
  },
- "CFT.ClassFormations.WholeLayerHomologyCompact::backward.isDefEq.respectTransparency.types=false::wholeInfTransTateTerm_negSucc_single": {
+ "CFT.ClassFormations.WholeLayerHomologyCompact::upstream::wholeInfTransTateTerm_negSucc_single": {
   "cause": "upstream",
   "needs": [
    "CochainComplex.ConnectData.cochainComplex",
-   "CochainComplex.ConnectData.map",
-   "tateComplexFunctor",
-   "Rep.homEquiv"
+   "CochainComplex.ConnectData.X"
   ],
-  "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l18-1; the CFT wrappers `wholeInfTransTateTerm`/`wholeTransitionLift*` are tagged `implicit_reducible`). The chain-generator computation reads the Tate term `(tateComplex _).X (Int.negSucc n)` as the chains term, which holds only by unfolding Mathlib's `CochainComplex.ConnectData.cochainComplex`/`X` and `tateComplexFunctor`; without the flag the `rw`s fail to find their pattern."
+  "note": "REDUCED to a statement-level residue: the inherited `set_option backward.isDefEq.respectTransparency.types false in` was removed in task port-debt-classformations-wholelayerhomologycompact-1, together with the 25-line `rw`/`show … from rfl`/`simp only`/`change` ladder (the module's `change` count drops 10 → 9). The proof is now `rw [wholeInfTransTateTerm, wholeInfTransTateComplexIso, tateComplexIsoOfCompatiblePair_hom_f_negSucc_single, MulEquiv.symm_symm]` — the chain-generator action of the compatible-pair iso was extracted as the Foundations API lemma `CFT.Foundations.tateComplexIsoOfCompatiblePair_hom_f_negSucc_single` (TateGroupIso; also consumed by `restrictedInfTransTateTerm_negSucc_single`). The row still fails the `.implicit` re-check, now on `CochainComplex.ConnectData.cochainComplex`/`X` only (seamcheck .lake/seams_w.json: needs_ours = [], first mismatch `ARG Finsupp.single x   a : (Fin n → (G ⧸ ↑V.toOpenSubgroup) ⧸ CFT.Foundations.quotOfQuot ↑V.toOpenSubgroup ↑U.toOpenSubg…`): that is the port-source statement itself, which writes the chain generator `Finsupp.single x a` at type `(tateComplex _).X (Int.negSucc n)` — Mathlib's `tateComplex` carrier in negative degree is the chains term only through `ConnectData.X`. Nothing in CFT can remove it. Replaces the former `.types=false` annotation of port-classformations-l18-1.",
+  "task": "port-debt-classformations-wholelayerhomologycompact-1",
+  "date": "2026-10-07"
  },
  "CFT.ClassFormations.WholeLayerHomologyCompact::upstream::wholeLayerLayer_continuous_transition_of_lift": {
   "cause": "upstream",

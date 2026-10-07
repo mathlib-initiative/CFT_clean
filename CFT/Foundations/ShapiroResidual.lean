@@ -85,6 +85,14 @@ theorem homologyMap_Theta_comp_barComparison_residual
   -- (`-5-2-3`).  No Tate machinery and no fold back through
   -- `completeStandardHomComplexIsoGroupCohomology` (that would be the circularity
   -- trap recorded in the task notes).
+  -- Why the declaration keeps its `respectTransparency false` flag (upstream seam):
+  -- the statement's RHS composes
+  -- `(groupCohomologyIso _ n (barResolution k G)).inv : _ ⟶ groupCohomology _ n` with
+  -- `homologyMap (shPhi H B) n`, whose source is `(inhomogeneousCochains _).homology n`,
+  -- so the target is type-correct only through Mathlib's plain `def groupCohomology`
+  -- (seamcheck: `groupCohomology`, `Rep.barResolution`).  Without the flag both
+  -- rewrites fire but the closing `simp only [Category.assoc]` cannot match the
+  -- ill-typed `≫` middle object; only a default-transparency `exact` term closes it.
   rw [reassoc_of% homologyMap_Theta_reindex,
     homologyMap_ThetaStd_comp_barComparison_matching]
   simp only [Category.assoc]
@@ -223,6 +231,10 @@ theorem tateSh_hom_comp_iso (H : Subgroup G) [Finite ↥H] (B : Rep k ↥H)
   -- `erw`, whose default-transparency `kabstract` DOES unfold `ComplexShape.symm`
   -- and identifies the reshape-rfl junction homology objects with the genuine
   -- `up ℤ` ones, so the middle pair cancels and the motive is type-correct.
+  -- Strict test (task port-debt-foundations-shapiroresidual-1): under
+  -- `set_option backward.isDefEq.respectTransparency true in rw [...]` the pattern is
+  -- not found, so the plain `rw` that compiles here only does so because the
+  -- declaration's flag absorbs the `e`; the `erw` stays.
   erw [reassoc_of% (homologyMap_tateComplexStandardHomIso_inv_hom_id H B ↑n _ _)]
   -- STEP 2 (genuine CRUX2 commutation), reduced post-step-1 goal:
   --   homologyMap (tateComplexCoindHomComplexMapUp H B) n ≫

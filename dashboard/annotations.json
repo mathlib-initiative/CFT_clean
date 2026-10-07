@@ -2983,19 +2983,31 @@
    "note": "derived-from-file-level"
   },
   "CFT.Foundations.ShapiroResidual::backward.isDefEq.respectTransparency=false::homologyMap_Theta_comp_barComparison_residual": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `homologyMap_Theta_comp_barComparison_residual` needs it. No MonoidAlgebra content; the file is pure homology-level plumbing over the folded complete-standard complexes. Pre-bump it compiled with only the tactic-scoped flag at line 259, so the bump-added file-level flag covers new drift in the earlier steps of `tateSh_hom_comp_iso` (the `tateCohomologyIsoGroupCohomology_eq`/crux rewrites and the `erw [reassoc_of% ...]` middle-pair cancellation at line 226, all of which cross reshape-rfl `(down ℤ).symm ≡ up ℤ` junction objects that strict `instances` transparency cannot identify) and in the two `homologyMap_Theta_comp_*` theorems' rw chains.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test removal keeping the line-259 scoped flag (which survives independently); if the module re-breaks, narrow file-level → scoped on `tateSh_hom_comp_iso` only — `homologyMap_Theta_comp_barComparison_residual` and its parent are short reassoc/rw proofs over already-matched shapes and plausibly elaborate strictly. Long-term this dissolves with the up-ℤ-native restatement of the folded Hom-complex family.",
+   "cause": "upstream",
+   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `homologyMap_Theta_comp_barComparison_residual` needs it. No MonoidAlgebra content; the file is pure homology-level plumbing over the folded complete-standard complexes.",
+   "fix": "Upstream only: `groupCohomology` as an `abbrev` (or reducible API identifying it with `(inhomogeneousCochains _).homology n`), or `groupCohomologyIso` stated with an `inhomogeneousCochains`-homology target. Nothing in CFT can remove it: the statement is fixed by port-source.",
    "difficulty": "M",
    "test_now": false,
    "depends_on": [
     "CFT.Foundations.Tate",
     "CFT.Foundations.CompleteResolutionSeam"
    ],
-   "note": "derived-from-file-level"
+   "note": "Upgraded from `transparency-drift`/derived-from-file-level by task port-debt-foundations-shapiroresidual-1 (2026-10-08). seamcheck fails the `.implicit` re-check with a Mathlib-only load-bearing set (needs_ours empty): the STATEMENT composes `(groupCohomologyIso _ n (Rep.barResolution k G)).inv : _ ⟶ groupCohomology _ n` with `homologyMap (shPhi H B) n`, whose source is `(groupCohomology.inhomogeneousCochains _).homology n`; they agree only after Mathlib's plain `def groupCohomology` unfolds (and `Rep.barResolution` for the `groupCohomologyIso` source).",
+   "needs": [
+    "groupCohomology",
+    "Rep.barResolution"
+   ],
+   "tried": [
+    {
+     "fix": "drop the flag, keep `rw [reassoc_of% homologyMap_Theta_reindex, homologyMap_ThetaStd_comp_barComparison_matching]; simp only [Category.assoc]`",
+     "outcome": "both rws fire, then the closer fails: `simp only [Category.assoc]` makes no progress and `rw [← Category.assoc …]` finds no occurrence, because the RHS `≫` middle object is ill-typed at `.instances`; only a default-transparency terminal `exact ((Category.assoc _ _ _).trans (congrArg _ (Category.assoc _ _ _))).symm` closes it, which is a repair (semireducible terminal exact, PORT_STANDARD §4), so the flag stays",
+     "evidence": "lake build CFT.Foundations.ShapiroResidual, task port-debt-foundations-shapiroresidual-1"
+    }
+   ],
+   "task": "port-debt-foundations-shapiroresidual-1"
   },
   "CFT.Foundations.ShapiroResidual::backward.isDefEq.respectTransparency=false::tateSh_hom_comp_iso": {
-   "cause": "transparency-drift",
+   "cause": "upstream",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateSh_hom_comp_iso` needs it. No MonoidAlgebra content; the file is pure homology-level plumbing over the folded complete-standard complexes. Pre-bump it compiled with only the tactic-scoped flag at line 259, so the bump-added file-level flag covers new drift in the earlier steps of `tateSh_hom_comp_iso` (the `tateCohomologyIsoGroupCohomology_eq`/crux rewrites and the `erw [reassoc_of% ...]` middle-pair cancellation at line 226, all of which cross reshape-rfl `(down ℤ).symm ≡ up ℤ` junction objects that strict `instances` transparency cannot identify) and in the two `homologyMap_Theta_comp_*` theorems' rw chains.",
    "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test removal keeping the line-259 scoped flag (which survives independently); if the module re-breaks, narrow file-level → scoped on `tateSh_hom_comp_iso` only — `homologyMap_Theta_comp_barComparison_residual` and its parent are short reassoc/rw proofs over already-matched shapes and plausibly elaborate strictly. Long-term this dissolves with the up-ℤ-native restatement of the folded Hom-complex family.",
    "difficulty": "M",
@@ -3004,7 +3016,34 @@
     "CFT.Foundations.Tate",
     "CFT.Foundations.CompleteResolutionSeam"
    ],
-   "note": "derived-from-file-level"
+   "note": "Upgraded from `transparency-drift`/derived-from-file-level by task port-debt-foundations-shapiroresidual-1 (2026-10-08). Declared seam with a Mathlib-only load-bearing set (seamcheck needs: HomologicalComplex.homologyFunctor, groupCohomology, ComplexShape.down', tateComplexFunctor, tateCohomologyFunctor, ComplexShape.up', ComplexShape.down, ComplexShape.up; needs_ours empty). The statement and every factor the proof rewrites with (`sh_hom`, `tateCohomologyCoindIso_hom_factors`, `tateCohomologyIsoGroupCohomology_eq`) compose maps across `tateCohomology M n` vs `(tateComplex M).homology n`, `groupCohomology` vs `(inhomogeneousCochains _).homology n`, and the folded `reshape rfl ((mapHC (down ℤ).symm).obj _)` vs `up ℤ` junction (`(ComplexShape.down ℤ).symm = ComplexShape.up ℤ` is `rfl` only at default transparency: Mathlib's `ComplexShape.symm`/`up`/`down` are plain defs), so after the first rewrite the target is ill-typed at `.instances` and every later `rw`/`simp` refuses. Upstream: reducible API for the `groupCohomology`/`tateCohomology` homology objects and for `ComplexShape.symm`. The middle-pair `erw` stays: the strict per-tactic `rw` fails (see tried[2]).",
+   "needs": [
+    "groupCohomology",
+    "tateCohomologyFunctor",
+    "tateComplexFunctor",
+    "HomologicalComplex.homologyFunctor",
+    "ComplexShape.symm",
+    "ComplexShape.down",
+    "ComplexShape.up"
+   ],
+   "tried": [
+    {
+     "fix": "drop the flag, keep the rw chain",
+     "outcome": "`simp only [Iso.trans_hom, Iso.symm_hom, Category.assoc]` makes no progress: target not type-correct at `.implicit` (`(mapHC (down ℤ).symm).obj _` used where an `up ℤ` complex is expected)",
+     "evidence": "lake build CFT.Foundations.ShapiroResidual, task port-debt-foundations-shapiroresidual-1"
+    },
+    {
+     "fix": "split into well-typed `have`s (hTheta via `rw [sh_hom]`, hB/hC via `tateCohomologyIsoGroupCohomology_eq` + the crux, hcore = middle-pair cancel + chain identity, all of which elaborate without the flag) and glue in term mode",
+     "outcome": "the factor step `(tateCohomologyCoindIso B n).hom = homologyMap (tateComplexCoindHomComplexMapUp H B) n ≫ homologyMap (barCmpLiftHomComplexMapUp H B) n ≫ homologyMap (tateComplexStandardHomIso B).inv n` cannot be closed: after `rewrite [tateCohomologyCoindIso_hom_factors, homologyIsoOp_restricted_std_hom_eq_homologyMap_up]` the residual `homologyMap (tateComplexCoindHomIso B).hom n ≫ R = homologyMap (tateComplexCoindHomComplexMapUp H B) n ≫ R` times out at `whnf` (200000 heartbeats) via `exact congrArg (· ≫ _) (homologyMapIso_tateComplexCoindHomIso_hom_eq_homologyMap_up B n)` and via the term `(tateCohomologyCoindIso_hom_factors B n).trans (congrArg (fun f => _ ≫ f ≫ _) …)`; `rw [← homologyMapIso_tateComplexCoindHomIso_hom_eq_homologyMap_up, HomologicalComplex.homologyMapIso_hom]` finds no occurrence (target ill-typed at `.implicit`)",
+     "evidence": "lake env lean on a scratch copy, task port-debt-foundations-shapiroresidual-1"
+    },
+    {
+     "fix": "keep the flag, replace the middle-pair `erw [reassoc_of% (homologyMap_tateComplexStandardHomIso_inv_hom_id …)]` by `rw`",
+     "outcome": "compiles only under the declaration's flag (absorbed); the strict test `set_option backward.isDefEq.respectTransparency true in rw [reassoc_of% (homologyMap_tateComplexStandardHomIso_inv_hom_id H B ↑n _ _)]` fails with `Did not find an occurrence of the pattern homologyMap (tateComplexStandardHomIso B).inv ↑n ≫ homologyMap (tateComplexStandardHomIso B).hom ↑n ≫ ?h`, so the `erw` is kept (TechDebt §8/§10)",
+     "evidence": "lake build CFT.Foundations.ShapiroResidual, task port-debt-foundations-shapiroresidual-1"
+    }
+   ],
+   "task": "port-debt-foundations-shapiroresidual-1"
   },
   "CFT.Foundations.ShapiroThetaStdPresentation::backward.isDefEq.respectTransparency=false::homologyMap_ThetaStdCoef_eq_naturalityEndpoint_inv": {
    "cause": "transparency-drift",
@@ -12907,5 +12946,15 @@
   ],
   "note": "Flag from port-source. The coefficient leg of `groupCohomology.map_congr` closes by `rfl` on underlying vectors, which unfolds the structure-built reconciliation iso. Verdict cited: cofinalNonposResCoeffIso api-lemma (port-classformations-l56-2).",
   "task": "port-classformations-l64-2"
+ },
+ "CFT.Foundations.ShapiroResidual::upstream::homologyMap_Theta_comp_completeStandardHomComplexIsoGroupCohomology": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology",
+   "Rep.barResolution"
+  ],
+  "note": "Pre-existing hidden seam, annotated by task port-debt-foundations-shapiroresidual-1 (no proof change): the statement composes `(completeStandardHomComplexIsoGroupCohomology (Rep.coind H.subtype B) n).hom : _ ⟶ groupCohomology _ n` with `homologyMap (shPhi H B) n` (source `(inhomogeneousCochains _).homology n`), type-correct only through Mathlib's plain `groupCohomology`; same upstream seam as `CFT.Foundations.ShapiroResidual::backward.isDefEq.respectTransparency=false::homologyMap_Theta_comp_barComparison_residual`.",
+  "task": "port-debt-foundations-shapiroresidual-1",
+  "date": "2026-10-08"
  }
 }

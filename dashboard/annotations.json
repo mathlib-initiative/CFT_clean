@@ -2515,33 +2515,6 @@
    "depends_on": [],
    "note": "derived-from-file-level"
   },
-  "CFT.Foundations.ContinuousExtensionClass::backward.isDefEq.respectTransparency=false::d_continuousCochainOfSection": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `d_continuousCochainOfSection` needs it. Bump-sweep flag on a file with no MonoidAlgebra involvement: the bridge results (`cochain_cocycleOfSection_eq`, `contCocycleOfSection`, the coboundary lemmas around lines 300–460) work by `change`-ing between the `cocycles₂`/`d₂₃`/`d₁₂`/`cochainsIso₂` spellings on `G × G → A` and the `inhomogeneousCochains.d` spellings on `(Fin 2 → G) → A`. After 1406 Mathlib commits those reindexing defeqs and the ModuleCat hom coercions no longer unify at reducible transparency, so the file needed the blanket flag to compile.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test plain removal (blast radius 1, failure attributes cleanly). If bridge decls fail, narrow to scoped flags on just those, then eliminate each by stating the `cochainsIso₂`-bridge as one @[simp] lemma (`(cochainsIso₂ A).inv.hom c σ = c (σ 0, σ 1)` and the d₁₂/d₂₃ counterparts) so the `change` steps become rw.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.ContinuousExtensionClass::backward.isDefEq.respectTransparency=false::continuousCohomologyClass_eq": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `continuousCohomologyClass_eq` needs it. Bump-sweep flag on a file with no MonoidAlgebra involvement: the bridge results (`cochain_cocycleOfSection_eq`, `contCocycleOfSection`, the coboundary lemmas around lines 300–460) work by `change`-ing between the `cocycles₂`/`d₂₃`/`d₁₂`/`cochainsIso₂` spellings on `G × G → A` and the `inhomogeneousCochains.d` spellings on `(Fin 2 → G) → A`. After 1406 Mathlib commits those reindexing defeqs and the ModuleCat hom coercions no longer unify at reducible transparency, so the file needed the blanket flag to compile.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test plain removal (blast radius 1, failure attributes cleanly). If bridge decls fail, narrow to scoped flags on just those, then eliminate each by stating the `cochainsIso₂`-bridge as one @[simp] lemma (`(cochainsIso₂ A).inv.hom c σ = c (σ 0, σ 1)` and the d₁₂/d₂₃ counterparts) so the `change` steps become rw.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.ContinuousExtensionClass::backward.isDefEq.respectTransparency=false::continuousCohomologyClass_congr": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `continuousCohomologyClass_congr` needs it. Bump-sweep flag on a file with no MonoidAlgebra involvement: the bridge results (`cochain_cocycleOfSection_eq`, `contCocycleOfSection`, the coboundary lemmas around lines 300–460) work by `change`-ing between the `cocycles₂`/`d₂₃`/`d₁₂`/`cochainsIso₂` spellings on `G × G → A` and the `inhomogeneousCochains.d` spellings on `(Fin 2 → G) → A`. After 1406 Mathlib commits those reindexing defeqs and the ModuleCat hom coercions no longer unify at reducible transparency, so the file needed the blanket flag to compile.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test plain removal (blast radius 1, failure attributes cleanly). If bridge decls fail, narrow to scoped flags on just those, then eliminate each by stating the `cochainsIso₂`-bridge as one @[simp] lemma (`(cochainsIso₂ A).inv.hom c σ = c (σ 0, σ 1)` and the d₁₂/d₂₃ counterparts) so the `change` steps become rw.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
   "CFT.Foundations.CorestrictionBar::backward.isDefEq.respectTransparency=false::corBarComponent_zero_comp_π": {
    "cause": "upstream",
    "needs": [

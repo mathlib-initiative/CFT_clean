@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.contCocycle",
+ "verdict": "restructured",
+ "tried": [
+  {
+   "fix": "extracted `contCochainElt_mem_ker`; removed the baselined row from dashboard/seam-baseline.json",
+   "outcome": "seam removed: the definition is no longer in any `needs_ours` of CFT.Foundations.ContinuousExtensionClass; module builds green",
+   "evidence": "before (port/cft 3da3c3d8a, .lake/seams-before.json): hidden ours 5 rows (contCohomologyClass_congr, contCohomologyClass_eq, exists_continuous_coboundary_of_contCohomologyClass_eq, contCoboundaryMap_continuousCochainOfSection [baselined], plus the 2 declared rows continuousCohomologyClass_eq/_congr which became hidden once their flags were removed); after: `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.ContinuousExtensionClass CFT.Foundations.ExtensionClassification` -> ContinuousExtensionClass checked 17, every FAIL row has needs_ours []; `PORT_GATE_BASE=$(git merge-base HEAD port/cft) python3 scripts/port_gate_check.py seams .lake/seams.json CFT/Foundations/ContinuousExtensionClass.lean CFT/Foundations/ExtensionClassification.lean` -> hidden ours 0, rules 2-4 OK"
+  }
+ ],
+ "reason": "Needed only by contCoboundaryMap_continuousCochainOfSection (`LinearMap.mem_ker.mp (contCocycleOfSection cns hA).2` reads `∈ contCocycle A 2` as `∈ LinearMap.ker _`). Extracted the kernel membership as `contCochainElt_mem_ker` (stated with `LinearMap.ker` directly), so no theorem projects through `contCocycle`. Not tagged: tagging ContinuousCochain.lean would rebuild and re-seamcheck the whole ProfiniteCohomology tree for one row; `contCocycle` (= `LinearMap.ker (contCoboundaryMap M n)`) remains a tag candidate if another consumer appears.",
+ "task": "port-debt-foundations-continuousextensionclass-1",
+ "date": "2026-10-08"
+}

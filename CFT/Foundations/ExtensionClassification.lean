@@ -141,6 +141,7 @@ section CocycleOfSection
 variable {S : TopologicalGroupExtension A E} (cns : S.ContinuousNormalizedSection)
 
 /-- Abbreviation for the underlying section map `s : G → Ĝ`. -/
+@[implicit_reducible]
 private noncomputable def secFun : G → E := cns.toSection.toFun
 
 /-- `secFun cns` evaluates as the underlying section map of `cns`. -/

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.TopologicalGroupExtension.contCochainElt",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "rewrote contCohomologyClass_eq, contCohomologyClass_congr (`hcont`), exists_continuous_coboundary_of_contCohomologyClass_eq (`hval`) to `rw [contCocycleOfSection_coe, contCochainElt_apply]` instead of `change`/`simp only`",
+   "outcome": "seam removed: the definition is no longer in any `needs_ours` of CFT.Foundations.ContinuousExtensionClass; module builds green",
+   "evidence": "before (port/cft 3da3c3d8a, .lake/seams-before.json): hidden ours 5 rows (contCohomologyClass_congr, contCohomologyClass_eq, exists_continuous_coboundary_of_contCohomologyClass_eq, contCoboundaryMap_continuousCochainOfSection [baselined], plus the 2 declared rows continuousCohomologyClass_eq/_congr which became hidden once their flags were removed); after: `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.ContinuousExtensionClass CFT.Foundations.ExtensionClassification` -> ContinuousExtensionClass checked 17, every FAIL row has needs_ours []; `PORT_GATE_BASE=$(git merge-base HEAD port/cft) python3 scripts/port_gate_check.py seams .lake/seams.json CFT/Foundations/ContinuousExtensionClass.lean CFT/Foundations/ExtensionClassification.lean` -> hidden ours 0, rules 2-4 OK"
+  }
+ ],
+ "reason": "The existing rfl read-off `contCochainElt_apply` plus the new `contCocycleOfSection_coe`/`continuousCochainOfSection_eq` let consumers reach `contCochainElt` by `rw`; the `change` steps that unfolded it now target `contCochainElt`-spellings and the pointwise values are read off with `rw [contCochainElt_apply]` (a `simp only` with the rfl lemma is a dsimp step and leaves the seam — use `rw`).",
+ "task": "port-debt-foundations-continuousextensionclass-1",
+ "date": "2026-10-08"
+}

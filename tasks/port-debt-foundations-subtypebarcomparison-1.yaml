@@ -1,0 +1,107 @@
+schema_version: '1'
+id: port-debt-foundations-subtypebarcomparison-1
+title: 'Debt reduction: CFT/Foundations/SubtypeBarComparison.lean — 1 set_option, 6 erw: restate standardComplex d-on-single
+  at the hom spelling; re-test the respectTransparency flag vs the landed restrictedS'
+status: open
+priority: default
+depends_on: []
+summary: The module carries one scoped core flag (`backward.isDefEq.respectTransparency false` on `barCmpComponent`, line
+  61) and six `erw` lemma-sites (all in `barCmp.comm'`, lines 121-124), plus eight `change` tactics (before-number only).
+  The set_option predates (2026-08-17 bump) the `@[implicit_reducible]` tag that landed on its codomain wrapper `restrictedStandardComplex`
+  (2026-09-29), so a strip-and-rebuild re-test is the cheapest likely-free win. The six erw all come from Mathlib's `Rep.standardComplex.d_apply`
+  (itself stated under `respectTransparency.types false`) / `d_of` / `map_sum` and our own `barCmpComponent_hom_single` not
+  matching the hom-applied carrier spelling at instances transparency; the honest fix is a single CFT-local restated `@[simp]`
+  lemma giving `((standardComplex k G).d (n+1) n).hom (single c r)` as the explicit alternating sum, which collapses the erw
+  to plain `rw`/`simp` and leaves at most one upstream-annotated residual. No annotations exist for this module today; every
+  surviving site must end with an `upstream` cause naming the Mathlib decl or a `construction` verdict.
+description: |
+  # Debt reduction — CFT/Foundations/SubtypeBarComparison.lean (task port-debt-foundations-subtypebarcomparison-1)
+
+  ## Module & counts before
+  - **Module:** `CFT.Foundations.SubtypeBarComparison` — file `CFT/Foundations/SubtypeBarComparison.lean` (379 lines, landed; read everything through git: `git -C /home/edison/workspace/CFT_clean show port/cft:<path>`, never the working tree, never modify via git).
+  - **Scoped core `set_option … in` (non-linter):** 1 — `backward.isDefEq.respectTransparency false` (line 61, on `barCmpComponent`).
+  - **`erw` rewrites (dashboard counts PER REWRITE, not per tactic line):** 6 — all in `barCmp.comm'`: line 121 `d_apply`×2, line 122 `d_of`×2 + `map_sum`, line 124 `barCmpComponent_hom_single`. NB there are only **3 `erw [...]` tactic lines**; `grep -c 'erw \['` returns 3, but `dashboard/generate.py` charges one debt item per rewrite inside the brackets (2+3+1 = 6). Report the before/after as the per-rewrite count (6→target 0) to match the dashboard and this inventory.
+  - **`change` tactics (before-number only, do not increase):** 8 — lines 75, 90, 111, 117, 161, 169, 369, 374.
+  - **maxHeartbeats / maxRecDepth:** 0.
+  - **Existing annotations for this module — gate-readable layer: 0.** The gate (`scripts/port_gate_check.py seams`) reads ONLY top-level `annotations.json` keys of the form `<Module>::<flag>::<decl>` whose `cause ∈ {construction, upstream, perf}` (it iterates `for k in ann`, so nested sub-maps are invisible, and it rejects any other cause). There is NO such top-level key for this module, so for §F40 every surviving site still needs a fresh `upstream`/`construction` cause, and closing that gap is part of the task. **CAVEAT (do not report "no key exists"):** `annotations.json` is not literally empty of this module. The nested `occurrences` sub-map (260 entries, NOT read by the gate) carries one stale work-item entry `CFT.Foundations.SubtypeBarComparison::backward.isDefEq.respectTransparency=false::barCmpComponent` with `cause: "monoidalgebra-refactor"` (legacy schema `reason`/`fix`/`difficulty`/`test_now`/`depends_on`/`note`, note `"derived-from-file-level"`). `monoidalgebra-refactor` is NOT a ledger-holdable cause and the gate ignores it, but its `fix` corroborates the plan below ("If the `change` across `restrictedStandardComplex` vs `standardComplex k G` differentials fails strictly, state that agreement as one @[simp] lemma on `.hom` components instead of restoring the flag"). When you add a real top-level `upstream`/`construction` annotation for a surviving site, **supersede this stale occurrences entry — do not duplicate it.**
+
+  ## Edison's principle (2026-10-03, one sentence)
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and **reduction is removing the line with an honest proof at standard transparency — never hiding the debt**.
+
+  ## The no-hiding test (a site is reduced only if ALL hold)
+  - The `set_option … in` line or the `erw` is **gone**, and the proof is honest at standard transparency (definition tag + verdict / API lemma at the goal's spelling used by plain `rw`/`simp` / `@[simp]` junction lemma / §13 restructuring / a genuinely cheaper proof for heartbeats).
+  - It was **not** replaced by a `change`/`show`-only bridge — the module's `change` count (8) must **not rise** (dashboard counts `change` as soft debt).
+  - No `erw`↔flag swap, no marker moved onto a definition, no `simp`/`unfold` of our own `def` that seamcheck then flags as a hidden `ours` seam, no file-level option, no `sorry`.
+  - No statement/hypothesis change: `python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/SubtypeBarComparison.lean` must print **rule 5 OK**.
+  - Every site that **stays** ends with a recorded cause the ledger can hold: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions have `dashboard/definitions/` verdicts.
+
+  ## Inventory
+
+  | Line | Decl | Kind | Text | Why the proof needs it | Honest approach |
+  |---|---|---|---|---|---|
+  | 61 | `barCmpComponent` (def) | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | Scopes the `Rep.ofHom ⟨mapDomainLinearMap …, equivariance⟩` elaboration; the domain `(standardComplex k ↥H).X n` and codomain `(restrictedStandardComplex H).X n` reach their `ofMulAction` carriers only through plain-def chains that don't reduce at `.implicit`. **Flag (2026-08-17) predates the `@[implicit_reducible]` tag on `restrictedStandardComplex` (2026-09-30, verdict `CFT.Foundations.restrictedStandardComplex.json`, task port-cup-l01-1-1).** | **Strip-and-rebuild re-test first** (cheap, likely free). If load-bearing: build through `standardComplex.xIso` (`= Iso.refl`, Resolution.lean:202)/`Action.ofMulAction_V`, or a named `ofMulAction_single`-spelled equivariance lemma; else annotate (`upstream` naming `Rep.standardComplex`/`Representation.ofMulAction`, or `construction` citing `barCmpComponent`'s api-lemma verdict). |
+  | 121 | `barCmp.comm'` | erw | `erw [Rep.standardComplex.d_apply, …]` (G side) | `d_apply` is **upstream-flagged** (`set_option backward.isDefEq.respectTransparency.types false in`, Resolution.lean:223): `((standardComplex k G).d (n+1) n).hom f = d k G (n+1) f`; `.hom` over the `standardComplex` carrier won't match at instances transparency. | Restate `((standardComplex k G).d (n+1) n).hom (single c r)` as the explicit sum (one CFT-local `@[simp]` lemma); plain `rw`. |
+  | 121 | `barCmp.comm'` | erw | `erw […, Rep.standardComplex.d_apply]` (↥H side) | Same mechanism, `G := ↥H`. | Same restatement (polymorphic in the group). |
+  | 122 | `barCmp.comm'` | erw | `erw [Rep.standardComplex.d_of, …]` (G side) | `d_of` (`@[simp]`, **unflagged**, Resolution.lean:188): `d k G n (single c 1) = ∑ …`; after the default-transparency `d_apply` the `single` carrier is mis-spelled, so `rw` misses. | Subsumed by the restated lemma (it already emits the sum via `d_single`): the `d_of` rewrite disappears. |
+  | 122 | `barCmp.comm'` | erw | `erw […, Rep.standardComplex.d_of, …]` (↥H side) | Same as above, `G := ↥H`. | Subsumed by the restated lemma. |
+  | 122 | `barCmp.comm'` | erw | `erw […, map_sum]` | Pushes `(barCmpComponent H j).hom` through the `∑`; `.hom` coercion spelling over the hom-applied carrier. | After restatement, plain `rw [map_sum]`/`simp only [map_sum]`; else a `@[simp]` junction lemma for the hom-on-sum. |
+  | 124 | `barCmp.comm'` (in `Finset.sum_congr`) | erw | `erw [barCmpComponent_hom_single]` | Our own `@[simp]` lemma (line 68); the summand's `single (c ∘ p.succAbove) _` domain is spelled through the sum, so instances-transparency `simp` misses. | `simp only [barCmpComponent_hom_single]` once the sum is in the clean spelling. |
+
+  ## Grouped plan (ordered by expected yield)
+
+  ### G1 — standardComplex differential on a single, restated at the `.hom (single c r)` spelling (sites 121×2, 122×2)
+  Add one CFT-local lemma near the top of the file. **Index note (load-bearing):** `(standardComplex k G).d (n+1) n` is a map `X (n+1) ⟶ X n`; its domain carrier is `Fin (n+1+1) → G` (cf. Mathlib `d_apply`, whose argument is `f : k[Fin (n + 1 + 1) → G]`, Resolution.lean:224). So the single's index tuple is `Fin (n+1+1) → G` and the sum ranges over `Fin (n+1+1)` — NOT `Fin (n+1)`:
+  ```
+  @[simp] lemma standardComplex_d_hom_single {G : Type u} [Group G] {n : ℕ}
+      (c : Fin (n + 1 + 1) → G) (r : k) :
+      ((Rep.standardComplex k G).d (n + 1) n).hom (MonoidAlgebra.single c r)
+        = ∑ p : Fin (n + 1 + 1), MonoidAlgebra.single (c ∘ p.succAbove) (r * (-1 : k) ^ p.val) := by
+    rw [Rep.standardComplex.d_apply, Rep.standardComplex.d_single]
+  ```
+  (`d_single`, Resolution.lean:192, already emits the `r`-form sum `d k G (n+1) (single c r) = ∑ p : Fin (n+1+1), single (c ∘ p.succAbove) (r * (-1)^p.val)`, so no separate `d_of` step is needed.) It is polymorphic in the group, so it serves both the restricted-`G` side (`c := H.subtype ∘ c : Fin (j+1+1) → G`) and the `↥H` side (`c : Fin (j+1+1) → ↥H`). In `comm'`, replace the two `erw [d_apply, d_apply]` and the two `erw [d_of, d_of, …]` with `rw`/`simp only [standardComplex_d_hom_single]`. **The `change` at line 117 bridges `restrictedStandardComplex.d` to `standardComplex k G.d` by defeq and may still be needed (the helper is stated on `standardComplex k G`); the `change` at 111 sets up the goal shape. Removing either is a bonus, not a requirement — the hard constraint is that the `change` count must not rise above 8.** If the helper's own proof needs one residual `erw`/flag against the upstream-flagged `d_apply`/`d_eq` (both carry a `respectTransparency` flag — `.types false` on `d_apply` line 223, plain on `d_eq` line 211), annotate that single residual on the HELPER `upstream` (naming `Rep.standardComplex.d_apply`, `Rep.standardComplex.d_eq`). The helper is a theorem → no verdict file. Do NOT swap the flag for `erw` or vice versa; do not re-wrap the consumer in `change`.
+
+  ### G2 — push the component hom through the alternating sum (sites 122 `map_sum`, 124)
+  After G1 the differential is an explicit `∑`. Target end-state for the `comm'` tail:
+  ```
+  simp only [standardComplex_d_hom_single, map_sum, barCmpComponent_hom_single, Function.comp_assoc]
+  -- then rfl / congr 1 for the succAbove reindexing
+  ```
+  If `map_sum` as plain `rw` still misses, add a `@[simp]` junction lemma for `(barCmpComponent H n).hom` on a `Finset.sum` (§10 option 3). `barCmpComponent_hom_single` is already `@[simp]`. Do NOT reach for a scoped flag here (coercion-spelling mismatch, not a transparency seam); do NOT leave an `erw` with a comment that contains the word "erw" (seamcheck `weak_markers` greps proof text, §F43).
+
+  ### G3 — the respectTransparency flag on `barCmpComponent` (site 61; cheapest — bank first)
+  Quick check before the heavier G1/G2 work: strip line 61 (and try dropping the now-possibly-unneeded `change` at line 75), `lake build CFT.Foundations.SubtypeBarComparison`. The codomain wrapper `restrictedStandardComplex` is `@[implicit_reducible]` (verdict `dashboard/definitions/CFT.Foundations.restrictedStandardComplex.json`, task port-cup-l01-1-1, 2026-09-30) and `standardComplex.xIso = Iso.refl`, so the def may now elaborate at standard transparency. If green, cite that verdict as the enabling fix, add no change/erw. If load-bearing, rebuild the component through the `standardComplex.xIso`/`Action.ofMulAction_V` identifications or a named equivariance lemma; failing both within budget, record a cause: `construction` keyed to `barCmpComponent` (its verdict is already `api-lemma`; `dashboard/definitions/CFT.Foundations.barCmpComponent.json` records that tagging was rejected because it is a tactic-carrying `Rep.ofHom` — do NOT move an `@[implicit_reducible]` marker onto it, a def-level marker is §P3 debt) or `upstream` naming `Rep.standardComplex`/`Representation.ofMulAction`. Do NOT swap the flag for a `change`/`show` bridge, no `simp`/`unfold` of our own `standardComplex`/`restrictedStandardComplex`, no file-level option, no statement change (rule 5). When you write the top-level annotation, supersede the stale `occurrences` entry (see Counts-before caveat).
+
+  ## Procedure (a fresh worker executes this verbatim)
+  1. **Read TechDebt Part I first** (`git show port/cft:TechDebt.md`): §8 Defeq & transparency (lines ~928-1588), §10 `erw` removal recipe (1616-1824), §13 proof golf (1825-2105); and §F40 (search `### F40`) for the policy, plus §F42 (orchestrator-vs-worker gate) and §F43 (hidden-ours is a change measure; list undeclared non-empty-`needs_ours` rows).
+  2. Read the module from `port/cft` and this inventory. Confirm counts: `grep -cE 'set_option backward'` = 1; `change` via `grep -cE '(^|[[:space:]])change '` = 8; **erw per-rewrite = 6** — `grep -c 'erw \['` gives the 3 tactic lines, so confirm the 6 by `grep -oE 'erw \[[^]]*]'` (then count lemmas inside) or by `python3 dashboard/generate.py` / the dashboard's erw count for this module.
+  3. **Work group by group**, in the order G3 (cheap check) → G1 → G2. After each group:
+     - `lake build CFT.Foundations.SubtypeBarComparison`
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.SubtypeBarComparison` and read the `hidden`/`declared` rows (hidden `ours` must be 0; list every undeclared row whose `needs_ours` is non-empty, §F43).
+     - Stay within the per-definition budget: ≤ 25 tool calls per definition (PORT_STANDARD §3).
+  4. **Verdict files:** write `dashboard/definitions/<def>.json` (with `"task": "port-debt-foundations-subtypebarcomparison-1"`) for every definition you tag or treat as the api-lemma surface. (Restated theorems need no verdict file; a kept marker's cause goes in `dashboard/annotations.json` as a top-level `<Module>::<flag>::<decl>` key with cause `upstream`/`construction`, superseding the stale `occurrences` entry.)
+  5. **`sweep_erw.py` is allowed only AFTER the tags/API lemmas are in**, to demote whatever they freed: `python3 dashboard/tools/sweep_erw.py run --files CFT/Foundations/SubtypeBarComparison.lean`. Never as a first move (§F40: the mechanical sweeps already removed every compiler-optional flag; every remaining site is load-bearing).
+  6. Before reporting, if the module has ours-bearing FAIL rows, run the gate as the orchestrator does: `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (§F42) and `python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/SubtypeBarComparison.lean`.
+
+  ## Exit criteria
+  - Module green (`lake build CFT.Foundations.SubtypeBarComparison`).
+  - **GATE PASS** (including the orchestrator-style `--cache none` gate if ours-bearing FAIL rows exist).
+  - **hidden `ours` = 0** in seamcheck both before and after (baseline-relative); every undeclared non-empty-`needs_ours` row listed (§F43).
+  - `set_option` count and `erw` count (per-rewrite) **strictly lower**, OR every remaining site annotated with a cause the ledger can hold (`upstream` Mathlib decl, or `construction` with definition verdicts). Target: set_option 1→0, erw 6→0.
+  - **`change` count not higher** than 8 (ideally lower after G1/G3).
+  - **sigdiff rule 5 OK** vs `port/cft`.
+  - Notes record before/after `set_option`/`erw`(per-rewrite)/`change` counts, seamcheck hidden/declared before/after, GATE PASS, and a **per-site outcome table** (each of the 7 sites: removed-how / kept-with-annotation).
+  - A **Lessons:** block of 1-5 bullets (harvested by the next finalize).
+
+  ## If a session runs out
+  Commit the green work (branch first if on a default branch; attribution lines per the system reminder), leave the task status **open**, and write `notes:` with the per-site state so the next worker resumes mid-inventory. Do not leave the module red or the gate failing.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/SubtypeBarComparison.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 6, "change": 8, "respectTransparency": 1, "heartbeats_or_recdepth": 0}.

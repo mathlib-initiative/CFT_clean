@@ -1,0 +1,87 @@
+schema_version: '1'
+id: port-debt-finitereciprocity-naturalitygroupiso-1
+title: 'Debt reduction: CFT.FiniteReciprocity.NaturalityGroupIso — 2 set_option, 3 erw: Mathlib-spelling simp lemmas + eqToHom
+  API lemma + cheaper ext'
+status: open
+priority: default
+depends_on: []
+summary: 'The landed module CFT/FiniteReciprocity/NaturalityGroupIso.lean carries 2 scoped core set_options (1 maxRecDepth
+  4000, 1 backward.isDefEq.respectTransparency.types false) and 3 erw lemma-sites (2 on line 116, 1 on line 398), plus 4 soft
+  `change` sites (before-count, must not rise). The highest-yield honest fixes are Mathlib-API: add `tateComplexFunctor_obj`
+  (@[simps]) to the hchain/hdec simp sets to drop the .types marker, and `groupCohomology.shortComplexH0_f` to demote the
+  two H0Iso erw; the 398 erw needs a coercion-spelling API lemma on our `hom_eqToHom_res_apply` in ChangeOfGroup.lean; the
+  maxRecDepth needs a genuinely cheaper final CharacterModule.ext (likely stays with its perf annotation). The module is not
+  in seam-baseline, so hidden ours must be 0.'
+description: |
+  # Debt reduction — `CFT/FiniteReciprocity/NaturalityGroupIso.lean`
+
+  **Module:** `CFT.FiniteReciprocity.NaturalityGroupIso` (913 lines, landed on `port/cft`).
+  **Task id:** `port-debt-finitereciprocity-naturalitygroupiso-1`.
+  **Counts before (read on `port/cft`):** 2 scoped core `set_option … in` (1 `maxRecDepth 4000`, 1 `backward.isDefEq.respectTransparency.types false`; the `set_option linter.unusedDecidableInType false in` at line 811 is a linter flag and is OUT of scope), 3 `erw` lemma-sites (2 on line 116, 1 on line 398), 4 soft `change` sites (lines 137, 299, 428, 906 — before-count only; this number must NOT rise).
+
+  **Edison's principle (2026-10-03, one sentence):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and a site is reduced only when the line is *gone* and the proof is honest at the standard transparency — reduction is NOT hiding the debt.
+
+  **The no-hiding test (a site counts as reduced only if ALL hold):**
+  - The `set_option … in` line or the `erw` lemma is **gone** (not swapped flag↔`erw`, not moved onto a definition, not pushed to file level, no `sorry`).
+  - The replacement is honest: `@[implicit_reducible]` on a transparent wrapper (+ a `dashboard/definitions/` verdict), an API lemma at the goal's spelling used by plain `rw`/`simp`, a `@[simp]` junction lemma, proof restructuring (§13), or — for `maxRecDepth` — a genuinely cheaper proof.
+  - No `change`/`show`-only bridge: the module's soft `change` count (4) must NOT rise; `seamcheck` hidden `ours` stays 0 (no `simp`/`unfold` of our own `def` that then reads as a hidden `ours` seam).
+  - The statement/hypotheses are untouched: `python3 scripts/port_gate_check.py sigdiff port/cft CFT/FiniteReciprocity/NaturalityGroupIso.lean` prints `rule 5 OK`.
+  - Every site that *stays* ends with a recorded cause the ledger can hold: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions have verdicts.
+
+  **Baseline note:** this module has NO entry in `dashboard/seam-baseline.json` (that file lists only pre-port Foundations/TateNakayama modules). A module with no baseline entry is *unmeasured, not exempt*: the gate charges ALL its hidden `ours` seams to you, so hidden `ours` must be **0** before and after. Existing state on `port/cft`: 4 annotations for this module (the 4 load-bearing sites below, all authored by `port-finitereciprocity-l48-1`, 2026-10-06) and verdicts for its tagged defs (`_private.…compZ` tagged; `cokernelNormTransport`, `abMapModule`, `charModuleTateZMap`, `ihomRes`, `codLinEquiv`, `linMapRelabel`, … under `dashboard/definitions/`). The two mechanical sweeps (TechDebt §C6, §C19) already stripped every flag the compiler did not insist on, so each remaining site is load-bearing: this is per-definition proof/definition work under PORT_STANDARD §3 (≤ 25 tool calls per definition), NOT a sweep.
+
+  ## Inventory
+
+  | line | declaration | kind | site text | why it's load-bearing | honest approach |
+  |---|---|---|---|---|---|
+  | 116 | `tateH0Norm_naturality_groupIso` | erw (lemma 1, C₂) | `erw [(groupCohomology.H0Iso C₂).inv_hom_id_assoc, …]` | `rw` fails: object between `H0Iso.hom` (cod `↧invariants`) and `shortComplexH0.f` prints as Mathlib `(shortComplexH0 C₂).X₁`, not syntactically the invariants object `inv_hom_id_assoc` wants | rewrite `.f` via Mathlib @[simps] `groupCohomology.shortComplexH0_f` (or `dsimp only [shortComplexH0]`) to expose `↧invariants`, then plain `rw`; sweep_erw to confirm |
+  | 116 | `tateH0Norm_naturality_groupIso` | erw (lemma 2, C₁) | `… (groupCohomology.H0Iso C₁).inv_hom_id_assoc]` | same, on the `C₁` side (`(shortComplexH0 C₁).X₁`) | same |
+  | 398 | `relabelH0_comp_cochainsMap_eq_groupCohomologyIso_inv` | erw | `erw [hom_eqToHom_res_apply]` | our lemma is right, but its bare LHS `(Rep.Hom.hom (eqToHom ?h)) ?x` doesn't match: in the goal the `eqToHom` sits under the `IntertwiningMap.toLinearMap` coercion of a `Rep.res` composite | add a coercion-spelling API lemma on `hom_eqToHom_res_apply` in CFT/Foundations/ChangeOfGroup.lean, or expose the coercion (`IntertwiningMap.coe_toLinearMap`/`Rep.hom_hom`) then plain `rw` |
+  | 406 | `tateH0ToTateZero_naturality_groupIso` | respectTransparency.types | `set_option backward.isDefEq.respectTransparency.types false in` | `simp` makes no progress at the `tateComplexIsoOfCompatiblePair` decomposition: `tateComplex C` vs `(tateComplexFunctor ℤ G).obj C` (Mathlib `def tateComplexFunctor` `.obj`, BUMP A.1 translation 5); `.types false` unifies them silently | add Mathlib @[simps] `tateComplexFunctor_obj` to the `hchain`/`hdec` simp sets, align both spellings, drop the marker; absorber-test under `…types true in` |
+  | 264 | `tnTargetDual_naturality` | maxRecDepth | `set_option maxRecDepth 4000 in` | without it: `maximum recursion depth reached` at the final `CharacterModule.ext` step; cause=perf, not a seam (needs_ours=[] after compZ/tateZDualGroupIso tagged) | genuinely cheaper tail: extract the inner character identity to a private lemma / direct term, bisect the needed depth; likely stays with its perf annotation |
+
+  Soft `change` sites (do NOT touch to make them rise; before-count = 4): line 137 (`change Representation.norm …` in `tateH0Norm_naturality_groupIso`), 299 (`change (compZ G₂) …` in `tnTargetDual_naturality`), 428 (`change relabelTate …` in `tateH0ToTateZero_naturality_groupIso`), 906 (`change _ = codLinEquiv …` in `codLinEquiv_naturality_groupIso`).
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group A — H0Iso cancellation vs `shortComplexH0.X₁` (line 116, 2 erw).** Highest raw yield. Rewrite `(shortComplexH0 C).f` with the Mathlib @[simps] lemma `groupCohomology.shortComplexH0_f` (or `dsimp only [groupCohomology.shortComplexH0]`) so the `.f` domain prints `↧invariants`, matching `Iso.inv_hom_id_assoc`; then plain `rw [(H0Iso C₂).inv_hom_id_assoc, (H0Iso C₁).inv_hom_id_assoc]`. Verify with `sweep_erw.py run --files CFT/FiniteReciprocity/NaturalityGroupIso.lean`.
+
+  **Group B — `tateComplexFunctor_obj` alignment (line 406, 1 .types marker).** Highest confidence. Mathlib's `tateComplexFunctor` is `@[simps]`, so `tateComplexFunctor_obj : (tateComplexFunctor R G).obj M = tateComplex M` exists. Add it (or its `←`) to the `simp only [tateComplexIsoOfCompatiblePair, …]` / `dsimp only [tateCohomologyIsoOfCompatiblePair]` in `hchain`/`hdec`, aligning the object spellings, then delete the marker. Absorber-test: re-run the decomposition step under `set_option backward.isDefEq.respectTransparency.types true in`.
+
+  **Group C — eqToHom under coercion (line 398, 1 erw).** Add a coercion-spelling API lemma `hom_eqToHom_res_toLinearMap_apply` (proved `:= rfl` if it holds definitionally, else via `IntertwiningMap.coe_toLinearMap`) beside `hom_eqToHom_res_apply` in its defining module `CFT/Foundations/ChangeOfGroup.lean` (~line 726), OR expose the coercion inside `hc` and plain `rw [hom_eqToHom_res_apply]`. Only this module and that one definer lemma may be edited; `ReciprocityInflGamma.lean`/`HomologyDoubleCoset.lean` share the pattern but are out of scope (note the shared opportunity in Lessons).
+
+  **Group D — maxRecDepth cheaper proof (line 264, 1 marker).** Lowest yield, likely immovable. Attempt a cheaper final `CharacterModule.ext` (extract the `hpt`-glued character identity to a private lemma or give a direct term), bisect the depth, remove only if ≤ default (512). Otherwise lower to the bisected minimum and keep the perf annotation with a fresh measurement.
+
+  ## Procedure
+
+  1. Read TechDebt.md Part II §8 (Defeq & transparency — the wrapper licence, the absorber test, the api-lemma recipe), §10 (`erw` removal recipe + the `change`-is-soft rule), §13 (proof golf) on `port/cft` FIRST (§F40, the governing policy, is in Part III — search `### F40`). Read files only through git (`git -C . show port/cft:<path>`); do not read the working tree except the checkout you build.
+  2. Work group by group. Do them in the listed order **A, B, C, D** if slot budget is tight; otherwise start with **B** (cleanest — pure Mathlib-API alignment) then **A**, then **C**, then **D**. After EACH group:
+     - `lake build CFT.FiniteReciprocity.NaturalityGroupIso`
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.FiniteReciprocity.NaturalityGroupIso` and read the hidden/declared rows (hidden `ours` must stay 0; declared count should drop by the markers you removed; list any undeclared row with a non-empty `needs_ours`, §F43).
+  3. For every def you tag `@[implicit_reducible]` or every API lemma you add, write one `dashboard/definitions/<Def>.json` verdict file (format: `definition`, `verdict` [`tagged`/`api-lemma`], `tried` [{`fix`,`outcome`,`evidence`}], `reason`, `task: port-debt-finitereciprocity-naturalitygroupiso-1`, `date`). For Group C the API lemma lives on `hom_eqToHom_res_apply`, so its verdict names that definition.
+  4. `sweep_erw.py run --files CFT/FiniteReciprocity/NaturalityGroupIso.lean` is allowed ONLY AFTER the tags/API lemmas are in, to demote what they freed; never as a first-pass sweep. Re-test any demotion inside a still-flagged declaration with the flag switched on (absorber test, §10).
+  5. Re-run `sigdiff` (`python3 scripts/port_gate_check.py sigdiff port/cft CFT/FiniteReciprocity/NaturalityGroupIso.lean` → `rule 5 OK`) and `python3 dashboard/generate.py` (or `grep -c` of the three patterns) to confirm before/after counts.
+
+  ## Exit criteria
+
+  - Module green (`lake build` clean) and the gate PASSes.
+  - `seamcheck` hidden `ours` = 0 (module not in baseline).
+  - `set_option` (core) and `erw` counts strictly lower than 2 / 3, OR every remaining site carries a cause the ledger can hold (an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions have verdicts).
+  - Soft `change` count not higher than 4.
+  - `sigdiff` vs `port/cft` prints `rule 5 OK`.
+  - Notes record before/after counts (set_option/erw/change), the `seamcheck` hidden/declared before/after, `GATE PASS`, a per-site outcome table (removed / stayed-with-reason), and a `Lessons:` block of 1–5 bullets (harvested by the next finalize).
+
+  ## If the session runs out
+
+  Commit the green work on a branch (never the default), leave the task status open, and write notes capturing: which groups landed, per-site outcome, the exact next step, and any measurement taken (e.g. the maxRecDepth bisection result). Do not leave the tree dirty or the build red.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/FiniteReciprocity/NaturalityGroupIso.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 3, "change": 4, "respectTransparency": 1, "heartbeats_or_recdepth": 1}.

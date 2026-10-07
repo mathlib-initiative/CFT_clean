@@ -6999,13 +6999,28 @@
   "task": "port-debt-profinitecup-layerevalpairingbridge-1",
   "date": "2026-10-04"
  },
- "CFT.ProfiniteCup.LayerEvalPairingBridgeSwappedAlpha::backward.isDefEq.respectTransparency=false::layerEvalPairing_bridge_braided": {
-  "cause": "construction",
+ "CFT.ProfiniteCup.LayerEvalPairingBridgeSwappedAlpha::upstream::layerEvalPairing_bridge_braided": {
+  "cause": "upstream",
   "needs": [
-   "CFT.ProfiniteCohomology.tensorCoeff",
-   "CFT.ProfiniteCup.layerHomLinearEquiv"
+   "CategoryTheory.ihom",
+   "Rep.ihom"
   ],
-  "note": "Same mechanism as `LayerEvalPairingBridge::layerEvalPairing_bridge` (task port-profinitecup-l27-1): without the marker `rw [CFT.Cup.evalPairing_hom_tmul]` finds no occurrence; unfold set uncaptured (78 constants), CFT definitions in it carry api-lemma verdicts (cited). Two `erw` kept for the same reason as there (rw: 'did not find an occurrence of the pattern')."
+  "note": "Hidden seam, load-bearing set Mathlib-only (seamcheck: `ARG CFT.Cup.evalPairing M C : (ihom M).obj C ⊗ M ⟶ C ≠ …`). RELOCATED, not reduced: the statement itself is ill-typed at `.implicit` -- the braided `(β_ M (homRep M C)).hom ≫ Cup.evalPairing M C` composes through `homRep M C = (Rep.ihom M).obj C` vs `(ihom M).obj C`, which agree only after unfolding Mathlib's `CategoryTheory.ihom`. The proof is now the term-mode instantiation of `layerEvalPairing_bridge_braided_of_pairing` at the two braided evaluation pairings (pure-tensor formulas: private `evalPairing_braiding_hom_tmul` then `CFT.Cup.evalPairing_hom_tmul`); the former whole-theorem `respectTransparency` marker, its three `erw` and its `change` are gone. Braided twin of `LayerEvalPairingBridge::upstream::layerEvalPairing_bridge`. Fix upstream: a reducible spelling of `(ihom A).obj B` as `(Rep.ihom A).obj B`.",
+  "task": "port-debt-profinitecup-layerevalpairingbridgeswappedalpha-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCup.LayerEvalPairingBridgeSwappedAlpha::upstream::layerEvalPairing_bridge_braided_of_pairing": {
+  "cause": "upstream",
+  "needs": [
+   "Function.Injective",
+   "Rep.subtype",
+   "Representation.IntertwiningMap.comp",
+   "Representation.IntertwiningMap.id",
+   "Submodule.subtype"
+  ],
+  "note": "Hidden seam, load-bearing set Mathlib-only (seamcheck: `NOT-A-PI Function.Injective fun f => f.toLinearMap`): `apply Representation.IntertwiningMap.toLinearMap_injective` (Mathlib states injectivity through `Function.Injective`), the `IntertwiningMap.comp`/`.id` values of `Rep.hom_comp`/`Rep.hom_id`, and the closing `rfl` reading `(Rep.subtype _ _ _).hom y` as `y.1` (Mathlib has no `Rep.subtype` apply lemma). Mathlib convention; every rewrite in the proof is a plain `rw` with no marker (braided twin of `LayerEvalPairingBridge::upstream::layerEvalPairing_bridge_of_pairing`).",
+  "task": "port-debt-profinitecup-layerevalpairingbridgeswappedalpha-1",
+  "date": "2026-10-04"
  },
  "CFT.ProfiniteCup.CompatDeflLayerBotRelabel::backward.isDefEq.respectTransparency.types=false::DiagonalApprox.relabel": {
   "cause": "upstream",

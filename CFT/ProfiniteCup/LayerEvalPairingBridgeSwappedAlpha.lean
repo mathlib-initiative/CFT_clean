@@ -79,8 +79,67 @@ variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 variable (M C : Rep ℤ G) (V : OpenNormalSubgroup G)
   (hVfix : ∀ (m : ↑M) (g : (V.toSubgroup : Subgroup G)), M.ρ g m = m)
 
+/-- **Braided evaluation pairing on a pure tensor**: the braiding in front of
+`CFT.Cup.evalPairing` swaps the pure tensor,
+`((β_ A (ihom A B)).hom ≫ evalPairing A B) (a ⊗ₜ f) = evalPairing A B (f ⊗ₜ a)`; composed with
+`CFT.Cup.evalPairing_hom_tmul` it gives the braided evaluation formula `f a`. Stated with
+`f` in the `(ihom A).obj B` carrier so that the whole statement is type-correct at the standard
+transparency and the proof is a plain `rw` chain. -/
+private lemma evalPairing_braiding_hom_tmul {k G' : Type} [CommRing k] [Group G']
+    (A B : Rep k G') (a : A.V) (f : ((ihom A).obj B).V) :
+    ((β_ A ((ihom A).obj B)).hom ≫ Cup.evalPairing A B).hom (a ⊗ₜ f) =
+      (Cup.evalPairing A B).hom (f ⊗ₜ a) := by
+  rw [Rep.hom_comp, Representation.IntertwiningMap.comp_apply, Rep.hom_braiding,
+    Representation.Equiv.coe_toIntertwiningMap, Representation.TensorProduct.comm_apply]
+
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency false in
+/-- **The braided layer pairing bridge for abstract pairings** (the value-level content of
+`layerEvalPairing_bridge_braided`). For any coefficient pairing `p : M ⊗ homRep M C ⟶ C`
+acting on pure tensors as evaluation (`hp`) and any pairing
+`q : M^V ⊗ homRep (M^V) (N_V C) ⟶ N_V C` acting as `layerHomApplyMV` (`hq`), the
+carrier-restricted (on the second leg) coefficient pairing `tensorCoeff ≫ fixedRepMap p`
+equals `q ≫ (N_V C ↪ C^V)`.
+
+Stated over abstract pairings typed at `homRep` so that every step is a plain `rw` at the
+standard transparency (the braided `evalPairing` instance is typed at `(ihom M).obj C`, which
+is `homRep M C` only after unfolding Mathlib's `CategoryTheory.ihom`); the braided mirror of
+`layerEvalPairing_bridge_of_pairing`. -/
+-- blueprint.tex prop:profinite-cup-compat (ii) (finite-layer coefficient identification)
+theorem layerEvalPairing_bridge_braided_of_pairing [Module.Finite ℤ M] [Module.Free ℤ M]
+    (p : M ⊗ homRep M C ⟶ C)
+    (hp : ∀ (m : ↑M) (f : ↑(homRep M C)), p.hom (m ⊗ₜ f) = homApply M C f m)
+    (q : Rep.quotientToInvariants M V.toSubgroup ⊗
+        homRep (Rep.quotientToInvariants M V.toSubgroup) (layerUniversalNormsRep C V) ⟶
+          layerUniversalNormsRep C V)
+    (hq : ∀ x f, q.hom (x ⊗ₜ f) = layerHomApplyMV M C V f x) :
+    MonoidalCategory.tensorHom (𝟙 (Rep.quotientToInvariants M V.toSubgroup))
+          (layerHomFixedRepIso M C V hVfix).hom ≫
+        MonoidalCategory.tensorHom (𝟙 (Rep.quotientToInvariants M V.toSubgroup))
+          (layerUniversalNormsSubtype (homRep M C) V) ≫
+        tensorCoeff M (homRep M C) V.toSubgroup ≫
+          fixedRepMap (M ⊗ (homRep M C)) C p V.toSubgroup
+      = q ≫ layerUniversalNormsSubtype C V := by
+  apply Rep.hom_ext
+  apply Representation.IntertwiningMap.toLinearMap_injective
+  apply TensorProduct.ext'
+  intro x φ
+  apply Subtype.ext
+  -- Evaluate both composites (built from `IntertwiningMap.comp`/`.tensor`) at `x ⊗ₜ φ`
+  -- (ORDER: first leg `x : M^V`, second leg `φ : homRep (M^V) (N_V C)`).
+  simp only [Rep.hom_comp, Rep.hom_tensorHom,
+    Representation.IntertwiningMap.toLinearMap_apply,
+    Representation.IntertwiningMap.comp_apply]
+  rw [Representation.IntertwiningMap.tensor_apply, Representation.IntertwiningMap.tensor_apply,
+    CFT.ClassFormations.fixedRepMap_val, tensorCoeff_hom_apply_tmul, hp, hq]
+  simp only [Rep.hom_id, Representation.IntertwiningMap.id_apply]
+  -- Identify the LHS via the value-level compat square `layerHomFixedRepIso_compat_apply`,
+  -- then reconcile `layerHomMk M V hVfix (x : ↑M) = x`.
+  rw [layerHomFixedRepIso_compat_apply M C V hVfix φ (x : ↑M)]
+  have hmk : layerHomMk M V hVfix (x : ↑M) = x := Subtype.ext (layerHomMk_coe M V hVfix _)
+  rw [hmk]
+  rfl
+
+omit [TotallyDisconnectedSpace G] in
 /-- **The braided layer evaluation-pairing morphism bridge** (swapped/`cupAlpha`
 branch; consumed by the cohomology-level assembly
 `dual-5-2-2-4-3-compat-lc-3-3-2-bridgealpha-1-2`).
@@ -109,37 +168,15 @@ theorem layerEvalPairing_bridge_braided [Module.Finite ℤ M] [Module.Free ℤ M
       = (β_ (Rep.quotientToInvariants M V.toSubgroup)
             (homRep (Rep.quotientToInvariants M V.toSubgroup) (layerUniversalNormsRep C V))).hom ≫
           Cup.evalPairing (Rep.quotientToInvariants M V.toSubgroup) (layerUniversalNormsRep C V) ≫
-            layerUniversalNormsSubtype C V := by
-  apply Rep.hom_ext
-  apply Representation.IntertwiningMap.toLinearMap_injective
-  apply TensorProduct.ext'
-  intro x φ
-  apply Subtype.ext
-  -- Evaluate both composites (built from `IntertwiningMap.comp`/`.tensor`) at `x ⊗ₜ φ`
-  -- (ORDER: first leg `x : M^V`, second leg `φ : homRep (M^V) (N_V C)`).
-  simp only [Rep.hom_comp, Rep.hom_tensorHom,
-    Representation.IntertwiningMap.toLinearMap_apply,
-    Representation.IntertwiningMap.comp_apply]
-  -- `erw`, not `rw`: `rw` finds no instance of the pattern (the tensor's `Module ℤ` slots on
-  -- the `quotientToInvariants` carriers differ syntactically from the lemma's).
-  erw [Representation.IntertwiningMap.tensor_apply]
-  simp only [Representation.IntertwiningMap.toLinearMap_apply]
-  rw [CFT.ClassFormations.fixedRepMap_val, tensorCoeff_hom_apply_tmul]
-  -- LHS coefficient pairing is the *braided* evaluation over `G`; commute the two legs
-  -- (`Rep.hom_braiding` + `TensorProduct.comm_apply`) and reduce the eval to a raw
-  -- application.  RHS coefficient pairing is the braided eval over `G ⧸ V`.
-  rw [Rep.hom_comp]
-  simp only [Representation.IntertwiningMap.comp_apply, Rep.hom_braiding]
-  -- `erw`, not `rw`: `rw` reports "did not find an occurrence of the pattern
-  -- `(evalPairing ?A ?B).hom (?f ⊗ₜ ?a)`" (same instance mismatch in the `⊗ₜ`).
-  erw [CFT.Cup.evalPairing_hom_tmul, CFT.Cup.evalPairing_hom_tmul]
-  -- Identify the LHS via the value-level compat square `layerHomFixedRepIso_compat_apply`,
-  -- then reconcile `layerHomMk M V hVfix (x : ↑M) = x`.  The RHS is `φ x`, definitionally
-  -- `layerHomApplyMV M C V φ x`, so the goal closes by `rfl`.
-  change homApply M C _ (x : ↑M) = _
-  rw [layerHomFixedRepIso_compat_apply M C V hVfix φ (x : ↑M)]
-  have hmk : layerHomMk M V hVfix (x : ↑M) = x := Subtype.ext rfl
-  rw [hmk]
-  rfl
+            layerUniversalNormsSubtype C V :=
+  -- Instantiate the abstract bridge at the two braided evaluation pairings; the pure-tensor
+  -- formulas are `evalPairing_braiding_hom_tmul` then `CFT.Cup.evalPairing_hom_tmul` (over `G`
+  -- and over `G ⧸ V`). The statement
+  -- itself crosses Mathlib's `ihom`/`homRep` spelling (see the helper's docstring).
+  layerEvalPairing_bridge_braided_of_pairing M C V hVfix
+    ((β_ M (homRep M C)).hom ≫ Cup.evalPairing M C)
+    (fun m f => (evalPairing_braiding_hom_tmul M C m f).trans (Cup.evalPairing_hom_tmul M C f m))
+    _ (fun x f =>
+      (evalPairing_braiding_hom_tmul _ _ x f).trans (Cup.evalPairing_hom_tmul _ _ f x))
 
 end CFT.ProfiniteCup

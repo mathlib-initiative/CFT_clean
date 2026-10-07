@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-cofinallayerhomtnnonposresidualprimalmatch-1
 title: 'Debt reduction: CofinalLayerHomTNNonposResidualPrimalMatch — 5 set_option, 0 erw: apply-lemmas for the collapse-coeff
   iso rfls'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Landed module, already through l62-1 (10 wrappers tagged, erw eliminated, one option dropped): 5 scoped core set_option
@@ -88,3 +88,34 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 5, "erw": 0, "change": 7, "respectTransparency": 5, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-07), worktree_000596. Counts before → after: set_option_core 5 → 4 (respectTransparency 2 → 1,
+  .types 3 → 3), erw 0 → 0, change 7 → 7. sigdiff port/cft: rule 5 OK. Hidden `ours` stays 0 (seamcheck with
+  --uncaptured-ours-check-units 1000000 --hb-recheck-units 40000000, .lake/seams2.json).
+
+  Per-site outcome:
+  | site | decl | outcome | evidence |
+  |---|---|---|---|
+  | 261 | residualNonposHomCollapseCoeffIso_hom_hom_apply_coe | REMOVED (relocated: `::upstream::` annotation) | new proof: one `key` rfl folding the 6-leg chain to `reconC.inv (collapseC.inv (x1 (collapseA.hom (reconA.hom a))))`, then existing apply lemmas `residualCoeffReconIso_inv_coe`, `cofinalResidualLayerCollapseIso_symm_hom_apply_coe`, `_hom_apply_coe`, `residualCoeffReconIso_hom_coe`. Row now undeclared, uncaptured, `blockours=OK` (1.7 s) → no ours load-bearing; the strict failure is Mathlib `CategoryTheory.ihom` vs `Rep.ihom` / `MonoidalClosed.pre`. No new API lemma was needed (the four already existed). |
+  | 347 | ihom_apply_eq_self_of_apply_eq_one | HELD upstream | needs = [Rep.ihom] only; existing annotation holds; build fails without `.types` (unsolved goals). |
+  | 597 | …PRE | HELD construction | without `.types` the build fails in `hcomp` (`simp only [Iso.trans_hom]` cannot distribute across the `ihomPreIso` leg, typed `(ihom X).obj Y`, against the `Rep.ihom`-typed `mapIso` leg); the closing coefficient `rfl` is `(Iso.refl ≪≫ res.mapIso psi1 ≪≫ psiW).hom.toLinearMap = (reverseCoeff e P).hom.toLinearMap`, needing vector-level lemmas for `homFixedRepIso`, `homLayerCoeffReductionIso`, `nonposHomMidCollapseCoeffIso` (Mid module) and `reverseCoeff` — not attempted this session. |
+  | 775 | …POST | HELD construction | without `.types` the in-STATEMENT proof `fun x => by simp only [kerQuotEquiv, …]` (line ~868) fails, and the coefficient clause fails; the statement-internal proof cannot be edited without touching the statement text. Annotation holds (verdicts cited). |
+  | 971 | …PrimalMatch (deliverable) | HELD construction (option no longer build-load-bearing) | `hcompatφ` repointed to `layerCompatIsoOfTrivial_hom_hom_apply_coe`; the module builds green without the option, but the row is DEFAULT-FAIL (heartbeats) and its ours-blocked check is HB-TIMEOUT at 1M units after 884 s → undecided, so the declaration was restored rather than risk a hidden seam. Annotation note updated. |
+
+  Next concrete steps (if anyone resumes): (a) 971 — run `dashboard/tools/seam_blockours_probe.py` on the deliverable with a
+  larger BLOCK_UNITS in the background (≫ 884 s); if OK, drop the option and re-annotate `upstream`. (b) 597 — state
+  `ihomPreIso`-leg rewrites in `Rep.ihom` spelling (a `Rep`-specialised `ihomPreIso` stated with `(Rep.ihom X).obj Z`
+  would let `Iso.trans_hom` distribute), then prove the coefficient clause pointwise as in site 261.
+
+  Lessons:
+  - Next time a `simp only [ourIso, Iso.trans_hom, comp_apply]; rfl` proof unfolds structure-built isos, state ONE `key` equation
+    "LHS = leg_n (… (leg_1 x))" closed by `rfl` (only tagged wrappers + Mathlib unfold) and peel the legs with existing
+    `_coe` apply lemmas; seamcheck's ours-blocked check then reports OK even though the row still fails `.implicit`.
+  - Watch for `ihomPreIso` (stated with `CategoryTheory.ihom`, i.e. `(X ⟹ Y)`) composed with `Rep.ihom`-typed legs: `simp`/`rw`
+    with `Iso.trans_hom`/`comp_apply` silently stops distributing at that junction (motive not type-correct at `.implicit`);
+    this, not our definitions, is the residual of the whole collapse-iso chain.
+  - Removing a flag the build no longer needs is not enough on a heartbeat-DEFAULT-FAIL row: the gate's ours-blocked check
+    can come back HB-TIMEOUT (884 s at 1M units here) = undecided; measure with
+    `seamcheck.py --uncaptured-ours-check-units 1000000` (≈17 min for this module) before deciding.
+  - Statement-internal proofs (`fun x => by simp only [kerQuotEquiv, …]` inside a theorem signature) pin a flag on the
+    theorem that no proof edit can remove without a statement-text change; leave such sites HELD.

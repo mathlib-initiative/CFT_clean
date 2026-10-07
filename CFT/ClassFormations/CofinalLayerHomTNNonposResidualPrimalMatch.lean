@@ -258,7 +258,6 @@ noncomputable def residualNonposHomCollapseCoeffIso (V W : OpenNormalSubgroup G)
           ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))))).symm
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Underlying-vector action of `residualNonposHomCollapseCoeffIso`.**  For an
 internal-hom vector `x1 : Hom(A^W, C^W)` and an `A^V`-par vector
 `a : (Rep.quotientToInvariants (Rep.quotientToInvariants A V) N_V).V`, the `.hom.hom` of the
@@ -274,8 +273,11 @@ identity on the underlying `A.V`/`C.V` vectors — `resIhomIso` (`LinearEquiv.re
 the collapse isos `cofinalResidualLayerCollapseIso = layerQuotientInvariantsIso`, and
 the reconciliation isos `residualCoeffReconIsoA/C = residualCoeffReconIso` — so the
 whole chain collapses to `x1` on the `W`-fixed vector.  Subtype proof-irrelevance
-absorbs the differing `W`-fixing witnesses, so after `simp only` normalising the
-iso composition the residual goal closes by `rfl`. -/
+absorbs the differing `W`-fixing witnesses.  The proof first folds the chain into the
+four-leg vector composite (`key`, through the tagged wrappers and Mathlib's internal hom
+only), then peels the legs with their apply lemmas (`residualCoeffReconIso_inv_coe`,
+`cofinalResidualLayerCollapseIso_symm_hom_apply_coe`, `_hom_apply_coe`,
+`residualCoeffReconIso_hom_coe`) instead of unfolding the structure-built isos. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29); tn:nakayama-tate (dual form)
 -- underlying-vector action of the nonpos Hom-side residual collapse coeff iso
 lemma residualNonposHomCollapseCoeffIso_hom_hom_apply_coe
@@ -315,9 +317,44 @@ lemma residualNonposHomCollapseCoeffIso_hom_hom_apply_coe
       = ((show (Rep.quotientToInvariants A (W : Subgroup G)).V →ₗ[ℤ]
               (Rep.quotientToInvariants C (W : Subgroup G)).V from x1)
             ⟨a.1.1, fun s => a.1.2 ⟨(s : G), hVW s.2⟩⟩).1 := by
-  simp only [residualNonposHomCollapseCoeffIso, cofinalNonposCoeffTransport,
-    Iso.trans_hom, Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
-  rfl
+  let : (V : Subgroup G).Normal := V.isNormal'
+  let : (W : Subgroup G).Normal := W.isNormal'
+  let : ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))).Normal :=
+    Subgroup.Normal.map V.isNormal' _ (QuotientGroup.mk'_surjective _)
+  let : ((W : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G))).Normal :=
+    Subgroup.Normal.map W.isNormal' _ (QuotientGroup.mk'_surjective _)
+  let : Module ℤ (↑(Rep.quotientToInvariants (Rep.quotientToInvariants A (V : Subgroup G))
+      ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))) : Type) :=
+    (Rep.quotientToInvariants (Rep.quotientToInvariants A (V : Subgroup G))
+      ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))).hV2
+  let : Module ℤ (↑(Rep.quotientToInvariants (Rep.quotientToInvariants C (V : Subgroup G))
+      ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))) : Type) :=
+    (Rep.quotientToInvariants (Rep.quotientToInvariants C (V : Subgroup G))
+      ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))).hV2
+  let : Module ℤ (↑(Rep.quotientToInvariants A (W : Subgroup G)) : Type) :=
+      (Rep.quotientToInvariants A (W : Subgroup G)).hV2
+  let : Module ℤ (↑(Rep.quotientToInvariants C (W : Subgroup G)) : Type) :=
+      (Rep.quotientToInvariants C (W : Subgroup G)).hV2
+  have key :
+      (show (Rep.quotientToInvariants (Rep.quotientToInvariants A (V : Subgroup G))
+              ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))).V →ₗ[ℤ]
+            (Rep.quotientToInvariants (Rep.quotientToInvariants C (V : Subgroup G))
+              ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))).V
+          from (residualNonposHomCollapseCoeffIso A C V W hVW hfixA hfixC).hom.hom x1) a
+        = (residualCoeffReconIsoC C V W hVW hfixC).inv.hom
+            ((cofinalResidualLayerCollapseIso C W).inv.hom
+              ((show (Rep.quotientToInvariants A (W : Subgroup G)).V →ₗ[ℤ]
+                  (Rep.quotientToInvariants C (W : Subgroup G)).V from x1)
+                ((cofinalResidualLayerCollapseIso A W).hom.hom
+                  ((residualCoeffReconIsoA A V W hVW hfixA).hom.hom a)))) := by
+    rfl
+  rw [key]
+  refine (residualCoeffReconIso_inv_coe C V W hVW hfixC _).trans ?_
+  refine (cofinalResidualLayerCollapseIso_symm_hom_apply_coe C W _).trans ?_
+  refine congrArg (fun y => ((show (Rep.quotientToInvariants A (W : Subgroup G)).V →ₗ[ℤ]
+      (Rep.quotientToInvariants C (W : Subgroup G)).V from x1) y).1) (Subtype.ext ?_)
+  exact (cofinalResidualLayerCollapseIso_hom_apply_coe A W _).trans
+    (residualCoeffReconIso_hom_coe A V W hVW hfixA a)
 
 /-- **Fixed-layer residual triviality (generic `k`).**  If `V` fixes `A`, then the residual
 quotient subgroup `quotOfQuot W V = V.map (mk' W) ⊆ G/W` acts as the identity on the fixed
@@ -1099,7 +1136,7 @@ theorem cofinalNonposHomSideLayerResidualPrimalMatch (i : ℤ) (hi : i ≤ 0)
     (residualNonposHomQuotEquiv V W hVW)
     (residualNonposHomLayerCompatIso A C V W hVW hfixA hfixC)
     (by ext g; rfl)
-    (fun _ => rfl)
+    (fun x => layerCompatIsoOfTrivial_hom_hom_apply_coe _ _ _ _ _ _ _ _ x)
     i hi
   rw [show deflation (Rep.res qbar ((Rep.ihom Apar).obj Cpar)) qbar.ker i hi
         = (Foundations.tateCohomologyIsoOfCompatiblePair

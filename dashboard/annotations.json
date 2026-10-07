@@ -12587,17 +12587,7 @@
    "CFT.ClassFormations.layerQuotientInvariantsIso",
    "CFT.ClassFormations.residualCoeffReconIso"
   ],
-  "note": "`deflation_compatiblePair_naturality_general` is applied with `(by ext g; rfl)` / `(fun _ => rfl)` compatibility arguments that unfold the residual compatible-pair data down to `layerCompatIsoOfTrivial` and the residual reconciliation isos (all verdict `api-lemma`: port-classformations-l61-1, -l51-2, -l50-2); every listed definition already has an `api-lemma`/`difficult` verdict under dashboard/definitions/ (cited, budget not re-spent); the l62-1 tags removed the wrappers of this module from the set."
- },
- "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatch::backward.isDefEq.respectTransparency=false::residualNonposHomCollapseCoeffIso_hom_hom_apply_coe": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ClassFormations.residualCoeffReconLinearEquiv",
-   "CFT.ClassFormations.layerQuotientInvariantsLinearEquiv",
-   "CFT.ClassFormations.layerQuotientInvariantsIso",
-   "CFT.ClassFormations.residualCoeffReconIso"
-  ],
-  "note": "Element-level `simp only [...]; rfl` through the residual reconciliation isos (verdict `api-lemma`, port-classformations-l61-1 / -l51-2 / -l50-2); every listed definition already has an `api-lemma`/`difficult` verdict under dashboard/definitions/ (cited, budget not re-spent); the l62-1 tags removed the wrappers of this module from the set."
+  "note": "The `hcompatφ` argument now goes through the API lemma `layerCompatIsoOfTrivial_hom_hom_apply_coe` (was `fun _ => rfl`), and the option is NOT load-bearing for the build any more (green without it, port-debt-…primalmatch-1, 2026-10-07), but the row is DEFAULT-FAIL with a heartbeat-truncated, unminimised `needs` and its ours-blocked check is `HB-TIMEOUT` at 1000000 units after 884 s: undecided, so the declaration is kept rather than hidden. `deflation_compatiblePair_naturality_general` is applied with `(by ext g; rfl)` / `(fun _ => rfl)` compatibility arguments that unfold the residual compatible-pair data down to `layerCompatIsoOfTrivial` and the residual reconciliation isos (all verdict `api-lemma`: port-classformations-l61-1, -l51-2, -l50-2); every listed definition already has an `api-lemma`/`difficult` verdict under dashboard/definitions/ (cited, budget not re-spent); the l62-1 tags removed the wrappers of this module from the set."
  },
  "CFT.ClassFormations.CofinalLayerHomTNPosResidualCoeffTransportFactor::backward.isDefEq.respectTransparency.types=false::coeffTransportTateMor_hom_factor": {
   "cause": "construction",
@@ -12957,6 +12947,17 @@
   ],
   "note": "RELOCATED (rule 6), task port-debt-profinitecohomology-homologyrestrictionshapirodesc-3: the dead `respectTransparency false` marker (NOT load-bearing per port-ledger-hygiene-1) was removed with no repair (scratch .lake/scratch/D.lean, `lake env lean` exit 0). The row still FAILs `.implicit` (seamcheck .lake/seams.json, `needs_ours: []`): its closing `exact crossIndHom_Df_gen …` crosses the `(barResolution _).complex` / `barComplex` object seam of Mathlib's plain defs.",
   "task": "port-debt-profinitecohomology-homologyrestrictionshapirodesc-3",
+  "date": "2026-10-07"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatch::upstream::residualNonposHomCollapseCoeffIso_hom_hom_apply_coe": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ihom",
+   "Rep.ihom",
+   "CategoryTheory.MonoidalClosed.pre"
+  ],
+  "note": "Option removed (port-debt-classformations-cofinallayerhomtnnonposresidualprimalmatch-1): the proof now folds the iso chain into its four-leg vector composite by one `rfl` (`key`) and peels the legs with the API lemmas `residualCoeffReconIso_inv_coe`/`_hom_coe` and `cofinalResidualLayerCollapseIso_(symm_)hom_apply_coe`, so none of the structure-built isos (`residualCoeffReconIso`, `layerQuotientInvariantsIso`, `…LinearEquiv`) unfolds any more: seamcheck's ours-blocked check on the row is `blockours=OK` (1.7 s). The row still fails the strict `.implicit` re-check because `key` crosses Mathlib's `CategoryTheory.ihom` (the `MonoidalClosed` instance's `rightAdj`) vs `Rep.ihom` carrier and `MonoidalClosed.pre` (the `ihomPreIso` legs are stated with `ihom`, the composite with `Rep.ihom`). RELOCATED, not a reduction.",
+  "task": "port-debt-classformations-cofinallayerhomtnnonposresidualprimalmatch-1",
   "date": "2026-10-07"
  }
 }

@@ -79,6 +79,17 @@ notes: |
     ("did not find an occurrence" of the `pre.naturality` pattern and of `map ?f ≫ map ?g ≫ ?h`, `Rep.ihom` vs `ihom` carriers).
     `maxHeartbeats 800000` kept on the main theorem (fails at 400000), annotated `perf`. The main theorem stays uncaptured.
 
+
+  Session 2 (2026-10-08, review round 1): the `perf`/`needs: []` label on the main theorem's heartbeat marker was unproven (row
+  uncaptured, `default_hb`); the reviewer's ours-blocked probe found `FAIL: ARG hγ'` (`residualResFundamentalClass` is stated with
+  `residualCoeffReconIsoC`, the STEP-2 slot with `cofinalNonposResCCoeffIso`). Fixed by respelling: `have hbrC := …
+  cofinalNonposResCoeffIso_eq_residualCoeffReconIso …; rw [← hbrC] at hγ'` (both defs already have `api-lemma` verdicts; cited).
+  Re-probe `PROBE_TAG=rev3 BLOCK_UNITS=8000000 python3 dashboard/tools/seam_blockours_probe.py
+  CFT.ClassFormations.NakayamaTateNonposLayerResidualNTEquiv CFT.ClassFormations.cofinalNonposLayerResidualNTEquiv_naturality` -> OK
+  (~40 min; 2000000 units is undecided, whnf timeout after ~30 min); annotation note records it. Comments fixed (stale "Deferred to
+  the child reduction"; `cofinalNonposReducedQuot` is an `@[implicit_reducible]` def). ResidualASideReconcile: the inherited
+  `have hNT := rfl; rw [hNT]` replaced by the API lemma `cofinalNonposASideFactorIso_hom_hom_apply` (+ `← haIso, ← htheta` to fold
+  the `set`s back). `hbr` inside `hbridgeRep` kept local: a later `set φ/ψ` rewrites the outer `hbrC`'s type, so reusing it fails.
   Lessons:
   - Next time a proof starts with `intros` and then re-proves every `letI`/`haveI` of its statement, do not try to delete the
     re-proofs: term-mode `letI`/`haveI` inline their values, so the intro'd goal has no instance binders (deleting them broke
@@ -90,3 +101,8 @@ notes: |
     variables explicitly (`rw [reverseCoeff_hom_hom_apply e0 φ0]`) and fold back with `← hφ0`.
   - Next time a long proof carries a `respectTransparency.types` flag for one `have`, extract that `have` as a lemma: seamcheck then
     captures it (here: Mathlib-only `Rep.ihom`/`ihom`) instead of one uncaptured 127-constant superset on the whole theorem.
+  - Next time an uncaptured `default_hb` row is declared only by a `maxHeartbeats` marker, run `seam_blockours_probe.py` on it
+    before labelling it `perf` (the marker makes the gate skip the ours-blocked check); a 300-line Tate proof needed
+    BLOCK_UNITS=8000000 (~40 min: `nohup … &` and poll, the bash cap is 600 s). Typical FAIL: a hypothesis from a lemma stated
+    with a sibling iso (`residualCoeffReconIsoC`) fed to a slot typed with the other (`cofinalNonposResCCoeffIso`); respell it
+    with the bridge equation (`rw [← hbr] at h`) before use.

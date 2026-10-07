@@ -1,7 +1,7 @@
 schema_version: "1"
 id: slop-classformations-l01-2
 title: "Slop-port 2 CFT.ClassFormations module(s), import level 1: NakayamaTateNonposResidualHgamma, ResidualInflationHgamma"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: "Copy 2 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 and make them BUILD GREEN as real proofs. Slop track: no cleanup, only honesty (zero sorry/axiom) + build. See prompts/worker.md."
@@ -15,3 +15,7 @@ description: |
     - `CFT/ClassFormations/ResidualInflationHgamma.lean` (681 lines)
 notes: |
   Generated 2026-10-07 by scripts/gen_slop_tasks.py (slop track).
+  2026 slop session: both modules ported from port-source and build green as real proofs.
+  Fixes: retired `CFT.ProfiniteCohomology.fixedRep A U` -> `Rep.quotientToInvariants A U`
+  (dropped from the `open` list); `Foundations.tateCohomologyFunctor (k := ℤ)` -> Mathlib
+  `tateCohomologyFunctor (R := ℤ)`. Whole-tree lake build green, census 0, SLOP GATE PASS.

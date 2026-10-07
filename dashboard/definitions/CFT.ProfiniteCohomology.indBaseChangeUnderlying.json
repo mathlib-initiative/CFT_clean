@@ -11,9 +11,14 @@
    "fix": "tag `@[implicit_reducible]`",
    "outcome": "not taken",
    "evidence": "the definition is a `Coinvariants.lift` with a well-definedness proof, not a transparent wrapper (PORT_STANDARD §5 licence); the what-if above shows a tag would not make the two lemmas seam-free anyway (Mathlib remainder)"
+  },
+  {
+   "fix": "replace the generator lemmas' `simp [indBaseChangeUnderlying, IndV.mk, MonoidAlgebra.mapDomainLinearMap_single]` by a recorded `rw` chain (`IndV.mk`, `TensorProduct.mk_apply`, `indBaseChangeUnderlying`, `Coinvariants.lift_mk`, `LinearMap.comp_apply`, `lTensor_tmul`, `rTensor_tmul`, `MonoidAlgebra.mapDomainLinearMap_single`, `IntertwiningMap.coe_toLinearMap`) — desc-2's DfUnderlying_mk idiom (simp's rfl-lemmas are trace-free dsimp steps that force the def to unfold at the type check; `rw` records each step)",
+   "outcome": "success: both markers dropped, both rows OK at `.implicit` (absent from the fail list), the two `construction` annotations retired",
+   "evidence": "seamcheck .lake/seams.json on the rebuilt module (task port-debt-profinitecohomology-homologyrestrictionshapirodesc-3): indBaseChangeUnderlying_indVmk / indBaseChangeUnderlying_mk not in `fails`; module builds with no warnings"
   }
  ],
- "reason": "The two lemmas that need it to unfold, `indBaseChangeUnderlying_indVmk` / `indBaseChangeUnderlying_mk`, are its generator formulas, i.e. the definition's intended unfolding point; every consumer (`indChangeOfGroupMap`, `indChangeOfGroupMap_hom_mk`) goes through them. Precedent: slab 1's `BilinearColimitDescent.bilinDescFun_eq` (declared + annotated, verdict api-lemma). Both lemmas are now declared (`set_option backward.isDefEq.respectTransparency false in`) and annotated.",
- "task": "port-slab-02-fix-1",
- "date": "2026-09-30"
+ "reason": "The generator lemmas `indBaseChangeUnderlying_indVmk` / `indBaseChangeUnderlying_mk` are the definition's API (every consumer — `indChangeOfGroupMap`, `indChangeOfGroupMap_hom_mk` — goes through them). Since task port-debt-profinitecohomology-homologyrestrictionshapirodesc-3 they are proved by a recorded `rw [indBaseChangeUnderlying, Coinvariants.lift_mk, …]` chain and are seam-free at `.implicit`, so no marker or annotation remains; the earlier diagnosis (Mathlib remainder at `mapDomainLinearMap_single`) was an artefact of `simp`'s untraced dsimp steps. Not a wrapper (a `Coinvariants.lift` with a well-definedness proof): never tagged.",
+ "task": "port-debt-profinitecohomology-homologyrestrictionshapirodesc-3",
+ "date": "2026-10-07"
 }

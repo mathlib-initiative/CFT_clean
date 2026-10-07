@@ -1,0 +1,90 @@
+schema_version: '1'
+id: port-debt-cup-tategroupiso-1
+title: 'Debt reduction: CFT/Cup/TateGroupIso.lean — 1 set_option, 2 erw: demote degree-0 erw via goal-spelling API, drop types
+  flag in compatiblePair'
+status: open
+priority: default
+depends_on: []
+summary: CFT/Cup/TateGroupIso.lean (landed, 588 lines) carries 1 scoped core set_option (respectTransparency.types, line 519)
+  and 2 erw sites (lines 407, 409), plus 2 change tactics (before-number only). The two erw sites are one degree-0 carrier
+  clash in tateCupOfRelabel_degree_zero (relabelH0/tateH0ToTateZero bridge then Iso.hom_inv_id at the Tate-cohomology object);
+  the honest win is a goal-spelling API lemma / @[simp] junction, then sweep_erw demotion. The line-519 types flag is a respectTransparency.types
+  seam in tateCup_compatiblePair's hsq (cupCoeff/relabelTatePairing Rep.ofHom wrappers + Tate-cohomology object carrier) already
+  annotated construction/needs cupCoeff. Reduce what can be honestly reduced; relocate the rest to upstream — never hide via
+  change/show, flag swaps, moving markers onto defs, or statement changes.
+description: |
+  # Debt reduction — CFT/Cup/TateGroupIso.lean (task port-debt-cup-tategroupiso-1)
+
+  **Module:** `CFT/Cup/TateGroupIso.lean` (landed; 588 lines on `port/cft`).
+  **Repository:** `/home/edison/workspace/CFT_clean`; integration branch is the local ref `port/cft`.
+  **Counts before:** `set_option` (scoped core, non-linter) = **1**; `erw` = **2**; `change` tactics = **2** (before-number only; must not rise).
+
+  **Edison's principle (F40, 2026-10-03):** porting is the priority; idle agents reduce `set_option`/`erw` debt on landed modules, and **reduction is NOT hiding the debt** — a site counts as reduced only when the `set_option … in` line or the `erw` is gone *and* the proof is honest at standard transparency.
+
+  **The no-hiding test (a "reduction" that does any of these is REJECTED):**
+  - Replacing the flag/erw with a `change`/`show`-only bridge (the dashboard counts `change` as soft debt; its count must not rise).
+  - Swapping `erw` ↔ a transparency flag (either direction).
+  - Moving a marker onto a definition, or `simp`/`unfold` of one of our own defs that seamcheck then flags as a hidden ours seam.
+  - A file-level `set_option`, a `sorry`, or any statement/hypothesis/binder change (sigdiff vs `port/cft` must stay **rule 5 OK**).
+
+  A site that cannot be honestly reduced must END with a recorded reason: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose named definitions have verdicts.
+
+  Both mechanical sweeps (TechDebt §C6, §C19) already removed every flag/erw the compiler did not insist on. Every remaining site is load-bearing: this is proof/definition work under PORT_STANDARD §3's per-definition budget (**≤ 25 tool calls per definition**), not a sweep.
+
+  ## Inventory
+
+  | Line | Decl | Kind | Text | Why the proof needs it (diagnosis) | Honest approach | Hiding risk |
+  |---|---|---|---|---|---|---|
+  | 407 | `tateCupOfRelabel_degree_zero` | erw | `erw [← reassoc_of% (CFT.Foundations.tateH0ToTateZero_comp_tateCohomologyIsoOfCompatiblePair_zero e C)]` | After `rw [reassoc_of% (invariantsCup_relabelH0_naturality e A B C φ)]` the goal holds `… relabelH0 e C ≫ tateH0ToTateZero ((Rep.resFunctor e.toMonoidHom).obj C) ≫ (iso).inv`. The parent lemma (Foundations/TateGroupIso.lean:751) rewrites that block to `tateH0ToTateZero C ≫ (iso).hom`; plain rw fails because the restricted-rep object `(Rep.resFunctor e.toMonoidHom).obj C` and the `tateH0ToTateZero`/`tateCohomology` object carrier agree only up to reducible defeq (comment 402-405 records the port-cup-l22-1 sweep_erw failure; Foundations §C18 note: local restatement not type-correct at `.implicit`). | Add a goal-spelling API lemma: `_assoc` variant via `reassoc_of%` at the exact carrier object, or a `@[simp]` junction for `relabelH0 e C ≫ tateH0ToTateZero (Res C)` so plain rw/simp fires; api-lemma verdict for its keying def; then `sweep_erw.py run` to demote. If the carrier seam is intrinsic (§C18), relocate with an `upstream` annotation (HomologicalComplex.homologyMap / tateCohomologyFunctor obj). | No erw↔flag swap; no change/show into the lemma's shape; demotion honest only if plain rw then succeeds. |
+  | 409 | `tateCupOfRelabel_degree_zero` | erw | `erw [Iso.hom_inv_id]; rw [Category.comp_id]` | After the line-407 rewrite the goal has `(tateCohomologyIsoOfCompatiblePair e (Iso.refl (Res C)) 0).hom ≫ (…).inv ≫ …`; `Iso.hom_inv_id` should cancel to `𝟙 _` but the `𝟙` target object (Tate-cohomology of the restricted rep, degree 0) matches only up to reducible defeq — same carrier seam as 407. | After Group 1, retry plain `rw [Iso.hom_inv_id]`, or use `Iso.hom_inv_id_assoc` (drop trailing comp_id), or a `@[simp]` junction for that iso's `hom ≫ inv`; include in the same sweep_erw run. If it survives, relocate under the same upstream annotation (Iso.hom_inv_id / tateCohomologyFunctor obj). | Same as 407. |
+  | 519 | `tateCup_compatiblePair` | respectTransparency.types | `set_option backward.isDefEq.respectTransparency.types false in` | Flag is consumed inside `have hsq` (~559-570): `Rep.hom_ext → toLinearMap_injective → TensorProduct.ext'`, then `simp only [Rep.hom_comp_toLinearMap, LinearMap.comp_apply, Rep.hom_tensorHom, Representation.IntertwiningMap.toLinearMap_tensor, cupCoeff_hom_toLinearMap, relabelTatePairing_hom_toLinearMap] at key ⊢; exact key`. The flag lets the simp unify terms whose **types** agree only after reducibly unfolding the `Rep.ofHom` wrappers `cupCoeff`/`relabelTatePairing` and the `tateCohomology(Functor)` object carrier. Existing annotation (task port-cup-l22-1): cause=construction, needs=[CFT.Cup.cupCoeff] (api-lemma verdict); `relabelTatePairing` tagged. (The stored annotation note still mentions an older `hA`/`hB` closer; the current proof uses `hsq` — refresh it when touched.) | Attempt honest removal: replace the `simp only … ⊢; exact key` closer with explicit `rw [cupCoeff_hom_toLinearMap] at key` / `rw [relabelTatePairing_hom_toLinearMap]` + the Rep rfl-lemmas so `exact key` fires at standard transparency, or add a `@[simp]` junction for the pairing square's underlying map; drop the flag if green. If only the tateCohomology obj carrier remains (types-level, unclearable at `.implicit` without Mathlib), keep the site and refresh the annotation (construction with current verdicts, or upstream naming the carrier), relocating the marker if the proof changed. | No change/show forcing; no flag on `cupCoeff`/`relabelTatePairing`; no file-level option; no statement change. |
+
+  `change` tactics (lines 102, 309) are counted only for the before-number; they are pre-existing and must not increase. The `show … from` term expressions at lines 443/485 (and the `show … by ring` type-ascriptions at 428/449/468/493) are term-mode inside `rw [...]` / `eqToHom` / `isoDeg_eqToHom`, not `change`/`show` tactics — they are not debt.
+
+  ## Grouped plan (ordered by expected yield)
+
+  1. **degree-0 bridge rewrite (line 407).** Highest yield (erw honest-win). Restate `tateH0ToTateZero_comp_tateCohomologyIsoOfCompatiblePair_zero` at the post-`invariantsCup_relabelH0_naturality` goal spelling (an `_assoc`/`reassoc_of%` named lemma, or a `@[simp]` junction), record an api-lemma verdict, rebuild + seamcheck, then `sweep_erw.py run` to demote. Relocate to upstream only if the §C18 carrier seam is genuinely intrinsic.
+  2. **degree-0 iso cancellation (line 409).** Coupled to Group 1. After the object spelling is fixed, retry plain `rw [Iso.hom_inv_id]` / `Iso.hom_inv_id_assoc`; same sweep run; same upstream fallback.
+  3. **compatiblePair types flag (line 519).** Lowest certainty (types-level carrier often intrinsic). Close `hsq` through the `cupCoeff`/`relabelTatePairing` rfl-API without the flag; else keep and refresh the annotation.
+
+  ## Procedure
+
+  1. Read TechDebt.md first (§8–§14 are under **Part II — Field notes**; §F40 is under **Part III — Log**): §8 "Defeq & transparency" (L934), §10 "`erw`" (L1664), §13 "Proof golf" (L1880); skim §9 (L1636) and §14 (L2183); the policy is §F40 (L5904).
+  2. Work **group by group**, in the order above. Stay within the ≤ 25 tool-call per-definition budget.
+  3. After each group:
+     - `lake build CFT.Cup.TateGroupIso`
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Cup.TateGroupIso` — read `hidden`/`declared`; `hidden_needs_ours` must stay **0**.
+  4. For every definition you tag `@[implicit_reducible]`, or that a new API/junction lemma keys on, write **one** verdict file under `dashboard/definitions/<Def>.json` with `"task": "port-debt-cup-tategroupiso-1"` (fields: `definition`, `verdict`, `tried`[{fix, outcome, evidence}], `reason`, `wrapper` when tagged).
+  5. `dashboard/tools/sweep_erw.py run --files CFT/Cup/TateGroupIso.lean` is allowed **only AFTER** the tags/API lemmas land, to demote what they freed — never as the first move.
+  6. For any site that stays, write/refresh its annotation in `dashboard/annotations.json` keyed `CFT.Cup.TateGroupIso::<seam>::<decl>` with `upstream` (naming the Mathlib declaration) or `construction` (needs → defs with verdicts).
+
+  ## Exit criteria
+
+  - `lake build CFT.Cup.TateGroupIso` green.
+  - **GATE PASS** (orchestrator/pre-merge audit; keep cache=none, do not skip).
+  - `hidden_needs_ours` = **0** in the final seamcheck.
+  - `set_option` and `erw` counts **strictly lower** than before (1 / 2), **OR** every remaining site carries an `upstream`/`construction` annotation the ledger can hold.
+  - `change` count **not higher** than 2.
+  - sigdiff vs `port/cft` rule 5 OK — exact check: `PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Cup/TateGroupIso.lean`.
+  - Notes record before/after counts and a per-site outcome table.
+  - A **Lessons:** block of 1–5 bullets.
+
+  ## If a session runs out
+
+  Commit the green work, leave the task status **open**, and write notes capturing: which groups landed, current `set_option`/`erw`/`change` counts, the last seamcheck `hidden_needs_ours`, and the next group to attempt. Never leave the tree red; never commit a hidden-ours regression.
+
+  ## Lessons (seed — replace with real findings)
+
+  - (fill in) whether the degree-0 carrier clash demoted to rw or proved intrinsic (§C18) and was relocated.
+  - (fill in) whether the `respectTransparency.types` flag cleared via rfl-API or is an intrinsic tateCohomology obj carrier.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Cup/TateGroupIso.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 2, "change": 2, "respectTransparency": 1, "heartbeats_or_recdepth": 0}.

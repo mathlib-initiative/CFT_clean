@@ -6,14 +6,6 @@
   ],
   "note": "Only Mathlib's `MulEquiv.toMonoidHom` must unfold (the `Rep.resFunctor e.toMonoidHom` naturality hypothesis); the `.types` option is load-bearing (build fails without it: unsolved goals, l64-1)."
  },
- "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeBridge::backward.isDefEq.respectTransparency=false::nonposHomHfixCFreeDeflBridge": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ClassFormations.fixedRepReflBridgeLinearEquiv",
-   "CFT.ClassFormations.layerCompatMorOfTrivial"
-  ],
-  "note": "The inner `hmor : residualNonposHomLayerCompatMor = (quotientToInvariantsFunctor …).map coll ≫ bridge.inv` closes by `Rep.hom_ext; rfl` through the structure-built `layerCompatMorOfTrivial`/`fixedRepReflBridgeLinearEquiv` (verdict `difficult`, port-classformations-l64-1: the statement only typechecks by unfolding Mathlib's `quotientToInvariantsFunctor`, and the elementwise route through `_apply_coe` hits the toIntModule/hV2 diamond). The wrappers `residualNonposHomBridgeIso`, `fixedRepReflBridgeIso`, `residualNonposHomLayerCompatMor` were tagged in l64-1 and left the set. Marker added by l64-1 to declare the seam."
- },
  "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeReconcile::backward.isDefEq.respectTransparency.types=false::cofinalNonposHomSideLayerResidualPrimalMatchHfixCFreePRE": {
   "cause": "construction",
   "needs": [

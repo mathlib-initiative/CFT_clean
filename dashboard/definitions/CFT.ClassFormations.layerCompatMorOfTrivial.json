@@ -1,6 +1,6 @@
 {
  "definition": "CFT.ClassFormations.layerCompatMorOfTrivial",
- "verdict": "difficult",
+ "verdict": "api-lemma",
  "tried": [
   {
    "fix": "tag @[implicit_reducible]",
@@ -9,16 +9,21 @@
   },
   {
    "fix": "repoint the one consumer (`hmor` in nonposHomHfixCFreeDeflBridge, closing `Rep.hom_ext; rfl`) through the API: `refine Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun x => ?_))`, `Subtype.ext`, then layerCompatMorOfTrivial_hom_apply_coe and the new fixedRepReflBridgeIso_inv_apply_coe",
-   "outcome": "fails at the extensionality step: the `Module ℤ` diamond on the `Rep.res …`/`quotientToInvariants` carrier (rc3 hV2); `ext x` alone finds no extensionality theorem for that IntertwiningMap type",
+   "outcome": "fails at the extensionality step: the `Module ℤ` diamond on the `Rep.res …`/`quotientToInvariants` carrier (rc3 hV2); `ext x` alone finds no extensionality theorem for that IntertwiningMap type (superseded: the ext lemmas were elaborated with synthesised `AddCommGroup.toIntModule` instances; see the next entry)",
    "evidence": "error: synthesized type class instance is not definitionally equal to expression inferred by typing rules, synthesized AddCommGroup.toIntModule ↑((res (cofinalNonposReducedQuot V W hVW) …).quotientToInvariants …) inferred (…).hV2"
   },
   {
    "fix": "`rw [← Iso.comp_inv_eq_id]` / rewriting the hmor statement before going elementwise",
-   "outcome": "fails: the hmor statement `(quotientToInvariantsFunctor ℤ K).map coll ≫ bridge.inv` is itself not type-correct at .implicit (Mathlib's `quotientToInvariantsFunctor.obj` must unfold to `quotientToInvariants`), so every rewrite reports the implicit-transparency note",
+   "outcome": "fails: the hmor statement `(quotientToInvariantsFunctor ℤ K).map coll ≫ bridge.inv` is itself not type-correct at .implicit (Mathlib's `quotientToInvariantsFunctor.obj` must unfold to `quotientToInvariants`), so every rewrite reports the implicit-transparency note (superseded: the hmor statement is never rewritten in the working route below)",
    "evidence": "error: Tactic `rewrite` failed … Note: The target expression is not type-correct under the `implicit` transparency level … Application type mismatch: (residualNonposHomBridgeIso …).inv … expected (quotientToInvariantsFunctor ℤ (cofinalNonposReducedQuot V W hVW).ker).obj …"
+  },
+  {
+   "fix": "explicit-hV2 ext idiom (as recorded at CFT.ClassFormations.homLayerCoeffReductionIso.json): `refine Rep.hom_ext (@Representation.IntertwiningMap.ext ℤ _ _ _ _ _ _ _ (Rep.hV2 _) (Rep.hV2 _) _ _ _ _ ?_)`, `@LinearMap.ext ℤ ℤ _ _ _ _ _ _ (Rep.hV2 _) (Rep.hV2 _) _ _ _ fun x => Subtype.ext ?_`, then `(layerCompatMorOfTrivial_hom_apply_coe _ _ _ _ _ _ _ x).trans ?_` and `exact (fixedRepReflBridgeIso_inv_apply_coe … (((quotientToInvariantsFunctor ℤ _).map coll).hom x)).symm` with every argument explicit (no rewriting of the hmor statement)",
+   "outcome": "works: `nonposHomHfixCFreeDeflBridge` compiles without `backward.isDefEq.respectTransparency false` (marker and annotation removed); seamcheck row has needs_ours = [] — only Mathlib definitions unfold (`Rep.quotientToInvariantsFunctor`, `Representation.invariants`, `QuotientGroup.congr`, …), i.e. a hidden upstream-only row (the port-source statement composes `quotientToInvariantsFunctor.map` with the bridge iso, which typechecks only through Mathlib's `quotientToInvariantsFunctor.obj`, no `@[simps]` upstream)",
+   "evidence": "lake build CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeBridge green; python3 dashboard/tools/seamcheck.py --cache none --uncaptured-ours-check-units 1000000 → .lake/seams_bridge.json: hidden_needs_ours 0, hidden_needs_upstream_only 1 (nonposHomHfixCFreeDeflBridge). Also needed: `IntertwiningMap.ext` itself takes both `Module ℤ` instances, so both must be `Rep.hV2 _`; rewriting with `residualNonposHomLayerCompatMor`'s equation lemma fails at .implicit (its `fun z => rfl` compat witness is not type-correct there) — go through the `_apply_coe` term with `.trans` instead"
   }
  ],
- "reason": "Intrinsic for its one consumer (nonposHomHfixCFreeDeflBridge, port-source statement): the theorem composes Mathlib's `Rep.quotientToInvariantsFunctor … .map` with `residualNonposHomBridgeIso.inv`, which typechecks only by unfolding Mathlib's `quotientToInvariantsFunctor` (no `_obj`/`_map` simp API upstream), and the elementwise route through the existing `_apply_coe` API lemmas is blocked by the AddCommGroup.toIntModule vs hV2 diamond (the same blocker recorded at CFT.ClassFormations.homFixedRepIsoOfSubgroup.json). The definition carries its API; revisit when Mathlib gives quotientToInvariantsFunctor @[simps] or makes it implicit-reducible. Kept declared (cause: construction).",
+ "reason": "The existing API lemmas (`layerCompatMorOfTrivial_hom_apply_coe`, `fixedRepReflBridgeIso_inv_apply_coe` over `fixedRepReflBridgeLinearEquiv`) suffice once the sole consumer `hmor` (in nonposHomHfixCFreeDeflBridge) uses the explicit-hV2 ext idiom of homLayerCoeffReductionIso.json: the consumer seam on this definition is removed. The earlier 'difficult' reason (toIntModule/hV2 diamond intrinsic) did not hold — it came from letting `IntertwiningMap.ext`/`LinearMap.ext` synthesise their `Module ℤ` instances. What remains of the row is upstream only (Mathlib's `Rep.quotientToInvariantsFunctor`, no `_obj`/`_map` API).",
  "task": "port-classformations-l64-1",
  "date": "2026-10-07"
 }

@@ -76,19 +76,36 @@ notes: |
     annotated port-source's markers on tateCP_inv_comp_refl_hom, sfixedImageVfixed (upstream), …PRE (construction, cited verdicts).
   - Rule 7: PRE was 238 lines -> extracted tateCP_mapIso_inv_comp_refl_inv, nonposHomHfixCFreeResidualCollapseIso,
     nonposHomHfixCFreePRE_residual (PRE now 123, justified in-proof); POST_alliso 152 justified in-proof; others commented.
-  - erw kept: one, in POST_alliso (`cofinalResidualQuotientEquiv`/`reciprocityQuotientEquiv_mk`: goal has `QuotientGroup.mk`, lemma `mk'`).
+  - erw kept: one, in POST_alliso (removed in session 2 via `residualNonposHomQuotEquiv_mk`).
   - Also declared (gate's ours-blocked check FAILED): Reconcile::…POST_alliso (homFixedRepIsoOfSubgroup, verdict difficult, cited).
   - Undecided by the gate (ours-blocked `.default` check out of 1e6 units, not charged): GenuineCoeffClause::
     cofinalNonposReducedHomTransition_eq_finiteHeartHomDeflationGenuineMul and the pre-existing, unchanged
     NakayamaTateNonposLayerNatural::cofinalNonposReducedHomTransition_eq_finiteHeartHomDeflationMul — probe with
     dashboard/tools/seam_blockours_probe.py and a larger BLOCK_UNITS if the dashboard needs them.
   - GATE PASS (bash scripts/port-gate.sh, 2026-10-07).
+
+  Session 2 (2026-10-07, reviewer round 1):
+  - nonposHomHfixCFreeDeflBridge: `hmor` now closes elementwise with the explicit-hV2 ext idiom (both `Module ℤ` args of
+    `@Representation.IntertwiningMap.ext` and `@LinearMap.ext` set to `Rep.hV2 _`) and the `_apply_coe` API lemmas via `.trans` /
+    `exact` (no rewriting of the statement). Marker and annotation removed; seamcheck row is upstream-only
+    (`Rep.quotientToInvariantsFunctor` & co., hidden_needs_ours 0). Verdicts for layerCompatMorOfTrivial and
+    fixedRepReflBridgeLinearEquiv changed `difficult` -> `api-lemma` (the old reason is recorded as superseded in `tried`).
+  - POST_alliso: `erw` removed; the group clause now cites `residualNonposHomQuotEquiv_mk` and
+    `kerQuotEquiv_cofinalNonposReducedQuot_symm_mk` instead of re-proving them; the `set φEL`/`hφEL` rfl-ladder and the
+    `show homLayerCoeffReductionCohomologyIso … from rfl` rewrite replaced by the wrappers' equation lemmas
+    (`rw [cofinalLayerCoeffRepIso, ← tateCohomologyIsoOfCompatiblePair_refl_eq_mapIso]`,
+    `rw [homLayerCoeffReductionCohomologyIso, Iso.symm_inv]`). 152 -> 106 lines; rule-7 comment rewritten.
+  - PRE_residual: the `heL`/`hf1` rfl-haves replaced by `rw [cofinalLayerCoeffRepIso]` /
+    `rw [homLayerCoeffReductionCohomologyIso, Iso.symm_inv]` (68 -> 58 lines).
   Lessons:
   - Next time, run the six-module warning pass as three scripted rounds from one build log each (letI→let, `omit` insertion, unused
     simp args), and insert `omit` *after* every edit that shifts lines — a stale log put simp-argument deletions on the wrong lines.
-  - Next time a consumer closes `Rep.hom_ext; rfl` across `Rep.quotientToInvariantsFunctor … .map`, do not try the elementwise route:
-    the statement is ill-typed at .implicit (Mathlib's functor has no `_obj`/`_map` API) and `IntertwiningMap.ext` hits the
-    toIntModule/hV2 diamond; declare and cite (see CFT.ClassFormations.layerCompatMorOfTrivial.json).
+  - Next time a `Rep` morphism equality over `ℤ` hits "synthesized AddCommGroup.toIntModule … inferred hV2", pass `Rep.hV2 _` for
+    BOTH module arguments of `@Representation.IntertwiningMap.ext` and of `@LinearMap.ext` (see homLayerCoeffReductionIso.json); when
+    the statement mentions `Rep.quotientToInvariantsFunctor … .map` (ill-typed at .implicit), never `rw` the goal — chain the
+    `_apply_coe` lemmas with `.trans`/`exact` and explicit arguments (CFT.ClassFormations.layerCompatMorOfTrivial.json).
+  - Before writing a relabel element chase or an `erw` through a group-iso def, grep for its `_mk` API lemma
+    (`cofinalResidualQuotientEquiv_mk`, `residualNonposHomQuotEquiv_mk`, `kerQuotEquiv_…_symm_mk`): port-source re-proved them inline.
   - Next time a theorem is `unfold f g h; exact lemma _ _ _` over tactic-built `def`s that are composites of known isos, tag the defs
     `implicit_reducible` first: four tags turned CodomainBridgeCompat's hidden `ours` row into Mathlib-only (`groupCohomology.functor`).
   - Watch for an `attribute [...]` line inserted between `omit … in` and its docstring: the `omit` binds to the attribute command

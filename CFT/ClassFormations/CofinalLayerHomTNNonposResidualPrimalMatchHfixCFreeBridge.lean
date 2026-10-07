@@ -249,15 +249,15 @@ lemma residualNonposHomBridgeIso_hom_apply_coe (V W : OpenNormalSubgroup G)
   rfl
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Structural bridge lemma** reconciling `map (residualNonposHomLayerCompatMor)` with
 `map (quotToInv q̄.ker |>.map collapse) ≫ CP(eQ, bridge).inv ≫ CP(eQ, refl).hom`, so the
 honest deflation-core assembly (parent `…-3-B`) can consume PURE + POST.  Purely
 structural: all underlying maps act as `collapse.hom` on the underlying `ihom`-vector
 (the two CP legs act as identity-on-vectors, cancelled by `tateCP_inv_comp_refl_hom`
 to `map bridge.inv`, whose vector action is the identity), so it reduces to the
-`map`-functoriality identity `layerCompatMor = qk ≫ bridge.inv`, closed by
-`Rep.hom_ext; ext; rfl`. -/
+`map`-functoriality identity `layerCompatMor = qk ≫ bridge.inv`, closed elementwise
+(explicit-`hV2` ext) by `layerCompatMorOfTrivial_hom_apply_coe` and
+`fixedRepReflBridgeIso_inv_apply_coe`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — honest nonpos Hom-side layer-compat bridge
 theorem nonposHomHfixCFreeDeflBridge (i : ℤ) (V W : OpenNormalSubgroup G)
     (hVW : (W : Subgroup G) ≤ (V : Subgroup G))
@@ -288,8 +288,20 @@ theorem nonposHomHfixCFreeDeflBridge (i : ℤ) (V W : OpenNormalSubgroup G)
       = (Rep.quotientToInvariantsFunctor (k := ℤ) (cofinalNonposReducedQuot V W hVW).ker).map
           (residualNonposHomCollapseCoeffMor A C V W hVW hfixA)
         ≫ (residualNonposHomBridgeIso A C V W hVW hfixA).inv := by
-    apply Rep.hom_ext
-    rfl
+    refine Rep.hom_ext (@Representation.IntertwiningMap.ext ℤ _ _ _ _ _ _ _
+      (Rep.hV2 _) (Rep.hV2 _) _ _ _ _ ?_)
+    refine @LinearMap.ext ℤ ℤ _ _ _ _ _ _ (Rep.hV2 _) (Rep.hV2 _) _ _ _ fun x => Subtype.ext ?_
+    let : (V : Subgroup G).Normal := V.isNormal'
+    let : (W : Subgroup G).Normal := W.isNormal'
+    refine (layerCompatMorOfTrivial_hom_apply_coe _ _ _ _ _ _ _ x).trans ?_
+    exact (fixedRepReflBridgeIso_inv_apply_coe (cofinalResidualQuotientEquiv W)
+      ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj
+        (Rep.quotientToInvariants C (W : Subgroup G)))
+      (Foundations.quotOfQuot (W : Subgroup G) (V : Subgroup G))
+      (cofinalNonposReducedQuot V W hVW).ker (residualNonposHomQuotEquiv V W hVW)
+      (fun _ => rfl) (residualNonposHomKer_eq_comap V W hVW)
+      (((Rep.quotientToInvariantsFunctor (k := ℤ) (cofinalNonposReducedQuot V W hVW).ker).map
+        (residualNonposHomCollapseCoeffMor A C V W hVW hfixA)).hom x)).symm
   rw [hmor]
   refine (CategoryTheory.Functor.map_comp _ _ _).trans ?_
   exact congrArg _ hcp.symm

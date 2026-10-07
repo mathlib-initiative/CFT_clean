@@ -190,7 +190,7 @@ theorem nonposHomHfixCFreePRE_residual (i : ℤ) (V W : OpenNormalSubgroup G)
       = (Foundations.tateCohomologyIsoOfCompatiblePair (cofinalResidualQuotientEquiv W)
           (nonposHomHfixCFreeResidualCollapseIso A C W)
           i).inv := by
-  -- Length (rule 7, 68 lines): necessary — nine instance `let`s forced by the statement's
+  -- Length (rule 7, 58 lines): necessary — seven instance `let`s forced by the statement's
   -- `letI` telescope, then STEP 3 (`tateCP_symm_hom_eq`), the coefficient-naturality fold
   -- (`hnat1`) and the `_trans`/`_congr_group` fold, each a distinct API step.  Already the
   -- extracted half of the PRE; not circular (it does not use the PRE).
@@ -221,23 +221,11 @@ theorem nonposHomHfixCFreePRE_residual (i : ℤ) (V W : OpenNormalSubgroup G)
         have h := fixedRep_apply_eq_one_of_fixedBy A (W := (W : Subgroup G))
           (V := (W : Subgroup G)) (hfixA.mono hVW) (u : G ⧸ (W : Subgroup G)) u.2
         rw [h]; rfl)) with hgW
-  have heL :
-      cofinalLayerCoeffRepIso ((W : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G)))
-          (Rep.quotientToInvariants A (W : Subgroup G)) (Rep.quotientToInvariants C
-              (W : Subgroup G))
-          (fun u a => by
-            have h := fixedRep_apply_eq_one_of_fixedBy A (W := (W : Subgroup G))
-              (V := (W : Subgroup G)) (hfixA.mono hVW) (u : G ⧸ (W : Subgroup G)) u.2
-            rw [h]; rfl) i
-        = (_root_.tateCohomologyFunctor i).mapIso gW := rfl
-  rw [heL]
+  rw [cofinalLayerCoeffRepIso]
   set ebar := (QuotientGroup.quotientQuotientEquivQuotient (W : Subgroup G) (W : Subgroup G)
     (le_refl _)).symm with hebar
   set phred := homLayerCoeffReductionIso A C W W (hfixA.mono hVW) (le_refl _) with hphred
-  have hf1 :
-      (homLayerCoeffReductionCohomologyIso A C W W (hfixA.mono hVW) (le_refl _) i).inv
-        = (Foundations.tateCohomologyIsoOfCompatiblePair ebar phred.symm i).hom := rfl
-  rw [hf1]
+  rw [homLayerCoeffReductionCohomologyIso, Iso.symm_inv]
   set psi1 :=
     (Rep.resFunctor ebar.toMonoidHom).mapIso gW.symm ≪≫ phred.symm with hpsi1
   have hcomp1 :
@@ -1011,13 +999,13 @@ theorem cofinalNonposHomSideLayerResidualPrimalMatchHfixCFreePOST_alliso (i : �
                   ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))))) i).hom
         ≫ (Foundations.tateCohomologyIsoOfCompatiblePair (residualNonposHomQuotEquiv V W hVW)
             (asIso (residualNonposHomLayerCompatMor A C V W hVW hfixA)).symm i).inv := by
-  -- Length (rule 7, 152 lines): justified rather than extracted.  18 lines are instance
-  -- `let`s forced by the statement's `letI` telescope; the body is the Route-1 STEP-B POST fold
-  -- (`.inv` → `.hom` via `tateCP_symm_hom_eq`, fold by `_trans`, match by `_congr_group`) with two
-  -- branches: the group-relabel identity (~45 lines, one element chase through five quotient
-  -- relabels, one named lemma per relabel) and the coefficient clause (~30 lines).  Extracting
-  -- the group branch would restate the folded `MulEquiv.trans` chain (~15 lines of statement)
-  -- for this single consumer; no construction is wrong.  Not circular.
+  -- Length (rule 7, 106 lines incl. this comment): necessary.  18 lines are instance `let`s
+  -- forced by the statement's `letI` telescope; the rest is the Route-1 STEP-B POST fold (`.inv`
+  -- → `.hom` via `tateCP_symm_hom_eq`, fold by `_trans`, match by `_congr_group`), the wrapper legs
+  -- opened by their equation lemmas.  Extraction done: the group clause now only cites the relabel
+  -- API (`residualNonposHomQuotEquiv_mk`, `kerQuotEquiv_cofinalNonposReducedQuot_symm_mk`,
+  -- `quotientQuotientEquivQuotient_mk_mk`) instead of re-proving it; the coefficient clause is the
+  -- vector-level identity.  No construction is wrong; not circular.
   classical
   let : (V : Subgroup G).Normal := V.isNormal'
   let : (W : Subgroup G).Normal := W.isNormal'
@@ -1041,50 +1029,14 @@ theorem cofinalNonposHomSideLayerResidualPrimalMatchHfixCFreePOST_alliso (i : �
         ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))))).obj
       (Rep.quotientToInvariants (Rep.quotientToInvariants C (V : Subgroup G))
         ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))) with hCpar
-  classical
-  let : TopologicalSpace ((G ⧸ (V : Subgroup G)) ⧸
-      ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))) := ⊥
-  have : DiscreteTopology ((G ⧸ (V : Subgroup G)) ⧸
-      ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))) := ⟨rfl⟩
-  set φEL :=
-      homFixedRepIso (Rep.quotientToInvariants A (V : Subgroup G)) (Rep.quotientToInvariants C
-          (V : Subgroup G))
-      { toOpenSubgroup :=
-          { toSubgroup := (V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)),
-            isOpen' := isOpen_discrete _ },
-        isNormal' := inferInstance }
-      (fun u a => by
-        have h := fixedRep_apply_eq_one_of_fixedBy A (W := (V : Subgroup G))
-          (V := (V : Subgroup G)) hfixA (u : G ⧸ (V : Subgroup G)) u.2
-        rw [h]; rfl) with hφEL_def
-  have hφEL :
-        cofinalLayerCoeffRepIso ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))
-            (Rep.quotientToInvariants A (V : Subgroup G)) (Rep.quotientToInvariants C
-                (V : Subgroup G))
-            (fun u a => by
-              have h := fixedRep_apply_eq_one_of_fixedBy A (W := (V : Subgroup G))
-                (V := (V : Subgroup G)) hfixA (u : G ⧸ (V : Subgroup G)) u.2
-              rw [h]; rfl) i
-          = Foundations.tateCohomologyIsoOfCompatiblePair (MulEquiv.refl _) φEL i := by
-    rw [hφEL_def]
-    exact (Foundations.tateCohomologyIsoOfCompatiblePair_refl_eq_mapIso _ i).symm
-  rw [hφEL]
-  rw [← tateCP_symm_hom_eq (A := (Rep.ihom (Rep.quotientToInvariants
-      (Rep.quotientToInvariants A (V : Subgroup G))
-          ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))))).obj
-        (Rep.quotientToInvariants (Rep.quotientToInvariants C (V : Subgroup G))
-          ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))))
+  rw [cofinalLayerCoeffRepIso, ← Foundations.tateCohomologyIsoOfCompatiblePair_refl_eq_mapIso]
+  rw [← tateCP_symm_hom_eq (A := Cpar)
       (B := Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants A (V : Subgroup G))).obj
           (Rep.quotientToInvariants C (V : Subgroup G)))
         ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))))
       (MulEquiv.refl ((G ⧸ (V : Subgroup G)) ⧸
-        ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))))) φEL i]
-  rw [show homLayerCoeffReductionCohomologyIso A C V V hfixA (le_refl _) i
-        = (Foundations.tateCohomologyIsoOfCompatiblePair
-            (QuotientGroup.quotientQuotientEquivQuotient (V : Subgroup G) (V : Subgroup G)
-              (le_refl _)).symm
-            (homLayerCoeffReductionIso A C V V hfixA (le_refl _)).symm i).symm from rfl,
-      Iso.symm_inv]
+        ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))))) _ i]
+  rw [homLayerCoeffReductionCohomologyIso, Iso.symm_inv]
   rw [← tateCP_symm_hom_eq (QuotientGroup.quotientQuotientEquivQuotient (W : Subgroup G)
       (V : Subgroup G) hVW).symm
         (Foundations.infTransCoeffIso ((Rep.ihom A).obj C)
@@ -1115,29 +1067,12 @@ theorem cofinalNonposHomSideLayerResidualPrimalMatchHfixCFreePOST_alliso (i : �
     have hRes : (residualNonposHomQuotEquiv V W hVW).symm
           (QuotientGroup.mk (QuotientGroup.mk g))
         = QuotientGroup.mk (QuotientGroup.mk (QuotientGroup.mk g)) := by
-      rw [MulEquiv.symm_apply_eq]
-      change QuotientGroup.mk (QuotientGroup.mk g)
-        = (QuotientGroup.congr _ _ (cofinalResidualQuotientEquiv W) _)
-            (QuotientGroup.mk (QuotientGroup.mk (QuotientGroup.mk g)))
-      rw [QuotientGroup.congr_mk]
-      have he : cofinalResidualQuotientEquiv W
-          (QuotientGroup.mk (QuotientGroup.mk g)) = QuotientGroup.mk g := by
-        -- `erw`: `rw` fails — the goal's `↑↑g` is `QuotientGroup.mk`, the lemma's `mk'`
-        -- over `reciprocityDelta W W`/`OpenNormalSubgroup.toOpenSubgroup`, equal only up to
-        -- unfolding (Mathlib's `mk'` coercion and our quotient spellings).
-        erw [cofinalResidualQuotientEquiv, reciprocityQuotientEquiv_mk]
-        rfl
-      rw [he]
+      rw [MulEquiv.symm_apply_eq, residualNonposHomQuotEquiv_mk]
     have hKer : (kerQuotEquiv qbar hqs)
           (QuotientGroup.mk (QuotientGroup.mk (QuotientGroup.mk g)))
-        = QuotientGroup.mk (QuotientGroup.mk g) := by
-      rw [kerQuotEquiv_mk]
-      change qbar (QuotientGroup.mk (QuotientGroup.mk g)) = QuotientGroup.mk (QuotientGroup.mk g)
-      rw [hqbar]
-      change QuotientGroup.map _ _ (homReducedBase V W hVW)
-          (homReduced_N_le V W V W hVW hVW)
-          (QuotientGroup.mk (QuotientGroup.mk g)) = _
-      rw [QuotientGroup.map_mk, homReducedBase_mk]
+        = QuotientGroup.mk (QuotientGroup.mk g) :=
+      ((MulEquiv.symm_apply_eq _).mp
+        (kerQuotEquiv_cofinalNonposReducedQuot_symm_mk V W hVW g)).symm
     simp only [MulEquiv.trans_apply, MulEquiv.symm_symm, MulEquiv.refl_symm, MulEquiv.refl_apply]
     rw [hMid, hInf, hQQ, hRes, hKer]
   · -- Coefficient linear-map equality: every component coefficient iso is the

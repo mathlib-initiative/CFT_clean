@@ -231,6 +231,7 @@ identity), dualized via `pontryaginDualLayerCongr`:
 `PD(Ĥ^{2-i}((G⧸U.unop)⧸N, (A^U)^N)) ≃* PD(Ĥ^{2-i}(G/U, A^U))`.  Extracted verbatim
 from the inline factor `f3`. -/
 -- blueprint.tex cf:nakayama-tate-profinite (cofinal A-side dualization factor, `i ≥ 2`)
+@[implicit_reducible]
 noncomputable def cofinalHomSidePosLayerASideEquiv (i : ℤ) (hi : 2 ≤ i)
     (U : (OpenNormalSubgroup G)ᵒᵖ) :
     PontryaginDual (Multiplicative

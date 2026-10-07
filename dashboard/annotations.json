@@ -1,4 +1,100 @@
 {
+ "CFT.ClassFormations.CofinalLayerHomTNNonposDomain::backward.isDefEq.respectTransparency.types=false::cofinalDomainBridge_eq_domainEvalBridge": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.homFixedRepIsoOfSubgroup",
+   "CFT.ClassFormations.homLayerCoeffReductionIso",
+   "CFT.ClassFormations.trivialFixedZrepIso",
+   "CFT.ClassFormations.trivialQuotInvIso",
+   "CFT.ClassFormations.trivialQuotInvLinearEquiv"
+  ],
+  "note": "port-source BUMP flag (`MonoidalClosed.pre` carrier seam), load-bearing. Uncaptured row (DEFAULT-FAIL): unminimised superset. The coefficient square `hcomp` closes by `ext; rfl` through the coefficient-collapse isos. Verdicts: homFixedRepIsoOfSubgroup, homLayerCoeffReductionIso difficult (l48-4/l49-3); trivialFixedZrepIso, trivialQuotInvLinearEquiv tagged (this task); trivialQuotInvIso api-lemma (this task).",
+  "task": "port-classformations-l61-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNPosResidualASideMatch::backward.isDefEq.respectTransparency.types=false::cofinalHomSidePosLayerResidualASidePrimalMatch": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.kerQuotEquiv",
+   "CFT.ClassFormations.layerCompatIsoOfTrivial",
+   "CFT.ClassFormations.layerQuotientInvariantsIso",
+   "CFT.ClassFormations.layerQuotientInvariantsLinearEquiv",
+   "CFT.ClassFormations.residualCoeffReconIso",
+   "CFT.ClassFormations.residualCoeffReconLinearEquiv"
+  ],
+  "note": "port-source BUMP flag (`homReducedQuot`/`tateProfiniteDiagram` carrier seams); load-bearing (removing it breaks the build). Uncaptured row (.default re-check out of 400000 heartbeats): needs is seamcheck's unminimised superset. Every definition has a verdict (kerQuotEquiv l50-2, layerQuotientInvariants* l51-2, residualCoeffReconIso l50-2: api-lemma; layerCompatIsoOfTrivial, residualCoeffReconLinearEquiv: api-lemma, this task).",
+  "task": "port-classformations-l61-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNPosResidualASideMatch::backward.isDefEq.respectTransparency.types=false::cofinalHomSidePosLayerResidualASidePrimalMatchPOST": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.kerQuotEquiv",
+   "CFT.ClassFormations.resFixedTrivIso"
+  ],
+  "note": "port-source BUMP flag, load-bearing (removing it breaks the build). Uncaptured row: unminimised superset. Both definitions have api-lemma verdicts (l50-2, l48-2); cited.",
+  "task": "port-classformations-l61-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNPosResidualASideMatch::backward.isDefEq.respectTransparency=false::cofinalHomSidePosLayerResidualASideMatch": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.cofinalHomSidePosLayerASideEquiv",
+   "CFT.ClassFormations.finiteHeartADeflationCMH",
+   "CFT.ClassFormations.pontryaginDualLayerCongr",
+   "CFT.ProfiniteCohomology.layerHomToMulCont"
+  ],
+  "note": "Gate: uncaptured row, ours-blocked .default check FAILED (recording ran out of heartbeats), so the load-bearing set is not minimised; needs lists the CFT definitions the proof's `simp only`/`erw` unfold. Verdicts: cofinalHomSidePosLayerASideEquiv tagged (this task), finiteHeartADeflationCMH api-lemma (l54-1), pontryaginDualLayerCongr api-lemma (this task), layerHomToMulCont tagged (l07-3).",
+  "task": "port-classformations-l61-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNPosResidualASideMatch::backward.isDefEq.respectTransparency=false::cofinalHomSidePosLayerResidualASidePrimalMatchPRE": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.layerQuotientInvariantsIso",
+   "CFT.ClassFormations.layerQuotientInvariantsLinearEquiv"
+  ],
+  "note": "The residual coefficient equality closes by unfolding the layer-collapse iso (identity on vectors). Verdict api-lemma (port-classformations-l51-2); cited. The wrappers above it (cofinalResidualLayerCollapseIso, residualASideCollapseCoeffIso) were tagged here.",
+  "task": "port-classformations-l61-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNPosResidualASideMatch::backward.isDefEq.respectTransparency=false::tateCP_symm_hom_eq": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.reverseCoeff"
+  ],
+  "note": "The coefficient leg of `tateCohomologyIsoOfCompatiblePair_congr_group` is ill-typed at `.implicit` (`res e (res e.symm A)` vs `res (e.trans e.symm) A`), so it closes only by `change`, unfolding `reverseCoeff`. Verdict difficult (this task).",
+  "task": "port-classformations-l61-1"
+ },
+ "CFT.ClassFormations.DeflationCupProjectionGenuineDecoupledRange::backward.isDefEq.respectTransparency=false::deflCupGenuine'_at_p0": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.pull",
+   "CFT.ClassFormations.resFixedTrivIso"
+  ],
+  "note": "Cochain-level cup reconciliation unfolds `Cup.pull` (the `cochainsMap` underlying function) and `resFixedTrivIso` (Rep.mkIso construction) behind the `Module ℤ` pins (`hV2` vs `toIntModule`). Both have verdicts (api-lemma: port-cup-l21-1, port-classformations-l48-2); cited, not re-attempted (rule 3).",
+  "task": "port-classformations-l61-1"
+ },
+ "CFT.ClassFormations.DeflationCupProjectionGenuineDecoupledRange::backward.isDefEq.respectTransparency=false::deflCupGenuine'_negOne_cochain_eq": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.pull"
+  ],
+  "note": "Extracted cochain crux of the `p = -1` stratum; the fibrewise reindexing evaluates `Cup.pull` pointwise by defeq. Verdict api-lemma (port-cup-l21-1); cited.",
+  "task": "port-classformations-l61-1"
+ },
+ "CFT.ClassFormations.DeflationCupProjectionGenuineDecoupledRange::backward.isDefEq.respectTransparency=false::deflCupGenuine'_negSucc_cochain_eq": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.pull",
+   "CFT.ClassFormations.resFixedTrivIso"
+  ],
+  "note": "Extracted cochain crux of the negative strata; `Cup.pull` and `resFixedTrivIso` unfold under the `Module ℤ` pins. Both have verdicts (api-lemma); cited.",
+  "task": "port-classformations-l61-1"
+ },
+ "CFT.ClassFormations.DeflationCupProjectionGenuineDecoupledRange::backward.isDefEq.respectTransparency=false::genuineFixedPairing_bridge": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.resFixedTrivIso"
+  ],
+  "note": "port-source's terminal `rfl` sees `resFixedTrivIso`'s underlying map (identity on vectors) through `hcompat`; verdict api-lemma (port-classformations-l48-2). Cited.",
+  "task": "port-classformations-l61-1"
+ },
  "CFT.ClassFormations.FlexibilityUNCarrierDescent::upstream::iInf_range_residualNormImage_le_range_unInclusion": {
   "cause": "upstream",
   "needs": [
@@ -45,6 +141,31 @@
   "note": "Declared seam whose load-bearing set is Mathlib-only (seamcheck, task port-classformations-l56-1). `nakayamaTateDualIso`'s values are `CharacterModule` homs; after `AddMonoidHom.ext`, `rw [AddMonoidHom.comp_apply]` must see the composite through Mathlib's `CharacterModule` (a plain def for `A →+ AddCircle`) at instance transparency. Removing the flag: `Tactic rewrite failed: Did not find an occurrence of the pattern (AddMonoidHom.comp ?g ?f) ?x`. Fix upstream: make `CharacterModule` reducible or state the `CharacterModule` API on it.",
   "task": "port-classformations-l56-1",
   "date": "2026-10-06"
+ },
+ "CFT.ClassFormations.ResidualNTAsideTransport::backward.isDefEq.respectTransparency.types=false::nakayamaPairing_coeffModuleIso_eq": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.tateCup"
+  ],
+  "note": "port-source BUMP flag (`nakayamaTateDualIso`/`MonoidalClosed.pre` carrier seam), load-bearing. Uncaptured row: unminimised superset names `Cup.tateCup` (verdict difficult, port-cup-l22-1-1-1); cited.",
+  "task": "port-classformations-l61-1"
+ },
+ "CFT.ClassFormations.ResidualNTAsideTransport::backward.isDefEq.respectTransparency.types=false::nakayamaTateDualIso_coeffModuleIso_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "CharacterModule",
+   "LinearMap.toAddMonoidHom"
+  ],
+  "note": "port-source BUMP flag, load-bearing. Mathlib-only load-bearing set: `CharacterModule` (plain def `A →+ AddCircle`), as in InflationForwardMorphismNTNat::nakayamaTateDualIso_infMor_naturality.",
+  "task": "port-classformations-l61-1"
+ },
+ "CFT.ClassFormations.ResidualNTAsideTransport::backward.isDefEq.respectTransparency=false::nakayamaTatePontryaginEquiv_coeffModuleIso_naturality": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.nakayamaTatePontryaginEquiv"
+  ],
+  "note": "Unfolds `nakayamaTatePontryaginEquiv` to reach the dual-iso naturality. Verdict api-lemma (port-classformations-l48-2); cited.",
+  "task": "port-classformations-l61-1"
  },
  "CFT.ClassFormations.TateLESBoundaryZeroSnakeMixedCore::backward.isDefEq.respectTransparency=false::unMixedSnakeSrcReconcile": {
   "cause": "upstream",

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.trivialQuotInvIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl API lemma `trivialQuotInvIso_hom_hom_apply` (CofinalLayerF2Collapse): `(trivialQuotInvIso M).hom.hom x = trivialQuotInvLinearEquiv M x`; tagging rejected (a `Rep.mkIso` of an equivariant LinearEquiv, not a wrapper)",
+   "outcome": "module green; the only seam naming it is the unminimised superset of the declared `cofinalDomainBridge_eq_domainEvalBridge` (DEFAULT-FAIL row), whose `hcomp` square closes by `ext; rfl` on composite isos — repointing that square through the lemma was not attempted in this session",
+   "evidence": "lake build CFT.ClassFormations.CofinalLayerF2Collapse"
+  }
+ ],
+ "reason": "Structure-built iso; its application lemma is the API.",
+ "task": "port-classformations-l61-1",
+ "date": "2026-10-06"
+}

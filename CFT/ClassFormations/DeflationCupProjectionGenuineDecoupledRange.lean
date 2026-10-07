@@ -707,7 +707,6 @@ theorem deflCupGenuine'_negOne_cochain_eq (π : Γ' →* Γ) (hπ : Function.Sur
   rw [hLHS, hRHS]
 
 omit [DecidableEq Γ'] [DecidableEq Γ] in
-set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex eq:finrec-infl-cup — decoupled genuine deflation–cup, first slot `p = -1`
 /-- **First-slot stratum `p = -1`** of the decoupled genuine deflation–cup
 identity, for every second-slot degree `q ≥ 3` (so `p + q ≥ 2`).  The genuine
@@ -977,7 +976,6 @@ theorem deflCupGenuine'_negSucc_cochain_eq (π : Γ' →* Γ) (hπ : Function.Su
     ((Psi A ((m + 1) + q') yc) ARG)
 
 omit [DecidableEq Γ'] [DecidableEq Γ] in
-set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex eq:finrec-infl-cup — decoupled genuine deflation–cup, first slot `p ≤ -2`
 /-- **First-slot stratum `p ≤ -2`** of the decoupled genuine deflation–cup
 identity, written `p = Int.negSucc m` with `m ≥ 1` and `q ≥ m + 3` (so

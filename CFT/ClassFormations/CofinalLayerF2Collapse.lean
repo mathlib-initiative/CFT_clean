@@ -133,6 +133,13 @@ noncomputable def trivialQuotInvIso (M : Subgroup H) [M.Normal] :
     ext x
     rfl)
 
+/-- The forward map of `trivialQuotInvIso` is `trivialQuotInvLinearEquiv` (API lemma: consumers
+rewrite with it instead of unfolding the `Rep.mkIso`). -/
+theorem trivialQuotInvIso_hom_hom_apply (M : Subgroup H) [M.Normal]
+    (x : (Rep.trivial ℤ H ℤ).quotientToInvariants M) :
+    (trivialQuotInvIso M).hom.hom x = trivialQuotInvLinearEquiv M x :=
+  rfl
+
 end Aside
 
 /-- **A-side `Zrep` collapse.**  For `A = ℤ` trivial over `G`, the iterated fixed

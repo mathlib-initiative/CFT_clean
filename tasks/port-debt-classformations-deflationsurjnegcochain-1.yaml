@@ -1,0 +1,103 @@
+schema_version: '1'
+id: port-debt-classformations-deflationsurjnegcochain-1
+title: 'Debt reduction: CFT.ClassFormations.DeflationSurjNegCochain — 4 set_option, 0 erw: repoint surj deflation to rfl-API;
+  confirm 3 upstream Tate-functor markers'
+status: open
+priority: default
+depends_on: []
+summary: 'DeflationSurjNegCochain.lean carries 4 scoped core set_option sites (all backward.isDefEq.respectTransparency family),
+  0 erw, 0 change — a mature module whose defs are already tagged/verdicted and whose 4 sites are already annotated. The one
+  genuine removal: tateSurjDeflation_tateNegClass still does `simp only [tateSurjDeflation]` under the full `respectTransparency
+  false`, so repoint it to the existing rfl-API `tateSurjDeflation_eq_deflation_comp_deflCoeffIso_inv` + `deflCoeffIso_eq`
+  (the DeflationCupProjection L732 idiom) and retry dropping the flag. The 3 `respectTransparency.types false` markers are
+  upstream (Mathlib has no Tate-functor map/sc-component equation); attempt a ForMathlib sc/homology-iso API lemma, else confirm
+  the existing upstream annotations hold. Realistic yield: 1 removal; the rest annotate-and-confirm. No hiding: change must
+  stay 0, no flag<->flag swaps, statement unchanged (sigdiff rule 5).'
+description: |
+  # Debt reduction — `CFT/ClassFormations/DeflationSurjNegCochain.lean`
+
+  Task id: `port-debt-classformations-deflationsurjnegcochain-1`. Read files ONLY through git on `port/cft` (`git -C /home/edison/workspace/CFT_clean show port/cft:<path>`); build/seamcheck in the working tree.
+
+  ## Counts before (verify first with `python3 dashboard/generate.py` or `grep -c`)
+  - scoped core `set_option` (NOT `linter.*`): **4** — all `backward.isDefEq.respectTransparency` family: 3× `respectTransparency.types false` (lines 106, 129, 208), 1× `respectTransparency false` full-strength (line 255). `maxHeartbeats`/`maxRecDepth`: **0**.
+  - `erw`: **0**.
+  - `change`: **0** (soft debt; must NOT rise above 0).
+
+  ## Edison's principle (2026-10-03)
+  Porting is the priority; idle slots reduce `set_option`/`erw` on landed modules, and **reduction is NOT hiding the debt** — a site counts as reduced only when the line is gone AND the proof is honest at the standard transparency.
+
+  ## The no-hiding test (a removal that fails ANY of these is hiding, and is rejected)
+  - No `change`/`show`-only bridge replacing a flag — the module's `change` count is 0 and must stay 0.
+  - No flag↔`erw` swap, no `.types false`↔full-`false` swap, no moving a marker onto a definition, no file-level option, no `sorry`.
+  - No `simp`/`unfold` of our own `def` (`tateSurjDeflation`, `deflationTermNegLift`, `deflationChainsTerm`) that seamcheck then flags as a hidden `ours` seam — those three are already tagged/api, use their API.
+  - No statement or hypothesis change: `python3 scripts/port_gate_check.py sigdiff port/cft <module>` must print `rule 5 OK` (the inline `simp only [kerQuotEquiv, …]` proof inside the statement of `tateSurjDeflation_tateNegClass` is part of the TYPE — do not touch it).
+  - Every site that STAYS ends with a recorded reason: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose named definitions have `dashboard/definitions/` verdicts.
+
+  ## State of this module (already mature — read before starting)
+  All four sites are ALREADY annotated in `dashboard/annotations.json`, and every named definition already has a verdict. This is an honest-attempt-and-confirm task, not a sweep: realistic yield is ~1 removal (site 255). Do not regress what is already recorded.
+  - `deflationTermNegLift` → verdict **tagged** (`@[implicit_reducible]`, already on line 104); left the load-bearing sets of sites 106/129.
+  - `deflationChainsTerm` → verdict **tagged**.
+  - `tateSurjDeflation` → verdict **api-lemma**: `tateSurjDeflation_eq_deflation_comp_deflCoeffIso_inv` (`CFT/ClassFormations/DeflationCupProjection.lean` L316, `rfl`) and `deflCoeffIso_eq` (L307, `rfl`).
+  - `kerQuotEquiv` → verdict **api-lemma**: `kerQuotEquiv_mk` (`CFT/ClassFormations/FiniteNakayamaTatePontryaginNat.lean` L572).
+  - This module is a post-baseline port, so it is absent from `dashboard/seam-baseline.json` (whose `modules` map holds only the 73 inherited Foundations/TateNakayama modules); the gate counts hidden `ours` baseline-relative, so it must read **0** both before and after.
+
+  ## Inventory
+
+  | Line | Declaration | Kind | Why the flag is load-bearing (root) | Annotation today |
+  |---|---|---|---|---|
+  | 106 | `deflationTermNegLift_mem_cycles` | `respectTransparency.types false` | closing membership `simpa` lands in `ker ((tateComplex _).sc (negSucc n)).g.hom`; `shortComplexFunctor_obj_g` spelling disagrees at `.implicit`. `deflationTermNegLift` already tagged → only `HomologicalComplex.shortComplexFunctor` remains | upstream (shortComplexFunctor) |
+  | 129 | `deflation_tateNeg_desc_plain` | `respectTransparency.types false` | ~49-line descent; unfolds `deflation` via `deflation_apply_neg`/`deflationTateNeg_eq`, rewrites 3 homology factors across `moduleCatHomologyIso`; Mathlib has no Tate-functor map/sc equation | upstream (homologyFunctor, shortComplexFunctor, tateCohomologyFunctor) |
+  | 208 | `deflation_apply_negClass` | `respectTransparency.types false` | thin corollary of 129 (`congrArg … .inv.hom` + `Iso.hom_inv_id`); inherits 129's spelling clash | upstream (same three) |
+  | 255 | `tateSurjDeflation_tateNegClass` | `respectTransparency false` (full; line 255 sits ABOVE `omit [DecidableEq Γ'] [DecidableEq Γ] in` on line 256) | proof does `simp only [tateSurjDeflation, …]` — unfolds our own def, the exact pattern the rfl-API replaces | construction (tateSurjDeflation, kerQuotEquiv; both verdicted) |
+
+  ## Grouped plan (ordered by expected yield)
+
+  ### Group A — site 255 (highest yield, one concrete removal)
+  Repoint the proof of `tateSurjDeflation_tateNegClass`. Replace `simp only [tateSurjDeflation, ModuleCat.comp_apply]` with the proven idiom from `DeflationCupProjection.lean` L732:
+  ```
+  rw [tateSurjDeflation_eq_deflation_comp_deflCoeffIso_inv, deflCoeffIso_eq, ModuleCat.comp_apply]
+  rw [deflation_apply_negClass (Rep.res π Y) π.ker n hq z]
+  ```
+  `deflCoeffIso_eq` (rfl) rewrites the outer factor into the `kerQuotEquiv_mk`-spelled compatible-pair iso; the statement's inline `fun x => by simp only [kerQuotEquiv, …]` matches it by definitional Prop proof irrelevance (treat flag-free closure as an empirical check, not a guarantee). Then DELETE `set_option backward.isDefEq.respectTransparency false in` (line 255) and `lake build`. If the inline-proof type will not elaborate without the flag, revert the deletion and keep the existing `construction` annotation. **On revert, restore the EXACT original source order on `port/cft`: `set_option backward.isDefEq.respectTransparency false in` on line 255 ABOVE `omit [DecidableEq Γ'] [DecidableEq Γ] in` on line 256. Do NOT reorder the two lines — seamcheck's upward walker (`dashboard/tools/seamcheck.py`, `IN_COMBINATOR_RE`) includes `omit` in its `… in` combinator set and finds the marker above the omit, reading `declared: true`; this is the layout that currently passes. The older TechDebt §9 "omit above set_option" note (L1651) was superseded by that walker fix and does NOT apply here.** Expected: −1 `set_option`.
+
+  ### Group B — sites 129 + 208 (upstream pair; honest-attempt then confirm)
+  Shared root: the `moduleCatHomologyIso`/`.sc`/homology-component spellings of `tateComplex` read through `homologyFunctor`+`shortComplexFunctor`+`tateCohomologyFunctor`; Mathlib's `TateCohomology.functor_map` (the needed `(tateCohomologyFunctor n).map f = homologyMap (tateComplex.map f) n`) is still an OPEN staged lemma (TechDebt M18(c), ~L7014). Attempt a CFT-side restatement of the per-factor homology-iso naturality at the goal's spelling using the ForMathlib object-level lemmas:
+  - `ShortComplex.homologyMap_comp_moduleCatHomologyIso_hom` and the `LeftHomologyMapData` built on `moduleCatLeftHomologyData` — both in `CFT/ForMathlib/Algebra/Homology/ShortComplex/ModuleCat.lean` (L105 / L86; prove the map data by `rfl`/`ModuleCat.hom_ext`). NOTE: `homologyMap_comp_moduleCatHomologyIso_hom` is itself `@[reassoc]` under a `respectTransparency false` flag in that ForMathlib file (L102), so rewriting with it may still need the flag at the call site.
+  - the short-complex-presentation naturality forms in `CFT/ForMathlib/Algebra/Homology/ShortComplex/HomologicalComplex.lean`: `homologyIsoSc'_hom_naturality` (L45), `homologyMap_comp_homologyIsoSc'_hom_comp_homologyMapIso_hom` (L71); `homologyFunctorIso'` is the Mathlib functor form.
+
+  Do 129 first; 208 is likeliest to free once 129's goal is pinned. If flag-free elaboration fails, KEEP the two upstream annotations and record the exact failing goal + the Mathlib gap in notes. Expected: 0–2 (probably 0).
+
+  ### Group C — site 106 (lowest yield; do last)
+  Only `shortComplexFunctor` remains (both defs already tagged). Attempt an `sc`-component rfl/API lemma beside the short complex, or `rw (transparency := .implicit)` on the single membership step, to drop `.types false`. Else keep the upstream annotation. Expected: 0–1 (probably 0).
+
+  ## Procedure
+  1. Read TechDebt Part I §8 (Defeq & transparency, ~928–1588: the "Before reaching for respectTransparency.types false" ladder ~1479, the wrapper-licence rules), §10 (erw, ~1616), §13 (proof golf, ~1825; the homologyIsoSc'/moduleCatHomologyIso ForMathlib lemmas ~2066). Read Part III §F40 (~5904) and the "Mathlib's Tate functor has no map equation" note (~3397) and M18(c) (~7014). Note that the §9 omit/set_option ordering warning (~1651) is superseded by the seamcheck walker — do not reorder the site-255 lines.
+  2. Verify the before-counts (`grep -c` the three patterns; `python3 dashboard/generate.py`). Run `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.DeflationSurjNegCochain` and record hidden `ours` (must be 0) and the declared rows.
+  3. Work group by group in order A → B → C. After each group: `lake build CFT.ClassFormations.DeflationSurjNegCochain`, then re-run seamcheck and read hidden `ours` (stays 0) + declared counts.
+  4. For each definition you tag or give a new API lemma, write ONE verdict file under `dashboard/definitions/<Def>.json` with `"task": "port-debt-classformations-deflationsurjnegcochain-1"`. For Group A, no new verdict is needed (the api-lemma verdicts exist) — update the site's annotation only if the flag is removed.
+  5. `sweep_erw.py run --files CFT/ClassFormations/DeflationSurjNegCochain.lean` is allowed ONLY after tags/API lemmas are in place to demote what they freed — but this module has 0 `erw`, so it will be a no-op; do not run it speculatively.
+  6. For any site that stays: ensure its `dashboard/annotations.json` entry is present and correct (all four already exist — leave them unless you removed the flag, in which case delete the stale entry). Keep `omit … in` in its CURRENT position relative to any retained `set_option` line (do not reorder; see Group A).
+  7. Run the gate: `bash scripts/port-gate.sh` (or `python3 scripts/port_gate_check.py` as the repo prescribes), confirm `GATE PASS` and `sigdiff … rule 5 OK`.
+
+  ## Exit criteria
+  - `lake build CFT.ClassFormations.DeflationSurjNegCochain` green; GATE PASS.
+  - seamcheck hidden `ours` = 0 (before and after).
+  - `set_option` and `erw` counts strictly lower, OR every remaining site annotated with a cause the ledger holds (`upstream` naming the Mathlib decl, or `construction` with verdicted defs).
+  - `change` count not higher (stays 0).
+  - `sigdiff` vs `port/cft` prints `rule 5 OK`.
+  - Notes record before/after counts and a per-site outcome table (removed / kept-with-annotation, and the failing goal for each kept site).
+  - A `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out
+  Commit only green, gate-passing work on a branch; leave the task status open; write notes with before/after counts, the per-site outcome table, the exact failing goals for any attempted-but-not-removed site, and which group is next. Never leave the build red or sigdiff failing.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/DeflationSurjNegCochain.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 4, "erw": 0, "change": 0, "respectTransparency": 4, "heartbeats_or_recdepth": 0}.

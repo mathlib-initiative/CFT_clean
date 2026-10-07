@@ -1,0 +1,97 @@
+schema_version: '1'
+id: port-debt-foundations-completeresolutioncomparison-1
+title: 'Debt reduction: Foundations.CompleteResolutionComparison — 5 set_option, 0 erw: restate the toModuleMonoidAlgebra/asModule
+  rfl-bridges honestly or annotate upstream'
+status: open
+priority: default
+depends_on: []
+summary: 'CFT.Foundations.CompleteResolutionComparison carries 5 scoped `backward.isDefEq.respectTransparency false` flags
+  (0 erw, 10 change) and, as an inherited Foundations module, ZERO annotations/verdicts today. All 5 sit on the free-resolution
+  lifting engines (liftStep, liftBaseAug, freeAvgProjection, freeCoextend, sourceFactor); each flag paper-overs a spelling
+  clash whose separating plain defs are all Mathlib (`Rep.toModuleMonoidAlgebra`, `Representation.asModule`, `Rep.ofHom`/IntertwiningMap,
+  `forget₂`/`mapHomologicalComplex`), so no CFT tag can remove them — the likely honest outcome is restate-at-goal-spelling
+  where cheap, else `upstream` annotations after the seam probe confirms `needs_ours = []`. The task groups the 5 into 3 themes,
+  and its primary deliverable (per F40/F43) is: remove what restructures cleanly within budget, and give every remaining site
+  a ledger-holdable cause, closing the annotation gap even where nothing is removed. No hiding: change count must stay ≤10,
+  no new flags/change/show bridges, no tags on Mathlib defs, sigdiff rule 5 OK.'
+description: |
+  # Debt reduction — CFT/Foundations/CompleteResolutionComparison.lean
+
+  Task id: `port-debt-foundations-completeresolutioncomparison-1`
+  Module: `CFT.Foundations.CompleteResolutionComparison` (landed on `port/cft`; 1395 lines)
+
+  ## Counts before (measure again at start with `grep -c`)
+  - scoped core `set_option … in` (non-`linter.*`): **5** — all `backward.isDefEq.respectTransparency false`
+  - `erw`: **0**
+  - `change` (soft debt, before-number only): **10** — this number MUST NOT rise
+  - `maxHeartbeats`/`maxRecDepth`: 0
+
+  This is an inherited Foundations module. Mind the two layers of `annotations.json` (TechDebt Part I §3.10): the **gate reads only the top-level `<Module>::…` keys** (the declared-seam annotations with a ledger-holdable cause), while the dashboard's **debt ledger lives under the `occurrences` key**. For this module:
+  - **Top-level (gate-read) declared-seam annotations: ZERO.** None of the five flagged declarations has a top-level `CFT.Foundations.CompleteResolutionComparison::backward.isDefEq.respectTransparency=false::<decl>` key today. Closing *this* gap is part of the task even where nothing can be removed (§F40).
+  - **`occurrences` debt-ledger layer: all FIVE sites are already present** (same key shape, nested under `occurrences`) as inventory with `cause: monoidalgebra-refactor`, `note: derived-from-file-level`, `test_now: false`. That is provenance, NOT a ledger-holdable resolution — do not mistake it for the top-level annotation the gate needs. When you resolve a site, add/update the **top-level** `upstream`/`construction` key AND refresh its `occurrences` entry so no stale key is left (§3.10: a stale key reports a phantom item).
+  - **`dashboard/definitions/`: no verdict file for any of the five flagged declarations.** The module does carry one pre-existing verdict for an unrelated *data def*, `CFT.Foundations.CompleteResolution.Covers` (verdict `tagged`, task `port-foundations-tag-pass-2`, a transparent `Prop` wrapper) — leave it alone.
+
+  (The nearby `CompleteResolutionComparisonExplicit` — a *different* module — has **two** top-level declared-seam annotations; do not confuse them. See TechDebt §F43, a cautionary note about that sibling.)
+
+  ## Edison's principle (one sentence)
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and a site is reduced ONLY when the line is gone AND the proof is honest at standard transparency — reduction is NOT hiding the debt.
+
+  ## The no-hiding test (five bullets — a site fails reduction if any is true)
+  - the flag was swapped for a `change`/`show`-only bridge, or the module's `change` count rose above 10;
+  - a marker was moved onto a definition (def-level `@[implicit_reducible]`/flags are §P3 debt), or a tag was put on a **Mathlib** def (all five separating defs here are Mathlib — tags cannot legitimately remove these flags);
+  - our own `def` was `simp`/`unfold`-ed so seamcheck reports a hidden `ours` seam, or a file-level option / `sorry` was used;
+  - any statement or hypothesis changed (`port_gate_check.py sigdiff port/cft` on the module must print `rule 5 OK`);
+  - a remaining site has no ledger-holdable cause: every kept flag needs a top-level `upstream` annotation naming the Mathlib declaration (confirmed `needs_ours = []`), or a `construction` annotation whose definitions have verdicts.
+
+  ## Inventory (all five flags are `set_option backward.isDefEq.respectTransparency false in`)
+
+  | line | declaration | kind | why the flag is load-bearing (separating plain def) | honest approach |
+  |---|---|---|---|---|
+  | 74 | `CompleteResolution.liftStep` | respectTransparency | `(Rep.toModuleMonoidAlgebra).preimage (ModuleCat.ofHom L)` round-trip; closing `change (toModuleMonoidAlgebra.map (Q.complex.d …)).hom (L (b i)) = (toModuleMonoidAlgebra.map g).hom (b i)` + `rw [hTmap,hTmap,constr_basis]`; `hTmap`/`hdC` are `rfl` bridges. Mathlib: `Rep.toModuleMonoidAlgebra`, `asModule`, `forget₂`/`mapHomologicalComplex` | restate `toModuleMonoidAlgebra` map-hom-apply at goal spelling / `rw (transparency := .implicit)`; or §13 direct `Rep.ofHom`; else `upstream` |
+  | 161 | `CompleteResolution.liftBaseAug` | respectTransparency | twin of 74 (augmentation end): same `preimage` round-trip + `hTmap := rfl`, basis value from `Function.surjInv`. Mathlib: `Rep.toModuleMonoidAlgebra`, `asModule` | same edit as 74 |
+  | 545 | `CompleteResolution.freeAvgProjection` | respectTransparency | element rfls `P_apply := by intro x; rfl` and `hρ := …; rfl` across `asModule` + `MonoidAlgebra`/`Finsupp` coe (`Finsupp.lsum`, `coeffLinearEquiv`). Mathlib: `Representation.asModule` | replace the terminal `rfl`s with Mathlib `_apply` simp lemmas; else `upstream` naming `asModule` |
+  | 637 | `CompleteResolution.freeCoextend` | respectTransparency | `Rep.ofHom Φhom` direct construction; `Φlin_apply := by simp only […]; rfl` across `asModule`; closing `Rep.hom_ext`/`IntertwiningMap.ext`. Mathlib: `Rep.ofHom`, `IntertwiningMap`, `asModule` | drop the `rfl` by extending `simp only`; close with `Rep.ofHom_hom`/`IntertwiningMap.coe_mk`; else `upstream` |
+  | 801 | `CompleteResolution.sourceFactor` | respectTransparency | `hdC`/`hap` rfl bridges through `forget₂`+`mapHomologicalComplex`; `change i.hom.toLinearMap (e.hom.toLinearMap (sL x)) = …`. Mathlib: `forget₂`, `mapHomologicalComplex`, `asModule`; abelian `Limits.image` | `mapHomologicalComplex_obj_d`+`forget₂_map` for `hdC`, element coe lemma for `hap`, `rw [← Rep.hom_comp_toLinearMap]` for the `change`; else `upstream` |
+
+  All five are on the free-resolution lifting engines and share one root: a `k[H]`-module manipulation that is transported to/from the `Rep k H` category across a **Mathlib** faithful functor / coercion. No CFT definition is expected in any load-bearing set (`needs_ours = []`); the only CFT constants in these proofs are `CompleteResolution` structure projections (`.complex`/`.d`/`.contractible`/`.augmentation`) and the `SourceFactor` structure, which are data. That means **a CFT tag cannot honestly remove these flags** — the two honest outcomes are (1) restate at the goal's spelling / restructure so the step holds at `.implicit`, or (2) a top-level `upstream` annotation naming the Mathlib declaration. Confirm (1) vs (2) per site with the 2×2 and the seam probe; do not guess. Caveat: if the probe unexpectedly names a CFT structure projection in `needs_ours`, `upstream` is wrong there and `simp`/`unfold` of the projection would be hiding — the honest route is a `@[simp]` junction lemma restating the projection's action at the goal spelling, or a `construction` annotation whose definitions carry verdicts.
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group 1 — `Rep.toModuleMonoidAlgebra.preimage` round-trip. Sites 74, 161.** Highest yield: one shared edit covers two sites. First try Mathlib API at the goal's spelling (replace the `change` with `rw [ModuleCat.hom_comp, ModuleCat.hom_ofHom]`; replace `rw [hTmap]` with a `toModuleMonoidAlgebra` map-hom-apply lemma or `rw (transparency := .implicit)`). If the flag will not clear within the per-definition budget, §13-restructure the `preimage` round-trip into a direct `Rep.ofHom` of the already-`R`-linear `L` (see `freeCoextend` for the pattern). Otherwise annotate both `upstream` naming `Rep.toModuleMonoidAlgebra` (74 also `Functor.mapHomologicalComplex`/`forget₂`). Do 74, then replay on 161.
+
+  **Group 2 — element `rfl` across `asModule`/`Rep.ofHom`/IntertwiningMap. Sites 545, 637.** Replace the terminal `rfl`s with Mathlib `_apply`/coe simp lemmas so each `have`/closing holds at `.implicit`; verify with the seam probe. Where the residue is purely `Representation.asModule` (637 also `Rep.ofHom`), annotate `upstream`. 637's direct-construction idiom is the template for group 1's §13 route — do 637 before group 1's restructure attempt if you intend to take route (b).
+
+  **Group 3 — `forget₂`/`mapHomologicalComplex` rfl bridges + image-factorization `change`. Site 801.** Replace `hdC`/`hap` with the Mathlib functor/coe apply lemmas and the `change` with `rw [← Rep.hom_comp_toLinearMap]`/`LinearMap.comp_apply`. If the `Limits.image`/`forget₂` seam is irreducibly Mathlib, annotate `upstream`. Lowest yield — last.
+
+  ## Procedure
+  1. **Read first:** TechDebt Part I §8 (Defeq & transparency — the flag mechanism, the absorber test, the seam probe, "state lemmas in the goal's spelling", "a flag and the tactics after it are coupled"), §10 (removal order of preference — even with 0 erw, the ranking governs tag→API→simp-junction→restructure→flag), §13 (proof golf / restructuring). Also §3.10 (`annotations.json`'s two layers — gate-read top-level keys vs the `occurrences` debt ledger — and how to edit it structurally), §9 for `set_option … in` placement traps, and §F40/§F42/§F43 for the ledger rules.
+  2. **Baseline:** `grep -c` the three patterns; run `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.CompleteResolutionComparison` and record hidden/declared rows. Then run the **window/undeclared inventory** (§F43): `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams-window.json --upstream superset-ours --uncaptured-ours-check-units 1000000 CFT.Foundations.CompleteResolutionComparison`, and from the JSON (not the gate line) list **every** row with a non-empty `needs_ours`, deciding the uncaptured ones by their `blockours` column. These five flagged declarations are the expected rows; verify each shows `needs_ours = []` (⇒ `upstream` is the correct cause) before annotating.
+  3. **Diagnose each flag on its own** (§8): run the flag-on/off × tactic 2×2 and `dashboard/tools/seamprobe.lean` (`seam_change`/`seam_exact`/`seam_rfl` before the suspect tactic) to learn which constant each step unfolds. Decide tag-vs-API-vs-restructure-vs-upstream from the probe, not by guessing — here the probe should name only Mathlib constants.
+  4. **Work group by group.** After each group: `lake build CFT.Foundations.CompleteResolutionComparison`, then re-run seamcheck and read hidden/declared. A green build with the flag removed and the step passing `with_implicit` is a real reduction; a green build that only moved the seam onto a later tactic is not.
+  5. **Annotations & verdicts (both layers, §3.10):** for each site you resolve by a tag or api-lemma, write one `dashboard/definitions/<def>.json` with `task: port-debt-foundations-completeresolutioncomparison-1` (expected to be few or none, since the seams are Mathlib — most sites end in an `upstream` annotation rather than a verdict). For each site that stays, add the **top-level** key `CFT.Foundations.CompleteResolutionComparison::backward.isDefEq.respectTransparency=false::<decl>` in `dashboard/annotations.json` with `cause: upstream` (or `construction`), `needs` naming the Mathlib declaration(s), `task`, `date` — the gate reads only this top-level layer. The module's five sites already exist in the lower `occurrences` layer (`cause: monoidalgebra-refactor` / `note: derived-from-file-level`); refresh each resolved site's `occurrences` entry so no stale key remains. Edit the JSON structurally (insert next to existing keys, never re-sort; round-trip with `json.dumps(a, indent=1, ensure_ascii=False) + "\n"`) and confirm with `git diff` that exactly the intended entries changed.
+  6. **`sweep_erw.py`:** there are 0 erw, so none is needed; if a restructure happens to introduce+then-free an erw, `python3 dashboard/tools/sweep_erw.py run --files CFT/Foundations/CompleteResolutionComparison.lean` is allowed only AFTER tags/API lemmas land, to demote what they freed.
+  7. **Before reporting:** `python3 scripts/port_gate_check.py sigdiff port/cft` must print `rule 5 OK` for the module; run the gate as the orchestrator does when the module has any ours-bearing FAIL row — `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (§F42; a `min` run can look clean where the `none`/superset run does not). Never run two gates in one worktree.
+
+  ## Exit criteria
+  - `lake build CFT.Foundations.CompleteResolutionComparison` green;
+  - GATE PASS;
+  - hidden `ours` = 0, AND every undeclared row with a non-empty `needs_ours` from the seamcheck JSON is decided and carries a cause (these baseline rows are the task's targets, §F43);
+  - `set_option` and `erw` counts strictly lower, OR every remaining site annotated with a ledger-holdable cause at the **top-level** layer (`upstream` naming the Mathlib decl, confirmed `needs_ours = []`; or `construction` with verdicts), with the matching `occurrences` entry refreshed (no stale key);
+  - `change` count not higher (≤ 10);
+  - sigdiff vs `port/cft` = `rule 5 OK`;
+  - notes record before/after counts (set_option/erw/change), seamcheck before/after (hidden ours 0 both times; list the undeclared `needs_ours` rows), GATE PASS, and a per-site outcome table (removed / annotated-upstream / annotated-construction, with the Mathlib decl or verdict named);
+  - a `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out
+  Commit the green work (whatever flags were honestly removed + any annotations/verdicts written), leave the task status open, and write notes recording, per site, what was tried (which API lemma / restructure / probe result) and what remains — so the next session resumes without re-deriving the diagnosis. Never leave the module red; if a restructure is mid-flight and not building, revert that one site to the flagged-but-green state and note it.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/CompleteResolutionComparison.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 5, "erw": 0, "change": 10, "respectTransparency": 5, "heartbeats_or_recdepth": 0}.

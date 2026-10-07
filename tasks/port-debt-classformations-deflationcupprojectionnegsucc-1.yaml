@@ -1,0 +1,77 @@
+schema_version: '1'
+id: port-debt-classformations-deflationcupprojectionnegsucc-1
+title: 'Debt reduction: DeflationCupProjectionNegSucc — 4 set_option, 0 erw: pull-id API frees Psi_pull/Phi_pull; confirm
+  2 load-bearing seams'
+status: open
+priority: default
+depends_on: []
+summary: 'DeflationCupProjectionNegSucc.lean (689 lines) has 4 core set_option sites — all backward.isDefEq.respectTransparency{,.types}
+  on Psi_pull (407), Phi_pull (427), pull_tateNegCupCochain (451, .types), deflCupAt_negSucc (636) — and ZERO erw (every "erw"
+  match is the substring in "fiberwise"); change count is 4. All 4 sites already carry construction annotations with verdicts,
+  so prior work established they are load-bearing. The one genuine-removal lever left is Group A: Psi_pull/Phi_pull both close
+  over the plain def CFT.Cup.pull applied through the identity intertwiner, curable by a @[simp] pull_id_apply rfl-lemma (plus
+  Psi_apply/Phi_apply) that also clears two latent self-unfolds. Site 451 is blocked by rule 5 (seam lives in the statement''s
+  show-coerced coefficient type) and site 636 is blocked at the definition (tateCup is a Classical.choose, verdict difficult);
+  for those the honest outcome is confirming and refreshing the existing annotations.'
+description: |
+  # Debt reduction — CFT/ClassFormations/DeflationCupProjectionNegSucc.lean
+
+  ## Header
+  - **Module:** `CFT/ClassFormations/DeflationCupProjectionNegSucc.lean` (landed; 689 lines; the `q = Int.negSucc m`, `m ≥ 1` branch of the deflation–cup leg, sibling of `DeflationCupProjectionNegOne.lean`).
+  - **Repository:** `/home/edison/workspace/CFT_clean`, integration branch `port/cft`. Read through git; the *working tree* is the one you build.
+  - **Counts before:** `set_option` (core, non-`linter.*`) = **4** (lines 407, 427, 451, 636); `erw` = **0** (every `erw` grep hit in this file is the substring in "fib**erw**ise" — a strict tactic check `grep -nE "(^|[^a-zA-Z])erw( |\\[)"` returns nothing); `change` = **4** (lines 70, 209, 236, 241; the other "change" grep hits are "change-of-group" in comments/docstrings); no `maxHeartbeats`/`maxRecDepth`; the `linter.unusedVariables` flag at line 509 is out of scope.
+  - **Edison's F40 principle (one sentence):** porting is the priority; an idle slot reduces `set_option`/`erw` debt on landed modules, and a site is *reduced only when the flag line is gone AND the proof is honest at standard transparency* — never by hiding the debt.
+  - **The no-hiding test (a fix is rejected if any bullet is true):**
+    - it replaces the flag with a `change`/`show`-only bridge (the dashboard counts `change` as soft debt; this module's `change` count must stay ≤ 4);
+    - it swaps an `erw` for a flag or a flag for an `erw`, or swaps `.types` ↔ full `respectTransparency`;
+    - it moves a marker onto a definition without a `dashboard/definitions/` verdict, or `simp`/`unfold`s one of our own `def`s so seamcheck then reports a hidden `ours` seam;
+    - it **relocates** the flag instead of removing it: a new API lemma (`pull_id_apply`, `Psi_apply`, `Phi_apply`, or any coherence lemma) MUST itself compile at standard transparency with **no** `set_option backward.isDefEq.respectTransparency{,.types}` line in its own file (`CFT/Cup/ChangeOfGroup.lean`, `CFT/Cup/Basic.lean`, …). If the lemma only goes through with such a flag (e.g. `pull_id_apply := rfl` turns out not to be rfl at standard transparency), that is debt moved to another file, not removed — drop the lemma and fall back to the confirmed annotation;
+    - it uses a file-level option or a `sorry`;
+    - it changes any statement or hypothesis (`python3 scripts/port_gate_check.py sigdiff port/cft` on this module must print `rule 5 OK`).
+
+  ## State of this module (read before you start)
+  All **4** core sites ALREADY carry `construction` annotations with verdicts in `dashboard/annotations.json` (keys `CFT.ClassFormations.DeflationCupProjectionNegSucc::backward.isDefEq.respectTransparency{,.types}=false::<decl>`). The mechanical sweeps (§C6, §C19) already removed every flag the compiler did not insist on, so these are load-bearing. Your job is to attempt a *genuine* removal where one is still plausible (Group A), and for the rest confirm the annotation still holds and refresh it to this task id. "Nothing removed" is an acceptable outcome for Groups B/C **only** with a confirmed annotation.
+
+  **Prior-attempt record (important — do not repeat it):** the existing `Psi_pull`/`Phi_pull` annotation note states that a previous task already repointed the `simp only [pull]` step to the generic `pull_apply` API and it **did not clear the flag** — "the residual unfolding sits in the statement's coefficient morphism" (`pull π (𝟙 (Rep.res π D))` appears in the *statement* of both theorems). So do NOT re-add generic `pull_apply` and expect it to help; the only new lever in Group A is the identity-coefficient-specialised `pull_id_apply` (see below). `Psi` and `Phi` already carry `tagged` verdicts (`CFT.Cup.Psi.json`, `CFT.Cup.Phi.json`, both `@[implicit_reducible]`), so `simp only [CFT.Cup.Psi/Phi]` is a sanctioned reducible-wrapper unfold and is NOT a hidden-`ours` seam; adding `Psi_apply`/`Phi_apply` is an optional refinement, not a fix of record.
+
+  ## Inventory
+  | Line | Decl | Kind | Why the flag is load-bearing | Honest approach | Existing verdict |
+  |---|---|---|---|---|---|
+  | 407 | `Psi_pull` | respectTransparency | closing `rfl` compares `Psi`/`pull π (𝟙 (res π D))`; `CFT.Cup.pull` is a plain def whose identity-coefficient body reduces only at `.default` | `@[simp] pull_id_apply` rfl-lemma (+ optional `Psi_apply`) → plain `simp`/`rfl`, but only if it compiles flag-free (else confirm annotation) | construction, `CFT.Cup.pull` (api-lemma) |
+  | 427 | `Phi_pull` | respectTransparency | terminal `simp only` needs the same identity-`pull` defeq | same `pull_id_apply` (+ optional `Phi_apply`), flag-free or fall back | construction, `CFT.Cup.pull` (api-lemma) |
+  | 451 | `pull_tateNegCupCochain` | respectTransparency.types | statement's `(show res A ⊗ res B ⟶ res C from (Rep.resFunctor π).map φ)` reconciles `res (A⊗B) ⟶ res C` only via `Representation.tprod` (TYPE-level) | blocked by rule 5; confirm annotation | construction, `CFT.Cup.pull` (api-lemma) |
+  | 636 | `deflCupAt_negSucc` | respectTransparency | `tateCup (res…) ((resFunctor π).map φ)` + `tateSurjInflation` line up only after unfolding both; `tateCup` is `Classical.choose` | blocked at def; confirm annotation | construction, `tateCup` (difficult) + `tateSurjInflation` (api-lemma) |
+
+  ## Grouped plan (ordered by expected yield)
+  - **Group A — identity-coefficient `pull` (sites 407, 427):** the only genuine-removal target, and even it is uncertain (prior generic-`pull_apply` work did not clear it; the residual is in the statement's coefficient morphism). One plain def (`CFT.Cup.pull`) applied through `𝟙 (Rep.res π D)`. Add `@[simp] theorem pull_id_apply … := rfl` in `CFT/Cup/ChangeOfGroup.lean` (beside `pull_apply`) — this closes all the way to `c (fun i => π (g i))`, past the `f.hom.toLinearMap` residue that generic `pull_apply` leaves. **Verify it compiles with no transparency flag in `ChangeOfGroup.lean`; if it needs the flag, it is not a standard-transparency `rfl`, Group A is blocked exactly like site 451, and you must drop the lemma and confirm the annotations instead of relocating the flag.** Optionally add rfl-API `Psi_apply`/`Phi_apply` in `CFT/Cup/Basic.lean` (only a refinement; `Psi`/`Phi` are already `tagged`). Rewrite both proofs to close WITHOUT the flag and WITHOUT `simp only [CFT.Cup.Psi/Phi/pull]`. If it lands, potentially removes 2 flags.
+  - **Group B — statement-type seam (site 451):** one bounded attempt (≤ a few tool calls) at a coherence API lemma avoiding the `show`; reject if it touches the statement text (rule 5); do NOT swap `.types` ↔ full `respectTransparency`; else confirm + refresh annotation.
+  - **Group C — Classical.choose cup (site 636):** no honest removal (tagging `tateCup` exposes `Exists.choose`, measured moot; `tateSurjInflation` already API-routed through `_natCast`/`_two`/`_gen`). Do NOT tag `tateCup`. Confirm + refresh annotation.
+
+  ## Procedure
+  1. Read `TechDebt.md` Part I §8 (Defeq & transparency — the `@[implicit_reducible]`/API-lemma recipe and the §C18 absorber test), §10 (`erw` order of preference), §13 (proof golf), and §F40 (the policy).
+  2. Work group by group, Group A first. After each group: `lake build CFT.ClassFormations.DeflationCupProjectionNegSucc` then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.DeflationCupProjectionNegSucc` and read the `hidden`/`declared` rows (hidden `ours` must be 0). If you touch `CFT/Cup/ChangeOfGroup.lean` or `CFT/Cup/Basic.lean`, also `lake build` those modules and seamcheck them so a relocated/new seam cannot hide upstream.
+  3. Verdicts are **one file per definition**. If you tag a definition or add an API lemma, record it in that definition's `dashboard/definitions/<Def>.json` with `task: port-debt-classformations-deflationcupprojectionnegsucc-1` (fields: `definition`, `verdict`, `tried` [{`fix`,`outcome`,`evidence`}], `reason`, `task`, `date`). A new API lemma about `CFT.Cup.pull` extends the `tried` list of the existing `CFT.Cup.pull.json` (do not create a duplicate file); `Psi`/`Phi` already have `tagged` verdicts and need no new file unless you change their tagging.
+  4. `dashboard/tools/sweep_erw.py run --files CFT/ClassFormations/DeflationCupProjectionNegSucc.lean` is allowed ONLY after tags/API lemmas land, to demote what they freed — there are 0 `erw` here, so you will not need it.
+  5. Stay within PORT_STANDARD §3's budget (≤ 25 tool calls per definition); these are proof/definition edits, not a sweep.
+
+  ## Exit criteria
+  - Module green (`lake build` clean) and `GATE PASS` (`python3 scripts/port_gate_check.py` on the module).
+  - seamcheck hidden `ours` = 0 (on this module, and on any `CFT/Cup/*` file you edited).
+  - `set_option` count strictly lower than 4, **OR** every remaining site annotated with a cause the ledger holds (`upstream` naming a Mathlib decl, or `construction` whose definitions have verdicts). No new transparency flag was introduced in any file (no debt relocation). `erw` stays 0.
+  - `change` count not higher than 4.
+  - `python3 scripts/port_gate_check.py sigdiff port/cft` on this module prints `rule 5 OK`.
+  - Notes record before/after counts, a per-site outcome table (removed / confirmed-annotated, with evidence), and a `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out of budget
+  Commit the green work only (never a red tree), leave the task status open, and write notes capturing: which group you were in, what built, the exact seamcheck/gate output you last saw, and the next concrete step. Do not push a flag removal that leaves the module red or an annotation unrefreshed.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/DeflationCupProjectionNegSucc.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 4, "erw": 0, "change": 4, "respectTransparency": 4, "heartbeats_or_recdepth": 0}.

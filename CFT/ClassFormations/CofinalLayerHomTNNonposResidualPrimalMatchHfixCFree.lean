@@ -103,6 +103,15 @@ and W-side eL/f1 packaging) has already been discharged and consumed by PRE, so 
 residual is strictly smaller than the full match. -/
 -- blueprint.tex cf:nakayama-tate-profinite (i ≤ 0, Route 2, hfixC-free deflation core);
 -- profinite-cohom:deflation; foundations:inf-res (Prop. 1.29)
+-- Long proof (≈135 lines); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Mostly: ≈15 lines re-enter the statement's instance context,
+--   ≈20 lines instantiate the four honest constituents (STEP-A square, pure relabel, bridge,
+--   POST) with their explicit arguments, ≈45 lines `set` the recurring deflations, `map`s and
+--   compatible-pair isos as named atoms; the rest is category algebra over those atoms.
+-- * Extract / fix a construction?  The constituents are already extracted (the `…StepA`,
+--   `…Bridge`, `…Reconcile` modules); what remains is their telescoping, specific to this
+--   five-iso configuration.  No general lemma would be shorter than its instantiation here.
+-- * Suboptimal or circular?  No; mirrors the Route-1 primal match, `hfixC`-free.
 theorem nonposHomHfixCFreeDeflCoreRecon (i : ℤ) (hi : i ≤ 0)
     (V W : OpenNormalSubgroup G)
     (hVW : (W : Subgroup G) ≤ (V : Subgroup G))

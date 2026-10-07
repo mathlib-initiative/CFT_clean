@@ -152,10 +152,12 @@ theorem cokernelNormTransport_eq_cofinalDomainCollapse (U : OpenNormalSubgroup G
               (le_refl _)).symm
           (CFT.Foundations.infTransCoeffIso C (U : Subgroup G) (U : Subgroup G) (le_refl _))
           0).hom := by
-    rw [show (tateCohomologyGroupIso e φ 0).hom
-          = (tateCohomologyIsoOfCompatiblePair e φ.symm 0).inv from rfl,
-        ← tateCP_symm_hom_eq e φ.symm 0]
-    rfl
+    rw [tateCohomologyGroupIso_hom, ← tateCP_symm_hom_eq e φ.symm 0]
+    -- Declared seam: `reverseCoeff e φ.symm` and `infTransCoeffIso C U U _` (and `e.symm` and
+    -- `(quotientQuotientEquivQuotient U U _).symm`) agree only after unfolding `reverseCoeff` and
+    -- the `layerQuotientInvariantsIso` packaging of `φ`; no API lemma relates the two
+    -- coefficient isos (`reverseCoeff` verdict: difficult).
+    set_option backward.isDefEq.respectTransparency false in rfl
   -- **Rearrange** via the general norm-quotient group-iso naturality.
   have key := tateCohomologyIsoNormQuotient_naturality_groupIso e φ
   refine (cancel_epi (CFT.Foundations.tateCohomologyIsoNormQuotient

@@ -71,6 +71,17 @@ with the double-quotient Zrep collapse `(tateCohomologyFunctor (2-0)).map
 (cofinalResidualZrepCollapseIsoQ U).symm.hom`.  This is the pure change-of-group
 content isolated by the codomain-path reconciliation. -/
 -- blueprint.tex foundations:H-2-ab, foundations:conj (Prop. 1.18): two collapse isos agree
+-- Long proof (≈110 lines); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Mostly: ≈15 lines re-enter the statement's instance context; the
+--   rest transports both sides to `groupCohomology` through `tateCohomologyIsoGroupCohomology`
+--   (`hstep1`, `hI`, the `map_comp` pair `hf1`/`hf2`) and compares the `groupCohomology.map`
+--   composites (`hgc`), each step stated explicitly because the degree `2 - 0` vs `2` casts
+--   block `simp`.
+-- * Extract / fix a construction?  The degree-2 transport steps are instances of the landed
+--   `tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupCohomology`; a Mathlib-side
+--   `tateCohomologyFunctor` `@[simps]` API (upstream) would remove the declared seam and most
+--   of the bookkeeping.
+-- * Suboptimal or circular?  No.
 theorem cofinalCodomainCollapseIso_eq_relabel_collapseQ (U : OpenNormalSubgroup G) :
     letI : (U : Subgroup G).Normal := U.isNormal'
     haveI : Finite (G ⧸ (U : Subgroup G)) :=
@@ -135,7 +146,7 @@ theorem cofinalCodomainCollapseIso_eq_relabel_collapseQ (U : OpenNormalSubgroup 
           (le_refl _)).symm
       (Foundations.infTransCoeffIso (Rep.trivial ℤ G ℤ) (U : Subgroup G) (U : Subgroup G)
         (le_refl _)) 2
-  erw [reassoc_of% hstep1]
+  rw [reassoc_of% hstep1]
   rw [← cancel_mono ((tateCohomologyIsoGroupCohomology
       (Zrep (G := (G ⧸ (U : Subgroup G)) ⧸
         ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))))) 2).hom)]
@@ -152,7 +163,7 @@ theorem cofinalCodomainCollapseIso_eq_relabel_collapseQ (U : OpenNormalSubgroup 
       (cofinalResidualQuotientEquiv U)
       (Foundations.resTrivialIso (cofinalResidualQuotientEquiv U)) 2
   simp only [Category.assoc]
-  erw [hI]
+  rw [hI]
   simp only [Iso.inv_hom_id_assoc]
   have hgc :
       groupCohomology.map
@@ -189,7 +200,7 @@ theorem cofinalCodomainCollapseIso_eq_relabel_collapseQ (U : OpenNormalSubgroup 
           (trivialQuotInvIso (U : Subgroup G)).hom
         ≫ (resTrivialIso (cofinalResidualQuotientEquiv U)).hom) 2).symm
     rw [e1, e2]
-    erw [hf1, hf2]
+    rw [hf1, hf2]
     refine groupCohomology.map_congr ?_ ?_ 2
     · ext x
       exact (QuotientGroup.quotientQuotientEquivQuotient (U : Subgroup G) (U : Subgroup G)
@@ -218,6 +229,14 @@ f2-identity RHS codomain path.  Proved from the group-iso naturality of
 reconciliations, and the collapse-iso identity
 `cofinalCodomainCollapseIso_eq_relabel_collapseQ`. -/
 -- blueprint.tex tn:nakayama-tate, foundations:H-2-ab, def:finrec-rec (STEP B codomain)
+-- Long proof (≈115 lines); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Mostly: ≈25 lines instance context and abbreviations, ≈35 lines
+--   the two applied path evaluations `hLHS`/`hg` (explicit Pontryagin/character-module
+--   unfoldings), ≈35 lines one `rw … show` reshaping the RHS; the mathematical steps are
+--   `cofinalCodomainCollapseIso_eq_relabel_collapseQ` and `tnTargetDual_naturality`.
+-- * Extract / fix a construction?  The collapse-iso identity is already extracted (above); the
+--   path evaluations are specific to this bridge.
+-- * Suboptimal or circular?  No.
 theorem cofinalCodomainBridgeResidual_eq_f2IdentityCodomainPath (U : OpenNormalSubgroup G)
     (hAU : IsFixedBy (Rep.trivial ℤ G ℤ) (U : Subgroup G))
     (w : PontryaginDual (Multiplicative

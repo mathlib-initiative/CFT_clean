@@ -83,6 +83,31 @@ lemma module_finite_fixedRep {Γ : Type} [Group Γ] (M : Rep ℤ Γ) [Module.Fin
       (M.ρ.comp (N : Subgroup Γ).subtype))).mpr hFG using 2
   try (first | rfl | exact Subsingleton.elim _ _)
 
+/-- **Invariants of a finite free `ℤ`-module are free.**  `M^N` is a finitely generated
+(`module_finite_fixedRep`) torsion-free (a submodule of the torsion-free `M`, scalar action
+computed in `M`) `ℤ`-module, hence free.  Extracted from the instance blocks of the cofinal
+layer naturality proofs (`CofinalLayerHomTNPosRelativeNTNatural`,
+`CofinalLayerHomTNNonposResidualNTNatural`), which built it inline at both endpoints. -/
+-- blueprint.tex tn:nakayama-tate (dual form) — invariants preserve `ℤ`-freeness
+lemma module_free_fixedRep {Γ : Type} [Group Γ] (M : Rep ℤ Γ) [Module.Finite ℤ M]
+    [Module.Free ℤ M] (N : Subgroup Γ) [N.Normal] :
+    Module.Free ℤ (Rep.quotientToInvariants M N) := by
+  have := module_finite_fixedRep M N
+  -- `isTorsionFree_int_iff_isAddTorsionFree` and `IsAddTorsionFree → IsTorsionFree ℤ` are over
+  -- `AddCommGroup.toIntModule`; the hypotheses are over `M.hV2` (the default since Mathlib #44219).
+  have hATF : IsAddTorsionFree ↑M :=
+    Module.isTorsionFree_int_iff_isAddTorsionFree.mp
+      (by convert (inferInstance : Module.IsTorsionFree ℤ M) using 2; exact Subsingleton.elim _ _)
+  have hTFM : Module.IsTorsionFree ℤ ↑M :=
+    ⟨fun r hr x y h => zsmul_right_injective (by simpa [isRegular_iff_ne_zero] using hr)
+      (by simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h)⟩
+  have : Module.IsTorsionFree ℤ (Rep.quotientToInvariants M N) :=
+    ⟨fun r hr x y h => Subtype.ext (hTFM.isSMulRegular hr (by
+      have h' := congrArg Subtype.val h
+      simp at h'
+      simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h'))⟩
+  exact Module.free_of_finite_type_torsion_free'
+
 /-- `rfl`-unfolding of `pontryaginDualLayerCongr` (forward) as a `PontryaginDual.map`. -/
 private lemma pdlc_apply {X Y : ModuleCat ℤ}
     [TopologicalSpace (Multiplicative ↥X)] [DiscreteTopology (Multiplicative ↥X)]

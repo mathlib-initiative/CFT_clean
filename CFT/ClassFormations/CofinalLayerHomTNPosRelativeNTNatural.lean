@@ -108,6 +108,14 @@ them (`class-formations-8-1-1-1-2-1-3-1-2-1-1-1-3-4`, which discharges this
 `sorry`). -/
 -- blueprint.tex cf:nakayama-tate-profinite
 --   (cofinal relative NT factor, per-transition naturality, `i ≥ 2`)
+-- Long proof (≈115 lines); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Mostly: ≈45 lines re-enter the instance context the clause
+--   lemmas were stated in (so their `cofinalLayerCoeffEquiv` instance arguments coincide), ≈35
+--   lines of comments document the `htriv`/instance-irrelevance bridge `hfacK`/`hfacU`; the
+--   proof proper is the four-step rewrite chain at the end.
+-- * Extract / fix a construction?  Done for the instance block (`module_free_fixedRep`); the
+--   instance-coherence bridge is already the extracted `..._instIrrel` lemma above.
+-- * Suboptimal or circular?  No; `hfacK`/`hfacU` are the same lemma at `K` and `U`.
 theorem cofinalHomSidePosLayerRelativeNTEquiv_naturality (fm : FormationModule C)
     (i : ℤ) (hi : 2 ≤ i)
     {U K : (OpenNormalSubgroup G)ᵒᵖ} (f : U ⟶ K)
@@ -163,31 +171,12 @@ theorem cofinalHomSidePosLayerRelativeNTEquiv_naturality (fm : FormationModule C
   have hfinAK : Module.Finite ℤ (Rep.quotientToInvariants A (K.unop : Subgroup G)) := by
     -- `module_finite_fixedRep` is stated for `Rep k G`, hence over `AddCommGroup.toIntModule`
     convert module_finite_fixedRep A _ using 2
-  -- `isTorsionFree_int_iff_isAddTorsionFree` and Mathlib's `IsAddTorsionFree → IsTorsionFree ℤ`
-  -- instance are over `AddCommGroup.toIntModule`; the hypotheses are over `A.hV2` (the default
-  -- since Mathlib #44219).
-  have hATF : IsAddTorsionFree ↑A :=
-    Module.isTorsionFree_int_iff_isAddTorsionFree.mp
-      (by convert (inferInstance : Module.IsTorsionFree ℤ A) using 2; exact Subsingleton.elim _ _)
-  have hTFA : Module.IsTorsionFree ℤ ↑A :=
-    ⟨fun r hr x y h => zsmul_right_injective (by simpa [isRegular_iff_ne_zero] using hr)
-      (by simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h)⟩
-  -- the invariants submodule inherits torsion-freeness (scalar action computed in `A`)
-  have : Module.IsTorsionFree ℤ (Rep.quotientToInvariants A (U.unop : Subgroup G)) :=
-    ⟨fun r hr x y h => Subtype.ext (hTFA.isSMulRegular hr (by
-      have h' := congrArg Subtype.val h
-      simp at h'
-      simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h'))⟩
-  have hfreeAU : Module.Free ℤ (Rep.quotientToInvariants A (U.unop : Subgroup G)) :=
-    Module.free_of_finite_type_torsion_free'
-  -- the invariants submodule inherits torsion-freeness (scalar action computed in `A`)
-  have : Module.IsTorsionFree ℤ (Rep.quotientToInvariants A (K.unop : Subgroup G)) :=
-    ⟨fun r hr x y h => Subtype.ext (hTFA.isSMulRegular hr (by
-      have h' := congrArg Subtype.val h
-      simp at h'
-      simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h'))⟩
-  have hfreeAK : Module.Free ℤ (Rep.quotientToInvariants A (K.unop : Subgroup G)) :=
-    Module.free_of_finite_type_torsion_free'
+  -- the invariants of the finite free `A` are free (`module_free_fixedRep`, same instance
+  -- caveat as `module_finite_fixedRep` above)
+  have hfreeAU : Module.Free ℤ (Rep.quotientToInvariants A (U.unop : Subgroup G)) := by
+    convert module_free_fixedRep A _ using 2
+  have hfreeAK : Module.Free ℤ (Rep.quotientToInvariants A (K.unop : Subgroup G)) := by
+    convert module_free_fixedRep A _ using 2
   -- The `_apply` accessor bakes an *inline* `htriv` witness into each parent equiv,
   -- whereas the clause lemmas use `homReducedN_triv …`.  These differ only by
   -- proof irrelevance, but any defeq comparing them at the *coerced/applied* level

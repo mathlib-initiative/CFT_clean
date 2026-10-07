@@ -1,7 +1,7 @@
 schema_version: "1"
 id: slop-duality-l17-1
 title: "Slop-port 2 CFT.Duality module(s), import level 17: GeneralBijectivityOnePrimary, GeneralBijectivityPosPrimary"
-status: open
+status: complete
 priority: default
 depends_on: [slop-duality-l09-1, slop-duality-l10-1, slop-duality-l12-1, slop-duality-l16-1]
 summary: "Copy 2 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 and make them BUILD GREEN as real proofs. Slop track: no cleanup, only honesty (zero sorry/axiom) + build. See prompts/worker.md."
@@ -15,3 +15,6 @@ description: |
     - `CFT/Duality/GeneralBijectivityPosPrimary.lean` (1083 lines)
 notes: |
   Generated 2026-10-07 by scripts/gen_slop_tasks.py (slop track).
+  2026 worker: GeneralBijectivityOnePrimary ported verbatim (built as-is). GeneralBijectivityPosPrimary ported;
+  one fix: `CFT.Foundations.tateδ` (abbrev retired in CFT_clean) -> `TateCohomology.δ` (its definitional body).
+  Whole-tree build green, census 0, SLOP GATE PASS.

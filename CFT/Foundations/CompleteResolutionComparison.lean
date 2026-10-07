@@ -71,7 +71,6 @@ def CompleteResolution.Covers (P Q : CompleteResolution k H)
 -- Transparent wrapper: a `Prop` abbreviation naming the two displayed squares.
 attribute [implicit_reducible] CompleteResolution.Covers
 
-set_option backward.isDefEq.respectTransparency false in
 -- omit [Finite H] in
 /-- **Fundamental lemma / degreewise-lifting engine.**  Given a representation
 `F` whose underlying `k[H]`-module is free, and a `k[H]`-linear cycle-valued map
@@ -99,8 +98,6 @@ theorem CompleteResolution.liftStep (Q : CompleteResolution k H) (F : Rep k H)
     Q.complex with hCdef
   -- The differential of `C` is the forgetful image of the differential of `Q`.
   have hdC : ∀ i j : ℤ, (C.d i j).hom = (Q.complex.d i j).hom.toLinearMap := fun _ _ => rfl
-  have hTmap : ∀ {A B : Rep k H} (f : A ⟶ B) (x : A.ρ.asModule),
-      (Rep.toModuleMonoidAlgebra.map f).hom x = f.hom x := fun _ _ => rfl
   -- Core homological identity: `∂ ∘ s = id` on cycles, via the contracting homotopy.
   have key : ∀ y : C.X (n - 1),
       Q.complex.d (n - 1) (n - 2) y = 0 →
@@ -125,21 +122,18 @@ theorem CompleteResolution.liftStep (Q : CompleteResolution k H) (F : Rep k H)
   let b := Module.Free.chooseBasis R F.ρ.asModule
   let L : F.ρ.asModule →ₗ[R] (Q.complex.X n).ρ.asModule :=
     b.constr ℕ (fun i => (s.hom (n - 1) n) (g (b i)))
-  refine ⟨(Rep.toModuleMonoidAlgebra).preimage (ModuleCat.ofHom L), ?_⟩
-  apply (Rep.toModuleMonoidAlgebra).map_injective
-  rw [Functor.map_comp, Functor.map_preimage]
-  apply ModuleCat.hom_ext
+  -- Package the `k[H]`-linear `L` as a `Rep` morphism through Mathlib's
+  -- `IntertwiningMap ≃ₗ (asModule →ₗ[k[H]] asModule)`, and compare on the basis.
+  refine ⟨Rep.ofHom ((Representation.IntertwiningMap.equivLinearMapAsModule _ _).symm L), ?_⟩
+  apply Rep.hom_ext
+  apply (Representation.IntertwiningMap.equivLinearMapAsModule _ _).injective
   refine b.ext (fun i => ?_)
   -- Cycle condition on the basis vector `g (b i)`.
   have hcyc : Q.complex.d (n - 1) (n - 2) (g (b i)) = 0 := by
     have h : (g ≫ Q.complex.d (n - 1) (n - 2)) (b i) = 0 := by rw [hg]; rfl
-    rwa [Rep.comp_apply] at h
-  have hval := key (g (b i)) hcyc
-  change (Rep.toModuleMonoidAlgebra.map (Q.complex.d n (n - 1))).hom (L (b i))
-      = (Rep.toModuleMonoidAlgebra.map g).hom (b i)
-  rw [hTmap, hTmap,
-    show L (b i) = (s.hom (n - 1) n) (g (b i)) from b.constr_basis ℕ _ i]
-  exact hval
+    exact (Rep.comp_apply _ _ _).symm.trans h
+  have hL : L (b i) = (s.hom (n - 1) n) (g (b i)) := b.constr_basis ℕ _ i
+  exact (congrArg (fun x => Q.complex.d n (n - 1) x) hL).trans (key (g (b i)) hcyc)
 
 /- **Base construction of the comparison lift.**  Given complete
 `k[H]`-resolutions `P`, `Q` of the trivial module `k` and a `k[H]`-map
@@ -158,7 +152,6 @@ The two ends are proved separately: the augmentation end `liftBaseAug` (the
 coaugmentation end `liftBaseCoaug` (the `fm1` square) is the dual extension
 problem along the mono `μ_P`, deferred to `foundations-10-1-3-1-1-1-2-1-3-2`. -/
 
-set_option backward.isDefEq.respectTransparency false in
 -- omit [Finite H] in
 /-- **Augmentation end of the base construction.**  There is an equivariant
 lift `f0 : P₀ ⟶ Q₀` of `ε_P ≫ φ` through the augmentation `ε_Q`, i.e.
@@ -177,22 +170,17 @@ theorem CompleteResolution.liftBaseAug (P Q : CompleteResolution k H)
   have hsurj : Function.Surjective Q.augmentation.hom :=
     (Rep.epi_iff_surjective _).mp Q.augmentation_epi
   set R := MonoidAlgebra k H with hR
-  have hTmap : ∀ {A B : Rep k H} (f : A ⟶ B) (x : A.ρ.asModule),
-      (Rep.toModuleMonoidAlgebra.map f).hom x = f.hom x := fun _ _ => rfl
   let b := Module.Free.chooseBasis R (P.complex.X 0).ρ.asModule
   let L : (P.complex.X 0).ρ.asModule →ₗ[R] (Q.complex.X 0).ρ.asModule :=
     b.constr ℕ (fun i => Function.surjInv hsurj ((P.augmentation ≫ φ).hom (b i)))
-  refine ⟨(Rep.toModuleMonoidAlgebra).preimage (ModuleCat.ofHom L), ?_⟩
-  apply (Rep.toModuleMonoidAlgebra).map_injective
-  rw [Functor.map_comp, Functor.map_preimage]
-  apply ModuleCat.hom_ext
+  -- Package `L` as a `Rep` morphism exactly as in `liftStep`, and compare on the basis.
+  refine ⟨Rep.ofHom ((Representation.IntertwiningMap.equivLinearMapAsModule _ _).symm L), ?_⟩
+  apply Rep.hom_ext
+  apply (Representation.IntertwiningMap.equivLinearMapAsModule _ _).injective
   refine b.ext (fun i => ?_)
-  change (Rep.toModuleMonoidAlgebra.map Q.augmentation).hom (L (b i))
-      = (Rep.toModuleMonoidAlgebra.map (P.augmentation ≫ φ)).hom (b i)
-  rw [hTmap, hTmap,
-    show L (b i) = Function.surjInv hsurj ((P.augmentation ≫ φ).hom (b i))
-      from b.constr_basis ℕ _ i]
-  exact Function.surjInv_eq hsurj _
+  have hL : L (b i) = Function.surjInv hsurj ((P.augmentation ≫ φ).hom (b i)) :=
+    b.constr_basis ℕ _ i
+  exact (congrArg (fun x => Q.augmentation x) hL).trans (Function.surjInv_eq hsurj _)
 
 -- omit [Finite H] in
 /-- **`k`-split of the coaugmentation.**  The underlying `k`-linear map of the
@@ -542,7 +530,6 @@ theorem invariant_repr_eq_smul_groupNorm [Fintype H] {F : Rep k H}
   simp only [Finsupp.smul_apply, smul_eq_mul] at hi
   exact hi.symm
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Averaging projection of a free `k[H]`-module.**  For a representation `F`
 whose underlying `k[H]`-module is free there is a `k`-linear endomorphism `P` of
 `F` (the "identity-coefficient projection" in each free coordinate) satisfying
@@ -613,7 +600,7 @@ theorem CompleteResolution.freeAvgProjection [Fintype H] {F : Rep k H}
     rw [Finsupp.smul_apply, smul_eq_mul, MonoidAlgebra.coeff_single_mul_apply]
     simp
   calc
-    ∑ h : H, F.ρ h (P (F.ρ h⁻¹ y))
+    (∑ h : H, F.ρ h (P (F.ρ h⁻¹ y)) : F.ρ.asModule)
         = ∑ h : H, ∑ i ∈ c.support,
             ((c i).coeff h) • (MonoidAlgebra.single h (1 : k) • b i) :=
           Finset.sum_congr rfl (fun h _ => key h)
@@ -634,7 +621,6 @@ theorem CompleteResolution.freeAvgProjection [Fintype H] {F : Rep k H}
           rw [Finsupp.linearCombination_apply, Finsupp.sum] at hrepr
           rw [hc]; exact hrepr
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Relative-injective coextension along a `k`-split mono.**  A free
 `k[H]`-module `F` is relatively injective with respect to `k`-split
 monomorphisms: given a `k[H]`-mono `i : M ⟶ N` that admits a `k`-linear
@@ -668,9 +654,9 @@ theorem CompleteResolution.freeCoextend [Finite H] {M N F : Rep k H}
   have := Fintype.ofFinite H
   obtain ⟨P, hP⟩ := CompleteResolution.freeAvgProjection hF
   -- The underlying `k`-linear extension `Φlin`.
-  let Φlin : N.ρ.asModule →ₗ[k] F.ρ.asModule :=
+  let Φlin : N →ₗ[k] F :=
     ∑ h : H, (F.ρ h) ∘ₗ P ∘ₗ φ0.hom.toLinearMap ∘ₗ r ∘ₗ (N.ρ h⁻¹)
-  have Φlin_apply : ∀ n : N.ρ.asModule,
+  have Φlin_apply : ∀ n : N,
       Φlin n = ∑ h : H, F.ρ h (P (φ0.hom (r (N.ρ h⁻¹ n)))) := by
     intro n
     simp only [Φlin, LinearMap.coe_sum, Finset.sum_apply, LinearMap.comp_apply]
@@ -692,14 +678,15 @@ theorem CompleteResolution.freeCoextend [Finite H] {M N F : Rep k H}
       have := LinearMap.congr_fun hNcomp n; rwa [LinearMap.comp_apply] at this
     have hFcomp : F.ρ (g * h) = F.ρ g ∘ₗ F.ρ h := by
       rw [map_mul, Module.End.mul_eq_comp]
-    rw [hn, hFcomp, LinearMap.comp_apply]
+    rw [hn, hFcomp]
+    exact LinearMap.comp_apply _ _ _
   -- Package `Φlin` as a `Rep` morphism.
   let Φhom : N.ρ.IntertwiningMap F.ρ :=
     { toLinearMap := Φlin
       isIntertwining' := fun g => LinearMap.ext fun n => equiv g n }
   refine ⟨Rep.ofHom Φhom, ?_⟩
   -- Verify `i ≫ Φ = φ0` on underlying elements.
-  have key : ∀ m : M.ρ.asModule, Φlin (i.hom m) = φ0.hom m := by
+  have key : ∀ m : M, Φlin (i.hom m) = φ0.hom m := by
     intro m
     rw [Φlin_apply]
     have step : ∀ h : H,
@@ -798,7 +785,6 @@ structure CompleteResolution.SourceFactor (P : CompleteResolution k H) (n : ℤ)
   exact : ∀ z : P.complex.X n, P.complex.d n (n - 1) z = 0 →
     ∃ w : P.complex.X (n + 1), P.complex.d (n + 1) n w = z
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Construction of the source-side factorization.**  Fully proved (no
 `sorry`): the image factorization is the abelian-category image of `dP`, its
 `k`-linear splitting is `e ∘ s^P` (`s^P` the contracting homotopy of `P`), and
@@ -854,10 +840,7 @@ theorem CompleteResolution.sourceFactor (P : CompleteResolution k H) (n : ℤ) :
     hr := ?_
     exact := ?_ }⟩
   · -- `r ∘ i = id`.
-    apply LinearMap.ext
-    intro m
-    simp only [LinearMap.comp_apply]
-    apply hi
+    refine LinearMap.ext fun m => hi ?_
     -- `i m` lies in `im dP`, hence is killed by the next differential.
     have hcyc : P.complex.d (n - 1) (n - 1 - 1) (i.hom.toLinearMap m) = 0 := by
       obtain ⟨y, hy⟩ := esurj m
@@ -868,8 +851,7 @@ theorem CompleteResolution.sourceFactor (P : CompleteResolution k H) (n : ℤ) :
     have hk := key (n - 1) (i.hom.toLinearMap m) hcyc
     rw [show n - 1 + 1 = n from by ring] at hk
     -- Goal: `i (r (i m)) = i m`.
-    rw [hir, hap]
-    exact hk
+    exact (hir _).trans ((hap _ _).trans hk)
   · -- Exactness at degree `n`.
     intro z hz
     exact ⟨(s.hom n (n + 1)) z, key n z hz⟩
@@ -1343,6 +1325,41 @@ private noncomputable def CompleteResolution.liftDown [Finite H] (P Q : Complete
         (P.liftStepDown Q (Int.negSucc m) prev.1 prev.2.1 prev.2.2).choose_spec⟩)
     m
 
+/-- `liftUp` at degree `0` is the seam anchor `f0`. -/
+private theorem CompleteResolution.liftUp_zero_fst (P Q : CompleteResolution k H)
+    (f0 : P.complex.X 0 ⟶ Q.complex.X 0) (fm1 : P.complex.X (-1) ⟶ Q.complex.X (-1))
+    (hseam0 : f0 ≫ Q.complex.d 0 (-1) = P.complex.d 0 (-1) ≫ fm1) :
+    (P.liftUp Q f0 fm1 hseam0 0).1 = f0 := by
+  rw [CompleteResolution.liftUp]
+  rfl
+
+/-- `liftUp` one rung up is the `liftStepUp` choice on the rung below. -/
+private theorem CompleteResolution.liftUp_succ_fst (P Q : CompleteResolution k H)
+    (f0 : P.complex.X 0 ⟶ Q.complex.X 0) (fm1 : P.complex.X (-1) ⟶ Q.complex.X (-1))
+    (hseam0 : f0 ≫ Q.complex.d 0 (-1) = P.complex.d 0 (-1) ≫ fm1) (m : ℕ) :
+    (P.liftUp Q f0 fm1 hseam0 (m + 1)).1 =
+      (P.liftStepUp Q (Int.ofNat m) (P.liftUp Q f0 fm1 hseam0 m).1
+        (P.liftUp Q f0 fm1 hseam0 m).2.1 (P.liftUp Q f0 fm1 hseam0 m).2.2).choose := by
+  -- the equation lemma rewrites one application at a time: once per side
+  rw [CompleteResolution.liftUp, CompleteResolution.liftUp]
+
+/-- `liftDown` at its base is the seam pair `(fm1, f0)`. -/
+private theorem CompleteResolution.liftDown_zero [Finite H] (P Q : CompleteResolution k H)
+    (f0 : P.complex.X 0 ⟶ Q.complex.X 0) (fm1 : P.complex.X (-1) ⟶ Q.complex.X (-1))
+    (hseam0 : f0 ≫ Q.complex.d 0 (-1) = P.complex.d 0 (-1) ≫ fm1) :
+    P.liftDown Q f0 fm1 hseam0 0 = ⟨fm1, f0, hseam0.symm⟩ := by
+  rw [CompleteResolution.liftDown]
+  rfl
+
+/-- `liftDown` one rung down stores the previous rung's map as its upper map. -/
+private theorem CompleteResolution.liftDown_succ_snd_fst [Finite H]
+    (P Q : CompleteResolution k H)
+    (f0 : P.complex.X 0 ⟶ Q.complex.X 0) (fm1 : P.complex.X (-1) ⟶ Q.complex.X (-1))
+    (hseam0 : f0 ≫ Q.complex.d 0 (-1) = P.complex.d 0 (-1) ≫ fm1) (m : ℕ) :
+    (P.liftDown Q f0 fm1 hseam0 (m + 1)).2.1 = (P.liftDown Q f0 fm1 hseam0 m).1 := by
+  -- the equation lemma rewrites one application at a time: once per side
+  rw [CompleteResolution.liftDown, CompleteResolution.liftDown]
+
 /-- **Comparison theorem, existence of a lift.**  Given two complete
 `k[H]`-resolutions `P`, `Q` of the trivial module `k` and a `k[H]`-map
 `φ : k ⟶ k` of the augmentations, there is a chain map `P.complex ⟶ Q.complex`
@@ -1374,17 +1391,25 @@ theorem CompleteResolution.lift [Finite H] (P Q : CompleteResolution k H)
   -- The degreewise family.
   set f : ∀ n : ℤ, P.complex.X n ⟶ Q.complex.X n :=
     fun n => Int.rec (fun m => (up m).1) (fun m => (dn m).1) n with hfdef
-  have hf0 : f 0 = f0 := rfl
-  have hfm1 : f (-1) = fm1 := rfl
+  have hf0 : f 0 = f0 := P.liftUp_zero_fst Q f0 fm1 hseam0
+  have hfm1 : f (-1) = fm1 := congrArg PSigma.fst (P.liftDown_zero Q f0 fm1 hseam0)
   -- The map one rung above a negative degree coincides with the stored `u`.
   have hu : ∀ m : ℕ, f (Int.negSucc m + 1) = (dn m).2.1 := by
-    intro m; cases m <;> rfl
+    intro m
+    cases m with
+    | zero => rw [hdndef, P.liftDown_zero]; exact hf0
+    | succ m => rw [hdndef, P.liftDown_succ_snd_fst]; rfl
   -- The commuting square between every pair of consecutive degrees.
   have comm : ∀ i : ℤ,
       f (i + 1) ≫ Q.complex.d (i + 1) i = P.complex.d (i + 1) i ≫ f i := by
     intro i
     cases i with
-    | ofNat m => exact (P.liftStepUp Q (Int.ofNat m) (up m).1 (up m).2.1 (up m).2.2).choose_spec
+    | ofNat m =>
+      have hup : f (Int.ofNat m + 1) =
+          (P.liftStepUp Q (Int.ofNat m) (up m).1 (up m).2.1 (up m).2.2).choose :=
+        P.liftUp_succ_fst Q f0 fm1 hseam0 m
+      rw [hup]
+      exact (P.liftStepUp Q (Int.ofNat m) (up m).1 (up m).2.1 (up m).2.2).choose_spec
     | negSucc m => rw [hu m]; exact (dn m).2.2.symm
   refine ⟨ChainComplex.ofHom (X := P.complex) (Y := Q.complex) f comm, ?_, ?_⟩
   · change f 0 ≫ Q.augmentation = P.augmentation ≫ φ

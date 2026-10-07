@@ -2258,51 +2258,6 @@
    "task": "port-debt-foundations-totalcomplexquasiiso-1",
    "date": "2026-10-04"
   },
-  "CFT.Foundations.CompleteResolutionComparison::backward.isDefEq.respectTransparency=false::CompleteResolution.liftStep": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `CompleteResolution.liftStep` needs it. The comparison theorem (CompleteResolution.lift / liftHomotopy) argues degreewise from freeness of the permutation modules, and its proofs sit on MonoidAlgebra carriers throughout (54 mentions, plus linearCombination sites) — exactly the Finsupp/MonoidAlgebra boundary the refactor moved. The ledger's round-2 update lists this module by name as migrated, green, and a test-removal candidate: the flag was likely masking the pre-migration mismatch.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Plain removal per the ledger procedure: delete the flag, rm -rf .lake/build, `lake build CFT.Foundations.CompleteResolutionComparison`; the bump flags are mutually independent so a failure attributes cleanly.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.CompleteResolutionComparison::backward.isDefEq.respectTransparency=false::CompleteResolution.liftBaseAug": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `CompleteResolution.liftBaseAug` needs it. The comparison theorem (CompleteResolution.lift / liftHomotopy) argues degreewise from freeness of the permutation modules, and its proofs sit on MonoidAlgebra carriers throughout (54 mentions, plus linearCombination sites) — exactly the Finsupp/MonoidAlgebra boundary the refactor moved. The ledger's round-2 update lists this module by name as migrated, green, and a test-removal candidate: the flag was likely masking the pre-migration mismatch.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Plain removal per the ledger procedure: delete the flag, rm -rf .lake/build, `lake build CFT.Foundations.CompleteResolutionComparison`; the bump flags are mutually independent so a failure attributes cleanly.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.CompleteResolutionComparison::backward.isDefEq.respectTransparency=false::CompleteResolution.freeAvgProjection": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `CompleteResolution.freeAvgProjection` needs it. The comparison theorem (CompleteResolution.lift / liftHomotopy) argues degreewise from freeness of the permutation modules, and its proofs sit on MonoidAlgebra carriers throughout (54 mentions, plus linearCombination sites) — exactly the Finsupp/MonoidAlgebra boundary the refactor moved. The ledger's round-2 update lists this module by name as migrated, green, and a test-removal candidate: the flag was likely masking the pre-migration mismatch.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Plain removal per the ledger procedure: delete the flag, rm -rf .lake/build, `lake build CFT.Foundations.CompleteResolutionComparison`; the bump flags are mutually independent so a failure attributes cleanly.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.CompleteResolutionComparison::backward.isDefEq.respectTransparency=false::CompleteResolution.freeCoextend": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `CompleteResolution.freeCoextend` needs it. The comparison theorem (CompleteResolution.lift / liftHomotopy) argues degreewise from freeness of the permutation modules, and its proofs sit on MonoidAlgebra carriers throughout (54 mentions, plus linearCombination sites) — exactly the Finsupp/MonoidAlgebra boundary the refactor moved. The ledger's round-2 update lists this module by name as migrated, green, and a test-removal candidate: the flag was likely masking the pre-migration mismatch.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Plain removal per the ledger procedure: delete the flag, rm -rf .lake/build, `lake build CFT.Foundations.CompleteResolutionComparison`; the bump flags are mutually independent so a failure attributes cleanly.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.CompleteResolutionComparison::backward.isDefEq.respectTransparency=false::CompleteResolution.sourceFactor": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `CompleteResolution.sourceFactor` needs it. The comparison theorem (CompleteResolution.lift / liftHomotopy) argues degreewise from freeness of the permutation modules, and its proofs sit on MonoidAlgebra carriers throughout (54 mentions, plus linearCombination sites) — exactly the Finsupp/MonoidAlgebra boundary the refactor moved. The ledger's round-2 update lists this module by name as migrated, green, and a test-removal candidate: the flag was likely masking the pre-migration mismatch.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Plain removal per the ledger procedure: delete the flag, rm -rf .lake/build, `lake build CFT.Foundations.CompleteResolutionComparison`; the bump flags are mutually independent so a failure attributes cleanly.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
   "CFT.Foundations.CompleteResolutionComparisonExplicit::backward.isDefEq.respectTransparency=false::coaug_dualXIso_one": {
    "cause": "upstream",
    "reason": "Refreshed 2026-10-04 (task port-debt-foundations-completeresolutioncomparisonexplicit-1): flag re-measured load-bearing; Mathlib-only load-bearing set — see the top-level annotation `CFT.Foundations.CompleteResolutionComparisonExplicit::backward.isDefEq.respectTransparency=false::coaug_dualXIso_one` for the seam and the upstream fix."
@@ -10243,6 +10198,64 @@
   "note": "Re-measured (task port-debt-foundations-tatecorgroupiso-1, probe .lake/probe/P7.lean): with the respectTransparency flag kept and this option deleted the proof fails `(deterministic) timeout at whnf, maximum number of heartbeats (200000)` at the theorem header (717:0). Load-bearing; the cost is the cross-shape (`up ℤ`/`(down ℤ).symm`) defeq checks of the term-mode splice, which the up-ℤ mirror-lemma restructure (see the occurrences entry) would remove together with the transparency flag.",
   "task": "port-debt-foundations-tatecorgroupiso-1",
   "date": "2026-10-05"
+ },
+ "CFT.Foundations.CompleteResolutionComparison::upstream::CompleteResolution.liftStep": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.asModule",
+   "Representation.IntertwiningMap.equivLinearMapAsModule",
+   "CategoryTheory.HasForget₂.forget₂",
+   "Module.Basis.constr"
+  ],
+  "note": "RELOCATED, not removed (task port-debt-foundations-completeresolutioncomparison-1): the declaration's `backward.isDefEq.respectTransparency false` flag is gone and the proof compiles at default transparency, but the `.implicit` re-check (seamcheck, `--upstream superset-ours`) still fails on Mathlib-only constants; `needs_ours = []`. Root: Mathlib's `Representation.asModule` is a plain semireducible `def` (Mathlib's own adaptation note in `RepresentationTheory/Intertwining.lean` above `equivLinearMapAsModule` proposes making it implicit-reducible at its definition site), so every step that feeds an element of `ρ.asModule` to a map on `V` (or back) only typechecks by unfolding it. Here: the `k[H]`-linear basis lift `L : F.ρ.asModule →ₗ[k[H]] …` is now packaged as `Rep.ofHom ((equivLinearMapAsModule _ _).symm L)` instead of the `Rep.toModuleMonoidAlgebra.preimage (ModuleCat.ofHom L)` round-trip (that term is ill-typed at `.implicit`: `↧F.ρ.asModule` vs `toModuleMonoidAlgebra.obj F`, and Mathlib has no `toModuleMonoidAlgebra_obj` lemma); the closing `exact` compares `equivLinearMapAsModule _ _ (ofHom Φ ≫ d).hom (b i)` with `d (L (b i))` (no `_apply` lemma for `equivLinearMapAsModule` in Mathlib), and `key` mixes `C.X i = (forget₂ …).obj (Q.X i)` with `Q.X i`. The `hTmap` rfl-bridge and the `change` are gone.",
+  "task": "port-debt-foundations-completeresolutioncomparison-1",
+  "date": "2026-10-07"
+ },
+ "CFT.Foundations.CompleteResolutionComparison::upstream::CompleteResolution.liftBaseAug": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.asModule",
+   "Representation.IntertwiningMap.equivLinearMapAsModule",
+   "Module.Basis.constr"
+  ],
+  "note": "RELOCATED, not removed (task port-debt-foundations-completeresolutioncomparison-1): the declaration's `backward.isDefEq.respectTransparency false` flag is gone and the proof compiles at default transparency, but the `.implicit` re-check (seamcheck, `--upstream superset-ours`) still fails on Mathlib-only constants; `needs_ours = []`. Root: Mathlib's `Representation.asModule` is a plain semireducible `def` (Mathlib's own adaptation note in `RepresentationTheory/Intertwining.lean` above `equivLinearMapAsModule` proposes making it implicit-reducible at its definition site), so every step that feeds an element of `ρ.asModule` to a map on `V` (or back) only typechecks by unfolding it. Here: same restructure as `liftStep` (direct `Rep.ofHom ((equivLinearMapAsModule _ _).symm L)` instead of the `toModuleMonoidAlgebra.preimage` round-trip; `hTmap` and the `change` are gone); the residue is the closing `exact` reading `equivLinearMapAsModule _ _ (ofHom Φ ≫ ε).hom (b i)` as `ε (L (b i))`.",
+  "task": "port-debt-foundations-completeresolutioncomparison-1",
+  "date": "2026-10-07"
+ },
+ "CFT.Foundations.CompleteResolutionComparison::upstream::CompleteResolution.freeAvgProjection": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.asModule",
+   "Representation.asModuleEquiv",
+   "MonoidAlgebra.coeffLinearEquiv",
+   "Finsupp.lsum"
+  ],
+  "note": "RELOCATED, not removed (task port-debt-foundations-completeresolutioncomparison-1): the declaration's `backward.isDefEq.respectTransparency false` flag is gone and the proof compiles at default transparency, but the `.implicit` re-check (seamcheck, `--upstream superset-ours`) still fails on Mathlib-only constants; `needs_ours = []`. Root: Mathlib's `Representation.asModule` is a plain semireducible `def` (Mathlib's own adaptation note in `RepresentationTheory/Intertwining.lean` above `equivLinearMapAsModule` proposes making it implicit-reducible at its definition site), so every step that feeds an element of `ρ.asModule` to a map on `V` (or back) only typechecks by unfolding it. Here: the flag is replaced by an `F.ρ.asModule` ascription on the first `calc` term (the steps were `Eq` at `F.V` and at `F.ρ.asModule`, so `Trans Eq Eq` failed at instances transparency). The `P_apply` (`Finsupp.lsum`/`coeffLinearEquiv`/`toSpanSingleton` composite read on elements) and `hρ` (`F.ρ h v` on `asModule`) terminal `rfl`s remain; Mathlib has no `_apply` lemma for `Finsupp.lsum` composed with `restrictScalars` of `Basis.repr` at this spelling.",
+  "task": "port-debt-foundations-completeresolutioncomparison-1",
+  "date": "2026-10-07"
+ },
+ "CFT.Foundations.CompleteResolutionComparison::upstream::CompleteResolution.freeCoextend": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.asModule",
+   "Representation.IntertwiningMap.comp",
+   "Finset.sum"
+  ],
+  "note": "RELOCATED, not removed (task port-debt-foundations-completeresolutioncomparison-1): the declaration's `backward.isDefEq.respectTransparency false` flag is gone and the proof compiles at default transparency, but the `.implicit` re-check (seamcheck, `--upstream superset-ours`) still fails on Mathlib-only constants; `needs_ours = []`. Root: Mathlib's `Representation.asModule` is a plain semireducible `def` (Mathlib's own adaptation note in `RepresentationTheory/Intertwining.lean` above `equivLinearMapAsModule` proposes making it implicit-reducible at its definition site), so every step that feeds an element of `ρ.asModule` to a map on `V` (or back) only typechecks by unfolding it. Here: `Φlin` is now typed on the carriers (`N →ₗ[k] F`, its natural type) instead of `N.ρ.asModule →ₗ[k] F.ρ.asModule`, so `Φlin_apply`, `equiv` and `key` are stated at the carrier and `rw [Φlin_apply]` fires; the last `LinearMap.comp_apply` is closed by `exact` because its argument `P (…)` lives in `F.ρ.asModule`. The `Φlin_apply` terminal `rfl` (sum of composites across `P : F.ρ.asModule →ₗ[k] F.ρ.asModule` and `r : N.ρ.asModule →ₗ[k] M.ρ.asModule`, both fixed by the statements) remains.",
+  "task": "port-debt-foundations-completeresolutioncomparison-1",
+  "date": "2026-10-07"
+ },
+ "CFT.Foundations.CompleteResolutionComparison::upstream::CompleteResolution.sourceFactor": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.asModule",
+   "CategoryTheory.HasForget₂.forget₂",
+   "CategoryTheory.Limits.factorThruImage",
+   "CategoryTheory.Limits.image.ι"
+  ],
+  "note": "RELOCATED, not removed (task port-debt-foundations-completeresolutioncomparison-1): the declaration's `backward.isDefEq.respectTransparency false` flag is gone and the proof compiles at default transparency, but the `.implicit` re-check (seamcheck, `--upstream superset-ours`) still fails on Mathlib-only constants; `needs_ours = []`. Root: Mathlib's `Representation.asModule` is a plain semireducible `def` (Mathlib's own adaptation note in `RepresentationTheory/Intertwining.lean` above `equivLinearMapAsModule` proposes making it implicit-reducible at its definition site), so every step that feeds an element of `ρ.asModule` to a map on `V` (or back) only typechecks by unfolding it. Here: the `SourceFactor.hr` field itself (`r ∘ₗ i.hom.toLinearMap = LinearMap.id` with `r : (P.X (n-1)).ρ.asModule →ₗ[k] M.ρ.asModule`) is ill-typed at `.implicit`; the proof now closes it by `LinearMap.ext fun m => hi ?_` and `exact (hir _).trans ((hap _ _).trans hk)` instead of `simp only [LinearMap.comp_apply]`/`rw [hir, hap]`. The `hdC`/`hap` rfl bridges (through `forget₂`/`mapHomologicalComplex` and the `Rep` coercion) remain.",
+  "task": "port-debt-foundations-completeresolutioncomparison-1",
+  "date": "2026-10-07"
  },
  "CFT.Foundations.CompleteResolutionComparisonExplicit::backward.isDefEq.respectTransparency=false::coaug_dualXIso_one": {
   "cause": "upstream",

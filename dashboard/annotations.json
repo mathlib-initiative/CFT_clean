@@ -6470,17 +6470,6 @@
   "task": "port-debt-profinitecohomology-homologymackeycoinvariantsbasechar-1",
   "date": "2026-10-04"
  },
- "CFT.ProfiniteCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPushMid::maxHeartbeats=800000::indIso_hom_eq_midMap_outerMap_carrier": {
-  "cause": "perf",
-  "needs": [
-   "Rep.barResolution",
-   "Representation.trivial"
-  ],
-  "note": "Heartbeat bump inherited from port-source (two giant-object junction whnf: the outer carrier peel plus `midMap_fold`). The three other port-source bumps of this module were measured dead and removed. Load-bearing set Mathlib-only (`Rep.barResolution` vs `barComplex`, `Representation.trivial`).",
-  "evidence": "All four bumps removed and rebuilt: `HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPushMid.lean:96:12: (deterministic) timeout at whnf, maximum number of heartbeats (200000)` for this theorem only; the bump restored on it alone, module green.",
-  "task": "port-profinitecohomology-l12-1",
-  "date": "2026-10-02"
- },
  "CFT.ClassFormations.DeflationLayerNegLift::backward.isDefEq.respectTransparency.types=false::deflationTateNegLift_cycles": {
   "cause": "upstream",
   "needs": [
@@ -12869,6 +12858,17 @@
   ],
   "note": "RELOCATED, not removed (task port-debt-foundations-completeresolutioncomparison-1): the declaration's `backward.isDefEq.respectTransparency false` flag is gone and the proof compiles at default transparency, but the `.implicit` re-check (seamcheck, `--upstream superset-ours`) still fails on Mathlib-only constants; `needs_ours = []`. Root: Mathlib's `Representation.asModule` is a plain semireducible `def` (Mathlib's own adaptation note in `RepresentationTheory/Intertwining.lean` above `equivLinearMapAsModule` proposes making it implicit-reducible at its definition site), so every step that feeds an element of `ρ.asModule` to a map on `V` (or back) only typechecks by unfolding it. Here: the `SourceFactor.hr` field itself (`r ∘ₗ i.hom.toLinearMap = LinearMap.id` with `r : (P.X (n-1)).ρ.asModule →ₗ[k] M.ρ.asModule`) is ill-typed at `.implicit`; the proof now closes it by `LinearMap.ext fun m => hi ?_` and `exact (hir _).trans ((hap _ _).trans hk)` instead of `simp only [LinearMap.comp_apply]`/`rw [hir, hap]`. The `hdC`/`hap` rfl bridges (through `forget₂`/`mapHomologicalComplex` and the `Rep` coercion) remain.",
   "task": "port-debt-foundations-completeresolutioncomparison-1",
+  "date": "2026-10-07"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPushMid::upstream::indIso_hom_eq_midMap_outerMap_carrier": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.barResolution",
+   "Representation.trivial"
+  ],
+  "note": "RELOCATED, not reduced (PORT_STANDARD rule 6): the `maxHeartbeats 800000` bump on this theorem was removed (port-debt task), but its proof term still fails the `.implicit` re-check on Mathlib-only constants: the `≫` junction of Mathlib's `inhomogeneousChainsIso` (codomain `(barComplex k G).coinvariantsTensorObj _`) with `coinvariantsTensorResProjectiveResolutionIso` (domain via `(barResolution k G).complex`) and the restricted-bar `groupHomologyIso`'s `Representation.trivial` augmentation are defeq only by unfolding `Rep.barResolution`. Same junction Mathlib's own `groupHomology.indIso` is built over; no `CFT` constant is load-bearing (seamcheck needs_ours = []).",
+  "evidence": "seamcheck (.lake/seams.json) row line 96: needs [Rep.barResolution, Representation.trivial], needs_ours [], default default-ok. The heartbeat bump itself was dead once the statement wrote `Rep.ind.{_, _, _, u}`: the declaration compiles under `set_option maxHeartbeats 40000 in` (scratch `lake env lean`), and fails at 40000/150000 without the annotation (`97:12: (deterministic) timeout at whnf`). Elaborated type checked `Expr ==` against port-source's statement.",
+  "task": "port-debt-profinitecohomology-homologyrestrictionshapirocoeffalignmentdegonenaturalitypushmid-1",
   "date": "2026-10-07"
  }
 }

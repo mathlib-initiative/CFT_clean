@@ -275,6 +275,87 @@
   "task": "port-debt-foundations-completeresolutiontatebridgezero-1",
   "date": "2026-10-06"
  },
+ "CFT.Foundations.ContinuousExtensionClass::upstream::contCochainElt_mem_ker": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.cochainsIso₂",
+   "groupCohomology.cochainsIso₃",
+   "groupCohomology.d₂₃",
+   "inhomogeneousCochains.d",
+   "CochainComplex.of.d",
+   "LinearMap.ker"
+  ],
+  "note": "New theorem (task port-debt-foundations-continuousextensionclass-1), extracted from the body of `contCocycleOfSection` so that the def cites it instead of re-proving the kernel membership inline. needs_ours [] (seamcheck .lake/port-seams.json); stated in the target spelling `∈ LinearMap.ker (contCoboundaryMap A 2)` so that consumers no longer project `.2` out of the untagged alias `ProfiniteCohomology.contCocycle`. Its remaining `.implicit` failure is Mathlib-only: membership in `LinearMap.ker (contCoboundaryMap A 2)` is read as `(inhomogeneousCochains.d A 2).hom F = 0` (the `CochainComplex.of.d` differential of `inhomogeneousCochains`), and the bridge `eq_d₂₃_comp_inv_apply` lives on `groupCohomology.cochainsIso₂` / `cochainsIso₃` / `d₂₃`, whose `LinearEquiv.toModuleIso`/`funCongrLeft` construction must unfold to match the reindexed cochain. Upstream: an element-level `cochainsIso₂_inv_hom_apply` simp lemma in Mathlib's `GroupCohomology.LowDegree`.",
+  "task": "port-debt-foundations-continuousextensionclass-1",
+  "date": "2026-10-08"
+ },
+ "CFT.Foundations.ContinuousExtensionClass::upstream::contCohomologyClass_congr": {
+  "cause": "upstream",
+  "needs": [
+   "LinearMap.ker",
+   "HasQuotient.Quotient",
+   "EquivLike.coe",
+   "Function.Injective"
+  ],
+  "note": "Text changed by task port-debt-foundations-continuousextensionclass-1 (`secFun` tagged `@[implicit_reducible]`, `rw [contCocycleOfSection_coe]` read-offs, `unfold contCohomologyClass` -> `rw [contCohomologyClass]`); needs_ours went from [contCocycleOfSection, contCohomologyClass, secFun, contCochainElt] to [] (seamcheck .lake/port-seams.json vs .lake/seams-before.json). Its remaining `.implicit` failure is Mathlib-only: `apply Multiplicative.ofAdd.injective` must see `Multiplicative.ofAdd` (an `Equiv`, coerced by `EquivLike.coe`) as a function for `Function.Injective` (`NOT-A-PI Function.Injective ⇑Multiplicative.ofAdd`), and the class lives in the quotient `HasQuotient.Quotient` of `LinearMap.ker`. Mathlib-convention seam; nothing in CFT can remove it.",
+  "task": "port-debt-foundations-continuousextensionclass-1",
+  "date": "2026-10-08"
+ },
+ "CFT.Foundations.ContinuousExtensionClass::upstream::contCohomologyClass_eq": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.cochainsIso₁",
+   "groupCohomology.cochainsIso₂",
+   "groupCohomology.d₁₂",
+   "inhomogeneousCochains.d",
+   "CochainComplex.of.d",
+   "LinearMap.range"
+  ],
+  "note": "Text changed by task port-debt-foundations-continuousextensionclass-1 (rfl read-off `contCocycleOfSection_coe` instead of unfolding `contCocycleOfSection`); needs_ours went from [contCocycleOfSection, contCochainElt] to [] (seamcheck .lake/port-seams.json vs .lake/seams-before.json). Its remaining `.implicit` failure is Mathlib-only: the coboundary of the 1-cochain is computed as `(inhomogeneousCochains.d A 1).hom` (the `CochainComplex.of.d` differential) and bridged to `d₁₂` via `eq_d₁₂_comp_inv_apply` over `groupCohomology.cochainsIso₁` / `cochainsIso₂`, whose `LinearEquiv.toModuleIso`/`funCongrLeft`/`Equiv.funUnique`/`piFinTwoEquiv` construction must unfold (the two `change` steps and `hx : … := rfl`); range membership is `LinearMap.range` of `contCoboundaryMap`. Upstream: element-level `cochainsIso₁/₂_inv_hom_apply` simp lemmas in Mathlib's `GroupCohomology.LowDegree`.",
+  "task": "port-debt-foundations-continuousextensionclass-1",
+  "date": "2026-10-08"
+ },
+ "CFT.Foundations.ContinuousExtensionClass::upstream::continuousCohomologyClass_congr": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.HasForget₂.forget₂",
+   "HomologicalComplex.cyclesMk",
+   "HomologicalComplex.iCycles",
+   "CategoryTheory.ShortComplex.leftHomologyData",
+   "CochainComplex.of.d"
+  ],
+  "note": "RELOCATED, not reduced: the respectTransparency flag on this lemma was removed (task port-debt-foundations-continuousextensionclass-1); the flag was dead at elaboration; `secFun` is now `@[implicit_reducible]` (verdict dashboard/definitions/CFT.Foundations.TopologicalGroupExtension.secFun.json), `hcochain` uses the rfl read-off `continuousCochainOfSection_eq` instead of a bare `rw [continuousCochainOfSection]`, and `unfold continuousCohomologyClass` became `rw [continuousCohomologyClass]`, so needs_ours went from [secFun, continuousCohomologyClass] to [] (seamcheck .lake/port-seams.json vs .lake/seams-before.json). The row still FAILS at `.implicit`: `h1` applies the injectivity of `(forget₂ (ModuleCat k) AddCommGrpCat).map ((contCochainComplex A).iCycles 2)` to two `HomologicalComplex.cyclesMk` terms, which needs Mathlib's `HasForget₂.forget₂`, the `cyclesMk`/`iCycles` construction through `ShortComplex.leftHomologyData` and `CochainComplex.of.d` to unfold. Upstream: as for `continuousCohomologyClass_eq`.",
+  "task": "port-debt-foundations-continuousextensionclass-1",
+  "date": "2026-10-08"
+ },
+ "CFT.Foundations.ContinuousExtensionClass::upstream::continuousCohomologyClass_eq": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.HasForget₂.forget₂",
+   "HomologicalComplex.cyclesMk",
+   "HomologicalComplex.iCycles",
+   "HomologicalComplex.homologyπ",
+   "CategoryTheory.ShortComplex.leftHomologyData",
+   "CochainComplex.of.d"
+  ],
+  "note": "RELOCATED, not reduced: the respectTransparency flag on this lemma was removed (task port-debt-foundations-continuousextensionclass-1); the flag was dead at elaboration and the proof now reads `continuousCochainOfSection` / `contCocycleOfSection` off through the rfl lemmas `continuousCochainOfSection_eq` / `contCocycleOfSection_coe` and `rw [continuousCohomologyClass]` (equation lemma), so no CFT definition is unfolded any more (needs_ours went from [continuousCochainOfSection, contCocycleOfSection, continuousCohomologyClass] to []; seamcheck .lake/port-seams.json vs .lake/seams-before.json). The row still FAILS at `.implicit`: the proof moves elements through `(forget₂ (ModuleCat k) AddCommGrpCat).map` of `(contCochainComplex A).d 1 2` / `iCycles 2` / `homologyπ 2` and builds `HomologicalComplex.cyclesMk`, and identifying these with the underlying `ModuleCat` functions needs Mathlib's `HasForget₂.forget₂` instance, the `cyclesMk`/`iCycles` construction through `ShortComplex.leftHomologyData` and `CochainComplex.of.d` (the `CochainComplex.of` differential) to unfold. Upstream: `@[simps]`-style `forget₂_map_apply` / `cyclesMk` element API for `ModuleCat`.",
+  "task": "port-debt-foundations-continuousextensionclass-1",
+  "date": "2026-10-08"
+ },
+ "CFT.Foundations.ContinuousExtensionClass::upstream::exists_continuous_coboundary_of_contCohomologyClass_eq": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.cochainsIso₁",
+   "groupCohomology.cochainsIso₂",
+   "groupCohomology.d₁₂",
+   "inhomogeneousCochains.d",
+   "CochainComplex.of.d",
+   "LinearMap.range"
+  ],
+  "note": "Text changed by task port-debt-foundations-continuousextensionclass-1 (rfl read-offs `contCocycleOfSection_coe` / `contCochainElt_apply` instead of unfolding `contCocycleOfSection` / `contCochainElt`); needs_ours went from [contCocycleOfSection, contCochainElt] to [] (seamcheck .lake/port-seams.json vs .lake/seams-before.json). Its remaining `.implicit` failure is Mathlib-only: as for `contCohomologyClass_eq`, the witness in `LinearMap.range (contCoboundaryMap A 1)` is evaluated through `(inhomogeneousCochains.d A 1).hom` (`CochainComplex.of.d`) and bridged to `d₁₂` via `eq_d₁₂_comp_inv_apply` over `groupCohomology.cochainsIso₁` / `cochainsIso₂`, whose construction must unfold (the `show … from rfl` read-offs at `![σ, τ]`, `Fin.cons`/`Matrix.vecCons`). Upstream: element-level `cochainsIso₁/₂_inv_hom_apply` simp lemmas in Mathlib's `GroupCohomology.LowDegree`.",
+  "task": "port-debt-foundations-continuousextensionclass-1",
+  "date": "2026-10-08"
+ },
  "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::cokernelMapIso_tateSC0_naturality": {
   "cause": "upstream",
   "needs": [

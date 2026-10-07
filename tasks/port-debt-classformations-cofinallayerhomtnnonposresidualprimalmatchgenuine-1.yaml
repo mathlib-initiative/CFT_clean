@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-cofinallayerhomtnnonposresidualprimalmatchgenuine-1
 title: 'Debt reduction: CofinalLayerHomTNNonposResidualPrimalMatchGenuine — 4 set_option, 0 erw: close the 2 unannotated .types
   PRE/POST rows'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The landed genuine twin carries 4 core set_option sites (2 backward.isDefEq.respectTransparency=false, 2 .types=false),
@@ -92,3 +92,27 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 4, "erw": 0, "change": 4, "respectTransparency": 4, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-07 (worker). Outcome: 4→4 set_option, all 4 now declared + annotated; 0→0 erw; 4→4 change; Lean file unchanged.
+  Seamcheck (.lake/seams.json, full minimisation, ~6 min wall): checked 6, FAIL 5, declared 4, hidden 1 (the private
+  `fixedRep_apply_eq_one_of_fixedBy`, needs_ours = [], Mathlib-only `Representation.ofQuotient`/`Subgroup.map`/… —
+  convention, not gate-counted), hidden ours 0.
+  Per-site table:
+  | L198 `residualNonposHomCollapseCoeffIsoGenuine_hom_hom_apply_coe` | =false | declared-construction (pre-existing, l63-1) | needs_ours residualCoeffReconIso/LinearEquiv, layerQuotientInvariantsIso/LinearEquiv — all api-lemma verdicts present |
+  | L387 POST | .types=false | declared-construction (NEW annotation) | needs_ours kerQuotEquiv (api-lemma l50-2), homFixedRepIsoOfSubgroup (difficult l48-4) |
+  | L581 PRE | .types=false | declared-construction (NEW annotation) | needs_ours layerQuotientInvariantsLinearEquiv, layerQuotientInvariantsIso (api-lemma l51-2) |
+  | L763 deliverable | =false | declared-construction (pre-existing, l63-1) | needs_ours layerCompatIsoOfCompat, layerQuotientInvariants* — verdicts present; NOT an HB-TIMEOUT in this run (captured=False, DEFAULT-FAIL) |
+  Removal attempt: dropping both `.types` flags breaks the build at POST's `refine Eq.trans ?_ (…apply_coe…).symm`
+  (Application type mismatch) and at PRE's early `hcomp` (`simp only [Iso.trans_hom, Category.assoc]` leaves the nested
+  `≪≫` reassociation unsolved), i.e. well before the closing `rfl`s. And since the closing `rfl`s need the api-lemma'd
+  isos at `.implicit`, dropping the flag without a vector-level rewrite chain would only turn a declared seam into a hidden one.
+  Next honest step if anyone revisits: ext PRE's coefficient clause down to vectors and rewrite with
+  `layerQuotientInvariantsIso_hom_hom_coe`/`_inv_hom_coe` per leg (resIhomIso, ihomPreIso, collapse isos, homFixedRepIso,
+  homLayerCoeffReductionIso, reverseCoeff) — a restructure of the coarse twin too, so do both together.
+  Lessons:
+  - Next time, for a "close the unannotated row" debt task, read the row's `needs_ours` from the seamcheck JSON first: here it
+    matched the coarse twin's declared needs exactly, so the annotation was a 1-call job after the ~6 min seamcheck run.
+  - Next time, test flag removal by deleting the `set_option` lines and running `lake build <module>` (≈9 s here, the
+    module elaborates fast): the first failure location tells you whether the flag carries only the closing `rfl` or
+    earlier `simp only [Iso.trans_hom]` steps too; here it was earlier, so removal needs more than API lemmas for the rfl.
+  - Watch for: seamcheck's `line` field is the docstring/decl line, offset from the `set_option` line the task quotes.

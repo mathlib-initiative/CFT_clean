@@ -12726,6 +12726,26 @@
   "task": "port-debt-classformations-deflationcupprojectiongenuinedecoupledrange-1",
   "date": "2026-10-07"
  },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchGenuine::backward.isDefEq.respectTransparency.types=false::cofinalNonposHomSideLayerResidualPrimalMatchPOSTGenuine": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.kerQuotEquiv",
+   "CFT.ClassFormations.homFixedRepIsoOfSubgroup"
+  ],
+  "note": "Genuine twin of the declared coarse `cofinalNonposHomSideLayerResidualPrimalMatchPOST` (same needs). The coefficient clause closes by `refine Eq.trans ?_ (residualNonposHomCollapseCoeffIsoGenuine_hom_hom_apply_coe …).symm; rfl` through the eL_V `homFixedRepIsoOfSubgroup` (verdict `difficult`, port-duality-l48-4) and the `kerQuotEquiv` relabel (verdict `api-lemma`, port-classformations-l50-2); seamcheck needs_ours = exactly these two (.lake/seams.json). Both verdicts cited, budget not re-spent. The `.types` option is load-bearing: without it the `Eq.trans` step fails with `Application type mismatch` (the argument `x.1` is typed at the eL_V/f1_V-reindexed carrier) and the closing `rfl` reports `No goals`. Removing the seam honestly would need a vector-level ext through the five folded coefficient isos with an apply lemma per leg, which is the restructure the coarse twin already judged intrinsic (l62-1).",
+  "task": "port-debt-classformations-cofinallayerhomtnnonposresidualprimalmatchgenuine-1",
+  "date": "2026-10-07"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchGenuine::backward.isDefEq.respectTransparency.types=false::cofinalNonposHomSideLayerResidualPrimalMatchPREGenuine": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.layerQuotientInvariantsLinearEquiv",
+   "CFT.ClassFormations.layerQuotientInvariantsIso"
+  ],
+  "note": "Genuine twin of the declared coarse `cofinalNonposHomSideLayerResidualPrimalMatchPRE` (same needs). The two closing `rfl`s of the `tateCohomologyIsoOfCompatiblePair_congr_group` step (group-iso `ext x; rfl` and the coefficient `rfl` against `reverseCoeff … P`, `P` built from `cofinalResidualLayerCollapseIso`) see through the layer-collapse isos `layerQuotientInvariantsIso`/`…LinearEquiv` (verdict `api-lemma`, port-classformations-l51-2, cited, budget not re-spent); seamcheck needs_ours = exactly these two (.lake/seams.json). The `.types` option is load-bearing: without it already the `hcomp` step fails (`simp only [Iso.trans_hom, Category.assoc]` leaves the nested `(b ≪≫ c ≪≫ d).hom` vs `(b ≪≫ c).hom ≫ d.hom` reassociation unsolved, the intermediate `ihom` objects only agreeing at default transparency).",
+  "task": "port-debt-classformations-cofinallayerhomtnnonposresidualprimalmatchgenuine-1",
+  "date": "2026-10-07"
+ },
  "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchGenuine::backward.isDefEq.respectTransparency=false::cofinalNonposHomSideLayerResidualPrimalMatchGenuine": {
   "cause": "construction",
   "needs": [

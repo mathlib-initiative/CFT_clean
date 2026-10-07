@@ -1,0 +1,120 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-homologydoublecoset-1
+title: 'Debt reduction: CFT/ProfiniteCohomology/HomologyDoubleCoset.lean — 0 set_option, 4 erw: local nested-res eqToHom API
+  lemmas demote the one erw to rw'
+status: open
+priority: default
+depends_on: []
+summary: 'The module carries zero core set_options and a single erw line (4 lemma-items, line 290) inside dcTermHomology_zero_H0Iso;
+  3 change tactics are soft debt (before-number only). The erw reads off the eqToHom coefficient relabels of the five-factor
+  dcTermHomology composite: hom_eqToHom_res_apply is stated at the single-res spelling Rep.res f A'' = Rep.res g A'', but
+  the goal''s two eqToHom''s are nested (Rep.res f (Rep.res p A) = Rep.res g (Rep.res q A) for step 1, and = Rep.res g A for
+  step 3), so plain rw cannot unify a single inner A''. Honest fix: add two local private nested-res variants of hom_eqToHom_res_apply
+  (generic Mathlib eqToHom/Rep.res, so no hidden-ours seam) and rewrite line 290 to plain rw, which also frees the trapped
+  conjCoeffHomology_hom_apply (rfl @[simp], added today by l15-1) and map_sum. Target: erw 4 -> 0, hidden ours stays 0, change
+  stays 3, GATE PASS, sigdiff rule 5 OK.'
+description: |
+  # Debt reduction — CFT/ProfiniteCohomology/HomologyDoubleCoset.lean
+
+  Task id: `port-debt-profinitecohomology-homologydoublecoset-1`
+  File (read via git only): `/home/edison/workspace/CFT_clean/CFT/ProfiniteCohomology/HomologyDoubleCoset.lean`
+  Repo: `/home/edison/workspace/CFT_clean`, integration branch = local ref `port/cft`.
+
+  ## Counts before
+  - scoped core `set_option … in` (NOT `linter.*`): **0** (none in the file)
+  - `erw` lemma-items (dashboard counts each lemma in `erw [a,b]` separately): **4** — all on **line 290**, one bracket, inside `dcTermHomology_zero_H0Iso`
+  - `change` tactics (soft debt, before-number only): **3** (lines 445, 448, 462, all inside `mackeyNorm_coinv_eq_sum_dcTermHomology_zero`)
+  - `maxHeartbeats`/`maxRecDepth`: 0; `respectTransparency` flags: 0
+
+  ## Edison's principle (one sentence)
+  Porting is the priority; idle slots reduce `set_option`s and `erw`s on landed modules, and a site is reduced only when the line is **gone and the proof is honest at the standard transparency** — never by hiding the debt.
+
+  ## The no-hiding test (a change is rejected if it is any of these)
+  - replacing the `erw` with a `change`/`show`-only bridge (the dashboard counts `change` as soft debt — that number must not rise);
+  - swapping `erw` for a scoped transparency flag, or a flag for `erw`;
+  - moving a marker onto / `simp`/`unfold`-ing one of **our** defs so seamcheck then reports a hidden `ours` seam (hidden ours must stay **0**);
+  - a file-level option, a `sorry`, or any statement/hypothesis change (`port_gate_check.py sigdiff port/cft` on this module must stay `rule 5 OK`);
+  - keeping the four items as `erw` under a "`rw` was tried" comment without the API lemmas below.
+
+  ## Where the debt lives
+  All four `erw` items are the single line 290:
+  ```
+  erw [hom_eqToHom_res_apply, conjCoeffHomology_hom_apply, hom_eqToHom_res_apply, map_sum]
+  ```
+  inside `theorem dcTermHomology_zero_H0Iso` (lines 252–302). After the `H0π_comp_map_apply` chain and `congr 1`, this reads off the coefficient chain of the five-factor `dcTermHomology` composite (def line 166). The two `hom_eqToHom_res_apply` applications hit `eqToHom` coefficient relabels whose two sides are **nested** `Rep.res _ (Rep.res _ A)`, while `CFT.Foundations.hom_eqToHom_res_apply` (`ChangeOfGroup.lean:726`) is stated at the **single-res** spelling `(h : Rep.res f A' = Rep.res g A')`. Unification forces the inner `?A'` to be two different reps, so plain `rw` prints "did not find an occurrence of the pattern `(Hom.hom (eqToHom ?h)) ?x`"; `erw` matches on the `Hom.hom (eqToHom _)` key and unifies the rest at default transparency, deferring the `h` equality to the trailing `rfl`. `conjCoeffHomology_hom_apply` (rfl `@[simp]`, this module line 114, added **today** by task `port-profinitecohomology-l15-1`) and `map_sum` are honest already; they ride the `erw` bracket only because the whole list is `erw`.
+
+  ## Dashboard state to cite
+  - `dashboard/annotations.json`: **no** annotations for this module (0 occurrences of `HomologyDoubleCoset`).
+  - Existing verdicts (`dashboard/definitions/`): `CFT.ProfiniteCohomology.dcTermHomology.json` = **api-lemma** (five-factor composite with eqToHom relabels; its equation lemma is the API consumers rewrite with); `CFT.ProfiniteCohomology.conjCoeffHomology.json` = **api-lemma** (l15-1 added `conjCoeffHomology_hom_apply`, seamcheck `hidden_needs_ours 2 -> 0`); `CFT.ProfiniteCohomology.homologyRes.json` = **tagged** (`@[implicit_reducible]`). None of these verdicts change in this task.
+
+  ## Inventory
+  | # | line | decl | kind | item | why it needs erw | honest fix |
+  |---|------|------|------|------|------------------|-----------|
+  | 1 | 290 | dcTermHomology_zero_H0Iso | erw | hom_eqToHom_res_apply (1st) | step (1) res-transfer eqToHom: `Rep.res φ (Rep.res (Ksub).subtype A) = Rep.res φ' (Rep.res H.subtype A)` — nested↔nested, **different middle groups** (Ksub vs H); single-res lemma cannot unify one inner `A'` | local `hom_eqToHom_res_res_apply` (two middle groups) |
+  | 2 | 290 | dcTermHomology_zero_H0Iso | erw | hom_eqToHom_res_apply (2nd) | step (3) functorial eqToHom: `Rep.res (inclusion) (Rep.res U.subtype A) = Rep.res (Lsub).subtype A` — nested↔single | local `hom_eqToHom_res_res_single_apply` |
+  | 3 | 290 | dcTermHomology_zero_H0Iso | erw | conjCoeffHomology_hom_apply | bystander: rfl `@[simp]` (l15-1), trapped in the bracket | demote to plain `rw` once #1,#2 fixed |
+  | 4 | 290 | dcTermHomology_zero_H0Iso | erw | map_sum | bystander: standard Mathlib lemma, trapped | demote to plain `rw`/`simp only` |
+
+  (The 3 `change` tactics at 445/448/462 are soft debt, counted for the before-number only; do **not** remove or add any — the count must not rise.)
+
+  ## Grouped plan (ordered by yield)
+  **Group 1 — step-(1) nested↔nested eqToHom (the first `hom_eqToHom_res_apply`).** Add a local `private` lemma in this module (namespace `CFT.ProfiniteCohomology`), generic over **two** middle groups because the step-(1) relabel's two sides have different middle groups (`Ksub U H σ` vs `H`):
+  ```
+  private theorem hom_eqToHom_res_res_apply {G' : Type u} [Group G']
+      {H₁' H₂' K' : Type u} [Group H₁'] [Group H₂'] [Group K'] {A' : Rep k K'}
+      {f : G' →* H₁'} {p : H₁' →* K'} {g : G' →* H₂'} {q : H₂' →* K'}
+      (h : Rep.res f (Rep.res p A') = Rep.res g (Rep.res q A')) (x : Rep.res f (Rep.res p A')) :
+      (Rep.Hom.hom (eqToHom h)) x = x :=
+    eq_of_heq (CFT.Foundations.hom_eqToHom_apply h x)
+  ```
+  Both carriers are `A'.V`, so `eq_of_heq` typechecks — mirror the one-line proof of the existing `hom_eqToHom_res_apply`.
+
+  **Group 2 — step-(3) nested↔single eqToHom (the second `hom_eqToHom_res_apply`).** Add a second local `private` lemma for the nested↔single shape (model the shape on `CFT.Foundations.hom_eqToHom_incl_apply`):
+  ```
+  private theorem hom_eqToHom_res_res_single_apply {G' : Type u} [Group G']
+      {H' K' : Type u} [Group H'] [Group K'] {A' : Rep k K'}
+      {f : G' →* H'} {p : H' →* K'} {g : G' →* K'}
+      (h : Rep.res f (Rep.res p A') = Rep.res g A') (x : Rep.res f (Rep.res p A')) :
+      (Rep.Hom.hom (eqToHom h)) x = x :=
+    eq_of_heq (CFT.Foundations.hom_eqToHom_apply h x)
+  ```
+  (Confirm the exact binder/universe shape against the error traces — the two eqToHom types are what `set_option pp.explicit true` prints at the two sites. Adjust binders to match; keep the proof one line.)
+
+  **Group 3 — bystanders.** Rewrite line 290 to plain `rw`:
+  ```
+  rw [hom_eqToHom_res_res_apply, conjCoeffHomology_hom_apply, hom_eqToHom_res_res_single_apply, map_sum]
+  ```
+  `rw` supplies each `h` from the `eqToHom`'s own proof term, so the deferred `rfl` side-goals that `erw` produced vanish — prune the now-dead bullet / `all_goals rfl` that followed the old `erw` if the goal closes earlier; keep the final `Finset.sum_congr` coset-sum reindex. If `map_sum` is eta-sensitive under the sum binder, use a trailing `simp only [map_sum]`. Both new lemmas are generic over Mathlib `Rep.res`/`eqToHom` only — they introduce **no** hidden-`ours` seam.
+
+  ## Procedure
+  1. **Read first:** TechDebt Part I §8 (Defeq & transparency, ~928–1588), §10 (`erw`, 1616–1824 — removal recipe order: restate source lemma at the goal's spelling → `show` → `@[simp]` seam → `@[implicit_reducible]` → scoped flag; and "`change` is the same pathology, tracked soft"), §13 (proof golf), and Part III §F40 (the policy you implement). Read `CFT.Foundations.hom_eqToHom_apply`, `hom_eqToHom_res_apply`, `hom_eqToHom_incl_apply` in `CFT/Foundations/ChangeOfGroup.lean` (the templates your new lemmas mirror).
+  2. Work **group by group**. Add the Group 1 lemma, point the first `hom_eqToHom_res_apply` at it; then Group 2; then convert the whole bracket to `rw` (Group 3).
+  3. After each group: `lake build CFT.ProfiniteCohomology.HomologyDoubleCoset`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.HomologyDoubleCoset` and read the **hidden** and **declared** rows (hidden `ours` must stay 0; list undeclared rows with non-empty `needs_ours` per §F43). Stay within PORT_STANDARD §3's per-definition budget (≤ 25 tool calls per definition).
+  4. `dashboard/tools/sweep_erw.py run --files CFT/ProfiniteCohomology/HomologyDoubleCoset.lean` is allowed **only after** the two API lemmas are in place, to confirm/demote the freed items — never as the first move.
+  5. **Verdict files:** no definition's verdict changes (both `dcTermHomology` and `conjCoeffHomology` stay `api-lemma`), so no *new* file is required; append a `tried` entry to `dashboard/definitions/CFT.ProfiniteCohomology.dcTermHomology.json` recording the two nested-res API lemmas that demote the coefficient-chain `erw` in `dcTermHomology_zero_H0Iso`, stamped `"task": "port-debt-profinitecohomology-homologydoublecoset-1"`, with the before/after `erw` count and the `seamcheck` hidden-ours-0 evidence. If a site cannot be demoted and must stay, it instead gets a recorded reason: a `construction` annotation in `dashboard/annotations.json` pointing at `dcTermHomology`'s verdict (its `eqToHom` relabels are the construction), or an `upstream` annotation naming the Mathlib declaration.
+  6. Re-run the gate: `scripts/port-gate.sh` / `python3 scripts/port_gate_check.py` for GATE PASS, and `port_gate_check.py sigdiff port/cft` on the module for `rule 5 OK`.
+
+  ## Exit criteria
+  - module green (`lake build` of the module and its reverse-deps that import it);
+  - **GATE PASS**;
+  - hidden `ours` = **0** (before and after);
+  - `erw` count strictly lower (target **4 → 0**) — OR any remaining site annotated with a cause the ledger can hold (`upstream` naming a Mathlib decl, or `construction` whose definitions have verdicts);
+  - `set_option` count not higher (stays 0);
+  - `change` count **not higher** (stays 3 — do not touch lines 445/448/462);
+  - `sigdiff` vs `port/cft` = `rule 5 OK` (adding `private` helper lemmas is additive — precedent: `conjCoeffHomology_hom_apply` was added the same way by l15-1 — but re-confirm);
+  - notes record before/after `set_option`/`erw`/`change` counts and a per-site outcome table (one row per the 4 items), plus the seamcheck hidden/declared deltas;
+  - a `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out
+  Commit the green work (compiling module + any landed lemma), leave the task status **open**, and write notes: which groups landed, the exact `pp.explicit` types of any eqToHom whose lemma shape you could not pin down, the last `seamcheck` hidden/declared numbers, and the next group to attempt. Never leave the tree non-green or the counts worse than the before-numbers.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/HomologyDoubleCoset.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 0, "erw": 4, "change": 3, "heartbeats_or_recdepth": 0, "respectTransparency": 0}.

@@ -1,0 +1,87 @@
+schema_version: '1'
+id: port-debt-foundations-completeresolutionseamnorm-1
+title: 'Debt reduction: CompleteResolutionSeamNorm.lean — 1 set_option, 3 erw: collapse LHS via completeSeam_hom_single, bridge
+  RHS with rfl @[simp] API lemmas'
+status: open
+priority: default
+depends_on: []
+summary: 'CFT/Foundations/CompleteResolutionSeamNorm.lean carries one load-bearing scoped flag (backward.isDefEq.respectTransparency=false)
+  and one three-lemma erw, both on the single theorem completeSeam_comp_dualXIso_eq_norm (plus one change, which must not
+  rise). The erw is almost certainly free debt: the chain erw[completeSeam_hom_apply, augmentation_single, completeCoseam_toLinearMap]
+  ; rw[completeSeam_functional] reconstructs exactly the pre-existing clean-spelling API lemma CFT.Foundations.completeSeam_hom_single,
+  so plain rw[completeSeam_hom_single, one_smul] should remove all three erw sites. The flag''s residual cause is the opaque
+  Mathlib carrier (standardComplex.X 0 = k[classifyingSpaceUniversalCover ...], Fin (0+1) vs Fin 1) bridged only by a respectTransparency
+  unif_hint in Mathlib''s Resolution.lean; attempt removal by routing the RHS through the tagged standardComplex.xIso (=Iso.refl)
+  and the already-@[simp] rfl lemmas Rep.norm_apply and Rep.ofMulActionDualIso_hom_hom_apply, and if it survives the per-definition
+  budget keep it and upgrade the stale monoidalgebra-refactor annotation to an upstream cause naming the Mathlib carrier.
+  Expected yield: erw 3→0 certain; flag 1→0 if the carrier bridge holds, else 1 with a crisp upstream annotation.'
+description: |
+  # Debt-reduction task: `CFT/Foundations/CompleteResolutionSeamNorm.lean`
+
+  **Task id:** `port-debt-foundations-completeresolutionseamnorm-1`
+  **Module (landed):** `CFT/Foundations/CompleteResolutionSeamNorm.lean` (168 lines, 1 theorem + 6 private helpers)
+  **Repo:** `/home/edison/workspace/CFT_clean`, integration branch local ref `port/cft`. Read baseline only via `git -C /home/edison/workspace/CFT_clean show port/cft:<path>`; edit only the working tree.
+
+  ## Counts before (verify first)
+  - scoped core `set_option`: **1** — `backward.isDefEq.respectTransparency false` (L117), on `completeSeam_comp_dualXIso_eq_norm` (no `maxHeartbeats`/`maxRecDepth`, no `linter.*`).
+  - `erw`: **3** — one `erw [completeSeam_hom_apply, augmentation_single, completeCoseam_toLinearMap]` (L150); the dashboard counts each lemma as a site.
+  - `change`: **1** — `change (1 : k) = …` (L159). This is the before-number; it is soft debt and **must not rise**.
+
+  Re-measure with `python3 dashboard/generate.py` (or `grep -nE 'set_option (backward\.isDefEq\.respectTransparency|maxHeartbeats|maxRecDepth)|\berw\b|\bchange\b'` on the file) and record the numbers in notes.
+
+  ## Edison's principle (2026-10-03, TechDebt §F40)
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and **reduction is not hiding the debt** — a site counts as reduced only when the line is gone *and* the proof is honest at standard transparency.
+
+  ## The no-hiding test (all five must hold)
+  - No `change`/`show`-only bridge swapped in for the flag or an `erw`; the file's `change` count does not rise (run the §C18 `with_implicit` absorber test on the tactics after each edit).
+  - No `erw`↔flag swap in either direction.
+  - No marker moved onto a definition; no `simp`/`unfold` of **our own** defs (`completeSeam`, `completeCoseam`, `completeSeamTensor`, `dualStandardComplex_xIso`, `ofMulActionDualIso`) that seamcheck then reports as a hidden `ours` seam — route through their rfl API lemmas.
+  - No file-level option, no `sorry`.
+  - No statement/hypothesis change: `python3 scripts/port_gate_check.py sigdiff port/cft` on the module prints `rule 5 OK`.
+
+  ## Inventory
+  | Line | Decl | Kind | Text | Why it is load-bearing | Honest fix |
+  |---|---|---|---|---|---|
+  | 117 | `completeSeam_comp_dualXIso_eq_norm` | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | Raises isDefEq to `.default` so the L150 erw (opaque `X 0` carrier), the L159 `change` (RHS `xIso.hom ≫ norm ≫ ofMulActionDualIso.hom` → `toDual∘norm`), and the trailing basis reductions unify. Opaque carrier: `(standardComplex k H).X 0 = k[((classifyingSpaceUniversalCover H).obj ⟨0⟩).V]`, bridged to `k[Fin 1 → H]` only by `unif_hint`s in Mathlib `Resolution.lean` (L210 `Action.V (Action.ofMulAction G (Fin (n+1)→G)) ≟ Fin (n+1)→G`, guarded by `backward.defeqAttrib.useBackward true`; L358 `(standardComplex k G).X n).V ≟ k[Fin (n+1)→G]`), with `respectTransparency false` needed for the defeq crossings; `Fin (0+1)` vs `Fin 1`. | Remove both crossings (Theme 1 + Theme 2), then delete flag; else keep + upstream-annotate (Theme 3). |
+  | 150 | `completeSeam_comp_dualXIso_eq_norm` | erw (1/3) | `completeSeam_hom_apply` | rfl lemma; plain `rw` misses on the opaque domain / internal-hom codomain of `completeSeam`. | Collapse the whole chain to `rw [completeSeam_hom_single, one_smul]` (Theme 1). |
+  | 150 | `completeSeam_comp_dualXIso_eq_norm` | erw (2/3) | `augmentation_single` | `ε.hom.toLinearMap (single _ 1) = 1`; opaque-carrier match. | Subsumed by Theme 1; keep the lemma (reused as plain `rw` at L153). |
+  | 150 | `completeSeam_comp_dualXIso_eq_norm` | erw (3/3) | `completeCoseam_toLinearMap` | curry/flip through the internal-hom carrier. | Subsumed by Theme 1; delete if left unused. |
+
+  Dashboard cross-refs (all read, all cited):
+  - Annotation (occurrences): `CFT.Foundations.CompleteResolutionSeamNorm::backward.isDefEq.respectTransparency=false::completeSeam_comp_dualXIso_eq_norm` — `cause: monoidalgebra-refactor`, `note: derived-from-file-level`, `test_now: false`, `depends_on: [CFT.Foundations.CompleteResolutionSeam]`. Its own `fix` already suggests @[simp] coeff lemmas for `(MonoidAlgebra.basis _ k).toDual` on `single` (extending `toDual_single`) then delete the flag.
+  - Verdicts present for every def the proof names: `CFT.Foundations.completeSeam.json`, `completeCoseam.json`, `completeSeamTensor.json` (all **tagged** `@[implicit_reducible]` wrappers), `dualStandardComplex_xIso.json` (**tagged**), `Rep.ofMulActionDualIso.json` (**api-lemma**, consumers use `ofMulActionDualIso_hom_hom_apply` + `dualStandardComplex_xIso_hom`). `completeAugmentation.json` (tagged; `completeAugmentation = Rep.standardComplex.ε k H`, an `@[implicit_reducible]` wrapper). No new def is introduced here, so no new verdict file is required unless you add a tagged wrapper or API lemma.
+  - Prior art for the exact same carrier cause, already annotated `upstream`: `CFT.Foundations.CompleteResolutionComparisonExplicit::erw=::fPos` (fix: state `standardComplex.d_apply`/`d_of` through `standardComplex.xIso`, or make the classifying-space carrier reducible).
+
+  ## Grouped plan (ordered by yield)
+  1. **Theme 1 — LHS collapse (removes all 3 erw; highest confidence).** Replace `erw [completeSeam_hom_apply, augmentation_single, completeCoseam_toLinearMap] ; rw [completeSeam_functional]` with `rw [completeSeam_hom_single, one_smul]`. `CFT.Foundations.completeSeam_hom_single` (CompleteResolutionSeam.lean:213) is stated at the clean `single g a` / `Fin 1 → H` spelling the goal carries and yields `a • (completeAugmentation k H).hom.toLinearMap`; `completeAugmentation = standardComplex.ε` (`@[implicit_reducible]`). Keep `augmentation_single` (plain `rw` at L153); delete `completeSeam_hom_apply`, `completeCoseam_toLinearMap`, `completeSeam_functional` if the linter reports them unused. Note: `completeSeam_hom_single` is itself stated under `respectTransparency false` in its own module (CompleteResolutionSeam.lean:203, a separate pre-existing site) and the goal's `single c 1` lives in the opaque `X 0` carrier, so the `rw` may still need the ambient L117 flag to key-match — if it does, the `erw` still becomes a plain `rw` (erw 3→0) and the flag's removal is Theme 2/3's concern, not a blocker for this step. Using the API lemma at the goal's spelling is honest, not an erw↔flag swap, because THIS module stops needing its own erw. After the collapse confirm the tail `rw [augmentation_single]` at L153 still fires (the LHS is now phrased via `completeAugmentation`, defeq to `standardComplex.ε` under the `@[implicit_reducible]` wrapper).
+  2. **Theme 2 — RHS bridge (clears the flag + the change; medium risk).** After the existing `rw [dualStandardComplex_xIso_hom]` (L144) and `rw [Iso.comp_inv_eq]` (L146), the RHS is `(standardComplex.xIso k H 0).hom ≫ Rep.norm _ ≫ (ofMulActionDualIso …).hom`. `standardComplex.xIso = Iso.refl` (Mathlib, Resolution.lean:202 — upstream unfold, not ours). Replace the `change` at L159 with `simp only [Iso.refl_hom, Category.id_comp, Rep.norm_apply, Rep.ofMulActionDualIso_hom_hom_apply]` (both lemmas are `@[simp]` rfl: `norm_apply (norm A).hom x = A.ρ.norm x` at Rep/Basic.lean:872; `ofMulActionDualIso_hom_hom_apply (ofMulActionDualIso S).hom.hom v = (MonoidAlgebra.basis S k).toDual v` at DualStandardComplex.lean:140), exposing `xIso` via `rw [Rep.standardComplex.xIso]` first if `Iso.refl_hom` will not fire on the def. To clear standard transparency past the opaque carrier, use the §10/§C16 recipe: transport onto `k[Fin 1 → H]` through the tagged `standardComplex.xIso` before the plain rewrites. If the module then builds with the L117 flag deleted, both the flag (1→0) and the change (1→0) are reduced honestly.
+  3. **Theme 3 — ledger fallback (zero risk).** If the Mathlib `unif_hint`/carrier defeq keeps the flag load-bearing within the §3 budget (≤25 tool calls for this one definition), **keep** the flag and replace the stale `monoidalgebra-refactor` occurrences entry with `cause: upstream` naming the Mathlib declarations (`Rep.standardComplex` / `classifyingSpaceUniversalCover` carrier; the `unif_hint`s in Resolution.lean at L210 and L358; `MonoidAlgebra.basis.toDual`), with the **measured** failure at standard transparency as `reason` (do not copy a guard name — record what the compiler actually reports). This satisfies §F40's requirement that every surviving site carry a cause the ledger can hold. This mirrors the prior-art `CFT.Foundations.CompleteResolutionComparisonExplicit::erw=::fPos` entry.
+
+  ## Procedure
+  1. Read TechDebt Part I §8 (defeq/transparency), §10 (erw), §13 (proof golf) on `port/cft` before editing.
+  2. Work group by group (Theme 1, then 2, then 3). After each group: `lake build CFT.Foundations.CompleteResolutionSeamNorm`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.CompleteResolutionSeamNorm` and read the `hidden`/`declared` rows and any non-empty `needs_ours`.
+  3. If Theme 2 introduces a tagged wrapper or an API lemma (not expected here), write one `dashboard/definitions/<def>.json` verdict file per such definition, with `task: port-debt-foundations-completeresolutionseamnorm-1`.
+  4. `sweep_erw.py run --files CFT/Foundations/CompleteResolutionSeamNorm.lean` is allowed **only after** the tags/API-lemma rewrites, to demote any `erw` they freed — not as a first move.
+  5. Update the annotation: delete the occurrences entry if the flag is gone; otherwise rewrite it per Theme 3. Keep `change` count ≤ 1.
+
+  ## Exit criteria
+  - `lake build CFT.Foundations.CompleteResolutionSeamNorm` green; **GATE PASS**.
+  - seamcheck hidden `ours` = 0 (both before and after); list any undeclared rows with non-empty `needs_ours`.
+  - `set_option` and `erw` counts strictly lower, **OR** every remaining site annotated with a cause the ledger can hold (`upstream` naming the Mathlib decl, or `construction` with verdicts). Target: erw 3→0; flag 1→0 or 1-with-upstream-annotation.
+  - `change` count not higher than 1.
+  - `python3 scripts/port_gate_check.py sigdiff port/cft` on the module: `rule 5 OK`.
+  - notes record before/after `set_option`/`erw`/`change` counts, a per-site outcome table, and a `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out
+  Commit the green work (Theme 1 alone is a valid partial landing: erw 3→0), leave the task status open, and write notes with: current counts, which themes are done, the exact failing step if Theme 2 stalled (trace at standard transparency), and whether the flag was kept-with-annotation or still pending.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/CompleteResolutionSeamNorm.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 3, "change": 1, "heartbeats_or_recdepth": 0, "respectTransparency": 1}.

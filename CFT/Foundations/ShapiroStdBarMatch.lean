@@ -119,8 +119,9 @@ lemma gci_coind_comp_shPhi (H : Subgroup G) (B : Rep k ↥H) (n : ℕ) :
       = HomologicalComplex.homologyMap
           (groupCohomology.linearYonedaObjResProjectiveResolutionIso
             (Rep.barResolution k G) B).inv n := by
-  rw [gci_barRes_inv, homologyMap_shPhi_expand]
-  exact Iso.inv_hom_id_assoc (HomologicalComplex.homologyMapIso _ n) _
+  rw [gci_barRes_inv, homologyMap_shPhi_expand,
+    ← HomologicalComplex.homologyMapIso_inv, ← HomologicalComplex.homologyMapIso_hom]
+  exact Iso.inv_hom_id_assoc _ _
 
 omit [Finite G] in
 /-- Reassociated form of `gci_coind_comp_shPhi`. -/

@@ -110,12 +110,25 @@ noncomputable def fixedRepReflBridgeIso :
     rw [hkey]
     rfl
 
+-- Transparent wrapper (`PORT_STANDARD.md` §5): `Rep.mkIso` of the known linear equivalence
+-- `fixedRepReflBridgeLinearEquiv` (an iso relabel).  See
+-- `dashboard/definitions/CFT.ClassFormations.fixedRepReflBridgeIso.json`.
+attribute [implicit_reducible] fixedRepReflBridgeIso
+
 /-- Underlying-vector action of `fixedRepReflBridgeIso.hom`: the identity on `M`. -/
 @[simp]
 lemma fixedRepReflBridgeIso_hom_apply_coe
     (x : (Rep.res eQ.toMonoidHom (Rep.quotientToInvariants M S₂)).V) :
     (((fixedRepReflBridgeIso e M S₂ S₁ eQ hcompat hker).hom.hom x :
         (Rep.quotientToInvariants (Rep.res e.toMonoidHom M) S₁).V) : M) = (x : M) :=
+  rfl
+
+/-- Underlying-vector action of `fixedRepReflBridgeIso.inv`: the identity on `M`. -/
+@[simp]
+lemma fixedRepReflBridgeIso_inv_apply_coe
+    (y : (Rep.quotientToInvariants (Rep.res e.toMonoidHom M) S₁).V) :
+    (((fixedRepReflBridgeIso e M S₂ S₁ eQ hcompat hker).inv.hom y :
+        (Rep.res eQ.toMonoidHom (Rep.quotientToInvariants M S₂)).V) : M) = (y : M) :=
   rfl
 
 end GenericReflBridge
@@ -204,6 +217,12 @@ noncomputable def residualNonposHomBridgeIso (V W : OpenNormalSubgroup G)
     (fun _ => rfl)
     (residualNonposHomKer_eq_comap V W hVW)
 
+-- Transparent wrapper (`PORT_STANDARD.md` §5): the generic `fixedRepReflBridgeIso` at fixed
+-- arguments (two `letI` normality instances, the descent witness `rfl` and the kernel
+-- identification).  See
+-- `dashboard/definitions/CFT.ClassFormations.residualNonposHomBridgeIso.json`.
+attribute [implicit_reducible] residualNonposHomBridgeIso
+
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- Underlying-vector action of `residualNonposHomBridgeIso.hom`: identity on `M`. -/
 @[simp]
@@ -230,6 +249,7 @@ lemma residualNonposHomBridgeIso_hom_apply_coe (V W : OpenNormalSubgroup G)
   rfl
 
 omit [TotallyDisconnectedSpace G] in
+set_option backward.isDefEq.respectTransparency false in
 /-- **Structural bridge lemma** reconciling `map (residualNonposHomLayerCompatMor)` with
 `map (quotToInv q̄.ker |>.map collapse) ≫ CP(eQ, bridge).inv ≫ CP(eQ, refl).hom`, so the
 honest deflation-core assembly (parent `…-3-B`) can consume PURE + POST.  Purely

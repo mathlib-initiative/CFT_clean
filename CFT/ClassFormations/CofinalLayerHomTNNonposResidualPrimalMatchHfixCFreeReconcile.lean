@@ -425,6 +425,19 @@ noncomputable def reindexAinvMap (V W : OpenNormalSubgroup G)
     map_smul' := fun c b => by apply Subtype.ext; rfl }
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+/-- Underlying-vector action of `reindexAinvMap`: the underlying `A`-vector is unchanged.
+The API consumers use instead of unfolding the definition (`PORT_STANDARD.md` §3 rule 3). -/
+lemma reindexAinvMap_apply_coe (V W : OpenNormalSubgroup G)
+    (hVW : (W : Subgroup G) ≤ (V : Subgroup G))
+    (b : (letI : (V : Subgroup G).Normal := V.isNormal'
+          letI : ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))).Normal :=
+            Subgroup.Normal.map V.isNormal' _ (QuotientGroup.mk'_surjective _)
+          (Rep.quotientToInvariants (Rep.quotientToInvariants A (V : Subgroup G))
+            ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))).V)) :
+    ((reindexAinvMap A V W hVW b).1 : A.V) = b.1.1 :=
+  rfl
+
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- The values of an `S₂ = quotOfQuot W V`-fixed element `y` of `ihom(A^W)(C^W)` are
 `V`-fixed (so land in `C^V`); needs only `hfixA` (via `A^W.ρ (mk' W v) = id`). -/
@@ -489,12 +502,8 @@ lemma reindexAinvMap_collapseReindexA (V W : OpenNormalSubgroup G)
     letI : ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))).Normal :=
       Subgroup.Normal.map V.isNormal' _ (QuotientGroup.mk'_surjective _)
     reindexAinvMap A V W hVW (collapseReindexA A V W hVW hfixA a) = a := by
-  let : (V : Subgroup G).Normal := V.isNormal'
-  let : (W : Subgroup G).Normal := W.isNormal'
-  let : ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))).Normal :=
-    Subgroup.Normal.map V.isNormal' _ (QuotientGroup.mk'_surjective _)
   apply Subtype.ext
-  rfl
+  rw [reindexAinvMap_apply_coe, collapseReindexA_coe_coe]
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- Reindex roundtrip `collapseReindexA ∘ reindexAinvMap = id` on `A^V-par`-vectors
@@ -512,13 +521,9 @@ lemma collapseReindexA_reindexAinvMap (V W : OpenNormalSubgroup G)
     letI : ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))).Normal :=
       Subgroup.Normal.map V.isNormal' _ (QuotientGroup.mk'_surjective _)
     collapseReindexA A V W hVW hfixA (reindexAinvMap A V W hVW b) = b := by
-  let : (V : Subgroup G).Normal := V.isNormal'
-  let : (W : Subgroup G).Normal := W.isNormal'
-  let : ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))).Normal :=
-    Subgroup.Normal.map V.isNormal' _ (QuotientGroup.mk'_surjective _)
   apply Subtype.ext
   apply Subtype.ext
-  rfl
+  rw [collapseReindexA_coe_coe, reindexAinvMap_apply_coe]
 
 set_option backward.isDefEq.respectTransparency false in
 /-- **Explicit fixed-layer preimage of the honest layer-compat morphism.**  Given a

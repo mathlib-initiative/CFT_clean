@@ -98,6 +98,11 @@ noncomputable def cofinalCodomainCollapseIso (U : OpenNormalSubgroup G) :
       ≪≫ hcast ≪≫ aIso.symm
   exact eCoh.symm ≪≫ e3
 
+-- Transparent wrapper (`PORT_STANDARD.md` §5): the composite `eCoh.symm ≪≫ e3` of
+-- known layer isos.  See
+-- `dashboard/definitions/CFT.ClassFormations.cofinalCodomainCollapseIso.json`.
+attribute [implicit_reducible] cofinalCodomainCollapseIso
+
 /-- **STEP B `f3` residual codomain bridge.**  Bundled RHS of the codomain-square
 commutation: the A-side collapse iso `cofinalCodomainCollapseIso U` dualised, then
 the finite heart's codomain bridge (`characterModulePontryaginDualEquiv` +
@@ -128,6 +133,11 @@ noncomputable def cofinalCodomainBridgeResidual (U : OpenNormalSubgroup G)
       (AddEquiv.toMultiplicative
         (CFT.FiniteReciprocity.tnTargetDual
           (G := G ⧸ (U : Subgroup G))).toLinearEquiv.toAddEquiv))
+
+-- Transparent wrapper (`PORT_STANDARD.md` §5): `pontryaginDualLayerCongr` of
+-- `cofinalCodomainCollapseIso` composed with the fixed codomain tail.  See
+-- `dashboard/definitions/CFT.ClassFormations.cofinalCodomainBridgeResidual.json`.
+attribute [implicit_reducible] cofinalCodomainBridgeResidual
 
 omit [TotallyDisconnectedSpace G] in
 /-- **STEP B `f3` codomain-square commutation (`class-formations-10-1-2-2-5-2`).**

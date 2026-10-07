@@ -78,8 +78,21 @@ notes: |
     naturality; plus annotations for the five load-bearing port-source `respectTransparency.types` flags. One `.types`
     flag (cofinalHomSidePosLayerResidualASideMatch) was dead and is replaced by the standard marker.
   - Long proofs: extracted `deflCupGenuine'_negOne_cochain_eq` / `deflCupGenuine'_negSucc_cochain_eq` from the 174/186-line
-    port-source proofs; three-question comments on the rest; `cofinalDomainBridge_eq_domainEvalBridge` (161 incl. 40
-    comment lines) justified in writing.
+    port-source proofs; three-question comments on the rest.
+  - Review round 2 (C4): `genuineFixedPairing_bridge` moved above `deflCupGenuine'_at_p0`; the section carrying its
+    `Submodule.module` instance (renamed `FixedLayerPairing`) now opens before it. p0's pairing block is one `rw` by the
+    bridge + `← hspec` (proof 95 -> 75 lines); negSucc's `hpair` is the bridge at `χ.inv v` + `Iso.inv_hom_id_apply`
+    (proof 118 -> 89 lines), and 10 of its 11 `Module ℤ` pins were removable (each removal compile-checked; the kept one
+    is `Submodule.module`, the section instance the bridge is stated with). Both markers stay: without them seamcheck
+    reports the two as hidden `ours` (CFT.Cup.pull); `resFixedTrivIso` dropped out of their needs.
+    NonposDomain: extracted `coe_map_mk'_self_eq_one`, `trivialFixed_map_mk'_triv` (the `htriv` copied in the bridge def and
+    the triangle), `cofinalLayerNof` (the `let Nof`, tagged — a structure literal), and the PREFIX
+    `cofinalDomainPrefix_eq` (port-source's child -4-2-2-1; instance binders `[U.Normal] [N.Normal] [Finite (G ⧸ U)]`
+    — Fintype/DecidableEq binders are unused in the type and break synthesis). The triangle is now 32 lines and,
+    after tagging the three iso composites it `unfold`s (cofinalDomainBridge, cofinalDomainCollapse, domainEvalBridge),
+    seam-free in `ours`; its marker moved to the PREFIX lemma, which still needs it (`rw [Functor.map_comp]` fails without).
+    `hcomp` was not repointed through `trivialQuotInvIso_hom_hom_apply` (the seam stays declared for the two `difficult`
+    definitions anyway); recorded in the trivialQuotInvIso verdict.
   - erw: 8 demoted by sweep_erw (dashboard/tools/sweep_erw.py, compile-verified); the 15 kept rewrites are the ones
     the sweep proved `rw` cannot do: NonposDomain 3 (`ModuleCat.comp_apply`×2, `inv_hom_apply`), ASideMatch 4
     (`reciprocityQuotientEquiv_mk`×2, `PontryaginDual.map_apply`/`layerHomToMulCont_apply`), DeflationRange 9
@@ -94,3 +107,7 @@ notes: |
   - Watch for the omit-insertion script missing `@[simp] lemma` lines (regex anchored on `lemma`): the `omit` lands on the
     next declaration and fails with "cannot omit referenced section variable".
   - Next time the gate's seam stage times out at 600 s, run it with `nohup … &` and poll: 9 modules took ~30 min.
+  - Next time a > 100-line proof repeats a block a sibling lemma proves, reuse the lemma before writing the three-question
+    comment (move the section start if the lemma needs its local instance; the reuse made 10 of 11 `Module ℤ` pins
+    removable), and rerun seamcheck on the shell left after an extraction: it can turn hidden with needs_ours = the
+    defs it `unfold`s (here three iso composites, cured by tagging).

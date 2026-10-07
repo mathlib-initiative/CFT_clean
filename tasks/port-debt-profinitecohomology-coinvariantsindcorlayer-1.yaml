@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-coinvariantsindcorlayer-1
 title: 'Debt reduction: CFT/ProfiniteCohomology/CoinvariantsIndCorLayer.lean — 0 set_option, 3 erw: demote indEquivRes_hom_mk;
   annotate 2 indMap_mk erw'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The module has 0 scoped core set_option, 3 erw, and 0 change tactics; all 3 erw live in one theorem, quotientToCoinvariantsIndCorLayerIso_hom_mk
@@ -109,3 +109,39 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 0, "erw": 3, "change": 0, "respectTransparency": 0, "heartbeats_or_recdepth": 0}.
+
+  2026-10-03 worker session (complete). Counts before → after: set_option 0 → 0; erw 3 → 0; change 0 → 0;
+  `show … from rfl` bridges 1 → 0 (the step-(6) `rw [show IndV.mk (restrictionQuotientMap K U) … = IndV.mk (subtype.comp corLayerEquiv) … from rfl]`
+  is gone too). seamcheck hidden ours 0 → 0 (only hidden row both before and after: `mk'_comp_subtype_eq`, upstream-only
+  needs QuotientGroup.*/Con.* — Mathlib convention, untouched); `quotientToCoinvariantsIndCorLayerIso_hom_mk` is an
+  hb_timeout row before (16.8 s) and after (17.1 s), unchanged. sigdiff vs port/cft: rule 5 OK. No annotation, no new
+  verdict, no new lemma needed.
+
+  Per-site outcome:
+  | line | site | outcome | mechanism |
+  |---|---|---|---|
+  | 202 | `erw [Rep.indMap_mk]` | removed | plain `rw` matches directly after `indFunctor_map` normalisation |
+  | 207 | `rw [show … from rfl]` (step 6) | removed | it only existed because the `erw` at 202 had already collapsed the step-(6) `eqToIso` by defeq; with plain `rw` the `eqToIso` survives syntactically, so `Rep.ind_eqToIso_mk (subtype_comp_corLayerEquiv (H := K) (U := U)).symm` rewrites it honestly (same lemma as step 3) |
+  | 218 | `erw [Rep.indMap_mk]` | removed | plain `rw` |
+  | 219 | `erw [indEquivRes_hom_mk]` | removed | plain `rw` |
+  All rewrites are now one `rw [...]` chain.
+  Gate (port-gate.sh, GATE PASS, ~60 min wall of which ~58 min seamcheck): the hom_mk row hits the 40M-unit hb-recheck
+  (deterministic whnf timeout, needs a superset incl. our quotientToCoinvariantsIndIso/Rep.indComp/Rep.indFunctorCompIso/
+  indEquivResLinearEquiv — all already verdict-backed, matching the needs_ours the task predicted at filing) and the
+  ours-blocked check is undecided (1M units); hidden ours 0, rules 2-4 OK. Not changed by this edit (the row was an
+  hb_timeout row at port/cft too: 16.8 s before vs 17.1 s after in the plain seamcheck).
+  Revision (orchestrator feedback, turn 2): the gate's seamcheck step was killed externally (`Terminated`, empty
+  .lake/port-seams.log -- a wall-clock kill, not a seamcheck error). No code change; re-ran `bash scripts/port-gate.sh`
+  unchanged: GATE PASS (hidden ours 0, declared ours 0, hb-recheck FAIL 1 and ours-blocked HB-TIMEOUT 1 on the same
+  pre-existing hom_mk row, 671 s for that check).
+
+  Lessons:
+  - next time the gate reports `seamcheck did not run` with stderr `Terminated` and an empty .lake/port-seams.log, it
+    was a wall-clock kill (the hom_mk row's 1M-unit ours-blocked check alone is ~11 min): re-run the gate unchanged before
+    touching Lean.
+  - next time an `erw` precedes a `rw [show … from rfl]` "realignment", try plain `rw` first and expect the realignment to
+    become an honest rewrite: the `erw` was silently consuming a later `eqToIso`/transport by defeq, which is what forced the
+    `show` bridge; the transport lemma for that step (`Rep.ind_eqToIso_mk`) then fires with `rw`.
+  - next time, do not trust a sibling module's "0/N demotable" sweep for a shared lemma: here all 3 erw (including the
+    `indMap_mk` ones predicted to hit the quotientToCoinvariantsFunctor carrier gap) demoted to plain `rw`; the "carrier gap"
+    diagnosis was an artefact of the collapsed eqToIso, not of the Mathlib functor spelling.

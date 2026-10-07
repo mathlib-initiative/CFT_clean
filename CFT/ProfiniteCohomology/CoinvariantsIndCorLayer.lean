@@ -184,7 +184,7 @@ of `Rep.ind (corLayerSubgroup K U).subtype (corLayerCoinvCoeff A U K)` indexed b
 
 Assembled by chaining the generator formulas for the eight `Iso.trans` constituents:
 `quotientToCoinvariantsIndIso_hom_mk`/`_inv_mk`, `Rep.indComp_hom_mk_index`/`_inv_mk_index`,
-`Rep.ind_eqToHom_mk`, `Rep.indMap_mk`, and `indEquivRes_hom_mk`. -/
+`Rep.ind_eqToIso_mk`, `Rep.indMap_mk`, and `indEquivRes_hom_mk`. -/
 -- blueprint.tex profinite-cohom:functor-limit (c)
 -- (generator formula for the cross-quotient `Ind`/coinvariants base change)
 theorem quotientToCoinvariantsIndCorLayerIso_hom_mk (g : G) (a : Rep.res K.subtype A) :
@@ -198,25 +198,11 @@ theorem quotientToCoinvariantsIndCorLayerIso_hom_mk (g : G) (a : Rep.res K.subty
   simp only [Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom, indFunctor_map,
     Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
   rw [quotientToCoinvariantsIndIso_hom_mk, Rep.indComp_inv_mk_index,
-    Rep.ind_eqToIso_mk (mk'_comp_subtype_eq U K), Rep.indComp_hom_mk_index]
-  erw [Rep.indMap_mk]
-  rw [quotientToCoinvariantsIndIso_inv_mk]
-  -- step (6): the `eqToIso` transport `restrictionQuotientMap = subtype ∘ corLayerEquiv`
-  -- collapses to a definitional equality under the preceding `erw`; realign the generator's
-  -- inducing hom syntactically so step (7)'s `indComp` generator formula matches.
-  rw [show Representation.IndV.mk (restrictionQuotientMap K U)
-        ((Rep.res K.subtype A).quotientToCoinvariants (U.subgroupOf K)).ρ
-        ((QuotientGroup.mk' U) g * 1)
-        (Coinvariants.mk ((Rep.res K.subtype A).ρ.comp (U.subgroupOf K).subtype) a)
-      = Representation.IndV.mk
-          ((corLayerSubgroup K U).subtype.comp (corLayerEquiv K U).toMonoidHom)
-          ((Rep.res K.subtype A).quotientToCoinvariants (U.subgroupOf K)).ρ
-          ((QuotientGroup.mk' U) g * 1)
-          (Coinvariants.mk ((Rep.res K.subtype A).ρ.comp (U.subgroupOf K).subtype) a)
-      from rfl]
-  rw [Rep.indComp_hom_mk_index]
-  erw [Rep.indMap_mk]
-  erw [indEquivRes_hom_mk]
+    Rep.ind_eqToIso_mk (mk'_comp_subtype_eq U K), Rep.indComp_hom_mk_index, Rep.indMap_mk,
+    quotientToCoinvariantsIndIso_inv_mk,
+    -- step (6): transport along `restrictionQuotientMap = subtype ∘ corLayerEquiv`
+    Rep.ind_eqToIso_mk (subtype_comp_corLayerEquiv (H := K) (U := U)).symm,
+    Rep.indComp_hom_mk_index, Rep.indMap_mk, indEquivRes_hom_mk]
   simp only [map_one, mul_one, inv_one, Module.End.one_apply, corLayerCoinvCoeff]
 
 /-- **Sealed-carrier form of the cross-quotient base change.**  Definitionally equal (by

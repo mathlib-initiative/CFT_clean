@@ -5928,26 +5928,26 @@
   "task": "port-profinitecohomology-l10-1",
   "date": "2026-10-03"
  },
- "CFT.Cup.Cohomology::backward.isDefEq.respectTransparency.types=false::cohomologyQuotEquiv_π": {
+ "CFT.Cup.Cohomology::upstream::cohomologyQuotEquiv_π": {
   "cause": "upstream",
   "needs": [
    "HomologicalComplex.cycles"
   ],
-  "note": "Declared marker carried over from port-source. Removing it breaks elaboration (`simp made no progress` at the `simp only [ModuleCat.comp_apply] at h` step, measured by deleting the marker and rebuilding CFT.Cup.Cohomology). seamcheck's load-bearing set is Mathlib-only: `HomologicalComplex.cycles` must unfold to Mathlib's `ShortComplex.cycles` of `(inhomogeneousCochains A).sc n` (our `cochainSC` is an abbrev for it). No CFT definition involved.",
-  "task": "port-cup-l20-1",
-  "date": "2026-10-01"
+  "note": "RELOCATED (port-debt-cup-cohomology-1): the `set_option backward.isDefEq.respectTransparency.types false in` marker is removed; the proof is now the term `(cochainSC A n).π_moduleCatCyclesIso_hom_apply z` (Mathlib's elementwise lemma, no `simp only … at h`) and elaborates at default settings. The `.implicit` re-check still fails on Mathlib-only constants: `groupCohomology.cocycles A n` / `groupCohomology.π` are read as `ShortComplex.cycles`/`homologyπ` of `(inhomogeneousCochains A).sc n`, which needs `HomologicalComplex.cycles` (a plain Mathlib def) to unfold. `cochainSC` is an abbrev and `cohomologyQuotEquiv` is already `@[implicit_reducible]`; no CFT definition in the set (seamcheck needs_ours = []).",
+  "task": "port-debt-cup-cohomology-1",
+  "date": "2026-10-07"
  },
- "CFT.Cup.Cohomology::backward.isDefEq.respectTransparency.types=false::mem_Zcoc_iff": {
+ "CFT.Cup.Cohomology::upstream::mem_Zcoc_iff": {
   "cause": "upstream",
   "needs": [
    "HomologicalComplex.shortComplexFunctor'",
    "HomologicalComplex.shortComplexFunctor"
   ],
-  "note": "Declared marker carried over from port-source; removing it breaks the `rw` reading `(cochainSC A n).g` as `(inhomogeneousCochains A).d n (n+1)` (measured: `Tactic rewrite failed: Did not find an occurrence of the pattern`). Load-bearing set is Mathlib-only: `HomologicalComplex.sc` is `(shortComplexFunctor ..).obj K`, whose `g` component is not exposed at `.implicit` (plus convention `Function.Injective`). Our `cochainSC`/`Zcoc` are abbrevs and not in the set.",
-  "task": "port-cup-l20-1",
-  "date": "2026-10-01"
+  "note": "RELOCATED (port-debt-cup-cohomology-1): the marker and the module's only `change` are removed; the `rw [Zcoc, LinearMap.mem_ker]` + `change` is replaced by `refine (LinearMap.mem_ker (f := (cochainSC A n).g.hom) (y := f)).trans ?_` (explicit arguments let default-transparency unification identify the carriers), and the proof elaborates without the flag. The `.implicit` re-check still fails on Mathlib-only constants: the statement itself (`Zcoc A n : Submodule k ((Fin n → G) → A)` is `ker` of `(cochainSC A n).g`) identifies `(Fin n → G) → A` with the carrier of `((inhomogeneousCochains A).sc n).X₂`, which needs `HomologicalComplex.shortComplexFunctor'`/`shortComplexFunctor` (the `sc` components) to unfold, plus convention `Function.Injective`. No CFT definition in the set (needs_ours = []).",
+  "task": "port-debt-cup-cohomology-1",
+  "date": "2026-10-07"
  },
- "CFT.Cup.Cohomology::backward.isDefEq.respectTransparency.types=false::range_cochainSC_f_succ": {
+ "CFT.Cup.Cohomology::upstream::range_cochainSC_f_succ": {
   "cause": "upstream",
   "needs": [
    "HomologicalComplex.shortComplexFunctor'",
@@ -5955,9 +5955,9 @@
    "LinearMap.range",
    "Submodule.copy"
   ],
-  "note": "Declared marker carried over from port-source; removing it breaks the `calc` (measured: `invalid 'calc' step, failed to synthesize Trans instance`). Load-bearing set is Mathlib-only: the `f` component of `HomologicalComplex.sc` (`shortComplexFunctor'`) and `LinearMap.range` (= `Submodule.copy` of `Submodule.map`). No CFT definition involved.",
-  "task": "port-cup-l20-1",
-  "date": "2026-10-01"
+  "note": "RELOCATED (port-debt-cup-cohomology-1): the marker is removed; the `calc` (whose `Trans Eq Eq` failed because its two steps live in the carriers of `(cochainSC A (m+1)).X₂` and `(inhomogeneousCochains A).X (m+1)`) is replaced by `exact (hd _).trans (congrArg _ (e1 v))`, which elaborates without the flag. The `.implicit` re-check still fails on Mathlib-only constants: the `f` component of `HomologicalComplex.sc` (`shortComplexFunctor'`/`shortComplexFunctor`) and `LinearMap.range` (= `Submodule.copy` of `Submodule.map`, convention). No CFT definition in the set (needs_ours = []).",
+  "task": "port-debt-cup-cohomology-1",
+  "date": "2026-10-07"
  },
  "CFT.ProfiniteCohomology.LayerTransportTermKernel::backward.isDefEq.respectTransparency.types=false::layerTransportTermShortComplex_exact_levelwise": {
   "cause": "construction",

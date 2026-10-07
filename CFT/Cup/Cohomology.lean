@@ -176,17 +176,13 @@ theorem cocycleClass_coe (z : groupCohomology.cocycles A n) :
     (cochainSC A n).moduleCatCyclesIso_hom_i
   exact h
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- `π ↔ mkQ` compatibility: under `cohomologyQuotEquiv`, the cohomology class
 `groupCohomology.π A n z` of a cocycle `z` corresponds to the quotient class of the
 underlying cocycle. -/
 theorem cohomologyQuotEquiv_π (z : groupCohomology.cocycles A n) :
     cohomologyQuotEquiv A n (groupCohomology.π A n z)
-      = Submodule.Quotient.mk (cocycleClass A n z) := by
-  have h := congrArg (fun f : _ ⟶ _ => (ConcreteCategory.hom f) z)
-    (cochainSC A n).π_moduleCatCyclesIso_hom
-  simp only [ModuleCat.comp_apply] at h
-  exact h
+      = Submodule.Quotient.mk (cocycleClass A n z) :=
+  (cochainSC A n).π_moduleCatCyclesIso_hom_apply z
 
 /-- Two cocycles have equal cohomology class iff their difference is a coboundary
 (`Submodule.Quotient.eq`). -/
@@ -218,7 +214,6 @@ open groupCohomology inhomogeneousCochains MonoidalCategory TensorProduct
 
 variable {k G : Type u} [CommRing k] [Group G]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Membership in the cocycles `Zⁿ` is exactly the cocycle equation `dₙ f = 0`. The
 outgoing differential of `sc n` is `d n (next n)`; via `XIsoOfEq` it agrees, up to a
 linear isomorphism of the (defeq) target objects, with `d n (n+1) = d A n`. -/
@@ -237,9 +232,7 @@ theorem mem_Zcoc_iff (A : Rep k G) (n : ℕ) (f : (Fin n → G) → A) :
     congrArg
       (fun φ : (inhomogeneousCochains A).X n ⟶ (inhomogeneousCochains A).X (n + 1) => φ.hom f)
       (inhomogeneousCochains.d_def A n)
-  rw [Zcoc, LinearMap.mem_ker]
-  change (cochainSC A n).g.hom (f : (cochainSC A n).X₂) = 0 ↔
-    (inhomogeneousCochains.d A n).hom f = 0
+  refine (LinearMap.mem_ker (f := (cochainSC A n).g.hom) (y := f)).trans ?_
   rw [hcomp, hdd]
   have hinj : Function.Injective e.hom.hom :=
     Function.LeftInverse.injective (g := e.inv.hom) (fun x => by
@@ -254,7 +247,6 @@ theorem d_iCocycles_eq_zero (A : Rep k G) (n : ℕ) (c : groupCohomology.cocycle
     (inhomogeneousCochains.d A n).hom (groupCohomology.iCocycles A n c) = 0 :=
   (mem_Zcoc_iff A n _).mp (cocycleClass_coe A n c ▸ (cocycleClass A n c).2)
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The incoming differential of the degree-`m+1` short complex is `d_m`, up to the
 `prev (m+1) = m` reindexing of its source object; hence its range (a submodule of
 the degree-`m+1` cochains) agrees with the range of `d_m`. -/
@@ -280,9 +272,7 @@ theorem range_cochainSC_f_succ (A : Rep k G) (m : ℕ) :
     exact ⟨e.hom.hom v, (hd v).symm⟩
   · rintro _ ⟨v, rfl⟩
     refine ⟨e.inv.hom v, ?_⟩
-    calc (cochainSC A (m + 1)).f.hom (e.inv.hom v)
-        = ((inhomogeneousCochains A).d m (m + 1)).hom (e.hom.hom (e.inv.hom v)) := hd _
-      _ = ((inhomogeneousCochains A).d m (m + 1)).hom v := by rw [e1]
+    exact (hd _).trans (congrArg _ (e1 v))
 
 /-- Membership in the coboundaries `Bⁿ` (as a submodule of `↥Zⁿ`) is preimage under
 `Zⁿ.subtype` of the range of the incoming differential `dₙ₋₁`. -/

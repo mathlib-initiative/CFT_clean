@@ -1,7 +1,7 @@
 schema_version: "1"
 id: slop-duality-l11-1
 title: "Slop-port 3 CFT.Duality module(s), import level 11: CoordinateAgreementPos, FreeBijectivityOnePrimary, GeneralBijectivityPosDualSES"
-status: open
+status: complete
 priority: default
 depends_on: [slop-duality-l06-1, slop-duality-l07-1, slop-duality-l09-1, slop-duality-l10-1]
 summary: "Copy 3 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 and make them BUILD GREEN as real proofs. Slop track: no cleanup, only honesty (zero sorry/axiom) + build. See prompts/worker.md."
@@ -16,3 +16,5 @@ description: |
     - `CFT/Duality/GeneralBijectivityPosDualSES.lean` (273 lines)
 notes: |
   Generated 2026-10-07 by scripts/gen_slop_tasks.py (slop track).
+  2026-10-07 worker: all 3 modules ported verbatim from port-source; built green with no changes.
+  Census total 0 sorries, 0 axioms; scripts/slop-gate.sh -> SLOP GATE PASS (5202 jobs).

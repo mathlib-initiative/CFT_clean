@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-tatenegonenaturality-1
 title: 'Debt reduction: ProfiniteCohomology.TateNegOneNaturality — 2 set_option, 1 erw: mirror flag-free degree-0 sibling,
   retest range-lemma flag'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'This module has 3 debt sites: two `backward.isDefEq.respectTransparency false` flags (lines 52, 134) and one `erw`
@@ -80,3 +80,21 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 1, "change": 1, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-08) — DONE. Counts before → after: set_option_core 2 → 0, erw 1 → 0, change 1 → 1 (line 106,
+  the untouched def-proof of `compatibleNormKerMap`), respectTransparency 2 → 0. Proof-only edits; sigdiff vs port/cft
+  and vs port-source: rule 5 OK. GATE PASS (hidden ours 0, declared ours 0).
+
+  Per-site outcome:
+  | site | decl | outcome |
+  |---|---|---|
+  | flag l.52 | normShortComplex_range_toCycles | removed; proof is now the term `(LinearMap.range_codRestrict _ _ _).trans (congrArg _ (range_d₁₀_eq_coinvariantsKer A))`. Row still fails `.implicit` on Mathlib-only constants (LinearMap.ker, Set.singleton: Mathlib's abbrev `ShortComplex.moduleCatToCycles` passes `moduleCat_zero_apply` where `codRestrict` wants `∈ ker`) → RELOCATED to `TateNegOneNaturality::upstream::normShortComplex_range_toCycles`. No CFT lemma was needed (`rw [LinearMap.range_codRestrict]` fails flag-free even after `rw [ShortComplex.moduleCatToCycles]` — motive not implicit-type-correct; `refine`/term `.trans` works). |
+  | flag l.134 + erw l.160 | tateComplexIsoOfCompatiblePair_hom_f_negOne | both removed by the degree-0-twin idiom (`rw [tateComplexIsoOfCompatiblePair_hom, comp_f, ← relabelChains_comp, comp_f]; rfl`, then `rw [hf]; exact groupHomology.chainsMap_f_0_comp_chainsIso₀ e.symm.toMonoidHom _`). Row fails `.implicit` only on Mathlib constants (ConnectData.X/cochainComplex/map + resSymmResHom's Mathlib internals) → RELOCATED to `TateNegOneNaturality::upstream::tateComplexIsoOfCompatiblePair_hom_f_negOne`. |
+  The two `transparency-drift` occurrence annotations were deleted. No definition tagged, no API lemma added, so no verdict
+  files written (needs_ours = [] on every row). Pre-existing hidden upstream rows (`tateCohomologyIsoOfCompatiblePair_negOne_conj`,
+  `compatible_hom_coinvariantsKer_le`) unchanged.
+
+  Lessons:
+  - next time a closing Mathlib lemma's RHS differs from the goal only by a `Rep.res` relabel (`ψ.toModuleCatHom` vs `φ.hom.toModuleCatHom`), try `rw [hf]; exact <lemma> f _` before `erw …; congr 1`: `exact` unifies up to the defeq, while `rw [<lemma>]` fails because the rewritten goal is not `.implicit`-type-correct.
+  - next time `rw [LinearMap.range_codRestrict]` fails on `S.moduleCatToCycles` (Mathlib abbrev), use the term `(LinearMap.range_codRestrict _ _ _).trans …` — no flag, no CFT lemma needed; the remaining seam is upstream (annotate `::upstream::`).
+

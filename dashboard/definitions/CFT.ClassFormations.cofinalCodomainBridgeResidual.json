@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.cofinalCodomainBridgeResidual",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on all four of cofinalNonposASideFactor, cofinalCodomainBridge, cofinalCodomainCollapseIso, cofinalCodomainBridgeResidual",
+   "outcome": "cofinalNonposASideFactor_trans_cofinalCodomainBridge (CofinalLayerCodomainBridgeCompat) becomes seam-free for ours: remaining load-bearing set is Mathlib's groupCohomology.functor only; full build green",
+   "evidence": "seamcheck needs before: [cofinalCodomainBridge, cofinalCodomainBridgeResidual, groupCohomology.functor, cofinalCodomainCollapseIso, cofinalNonposASideFactor]; after: [groupCohomology.functor]"
+  }
+ ],
+ "reason": "Transparent wrapper: `pontryaginDualLayerCongr cofinalCodomainCollapseIso` composed with the fixed codomain tail (CFT/ClassFormations/CofinalLayerCodomainBridgeCompat.lean).",
+ "task": "port-classformations-l64-1",
+ "date": "2026-10-07"
+}

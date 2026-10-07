@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.collapseReindexA",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma collapseReindexA_coe_coe (rfl) in CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeDefs.lean; repointed reindexAinvMap_collapseReindexA / collapseReindexA_reindexAinvMap (`Subtype.ext; rfl` → `Subtype.ext; rw [reindexAinvMap_apply_coe, collapseReindexA_coe_coe]`)",
+   "outcome": "both roundtrip lemmas no longer need it",
+   "evidence": "seamcheck before: both rows need [collapseReindexA, reindexAinvMap]"
+  }
+ ],
+ "reason": "Structure literal carrying fixedness proofs (not a wrapper); its underlying-vector API is the consumer interface.",
+ "task": "port-classformations-l64-1",
+ "date": "2026-10-07"
+}

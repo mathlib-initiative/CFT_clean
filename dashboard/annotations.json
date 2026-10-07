@@ -1,4 +1,37 @@
 {
+ "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeBridge::backward.isDefEq.respectTransparency.types=false::tateCP_inv_comp_refl_hom": {
+  "cause": "upstream",
+  "needs": [
+   "MulEquiv.toMonoidHom"
+  ],
+  "note": "Only Mathlib's `MulEquiv.toMonoidHom` must unfold (the `Rep.resFunctor e.toMonoidHom` naturality hypothesis); the `.types` option is load-bearing (build fails without it: unsolved goals, l64-1)."
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeBridge::backward.isDefEq.respectTransparency=false::nonposHomHfixCFreeDeflBridge": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.fixedRepReflBridgeLinearEquiv",
+   "CFT.ClassFormations.layerCompatMorOfTrivial"
+  ],
+  "note": "The inner `hmor : residualNonposHomLayerCompatMor = (quotientToInvariantsFunctor …).map coll ≫ bridge.inv` closes by `Rep.hom_ext; rfl` through the structure-built `layerCompatMorOfTrivial`/`fixedRepReflBridgeLinearEquiv` (verdict `difficult`, port-classformations-l64-1: the statement only typechecks by unfolding Mathlib's `quotientToInvariantsFunctor`, and the elementwise route through `_apply_coe` hits the toIntModule/hV2 diamond). The wrappers `residualNonposHomBridgeIso`, `fixedRepReflBridgeIso`, `residualNonposHomLayerCompatMor` were tagged in l64-1 and left the set. Marker added by l64-1 to declare the seam."
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeReconcile::backward.isDefEq.respectTransparency.types=false::cofinalNonposHomSideLayerResidualPrimalMatchHfixCFreePRE": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.homLayerCoeffReductionIso",
+   "CFT.ClassFormations.homFixedRepIsoOfSubgroup"
+  ],
+  "note": "seamcheck could not minimise this row (`.default` re-check ran out of heartbeats, captured=false); the `ours` part of the recorded set is the coefficient-reduction iso `homLayerCoeffReductionIso` (verdict `api-lemma`, port-slab-18-followup-1) and `homFixedRepIsoOfSubgroup` (verdict `difficult`, port-duality-l48-4) — cited, budget not re-spent. port-source's own marker; it is not load-bearing for elaboration (build green without it, l64-1) and is kept as the declaration."
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeReconcile::backward.isDefEq.respectTransparency.types=false::sfixedImageVfixed": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.ihom",
+   "Representation.invariants",
+   "Representation.ofQuotient",
+   "LinearMap.restrict"
+  ],
+  "note": "Only Mathlib definitions unfold (the `Rep.ihom` carrier read as linear maps, the `quotientToInvariants` subrepresentation); the `.types` option is load-bearing (rewrite fails without it, l64-1)."
+ },
  "CFT.ClassFormations.FlexibilityUNCarrierDescent::upstream::iInf_range_residualNormImage_le_range_unInclusion": {
   "cause": "upstream",
   "needs": [

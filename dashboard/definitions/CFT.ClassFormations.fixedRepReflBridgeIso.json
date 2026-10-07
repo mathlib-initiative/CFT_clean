@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ClassFormations.fixedRepReflBridgeIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] (attribute after the def, CFT/ClassFormations/CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeBridge.lean)",
+   "outcome": "dropped from nonposHomHfixCFreeDeflBridge's load-bearing set; build green",
+   "evidence": "see CFT.ClassFormations.residualNonposHomBridgeIso.json (same seamcheck run)"
+  },
+  {
+   "fix": "API lemma fixedRepReflBridgeIso_inv_apply_coe (rfl), beside the existing _hom_apply_coe",
+   "outcome": "added; consumers can read the inverse elementwise",
+   "evidence": "CFT/ClassFormations/CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeBridge.lean"
+  }
+ ],
+ "reason": "Iso relabel: `Rep.mkIso` of the known linear equivalence `fixedRepReflBridgeLinearEquiv` plus its equivariance proof.",
+ "task": "port-classformations-l64-1",
+ "date": "2026-10-07"
+}

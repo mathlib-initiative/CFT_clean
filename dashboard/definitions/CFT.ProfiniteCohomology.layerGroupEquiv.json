@@ -6,9 +6,14 @@
    "fix": "repoint `layerGroupEquiv_symm_mk` to the rfl-API lemma `layerGroupEquiv_mk` instead of `Subtype.ext rfl`",
    "outcome": "layerGroupEquiv removed from the load-bearing set of layerGroupEquiv_symm_mk (residual: MonoidHom.range, Subgroup.copy, Set.range — Mathlib)",
    "evidence": "seamcheck CFT.ProfiniteCohomology.LayerCoefficients (.lake/seams_a.json needs_ours [layerGroupEquiv] vs .lake/seams_b.json [])"
+  },
+  {
+   "fix": "CFT.ProfiniteCohomology.ContinuousInfResUSideColimitConjIntrinsic.uSideLayerQuotConj_ordinary_square: the two `show ((f_L …) : G ⧸ V) = … from rfl` steps of `hHom` replaced by a local `hL := congrArg Subtype.val (layerGroupEquiv_mk _ _ u')` and `rw [hL, layerHom_apply, …]` (plus the new rfl lemma uSideQuotConjContinuousMulEquiv_symm_mk for f_b)",
+   "outcome": "WORKS: layerGroupEquiv leaves the row's needs_ours (now []); the flag is removed; the residual `.implicit` failure is Mathlib-only (MonoidHom.range/Subgroup.copy/Set.range of `layerGroupEquiv_mk`'s `⟨h, rfl⟩`, Subgroup.inclusion/eqToHom, …) and is recorded as an `upstream` annotation",
+   "evidence": "seamcheck --cache none CFT.ProfiniteCohomology.ContinuousInfResUSideColimitConjIntrinsic (.lake/seams2.json: uSideLayerQuotConj_ordinary_square needs_ours [])"
   }
  ],
  "reason": "A composite `quotientMulEquivOfEq … ≪≫ quotientKerEquivRange …` of Mathlib group isos; `layerGroupEquiv_mk` is its rfl-API on classes.",
- "task": "port-profinitecohomology-l07-2",
- "date": "2026-10-04"
+ "task": "port-debt-profinitecohomology-continuousinfresusidecolimitconjintrinsic-1",
+ "date": "2026-10-07"
 }

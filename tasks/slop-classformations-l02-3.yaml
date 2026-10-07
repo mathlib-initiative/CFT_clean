@@ -1,7 +1,7 @@
 schema_version: "1"
 id: slop-classformations-l02-3
 title: "Slop-port 1 CFT.ClassFormations module(s), import level 2: NakayamaTateNonposResidualASideLeg"
-status: open
+status: complete
 priority: default
 depends_on: [slop-classformations-l01-1]
 summary: "Copy 1 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 and make them BUILD GREEN as real proofs. Slop track: no cleanup, only honesty (zero sorry/axiom) + build. See prompts/worker.md."
@@ -14,3 +14,9 @@ description: |
     - `CFT/ClassFormations/NakayamaTateNonposResidualASideLeg.lean` (380 lines)
 notes: |
   Generated 2026-10-07 by scripts/gen_slop_tasks.py (slop track).
+  2026-10-07 slop session: ported NakayamaTateNonposResidualASideLeg verbatim + fixes:
+  retirement renames (fixedRep -> Rep.quotientToInvariants, infTransEquiv ->
+  QuotientGroup.quotientQuotientEquivQuotient, Foundations.tateCohomology(Functor) -> Mathlib root),
+  `(k := ℤ)` -> `(R := ℤ)` on tateCohomologyFunctor, `map_hom_congr` -> `groupCohomology.map_congr`,
+  dropped `simp only [fixedRep]` unfolds (Rep.quotientToInvariants is a real def; unfolding it timed out).
+  Whole-tree build green, census 0, SLOP GATE PASS.

@@ -1,0 +1,91 @@
+schema_version: '1'
+id: port-debt-cup-tatenegchainrepr-1
+title: 'Debt reduction: CFT.Cup.TateNegChainRepr — 1 set_option, 3 erw: hypothesis-side iso cancel + native ConnectData-carrier
+  rewrites'
+status: open
+priority: default
+depends_on: []
+summary: 'CFT/Cup/TateNegChainRepr.lean (290 lines) carries 1 scoped core set_option (respectTransparency=false on negTateCyclesIso_inv_iCycles)
+  and 3 erw lemma-sites (2 in homologyπ_negTateCyclesIso, 1 in homologyπ_tateNegTateCycle); 0 change tactics. All three sites
+  root in one deep cause — Mathlib''s tateComplexConnectData / CochainComplex.ConnectData.X carrier junction between tateComplex
+  A and its restriction .cochainComplex presentation — so the honest-reduction order is: (1) E3, the most tractable, where
+  the sibling plain-rw `hom_inv_apply at hel` one line above proves the hypothesis side works, so restructure the final `inv_hom_apply`
+  cancellation onto hel; (2) E1/E2 via a native-spelling restrictionHomologyIso naturality junction lemma then sweep_erw;
+  (3) S1 via a §13 restructure to drop the residual eqToHom pair, else keep the flag with its upstream annotation refreshed
+  (needs are Mathlib-only). Exit allows strictly-lower counts OR every survivor annotated with a cause the ledger can hold;
+  change count must not rise; sigdiff rule 5 OK.'
+description: |
+  # Debt reduction — CFT/Cup/TateNegChainRepr.lean (task port-debt-cup-tatenegchainrepr-1)
+
+  **Module:** `CFT/Cup/TateNegChainRepr.lean` (290 lines, landed on `port/cft`).
+  **Counts before:** 1 scoped core `set_option` (`backward.isDefEq.respectTransparency false`, on `negTateCyclesIso_inv_iCycles`, line 211), 3 `erw` lemma-sites across 2 `erw` tactics in 2 declarations (2 lemmas in one `erw` in `homologyπ_negTateCyclesIso` at lines 119–120, 1 in `homologyπ_tateNegTateCycle` at line 179), 0 `change` tactics, 0 heartbeat/recDepth flags. No `linter.*` flags in scope. (The dashboard `marker_erw` is a per-declaration boolean, so `python3 dashboard/generate.py` reports 2 declarations-with-erw; the "3" here counts the individual erw lemma-sites E1/E2/E3. The two term-level `show` at lines 83 and 107 are `show … from`/`show … by` terms, NOT `change`/`show` tactics, so they correctly do not count toward the `change` soft-debt metric, which matches only a line-initial `change`.)
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle slots do debt reduction on `set_option`s and `erw`s in landed modules, and reduction is NOT hiding the debt.
+
+  **The no-hiding test — a site is reduced only when the line is gone AND:**
+  - the fix is honest at standard transparency (fix at the definition with `@[implicit_reducible]` + a `dashboard/definitions/` verdict, an API lemma at the goal's spelling used by plain `rw`/`simp`, a `@[simp]` junction lemma, a §13 restructure, or a genuinely cheaper proof for heartbeats/recDepth); and
+  - it is NOT a `change`/`show`-only bridge (the dashboard counts `change` as soft debt — that number must not rise); and
+  - it is NOT an `erw`↔flag swap, a marker moved onto the definition (def-level markers are §P3 debt), a `simp`/`unfold` of our own def that seamcheck then flags as a hidden `ours` seam, a file-level option, or a `sorry`; and
+  - it makes NO statement/hypothesis change (`python3 scripts/port_gate_check.py sigdiff port/cft CFT/Cup/TateNegChainRepr.lean` must print `rule 5 OK`).
+
+  Both mechanical sweeps (§C6, §C19) already stripped every flag the compiler did not insist on: every remaining site here is load-bearing, so this is proof/definition work under PORT_STANDARD §3's per-definition budget (≤ 25 tool calls per definition), not a sweep.
+
+  ## The one deep cause
+
+  All four sites root in a single junction: Mathlib's `tateComplexConnectData A` / `CochainComplex.ConnectData.X` carrier that identifies the native Tate complex `tateComplex A` with its restriction presentation `(tateComplexConnectData A).cochainComplex`. Both `tateComplex` and `tateComplexConnectData` are **Mathlib** declarations (neither is defined anywhere in `CFT`). The existing `upstream` annotation for S1 records that the load-bearing set is Mathlib-only (needs: `ConnectData.X`, `restrictionXIso`, `embeddingUpIntLE`, `restriction`, `eqToHom`, `eqToIso`, `Embedding.mk'`, `ConnectData.cochainComplex`, `Eq.mpr`), so **there is nothing of ours to tag** — the honest levers are native-spelling API/junction lemmas and §13 restructuring, not `@[implicit_reducible]`.
+
+  Note on `tateCohomologyIsoGroupHomology` (the iso `isoGH` cancelled at line 179): it is already `@[implicit_reducible]` (CFT/Foundations/Tate.lean:119) and already carries a `dashboard/definitions/CFT.Foundations.tateCohomologyIsoGroupHomology.json` verdict (verdict `tagged`, task port-profinitecohomology-l01-7-1); its annotation was deleted when it was tagged. **Do not re-tag it.** The goal-side `erw [ModuleCat.inv_hom_apply]` at line 179 survives *despite* that tag, which is further confirmation that the residual mismatch is the Mathlib `tateCohomology`/`homology` spelling of the composite, not an untagged wrapper of ours.
+
+  ## Inventory
+
+  | # | line | declaration | kind | why it is there (short) |
+  |---|------|-------------|------|-------------------------|
+  | E3 | 179 | `homologyπ_tateNegTateCycle` | erw | `ModuleCat.inv_hom_apply`: composite `homologyπ ≫ (tateCohomologyIsoGroupHomology …).hom` is typed only up to Mathlib `tateCohomology`/`homology` unfold, so `rw` sees no `inv (hom ?x)`. The plain `rw [ModuleCat.hom_inv_apply] at hel` one line above shows the hypothesis side DOES match — but that line cancels `negTateCyclesIso`, a DIFFERENT iso from the `isoGH` cancelled by the goal-side erw. |
+  | E1 | 119 | `homologyπ_negTateCyclesIso` | erw | `homologyπ_restrictionHomologyIso_inv_assoc`: goal's `(tateComplex A).homologyπ` vs the lemma's `restrictionHomologyIso` of `(tateComplexConnectData A).cochainComplex` agree only through Mathlib's `ConnectData.X` carrier; goal not type-correct at `.implicit`. |
+  | E2 | 120 | `homologyπ_negTateCyclesIso` | erw | `homologyπ_naturality`: same ConnectData carrier as E1, applied at the naturality step (second lemma of the same `erw` as E1). |
+  | S1 | 211 | `negTateCyclesIso_inv_iCycles` | respectTransparency | After the `simp only`, goal is `iCycles ≫ eqToHom _ ≫ eqToHom _ = groupHomology.iCycles A n`; the two `eqToHom`s compose only across `(tateComplexConnectData A).cochainComplex.X (Int.negSucc n)` vs `↧((Fin n → G) →₀ A)` (Mathlib `ConnectData.X`/`restrictionXIso`). Already annotated `upstream` (task port-cup-l09-2); removal tried and failed there. |
+
+  Existing ledger state to cite, not re-spend: `dashboard/annotations.json` key `CFT.Cup.TateNegChainRepr::backward.isDefEq.respectTransparency=false::negTateCyclesIso_inv_iCycles` (cause `upstream`, Mathlib-only needs, removal-tried evidence in its note, task port-cup-l09-2, date 2026-10-01). No `dashboard/definitions/` verdict exists for any definition DECLARED IN this module (`negTateCyclesIso`, `homologyπ_negTateCyclesIso`, `tateNegTateCycle`, `tateNegClassHomCochainCycle`, `homologyπ_tateNegTateCycle`, `tateCohomologyIsoLinearYonedaHomology_hom_tateNegClass`, `negTateCyclesIso_inv_iCycles`, `iCycles_tateNegTateCycle`, `iCycles_tateNegClassHomCochainCycle`). Verdict files that DO exist on the dependency path — `CFT.Foundations.tateCohomologyIsoGroupHomology.json` (tagged), `CFT.Foundations.tateNegClass.json`, `CFT.Cup.tateNegClass.json`, siblings `CFT.Cup.tateNegTwoTateCycle.json` / `CFT.Foundations.tateNegTwoSeamBottom.json` (the n=1 module) — are for inherited/other-module definitions, not this module's declarations. Inherited `CFT.Foundations.*` definitions on the path (`tateCohomologyIsoGroupHomology`, `tateNegClass`, `tateCohomology_def`, `reduceCycle`, `reduce`) carry NO entries in `annotations.json` today (`tateCohomologyIsoGroupHomology`'s was removed when it was tagged).
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group 1 (E3, line 179).** Attempt a §13 restructure: push the `inv_hom_apply` cancellation off the goal and onto `hel`. Derive the cancelled identity on `hel`, close with `rw [← hel]`/`exact`. BUT be realistic about the yield: the n=1 sibling `homologyπ_tateNegTwoTateCycle` (CFT/Cup/TateNegTwoChainRepr.lean, handled under the SAME task port-cup-l09-2) applies BOTH `ModuleCat.hom_inv_apply` AND `ModuleCat.inv_hom_apply` to `hel` as PLAIN rw (its line 99) and STILL keeps a goal-side `erw [ModuleCat.inv_hom_apply]` (its line 105), because that erw cancels `isoGH` = `tateCohomologyIsoGroupHomology` (typed up to Mathlib's `tateCohomology`/`homology` unfold), a different iso from the hypothesis-side `hom_inv_apply`. Pushing the `isoGH` cancellation onto `hel` (e.g. via `congrArg isoGH.inv`) faces the same syntactic mismatch, so it may still need an `erw` on `hel`. Treat this as an attempt, not a sure win. Optional alternative: add one `_apply` API lemma for `CFT.Foundations.tateCohomologyIsoGroupHomology` at the goal's `tateNegClass`/`groupHomology.π` spelling and, if added, write its `dashboard/definitions/` verdict (do NOT re-tag `tateCohomologyIsoGroupHomology` — it is already `@[implicit_reducible]`). **Keep-with-cause fallback for E3:** if neither the restructure nor the API lemma lands, keep the `erw` and produce a `sweep_erw.py run --files CFT/Cup/TateNegChainRepr.lean` verdict, naming that run in the site comment with the Mathlib `tateCohomology`/`homology` spelling as the cause (nothing of ours to tag). Target: 3 erw → 2 if the restructure succeeds, else E3 kept-with-cause.
+
+  **Group 2 (E1+E2, lines 119–120).** One native-spelling `@[simp]`/rfl junction lemma for the `restrictionHomologyIso`+`homologyπ`-naturality composite at the `tateComplex A` spelling, then plain `rw`. Nothing of ours to tag (`tateComplexConnectData` is Mathlib and absent from the load-bearing set). The junction lemma must be stated at the native spelling and must NOT be proved by unfolding one of our defs (`negTateCyclesIso` etc.) in a way seamcheck flags as a hidden `ours` seam. If no native rewrite matches, keep as erw with a `sweep_erw.py run` verdict and name that run in the site comment, documenting the Mathlib `ConnectData.X` carrier cause.
+
+  **Group 3 (S1, line 211) — lowest yield.** §13 restructure to avoid unfolding `restrictionLEIso` to `restrictionLEIso_inv_f`+`restrictionXIso` (the source of the residual eqToHom pair). If the goal stays not-type-correct at `.implicit` with Mathlib-only needs, keep the flag and refresh the existing `upstream` annotation under this task id (re-run seamcheck, confirm `needs_ours = []`, update note + date).
+
+  ## Procedure
+
+  1. Read TechDebt Part I §8 (defeq & transparency, the absorber test), §10 (`erw` removal recipe and sweep_erw semantics), §13 (proof golf) on `port/cft` before touching anything.
+  2. Work group by group, in the order above (Group 1 → 2 → 3). Stay within PORT_STANDARD §3's ≤ 25 tool calls per definition.
+  3. After each group: `lake build CFT.Cup.TateNegChainRepr` then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Cup.TateNegChainRepr` and read the hidden/declared rows (hidden `ours` must be 0; also list any undeclared row with a non-empty `needs_ours`, per §F43).
+  4. For every definition you give a new `_apply`/junction API lemma, write one `dashboard/definitions/<Definition>.json` verdict file with `"task": "port-debt-cup-tatenegchainrepr-1"` (same shape as `dashboard/definitions/CFT.Cup.tateNegTwoTateCycle.json`: `definition`, `verdict`, `tried` with fix/outcome/evidence, `reason`, `task`, `date`). (Do NOT add an `@[implicit_reducible]` + verdict for `tateCohomologyIsoGroupHomology`; it is already tagged with an existing verdict.)
+  5. `sweep_erw.py run --files CFT/Cup/TateNegChainRepr.lean` is allowed only AFTER any tags/API lemmas are in, to demote what they freed (it tests scratch copies only; `--files` is a substring match, so passing the exact path keeps the run to this target). Re-test any accepted split inside a flagged declaration with the flag switched on for that one tactic (§8/§10 absorber test) before keeping it.
+  6. For any erw/flag that stays, record its cause: an `upstream` annotation naming the Mathlib declaration (S1 already has one — refresh it), or for a surviving erw the `sweep_erw` verdict named in the site comment. Do NOT write the word "erw" in a prose comment in a way seamcheck's `weak_markers` grep would flag (keep the existing "`rw` tried" phrasing style).
+
+  ## Exit criteria
+
+  - Module green: `lake build CFT.Cup.TateNegChainRepr` succeeds.
+  - `GATE PASS` (`bash scripts/port-gate.sh` / the module's gate).
+  - Hidden `ours` seams = 0 (seamcheck, before and after).
+  - `set_option` and `erw` counts strictly lower than before (1 / 3) OR every remaining site annotated with a cause the ledger can hold (an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions have verdicts; for a surviving erw, a `sweep_erw` verdict named in the comment).
+  - `change` count NOT higher than 0.
+  - `python3 scripts/port_gate_check.py sigdiff port/cft CFT/Cup/TateNegChainRepr.lean` prints `rule 5 OK`.
+  - Notes record before/after `set_option`/`erw`/`change` counts (via `python3 dashboard/generate.py` marker counts, or by counting erw lemma-sites — NOT a bare `grep -c erw`, which also matches the two `-- `erw` kept` comment lines), seamcheck before/after, and a per-site outcome table (E1/E2/E3/S1: reduced | kept-with-cause).
+  - A `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out of budget
+
+  Commit the green work (module must build), leave the task status open, and write notes capturing: which sites were reduced vs still open, the exact next step for each open site, any `sweep_erw` verdicts obtained, and the before/after counts so far. Never leave the module red; never land a hidden `ours` seam or a bare flag without its annotation.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Cup/TateNegChainRepr.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 3, "change": 0, "respectTransparency": 1, "heartbeats_or_recdepth": 0}.

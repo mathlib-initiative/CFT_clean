@@ -1,7 +1,7 @@
 schema_version: '1'
 id: port-slab-18-followup-1
 title: 'Re-try two diamond-based difficult verdicts (homLayerCoeffReductionIso, genuineResIhomFixedIso) with the explicit-hV2 ext idiom'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: The slab-18 finalize found that two standing `difficult` verdicts cite, as the intrinsic obstruction, the
@@ -38,3 +38,27 @@ description: |
   with the gate flags (`--cache none --uncaptured-ours-check-units 1000000`), `bash scripts/port-gate.sh` → GATE PASS.
 notes: |
   Filed 2026-10-07 by port-slab-18-finalize (worktree_000552).
+  Done 2026-10-08 (worktree_000565). Both `difficult` verdicts overturned -> `api-lemma`; all three declared consumer
+  seams removed (markers + annotations deleted):
+  - homLayerCoeffReductionOrdinarySquare (HomLayerCoeffReductionInfNat): existing `homLayerCoeffReductionIso_symm_hom_apply_coe`
+    suffices. Keep `homReducedCoeffMap` folded (dropped from the opening `rw`) so `homReducedCoeffMap_hom_apply_coe` applies;
+    rewrite `fixedIncl` at linear-map level BEFORE ext (`Rep.hom_comp_toLinearMap _ (fixedIncl hUK)`, `fixedIncl_hom_toLinearMap`).
+    Row now hidden with Mathlib-only needs.
+  - genuineCoeffDescent_eq_genuinePhiOfPsi (GenuineCoeffDescentReconcile) and evalPairing_genuineFixed_bridge
+    (DeflationCupProjectionGenuineDecoupled): new API lemmas `genuineResIhomFixedIso_inv_hom_apply_coe`
+    (FiniteNakayamaTatePontryaginNatDeflGenuineRecon) and `ihomCongr_hom_apply_apply` (CofinalLayerHomTNPosResidualCoeffTransport).
+  homFixedRepIsoOfSubgroup untouched (out of scope).
+  Lessons:
+  - Next time, ext on an internal-hom vector with `LinearMap.ext (R := ℤ) (M := A.V) (M₃ := C.V) fun b => ?_` (the binder is
+    `M₃`, not `M₂`); `DFunLike.ext` fails there (no `DFunLike` on `↑(A.ihom.obj C)`).
+  - Next time, watch for an identity-iso apply lemma (`resIhomIso_hom_hom_apply : … = g`) that changes the carrier type of the
+    subterm: rewriting it before a `show`-stated pointwise lemma makes the goal ill-typed at `.implicit` and the next `rw`
+    reports "Did not find an occurrence … not type-correct under the implicit transparency level". Leave it folded; the tagged
+    wrapper unfolds in the closing `rfl`.
+  - Next time a Mathlib lemma like `IntertwiningMap.tensor_apply` hits the `toIntModule`/`hV2` diamond on a
+    `quotientToInvariants` carrier, state the step as a local `have … := rfl` whose RHS is
+    `@TensorProduct.tmul ℤ _ _ _ _ _ (Rep.hV2 _) (Rep.hV2 _) x y` (passing `Rep.hV2 _` positionally to `tensor_apply` gives
+    "Did not find an occurrence"); the have unfolds Mathlib only.
+  - Next time a pointwise step needs a `Subtype.val` pushed through a CFT morphism with only a `_toLinearMap` API lemma
+    (`fixedIncl`), rewrite at the linear-map level before ext: `← toLinearMap_apply` after ext re-synthesises the instance and
+    hits the diamond.

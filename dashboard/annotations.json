@@ -12498,12 +12498,14 @@
   "cause": "construction",
   "needs": [
    "CFT.ClassFormations.cofinalHomSidePosLayerASideEquiv",
+   "CFT.ClassFormations.finiteHeartADeflation",
    "CFT.ClassFormations.finiteHeartADeflationCMH",
    "CFT.ClassFormations.pontryaginDualLayerCongr",
+   "CFT.ProfiniteCohomology.deflation",
    "CFT.ProfiniteCohomology.layerHomToMulCont"
   ],
-  "note": "Gate: uncaptured row, ours-blocked .default check FAILED (recording ran out of heartbeats), so the load-bearing set is not minimised; needs lists the CFT definitions the proof's `simp only`/`erw` unfold. Verdicts: cofinalHomSidePosLayerASideEquiv tagged (this task), finiteHeartADeflationCMH api-lemma (l54-1), pontryaginDualLayerCongr api-lemma (this task), layerHomToMulCont tagged (l07-3).",
-  "task": "port-classformations-l61-1"
+  "note": "Gate: uncaptured row (.default recording runs out of heartbeats), so needs is the union of the CFT definitions the proof's `simp only` unfolds and of what the ours-blocked check names. The two `erw` are gone (task port-debt-classformations-cofinallayerhomtnposresidualasidematch-1: `MonoidHom.coe_ofClass` in the simp set lets `PontryaginDual.map_apply`/`layerHomToMulCont_apply` fire). Flag removal was tried and the build stays green, but the ours-blocked .default check FAILS on the closing step (`congr 2`, or `exact congrArg (fun z => χ (Multiplicative.ofAdd z)) happ`): needs_ours [finiteHeartADeflation, ProfiniteCohomology.deflation, pontryaginDualLayerCongr]; tagging finiteHeartADeflation only moved it to [deflation, pontryaginDualLayerCongr], so the flag stays. Verdicts: cofinalHomSidePosLayerASideEquiv tagged (l61-1), finiteHeartADeflationCMH api-lemma (l54-1), finiteHeartADeflation difficult (this debt task), ProfiniteCohomology.deflation api-lemma (l06-2), pontryaginDualLayerCongr api-lemma (l61-1), layerHomToMulCont tagged (l07-3).",
+  "task": "port-debt-classformations-cofinallayerhomtnposresidualasidematch-1"
  },
  "CFT.ClassFormations.CofinalLayerHomTNPosResidualASideMatch::backward.isDefEq.respectTransparency=false::cofinalHomSidePosLayerResidualASidePrimalMatchPRE": {
   "cause": "construction",

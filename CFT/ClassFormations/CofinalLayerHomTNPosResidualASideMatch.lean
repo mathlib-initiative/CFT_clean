@@ -258,10 +258,7 @@ theorem residualASideKer_eq_comap
     have he : (cofinalResidualQuotientEquiv K.unop).toMonoidHom
           (QuotientGroup.mk (QuotientGroup.mk g))
         = QuotientGroup.mk g := by
-      change cofinalResidualQuotientEquiv K.unop
-          (QuotientGroup.mk' _ (QuotientGroup.mk' _ g)) = _
-      rw [cofinalResidualQuotientEquiv]; erw [reciprocityQuotientEquiv_mk]
-      rfl
+      rw [MulEquiv.coe_toMonoidHom, cofinalResidualQuotientEquiv_mk]
     rw [he]
     constructor
     · rintro ⟨u, hu, huv⟩
@@ -479,9 +476,8 @@ lemma residualASide_group_iso_eq
       = QuotientGroup.mk (QuotientGroup.mk g)
     rw [QuotientGroup.congr_mk]
     have he : cofinalResidualQuotientEquiv K.unop
-        (QuotientGroup.mk (QuotientGroup.mk g)) = QuotientGroup.mk g := by
-      rw [cofinalResidualQuotientEquiv]; erw [reciprocityQuotientEquiv_mk]
-      rfl
+        (QuotientGroup.mk (QuotientGroup.mk g)) = QuotientGroup.mk g :=
+      cofinalResidualQuotientEquiv_mk K.unop g
     rw [he]
   -- Assemble both sides.
   simp only [MulEquiv.trans_apply]
@@ -887,9 +883,7 @@ theorem cofinalHomSidePosLayerResidualASideMatch (i : ℤ) (hi : 2 ≤ i)
   simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
     cofinalHomSidePosLayerASideEquiv, pdlc_apply, pdlc_symm_apply,
     finiteHeartADeflationCMH, PontryaginDual.map_apply, layerHomToMulCont_apply,
-    toAdd_ofAdd, Iso.symm_hom, Iso.symm_inv]
-  erw [PontryaginDual.map_apply, layerHomToMulCont_apply]
-  rw [layerHomToMulCont_apply, toAdd_ofAdd]
+    toAdd_ofAdd, Iso.symm_hom, Iso.symm_inv, MonoidHom.coe_ofClass]
   congr 2
   have happ := congrArg (fun m => (ModuleCat.Hom.hom m) (Multiplicative.toAdd y))
     (cofinalHomSidePosLayerResidualASidePrimalMatch A i hi f hAU)

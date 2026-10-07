@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-cofinallayerhomtnposresidualasidematch-1
 title: 'Debt reduction: CofinalLayerHomTNPosResidualASideMatch — 5 set_option, 4 erw: add _mk + Pontryagin apply lemmas, keep
   carrier-seam flags annotated'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Drafted debt task for CFT/ClassFormations/CofinalLayerHomTNPosResidualASideMatch.lean (899 lines): 5 core set_option
@@ -99,3 +99,34 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 5, "erw": 4, "change": 10, "respectTransparency": 5, "heartbeats_or_recdepth": 0}.
+
+  2026-10-07 session (worker). Counts before -> after: set_option 5 -> 5, erw 4 -> 0, change 10 -> 9.
+  Per-site outcome:
+  - 263 `residualASideKer_eq_comap` erw: REDUCED. New API lemma `cofinalResidualQuotientEquiv_mk` (rfl, beside the
+    def in CofinalLayerF2Collapse.lean); proof is `rw [MulEquiv.coe_toMonoidHom, cofinalResidualQuotientEquiv_mk]`
+    (the `change` at 261 also went). seamcheck: row FAIL with Mathlib-only needs (Subgroup.map, Set.image) —
+    convention, the gate does not charge it.
+  - 483 `residualASide_group_iso_eq` erw: REDUCED (term `cofinalResidualQuotientEquiv_mk K.unop g`). Row FAILs with
+    Mathlib-only needs (QuotientGroup.quotientQuotientEquivQuotient family) — convention.
+  - 891 ×2 `cofinalHomSidePosLayerResidualASideMatch` erw: REDUCED. Not an instance diamond: the leg was
+    `(↑(PontryaginDual.map …) : MonoidHom) χ` (ContinuousMonoidHom coerced to MonoidHom by `.comp`), so
+    `PontryaginDual.map_apply` had no match. Adding `MonoidHom.coe_ofClass` to the existing `simp only` fires
+    both lemmas; the follow-up `rw [layerHomToMulCont_apply, toAdd_ofAdd]` became redundant and was dropped.
+  - 841 flag (same theorem): KEPT, annotation refreshed. Build is green without it, but the gate's ours-blocked
+    check FAILs (needs_ours finiteHeartADeflation, ProfiniteCohomology.deflation, pontryaginDualLayerCongr);
+    tagging finiteHeartADeflation only moved the need to deflation (reverted). Verdict file
+    CFT.ClassFormations.finiteHeartADeflation.json: difficult.
+  - 143 `tateCP_symm_hom_eq`, 491 PRE: KEPT. Both compile WITHOUT the flag (the sweeps' "load-bearing" claim is
+    wrong for them), but seamcheck FAILs them at the ARG of `tateCohomologyIsoOfCompatiblePair_trans/_congr_group`
+    (`(Rep.resFunctor e).mapIso (reverseCoeff …)` / `(… infTransCoeffIso …)` ill-typed at .implicit) with needs_ours
+    reverseCoeff (difficult) / layerQuotientInvariants* (api-lemma): removing the flag would hide an ours seam.
+  - 609 POST, 695 PrimalMatch (.types): KEPT — removal breaks the build (unsolved goals at 649 / 826).
+  Lessons:
+  - Next time an `erw [X_apply]` "instance diamond" is diagnosed, print the goal first: here it was a
+    `MonoidHom`-coerced `ContinuousMonoidHom` (`(↑f : A →* B) x`), cured by `MonoidHom.coe_ofClass`
+    (`MonoidHom.coe_coe` is deprecated) in the simp set — no new lemma needed.
+  - Next time a flag "compiles without it", do not count it as reduced until the gate's ours-blocked check
+    agrees: run `seamcheck.py --upstream superset-ours --uncaptured-ours-check-units 1000000` on the module
+    (~4.5 min here); a plain seamcheck run (blockours off) reports the row as upstream-only and misleads.
+  - Watch for `omit` on API lemmas next to an `@[implicit_reducible]` def: the def drops unused section
+    instances, so the lemma must `omit` them too or consumers with fewer instances fail to synthesize.

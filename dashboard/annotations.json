@@ -4873,24 +4873,6 @@
   "task": "port-slab-02-fix-1",
   "date": "2026-09-30"
  },
- "CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc::backward.isDefEq.respectTransparency=false::indBaseChangeUnderlying_indVmk": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ProfiniteCohomology.indBaseChangeUnderlying"
-  ],
-  "note": "Seamcheck row is `captured: false` (leave-one-out minimisation fails: the .implicit re-check still fails with the whole default-transparency trace allowed), so its `needs` is the raw trace, not a load-bearing set. Classified with a scratch probe of seamcheck's `strict` checker (.lake/probe/Probe.lean, task notes): allowing `indBaseChangeUnderlying` to unfold removes the first failure (`Coinvariants.lift.congr_simp` at the `IndV S₁.subtype A₁.ρ` spelling) and leaves a Mathlib-only one (`MonoidAlgebra.mapDomainLinearMap_single` on the `MonoidAlgebra`/`Finsupp` carrier). The lemma is the definition's generator formula — its intended unfolding point, the API consumers use — so the seam cannot be removed here (precedent: BilinearColimitDescent.bilinDescFun_eq). The definition is a `Coinvariants.lift` with a well-definedness proof, not a wrapper; verdict dashboard/definitions/CFT.ProfiniteCohomology.indBaseChangeUnderlying.json (api-lemma). Declared by this task (it was hidden).",
-  "task": "port-slab-02-fix-1",
-  "date": "2026-09-30"
- },
- "CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc::backward.isDefEq.respectTransparency=false::indBaseChangeUnderlying_mk": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ProfiniteCohomology.indBaseChangeUnderlying"
-  ],
-  "note": "Seamcheck row is `captured: false` (leave-one-out minimisation fails: the .implicit re-check still fails with the whole default-transparency trace allowed), so its `needs` is the raw trace, not a load-bearing set. Classified with a scratch probe of seamcheck's `strict` checker (.lake/probe/Probe.lean, task notes): same as indBaseChangeUnderlying_indVmk: the definition is partly load-bearing (first failure `Coinvariants.lift.congr_simp`), the remainder is Mathlib (`MonoidAlgebra.mapDomainLinearMap_single`). Generator formula = intended unfolding point; verdict dashboard/definitions/CFT.ProfiniteCohomology.indBaseChangeUnderlying.json (api-lemma). Declared by this task (it was hidden).",
-  "task": "port-slab-02-fix-1",
-  "date": "2026-09-30"
- },
  "CFT.ProfiniteCohomology.ModifiedHomologyZero::backward.isDefEq.respectTransparency=false::homologyMap_normShortComplex_comp_presentation": {
   "cause": "upstream",
   "needs": [],
@@ -5881,16 +5863,6 @@
   "task": "port-ledger-hygiene-1",
   "date": "2026-10-01"
  },
- "CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc::backward.isDefEq.respectTransparency=false::Df_comm_single": {
-  "cause": "upstream",
-  "needs": [
-   "CategoryTheory.Functor.mapProjectiveResolution",
-   "Rep.barResolution"
-  ],
-  "note": "Measured in task port-ledger-hygiene-1 (seamcheck on the built module, .lake/hygiene-seams2.json; `needs` = the row's load-bearing set minus dashboard/convention.json, no `CFT.*` constant). Marker load-bearing for elaboration: a copy of the module with the module's unannotated markers blanked (`lake env lean`, .lake/deadtest.py) errors inside this declaration (line 457).",
-  "task": "port-ledger-hygiene-1",
-  "date": "2026-10-01"
- },
  "CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc::backward.isDefEq.respectTransparency=false::barFreeMapφ": {
   "cause": "upstream",
   "needs": [
@@ -5923,26 +5895,6 @@
   "task": "port-ledger-hygiene-1",
   "date": "2026-10-01"
  },
- "CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc::backward.isDefEq.respectTransparency=false::coinvResBarD_mk": {
-  "cause": "upstream",
-  "needs": [
-   "CategoryTheory.Functor.mapProjectiveResolution",
-   "Rep.barResolution"
-  ],
-  "note": "Measured in task port-ledger-hygiene-1 (seamcheck on the built module, .lake/hygiene-seams2.json; `needs` = the row's load-bearing set minus dashboard/convention.json, no `CFT.*` constant). Marker NOT load-bearing for elaboration: the module compiles with it removed (scratch copy, `lake env lean`, exit 0) -- a sweep candidate (TechDebt Part I §14); kept here because this task only edits the ledger.",
-  "task": "port-ledger-hygiene-1",
-  "date": "2026-10-01"
- },
- "CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc::backward.isDefEq.respectTransparency=false::crossIndHom_Df_gen": {
-  "cause": "upstream",
-  "needs": [
-   "CategoryTheory.Functor.mapProjectiveResolution",
-   "Rep.barResolution"
-  ],
-  "note": "Measured in task port-ledger-hygiene-1 (seamcheck on the built module, .lake/hygiene-seams2.json; `needs` = the row's load-bearing set minus dashboard/convention.json, no `CFT.*` constant). Marker NOT load-bearing for elaboration: the module compiles with it removed (scratch copy, `lake env lean`, exit 0) -- a sweep candidate (TechDebt Part I §14); kept here because this task only edits the ledger.",
-  "task": "port-ledger-hygiene-1",
-  "date": "2026-10-01"
- },
  "CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc::backward.isDefEq.respectTransparency=false::indChangeOfGroup_chainNaturality": {
   "cause": "upstream",
   "needs": [
@@ -5950,16 +5902,6 @@
    "Rep.barResolution"
   ],
   "note": "Measured in task port-ledger-hygiene-1 (seamcheck on the built module, .lake/hygiene-seams2.json; `needs` = the row's load-bearing set minus dashboard/convention.json, no `CFT.*` constant). Marker load-bearing for elaboration: a copy of the module with the module's unannotated markers blanked (`lake env lean`, .lake/deadtest.py) errors inside this declaration (line 895).",
-  "task": "port-ledger-hygiene-1",
-  "date": "2026-10-01"
- },
- "CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc::backward.isDefEq.respectTransparency=false::indChangeOfGroup_chainNaturality_gen": {
-  "cause": "upstream",
-  "needs": [
-   "CategoryTheory.Functor.mapProjectiveResolution",
-   "Rep.barResolution"
-  ],
-  "note": "Measured in task port-ledger-hygiene-1 (seamcheck on the built module, .lake/hygiene-seams2.json; `needs` = the row's load-bearing set minus dashboard/convention.json, no `CFT.*` constant). Marker NOT load-bearing for elaboration: the module compiles with it removed (scratch copy, `lake env lean`, exit 0) -- a sweep candidate (TechDebt Part I §14); kept here because this task only edits the ledger.",
   "task": "port-ledger-hygiene-1",
   "date": "2026-10-01"
  },
@@ -12956,5 +12898,45 @@
   "note": "Pre-existing hidden seam, annotated by task port-debt-foundations-shapiroresidual-1 (no proof change): the statement composes `(completeStandardHomComplexIsoGroupCohomology (Rep.coind H.subtype B) n).hom : _ ⟶ groupCohomology _ n` with `homologyMap (shPhi H B) n` (source `(inhomogeneousCochains _).homology n`), type-correct only through Mathlib's plain `groupCohomology`; same upstream seam as `CFT.Foundations.ShapiroResidual::backward.isDefEq.respectTransparency=false::homologyMap_Theta_comp_barComparison_residual`.",
   "task": "port-debt-foundations-shapiroresidual-1",
   "date": "2026-10-08"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc::upstream::Df_comm_single": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.Functor.mapProjectiveResolution",
+   "Rep.barResolution"
+  ],
+  "note": "RELOCATED (rule 6), task port-debt-profinitecohomology-homologyrestrictionshapirodesc-3: the two markers (`respectTransparency false` + `.instanceSearchTypes false`) and the three (T) `erw [coinvResBarD_mk]`/`erw [Df_mk]` were removed by re-typing the bar generator once onto the res-bar object (`resBarSingle`, `@[implicit_reducible]` re-typing of `Finsupp.single`; `single_eq_resBarSingle`), after which the proof is a plain `rw` chain through `coinvariantsTensorMk_apply`, `Df_resBarSingle`, Mathlib's `coinvariantsTensorObj_d_coinvariantsTensorMk` and `resBarD_resBarSingle`. The row still FAILs the `.implicit` re-check (seamcheck .lake/seams.json, `declared: false`, `captured: true`, needs = Rep.barResolution, Functor.mapProjectiveResolution, DFunLike.coe, `needs_ours: []`): the statement itself feeds `Coinvariants.mk _ (a ⊗ₜ single x _)` (a `(Fin _ → G) →₀ k[G]` element) to the differential of `coinvariantsTensorObj` of the mapped bar resolution, which is type-correct only by unfolding Mathlib's plain defs `Rep.barResolution` / `Functor.mapProjectiveResolution`. Statement-level object seam, Mathlib side; no marker needed for the build.",
+  "task": "port-debt-profinitecohomology-homologyrestrictionshapirodesc-3",
+  "date": "2026-10-07"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc::upstream::coinvResBarD_mk": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.Functor.mapProjectiveResolution",
+   "Rep.barResolution"
+  ],
+  "note": "RELOCATED (rule 6), task port-debt-profinitecohomology-homologyrestrictionshapirodesc-3: the dead `respectTransparency false` marker (recorded NOT load-bearing by port-ledger-hygiene-1) was removed with no repair (the module compiles unchanged, scratch .lake/scratch/D.lean, `lake env lean` exit 0). The row still FAILs `.implicit` (seamcheck .lake/seams.json, `needs_ours: []`): the statement applies the differential of `coinvariantsTensorObj` of `(resFunctor _).mapProjectiveResolution (barResolution k G)` to a generator whose second factor lives in `(barComplex k G).X (i+1)`, type-correct only through Mathlib's plain defs `Rep.barResolution` / `Functor.mapProjectiveResolution`.",
+  "task": "port-debt-profinitecohomology-homologyrestrictionshapirodesc-3",
+  "date": "2026-10-07"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc::upstream::crossIndHom_Df_gen": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.Functor.mapProjectiveResolution",
+   "Rep.barResolution"
+  ],
+  "note": "RELOCATED (rule 6), task port-debt-profinitecohomology-homologyrestrictionshapirodesc-3: the dead `respectTransparency false` marker (NOT load-bearing per port-ledger-hygiene-1) was removed with no repair (scratch .lake/scratch/D.lean, `lake env lean` exit 0). The row still FAILs `.implicit` (seamcheck .lake/seams.json, `needs_ours: []`; needs Rep.barResolution, Functor.mapProjectiveResolution plus Mathlib's LinearMap.mk₂/compr₂/TensorProduct.mk). The (T) `erw [Df_mk]` stays: without the flag `rw [Df_mk]` fails (`did not find an occurrence`), and the resBarSingle route fails too — after `Rep.coinvariantsTensorIndHom_mk_tmul_indVMk` the generator is typed on `res S₁.subtype ((barComplex k G₁).X i)`, not on the mapped resolution's `.X i` (`rw [← coinvariantsTensorMk_apply (B := ….complex.X i)]` finds no occurrence, scratch .lake/scratch/C.lean): the Mathlib `barResolution`-vs-`barComplex` object seam.",
+  "task": "port-debt-profinitecohomology-homologyrestrictionshapirodesc-3",
+  "date": "2026-10-07"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc::upstream::indChangeOfGroup_chainNaturality_gen": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.Functor.mapProjectiveResolution",
+   "Rep.barResolution"
+  ],
+  "note": "RELOCATED (rule 6), task port-debt-profinitecohomology-homologyrestrictionshapirodesc-3: the dead `respectTransparency false` marker (NOT load-bearing per port-ledger-hygiene-1) was removed with no repair (scratch .lake/scratch/D.lean, `lake env lean` exit 0). The row still FAILs `.implicit` (seamcheck .lake/seams.json, `needs_ours: []`): its closing `exact crossIndHom_Df_gen …` crosses the `(barResolution _).complex` / `barComplex` object seam of Mathlib's plain defs.",
+  "task": "port-debt-profinitecohomology-homologyrestrictionshapirodesc-3",
+  "date": "2026-10-07"
  }
 }

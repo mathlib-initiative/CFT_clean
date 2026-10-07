@@ -16,6 +16,11 @@
    "fix": "goal-spelled twins `coinvResBarD_mk_coeff` (generator `(Coinvariants.mk _ (coeff.hom a ⊗ₜ y) :)`, elaborated without expected type as `Df_mk`'s RHS is) and `Df_mk_free`, to demote Df_comm_single's three (T) sites; session 3 of the debt task",
    "outcome": "reverted: the twins rewrite only under the declaration's `respectTransparency false` flag; with `set_option backward.isDefEq.respectTransparency true in rw [Df_mk, coinvResBarD_mk_coeff]` the rewrite fails with an identically printed pattern (implicit carrier arguments of the tensor differ at `.implicit`), so the demotion would be an erw-to-flag swap",
    "evidence": "module compile, error at Df_comm_single `rewrite failed: Did not find an occurrence of the pattern` (session 3)"
+  },
+  {
+   "fix": "G7 (deferred by desc-1): re-type the bar generator onto the res-bar object via a tagged transparent wrapper `resBarSingle S x g r := Finsupp.single x (MonoidAlgebra.single g r)` (typed `((resFunctor S.subtype).mapProjectiveResolution (barResolution k G)).complex.X i`), with `single_eq_resBarSingle` (rfl, the one carrier crossing) and the generator lemmas `Df_resBarSingle` (at Mathlib's `coinvariantsTensorMk` spelling) and `resBarD_resBarSingle`",
+   "outcome": "partial success: `Df_comm_single` drops both markers and all three (T) `erw`s (plain `rw` chain); its row remains a hidden Mathlib-only FAIL (statement-level `barResolution`/`mapProjectiveResolution` object seam, annotated `::upstream::Df_comm_single`). The same route fails on `crossIndHom_Df_gen`: after `Rep.coinvariantsTensorIndHom_mk_tmul_indVMk` the generator is typed on `res S₁.subtype ((barComplex k G₁).X i)`, so `rw [← coinvariantsTensorMk_apply (B := (….complex.X i))]` reports `did not find an occurrence of the pattern` — the predicted Mathlib object seam (`barResolution` vs `barComplex`); its `erw [Df_mk]` stays",
+   "evidence": "seamcheck .lake/seams.json (Df_comm_single: declared false, needs_ours []; resBarSingle / single_eq_resBarSingle / Df_resBarSingle / resBarD_resBarSingle OK); scratch .lake/scratch/C.lean for the crossIndHom_Df_gen attempt (task port-debt-profinitecohomology-homologyrestrictionshapirodesc-3)"
   }
  ],
  "reason": "`ModuleCat.ofHom (DfUnderlying …)`; the load-bearing part is `DfUnderlying`, whose verdict is `api-lemma` (port-slab-02-fix-1).",

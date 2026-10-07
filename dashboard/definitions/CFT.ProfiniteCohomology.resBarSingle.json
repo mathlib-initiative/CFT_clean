@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.resBarSingle",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "new `@[implicit_reducible] noncomputable def resBarSingle S x g r := Finsupp.single x (MonoidAlgebra.single g r)`, typed `((resFunctor S.subtype).mapProjectiveResolution (barResolution k G)).complex.X i`, with `single_eq_resBarSingle` (rfl) as the one carrier crossing",
+   "outcome": "transparent re-typing wrapper (body is a single Mathlib term, no construction); lets `Df_resBarSingle` / `resBarD_resBarSingle` rewrite by plain `rw`, removing the three (T) erws of `Df_comm_single`",
+   "evidence": "seamcheck .lake/seams.json: resBarSingle, single_eq_resBarSingle, Df_resBarSingle, resBarD_resBarSingle all OK at `.implicit`; gate rules 2-4 OK (hidden ours 0)"
+  }
+ ],
+ "reason": "Introduced and tagged in the same task as a re-typing of `Finsupp.single` onto the res-bar object; a transparent wrapper in the sense of PORT_STANDARD §3 (no proof obligations, no quotient/lift).",
+ "task": "port-debt-profinitecohomology-homologyrestrictionshapirodesc-3",
+ "date": "2026-10-07"
+}

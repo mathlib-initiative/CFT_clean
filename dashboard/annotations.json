@@ -1278,7 +1278,35 @@
    "CategoryTheory.eqToHom",
    "CategoryTheory.eqToIso"
   ],
-  "note": "seamcheck (task port-profinitecup-l27-2) names only Mathlib definitions. The option is load-bearing for the `simp only [Iso.trans_hom, eqToIso.hom, …]` cast cancellation after unfolding `tateProfiniteContCohomologyIso`: that definition's body is only type-correct at default transparency (its `coconePointUniqueUpToIso` iso is stated over the cocone `homologyFunctor.mapCocone (finiteLayerCochainCocone A)` of the composite diagram, used where the `finiteLayerSystem` colimit is expected), so without the option `rw`/`simp` report 'target not type-correct under implicit'. The two `erw` (colimit leg law `leg`, leg square `hleg`) are kept because `rw` fails on the same object mismatch (`homologyFunctor.obj` vs `contCohomology`/`groupCohomology`)."
+  "note": "Re-measured 2026-10 (task port-debt-profinitecup-tateposlayercoproj-1): seamcheck names only Mathlib definitions; hidden ours = 0. Load-bearing for the `simp only [Iso.trans_hom, eqToIso.hom, …]` cast cancellation after `rw [tateProfiniteι, tateProfiniteContCohomologyIso]`: that definition's body applies `coconePointUniqueUpToIso` to `(isColimit_homology_finiteLayerCochainCocone …).some`, an `IsColimit` over the cocone `homologyFunctor.mapCocone (finiteLayerCochainCocone A)` of the diagram `finiteLayerCochainSystem A ⋙ homologyFunctor n`, where a cocone over `finiteLayerSystem A n` is expected; the two diagrams agree only after unfolding Mathlib's `groupCohomology` (objects) and `HomologicalComplex.homologyFunctor`. Without the option: `simp only` makes no progress and the subsequent `rw [leg]` reports 'The target expression is not type-correct under the `implicit` transparency level … Application type mismatch: … Cocone … (finiteLayerCochainSystem A ⋙ homologyFunctor …) but is expected to have type Cocone … (finiteLayerSystem A n.toNat)'. Every CFT definition on the path is already tagged `@[implicit_reducible]` (tateProfiniteι, tateProfiniteContCohomologyIso, tateProfiniteForgottenContIso, layerContAgreementIso, bridgeU, contCochainInflation, finiteLayerSystem, finiteLayerCochainSystem, finiteLayerCochainCocone) or has an API lemma (bridgeG_hom). A goal-spelling junction lemma `tateProfiniteι ≫ tateProfiniteContCohomologyIso.hom = homologyMap (contCochainInflation U) n` is itself only well-typed at default transparency (its source is `groupCohomology …`, its RHS source `homologyFunctor.obj (inhomogeneousCochains …)`), so it would only relocate the flag.",
+  "fix": "Restate `tateProfinite_of_pos` / `tateProfiniteContCohomologyIso` against the colimit of `finiteLayerCochainSystem A ⋙ homologyFunctor n` (or transport along an explicit diagram iso `finiteLayerSystem A n ≅ finiteLayerCochainSystem A ⋙ homologyFunctor n` built from Mathlib `_obj`/`_map` lemmas), so the body is type-correct at `.implicit`; upstream alternative: make Mathlib's `groupCohomology` reducible to `(inhomogeneousCochains A).homology n`. Then this option and both `erw` of the theorem become plain `rw`. Same seam as `CFT.ProfiniteCohomology.TatePositiveExact::…::tateProfiniteContCohomologyIso_naturality`.",
+  "difficulty": "M",
+  "test_now": false,
+  "depends_on": []
+ },
+ "CFT.ProfiniteCup.TatePosLayerCoproj::erw=::tateProfiniteι_comp_forgottenContIso": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology",
+   "HomologicalComplex.homologyFunctor"
+  ],
+  "reason": "`erw [leg]` (line ~106) with `leg := colimit.comp_coconePointUniqueUpToIso_hom _ (op U)`. `leg` mentions `coconePointUniqueUpToIso` of `(isColimit_homology_finiteLayerCochainCocone A hA n.toNat).some`, whose cocone lives over `finiteLayerCochainSystem A ⋙ homologyFunctor n` while the colimit is over `finiteLayerSystem A n`; the diagrams agree only after unfolding Mathlib's `groupCohomology` and `HomologicalComplex.homologyFunctor`. Measured: `rw [leg]` fails with 'Did not find an occurrence of the pattern … The target expression is not type-correct under the `implicit` transparency level … Application type mismatch: … Cocone … (finiteLayerCochainSystem A ⋙ HomologicalComplex.homologyFunctor …) but is expected to have type Cocone … (finiteLayerSystem A n.toNat)'. Restating `leg` at the goal's spelling only moves the unfolding into its `:=` term (measured in the sibling `tateProfiniteContCohomologyIso_naturality`).",
+  "fix": "Same lever as the option annotation of this theorem: restate `tateProfiniteContCohomologyIso` against the cochain-system ⋙ homology colimit (or an explicit diagram iso), or upstream make `groupCohomology` reducible; then `rw [leg]` (indeed `rw [colimit.comp_coconePointUniqueUpToIso_hom]`) is plain.",
+  "difficulty": "M",
+  "test_now": false,
+  "depends_on": []
+ },
+ "CFT.ProfiniteCup.TatePosLayerCoproj::erw=::tateProfiniteι_comp_forgottenContIso::1": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology",
+   "HomologicalComplex.homologyFunctor"
+  ],
+  "reason": "`erw [hleg]` (line ~121) with `hleg := bridgeU_comp_contCochainInflation A hA U n.toNat`. After `rw [hcoproj, Iso.eq_inv_comp, ← Category.assoc]` the goal's composite `(layerContAgreementIso.hom ≫ homologyFunctor.map (contCochainInflation U)) ≫ (contCohomologyForgottenIso A hA n).inv` has its middle object spelled `contCohomology A n` (codomain of `tateProfiniteContCohomologyIso`, via `hcoproj`) and `groupCohomology (A.quotientToInvariants U) n` (codomain of `layerContAgreementIso`), whereas `hleg`'s composite is typed at `homologyFunctor.obj (contCochainComplex A)` / `homologyFunctor.obj (inhomogeneousCochains …)`. Measured: `rw [hleg]` fails with 'Did not find an occurrence of the pattern … The target expression is not type-correct under the `implicit` transparency level … Application type mismatch: The argument (homologyFunctor …).map (contCochainInflation U) has type … ⟶ (homologyFunctor …).obj (contCochainComplex A) but is expected to have type …'. A goal-spelling restatement of `hleg` would need the same Mathlib unfolding in its proof.",
+  "fix": "Same lever as the option annotation of this theorem (restated colimit bridge / reducible `groupCohomology` upstream); then `rw [hleg]` is plain.",
+  "difficulty": "M",
+  "test_now": false,
+  "depends_on": []
  },
  "CFT.Triviality.HomTensor::backward.isDefEq.respectTransparency.types=false::ihom_shortExact_of_injective": {
   "cause": "upstream",

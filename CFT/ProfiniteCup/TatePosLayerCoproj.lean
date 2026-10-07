@@ -103,6 +103,9 @@ theorem tateProfiniteι_comp_forgottenContIso (A : Rep.{u} k G) (hA : IsDiscrete
         = ((HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℕ) n.toNat).mapCocone
             (finiteLayerCochainCocone A)).ι.app (Opposite.op U) :=
       colimit.comp_coconePointUniqueUpToIso_hom _ (Opposite.op U)
+    -- `erw`: `rw [leg]` fails, target not type-correct at `.implicit` (cocone over
+    -- `finiteLayerCochainSystem ⋙ homologyFunctor` vs `finiteLayerSystem`; upstream
+    -- `groupCohomology`). Annotation key `…::erw=::tateProfiniteι_comp_forgottenContIso`.
     erw [leg]
     simp only [Functor.mapCocone_ι_app, finiteLayerCochainCocone_ι_app, Opposite.unop_op]
   -- Step 2: rewrite the endpoint iso and plug in the coprojection peel.
@@ -118,6 +121,8 @@ theorem tateProfiniteι_comp_forgottenContIso (A : Rep.{u} k G) (hA : IsDiscrete
   -- Move the source agreement iso to the left via `Iso.eq_inv_comp`, then fire the leg square
   -- and the whole-group iso reconciliation.
   rw [Iso.eq_inv_comp, ← Category.assoc]
+  -- `erw`: `rw [hleg]` fails, middle objects `contCohomology`/`groupCohomology` vs
+  -- `homologyFunctor.obj` (upstream). Annotation key `…::erw=::…forgottenContIso::1`.
   erw [hleg]
   rw [Category.assoc, bridgeG_comp_contCohomologyForgottenIso_inv]
 

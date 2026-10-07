@@ -687,7 +687,7 @@ ordinary-group-cohomology heart of the finite-quotient match, obtained after the
 continuous↔ordinary reduction `uSideLayerQuotConj_ordinary`; it is a naturality
 square of `groupCohomology.map` under the layer identification. -/
 -- blueprint.tex triviality:sylow (2) — layerTransportMap intertwines the ordinary conjugations
--- Length (78 lines, half of them comments): necessary — three independent steps (fold the
+-- Length (81 lines, half of them comments): necessary — three independent steps (fold the
 -- ordinary avatar into one `groupCohomology.map`, the group-theoretic conjugation identity
 -- `hHom`, the coefficient comparison).  Step 1 is the extracted
 -- `groupCohomology_functor_map_comp_map`; `hHom` is a single-use identity about this layer's
@@ -774,10 +774,13 @@ theorem uSideLayerQuotConj_ordinary_square :
   -- Both `eqToHom`s act as the identity on carriers; the remaining underlying maps
   -- (`transportCoeff` = fixed-submodule inclusion, `ordEbar`/`conjCoeff` = `a ↦ σ·a`,
   -- round-trip = `id`) then agree definitionally on the fixed vector `a`.
-  -- `Rep.resMap_hom_apply` (not `erw [IntertwiningMap.comp_apply]`) exposes the composite;
-  -- the remaining equality closes by `rfl` at `.implicit` transparency.
-  rw [CFT.Foundations.hom_eqToHom_res_apply, Rep.resMap_hom_apply]
-  rfl
+  -- The `erw` stays: the outer `Rep.Hom.hom` of the round-trip composite has source
+  -- `Rep.of (… subgroupOf …)` while the `≫` inside has source `res f_b (descFixedRep A U V)`
+  -- (the `restrictionONS`/`subgroupOf` mismatch), so `rw [Rep.hom_comp]` and
+  -- `simp only [Rep.hom_comp]` find no instance of the pattern; a terminal `rfl` would only
+  -- hide that unfolding at default transparency.
+  rw [CFT.Foundations.hom_eqToHom_res_apply]
+  erw [Representation.IntertwiningMap.comp_apply]
 
 omit [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- The H-side coefficient identification `hSideCoeffIso` at the layer `V` of the `↥U`-side

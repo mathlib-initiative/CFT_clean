@@ -103,7 +103,7 @@ notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 1, "change": 14, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
 
   Session 2026-10-07 (worker): all three groups done; module green, full build green.
-  Counts before -> after: set_option core 2 -> 0, erw 1 -> 0, change 14 -> 14 (no change/show bridge added; the two
+  Counts before -> after: set_option core 2 -> 0, erw 1 -> 1, change 14 -> 14 (no change/show bridge added; the two
   `show … from rfl` inside `rw` are gone), heartbeats 0 -> 0.
   Seamcheck (--cache none) before (port/cft annotations): 1 declared (ordinary_square, needs_ours [layerGroupEquiv]),
   hidden ours 0. After (.lake/seams3.json): declared 0, hidden 9, hidden_needs_ours 0, not_captured 0.
@@ -111,7 +111,7 @@ notes: |
   | site | outcome |
   |---|---|
   | G1 `uSideConj_rho_mem_relInvariants` flag | REMOVED (honest): row OK at .implicit. `ContRepresentation.mem_relInvariants` applied with explicit ρ/N + `Representation.mem_invariants` + `rw [MonoidHom.comp_apply, Subgroup.subtype_apply]`. |
-  | G2 final `erw [IntertwiningMap.comp_apply]` | REMOVED: `rw [CFT.Foundations.hom_eqToHom_res_apply, Rep.resMap_hom_apply]; rfl`. |
+  | G2 final `erw [IntertwiningMap.comp_apply]` | STAYED (part of the upstream-annotated residual). Round 1 replaced it by `rw [Rep.resMap_hom_apply]; rfl`; the reviewer showed that terminal `rfl` fails `with_implicit` (it was the erw's unfolding hidden in a default-transparency closer) — reverted in round 2. Why `rw` fails (probe .lake/probe_g2c.lean, `run_tac` printing the args): the outer `Rep.Hom.hom` has source `Rep.of (quotientToInvariants … (V.subgroupOf U)).comp f_b` while the `≫` inside has source `res f_b (descFixedRep A U V)` (the `restrictionONS`/`subgroupOf` mismatch), so `Rep.hom_comp`'s pattern `Hom.hom (?f ≫ ?g)` cannot match at instances transparency. A real fix would restate the round-trip composite (`continuousCohomologyResRoundTripRep` / `res_transport`) so the objects agree syntactically; not attempted within this task. |
   | G3 `uSideLayerQuotConj_ordinary_square` flag | REMOVED but RELOCATED: needs_ours [] (layerGroupEquiv gone via `hL := congrArg Subtype.val (layerGroupEquiv_mk …)` + new rfl lemma `uSideQuotConjContinuousMulEquiv_symm_mk`); the row still fails `.implicit` on Mathlib-only constants -> annotation `…::upstream::uSideLayerQuotConj_ordinary_square` (cause upstream). Old `respectTransparency=false` annotations for both decls removed. |
   Verdict files refreshed (tried entry appended): ContRepresentation.relInvariants, CFT.ProfiniteCohomology.layerGroupEquiv,
   CFT.ProfiniteCohomology.uSideQuotConjContinuousMulEquiv (verdict tagged -> api-lemma; still tagged, now has the symm_mk lemma).
@@ -120,8 +120,10 @@ notes: |
     submodule), use the Iff applicatively with ρ and N passed explicitly: elaboration then takes the carrier from ρ, not from `a`.
   - Next time `layerGroupEquiv_mk` will not `rw` under a `Subtype.val` (motive not type correct: the `⟨h, rfl⟩` range proof),
     rewrite with a local `hL := fun u' => congrArg Subtype.val (layerGroupEquiv_mk _ _ u')` stated with `layerHom … u'` on the right.
-  - Next time an `erw [IntertwiningMap.comp_apply]` closes a coefficient goal under `Rep.resMap`, try
-    `rw [Rep.resMap_hom_apply]; rfl` first (`Rep.hom_comp`/`Rep.comp_apply`/`simp only` all failed to match there).
+  - Next time you replace an `erw` by `rw [...]; rfl`, test the closer with `with_implicit rfl` first: a terminal
+    default-transparency `rfl` just hides the erw's unfolding (§C18). When `rw [Rep.hom_comp]` finds no pattern, print the
+    `Rep.Hom.hom` object arguments with a `run_tac` (`getAppArgs`) — here the outer source was a defeq-but-different
+    `Rep.of (… subgroupOf …)`, which is why neither `rw` nor `simp only` fires.
   - Watch for: removing a flag does not make the row pass — seamcheck can still report a Mathlib-only hidden row; that is a
     relocation (upstream annotation), not a reduction. Measured: seamcheck --cache none on this module ≈ 20 min (ordinary_square
     minimisation alone 281 s), so run it in the background with nohup and poll.

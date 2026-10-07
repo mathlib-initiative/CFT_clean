@@ -3847,14 +3847,6 @@
    "task": "port-debt-profinitecohomology-deflation-1",
    "date": "2026-10-07"
   },
-  "CFT.ProfiniteCohomology.TateCohomologyZero::backward.isDefEq.respectTransparency=false::tateCohomologyZeroIso": {
-   "cause": "port-defeq-debt",
-   "reason": "This module's file-level flag was invisible to the scanner until 2026-08-17 (docstring prose containing `/-` broke comment tracking) and was converted the same day: the compiler confirmed only `tateCohomologyZeroIso` needs lax transparency — its construction crosses the H^0/invariants defeq boundary.",
-   "fix": "Single confirmed site in the file: restate the H^0 comparison with an explicit invariants seam lemma, then test removal.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
-  },
   "CFT.Duality.TateNegHomologyIsoSc::backward.isDefEq.respectTransparency=false::correction_tail_eq": {
    "cause": "upstream",
    "needs": [
@@ -4808,7 +4800,8 @@
   "mathlib": "CategoryTheory.ShortComplex.moduleCatHomologyIso / CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
   "note": "Extracted lemma (task port-profinitecohomology-l01-6-1-1). After revision 1 the proof is the general ForMathlib square `ShortComplex.homologyMap_comp_moduleCatHomologyIso_hom` plus a quotient-level `ext`. The marker is load-bearing for the statement itself: it composes `moduleCatHomologyIso.hom` (target `moduleCatLeftHomologyData.H`) with the `Submodule.Quotient.equiv` out of `LinearMap.ker _ ⧸ LinearMap.range _`, and the two objects agree only after unfolding Mathlib's `ShortComplex.moduleCatLeftHomologyData`. No CFT definition involved (normShortComplexZero is tagged). [Revision 2, after the checker began classifying `CFT/ForMathlib` definitions as ours: the final quotient-level step no longer unfolds the ForMathlib wrappers `ShortComplex.moduleCatHomologyMap` / `moduleCatCyclesMap`; it goes through their API lemmas `moduleCatHomologyMap_mk` and `moduleCatCyclesMap_apply_coe`. seamcheck (.lake/tcz-seams.json) now lists only Mathlib definitions in `needs` (moduleCatLeftHomologyData, Submodule.Quotient.equiv, mapQ, …).]",
   "evidence": "Without the marker (revision 1, `lake env lean` on the file): the first step `rw [← Category.assoc, ShortComplex.homologyMap_comp_moduleCatHomologyIso_hom, Category.assoc]` fails with 'Tactic `rewrite` failed: Did not find an occurrence of the pattern ?f ≫ ?g ≫ ?h' on the statement's own composite.",
-  "task": "port-profinitecohomology-l01-6-1-1"
+  "task": "port-profinitecohomology-l01-6-1-1",
+  "reconfirmed": "Task port-debt-profinitecohomology-tatecohomologyzero-1 (2026-10-07): re-measured on this tree. seamcheck (.lake/seams2.json): declared, needs_ours [] (moduleCatLeftHomologyData, Submodule.Quotient.equiv, LinearEquiv.ofEq, mapQ, ... - Mathlib only). Marker removed and file re-elaborated (`lake env lean`): `error: (first rw of the proof) Tactic rewrite failed: Did not find an occurrence of the pattern ?f ≫ ?g ≫ ?h` on the statement's own composite; marker restored. Kept."
  },
  "CFT.ProfiniteCohomology.RestrictionLimit::backward.isDefEq.respectTransparency=false::layerRes_comp_canonicalInf": {
   "cause": "upstream",
@@ -6342,7 +6335,8 @@
   ],
   "mathlib": "HomologicalComplex.homologyIsoSc' / Rep.tateCohomologyFunctor / CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
   "note": "New API lemma (task port-classformations-l13-1, review round 1): morphism-level unfolding of `tateCohomologyZeroIso` (tagged `implicit_reducible`), so consumers rewrite instead of unfolding the iso. seamcheck (.lake/tcz-seams.json) lists only Mathlib definitions in `needs`. Without the marker `Iso.trans_hom` does not fire on the `≪≫` chain (simp reports it unused; goal left as `(… ≪≫ …).hom = …`): the iso composite's intermediate objects (`(tateCohomologyFunctor 0).obj A` vs `(tateComplex A).homology 0`, `moduleCatLeftHomologyData.H`) agree only after unfolding Mathlib's plain defs.",
-  "task": "port-classformations-l13-1"
+  "task": "port-classformations-l13-1",
+  "reconfirmed": "Task port-debt-profinitecohomology-tatecohomologyzero-1 (2026-10-07): re-measured after the flag on the definition `tateCohomologyZeroIso` fell (its body now names the quotient's submodules explicitly). seamcheck (.lake/seams2.json): declared, needs_ours [] (homologyFunctor, tateComplexFunctor, tateCohomologyFunctor, moduleCatLeftHomologyData, homologyIsoSc', homology - Mathlib only). The statement elaborates without the marker; the proof does not: simp only reports `Iso.trans_hom` and `ShortComplex.homologyMapIso_hom` unused and leaves `(homologyMapIso (isoSc' ...) ≪≫ homologyMapIso (tateComplexScZeroIso A) ≪≫ moduleCatHomologyIso ≪≫ (Submodule.Quotient.equiv ...).symm.toModuleIso).hom = ...` (the `≪≫` junction `moduleCatLeftHomologyData.H` / `ModuleCat.of k (ker ⧸ range)` is in the definition's own term, so matching `Iso.trans_hom` needs the Mathlib def unfolded). Marker restored. Kept."
  },
  "CFT.ClassFormations.TateLESBoundaryZeroSnakeMixedHom::backward.isDefEq.respectTransparency=false::unMixedSnakeCokerLeg": {
   "cause": "upstream",

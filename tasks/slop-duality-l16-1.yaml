@@ -1,7 +1,7 @@
 schema_version: "1"
 id: slop-duality-l16-1
 title: "Slop-port 1 CFT.Duality module(s), import level 16: Abstract"
-status: open
+status: complete
 priority: default
 depends_on: [slop-duality-l09-1, slop-duality-l10-1, slop-duality-l12-1, slop-duality-l15-1]
 summary: "Copy 1 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 and make them BUILD GREEN as real proofs. Slop track: no cleanup, only honesty (zero sorry/axiom) + build. See prompts/worker.md."
@@ -14,3 +14,5 @@ description: |
     - `CFT/Duality/Abstract.lean` (449 lines)
 notes: |
   Generated 2026-10-07 by scripts/gen_slop_tasks.py (slop track).
+  2026-10-07 worker: CFT/Duality/Abstract.lean copied verbatim from port-source; built green with no
+  changes. Whole-tree lake build OK (5214 jobs), census 0 sorries/0 axioms, SLOP GATE PASS.

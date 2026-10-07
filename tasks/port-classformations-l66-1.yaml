@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l66-1
 title: "Port 4 ClassFormations module(s), import level 66, slab 19: CofinalLayerHomTNNonposASideTransportRecon, CofinalLayerHomTNNonposCoeffClause, CofinalLayerHomTNPosApply, CofinalPosLayerTransitionNaturality"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l08-1, port-classformations-l55-1, port-classformations-l56-1, port-classformations-l56-2, port-classformations-l58-1, port-classformations-l59-1, port-classformations-l61-1, port-classformations-l63-1, port-classformations-l64-1, port-classformations-l65-1, port-classformations-l65-2]
 summary: "Port 4 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."
@@ -58,3 +58,28 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10 session (worktree_000612): all 4 modules ported, green, gate-clean.
+  - Retired names repointed (map entries already existed): `fixedRep` / `CFT.ProfiniteCohomology.fixedRep`
+    -> `Rep.quotientToInvariants` (and dropped from the `open CFT.ProfiniteCohomology (...)` lists);
+    `CFT.Foundations.infTransEquiv` -> `QuotientGroup.quotientQuotientEquivQuotient` (PosApply,
+    `cofinalPosASideFactorIso`, so `cofinalHomSidePosLayerASideEquiv_eq` stays `rfl` against the landed
+    CofinalLayerHomTNPos); `Foundations.tateCohomology` -> bare Mathlib `tateCohomology` (PosApply proof).
+  - No tags, no declared seams, no annotations, no map entries. Seamcheck: Recon / Naturality rows carry
+    port-source's per-declaration `maxHeartbeats`/`maxRecDepth ... in` (perf, kept verbatim); hidden rows are
+    upstream/convention only (`Multiplicative`); CoeffClause's hfixCFree row is an uncaptured row the
+    ours-blocked check could not decide within 1M units (gate reports it, rules 2-4 OK).
+  - Lint: `haveI`/`letI` -> `have`/`let` in tactic proofs, `omit [...] in` for unused section instances,
+    unused simp args dropped, a dead `rfl` after a closing `rw` removed (Recon), unused `try`s removed.
+  - Long proof: `cofinalNonposASideTransportRecon` 152 -> ~105 lines by reusing the landed
+    `module_finite_fixedRep` / `module_free_fixedRep` (CofinalLayerHomTNPosResidualASideMatch) for the
+    proof's instance block; the remaining length is justified in the comment at the top of the proof.
+  Lessons:
+  - Next time, before keeping a hand-built `Module.Finite`/`Module.Free ℤ (Rep.quotientToInvariants ..)`
+    instance block, use `module_finite_fixedRep` / `module_free_fixedRep` from
+    CofinalLayerHomTNPosResidualASideMatch: one line each, and it cut a 150-line proof by a third.
+  - Next time, run the gate's seam step under `nohup` (copy the seamcheck line of scripts/port-gate.sh) and
+    poll: on this slab it took ~25 min (CoeffClause's ours-blocked probe alone 818 s), far past the 600 s cap.
+  - Watch for awk `length()` counting bytes: Unicode-heavy Lean lines look >100 when they are not; measure
+    line length in Python (characters), as the longLine linter does.
+

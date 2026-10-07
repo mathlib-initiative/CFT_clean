@@ -828,7 +828,6 @@ variable [TotallyDisconnectedSpace G]
   {V U : OpenNormalSubgroup G} (hVU : (V : Subgroup G) ≤ (U : Subgroup G))
   (n : ℕ) [NeZero n]
 
-set_option backward.isDefEq.respectTransparency.types false in
 omit [TotallyDisconnectedSpace G] in
 /-- **Descent-plumbing reduction for `wholeLayerLayer_continuous_tateProfiniteTransition`**
 (`cf:flexibility`, whole layer, transition continuity, descent plumbing).  The
@@ -901,7 +900,6 @@ theorem wholeLayerLayer_continuous_transition_of_lift (i : ℤ) (hi : i ≤ 0)
           ((wholeLayerHomologyEquiv A V i).symm q))) := by
     refine ((wholeLayerBoundaries (A := A) V i).isQuotientMap_mkQ).continuous_iff.mpr
       (key.congr (fun z => ?_))
-    simp only [Function.comp_apply, Submodule.mkQ_apply]
     exact (hdesc z).symm
   have heV : @Continuous _ _ tLV tQV ⇑(wholeLayerHomologyEquiv A V i) :=
     (Equiv.toHomeomorphOfIsInducing (wholeLayerHomologyEquiv A V i).toEquiv ⟨rfl⟩).continuous
@@ -1264,7 +1262,6 @@ lemma wholeInfTransTateIso_hom_mkQ (i : ℤ)
     ((HomologicalComplex.shortComplexFunctor (ModuleCat k) (ComplexShape.up ℤ) i).map
       (wholeInfTransTateComplexIso A hVU).hom) z hz
 
-set_option backward.isDefEq.respectTransparency.types false in
 omit [TotallyDisconnectedSpace G] in
 /-- **Descent identity pinning `wholeTransitionLift` to `tateProfiniteTransition`**
 (`cf:flexibility`, whole layer, `i ≤ -2`): on the `Zⁱ/Bⁱ` homology model, the
@@ -1318,7 +1315,7 @@ lemma wholeTransitionLift_desc (i : ℤ) (hi : i ≤ -1) (hi2 : i ≤ -2) (hi0 :
       (quotOfQuot V.toSubgroup U.toSubgroup) (Int.negSucc n) hi0 n (Int.negSucc_eq n ▸ rfl),
     CFT.ProfiniteCohomology.deflationTateNeg_eq (Rep.quotientToInvariants A V.toSubgroup)
       (quotOfQuot V.toSubgroup U.toSubgroup) (Int.negSucc n) n (Int.negSucc_eq n ▸ rfl)]
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
+  simp only [ModuleCat.hom_comp]
   -- Factor 1 (`restrictionXIso.inv ≥ tateNegTermHom`): chains cocycle.
   have hz1 : (tateNegTermHom (Rep.quotientToInvariants A V.toSubgroup) n).hom
       (((tateComplex (Rep.quotientToInvariants A V.toSubgroup)).restrictionXIso
@@ -1373,7 +1370,21 @@ lemma wholeTransitionLift_desc (i : ℤ) (hi : i ≤ -1) (hi2 : i ≤ -2) (hi0 :
     have hc := wholeTransitionLift_cycles A hVU (Int.negSucc n) hi z.val z.property
     rw [wholeTransitionLift_eq A hVU n hi] at hc
     exact hc
-  rw [h1, h2, h3, wholeInfTransTateIso_hom_mkQ A hVU (Int.negSucc n) t3 hz4]
+  -- Chain the four `mkQ` identities through the factors by `congrArg` (the factor
+  -- composite is applied pointwise by unification; no rewriting inside the
+  -- `homology`-typed argument).
+  have e2 := (congrArg (deflationHomology (Rep.quotientToInvariants A V.toSubgroup)
+    (quotOfQuot V.toSubgroup U.toSubgroup) n).hom h1).trans h2
+  have e3 := (congrArg (tateNegIsoHomology (Rep.quotientToInvariants
+    (Rep.quotientToInvariants A V.toSubgroup) (quotOfQuot V.toSubgroup U.toSubgroup))
+    (Int.negSucc n) n (by omega)).inv.hom e2).trans h3
+  refine ((congrArg (fun x => ((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).sc
+        (Int.negSucc n)).moduleCatHomologyIso.hom.hom
+      ((CFT.Foundations.tateCohomologyIsoOfCompatiblePair
+        (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup hVU).symm
+        (CFT.Foundations.infTransCoeffIso A V.toSubgroup U.toSubgroup hVU)
+        (Int.negSucc n)).hom.hom x))
+    e3).trans (wholeInfTransTateIso_hom_mkQ A hVU (Int.negSucc n) t3 hz4)).trans ?_
   -- Close by the underlying-vector equality: the six-factor composite
   -- `wholeInfTransTateTerm.hom t3.val` is defeq to `wholeTransitionLiftAux z.val`.
   have hval : (wholeInfTransTateTerm A hVU (Int.negSucc n)).hom t3.val

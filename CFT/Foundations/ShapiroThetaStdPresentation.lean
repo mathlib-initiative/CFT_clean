@@ -307,6 +307,16 @@ noncomputable def stdLinearYonedaIsoNaturalityEndpointCoind (H : Subgroup G) [Fi
     (fun _ => Iso.refl _)
     (fun i j hij => by simp only [Iso.refl_hom]; rfl)
 
+omit [Finite G] in
+/-- API for `stdLinearYonedaIsoNaturalityEndpointCoind`: its `hom` is the identity chain map
+(the two complexes agree degreewise by `rfl`).  Consumers rewrite with this instead of
+unfolding the definition. -/
+-- blueprint.tex foundations:restr-complete (Lemma 1.19), foundations:shapiro (Prop. 1.13)
+lemma stdLinearYonedaIsoNaturalityEndpointCoind_hom (H : Subgroup G) [Finite ↥H]
+    [DecidableEq G] [DecidableEq ↥H] (B : Rep k ↥H) :
+    (stdLinearYonedaIsoNaturalityEndpointCoind H B).hom = 𝟙 _ :=
+  rfl
+
 /-- **`ThetaStdCoef` is the inverse of the naturality-core std endpoint.**  Chain
 identity: transported across the two degreewise-`rfl` bridges, the positive
 coefficient transport `ThetaStdCoef H B` equals the `.inv` component of the

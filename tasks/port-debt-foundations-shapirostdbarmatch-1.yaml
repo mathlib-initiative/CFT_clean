@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-shapirostdbarmatch-1
 title: 'Debt reduction: ShapiroStdBarMatch — 0 set_option, 3 erw: demote 2 erw to rw (homologyMap functoriality + 𝟙 goal-spelling),
   restate own helper for the 3rd'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/Foundations/ShapiroStdBarMatch.lean (landed, 345 lines) carries no scoped core set_option and no change tactic
@@ -74,3 +74,35 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 0, "erw": 3, "change": 0, "respectTransparency": 0, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-03 (worker): DONE. Counts before → after (ShapiroStdBarMatch): set_option 0 → 0; erw 3 → 0; change 0 → 0.
+  seamcheck ShapiroStdBarMatch before (.lake/seams-before.json): 6 FAIL rows, all hidden, hidden_needs_ours = 1
+  (`homologyMap_ThetaStd_transport_naturality_residual` needed `stdLinearYonedaIsoNaturalityEndpointCoind` through EC's
+  `hom_ext; rfl` — a hidden ours seam the baseline `[]` did not list, shielded only by the "text unchanged" inheritance rule).
+  After: 6 FAIL rows, hidden_needs_ours = 0, all `needs` Mathlib-only (groupCohomology, Rep.barResolution,
+  ChainComplex.linearYonedaObj, ComplexShape.*) = convention. GATE PASS; sigdiff rule 5 OK (both files).
+  Per-site outcome:
+  - line 124 (`gci_coind_comp_shPhi`): demoted → `rw [gci_barRes_inv, homologyMap_shPhi_expand]` +
+    `exact Iso.inv_hom_id_assoc (homologyMapIso _ n) _`. The suggested plain-rw functoriality chain is impossible: the
+    statement itself is not type-correct at instances (junction `groupCohomology (coind B) n` vs
+    `homology (inhomogeneousCochains ((coindFunctor k _).obj B)) n`), so every `rw` of the outer `≫` fails.
+  - line 295 (residual): demoted → `𝟙` absorbed in term mode `congrArg (fun x => (x ≫ _) ≫ _) (Category.id_comp _)` at the
+    head of the existing refine chain. Re-spelling EC's `𝟙` at the mapHomologicalComplex object (the suggested fix) does not
+    help: the mismatch is `homology` at `ComplexShape.up ℕ` vs `(down ℕ).symm` (Mathlib `linearYonedaObj`), one side always
+    mismatches. EC now rewrites with the NEW API lemma `stdLinearYonedaIsoNaturalityEndpointCoind_hom` (`:= rfl`, in
+    ShapiroThetaStdPresentation) instead of unfolding the def; verdict `api-lemma` in
+    dashboard/definitions/CFT.Foundations.stdLinearYonedaIsoNaturalityEndpointCoind.json (no tag, per the task).
+  - line 342 (`..._matching`): demoted → `exact (residual).trans (congrArg (_ ≫ ·) (gci_coind_comp_shPhi_assoc H B n _).symm)`.
+    `rw`/`reassoc_of%` fail: the goal is not type-correct at instances (`barResolution.complex` vs `barComplex`,
+    `groupCohomology` junctions, Mathlib defs). `gci_coind_comp_shPhi_assoc` kept untouched.
+  No declaration deleted or re-typed; one declaration added (the API lemma).
+  Lessons:
+  - Next time, before planning an `erw`→`rw` swap, read the seamcheck `err`/build note "target expression is not type-correct
+    under the implicit transparency": if the *statement* has a Mathlib-def junction (`groupCohomology`, `Rep.barResolution`,
+    `ChainComplex.linearYonedaObj`), no `rw` of the surrounding `≫` can fire; go straight to a term-mode `exact`/`congrArg`
+    (Mathlib-only needs = convention) instead of trying lemma re-spellings.
+  - Next time, run seamcheck on the module BEFORE editing: an untouched theorem's hidden `ours` seam is exempt only while its
+    text is byte-identical to the merge base, so editing it (even just to drop an erw) makes the gate charge the old seam.
+    Here that forced an API lemma for `stdLinearYonedaIsoNaturalityEndpointCoind`.
+  - Watch for task-plan "honest approach" recipes that were not compiled: two of three here were type-incorrect at
+    instances; budget one build to test each before committing to the plan.

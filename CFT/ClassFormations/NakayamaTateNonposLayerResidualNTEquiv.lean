@@ -113,7 +113,7 @@ variable (A : Rep ℤ G) [Module.Finite ℤ A] [Module.Free ℤ A] (hA : IsDiscr
 set_option maxHeartbeats 800000 in
 -- The `maxHeartbeats` bump is needed because the STEP-1 `residualNakayamaTatePontryaginEquiv_eq`
 -- unfolding and the STEP-2 `nakayamaTatePontryaginEquiv_deflation_naturality` rewrite both
--- `whnf`-reduce the reducible abbrev `cofinalNonposReducedQuot` inside the `Rep.res q̄`
+-- `whnf`-reduce the `@[implicit_reducible]` def `cofinalNonposReducedQuot` inside the `Rep.res q̄`
 -- doubly-fixed coefficient objects; the transport API (TRANSPORT-API.md) does not cover this
 -- change-of-quotient deflation intertwining.  Classified slow (not a loop): fails at 400000
 -- (`whnf` timeout, measured 2026-10), passes at 800000.
@@ -304,6 +304,15 @@ theorem cofinalNonposLayerResidualNTEquiv_naturality (i : ℤ) (hi : i ≤ 0)
     ((trivializingProperty A).ι.map f) hfixC
   have hγ' := residualResFundamentalClass C fm W.obj V.obj
     ((trivializingProperty A).ι.map f) hfixC
+  -- Respell `hγ'` with `cofinalNonposResCCoeffIso` (the slot's spelling) through the API
+  -- lemma, rather than letting the kernel unfold both reconciliation isos.
+  have hbrC :
+      cofinalNonposResCCoeffIso C W.obj V.obj
+          (leOfHom ((trivializingProperty A).ι.map f)) hfixC
+        = residualCoeffReconIsoC C W.obj V.obj
+          (leOfHom ((trivializingProperty A).ι.map f)) hfixC :=
+    cofinalNonposResCoeffIso_eq_residualCoeffReconIso C W.obj V.obj _ hfixC
+  rw [← hbrC] at hγ'
   rw [nakayamaTatePontryaginEquiv_deflation_naturality
       (C := Rep.quotientToInvariants (Rep.quotientToInvariants C (W.obj : Subgroup G))
         ((W.obj : Subgroup G).map (QuotientGroup.mk' (W.obj : Subgroup G))))
@@ -321,13 +330,10 @@ theorem cofinalNonposLayerResidualNTEquiv_naturality (i : ℤ) (hi : i ≤ 0)
   -- STEPs 3-4 (transport bridge + A-side leg substitution): identify the LHS
   -- `PontryaginDual.map (finiteHeartAInflationCMH q̄ A_arg i hi)` applied to the
   -- `Rep.res q̄`-native deflation-tool inner equiv with the RHS
-  -- `cofinalNonposReducedATransition` applied to the V-native residual equiv.
-  -- The core deflation-inflation duality intertwining (STEP 2) is above and
-  -- machine-checked; what remains is (STEP 4) rewriting the outer
-  -- `PontryaginDual.map (finiteHeartAInflationCMH …)` via `cofinalNonposASideLeg`
-  -- into `cofinalNonposReducedATransition ∘ (pdlc …).symm`, and (STEP 3) the
-  -- coefficient transport bridge (the (B) class-module and (A) module transports,
-  -- with the crux Hom-side `hbridge`).  Deferred to the child reduction.
+  -- `cofinalNonposReducedATransition` applied to the V-native residual equiv:
+  -- STEP 4 rewrites the outer dual via `cofinalNonposASideLeg`, STEP 3 is the
+  -- coefficient transport bridge ((B) class-module and (A) module transports, with
+  -- the crux Hom-side `hbridgeRep`).
   -- STEP 4 (term-level to dodge the `rw`-motive instance-transparency wall): rewrite
   -- the outer A-side inflation dual `PontryaginDual.map (finiteHeartAInflationCMH q̄ …)`
   -- via the A-side leg `cofinalNonposASideLeg`.

@@ -162,6 +162,32 @@ lemma cofinalNonposASide_aIso_symm_eq (i : ℤ) (U : OpenNormalSubgroup G) :
   rw [← hsymm, hcg]
 
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] [Module.Free ℤ A] in
+/-- **Unfolding API for `cofinalNonposASideFactorIso`.**  On elements, the ModuleCat-level
+A-side dualization iso is the comparison `(tateCohomologyIsoGroupCohomology _ _).inv`, then the
+degree cast, then the inverse of the inflation-transitivity compatible-pair Tate iso. -/
+-- blueprint.tex cf:nakayama-tate-profinite (i ≤ 0, A-side dualization iso, elementwise)
+theorem cofinalNonposASideFactorIso_hom_hom_apply (i : ℤ) (hi : i ≤ 0)
+    (U : OpenNormalSubgroup G)
+    (yU : ↥(groupCohomology (Rep.quotientToInvariants A (U : Subgroup G)) (2 - i).toNat)) :
+    letI : (U : Subgroup G).Normal := U.isNormal'
+    letI : ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))).Normal :=
+      Subgroup.Normal.map (U).isNormal' _ (QuotientGroup.mk'_surjective _)
+    haveI : NeZero (2 - i).toNat := neZero_twoSubToNat hi
+    (cofinalNonposASideFactorIso A i hi U).hom.hom yU
+      = (CFT.Foundations.tateCohomologyIsoOfCompatiblePair
+          (QuotientGroup.quotientQuotientEquivQuotient (U : Subgroup G) (U : Subgroup G)
+            (le_refl _)).symm
+          (CFT.Foundations.infTransCoeffIso A (U : Subgroup G) (U : Subgroup G) (le_refl _))
+          (2 - i)).inv.hom
+        (((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A (U : Subgroup G))
+            (2 - i).toNat).inv ≫
+          eqToHom (show tateCohomology (Rep.quotientToInvariants A (U : Subgroup G))
+                (((2 - i).toNat : ℤ))
+              = tateCohomology (Rep.quotientToInvariants A (U : Subgroup G)) (2 - i) by
+            rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ 2 - i)])).hom yU) :=
+  rfl
+
+omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] [Module.Free ℤ A] in
 /-- **A-slot (`f3`) reconciliation, `i ≤ 0`.**  The `φB`-transport factor
 `(tateCohomologyIsoOfCompatiblePair e φB.symm (2-i)).inv` carries the NT-side A
 class `(cofinalNonposASideFactorIso A i hi U).hom.hom yU` back to the theta-side A
@@ -205,9 +231,8 @@ theorem cofinalNonposASideReconcile (i : ℤ) (hi : i ≤ 0) (U : OpenNormalSubg
             (((2 - i).toNat : ℤ))
           = tateCohomology (Rep.quotientToInvariants A (U : Subgroup G)) (2 - i) by
         rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ 2 - i)])).hom yU with htheta
-  -- Item 1: the NT A class is `aIso.inv.hom theta` (definitional).
-  have hNT : (cofinalNonposASideFactorIso A i hi U).hom.hom yU = aIso.inv.hom theta := rfl
-  rw [hNT]
+  -- Item 1: the NT A class is `aIso.inv.hom theta` (unfolding API lemma).
+  rw [cofinalNonposASideFactorIso_hom_hom_apply, ← haIso, ← htheta]
   -- Item 2-4: `aIso.symm = φBiso`, hence `aIso.inv = φBiso.hom`.
   have hkey : aIso.inv = φBiso.hom := by
     have := cofinalNonposASide_aIso_symm_eq A i U

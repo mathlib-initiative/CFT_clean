@@ -12828,5 +12828,42 @@
   "note": "The proof's own `CFT` seams are gone (task port-debt-classformations-deflationcupprojectiongenuinedecoupledrange-1): the `respectTransparency` flag was removed after repointing `CFT.Cup.pull` / `resFixedTrivIso` steps to their api lemmas (`rw [pull_apply]`, `resFixedTrivIso_hom_hom_apply`); `seamcheck` now reports `needs_ours = []`. The row still fails the `.implicit` re-check on Mathlib constants only, first at the statement's hypothesis `hcompat`: its two sides are typed at `Rep.res e Bbar ⊗ Rep.res e A` and `(Rep.resFunctor e).obj (Bbar ⊗ A)`, equal only after unfolding Mathlib's `Representation.tprod` (restriction is not strictly monoidal at instance transparency). The statement is port-source's (sigdiff), so the seam is relocated, not reduced. Fix upstream: a reducible `Rep.res_tensor` spelling (or `resFunctor` as a strict monoidal functor at `.implicit`). Additionally the closing `rw [h]; rfl` identifies `(Rep.resMap e phibar ≫ chiD.hom).hom x` with `chiD.hom (phibar x)` through `Rep.quotientToInvariantsFunctor`/`LinearMap.codRestrict` (Mathlib).",
   "task": "port-debt-classformations-deflationcupprojectiongenuinedecoupledrange-1",
   "date": "2026-10-07"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchGenuine::backward.isDefEq.respectTransparency=false::cofinalNonposHomSideLayerResidualPrimalMatchGenuine": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.layerCompatIsoOfCompat",
+   "CFT.ClassFormations.layerQuotientInvariantsLinearEquiv",
+   "CFT.ClassFormations.layerQuotientInvariantsIso"
+  ],
+  "note": "Genuine twin of the declared coarse `cofinalNonposHomSideLayerResidualPrimalMatch`: `deflation_compatiblePair_naturality_general` takes the group-compatibility argument `(by ext g; rfl)` on the residual quotient relabels. The `hcompatφ` argument now uses the new API lemma `layerCompatIsoOfCompat_hom_hom_apply_coe` (verdict `api-lemma`, this task); `layerQuotientInvariants*` verdict `api-lemma` (cited). Uncaptured row: the ours-blocked `.default` check runs out of 1M units (HB-TIMEOUT, 874 s, .lake/s3.json), so the recorded set is an unminimised superset and the seam is declared rather than claimed removed. Task port-classformations-l63-1."
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchGenuine::backward.isDefEq.respectTransparency=false::residualNonposHomCollapseCoeffIsoGenuine_hom_hom_apply_coe": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.residualCoeffReconLinearEquiv",
+   "CFT.ClassFormations.layerQuotientInvariantsLinearEquiv",
+   "CFT.ClassFormations.layerQuotientInvariantsIso",
+   "CFT.ClassFormations.residualCoeffReconIso"
+  ],
+  "note": "Underlying-vector `rfl` lemma of the (tagged) genuine collapse coefficient iso: the closing `rfl` sees through the structure-built `Rep.mkIso`s `layerQuotientInvariantsIso` and `residualCoeffReconIso` it composes (both verdict `api-lemma`, cited, not re-spent); uncaptured row, ours-blocked check FAILED in the gate. Task port-classformations-l63-1."
+ },
+ "CFT.ClassFormations.ResidualInflationHgamma::backward.isDefEq.respectTransparency=false::residualInflationForwardHgammaClassId": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.layerQuotientInvariantsLinearEquiv",
+   "CFT.ClassFormations.layerQuotientInvariantsIso"
+  ],
+  "note": "The closing `rfl` of the `hcomp` square compares `(cofinalResidualLayerCollapseIso C K).symm` after `fixedIncl` with the forward ψ₀ on underlying `C`-vectors and sees through the `Rep.mkIso` of `layerQuotientInvariantsIso` (verdict `api-lemma`, cited, not re-spent); the vector API lemmas need the `Rep.hV2`-instance `ext` step that fails at `k = ℤ` here. Task port-classformations-l63-1."
+ },
+ "CFT.ClassFormations.ResidualInflationHgamma::backward.isDefEq.respectTransparency=false::residualInflationHgammaPsi_hom": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.residualCoeffReconLinearEquiv",
+   "CFT.ClassFormations.layerQuotientInvariantsLinearEquiv",
+   "CFT.ClassFormations.layerQuotientInvariantsIso",
+   "CFT.ClassFormations.residualCoeffReconIso"
+  ],
+  "note": "After `rw [residualInflationHgammaPsi]` and the `fixedInflIso` API lemma `fixedInflIso_inv_eq_fixedIncl` (verdict `api-lemma`), `Subtype.ext; Subtype.ext; rfl` still sees through the structure-built isos `cofinalResidualLayerCollapseIso` / `residualCoeffReconIsoC` (`layerQuotientInvariantsIso`/`residualCoeffRecon*` verdict `api-lemma`, cited, not re-spent). Task port-classformations-l63-1."
  }
 }

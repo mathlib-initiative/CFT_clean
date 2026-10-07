@@ -1,0 +1,59 @@
+schema_version: "1"
+id: port-classformations-l63-1-1
+title: "Clear the three remaining hidden ours seams of the l63-1 ClassFormations modules (Genuine match, HfixCFreeDefs collapse-coeff apply, NakayamaTateNonposResidualHgamma)"
+status: complete
+priority: high
+depends_on: []
+summary: "Three uncaptured theorems in CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchGenuine, CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeDefs and CFT.ClassFormations.NakayamaTateNonposResidualHgamma are hidden `ours` seams (gate: ours-blocked .default check FAILED); seven CFT definitions they unfold have no verdict yet. Spend the per-definition attempt, then remove or declare+annotate each seam so `bash scripts/port-gate.sh` passes for task port-classformations-l63-1."
+description: |
+  Context: task `port-classformations-l63-1` ported all six modules (green, 0 warnings, statements preserved,
+  sigdiff OK). Its gate run (`bash scripts/port-gate.sh`, worker mode) fails rule 2 only on these rows
+  (all `captured: false`, so `needs` is the unminimised recorded set; the ours-blocked `.default` check FAILED):
+
+  1. `CFT/ClassFormations/CofinalLayerHomTNNonposResidualPrimalMatchGenuine.lean`,
+     `cofinalNonposHomSideLayerResidualPrimalMatchGenuine` — needs `layerCompatIsoOfCompat` (NO verdict; a structure-built
+     `Rep.mkIso` of a `Representation.Equiv.mk` in the same module), `layerQuotientInvariantsIso`/`LinearEquiv` (api-lemma).
+  2. `CFT/ClassFormations/CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeDefs.lean`,
+     `residualNonposHomCollapseCoeffMor_hom_apply_coe` — needs `residualCoeffReconMorphism`, `collapseReindexA`,
+     `nonposCoeffTransportMor`, `residualNonposHomCollapseCoeffMor`, `residualCoeffReconLinearMap`, `residualCoeffReconMorphismC`
+     (all NO verdict) plus api-lemma ones (`residualCoeffReconIso`/`LinearEquiv`, `layerQuotientInvariants*`).
+  3. `CFT/ClassFormations/NakayamaTateNonposResidualHgamma.lean`, `cofinalNonposResidualHgamma` — needs `fundamentalCocycleLayer`
+     (NO verdict) plus api-lemma ones (`tateSurjInflation`, `cofinalResidualCocycleLayer`, `reciprocityCocycleLayer`,
+     `cofinalNonposResCoeffIso`, `layerQuotientInvariants*`).
+
+  What to do, in order:
+  - For each NO-verdict definition: `grep -rn "def <name>" CFT`; if it is a transparent wrapper (a single application, a
+    composite of known maps), tag `@[implicit_reducible]` in its defining module (the coarse twins in
+    `CofinalLayerHomTNNonposResidualPrimalMatch.lean` carry such tags; mirror them); otherwise add/point at its `_apply`/`_coe`
+    rfl API lemma (`residualNonposHomCollapseCoeffMor_hom_apply_coe` itself is such an API lemma: its proof is
+    `simp only [...]; rfl` — try `rfl` after the existing `nonposCoeffTransportMor_eq_ihomCongrMor` / `ihomCongrMor_hom_apply`).
+    Write `dashboard/definitions/<Fully.Qualified.Name>.json` once per definition (≤ 25 tool calls each).
+  - Re-measure: `python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --uncaptured-ours-check-units 1000000 --out .lake/s.json <the 3 modules>`
+    (launch with `setsid nohup … &`; ~15 min with the ours-blocked check). A row that still fails: put
+    `set_option backward.isDefEq.respectTransparency false in` directly above its docstring (below any `omit … in`) and add
+    a `dashboard/annotations.json` entry `<Module>::backward.isDefEq.respectTransparency=false::<decl>` with
+    `cause: construction` naming the definitions and their verdicts. Precedents: the four annotations task l63-1 added
+    (grep `port-classformations-l63-1` in dashboard/annotations.json), and the coarse twins' annotations
+    (`CofinalLayerHomTNNonposResidualPrimalMatch::…`).
+  - Note the gate also lists `NakayamaTateNonposLayerNatural::cofinalNonposReducedHomTransition_eq_finiteHeartHomDeflationMul`
+    as an undecided uncaptured row (ours-blocked check out of budget at 1M units, no ours recorded): it does not fail the gate;
+    probe it with `dashboard/tools/seam_blockours_probe.py` and a larger BLOCK_UNITS only if time allows.
+  - Finish with `bash scripts/port-gate.sh` → GATE PASS, then set `port-classformations-l63-1` to `status: complete`.
+notes: |
+  Filed 2026-10-07 by the worker of port-classformations-l63-1 (worktree_000573), out of context budget after the warning pass,
+  the six wrapper tags and the API-lemma repoints. The `fixedInflIso` attempt (verdict `difficult`) shows the trap to avoid:
+  `Representation.IntertwiningMap.ext` on `Rep ℤ` morphisms fails on `Rep.hV2` vs `AddCommGroup.toIntModule`.
+  Done 2026-10-07 in the same worktree (session 2 of port-classformations-l63-1, after the gate bounced the contribution):
+  - HfixCFreeDefs `residualNonposHomCollapseCoeffMor_hom_apply_coe`: the `simp only [...]; rfl` proof is a plain term `rfl`
+    (it is the definition's own API lemma; the gate's definitional-API-lemma rule exempts it). No verdicts needed for the
+    six recorded definitions: re-measured row is captured with ours [] (.lake/s3.json).
+  - NakayamaTateNonposResidualHgamma `cofinalNonposResidualHgamma`: `hdef := rfl` repointed to the landed API lemma
+    `tateSurjInflation_two`; row cleared (no FAIL). `fundamentalCocycleLayer` needs no verdict.
+  - Genuine `cofinalNonposHomSideLayerResidualPrimalMatchGenuine`: new API lemma `layerCompatIsoOfCompat_hom_hom_apply_coe`
+    (rfl) used for `hcompatφ`; verdict file `CFT.ClassFormations.layerCompatIsoOfCompat.json` (api-lemma). The ours-blocked
+    check is now HB-TIMEOUT (874 s at 1M units), so the theorem is declared + annotated like its coarse twin.
+  Lessons:
+  - Next time, before declaring an uncaptured `rfl`-closing `_apply` lemma, try the whole proof as term `rfl`: the gate
+    treats a `:= rfl` body as a definitional API lemma, and `simp only [def]; rfl` usually reduces to it.
+  - Next time, grep for an existing degree-specialised API lemma (`tateSurjInflation_two`) before keeping a `have h : … := rfl`
+    unfolding; one-token repoints cleared a whole uncaptured row here.

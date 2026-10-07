@@ -1,9 +1,9 @@
 schema_version: "1"
 id: port-classformations-l63-1
 title: "Port 6 ClassFormations module(s), import level 63, slab 19: CofinalLayerHomTNNonposResidualPrimalMatchGenuine, CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeDefs, FiniteNakayamaTatePontryaginNatDeflGenuineNat, NakayamaTateNonposLayerNatural, NakayamaTateNonposResidualHgamma, ResidualInflationHgamma"
-status: open
+status: complete
 priority: high
-depends_on: [port-classformations-l08-1, port-classformations-l49-2, port-classformations-l52-2, port-classformations-l55-1, port-classformations-l56-1, port-classformations-l56-2, port-classformations-l59-1, port-classformations-l60-1, port-classformations-l62-1, port-profinitecohomology-l08-2]
+depends_on: [port-classformations-l08-1, port-classformations-l49-2, port-classformations-l52-2, port-classformations-l55-1, port-classformations-l56-1, port-classformations-l56-2, port-classformations-l59-1, port-classformations-l60-1, port-classformations-l62-1, port-profinitecohomology-l08-2, port-classformations-l63-1-1]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."
 description: |
   Slab 19 · chunk `port-classformations-l63-1` · import level 63 (all imports are already in this repository or in chunks this task depends on).
@@ -60,3 +60,49 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  Session 1 (2026-10-07, worktree_000573): all six modules ported, green, warning-free.
+  - Retired names: `fixedRep` -> `Rep.quotientToInvariants` (map row; also in prose), `CFT.Foundations.tateCohomology` /
+    `Foundations.tateCohomology` -> Mathlib `tateCohomology` (the `open CFT.Foundations (tateCohomology tateCohomologyFunctor)`
+    lines deleted), `Foundations.infTransEquiv` -> `QuotientGroup.quotientQuotientEquivQuotient`,
+    `Foundations.tateCohomologyFunctor (k := ℤ)` -> `tateCohomologyFunctor (R := ℤ)`. No map entries added.
+  - File-level `attribute [local instance] Fintype.ofFinite` (3 files) -> named `private noncomputable local instance`.
+  - Tagged `@[implicit_reducible]` (transparent wrappers): `cofinalNonposReducedHomTransition`, `cofinalNonposReducedATransition`
+    (MonoidHom.comp of three maps), `residualInflationHgammaPsi` (iso composite), `residualNonposHomCoeffReconGenuine`
+    (one `ihomPreIso`), `residualNonposHomCollapseCoeffIsoGenuine` (≪≫ composite), `residualNonposHomLayerCompatIsoGenuine`
+    (one `layerCompatIsoOfCompat`) — the coarse twins carry the same tags.
+  - Seams removed by API lemmas: `isFundamentalClass_iff`, `nakayamaTatePontryaginEquiv_apply_eq_characterModule`,
+    `finiteHeartAInflationCMH` equation lemma, `tateSurjInflation_two`, landed `kerQuotEquiv_cofinalNonposReducedQuot_symm_mk` /
+    `residualNonposHomQuotEquiv_mk` (also removed the only `erw`).
+  - Declared (annotated): ResidualInflationHgamma `residualInflationForwardHgammaClassId`, `residualInflationHgammaPsi_hom`,
+    `residualInflationHgamma_step3`; new verdict `fixedInflIso` = difficult (Rep.hV2 vs toIntModule at the `ext` step).
+  - Unused statement hypotheses kept with `have _ := h` (TechDebt §21); `[DecidableEq]` binders kept with
+    `set_option linter.unusedDecidableInType false in` (TechDebt §12 row).
+  - Re-proof of `Module.Finite/Free (A^U)` replaced by `finite_quotientToInvariants`/`free_quotientToInvariants` (as upstream).
+  - Gate status at the end of session 1: everything passes except rule 2 on three uncaptured hidden `ours` rows
+    (Genuine `cofinalNonposHomSideLayerResidualPrimalMatchGenuine`, HfixCFreeDefs `residualNonposHomCollapseCoeffMor_hom_apply_coe`,
+    NakayamaTateNonposResidualHgamma `cofinalNonposResidualHgamma`) whose definitions lack verdicts: child task
+    port-classformations-l63-1-1. `residualNonposHomCollapseCoeffIsoGenuine_hom_hom_apply_coe` declared + annotated.
+    Status stays open until the child lands and the gate passes.
+  Session 2 (2026-10-07, same worktree, after the gate bounced on the three rows): child port-classformations-l63-1-1 done here
+    (its notes list the fixes): HfixCFreeDefs apply lemma -> term `rfl`; NakayamaTateNonposResidualHgamma `hdef` ->
+    `tateSurjInflation_two`; Genuine match -> new API lemma `layerCompatIsoOfCompat_hom_hom_apply_coe` + declared/annotated
+    (ours-blocked check HB-TIMEOUT, superset needs all have api-lemma verdicts).
+  Session 3 (2026-10-07, same worktree, reviewer request_changes): removed the three stray `port-debt-*` task copies swept
+    in by `git add` in 48eeb68d6; new morphism-level API lemma `fixedInflIso_inv_eq_fixedIncl` (`rfl`, TateSeamH1ChangeOfGroup)
+    -> `fixedInflIso` verdict `api-lemma` (was `difficult`); `residualInflationHgamma_step3` no longer needs any `ours`
+    definition (marker and annotation removed; residual seam Mathlib-only), `residualInflationHgammaPsi_hom` drops
+    `fixedInflIso` from its needs (still declared for `residualCoeffRecon*`/`layerQuotientInvariants*`); the shared
+    `#ker π₂ = #ker q̄` block extracted as `natCard_ker_reciprocitySurj_eq`, used in step3 and ClassId, comments updated.
+  Lessons:
+  - Next time, stage paths explicitly (`git add CFT/... dashboard/... tasks/<own-id>*.yaml`), never `git add -A`/`.`: an
+    untracked copy of another task's file rode along and would have reopened three completed tasks on merge.
+  - Next time, when a `.toLinearMap` API lemma on a structure-built `Rep ℤ` iso fails at `IntertwiningMap.ext` on
+    `Rep.hV2`/`toIntModule` (BUMP.md §A.1), state it at the morphism level (`iso.inv = wrapper`, `rfl`) and consume it by a separate `rw`: inside a `simp only` set it did not fire
+    under `(resFunctor e).map`, and seamcheck still listed the definition.
+  - Next time, run sed renames with `perl -Mutf8 -CSD` (or a Python regex): byte-mode `\bfixedRep\b` also matched
+    `fixedRepρMk'Coe` (ρ is not a word char in byte mode) and renamed a private lemma.
+  - Next time, before re-proving a coarse/genuine twin's coset steps, grep the landed twin for extracted API lemmas
+    (`kerQuotEquiv_cofinalNonposReducedQuot_symm_mk`): reusing them cut 27 lines and an `erw` in one edit.
+  - Next time, rebuild before seamcheck after any edit (even comments): a stale olean vs live source is uncacheable and
+    the background run silently re-measures (~7 min per module with the ours-blocked check).

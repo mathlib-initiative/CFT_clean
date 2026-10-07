@@ -1,0 +1,101 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-homologyrestrictionshapirodesc-3
+title: 'Debt reduction: ProfiniteCohomology/HomologyRestrictionShapiroDesc — 26 set_option, 23 erw: rw-chain indBaseChangeUnderlying,
+  G7 on Df, else annotate'
+status: open
+priority: default
+depends_on: []
+summary: 'This module was already worked hard: desc-1 (4 sessions) took set_option 39->26, erw 38->23, maxHeartbeats 1->0;
+  desc-2 fixed the two hidden-ours rows DfUnderlying_mk / barCoinvpsiUnderlying_mk by converting `simp only [def, lift_mk,
+  ...]` to recorded `rw` chains. desc-3 targets ONLY the residue they left. There are exactly two genuinely NEW, honest ideas.
+  (A, high-confidence, cheap): re-apply desc-2''s simp->rw-chain fix to the two `construction`-annotated generator lemmas
+  indBaseChangeUnderlying_indVmk / _mk — their `simp [indBaseChangeUnderlying, ...]` proofs are the exact dsimp-hides-the-unfold
+  pattern desc-2 diagnosed, and they were never retried since that 2026-10-04 insight (their verdict/annotation predate it
+  by 4 days). (B, speculative): the ONE route desc-1 explicitly deferred — the "G7" re-expression of the Df family onto the
+  coinvariantsTensorMk / `.X i` carrier via a tagged `resFreeMapphi` wrapper, to demote the 4 (T) erws in Df_comm_single/crossIndHom_Df_gen;
+  the Df.json & DfUnderlying.json what-if probes predict a Mathlib-side object seam (Rep.barResolution vs barComplex, Finsupp
+  carrier), so this likely fails and must fall back to annotating, never an erw<->flag swap. Everything else — changeOfGroupNormalFormWitness_eq_coinvChangeMap,
+  the (C) composites in indIso_homologyIsoNaturality / groupHomology.indIso_naturality, stepCLhsComm (L), stepC_barMappsi_covers_aug
+  (B), and ~19 upstream set_options on mapProjectiveResolution/barResolution/tprod/groupHomologyIsoTor — was tried-and-reverted
+  or measured Mathlib-side by desc-1 and is load-bearing: the plan confirms and annotates, it does not hide. Realistic target:
+  set_option 26->24 (26 if B fails), erw 23->19 (23 if B fails), change 6->6, hidden ours 0, every survivor annotated.'
+description: |
+  # Debt reduction: `CFT/ProfiniteCohomology/HomologyRestrictionShapiroDesc.lean` (task `port-debt-profinitecohomology-homologyrestrictionshapirodesc-3`)
+
+  **Module:** `CFT/ProfiniteCohomology/HomologyRestrictionShapiroDesc.lean` (port/cft, 2453 lines). Read only via `git -C <repo> show port/cft:<path>`; build/measure in your own checkout.
+
+  **Counts before (port/cft):** `set_option … in` core (non-linter) = **26** (19 `backward.isDefEq.respectTransparency`, 3 `…instanceSearchTypes`, 4 `…types`); `erw` lemma-sites = **23** (16 tactic calls); `change` = **6**; `maxHeartbeats`/`maxRecDepth` = **0**.
+
+  **Edison's principle (one sentence):** porting is the priority and idle slots reduce `set_option`/`erw` debt on landed modules, but reduction is *fix it honestly*, never *hide the debt* — a site counts as reduced only when the marker/`erw` is gone AND the proof is honest at standard transparency.
+
+  **The no-hiding test (a reduction is REJECTED if it is any of these):**
+  - replaces the `erw`/marker with a `change`/`show`-only bridge (the dashboard counts `change` as soft debt — it must NOT rise above 6);
+  - swaps an `erw` for a `set_option` flag, or a `set_option` flag for an `erw` (an `erw`↔flag swap);
+  - moves a marker onto a definition, or `@[implicit_reducible]`-tags a `Coinvariants.lift` (not a transparent wrapper), or `simp`/`unfold`s one of our own defs so seamcheck then flags a hidden `ours` seam;
+  - a file-level option, a `sorry`, or any statement/hypothesis change (`sigdiff` vs port/cft must stay \"rule 5 OK\").
+
+  ## Context: what desc-1 and desc-2 already did (read their notes first)
+
+  - **desc-1** (4 sessions, 2026-10-03/04): set_option 39→26, erw 38→23, `maxHeartbeats` 1→0. Built the `coinvariantsTensorMk`-spelling API (precedent `CFT/Foundations/TateNegModel.lean`) and killed the coinvChangeHom/coinvChangeMap/barCoinvψ (T) families; closed the annotation gap (every surviving marker is annotated). It **explicitly deferred exactly one honest route**: the \"G7\" re-expression of the `Df` family onto the `coinvariantsTensorMk` / `.X i` carrier via a `resFreeMapφ` wrapper (notes: \"not attempted\").
+  - **desc-2** (2026-10-04): fixed the two hidden-`ours` rows `DfUnderlying_mk` / `barCoinvψUnderlying_mk` by replacing `simp only [def, Coinvariants.lift_mk, …]` with a recorded `rw [def, Coinvariants.lift_mk, …]` chain (the `simp` set held rfl-lemmas applied as trace-free dsimp steps, forcing the def to unfold at the type check; `rw` records each step as an `Eq.mpr`). Rows became seam-free at `.implicit`.
+
+  desc-3 targets ONLY the residue they deliberately left. Most of it is **load-bearing and already annotated**; there are exactly **two genuinely new, honest ideas** (Groups A and B below). Do NOT re-file a site the earlier tasks proved immovable unless you bring the new approach named here.
+
+  ## Inventory (by group)
+
+  | Lines | Decl | Kind | Group | Status / new idea |
+  |---|---|---|---|---|
+  | 224, 233 | `indBaseChangeUnderlying_indVmk`, `_mk` | RT (construction) | A | `simp [def,…]` hides the unfold → re-apply desc-2's `rw`-chain fix (NEW; never retried since the 2026-10-04 insight) |
+  | 453(IST), 454, 779, 425; erw 485/490/495/825 | `Df_comm_single`, `crossIndHom_Df_gen`, `coinvResBarD_mk` | RT/IST + erw (T) | B | the G7 re-expression desc-1 deferred (speculative; what-ifs predict a Mathlib object seam) |
+  | 2009; erw 2081/2083/2085 | `changeOfGroupNormalFormWitness_eq_coinvChangeMap` | RT + erw (T) | C | object seam in statement (session-2 revert) — confirm+annotate |
+  | erw 1144/1148 | `indIso_homologyIsoNaturality` | erw (C), no marker | C | goal not type-correct at `.implicit` after `groupHomologyIsoTor` unfold — confirm+annotate |
+  | erw 1351 | `groupHomology.indIso_naturality` | erw (C), no marker | C | same composite seam — confirm+annotate |
+  | 2269(.types); erw 2305/2308/2313/2317 | `stepCLhsComm` | .types + erw (L) | C | leaf not type-correct over mapProjectiveResolution carrier — confirm+annotate |
+  | 2333, 2332(IST); erw 2367 | `stepC_barMapψ_covers_aug` | RT/IST + erw (B) | C | goal not type-correct at `.implicit` after `singleMapHC` simp — confirm+annotate |
+  | 499, 591, 624, 665(IST)/666, 829, 884, 936(.types), 1151, 1181, 1669, 1988, 2150(.types), 2180, 2205(.types), 2370 | `D`, `barFreeMapφ`, `barMapφ`, `D_eq_*`, `indChangeOfGroup_chainNaturality(_gen)`, `indIso_chainNaturality`, `changeOfGroupNormalFormWitness(_naturality)`, `barMapψ_chainNaturality`, `barPi_f0_*`, `stepCRhsComm` | RT/.types | D | upstream (mapProjectiveResolution/barResolution/tprod/groupHomologyIsoTor) — Mathlib-tag (M26) territory, verify ledger only |
+
+  (Per-site diagnosis, exact text, recommended approach, and hiding-risk are in the structured `sites` array.)
+
+  ## Grouped plan (ordered by expected yield)
+
+  ### Group A — `indBaseChangeUnderlying` generator lemmas (L224, L233). HIGHEST yield, cheap, high-confidence.
+  These two `construction`-annotated lemmas prove `indBaseChangeUnderlying`'s generator formulas by `simp [indBaseChangeUnderlying, …, MonoidAlgebra.mapDomainLinearMap_single]`. This is the exact dsimp-hides-the-unfold pattern desc-2 fixed on the sibling `DfUnderlying_mk` — and it was **never retried here** (verdict + annotation predate the insight by 4 days). Convert each to a recorded chain, e.g.
+  `rw [IndV.mk, indBaseChangeUnderlying, Coinvariants.lift_mk, LinearMap.comp_apply, LinearMap.rTensor_tmul, LinearMap.lTensor_tmul, MonoidAlgebra.mapDomainLinearMap_single]` (tune lemma names against the def's own well-definedness `simp only` at L209-212 and against `DfUnderlying_mk`'s landed proof). If the seamcheck row is OK at `.implicit` **and** `seam_blockours_probe.py` passes → drop both markers, retire the two `construction` annotations, update `dashboard/definitions/CFT.ProfiniteCohomology.indBaseChangeUnderlying.json` with a clean `api-lemma` `tried` entry (`set_option` 26→24). If a Mathlib remainder keeps them declared (the pre-insight what-if flagged `mapDomainLinearMap_single` on the `Finsupp` carrier) → KEEP marker + construction annotation and record the attempt in the verdict. **Never tag `indBaseChangeUnderlying`** (a `Coinvariants.lift`), never a `change`/`show` bridge.
+
+  ### Group B — the `Df` (T) family via the deferred G7 re-expression (set_option 453/454/779/425; erw 485/490/495/825). Speculative; strict budget.
+  Add a `resFreeMapφ` transparent wrapper typed on the `Rep.res S.subtype (free k G (Fin i → G))` carrier (tagged `@[implicit_reducible]`) + a `Df_mk_coinvariantsTensorMk` generator lemma at Mathlib's `coinvariantsTensorMk` spelling, so `Df_mk` lands on the `.X i` carrier and the (T) `erw`s demote to plain `rw` (the idiom desc-1 session-2 used for `coinvChangeMap`). **Strict ≤25 tool-calls per definition** (`Df`/`DfUnderlying`/`resFreeMapφ`), per PORT_STANDARD §3. The `Df.json`/`DfUnderlying.json` what-if probes predict this hits a Mathlib-side object seam (`Rep.barResolution` vs `barComplex`; `freeMapφ`'s `Finsupp` carrier vs the tensor factor), and session-1's one free-carrier attempt (via `barFreeMapψ`) was reverted on a FunLike mismatch — so treat failure as the likely outcome. **If the seam reproduces: STOP**, keep the `erw`s + the upstream annotations, record a `difficult` verdict. Never an `erw`↔flag swap (session-3 proved the goal-spelled twins `coinvResBarD_mk_coeff`/`Df_mk_free` only rewrite under the flag — see `Df.json`); never a statement change.
+
+  ### Group C — confirm-and-annotate the measured-intrinsic residue. No reduction expected.
+  Four clusters, each with a recorded prior revert/measurement (`changeOfGroupNormalFormWitness_eq_coinvChangeMap` object seam; the `indIso_homologyIsoNaturality`/`groupHomology.indIso_naturality` (C) composites, which carry NO set_option marker; `stepCLhsComm` (L); `stepC_barMapψ_covers_aug` (B)). Do NOT attempt a new reduction. Verify each site still carries its cause comment and (for set_options) its annotation, that the named defs have verdicts, and close any ledger gap you find. Leave counts unchanged. Do NOT add a `set_option` to \"clean up\" the marker-free (C) erws (that converts honest erw debt into set_option debt = a swap).
+
+  ### Group D — upstream set_option residue. Verify ledger only.
+  The ~16 upstream `set_option`s need a Mathlib tag (TechDebt Part IV M26), out of scope. Confirm all 26 `set_option` sites map to an annotation. Note the convention: the 3 `instanceSearchTypes` markers are bundled under their decl's `respectTransparency=false` annotation (the repo has **zero** standalone `instanceSearchTypes` keys); the 4 `.types` markers have their own `respectTransparency.types=false` keys. `barMapφ` (L624) and `changeOfGroupNormalFormWitness` (L1151) were already absorber-tested kept — do not re-delete.
+
+  ## Procedure
+  1. Read TechDebt Part I §8 (defeq & transparency, incl. the `with_implicit` absorber test), §10 (erw), §13 (proof golf) on port/cft first. Read the two prior task notes and the verdict files for `Df`, `DfUnderlying`, `indBaseChangeUnderlying`, `barCoinvψUnderlying`, `coinvChangeHom`/`coinvChangeMap`.
+  2. Work **group by group, in order A → B → C → D**. Group A first (cheapest, highest-confidence, modeled on a landed fix).
+  3. After each group: `lake build CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc` (~23 s for this module alone), then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc` and read both the `hidden` and `declared` lists (seamcheck on this 2450-line module is ~10 min with cache; run the gate under `setsid nohup … &` and poll — an interrupted tool call can kill a foreground build, and `pkill -f \"lake build\"` kills the agent). For any row you touched, also run `BLOCK_UNITS=1000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc <row>`.
+  4. Write **one verdict file per tagged / api-lemma definition** under `dashboard/definitions/` with `task: port-debt-profinitecohomology-homologyrestrictionshapirodesc-3` (a `construction` row needs an attempt record per CFT definition; `difficult` only if the fix genuinely fails).
+  5. `sweep_erw.py run --files CFT/ProfiniteCohomology/HomologyRestrictionShapiroDesc.lean` is allowed only AFTER you have added the tags / API lemmas, to demote what they freed — never as a first move.
+  6. Block-edit hazard (desc-1 lessons): the gate's `inherited_theorem` compares the whole source block up to the next `DECL_START`; deleting or inserting lines (incl. a `-- comment` + `set_option`) adjacent to an inherited hidden row makes that row \"changed\" and fails rule 2. Put new lemmas AFTER the next `DECL_START`; if you remove a dead marker, check the declaration just above it. A `set_option … true in` re-test wrapper must be removed after the test (it is a counted line).
+
+  ## Exit criteria
+  - Module green (`lake build`); `bash scripts/port-gate.sh` → **GATE PASS**; **hidden `ours` = 0**.
+  - `set_option` core and `erw` lemma-site counts **strictly lower** than 26 / 23, **OR** every remaining site annotated with a cause the ledger can hold (`upstream` naming the Mathlib decl, or `construction` whose definitions have verdicts).
+  - `change` count **not higher** than 6.
+  - `sigdiff` vs port/cft stays **rule 5 OK** (no statement/hypothesis change).
+  - Notes record before/after counts and a **per-site outcome table** (fixed how / declared with which verdict / confirmed load-bearing), plus a `Lessons:` block of 1–5 bullets. Do not edit TechDebt.md (the next finalize harvests lessons).
+
+  ## If a session runs out
+  Commit the green work (module builds, gate passes on what you changed), leave `status: open`, and write `notes:` with: which groups are done, the exact counts reached, per-site outcomes so far, and the next concrete step (e.g. \"Group B: `resFreeMapφ` wrapper added and builds, but `Df_mk_coinvariantsTensorMk` still `erw`s — next test whether the row is OK at `.implicit` or reproduces the `barResolution` object seam; if seam, record `difficult` and keep the upstream annotations\"). Never leave a half-applied `erw`↔flag swap or an uncommitted red tree.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/HomologyRestrictionShapiroDesc.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 26, "erw": 23, "change": 6, "respectTransparency": 26, "heartbeats_or_recdepth": 0}.

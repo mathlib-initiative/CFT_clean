@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-continuousextensionclass-1
 title: 'Debt reduction: CFT.Foundations.ContinuousExtensionClass — 3 set_option, 0 erw: retest removal then forget₂/contCoboundary
   read-offs'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: CFT/Foundations/ContinuousExtensionClass.lean carries 3 scoped `backward.isDefEq.respectTransparency false` flags
@@ -90,3 +90,31 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 11, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+
+  2026-10-08 (worker, worktree_000619) — DONE, GATE PASS (`PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh`: 2 changed files,
+  full build 5176 jobs green, rule 1/5 OK, sigdiff `statements preserved`, seams 95 theorems hidden ours 0 declared ours 0).
+  Counts before -> after (CFT/Foundations/ContinuousExtensionClass.lean): set_option 3 -> 0; erw 0 -> 0; `change` tactics 11 -> 9.
+  Seamcheck before (port/cft): hidden ours rows 4 (contCohomologyClass_congr, contCohomologyClass_eq,
+  exists_continuous_coboundary_of_contCohomologyClass_eq, contCoboundaryMap_continuousCochainOfSection [baselined]) + 2 declared
+  (continuousCohomologyClass_eq/_congr). After: hidden ours 0, declared 0 (remaining FAIL rows are Mathlib-only needs).
+  Per-site outcome: 365 d_continuousCochainOfSection -> removed (plain removal; row now OK at .implicit);
+  596 continuousCohomologyClass_eq -> removed (needs_ours []); 661 continuousCohomologyClass_congr -> removed (needs_ours []).
+  The three `occurrences` annotations deleted; `contCoboundaryMap_continuousCochainOfSection` removed from dashboard/seam-baseline.json.
+  Fixes: all 3 flags were dead at elaboration (plain removal builds). The hidden seams were then removed by
+  (a) rfl read-offs `contCocycleOfSection_coe`, `continuousCochainOfSection_eq` used by `rw`;
+  (b) extracting the kernel membership as theorem `contCochainElt_mem_ker` (def body now cites it; drops one `change`);
+  (c) `unfold contCohomologyClass`/`unfold continuousCohomologyClass` -> `rw [<def>, <def>]` (equation lemma);
+  (d) `@[implicit_reducible]` on ExtensionClassification's private `secFun` (alias of `cns.toSection.toFun`).
+  Verdicts: dashboard/definitions/ for contCochainElt, contCocycleOfSection, continuousCochainOfSection (api-lemma),
+  contCohomologyClass, continuousCohomologyClass, ProfiniteCohomology.contCocycle (restructured), secFun (tagged).
+  Lessons:
+  - Next time, find the failing proof steps of a hidden row in ~4 s with a scratch copy
+    (`.lake/scratch/X.lean`, `attribute [local irreducible] <defs>` inserted before the consumers, `lake env lean -DmaxSynthPendingDepth=3`):
+    the elaborator errors point at the exact `change`/`exact` that unfolds, before any seamcheck run.
+  - Watch for `unfold <def>` on a non-recursive def and `simp only [<rfl lemma>]`: both are δ/dsimp steps that leave no
+    rewrite in the proof term, so seamcheck still charges the def; `rw [<def>]` (equation lemma) and `rw [<rfl lemma>]` do not.
+  - Next time a theorem projects `.2` out of a def whose type is an untagged alias (`contCocycle = LinearMap.ker _`),
+    extract the membership as a theorem stated in the target spelling and let the def body cite it, instead of tagging
+    a module with a large dependent cone.
+  - Running `port_gate_check.py seams` by hand needs `PORT_GATE_BASE=$(git merge-base HEAD port/cft)`, otherwise
+    every unchanged theorem of a touched module is charged as hidden (no inherited-text check).

@@ -49,6 +49,7 @@ variable {G : Type}
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 
+omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Route-2 morphism form of `coeffTransportTate_hom_factor`.**  The Tate-level
 coefficient transport MORPHISM `Ttate = coeffTransportTateMor` (carrying only
@@ -65,7 +66,8 @@ replaced by `classModuleTateHomMapMor (residualCoeffReconMorphismC …)` (a `.ma
 of a morphism); the A-module factor and `.symm` are unchanged.  Proof route is
 identical: `ihomCongrMor = (Rep.ihom A₁).map fB ≫ (pre eA.hom).app B₂` transported
 through `Ĥⁱ(Q_K, -)`, split by `Functor.map_comp`.  Drops `hfixC`. -/
--- blueprint.tex tn:nakayama-tate (Hom form) — Ttate morphism factors as class(mor) ∘ A-module transport
+-- blueprint.tex tn:nakayama-tate (Hom form) — Ttate morphism factors as class(mor) ∘ A-module
+-- transport
 theorem coeffTransportTateMor_hom_factor
     (A C : Rep ℤ G) (U K : OpenNormalSubgroup G)
     (hUK : (K : Subgroup G) ≤ (U : Subgroup G))
@@ -102,19 +104,19 @@ theorem coeffTransportTateMor_hom_factor
               (Rep.res (homReducedQuot U K U K hUK hUK)
                 (Rep.quotientToInvariants (Rep.quotientToInvariants A (U : Subgroup G))
                   ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))))) i).hom x) := by
-  letI : (U : Subgroup G).Normal := U.isNormal'
-  letI : (K : Subgroup G).Normal := K.isNormal'
-  letI : ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))).Normal :=
+  let : (U : Subgroup G).Normal := U.isNormal'
+  let : (K : Subgroup G).Normal := K.isNormal'
+  let : ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))).Normal :=
     Subgroup.Normal.map (U).isNormal' _ (QuotientGroup.mk'_surjective _)
-  letI : ((K : Subgroup G).map (QuotientGroup.mk' (K : Subgroup G))).Normal :=
+  let : ((K : Subgroup G).map (QuotientGroup.mk' (K : Subgroup G))).Normal :=
     Subgroup.Normal.map (K).isNormal' _ (QuotientGroup.mk'_surjective _)
-  haveI : Finite ((G ⧸ (K : Subgroup G)) ⧸
+  have : Finite ((G ⧸ (K : Subgroup G)) ⧸
       ((K : Subgroup G).map (QuotientGroup.mk' (K : Subgroup G)))) :=
     Finite.of_surjective _ (QuotientGroup.mk'_surjective _)
-  letI : Fintype ((G ⧸ (K : Subgroup G)) ⧸
+  let : Fintype ((G ⧸ (K : Subgroup G)) ⧸
       ((K : Subgroup G).map (QuotientGroup.mk' (K : Subgroup G)))) :=
     Fintype.ofFinite _
-  letI : DecidableEq ((G ⧸ (K : Subgroup G)) ⧸
+  let : DecidableEq ((G ⧸ (K : Subgroup G)) ⧸
       ((K : Subgroup G).map (QuotientGroup.mk' (K : Subgroup G)))) :=
     Classical.decEq _
   intro x

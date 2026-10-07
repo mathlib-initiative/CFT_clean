@@ -15,7 +15,8 @@ This module DISCHARGES the middle piece `-3-2` of STEP B factor `f2`
 (`class-formations-10-1-2-2-3-2`): it identifies the residual-core Nakayama–Tate
 Pontryagin isomorphism over `Q = (G/U)/N`,
 `nakayamaTatePontryaginEquiv (Rep.quotientToInvariants (Rep.quotientToInvariants C U) N)
-    (cofinalResidualCocycleLayer fm U) hDN hγ (Rep.quotientToInvariants (Rep.quotientToInvariants (triv ℤ) U) N) 0`,
+    (cofinalResidualCocycleLayer fm U) hDN hγ
+    (Rep.quotientToInvariants (Rep.quotientToInvariants (triv ℤ) U) N) 0`,
 with the finite reciprocity isomorphism `ρ_{G/U}⁻¹` for the layer class module
 `Rep.quotientToInvariants C U` over `G/U`, read through the domain/codomain bridges.
 
@@ -28,7 +29,8 @@ Three landed inputs are composed (no new axioms):
   `c = cofinalResidualCocycleLayer fm U`, `A = Zrep (over Q)`;
 * the **A-side transport** `nakayamaTatePontryaginEquiv_coeffModuleIso_naturality`
   (`class-formations-10-1-2-2-3-2-1`, `ResidualNTAsideTransport.lean`), specialised
-  to `ψ = cofinalResidualZrepCollapseIsoQ U : Rep.quotientToInvariants (Rep.quotientToInvariants (triv ℤ) U) N ≅ Zrep`,
+  to `ψ = cofinalResidualZrepCollapseIsoQ U :
+  Rep.quotientToInvariants (Rep.quotientToInvariants (triv ℤ) U) N ≅ Zrep`,
   which carries the finite heart's literal-`Zrep` A-argument to the residual
   coefficient module `Rep.quotientToInvariants (Rep.quotientToInvariants (triv ℤ) U) N`;
 * the **reciprocity residual bridge** `cofinalResidualReciprocityBridge`
@@ -102,6 +104,7 @@ end CoeffCollapse
 
 variable (fm : FormationModule C) (U : OpenNormalSubgroup G)
 
+omit [TotallyDisconnectedSpace G] in
 /-- **`f2` residual-core NT congruence (`-3-2`).**  The residual-core Nakayama–Tate
 Pontryagin isomorphism over `Q = (G/U)/N`, evaluated at the A-argument
 `Rep.quotientToInvariants (Rep.quotientToInvariants (triv ℤ) U) N` (via the coefficient transport
@@ -114,7 +117,8 @@ finite reciprocity iso `ρ_{G/U}⁻¹` for the layer class module `Rep.quotientT
 Concretely, for `x : Multiplicative Ĥ⁰(Q, Hom(Zrep, (C^U)^N))`,
 `reciprocityIso_{G/U} (cokernelNormTransport (tateZeroNormIso x))`
 equals `abMapModule e_N` of the finite-heart codomain bridge applied to the
-residual-core NT at `Rep.quotientToInvariants (Rep.quotientToInvariants (triv ℤ) U) N` (transported from `Zrep`). -/
+residual-core NT at `Rep.quotientToInvariants (Rep.quotientToInvariants (triv ℤ) U) N` (transported
+from `Zrep`). -/
 -- blueprint.tex tn:nakayama-tate, def:finrec-rec (f2 residual-core NT = bridged ρ_{G/U}⁻¹, N = U/U)
 theorem cofinalResidualCoreNakayamaTatePontryaginEquiv_eq_reciprocityIso
     [DecidableEq (G ⧸ (U : Subgroup G))]
@@ -158,7 +162,8 @@ theorem cofinalResidualCoreNakayamaTatePontryaginEquiv_eq_reciprocityIso
                       (isClassModule_fixedRep _ (Rep.quotientToInvariants C (U : Subgroup G))
                         (fixedRep_isClassModule fm U.toOpenSubgroup))
                       (cofinalResidualCocycleLayer_isFundamental fm U)
-                      (Rep.quotientToInvariants (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G))
+                      (Rep.quotientToInvariants
+                        (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G))
                         ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G)))) 0
                       (Multiplicative.ofAdd
                         ((coeffModuleTateHomMap
@@ -167,12 +172,14 @@ theorem cofinalResidualCoreNakayamaTatePontryaginEquiv_eq_reciprocityIso
                             (cofinalResidualZrepCollapseIsoQ U) 0).hom
                           (Multiplicative.toAdd x)))))))) := by
   -- Free/finite instances for the residual A-argument `(ℤ^U)^N` (submodule of `ℤ`).
-  haveI : Module.Finite ℤ (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G)) :=
+  have : Module.Finite ℤ (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G)) :=
     module_finite_fixedRep _ _
-  haveI : Module.Finite ℤ (Rep.quotientToInvariants (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G))
+  have : Module.Finite ℤ
+      (Rep.quotientToInvariants (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G))
       ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G)))) :=
     module_finite_fixedRep _ _
-  haveI : Module.Free ℤ (Rep.quotientToInvariants (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G))
+  have : Module.Free ℤ
+      (Rep.quotientToInvariants (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G))
       ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G)))) := inferInstance
   -- **A-side transport (E2').**  The residual-core NT at the transported A-argument,
   -- dualised back through `ψ.symm`, is the finite heart's literal-`Zrep` NT at `x`.
@@ -200,7 +207,8 @@ theorem cofinalResidualCoreNakayamaTatePontryaginEquiv_eq_reciprocityIso
                 (isClassModule_fixedRep _ (Rep.quotientToInvariants C (U : Subgroup G))
                   (fixedRep_isClassModule fm U.toOpenSubgroup))
                 (cofinalResidualCocycleLayer_isFundamental fm U)
-                (Rep.quotientToInvariants (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G))
+                (Rep.quotientToInvariants
+                  (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G))
                   ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G)))) 0
                 (Multiplicative.ofAdd
                   ((coeffModuleTateHomMap
@@ -241,7 +249,8 @@ theorem cofinalResidualCoreNakayamaTatePontryaginEquiv_eq_reciprocityIso
             (fundamentalCocycleLayer_isFundamental fm U.toOpenSubgroup)).hom.hom
           ((cokernelNormTransport (cofinalResidualQuotientEquiv U)
               (cofinalResidualLayerCollapseIso C U)).hom
-            ((tateZeroNormIso (Rep.quotientToInvariants (Rep.quotientToInvariants C (U : Subgroup G))
+            ((tateZeroNormIso
+              (Rep.quotientToInvariants (Rep.quotientToInvariants C (U : Subgroup G))
                 ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))))).hom.hom
               (Multiplicative.toAdd x)))
         = (abMapModule (cofinalResidualQuotientEquiv U)).hom
@@ -251,7 +260,8 @@ theorem cofinalResidualCoreNakayamaTatePontryaginEquiv_eq_reciprocityIso
                 (isClassModule_fixedRep _ (Rep.quotientToInvariants C (U : Subgroup G))
                   (fixedRep_isClassModule fm U.toOpenSubgroup))
                 (cofinalResidualCocycleLayer_isFundamental fm U)).hom.hom
-              ((tateZeroNormIso (Rep.quotientToInvariants (Rep.quotientToInvariants C (U : Subgroup G))
+              ((tateZeroNormIso
+                (Rep.quotientToInvariants (Rep.quotientToInvariants C (U : Subgroup G))
                   ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))))).hom.hom
                 (Multiplicative.toAdd x))) := by
     rw [← ModuleCat.comp_apply, ← cofinalResidualReciprocityBridge fm U, ModuleCat.comp_apply]

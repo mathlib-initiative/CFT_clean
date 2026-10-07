@@ -82,6 +82,7 @@ variable {Γ' Γ : Type} [Group Γ'] [Group Γ] [Finite Γ'] [Finite Γ]
 
 /-! ## Genuine-fine deflation cup-pairing projection formula -/
 
+omit [DecidableEq Γ'] [DecidableEq Γ] in
 /-- **Degree-cast bridge** for the genuine deflation–cup leaf identity.  The
 decoupled genuine engine (via the coupled bridge `deflCupGenuineAt'_coupled`)
 delivers the identity with the output degree written as the *natural-number*
@@ -119,15 +120,16 @@ private theorem nakayamaPairing_deflGenuine_eq_degcast
   subst hn
   exact hcup
 
+omit [DecidableEq Γ'] [DecidableEq Γ] in
 /-- **Genuine-fine-module deflation cup-pairing projection formula**
 (`tn:nakayama-tate` dual form; the genuine-fine analogue of `nakayamaPairing_defl_eq`,
 `FiniteNakayamaTatePontryaginNatDefl.lean`).
 
 For a surjection `π : Γ' ↠ Γ` of finite groups, a `ℤ`-free f.g. `A` on `Γ`, a genuine
 fine class module `D` on `Γ'`, a class module `C` on `Γ`, the C-level identification
-`ψ : Rep.res (kerQuotEquiv π hπ) C ≅ Rep.quotientToInvariants D π.ker`, the ihom-level descent `φ`, and
-the compatibility `hφψ : φ = genuinePhiOfPsi π hπ A D C ψ` (which makes the identity
-TRUE — for an arbitrary `φ` the LHS varies while the RHS is fixed): pairing the genuine
+`ψ : Rep.res (kerQuotEquiv π hπ) C ≅ Rep.quotientToInvariants D π.ker`, the ihom-level
+descent `φ`, and the compatibility `hφψ : φ = genuinePhiOfPsi π hπ A D C ψ` (which makes the
+identity TRUE — for an arbitrary `φ` the LHS varies while the RHS is fixed): pairing the genuine
 Hom-side deflation `defl α = toAdd (finiteHeartHomDeflationGenuineMul π hπ A D C φ i hi
 x)` against `y ∈ Ĥ²⁻ⁱ(Γ, A)` over `Γ`, transferring the degree-`2` result to `Γ'` via
 the C-side → `D^π.ker`-side transport `tateCohomologyIsoOfCompatiblePair (kerQuotEquiv
@@ -182,7 +184,7 @@ theorem nakayamaPairing_deflGenuine_eq (π : Γ' →* Γ) (hπ : Function.Surjec
   -- `finiteHeartAInflation = tateSurjInflation π A (2 - i)` — is definitionally
   -- equal, so `hpred` fits the degree-`(i + (2 - i)).toNat` hypothesis of the
   -- cast bridge directly.
-  haveI : NeZero (i + (2 - i)).toNat := ⟨by omega⟩
+  have : NeZero (i + (2 - i)).toNat := ⟨by omega⟩
   exact nakayamaPairing_deflGenuine_eq_degcast π hπ D C ψ i (i + (2 - i)).toNat
     (by omega) _ _ _ _ hpred
 

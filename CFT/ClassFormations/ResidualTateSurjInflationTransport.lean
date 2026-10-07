@@ -56,6 +56,7 @@ namespace CFT.ClassFormations
 -- [Finite _]; enumerations needed by definition bodies / Mathlib APIs are supplied
 -- locally via Fintype.ofFinite (proof-irrelevance defeq, Route-P idiom).
 
+set_option linter.unusedDecidableInType false in
 /-- **`tateSurjInflation` naturality across a compatible pair of intertwined
 surjections.**  Given group isos `eCod : H₁ ≃* H₂`, `eDom : H₁' ≃* H₂'`,
 surjections (or arbitrary group homs) `π₁ : H₁' →* H₁`, `π₂ : H₂' →* H₂`
@@ -116,6 +117,8 @@ section Residual
 variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 
+set_option linter.unusedDecidableInType false in
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Residual `⊥`-collapse instance of the compatible-pair `tateSurjInflation`
 transport** (crux A for `hgamma`-at-`q̄`).  Specialises
 `tateSurjInflation_natural_of_compatible` to the residual data
@@ -157,7 +160,8 @@ theorem residualTateSurjInflation_transport
             (reciprocity_le_toSubgroup K U hKU))
             (Rep.quotientToInvariants (Rep.quotientToInvariants C (U : Subgroup G))
               ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G)))) 2 (by norm_num)
-      = tateSurjInflation (reciprocitySurj K U hKU) (Rep.quotientToInvariants C (U : Subgroup G)) 2 (by norm_num)
+      = tateSurjInflation (reciprocitySurj K U hKU) (Rep.quotientToInvariants C (U : Subgroup G)) 2
+          (by norm_num)
         ≫ (tateCohomologyIsoOfCompatiblePair (cofinalResidualQuotientEquiv K) ψ 2).hom :=
   tateSurjInflation_natural_of_compatible (cofinalResidualQuotientEquiv U)
     (cofinalResidualQuotientEquiv K)

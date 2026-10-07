@@ -59,6 +59,8 @@ namespace CFT.ClassFormations
 variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G] {C : Rep ℤ G}
 
+set_option linter.unusedDecidableInType false in
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **The `ihomPreIso (trivialFixedZrepIso U)` Zrep-collapse (read backwards)
 post-composed with `coeffModuleTateHomMap (cofinalResidualZrepCollapseIsoQ U)` is
@@ -125,9 +127,11 @@ noncomputable def cofinalF2DomainCoeffBridge
       ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))))]
     (htriv : ∀ (u : ↥((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))))
       (a : Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G)),
-      (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G)).ρ (u : G ⧸ (U : Subgroup G)) a = a) :
+      (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G)).ρ (u : G ⧸ (U : Subgroup G))
+          a = a) :
     Multiplicative ↥((tateCohomologyFunctor (R := ℤ) 0).obj
-        (Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G))).obj
+        (Rep.quotientToInvariants
+          ((Rep.ihom (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G))).obj
             (Rep.quotientToInvariants C (U : Subgroup G)))
           ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G)))))
       ≃* Multiplicative ↥((tateCohomologyFunctor (R := ℤ) 0).obj
@@ -146,6 +150,7 @@ noncomputable def cofinalF2DomainCoeffBridge
                 ((U : Subgroup G).map
                   (QuotientGroup.mk' (U : Subgroup G)))))).symm.toLinearEquiv.toAddEquiv))
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **`f2` DOMAIN coefficient reconciliation** (`-3-3-1`, deliverable 2).
 
 For `y : Ĥ⁰(Q, Hom(A^U, C^U)^N)`, the domain coefficient factor
@@ -171,9 +176,11 @@ theorem cofinalLayerCoeffEquiv_eq_coeffModuleTateHomMap_domainBridge
       ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))))]
     (htriv : ∀ (u : ↥((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))))
       (a : Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G)),
-      (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G)).ρ (u : G ⧸ (U : Subgroup G)) a = a)
+      (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G)).ρ (u : G ⧸ (U : Subgroup G))
+          a = a)
     (y : Multiplicative ↥((tateCohomologyFunctor (R := ℤ) 0).obj
-        (Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G))).obj
+        (Rep.quotientToInvariants
+          ((Rep.ihom (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G))).obj
             (Rep.quotientToInvariants C (U : Subgroup G)))
           ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G)))))) :
     cofinalLayerCoeffEquiv

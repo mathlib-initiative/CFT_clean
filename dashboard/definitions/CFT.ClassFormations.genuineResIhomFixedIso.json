@@ -1,14 +1,19 @@
 {
  "definition": "CFT.ClassFormations.genuineResIhomFixedIso",
- "verdict": "difficult",
+ "verdict": "api-lemma",
  "tried": [
   {
    "fix": "rfl API lemma `genuineResIhomFixedIso_inv_hom_apply : (genuineResIhomFixedIso π e he A D).inv.hom g = genuineFixedComp π A D g`, then reprove genuineCoeffDescent_eq_genuinePhiOfPsi by `simp only [genuineCoeffDescent, genuinePhiOfPsi, Iso.trans_hom, Iso.symm_hom, Rep.hom_comp, Functor.mapIso_hom]`, `rw [Representation.IntertwiningMap.comp_apply ×4]`, `generalize`, `rw [genuineResIhomFixedIso_inv_hom_apply, genuineFixedComp_coe]`, `LinearMap.ext`, `rw [genuineHomFixedRepIso_inv_hom_apply_coe]`",
    "outcome": "fails before the lemma is reached: `error: synthesized type class instance is not definitionally equal to expression inferred by typing rules, synthesized AddCommGroup.toIntModule ↥(Representation.invariants (MonoidHom.comp ((Rep.res π A).ihom.obj D).ρ π.ker.subtype)) inferred (((Rep.res π A).ihom.obj D).quotientToInvariants π.ker).hV2` at the comp_apply rewrites, then `rw [genuineFixedComp_coe]`: `Did not find an occurrence … The target expression is not type-correct under the implicit transparency level`",
    "evidence": "lake env lean CFT/ClassFormations/GenuineCoeffDescentReconcile.lean (attempt reverted; the theorem keeps port-source's `rfl` and is declared)"
+  },
+  {
+   "fix": "new API lemma `genuineResIhomFixedIso_inv_hom_apply_coe` (rfl, stated on the internal-hom carriers via `show (Rep.res π A).V →ₗ[k] D.V from ((R.inv.hom g).1)` like `genuineHomFixedRepIso_inv_hom_apply_coe`), plus `ihomCongr_hom_apply_apply` (CofinalLayerHomTNPosResidualCoeffTransport, the iso analogue of `ihomCongrMor_hom_apply_apply`). genuineCoeffDescent_eq_genuinePhiOfPsi: `Iso.ext (Rep.hom_ext (DFunLike.ext _ _ fun f => Subtype.ext ?_))`, `LinearMap.ext (R := ℤ) (M := (Rep.res π A).V) (M₃ := D.V)`, `simp only [genuineCoeffDescent, genuinePhiOfPsi, Iso.trans_hom, Iso.symm_hom, Rep.hom_comp, comp_apply, Functor.mapIso_hom]`, `rw [genuineHomFixedRepIso_inv_hom_apply_coe, genuineResIhomFixedIso_inv_hom_apply_coe, ihomCongr_hom_apply_apply, resFixedTrivIso_inv_hom_apply]`, `rfl` (do NOT rewrite `resIhomIso_hom_hom_apply` first: it changes the carrier type of the subterm and the next `rw` fails 'not type-correct under the implicit transparency level'). evalPairing_genuineFixed_bridge (tmul case): local `rfl` haves for `fixedRepMap` (tagged) and for the tensor-hom on a pure tensor with `@TensorProduct.tmul ℤ _ _ _ _ _ (Rep.hV2 _) (Rep.hV2 _)` on the right, `tensorCoeff_hom_apply_tmul`, `change` to the pointwise `show … from (R.inv.hom g).1` form, `rw [genuineResIhomFixedIso_inv_hom_apply_coe, resFixedTrivIso_hom_hom_apply]`, `rfl`",
+   "outcome": "works: both consumers compile without `backward.isDefEq.respectTransparency false`; markers and annotations removed. seamcheck (`--cache none --uncaptured-ours-check-units 1000000`): genuineCoeffDescent_eq_genuinePhiOfPsi needs Mathlib only (captured); evalPairing_genuineFixed_bridge uncaptured, ours-blocked .default check OK (not charged)",
+   "evidence": "lake build CFT.ClassFormations.GenuineCoeffDescentReconcile CFT.ClassFormations.DeflationCupProjectionGenuineDecoupled green; .lake/seams2.json/.lake/seams3.json. `Representation.IntertwiningMap.tensor_apply` (plain or with `Rep.hV2` passed positionally) did not work: plain = the recorded diamond error, explicit = 'Did not find an occurrence'"
   }
  ],
- "reason": "intrinsic to the consumer: the two descents agree only on underlying vectors, and the carriers involved are `Rep.quotientToInvariants` (module instance `hV2`) vs `genuineFixedComp`'s `invariants` codomain (instance `AddCommGroup.toIntModule`) — the ℤ-module instance diamond of tasks/sources/BUMP.md §A.1, not a property of this definition; the same carrier mismatch drives the existing `difficult` verdict of `homFixedRepIsoOfSubgroup` (port-duality-l48-4). Rep.mkIso of a Representation.Equiv literal with a bijectivity proof: not a transparent wrapper",
- "task": "port-classformations-l57-1",
- "date": "2026-10-07"
+ "reason": "Not intrinsic: the `Rep.hV2` vs `AddCommGroup.toIntModule` diamond is avoided by stating the apply lemma on the internal-hom carrier (`show … from`) and by never letting a lemma synthesise the Module instance on a `quotientToInvariants` carrier (pass `Rep.hV2` explicitly or use a local `rfl` have). With `genuineResIhomFixedIso_inv_hom_apply_coe` both consumer seams are removed.",
+ "task": "port-slab-18-followup-1",
+ "date": "2026-10-08"
 }

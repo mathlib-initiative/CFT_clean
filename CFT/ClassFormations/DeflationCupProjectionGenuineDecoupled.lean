@@ -193,7 +193,6 @@ def DeflCupGenuineAt' (π : Γ' →* Γ) (hπ : Function.Surjective π)
 
 -- blueprint.tex tn:nakayama-tate (dual form) — genuine fixed-layer evaluation pairing
 omit [Finite Γ'] [Finite Γ] [DecidableEq Γ'] [DecidableEq Γ] in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Genuine fixed-layer evaluation pairing reconciliation.**  For a surjection
 `π : Γ' ↠ Γ`, `A : Rep ℤ Γ`, `D : Rep ℤ Γ'`, the finite-layer coefficient leg
 `tensorCoeff ≫ fixedRepMap (evalPairing (res π A) D)` on the `π.ker`-fixed layer —
@@ -204,8 +203,9 @@ first factor identified via `genuineResIhomFixedIso` (`e := kerQuotEquiv π hπ`
 This is the genuine analogue of `CFT.Duality.evalPairing_fixedLayer_coeff_square`
 (which handles the pulled-back coarse case `res π C`); here the coefficient is the
 genuine module `D`.  On underlying vectors both send `g ⊗ₜ a₀` to `g a₀`
-(evaluation of the `π.ker`-invariant homomorphism at `a₀`), so the tmul case is
-`rfl`. -/
+(evaluation of the `π.ker`-invariant homomorphism at `a₀`): the tmul case rewrites
+through the apply lemmas of `fixedRepMap`'s functor, `tensorCoeff`, `genuineResIhomFixedIso`
+and `resFixedTrivIso`, the tensor-product factors carrying `Rep.hV2` explicitly. -/
 theorem evalPairing_genuineFixed_bridge (π : Γ' →* Γ) (hπ : Function.Surjective π)
     (A : Rep ℤ Γ) (D : Rep ℤ Γ') :
     MonoidalCategory.tensorHom
@@ -223,6 +223,21 @@ theorem evalPairing_genuineFixed_bridge (π : Γ' →* Γ) (hπ : Function.Surje
   | add u w hu hw => simp only [map_add, hu, hw]
   | tmul g a₀ =>
     apply Subtype.ext
+    simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
+    have hfix : ∀ z, ((fixedRepMap (((Rep.ihom (Rep.res π A)).obj D) ⊗ Rep.res π A) D
+        (CFT.TateNakayama.evalPairing (Rep.res π A) D) π.ker).hom z).1
+          = (CFT.TateNakayama.evalPairing (Rep.res π A) D).hom z.1 := fun _ => rfl
+    have ht : (Rep.Hom.hom
+        ((genuineResIhomFixedIso π (kerQuotEquiv π hπ) (kerQuotEquiv_mk π hπ) A D).inv ⊗ₘ
+          (resFixedTrivIso π (kerQuotEquiv π hπ) (kerQuotEquiv_mk π hπ) A).hom)) (g ⊗ₜ[ℤ] a₀)
+        = @TensorProduct.tmul ℤ _ _ _ _ _ (Rep.hV2 _) (Rep.hV2 _)
+          ((genuineResIhomFixedIso π (kerQuotEquiv π hπ) (kerQuotEquiv_mk π hπ) A D).inv.hom g)
+          ((resFixedTrivIso π (kerQuotEquiv π hπ) (kerQuotEquiv_mk π hπ) A).hom.hom a₀) := rfl
+    rw [hfix, ht, tensorCoeff_hom_apply_tmul]
+    change (show (Rep.res π A).V →ₗ[ℤ] D.V from
+        ((genuineResIhomFixedIso π (kerQuotEquiv π hπ) (kerQuotEquiv_mk π hπ) A D).inv.hom g).1)
+        ((resFixedTrivIso π (kerQuotEquiv π hπ) (kerQuotEquiv_mk π hπ) A).hom.hom a₀).1 = _
+    rw [genuineResIhomFixedIso_inv_hom_apply_coe, resFixedTrivIso_hom_hom_apply]
     rfl
 
 -- blueprint.tex eq:finrec-infl-cup — coupled-instance bridge for the decoupled predicate

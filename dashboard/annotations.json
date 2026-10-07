@@ -12229,18 +12229,6 @@
   "task": "port-debt-classformations-tatedeltazeroconcrete-1",
   "date": "2026-10-06"
  },
- "CFT.ClassFormations.DeflationCupProjectionGenuineDecoupled::backward.isDefEq.respectTransparency=false::evalPairing_genuineFixed_bridge": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ClassFormations.genuineFixedComp",
-   "CFT.ClassFormations.genuineResIhomFixedIso",
-   "CFT.ClassFormations.resFixedTrivIso",
-   "CFT.ProfiniteCohomology.tensorCoeff"
-  ],
-  "note": "The tmul case is port-source's `Subtype.ext; rfl`: both sides send `g ⊗ₜ a₀` to `g a₀`, but only after unfolding the four Rep.mkIso/codRestrict constructions on the path. Every one already has a verdict (genuineFixedComp, resFixedTrivIso, tensorCoeff: api-lemma; genuineResIhomFixedIso: difficult — the `Rep.hV2` vs `AddCommGroup.toIntModule` carrier mismatch of `quotientToInvariants`, which is what blocks a rewrite through their apply lemmas, as in GenuineCoeffDescentReconcile::genuineCoeffDescent_eq_genuinePhiOfPsi). Cited, not re-attempted (rule 3). seamcheck row uncaptured; ours-blocked .default check FAIL.",
-  "task": "port-classformations-l59-1",
-  "date": "2026-10-07"
- },
  "CFT.ProfiniteCohomology.LayerTransportTermHomologyIdentify::upstream::layerTransportMap_eq_conj_homologyMap_core": {
   "cause": "upstream",
   "needs": [

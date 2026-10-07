@@ -60,10 +60,6 @@ variable {Γ' Γ : Type} [Group Γ'] [Group Γ] [Finite Γ'] [Finite Γ]
   [DecidableEq Γ'] [DecidableEq Γ]
 
 omit [Finite Γ'] [Finite Γ] [DecidableEq Γ'] [DecidableEq Γ] in
--- Declared seam: the two descents agree by `rfl` on underlying vectors, through the
--- constructions `genuineResIhomFixedIso` / `homFixedRepIsoOfSubgroup` / `resFixedTrivIso`
--- (see `dashboard/annotations.json`).
-set_option backward.isDefEq.respectTransparency false in
 /-- **Reconciliation of the two genuine coefficient descents.**  The bifunctor
 assembly `genuineCoeffDescent` (`GenuineCoeffDescent.lean`) and the `φ_of_ψ`
 interface `genuinePhiOfPsi` (`FiniteNakayamaTatePontryaginNatDeflGenuineRecon.lean`)
@@ -77,11 +73,12 @@ theorem genuineCoeffDescent_eq_genuinePhiOfPsi (π : Γ' →* Γ)
     (hπ : Function.Surjective π) (A C : Rep ℤ Γ) (D : Rep ℤ Γ')
     (hcoll : Rep.res (kerQuotEquiv π hπ).toMonoidHom C ≅ Rep.quotientToInvariants D π.ker) :
     genuineCoeffDescent π hπ A C D hcoll = genuinePhiOfPsi π hπ A D C hcoll := by
-  apply Iso.ext
-  apply Rep.hom_ext
-  apply DFunLike.ext
-  intro f
-  apply Subtype.ext
+  refine Iso.ext (Rep.hom_ext (DFunLike.ext _ _ fun f => Subtype.ext ?_))
+  refine LinearMap.ext (R := ℤ) (M := (Rep.res π A).V) (M₃ := D.V) fun b => ?_
+  simp only [genuineCoeffDescent, genuinePhiOfPsi, Iso.trans_hom, Iso.symm_hom, Rep.hom_comp,
+    Representation.IntertwiningMap.comp_apply, Functor.mapIso_hom]
+  rw [genuineHomFixedRepIso_inv_hom_apply_coe, genuineResIhomFixedIso_inv_hom_apply_coe,
+    ihomCongr_hom_apply_apply, resFixedTrivIso_inv_hom_apply]
   rfl
 
 end CFT.ClassFormations

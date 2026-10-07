@@ -12052,18 +12052,6 @@
   "task": "port-classformations-l57-1",
   "date": "2026-10-07"
  },
- "CFT.ClassFormations.GenuineCoeffDescentReconcile::backward.isDefEq.respectTransparency=false::genuineCoeffDescent_eq_genuinePhiOfPsi": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ClassFormations.genuineFixedComp",
-   "CFT.ClassFormations.genuineResIhomFixedIso",
-   "CFT.ClassFormations.homFixedRepIsoOfSubgroup",
-   "CFT.ClassFormations.resFixedTrivIso"
-  ],
-  "note": "The two genuine coefficient descents agree on underlying vectors, which port-source proves by `rfl` after `Iso.ext`/`Rep.hom_ext`/`Subtype.ext`. The wrappers on the path (genuinePhiOfPsi, genuineCoeffDescent, genuineHomFixedRepIso, ihomCongr) are tagged @[implicit_reducible] in this task; what remains are Rep.mkIso constructions whose verdicts are recorded (genuineFixedComp, resFixedTrivIso: api-lemma; homFixedRepIsoOfSubgroup, genuineResIhomFixedIso: difficult). A rewrite through their apply lemmas fails on the `Rep.hV2` vs `AddCommGroup.toIntModule` instance mismatch of the `quotientToInvariants` carrier (see dashboard/definitions/CFT.ClassFormations.genuineResIhomFixedIso.json); seamcheck row is unminimised (captured=false).",
-  "task": "port-classformations-l57-1",
-  "date": "2026-10-07"
- },
  "CFT.ClassFormations.LayerHomTNPosPerU::backward.isDefEq.respectTransparency.types=false::homSidePosLayerASideEquiv_naturality_aSide": {
   "cause": "upstream",
   "needs": [

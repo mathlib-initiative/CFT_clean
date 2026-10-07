@@ -229,6 +229,19 @@ noncomputable def genuineResIhomFixedIso (π : H' →* H) (e : (H' ⧸ π.ker) �
     (LinearEquiv.ofBijective (genuineFixedComp π A D) (genuineFixedComp_bijective π A D))
     (genuineFixedComp_equivariant π e he A D))).symm
 
+/-- **Underlying-vector action of `genuineResIhomFixedIso` (inverse).**  The inverse
+post-composes a hom `g : A → D^{ker π}` with the inclusion `D^{ker π} ↪ D`: at `b`, the
+`ker π`-invariant hom `(R.inv g).1` takes the value `(g b).1`.  The API consumers use instead
+of unfolding the `Rep.mkIso` construction (stated on the internal-hom carriers, like
+`genuineHomFixedRepIso_inv_hom_apply_coe`). -/
+lemma genuineResIhomFixedIso_inv_hom_apply_coe (π : H' →* H) (e : (H' ⧸ π.ker) ≃* H)
+    (he : ∀ x : H', e (QuotientGroup.mk x) = π x) (A : Rep k H) (D : Rep k H')
+    (g : ((Rep.ihom (Rep.res e.toMonoidHom A)).obj (Rep.quotientToInvariants D π.ker)).V)
+    (b : A.V) :
+    (show (Rep.res π A).V →ₗ[k] D.V from ((genuineResIhomFixedIso π e he A D).inv.hom g).1) b
+      = ((show (Rep.res e.toMonoidHom A).V →ₗ[k] (Rep.quotientToInvariants D π.ker).V
+          from g) b).1 := rfl
+
 end GenericRecon
 
 section PhiOfPsi

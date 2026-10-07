@@ -96,6 +96,19 @@ noncomputable def ihomCongr {k : Type} [CommRing k] {H : Type} [Group H]
       = eB.hom.hom.toLinearMap ∘ₗ φ ∘ₗ eA.inv.hom.toLinearMap :=
   rfl
 
+/-- The `ihomCongr eA eB` conjugation on an internal-hom vector, evaluated at a point:
+`(eB ∘ φ ∘ eA⁻¹) a = eB (φ (eA⁻¹ a))`.  Stated on the internal-hom carrier (not on
+`A₁.V →ₗ[k] B₁.V`, the form of `ihomCongr_hom_apply`) so it rewrites the elements that
+`Rep.Hom.hom` of an internal-hom morphism produces; the iso analogue of
+`ihomCongrMor_hom_apply_apply`. -/
+-- blueprint.tex tn:nakayama-tate (Hom form) — ihomCongr acts by conjugation, pointwise
+lemma ihomCongr_hom_apply_apply {k : Type} [CommRing k] {H : Type} [Group H]
+    {A₁ A₂ B₁ B₂ : Rep k H} (eA : A₁ ≅ A₂) (eB : B₁ ≅ B₂) (φ : (Rep.ihom A₁).obj B₁)
+    (a : A₂) :
+    (show A₂.V →ₗ[k] B₂.V from (ihomCongr eA eB).hom.hom φ) a
+      = eB.hom.hom ((show A₁.V →ₗ[k] B₁.V from φ) (eA.inv.hom a)) :=
+  rfl
+
 /-- **Congruence MORPHISM for the internal hom** `Rep.ihom`, the honest
 morphism analogue of `ihomCongr` when only the first argument is reconciled by an
 iso.  From `eA : A₁ ≅ A₂` (first argument, contravariant, needs an iso to invert)

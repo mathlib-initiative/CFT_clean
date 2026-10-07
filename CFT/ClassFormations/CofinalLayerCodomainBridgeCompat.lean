@@ -55,6 +55,12 @@ noncomputable def cofinalCodomainCollapseIso (U : OpenNormalSubgroup G) :
       ≅ (_root_.tateCohomologyFunctor (2 - (0 : ℤ))).obj
           (Rep.quotientToInvariants (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G))
             ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G)))) := by
+  -- Length (PORT_STANDARD rule 7, 43 lines): necessary — the body deliberately re-states the
+  -- two `let`-chains of `cofinalCodomainBridge` (`eCoh`) and `cofinalNonposASideFactor` (`e3`)
+  -- verbatim so the composite is the one `pontryaginDualLayerCongr_trans_symm` produces; most
+  -- lines are instance `haveI`s the types need.  No lemma to extract; the construction-level fix
+  -- (name `eCoh`/`e3` as defs in their modules) is not needed now that the four wrappers are
+  -- `implicit_reducible` (seamcheck: consumer needs only Mathlib's `groupCohomology.functor`).
   classical
   letI : (U : Subgroup G).Normal := U.isNormal'
   haveI : Finite (G ⧸ (U : Subgroup G)) :=

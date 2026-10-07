@@ -190,6 +190,10 @@ theorem nonposHomHfixCFreePRE_residual (i : ℤ) (V W : OpenNormalSubgroup G)
       = (Foundations.tateCohomologyIsoOfCompatiblePair (cofinalResidualQuotientEquiv W)
           (nonposHomHfixCFreeResidualCollapseIso A C W)
           i).inv := by
+  -- Length (rule 7, 68 lines): necessary — nine instance `let`s forced by the statement's
+  -- `letI` telescope, then STEP 3 (`tateCP_symm_hom_eq`), the coefficient-naturality fold
+  -- (`hnat1`) and the `_trans`/`_congr_group` fold, each a distinct API step.  Already the
+  -- extracted half of the PRE; not circular (it does not use the PRE).
   let : (V : Subgroup G).Normal := V.isNormal'
   let : (W : Subgroup G).Normal := W.isNormal'
   let : ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))).Normal :=
@@ -307,6 +311,15 @@ theorem cofinalNonposHomSideLayerResidualPrimalMatchHfixCFreePRE (i : ℤ)
             (Iso.refl (Rep.res (cofinalResidualQuotientEquiv W).toMonoidHom
               ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj
                   (Rep.quotientToInvariants C (W : Subgroup G))))) i).inv := by
+  -- Length (rule 7; 238 lines at port-source, 123 now): the extraction attempt moved the
+  -- residual coefficient identity (`nonposHomHfixCFreePRE_residual`), the generic
+  -- `tateCP_mapIso_inv_comp_refl_inv` and the collapse iso
+  -- (`nonposHomHfixCFreeResidualCollapseIso`) out.  What remains is intrinsic: nine instance
+  -- `let`s from the statement's `letI` telescope, and `hRHS`, whose `e1`/`e2`/`calc` steps only
+  -- re-associate composites whose *types* are ~10 lines each; port-source spells the
+  -- re-association out because `rw` hits motive errors across the semireducible
+  -- `cofinalNonposReducedQuot` spelling (its in-proof comment).  Strategy is the Route-1 PRE's;
+  -- not circular.
   let : (V : Subgroup G).Normal := V.isNormal'
   let : (W : Subgroup G).Normal := W.isNormal'
   let : ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))).Normal :=
@@ -997,6 +1010,13 @@ theorem cofinalNonposHomSideLayerResidualPrimalMatchHfixCFreePOST_alliso (i : �
                   ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))))) i).hom
         ≫ (Foundations.tateCohomologyIsoOfCompatiblePair (residualNonposHomQuotEquiv V W hVW)
             (asIso (residualNonposHomLayerCompatMor A C V W hVW hfixA)).symm i).inv := by
+  -- Length (rule 7, 152 lines): justified rather than extracted.  18 lines are instance
+  -- `let`s forced by the statement's `letI` telescope; the body is the Route-1 STEP-B POST fold
+  -- (`.inv` → `.hom` via `tateCP_symm_hom_eq`, fold by `_trans`, match by `_congr_group`) with two
+  -- branches: the group-relabel identity (~45 lines, one element chase through five quotient
+  -- relabels, one named lemma per relabel) and the coefficient clause (~30 lines).  Extracting
+  -- the group branch would restate the folded `MulEquiv.trans` chain (~15 lines of statement)
+  -- for this single consumer; no construction is wrong.  Not circular.
   classical
   let : (V : Subgroup G).Normal := V.isNormal'
   let : (W : Subgroup G).Normal := W.isNormal'
@@ -1206,6 +1226,9 @@ theorem cofinalNonposHomSideLayerResidualPrimalMatchHfixCFreePOST (i : ℤ)
               (Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants A
                   (W : Subgroup G))).obj (Rep.quotientToInvariants C (W : Subgroup G)))
                 (Foundations.quotOfQuot (W : Subgroup G) (V : Subgroup G))))) i).inv := by
+  -- Length (rule 7, 57 lines): necessary — instance `let`s from the statement plus one
+  -- naturality bridge (`map mor ≫ CP(eQ, refl).inv` → `CP(eQ, (asIso mor).symm).inv`) before
+  -- the all-iso reconciliation `…POST_alliso`, which carries the real work.  Not circular.
   -- MACHINE-CHECKED REDUCTION.  The honest layer-compat morphism `mor` is an
   -- isomorphism on the fixed layer (child `…-2-2-1`, `IsIso` fact below); with
   -- `K := (asIso mor).symm : res eQ M_B ≅ M_A`, the mixed target leg

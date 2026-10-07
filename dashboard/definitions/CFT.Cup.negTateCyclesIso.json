@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.Cup.negTateCyclesIso",
+ "verdict": "restructured",
+ "tried": [
+  {
+   "fix": "body only (statement unchanged): the `restrictionCyclesIso` next index `k' := Int.negSucc (n - 1)` replaced by `k' := Int.negSucc n + 1`, the index Mathlib's `CochainComplex.ConnectData.homologyIsoNeg` passes to `restrictionHomologyIso`; the `c.next` proof becomes `(ComplexShape.up ℤ).next_eq' rfl`",
+   "outcome": "success: `homologyπ_restrictionHomologyIso_inv_assoc` and `homologyπ_naturality` now apply by plain `rw` (before, the two `restrictionCyclesIso` terms differed in the data argument `k'` of `liftCycles` and only unified by unfolding `HomologicalComplex.restrictionCyclesIso`, which seamcheck listed as the need of the junction lemma); downstream modules (RestrictedOpHomDualityDegNegTwoChainRepr, HomologyRestrictionShapiroCoeffAlignmentDegOne, CompleteStandardHomIsoGroupHomologyChainRepr, TateNegCupCochainICycles, TateExplicit) build unchanged",
+   "evidence": "lake build of the dependents green; seamcheck .lake/seams.json: `homologyπ_homologyIsoNeg_hom` OK (with the old index it FAILed with needs ['HomologicalComplex.restrictionCyclesIso'])"
+  },
+  {
+   "fix": "API lemmas at the native spelling: `homologyπ_homologyIsoNeg_hom` (morphism level, against `ConnectData.homologyIsoNeg` and `(inhomogeneousChains A).homologyπ n`) and `homologyπ_negTateCyclesIso_inv_apply` (element level); `homologyπ_negTateCyclesIso` and `homologyπ_tateNegTateCycle` are now these lemmas",
+   "outcome": "success: both `erw` sites of `homologyπ_negTateCyclesIso` and the one of `homologyπ_tateNegTateCycle` are gone; all four declarations pass seamcheck's `.implicit` re-check (before: the two consumers FAILed hidden with Mathlib-only needs)",
+   "evidence": ".lake/seams-before.json (8 decls before the split: 6 checked, 0 OK, hidden 5) vs .lake/seams.json (8 checked, 4 OK, hidden 3, hidden ours 0)"
+  }
+ ],
+ "reason": "Not a transparent wrapper to tag (a composite of a `restrictionCyclesIso.symm` with a `cyclesMapIso`); the seam came from choosing a different, only propositionally equal, next index from the one Mathlib's homology iso uses. Aligning the index and giving the native-spelling compatibility lemma removes the consumer seams. `negTateCyclesIso_inv_iCycles` keeps its `upstream` flag: its statement compares morphisms into `(tateComplex A).X (Int.negSucc n)` and `(inhomogeneousChains A).X n`, equal only through Mathlib's `ConnectData.X`.",
+ "task": "port-debt-cup-tatenegchainrepr-1",
+ "date": "2026-10-07"
+}

@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-cup-tatenegchainrepr-1
 title: 'Debt reduction: CFT.Cup.TateNegChainRepr — 1 set_option, 3 erw: hypothesis-side iso cancel + native ConnectData-carrier
   rewrites'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/Cup/TateNegChainRepr.lean (290 lines) carries 1 scoped core set_option (respectTransparency=false on negTateCyclesIso_inv_iCycles)
@@ -89,3 +89,37 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 3, "change": 0, "respectTransparency": 1, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-07 (worker, task port-debt-cup-tatenegchainrepr-1). Counts before -> after (erw lemma-sites
+  counted per lemma, set_option per scoped flag): erw 3 -> 0, set_option_core 1 -> 1 (respectTransparency, upstream,
+  annotation refreshed), change 0 -> 0. seamcheck CFT.Cup.TateNegChainRepr: before 6 checked / 0 OK / 6 FAIL
+  (hidden 5, all Mathlib-only; declared 1); after 8 checked (2 new lemmas) / 4 OK / 4 FAIL (hidden 3, Mathlib-only:
+  iCycles_tateNegTateCycle, iCycles_tateNegClassHomCochainCycle, tateCohomologyIsoLinearYonedaHomology_hom_tateNegClass,
+  all untouched and statement-intrinsic through ConnectData.X / tateCohomologyFunctor; declared 1); hidden ours 0.
+  sigdiff vs port/cft: rule 5 OK.
+
+  Per-site outcome:
+  | E1 | homologyπ_negTateCyclesIso | reduced: the real cause was ours, not ConnectData.X — `negTateCyclesIso` passed
+    `k' := Int.negSucc (n - 1)` to `restrictionCyclesIso` while Mathlib's `homologyIsoNeg` passes `k' := m + 1`;
+    `k'` is a data argument of `liftCycles`, so the two isos unified only by unfolding `restrictionCyclesIso`.
+    Body of `negTateCyclesIso` now uses `k' := Int.negSucc n + 1` (statement unchanged); new native-spelling lemma
+    `homologyπ_homologyIsoNeg_hom` proves the compatibility by plain `rw`; the theorem is now that lemma (OK at .implicit). |
+  | E2 | same | reduced (second lemma of the same rewrite, same fix). |
+  | E3 | homologyπ_tateNegTateCycle | reduced: new element-level lemma `homologyπ_negTateCyclesIso_inv_apply` (plain
+    rw, cancellation on well-typed native isos); the theorem is that lemma at `reduceCycle` (OK at .implicit). |
+  | S1 | negTateCyclesIso_inv_iCycles | kept-with-cause: statement itself is typed through ConnectData.X; removal re-tried
+    (unsolved eqToHom pair) and `rw [restrictionLEIso_inv_f, Iso.inv_hom_id]` fails (the two restrictionXIso targets
+    are `-1 - ↑n` vs `Int.negSucc n`); upstream annotation refreshed. |
+  Verdict written: dashboard/definitions/CFT.Cup.negTateCyclesIso.json (restructured). Dependents built unchanged.
+
+  Lessons:
+  - Next time an `erw` sits on a Mathlib restriction/connect lemma (`homologyπ_restrictionHomologyIso_inv`,
+    `restrictionCyclesIso`), compare the hidden index arguments (`j'`, `k'`) of our iso with those Mathlib's own iso
+    (`homologyIsoNeg`) passes: an only-propositionally-equal index (`Int.negSucc (n-1)` vs `Int.negSucc n + 1`) is a
+    seam of ours, fixed in the def body without touching the statement.
+  - Next time a statement mixes `tateCohomology`/`groupHomology` wrappers with native complexes, state a junction
+    lemma at the native spelling (`ConnectData.homologyIsoNeg`, `(inhomogeneousChains A).homologyπ`), prove it by plain
+    `rw`, and make the wrapper theorem a term application of it: seamcheck passed both the junction and the wrapper.
+  - Watch for a task's diagnosis ("all sites root in Mathlib's ConnectData carrier"): `rw` failure messages print `⋯`
+    for the implicit index args; `trace_state` the remaining goal after the last successful `rw` to see the real mismatch.
+

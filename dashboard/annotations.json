@@ -13150,5 +13150,47 @@
   "note": "RELOCATED, not reduced: the `backward.isDefEq.respectTransparency false` flag is removed and the row's needs_ours is now [] (the two `show … from rfl` steps through `layerGroupEquiv` became `rw` with `layerGroupEquiv_mk` / `uSideQuotConjContinuousMulEquiv_symm_mk`, the final `erw [IntertwiningMap.comp_apply]` STAYS — `rw [Rep.hom_comp]`/`simp only [Rep.hom_comp]` find no pattern because the outer `Rep.Hom.hom` has source `Rep.of (… subgroupOf …)` while the `≫` inside has source `res f_b (descFixedRep A U V)`, and a terminal `rfl` there fails `with_implicit`). The row's residual includes this `erw` (it unfolds `Representation.IntertwiningMap.comp`). The residual `.implicit` failure is on Mathlib constants only (minimised seamcheck set, .lake/seams2.json): the range-membership proof `⟨h, rfl⟩` inside `layerGroupEquiv_mk`'s statement (MonoidHom.range / Subgroup.copy / Set.range), the `eqToHom` of `Subgroup.inclusion (le_refl)` from `map_inclusion_eqToHom`, and the restrict/codRestrict/ofLinearMap/intertwiningMap_of_isIntertwiningMap layers of the coefficient maps. Roadmap only.",
   "task": "port-debt-profinitecohomology-continuousinfresusidecolimitconjintrinsic-1",
   "date": "2026-10-07"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposStepBCodomain::backward.isDefEq.respectTransparency=false::cofinalCodomainCollapseIso_eq_relabel_collapseQ": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.LeftHomologyData.liftK",
+   "HomologicalComplex.homologyFunctor",
+   "groupCohomology",
+   "inhomogeneousCochains.d",
+   "tateCohomologyFunctor"
+  ],
+  "note": "port-source flag, load-bearing (without it the proof fails with a `Type mismatch` in the closing steps, measured 2026-10-07). seamcheck's recorded set has no CFT constant (`needs_ours: []`; uncaptured DEFAULT-FAIL row); the Mathlib constants are the Tate-to-group-cohomology transport (`tateCohomologyIsoGroupCohomology` through `homologyFunctor` / `groupCohomology` at degree `2 - 0`). One `erw` kept (`tateCohomologyFunctor_map_comp_isoGroupCohomology … 2`): plain `rw` fails with `did not find an occurrence of the pattern` (the goal carries the `2 - 0` degree spelling); the other three `erw` sites were demoted to `rw` (each tested by a whole-file compile).",
+  "task": "port-classformations-l65-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposStepBDomain::backward.isDefEq.respectTransparency=false::cokernelNormTransport_eq_cofinalDomainCollapse": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.layerQuotientInvariantsIso",
+   "CFT.ClassFormations.layerQuotientInvariantsLinearEquiv",
+   "CFT.ClassFormations.reverseCoeff"
+  ],
+  "note": "Marker inside the proof, on the closing `rfl` of `hiso`: after `rw [tateCohomologyGroupIso_hom, ← tateCP_symm_hom_eq e φ.symm 0]` the goal compares `tateCohomologyIsoOfCompatiblePair e.symm (reverseCoeff e φ.symm) 0` with the Noether-III `tateCohomologyIsoOfCompatiblePair (quotientQuotientEquivQuotient U U _).symm (infTransCoeffIso C U U _) 0`; the two coefficient isos agree only after unfolding `reverseCoeff` and the `layerQuotientInvariantsIso` packaging of `cofinalResidualLayerCollapseIso` (identity on vectors). The `tateCohomologyGroupIso` unfolding of port-source's `show … from rfl` was removed (API lemma `tateCohomologyGroupIso_hom`). Uncaptured row; `needs` = seamcheck's recorded ours set; ours-blocked check HB-TIMEOUT at 1M units (887 s). Verdicts: reverseCoeff difficult, layerQuotientInvariantsIso / layerQuotientInvariantsLinearEquiv api-lemma (no API lemma relates `reverseCoeff` to `infTransCoeffIso`).",
+  "task": "port-classformations-l65-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposResidualNTNatural::maxHeartbeats=800000::cofinalHomSideNonposLayerResidualNTEquiv_naturality": {
+  "cause": "perf",
+  "needs": [],
+  "note": "Declared by its heartbeat marker (port-source's 800000; 200000 times out at `whnf`, measured 2026-10-07). Uncaptured row (seamcheck DEFAULT-FAIL; its unminimised trace names IsFundamentalClass / tateSurjInflation / IsClassModule, all api-lemma). The one `ours` step the ours-blocked probe found (STEP 3: `hFac` = `coeffTransportTateMor_hom_factor`, stated with `coeffTransportTateMor`/`homReducedQuot`, used at the `nonposCoeffTransportTateMor`/`cofinalNonposReducedQuot` spelling; `coeffTransportMor` had to unfold) is removed at the definition: `coeffTransportMor` is now `@[implicit_reducible]` (verdict tagged), and the step is `with_implicit exact …` (builds with the tag; without it: `Application type mismatch … hFac` in STEP 3, measured 2026-10-09 by `lake build CFT.ClassFormations.CofinalLayerHomTNNonposResidualNTNatural`). Whole-theorem ours-blocked re-probe after the tag undecided: the strict `.implicit` check now exceeds 400000 units (`BLOCK_UNITS=4000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ClassFormations.CofinalLayerHomTNNonposResidualNTNatural CFT.ClassFormations.cofinalHomSideNonposLayerResidualNTEquiv_naturality` prints HB-TIMEOUT, 18 s, instead of the earlier fast STEP-3 FAIL), and a forced blockOurs run at 40M units did not finish in 1112 s.",
+  "task": "port-classformations-l65-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNPosRelativeNTNatural::maxRecDepth=4000::cofinalHomSidePosLayerRelativeNTEquiv_naturality": {
+  "cause": "perf",
+  "needs": [],
+  "note": "port-source's `maxRecDepth 4000` is load-bearing (without it: `maximum recursion depth has been reached` at the closing rewrite chain, measured 2026-10-07); its `maxHeartbeats 400000` and `.types false` were dropped (not needed on rc3). Uncaptured row (unminimised trace names IsFundamentalClass, cofinalLayerNakayamaTatePontryaginEquiv); the ours-blocked probe is OK — no CFT definition is load-bearing (`BLOCK_UNITS=4000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ClassFormations.CofinalLayerHomTNPosRelativeNTNatural CFT.ClassFormations.cofinalHomSidePosLayerRelativeNTEquiv_naturality`: OK, 1541 s).",
+  "task": "port-classformations-l65-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFree::maxHeartbeats=400000::nonposHomHfixCFreeDeflCoreRecon": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.fixedRepReflBridgeLinearEquiv"
+  ],
+  "note": "Declared by its heartbeat marker (port-source's 400000; 200000 times out at `whnf`, measured 2026-10-07). Uncaptured row; recorded ours set {fixedRepReflBridgeLinearEquiv} (verdict api-lemma). The ours-blocked probe FAILed at the `(fun _ => rfl)` vector-identity argument of `deflation_compatiblePair_naturality_general` (`↑((residualNonposHomBridgeIso …).hom x) = ↑x`); that argument now uses the API lemma `residualNonposHomBridgeIso_hom_apply_coe` (`.trans rfl` over Mathlib's `Iso.refl`). Re-probe after the fix did not finish (`BLOCK_UNITS=4000000 … seam_blockours_probe.py … nonposHomHfixCFreeDeflCoreRecon`, killed at 2400 s): undecided, so the annotation keeps the recorded ours set.",
+  "task": "port-classformations-l65-1"
  }
 }

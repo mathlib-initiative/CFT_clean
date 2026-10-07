@@ -169,6 +169,9 @@ trivialised by the cofinal subsystem) stays an iso.  Definitionally
 `hfixC` holds (both C-side factors are the vector-identity inclusion). -/
 -- blueprint.tex tn:nakayama-tate (Hom form); foundations:inf-res (Prop. 1.29)
 -- coefficient transport MORPHISM T over Q_K (no hfixC)
+-- `@[implicit_reducible]`: a transparent wrapper (`ihomCongrMor` of the two named
+-- reconciliation maps under four `letI`s).
+@[implicit_reducible]
 noncomputable def coeffTransportMor (A C : Rep ℤ G) (U K : OpenNormalSubgroup G)
     (hUK : (K : Subgroup G) ≤ (U : Subgroup G))
     (hfixA : IsFixedBy A (U : Subgroup G)) :

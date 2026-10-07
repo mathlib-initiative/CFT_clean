@@ -79,6 +79,7 @@ with `q̄ = cofinalNonposReducedQuot V W hVW : Q_W ↠ Q_V`.  It carries **no**
 iso via `hfixC`).  Its underlying map is conjugation `φ ↦ (C-incl) ∘ φ ∘ reconA.inv`. -/
 -- blueprint.tex tn:nakayama-tate (dual form); foundations:inf-res (Prop. 1.29)
 -- honest hfixC-free coefficient transport morphism ψ over Q_W (nonpos deflation)
+@[implicit_reducible]
 noncomputable def nonposCoeffTransportMor (A C : Rep ℤ G) (V W : OpenNormalSubgroup G)
     (hVW : (W : Subgroup G) ≤ (V : Subgroup G))
     (hfixA : IsFixedBy A (V : Subgroup G)) :=
@@ -90,6 +91,7 @@ image of `nonposCoeffTransportMor` under the Tate cohomology functor `Ĥⁱ(Q_W,
 — a `ModuleCat ℤ`-morphism (NOT an iso).  The hfixC-free replacement for
 `(cofinalNonposCoeffTransportTate …).inv`, carrying only `hfixA`. -/
 -- blueprint.tex tn:nakayama-tate (dual form) — Tate-level honest coeff transport morphism ψ_tate
+@[implicit_reducible]
 noncomputable def nonposCoeffTransportTateMor (A C : Rep ℤ G) (V W : OpenNormalSubgroup G)
     (hVW : (W : Subgroup G) ≤ (V : Subgroup G))
     (hfixA : IsFixedBy A (V : Subgroup G)) (i : ℤ) :=

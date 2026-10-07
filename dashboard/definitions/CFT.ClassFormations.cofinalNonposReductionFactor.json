@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.cofinalNonposReductionFactor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the def (CFT/ClassFormations/NakayamaTateNonposLayerNatural.lean)",
+   "outcome": "tateZeroNormIso_cofinalF2DomainCoeffBridge_reductionFactor_eq_cofinalDomainBridge (CofinalLayerHomTNNonposStepBDomain, `simp only [defs]; rfl`) no longer needs a CFT constant: its uncaptured row's ours-blocked .default check went FAIL (needs cofinalNonposReductionFactor) -> OK; full lake build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --timeout 3600 --cache auto --upstream min --hb-recheck-units 40000000 --uncaptured-ours-check-units 1000000 --out .lake/port-seams2.json CFT.ClassFormations.CofinalLayerHomTNNonposStepBDomain: before the tag `blockours: FAIL` (ARG AddEquiv.toMultiplicative_apply_apply … cofinalNonposReductionFactor._proof_3), after `blockours: OK` (854 s)"
+  }
+ ],
+ "reason": "transparent wrapper: `AddEquiv.toMultiplicative (homLayerCoeffReductionCohomologyIso A C U U hAU (le_refl _) i).toLinearEquiv.toAddEquiv` (an iso relabel; the `have _ := hi` only keeps port-source's binder), the same shape as the already tagged `cofinalF2DomainCoeffBridge`",
+ "task": "port-classformations-l65-1",
+ "date": "2026-10-07"
+}

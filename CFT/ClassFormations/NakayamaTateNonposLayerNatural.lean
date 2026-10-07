@@ -82,6 +82,7 @@ identity), carrying no change-of-group content.  Multiplicative packaging of
 `homLayerCoeffReductionCohomologyIso A C U U hAU (le_refl _) i`, exactly the `f1`
 `let` of `cofinalHomSideNonposLayerPontryaginEquiv` (`CofinalLayerHomTNNonpos.lean`). -/
 -- blueprint.tex cf:nakayama-tate-profinite (i ≤ 0, cofinal reduction factor f1)
+@[implicit_reducible]
 noncomputable def cofinalNonposReductionFactor (i : ℤ) (hi : i ≤ 0)
     (U : OpenNormalSubgroup G) (hAU : IsFixedBy A (U : Subgroup G)) :
     letI : (U : Subgroup G).Normal := U.isNormal'

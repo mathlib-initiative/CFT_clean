@@ -1,6 +1,6 @@
 {
  "definition": "CFT.ClassFormations.coeffTransportMor",
- "verdict": "api-lemma",
+ "verdict": "tagged",
  "tried": [
   {
    "fix": "tag `homReducedN` `@[implicit_reducible]` (it clears the statement-level `homReducedN U` vs `U.map (mk' U)` mismatch of `homReducedCoeffMap_eq_mor`)",
@@ -16,9 +16,14 @@
    "fix": "consume it through its equation lemma (`rw [coeffTransportMor]`, a theorem, not a defeq step) and the new pointwise API lemma `ihomCongrMor_hom_apply_apply` (CofinalLayerHomTNPosResidualCoeffTransport.lean, rfl, stated on the ihom carrier)",
    "outcome": "the only consumer seam (`homReducedCoeffMap_eq_mor`) is gone; no proof needs `coeffTransportMor` unfolded, so no tag is needed",
    "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --cache none --upstream min --hb-recheck-units 40000000 --uncaptured-ours-check-units 1000000 --out .lake/seam-rev.json CFT.ClassFormations.CofinalLayerHomTNPosResidualCoeffTransport (2026-10-08): homReducedCoeffMap_eq_mor FAIL row with needs_ours [] (only the Mathlib Rep.ihom carrier `↑(A.ihom.obj B)` vs `A →ₗ B` in the statement, Mathlib convention); no marker, no annotation"
+  },
+  {
+   "fix": "tag `coeffTransportMor` `@[implicit_reducible]` (CofinalLayerHomTNPosResidualCoeffTransport.lean) for its first consumer that needs it to unfold: STEP 3 of `cofinalHomSideNonposLayerResidualNTEquiv_naturality` (CofinalLayerHomTNNonposResidualNTNatural), which uses `hFac` (`coeffTransportTateMor_hom_factor`, stated with `coeffTransportTateMor`/`homReducedQuot`) at the `nonposCoeffTransportTateMor`/`cofinalNonposReducedQuot` spelling",
+   "outcome": "full `lake build` green with the tag; the ours-blocked probe no longer reports the earlier `coeffTransportMor` FAIL (see the annotation of that theorem for the probe result)",
+   "evidence": "lake build (5175 jobs, green, 2026-10-09); ours-blocked probe of CFT.ClassFormations.cofinalHomSideNonposLayerResidualNTEquiv_naturality at 40M units"
   }
  ],
- "reason": "A transparent wrapper (`ihomCongrMor` of the two named reconciliation maps under four `letI`s). The earlier `difficult` verdict was wrong: its one seam was really carried by the structure-built `residualCoeffReconIso` (now behind `residualCoeffReconIso_inv_coe`) and the `homReducedCoeffMap` composite (now behind `homReducedCoeffMap_hom_apply_coe`). Left untagged because no consumer needs it to unfold; tag it `@[implicit_reducible]` if one ever does.",
- "task": "port-classformations-l50-2",
- "date": "2026-10-08"
+ "reason": "A transparent wrapper (`ihomCongrMor (residualCoeffReconIsoA …) (residualCoeffReconMorphismC …)` under four `letI`s), now tagged `@[implicit_reducible]` because a consumer needs it to unfold: `nonposCoeffTransportMor` (tagged) is the same `ihomCongrMor` term over `cofinalNonposReducedQuot` (tagged), so `nonposCoeffTransportTateMor … = coeffTransportTateMor …` holds at `.implicit` only once this wrapper unfolds. The earlier `difficult` verdict was wrong: its one seam was really carried by the structure-built `residualCoeffReconIso` (behind `residualCoeffReconIso_inv_coe`) and the `homReducedCoeffMap` composite (behind `homReducedCoeffMap_hom_apply_coe`).",
+ "task": "port-classformations-l65-1",
+ "date": "2026-10-09"
 }

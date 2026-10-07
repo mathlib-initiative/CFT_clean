@@ -73,29 +73,6 @@ variable {G : Type}
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 
-/-- **Invariants of a finite free `ℤ`-representation are free.**  `M^N` is finitely
-generated (`module_finite_fixedRep`) and torsion-free (the scalar action is computed in
-`M`), hence free.  Over `M.hV2`: Mathlib's `IsAddTorsionFree → IsTorsionFree ℤ` route is
-over `AddCommGroup.toIntModule` (the default since Mathlib #44219), hence the `convert`s.
-Extracted from the proof of `cofinalHomSidePosLayerResidualNTEquiv_naturality`. -/
-private lemma module_free_fixedRep {Γ : Type} [Group Γ] (M : Rep ℤ Γ) [Module.Finite ℤ M]
-    [Module.Free ℤ M] (N : Subgroup Γ) [N.Normal] :
-    Module.Free ℤ (Rep.quotientToInvariants M N) := by
-  have : Module.Finite ℤ (Rep.quotientToInvariants M N) := by
-    convert module_finite_fixedRep M N using 2
-  have hATF : IsAddTorsionFree ↑M :=
-    Module.isTorsionFree_int_iff_isAddTorsionFree.mp
-      (by convert (inferInstance : Module.IsTorsionFree ℤ M) using 2; exact Subsingleton.elim _ _)
-  have hTFM : Module.IsTorsionFree ℤ ↑M :=
-    ⟨fun r hr x y h => zsmul_right_injective (by simpa [isRegular_iff_ne_zero] using hr)
-      (by simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h)⟩
-  have : Module.IsTorsionFree ℤ (Rep.quotientToInvariants M N) :=
-    ⟨fun r hr x y h => Subtype.ext (hTFM.isSMulRegular hr (by
-      have h' := congrArg Subtype.val h
-      simp at h'
-      simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h'))⟩
-  exact Module.free_of_finite_type_torsion_free'
-
 variable (A : Rep ℤ G) [Module.Finite ℤ A] [Module.Free ℤ A] {C : Rep ℤ G}
 
 set_option maxHeartbeats 400000 in
@@ -118,7 +95,8 @@ stated so the glue `-3-4` composes it after the coefficient clause `-3-2-2`. -/
 --   coefficient terms in `hInflMor` / `hFac` / `hAside` / the `show`: the unifier cannot recover
 --   them (port-source's heartbeat note), so they cannot become `_`.
 -- * Extract / fix a construction?  Extracted: `module_free_fixedRep` (the invariants-are-free
---   argument, −25 lines).  The remaining terms are single applications of landed lemmas
+--   argument, −25 lines; now public in `CofinalLayerHomTNPosResidualASideMatch`).
+--   The remaining terms are single applications of landed lemmas
 --   (`nakayamaTatePontryaginEquiv_infMor_naturality`, `coeffTransportTateMor_hom_factor`,
 --   `cofinalHomSidePosLayerResidualASideMatch`); extracting them only moves the same term text
 --   into new statements.  What would shorten it is a bundled "residual layer" structure carrying

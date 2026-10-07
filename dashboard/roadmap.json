@@ -1,6 +1,6 @@
 {
  "_comment": "Hand-curated judgement that generate.py renders into SUMMARY.md. Counts are NEVER stored here — the generator recounts them from the tree on every run, so this file cannot go stale about numbers. Determining that a declaration is a *pure alias* requires reading it; that judgement is what lives here.",
- "updated": "2026-10-06",
+ "updated": "2026-10-07",
  "aliases": [],
  "not_aliases": [
   {
@@ -415,6 +415,12 @@
    "commit": "a11f88e2f",
    "date": "2026-10-06",
    "note": "100 modules (levels 44–49, 43.5 kloc): build 4888 jobs green, GATE PASS, rules 2-4 OK, 0 sorries; 1 Lean change (@[implicit_reducible] on apexNatIso)"
+  },
+  {
+   "label": "Port slab 18 (PR #38)",
+   "commit": "ea7e83f80",
+   "date": "2026-10-07",
+   "note": "Slab 18 merged (#38): 98 modules, levels 50-59; §F40 debt batches rode along; tateSurjInflation seam fixed."
   }
  ]
 }

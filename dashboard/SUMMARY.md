@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-10-07** at `dfeaa5143` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-10-07** at `f4326ffb6` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -8,17 +8,17 @@ Generated **2026-10-07** at `dfeaa5143` · interactive dashboard: `dashboard/ind
 
 | class | open | files |
 |---|---:|---:|
-| change *(soft)* | 1638 | 410 |
-| respectTransparency | 652 | 264 |
-| erw | 291 | 71 |
-| linter | 128 | 56 |
+| change *(soft)* | 1645 | 411 |
+| respectTransparency | 656 | 265 |
+| erw | 281 | 67 |
+| linter | 131 | 58 |
 | maxHeartbeats | 32 | 23 |
 | maxRecDepth | 18 | 15 |
 | synth maxHeartbeats | 2 | 2 |
 | other | 1 | 1 |
-| **total (strict)** | **1124** | **331** |
+| **total (strict)** | **1121** | **332** |
 
-Severity: 475 medium · 649 low · 1638 soft
+Severity: 474 medium · 647 low · 1645 soft
 
 *soft = recommended cleanup, not strict debt (`change` restates a goal up to defeq); excluded from the strict total.*
 
@@ -66,6 +66,7 @@ whole module — so `file-level` is the column that tracks progress.
 | **Port slab 15 (PR #35)** — 22 modules (levels 36–40, ~11.7 kloc): ProfiniteCohomology continuous inf-res ColimIso system (3 new ContinuousInfRes{Exact,RecColim,RecColimGeneric}; 19 already on main); full build 4788 jobs green, GATE PASS, SORRY GATE PASS (1 licensed ResCupCompat, 0 tracked), rules 2-5 OK (hidden ours 0); bundles §F40 debt batches 9-11 + slab-14-followup-1. | 2026-10-06 | 837 | 0 | 321 | 1 | 1444 |
 | **Port slab 16 (PR #36)** — slab 16 — 29 modules (levels 41–43): lake build OK (4792 jobs); GATE PASS; 1 licensed sorry (ResCupCompat); hidden ours 0, declared ours 3; rules 2–5 OK. Counts recomputed by generate.py from the tree. | 2026-10-06 | 819 | 0 | 310 | 1 | 1466 |
 | **Port slab 17 (PR #37)** — 100 modules (levels 44–49, 43.5 kloc): build 4888 jobs green, GATE PASS, rules 2-4 OK, 0 sorries; 1 Lean change (@[implicit_reducible] on apexNatIso) | 2026-10-06 | 840 | 0 | 298 | 0 | 1576 |
+| **Port slab 18 (PR #38)** — Slab 18 merged (#38): 98 modules, levels 50-59; §F40 debt batches rode along; tateSurjInflation seam fixed. | 2026-10-07 | 833 | 0 | 291 | 0 | 1638 |
 
 ## Port seams — PORT_STANDARD rules 2–4
 
@@ -73,12 +74,12 @@ A *seam* is a proof step that typechecks only because a `CFT.*` definition unfol
 
 | verdict | definitions |
 |---|---:|
-| tagged `@[implicit_reducible]` — a transparent wrapper, seam removed at the definition | 1864 |
+| tagged `@[implicit_reducible]` — a transparent wrapper, seam removed at the definition | 1877 |
 | api-lemma — a read-off lemma replaces the unfolding | 515 |
-| restructured — the definition itself was reshaped | 28 |
+| restructured — the definition itself was reshaped | 29 |
 | deferred — fix verified, lands in a named task | 0 |
 | **difficult — intrinsic: the construction roadmap** | **28** |
-| **total** | **2435** |
+| **total** | **2449** |
 
 Inherited hidden `ours` seams in pre-existing modules: **138** remaining of 372 when the baseline was created (2026-09-29), in 84 baselined modules (38 now clear). The baseline only shrinks; the gate does not charge these seams to a PR.
 
@@ -155,37 +156,37 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 
 | L | module | open | blast | after |
 |---:|---|---:|---:|---|
-| 0 | `Foundations.Tate` | 46 | 948 | — |
-| 0 | `Foundations.StandardResolution` | 7 | 944 | — |
-| 0 | `Foundations.CorestrictionBar` | 4 | 872 | — |
-| 0 | `Foundations.CorestrictionTransfer` | 12 | 872 | — |
-| 0 | `Foundations.DoubleCoset` | 6 | 864 | — |
-| 0 | `ForMathlib.Algebra.Homology.ShortComplex.ModuleCat` | 2 | 859 | — |
-| 0 | `Foundations.CompleteResolutionComparison` | 15 | 858 | — |
-| 0 | `ForMathlib.Algebra.Homology.ShortComplex.HomologicalComplex` | 1 | 857 | — |
-| 0 | `Foundations.DiagonalHomEquivComp` | 5 | 853 | — |
-| 0 | `Foundations.HomologyGroupIso` | 2 | 786 | — |
-| 0 | `ProfiniteCohomology.HomologyColimit` | 4 | 781 | — |
-| 0 | `Foundations.GroupHomologyIsoComparison` | 1 | 503 | — |
-| 0 | `Foundations.ShapiroGlueHomology` | 4 | 497 | — |
-| 0 | `Foundations.ShapiroIndIsoFold` | 1 | 488 | — |
-| 0 | `Foundations.TotalComplexAssembly` | 41 | 462 | — |
-| 0 | `Foundations.InvariantsIhom` | 1 | 457 | — |
-| 0 | `ProfiniteCohomology.BilinearColimitDescent` | 1 | 329 | — |
-| 0 | `ProfiniteCohomology.HomologyBarResolutionBridge` | 10 | 94 | — |
+| 0 | `Foundations.Tate` | 46 | 954 | — |
+| 0 | `Foundations.StandardResolution` | 7 | 950 | — |
+| 0 | `Foundations.CorestrictionBar` | 4 | 878 | — |
+| 0 | `Foundations.CorestrictionTransfer` | 12 | 878 | — |
+| 0 | `Foundations.DoubleCoset` | 6 | 870 | — |
+| 0 | `ForMathlib.Algebra.Homology.ShortComplex.ModuleCat` | 2 | 865 | — |
+| 0 | `Foundations.CompleteResolutionComparison` | 15 | 864 | — |
+| 0 | `ForMathlib.Algebra.Homology.ShortComplex.HomologicalComplex` | 1 | 863 | — |
+| 0 | `Foundations.DiagonalHomEquivComp` | 5 | 859 | — |
+| 0 | `Foundations.HomologyGroupIso` | 2 | 792 | — |
+| 0 | `ProfiniteCohomology.HomologyColimit` | 4 | 787 | — |
+| 0 | `Foundations.GroupHomologyIsoComparison` | 1 | 509 | — |
+| 0 | `Foundations.ShapiroGlueHomology` | 4 | 503 | — |
+| 0 | `Foundations.ShapiroIndIsoFold` | 1 | 494 | — |
+| 0 | `Foundations.TotalComplexAssembly` | 41 | 468 | — |
+| 0 | `Foundations.InvariantsIhom` | 1 | 463 | — |
+| 0 | `ProfiniteCohomology.BilinearColimitDescent` | 1 | 335 | — |
+| 0 | `ProfiniteCohomology.HomologyBarResolutionBridge` | 10 | 96 | — |
 | 0 | `Duality.TateNegHomologyIsoSc` | 2 | 47 | — |
 | 0 | `ProfiniteCup.HomLayerFinGenRep` | 7 | 44 | — |
-| 1 | `Foundations.Induced` | 23 | 925 | Tate |
-| 1 | `Foundations.CompleteResolutionSeam` | 5 | 882 | StandardResolution |
-| 1 | `Foundations.TateGroupIso` | 5 | 859 | Tate |
-| 1 | `ProfiniteCohomology.TateCohomologyZero` | 4 | 855 | ModuleCat |
-| 1 | `ProfiniteCohomology.ModifiedHomologyZero` | 2 | 800 | ModuleCat |
+| 1 | `Foundations.Induced` | 23 | 931 | Tate |
+| 1 | `Foundations.CompleteResolutionSeam` | 5 | 888 | StandardResolution |
+| 1 | `Foundations.TateGroupIso` | 5 | 865 | Tate |
+| 1 | `ProfiniteCohomology.TateCohomologyZero` | 4 | 861 | ModuleCat |
+| 1 | `ProfiniteCohomology.ModifiedHomologyZero` | 2 | 806 | ModuleCat |
 
-…and 506 more modules (see the dashboard).
+…and 508 more modules (see the dashboard).
 
 `–` = no dependency level: the module carries no core `set_option` flag (its debt is `erw`, `change` or linter suppressions only), which does not propagate through imports.
 
-## erw defeq bridges — 291 sites in 71 files
+## erw defeq bridges — 281 sites in 67 files
 
 Each `erw` marks statements that differ up to defeq; removal recipe in [`TechDebt.md`](../TechDebt.md) §10. Densest files:
 

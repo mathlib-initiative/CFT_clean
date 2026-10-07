@@ -834,6 +834,7 @@ theorem cofinalHomSidePosLayerResidualASidePrimalMatch (i : ℤ) (hi : 2 ≤ i)
   rfl
 
 omit [TotallyDisconnectedSpace G] in
+set_option backward.isDefEq.respectTransparency false in
 /-- **A-side match for the residual clause `-3-3`** (deliverable
 `class-formations-8-1-1-1-2-1-3-1-2-1-1-1-3-3-2`).  The honest cofinal reduced
 A-side transition `cofinalHomSidePosLayerReducedATransition A i hi f` equals the

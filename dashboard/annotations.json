@@ -13054,5 +13054,49 @@
   "note": "Kept port-source's budget: the theorem fails at 400000 (`whnf` deterministic timeout) and at the default 200000, passes at 800000 (measured by rebuilding the module, task port-classformations-l65-2). Cost: the STEP-1 `residualNakayamaTatePontryaginEquiv_eq` and STEP-2 `nakayamaTatePontryaginEquiv_deflation_naturality` rewrites unify through the double-fixed residual carriers under `Rep.res q̄`. No `ours` seam: the row is uncaptured (`default_hb`, the `.default` recording ran out of heartbeats; its prefix names 11 `CFT.*` constants), so it was judged by the ours-blocked check. Review round 1 found `FAIL: ARG hγ'` (`residualResFundamentalClass` is stated with `residualCoeffReconIsoC`, the STEP-2 slot with `cofinalNonposResCCoeffIso`); fixed by respelling `hγ'` with the API lemma `cofinalNonposResCoeffIso_eq_residualCoeffReconIso` (`rw [← hbrC] at hγ'`). Re-probed 2026-10-08: `PROBE_TAG=rev3 BLOCK_UNITS=8000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ClassFormations.NakayamaTateNonposLayerResidualNTEquiv CFT.ClassFormations.cofinalNonposLayerResidualNTEquiv_naturality` -> `OK` (~40 min; at 2000000 units it is undecided, `whnf` heartbeat timeout). The transparency flag that port-source had on this theorem now sits only on the extracted `cofinalNonposCoeffTransport_hom_comp_ihom_map`.",
   "task": "port-classformations-l65-2",
   "date": "2026-10-08"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeBridge::backward.isDefEq.respectTransparency.types=false::tateCP_inv_comp_refl_hom": {
+  "cause": "upstream",
+  "needs": [
+   "MulEquiv.toMonoidHom"
+  ],
+  "note": "Only Mathlib's `MulEquiv.toMonoidHom` must unfold (the `Rep.resFunctor e.toMonoidHom` naturality hypothesis); the `.types` option is load-bearing (build fails without it: unsolved goals, l64-1)."
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeReconcile::backward.isDefEq.respectTransparency.types=false::cofinalNonposHomSideLayerResidualPrimalMatchHfixCFreePRE": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.layerQuotientInvariantsLinearEquiv",
+   "CFT.ClassFormations.layerQuotientInvariantsIso"
+  ],
+  "note": "seamcheck could not minimise this row (`.default` re-check ran out of heartbeats, captured=false); the `ours` part of its recorded set is the layer-collapse pair `layerQuotientInvariantsIso`/`…LinearEquiv` (verdict `api-lemma`, port-classformations-l51-2), reached through `nonposHomHfixCFreeResidualCollapseIso`/`cofinalResidualLayerCollapseIso` in the `hmor` step — cited, budget not re-spent. port-source's own marker; not load-bearing for elaboration (build green without it, l64-1), kept as the declaration. The residual coefficient identity was extracted to `nonposHomHfixCFreePRE_residual` (rule 7)."
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeReconcile::backward.isDefEq.respectTransparency.types=false::sfixedImageVfixed": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.ihom",
+   "Representation.invariants",
+   "Representation.ofQuotient",
+   "LinearMap.restrict"
+  ],
+  "note": "Only Mathlib definitions unfold (the `Rep.ihom` carrier read as linear maps, the `quotientToInvariants` subrepresentation); the `.types` option is load-bearing (rewrite fails without it, l64-1)."
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeReconcile::backward.isDefEq.respectTransparency=false::cofinalNonposHomSideLayerResidualPrimalMatchHfixCFreePOST_alliso": {
+  "cause": "upstream",
+  "needs": [
+   "QuotientGroup.quotientQuotientEquivQuotient",
+   "MulEquiv.symm",
+   "MulEquiv.toMonoidHom",
+   "Subgroup.map",
+   "SetLike.coe"
+  ],
+  "note": "After the l64-1 review rework (hφEL rfl-ladder replaced by `rw [cofinalLayerCoeffRepIso, ← tateCohomologyIsoOfCompatiblePair_refl_eq_mapIso]`) the gate's row has needs_ours = [] (uncaptured DEFAULT-FAIL, recorded set Mathlib-only; `homFixedRepIsoOfSubgroup` left the set). The marker is load-bearing (without it the `rw [← tateCP_symm_hom_eq … (MulEquiv.refl _) _ i]` motive fails: the `homFixedRepIso` leg's type is `Rep ℤ (_ ⧸ ↑{OpenNormalSubgroup literal})`, which matches `Subgroup.map (QuotientGroup.mk' V) V` only through Mathlib's `SetLike.coe`/structure-projection unfolding; the folded group relabels go through `quotientQuotientEquivQuotient`/`MulEquiv.symm`). Marker added by l64-1."
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeReconcile::backward.isDefEq.respectTransparency=false::nonposHomHfixCFreePRE_residual": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.homLayerCoeffReductionIso",
+   "CFT.ClassFormations.homFixedRepIsoOfSubgroup"
+  ],
+  "note": "Extracted from port-source's PRE proof (rule 7, l64-1). Its closing `rfl`s (`heL`, `hf1`, the `_congr_group` group/coefficient clauses) see through `homLayerCoeffReductionIso` (verdict `api-lemma`, port-slab-18-followup-1) and `homFixedRepIsoOfSubgroup` (verdict `difficult`, port-duality-l48-4) — the same steps the sibling Route-1 PRE declares; cited, budget not re-spent. Row uncaptured (`.default` re-check out of heartbeats); the listed set is the `ours` part of the recorded prefix."
  }
 }

@@ -242,6 +242,12 @@ noncomputable def cofinalCodomainBridge (U : OpenNormalSubgroup G)
       (AddEquiv.toMultiplicative
         (CFT.FiniteReciprocity.tnTargetDual (G := G ⧸ (U : Subgroup G))).toLinearEquiv.toAddEquiv))
 
+-- Transparent wrapper (`PORT_STANDARD.md` §5): the reversed `pontryaginDualLayerCongr` of the
+-- known layer iso `eCoh`, composed with the fixed
+-- `characterModulePontryaginDualEquiv`/`tnTargetDual` tail.  See
+-- `dashboard/definitions/CFT.ClassFormations.cofinalCodomainBridge.json`.
+attribute [implicit_reducible] cofinalCodomainBridge
+
 end CofinalCodomainBridge
 
 end CFT.ClassFormations

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.nonposHomHfixCFreeResidualCollapseIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "introduced by the rule-7 extraction of the PRE proof (port-source's in-proof `set P := resIhomIso … ≪≫ ihomPreIso … ≪≫ (ihom _).mapIso …`), tagged @[implicit_reducible] at birth",
+   "outcome": "build green; the extracted nonposHomHfixCFreePRE_residual and the PRE read it as the composite",
+   "evidence": "CFT/ClassFormations/CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeReconcile.lean"
+  }
+ ],
+ "reason": "Transparent wrapper: two `letI` normality instances and a composite of three known isos (`resIhomIso`, `ihomPreIso` of a layer collapse, `mapIso` of a layer collapse).",
+ "task": "port-classformations-l64-1",
+ "date": "2026-10-07"
+}

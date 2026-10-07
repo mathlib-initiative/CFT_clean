@@ -238,6 +238,16 @@ noncomputable def collapseReindexA (V W : OpenNormalSubgroup G)
       simp only [MonoidHom.comp_apply, hval'', map_one, Module.End.one_apply]⟩
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+/-- Underlying-vector action of `collapseReindexA`: the reindexed `V`-par vector has the
+same underlying `A`-vector as `a`.  The API consumers use instead of unfolding the
+definition (`PORT_STANDARD.md` §3 rule 3). -/
+lemma collapseReindexA_coe_coe (V W : OpenNormalSubgroup G)
+    (hVW : (W : Subgroup G) ≤ (V : Subgroup G))
+    (hfixA : IsFixedBy A (V : Subgroup G)) (a : (Rep.quotientToInvariants A (W : Subgroup G)).V) :
+    ((collapseReindexA A V W hVW hfixA a).1.1 : A.V) = a.1 :=
+  rfl
+
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Underlying-vector action of `residualNonposHomCollapseCoeffMor`.**  For an
 internal-hom vector `x1 : Hom(A^V-par, C^V-par)` and a `W`-fixed underlying vector
 `a : (Rep.quotientToInvariants A W).V`, the morphism's `.hom` applied to `x1` and evaluated at `a`
@@ -460,5 +470,11 @@ noncomputable def residualNonposHomLayerCompatMor (V W : OpenNormalSubgroup G)
       -- ∈ V`
       rw [show s = QuotientGroup.mk' (W : Subgroup G) u from hval.symm]
       exact residualNonposHomCollapseCoeffMor_image_Wfixed A C V W hVW hfixA x.1 a u hu)
+
+-- Transparent wrapper (`PORT_STANDARD.md` §5): `layerCompatMorOfTrivial` at fixed arguments
+-- (four `letI` normality instances, the compatibility witness `rfl` and the image-fixedness
+-- proof), so a consumer may read it as that generic morphism.  See
+-- `dashboard/definitions/CFT.ClassFormations.residualNonposHomLayerCompatMor.json`.
+attribute [implicit_reducible] residualNonposHomLayerCompatMor
 
 end CFT.ClassFormations

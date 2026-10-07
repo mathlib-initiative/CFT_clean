@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l64-1
 title: "Port 6 ClassFormations module(s), import level 64, slab 19: CofinalLayerCodomainBridgeCompat, CofinalLayerF2Bridged, CofinalLayerHomTNNonposGenuineCoeffClause, CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeBridge, CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeReconcile, CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeStepA"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l55-1, port-classformations-l56-1, port-classformations-l61-1, port-classformations-l62-1, port-classformations-l63-1]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."
@@ -60,3 +60,70 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  Session 1 (2026-10-07, worktree_000585): all six modules ported, full build green, warnings 0, sigdiff OK.
+  - Retired names repointed (map rows already present): `fixedRep` / `CFT.ProfiniteCohomology.fixedRep` -> `Rep.quotientToInvariants`;
+    `Foundations.tateCohomology` / `CFT.Foundations.tateCohomology` -> Mathlib `tateCohomology`; `(CFT.)(Foundations.)infTransEquiv` ->
+    `QuotientGroup.quotientQuotientEquivQuotient`; `tateCohomologyFunctor (k := ℤ)` -> `(R := ℤ)`. The `open CFT.Foundations (tateCohomology …)`
+    lines were trimmed first (one retired name in the list hides every other name).
+  - File-level options removed: `set_option maxRecDepth 4000` (F2Bridged, dead) and `attribute [local instance] Fintype.ofFinite` (Bridge;
+    replaced by the section-local private instance `instFintypeOfFiniteHfixCFreeBridge` for `tateCP_inv_comp_refl_hom`).
+  - Tagged `@[implicit_reducible]` (wrappers): residualNonposHomLayerCompatMor (Defs), fixedRepReflBridgeIso, residualNonposHomBridgeIso
+    (Bridge), cofinalNonposASideFactor (NakayamaTateNonposLayerNatural), cofinalCodomainBridge (CofinalLayerCodomainBridge),
+    cofinalCodomainCollapseIso, cofinalCodomainBridgeResidual (CodomainBridgeCompat), nonposHomHfixCFreeResidualCollapseIso (new, Reconcile).
+  - API lemmas: collapseReindexA_coe_coe (Defs), reindexAinvMap_apply_coe (Reconcile), fixedRepReflBridgeIso_inv_apply_coe (Bridge).
+  - Declared: Bridge::nonposHomHfixCFreeDeflBridge (layerCompatMorOfTrivial, fixedRepReflBridgeLinearEquiv: verdict difficult);
+    annotated port-source's markers on tateCP_inv_comp_refl_hom, sfixedImageVfixed (upstream), …PRE (construction, cited verdicts).
+  - Rule 7: PRE was 238 lines -> extracted tateCP_mapIso_inv_comp_refl_inv, nonposHomHfixCFreeResidualCollapseIso,
+    nonposHomHfixCFreePRE_residual (PRE now 123, justified in-proof); POST_alliso 152 justified in-proof; others commented.
+  - erw kept: one, in POST_alliso (removed in session 2 via `residualNonposHomQuotEquiv_mk`).
+  - Also declared (gate's ours-blocked check FAILED): Reconcile::…POST_alliso (homFixedRepIsoOfSubgroup, verdict difficult, cited).
+  - Undecided by the gate (ours-blocked `.default` check out of 1e6 units, not charged): GenuineCoeffClause::
+    cofinalNonposReducedHomTransition_eq_finiteHeartHomDeflationGenuineMul and the pre-existing, unchanged
+    NakayamaTateNonposLayerNatural::cofinalNonposReducedHomTransition_eq_finiteHeartHomDeflationMul — probe with
+    dashboard/tools/seam_blockours_probe.py and a larger BLOCK_UNITS if the dashboard needs them.
+  - GATE PASS (bash scripts/port-gate.sh, 2026-10-07).
+
+  Session 2 (2026-10-07, reviewer round 1):
+  - nonposHomHfixCFreeDeflBridge: `hmor` now closes elementwise with the explicit-hV2 ext idiom (both `Module ℤ` args of
+    `@Representation.IntertwiningMap.ext` and `@LinearMap.ext` set to `Rep.hV2 _`) and the `_apply_coe` API lemmas via `.trans` /
+    `exact` (no rewriting of the statement). Marker and annotation removed; seamcheck row is upstream-only
+    (`Rep.quotientToInvariantsFunctor` & co., hidden_needs_ours 0). Verdicts for layerCompatMorOfTrivial and
+    fixedRepReflBridgeLinearEquiv changed `difficult` -> `api-lemma` (the old reason is recorded as superseded in `tried`).
+  - POST_alliso: `erw` removed; the group clause now cites `residualNonposHomQuotEquiv_mk` and
+    `kerQuotEquiv_cofinalNonposReducedQuot_symm_mk` instead of re-proving them; the `set φEL`/`hφEL` rfl-ladder and the
+    `show homLayerCoeffReductionCohomologyIso … from rfl` rewrite replaced by the wrappers' equation lemmas
+    (`rw [cofinalLayerCoeffRepIso, ← tateCohomologyIsoOfCompatiblePair_refl_eq_mapIso]`,
+    `rw [homLayerCoeffReductionCohomologyIso, Iso.symm_inv]`). 152 -> 106 lines; rule-7 comment rewritten.
+    Its gate row is now Mathlib-only (needs_ours []; homFixedRepIsoOfSubgroup left the set with hφEL), so the annotation
+    became `cause: upstream`; the marker stays (load-bearing: the `← tateCP_symm_hom_eq … (MulEquiv.refl _) _ i` motive fails
+    without it on the inline OpenNormalSubgroup literal's coercion).
+  - PRE_residual: the `heL`/`hf1` rfl-haves replaced by `rw [cofinalLayerCoeffRepIso]` /
+    `rw [homLayerCoeffReductionCohomologyIso, Iso.symm_inv]` (68 -> 58 lines).
+
+  Session 3 (2026-10-07, reviewer round 2):
+  - PRE: port-source's 75-line `hRHS` (`hlead`/`e1`/`e2` + 4-step `calc`, written against motive errors on a then semireducible
+    `cofinalNonposReducedQuot`, `@[implicit_reducible]` since l56-2) replaced by
+    `rw [hres, ← hCP, Functor.mapIso_inv, ← Functor.map_comp_assoc, ← Functor.map_comp_assoc, hmor]` — no motive error.
+    Stale "semireducible / default transparency" comments deleted; proof 123 -> 40 lines, rule-7 comment rewritten.
+    The `.types false` marker stays: without it the build passes but `hmor`'s simp leaves three args unused and the
+    closing `rfl` does the work at default transparency (a hidden seam), so the declared, annotated marker is kept.
+  - POST: the inline `hnat`/`hCPiso`/`hbridge` (+ defeq `rfl`) replaced by the extracted `tateCP_mapIso_inv_comp_refl_inv` at
+    `P := (asIso mor).symm`, rewritten with `Functor.mapIso_inv, Iso.symm_inv, asIso_hom` (57 -> 36 lines).
+  Merge race (worktree_000585): l64-2 (670b7acbc) also tagged `cofinalNonposASideFactor`; conflict resolved to ONE
+    `attribute [implicit_reducible]` line (kept the specific comment); verdict files union-merged (`tagged`). Gate re-run green.
+  Lessons:
+  - Next time, run the six-module warning pass as three scripted rounds from one build log each (letI→let, `omit` insertion, unused
+    simp args), and insert `omit` *after* every edit that shifts lines — a stale log put simp-argument deletions on the wrong lines.
+  - Next time a `Rep` morphism equality over `ℤ` hits "synthesized AddCommGroup.toIntModule … inferred hV2", pass `Rep.hV2 _` for
+    BOTH module arguments of `@Representation.IntertwiningMap.ext` and of `@LinearMap.ext` (see homLayerCoeffReductionIso.json); when
+    the statement mentions `Rep.quotientToInvariantsFunctor … .map` (ill-typed at .implicit), never `rw` the goal — chain the
+    `_apply_coe` lemmas with `.trans`/`exact` and explicit arguments (CFT.ClassFormations.layerCompatMorOfTrivial.json).
+  - Before writing a relabel element chase or an `erw` through a group-iso def, grep for its `_mk` API lemma
+    (`cofinalResidualQuotientEquiv_mk`, `residualNonposHomQuotEquiv_mk`, `kerQuotEquiv_…_symm_mk`): port-source re-proved them inline.
+  - Next time a theorem is `unfold f g h; exact lemma _ _ _` over tactic-built `def`s that are composites of known isos, tag the defs
+    `implicit_reducible` first: four tags turned CodomainBridgeCompat's hidden `ours` row into Mathlib-only (`groupCohomology.functor`).
+  - Next time a port-source comment justifies length by "motive errors on semireducible X", check whether X is now
+    `@[implicit_reducible]` and try the plain `rw [← Functor.map_comp_assoc, …]` chain first: here it removed 75 lines.
+  - Watch for an `attribute [...]` line inserted between `omit … in` and its docstring: the `omit` binds to the attribute command
+    and the unused-section-variable warning comes back.

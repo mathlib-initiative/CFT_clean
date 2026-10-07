@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.residualNonposHomLayerCompatMor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] (attribute after the def, CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeDefs.lean)",
+   "outcome": "residualNonposHomLayerCompatMor_isIso (Reconcile) no longer needs it; full build green",
+   "evidence": "seamcheck before: residualNonposHomLayerCompatMor_isIso needs [CFT.ClassFormations.residualNonposHomLayerCompatMor]; after: the row's `ours` set no longer names it"
+  }
+ ],
+ "reason": "Transparent wrapper: four `letI` normality instances and `layerCompatMorOfTrivial` applied to fixed arguments (`rfl` compatibility, image-fixedness proof).",
+ "task": "port-classformations-l64-1",
+ "date": "2026-10-07"
+}

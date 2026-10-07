@@ -245,8 +245,9 @@ noncomputable def cofinalNonposASideFactor (i : ℤ) (hi : i ≤ 0)
         (Rep.quotientToInvariants A (U : Subgroup G)) (2 - i).toNat).symm ≪≫ hcast ≪≫ aIso.symm
   exact pontryaginDualLayerCongr e3
 
--- Transparent wrapper: tagged so consumers see through it at `.implicit` transparency
--- (PORT_STANDARD.md §3 rule 3).
+-- Transparent wrapper (`PORT_STANDARD.md` §5): `pontryaginDualLayerCongr` of the
+-- composite layer iso `(Ĥ ↔ H).symm ≪≫ eqToIso ≪≫ CP.symm` of known isos.  See
+-- `dashboard/definitions/CFT.ClassFormations.cofinalNonposASideFactor.json`.
 attribute [implicit_reducible] cofinalNonposASideFactor
 
 omit [TotallyDisconnectedSpace G] in

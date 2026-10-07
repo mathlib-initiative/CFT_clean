@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.residualNonposHomBridgeIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] (attribute after the def, CFT/ClassFormations/CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeBridge.lean)",
+   "outcome": "nonposHomHfixCFreeDeflBridge's load-bearing set drops it; build green",
+   "evidence": "seamcheck needs before: [residualNonposHomBridgeIso, residualNonposHomLayerCompatMor, fixedRepReflBridgeLinearEquiv, layerCompatMorOfTrivial, fixedRepReflBridgeIso]; after tagging: [fixedRepReflBridgeLinearEquiv, layerCompatMorOfTrivial]"
+  }
+ ],
+ "reason": "Transparent wrapper: two `letI` normality instances and the generic `fixedRepReflBridgeIso` at fixed arguments.",
+ "task": "port-classformations-l64-1",
+ "date": "2026-10-07"
+}

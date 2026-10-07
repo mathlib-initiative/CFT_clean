@@ -7500,7 +7500,7 @@
   "needs": [
    "Rep.quotientToInvariantsFunctor"
   ],
-  "note": "Load-bearing set Mathlib-only (seamcheck, port-slab-13-finalize; chunk port-profinitecohomology-l32-1): the `TateCohomology.δ` of `S.map (Rep.quotientToInvariantsFunctor ℤ U)` is typed at the functor's `.X₃` object while the layer maps are stated at `Rep.quotientToInvariants`; the composite typechecks only after unfolding Mathlib's `Rep.quotientToInvariantsFunctor`."
+  "note": "Load-bearing set Mathlib-only (seamcheck, port-slab-13-finalize; chunk port-profinitecohomology-l32-1): the `TateCohomology.δ` of `S.map (Rep.quotientToInvariantsFunctor ℤ U)` is typed at the functor's `.X₃` object while the layer maps are stated at `Rep.quotientToInvariants`; the composite typechecks only after unfolding Mathlib's `Rep.quotientToInvariantsFunctor`. Refreshed by port-debt-profinitecohomology-tateles-1 (2026-10-07): flag stripped and rebuilt — `rw [← Category.assoc, tateProfiniteMap_comp_π …]` in `hfrontW` (i ≤ -1) and `hfront` (i = 0), and `slice_lhs 1 3 => rw [hfront]` in `hz`, fail with `Did not find an occurrence of the pattern ?f ≫ ?g ≫ ?h`: the elaborated `tateProfiniteπ … ≫ TateCohomology.δ …` carries a `≫` whose middle object is spelled `(S.map (Rep.quotientToInvariantsFunctor ℤ W)).X₃` while `tateProfiniteπ` targets `Rep.quotientToInvariants S.X₃ W`, so assigning `?g := tateProfiniteπ …` fails the metavariable type check unless Mathlib's `Rep.quotientToInvariantsFunctor` (a plain `def` with no `_obj` simp lemma) unfolds. No junction lemma helps: the mismatch is inside the type of a dependent `CategoryStruct.comp` argument, not a rewritable subterm. Upstream fix: `@[simps obj]`/`implicit_reducible` on `Rep.quotientToInvariantsFunctor`."
  },
  "CFT.ProfiniteCohomology.TateLES::backward.isDefEq.respectTransparency.types=false::tateProfinitePadicLES_exact₃_seam": {
   "cause": "upstream",
@@ -7513,7 +7513,7 @@
    "Function.Surjective",
    "Submodule.copy"
   ],
-  "note": "Load-bearing set Mathlib-only (seamcheck, port-slab-13-finalize; chunk port-profinitecohomology-l32-1): the seam-case exactness at `i = 0`: the `TateCohomology.δ` of `S.map (Rep.quotientToInvariantsFunctor ℤ U)` is typed at the functor's `.X₃` object while the layer maps are stated at `Rep.quotientToInvariants`; the composite typechecks only after unfolding Mathlib's `Rep.quotientToInvariantsFunctor`."
+  "note": "Load-bearing set Mathlib-only (seamcheck, port-slab-13-finalize; chunk port-profinitecohomology-l32-1): the seam-case exactness at `i = 0`: the `TateCohomology.δ` of `S.map (Rep.quotientToInvariantsFunctor ℤ U)` is typed at the functor's `.X₃` object while the layer maps are stated at `Rep.quotientToInvariants`; the composite typechecks only after unfolding Mathlib's `Rep.quotientToInvariantsFunctor`. Refreshed by port-debt-profinitecohomology-tateles-1 (2026-10-07): flag stripped and rebuilt — `unsolved goals` at the `by` of the `hδeq` factorisation (its `simp only [Functor.map_comp]` no longer closes it), the same `.X₃`-vs-`Rep.quotientToInvariants` middle-object clash inside `π₃(p) ≫ li₃⁻¹(p) ≫ (extendScalars).map (TateCohomology.δ (layerShortExact …) 0) ≫ …`; seamcheck needs_ours [] after the change. Upstream fix: `@[simps obj]`/`implicit_reducible` on `Rep.quotientToInvariantsFunctor`."
  },
  "CFT.ProfiniteCup.CompatDeltaBothPosDiscSeamStage2aPass::backward.isDefEq.respectTransparency.types=false::exists_seamStage2aPass": {
   "cause": "upstream",

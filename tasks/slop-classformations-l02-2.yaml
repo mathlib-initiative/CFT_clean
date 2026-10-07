@@ -1,7 +1,7 @@
 schema_version: "1"
 id: slop-classformations-l02-2
 title: "Slop-port 4 CFT.ClassFormations module(s), import level 2: CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeReconcile, CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeStepA, CofinalLayerHomTNPosResidualNTNatural, CofinalNonposGenuineGammaRel"
-status: open
+status: complete
 priority: default
 depends_on: [slop-classformations-l01-1, slop-classformations-l01-2]
 summary: "Copy 4 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 and make them BUILD GREEN as real proofs. Slop track: no cleanup, only honesty (zero sorry/axiom) + build. See prompts/worker.md."
@@ -17,3 +17,9 @@ description: |
     - `CFT/ClassFormations/CofinalNonposGenuineGammaRel.lean` (303 lines)
 notes: |
   Generated 2026-10-07 by scripts/gen_slop_tasks.py (slop track).
+  2026-10-07 worker: all 4 modules ported from port-source and build green as real proofs.
+  Fixes: retired `CFT.ProfiniteCohomology.fixedRep` -> `Rep.quotientToInvariants`;
+  `Foundations.tateCohomology{,Functor}` -> Mathlib root `tateCohomology{,Functor}` (dropped from
+  `open CFT.Foundations (...)` lists); `Foundations.infTransEquiv` ->
+  `QuotientGroup.quotientQuotientEquivQuotient`; `map_hom_congr ?_ _ _ ?_ 2` ->
+  `groupCohomology.map_congr ?_ ?_ 2`. Whole-tree build green, census 0, SLOP GATE PASS.

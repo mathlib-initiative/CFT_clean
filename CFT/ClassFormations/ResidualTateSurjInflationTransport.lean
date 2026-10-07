@@ -57,7 +57,6 @@ namespace CFT.ClassFormations
 -- locally via Fintype.ofFinite (proof-irrelevance defeq, Route-P idiom).
 
 set_option linter.unusedDecidableInType false in
-set_option backward.isDefEq.respectTransparency false in
 /-- **`tateSurjInflation` naturality across a compatible pair of intertwined
 surjections.**  Given group isos `eCod : H₁ ≃* H₂`, `eDom : H₁' ≃* H₂'`,
 surjections (or arbitrary group homs) `π₁ : H₁' →* H₁`, `π₂ : H₂' →* H₂`
@@ -88,11 +87,15 @@ theorem tateSurjInflation_natural_of_compatible
   have hdef₁ : tateSurjInflation π₁ M₁ 2 (by norm_num)
       = (tateCohomologyIsoGroupCohomology M₁ 2).hom
           ≫ groupCohomology.map π₁ (𝟙 (Rep.res π₁ M₁)) 2
-          ≫ (tateCohomologyIsoGroupCohomology (Rep.res π₁ M₁) 2).inv := rfl
+          ≫ (tateCohomologyIsoGroupCohomology (Rep.res π₁ M₁) 2).inv := by
+    rw [tateSurjInflation]
+    simp only [Int.reduceToNat, eqToHom_refl, Category.id_comp, Category.comp_id]
   have hdef₂ : tateSurjInflation π₂ M₂ 2 (by norm_num)
       = (tateCohomologyIsoGroupCohomology M₂ 2).hom
           ≫ groupCohomology.map π₂ (𝟙 (Rep.res π₂ M₂)) 2
-          ≫ (tateCohomologyIsoGroupCohomology (Rep.res π₂ M₂) 2).inv := rfl
+          ≫ (tateCohomologyIsoGroupCohomology (Rep.res π₂ M₂) 2).inv := by
+    rw [tateSurjInflation]
+    simp only [Int.reduceToNat, eqToHom_refl, Category.id_comp, Category.comp_id]
   -- Compatible-pair Tate isos in the ordinary range are `groupCohomology.map`.
   have hcod := tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupCohomology eCod φ 2
   have hdom := tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupCohomology eDom ψ 2

@@ -77,18 +77,23 @@ notes: |
   `ihomCongrMor`, `DeflCupGenuineAt`, `finiteHeartHomDeflationGenuineMul`, `cofinalResidualZrepCollapseIso`, `…IsoQ`.
   API lemmas added (PrimalMatch): `residualNonposHomQuotEquiv_mk`, `kerQuotEquiv_cofinalNonposReducedQuot_symm_mk`.
   Declared seams (annotated; every CFT definition cites an existing api-lemma/difficult verdict): PrimalMatch PRE, POST, main,
-  `residualNonposHomCollapseCoeffIso_hom_hom_apply_coe`; Factor `coeffTransportTateMor_hom_factor`; ResidualTateSurj
-  `tateSurjInflation_natural_of_compatible`; F2DomainCoeff `ihomPreIso_trivialFixedZrep_symm_comp_coeffModuleTateHomMap`
+  `residualNonposHomCollapseCoeffIso_hom_hom_apply_coe`; Factor `coeffTransportTateMor_hom_factor`; F2DomainCoeff `ihomPreIso_trivialFixedZrep_symm_comp_coeffModuleTateHomMap`
   (+ one upstream annotation, `ihom_apply_eq_self_of_apply_eq_one`). All `.types false in` markers re-tested: load-bearing.
   Long proofs: ResidualCore main (98), PrimalMatch PRE (120), POST (125, after extracting two API lemmas), main (64): comments
   above each; the remaining length is statement-mirroring instance/`set` context.
-  Follow-up for the owner of DeflationCupProjection: its literal-degree API `tateSurjInflation_two` sits downstream of
-  ResidualTateSurjInflationTransport; moving it next to `tateSurjInflation` (FiniteNakayamaTatePontryaginNat) would clear that seam.
+  Round 2 (review): `tateSurjInflation_natural_of_compatible` no longer declares a seam — `hdef₁`/`hdef₂` are proved through the
+  equation lemma (`rw [tateSurjInflation]; simp only [Int.reduceToNat, eqToHom_refl, Category.id_comp, Category.comp_id]`, the
+  `tateSurjInflation_natCast` idiom of TateSurjInflationDelta) instead of `rfl`; marker and annotation removed. Seamcheck now
+  reports it as a hidden Mathlib-only row (needs `eqToHom`, `IntertwiningMap.comp/id`, `LinearMap.ofClass`, `Eq.mpr`; needs_ours
+  []), i.e. Mathlib convention. PRE's annotation note corrected: `heL`/`hf1` pass under `with_implicit rfl`; the layer isos are
+  unfolded by the two closing `rfl`s of the `_congr_group` step (through `P`). Stale "deferred" text in POST removed.
 
   Lessons:
-  - Next time a port-source proof does `rw [someAlias]` and the alias's body changed in an earlier port (here
-    `finiteHeartHomDeflation` became `tateSurjDeflation …`), add the new head to the same `rw` — the error shows the new head in
-    the goal ("did not find deflation … in … tateSurjDeflation …").
+  - Next time a proof unfolds an `api-lemma`-verdict def by `have h : f … = body := rfl`, prove `h` by `rw [f]` (equation lemma)
+    plus `simp only [Int.reduceToNat, eqToHom_refl, Category.id_comp, Category.comp_id]` for literal degrees — that removed a
+    declared `ours` seam in one edit; never record "lemma not in import closure" as the attempt.
+  - To locate which `rfl` in a long declared proof carries the `ours` unfolding, wrap each candidate in `with_implicit rfl` and
+    run `lake env lean` once (≈8 s here): the failing ones are the load-bearing steps (TechDebt.md §8 oracle).
   - Next time `erw [cofinalResidualQuotientEquiv, reciprocityQuotientEquiv_mk]; rfl` proves `e ⟦⟦g⟧⟧ = ⟦g⟧`, use
     `QuotientGroup.quotientQuotientEquivQuotient_apply_mk _ _ _ g` (both wrappers are `@[implicit_reducible]`): no `erw`, no seam.
   - Watch for seamcheck minimisation cost on a proof that identifies two constructions by `rfl` (`show e₁.hom = e₂.hom from rfl`):

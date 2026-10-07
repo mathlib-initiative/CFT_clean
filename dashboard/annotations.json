@@ -22,7 +22,7 @@
    "CFT.ClassFormations.layerQuotientInvariantsLinearEquiv",
    "CFT.ClassFormations.layerQuotientInvariantsIso"
   ],
-  "note": "The `heL`/`hf1` `rfl` steps see through the layer-collapse isos `layerQuotientInvariantsIso`/`…LinearEquiv` (verdict `api-lemma`, port-classformations-l51-2); every listed definition already has an `api-lemma`/`difficult` verdict under dashboard/definitions/ (cited, budget not re-spent); the l62-1 tags removed the wrappers of this module from the set. The `.types` option is load-bearing (build fails without it, l62-1)."
+  "note": "The two closing `rfl`s of the `tateCohomologyIsoOfCompatiblePair_congr_group` step (group-iso `ext x; rfl` and the coefficient linear-map `rfl` against `reverseCoeff … P`, `P` built from `cofinalResidualLayerCollapseIso`) see through the layer-collapse isos `layerQuotientInvariantsIso`/`…LinearEquiv` (verdict `api-lemma`, port-classformations-l51-2); `heL`/`hf1` pass under `with_implicit rfl` after the l62-1 tags (checked l62-1 round 2: only the two closing `rfl`s fail under `with_implicit`); every listed definition already has an `api-lemma`/`difficult` verdict under dashboard/definitions/ (cited, budget not re-spent); the l62-1 tags removed the wrappers of this module from the set. The `.types` option is load-bearing (build fails without it, l62-1)."
  },
  "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatch::backward.isDefEq.respectTransparency.types=false::ihom_apply_eq_self_of_apply_eq_one": {
   "cause": "upstream",
@@ -105,13 +105,6 @@
   "note": "Declared seam whose load-bearing set is Mathlib-only (seamcheck, task port-classformations-l56-1). `nakayamaTateDualIso`'s values are `CharacterModule` homs; after `AddMonoidHom.ext`, `rw [AddMonoidHom.comp_apply]` must see the composite through Mathlib's `CharacterModule` (a plain def for `A →+ AddCircle`) at instance transparency. Removing the flag: `Tactic rewrite failed: Did not find an occurrence of the pattern (AddMonoidHom.comp ?g ?f) ?x`. Fix upstream: make `CharacterModule` reducible or state the `CharacterModule` API on it.",
   "task": "port-classformations-l56-1",
   "date": "2026-10-06"
- },
- "CFT.ClassFormations.ResidualTateSurjInflationTransport::backward.isDefEq.respectTransparency=false::tateSurjInflation_natural_of_compatible": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ClassFormations.tateSurjInflation"
-  ],
-  "note": "`hdef₁`/`hdef₂` are `rfl` unfoldings of `tateSurjInflation` at degree 2 (verdict `api-lemma`, port-classformations-l50-2). The literal-degree API lemma `tateSurjInflation_two` lives in `DeflationCupProjection`, outside this module's import closure (tried: `Unknown identifier tateSurjInflation_two`); moving it upstream is a follow-up for the module owner."
  },
  "CFT.ClassFormations.TateLESBoundaryZeroSnakeMixedCore::backward.isDefEq.respectTransparency=false::unMixedSnakeSrcReconcile": {
   "cause": "upstream",

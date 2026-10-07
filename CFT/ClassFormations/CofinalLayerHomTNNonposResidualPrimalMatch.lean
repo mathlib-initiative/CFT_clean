@@ -782,9 +782,7 @@ trivial-action isos `f1_V`, `eL_V` against the residual quotient pair `CeQ` and
 the ker-quotient compatible pair `Cker`, as morphisms
 `Ĥⁱ((A^W ↦ C^W)^S) ⟶ Ĥⁱ(Hom(A^V-par, C^V-par))`:
 
-    CeQ_id.inv ≫ Cinf.hom ≫ f1_V.hom ≫ eL_V.hom = CeQ.hom ≫ Cker.inv .
-
-Deferred (self) to the child task. -/
+    CeQ_id.inv ≫ Cinf.hom ≫ f1_V.hom ≫ eL_V.hom = CeQ.hom ≫ Cker.inv . -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — nonpos Hom-side STEP-B POST clause
 -- Long proof (≈125 lines); three questions (PORT_STANDARD.md §3 rule 6):
 -- * Is the length necessary?  ≈25 lines re-enter the statement's instance context and name the
@@ -937,8 +935,8 @@ theorem cofinalNonposHomSideLayerResidualPrimalMatchPOST (i : ℤ) (hi : i ≤ 0
     -- `residualNonposHomLayerCompatIso`, `reverseCoeff` of `resFixedTrivIso`) is the
     -- identity on the underlying `Hom(A,C)` vectors, so both nested composites agree.
     -- Unlike the pos A-side POST (which closes by `rfl`), the extra `eL_V`/`f1_V`
-    -- reindexing layers here break reducible defeq, so this is deferred as a
-    -- self-contained "identity on vectors" computation.
+    -- reindexing layers here break reducible defeq, so it is proved below as an
+    -- explicit "identity on vectors" computation.
     let : Module ℤ (↑(Rep.quotientToInvariants (Rep.quotientToInvariants A (V : Subgroup G))
         ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))) : Type) :=
       (Rep.quotientToInvariants (Rep.quotientToInvariants A (V : Subgroup G))

@@ -11178,42 +11178,6 @@
   "task": "port-duality-l48-4",
   "date": "2026-10-06"
  },
- "CFT.FiniteReciprocity.Naturality::backward.isDefEq.respectTransparency.types=false::compZ_tateCor_compZ_symm": {
-  "cause": "upstream",
-  "needs": [
-   "Representation.trivial",
-   "CategoryTheory.Iso.toLinearEquiv",
-   "LinearEquiv.ofLinearMap"
-  ],
-  "note": "Marker inherited from port-source, load-bearing (without it `rw [hy] at hx` finds no instance: the `Rep.res H.subtype (Zrep G) = Zrep ↥H` carrier identification (Mathlib `Rep.res` / `Rep.trivial`; BUMP.md §A.1 `respectTransparency.types`)). seamcheck needs_ours = [] once the private `compZ` was tagged `@[implicit_reducible]`; residual needs are Mathlib's (`Representation.trivial`).",
-  "task": "port-finitereciprocity-l48-1",
-  "date": "2026-10-06"
- },
- "CFT.FiniteReciprocity.Naturality::backward.isDefEq.respectTransparency.types=false::resDualTate_tnZeroDual_inv_tateZeroEvalIso": {
-  "cause": "upstream",
-  "needs": [
-   "Representation.trivial",
-   "Rep.ihom",
-   "CategoryTheory.ihom",
-   "Rep.tensorHomEquiv",
-   "CategoryTheory.MonoidalClosed.unitIsoSelf"
-  ],
-  "note": "Lemma extracted from `naturality_cor_square` (rule 7, 116 → 65 lines). The `.types` marker is load-bearing (without it the term-mode `calc` fails: `failed to synthesize Trans Eq Eq`), because the composites cross the `Rep.res H.subtype (Zrep G) = Zrep ↥H` carrier identification (Mathlib `Rep.res` / `Rep.trivial`; BUMP.md §A.1 `respectTransparency.types`) and the `Rep.ihom` unit isos. needs_ours = [] (seamcheck, captured).",
-  "task": "port-finitereciprocity-l48-1",
-  "date": "2026-10-06"
- },
- "CFT.FiniteReciprocity.Naturality::backward.isDefEq.respectTransparency.types=false::tnTargetDual_dual_tateCor_eq_verLinear": {
-  "cause": "upstream",
-  "needs": [
-   "Representation.trivial",
-   "CharacterModule.dual",
-   "CharacterModule",
-   "LinearMap.restrictScalars"
-  ],
-  "note": "Marker inherited from port-source, load-bearing (without it the `rw` after `cor_dual_eq_transfer` fails: the `Rep.res H.subtype (Zrep G) = Zrep ↥H` carrier identification (Mathlib `Rep.res` / `Rep.trivial`; BUMP.md §A.1 `respectTransparency.types`)). needs_ours = [] after tagging `corDualTate` and rewriting `corDual_def` at the hypothesis (verdict for CFT.Foundations.corDual: api-lemma).",
-  "task": "port-finitereciprocity-l48-1",
-  "date": "2026-10-06"
- },
  "CFT.FiniteReciprocity.NaturalityGroupIso::upstream::relabelH0_comp_cochainsMap_eq_groupCohomologyIso_inv": {
   "cause": "upstream",
   "needs": [
@@ -13014,6 +12978,64 @@
   ],
   "note": "RELOCATED, not reduced: the inherited `set_option backward.isDefEq.respectTransparency.types false in` was removed in task port-debt-classformations-wholelayerhomologycompact-1 — the factor peel `rw [h1, h2, h3, wholeInfTransTateIso_hom_mkQ …]` (pattern refused at `.implicit`: the factor composite is typed at `(tateCohomologyFunctor _).obj _`/`homologyFunctor` objects while the arguments live at `sc.homology`) became a `congrArg`/`Eq.trans` chain through `deflationHomology`, `tateNegIsoHomology.inv` and `tateCohomologyIsoOfCompatiblePair.hom` (pointwise by unification); the existing goal-restating `change` is kept, none added, and the then-unused simp argument `LinearMap.comp_apply` was dropped. The proof now elaborates at standard transparency, but the row still fails the `.implicit` re-check on Mathlib-only constants (seamcheck .lake/seams.json: needs_ours = [], first mismatch `ARG Submodule.Quotient.mk   z : ↥(ModuleCat.Hom.hom (CFT.ClassFormations.wholeLayerSc A V i).g).ker ⧸   (CFT.ClassFormat…`). The mismatch is Mathlib's homology-carrier design — `ShortComplex.moduleCatLeftHomologyData.H := ↧(ker ⧸ range)` read through `Submodule.Quotient.mk`, `HomologicalComplex.sc`/`sc'` objects, `tateCohomologyFunctor`/`CochainComplex.ConnectData` carriers — and much of it sits in the port-source statement itself (e.g. `Submodule.Quotient.mk z` at type `wholeLayerQuot`), so it cannot be removed here. Mirrors `CFT.ClassFormations.FlexibilityLayerCompact::upstream::flexTransitionLift_desc`. Replaces the former `.types=false` annotation of port-classformations-l18-1.",
   "task": "port-debt-classformations-wholelayerhomologycompact-1",
+  "date": "2026-10-07"
+ },
+ "CFT.FiniteReciprocity.Naturality::upstream::compZ_tateCor_compZ_symm": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.trivial",
+   "CategoryTheory.Iso.toLinearEquiv",
+   "LinearEquiv.ofLinearMap"
+  ],
+  "note": "RELOCATED (rule 6), not reduced: the `backward.isDefEq.respectTransparency.types false` marker is removed — the proof now rewrites only the right-hand side (`conv_rhs => rw [← (compZ ↑H).apply_symm_apply y]`) and closes with the term `key ((compZ ↑H).symm y)` from `tateCor_comp_iso_hom`, so no `rw` has to build a motive across the carrier and the two `change`s of the old proof are gone. The row still fails the `.implicit` re-check on Mathlib-only constants: the statement itself feeds `(compZ ↑H).symm y : Ĥ²(Zrep ↥H)` to `tateCor` on `Ĥ²(Rep.res H.subtype (Zrep G))`, an identification that needs `Representation.trivial` (a plain Mathlib def: `(trivial k G k).comp H.subtype = trivial k ↥H k`) to unfold. needs_ours = [] (`compZ` is `@[implicit_reducible]`).",
+  "task": "port-debt-finitereciprocity-naturality-1",
+  "date": "2026-10-07"
+ },
+ "CFT.FiniteReciprocity.Naturality::upstream::resDualTate_tnZeroDual_inv_tateZeroEvalIso": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.Equiv.symm",
+   "LinearMap.ofClass",
+   "Rep.ihom",
+   "CategoryTheory.MonoidalCategory.leftUnitorNatIso",
+   "Equiv.trans",
+   "CategoryTheory.conjugateIsoEquiv",
+   "CategoryTheory.Adjunction.mk'",
+   "Representation.trivial",
+   "Representation.IntertwiningMap.comp",
+   "Rep.tensorHomEquiv",
+   "CategoryTheory.MonoidalClosed.unitIsoSelf",
+   "Representation.TensorProduct.lid",
+   "CategoryTheory.Iso.homCongr",
+   "CategoryTheory.Adjunction.mkOfHomEquiv",
+   "Rep.mkIso",
+   "CategoryTheory.MonoidalClosed.unitNatIso",
+   "CategoryTheory.TwoSquare.equivNatTrans",
+   "Representation.Equiv.mk",
+   "CategoryTheory.ihom",
+   "CategoryTheory.ihom.adjunction",
+   "CategoryTheory.conjugateEquiv",
+   "CategoryTheory.mateEquiv",
+   "CategoryTheory.Adjunction.id",
+   "Representation.linHom",
+   "Representation.IntertwiningMap.id",
+   "DFunLike.coe"
+  ],
+  "note": "RELOCATED (rule 6), not reduced: the `.types` marker is removed — the term-mode `calc` (which failed to synthesize `Trans Eq Eq` without the marker, its step types crossing the `Rep.res H.subtype (Zrep G) = Zrep ↥H` carrier) is replaced by the same four steps chained with `Eq.trans`. The row still fails the `.implicit` re-check on Mathlib-only constants: `Representation.trivial` (carrier) and the `Rep.ihom` unit isos (`Rep.ihom`, `CategoryTheory.MonoidalClosed`/`conjugateIsoEquiv`, `Rep.tensorHomEquiv`), incl. the `hmapeq := rfl` identification `tateZeroEvalIso (res C) = (tateCohomologyFunctor 0).mapIso (resFunctor.mapIso (evalZC C))`. needs_ours = [].",
+  "task": "port-debt-finitereciprocity-naturality-1",
+  "date": "2026-10-07"
+ },
+ "CFT.FiniteReciprocity.Naturality::upstream::tnTargetDual_dual_tateCor_eq_verLinear": {
+  "cause": "upstream",
+  "needs": [
+   "LinearMap.toAddMonoidHom",
+   "LinearMap.restrictScalars",
+   "CharacterModule.dual",
+   "Representation.trivial",
+   "CharacterModule"
+  ],
+  "note": "RELOCATED (rule 6), not reduced: the `.types` marker is removed — the outer `tnTargetDual_H` unfolding and the closing `cor_dual_eq_transfer` step are applied in term mode (`congrArg`/`Eq.trans` with `tnTargetDual_toLinearEquiv_apply ↑H _`), since `rw` cannot build a motive over `CharacterModule (Ĥ²(Rep.res H.subtype (Zrep G)))` vs `CharacterModule (Ĥ²(Zrep ↥H))`. The row still fails the `.implicit` re-check on Mathlib-only constants (`Representation.trivial` for the carrier, `CharacterModule.dual`/`CharacterModule`). needs_ours = [] (`corDualTate` tagged, `corDual` via `corDual_def`).",
+  "task": "port-debt-finitereciprocity-naturality-1",
   "date": "2026-10-07"
  }
 }

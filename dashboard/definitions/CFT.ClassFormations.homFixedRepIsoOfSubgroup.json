@@ -21,9 +21,14 @@
    "fix": "same, with instance-free `DFunLike.ext _ _ fun x => Subtype.ext (DFunLike.ext _ _ fun b => ?_)`",
    "outcome": "fails: the internal-hom carrier `↑(A.ihom.obj C)` has no `DFunLike` instance (its elements are only `show A.V →ₗ[k] C.V from …`-coercible, the form the `_apply_coe` lemmas are stated in)",
    "evidence": "error: failed to synthesize instance of type class DFunLike (↑(A.ihom.obj C)) (?m.413 x) (?m.414 x)"
+  },
+  {
+   "fix": "none (ledger refresh)",
+   "outcome": "re-measured at `CofinalLayerHomTNNonposDomain.cofinalDomainPrefix_eq` (seamcheck `--cache none`, min): needs_ours still [homFixedRepIsoOfSubgroup, homLayerCoeffReductionIso, trivialQuotInvIso], all from `hcomp`'s `ext; rfl`. Deleting the theorem's `.types false` flag leaves `hcomp` compiling but breaks `hmid`/the closing `rw` (Rep.ihom vs CategoryTheory.ihom junction in `mQ`, upstream), so the flag stays whatever this definition does; verdict unchanged (difficult): not re-spent here.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --cache none --out .lake/seams2.json CFT.ClassFormations.CofinalLayerHomTNNonposDomain; flag deleted + lake env lean on the module"
   }
  ],
  "reason": "Intrinsic for its one failing consumer here: the row (seamcheck captured=false, needs unminimised) is driven by the statement's own Rep.ihom/ihom carrier mismatch, which no API lemma for this definition can cross; the definition already carries its API (homFixedRepIso_hom_hom_apply_coe / _inv_hom_apply_coe, both rfl). Revisit if Mathlib makes Rep.ihom implicit-reducible. | Structure-built `Rep.mkIso (Representation.Equiv.mk …)` — not a wrapper. The one consumer seam (`homLayerCoeffReductionOrdinarySquare`, closing `rfl` on underlying linear maps of a composite of this iso with `quotInvariantsChange`/`fixedIncl`) needs the iso unfolded; an elementwise proof through the existing `_apply_coe` API lemmas is blocked by the `AddCommGroup.toIntModule` vs `.hV2` diamond on the `Rep.res`/ihom carriers and by the ihom carrier having no `DFunLike` instance. A `_hom_toLinearMap` API lemma would have to be stated across the same diamond. Kept declared (`cause: construction`).",
- "task": "port-duality-l48-4, port-classformations-l49-3",
- "date": "2026-10-07"
+ "task": "port-debt-classformations-cofinallayerhomtnnonposdomain-1",
+ "date": "2026-10-08"
 }

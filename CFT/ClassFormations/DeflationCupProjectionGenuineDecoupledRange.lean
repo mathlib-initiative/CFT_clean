@@ -378,7 +378,7 @@ The target datum `(D, Dbar, chiD)` stays FIXED. -/
 --   `genuineFixedPairing_bridge` plus the χ-match `hspec`; the degree-cast fusing is
 --   `eqToHom_hom_eqToHom_hom`/`tateCohomologyIsoOfCompatiblePair_hom_eqToHom`/
 --   `tateInflation_hom_eqToHom` (extracted, shared with the `p < 0` strata), which replaced
---   three default-transparency `erw`s.  `hcochain_eq` (≈35 lines) could follow the `p < 0`
+--   three default-transparency rewrites.  `hcochain_eq` (≈35 lines) could follow the `p < 0`
 --   strata into its own `_cochain_eq` lemma if a second consumer appears.
 -- * Suboptimal or circular?  No.
 theorem deflCupGenuine'_at_p0 (π : Γ' →* Γ) (hπ : Function.Surjective π)

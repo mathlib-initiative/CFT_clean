@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-continuousinfresreccolimgeneric-1
 title: 'Debt reduction: ContinuousInfResRecColimGeneric — 3 set_option, 0 erw: drop 2 respectTransparency by mirroring the
   flag-free A-twin, verify+record the 3rd'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The module has 3 scoped core set_options (all backward.isDefEq.respectTransparency=false), 0 erw, 3 change tactics.
@@ -90,3 +90,17 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 3, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-07). Counts after: {"set_option_core": 1, "erw": 0, "change": 3, "respectTransparency": 1, "heartbeats_or_recdepth": 0}.
+  Per-site outcome:
+  | Site | Outcome | Evidence |
+  |---|---|---|
+  | errorLayerLeftEpiNatTransΦ (def, was L348) | flag REMOVED; RELOCATED upstream | old `rw [← Category.assoc, …]` chain flag-off: `Did not find an occurrence of the pattern ?f ≫ ?g ≫ ?h` (outer/inner `≫` disagree on the middle object). New proof: `have key` folds domain+codomain squares in the squares' own `kernel (kerInfShiftPcat …)` spelling with plain `rw`, then `simp only [errorLayerLeftEpiAppΦ]; exact key.trans (Category.assoc _ _ _).symm`. No new `change`. seamcheck emits no row for the def; annotation `…ContinuousInfResRecColimGeneric::upstream::errorLayerLeftEpiNatTransΦ` (Mathlib `ShortComplex.functorEquivalence`/`FunctorEquivalence.inverse`). Ledger gap closed. |
+  | errorLayerLeftEpiAppΦ_epi (was L105) | flag REMOVED; RELOCATED upstream | flag-off failure was `failed to synthesize Epi (kerInfShiftLeftEpi (sys.Φ V) …)` in `have … := inferInstance` (TC unifies at instances transparency); fixed by `exact epi_comp _ (kerInfShiftLeftEpi …)`. seamcheck row: hidden, captured, default-ok, needs_ours = [], needs = functorEquivalence, FunctorEquivalence.inverse, ShortComplex.π₁. Old `respectTransparency=false::errorLayerLeftEpiAppΦ_epi` annotation deleted, `::upstream::errorLayerLeftEpiAppΦ_epi` added. |
+  | errorLayerLeftEpiNatTransΦ_codomain_square (L297) | KEPT | flag-off build red twice: `hτ1`'s `rw [layerKerInfSCMapΦ, ShortComplex.comp_τ₁, …]` (no occurrence of `(?φ₁₂ ≫ ?φ₂₃).τ₁`) and the post-`hnat` `← Category.assoc` (no occurrence of `(?f ≫ ?g) ≫ ?h`). seamcheck: declared, captured: false, DEFAULT-FAIL (400k hb), needs_ours = [kerInflationRecShortComplexChange]. Annotation refreshed: needs = conjQuotientRepresentation + kerInflationRecShortComplexChange (both api-lemma verdicts); the stale "may over-declare" note superseded. Ours-blocked probe not run: the flag-off build itself is red, so the probe could not license removal. |
+  Module seamcheck: checked 8, fail 4 (1 declared, 3 hidden, all hidden upstream-only: domain_square and layerInfResRawInflΦ_one_eq_conjH1Change_comp pre-existing, errorLayerLeftEpiAppΦ_epi relocated); hidden_needs_ours = 0.
+  Verdict files added: CFT.ProfiniteCohomology.layerKerInfLeftΦ.json, CFT.ProfiniteCohomology.layerKerInfRecShortComplexΦ.json (tagged, already in-source).
+  Lessons:
+  - Next time a flag-off `have : Epi f := inferInstance` fails to synthesize, apply the instance lemma as a term argument (`epi_comp _ f`): TC synthesis unifies at instances transparency, elaboration of an explicit argument does not.
+  - Next time associativity `rw`s fail on a `functorEquivalence.inverse` object boundary (`?f ≫ ?g ≫ ?h` not found), state a `have key` in the squares' own object spelling, rewrite there, and cross the boundary once with `exact key.trans …` — no `change` needed; the A-twin pattern does not transfer verbatim across the extra Mathlib layer.
+  - Watch for stale "ours-blocked probe OK, may over-declare" notes: re-measure with a flag-off build first — here it was red, which settles the keep without the hour-long probe.

@@ -276,6 +276,9 @@ lemma residualCoeffReconIso_inv_coe {k : Type} [CommRing k] (M : Rep k G)
 `Rep.res q̄ ((C^U)^{N_U}) ≅ (C^K)^{N_K}`
   (`Rep.quotientToInvariants`). -/
 -- blueprint.tex tn:nakayama-tate (Hom form) — C-side residual coefficient reconciliation
+-- `@[implicit_reducible]`: a transparent wrapper (an alias of `residualCoeffReconIso`), so
+-- consumers see through it at `.implicit` (PORT_STANDARD rule 3).
+@[implicit_reducible]
 noncomputable def residualCoeffReconIsoC (C : Rep ℤ G) (U K : OpenNormalSubgroup G)
     (hUK : (K : Subgroup G) ≤ (U : Subgroup G)) (hfix : IsFixedBy C (U : Subgroup G)) :
     letI : (U : Subgroup G).Normal := U.isNormal'

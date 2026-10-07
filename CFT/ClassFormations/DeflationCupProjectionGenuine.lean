@@ -123,6 +123,10 @@ where
 Mirrors `DeflCupAt` (orientation swapped: the deflated slot is the low-degree
 first slot, the inflated slot the high-degree second slot) so that the
 dimension-shift descent steps consume the Tate-cup δ-machinery unchanged. -/
+-- `@[implicit_reducible]`: a transparent wrapper (a predicate whose body is the ∀-statement, as
+-- `DeflCupAt`/`DeflCupGenuineAt'`), so consumers see through it at `.implicit`
+-- (PORT_STANDARD rule 3).
+@[implicit_reducible]
 def DeflCupGenuineAt (π : Γ' →* Γ) (hπ : Function.Surjective π)
     [Finite (Γ' ⧸ π.ker)]
     (p q : ℤ) (hp : p ≤ 0) (hq : 2 ≤ q) (hpq : 2 ≤ p + q) : Prop :=

@@ -78,6 +78,9 @@ identification `Rep.res e_N (Zrep (G/U)) ≅ Zrep (Q)`
 `e_N = cofinalResidualQuotientEquiv U`.  This is the literal-`Zrep` A-argument the
 finite reciprocity heart requires, over `Q` (consumed by `-3-2-3`). -/
 -- blueprint.tex tn:nakayama-tate (A-side residual Zrep collapse over Q)
+-- `@[implicit_reducible]`: a transparent wrapper (`cofinalResidualZrepCollapseIso U ≪≫
+-- resTrivialIso _`), so consumers see through it at `.implicit` (PORT_STANDARD rule 3).
+@[implicit_reducible]
 noncomputable def cofinalResidualZrepCollapseIsoQ (U : OpenNormalSubgroup G) :
     Rep.quotientToInvariants (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G))
         ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))) ≅

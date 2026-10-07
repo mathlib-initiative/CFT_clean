@@ -123,6 +123,9 @@ Built exactly as `ihomCongr eA (–)` unfolds, but with the covariant factor a
 the C-side is only the honest forward morphism `residualCoeffReconMorphismC`
 (needs no `IsFixedBy C U`), while the A-side stays a genuine iso via `hAU`. -/
 -- blueprint.tex tn:nakayama-tate (Hom form) — internal-hom congruence morphism (iso/mor slots)
+-- `@[implicit_reducible]`: a transparent wrapper (a composite of an `internalHom` map and an
+-- inverse `mapIso` component), so consumers see through it at `.implicit` (PORT_STANDARD rule 3).
+@[implicit_reducible]
 noncomputable def ihomCongrMor {k : Type} [CommRing k] {H : Type} [Group H]
     {A₁ A₂ B₁ B₂ : Rep k H} (eA : A₁ ≅ A₂) (fB : B₁ ⟶ B₂) :
     (Rep.ihom A₁).obj B₁ ⟶ (Rep.ihom A₂).obj B₂ :=

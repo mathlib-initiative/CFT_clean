@@ -149,6 +149,9 @@ identities — the deflation analogue of the positive `residualCoeffReconIso` li
 to `ihom`, cousin of `resIhomIso`. -/
 -- blueprint.tex tn:nakayama-tate (Hom form); foundations:inf-res (Prop. 1.29)
 -- coefficient transport iso T over Q_V for the nonpos cofinal deflation clause
+-- `@[implicit_reducible]`: a transparent wrapper (a `≪≫` composite of `mapIso` and `ihomPreIso`),
+-- so consumers see through it at `.implicit` (PORT_STANDARD rule 3).
+@[implicit_reducible]
 noncomputable def cofinalNonposCoeffTransport (A C : Rep ℤ G)
     (V W : OpenNormalSubgroup G)
     (hVW : (V : Subgroup G) ≤ (W : Subgroup G))

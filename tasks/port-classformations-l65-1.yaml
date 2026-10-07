@@ -91,8 +91,19 @@ notes: |
     FAILed at the bridge vector step (repointed to `residualNonposHomBridgeIso_hom_apply_coe`), re-probe undecided at 2400 s.
   - Gate: `bash scripts/port-gate.sh` -> GATE PASS (36 theorems in 10 modules; hidden ours 0; declared ours 2; one
     inherited HB-TIMEOUT row in NakayamaTateNonposLayerNatural, `cofinalNonposReducedHomTransition_eq_finiteHeartHomDeflationMul`).
+  - Revision 1 (reviewer C2/C5): the NTNatural STEP-3 seam is closed at the definition: `coeffTransportMor`
+    (CofinalLayerHomTNPosResidualCoeffTransport) tagged `@[implicit_reducible]` (verdict api-lemma -> tagged); STEP 3 is
+    now `with_implicit exact congrArg Multiplicative.ofAdd hFac` (fails without the tag: `Application type mismatch … hFac`);
+    annotation -> perf, needs []. Whole-theorem ours-blocked re-probe undecided (strict `.implicit` check > 400k units;
+    forced blockOurs at 40M did not finish in 1112 s). For whoever cleans NakayamaTateNonposLayerResidualNTEquiv: its
+    private `module_free_fixedRep_nonpos` twins the now-public `module_free_fixedRep` (CofinalLayerHomTNPosResidualASideMatch).
 
   Lessons:
+  - Next time a seam needs an untagged wrapper whose verdict says "tag it if a consumer ever needs it", tag it in the
+    same contribution and guard the step with `with_implicit` (compile-time proof the step is no longer a seam); an
+    annotation that names a known fix without applying it is a reviewer rejection.
+  - Watch for: `seam_blockours_probe.py` only runs the ours-blocked check when the strict `.implicit` check FAILs; once
+    the seam is fixed it reports HB-TIMEOUT (18 s at any BLOCK_UNITS) and never runs blockOurs.
   - Next time, before porting a module that `rw`s through a landed definition, diff that definition against
     `port-source` (`git diff port-source -- <file>`): a landed restructure (here `finiteHeartHomDeflation` -> alias of
     `tateSurjDeflation`) shows up only as a "did not find an occurrence" at the consumer.

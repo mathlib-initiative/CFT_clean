@@ -12367,11 +12367,9 @@
   "task": "port-classformations-l65-1"
  },
  "CFT.ClassFormations.CofinalLayerHomTNNonposResidualNTNatural::maxHeartbeats=800000::cofinalHomSideNonposLayerResidualNTEquiv_naturality": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ClassFormations.coeffTransportMor"
-  ],
-  "note": "Declared by its heartbeat marker (port-source's 800000; 200000 times out at `whnf`, measured 2026-10-07). Uncaptured row (seamcheck DEFAULT-FAIL; its unminimised trace names IsFundamentalClass / tateSurjInflation / IsClassModule, all api-lemma). The ours-blocked probe (`BLOCK_UNITS=4000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ClassFormations.CofinalLayerHomTNNonposResidualNTNatural CFT.ClassFormations.cofinalHomSideNonposLayerResidualNTEquiv_naturality`) FAILs at STEP 3: `hFac` (`coeffTransportTateMor_hom_factor`, stated with `coeffTransportTateMor`/`homReducedQuot`) is used at the `nonposCoeffTransportTateMor`/`cofinalNonposReducedQuot` spelling; after tagging `nonposCoeffTransportMor`/`nonposCoeffTransportTateMor` (this task) and with `cofinalNonposReducedQuot` already tagged, `coeffTransportMor` (verdict api-lemma) is what still unfolds. Fix: an rfl API lemma `nonposCoeffTransportTateMor … = coeffTransportTateMor …` in CofinalLayerHomTNNonposCoeffTransportMor, rewritten into `hFac`.",
+  "cause": "perf",
+  "needs": [],
+  "note": "Declared by its heartbeat marker (port-source's 800000; 200000 times out at `whnf`, measured 2026-10-07). Uncaptured row (seamcheck DEFAULT-FAIL; its unminimised trace names IsFundamentalClass / tateSurjInflation / IsClassModule, all api-lemma). The one `ours` step the ours-blocked probe found (STEP 3: `hFac` = `coeffTransportTateMor_hom_factor`, stated with `coeffTransportTateMor`/`homReducedQuot`, used at the `nonposCoeffTransportTateMor`/`cofinalNonposReducedQuot` spelling; `coeffTransportMor` had to unfold) is removed at the definition: `coeffTransportMor` is now `@[implicit_reducible]` (verdict tagged), and the step is `with_implicit exact …` (builds with the tag; without it: `Application type mismatch … hFac` in STEP 3, measured 2026-10-09 by `lake build CFT.ClassFormations.CofinalLayerHomTNNonposResidualNTNatural`). Whole-theorem ours-blocked re-probe after the tag undecided: the strict `.implicit` check now exceeds 400000 units (`BLOCK_UNITS=4000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ClassFormations.CofinalLayerHomTNNonposResidualNTNatural CFT.ClassFormations.cofinalHomSideNonposLayerResidualNTEquiv_naturality` prints HB-TIMEOUT, 18 s, instead of the earlier fast STEP-3 FAIL), and a forced blockOurs run at 40M units did not finish in 1112 s.",
   "task": "port-classformations-l65-1"
  },
  "CFT.ClassFormations.CofinalLayerHomTNPosRelativeNTNatural::maxRecDepth=4000::cofinalHomSidePosLayerRelativeNTEquiv_naturality": {

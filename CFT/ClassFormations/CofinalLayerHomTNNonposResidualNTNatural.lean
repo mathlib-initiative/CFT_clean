@@ -267,6 +267,9 @@ theorem cofinalHomSideNonposLayerResidualNTEquiv_naturality (i : ℤ) (hi : i �
         ((W.obj : Subgroup G).map (QuotientGroup.mk' (W.obj : Subgroup G)))) i hi z]
   -- STEP 3: factor `ψ_tate` (= `coeffTransportTateMor`) into the class-module MORPHISM
   -- transport followed by the A-module ISO transport, then move the A-module factor out.
+  -- `hFac` is stated at the `coeffTransportTateMor`/`homReducedQuot` spelling; it closes the
+  -- `nonposCoeffTransportTateMor`/`cofinalNonposReducedQuot` goal at `.implicit` (all four
+  -- wrappers and `coeffTransportMor` are `@[implicit_reducible]`); `with_implicit` guards that.
   have hFac := coeffTransportTateMor_hom_factor A C W.obj V.obj
     (leOfHom ((trivializingProperty A).ι.map f)) W.property i inferInstance
     (Multiplicative.toAdd z)
@@ -289,7 +292,7 @@ theorem cofinalHomSideNonposLayerResidualNTEquiv_naturality (i : ℤ) (hi : i �
                     (Rep.quotientToInvariants (Rep.quotientToInvariants A (W.obj : Subgroup G))
                       ((W.obj : Subgroup G).map (QuotientGroup.mk' (W.obj : Subgroup G))))) i).hom
                 (Multiplicative.toAdd z)))))
-      from by rw [toAdd_ofAdd]; exact congrArg Multiplicative.ofAdd hFac,
+      from by rw [toAdd_ofAdd]; with_implicit exact congrArg Multiplicative.ofAdd hFac,
     nakayamaTatePontryaginEquiv_coeffModuleIso_naturality
       (Rep.quotientToInvariants (Rep.quotientToInvariants C (V.obj : Subgroup G))
         ((V.obj : Subgroup G).map (QuotientGroup.mk' (V.obj : Subgroup G))))

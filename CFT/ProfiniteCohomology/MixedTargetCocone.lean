@@ -717,7 +717,6 @@ theorem mixedLayerInflationMap_comp_mixedTargetFront (A : Rep.{u} k G) (Gₚ : C
           (U := (restrictionONS Gₚ.toSubgroup U : Subgroup Gₚ.toSubgroup))
           (Subgroup.subgroupOf_mono Gₚ.toSubgroup h) := by
   -- Pure associativity glue of the two group/coefficient sub-squares Sq1 and Sq2.
-  set_option backward.isDefEq.respectTransparency false in
   rw [← Category.assoc, mixedLayerInflationMap_comp_mixedTargetGroupTransport,
     Category.assoc, mixedLayerInflationMapQ_comp_mixedTargetCoeffCohMap, Category.assoc]
 

@@ -123,6 +123,13 @@ This is the "safe first landing"; the compatibility square vs `recLayerHom` is
 `class-formations-10-1-2-2-4-2`. -/
 -- blueprint.tex tn:nakayama-tate / def:finrec-rec / foundations:tate-def
 -- (STEP B factor f1 domain bridge, A = ℤ trivial, i = 0)
+-- Long proof (≈56 lines incl. comments); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Yes: a `def` assembling four isos (Noether-III change of group,
+--   coefficient collapse, `tateZeroNormIso`), plus the finite/discrete-quotient instances at
+--   `G ⧸ U` and `(G ⧸ U) ⧸ N` the Tate API needs; a third of the lines are comments.
+-- * Extract / fix a construction?  The instance block recurs across the cofinal modules; a shared
+--   `OpenNormalSubgroup` instance lemma would shorten it (not done in the port).
+-- * Suboptimal or circular?  No: a straight composite of named isos.
 noncomputable def cofinalDomainBridge (fm : FormationModule C)
     (U : OpenNormalSubgroup G)
     (hAU : IsFixedBy (Rep.trivial ℤ G ℤ) (U : Subgroup G)) :
@@ -412,6 +419,16 @@ reduction (`homLayerCoeffReductionCohomologyIso`, `homFixedRepIso`,
 coefficient-eval (`homFixedRepIso`, `ihomPreIso (trivialQuotInvIso _)`,
 `tateZeroEvalIso (Rep.quotientToInvariants C U)`).  It is discharged by the child proof task
 `class-formations-10-1-2-2-4-2-2-1`. -/
+-- Long proof (≈161 lines incl. comments); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  ≈40 lines are comments and ≈30 are the finite/discrete quotient
+--   instances and the triviality facts `htriv`/`htriv'`; the remainder is the change-of-group
+--   slide (`key`), the `f1` cancellation (`hf1`) and the coefficient square (`hcomp`).
+-- * Extract / fix a construction?  Tried to isolate a reusable piece: `hcomp` is three lines
+--   (`ext; rfl`) and `hmorph` is stated on the `set` abbreviations `fA`/`mQ`, whose bodies are
+--   long `Rep` composites — an extracted lemma would restate them in its signature and be no
+--   shorter.  The intrinsic length is the two coefficient composites; a construction fix would
+--   be an API for `homLayerCoeffReductionIso` (verdict `difficult`, port-classformations-l49-3).
+-- * Suboptimal or circular?  No: one naturality slide plus one cancellation.
 theorem cofinalDomainBridge_eq_domainEvalBridge (fm : FormationModule C)
     (U : OpenNormalSubgroup G)
     (hAU : IsFixedBy (Rep.trivial ℤ G ℤ) (U : Subgroup G)) :

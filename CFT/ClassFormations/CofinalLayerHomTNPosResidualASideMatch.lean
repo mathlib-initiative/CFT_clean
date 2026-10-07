@@ -417,6 +417,13 @@ reduced-quotient route `(kerQuotEquiv q̄).symm.trans (residualASideQuotEquiv f)
 to `mk_K g`).  This is the underlying group content of the POST clause, folded out
 from the `tateCohomologyIsoOfCompatiblePair_trans` recipe. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — residual A-side POST group-iso equality
+-- Long proof (≈50 lines incl. comments); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Mostly: pointwise on `g`, the two routes through `G/U` and
+--   `G/K` are each unfolded with `infTransEquiv_comp_mk'_mk'` (`hL1`, `hL2`) and the relabel
+--   `cofinalResidualQuotientEquiv`/`reciprocityQuotientEquiv_mk`.
+-- * Extract / fix a construction?  `hL1`/`hL2` are instances of `infTransEquiv_comp_mk'_mk'`
+--   already; `residualASideQuotEquiv` is now `@[implicit_reducible]`.
+-- * Suboptimal or circular?  No.
 lemma residualASide_group_iso_eq
     {U K : (OpenNormalSubgroup G)ᵒᵖ} (f : U ⟶ K) :
     letI : (U.unop : Subgroup G).Normal := (U.unop).isNormal'
@@ -501,6 +508,12 @@ reciprocityQuotientEquiv K K (𝟙 K)`), using `residualCoeffReconIso_hom_coe`
 (identity on vectors of `A`) and `tateCohomologyIsoOfCompatiblePair_congr_group`.
 Deferred to the child task. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — STEP-B PRE clause
+-- Long proof (≈74 lines incl. comments); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Yes: a two-sided rewrite of compatible-pair Tate isos through
+--   `tateCP_symm_hom_eq`, `_trans` and `_congr_group`, with ≈15 lines of `letI`/`set` context.
+-- * Extract / fix a construction?  The CP-fold step is `tateCP_symm_hom_eq` (already extracted);
+--   the residual coefficient equality closes by the layer-collapse wrappers (tagged here).
+-- * Suboptimal or circular?  No.
 theorem cofinalHomSidePosLayerResidualASidePrimalMatchPRE (i : ℤ)
     {U K : (OpenNormalSubgroup G)ᵒᵖ} (f : U ⟶ K)
     (hAU : IsFixedBy A (U.unop : Subgroup G)) :
@@ -694,6 +707,12 @@ Both sides are the SAME transfer (norm over the trivially-acting quotient kernel
 the content is that the `deflation ` compatible-pair transport data on the two
 sides agree under the `N_K = ⊥` collapse.  Deferred to the child task. -/
 -- blueprint.tex tn:nakayama-tate (dual form) + foundations:inf-res (Prop. 1.29)
+-- Long proof (≈93 lines incl. comments); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  ≈35 lines are the statement-mirroring `haveI`/`set` context
+--   (finite-module instances for the double-fixed layers); the proof is PRE ≫ POST glued by
+--   `deflation_compatiblePair_naturality_general`.
+-- * Extract / fix a construction?  PRE and POST are already extracted lemmas.
+-- * Suboptimal or circular?  No.
 theorem cofinalHomSidePosLayerResidualASidePrimalMatch (i : ℤ) (hi : 2 ≤ i)
     {U K : (OpenNormalSubgroup G)ᵒᵖ} (f : U ⟶ K)
     (hAU : IsFixedBy A (U.unop : Subgroup G)) :

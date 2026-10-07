@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.residualASideQuotEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] (body `QuotientGroup.congr _ _ (cofinalResidualQuotientEquiv K.unop) h`)",
+   "outcome": "`residualASide_group_iso_eq` no longer needs it (seamcheck: no CFT definition left in its load-bearing set)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --out .lake/seams2.json <the six l61-1 modules>"
+  }
+ ],
+ "reason": "Transparent wrapper: one application of Mathlib's `QuotientGroup.congr`.",
+ "task": "port-classformations-l61-1",
+ "date": "2026-10-06"
+}

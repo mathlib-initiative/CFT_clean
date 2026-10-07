@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.residualASideLayerCompatIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] (body `layerCompatIsoOfTrivial (cofinalResidualQuotientEquiv K.unop) (residualASideCollapseCoeffIso A f hAU) …`)",
+   "outcome": "full build green; named only in the unminimised superset of the declared `cofinalHomSidePosLayerResidualASidePrimalMatch`",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --out .lake/seams2.json <the six l61-1 modules>"
+  }
+ ],
+ "reason": "Transparent wrapper: one application of `layerCompatIsoOfTrivial`.",
+ "task": "port-classformations-l61-1",
+ "date": "2026-10-06"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.reverseCoeff",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "fix": "replace port-source's `change φ.hom.hom (φ.inv.hom x) = x` in `tateCP_symm_hom_eq` by rewriting with `Iso.trans_hom`, `Functor.mapIso_hom`, `reverseCoeff_hom_hom_apply` (simp only / rw)",
+   "outcome": "`rw [Iso.trans_hom]`: Did not find an occurrence of the pattern (?α ≪≫ ?β).hom; Lean notes: The target expression is not type-correct under the `implicit` transparency level. Full error: Application type mismatch: (resFunctor e.toMonoidHom).mapIso (reverseCoeff e φ) has type Iso ((resFunctor e.toMonoidHom).obj (res e.symm.toMonoidHom A)) … but is expected to have type Iso (res (e.trans e.symm).toMonoidHom A) …",
+   "evidence": "lake build CFT.ClassFormations.CofinalLayerHomTNPosResidualASideMatch with the rewrite in place"
+  }
+ ],
+ "reason": "The ill-typed goal is produced by `Foundations.tateCohomologyIsoOfCompatiblePair_trans`/`_congr_group`, whose statement identifies `res e (res e.symm A)` with `res (e.trans e.symm) A` by defeq (MonoidHom.comp); no rewrite can enter the goal at `.implicit`, so the coefficient leg can only be closed by `change`, which unfolds `reverseCoeff` (a `Rep.mkIso` construction, not a wrapper; its `_hom_hom_apply` lemma exists). Removing it needs a `_trans` lemma stated with an explicit `res`-composition iso.",
+ "task": "port-classformations-l61-1",
+ "date": "2026-10-06"
+}

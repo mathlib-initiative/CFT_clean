@@ -2238,33 +2238,6 @@
    "cause": "upstream",
    "reason": "Refreshed 2026-10-04 (task port-debt-foundations-completeresolutioncomparisonexplicit-1): flag re-measured load-bearing; Mathlib-only load-bearing set — see the top-level annotation `CFT.Foundations.CompleteResolutionComparisonExplicit::backward.isDefEq.respectTransparency=false::coaug_dualXIso_one` for the seam and the upstream fix."
   },
-  "CFT.Foundations.CompleteResolutionSeam::backward.isDefEq.respectTransparency=false::standardComplex_d_comp_completeSeam": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `standardComplex_d_comp_completeSeam` needs it. The seam module builds μ by MonoidalClosed currying and derives the seam-vanishing conditions abstractly from d_comp_ε plus the adjunction identity, so its only contact with the refactor is through Rep.standardComplex.ε — which is now linearCombination ∘ₗ coeffLinearEquiv, the exact boundary spelling the ledger flags. With so little coefficient-level computation (a 222-line, largely categorical file), the bump flag is plausibly stale here.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Plain removal: delete the flag and rebuild CFT.Foundations.CompleteResolutionSeam alone; if an ε-adjacent defeq fails, insert a `show` of the linearCombination∘coeffLinearEquiv form at that site rather than restoring the flag.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.CompleteResolutionSeam::backward.isDefEq.respectTransparency=false::completeSeam_comp_dual_d": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `completeSeam_comp_dual_d` needs it. The seam module builds μ by MonoidalClosed currying and derives the seam-vanishing conditions abstractly from d_comp_ε plus the adjunction identity, so its only contact with the refactor is through Rep.standardComplex.ε — which is now linearCombination ∘ₗ coeffLinearEquiv, the exact boundary spelling the ledger flags. With so little coefficient-level computation (a 222-line, largely categorical file), the bump flag is plausibly stale here.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Plain removal: delete the flag and rebuild CFT.Foundations.CompleteResolutionSeam alone; if an ε-adjacent defeq fails, insert a `show` of the linearCombination∘coeffLinearEquiv form at that site rather than restoring the flag.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.CompleteResolutionSeam::backward.isDefEq.respectTransparency=false::completeSeam_hom_single": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `completeSeam_hom_single` needs it. The seam module builds μ by MonoidalClosed currying and derives the seam-vanishing conditions abstractly from d_comp_ε plus the adjunction identity, so its only contact with the refactor is through Rep.standardComplex.ε — which is now linearCombination ∘ₗ coeffLinearEquiv, the exact boundary spelling the ledger flags. With so little coefficient-level computation (a 222-line, largely categorical file), the bump flag is plausibly stale here.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Plain removal: delete the flag and rebuild CFT.Foundations.CompleteResolutionSeam alone; if an ε-adjacent defeq fails, insert a `show` of the linearCombination∘coeffLinearEquiv form at that site rather than restoring the flag.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
   "CFT.Foundations.CompleteResolutionSeamNorm::backward.isDefEq.respectTransparency=false::completeSeam_comp_dualXIso_eq_norm": {
    "cause": "upstream",
    "needs": [
@@ -13232,5 +13205,49 @@
   ],
   "note": "Two seams in one declaration. (1) The flag itself is held by an upstream junction: `rw [← tateCohomologyIsoOfCompatiblePair_refl_eq_mapIso, ← tateCohomologyIsoOfCompatiblePair_trans]` and `cofinalLayerCoeffRepIso_eq_reflPair` type `homFixedRepIso … : X ≅ Y` as `Rep.res (MulEquiv.refl _).toMonoidHom X ≅ Y` (Mathlib `Rep.res`/`MulEquiv.refl`); deleting the flag fails that `rw` with `Did not find an occurrence of the pattern`. (2) The load-bearing CFT definitions come from the closing vector-level `rfl` of `case hφ` (seamcheck --cache none: default-ok, captured=false, err `ARG Eq.refl ↑↑(((Rep.Hom.hom (CFT.ClassFormations.homFixedRepIsoOfSubgroup …`). The hφ goal was made well-typed (ascription to `homFixedRepIsoOfSubgroup … (cofinalResidualTrivialAction A U)`, explicit-`hV2` `@LinearMap.ext` twice, `Subtype.ext` twice), but the l50-2 rewrite idiom cannot proceed here: after the ext on the internal-hom vector every subterm sits under a coercion of a `↑((Rep.ihom X).obj Y)` element to `X.V →ₗ[ℤ] Y.V`, ill-typed at `.implicit` because Mathlib's `Rep.ihom` is not reducible, and `rw`/`simp only` with `Rep.resMap_hom_apply`, `cofinalResidualLayerCollapseIso_symm_hom_apply_coe`, `ihom_mapIso_hom_hom_apply` (its `show … from` elaborates to `have this := …; this`) all fail with `Did not find an occurrence of the pattern` / `simp made no progress`; `homFixedRepIsoOfSubgroup` also has no apply lemma at a plain subgroup. Verdicts: homFixedRepIsoOfSubgroup difficult; homLayerCoeffReductionIso, layerQuotientInvariantsIso, layerQuotientInvariantsLinearEquiv api-lemma (each file records this attempt). Removable once Mathlib's `Rep.ihom` obj carrier unfolds at `.implicit`.",
   "task": "port-duality-l66-1"
+ },
+ "CFT.Foundations.CompleteResolutionSeam::upstream::completeAugmentation_hom_single": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.standardComplex.ε",
+   "MonoidAlgebra.single"
+  ],
+  "note": "New API lemma (task port-debt-foundations-completeresolutionseam-1) replacing the ε-on-`single` `change` of `completeSeam_hom_single`. The inner fact is proved honestly on Mathlib's own `Rep.standardComplex.ε : Rep.ofMulAction k H (Fin 1 → H) ⟶ trivial` by `simp [Rep.standardComplex.ε]`; the closing `exact` crosses the Mathlib-side identification `(Rep.standardComplex k H).X 0 = Rep.ofMulAction k H (Fin 1 → H)` (Mathlib's `Rep.standardComplex.xIso 0 = Iso.refl`, a plain-def reduction of `Rep.standardComplex`/`classifyingSpaceUniversalCover`), so seamcheck reports a hidden seam on Mathlib-only constants. Statement-level: `single g a` with `g : Fin 1 → H` lives in the `X 0` carrier.",
+  "task": "port-debt-foundations-completeresolutionseam-1",
+  "date": "2026-10-07"
+ },
+ "CFT.Foundations.CompleteResolutionSeam::upstream::completeSeam_comp_dual_d": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.opFunctor",
+   "HomologicalComplex.op",
+   "CategoryTheory.MonoidalClosed.internalHom"
+  ],
+  "note": "RELOCATED, not reduced (PORT_STANDARD rule 6): flag removed and the `change` bridge replaced by `rw [dualStandardComplex_d]` + `exact (Category.assoc _ _ _).trans ((completeAugmentation k H ≫= key).trans comp_zero)` (task port-debt-foundations-completeresolutionseam-1); the term still fails the `.implicit` re-check on Mathlib-only constants. `completeSeam k H` is declared with codomain `(dualStandardComplex k H).X 0` (statement, kept) but its body `completeAugmentation k H ≫ completeCoseam k H` lands in `(ihom ((Rep.standardComplex k H).X 0)).obj (Rep.trivial k H k)`; the two objects are rfl-equal (`dualStandardComplex_X`) only through Mathlib's plain defs `HomologicalComplex.opFunctor`, `HomologicalComplex.op` and `MonoidalClosed.internalHom` (our `dualStandardComplex` is already tagged, verdict dashboard/definitions/CFT.Foundations.dualStandardComplex.json; `completeSeam`/`completeCoseam`/`completeAugmentation` are tagged too). (The extra `Function.Injective` in seamcheck's `needs` is the `apply MonoidalClosed.uncurry_injective` step, Mathlib convention.)",
+  "task": "port-debt-foundations-completeresolutionseam-1",
+  "date": "2026-10-07"
+ },
+ "CFT.Foundations.CompleteResolutionSeam::upstream::completeSeam_hom_single": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.ihom",
+   "classifyingSpaceUniversalCover",
+   "CategoryTheory.ihom",
+   "Action.ofMulAction"
+  ],
+  "note": "RELOCATED, not reduced (PORT_STANDARD rule 6): flag removed and the ε-on-`single` `change` replaced by the new API lemma `completeAugmentation_hom_single` (task port-debt-foundations-completeresolutionseam-1); the proof is the term `(congrArg μ.hom.toLinearMap (completeAugmentation_hom_single ..)).trans (completeCoseam_hom_smul_augmentation ..)`. The row still fails at `.implicit` because the STATEMENT is a Mathlib-design seam: `MonoidAlgebra.single g a` with `g : Fin 1 → H` is used as an element of `(Rep.standardComplex k H).X 0`, whose carrier is `((classifyingSpaceUniversalCover H).obj (op [0])).V →₀ k` (Mathlib's `Rep.standardComplex`/`Action.ofMulAction`), and the RHS `a • ε` (a linear map) is compared with an element of the ihom carrier (`Rep.ihom`). Not removable without a statement change.",
+  "task": "port-debt-foundations-completeresolutionseam-1",
+  "date": "2026-10-07"
+ },
+ "CFT.Foundations.CompleteResolutionSeam::upstream::standardComplex_d_comp_completeSeam": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.opFunctor",
+   "HomologicalComplex.op",
+   "CategoryTheory.MonoidalClosed.internalHom"
+  ],
+  "note": "RELOCATED, not reduced (PORT_STANDARD rule 6): the `backward.isDefEq.respectTransparency false` flag was removed (task port-debt-foundations-completeresolutionseam-1); the proof is now the term `(reassoc_of% standardComplex_d_comp_completeAugmentation k H) (completeCoseam k H) |>.trans zero_comp`, which still fails the `.implicit` re-check on Mathlib-only constants. `completeSeam k H` is declared with codomain `(dualStandardComplex k H).X 0` (statement, kept) but its body `completeAugmentation k H ≫ completeCoseam k H` lands in `(ihom ((Rep.standardComplex k H).X 0)).obj (Rep.trivial k H k)`; the two objects are rfl-equal (`dualStandardComplex_X`) only through Mathlib's plain defs `HomologicalComplex.opFunctor`, `HomologicalComplex.op` and `MonoidalClosed.internalHom` (our `dualStandardComplex` is already tagged, verdict dashboard/definitions/CFT.Foundations.dualStandardComplex.json; `completeSeam`/`completeCoseam`/`completeAugmentation` are tagged too). The `0 : X₁ ⟶ (dualStandardComplex k H).X 0` of the statement is compared with the `0` at the ihom object. Removing it needs Mathlib's `opFunctor`/`mapHomologicalComplex` objects to reduce at instance transparency (or a statement change, which is forbidden).",
+  "task": "port-debt-foundations-completeresolutionseam-1",
+  "date": "2026-10-07"
  }
 }

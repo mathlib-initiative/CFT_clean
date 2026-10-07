@@ -6470,16 +6470,16 @@
   "task": "port-debt-profinitecohomology-homologymackeycoinvariantsbasechar-1",
   "date": "2026-10-04"
  },
- "CFT.ProfiniteCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPushMid::maxHeartbeats=800000::indIso_hom_eq_midMap_outerMap_carrier": {
-  "cause": "perf",
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPushMid::upstream::indIso_hom_eq_midMap_outerMap_carrier": {
+  "cause": "upstream",
   "needs": [
    "Rep.barResolution",
    "Representation.trivial"
   ],
-  "note": "Heartbeat bump inherited from port-source (two giant-object junction whnf: the outer carrier peel plus `midMap_fold`). The three other port-source bumps of this module were measured dead and removed. Load-bearing set Mathlib-only (`Rep.barResolution` vs `barComplex`, `Representation.trivial`).",
-  "evidence": "All four bumps removed and rebuilt: `HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPushMid.lean:96:12: (deterministic) timeout at whnf, maximum number of heartbeats (200000)` for this theorem only; the bump restored on it alone, module green.",
-  "task": "port-profinitecohomology-l12-1",
-  "date": "2026-10-02"
+  "note": "RELOCATED, not reduced (PORT_STANDARD rule 6): the `maxHeartbeats 800000` bump on this theorem was removed (port-debt task), but its proof term still fails the `.implicit` re-check on Mathlib-only constants: the `≫` junction of Mathlib's `inhomogeneousChainsIso` (codomain `(barComplex k G).coinvariantsTensorObj _`) with `coinvariantsTensorResProjectiveResolutionIso` (domain via `(barResolution k G).complex`) and the restricted-bar `groupHomologyIso`'s `Representation.trivial` augmentation are defeq only by unfolding `Rep.barResolution`. Same junction Mathlib's own `groupHomology.indIso` is built over; no `CFT` constant is load-bearing (seamcheck needs_ours = []).",
+  "evidence": "seamcheck (.lake/seams.json) row line 96: needs [Rep.barResolution, Representation.trivial], needs_ours [], default default-ok. The heartbeat bump itself was dead once the statement wrote `Rep.ind.{_, _, _, u}`: the declaration compiles under `set_option maxHeartbeats 40000 in` (scratch `lake env lean`), and fails at 40000/150000 without the annotation (`97:12: (deterministic) timeout at whnf`). Elaborated type checked `Expr ==` against port-source's statement.",
+  "task": "port-debt-profinitecohomology-homologyrestrictionshapirocoeffalignmentdegonenaturalitypushmid-1",
+  "date": "2026-10-07"
  },
  "CFT.ClassFormations.DeflationLayerNegLift::backward.isDefEq.respectTransparency.types=false::deflationTateNegLift_cycles": {
   "cause": "upstream",

@@ -6623,25 +6623,41 @@
   ],
   "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l18-1; the CFT wrappers `wholeInfTransTateTerm`/`wholeTransitionLift*` are tagged `implicit_reducible`). The chain-generator computation reads the Tate term `(tateComplex _).X (Int.negSucc n)` as the chains term, which holds only by unfolding Mathlib's `CochainComplex.ConnectData.cochainComplex`/`X` and `tateComplexFunctor`; without the flag the `rw`s fail to find their pattern."
  },
- "CFT.ClassFormations.WholeLayerHomologyCompact::backward.isDefEq.respectTransparency.types=false::wholeLayerLayer_continuous_transition_of_lift": {
+ "CFT.ClassFormations.WholeLayerHomologyCompact::upstream::wholeLayerLayer_continuous_transition_of_lift": {
   "cause": "upstream",
   "needs": [
    "HomologicalComplex.shortComplexFunctor'",
+   "HomologicalComplex.shortComplexFunctor",
+   "Homeomorph.symm",
    "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
-   "Equiv.toHomeomorphOfIsInducing"
+   "Submodule.mkQ",
+   "Equiv.toHomeomorphOfIsInducing",
+   "AddEquiv.symm"
   ],
-  "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l18-1). The homology-model equivalences are typed at `(K.sc i).moduleCatLeftHomologyData.H` while the quotient topology lives on `ker ⧸ range` of `HomologicalComplex.shortComplexFunctor'`; the carriers agree only by unfolding those Mathlib definitions (same seam as `flexLayer_continuous_transition_of_lift`)."
+  "note": "RELOCATED, not reduced: the inherited `set_option backward.isDefEq.respectTransparency.types false in` was removed in task port-debt-classformations-wholelayerhomologycompact-1 — the quotient-descent step `simp only [Function.comp_apply, Submodule.mkQ_apply]; exact (hdesc z).symm` became the plain `exact (hdesc z).symm` (simp refused the target, which is not type-correct at `.implicit`: `Submodule.Quotient.mk (ψ_Z z) : ker ⧸ range` sits where `wholeLayerQuot = ↑moduleCatLeftHomologyData.H` is expected). The proof now elaborates at standard transparency with no `change`/`show` added, but the row still fails the `.implicit` re-check on Mathlib-only constants (seamcheck .lake/seams.json: needs_ours = [], first mismatch `ARG ⇑φ : ↑(CFT.ClassFormations.wholeLayerSc A V i).X₂ →   ↑(CFT.ClassFormations.wholeLayerSc A U         i).X₂ ≠ ↑((tate…`). The mismatch is Mathlib's homology-carrier design — `ShortComplex.moduleCatLeftHomologyData.H := ↧(ker ⧸ range)` read through `Submodule.Quotient.mk`, `HomologicalComplex.sc`/`sc'` objects, `tateCohomologyFunctor`/`CochainComplex.ConnectData` carriers — and much of it sits in the port-source statement itself (e.g. `Submodule.Quotient.mk z` at type `wholeLayerQuot`), so it cannot be removed here. Mirrors `CFT.ClassFormations.FlexibilityLayerCompact::upstream::flexLayer_continuous_transition_of_lift`. Replaces the former `.types=false` annotation of port-classformations-l18-1.",
+  "task": "port-debt-classformations-wholelayerhomologycompact-1",
+  "date": "2026-10-07"
  },
- "CFT.ClassFormations.WholeLayerHomologyCompact::backward.isDefEq.respectTransparency.types=false::wholeTransitionLift_desc": {
+ "CFT.ClassFormations.WholeLayerHomologyCompact::upstream::wholeTransitionLift_desc": {
   "cause": "upstream",
   "needs": [
    "HomologicalComplex.homologyFunctor",
    "HomologicalComplex.shortComplexFunctor'",
-   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
+   "LinearMap.ker",
    "CategoryTheory.Iso.toLinearEquiv",
-   "tateCohomologyFunctor"
+   "HomologicalComplex.shortComplexFunctor",
+   "tateComplexFunctor",
+   "groupHomology",
+   "tateCohomologyFunctor",
+   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
+   "Set.singleton",
+   "LinearEquiv.ofLinearMap",
+   "HomologicalComplex.homology",
+   "AddEquiv.symm"
   ],
-  "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l18-1). The goal is restated in the raw `moduleCatHomologyIso` spelling of `wholeLayerHomologyEquiv` and the transition's four homology factors are typed at `tateCohomologyFunctor`/`homologyFunctor` objects; matching them needs Mathlib's `shortComplexFunctor'`/`moduleCatLeftHomologyData` unfolded (same seam as `flexTransitionLift_desc`)."
+  "note": "RELOCATED, not reduced: the inherited `set_option backward.isDefEq.respectTransparency.types false in` was removed in task port-debt-classformations-wholelayerhomologycompact-1 — the factor peel `rw [h1, h2, h3, wholeInfTransTateIso_hom_mkQ …]` (pattern refused at `.implicit`: the factor composite is typed at `(tateCohomologyFunctor _).obj _`/`homologyFunctor` objects while the arguments live at `sc.homology`) became a `congrArg`/`Eq.trans` chain through `deflationHomology`, `tateNegIsoHomology.inv` and `tateCohomologyIsoOfCompatiblePair.hom` (pointwise by unification); the existing goal-restating `change` is kept, none added, and the then-unused simp argument `LinearMap.comp_apply` was dropped. The proof now elaborates at standard transparency, but the row still fails the `.implicit` re-check on Mathlib-only constants (seamcheck .lake/seams.json: needs_ours = [], first mismatch `ARG Submodule.Quotient.mk   z : ↥(ModuleCat.Hom.hom (CFT.ClassFormations.wholeLayerSc A V i).g).ker ⧸   (CFT.ClassFormat…`). The mismatch is Mathlib's homology-carrier design — `ShortComplex.moduleCatLeftHomologyData.H := ↧(ker ⧸ range)` read through `Submodule.Quotient.mk`, `HomologicalComplex.sc`/`sc'` objects, `tateCohomologyFunctor`/`CochainComplex.ConnectData` carriers — and much of it sits in the port-source statement itself (e.g. `Submodule.Quotient.mk z` at type `wholeLayerQuot`), so it cannot be removed here. Mirrors `CFT.ClassFormations.FlexibilityLayerCompact::upstream::flexTransitionLift_desc`. Replaces the former `.types=false` annotation of port-classformations-l18-1.",
+  "task": "port-debt-classformations-wholelayerhomologycompact-1",
+  "date": "2026-10-07"
  },
  "CFT.Cup.TateExplicit::backward.isDefEq.respectTransparency.types=false::cochainCup_Dstd_negTwo_one_iCycles_apply": {
   "cause": "upstream",

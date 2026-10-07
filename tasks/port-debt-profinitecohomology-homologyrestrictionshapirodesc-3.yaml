@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-homologyrestrictionshapirodesc-3
 title: 'Debt reduction: ProfiniteCohomology/HomologyRestrictionShapiroDesc — 26 set_option, 23 erw: rw-chain indBaseChangeUnderlying,
   G7 on Df, else annotate'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'This module was already worked hard: desc-1 (4 sessions) took set_option 39->26, erw 38->23, maxHeartbeats 1->0;
@@ -99,3 +99,28 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 26, "erw": 23, "change": 6, "respectTransparency": 26, "heartbeats_or_recdepth": 0}.
+
+  ## Session 1 outcome (2026-10-07)
+
+  Counts (port/cft -> this task): `set_option … in` core 26 -> 19 (respectTransparency 19 -> 13,
+  instanceSearchTypes 3 -> 2, .types 4 -> 4); `erw` tactic calls 16 -> 13 (lemma-sites 23 -> 20);
+  `change` 6 -> 6 (unchanged, none added); hidden `ours` 0; sigdiff vs port/cft `rule 5 OK`.
+  Of the 7 removed markers, 2 are genuine reductions (Group A rows are seam-free at `.implicit`) and 5 are
+  RELOCATED (rule 6: rows still fail `.implicit` on Mathlib-only constants and now carry a top-level
+  `::upstream::<decl>` annotation).
+
+  | Site | Group | Outcome |
+  |---|---|---|
+  | indBaseChangeUnderlying_indVmk / _mk (2 RT) | A | FIXED: `simp [def,…]` -> recorded `rw [IndV.mk, …, indBaseChangeUnderlying, Coinvariants.lift_mk, …, mapDomainLinearMap_single, IntertwiningMap.coe_toLinearMap]`; both rows OK at `.implicit`; markers + 2 `construction` annotations removed; verdict indBaseChangeUnderlying.json gets the `tried` record (stays api-lemma, never tagged) |
+  | Df_comm_single (RT + IST, 3 (T) erw) | B | erws FIXED, markers RELOCATED: new `@[implicit_reducible] resBarSingle` (transparent re-typing of `Finsupp.single x (single g r)` onto the res-bar `.X i`), `single_eq_resBarSingle` (rfl), `Df_resBarSingle`, `resBarD_resBarSingle`; proof is a plain `rw` chain. Row still hidden-FAIL on Rep.barResolution / mapProjectiveResolution (statement-level object seam) -> `::upstream::Df_comm_single` |
+  | coinvResBarD_mk (RT) | B | RELOCATED: dead marker (hygiene-1 recorded not load-bearing) removed with no repair -> `::upstream::coinvResBarD_mk` |
+  | crossIndHom_Df_gen (RT, 1 (T) erw) | B | marker RELOCATED (dead, removed with no repair) -> `::upstream::crossIndHom_Df_gen`; erw KEPT: strict `rw [Df_mk]` fails without the flag, and the resBarSingle route fails because the generator is typed on `res S₁.subtype ((barComplex k G₁).X i)` (Mathlib barResolution/barComplex seam; recorded in Df.json `tried`) |
+  | indChangeOfGroup_chainNaturality_gen (RT) | B | RELOCATED (dead marker, no repair) -> `::upstream::indChangeOfGroup_chainNaturality_gen` |
+  | changeOfGroupNormalFormWitness_eq_coinvChangeMap, indIso_homologyIsoNaturality, groupHomology.indIso_naturality, stepCLhsComm, stepC_barMapψ_covers_aug | C | confirmed, untouched: each keeps its cause comment / annotation; named defs (coinvChangeHom, coinvChangeMap) have verdicts |
+  | D, barFreeMapφ, barMapφ, D_eq_*, indChangeOfGroup_chainNaturality, indIso_chainNaturality, changeOfGroupNormalFormWitness(_naturality), barMapψ_chainNaturality, barPi_f0_*, stepCRhsComm | D | confirmed: all 19 remaining markers map to an annotation (2 IST bundled under their decl's RT key) |
+
+  Lessons:
+  - Next time a `construction`-annotated generator lemma is proved by `simp [def, …]`, first try the recorded `rw [def, lift_mk, …]` chain (desc-2 idiom): here it made both rows seam-free and showed the recorded "Mathlib remainder" diagnosis was a `simp`-dsimp artefact.
+  - Next time a (T)/(B) erw comes from a `Finsupp.single` element fed to a mapped-resolution differential, add an `@[implicit_reducible]` re-typing wrapper (`resBarSingle`) plus one `rfl` crossing lemma, then state the generator lemmas on the wrapper: the erws become plain `rw` — but the row itself stays a Mathlib object seam if the *statement* crosses carriers, so expect RELOCATED, not OK.
+  - Watch for markers that an earlier ledger task recorded as "NOT load-bearing": they can be dropped without repair (rule 6 relocation with a top-level `::upstream::` key); verify with a whole-module scratch copy (`lake env lean .lake/scratch/X.lean`, ~21 s for this module).
+

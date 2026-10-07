@@ -133,6 +133,7 @@ relabel).  Exposing it as a named iso lets us state the ModuleCat-level primal m
 `cofinalNonposASidePrimalMatch` and rewrite `cofinalNonposASideFactor` to
 `pontryaginDualLayerCongr` of it (bridge lemma `cofinalNonposASideFactor_eq`). -/
 -- blueprint.tex cf:nakayama-tate-profinite (i ≤ 0, A-side dualization iso, ModuleCat level)
+@[implicit_reducible]
 noncomputable def cofinalNonposASideFactorIso (i : ℤ) (hi : i ≤ 0)
     (U : OpenNormalSubgroup G) :
     letI : (U : Subgroup G).Normal := U.isNormal'
@@ -184,8 +185,8 @@ private lemma cofinalNonposASide_functor_map_degree_cast {k H : Type}
   subst h; simp
 
 set_option backward.isDefEq.respectTransparency false in
-omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] [Module.Finite ℤ A]
-  [Module.Free ℤ A] in
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+omit [Module.Finite ℤ A] [Module.Free ℤ A] in
 /-- **Ordinary group-cohomology core of the A-side primal match** (`i ≤ 0`).
 After stripping the Tate/group comparison isos `tateCohomologyIsoGroupCohomology`,
 the primal A-side match reduces to this ordinary group-cohomology square: the
@@ -334,6 +335,7 @@ theorem cofinalNonposASidePrimalMatch (i : ℤ) (hi : i ≤ 0)
   rw [cofinalNonposASideOrdinarySquare A f (2 - i).toNat]
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] [Module.Free ℤ A] in
 /-- **A-side leg identity for the nonpos residual clause** (`i ≤ 0`, deliverable
 `class-formations-8-1-1-1-2-1-3-1-2-2-1-1-3-2-2`).
@@ -394,8 +396,6 @@ theorem cofinalNonposASideLeg (i : ℤ) (hi : i ≤ 0)
     cofinalNonposASideFactor_eq, finiteHeartAInflationCMH, MonoidHom.comp_apply,
     MulEquiv.coe_toMonoidHom, ContinuousMonoidHom.coe_toMonoidHom,
     pdlc_apply', pdlc_symm_apply', PontryaginDual.map_apply, layerHomToMulCont_apply]
-  erw [PontryaginDual.map_apply, layerHomToMulCont_apply]
-  erw [PontryaginDual.map_apply, layerHomToMulCont_apply]
   exact congrArg (fun z => χ (Multiplicative.ofAdd z)) happ
 
 end CFT.ClassFormations

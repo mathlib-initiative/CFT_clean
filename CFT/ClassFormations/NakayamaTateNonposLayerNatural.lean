@@ -207,6 +207,7 @@ comparison
 carrying no change-of-group content.  Same `f3` `let` as
 `cofinalHomSideNonposLayerPontryaginEquiv`. -/
 -- blueprint.tex cf:nakayama-tate-profinite (i ≤ 0, cofinal A-side dualization factor f3)
+@[implicit_reducible]
 noncomputable def cofinalNonposASideFactor (i : ℤ) (hi : i ≤ 0)
     (U : OpenNormalSubgroup G) :
     letI : (U : Subgroup G).Normal := U.isNormal'
@@ -283,6 +284,7 @@ object action of the restricted A-side functor
 `(trivializingProperty A).ι ⋙ aSideLayerDualFunctor A (2 - i).toNat`, as a
 `MonoidHom` — the target side of the naturality square. -/
 -- blueprint.tex cf:nakayama-tate-profinite (i ≤ 0, A-side deflation-dual transition)
+@[implicit_reducible]
 noncomputable def cofinalNonposATransition (i : ℤ) (hi : i ≤ 0)
     {V W : (trivializingProperty A).FullSubcategory} (f : V ⟶ W) :
     haveI := neZero_twoSubToNat hi

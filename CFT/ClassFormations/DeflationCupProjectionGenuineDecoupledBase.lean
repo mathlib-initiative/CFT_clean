@@ -182,6 +182,45 @@ theorem deflGenuine_output_inflation_tateCocycleClass
     (Rep.quotientToInvariants M π.ker) 2 y hy]
   exact CFT.ProfiniteCup.tateInf_tateCocycleClass M π.ker 2 (by decide) y hy
 
+-- blueprint.tex foundations:inf (Def. 1.15) — surjective inflation on a degree-2 cocycle class
+omit [DecidableEq Γ'] [DecidableEq Γ] in
+/-- **Surjective inflation on a degree-`2` cocycle class (call-site form).**
+`tateSurjInflation_tateCocycleClass_gen` at `n = 2`, stated at the integer literal degree
+`2` that the `(0, 2)`-cup produces in `deflCupGenuine'_base` (the general lemma reads the
+degree as the cast `((2 : ℕ) : ℤ)`, which keyed `rw` does not match against `2`). -/
+theorem tateSurjInflation_two_tateCocycleClass (π : Γ' →* Γ) (M : Rep ℤ Γ)
+    (y : (Fin 2 → Γ) → M) (hy : inhomogeneousCochains.d M 2 y = 0) :
+    (tateSurjInflation π M 2 (le_refl 2)).hom (CFT.Cup.tateCocycleClass M 2 y hy)
+      = CFT.Cup.tateCocycleClass (Rep.res π M) 2
+          (CFT.Cup.pull π (𝟙 (Rep.res π M)) 2 y)
+          (CFT.Cup.d_pull_eq_zero π (𝟙 (Rep.res π M)) 2 y hy) :=
+  tateSurjInflation_tateCocycleClass_gen π M 2 le_rfl y hy
+
+-- blueprint.tex cup:tate-explicit (p = 0 branch) — explicit `(0, 2)` cup on cocycle classes
+/-- **Explicit `(0, 2)` cup (call-site form).**  `CFT.Cup.tateCup_explicit_p0` at `q = 2`,
+stated at the integer literal second-slot degree `2` of the `(0, 2)`-cup in
+`deflCupGenuine'_base` (the general lemma reads it as the cast `((2 : ℕ) : ℤ)`, which keyed
+`rw` does not match against `2`), with the output class written as a `tateCocycleClass`. -/
+theorem tateCup_explicit_p0_two {k G : Type} [CommRing k] [Group G] [Finite G]
+    (A B C : Rep k G)
+    (φ : A ⊗ B ⟶ C) (x : A.ρ.invariants)
+    (y : (Fin 2 → G) → B) (hy : inhomogeneousCochains.d B 2 y = 0) :
+    (CFT.Cup.tateCup (k := k) (G := G) A B C φ 0 2).hom
+        (CFT.Cup.tateH0Class A x ⊗ₜ[k] CFT.Cup.tateCocycleClass B 2 y hy) =
+      haveI : NeZero (0 + 2) := ⟨by decide⟩
+      have hcocycle : inhomogeneousCochains.d C (0 + 2)
+          (fun g => φ.hom (CFT.Cup.cupCochain A B 0 2 (fun _ => (x : A)) y g)) = 0 := by
+        have hx0 : (inhomogeneousCochains.d A 0).hom (fun _ => (x : A)) = 0 := by
+          ext g
+          simp [inhomogeneousCochains.d, x.2 (g 0), Pi.zero_apply (M := fun _ => A)]
+        exact CFT.Cup.d_cochain_comp_eq_zero φ _
+          (CFT.Cup.cupCochain_cocycle A B 0 2 (fun _ => (x : A)) y hx0 hy)
+      (eqToHom (congrArg (tateCohomology C)
+          (by norm_num : ((0 + 2 : ℕ) : ℤ) = (0 : ℤ) + 2))).hom
+        (CFT.Cup.tateCocycleClass C (0 + 2)
+          (fun g => φ.hom (CFT.Cup.cupCochain A B 0 2 (fun _ => (x : A)) y g)) hcocycle) :=
+  CFT.Cup.tateCup_explicit_p0 A B C φ x 2 y hy
+
 -- blueprint.tex foundations:conj (Prop. 1.18) -- degree-0 inv companion of the compatible-pair iso
 /-- **Inverse-direction degree-`0` companion of the compatible-pair Tate iso on an
 `H0` class.**  The inverse `(tateCohomologyIsoOfCompatiblePair e phi 0).inv` sends
@@ -258,9 +297,9 @@ theorem deflGenuine_inner_factor {k : Type} [CommRing k]
 
 -- blueprint.tex eq:finrec-infl-cup — pointwise cochain identity of the `(0, 2)` base slot
 omit [Finite Γ'] [Finite Γ] [DecidableEq Γ'] [DecidableEq Γ] in
--- Declared seam: needs `CFT.Cup.pull`, `resFixedTrivIso` (verdicts: api-lemma; see
--- dashboard/annotations.json).
-set_option backward.isDefEq.respectTransparency false in
+-- Upstream seam (dashboard/annotations.json `::upstream::`): `hcompat`'s two sides are typed
+-- over `res e Bbar ⊗ res e A` vs `res e (Bbar ⊗ A)`, defeq only through Mathlib's monoidal
+-- structure on `Rep.res`; `pull`/`resFixedTrivIso` are consumed through their apply lemmas.
 /-- **Cochain core of the base slot `(0, 2)`.**  For the `χ`-matched invariant `xbar` of
 `x₀` (`hxbar_def`, the choice made by `exists_invariant_of_compatiblePair`) and any
 `2`-cochain `yc`, the inflation of the `chiD`-transported downstairs cup cochain
@@ -303,7 +342,8 @@ theorem deflCupGenuine'_base_cochain_eq (π : Γ' →* Γ) (hπ : Function.Surje
   -- quotient labels `e [g i] = π (g i)` are relabelled, and BOTH degree-`(0,2)`
   -- cup cochains are collapsed through `pairing_cupCochain_zero`/`leftCupHom`.
   funext g
-  simp only [CFT.ProfiniteCup.infCochain, CFT.Cup.pull_apply]
+  simp only [CFT.ProfiniteCup.infCochain]
+  rw [CFT.Cup.pull_apply]
   -- Relabel the quotient group elements `e [g i] = π (g i)`.
   have hg : (fun i => (kerQuotEquiv π hπ).toMonoidHom
         (QuotientGroup.mk' π.ker (g i))) = (fun i => π (g i)) := by
@@ -344,7 +384,9 @@ theorem deflCupGenuine'_base_cochain_eq (π : Γ' →* Γ) (hπ : Function.Surje
   let : Module ℤ ↑D := D.hV2
   let : Module ℤ ↥(Representation.invariants (MonoidHom.comp D.ρ π.ker.subtype)) :=
     (Representation.invariants (MonoidHom.comp D.ρ π.ker.subtype)).module
-  -- only the first `Rep.comp_apply` and `tensor_apply` need the default-transparency rewrite
+  -- only the first `Rep.comp_apply` and `tensor_apply` need `erw`: the element is typed over
+  -- `res e (Bbar ⊗ A)`, the composite out of `res e Bbar ⊗ res e A` (`hcompat`); annotated
+  -- `upstream` in dashboard/annotations.json (`::erw=::deflCupGenuine'_base_cochain_eq`, `::1`).
   erw [Rep.comp_apply]
   rw [Rep.comp_apply]
   erw [Representation.IntertwiningMap.tensor_apply]
@@ -353,7 +395,7 @@ theorem deflCupGenuine'_base_cochain_eq (π : Γ' →* Γ) (hπ : Function.Surje
       (Rep.Hom.hom (Rep.ofHom (D.ρ.quotientToInvariants_lift π.ker)))
           ((ConcreteCategory.hom (fixedRepMap (B ⊗ Rep.res π A) D φ' π.ker)) Z)
         = (Rep.Hom.hom φ') (Z : ↑(B ⊗ Rep.res π A)) := fun _ => rfl
-  rw [hqf, tensorCoeff_hom_apply_tmul, Rep.id_apply]
+  rw [hqf, tensorCoeff_hom_apply_tmul, Rep.id_apply, resFixedTrivIso_hom_hom_apply]
   rfl
 
 -- blueprint.tex eq:finrec-infl-cup — DECOUPLED genuine deflation–cup base slot `(0, 2)`
@@ -397,20 +439,23 @@ theorem deflCupGenuine'_base (π : Γ' →* Γ) (hπ : Function.Surjective π)
   rw [deflGenuine_inner_factor π hπ χ
     (CFT.ProfiniteCohomology.invariantsInclToFixed B π.ker x₀)]
   -- RHS reduction (machine-checked, landed): push the honest degree-`2` inflation
-  -- through the `A`-cocycle class (`tateSurjInflation_tateCocycleClass_gen`), then
+  -- through the `A`-cocycle class (`tateSurjInflation_two_tateCocycleClass`), then
   -- make the `Γ'`-cup explicit at the native `(0, 2)` orientation
-  -- (`tateCup_explicit_p0`).  The RHS is now the explicit cocycle class
+  -- (`tateCup_explicit_p0_two`; both restated at the goal's literal degree `2`, so plain
+  -- `rw` matches).  The RHS is now the explicit cocycle class
   -- `tateCocycleClass D (0 + 2) (fun g => φ'.hom (cupCochain B (res π A) 0 2 …))`.
-  erw [tateSurjInflation_tateCocycleClass_gen π A 2 (by norm_num) yc hyc]
-  erw [CFT.Cup.tateCup_explicit_p0 B (Rep.res π A) D φ' x₀ 2
+  rw [tateSurjInflation_two_tateCocycleClass π A yc hyc]
+  rw [tateCup_explicit_p0_two B (Rep.res π A) D φ' x₀
     (CFT.Cup.pull π (𝟙 (Rep.res π A)) 2 yc)
     (CFT.Cup.d_pull_eq_zero π (𝟙 (Rep.res π A)) 2 yc hyc)]
   -- Make the LHS `Γ`-cup explicit at the native `(0, 2)` orientation.
   set xbar := Classical.choose (exists_invariant_of_compatiblePair (kerQuotEquiv π hπ) χ
     (CFT.ProfiniteCohomology.invariantsInclToFixed B π.ker x₀)) with hxbar_def
-  erw [CFT.Cup.tateCup_explicit_p0 Bbar A Dbar phibar xbar 2 yc hyc]
+  rw [tateCup_explicit_p0_two Bbar A Dbar phibar xbar yc hyc]
   -- Push the `chiD` compatible-pair transport onto the cochain, turning the LHS
   -- inner class into a `tateCocycleClass (Rep.quotientToInvariants D π.ker) 2 (pull …)`.
+  -- `erw`: the match K-reduces two `eqToHom` degree casts (annotated `upstream`,
+  -- `::erw=::deflCupGenuine'_base`).
   erw [tateCohomologyIsoOfCompatiblePair_hom_tateCocycleClass (kerQuotEquiv π hπ) chiD
     (fun g => phibar.hom (((CFT.Cup.cupCochain Bbar A 0 2) fun _ => (xbar : Bbar)) yc g))]
   have : NeZero ((0 : ℤ) + 2).toNat := ⟨by decide⟩

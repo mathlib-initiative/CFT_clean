@@ -82,14 +82,12 @@ theorem cofinalResidualQuotientEquiv_trans_symm (U : OpenNormalSubgroup G) :
   rw [MulEquiv.trans_apply, cofinalResidualQuotientEquiv_mk,
     QuotientGroup.quotientQuotientEquivQuotient_symm_mk, MulEquiv.refl_apply]
 
--- Proof length (~60 lines): necessary as written.  Half of it is the four `Module ℤ := ….hV2`
--- instances that the `LinearMap.ext` step on `Rep.res`/`ihom` carriers needs on rc3
--- (`BUMP.md` §A.1; without them: "synthesized type class instance is not definitionally equal",
--- and `ext` finds no extensionality lemma).  Extracted already: the element derivation
--- (`cofinalNonposHomSlotReconcile`, the port-source proof was 160 lines in one block) and the
--- group-iso identity (`cofinalResidualQuotientEquiv_trans_symm`).  Extracting the coefficient
--- identity `hφ` would restate the `_trans` composite coefficient iso (~15 lines) for a single
--- use.  The strategy (fuse into one compatible pair, then `_congr_group`) is direct, not circular.
+-- Proof length (~40 lines, a third comments): necessary.  Extracted already: the element
+-- derivation (`cofinalNonposHomSlotReconcile`; the port-source proof was 160 lines in one block)
+-- and the group-iso identity (`cofinalResidualQuotientEquiv_trans_symm`).  The explicit-`hV2`
+-- `@LinearMap.ext` replaced the four hand-written `Module ℤ` instances.  The strategy (fuse into
+-- one compatible pair, then `_congr_group`) is direct, not circular.  The closing `rfl` of `hφ`
+-- is a declared seam (see `dashboard/annotations.json`).
 omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **The iso identity behind `cofinalNonposHomSlotReconcile`.**  On Tate cohomology,
@@ -143,37 +141,14 @@ theorem cofinalNonposHomSlotReconcile_iso (A C : Rep ℤ G) (i : ℤ)
     -- with all `res`/`Iso.refl` legs identity on vectors) equals the residual
     -- layer coefficient iso `lN = homFixedRepIso (A^U) (C^U) N`.  Both restrict an
     -- `N`-fixed hom `A^U → C^U` to `(A^U)^N → (C^U)^N`.
-    let : Module ℤ (↑(Rep.quotientToInvariants (A.quotientToInvariants (U : Subgroup G))
-        ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G)))) : Type) :=
-      (Rep.quotientToInvariants (A.quotientToInvariants (U : Subgroup G))
-        ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G)))).hV2
-    let : Module ℤ (↑(Rep.quotientToInvariants (C.quotientToInvariants (U : Subgroup G))
-        ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G)))) : Type) :=
-      (Rep.quotientToInvariants (C.quotientToInvariants (U : Subgroup G))
-        ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G)))).hV2
-    let : Module ℤ (↑(Rep.res (MulEquiv.refl ((G ⧸ (U : Subgroup G)) ⧸
-          (U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G)))).toMonoidHom
-        (Rep.quotientToInvariants ((Rep.ihom (A.quotientToInvariants (U : Subgroup G))).obj
-          (C.quotientToInvariants (U : Subgroup G)))
-          ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G)))))) :=
-      (Rep.res (MulEquiv.refl ((G ⧸ (U : Subgroup G)) ⧸
-          (U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G)))).toMonoidHom
-        (Rep.quotientToInvariants ((Rep.ihom (A.quotientToInvariants (U : Subgroup G))).obj
-          (C.quotientToInvariants (U : Subgroup G)))
-          ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))))).hV2
-    let : Module ℤ (↑((Rep.ihom
-          (Rep.quotientToInvariants (A.quotientToInvariants (U : Subgroup G))
-            ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))))).obj
-        (Rep.quotientToInvariants (C.quotientToInvariants (U : Subgroup G))
-          ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G)))))) :=
-      ((Rep.ihom (Rep.quotientToInvariants (A.quotientToInvariants (U : Subgroup G))
-          ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))))).obj
-        (Rep.quotientToInvariants (C.quotientToInvariants (U : Subgroup G))
-          ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))))).hV2
-    refine LinearMap.ext fun x => ?_
-    refine LinearMap.ext fun aa => ?_
-    refine Subtype.ext ?_
-    refine Subtype.ext ?_
+    refine @LinearMap.ext ℤ ℤ _ _ _ _ _ _ (Rep.hV2 _) (Rep.hV2 _) _ _ _ fun x => ?_
+    simp only [Representation.IntertwiningMap.toLinearMap_apply]
+    refine (?_ : (homFixedRepIsoOfSubgroup (A.quotientToInvariants (U : Subgroup G))
+      (C.quotientToInvariants (U : Subgroup G))
+      ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G)))
+      (cofinalResidualTrivialAction A U)).hom.hom x = _)
+    refine @LinearMap.ext ℤ ℤ _ _ _ _ _ _ (Rep.hV2 _) (Rep.hV2 _) _ _ _ fun aa => ?_
+    refine Subtype.ext (Subtype.ext ?_)
     rfl
 
 omit [TotallyDisconnectedSpace G] in

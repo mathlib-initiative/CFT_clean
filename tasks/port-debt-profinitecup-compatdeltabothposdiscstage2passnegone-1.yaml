@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecup-compatdeltabothposdiscstage2passnegone-1
 title: 'Debt reduction: CompatDeltaBothPosDiscStage2PassNegOne — 3 set_option, 0 erw: restate linearYonedaObj carrier else
   upstream-annotate'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'All 3 scoped core flags are `backward.isDefEq.respectTransparency.types false` on one seam: Mathlib''s `ChainComplex.linearYonedaObj`
@@ -99,3 +99,20 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 0, "heartbeats_or_recdepth": 0, "respectTransparency": 3}.
+
+  2026-10-03 worker session: counts before = after: set_option (core, `respectTransparency.types false`) 3 -> 3,
+  erw 0 -> 0, change 0 -> 0. Lean file unchanged; deliverable is the annotation gap (0 -> 3 `upstream` entries in
+  dashboard/annotations.json, keys `CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2PassNegOne::backward.isDefEq.respectTransparency.types=false::<decl>`).
+  Seamcheck (.lake/seams.json, before): 8 FAIL rows, needs_ours = [] on every row (hidden_needs_ours 0,
+  hidden_needs_upstream_only 6: homCochainComplex_d_hom₃, iCycles_comp_eqToHom_apply₃, bridge_inv_eqToHom_apply₃,
+  homologyπ_comp_eqToHom_apply₃, tateNegOneClass_eq_bridgeInv_homologyπ — eqToHom/Eq.mpr or linearYonedaObj only; after: same).
+  Per-site outcome:
+  | site | decl | outcome |
+  | 1 (l.121) | homCochainComplex_X_eqToHom_apply₃ | annotated upstream. No flag: `subst h; simp` leaves `u = 𝟙 _ ≫ u`; `exact (Category.id_comp u).symm` compiles but seamcheck still FAILs (needs unop/linearYonedaObj/linearYoneda) = relocation, so flag kept. The statement itself feeds a carrier element to `≫`, so no proof can be clean at .implicit without a statement change. |
+  | 2 (l.182) | cyclesCup_two_term_eq_toCycles₃ | annotated upstream. No flag: `rw [iCycles_cyclesMk₃]` finds no occurrence (Hom-typed `a₁` vs carrier `x`). |
+  | 3 (l.362) | profiniteCup_delta_both_posDisc_neg_stage2a_negOne | annotated upstream. No flag: rewrites at l.419/l.473 fail (same carrier mismatch). |
+  Removal blocked on upstream #32840 / `linearYonedaObjXIso` (M23-M25).
+  Lessons:
+  - Next time, on a `linearYonedaObj` carrier site whose *statement* passes a carrier element as a morphism (or the reverse), skip the removal attempt: no proof can pass seamcheck at .implicit without changing the statement, and `exact`-ing the defeq only moves the row to hidden-upstream (relocation under rule 6).
+  - Next time, test all flags in one go: delete every flag and run `lake env lean <file>` (~6 s for this module) instead of rebuilding per site; read errors and seamcheck `needs` from `.lake/seams.json` `modules[0].fails`.
+  - Watch for: `dashboard/annotations.json` is not globally sorted (`list(keys)==sorted(keys)` is False), so insert next to the sibling module's keys with an order-preserving json rewrite (indent=1, ensure_ascii=False) to keep the diff to the added lines.

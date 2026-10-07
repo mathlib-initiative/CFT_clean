@@ -1,0 +1,87 @@
+schema_version: '1'
+id: port-debt-foundations-finiterepzeromodelcochain-1
+title: 'Debt reduction: CFT.Foundations.FiniteRepZeroModelCochain — 3 set_option, 0 erw: name the subgroupMap + mapHomologicalComplex
+  defeq bridges, drop flags'
+status: open
+priority: default
+depends_on: []
+summary: 'Module carries 3 scoped `backward.isDefEq.respectTransparency false` flags (one each on the def `cochainEquiv`,
+  the lemma `cochainEquiv_comm_d`, the theorem `isZero_groupCohomology_model_iff`), 0 erw, 3 `change` tactics. All three sites
+  are the same shape: a proof closes a plain-Mathlib-def spelling clash with a bare `rfl`/`show … from rfl` that only typechecks
+  at default transparency. Two have a direct honest fix — make the bridge explicit with the in-file lemma `coe_subgroupMap_symm`
+  (comm_d ρ-term) and with the Mathlib `@[simps]` lemma `Functor.mapHomologicalComplex_obj_d` (theorem) — then drop the flag;
+  the def is a "try plain removal first" case. Any site that survives must have its stale `transparency-drift` placeholder
+  annotation replaced by a ledger-valid `upstream` annotation naming the Mathlib declaration. `change` must stay ≤ 3 and no
+  module def may become a hidden `ours` seam.'
+description: |
+  # Debt reduction — `CFT/Foundations/FiniteRepZeroModelCochain.lean`
+
+  **Task id:** `port-debt-foundations-finiterepzeromodelcochain-1`
+  **Module:** `CFT.Foundations.FiniteRepZeroModelCochain` (landed; level-1 Foundations leaf, 176 lines)
+  **Read via git only** (`git -C . show port/cft:<path>`); you build on branch `port/cft`. One file, disjoint from every other debt task.
+
+  ## Counts before
+  - scoped core `set_option` (NOT `linter.*`): **3** — all `backward.isDefEq.respectTransparency false in`
+    - line 65 → `def cochainEquiv`
+    - line 115 → `lemma cochainEquiv_comm_d`
+    - line 149 → `theorem isZero_groupCohomology_model_iff`
+  - `erw`: **0**
+  - `change` tactics (soft debt, before-number only): **3** (lines 61, 86, 156)
+  - `maxHeartbeats`/`maxRecDepth`: 0
+
+  ## Edison's principle (one sentence)
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and **reduction is removing the flag with an honest proof at standard transparency — never hiding the debt**.
+
+  ## The no-hiding test (a site is reduced only if ALL hold)
+  - The `set_option … in` line (or the `erw`) is **gone**, or it stays with a **ledger-valid annotation** (`upstream` naming the Mathlib decl, or `construction` whose defs have verdicts) — NOT the stale `transparency-drift` placeholder it has today. (The gate counts only `cause ∈ {construction, upstream, perf}` as valid; `transparency-drift` is ignored, and touching the proof removes the module's `inherited` exemption, so a kept-but-edited site WILL fail the gate without a valid annotation.)
+  - No `change`/`show`-only bridge was substituted for a removed flag; the module's **`change` count does not rise above 3**. (Removing the term-mode `show … from rfl` on lines 163-166 is fine — it is not a `change` tactic and does not affect the count; do not re-introduce it.)
+  - No `simp`/`unfold` of one of **our** defs (`cochainEquiv`, `modelSubgroup`) that seamcheck then reports as a hidden `ours` seam. Applying the proved *equation* lemmas `coe_subgroupMap_symm` and `res_ModelRep_ρ_apply` via `rw`/`simp only` is the honest goal-spelling fix (Part I §8, "state lemmas in the goal's spelling") and is NOT a def unfold — seamcheck flags unfolding a def's body, not applying a theorem. No marker moved onto a def; no file-level option; no `sorry`.
+  - No flag↔`erw` swap.
+  - No statement/hypothesis change: `python3 scripts/port_gate_check.py sigdiff port/cft` on the module prints **`rule 5 OK`**.
+
+  ## Inventory
+
+  | Line | Decl | Kind | Why the proof needs it | Honest approach | Hiding risk |
+  |---|---|---|---|---|---|
+  | 65 | `cochainEquiv` (def) | `respectTransparency=false` | `toFun`/`invFun` apply `f`/`F` through the carrier `((restrictScalars …).mapHomologicalComplex …).obj (inhomogeneousCochains …)).X n`; peeling it to the plain function space crosses only plain Mathlib defs (`ModuleCat.restrictScalars`, `Functor.mapHomologicalComplex`, `HomologicalComplex.X`, `CochainComplex.of` — note `inhomogeneousCochains` is itself `CochainComplex.of (fun n => ↧((Fin n → G) → A)) …` carrying its own upstream `respectTransparency false`). ModelRep already `@[implicit_reducible]` (verdict: tagged) — not the seam. | **Try plain removal first** (annotation: structural projection, likely fine strict). Else restate via composition of library equivs (Part I §13), or `upstream`-annotate the Mathlib carrier def. | no `unfold`/`simp [cochainEquiv]`; no marker-on-def; no `change` bridge |
+  | 115 | `cochainEquiv_comm_d` (lemma) | `respectTransparency=false` | ρ-term (line 132) closes with a **bare `rfl`** doing (a) `↑((e.subgroupMap H).symm (g₀ 0)) ≡ Shrink.mulEquiv Γ ↑(g₀ 0)` = the in-file equation lemma **`coe_subgroupMap_symm`**, and (b) the reindexed-argument agreement; `MulEquiv.subgroupMap` is a plain Mathlib def. | Make the bridge explicit at standard transparency: `simp only [coe_subgroupMap_symm]` (+ `congr 1`/`funext` for arg b) before the residual `rfl`; delete the flag. **Fallback:** if the flag still bites after the ρ-term fix (the real consumer may be the sum-term `exact map_zsmul _ _ _` / the `Fin.comp_contractNth` `show`), keep the flag and rewrite its `transparency-drift` annotation to `upstream` naming `MulEquiv.subgroupMap`. | no `change`/`show` bridge; no `simp`/`unfold` of `cochainEquiv`/`modelSubgroup` (applying the lemma `coe_subgroupMap_symm` as a rewrite is the honest fix, not a def unfold) |
+  | 149 | `isZero_groupCohomology_model_iff` (thm) | `respectTransparency=false` | `show ((mapHomologicalComplex …).obj X).d i (i+1) = restrictScalars.map (X.d i (i+1)) from rfl` (lines 163-166) unfolds `Functor.mapHomologicalComplex`. (The line-156 `change` unfolds the plain def `groupCohomology` — pre-existing soft debt, leave it.) | Replace the `show … from rfl` with the Mathlib `@[simps]` lemma **`Functor.mapHomologicalComplex_obj_d`** (`((F.mapHomologicalComplex c).obj K).d i j = F.map (K.d i j)`; the functor is `@[simps, implicit_reducible]`) inside the `rw` list; keep the `change`; delete the flag. Residual need (the `groupCohomology` unfold feeding the `change`, or the final `exact cochainEquiv_comm_d`) → keep flag and `upstream`-annotate naming `groupCohomology`. | keep `change` count ≤ 3; no re-introduced `show … from rfl`; no file-level option |
+
+  **Existing annotations (stale).** All three sites currently carry `"cause": "transparency-drift"`, `"note": "derived-from-file-level"` entries in `dashboard/annotations.json` (keys `CFT.Foundations.FiniteRepZeroModelCochain::backward.isDefEq.respectTransparency=false::{cochainEquiv,cochainEquiv_comm_d,isZero_groupCohomology_model_iff}` — confirmed present). These are legacy file-level-split placeholders, **not** ledger-valid causes (the gate's `judge` only honours `cause ∈ {construction, upstream, perf}`) — a surviving site must have its entry rewritten to `upstream`/`construction`. `dashboard/definitions/CFT.Foundations.ModelRep.json` exists (`verdict: tagged`, and its evidence records ModelRep was removed from the needs of all 7 prior hidden seams in this module); no verdict exists for `cochainEquiv`, `coe_subgroupMap_symm`, `res_ModelRep_ρ_apply`, or `isZero_groupCohomology_model_iff`.
+
+  ## Grouped plan (ordered by expected yield)
+  1. **Group 1 — `cochainEquiv_comm_d` ρ-term (line 115).** The handle `coe_subgroupMap_symm` already exists in-file (proved honestly at standard transparency, no flag on it) and the annotation prescribes it. `simp only [coe_subgroupMap_symm]` (+ `funext`/`congr 1` if needed) then the residual `rfl`; drop the flag. If the residual closer still needs the flag (sum-term consumer), keep it and rewrite the annotation to `upstream` naming `MulEquiv.subgroupMap`.
+  2. **Group 2 — `isZero_groupCohomology_model_iff` (line 149).** Swap `show … from rfl` → `Functor.mapHomologicalComplex_obj_d`; keep the `change`; drop the flag; `upstream`-annotate `groupCohomology` only if a residual need survives.
+  3. **Group 3 — `cochainEquiv` def (line 65).** Do last (coupled to the closers of Groups 1-2; §8 "a flag and the tactics after it are coupled"). Try plain removal; else restate via a composition of library equivs, or `upstream`-annotate the Mathlib carrier defs.
+
+  ## Procedure
+  1. **Read first:** TechDebt Part I **§8 "Defeq & transparency"** (lines ~934-1588; especially 966-1095: *what a `respectTransparency` flag marks* = a plain `def` between two spellings, the `@[implicit_reducible]` fix, *state lemmas in the goal's spelling*, and the §C18 absorber test `with_implicit`; and lines ~1018-1022: *the flag blinds `with_implicit`*, so inside a still-flagged decl use `set_option backward.isDefEq.respectTransparency true in with_implicit <closer>`); **§10 erw** (1616-1824 — N/A here, 0 erw); **§13 proof golf** (1825-2105). Read **§F40** (line ~5904, the policy you implement) and **§F43** (hidden-`ours` is a baseline-relative *change* measure; inventory the module's own rows).
+  2. **Baseline.** `grep -nE 'set_option backward|erw|change' CFT/Foundations/FiniteRepZeroModelCochain.lean` → confirm 3/0/3. `lake build CFT.Foundations.FiniteRepZeroModelCochain` (green). `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.FiniteRepZeroModelCochain`; read `hidden`/`declared`; **list every undeclared row with a non-empty `needs_ours`** (F43). Expect declared = 3, hidden `ours` = 0 (ModelRep is tagged, so the remaining declared seams may carry `needs_ours = []`).
+  3. **Work group by group, in order.** After EACH group: `lake build CFT.Foundations.FiniteRepZeroModelCochain` then re-run the seamcheck command above; read `hidden` (must stay `ours` 0) and `declared` (should drop by each flag removed). Use the §C18 absorber test (`with_implicit <closer>`, and inside a still-flagged decl `set_option backward.isDefEq.respectTransparency true in with_implicit <closer>`) to confirm a residual `rfl`/`exact` is genuinely implicit-level before deleting a flag.
+  4. **Verdicts.** For every def you tag or API lemma you add, write `dashboard/definitions/<def>.json` (schema: `definition`, `verdict` ∈ {tagged, api-lemma, upstream, construction, difficult, deferred}, `tried: [{fix, outcome, evidence}]`, `reason`, `task: "port-debt-foundations-finiterepzeromodelcochain-1"`, `date`). The planned fixes reuse existing lemmas (`coe_subgroupMap_symm`, `Functor.mapHomologicalComplex_obj_d`), so a verdict is only required if you introduce a new tag/API lemma.
+  5. **Surviving sites.** Replace the site's `transparency-drift` entry in `dashboard/annotations.json` with an `upstream` annotation: `cause: "upstream"`, `needs: [<Mathlib decl>]`, a `note` pasting the exact without-flag error and the seamcheck evidence, `task`, `date`. Candidate decls: `groupCohomology`, `Functor.mapHomologicalComplex`, `ModuleCat.restrictScalars`, `CochainComplex.of`, `MulEquiv.subgroupMap`.
+  6. **`sweep_erw.py`** (`python3 dashboard/tools/sweep_erw.py run --files CFT/Foundations/FiniteRepZeroModelCochain.lean`) is allowed ONLY after tags/API lemmas, to demote what they freed — **N/A here (0 erw); do not run it.**
+  7. **Final gate.** `bash scripts/port-gate.sh`; if any `ours`-bearing FAIL row appears, re-run as the orchestrator does — `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (F42). Confirm `GATE PASS` and sigdiff `rule 5 OK`.
+
+  ## Exit criteria
+  - Module builds green (`lake build CFT.Foundations.FiniteRepZeroModelCochain`).
+  - `GATE PASS`; `port_gate_check.py sigdiff port/cft` on the module = `rule 5 OK`.
+  - `hidden` `ours` = 0, and no new undeclared row with non-empty `needs_ours`.
+  - `set_option` count **strictly lower** OR every remaining site carries a ledger-valid `upstream`/`construction` annotation (placeholder `transparency-drift` gone).
+  - `erw` count unchanged at 0; `change` count **not higher than 3**.
+  - Notes record before/after `set_option`/`erw`/`change` counts, seamcheck before/after (declared + undeclared-`ours` rows), `GATE PASS`, and a **per-site outcome table** (line → removed | annotated-upstream(decl) | annotated-construction).
+  - A `Lessons:` block of 1-5 bullets.
+
+  ## If a session runs out
+  Commit the green work on the branch (keep a clean `lake build`), leave the task status **open**, and write `notes:` with the current counts and a per-site state line so the next worker resumes mid-stream — do not leave the tree red or a half-edited annotation.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/FiniteRepZeroModelCochain.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 3, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.

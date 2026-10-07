@@ -11619,6 +11619,15 @@
   ],
   "note": "`erw [ModuleCat.comp_apply, ModuleCat.comp_apply] at natApp` (task port-duality-l53-2): `rw` fails with `Did not find an occurrence of the pattern (ConcreteCategory.hom (?f ≫ ?g)) ?x` and `simp only [ModuleCat.hom_comp, LinearMap.comp_apply]` makes no progress, because the naturality square's middle object is `(groupCohomology.functor ℤ _ 1).obj _`, only default-defeq to `groupCohomology _ 1` (Mathlib's plain `groupCohomology.functor`; BUMP.md A.1). The CFT definition `homFixedLayerDegreeOneCoeffTransport` left the load-bearing set once its rfl API lemma `_apply` replaced the `key := rfl` step; the residual is Mathlib-only. Upstream: an `obj` simp/rfl lemma for `groupCohomology.functor` at `.implicit`."
  },
+ "CFT.Duality.FiniteLayerPairingReconcileHomSlotNonpos::backward.isDefEq.respectTransparency.types=false::cofinalNonposHomSlotReconcile_iso": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.res",
+   "MulEquiv.refl"
+  ],
+  "note": "Declared seam whose load-bearing set is Mathlib-only. The proof fuses R.symm, M, P into one compatible-pair iso with `rw [← tateCohomologyIsoOfCompatiblePair_refl_eq_mapIso, ← tateCohomologyIsoOfCompatiblePair_trans]`; the refl-pair form types `homFixedRepIso A C U _ : X ≅ Y` as `Rep.res (MulEquiv.refl _).toMonoidHom X ≅ Y`, which holds only by unfolding Mathlib's `Rep.res` at `MulEquiv.refl`. Removing the flag: `Tactic rewrite failed: Did not find an occurrence of the pattern tateCohomologyIsoOfCompatiblePair ?e₂ ?φ₂ ?n ≪≫ tateCohomologyIsoOfCompatiblePair ?e₁ ?φ₁ ?n` with `Application type mismatch: homFixedRepIso A C U ⋯ has type ... ≅ ... but is expected to have type res (MulEquiv.refl (G ⧸ U)).toMonoidHom (...) ≅ ...`. seamcheck: DEFAULT-FAIL (heartbeats), not captured; needs_ours empty. Fix upstream: an `Rep.res` at `MonoidHom.id`/`MulEquiv.refl` reducible identification (or a `resRefl` iso inserted in the refl-pair lemma).",
+  "task": "port-duality-l66-1"
+ },
  "CFT.ClassFormations.DeflationCupProjectionNegOne::backward.isDefEq.respectTransparency.types=false::deflCupProj_negOne_cochain": {
   "cause": "construction",
   "needs": [

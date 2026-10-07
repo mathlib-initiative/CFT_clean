@@ -11283,7 +11283,28 @@
   "task": "port-finitereciprocity-l48-1",
   "date": "2026-10-06"
  },
- "CFT.FiniteReciprocity.NaturalityGroupIso::backward.isDefEq.respectTransparency.types=false::tateH0ToTateZero_naturality_groupIso": {
+ "CFT.FiniteReciprocity.NaturalityGroupIso::upstream::relabelH0_comp_cochainsMap_eq_groupCohomologyIso_inv": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.homEquiv",
+   "Representation.IntertwiningMap.comp",
+   "LinearMap.intertwiningMap_of_isIntertwiningMap",
+   "MulEquiv.toMonoidHom"
+  ],
+  "note": "The `erw [hom_eqToHom_res_apply]` is gone (task port-debt-finitereciprocity-naturalitygroupiso-1): adding Mathlib's `Representation.IntertwiningMap.toLinearMap_apply` to the preceding `simp only` exposes the bare `(Rep.Hom.hom (eqToHom h)) v` and a plain `rw` fires. The row still fails the `.implicit` re-check, as it did before the erw removal, with a Mathlib-only load-bearing set (seamcheck needs_ours = []): the `groupCohomology.congr hf` transport (`hf ▸ …`) and `congr 1` steps compare `compatResSymmHom`'s `Rep.homEquiv.symm`/`IntertwiningMap` composite with `φ.symm.hom` by default-transparency unfolding of Mathlib's `Rep.homEquiv`/`IntertwiningMap.comp`.",
+  "task": "port-debt-finitereciprocity-naturalitygroupiso-1",
+  "date": "2026-10-07"
+ },
+ "CFT.FiniteReciprocity.NaturalityGroupIso::upstream::tateH0Norm_naturality_groupIso": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.shortComplexH0"
+  ],
+  "note": "RELOCATED erw (task port-debt-finitereciprocity-naturalitygroupiso-1): the two `erw [(H0Iso C).inv_hom_id_assoc]` are gone — the C₂ cancellation is a plain `rw` with `h := (shortComplexH0 C₂).f` given explicitly, the C₁ side a separate square `hC₁` proved in term mode from `Iso.inv_comp_eq` and Mathlib's `groupCohomology.map_H0Iso_hom_f`. The row still fails `.implicit` on Mathlib-only constants: `map_H0Iso_hom_f` is itself stated across two spellings (its LHS composite ends at `(shortComplexH0 B).X₂`, its RHS at `↧B`), and `(H0Iso C).hom ≫ (shortComplexH0 C).f` puts `f : (shortComplexH0 C).X₁ ⟶ _` after a map into `↧C.ρ.invariants`; both junctions need `shortComplexH0` unfolded (it is `@[simps! f g]`, with no `X₁`/`X₂` lemma). Fix upstream: `shortComplexH0` with `X₁`/`X₂` simp lemmas or the H0 squares stated at one spelling.",
+  "task": "port-debt-finitereciprocity-naturalitygroupiso-1",
+  "date": "2026-10-07"
+ },
+ "CFT.FiniteReciprocity.NaturalityGroupIso::upstream::tateH0ToTateZero_naturality_groupIso": {
   "cause": "upstream",
   "needs": [
    "HomologicalComplex.homologyFunctor",
@@ -11291,41 +11312,23 @@
    "tateComplexFunctor",
    "tateCohomologyFunctor"
   ],
-  "note": "Marker inherited from port-source, load-bearing (without it `simp` makes no progress at the `tateComplexIsoOfCompatiblePair` decomposition): `tateComplex C` vs `(tateComplexFunctor ℤ G).obj C` (Mathlib `tateComplexFunctor`, BUMP.md §A.1 translation 5). needs_ours = [].",
-  "task": "port-finitereciprocity-l48-1",
-  "date": "2026-10-06"
+  "note": "RELOCATED flag (task port-debt-finitereciprocity-naturalitygroupiso-1): `set_option backward.isDefEq.respectTransparency.types false` is gone — the decomposition `hdec` is now the coefficient-naturality square `Foundations.tateCohomologyIsoOfCompatiblePair_naturality` at `(𝟙 C₂, φ.symm.hom)` instead of an unfolding of `tateComplexIsoOfCompatiblePair` (this also drops the `hchain` `change`). The row still fails `.implicit` on Mathlib-only constants: `hnat` reads `Foundations.tateH0ToTateZero_naturality` (stated with `homologyMap (cochainsMap …) 0` / `homologyMap (tateComplex.map …) 0`) at the `groupCohomology.map … 0` / `(tateCohomologyFunctor 0).map` spelling; Mathlib's `tateCohomologyFunctor` has no `map` equation and `groupCohomology` objects are `HomologicalComplex.homology` only after unfolding.",
+  "task": "port-debt-finitereciprocity-naturalitygroupiso-1",
+  "date": "2026-10-07"
  },
- "CFT.FiniteReciprocity.NaturalityGroupIso::maxRecDepth=4000::tnTargetDual_naturality": {
-  "cause": "perf",
+ "CFT.FiniteReciprocity.NaturalityGroupIso::upstream::tnTargetDual_naturality": {
+  "cause": "upstream",
   "needs": [
    "Representation.trivial",
    "CharacterModule.dual",
    "CharacterModule",
    "CategoryTheory.Iso.toLinearEquiv",
-   "LinearEquiv.ofLinearMap"
+   "LinearEquiv.ofLinearMap",
+   "LinearMap.restrictScalars"
   ],
-  "note": "Marker inherited from port-source, load-bearing (without it: `maximum recursion depth has been reached` at the final `CharacterModule.ext` step, tested this task). Not a transparency seam: seamcheck needs_ours = [] after tagging the private `compZ` and `tateZDualGroupIso`; the residual unfoldings are Mathlib's (`CharacterModule`, `Representation.trivial`).",
-  "task": "port-finitereciprocity-l48-1",
-  "date": "2026-10-06"
- },
- "CFT.FiniteReciprocity.NaturalityGroupIso::erw::relabelH0_comp_cochainsMap_eq_groupCohomologyIso_inv": {
-  "cause": "upstream",
-  "needs": [
-   "Rep.homEquiv",
-   "Representation.IntertwiningMap.comp"
-  ],
-  "note": "One `erw [hom_eqToHom_res_apply]`; `rw` fails (`Did not find an occurrence of the pattern (Rep.Hom.hom (eqToHom ?h)) ?x`, tried this task): the `eqToHom` sits under the `IntertwiningMap.toLinearMap` coercion of a `Rep.res` composite. needs_ours = [].",
-  "task": "port-finitereciprocity-l48-1",
-  "date": "2026-10-06"
- },
- "CFT.FiniteReciprocity.NaturalityGroupIso::erw::tateH0Norm_naturality_groupIso": {
-  "cause": "upstream",
-  "needs": [
-   "groupCohomology.shortComplexH0"
-  ],
-  "note": "One `erw [(H0Iso C₂).inv_hom_id_assoc, (H0Iso C₁).inv_hom_id_assoc]`; `rw` fails (`Did not find an occurrence of the pattern (H0Iso C₂).inv ≫ (H0Iso C₂).hom ≫ ?h`, tried this task): the object between `H0Iso.hom` and `shortComplexH0.f` matches only up to Mathlib's `(shortComplexH0 C).X₁` unfolding. needs_ours = [].",
-  "task": "port-finitereciprocity-l48-1",
-  "date": "2026-10-06"
+  "note": "`set_option maxRecDepth 4000` is gone (task port-debt-finitereciprocity-naturalitygroupiso-1): the recursion came from an unbounded `ext w`, which kept applying ext lemmas to the `Additive (Abelianization G₂)` codomain (a tower of ~50 `Additive.toMul`); `ext w : 2` (hom ext, linear-map ext) builds at the default depth. The row still fails `.implicit` (it did before, then declared through the perf marker) with a Mathlib-only load-bearing set (seamcheck needs_ours = []): `hcoh`'s `rfl` compares `(resTrivialIso e).hom` with `trivialResHom` through Mathlib's `Representation.trivial`, and the final `CharacterModule.dual`/`Iso.toLinearEquiv` steps unfold Mathlib's `CharacterModule` wrappers.",
+  "task": "port-debt-finitereciprocity-naturalitygroupiso-1",
+  "date": "2026-10-07"
  },
  "CFT.ProfiniteCohomology.TateDeflationRestrictionCompat::maxHeartbeats=600000::hSide_deflation_transition_transport_inner_negOne": {
   "cause": "construction",

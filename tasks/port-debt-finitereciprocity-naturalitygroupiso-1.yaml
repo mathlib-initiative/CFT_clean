@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-finitereciprocity-naturalitygroupiso-1
 title: 'Debt reduction: CFT.FiniteReciprocity.NaturalityGroupIso — 2 set_option, 3 erw: Mathlib-spelling simp lemmas + eqToHom
   API lemma + cheaper ext'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The landed module CFT/FiniteReciprocity/NaturalityGroupIso.lean carries 2 scoped core set_options (1 maxRecDepth
@@ -85,3 +85,47 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 3, "change": 4, "respectTransparency": 1, "heartbeats_or_recdepth": 1}.
+
+  Session 1 (2026-10-07) — all four groups landed; the file `CFT/FiniteReciprocity/NaturalityGroupIso.lean` was the
+  only Lean file edited (ChangeOfGroup.lean untouched: no new API lemma was needed).
+  Counts before → after: core set_option 2 → 0; erw 3 → 0; soft change 4 → 3 (the `hchain` change went with hchain);
+  the linter flag at `codLinEquiv` (out of scope) stays. seamcheck (`.lake/seams*.json`): before fail 10 = 2 declared +
+  8 hidden (hidden needs_ours 1: the pre-existing not-captured `cupCoeff_trivPairing_groupIso` row, unchanged);
+  after fail 10 = 0 declared + 10 hidden (hidden needs_ours still only that same not-captured row; the two formerly
+  declared rows are now hidden with Mathlib-only needs). sigdiff vs port/cft: rule 5 OK.
+  Per-site outcome:
+  - l.116 erw ×2 (`tateH0Norm_naturality_groupIso`): REMOVED, seam RELOCATED (upstream). C₂: plain
+    `rw [(H0Iso C₂).inv_hom_id_assoc (shortComplexH0 C₂).f]` (explicit `h` fixes the composite's spelling).
+    C₁: Mathlib's `map_H0Iso_hom_f` is stated with LHS ending at `(shortComplexH0 B).X₂` and RHS at `↧B`, so after
+    any rewrite with it the composite carries both codomain spellings and no lemma instance matches at reducible
+    transparency; replaced by a local square `hC₁ := (Iso.inv_comp_eq _).2 (map_H0Iso_hom_f _ _)` and `rw [hC₁]`.
+    Annotation `…::upstream::tateH0Norm_naturality_groupIso` (replaces the `erw::` entry).
+  - l.398 erw (`relabelH0_comp_cochainsMap_eq_groupCohomologyIso_inv`): REMOVED. Mathlib's
+    `Representation.IntertwiningMap.toLinearMap_apply` added to the preceding `simp only`, then plain
+    `rw [hom_eqToHom_res_apply]`. The row's pre-existing Mathlib-only seam (Rep.homEquiv / IntertwiningMap.comp,
+    unrelated to the erw) is recorded as `…::upstream::relabelH0_comp_cochainsMap_eq_groupCohomologyIso_inv`.
+  - l.406 `.types false` (`tateH0ToTateZero_naturality_groupIso`): REMOVED, seam RELOCATED (upstream). `hdec` is now
+    `Foundations.tateCohomologyIsoOfCompatiblePair_naturality e (Iso.refl _) φ.symm (𝟙 C₂) φ.symm.hom … 0`
+    (no unfolding of `tateComplexIsoOfCompatiblePair`, `hchain` and its `change` deleted). The residual hidden seam is
+    `hnat`'s `tateCohomologyFunctor.map`/`groupCohomology.map` vs `homologyMap` spelling (Mathlib, no `map`
+    equation): `…::upstream::tateH0ToTateZero_naturality_groupIso`.
+  - l.264 `maxRecDepth 4000` (`tnTargetDual_naturality`): REMOVED (real perf fix). The depth was blown by an
+    unbounded `ext w` that kept applying ext lemmas to the `Additive (Abelianization G₂)` codomain (goal became a
+    ~50-deep `Additive.toMul` tower); `ext w : 2` builds at default depth. The row's Mathlib-only seam (`hcoh`'s
+    `rfl`, CharacterModule wrappers) was previously declared via the marker; now `…::upstream::tnTargetDual_naturality`.
+  No definitions tagged, no API lemmas added, so no `dashboard/definitions/` verdicts were needed.
+  Validation: `lake build` → Build completed successfully (5139 jobs); `bash scripts/port-gate.sh` → GATE PASS (hidden ours 0, declared ours 0).
+
+  Lessons:
+  - Next time a proof needs `maxRecDepth`, look for an unbounded `ext`: on maps into `Additive (Abelianization G)`
+    plain `ext` loops through ext lemmas until the depth limit; `ext x : 2` (hom ext + linear ext) fixed it here.
+  - Next time `rw [Iso.inv_hom_id_assoc]` fails with "not type-correct under implicit", dump the `comp` X/Y/Z
+    arguments (a 10-line `run_meta`/`elab` walker over `CategoryStruct.comp` apps) before guessing: here Mathlib's
+    `groupCohomology.map_H0Iso_hom_f` mixes `(shortComplexH0 B).X₂` and `↧B` across its two sides, so rewrite it
+    inside a separate `have` square (term-mode `Iso.inv_comp_eq`), never in the goal.
+  - Next time a decomposition of `tateCohomologyIsoOfCompatiblePair e φ` into "refl relabel ≫ coefficient map" needs a
+    `.types false` marker, use `Foundations.tateCohomologyIsoOfCompatiblePair_naturality` at `(𝟙 _, φ.hom)` instead of
+    unfolding the iso: no `tateComplexFunctor.obj` junction is crossed.
+  - Next time an `erw [lemma]` stalls on `(f.toLinearMap) x`, add `Representation.IntertwiningMap.toLinearMap_apply`
+    to the preceding `simp only` rather than writing a coercion-spelling API lemma (same pattern in
+    `ReciprocityInflGamma.lean` / `HomologyDoubleCoset.lean`).

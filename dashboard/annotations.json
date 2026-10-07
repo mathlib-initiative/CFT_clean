@@ -2670,28 +2670,6 @@
    "depends_on": [],
    "note": "derived-from-file-level"
   },
-  "CFT.Foundations.DualStandardComplexDifferential::backward.isDefEq.respectTransparency=false::pre_app_hom_apply'": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `pre_app_hom_apply'` needs it. The file computes the dual differential directly on MonoidAlgebra.basis/toDual: three of its lemmas are bare rfl defeq assertions across the self-duality bundling (ofMulActionDualIso_inv_hom_apply, dualStandardComplex_xIso_inv_hom_apply, dualStandardComplex_xIso_hom_hom_apply), and the main theorem crosses the boundary with erw [standardComplex.d_of] and toDual_single_single₂ on MonoidAlgebra.single generators. These spellings are exactly what the MonoidAlgebra structure refactor made non-reducibly-defeq, so the bump needed the file-level flag.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: The rfl-lemmas are already the right seam — keep them as the single source of truth. Attempt removal after verifying those three rfl-lemmas still elaborate strict (kernel-level rfl usually survives); if the main theorem's erw [standardComplex.d_of] breaks, replace it with a `show` to the coefficient form and rw, per the ledger's 'show beats rw' recipe. Blast 54, so worth prioritizing.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.IhomShortExact"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.DualStandardComplexDifferential::backward.isDefEq.respectTransparency=false::dualStandardComplex_xIso_conj_d": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `dualStandardComplex_xIso_conj_d` needs it. The file computes the dual differential directly on MonoidAlgebra.basis/toDual: three of its lemmas are bare rfl defeq assertions across the self-duality bundling (ofMulActionDualIso_inv_hom_apply, dualStandardComplex_xIso_inv_hom_apply, dualStandardComplex_xIso_hom_hom_apply), and the main theorem crosses the boundary with erw [standardComplex.d_of] and toDual_single_single₂ on MonoidAlgebra.single generators. These spellings are exactly what the MonoidAlgebra structure refactor made non-reducibly-defeq, so the bump needed the file-level flag.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: The rfl-lemmas are already the right seam — keep them as the single source of truth. Attempt removal after verifying those three rfl-lemmas still elaborate strict (kernel-level rfl usually survives); if the main theorem's erw [standardComplex.d_of] breaks, replace it with a `show` to the coefficient form and rw, per the ledger's 'show beats rw' recipe. Blast 54, so worth prioritizing.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.IhomShortExact"
-   ],
-   "note": "derived-from-file-level"
-  },
   "CFT.Foundations.DualStandardComplexGroupIso::backward.isDefEq.respectTransparency=false::relabelDualStandardComplexHom": {
    "cause": "monoidalgebra-refactor",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `relabelDualStandardComplexHom` needs it. resDualDiag_core is proved by MonoidAlgebra.lhom_ext' + LinearMap.ext_ring followed by a whole-goal `change` to generator applications on MonoidAlgebra.single c 1, then rewrites via dualStandardComplex_xIso_conj_d and resDiagCongr_hom_single — the migrated post-refactor extensionality pattern, whose `change` still crosses the resFunctor/xIso bundling at reducible transparency. The differential square in relabelDualStandardComplexHom likewise closes with a defeq-tolerant erw [reassoc_of% hcore].",
@@ -12345,5 +12323,52 @@
   "note": "Hidden seam, load-bearing set Mathlib-only (seamcheck): `apply Representation.IntertwiningMap.toLinearMap_injective` (Mathlib states injectivity through `Function.Injective`), the `IntertwiningMap.comp`/`.id` values of `Rep.hom_comp`/`Rep.hom_tensorHom`, and the `hq` instance at `f : cruxRight.X₁` read as `homRep (SA.X₃^V) (N_V C)` (through `Rep.quotientToInvariantsFunctor`/`CategoryTheory.ihom`). Mathlib convention; every rewrite in the proof is a plain `rw` with no marker (free-side twin `LayerEvalPairingBridge::upstream::layerEvalPairing_bridge_of_pairing`).",
   "task": "port-debt-profinitecup-layerevalpairingbridgetorsion-1",
   "date": "2026-10-05"
+ },
+ "CFT.Foundations.DualStandardComplexDifferential::upstream::dualStandardComplex_d_hom_apply": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.ihom",
+   "CategoryTheory.ihom",
+   "CategoryTheory.MonoidalClosed.internalHom",
+   "HomologicalComplex.op",
+   "HomologicalComplex.opFunctor",
+   "ComplexShape.down",
+   "ComplexShape.up",
+   "Rep.standardComplex",
+   "classifyingSpaceUniversalCover",
+   "Action.ofMulAction"
+  ],
+  "note": "Pre-existing hidden row (no marker, no CFT constant in the load-bearing set; seamcheck needs_ours = []). The port-source statement ascribes the dual-complex functional `φ : (dualStandardComplex k H).X n` and the differential's value to `MonoidAlgebra k (Fin _ → H) →ₗ[k] k`: that coercion only typechecks after unfolding Mathlib's `HomologicalComplex.op`/`opFunctor` + `ComplexShape.down.symm = up`, `MonoidalClosed.internalHom`/`ihom`/`Rep.ihom` (the internal-hom carrier) and `Rep.standardComplex`/`classifyingSpaceUniversalCover`/`Action.ofMulAction` (the `X n = k[H^{n+1}]` carrier, the seam Mathlib's own `standardComplex.d_eq` covers with a `unif_hint` + `respectTransparency false`). Statement-intrinsic; cannot be removed here.",
+  "task": "port-debt-foundations-dualstandardcomplexdifferential-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.DualStandardComplexDifferential::upstream::dualStandardComplex_xIso_conj_d": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.ihom",
+   "CategoryTheory.ihom",
+   "CategoryTheory.MonoidalClosed.internalHom",
+   "HomologicalComplex.op",
+   "HomologicalComplex.opFunctor",
+   "ComplexShape.down",
+   "ComplexShape.up",
+   "Rep.standardComplex",
+   "classifyingSpaceUniversalCover",
+   "Action.ofMulAction",
+   "Representation.IntertwiningMap.comp"
+  ],
+  "note": "RELOCATED, not reduced (transparency): the `set_option backward.isDefEq.respectTransparency false in` and the four `erw` (`standardComplex.d_of`, `map_sum`, `toDual_single_single₂`, `one_mul`) were removed in task port-debt-foundations-dualstandardcomplexdifferential-1. The basis computation moved to the new carrier-free lemma `toDualEquiv_symm_toDual_single_comp_d` (plain `rw` throughout, seamcheck OK); the theorem now chains `dualStandardComplex_xIso_hom_hom_apply`, `dualStandardComplex_xIso_inv_hom_apply` and `dualStandardComplex_d_hom_apply` by `congrArg`/`Eq.trans` (no `change`/`show`). The row still fails the `.implicit` re-check on Mathlib-only constants (seamcheck needs_ours = []; `Rep.ofMulActionDualIso` no longer needed): those rfl-API lemmas are stated at the `MonoidAlgebra k _ →ₗ[k] k` spelling while the goal lives on the `(dualStandardComplex k H).X n` carrier, identified only through Mathlib's `HomologicalComplex.op`/`ComplexShape.down.symm`, `ihom`/`Rep.ihom` and the `Rep.standardComplex.X n` ↔ `Action.ofMulAction` carrier (cf. `Rep.standardComplex.d_eq`'s `unif_hint`).",
+  "task": "port-debt-foundations-dualstandardcomplexdifferential-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.DualStandardComplexDifferential::upstream::pre_app_hom_apply'": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.ihom",
+   "CategoryTheory.ihom"
+  ],
+  "note": "RELOCATED, not reduced (transparency): the `set_option backward.isDefEq.respectTransparency false in` was removed in task port-debt-foundations-dualstandardcomplexdifferential-1; the proof is now `rw [← ihomPrecomp_eq_app]; exact ihomPrecomp_hom i X φ` (tagged wrapper + its API lemma, no `change`/`show`). The row still fails the `.implicit` re-check on Mathlib-only constants (seamcheck needs_ours = []): the port-source statement ascribes `φ : (ihom A).obj X` to `A.V →ₗ[k] X.V`, which only typechecks after unfolding Mathlib's `CategoryTheory.ihom` to `Rep.ihom` (the `MonoidalClosed (Rep k H)` instance's internal-hom carrier). Statement-intrinsic.",
+  "task": "port-debt-foundations-dualstandardcomplexdifferential-1",
+  "date": "2026-10-04"
  }
 }

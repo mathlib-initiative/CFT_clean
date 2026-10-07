@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-dualstandardcomplexdifferential-1
 title: 'Debt reduction: Foundations/DualStandardComplexDifferential — 2 set_option, 4 erw: drop pre_app flag via ihomPrecomp
   API, annotate MonoidAlgebra carrier upstream'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Two scoped `backward.isDefEq.respectTransparency false` flags (lines 75, 138) and 4 erw sites (lines 164, 168),
@@ -97,3 +97,20 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 4, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-04) — done. Counts before → after: set_option core 2 → 0; erw 4 → 0; change 0 → 0.
+  Per-site outcome:
+  | # | decl | site | outcome |
+  |---|------|------|---------|
+  | 1 | pre_app_hom_apply' | respectTransparency flag | REMOVED; proof `rw [← ihomPrecomp_eq_app]; exact ihomPrecomp_hom i X φ`. Row still fails `.implicit` on Mathlib-only [Rep.ihom, CategoryTheory.ihom] (statement ascription `φ : A.V →ₗ X.V`): RELOCATED, annotated `<Module>::upstream::pre_app_hom_apply'` |
+  | 2 | dualStandardComplex_xIso_conj_d | respectTransparency flag | REMOVED; main proof is now `rw [xIso_hom_hom_apply]` + `congrArg`/`Eq.trans` through `dualStandardComplex_xIso_inv_hom_apply`, `dualStandardComplex_d_hom_apply` and the new carrier-free lemma. Row still fails on Mathlib carrier constants only (needs_ours = []): RELOCATED, annotated `<Module>::upstream::dualStandardComplex_xIso_conj_d` |
+  | 3-6 | dualStandardComplex_xIso_conj_d | erw d_of / map_sum / toDual_single_single₂ / one_mul | REMOVED: the basis computation moved verbatim into new `toDualEquiv_symm_toDual_single_comp_d` (pure `MonoidAlgebra`/`Module.Dual` spelling, no Rep carrier) where plain `rw` fires; that lemma passes seamcheck (OK) after replacing `simp only [MonoidAlgebra.basis_apply]` by `rw` and `hrm := rfl` by `funext (Fin.removeNth_apply p c')` |
+  Also annotated the pre-existing hidden upstream row `dualStandardComplex_d_hom_apply` (statement-intrinsic carrier ascription). Legacy `monoidalgebra-refactor` occurrence rows deleted (their occurrences no longer exist).
+  No CFT definition needed a verdict: needs_ours = [] on every row before and after (seamcheck `.lake/seams-before.json` vs `.lake/seams.json`, `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.DualStandardComplexDifferential`). Before: 3 fail (2 declared, 1 hidden upstream). After: 3 fail, all hidden upstream and annotated, 0 declared; new lemma OK.
+  Intermediate dead end: the first flag-free version `exact (congrArg _ d_hom_apply).trans aux` (letting the xIso inverse unfold by defeq) made `Rep.ofMulActionDualIso` load-bearing (needs_ours = [Rep.ofMulActionDualIso], a hidden ours seam); routing the inverse through `dualStandardComplex_xIso_inv_hom_apply` via an explicit `congrArg (fun y => …)` removed it.
+
+  Lessons:
+  - Next time a Rep-level computation needs `erw` on MonoidAlgebra lemmas, extract the computation as a lemma stated purely at the `MonoidAlgebra`/`Module.Dual` spelling (no `Rep` carrier) — plain `rw` fires there — and connect the Rep statement with `congrArg`/`Eq.trans` over the rfl-API lemmas; a `rw` ladder fails without the flag because the intermediate goal is ill-typed at `.implicit` ("target expression is not type-correct under the implicit transparency level").
+  - Watch for `simp only [<rfl-lemma>]` (e.g. `MonoidAlgebra.basis_apply`) and `have h := rfl`: they type-check by kernel defeq and seamcheck charges the unfolded Mathlib defs; `rw [<rfl-lemma>]` / `funext (Fin.removeNth_apply …)` make the row pass.
+  - When a term-mode `exact` chain drops an rfl-API lemma (letting a CFT def unfold by defeq), seamcheck reports that def in needs_ours; pass the API lemma explicitly with `congrArg (fun y => …) lemma` instead.
+  - Bisect seamcheck failures inside a proof with `with_implicit` per tactic in a scratch copy (TechDebt.md §8); if every step passes, the culprit is a defeq-only step in the term (rfl-simp lemmas), not a tactic.

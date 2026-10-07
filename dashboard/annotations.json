@@ -12316,5 +12316,21 @@
   "note": "RELOCATED from the former `backward.isDefEq.respectTransparency=false::uSys_hom_app` construction entry. The proof now rewrites with the API lemmas `uSideCochainBridgeNatIso_inv_app` and `uSideBridgeNatIso_hom_app` (no flag, no `erw`) and closes with `exact Iso.inv_hom_id_app_assoc _ _ _`; seamcheck (no flag) leaves only Mathlib constants: the statement compares `(uSideOrdinarySystem A H n).obj U = groupCohomology _ n` with `(homologyFunctorN n).obj _`, which agree only through Mathlib's semireducible `groupCohomology`/`homologyFunctor`. The former `needs_ours` (finiteGroupCohomologyIso, homogInhomogCochainIso, finiteContCochainComplexIso) left the load-bearing set.",
   "task": "port-debt-profinitecohomology-layertransporttermhomologyidentify-1",
   "date": "2026-10-05"
+ },
+ "CFT.ClassFormations.NakayamaTateNonposResidualCollapse::backward.isDefEq.respectTransparency=false::cofinalResidualLayer_collapse": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.layerQuotientInvariantsIso",
+   "CFT.ClassFormations.layerQuotientInvariantsLinearEquiv"
+  ],
+  "note": "The final step (the coefficient composite `(resFunctor ēU.symm).map φ.inv ≫ infTransCoeffIso.hom` is `𝟙` on underlying vectors) is closed by `rfl` through `layerQuotientInvariantsIso`; both definitions already carry `api-lemma` verdicts (dashboard/definitions/CFT.ClassFormations.layerQuotientInvariantsIso.json, ...LinearEquiv.json) — cited, budget not re-spent (task port-classformations-l60-1)."
+ },
+ "CFT.ClassFormations.DeflationCupProjectionGenuineDecoupledBase::backward.isDefEq.respectTransparency=false::deflCupGenuine'_base_cochain_eq": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.pull",
+   "CFT.ClassFormations.resFixedTrivIso"
+  ],
+  "note": "Extracted (long-proof rule) from port-source's `deflCupGenuine'_base`. The pointwise reconciliation closes `hres`/`hqf`/the final step by `rfl` through the vector action of `resFixedTrivIso` and `pull`; both definitions already carry `api-lemma` verdicts (dashboard/definitions/CFT.ClassFormations.resFixedTrivIso.json, CFT.Cup.pull.json) — cited, budget not re-spent; the repoint onto their apply lemmas (`resFixedTrivIso_hom_hom_apply`, `pull_apply`) is the open follow-up those verdicts name (task port-classformations-l60-1)."
  }
 }

@@ -1029,6 +1029,20 @@
   "techdebt": "TechDebt.md §C4 (`infResH1` → `groupCohomology.H1InfRes`) + §7.9: partially qualified references (`Foundations.X`) resolve through the `CFT.` prefix and need their own map key. Added by task port-classformations-l01-2 for CFT/ClassFormations/RelativeInflation.lean."
  },
  {
+  "removed": "Foundations.tateCohomology A (n : ℤ)",
+  "files": 1,
+  "sites": 3,
+  "replacement": "@tateCohomology k G _ _ (Fintype.ofFinite G) A (n : ℤ)",
+  "techdebt": "TechDebt.md Part III §C4 alias table (finding 2): the deleted `CFT.Foundations.tateCohomology A n` was `abbrev := _root_.tateCohomology A n` elaborated in a module with `attribute [local instance] Fintype.ofFinite`, so its `Fintype G` argument was fixed to `Fintype.ofFinite G` whatever the call site had in scope. The two transport lemmas `tateCohomologyIsoGroupCohomology_fintype_hom_transport` / `tateCocycleClass_fintype_transport` of CFT/ClassFormations/DeflationCupProjectionGenuineDecoupledBase.lean bind explicit `(_i _j : Fintype G)`, which are local instances; the bare Mathlib name would elaborate at `_j` (ill-typed against `Foundations.tateCohomologyIsoGroupCohomology` / `CFT.Cup.tateCocycleClass`). The `@`-spelling names the instance the retired abbrev baked in: same term. Whole-application key (precedent: the `tateCohomologyFunctor (k := ℤ)` row); must precede the bare `Foundations.tateCohomology` row. Added by task port-classformations-l60-1."
+ },
+ {
+  "removed": "Foundations.tateCohomology A (q : ℤ)",
+  "files": 1,
+  "sites": 2,
+  "replacement": "@tateCohomology k G _ _ (Fintype.ofFinite G) A (q : ℤ)",
+  "techdebt": "TechDebt.md Part III §C4 alias table (finding 2): the deleted `CFT.Foundations.tateCohomology A n` was `abbrev := _root_.tateCohomology A n` elaborated in a module with `attribute [local instance] Fintype.ofFinite`, so its `Fintype G` argument was fixed to `Fintype.ofFinite G` whatever the call site had in scope. The two transport lemmas `tateCohomologyIsoGroupCohomology_fintype_hom_transport` / `tateCocycleClass_fintype_transport` of CFT/ClassFormations/DeflationCupProjectionGenuineDecoupledBase.lean bind explicit `(_i _j : Fintype G)`, which are local instances; the bare Mathlib name would elaborate at `_j` (ill-typed against `Foundations.tateCohomologyIsoGroupCohomology` / `CFT.Cup.tateCocycleClass`). The `@`-spelling names the instance the retired abbrev baked in: same term. Whole-application key (precedent: the `tateCohomologyFunctor (k := ℤ)` row); must precede the bare `Foundations.tateCohomology` row. Added by task port-classformations-l60-1."
+ },
+ {
   "removed": "Foundations.tateCohomology",
   "files": 1,
   "sites": 4,

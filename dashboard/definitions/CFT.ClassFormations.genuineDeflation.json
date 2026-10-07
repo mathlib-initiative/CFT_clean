@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.genuineDeflation",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] genuineDeflation` in CFT/ClassFormations/DeflationCupProjectionGenuineDecoupled.lean (the def is the composite `ProfiniteCohomology.deflation B π.ker p hp ≫ (tateCohomologyIsoOfCompatiblePair (kerQuotEquiv π hπ) χ p).inv` of two known maps: a transparent wrapper)",
+   "outcome": "the seam on `genuineDeflation` in `deflCupGenuine'_base` cleared (its load-bearing set is now Mathlib-only: `Eq.mpr`, `inhomogeneousCochains.d`, `eqToHom`, `Representation.invariants`, `Representation.tprod`); the only importer (DeflationCupProjectionGenuineDecoupledBase) stays green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --out .lake/seams2.json CFT.ClassFormations.DeflationCupProjectionGenuineDecoupledBase: `deflCupGenuine'_base` needs no CFT constant"
+  }
+ ],
+ "reason": "composite of the honest Tate deflation and an inverse compatible-pair iso; tagging is the standard's fix for a transparent wrapper",
+ "task": "port-classformations-l60-1",
+ "date": "2026-10-06"
+}

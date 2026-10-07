@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l60-1
 title: "Port 4 ClassFormations module(s), import level 60, slab 19: CofinalLayerF2Collapse, DeflationCupProjectionGenuineDecoupledBase, NakayamaTateNonposResidualCollapse, ResidualResClassInputs"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l23-1, port-classformations-l44-3, port-classformations-l51-2, port-classformations-l56-1, port-classformations-l59-1]
 summary: "Port 4 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."
@@ -58,3 +58,31 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+  2026-10-06 (worker, worktree_000551): all four modules ported, green, warning-free, GATE PASS.
+  - Retired names: `fixedRep` -> `Rep.quotientToInvariants` (open lists trimmed), `infTransEquiv` ->
+    `QuotientGroup.quotientQuotientEquivQuotient`, `Foundations.tateCohomology(Functor)` -> Mathlib root,
+    `CFT.Foundations.tateCohomologyFunctor (k := ℤ)` -> `tateCohomologyFunctor (R := ℤ)`, `map_hom_congr` ->
+    `groupCohomology.map_congr (ψ := …)`. File-level `attribute [local instance] Fintype.ofFinite` -> named private local
+    instance (precedent CleanFiniteTateDuality).
+  - Map entries added: `Foundations.tateCohomology A (n : ℤ)` / `… (q : ℤ)` -> `@tateCohomology k G _ _ (Fintype.ofFinite G) A …`
+    (DeflationCupProjectionGenuineDecoupledBase's two `_fintype_transport` lemmas bind explicit `(_i _j : Fintype G)`, which are
+    local instances, so the bare Mathlib name elaborates at `_j`; the retired abbrev had baked in `Fintype.ofFinite`).
+  - Tagged `genuineDeflation` (DeflationCupProjectionGenuineDecoupled) `@[implicit_reducible]`: composite of two maps.
+  - Declared (verdicts already `api-lemma`, cited): `deflCupGenuine'_base_cochain_eq` (Cup.pull, resFixedTrivIso),
+    `cofinalResidualLayer_collapse` (layerQuotientInvariantsIso/LinearEquiv).
+  - Extracted `deflCupGenuine'_base_cochain_eq` from the 120-line `deflCupGenuine'_base` (new declaration, statements kept).
+  - `erw` kept: 4 in `deflCupGenuine'_base` (degree literal `((2 : ℕ) : ℤ)` vs `2` mismatch; `rw` "did not find"), 2 in the
+    cochain lemma (sweep_erw: only the middle `Rep.comp_apply` demotes).
+  Lessons:
+  - Next time a port-source lemma binds an explicit `(i : Fintype G)` (or any class-typed explicit binder) next to a
+    retired `Foundations.tateCohomology`, watch for it: the binder is a local instance and wins over the module's
+    `Fintype.ofFinite` local instance, so the mapped bare name is ill-typed; spell `@tateCohomology … (Fintype.ofFinite G) …` and add a
+    whole-application map row *before* the bare row (sigdiff substitutes in json order).
+  - Watch for `set x := … with hx` *after* `set φ := …` whose type mentions x's body: `set` rewrites φ's type and re-introduces
+    φ as an opaque hypothesis (its value is lost), so later `exact`/`rfl` through φ fail with a baffling type mismatch;
+    put the `set` of the inner term first.
+  - Next time a long proof contains a self-contained `have h : <cochain identity> := by …` block, extract it as a theorem with
+    the intro'd variables as binders and pass a `hxbar_def : x = Classical.choose …` hypothesis rather than the choose_spec
+    equation (stating the spec directly hit the `hV2`/`toIntModule` instance mismatch at elaboration).
+  - Debt idea: `infTransRelabel_injective` is a special case of "`groupCohomology.map e.symm φ n` is injective for a MulEquiv
+    `e` and an iso `φ`"; a general lemma would shorten it (not filed).

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: slop-classformations-l03-1
 title: "Slop-port 4 CFT.ClassFormations module(s), import level 3: CofinalLayerHomTNNonposApply, CofinalLayerHomTNNonposResidualNTNatural, CofinalLayerHomTNNonposResidualPrimalMatchHfixCFree, CofinalLayerHomTNNonposStepBCodomain"
-status: open
+status: complete
 priority: default
 depends_on: [slop-classformations-l01-1, slop-classformations-l01-2, slop-classformations-l02-1, slop-classformations-l02-2, slop-classformations-l02-3]
 summary: "Copy 4 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 and make them BUILD GREEN as real proofs. Slop track: no cleanup, only honesty (zero sorry/axiom) + build. See prompts/worker.md."
@@ -17,3 +17,8 @@ description: |
     - `CFT/ClassFormations/CofinalLayerHomTNNonposStepBCodomain.lean` (352 lines)
 notes: |
   Generated 2026-10-07 by scripts/gen_slop_tasks.py (slop track).
+  2026: all 4 modules ported and building. Fixes: retired-name repointing (fixedRep -> Rep.quotientToInvariants,
+  infTransEquiv -> QuotientGroup.quotientQuotientEquivQuotient, Foundations.tateCohomology -> root tateCohomology,
+  map_hom_congr -> groupCohomology.map_congr, tateCohomologyFunctor (k :=) -> (R :=)); final step of
+  cofinalNonposHomSideLayerResidualPrimalMatchHfixCFree closed via congrArg + exact of the core recon lemma.
+  slop-gate PASS, census 0.

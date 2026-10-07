@@ -311,6 +311,24 @@ theorem contCochainElt_val_eq (hA : IsDiscrete A) :
     LinearEquiv.coe_coe, LinearEquiv.funCongrLeft_apply, LinearMap.funLeft_apply,
     piFinTwoEquiv_apply, cocycles₂.val_eq_coe]
 
+/-- The reindexed section 2-cochain lies in the kernel of the continuous coboundary
+`contCoboundaryMap A 2`: the cocycle law of `cocycleOfSection cns`, transported
+through the `cochainsIso₂`/`cochainsIso₃` bridge (`groupCohomology.comp_inv_d₂₃_eq`). -/
+theorem contCochainElt_mem_ker (hA : IsDiscrete A) :
+    contCochainElt cns hA ∈ LinearMap.ker (contCoboundaryMap A 2) := by
+  rw [LinearMap.mem_ker]
+  apply Subtype.ext
+  -- reduce to `(inhomogeneousCochains.d A 2).hom F = 0`
+  change (inhomogeneousCochains.d A 2).hom
+      ((contCochainElt cns hA : (Fin 2 → G) → A)) = 0
+  rw [contCochainElt_val_eq cns hA]
+  -- `comp_inv_d₂₃_eq`: `iso₂.inv ≫ d = d₂₃ ≫ iso₃.inv`
+  rw [← inhomogeneousCochains.d_def, eq_d₂₃_comp_inv_apply]
+  -- `d₂₃ A` kills the cocycle, and `iso₃.inv` sends `0` to `0`
+  have hcoc : (d₂₃ A).hom (cocycleOfSection cns : cocycles₂ A).1 = 0 :=
+    LinearMap.mem_ker.mp (cocycleOfSection cns).2
+  rw [hcoc, map_zero]
+
 /-- **The section 2-cocycle is a continuous 2-cocycle (case (3)).** Packaged as
 an element of `ProfiniteCohomology.contCocycle A 2` (the kernel of the continuous
 coboundary `∂ : C²(G,A) → C³(G,A)`). The cocycle identity transfers from
@@ -320,21 +338,13 @@ coboundary `∂ : C²(G,A) → C³(G,A)`). The cocycle identity transfers from
 restriction of the inhomogeneous differential `(inhomogeneousCochains.d A 2)`. -/
 -- blueprint.tex foundations:H2 (remark, case (3)) / foundations:Hn
 noncomputable def contCocycleOfSection (hA : IsDiscrete A) : contCocycle A 2 :=
-  ⟨contCochainElt cns hA, by
-    -- membership in `ker (contCoboundaryMap A 2)`
-    change contCochainElt cns hA ∈ LinearMap.ker (contCoboundaryMap A 2)
-    rw [LinearMap.mem_ker]
-    apply Subtype.ext
-    -- reduce to `(inhomogeneousCochains.d A 2).hom F = 0`
-    change (inhomogeneousCochains.d A 2).hom
-        ((contCochainElt cns hA : (Fin 2 → G) → A)) = 0
-    rw [contCochainElt_val_eq cns hA]
-    -- `comp_inv_d₂₃_eq`: `iso₂.inv ≫ d = d₂₃ ≫ iso₃.inv`
-    rw [← inhomogeneousCochains.d_def, eq_d₂₃_comp_inv_apply]
-    -- `d₂₃ A` kills the cocycle, and `iso₃.inv` sends `0` to `0`
-    have hcoc : (d₂₃ A).hom (cocycleOfSection cns : cocycles₂ A).1 = 0 :=
-      LinearMap.mem_ker.mp (cocycleOfSection cns).2
-    rw [hcoc, map_zero]⟩
+  ⟨contCochainElt cns hA, contCochainElt_mem_ker cns hA⟩
+
+/-- The underlying continuous 2-cochain of `contCocycleOfSection cns hA` is
+`contCochainElt cns hA`. -/
+theorem contCocycleOfSection_coe (hA : IsDiscrete A) :
+    (contCocycleOfSection cns hA : contCochainSubmodule A 2) = contCochainElt cns hA :=
+  rfl
 
 /-- **The section 2-cocycle as a continuous 2-cochain (homology route).**
 Deliverable (1) of `foundations-2-1-4-3-5-2-1`: the reindexed section 2-cocycle
@@ -350,6 +360,11 @@ noncomputable def continuousCochainOfSection (hA : IsDiscrete A) :
     contCochain A 2 :=
   contCochainElt cns hA
 
+/-- `continuousCochainOfSection cns hA` is the submodule element `contCochainElt cns hA`. -/
+theorem continuousCochainOfSection_eq (hA : IsDiscrete A) :
+    continuousCochainOfSection cns hA = contCochainElt cns hA :=
+  rfl
+
 /-- **Deliverable (2): the continuous coboundary of the section 2-cochain
 vanishes.** `continuousCochainOfSection cns hA` is a cocycle of
 `contCochainComplex A` at degree 2: its image under the continuous coboundary
@@ -359,10 +374,10 @@ for `contCocycleOfSection cns hA` (membership in `contCocycle A 2 = ker ∂²`),
 restated at the cochain level. -/
 -- blueprint.tex foundations:H2 / foundations:Hn (`Z^2 = ker ∂²`)
 theorem contCoboundaryMap_continuousCochainOfSection (hA : IsDiscrete A) :
-    contCoboundaryMap A 2 (continuousCochainOfSection cns hA) = 0 :=
-  LinearMap.mem_ker.mp (contCocycleOfSection cns hA).2
+    contCoboundaryMap A 2 (continuousCochainOfSection cns hA) = 0 := by
+  rw [continuousCochainOfSection_eq]
+  exact LinearMap.mem_ker.mp (contCochainElt_mem_ker cns hA)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The degree-2 differential of the continuous cochain complex, applied
 (through the forgetful functor to `AddCommGrpCat`) to the section 2-cochain,
 vanishes. This is the `contCochainComplex`-level restatement of
@@ -443,15 +458,16 @@ theorem contCohomologyClass_eq (hA : IsDiscrete A) :
     isContinuousCochain_one_of_continuous hA _ (htc.neg.comp (continuous_apply 0))
   refine ⟨⟨fun σ : Fin 1 → G => - t (σ 0), hu_mem⟩, ?_⟩
   apply Subtype.ext
+  rw [Submodule.coe_sub, contCocycleOfSection_coe, contCocycleOfSection_coe]
   -- Reduce to an equality of underlying functions `(Fin 2 → G) → A`.
   change (inhomogeneousCochains.d A 1).hom (fun σ : Fin 1 → G => - t (σ 0))
-      = (fun σ : Fin 2 → G => (cocycleOfSection cns : G × G → A) (σ 0, σ 1))
-        - (fun σ : Fin 2 → G => (cocycleOfSection cns' : G × G → A) (σ 0, σ 1))
+      = (contCochainElt cns hA : (Fin 2 → G) → A) - (contCochainElt cns' hA : (Fin 2 → G) → A)
   -- Bridge `inhomogeneous d¹` to the low-degree coboundary `d₁₂` via `cochainsIso`.
   have hx : (fun σ : Fin 1 → G => - t (σ 0))
       = (cochainsIso₁ A).inv.hom (fun g : G => - t g) := rfl
   rw [hx, ← inhomogeneousCochains.d_def, eq_d₁₂_comp_inv_apply]
   funext σ
+  rw [Pi.sub_apply, contCochainElt_apply, contCochainElt_apply]
   change (d₁₂ A).hom (fun g : G => - t g) (σ 0, σ 1)
       = (cocycleOfSection cns : G × G → A) (σ 0, σ 1)
         - (cocycleOfSection cns' : G × G → A) (σ 0, σ 1)
@@ -502,12 +518,12 @@ theorem contCohomologyClass_congr {E' : Type u} [Group E'] [TopologicalSpace E']
     rfl
   -- Hence equal continuous classes on `S'`, then compare with `cnsE'`.
   have hcont : contCocycleOfSection cnst hA = contCocycleOfSection cnsE hA := by
-    apply Subtype.ext; apply Subtype.ext; funext σ
-    change (cocycleOfSection cnst : G × G → A) (σ 0, σ 1)
-        = (cocycleOfSection cnsE : G × G → A) (σ 0, σ 1)
-    rw [hcoc]
+    apply Subtype.ext
+    rw [contCocycleOfSection_coe, contCocycleOfSection_coe]
+    apply Subtype.ext; funext σ
+    rw [contCochainElt_apply, contCochainElt_apply, hcoc]
   have h1 : contCohomologyClass cnst hA = contCohomologyClass cnsE hA := by
-    unfold contCohomologyClass; rw [hcont]
+    rw [contCohomologyClass, contCohomologyClass, hcont]
   rw [← h1]
   exact contCohomologyClass_eq cnst cnsE' hA
 
@@ -590,10 +606,12 @@ theorem exists_continuous_coboundary_of_contCohomologyClass_eq (hA : IsDiscrete 
     simp only [Pi.sub_apply] at hval
     rw [show (cochainsIso₂ A).inv.hom ((d₁₂ A).hom t) ![σ, τ]
           = (d₁₂ A).hom t (σ, τ) from rfl, d₁₂_hom_apply] at hval
+    rw [contCocycleOfSection_coe, contCocycleOfSection_coe, contCochainElt_apply,
+      contCochainElt_apply] at hval
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at hval
     -- `hval : ρ σ (t τ) - t (σ τ) + t σ = x(σ,τ) - x'(σ,τ)`.
     exact hval.symm
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Well-definedness / section-independence of `continuousCohomologyClass`
 (homology route).** For two continuous normalized sections `cns`, `cns'` of the
 SAME topological extension `S`, the continuous degree-2 homology classes coincide.
@@ -613,7 +631,8 @@ theorem continuousCohomologyClass_eq (hA : IsDiscrete A) :
     CochainComplex.of_d (contCochain A) (contCoboundary A) 1
   have hdcx : ((forget₂ (ModuleCat k) AddCommGrpCat).map ((contCochainComplex A).d 1 2)) u
       = continuousCochainOfSection cns hA - continuousCochainOfSection cns' hA := by
-    rw [hd, ModuleCat.forget₂_map]
+    rw [hd, ModuleCat.forget₂_map, continuousCochainOfSection_eq, continuousCochainOfSection_eq,
+      ← contCocycleOfSection_coe, ← contCocycleOfSection_coe]
     exact hu
   -- Injectivity of the degree-2 cycle inclusion (`iCycles 2` is `Mono` in
   -- `ModuleCat`, hence injective; `forget₂` shares the underlying function).
@@ -655,10 +674,8 @@ theorem continuousCohomologyClass_eq (hA : IsDiscrete A) :
       HomologicalComplex.i_cyclesMk]
     exact hdcx.symm
   -- Conclude: equal homology classes.
-  unfold continuousCohomologyClass
-  rw [← sub_eq_zero, ← map_sub, hcyc, hzero]
+  rw [continuousCohomologyClass, continuousCohomologyClass, ← sub_eq_zero, ← map_sub, hcyc, hzero]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **`continuousCohomologyClass` is constant on topological-extension
 equivalence classes (homology route).** An equivalence `e : S.Equiv S'` of
 topological extensions gives equal continuous degree-2 homology classes for any
@@ -700,7 +717,7 @@ theorem continuousCohomologyClass_congr {E' : Type u} [Group E'] [TopologicalSpa
   -- Hence equal continuous 2-cochains, and equal continuous homology classes.
   have hcochain : continuousCochainOfSection cnst hA = continuousCochainOfSection cnsE hA := by
     apply Subtype.ext
-    rw [continuousCochainOfSection, continuousCochainOfSection,
+    rw [continuousCochainOfSection_eq, continuousCochainOfSection_eq,
       contCochainElt_val_eq cnst hA, contCochainElt_val_eq cnsE hA, hcoc]
   have h1 : continuousCohomologyClass cnst hA = continuousCohomologyClass cnsE hA := by
     have hInj : Function.Injective
@@ -708,7 +725,7 @@ theorem continuousCohomologyClass_congr {E' : Type u} [Group E'] [TopologicalSpa
       have h1 : Function.Injective ⇑((contCochainComplex A).iCycles 2) :=
         (ModuleCat.mono_iff_injective _).mp inferInstance
       intro a b hab; exact h1 hab
-    unfold continuousCohomologyClass
+    rw [continuousCohomologyClass, continuousCohomologyClass]
     congr 1
     apply hInj
     rw [HomologicalComplex.i_cyclesMk, HomologicalComplex.i_cyclesMk]

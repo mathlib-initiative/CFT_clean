@@ -75,9 +75,7 @@
   "CFT.Foundations.CompleteStandardTermHomTensorDuality": [
    "completeStandardTermHomTensorDualityEquiv_mk_tmul_single"
   ],
-  "CFT.Foundations.ContinuousExtensionClass": [
-   "contCoboundaryMap_continuousCochainOfSection"
-  ],
+  "CFT.Foundations.ContinuousExtensionClass": [],
   "CFT.Foundations.Corestriction": [
    "corRep_one",
    "corRep_spec",

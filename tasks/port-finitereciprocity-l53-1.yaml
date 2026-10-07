@@ -71,3 +71,4 @@ notes: |
     hidden seam (simp's delta-unfold changes the goal only up to defeq, the next `rw` motive needs the def unfolded):
     add the `_hom` rfl-API lemma in the defining module and `rw` with it — costs 3 tool calls, seam gone.
 
+  harvested: port-slab-18-finalize

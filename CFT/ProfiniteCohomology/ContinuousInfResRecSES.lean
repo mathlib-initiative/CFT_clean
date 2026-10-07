@@ -760,6 +760,25 @@ noncomputable def layerKerInfπApp (V : LayerInfResIndexCat U) :
         (layerImgQuot U (V.obj.unop : Subgroup G)) m).app
       (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
 
+/-- **`kernelIsoOfEq_hom_comp_ι` at the spelling `layerKerInfMidObjIso` carries.**
+The kernel-inclusion identity for the middle leg `kernelIsoOfEq (layerInfResInf_app …)` of
+`layerKerInfMidObjIso`, restated with the target kernel inclusion written as the composite
+`(layerInfResLeftIso …).inv ≫ inf …` over the cohomology objects (the spelling the third leg
+`kernelIsIsoComp` produces), rather than over the functor values `(layerInfResLeft …).obj V`,
+`(layerInfResMid …).obj V` of Mathlib's `Functor.const`/`Functor.comp`. -/
+-- blueprint.tex foundations:inf-res (Prop. 1.29) — middle-iso kernel junction
+theorem layerInfResInf_kernelIsoOfEq_hom_comp_ι (V : LayerInfResIndexCat U) :
+    haveI : (U : Subgroup G).Normal := U.isNormal'
+    haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+    (kernelIsoOfEq (layerInfResInf_app A (m + 2) U V)).hom
+        ≫ kernel.ι ((layerInfResLeftIso (A := A) (V := (V.obj.unop : Subgroup G))
+            (U := (U : Subgroup G)) V.property (m + 2)).inv
+          ≫ CFT.Foundations.inf (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
+            (layerImgQuot U (V.obj.unop : Subgroup G)) (m + 2))
+      = kernel.ι (((evaluation (LayerInfResIndexCat U) (ModuleCat.{u} k)).obj V).map
+          (layerInfResInf A (m + 2) U)) :=
+  kernelIsoOfEq_hom_comp_ι _
+
 /-- **Kernel-inclusion decomposition of the middle-term identification.**
 Composing the per-layer identification `layerKerInfMidObjIso` with the kernel
 inclusion `kernel.ι (inf (A^V) (U⧸V) (m+2))` of the abstract inflation kernel
@@ -783,9 +802,8 @@ theorem layerKerInfMidObjIso_hom_comp_ι (V : LayerInfResIndexCat U) :
   have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   rw [layerKerInfMidObjIso, Iso.trans_hom, Iso.trans_hom, Category.assoc, Category.assoc,
     kernelIsIsoComp_hom, kernel.lift_ι, ← Category.assoc (kernelIsoOfEq _).hom]
-  erw [kernelIsoOfEq_hom_comp_ι]
-  rw [← Category.assoc, ← PreservesKernel.iso_inv_ι, Iso.hom_inv_id_assoc]
-  rfl
+  rw [layerInfResInf_kernelIsoOfEq_hom_comp_ι, ← Category.assoc, ← PreservesKernel.iso_inv_ι,
+    Iso.hom_inv_id_assoc, evaluation_obj_map]
 
 set_option backward.isDefEq.respectTransparency false in
 /-- **Change-of-group compatibility of the per-layer left iso `layerInfResLeftIso`.**

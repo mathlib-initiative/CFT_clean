@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l55-1
 title: "Port 5 ClassFormations module(s), import level 55, slab 18: FiniteNakayamaTatePontryaginNatDeflGenuine, LayerHomTNNatural, NakayamaTateNonposResidualNTRecon, PontryaginColimitLimitGeneral, PontryaginLimitColimit"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l46-3, port-classformations-l49-2, port-classformations-l54-1, port-profinitecohomology-l07-2, port-profinitecohomology-l07-3]
 summary: "Port 5 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,40 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10-06 (worker, worktree_000534): all 5 modules ported, full build green, `bash scripts/port-gate.sh` GATE PASS
+  (hidden ours 0, declared ours 0).
+  - Retired names: `fixedRep X U` -> `Rep.quotientToInvariants X U` (code only; docstring prose keeps `fixedRep`),
+    `Foundations.tateCohomology` -> `tateCohomology`, `tateCohomologyFunctor (k := ℤ)` -> `(R := ℤ)` (all in the map).
+  - File-level options removed: `attribute [local instance] Fintype.ofFinite` (Genuine, NTRecon) -> named private local
+    instance (same idiom as FiniteNakayamaTatePontryaginNatDefl); `set_option maxRecDepth 4000` (PontryaginLimitColimit)
+    -> `… in` on `layerPontryaginDualFunctor` only (the build proved it is the only consumer).
+  - Tagged `@[implicit_reducible]` (wrappers: Functor.mk / Cocone.mk / ContinuousMonoidHom literals of known maps,
+    composites, projections): PontryaginColimitLimitGeneral `aLayerPontryaginDual{Functor,Diagram,Leg,Comparison}`,
+    `aColimitLayerιHom`, `aDualElt{,Op}`, `aDescCocone{,Leg}`, `aDescHom`, `aDescCharacter`; PontryaginLimitColimit
+    `layerPontryaginDualFunctor`, `tateProfiniteπMulCont`, `tateProfiniteLayerPontryaginDual{Leg,Cocone,Comparison}`.
+    Verdict files written. Afterwards `aDescHom_aColimitLayerιHom` lost its `.types false` marker and its `erw`.
+  - API lemmas used instead of seams: `nakayamaTatePontryaginEquiv_apply_eq_characterModule` (3 `show … from rfl`
+    rewrites), `isFundamentalClass_iff` (2 `rw [hγ₁]`).
+  - Declared seams kept (annotated; removal tried, each breaks a `rw`): `upstream` NTRecon
+    `nakayamaTateDualIso_moduleIso_naturality`, PontryaginLimitColimit
+    `tateProfiniteLayerPontryaginDualComparison_surjective`; `construction` NTRecon `nakayamaPairing_moduleIso_eq`
+    (needs `CFT.Cup.tateCup`, cites its `difficult` verdict from port-cup-l22-1-1-1).
+  - Long proofs: three comments in PontryaginLimitColimit (78/61/48 lines): necessary, pieces already extracted.
+  2026-10-06 revision (review round 1): `nakayamaPairing_moduleIso_eq` re-annotated `upstream` -> `construction`
+  (its row has `needs_ours: [CFT.Cup.tateCup]` and the ours-blocked check never runs on declared rows, so the
+  sibling-row analogy was not a measurement). `..._injective`: `rw [show ⇑f = ⇑f.hom from rfl, injective_iff_map_eq_zero]`
+  -> `refine (injective_iff_map_eq_zero f.hom).2 ?_`; `hmap0` `rw [hchar]; rfl` -> `rw [hchar, ofMul_one]`. Three-question
+  comments added on `..._surjective` (41 lines) and `cofinalNonposResCoeffIso` (42 lines); stale "left as a sorry" docstring
+  prose in NTRecon fixed.
+  Lessons:
+  - Next time a ported file has a Pontryagin/colimit layer `Functor.mk`/`Cocone.mk`/`ContinuousMonoidHom` literal family,
+    tag the whole family `@[implicit_reducible]` in one go before reading seams: here 16 tags took hidden ours 8 -> 0
+    in one rebuild (seamcheck .lake/seams.json -> .lake/seams2.json).
+  - Watch for NOT-CAPTURED rows naming `CFT.Cup.tateCup`: `--uncaptured-ours-check-units 1000000` gives `blockours`
+    only on UNDECLARED rows; a declared row whose `needs_ours` is non-empty must be annotated `construction` (citing
+    the existing verdict), never `upstream` by analogy with sibling rows — the reviewer rejects that.
+  - Watch for stale `.olean`s after `git checkout` of a module: seamcheck reports `SCRIPT-ERR`, checked 0 — rebuild first.
+  - The gate's rfl-API exemption regex takes the first `:=` after the theorem name, so a named argument like
+    `(R := ℤ)` in a statement defeats it; do not rely on it for such lemmas.
+  harvested: port-slab-18-finalize

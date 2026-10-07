@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.genuineHomFixedRepIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the def (GenuineHomFixedRepIso)",
+   "outcome": "its two apply lemmas and genuineCoeffDescent_eq_genuinePhiOfPsi no longer need it (apply lemmas now need only Mathlib's Rep.ihom)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.GenuineHomFixedRepIso CFT.ClassFormations.GenuineCoeffDescentReconcile; lake build green"
+  }
+ ],
+ "reason": "transparent wrapper: a pure alias `homFixedRepIsoOfSubgroup A C U htriv`",
+ "task": "port-classformations-l57-1",
+ "date": "2026-10-07"
+}

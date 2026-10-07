@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.aLayerPontryaginDualFunctor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` in CFT/ClassFormations/PontryaginColimitLimitGeneral.lean",
+   "outcome": "works: transparent wrapper: `Functor.mk` of `FiniteGrp.of`/`PontryaginDual.map` of known maps",
+   "evidence": "seamcheck CFT.ClassFormations.PontryaginColimitLimitGeneral (.lake/seams.json before, .lake/seams2.json after): hidden ours 6 -> 0 (aLayerPontryaginDualComparison_{surjective,injective}, aLayerPontryaginDualLeg_symm_apply, aDescCharacter_ofAdd now need only Mathlib constants: FiniteGrp.of/ProfiniteGrp.ofFiniteGrp/PontryaginDual.map/LinearMap.toAddMonoidHom...); aDescHom_aColimitLayerιHom passes the strict check, its `respectTransparency.types false` marker and `erw` removed (plain `rw` works); lake build green, 0 warnings"
+  }
+ ],
+ "reason": "transparent wrapper: `Functor.mk` of `FiniteGrp.of`/`PontryaginDual.map` of known maps",
+ "task": "port-classformations-l55-1",
+ "date": "2026-10-06"
+}

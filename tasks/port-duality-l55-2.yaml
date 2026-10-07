@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l55-2
 title: "Port 6 Duality module(s), import level 55, slab 18: HomRepCokerTateVanish, PrimaryComponentPackaging, PrimeToPTorsionPPartIsoDisc, TateFunctorialityContinuity, TateLESDeltaRungOneSquare, TateLESDeltaRungPos"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l01-2, port-classformations-l54-1, port-duality-l46-1, port-duality-l51-2, port-duality-l53-2, port-duality-l54-2, port-duality-l54-3, port-profinitecohomology-l06-2, port-profinitecohomology-l07-3, port-profinitecohomology-l35-1, port-profinitecup-l46-1, port-profinitecup-l48-1]
 summary: "Port 6 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
@@ -60,3 +60,24 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10-04 (worker, worktree_000535): all six modules ported, full build green, GATE PASS.
+  - Retired names: none hit (all six elaborated from port-source unchanged).
+  - File-level `attribute [local instance 100000] Rep.hV2` removed from HomRepCokerTateVanish and
+    PrimeToPTorsionPPartIsoDisc: not load-bearing (both build without it; Mathlib #44219 already ranks hV2 first).
+  - Tagged `@[implicit_reducible]` (transparent wrappers; verdicts in dashboard/definitions/):
+    `CFT.Duality.tateHomRepPSylow` (PrimaryComponent.lean, alias of `abelianProfinitePSylow`),
+    `primaryComponentInclusion` (bundled subtype + continuity), `thetaLeZeroPrimaryMap` (composite of three
+    bundled homs), `aSidePrimaryComponentQMap` (`primaryComponentMap` of a fixed map). All `ours` seams cleared.
+  - TateLESDeltaRungOneSquare keeps port-source's two per-declaration `respectTransparency.types false` knobs
+    (removing them: `rewrite failed: Did not find an occurrence`); needs are Mathlib-only, annotated `upstream`.
+  - deltaRung_bridge_cup_identityPos: uncaptured row, ours-blocked check OK; 45-line proof carries the
+    three-questions comment (degree-cast helpers already extracted).
+  - Linter: `omit [TotallyDisconnectedSpace G] (…) in` on 7 theorems, haveI/letI → have/let on 7 sites.
+  Lessons:
+  - Next time, check `git status --short` before committing: a `touch CFT/Duality/{A,B}.lean` in the bash tool
+    (sh, no brace expansion) created a literal `{A,B}.lean` file that `git add -A CFT` swept into the commit.
+  - Next time, run seamcheck with the gate's `--uncaptured-ours-check-units 1000000` when a row is
+    `captured: false`: the default run leaves it unjudged and its unminimised `needs` lists CFT constants
+    (`tateProfinite`) that the ours-blocked check then clears (OK).
+  harvested: port-slab-18-finalize

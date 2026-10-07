@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.cofinalResidualLayerCollapseIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] (body `layerQuotientInvariantsIso C (reciprocity_le_toSubgroup U U (𝟙 U))`)",
+   "outcome": "dropped out of the load-bearing set of `cofinalHomSidePosLayerResidualASidePrimalMatchPRE`; full build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --out .lake/seams2.json <the six l61-1 modules>"
+  }
+ ],
+ "reason": "Transparent wrapper: a specialisation of `layerQuotientInvariantsIso`.",
+ "task": "port-classformations-l61-1",
+ "date": "2026-10-06"
+}

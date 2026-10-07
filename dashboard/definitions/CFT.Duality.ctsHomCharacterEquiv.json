@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.ctsHomCharacterEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added `@[simp] ctsHomCharacterEquiv_symm_apply` (CFT/Duality/CodomainDualBridge.lean) next to the existing `_apply`; DualExactRow.tateDual_exact's naturality squares now `rw` with it instead of closing by `rfl`",
+   "outcome": "seam removed: tateDual_exact no longer needs ctsHomCharacterEquiv (residual needs CharacterModule / LinearMap.toAddMonoidHom / AddEquiv.toAddMonoidHom / AddMonoidHom.toIntLinearMap, Mathlib only)",
+   "evidence": "seamcheck CFT.Duality.DualExactRow: before needs_ours=[CFT.Duality.ctsHomCharacterEquiv, CFT.Duality.tateDual], after needs_ours=[]"
+  }
+ ],
+ "reason": "A genuine `AddEquiv` structure (continuity forgotten / re-proved, domain transported), not a wrapper: consumers use the `_apply` / `_symm_apply` API. Note `simp only` with these rfl-lemmas inserts `id` casts that seamcheck still re-checks; consumers must `rw` with them.",
+ "task": "port-duality-l57-2",
+ "date": "2026-10-06"
+}

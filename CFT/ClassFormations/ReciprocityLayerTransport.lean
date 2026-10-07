@@ -117,6 +117,15 @@ lemma layerQuotientInvariantsLinearEquiv_coe (h : U ≤ K)
     ((layerQuotientInvariantsLinearEquiv A h y : _) : A) = (y.1.1 : A) :=
   rfl
 
+omit [K.Normal] in
+/-- The inverse of `layerQuotientInvariantsLinearEquiv` is the identity on underlying
+`A`-vectors (the API consumers rewrite with instead of unfolding the definition). -/
+@[simp]
+lemma layerQuotientInvariantsLinearEquiv_symm_coe (h : U ≤ K)
+    (x : Representation.invariants (A.ρ.comp K.subtype)) :
+    (((layerQuotientInvariantsLinearEquiv A h).symm x).1.1 : A) = (x.1 : A) :=
+  rfl
+
 /-- **Deliverable 1: the layer-rep isomorphism**
 `((A^U)^Δ) ≅ A^K` transported along the third-isomorphism iso
 `e : Γ ⧸ Δ ≃* G ⧸ K`.  As an iso of `Rep k (Γ ⧸ Δ)`:
@@ -142,6 +151,22 @@ noncomputable def layerQuotientInvariantsIso (h : U ≤ K) :
       induction q0 using QuotientGroup.induction_on with
       | _ g =>
         rfl
+
+/-- `(layerQuotientInvariantsIso A h).inv` is the identity on underlying `A`-vectors (the API
+consumers rewrite with instead of unfolding the `Rep.mkIso` construction). -/
+@[simp]
+lemma layerQuotientInvariantsIso_inv_hom_coe (h : U ≤ K)
+    (x : Rep.res (QuotientGroup.quotientQuotientEquivQuotient U K h).toMonoidHom
+      (Rep.quotientToInvariants A K)) :
+    (((layerQuotientInvariantsIso A h).inv.hom x).1.1 : A) = (x.1 : A) :=
+  rfl
+
+/-- `(layerQuotientInvariantsIso A h).hom` is the identity on underlying `A`-vectors. -/
+@[simp]
+lemma layerQuotientInvariantsIso_hom_hom_coe (h : U ≤ K)
+    (y : (Rep.quotientToInvariants A U).quotientToInvariants (K.map (QuotientGroup.mk' U))) :
+    (((layerQuotientInvariantsIso A h).hom.hom y).1 : A) = (y.1.1 : A) :=
+  rfl
 
 end Bridge
 

@@ -121,3 +121,4 @@ notes: |
     `refine hsurj.forall.mpr ?_; intro x` (the Surjective analogue of TechDebt.md §8's `.eq_iff` rule).
   - Before re-deriving an applied form of a composite factorization lemma, try `LinearMap.congr_fun lemma x` +
     `rw [LinearMap.comp_apply]`; stale "does not reduce" comments from the bump era may no longer hold.
+  harvested: port-slab-18-finalize

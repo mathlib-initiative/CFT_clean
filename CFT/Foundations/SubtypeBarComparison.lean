@@ -82,6 +82,18 @@ noncomputable def barCmpComponent (n : ℕ) :
     congr 1⟩
 
 omit [Finite G] in
+/-- The standard differential `(standardComplex k G).d (n + 1) n` on a generator
+`MonoidAlgebra.single c r`, stated at the `.hom`-applied spelling consumers meet: the alternating
+sum of the faces `single (c ∘ p.succAbove) (r * (-1) ^ p)`. -/
+@[simp] lemma standardComplex_d_hom_single {G : Type u} [Group G] {n : ℕ}
+    (c : Fin (n + 1 + 1) → G) (r : k) :
+    ((Rep.standardComplex k G).d (n + 1) n).hom (MonoidAlgebra.single c r)
+      = ∑ p : Fin (n + 1 + 1),
+          MonoidAlgebra.single (c ∘ p.succAbove) (r * (-1 : k) ^ p.val) :=
+  (Rep.standardComplex.d_apply k G (MonoidAlgebra.single c r)).trans
+    (Rep.standardComplex.d_single c r)
+
+omit [Finite G] in
 /-- The defining degreewise formula on generators: the degree-`n` component sends the standard
 generator `MonoidAlgebra.single c r` to `MonoidAlgebra.single (H.subtype ∘ c) r`. -/
 @[simp] lemma barCmpComponent_hom_single (n : ℕ) (c : Fin (n + 1) → ↥H) (r : k) :
@@ -118,11 +130,9 @@ noncomputable def barCmp :
       k))
       = (barCmpComponent H j).hom
           (((Rep.standardComplex k ↥H).d (j + 1) j).hom (MonoidAlgebra.single c (1 : k)))
-    erw [Rep.standardComplex.d_apply, Rep.standardComplex.d_apply]
-    erw [Rep.standardComplex.d_of, Rep.standardComplex.d_of, map_sum]
+    rw [standardComplex_d_hom_single, standardComplex_d_hom_single, map_sum]
     refine Finset.sum_congr rfl fun p _ => ?_
-    erw [barCmpComponent_hom_single]
-    congr 1
+    exact (barCmpComponent_hom_single H j (c ∘ p.succAbove) _).symm
 
 omit [Finite G] in
 /-- The degree-`n` component of `barCmp` is `barCmpComponent`. -/

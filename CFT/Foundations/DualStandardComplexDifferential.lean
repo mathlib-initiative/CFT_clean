@@ -72,7 +72,6 @@ open Rep
 
 variable {k : Type u} [CommRing k] {H : Type u} [Group H]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Underlying-map description of the contravariant precomposition
 `MonoidalClosed.pre i` in `Rep k H`: for `i : B ⟶ A` and a functional
 `φ ∈ (ihom A).obj X`, `(pre i).app X` sends `φ` to `φ ∘ₗ i`.  Thin wrapper over
@@ -80,7 +79,7 @@ set_option backward.isDefEq.respectTransparency false in
 lemma pre_app_hom_apply' {A B X : Rep k H} (i : B ⟶ A) (φ) :
     ((MonoidalClosed.pre i).app X).hom φ
       = LinearMap.comp (φ : A.V →ₗ[k] X.V) i.hom.toLinearMap := by
-  rw [← ihomPrecomp_hom]; rfl
+  rw [← ihomPrecomp_eq_app]; exact ihomPrecomp_hom i X φ
 
 /-- Value of the standard dual-basis functional on standard basis vectors:
 `e_i^*(e_j) = δ_{ij}`. -/
@@ -135,7 +134,37 @@ lemma dualStandardComplex_d_hom_apply (n : ℕ) (φ) :
       (φ : MonoidAlgebra k (Fin (n + 1) → H) →ₗ[k] k) g)
       (standardComplex.d_eq k H n))
 
-set_option backward.isDefEq.respectTransparency false in
+omit [Group H] in
+/-- The coface formula at the pure `MonoidAlgebra`/`Module.Dual` spelling: the dual-basis
+transpose of the standard-resolution differential `Rep.standardComplex.d k H (n+1)`, applied to
+the coordinate functional of `single c 1`, is `∑ p, ∑ h, single (Fin.insertNth p h c) ((-1)^p)`.
+No `Rep` carrier occurs here, so every rewrite fires at standard transparency; the `Rep`-level
+statement `dualStandardComplex_xIso_conj_d` reduces to this. -/
+theorem toDualEquiv_symm_toDual_single_comp_d (n : ℕ) (c : Fin (n + 1) → H) :
+    (MonoidAlgebra.basis (Fin (n + 1 + 1) → H) k).toDualEquiv.symm
+        ((MonoidAlgebra.basis (Fin (n + 1) → H) k).toDual (MonoidAlgebra.single c 1) ∘ₗ
+          standardComplex.d k H (n + 1))
+      = Finset.univ.sum fun p : Fin (n + 2) =>
+          Finset.univ.sum fun h : H =>
+            MonoidAlgebra.single (Fin.insertNth p h c) ((-1 : k) ^ (p : ℕ)) := by
+  rw [LinearEquiv.symm_apply_eq, Module.Basis.toDualEquiv_apply]
+  refine (MonoidAlgebra.basis (Fin (n + 1 + 1) → H) k).ext fun c' => ?_
+  rw [MonoidAlgebra.basis_apply, LinearMap.comp_apply, standardComplex.d_of, map_sum]
+  -- LHS: reduce the transpose faces `e_c^* ∘ standardComplex.d` on the basis
+  rw [Finset.sum_congr rfl (g := fun p : Fin (n + 1 + 1) =>
+      if c = c' ∘ p.succAbove then (-1 : k) ^ (p : ℕ) else 0)
+    (fun p _ => by rw [toDual_single_single₂, one_mul])]
+  -- RHS: expand the coface sum on the basis
+  simp only [map_sum, LinearMap.sum_apply, toDual_single_single₂, mul_one]
+  -- termwise: deleting coordinate `p` ↔ inserting some `h` at coordinate `p`
+  refine Finset.sum_congr rfl fun p _ => ?_
+  simp_rw [Fin.insertNth_eq_iff]
+  have hrm : Fin.removeNth p c' = c' ∘ p.succAbove := funext (Fin.removeNth_apply p c')
+  rw [hrm]
+  by_cases hc : c = c' ∘ p.succAbove
+  · simp only [hc, and_true, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+  · simp only [hc, and_false, ite_false, Finset.sum_const_zero]
+
 /-- **Self-dual transpose of `standardComplex.d`** (blueprint.tex `foundations:tate-def`,
 Def. 1.11).  The differential of the `k`-linear dual standard complex, transported
 through the degreewise permutation-module identification `dualStandardComplex_xIso`
@@ -156,25 +185,12 @@ theorem dualStandardComplex_xIso_conj_d (n : ℕ) (c : Fin (n + 1) → H) :
           Finset.univ.sum fun h : H =>
             MonoidAlgebra.single (Fin.insertNth p h c) ((-1 : k) ^ (p : ℕ)) := by
   simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
-  rw [dualStandardComplex_xIso_inv_hom_apply, dualStandardComplex_d_hom_apply,
-    dualStandardComplex_xIso_hom_hom_apply, LinearEquiv.symm_apply_eq]
-  rw [Module.Basis.toDualEquiv_apply]
-  refine (MonoidAlgebra.basis (Fin (n + 1 + 1) → H) k).ext fun c' => ?_
-  simp only [MonoidAlgebra.basis_apply, LinearMap.comp_apply]
-  erw [standardComplex.d_of, map_sum]
-  -- LHS: reduce the transpose faces `e_c^* ∘ standardComplex.d` on the basis
-  rw [Finset.sum_congr rfl (g := fun p : Fin (n + 1 + 1) =>
-      if c = c' ∘ p.succAbove then (-1 : k) ^ (p : ℕ) else 0)
-    (fun p _ => by erw [toDual_single_single₂, one_mul])]
-  -- RHS: expand the coface sum on the basis
-  simp only [map_sum, LinearMap.sum_apply, toDual_single_single₂, mul_one]
-  -- termwise: deleting coordinate `p` ↔ inserting some `h` at coordinate `p`
-  refine Finset.sum_congr rfl fun p _ => ?_
-  simp_rw [Fin.insertNth_eq_iff]
-  have hrm : Fin.removeNth p c' = c' ∘ p.succAbove := rfl
-  rw [hrm]
-  by_cases hc : c = c' ∘ p.succAbove
-  · simp only [hc, and_true, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-  · simp only [hc, and_false, ite_false, Finset.sum_const_zero]
+  rw [dualStandardComplex_xIso_hom_hom_apply (k := k) (H := H) (n + 1)]
+  refine (congrArg (fun y => (MonoidAlgebra.basis (Fin (n + 1 + 1) → H) k).toDualEquiv.symm
+      (((dualStandardComplex k H).d n (n + 1)).hom y))
+      (dualStandardComplex_xIso_inv_hom_apply (k := k) (H := H) n _)).trans ?_
+  exact (congrArg (MonoidAlgebra.basis (Fin (n + 1 + 1) → H) k).toDualEquiv.symm
+    (dualStandardComplex_d_hom_apply (k := k) (H := H) n _)).trans
+    (toDualEquiv_symm_toDual_single_comp_d n c)
 
 end CFT.Foundations

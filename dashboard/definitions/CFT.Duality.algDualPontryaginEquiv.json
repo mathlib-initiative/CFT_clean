@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.algDualPontryaginEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` in CFT/Duality/AlgDualPontryagin.lean",
+   "outcome": "seam removed: FiniteLayerDegOnePontryaginCoord.finiteLayerDualityPairing₁_eq_pontryagin cancels `(algDualPontryaginEquiv M).symm ∘ characterModulePontryaginDualAddEquiv M` with `AddEquiv.symm_apply_apply` without the port-source `change`",
+   "evidence": "seamcheck CFT.Duality.FiniteLayerDegOnePontryaginCoord: needs_ours 4 -> 0 (with the other three verdicts of this task); lake build green"
+  }
+ ],
+ "reason": "One-line relabel `MulEquiv.toAdditiveRight (characterModulePontryaginDualEquiv M)` — a transparent wrapper.",
+ "task": "port-duality-l54-2",
+ "date": "2026-10-07"
+}

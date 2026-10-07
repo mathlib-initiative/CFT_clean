@@ -127,3 +127,4 @@ notes: |
     lift to a `LinearMap`-level lemma (`LinearMap.cancel_right`) instead of going elementwise.
   - Watch for rule 6 when de-flagging: rows whose residual `needs` are Mathlib-only still fail `.implicit`, so the old
     flag annotation is converted to a top-level `<Module>::upstream::<decl>` entry, not deleted outright.
+  harvested: port-slab-18-finalize

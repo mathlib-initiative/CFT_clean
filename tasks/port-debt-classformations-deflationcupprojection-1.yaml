@@ -1,0 +1,125 @@
+schema_version: '1'
+id: port-debt-classformations-deflationcupprojection-1
+title: 'Debt reduction: CFT/ClassFormations/DeflationCupProjection.lean — 4 set_option, 0 erw: try to drop the degree-0 .types
+  flag, annotate the 2 compatible-pair-iso defs, keep the pre-annotated inflCupProj'
+status: complete
+priority: default
+depends_on: []
+summary: 'The module has 4 scoped core set_option sites (all backward.isDefEq.respectTransparency-family: 3 .types, 1 plain),
+  0 erw (the only `erw` text at line 1007 is a comment), and 2 load-bearing `change` tactics (lines 423, 864). It was already
+  seam-declared by port-classformations-l50-2 (2026-10-06): site 772 (inflCupProj_gen) carries a construction annotation and
+  is a rule-5-locked statement-driven seam to keep as-is. The open work is the 3 unannotated respectTransparency.types sites:
+  75/291 build the compatible-pair coefficient iso through the data-carrying resFixedTrivIso (not honestly removable → construction
+  annotations whose cause-defs already have verdicts), and 627 is a theorem where a §13 restructure through the landed tateCohomologyIsoOfCompatiblePair_hom
+  rfl-API lemma might genuinely drop the flag. Exit: module green, GATE PASS, hidden ours 0, change count ≤2, sigdiff rule
+  5 OK, every remaining site annotated with a ledger-holdable cause.'
+description: |
+  # Debt reduction — `CFT/ClassFormations/DeflationCupProjection.lean`
+
+  **Module:** `CFT/ClassFormations/DeflationCupProjection.lean` (1224 lines, on `port/cft`)
+  **Task id:** `port-debt-classformations-deflationcupprojection-1`
+  **Counts before:** 4 scoped core `set_option` (all `backward.isDefEq.respectTransparency`-family: 3× `.types`, 1× plain) · **0** `erw` · **2** `change` (lines 423, 864).
+
+  > Note: the only line containing the text `erw` (line 1007) is a prose comment, not a tactic. `erw` debt here is **0** and there is nothing for `sweep_erw.py` to do.
+
+  **Edison's principle (2026-10-03, §F40):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and *reduction is NOT hiding the debt* — a site counts as reduced only when the flag line is gone **and** the proof is honest at standard transparency.
+
+  **The no-hiding test (a site is NOT reduced if any bullet is true):**
+  - it was replaced by a `change`/`show`-only bridge, or any new `change` appears (the dashboard counts `change` as soft debt — the count, currently **2**, must not rise);
+  - a flag was swapped for an `erw` or an `erw` for a flag;
+  - a marker was moved onto a definition (def-level markers are §P3 debt), or our own `def` is `simp`/`unfold`-ed so seamcheck then reports a hidden `ours` seam;
+  - a file-level option, a `sorry`, or any statement/hypothesis/binder change was introduced (`port_gate_check.py sigdiff port/cft` on the module must print `rule 5 OK`);
+  - the only thing that changed is that the flag became "load-bearing for a different reason" — it must actually be gone, or carry a recorded cause the ledger can hold.
+
+  ## Context: this module was already seam-declared
+
+  Task `port-classformations-l50-2` (2026-10-06) created the verdicts and one annotation already present. **Do not redo that work.** What it left:
+  - `inflCupProj_gen` (site 772) already has a `construction` annotation — a rule-5-locked, statement-driven seam. **Keep it; verify only.**
+  - Defs `tateSurjDeflation`, `deflCoeffIso`, `resInvariantToInvariant`, `DeflCupAt` and the `CFT.Cup.*` helpers all have verdicts (api-lemma / tagged) addressing **consumer** seams. These verdicts do **not** remove the `.types` flags that the **def/theorem bodies themselves** need to elaborate — those 3 flags (75, 291, 627) are the open gap.
+
+  All cause-defs you will need already carry verdicts: `CFT.ClassFormations.resFixedTrivIso` (api-lemma), `CFT.Foundations.tateCohomologyIsoOfCompatiblePair` (tagged, landed), `CFT.Foundations.tateH0ToTateZero` (tagged), `CFT.Foundations.relabelH0` (tagged). So a `construction` annotation on any of these will be ledger-holdable.
+
+  ## Inventory
+
+  | Line | Declaration | Kind | Status | Honest disposition |
+  |---|---|---|---|---|
+  | 75 | `tateSurjDeflation` (def @89) | `respectTransparency.types` | unannotated | annotate `construction` (needs resFixedTrivIso, tateCohomologyIsoOfCompatiblePair) — removal not honestly available |
+  | 291 | `deflCoeffIso` (def @300) | `respectTransparency.types` | unannotated | annotate `construction` (same needs); this is the root site 75 inherits |
+  | 627 | `tateCohomologyIsoOfCompatiblePair_hom_tateH0Class` (thm @639) | `respectTransparency.types` | unannotated | **try §13 restructure to drop it**; else annotate construction/upstream |
+  | 772 | `inflCupProj_gen` (thm @794) | `respectTransparency` (plain) | **already annotated** | keep + verify; rule-5-locked, do not churn |
+
+  **Why the `.types` flags are load-bearing.** Sites 75 and 291 build `Foundations.tateCohomologyIsoOfCompatiblePair (kerQuotEquiv π hπ) (resFixedTrivIso π (kerQuotEquiv π hπ) _ Z) n`. The `≫`/declared-codomain forces a **type-level** defeq between the deflation target carrier `(Rep.res π Z).quotientToInvariants π.ker` and the iso codomain built through `resFixedTrivIso`. `resFixedTrivIso` is genuinely data-carrying (its verdict: tactic-built `Rep.mkIso` of a `Representation.Equiv` literal — **not** a transparent wrapper, cannot be tagged), and the `@[implicit_reducible]` tag already on `tateCohomologyIsoOfCompatiblePair` relaxes the `respectTransparency` (whnf) axis, **not** the `.types` (motive/type) axis. Site 627 is the degree-0 companion lemma whose proof runs the same Foundations tying-surjection machinery (`tateH0ToTateZero`, `H0Iso`, `relabelH0`, `..._naturality`); it is the direct sibling of the already-annotated Foundations seam `TateGroupIso::...::tateH0ToTateZero_comp_tateCohomologyIsoOfCompatiblePair_zero`. Site 772 is statement-driven: the source passes `(Rep.resFunctor π).map φ : res (A ⊗ B) ⟶ res C` as a pairing on `res A ⊗ res B`, forcing `Rep.res`'s monoidal structure open — unremovable under rule 5.
+
+  ## Grouped plan (ordered by yield)
+
+  **Group 1 — compatible-pair iso on the deflation defs (sites 75, 291).** One shared root clash. Step 1: probe (≤25 tool calls/def) whether an alternative body spelling elaborates without the flag; do not expect success (resFixedTrivIso is data). Step 2: file two `construction` annotations, keys `CFT.ClassFormations.DeflationCupProjection::backward.isDefEq.respectTransparency.types=false::tateSurjDeflation` and `...::deflCoeffIso`, `needs: [CFT.ClassFormations.resFixedTrivIso, CFT.Foundations.tateCohomologyIsoOfCompatiblePair]`, `task: port-debt-classformations-deflationcupprojection-1`. Highest yield: closes 2 of 3 gaps with verdict-backed causes.
+
+  **Group 2 — degree-0 compatible-pair API lemma proof (site 627).** A theorem → §13 restructuring is the one real removal chance. Try rewriting the `hsplit`/`hmor` naturality steps to route the type comparison through the landed rfl-API lemma `CFT.Foundations.tateCohomologyIsoOfCompatiblePair_hom` plus plain `rw`/`simp only`, rebuilding + reseamchecking each attempt. If the flag drops, the count goes strictly lower (best). Else annotate `construction` (needs from the measured `needs_ours`, candidates among the tagged Foundations defs) or `upstream` if only Mathlib constants (`H0Iso`, `homologyFunctor`, `map`) remain — naming the Mathlib declaration.
+
+  **Group 3 — already-dispositioned (site 772).** Verify the existing `inflCupProj_gen` annotation still keys to the site and its three needs-defs still carry verdicts. Record "kept — statement-driven, rule 5". No attempt budget spent.
+
+  ## Procedure
+
+  1. **Read first:** TechDebt Part I §8 (defeq & transparency, ~928–1588), §10 (erw, 1616–1824), §13 (proof golf, 1825–2105); Part III §F40 (the policy) and §F43 (read `needs_ours`, never the name prefix). Confirm the four site/decl pairings above by reading the module from `port/cft` (`git -C /home/edison/workspace/CFT_clean show port/cft:<path>`).
+  2. **Work group by group**, Group 1 → 2 → 3. Respect PORT_STANDARD §3: ≤ 25 tool calls per definition; if a site resists within budget, annotate it and move on (no repeated spend).
+  3. **After each group:** `lake build CFT.ClassFormations.DeflationCupProjection`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.DeflationCupProjection` and read both the hidden and declared rows (hidden `ours` must be 0; also list any undeclared row with a non-empty `needs_ours`, §F43).
+  4. **Verdicts:** for any definition you newly tag or give an API lemma, write/refresh one file under `dashboard/definitions/<Def>.json` with `task: port-debt-classformations-deflationcupprojection-1`. (For Group 1/3 you are reusing existing verdicts, not writing new ones — cite them in the annotation `needs`.)
+  5. **`sweep_erw.py` is moot here (0 erw).** Do not run it. If Group 2's restructure frees any demotable marker, `python3 dashboard/tools/sweep_erw.py run --files CFT/ClassFormations/DeflationCupProjection.lean` is allowed only AFTER the tag/API-lemma work, never as a shortcut.
+  6. **Annotations** go in `dashboard/annotations.json` keyed `<Module>::<flag>=false::<decl>` with `cause`, `needs`, `note`, `task`, `date`.
+
+  ## Exit criteria
+
+  - `lake build CFT.ClassFormations.DeflationCupProjection` green; `bash scripts/port-gate.sh` → **GATE PASS**.
+  - seamcheck hidden `ours` = **0**.
+  - `set_option` count **strictly lower** OR **every remaining site annotated** with a ledger-holdable cause (upstream naming a Mathlib decl, or construction whose needs-defs have verdicts). `erw` stays 0.
+  - `change` count **not higher than 2**.
+  - `python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/DeflationCupProjection.lean` → `rule 5 OK`.
+  - Notes record before/after `set_option`/`erw`/`change` counts, seamcheck hidden/declared before+after, and a per-site outcome table (removed / annotated-construction / annotated-upstream / kept-pre-annotated). Plus a `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out
+
+  Commit the green work (module must build; never commit a red tree or a half-removed flag), leave the task status open, and write `notes:` capturing: which sites are done and how (removed vs annotated), which remain and the next concrete step, current counts, and any probe result (e.g. "resFixedTrivIso un-taggable, confirmed data-carrying"). End commit messages with the attribution line `Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>`.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/DeflationCupProjection.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 4, "erw": 0, "change": 2, "respectTransparency": 4, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-07 (worker, worktree_000548) — outcome.
+  Counts before → after: set_option core 4 → 1 (the pre-annotated inflCupProj_gen); erw 0 → 0; change 2 → 2.
+  seamcheck after (module): 29 checked, 15 FAIL, declared 2 (inflCupProj_gen, d_const_invariant_eq_zero), hidden 13,
+  hidden needs_ours 5 — all 5 (deflCupAt_base, deflCupAt_base_gen, deflCupAt_step_left, tateSurjInflation_tateCup_left_step,
+  inflCupSurj_cupBridge) are text-unchanged since the merge base (inherited, not touched here). Before: the two defs are not
+  seamcheck rows; tateH0Class was a declared row (flag) and is now a hidden upstream-only row.
+  Per-site table:
+  | 75  tateSurjDeflation (def)  | REMOVED — the flag was simply not load-bearing; body unchanged, builds at standard settings. |
+  | 291 deflCoeffIso (def)       | REMOVED — the only thing needing it was the inline `simp only [kerQuotEquiv, …]` proof of the
+                                   compatibility hypothesis; replaced by the named lemma `kerQuotEquiv_mk π hπ` (proof-irrelevant,
+                                   `deflCoeffIso_eq := rfl` still holds, downstream builds unchanged). |
+  | 627 tateCohomologyIsoOfCompatiblePair_hom_tateH0Class | flag REMOVED, row RELOCATED (still fails `.implicit` on
+                                   Mathlib-only constants: groupCohomology / tateCohomologyFunctor): annotated
+                                   `CFT.ClassFormations.DeflationCupProjection::upstream::tateCohomologyIsoOfCompatiblePair_hom_tateH0Class`.
+                                   Fix: the elementwise simp lemma `groupCohomology.map_id_comp_H0Iso_hom_apply` was replaced by
+                                   `rw [← ConcreteCategory.comp_apply, map_id_comp_H0Iso_hom, ConcreteCategory.comp_apply, …]`
+                                   and the `codRestrict_apply` simp dropped. |
+  | 772 inflCupProj_gen          | KEPT pre-annotated (construction; needs CFT.Cup.pull, resInvariantToInvariant, CFT.Cup.leftCupHom all have verdicts). |
+  No new definition verdicts (no tag / API lemma added); no map entries.
+
+  Lessons:
+  - Next time, before annotating a `.types` flag on a `def` "not honestly removable", delete it and compile: on
+    tateSurjDeflation it was dead, and on deflCoeffIso only an inline `simp only [kerQuotEquiv, …]` side proof needed it —
+    swap such side proofs for the named lemma (here `kerQuotEquiv_mk`) and the flag goes.
+  - Watch for Mathlib `@[elementwise]` lemmas generated under `respectTransparency false` (e.g.
+    `groupCohomology.map_id_comp_H0Iso_hom_apply`): instantiated at `Rep.res e B` their RHS is ill-typed at `.implicit`
+    ("target expression is not type-correct under the implicit transparency"), so every later `simp`/`rw` stalls. Use the
+    categorical lemma with `rw [← ConcreteCategory.comp_apply, L, ConcreteCategory.comp_apply]` instead.
+  - Probe flags with `lake env lean <file>` (≈6 s here) rather than `lake build`; seamcheck on this module costs ≈550 s
+    (minimisation), so run it once, in the background, after the probes.
+
+  harvested: port-slab-18-finalize

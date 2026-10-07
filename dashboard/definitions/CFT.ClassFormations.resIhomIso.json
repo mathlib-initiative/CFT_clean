@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ClassFormations.resIhomIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "API lemma route first: after `Rep.hom_ext`/`TensorProduct.ext'`, `simp only`/`rw` with `Rep.hom_comp_toLinearMap`, `Rep.hom_tensorHom`, `IntertwiningMap.tensor_apply`, `resIhomIso_hom_hom_apply`",
+   "outcome": "no lemma fires: the post-`TensorProduct.ext'` goal is not type-correct at `.implicit` (Rep.res/ihom carriers), `rw` reports so and every simp argument is unused",
+   "evidence": "lake build CFT.ClassFormations.DeflationCupProjectionNakayama: `rewrite failed ... target expression is not type-correct under the implicit transparency level`"
+  },
+  {
+   "fix": "@[implicit_reducible] on the def (`Rep.mkIso` of `Representation.Equiv.mk (LinearEquiv.refl k _) _`, an iso relabel)",
+   "outcome": "seam gone: resIhomIso_hom_evalPairing_cup no longer names an ours constant; residual needs Mathlib-only (Rep.ihom, TensorProduct, ihom.ev)",
+   "evidence": "seamcheck --upstream superset --uncaptured-ours-check-units 1000000 on CFT.ClassFormations.DeflationCupProjectionNakayama (.lake/seams-bo2.json): resIhomIso_hom_evalPairing_cup needs_ours []"
+  }
+ ],
+ "reason": "Transparent wrapper: an iso relabel, `Rep.mkIso` of `LinearEquiv.refl` (both sides share the carrier `A.V →ₗ C.V`).",
+ "task": "port-classformations-l53-1",
+ "date": "2026-10-06"
+}

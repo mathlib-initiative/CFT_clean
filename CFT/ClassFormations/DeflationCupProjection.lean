@@ -72,7 +72,6 @@ variable {Γ' Γ : Type} [Group Γ'] [Group Γ] [Finite Γ'] [Finite Γ]
 
 /-! ## The `Y`-slot quotient deflation at general Tate degree -/
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Honest quotient deflation across a surjection** `π : Γ' ↠ Γ` at general Tate
 degree `q ≤ 0` (`prop:finrec-inflation`, right vertical / `eq:finrec-infl-cup`).
 For a `Γ`-module `Y` inflated to `Γ'` (`Rep.res π Y`), this is the genuine quotient
@@ -91,11 +90,7 @@ noncomputable def tateSurjDeflation (π : Γ' →* Γ) (hπ : Function.Surjectiv
     tateCohomology (Rep.res π Y) q ⟶ tateCohomology Y q :=
   ProfiniteCohomology.deflation (Rep.res π Y) π.ker q hq ≫
     (Foundations.tateCohomologyIsoOfCompatiblePair (kerQuotEquiv π hπ)
-      (resFixedTrivIso π (kerQuotEquiv π hπ)
-        (fun x => by
-          simp only [kerQuotEquiv, QuotientGroup.quotientKerEquivOfSurjective,
-            QuotientGroup.quotientKerEquivOfRightInverse, MulEquiv.coe_mk,
-            Equiv.coe_fn_mk, QuotientGroup.kerLift_mk]) Y) q).inv
+      (resFixedTrivIso π (kerQuotEquiv π hπ) (kerQuotEquiv_mk π hπ) Y) q).inv
 
 /-- `tateSurjDeflation` specialises `finiteHeartADeflation` at `q = 2 - i`:
 for a `ℤ`-free finite `Γ`-module `A` and `i ≥ 2`, the two agree definitionally. -/
@@ -292,7 +287,6 @@ theorem inflCupSurj_lhs (π : Γ' →* Γ) (hπ : Function.Surjective π) (Z : R
     Representation.IntertwiningMap.coe_toLinearMap]
   exact (zrepResKerIso_hom_hom_apply π hπ _).symm
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **`deflCoeffIso π hπ Z n` — the deflation-side coefficient iso.**  The
 compatible-pair Tate isomorphism `Ĥⁿ(Γ, Z) ≅ Ĥⁿ(Γ' ⧸ ker π, (res π Z)^{ker π})`
 built from the SAME pair `(kerQuotEquiv π hπ, resFixedTrivIso π (kerQuotEquiv π hπ) _ Z)`
@@ -306,11 +300,7 @@ noncomputable def deflCoeffIso (π : Γ' →* Γ) (hπ : Function.Surjective π)
     tateCohomology Z n ≅
       tateCohomology ((Rep.res π Z).quotientToInvariants π.ker) n :=
   Foundations.tateCohomologyIsoOfCompatiblePair (kerQuotEquiv π hπ)
-    (resFixedTrivIso π (kerQuotEquiv π hπ)
-      (fun x => by
-        simp only [kerQuotEquiv, QuotientGroup.quotientKerEquivOfSurjective,
-          QuotientGroup.quotientKerEquivOfRightInverse, MulEquiv.coe_mk,
-          Equiv.coe_fn_mk, QuotientGroup.kerLift_mk]) Z) n
+    (resFixedTrivIso π (kerQuotEquiv π hπ) (kerQuotEquiv_mk π hπ) Z) n
 
 /-- **`deflCoeffIso` as a compatible-pair iso**, with the pair's hypothesis spelled by the
 named lemma `kerQuotEquiv_mk`.  The API consumers rewrite with instead of unfolding. -/
@@ -628,8 +618,7 @@ theorem resInvariantToInvariant_coe {k : Type} [CommRing k] {H₁ H₂ : Type}
     ((resInvariantToInvariant π hπ A α : A.ρ.invariants) : A.V) = (α : (Rep.res π A).V) :=
   rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
--- blueprint.tex foundations:conj (Prop. 1.18) — degree-`0` (invariant) form of the compatible-pair Tate iso
+-- blueprint.tex foundations:conj (Prop. 1.18) — degree-`0` form of the compatible-pair Tate iso
 /-- **Degree-`0` companion to `tateCohomologyIsoOfCompatiblePair_hom_tateCocycleClass`.**
 For a group isomorphism `e : H₁ ≃* H₂`, a compatible coefficient iso
 `φ : Rep.res e B ≅ A`, and an invariant `x ∈ B^{H₂}`, the compatible-pair Tate
@@ -691,11 +680,12 @@ theorem tateCohomologyIsoOfCompatiblePair_hom_tateH0Class
   apply (ModuleCat.mono_iff_injective (groupCohomology.H0Iso A).hom).1 inferInstance
   -- `(H0Iso A).hom ∘ (coeff map)` = `(invariantsFunctor.map φ.hom) ∘ (H0Iso (res e B)).hom`;
   -- and `(H0Iso A).hom ((H0Iso A).inv y) = y`.
-  simp only [groupCohomology.map_id_comp_H0Iso_hom_apply, Iso.inv_hom_id_apply]
+  rw [← ConcreteCategory.comp_apply, groupCohomology.map_id_comp_H0Iso_hom,
+    ConcreteCategory.comp_apply, Iso.inv_hom_id_apply]
   -- Reduce to underlying vectors: the coeff map applies `φ.hom`, the relabel is the identity.
+  -- (`invariantsFunctor.map φ.hom` is Mathlib's `codRestrict` of `φ.hom`; the `congrArg` reads
+  -- it off definitionally -- the `upstream` row of this theorem in `dashboard/annotations.json`.)
   apply Subtype.ext
-  simp only [LinearMap.codRestrict_apply,
-    LinearMap.coe_comp, Function.comp_apply, Submodule.coe_subtype]
   rw [hy]
   refine congrArg (fun v => (Rep.Hom.hom φ.hom) v) ?_
   -- `(H0Iso (res e B)).hom (relabelH0 e B (H0Iso B).inv x)` has underlying vector `x`.

@@ -1,0 +1,124 @@
+schema_version: '1'
+id: port-debt-profinitecup-tateposlayercoproj-1
+title: 'Debt reduction: CFT.ProfiniteCup.TatePosLayerCoproj — 1 set_option, 2 erw: try goal-spelling API demotion, else relocate
+  the groupCohomology/homologyFunctor carrier seam as upstream'
+status: complete
+priority: default
+depends_on: []
+summary: 'CFT/ProfiniteCup/TatePosLayerCoproj.lean (124 lines, 2 theorems) carries 1 scoped core set_option (backward.isDefEq.respectTransparency.types
+  false, line 78) and 2 erw (lines 106, 121), all in one theorem tateProfiniteι_comp_forgottenContIso; 0 change. The three
+  sites are a single intrinsic seam: Mathlib''s groupCohomology / HomologicalComplex.homologyFunctor.obj disagree syntactically
+  with the contCohomology abbrev and the colimit-apex spelling, bridged only by the defeq finiteLayerSystem ≡ finiteLayerCochainSystem
+  ⋙ homologyFunctor plus unfolding Mathlib''s groupCohomology. Every CFT def on the path (tateProfiniteι, tateProfiniteContCohomologyIso,
+  layerContAgreementIso, bridgeU/bridgeG, contCochainInflation, finiteLayerSystem/finiteLayerCochainCocone) is already tagged
+  @[implicit_reducible] or has a rfl API lemma, and the set_option already carries an upstream annotation — so no CFT def
+  is left to tag. The worker gives the two erw a genuine goal-spelling demotion attempt (accept only if flag-free), then,
+  as the expected honest outcome, RELOCATES: refresh the upstream set_option annotation and add two upstream erw annotations
+  naming the Mathlib carriers.'
+description: |
+  ## Debt reduction — CFT/ProfiniteCup/TatePosLayerCoproj.lean  (task `port-debt-profinitecup-tateposlayercoproj-1`)
+
+  **Module:** `CFT/ProfiniteCup/TatePosLayerCoproj.lean` — 124 lines, 2 theorems.
+  **Counts before:** 1 scoped core `set_option` (`backward.isDefEq.respectTransparency.types false`, line 78) · 2 `erw` (lines 106, 121) · 0 `change`. All three sites live in ONE theorem, `tateProfiniteι_comp_forgottenContIso`. The other theorem, `bridgeG_comp_contCohomologyForgottenIso_inv` (declared at line 63, `rw [Iso.comp_inv_eq, bridgeG_hom]; rfl`), is clean.
+  **Edison's principle (2026-10-03):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and *reduction means removing the line with an honest proof at standard transparency — never hiding the debt.*
+
+  ### The no-hiding test — a site is reduced ONLY if, after the line is gone, ALL FIVE hold
+  - the proof is honest at standard transparency — **no flag anywhere on the path** (not moved to an API lemma, not moved onto a def);
+  - `seamcheck.py` shows hidden `ours` = 0 and **no `change`/`show`-only bridge** was introduced (dashboard `change` count must NOT rise above 0);
+  - **no `erw`↔flag or flag↔`erw` swap**, no file-level option, no `sorry`;
+  - no `simp`/`unfold` of one of **our own** defs that seamcheck then reports as a hidden `ours` seam;
+  - **no statement/hypothesis change:** `PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCup/TatePosLayerCoproj.lean` prints `rule 5 OK`.
+
+  ### Read this before you start — this is an intrinsic-seam module, not a quick-win module
+  All three sites are **one seam**: Mathlib's `groupCohomology X n` and `HomologicalComplex.homologyFunctor.obj` disagree *syntactically* with the `contCohomology` abbrev (`= (contCochainComplex M).homology n`) and the colimit-apex spelling, bridged only by the defeq `finiteLayerSystem X m ≡ finiteLayerCochainSystem X ⋙ homologyFunctor m` and by unfolding Mathlib's `groupCohomology`. Every CFT definition on the proof path is **already** `@[implicit_reducible]` or has a `rfl` API lemma, and each (bar one, see note) carries a verdict file under `dashboard/definitions/`:
+  `tateProfiniteι` (tagged — `CFT.ProfiniteCup.tateProfiniteι.json`), `tateProfiniteContCohomologyIso` (tagged), `tateProfiniteForgottenContIso` (tagged), `layerContAgreementIso` (tagged; literally `bridgeU`), `bridgeU` (tagged + `bridgeU_hom`), `bridgeG` (api-lemma `bridgeG_hom`), `contCochainInflation` (tagged), `finiteLayerSystem` (tagged `@[implicit_reducible]` in `CFT/ProfiniteCohomology/FiniteLayers.lean`; its verdict is filed under its functorial action `CFT.ProfiniteCohomology.finiteLayerSystemNatTrans.json`, not a bare `finiteLayerSystem.json`), `finiteLayerCochainCocone` (tagged). **So there is no CFT def left to tag.** The `set_option` already carries an `upstream` annotation (its seamcheck `needs` are all Mathlib: `HomologicalComplex.homologyFunctor`, `Eq.mpr`, `groupCohomology`, `CategoryTheory.eqToHom`, `CategoryTheory.eqToIso`). Treat a genuine removal as a bonus; the **expected honest outcome is RELOCATE** — keep the sites, give each a ledger-holdable `upstream` cause.
+
+  **Sibling evidence — read it first.** `CFT/ProfiniteCohomology/TatePositiveExact.lean`, theorem `tateProfiniteContCohomologyIso_naturality` (declared ~line 243, under `set_option backward.isDefEq.respectTransparency.types false in`), has the IDENTICAL seam and the identical `erw [legN, reassoc_of% legM]` pattern (line 288), with a comment block (lines ~273–277) that already measured the key fact: restating the `have`s at the goal's spelling *"only moves that unfolding into their `:=` terms, which fail `with_implicit`."* Do not re-derive this; use it to bound your attempt and to decide quickly when a demotion is really a relocation.
+
+  ### Inventory
+
+  | # | line | decl | kind | text | why it is needed | honest approach | hiding risk |
+  |---|------|------|------|------|------------------|-----------------|-------------|
+  | 1 | 78 | `tateProfiniteι_comp_forgottenContIso` | respectTransparency.types | `set_option backward.isDefEq.respectTransparency.types false in` | load-bearing for `simp only [Iso.trans_hom, eqToIso.hom, …]` after `rw [tateProfiniteι, tateProfiniteContCohomologyIso]`; `coconePointUniqueUpToIso` is over `homologyFunctor.mapCocone (finiteLayerCochainCocone A)` while the colimit is over `finiteLayerSystem A n.toNat` — agree only via `groupCohomology ≡ homologyFunctor.obj` + the system defeq. Without it: "target not type-correct under implicit". | none within budget — root carrier seam; refresh the existing `upstream` annotation. Only genuine removal = restate `tateProfinite_of_pos` against the cochain-system colimit (cross-module, out of scope). | moving the flag onto a new API lemma; flag↔change swap; hand-unfolding `contCohomology`/`finiteLayerSystem`. |
+  | 2 | 106 | `tateProfiniteι_comp_forgottenContIso` | erw | `erw [leg]` (`leg := colimit.comp_coconePointUniqueUpToIso_hom _ (op U)`) | `leg`'s codomain is the cocone apex `homologyFunctor.obj …`; goal carries `contCohomology`/colimit-apex spelling → `rw` "motive not type correct". | try a goal-spelling `@[simp]`/API junction lemma (Group A); accept ONLY if flag-free; else keep `erw` + `upstream` erw annotation. | junction lemma that re-carries the flag; erw↔flag swap. |
+  | 3 | 121 | `tateProfiniteι_comp_forgottenContIso` | erw | `erw [hleg]` (`hleg := bridgeU_comp_contCochainInflation A hA U n.toNat`, in `layerContAgreementIso` vocabulary) | after `rw [Iso.eq_inv_comp, ← Category.assoc]` the `layerContAgreementIso.hom ≫ homologyFunctor.map (contCochainInflation U)` composite's middle object is `contCohomology`/`homology`-spelled (from `hcoproj`) while `hleg`'s objects are `continuousCohomology`/`groupCohomology`-spelled. Same seam. | try a goal-spelling API lemma off `bridgeU_comp_contCochainInflation` (`ColimitBridge.lean:1771`); accept ONLY if flag-free; else keep `erw` + `upstream` erw annotation. | same as #2. |
+
+  ### Grouped plan (ordered by expected yield)
+
+  **Group A — `erw [leg]` (line 106), the colimit leg law.** The "usually honest" erw kind, so give it a genuine try. Write a `@[simp]` junction lemma in `TatePositiveExact.lean` next to `tateProfiniteContCohomologyIso`:
+  `tateProfiniteι_comp_tateProfiniteContCohomologyIso_hom : tateProfiniteι A n hn0 U ≫ (tateProfiniteContCohomologyIso A hA n hn).hom = homologyMap (contCochainInflation U) n.toNat` (this is exactly the current `hcoproj`). If — and only if — it proves **without** `backward.isDefEq.respectTransparency.types false`, this module's `hcoproj` + `erw [leg]` collapse to one `rw [that lemma]` and site 106 (and most of site 78) genuinely disappears. If the lemma needs the flag, you have only relocated it (hiding) → abandon and annotate. Highest realistic yield, but the sibling evidence predicts it will need the flag.
+
+  **Group B — `erw [hleg]` (line 121), the inflation leg square.** Same shape off `bridgeU_comp_contCochainInflation` (already an honest term-mode proof at `ColimitBridge.lean:1771`). Try a goal-spelling restatement (contCohomology/homologyMap objects) used by plain `rw`; accept only if flag-free. Low yield — same carrier seam.
+
+  **Group C — `set_option` (line 78), the root seam.** If A succeeded flag-free, retest whether the flag is still needed and drop it. Otherwise refresh the existing `upstream` annotation and RELOCATE; record the roadmap lever in notes.
+
+  ### Procedure
+  1. Read TechDebt **Part I §8** (defeq & transparency), **§10** (erw), **§13** (proof golf), and **Part III §F40**. Read the sibling `tateProfiniteContCohomologyIso_naturality` comment block in `TatePositiveExact.lean` (~lines 273–277).
+  2. **Baseline:** `lake build CFT.ProfiniteCup.TatePosLayerCoproj` green; `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCup.TatePosLayerCoproj` — record hidden & declared `ours`, and any undeclared row with non-empty `needs_ours` (§F43); `grep -cE` the three patterns for the before-counts.
+  3. Work **Group A → B → C**. After EACH group: `lake build` the module (and any module you edited, e.g. `TatePositiveExact`) + the seamcheck above; read hidden/declared. If a group's attempt needs the flag anywhere on the path, revert it and move that site to annotation.
+  4. Each definition you tag or give an API lemma gets one verdict file `dashboard/definitions/<Def>.json` with `"task": "port-debt-profinitecup-tateposlayercoproj-1"`. (None expected — all path defs already tagged/api-lemma'd; cite their existing verdict files in notes instead, and for `finiteLayerSystem` cite its `@[implicit_reducible]` tag in `FiniteLayers.lean` + the `finiteLayerSystemNatTrans` verdict.)
+  5. `python3 dashboard/tools/sweep_erw.py run --files CFT/ProfiniteCup/TatePosLayerCoproj.lean` is allowed **only AFTER** a tag/API lemma is in place, to demote what it freed — never as a first move.
+  6. For every site that stays, add/refresh its `dashboard/annotations.json` entry:
+     - set_option key `CFT.ProfiniteCup.TatePosLayerCoproj::backward.isDefEq.respectTransparency.types=false::tateProfiniteι_comp_forgottenContIso` (exists — keep/refresh).
+     - erw keys `CFT.ProfiniteCup.TatePosLayerCoproj::erw=::tateProfiniteι_comp_forgottenContIso::1` and `::2`, `"cause": "upstream"`, `"needs"` = `["groupCohomology","HomologicalComplex.homologyFunctor"]`, plus `reason`/`fix`/`difficulty`/`test_now`/`depends_on` fields in the style of the existing erw annotations (e.g. `CFT.ProfiniteCohomology.TateConnecting::erw=::tateProfiniteConnectingNatTrans::1`).
+
+  ### Exit criteria
+  - Module builds green; full **GATE PASS**.
+  - `seamcheck.py` hidden `ours` = 0 (before and after); no new undeclared `needs_ours` row.
+  - `set_option` and `erw` counts **strictly lower** than 1 / 2, **OR** every remaining site carries an `upstream` annotation the ledger can hold.
+  - `change` count still 0 (not higher).
+  - `PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCup/TatePosLayerCoproj.lean` prints `rule 5 OK`.
+  - notes record before/after counts and a per-site outcome table (`reduced` / `relocated-upstream`) plus a Lessons block.
+
+  ### If the session runs out
+  Commit only **green** work (`lake build` passes), leave the task status **open**, and write notes: the before-counts, exactly which group you were in, what you tried, the measured failure messages, and which sites still need annotation. Do not leave the module red; do not leave a half-applied flag relocation.
+
+  ### Lessons (seed — append your own)
+  - All CFT defs on this path are already tagged/api-lemma'd; the residual is a pure Mathlib `groupCohomology`/`homologyFunctor` carrier seam — there is nothing left to tag here. (`finiteLayerSystem` is tagged `@[implicit_reducible]`; its verdict is under `finiteLayerSystemNatTrans`, not a bare file.)
+  - The sibling `tateProfiniteContCohomologyIso_naturality` already measured that goal-spelling `have`s fail `with_implicit`; expect a goal-spelling junction lemma to need the flag too (= relocation, not reduction).
+  - Relocation (annotate upstream, counts hold) is a valid, honest F40 exit for an intrinsic-seam module — the win is replacing an undocumented load-bearing site with one that names its Mathlib cause.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCup/TatePosLayerCoproj.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 2, "change": 0, "respectTransparency": 1, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10, worker): outcome RELOCATE (no reduction). Counts before → after: set_option_core 1 → 1,
+  erw 2 → 2, change 0 → 0. seamcheck before and after: hidden ours 0; declared 1 (the option, upstream);
+  the one undeclared row is `bridgeG_comp_contCohomologyForgottenIso_inv`, needs Mathlib-only
+  (`HomologicalComplex.homologyFunctor`, `Functor.isoWhiskerLeft`) = convention, needs_ours [].
+  Statement untouched (comments only in the .lean file).
+
+  Per-site outcome:
+  | site | outcome | annotation key |
+  | set_option l.78 | relocated-upstream (refreshed) | `CFT.ProfiniteCup.TatePosLayerCoproj::backward.isDefEq.respectTransparency.types=false::tateProfiniteι_comp_forgottenContIso` |
+  | erw [leg] l.~109 | relocated-upstream | `CFT.ProfiniteCup.TatePosLayerCoproj::erw=::tateProfiniteι_comp_forgottenContIso` |
+  | erw [hleg] l.~126 | relocated-upstream | `CFT.ProfiniteCup.TatePosLayerCoproj::erw=::tateProfiniteι_comp_forgottenContIso::1` |
+  NB the erw keys follow `dashboard/generate.py::occurrence_key`: first occurrence has NO suffix, the second is `::1`
+  (the task description's `::1`/`::2` would not match).
+
+  Measured: without the option, `simp only [Iso.trans_hom, …]` makes no progress and `rw [leg]` reports
+  "target expression is not type-correct under the implicit transparency level … Cocone … (finiteLayerCochainSystem A ⋙
+  homologyFunctor …) but is expected to have type Cocone … (finiteLayerSystem A n.toNat)". `rw [hleg]` fails the same way
+  on `(homologyFunctor …).map (contCochainInflation U)` with codomain `homologyFunctor.obj (contCochainComplex A)` vs the
+  goal's `contCohomology A n`. Group A (junction lemma) not landed: its statement
+  `tateProfiniteι ≫ tateProfiniteContCohomologyIso.hom = homologyFunctor.map (contCochainInflation U)` is itself only
+  well-typed at default (source `groupCohomology …` vs `homologyFunctor.obj (inhomogeneousCochains …)`), and the body of
+  `tateProfiniteContCohomologyIso` (and of `layerContAgreementIso`, whose type says `groupCohomology` while `bridgeU` says
+  `.homology n`) is ill-typed at `.implicit`, so any lemma about it needs the flag = relocation.
+  Roadmap lever (cross-module, not attempted): rebuild `tateProfiniteContCohomologyIso` by transporting along an explicit
+  diagram iso `finiteLayerSystem A n ≅ finiteLayerCochainSystem A ⋙ homologyFunctor n` (or restate `tateProfinite_of_pos`
+  against the cochain-system colimit); consumers: TatePositiveExact, CtsDeltaWholeGroup, TatePosLayerCoproj.
+
+  Lessons:
+  - Next time, check whether the *definition body* (not just the proof) is type-correct at `.implicit` before attempting a
+    junction-lemma demotion: here `tateProfiniteContCohomologyIso`'s and `layerContAgreementIso`'s bodies only typecheck by
+    unfolding Mathlib's `groupCohomology`, so every lemma about them inherits the flag.
+  - Next time, key erw annotations by `dashboard/generate.py::occurrence_key`: per declaration the first erw rewrite is
+    `<Module>::erw=::<decl>` (no suffix), the next `::1`, `::2` — not `::1`/`::2` from one.

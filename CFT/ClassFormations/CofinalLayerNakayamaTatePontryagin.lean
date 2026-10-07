@@ -56,6 +56,10 @@ coefficient clause of the naturality glue (`-3-2`) can state its square against
 it.  The trivial-`N`-action hypothesis is exactly what makes `homFixedRepIso`
 valid (it is FALSE for general `N`). -/
 -- blueprint.tex cf:nakayama-tate-profinite (cofinal trivial-action coefficient iso `eL`).
+-- `@[implicit_reducible]`: a transparent relabel (`homFixedRepIso` under
+-- `tateCohomologyFunctor.mapIso`, repackaged as a `MulEquiv`); consumers evaluate it against
+-- morphism-level squares.
+@[implicit_reducible]
 noncomputable def cofinalLayerCoeffEquiv
     (N : Subgroup Γ) [N.Normal]
     [Finite (Γ ⧸ N)] [DecidableEq (Γ ⧸ N)]

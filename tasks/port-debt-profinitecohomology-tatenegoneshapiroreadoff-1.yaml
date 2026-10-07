@@ -112,3 +112,4 @@ notes: |
     apply that: the deep unification only happens on concrete complexes (measured: default depth suffices).
   - Next time a `rw [LinearEquiv.apply_symm_apply]` fails on an element of `(tateComplex C).X (-1)`, use
     `congrArg (fun y : T => y default) (apply_symm_apply e x)` with the type ascribed; the carrier is Mathlib's.
+  harvested: port-slab-18-finalize

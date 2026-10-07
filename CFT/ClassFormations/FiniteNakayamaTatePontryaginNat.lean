@@ -99,6 +99,16 @@ noncomputable def tateSurjInflation (π : Γ' →* Γ) (M : Rep ℤ Γ) (i : ℤ
     eqToHom (show tateCohomology (Rep.res π M) (i.toNat : ℤ)
           = tateCohomology (Rep.res π M) i by rw [hdeg])
 
+omit [DecidableEq Γ'] [DecidableEq Γ] in
+/-- `tateSurjInflation` commutes with the degree-relabel `eqToHom`s (a degree cast `u = v`).
+Extracted from the identical `infEq` steps of the `deflCupProj_*` proofs. -/
+theorem tateSurjInflation_eqToHom_apply (π : Γ' →* Γ) (M : Rep ℤ Γ) {u v : ℤ} (huv : u = v)
+    (hu : 2 ≤ u) (hv : 2 ≤ v) (t : tateCohomology M u) :
+    (tateSurjInflation π M v hv).hom ((eqToHom (congrArg (tateCohomology M) huv)).hom t)
+      = (eqToHom (congrArg (tateCohomology (Rep.res π M)) huv)).hom
+          ((tateSurjInflation π M u hu).hom t) := by
+  subst huv; simp
+
 variable (C : Rep ℤ Γ) (c : cocycles₂ C)
 
 /-- **Hom-side inflation of the finite heart** (deliverable 1).  For a surjection
@@ -107,6 +117,9 @@ this is the honest inflation on the Tate Hom layer
 `Ĥⁱ(Γ, Hom(A,C)) ⟶ Ĥⁱ(Γ', Rep.res π Hom(A,C))`, i.e. `tateSurjInflation` at the
 coefficient `(Rep.ihom A).obj C`. -/
 -- blueprint.tex tn:nakayama-tate (dual form) — Hom-side inflation
+-- PORT (PORT_STANDARD.md rule 2): `@[implicit_reducible]` — a transparent alias of
+-- `tateSurjInflation` at the coefficient `(Rep.ihom A).obj C`.
+@[implicit_reducible]
 noncomputable def finiteHeartHomInflation (π : Γ' →* Γ) (A : Rep ℤ Γ)
     (i : ℤ) (hi : 2 ≤ i) :
     tateCohomology ((Rep.ihom A).obj C) i ⟶
@@ -136,6 +149,9 @@ specialised `LinearEquiv.refl ℤ _` would trigger the `Rep ℤ`
 kept a variable `LinearEquiv.refl k _` is unambiguous, and the `k := ℤ`
 instance is fixed once here rather than re-synthesised at each use site. -/
 -- blueprint.tex tn:nakayama-tate (dual form) — res commutes with internal hom
+-- PORT (PORT_STANDARD.md rule 2): `@[implicit_reducible]` — a transparent iso relabel,
+-- `Rep.mkIso` of `LinearEquiv.refl` (the two sides share the carrier `A.V →ₗ C.V`).
+@[implicit_reducible]
 noncomputable def resIhomIso {k : Type} [CommRing k] {H H' : Type} [Group H] [Group H']
     (π : H' →* H) (A B : Rep k H) :
     Rep.res π ((Rep.ihom A).obj B) ≅
@@ -254,6 +270,10 @@ bridge).  The honest Hom-side inflation `finiteHeartHomInflation` lands in
 `Hom(Rep.res π A, Rep.res π C)`, the coefficient of the Γ'-side heart equiv.
 Packaged as a `MonoidHom` on the `Multiplicative` layer groups. -/
 -- blueprint.tex tn:nakayama-tate (dual form) — Hom-side inflation, coefficient reconciled
+-- PORT (PORT_STANDARD.md rule 2): `@[implicit_reducible]` — a transparent wrapper,
+-- `AddMonoidHom.toMultiplicative` of the known composite
+-- `finiteHeartHomInflation ≫ map resIhomIso`.
+@[implicit_reducible]
 noncomputable def finiteHeartHomInflationMul (π : Γ' →* Γ) (A : Rep ℤ Γ)
     (i : ℤ) (hi : 2 ≤ i) :
     Multiplicative ↥(tateCohomology ((Rep.ihom A).obj C) i) →*

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.pPrimaryMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the def (`AddMonoidHom.codRestrict` of `f.hom.toAddMonoidHom.comp (abelianProfinitePSylow p M).subtype`, the shape of the already-tagged `pSylowMap`)",
+   "outcome": "tateLES_pPart (and the extracted exact_pPrimaryMap_tateProfiniteLC) pass at .implicit: `exact_pSylowMap` now matches `pPrimaryMap f p` against `pSylowMap f.hom.toAddMonoidHom p`",
+   "evidence": "seamcheck CFT.ClassFormations.TateLESStatementPPart (.lake/seams-bo2.json): 0 ours rows; residual LinearMap.toAddMonoidHom only"
+  }
+ ],
+ "reason": "Transparent wrapper: codRestrict of a composite of known maps (same as pSylowMap, verdict tagged).",
+ "task": "port-classformations-l53-1",
+ "date": "2026-10-06"
+}

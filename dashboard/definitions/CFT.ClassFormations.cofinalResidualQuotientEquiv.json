@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.cofinalResidualQuotientEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] (the body is `reciprocityQuotientEquiv U U (𝟙 U)`, a specialisation)",
+   "outcome": "seams on it cleared in `homReducedQuot_conj_reciprocitySurj` (CofinalResidualQuotConjugation) and `residualASide_group_iso_eq` (CofinalLayerHomTNPosResidualASideMatch); full build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --out .lake/seams2.json <the six l61-1 modules>"
+  }
+ ],
+ "reason": "Transparent wrapper: a specialisation of `reciprocityQuotientEquiv` at `K = U`.",
+ "task": "port-classformations-l61-1",
+ "date": "2026-10-06"
+}

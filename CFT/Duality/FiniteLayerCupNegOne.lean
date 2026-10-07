@@ -132,7 +132,6 @@ noncomputable def finiteLayerCupCochainNegOneRaw
       (negOneTateCoord A C V z) yRep ![p.1, p.2]
 
 -- blueprint.tex cup:tate-explicit (Prop. 2.14, p = -1): N_Γ kills the singleton coordinate
-set_option backward.isDefEq.respectTransparency false in
 /-- **Norm vanishing from a degree-`0` Tate-norm cycle.**  If the Tate norm kills a
 `0`-chain `e ∈ (inhomogeneousChains B).X 0` (the singleton Finsupp over `Fin 0 → Γ`),
 then the group norm `∑ σ, B.ρ σ` kills its unique coordinate `e ()`.  Stated at clean
@@ -155,8 +154,6 @@ theorem sum_rho_coord_eq_zero_of_tateNorm_eq_zero
   simpa only [Representation.norm, LinearMap.sum_apply] using h0
 
 -- blueprint.tex cup:tate-explicit (Prop. 2.14, p = -1): z () ∈ ₙM = ker N_G
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 /-- **Source norm-kernel condition (i = -1).**  The degree-`(-1)` Tate coordinate
 `negOneTateCoord z = z ()` of a cocycle `z ∈ finiteLayerCycles A C V (-1)` lies in
@@ -199,9 +196,6 @@ theorem negOneTateCoord_normCoinvariants_zero
       (Rep.quotientToInvariants (homRep A C) (V : Subgroup G))).X 0
       from (z : ↥(finiteLayerCycles A C V (-1))).1) hz
 
--- BUMP: `↑(finiteLayerSc A C V (-1)).X₂` vs the `Finsupp` chains carrier is `default`-defeq only
--- (A.1); the `Finsupp.sum_fintype` rewrite motive needs the `.types` knob.
-set_option backward.isDefEq.respectTransparency.types false in
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 /-- **Deliverable 2 (cocycle membership).** The raw `i = -1` cup 2-cochain is a
 `d₂₃`-cocycle of `C^V`, i.e. lands in `cocycles₂ (Rep.quotientToInvariants C V)`.  This falls out
@@ -216,14 +210,16 @@ theorem finiteLayerCupCochainNegOne_mem_cocycles
     (z : finiteLayerCycles A C V (-1)) :
     finiteLayerCupCochainNegOneRaw A C V yRep z ∈ cocycles₂ (Rep.quotientToInvariants C
         (V : Subgroup G)) := by
-  -- Length (41 lines): necessary. The norm-kernel premise was extracted (it duplicated
-  -- `negOneTateCoord_normCoinvariants_zero`, ~35 lines inline at port-source); what remains is
-  -- the inhomogeneous-`d₂` → `d₂₃` translation on `![g, h, j]` (three `contractNth` faces).
+  -- Length (51 lines with comments): necessary. The norm-kernel premise was extracted (it
+  -- duplicated `negOneTateCoord_normCoinvariants_zero`, ~35 lines inline at port-source); what
+  -- remains is the inhomogeneous-`d₂` → `d₂₃` translation on `![g, h, j]` (three `contractNth`
+  -- faces).
   -- A general lemma `d₂ f = 0 → (fun p => f ![p.1, p.2]) ∈ cocycles₂` (via Mathlib's
   -- `comp_d₂₃_eq`) would absorb it; it has one consumer here, so not extracted.
   -- Direct, not circular.
   -- Pin the `ℤ`-module instance of `C^V` to the representation's own (`.hV2`), so the
-  -- closing `module` normalises over one instance (`AddCommGroup.toIntModule` vs `hV2`).
+  -- `neg_smul`/`neg_one_smul` rewrites below elaborate at the instance `inhomogeneousCochains.d`
+  -- uses (`AddCommGroup.toIntModule` vs `hV2`, TechDebt.md "The `Rep ℤ` diamond").
   let : Module ℤ (Rep.quotientToInvariants C (V : Subgroup G)) := (Rep.quotientToInvariants C
       (V : Subgroup G)).hV2
   -- `z.property` places `x = negOneTateCoord z` in the norm kernel `ₙM = ker N_G`
@@ -244,24 +240,27 @@ theorem finiteLayerCupCochainNegOne_mem_cocycles
   rw [mem_cocycles₂_def]
   intro g h j
   simp only [finiteLayerCupCochainNegOneRaw]
-  have el : (fun i : Fin 2 => (![g, h, j] : Fin 3 → G ⧸ (V : Subgroup G)) i.succ) = ![h, j] := by
-    funext i; fin_cases i <;> rfl
+  have el : (fun i : Fin 2 => (![g, h, j] : Fin 3 → G ⧸ (V : Subgroup G)) i.succ) = ![h, j] :=
+    funext (Matrix.cons_val_succ g ![h, j])
   have c0 : Fin.contractNth 0 (· * ·) (![g, h, j] : Fin 3 → G ⧸
       (V : Subgroup G)) = ![g * h, j] := by
-    funext i; fin_cases i <;> simp [Fin.contractNth]
+    funext i; refine Fin.cases ?_ (fun i => Fin.cases ?_ (fun i => i.elim0) i) i <;>
+      simp [Fin.contractNth]
   have c1 : Fin.contractNth 1 (· * ·) (![g, h, j] : Fin 3 → G ⧸
       (V : Subgroup G)) = ![g, h * j] := by
-    funext i; fin_cases i <;> simp [Fin.contractNth]
+    funext i; refine Fin.cases ?_ (fun i => Fin.cases ?_ (fun i => i.elim0) i) i <;>
+      simp [Fin.contractNth]
   have c2 : Fin.contractNth 2 (· * ·) (![g, h, j] : Fin 3 → G ⧸ (V : Subgroup G)) = ![g, h] := by
-    funext i; fin_cases i <;> simp [Fin.contractNth]
+    funext i; refine Fin.cases ?_ (fun i => Fin.cases ?_ (fun i => i.elim0) i) i <;>
+      simp [Fin.contractNth]
   have key := congrFun hd2 ![g, h, j]
   rw [inhomogeneousCochains.d_hom_apply, Fin.sum_univ_three, el, c0, c1, c2, Matrix.cons_val_zero,
     Pi.zero_apply,
-    show ((-1 : ℤ) ^ (((0 : Fin 3) : ℕ) + 1)) = -1 from by decide,
-    show ((-1 : ℤ) ^ (((1 : Fin 3) : ℕ) + 1)) = 1 from by decide,
-    show ((-1 : ℤ) ^ (((2 : Fin 3) : ℕ) + 1)) = -1 from by decide] at key
-  rw [← key]
-  module
+    show ((-1 : ℤ) ^ (((0 : Fin 3) : ℕ) + 1)) = -1 from by norm_num,
+    show ((-1 : ℤ) ^ (((1 : Fin 3) : ℕ) + 1)) = -(-1) from by norm_num,
+    show ((-1 : ℤ) ^ (((2 : Fin 3) : ℕ) + 1)) = -1 from by norm_num] at key
+  rw [← key, neg_one_smul, neg_one_smul, neg_smul, neg_one_smul, neg_neg]
+  abel
 
 /-- **Deliverable 1 (the map).** The `i = -1` finite-layer cup cochain map
 `finiteLayerCycles A C V (-1) → ↥(cocycles₂ (Rep.quotientToInvariants C V))`, bundling the raw
@@ -650,7 +649,7 @@ theorem finiteLayerCupCochainNegOne_H2π_bridge
   rw [groupCohomology.iCocycles_mk, groupCohomology.iCocycles_mk]
   funext σ
   have hσ : (![σ 0, σ 1] : Fin 2 → G ⧸ (V : Subgroup G)) = σ := by
-    funext i; fin_cases i <;> rfl
+    funext i; exact Fin.cases rfl (fun i => Fin.cases rfl (fun i => i.elim0) i) i
   simp only [cochainsIso₂, Iso.symm_inv, LinearEquiv.toModuleIso, ModuleCat.hom_ofHom,
     finiteLayerCupCochainNegOne_coe]
   change finiteLayerCupCochainNegOneRaw A C V yRep z (σ 0, σ 1) = _

@@ -1,0 +1,73 @@
+schema_version: '1'
+id: port-slab-18-followup-1
+title: 'Re-try two diamond-based difficult verdicts (homLayerCoeffReductionIso, genuineResIhomFixedIso) with the explicit-hV2 ext idiom'
+status: complete
+priority: high
+depends_on: []
+summary: The slab-18 finalize found that two standing `difficult` verdicts cite, as the intrinsic obstruction, the
+  `AddCommGroup.toIntModule` vs `Rep.hV2` diamond at `LinearMap.ext` (and the ihom carrier having no `DFunLike`) — the exact
+  pair of errors that port-classformations-l50-2 (reviewer round 1) got past with `Rep.hom_ext (DFunLike.ext _ _ fun x =>
+  Subtype.ext ?_)` + `@LinearMap.ext ℤ ℤ _ _ _ _ _ _ (Rep.hV2 _) (Rep.hV2 _) _ _ _ fun b => Subtype.ext ?_`, turning its own
+  two `difficult` verdicts (homReducedCoeffMap, coeffTransportMor) into `api-lemma`. Re-spend the attempt on the two
+  definitions below with that idiom and update (or confirm, with the new pasted error) their verdict files.
+description: |
+  Found by `port-slab-18-finalize` (tasks/sources/slab-18-report.md §3, TechDebt §F45). Non-blocking: both verdict files are
+  complete records; the question is whether their `reason` ("intrinsic") still holds.
+
+  1. `CFT.ClassFormations.homLayerCoeffReductionIso` (verdict dashboard/definitions/CFT.ClassFormations.homLayerCoeffReductionIso.json,
+     `difficult`, port-classformations-l49-3). Consumer: `homLayerCoeffReductionOrdinarySquare` in
+     CFT/ClassFormations/HomLayerCoeffReductionInfNat.lean (declared, annotation key
+     `CFT.ClassFormations.HomLayerCoeffReductionInfNat::backward.isDefEq.respectTransparency=false::homLayerCoeffReductionOrdinarySquare`).
+     The verdict's two tries were plain `LinearMap.ext` (instance clash) and an all-`DFunLike.ext` chain (fails on the ihom
+     carrier). Not tried: the l50-2 mix — `DFunLike.ext` on the outer `Rep` morphism / Subtype, `@LinearMap.ext … (Rep.hV2 _)
+     (Rep.hV2 _)` with the instances passed explicitly on the ihom vectors (`_` slots get synthesised as `toIntModule`, so pass
+     them), then `rw` through `homLayerCoeffReductionIso_symm_hom_apply_coe`, `homFixedRepIso_{hom,inv}_hom_apply_coe`; state any
+     missing pointwise lemma on an ihom vector as `(show A.V →ₗ[ℤ] B.V from f.hom φ) a = …` (precedent:
+     `homReducedCoeffMap_hom_apply_coe` in CFT/ClassFormations/HomLayerReducedInflation.lean, `ihomCongrMor_hom_apply_apply`
+     in CFT/ClassFormations/CofinalLayerHomTNPosResidualCoeffTransport.lean; the proof of `homReducedCoeffMap_eq_mor`).
+  2. `CFT.ClassFormations.genuineResIhomFixedIso` (verdict `difficult`, port-classformations-l57-1). Consumers: the two
+     declared rows `GenuineCoeffDescentReconcile.genuineCoeffDescent_eq_genuinePhiOfPsi` and
+     `DeflationCupProjectionGenuineDecoupled.evalPairing_genuineFixed_bridge` (their annotations in
+     dashboard/annotations.json list it). Its try failed with "synthesized AddCommGroup.toIntModule
+     ↥(Representation.invariants …) inferred (((Rep.res π A).ihom.obj D) …).hV2" — the same clash; apply the same idiom.
+
+  For each: ≤ 25 tool calls (PORT_STANDARD §3 rule 3). If the seam goes, remove the marker and annotation and set the verdict
+  to `api-lemma` (list the new lemma); if it stays, append the new try (fix / outcome / pasted error) to the verdict's `tried`
+  and keep `difficult`. `homFixedRepIsoOfSubgroup` (port-duality-l48-4) is NOT in scope: its consumer statement is ill-typed at
+  `.implicit` (`Rep.ihom` vs `ihom`), a different obstruction. Verify: `lake build` of the touched modules, seamcheck on them
+  with the gate flags (`--cache none --uncaptured-ours-check-units 1000000`), `bash scripts/port-gate.sh` → GATE PASS.
+notes: |
+  Filed 2026-10-07 by port-slab-18-finalize (worktree_000552).
+  Done 2026-10-08 (worktree_000565). Both `difficult` verdicts overturned -> `api-lemma`; all three declared consumer
+  seams removed (markers + annotations deleted):
+  - homLayerCoeffReductionOrdinarySquare (HomLayerCoeffReductionInfNat): existing `homLayerCoeffReductionIso_symm_hom_apply_coe`
+    suffices. Keep `homReducedCoeffMap` folded (dropped from the opening `rw`) so `homReducedCoeffMap_hom_apply_coe` applies;
+    rewrite `fixedIncl` at linear-map level BEFORE ext (`Rep.hom_comp_toLinearMap _ (fixedIncl hUK)`, `fixedIncl_hom_toLinearMap`).
+    Row now hidden with Mathlib-only needs.
+  - genuineCoeffDescent_eq_genuinePhiOfPsi (GenuineCoeffDescentReconcile) and evalPairing_genuineFixed_bridge
+    (DeflationCupProjectionGenuineDecoupled): new API lemmas `genuineResIhomFixedIso_inv_hom_apply_coe`
+    (FiniteNakayamaTatePontryaginNatDeflGenuineRecon) and `ihomCongr_hom_apply_apply` (CofinalLayerHomTNPosResidualCoeffTransport).
+  homFixedRepIsoOfSubgroup untouched (out of scope).
+  Revision 2026-10-09 (reviewer round 1, C5): evalPairing_genuineFixed_bridge's tmul case no longer uses local rfl haves /
+  `change`; it is one `rw` through `ProfiniteCohomology.fixedRepMap_hom_apply_coe` (new, TateFunctor, general Subgroup),
+  `CFT.Cup.tensorHom_apply_tmul` (existing), `tensorCoeff_hom_apply_tmul`, `TateNakayama.evalPairing_hom_apply_tmul`
+  (new, Duality), `genuineResIhomFixedIso_inv_hom_apply_coe`, `resFixedTrivIso_hom_hom_apply`. Verdict file updated.
+  Lessons:
+  - Next time, ext on an internal-hom vector with `LinearMap.ext (R := ℤ) (M := A.V) (M₃ := C.V) fun b => ?_` (the binder is
+    `M₃`, not `M₂`); `DFunLike.ext` fails there (no `DFunLike` on `↑(A.ihom.obj C)`).
+  - Next time, watch for an identity-iso apply lemma (`resIhomIso_hom_hom_apply : … = g`) that changes the carrier type of the
+    subterm: rewriting it before a `show`-stated pointwise lemma makes the goal ill-typed at `.implicit` and the next `rw`
+    reports "Did not find an occurrence … not type-correct under the implicit transparency level". Leave it folded; the tagged
+    wrapper unfolds in the closing `rfl`.
+  - Next time a pure-tensor step hits the `toIntModule`/`hV2` diamond (`IntertwiningMap.tensor_apply` fails on a
+    `quotientToInvariants` carrier), rewrite with a lemma stated generically on `Rep` carriers instead:
+    `CFT.Cup.tensorHom_apply_tmul : (f ⊗ₘ g) (a ⊗ₜ[k] b) = f a ⊗ₜ[k] g b` (DiagonalComposite) matches where the Mathlib
+    lemma does not. Never bridge with a local `have … := rfl` / `change`: the reviewer counts it as the seam relocated
+    (PORT_STANDARD §4, TechDebt §C18).
+  - Next time an internal-hom apply lemma is stated with `show A.V →ₗ[k] B.V from g` (e.g.
+    `genuineResIhomFixedIso_inv_hom_apply_coe`), give the producer of that subterm a lemma whose RHS has the same
+    `show` shape (`TateNakayama.evalPairing_hom_apply_tmul : (evalPairing A B).hom (f ⊗ₜ a) = (show A.V →ₗ[ℤ] B.V from f) a`),
+    so the consumer is one `rw` chain with no goal-restating `change`.
+  - Next time a pointwise step needs a `Subtype.val` pushed through a CFT morphism with only a `_toLinearMap` API lemma
+    (`fixedIncl`), rewrite at the linear-map level before ext: `← toLinearMap_apply` after ext re-synthesises the instance and
+    hits the diamond.

@@ -1,0 +1,106 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-layertransporttermhomologyidentify-1
+title: 'Debt reduction: LayerTransportTermHomologyIdentify — 2 set_option, 3 erw: unblock structural rw past private homologyFunctorN'
+status: complete
+priority: default
+depends_on: []
+summary: 'LayerTransportTermHomologyIdentify.lean carries 2 scoped `backward.isDefEq.respectTransparency false` flags (uSys_hom_app
+  line 114, layerTransport_core_cochain_identity line 151) and 3 erw sites (Iso.inv_hom_id + Category.id_comp at line 124;
+  Category.comp_id at line 276); baseline change = 2. Both flags already have construction annotations with cited verdicts;
+  the three erw sites have none. The dominant root cause is Colimit.lean''s `private noncomputable abbrev homologyFunctorN`:
+  category-structural `rw` (Iso.inv_hom_id, Category.id_comp, Category.comp_id) misses objects spelled through it, so `erw`''s
+  default transparency is used. Plan in 3 yield-ordered groups: (1) uSys_hom_app flag+2 erw as one unit via `@[simp]` `_inv_app`
+  restatements of uSideCochainBridgeNatIso/uSideBridgeNatIso at the homologyFunctorN spelling; (2) the line-276 erw by restructuring
+  hcod to drop the trailing `≫ 𝟙 _` or reusing group 1''s fix; (3) the deepest flag via a new element-level cochainsMapOfCompatiblePair_f_apply
+  API, else leave annotated. No hiding: no change/show bridges, no flag↔erw swaps, change must not rise, sigdiff rule 5 OK.'
+description: |2
+
+  # Debt reduction — `CFT/ProfiniteCohomology/LayerTransportTermHomologyIdentify.lean`
+
+  **Module:** `CFT.ProfiniteCohomology.LayerTransportTermHomologyIdentify` (landed; part of the integration branch `port/cft`).
+  **Task id:** `port-debt-profinitecohomology-layertransporttermhomologyidentify-1`.
+  **Counts before (read files only via `git -C <repo> show port/cft:<path>`):**
+  - scoped core `set_option` = **2** (both `backward.isDefEq.respectTransparency false`; no linter.*, no heartbeat/recdepth)
+  - `erw` lemma-sites = **3** (`Iso.inv_hom_id`, `Category.id_comp` at line 124; `Category.comp_id` at line 276)
+  - `change` = **2** (lines 219, 310) — baseline only, must **not** rise.
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle agents reduce `set_option`/`erw` debt on landed modules, and reduction is making the proof honest at the standard transparency — **not** hiding the debt.
+
+  ## The no-hiding test (a site counts as reduced only if ALL hold)
+  - The `set_option … in` line or the `erw` is **gone**, OR the site stays with a ledger-holdable cause (`upstream` naming a Mathlib decl, or `construction` whose named defs each have a `dashboard/definitions/` verdict).
+  - The fix is at the definition (`@[implicit_reducible]` transparent wrapper + verdict), an API lemma at the goal's spelling (`_apply`/`_hom`/restated source lemma) used by plain `rw`/`simp`, a `@[simp]` junction lemma, or a §13 restructuring — **not** a `change`/`show`-only bridge, an `erw`↔flag swap, a marker moved onto a def, a `simp`/`unfold` of our own def that seamcheck then flags as a hidden `ours` seam, a file-level option, or a `sorry`.
+  - The dashboard's `change` count does **not** increase.
+  - No statement/hypothesis change: `python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/LayerTransportTermHomologyIdentify.lean` on this module prints `rule 5 OK`.
+  - Seamcheck `hidden ours` stays 0, and every undeclared row with a non-empty `needs_ours` is listed and decided (§F43).
+
+  Both mechanical sweeps (TechDebt §C6, §C19) already stripped every flag the compiler did not insist on, so every site below is load-bearing: this is proof/definition work under PORT_STANDARD §3 (≤ 25 tool calls per definition), not a sweep.
+
+  ## Inventory
+
+  | # | line | decl | kind | text | why it is there | honest approach | hiding risk |
+  |---|------|------|------|------|-----------------|-----------------|-------------|
+  | 1 | 114 | `uSys_hom_app` | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | `simp only [uSideBridgeNatIso, uSideCochainBridgeNatIso, NatIso.ofComponents_inv_app]` unfolds finiteGroupCohomologyIso/homogInhomogCochainIso/finiteContCochainComplexIso; their `.inv.app U` legs are defeq only at default transparency. **Already annotated** construction (DEFAULT-FAIL row). | `@[simp]` `_inv_app`/`_hom_app` restatement of uSideCochainBridgeNatIso (api-lemma l28-1) / uSideBridgeNatIso (tagged l25-1) at the homologyFunctorN object. Else keep annotation. | no flag↔erw swap on this decl; no change/show bridge |
+  | 2 | 124 | `uSys_hom_app` | erw (`Iso.inv_hom_id`) | `erw [Iso.inv_hom_id, Category.id_comp]` | cancels `(finiteGroupCohomologyIso …).inv ≫ .hom` inside the `NatIso.ofComponents … .inv.app U` leg of uSideCochainBridgeNatIso, whose objects are spelled through Colimit.lean's `private noncomputable abbrev homologyFunctorN`; plain `rw` reports "Did not find … Iso.inv ?self ≫ Iso.hom ?self" even under the flag. **No annotation.** | `@[simp]` junction lemma at the homologyFunctorN spelling, or re-export/tag homologyFunctorN, then plain `rw`/`simp`. Else annotate `…::erw=::uSys_hom_app::1`. | no change/show bridge; no flag swap; no hidden-ours unfold |
+  | 3 | 124 | `uSys_hom_app` | erw (`Category.id_comp`) | (same line) | cancels the `𝟙 _ ≫ …` left by site 2, identity object again in the private-homologyFunctorN spelling. Counted as its own site. **No annotation.** | resolved with site 2 by the same fix; else annotate `…::erw=::uSys_hom_app::2`. | same as site 2 |
+  | 4 | 151 | `layerTransport_core_cochain_identity` | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | degreewise proof (`hinv` rfl + line-219 `change` + closing `rfl`) computes cochainsMapOfCompatiblePair/contCochainInclusion/contCochainComplexPost on `x` simultaneously; defeq only at default transparency. **Already annotated** construction. | element-level API `cochainsMapOfCompatiblePair_f_apply` (missing) + `contCochainComplexPost_f_hom_apply` to replace the `change`+`rfl` (also drops line-219 `change`). Else keep annotation. | change must not rise; no file-level flag; sigdiff rule 5 OK |
+  | 5 | 276 | `layerTransportMap_eq_conj_homologyMap_core` | erw (`Category.comp_id`) | `erw [Category.comp_id]` | in `hcod`, after `rw [hcancel]` the goal is `(homologyFunctorN n).map (…) ≫ 𝟙 _`; identity object spelled through private homologyFunctorN. **No annotation.** | restructure `hcod` to emit no trailing `≫ 𝟙 _` (fold via `Functor.map_id`, mirroring `Functor.map_comp` at lines 301-302), or reuse the homologyFunctorN fix; else annotate `…::erw=::layerTransportMap_eq_conj_homologyMap_core`. | no change/show bridge; no flag introduced to replace erw |
+
+  Verdicts to cite (all exist on `port/cft` under `dashboard/definitions/`): `uSysHomologyIso` tagged, `hSysHomologyIso` tagged, `uSideCochainContSystemIso` tagged, `contFiniteLayerCochainSystemIso` tagged, `uSideBridgeNatIso` tagged, `finiteLayerBridgeNatIso` tagged, `uSideCochainBridgeNatIso` api-lemma, `contLayerIso` api-lemma, `contCochainComplexPost` api-lemma, `finiteGroupCohomologyIso`/`homogInhomogCochainIso`/`finiteContCochainComplexIso` api-lemma, `contCochainInclusion` tagged, `cochainsIsoOfCompatiblePair` restructured, `cochainsMapOfCompatiblePair` tagged. `homologyFunctorN` is a `private noncomputable abbrev` in `CFT/ProfiniteCohomology/Colimit.lean` (line 74) and has **no** verdict file.
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group 1 — `uSys_hom_app` (lines 114, 124, 124): one flag + two erw, same decl.** Treat the flag and the two erw as a single unit (removing one and keeping the other is the forbidden flag↔erw swap). Root cause is the private `homologyFunctorN` abbrev: the `NatIso.ofComponents … .inv.app U` legs of uSideCochainBridgeNatIso/uSideBridgeNatIso are spelled through it, so neither `simp only [NatIso.ofComponents_inv_app]` nor `rw [Iso.inv_hom_id]` fires. Add `@[simp]` `_inv_app`/`_hom_app` restatement lemmas for uSideCochainBridgeNatIso (and, if needed, uSideBridgeNatIso) at the homologyFunctorN object spelling so the `simp only` reduces the legs and the two cancellations become plain `rw`/`simp` with the flag removed. Highest yield: clears 2 of 3 erw and 1 of 2 flags.
+
+  **Group 2 — `layerTransportMap_eq_conj_homologyMap_core` (line 276): one erw, same homologyFunctorN root.** Do after group 1. Either reuse group 1's homologyFunctorN `@[simp]`/re-export so `Category.comp_id` is plain `rw`, or restructure `hcod` so no trailing `≫ 𝟙 _` is produced (fold the bridge cancellation via `Functor.map_id`, mirroring the `Functor.map_comp` route at lines 301-302).
+
+  **Group 3 — `layerTransport_core_cochain_identity` (line 151): one flag, deepest site.** Last and lowest yield. Honest removal needs a new element-level API (`cochainsMapOfCompatiblePair_f_apply`, which does not exist, + `contCochainComplexPost_f_hom_apply`) replacing `hinv`'s `rfl` and the degreewise `change`+`rfl`; this would also drop the line-219 `change`. If the per-definition budget is exhausted, the construction annotation already holds it — leave it annotated, do not hack.
+
+  ## Procedure
+  1. **Read first:** TechDebt Part I §8 (defeq & transparency), §10 (`erw` removal recipe — restate → `show` → `@[simp]` → `@[implicit_reducible]` → flag last), §13 (proof golf), and §F40/§F43 (Part III). Read this module and `Colimit.lean`'s `homologyFunctorN` on `port/cft` only via `git show`.
+  2. **Baseline:** `lake build CFT.ProfiniteCohomology.LayerTransportTermHomologyIdentify` (green), then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.LayerTransportTermHomologyIdentify`; read `hidden`/`declared`, and per §F43 list every undeclared row with a non-empty `needs_ours` and decide the uncaptured ones by their `blockours` column.
+  3. **Work group by group** in the order above. After each group: `lake build <module>` then re-run the seamcheck command and re-read `hidden`/`declared`. Write **one verdict file per tagged / api-lemma definition** you add or tag, under `dashboard/definitions/CFT.<...>.json`, with `"task": "port-debt-profinitecohomology-layertransporttermhomologyidentify-1"` and `tried`/`outcome`/`evidence` fields (follow the shape of the existing `uSysHomologyIso.json`).
+  4. `python3 dashboard/tools/sweep_erw.py run --files CFT/ProfiniteCohomology/LayerTransportTermHomologyIdentify.lean` is allowed **only after** the tags/API lemmas land, to demote what they freed — never as the first move.
+  5. For any site that stays, record its cause in `dashboard/annotations.json`: `upstream` naming the Mathlib decl, or `construction` with `needs` listing CFT defs that each have a verdict. The two set_option sites already carry construction annotations; the three erw sites currently have none — give each survivor an `…::erw=::<decl>[::k]` entry.
+
+  ## Exit criteria
+  - Module green (`lake build`), **GATE PASS** (full gate: `bash scripts/port-gate.sh`, whose checker is `scripts/port_gate_check.py`).
+  - Seamcheck `hidden ours` = 0 (before and after).
+  - `set_option` and `erw` counts **strictly lower**, OR every remaining site carries a ledger-holdable cause (upstream, or construction whose defs have verdicts).
+  - `change` count **not higher** than 2.
+  - `python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/LayerTransportTermHomologyIdentify.lean` prints `rule 5 OK`.
+  - Notes record before/after `set_option`/`erw`/`change` counts, the seamcheck `hidden`/`declared` deltas, the undeclared-`needs_ours` rows (§F43), and a per-site outcome table (removed / annotated-with-cause).
+  - A `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out of budget
+  Commit the green work (branch, do not merge unless every check is clean per the merge-delegation rule), leave the task status **open**, and write `notes:` capturing counts so far, which groups are done, which sites remain and why, and the next concrete step — so the next session resumes without re-deriving the inventory.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/LayerTransportTermHomologyIdentify.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 3, "change": 2, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-05) — done. Counts before → after: set_option_core 2 → 0 (respectTransparency 2 → 0),
+  erw 3 → 0, change 2 → 1 (line-219 `change` gone; line-310 baseline `change` untouched), heartbeats 0 → 0.
+  Seamcheck (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams5.json <module>`):
+  before fail 5 = declared 2 + hidden 3 (hidden_needs_ours 0, upstream-only 3); after fail 4 = declared 0 + hidden 4
+  (hidden_needs_ours 0, upstream-only 4). No undeclared row has non-empty `needs_ours` (§F43: none to decide).
+  Per-site outcome:
+  | # | decl | site | outcome |
+  |---|------|------|---------|
+  | 1 | uSys_hom_app | respectTransparency flag | REMOVED from source; row RELOCATED: still fails .implicit on Mathlib-only `groupCohomology`/`homologyFunctor` (the statement compares `uSideOrdinarySystem.obj U = groupCohomology _ n` with `(homologyFunctorN n).obj _`); annotation `…::upstream::uSys_hom_app` replaces the old construction entry. Former needs_ours (finiteGroupCohomologyIso, homogInhomogCochainIso, finiteContCochainComplexIso) left the load-bearing set. |
+  | 2,3 | uSys_hom_app | erw [Iso.inv_hom_id, Category.id_comp] | REMOVED: `rw` with the existing API lemmas `uSideCochainBridgeNatIso_inv_app`, `← uSideBridgeNatIso_hom_app`, then `exact Iso.inv_hom_id_app_assoc _ _ _` (the exact bridges the Mathlib-only object mismatch of the statement). |
+  | 4 | layerTransport_core_cochain_identity | respectTransparency flag | REMOVED, seam gone (row OK in seamcheck): `hinv` by `simp only [..., NatIso.ofComponents_hom_app, asIso_hom, hc]` with `hc` proved by `rw [cochainsIsoOfCompatiblePair, asIso_hom]` (replaces the closing `rfl`); degreewise `change` replaced by rewrites with `HomologicalComplex.comp_f`, `ModuleCat.hom_comp`, `contCochainInclusion_f_apply`, `contCochainComplexPost_f_hom_apply`, `cochainsMap_f_hom`, `LinearMap.funLeft_apply`/`compLeft_apply`, `compatResSymmHom_hom_toLinearMap`, `Rep.hom_id`, `IntertwiningMap.toLinearMap_id`. Old construction annotation deleted. |
+  | 5 | layerTransportMap_eq_conj_homologyMap_core | erw [Category.comp_id] | REMOVED (`exact Category.comp_id _`); row unchanged (hidden, upstream-only before and after: same groupCohomology statement mismatch) — RELOCATED, annotated `…::upstream::layerTransportMap_eq_conj_homologyMap_core`. |
+  No definition tagged, no API lemma added, no verdict file written (existing verdicts were cited; `homologyFunctorN` was never the cause — the mismatch is Mathlib's `groupCohomology` vs `homologyFunctor.obj`).
+
+  Lessons:
+  - Next time, before blaming a private abbrev for an `erw`, read the `rw` failure's "not type-correct under the `implicit` transparency" note and the full `Application type mismatch`: here the real mismatch was `uSideOrdinarySystem.obj U = groupCohomology _ n` (Mathlib def) vs `homologyFunctor.obj`, intrinsic to the statement, so the honest end state is an `upstream` annotation, not a tag.
+  - Next time, test whether a `respectTransparency` flag is load-bearing for compilation at all (`lake env lean` the file without it): both flags here were pure seam declarations, removable once the `rfl`/`change` steps became API rewrites.
+  - Watch for `rw [NatIso.ofComponents_hom_app]`: the autoParam `naturality` makes `rw` try `aesop_cat` and fail; use it inside `simp only` instead.
+  - Next time, replace a closing `simp only [ourDef]; rfl` with a local `have hc : (ourDef ..).hom = .. := by rw [ourDef, asIso_hom]` fed to `simp only`: it drops the definition from seamcheck's `needs_ours` without touching the defining module (and without a Foundations-wide rebuild).

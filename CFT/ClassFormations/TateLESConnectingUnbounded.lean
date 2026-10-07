@@ -138,6 +138,26 @@ theorem tateδUnbounded_pos (n : ℤ) (hn : 1 ≤ n) :
   rw [tateδUnbounded, dite_eq_right (by omega), dite_eq_right (by omega)]
   rfl
 
+/-- **Agreement (degree `0`).** `tateδUnbounded … 0` is the degree-`0` seam `tateδ0Gen`
+post-composed with the degree cast `Θ¹(G,A') = Θ⁰⁺¹(G,A')`. -/
+-- blueprint.tex cf:tate-les-lc (ii) (agreement with the degree-0 seam)
+theorem tateδUnbounded_zero :
+    tateδUnbounded i j hij hexact hmono hA' hA hA'' hi hj h hSE 0
+      = tateδ0Gen i j hij hexact hmono hA' hA hA'' hi hj h hSE
+        ≫ eqToHom (show tateProfinite A' 1 = tateProfinite A' (0 + 1) by norm_num) := by
+  rw [tateδUnbounded, dite_eq_right (by norm_num : ¬ (0 : ℤ) ≤ -1), dite_eq_left rfl]
+  simp only [eqToHom_refl, Category.id_comp]
+
+/-- **Agreement (degree `0`), elementwise.** On elements, `tateδUnbounded … 0` *is* the
+degree-`0` seam `tateδ0Gen` (the degree cast `Θ¹ = Θ⁰⁺¹` acts as the identity). The API
+consumers use instead of unfolding `tateδUnbounded`. -/
+-- blueprint.tex cf:tate-les-lc (ii) (agreement with the degree-0 seam, elementwise)
+theorem tateδUnbounded_zero_apply (x : ↥(tateProfinite A'' 0)) :
+    (tateδUnbounded i j hij hexact hmono hA' hA hA'' hi hj h hSE 0).hom x
+      = (tateδ0Gen i j hij hexact hmono hA' hA hA'' hi hj h hSE).hom x := by
+  rw [tateδUnbounded_zero, ModuleCat.comp_apply]
+  rfl
+
 /-- **hz2: composite-zero at `Θⁿ(G,A'')`** for every `n : ℤ`.
 `Θⁿ(G,A) →ʲ Θⁿ(G,A'') →ᵟ Θⁿ⁺¹(G,A')` composes to zero, gluing the negative-range
 (`tateLESMapj_comp_tateδLES`), degree-`0` seam (`tateLESMapj_comp_tateδ0Gen`) and

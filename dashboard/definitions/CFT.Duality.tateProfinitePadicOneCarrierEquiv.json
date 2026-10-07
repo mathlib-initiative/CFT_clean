@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.tateProfinitePadicOneCarrierEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "keep the definition; its existing API `tateProfinitePadicOneCarrierEquiv_tmul` is now `:= rfl` (after the tensorRightModCast restructure) and the naturality proof rewrites with it",
+   "outcome": "no ours row mentions it any more",
+   "evidence": "seamcheck CFT.Duality.TateProfiniteOnePadicPrimaryBridge after the change: tateProfinitePadicOnePrimary_addEquiv_naturality needs = Mathlib only (LinearMap.toAddMonoidHom, ModuleCat.ExtendScalars.obj', AddMonoidHom.toIntLinearMap …)"
+  }
+ ],
+ "reason": "Composite of `TensorProduct.congr` and `tensorRightModCast`; the `_tmul`/`_symm_tmul` lemmas are the API.",
+ "task": "port-duality-l54-2",
+ "date": "2026-10-07"
+}

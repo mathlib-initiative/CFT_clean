@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l56-2
 title: "Port 3 ClassFormations module(s), import level 56, slab 18: LayerHomTNNaturalPos, NakayamaTateNonposResidualCSideOrdinarySquare, NakayamaTateNonposResidualCoeffIsoBridge"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l49-3, port-classformations-l55-1]
 summary: "Port 3 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
@@ -57,3 +57,25 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  Session 2026-10-08 (worktree_000537): all three modules ported, green, GATE PASS.
+  - Retired names: `fixedRep` -> `Rep.quotientToInvariants` (all three files; `open CFT.ProfiniteCohomology
+    (fixedRep IsFixedBy)` -> `(IsFixedBy)`); `infTransEquiv` -> `QuotientGroup.quotientQuotientEquivQuotient`
+    (same argument order N M h); `map_hom_congr ?_ _ _ ?_ n` -> `groupCohomology.map_congr ?_ ?_ n`.
+  - Tagged `@[implicit_reducible]` `cofinalNonposReducedQuot` (NakayamaTateNonposResidualNTRecon; body is
+    `homReducedQuot V W V W hWV hWV`). Verdicts: dashboard/definitions/CFT.ClassFormations.cofinalNonposReducedQuot.json
+    (tagged), .../CFT.ClassFormations.cofinalNonposResCoeffIso.json (api-lemma).
+  - The per-declaration `set_option backward.isDefEq.respectTransparency false in` on
+    `cofinalNonposResOrdinarySquare` was not needed and was dropped; no seams declared; no erw; no proof > 40 lines.
+  - `aSidePosLayerDualFunctor_map_apply` fails seamcheck but is `:= rfl` (rfl-api, exempt).
+  Lessons:
+  - Next time, try deleting a port-source per-declaration `respectTransparency false in` first: here it was dead
+    weight once the proof was repaired (one targeted build to find out).
+  - Next time a coefficient goal `φ.hom.toLinearMap = ψ.hom.toLinearMap` over `Rep ℤ` needs ext, use
+    `refine DFunLike.ext _ _ fun x => ?_`: `LinearMap.ext`/`ext` synthesise `AddCommGroup.toIntModule` and clash with
+    `Rep.hV2` (even `@LinearMap.ext … _ …` synthesises the `_` instance slots).
+  - Watch for `@[simp]` `_apply_coe` lemmas (e.g. `infTransCoeffIso_hom_hom_apply_coe`) not firing in `simp only`
+    after a `Rep.hom_comp_toLinearMap` normalisation; close by an explicit `.trans` chain of the instantiated
+    lemmas instead — seamcheck leaves only Mathlib-convention constants.
+
+  harvested: port-slab-18-finalize

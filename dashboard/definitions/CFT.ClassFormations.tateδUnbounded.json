@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateδUnbounded",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemmas `tateδUnbounded_zero` (= tateδ0Gen ≫ eqToHom) and `tateδUnbounded_zero_apply` (elementwise = tateδ0Gen) in its defining module TateLESConnectingUnbounded; the (δ₀p-coh) clause of tateLES_pPart repointed from `rfl` to `tateδ0pGen_coe.trans tateδUnbounded_zero_apply.symm`",
+   "outcome": "seam gone; the dite-by-cases def is not a wrapper, so no tag",
+   "evidence": "seamcheck CFT.ClassFormations.TateLESStatementPPart: tateLES_pPart OK (was blockours FAIL at the `rfl` of (δ₀p-coh)); the two new lemmas need only Eq.mpr/eqToHom"
+  }
+ ],
+ "reason": "Defined by a three-way `dite` (negative range / degree 0 / positive range): consumers need equation lemmas per range, which tateδUnbounded_neg/_pos already were for the other two ranges.",
+ "task": "port-classformations-l53-1",
+ "date": "2026-10-06"
+}

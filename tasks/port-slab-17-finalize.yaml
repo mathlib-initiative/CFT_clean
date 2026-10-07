@@ -145,3 +145,4 @@ notes: |
   - (session 2) Next time a finalize resumes after a blocker lands, re-measure every slab module in
     `git diff --name-only <session-1 base> HEAD -- CFT/`, not only the blocker's modules: 6 of the 10 changed modules here were
     later chunks' edits (the table and totals moved: +6 theorems, -2 failures).
+  harvested: port-slab-18-finalize

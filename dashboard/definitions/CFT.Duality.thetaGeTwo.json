@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.thetaGeTwo",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` in CFT/Duality/TopologicalPairing.lean",
+   "outcome": "seam removed in its consumers",
+   "evidence": "seamcheck on CFT.Duality.TopologicalDual: thetaLeZeroCts_eq_invG_cup, thetaLeZero_continuous, thetaGeTwo_value_continuous no longer list it; `lake build` of TopologicalPairing and its 7 Duality dependents green"
+  }
+ ],
+ "reason": "Pure alias `thetaGeTwo := dualityPairingSwapped`.",
+ "task": "port-duality-l53-2",
+ "date": "2026-10-06"
+}

@@ -729,7 +729,6 @@ theorem layerInfl_seamLayerClass_eq_zero_of_exists_isGInvariant_lift
 
 open CFT.ProfiniteCohomology in
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **The inflated seam class kills the universal norms** (part (b), headline).
 At a layer `U₀` trivializing all three modules of the short exact sequence
 `0 → A' →ⁱ A →ʲ A'' → 0` (so `j` is surjective), the inflated finite-layer seam
@@ -784,8 +783,7 @@ theorem layerInfl_seamLayerClass_norm_eq_zero
       ((Rep.quotientToInvariantsFunctor (k := k) (U₀ : Subgroup G)).map j) ⟨a, haInv⟩
     rw [hφa] at hnc
     have hval' := congrArg Subtype.val hnc
-    rw [hvalmap] at hval'
-    exact hval'.symm
+    exact (hval'.trans (hvalmap _)).symm
   exact layerInfl_seamLayerClass_eq_zero_of_exists_isGInvariant_lift
     i j hexact hmono U m hmU hfix U₀ m₀ hm₀Inv hm₀G hjm₀.symm
 
@@ -1210,7 +1208,6 @@ theorem seamGlobal_ker_le
   exact seamGlobal_eq_zero_of_mem_universalNorms i j hij hexact hmono hA hSE
     hlcA hlcA'' hf hsurj m hm
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **The concrete degree-`0` connecting map** `δ⁰ : Θ⁰(G,A'') ⟶ Θ¹(G,A')`
 (deliverable 1; blueprint.tex ~7585–7642, `\label{cf:tate-les-lc}`(ii)).
 
@@ -1247,13 +1244,14 @@ noncomputable def tateδ0
   let gAdd : ↥(tateProfinite A'' 0) →+ ↥(tateProfinite A' 1) :=
     lift.comp (keq.symm.toAddMonoidHom.comp
       (tateProfinite_zero_addEquiv_invLim A'').toAddMonoidHom)
-  ModuleCat.ofHom
+  -- `X`/`Y` are given explicitly so that `ModuleCat.of ℤ ↥(tateProfinite _ _)` meets the declared
+  -- type by structure eta, instead of unfolding `tateProfinite` to its degree-`1` colimit.
+  ModuleCat.ofHom (X := ↥(tateProfinite A'' 0)) (Y := ↥(tateProfinite A' 1))
     { toFun := gAdd
       map_add' := gAdd.map_add
-      map_smul' := fun c a => by
-        convert! gAdd.map_zsmul c a using 1
-        · exact congr(gAdd $(int_smul_eq_zsmul _ c a))
-        · exact int_smul_eq_zsmul _ c (gAdd a) }
+      map_smul' := fun c a =>
+        (congrArg gAdd (int_smul_eq_zsmul _ c a)).trans
+          ((map_zsmul gAdd c a).trans (int_smul_eq_zsmul _ c (gAdd a)).symm) }
 
 /-- Unfolding lemma for `tateδ0`: on elements, `δ⁰` is the descended seam map read through the
 inverse-limit model of `Θ⁰` (the interface consumers rewrite with instead of unfolding the
@@ -1550,7 +1548,6 @@ theorem tateLESMapj_comp_tateδ0
     ⟨j.hom (m : A), hinv⟩ (m : A) (fun g => m.2 g) rfl
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Finite-layer inflation naturality under `Θ¹(i)`** (helper for the degree-`0`
 composite-zero at `Θ¹(G,A')`).  Transporting a finite-layer class `c ∈
 Ĥ¹(G/U,(A')ᵁ)` up to `Θ¹(G,A')` via `layerInfl A' U` and then applying the
@@ -1585,17 +1582,20 @@ theorem layerInfl_naturality (i : A' ⟶ A) (U : OpenNormalSubgroup G)
                 (Rep.quotientToInvariants A (U : Subgroup G)) 1).hom
           = (CFT.Foundations.tateCohomologyIsoGroupCohomology
                 (Rep.quotientToInvariants A' (U : Subgroup G)) 1).hom
-            ≫ (groupCohomology.functor ℤ (G ⧸ (U : Subgroup G)) 1).map
-                (fixedRepMap A' A i (U : Subgroup G)) :=
+            ≫ (finiteLayerSystemNatTrans A' A i 1).app (Opposite.op U) :=
       CFT.Foundations.tateCohomologyFunctor_map_comp_isoGroupCohomology _ 1
-    rw [layerInfl, layerInfl, tateProfiniteMap_of_pos A' A i 1 (by norm_num)]
-    -- Cancel the `eqToHom (tateProfinite_of_pos A' 1 …)` pair and normalise `(1:ℤ).toNat = 1`.
-    simp only [Category.assoc, eqToHom_refl, Category.id_comp, Int.toNat_one]
-    -- Colimit naturality `ι ≫ colimMap = app ≫ ι`, identifying the `app`.
-    rw [ι_colimMap_assoc, finiteLayerSystemNatTrans_app]
-    simp only [Opposite.unop_op, Category.comp_id]
+    -- The layer inclusion followed by `Θ¹(i)`, with the `tateProfinite_of_pos` `eqToHom` pair kept
+    -- bundled (the `tateProfinite` dite is never unfolded).
+    have hι : colimit.ι (finiteLayerSystem A' 1) (Opposite.op U)
+          ≫ eqToHom (tateProfinite_of_pos A' 1 (by norm_num)).symm ≫ tateProfiniteMap A' A i 1
+        = (finiteLayerSystemNatTrans A' A i 1).app (Opposite.op U)
+          ≫ colimit.ι (finiteLayerSystem A 1) (Opposite.op U)
+          ≫ eqToHom (tateProfinite_of_pos A 1 (by norm_num)).symm := by
+      rw [tateProfiniteMap_of_pos A' A i 1 (by norm_num), eqToHom_trans_assoc, eqToHom_refl,
+        Category.id_comp]
+      exact ι_colimMap_assoc _ _ _
     -- Coefficient naturality applied to the RHS head `(tate)map φ ≫ iso.hom ≫ …`.
-    rw [reassoc_of% hnat]
+    rw [layerInfl, layerInfl, Category.assoc, Category.assoc, hι, reassoc_of% hnat]
   have hc := DFunLike.congr_fun (congrArg ModuleCat.Hom.hom hmor) c
   simpa only [ModuleCat.hom_comp, LinearMap.comp_apply] using hc
 
@@ -1912,7 +1912,6 @@ theorem exists_eq_layerInfl (B : Rep ℤ G) (y : ↥(tateProfinite B 1)) :
   exact eqToHom_symm_apply (tateProfinite_of_pos B 1 (by norm_num)) y
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Refinement step for the residual core** (blueprint `\label{cf:tate-les-lc}`(ii),
 degree-`0`; child `class-formations-6-5-5-4-2-1-4-1-2-5-1-1`).  The inflation
 colimit `layerInfl A` is injective only *up to refinement*: if the
@@ -1962,7 +1961,6 @@ theorem exists_refine_layerInfl_eq_of_coeff_layerInfl_eq_zero
                   (Rep.quotientToInvariants B (W : Subgroup G)) 1).hom x)) := by
     intro B W x
     rw [layerInfl, ModuleCat.comp_apply, ModuleCat.comp_apply]
-    rfl
   -- The `A'`-side bridge of `c`.
   set zA' : (finiteLayerSystem A' 1).obj (Opposite.op U) :=
     (CFT.Foundations.tateCohomologyIsoGroupCohomology
@@ -2028,8 +2026,8 @@ theorem exists_refine_layerInfl_eq_of_coeff_layerInfl_eq_zero
     have key := h2.trans hrhs0
     have hfin := congrArg (CFT.Foundations.tateCohomologyIsoGroupCohomology
       (Rep.quotientToInvariants A (V : Subgroup G)) 1).inv key
-    rw [CategoryTheory.Iso.hom_inv_id_apply, map_zero] at hfin
-    exact hfin
+    rw [CategoryTheory.Iso.hom_inv_id_apply] at hfin
+    exact hfin.trans (map_zero _)
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Finite-layer seam realisation of the connecting map** (residual core of

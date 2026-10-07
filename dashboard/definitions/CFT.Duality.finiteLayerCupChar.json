@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.finiteLayerCupChar",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` in CFT/Duality/TopologicalDual.lean",
+   "outcome": "seam removed in its consumers",
+   "evidence": "seamcheck before/after on CFT.Duality.TopologicalDual (.lake/seams.json -> .lake/seams4.json): hidden `ours` 14 -> 0; `lake build CFT.Duality.TopologicalDual` green, 0 warnings"
+  }
+ ],
+ "reason": "Composite of known maps: `fun z => (profiniteLayerCup (homRep A C) A C (evalPairing A C) i (2-i) hm hq V ≫ eqToHom hobj).hom (toAdd z ⊗ₜ yV)` (the `have`s are only the degree side conditions).",
+ "task": "port-duality-l53-2",
+ "date": "2026-10-06"
+}

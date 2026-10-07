@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-seampsylowforward-1
 title: 'Debt reduction: SeamPSylowForward — 4 set_option, 0 erw: invLimLayerMap carrier-reconciliation lemma to drop .types
   flags + 2 change'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'SeamPSylowForward.lean carries 4 load-bearing scoped core set_options (1 respectTransparency, 2 respectTransparency.types,
@@ -98,3 +98,40 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 4, "erw": 0, "change": 2, "respectTransparency": 3, "heartbeats_or_recdepth": 1}.
+
+  Session 2026-10-04 (worker, task port-debt-profinitecohomology-seampsylowforward-1) — DONE, GATE PASS.
+  Counts before -> after (CFT/ProfiniteCohomology/SeamPSylowForward.lean): scoped core set_option 4 -> 2
+  (both now plain `backward.isDefEq.respectTransparency false`, seam declarations only — the build needs no
+  option at all); erw 0 -> 0; change 2 -> 0. Seamcheck: hidden ours 0 -> 0, declared ours 2 -> 2.
+  Per-site outcome:
+  | site (port/cft line) | decl | outcome |
+  |---|---|---|
+  | 129 respectTransparency | `…_of_pDivisible` | kept, annotated-construction (unchanged key; needs tateProfinite — remaining row is the padic-bridge `eqToHom … ↑w` through the `tateProfinite` limit branch) |
+  | 221 respectTransparency.types | `invLimLayerMap_normFiltration_apply` | removed (dead); `change` at 271 removed (`rw [invLimLayerMap_mk, LinearMap.toAddMonoidHom_coe, ← key, inv_hom_id_apply]`, `key` restated at the `QuotientAddGroup.mk` spelling); row still fails .implicit on Mathlib-only `QuotientAddGroup.mk'`/`AddMonoidHom.mk'` -> RELOCATED, annotated `::upstream::invLimLayerMap_normFiltration_apply` |
+  | 284 maxHeartbeats 400000 | `…_of_finiteSylow` | removed: default 200000 now suffices (the cost was `rw`/`congrArg` unifications across the two carriers, see Lessons) |
+  | 285 respectTransparency.types | `…_of_finiteSylow` | removed; `change` at 375 removed; the declaration is kept as `respectTransparency false` (key renamed `.types=false` -> `=false`, construction, needs tateProfinite: `↑(stab₃ y)` through `li₃.inv`) |
+  Step A (`hEq`, shared by both branches) extracted to the private
+  `tateProfiniteSeamZeroDeltaHom_eq_tateProfiniteδSeam` (no flag; hidden Mathlib-only row on
+  `Rep.quotientToInvariantsFunctor` -> RELOCATED, annotated `::upstream::…`). `hzeroA` now ends with
+  `rw [_apply, step-A lemma, LinearMap.toAddMonoidHom_coe, hy]; exact hδ` (the old `exact hδ` against `↑y`
+  was itself a hidden tateProfinite seam once the flags went).
+  Verdict file touched: dashboard/definitions/CFT.ProfiniteCohomology.invLimLayerMap.json (`tried` appended).
+  Not done: a `tateProfiniteZeroLayerProj_hom_apply` simp lemma in TateConnecting.lean would kill the
+  relocated upstream row of `invLimLayerMap_normFiltration_apply` (skipped: rebuilds a large downstream cone
+  for a Mathlib-only row).
+  Lessons:
+  - Next time, before working on a `.types false`/`respectTransparency` flag, delete it and rebuild first:
+    here 3 of 4 flags (incl. maxHeartbeats) were already unnecessary for the *build* once the proof was
+    touched; the only question left was seamcheck, which is what decides whether a marker stays.
+  - Next time a proof mixes two carrier spellings (`↥A.ρ.invariants` vs `↥((invariantsFunctor).obj A)`,
+    `(tateCohomologyFunctor 0).obj X` vs `tateCohomology (S.map F).X₃ 0`), replace `rw [lemma]` by
+    `refine (lemma … explicit-arg …).trans ?_` / `congrArg … |>.trans`: `rw`'s keyed matching tries every
+    coercion in the goal across the two carriers and was the whole heartbeat overrun (217k -> <200k).
+  - Watch for: removing a flag can turn the theorem's earlier, previously-declared seam into a hidden one
+    elsewhere in the proof (here `exact hδ` against `↑y`); rerun seamcheck after every flag removal, and
+    extract a shared seamy step into its own lemma so its row is measured (and classified) separately.
+  - Bisect heartbeats with scratch copies under `.lake/scr/` (`lake env lean -DmaxSynthPendingDepth=3`),
+    replacing one `have` body by `sorry` per copy and running them in parallel: 6 s per round, vs 160 s
+    for one `hbprof.py` run, which reported no per-tactic breakdown for this async proof.
+
+  harvested: port-slab-18-finalize

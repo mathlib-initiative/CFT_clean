@@ -146,3 +146,4 @@ notes: |
   - Next time, watch for the `Module.Finite.shrink` instance in `tensorPadic_equiv_invLim_padic'`
     (UniversalNorms): it is the root of the `respectTransparency.types` flags downstream; a fix
     must supply a `toIntModule`-typed `Module.Finite` proof in the def and its `_coe` statement.
+  harvested: port-slab-18-finalize

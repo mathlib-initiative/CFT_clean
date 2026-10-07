@@ -753,8 +753,8 @@ theorem indIso_coinflation_corLayer_compat :
 -- MEASURED (`#count_heartbeats in`, after the `Rep.{u}` pin of `indUnitCoeff`): 218473
 -- heartbeats; fails at 210000, passes at 250000 (was 400000).
 -- Not a cup degree-cast/seam pattern, so the TRANSPORT-API operations do not apply.
-set_option maxHeartbeats 300000 in
--- Heartbeat budget: measured cost and reason in the comment block above.
+-- Its `maxHeartbeats 300000` (218473 measured) is gone since the `Rep.{u}` pin of
+-- `corLayerIndCoeff` (CoinvariantsIndCorLayer.lean): the cost was a postponed `max ?v u =?= u`.
 /-- **Sealed-carrier form of `indIso_coinflation_corLayer_compat`.**  Identical statement,
 but the coinflation coefficient and the base-change iso are named through the sealed core
 `corLayerIndCoeff A K` (via `coinflationHomology (corLayerIndCoeff A K) U n` and
@@ -782,15 +782,13 @@ theorem indIso_coinflation_corLayer_compat_sealed :
             (corLayerCoinvCompatIso A U K) n).hom :=
   indIso_coinflation_corLayer_compat A U K n
 
--- *Stating* this functor-form square with sealed carriers still forces a one-time
--- elaboration of the `coinflationHomology(core) ≫ (functor).map(J)` seam; the proof itself
--- is `rw [groupHomology.functor_map]; exact …_sealed`, so the raw ~424k proof is not re-run.
--- MEASURED (`#count_heartbeats in`, after the `Rep.{u}` pin of `indUnitCoeff`): 444668
--- heartbeats -- genuinely above 400000 (fails at 400000, passes at 500000; was 800000);
--- stable across budgets (statement-size cost, not a divergent loop).
--- Not a cup degree-cast/seam pattern, so the TRANSPORT-API operations do not apply.
-set_option maxHeartbeats 600000 in
--- Heartbeat budget: measured cost and reason in the comment block above.
+-- The proof is `rw [groupHomology.functor_map]; exact …_sealed`, so the raw ~424k proof is not
+-- re-run.  Its former `maxHeartbeats 600000` (statement elaboration, 444668 measured) is gone
+-- since the `Rep.{u}` pin of `corLayerIndCoeff` (CoinvariantsIndCorLayer.lean): the cost was a
+-- postponed `max ?v u =?= u` (green at 200000).  That marker also declared the seam, which
+-- stays: the `exact` reconciles functor-form and map-form carriers through one delta of the
+-- deliberate seal `corLayerIndCoeff` (verdict api-lemma), so it is declared here instead.
+set_option backward.isDefEq.respectTransparency false in
 /-- **Functor-form of the sealed coinflation–Shapiro compatibility.**  The second factor is
 phrased through `(groupHomology.functor k (G ⧸ U) n).map` (matching the
 `transportTailPrefix` / Mackey-coinvariants-side normal form) rather than
@@ -870,8 +868,8 @@ theorem indIsoKSealed_eq :
 -- sealed iso, `indIsoShapiroSealed` ↔ raw `indIso`).  Measured (after the `Rep.{u}` pin
 -- of `indUnitCoeff`): #count_heartbeats 438915; fails at 400000, passes at 500000 (was
 -- 800000).  Not a cup degree-cast/seam pattern, so the TRANSPORT-API operations do not apply.
-set_option maxHeartbeats 600000 in
--- Heartbeat budget: measured cost and reason in the comment block above.
+-- Its `maxHeartbeats 600000` is gone since the `Rep.{u}` pin of `corLayerIndCoeff`
+-- (CoinvariantsIndCorLayer.lean): the cost was a postponed `max ?v u =?= u` (green at 200000).
 /-- **Shapiro-carrier functor-form of the sealed coinflation–Shapiro compatibility.**
 Identical to `indIso_coinflation_corLayer_compat_functorForm_sealed`, but the
 base-change iso is `quotientToCoinvariantsIndCorLayerShapiroIsoSealed` (codomain the
@@ -898,8 +896,8 @@ theorem indIso_coinflation_corLayer_compat_functorForm_sealed2 :
 -- exceeds the 200000 default.  Measured (after the `Rep.{u}` pin of `indUnitCoeff`):
 -- #count_heartbeats 435940; fails at 400000, passes at 500000 (was 800000).
 -- Not a cup degree-cast/seam pattern, so the TRANSPORT-API operations do not apply.
-set_option maxHeartbeats 600000 in
--- Heartbeat budget: measured cost and reason in the comment block above.
+-- Its `maxHeartbeats 600000` is gone since the `Rep.{u}` pin of `corLayerIndCoeff`
+-- (CoinvariantsIndCorLayer.lean): the cost was a postponed `max ?v u =?= u` (green at 200000).
 /-- **Shapiro-carrier functor-form sealed compat, with the RHS's leading K-level Shapiro
 `indIso` named through the sealed core.**  Identical to
 `indIso_coinflation_corLayer_compat_functorForm_sealed2`, but the RHS's leading

@@ -6,6 +6,11 @@
    "fix": "`attribute [implicit_reducible] tateNormToInvariants` at the definition site (CFT/ProfiniteCohomology/TateCohomologyZero.lean), applied post hoc rather than as an `@[…]` prefix so the declaration header stays byte-identical to `port-source` for the rule-5 signature check",
    "outcome": "accepted; the seams that needed it are gone",
    "evidence": "lake build CFT.ProfiniteCohomology.TateCohomologyZeroCoind (and the full lake build) green; dashboard/tools/seamcheck.py (.lake/s3.json) no longer lists this definition in any `needs` set of the module's failures"
+  },
+  {
+   "fix": "API lemma `tateNormToInvariants_apply_coe : (tateNormToInvariants A x : A.V) = Representation.norm A.ρ x := rfl` (TateCohomologyZero.lean, after the tag block); consumers in TateCohomologyZeroNat rewrite with it instead of `simp only [tateNormToInvariants, LinearMap.codRestrict_apply]`",
+   "outcome": "accepted; unfolding the corestriction exposed `tateNormToInvariants._proof_1` at a type that is ill-typed at `.implicit` ('Application type mismatch … expected ∀ c, B.ρ.norm c ∈ B.ρ.invariants'), the coe lemma avoids it; `compatibleInvariantsMap_norm_le`, `compatibleInvariantsMap_comap_norm_le` (scoped flag removed) and `coeffInvariantsMap_norm_le` now pass the seamcheck re-check",
+   "evidence": "task port-debt-profinitecohomology-tatecohomologyzeronat-1: lake build CFT.ProfiniteCohomology.TateCohomologyZeroNat green; seamcheck .lake/seams.json lists none of the three lemmas"
   }
  ],
  "reason": "Transparent wrapper: `LinearMap.codRestrict A.ρ.invariants (Representation.norm A.ρ) _` — a corestriction wrapper around Mathlib's norm.",

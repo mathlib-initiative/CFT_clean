@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateδ0pGen",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `tateδ0pGen` (CFT/ClassFormations/TateDeltaZeroBoundaryPMapGen.lean) and the same API-lemma rewrites as for `tateδ0p` (`tateδ0pGen_coe`, `pPrimaryMap_coe`, private `primaryComponentMap_val`, `LinearMap.congr_fun` + `rw`).",
+   "outcome": "`tateδ0pGen_exact_at_A''` / `tateδ0pGen_exact_at_A'` go from needs_ours [tateδ0pGen, tateδ0Gen, tateδ0GenAdd, seamGlobal, seamGlobalVal, tateProfinite, tateProfiniteMap, invLimConeGenIsLimit, invLimLiftHomGen] to Mathlib-convention needs only; the `.types false` marker on `tateδ0pGen_exact_at_A''` was dropped.",
+   "evidence": "seamcheck .lake/seams4.json on CFT.ClassFormations.TateDeltaZeroBoundaryPMapGen: needs_ours [] for every FAIL; `lake build` green."
+  }
+ ],
+ "reason": "Transparent wrapper: `AddMonoidHom.codRestrict` of `(tateδ0Gen …).hom.toAddMonoidHom ∘ (p-Sylow).subtype` along `tateδ0Gen_pSylow_mem_primaryComponent`; general-`k` twin of `tateδ0p`.",
+ "task": "port-classformations-l52-2",
+ "date": "2026-10-06"
+}

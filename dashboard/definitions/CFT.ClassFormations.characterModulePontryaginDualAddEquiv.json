@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.characterModulePontryaginDualAddEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` in CFT/ClassFormations/FiniteLayerPontryaginBridge.lean",
+   "outcome": "seam removed (same consumer as algDualPontryaginEquiv)",
+   "evidence": "seamcheck CFT.Duality.FiniteLayerDegOnePontryaginCoord: needs_ours 4 -> 0; lake build of FiniteLayerDegOneTNPontryagin and FiniteLayerDegOnePontryaginCoord green"
+  }
+ ],
+ "reason": "Wrapper: `letI ⊥; haveI Discrete; MulEquiv.toAdditiveRight (characterModulePontryaginDualEquiv M)`, the same equivalence as algDualPontryaginEquiv.",
+ "task": "port-duality-l54-2",
+ "date": "2026-10-07"
+}

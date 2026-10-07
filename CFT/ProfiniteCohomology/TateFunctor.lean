@@ -106,6 +106,15 @@ noncomputable def fixedRepMap (A B : Rep k G) (f : A ⟶ B) (U : Subgroup G) [U.
 
 omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
   [TotallyDisconnectedSpace G] in
+/-- On underlying elements, `fixedRepMap` is `f.hom` restricted to the `U`-fixed points (for an
+arbitrary normal subgroup `U`; `ClassFormations.fixedRepMap_val` is the open-normal form). -/
+theorem fixedRepMap_hom_apply_coe (A B : Rep k G) (f : A ⟶ B) (U : Subgroup G) [U.Normal]
+    (y : Rep.quotientToInvariants A U) :
+    ((fixedRepMap A B f U).hom y).1 = f.hom y.1 :=
+  rfl
+
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
+  [TotallyDisconnectedSpace G] in
 @[simp]
 theorem fixedRepMap_id (A : Rep k G) (U : Subgroup G) [U.Normal] :
     fixedRepMap A A (𝟙 A) U = 𝟙 _ := by

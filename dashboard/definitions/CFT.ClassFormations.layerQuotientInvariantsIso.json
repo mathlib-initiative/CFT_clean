@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.layerQuotientInvariantsIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl-API lemmas `layerQuotientInvariantsIso_inv_hom_coe` / `layerQuotientInvariantsIso_hom_hom_coe` in CFT/ClassFormations/ReciprocityLayerTransport.lean; the closing `rfl` of reciprocityLayer_tateInf2_eq_inflation now rewrites with `_inv_hom_coe` first",
+   "outcome": "seam removed from reciprocityLayer_tateInf2_eq_inflation (its remaining needs are Mathlib-only)",
+   "evidence": "seamcheck before/after on the slab modules (.lake/seams.json, two runs): the definition no longer appears in any `needs`; `lake build` of the six slab modules and of the importers ReciprocityLayerProj / FiniteLayerHomTN stays green."
+  }
+ ],
+ "reason": "`Rep.mkIso` of a `Representation.Equiv` with an equivariance proof, not a transparent wrapper; the vector-level apply lemmas are the interface.",
+ "task": "port-classformations-l51-2",
+ "date": "2026-10-06"
+}

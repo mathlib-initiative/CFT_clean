@@ -66,6 +66,12 @@ noncomputable def charModAddCongr {X Y : Type*} [AddCommGroup X] [AddCommGroup Y
   map_add' f g := by
     ext x; rfl
 
+/-- `charModAddCongr e` precomposes with `e.symm`: the API consumers use instead of
+unfolding the structure literal. -/
+@[simp] theorem charModAddCongr_apply {X Y : Type*} [AddCommGroup X] [AddCommGroup Y]
+    (e : X ≃+ Y) (f : CharacterModule X) (y : Y) :
+    charModAddCongr e f y = f (e.symm y) := rfl
+
 section Layer
 
 variable {G : Type}
@@ -143,6 +149,31 @@ noncomputable def finiteLayerDegOneTNPontryagin
               (Rep.quotientToInvariants A (U₀ : Subgroup G)) 1).toLinearEquiv.toAddEquiv).trans
           (characterModulePontryaginDualAddEquiv
             (groupCohomology (Rep.quotientToInvariants A (U₀ : Subgroup G)) 1))))
+
+omit [TotallyDisconnectedSpace G] in
+open Classical in
+/-- `finiteLayerDegOneTNPontryagin` on an element: the last two legs of the `.trans`
+chain, `characterModulePontryaginDualAddEquiv ∘ charModAddCongr (Ĥ¹ ≅ H¹)`, applied to
+the `CharacterModule` form.  The API consumers use instead of unfolding the chain. -/
+theorem finiteLayerDegOneTNPontryagin_apply
+    (A : Rep ℤ G) [Module.Finite ℤ A] [Module.Free ℤ A]
+    {C : Rep ℤ G} (fm : FormationModule C)
+    (U₀ : OpenNormalSubgroup G)
+    (htriv : ∀ (u : (U₀ : Subgroup G)) (a : A), A.ρ (u : G) a = a)
+    (x : groupCohomology (Rep.quotientToInvariants ((Rep.ihom A).obj C) (U₀ : Subgroup G)) 1) :
+    haveI : Finite (groupCohomology (Rep.quotientToInvariants A (U₀ : Subgroup G)) 1) :=
+      finite_degOneALayer A fm U₀
+    letI : TopologicalSpace
+      (groupCohomology (Rep.quotientToInvariants A (U₀ : Subgroup G)) 1) := ⊥
+    finiteLayerDegOneTNPontryagin A fm U₀ htriv x
+      = characterModulePontryaginDualAddEquiv
+          (groupCohomology (Rep.quotientToInvariants A (U₀ : Subgroup G)) 1)
+          (charModAddCongr
+            (CFT.Foundations.tateCohomologyIsoGroupCohomology
+              (Rep.quotientToInvariants A (U₀ : Subgroup G)) 1).toLinearEquiv.toAddEquiv
+            (finiteLayerDegOneTNCharacterModule A fm U₀
+              (homFixedLayerDegreeOneCoeffTransport A C U₀ htriv x))) := by
+  simp only [finiteLayerDegOneTNPontryagin, AddEquiv.trans_apply]
 
 end Layer
 

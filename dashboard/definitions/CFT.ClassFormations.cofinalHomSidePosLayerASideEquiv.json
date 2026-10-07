@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.cofinalHomSidePosLayerASideEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] (body `pontryaginDualLayerCongr aIso.symm` for a `let`-bound compatible-pair iso)",
+   "outcome": "full lake build green; `cofinalHomSidePosLayerResidualASideMatch` unfolds it with `simp only [cofinalHomSidePosLayerASideEquiv, …]`",
+   "evidence": "lake build (full), port-gate seam stage"
+  }
+ ],
+ "reason": "Transparent wrapper: one application of `pontryaginDualLayerCongr`.",
+ "task": "port-classformations-l61-1",
+ "date": "2026-10-06"
+}

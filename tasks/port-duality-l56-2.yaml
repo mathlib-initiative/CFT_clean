@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l56-2
 title: "Port 5 Duality module(s), import level 56, slab 18: CodomainDualBridge, HomRepPPartIsoDisc, PPrimaryReductionCapstone, PrimeToPTorsionPPartIsoProf, TateLESDeltaRungPosSquare"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l01-2, port-classformations-l03-2, port-classformations-l04-1, port-classformations-l54-1, port-classformations-l55-1, port-duality-l47-2, port-duality-l50-3, port-duality-l53-2, port-duality-l54-2, port-duality-l55-2, port-profinitecohomology-l07-2, port-profinitecohomology-l07-3, port-profinitecohomology-l32-1, port-profinitecohomology-l35-1]
 summary: "Port 5 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,37 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10-06 (worker, worktree_000538): all five modules ported, full build green, GATE PASS.
+  - Retired names: none hit (no map entries added). Warnings fixed: haveI/letI → have/let (58 sites, by
+    script over the log), `omit [TotallyDisconnectedSpace G] in` ×4 and `omit [Module.Finite ℤ (A ⧸ T)]` ×1,
+    `Set.mem_setOf_eq` → `Set.mem_ofPred_eq`, `show` → API rewrite, `<;>` + long lines split, unused statement
+    hypotheses `hA hC hi` of `coeffPrimaryComponentQMap_injective` kept and silenced with `have _ := h` (§21).
+  - Rule 1: the two section-level `attribute [local instance 100000] Rep.hV2` pins (HomRepPPartIsoDisc,
+    PrimeToPTorsionPPartIsoProf) deleted outright — both modules build without them, and the in-proof
+    `let : Module ℤ … := ….hV2` pins in `coeffPrimaryComponentQMap_injective` went too.
+  - Tagged `@[implicit_reducible]` (verdict files under dashboard/definitions/): `TateDisc.equiv`
+    (TopologicalDual, `AddEquiv.refl` relabel), `coeffPrimaryComponentQMap` (tagged `primaryComponentMap`
+    of a known map), `coeffPPrimaryIsoComap` (`AddEquiv.trans` composite), `aSidePSylowQMap` (inline body of
+    the tagged `pSylowMap`). API lemma: `repNSMulSection_hom_apply` (`Rep.ofHom` with a proof field).
+  - `.types` knobs: the two in PPrimaryReductionCapstone removed (build green without them); the one on
+    `TateLESDeltaRungPosSquare.thetaGeTwoDeltaLadderRung` kept (without it `AddEquiv.apply_symm_apply` fails
+    to find its motive) and annotated `upstream` (Mathlib-only load-bearing set).
+  - Long proofs: extracted `primeToPTorsionSES_finite` (corner finiteness, replaces ~25 lines of
+    `AddGroup.FG`/`toIntModule` plumbing ×3 and lets `exists_trivializingSubgroup_int` /
+    `tateProfiniteLES_exact₂` take instances), `exact_pSylowMap_aSide` (installs the three
+    `aSideTopologyNonpos` structures, ~15 lines ×2), `primaryComponentMap_injective_of_comp_eq_nsmul`. Only
+    `aSidePSylowQMap_surjective_seam` stays > 40 (41 lines, a third comments), three-questions comment above it.
+  Lessons:
+  - Next time, delete a ported `attribute [local instance 100000] Rep.hV2` pin first and rebuild: since
+    Mathlib #44219 `hV2` is the default, both pins here and their `toIntModule`/`AddGroup.FG` workaround
+    plumbing were dead weight (rule 1 flags section-level pins as file-level too).
+  - Next time a family of proofs repeats the `aSideTopologyNonpos` + `isTopologicalAddGroup_aSide`/
+    `compactSpace_aSide`/`t2Space_aSide`/`totallyDisconnectedSpace_tateProfiniteOfGrp` block, extract one
+    lemma that installs them internally (`exact_pSylowMap_aSide` here): `pSylowMap`'s type is topology-free,
+    so the lemma statement needs only the continuity hypothesis.
+  - Watch for `.types false` knobs that a tag makes removable (PPrimaryReductionCapstone, after tagging
+    `TateDisc.equiv`) versus ones it does not (the `apply_symm_apply` motive in the δ-rung squares): try
+    deleting every BUMP `.types` knob once after tagging.
+
+  harvested: port-slab-18-finalize

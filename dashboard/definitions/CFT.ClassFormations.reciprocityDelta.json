@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.reciprocityDelta",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] reciprocityDelta` after the def in CFT/ClassFormations/ReciprocityInflationBridge.lean; rebuild importers; re-run seamcheck",
+   "outcome": "seam removed from reciprocityLayerCohMap_section, reciprocityLayer_tateInf2_eq_inflation, reciprocityLayer_isClassModule, reciprocityLayerCohMap_surjective, reciprocityLayer_isFundamental, cohH0FixedIsoInvariants_recDomain; the three `respectTransparency.types false` markers port-source carried for this `reciprocityDelta U K ≡ K.map (mk' U)` seam (ReciprocityDomainBridge, ReciprocityInflGamma ×2) became removable and were removed",
+   "evidence": "seamcheck before/after on the slab modules (.lake/seams.json, two runs): the definition no longer appears in any `needs`; `lake build` of the six slab modules and of the importers ReciprocityLayerProj / FiniteLayerHomTN stays green."
+  }
+ ],
+ "reason": "Transparent wrapper: `def reciprocityDelta U K := K.toSubgroup.map (QuotientGroup.mk' U.toSubgroup)`, a name for an image subgroup.",
+ "task": "port-classformations-l51-2",
+ "date": "2026-10-06"
+}

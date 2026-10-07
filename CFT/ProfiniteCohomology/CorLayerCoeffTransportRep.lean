@@ -172,12 +172,18 @@ noncomputable def transportTailTailShared (n : ℕ) :
           (quotientToCoinvariants (Rep.res K.subtype A) (U.subgroupOf K))).hom n
     ≫ corLayerCoeffHomologyTransport A U K n
 
--- BUMP: Lean v4.35 `backward.isDefEq.respectTransparency.types` (BUMP.md A.1, translation 5).
--- The goal mixes `groupHomology.map (id) _ n` with `(groupHomology.functor k _ n).map _`
--- and `Rep.hom_comp` splits across the def-baked `transportTailCoeffShared` seam; both
--- were unified at `default` pre-bump. Mathlib's own `groupHomology.functor`/`map_id_comp`
--- carry the same knob. Original proofs unchanged.
-set_option backward.isDefEq.respectTransparency.types false in
+omit [DecidableEq G] [Finite ↥U] [DecidableEq (G ⧸ U)] [Finite ↥K] in
+/-- `transportTailPrefix` with its two `groupHomology.functor` images in `map (id)` form, stated
+at the prefix's own object spellings so that consumers need not match `groupHomology.functor_map`
+across the `(quotientToCoinvariantsFunctor U).obj` / `quotientToCoinvariants` junction. -/
+private theorem transportTailPrefix_eq_map (n : ℕ) :
+    transportTailPrefix A U K n
+      = groupHomology.map (MonoidHom.id (G ⧸ U))
+          ((Rep.quotientToCoinvariantsFunctor (k := k) U).map (indUnitCoeff A K)) n
+        ≫ groupHomology.map (MonoidHom.id (G ⧸ U))
+          (quotientToCoinvariantsIndCorLayerIso A U K).hom n :=
+  rfl
+
 omit [DecidableEq G] [Finite ↥U] in
 /-- **RHS factored form of the transport-tail normal form.**
 
@@ -209,12 +215,21 @@ theorem transportTailNormalForm_eq_map_coeffR (n : ℕ) [NeZero n] :
   have : Fintype ↥(U.subgroupOf K) := Fintype.ofFinite _
   have : Fintype ↥(corLayerSubgroup K U) := Fintype.ofFinite _
   have : DecidableRel ⇑(QuotientGroup.rightRel K) := Classical.decRel _
-  -- Unfold both sides and the shared Shapiro prefix; bridge the two endofunctor-form
-  -- `(functor).map` factors of `transportTailPrefix` to `map (id)` form.
-  simp only [transportTailNormalForm, transportTailPrefix, transportTailCoeffR,
-    transportTailTailShared, groupHomology.functor_map]
-  -- Fold the three leading `map (id)` coefficient factors into `map (id) Φ_R`.
-  rw [groupHomology.map_id_comp, groupHomology.map_id_comp]
+  -- Unfold both sides; `transportTailPrefix_eq_map` puts the prefix's two endofunctor-form
+  -- `(functor).map` factors in `map (id)` form at the prefix's own object spellings.
+  rw [transportTailNormalForm, transportTailPrefix_eq_map]
+  simp only [transportTailCoeffR, transportTailTailShared]
+  -- Unfold the RHS `map (id) Φ_R` into its three `map (id)` coefficient factors.  Both
+  -- `map_id_comp`s are instantiated (`φ`, and the source object at its
+  -- `(quotientToCoinvariantsFunctor U).obj` spelling) rather than matched: matching would need
+  -- the mvar type checks across Mathlib's `quotientToCoinvariantsFunctor.obj` junction, which
+  -- port-source bought with a `respectTransparency.types` marker.
+  rw [groupHomology.map_id_comp (φ := (Rep.quotientToCoinvariantsFunctor (k := k) U).map
+      (indUnitCoeff A K))]
+  rw [groupHomology.map_id_comp
+    (A := (Rep.quotientToCoinvariantsFunctor (k := k) U).obj
+      (Rep.ind K.subtype (Rep.res K.subtype A)))
+    (φ := (quotientToCoinvariantsIndCorLayerIso A U K).hom)]
   -- Both sides are now the same five-factor chain; reassociate the folded triple and
   -- close (the leading `map (id)` factors match up to the associativity bracketing that
   -- `map_id_comp` introduced, so one `congr 1` discharges the residual defeq).
@@ -346,17 +361,23 @@ private theorem quotientToCoinvariantsFunctor_hom_mk_local {S : Subgroup G} [S.N
       = Representation.Coinvariants.mk (B'.ρ.comp S.subtype) (ψ.hom y) := rfl
 
 
--- Make `quotientToCoinvariantsFunctor` reducible for the proof below: after
--- `simp only [transportTailCoeffL]` the summand's leading `coeffNorm A U` factor is typed
--- through its own domain `quotientToCoinvariants A U`, whereas the composite's declared
--- domain is `(quotientToCoinvariantsFunctor U).obj A` (= `A.quotientToCoinvariants U`).
--- These are defeq only at default transparency, leaving the goal not-type-correct at
--- `instances` transparency so `rw [Rep.indMap_mk]` refuses to match.  Reducibility lets
--- the `.obj` unfold at `instances` transparency, restoring type-correctness cheaply.
--- Scoped to this declaration with `… in` (port-source toggled it file-wide and back).
-set_option allowUnsafeReducibility true in
-attribute [local reducible] Rep.quotientToCoinvariantsFunctor in
-set_option backward.isDefEq.respectTransparency.types false in
+omit [DecidableEq G] [DecidableEq (G ⧸ U)] [Finite ↥K] in
+/-- **`Φ_L` on a coinvariants generator, split at its leading factor.**  `transportTailCoeffL` is
+`coeffNorm A U ≫ (rest)`, but its declared domain is spelled
+`(quotientToCoinvariantsFunctor U).obj A` while `coeffNorm A U` is typed at
+`quotientToCoinvariants A U`; `Rep.hom_comp` does not match across the two domain spellings
+at `instances` transparency (and the generator rewrites that follow refuse to match), so this
+API lemma states the split at `Φ_L`'s own spelling.  It replaces port-source's
+`attribute [local reducible] Rep.quotientToCoinvariantsFunctor` on `transportTailCoeffL_hom_mk`;
+its `rfl` crosses the Mathlib `quotientToCoinvariantsFunctor.obj` junction once. -/
+theorem transportTailCoeffL_hom_mk_apply (x : A.V) :
+    haveI : Fintype ↥(corLayerSubgroup K U) := Fintype.ofFinite _
+    (transportTailCoeffL A U K).hom (Representation.Coinvariants.mk (A.ρ.comp U.subtype) x)
+      = (Rep.indMap (corLayerSubgroup K U).subtype (transportTailCoeffLRho A U K)).hom
+          ((indUnitCoeff (Rep.quotientToInvariants A U) (corLayerSubgroup K U)).hom
+            ((coeffNorm A U).hom (Representation.Coinvariants.mk (A.ρ.comp U.subtype) x))) :=
+  rfl
+
 omit [DecidableEq G] [DecidableEq (G ⧸ U)] [Finite ↥K] in
 /-- **Explicit sum formula for `Φ_L` on a coinvariants generator.**  The sibling of
 `transportTailCoeffR_hom_mk`.  Chaining the generator formulas of the three factors of
@@ -396,13 +417,10 @@ theorem transportTailCoeffL_hom_mk (x : A.V) :
           (transportTailCoeffShared A U K).V) := by
   classical
   -- `transportTailCoeffL =
-  --   coeffNorm A U ≫ indUnitCoeff (Rep.quotientToInvariants A U) L ≫ indMap L ρ`.
-  -- Unfold `transportTailCoeffL` and distribute its three factors (`Rep.hom_comp`,
-  -- `comp_apply`); `quotientToCoinvariantsFunctor` is made reducible just below so the
-  -- resulting goal, whose leading `coeffNorm A U` factor is typed through the
-  -- `quotientToCoinvariants A U` vs `(quotientToCoinvariantsFunctor U).obj A` domain seam,
-  -- stays type-correct at `instances` transparency for the `rw`s that follow.
-  simp only [transportTailCoeffL, Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
+  --   coeffNorm A U ≫ indUnitCoeff (Rep.quotientToInvariants A U) L ≫ indMap L ρ`:
+  -- distribute its three factors on the generator with the API lemma (which absorbs the
+  -- `quotientToCoinvariants A U` vs `(quotientToCoinvariantsFunctor U).obj A` domain seam).
+  rw [transportTailCoeffL_hom_mk_apply]
   -- Spread `N_U ⟦x⟧` over the right cosets of `L`, then distribute the single trailing
   -- `indMap` factor through the coset sum.
   rw [indUnitCoeff_hom_apply, map_sum]
@@ -422,15 +440,46 @@ theorem transportTailCoeffL_hom_mk (x : A.V) :
   -- `Rep.{u}`) forces `u =?= max u u_1`.
   exact Rep.indMap_mk (transportTailCoeffLRho A U K) (Quotient.out p) _
 
+omit [Finite ↥U] [DecidableEq (G ⧸ U)] [Finite ↥K] [DecidableEq G] in
+/-- **`Φ_R` on a coinvariants generator, split into its three factors.**  The API lemma
+consumers of `transportTailCoeffR` should use instead of `Rep.hom_comp`, which does not split
+the composite at `instances` transparency across its two object junctions (the
+`(quotientToCoinvariantsFunctor U).obj` vs `quotientToCoinvariants` spelling, and the iso's
+codomain `Rep.ind L (corLayerCoinvCoeff A U K)` vs `indMap`'s domain
+`Rep.ind L (Rep.res e.symm D₀)`). -/
+theorem transportTailCoeffR_hom_mk_apply (x : A.V) :
+    (transportTailCoeffR A U K).hom
+        (Representation.Coinvariants.mk (A.ρ.comp U.subtype) x)
+      = (Rep.indMap (corLayerSubgroup K U).subtype
+            (indEquivRes (corLayerEquiv K U)
+              (quotientToCoinvariants (Rep.res K.subtype A) (U.subgroupOf K))).inv :
+          -- domain and codomain ascribed at the neighbouring spellings (the iso's codomain,
+          -- the LHS's own codomain): unifying the carriers `↑(transportTailCoeffShared …)`
+          -- and `↑(Rep.ind L (Rep.ind e D₀))` in the `Eq` times out (as in
+          -- `transportTailCoeffL_hom_mk`).
+          Rep.ind (corLayerSubgroup K U).subtype (corLayerCoinvCoeff A U K) ⟶
+            transportTailCoeffShared A U K).hom
+          ((quotientToCoinvariantsIndCorLayerIso A U K).hom.hom
+            (((Rep.quotientToCoinvariantsFunctor (k := k) U).map (indUnitCoeff A K)).hom
+              (Representation.Coinvariants.mk (A.ρ.comp U.subtype) x))) := by
+  -- `Rep.hom_comp` and `comp_apply` instantiated (named `f`, `..`) rather than matched: the
+  -- instantiation crosses the two object junctions by default-transparency unification, where
+  -- matching their pattern needs the mvar type checks at `instances` (and a bare `rfl` here
+  -- exceeds `maxRecDepth`).
+  rw [transportTailCoeffR,
+    Rep.hom_comp (f := (Rep.quotientToCoinvariantsFunctor (k := k) U).map (indUnitCoeff A K))]
+  refine Eq.trans (Representation.IntertwiningMap.comp_apply ..) ?_
+  exact (DFunLike.congr_fun (Rep.hom_comp (f := (quotientToCoinvariantsIndCorLayerIso A U K).hom)
+    (g := _)) _).trans (Representation.IntertwiningMap.comp_apply ..)
+
 -- `Rep.indMap L.subtype (indEquivRes e D₀).inv` has domain spelled `Rep.res e.symm D₀`
 -- while the base-change iso's codomain is `Rep.ind L.subtype (corLayerCoinvCoeff A U K)`;
 -- both `corLayerCoinvCoeff` and `transportTailCoeffShared` are `implicit_reducible`, so the
 -- `map_sum` / generator `rw`s below are run at `(transparency := .implicit)` and match
 -- across that spelling (TechDebt §8; port-source used `attribute [local reducible]` and two
--- `change`s under `maxRecDepth 4000` here, none of which is needed any more).  The marker
--- stays: without it `Rep.hom_comp` cannot split `iso.hom ≫ indMap …` across that same
--- spelling (`rw` reports no occurrence of `Hom.hom (?f ≫ ?g)`).
-set_option backward.isDefEq.respectTransparency.types false in
+-- `change`s under `maxRecDepth 4000` here, none of which is needed any more).  The three-factor
+-- split goes through the API lemma `transportTailCoeffR_hom_mk_apply` (which replaced the
+-- `respectTransparency.types` marker this theorem used to carry for `Rep.hom_comp`).
 omit [Finite ↥U] [DecidableEq (G ⧸ U)] [Finite ↥K] [DecidableEq G] in
 /-- **Explicit sum formula for `Φ_R` on a coinvariants generator.**  Chaining the
 generator formulas of the three factors of `transportTailCoeffR`
@@ -461,9 +510,8 @@ theorem transportTailCoeffR_hom_mk (x : A.V) :
                 ((Rep.res K.subtype A).ρ.comp (U.subgroupOf K).subtype)
                 (A.ρ (Quotient.out q) x))) := by
   classical
-  rw [transportTailCoeffR]
-  simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
-  rw [quotientToCoinvariantsFunctor_hom_mk_local, indUnitCoeff_hom_apply]
+  rw [transportTailCoeffR_hom_mk_apply, quotientToCoinvariantsFunctor_hom_mk_local,
+    indUnitCoeff_hom_apply]
   rw (transparency := .implicit) [map_sum]
   rw (transparency := .implicit) [map_sum (quotientToCoinvariantsIndCorLayerIso A U K).hom.hom]
   rw (transparency := .implicit) [map_sum]

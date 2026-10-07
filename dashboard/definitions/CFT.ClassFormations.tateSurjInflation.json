@@ -6,6 +6,11 @@
    "fix": "rewrite with the unfolding API lemma `tateSurjInflation_natCast` (already in CFT/ClassFormations/TateSurjInflationDelta.lean) and a new rfl-API sibling `tateSurjInflation_two` for the literal degree `2` (CFT/ClassFormations/DeflationCupProjection.lean), replacing `have key := by simp only [tateSurjInflation]; rfl` in `tateSurjInflation_tateCocycleClass(_gen)`",
    "outcome": "both theorems pass the strict check",
    "evidence": "python3 scripts/seamprobe.py CFT.ClassFormations.DeflationCupProjection tateSurjInflation_tateCocycleClass tateSurjInflation_tateCocycleClass_gen: OK"
+  },
+  {
+   "fix": "port-slab-18-finalize: in `cofinalHomSidePosLayerReducedHomTransition_tateSquare` (CFT/ClassFormations/CofinalLayerHomTNPosResidualCoeffClause.lean, where `tateSurjInflation_natCast` is not in the import closure) replace the closing `simp only [homReducedN, finiteHeartHomInflation, tateSurjInflation, Int.toNat_natCast, …]` by `rw [finiteHeartHomInflation, tateSurjInflation]` + the same simp set without the two definitions",
+   "outcome": "the hidden ours seam (row uncaptured, blockours HB-TIMEOUT at 1M) is gone",
+   "evidence": "seam_allow_probe (4M units) with the row's 79 recorded Mathlib constants: before FAIL (also with +homLayerReducedInflationOrdinary), OK with +tateSurjInflation; after the edit WITH-ALLOW(79) OK (175.6 s), no CFT constant allowed (tasks/sources/slab-18-report.md §4)"
   }
  ],
  "reason": "Tactic-built composite `eqToHom ≫ iso.hom ≫ groupCohomology.map ≫ iso.inv ≫ eqToHom`, not a wrapper; its unfolding lemmas at natural degree are the API consumers use.",

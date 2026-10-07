@@ -91,22 +91,10 @@ lemma corBarComponent_hom_single' (n : ℕ) (τ : Fin n → G) (g : G) (r : k) :
       = single (corArgs' rep hrep n (Quotient.mk _ g) τ)
           (MonoidAlgebra.single
             (⟨g * (rep (Quotient.mk _ g))⁻¹, resFree_mem H rep hrep g⟩ : H) r) := by
-  change (Rep.freeLift k H (Rep.free k H (Fin n → H))
-      (fun p => single (corArgs' rep hrep n p.2 p.1) (MonoidAlgebra.single (1 : H) (1 : k)))).hom
-      ((resFreeIso k H rep hrep (Fin n → G)).hom.hom (single τ (MonoidAlgebra.single g r))) = _
-  rw [show (resFreeIso k H rep hrep (Fin n → G)).hom.hom (single τ (MonoidAlgebra.single g r))
-        = single (τ, Quotient.mk _ g)
-            (MonoidAlgebra.single
-              (⟨g * (rep (Quotient.mk _ g))⁻¹, resFree_mem H rep hrep g⟩ : H) r) from
-      resFreeLinearEquiv_single_single k H rep hrep (Fin n → G) τ g r]
-  change (Representation.freeLift (Rep.free k H (Fin n → H)).ρ
-      (fun p =>
-        single (corArgs' rep hrep n p.2 p.1) (MonoidAlgebra.single (1 : H) (1 : k)))).toLinearMap
-      (single (τ, Quotient.mk _ g)
-        (MonoidAlgebra.single
-          (⟨g * (rep (Quotient.mk _ g))⁻¹, resFree_mem H rep hrep g⟩ : H) r)) = _
-  rw [Representation.IntertwiningMap.toLinearMap_apply, Representation.freeLift_single_single,
-    Representation.free_single_single]
+  rw [corBarComponent, resFreeLift, Rep.hom_comp, Representation.IntertwiningMap.comp_apply,
+    resFreeIso, Rep.mkIso_hom_hom_apply, Representation.Equiv.toLinearMap_mk',
+    LinearEquiv.coe_coe, resFreeLinearEquiv_single_single, Rep.hom_ofHom,
+    Representation.freeLift_single_single, Representation.free_single_single]
   simp
 
 /-- The **section-dependent coset comparison chain map**
@@ -236,12 +224,38 @@ theorem barResolution_π_f_zero_single {G : Type u} [Group G]
   rw [inv_gen]
   simp [Rep.standardComplex.ε]
 
+/-- `barResolution_π_f_zero_single` read off at the free-module spelling
+`Rep.free k G (Fin 0 → G)` of the degree-`0` bar object (the codomain spelling of
+`corBarComponent`), so it rewrites the left side of `corBarComponent_zero_comp_π` by plain `rw`. -/
+theorem barResolution_π_f_zero_free_single {G : Type u} [Group G]
+    (x : Fin 0 → G) (g : G) (r : k) :
+    (Rep.Hom.hom (A := Rep.free k G (Fin 0 → G)) ((Rep.barResolution k G).π.f 0))
+      (single x (MonoidAlgebra.single g r)) = r :=
+  barResolution_π_f_zero_single x g r
+
+/-- `barResolution_π_f_zero_single` read off through the restriction functor: the restricted
+augmentation `(resFunctor H.subtype).map ((barResolution k G).π.f 0)` acts on the bar generator
+`single x (single g r)` exactly as the unrestricted one (`Rep.resMap_hom_apply`), so it is `r`.
+The `A`/`B` ascriptions are the spelling the right-hand side of `corBarComponent_zero_comp_π`
+carries after `res_free_ext` (domain `res (free k G _)`, codomain the `H`-augmentation target), so
+the lemma rewrites it by plain `rw`. -/
+theorem barResolution_π_f_zero_res_single (H : Subgroup G) (x : Fin 0 → G) (g : G) (r : k) :
+    (Rep.Hom.hom (A := Rep.res H.subtype (Rep.free k G (Fin 0 → G)))
+        (B := ((ChainComplex.single₀ (Rep k H)).obj (Rep.trivial k H k)).X 0)
+        ((Rep.resFunctor H.subtype).map ((Rep.barResolution k G).π.f 0)))
+      (single x (MonoidAlgebra.single g r)) = r :=
+  barResolution_π_f_zero_single x g r
+
 section
 
 variable (H : Subgroup G)
   (rep : Quotient (QuotientGroup.rightRel H) → G)
   (hrep : ∀ q, Quotient.mk _ (rep q) = q)
 
+-- The statement itself typechecks only by unfolding Mathlib's plain `Rep.barResolution`
+-- (`(barResolution k H).complex.X 0` is `free k H (Fin 0 → H)`) and `HomologicalComplex.single`
+-- (`res` of the `G`-augmentation target is the `H`-augmentation target), so every rewrite on the
+-- goal needs the scoped option; the proof itself is plain `rw` with the two read-offs above.
 set_option backward.isDefEq.respectTransparency false in
 /-- **Augmentation compatibility of `corBarTau`: it lifts `id` on the trivial module `k`.**
 
@@ -267,13 +281,11 @@ theorem corBarComponent_zero_comp_π :
       = (Rep.resFunctor H.subtype).map ((Rep.barResolution k G).π.f 0) := by
   apply res_free_ext k H rep hrep
   intro a q
-  rw [Rep.hom_comp, Representation.IntertwiningMap.comp_apply, corBarComponent_hom_single]
-  have hz : corArgs' rep hrep 0 q a = Fin.elim0 := rfl
-  rw [hz]
-  erw [barResolution_π_f_zero_single]
-  -- right-hand side: restricted `G`-augmentation on the coset basis element
-  -- `single a (single (rep q) 1)`
-  erw [barResolution_π_f_zero_single]
+  rw [Rep.hom_comp, Representation.IntertwiningMap.comp_apply, corBarComponent_hom_single,
+    barResolution_π_f_zero_free_single,
+    -- right-hand side: restricted `G`-augmentation on the coset basis element
+    -- `single a (single (rep q) 1)`
+    barResolution_π_f_zero_res_single]
 
 end
 

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateδ0p",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `tateδ0p` (CFT/ClassFormations/TateDeltaZeroBoundaryPMap.lean); the exactness proofs rewrite with `tateδ0p_coe`/`pPrimaryMap_coe`/a private `primaryComponentMap_val` (`:= rfl`) and `LinearMap.congr_fun (congrArg ModuleCat.Hom.hom hz)` + `rw [ModuleCat.hom_comp, …]` instead of `simpa [tateδ0p]` / `change` / `simpa [ModuleCat.hom_comp, …]`.",
+   "outcome": "`tateδ0p_exact_at_A''` and `tateδ0p_exact_at_A'` go from needs_ours [tateδ0p, tateδ0, seamGlobal, seamGlobalVal, tateProfinite, tateProfiniteMap] to needs ['LinearMap.toAddMonoidHom','Set.range'] / ['Set.range'] (Mathlib convention); the port-source `set_option backward.isDefEq.respectTransparency.types false in` on `tateδ0p_exact_at_A''` was dropped.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams4.json CFT.ClassFormations.TateDeltaZeroBoundaryPMap …: needs_ours [] for every FAIL; `lake build` green."
+  }
+ ],
+ "reason": "Transparent wrapper: `AddMonoidHom.codRestrict` of the known composite `δ⁰.hom.toAddMonoidHom ∘ (p-Sylow).subtype` along the membership crux `tateδ0_pSylow_mem_primaryComponent` — the same shape as `primaryComponentMap` (tagged) and `pPrimaryMap`; `tateδ0p_coe` is its rfl-API.",
+ "task": "port-classformations-l52-2",
+ "date": "2026-10-06"
+}

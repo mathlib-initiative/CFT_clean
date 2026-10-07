@@ -93,7 +93,7 @@ closed subgroup of the abelian profinite group `tateProfinite (homRep A C) i`
 (profinite by `dual-1`'s `tateProfinite_homRep_profinite`). This is the profinite
 `X(p)` appearing on the *source* side of `θᵢ(p)` in `dual:ii-content`. -/
 -- blueprint.tex dual:abstract / dual:ii-content (`Ĥⁱ(G,Hom(A,C))(p)`, i ≤ 0)
-noncomputable def tateHomRepPSylow (A C : Rep ℤ G) (p : ℕ) (i : ℤ) :
+@[implicit_reducible] noncomputable def tateHomRepPSylow (A C : Rep ℤ G) (p : ℕ) (i : ℤ) :
     AddSubgroup ↥(tateProfinite (homRep A C) i) :=
   abelianProfinitePSylow p ↥(tateProfinite (homRep A C) i)
 

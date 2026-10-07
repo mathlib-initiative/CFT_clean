@@ -143,6 +143,53 @@ theorem diagonalHomEquiv_completeStandardComplex_d (A : Rep k G) (n : ℕ)
           (Rep.diagonalHomEquiv k G n A c) :=
   diagonalHomEquiv_standardComplex_d A n c
 
+/-! ### Literal-degree readoffs of `diagonalHomEquiv_completeStandardComplex_d`
+
+The consumers below (`sHfa`, `sHaConn`, `sHaDoublePrime`) meet the differential in three literal
+spellings: `d 1 0` (the `hfa` statement) and `d (0 + 1) 0` / `d (1 + 1) 1` (produced by
+`deflLayer_forget₂_cocycle` at `i = 0, 1`).  Instantiating the general lemma at a concrete
+coefficient module and cochain forces the unifier to identify `X ((n : ℕ) : ℤ)` with the literal
+index *through* `completeStandardComplex` and the concrete module, past the default recursion depth
+(each consumer used to carry `set_option maxRecDepth 4000 in`).  Each readoff states the composite
+in the consumer's spelling — including the type ascription `… : X i ⟶ A`, so that the elaborated
+`≫` has the complete standard complex objects rather than `Rep.diagonal` — and makes the
+identification once, for an abstract `A` and `c`, at default depth.  (The consumers also no longer
+re-derive `(W : Subgroup G).Normal` locally: a second instance path for the quotient group made the
+final `hR.symm` / `map_eq_zero_iff` steps compare two elaborations of the same composite, which hit
+the same depth limit.) -/
+
+omit [Finite G] in
+/-- `diagonalHomEquiv_completeStandardComplex_d` in the spelling `d 1 0` (consumer: `sHfa`). -/
+theorem diagonalHomEquiv_completeStandardComplex_d_one_zero (A : Rep k G)
+    (c : (CFT.Foundations.completeStandardComplex k G).X 0 ⟶ A) :
+    Rep.diagonalHomEquiv k G 1 A ((CFT.Foundations.completeStandardComplex k G).d 1 0 ≫ c :
+        (CFT.Foundations.completeStandardComplex k G).X 1 ⟶ A)
+      = ((groupCohomology.inhomogeneousCochains A).d 0 1).hom
+          (Rep.diagonalHomEquiv k G 0 A c) :=
+  diagonalHomEquiv_completeStandardComplex_d A 0 c
+
+omit [Finite G] in
+/-- `diagonalHomEquiv_completeStandardComplex_d` in the spelling `d (0 + 1) 0` (consumer:
+`sHaDoublePrime`, after `deflLayer_forget₂_cocycle` at `i = 0`). -/
+theorem diagonalHomEquiv_completeStandardComplex_d_zero_add_one (A : Rep k G)
+    (c : (CFT.Foundations.completeStandardComplex k G).X 0 ⟶ A) :
+    Rep.diagonalHomEquiv k G 1 A ((CFT.Foundations.completeStandardComplex k G).d (0 + 1) 0 ≫ c :
+        (CFT.Foundations.completeStandardComplex k G).X (0 + 1) ⟶ A)
+      = ((groupCohomology.inhomogeneousCochains A).d 0 1).hom
+          (Rep.diagonalHomEquiv k G 0 A c) :=
+  diagonalHomEquiv_completeStandardComplex_d A 0 c
+
+omit [Finite G] in
+/-- `diagonalHomEquiv_completeStandardComplex_d` in the spelling `d (1 + 1) 1` (consumer:
+`sHaConn`, after `deflLayer_forget₂_cocycle` at `i = 1`). -/
+theorem diagonalHomEquiv_completeStandardComplex_d_one_add_one (A : Rep k G)
+    (c : (CFT.Foundations.completeStandardComplex k G).X 1 ⟶ A) :
+    Rep.diagonalHomEquiv k G 2 A ((CFT.Foundations.completeStandardComplex k G).d (1 + 1) 1 ≫ c :
+        (CFT.Foundations.completeStandardComplex k G).X (1 + 1) ⟶ A)
+      = ((groupCohomology.inhomogeneousCochains A).d 1 2).hom
+          (Rep.diagonalHomEquiv k G 1 A c) :=
+  diagonalHomEquiv_completeStandardComplex_d A 1 c
+
 omit [Finite G] in
 /-- **Degree-`0` inhomogeneous coboundary of a constant `0`-cochain.**  For a
 constant `0`-cochain with value `c`, the coboundary at `g` is `g • c − c`.  This
@@ -289,7 +336,6 @@ theorem sHga :
       = sADoublePrime S W mlift hmW := rfl
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
-set_option maxRecDepth 4000 in
 /-- **Deliverable 5: the seam heart relation** `a_conn ≫ fA = ∂₁₀ ≫ a_lift`.
 Read `diagonalHomEquiv`-pointwise: the transported LHS is `f^W (seamPre σ)`, the
 transported RHS is the inhomogeneous coboundary `σ • m − m` of the constant lift,
@@ -299,8 +345,6 @@ theorem sHfa :
     sAConn S hS W mlift hmW hfix ≫ fixedRepMap S.X₁ S.X₂ S.f (W : Subgroup G)
       = (completeStandardComplex ℤ (G ⧸ (W : Subgroup G))).d 1 0
           ≫ sALift S W mlift hmW := by
-  classical
-  have : (W : Subgroup G).Normal := W.isNormal'
   apply (Rep.diagonalHomEquiv ℤ (G ⧸ (W : Subgroup G)) 1
     (Rep.quotientToInvariants S.X₂ (W : Subgroup G))).injective
   funext i
@@ -316,11 +360,11 @@ theorem sHfa :
     simp only [sAConn, LinearEquiv.apply_symm_apply]
   have hR : Rep.diagonalHomEquiv ℤ (G ⧸ (W : Subgroup G)) 1 (Rep.quotientToInvariants S.X₂
       (W : Subgroup G))
-        ((completeStandardComplex ℤ (G ⧸ (W : Subgroup G))).d 1 0 ≫ sALift S W mlift hmW) i
+        ((completeStandardComplex ℤ (G ⧸ (W : Subgroup G))).d 1 0 ≫ sALift S W mlift hmW :
+          (completeStandardComplex ℤ (G ⧸ (W : Subgroup G))).X 1 ⟶ _) i
       = (Rep.quotientToInvariants S.X₂ (W : Subgroup G)).ρ (i 0)
           (⟨mlift, hmW⟩ : (Rep.quotientToInvariants S.X₂ (W : Subgroup G)).V) - ⟨mlift, hmW⟩ := by
-    refine (congrFun (diagonalHomEquiv_completeStandardComplex_d (Rep.quotientToInvariants S.X₂
-        (W : Subgroup G)) 0
+    refine (congrFun (diagonalHomEquiv_completeStandardComplex_d_one_zero _
       (sALift S W mlift hmW)) i).trans ?_
     have hlift : Rep.diagonalHomEquiv ℤ (G ⧸ (W : Subgroup G)) 0 (Rep.quotientToInvariants S.X₂
         (W : Subgroup G))
@@ -339,7 +383,6 @@ theorem sHfa :
   exact seamPre_spec S.f S.g (CFT.Foundations.shortExact_function_exact hS) mlift hfix g
 
 omit [TotallyDisconnectedSpace G] in
-set_option maxRecDepth 4000 in
 /-- **Deliverable 6a: the seam cochain is a `1`-cocycle.** `a_conn` transports to
 the seam `1`-cocycle `σ ↦ seamPre σ`, which lies in `cocycles₁` (`d₁₂ = 0`); via
 `eq_d₁₂_comp_inv` this is the vanishing of the inhomogeneous `1→2` coboundary. -/
@@ -349,14 +392,11 @@ theorem sHaConn :
         ((CFT.Cup.homCochainComplex (Rep.quotientToInvariants S.X₁ (W : Subgroup G))).d 1 2)
         (sAConn S hS W mlift hmW hfix)
       = 0 := by
-  classical
-  have : (W : Subgroup G).Normal := W.isNormal'
   apply deflLayer_forget₂_cocycle (Rep.quotientToInvariants S.X₁ (W : Subgroup G)) 1
     (sAConn S hS W mlift hmW hfix)
   refine (EmbeddingLike.map_eq_zero_iff (f := Rep.diagonalHomEquiv ℤ (G ⧸ (W : Subgroup G)) 2
     (Rep.quotientToInvariants S.X₁ (W : Subgroup G)))).mp ?_
-  refine (diagonalHomEquiv_completeStandardComplex_d (Rep.quotientToInvariants S.X₁
-      (W : Subgroup G)) 1
+  refine (diagonalHomEquiv_completeStandardComplex_d_one_add_one _
     (sAConn S hS W mlift hmW hfix)).trans ?_
   have hconn : Rep.diagonalHomEquiv ℤ (G ⧸ (W : Subgroup G)) 1 (Rep.quotientToInvariants S.X₁
       (W : Subgroup G))
@@ -382,7 +422,6 @@ theorem sHaConn :
 
 include hfix in
 omit [TotallyDisconnectedSpace G] in
-set_option maxRecDepth 4000 in
 /-- **Deliverable 6b: the pushed lift is a `0`-cocycle.** `a'' = a_lift ≫ gA`
 transports to the constant `0`-cochain valued at `g^W ⟨m⟩`, whose underlying value
 `S.g m` is `G`-fixed (`hfix`), hence `H`-invariant; so its `0→1` coboundary
@@ -393,14 +432,11 @@ theorem sHaDoublePrime :
         ((CFT.Cup.homCochainComplex (Rep.quotientToInvariants S.X₃ (W : Subgroup G))).d 0 1)
         (sADoublePrime S W mlift hmW)
       = 0 := by
-  classical
-  have : (W : Subgroup G).Normal := W.isNormal'
   apply deflLayer_forget₂_cocycle (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) 0
     (sADoublePrime S W mlift hmW)
   refine (EmbeddingLike.map_eq_zero_iff (f := Rep.diagonalHomEquiv ℤ (G ⧸ (W : Subgroup G)) 1
     (Rep.quotientToInvariants S.X₃ (W : Subgroup G)))).mp ?_
-  refine (diagonalHomEquiv_completeStandardComplex_d (Rep.quotientToInvariants S.X₃
-      (W : Subgroup G)) 0
+  refine (diagonalHomEquiv_completeStandardComplex_d_zero_add_one _
     (sADoublePrime S W mlift hmW)).trans ?_
   have hval : Rep.diagonalHomEquiv ℤ (G ⧸ (W : Subgroup G)) 0 (Rep.quotientToInvariants S.X₃
       (W : Subgroup G))

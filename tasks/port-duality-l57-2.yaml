@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l57-2
 title: "Port 1 Duality module(s), import level 57, slab 18: DualExactRow"
-status: open
+status: complete
 priority: high
 depends_on: [port-duality-l56-2, port-profinitecohomology-l02-3]
 summary: "Port 1 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,22 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10-06 (port-duality-l57-2 worker): DualExactRow ported, green, GATE PASS. No retired names.
+  `omit [TotallyDisconnectedSpace G] in` on `tateDual_apply` / `tateDual_exact` (unusedSectionVars; placed above
+  the docstring). `tateDual_exact` had a hidden seam on CFT.Duality.ctsHomCharacterEquiv + CFT.Duality.tateDual
+  (naturality squares closed by `ext c; rfl`): added `@[simp] ctsHomCharacterEquiv_symm_apply` in
+  CodomainDualBridge.lean and rewrote the squares as a `rw [...]` chain; residual hidden seam needs only Mathlib
+  (CharacterModule, LinearMap.toAddMonoidHom, AddMonoidHom.toIntLinearMap) — convention, not annotated.
+  Verdicts: dashboard/definitions/CFT.Duality.{ctsHomCharacterEquiv,tateDual}.json (api-lemma). No seams declared,
+  no erw, no long proofs, no map entries.
+  Lessons:
+  - next time, close goals with an rfl-proved `_apply` API lemma by `rw`, not `simp only`/`simpa`: simp's dsimp
+    step leaves an `id` cast that seamcheck re-checks by unfolding the very definition (it reported the CFT def as
+    needed even after the `simp only` rewrite succeeded).
+  - next time, bisect a seamcheck FAIL with `with_implicit` wraps on each step (TechDebt.md §8 oracle) — the `err`
+    field shows only the first mismatch (here an `ARG h` from `simpa using h`), not the step needing the CFT def.
+  - next time, state a `have` in the exact form the cited lemma produces (`⇑(CharacterModule.dual g)` not
+    `⇑(dual g).toAddMonoidHom`) and convert at the use site with a coe lemma; a mismatched ascription is a seam.
+
+  harvested: port-slab-18-finalize

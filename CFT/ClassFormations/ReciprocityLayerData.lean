@@ -114,6 +114,10 @@ noncomputable def cohH0FixedIsoInvariants (A : Rep k G) (U : Subgroup G) [U.Norm
     groupCohomology.H0 (Rep.quotientToInvariants A U) ≅ ModuleCat.of k A.ρ.invariants :=
   groupCohomology.H0Iso (Rep.quotientToInvariants A U) ≪≫ (fixedInvariantsEquiv A U).toModuleIso
 
+-- A transparent wrapper (the iso composite `H0Iso ≪≫ toModuleIso`): tagged so consumers
+-- read its components at `.implicit` (PORT_STANDARD rule 3).
+attribute [implicit_reducible] cohH0FixedIsoInvariants
+
 end DomainBridge
 
 /-! ## Part 2: a cocycle representative of the layer fundamental class -/

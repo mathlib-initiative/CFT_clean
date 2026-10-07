@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l56-1
 title: "Port 6 ClassFormations module(s), import level 56, slab 18: CofinalLayerHomTNNonposCoeffTransportMor, CofinalLayerHomTNNonposRecon, CofinalLayerHomTNPosResidualNTReconSpec, FiniteNakayamaTatePontryaginNatDeflGenuineRecon, GenuineCSlotCollapse, InflationForwardMorphismNTNat"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l48-2, port-classformations-l50-2, port-classformations-l51-2, port-classformations-l53-1, port-classformations-l54-1, port-classformations-l55-1, port-finitereciprocity-l49-1, port-tatenakayama-l44-1]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
@@ -60,3 +60,30 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  Completed 2026-10-06 (worktree_000536): all six modules ported, full build green, GATE PASS.
+  - Retired names repointed (map rows, no new entries): `fixedRep X U` -> `Rep.quotientToInvariants X U`
+    (4 modules; `open CFT.ProfiniteCohomology (fixedRep IsFixedBy)` -> `(IsFixedBy)`),
+    `Foundations.tateCohomology`/`Foundations.tateCohomologyFunctor` -> Mathlib root names,
+    `tateCohomologyFunctor (k := ℤ)` -> `(R := ℤ)` (ReconSpec, InflationForwardMorphismNTNat).
+  - File-level `attribute [local instance] Fintype.ofFinite` (3 files) -> named private local instance.
+  - Seams: `genuineFixedComp_bijective` repointed to `genuineFixedComp_coe` (verdict file
+    CFT.ClassFormations.genuineFixedComp.json, api-lemma); `nakayamaTatePontryaginEquiv_infMor_naturality`
+    and `invTop_infMor_eq` repointed to the existing API lemmas (`nakayamaTatePontryaginEquiv_apply_eq_characterModule`,
+    `finiteHeartADeflationCMH` + `layerHomToMulCont_apply`, `isFundamentalClass_iff`) per their verdicts.
+    One declared Mathlib-only seam kept (`.types` flag on `nakayamaTateDualIso_infMor_naturality`, needs
+    `CharacterModule`; annotated `cause: upstream`).
+  - `erw [Rep.ihom_obj_ρ_apply]` kept at 3 sites in FiniteNakayamaTatePontryaginNatDeflGenuineRecon
+    (`rw` finds no occurrence: carrier coercion mismatch, same as DualFreeBiproductIso).
+  - `genuineCSlotCollapse` (67-line tactic def): rule-6 comment added, no extraction (single consumer).
+  Lessons:
+  - Next time a port-source proof has a `rw [show nakayamaTatePontryaginEquiv … = characterModulePontryaginDualEquiv … from rfl]`
+    ladder, replace it with `nakayamaTatePontryaginEquiv_apply_eq_characterModule` exactly as
+    FiniteNakayamaTatePontryaginNatInfl does: the sibling module of an already-ported chunk is the fastest recipe.
+  - Next time the `unusedSectionVars` warning fires on a theorem whose section binder is also flagged by
+    `unusedDecidableInType`, one `omit [DecidableEq Γ] in` above the docstring clears both; iterate the omit
+    pass (it cascades to callers like `_symm`).
+  - Watch for seamcheck's `script_errors: object file … ` on a module edited after its last build: it reports
+    0 checked theorems, not a failure — rebuild the module before reading the JSON.
+
+  harvested: port-slab-18-finalize

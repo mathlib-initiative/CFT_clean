@@ -79,3 +79,4 @@ notes: |
     then `simp only [eqToHom_refl, CategoryTheory.id_apply]`: the dsimprocs normalise the dependent indices
     (defeq, so no motive error) and plain `rw` matches.
 
+  harvested: port-slab-18-finalize

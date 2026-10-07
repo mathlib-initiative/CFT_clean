@@ -1,0 +1,111 @@
+schema_version: '1'
+id: port-debt-classformations-flexibilitynegonecompatsquare-1
+title: 'Debt reduction: CFT.ClassFormations.FlexibilityNegOneCompatSquare — 4 set_option (2 respectTransparency, 2 maxHeartbeats),
+  0 erw: api-lemma the isoQuot/coeffMapNormKer seams, drop heartbeat caps'
+status: complete
+priority: default
+depends_on: []
+summary: 'Four scoped core set_options (2 backward.isDefEq.respectTransparency=false, 2 maxHeartbeats), zero erw, zero change.
+  Highest yield: the maxHeartbeats 800000 on flexibilityComparison_negOne_compatSquare is paid entirely by the hThom closing
+  `rfl` over the folded `tateProfiniteNegOneIsoQuot` Iso.trans seam — add a rfl api-lemma `tateProfiniteNegOneIsoQuot_hom_apply`
+  (that def has no verdict yet) and drop the cap. The respectTransparency flag on flexibilityComparison_negOne_layer can likely
+  be removed by repointing its closing `exact h` through `coeffMapNormKer_coe` (already proven to clear the seam in sibling
+  inclusion_naturality_negOne). The invLim_apply pair (respectTransparency + maxHeartbeats 400000) is tied to the OrderDual-carrier
+  negOneQuotProj seam where a prior repoint was unused; treat together, remove if possible else keep the existing construction
+  annotation and re-measure the cap. Both respectTransparency sites already carry held construction annotations; sigdiff stays
+  rule 5 OK since all fixes are proof-side or new api-lemmas/tags in sibling modules.'
+description: |
+  ## Debt reduction: `CFT/ClassFormations/FlexibilityNegOneCompatSquare.lean`
+
+  **Task id:** `port-debt-classformations-flexibilitynegonecompatsquare-1`
+  **Read only through git** (`git show port/cft:<path>`); the integration branch is the local ref `port/cft`. Do not read the working tree, do not modify this module's statements.
+
+  ### Counts before (from port/cft)
+  - scoped core `set_option … in` (NOT `linter.*`): **4** — 2 `backward.isDefEq.respectTransparency false` (lines 130, 173), 2 `maxHeartbeats` (line 174 = 400000, line 233 = 800000). No file-level/header `set_option`, no `maxRecDepth`.
+  - `erw`: **0**
+  - `change` tactics: **0** (soft debt — must NOT rise)
+
+  ### Edison's principle (§F40, 2026-10-03)
+  Porting is the priority; idle agents reduce `set_option`/`erw` debt on landed modules, and **reduction is NOT hiding the debt** — a site counts only when the line is gone AND the proof is honest at standard transparency.
+
+  ### The no-hiding test (a site is reduced only if ALL hold)
+  - The `set_option … in` line (or `erw`) is **gone**, replaced by: `@[implicit_reducible]` on a transparent wrapper (with a `dashboard/definitions/` verdict), an API lemma at the goal's spelling (`_apply`/`_hom`/restated source lemma) used by plain `rw`/`simp`, a `@[simp]` junction lemma, §13 restructuring, or — for `maxHeartbeats` — a genuinely cheaper proof.
+  - **No `change`/`show`-only bridge** (dashboard counts `change` as soft debt; the count must not rise above 0), **no `erw`↔flag swap**, **no respectTransparency↔respectTransparency.types swap**, **no marker moved onto the definition**, **no `simp`/`unfold` of our own def that seamcheck then flags as a hidden ours seam**, **no file-level option, no `sorry`**.
+  - **A `maxHeartbeats` cap is reduced only if it is removed outright, not relocated.** If extracting an api-lemma or tagging a wrapper merely pushes the `isDefEq`/`whnf` cost into a NEW `maxHeartbeats` cap in the defining or sibling module, the debt has MOVED, not dropped — that does not count as a reduction, and the new cap is itself a load-bearing site needing its own current `-- measured …` comment on final text. A site 3/4 fix counts only when the consumer (`flexibilityComparison_negOne_invLim_apply` / `flexibilityComparison_negOne_compatSquare`) compiles at `maxHeartbeats 150000` AND the api-lemma/tag added in the sibling module carries no new cap of its own.
+  - **No statement/hypothesis change:** `port_gate_check.py sigdiff port/cft` on this module must print `rule 5 OK`.
+  - **hidden ours = 0** before and after (seamcheck); every site that STAYS ends with a held cause — an `upstream` annotation naming the Mathlib decl, or a `construction` annotation whose named definitions have verdicts (for `maxHeartbeats`, a current in-source `-- measured …` comment taken on the FINAL text, §13).
+  - Both mechanical sweeps (§C6, §C19) already stripped every flag the compiler did not insist on: **every remaining site is load-bearing** — this is proof/definition work under PORT_STANDARD §3 (≤ 25 tool calls per definition), not a sweep.
+
+  ### Site inventory
+
+  | # | line | declaration | kind | why the proof needs it | honest approach | hiding risk |
+  |---|------|-------------|------|------------------------|-----------------|-------------|
+  | 1 | 130 | `flexibilityComparison_negOne_layer` | respectTransparency | closing `exact h` (`h` from `tateNegOne_coeffMap_conj (F.inclusion U)`) matches `Submodule.mapQ … (coeffMapNormKer (F.inclusion U))` on `negOneQuotComp x U` vs the class of the same vector → unfolds the `codRestrict` wrapper `coeffMapNormKer` (siblings `negOneQuotComp`,`profiniteLayerTateNegOneIso` already tagged) | §8 repoint the closing step through `coeffMapNormKer_coe` (+ `Submodule.mapQ_apply`/`Submodule.Quotient.eq`) as sibling `inclusion_naturality_negOne` does (RestrictedDeflationTransition.lean:883), so a plain `rw`+`exact`/`rfl` closes at standard transparency; delete flag; cite existing coeffMapNormKer verdict | no change/show bridge; no `.types` swap; don't re-tag coeffMapNormKer. If it will not close honestly in budget, KEEP the existing construction annotation (needs coeffMapNormKer, verdict cited) |
+  | 2 | 173 | `flexibilityComparison_negOne_invLim_apply` | respectTransparency | final `exact …_layer hi x U` identifies `(negOneQuotProj x).1 (toDual U)` with `negOneQuotComp x (toDual U)` → unfolds `negOneQuotProj`; eval under the `OrderDual` carrier | §8: negOneQuotProj has verdict `negOneQuotProj_apply_coe` but a prior simp-set repoint (adding `negOneQuotProj_apply_coe` + `flexTateNegOneLimitSubEval_apply` to the `hMod` simp set) was reported *unused* (OrderDual carrier). Try an api-lemma stated at the OrderDual spelling to normalize the eval; else KEEP with existing construction annotation (held) | no `.types` swap; no statement change; no change/show bridge; don't overspend on a known-hard seam |
+  | 3 | 174 | `flexibilityComparison_negOne_invLim_apply` | maxHeartbeats 400000 | in-source measured comment: default 200000 whnf timeout; set/congrArg/simp chaining grinds whnf through `flexibilityLimitNegOneIsoModel`, `tateProfiniteNegOneInvLimIso`, `flexibilityComparison` | §13 cheaper proof: tag `@[implicit_reducible]` and/or add rfl `_hom_apply`/`_inv_apply` lemmas for the nested transparent isos (`tateProfiniteNegOneInvLimIso` = `eqToIso.trans (limit.isoLimitCone …)`, line 218; `flexibilityLimitNegOneIsoModel` = `isoOfNatIso ≪≫ …`, NegOneFlexibilityLimit.lean:311 — both untagged, no verdicts) so the chaining rewrites instead of whnf-ing; drop cap (compile-verify ≤150000 on the final `invLim_apply` text) and write a verdict for each def tagged/api-lemma'd | measured cost — don't just lower the number; don't relocate the cap into the sibling iso's module; if kept, re-measure on final text with a corrected `-- measured …` comment |
+  | 4 | 233 | `flexibilityComparison_negOne_compatSquare` | maxHeartbeats 800000 | in-source measured comment: `isDefEq` timeout in the `hThom` closing `rfl` at the folded `tateProfiniteNegOneIsoQuot` seam (= `Iso.trans` of `tateProfiniteNegOneInvLimIso` and `tateNegOneLinearQuotEquiv.toModuleIso`, TateProfiniteNegOneIsoQuot.lean:195, untagged, no verdict); fails 400000, passes 800000. hThom's statement is exactly `(tateProfiniteNegOneIsoQuot A hlc).hom.hom w = (tateNegOneLinearQuotEquiv A hlc) ((tateProfiniteNegOneInvLimIso A).hom.hom w)` | **highest yield**: add rfl `tateProfiniteNegOneIsoQuot_hom_apply` (that exact statement) in TateProfiniteNegOneIsoQuot.lean, proved by `rfl`/`Iso.trans_hom`+`ModuleCat.hom_comp`+`LinearMap.comp_apply` where the seam unfolds once; rewrite hThom with `rw [tateProfiniteNegOneIsoQuot_hom_apply]`; drop cap (compile-verify ≤150000 on the final `compatSquare` text); write the verdict (def has none). Tagging `@[implicit_reducible]` instead is also acceptable, same verdict | api-lemma must be rfl in the defining module, not a consumer bridge; don't just lower the number; the new lemma must not itself need a `maxHeartbeats` cap (that is relocation, not reduction) |
+
+  Existing annotations for this module (dashboard/annotations.json): sites 1 and 2 are already recorded as `construction` seams with cited verdicts (`coeffMapNormKer` → api-lemma; `negOneQuotProj` → api-lemma). The invLim annotation also records that the prior `negOneQuotProj_apply_coe`/`flexTateNegOneLimitSubEval_apply` repoint was unused under the OrderDual carrier. Sites 3 and 4 (`maxHeartbeats`) are NOT in annotations.json (annotations key only `respectTransparency`); they are held by their in-source `-- measured …` comments.
+
+  Verdict files that exist and should be CITED, not re-spent: `CFT.ProfiniteCohomology.coeffMapNormKer` (api-lemma), `CFT.ClassFormations.FlexibleFamily.negOneQuotProj` (api-lemma), `…negOneQuotComp` (tagged), `…profiniteLayerTateNegOneIso` (tagged), `…tateNegOneLimitCone` (tagged), `…negOneQuotInducedMap`. Definitions with NO verdict that this task may create one for: `CFT.ClassFormations.tateProfiniteNegOneIsoQuot`, `CFT.ClassFormations.tateProfiniteNegOneInvLimIso`, `CFT.ClassFormations.tateNegOneLinearQuotEquiv`, `CFT.ClassFormations.FlexibleFamily.flexibilityLimitNegOneIsoModel` (all transparent `Iso.trans` / limit wrappers).
+
+  ### Grouped plan (ordered by expected yield)
+
+  **G1 — `tateProfiniteNegOneIsoQuot` folded Iso.trans seam → site 4 (do first).** One rfl api-lemma `tateProfiniteNegOneIsoQuot_hom_apply` in TateProfiniteNegOneIsoQuot.lean removes the entire 800000 cap. Rewrite hThom with it, drop the cap, write the verdict. Self-contained, largest single reduction. Verify the new lemma compiles without its own cap and that `compatSquare` compiles at 150000 — otherwise the cap has only moved and site 4 is NOT reduced.
+
+  **G2 — `coeffMapNormKer` codRestrict seam → site 1.** Proven-elsewhere repoint: rewrite the closing step through `coeffMapNormKer_coe` (+ `Submodule.mapQ_apply`/`Quotient.eq`) and delete the flag. Cite the existing verdict; do not re-tag. If it will not close honestly in budget, keep the existing construction annotation.
+
+  **G3 — nested presentation-iso whnf cost → site 3.** Tag `@[implicit_reducible]` or add rfl `_hom_apply`/`_inv_apply` for `tateProfiniteNegOneInvLimIso` and `flexibilityLimitNegOneIsoModel` (shares machinery with G1), then drop the 400000 cap, verifying `invLim_apply` compiles at 150000 with no new cap in the sibling module. Re-measure with a corrected comment if it won't drop.
+
+  **G4 — `negOneQuotProj` OrderDual-carrier seam → site 2 (hardest, last).** Attempt an OrderDual-spelling api-lemma; if no honest removal fits the budget, keep the flag with its existing construction annotation (already held). Do not retry the known-unused simp-set repoint.
+
+  ### Procedure
+  1. Read TechDebt.md Part I **§8** (Defeq & transparency: the respectTransparency mechanism, the `@[implicit_reducible]`/api-lemma fix, "state lemmas in the goal's spelling", the absorber test `with_implicit`), **§10** (erw / order of preference), **§13** (proof golf; the heartbeat-drop rule: a cap may be removed only if the final text compiles under `set_option maxHeartbeats 150000 in`, verified by compiling). Skim §F40.
+  2. Work **group by group** in the order G1 → G2 → G3 → G4. For each group, make the edit (api-lemma/tag in the sibling module where applicable, then the in-module rewrite / flag or cap removal).
+  3. After each group: `lake build CFT.ClassFormations.FlexibilityNegOneCompatSquare` (and the sibling module you edited), then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.FlexibilityNegOneCompatSquare` and read the hidden/declared rows — hidden ours must stay 0; list any undeclared row with a non-empty `needs_ours`.
+  4. For every definition you tag or give an api-lemma, write one verdict file under `dashboard/definitions/<Def>.json` with `task: port-debt-classformations-flexibilitynegonecompatsquare-1` (fix tried, outcome, evidence command, reason/shape).
+  5. For `maxHeartbeats` removals, confirm the §13 headroom by compiling the FINAL consumer text under `set_option maxHeartbeats 150000 in` — not from a profile — and confirm no replacement cap was introduced in the sibling module.
+  6. `sweep_erw.py run --files CFT/ClassFormations/FlexibilityNegOneCompatSquare.lean` is permitted ONLY after tags/API lemmas are in place, to demote whatever they freed (here there are 0 erw, so expect a no-op — do not use it to "reduce" anything by itself).
+  7. Run `port_gate_check.py sigdiff port/cft` on the module and confirm `rule 5 OK`.
+
+  ### Exit criteria
+  - Module green (`lake build` clean); **GATE PASS**.
+  - seamcheck **hidden ours = 0**.
+  - `set_option` count **strictly lower** than 4, OR every remaining site annotated with a cause the ledger can hold (respectTransparency → construction/upstream annotation with verdicts; maxHeartbeats → current `-- measured …` comment on the final text) — and no `maxHeartbeats` cap was relocated into a sibling module.
+  - `change` count **not higher** than 0.
+  - `sigdiff` vs port/cft prints **rule 5 OK**.
+  - `notes:` records before/after counts for set_option/erw/change, the per-site outcome table (removed / kept-with-reason), seamcheck hidden-ours before/after, and the GATE result.
+  - A `Lessons:` block of 1–5 bullets.
+
+  ### If a session runs out of budget
+  Commit the green work (new api-lemmas/tags/verdicts and any removed flags that build), leave the task status open, and write `notes:` capturing: which groups landed, current set_option/erw/change counts, which sites remain and why, and the next step for each remaining group. Never leave the module red or half-edited across a commit.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/FlexibilityNegOneCompatSquare.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 4, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 2}.
+
+  Session 1 (2026-10-03) — done. Counts before → after: set_option (core) 4 → 0, erw 0 → 0, change 0 → 0.
+  seamcheck hidden ours: 0 → 0 (rows naming a CFT definition: 2 declared construction → 0).
+  Per-site outcome:
+  | # | decl | before | after |
+  |---|------|--------|-------|
+  | 1 | flexibilityComparison_negOne_layer | respectTransparency (construction: coeffMapNormKer) | flag removed; closing `exact h` replaced by `h.trans` + `Submodule.mapQ_apply` + `congrArg Submodule.Quotient.mk` + `Subtype.ext` + `exact coeffMapNormKer_coe …` (no `congr 1`: it closes the goal by default-level rfl, hiding the seam). Row still FAILs on Mathlib-only constants (OrderDual.toDual/ofDual from the statement itself, Rep.subtype): RELOCATED to `…::upstream::flexibilityComparison_negOne_layer` |
+  | 2 | flexibilityComparison_negOne_invLim_apply | respectTransparency (construction: negOneQuotProj) | flag removed; hEval := `flexTateNegOneLimitSubEval_apply.trans negOneQuotProj_apply_coe` stated at the goal's spelling and fed to an `Eq.trans` term (the old simp-set repoint was unused, a direct `.trans` works). Residual all in convention.json (OrderDual.*, LinearMap.proj, Submodule.subtype, Equiv.refl): RELOCATED to `…::upstream::flexibilityComparison_negOne_invLim_apply` |
+  | 3 | flexibilityComparison_negOne_invLim_apply | maxHeartbeats 400000 | removed (real reduction): the cost was the two `set … with` (≈0.65 s + 1.0 s, each rewrites the whole context) and the final `rw` ladder; spelled out w1/w2 and assembled by one `Eq.trans` term (exact 0.1 s). Compiles under `set_option maxHeartbeats 150000 in` (lake build). No tag/lemma on tateProfiniteNegOneInvLimIso / flexibilityLimitNegOneIsoModel was needed (no verdict written for them). |
+  | 4 | flexibilityComparison_negOne_compatSquare | maxHeartbeats 800000 | removed (real reduction): new rfl api-lemma `tateProfiniteNegOneIsoQuot_hom_apply` (no cap, seamcheck OK; verdict api-lemma) for hThom, and the final `rw [hRHS]` + `rw [hSinv, hThom, invLim_apply, hTe]` (2.0 s; each rw ~0.4–0.7 s on this goal) replaced by one `Eq.trans` term (0.08 s); hRHS by `simp only` instead of `rw`. Compiles under 150000. |
+  The in-source "measured" attribution of site 4 to the hThom `rfl` was only partly right: `maxHeartbeats` is per declaration (cumulative), and after fixing hThom the budget ran out at the declaration header (`whnf` at 228:0) — the rw ladder was the main cost.
+  sigdiff vs port/cft: rule 5 OK. GATE PASS (bash scripts/port-gate.sh: full build green, hidden ours 0, declared ours 0).
+
+  Lessons:
+  - Next time a `maxHeartbeats` timeout moves to the declaration's own position (`<line>:0`) after a local fix, remember the budget is cumulative per declaration: profile with `set_option profiler true in` + `lake env lean -DmaxSynthPendingDepth=3 …` (plain `lake env lean` without the lakefile's leanOptions gives different errors) and attack the biggest tactic, not the one the error names.
+  - Next time a long proof uses `set x := e with h` on a big ModuleCat goal, watch for its cost (≈1 s each here, it rewrites every hypothesis); and replace a terminal `rw [h₁, h₂, …]` ladder of hypotheses by one `Eq.trans`/`congrArg` term — 2.0 s → 0.08 s here, and it is honest at `.implicit` (seamcheck needs_ours []).
+  - Next time you strip a respectTransparency flag and the proof still compiles, do not stop: `exact h`/`congr 1` close the gap at default transparency and seamcheck reports the same `ours` need as hidden; replace them with the API lemma via `.trans`/`congrArg` (here `coeffMapNormKer_coe`, where `rw` could not match the `↑` under the differently-spelled normKer type but `exact`/`.trans` of the lemma could).
+  - Next time, for a few rows use `python3 scripts/seamprobe.py <Module> <decl…>` — but it costs as much as the module import plus the probed rows (≈6 min here, the same as the full module seamcheck), so batch all rows into one call.
+  harvested: port-slab-18-finalize

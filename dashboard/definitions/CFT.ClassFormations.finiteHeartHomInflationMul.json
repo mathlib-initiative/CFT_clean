@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.finiteHeartHomInflationMul",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the def (`AddMonoidHom.toMultiplicative` of the composite `finiteHeartHomInflation ≫ (tateCohomologyFunctor i).map resIhomIso.hom`)",
+   "outcome": "nakayamaPairing_inf_eq no longer needs it; ours-blocked check OK",
+   "evidence": "seamcheck --upstream superset --uncaptured-ours-check-units 1000000 on CFT.ClassFormations.DeflationCupProjectionNakayama (.lake/seams-bo2.json): nakayamaPairing_inf_eq blockours OK"
+  }
+ ],
+ "reason": "Transparent wrapper: toMultiplicative of a composite of known maps.",
+ "task": "port-classformations-l53-1",
+ "date": "2026-10-06"
+}

@@ -1,0 +1,147 @@
+schema_version: '1'
+id: port-debt-foundations-standardcomplexgroupiso-1
+title: 'Debt reduction: CFT/Foundations/StandardComplexGroupIso.lean — 2 set_option, 2 erw: restate standardComplex.d at carrier
+  spelling + honest res-image IsIso'
+status: complete
+priority: default
+depends_on: []
+summary: Four load-bearing debt sites in a Foundations relabel-iso module whose wrapper defs are already @[implicit_reducible]-tagged.
+  Two erws in relabelStandardComplexHom.comm' bridge Mathlib's standardComplex.d_apply/d_of against the Action.ofMulAction
+  carrier spelling (unif-hint Mathlib itself ships under the same flag); fix by a CFT-side restated `single ↦ sum` lemma at
+  the goal spelling, then sweep. Two respectTransparency=false flags (relabelStandardComplexHom_f_isIso and standardComplexRelabelIso_hom_f)
+  both rest on synthesizing IsIso (resDiagCongr e (n+1)).hom inside the res-functor image category; the existing relabelStandardComplex
+  verdict already records this residual as Mathlib-side (ours=[]). Fix 158 first (API lemma + rw, explicit inverse, or isoOfComponents
+  restructure); 217 is coupled and inherits. Any site that cannot drop honestly gets an upstream annotation — the module has
+  none today, so closing that ledger gap is part of the task.
+description: |
+  # Debt reduction — CFT/Foundations/StandardComplexGroupIso.lean (task port-debt-foundations-standardcomplexgroupiso-1)
+
+  **Module:** `CFT/Foundations/StandardComplexGroupIso.lean` (251 lines, landed on `port/cft`).
+  **Counts before (verified by `git show port/cft:` + grep):** 2 scoped core `set_option` (both `backward.isDefEq.respectTransparency false`, lines 158 and 217), 2 `erw` lemma-sites (lines 149, 150), 11 `change` tactics. No `maxHeartbeats`/`maxRecDepth` flags, no `linter.*` options in scope.
+
+  **Annotations today (CORRECTED — the draft's "NONE" was wrong).** `dashboard/annotations.json` has NO authoritative `upstream`/`construction` top-level annotation (`Module::upstream::decl` / `Module::construction::decl`) for this module — that ledger gap is real and closing it is part of the job. BUT the `occurrences` sub-dict already holds a STALE entry for **each flag site**:
+  - `CFT.Foundations.StandardComplexGroupIso::backward.isDefEq.respectTransparency=false::relabelStandardComplexHom_f_isIso`
+  - `CFT.Foundations.StandardComplexGroupIso::backward.isDefEq.respectTransparency=false::(standardComplexRelabelIso` (key corresponds to line 217's `standardComplexRelabelIso_hom_f`)
+
+  Both carry `cause: "monoidalgebra-refactor"`, `note: "derived-from-file-level"`, and a reason claiming the flag "was masking the mismatch rather than a genuine defeq need" / "test removal" (from the 2026-08-17 file-level→scoped conversion). **That guidance is stale and is superseded by the 2026-09-30 definition verdicts below**, which tested removal and found the res-image `IsIso` synthesis genuinely Mathlib-side. The two `erw` sites (149/150) have NO ledger entry at all. Part of this task is to reconcile these two stale occurrence entries: either delete them when the flag is honestly removed, or upgrade them to a proper `upstream` annotation when the flag stays.
+
+  **Edison's principle (2026-10-03, TechDebt §F40):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and **reduction is NOT hide the debt** — a site is reduced only when the line is gone AND the proof is honest at the standard transparency.
+
+  **The no-hiding test (all five must hold):**
+  - No `change`/`show`-only bridge replacing a flag or erw (the dashboard counts `change` as soft debt — the count must not rise above 11).
+  - No `erw`↔flag swap in either direction; no flag *relocation* onto a helper lemma that still needs the flag (that is relocation, not reduction).
+  - No marker moved onto a definition, no `simp`/`unfold` of one of our own `def`s that seamcheck then flags as a hidden `ours` seam, no file-level option, no `sorry`.
+  - No statement/hypothesis change: `python3 scripts/port_gate_check.py sigdiff port/cft` on the module must print `rule 5 OK` (note `standardComplexRelabelIso_hom_f` is `@[simp]` and a downstream consumer — keep its statement and attribute byte-identical).
+  - Every site that stays ends with a recorded cause the ledger can hold: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions have verdicts.
+
+  **Prior evidence that bounds expectations (READ FIRST).** `dashboard/definitions/CFT.Foundations.relabelStandardComplex.json` and `…standardComplexRelabelIso.json` (task `port-foundations-tag-pass-2`, 2026-09-30) record **verbatim**: the declared marker on `standardComplexRelabelIso_hom_f` (line 217) *"has to stay: removing it makes the module fail to elaborate — after `simp only [...]` the goal is `inv (resDiagCongr e (n+1)).hom = (resDiagCongr e (n+1)).inv` and `IsIso (resDiagCongr e (n+1)).hom` is then not synthesizable (`failed to synthesize instance of type class IsIso (resDiagCongr e (n + 1)).hom`, **even with a `letI` of exactly that instance in scope**), because the goal's occurrence sits in the res-functor image category. That residual need is Mathlib-side, so the theorem now reports `ours = []`."* This means: putting the `IsIso` instance in scope does NOT fix line 217, and the same obstruction blocks line 158. Treat both flag sites as **expected-to-be-annotated-upstream**; spend only a short budget on the reduction attempts below before writing the annotations.
+
+  **Context that de-risks this task.** The four structure definitions are already `@[implicit_reducible]`-tagged with verdicts: `dashboard/definitions/CFT.Foundations.{resDiagCongr,relabelStandardComplexHom,relabelStandardComplex,standardComplexRelabelIso}.json`; `relabelPi` has an `api-lemma` verdict. So no new tagging is expected — this is API-lemma + proof-restructuring work. The residual obstruction behind both flag sites — synthesizing `IsIso (resDiagCongr e (n+1)).hom` inside the res-functor image category, residual `ours = []` (Mathlib-side) — is recorded in those two verdicts; read them before touching lines 158/217.
+
+  ## Inventory
+
+  | Line | Declaration | Kind | Site text | Why load-bearing (short) |
+  |---|---|---|---|---|
+  | 149 | `relabelStandardComplexHom` (`comm'`) | erw | `rw [d_apply]; erw [d_apply]` | RHS (G₂) differential at the `Action.ofMulAction` carrier; matches Mathlib `d_apply`'s `f` binder only via the `Action.V (ofMulAction …) ≟ Fin …→G` unif-hint (default transparency). |
+  | 150 | `relabelStandardComplexHom` (`comm'`) | erw | `rw [d_of]; erw [d_of]; rw [map_sum]` | Same carrier/index unification on the G₂ side after `d_apply`; `d_of` is `@[simp]` but `rw`'s keyed match misses the `Fin (n+1) ≟ Fin (j+1+1)` step. |
+  | 158 | `relabelStandardComplexHom_f_isIso` | respectTransparency=false | `dsimp only [relabelStandardComplexHom]; infer_instance` | `infer_instance` must find `IsIso (resDiagCongr e (n+1)).hom` where the morphism lives in the res-functor image category; carriers unify only at `.default`. Per the 2026-09-30 verdict this obstruction is Mathlib-side. |
+  | 217 | `standardComplexRelabelIso_hom_f` | respectTransparency=false | `simp only [...]; exact IsIso.inv_eq_of_hom_inv_id …` | `inv ((relabelStandardComplexHom e).f n)` needs the same res-image `IsIso` synthesis; the verdict tested that it fails even with a `letI` of the instance in scope. Twin `_inv_f` (line 226) is flag-free, so the asymmetry is exactly the `inv (…).hom` step. |
+
+  Mathlib references (verified on `.lake/packages/mathlib`): `Mathlib/RepresentationTheory/Homological/Resolution.lean` — `Rep.standardComplex.d_apply` (L224, proved under `backward.isDefEq.respectTransparency.types false`), `d_of` (L188, `@[simp]`), `d_single` (L192), `d_eq` (L214, proved under `backward.isDefEq.respectTransparency false` with the `unif_hint … Action.V (Action.ofMulAction G (Fin (n+1)→G)) ≟ Fin (n+1)→G` at L210), `xIso := Iso.refl` (L202). Category lemmas: `HomologicalComplex.Hom.inv_f_apply` (L623), `HomologicalComplex.Hom.isoOfComponents` (L513), `HomologicalComplex.Hom.isIso_of_components` (L540), `IsIso.inv_eq_of_hom_inv_id`, `asIso_hom`/`asIso_inv` (Iso.lean L284/L288), `Iso.isIso_hom` (L269). CFT lemmas in-module: `resDiagCongr_hom_single`, `relabelPi_comp_succAbove`, `standardComplexRelabelIso_inv_f`.
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group 1 — the two `comm'` erws (lines 149, 150). DO FIRST; this is where a real reduction is most likely.** Both are Mathlib's `standardComplex.d_*` lemmas failing to `rw`-match at the `Action.ofMulAction` carrier on the G₂ side. Preferred §10 fix (restate the source lemma at the goal spelling): add one CFT-side lemma, e.g.
+  ```
+  @[simp] lemma standardComplex_d_hom_single {G : Type u} [Monoid G] {n : ℕ} (c : Fin (n + 1 + 1) → G) :
+      ((Rep.standardComplex k G).d (n + 1) n).hom (MonoidAlgebra.single c (1 : k))
+        = Finset.univ.sum fun p : Fin (n + 1 + 1) =>
+            MonoidAlgebra.single (c ∘ p.succAbove) ((-1 : k) ^ (p : ℕ)) := by
+    rw [Rep.standardComplex.d_apply, Rep.standardComplex.d_of]
+  ```
+  (proving the carrier identification once, honestly, inside this lemma's body — its body must close with plain `rw`, not `erw`/the flag). Then close `comm'` on both sides with `simp only [standardComplex_d_hom_single, resDiagCongr_hom_single, relabelPi_comp_succAbove, map_sum]`. **Note the real risk:** `plain rw [standardComplex_d_hom_single]` will fail to fire on the G₂ side for the *same* keyed-matching reason the raw `rw [d_apply]` failed — so you MUST close with `simp only [...]` (simp's up-to-unif-hint matching can fire where `rw` cannot), not plain `rw`. If `simp only` also cannot fire without `erw`/the flag, that is relocation — then §13-restructure `comm'` through `Rep.standardComplex.d_single`/`d_eq` so both differentials appear as the plain `d k G (n+1)` LinearMap (no `Action` carrier). If neither lands honestly, the two erws stay and are annotated `upstream` naming `Rep.standardComplex.d_apply`/`d_of` + the `Action.V (ofMulAction …) ≟ Fin …→G` unif-hint. After anything lands, run `python3 dashboard/tools/sweep_erw.py run --files CFT/Foundations/StandardComplexGroupIso.lean` to demote whatever the lemma freed — never as the primary fix. The restated lemma is a plain lemma (no verdict file needed unless you tag/add a def), but record it in notes.
+
+  **Group 2 — the foundational per-component flag (line 158). Expect to annotate; attempt briefly.** `IsIso ((relabelStandardComplexHom e).f n)` reduces (def is `@[implicit_reducible]`) to `IsIso (resDiagCongr e (n+1)).hom`, which `infer_instance` can only match at `.default` because the morphism sits in the res-functor image category. The 2026-09-30 verdict indicates this is Mathlib-side. Spend a short budget trying, in order:
+    (a) add `@[simp] lemma relabelStandardComplexHom_f (e) (n) : (relabelStandardComplexHom (k:=k) e).f n = (resDiagCongr e (n+1)).hom := rfl` then `rw [relabelStandardComplexHom_f]; infer_instance` — **low confidence**: the rewritten goal `IsIso (resDiagCongr e (n+1)).hom` is exactly the form the verdict reports non-synthesizable at `.implicit`.
+    (b) exhibit the inverse `exact ⟨⟨(resDiagCongr e (n+1)).inv, (resDiagCongr e (n+1)).hom_inv_id, (resDiagCongr e (n+1)).inv_hom_id⟩⟩` — this avoids instance *search* but the `≫`/`𝟙` of the `IsIso` structure live in the res-image category, so the identity fields may still need `.default` carrier defeq; test it.
+    (c) §13 restructure `relabelStandardComplex` as `HomologicalComplex.Hom.isoOfComponents (fun n => resDiagCongr e (n+1)) …` with the component isos directly, dropping `relabelStandardComplexHom_f_isIso` and `relabelStandardComplexHom_isIso` together. **High blast radius:** `relabelStandardComplex` is consumed by `CFT/Foundations/CompleteStandardComplexGroupIso.lean` and `DualStandardComplexGroupIso.lean`, and the restructure must preserve the rfl `@[simp]` lemmas `relabelStandardComplex_hom_f` and `standardComplexRelabelIso_inv_f`. Do (c) only if (a)/(b) fail and the build+gate confirm no downstream breakage.
+  Absorber-test the winner with `with_implicit` (§8/§C18). If none works, keep the flag and write an `upstream` annotation keyed `CFT.Foundations.StandardComplexGroupIso::backward.isDefEq.respectTransparency=false::relabelStandardComplexHom_f_isIso` naming `Rep.ofMulAction`, `Rep.standardComplex` (`xIso = Iso.refl`) and `Action.ofMulAction`, with the res-functor-image `IsIso` synthesis as the cause; and remove/replace the stale `monoidalgebra-refactor` occurrence entry. Each tagged/added-API definition gets a `dashboard/definitions/<Def>.json` verdict with `"task": "port-debt-foundations-standardcomplexgroupiso-1"`.
+
+  **Group 3 — the derived inverse-component flag (line 217), coupled to Group 2. Expect to annotate.** The 2026-09-30 verdict already states this marker "has to stay" and that it fails "even with a `letI` of exactly that instance in scope". So the draft's "retry flag-free with `haveI := relabelStandardComplexHom_f_isIso e n` in scope" is **known not to work** — do not spend budget re-deriving it unless Group 2 produced a genuinely new res-image `IsIso` instance usable at `.default` (it very likely did not). Do NOT route through a new `relabelStandardComplex_inv_f : (relabelStandardComplex e).inv.f n = (resDiagCongr e (n+1)).inv` *unless that lemma itself closes without the flag* — proving it needs `HomologicalComplex.Hom.inv_f_apply`, whose `IsIso` obligation is the same res-image synthesis, so a flag there is relocation, not reduction (rejected). Realistic outcome: keep the flag, keep the statement and `@[simp]` attribute byte-identical (sigdiff rule 5; downstream consumer `CompleteStandardComplexRelabelIso.lean`), and write an `upstream` annotation keyed `CFT.Foundations.StandardComplexGroupIso::backward.isDefEq.respectTransparency=false::standardComplexRelabelIso_hom_f` naming `Rep.ofMulAction`/`Rep.standardComplex` carrier and the res-functor-image `IsIso` synthesis; remove/replace the stale `monoidalgebra-refactor` occurrence entry for this site.
+
+  ## Procedure
+
+  1. Read TechDebt Part I §8 (defeq & transparency; the `@[implicit_reducible]`/`with_implicit` absorber test), §10 (erw removal recipe + `sweep_erw.py`), §13 (proof golf) on `port/cft`. Read the five verdict files named above and the two Mathlib `standardComplex.d_*`/`d_eq` lemmas. Read the two existing `occurrences` entries for this module so you can reconcile them.
+  2. Work group by group, in the order 1 → 2 → 3. Do NOT batch edits across groups before building.
+  3. After each group: `lake build CFT.Foundations.StandardComplexGroupIso`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.StandardComplexGroupIso` and read both the `declared` and `hidden` rows (hidden `ours` must stay 0; also list every undeclared row with a non-empty `needs_ours`, §F43 — decide uncaptured ones by their `blockours` column).
+  4. One `dashboard/definitions/<Def>.json` verdict file per definition you tag or give an API lemma, with `"task": "port-debt-foundations-standardcomplexgroupiso-1"`.
+  5. `sweep_erw.py run --files CFT/Foundations/StandardComplexGroupIso.lean` is allowed ONLY AFTER the Group 1 lemma/restructure lands, to demote what it freed — never as the primary fix.
+  6. For every site that stays: write the `upstream`/`construction` annotation AND reconcile the stale `occurrences` entry (the two flag sites already have `monoidalgebra-refactor`/`derived-from-file-level` entries whose "test removal" verdict is obsolete).
+  7. Respect the PORT_STANDARD §3 per-definition budget (≤ 25 tool calls per definition); these are proof/definition work, not a sweep. Given the prior verdict, do not over-spend on 158/217's reduction attempts — a short confirmatory pass, then annotate.
+
+  ## Exit criteria
+
+  - Module green (`lake build CFT.Foundations.StandardComplexGroupIso`), full `GATE PASS` (run as the orchestrator does when ours-bearing FAIL rows exist: `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh`, §F42).
+  - `seamcheck` hidden `ours` = 0 before and after; declared count down by exactly the markers removed; list every undeclared row with non-empty `needs_ours` before/after (§F43).
+  - `set_option` and `erw` counts strictly lower than 2/2, OR every remaining site annotated in `dashboard/annotations.json` with a cause the ledger can hold (`upstream` naming the Mathlib declaration — for the erws `Rep.standardComplex.d_apply`/`d_of` + the `Action.V (ofMulAction …) ≟ Fin …→G` unif-hint; for the flags `Rep.ofMulAction`/`Rep.standardComplex` carrier + the res-functor-image `IsIso` synthesis — or `construction` with verdict-backed definitions), and the stale `occurrences` entries for the two flags reconciled.
+  - `change` count NOT higher than 11.
+  - `scripts/port_gate_check.py sigdiff port/cft` on the module prints `rule 5 OK` (statement + `@[simp]` of `standardComplexRelabelIso_hom_f` byte-identical).
+  - Notes record before/after `set_option`/`erw`/`change` counts, seamcheck before/after, and a per-site outcome table (reduced / annotated-upstream, with the lemma or annotation key).
+  - A `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out
+
+  Commit the green work (module builds, gate would pass on what landed), leave the task status open, and write notes: which sites were reduced vs still open, the exact lemma/restructure attempted per site, any `with_implicit` absorber-test result, and the next concrete step. Do not leave the tree red; revert the last failing group if needed so the module stays green.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/StandardComplexGroupIso.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 2, "change": 11, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-03), outcome. Counts before/after: set_option_core 2 -> 0, erw 2 -> 0,
+  change 11 -> 11 (one existing `change` re-spelled, none added), respectTransparency 2 -> 0.
+  Seamcheck (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams-*.json
+  CFT.Foundations.StandardComplexGroupIso`): before checked 11 / ok 7 / fail 4 (declared 2, hidden 2,
+  hidden ours 0); after checked 11 / ok 8 / fail 3 (declared 0, hidden 3, hidden ours 0). No row has a
+  non-empty `needs_ours`, before or after.
+
+  Per-site table:
+  - L149/L150 erw (relabelStandardComplexHom.comm'): REDUCED. The `change` now ascribes the G₂-side
+    generator `(MonoidAlgebra.single c 1 : MonoidAlgebra k (Fin (j+1+1) → G₂))`, so it is spelled at
+    `d_apply`'s binder type instead of at the `classifyingSpaceUniversalCover` carrier; then one plain
+    `rw [resDiagCongr_hom_single, d_apply, d_apply, d_of, d_of, map_sum]`. No restated lemma needed.
+    The definition's proof is not a failing seamcheck row before or after.
+  - L158 flag (relabelStandardComplexHom_f_isIso): REDUCED. Term-mode `Iso.isIso_hom (resDiagCongr e (n+1))`
+    (no instance search); the row now passes the `.implicit` re-check (OK).
+  - L217 flag (standardComplexRelabelIso_hom_f): RELOCATED (flag gone, row hidden upstream-only).
+    The proof is now `congrArg (·.f n) inv_hom_id`, `simp only [comp_f, standardComplexRelabelIso_inv_f, id_f] at h`,
+    `Iso.hom_comp_eq_id`, so no `inv_f_apply`/res-image `IsIso`. The row still fails `.implicit` because the
+    statement is seam-typed (`.hom.f n : (standardComplex k G₁).X n ⟶ …` equated with `(resDiagCongr …).inv`;
+    the objects only match by unfolding `Rep.standardComplex`), like the existing hidden row `_inv_f`.
+    Annotated `CFT.Foundations.StandardComplexGroupIso::upstream::standardComplexRelabelIso_hom_f`. The lemma
+    was moved below `_inv_f` because it uses it; statement and `@[simp]` are unchanged (sigdiff rule 5 OK).
+  - The two stale `monoidalgebra-refactor` occurrence entries were deleted, since their flags are gone.
+  The 2026-09-30 verdicts on relabelStandardComplex/standardComplexRelabelIso ("marker has to stay")
+  are superseded for the marker only; the tags stand. No new definitions were tagged or given API lemmas,
+  so there are no new verdict files.
+
+  Lessons:
+  - Next time a Mathlib `standardComplex.d_apply`/`d_of` `rw` misses on a generator living at the
+    `classifyingSpaceUniversalCover` carrier, ascribe the generator in the existing `change`
+    (`(single c 1 : MonoidAlgebra k (Fin _ → G))`) and use plain `rw`. Neither `erw` nor a restated lemma
+    is needed. This likely also frees the kept erws in CompleteResolutionComparisonExplicit `fPos.comm'`.
+  - Next time `IsIso f` is needed where `f` unfolds to `i.hom` across a res-functor-image object, give
+    `Iso.isIso_hom i` as a term rather than `dsimp; infer_instance`. Elaboration unifies the objects at
+    default, and the result passes the `.implicit` re-check.
+  - Next time the goal is `(asIso f).inv.f n = …` (or `Iso.symm`), derive it from `inv_hom_id` plus the
+    already-proved `_inv_f`/`_hom_f` lemma and `Iso.hom_comp_eq_id`. That avoids
+    `HomologicalComplex.Hom.inv_f_apply` and its `IsIso` synthesis in the image category.
+  - Watch for prior verdicts that say "marker has to stay": the one here only tested `letI` of the
+    instance, not avoiding the instance. Spend about 3 scratch-file calls on such alternatives before
+    trusting it.

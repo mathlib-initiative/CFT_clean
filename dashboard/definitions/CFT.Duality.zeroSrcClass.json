@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.zeroSrcClass",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` in CFT/Duality/FiniteLayerCupCochainZeroHomology.lean",
+   "outcome": "seam removed in its consumers",
+   "evidence": "seamcheck on CFT.Duality.TopologicalDual: finiteLayerCupChar_agree_zero no longer lists it; FiniteLayerCupCochainZeroHomology and dependents build green"
+  }
+ ],
+ "reason": "Composite `(finiteLayerHomologyEquiv A C V 0).symm ((finiteLayerBoundaries A C V 0).mkQ z)` (the `letI` only names the submodule's `Module ℤ` instance).",
+ "task": "port-duality-l53-2",
+ "date": "2026-10-06"
+}

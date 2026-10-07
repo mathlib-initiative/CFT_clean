@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.genuineCoeffDescent",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the def (GenuineCoeffDescent)",
+   "outcome": "drops out of genuineCoeffDescent_eq_genuinePhiOfPsi's needs_ours",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.GenuineCoeffDescentReconcile: needs_ours 7 -> 4 (with ihomCongr, genuineHomFixedRepIso tagged); lake build green"
+  }
+ ],
+ "reason": "transparent wrapper: `resIhomIso ≪≫ ihomCongr … ≪≫ (genuineHomFixedRepIso …).symm`; the triviality witness is a Prop",
+ "task": "port-classformations-l57-1",
+ "date": "2026-10-07"
+}

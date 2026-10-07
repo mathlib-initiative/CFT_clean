@@ -1,0 +1,111 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-coinvariantsindcorlayer-1
+title: 'Debt reduction: CFT/ProfiniteCohomology/CoinvariantsIndCorLayer.lean — 0 set_option, 3 erw: demote indEquivRes_hom_mk;
+  annotate 2 indMap_mk erw'
+status: open
+priority: default
+depends_on: []
+summary: 'The module has 0 scoped core set_option, 3 erw, and 0 change tactics; all 3 erw live in one theorem, quotientToCoinvariantsIndCorLayerIso_hom_mk
+  (Rep.indMap_mk at lines 202 and 218, indEquivRes_hom_mk at line 219). Its definitions are already dispositioned by prior
+  tasks: corLayerCoinvCoeff/corLayerShapiroCoeff/indEquivRes are @[implicit_reducible]-tagged and quotientToCoinvariantsIndCorLayerIso/corLayerIndCoeff
+  are api-lemma-annotated, so hidden ours is already 0 — the only open debt is these 3 proof-internal erw. The indEquivRes_hom_mk
+  site is the best removal candidate because indEquivRes is already tagged and its unfolding lemma reports seamcheck-OK. The
+  two Rep.indMap_mk sites match only across the Mathlib quotientToCoinvariantsFunctor.obj/quotientToCoinvariants carrier gap;
+  the sibling CorLayerCoeffTransportDelta debt task found the identical pattern 0/3 demotable, so expect a verdict-backed
+  construction annotation rather than removal. Exit: erw count strictly lower OR every survivor carries a ledger-holdable
+  cause; module green, GATE PASS, hidden ours 0, change count not higher (stays 0), sigdiff vs port/cft rule 5 OK.'
+description: |
+  # Debt reduction — `CFT/ProfiniteCohomology/CoinvariantsIndCorLayer.lean`
+
+  **Module:** `CFT/ProfiniteCohomology/CoinvariantsIndCorLayer.lean` (296 lines, on `port/cft`)
+  **Task id:** `port-debt-profinitecohomology-coinvariantsindcorlayer-1`
+  **Counts before:** **0** scoped core `set_option` · **3** `erw` · **0** `change` tactics.
+
+  > There are no `set_option … in` lines in this module at all (verified: zero `set_option` of any kind, core or `linter.*`). The two `@[implicit_reducible]` lines (on `corLayerCoinvCoeff` @72 and `corLayerShapiroCoeff` @266) are sanctioned def-tags with verdicts from prior tasks — they are **not** debt and are **not** in scope. All 3 `erw` are in one theorem, `quotientToCoinvariantsIndCorLayerIso_hom_mk` (declared @190, proof body lines 197–220): `erw [Rep.indMap_mk]` @202, `erw [Rep.indMap_mk]` @218, `erw [indEquivRes_hom_mk]` @219.
+
+  **Edison's principle (2026-10-03, §F40, TechDebt.md line 5891):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and *reduction is NOT hiding the debt* — a site counts as reduced only when the `erw` line is gone **and** the proof is honest at standard transparency.
+
+  **The no-hiding test (a site is NOT reduced if any bullet is true):**
+  - it was replaced by a `change`/`show … from rfl`-only bridge, or any new `change` tactic appears (the dashboard counts `change` as soft debt; the count is **0** and must not rise);
+  - an `erw` was swapped for a transparency flag (that would also raise `set_option` from 0), or a flag for an `erw`;
+  - a marker was moved onto a definition, or one of **our** defs is `simp`/`unfold`-ed so seamcheck then reports a hidden `ours` seam (watch the SEALED `corLayerIndCoeff` especially — its verdict forbids tagging/unfolding);
+  - a file-level option, a `sorry`, or any statement/hypothesis/binder change was introduced (`python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/CoinvariantsIndCorLayer.lean` must print `rule 5 OK`);
+  - the `erw` is still physically there without a recorded, ledger-holdable cause — it must be gone, or carry a `construction`/`upstream` annotation.
+
+  ## Provenance of the generator lemmas (read this before planning the rewrites)
+
+  The three `erw` lemmas and their neighbours are **our own CFT lemmas**, imported — not Mathlib:
+  - `Rep.indMap_mk` is `theorem indMap_mk` in **`CFT/ProfiniteCohomology/IndComp.lean:121`** (statement: `(indMap φ f).hom (IndV.mk φ A.ρ h a) = IndV.mk φ B.ρ h (f.hom a)`). `Rep.ind_eqToIso_mk`, `Rep.indComp_hom_mk_index`, `Rep.indComp_inv_mk_index` are also in `IndComp.lean`.
+  - `indEquivRes_hom_mk` is in **`CFT/ProfiniteCohomology/IndAlongEquiv.lean:180`** (statement: `(indEquivRes e A).hom.hom (IndV.mk e.toMonoidHom A.ρ h a) = A.ρ ((e.symm h)⁻¹) a`); `indEquivRes` already carries `attribute [implicit_reducible]` (@175).
+  - `indMap` / `indFunctor` are Mathlib (`RepresentationTheory/Induced.lean`).
+  - Only the **carrier** that these lemmas' `A.ρ` must unify against is Mathlib: `quotientToCoinvariants` / `Rep.quotientToCoinvariantsFunctor`. That is where the gap lives.
+
+  Consequence for the "restated variant" approach: it is a **new in-file lemma** in this module (sigdiff-safe — additions are informational `+` lines), proved **from** the imported `Rep.indMap_mk`. Do **not** edit `IndComp.lean`/`IndAlongEquiv.lean` — work only in the single target file.
+
+  ## Context: this module's definitions are already dispositioned
+
+  Prior tasks already handled the **definition-level** seams, so **hidden ours is already 0** and you must NOT redo that work (verdicts confirmed under `dashboard/definitions/`):
+  - `corLayerCoinvCoeff` — verdict `tagged` (`@[implicit_reducible]`, port-profinitecohomology-l07-1): this tag is what removed the one former hidden-ours seam on `quotientToCoinvariantsIndCorLayerIso_hom_mk`. Keep it.
+  - `corLayerShapiroCoeff` — verdict `tagged` (port-profinitecohomology-l10-1). Keep.
+  - `corLayerIndCoeff` — verdict `api-lemma` (port-profinitecohomology-l08-2): a **deliberate seal** consumers mark `local irreducible`; **do NOT tag or unfold it**, its unfolding point is `corLayerIndCoeff_def`.
+  - `quotientToCoinvariantsIndCorLayerIso` — verdict `api-lemma` (port-profinitecohomology-l08-2): its API lemma is `quotientToCoinvariantsIndCorLayerIso_hom_mk` itself — the very theorem whose proof carries the 3 `erw` you are reducing.
+  - `indEquivRes` (imported from `IndAlongEquiv.lean`) — verdict `tagged` (port-profinitecohomology-l01-4): already `@[implicit_reducible]`; `indEquivRes_hom_mk` is seamcheck-OK with the tag.
+
+  The open work is purely the **3 proof-internal `erw`** in `quotientToCoinvariantsIndCorLayerIso_hom_mk`. There is **no** existing annotation keyed to this module yet, so these 3 erw are currently undispositioned debt — the task must remove them or file a recorded cause.
+
+  ## Prior evidence from the sibling module — and why it is NOT a reason to skip the removal attempt
+
+  `CorLayerCoeffTransportDelta.lean` (a consumer) carries `Rep.indMap_mk` in an analogous element descent. Its debt task `port-debt-profinitecohomology-corlayercoefftransportdelta-1` ran `sweep_erw.py` and reported **0/3 demotable** for *its three `erw`* (`quotientToCoinvariantsFunctor_hom_mk`, `quotientToCoinvariantsIndCorLayerIso_hom_mk`, `Rep.indMap_mk`), each matching only across the Mathlib `quotientToCoinvariantsFunctor.obj` / `quotientToCoinvariants` carrier spelling; restating the generator lemma at the goal's `.obj` spelling makes the restatement *itself* ill-typed at `.implicit`, relocating the seam.
+
+  **But note the encouraging counter-evidence in that same sibling proof:** it contains a **working plain `rw [Rep.indMap_mk]`** (line 155), fired immediately after `rw [Rep.indFunctor_map]`, and only keeps a *second* `Rep.indMap_mk` as `erw` (line 165). So `Rep.indMap_mk` **is** demotable at the right carrier spelling — the outcome depends on whether `indFunctor_map` has already normalised the coefficient to the matchable form at that point. This target already fires `indFunctor_map` via the `simp only [..., indFunctor_map, ...]` @198. **Genuinely attempt plain `rw [Rep.indMap_mk]` at 202/218** (and, if it fails, try ensuring `indFunctor_map`/`indFunctor_map`-normalisation has fired at that exact spot) before concluding. Budget for a construction annotation as the fallback on whichever truly resist, but do not treat the annotation as the default outcome.
+
+  ROOT cause of any residual: a Mathlib gap — `Rep.quotientToCoinvariantsFunctor` is a Mathlib `def` (`RepresentationTheory/Coinvariants.lean:442`, `@[simps! obj_V map_hom_toLinearMap]` — generates `obj_V`/`map_hom_toLinearMap` but **no `obj` iso**), so there is no API lemma bridging `(quotientToCoinvariantsFunctor _).obj X` and `quotientToCoinvariants X U` at the carrier.
+
+  ## Inventory
+
+  | Line | Declaration | Kind | Diagnosis (why erw, not rw) | Honest disposition |
+  |---|---|---|---|---|
+  | 202 | `quotientToCoinvariantsIndCorLayerIso_hom_mk` | `erw` `Rep.indMap_mk` | step (5): `indMap (restrictionQuotientMap K U) (quotientToCoinvariantsIndIso …).inv` applied to a generator; the lemma's `A.ρ` must match the Mathlib `quotientToCoinvariants` carrier (functor `.obj` spelling gap) | try plain `rw` first (sibling demotes an indMap_mk this way); sweep → in-file restated `indMap_mk` at goal carrier; else shared construction annotation |
+  | 218 | `quotientToCoinvariantsIndCorLayerIso_hom_mk` | `erw` `Rep.indMap_mk` | step (7): `indMap (corLayerSubgroup K U).subtype (indEquivRes … D₀).hom`; `A.ρ` must match `D₀.ρ = (quotientToCoinvariants C (U.subgroupOf K)).ρ` behind a `let` | same fix as line 202 (shared) |
+  | 219 | `quotientToCoinvariantsIndCorLayerIso_hom_mk` | `erw` `indEquivRes_hom_mk` | `indEquivRes` already tagged (not the obstruction); residual clash is the `let D₀` carrier / `(mk' U g)*1` index vs the lemma's clean `A.ρ`/`h` — the same Mathlib coinvariants carrier | try plain `rw [indEquivRes_hom_mk]`; else add `indEquivRes` to the construction annotation |
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group 1 — `indEquivRes_hom_mk` (line 219).** `indEquivRes` is already `@[implicit_reducible]` and its unfolding lemma is seamcheck-OK, so the seal is not the blocker; the only clash is the `let D₀` coinvariants carrier. Caveat: because that carrier is the *same* Mathlib `quotientToCoinvariants` gap as sites 202/218, the tag alone may not suffice — do not over-promise. Try plain `rw [indEquivRes_hom_mk]`; if it fails only on the carrier, align `D₀` with a plain rewrite (**no** `show`/`change`) or reuse Group 2's restated variant. A clean rebuild + seamcheck with hidden ours still 0 and no new `change` lets the erw count drop by 1.
+
+  **Group 2 — `Rep.indMap_mk` ×2 (lines 202, 218).** Shared lemma, shared Mathlib carrier gap. (1) Attempt plain `rw [Rep.indMap_mk]` at each site (per the sibling, demotion is possible once `indFunctor_map` has normalised the coefficient). (2) `python3 dashboard/tools/sweep_erw.py run --files CFT/ProfiniteCohomology/CoinvariantsIndCorLayer.lean` for per-site verdicts (run it AFTER any tags/API lemmas are in place; pass the exact file path). (3) If plain `rw` fails, attempt ONE in-file restated `indMap_mk` keyed at the goal's `quotientToCoinvariantsFunctor.obj` carrier spelling, proved from the imported `Rep.indMap_mk`, used by plain `rw` at both sites (a new in-file lemma is sigdiff-safe). (4) For whatever truly resists, fold into the Group 3 annotation.
+
+  **Group 3 — annotate survivors + verify.** For whatever survives Groups 1–2, file ONE `construction` annotation in `dashboard/annotations.json`, key `CFT.ProfiniteCohomology.CoinvariantsIndCorLayer::erw::quotientToCoinvariantsIndCorLayerIso_hom_mk` (matches the established `<Module>::erw::<decl>` pattern used by the sibling's `CorLayerCoeffTransportDelta::erw::…`), `needs` = **the declaration's measured seamcheck `needs_ours`** (do not hand-copy — measure it; the expected set `quotientToCoinvariantsIndCorLayerIso`, `quotientToCoinvariantsIndIso`, `Rep.indComp`, `Rep.indFunctorCompIso`, and `CFT.ProfiniteCohomology.indEquivRes` if site 219 survives all carry verdicts; if the measured set contains anything without a verdict, write that verdict or stop and report), `task: port-debt-profinitecohomology-coinvariantsindcorlayer-1`, `date`, and a `note` naming the Mathlib `Rep.quotientToCoinvariantsFunctor` gap (Coinvariants.lean:442, `@[simps! obj_V map_hom_toLinearMap]`, no `obj` iso). Then run the full verification.
+
+  ## Procedure
+
+  1. **Read first:** TechDebt Part I §8 (defeq/transparency, the absorber test; starts line 934), §10 (`erw` removal recipe and ordering: restate source lemma at the goal's spelling → `@[simp]` junction lemma → `@[implicit_reducible]` on our own def → only then a scoped flag), §13 (proof golf). Read all sites through git (`git -C /home/edison/workspace/CFT_clean show port/cft:<path>`); never read or edit the working tree beyond the single target file.
+  2. **Baseline:** `lake build CFT.ProfiniteCohomology.CoinvariantsIndCorLayer` (green), then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.CoinvariantsIndCorLayer`; read hidden/declared — confirm **hidden ours 0** and record the declaration's `needs_ours`. Record before-counts (`grep -cE` the three patterns, or `python3 dashboard/generate.py`).
+  3. **Work group by group**, in the order above. Respect PORT_STANDARD §3's per-definition budget (≤ 25 tool calls for the one theorem). After each group: `lake build CFT.ProfiniteCohomology.CoinvariantsIndCorLayer` + the seamcheck invocation above; read hidden/declared. `sweep_erw.py run --files CFT/ProfiniteCohomology/CoinvariantsIndCorLayer.lean` is allowed **only AFTER** any tags/API lemmas are in place (it demotes what they freed), and pass the exact file path so the run stays on this target.
+  4. **Verdicts:** if (only if) you create a NEW transparent-wrapper tag or a NEW api-lemma def, write one `dashboard/definitions/<Name>.json` verdict with `task: port-debt-profinitecohomology-coinvariantsindcorlayer-1`. The expected disposition here is a construction **annotation** (Group 3), not new verdicts — the relevant defs already have verdicts.
+  5. **Annotate survivors** per Group 3.
+
+  ## Exit criteria
+
+  - `lake build CFT.ProfiniteCohomology.CoinvariantsIndCorLayer` green; **GATE PASS**.
+  - seamcheck **hidden ours 0** (list any undeclared rows with non-empty `needs_ours`, §F43 — expect none).
+  - `erw` count **strictly lower** than 3, **OR** every remaining `erw` carries a `construction` annotation whose `needs` defs all have verdicts (or an `upstream` annotation naming a Mathlib declaration).
+  - `change` count **not higher** (stays **0**); `set_option` count stays **0** (no flag introduced). The pre-existing `rw [show … from rfl]` @207 is the sanctioned maximum — do not add further `show … from rfl`/`change` bridges.
+  - `python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/CoinvariantsIndCorLayer.lean` prints `rule 5 OK`.
+  - `notes:` records before/after `set_option`/`erw`/`change` counts, seamcheck hidden ours before/after, and a **per-site outcome table** (line → removed / annotated, with the mechanism).
+  - A **Lessons:** block of 1–5 bullets (e.g. whether the indMap_mk carrier gap matched the sibling's mixed result — one demotable, one kept; whether indEquivRes_hom_mk demoted once its def was already tagged).
+
+  ## If a session runs out
+
+  Commit the green work (the module must build and GATE must pass at every commit), leave the task `status: open`, and write `notes:` with: current before/after counts, which sites are removed vs still `erw`, the sweep_erw verdicts obtained, and the next concrete step. Never leave the module red or with a raised `change`/`set_option` count.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/CoinvariantsIndCorLayer.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 0, "erw": 3, "change": 0, "respectTransparency": 0, "heartbeats_or_recdepth": 0}.

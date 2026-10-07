@@ -1,0 +1,127 @@
+schema_version: '1'
+id: port-debt-foundations-shapirostdbarmatch-1
+title: 'Debt reduction: ShapiroStdBarMatch — 0 set_option, 3 erw: demote 2 erw to rw (homologyMap functoriality + 𝟙 goal-spelling),
+  restate own helper for the 3rd'
+status: complete
+priority: default
+depends_on: []
+summary: 'CFT/Foundations/ShapiroStdBarMatch.lean (landed, 345 lines) carries no scoped core set_option and no change tactic
+  — the only debt is 3 erw sites (lines 124, 295, 342), each a single lemma. Two are clean honest wins: line 124 cancels iso.inv
+  ≫ iso.hom and should use the homologyMap-functoriality idiom already in-file (cancelStd/cancelBar), and line 295 is a reshape-rfl
+  endpoint bridge whose 𝟙 just needs its object spelled at the mapHomologicalComplex side so plain rw [Category.id_comp] fires.
+  Line 342 rewrites with our own reassoc helper over the tagged wrapper shPhi; demote by restating the helper at the goal''s
+  intermediate-object spelling (or reassoc_of% the non-assoc lemma), never by simp/unfold of shPhi. Target 3→1 or 0 erw; hidden
+  ours stays 0 (seam-baseline is []); change stays 0; sigdiff rule 5 OK. Any erw that survives the per-definition budget gets
+  a construction cause citing the tagged verdicts shPhi + resCoindYonedaIso.'
+description: |
+  # Debt reduction — `CFT/Foundations/ShapiroStdBarMatch.lean` (task `port-debt-foundations-shapirostdbarmatch-1`)
+
+  **Module:** `CFT/Foundations/ShapiroStdBarMatch.lean` (landed on `port/cft`, 345 lines).
+  **Counts before (verified by reading `port/cft`):** `set_option` (scoped core, non-`linter.*`) = **0** (there are **no** `set_option` lines of any kind); `erw` (one lemma per `erw [...]`) = **3** (lines **124, 295, 342**); `change` tactic = **0** (every "change" token in the file is prose, "change of resolution"); `maxHeartbeats`/`maxRecDepth` = **0**; `respectTransparency` = **0**.
+  **Edison's principle (2026-10-03, TechDebt §F40):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and **reduction is NOT hiding the debt** — a site counts only when the line is gone *and* the proof is honest at the standard transparency.
+
+  ## The no-hiding test (a site is reduced only if ALL hold)
+  - The `erw` (or `set_option … in`) line is **gone**, replaced by plain `rw`/`simp`/term-mode at standard transparency — not by a `change`/`show`-only bridge (dashboard counts `change` as soft debt: that number must **not rise** from 0).
+  - No `erw`↔flag swap, no flag↔`erw` swap, no marker **moved onto a definition** (def-level markers are §P3 debt).
+  - No `simp`/`unfold` of **our own** `def` that `seamcheck.py` then reports as a hidden `ours` seam; no file-level option; no `sorry`.
+  - **No statement/hypothesis change:** `PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/ShapiroStdBarMatch.lean` must print `rule 5 OK`.
+    **Scope warning (checked against `scripts/port_gate_check.py`):** because this module already exists at the integration baseline, `sigdiff` charges `base_sigs − cur` over **every top-level declaration in the file** — local helper lemmas included (only `private` helpers that moved to another module, and verbatim same-signature moves, are exempt; `gci_coind_comp_shPhi_assoc` is a plain non-private lemma, so neither exemption applies). Therefore **deleting OR re-typing ANY declaration in this file fails rule 5** — this specifically forbids dropping `gci_coind_comp_shPhi_assoc` or editing its `{Z}`/`h` binder. **Adding a NEW declaration is safe** (new signatures are printed as informational `+` lines, never counted as a failure).
+  - A site that **stays** ends with a recorded cause the ledger can hold: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions have `dashboard/definitions/` verdicts.
+
+  ## Site inventory (3 `erw`; 0 `set_option`; 0 `change`)
+
+  | # | line | decl | kind | text | why the proof needs it | honest approach | hiding risk |
+  |---|------|------|------|------|------------------------|-----------------|-------------|
+  | 1 | 124 | `gci_coind_comp_shPhi` | erw | `erw [Iso.inv_hom_id_assoc]` | The preceding `← homologyMapIso_inv, ← homologyMapIso_hom` detour reintroduces the homology-object / `mapHomologicalComplex` junction spellings; `Iso.inv_hom_id_assoc (e.inv ≫ e.hom ≫ f = f)` then cannot unify the iso components and trailing `f` at `instances` transparency. | Drop the two `← homologyMapIso_*` and the erw; close with the **same functoriality idiom family** `cancelStd`/`cancelBar` use (lines ~195-205): `rw [gci_barRes_inv, homologyMap_shPhi_expand, ← Category.assoc, ← HomologicalComplex.homologyMap_comp, Iso.inv_hom_id, HomologicalComplex.homologyMap_id, Category.id_comp]` (here `inhomogeneousCochainsIso (coind B)` is a plain `Iso`, so `Iso.inv_hom_id`, not the `_app` form `cancelStd` uses; and the trailing factor needs the extra `Category.id_comp`). Proof-only edit — signature of `gci_coind_comp_shPhi` unchanged, sigdiff-safe. (§10 iso.inv≫hom item; §13.) | no `change`/`show` bridge; don't keep `homologyMapIso` then `simp`-unfold. |
+  | 2 | 295 | `homologyMap_ThetaStd_transport_naturality_residual` | erw | `erw [Category.id_comp]` | After `homologyMap_ThetaStdCoef_eq_naturalityEndpoint_inv`, local `EC` gives `homologyMap (stdLinearYonedaIsoNaturalityEndpointCoind …).hom n = 𝟙 _`; that iso is `isoOfComponents (fun _ => Iso.refl _)` (confirmed in `ShapiroThetaStdPresentation.lean:300`), a reshape-rfl junction, so EC's `𝟙 _` is spelled at the `linearYonedaObj` complex while the next `homologyMap`'s domain is the `mapHomologicalComplex (down ℕ).symm` complex — `Category.id_comp` can't unify them at `instances`. | §8 "a `𝟙 _` in a `have`: write the explicit object". `EC` is a **local `have`** (not a top-level decl), so re-spelling it does not touch sigdiff. Restate EC's RHS as `𝟙 (homology ((((linearYoneda k (Rep k G)).obj (coind B)).mapHomologicalComplex (down ℕ).symm).obj (standardComplex k G).op) n)` (copy the exact object from `pp.explicit`), keep the `hom_ext; rfl`+`homologyMap_id` proof (it still closes up to defeq), then plain `rw [Category.id_comp]`. | don't tag `stdLinearYonedaIsoNaturalityEndpointCoind` (marker-on-def); don't `simp only [EC]` + defeq `change`. |
+  | 3 | 342 | `homologyMap_ThetaStd_comp_barComparison_matching` | erw | `erw [gci_coind_comp_shPhi_assoc H B n]` | Rewriting with our own reassoc helper; its `h` binder is typed at `homology ((shRes H).complex.linearYonedaObj k B) n` but the goal's intermediate object (codomain of `homologyMap (shPhi H B) n`) is the `inhomogeneousCochains`/`lyrpri` spelling — `shPhi` is a **tagged** transparent wrapper, so defeq only at default transparency. | §10 "restate the source lemma at the spelling the goal carries → plain rw", done **sigdiff-safely**: EITHER **(a)** keep `gci_coind_comp_shPhi_assoc` in the file untouched and, in the proof only, replace `erw [gci_coind_comp_shPhi_assoc H B n]` with `rw [reassoc_of% (gci_coind_comp_shPhi H B n)]` (reassoc of the **non-assoc** lemma inline; its inserted trailing factor is typed at `shPhi`'s actual codomain, which is the spelling the goal carries); OR **(b)** **ADD a NEW** restated API lemma (e.g. `gci_coind_comp_shPhi_assoc'`) whose `h` binder is typed at the goal's intermediate-object spelling (read via `pp.explicit`), keep the existing helper unchanged, and `rw` with the new one. Adding a plain API lemma is sigdiff-safe and needs **no verdict**. | **NEVER delete `gci_coind_comp_shPhi_assoc` and NEVER re-type its `{Z}`/`h` binder — sigdiff charges every declaration in this baseline-existing file, so either one fails rule 5** (the draft's "costs no sigdiff on an upstream decl" was wrong). NEVER `simp`/`unfold [shPhi]`/`[resCoindYonedaIso]` (hidden `ours` seam → gate fail); no `change`. If neither (a) nor (b) fires within budget, keep the `erw` + a `construction` cause citing the verdicted `shPhi`/`resCoindYonedaIso`. |
+
+  **Annotation/verdict context (checked on `port/cft`):** `dashboard/annotations.json` has **no** entry for this module. `dashboard/seam-baseline.json` has `"CFT.Foundations.ShapiroStdBarMatch": []` (zero baselined hidden `ours` — it must stay 0). Relevant verdicts that already exist and may be cited as `construction` causes: `dashboard/definitions/CFT.Foundations.shPhi.json` (verdict **tagged**, task `port-profinitecohomology-l01-7-1-1`), `CFT.Foundations.resCoindYonedaIso.json` (verdict **tagged**, task `port-profinitecohomology-l01-6`), `CFT.Foundations.barChangeOfGroupChainMap.json` (verdict **tagged**). The presentation declarations sites 2/3 flow through (`stdLinearYonedaIsoNaturalityEndpointCoind`, `homologyMap_ThetaStdCoef_eq_naturalityEndpoint_inv`, `homologyMap_ThetaStd_eq_coef_comp_barCmpLiftStd`) live in `CFT/Foundations/ShapiroThetaStdPresentation.lean` (verified: lines 300/339/527); `gci_barRes_inv`/`gci_coind_comp_shPhi[_assoc]` are local to this module.
+
+  ## Grouped plan (ordered by expected yield)
+  1. **Group 1 — iso inv-hom cancellation via functoriality (site 124).** Highest yield: the honest idiom family already exists in this file. Pure plain-rw swap, no new API, signature unchanged. Expect `erw` 3→2.
+  2. **Group 2 — reshape-rfl endpoint `𝟙` spelling (site 295).** Local goal-spelling fix of EC's identity object (EC is a local `have`, sigdiff-untouched); fold `erw [Category.id_comp]` into the preceding `rw`. Expect `erw` 2→1.
+  3. **Group 3 — own reassoc helper over tagged `shPhi` (site 342).** Lowest confidence: demote via **(a)** inline `reassoc_of% (gci_coind_comp_shPhi H B n)` (keep the existing helper) OR **(b)** a **newly added** restated API lemma. **Do NOT delete or re-type `gci_coind_comp_shPhi_assoc` — that fails sigdiff rule 5.** If budget-blocked, keep the `erw` and annotate `construction` (shPhi + resCoindYonedaIso). Target `erw` 1→0, else 1-annotated.
+
+  ## Procedure
+  1. **Read first:** TechDebt Part I §8 (Defeq & transparency — "`show` beats `rw`", "a `𝟙 _` in a `have`", `pp.explicit`), §10 (`erw` removal recipe — the iso.inv≫hom item and "restate the source lemma at the spelling the goal carries"), §13 (Proof golf — coupled fixes, `reassoc_of%`). Then read the module and the sibling `ShapiroThetaStdPresentation.lean` defs named above.
+  2. **Work group by group**, within the per-definition budget (PORT_STANDARD §3: ≤ 25 tool calls per definition — these are proof/definition edits, not a sweep; both mechanical sweeps §C6/§C19 already removed every non-load-bearing flag). Iterate cheaply with `lake env lean .lake/scratch/X.lean` on a scratch importing the built module; use `set_option pp.explicit true in trace_state` to copy exact object spellings.
+  3. **After each group:** `lake build CFT.Foundations.ShapiroStdBarMatch`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.ShapiroStdBarMatch` and read the `hidden`/`declared` rows (hidden `ours` must be **0** both before and after — baseline is `[]`; also list any undeclared row with non-empty `needs_ours`, §F43).
+  4. **Verdicts:** write one `dashboard/definitions/<Def>.json` per definition you **tag** (`@[implicit_reducible]`) or add as a transparent wrapper, with `"task": "port-debt-foundations-shapirostdbarmatch-1"`. The recommended fixes here add **no** new `def` and tag nothing: sites 124/295 are proof-only; site 342 either uses `reassoc_of%` inline or adds a plain restated **API lemma** — none of these needs a verdict. (A new API lemma is not a tagged definition.)
+  5. **`sweep_erw.py` only after tags/API lemmas:** `python3 dashboard/tools/sweep_erw.py run --files CFT/Foundations/ShapiroStdBarMatch.lean` is allowed ONLY to demote `erw` that your tags/API lemmas freed — never as the first move, never on a broader path (it re-tests every module whose path contains the substring; pass the exact file).
+
+  ## Exit criteria
+  - Module green: `lake build CFT.Foundations.ShapiroStdBarMatch`.
+  - **GATE PASS** (the orchestrator/pre-merge audit; keep gate `cache=none`, do not disable).
+  - Hidden `ours` = **0** (seam-baseline `[]` must stay empty; no new non-baseline hidden `ours`).
+  - `erw` count **strictly lower** (target 3→1 or 0) **OR** every remaining `erw` carries a cause the ledger can hold (a `construction` annotation citing the verdicted `shPhi`/`resCoindYonedaIso`, or an `upstream` annotation naming the Mathlib decl).
+  - `change` count **not higher** (stays 0 — a `change`>0 after is a FAIL); `set_option` count not higher (stays 0).
+  - **No declaration deleted or re-typed:** `gci_coind_comp_shPhi_assoc` (and every other existing decl) keeps its exact signature; the only permitted structural change is ADDING a new API lemma.
+  - Sigdiff rule 5 OK: `PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/ShapiroStdBarMatch.lean` prints `rule 5 OK`.
+  - **Notes** record before/after `set_option`/`erw`/`change` counts, seamcheck hidden/declared before+after, GATE result, and a per-site outcome table (line → demoted-to-rw | annotated-construction | unchanged).
+  - **Lessons:** 1–5 bullets.
+
+  ## If the session runs out
+  Commit the green work (debt rides slab PRs, §F40 / memory — leave the branch and working tree building green), leave the task status **open**, and write `notes` with the current per-site state (which of lines 124/295/342 are demoted, which remain, and the exact next step for each) so the next worker resumes without re-deriving the inventory.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/ShapiroStdBarMatch.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 0, "erw": 3, "change": 0, "respectTransparency": 0, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-03 (worker): DONE. Counts before → after (ShapiroStdBarMatch): set_option 0 → 0; erw 3 → 0; change 0 → 0.
+  seamcheck ShapiroStdBarMatch before (.lake/seams-before.json): 6 FAIL rows, all hidden, hidden_needs_ours = 1
+  (`homologyMap_ThetaStd_transport_naturality_residual` needed `stdLinearYonedaIsoNaturalityEndpointCoind` through EC's
+  `hom_ext; rfl` — a hidden ours seam the baseline `[]` did not list, shielded only by the "text unchanged" inheritance rule).
+  After (re-run 2026-10-07 after the review fix, .lake/seams.json): 6 FAIL rows, hidden_needs_ours = 0. Per row, needs
+  before → after:
+    gci_barRes_inv: [groupCohomology, Rep.barResolution] → unchanged (proof not touched).
+    gci_coind_comp_shPhi: [groupCohomology, Rep.barResolution] → [groupCohomology, Rep.barResolution] (round 1 had grown it
+      by HomologicalComplex.homologyMapIso — the closing `exact` was unfolding Mathlib's iso; fixed in round 2, see below).
+    gci_coind_comp_shPhi_assoc: [groupCohomology] → unchanged (proof not touched).
+    homologyMap_shPhi_expand: [Rep.barResolution] → unchanged (proof not touched).
+    homologyMap_ThetaStd_comp_barComparison_matching: [groupCohomology, Rep.barResolution] → identical.
+    homologyMap_ThetaStd_transport_naturality_residual: [HomologicalComplex.unop, ComplexShape.down', HomologicalComplex.op,
+      CFT.Foundations.stdLinearYonedaIsoNaturalityEndpointCoind, Functor.mapProjectiveResolution, HomologicalComplex.id,
+      Rep.barResolution, ChainComplex.linearYonedaObj, ComplexShape.up', ComplexShape.down, ComplexShape.up] → same minus
+      stdLinearYonedaIsoNaturalityEndpointCoind (ours, removed by the API lemma) and HomologicalComplex.id.
+  All 6 remaining hidden rows are Mathlib-only and now carry top-level `CFT.Foundations.ShapiroStdBarMatch::upstream::<decl>`
+  annotations (§F40 ledger reason; needs = seamcheck's list; upstream fix = `groupCohomology` / `Rep.barResolution` /
+  `ChainComplex.linearYonedaObj` transparency or API at the statement spelling). GATE PASS; sigdiff rule 5 OK (both files).
+  Per-site outcome:
+  - line 124 (`gci_coind_comp_shPhi`): demoted → `rw [gci_barRes_inv, homologyMap_shPhi_expand,
+    ← HomologicalComplex.homologyMapIso_inv, ← HomologicalComplex.homologyMapIso_hom]` + `exact Iso.inv_hom_id_assoc _ _`
+    (reviewer's form, round 2). The plain-rw functoriality chain (`← Category.assoc, ← homologyMap_comp, …`) fails at the outer
+    `≫` (statement junction `groupCohomology (coind B) n` vs `homology (inhomogeneousCochains (coindFunctor … B)) n` is not
+    type-correct at instances), but the `← homologyMapIso_*` fold DOES work and is the honest step to keep; the remaining
+    `exact` bridges only the statement-level groupCohomology/barResolution junction. Round 1 had dropped the fold and closed with
+    `exact Iso.inv_hom_id_assoc (homologyMapIso _ n) _`, which grew the row's needs by homologyMapIso (seam moved, not removed).
+  - line 295 (residual): demoted → `𝟙` absorbed in term mode `congrArg (fun x => (x ≫ _) ≫ _) (Category.id_comp _)` at the
+    head of the existing refine chain. Re-spelling EC's `𝟙` at the mapHomologicalComplex object (the suggested fix) does not
+    help: the mismatch is `homology` at `ComplexShape.up ℕ` vs `(down ℕ).symm` (Mathlib `linearYonedaObj`), one side always
+    mismatches. EC now rewrites with the NEW API lemma `stdLinearYonedaIsoNaturalityEndpointCoind_hom` (`:= rfl`, in
+    ShapiroThetaStdPresentation) instead of unfolding the def; verdict `api-lemma` in
+    dashboard/definitions/CFT.Foundations.stdLinearYonedaIsoNaturalityEndpointCoind.json (no tag, per the task).
+  - line 342 (`..._matching`): demoted → `exact (residual).trans (congrArg (_ ≫ ·) (gci_coind_comp_shPhi_assoc H B n _).symm)`.
+    `rw`/`reassoc_of%` fail: the goal is not type-correct at instances (`barResolution.complex` vs `barComplex`,
+    `groupCohomology` junctions, Mathlib defs). `gci_coind_comp_shPhi_assoc` kept untouched.
+  No declaration deleted or re-typed; one declaration added (the API lemma).
+  Lessons:
+  - Next time, before planning an `erw`→`rw` swap, read the seamcheck `err`/build note "target expression is not type-correct
+    under the implicit transparency": if the *statement* has a Mathlib-def junction (`groupCohomology`, `Rep.barResolution`,
+    `ChainComplex.linearYonedaObj`), no `rw` of the surrounding `≫` can fire; go straight to a term-mode `exact`/`congrArg`
+    (Mathlib-only needs = convention) instead of trying lemma re-spellings.
+  - Next time, run seamcheck on the module BEFORE editing: an untouched theorem's hidden `ours` seam is exempt only while its
+    text is byte-identical to the merge base, so editing it (even just to drop an erw) makes the gate charge the old seam.
+    Here that forced an API lemma for `stdLinearYonedaIsoNaturalityEndpointCoind`.
+  - Next time, after replacing an `erw` by a closing `exact`, diff the row's seamcheck `needs` before/after: a NEW entry
+    (here `HomologicalComplex.homologyMapIso`) means the `exact` absorbed an API rewrite you dropped (TechDebt Part II §8);
+    keep the Mathlib API fold (`← homologyMapIso_inv/_hom`) and let the `exact` bridge only the statement junction.
+  - Watch for task-plan "honest approach" recipes that were not compiled: two of three here were type-incorrect at
+    instances; budget one build to test each before committing to the plan.

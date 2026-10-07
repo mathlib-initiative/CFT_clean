@@ -77,6 +77,9 @@ apply `eB` in the second slot and `eA.op` (contravariantly) in the first slot.
 On underlying modules it is conjugation `φ ↦ eB.hom ∘ₗ φ ∘ₗ eA.inv`
 (`ihomCongr_hom_apply`). -/
 -- blueprint.tex tn:nakayama-tate (Hom form) — internal-hom congruence for coefficient transport
+-- `@[implicit_reducible]`: a transparent wrapper (a `≪≫` composite of two `mapIso`s of
+-- `MonoidalClosed.internalHom`).
+@[implicit_reducible]
 noncomputable def ihomCongr {k : Type} [CommRing k] {H : Type} [Group H]
     {A₁ A₂ B₁ B₂ : Rep k H} (eA : A₁ ≅ A₂) (eB : B₁ ≅ B₂) :
     (Rep.ihom A₁).obj B₁ ≅ (Rep.ihom A₂).obj B₂ :=
@@ -91,6 +94,19 @@ noncomputable def ihomCongr {k : Type} [CommRing k] {H : Type} [Group H]
     {A₁ A₂ B₁ B₂ : Rep k H} (eA : A₁ ≅ A₂) (eB : B₁ ≅ B₂) (φ : A₁.V →ₗ[k] B₁.V) :
     (ihomCongr eA eB).hom.hom.toLinearMap φ
       = eB.hom.hom.toLinearMap ∘ₗ φ ∘ₗ eA.inv.hom.toLinearMap :=
+  rfl
+
+/-- The `ihomCongr eA eB` conjugation on an internal-hom vector, evaluated at a point:
+`(eB ∘ φ ∘ eA⁻¹) a = eB (φ (eA⁻¹ a))`.  Stated on the internal-hom carrier (not on
+`A₁.V →ₗ[k] B₁.V`, the form of `ihomCongr_hom_apply`) so it rewrites the elements that
+`Rep.Hom.hom` of an internal-hom morphism produces; the iso analogue of
+`ihomCongrMor_hom_apply_apply`. -/
+-- blueprint.tex tn:nakayama-tate (Hom form) — ihomCongr acts by conjugation, pointwise
+lemma ihomCongr_hom_apply_apply {k : Type} [CommRing k] {H : Type} [Group H]
+    {A₁ A₂ B₁ B₂ : Rep k H} (eA : A₁ ≅ A₂) (eB : B₁ ≅ B₂) (φ : (Rep.ihom A₁).obj B₁)
+    (a : A₂) :
+    (show A₂.V →ₗ[k] B₂.V from (ihomCongr eA eB).hom.hom φ) a
+      = eB.hom.hom ((show A₁.V →ₗ[k] B₁.V from φ) (eA.inv.hom a)) :=
   rfl
 
 /-- **Congruence MORPHISM for the internal hom** `Rep.ihom`, the honest
@@ -183,6 +199,9 @@ noncomputable def coeffTransportMor (A C : Rep ℤ G) (U K : OpenNormalSubgroup 
 `ModuleCat ℤ`-morphism (NOT an iso `.mapIso`).  The route-2 replacement for
 `coeffTransportTate` carrying only `hAU`. -/
 -- blueprint.tex tn:nakayama-tate (Hom form) — Tate-level coefficient transport morphism Ttate
+-- `@[implicit_reducible]`: a transparent wrapper
+-- (`(tateCohomologyFunctor i).map coeffTransportMor`).
+@[implicit_reducible]
 noncomputable def coeffTransportTateMor (A C : Rep ℤ G) (U K : OpenNormalSubgroup G)
     (hUK : (K : Subgroup G) ≤ (U : Subgroup G))
     (hfixA : IsFixedBy A (U : Subgroup G)) (i : ℤ) :

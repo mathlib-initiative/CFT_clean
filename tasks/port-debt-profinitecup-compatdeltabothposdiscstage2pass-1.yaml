@@ -109,3 +109,4 @@ notes: |
     `rw [wrapper, ModuleCat.hom_comp, LinearMap.comp_apply, …, <interface lemma>]` under `with_implicit` in a scratch file
     (`lake env lean .lake/scratch/x.lean`, ~3 s) before running seamcheck (~85 s): the `simp only` form was what needed the flag here.
 
+  harvested: port-slab-18-finalize

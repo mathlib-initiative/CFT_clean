@@ -1,7 +1,7 @@
 schema_version: '1'
 id: port-slab-17-followup-1
 title: 'Remove the inherited hidden ours seam on corArgs / corRep in CFT.Foundations.Corestriction (corCochain_one_apply)'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: The slab-17 finalize measured the PR window's debt-touched modules and found, in CFT/Foundations/Corestriction.lean, an
@@ -43,3 +43,24 @@ description: |
   End the notes with a `Lessons:` block.
 notes: |
   Filed 2026-10-06 by port-slab-17-finalize (worktree_000498).
+  Done 2026-10-06 (worktree_000521). CFT.Foundations.Corestriction: hidden ours rows 5 -> 0 under
+  `seamcheck.py --upstream min --uncaptured-ours-check-units 1000000` (fail 21 -> 18, all remaining Mathlib-only).
+  - corCochain_one_apply: `fin_cases i; rfl` -> `rw [Subsingleton.elim i 0, corArgs_succ, Fin.cons_zero]`.
+  - corRep_spec / corRep_one: `unfold corRep` -> `rw [corRep]` (+ `split_ifs`); `unfold` on a non-recursive def
+    left a delta in the term although `with_implicit` accepted the tactic script.
+  - corCochainMap_eq_corCochainMap': tagged `corCochainMap'` (twin of the already-tagged `corCochainMap`), repointed through
+    `corCochain_hom_apply` / `corCochain'_hom_apply`.
+  - corResComp_eq_corCochainMap': tagged `corResCompIso` (Mathlib `cochainsMap` of known data); new rfl lemma
+    `corResProdCosetEquiv_apply`.
+  - cor_zero: local `hnorm := rfl` reproved via `corNorm_apply_coe`.
+  Verdict files: corArgs, corRep, corCochain, corCochain', corResProdCosetEquiv (api-lemma); corCochainMap', corResCompIso
+  (tagged); corNorm.json got one more `tried` entry. No statement change (sigdiff rule 5 OK).
+  Lessons:
+  - Next time, replace `unfold f` by `rw [f]` for a non-recursive def of ours: `unfold` can leave a delta step that
+    seamcheck's term-level `.implicit` recheck rejects even though a `with_implicit` tactic wrap passes, so the oracle of
+    TechDebt.md §8 is not sufficient for `unfold` — confirm with seamcheck.
+  - Next time, when a twin construction (`foo` / `foo'`) exists, check that the verdict of one was applied to the other:
+    `corCochainMap` was tagged in port-foundations-tag-pass-2 but `corCochainMap'` was not.
+  - Seamcheck of a single 1600-line Foundations module takes ~22 s with `--jobs 4`; iterate on it directly rather than
+    reasoning about which rows superset mode over-reports.
+  harvested: port-slab-18-finalize

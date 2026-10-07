@@ -74,6 +74,14 @@ noncomputable def corLayerCoinvCoeff : Rep k (corLayerSubgroup K U) :=
   Rep.res (corLayerEquiv K U).symm.toMonoidHom
     (quotientToCoinvariants (Rep.res K.subtype A) (U.subgroupOf K))
 
+-- Universe pin (TechDebt.md Part I §8, "A spare universe switches off the defeq cache"): the
+-- section's `(A : Rep k G)` gives
+-- `corLayerIndCoeff.{u_1, u_2} : Rep.{u_2} k G → Rep.{max u_1 u_2} k G`, so every consumer
+-- at `A : Rep.{u}` (all of them) left `max ?v u =?= u` postponed; stating
+-- `coinflation_transportTailPrefix_slide` alone cost > 200000 heartbeats (9.8 s; 20 ms with
+-- `corLayerIndCoeff.{u, u}`).  Every use is at `Rep.{u}`; the statement text is unchanged.
+omit A K in
+variable (A : Rep.{u} k G) (K : Subgroup G) in
 /-- **Sealed core of the induced coefficient object** `Rep.ind K.subtype
 (Rep.res K.subtype A)` used throughout the corLayer coinvariants transport chain
 (ELABORATION.md technique 4).  The point of naming this object is that it can be
@@ -88,6 +96,8 @@ genuinely needed. -/
 noncomputable def corLayerIndCoeff : Rep k G :=
   Rep.ind K.subtype (Rep.res K.subtype A)
 
+omit A K in
+variable (A : Rep.{u} k G) (K : Subgroup G) in
 /-- Unfolding lemma for the sealed induced coefficient core. -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (sealed core unfold)
 theorem corLayerIndCoeff_def :
@@ -130,7 +140,6 @@ theorem mk'_comp_subtype_eq :
       = (restrictionQuotientMap K U).comp (QuotientGroup.mk' (U.subgroupOf K)) := by
   ext x; rfl
 
-set_option maxHeartbeats 400000 in -- defeq-heavy `Iso.trans` of `leftAdjointUniq`-based isos (measured 252597 hb)
 /-- **Cross-quotient `Ind`/coinvariants base change.** The `U`-coinvariants of the
 induction `Rep.ind K.subtype (Rep.res K.subtype A)` is the induction, along the
 finite-layer subgroup `corLayerSubgroup K U ⊆ G/U`, of the corLayer-transported

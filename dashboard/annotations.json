@@ -265,6 +265,33 @@
   "task": "port-debt-foundations-completeresolutiontatebridgezero-1",
   "date": "2026-10-06"
  },
+ "CFT.Foundations.CorestrictionBar::backward.isDefEq.respectTransparency=false::barResolution_π_f_zero_single": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.diagonalSuccIsoFree",
+   "Rep.barComplex.d_comp_diagonalSuccIsoFree_inv_eq",
+   "Rep.leftRegularTensorTrivialIsoFree",
+   "Rep.standardComplex.ε",
+   "HomologicalComplex.single",
+   "Rep.barResolution"
+  ],
+  "reason": "Load-bearing set Mathlib-only (seamcheck 2026-10-04, needs_ours = [], 189 Mathlib constants: Rep.barResolution, Rep.standardComplex.ε/εToSingle₀, Action.diagonalSuccIsoTensorTrivial, Representation.leftRegularTensorTrivialIsoFree, Representation.linearizeMap, Representation.LinearizeMonoidal.μ, HomologicalComplex.single, …). Two Mathlib seams: (1) the statement `((barResolution k G).π.f 0).hom (single x (single g r)) = r` is itself ill-typed at `.implicit` (the codomain carrier `((single₀ _).obj (trivial k G k)).X 0` is `k` only by unfolding `HomologicalComplex.single`), so every rewrite on the goal needs the option; (2) `hgen` ports at n = 0 the in-proof `have H` of Mathlib's `Rep.barComplex.d_comp_diagonalSuccIsoFree_inv_eq`, which Mathlib proves under this same scoped option plus two `unif_hint`s (Resolution.lean:357-360). Removal test (task port-debt-foundations-corestrictionbar-1): without the flag the module still compiles, but 16 of the 18 arguments of the second `simp only` in `hgen` become unused (mkIso_inv, Representation.linearizeOfMulActionIso, Representation.Equiv.mk_symm, μ_hom, hom_tensorHom, Representation.IntertwiningMap.tensor_apply, …) — the terminal `exact` then closes the whole computation by defeq, i.e. the seam would be hidden, not removed. Kept.",
+  "fix": "Upstream: single-generator `@[simp]` read-offs for `Rep.diagonalSuccIsoFree.inv` and `Rep.standardComplex.ε` (Mathlib lacks both; it carries the same flag on the parallel lemma) and a reducible `_X` read-off for `Rep.barResolution`/`ChainComplex.single₀`; then `hgen` becomes a simp chain and the flag can go.",
+  "task": "port-debt-foundations-corestrictionbar-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.CorestrictionBar::backward.isDefEq.respectTransparency=false::corBarComponent_zero_comp_π": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.barResolution",
+   "HomologicalComplex.single",
+   "Representation.trivial"
+  ],
+  "reason": "Statement-level Mathlib seam (seamcheck 2026-10-04: needs = [Rep.barResolution, Representation.trivial, HomologicalComplex.single], needs_ours = []; before this task needs_ours = [CFT.Foundations.corArgs'] via the bare `hz : corArgs' rep hrep 0 q a = Fin.elim0 := rfl`, now deleted — `barResolution_π_f_zero_single` holds for every `x : Fin 0 → G`). The statement composes `corBarComponent H rep hrep 0 : … ⟶ free k H (Fin 0 → H)` with `(barResolution k H).π.f 0 : (barResolution k H).complex.X 0 ⟶ …` (equal only by unfolding Mathlib's plain `Rep.barResolution`), and equates it with `(resFunctor H.subtype).map ((barResolution k G).π.f 0)`, whose codomain `res ((single₀ _).obj (trivial k G k)).X 0` is the `H`-augmentation target only by unfolding `HomologicalComplex.single`/`Representation.trivial`. Removal test: without the flag the first `rw [Rep.hom_comp]` fails (`The target expression is not type-correct under the implicit transparency level … Application type mismatch: (barResolution k ↥H).π.f 0 has type (barResolution k ↥H).complex.X 0 ⟶ … but is expected to have type (free k ↥H (Fin 0 → ↥H)).Hom …`); `simp only` cannot fire either. Both former `erw [barResolution_π_f_zero_single]` are now plain `rw` through the goal-spelling read-offs `barResolution_π_f_zero_free_single` / `barResolution_π_f_zero_res_single`.",
+  "fix": "Upstream: a reducible `Rep.barResolution_complex`/`_X` read-off (or `barResolution` as `abbrev`) and a reducible `ChainComplex.single₀_obj_X_zero`; then the statement typechecks at `.implicit` and the flag can go.",
+  "task": "port-debt-foundations-corestrictionbar-1",
+  "date": "2026-10-04"
+ },
  "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::cokernelMapIso_tateSC0_naturality": {
   "cause": "upstream",
   "needs": [
@@ -1463,12 +1490,19 @@
    ]
   },
   "CFT.Foundations.CorestrictionBar::backward.isDefEq.respectTransparency=false::barResolution_π_f_zero_single": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Bump-added scoped flag on the degree-0 augmentation read-off: the proof reproduces (at m = 0) the `have H` computation inside Mathlib's `Rep.barComplex.d_comp_diagonalSuccIsoFree_inv_eq` — which Mathlib itself proves under this exact scoped option — unfolding `diagonalSuccIsoFree.inv` on `single x (MonoidAlgebra.single g r)` through `leftRegularTensorTrivialIsoFree`/`linearizeMap` and closing with `standardComplex.ε` (now `linearCombination ∘ₗ coeffLinearEquiv`). These are all Finsupp/MonoidAlgebra boundary defeqs broken by the structure refactor. Note it is currently redundant: the file-level flag at line 12 already sets the same value.",
-   "fix": "Keep this scoped occurrence as the narrowing target when the file-level flag is removed (removing only this line today is a no-op). Genuine removal requires what Mathlib itself lacks: @[simp] single-generator read-off lemmas for `diagonalSuccIsoFree.inv` and `standardComplex.ε` so `hgen` becomes a simp chain instead of a defeq unfold — consider upstreaming, since Mathlib carries the same scoped option on the parallel lemma.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
+   "cause": "upstream",
+   "needs": [
+    "Rep.diagonalSuccIsoFree",
+    "Rep.barComplex.d_comp_diagonalSuccIsoFree_inv_eq",
+    "Rep.leftRegularTensorTrivialIsoFree",
+    "Rep.standardComplex.ε",
+    "HomologicalComplex.single",
+    "Rep.barResolution"
+   ],
+   "reason": "Load-bearing set Mathlib-only (seamcheck 2026-10-04, needs_ours = [], 189 Mathlib constants: Rep.barResolution, Rep.standardComplex.ε/εToSingle₀, Action.diagonalSuccIsoTensorTrivial, Representation.leftRegularTensorTrivialIsoFree, Representation.linearizeMap, Representation.LinearizeMonoidal.μ, HomologicalComplex.single, …). Two Mathlib seams: (1) the statement `((barResolution k G).π.f 0).hom (single x (single g r)) = r` is itself ill-typed at `.implicit` (the codomain carrier `((single₀ _).obj (trivial k G k)).X 0` is `k` only by unfolding `HomologicalComplex.single`), so every rewrite on the goal needs the option; (2) `hgen` ports at n = 0 the in-proof `have H` of Mathlib's `Rep.barComplex.d_comp_diagonalSuccIsoFree_inv_eq`, which Mathlib proves under this same scoped option plus two `unif_hint`s (Resolution.lean:357-360). Removal test (task port-debt-foundations-corestrictionbar-1): without the flag the module still compiles, but 16 of the 18 arguments of the second `simp only` in `hgen` become unused (mkIso_inv, Representation.linearizeOfMulActionIso, Representation.Equiv.mk_symm, μ_hom, hom_tensorHom, Representation.IntertwiningMap.tensor_apply, …) — the terminal `exact` then closes the whole computation by defeq, i.e. the seam would be hidden, not removed. Kept.",
+   "fix": "Upstream: single-generator `@[simp]` read-offs for `Rep.diagonalSuccIsoFree.inv` and `Rep.standardComplex.ε` (Mathlib lacks both; it carries the same flag on the parallel lemma) and a reducible `_X` read-off for `Rep.barResolution`/`ChainComplex.single₀`; then `hgen` becomes a simp chain and the flag can go.",
+   "task": "port-debt-foundations-corestrictionbar-1",
+   "date": "2026-10-04"
   },
   "CFT.Foundations.CorestrictionTransfer::linter.unusedSectionVars=false::include": {
    "cause": "linter-suppression",
@@ -2587,15 +2621,16 @@
    "note": "derived-from-file-level"
   },
   "CFT.Foundations.CorestrictionBar::backward.isDefEq.respectTransparency=false::corBarComponent_zero_comp_π": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `corBarComponent_zero_comp_π` needs it. Bump-added file-level flag on a file that lives on the Finsupp/MonoidAlgebra boundary: `corBarComponent` is built with the restricted-free presentation `resFreeLift`, and every generator lemma (`corBarComponent_hom_single'`, the d-square proof) pushes mixed generators `Finsupp.single τ (MonoidAlgebra.single g r)` through `resFreeIso`/`freeLift` via `change`/`show` steps that are only defeq under lax transparency after the MonoidAlgebra structure refactor. The `hgen` computation in the augmentation section additionally ports a Mathlib proof that Mathlib itself scopes this very option to.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Narrow file-level → scoped: the known-needy decl `barResolution_π_f_zero_single` already carries its own scoped copy, so delete the file-level line, rebuild CFT.Foundations.CorestrictionBar (blast 34), and scope the option onto whichever of the remaining decls fail (expect `corBarComponent_hom_single'` and `corBarTau`'s d-square). Genuine removal at those sites means replacing the `change`-through-`resFreeIso` steps with @[simp] read-off lemmas on `resFreeIso`/`resFreeLift` in RestrictedFree.lean.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.RestrictedFree"
+   "cause": "upstream",
+   "needs": [
+    "Rep.barResolution",
+    "HomologicalComplex.single",
+    "Representation.trivial"
    ],
-   "note": "derived-from-file-level"
+   "reason": "Statement-level Mathlib seam (seamcheck 2026-10-04: needs = [Rep.barResolution, Representation.trivial, HomologicalComplex.single], needs_ours = []; before this task needs_ours = [CFT.Foundations.corArgs'] via the bare `hz : corArgs' rep hrep 0 q a = Fin.elim0 := rfl`, now deleted — `barResolution_π_f_zero_single` holds for every `x : Fin 0 → G`). The statement composes `corBarComponent H rep hrep 0 : … ⟶ free k H (Fin 0 → H)` with `(barResolution k H).π.f 0 : (barResolution k H).complex.X 0 ⟶ …` (equal only by unfolding Mathlib's plain `Rep.barResolution`), and equates it with `(resFunctor H.subtype).map ((barResolution k G).π.f 0)`, whose codomain `res ((single₀ _).obj (trivial k G k)).X 0` is the `H`-augmentation target only by unfolding `HomologicalComplex.single`/`Representation.trivial`. Removal test: without the flag the first `rw [Rep.hom_comp]` fails (`The target expression is not type-correct under the implicit transparency level … Application type mismatch: (barResolution k ↥H).π.f 0 has type (barResolution k ↥H).complex.X 0 ⟶ … but is expected to have type (free k ↥H (Fin 0 → ↥H)).Hom …`); `simp only` cannot fire either. Both former `erw [barResolution_π_f_zero_single]` are now plain `rw` through the goal-spelling read-offs `barResolution_π_f_zero_free_single` / `barResolution_π_f_zero_res_single`.",
+   "fix": "Upstream: a reducible `Rep.barResolution_complex`/`_X` read-off (or `barResolution` as `abbrev`) and a reducible `ChainComplex.single₀_obj_X_zero`; then the statement typechecks at `.implicit` and the flag can go.",
+   "task": "port-debt-foundations-corestrictionbar-1",
+   "date": "2026-10-04"
   },
   "CFT.Foundations.CorestrictionResolution::backward.isDefEq.respectTransparency=false::standardAug_naturality": {
    "cause": "monoidalgebra-refactor",

@@ -984,6 +984,55 @@
   "task": "port-debt-profinitecohomology-continuousinfresreccolim-1",
   "date": "2026-10-07"
  },
+ "CFT.ProfiniteCohomology.HomologyColimit::upstream::homologyPointwiseIso_hom_app_app": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.homologyFunctor",
+   "CategoryTheory.ShortComplex.FunctorEquivalence.functor"
+  ],
+  "note": "API lemma (component of the δ iso, new in this task). Its statement equates `((homologyPointwiseIso J).hom.app S).app j : ((E.functor ⋙ _).obj S).obj j ⟶ ((homologyFunctor _).obj S).obj j` with `(S.mapHomologyIso (evaluation j)).hom : (S.map (evaluation j)).homology ⟶ …`; the two types agree only by unfolding Mathlib's plain defs `ShortComplex.homologyFunctor` (no `@[simps]`) and `ShortComplex.FunctorEquivalence.functor`. Our def is unfolded propositionally (`rw [homologyPointwiseIso.eq_1]`), so needs_ours = [].",
+  "task": "port-debt-profinitecohomology-homologycolimit-1",
+  "date": "2026-10-07"
+ },
+ "CFT.ProfiniteCohomology.HomologyColimit::upstream::homologyPointwiseIso_inv_app_app": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.homologyFunctor",
+   "CategoryTheory.ShortComplex.FunctorEquivalence.functor"
+  ],
+  "note": "API lemma (inverse component of the δ iso, new in this task); same Mathlib-only type gap as `homologyPointwiseIso_hom_app_app` (`homologyFunctor`, `FunctorEquivalence.functor`); our def unfolded via `rw [homologyPointwiseIso.eq_1]`, needs_ours = [].",
+  "task": "port-debt-profinitecohomology-homologycolimit-1",
+  "date": "2026-10-07"
+ },
+ "CFT.ProfiniteCohomology.HomologyColimit::upstream::post_functorObj_isIso": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.homologyFunctor",
+   "CategoryTheory.ShortComplex.FunctorEquivalence.functor"
+  ],
+  "note": "RELOCATED, not reduced: the scoped `respectTransparency false` flag (formerly `port-defeq-debt`) and the `change` are gone, and the proof no longer unfolds `homologyPointwiseIso`/`colimitMapShortComplexIso` (it rewrites with their API lemmas `ι_colimitMapShortComplexIso_hom_app` and `ι_colimMap_homologyPointwiseIso_inv_app`; needs_ours = []). The stored term still fails the `.implicit` re-check on Mathlib-only constants: `(homologyFunctor C).obj S`/`.map f` are `S.homology`/`homologyMap f` only by unfolding the plain def `ShortComplex.homologyFunctor` (no `@[simps]`/API lemma upstream), and `((FunctorEquivalence.functor J C).obj S).obj j` is `S.map (evaluation j)` only by unfolding `FunctorEquivalence.functor`. The one crossing is the final `exact (… : T)` stating the colimit-inclusion identity at the `homologyMap` spelling. Upstream fix: `@[simps]` (or `homologyFunctor_obj`/`homologyFunctor_map` rfl lemmas) on `ShortComplex.homologyFunctor`.",
+  "task": "port-debt-profinitecohomology-homologycolimit-1",
+  "date": "2026-10-07"
+ },
+ "CFT.ProfiniteCohomology.HomologyColimit::upstream::ι_colimMap_homologyPointwiseIso_inv_app": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.homologyFunctor",
+   "CategoryTheory.ShortComplex.FunctorEquivalence.functor"
+  ],
+  "note": "API lemma (new in this task): `colimit.ι S.homology j ≫ colim.map (δ.inv.app S)`; `S.homology` vs `(homologyFunctor _).obj S` and `(F₀ ⋙ homologyFunctor _).obj j` vs `(S.map (evaluation j)).homology` agree only by unfolding Mathlib's `homologyFunctor`/`FunctorEquivalence.functor`; needs_ours = [].",
+  "task": "port-debt-profinitecohomology-homologycolimit-1",
+  "date": "2026-10-07"
+ },
+ "CFT.ProfiniteCohomology.HomologyColimit::upstream::ι_colimitMapShortComplexIso_hom_app": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.FunctorEquivalence.functor"
+  ],
+  "note": "API lemma (the β leg, new in this task): the RHS `S.mapNatTrans (colim.ι j) : S.map (evaluation j) ⟶ …` has the LHS's type `F₀.obj j ⟶ …` (`F₀ := (FunctorEquivalence.functor J _).obj S`) only by unfolding Mathlib's `ShortComplex.FunctorEquivalence.functor`; our def is unfolded via `rw [colimitMapShortComplexIso.eq_1]`, needs_ours = [].",
+  "task": "port-debt-profinitecohomology-homologycolimit-1",
+  "date": "2026-10-07"
+ },
  "CFT.ProfiniteCohomology.HomologyDeflationTransitionBridgeCorLayerFull::backward.isDefEq.respectTransparency=false::deflationHomology_transition_bridge_corLayer_hstar": {
   "cause": "construction",
   "needs": [
@@ -1598,30 +1647,6 @@
    "cause": "elab-depth",
    "reason": "The proof (lines 379-405) works in the double dual: after `ext x`/`ext c` it rewrites through characterModuleReflexive, CharacterModule.congr and two `change` steps whose motives contain `CharacterModule (groupCohomology (Rep.trivial ℤ _ ℤ) 2)`-sized terms. Instantiating those deeply nested rewrite motives blows past the default maxRecDepth during elaboration, hence the scoped 4000. Pre-existing port debt, not bump scaffolding.",
    "fix": "Shrink the motives rather than the limit: introduce @[simp] application lemmas for abMapLin, charAbInduced and hTwoZDualIsoAbelianization.hom, and split the assembly into small `have` steps with ascribed types so no single rewrite carries the full double-dual term; then delete the option and rebuild.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
-  },
-  "CFT.ProfiniteCohomology.HomologyColimit::backward.isDefEq.respectTransparency=false::homologyPointwiseIso": {
-   "cause": "port-defeq-debt",
-   "reason": "Both NatIso.ofComponents naturality obligations are discharged by `have hmap ... := rfl` (lines 140-143 and 151-155), definitionally identifying `((E.functor ⋙ (whiskeringRight ...).obj homologyFunctor).obj S).map f` with `ShortComplex.homologyMap (S.mapNatTrans ...)`; each also closes with a bare `rfl`. Those rfl-proofs unfold ShortComplex.FunctorEquivalence.functor, whiskeringRight and homologyFunctor past semireducible boundaries, which strict transparency refuses, so the original port scoped the lax flag onto this definition.",
-   "fix": "Prove the two hmap identities by the simp API instead of rfl (Functor.comp_map, Functor.whiskeringRight_obj_map plus the ShortComplex.FunctorEquivalence simp lemmas), and replace the trailing rfls with the corresponding component lemmas; then drop the scoped option. Self-contained: the file only imports Mathlib.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
-  },
-  "CFT.ProfiniteCohomology.HomologyColimit::backward.isDefEq.respectTransparency=false::colimitMapShortComplexIso": {
-   "cause": "port-defeq-debt",
-   "reason": "The component iso is IsColimit.coconePointUniqueUpToIso into ShortComplex.colimitCocone, whose cocone point is only definitionally `colim.mapShortComplex.obj S` (the docstring says so explicitly); the naturality proof closes each ShortComplex.hom_ext component with `simp [ShortComplex.colimitCocone, π₁, π₂, π₃]` followed by a bare `rfl` (line 187) that crosses that semireducible identification. Strict transparency rejects the unfold, hence the scoped flag from the original port.",
-   "fix": "Make the identification propositional: build the component via ShortComplex.isoMk from three colimit-comparison isos with explicit commuting squares (or add a `colimitCocone_pt` characterization lemma), so the naturality closes by IsColimit.comp_coconePointUniqueUpToIso_hom rewrites instead of rfl; then delete the option.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
-  },
-  "CFT.ProfiniteCohomology.HomologyColimit::backward.isDefEq.respectTransparency=false::post_functorObj_isIso": {
-   "cause": "port-defeq-debt",
-   "reason": "The proof `change`s the goal into the unfolded composite of gIso.hom (lines 266-271), uses `show ... from rfl` to identify `homologyFunctor.map (S.mapNatTrans ...)` with `ShortComplex.homologyMap ...` (273-275), and ends on a bare `rfl` (278) — the file's own comment (line 223) says the β/δ transport 'elaborates heavy ShortComplex/functor-category defeqs'. All three steps need lax transparency to unfold the functor-category composites.",
-   "fix": "Promote the in-proof handles hβ and hφ plus the homologyMap identification to standalone @[simp]/@[reassoc] lemmas about colimitMapShortComplexIso and homologyPointwiseIso components (fixing those two definitions first makes this mostly fall out), so the proof becomes rewriting with no `change`/`rfl` defeq crossings; then drop the scoped flag.",
    "difficulty": "M",
    "test_now": false,
    "depends_on": []

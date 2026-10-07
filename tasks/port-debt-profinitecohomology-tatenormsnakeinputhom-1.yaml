@@ -1,0 +1,86 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-tatenormsnakeinputhom-1
+title: 'Debt reduction: ProfiniteCohomology.TateNormSnakeInputHom — 3 respectTransparency set_option, 0 erw: restate the degree-0
+  Tate homology seam at the goal spelling, else refresh upstream'
+status: open
+priority: default
+depends_on: []
+summary: 'The module carries 3 scoped `backward.isDefEq.respectTransparency false` flags (no `erw`; 12 `change` tactics as
+  soft-debt guardrail), all one defeq family: Mathlib''s `(tateCohomologyFunctor n).obj A` / `HomologicalComplex.homologyFunctor`
+  spelling vs `(tateComplex A).homology n`, plus the ModuleCat left-homology quotient presentation. Every CFT wrapper they
+  touch (tateCohomologyZeroIso, tateCyclesIsoZero, tateZeroπ, normShortComplexZero, tateComplexScZeroIso, normCoinvariantsToInvariants,
+  tateOpcyclesIsoNegOne) is already `@[implicit_reducible]`, and all three sites already carry `upstream` annotations with
+  hidden_needs_ours = 0 — so this is a near-floor, low-yield module. The one honest removal lever is a CFT-side restatement/bridge
+  of the root lemma `tateComplex_homologyπ_zero_eq` at the goal''s exact spelling so the Mathlib `rw`s match at reducible
+  transparency; if that frees the root, sites 2 and 3 fall with it. If not, the F40-compliant outcome is to confirm and refresh
+  the three existing upstream annotations (not remove, not hide).'
+description: |
+  # Debt reduction — `CFT/ProfiniteCohomology/TateNormSnakeInputHom.lean`
+
+  **Task id:** `port-debt-profinitecohomology-tatenormsnakeinputhom-1`
+  **Module (landed):** `CFT.ProfiniteCohomology.TateNormSnakeInputHom` (297 lines; imported by `TateDeltaNegOneSeam.lean`).
+  **Read everything through git only** (`git -C /home/edison/workspace/CFT_clean show port/cft:<path>`); the integration branch is the local ref `port/cft`. Work in a build worktree; never edit the working tree you read from.
+
+  ## Counts before
+  - scoped core `set_option … in` (NOT `linter.*`): **3**, all `backward.isDefEq.respectTransparency false` (lines 92, 156, 217).
+  - `erw`: **0**.
+  - `change` tactics: **12** (lines 186,195,204,229,234,239,246,249,252,257,262,269) — soft debt; a guardrail, **must not rise**.
+  - `maxHeartbeats` / `maxRecDepth`: **0**.
+
+  ## Edison's principle (2026-10-03, F40)
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and **reduction is NOT hiding** — a site counts as reduced only when the line is gone AND the proof is honest at standard transparency.
+
+  ## The no-hiding test (a removal that trips any of these is rejected)
+  - **No `change`/`show`-only bridge.** The dashboard counts `change` as soft debt; the module's `change` count (12) must not increase.
+  - **No flag↔`erw` swap, and no marker moved onto a definition.** Def-level markers *are* the debt (site 3 is already one); do not relocate a marker, do not add a new `@[…]`/`set_option` on any constituent `def`.
+  - **No relocating the flag into a new helper.** A newly-introduced bridge/API lemma must itself typecheck at the standard transparency — it must carry no new `backward.isDefEq.respectTransparency false` (or any scoped core flag), here or in any other module. A helper that needs the flag merely moves the debt; the `respectTransparency` total must genuinely drop. Confirm with `seamprobe.lean` that the NEEDS set **shrinks, not moves**.
+  - **No `simp`/`unfold` of our own `def`** that seamcheck then reports as a hidden `ours` seam; **no file-level option; no `sorry`.**
+  - **No statement or hypothesis change.** `python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/TateNormSnakeInputHom.lean` must print `rule 5 OK` (the file argument is required — `sigdiff port/cft` alone runs over 0 files and passes vacuously).
+  - **Every site that stays ends with a recorded cause** the ledger can hold: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions have `dashboard/definitions/` verdicts.
+
+  ## Why this module is near the floor (read before you start)
+  All three flags are **one defeq family**: Mathlib's `(tateCohomologyFunctor n).obj A` / `HomologicalComplex.homologyFunctor` spelling against `(tateComplex A).homology n`, plus the ModuleCat left-homology quotient presentation (`ShortComplex.moduleCatLeftHomologyData`, `Submodule.Quotient.equiv`, `LinearEquiv.ofEq`). `tateCohomologyFunctor`/`tateComplexFunctor`/`tateComplex` are **plain Mathlib defs** (no CFT `def`; grep finds only comments such as "Mathlib's plain `def tateCohomologyFunctor` … no `obj` API upstream" — and they live in `Mathlib/RepresentationTheory/Homological/TateCohomology/Basic.lean`). Every CFT wrapper the proofs touch is **already tagged `implicit_reducible`**: six of them carry `dashboard/definitions/` verdicts reading `tagged` — `tateCohomologyZeroIso`, `tateCyclesIsoZero`, `normShortComplexZero`, `tateComplexScZeroIso`, `normCoinvariantsToInvariants`, `tateOpcyclesIsoNegOne`; the seventh, `tateZeroπ`, is tagged by the post-hoc `attribute [implicit_reducible] … tateZeroπ` block in `CFT/ProfiniteCohomology/TateCohomologyZero.lean` but has **no separate verdict file** (if you touch it, write one — procedure step 4, F44). So **there is no ours-side tag left to add**, and all three sites already carry `upstream` annotations with `hidden_needs_ours = 0` (`dashboard/annotations.json`, keys `…TateNormSnakeInputHom::backward.isDefEq.respectTransparency=false::{tateComplex_homologyπ_zero_eq, tateNormSnake_comm₂₃_seam, tateNormSnakeInputHom}`, tasks `port-profinitecohomology-l03-3` / `port-slab-03-finalize`). This is a **low-yield** task: expect either one honest restatement that frees the family, or a confirm-and-refresh of the three annotations. Either is a valid F40 outcome; **hiding to drop the count is not.**
+
+  ## Inventory
+  | # | line | declaration | kind | why the flag is load-bearing | honest approach |
+  |---|------|-------------|------|------------------------------|-----------------|
+  | 1 | 92 | `tateComplex_homologyπ_zero_eq` (lemma 102) | respectTransparency | ROOT. Flag raises defeq to `.default` so `rw [HomologicalComplex.π_homologyIsoSc'_hom_assoc, ShortComplex.homologyπ_naturality_assoc, ShortComplex.π_moduleCatCyclesIso_hom_assoc]` (lines 108–110) matches across `(tateCohomologyFunctor 0).obj A` vs `(tateComplex A).homology 0` and the ModuleCat left-homology quotient presentation. Mathlib-only needs, `hidden_needs_ours 0`. | §8 "state lemmas in the goal's spelling" / "normalize first with `dsimp only`": a CFT-side rfl/`@[simp]` bridge about the **Mathlib** functor spelling, then plain `rw`/`dsimp` at reducible. The bridge lemma must compile without any flag. Verify with `seamprobe.lean` the NEEDS set shrinks. |
+  | 2 | 156 | `tateNormSnake_comm₂₃_seam` (lemma 161) | respectTransparency | DOWNSTREAM of #1. `rw [tateComplex_homologyπ_zero_eq, Category.assoc, tateZeroπ_comp_tateZeroCokernelIso_inv]` (line 164) fails without the flag (sibling LHS prints through the same clash). | Re-test after #1; if root is reducible-usable, flag drops. Otherwise keep + refresh upstream annotation. |
+  | 3 | 217 | `tateNormSnakeInputHom` (def 221) | respectTransparency (**def-level = §P3 debt**) | DOWNSTREAM of #2. The three `comm₂₃` fields fail `Type mismatch` at `exact tateNormSnake_comm₂₃_seam T.Xᵢ` because `simp only [Category.assoc, normSnakeL₃XᵢIso_v₂₃, Iso.inv_hom_id, Category.comp_id]` leaves `(… ≫ …inv) ≫ …hom` un-cancelled at `.implicit`. | Re-test fields after #2; remove the def-marker iff they close. **Never relocate the marker.** Otherwise keep + refresh upstream annotation. |
+
+  ## Grouped plan (ordered by yield)
+  1. **Root seam — site 1 (line 92).** The only multi-step proof and the lever for the whole family. Attempt the goal-spelling restatement/bridge; confirm the probe NEEDS shrinks rather than moves, and that the bridge itself needs no flag. If the ModuleCat left-homology presentation resists a single bridge, this stays `upstream`.
+  2. **Downstream rw — site 2 (line 156).** No independent work; re-test the single `rw` at reducible after site 1.
+  3. **Downstream def-marker — site 3 (line 217).** Re-test the three `comm₂₃` fields after site 2; delete the def-level marker iff `Iso.inv_hom_id` fires and each `exact` matches.
+
+  ## Procedure
+  1. Read TechDebt Part I **§8** (defeq & transparency — esp. "state lemmas in the goal's spelling", "normalize first with `dsimp only`", "Where a tag can live", the seam probe §C20), **§10** (`erw` preference order — none here, but the order of honest fixes is §10's), **§13** (proof golf / restructuring). Read the three existing annotations and the six wrapper verdicts cited above (plus the `tateZeroπ` attribute block in `TateCohomologyZero.lean`).
+  2. Work **group by group**, starting at the root (site 1). Respect the per-definition budget (PORT_STANDARD §3: **≤ 25 tool calls per definition**). Use `dashboard/tools/seamprobe.lean` (`seam_rfl`/`seam_exact`/`seam_change`) on a probe copy to read each tactic's NEEDS set before and after; a fix that leaves NEEDS unchanged or larger only moved the seam — revert it.
+  3. After each group: `lake build CFT.ProfiniteCohomology.TateNormSnakeInputHom`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.TateNormSnakeInputHom` and read the `hidden`/`declared` rows. List every undeclared row with a non-empty `needs_ours` from the JSON (F43) — expect none here (`hidden_needs_ours 0`), and confirm it.
+  4. Write **one `dashboard/definitions/<def>.json` verdict per tagged/API-lemma definition** you create or modify, with `task: port-debt-profinitecohomology-tatenormsnakeinputhom-1` (reason, `tried` with fix/outcome/evidence). A new bridge lemma that carries no data needs no verdict, but a tagged def does — including `tateZeroπ` if you touch it (it has none today).
+  5. `dashboard/tools/sweep_erw.py run --files CFT/ProfiniteCohomology/TateNormSnakeInputHom.lean` is allowed **only AFTER** any new tags/API lemmas land, to demote what they freed — there are 0 `erw`, so expect it to be a no-op; do not run it as a sweep.
+  6. For any site that cannot be honestly removed within budget, **confirm and refresh its `upstream` annotation**: current line number, Mathlib `needs` list, `hidden_needs_ours 0`, and (site 3) the def-marker note. Closing the ledger on load-bearing sites is itself a valid part of the task (F40).
+
+  ## Exit criteria
+  - Module **green** (`lake build` of the module and its downstream closure, i.e. `CFT.ProfiniteCohomology.TateDeltaNegOneSeam`).
+  - **GATE PASS**: run the gate as the orchestrator does when the module has ours-bearing FAIL rows — `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (F42); never disable `cache=none` for speed.
+  - **hidden `ours` = 0** (both the gate's change-measure line and the module's own undeclared-rows scan from the seamcheck JSON, F43).
+  - `set_option` and `erw` counts **strictly lower**, OR every remaining site **annotated with a cause the ledger can hold** (`upstream` naming the Mathlib decl, or `construction` with per-def verdicts). No new scoped core flag may appear in this or any other module.
+  - `change` count **not higher** than 12.
+  - `python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/TateNormSnakeInputHom.lean` prints **`rule 5 OK`** (the file argument is required; `sigdiff port/cft` with no file passes vacuously over 0 files).
+  - **Notes record before/after counts** (`set_option`/`erw`/`change`), seamcheck before/after, `GATE PASS`, and a **per-site outcome table** (removed | kept+annotated, with evidence).
+  - A **Lessons:** block of 1–5 bullets for the next finalize to harvest.
+
+  ## If a session runs out
+  Commit the green work (branch first if on a default branch; never commit a red tree), leave the task **status open**, and write `notes:` with the per-site state reached (which group is done, which flag is still in place and why, the last seamcheck/gate result, and the next concrete step). A partially-reduced module with refreshed annotations is a valid intermediate state; a red build is not.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/TateNormSnakeInputHom.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 12, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.

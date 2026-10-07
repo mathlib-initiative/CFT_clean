@@ -1,0 +1,89 @@
+schema_version: '1'
+id: port-debt-profinitecup-compatdefllayerbothprofinite-1
+title: 'Debt reduction: CompatDeflLayerBothProfinite — 3 set_option, 0 erw: cheaper-proof the maxRecDepth, revalidate 2 upstream
+  respectTransparency seams'
+status: open
+priority: default
+depends_on: []
+summary: 'Module CFT/ProfiniteCup/CompatDeflLayerBothProfinite.lean has 3 core scoped set_options (2 backward.isDefEq.respectTransparency.types=false,
+  1 maxRecDepth 4000), 0 erw, 0 change. The two respectTransparency.types sites already carry upstream annotations (Representation.tprod;
+  Rep.quotientToInvariantsFunctor), checked needs_ours-empty in port-profinitecup-l29-1 — the ledger already holds them; revalidate
+  and only attempt removal if cheap. The real target is the un-annotated maxRecDepth 4000 on deflLayer_chainLeibniz_both_profinite:
+  term-depth from the migrated Fintype.ofFinite Tate coefficients in the final 12-lemma botFwdCoeff rw-chain. Honest fix is
+  a cheaper/restructured proof that drops the cap to default and removes the line; if the instance-path depth is irreducible,
+  lower the cap to the measured minimum, keep the FACT-1 comment, and flag the ledger gap (no annotation cause exists for
+  a bare resource bound).'
+description: |
+  # Debt reduction — `CFT/ProfiniteCup/CompatDeflLayerBothProfinite.lean`
+
+  **Task id:** `port-debt-profinitecup-compatdefllayerbothprofinite-1`
+  **Module:** `CFT/ProfiniteCup/CompatDeflLayerBothProfinite.lean` (597 lines, read via `git -C . show port/cft:<path>` — never the working tree).
+
+  ## Counts before
+  - Core scoped `set_option … in` (non-linter): **3** — 2× `backward.isDefEq.respectTransparency.types false` (lines 339, 467), 1× `maxRecDepth 4000` (line 473). No `linter.*` options.
+  - `erw`: **0** (none anywhere, including comments).
+  - `change`: **0** (the soft-debt counter; it must not rise).
+
+  ## Edison's principle (one sentence)
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and a site is reduced only when the line is **gone and the proof is honest at standard transparency** — never by hiding the debt.
+
+  ## The no-hiding test (a reduction must pass all five)
+  - The `set_option … in` line (or `erw`) is actually **removed** — not swapped for another marker.
+  - No `change`/`show`-only bridge stands in for it (dashboard counts `change` as soft debt; the count must **not rise** above 0).
+  - No `erw`↔flag swap, no marker moved onto a `def`, no `simp`/`unfold` of **our own** def that seamcheck then flags as a hidden `ours` seam, no file-level option, no `sorry`.
+  - No statement/hypothesis change: `python3 scripts/port_gate_check.py sigdiff port/cft` (or the gate's sigdiff) on this module must print **rule 5 OK**.
+  - Any site that **stays** ends with a reason the ledger can hold: an `upstream` annotation naming the Mathlib declaration, a `construction` annotation whose definitions have `dashboard/definitions/` verdicts, or — for a load-bearing `maxRecDepth`/`maxHeartbeats` term-depth/perf bound — an `elab-depth`/`perf` annotation with `needs: []` (precedent: `CFT.Cup.DiagonalNegPos::maxRecDepth=4000`, `CFT.Cup.DiagonalMixedRHS::maxRecDepth=8000`).
+
+  ## Inventory
+
+  | Line | Decl | Kind | Text | Why it's there | Annotation today |
+  |---|---|---|---|---|---|
+  | 339 | `botFwdCoeff_cochainCup` | respectTransparency.types | `set_option backward.isDefEq.respectTransparency.types false in` | Closing `rw [… ← hbridge]; rw [DiagonalApprox.botRelabel]; rfl` matches `res (A⊗B)` vs `res A ⊗ res B` (Mathlib `Representation.tprod`/`Rep.of_tensor`) only at `.default` (see the 315-316 comment on the preceding helper: sides have "only default-defeq" sources). | **cause=upstream, needs [`Representation.tprod`]** (a `convention.json` constant); checked `port-profinitecup-l29-1`, seamcheck needs_ours empty. |
+  | 467 | `deflLayer_chainLeibniz_both_profinite` | respectTransparency.types | `set_option backward.isDefEq.respectTransparency.types false in` | `have hbuild := deflLayer_chainLeibniz_both (S.map (Rep.quotientToInvariantsFunctor W)) …` — the `S.map …` layer carriers must isDefEq the explicit `Rep.quotientToInvariants S.Xᵢ W` / `fixedRepMap` the finite-ambient heart expects; `ShortComplex.map` reduces to those components only at `.default`. | **cause=upstream, needs [`Rep.quotientToInvariantsFunctor`]**; checked `port-profinitecup-l29-1`, seamcheck needs_ours empty. |
+  | 473 | `deflLayer_chainLeibniz_both_profinite` | maxRecDepth | `set_option maxRecDepth 4000 in` | FACT-1 comment (470-472): migrated uniform `Fintype.ofFinite` Tate coefficients deepen the final `botFwdCoeff`/`eqToHom` rw-chain **term** past default recursion (512). Term depth, not an instance loop. The depth source is the one monolithic 11-step `rw` at 586-592. | **none** — the real target. If it cannot be dropped to ≤ default it is **annotatable** `cause=elab-depth, needs []` (precedent `CFT.Cup.DiagonalNegPos::maxRecDepth=4000`); NOT a ledger gap. |
+
+  Definitions the proofs lean on are **already** tagged/api-lemma'd with verdicts (do not re-tag; cite them if you touch): `CFT.Cup.botFwdCoeff` (tagged, `port-profinitecup-l28-1`), `CFT.ProfiniteCup.botBwdCoeff` (tagged, defined here at 223-230, `port-profinitecup-l29-1`), `CFT.Cup.botRelabelNegCochain` (api-lemma, `port-profinitecup-l29-1`), `CFT.ProfiniteCup.fixedTensorPairing` (tagged, `port-profinitecup-l26-1`), `CFT.Cup.cochainCup` (tagged, `port-cup-l07-1`).
+
+  ## Grouped plan (ordered by yield)
+
+  **Group 1 — `maxRecDepth 4000` (line 473). Highest yield: the only un-annotated and only removable site.**
+  1. Split the monolithic 11-step `rw` (586-592: `botFwdCoeff_add, _zsmul, _d_comp, _eqToHom_comp ×2 (explicit i/j + by ring), _cochainCup ×3, _botRelabelNegCochain, _botBwdCoeff ×2`) into staged `have hk : … := by rw […]` equalities, then assemble — so no single term recurses to 4000.
+  2. Pin the instance path (§8): `have hf : Finite (G ⧸ W) := …; have h : ‹Fintype _› = @Fintype.ofFinite _ hf := Subsingleton.elim _ _; subst h` (`hf` an opaque `have`, or `subst` fails "occurs at"; note the theorem's own comment at 496-503 says `Fintype (G ⧸ W)` resolves to the *global* `instFintypeQuotientOpenNormal`, so `subst` of a global instance may not be substitutable — fall through to step 3 if so), so the term stops recursing through the migrated `Fintype.ofFinite`.
+  3. Binary-search the minimum cap on a scratch file (`lake env lean .lake/scratch/X.lean`, ~3-5 s/attempt, §13). If the restructured proof builds at ≤ default (512), **delete the line** — site reduced. If depth is genuinely irreducible, lower the cap to the measured minimum, keep the FACT-1 comment, **and record a ledger annotation** `CFT.ProfiniteCup.CompatDeflLayerBothProfinite::maxRecDepth=<measured-N>::deflLayer_chainLeibniz_both_profinite` with `cause: elab-depth`, `needs: []`, `task: port-debt-profinitecup-compatdefllayerbothprofinite-1`, and a note (load-bearing: removing gives "maximum recursion depth"; captured=false / DEFAULT-FAIL; term depth per FACT-1; no CFT def load-bearing — **verify** this the DiagonalNegPos way, a module/local-irreducible compile of the tagged defs `botFwdCoeff`/`cochainCup`/`botBwdCoeff`/`fixedTensorPairing` that still builds). This is a cause the ledger already holds (7 `maxRecDepth` keys, 4 of them `cause=elab-depth needs=[]`) — do **not** "flag a gap for finalize".
+
+  **Group 2 — `respectTransparency.types` on the theorem (line 467). Revalidate; attempt only if cheap.**
+  Re-run seamcheck on current `port/cft`; confirm the theorem's row still has `needs_ours` empty, `needs [Rep.quotientToInvariantsFunctor]`. Within the per-definition budget, try our own `@[simp]`/API lemmas giving `(S.map (Rep.quotientToInvariantsFunctor W)).X₁ = Rep.quotientToInvariants S.X₁ W` (and `.f`/`.g` = `fixedRepMap`) at our spelling so `have hbuild :=` elaborates at `.implicit`. `Rep.quotientToInvariantsFunctor` is Mathlib's — if ours can't bridge it, **keep** with the re-confirmed `upstream` annotation.
+
+  **Group 3 — `respectTransparency.types` on `botFwdCoeff_cochainCup` (line 339). Revalidate; attempt only if cheap.**
+  Re-run seamcheck; confirm `needs_ours` empty, `needs [Representation.tprod]`. Within budget, try an `@[simp]`/API restatement of the `res (A⊗B)` vs `res A ⊗ res B` (`Rep.of_tensor`/`Representation.tprod`) reconciliation at the goal spelling so the closing `rw`/`rfl` matches at `.implicit`. If Mathlib-side-only, **keep** with the re-confirmed `upstream` annotation.
+
+  ## Procedure
+  1. **Read first:** TechDebt Part I §8 (Defeq & transparency — the `respectTransparency` mechanism, `Subsingleton.elim`/`subst` for `Fintype.ofFinite`, the absorber/`with_implicit` test), §10 (`erw` removal order of preference), §13 (proof golf — stage `have`s, `simp [-lemma]`, `lake env lean` scratch loop). §9 placement traps: `set_option … in` sits **above** the docstring, and §9 trap 2 is that on a declared theorem `omit … in` normally goes **above** `set_option backward.isDefEq.respectTransparency false in` (the reverse single-flag order builds but reads `declared:false`). The theorem here already stacks, in this exact order, `467 set_option respectTransparency.types in` → `468 open CFT.Cup in` → `469 omit [TotallyDisconnectedSpace G] in` → `470-472 FACT-1 comment` → `473 set_option maxRecDepth 4000 in` → docstring → `theorem` (494). This stack currently reads `declared:true` (the annotations were validated against it) — **do not reshuffle it**. When you delete line 473, keep the remaining `set_option`/`open`/`omit`/comment lines contiguous above the docstring, and **re-run seamcheck to confirm BOTH flags (467's row especially) still read `declared:true`** before trusting any `needs_ours` reading (F42/F43).
+  2. **Work group by group**, Group 1 first (the removable one).
+  3. **After each group:** `lake build CFT.ProfiniteCup.CompatDeflLayerBothProfinite`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCup.CompatDeflLayerBothProfinite` and read the **hidden** and **declared** rows. If any `ours`-bearing FAIL row appears, re-run as the orchestrator does — `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (F42: `--cache none` runs `superset-ours` and over-reports; decide a superset row by `min` or a local-irreducible compile, never treat it as real). Per F43, your inventory is the **module's own** undeclared rows with non-empty `needs_ours` from the JSON, **not** the gate's change-relative "hidden ours" line.
+  4. **Verdicts & annotations:** write one `dashboard/definitions/<def>.json` per def you newly tag or per API-lemma def you add, with `task: port-debt-profinitecup-compatdefllayerbothprofinite-1`, the fix, outcome, and seamcheck evidence. Do not re-tag the already-verdicted defs above. For any site that **stays**, add/refresh its `dashboard/annotations.json` entry: the two respectTransparency rows keep their `upstream` entries (re-confirm the note), and a retained `maxRecDepth` gets the `elab-depth` entry described in Group 1 step 3.
+  5. **`sweep_erw.py`:** N/A here (0 `erw`). If a restatement ever frees an `erw` elsewhere it is allowed only **after** tags/API lemmas: `python3 dashboard/tools/sweep_erw.py run --files CFT/ProfiniteCup/CompatDeflLayerBothProfinite.lean`.
+
+  ## Exit criteria
+  - Module green: `lake build CFT.ProfiniteCup.CompatDeflLayerBothProfinite`.
+  - **GATE PASS** (run the orchestrator-style gate if any `ours`-bearing FAIL row appeared).
+  - Hidden `ours` = 0 (confirmed from the seamcheck JSON rows, F43-style, not the gate's change line).
+  - `set_option` and `erw` counts **strictly lower**, OR every remaining site annotated with a cause the ledger can hold: the two `respectTransparency.types` sites already carry `upstream` annotations (re-confirm their `needs_ours`-empty, `declared:true` status); the `maxRecDepth` site is either **dropped** (cap ≤ default, line deleted) or **kept with a new `elab-depth` annotation** at the measured-minimum cap.
+  - `change` count **not higher** (stays 0).
+  - sigdiff vs `port/cft` prints **rule 5 OK**.
+  - Notes record before/after counts and a **per-site outcome table** (removed / kept-annotated-upstream / kept-annotated-elab-depth-with-measured-cap).
+  - A **Lessons:** block of 1-5 bullets.
+
+  ## If a session runs out
+  Commit the green work (branch first if on a default branch; never commit a red module), leave the task status **open**, and write `notes:` with: before/after counts, which group you finished, the exact seamcheck command + the hidden/declared rows you saw, and the next step for the unfinished group. Commit message ends with `Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>`.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCup/CompatDeflLayerBothProfinite.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 1}.

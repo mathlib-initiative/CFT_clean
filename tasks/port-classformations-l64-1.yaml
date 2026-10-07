@@ -110,6 +110,8 @@ notes: |
     closing `rfl` does the work at default transparency (a hidden seam), so the declared, annotated marker is kept.
   - POST: the inline `hnat`/`hCPiso`/`hbridge` (+ defeq `rfl`) replaced by the extracted `tateCP_mapIso_inv_comp_refl_inv` at
     `P := (asIso mor).symm`, rewritten with `Functor.mapIso_inv, Iso.symm_inv, asIso_hom` (57 -> 36 lines).
+  Merge race (worktree_000585): l64-2 (670b7acbc) also tagged `cofinalNonposASideFactor`; conflict resolved to ONE
+    `attribute [implicit_reducible]` line (kept the specific comment); verdict files union-merged (`tagged`). Gate re-run green.
   Lessons:
   - Next time, run the six-module warning pass as three scripted rounds from one build log each (letI→let, `omit` insertion, unused
     simp args), and insert `omit` *after* every edit that shifts lines — a stale log put simp-argument deletions on the wrong lines.

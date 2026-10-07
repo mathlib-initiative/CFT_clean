@@ -105,8 +105,7 @@ theorem residualNonposHomKer_eq_comap (V W : OpenNormalSubgroup G)
         = QuotientGroup.mk g := by
       change cofinalResidualQuotientEquiv W
           (QuotientGroup.mk' _ (QuotientGroup.mk' _ g)) = _
-      erw [cofinalResidualQuotientEquiv, reciprocityQuotientEquiv_mk]
-      rfl
+      exact QuotientGroup.quotientQuotientEquivQuotient_apply_mk _ _ _ g
     rw [he]
     constructor
     · rintro ⟨u, hu, huv⟩
@@ -360,7 +359,6 @@ theorem residualNonposHomIhomTrivial (V W : OpenNormalSubgroup G)
   -- close the internal-hom triviality via the generic factor-triviality helper
   exact ihom_apply_eq_self_of_apply_eq_one s hXid hYid v
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Nonpos Hom-side residual layer coefficient iso** (`φQ` input to the general
 deflation transport lemma): the `k = ℤ` instantiation of the generic
 `layerCompatIsoOfTrivial` at the residual collapse `e = cofinalResidualQuotientEquiv W`,
@@ -875,9 +873,8 @@ theorem cofinalNonposHomSideLayerResidualPrimalMatchPOST (i : ℤ) (hi : i ≤ 0
         = QuotientGroup.mk (QuotientGroup.mk g)
       rw [QuotientGroup.congr_mk]
       have he : cofinalResidualQuotientEquiv W
-          (QuotientGroup.mk (QuotientGroup.mk g)) = QuotientGroup.mk g := by
-        erw [cofinalResidualQuotientEquiv, reciprocityQuotientEquiv_mk]
-        rfl
+          (QuotientGroup.mk (QuotientGroup.mk g)) = QuotientGroup.mk g :=
+        QuotientGroup.quotientQuotientEquivQuotient_apply_mk _ _ _ g
       rw [he]
     simp only [MulEquiv.trans_apply, MulEquiv.symm_symm, MulEquiv.refl_apply]
     rw [hQQ, hInf, hMid, hKer, hRes]

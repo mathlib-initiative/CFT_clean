@@ -133,6 +133,7 @@ noncomputable def nonposHomHfixCFreeDeflInputTransport (i : ℤ)
       (Iso.refl (Rep.res (cofinalResidualQuotientEquiv W).toMonoidHom
         ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj (Rep.quotientToInvariants C (W : Subgroup G))))) i).inv
 
+omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] [Module.Free ℤ A] in
 /-- **Honest (hfixC-free) STEP-A coefficient-naturality SQUARE of the reduced-Hom-layer
 deflation.**  Because the honest collapse coefficient relabel is only a MORPHISM
 `φ = residualNonposHomCollapseCoeffMor : res q̄ (ihom Apar Cpar) ⟶ res e (ihom A^W C^W)`
@@ -174,16 +175,16 @@ theorem nonposHomHfixCFreeDeflStepANatSquare (i : ℤ) (hi : i ≤ 0)
             (Rep.res (cofinalResidualQuotientEquiv W).toMonoidHom
               ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj (Rep.quotientToInvariants C (W : Subgroup G))))
             (cofinalNonposReducedQuot V W hVW).ker i hi := by
-  letI : (V : Subgroup G).Normal := V.isNormal'
-  letI : (W : Subgroup G).Normal := W.isNormal'
-  letI : ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))).Normal :=
+  let : (V : Subgroup G).Normal := V.isNormal'
+  let : (W : Subgroup G).Normal := W.isNormal'
+  let : ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))).Normal :=
     Subgroup.Normal.map V.isNormal' _ (QuotientGroup.mk'_surjective _)
-  letI : ((W : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G))).Normal :=
+  let : ((W : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G))).Normal :=
     Subgroup.Normal.map W.isNormal' _ (QuotientGroup.mk'_surjective _)
-  letI : Fintype (G ⧸ (W : Subgroup G)) := Fintype.ofFinite _
-  letI : Fintype ((G ⧸ (W : Subgroup G)) ⧸
+  let : Fintype (G ⧸ (W : Subgroup G)) := Fintype.ofFinite _
+  let : Fintype ((G ⧸ (W : Subgroup G)) ⧸
       ((W : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G)))) := Fintype.ofFinite _
-  letI : Fintype ↥(cofinalNonposReducedQuot V W hVW).ker := Fintype.ofFinite _
+  let : Fintype ↥(cofinalNonposReducedQuot V W hVW).ker := Fintype.ofFinite _
   exact CFT.ProfiniteCohomology.deflation_naturality
     (residualNonposHomCollapseCoeffMor A C V W hVW hfixA)
     (cofinalNonposReducedQuot V W hVW).ker i hi

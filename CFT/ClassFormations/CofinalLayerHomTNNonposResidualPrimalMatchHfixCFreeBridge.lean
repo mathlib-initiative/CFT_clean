@@ -49,9 +49,6 @@ universe u v w
 
 open CFT.Foundations (tateCohomologyIsoOfCompatiblePair)
 
--- FACT-1 (finite-refactor): canonical enumeration file-wide; binders generalized.
-attribute [local instance] Fintype.ofFinite
-
 section GenericReflBridge
 
 variable {k : Type u} [CommRing k]
@@ -124,6 +121,12 @@ end GenericReflBridge
 
 section CPRefl
 
+/-- Canonical `Fintype` enumeration of a `Finite` group, for the Tate complexes of
+`tateCP_inv_comp_refl_hom` (whose statement binds `[Finite H₁] [Finite H₂]`). -/
+private noncomputable local instance instFintypeOfFiniteHfixCFreeBridge (α : Type*) [Finite α] :
+    Fintype α :=
+  Fintype.ofFinite α
+
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **`CP(e,φ).inv ≫ CP(e,refl).hom = map φ.inv`.**  For a fixed group iso `e` and
 *any* coefficient iso `φ : res e B ≅ A`, composing the compatible-pair Tate iso's
@@ -184,6 +187,9 @@ noncomputable def residualNonposHomBridgeIso (V W : OpenNormalSubgroup G)
       Rep.quotientToInvariants (Rep.res (cofinalResidualQuotientEquiv W).toMonoidHom
           ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj (Rep.quotientToInvariants C (W : Subgroup G))))
         (cofinalNonposReducedQuot V W hVW).ker :=
+  -- `hfixA` is part of port-source's interface (the honest STEP-B inputs); the bridge
+  -- itself does not need it.
+  have _ := hfixA
   letI : (V : Subgroup G).Normal := V.isNormal'
   letI : (W : Subgroup G).Normal := W.isNormal'
   fixedRepReflBridgeIso (cofinalResidualQuotientEquiv W)
@@ -191,9 +197,10 @@ noncomputable def residualNonposHomBridgeIso (V W : OpenNormalSubgroup G)
     (Foundations.quotOfQuot (W : Subgroup G) (V : Subgroup G))
     (cofinalNonposReducedQuot V W hVW).ker
     (residualNonposHomQuotEquiv V W hVW)
-    (fun z => rfl)
+    (fun _ => rfl)
     (residualNonposHomKer_eq_comap V W hVW)
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- Underlying-vector action of `residualNonposHomBridgeIso.hom`: identity on `M`. -/
 @[simp]
 lemma residualNonposHomBridgeIso_hom_apply_coe (V W : OpenNormalSubgroup G)
@@ -214,6 +221,7 @@ lemma residualNonposHomBridgeIso_hom_apply_coe (V W : OpenNormalSubgroup G)
       (x : ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj (Rep.quotientToInvariants C (W : Subgroup G)))) :=
   rfl
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Structural bridge lemma** reconciling `map (residualNonposHomLayerCompatMor)` with
 `map (quotToInv q̄.ker |>.map collapse) ≫ CP(eQ, bridge).inv ≫ CP(eQ, refl).hom`, so the
 honest deflation-core assembly (parent `…-3-B`) can consume PURE + POST.  Purely

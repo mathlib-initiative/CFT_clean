@@ -91,6 +91,7 @@ noncomputable def cofinalNonposGenuineAInputTransport (i : ℤ)
   (_root_.tateCohomologyFunctor i).mapIso
     (residualNonposHomCoeffReconGenuine A C W V hVW hfixA)
 
+omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] [Module.Free ℤ A] in
 /-- **GENUINE coefficient clause** (deliverable of
 `class-formations-8-1-1-1-2-1-3-1-2-2-1-1-3-3-6`).
 
@@ -179,14 +180,11 @@ theorem cofinalNonposReducedHomTransition_eq_finiteHeartHomDeflationGenuineMul (
     finiteHeartHomDeflationGenuineMul] at happ ⊢
   simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
     AddEquiv.toMultiplicative_apply_apply, AddEquiv.toMultiplicative_apply_symm_apply,
-    AddEquiv.toAddMonoidHom_eq_coe, AddMonoidHom.toMultiplicative_apply_apply,
-    AddMonoidHom.coe_coe, AddEquiv.coe_mk, AddHom.toFun_eq_coe, LinearMap.coe_toAddHom,
-    LinearEquiv.invFun_eq_symm, Equiv.coe_fn_mk, toAdd_ofAdd, LinearEquiv.coe_toAddEquiv,
+    AddMonoidHom.toMultiplicative_apply_apply, toAdd_ofAdd, LinearEquiv.coe_toAddEquiv,
     LinearEquiv.coe_addEquiv_apply, LinearMap.toAddMonoidHom_coe,
-    CategoryTheory.Iso.toLinearMap_toLinearEquiv, CategoryTheory.Iso.toLinearEquiv_apply,
-    CategoryTheory.Iso.toLinearEquiv_symm, Functor.mapIso_hom, Iso.trans_hom,
-    Iso.symm_hom, Functor.map_comp, ModuleCat.hom_comp, LinearMap.comp_apply,
-    ModuleCat.inv_hom_apply, ModuleCat.hom_inv_apply] at happ ⊢
-  convert happ using 2 <;> rfl
+    CategoryTheory.Iso.toLinearEquiv_apply, Functor.mapIso_hom, ModuleCat.hom_comp,
+    LinearMap.comp_apply, ModuleCat.inv_hom_apply] at happ ⊢
+  convert happ using 2
+  rfl
 
 end CFT.ClassFormations

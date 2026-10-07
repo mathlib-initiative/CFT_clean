@@ -89,6 +89,7 @@ private theorem fixedRep_apply_eq_one_of_fixedBy {k H : Type} [CommRing k] [Grou
   change A.ρ u (x : A.V) = (x : A.V)
   exact hfix (x : A.V) u hu
 
+omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Honest (hfixC-free) PRE reconciliation lemma** (source side) for the nonpos
 deflation transport — the honest analogue of
@@ -135,16 +136,16 @@ theorem cofinalNonposHomSideLayerResidualPrimalMatchHfixCFreePRE (i : ℤ)
         ≫ (Foundations.tateCohomologyIsoOfCompatiblePair (cofinalResidualQuotientEquiv W)
             (Iso.refl (Rep.res (cofinalResidualQuotientEquiv W).toMonoidHom
               ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj (Rep.quotientToInvariants C (W : Subgroup G))))) i).inv := by
-  letI : (V : Subgroup G).Normal := V.isNormal'
-  letI : (W : Subgroup G).Normal := W.isNormal'
-  letI : ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))).Normal :=
+  let : (V : Subgroup G).Normal := V.isNormal'
+  let : (W : Subgroup G).Normal := W.isNormal'
+  let : ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))).Normal :=
     Subgroup.Normal.map V.isNormal' _ (QuotientGroup.mk'_surjective _)
-  letI : ((W : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G))).Normal :=
+  let : ((W : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G))).Normal :=
     Subgroup.Normal.map W.isNormal' _ (QuotientGroup.mk'_surjective _)
-  letI : DecidableEq (G ⧸ (W : Subgroup G)) := Classical.decEq _
-  letI : Fintype ((G ⧸ (W : Subgroup G)) ⧸
+  let : DecidableEq (G ⧸ (W : Subgroup G)) := Classical.decEq _
+  let : Fintype ((G ⧸ (W : Subgroup G)) ⧸
       ((W : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G)))) := Fintype.ofFinite _
-  letI : DecidableEq ((G ⧸ (W : Subgroup G)) ⧸
+  let : DecidableEq ((G ⧸ (W : Subgroup G)) ⧸
       ((W : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G)))) := Classical.decEq _
   -- The *pure* residual-collapse iso `P : res e (ihom A^W C^W) ≅ ihom A^W-par C^W-par`
   -- (identical to the `P` set inside the Route-1 PRE proof).
@@ -370,7 +371,7 @@ theorem layerCompatMorOfTrivial_isIso {k : Type} [CommRing k]
   set mor := layerCompatMorOfTrivial e φ S₂ S₁ eQ hcompat hfix with hmor
   -- Forward underlying linear map.
   let L : (Rep.quotientToInvariants D S₁).V ≃ₗ[k] (Rep.res eQ.toMonoidHom (Rep.quotientToInvariants B S₂)).V :=
-    LinearEquiv.ofLinear mor.hom.toLinearMap ginv
+    LinearEquiv.ofLinearMap mor.hom.toLinearMap ginv
       (LinearMap.ext hright) (LinearMap.ext hleft)
   let iso : Rep.quotientToInvariants D S₁ ≅ Rep.res eQ.toMonoidHom (Rep.quotientToInvariants B S₂) :=
     Rep.mkIso (Representation.Equiv.mk L mor.hom.isIntertwining')
@@ -398,6 +399,8 @@ noncomputable def reindexAinvMap (V W : OpenNormalSubgroup G)
   { toFun := fun b => ⟨b.1.1, fun g => b.1.2 ⟨g.1, hVW g.2⟩⟩
     map_add' := fun b b' => by apply Subtype.ext; rfl
     map_smul' := fun c b => by apply Subtype.ext; rfl }
+
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- The values of an `S₂ = quotOfQuot W V`-fixed element `y` of `ihom(A^W)(C^W)` are
 `V`-fixed (so land in `C^V`); needs only `hfixA` (via `A^W.ρ (mk' W v) = id`). -/
@@ -418,9 +421,11 @@ lemma sfixedImageVfixed (V W : OpenNormalSubgroup G)
             from y.1) a).1)
       = (((show (Rep.quotientToInvariants A (W : Subgroup G)).V →ₗ[ℤ] (Rep.quotientToInvariants C (W : Subgroup G)).V
             from y.1) a).1) := by
-  letI : (W : Subgroup G).Normal := W.isNormal'
-  letI : Module ℤ (↑(Rep.quotientToInvariants A (W : Subgroup G)) : Type) := (Rep.quotientToInvariants A (W : Subgroup G)).hV2
-  letI : Module ℤ (↑(Rep.quotientToInvariants C (W : Subgroup G)) : Type) := (Rep.quotientToInvariants C (W : Subgroup G)).hV2
+  -- `hVW` is part of port-source's interface; this computation does not need it.
+  have _ := hVW
+  let : (W : Subgroup G).Normal := W.isNormal'
+  let : Module ℤ (↑(Rep.quotientToInvariants A (W : Subgroup G)) : Type) := (Rep.quotientToInvariants A (W : Subgroup G)).hV2
+  let : Module ℤ (↑(Rep.quotientToInvariants C (W : Subgroup G)) : Type) := (Rep.quotientToInvariants C (W : Subgroup G)).hV2
   have hs : QuotientGroup.mk' (W : Subgroup G) v.1 ∈
       Foundations.quotOfQuot (W : Subgroup G) (V : Subgroup G) := Subgroup.mem_map_of_mem _ v.2
   have hy := y.2 ⟨QuotientGroup.mk' (W : Subgroup G) v.1, hs⟩
@@ -438,6 +443,7 @@ lemma sfixedImageVfixed (V W : OpenNormalSubgroup G)
   change _ = (C.ρ v.1 _) at hcoe
   exact hcoe.symm
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- Reindex roundtrip `reindexAinvMap ∘ collapseReindexA = id` on `A^W`-vectors
 (both sides have the same underlying `A`-vector; needs only `W ≤ V`). -/
 lemma reindexAinvMap_collapseReindexA (V W : OpenNormalSubgroup G)
@@ -450,13 +456,14 @@ lemma reindexAinvMap_collapseReindexA (V W : OpenNormalSubgroup G)
     letI : ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))).Normal :=
       Subgroup.Normal.map V.isNormal' _ (QuotientGroup.mk'_surjective _)
     reindexAinvMap A V W hVW (collapseReindexA A V W hVW hfixA a) = a := by
-  letI : (V : Subgroup G).Normal := V.isNormal'
-  letI : (W : Subgroup G).Normal := W.isNormal'
-  letI : ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))).Normal :=
+  let : (V : Subgroup G).Normal := V.isNormal'
+  let : (W : Subgroup G).Normal := W.isNormal'
+  let : ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))).Normal :=
     Subgroup.Normal.map V.isNormal' _ (QuotientGroup.mk'_surjective _)
   apply Subtype.ext
   rfl
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- Reindex roundtrip `collapseReindexA ∘ reindexAinvMap = id` on `A^V-par`-vectors
 (both sides have the same underlying `A`-vector; needs only `W ≤ V`). -/
 lemma collapseReindexA_reindexAinvMap (V W : OpenNormalSubgroup G)
@@ -472,9 +479,9 @@ lemma collapseReindexA_reindexAinvMap (V W : OpenNormalSubgroup G)
     letI : ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))).Normal :=
       Subgroup.Normal.map V.isNormal' _ (QuotientGroup.mk'_surjective _)
     collapseReindexA A V W hVW hfixA (reindexAinvMap A V W hVW b) = b := by
-  letI : (V : Subgroup G).Normal := V.isNormal'
-  letI : (W : Subgroup G).Normal := W.isNormal'
-  letI : ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))).Normal :=
+  let : (V : Subgroup G).Normal := V.isNormal'
+  let : (W : Subgroup G).Normal := W.isNormal'
+  let : ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))).Normal :=
     Subgroup.Normal.map V.isNormal' _ (QuotientGroup.mk'_surjective _)
   apply Subtype.ext
   apply Subtype.ext
@@ -586,10 +593,11 @@ noncomputable def residualNonposHomLayerCompatPreimage (V W : OpenNormalSubgroup
         (Rep.quotientToInvariants (Rep.quotientToInvariants C (V : Subgroup G))
           ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))))).V := x1
   ⟨x1D, (Representation.mem_invariants _ _).2 (fun g => by
-    show (Rep.res (cofinalNonposReducedQuot V W hVW) _).ρ (g : _) x1D = x1D
+    change (Rep.res (cofinalNonposReducedQuot V W hVW) _).ρ (g : _) x1D = x1D
     rw [Rep.res_obj_ρ, MonoidHom.comp_apply, MonoidHom.mem_ker.mp g.2, map_one]
     rfl)⟩
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Underlying-vector action of `residualNonposHomLayerCompatPreimage`.**  Its value
 at `b` is (on underlying `C`-vectors) `y` applied to the `A`-reindex of `b`, i.e.
 `(y (reindexAinvMap b)).1` — the honest fixed-layer inverse action, dual to
@@ -630,6 +638,7 @@ lemma residualNonposHomLayerCompatPreimage_apply_coe (V W : OpenNormalSubgroup G
             from y.1) (reindexAinvMap A V W hVW b)).1) := by
   rfl
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Underlying-vector action of `residualNonposHomLayerCompatMor`.**  On underlying
 `C`-vectors the honest layer-compat morphism applied to `x` and evaluated at `a` is
 `x` applied to the `V`-par reindexing of `a` (`collapseReindexA`); this is just the
@@ -707,6 +716,7 @@ theorem layerCompatMorOfTrivial_isIso_of_bijective {k : Type} [CommRing k]
   rw [hhom]
   infer_instance
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Surjectivity of the honest layer-compat morphism's underlying map** (hfixC-free).
 The fixed-layer preimage `residualNonposHomLayerCompatPreimage` is a section: on
 underlying vectors `mor.hom (pre y)` applied at `a` reindexes `a` forward
@@ -719,17 +729,17 @@ theorem residualNonposHomLayerCompatMor_hom_surjective
     (hfixA : IsFixedBy A (V : Subgroup G)) :
     Function.Surjective
       (fun x => (residualNonposHomLayerCompatMor A C V W hVW hfixA).hom x) := by
-  letI : (V : Subgroup G).Normal := V.isNormal'
-  letI : (W : Subgroup G).Normal := W.isNormal'
-  letI : ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))).Normal :=
+  let : (V : Subgroup G).Normal := V.isNormal'
+  let : (W : Subgroup G).Normal := W.isNormal'
+  let : ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))).Normal :=
     Subgroup.Normal.map V.isNormal' _ (QuotientGroup.mk'_surjective _)
-  letI : Module ℤ (↑(Rep.quotientToInvariants A (W : Subgroup G)) : Type) := (Rep.quotientToInvariants A (W : Subgroup G)).hV2
-  letI : Module ℤ (↑(Rep.quotientToInvariants C (W : Subgroup G)) : Type) := (Rep.quotientToInvariants C (W : Subgroup G)).hV2
-  letI : Module ℤ (↑(Rep.quotientToInvariants (Rep.quotientToInvariants A (V : Subgroup G))
+  let : Module ℤ (↑(Rep.quotientToInvariants A (W : Subgroup G)) : Type) := (Rep.quotientToInvariants A (W : Subgroup G)).hV2
+  let : Module ℤ (↑(Rep.quotientToInvariants C (W : Subgroup G)) : Type) := (Rep.quotientToInvariants C (W : Subgroup G)).hV2
+  let : Module ℤ (↑(Rep.quotientToInvariants (Rep.quotientToInvariants A (V : Subgroup G))
       ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))) : Type) :=
     (Rep.quotientToInvariants (Rep.quotientToInvariants A (V : Subgroup G))
       ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))).hV2
-  letI : Module ℤ (↑(Rep.quotientToInvariants (Rep.quotientToInvariants C (V : Subgroup G))
+  let : Module ℤ (↑(Rep.quotientToInvariants (Rep.quotientToInvariants C (V : Subgroup G))
       ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))) : Type) :=
     (Rep.quotientToInvariants (Rep.quotientToInvariants C (V : Subgroup G))
       ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))).hV2
@@ -744,6 +754,7 @@ theorem residualNonposHomLayerCompatMor_hom_surjective
       (collapseReindexA A V W hVW hfixA a),
     reindexAinvMap_collapseReindexA A V W hVW hfixA a]
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Injectivity of the honest layer-compat morphism's underlying map** (hfixC-free).
 If `mor.hom x = mor.hom x'` then, testing at `a = reindexAinvMap b` and using the
 forward apply lemma plus the roundtrip `collapseReindexA ∘ reindexAinvMap = id`, the
@@ -756,17 +767,17 @@ theorem residualNonposHomLayerCompatMor_hom_injective
     (hfixA : IsFixedBy A (V : Subgroup G)) :
     Function.Injective
       (fun x => (residualNonposHomLayerCompatMor A C V W hVW hfixA).hom x) := by
-  letI : (V : Subgroup G).Normal := V.isNormal'
-  letI : (W : Subgroup G).Normal := W.isNormal'
-  letI : ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))).Normal :=
+  let : (V : Subgroup G).Normal := V.isNormal'
+  let : (W : Subgroup G).Normal := W.isNormal'
+  let : ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))).Normal :=
     Subgroup.Normal.map V.isNormal' _ (QuotientGroup.mk'_surjective _)
-  letI : Module ℤ (↑(Rep.quotientToInvariants A (W : Subgroup G)) : Type) := (Rep.quotientToInvariants A (W : Subgroup G)).hV2
-  letI : Module ℤ (↑(Rep.quotientToInvariants C (W : Subgroup G)) : Type) := (Rep.quotientToInvariants C (W : Subgroup G)).hV2
-  letI : Module ℤ (↑(Rep.quotientToInvariants (Rep.quotientToInvariants A (V : Subgroup G))
+  let : Module ℤ (↑(Rep.quotientToInvariants A (W : Subgroup G)) : Type) := (Rep.quotientToInvariants A (W : Subgroup G)).hV2
+  let : Module ℤ (↑(Rep.quotientToInvariants C (W : Subgroup G)) : Type) := (Rep.quotientToInvariants C (W : Subgroup G)).hV2
+  let : Module ℤ (↑(Rep.quotientToInvariants (Rep.quotientToInvariants A (V : Subgroup G))
       ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))) : Type) :=
     (Rep.quotientToInvariants (Rep.quotientToInvariants A (V : Subgroup G))
       ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))).hV2
-  letI : Module ℤ (↑(Rep.quotientToInvariants (Rep.quotientToInvariants C (V : Subgroup G))
+  let : Module ℤ (↑(Rep.quotientToInvariants (Rep.quotientToInvariants C (V : Subgroup G))
       ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))) : Type) :=
     (Rep.quotientToInvariants (Rep.quotientToInvariants C (V : Subgroup G))
       ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))).hV2
@@ -784,6 +795,7 @@ theorem residualNonposHomLayerCompatMor_hom_injective
   rw [collapseReindexA_reindexAinvMap A V W hVW hfixA b] at hx hx'
   rw [← hx, ← hx', h2]
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **(child `…-2-2-1`) hfixC-free isomorphy of the honest layer-compat morphism.**
 The honest `residualNonposHomLayerCompatMor` is an isomorphism WITHOUT `IsFixedBy C`:
 its underlying map is the fixed-layer inclusion of `Hom(A^V-par, C^V-par)` into the
@@ -807,6 +819,7 @@ theorem residualNonposHomLayerCompatMor_isIso
     ⟨residualNonposHomLayerCompatMor_hom_injective A C V W hVW hfixA,
       residualNonposHomLayerCompatMor_hom_surjective A C V W hVW hfixA⟩
 
+omit [TotallyDisconnectedSpace G] in
 /-- **(child `…-2-2-2`) all-iso POST reconciliation** — the honest hfixC-free POST
 with the mixed `map(mor) ≫ CP(eQ, refl).inv` target leg already folded (via the
 naturality bridge in the parent POST proof) into the single compatible-pair iso
@@ -870,21 +883,21 @@ theorem cofinalNonposHomSideLayerResidualPrimalMatchHfixCFreePOST_alliso (i : �
         ≫ (Foundations.tateCohomologyIsoOfCompatiblePair (residualNonposHomQuotEquiv V W hVW)
             (asIso (residualNonposHomLayerCompatMor A C V W hVW hfixA)).symm i).inv := by
   classical
-  letI : (V : Subgroup G).Normal := V.isNormal'
-  letI : (W : Subgroup G).Normal := W.isNormal'
-  letI : ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))).Normal :=
+  let : (V : Subgroup G).Normal := V.isNormal'
+  let : (W : Subgroup G).Normal := W.isNormal'
+  let : ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))).Normal :=
     Subgroup.Normal.map V.isNormal' _ (QuotientGroup.mk'_surjective _)
-  letI : ((W : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G))).Normal :=
+  let : ((W : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G))).Normal :=
     Subgroup.Normal.map W.isNormal' _ (QuotientGroup.mk'_surjective _)
-  letI : DecidableEq (G ⧸ (V : Subgroup G)) := Classical.decEq _
-  letI : Fintype ((G ⧸ (V : Subgroup G)) ⧸
+  let : DecidableEq (G ⧸ (V : Subgroup G)) := Classical.decEq _
+  let : Fintype ((G ⧸ (V : Subgroup G)) ⧸
       ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))) := Fintype.ofFinite _
-  letI : DecidableEq ((G ⧸ (V : Subgroup G)) ⧸
+  let : DecidableEq ((G ⧸ (V : Subgroup G)) ⧸
       ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))) := Classical.decEq _
-  letI : DecidableEq (G ⧸ (W : Subgroup G)) := Classical.decEq _
-  letI : Fintype ((G ⧸ (W : Subgroup G)) ⧸
+  let : DecidableEq (G ⧸ (W : Subgroup G)) := Classical.decEq _
+  let : Fintype ((G ⧸ (W : Subgroup G)) ⧸
       ((W : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G)))) := Fintype.ofFinite _
-  letI : DecidableEq ((G ⧸ (W : Subgroup G)) ⧸
+  let : DecidableEq ((G ⧸ (W : Subgroup G)) ⧸
       ((W : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G)))) := Classical.decEq _
   set qbar := cofinalNonposReducedQuot V W hVW with hqbar
   set hqs := cofinalNonposReducedQuot_surjective V W hVW with hqs_def
@@ -893,9 +906,9 @@ theorem cofinalNonposHomSideLayerResidualPrimalMatchHfixCFreePOST_alliso (i : �
       (Rep.quotientToInvariants (Rep.quotientToInvariants C (V : Subgroup G))
         ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))) with hCpar
   classical
-  letI : TopologicalSpace ((G ⧸ (V : Subgroup G)) ⧸
+  let : TopologicalSpace ((G ⧸ (V : Subgroup G)) ⧸
       ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))) := ⊥
-  haveI : DiscreteTopology ((G ⧸ (V : Subgroup G)) ⧸
+  have : DiscreteTopology ((G ⧸ (V : Subgroup G)) ⧸
       ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))) := ⟨rfl⟩
   set φEL := homFixedRepIso (Rep.quotientToInvariants A (V : Subgroup G)) (Rep.quotientToInvariants C (V : Subgroup G))
       { toOpenSubgroup :=
@@ -950,9 +963,7 @@ theorem cofinalNonposHomSideLayerResidualPrimalMatchHfixCFreePOST_alliso (i : �
         (QuotientGroup.mk (QuotientGroup.mk g)) = QuotientGroup.mk (QuotientGroup.mk g) := rfl
     have hInf : (QuotientGroup.quotientQuotientEquivQuotient (W : Subgroup G) (V : Subgroup G) hVW)
         (QuotientGroup.mk (QuotientGroup.mk g)) = QuotientGroup.mk g := by
-      have h := DFunLike.congr_fun
-        (Foundations.infTransEquiv_comp_mk'_mk' (W : Subgroup G) (V : Subgroup G) hVW) g
-      simpa using h
+      simp
     have hQQ : (QuotientGroup.quotientQuotientEquivQuotient (V : Subgroup G) (V : Subgroup G)
           (le_refl _)).symm (QuotientGroup.mk g)
         = QuotientGroup.mk (QuotientGroup.mk g) := by
@@ -963,12 +974,15 @@ theorem cofinalNonposHomSideLayerResidualPrimalMatchHfixCFreePOST_alliso (i : �
           (QuotientGroup.mk (QuotientGroup.mk g))
         = QuotientGroup.mk (QuotientGroup.mk (QuotientGroup.mk g)) := by
       rw [MulEquiv.symm_apply_eq]
-      show QuotientGroup.mk (QuotientGroup.mk g)
+      change QuotientGroup.mk (QuotientGroup.mk g)
         = (QuotientGroup.congr _ _ (cofinalResidualQuotientEquiv W) _)
             (QuotientGroup.mk (QuotientGroup.mk (QuotientGroup.mk g)))
       rw [QuotientGroup.congr_mk]
       have he : cofinalResidualQuotientEquiv W
           (QuotientGroup.mk (QuotientGroup.mk g)) = QuotientGroup.mk g := by
+        -- `erw`: `rw` fails — the goal's `↑↑g` is `QuotientGroup.mk`, the lemma's `mk'`
+        -- over `reciprocityDelta W W`/`OpenNormalSubgroup.toOpenSubgroup`, equal only up to
+        -- unfolding (Mathlib's `mk'` coercion and our quotient spellings).
         erw [cofinalResidualQuotientEquiv, reciprocityQuotientEquiv_mk]
         rfl
       rw [he]
@@ -976,9 +990,9 @@ theorem cofinalNonposHomSideLayerResidualPrimalMatchHfixCFreePOST_alliso (i : �
           (QuotientGroup.mk (QuotientGroup.mk (QuotientGroup.mk g)))
         = QuotientGroup.mk (QuotientGroup.mk g) := by
       rw [kerQuotEquiv_mk]
-      show qbar (QuotientGroup.mk (QuotientGroup.mk g)) = QuotientGroup.mk (QuotientGroup.mk g)
+      change qbar (QuotientGroup.mk (QuotientGroup.mk g)) = QuotientGroup.mk (QuotientGroup.mk g)
       rw [hqbar]
-      show QuotientGroup.map _ _ (homReducedBase V W hVW)
+      change QuotientGroup.map _ _ (homReducedBase V W hVW)
           (homReduced_N_le V W V W hVW hVW)
           (QuotientGroup.mk (QuotientGroup.mk g)) = _
       rw [QuotientGroup.map_mk, homReducedBase_mk]
@@ -986,16 +1000,16 @@ theorem cofinalNonposHomSideLayerResidualPrimalMatchHfixCFreePOST_alliso (i : �
     rw [hMid, hInf, hQQ, hRes, hKer]
   · -- Coefficient linear-map equality: every component coefficient iso is the
     -- identity on the underlying `Hom(A,C)` vectors, so both nested composites agree.
-    letI : Module ℤ (↑(Rep.quotientToInvariants (Rep.quotientToInvariants A (V : Subgroup G))
+    let : Module ℤ (↑(Rep.quotientToInvariants (Rep.quotientToInvariants A (V : Subgroup G))
         ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))) : Type) :=
       (Rep.quotientToInvariants (Rep.quotientToInvariants A (V : Subgroup G))
         ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))).hV2
-    letI : Module ℤ (↑(Rep.quotientToInvariants (Rep.quotientToInvariants C (V : Subgroup G))
+    let : Module ℤ (↑(Rep.quotientToInvariants (Rep.quotientToInvariants C (V : Subgroup G))
         ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))) : Type) :=
       (Rep.quotientToInvariants (Rep.quotientToInvariants C (V : Subgroup G))
         ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))).hV2
-    letI : Module ℤ (↑(Rep.quotientToInvariants A (W : Subgroup G)) : Type) := (Rep.quotientToInvariants A (W : Subgroup G)).hV2
-    letI : Module ℤ (↑(Rep.quotientToInvariants C (W : Subgroup G)) : Type) := (Rep.quotientToInvariants C (W : Subgroup G)).hV2
+    let : Module ℤ (↑(Rep.quotientToInvariants A (W : Subgroup G)) : Type) := (Rep.quotientToInvariants A (W : Subgroup G)).hV2
+    let : Module ℤ (↑(Rep.quotientToInvariants C (W : Subgroup G)) : Type) := (Rep.quotientToInvariants C (W : Subgroup G)).hV2
     refine DFunLike.ext _ _ fun x => ?_
     refine Subtype.ext ?_
     refine LinearMap.ext fun a => ?_
@@ -1073,23 +1087,23 @@ theorem cofinalNonposHomSideLayerResidualPrimalMatchHfixCFreePOST (i : ℤ)
   -- `CP(eQ, K).inv` by coefficient-module naturality of the compatible-pair Tate iso
   -- (`tateCohomologyIsoOfCompatiblePair_naturality`, using `K.inv = mor`).  The
   -- residual all-isomorphism reconciliation is child `…-2-2-2`.
-  letI : (V : Subgroup G).Normal := V.isNormal'
-  letI : (W : Subgroup G).Normal := W.isNormal'
-  letI : ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))).Normal :=
+  let : (V : Subgroup G).Normal := V.isNormal'
+  let : (W : Subgroup G).Normal := W.isNormal'
+  let : ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))).Normal :=
     Subgroup.Normal.map V.isNormal' _ (QuotientGroup.mk'_surjective _)
-  letI : ((W : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G))).Normal :=
+  let : ((W : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G))).Normal :=
     Subgroup.Normal.map W.isNormal' _ (QuotientGroup.mk'_surjective _)
-  letI : DecidableEq (G ⧸ (V : Subgroup G)) := Classical.decEq _
-  letI : Fintype ((G ⧸ (V : Subgroup G)) ⧸
+  let : DecidableEq (G ⧸ (V : Subgroup G)) := Classical.decEq _
+  let : Fintype ((G ⧸ (V : Subgroup G)) ⧸
       ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))) := Fintype.ofFinite _
-  letI : DecidableEq ((G ⧸ (V : Subgroup G)) ⧸
+  let : DecidableEq ((G ⧸ (V : Subgroup G)) ⧸
       ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))) := Classical.decEq _
-  letI : DecidableEq (G ⧸ (W : Subgroup G)) := Classical.decEq _
-  letI : Fintype ((G ⧸ (W : Subgroup G)) ⧸
+  let : DecidableEq (G ⧸ (W : Subgroup G)) := Classical.decEq _
+  let : Fintype ((G ⧸ (W : Subgroup G)) ⧸
       ((W : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G)))) := Fintype.ofFinite _
-  letI : DecidableEq ((G ⧸ (W : Subgroup G)) ⧸
+  let : DecidableEq ((G ⧸ (W : Subgroup G)) ⧸
       ((W : Subgroup G).map (QuotientGroup.mk' (W : Subgroup G)))) := Classical.decEq _
-  haveI hiso := residualNonposHomLayerCompatMor_isIso A C V W hVW hfixA
+  have hiso := residualNonposHomLayerCompatMor_isIso A C V W hVW hfixA
   -- The honest layer-compat morphism's induced iso `M_A ≅ res eQ M_B`, and `K := its symm`.
   set MB := Rep.quotientToInvariants ((Rep.ihom (Rep.quotientToInvariants A (W : Subgroup G))).obj (Rep.quotientToInvariants C (W : Subgroup G)))
       (Foundations.quotOfQuot (W : Subgroup G) (V : Subgroup G)) with hMB

@@ -62,6 +62,7 @@ variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 
 variable (fm : FormationModule C) (U : OpenNormalSubgroup G)
 
+omit [TotallyDisconnectedSpace G] in
 open scoped Classical in
 /-- **`f2` reduced to the residual-core NT (`-3-3-2` building block).**  The STEP B
 middle factor `f2 = cofinalNonposRelativeNTFactor (Rep.trivial ℤ G ℤ) fm 0
@@ -102,6 +103,7 @@ theorem cofinalNonposRelativeNTFactor_eq_residualCore
   rw [MulEquiv.trans_apply, residualNakayamaTatePontryaginEquiv_eq]
   rw [cofinalLayerCoeffEquiv_eq_coeffModuleTateHomMap_domainBridge]
 
+omit [TotallyDisconnectedSpace G] in
 open scoped Classical in
 /-- **`f2` final assembly — the STEP-B-usable `f2 = ρ_{G/U}⁻¹` bridged identity
 (`-3-3-2`).**  For `y : Ĥ⁰(Q, Hom(A^U, C^U)^N)` (the domain of the STEP B middle

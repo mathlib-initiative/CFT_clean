@@ -127,6 +127,11 @@ notes: |
   (RELOCATED residue, not counted as reduction); the `CFT.*` seams themselves are gone. No new verdicts (cited
   `CFT.Cup.pull` port-cup-l21-1, `resFixedTrivIso` port-classformations-l48-2). sigdiff vs port/cft: rule 5 OK.
   `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh`: GATE PASS.
+  Revision 1 (2026-10-07, reviewer round 1): the first commit had also rewritten all 155 `"date": "2026-10-04"`
+  fields of other tasks' records in dashboard/annotations.json to 2026-10-07. Restored the file from the merge base and
+  re-applied only this task's change (4 `…::respectTransparency=false::…` keys replaced in place by the 4 `…::upstream::…`
+  entries); `git diff port/cft...HEAD -- dashboard/annotations.json` now touches those 8 keys only. Docstrings of the
+  three cast helpers now also name `deflCupGenuine'_at_p0` as a consumer. No Lean statement/proof change.
   Lessons:
   - Next time, rewrite with an rfl api lemma via `rw`, not `simp only [foo_apply]`: simp applies rfl lemmas as dsimp
     steps that leave no proof term, so seamcheck still charges the definition (`simp only [CFT.Cup.pull_apply]` kept
@@ -139,3 +144,6 @@ notes: |
     unfolded cocycle classes back with `rw [← <def>.eq_1 …]`; then every rewrite is plain `rw`.
   - Try deleting a flag before planning around it: here all four flags compiled away immediately (`lake env lean
     <file>` takes ~5 s for this module, far cheaper than a seamcheck run at ~155 s).
+  - Next time you edit dashboard/annotations.json, edit by key (python `json.load` → change the keys you own →
+    `json.dumps(d, indent=1, ensure_ascii=False)` round-trips the file byte-exact), never a textual search/replace: a
+    `sed`-style date bump silently rewrote 155 other tasks' dates and bounced the contribution.

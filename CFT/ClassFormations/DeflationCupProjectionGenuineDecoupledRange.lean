@@ -315,7 +315,8 @@ theorem genuineFixedPairing_bridge (π : Γ' →* Γ) (hπ : Function.Surjective
 /-- **Fusion of two applied degree-cast `eqToHom`s** on `ModuleCat ℤ`.  Purely
 technical: `(eqToHom h₁).hom ((eqToHom h₂).hom z) = (eqToHom (h₂.trans h₁)).hom z`.
 Used to collapse the *predicate degree cast* composed with the *cup degree bridge*
-into a single cast `Ĥ(m+1) ≅ Ĥ((-1+(m+2)).toNat)` in `deflCupGenuine'_at_negOne`. -/
+into a single cast `Ĥ(m+1) ≅ Ĥ((-1+(m+2)).toNat)` in `deflCupGenuine'_at_negOne`;
+also used for the output degree casts of `deflCupGenuine'_at_p0`. -/
 theorem eqToHom_hom_eqToHom_hom {X Y Z : ModuleCat ℤ} (h₁ : Y = Z) (h₂ : X = Y) (z : X) :
     (eqToHom h₁).hom ((eqToHom h₂).hom z) = (eqToHom (h₂.trans h₁)).hom z := by
   subst h₁; subst h₂; simp
@@ -324,7 +325,8 @@ theorem eqToHom_hom_eqToHom_hom {X Y Z : ModuleCat ℤ} (h₁ : Y = Z) (h₂ : X
 /-- **Compatible-pair transport commutes with a degree-cast `eqToHom`.**  For
 `h : a = c` in `ℤ`, the transport at degree `c` applied to the `a→c` cast of `z`
 equals the `a→c` cast (on the target module) of the transport at degree `a`.
-Proof by `subst h`.  Lets `deflCupGenuine'_at_negOne` move the fused output degree
+Proof by `subst h`.  Lets `deflCupGenuine'_at_negOne` (and `deflCupGenuine'_at_p0`)
+move the fused output degree
 cast past `tateCohomologyIsoOfCompatiblePair chiD` so the transport acts at the
 honest degree `m + 1` (where `tateCohomologyIsoOfCompatiblePair_hom_tateCocycleClass_gen`
 applies). -/
@@ -345,8 +347,8 @@ natural degree `c` and `h : a = (c : ℤ)`, the inflation at degree `c` applied 
 `a→c` cast of `z` equals the `a→c` cast (on the target) of the inflation read at
 the natural degree matching `a`.  Here `a` is supplied as `(b : ℕ)` cast so the
 inflation on the right is well-typed at degree `b`.  Proof by `subst`.  Lets
-`deflCupGenuine'_at_negOne` move the fused output degree cast past
-`RelativeInflation.tateInflation` so the inflation acts at the honest degree
+`deflCupGenuine'_at_negOne` (and `deflCupGenuine'_at_p0`) move the fused output
+degree cast past `RelativeInflation.tateInflation` so the inflation acts at the honest degree
 `m + 1`. -/
 theorem tateInflation_hom_eqToHom (π : Γ' →* Γ) [Finite (Γ' ⧸ π.ker)]
     (M : Rep ℤ Γ') {b c : ℕ} [NeZero b] [NeZero c] (h : (b : ℤ) = (c : ℤ))

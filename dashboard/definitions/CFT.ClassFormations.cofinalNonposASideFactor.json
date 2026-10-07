@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.cofinalNonposASideFactor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] cofinalNonposASideFactor` after the def in the already-landed CFT/ClassFormations/NakayamaTateNonposLayerNatural.lean (signature text untouched); rebuild dependents; re-run seamcheck.",
+   "outcome": "removed from the load-bearing set of cofinalNonposASideLeg",
+   "evidence": "seamcheck before/after (.lake/seams3.json runs): cofinalNonposASideLeg needs_ours went [tateSurjInflation, cofinalNonposATransition, cofinalNonposASideFactorIso, cofinalNonposASideFactor, finiteHeartAInflationCMH, pontryaginDualLayerCongr] -> [tateSurjInflation, cofinalNonposASideFactor, finiteHeartAInflationCMH, pontryaginDualLayerCongr] -> [finiteHeartAInflationCMH, pontryaginDualLayerCongr]; cofinalNonposASidePrimalMatch lost cofinalNonposASideFactorIso; full `lake build` green."
+  }
+ ],
+ "reason": "Transparent wrapper (iso relabel): the tactic body only builds `let`s and ends in `exact pontryaginDualLayerCongr e3` with `e3 = (tateCohomologyIsoGroupCohomology _ _).symm ≪≫ eqToIso _ ≪≫ (tateCohomologyIsoOfCompatiblePair _ _ _).symm`; `cofinalNonposASideFactor_eq` (rfl) records it as `pontryaginDualLayerCongr (cofinalNonposASideFactorIso …)`.",
+ "task": "port-classformations-l64-2",
+ "date": "2026-10-07"
+}

@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-slab-18-finalize
 title: 'Slab 18 finalize: verify the 98 landed modules as a whole, check the definition ledger (4/100), write the
   PR report'
-status: open
+status: complete
 priority: high
 depends_on:
 - port-classformations-l50-2
@@ -76,3 +76,28 @@ description: |
      No other task edits `TechDebt.md`.
 notes: |
   Regenerated 2026-09-29 after the operator re-level (slab bands from level 44 recut to <= 100 modules). Modules: ClassFormations.CofinalHomLayerReductionEquivNat, ClassFormations.CofinalLayerHomTNNonpos, ClassFormations.CofinalLayerHomTNNonposCoeffTransportMor, ClassFormations.CofinalLayerHomTNNonposRecon, ClassFormations.CofinalLayerHomTNPos, ClassFormations.CofinalLayerHomTNPosResidualCoeffClause, ClassFormations.CofinalLayerHomTNPosResidualCoeffTransport, ClassFormations.CofinalLayerHomTNPosResidualNTReconSpec, ClassFormations.DeflationCupProjection, ClassFormations.DeflationCupProjectionGen, ClassFormations.DeflationCupProjectionGenuine, ClassFormations.DeflationCupProjectionGenuineDecoupled, ClassFormations.DeflationCupProjectionGenuinePairingBridge, ClassFormations.DeflationCupProjectionLeg, ClassFormations.DeflationCupProjectionNakayama, ClassFormations.DeflationCupProjectionNegOne, ClassFormations.DeflationCupProjectionNegSucc, ClassFormations.DeflationForwardMorphismNTNat, ClassFormations.DeflationSurjNegCochain, ClassFormations.FiniteNakayamaTatePontryaginNatDefl, ClassFormations.FiniteNakayamaTatePontryaginNatDeflGenuine, ClassFormations.FiniteNakayamaTatePontryaginNatDeflGenuineRecon, ClassFormations.FiniteNakayamaTatePontryaginNatInfl, ClassFormations.GenuineCSlotCollapse, ClassFormations.GenuineCoeffDescent, ClassFormations.GenuineCoeffDescentReconcile, ClassFormations.HomLayerProfiniteFinite, ClassFormations.HomLayerReductionEquivNat, ClassFormations.HomLayerReductionIsoPair, ClassFormations.InflationForwardMorphismNTNat, ClassFormations.LayerHomTNNatural, ClassFormations.LayerHomTNNaturalPos, ClassFormations.LayerHomTNPosPerU, ClassFormations.LayerHomTNPosPerUHomCoeff, ClassFormations.LayerHomTNPosPerUHomTransition, ClassFormations.NakayamaTateNonposResidualCSideOrdinarySquare, ClassFormations.NakayamaTateNonposResidualCoeffIsoBridge, ClassFormations.NakayamaTateNonposResidualNTRecon, ClassFormations.NakayamaTateProfiniteTarget, ClassFormations.PontryaginColimitLimitGeneral, ClassFormations.PontryaginLimitColimit, ClassFormations.ReciprocityDomainBridge, ClassFormations.ReciprocityInflGamma, ClassFormations.ReciprocityInflationBridge, ClassFormations.ReciprocityRecNaturality, ClassFormations.ReciprocitySurjInflGamma, ClassFormations.RelativeHomTN, ClassFormations.RelativeHomTNPontryagin, ClassFormations.RelativeTNFaithfulPontryagin, ClassFormations.SeamKerDivisionLift, ClassFormations.SeamPSylowAssembly, ClassFormations.SeamPSylowAssemblyGen, ClassFormations.TateDeltaZeroBoundaryPMap, ClassFormations.TateDeltaZeroBoundaryPMapGen, ClassFormations.TateDeltaZeroConcreteUnbounded, ClassFormations.TateDeltaZeroPSylow, ClassFormations.TateLESExactA''Unbounded, ClassFormations.TateLESExactA'Unbounded, ClassFormations.TateLESStatementPPart, ClassFormations.TateLESStatementTwoSided, Duality.CodomainDualBridge, Duality.CoordinateAgreementPosThetaLayer, Duality.DualExactRow, Duality.FiniteLayerCupCochainZero, Duality.FiniteLayerCupCochainZeroHomology, Duality.FiniteLayerCupNegOne, Duality.FiniteLayerCupTNAgreementPos, Duality.FiniteLayerDegOneCharCoord, Duality.FiniteLayerDegOneInvMapBridge, Duality.FiniteLayerDegOnePontryaginCoord, Duality.HomRepCokerTateVanish, Duality.HomRepPPartIsoDisc, Duality.HomRepPPartIsoProf, Duality.PPrimaryReductionCapstone, Duality.PSylowDualExactRow, Duality.PairingCompatQuotient, Duality.PrimaryComponentPackaging, Duality.PrimeToPTorsionPPartIsoDisc, Duality.PrimeToPTorsionPPartIsoProf, Duality.PrimeToPTorsionTateVanish, Duality.TateFunctorialityContinuity, Duality.TateLESDeltaRungOne, Duality.TateLESDeltaRungOneSquare, Duality.TateLESDeltaRungPos, Duality.TateLESDeltaRungPosSquare, Duality.TateProfiniteOnePadicPrimaryBridge, Duality.TopologicalDual, Duality.TopologicalIsoPackaging, Duality.TopologicalPairingSeamBridge, Duality.TopologicalPairingSwappedBridge, FiniteReciprocity.InvTopGroupIso, FiniteReciprocity.InvTopGroupIsoZmodQZ, FiniteReciprocity.NakayamaPairingGroupIso, FiniteReciprocity.NaturalityGroupIsoReciprocity, FiniteReciprocity.NaturalityGroupIsoTnZeroDual, ProfiniteCup.CompatEvalDeltaDivisibleSeamLC, ProfiniteCup.UNSurjHypProvider, TateNakayama.InvGroupIso
+  SESSION 1 (2026-10-07, worktree_000552, base b87b07d33): COMPLETE. All 30 chunk deps complete; tracked sorries []. Full build
+  green (5134 jobs), GATE PASS (no changed Lean files) before the fix. Slab seamcheck (98 modules, gate flags, --cache none, 23 min):
+  533 theorems, hidden ours 0, declared ours 10, uncaptured ours-blocked OK 18 / HB-TIMEOUT 2; rules 2-4 OK against port/cft and
+  a11f88e2f (= merge-base main). Ledger scan PASSES (17 declared ours rows, all verdicted). The two HB-TIMEOUT rows decided by
+  seam_allow_probe.py at 4M: inv_top_naturality clean; cofinalHomSidePosLayerReducedHomTransition_tateSquare a HIDDEN ours seam on
+  tateSurjInflation (closing `simp only [.., finiteHeartHomInflation, tateSurjInflation, ..]`) -> ONE Lean change: `rw
+  [finiteHeartHomInflation, tateSurjInflation]` + the simp without the defs (leaf module); allow probe OK with Mathlib constants only
+  after; `tried` entry appended to dashboard/definitions/CFT.ClassFormations.tateSurjInflation.json. Extras (34 files, superset-ours):
+  rules 2-4 OK; layerKerInfLeftMap_refl decided clean; quotientToCoinvariantsIndCorLayerIso_hom_mk (inherited) stays undecided (4M
+  whnf timeout, report §4). Filed non-blocking port-slab-18-followup-1 (re-try the diamond-based difficult verdicts
+  homLayerCoeffReductionIso, genuineResIhomFixedIso with l50-2's explicit-hV2 ext idiom; TechDebt §F45). Report
+  tasks/sources/slab-18-report.md, dashboard/slabs/slab-18.json, TechDebt §P18 + §F45 + Part II §8/§16/§20/§F44 sharpening
+  (+68/-6), 53 tasks marked `harvested: port-slab-18-finalize`.
+  Lessons:
+  - Next time a 1M `blockours: HB-TIMEOUT` row's allow probe FAILs, copy seam_allow_probe.py with `.take 400` raised to ~12000
+    before probing candidate sets: the full `ARG` type mismatch named the definition (`tateSurjInflation` under its tagged alias)
+    in one 90 s run, where the 400-character cut showed only `Eq.trans (congrArg (comp (id …`.
+  - Next time an allow probe answers OK/FAIL on the candidate set you care about, kill it: the leave-one-out minimisation re-runs
+    the ~3-minute check per constant (79 constants = hours) and adds nothing to the decision; copy its `.rows` file first
+    (`.lake/seamcheck/<Module>.allow.<pid>.rows`, deleted on exit).
+  - Watch for `pkill -f <pattern>` in the bash tool: the pattern also matches the tool's own `sh -c` command line and kills the
+    call (exit -15); kill by PID from `ps aux | grep … | grep -v "sh -c"` instead.
+  - Watch for the harvest window: `git diff --name-only <prev finalize tip> HEAD -- tasks/` misses the chunks the previous
+    finalize deferred; intersect the candidate list with `git diff --name-only <prev finalize session-1 base> HEAD` (53 here, 17
+    of them deferred by report-17).

@@ -100,6 +100,19 @@ lemma linearYoneda_coind_mapHomologicalComplex_map_eq_linYonedaObjMapIso
   rfl
 
 omit [Finite G] [DecidableEq G] in
+/-- Degreewise action of the `(Res.op ⋙ linearYoneda B)`-image of `barStdComparisonOpMap`:
+on a degree-`n` element `x : Res((standardComplex k G).X n) ⟶ B` it is precomposition with
+`Res((barComplex.isoStandardComplex k G).hom.f n)`. -/
+lemma resLinearYoneda_map_barStdComparisonOpMap_f_hom_apply {H : Subgroup G}
+    (B : Rep.{u, u, u} k ↥H) (n : ℕ)
+    (x : (Rep.resFunctor H.subtype).obj ((Rep.standardComplex k G).X n) ⟶ B) :
+    (((((Rep.resFunctor H.subtype).op ⋙
+              (linearYoneda k (Rep k ↥H)).obj B).mapHomologicalComplex
+          (ComplexShape.down ℕ).symm).map barStdComparisonOpMap).f n).hom x
+      = (Rep.resFunctor H.subtype).map ((Rep.barComplex.isoStandardComplex k G).hom.f n) ≫ x :=
+  rfl
+
+omit [Finite G] [DecidableEq G] in
 /-- **CRUX2 cross-resolution naturality core (Tate-free, chain level).**  The
 naturality square of the coefficient natural isomorphism `resCoindYonedaIso B`,
 lifted to homological complexes and evaluated at the identity-covering

@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-shapirostdbarreshape-1
 title: 'Debt reduction: CFT.Foundations.ShapiroStdBarReshape — 3 set_option, 0 erw: add component _f API lemmas to drop 3
   respectTransparency flags'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The module carries 3 scoped core flags, all backward.isDefEq.respectTransparency=false (lines 78/97/128), 0 erw
@@ -81,3 +81,35 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 0, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+
+  2026-10-08 (worker, GATE PASS, full `lake build` 5175 jobs green):
+  Counts before -> after: set_option core 3 -> 3 (all respectTransparency, all kept, each now a terminal
+  `upstream` annotation) · erw 0 -> 0 · change 0 -> 0. Seamcheck CFT.Foundations.ShapiroStdBarReshape:
+  before (.lake/seams0.json) 4 checked, 3 FAIL declared, 0 hidden, declared rows naming `ours`: 1
+  (stdSide_reshape_chain_eq, 8 CFT defs); after (.lake/seams2.json) 5 checked, 3 FAIL declared (needs_ours [] on
+  all three), 1 hidden row = the new rfl API lemma `linYonedaObjMapIso_hom_f_hom_apply` (Mathlib-only needs:
+  HomologicalComplex.unop, linearYonedaObj, linearYoneda), hidden ours 0. Gate: declared ours 0.
+  Per-site outcome:
+  | site | decl | outcome |
+  | 1 (l.84) | stdChange_comp_res_isoStd_hom | KEPT + upstream (needs Rep.barResolution, mapProjectiveResolution; statement-level: `(barResolution k G).complex` vs `barComplex k G`; without the flag the first `rw` misses `(?f ≫ ?g) ≫ ?h`) |
+  | 2 (l.110) | stdSide_reshape_chain_eq | KEPT + upstream; proof restructured onto component API lemmas, needs_ours 8 -> 0. Remaining seam is the statement (up ℕ vs (down ℕ).symm, barComplex vs barResolution.complex). Without the flag `rw [HomologicalComplex.comp_f]` misses on the goal (hn alone can be built as a term without the flag). |
+  | 3 (l.146) | homologyMap_stdSide_reshape_eq | KEPT + upstream; retested after site 2: `rw [homologyMap_comp]` in hL/hR still misses without the flag; needs Mathlib-only (unchanged). |
+  API lemmas added (all `rfl`, not @[simp] to avoid changing downstream simp normal forms):
+  `restrictedStdLinearYonedaIsoNaturalityEndpoint_inv_f_hom_apply` (ShapiroRestrictedHomConnectData),
+  `barCmpLiftStd_f_hom_apply` (ShapiroThetaStdPresentation; absorbs barCmpLiftConnectMap/restrictedHomComplexIso/barCmpLift/barCmpFamily),
+  `resLinearYoneda_map_barStdComparisonOpMap_f_hom_apply` (ShapiroNaturalityCore),
+  `linYonedaObjMapIso_hom_f_hom_apply` (this module); reused ShapiroGlue's `linYonedaPrecomp_f_hom_apply`.
+  Verdict files (api-lemma): CFT.Foundations.{restrictedStdLinearYonedaIsoNaturalityEndpoint, barCmpLiftStd,
+  barStdComparisonOpMap, linYonedaPrecomp}.json. Annotations: three top-level `upstream` entries under the site keys;
+  the `occurrences` pre-triage entries re-caused `upstream` pointing at them.
+  Undeclared rows with non-empty needs_ours in this module: none.
+  Lessons:
+  - Next time a flagged proof closes with `exact h g` transporting across reshape isos, give each factor an
+    elementwise `rfl` `_f_hom_apply` lemma (binding the element at the goal's carrier) and `rw` through them; the
+    gate exempts `rfl`-bodied API lemmas, and it took needs_ours 8 -> 0 here in ~10 builds.
+  - Watch for statement-level seams: when seamcheck's `err` is an `ARG … ≠ …` between two spellings that the
+    *statement* itself mixes (up ℕ vs (down ℕ).symm; barComplex vs (barResolution _ _).complex), no proof edit can
+    clear the row — aim for needs_ours [] and an `upstream` annotation, not flag removal.
+  - When a pattern variable's type is a foreign carrier (`linYonedaPrecomp_f_hom_apply` over `(shRes H).complex.X n ⟶ B`
+    vs a goal element at `Res(barComplex.X n) ⟶ B`), `rw` misses even under the flag; close with
+    `(…).trans (lemma _ …).symm` instead (TechDebt.md §8 "kabstract checks a pattern variable's type").

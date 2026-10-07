@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.barStdComparisonOpMap",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `resLinearYoneda_map_barStdComparisonOpMap_f_hom_apply` (CFT/Foundations/ShapiroNaturalityCore.lean): the `(Res.op ⋙ linearYoneda B)`-image of `barStdComparisonOpMap` acts in degree `n` by `x ↦ Res((isoStandardComplex k G).hom.f n) ≫ x`, by `rfl`",
+   "outcome": "WORKS: `CFT.Foundations.stdSide_reshape_chain_eq` no longer names this definition in its load-bearing set; `lake build CFT.Foundations.ShapiroStdBarReshape` green",
+   "evidence": "seamcheck after (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.Foundations.ShapiroStdBarReshape`): `stdSide_reshape_chain_eq` needs_ours [] (before, .lake/seams0.json: needs_ours = restrictedStdLinearYonedaIsoNaturalityEndpoint, barCmpFamily, barCmpLiftStd, restrictedHomComplexIso, barCmpLiftConnectMap, barStdComparisonOpMap, barCmpLift, linYonedaPrecomp); the new lemma is a `rfl` definitional API lemma whose own .implicit row fails on Mathlib constants only (statement-level carrier spelling)"
+  }
+ ],
+ "reason": "API lemma rather than a tag: the consumer needs the elementwise action of a functor image of the def, which a tag alone would not give at `rw` level (the carriers differ by Mathlib's `HomologicalComplex.op`/`linearYoneda`).",
+ "task": "port-debt-foundations-shapirostdbarreshape-1",
+ "date": "2026-10-08"
+}

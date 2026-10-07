@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.linYonedaPrecomp",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Use the existing API lemma `linYonedaPrecomp_f_hom_apply` (CFT/Foundations/ShapiroGlue.lean, `rfl`): `((linYonedaPrecomp P Q φ Y).f i).hom g = φ.f i ≫ g`; `stdSide_reshape_chain_eq` now closes with it (`.symm.trans`) instead of a default-transparency `exact`",
+   "outcome": "WORKS: `CFT.Foundations.stdSide_reshape_chain_eq` no longer names this definition in its load-bearing set; `lake build CFT.Foundations.ShapiroStdBarReshape` green",
+   "evidence": "seamcheck after (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.Foundations.ShapiroStdBarReshape`): `stdSide_reshape_chain_eq` needs_ours [] (before, .lake/seams0.json: needs_ours = restrictedStdLinearYonedaIsoNaturalityEndpoint, barCmpFamily, barCmpLiftStd, restrictedHomComplexIso, barCmpLiftConnectMap, barStdComparisonOpMap, barCmpLift, linYonedaPrecomp); the new lemma is a `rfl` definitional API lemma whose own .implicit row fails on Mathlib constants only (statement-level carrier spelling)"
+  }
+ ],
+ "reason": "API lemma already present downstream of the definition (ShapiroGlue); the consumer repointed to it. Not tagged: the def is a composite of Mathlib functors (`unopFunctor.map` of `mapHomologicalComplex.map … |>.op`) and a tag would be possible, but no remaining consumer in this task needs it.",
+ "task": "port-debt-foundations-shapirostdbarreshape-1",
+ "date": "2026-10-08"
+}

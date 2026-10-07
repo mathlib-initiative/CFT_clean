@@ -153,6 +153,9 @@ It composes the `K = U` layer collapse `layerQuotientInvariantsIso` (identity on
 vectors) with the trivial-invariants identification `(ℤ)^U ≅ ℤ = Zrep` over
 `Γ = G ⧸ U`, transported along the residual group iso. -/
 -- blueprint.tex tn:nakayama-tate (A-side Zrep collapse, A = ℤ trivial, N = U/U)
+-- `@[implicit_reducible]`: a transparent wrapper (a `≪≫` composite of `layerQuotientInvariantsIso`
+-- and a `resFunctor` `mapIso`), so consumers see through it at `.implicit` (PORT_STANDARD rule 3).
+@[implicit_reducible]
 noncomputable def cofinalResidualZrepCollapseIso (U : OpenNormalSubgroup G) :
     Rep.quotientToInvariants (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G))
         ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))) ≅

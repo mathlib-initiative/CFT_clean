@@ -262,8 +262,8 @@ set_option backward.isDefEq.respectTransparency false in
 /-- **Underlying-vector action of `residualNonposHomCollapseCoeffIso`.**  For an
 internal-hom vector `x1 : Hom(A^W, C^W)` and an `A^V`-par vector
 `a : (Rep.quotientToInvariants (Rep.quotientToInvariants A V) N_V).V`, the `.hom.hom` of the
-collapse coefficient iso, applied to `x1` and evaluated at `a`, is — on underlying `C.V` vectors — just
-`x1` applied to the `W`-fixed underlying vector `a.1.1`.
+collapse coefficient iso, applied to `x1` and evaluated at `a`, is — on underlying `C.V`
+vectors — just `x1` applied to the `W`-fixed underlying vector `a.1.1`.
 
 This is the sole crux the nonpos Hom-side POST coefficient clause
 (`cofinalNonposHomSideLayerResidualPrimalMatchPOST`) needs.  The proof folds the

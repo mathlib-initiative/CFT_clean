@@ -1,4 +1,13 @@
 {
+ "CFT.ClassFormations.CofinalLayerF2DomainCoeff::backward.isDefEq.respectTransparency.types=false::ihomPreIso_trivialFixedZrep_symm_comp_coeffModuleTateHomMap": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.layerQuotientInvariantsLinearEquiv",
+   "CFT.ClassFormations.layerQuotientInvariantsIso",
+   "CFT.ClassFormations.trivialQuotInvIso"
+  ],
+  "note": "The `show (cofinalResidualZrepCollapseIsoQ U).hom = (trivialFixedZrepIso U).hom from rfl` step identifies two different constructions of `(ℤ^U)^N ≅ ℤ` definitionally, through the layer-collapse isos (`layerQuotientInvariantsIso`/`…LinearEquiv`, verdict `api-lemma`, port-classformations-l51-2) and `trivialQuotInvIso` (verdict `api-lemma`, port-classformations-l61-1); the two collapse wrappers `cofinalResidualZrepCollapseIso`/`…IsoQ` were tagged in l62-1. The `.types` option is load-bearing (build fails without it). Measuring this theorem costs ≈1100 s of seamcheck minimisation under load (min_ms, l62-1)."
+ },
  "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatch::backward.isDefEq.respectTransparency.types=false::cofinalNonposHomSideLayerResidualPrimalMatchPOST": {
   "cause": "construction",
   "needs": [

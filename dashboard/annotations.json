@@ -3046,15 +3046,6 @@
    "depends_on": [],
    "note": "derived-from-file-level"
   },
-  "CFT.Foundations.SubtypeBarComparison::backward.isDefEq.respectTransparency=false::barCmpComponent": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `barCmpComponent` needs it. The file lives squarely on the Finsupp/MonoidAlgebra boundary (30 MonoidAlgebra references): `barCmpComponent` is `MonoidAlgebra.mapDomainLinearMap` on the standard complex, and `barCmp.comm'` proceeds by `MonoidAlgebra.lhom_ext' … LinearMap.ext_ring` plus `change` between the restricted-G differential and the G differential \"on underlying maps\". The bump flag covered the refactor mismatch, but the visible API is already the fully migrated round-2 vocabulary (mapDomainLinearMap_single, lhom_ext', ofMulAction_single), which is exactly the ledger's \"migrated but still flagged\" profile.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test removal per the ledger procedure: delete line 12, rm -rf .lake/build, `lake build CFT.Foundations.SubtypeBarComparison`. Blast radius 23 makes this the highest-value item in the batch. If the `change` across `restrictedStandardComplex` vs `standardComplex k G` differentials fails strictly, state that agreement as one @[simp] lemma on `.hom` components instead of restoring the flag.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
   "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateKer0Iso_hom_subtype": {
    "cause": "upstream",
    "needs": [

@@ -58,7 +58,6 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G] (H : Subgroup G)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The degree-`n` component of the subgroup-inclusion comparison chain map:
 `(standardComplex k ↥H).X n ⟶ (restrictedStandardComplex H).X n`, the `↥H`-equivariant `k`-linear
 map `Finsupp.mapDomain (fun c => H.subtype ∘ c)` postcomposing each index tuple with the inclusion
@@ -70,7 +69,7 @@ noncomputable def barCmpComponent (n : ℕ) :
     (Rep.standardComplex k ↥H).X n ⟶ (restrictedStandardComplex (k := k) H).X n :=
   Rep.ofHom ⟨MonoidAlgebra.mapDomainLinearMap k k (fun c : Fin (n + 1) → ↥H => H.subtype ∘ c),
     fun g => by
-    ext c
+    refine MonoidAlgebra.lhom_ext' fun (c : Fin (n + 1) → ↥H) => LinearMap.ext_ring ?_
     simp only [LinearMap.coe_comp, Function.comp_apply]
     change MonoidAlgebra.mapDomainLinearMap k k (fun c : Fin (n + 1) → ↥H => H.subtype ∘ c)
         ((Representation.ofMulAction k ↥H (Fin (n + 1) → ↥H) g) (MonoidAlgebra.single c 1))
@@ -80,6 +79,18 @@ noncomputable def barCmpComponent (n : ℕ) :
     rw [Representation.ofMulAction_single, MonoidAlgebra.mapDomainLinearMap_single,
       MonoidAlgebra.mapDomainLinearMap_single, Representation.ofMulAction_single]
     congr 1⟩
+
+omit [Finite G] in
+/-- The standard differential `(standardComplex k G).d (n + 1) n` on a generator
+`MonoidAlgebra.single c r`, stated at the `.hom`-applied spelling consumers meet: the alternating
+sum of the faces `single (c ∘ p.succAbove) (r * (-1) ^ p)`. -/
+@[simp] lemma standardComplex_d_hom_single {G : Type u} [Group G] {n : ℕ}
+    (c : Fin (n + 1 + 1) → G) (r : k) :
+    ((Rep.standardComplex k G).d (n + 1) n).hom (MonoidAlgebra.single c r)
+      = ∑ p : Fin (n + 1 + 1),
+          MonoidAlgebra.single (c ∘ p.succAbove) (r * (-1 : k) ^ p.val) :=
+  (Rep.standardComplex.d_apply k G (MonoidAlgebra.single c r)).trans
+    (Rep.standardComplex.d_single c r)
 
 omit [Finite G] in
 /-- The defining degreewise formula on generators: the degree-`n` component sends the standard
@@ -118,11 +129,9 @@ noncomputable def barCmp :
       k))
       = (barCmpComponent H j).hom
           (((Rep.standardComplex k ↥H).d (j + 1) j).hom (MonoidAlgebra.single c (1 : k)))
-    erw [Rep.standardComplex.d_apply, Rep.standardComplex.d_apply]
-    erw [Rep.standardComplex.d_of, Rep.standardComplex.d_of, map_sum]
+    rw [standardComplex_d_hom_single, standardComplex_d_hom_single, map_sum]
     refine Finset.sum_congr rfl fun p _ => ?_
-    erw [barCmpComponent_hom_single]
-    congr 1
+    exact (barCmpComponent_hom_single H j (c ∘ p.succAbove) _).symm
 
 omit [Finite G] in
 /-- The degree-`n` component of `barCmp` is `barCmpComponent`. -/

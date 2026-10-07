@@ -1,7 +1,7 @@
 schema_version: "1"
 id: slop-classformations-l04-1
 title: "Slop-port 4 CFT.ClassFormations module(s), import level 4: CofinalLayerHomTNNonposASideTransportRecon, CofinalLayerHomTNNonposCoeffClause, CofinalLayerHomTNPosApply, CofinalPosLayerTransitionNaturality"
-status: open
+status: complete
 priority: default
 depends_on: [slop-classformations-l01-1, slop-classformations-l02-1, slop-classformations-l03-1, slop-classformations-l03-2]
 summary: "Copy 4 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 and make them BUILD GREEN as real proofs. Slop track: no cleanup, only honesty (zero sorry/axiom) + build. See prompts/worker.md."
@@ -17,3 +17,6 @@ description: |
     - `CFT/ClassFormations/CofinalPosLayerTransitionNaturality.lean` (127 lines)
 notes: |
   Generated 2026-10-07 by scripts/gen_slop_tasks.py (slop track).
+  2026 slop worker: all 4 modules ported and building. Fixes: retired `fixedRep` -> `Rep.quotientToInvariants`;
+  `CFT.Foundations.infTransEquiv` -> `QuotientGroup.quotientQuotientEquivQuotient`; `Foundations.tateCohomology` ->
+  `_root_.tateCohomology`; dropped a now-redundant trailing `rfl` (No goals). Whole-tree build green, census 0, SLOP GATE PASS.

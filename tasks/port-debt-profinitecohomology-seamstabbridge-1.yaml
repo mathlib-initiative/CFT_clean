@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-seamstabbridge-1
 title: 'Debt reduction: ProfiniteCohomology/SeamStabBridge — 3 set_option, 0 erw: cheapen factor12 heartbeats, ledger 2 tateProfinite
   statement seams'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'SeamStabBridge (landed, port/cft) has 3 scoped core set_option sites and no erw/change. Two are `backward.isDefEq.respectTransparency
@@ -92,3 +92,16 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 1}.
+
+  Session 1 (2026-10-07). Counts: set_option_core 3 -> 2 (maxHeartbeats dropped), erw 0 -> 0, change 0 -> 0.
+  | site | kind | decl | before | action | after | ledger |
+  |---|---|---|---|---|---|---|
+  | L107 | maxHeartbeats 400000 | factor12 | present | close `rw [hF1]; exact hF2` (+ `simp only … at hF2`) respelled as term `exact (congrArg (invLimPSylow_addEquiv_invLimPrimary (normFiltration S.X₃) p) hF1).trans hF2`; final text compiles under `set_option maxHeartbeats 20000 in` (old text times out at 150000, L148 isDefEq) | REMOVED | factor12 annotation note updated |
+  | L111 | respectTransparency=false | factor12 | present | tried removal: compiles, but seamcheck reports the row hidden, needs_ours [tateProfinite] (statement coercion ARG `(eqToHom ⋯).hom' ↑w`) | KEPT, declared | existing construction annotation; tateProfinite api-lemma verdict |
+  | L182 | respectTransparency=false | map_naturality | present | tried removal: compiles, seamcheck hidden, needs_ours [tateProfinite] | KEPT, declared | existing construction annotation |
+  factor3 stays flag-free; its seamcheck row is hidden upstream-only (`AddEquiv.toAddMonoidHom`, Mathlib convention), unchanged from before.
+  Carrier `tateProfiniteZeroPSylow_stab_bridge` is in no load-bearing needs set. Hidden ours = 0. sigdiff rule 5 OK.
+  Lessons:
+  - Next time a `maxHeartbeats` sits on `rw [h]; exact h'` over nested subtype carriers, try the term close `(congrArg f h).trans h'` first: it skips `rw`'s kabstract entirely and here went from >150k to <20k (scratch copy under `.lake/scratch`, `lake env lean`, one budget per file, run in parallel).
+  - Next time you test removing a statement-level `respectTransparency` flag, do not trust a green compile: the build passed with both flags removed, only seamcheck showed the rows turning hidden (needs `tateProfinite`).
+

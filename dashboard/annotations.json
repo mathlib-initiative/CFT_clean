@@ -1,13 +1,12 @@
 {
  "CFT.ClassFormations.CofinalLayerHomTNPosResidualNTNatural::maxHeartbeats=400000::cofinalHomSidePosLayerResidualNTEquiv_naturality": {
-  "cause": "perf",
+  "cause": "construction",
   "needs": [
-   "CFT.ClassFormations.residualCoeffReconMorphismC",
    "CFT.ClassFormations.tateSurjInflation",
    "CFT.TateNakayama.IsClassModule",
    "CFT.TateNakayama.IsFundamentalClass"
   ],
-  "note": "Declared by port-source's `maxHeartbeats 400000` only (no transparency flag; the proof elaborates at default respectTransparency). Measured on the ported text: fails at 150000 (`whnf` timeout), passes at 200000, so the budget stays (TechDebt.md §12 headroom rule). Uncaptured row: the .default recording runs out of heartbeats, so `needs` is the unminimised CFT part of the superset. Verdicts: residualCoeffReconMorphismC tagged here (pure alias of residualCoeffReconMorphism; it left the superset after tagging), tateSurjInflation api-lemma (l50-2), IsClassModule / IsFundamentalClass api-lemma (port-tatenakayama-l21-1).",
+  "note": "Declared by port-source's `maxHeartbeats 400000` (no transparency flag; the proof elaborates at default respectTransparency). Load-bearing set (gate seamcheck, .lake/port-seams.json needs_ours): tateSurjInflation, IsClassModule, IsFundamentalClass — so construction debt, not perf. Heartbeats measured on the ported text: fails at 150000 (`whnf` timeout), passes at 200000, so the budget stays (TechDebt.md §12 headroom rule). residualCoeffReconMorphismC was tagged here (pure alias of residualCoeffReconMorphism) and left the set. Verdicts cited: tateSurjInflation api-lemma (l50-2), IsClassModule / IsFundamentalClass api-lemma (port-tatenakayama-l21-1).",
   "task": "port-classformations-l64-2"
  },
  "CFT.ClassFormations.CofinalNonposGenuineGammaRel::backward.isDefEq.respectTransparency=false::cofinalNonposGammaBridge": {
@@ -62,9 +61,10 @@
   "cause": "construction",
   "needs": [
    "CFT.ClassFormations.finiteHeartAInflationCMH",
-   "CFT.ClassFormations.pontryaginDualLayerCongr"
+   "CFT.ClassFormations.pontryaginDualLayerCongr",
+   "CFT.ClassFormations.tateSurjInflation"
   ],
-  "note": "Hidden in port-source (closed by two `erw [PontryaginDual.map_apply, layerHomToMulCont_apply]` + a terminal `exact`); now declared, and the two `erw` are gone (`rw` cannot match: the coercion of `PontryaginDual.map` in the goal carries the call-site layer topology instance; the terminal `exact congrArg … happ` closes the goal by the same definitional unfolding). Tagging cofinalNonposATransition, cofinalNonposASideFactor and cofinalNonposASideFactorIso (transparent wrappers, this task) and the existing tateSurjInflation API cut the load-bearing set from 6 CFT definitions to these 2; verdicts cited: finiteHeartAInflationCMH api-lemma (l54-1), pontryaginDualLayerCongr api-lemma (l61-1).",
+  "note": "Hidden in port-source (closed by two `erw [PontryaginDual.map_apply, layerHomToMulCont_apply]` + a terminal `exact`); now declared, with both `erw` kept: `rw` fails (`Did not find an occurrence of the pattern ((PontryaginDual.map ?f) ?x) ?y` — the coercion of `PontryaginDual.map` carries the call-site layer topology instance), and deleting them makes the terminal `exact` absorb the unfolding (`set_option backward.isDefEq.respectTransparency true in with_implicit exact …` fails with `Type mismatch` on the erw-free text, TechDebt.md §8 absorber test). Tagging cofinalNonposATransition, cofinalNonposASideFactor and cofinalNonposASideFactorIso (transparent wrappers, this task) cut the load-bearing set from 6 CFT definitions to these 3 (seamcheck minimisation varies between runs; the gate's run keeps tateSurjInflation). Verdicts cited: finiteHeartAInflationCMH api-lemma (l54-1), pontryaginDualLayerCongr api-lemma (l61-1), tateSurjInflation api-lemma (l50-2).",
   "task": "port-classformations-l64-2"
  },
  "CFT.ClassFormations.NakayamaTateNonposResidualASideLeg::backward.isDefEq.respectTransparency=false::cofinalNonposASideOrdinarySquare": {

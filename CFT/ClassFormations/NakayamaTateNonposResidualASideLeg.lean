@@ -402,6 +402,11 @@ theorem cofinalNonposASideLeg (i : ℤ) (hi : i ≤ 0)
     cofinalNonposASideFactor_eq, finiteHeartAInflationCMH, MonoidHom.comp_apply,
     MulEquiv.coe_toMonoidHom, ContinuousMonoidHom.coe_toMonoidHom,
     pdlc_apply', pdlc_symm_apply', PontryaginDual.map_apply, layerHomToMulCont_apply]
+  -- `rw` fails here: the coercion of `PontryaginDual.map` in the goal carries the
+  -- call-site layer topology instance (deleting these makes the terminal `exact` absorb
+  -- the unfolding; the strict `with_implicit exact` re-test fails, TechDebt.md §8).
+  erw [PontryaginDual.map_apply, layerHomToMulCont_apply]
+  erw [PontryaginDual.map_apply, layerHomToMulCont_apply]
   exact congrArg (fun z => χ (Multiplicative.ofAdd z)) happ
 
 end CFT.ClassFormations

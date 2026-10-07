@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.cofinalResidualCocycleLayer",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "consumer rewrites with the existing API lemma `cofinalResidualCocycleLayer_eq_transport` (CFT/ClassFormations/CofinalLayerF2Collapse.lean): `generalize` the fundamentality proof, `generalize hc : cofinalResidualCocycleLayer fm U = c`, `rw [cofinalResidualCocycleLayer_eq_transport] at hc`, `subst hc`, then `exact reciprocityIso_naturality_groupIso ...`",
+   "outcome": "seam removed from cofinalResidualReciprocityBridge (port-source passed `cofinalResidualCocycleLayer_isFundamental` where the transported cocycle was expected, unfolding cofinalResidualCocycleLayer, reciprocityCocycleLayer, cofinalResidualLayerCollapseIso and cofinalResidualQuotientEquiv); a `simp only [cofinalResidualCocycleLayer_eq_transport]` does NOT remove it (simp uses the rfl-lemma as a dsimp step and the term keeps an `Eq.refl` cast)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.ResidualReciprocityBridge: before 1 FAIL (needs the four definitions), after checked 1 / ok 1 / fail 0"
+  }
+ ],
+ "reason": "Not a wrapper (it is `reciprocityCocycleLayer fm U U (𝟙 U)`, itself tactic-built); the unfolding equation `cofinalResidualCocycleLayer_eq_transport` is the interface consumers rewrite with.",
+ "task": "port-classformations-l61-2",
+ "date": "2026-10-06"
+}

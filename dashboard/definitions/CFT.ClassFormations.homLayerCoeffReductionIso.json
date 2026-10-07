@@ -1,6 +1,6 @@
 {
  "definition": "CFT.ClassFormations.homLayerCoeffReductionIso",
- "verdict": "difficult",
+ "verdict": "api-lemma",
  "tried": [
   {
    "fix": "replace the closing `rfl` of `homLayerCoeffReductionOrdinarySquare` (goal `φ.hom.toLinearMap = ψ.hom.toLinearMap` after `groupCohomology.map_congr`) by an elementwise proof: `refine LinearMap.ext fun x => Subtype.ext (LinearMap.ext fun b => ?_)` then the existing `_apply_coe` API lemmas (`homLayerCoeffReductionIso_symm_hom_apply_coe`, `homFixedRepIso_{hom,inv}_hom_apply_coe`)",
@@ -11,9 +11,14 @@
    "fix": "same, with instance-free `DFunLike.ext _ _ fun x => Subtype.ext (DFunLike.ext _ _ fun b => ?_)`",
    "outcome": "fails: the internal-hom carrier `↑(A.ihom.obj C)` has no `DFunLike` instance (its elements are only `show A.V →ₗ[k] C.V from …`-coercible, the form the `_apply_coe` lemmas are stated in)",
    "evidence": "error: failed to synthesize instance of type class DFunLike (↑(A.ihom.obj C)) (?m.413 x) (?m.414 x)"
+  },
+  {
+   "fix": "l50-2 idiom in `homLayerCoeffReductionOrdinarySquare`: keep `homReducedCoeffMap` folded (drop it from the opening `rw`), rewrite the LHS at linear-map level first (`rw [Rep.hom_comp_toLinearMap _ (fixedIncl hUK), fixedIncl_hom_toLinearMap]`), then `@LinearMap.ext ℤ ℤ _ _ _ _ _ _ (Rep.hV2 _) (Rep.hV2 _) _ _ _ fun x => Subtype.ext ?_`, `LinearMap.ext (R := ℤ) (M := A.V) (M₃ := C.V) fun b => ?_` on the ihom vector, and `rw` through `Rep.resMap_hom_apply`, `homLayerCoeffReductionIso_symm_hom_apply_coe` (×2), `homReducedCoeffMap_hom_apply_coe`, `homReducedCoeffStep`, `homFixedRepIso_{hom,inv}_hom_apply_coe`, `quotInvariantsChange_hom_apply`",
+   "outcome": "works: the theorem compiles without `backward.isDefEq.respectTransparency false`; seamcheck (`--cache none --uncaptured-ours-check-units 1000000`) row now has needs = Mathlib only (Rep.ihom, Representation.invariants, Submodule.inclusion, LinearMap.codRestrict, …), no CFT definition",
+   "evidence": "lake build CFT.ClassFormations.HomLayerCoeffReductionInfNat green; .lake/seams1.json: hidden_needs_ours 0, fail_declared 0. The earlier diamond error came from rewriting `← toLinearMap_apply` with synthesised instances; the `fixedIncl` step must happen before the ext (at linear-map level), and the ihom vector ext needs `(M := A.V) (M₃ := C.V)` instead of `DFunLike.ext`"
   }
  ],
- "reason": "Structure-built `Rep.mkIso (Representation.Equiv.mk …)` — not a wrapper. The one consumer seam (`homLayerCoeffReductionOrdinarySquare`, closing `rfl` on underlying linear maps of a composite of this iso with `quotInvariantsChange`/`fixedIncl`) needs the iso unfolded; an elementwise proof through the existing `_apply_coe` API lemmas is blocked by the `AddCommGroup.toIntModule` vs `.hV2` diamond on the `Rep.res`/ihom carriers and by the ihom carrier having no `DFunLike` instance. A `_hom_toLinearMap` API lemma would have to be stated across the same diamond. Kept declared (`cause: construction`).",
- "task": "port-classformations-l49-3",
- "date": "2026-10-07"
+ "reason": "The existing API lemma `homLayerCoeffReductionIso_symm_hom_apply_coe` suffices once the consumer proof uses the explicit-hV2 ext idiom (port-classformations-l50-2): the sole consumer seam `homLayerCoeffReductionOrdinarySquare` is removed (marker and annotation deleted). The previous 'intrinsic' reason does not hold: the diamond is avoided by passing `Rep.hV2` explicitly and by rewriting `fixedIncl` at linear-map level before ext.",
+ "task": "port-slab-18-followup-1",
+ "date": "2026-10-08"
 }

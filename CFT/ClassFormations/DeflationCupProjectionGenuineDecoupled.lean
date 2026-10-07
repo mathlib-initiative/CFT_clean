@@ -193,7 +193,6 @@ def DeflCupGenuineAt' (π : Γ' →* Γ) (hπ : Function.Surjective π)
 
 -- blueprint.tex tn:nakayama-tate (dual form) — genuine fixed-layer evaluation pairing
 omit [Finite Γ'] [Finite Γ] [DecidableEq Γ'] [DecidableEq Γ] in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Genuine fixed-layer evaluation pairing reconciliation.**  For a surjection
 `π : Γ' ↠ Γ`, `A : Rep ℤ Γ`, `D : Rep ℤ Γ'`, the finite-layer coefficient leg
 `tensorCoeff ≫ fixedRepMap (evalPairing (res π A) D)` on the `π.ker`-fixed layer —
@@ -204,8 +203,10 @@ first factor identified via `genuineResIhomFixedIso` (`e := kerQuotEquiv π hπ`
 This is the genuine analogue of `CFT.Duality.evalPairing_fixedLayer_coeff_square`
 (which handles the pulled-back coarse case `res π C`); here the coefficient is the
 genuine module `D`.  On underlying vectors both send `g ⊗ₜ a₀` to `g a₀`
-(evaluation of the `π.ker`-invariant homomorphism at `a₀`), so the tmul case is
-`rfl`. -/
+(evaluation of the `π.ker`-invariant homomorphism at `a₀`): the tmul case is a single `rw`
+through the named apply lemmas `fixedRepMap_hom_apply_coe`, `tensorHom_apply_tmul`,
+`tensorCoeff_hom_apply_tmul`, `evalPairing_hom_apply_tmul` (both sides),
+`genuineResIhomFixedIso_inv_hom_apply_coe` and `resFixedTrivIso_hom_hom_apply`. -/
 theorem evalPairing_genuineFixed_bridge (π : Γ' →* Γ) (hπ : Function.Surjective π)
     (A : Rep ℤ Γ) (D : Rep ℤ Γ') :
     MonoidalCategory.tensorHom
@@ -223,7 +224,10 @@ theorem evalPairing_genuineFixed_bridge (π : Γ' →* Γ) (hπ : Function.Surje
   | add u w hu hw => simp only [map_add, hu, hw]
   | tmul g a₀ =>
     apply Subtype.ext
-    rfl
+    simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
+    rw [fixedRepMap_hom_apply_coe, tensorHom_apply_tmul, tensorCoeff_hom_apply_tmul,
+      evalPairing_hom_apply_tmul, genuineResIhomFixedIso_inv_hom_apply_coe,
+      resFixedTrivIso_hom_hom_apply, evalPairing_hom_apply_tmul]
 
 -- blueprint.tex eq:finrec-infl-cup — coupled-instance bridge for the decoupled predicate
 omit [DecidableEq Γ'] [DecidableEq Γ] in

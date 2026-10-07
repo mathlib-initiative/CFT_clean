@@ -90,9 +90,9 @@ variable (A : Rep ℤ G) [Module.Finite ℤ A] [Module.Free ℤ A]
 -- which also uses 800000); the transport-API abbreviations (TRANSPORT-API.md) act on the
 -- undualized Tate layers and do not cover these doubly-fixed dual-side unifications, so the
 -- elaboration needs the raised (≤ target-cap 800000) heartbeat budget below.
-omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency.types false in
 set_option maxHeartbeats 800000 in
+-- the doubly-fixed residual carriers (see the comment above): 200000 times out at `whnf`
+omit [TotallyDisconnectedSpace G] in
 /-- **Honest (hfixC-free) nonpos residual-clause deliverable lemma** (`i ≤ 0`,
 `-3-3-2`).  DEFLATION mirror of the pos deliverable
 `cofinalHomSidePosLayerResidualNTEquiv_naturality`, carrying only `W.property`

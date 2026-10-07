@@ -83,7 +83,7 @@ private theorem fixedRep_apply_eq_one_of_fixedBy {k H : Type} [CommRing k] [Grou
   exact hfix (x : A.V) u hu
 
 set_option maxHeartbeats 400000 in
--- TEST
+-- the doubly-fixed residual carriers of the deflation core: 200000 times out at `whnf`
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] [Module.Free ℤ A] in
 /-- **Honest (hfixC-free) deflation-core reconciliation** — the residual obligation
 of the honest primal deflation match after the machine-checked front-half assembly

@@ -86,14 +86,11 @@ theorem cofinalLayerNakayamaTatePontryaginEquiv_instIrrel
 
 -- The naturality glue rewrites through the two clause lemmas' deeply nested
 -- residual double-fixed coefficient carriers (`_eq`/`trans_apply` + the clause
--- `rw`s); this exceeds the default `maxRecDepth` (512) and the default heartbeat
--- budget.  No transport-API abbreviation shrinks the residual double-fixed
--- carriers, so this cannot be avoided by API routing.
-omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency.types false in
+-- `rw`s); this exceeds the default `maxRecDepth` (512).  No transport-API
+-- abbreviation shrinks the residual double-fixed carriers, so this cannot be avoided
+-- by API routing.  (The default heartbeat budget suffices on rc3.)
 set_option maxRecDepth 4000 in
-set_option maxHeartbeats 400000 in
--- the nested residual double-fixed carriers (see the comment above)
+omit [TotallyDisconnectedSpace G] in
 /-- **Per-transition naturality of the cofinal relative Nakayama–Tate factor**
 (`f2`, `i ≥ 2`).  For a morphism `f : U ⟶ K` of `(OpenNormalSubgroup G)ᵒᵖ` with
 endpoints trivializing `A`, the content-bearing factor

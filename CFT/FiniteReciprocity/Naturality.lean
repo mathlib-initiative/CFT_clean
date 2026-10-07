@@ -373,8 +373,6 @@ private theorem tnTargetDual_toLinearEquiv_symm_apply (K : Type) [Group K] [Fini
   rw [hxy, LinearEquiv.apply_symm_apply]
 
 omit [DecidableEq G] in
--- BUMP: A.1 (`respectTransparency.types`): `compZ` / `Rep.res H.subtype Zrep ≡ Zrep ↥H`
--- carrier seams.
 /-- The conjugate of the degree-`2` Tate corestriction by the Tate–group
 comparison isos is the ordinary degree-`2` corestriction on the trivial module. -/
 private theorem compZ_tateCor_compZ_symm (H : Subgroup G) [Finite ↑H]
@@ -385,6 +383,8 @@ private theorem compZ_tateCor_compZ_symm (H : Subgroup G) [Finite ↑H]
   have h := tateCor_comp_iso_hom (Zrep (G := G)) H 2
   have key := LinearMap.congr_fun (congrArg ModuleCat.Hom.hom h)
   apply LinearMap.ext; intro y
+  -- Expand `y = compZ ↑H ((compZ ↑H).symm y)` on the right only and close with `key` in
+  -- term mode: no `rw` motive has to cross `Rep.res H.subtype (Zrep G) = Zrep ↥H`.
   conv_rhs => rw [← (compZ ↑H).apply_symm_apply y]
   exact key ((compZ ↑H).symm y)
 
@@ -457,17 +457,8 @@ private theorem compZ_tateRes_compZ_symm (H : Subgroup G) [Finite ↑H]
   have h := tateRes_comp_iso_hom (Zrep (G := G)) H 2
   have key := LinearMap.congr_fun (congrArg ModuleCat.Hom.hom h)
   apply LinearMap.ext; intro x
-  have hx := key ((compZ G).symm x)
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hx
-  simp only [compZ]
-  -- `compZ G ((compZ G).symm x) = x` collapses the right-hand side.
-  have hgx : (ConcreteCategory.hom
-      (tateCohomologyIsoGroupCohomology (Zrep (G := G)) 2).hom)
-        ((compZ G).symm x) = x := by
-    change (compZ G) ((compZ G).symm x) = x
-    rw [LinearEquiv.apply_symm_apply]
-  rw [hgx] at hx
-  exact hx
+  conv_rhs => rw [← (compZ G).apply_symm_apply x]
+  exact key ((compZ G).symm x)
 
 /-- The dual restriction `res∨` on the Tate target `(Ĥ²(-, ℤ))ᵛ`: the Pontryagin
 dual of the degree-`2` Tate restriction `tateRes`. -/
@@ -720,7 +711,6 @@ theorem tnZeroDual_naturality_cor_resDual (hC : IsClassModule C)
   refine congrArg (fun z => qModAddCircleEquiv (zmodQZ z)) ?_
   exact (invTop_res_eq_inv C c hC hγ H _).symm
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Middle + source squares of `naturality_cor_square`, combined** (`finrec-4-5-4-1`,
 `finrec-4-5-1`): `res∨ ≫ tnZeroDual_G⁻¹ ≫ tateZeroEvalIso_G = tnZeroDual_H⁻¹ ≫
 tateZeroEvalIso_H ≫ cor`, obtained from `tnZeroDual_naturality_cor_resDual` and
@@ -759,30 +749,20 @@ private theorem resDualTate_tnZeroDual_inv_tateZeroEvalIso (hC : IsClassModule C
       (isFundamentalClassRes C c hC hγ H)) _ _).1 ?_
   rw [Iso.hom_inv_id_assoc]
   refine Eq.trans ?_ e_src
-  calc (tnZeroDual (Rep.res H.subtype C) (resClassCocycle C c H) (isClassModuleRes C hC H)
-            (isFundamentalClassRes C c hC hγ H)).hom
-          ≫ (ModuleCat.ofHom (resDualTate H).toAddMonoidHom.toIntLinearMap
-              ≫ (tnZeroDual C c hC hγ).inv ≫ (tateZeroEvalIso C).hom)
-      = ((tnZeroDual (Rep.res H.subtype C) (resClassCocycle C c H) (isClassModuleRes C hC H)
-            (isFundamentalClassRes C c hC hγ H)).hom
-            ≫ ModuleCat.ofHom (resDualTate H).toAddMonoidHom.toIntLinearMap)
-          ≫ ((tnZeroDual C c hC hγ).inv ≫ (tateZeroEvalIso C).hom) :=
-        (Category.assoc
-          (tnZeroDual (Rep.res H.subtype C) (resClassCocycle C c H) (isClassModuleRes C hC H)
-            (isFundamentalClassRes C c hC hγ H)).hom
-          (ModuleCat.ofHom (resDualTate H).toAddMonoidHom.toIntLinearMap)
-          ((tnZeroDual C c hC hγ).inv ≫ (tateZeroEvalIso C).hom)).symm
-    _ = (tateCor ((Rep.ihom (Zrep (G := G))).obj C) H 0 ≫ (tnZeroDual C c hC hγ).hom)
-          ≫ ((tnZeroDual C c hC hγ).inv ≫ (tateZeroEvalIso C).hom) :=
-        congrArg (fun f => f ≫ ((tnZeroDual C c hC hγ).inv ≫ (tateZeroEvalIso C).hom)) hmid.symm
-    _ = tateCor ((Rep.ihom (Zrep (G := G))).obj C) H 0
-          ≫ ((tnZeroDual C c hC hγ).hom ≫ (tnZeroDual C c hC hγ).inv ≫ (tateZeroEvalIso C).hom) :=
-        Category.assoc (tateCor ((Rep.ihom (Zrep (G := G))).obj C) H 0)
-          (tnZeroDual C c hC hγ).hom
-          ((tnZeroDual C c hC hγ).inv ≫ (tateZeroEvalIso C).hom)
-    _ = tateCor ((Rep.ihom (Zrep (G := G))).obj C) H 0 ≫ (tateZeroEvalIso C).hom :=
-        congrArg (tateCor ((Rep.ihom (Zrep (G := G))).obj C) H 0 ≫ ·)
-          (Iso.hom_inv_id_assoc (tnZeroDual C c hC hγ) (tateZeroEvalIso C).hom)
+  -- Term-mode `Eq.trans` chain (a `calc` cannot synthesize `Trans Eq Eq` here: the
+  -- step types cross the `Rep.res H.subtype (Zrep G) = Zrep ↥H` identification).
+  exact (Category.assoc
+      (tnZeroDual (Rep.res H.subtype C) (resClassCocycle C c H) (isClassModuleRes C hC H)
+        (isFundamentalClassRes C c hC hγ H)).hom
+      (ModuleCat.ofHom (resDualTate H).toAddMonoidHom.toIntLinearMap)
+      ((tnZeroDual C c hC hγ).inv ≫ (tateZeroEvalIso C).hom)).symm.trans
+    ((congrArg (fun f => f ≫ ((tnZeroDual C c hC hγ).inv ≫ (tateZeroEvalIso C).hom))
+      hmid.symm).trans
+    ((Category.assoc (tateCor ((Rep.ihom (Zrep (G := G))).obj C) H 0)
+      (tnZeroDual C c hC hγ).hom
+      ((tnZeroDual C c hC hγ).inv ≫ (tateZeroEvalIso C).hom)).trans
+    (congrArg (tateCor ((Rep.ihom (Zrep (G := G))).obj C) H 0 ≫ ·)
+      (Iso.hom_inv_id_assoc (tnZeroDual C c hC hγ) (tateZeroEvalIso C).hom))))
 
 omit [DecidableEq G] in
 /-- **Target-end square of `naturality_cor_square`** (`finrec-4-5-2`):

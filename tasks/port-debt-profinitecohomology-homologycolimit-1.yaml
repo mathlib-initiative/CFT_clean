@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-homologycolimit-1
 title: 'Debt reduction: CFT/ProfiniteCohomology/HomologyColimit.lean — 3 set_option, 0 erw: promote the β/δ component identities
   (hβ, hφ) and the two NatIso.ofComponents rfl-crossings to @[simp] API lemmas, t'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'HomologyColimit.lean carries three scoped `set_option backward.isDefEq.respectTransparency false in` flags (lines
@@ -86,3 +86,32 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 1, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+
+  Completed 2026-10-07 (GATE PASS, full build green, sigdiff vs port/cft rule 5 OK).
+  Counts: set_option 3 -> 0, erw 0 -> 0, change 1 -> 0, `show … from rfl` 1 -> 0.
+  seamcheck (module): before 5 checked, 2 FAIL (1 declared post_functorObj_isIso with needs_ours
+  [homologyPointwiseIso, colimitMapShortComplexIso]; 1 hidden upstream-only shortComplexFunctor_preservesColimitsOfShape),
+  hidden ours 0. After: 11 checked (6 new API/simps lemmas), 7 FAIL all hidden upstream-only, hidden ours 0, declared 0.
+  Per site:
+  - 114 homologyPointwiseIso: REMOVED. Inner naturality = `homologyMap_mapNatTrans` stated at the homologyMap spelling and
+    `exact`ed; outer = `NatTrans.ext <| funext fun j => mapHomologyIso_hom_naturality φ _`. API lemmas
+    `homologyPointwiseIso_{hom,inv}_app_app` (@[simp]), `ι_colimMap_homologyPointwiseIso_inv_app`. Verdict api-lemma.
+  - 161 colimitMapShortComplexIso: REMOVED (restructured body, same signature). Component is now
+    `colimit.isoColimitCocone ⟨_, isColimitMapShortComplexCocone J S⟩` over the new cocone `mapShortComplexCocone J S`
+    (point `colim.mapShortComplex.obj S`, legs `S.mapNatTrans (colim.ι j)`; @[implicit_reducible, simps] — Cocone.mk of
+    known data, tag load-bearing). API lemma `ι_colimitMapShortComplexIso_hom_app`. Verdicts restructured / tagged.
+  - 224 post_functorObj_isIso: flag + change REMOVED, RELOCATED to `CFT.ProfiniteCohomology.HomologyColimit::upstream::
+    post_functorObj_isIso` (needs only ShortComplex.homologyFunctor, ShortComplex.FunctorEquivalence.functor; needs_ours []).
+    One `exact (… : T)` crossing remains (the homologyFunctor.map = homologyMap gap; Mathlib has no homologyFunctor_obj/_map).
+  The five new API lemmas carry top-level `::upstream::` annotations for the same Mathlib-only gap. Old `port-defeq-debt`
+  entries under `occurrences` deleted.
+  Lessons:
+  - next time, prove an API lemma about our def by `rw [foo.eq_1]`, not `simp only [foo]`: simp applies the rfl
+    equation definitionally, so seamcheck still charges `foo` to the lemma (needs_ours [foo]); `rw [foo.eq_1]` leaves it propositional.
+  - next time, `rw [NatIso.ofComponents_hom_app]` after unfolding fails with "could not synthesize default value for
+    parameter 'naturality'" (the autoParam is re-elaborated); use `simp only [NatIso.ofComponents_hom_app]` instead.
+  - watch for a component iso built from `IsColimit.coconePointUniqueUpToIso … (ShortComplex.isColimitColimitCocone _)`:
+    its type matches `colim.mapShortComplex.obj S` only up to functor eta, so no rewrite can ever fire without the flag;
+    rebuild on a cocone whose point is literally the target and use `colimit.isoColimitCocone` + `isoColimitCocone_ι_hom`.
+  - watch for Mathlib's `ShortComplex.homologyFunctor` (no @[simps]): any statement mixing `(homologyFunctor C).obj X`
+    with `X.homology` is an intrinsic upstream seam; isolate it into one final `exact (… : T)` and annotate `upstream`.

@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ProfiniteCohomology.colimitMapShortComplexIso",
+ "verdict": "restructured",
+ "tried": [
+  {
+   "fix": "drop the flag keeping `coconePointUniqueUpToIso (colimit.isColimit _) (ShortComplex.isColimitColimitCocone _)`",
+   "outcome": "failed: the component's type `(colimit.cocone F₀).pt ≅ (ShortComplex.colimitCocone F₀).pt` matches `(E.functor ⋙ colim).obj S ≅ colim.mapShortComplex.obj S` only up to functor eta (`F₀ ⋙ π₁` vs `S.X₁`), so no rewrite fires",
+   "evidence": "`Tactic rewrite failed: Did not find an occurrence of the pattern colim.map ?α … Application type mismatch: … (colimit.cocone …).pt (ShortComplex.colimitCocone …).pt but is expected to have type … (E.functor ⋙ colim).obj S' (colim.mapShortComplex.obj S')`"
+  },
+  {
+   "fix": "restructure: new cocone `mapShortComplexCocone J S` (point `colim.mapShortComplex.obj S`, legs `S.mapNatTrans (colim.ι j)`, tagged @[implicit_reducible] — a `Cocone.mk` of known data), `isColimitMapShortComplexCocone` via `isColimitOfIsColimitπ` + `IsColimit.equivOfNatIsoOfIso`, component `colimit.isoColimitCocone ⟨_, isColimitMapShortComplexCocone J S⟩`; naturality by `ι_colimMap_assoc`, `colimit.isoColimitCocone_ι_hom(_assoc)`, `ShortComplex.comp_τᵢ`, `ι_colimMap`; API lemma `ι_colimitMapShortComplexIso_hom_app` (proved via `rw [colimitMapShortComplexIso.eq_1]`)",
+   "outcome": "flag removed; signature unchanged; `post_functorObj_isIso` uses only the API lemma (needs_ours = [])",
+   "evidence": "lake build CFT.ProfiniteCohomology.HomologyColimit green; seamcheck hidden_needs_ours 0; without the @[implicit_reducible] tag on mapShortComplexCocone the naturality `rw [… colimit.isoColimitCocone_ι_hom …]` fails (`Tactic rewrite failed`)"
+  }
+ ],
+ "reason": "The old component crossed Mathlib's `ShortComplex.colimitCocone` (point only definitionally equal to `colim.mapShortComplex.obj S`); rebuilt on a cocone whose point is literally that object. The β leg is exposed as an API lemma.",
+ "task": "port-debt-profinitecohomology-homologycolimit-1",
+ "date": "2026-10-07"
+}

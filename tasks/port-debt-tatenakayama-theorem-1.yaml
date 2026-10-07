@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-tatenakayama-theorem-1
 title: 'Debt reduction: CFT/TateNakayama/Theorem.lean — 2 set_option, 2 erw: free inv `.types` cast, collar the tateδ degree-seam
   erws, refresh the tateCup construction annotation'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: CFT/TateNakayama/Theorem.lean (3082 lines) carries 2 scoped core set_options (1 respectTransparency.types on inv_tateRes_class
@@ -92,3 +92,21 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 2, "change": 25, "heartbeats_or_recdepth": 0, "respectTransparency": 2}.
+
+  Session 2026-10-05 (port-debt-tatenakayama-theorem-1):
+  Counts before → after (grep on the module): core set_option 2 → 1; erw 2 → 1; change 25 → 25; maxHeartbeats/maxRecDepth 0 → 0.
+  seamcheck (`.lake/seams.json`): checked 80, fail 44, declared 1 (nakayamaPairing_shift_fold), hidden 43 of which hidden-with-needs_ours 2
+  (splitDeltaSq_eq_cup → CFT.Cup.tateCup; tn_nakayama_tate_naturality → homologyIsoOp, tateCup) — both untouched by this task and
+  identical before/after (pre-existing rows; both definitions carry verdict files). sigdiff port/cft: rule 5 OK.
+  Per-site outcome:
+  | site | decl | outcome |
+  | @1901 `.types` flag | inv_tateRes_class | REMOVED, RELOCATED (rule 6): the flag was only needed by `simp only [Iso.trans_hom]` at the junction `tateCohomologyIsoNormQuotient (res_H ℤ) ≪≫ cokernelTateH0NormTrivialIsoZMod H` (`res_H ℤ = ℤ_H` only by unfolding Mathlib's `Rep.res`); now an explicitly instantiated `rw [Iso.trans_hom X Y]`. Row still fails `.implicit` on Mathlib-only constants (statement's `fun _ => rfl` invariance proof, `Representation.trivial`; the `eqToIso` degree cast) → annotation `CFT.TateNakayama.Theorem::upstream::inv_tateRes_class`. |
+  | @702 erw | splitDeltaSq_one_eq_tateRes_class | KEPT, annotated upstream `CFT.TateNakayama.Theorem::erw=::splitDeltaSq_one_eq_tateRes_class` (needs ShortComplex.map, Int.add): `rw [hδ2]` fails (`S.X₃` vs `Rep.res H.subtype splitAugIdeal` behind `ShortComplex.map`, `↑1` vs `0 + 1`); the object sits in the dependent type of `tateCocycleClass`'s cochain argument, so no rewrite respells it, and a HEq/`congrArg` bridge would just re-hide the same defeq. |
+  | @2703 erw | nakayamaPairing_shift_fold | REMOVED: plain `rw [tateδ_push …]` now works (the `@[implicit_reducible]` splittingSes1/splittingSes2 make `splittingSes1.X₁ = splittingSes2.X₃` visible to keyed matching); comment updated. |
+  | @2608 respectTransparency | nakayamaPairing_shift_fold | KEPT, annotation refreshed (task/date fields added; the four needs_ours tateCup/splittingAug/splittingIncl/splittingInclMap' re-confirmed by seamcheck, each with a dashboard/definitions verdict). |
+  No definitions tagged, no verdict files written (none of the removed sites needed a CFT definition).
+  Lessons:
+  - Next time, before working an inherited `erw`, just retry plain `rw`: definitions tagged `@[implicit_reducible]` after the `sweep_erw.py` run (here splittingSes1/2) can free it with no further change.
+  - Next time a `respectTransparency.types` flag sits over a `simp only [Iso.trans_hom]` whose composite meets at a junction that is only defeq (e.g. `Rep.res f (Rep.trivial …)` vs `Rep.trivial …`), instantiate the lemma explicitly (`rw [Iso.trans_hom X Y]`, both args fully spelled — `_` re-elaborates to the wrong spelling and fails); the elaborator bridges the junction at default and the flag goes.
+  - Watch for rule 6 after removing a flag: run seamcheck and check the row; if it still fails on Mathlib-only constants, file a `<Module>::upstream::<decl>` annotation and report it RELOCATED, not reduced.
+

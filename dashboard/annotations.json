@@ -10446,7 +10446,31 @@
    "CFT.TateNakayama.splittingIncl",
    "CFT.TateNakayama.splittingInclMap'"
   ],
-  "note": "Uncaptured row (the `.default` recording does not converge; the set above is the unminimised `needs_ours` superset the gate printed): the ours-blocked `.default` check fails at `Eq.refl` on the composite `δ(homIhomSes1) ≫ …` behind the degree-cast junctions of the two-step `delta_left` assembly. `homDimShiftIso` (no longer named by seamcheck) is consumed through its rfl lemma `homDimShiftIso_inv_hom_apply`; `tateCup` has verdict `difficult` (CFT.Cup.tateCup.json); `splittingAug`/`splittingIncl`/`splittingInclMap'` are concrete `Rep.ofHom` constructions whose API lemmas (`_hom_apply`) exist. The marker sits on one `have` inside a `focus` block in the proof: at theorem level (or on an unscoped tactic, where `set_option … in` covers the rest of the block) the flag changes `rw [ModuleCat.comp_apply]`/`eqToHom_hom_eqToHom` matching and breaks the proof. Removing the seam needs the Cup-side two-step `IsTateCup.delta_left` lemma (see the three-questions comment). Task port-tatenakayama-l43-1."
+  "note": "Uncaptured row (the `.default` recording does not converge; the set above is the unminimised `needs_ours` superset the gate printed): the ours-blocked `.default` check fails at `Eq.refl` on the composite `δ(homIhomSes1) ≫ …` behind the degree-cast junctions of the two-step `delta_left` assembly. `homDimShiftIso` (no longer named by seamcheck) is consumed through its rfl lemma `homDimShiftIso_inv_hom_apply`; `tateCup` has verdict `difficult` (CFT.Cup.tateCup.json); `splittingAug`/`splittingIncl`/`splittingInclMap'` are concrete `Rep.ofHom` constructions whose API lemmas (`_hom_apply`) exist. The marker sits on one `have` inside a `focus` block in the proof: at theorem level (or on an unscoped tactic, where `set_option … in` covers the rest of the block) the flag changes `rw [ModuleCat.comp_apply]`/`eqToHom_hom_eqToHom` matching and breaks the proof. Removing the seam needs the Cup-side two-step `IsTateCup.delta_left` lemma (see the three-questions comment). Task port-tatenakayama-l43-1; re-validated in port-debt-tatenakayama-theorem-1 (seamcheck still names exactly these four `needs_ours`, each with a verdict file under dashboard/definitions/; the third `tateδ_push` slide below the marker is now plain `rw`).",
+  "task": "port-debt-tatenakayama-theorem-1",
+  "date": "2026-10-05"
+ },
+ "CFT.TateNakayama.Theorem::erw=::splitDeltaSq_one_eq_tateRes_class": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.map",
+   "Int.add"
+  ],
+  "reason": "`rw [hδ1]; erw [hδ2]` (line ~702). `hδ2 := CFT.Cup.tateδ_tateCocycleClass hS2 1 …` states `(TateCohomology.δ hS2 ↑1).hom (tateCocycleClass S.X₃ 1 …)` with `S = restrictedShortComplex (splittingSes2 C c) H = (splittingSes2 C c).map (Rep.resFunctor H.subtype)`; after `rw [hδ1]` the goal carries the argument as `tateCocycleClass (Rep.res H.subtype splitAugIdeal) 1 …` under `TateCohomology.δ _ (0 + 1)`. Plain `rw [hδ2]` reports `Did not find an occurrence of the pattern` (re-measured in port-debt-tatenakayama-theorem-1): `S.X₃ ≟ Rep.res H.subtype splitAugIdeal` needs Mathlib's `ShortComplex.map` (not reducible; `ShortComplex.map_X₃` is its rfl lemma) and `↑1 ≟ 0 + 1` needs `Int.add`. Neither can be respelled in the goal: the object sits in the dependent type of `tateCocycleClass`'s cochain argument, so `ShortComplex.map_X₃`/`zero_add` rewrites are not type-correct, and `hδ1`/`tateδ_tateCocycleClass` are fixed statements.",
+  "fix": "Upstream: `ShortComplex.map`'s projections unfolding at instances transparency (e.g. `@[simps (config := .lemmasOnly)]` + `implicit_reducible`) would let `rw` see `S.X₃`; the degree half could then be collared with `tateδ_push`.",
+  "task": "port-debt-tatenakayama-theorem-1",
+  "date": "2026-10-05"
+ },
+ "CFT.TateNakayama.Theorem::upstream::inv_tateRes_class": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.trivial",
+   "CategoryTheory.eqToIso",
+   "CategoryTheory.eqToHom"
+  ],
+  "note": "RELOCATED (PORT_STANDARD rule 6), task port-debt-tatenakayama-theorem-1: the theorem's `set_option backward.isDefEq.respectTransparency.types false in` was removed (the composite `tateCohomologyIsoNormQuotient (res_H ℤ) ≪≫ cokernelTateH0NormTrivialIsoZMod H`, whose junction `res_H ℤ = ℤ_H` holds only by unfolding `Rep.res`, is now split by an explicitly instantiated `rw [Iso.trans_hom …]` instead of `simp only [Iso.trans_hom]`). The row still fails the `.implicit` re-check on Mathlib-only constants: the invariance proof `fun _ => rfl` of `1 ∈ (res_H ℤ)^H` (Mathlib's `Representation.trivial`) and the degree cast `eqToIso (by rw [zero_add])` `Ĥ² = Ĥ⁰⁺²` inherited from `inv_eq_comp_apply`. Upstream: a `Rep.res_trivial`-style rfl/simp lemma for `(Rep.res f (Rep.trivial k G V)).ρ`.",
+  "task": "port-debt-tatenakayama-theorem-1",
+  "date": "2026-10-05"
  },
  "CFT.Foundations.DiagonalHomEquivComp::backward.isDefEq.respectTransparency=false::diagonalSuccIsoFree_hom_hom_single": {
   "cause": "upstream",

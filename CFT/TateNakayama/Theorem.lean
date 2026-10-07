@@ -697,8 +697,9 @@ theorem splitDeltaSq_one_eq_tateRes_class (H : Subgroup G) [Finite ↥H] :
   rw [splitDeltaSq, hRHS]
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
   -- `hδ2` is stated at degree `1` on `S.X₃`; the goal carries `0 + 1` on
-  -- `Rep.res H.subtype splitAugIdeal` (defeq, not syntactic): plain `rw [hδ2]` fails
-  -- (`sweep_erw.py run`, task port-tatenakayama-l43-1).
+  -- `Rep.res H.subtype splitAugIdeal` (defeq through Mathlib's `ShortComplex.map` and
+  -- `Int.add`, not syntactic): plain `rw [hδ2]` fails.  Kept, annotated `upstream`
+  -- (`…::erw=::splitDeltaSq_one_eq_tateRes_class`, task port-debt-tatenakayama-theorem-1).
   rw [hδ1]; erw [hδ2]
   exact single _ _ _ (by rfl)
 
@@ -1898,7 +1899,6 @@ theorem inv_eq_comp_apply (hC : IsClassModule C)
         CFT.Foundations.cokernelTateH0NormTrivialIsoZMod (↥H)).hom.hom x :=
   rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **The invariant map sends the fundamental class to `1`** (`tn:cup-delta-gamma`).
 For a class module `C` with fundamental class `γ = [c]`, the invariant map
 `inv : Ĥ²(H, C) ≃+ ZMod (#H)` sends the restricted fundamental class
@@ -1950,6 +1950,10 @@ theorem inv_tateRes_class (hC : IsClassModule C)
   -- The remaining `cokernelTateH0NormTrivialIsoZMod ∘ tateCohomologyIsoNormQuotient`
   -- applied to `1̄ = tateH0Class 1` is `1 ∈ ZMod (#H)` (foundations helper).
   rw [hg0, CFT.Cup.tateH0Class, CFT.Foundations.tateH0ToTateZero]
+  -- `res_H ℤ` and `ℤ_H` agree only up to unfolding `Rep.res`, so `Iso.trans_hom` is
+  -- instantiated explicitly at this junction (simp's unifier cannot bridge it).
+  rw [Iso.trans_hom (tateCohomologyIsoNormQuotient (Rep.res H.subtype (Rep.trivial ℤ G ℤ)))
+    (cokernelTateH0NormTrivialIsoZMod ↥H)]
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
   rw [Iso.inv_hom_id_apply]
   exact CFT.Foundations.cokernelTateH0NormTrivialIsoZMod_hom_π_H0Iso_inv_one ↥H
@@ -2696,11 +2700,10 @@ private lemma nakayamaPairing_shift_fold
   simp only [eqToHom_hom_eqToHom]
   rw [tateδ_push (splittingSes1_shortExact (G := G)) (show (i - 2 + (2 - i) : ℤ) = 0 by ring)]
   rw [tateδ_push (splittingSes2_shortExact C c) (show (i - 2 + (2 - i) + 1 : ℤ) = 1 by ring)]
-  -- The third cast sits at the defeq-but-not-syntactic degree junction
-  -- `i - 2 + (2 - i) + 1` vs `i - 1 + (2 - i)` behind the
-  -- `splittingSes1.X₁ = splittingSes2.X₃` object: plain `rw` fails here
-  -- (`sweep_erw.py run`, task port-tatenakayama-l43-1).
-  erw [tateδ_push (splittingSes2_shortExact C c)
+  -- The third cast sits at the degree junction `i - 2 + (2 - i) + 1` vs `i - 1 + (2 - i)`
+  -- behind the `splittingSes1.X₁ = splittingSes2.X₃` object (both `splitAugIdeal`; the
+  -- `@[implicit_reducible]` `splittingSes1`/`splittingSes2` let plain `rw` see it).
+  rw [tateδ_push (splittingSes2_shortExact C c)
     (show (i - 2 + (2 - i) + 1 : ℤ) = i - 1 + (2 - i) by ring)]
   -- The two sides now differ only by the intermediate degree spelling inside the
   -- two adjacent outer `eqToHom` casts on `C`.  Merge each pair into a single cast

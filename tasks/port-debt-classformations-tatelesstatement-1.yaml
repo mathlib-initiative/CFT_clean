@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-tatelesstatement-1
 title: 'Debt reduction: TateLESStatement — 3 set_option, 0 erw: tag the limit-complex wrapper + bridge the cross-family flexibilityLimit
   defeq, else annotate'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'TateLESStatement.lean carries 3 scoped `backward.isDefEq.respectTransparency.types false` flags (lines 225/626/731)
@@ -93,3 +93,38 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 0, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+
+  Outcome (2026-10-08, worker session 2; session 1 left the flag removals uncommitted in the worktree, re-verified here):
+  counts before -> after: set_option 3 -> 0 · erw 0 -> 0 · change 0 -> 0. No annotation needed (no flag survives).
+
+  Per-site table:
+  - l.225 tateLESAMiddleIso: REMOVED. Mechanism: tag the transparent wrapper `tateLESAMiddleLimitComplex`
+    `@[implicit_reducible]` (verdict dashboard/definitions/CFT.ClassFormations.tateLESAMiddleLimitComplex.json).
+    The cross-family `flexibilityLimit` clash (b) needed no bridge: with the families already tagged it unifies at
+    `.implicit`. Load-bearing check: untagging makes tateLESAMiddleIso / _proof_4 / _proof_5 fail the strict re-check.
+  - l.626 tateLESA''Iso: REMOVED. Mechanism: `hdmap` argument of `deltaSquareLeg` given as
+    `(tateδLES_of_lt …).trans (tateδLESNeg.eq_1 …)` (equation lemma instead of unfolding `tateδLESNeg`).
+  - l.731 tateLESA''ZeroIso: REMOVED. Mechanism: in `sqδ` the rfl-lemmas `Iso.trans_hom`/`Iso.symm_hom`/
+    `eqToIso.hom`/`eqToHom_refl` go through `rw` (simp applied them as defeq steps unfolding Iso.trans/eqToHom),
+    and the two degree coercions `Θ⁰ → Θ^(-1+1) → Θ⁰` are merged by `eqToHom_trans_assoc` before `eqToHom_refl`
+    so it meets a syntactic `X = X` instead of unifying `-1 + 1 =?= 0`.
+  Honesty evidence: seamcheck only checks Prop theorems (14, all OK), so the three iso DEF bodies and their
+  `_proof_N` aux lemmas were re-checked with seamcheck's own `SeamCheck.run` at `.implicit`, with nothing allowed to unfold
+  (driver kept at .lake/DefCheck.lean in the worktree): 32/32 constants pass. Not relocated: no upstream annotation is needed.
+  GATE PASS; sigdiff vs port/cft rule 5 OK.
+
+  Lessons:
+  - Next time, check def-bodied isos (`noncomputable def … := by refine ShortComplex.isoMk …`) with a strict `.implicit`
+    re-check of the def value AND every `<decl>._proof_N`. seamcheck skips both (Prop theorems only), so a clean
+    seamcheck says nothing about them. Driver: copy seamcheck's `SeamCheck.strict`/`run` into a file that imports the
+    module, iterate over `env.constants` whose name has the decl as prefix, and run `lake env lean` on it from the repo
+    root (from a subdirectory, `lake env` cannot find the CFT oleans).
+  - To get the needs set of a failing aux proof, run `SeamCheck.run v .implicit none allow`, where `allow` = the
+    `.default` recorded set minus every `CFT.*` name. If it passes, the residue is Mathlib/core only, with no `ours`
+    seam. This is cheaper than the full gallop minimisation.
+  - Watch for `simp only [Iso.trans_hom, Iso.symm_hom, eqToIso.hom, eqToHom_refl, …]`: these are rfl-lemmas that simp
+    applies as defeq (dsimp) steps, so the term unfolds `Iso.trans`/`eqToHom` at default transparency. Next time, `rw` them
+    explicitly. Also, `eqToHom_refl` on `eqToHom (h : T (-1+1) = T 0)` unifies numerals: merge the coercions with
+    `eqToHom_trans_assoc` first.
+  - Before tagging a wrapper, check that the tag removes a seam: drop the tag, rebuild (about 8 s for this module) and
+    re-check strictly. Here the tag was load-bearing.

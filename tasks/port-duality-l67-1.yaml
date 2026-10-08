@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l67-1
 title: "Port 2 Duality module(s), import level 67, slab 19: FiniteLayerPairingReconcileSlotsPos, FiniteLayerPairingResidualCollapseNonpos"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l58-1, port-classformations-l65-1, port-classformations-l65-2, port-classformations-l66-1, port-duality-l01-1, port-duality-l66-1, port-finitereciprocity-l53-1, port-finitereciprocity-l57-1]
 summary: "Port 2 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."
@@ -56,3 +56,38 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  Session 2026-10-08 (worktree_000628): both modules ported, green, gate-clean.
+  - Retired names repointed (map rows `fixedRep`, `CFT.Foundations.tateCohomology`,
+    `Foundations.tateCohomology`, `CFT.Foundations.tateCohomologyFunctor`, `CFT.Foundations.infTransEquiv`):
+    `fixedRep X U` -> `Rep.quotientToInvariants X U`; qualified `tateCohomology`/`tateCohomologyFunctor`
+    -> Mathlib root; `infTransEquiv` -> `QuotientGroup.quotientQuotientEquivQuotient`. No map entries added.
+  - FiniteLayerPairingReconcileSlotsPos: `cofinalPosASideReconcile` now `rw [cofinalPosASideFactorIso,
+    ← cofinalNonposASide_aIso_symm_eq]` + `Iso.inv_hom_id_apply` (the `hNT := rfl` ladder is gone).
+    `cofinalPosHomSlotReconcile` (port-source: 200 lines re-proving the degree-agnostic `key` and a
+    `Module ℤ` letI wall) now reuses `cofinalNonposHomSlotReconcile_iso` (new import of
+    `FiniteLayerPairingReconcileHomSlotNonpos`), 25 lines; its `set_option …types false` dropped.
+    Unused section instances omitted with `omit … in` (sigdiff is textual: moving `A` into the binder
+    list fails rule 5).
+  - FiniteLayerPairingResidualCollapseNonpos: proof split into `cofinalResidualNakayamaArgReconcile`
+    (STEP 1) and `cofinalResidualZmodQZInvTop_collapse` (STEP 2) plus private `invTop_congr_cocycle`;
+    STEP 2 rewrites with the api-lemma `cofinalResidualCocycleLayer_eq_transport` (verdicts of
+    `cofinalResidualCocycleLayer`/`reciprocityCocycleLayer` cited) instead of the defeq `exact`.
+    One `erw` kept (Hom-slot rewrite with `cofinalNonposHomSlotReconcile`: instance arguments on `Q`
+    differ, `rw`/`simp only` find no match; comment in place). Freeness instances via
+    `module_free_fixedRep`.
+  - Seams: no hidden `ours`, nothing declared, no annotations. Two uncaptured DEFAULT-FAIL rows with
+    empty `needs_ours` (`cofinalPosHomSlotReconcile`, `cofinalResidualNakayamaArgReconcile`): the
+    `.default` recheck itself times out (4e6 heartbeats); every recorded constant is Mathlib.
+
+  Lessons:
+  - Next time a seamcheck row is DEFAULT-FAIL with a 150+-constant `needs` (minimisation never ran),
+    split the proof into its STEP lemmas and re-run: here the 183-constant row became one 2-constant
+    `ours` row (`cofinalResidualCocycleLayer`, fixed by its api lemma) and one Mathlib-only row.
+  - Next time you extract a lemma whose statement inlines `letI : Fintype (G ⧸ U) := Fintype.ofFinite _`,
+    re-`let` those instances in its proof before `exact`: without them the backbone's `Fintype` is
+    synthesized as `QuotientGroup.fintype` and unification whnf-loops (timeout even at 1e6 heartbeats).
+  - Watch for: rewriting a cocycle argument of `invTop` under `simp only [eq]` builds cast terms whose
+    `.default` recheck explodes; a `subst`-proved congruence lemma (`invTop_congr_cocycle`) + `rw` is cheap.
+  - Before porting a positive-degree twin, grep for the degree-agnostic `_iso` lemma the nonpos port
+    extracted (`cofinalNonposHomSlotReconcile_iso`): it collapsed a 200-line proof to 25 lines.

@@ -224,7 +224,8 @@ theorem term2_reindexDiag_boundary_termIso_inv_single
     rw [eqToHom_termIso_inv_single']
   -- The tuple is typed `Fin (termEntries ↑(p+q)) → H` (the `termIso` carrier), so use the
   -- primed restatement `phiNonneg_hom_termIso_inv_single'`, whose binder has that type: a plain
-  -- `rw` then matches (the unprimed lemma's literal `Fin (p + q + 1)` binder needed `erw`).
+  -- `rw` then matches (the unprimed lemma's literal `Fin (p + q + 1)` binder did not match
+  -- under plain `rw`).
   have key := phiNonneg_hom_termIso_inv_single' k H ((↑n : ℤ)).toNat (-1 + 1).toNat
     (fun i =>
       c (Fin.cast (show termEntries ((n : ℤ) + (-1 + 1)) = termEntries ((n : ℤ) + -1 + 1) by
@@ -239,8 +240,10 @@ theorem term2_reindexDiag_boundary_termIso_inv_single
   · simp only [Rep.hom_id, Representation.IntertwiningMap.id_apply]
     -- The tuple `(phiNonnegBasis …).1 : Fin (a + 1) → H` is literal-typed, so the `_ofNat`
     -- restatement of `eqToHom_termIso_inv_single'` matches it under plain `rw`; the residual
-    -- `(-1 + 1).toNat = 0` / `Fin.cast`-vs-`finCongr` relabelling closes by `rfl`.
+    -- `Fin.cast`-vs-`finCongr` / `∘`-vs-lambda relabelling is unfolded by `finCongr_apply` and
+    -- `Function.comp_def`, after which the goal closes by `rfl` at implicit transparency.
     rw [eqToHom_termIso_inv_single_ofNat k H ((↑n : ℤ).toNat) (↑n) (by omega)]
+    simp only [finCongr_apply, Function.comp_def]
     rfl
   · have h2 := congrArg (fun x => (termIso k H (-1)).inv.hom x)
       (termIso_d_seam k H

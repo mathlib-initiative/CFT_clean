@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-homologyindisobasecoinvariants-1
 title: 'Debt reduction: CFT.ProfiniteCohomology.HomologyIndIsoBaseCoinvariants — 2 set_option, 0 erw: pin the Shapiro-chain-iso/barResolution
   augmentation squares with flag-free API lemmas or re-verify upstre'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: Module has 2 scoped core set_option sites, both `backward.isDefEq.respectTransparency false` (lines 84, 157), 0 erw,
@@ -93,3 +93,35 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-08 (worker): outcome = both sites KEPT + upstream annotations RE-VERIFIED; no Lean change.
+  Counts before/after: set_option_core 2 -> 2, respectTransparency 2 -> 2, erw 0 -> 0, change 0 -> 0.
+  Per-site outcome table:
+  | line | decl | outcome |
+  | 84 | coinvIso_homologyMap_zero_comp_aug₀ | kept + upstream annotation re-verified (fresh seamcheck: needs minus convention = the same 13 Mathlib constants, needs_ours = []) |
+  | 157 | H0π_comp_indIso_zero_hom_comp_H0Iso_hom | kept + upstream annotation re-verified (needs minus convention = [Rep.barResolution], needs_ours = []) |
+  Why no reduction exists (dead routes, do not retry):
+  - Site 1: the port-source STATEMENT is not type-correct at `.implicit`: `aug₀ C ((resFunctor S.subtype).mapProjectiveResolution (barResolution k G))`
+    needs `ProjectiveResolution ((resFunctor S.subtype).obj (Rep.trivial k G k))` =?= `ProjectiveResolution (Rep.trivial k S k)` (Mathlib defeq).
+    Flag-free: `rw [aug₀]` fails ("Failed to rewrite using equation theorems for aug₀"); with `unfold aug₀` instead, the first
+    `pOpcycles_comp_aug₀'` rewrite fails with "The target expression is not type-correct under the `implicit` transparency level ...
+    Application type mismatch: (resFunctor S.subtype).mapProjectiveResolution (barResolution k G) has type ProjectiveResolution
+    ((resFunctor S.subtype).obj (Rep.trivial k G k)) but is expected to have type ProjectiveResolution (Rep.trivial k ↥S k)".
+    Pinning the Shapiro component `Φ.inv.f 0` as an API lemma cannot help: every motive contains the ill-typed statement.
+  - Site 2: Mathlib's `groupHomology.indIso` body composes `inhomogeneousChainsIso` (over `barComplex k G`) with
+    `coinvariantsTensorResProjectiveResolutionIso … (barResolution k G)` (over `(barResolution k G).complex`). Flag-free,
+    `rw [HomologicalComplex.homologyMap_comp]` fails: "Application type mismatch: (coinvariantsTensorResProjectiveResolutionIso S C
+    (barResolution k G)).inv has type … coinvariantsTensorObj (Rep.ind S.subtype C) (barResolution k G).complex … but is expected
+    … coinvariantsTensorObj (Rep.ind S.subtype C) (barComplex k G)". `Rep.barResolution_complex` (simps) is an equation of objects
+    and cannot be rewritten inside the composition; every bridge (`groupHomologyIso_barResolution_hom`, the NormalForm rfl lemma)
+    is itself an equation across that defeq, so a restated lemma would only relocate the flag (rule 6).
+  Lessons:
+  - Next time, before planning an API-lemma reduction of a respectTransparency flag, drop the flag in a scratch copy
+    (`grep -v 'set_option backward.isDefEq.respectTransparency false in' M.lean > .lake/scratch/A.lean; lake env lean .lake/scratch/A.lean`)
+    and read the "not type-correct under the implicit transparency level" note: if the ill-typed term is in the port-source
+    statement (or in a Mathlib def body like `indIso`), no proof-level fix exists — keep and re-verify (cost: ~4 s per scratch run).
+  - Watch for `aug₀ C (F.mapProjectiveResolution P)` / `groupHomologyIso C n (F.mapProjectiveResolution P)` statements: the
+    resolution's base `(resFunctor S.subtype).obj (trivial k G k)` vs `trivial k S k` is a Mathlib-intrinsic implicit-transparency
+    crossing; any module stating these is upstream-flagged by construction.
+  - seamcheck on this 192-line module took ~440 s (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json
+    CFT.ProfiniteCohomology.HomologyIndIsoBaseCoinvariants`), dominated by the 41-constant minimisation of site 1; budget for it.

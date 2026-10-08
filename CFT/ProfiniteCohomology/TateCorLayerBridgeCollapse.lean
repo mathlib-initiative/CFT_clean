@@ -231,7 +231,7 @@ theorem eqToHom_res_congr_hom_apply {W Q : Type u} [Group W] [Group Q] (C : Rep 
     {ψ ψ' : W →* Q} (h : ψ = ψ') (p : Rep.res ψ C = Rep.res ψ' C) (v : C.V) :
     (eqToHom p).hom v = v := by
   subst h
-  rfl
+  rw [eqToHom_refl, Rep.hom_id, Representation.IntertwiningMap.id_apply]
 
 omit [Finite H₁] [Finite H₂] [Finite H₃] in
 /-- The underlying linear map of the composite coefficient iso of a composite compatible pair. -/

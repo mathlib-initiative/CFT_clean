@@ -16,6 +16,11 @@
    "fix": "`@[implicit_reducible]` on the definition (Foundations/TateCorGroupIso.lean), measured as a what-if with seamcheck `--assume CFT.Foundations.compatiblePairSubCoeffIso,…`",
    "outcome": "not landed: the what-if run leaves `_chain` FAIL (its other identity-on-vectors factors, notably tateLayerRelabelIso — verdict difficult — still need unfolding), and the definition is a bundled `Iso` structure literal with two proof fields packaged through `Rep.homEquiv.symm`, not a relabel wrapper; tagging it would also rebuild almost the whole tree for no cleared seam",
    "evidence": ".lake/seams-r2-assume.json (`_chain` still FAIL)"
+  },
+  {
+   "fix": "in the corestriction-side consumer `tateCorLayerBridge_relabel_chain`: fold-then-congr restructure (`tateComplexIsoOfCompatiblePair_hom_comp_hom` + `tateComplexIsoOfCompatiblePair_congr` + `compatiblePair_trans_coeff_toLinearMap`, all in TateCorLayerBridgeCollapse), then `rw [compatiblePairSubCoeffIso_hom_toLinearMap]` on the resulting linear-map goal",
+   "outcome": "lands for that consumer: no timeout, the theorem's needs_ours is []; the restriction-side twin `tateLayerRes_transport_lhs_coeffRelabel_chain` (still declared, also through tateLayerRelabelIso) was not touched in this task and is the next candidate for the same route",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.TateCorLayerBridgeCollapse (task port-debt-profinitecohomology-tatecorlayerbridgecollapse-1)"
   }
  ],
  "reason": "The only consumer measured (`tateLayerRes_transport_lhs_coeffRelabel_chain`, declared with the inherited `.types` flag) closes a seven-factor coefficient composite of identity-on-vectors isos by defeq; the companion factor `tateLayerRelabelIso` is intrinsically load-bearing there (verdict difficult, port-profinitecohomology-l09-1), so the theorem stays declared whatever happens to this definition. The rfl API lemma `compatiblePairSubCoeffIso_hom_toLinearMap` exists, but simp erases it into defeq and `rw` cannot abstract the pattern within the heartbeat budget.",

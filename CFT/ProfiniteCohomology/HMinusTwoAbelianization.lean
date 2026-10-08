@@ -105,7 +105,6 @@ theorem hTwoZPontryaginDualIsoAbelianization_apply
   rfl
 
 open CFT.profiniteAbelianization in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Cone-leg law for the abelianized-limit iso.** The `U`-projection of the
 categorical limit `varprojlim_U (G/U)ᵃᵇ` composed with the topological iso
 `continuousMulEquivAbelianizedLimit G : Gᵃᵇ ≃ₜ* varprojlim_U (G/U)ᵃᵇ` is the
@@ -117,13 +116,13 @@ theorem limitπ_continuousMulEquivAbelianizedLimit
     (Limits.limit.π (abelianizedDiagram G) U)
         (continuousMulEquivAbelianizedLimit G x)
       = abelianizedProj G U x := by
-  rw [continuousMulEquivAbelianizedLimit_apply, ← ProfiniteGrp.comp_apply,
-    Limits.limit.isoLimitCone_inv_π]
-  rfl
+  rw [continuousMulEquivAbelianizedLimit_apply]
+  exact (ConcreteCategory.congr_hom
+    (limit.isoLimitCone_inv_π ⟨_, ProfiniteGrp.limitConeIsLimit (abelianizedDiagram G)⟩ U)
+    (toAbelianizedLimit G x)).trans (toAbelianizedLimit_val_apply G x U)
 
 open CFT.profiniteAbelianization in
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Cone-leg law for the layer-dual-limit iso.** The `U`-projection of the
 categorical limit `varprojlim_U (G/U)ᵃᵇ` composed with the middle iso
 `continuousMulEquivLayerPontryaginDualLimit G` reads off the layer-`U` coordinate
@@ -135,10 +134,14 @@ theorem limitπ_continuousMulEquivLayerPontryaginDualLimit (U : OpenNormalSubgro
     (Limits.limit.π (abelianizedDiagram G) U)
         (continuousMulEquivLayerPontryaginDualLimit G w)
       = (finiteLayerPontryaginDualDiagramIso G).hom.app U (w.val U) := by
-  rw [continuousMulEquivLayerPontryaginDualLimit_apply, ← ProfiniteGrp.comp_apply,
-    Limits.HasLimit.isoOfNatIso_hom_π, ProfiniteGrp.comp_apply,
-    ← ProfiniteGrp.comp_apply _ (limit.π _ U), Limits.limit.isoLimitCone_inv_π]
-  rfl
+  rw [continuousMulEquivLayerPontryaginDualLimit_apply]
+  exact (ConcreteCategory.congr_hom
+    (HasLimit.isoOfNatIso_hom_π (finiteLayerPontryaginDualDiagramIso G) U)
+    ((limit.isoLimitCone
+      ⟨_, ProfiniteGrp.limitConeIsLimit (finiteLayerPontryaginDualDiagram G)⟩).inv w)).trans
+    (congrArg (ConcreteCategory.hom ((finiteLayerPontryaginDualDiagramIso G).hom.app U))
+      (ConcreteCategory.congr_hom (limit.isoLimitCone_inv_π
+        ⟨_, ProfiniteGrp.limitConeIsLimit (finiteLayerPontryaginDualDiagram G)⟩ U) w))
 
 open CFT.profiniteAbelianization in
 omit [TotallyDisconnectedSpace G] in

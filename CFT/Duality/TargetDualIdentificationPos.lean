@@ -305,8 +305,10 @@ theorem discreteTopology_continuousAddMonoidHom_qmodzd
       simp
   rwa [heq] at hopen
 
--- Long construction (53 lines, ~100 at `port-source`): acted on — the continuity block is now
--- the extracted `continuous_eTgt_into_aSide`, and a dead `hEqTgt` block (never used) was dropped.
+-- Long construction (53 lines, ~100 at `port-source`): acted on — at `port-source` it re-proved
+-- the already existing lemma `continuous_eTgt_into_aSide` (above; also used by
+-- `Duality.Abstract`) inline; it now calls that lemma, and a dead `hEqTgt` block (never used) was
+-- dropped.
 -- What remains is the compact-to-T2 homeomorphism upgrade and the precomposition equivalence
 -- `precomp` along a `≃ₜ+` (a general construction, candidate for extraction once a second
 -- consumer appears); the strategy is direct, not circular.
@@ -338,8 +340,8 @@ noncomputable def nakayamaTateProfinitePosTargetDualEquiv
   letI := aSideTopology A (2 - i)
   -- The transport equation `aSideTopology = aSideTopologyNonpos` (`2-i ≤ 0`).
   have htop : aSideTopology A (2 - i) = aSideTopologyNonpos A (2 - i) hj := dite_eq_left hj
-  -- Step 2: `eTgt` is **continuous** into `aSideTopology` (`continuous_eTgt_into_aSide`,
-  -- extracted from this construction).
+  -- Step 2: `eTgt` is **continuous** into `aSideTopology` (the existing lemma
+  -- `continuous_eTgt_into_aSide`, which `port-source` re-proved inline here).
   have hcontF : @Continuous (Additive ↥(tateProfiniteProfiniteGrp A (2 - i) hj))
       ↥(tateProfinite A (2 - i)) _ (aSideTopology A (2 - i)) (⇑eTgt) :=
     continuous_eTgt_into_aSide A i hj eTgt hTgtπ

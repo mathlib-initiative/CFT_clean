@@ -92,14 +92,14 @@
   "note": "Inherited from port-source (per-declaration flag, already scoped there). Only Mathlib definitions load-bear (seamcheck: needs_ours = []). Without the flag, `rw [← ModuleCat.comp_apply, M.X₃.liftCycles_i]` fails to find `liftCycles ≫ iCycles` in the `ConcreteCategory.hom` goal produced by `ModuleCat.mono_iff_injective`, and a morphism-level restatement (`cancel_mono` then `liftCycles_i`) fails on the `Hom` type of the `ModuleCat.of k k ⟶ cycles` equation (the category instance reached through `CochainComplex (ModuleCat k) ℤ` vs `ModuleCat k`): Mathlib's `HomologicalComplex.liftCycles_i` is itself proved under `backward.isDefEq.respectTransparency false`. Port task port-classformations-l13-4."
  },
  "CFT.Duality.CoordinateAgreementNonpos::backward.isDefEq.respectTransparency=false::codomainDualBridge_thetaLeZeroCts_apply_layer": {
-  "cause": "construction",
+  "cause": "upstream",
   "needs": [
-   "CFT.FiniteReciprocity.zmodQZTorsionEquiv",
-   "CFT.ProfiniteCohomology.tensorCoeff",
-   "CFT.ProfiniteCohomology.ratCircleToRealCircle",
-   "CFT.FiniteReciprocity.invTop"
+   "PontryaginDual.instFunLikeCircle._aux_1",
+   "CategoryTheory.ConcreteCategory.hom",
+   "Multiplicative",
+   "Additive"
   ],
-  "note": "Inherited from port-source (hidden there). The `dualityPairing_reflection` step was repointed through the new `QModZd.equiv_apply` + `QModZd.ofHom_apply` (it used to unfold `AddEquiv.refl` under the `QModZd` synonym). What remains is the NT-side `h1` (`simp only [aLayerPontryaginDualLeg, …]; rfl`: the colimit inflation leg evaluated at `inf(yU)` equals the layer restriction evaluated at `yU`) and the closing `exact`, which crosses `Multiplicative.ofAdd z` vs `z`, `V.obj` vs `(trivializingProperty A).ι.obj V` and `ConcreteCategory.hom` vs `ModuleCat.Hom.hom`. The min-mode load-bearing set names four definitions deep inside the duality pairing; three have api-lemma verdicts, `ratCircleToRealCircle` is recorded `difficult` (a what-if `--assume` tag does not clear the row). The `--upstream superset-ours` block-all-ours check reported needs_ours [] for this theorem (.lake/seams_can2.json), so the residual is plausibly Mathlib-only and the minimised set an artefact of lazy delta; a `Multiplicative`/`ObjectProperty.ι` evaluation lemma for `aLayerPontryaginDualLeg` would let `h1` and the closing step become rewrites.",
+  "note": "Inherited from port-source (hidden there). Mathlib-only: the gate's measurement (`.lake/port-seams.json`, `--upstream superset-ours`) passes the block-all-ours check for this theorem (needs_ours [], upstream_superset true; same in .lake/seams_can2.json), i.e. the proof goes through with every CFT definition opaque. `needs` lists the non-convention part of the measured (unminimised, 258-constant) Mathlib residual: the evaluation of a Pontryagin character across Mathlib's `PontryaginDual.instFunLikeCircle` coercion, `ConcreteCategory.hom` vs `ModuleCat.Hom.hom`, and `Multiplicative.ofAdd`/`Additive.toMul` (the failing ARG is the `Eq.refl` at `Additive.toMul (nakayamaTateProfiniteNonpos … (eSrc x)) (Multiplicative.ofAdd (ModuleCat.Hom.hom …))`). The `dualityPairing_reflection` step was repointed through the new `QModZd.equiv_apply` + `QModZd.ofHom_apply` (it used to unfold `AddEquiv.refl` under the `QModZd` synonym). What remains is the NT-side `h1` (`simp only [aLayerPontryaginDualLeg, …]; rfl`: the colimit inflation leg evaluated at `inf(yU)` equals the layer restriction evaluated at `yU`) and the closing `exact`, which crosses `Multiplicative.ofAdd z` vs `z`, `V.obj` vs `(trivializingProperty A).ι.obj V` and `ConcreteCategory.hom` vs `ModuleCat.Hom.hom`; a `Multiplicative`/`ObjectProperty.ι` evaluation lemma for `aLayerPontryaginDualLeg` would let `h1` and the closing step become rewrites. Min mode's non-monotone leave-one-out listed four CFT definitions (zmodQZTorsionEquiv, tensorCoeff, ratCircleToRealCircle, invTop) while block-all-ours passed; that set is an artefact, not a load-bearing set.",
   "task": "port-duality-l71-1",
   "date": "2026-10-08"
  },
@@ -110,7 +110,7 @@
   "difficulty": "M",
   "test_now": false,
   "depends_on": [],
-  "task": "port-duality-l71-1",
+  "task": "port-duality-l71-1-1",
   "date": "2026-10-08"
  },
  "CFT.Duality.FreeBijectivityOne::upstream::algDualPontryaginEquiv_symm_addPontryaginDualCongr": {

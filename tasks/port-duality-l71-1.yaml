@@ -72,16 +72,20 @@ notes: |
     Both belong next to their definitions (Reciprocity / TopologicalDual): move them when those modules are next touched.
   - Declared: `codomainDualBridge_thetaLeZeroCts_apply_layer` (annotation key
     `CFT.Duality.CoordinateAgreementNonpos::backward.isDefEq.respectTransparency=false::codomainDualBridge_thetaLeZeroCts_apply_layer`);
-    min mode names zmodQZTorsionEquiv/tensorCoeff/invTop (api-lemma verdicts exist) + ratCircleToRealCircle (new
-    `difficult` verdict), superset-ours says needs_ours [] — see the annotation.
+    revision 1 (reviewer): annotated `cause: upstream` — the gate's superset-ours block-all-ours check passes
+    (needs_ours []), so min mode's four CFT names (zmodQZTorsionEquiv/tensorCoeff/ratCircleToRealCircle/invTop) are an
+    artefact; the `difficult` record for `ratCircleToRealCircle` (a transparent wrapper) was deleted.
   - Hidden upstream rows annotated `cause: upstream` (4).
   - Long proofs: three-question comments on codomainDualBridge… (42), thetaOne_bijective (69),
-    continuousQModZToPontryaginHom_surjective (52), nakayamaTateProfinitePosTargetDualEquiv (53, was ~100: the continuity
-    block is now the extracted `continuous_eTgt_into_aSide`, dead `hEqTgt` dropped).
+    continuousQModZToPontryaginHom_surjective (52), nakayamaTateProfinitePosTargetDualEquiv (53, was ~100: port-source
+    re-proved the existing lemma `continuous_eTgt_into_aSide` inline; it now calls it, dead `hEqTgt` dropped).
+  - Follow-up `port-duality-l71-1-1` owns the `thetaOne_bijective` maxRecDepth fix (export the stationary layer of
+    `nakayamaTateProfiniteOneAddEquiv`); the elab-depth annotation's `task` points there.
   Lessons:
-  - Next time, when seamcheck's min mode and `--upstream superset-ours` disagree on a row (min names deep `ours`
-    constants, block-all-ours says []), run `--assume <def>` before tagging: here the what-if tag left the row unchanged,
-    which is the evidence the set is a lazy-delta artefact (cost: ~11 min per min-mode run of one 40-line theorem).
+  - Next time, when min mode names `ours` constants but the gate's `--upstream superset-ours` block-all-ours check passes
+    (needs_ours []), annotate `cause: upstream` with the Mathlib residual and write no verdict for the min-mode names
+    (a `difficult` record on a transparent wrapper was rejected in review); `--assume <def>` leaving the row unchanged
+    confirms the set is a lazy-delta artefact (cost: ~11 min per min-mode run of one 40-line theorem).
   - Next time, watch for `AddEquiv.refl` behind a type synonym (`QModZd.equiv`): `rw [AddEquiv.refl_apply]` cannot match
     through the synonym and `simp only [QModZd.equiv]` leaves `(AddEquiv.refl QModZ) x`; an rfl `_apply` lemma stated on the
     wrapper is the only clean rewrite.

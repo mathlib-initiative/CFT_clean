@@ -149,6 +149,28 @@ noncomputable def tateProfiniteHomeomorphProfiniteGrpLC (C : Rep k G)
       (tateProfiniteTopologyLC C hlc n hn) _ :=
   (tateProfiniteEquivProfiniteGrpLC C hlc n hn).homeomorph
 
+omit [TotallyDisconnectedSpace G] in
+/-- The transport homeomorphism acts as the inverse of the transport equivalence
+`tateProfiniteAddEquivLC` (junction lemma: Mathlib's `Equiv.homeomorph` carries no
+`@[simps]` lemma, so consumers rewrite with this instead of unfolding it). -/
+theorem tateProfiniteHomeomorphProfiniteGrpLC_apply (C : Rep k G)
+    (hlc : IsLevelCompact C) (n : ℤ) (hn : n ≤ 0) (x : ↥(tateProfinite C n)) :
+    tateProfiniteHomeomorphProfiniteGrpLC C hlc n hn x
+      = (tateProfiniteAddEquivLC C hlc n hn).symm x :=
+  rfl
+
+omit [TotallyDisconnectedSpace G] in
+/-- The inverse of the transport homeomorphism acts as the transport equivalence
+`tateProfiniteAddEquivLC` (junction lemma, twin of
+`tateProfiniteHomeomorphProfiniteGrpLC_apply`). -/
+theorem tateProfiniteHomeomorphProfiniteGrpLC_symm_apply (C : Rep k G)
+    (hlc : IsLevelCompact C) (n : ℤ) (hn : n ≤ 0)
+    (x : Additive ↥(tateProfiniteProfiniteGrpLC C hlc n hn)) :
+    letI := tateProfiniteTopologyLC C hlc n hn
+    (tateProfiniteHomeomorphProfiniteGrpLC C hlc n hn).symm x
+      = tateProfiniteAddEquivLC C hlc n hn x :=
+  rfl
+
 /-- **The transport as a `ContinuousAddEquiv`**: with the topology
 `tateProfiniteTopologyLC`, `Ĥⁿ(G, C)` is a topological-group-isomorphic to the
 additive profinite group `Additive ↥(tateProfiniteProfiniteGrpLC C hlc n hn)`

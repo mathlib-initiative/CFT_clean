@@ -129,6 +129,7 @@ continuous `ℚ/ℤ`-character `φ`, obtained by post-composing with the injecti
 `qCircleHom : ℚ/ℤ ↪ Circle`.  Continuity holds because `φ` is continuous into the
 discrete `QModZd` and `qCircleHom` is continuous out of the discrete `ℚ/ℤ`. -/
 -- blueprint.tex cf:nakayama-tate-profinite (i ≥ 2, ℚ/ℤ-character ↦ Circle-character)
+@[implicit_reducible]
 noncomputable def qzChar (A : Rep ℤ G) [Module.Finite ℤ A] (i : ℤ) (_hj : (2 - i : ℤ) ≤ 0)
     (φ : letI := aSideTopology A (2 - i); (↥(tateProfinite A (2 - i)) →ₜ+ QModZd)) :
     letI := aSideTopology A (2 - i)
@@ -156,6 +157,7 @@ continuous `ℚ/ℤ`-character of the compact `A`-side with `qCircleHom` to get 
 `Circle`-valued Pontryagin character (`qzChar`).  It is an additive-group hom into
 the additive form of `PontryaginDual (Multiplicative X)`. -/
 -- blueprint.tex cf:nakayama-tate-profinite (i ≥ 2, ℚ/ℤ-dual → Pontryagin dual, hom)
+@[implicit_reducible]
 noncomputable def continuousQModZToPontryaginHom
     (A : Rep ℤ G) [Module.Finite ℤ A] (i : ℤ) (hj : (2 - i : ℤ) ≤ 0) :
     letI := aSideTopology A (2 - i)
@@ -191,6 +193,10 @@ theorem continuousQModZToPontryaginHom_injective
   exact QModZd.equiv.injective h2
 
 omit [TotallyDisconnectedSpace G] in
+-- Long proof (52 lines): necessary — the standard factorisation argument (trivial on an open
+-- subgroup, hence on a finite-layer kernel; factor through the finite layer; read the factored
+-- character algebraically; pull back), each step a cited lemma (`circleChar_factor_extend`,
+-- `characterModulePontryaginDualEquiv`); nothing left to extract; not circular.
 /-- `continuousQModZToPontryaginHom` is **surjective**: a continuous circle-valued
 character `χ` of the compact totally-disconnected `A`-side is trivial on an open
 subgroup (`tateProfiniteChar_trivial_openSubgroup`), hence on the kernel of a
@@ -299,6 +305,11 @@ theorem discreteTopology_continuousAddMonoidHom_qmodzd
       simp
   rwa [heq] at hopen
 
+-- Long construction (53 lines, ~100 at `port-source`): acted on — the continuity block is now
+-- the extracted `continuous_eTgt_into_aSide`, and a dead `hEqTgt` block (never used) was dropped.
+-- What remains is the compact-to-T2 homeomorphism upgrade and the precomposition equivalence
+-- `precomp` along a `≃ₜ+` (a general construction, candidate for extraction once a second
+-- consumer appears); the strategy is direct, not circular.
 /-- **Target-side dual identification for the `i ≥ 2` ℤ-free duality**
 (`cf:nakayama-tate-profinite`, `dual-4-3-3-1`).  Identifies, as a topological
 additive equivalence (`≃ₜ+`), the Pontryagin-dual target of
@@ -325,58 +336,13 @@ noncomputable def nakayamaTateProfinitePosTargetDualEquiv
       (Additive (PontryaginDual (Multiplicative ↥(tateProfinite A (2 - i)))))
       (Additive ↥(tateProfiniteProfiniteGrp A (2 - i) hj) →ₜ+ QModZd) := by
   letI := aSideTopology A (2 - i)
-  set F := tateProfiniteFiniteDiagram A (2 - i) hj ⋙ forget₂ FiniteGrp ProfiniteGrp with hF
-  -- Step 2: `hTgtπ` pins `eTgt` to the canonical projection-compatible incarnation
-  -- equiv `aSideAddEquiv` (both intertwine `tateProfiniteπ` with the `ProfiniteGrp`
-  -- limit projection, which is jointly injective — `Concrete.limit_ext`).
-  have hEqTgt : ∀ w : Additive ↥(tateProfiniteProfiniteGrp A (2 - i) hj),
-      eTgt w = aSideAddEquiv A (2 - i) hj w := by
-    intro w
-    have hpres : PreservesLimit F (forget ProfiniteGrp) := by
-      have h1 : PreservesLimit F (forget₂ ProfiniteGrp Profinite ⋙ forget Profinite) :=
-        inferInstance
-      have e : forget₂ ProfiniteGrp Profinite ⋙ forget Profinite = forget ProfiniteGrp :=
-        HasForget₂.forget_comp
-      rwa [e] at h1
-    have hval : Additive.toMul
-        ((tateProfiniteTransportGrp A (2 - i) hj).addEquiv.symm (eTgt w)) = Additive.toMul w := by
-      apply Concrete.limit_ext F
-      intro U
-      have h1 := tateProfiniteπ_eq_limitπ_Grp A (2 - i) hj U (eTgt w)
-      have h2 := hTgtπ U (Additive.toMul w)
-      -- `Additive.ofMul (Additive.toMul w) = w`, so `h2` is about `eTgt w`.
-      exact h1.symm.trans h2
-    have hval2 : (tateProfiniteTransportGrp A (2 - i) hj).addEquiv.symm (eTgt w) = w :=
-      Additive.toMul.injective hval
-    have hfin : eTgt w = (tateProfiniteTransportGrp A (2 - i) hj).addEquiv w := by
-      have hh := congrArg (tateProfiniteTransportGrp A (2 - i) hj).addEquiv hval2
-      rwa [AddEquiv.apply_symm_apply] at hh
-    exact hfin
-  -- The transport equation `aSideTopology = aSideTopologyNonpos` (`2-i ≤ 0`);
-  -- `aSideTopologyNonpos` is by definition `tateProfiniteTopologyOfGrp (aSideAddEquiv)`.
+  -- The transport equation `aSideTopology = aSideTopologyNonpos` (`2-i ≤ 0`).
   have htop : aSideTopology A (2 - i) = aSideTopologyNonpos A (2 - i) hj := dite_eq_left hj
-  -- Step 2 (cont.): `eTgt` is **continuous** into `aSideTopology`.  By the universal
-  -- property `continuous_into_aSide`, continuity reduces to layerwise continuity of
-  -- `tateProfiniteπ U ∘ eTgt`, which by `hTgtπ` equals the `ProfiniteGrp` limit
-  -- projection `limit.π F U ∘ Additive.toMul` into the (finite, discrete) layer.
+  -- Step 2: `eTgt` is **continuous** into `aSideTopology` (`continuous_eTgt_into_aSide`,
+  -- extracted from this construction).
   have hcontF : @Continuous (Additive ↥(tateProfiniteProfiniteGrp A (2 - i) hj))
-      ↥(tateProfinite A (2 - i)) _ (aSideTopology A (2 - i)) (⇑eTgt) := by
-    rw [htop]
-    refine continuous_into_aSide A (2 - i) hj (⇑eTgt) (fun U => ?_)
-    have hfin : Finite ↥(F.obj U) :=
-      (finite_tateProfiniteLayer A U (2 - i) :
-        Finite ↥((tateProfiniteDiagram A (2 - i) hj).obj U))
-    have hdisc : DiscreteTopology ↥(F.obj U) := Finite.instDiscreteTopology
-    have hcont : Continuous (⇑(limit.π F U)) := (ProfiniteGrp.Hom.hom (limit.π F U)).continuous
-    have hcont' : @Continuous _ _ _ (⊥ : TopologicalSpace ↥(F.obj U)) (⇑(limit.π F U)) := by
-      rw [← DiscreteTopology.eq_bot (α := ↥(F.obj U))]; exact hcont
-    have hfun : (fun w : Additive ↥(tateProfiniteProfiniteGrp A (2 - i) hj) =>
-          (tateProfiniteπ A (2 - i) hj U) (eTgt w))
-        = (⇑(limit.π F U)) ∘ (Additive.toMul) :=
-      funext (fun w => hTgtπ U (Additive.toMul w))
-    rw [show (fun w : Additive ↥(tateProfiniteProfiniteGrp A (2 - i) hj) =>
-      (tateProfiniteπ A (2 - i) hj U) (eTgt w)) = _ from hfun]
-    exact hcont'.comp continuous_toMul
+      ↥(tateProfinite A (2 - i)) _ (aSideTopology A (2 - i)) (⇑eTgt) :=
+    continuous_eTgt_into_aSide A i hj eTgt hTgtπ
   -- Step 2 (cont.): a continuous bijection from a compact space to a Hausdorff space
   -- is a homeomorphism, so `eTgt` upgrades to a homeomorphism for `aSideTopology`.
   haveI hT2 : @T2Space ↥(tateProfinite A (2 - i)) (aSideTopology A (2 - i)) := by

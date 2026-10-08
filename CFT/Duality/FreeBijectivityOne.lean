@@ -69,6 +69,17 @@ namespace CFT.Duality
 variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 
+/-- **Value of `addPontryaginDualCongr`** (API lemma): the contravariant transport of
+Pontryagin characters along `e` is `PontryaginDual.map` of `e` read multiplicatively.
+Consumers rewrite with this instead of unfolding `addPontryaginDualCongr`. -/
+theorem toMul_addPontryaginDualCongr {X Y : Type}
+    [AddCommGroup X] [TopologicalSpace X] [DiscreteTopology X]
+    [AddCommGroup Y] [TopologicalSpace Y] [DiscreteTopology Y] (e : X ≃+ Y)
+    (z : Additive (PontryaginDual (Multiplicative Y))) :
+    Additive.toMul (addPontryaginDualCongr e z)
+      = PontryaginDual.map (multiplicativeCtsHom e.toAddMonoidHom) (Additive.toMul z) :=
+  rfl
+
 /-- **Naturality of the algebraic-`ℚ/ℤ` ↔ Pontryagin bridge under transport**
 (`dual-4-3-2-1`).  For an additive isomorphism `e : M ≃+ N` of finite discrete
 abelian groups, the bridge `algDualPontryaginEquiv` intertwines the contravariant
@@ -83,18 +94,17 @@ theorem algDualPontryaginEquiv_symm_addPontryaginDualCongr
     (e : M ≃+ N) (z : Additive (PontryaginDual (Multiplicative N))) (y : M) :
     (algDualPontryaginEquiv M).symm (addPontryaginDualCongr e z) y
       = (algDualPontryaginEquiv N).symm z (e y) := by
-  -- `addPontryaginDualCongr e z = PontryaginDual.map (multiplicativeCtsHom e) (toMul z)`.
-  have hcongr : Additive.toMul (addPontryaginDualCongr e z)
-      = PontryaginDual.map (multiplicativeCtsHom e.toAddMonoidHom) (Additive.toMul z) := rfl
-  -- Unfold both `algDualPontryaginEquiv.symm` to `characterModulePontryaginDualEquiv.symm`.
+  -- Unfold both `algDualPontryaginEquiv.symm` (an `@[implicit_reducible]` relabel) to
+  -- `characterModulePontryaginDualEquiv.symm`, then read `addPontryaginDualCongr` through its API.
   have hM : (algDualPontryaginEquiv M).symm (addPontryaginDualCongr e z)
       = Multiplicative.toAdd ((characterModulePontryaginDualEquiv M).symm
-          (PontryaginDual.map (multiplicativeCtsHom e.toAddMonoidHom) (Additive.toMul z))) := by
+          (Additive.toMul (addPontryaginDualCongr e z))) :=
     rfl
   have hN : (algDualPontryaginEquiv N).symm z
       = Multiplicative.toAdd ((characterModulePontryaginDualEquiv N).symm (Additive.toMul z)) :=
     rfl
-  rw [hM, hN, characterModulePontryaginDualEquiv_symm_naturality e.toAddMonoidHom
+  rw [hM, toMul_addPontryaginDualCongr, hN,
+    characterModulePontryaginDualEquiv_symm_naturality e.toAddMonoidHom
       (Additive.toMul z)]
   rfl
 
@@ -129,6 +139,12 @@ theorem aSideStationaryLegOne_symm_apply
           (CFT.ProfiniteCup.tateProfiniteι A 1 (by norm_num) U₀) w := by
   rfl
 
+-- Long proof (69 lines): the length is the stationary-layer setup (`U₀`, `htriv`, the finite
+-- discrete topologies) that `nakayamaTateProfiniteOneAddEquiv` also builds internally, plus the
+-- pointwise identification `hfun`. A construction fix would be for `ClassFormations.Reciprocity`
+-- to export that stationary-layer choice as a definition (then `hfun` shrinks to the reflection
+-- step); not done here, it re-elaborates a landed module with many dependents. The strategy
+-- (exhibit the bijection `E`, prove `⇑thetaOne = ⇑E`) is direct and not circular.
 -- `maxRecDepth`: the `rw [hNT, algDualPontryaginEquiv_symm_addPontryaginDualCongr]` step in
 -- `key` exceeds the default recursion depth (measured: removing the option fails there).
 set_option maxRecDepth 4000 in
@@ -222,6 +238,7 @@ continuous dual `TateDisc A 1 →ₜ+ QModZd` are in bijection: continuity is au
 (discrete source, discrete `QModZd`), the incarnation `TateDisc.equiv A 1` is an
 `≃+`, and `QModZd`/`QModZ` are the same group.  Used to transport
 `thetaOne_bijective` onto `thetaOneCts`. -/
+@[implicit_reducible]
 noncomputable def discreteDegOneDualEquiv (A : Rep ℤ G) :
     (↥(tateProfinite A 1) →+ QModZ) ≃ (TateDisc A 1 →ₜ+ QModZd) where
   toFun f := ⟨QModZd.ofHom (f.comp (TateDisc.equiv A 1).toAddMonoidHom),

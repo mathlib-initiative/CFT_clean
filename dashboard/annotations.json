@@ -2542,15 +2542,6 @@
    ],
    "note": "derived-from-file-level"
   },
-  "CFT.Foundations.CorestrictionShapiroCochain::backward.isDefEq.respectTransparency=false::coindResShapiroCochain_apply_leftCoset": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `coindResShapiroCochain_apply_leftCoset` needs it. Bump-added file-level flag on a file whose central step is a giant definitional unfold across the Finsupp/MonoidAlgebra boundary: in `coindResShapiroCochain_apply_leftCoset`, `hbig … := rfl` identifies the whole strict composite `M1.f n` — `inhomogeneousCochainsIso` (via `freeLiftLEquiv`), `linearYonedaObjResProjectiveResolutionIso` (via `resCoindHomEquiv`), and `cochainsMap` — with the trace read at the bar generator `Finsupp.single σ (MonoidAlgebra.single 1 1)` through Mathlib's `resCoindToHom`. Every subsequent lemma manipulates mixed `Finsupp.single _ (MonoidAlgebra.single _ _)` generators, so post-refactor the file only elaborates under lax transparency.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Replace the monolithic `hbig := rfl` with a chain of component read-offs (Mathlib provides `resCoindToHom_hom_apply_coe`; add per-iso `.f n` read-off lemmas for the two strict isos), then test removal — or, faster first step, narrow the flag to `coindResShapiroCochain_apply_leftCoset` (the rfl site) and the summand-congruence lemma, leaving the reindexing lemma `coindResShapiroCochain_apply` flag-free. Blast is only 4, so iterate cheaply.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
   "CFT.Foundations.CorestrictionTransfer::backward.isDefEq.respectTransparency=false::corHomNormComplex": {
    "cause": "monoidalgebra-refactor",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `corHomNormComplex` needs it. Bump-added file-level flag; the file crosses the Finsupp/MonoidAlgebra boundary in exactly the migrated shapes from the round-2 recipes: `corTransversalSectionLin` is a `coeffLinearEquiv` sandwich, its generator lemma uses `change` to exploit the defeq `(MonoidAlgebra.single g r).coeff ≡ Finsupp.single g r` (line 205), and the equivariance proof uses `Finsupp.lhom_ext' ∘ MonoidAlgebra.lhom_ext' ∘ LinearMap.ext_ring`. The flag was added in the sweep while these migrations were in flight and may now only be masking nothing.",
@@ -8971,6 +8962,19 @@
   "note": "RELOCATED, not a reduction: the `respectTransparency false` flag is gone (the proof now builds flag-free: `Wρ` built as an explicit `LinearMap` instead of `LinearMap.compLeft`, which has no `_apply` lemma; `rw [hE]` after the `ihom` `change` replaced by `refine (hE _ σ w).trans ?_`), but the hidden row still fails the `.implicit` re-check on Mathlib constants only. seamcheck needs: Rep.ihom, LinearMap.mk₂'ₛₗ, AddEquiv.linearEquiv, MonoidAlgebra.coeffEquiv, LinearMap.lcomp, Equiv.addEquiv, LinearMap.flip, LinearEquiv.ofLinearMap, MonoidAlgebra.coeffAddEquiv, Representation.linHom, LinearMap.lcompₛₗ, MonoidAlgebra.single, MonoidAlgebra.coeffLinearEquiv — only `LinearMap.lcomp` is outside the convention set. The seam is the `MonoidAlgebra.single`/`Finsupp.single` identification through `MonoidAlgebra.coeffLinearEquiv`, which has no application `simp` lemma upstream; roadmap only.",
   "task": "port-debt-foundations-corestrictionresolution-1",
   "date": "2026-10-05"
+ },
+ "CFT.Foundations.CorestrictionShapiroCochain::upstream::coindResShapiroCochain_apply_leftCoset": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.unop",
+   "CategoryTheory.Functor.mapProjectiveResolution",
+   "Rep.barResolution",
+   "ChainComplex.linearYonedaObj",
+   "CategoryTheory.linearYoneda"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-foundations-corestrictionshapirocochain-1): the scoped `respectTransparency false` flag fell; the monolithic `hbig := rfl` is replaced by a `rw` chain (`coindResShapiroCochain` equation lemma, `HomologicalComplex.comp_f`, `cochainsMap_id_f_hom_eq_compLeft`, `coindResTrace_eq_shCounit`, `shCounit_hom_apply`) closing on the new flag-free coordinate read-off `shapiroCochainIso_inv_f_hom_apply_apply`. seamcheck still fails the `.implicit` re-check on Mathlib-only constants (the `needs` above, needs_ours = []): the STATEMENT applies `f.hom` to `Finsupp.single \u03c3 (MonoidAlgebra.single g 1)`, where `f` lives in the carrier of `((resFunctor H.subtype).mapProjectiveResolution (barResolution k G)).complex.linearYonedaObj k B).X n`; that carrier is `res H.subtype (free k G (Fin n \u2192 G)) \u27f6 B` only after unfolding `linearYoneda`/`ChainComplex.linearYonedaObj`/`mapProjectiveResolution`/`barResolution`/`HomologicalComplex.unop`. The same Mathlib-only residual is shared by `coindResShapiroCochain_summand_congr`, `coindResShapiroCochain_apply` and the two read-off lemmas `resBarResolution_X_\u03c1_single_single`/`shapiroCochainIso_inv_f_hom_apply_apply`. Upstream: an `@[simps]`/reducible `X`-read-off of `Functor.mapProjectiveResolution`/`linearYonedaObj` would remove it; nothing in CFT can (statement fixed by port-source).",
+  "task": "port-debt-foundations-corestrictionshapirocochain-1",
+  "date": "2026-10-07"
  },
  "CFT.Cup.DiagonalChain::upstream::diagonalφ_chain_pos_faceSum": {
   "cause": "upstream",

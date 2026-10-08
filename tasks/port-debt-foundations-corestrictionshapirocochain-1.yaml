@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-corestrictionshapirocochain-1
 title: 'Debt reduction: CorestrictionShapiroCochain — 1 set_option, 2 erw: add bar-object free.ρ read-off, then decompose
   the strict-composite rfl'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/Foundations/CorestrictionShapiroCochain.lean carries exactly one scoped core flag (`backward.isDefEq.respectTransparency
@@ -83,3 +83,31 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 2, "change": 0, "respectTransparency": 1, "heartbeats_or_recdepth": 0}.
+  2026-10-07 (worker): DONE. Counts before → after: set_option core 1 → 0, erw 2 → 0, change 0 → 0.
+  Per-site outcome:
+    A (`coindResShapiroCochain_apply_leftCoset` flag) — flag removed; RELOCATED (not reduced): `hbig := rfl`
+      replaced by a `rw` chain (`coindResShapiroCochain` eq. lemma, `HomologicalComplex.comp_f`,
+      `ModuleCat.hom_comp`, `cochainsMap_id_f_hom_eq_compLeft`, `LinearMap.compLeft_apply`,
+      `IntertwiningMap.toLinearMap_apply`, `coindResTrace_eq_shCounit`, `shCounit_hom_apply`) closing on the new
+      flag-free coordinate read-off `shapiroCochainIso_inv_f_hom_apply_apply` (proved from `free_single_single`
+      + `mul_one`, no flag). Residual is Mathlib-only → top-level annotation
+      `CFT.Foundations.CorestrictionShapiroCochain::upstream::coindResShapiroCochain_apply_leftCoset`; the
+      provisional `occurrences` row was deleted.
+    B+C (`coindResShapiroCochain_summand_congr` erw) — removed: new junction lemma
+      `resBarResolution_X_ρ_single_single` (term `free_single_single ..`), then plain
+      `rw [resBarResolution_X_ρ_single_single, Rep.coe_res_obj_ρ', Subgroup.coe_subtype] at hc`.
+  seamcheck after: 5 checked, 1 OK, 4 hidden FAIL, all needs_ours = [] (needs: HomologicalComplex.unop,
+  Functor.mapProjectiveResolution, Rep.barResolution, ChainComplex.linearYonedaObj, linearYoneda) — the statement
+  spelling `f.hom (single σ …)` with `f` in the `linearYonedaObj … .X n` carrier; Mathlib-convention. No CFT
+  definition is load-bearing, so no `dashboard/definitions/` verdict was written (`coindResShapiroCochain` is only
+  rewritten by its equation lemma). sigdiff vs port-source and port/cft: rule 5 OK. Dependents
+  CorestrictionTransferShapiro / CorestrictionTransferAssembly green.
+  Lessons:
+  - next time a flagged `have := rfl` spans a strict composite, first try deleting the flag and `rw [<ourDef>]; rfl`
+    — here it compiled flag-free at once; the flag was only backing the later `rw [free_single_single]`.
+  - next time `rw [resCoindToHom_hom_apply_coe]` fails after `shCounit_hom_apply` ("did not find pattern" though it
+    prints identically), the two `Subtype.val` coercions differ in their carrier; state the read-off in the
+    consumer's coercion spelling (`(x : G → A) g`) instead of chaining Mathlib's `.1` lemma.
+  - next time a restricted-bar object `(F.mapProjectiveResolution P).complex.X n` blocks `free_single_single`, a
+    junction lemma proved by the bare term `free_single_single ..` makes plain `rw ... at hc` fire (simp cannot:
+    dependent carrier); its seam is Mathlib-only.

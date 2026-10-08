@@ -360,7 +360,6 @@ theorem finiteGroupCohomologyIso_hom (M : Rep k H) (n : ℕ) :
         HomologicalComplex.homologyMap (finiteContCochainComplexIso M).hom n :=
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Naturality in the coefficient module.**
 
 The pointwise identifications `finiteGroupCohomologyIso` assemble into a natural
@@ -401,9 +400,10 @@ noncomputable def finiteGroupCohomologyNatIso (n : ℕ) :
     simp only [HomologicalComplex.homologyMap_comp] at h₂ h₃
     rw [Functor.comp_map, Functor.comp_map, ContinuousCohomology.functor_map,
       groupCohomology.functor_map, finiteGroupCohomologyIso_hom, finiteGroupCohomologyIso_hom]
-    simp only [Category.assoc]
     refine ((reassoc_of% h₁) _).trans ?_
-    rw [reassoc_of% h₂, h₃]
+    refine (congrArg (_ ≫ ·) ((reassoc_of% h₂) _)).trans ?_
+    refine (congrArg (fun x => _ ≫ _ ≫ x) h₃).trans ?_
+    exact ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·) (Category.assoc _ _ _))).symm
 
 end Bridge
 
@@ -458,7 +458,6 @@ theorem finiteContCochainComplexIso_groupHom_naturality
     LinearMap.compLeft_apply]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Group-hom naturality of `finiteGroupCohomologyIso`.**
 
 Under `finiteGroupCohomologyIso` on both sides, the map on continuous cohomology
@@ -505,9 +504,10 @@ theorem finiteGroupCohomologyIso_groupHom_naturality
     (finiteContCochainComplexIso_groupHom_naturality φ hφ cf)
   simp only [HomologicalComplex.homologyMap_comp] at h₂ h₃
   rw [finiteGroupCohomologyIso_hom, finiteGroupCohomologyIso_hom]
-  simp only [Category.assoc]
   refine ((reassoc_of% h₁) _).trans ?_
-  rw [reassoc_of% h₂, h₃]
+  refine (congrArg (_ ≫ ·) ((reassoc_of% h₂) _)).trans ?_
+  refine (congrArg (fun x => _ ≫ _ ≫ x) h₃).trans ?_
+  exact ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·) (Category.assoc _ _ _))).symm
 
 end GroupHomBridge
 

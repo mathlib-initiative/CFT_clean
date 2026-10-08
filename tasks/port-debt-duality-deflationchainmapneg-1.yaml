@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-duality-deflationchainmapneg-1
 title: 'Debt reduction: CFT/Duality/DeflationChainMapNeg.lean — 0 set_option, 2 erw: deflCoeffNeg_hom_coe erw-free via map_comp
   + simp API'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/Duality/DeflationChainMapNeg.lean has 0 set_option and 2 erw (both in theorem deflCoeffNeg_hom_coe, lines 204/206;
@@ -82,3 +82,37 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 0, "erw": 2, "change": 0, "respectTransparency": 0, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-08 (worker): DONE. Counts erw 2→0, change 0→0, set_option 0→0. GATE PASS; full build green
+  (5188 jobs, 0 warnings); sigdiff vs port/cft rule 5 OK; hidden_needs_ours 0→0, hidden upstream-only 2→3.
+  Per-site outcome:
+  | site | outcome | technique |
+  | L204 `erw [Rep.hom_comp_toLinearMap]` | removed (RELOCATED seam) | new generic `toCoinvariantsMkQ_comp_resFunctor_map_hom_apply` (rfl), plain `rw` |
+  | L206 `erw [resMap_hom_toLinearMap]` | removed | same lemma absorbs the resMap step; tail is `rw [.., Rep.hom_comp_toLinearMap, LinearMap.comp_apply, hT, coeffNorm_hom_apply_mk]` |
+  Root cause (the task's "keyed-matching miss" diagnosis was wrong): the middle object of
+  `toCoinvariantsMkQ ≫ (resFunctor (mk' Q)).map _` in `deflCoeffNeg` is `Rep.toCoinvariants X Q` vs
+  `Rep.res (mk' Q) (Rep.quotientToCoinvariants X Q)`, equal only by unfolding the plain Mathlib def
+  `Representation.ofQuotient`. Every rewrite at instances transparency (`Functor.map_comp` split, `simp only`,
+  explicitly instantiated `Rep.hom_comp_toLinearMap`, then `resMap_hom_toLinearMap`) fails with "Application type
+  mismatch ... expected toCoinvariants ⟶ _"; the explicit instantiation removes the first erw but the resulting
+  `Hom.hom {A := toCoinvariants} ((resFunctor _).map p)` blocks every `Hom.hom`-headed lemma next.
+  Fix: one generic lemma over arbitrary `B : Rep k H`, `S`, `p : B.quotientToCoinvariants S ⟶ N` stating the
+  composite on vectors as `p.hom (Coinvariants.mk _ x)` := rfl; it matches syntactically. Annotated
+  `CFT.Duality.DeflationChainMapNeg::upstream::toCoinvariantsMkQ_comp_resFunctor_map_hom_apply` and
+  `::upstream::deflCoeffNeg_hom_coe` (row already a hidden Mathlib-only FAIL before; reported RELOCATED, rule 6).
+  No CFT definition tagged or given a verdict file (no `CFT.*` def in any `needs`). Statement of
+  `deflCoeffNeg_hom_coe` unchanged; deflCoeffThird_hom_coe promotion (Group 3) not needed.
+  Lessons:
+  - Next time, before planning `Functor.map_comp`/`simp only` for an `erw` over `Rep.toCoinvariantsMkQ ≫
+    (Rep.resFunctor (mk' S)).map p`, read the "Full error": the blocker is the `Representation.ofQuotient` defeq
+    between `toCoinvariants` and `res (mk' S) (quotientToCoinvariants)`, not keyed matching — no instances-level
+    rewrite can split that composite.
+  - Next time, remove such an erw with a generic rfl lemma whose LHS is the whole ill-typed-at-instances composite
+    (generic `p`, generic `x`): it matches the consumer syntactically, so plain `rw` works, and the seam is
+    stated once and annotated `upstream` (TechDebt.md §8 "instantiate the lemma" relocates a seam; this is the
+    variant that also survives the following `Hom.hom` step).
+  - Watch for: instantiating `Rep.hom_comp_toLinearMap f g` explicitly fixes only the outer split; the result
+    keeps `Hom.hom {A := toCoinvariants}` and the next `Rep.resMap_hom_toLinearMap` fails again.
+  - The same composite appears in `Deflation.lean` L536-551, `RestrictedDeflationNeg`, `HomologyMackeyDeflationBase`:
+    `toCoinvariantsMkQ_comp_resFunctor_map_hom_apply` (now in `CFT.Duality.DeflationChainMapNeg`) is the lemma to
+    repoint their erw to (move it lower, e.g. `CFT/ForMathlib/`, if an earlier module needs it).

@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-homologygroupiso-1
 title: 'Debt reduction: CFT/Foundations/HomologyGroupIso.lean — 2 set_option, 0 erw: align MulEquiv refl/trans→id/comp spelling
   to drop respectTransparency'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: '`CFT/Foundations/HomologyGroupIso.lean` has exactly 2 scoped `backward.isDefEq.respectTransparency false` sites
@@ -85,3 +85,25 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-07 (worker). Counts before → after: scoped core `set_option` 2 → 0, `respectTransparency` 2 → 0,
+  erw 0 → 0, change 0 → 0. Statements unchanged (`sigdiff port/cft` rule 5 OK).
+
+  | Site | Outcome |
+  |------|---------|
+  | `groupHomologyIsoOfCompatiblePair_refl` (old l.134) | flag removed; proof is the term `Iso.ext (groupHomology.map_id (A := B) (n := n))`. RELOCATED-upstream: still fails `.implicit` with needs_ours = [] (needs HomologicalComplex.homologyFunctor, MulEquiv.refl, MulEquiv.toMonoidHom, Equiv.refl). Annotation `CFT.Foundations.HomologyGroupIso::upstream::groupHomologyIsoOfCompatiblePair_refl`. |
+  | `groupHomologyIsoOfCompatiblePair_trans` (old l.168) | flag removed; proof is the term `Iso.ext (groupHomology.map_comp e₁.toMonoidHom e₂.toMonoidHom φ₁.inv φ₂.inv n)` (old `have hcomp … := by simp; rw [hcomp]` ladder deleted). RELOCATED-upstream: needs_ours = [] (needs homologyFunctor, Equiv.trans, IntertwiningMap.comp/id, MulEquiv.trans, MulEquiv.toMonoidHom). Annotation `CFT.Foundations.HomologyGroupIso::upstream::groupHomologyIsoOfCompatiblePair_trans`. |
+
+  The task description was wrong that the module had no annotations: the two `…::backward.isDefEq.respectTransparency=false::…`
+  entries lived under the `occurrences` section ("derived-from-file-level"); they were deleted with the flags, and the new
+  `upstream` entries are top-level (like ChangeCompat's). No new CFT definition, no verdict file. Pre-existing hidden upstream-only
+  rows (`chainsMapOfCompatiblePair_f_isIso`, `groupHomologyIsoOfCompatiblePair_hom_naturality`) unchanged.
+
+  Lessons:
+  - Next time, check whether the STATEMENT itself is `.implicit`-type-correct before planning a spelling alignment: here
+    `Iso.refl B : Rep.res (MulEquiv.refl H₂).toMonoidHom B ≅ B` makes every `rw` fail ("target expression is not type-correct
+    under the implicit transparency level"), so `MulEquiv.toMonoidHom_refl`/`_trans` alignment can never fire; the honest
+    fix is a term-mode `Iso.ext (Mathlib lemma)` (default-transparency unification) plus an `upstream` annotation.
+  - Watch for old flag annotations nested under `annotations.json` → `occurrences` (2-space indent), not top level: grep the
+    whole file for the module name, and delete them when the flag goes; new `<Module>::upstream::<decl>` keys go top level.
+

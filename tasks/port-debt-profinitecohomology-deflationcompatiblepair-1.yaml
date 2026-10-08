@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-deflationcompatiblepair-1
 title: 'Debt reduction: CFT/ProfiniteCohomology/DeflationCompatiblePair.lean — 2 set_option, 0 erw: repoint both clause closers
   to carrier/mapQ API lemmas'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Two scoped `backward.isDefEq.respectTransparency false` flags, both on `DeflationCompatiblePairSquare` clause proofs
@@ -77,3 +77,30 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-08): DONE, 2 -> 0 set_option. Counts after (`grep -cE` on the module):
+  set_option 0 (was 2), erw 0 (was 0), change 0 (was 0). Both annotation keys
+  `...DeflationCompatiblePair::backward.isDefEq.respectTransparency=false::deflation_compatiblePair_naturality_{zero,negOne}`
+  deleted from dashboard/annotations.json. No definition tagged, no new API lemma, no verdict file
+  (existing verdicts of compatibleInvariantsMap/fixedRepCompatIso/invariantsInclToFixed/modifiedHomologyZero cited).
+
+  | Site | Decl | Outcome |
+  |---|---|---|
+  | 155 | deflation_compatiblePair_naturality_zero | REMOVED: `congr 1` -> `refine congrArg _ ?_; Subtype.ext ×2; rw [compatibleInvariantsMap_coe, fixedRepCompatIso_hom_apply_coe]; exact compatibleInvariantsMap_coe e φ z`. seamcheck OK. |
+  | 210 | deflation_compatiblePair_naturality_negOne | REMOVED: `obtain ⟨w, rfl⟩ := mk_surjective _ z` -> `induction z using Submodule.Quotient.induction_on`; `simp only [hom_comp, hom_ofHom, comp_apply]`; `rw [mapQ_apply ×4, hkey]`. seamcheck OK. |
+
+  seamcheck (`--cache none`, .lake/seams2.json): checked 9, FAIL 1 = `deflation_compatiblePair_naturality_general`
+  (hidden, needs [MulEquiv.toMonoidHom] only, needs_ours []), pre-existing and untouched; no undeclared row with
+  non-empty needs_ours before or after.
+
+  Lessons:
+  - Next time, remove the flag first and rebuild: here `congr 1` still closed the degree-0 goal without the flag, so the
+    flag was not what made it compile — only seamcheck (not the build) shows the seam; iterate on seamcheck rows.
+  - Next time, watch for `obtain ⟨w, rfl⟩ := Submodule.Quotient.mk_surjective _ z`: applying a `Function.Surjective`
+    hypothesis is a `NOT-A-PI Function.Surjective` seam at `.implicit` (and it dragged a 70-constant `needs` set and a
+    900 s minimisation); `induction z using Submodule.Quotient.induction_on` is seam-free.
+  - Next time, `simp only [Submodule.mapQ_apply]` may report the arg unused on an `ofHom`-wrapped mapQ application while
+    `rw [Submodule.mapQ_apply]` fires; use `rw` (once per occurrence) to make the `mk (f w)` form syntactic.
+  - Next time, a terminal `rfl` after carrier rewrites can still be a Mathlib-only seam (`LinearMap.codRestrict`,
+    `Submodule.subtype`); close with the carrier lemma itself (`exact compatibleInvariantsMap_coe …`) instead.
+

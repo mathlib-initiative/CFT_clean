@@ -3940,6 +3940,33 @@
   "task": "port-debt-classformations-relativeinflationdelta-1",
   "date": "2026-10-08"
  },
+ "CFT.Foundations.DoubleCoset::upstream::dcTerm_zero_transport": {
+  "cause": "upstream",
+  "needs": [
+   "Eq.mpr",
+   "MonoidHom.mk'",
+   "CategoryTheory.eqToHom",
+   "Subgroup.subtype",
+   "Subgroup.inclusion",
+   "Representation.IntertwiningMap.id",
+   "groupCohomology.shortComplexH0",
+   "LinearMap.intertwiningMap_of_isIntertwiningMap"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-foundations-doublecoset-1): the scoped `respectTransparency false` flag fell. The proof now first converts the goal (`suffices`, then `rw [groupCohomology.shortComplexH0_f]` + `exact`) to the spelling with the inclusions `ModuleCat.ofHom (Submodule.subtype _)`, so every composite is typed by `ModuleCat.of` objects; each factor is read off through Mathlib's `map_H0Iso_hom_f_assoc` with the remaining tail of the composite passed explicitly, and the chain closes by plain `rw [dcTerm, Category.assoc ×4, h5, h4, h3, h2, h1]` -- no `change`/`erw`/`show`. The two CFT wrappers it unfolded (`dcRes`, `dcTransport`) are now `@[implicit_reducible]` (verdicts in dashboard/definitions/), so needs_ours = []. seamcheck still fails the `.implicit` re-check on Mathlib-only constants (the `needs` list): the STATEMENT composes `(H0Iso _).hom ≫ (shortComplexH0 _).f` (typed only after Mathlib's plain `def shortComplexH0` unfolds), and `map_H0Iso_hom_f_assoc` is applied with `φ := 𝟙 (Rep.res (Ksub U V σ).subtype A)` / `eqToHom _` where a map out of `Rep.res (Subgroup.inclusion _) (Rep.res V.subtype A)` is expected (Mathlib `Rep.res` composition through `Subgroup.inclusion`/`MonoidHom.mk'`/intertwining-map plumbing). Upstream: `shortComplexH0` with `X₁`/`X₂` simp/reducible projections, and reducible `Rep.res` composition; statement fixed by port-source. Twin: `CFT.Foundations.ChangeCompat::upstream::conj_res`.",
+  "task": "port-debt-foundations-doublecoset-1",
+  "date": "2026-10-08"
+ },
+ "CFT.Foundations.DoubleCoset::upstream::res_cor_eq_sum_dcTerm_zero": {
+  "cause": "upstream",
+  "needs": [
+   "Submodule.subtype",
+   "Representation.IntertwiningMap.id",
+   "groupCohomology.shortComplexH0"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-foundations-doublecoset-1): the scoped `respectTransparency false` flag fell. The proof cancels the mono `(H0Iso _).hom ≫ ModuleCat.ofHom (Submodule.subtype _)` (honestly typed, mono via `ModuleCat.mono_iff_injective`), transports each summand with `dcTerm_zero_transport` (converted by `rw [shortComplexH0_f] at h; exact h`), proves the degree-0 `corNorm`/`corNormRaw` square by `ext` + `corNorm_apply_coe` (no rfl through our `corNorm`), and closes on `corNormRaw_eq_sum_dcTerm_zero` -- no `change`/`erw`/`show`, needs_ours = []. seamcheck still fails the `.implicit` re-check on Mathlib-only constants (the `needs` list): `hres` is Mathlib's `map_H0Iso_hom_f U.subtype (𝟙 _)` read at the `ModuleCat.ofHom (Submodule.subtype _)` spelling, i.e. through Mathlib's plain `def shortComplexH0` (and `(𝟙 _).toModuleCatHom` = `Representation.IntertwiningMap.id`). Upstream: `shortComplexH0` with reducible `X₁`/`X₂`/`f` projections (or `map_H0Iso_hom_f` stated at the `Submodule.subtype` spelling); statement fixed by port-source. Twin: `CFT.Foundations.ChangeCompat::upstream::cor_comp_inf`.",
+  "task": "port-debt-foundations-doublecoset-1",
+  "date": "2026-10-08"
+ },
  "CFT.Foundations.DualHomChainsFreeDuality::change::diagonalSuccIsoFree_hom_comp_freeDualIso_hom_comp_dual": {
   "cause": "construction",
   "needs": [

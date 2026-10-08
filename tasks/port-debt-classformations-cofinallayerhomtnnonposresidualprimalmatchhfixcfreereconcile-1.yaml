@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-cofinallayerhomtnnonposresidualprimalmatchhfixcfreereconcile-1
 title: 'Debt reduction: CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeReconcile — 5 set_option, 0 erw: drop dead transparency
   flags + close ledger gap'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Module carries 5 scoped core transparency flags (no erw, 5 change). Two are construction-annotated flags whose seam
@@ -84,3 +84,37 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 5, "erw": 0, "change": 5, "heartbeats_or_recdepth": 0, "respectTransparency": 5}.
+
+  Session 1 (2026-10-08) outcome. Counts before → after: set_option_core 5 → 2, erw 0 → 0, change 5 → 5.
+  seamcheck (min, captured; .lake/seams.json) after: 17 checked, 12 FAIL, declared 1 (POST_alliso), hidden 11,
+  hidden_needs_ours 1 (`nonposHomHfixCFreePRE_residual` — see below: its flag was restored so it is declared at the
+  gate layer; seamcheck's `declared` column reads the file and was run with the flag deleted, the row is the
+  already-annotated construction seam). Every other undeclared row has needs_ours = []:
+  fixedRep_apply_eq_one_of_fixedBy, cofinalNonposHomSideLayerResidualPrimalMatchHfixCFreePRE (relocated, upstream
+  annotation), residualNonposHomLayerCompatMor_hom_injective / _hom_surjective / _isIso,
+  layerCompatMorOfTrivial_isIso(_of_bijective), tateCP_mapIso_inv_comp_refl_inv,
+  residualNonposHomLayerCompatPreimage_apply_coe, sfixedImageVfixed (relocated, upstream annotation).
+  Before-run not measured separately (the pre-existing rows above are unchanged proofs, all Mathlib-only needs).
+
+  Per-site outcome:
+  | site | decl | outcome | mechanism |
+  |---|---|---|---|
+  | 161 | nonposHomHfixCFreePRE_residual | kept-annotated | flag deletion compiles, but seamcheck row DEFAULT-FAIL with needs_ours [homLayerCoeffReductionIso (api-lemma), homFixedRepIsoOfSubgroup (difficult)] from the closing `ext x; rfl`/`rfl` → would be a hidden ours seam; both defs have verdicts, cited, flag restored, construction annotation unchanged |
+  | 255 | cofinalNonposHomSideLayerResidualPrimalMatchHfixCFreePRE | RELOCATED | `.types` flag deleted (build green); `hmor`'s `simp only` lost 3 now-unused args (`Functor.mapIso_inv`, `Iso.symm_inv`, `Category.assoc`); row captured with Mathlib-only needs (Rep.ihom / CategoryTheory.ihom / MonoidalClosed.pre junction) → construction annotation replaced by `…::upstream::cofinalNonposHomSideLayerResidualPrimalMatchHfixCFreePRE` |
+  | 404 | sfixedImageVfixed | RELOCATED | `.types` flag deleted; `simp only [LinearMap.comp_apply] at happ` (no-op on the hV2 instances without the flag) replaced by a typed `have happ : y.1 (ρ a) = ρ (y.1 a) := LinearMap.congr_fun hcomm a` in the goal's spelling; row still fails Mathlib-only (invariants membership applied as a Π, NOT-A-PI) → `…::upstream::sfixedImageVfixed`. Round 2: the typed `happ` (`show … from y.1` restatement then `rw [haa] at happ`) is a second default-level step under the same relocation, now said in the annotation note |
+  | 491 | residualNonposHomLayerCompatPreimage | removed (gap closed; round 2 verified) | flag deleted; the only failure was the `x1mid` codRestrict obligation's `simpa only [x1core, yL, …, LinearMap.comp_apply, …] using h` (comp_apply did not fire on hV2 instances). Round 1 closed it with a bare `exact h` (rejected: hides LinearMap.comp/MonoidHom.comp/Submodule.subtype unfolding at default). Round 2 closer names every rewrite: `simp only [x1core, MonoidHom.coe_comp, Function.comp_apply, Subgroup.coe_subtype, LinearMap.comp_apply (f := Submodule.subtype _) (g := yL.comp reA), LinearMap.comp_apply (f := yL) (g := reA), Submodule.coe_subtype]` then `exact sfixedImageVfixed A C V W hVW hfixA y (reA b) v` (single term). Probe: the whole block wrapped in `with_implicit` builds (`lake build` 'Build completed successfully', goal before the exact `(C.ρ ↑v) ↑(yL (reA b)) = ↑(yL (reA b))`, only `yL` let-zeta left). Probe (a) `with_implicit exact sfixedImageVfixed …` FAILS (Type mismatch vs `((MonoidHom.comp C.ρ _) v) (x1core b)`), and the unpinned `LinearMap.comp_apply`/`LinearMap.coe_comp` leave `(↑y ∘ₗ reA) b` unrewritten — pinning `f`/`g` is what makes the lemma's instances match the hV2 lets |
+  | 846 | cofinalNonposHomSideLayerResidualPrimalMatchHfixCFreePOST_alliso | kept-annotated (upstream) | deletion re-verified: `rw [← tateCP_symm_hom_eq … (MulEquiv.refl _) _ i]` fails "did not find an occurrence" (homFixedRepIso leg typed over the OpenNormalSubgroup literal vs `Subgroup.map`); existing upstream annotation accurate |
+
+  Next step if anyone returns: site 161 only goes if `homFixedRepIsoOfSubgroup` (difficult) gets an `_apply` API usable
+  under `Rep.ihom` coercions; site 846 needs the `tateCP_symm_hom_eq` coefficient iso supplied in the literal's spelling
+  (or a `Subgroup.map`-spelled `homFixedRepIso` variant).
+
+  Lessons:
+  - next time, a flag deletion closed by a bare `exact h` (or a typed `have … := …` restatement) is RELOCATED unless
+    `with_implicit <closer>` builds; when `simp only [LinearMap.comp_apply]` will not fire on `hV2`-instance linear maps,
+    pin the lemma's maps — `LinearMap.comp_apply (f := yL) (g := reA)` — so its instances are taken from the actual
+    composite; that passed `with_implicit` here (site 491), the unpinned form and `LinearMap.coe_comp` did not.
+  - next time, a "build green without it" annotation is not a removal licence: rerun seamcheck — here site 161 compiled
+    without its flag but became a hidden `ours` row (closing `rfl` through a `difficult` def), so the flag stays.
+  - next time, run seamcheck under `nohup … &` and poll: on this 1100-line module the min pass took ~13 min
+    (min_ms_total 757 s), longer than one 600 s bash call.

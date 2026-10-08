@@ -13872,5 +13872,16 @@
   "note": "Declared seam (core marker `set_option backward.isDefEq.respectTransparency.types false in`, carried over from port-source). seamcheck (task port-classformations-l73-1) minimised needs_ours = [CFT.ClassFormations.trivialQuotInvIso]: the closing step identifies `layerRepIso G U` with `trivialQuotInvIso U` (`rw [(rfl : layerRepIso G U = trivialQuotInvIso U)]`) and compares the two coefficient-collapse isos through `groupCohomology.functor ... mapIso`, which unfolds the `Rep.mkIso`-built `trivialQuotInvIso`. The definition already has a verdict (dashboard/definitions/CFT.ClassFormations.trivialQuotInvIso.json, api-lemma, task port-debt-classformations-cofinallayerhomtnnonposdomain-1); cited, budget not re-spent. The flag itself is independently load-bearing: deleting it breaks the pointwise `change` (`AddMonoidHom.comp ?g ?f ?x` / `CharacterModule.dual` carrier comparison, error \"'change' tactic failed, pattern ... is not definitionally equal to target\"), so the theorem stays declared whatever the definition does.",
   "task": "port-classformations-l73-1",
   "date": "2026-10-09"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResRecSESGeneric::backward.isDefEq.respectTransparency.types=false::layerKerInfMidΦ_fixedRep_iso": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.FunctorEquivalence.inverse",
+   "CategoryTheory.ShortComplex.functorEquivalence",
+   "CategoryTheory.ShortComplex.π₂"
+  ],
+  "note": "port-source `.types` marker on the naturality obligation inside `NatIso.ofComponents` (a `def`, so seamcheck does not check it; declared here to close the ledger gap). Load-bearing: without it `rw [Iso.comp_inv_eq]` fails because the goal is not type-correct at `.implicit` (`(layerKerInfMidΦ …).obj V'` vs the source `(kerInflationFunctor (U⧸V') (m+2)).obj (A^{V'})` of `(layerKerInfMidObjIso A m U V').inv`). The ours part of the mismatch (`(fixedRepCoeffSystem U A).Φ V` vs `Rep.quotientToInvariants A V`) was removed by tagging `fixedRepCoeffSystem` `@[implicit_reducible]` (verdict file); `with_implicit rfl` probes (.lake/scratch/T.lean, task port-debt-profinitecohomology-continuousinfresrecsesgeneric-1) show `((layerKerInfRecSCFunctorΦ U sys m).obj V).X₂ = (kerInflationFunctor _ (m+2)).obj (sys.Φ V)` passes at `.implicit`, while `(layerKerInfMidΦ U sys m).obj V = ((layerKerInfRecSCFunctorΦ U sys m).obj V).X₂` fails: the residual unfolding is Mathlib's `ShortComplex.FunctorEquivalence.inverse` (`X₂ := F ⋙ π₂`) and the plain `@[simps]` def `ShortComplex.π₂`. Restructure tried: prefixing `eqToIso (ShortComplex.FunctorEquivalence.inverse_obj_X₂ _ _ _)` moves the goal to `(layerKerInfRecSCFunctorΦ … ⋙ ShortComplex.π₂).obj V'`, still ill-typed at `.implicit` (π₂). Upstream cure: `ShortComplex.π₂` (and `FunctorEquivalence.inverse`) `@[implicit_reducible]` in Mathlib.",
+  "task": "port-debt-profinitecohomology-continuousinfresrecsesgeneric-1",
+  "date": "2026-10-07"
  }
 }

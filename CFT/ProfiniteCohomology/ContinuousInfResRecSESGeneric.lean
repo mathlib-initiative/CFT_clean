@@ -112,8 +112,12 @@ variable (U : OpenNormalSubgroup G)
 /-- **The `A`-instance of the per-layer coefficient system**: the ambient
 coefficient `A` gives `Φ V := fixedRep A V` and change morphisms
 `ι h := fixedIncl h`.  Faithfulness: this recovers the existing
-`A`-hard-wired assembly `layerKerInfMid/Left/Right A m U`. -/
+`A`-hard-wired assembly `layerKerInfMid/Left/Right A m U`.
+
+`@[implicit_reducible]`: a transparent wrapper — a structure literal whose data fields are the
+known `Rep.quotientToInvariants A V` and `fixedIncl h`, the laws being `Prop`s. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — A-instance of the coefficient system
+@[implicit_reducible]
 noncomputable def fixedRepCoeffSystem (A : Rep.{u, u, u} k G) :
     LayerKerInfCoeffSystem (k := k) U where
   Φ V :=

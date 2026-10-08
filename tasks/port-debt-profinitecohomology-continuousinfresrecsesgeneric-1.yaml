@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-continuousinfresrecsesgeneric-1
 title: 'Debt reduction: ContinuousInfResRecSESGeneric — 2 set_option, 0 erw: respell two `.types` defeq markers; annotate
   the undeclared MIDDLE-iso seam upstream'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The module carries 2 scoped core markers (both `backward.isDefEq.respectTransparency.types false`), 0 `erw`, and
@@ -72,3 +72,26 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 1, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-07 (worker). Outcome: marker count unchanged (2 → 2); the ledger gap is closed (both markers now
+  annotated). Counts before → after: set_option_core 2 → 2, respectTransparency 2 → 2, erw 0 → 0, change 1 → 1.
+  Seamcheck (CFT.ProfiniteCohomology.ContinuousInfResRecSESGeneric) before: checked 12, fail 2 (layerKerInfSCMapΦ_id
+  declared/upstream; layerKerInfRightΦ_obj hidden but Mathlib-only: functorEquivalence/π₃/FunctorEquivalence.inverse,
+  the `change` row), hidden ours 0, 1 HB-TIMEOUT (layerKerInfSCMapΦ_comp). After: same (the edit touches no theorem).
+  Per-site table:
+  | line | decl | outcome | mechanism |
+  | 177 (was 173) | layerKerInfSCMapΦ_id | unchanged, kept + annotated upstream (existing entry) | one attempt: marker removed → `rw [Category.id_comp]` fails `Did not find 𝟙 ?m ≫ ?f`; the middle object is `(functorEquivalence …).functor.obj K).obj (Rep.res id (Φ V))`, Mathlib `Rep.res`/`functorEquivalence` — intrinsic upstream as the existing note says |
+  | 582 (was 578) | layerKerInfMidΦ_fixedRep_iso | kept + NEW `upstream` annotation (gap closed) | tagged `fixedRepCoeffSystem` @[implicit_reducible] (structure literal wrapper; verdict file) removing the ours half of the object mismatch; residual is Mathlib `ShortComplex.FunctorEquivalence.inverse` (X₂ := F ⋙ π₂) + plain `ShortComplex.π₂`. `with_implicit rfl` probes: `((layerKerInfRecSCFunctorΦ U sys m).obj V).X₂ = (kerInflationFunctor _ (m+2)).obj (sys.Φ V)` passes, `(layerKerInfMidΦ U sys m).obj V = ((layerKerInfRecSCFunctorΦ U sys m).obj V).X₂` fails. Restructure via `eqToIso (FunctorEquivalence.inverse_obj_X₂ …) ≪≫ NatIso.ofComponents …` still ill-typed at .implicit (`(F ⋙ π₂).obj V'`) |
+  | 530 (was 526) | layerKerInfRightΦ_obj | unchanged `change` | guard only |
+  Gate: PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh → GATE PASS (12 theorems, hidden ours 0, declared ours 0, hb-recheck OK 1); sigdiff vs port/cft rule 5 OK.
+  Lessons:
+  - Next time, check whether a marker sits in a `def` body (e.g. a `NatIso.ofComponents` naturality obligation): seamcheck
+    checks only Prop-typed constants, so such a marker never shows up as a row — decide it with `with_implicit rfl` probes on
+    the object equalities instead, splitting the mismatch into links (`F.obj V` vs `(SCFunctor.obj V).X₂` vs the target).
+  - Watch for `ShortComplex.functorEquivalence.inverse` objects: `.X₂ := F ⋙ ShortComplex.π₂`, and `π₂` is a plain
+    `@[simps]` def, so any iso whose endpoints are written in component form is ill-typed at `.implicit` against
+    `(inverse.obj F).X₂.obj V`; `eqToIso (inverse_obj_X₂ …)` only moves the mismatch onto `π₂`. It is upstream; do not spend
+    a second session on it.
+  - A seam-free `rfl` theorem such as `layerKerInfMidΦ_obj` can pass seamcheck while its statement's sides are not equal at
+    `.implicit` (the checker re-checks the proof term, not the declared type against it): do not read its OK row as
+    evidence that the object defeq is implicit-level.

@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecup-compatdeltabothposdiscseamstage2apass-1
 title: 'Debt reduction: CompatDeltaBothPosDiscSeamStage2aPass — 2 set_option, 0 erw: linearYonedaObj carrier API lemma or
   hold upstream annotations'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Module CFT.ProfiniteCup.CompatDeltaBothPosDiscSeamStage2aPass (403 lines) carries 2 scoped core set_option sites,
@@ -85,3 +85,43 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-08 (outcome: 0 flags removed, both sites kept and annotations refreshed — the
+  legitimate branch of the exit criteria; no Lean file changed).
+  Counts before/after: set_option core 2/2 (both `respectTransparency.types false in`), erw 0/0, change 0/0.
+  Seamcheck before = after (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams-base.json
+  CFT.ProfiniteCup.CompatDeltaBothPosDiscSeamStage2aPass`, ~3 min): hidden ours 0; declared 2
+  (`homCochainComplex_X_eqToHom_apply₃` needs Eq.mpr/eqToHom/HomologicalComplex.unop/ChainComplex.linearYonedaObj/
+  linearYoneda, needs_ours []; `exists_seamStage2aPass` needs HomologicalComplex.unop/Rep.quotientToInvariantsFunctor/
+  ZSMul.zsmul/ChainComplex.linearYonedaObj/linearYoneda/Function.Injective, needs_ours []); hidden upstream-only 4
+  (iCycles_comp_eqToHom_apply₃, homologyπ_comp_eqToHom_apply₃, bridge_inv_eqToHom_apply₃: Eq.mpr/eqToHom;
+  homCochainComplex_d_hom₃: unop/linearYonedaObj/Linear.leftComp/linearYoneda — NB the task text calls this
+  sibling "clean"; it is not, it is a hidden Mathlib-only row like the others). No undeclared row has non-empty needs_ours.
+  Per-site outcome:
+  | line | decl | outcome |
+  | 125 | homCochainComplex_X_eqToHom_apply₃ | kept-annotated. Flag stripped -> `unsolved goals ⊢ u = 𝟙 _ ≫ u`. Flag-free proof
+    `subst h; simp only [eqToHom_refl, ModuleCat.id_apply]; exact (Category.id_comp _).symm` builds, but seamcheck still
+    FAILs the row with the same Mathlib-only needs (relocation, not reduction) -> reverted. Rewriting the binder type with
+    `ChainComplex.linearYonedaObj_X` (after `revert u; simp only [homCochainComplex]`) fails: `motive is not type correct …
+    The target expression is not type-correct under the implicit transparency level`. The seam is in the statement
+    (`… ≫ u` with `u : (homCochainComplex M).X a`). |
+  | 279 | exists_seamStage2aPass | kept-annotated. Flag stripped -> `hzero`'s `rw [← ModuleCat.comp_apply, …]` fails
+    (`cochainCup … : X ⟶ C.quotientToInvariants W` expected at carrier `↑((homCochainComplex …).X (1 + 0))`); after
+    rerouting hzero through `HomologicalComplex.toCycles_comp_homologyπ`, Step-7 `rw [… iCycles_cyclesMk₃ …]` fails the same
+    way on `a_conn`. The statement (`SeamStage2aPassOutput`, `deflLayerClass _ 2 a_conn hca`) feeds morphisms at carrier type,
+    so the seam is intrinsic to the statement. |
+  Annotations refreshed (note with reproduction, task, date): the two
+  `CFT.ProfiniteCup.CompatDeltaBothPosDiscSeamStage2aPass::backward.isDefEq.respectTransparency.types=false::*` keys.
+  `SeamStage2aPassOutput` verdict (`tagged`, port-profinitecup-l37-1) still holds (needs_ours [] on the main theorem).
+  No verdict file written (no CFT definition in any needs list).
+
+  Lessons:
+  - Next time, before attempting a carrier API lemma for a `homCochainComplex`/`linearYonedaObj` flag, check whether the
+    STATEMENT itself uses a `X_n ⟶ M` morphism at carrier type (or vice versa): then the goal is ill-typed at `.implicit`
+    and no proof can remove the seam — `rw [ChainComplex.linearYonedaObj_X]` on the binder reports exactly this
+    ("target expression is not type-correct under the implicit transparency level"); stop and refresh the annotation.
+  - Watch for flag-free `exact (Category.id_comp _).symm`-style closes on such goals: they build, but seamcheck keeps the row
+    FAILing on the same Mathlib constants — a relocation (would need a `::upstream::` key), not a reduction.
+  - Next time, read the seamcheck JSON rather than the task's claim that a sibling helper is "clean":
+    `homCochainComplex_d_hom₃` (`simp only [homCochainComplex, ChainComplex.linearYonedaObj_d]; rfl`) is a hidden
+    Mathlib-only row.

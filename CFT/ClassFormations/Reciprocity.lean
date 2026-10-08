@@ -1067,7 +1067,7 @@ morphism-of-coefficients iso `e : A ≅ B` of discrete `G`-modules induces
 `Ĥⁱ(G,A) ≅ Ĥⁱ(G,B)` (`profinite-cohom:tate-profinite`, `tateProfiniteMap` with
 the functor laws `tateProfiniteMap_comp`/`tateProfiniteMap_id`). -/
 -- blueprint.tex profinite-cohom:tate-profinite (coefficient iso `Ĥⁱ(G,e)`)
-noncomputable def tateProfiniteMapIso {A B : Rep ℤ G} (e : A ≅ B) (i : ℤ) :
+@[implicit_reducible] noncomputable def tateProfiniteMapIso {A B : Rep ℤ G} (e : A ≅ B) (i : ℤ) :
     tateProfinite A i ≅ tateProfinite B i where
   hom := tateProfiniteMap A B e.hom i
   inv := tateProfiniteMap B A e.inv i
@@ -1082,7 +1082,7 @@ tensor unit `ℤ = 𝟙_(Rep ℤ G)` is the identity functor, via
 uses to read `cf:nakayama-tate-profinite` at `A = ℤ` as a statement about
 `Θ⁰(G,C)`. -/
 -- blueprint.tex cf:rec-agrees-nakayama (`Hom(ℤ,C) ≅ C`)
-noncomputable def ihomTrivialObjIso (C : Rep ℤ G) :
+@[implicit_reducible] noncomputable def ihomTrivialObjIso (C : Rep ℤ G) :
     (Rep.ihom (Rep.trivial ℤ G ℤ)).obj C ≅ C :=
   (MonoidalClosed.unitNatIso (C := Rep ℤ G)).symm.app C
 

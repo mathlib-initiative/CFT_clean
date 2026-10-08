@@ -60,8 +60,13 @@ notes: |
   (no retired names). Only change: the two `letI := …Topology…` in `thetaGeTwoCts_bijective_free` became `let` (linter
   `style.haveILetI`; still elaborates, the instances are picked up from the local context). Seamcheck: 1 hidden FAIL, needs
   only Mathlib (`ProfiniteGrp.ofFiniteGrp`, `Multiplicative`, `FiniteGrp.of`) at the `limit.π … a` application that comes
-  from the `hTgtπ` hypothesis shape of the statement — upstream/convention, left alone. No seams declared, no tags, no erw,
+  from the `hTgtπ` hypothesis shape of the statement. The row is `upstream`, not convention (`ProfiniteGrp.ofFiniteGrp`
+  is not in `dashboard/convention.json`): annotated as
+  `CFT.Duality.FreeBijectivityPos::upstream::thetaGeTwoCts_bijective_free` (round-1 review fix, same need set as
+  `CFT.Duality.TargetDualIdentificationPos::upstream::continuous_eTgt_into_aSide`). No seams declared, no tags, no erw,
   no long proofs. Full build green, GATE PASS.
   Lessons:
   - next time, when a proof only uses `letI` to bring a `@[reducible]` topology def into scope for elaborating a
     `ContinuousAddEquiv`, plain `let :=` works too and silences `linter.style.haveILetI` — no `set_option … in` needed.
+  - next time, before calling a Mathlib-only hidden seam "convention", check every `needs` entry against
+    `dashboard/convention.json`; one residual outside it makes the row `upstream`, which must be annotated.

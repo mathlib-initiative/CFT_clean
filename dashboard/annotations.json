@@ -4935,6 +4935,17 @@
   "task": "port-duality-l08-1",
   "date": "2026-10-01"
  },
+ "CFT.Duality.FreeBijectivityPos::upstream::thetaGeTwoCts_bijective_free": {
+  "cause": "upstream",
+  "needs": [
+   "ProfiniteGrp.ofFiniteGrp",
+   "Multiplicative",
+   "FiniteGrp.of"
+  ],
+  "note": "Hidden, Mathlib-only: the `limit.π (tateProfiniteFiniteDiagram … ⋙ forget₂ FiniteGrp ProfiniteGrp) U a` application, from the `hTgtπ` hypothesis shape of the statement, reads the layer object as a finite discrete group through Mathlib's `ProfiniteGrp.ofFiniteGrp`/`FiniteGrp.of` (non-convention residual: ProfiniteGrp.ofFiniteGrp; `Multiplicative`, `FiniteGrp.of` are in dashboard/convention.json). No CFT definition in the set.",
+  "task": "port-duality-l74-1",
+  "date": "2026-10-08"
+ },
  "CFT.Duality.FreePresentation::upstream::exists_profiniteFreePresentation": {
   "cause": "upstream",
   "needs": [

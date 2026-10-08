@@ -67,8 +67,13 @@ notes: |
   - Seams declared: none. Remaining hidden seams are upstream/convention only (AddEquiv.refl, LinearMap.toAddMonoidHom, ...).
   - `omit [TotallyDisconnectedSpace G] in` added on 7 theorems (unusedSectionVars; sigdiff cannot see it).
   - Long proofs: `thetaLeZeroPrimaryMap_injective_free` (100 lines) -> extracted the torsion-splitting lemma
-    `apply_eq_zero_of_primaryComponent_of_coprime` (now ~45 lines); `_surjective_free` (~60) commented, no extraction.
-  - `show` linter: 3 deleted outright, 1 replaced by `exact (nsmul_app …).symm.trans …` (seam-free per seamcheck).
+    `apply_eq_zero_of_primaryComponent_of_coprime` (now ~45 lines); `_surjective_free` (now ~45): the two local
+    `nsmul` inductions were replaced by Mathlib's `ContinuousAddMonoidHom.nsmul_apply` / `AddMonoidHom.nsmul_apply`
+    (review round 1), comment rewritten to match.
+  - `show` linter: 3 deleted outright. Review round 1 (§C18): the remaining defeq-closing `exact`s in
+    `_surjective_free` (the `hmeq` pointwise step, the `hex` `e x' = χt` step, the final `hχres`) are now explicit
+    `rw` chains; added `ContinuousMonoidHom.coe_mk` / `ContinuousAddMonoidHom.coe_mk` (`⇑⟨f, hf⟩ = ⇑f`, rfl) in
+    new `CFT/ForMathlib/Topology/Algebra/ContinuousMonoidHom.lean` since Mathlib has none at this pin.
   Lessons:
   - Next time a proof does `subst h; simp [myCast]` / closes by `rfl` on a tactic-built cast, add `myCast_rfl : myCast _ rfl = AddEquiv.refl _ := rfl`
     and `rw` it: a `simp` use of an rfl-lemma is a dsimp step without a proof term, so seamcheck still charges the definition.
@@ -76,4 +81,7 @@ notes: |
     next to the `_apply` one: `_apply` cannot rewrite under `Function.Exact ⇑f ⇑g`; `rw [f_def]` before `refine` keeps the term clean.
   - Watch for `have htor : IsAddTorsion (tateProfinite A n)` vs `TateDisc A n`: the carrier spelling decides whether
     `thetaLeZeroCts_apply_apply` fires after an extracted generic lemma; state the `have` at the spelling the simp lemmas use.
+  - Next time before writing a local `nsmul`/`zsmul` evaluation induction, grep Mathlib for `nsmul_apply` in the hom's
+    namespace (`AddMonoidHom.nsmul_apply`, `ContinuousAddMonoidHom.nsmul_apply` exist); for `⟨f, hf⟩ : _ →ₜ+ _` applied,
+    use `ContinuousAddMonoidHom.coe_mk` (CFT/ForMathlib) rather than an `exact` that closes by defeq.
 

@@ -7,6 +7,7 @@ import CFT.Duality.GeneralBijectivityLadder
 import CFT.Duality.PrimaryComponentPackaging
 import CFT.Duality.FreeBijectivityNonpos
 import CFT.Duality.PrimaryComponentExtension
+import CFT.ForMathlib.Topology.Algebra.ContinuousMonoidHom
 
 /-!
 # Budget-safe ladder maps for the `i ≤ 0` `p`-primary bijectivity `θᵢ(p)` (`dual-5-1-3-1`)
@@ -463,10 +464,7 @@ theorem thetaLeZeroPrimaryMap_injective_free (A C : Rep ℤ G) [Module.Finite �
       have hχdiv : thetaLeZeroCts A C fmC hCd i hi hlc eSrc (↑x)
           = m • thetaLeZeroCts A C fmC hCd i hi hlc eSrc w := by
         rw [← thetaLeZeroCtsHom_apply, hw, map_nsmul, thetaLeZeroCtsHom_apply]
-      rw [hχdiv]
-      rw [show (m • thetaLeZeroCts A C fmC hCd i hi hlc eSrc w) zp'
-            = thetaLeZeroCts A C fmC hCd i hi hlc eSrc w (m • zp') from by
-          simp [map_nsmul], hmzp', map_zero]
+      rw [hχdiv, ContinuousAddMonoidHom.nsmul_apply, ← map_nsmul, hmzp', map_zero]
   -- `χ = 0`, so injectivity of the full iso `thetaLeZeroCts` forces `↑x = 0`.
   have hχ0 : thetaLeZeroCts A C fmC hCd i hi hlc eSrc (↑x) = 0 := by
     ext z; simpa using hzero_all z
@@ -495,25 +493,13 @@ theorem thetaLeZeroPrimaryMap_surjective_free (A C : Rep ℤ G) [Module.Finite �
         (tateProfiniteπ (homRep A C) i hi U) (eSrc (Additive.ofMul a))
           = limit.π (homRepProfiniteGrpDiagram A C hlc i hi) U a) :
     Function.Surjective (thetaLeZeroPrimaryMap A C fmC hCd p i hi hlc eSrc) := by
-  -- Length (~60 lines): extend `ψ` (extracted: `exists_qmodzd_extension_pdivisible`), pull
-  -- back along the full iso, check Sylow membership, restrict. Each step is short; the
-  -- two local `nsmul` evaluation helpers stand in for a pointwise `nsmul` lemma on
-  -- `→ₜ+` that Mathlib lacks at this pin. Linear strategy, not circular.
+  -- Length (~45 lines): is it necessary? Yes — four short linear steps: extend `ψ`
+  -- (already extracted: `exists_qmodzd_extension_pdivisible`), pull back along the full
+  -- iso, check Sylow membership, restrict. Pointwise `nsmul` uses Mathlib's
+  -- `ContinuousAddMonoidHom.nsmul_apply` / `AddMonoidHom.nsmul_apply`; no further general
+  -- lemma to extract, constructions are the right ones, strategy not circular.
   classical
   intro ψ
-  -- Pointwise `nsmul` on the topological/plain dual (as in the pos-primary core).
-  have nsmul_appₜ : ∀ (f : TateDisc A (2 - i) →ₜ+ QModZd) (r : ℕ) (t : TateDisc A (2 - i)),
-      (r • f) t = r • (f t) := by
-    intro f r t
-    induction r with
-    | zero => simp
-    | succ r ih => rw [succ_nsmul, succ_nsmul, ContinuousAddMonoidHom.add_apply, ih]
-  have nsmul_app : ∀ (f : TateDisc A (2 - i) →+ QModZd) (r : ℕ) (t : TateDisc A (2 - i)),
-      (r • f) t = r • (f t) := by
-    intro f r t
-    induction r with
-    | zero => simp
-    | succ r ih => rw [succ_nsmul, succ_nsmul, AddMonoidHom.add_apply, ih]
   -- (1) The discrete target `TateDisc A (2-i)` (degree `2-i ≥ 2`) is torsion.
   have htor : IsAddTorsion (TateDisc A (2 - i)) :=
     isTorsion_tateProfinite_general (A := A) (by omega)
@@ -540,8 +526,8 @@ theorem thetaLeZeroPrimaryMap_surjective_free (A C : Rep ℤ G) [Module.Finite �
     have hmeq : (m • (⟨χ', continuous_of_discreteTopology⟩ : TateDisc A (2 - i) →ₜ+ QModZd))
         = χt := by
       ext z
-      rw [nsmul_appₜ]
-      exact (nsmul_app χ' m z).symm.trans (DFunLike.congr_fun hχ' z)
+      rw [ContinuousAddMonoidHom.nsmul_apply, hχt, ContinuousAddMonoidHom.coe_mk,
+        ContinuousAddMonoidHom.coe_mk, ← AddMonoidHom.nsmul_apply, hχ']
     have hy : m • yy = x' := by
       calc m • yy
           = e.symm (m • (⟨χ', continuous_of_discreteTopology⟩ : TateDisc A (2 - i) →ₜ+ QModZd)) :=
@@ -555,10 +541,10 @@ theorem thetaLeZeroPrimaryMap_surjective_free (A C : Rep ℤ G) [Module.Finite �
   rw [thetaLeZeroPrimaryMap_apply_apply]
   -- `thetaLeZeroCts … x' = e x' = χt`.
   have hex : thetaLeZeroCts A C fmC hCd i hi hlc eSrc x' = χt := by
-    have h1 : e x' = χt := by rw [hx']; exact e.apply_symm_apply χt
-    exact h1
-  rw [hex]
-  exact hχres y'
+    rw [← thetaLeZeroCtsHom_apply, ← AddEquiv.ofBijective_apply _ hbij, ← he, hx',
+      e.apply_symm_apply]
+  rw [hex, hχt, ContinuousAddMonoidHom.coe_mk, hχres, ContinuousAddMonoidHom.coe_toAddMonoidHom,
+    AddMonoidHom.coe_coe]
 
 /-- **`ℤ`-free `p`-part restriction bridge** (`dual:abstract`(ii) Step 3, `i ≤ 0`):
 for a finitely generated `ℤ`-free discrete `A` the `p`-primary restriction

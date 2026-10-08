@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-degreezeroflexibilityresidualliftwelldeffibre-1
 title: 'Debt reduction: CFT.ClassFormations.DegreeZeroFlexibilityResidualLiftWellDefFibre — 3 set_option, 0 erw: API-lemma
   the order-dual membership'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The module carries 3 scoped `backward.isDefEq.respectTransparency.types false` flags (lines 93/189/233 on mem_normWitnessSet,
@@ -84,3 +84,32 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 2, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+  
+  2026-10-08 (worker): DONE. Counts before → after: set_option_core 3 → 1, respectTransparency 3 → 1, erw 0 → 0
+  (sweep_erw no-op), change 2 → 2 (lines 340/351 in normWitnessFibreFunctor map_id/map_comp, untouched).
+  Note: on `port/cft` the 3 flags sat on mem_normWitnessSet / normWitnessSet_nonempty / normWitnessFibreMap_mem.
+
+  Per-site outcome:
+  | site | outcome | mechanism |
+  |---|---|---|
+  | mem_normWitnessSet | REMOVED (seamcheck OK) | `normWitnessSet` body re-spelled to apply `residualInvariantsToInvariants (ofDual (toDual U))` to the component at its own index (type unchanged, body defeq, sigdiff rule 5 OK; verdict `restructured`); new rfl API lemma `normWitnessTarget_coe` (A-valued, verdict `api-lemma`); proof = `rw [normWitnessSet, Set.mem_ofPred_eq, residualInvariantsToInvariants_coe, ← normWitnessTarget_coe]; exact Subtype.coe_inj`. |
+  | normWitnessFibreMap_mem | REMOVED (seamcheck OK) | goes through `mem_normWitnessSet` + `normWitnessTarget_coe` on A-values; coherence `simp only [residualInvariantsTransition_coe, residualNormTransitionMap_coe, layerNormTransition_coe_of_invariant …]` at the components' own indices; deck index bridged by `hcard` (`rw [OrderDual.ofDual_toDual]` on a `Fintype.card` equation). |
+  | normWitnessSet_nonempty | KEPT + annotation refreshed (cause upstream) | statement-level: hypothesis `hd` is ill-typed at `.implicit` (`d.val (toDual U)` fed to `residualToFullTateZero U`); without the flag `rw [residualToFullTateZero_mk] at hd` fails with the Application type mismatch. A flag-free proof would still FAIL seamcheck on the type = relocation. |
+
+  Stale annotations for the two removed sites deleted from dashboard/annotations.json.
+  Module's undeclared non-empty-`needs_ours` rows: before 0, after 0. Undeclared upstream-only rows (pre-existing,
+  statement-level, same `hd` shape): normWitnessFibreFunctor_obj_nonempty, residualDenomLimit_of_residualToFullTateZero_eq_zero
+  — not relocations (they never carried a flag), left as Mathlib-convention.
+  Validation: full `lake build` green; `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` GATE PASS (hidden ours 0);
+  sigdiff vs port/cft rule 5 OK.
+
+  Lessons:
+  - Next time an order-dual-indexed component `d.val (toDual U)` is fed to a `U`-indexed map inside a DEF body, re-spell the
+    index as `ofDual (toDual U)` in the body (type unchanged, body defeq): every consumer proof that unfolds the def loses its
+    `.types` flag at once.
+  - Next time, before attacking a `.types` flag, check whether the declaration's own TYPE is `.implicit`-ill-typed
+    (seamcheck `err` names a hypothesis term, unflagged siblings with the same hypothesis also FAIL): then the flag is
+    statement-level and removing it is a relocation — refresh the annotation instead of spending the budget.
+  - Next time, compare A-valued (`Subtype.val`) equations rather than A^U-valued ones when two index spellings must meet;
+    a `Fintype.card` of the deck index is the only place `OrderDual.ofDual_toDual` then needs to be rewritten.
+

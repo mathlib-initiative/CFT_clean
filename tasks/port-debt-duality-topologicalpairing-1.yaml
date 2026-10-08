@@ -102,9 +102,12 @@ notes: |
   Session 1 (2026-10-08, worker): both groups reduced.
   Counts before -> after: set_option (core) 1 -> 0; erw 2 -> 0; change 2 -> 2 (lines 608, 857; untouched).
   seamcheck (CFT.Duality.TopologicalPairing): before fail_declared 1 (the line-698 `.types` flag) -> after
-  fail_declared 0; homRep_continuous_sigmaMap no longer fails the `.implicit` re-check at all (no row), so
-  nothing is RELOCATED. New hidden rows: homRepApply_argSum / homRepApply_argZsmul, needs [Rep.ihom],
-  needs_ours [] (same Mathlib-only row as the existing homRepApply_add/_zero). Uncaptured rows naming ours
+  fail_declared 0. The consumer's flag is REDUCED (homRep_continuous_sigmaMap passes `.implicit`, no row);
+  the residual Mathlib-only Rep.ihom seam is concentrated in the two new API lemmas homRepApply_argSum /
+  homRepApply_argZsmul (rows needs [Rep.ihom], needs_ours [], err `ARG f : ↑(homRep A C) ≠ homRepLM A C`),
+  annotated `CFT.Duality.TopologicalPairing::upstream::homRepApply_argSum` / `…::homRepApply_argZsmul`
+  (round 2, after review). The inherited homRepApply_add / homRepApply_zero rows have the identical shape and
+  were annotated `upstream` in the same edit. Uncaptured rows naming ours
   constants (apexIso_hom_tateProfiniteι, dualityPairing{,₁,₂}_reflection) are pre-existing.
   Per-site outcome:
   | site | decl | outcome |
@@ -113,7 +116,8 @@ notes: |
     `simp only [homRepApply, map_sum, map_zsmul]` -> `rw [homRepApply_argSum, map_sum]` and
     `rw [homRepApply_argZsmul, map_zsmul, …]` (the outer `map_sum`/`map_zsmul` are for `C.ρ σ`); the trailing
     `simp only [homRepApply]` became unnecessary (rw closes by rfl). Annotation
-    `…::backward.isDefEq.respectTransparency.types=false::homRep_continuous_sigmaMap` removed;
+    `…::backward.isDefEq.respectTransparency.types=false::homRep_continuous_sigmaMap` removed; the residual
+    Rep.ihom seam now sits in the two API lemmas, annotated `…::upstream::homRepApply_argSum/_argZsmul`;
     `dashboard/definitions/CFT.Duality.homRepApply.json` gained a `tried` entry. |
   | erw ×2 (old l.999) | apexIso_hom_tateProfiniteι | REDUCED: `Int.reduceToNat` appended to the preceding
     `simp only` does fire in the diagram position of `colimit.ι`; both lemmas then match under plain `rw`. |

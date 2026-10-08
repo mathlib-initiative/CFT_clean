@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-coeffnormcoindbridge-1
 title: 'Debt reduction: CFT.ProfiniteCohomology.CoeffNormCoindBridge — 2 set_option, 0 erw: dissolve two maxRecDepth coind-folds
   (change-driven + rfl-fold) into named readoffs'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CoeffNormCoindBridge carries two scoped `set_option maxRecDepth 4000 in` markers (lines 142, 225), both maxRecDepth,
@@ -97,3 +97,40 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 1, "respectTransparency": 0, "heartbeats_or_recdepth": 2}.
+
+  Session 2026-10-07 (worker). Counts before → after: set_option_core 2 → 1, erw 0 → 0,
+  change 1 → 0, respectTransparency 0 → 0.
+
+  Per-site outcome:
+  | line | decl | outcome | measured maxRecDepth need |
+  |---|---|---|---|
+  | 225 | coeffNorm_coindCoinvIso_coindFixedIso_compat | REDUCED: marker AND the `change` gone. Proof is now a plain `rw` chain of named readoffs: `Rep.hom_comp_toLinearMap` ×2, `LinearMap.comp_apply` ×2, `IntertwiningMap.toLinearMap_apply`, `coindFixedIso_hom_apply_mk`, `Subtype.coe_mk`, `coeffNorm_hom_apply_mk`, `Rep.coindFunctor_map`, `Rep.hom_ofHom`, `IntertwiningMap.toLinearMap_apply`, `Representation.coindMap_coe_apply_apply`, `coindCoinvIso_hom_apply`, `Rep.resMap_hom_apply`, `← IntertwiningMap.toLinearMap_apply`, `coeffNorm_hom_apply_mk`; then `exact normEndo_coind_apply`. seamcheck: row OK at `.implicit` (not a hidden seam). Its annotation `…::maxRecDepth=4000::coeffNorm_coindCoinvIso_coindFixedIso_compat` removed (stale). | default 512 suffices (no option) |
+  | 142 | coindCoinvIso_hom_apply | KEPT on its `construction` annotation (verdicts coindCoinvIso / corLayerCoinvCoeffIso / quotientToCoinvariantsInd(CorLayer)Iso all `api-lemma`, re-verified); annotation note extended with this session's measurements. | in (512, 600]: fails at 512, passes at 600/800/1000 |
+
+  Group A attempts (all failed, ~12 tool calls): `rw [coindCoinvIso_hom, Rep.hom_comp_toLinearMap]` (motive ill-typed at
+  `.implicit`: `quotientToCoinvariantsIndCorLayerIso.hom` source `X.quotientToCoinvariants N` vs expected
+  `(quotientToCoinvariantsFunctor k N).obj X`); `simp only [Rep.hom_comp_toLinearMap, LinearMap.comp_apply]` (no progress,
+  unused simp arg); explicit `LinearMap.congr_fun (Rep.hom_comp_toLinearMap _ _)` term chain (max recursion at `exact`);
+  restating `hcomp`'s RHS with factor 1 pre-read as `Coinvariants.mk _ ((indCoindIso _).inv.hom w)` (max recursion at `rfl`).
+  The `rw [coindCoinvIso_hom]` step alone is cheap; the whole cost is the `rfl` comparing the composite across the Mathlib
+  `quotientToCoinvariantsFunctor.obj` seam. A real fix needs either an upstream `quotientToCoinvariantsFunctor_obj` (rfl/simp)
+  lemma or restating `coindCoinvIso` with `quotientToCoinvariantsFunctor.obj` as its source so `coindCoinvIso_hom` is
+  well-typed at `.implicit` (statement change of a landed def: out of scope for debt reduction).
+
+  Validation: `lake build CFT.ProfiniteCohomology.CoeffNormCoindBridge` green; `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh`
+  GATE PASS (full build 5207 jobs, hidden ours 0, rule 5 OK); sigdiff vs port/cft rule 5 OK.
+
+  Lessons:
+  - Next time a `change` folds a `(f ≫ g).hom` evaluation into a readoff, try first
+    `rw [Rep.hom_comp_toLinearMap, LinearMap.comp_apply, IntertwiningMap.toLinearMap_apply, <factor>_apply_mk]`: rw rewrites
+    the first-matched instance of `toLinearMap_apply` everywhere it occurs, so order the rewrites outermost-first and use
+    `← IntertwiningMap.toLinearMap_apply` to get back to the `toLinearMap` form that `coeffNorm_hom_apply_mk`-style lemmas state.
+  - Watch for: an explicit pattern argument such as `IntertwiningMap.toLinearMap_apply (Representation.coindMap _ _)` can fail
+    to match (representation instance arguments differ syntactically) while the bare lemma matches; prefer the bare lemma
+    plus rewrite ordering.
+  - Dissolving the `change` dropped the maxRecDepth marker outright (need fell from >512 to the default): a `change` over a
+    composite is often itself the depth driver, so remove it before bisecting the option value.
+  - A normal-form lemma whose *statement* is ill-typed at `.implicit` (here `coindCoinvIso_hom`, because of Mathlib's
+    `quotientToCoinvariantsFunctor.obj` having no `_obj` lemma) cannot be consumed by `rw`/`simp`; the only consumer is a
+    default-transparency `rfl`, so its maxRecDepth cost is irreducible without restating the def's source object.
+

@@ -1,0 +1,95 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-homologyindisobasecoinvariants-1
+title: 'Debt reduction: CFT.ProfiniteCohomology.HomologyIndIsoBaseCoinvariants — 2 set_option, 0 erw: pin the Shapiro-chain-iso/barResolution
+  augmentation squares with flag-free API lemmas or re-verify upstre'
+status: open
+priority: default
+depends_on: []
+summary: Module has 2 scoped core set_option sites, both `backward.isDefEq.respectTransparency false` (lines 84, 157), 0 erw,
+  0 change. Both markers cross Mathlib spellings — the degree-0 Shapiro chain iso `coinvariantsTensorResProjectiveResolutionIso`
+  / `Rep.coinvariantsTensorIndIso` component (site 1) and the `Rep.barResolution` bridge into `groupHomologyIso`/`H0Iso` (site
+  2, which consumes site 1) — and both already carry verified `upstream` annotations from port-ledger-hygiene-1 (all-Mathlib
+  `needs`, blank-marker test errors inside each decl). Genuine reduction = restate the component/bridge equations at the goal's
+  exact spelling as flag-free API lemmas so plain rw/simp matches; the likely honest outcome for an upstream-Mathlib defeq
+  is to keep the flag and re-verify the annotation. No CFT-wrapper relocation, no change/erw/show bridge, no file-level option.
+description: |
+  # Debt reduction — CFT/ProfiniteCohomology/HomologyIndIsoBaseCoinvariants.lean
+
+  **Module:** `CFT.ProfiniteCohomology.HomologyIndIsoBaseCoinvariants` (192 lines, landed on `port/cft`)
+  **Task id:** `port-debt-profinitecohomology-homologyindisobasecoinvariants-1`
+
+  ## Counts before
+  - scoped core `set_option … in`: **2** — both `backward.isDefEq.respectTransparency false` (lines **84**, **157**); 0 heartbeat/recDepth, 0 other, 0 `linter.*`.
+  - `erw`: **0**
+  - `change`: **0** (soft debt — must NOT rise)
+
+  Confirm before touching anything:
+  ```
+  git show port/cft:CFT/ProfiniteCohomology/HomologyIndIsoBaseCoinvariants.lean | grep -nE 'set_option|erw|\bchange\b'
+  ```
+
+  ## Edison's principle (2026-10-03, TechDebt §F40)
+  Porting is the priority; idle slots reduce `set_option`/`erw` on landed modules, and **reduction is NOT hiding the debt** — a site is reduced only when the line is gone AND the proof is honest at standard transparency.
+
+  ## The no-hiding test (a change is a reduction only if ALL hold)
+  - The `set_option … in` line is **gone** and the proof compiles at standard transparency (not merely re-scoped or re-placed).
+  - `change` count is **not higher** than 0 (no `change`/`show`-only bridge standing in for the flag), and no `erw` is introduced (no flag↔`erw` swap).
+  - No marker is moved **onto a definition** (def-level `@[implicit_reducible]`/flags are §P3 debt), no file-level option, no `sorry`, and nothing becomes a `simp`/`unfold` of **our own** def that seamcheck then reports as a hidden `ours` seam.
+  - Statement/hypotheses unchanged: `scripts/port_gate_check.py sigdiff port/cft <module>` prints **`rule 5 OK`**.
+  - Any site that stays ends with a ledger-holdable reason: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions all have `dashboard/definitions/` verdicts.
+
+  ## Inventory
+
+  | Line | Declaration | Kind | Text | Why the proof needs it | Honest approach | Hiding risk |
+  |---|---|---|---|---|---|---|
+  | 84 | `coinvIso_homologyMap_zero_comp_aug₀` (crux, ~45 lines) | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | Unfolds Mathlib's Shapiro chain iso `coinvariantsTensorResProjectiveResolutionIso.inv.f 0` (`hPhi`: `simp [coinvariantsTensorResProjectiveResolutionIso]`) to `coinvariantsTensorIndHom …`, plus `mapProjectiveResolution_π` (`hPr`) and the two `aug₀` unfoldings (`pOpcycles_comp_aug₀'`); closes on `coinvariantsTensorIndNatIso.hom` naturality at `(barResolution k G).π.f 0`. Flag relaxes the implicit check over all-Mathlib spellings (`coinvariantsTensorResProjectiveResolutionIso`, `Rep.coinvariantsTensorIndIso`, `Functor.mapProjectiveResolution`, `NatIso.mapHomologicalComplex`, `ProjectiveResolution.fromLeftDerivedZero'`, `Rep.barResolution`). | Pin the `.inv.f 0 = coinvariantsTensorIndHom …` component (Mathlib `_inv_f`/`…_f_zero` lemma first, else a flag-free our-file API/rfl equation) and the `π.f 0` step as plain `rw`; verify with `set_option …respectTransparency true in with_implicit`. Else keep + re-verify `upstream`. | No `change`/`show` of the generator identity; no CFT wrapper relocating the Mathlib unfold; no local tag on a Mathlib def. |
+  | 157 | `H0π_comp_indIso_zero_hom_comp_H0Iso_hom` | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | `needs = [Rep.barResolution]`. The `(barResolution k G)` `ProjectiveResolution` term entering `H0Iso_hom_eq_aug₀` / `groupHomologyIso_barResolution_hom` is defeq-but-not-syntactic to the spelling inside Mathlib's `groupHomologyIso`/`H0Iso`. | Restate `H0Iso_hom_eq_aug₀` at `barResolution k G` (and a pinned `groupHomologyIso_barResolution_hom` variant) as flag-free our-file equations; derive the reassociation as its own rfl equation and `rw` only against those. Else keep + re-verify. | No `change` naming `barResolution`; a restated bridge that itself needs the flag is relocation — it must compile flag-free and get a verdict. |
+
+  ### Existing ledger records to cite (do not re-discover)
+  - `dashboard/annotations.json` — `…::respectTransparency=false::coinvIso_homologyMap_zero_comp_aug₀`: cause **upstream**, 13-constant all-Mathlib `needs`, measured in `port-ledger-hygiene-1` (2026-10-01, .lake/hbrb-tag.json); blank-marker deadtest errors inside the decl at line 113.
+  - `dashboard/annotations.json` — `…::respectTransparency=false::H0π_comp_indIso_zero_hom_comp_H0Iso_hom`: cause **upstream**, `needs:[Rep.barResolution]`, same measurement; blank-marker deadtest errors at line 180.
+  - `dashboard/definitions/CFT.ProfiniteCohomology.indTraceCoinv.json` — verdict **tagged** (`@[implicit_reducible]`, already on the def at line 75). Its `tried` block records that a `@[simp]` res-trivial junction lemma and a wrapper-iso relocation were **not usable** (Mathlib-only/upstream). Do not retry those routes here.
+  - `dashboard/definitions/CFT.ProfiniteCohomology.coinvTensorTrivialIso.json` — verdict **tagged** (`@[implicit_reducible]` in HomologyBarResolutionBridge.lean; transparent `Functor.mapIso` of the right unitor).
+  - Sibling: `…HomologyMackeyCoinvariantsBaseChar::respectTransparency.types=false::indTraceCoinv_mk_indVMk` is cause upstream `needs:[Representation.trivial]` — related, out of scope (different module/file).
+
+  ## Grouped plan (one theme, two phases, ordered by yield)
+  **Theme:** Mathlib Shapiro-chain-iso / `Rep.barResolution` spelling clash across the two degree-0 augmentation squares; site 2 rewrites with site 1.
+  - **Phase 1 — site 1 (line 84), highest yield.** Holds the component equation and the richest `needs`. Pin `(coinvariantsTensorResProjectiveResolutionIso S C (barResolution k G)).inv.f 0 = coinvariantsTensorIndHom S.subtype C ((barResolution k G).complex.X 0)` and the `mapProjectiveResolution_π` step as flag-free rewrites.
+  - **Phase 2 — site 2 (line 157).** If phase 1 pins the Shapiro component at the `coinvariantsTensorIndHom` spelling, site 2's only residual clash is `Rep.barResolution`; pin the `H0Iso_hom_eq_aug₀`/`groupHomologyIso_barResolution_hom` bridges at the `barResolution k G` spelling.
+  - For each site, if the clash is genuinely Mathlib-intrinsic (only the flag crosses it), **keep the flag and re-verify its `upstream` annotation** — do not force a hiding reduction.
+
+  ## Procedure
+  1. **Read first:** TechDebt Part I **§8** (Defeq & transparency — what a `respectTransparency` flag marks, the `with_implicit`/flag-blinds absorber test, "Where a tag can live"), **§10** (removal order of preference — even though there is no `erw` here, the recipe governs the restate→show→@[simp]→tag→flag order), and **§13** (proof golf — `simp [-foo]` to block a normalization, restate reassociation as its own rfl equation, iterate with `lake env lean` on a scratch file). Also Part III **§F40** (policy), **§F43** (hidden-ours is a *change* measure — inventory the module's OWN rows), **§F42** (run the gate as the orchestrator does before reporting ours-bearing FAIL rows).
+  2. **Work group by group, phase 1 then phase 2.** Prefer: Mathlib component/API lemma at the goal's spelling → a flag-free our-file restated lemma at that spelling used by plain `rw`/`simp` → a `@[simp]` junction lemma → proof restructuring (§13). A scoped transparency flag is the last resort and here already present.
+  3. **After each phase:**
+     ```
+     lake build CFT.ProfiniteCohomology.HomologyIndIsoBaseCoinvariants
+     python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.HomologyIndIsoBaseCoinvariants
+     ```
+     Read the `hidden` and `declared` rows in `.lake/seams.json`. **hidden `ours` must be 0**; list every undeclared row with a non-empty `needs_ours` (§F43) and decide the uncaptured ones by their `blockours` column.
+  4. **Verdict files.** Write one `dashboard/definitions/<def>.json` per definition you tag or add an API lemma for, with `"task": "port-debt-profinitecohomology-homologyindisobasecoinvariants-1"`, the `fix`/`outcome`/`evidence`/`reason`/`date`. A restated bridge lemma used to drop a flag counts as an `api-lemma` verdict only if it compiles **flag-free**.
+  5. **`sweep_erw.py run --files CFT/ProfiniteCohomology/HomologyIndIsoBaseCoinvariants.lean`** (the tool lives at `dashboard/tools/sweep_erw.py`) is allowed ONLY after tags/API lemmas are in, to demote what they freed — there is no `erw` today, so expect it to be a no-op; do not run it as a sweep.
+  6. **Annotations.** For any site that stays, re-verify its `upstream` annotation against the fresh seamcheck row (needs still all-Mathlib, no `CFT.*`); update the `note`/`date` if the measurement moved. If a site becomes `construction`, every named definition needs a verdict.
+
+  ## Exit criteria
+  - Module green: `lake build CFT.ProfiniteCohomology.HomologyIndIsoBaseCoinvariants` clean.
+  - **GATE PASS** — run the gate as the orchestrator does when ours-bearing FAIL rows exist: `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (§F42); never disable the cache audit for speed.
+  - hidden `ours` = **0** (and every undeclared non-empty-`needs_ours` row listed and decided, §F43).
+  - `set_option` and `erw` counts **strictly lower**, OR every remaining site annotated with a cause the ledger can hold (`upstream` naming the Mathlib decl, or `construction` with per-definition verdicts).
+  - `change` count **not higher** than 0.
+  - `python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/HomologyIndIsoBaseCoinvariants.lean` prints **`rule 5 OK`**.
+  - Notes record before/after `set_option`/`erw`/`change` counts and a **per-site outcome table** (line → reduced / kept+annotated / relocated-rejected), plus a **Lessons:** block of 1–5 bullets.
+
+  ## If a session runs out of budget
+  Commit the green work (module must build), leave the task status open, and write `notes:` capturing: which phase reached, the exact error text of any attempted-but-rejected reduction (so the next worker does not retry a known dead route — e.g. a restated bridge that still needed the flag), the current counts, and the next concrete step. Do not leave the module red.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/HomologyIndIsoBaseCoinvariants.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.

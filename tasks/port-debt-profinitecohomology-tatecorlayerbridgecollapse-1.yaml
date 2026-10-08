@@ -1,0 +1,98 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-tatecorlayerbridgecollapse-1
+title: 'Debt reduction: TateCorLayerBridgeCollapse — 2 set_option, 0 erw: restructure chain coeff composite; bridge-or-annotate
+  upstream Tate-functor seam'
+status: open
+priority: default
+depends_on: []
+summary: 'The module carries exactly 2 scoped core set_option sites (0 erw, 0 change), both respectTransparency variants,
+  both already annotated. Site 1 (L204, tateCorLayerBridge_relabel_chain, .types=false) is a `construction` seam: a seven-factor
+  Tate chain-complex composite closed degreewise by `congr 1` through five identity-on-vectors coefficient isos (two still
+  `difficult`: corLayerBridgeCoeffIso, compatiblePairSubCoeffIso). The honest removal is a §13 restructure — a coefficient-level
+  composite identity on vectors rewritten in before the `ConnectData.map_f` split — the same move the restriction-side twin
+  `tateLayerRes_transport_lhs_coeffRelabel_chain` has not yet landed. Site 2 (L316, tateCorLayerBridge_relabel, =false) is
+  `upstream`: `exact h2` unifies `homologyFunctor.obj (tateComplex _)` against `tateCohomology _ i` through Mathlib''s plain
+  defs `tateCohomologyFunctor`/`tateComplexFunctor`; the real fix is upstream, so a bounded in-repo bridge attempt then a
+  refreshed `upstream` annotation is the legitimate outcome. Exit: counts not higher, no new hidden ours, GATE PASS, sigdiff
+  rule 5 OK; genuine reductions tried first, remaining sites annotated with verdicts.'
+description: |
+  # Debt reduction — CFT/ProfiniteCohomology/TateCorLayerBridgeCollapse.lean
+
+  Task id: `port-debt-profinitecohomology-tatecorlayerbridgecollapse-1`
+
+  Read files through git on `port/cft` and work in the working tree only for your edits. Repo: `/home/edison/workspace/CFT_clean`. Module (dotted): `CFT.ProfiniteCohomology.TateCorLayerBridgeCollapse`.
+
+  ## Counts before (on port/cft)
+  - Scoped core `set_option … in` (non-`linter.*`): **2** — both `backward.isDefEq.respectTransparency*`.
+  - `erw`: **0** (nothing to demote; `sweep_erw.py` is N/A here).
+  - `change` tactics (soft-debt baseline, must NOT rise): **0**.
+  - No scoped `maxHeartbeats`/`maxRecDepth` (the former `maxHeartbeats 3200000` on `tateCorLayerBridge_relabel_chain` was already retired).
+
+  ## Edison's principle (one sentence)
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and **a site is reduced only when the line is gone AND the proof is honest at standard transparency — not when the debt is hidden**.
+
+  ## The no-hiding test (a reduction must pass all five)
+  - No `simp`/`unfold` of our own def that seamcheck then flags as a hidden `ours` seam.
+  - No flag → `change`/`show`-only bridge (dashboard `change` count must not rise from 0); no `erw`↔flag swap.
+  - No marker moved onto a definition, no file-level option, no `sorry`.
+  - No statement/hypothesis change: `port_gate_check.py sigdiff port/cft <module>` must print **rule 5 OK**.
+  - A site that *stays* ends with a recorded cause the ledger can hold: an `upstream` annotation naming the Mathlib decl, or a `construction` annotation whose definitions all have `dashboard/definitions/` verdicts.
+
+  ## Inventory
+
+  | # | Line | Declaration | Kind | Cause (annotation) | Why the flag is load-bearing |
+  |---|------|-------------|------|--------------------|------------------------------|
+  | 1 | 204 | `tateCorLayerBridge_relabel_chain` | `respectTransparency.types=false` | construction | Seven-factor Tate **chain**-complex composite closed degreewise; after `HomologicalComplex.hom_ext` + `ConnectData.map_f` each of the cochains (`fL`) / chains (`fK`) halves ends in `congr 1 … corLayer_compat_layerBridge_fold`, unifying five identity-on-vectors coefficient isos whose `tateComplex`-abbrev-vs-`.cochainComplex` seam needs `.default`. needs_ours = [compatiblePairSubCoeffIso, layerBridgeCoeffIncl, layerBridgeCoeffLin, corLayerCoeffIso, corLayerBridgeCoeffIso]. |
+  | 2 | 316 | `tateCorLayerBridge_relabel` | `respectTransparency=false` | upstream | `exact h2` matches `homologyFunctor.obj (tateComplex _)` against `tateCohomology _ i` = `(tateCohomologyFunctor i).obj _`; Mathlib `tateCohomologyFunctor`/`tateComplexFunctor` are plain defs, unify only at `.default`. needs_ours = []; needs = [tateComplexFunctor, tateCohomologyFunctor]. |
+
+  ### Existing ledger (cite; do not re-derive)
+  - Annotations (`dashboard/annotations.json`) exist for BOTH sites, keyed `TateCorLayerBridgeCollapse::backward.isDefEq.respectTransparency[.types]=false::<decl>`. Site 1 = construction (five needs); site 2 = upstream (two Mathlib needs). Refresh them if the proof changes; keep them if it does not.
+  - Definition verdicts already on `port/cft` (`dashboard/definitions/`):
+    - `corLayerBridgeCoeffIso` → **difficult** (l23-1): Iso literal, `inv` is `Rep.ofHom` of hand-built `corLayerBridgeCoeffLinInv`; the rfl API `corLayerBridgeCoeffIso_hom` does not clear the seam (simp applies it by defeq); removal needs a coefficient-composite restructure.
+    - `compatiblePairSubCoeffIso` → **difficult** (l21-1): bundled Iso literal; `compatiblePairSubCoeffIso_hom_toLinearMap` exists but simp erases to defeq and `rw` times out at 200000 hb; the twin factor `tateLayerRelabelIso` keeps that theorem declared regardless.
+    - `corLayerCoeffIso` → **api-lemma** (l22-1): `corLayerCoeffIso_hom`/`_inv` @[simp] are the interface.
+    - `layerBridgeCoeffIncl`, `layerBridgeCoeffLin` → **api-lemma** (l20-1): `layerBridgeCoeffIncl_hom_apply_coe` (carrier on vectors).
+    - `corLayerBridgeCoeffLinInv` → **difficult** (l24-1): `inv` component, enters seams only through `corLayerBridgeCoeffIso`.
+
+  ## Grouped plan (ordered by expected yield)
+
+  ### Group A (do first) — the construction seam, site 204
+  The module's one genuine reduction target. Honest route (TechDebt Part I §13 restructure, named in the `corLayerBridgeCoeffIso` verdict): prove a **coefficient-level composite identity as `Rep`-morphisms on underlying vectors**, per half, and `rw` it in **before** the degreewise `ConnectData.map_f` split — so the closing step stops `congr 1`-ing through `corLayerBridgeCoeffIso` / `compatiblePairSubCoeffIso` / `corLayerCoeffIso` at default transparency. Two of the five needs already carry rfl carrier lemmas (`corLayerCoeffIso_hom`, `layerBridgeCoeffIncl_hom_apply_coe`); the obstruction is the two `difficult` isos. Mirror the restriction-side twin `tateLayerRes_transport_lhs_coeffRelabel_chain` (TateDeflationRestrictionCompat.lean, same `.types` flag at L359) — but that twin has **not** achieved the restructure, so this is the hard case: if the restructure does not land inside the per-definition budget, the legitimate outcome is the refreshed `construction` annotation with all five verdicts.
+
+  ### Group B (bounded) — the upstream seam, site 316
+  Lower yield; expected outcome a refreshed `upstream` annotation. Spend ≤5 tool calls on a local rfl bridge lemma, e.g.
+  `theorem tateCohomology_eq_homologyFunctor_tateComplex (M : Rep k Q) (i : ℤ) : (tateCohomologyFunctor i).obj M = (HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) i).obj (tateComplex M) := rfl`
+  and carry `h2` through it without the flag. If `simp`/`rw` of a Mathlib-plain-def rfl lemma re-collapses by defeq (likely), keep the flag and refresh the `upstream` annotation (Mathlib decls `tateCohomologyFunctor`, `tateComplexFunctor`; upstream fix = a reducible identification of `(tateCohomologyFunctor n).obj M` with `(tateComplex M).homology n`). Never unfold the Mathlib defs to force it.
+
+  ## Procedure
+  1. Read TechDebt Part I **§8** (what a `respectTransparency` flag marks; the `show`/`exact`/`congrArg` idioms; the absorber test), **§10** (erw order-of-preference — here only for the preference order, since 0 erw), **§13** (proof golf / restructure; `simp?` minimisation; iterate with `lake env lean` on a scratch file). Read §F40 (policy) and §F43 (hidden-ours is a *change* measure; inventory the module's own undeclared rows).
+  2. Work **group by group**, Group A then Group B.
+  3. After each group:
+     - `lake build CFT.ProfiniteCohomology.TateCorLayerBridgeCollapse`
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.TateCorLayerBridgeCollapse` — read the `hidden`/`declared` rows and every undeclared row with non-empty `needs_ours`.
+     - Write one `dashboard/definitions/<def>.json` per newly tagged def / added API-lemma def, with `"task": "port-debt-profinitecohomology-tatecorlayerbridgecollapse-1"`; update the existing five verdicts if their load-bearing status changed.
+  4. `sweep_erw.py run --files CFT/ProfiniteCohomology/TateCorLayerBridgeCollapse.lean` is permitted ONLY after tags/API lemmas and ONLY to demote `erw` they freed — moot here (0 erw); do not introduce `erw`.
+  5. Iterate proof attempts on a scratch file (`lake env lean .lake/scratch/X.lean`) to avoid full rebuilds; minimise any `simp?` set before committing it.
+
+  ## Exit criteria
+  - Module green: `lake build CFT.ProfiniteCohomology.TateCorLayerBridgeCollapse` clean.
+  - `GATE PASS` (run the gate as the orchestrator does — `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` — if any ours-bearing FAIL row remains; never disable the gate cache for speed).
+  - Hidden `ours` = 0 (baseline-relative) AND no new undeclared row with non-empty `needs_ours`.
+  - `set_option` and `erw` counts strictly lower, OR every remaining site annotated with a cause the ledger can hold (upstream naming the Mathlib decl, or construction with all definition verdicts present).
+  - `change` count not higher than 0.
+  - `python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/TateCorLayerBridgeCollapse.lean` → **rule 5 OK**.
+  - Notes record before/after counts and a per-site outcome table (reduced | annotated-upstream | annotated-construction), plus a `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out
+  Commit the green work (if a branch is in use, keep it green — never commit a red module), leave the task status open, and write `notes:` capturing: current before/after counts, which group was attempted, the exact failing tactic/error (paste it), and the next concrete step. Do not force a reduction that amounts to hiding to "finish".
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/TateCorLayerBridgeCollapse.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.

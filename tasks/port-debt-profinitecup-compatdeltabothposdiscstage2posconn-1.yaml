@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecup-compatdeltabothposdiscstage2posconn-1
 title: 'Debt reduction: CompatDeltaBothPosDiscStage2PosConn — 2 set_option, 0 erw: drop both linearYonedaObj .X flags via
   existing @[simp] linearYonedaObj_X'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The module has 2 load-bearing scoped core set_option flags (both backward.isDefEq.respectTransparency.types false),
@@ -110,3 +110,35 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-08 (outcome: both sites KEPT with corrected `upstream` annotations; no reduction possible in-repo).
+  Counts before/after: set_option_core 2 -> 2, erw 0 -> 0, change 0 -> 0. Seamcheck before/after identical: 3 FAIL rows,
+  all declared-or-convention, hidden ours 0, needs_ours [] on every row (no undeclared needs_ours row).
+  Per-site outcome:
+  | site | decl | outcome |
+  |---|---|---|
+  | 54 | homCochainComplex_X_eqToHom_apply' | kept; annotation note rewritten with the twin trial and the real obstruction |
+  | 96 | tateProfiniteι_deflLayerClass_a_conn_eq_tateProfiniteδPosDisc | kept; annotation note rewritten likewise |
+  Site 54: the twin `subst h; simp only [homCochainComplex, ChainComplex.linearYonedaObj_X, eqToHom_refl, ModuleCat.id_apply,
+  Category.id_comp]` leaves `u = 𝟙 ((completeStandardComplex ℤ H).X a) ≫ u`; the unusedSimpArgs linter reports
+  `linearYonedaObj_X` AND `Category.id_comp` unused. The carrier `(homCochainComplex M).X a` occurs only as the binder type of
+  the free variable `u` (dependent position), so the `_X` lemma cannot fire; `_d` works in `homCochainComplex_d_apply` because
+  it rewrites a TERM. `exact (Category.id_comp u).symm` compiles flag-free at default but fails under `with_implicit`
+  (Type mismatch `@Eq (unop (op (…complex.X a)) ⟶ M) …` vs `@Eq ↑((homCochainComplex M).X a) …`): dropping the flag would only
+  RELOCATE the seam (rule 6), so it stays. The seam is in the statement (`eqToHom … ≫ u`), not the proof.
+  Site 96: without the flag, `rw [hCid, helper hdeg]` -> pattern not found, with Lean's note "target expression is not
+  type-correct under the implicit transparency level"; `simp only [helper hdeg]` -> no progress; `subst hCid; rw [helper hdeg]`
+  -> same failure; `exact (helper hdeg _).trans (by simp only …)` elaborates at default but the row still fails on
+  linearYonedaObj (the stored term already crosses the carrier at the `deflLayerClass_eqToHom_transport … (descendContCochainMorphism …)`
+  argument, because `hca`/`hCid` are stated with Hom-typed cochains). Group 3 (local tag) not attempted: TechDebt §8 "Where a tag
+  can live" — a local tag does not reach the stored term and a global tag on a Mathlib def from an importer is rejected.
+  No follow-up filed: the copies in HomComplexConnecting.lean:410, TateConnectingCochain.lean:516 and the Stage2Pass site have
+  the same statement shape, so the twin will fail there identically (the sibling task's "blocked upstream" conclusion stands).
+  Lessons:
+  - Next time, before prescribing a simps-generated `_X` carrier lemma, check WHERE the carrier occurs: if it is only the binder
+    type of a variable (`u : (homCochainComplex M).X a` used as a morphism), simp cannot rewrite it and the `_X` lemma is
+    reported unused; `_d`-style lemmas work only because they rewrite terms.
+  - Next time, test a flag removal with `with_implicit exact …` on the closing step before running seamcheck: a flag-free
+    default `exact` that fails under `with_implicit` is a rule-6 relocation, not a reduction (scratch file under .lake/, ~3 s).
+  - Watch for statements whose hypotheses already identify a `linearYonedaObj` carrier with a Hom type (`hCid : a_conn = eqToHom … ≫ d`):
+    the theorem's stored term fails `.implicit` regardless of the flagged step, so no proof edit can clear that row.

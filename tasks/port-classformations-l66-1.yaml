@@ -87,6 +87,12 @@ notes: |
     * Hidden upstream rows annotated: PosApply `…_apply_residual` (gate blockours OK),
       Naturality `…PontryaginEquiv_naturality` (captured, needs_ours = [], probe OK).
     * Verdict files: cofinalNonposGenuineAInputTransport, cofinalNonposEL, cofinalNonposHomTransition (tagged).
+    * Gate (GATE PASS, .lake/gate2.log) listed 3 rows undecided at 1M units; probed at 4M: CoeffClause `…_hfixCFree`
+      OK (above); GenuineCoeffClause `…_eq_finiteHeartHomDeflationGenuineMul` (inherited) OK, 1517 s;
+      NakayamaTateNonposLayerNatural `cofinalNonposReducedHomTransition_eq_finiteHeartHomDeflationMul` (inherited,
+      not this task's) still FAIL (1525 s) at the same definitional `simp only [cofinalNonposEL, …] at happ ⊢` cast:
+      its simp set also unfolds `cofinalNonposCoeffTransportTate` (CofinalLayerHomTNNonposRecon.lean:220, plain def,
+      no verdict) -- the next candidate for a tag / `rw`-able API lemma (follow-up for the slab-19 debt sweep).
     * Recon statement: the bare `try (first | rfl | exact Subsingleton.elim _ _)` after `convert … using 2`
       was load-bearing (`convert` leaves one goal; removing it: unsolved goals; `<;>`: unnecessarySeqFocus
       lint) -- replaced by the tactic that closes it, `exact Subsingleton.elim _ _`.

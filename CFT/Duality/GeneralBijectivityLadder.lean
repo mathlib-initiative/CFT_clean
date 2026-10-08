@@ -84,6 +84,7 @@ variable {B₁ B₂ B₃ : Rep ℤ G} (S : LevelCompactSES B₁ B₂ B₃)
 /-- **Ladder upper map `f₁`** (`dual:abstract`(i) Step 2): the same-degree map
 `Θ^{i-1}(B₂) → Θ^{i-1}(B₃)` of the level-compact Tate LES, `= S.mapj (i-1)`. -/
 -- blueprint.tex dual:abstract (i) Step 2 (upper map f₁ = mapj (i-1))
+@[implicit_reducible]
 noncomputable def ladderMapF1 (i : ℤ) :
     ↥(tateProfinite B₂ (i - 1)) →+ ↥(tateProfinite B₃ (i - 1)) :=
   (S.mapj (i - 1)).hom.toAddMonoidHom
@@ -107,6 +108,7 @@ theorem ladderMapF2_apply (i : ℤ) (hi : i ≤ 0) (x : ↥(tateProfinite B₃ (
 /-- **Ladder upper map `f₃`** (`dual:abstract`(i) Step 2): the same-degree map
 `Θ^i(B₁) → Θ^i(B₂)` of the level-compact Tate LES, `= S.mapι i`. -/
 -- blueprint.tex dual:abstract (i) Step 2 (upper map f₃ = mapι i)
+@[implicit_reducible]
 noncomputable def ladderMapF3 (i : ℤ) :
     ↥(tateProfinite B₁ i) →+ ↥(tateProfinite B₂ i) :=
   (S.mapι i).hom.toAddMonoidHom
@@ -114,6 +116,7 @@ noncomputable def ladderMapF3 (i : ℤ) :
 /-- **Ladder upper map `f₄`** (`dual:abstract`(i) Step 2): the same-degree map
 `Θ^i(B₂) → Θ^i(B₃)` of the level-compact Tate LES, `= S.mapj i`. -/
 -- blueprint.tex dual:abstract (i) Step 2 (upper map f₄ = mapj i)
+@[implicit_reducible]
 noncomputable def ladderMapF4 (i : ℤ) :
     ↥(tateProfinite B₂ i) →+ ↥(tateProfinite B₃ i) :=
   (S.mapj i).hom.toAddMonoidHom
@@ -141,6 +144,14 @@ theorem ladderMapGrho_apply {R F : Rep ℤ G} (ρ : R ⟶ F) (n : ℤ)
           (tateProfiniteMap R F ρ n).hom.toAddMonoidHom φ :=
   rfl
 
+omit [TotallyDisconnectedSpace G] in
+/-- `ladderMapGrho` as a map: it is `tateDual` of `ρ_*`. -/
+theorem ladderMapGrho_def {R F : Rep ℤ G} (ρ : R ⟶ F) (n : ℤ) :
+    ladderMapGrho ρ n
+      = tateDual (M := R) (M' := F) (j := n) (j' := n)
+          (tateProfiniteMap R F ρ n).hom.toAddMonoidHom :=
+  rfl
+
 /-- **Ladder lower functoriality map along `π`** (`dual:abstract`(i) Step 2): the
 `ℚ/ℤ`-dual `D(A,n) → D(F,n)` of the A-side row map `π_* = tateProfiniteMap F A π n`.
 Instantiated as `g₃ = ladderMapGpi π (2-i)`. -/
@@ -156,6 +167,14 @@ theorem ladderMapGpi_apply {F A : Rep ℤ G} (π : F ⟶ A) (n : ℤ)
     ladderMapGpi π n φ
       = tateDual (M := F) (M' := A) (j := n) (j' := n)
           (tateProfiniteMap F A π n).hom.toAddMonoidHom φ :=
+  rfl
+
+omit [TotallyDisconnectedSpace G] in
+/-- `ladderMapGpi` as a map: it is `tateDual` of `π_*`. -/
+theorem ladderMapGpi_def {F A : Rep ℤ G} (π : F ⟶ A) (n : ℤ) :
+    ladderMapGpi π n
+      = tateDual (M := F) (M' := A) (j := n) (j' := n)
+          (tateProfiniteMap F A π n).hom.toAddMonoidHom :=
   rfl
 
 /-- **Ladder lower connecting map `g₂`** (`dual:abstract`(i) Step 2): the
@@ -175,6 +194,18 @@ noncomputable def ladderMapG2 (S : ShortComplex (Rep ℤ G)) (hSE : S.ShortExact
       ((tateProfiniteδPosDisc S hSE hd₁ hd₂ hd₃ (2 - i) (by omega) ≫
         eqToHom (show tateProfinite S.X₁ ((2 - i) + 1) = tateProfinite S.X₁ (2 - (i - 1))
           from by rw [show (2 - i) + 1 = 2 - (i - 1) from by ring])).hom.toAddMonoidHom)
+
+/-- `ladderMapG2` unfolded: the signed `tateDual` of the recast connecting map. -/
+theorem ladderMapG2_def (S : ShortComplex (Rep ℤ G)) (hSE : S.ShortExact)
+    (hd₁ : IsDiscrete S.X₁) (hd₂ : IsDiscrete S.X₂) (hd₃ : IsDiscrete S.X₃)
+    (i : ℤ) (hi : i ≤ 0) :
+    ladderMapG2 S hSE hd₁ hd₂ hd₃ i hi
+      = ((-1 : ℤ) ^ ((i - 1).natAbs + 1)) •
+        tateDual (M := S.X₃) (M' := S.X₁) (j := 2 - i) (j' := 2 - (i - 1))
+          ((tateProfiniteδPosDisc S hSE hd₁ hd₂ hd₃ (2 - i) (by omega) ≫
+            eqToHom (show tateProfinite S.X₁ ((2 - i) + 1) = tateProfinite S.X₁ (2 - (i - 1))
+              from by rw [show (2 - i) + 1 = 2 - (i - 1) from by ring])).hom.toAddMonoidHom) :=
+  rfl
 
 end Lower
 

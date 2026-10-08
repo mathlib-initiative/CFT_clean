@@ -171,6 +171,14 @@ private lemma tateDegreeCollapse₂ {Γ : Type} [Group Γ] [Finite Γ]
   simp
 
 open CFT.FiniteReciprocity CFT.Foundations CFT.TateNakayama in
+-- Long proof (≈85 lines, ≈45 of them the statements of `hB`/`hKey`'s targets), the three
+-- questions.  Necessary?  Yes: the content is three landed steps (swapped-cup reduction,
+-- degree-cast collapse, graded commutativity) plus the `ℤ`-`SMul` instance reconciliation
+-- (`norm_cast`); the length is the restated `ModuleCat` composites the rewrites need.
+-- Extraction: this lemma IS the extraction (it was the `hKey` block of the >100-line
+-- `finiteLayerDualityPairing₂_eq_spanZmodInvTopNakayama`, now 11 lines); `hB` is the pos
+-- analogue of the nonpos `hB` and is not reused elsewhere.  Construction wrong / strategy
+-- circular?  No: the `hnak` step is Mathlib-level (`Rep.ihom`/`ihom` agree), not ours.
 omit [TotallyDisconnectedSpace G] in
 /-- **The signed core identity of the swapped finite-layer cup** (extracted from
 `finiteLayerDualityPairing₂_eq_spanZmodInvTopNakayama`).  The graded-commutativity sign
@@ -373,6 +381,15 @@ theorem finiteLayerDualityPairing₂_eq_spanZmodInvTopNakayama
         (fundamentalCocycleLayer_isFundamental fmC U.toOpenSubgroup)),
     profiniteLayerCupSwapped_sign_eq_nakayamaPairing A C i hi U htriv w xU]
 
+-- Long proof (≈78 lines), the three questions.  Necessary?  Mostly: ≈20 lines are the
+-- instance context (`Finite`/`Fintype`/`NeZero`/`Module.Free` of the layer) the landed
+-- lemmas consume; the rest is the NT/theta rewrites, the codomain identification
+-- (`spanToZmultiples_eq_qModAddCircleEquiv`), the residual backbone
+-- (`cofinalResidualZmodQZInvTop_collapse`), three explicit `congrArg` peels (kept so that
+-- unification never whnf's the `nakayamaPairing` argument) and the slot reconciliations.
+-- Extraction: done — the `Module.Free` block is `module_free_fixedRep`, the backbone and
+-- the codomain identity are reused lemmas (they were inline `have`s at port-source).
+-- Construction wrong / strategy circular?  No.
 omit [TotallyDisconnectedSpace G] in
 /-- **Finite-layer pairing reconciliation at `U` (`i ≥ 2`)**
 (`cf:nakayama-tate-profinite`, deliverable of `dual-4-3-3-2-4`).

@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-tateconnectingreprneggeneral-1
 title: 'Debt reduction: CFT.Foundations.TateConnectingReprNegGeneral — 2 set_option, 0 erw: clear both respectTransparency
   flags on the (shiftDownShortComplex A).X₂ ≡ ind A seam'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/Foundations/TateConnectingReprNegGeneral.lean (741 lines) carries exactly 2 scoped core flags — both `backward.isDefEq.respectTransparency
@@ -79,3 +79,28 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+  Done 2026-10-07. Counts before -> after: set_option core 2 -> 0 (respectTransparency 2 -> 0), erw 0 -> 0, change 0 -> 0.
+  Per-site outcome:
+  | site | decl | outcome | evidence |
+  | 609 | negDegSeamLiftCanon_equivariant | REMOVED (flag deleted, proof unchanged) | builds without the flag; seamcheck row OK at .implicit (not in fails) -> not relocated, no annotation |
+  | 513 | negDegSeamDiff_eq_alt_residual | REMOVED (flag deleted, proof unchanged) | same; the tags already on negSeamCanonSingle/negSeamCanonSingleHom (and shiftDownShortComplex) made the flag dead |
+  No probe NEEDS set was needed: both flagged proofs elaborate and re-check OK at .implicit as written.
+  Extra (§F43 targets): two baseline captured hidden-ours rows fixed by routing through equation lemmas instead of a closing rfl:
+  negDegSeamLift_cons_eval (`unfold; simp only; rw; rfl` -> `rw [negDegSeamLift, Fin.cons_zero, harg]; exact ind_ρ_apply A s0 t _`,
+  verdict dashboard/definitions/CFT.Foundations.negDegSeamLift.json api-lemma) and negDegSeamPullbackCanon_isCocycle
+  (`…d_apply]; rfl` -> `…d_apply, negDegSeamDiffCanon]`, verdict CFT.Foundations.negDegSeamDiffCanon.json api-lemma).
+  §F43 sweep after (`seamcheck --upstream superset-ours --uncaptured-ours-check-units 1000000`, .lake/seams2.json): 26 checked,
+  7 hidden FAIL, all needs_ours [] except negDegSeamPullback_zero_mem_kerN (uncaptured, superset needs_ours
+  [negDegSeamLift, Rep.EquivariantValueFun, IsCompleteResolutionCocycle]) whose blockours = OK -> upstream/convention.
+  Remaining hidden rows are Mathlib-only (Function.Injective, Equiv.mulLeft/Units.mulLeft, IntertwiningMap.comp).
+  Annotations: none needed (0 declared seams in the module). sigdiff: rule 5 OK.
+  Not touched: the pre-existing file-level `attribute [local instance] Fintype.ofFinite` (line 49) — outside this task's scope.
+  Lessons:
+  - next time, before probing a debt site, first just delete the flag and rebuild: tags landed later in the cone
+    (here negSeamCanonSingle/negSeamCanonSingleHom) can make a flag dead — both flags here were, at zero cost.
+  - next time, a captured hidden row ending in `rfl` (or `unfold def; …; rfl`) across our non-wrapper def is usually fixed by
+    putting the def's equation lemma into the preceding `rw` plus a Mathlib/CFT `_apply` lemma (here `ind_ρ_apply`) for the
+    residual evaluation; mirror any flag-free twin in the module (negDegSeamPullback_isCocycle already did this).
+  - watch for: a full `port-gate.sh` includes a full `lake build`, which exceeds one 600 s call after a Foundations edit;
+    run `lake build` to completion in separate calls first, then the gate.
+

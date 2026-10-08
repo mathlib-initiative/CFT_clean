@@ -6673,28 +6673,6 @@
   "task": "port-profinitecup-l26-1",
   "date": "2026-10-02"
  },
- "CFT.ProfiniteCup.LayerCupToDiagonal::backward.isDefEq.respectTransparency=false::profiniteLayerCupPos_tmul_eq_tateCupOfDiagonal": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Cup.cyclesCup",
-   "CFT.Cup.linearYonedaCupHomology",
-   "CFT.Cup.tateComplexIsoLinearYoneda",
-   "CFT.Cup.tateCup",
-   "CFT.ProfiniteCohomology.tensorCoeff"
-  ],
-  "note": "seamcheck (task port-profinitecup-l27-1) did not capture a minimal load-bearing set (137 constants unfold at default; the failing step is the `Eq.mpr` of the `simp only [profiniteLayerCup…]`/`rw [tateCup_eq_tateCupOfDiagonal D]` rewrite through the tactic-mode bodies of `profiniteLayerCup`/`profiniteLayerCupPos`). The CFT definitions in the unfold set all carry verdicts (cited, not re-spent): `tateCup` difficult (Exists.choose), `cyclesCup`/`linearYonedaCupHomology`/`tateComplexIsoLinearYoneda`/`tensorCoeff` api-lemma. The terminal `rfl` of port-source was replaced by `ModuleCat.MonoidalCategory.tensorHom_tmul`/`LinearMap.id_apply`, which removed the TensorProduct.map unfolding; the residual needs `profiniteLayerCup`'s body (built `by haveI …; exact …`) rebuilt as a term with an `_eq` API lemma."
- },
- "CFT.ProfiniteCup.LayerCupToDiagonal::backward.isDefEq.respectTransparency=false::profiniteLayerCup_tmul_eq_tateCupOfDiagonal": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Cup.cyclesCup",
-   "CFT.Cup.linearYonedaCupHomology",
-   "CFT.Cup.tateComplexIsoLinearYoneda",
-   "CFT.Cup.tateCup",
-   "CFT.ProfiniteCohomology.tensorCoeff"
-  ],
-  "note": "Same mechanism as `profiniteLayerCupPos_tmul_eq_tateCupOfDiagonal` in this module. seamcheck (task port-profinitecup-l27-1) did not capture a minimal load-bearing set (137 constants unfold at default; the failing step is the `Eq.mpr` of the `simp only [profiniteLayerCup…]`/`rw [tateCup_eq_tateCupOfDiagonal D]` rewrite through the tactic-mode bodies of `profiniteLayerCup`/`profiniteLayerCupPos`). The CFT definitions in the unfold set all carry verdicts (cited, not re-spent): `tateCup` difficult (Exists.choose), `cyclesCup`/`linearYonedaCupHomology`/`tateComplexIsoLinearYoneda`/`tensorCoeff` api-lemma. The terminal `rfl` of port-source was replaced by `ModuleCat.MonoidalCategory.tensorHom_tmul`/`LinearMap.id_apply`, which removed the TensorProduct.map unfolding; the residual needs `profiniteLayerCup`'s body (built `by haveI …; exact …`) rebuilt as a term with an `_eq` API lemma."
- },
  "CFT.ProfiniteCup.LayerEvalPairingBridge::upstream::layerEvalPairing_bridge": {
   "cause": "upstream",
   "needs": [

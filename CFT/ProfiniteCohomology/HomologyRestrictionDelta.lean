@@ -226,9 +226,6 @@ theorem homologyRes_δ_naturality {G' : Type u} [Group G'] [Finite G']
   rw [eL, eR, reassoc_of% hMap, hInd, Category.assoc]
 
 omit [Finite U] [Finite K] in
--- Declared seam (dashboard/annotations.json): the relabel isos `tateLayerRelabelIso` must unfold
--- (verdict `difficult`, dashboard/definitions/CFT.ProfiniteCohomology.tateLayerRelabelIso.json).
-set_option backward.isDefEq.respectTransparency false in
 /-- **Two-factor residual δ-square of the invariants Mackey side tail**, after
 also peeling the trailing `map fixedInclRes` factor.  States that `groupHomology.δ`
 intertwines the composite of `homologyRes` and the compatible-pair relabel iso
@@ -266,7 +263,18 @@ theorem homologyMackeyInvariantsSide_δ_naturality_tail_residual
   -- to the layer sequence `hInt`): `groupHomologyIsoOfCompatiblePair_inv_δ_naturality`.
   have hB := (groupHomologyIsoOfCompatiblePair_inv_δ_naturality (corLayerEquiv K U) hRel hInt
     (tateLayerRelabelIso T.X₁ K) (tateLayerRelabelIso T.X₂ K) (tateLayerRelabelIso T.X₃ K)
-    (by apply Rep.hom_ext; ext x; rfl) (by apply Rep.hom_ext; ext x; rfl) i j hij).symm
+    (by
+      apply Rep.hom_ext; ext x
+      exact (tateLayerRelabelIso_hom_hom_apply T.X₂ K U
+          ((T.map (Rep.quotientToInvariantsFunctor (k := k) U)).f.hom x)).trans
+        (congrArg (T.map (Rep.quotientToInvariantsFunctor (k := k) U)).f.hom
+          (tateLayerRelabelIso_hom_hom_apply T.X₁ K U x)).symm)
+    (by
+      apply Rep.hom_ext; ext x
+      exact (tateLayerRelabelIso_hom_hom_apply T.X₃ K U
+          ((T.map (Rep.quotientToInvariantsFunctor (k := k) U)).g.hom x)).trans
+        (congrArg (T.map (Rep.quotientToInvariantsFunctor (k := k) U)).g.hom
+          (tateLayerRelabelIso_hom_hom_apply T.X₂ K U x)).symm) i j hij).symm
   -- GLUE (term-mode reassociation; `rw`/`simp` would re-typecheck the motive at
   -- `instances` transparency, where `Rep.quotientToInvariants _ U` vs `(quotientToInvariantsFunctor
   -- U).obj _` is not defeq — mirror the parent tail's `congrArg`/`Category.assoc`).

@@ -5821,14 +5821,14 @@
   "task": "port-debt-profinitecohomology-corlayercoefftransportdelta-1",
   "date": "2026-10-04"
  },
- "CFT.ProfiniteCohomology.HomologyRestrictionDelta::backward.isDefEq.respectTransparency=false::homologyMackeyInvariantsSide_δ_naturality_tail_residual": {
-  "cause": "construction",
+ "CFT.ProfiniteCohomology.HomologyRestrictionDelta::upstream::homologyMackeyInvariantsSide_δ_naturality_tail_residual": {
+  "cause": "upstream",
   "needs": [
-   "CFT.ProfiniteCohomology.tateLayerRelabelIso"
+   "Rep.quotientToInvariantsFunctor"
   ],
-  "note": "The relabel `.inv` δ-square `groupHomologyIsoOfCompatiblePair_inv_δ_naturality (corLayerEquiv K U) hRel hInt (tateLayerRelabelIso …)` is instantiated with the identity-on-vectors relabel isos; its compatibility arguments close by `rfl` only after `tateLayerRelabelIso` unfolds, and the codomains `Rep.quotientToInvariants _ U` vs `(quotientToInvariantsFunctor U).obj _` agree only at default transparency. Same mechanism and same definition as the landed DeflationHomologyRelabel seams: verdict `difficult` in dashboard/definitions/CFT.ProfiniteCohomology.tateLayerRelabelIso.json (cited, budget not re-spent). The compatible-pair wrappers it used to need (`groupHomologyIsoOfCompatiblePair`, `chainsIsoOfCompatiblePair`, `chainsMapOfCompatiblePair`) were tagged in this task and left the load-bearing set.",
-  "task": "port-profinitecohomology-l10-1",
-  "date": "2026-10-03"
+  "note": "RELOCATED, not reduced: the former `set_option backward.isDefEq.respectTransparency false in` is gone. Its `ours` half is removed: the two compatibility arguments of `groupHomologyIsoOfCompatiblePair_inv_δ_naturality` no longer close by `rfl` through `tateLayerRelabelIso` but by the rfl API lemma `tateLayerRelabelIso_hom_hom_apply` (term-mode `Eq.trans`/`congrArg`), so `tateLayerRelabelIso` left the load-bearing set (fresh seamcheck .lake/seams_after.json: needs LinearMap.ofClass, Rep.quotientToInvariantsFunctor, Representation.IntertwiningMap.comp; needs_ours []). What remains is the Mathlib object clash: `tateLayerRelabelIso T.Xᵢ K` is stated over `Rep.quotientToInvariants T.Xᵢ U` while the short complexes `hRel`/`hInt` carry `(Rep.quotientToInvariantsFunctor U).obj T.Xᵢ`; these agree only by unfolding the plain Mathlib `def` `Rep.quotientToInvariantsFunctor` (Invariants.lean, `simps obj_V` only). The elaborator accepts it at default transparency without the flag; the `.implicit` re-check does not. No CFT tag or API lemma can bridge a Mathlib functor's object; roadmap: an `@[simp]`/reducible `quotientToInvariantsFunctor_obj` upstream.",
+  "task": "port-debt-profinitecohomology-homologyrestrictiondelta-1",
+  "date": "2026-10-08"
  },
  "CFT.ProfiniteCohomology.LayerTransportTermKernel::backward.isDefEq.respectTransparency.types=false::layerTransportTermShortComplex_exact_levelwise": {
   "cause": "construction",

@@ -1,0 +1,99 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-coeffnormcoindbridge-1
+title: 'Debt reduction: CFT.ProfiniteCohomology.CoeffNormCoindBridge — 2 set_option, 0 erw: dissolve two maxRecDepth coind-folds
+  (change-driven + rfl-fold) into named readoffs'
+status: open
+priority: default
+depends_on: []
+summary: 'CoeffNormCoindBridge carries two scoped `set_option maxRecDepth 4000 in` markers (lines 142, 225), both maxRecDepth,
+  no erw, and one `change` (line 251). Both markers already hold `construction` annotations with verdicts on coindCoinvIso/corLayerCoinvCoeffIso/coindFixedIso/coindFixedEquiv/normEndo.
+  Each is driven by a deep default-transparency fold of the four-factor coindCoinvIso Ind-route composite: a `rw [coindCoinvIso_hom];
+  rfl` fold (142) and a `change` folding both coind maps (225). Honest reduction = a genuinely cheaper proof that reads each
+  factor off through its existing `_apply`/`_hom` API lemma so the composite is never whnf''d whole; the top prize is dissolving
+  the 225 `change` (which is both soft debt and the maxRecDepth driver) into named readoffs. If a fold is irreducibly default-transparency
+  (Mathlib `quotientToCoinvariantsFunctor.obj`/`coindFunctor.obj` seam), KEEP the marker on its current annotation — do NOT
+  lower the value, swap in a change/show, or move the marker onto a def.'
+description: |
+  # Debt reduction — CFT/ProfiniteCohomology/CoeffNormCoindBridge.lean
+
+  **Module:** `CFT.ProfiniteCohomology.CoeffNormCoindBridge` (`CFT/ProfiniteCohomology/CoeffNormCoindBridge.lean`, 259 lines, landed on `port/cft`).
+  **Task id:** `port-debt-profinitecohomology-coeffnormcoindbridge-1`.
+
+  **Counts before (verify with `python3 dashboard/generate.py` or `grep`):**
+  - scoped **core** `set_option … in` (NOT `linter.*`): **2** — both `maxRecDepth 4000` (lines 142, 225).
+  - `erw`: **0**.
+  - `change` tactics (soft debt, before-number only): **1** (line 251).
+  - `respectTransparency` / `respectTransparency.types`: **0**.
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle slots do debt reduction on `set_option`s and `erw`s in landed modules, and **reduction is NOT hide the debt**.
+
+  **The no-hiding test (a site counts as reduced only if ALL hold):**
+  - The `set_option … in` line (or `erw`) is **gone**, and the proof is honest at standard transparency (fix at the definition with `@[implicit_reducible]`+verdict, an `_apply`/`_hom`/restated API lemma used by plain `rw`/`simp`, a `@[simp]` junction lemma, proof restructuring §13, or — for `maxRecDepth`/`maxHeartbeats` — a **genuinely cheaper proof**).
+  - **No `change`/`show`-only bridge** replacing the flag; the `change` count (1) must **not rise**.
+  - **No** flag↔`erw` swap, **no** marker moved onto a `def`, **no** `simp`/`unfold` of our own def that seamcheck then flags as a hidden `ours` seam, **no** file-level option, **no** `sorry`.
+  - **No** statement/hypothesis change: `python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/CoeffNormCoindBridge.lean` must print `rule 5 OK`.
+  - Every site that STAYS ends with a recorded cause: an `upstream` annotation naming the Mathlib decl, or a `construction` annotation whose definitions all have `dashboard/definitions/` verdicts.
+
+  > Both mechanical sweeps (§C6, §C19) already removed every flag the compiler did not insist on. Both remaining sites are load-bearing `maxRecDepth 4000` markers, so this is proof/definition work under PORT_STANDARD §3 (≤ 25 tool calls per definition), not a sweep.
+
+  ## State of play — this module is already well-annotated
+
+  Both markers already carry `construction` annotations in `dashboard/annotations.json`, each listing definitions that all have `api-lemma` verdicts:
+  - `…::maxRecDepth=4000::coindCoinvIso_hom_apply` → needs coindCoinvIso, corLayerCoinvCoeffIso, quotientToCoinvariantsIndCorLayerIso, quotientToCoinvariantsIndIso.
+  - `…::maxRecDepth=4000::coeffNorm_coindCoinvIso_coindFixedIso_compat` → needs coindFixedIso, coindFixedEquiv, normEndo, coindCoinvIso.
+
+  Verdicts present and current (all `api-lemma`): `coindCoinvIso`, `corLayerCoinvCoeffIso`, `coindFixedIso`, `coindFixedEquiv`, `normEndo` (tasks port-profinitecohomology-l21-1 / -l07-3 / port-classformations-l09-1). Both seamcheck rows are **DEFAULT-FAIL** (the default-transparency re-check hits the 400000-heartbeat `whnf` limit), so the recorded `needs` sets are unminimised supersets the gate does not judge. This means the ledger is already satisfiable with the markers in place — so the win here is a **genuinely cheaper proof**, and if none survives, a verified KEEP (annotations current, hidden ours 0, change not higher).
+
+  ## Inventory
+
+  | line | decl | kind | why the proof needs it | honest approach | hiding risk |
+  |---|---|---|---|---|---|
+  | 142 | `coindCoinvIso_hom_apply` | maxRecDepth 4000 | `hcomp`'s `rw [coindCoinvIso_hom …]; rfl` folds the four-factor Ind-route composite defining `coindCoinvIso` to its nested application; the Mathlib `quotientToCoinvariantsFunctor.obj` vs `.quotientToCoinvariants` seam makes the composite type-correct only at DEFAULT transparency, so it can only be folded by `rfl`, whose whnf of the deep coeff-object structure exceeds default maxRecDepth 512. | Genuinely cheaper proof (value lowering is NOT reduction). Bisect the real need; try a `coindCoinvIso_hom_hom_apply_mk` normal-form rfl/@[simp] lemma beside the def in HomologyCoindIsoCoinf.lean so hcomp is plain `rw` (cross-module: note the F40 one-module caveat, seamcheck that module, revert if it only relocates). Else KEEP on the current `construction` annotation. | No value lowering; no change/show bridge; no marker on `coindCoinvIso`; no `simp`/`unfold coindCoinvIso`. |
+  | 225 | `coeffNorm_coindCoinvIso_coindFixedIso_compat` | maxRecDepth 4000 | The line-251 `change` folds BOTH coind maps to their definitional readoffs (invariants side `coindFixedIso.hom ∘ coeffNorm` → `(N_N w)(g)`; coinvariants side via `coindFunctor.map`). The `coindFunctor.obj`/`Rep.coind` seam is defeq-not-syntactic, breaking the `rw` motive re-check at `instances`; the `change` whnf's it and is the maxRecDepth driver. | Highest yield: dissolve the `change` into named readoffs (`coindFixedIso_hom_apply_mk` for the invariants side, `Representation.coindMap_coe_apply_apply` / a `coindFunctor_map_hom_apply` rfl lemma for the coinvariants side). Removing the `change` removes the whnf → re-measure → drop the marker (−1 set_option AND −1 change). Else KEEP marker + KEEP change. | The `change` is the trap: no extra/bigger `change`; no file-level option; no `unfold`/`simp` of coindFixedIso/coindCoinvIso/coeffNorm/Wmod. |
+
+  (Note: line 251 is the single `change`. Lines 223 and 248 are comments that merely mention the word "change" and do not count.)
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group B (do first) — line 225 + the line-251 `change`.** Double win: the `change` is simultaneously the module's only soft debt and the maxRecDepth driver. Dissolve it into named `_apply`/`dsimp only` readoffs; if the chain reproduces the `change` target, delete it, re-measure maxRecDepth, and drop the line-225 marker if no longer needed. The invariants-side readoff lemma (`coindFixedIso_hom_apply_mk`) already exists, lowering risk. If the `coindFunctor.obj`/`Rep.coind` fold is irreducibly default-transparency, KEEP both the marker (current annotation) and the `change`.
+
+  **Group A (do second) — line 142.** Lower yield: the annotation documents a structural obstruction (only a default-transparency `rfl` fold type-checks across the Mathlib `quotientToCoinvariantsFunctor` seam). Bisect the real need; attempt a normal-form `coindCoinvIso_hom_hom_apply_mk` lemma beside `coindCoinvIso` in HomologyCoindIsoCoinf.lean (cross-module caveat); else KEEP. Keep this lemma's statement fixed because Group B rewrites with `coindCoinvIso_hom_apply`.
+
+  ## Procedure
+
+  1. Read **TechDebt Part I §8** (defeq & transparency, incl. the `_val`/`_apply` lemma guidance and "a maxRecDepth on such a `have` moves into the lemma"), **§10** (the `change`-is-soft-debt note at its end), and **§13** (proof golf — minimize `simp?`, block normalizations, read the goal). This is proof work, so measure with `lake env lean` scratch files where possible (§13) rather than full rebuilds.
+  2. Work **group by group**, Group B then Group A. For each attempt on a `maxRecDepth` site, first **bisect the true need** on a scratch copy (`set_option maxRecDepth 1000/2000/3000 in`) so you know whether a change actually helped.
+  3. After each group:
+     - `lake build CFT.ProfiniteCohomology.CoeffNormCoindBridge`
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.CoeffNormCoindBridge` and **read both the hidden (`ours`) and declared rows**. Because both rows are heartbeat DEFAULT-FAIL (§F41), an empty `needs_ours` on such a row proves nothing — list every undeclared row with a non-empty `needs_ours` from the JSON (§F43), and for any uncaptured one decide it by its `blockours` column.
+  4. **Verdicts:** write one `dashboard/definitions/<def>.json` per NEW tagged def or new API lemma you introduce, with `task: port-debt-profinitecohomology-coeffnormcoindbridge-1`. (The existing verdicts for coindCoinvIso/corLayerCoinvCoeffIso/coindFixedIso/coindFixedEquiv/normEndo already cover the current KEEP state; only add/update files for defs you actually touch.)
+  5. `sweep_erw.py` is **not applicable** (0 erw). Do not run it.
+  6. Confirm no statement drift: `python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/CoeffNormCoindBridge.lean` → `rule 5 OK`.
+  7. Run the gate as the orchestrator does (§F42) before reporting: `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (ours-bearing FAIL rows must be decided by `min`/local-irreducible, not by a superset).
+
+  ## Exit criteria
+
+  - Module green: `lake build CFT.ProfiniteCohomology.CoeffNormCoindBridge` completes.
+  - **GATE PASS** (orchestrator-style, cache=none).
+  - **hidden `ours` = 0** (change measure) AND no newly-undeclared row with non-empty `needs_ours` left unaccounted (§F43).
+  - `set_option` count **strictly lower** (ideally 2→1 or 2→0 via Group B) **OR** every remaining site annotated with a cause the ledger holds (both already are `construction` with current verdicts — re-verify, don't assume).
+  - `erw` count stays 0.
+  - **`change` count not higher** than 1 (removing it in Group B is a bonus, adding one anywhere fails the task).
+  - `sigdiff` vs port/cft prints **rule 5 OK**.
+  - Notes record **before/after** counts (set_option / erw / change) and a **per-site outcome table** (reduced / kept-annotated, with the measured maxRecDepth need for each attempt).
+  - A **Lessons:** block of 1–5 bullets (e.g., whether the `coindFunctor.obj`/`quotientToCoinvariantsFunctor.obj` Mathlib seam is the irreducible obstruction; whether dissolving a `change` into readoffs drops a maxRecDepth marker; the cross-module cost of relocating a `rfl` fold into an API lemma).
+
+  ## If a session runs out (≤ 25 tool calls/def budget hit)
+
+  Commit the green work (module still builds, GATE PASS on what landed), leave the task **status open**, and write **notes** capturing: counts before/current, which group was attempted, the measured maxRecDepth needs, any scratch-file findings about the Mathlib seam, and the exact next step. Do not leave the tree red and do not land a `change`/value-lowering stopgap to look reduced.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/CoeffNormCoindBridge.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 1, "respectTransparency": 0, "heartbeats_or_recdepth": 2}.

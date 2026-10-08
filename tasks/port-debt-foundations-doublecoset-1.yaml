@@ -1,0 +1,108 @@
+schema_version: '1'
+id: port-debt-foundations-doublecoset-1
+title: 'Debt reduction: CFT.Foundations.DoubleCoset — 2 set_option, 0 erw: tag the in-module groupCohomology.map wrappers,
+  then strip both respectTransparency flags (relocate Mathlib residual to upstream, Cha'
+status: open
+priority: default
+depends_on: []
+summary: 'The module carries exactly 2 scoped core flags, both `set_option backward.isDefEq.respectTransparency false in`,
+  on the two degree-0 double-coset-formula transports `dcTerm_zero_transport` (L387) and `res_cor_eq_sum_dcTerm_zero` (L480);
+  0 erw, 4 `change` tactics (none on the flagged decls). Both flags sit where our thin `groupCohomology.map` wrappers (`dcRes`,
+  `dcTransport`, `dcTerm`, plus `res`/`conj` from ChangeOfGroup) must unfold to the spelling `groupCohomology.map_H0Iso_hom_f`/`cor_zero`
+  expect, over a Mathlib `Rep.res g (Rep.res f A) ≡ Rep.res (f.comp g) A` / `groupCohomology` object residual. This is the
+  direct twin of `port-debt-foundations-changecompat-1`, which relocated the same family of flags to `upstream`. Plan: tag
+  `dcRes`/`dcTransport`/`dcTerm` `@[implicit_reducible]` in-module (with verdicts), respell the `res`/`conj` unfolds honestly
+  in-proof (no cross-module tag), then delete both flags and record any Mathlib-only `.implicit` residual as an `upstream`
+  annotation. Target: set_option 2→0, hidden ours 0 (baseline []), change ≤4, sigdiff rule 5 OK.'
+description: |
+  # Debt reduction — CFT.Foundations.DoubleCoset.lean (task `port-debt-foundations-doublecoset-1`)
+
+  **Module:** `CFT/Foundations/DoubleCoset.lean` (read via `git -C . show port/cft:<path>`; the integration branch is the local ref `port/cft`). 532 lines.
+
+  **Counts before (authoritative, grep over the port/cft text):**
+  - scoped **core** `set_option … in`: **2** — both `set_option backward.isDefEq.respectTransparency false in` (NOT `.types`, NOT `linter.*`). Lines 387 and 480.
+  - `erw`: **0**.
+  - `change` tactics: **4** (lines 74, 105, 253, 281 — none on the two flagged declarations). The dashboard §P3 table (`TechDebt.md:4950`) records DoubleCoset as `2 change`; the honest invariant is just *do not raise the module's `change` count*.
+  - `maxHeartbeats`/`maxRecDepth`: 0.
+
+  **Edison's principle (§F40, 2026-10-03):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and **reduction is NOT hiding the debt** — a flag is reduced only when the line is gone *and* the proof is honest at standard transparency.
+
+  **The no-hiding test (a site is NOT reduced if any of these is how you removed it):**
+  - the flag is replaced by a `change`/`show`-only bridge, or any other move that raises the module's `change` count above its before-value;
+  - `erw`⇄flag swaps, or a marker moved onto a definition (def-level `set_option` markers are §P3 debt);
+  - `simp`/`unfold` of one of our own `def`s that seamcheck then reports as a hidden `ours` seam (this module's seam-baseline is `[]`, so *every* hidden-ours row is new and charged to you);
+  - a file-level option, or a `sorry`;
+  - any statement or hypothesis change — `python3 scripts/port_gate_check.py sigdiff port/cft` on the module must print **`rule 5 OK`**.
+
+  ---
+
+  ## Why both flags are here (diagnosis)
+
+  Both flagged theorems are the **degree-0 transports of the double-coset formula**, and both read our cohomology-map wrappers through `H⁰ ≅ (−)ᴳ` using the Mathlib lemmas `groupCohomology.map_H0Iso_hom_f` and `cor_zero`.
+
+  **What a `respectTransparency` flag marks (TechDebt §8, L966–975):** with the option at its default (`true`), `isDefEq` checks implicit/instance arguments and metavariable-assignment types at `.implicit` transparency, which unfolds `@[reducible]`/`@[instance_reducible]`/`@[implicit_reducible]` but **not a plain `def`**. Setting it `false` raises those checks to `.default`. So each flag sits where a **plain `def`** (or a Mathlib non-reducible def) separates two spellings of one object. Reducible definitions are irrelevant to the flag because they already unfold at `.implicit`.
+
+  **Classify the wrappers in play before planning:**
+  - **Plain `def`s in THIS module (the genuine `ours` seams):** `dcRes` (L141) `:= groupCohomology.map (Subgroup.inclusion …) (𝟙 _) n`; `dcTransport` (L150) `:= groupCohomology.map (subgroupOfEquivOfLe …).toMonoidHom (eqToHom …) n`; `dcTerm` (L168) `:= dcRes ≫ conj ≫ eqToHom ≫ dcTransport ≫ cor`. These do NOT unfold at `.implicit` and are what the flag raises.
+  - **Already reducible / already tagged (NOT seams, NO action):** `res` (ChangeOfGroup.lean:78, `noncomputable abbrev` = `@[reducible]`), `conj` (ChangeOfGroup.lean:652, `noncomputable abbrev` = `@[reducible]`), `conjHom` (abbrev), `cor` (`@[implicit_reducible]`, verdict `CFT.Foundations.cor.json`), `conjCoeff` (`@[implicit_reducible]` ChangeOfGroup.lean:621, verdict `conjCoeff.json`), `corNormRaw` (`attribute [implicit_reducible]` Corestriction.lean:~653). All of these unfold at `.implicit`; they can NEVER be the cause of a `respectTransparency` flag and must not be tagged or respelled for seam reasons.
+  - **Mathlib residual inside `map_H0Iso_hom_f` (the likely load-bearing cause):** the defeqs `Rep.res g (Rep.res f A) ≡ Rep.res (f.comp g) A` and the object `groupCohomology A n := (inhomogeneousCochains A).homology n`. These are Mathlib (non-`CFT`) and may not be fixable in-module at all.
+
+  - **L387 `dcTerm_zero_transport`** — `have h1` applies `map_H0Iso_hom_f` as a proof *about* `dcRes U V A σ 0`; `h2` about `conj A (Ksub U V σ) σ 0`; `h4` does `rw [dcTransport, map_H0Iso_hom_f]`; the closing `calc` does `rw [dcTerm]; simp only [Category.assoc]` then a `reassoc_of%` chain. `h1` uses `dcRes` *implicitly* (as the subject of the applied `map_H0Iso_hom_f` term), so `dcRes` is the clearest plain-def seam here; `dcTransport` and `dcTerm` are already unfolded *explicitly* via `rw [dcTransport]` / `rw [dcTerm]`, so their tags may prove non-load-bearing (decide by the §8 drop-one test). `h2` reads `conj`, but `conj` is a reducible abbrev and is not a seam. On top of the plain-def unfolds, `map_H0Iso_hom_f` itself needs the Mathlib `Rep.res`/`groupCohomology` defeqs above.
+  - **L480 `res_cor_eq_sum_dcTerm_zero`** — `hres` applies `map_H0Iso_hom_f (f := U.subtype) (φ := 𝟙 _)` as a proof *about* `res A U 0`; because `res` is a **reducible abbrev**, that `res`-unfold is already seam-free — the only load-bearing residual in `hres` is the same Mathlib `Rep.res`/`groupCohomology` defeq. `hcorV` uses `cor_zero A V` (`cor` already tagged); the sum uses `dcTerm_zero_transport`; the proof closes on `corNormRaw_eq_sum_dcTerm_zero` through `ModuleCat.hom_ext`/`ext`. The `dcTerm`/`dcRes`/`dcTransport` factors arrive through `dcTerm_zero_transport`, already made transparent by Group A.
+
+  At default `.implicit` transparency the plain-def unfolds (`dcRes`, possibly `dcTransport`/`dcTerm`) and the Mathlib residual inside `isDefEq`/`reassoc_of%`/`congr 1`/`cancel_mono` are refused; `respectTransparency false` raises the checks to `.default`.
+
+  **This is the exact twin of `port-debt-foundations-changecompat-1`**, which took the same family of flags (`conj_res`, `cor_comp_inf`, `inf_naturality`) off the sibling transport lemmas by rewriting to honest term-mode proofs and **relocating the residual Mathlib defeq to `upstream` annotations** (`annotations.json` keys `CFT.Foundations.ChangeCompat::upstream::{conj_res,cor_comp_inf,inf_naturality}` — read them first; e.g. `cor_comp_inf` relocated with `needs: ["groupCohomology"]`, `conj_res` with a Mathlib-only `Rep.res`-composition `needs` list, each `note` beginning "RELOCATED, not reduced"). **Expect the same outcome here:** the most probable honest endpoint is *flag deleted, residual relocated to `upstream`*, not a clean `set_option 2→0`. Both outcomes satisfy the exit criteria.
+
+  **Already-tagged/reducible helpers (do not re-tag, do not respell):** `cor`, `conjCoeff`, `corNormRaw` (tagged); `res`, `conj`, `conjHom` (reducible abbrevs). **Untagged plain-`def` wrappers to consider tagging:** `dcRes`, `dcTransport`, `dcTerm` (all in this module). **Existing verdicts that touch this module:** `CFT.Foundations.Ksub.json` and `CFT.Foundations.dcRep.json` (both `api-lemma`, task `port-profinitecohomology-l15-1`). **No `annotations.json` entry exists for `CFT.Foundations.DoubleCoset::*` today** — closing that gap for any site that stays is part of this task.
+
+  ## Inventory
+
+  | line | decl | kind | text | genuine `ours` seams | Mathlib residual |
+  |---|---|---|---|---|---|
+  | 387 | `dcTerm_zero_transport` | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | `dcRes` (implicit in h1); `dcTransport`/`dcTerm` only if drop-one proves them load-bearing. `res`/`conj`/`cor`/`conjCoeff` are reducible/tagged → not seams | `Rep.res` composition, `groupCohomology` object, via `map_H0Iso_hom_f` |
+  | 480 | `res_cor_eq_sum_dcTerm_zero` | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | none new (dcTerm/dcRes/dcTransport arrive via `dcTerm_zero_transport`; `res`/`cor` reducible/tagged) | same |
+
+  ## Grouped plan (ordered by yield)
+
+  **Group A — tag the in-module `groupCohomology.map` plain-def wrappers.** Add `@[implicit_reducible]` on the `def` lines of `dcRes`, `dcTransport`, `dcTerm` in DoubleCoset.lean in one pass (§8: batch, don't go row-by-row). Each is a transparent wrapper (a `groupCohomology.map …`, or a `≫`-composite of such), no choice/recursor body, so the wrapper licence applies. **Confirm each is load-bearing with the §8 drop-one test and keep only survivors** — `dcTransport`/`dcTerm` are already explicitly `rw`-unfolded in the proofs, so they may not be needed. Write `dashboard/definitions/CFT.Foundations.{dcRes,dcTransport,dcTerm}.json` (only for the tags you keep), verdict `tagged`, with the `wrapper` body and before/after seamcheck evidence.
+
+  **Group B — the `res`/`conj` unfolds are already seam-free; do nothing to them.** `res` (ChangeOfGroup.lean:78) and `conj` (ChangeOfGroup.lean:652) are `noncomputable abbrev` = `@[reducible]`, so they unfold at `.implicit` and are not seams and not what either flag marks. Do **not** tag them (`@[implicit_reducible]` on an abbrev is a redundant no-op) and do **not** add `rw [res]`/`rw [conj]` for seam reasons (unnecessary edits that burn per-definition budget). The only residual beyond the Group A plain-def tags is the Mathlib `Rep.res`/`groupCohomology` defeq inside `map_H0Iso_hom_f`, handled in Group C. If, after deleting a flag, a `map_H0Iso_hom_f` *matcher* (kabstract) genuinely fails to see through an `.implicit` defeq, the sanctioned lever is `rw (transparency := .implicit) [groupCohomology.map_H0Iso_hom_f]` (§8: `.implicit` `kabstract` is seam-free by construction) — but do not add it speculatively.
+
+  **Group C — strip both flags and record the residual (the ledger step).** Delete both `set_option … in` lines (and any now-dead trailing tactic they were coupled to — §8 pairs a flag with its closer; delete any orphaned `--` comment above a removed marker or `emptyLine` fires). Rebuild, seamcheck, run the orchestrator gate. Per theorem: (a) if the `.implicit` re-check passes clean with no residual flag needed → pure reduction, no annotation (`set_option 2→0`); (b) if it still FAILs on a Mathlib-only NEEDS set (`groupCohomology`, `Rep.res` composition via `map_H0Iso_hom_f`) → the flag line is still gone, record an `upstream` annotation keyed `CFT.Foundations.DoubleCoset::upstream::<decl>` on the ChangeCompat model (`needs` = the measured Mathlib constants, `note` beginning "RELOCATED, not reduced (task port-debt-foundations-doublecoset-1)…"). Outcome (b) is the expected result given the ChangeCompat twin. `sweep_erw.py` is N/A (0 erw).
+
+  ## Procedure
+
+  1. **Read first:** TechDebt.md Part II §8 (Defeq & transparency — esp. "What a `respectTransparency` flag marks" at L966, "Which definitions may be tagged: the wrapper licence" at L1489, the `rw (transparency := .implicit)` lever at L1592/L1604) and §13 (proof golf). §10 (`erw`) is not applicable (0 erw). Read the three `CFT.Foundations.ChangeCompat::upstream::*` annotations as your relocation template, and `cor.json`/`conjCoeff.json` as your tag template. Note from `conjCoeff.json`: a standalone `attribute`/`@[…]` line is invisible to `sig_set`, so a bare tag does not break rule 5 sigdiff.
+  2. **Work group by group (A → C).** After each group: `lake build CFT.Foundations.DoubleCoset`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.DoubleCoset`, and read both the `hidden` and `declared` rows (not just the gate summary line). Keep hidden `ours` at 0 (baseline `[]`).
+  3. **Verdict files.** One `dashboard/definitions/<def>.json` per tag you keep, verdict `tagged`, `task: port-debt-foundations-doublecoset-1`, with seamcheck before/after numbers as `evidence`.
+  4. **`sweep_erw.py`** is N/A here (0 erw). Do not invent erw work.
+  5. **Gate.** Run `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (orchestrator-equivalent, §F42) since the module has ours-bearing FAIL rows; decide any superset-over-reported row by `min` or a local-irreducible compile. Finish with `python3 scripts/port_gate_check.py sigdiff port/cft` → must print `rule 5 OK`.
+
+  ## Exit criteria
+
+  - `CFT.Foundations.DoubleCoset` builds green; **GATE PASS**.
+  - seamcheck **hidden `ours` = 0** before and after (list every undeclared row with a non-empty `needs_ours`, §F43).
+  - `set_option` + `erw` counts **strictly lower** (target `set_option 2→0`), **OR** every remaining site carries a cause the ledger can hold: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions have verdicts. (Given the ChangeCompat twin, an `upstream` relocation is an acceptable and likely outcome.)
+  - `change` count **not higher** than before (≤ 4 tactics; dashboard metric ≤ 2). Leave the `change` tactics at L74, L105, L253, L281 untouched.
+  - sigdiff vs port/cft prints **`rule 5 OK`**.
+  - `notes:` record the before/after `set_option`/`erw`/`change` counts and a **per-site outcome table** (L387, L480: reduced-clean | relocated-upstream | still-flagged-with-reason), plus a **Lessons:** block of 1–5 bullets (e.g. whether the Mathlib `Rep.res`/`groupCohomology` residual forced `upstream` exactly as on the ChangeCompat twin, and which of the three `dcRes`/`dcTransport`/`dcTerm` tags survived the drop-one test).
+
+  ## If you run out of budget (PORT_STANDARD §3: ≤ 25 tool calls per definition)
+
+  Commit the green work (whatever tags + verdicts landed and build clean), leave the task status open, and write `notes:` with: current `set_option`/`change` counts, which group you finished, the last seamcheck NEEDS set for each unfinished theorem, and the specific next step (e.g. "L480 flag still in; after Group A seamcheck NEEDS was `[groupCohomology, Rep.res]` — relocate to upstream"). Never leave the module red.
+
+  ## Optional, out of scope unless free
+
+  The `Ksub.json`/`dcRep.json` verdicts note their API lemmas (`mem_Ksub_iff`, `dcMk_dcRep`) currently live in `CFT/ProfiniteCohomology/HomologyDoubleCoset.lean` and "can move to DoubleCoset.lean when that module is next edited." **Recommend skipping this here:** relocating changes the lemmas' fully-qualified names (different namespace), edits a second module, and risks sigdiff/consumer breakage for no set_option/erw gain. Do it only as a separate task if Edison wants the API consolidated.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/DoubleCoset.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 4, "heartbeats_or_recdepth": 0, "respectTransparency": 2}.

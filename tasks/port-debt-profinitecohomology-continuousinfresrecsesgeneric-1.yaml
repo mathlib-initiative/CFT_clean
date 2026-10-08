@@ -1,0 +1,74 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-continuousinfresrecsesgeneric-1
+title: 'Debt reduction: ContinuousInfResRecSESGeneric — 2 set_option, 0 erw: respell two `.types` defeq markers; annotate
+  the undeclared MIDDLE-iso seam upstream'
+status: open
+priority: default
+depends_on: []
+summary: 'The module carries 2 scoped core markers (both `backward.isDefEq.respectTransparency.types false`), 0 `erw`, and
+  1 soft `change`. Line 173 (`layerKerInfSCMapΦ_id`) is already an IR0/IR1/NEG-verified `upstream` seam — Mathlib''s `Rep.res_id`
+  defeq blocks `rw [hchange]`/`Category.id_comp` — and will most likely stay. Line 578 (`layerKerInfMidΦ_fixedRep_iso`) is
+  the §8 `Iso.comp_inv_eq`-across-iso-composite pattern and crucially carries NO annotation: the one real F40/rule-6 ledger
+  gap. Plan: repoint 578''s naturality proof through the rfl API lemma `layerKerInfSCMapΦ_τ₂` + tagged `layerKerInfMidΦ` so
+  the iso rearrangement matches at standard transparency and the marker drops; if the endpoints stay behind Mathlib''s `FunctorEquivalence.inverse`,
+  keep it with a fresh `upstream` annotation. Expect at most one marker removed; both must end honest or annotated, hidden
+  ours 0, and the `change` count must stay at 1.'
+description: |
+  ## Debt-reduction task `port-debt-profinitecohomology-continuousinfresrecsesgeneric-1`
+
+  **Module:** `CFT/ProfiniteCohomology/ContinuousInfResRecSESGeneric.lean` (seamcheck/build name `CFT.ProfiniteCohomology.ContinuousInfResRecSESGeneric`), on branch `port/cft`.
+
+  **Counts before:** 2 scoped core `set_option` (both `backward.isDefEq.respectTransparency.types false`), 0 `erw`, 1 `change` (soft debt). No `maxHeartbeats`/`maxRecDepth`. 1 of the 2 markers is annotated (`layerKerInfSCMapΦ_id`, `upstream`); 1 is **undeclared** (`layerKerInfMidΦ_fixedRep_iso`).
+
+  **Edison's principle (2026-10-03, TechDebt §F40):** porting is the priority; idle agents reduce `set_option`/`erw` debt on landed modules, and reduction is NOT hiding the debt — a site counts as reduced only when the marker line is gone AND the proof is honest at standard transparency.
+
+  ### The no-hiding test (a removal that does any of these is rejected)
+  - Replaced the marker with a `change`/`show`-only bridge (the dashboard counts `change` as soft debt; its count must not rise above 1).
+  - Swapped `erw` ↔ a flag, or moved a marker onto a definition (def-level markers are §P3 debt).
+  - Used `simp`/`unfold` of one of our own defs (`layerKerInfMidΦ`, `layerKerInfSCMapΦ`, `kerInfShiftKerQFunctor`, …) that seamcheck then flags as a hidden `ours` seam.
+  - Introduced a file-level option, a `sorry`, or any statement/hypothesis change (`port_gate_check.py sigdiff port/cft` on this module must stay `rule 5 OK`).
+  - Deleted a marker that only builds because an unrelated flag absorbed the defeq (re-test under `set_option backward.isDefEq.respectTransparency.types true in with_implicit <tac>`; both mechanical sweeps §C6/§C19 already stripped every non-load-bearing flag, so every remaining site is load-bearing proof/definition work under PORT_STANDARD §3's ≤25-tool-calls-per-definition budget, not a sweep).
+
+  ### Inventory
+
+  | Line | Declaration | Kind | Why load-bearing (spelling clash) | Honest approach | Annotation today |
+  |---|---|---|---|---|---|
+  | 578 | `layerKerInfMidΦ_fixedRep_iso` | `respectTransparency.types` | `(layerKerInfMidΦ …).map f` is defeq to `.τ₂` of `layerKerInfSCMapΦ` (abstract `kerInflationFunctorChange`); `Iso.comp_inv_eq`/`Iso.eq_inv_comp` must unify endpoints behind Mathlib `ShortComplex.functorEquivalence`/`FunctorEquivalence.inverse` + tagged `layerKerInfMidObjIso`. The §8 `Iso.trans_inv`-across-iso-composite pattern (TechDebt L1381-1384). | Repoint through rfl API lemma `layerKerInfSCMapΦ_τ₂` + `layerKerInfMidΦ_obj` into the abstract spelling so the iso rearrangement matches; else keep + write `upstream` annotation. | **NONE (gap)** |
+  | 173 | `layerKerInfSCMapΦ_id` | `respectTransparency.types` | After `hchange` → `𝟙`, `rw [hchange, Category.id_comp]` needs `𝟙 ?m ≫ ?f`, but the middle object `Rep.res (MonoidHom.id) (Φ V)` is only defeq to `Φ V` via Mathlib `Rep.res_id` (through `Rep.of`/`Rep.resFunctor`) + `functorEquivalence` object form. | Try `rw [Rep.res_id]` (or its object/`_hom` lemma) before `Category.id_comp`, or term-mode `(Category.id_comp _)`; else keep (already IR0/IR1/NEG-verified Mathlib-only). | `upstream` (complete) |
+  | 526 | `layerKerInfRightΦ_obj` | `change` (soft) | Restates the RIGHT goal in the `kerInfShiftKerQFunctor` spelling before `rw [kerInfShiftKerQFunctor_eq]; rfl`. Not a target. | Leave; guard count. | n/a |
+
+  ### Grouped plan (ordered by expected yield)
+  1. **Group A — line 578 (undeclared MIDDLE iso).** Highest yield and it closes the one ledger gap. Repoint to `layerKerInfSCMapΦ_τ₂`; drop the marker if the iso rearrangement then matches at standard transparency, otherwise keep with a fresh `upstream` annotation. Either way the module ends with no undeclared marker.
+  2. **Group B — line 173 (identity law).** Low yield, likely stays. One `Rep.res_id` respell attempt; else leave the marker and its verified `upstream` annotation untouched.
+  3. **Group C — line 526 (`change` guard).** No removal; after every group re-grep `change` and assert the count stayed at 1.
+
+  ### Procedure
+  1. Read TechDebt Part I **§8** (Defeq & transparency — esp. 'state lemmas in the goal's spelling', the `.types` family, L1381-1384 `Iso.trans_inv`/`.types`, and the wrapper-tag licence), **§10** (erw order of preference — no erw here but it fixes the preference order), **§13** (proof golf — 'block a normalization'). Then read the module, `layerKerInfSCMapΦ_τ₂`/`layerKerInfMidΦ_obj`/`layerKerInfMidObjIso_naturality`, and the verdicts `dashboard/definitions/CFT.ProfiniteCohomology.layerKerInfLeftΦ.json`, `…layerKerInfRecShortComplexΦ.json`, `…layerKerInfMidObjIso.json`, `…CFT.Foundations.kerInfShiftKerQFunctor.json`.
+  2. Work **group by group**. After each group: `lake build CFT.ProfiniteCohomology.ContinuousInfResRecSESGeneric`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.ContinuousInfResRecSESGeneric` and read the hidden/declared rows (F43: also list every undeclared row with a non-empty `needs_ours` from the JSON, not just the gate line, and decide the uncaptured ones by their `blockours` column).
+  3. Write **one `dashboard/definitions/<def>.json` verdict file per definition you tag or give an API lemma**, with `task: port-debt-profinitecohomology-continuousinfresrecsesgeneric-1`. For a kept marker, write/confirm its `dashboard/annotations.json` entry (the undeclared line-578 site **must** get an `upstream` annotation if it stays; the line-173 entry already exists — do not duplicate it).
+  4. `dashboard/tools/sweep_erw.py run --files CFT/ProfiniteCohomology/ContinuousInfResRecSESGeneric.lean` is allowed only AFTER you have added any tags / API lemmas, to demote what they freed (there are 0 `erw` today, so expect it to be a no-op — run it only if a change you made introduced a demotable `erw`).
+  5. Run the gate as the orchestrator does when any ours-bearing FAIL row appears: `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (F42 — a worker `cache=auto`/`min` pass is not the gate's `--cache none --upstream superset-ours`). Confirm `port_gate_check.py sigdiff port/cft` on this module prints `rule 5 OK`.
+
+  ### Exit criteria
+  - Module green (`lake build …ContinuousInfResRecSESGeneric`).
+  - GATE PASS.
+  - Hidden `ours` = 0 (and every undeclared seamcheck row with non-empty `needs_ours` either removed or annotated).
+  - `set_option` count strictly lower than 2 **OR** every remaining marker annotated with a cause the ledger can hold (`upstream` naming the Mathlib decls, or `construction` whose definitions have verdicts). `erw` count 0 (unchanged).
+  - `change` count **not higher** than 1.
+  - `sigdiff` vs `port/cft` = `rule 5 OK`.
+  - Notes record before/after counts (`set_option`/`erw`/`change`), before/after seamcheck (hidden ours both times, declared delta), the gate result, and a **per-site outcome table** (line → removed / kept+annotated / unchanged, with the mechanism).
+  - A `Lessons:` block of 1–5 bullets.
+
+  ### If a session runs out
+  Commit the green work (module builds, any verdict/annotation files written), leave the task status open, and write the notes: before/after counts so far, which group is done, the exact next step (e.g. 'line 578 respell via `layerKerInfSCMapΦ_τ₂` attempted, failed with <error>; next write the `upstream` annotation'), and any `with_implicit`/seamprobe evidence gathered. Never leave an undeclared marker behind on a commit — if line 578 is not removed, its annotation must be in the same commit.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/ContinuousInfResRecSESGeneric.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 1, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.

@@ -1,0 +1,80 @@
+schema_version: '1'
+id: port-debt-cup-diagonalnegpos-1
+title: 'Debt reduction: CFT.Cup.DiagonalNegPos — 2 set_option, 0 erw: drop/annotate two maxRecDepth markers via cheaper proofs'
+status: open
+priority: default
+depends_on: []
+summary: 'CFT/Cup/DiagonalNegPos.lean carries no erw and exactly two load-bearing core set_options, both maxRecDepth (line
+  113 =4000 on termIso_conj_d_negInt_single; line 930 =8000 on reindexDiag_φneg_zero_comp_d_termIso_inv_single). Both blow
+  recursion on the same root cause: deep defeq reduction of Rep.ofMulActionDualIso (verdict api-lemma) behind termIso/reindexDiag.
+  Per Edison the only honest lever for a maxRecDepth marker is a genuinely cheaper proof — here, replacing the six `by decide`
+  Int-numeral proofs at line 930 with omega/normalized-rfl and streamlining the terminal exact at line 113. Line 930 is also
+  a ledger gap (unannotated). Priority: fix/drop line 930 first (cheaper-proof lever + missing annotation), then line 113
+  (already annotated elab-depth); any site that cannot drop must keep/gain an elab-depth annotation. change must stay 1; hidden
+  ours 0; GATE PASS; sigdiff rule 5 OK.'
+description: |
+  # Debt reduction — CFT/Cup/DiagonalNegPos.lean (task port-debt-cup-diagonalnegpos-1)
+
+  **Module:** `CFT.Cup.DiagonalNegPos` (`CFT/Cup/DiagonalNegPos.lean`, 1154 lines, landed on `port/cft`).
+
+  **Counts before (grep on `port/cft`):** core `set_option … in` = **2** (both `maxRecDepth`); `erw` = **0**; `change` = **1**. (One `linter.unusedVariables false in` at line 238 is a linter marker — NOT a core option, out of scope.)
+
+  **Edison's principle (2026-10-03, §F40):** porting is the priority; idle agents reduce `set_option`/`erw` debt on landed modules, and *reduction is NOT hiding the debt* — a site counts as reduced only when the marker line is GONE and the proof is honest at standard transparency.
+
+  **The no-hiding test (all five must hold):**
+  - The `set_option … in` line is deleted (not shrunk to a smaller budget) OR the staying site carries an `elab-depth` annotation with `needs []`.
+  - No `change`/`show`-only bridge introduced — the soft-debt `change` count must stay **1**, never rise.
+  - No file-level option, no marker moved onto a definition (`termIso`/`reindexDiag`/`φneg`), no `sorry`/`native_decide`.
+  - `Rep.ofMulActionDualIso` is NOT tagged reducible (verdict `api-lemma`: `implicit_reducible` is *not licensed* — it is a `Rep.mkIso` construction, not a transparent wrapper).
+  - No statement/hypothesis change: `port_gate_check.py sigdiff port/cft` on the module prints `rule 5 OK`.
+
+  ## Inventory
+
+  | line | decl | kind | text | why it is there | honest approach |
+  |---|---|---|---|---|---|
+  | 113 | `termIso_conj_d_negInt_single` | maxRecDepth 4000 | `set_option maxRecDepth 4000 in` | After `subst`-ing the `Int.negSucc` witness the terminal `exact termIso_conj_d_negSucc_single k H m c r` unifies the integer-frame goal with the negSucc-frame lemma; that defeq reduces `termIso`/`completeStandardComplex.d` → `Rep.ofMulActionDualIso`. **Already annotated** `elab-depth` (port-slab-05-finalize); row is captured=false DEFAULT-FAIL so hidden-ours is 0. | §13 cheaper proof: named `have` + explicit `finCongr`/`eqToHom` casts, or `convert … using 2` + `omega`, so the kernel aligns syntactically instead of reducing `ofMulActionDualIso`. If it won't drop in budget, keep/refresh the annotation. |
+  | 930 | `reindexDiag_φneg_zero_comp_d_termIso_inv_single` | maxRecDepth 8000 | `set_option maxRecDepth 8000 in` | Statement carries numeral↔`Int.negSucc` casts (`−1+−1+1 ≡ negSucc 0`, `(-(-1:ℤ)-1).toNat = 0`) proved by **six `by decide`s** (lines 955, 956, 957, 963, 965, 977); proof then `rw [reindexDiag, …, eqToHom_d_termIso_inv_single … (by decide)]` + `exact φneg_zero_comp_d_negSucc_single`. Depth driven by `decide` kernel-eval of the Int/`.toNat` numerals plus the `reindexDiag`/`eqToHom_d` defeq (again `ofMulActionDualIso`). **NOT annotated — §F40 ledger gap.** | §13 cheaper proof: replace each `by decide` with `by omega` (or hoist `have h0 : (-(-1:ℤ)-1).toNat = 0` once and discharge the casts by rfl/simp). Re-measure; delete marker if a clean build passes under the default. Else add the `elab-depth` annotation. |
+
+  Shared root cause: both markers blow recursion on **deep defeq reduction of `Rep.ofMulActionDualIso`** (CFT/Foundations/DualStandardComplex.lean:123, verdict `dashboard/definitions/Rep.ofMulActionDualIso.json` = `api-lemma`) behind `termIso`/`reindexDiag`. Siblings for the annotation template: `CFT.Cup.DiagonalNegPos::maxRecDepth=4000::termIso_conj_d_negInt_single` and `CFT.Cup.DiagonalMixedRHS::maxRecDepth=8000::tensorRightDiff_single` (both `cause: elab-depth`, `needs: []`).
+
+  ## Grouped plan (ordered by yield)
+
+  1. **Group 1 — Site 2 (line 930), the ledger gap.** Strip the six `by decide` numeral proofs to `omega`/normalized-`rfl`; this is the single cheapest lever and the only site with no recorded reason. Delete the marker if the default build passes; else add the missing `elab-depth` annotation.
+  2. **Group 2 — Site 1 (line 113).** Already annotated; attempt a cheaper terminal `exact` (named `have` + casts / `convert … using`). Keep/refresh the annotation if it won't drop.
+  3. **Group 3 — ledger + guards.** For any site that stays, ensure an `elab-depth` annotation (`needs []`, load-bearing probe note). Confirm `change` stays 1, hidden ours 0, sigdiff `rule 5 OK`, GATE PASS.
+
+  ## Procedure
+
+  1. Read TechDebt Part I **§8** (Defeq & transparency), **§10** (erw — n/a here but read for the preference order), **§13** (proof golf: `by decide` is a full kernel eval and the classic costly step; a cheaper proof is the sanctioned lever for maxRecDepth/maxHeartbeats). Read **§9** for set_option placement and **§F40** for the policy.
+  2. Work **group by group**, Site 2 first (biggest yield + ledger gap).
+  3. After each group: `lake build CFT.Cup.DiagonalNegPos`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Cup.DiagonalNegPos` and read the hidden/declared rows (hidden `ours` must be 0 before and after; declared count drops by each marker removed).
+  4. Remove a `maxRecDepth` marker only with headroom — verify by a clean `lake build` under the default budget, not from a profile. If it must stay: a `dashboard/definitions/` verdict file is NOT required for an `elab-depth` annotation (it is `needs []`); instead add the annotation to `dashboard/annotations.json` keyed `<Module>::maxRecDepth=<val>::<decl>` with `cause: elab-depth`, `needs: []`, a note citing the local-irreducible `Rep.ofMulActionDualIso` probe, and `task: port-debt-cup-diagonalnegpos-1`.
+  5. If a tag or API lemma were introduced (not expected here — neither fix needs one), write one `dashboard/definitions/<Definition>.json` verdict per tagged/api-lemma definition with `task: port-debt-cup-diagonalnegpos-1`. `dashboard/tools/sweep_erw.py run --files CFT/Cup/DiagonalNegPos.lean` is allowed ONLY after tags/API lemmas land, to demote what they freed — and there are no `erw` here, so it is not needed.
+
+  ## Exit criteria
+
+  - Module green: `lake build CFT.Cup.DiagonalNegPos` clean.
+  - GATE PASS.
+  - Hidden `ours` = 0 (seamcheck, before and after).
+  - `set_option` count strictly lower than 2 **OR** every remaining site annotated with a cause the ledger can hold (`elab-depth`, `needs []`). `erw` already 0.
+  - `change` count not higher than 1.
+  - sigdiff vs `port/cft`: `rule 5 OK`.
+  - Notes record before/after counts and a per-site outcome table (removed / annotated), plus a **Lessons:** block of 1–5 bullets.
+
+  ## If a session runs out
+
+  Commit the green work (compiling module + any landed annotation), leave the task status open, and write notes recording: which `by decide`→`omega` swaps landed, the measured maxRecDepth headroom per site, and which marker (if any) still stands and why. Do not leave the module red; revert the in-progress group rather than ship a broken build.
+
+  ---
+  Attribution for any commit/PR: end the commit message with `Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>` and any PR body with the Claude Code generated-with line.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Cup/DiagonalNegPos.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 1, "respectTransparency": 0, "heartbeats_or_recdepth": 2}.

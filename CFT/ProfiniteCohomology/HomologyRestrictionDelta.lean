@@ -44,12 +44,13 @@ variable {k G : Type u} [CommRing k] [Group G] [Finite G]
   (K : Subgroup G) [Finite K]
 
 set_option maxHeartbeats 300000 in
--- maxHeartbeats bump (re-measured: fails at 200000, passes at 220000; was 400000): the composition
--- `groupHomology.δ hSind ≫ (indIso …).hom` typechecks by an `isDefEq` between the
--- connecting map's induced-coefficient codomain `(S.map (Res⋙Ind)).X₁` and the
--- Shapiro iso's domain `Ind_{K'}^{G'}(Res S.X₁)`; that comparison reduces the enormous
--- induced representation objects (genuine cost, not a loop; the transport API offers
--- no lighter shape).
+-- maxHeartbeats bump (perf annotation in dashboard/annotations.json): the cost is the
+-- *statement*, not the proof.  Trace profile (heartbeats, units of 1000): header 220.9,
+-- proof 6.2.  `binrel%` compares the two sides' hom-types `H((S.map (Res⋙Ind)).X₃) ⟶ H(Res S.X₁)`
+-- and `H(Ind (Res S.X₃)) ⟶ H((S.map Res).X₁)`; its first attempt fails only after unfolding
+-- `groupHomology`/`HomologicalComplex.homology` over the induced representations (215.7), and the
+-- retry succeeds in 0.66.  The statement text is frozen (rule 5), so no cheaper proof can remove
+-- the bump.
 /-- **Shapiro (`indIso`) δ-square for the homology restriction bridge.**
 
 For a short exact sequence `S` of `Rep k G'`-modules whose induced-coefficient

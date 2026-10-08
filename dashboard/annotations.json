@@ -5821,6 +5821,14 @@
   "task": "port-debt-profinitecohomology-corlayercoefftransportdelta-1",
   "date": "2026-10-04"
  },
+ "CFT.ProfiniteCohomology.HomologyRestrictionDelta::maxHeartbeats=300000::groupHomology_indIso_δ_naturality": {
+  "cause": "perf",
+  "needs": [],
+  "reason": "Kept budget: the cost is the statement's elaboration, not the proof, so no cheaper proof can drop it (statement text frozen by rule 5). Heartbeat trace (`set_option trace.profiler true` + `trace.profiler.useHeartbeats true` + threshold 2000 on a truncated copy, `lake env lean -DmaxSynthPendingDepth=3 .lake/scratch/HRD_B1.lean`; `hbprof.py` itself ran past the 590 s tool cap): declaration total 221044 raw-k heartbeats = 221.0 units, of which Elab.definition.header 220.9 and the proof body 6.2 (rw [hdec] 0.15, exact 6.0). Inside the header, `binrel%` for `=` first runs `isDefEq` on the two sides' hom-types (`groupHomology (S.map (Res⋙Ind)).X₃ i ⟶ groupHomology (Res S.X₁) j` vs `groupHomology (Ind (Res S.X₃)) i ⟶ groupHomology (S.map Res).X₁ j`); that first attempt FAILS after delta-unfolding `groupHomology` → `HomologicalComplex.homology` → `inhomogeneousChains` over `Representation.IndV`/`Coinvariants` (215.7 units), the coercion search fails (~1.0), and the retry succeeds in 0.66. Without the bump the build fails at 200000 (`(deterministic) timeout at whnf`, reproduced this task); 300000 leaves ~30% headroom over the measured ~227.",
+  "fix": "Either an upstream fix of the first `binrel%` defeq attempt (or a `Rep.ind`/`ShortComplex.map` shape that makes it succeed immediately), or a statement re-spelling with an explicit type ascription — the latter is a rule-5 statement-text change and needs an operator ruling.",
+  "task": "port-debt-profinitecohomology-homologyrestrictiondelta-1",
+  "date": "2026-10-08"
+ },
  "CFT.ProfiniteCohomology.HomologyRestrictionDelta::upstream::homologyMackeyInvariantsSide_δ_naturality_tail_residual": {
   "cause": "upstream",
   "needs": [

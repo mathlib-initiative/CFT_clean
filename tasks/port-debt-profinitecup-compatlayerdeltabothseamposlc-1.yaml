@@ -97,7 +97,7 @@ notes: |
   `refine congrArg (fun f : <typed> => (f ⊗ₘ 𝟙 _) ≫ …) ?_` plus a local object-generic
   `aux : ((f ≫ eqToHom hY ≫ i.hom) ≫ i.inv) ≫ eqToHom hY.symm = f` closed by `exact aux _ _ _` (default-transparency
   elaboration identifies the two spellings once). No new definitions, no tags, no verdict files needed.
-  Validation: module build green, full `lake build` green, sigdiff vs port/cft rule 5 OK, gate (see commit).
+  Validation: module build green, full `lake build` green, sigdiff vs port/cft rule 5 OK, `bash scripts/port-gate.sh` GATE PASS (hidden ours 0).
 
   Lessons:
   - Next time a flag sits on a statement that itself composes across a Mathlib object-spelling clash

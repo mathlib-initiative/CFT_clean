@@ -70,6 +70,12 @@ notes: |
     siblings). seamcheck: the theorem is a declared (heartbeat-marker), uncaptured DEFAULT-FAIL row whose unminimised
     trace names `IsFundamentalClass` (verdict api-lemma) and `cofinalLayerNakayamaTatePontryaginEquiv`; see the
     `maxHeartbeats=800000` annotation for the ours-blocked probe result.
+  - Ours-blocked probe (BLOCK_UNITS=4000000, 1692 s) FAILed at the `hφψ` argument: the plain def
+    `cofinalNonposGenuineCoeffDescent` (GenuineCSlotCollapse) had to unfold. Tagged it `@[implicit_reducible]`
+    (transparent wrapper: one application of the tagged `genuineCoeffDescent` under local instances; verdict file
+    dashboard/definitions/CFT.ClassFormations.cofinalNonposGenuineCoeffDescent.json); full build green, gate pass.
+    Re-probe after the tag: no ours FAIL, but HB-timeout at 4000000 units (3407 s) -- undecided past that step; the
+    slab-19 finalize should re-probe at BLOCK_UNITS=20000000 (command in the annotation).
   - NakayamaTatePosColimitLeg: no retired names. `maxRecDepth 4000` on `cofinalPosLayerAddNatIso` is load-bearing
     (without it: `maximum recursion depth has been reached` at 169:12); `<;>` -> `;` (linter). No seams.
   Lessons:
@@ -78,5 +84,8 @@ notes: |
   - Next time, a `set_option maxHeartbeats N in` must be the outermost command wrapper with its reason comment
     directly after it (`set_option … in` / `-- why` / `omit … in` / docstring); `omit … in` above it triggers
     "Unscoped option maxHeartbeats is not allowed", and a comment above it triggers the maxHeartbeats-comment linter.
+  - Next time, start `seam_blockours_probe.py` (BLOCK_UNITS=4000000) in the background right after the first green
+    build of a heavy (800000-heartbeat) theorem: it took 28 min to FAIL and 57 min to time out here, and the plain
+    seamcheck row (declared by the heartbeat marker, uncaptured) never charges it, so the probe is the only evidence.
   - Next time, look for a sibling module's extracted instance lemmas (`module_finite_fixedRep`/`module_free_fixedRep`)
     before cleaning a 50-line `haveI` telescope: the cofinal family repeats the same block verbatim.

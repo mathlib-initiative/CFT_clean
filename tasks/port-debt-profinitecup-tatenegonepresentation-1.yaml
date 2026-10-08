@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecup-tatenegonepresentation-1
 title: 'Debt reduction: CFT.ProfiniteCup.TateNegOnePresentation — 2 set_option, 0 erw: validate/hold two upstream moduleCatLeftHomologyData
   .types seams'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Module has 2 scoped core set_option sites (both `backward.isDefEq.respectTransparency.types false`), 0 erw, 2 `change`
@@ -86,3 +86,20 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 2, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-08 (worker):
+  Counts before -> after: set_option (core) 2 -> 1; erw 0 -> 0 (the one `erw` token is in a comment); `change` tactic 2 -> 2;
+  the `show … from rfl` in `modifiedHomologyZeroIsoTateNegOne_hom_mk` kept.
+  seamcheck before: 5 checked, fail_declared 2, fail_hidden 2 (both upstream-only), hidden_needs_ours 0.
+  seamcheck after: fail_declared 1, fail_hidden 3 (all upstream-only), hidden_needs_ours 0; no undeclared row has a non-empty
+  `needs_ours` before or after. `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh`: GATE PASS (full build green);
+  `sigdiff port/cft`: rule 5 OK.
+  Per-site outcome:
+  | site | decl | outcome | ledger |
+  | 1 | moduleCatHomologyIso_inv_mk | flag REMOVED, RELOCATED (not a reduction): re-measured flag-off, the statement now elaborates (the old "statement-level Application type mismatch" note was stale); only the `rw` chain failed (`Did not find an occurrence of the pattern ?f (?g ?x)`). Proof is now the term `(ShortComplex.moduleCatCyclesIso_inv_π_apply S x).symm`; seamcheck needs {moduleCatLeftHomologyData} (was + Submodule.mkQ), needs_ours [] | old flag key replaced by `CFT.ProfiniteCup.TateNegOnePresentation::upstream::moduleCatHomologyIso_inv_mk` (cause upstream, task/date, cites the moduleCatLeftHomologyData `difficult` verdict) |
+  | 2 | modifiedHomologyZeroIsoTateNegOne_hom_mk | KEPT: flag-off fails twice — `moduleCatCyclesIso_inv_iCycles_apply` pattern not found in `hcyceq`, and `simp only [Iso.trans_hom, …]` cannot split `(homologyMapIso _).symm ≪≫ (homologyIsoSc' …).symm` (objects match only via Mathlib's `tateCohomologyFunctor`/`homologyFunctor`), so the later `rw [hnat]` fails | existing flag annotation completed with task/date, re-measured errors, root verdict cited |
+  No verdict file written (only Mathlib definitions are load-bearing; `CategoryTheory.ShortComplex.moduleCatLeftHomologyData` already `difficult`).
+  Lessons:
+  - Next time, re-measure a "statement-intrinsic" `.types` seam by deleting the flag before trusting the annotation: here the signature elaborated flag-off and only the proof's `rw` needed it (stale note from port-profinitecup-l23-1).
+  - Next time a `rw [foo_apply]` fails because an anonymous constructor/subtype element sits where `moduleCatLeftHomologyData.K`/`.H` is expected, try the elementwise Mathlib lemma as a term (`(ShortComplex.moduleCatCyclesIso_inv_π_apply S x).symm`): term elaboration unifies at default, `rw`'s keyed matching does not — it drops the flag but stays an upstream seam, so record it as RELOCATED with a `::upstream::` key (PORT_STANDARD rule 6), never as a reduction.
+  - Watch for `≪≫` composites whose factors' objects agree only through a Mathlib functor's `.obj` (`tateCohomologyFunctor`, `homologyFunctor`): `simp only [Iso.trans_hom]` silently fails to split them flag-off, so every downstream `rw` reports "pattern not found" — the flag there is intrinsic.

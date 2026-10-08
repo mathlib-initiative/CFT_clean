@@ -6,9 +6,19 @@
    "fix": "add `dcMk_dcRep : DoubleCoset.mk U H (dcRep U H q) = q` (proved by `rw [dcRep]` + `DoubleCoset.out_eq'`) in CFT/ProfiniteCohomology/HomologyDoubleCoset.lean and use it in `injective_/surjective_dcSigma_rightCosets` instead of `DoubleCoset.out_eq' q` at the type `DoubleCoset.mk U H (dcRep U H q) = q`",
    "outcome": "worked",
    "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.HomologyDoubleCoset -> hidden_needs_ours 0 (was 2)"
+  },
+  {
+   "fix": "`@[implicit_reducible]` on `dcRep` in its defining module CFT/Foundations/DoubleCoset.lean (task port-debt-foundations-doublecoset-1, which edits and rebuilds that module anyway — the rebuild cost that made the earlier session prefer an API lemma is already paid)",
+   "outcome": "Cleared the seam but WITHDRAWN on review: `Quotient.out` is `Classical.choice`, and TechDebt.md §8 (wrapper licence) excludes definitions whose content is a choice from `@[implicit_reducible]` even when the tag measurably clears the seam.",
+   "evidence": "seamcheck `--upstream min` CFT.Foundations.DoubleCoset: corNormRaw_eq_sum_dcTerm_zero needs_ours [CFT.Foundations.dcRep] (.lake/seams4.json, after tagging Lsub) -> [] (.lake/seams5.json); full `lake build`: Build completed successfully (5207 jobs) (.lake/worker-build6.log)"
+  },
+  {
+   "fix": "untagged `dcRep`; added the characterisation lemma `private theorem mk_dcRep : DoubleCoset.mk U V (dcRep U V q) = q` (`rw [dcRep]; exact DoubleCoset.out_eq' q`) right after `dcRep` in CFT/Foundations/DoubleCoset.lean (private, to avoid ambiguity with `CFT.ProfiniteCohomology.dcMk_dcRep` in HomologyDoubleCoset, which opens CFT.Foundations), and repointed the three in-module `DoubleCoset.out_eq'` uses in `corNormRaw_eq_sum_dcTerm_zero` (injectivity e1/e2, surjectivity hdc)",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --upstream min --out .lake/seams7.json CFT.Foundations.DoubleCoset -> hidden_needs_ours 0, corNormRaw_eq_sum_dcTerm_zero needs_ours [] (with only the injectivity sites repointed, .lake/seams6.json still showed needs_ours [CFT.Foundations.dcRep] from the surjectivity site); mk_dcRep itself needs only the Mathlib `DoubleCoset.Quotient` (Mathlib convention)"
   }
  ],
- "reason": "`dcRep q := Quotient.out q` is a transparent wrapper; the API lemma was preferred to a tag because the defining module CFT/Foundations/DoubleCoset.lean is upstream of ChangeCompat and its dependents (a tag would rebuild them for one consumer). The lemma can move to DoubleCoset.lean when that module is next edited.",
- "task": "port-profinitecohomology-l15-1",
- "date": "2026-10-07"
+ "reason": "`dcRep q := Quotient.out q` is a choice of representative (`Quot.out` = `Classical.choice`), not a transparent wrapper, so the TechDebt.md §8 licence requires a characterisation lemma rather than a tag. Consumers use `mk_dcRep` (private, CFT/Foundations/DoubleCoset.lean) in-module and `dcMk_dcRep` (CFT/ProfiniteCohomology/HomologyDoubleCoset.lean, task port-profinitecohomology-l15-1) downstream.",
+ "task": "port-debt-foundations-doublecoset-1",
+ "date": "2026-10-08"
 }

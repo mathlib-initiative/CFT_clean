@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.Lsub",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `def Lsub` in its defining module CFT/Foundations/DoubleCoset.lean",
+   "outcome": "WORKS. Transparent wrapper; `corNormRaw_eq_sum_dcTerm_zero` no longer needs it (its proof rewrites `Subgroup.mem_inf`/`inf_le_right` through `Lsub U V s`), and the whole tree stays green.",
+   "evidence": "seamcheck CFT.Foundations.DoubleCoset: corNormRaw_eq_sum_dcTerm_zero needs_ours [CFT.Foundations.dcRep, CFT.Foundations.Lsub] (.lake/seams3.json; gate min re-measure: ['CFT.Foundations.Lsub', 'CFT.Foundations.dcRep']) -> [CFT.Foundations.dcRep] after this tag (.lake/seams4.json) -> [] after the dcRep tag (.lake/seams5.json); full `lake build`: Build completed successfully (5207 jobs) (.lake/worker-build6.log)"
+  }
+ ],
+ "reason": "Transparent wrapper (`U ⊓ conjSubgroup V σ` — an infimum of two known subgroups.) — tagged; the hidden seam of `corNormRaw_eq_sum_dcTerm_zero` that needed it is cleared.",
+ "wrapper": "`U ⊓ conjSubgroup V σ` — an infimum of two known subgroups.",
+ "task": "port-debt-foundations-doublecoset-1",
+ "date": "2026-10-08"
+}

@@ -74,7 +74,10 @@ notes: |
     `CFT.Duality.CoordinateAgreementNonpos::backward.isDefEq.respectTransparency=false::codomainDualBridge_thetaLeZeroCts_apply_layer`);
     revision 1 (reviewer): annotated `cause: upstream` — the gate's superset-ours block-all-ours check passes
     (needs_ours []), so min mode's four CFT names (zmodQZTorsionEquiv/tensorCoeff/ratCircleToRealCircle/invTop) are an
-    artefact; the `difficult` record for `ratCircleToRealCircle` (a transparent wrapper) was deleted.
+    artefact; the `difficult` record for `ratCircleToRealCircle` (a transparent wrapper) was deleted. Gate note: in a
+    worker session `scripts/port-gate.sh` defaults to `--upstream min` (cache=auto), which re-derives the artefact set and
+    fails rule 3 on `ratCircleToRealCircle`; with the orchestrator's settings (`PORT_GATE_SEAM_CACHE=none` ->
+    `superset-ours`) the row has needs_ours [] and the gate passes (declared ours 0).
   - Hidden upstream rows annotated `cause: upstream` (4).
   - Long proofs: three-question comments on codomainDualBridge… (42), thetaOne_bijective (69),
     continuousQModZToPontryaginHom_surjective (52), nakayamaTateProfinitePosTargetDualEquiv (53, was ~100: port-source
@@ -86,6 +89,9 @@ notes: |
     (needs_ours []), annotate `cause: upstream` with the Mathlib residual and write no verdict for the min-mode names
     (a `difficult` record on a transparent wrapper was rejected in review); `--assume <def>` leaving the row unchanged
     confirms the set is a lazy-delta artefact (cost: ~11 min per min-mode run of one 40-line theorem).
+  - Next time, when the worker-mode gate (`min`) and the orchestrator-mode gate (`PORT_GATE_SEAM_CACHE=none`,
+    `superset-ours`) disagree on a row, the orchestrator's run decides; run both and report the pair (gate tool gap: `min`
+    leave-one-out is non-monotone, contradicting the script's "superset-ours fails whenever min fails" premise).
   - Next time, watch for `AddEquiv.refl` behind a type synonym (`QModZd.equiv`): `rw [AddEquiv.refl_apply]` cannot match
     through the synonym and `simp only [QModZd.equiv]` leaves `(AddEquiv.refl QModZ) x`; an rfl `_apply` lemma stated on the
     wrapper is the only clean rewrite.

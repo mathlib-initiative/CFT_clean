@@ -60,9 +60,18 @@ notes: |
   linter fixes: `haveI` → `have` on Prop-valued instances (8×), `letI := aSideTopology …` → `let`, deprecated
   `dif_pos hj` → `dite_eq_left hj` (the idiom `isTopologicalAddGroup_aSideTopology` already uses), and
   `omit [TotallyDisconnectedSpace G] in` on `compactSpace_tateProfinitePSylowComap` (unusedSectionVars). No retired
-  names, no file-level options, no `erw`, no sorry. seamcheck: 5 hidden FAILs, all upstream-only
-  (`Multiplicative`, `ProfiniteGrp.ofFiniteGrp`, `FiniteGrp.of`, `AddEquiv.toAddMonoidHom`); 0 `ours`, so no
-  tags/verdicts/annotations. No proof > 40 lines. Full build green; `bash scripts/port-gate.sh` → GATE PASS.
+  names, no file-level options, no `erw`, no sorry. seamcheck: 5 hidden FAILs, 0 `ours` (so no tags/verdicts):
+  2 convention (`thetaLeZero_topological_iso`, `thetaLeZero_topological_iso_free`: needs only `Multiplicative`,
+  which is in dashboard/convention.json — nothing owed); 3 upstream, annotated (round-1 review fix):
+  `CFT.Duality.Abstract::upstream::thetaGeTwo_topological_iso_free`,
+  `CFT.Duality.Abstract::upstream::thetaGeTwoPrimaryMap_apply_apply` (needs ProfiniteGrp.ofFiniteGrp,
+  Multiplicative, FiniteGrp.of) and `CFT.Duality.Abstract::upstream::compactSpace_tateProfinitePSylowComap`
+  (same + AddEquiv.toAddMonoidHom); non-convention residual `ProfiniteGrp.ofFiniteGrp` from the `limit.π` layer of
+  `tateProfiniteFiniteDiagram … ⋙ forget₂ FiniteGrp ProfiniteGrp` via the `hTgtπ` hypothesis shape.
+  No proof > 40 lines. Full build green; `bash scripts/port-gate.sh` → GATE PASS.
   Lessons:
   - next time, for `dif_pos h` deprecation on a `@[reducible]` dite-defined topology, `dite_eq_left h` is the drop-in
     replacement (same argument), no proof restructuring needed.
+  - next time, check every hidden upstream-only row's `needs` against dashboard/convention.json before calling it
+    "nothing to do": `hidden_needs_upstream_only` in seams.json lumps convention and upstream rows together; a single
+    non-convention residual (here `ProfiniteGrp.ofFiniteGrp`) makes it `upstream`, which must be annotated.

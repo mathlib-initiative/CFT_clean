@@ -4819,6 +4819,40 @@
   "task": "port-debt-profinitecohomology-corestrictionlimit-1",
   "date": "2026-10-08"
  },
+ "CFT.Duality.Abstract::upstream::compactSpace_tateProfinitePSylowComap": {
+  "cause": "upstream",
+  "needs": [
+   "ProfiniteGrp.ofFiniteGrp",
+   "AddEquiv.toAddMonoidHom",
+   "Multiplicative",
+   "FiniteGrp.of"
+  ],
+  "note": "Hidden, Mathlib-only: the layer `limit.π (tateProfiniteFiniteDiagram … ⋙ forget₂ FiniteGrp ProfiniteGrp) U a` is read as a finite discrete group through Mathlib's `ProfiniteGrp.ofFiniteGrp`/`FiniteGrp.of`, carried in through the `hTgtπ` hypothesis shape (non-convention residual: ProfiniteGrp.ofFiniteGrp). No CFT definition in the set.",
+  "task": "port-duality-l78-1",
+  "date": "2026-10-09"
+ },
+ "CFT.Duality.Abstract::upstream::thetaGeTwoPrimaryMap_apply_apply": {
+  "cause": "upstream",
+  "needs": [
+   "ProfiniteGrp.ofFiniteGrp",
+   "Multiplicative",
+   "FiniteGrp.of"
+  ],
+  "note": "Hidden, Mathlib-only: the layer `limit.π (tateProfiniteFiniteDiagram … ⋙ forget₂ FiniteGrp ProfiniteGrp) U a` is read as a finite discrete group through Mathlib's `ProfiniteGrp.ofFiniteGrp`/`FiniteGrp.of`, carried in through the `hTgtπ` hypothesis shape (non-convention residual: ProfiniteGrp.ofFiniteGrp). No CFT definition in the set.",
+  "task": "port-duality-l78-1",
+  "date": "2026-10-09"
+ },
+ "CFT.Duality.Abstract::upstream::thetaGeTwo_topological_iso_free": {
+  "cause": "upstream",
+  "needs": [
+   "ProfiniteGrp.ofFiniteGrp",
+   "Multiplicative",
+   "FiniteGrp.of"
+  ],
+  "note": "Hidden, Mathlib-only: the layer `limit.π (tateProfiniteFiniteDiagram … ⋙ forget₂ FiniteGrp ProfiniteGrp) U a` is read as a finite discrete group through Mathlib's `ProfiniteGrp.ofFiniteGrp`/`FiniteGrp.of`, carried in through the `hTgtπ` hypothesis shape (non-convention residual: ProfiniteGrp.ofFiniteGrp). No CFT definition in the set.",
+  "task": "port-duality-l78-1",
+  "date": "2026-10-09"
+ },
  "CFT.Duality.DeflationChainMapAssembly::upstream::deflCoeffNeg_norm_mapsTo_ker": {
   "cause": "upstream",
   "needs": [

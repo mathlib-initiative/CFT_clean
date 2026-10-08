@@ -542,6 +542,7 @@ to build `tateProfiniteFiniteDiagram` (`Tate.lean`) and `tateProfiniteMap`
 (`tateProfiniteMap_comp_π`, `TateFunctor.lean`). It is
 `AddMonoidHom.toMultiplicative` of `(tateCohomologyFunctor i).map (fixedRepMap …)`. -/
 -- blueprint.tex profinite-cohom:tate-les (finite-layer coefficient map at `U`)
+@[implicit_reducible]
 noncomputable def tateProfiniteFiniteLayerMap (A B : Rep ℤ G)
     [Module.Finite ℤ A] [Module.Finite ℤ B] (f : A ⟶ B) (i : ℤ) (hi : i ≤ 0)
     (U : OpenNormalSubgroup G) :
@@ -559,6 +560,7 @@ Tate boundary `tateδ (layerShortExact … V) i : Ĥⁱ(G/V, A''^V) ⟶ Ĥⁱ⁺
 viewed multiplicatively — the same layer map used in `tateProfiniteδNeg_comp_π`
 (`TateConnecting.lean`). -/
 -- blueprint.tex profinite-cohom:tate-les (finite-layer connecting map at `V ≤ U₀`)
+@[implicit_reducible]
 noncomputable def tateProfiniteConnectingFiniteLayerMap (S : ShortComplex (Rep ℤ G))
     (hS : S.ShortExact) [Module.Finite ℤ S.X₁] [Module.Finite ℤ S.X₃]
     (U₀ : OpenNormalSubgroup G)

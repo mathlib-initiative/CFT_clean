@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l72-1
 title: "Port 3 Duality module(s), import level 72, slab 19: CoordinateAgreementPosRHSLayer, FreeBijectivityNonpos, PrimaryComponentOneIso"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l58-1, port-classformations-l68-1, port-duality-l46-1, port-duality-l53-2, port-duality-l71-1]
 summary: "Port 3 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."
@@ -57,3 +57,27 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10-08 (port-duality-l72-1 worker, worktree_000662): all three modules ported, green, gate-clean.
+  - No retired names; only Mathlib deprecations repointed via existing map rows (`AddMonoid.IsTorsion` → `IsAddTorsion`,
+    `IsTorsion.addSubgroup` → `IsAddTorsion.addSubgroup`, `AddCommGroup.finite_of_fg_torsion` → `…_isAddTorsion`).
+  - CoordinateAgreementPosRHSLayer: the theorem needed 6 CFT definitions unfolded (`have … := rfl` ladders + `change`).
+    Fixed at the definitions: rfl value lemmas `nakayamaTateProfinitePos_apply`, `nakayamaTateProfinitePosAddEquiv_apply`,
+    `nakayamaTateProfinitePosColimitAddEquiv_apply` (Reciprocity), `tateProfiniteLayerPontryaginDualEquiv_symm_apply`
+    (PontryaginLimitColimit), `nakayamaTateProfinitePosTargetDualEquiv_apply` (TargetDualIdentificationPos), and
+    `@[implicit_reducible]` on the wrapper `tateProfinitePosPontryaginContinuousQModZEquiv`. needs_ours → [].
+    The `respectTransparency.types false in` marker stays (Mathlib-only: `AddCommGrpCat.Hom.hom` vs `ConcreteCategory.hom`
+    in the `…Comparison_ι_apply` rewrite), annotated `cause: upstream`.
+  - PrimaryComponentOneIso: `erw [AddMonoidHom.comp_apply]` → `rw [AddMonoidHom.comp_apply (g := (c : _ →+ _))]`.
+  - FreeBijectivityNonpos: unused `hSrcπ` kept (signature), silenced with `have _ := hSrcπ`.
+  - Hidden seams left: 3, all Mathlib-only (PontryaginDual/CharacterModule/Set.*), no `ours`.
+  Lessons:
+  - Next time a consumer has `have h : f x = g x := rfl` ladders over our equivalences, add the rfl `_apply` lemma next to
+    the definition (rfl-body lemmas are the `rfl-api` bucket) and `rw` with it: six CFT `needs` cleared with ~4 lemmas;
+    the defining modules had ≤ 13 dependents, so the rebuild cost was ~4 min (count dependents before editing).
+  - Next time `erw [AddMonoidHom.comp_apply]` fails as `rw` on a `CharacterModule` (a `def` for `→+`), name the
+    coerced hom explicitly: `rw [AddMonoidHom.comp_apply (g := (c : M →+ AddCircle (1 : ℚ)))]`.
+  - Watch for `omit … in`: it must sit above the docstring, like `set_option … in` (TechDebt.md §9).
+  - The gate's seamcheck pass on 6 changed modules exceeds one 600 s call: run `nohup bash scripts/port-gate.sh > .lake/gate.log &`
+    and poll.
+

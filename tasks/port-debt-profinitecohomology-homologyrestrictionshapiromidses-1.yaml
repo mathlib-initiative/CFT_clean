@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-homologyrestrictionshapiromidses-1
 title: 'Debt reduction: HomologyRestrictionShapiroMidSES — 0 set_option, 0 erw: already clean; verify seam verdicts + F43
   sweep, close ledger'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'This module is already fully debt-reduced: 0 scoped-core set_option, 0 erw, 1 change (line 191). Its source flags
@@ -85,3 +85,23 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 0, "erw": 0, "change": 1, "respectTransparency": 0, "heartbeats_or_recdepth": 0}.
+
+  2026-10-07 verify-and-close (worker, worktree_000651). No source edit; the module is unchanged.
+  Counts before = after (dashboard/generate.py, comment-stripped): set_option core 0, erw 0, change 1 (L191),
+  respectTransparency 0, maxHeartbeats/maxRecDepth 0.
+  Seamcheck (.lake/seams.json, `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json
+  CFT.ProfiniteCohomology.HomologyRestrictionShapiroMidSES`): checked 8, ok 6, fail 2, fail_declared 0,
+  hidden_needs_ours 0, hidden_needs_upstream_only 2. F43 sweep: no row has a non-empty needs_ours -> no annotation owed.
+  Per-site outcome:
+  | site | decl | outcome |
+  | L191 change | coinvariantsTensor_flip_preservesFiniteColimits | KEPT; seamcheck OK on this decl (Mathlib-only defeq) |
+  | L94 helper | coinvariantsTensorFreeFinsupp_apply_gen (private) | hidden Mathlib-only: needs LinearEquiv.ofLinearMap, LinearEquiv.trans (convention, no CFT const); weak_marker "erw" is the L104 comment artifact |
+  | L199 | coinvariantsTensor_flip_projective_preservesFiniteLimits | hidden Mathlib-only: needs Function.Surjective (convention) |
+  | L140 | coinvariantsTensor_flip_free_preservesFiniteLimits | OK at .implicit, no flag |
+  | L254 tag | midShortComplex | verdict tagged (port-profinitecohomology-l02-3) still current |
+  | verdict | Rep.coinvariantsTensorFreeLEquiv | api-lemma verdict file present (port-debt-foundations-tatenegmodel-1) |
+  sigdiff vs port/cft: rule 5 OK. Full lake build green. Gate: see commit.
+  Lessons:
+  - next time, run `dashboard/generate.py` only to read counts and then `git checkout dashboard/SUMMARY.md dashboard/index.html` -- it rewrites both tracked files (~40 s) and they must not ride along in a verify-only contribution.
+  - next time, read per-decl counts from index.html with `grep -o '"<path>", "line": [0-9]*, "option": "[^"]*"' dashboard/index.html` rather than raw grep of the .lean (comment phantoms, as the task warned).
+  - next time, seamcheck's `weak_markers: ["erw"]` on a decl whose only `erw` token sits in a `--` comment is an artifact; check the source before treating it as a declared marker.

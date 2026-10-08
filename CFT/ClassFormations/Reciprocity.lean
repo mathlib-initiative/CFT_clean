@@ -53,14 +53,14 @@ profinite abelianization (`CFT.profiniteAbelianization`, foundations `H-2-ab`).
   of the domain identification `cohH0FixedIsoInvariants` (`H⁰(C^U) ≅ C^G`,
   `ReciprocityLayerData.lean`, `class-formations-4-1-1`) with the finite
   reciprocity homomorphism `CFT.FiniteReciprocity.rec` applied to the layer class
-  module `fixedRep A U` and its fundamental cocycle `fundamentalCocycleLayer`.
+  module `Rep.quotientToInvariants A U` and its fundamental cocycle `fundamentalCocycleLayer`.
 
 * `recToLimit fm : C^G →+ Additive (varprojlim_U (G/U)ᵃᵇ)` — the U-indexed family
   `recLayerHom fm U`, assembled into the projective limit.  The cone-naturality
   obligation `F.map π ∘ rec_{G/U'} = rec_{G/U}` (compatibility along the transition
   maps `(G/U')ᵃᵇ → (G/U)ᵃᵇ`) is the rec-form of `prop:finrec-inflation`
-  (`finrec_rec_inflation`, `FiniteReciprocity.Inflation`); it is discharged in the
-  proof task and left here as `sorry -- proof: class-formations-9`.
+  (`finrec_rec_inflation`, `FiniteReciprocity.Inflation`); it is proved here as
+  `recLayer_compatible`.
 
 * `rec fm : C^G →+ Additive (Gᵃᵇ)` — compose with the inverse of the cone
   isomorphism `Gᵃᵇ ≃* varprojlim_U (G/U)ᵃᵇ` (`abelianizedLimitMulEquiv`, from
@@ -70,10 +70,10 @@ profinite abelianization (`CFT.profiniteAbelianization`, foundations `H-2-ab`).
 
 * `rec_denseRange` — `rec` has **dense image** in `Gᵃᵇ` (each finite-layer
   `rec_{G/U}` is surjective, `rec_surjective`, and the cone has dense range,
-  `denseRange_toAbelianizedLimit`).  `sorry -- proof: class-formations-9`.
+  `denseRange_toAbelianizedLimit`, via `dense_of_forall_exists_val_eq`).
 * `rec_ker` — `ker rec = N_G C` (`universalNorms`): `rec x = 0 ↔ (x : A) ∈ N_G C`
   (finite-layer `rec_ker` = `N_{G/U}C^U` at each layer, intersected via
-  `mem_universalNorms`).  `sorry -- proof: class-formations-9`.
+  `mem_universalNorms`).
 
 ## Reuse / faithfulness
 
@@ -172,8 +172,7 @@ omit [TotallyDisconnectedSpace G] in
 family `recLayerHom fm U` is compatible with the transition maps
 `(abelianizedDiagram G).map π : (G/U)ᵃᵇ → (G/K)ᵃᵇ` of the inverse system: this is
 the rec-form of `prop:finrec-inflation` (`finrec_rec_inflation`,
-`FiniteReciprocity.Inflation`), i.e. `rec` commutes with inflation.  Proof
-deferred to the reciprocity proof task. -/
+`FiniteReciprocity.Inflation`), i.e. `rec` commutes with inflation. -/
 -- blueprint.tex cf:rec / prop:finrec-inflation (cone naturality of `rec_{G/U}`)
 theorem recLayer_compatible {A : Rep ℤ G} (fm : FormationModule A)
     (x : classInv A) ⦃U K : OpenNormalSubgroup G⦄ (π : U ⟶ K) :
@@ -329,11 +328,6 @@ has **dense image**: each finite-layer `rec_{G/U}` is surjective
 -- blueprint.tex cf:rec (rec_G has dense image in Gᵃᵇ)
 theorem rec_denseRange {A : Rep ℤ G} (fm : FormationModule A) :
     Dense (Set.range (fun x : classInv A => recMul fm x)) := by
-  -- Length (~43 lines, rule 6): homeomorphism transport (8 lines) plus the cofiltered
-  -- density argument of `denseRange_toAbelianizedLimit` (`Abelianization.lean`), replayed for
-  -- the surjective layer maps `recLayerHom`.  A shared "surjective cone into a cofiltered limit
-  -- has dense range" lemma would serve both, but `denseRange_toAbelianizedLimit` is landed
-  -- debt-free in another module; not circular, no construction is wrong.
   -- The cone map `toAbelianizedLimit` is a continuous bijection between the
   -- compact `Gᵃᵇ` and the Hausdorff limit, hence a homeomorphism; density is
   -- preserved and reflected under it.
@@ -352,31 +346,11 @@ theorem rec_denseRange {A : Rep ℤ G} (fm : FormationModule A) :
     -- because `recMul = toAbelianizedLimit.symm ∘ (toMul ∘ recToLimit)`.
     exact toAbelianizedLimit_recMul fm x
   rw [← h.isDenseEmbedding.dense_image, himg]
-  -- It remains to show `range glimit` is dense in the limit.  This mirrors
-  -- `denseRange_toAbelianizedLimit`: each finite-layer `recLayerHom fm U` is
-  -- surjective, so on any finite set of coordinates a single `x` realises the
-  -- target family; cofiltered compatibility then transports agreement.
-  apply dense_iff_inter_open.mpr
-  rintro U ⟨s, hsO, hsv⟩ ⟨⟨spc, hspc⟩, uDefaultSpec⟩
-  simp_rw [← hsv, Set.mem_preimage] at uDefaultSpec
-  rcases (isOpen_pi_iff.mp hsO) _ uDefaultSpec with ⟨J, fJ, hJ1, hJ2⟩
-  let M := iInf (fun (j : J) => j.1.1.1)
-  have hM : M.Normal := Subgroup.normal_iInf_normal fun j => j.1.isNormal'
-  have hMOpen : IsOpen (M : Set G) := by
-    rw [Subgroup.coe_iInf]
-    exact isOpen_iInter_of_finite fun i => i.1.1.isOpen'
-  let m : OpenNormalSubgroup G := { M with isOpen' := hMOpen }
-  -- Realise the `m`-coordinate `spc m` via surjectivity of `recLayerHom fm m`.
-  obtain ⟨x, hx⟩ := recLayerHom_surjective fm m (Additive.ofMul (spc m))
-  have hvm : (Additive.toMul (recToLimit fm x)).val m = spc m := by
-    rw [recToLimit_apply_val, hx]; rfl
-  refine ⟨Additive.toMul (recToLimit fm x), ?_, x, rfl⟩
-  rw [← hsv]
-  apply hJ2
-  intro a a_in_J
-  let M_to_Na : m ⟶ a := (iInf_le (fun (j : J) => j.1.1.1) ⟨a, a_in_J⟩).hom
-  rw [← ((Additive.toMul (recToLimit fm x)).property M_to_Na), hvm]
-  exact Set.mem_of_eq_of_mem (hspc M_to_Na) (hJ1 a a_in_J).2
+  -- It remains to show `range glimit` is dense in the limit: each coordinate is realised,
+  -- since each finite-layer `recLayerHom fm m` is surjective.
+  refine dense_of_forall_exists_val_eq G _ fun m y => ?_
+  obtain ⟨x, hx⟩ := recLayerHom_surjective fm m (Additive.ofMul y)
+  exact ⟨_, ⟨x, rfl⟩, by rw [recToLimit_apply_val, hx]; rfl⟩
 
 -- blueprint.tex cf:rec (ker rec_G = N_G C)
 
@@ -486,7 +460,7 @@ finite-layer reciprocity map `rec_{G/U}` iff it is a norm from the layer `U`, i.
 identification `cohH0FixedIsoInvariants` (`H⁰(C^U) ≅ C^G`) and the identification
 of the layer norm submodule `normSubmodule (Rep.quotientToInvariants A U)` with `normImage A U`
 (both are `N_{G/U}C^U`, the former via `tateH0Norm`, the latter via
-`Representation.norm`).  Proof deferred to the layer-kernel child. -/
+`Representation.norm`; bridged by `cohH0FixedIsoInvariants_inv_mem_normSubmodule_iff`). -/
 -- blueprint.tex cf:rec / prop:finrec-rec-surj-ker (ker rec_{G/U} = N_{G/U}C^U on C^G)
 theorem recLayerHom_eq_zero_iff {A : Rep ℤ G} (fm : FormationModule A)
     (U : OpenNormalSubgroup G) (x : classInv A) :
@@ -545,8 +519,8 @@ where the right-hand side is the Pontryagin dual of the profinite/discrete group
 `≤ 0` and the discrete topology in degrees `≥ 1` (assembled in
 `NakayamaTateProfiniteTarget.lean`).  The proof — cup with `inv`, using
 `cor:profinite-cup-pairing` (`i ≤ 0`), `cor:profinite-cup-pairing-swapped`
-(`i ≥ 2`) and the stationary-limit clause (`i = 1`) — is deferred to the proof
-task `class-formations-8`. -/
+(`i ≥ 2`) and the stationary-limit clause (`i = 1`) — is assembled below
+(`nakayamaTateProfiniteNonpos` and the positive-degree legs). -/
 
 open CFT.ProfiniteCohomology in
 /-- **The degree-split blueprint topology on `Ĥⁱ(G, Hom(A,C))`** for every `i`
@@ -577,7 +551,7 @@ Both sides carry their blueprint-convention degree-split topologies
 side).  The construction of the cup-with-`inv` map and the proof that it is a
 topological isomorphism (`cor:profinite-cup-pairing` for `i ≤ 0`,
 `cor:profinite-cup-pairing-swapped` for `i ≥ 2`, the stationary-limit clause for
-`i = 1`) are deferred to the proof task `class-formations-8`. -/
+`i = 1`) are assembled from the layer legs (see the three-iso composite in the body). -/
 -- blueprint.tex cf:nakayama-tate-profinite (Prop, profinite Nakayama–Tate duality, i ≤ 0)
 noncomputable def nakayamaTateProfiniteNonpos (A : Rep ℤ G) [Module.Finite ℤ A]
     [Module.Free ℤ A] (hA : IsDiscrete A) {C : Rep ℤ G} (fm : FormationModule C) (i : ℤ)
@@ -923,7 +897,7 @@ via `tateProfiniteLayerPontryaginDualEquiv` (`class-formations-8-3-1-2`).  Assem
 (`CFT/ClassFormations/NakayamaTatePosColimitLeg.lean`), the composite of the
 Hom-side colimit identification (`e1`, `homTatePosColimitEquiv`,
 `tateProfinite_of_pos`) with the layer Nakayama–Tate colimit reconciliation
-(`e2`, `homLayerColimitDualEquiv`, deferred to `class-formations-8-3-1-3-1`). -/
+(`e2`, `homLayerColimitDualEquiv`, `NakayamaTatePosColimitLeg.lean`). -/
 noncomputable def nakayamaTateProfinitePosColimitAddEquiv (A : Rep ℤ G)
     [Module.Finite ℤ A] [Module.Free ℤ A] (hA : IsDiscrete A) {C : Rep ℤ G}
     (fm : FormationModule C) (i : ℤ) (hi : 2 ≤ i) :

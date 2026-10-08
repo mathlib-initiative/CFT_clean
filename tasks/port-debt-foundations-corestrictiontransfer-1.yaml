@@ -117,4 +117,8 @@ notes: |
   - Mathlib simps lemmas generated under `respectTransparency.types false` (e.g. `linearYonedaObj_d`)
     produce RHS terms that are not `.implicit`-type-correct; plain `rw` after them fails even with the
     flag on — plan for a restated lemma, not for `rw`.
+  - Watch for: inserting a new declaration right after an unchanged theorem changes that theorem's
+    gate block (`decl_blocks` runs to the next DECL_START line — `include`/`set_option`/keyword, not a
+    docstring), so it loses "inherited" status and its baseline hidden seam is charged; start the new
+    declaration with a DECL_START line (here `include hrep in`) or insert it elsewhere.
 

@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-residualntasidetransport-1
 title: 'Debt reduction: ResidualNTAsideTransport — 3 set_option, 0 erw: API-lemma the Pontryagin unfold, minimize/upstream
   the two carrier seams'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Module CFT.ClassFormations.ResidualNTAsideTransport has 3 scoped core set_option sites (all backward.isDefEq.respectTransparency
@@ -83,3 +83,19 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 0, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+
+  Closed 2026-10-07 (port-debt-classformations-residualntasidetransport-1).
+  Counts before -> after: set_option_core 3 -> 2 (respectTransparency 3 -> 2), erw 0 -> 0, change 0 -> 0,
+  `show … from rfl` rfl bridges 2 -> 0. Gate: GATE PASS, hidden ours 0, declared ours 0, sigdiff vs port/cft rule 5 OK.
+  Per-site outcome:
+  | # | decl | outcome |
+  |---|------|---------|
+  | 3 | nakayamaTatePontryaginEquiv_coeffModuleIso_naturality | REMOVED flag + 2 rfl bridges; uses API lemma `nakayamaTatePontryaginEquiv_apply_eq_characterModule` (+ `toAdd_ofAdd`), verdict api-lemma cited (dashboard/definitions/CFT.ClassFormations.nakayamaTatePontryaginEquiv.json, port-classformations-l48-2). Row still fails `.implicit` on Mathlib `CharacterModule` only -> RELOCATED to `<Module>::upstream::<decl>` annotation (not a reduction of the upstream seam). |
+  | 1 | nakayamaPairing_coeffModuleIso_eq | KEPT, re-annotated construction -> upstream (`CategoryTheory.ihom`, `MonoidalClosed.pre`, `Rep.ihom`). Load-bearing for `rw [Category.comp_id]`. A `set fA : (Rep.ihom A₂).obj C' ⟶ (Rep.ihom A₁).obj C'` ascription builds flag-free but only moves the crossing into a type ascription (a show-bridge) - rejected. seamcheck row is uncaptured (96-constant superset naming `CFT.Cup.tateCup`); ours-blocked strict check OK. |
+  | 2 | nakayamaTateDualIso_coeffModuleIso_naturality | KEPT, upstream (`CharacterModule`, `LinearMap.toAddMonoidHom`), annotation sharpened. Dropping `rw [AddMonoidHom.comp_apply]` builds flag-free but leaves the same seam hidden in the term. Real fix: retype the character codomain (cf. `qArrowCharacterModuleEquiv`, NakayamaMap.lean) - out of scope. |
+  No new verdict files (no CFT definition tagged or given a new API lemma); no map entries.
+  Lessons:
+  - Next time, check `git status` first in a reused worktree: an earlier session may have left the whole fix uncommitted; verify (module build, seamcheck, gate) and commit rather than redo.
+  - Next time a flag only supports `show <def> x = … from rfl` bridges, look for the def's existing `_apply_eq_*` rfl API lemma first: swapping it in removed the flag with no new verdict (the D-slot twin had already shown the shape).
+  - Watch for: removing a flag whose row still fails on Mathlib-only constants needs a top-level `<Module>::upstream::<decl>` annotation (PORT_STANDARD rule 6) - report it as RELOCATED, not reduced.
+  - Watch for: a type ascription at the `Rep.ihom` spelling (`set fA : (Rep.ihom _).obj _ ⟶ …`) "removes" the `ihom`/`Rep.ihom` carrier flag only by hiding it; the honest fix is an upstream `(ihom A).obj B = (Rep.ihom A).obj B` lemma or reducible `ihom`.

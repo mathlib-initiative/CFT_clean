@@ -12108,12 +12108,15 @@
   "task": "port-classformations-l61-1"
  },
  "CFT.ClassFormations.ResidualNTAsideTransport::backward.isDefEq.respectTransparency.types=false::nakayamaPairing_coeffModuleIso_eq": {
-  "cause": "construction",
+  "cause": "upstream",
   "needs": [
-   "CFT.Cup.tateCup"
+   "CategoryTheory.ihom",
+   "CategoryTheory.MonoidalClosed.pre",
+   "Rep.ihom"
   ],
-  "note": "port-source BUMP flag (`nakayamaTateDualIso`/`MonoidalClosed.pre` carrier seam), load-bearing. Uncaptured row: unminimised superset names `Cup.tateCup` (verdict difficult, port-cup-l22-1-1-1); cited.",
-  "task": "port-classformations-l61-1"
+  "note": "Declared flag kept (load-bearing: without it `rw [Category.comp_id]` fails, goal not type-correct at `.implicit`). `coeffModuleTateHomMap`'s statement types `(MonoidalClosed.pre ψ.hom).app C'` (codomain `(ihom A₁).obj C'`, `CategoryTheory.ihom` = `Closed.rightAdj`, a plain def) at the `(Rep.ihom A₁).obj C'` spelling that `evalPairing`/`nakayamaPairing` use; the two objects agree only by unfolding Mathlib's `ihom`/`MonoidalClosed` instance. Removing the flag via a `set fA : (Rep.ihom A₂).obj C' ⟶ (Rep.ihom A₁).obj C'` ascription builds but only moves the same crossing into a type ascription (rejected as a show-bridge). Uncaptured row (recorded set an unminimised 92-constant superset naming `CFT.Cup.tateCup`), but the ours-blocked strict check (`seam_blockours_probe.py`, 1M units) is OK: no CFT definition is load-bearing. Fix is upstream (a Mathlib `Rep.ihom_obj`-style iso/eq between `(ihom A).obj B` and `(Rep.ihom A).obj B`, or `Rep.ihom` as the `rightAdj` with `ihom` reducible).",
+  "task": "port-debt-classformations-residualntasidetransport-1",
+  "date": "2026-10-07"
  },
  "CFT.ClassFormations.ResidualNTAsideTransport::backward.isDefEq.respectTransparency.types=false::nakayamaTateDualIso_coeffModuleIso_naturality": {
   "cause": "upstream",
@@ -12121,16 +12124,18 @@
    "CharacterModule",
    "LinearMap.toAddMonoidHom"
   ],
-  "note": "port-source BUMP flag, load-bearing. Mathlib-only load-bearing set: `CharacterModule` (plain def `A →+ AddCircle`), as in InflationForwardMorphismNTNat::nakayamaTateDualIso_infMor_naturality.",
-  "task": "port-classformations-l61-1"
+  "note": "Declared flag kept (load-bearing for `rw [AddMonoidHom.comp_apply]`; dropping that rw builds flag-free but leaves the same `CharacterModule` seam hidden in the final term, so the flag stays declared). Mathlib's `CharacterModule A` is a plain def `A →+ AddCircle 1`: the `nakayamaTateDualIso … .toAddEquiv x` character (a `CharacterModule`) is applied/composed as an `→+`, which unifies only by unfolding `CharacterModule`. Same seam as `InflationForwardMorphismNTNat::nakayamaTateDualIso_infMor_naturality` and the D-slot twin `nakayamaTateDualIso_deflMor_naturality`; the real fix (retype the character codomain, cf. `CFT.FiniteReciprocity.qArrowCharacterModuleEquiv`) is upstream of this module.",
+  "task": "port-debt-classformations-residualntasidetransport-1",
+  "date": "2026-10-07"
  },
- "CFT.ClassFormations.ResidualNTAsideTransport::backward.isDefEq.respectTransparency=false::nakayamaTatePontryaginEquiv_coeffModuleIso_naturality": {
-  "cause": "construction",
+ "CFT.ClassFormations.ResidualNTAsideTransport::upstream::nakayamaTatePontryaginEquiv_coeffModuleIso_naturality": {
+  "cause": "upstream",
   "needs": [
-   "CFT.ClassFormations.nakayamaTatePontryaginEquiv"
+   "CharacterModule"
   ],
-  "note": "Unfolds `nakayamaTatePontryaginEquiv` to reach the dual-iso naturality. Verdict api-lemma (port-classformations-l48-2); cited.",
-  "task": "port-classformations-l61-1"
+  "note": "RELOCATED. The `construction` seam on `nakayamaTatePontryaginEquiv` is gone: the two inline `show … from rfl` bridges were replaced by the API lemma `nakayamaTatePontryaginEquiv_apply_eq_characterModule` (verdict api-lemma, port-classformations-l48-2) and the flag removed. The row still fails `.implicit` on Mathlib's plain-def `CharacterModule` alone (the `characterModulePontryaginDualEquiv_naturality` argument is a `CharacterModule`-typed `nakayamaTateDualIso` value used as `→+`), as in the D-slot twin `nakayamaTatePontryaginEquiv_deflMor_naturality`.",
+  "task": "port-debt-classformations-residualntasidetransport-1",
+  "date": "2026-10-07"
  },
  "CFT.Cup.TateGroupIso::upstream::tateCup_compatiblePair": {
   "cause": "upstream",

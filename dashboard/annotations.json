@@ -12692,24 +12692,6 @@
   ],
   "note": "Only Mathlib's `MulEquiv.toMonoidHom` must unfold (the `Rep.resFunctor e.toMonoidHom` naturality hypothesis); the `.types` option is load-bearing (build fails without it: unsolved goals, l64-1)."
  },
- "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeReconcile::backward.isDefEq.respectTransparency.types=false::cofinalNonposHomSideLayerResidualPrimalMatchHfixCFreePRE": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ClassFormations.layerQuotientInvariantsLinearEquiv",
-   "CFT.ClassFormations.layerQuotientInvariantsIso"
-  ],
-  "note": "seamcheck could not minimise this row (`.default` re-check ran out of heartbeats, captured=false); the `ours` part of its recorded set is the layer-collapse pair `layerQuotientInvariantsIso`/`…LinearEquiv` (verdict `api-lemma`, port-classformations-l51-2), reached through `nonposHomHfixCFreeResidualCollapseIso`/`cofinalResidualLayerCollapseIso` in the `hmor` step — cited, budget not re-spent. port-source's own marker; not load-bearing for elaboration (build green without it, l64-1), kept as the declaration. The residual coefficient identity was extracted to `nonposHomHfixCFreePRE_residual` (rule 7)."
- },
- "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeReconcile::backward.isDefEq.respectTransparency.types=false::sfixedImageVfixed": {
-  "cause": "upstream",
-  "needs": [
-   "Rep.ihom",
-   "Representation.invariants",
-   "Representation.ofQuotient",
-   "LinearMap.restrict"
-  ],
-  "note": "Only Mathlib definitions unfold (the `Rep.ihom` carrier read as linear maps, the `quotientToInvariants` subrepresentation); the `.types` option is load-bearing (rewrite fails without it, l64-1)."
- },
  "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeReconcile::backward.isDefEq.respectTransparency=false::cofinalNonposHomSideLayerResidualPrimalMatchHfixCFreePOST_alliso": {
   "cause": "upstream",
   "needs": [
@@ -12728,6 +12710,65 @@
    "CFT.ClassFormations.homFixedRepIsoOfSubgroup"
   ],
   "note": "Extracted from port-source's PRE proof (rule 7, l64-1). Its closing `rfl`s (`heL`, `hf1`, the `_congr_group` group/coefficient clauses) see through `homLayerCoeffReductionIso` (verdict `api-lemma`, port-slab-18-followup-1) and `homFixedRepIsoOfSubgroup` (verdict `difficult`, port-duality-l48-4) — the same steps the sibling Route-1 PRE declares; cited, budget not re-spent. Row uncaptured (`.default` re-check out of heartbeats); the listed set is the `ours` part of the recorded prefix."
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeReconcile::upstream::cofinalNonposHomSideLayerResidualPrimalMatchHfixCFreePRE": {
+  "cause": "upstream",
+  "needs": [
+   "LinearMap.toAddMonoidHom",
+   "HomologicalComplex.homologyFunctor",
+   "QuotientGroup.map",
+   "Representation.Equiv.symm",
+   "inhomogeneousCochains.d",
+   "FreeAddMonoid.ofList",
+   "LinearMap.mk₂",
+   "FreeAddMonoid.toList",
+   "Trans.trans",
+   "Rep.ihom",
+   "Representation.ofQuotient",
+   "HMul.hMul",
+   "addConGen",
+   "MonoidHom.mk'",
+   "Quiver.Hom",
+   "Equiv.trans",
+   "CategoryTheory.Adjunction.mk'",
+   "Representation.IntertwiningMap.comp",
+   "Rep.tensorHomEquiv",
+   "CategoryTheory.Iso.homCongr",
+   "CategoryTheory.MonoidalClosed.pre",
+   "Representation.invariants",
+   "CategoryTheory.Adjunction.mkOfHomEquiv",
+   "LinearMap.mk₂'ₛₗ",
+   "LinearMap.llcomp",
+   "CategoryTheory.TwoSquare.equivNatTrans",
+   "LinearMap.flip",
+   "CategoryTheory.ihom"
+  ],
+  "note": "RELOCATED (not a reduction): the `respectTransparency.types false` marker was deleted (build green without it, as the previous annotation recorded). seamcheck (min, captured) re-checks the proof at `.implicit` and still fails, now with needs_ours = [] — the load-bearing set is Mathlib only (the `Rep.ihom`/`CategoryTheory.ihom`/`MonoidalClosed.pre` internal-hom junction under `ihomPreIso (cofinalResidualLayerCollapseIso …)` in the `hmor` step; the CFT wrappers on that path, `nonposHomHfixCFreeResidualCollapseIso`/`cofinalResidualLayerCollapseIso`, are `@[implicit_reducible]`). Mathlib's `Rep.ihom` is not reducible; roadmap only.",
+  "task": "port-debt-classformations-cofinallayerhomtnnonposresidualprimalmatchhfixcfreereconcile-1",
+  "date": "2026-10-08"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeReconcile::upstream::sfixedImageVfixed": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.ihom",
+   "Representation.ofQuotient",
+   "MonoidHom.mk'",
+   "Quotient.liftOn'",
+   "Subgroup.subtype",
+   "Representation.invariants",
+   "LinearMap.restrict",
+   "Quotient.mk",
+   "LinearMap.domRestrict",
+   "QuotientGroup.mk'",
+   "Con.liftOn",
+   "Representation.subrepresentation",
+   "Submodule.subtype",
+   "LinearMap.codRestrict",
+   "Con.lift"
+  ],
+  "note": "RELOCATED (not a reduction): the `respectTransparency.types false` marker was deleted; the proof now states `happ` in the goal's spelling (a typed `have` over `LinearMap.congr_fun hcomm a`, instead of `simp only [LinearMap.comp_apply] at happ`, which did not fire on the `hV2` module instances without the flag). seamcheck (min, captured) still fails at `.implicit` with Mathlib-only needs: applying the invariants membership `y.2` as a function reads `Representation.invariants` of the `Rep.ihom` subrepresentation as a Π-type (NOT-A-PI). No CFT definition involved; roadmap only.",
+  "task": "port-debt-classformations-cofinallayerhomtnnonposresidualprimalmatchhfixcfreereconcile-1",
+  "date": "2026-10-08"
  },
  "CFT.ClassFormations.NakayamaTateNonposResidualASideLeg::backward.isDefEq.respectTransparency=false::cofinalNonposASidePrimalMatch": {
   "cause": "upstream",

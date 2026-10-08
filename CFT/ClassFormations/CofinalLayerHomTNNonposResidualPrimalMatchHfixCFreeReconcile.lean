@@ -252,7 +252,6 @@ theorem nonposHomHfixCFreePRE_residual (i : ℤ) (V W : OpenNormalSubgroup G)
 
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Honest (hfixC-free) PRE reconciliation lemma** (source side) for the nonpos
 deflation transport — the honest analogue of
 `cofinalNonposHomSideLayerResidualPrimalMatchPRE`, carrying ONLY `hfixA`.
@@ -331,8 +330,7 @@ theorem cofinalNonposHomSideLayerResidualPrimalMatchHfixCFreePRE (i : ℤ)
           ≫ residualNonposHomCollapseCoeffMor A C V W hVW hfixA
         = nonposCoeffTransportMor A C V W hVW hfixA ≫ P.inv := by
     rw [residualNonposHomCollapseCoeffMor, hP, nonposHomHfixCFreeResidualCollapseIso]
-    simp only [Iso.trans_inv, Functor.mapIso_inv, Functor.mapIso_hom, Iso.symm_inv,
-      Category.assoc, Iso.inv_hom_id_assoc]
+    simp only [Iso.trans_inv, Functor.mapIso_hom, Iso.inv_hom_id_assoc]
     rfl
   -- Fold: `ψ_tate ≫ CP(e, P).inv = ψ_tate ≫ mapIso(P).inv ≫ CP(e, refl).inv` (`hCP`), then
   -- both sides are `map (_ ≫ _) ≫ CP(e, refl).inv`, equal by `hmor`.
@@ -401,7 +399,6 @@ lemma reindexAinvMap_apply_coe (V W : OpenNormalSubgroup G)
   rfl
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The values of an `S₂ = quotOfQuot W V`-fixed element `y` of `ihom(A^W)(C^W)` are
 `V`-fixed (so land in `C^V`); needs only `hfixA` (via `A^W.ρ (mk' W v) = id`). -/
 lemma sfixedImageVfixed (V W : OpenNormalSubgroup G)
@@ -445,8 +442,14 @@ lemma sfixedImageVfixed (V W : OpenNormalSubgroup G)
     apply Subtype.ext
     change A.ρ v.1 a.1 = a.1
     exact hfixA a.1 v.1 v.2
-  have happ := LinearMap.congr_fun hcomm a
-  simp only [LinearMap.comp_apply] at happ
+  have happ : (show (Rep.quotientToInvariants A (W : Subgroup G)).V →ₗ[ℤ]
+        (Rep.quotientToInvariants C (W : Subgroup G)).V from y.1)
+        ((Rep.quotientToInvariants A (W : Subgroup G)).ρ
+          (QuotientGroup.mk' (W : Subgroup G) v.1) a)
+      = (Rep.quotientToInvariants C (W : Subgroup G)).ρ (QuotientGroup.mk' (W : Subgroup G) v.1)
+        ((show (Rep.quotientToInvariants A (W : Subgroup G)).V →ₗ[ℤ]
+          (Rep.quotientToInvariants C (W : Subgroup G)).V from y.1) a) :=
+    LinearMap.congr_fun hcomm a
   rw [haa] at happ
   have hcoe := congrArg (fun z => (z : (Rep.quotientToInvariants C (W : Subgroup G)).V).1) happ
   change _ = (C.ρ v.1 _) at hcoe
@@ -488,7 +491,6 @@ lemma collapseReindexA_reindexAinvMap (V W : OpenNormalSubgroup G)
   apply Subtype.ext
   rw [collapseReindexA_coe_coe, reindexAinvMap_apply_coe]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Explicit fixed-layer preimage of the honest layer-compat morphism.**  Given a
 `quotOfQuot(W,V)`-fixed `y : ihom(A^W)(C^W)`, this builds the `q̄.ker`-fixed element
 `x1 : Hom(A^V-par, C^V-par)` with `x1 b = (y (reindexAinvMap b) : C^W).1`, valued in
@@ -577,8 +579,7 @@ noncomputable def residualNonposHomLayerCompatPreimage (V W : OpenNormalSubgroup
     (fun b => (Representation.mem_invariants _ _).2
       (fun v => by
         have h := sfixedImageVfixed A C V W hVW hfixA y (reA b) v
-        simpa only [x1core, yL, MonoidHom.comp_apply, LinearMap.comp_apply,
-          Submodule.subtype_apply, Subgroup.coe_subtype] using h))
+        exact h))
   -- codRestrict into `C^V-par` (`N_V = ⊥` acts trivially)
   let x1 : (Rep.quotientToInvariants (Rep.quotientToInvariants A (V : Subgroup G))
         ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))).V →ₗ[ℤ]

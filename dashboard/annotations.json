@@ -13686,65 +13686,56 @@
   "task": "port-debt-profinitecohomology-tatecorlayerbridgecollapse-1"
  },
  "CFT.ClassFormations.CofinalLayerHomTNNonposStepC::backward.isDefEq.respectTransparency.types=false::fixedRepMap_ihomTrivialObjIso_comp_evalZC": {
-  "cause": "construction",
+  "cause": "upstream",
   "needs": [
-   "CFT.ClassFormations.trivialQuotInvIso"
+   "CategoryTheory.ihom"
   ],
-  "note": "port-source BUMP `.types` flag (extracted with the `hcomp` square from `tateCohMap_fixedRepMap_tateZeroπ_eq_domainEvalSrc`), load-bearing: without it the first `rw [Rep.hom_inv_leftUnitor]`/`unitIsoSelf_hom_factor` chain fails (`Did not find an occurrence of the pattern Hom.hom (λ_ ?m).inv`), because the composite's factors join `Rep.ihom`-typed and `CategoryTheory.ihom`-typed carriers (Mathlib's `MonoidalClosed (Rep k G)` instance; upstream). Minimised `needs_ours` after tagging `ihomTrivialObjIso` (this task): only `trivialQuotInvIso`, through the closing `show … (trivialQuotInvIso U).symm.hom … 1 = 1 from rfl`; its verdict exists (api-lemma, `trivialQuotInvIso_hom_hom_apply`, task port-debt-classformations-cofinallayerhomtnnonposdomain-1) — cited, not re-attempted. The flag stays for the upstream carrier junction whatever this definition does.",
-  "task": "port-classformations-l72-1"
+  "note": "port-source BUMP `.types` flag, load-bearing for the upstream carrier junction only: deleting it (`lake env lean` on a copy, 2026-10-08) breaks the opening chain at `erw [Rep.hom_inv_leftUnitor]` (`Did not find an occurrence of the pattern Hom.hom (λ_ ?m).inv`: the composite's factors join `Rep.ihom`-typed and `CategoryTheory.ihom`-typed carriers through Mathlib's `MonoidalClosed (Rep k G)` instance). Flipped construction→upstream by task port-debt-classformations-cofinallayerhomtnnonposstepc-1: the closing `show … (trivialQuotInvIso U).symm.hom … 1 = 1 from rfl` is now the named rewrite `trivialQuotInvIso_symm_hom_hom_apply` + `trivialQuotInvLinearEquiv_symm_apply_coe` (new rfl API lemmas, CofinalLayerF2Collapse), and the former `erw [ihomPreIso_hom_hom_apply]` is plain `rw [ihomPreIso_hom_hom_apply_ihom]`. Re-measured `seamcheck --cache none` (.lake/seams.json): declared, captured, needs_ours = [] (was [trivialQuotInvIso]); needs are Mathlib-only (CategoryTheory.ihom, Rep.ihom, MonoidalClosed.unitIsoSelf, TensorProduct.curry/lift.equiv, LinearMap.flip/mk₂, Rep.mkIso, …).",
+  "task": "port-debt-classformations-cofinallayerhomtnnonposstepc-1"
  },
  "CFT.ClassFormations.CofinalLayerHomTNNonposStepC::backward.isDefEq.respectTransparency.types=false::tateCohMap_fixedRepMap_tateZeroπ_eq_domainEvalSrc": {
   "cause": "upstream",
   "needs": [
    "CategoryTheory.ihom"
   ],
-  "note": "port-source BUMP `.types` flag, load-bearing: without it `simp only [Functor.map_comp, …] at hz` cannot split `(tateCohomologyFunctor 0).map` of the `hcomp` composite (its middle objects are `(Rep.ihom A).obj B` on one side and `(ihom A).obj B` on the other; they agree only by unfolding Mathlib's `CategoryTheory.ihom` through the `MonoidalClosed (Rep k G)` instance), and the closing `congrArg … hz` is ill-typed. seamcheck: declared, minimised needs `[CategoryTheory.ihom]`, no CFT definition.",
-  "task": "port-classformations-l72-1"
+  "note": "port-source BUMP `.types` flag, load-bearing: without it `simp only [Functor.map_comp, …] at hz` cannot split `(tateCohomologyFunctor 0).map` of the `hcomp` composite (its middle objects are `(Rep.ihom A).obj B` on one side and `(ihom A).obj B` on the other; they agree only by unfolding Mathlib's `CategoryTheory.ihom` through the `MonoidalClosed (Rep k G)` instance), and the closing `congrArg … hz` is ill-typed. seamcheck: declared, minimised needs `[CategoryTheory.ihom]`, no CFT definition. Re-measured by task port-debt-classformations-cofinallayerhomtnnonposstepc-1 (`seamcheck --cache none`, .lake/seams.json, 2026-10-08): still declared, captured, needs = [CategoryTheory.ihom], needs_ours = [].",
+  "task": "port-debt-classformations-cofinallayerhomtnnonposstepc-1"
  },
  "CFT.ClassFormations.CofinalLayerHomTNNonposStepC::erw=::fixedRepMap_ihomTrivialObjIso_comp_evalZC": {
   "cause": "upstream",
   "needs": [
    "CategoryTheory.ihom"
   ],
-  "reason": "`erw [Rep.hom_inv_leftUnitor]`: the left-unitor factor of `unitIsoSelf_hom_factor` is typed at `(ihom 𝟙_).obj _`, the lemma at `Rep`'s tensor unit carrier: `rw` fails with `Did not find an occurrence of the pattern`. Tested one site per compile (`lake env lean` on a copy with that `erw` → `rw`): 1 of 6 port-source sites demoted (`Rep.hom_comp, IntertwiningMap.comp_apply`) and `Rep.ihom_ev_app_hom` split off as `rw`; this one fails.",
+  "reason": "`erw [Rep.hom_inv_leftUnitor]`: the left-unitor factor of `unitIsoSelf_hom_factor` is typed at `(ihom 𝟙_).obj _`, the lemma at `Rep`'s tensor unit carrier: `rw` fails with `Did not find an occurrence of the pattern`. Tested one site per compile (`lake env lean` on a copy with that `erw` → `rw`): 1 of 6 port-source sites demoted (`Rep.hom_comp, IntertwiningMap.comp_apply`) and `Rep.ihom_ev_app_hom` split off as `rw`; this one fails. Re-tested by task port-debt-classformations-cofinallayerhomtnnonposstepc-1 (2026-10-08, one site per compile, `lake env lean` on a copy with that `erw` → `rw`): still fails with `Did not find an occurrence of the pattern`; the former third site (`erw [ihomPreIso_hom_hom_apply]`) is now plain `rw [ihomPreIso_hom_hom_apply_ihom]` (Rep.ihom-spelled API lemma, CofinalLayerHomTNNonposRecon).",
   "fix": "Upstream: an `implicit_reducible` spelling of `(ihom A).obj B` as `(Rep.ihom A).obj B` in Mathlib (or CFT statements of `ihomPreIso`/`evalZC` at `Rep.ihom`).",
-  "task": "port-classformations-l72-1"
+  "task": "port-debt-classformations-cofinallayerhomtnnonposstepc-1"
  },
  "CFT.ClassFormations.CofinalLayerHomTNNonposStepC::erw=::fixedRepMap_ihomTrivialObjIso_comp_evalZC::1": {
   "cause": "upstream",
   "needs": [
    "CategoryTheory.ihom"
   ],
-  "reason": "`erw [TensorProduct.uncurry_apply]`: after `rw [Rep.ihom_ev_app_hom]` (demoted from `erw`) the uncurried map is spelled through the `Rep.ihom` carrier's `LinearMap.module`; `rw` fails to find the pattern. Tested one site per compile (`lake env lean` on a copy with that `erw` → `rw`): 1 of 6 port-source sites demoted (`Rep.hom_comp, IntertwiningMap.comp_apply`) and `Rep.ihom_ev_app_hom` split off as `rw`; this one fails.",
+  "reason": "`erw [TensorProduct.uncurry_apply]`: after `rw [Rep.ihom_ev_app_hom]` (demoted from `erw`) the uncurried map is spelled through the `Rep.ihom` carrier's `LinearMap.module`; `rw` fails to find the pattern. Tested one site per compile (`lake env lean` on a copy with that `erw` → `rw`): 1 of 6 port-source sites demoted (`Rep.hom_comp, IntertwiningMap.comp_apply`) and `Rep.ihom_ev_app_hom` split off as `rw`; this one fails. Re-tested by task port-debt-classformations-cofinallayerhomtnnonposstepc-1 (2026-10-08, one site per compile, `lake env lean` on a copy with that `erw` → `rw`): still fails with `Did not find an occurrence of the pattern`; the former third site (`erw [ihomPreIso_hom_hom_apply]`) is now plain `rw [ihomPreIso_hom_hom_apply_ihom]` (Rep.ihom-spelled API lemma, CofinalLayerHomTNNonposRecon).",
   "fix": "Upstream: an `implicit_reducible` spelling of `(ihom A).obj B` as `(Rep.ihom A).obj B` in Mathlib (or CFT statements of `ihomPreIso`/`evalZC` at `Rep.ihom`).",
-  "task": "port-classformations-l72-1"
+  "task": "port-debt-classformations-cofinallayerhomtnnonposstepc-1"
  },
  "CFT.ClassFormations.CofinalLayerHomTNNonposStepC::erw=::fixedRepMap_ihomTrivialObjIso_comp_evalZC::2": {
   "cause": "upstream",
   "needs": [
    "CategoryTheory.ihom"
   ],
-  "reason": "`erw [ihomPreIso_hom_hom_apply]`: the `ihomPreIso` factor's argument is typed at `CategoryTheory.ihom` (its statement) while the goal carries `Rep.ihom` from `homFixedRepIso`; `rw` fails to find the pattern. Tested one site per compile (`lake env lean` on a copy with that `erw` → `rw`): 1 of 6 port-source sites demoted (`Rep.hom_comp, IntertwiningMap.comp_apply`) and `Rep.ihom_ev_app_hom` split off as `rw`; this one fails.",
+  "reason": "`erw [Rep.tensorHomEquiv_apply]`: `Rep.homEquiv_def` leaves `tensorHomEquiv` at the `Rep.ihom` spelling vs the lemma's `ihom`; `rw` fails to find the pattern. Tested one site per compile (`lake env lean` on a copy with that `erw` → `rw`): 1 of 6 port-source sites demoted (`Rep.hom_comp, IntertwiningMap.comp_apply`) and `Rep.ihom_ev_app_hom` split off as `rw`; this one fails. Re-tested by task port-debt-classformations-cofinallayerhomtnnonposstepc-1 (2026-10-08, one site per compile, `lake env lean` on a copy with that `erw` → `rw`): still fails with `Did not find an occurrence of the pattern`; the former third site (`erw [ihomPreIso_hom_hom_apply]`) is now plain `rw [ihomPreIso_hom_hom_apply_ihom]` (Rep.ihom-spelled API lemma, CofinalLayerHomTNNonposRecon).",
   "fix": "Upstream: an `implicit_reducible` spelling of `(ihom A).obj B` as `(Rep.ihom A).obj B` in Mathlib (or CFT statements of `ihomPreIso`/`evalZC` at `Rep.ihom`).",
-  "task": "port-classformations-l72-1"
+  "task": "port-debt-classformations-cofinallayerhomtnnonposstepc-1"
  },
  "CFT.ClassFormations.CofinalLayerHomTNNonposStepC::erw=::fixedRepMap_ihomTrivialObjIso_comp_evalZC::3": {
   "cause": "upstream",
   "needs": [
    "CategoryTheory.ihom"
   ],
-  "reason": "`erw [Rep.tensorHomEquiv_apply]`: `Rep.homEquiv_def` leaves `tensorHomEquiv` at the `Rep.ihom` spelling vs the lemma's `ihom`; `rw` fails to find the pattern. Tested one site per compile (`lake env lean` on a copy with that `erw` → `rw`): 1 of 6 port-source sites demoted (`Rep.hom_comp, IntertwiningMap.comp_apply`) and `Rep.ihom_ev_app_hom` split off as `rw`; this one fails.",
+  "reason": "`erw [Rep.hom_ofHom]`: the `Rep.ofHom` node carries the pinned `.hV2` module instance; `rw` fails to find the pattern. Tested one site per compile (`lake env lean` on a copy with that `erw` → `rw`): 1 of 6 port-source sites demoted (`Rep.hom_comp, IntertwiningMap.comp_apply`) and `Rep.ihom_ev_app_hom` split off as `rw`; this one fails. Re-tested by task port-debt-classformations-cofinallayerhomtnnonposstepc-1 (2026-10-08, one site per compile, `lake env lean` on a copy with that `erw` → `rw`): still fails with `Did not find an occurrence of the pattern`; the former third site (`erw [ihomPreIso_hom_hom_apply]`) is now plain `rw [ihomPreIso_hom_hom_apply_ihom]` (Rep.ihom-spelled API lemma, CofinalLayerHomTNNonposRecon).",
   "fix": "Upstream: an `implicit_reducible` spelling of `(ihom A).obj B` as `(Rep.ihom A).obj B` in Mathlib (or CFT statements of `ihomPreIso`/`evalZC` at `Rep.ihom`).",
-  "task": "port-classformations-l72-1"
- },
- "CFT.ClassFormations.CofinalLayerHomTNNonposStepC::erw=::fixedRepMap_ihomTrivialObjIso_comp_evalZC::4": {
-  "cause": "upstream",
-  "needs": [
-   "CategoryTheory.ihom"
-  ],
-  "reason": "`erw [Rep.hom_ofHom]`: the `Rep.ofHom` node carries the pinned `.hV2` module instance; `rw` fails to find the pattern. Tested one site per compile (`lake env lean` on a copy with that `erw` → `rw`): 1 of 6 port-source sites demoted (`Rep.hom_comp, IntertwiningMap.comp_apply`) and `Rep.ihom_ev_app_hom` split off as `rw`; this one fails.",
-  "fix": "Upstream: an `implicit_reducible` spelling of `(ihom A).obj B` as `(Rep.ihom A).obj B` in Mathlib (or CFT statements of `ihomPreIso`/`evalZC` at `Rep.ihom`).",
-  "task": "port-classformations-l72-1"
+  "task": "port-debt-classformations-cofinallayerhomtnnonposstepc-1"
  },
  "CFT.Duality.CoordinateAgreementNonpos::backward.isDefEq.respectTransparency=false::codomainDualBridge_thetaLeZeroCts_apply_layer": {
   "cause": "upstream",

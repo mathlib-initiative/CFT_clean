@@ -116,6 +116,17 @@ lemma ihomPreIso_hom_hom_apply {X Y : Rep k G0} (e : X ≅ Y) (Z : Rep k G0)
       = g (e.hom.hom.toLinearMap x) :=
   pre_app_hom_apply e.hom g x
 
+/-- `ihomPreIso_hom_hom_apply` stated at the goal spelling consumers meet: the source vector lives
+in the `Rep.ihom`-spelled carrier, and no `show … from` cast, so plain `rw` matches where the
+`CategoryTheory.ihom`-spelled form needs `erw`. -/
+-- blueprint.tex tn:nakayama-tate (Hom form) — ihomPreIso action on vectors
+lemma ihomPreIso_hom_hom_apply_ihom {X Y : Rep k G0} (e : X ≅ Y) (Z : Rep k G0)
+    (g : ((Rep.ihom Y).obj Z).V) (x : X.V) :
+    DFunLike.coe (F := X.V →ₗ[k] Z.V)
+        (Rep.Hom.hom (A := (Rep.ihom Y).obj Z) (B := (ihom X).obj Z) (ihomPreIso e Z).hom g) x
+      = DFunLike.coe (F := Y.V →ₗ[k] Z.V) g (e.hom.hom.toLinearMap x) :=
+  ihomPreIso_hom_hom_apply e Z g x
+
 /-- **Action of `(Rep.ihom X).mapIso` on a vector** (pointwise): the covariant
 internal-hom transport postcomposes with `g.hom`.  Definitional (`Rep.ihom.map` is
 `LinearMap.llcomp`). -/

@@ -148,6 +148,19 @@ theorem trivialQuotInvIso_hom_hom_apply (M : Subgroup H) [M.Normal]
     (trivialQuotInvIso M).hom.hom x = trivialQuotInvLinearEquiv M x :=
   rfl
 
+/-- The inverse map of `trivialQuotInvIso` is the inverse of `trivialQuotInvLinearEquiv` (API
+lemma, inverse direction of `trivialQuotInvIso_hom_hom_apply`). -/
+theorem trivialQuotInvIso_symm_hom_hom_apply (M : Subgroup H) [M.Normal]
+    (y : Rep.trivial ℤ (H ⧸ M) ℤ) :
+    (trivialQuotInvIso M).symm.hom.hom y = (trivialQuotInvLinearEquiv M).symm y :=
+  rfl
+
+/-- The inverse of `trivialQuotInvLinearEquiv` is the inclusion `z ↦ z` of `ℤ` into its
+`M`-invariants (API lemma: consumers rewrite with it instead of unfolding the equivalence). -/
+theorem trivialQuotInvLinearEquiv_symm_apply_coe (M : Subgroup H) (z : ℤ) :
+    ((trivialQuotInvLinearEquiv M).symm z : ℤ) = z :=
+  rfl
+
 end Aside
 
 /-- **A-side `Zrep` collapse.**  For `A = ℤ` trivial over `G`, the iterated fixed

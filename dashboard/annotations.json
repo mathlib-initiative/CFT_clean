@@ -4851,6 +4851,50 @@
   "task": "port-duality-l07-1",
   "date": "2026-10-01"
  },
+ "CFT.Duality.DeflationChainMapNeg::upstream::deflCoeffNeg_hom_coe": {
+  "cause": "upstream",
+  "needs": [
+   "Eq.mpr",
+   "Representation.Coinvariants.instAddCommGroup._aux_8",
+   "Representation.ofQuotient",
+   "MonoidHom.mk'",
+   "Quotient.liftOn'",
+   "CategoryTheory.eqToHom",
+   "Rep.mkIso",
+   "Quotient.mk",
+   "Representation.Coinvariants",
+   "Representation.Equiv.mk",
+   "Representation.Coinvariants.instModule._aux_1",
+   "QuotientGroup.mk'",
+   "Con.liftOn",
+   "Representation.Coinvariants.instAddCommGroup._aux_1",
+   "Con.lift",
+   "Representation.IntertwiningMap.id"
+  ],
+  "note": "RELOCATED, not reduced (PORT_STANDARD rule 6): the row was already a hidden Mathlib-only FAIL before this task (seamcheck .lake/seams-before.json). Its two `erw` were forced by one Mathlib defeq: the middle object of `toCoinvariantsMkQ ≫ (resFunctor (mk' Q)).map _` inside `deflCoeffNeg` is `Rep.toCoinvariants X Q` on one side and `Rep.res (mk' Q) (Rep.quotientToCoinvariants X Q)` on the other, equal only by unfolding the plain Mathlib def `Representation.ofQuotient` (Mathlib's own convention: `Rep.resOfQuotientIso := Iso.refl _`). The erw are gone: the step now rewrites with the generic `toCoinvariantsMkQ_comp_resFunctor_map_hom_apply`, which carries the seam once. Remaining needs are Mathlib-only (ofQuotient, Con.lift, Coinvariants instances, eqToHom/Rep.mkIso from the relabel steps).",
+  "task": "port-debt-duality-deflationchainmapneg-1",
+  "date": "2026-10-08"
+ },
+ "CFT.Duality.DeflationChainMapNeg::upstream::toCoinvariantsMkQ_comp_resFunctor_map_hom_apply": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.Coinvariants.instAddCommGroup._aux_8",
+   "Representation.ofQuotient",
+   "MonoidHom.mk'",
+   "Quotient.liftOn'",
+   "Quotient.mk",
+   "Representation.Coinvariants",
+   "Representation.Coinvariants.instModule._aux_1",
+   "QuotientGroup.mk'",
+   "Con.liftOn",
+   "Representation.Coinvariants.instAddCommGroup._aux_1",
+   "Representation.Coinvariants.instAddCommGroup._aux_3",
+   "Con.lift"
+  ],
+  "note": "Statement-level Mathlib seam, isolated on purpose: the composite `B.toCoinvariantsMkQ S ≫ (Rep.resFunctor (mk' S)).map p` only typechecks because `Rep.toCoinvariants B S` and `Rep.res (mk' S) (Rep.quotientToCoinvariants B S)` agree by unfolding `Representation.ofQuotient` (plain Mathlib def; Mathlib's `Rep.resOfQuotientIso := Iso.refl _` relies on the same defeq). No CFT constant is involved. Upstream fix: a Mathlib `Rep.toCoinvariantsMkQ` variant landing in `res (mk' S) (quotientToCoinvariants B S)`, or this lemma itself upstreamed.",
+  "task": "port-debt-duality-deflationchainmapneg-1",
+  "date": "2026-10-08"
+ },
  "CFT.Duality.DeflationChainMapNegContinuous::upstream::termTopology_continuous_deflNegTermMap": {
   "cause": "upstream",
   "needs": [

@@ -77,6 +77,9 @@ notes: |
     induction replaced by `ContinuousAddMonoidHom.nsmul_apply`. All proofs now ≤ 81 lines, each > 40 carries the
     three-questions comment.
 
+  Gate: `bash scripts/port-gate.sh` → GATE PASS (hidden ours 0, declared ours 0). One TateLES row, the unchanged
+  `tateProfiniteLES_exact₂`, was HB-TIMEOUT in the ours-blocked check (undecided, inherited; exempt as unchanged).
+
   Lessons:
   - Next time, try deleting a source `set_option … .types false in` marker first: it was a bump-era knob that was
     not load-bearing here (the build stayed green without it), so there was nothing to annotate.

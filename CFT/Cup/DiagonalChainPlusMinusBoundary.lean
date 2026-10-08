@@ -222,24 +222,29 @@ theorem term2_reindexDiag_boundary_termIso_inv_single
   rw [eqToHom_termIso_inv_single' k H ((n : ℤ) + -1 + 1) ((n : ℤ) + (-1 + 1)) (by omega) c]
   conv in (Rep.Hom.hom (phiNonneg k H ((↑n : ℤ)).toNat (-1 + 1).toNat)) _ =>
     rw [eqToHom_termIso_inv_single']
-  -- BUMP (A.1): the tuple is typed `Fin (termEntries ↑(p+q)) → H` while the lemma binder is
-  -- `Fin (p + q + 1) → H` (`termEntries` is a `def`); `rw` no longer unifies them (and a bare
-  -- `erw` whnf-times out), so state the instance with the goal's binder type and `rw` with it.
-  have key := phiNonneg_hom_termIso_inv_single k H ((↑n : ℤ)).toNat (-1 + 1).toNat
+  -- The tuple is typed `Fin (termEntries ↑(p+q)) → H` (the `termIso` carrier), so use the
+  -- primed restatement `phiNonneg_hom_termIso_inv_single'`, whose binder has that type: a plain
+  -- `rw` then matches (the unprimed lemma's literal `Fin (p + q + 1)` binder did not match
+  -- under plain `rw`).
+  have key := phiNonneg_hom_termIso_inv_single' k H ((↑n : ℤ)).toNat (-1 + 1).toNat
     (fun i =>
       c (Fin.cast (show termEntries ((n : ℤ) + (-1 + 1)) = termEntries ((n : ℤ) + -1 + 1) by
             congr 1; ring)
         (Fin.cast (show termEntries (↑((↑n : ℤ).toNat + (-1 + 1).toNat))
               = termEntries ((n : ℤ) + (-1 + 1)) by congr 1)
           i)))
-  erw [key]
+  rw [key]
   rw [Representation.IntertwiningMap.tensor_apply,
     Representation.IntertwiningMap.tensor_apply]
   refine congr_arg₂ (· ⊗ₜ[k] ·) ?_ ?_
   · simp only [Rep.hom_id, Representation.IntertwiningMap.id_apply]
-    -- BUMP (A.1): the tuple `(phiNonnegBasis …).1 : Fin (a + 1) → H` sits at the
-    -- `Fin (termEntries ↑a) → H` carrier; instantiate the lemma so `rw` matches.
-    erw [eqToHom_termIso_inv_single' k H (↑((↑n : ℤ).toNat)) (↑n) (by omega)]
+    -- The tuple `(phiNonnegBasis …).1 : Fin (a + 1) → H` is literal-typed, so the `_ofNat`
+    -- restatement of `eqToHom_termIso_inv_single'` matches it under plain `rw`; the residual
+    -- `Fin.cast`-vs-`finCongr` / `∘`-vs-lambda relabelling is unfolded by `finCongr_apply` and
+    -- `Function.comp_def`, after which the goal closes by `rfl` at implicit transparency.
+    rw [eqToHom_termIso_inv_single_ofNat k H ((↑n : ℤ).toNat) (↑n) (by omega)]
+    simp only [finCongr_apply, Function.comp_def]
+    rfl
   · have h2 := congrArg (fun x => (termIso k H (-1)).inv.hom x)
       (termIso_d_seam k H
         (phiNonnegBasis (H := H) ((↑n : ℤ)).toNat (-1 + 1).toNat

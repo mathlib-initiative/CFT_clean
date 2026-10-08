@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-cup-diagonalchainplusminusboundary-1
 title: 'Debt reduction: CFT/Cup/DiagonalChainPlusMinusBoundary.lean — 0 set_option, 2 erw: restate phiNonneg/eqToHom termIso-single
   lemmas at the goal spelling'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The landed module CFT/Cup/DiagonalChainPlusMinusBoundary.lean carries 0 scoped core set_option, 2 erw, and 0 change.
@@ -124,3 +124,34 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 0, "erw": 2, "change": 0, "heartbeats_or_recdepth": 0, "respectTransparency": 0}.
+
+  Session 2026-10-07 (worker, worktree_000671): DONE.
+  Counts CFT/Cup/DiagonalChainPlusMinusBoundary.lean before -> after: set_option_core 0 -> 0, erw 2 -> 0,
+  change 0 -> 0 (no flags, no file-level options, no sorry).
+  Per-site outcome:
+  | site | fix | result |
+  |------|-----|--------|
+  | 235 `erw [key]` | new API lemma `phiNonneg_hom_termIso_inv_single'` (CFT/Cup/DiagonalSeamSubstrate.lean, binder `Fin (termEntries ↑(p+q)) → H`, proof = the unprimed lemma by defeq); `have key := …'` then plain `rw [key]` | removed |
+  | 242 `erw [eqToHom_termIso_inv_single' …]` | new API lemma `eqToHom_termIso_inv_single_ofNat` (CFT/Cup/Diagonal.lean, tuple at literal `Fin (m+1) → H`, proof = primed lemma by defeq); plain `rw`, then `simp only [finCongr_apply, Function.comp_def]; rfl` closes the residual `Fin.cast`-vs-`finCongr` / `∘`-vs-lambda relabelling at implicit level (round 2: a bare default-level `rfl` there unfolded `finCongr` and failed the absorber test; it was erw's default-transparency rewrite, not its `with_reducible` trailing rfl, that had absorbed the relabelling) | removed |
+  No definitions tagged; cited existing verdicts (termEntries, termIso, phiNonneg, phiNonnegBasis: tagged).
+  seamcheck (3 modules): both new lemmas pass at .implicit; term2_reindexDiag_boundary_termIso_inv_single row
+  still fails on Mathlib-only needs (Eq.mpr, eqToHom, IntertwiningMap.comp/id, finCongr) — already covered by its
+  existing upstream annotation; hidden ours in the 3 modules = 1 (Diagonal::diagonalφ_counit_hom_single,
+  pre-existing, annotated, untouched). sigdiff rule 5 OK on all three files.
+  Lessons:
+  - Next time an `erw` exists only because a tuple's carrier is `Fin (termEntries ↑m)` vs literal `Fin (m+1)`, add a
+    one-line restatement lemma (proof term = original lemma) at the goal's spelling; it compiles instantly and seamchecks clean.
+  - After turning an erw into rw via a restatement lemma, a leftover `Fin.cast`-vs-`finCongr` / `∘`-vs-lambda goal closes
+    at implicit level with `simp only [finCongr_apply, Function.comp_def]; rfl`. A bare default-level `rfl` there unfolds
+    `finCongr` and fails the absorber test (`with_implicit rfl` fails) — always run the absorber test on new terminal closers.
+  - Do not write the token `erw` in comments inside a declaration body: seamcheck's `\berw\b` marker scan reads comments
+    and keeps reporting `weak_markers: ['erw']` for a site that no longer exists.
+  - Prototype helper lemmas inline in the consumer module first (one 5 s rebuild per try), then relocate to the
+    defining module once green; relocation into Diagonal.lean cost a ~12 min full rebuild (`lake build`, two 600 s calls).
+
+  Round 2 (reviewer feedback, same worktree): site 242 closer replaced by
+  `simp only [finCongr_apply, Function.comp_def]` + `rfl`; absorber test on the final text (both wrapped in
+  `with_implicit`, scratch copy under .lake/) compiles with no errors. Comments reworded (no `erw` token in the body).
+  seamcheck CFT.Cup.DiagonalChainPlusMinusBoundary: term2 row needs = [Eq.mpr, eqToHom, IntertwiningMap.comp,
+  IntertwiningMap.id], needs_ours = [], weak_markers = [] — `finCongr` is no longer needed by the row; the existing
+  upstream annotation (needs finCongr) is left untouched as instructed.

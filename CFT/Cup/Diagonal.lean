@@ -404,6 +404,19 @@ lemma eqToHom_termIso_inv_single' (a b : ℤ) (h : a = b)
   subst h
   simp
 
+/-- Nonneg-literal restatement of `eqToHom_termIso_inv_single'`: the domain tuple
+sits at the literal `Fin (m + 1) → H` (matching `phiNonnegBasis`'s output type)
+rather than `Fin (termEntries ↑m)`, so a plain `rw` matches a goal whose single is
+literal-typed.  Defeq to the primed lemma by `termEntries_ofNat`. -/
+lemma eqToHom_termIso_inv_single_ofNat (m : ℕ) (b : ℤ) (h : (m : ℤ) = b)
+    (c : Fin (m + 1) → H) :
+    (eqToHom (show (X).X (↑m) = (X).X b by rw [h])).hom
+        ((termIso k H (↑m)).inv.hom (MonoidAlgebra.single c 1))
+      = (termIso k H b).inv.hom
+          (MonoidAlgebra.single (fun i => c (Fin.cast (by rw [h]
+            : termEntries b = termEntries (↑m)) i)) 1) :=
+  eqToHom_termIso_inv_single' k H (↑m) b h c
+
 omit [Finite H] [DecidableEq H] in
 /-- **Codomain-transport bridge for the RHS1 leg** (first tensor factor).  The
 codomain relabel `eqToHom : X_a ≅ X_b` inserted by `reindexDiag` on the first

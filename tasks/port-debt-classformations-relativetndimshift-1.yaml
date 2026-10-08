@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-relativetndimshift-1
 title: 'Debt reduction: CFT.ClassFormations.RelativeTNDimShift — 1 set_option, 0 erw: verify-and-annotate the lone upstream
   respectTransparency seam'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The module carries exactly one scoped core flag (`backward.isDefEq.respectTransparency false` on `h0ShortComplex_exact`,
@@ -95,3 +95,29 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 0, "change": 0, "respectTransparency": 1, "heartbeats_or_recdepth": 0}.
+  Session 2026-10-08 (verify-and-annotate, outcome as designed):
+  Counts before -> after (comment-stripped): set_option core 1 -> 1, erw 0 -> 0, change 0 -> 0. No Lean edit.
+  Per-site outcome:
+  | line | decl | outcome | cause |
+  |---|---|---|---|
+  | 438 | h0ShortComplex_exact | KEPT, load-bearing re-confirmed | upstream (existing annotation, needs unchanged) |
+  Load-bearing evidence (scratch copy with line 438 deleted, `lake build CFT.ClassFormations.RelativeTNDimShift`):
+    error: CFT/ClassFormations/RelativeTNDimShift.lean:459:4: `simp` made no progress
+    Note: The target expression is not type-correct under the `implicit` transparency level ...
+      Application type mismatch: The argument (H0Iso (resShortComplex S N).X₂).symm
+      has type Iso (↧↥(resShortComplex S N).X₂.ρ.invariants) (H0 (resShortComplex S N).X₂)
+      but is expected to have type Iso ((resFunctor N.subtype ⋙ invariantsFunctor k ↥N).obj S.X₂) (mapShortComplex₃ ⋯ ⋯).X₁
+  Scratch edit discarded; module rebuilt green.
+  Seamcheck (.lake/seams.json): 16 checked, 9 FAIL, 1 declared (h0ShortComplex_exact, needs = the six Mathlib constants of the
+  annotation verbatim, needs_ours []), 8 hidden all upstream-only (hidden_needs_ours 0): invariantsSESCokernel_shortExact
+  [ShortComplex.kernelSequence], invMidMap_comp_invariantsToH1 [same six snake-input constants], finite_tateCohomology_shift_of_finite_middle
+  [LinearMap.toAddMonoidHom], invariantsCokernel_ker_eq / invariantsCokernelToH1_injective / invariantsSESImage_shortExact
+  [Rep.quotientToInvariantsFunctor], epi_invariantsMidMap_of_h1_isZero [Rep.quotientToInvariantsFunctor, Function.Injective],
+  finite_tateCohomology_iff_of_finite_third [LinearMap.toAddMonoidHom, tateCohomologyFunctor] — all Mathlib definitions.
+  Wrappers h0ShortComplex, invariantsToH1, resShortComplex, invariantsSESImage, invariantsSESCokernel: still @[implicit_reducible],
+  verdict files intact (tagged, port-classformations-l08-2). Annotation not touched (needs did not drift).
+  Lessons:
+  - Next time on a verify-and-annotate debt task, compare seamcheck's `needs` for the row to the annotation's list programmatically
+    (python over `.lake/seams.json` `modules[0].fails`) before deciding whether to refresh — identical lists mean no ledger edit at all.
+  - Next time, watch for `Rep.quotientToInvariantsFunctor` and `tateCohomologyFunctor` in `needs`: they are Mathlib plain defs
+    (Mathlib/RepresentationTheory/Invariants.lean, .../TateCohomology/Basic.lean), not ours, despite the CFT-sounding names.

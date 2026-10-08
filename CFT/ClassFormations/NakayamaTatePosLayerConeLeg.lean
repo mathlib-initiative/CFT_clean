@@ -192,7 +192,7 @@ theorem nakayamaTatePosColimitLeg_aColimitLayerιHom
           (op ((trivializingProperty A).ι.obj V)) V.property)) y)
   -- Assemble the colimit-injection intertwining.
   rw [nakayamaTatePosColimitLeg, AddEquiv.trans_apply, hE, homLayerColimitDualEquiv]
-  simp only [AddEquiv.trans_apply, homColimitForgetEquiv]
-  rw [hf, hg, hh2, hk]
+  rw [AddEquiv.trans_apply, AddEquiv.trans_apply, AddEquiv.trans_apply, homColimitForgetEquiv,
+    hf, hg, hh2, hk]
 
 end CFT.ClassFormations

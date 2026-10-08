@@ -55,7 +55,6 @@ variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 variable (A : Rep ℤ G) [Module.Finite ℤ A] [Module.Free ℤ A] {C : Rep ℤ G}
 
-set_option maxRecDepth 4000 in
 /-- **NT-side positive-degree layer coordinate bridge (`i ≥ 2`).**  For an object `V`
 of the cofinal trivializing subcategory (`U := (trivializingProperty A).ι.obj V`, so
 `A^U = A` via `V.property`) and a finite-layer element `y` of `Ĥⁱ(G/U, Hom(A,C)^U)`,
@@ -85,13 +84,14 @@ Proof route (pure colimit bookkeeping):
   `Functor.Final.colimitIso (trivializingProperty A).ι.op (layerPontryaginDualFunctor …)`
   (`ι_colimitIso_hom`), landing on `colimit.ι (layerPontryaginDualFunctor …) (op U)`. -/
 -- blueprint.tex cf:nakayama-tate-profinite (STEP A pos analogue: layer-U injection, i ≥ 2)
--- Length (~90 lines): necessary only in its bookkeeping — each of the five steps `hE`, `hf`, `hg`,
--- `hh2`, `hk` is a one-line Mathlib lemma (`ι_preservesColimitIso_hom`, `ι_colimitIso_inv`,
+-- Length (~85 lines): necessary only in its bookkeeping — each of the five steps `hE`, `hf`, `hg`,
+-- `hh2`, `hk` is a one-line lemma application (`ι_preservesColimitIso_hom`, `ι_colimitIso_inv`,
 -- `ι_isoOfNatIso_hom`, `ι_colimitIso_hom`) whose statement must restate the long colimit
--- objects so the final `rw` chain matches. No general lemma beyond those Mathlib ones exists to
--- extract; `hh2` (the component law of `cofinalPosLayerAddNatIso`) is the only candidate and is
--- used once. The construction (`nakayamaTatePosColimitLeg` as a `trans` of four equivs) is the
--- natural one and the strategy is direct, not circular.
+-- objects so the final `rw` chain matches. The one extractable piece, the component law of
+-- `cofinalPosLayerAddNatIso` used by `hh2`, was extracted beside the definition
+-- (`cofinalPosLayerAddNatIso_hom_app`, `cofinalPosLayerAddIsoComponent_hom_apply`). The
+-- construction (`nakayamaTatePosColimitLeg` as a `trans` of four equivs) is the natural one and
+-- the strategy is direct, not circular.
 theorem nakayamaTatePosColimitLeg_aColimitLayerιHom
     (hA : IsDiscrete A) (fm : FormationModule C) (i : ℤ) (hi : 2 ≤ i)
     (V : (trivializingProperty A).FullSubcategory)
@@ -168,11 +168,9 @@ theorem nakayamaTatePosColimitLeg_aColimitLayerιHom
               (op ((trivializingProperty A).ι.obj V)) V.property)) y) := by
     refine Eq.trans (ConcreteCategory.congr_hom
       (HasColimit.ι_isoOfNatIso_hom (cofinalPosLayerAddNatIso A hA fm i hi) (op V)) y) ?_
-    rw [CategoryTheory.comp_apply]
-    simp only [cofinalPosLayerAddNatIso, NatIso.ofComponents_hom_app,
-      cofinalPosLayerAddIsoComponent, AddEquiv.toAddCommGrpIso_hom, AddCommGrpCat.hom_ofHom,
-      AddEquiv.coe_toAddMonoidHom]
-    congr 1
+    rw [CategoryTheory.comp_apply, cofinalPosLayerAddNatIso_hom_app,
+      cofinalPosLayerAddIsoComponent_hom_apply]
+    simp only [Opposite.unop_op, ObjectProperty.ι_obj]
   -- `e2` step 4 (`ι_colimitIso_hom`): land on the full-index A-side injection.
   have hk : (Functor.Final.colimitIso (trivializingProperty A).ι.op
           (layerPontryaginDualFunctor A (2 - i) (by omega))).addCommGroupIsoToAddEquiv

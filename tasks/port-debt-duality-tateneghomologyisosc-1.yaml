@@ -1,0 +1,89 @@
+schema_version: '1'
+id: port-debt-duality-tateneghomologyisosc-1
+title: 'Debt reduction: CFT.Duality.TateNegHomologyIsoSc — 2 set_option, 0 erw: route the restriction.sc''Iso/restrictionLEIso
+  reindexing through the ForMathlib object-level homologyIsoSc'' API, else reaffirm u'
+status: open
+priority: default
+depends_on: []
+summary: 'CFT/Duality/TateNegHomologyIsoSc.lean carries 2 scoped `backward.isDefEq.respectTransparency false in` markers (lines
+  127, 185), no `erw`, no `change`. Both already sit on `upstream` annotations (port-ledger-hygiene-1): the `tateComplex`/`restriction`/`sc''`
+  vs `inhomogeneousChains`/`sc''` reindexing that Mathlib''s `CochainComplex.ConnectData.restrictionLEIso` and `tateCohomologyFunctor`
+  only reconcile at `.default`. The one genuine honest lever is to re-route `correction_tail_eq`''s hand `ext <;> simp` unfold
+  + `ShortComplex.homologyMap_id` through the ForMathlib inverse-pasted-square lemma `homologyMapIso_inv_homologyIsoSc''_inv_homologyMap`,
+  and to close `..._comp''`''s final reassociation with an instantiated `Category.assoc`/term closer. Expected realistic outcome:
+  at most one marker removable; both are partly statement-level seams, so the fallback is to reaffirm `upstream` with the
+  exact Full-error pair and file the `tateCohomologyFunctor`/`tateComplexFunctor_obj` Part IV cure — never a `change`/`show`/`erw`
+  swap, never a statement change.'
+description: |
+  # Debt-reduction task: `CFT/Duality/TateNegHomologyIsoSc.lean`
+
+  **Task id:** `port-debt-duality-tateneghomologyisosc-1`
+  **Repository:** `/home/edison/workspace/CFT_clean`, integration branch = local ref `port/cft`. Read the module and all dashboard/TechDebt data through git (`git -C … show port/cft:<path>`). This is proof/definition work on one landed module; the file is disjoint from every other open debt task.
+
+  ## Counts before (module, port/cft)
+  - scoped core `set_option … in` (NOT `linter.*`): **2** — both `backward.isDefEq.respectTransparency false in`, both `respectTransparency` kind (lines 127, 185).
+  - `erw`: **0**.
+  - `change` (tactic): **0** (the only `change` string in the file is prose in a comment at line 61).
+  - Both markers already annotated `upstream` in `dashboard/annotations.json` (task `port-ledger-hygiene-1`, 2026-10-01).
+  - `seamcheck` reports the module clean at `.implicit` with the flags on (hidden `ours` = 0).
+
+  ## Edison's principle (F40, 2026-10-03)
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and **reduction is NOT hiding the debt** — a site counts as reduced only when the marker line is gone AND the proof is honest at the standard transparency.
+
+  ## The no-hiding test (a removal that does any of these is rejected)
+  - Do not replace a marker with a `change`/`show`-only bridge — the dashboard counts `change` as soft debt and that number must not rise (it is 0 here).
+  - Do not swap `erw`↔flag, and do not move a marker onto a definition (def-level markers are §P3 debt).
+  - Do not `simp`/`unfold` our own `def` (the CFT abbrev `tateNegIsoHomology` — note `tateComplexConnectData` is **Mathlib**, see Ownership note) such that seamcheck then flags a hidden `ours` seam; no file-level option; no `sorry`.
+  - Do not change any statement or hypothesis — `python3 scripts/port_gate_check.py sigdiff port/cft CFT/Duality/TateNegHomologyIsoSc.lean` must print `rule 5 OK`.
+  - Every site that *stays* must end with a recorded cause the ledger can hold: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions have `dashboard/definitions/` verdicts.
+
+  ## Inventory
+
+  | line | declaration (decl line) | kind | why the proof needs it | existing annotation |
+  |---|---|---|---|---|
+  | 127 | `correction_tail_eq` (142) | respectTransparency | `rw [ShortComplex.homologyMap_id]` after `show … = 𝟙 _ from by ext <;> simp [restriction.sc'Iso, restrictionXIso, restrictionLEIso, restriction, shortComplexFunctor']`: with the flag off, `ext <;> simp` leaves the τ₁ component open and `homologyMap_id` cannot match — the `HasHomology`/`CategoryWithHomology` instance args of `(tateComplex M).sc' …` vs `((tateComplex M).restriction e).sc' …` agree only after unfolding Mathlib's `restriction`, `sc'`, `homologyIsoSc'`, and `CochainComplex.ConnectData.restrictionLEIso`'s field. | `upstream`, needs `CochainComplex.ConnectData.restrictionLEIso` (deadtest errs lines 178,183) |
+  | 185 | `tateNegIsoHomology_hom_eq_homologyIsoSc'_comp'` (204) | respectTransparency | closing `rw [Category.assoc]; congr 1` cannot see `(?f ≫ ?g) ≫ ?h`: the two `homologyIsoSc'` endpoints are typed over `(tateComplex M).sc'` and `(inhomogeneousChains M).sc'`, equal only after unfolding Mathlib's `restriction`/`sc'`; the LHS `tateNegIsoHomology….hom` is `(tateCohomologyFunctor m).obj A`-typed (abbrev over `TateCohomology.isoGroupHomology`), so `tateCohomologyFunctor` must unfold. Largely a **statement** seam. | `upstream`, needs `tateCohomologyFunctor` (deadtest errs line 220) |
+
+  Ownership note: `restrictionLEIso`, `homologyIsoNeg`, `restriction.sc'Iso`, `restrictionHomologyIso`, `tateComplex`, `tateComplexConnectData`, `tateCohomologyFunctor` are **Mathlib** (no CFT `def` exists; `Mathlib.Algebra.Homology.Embedding.RestrictionHomology` is imported; `tateComplexConnectData` is `Mathlib/RepresentationTheory/Homological/TateCohomology/Basic.lean:90`, a `CochainComplex.ConnectData`). `tateNegIsoHomology` is a thin CFT abbrev (`CFT/ProfiniteCohomology/Homology.lean:68`). The CFT structure `ChainComplex.ConnectData` in `CFT/Foundations/ChainComplexConnect.lean` is a different, same-named structure — not the `CochainComplex.ConnectData` used here. So the honest fix is upstream-flavored (API lemma / local tag), not a CFT def tag.
+
+  Honest API already in the tree (use these, do not re-derive):
+  - `CFT/ForMathlib/Algebra/Homology/ShortComplex/HomologicalComplex.lean`: `homologyIsoSc'_hom_naturality`, `homologyIsoSc'_inv_naturality`, `homologyMap_comp_homologyIsoSc'_hom_comp_homologyMapIso_hom`, and (inverse-form, the shape of `correction_tail_eq`) **`homologyMapIso_inv_homologyIsoSc'_inv_homologyMap`** (line 86).
+  - `CFT/HomologicalAlgebra/HomologyIsoSc.lean`: `homologyMap_comp_homologyIsoSc'_hom`, `homologyIsoSc'_inv_comp_homologyMap` (already used at line ~150).
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group 1 — `correction_tail_eq` (line 127), highest yield.** Re-route the cancellation through `HomologicalComplex.homologyMapIso_inv_homologyIsoSc'_inv_homologyMap`, applied as `exact (… _ _ _).trans …` (NOT `rw`; §13: `HasHomology ?S` gets stuck in a `rw`). It expresses `homologyMapIso(e).inv ≫ homologyIsoSc'.inv ≫ homologyMap φ` as the short-complex map of `e.inv ≫ shortComplexFunctor'.map φ`, so the goal becomes the short-complex identity `restriction.sc'Iso.inv ≫ shortComplexFunctor'.map restrictionLEIso.hom = 𝟙`, closed by plain `rw` against the generated `restriction.sc'Iso_hom`/`_inv` (it is `@[simps!]`), the `eqToIso`/`eqToHom` lemmas for `restrictionXIso` (a bare `eqToIso`, no `@[simps]`), + `Iso.inv_hom_id`/`Category.id_comp`, not by unfolding the defs.
+
+  **Group 2 — `tateNegIsoHomology_hom_eq_homologyIsoSc'_comp'` (line 185).** Make the closer flag-free: `rw [Category.assoc f g h]` with explicit morphisms (§8: instantiating skips the `?f` type-check), pull the `homologyIsoSc'_hom_congr` `eqToHom` out first, replace `congr 1` with `exact Eq.trans ?_ (…).symm` / `Iso.inv_comp_eq`. If the RHS genuinely crosses `tateComplex.sc'` and `inhomogeneousChains.sc'`, it is a statement seam (§8 slab-14) and the proof cannot remove it — keep `upstream`.
+
+  **Group 3 — shared root cause + ledger hygiene.** Both markers are the one Mathlib `restriction`/`sc'`/`ConnectData` reindexing. If a marker cannot be removed, re-prove it load-bearing (§C18 absorber test: `set_option backward.isDefEq.respectTransparency true in with_implicit <closer>`), confirm hidden `ours` = 0, and tighten both `upstream` annotations with this task id, naming the exact Mathlib pair the Full-error tail prints and cross-referencing the Part IV cure.
+
+  ## Procedure
+  1. Read TechDebt Part I §8 (defeq & transparency; esp. the `@[implicit_reducible]`/`with_implicit`/absorber-test and slab-14 statement-seam notes), §10 (`erw` — N/A here but read the order-of-preference), §13 (proof golf — the `homologyIsoSc'` object-level lemma notes). Read `dashboard/annotations.json` for this module's two existing rows and `dashboard/definitions/` (none exist for the Mathlib defs named here).
+  2. Work group by group, in order. Stay within PORT_STANDARD §3's per-definition budget (≤ 25 tool calls per definition).
+  3. After each group: `lake build CFT.Duality.TateNegHomologyIsoSc`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Duality.TateNegHomologyIsoSc`; read the hidden and declared rows. Hidden `ours` must stay 0.
+  4. Write one `dashboard/definitions/<Definition>.json` verdict file (task `port-debt-duality-tateneghomologyisosc-1`) per CFT wrapper you tag `@[implicit_reducible]` or per API lemma you add — none is expected here, since every cause is Mathlib.
+  5. `sweep_erw.py run --files CFT/Duality/TateNegHomologyIsoSc.lean` is allowed ONLY after tags/API lemmas, to demote what they freed — and is **not applicable** here (0 `erw`).
+  6. Before finishing: `python3 dashboard/generate.py` (or `grep -c` of the three patterns) to recount; `python3 scripts/port_gate_check.py sigdiff port/cft CFT/Duality/TateNegHomologyIsoSc.lean` → must be `rule 5 OK`; run the gate (`scripts/port-gate.sh`) to `GATE PASS`.
+
+  ## Exit criteria
+  - Module green (`lake build CFT.Duality.TateNegHomologyIsoSc`).
+  - `GATE PASS`; hidden `ours` = 0.
+  - `set_option` and `erw` counts strictly lower than before **OR** every remaining site annotated with a cause the ledger can hold (an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation with verdicted definitions).
+  - `change` count not higher than 0.
+  - `sigdiff` vs `port/cft` = `rule 5 OK` (`python3 scripts/port_gate_check.py sigdiff port/cft CFT/Duality/TateNegHomologyIsoSc.lean`).
+  - Notes record before/after `set_option`/`erw`/`change` counts, seamcheck before/after (hidden ours 0 both times; declared count down by markers removed), a per-site outcome row, and a `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out of budget
+  Commit the green work (module must build), leave the task status open, and write the notes: current counts, which group you reached, the exact Full-error tail text for any marker you could not remove, and the next concrete step. Do not leave the module red; if a mid-group edit does not build, revert that edit before committing.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Duality/TateNegHomologyIsoSc.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.

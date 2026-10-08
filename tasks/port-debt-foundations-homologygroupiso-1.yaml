@@ -1,0 +1,87 @@
+schema_version: '1'
+id: port-debt-foundations-homologygroupiso-1
+title: 'Debt reduction: CFT/Foundations/HomologyGroupIso.lean — 2 set_option, 0 erw: align MulEquiv refl/trans→id/comp spelling
+  to drop respectTransparency'
+status: open
+priority: default
+depends_on: []
+summary: '`CFT/Foundations/HomologyGroupIso.lean` has exactly 2 scoped `backward.isDefEq.respectTransparency false` sites
+  (lines 134, 168), 0 erw, 0 change. Both sit on the `groupHomologyIsoOfCompatiblePair_refl`/`_trans` API lemmas and are pure-Mathlib
+  `MulEquiv.toMonoidHom` reduction seams (refl→`MonoidHom.id`, trans→`.comp`) at the `groupHomology.map_id`/`map_comp` endgame
+  — the module''s own wrappers are already `@[implicit_reducible]` (tagged verdicts), so no CFT definition unfolds. Primary
+  honest fix: align the group-hom spelling with Mathlib''s `MulEquiv.toMonoidHom_refl`/`_trans` rfl/simp lemmas (or restructure
+  `_trans` via the Tate twin''s chain-iso + `Functor.mapIso_trans`) so plain `exact map_id`/`map_comp` close at standard transparency
+  and both flags drop (2→0). Honest fallback if the `.implicit` re-check still fails: RELOCATE to a default-transparency term
+  proof and record an `upstream` annotation naming `groupHomology.map`/`MulEquiv.toMonoidHom`, replacing today''s derived-from-file-level
+  stubs.'
+description: |
+  # Debt reduction — `CFT/Foundations/HomologyGroupIso.lean` (task `port-debt-foundations-homologygroupiso-1`)
+
+  **Module:** `CFT/Foundations/HomologyGroupIso.lean` (302 lines, landed on `port/cft`).
+  **Counts before (verified against `port/cft`):** scoped core `set_option` = **2** (both `backward.isDefEq.respectTransparency false`, non-`.types`, lines 134 and 168); `erw` = **0**; `change` tactics = **0** (every grep hit for "change" is prose "change-of-group"/"unchanged").
+  **Edison's principle (2026-10-03):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and *reduction is NOT hiding the debt* — a site counts as reduced only when the flag/erw is gone AND the proof is honest at standard transparency, or the site stays with a recorded `upstream`/`construction` cause the ledger can hold.
+
+  ### The no-hiding test (a fix FAILS if any of these is true)
+  - A `set_option … in` line or `erw` was replaced by a `change`/`show`-only bridge (the dashboard counts `change` as soft debt; this module's `change` count is 0 and **must stay 0**). A term-level `rw [show P from <Mathlib rfl-lemma>]` is allowed only when the proof term is a genuine Mathlib lemma — it is not the `change`/`show` tactic and does not raise the `change` count.
+  - An `erw` was swapped for a transparency flag, or a flag for an `erw` (erw↔flag swap).
+  - A marker was moved onto a definition, or promoted to file level; or `sorry` / `simp`/`unfold` of one of our own defs that seamcheck then flags as a hidden `ours` seam.
+  - Any statement/hypothesis changed (sigdiff vs `port/cft` must stay "rule 5 OK").
+  - A remaining site has no recorded cause (an `upstream` annotation naming the Mathlib decl, or a `construction` annotation whose definitions carry verdicts).
+
+  ## Inventory
+
+  | Line | Declaration | Kind | Why the flag is there (root cause) |
+  |------|-------------|------|-------------------------------------|
+  | 134 | `groupHomologyIsoOfCompatiblePair_refl` | respectTransparency | Endgame `exact groupHomology.map_id` must unify `(MulEquiv.refl H₂).toMonoidHom` with `MonoidHom.id H₂` — pure Mathlib `MulEquiv.toMonoidHom` reduction above reducible transparency. No CFT def unfolds (`_hom` already applied; wrappers already `@[implicit_reducible]`). |
+  | 168 | `groupHomologyIsoOfCompatiblePair_trans` | respectTransparency | Endgame `exact groupHomology.map_comp e₁ e₂ …` must unify `(e₁.trans e₂).toMonoidHom` with `e₂.toMonoidHom.comp e₁.toMonoidHom` — pure Mathlib `MulEquiv.trans`/`MonoidHom.comp` reduction. Same class as line 134. |
+
+  `erw`: none. `change`: none.
+
+  ### Evidence already in the dashboard / Mathlib (cite, do not re-derive)
+  - Verdicts (all `tagged`, `@[implicit_reducible]`, task `port-profinitecohomology-l10-1`): `dashboard/definitions/CFT.Foundations.compatLinearEquiv.json`, `…chainsMapOfCompatiblePair.json`, `…chainsIsoOfCompatiblePair.json`, `…groupHomologyIsoOfCompatiblePair.json`. **All four** of the module's own wrappers are already transparent, so **neither site is a definition-unfold seam** — do not re-tag them.
+  - The inherited hidden instance `chainsMapOfCompatiblePair_f_isIso` is already **upstream-only** (needs Mathlib only) after those tags, so **hidden ours is already 0** for this module; keep it 0.
+  - **There are NO annotations for this module today.** `dashboard/annotations.json` on `port/cft` has **zero** entries under any `CFT.Foundations.HomologyGroupIso::…` key for either `groupHomologyIsoOfCompatiblePair_refl` or `…_trans` (this module is an inherited Foundations module; inherited Foundations/TateNakayama modules carry no annotations). Consequences: a site that is **removed** needs NO annotation edit (there is nothing to delete); if G3 applies, a **new** `upstream` entry is CREATED (see G3).
+  - The two Mathlib alignment lemmas EXIST and are confirmed (do not re-derive the name): `MulEquiv.toMonoidHom_refl : (MulEquiv.refl M : M →* M) = MonoidHom.id M := rfl` and `MulEquiv.toMonoidHom_trans (e₁ : M ≃* N) (e₂ : N ≃* P) : (e₁.trans e₂ : M →* P) = (e₂ : N →* P).comp ↑e₁ := rfl`, both `@[simp]`, at `Mathlib/Algebra/Group/Equiv/Defs.lean:460/466` (rev `8de4fb7272`). The Mathlib endgame lemmas are `groupHomology.map_id : map (MonoidHom.id G) (𝟙 A) n = 𝟙 _` (`@[simp]`) and `groupHomology.map_comp … : map (g.comp f) (φ ≫ (resFunctor f).map ψ) n = map f φ n ≫ map g ψ n`, in `Mathlib/RepresentationTheory/Homological/GroupHomology/Functoriality.lean`. (`exact?`/`rw?` confirmation is therefore optional — the names are verified; still deprecated-alias-free: prefer `toMonoidHom_refl`/`toMonoidHom_trans` over the `coe_monoidHom_*` deprecated aliases.)
+  - Model proof that closes WITHOUT a flag: `CFT/Foundations/TateGroupIso.lean` `tateCohomologyIsoOfCompatiblePair_trans` (line ~879): a chain-iso composition identity (`have hchain : tateComplexIsoOfCompatiblePair (e₁.trans e₂) … = … ≪≫ …`) then `simp only [tateCohomologyIsoOfCompatiblePair, hchain]; exact Functor.mapIso_trans _ _ _`. Note the Tate RHS order is `e₂`-then-`e₁` (contravariant); the homology analogue here is `e₁`-then-`e₂` (covariant) — mind this when adapting.
+  - G3 relocate precedent: `CFT.Foundations.ChangeCompat::upstream::conj_res` (and `…::cor_comp_inf`, `…::inf_naturality`), `cause: upstream`, note begins `RELOCATED, not reduced (task port-debt-foundations-changecompat-1)`. This is the key format and note style a G3 relocation of this module must follow.
+
+  ## Grouped plan (ordered by expected yield)
+
+  **G1 — `_refl` (line 134), difficulty S, do first.** The gap is the single Mathlib identity `MulEquiv.refl → MonoidHom.id`. Add `MulEquiv.toMonoidHom_refl` to the existing `simp only [Iso.refl_inv, Iso.refl_hom]` (or `rw [MulEquiv.toMonoidHom_refl]` after it), rewriting the goal's group hom to `MonoidHom.id H₂`, then `exact groupHomology.map_id (A := B) (n := n)` (or let the already-`@[simp]` `map_id` close it inside `simp only`, dropping the now-redundant `exact`). If for any reason the simp-rewrite does not fire, bridge with `groupHomology.map_congr` whose hom side-goal `(MulEquiv.refl H₂).toMonoidHom = MonoidHom.id H₂` is a plain `rfl`. Delete the `set_option … in` line. Expected: flag removed, count 2→1, no new CFT def/verdict, hidden-ours stays 0, `change` stays 0.
+
+  **G2 — `_trans` (line 168), difficulty M.** Same class (`MulEquiv.trans → MonoidHom.comp`). Before `exact groupHomology.map_comp e₁.toMonoidHom e₂.toMonoidHom φ₁.inv φ₂.inv n`, align the spelling with `rw [MulEquiv.toMonoidHom_trans e₁ e₂]` (equivalently `rw [show (e₁.trans e₂).toMonoidHom = e₂.toMonoidHom.comp e₁.toMonoidHom from MulEquiv.toMonoidHom_trans e₁ e₂]`; the proof term is the genuine Mathlib rfl-lemma, so this is a spelling alignment, NOT a `change`/`show`-tactic bridge). Keep the existing `have hcomp : (…).inv = φ₁.inv ≫ (Rep.resFunctor e₁.toMonoidHom).map φ₂.inv := by simp` at the Rep-iso level (do not retarget it to unfold our tagged wrappers). Then `exact groupHomology.map_comp …` closes at standard transparency; delete the flag. If a residual remains after alignment, restructure like the Tate twin: prove `chainsIsoOfCompatiblePair (e₁.trans e₂) (…) = chainsIsoOfCompatiblePair e₁ φ₁ ≪≫ chainsIsoOfCompatiblePair e₂ φ₂` (covariant order `e₁`-then-`e₂`, opposite Tate) and conclude with `(HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.down ℕ) n).mapIso` + `Functor.mapIso_trans`. Expected: count 1→0.
+
+  **G3 — contingency (both sites).** If `lake build` is green but the `.implicit` re-check still fails after an honest fix (Mathlib `groupHomology.map` object not type-correct at `.implicit`, `needs_ours = []`), do NOT reinstate any flag and do NOT move a marker to a definition or file level. RELOCATE: rewrite the proof to default transparency in term mode (model: `CFT.Foundations.ChangeCompat::upstream::conj_res`, "RELOCATED, not reduced"), remove the scoped `set_option`, and **CREATE** a new measured annotation entry (none exists today) keyed exactly `CFT.Foundations.HomologyGroupIso::upstream::groupHomologyIsoOfCompatiblePair_refl` (and `…::upstream::groupHomologyIsoOfCompatiblePair_trans`) with `cause: upstream`, a `note` of the form `RELOCATED, not reduced (task port-debt-foundations-homologygroupiso-1): …`, naming the load-bearing Mathlib declarations (`groupHomology.map`, `MulEquiv.toMonoidHom`) and citing the seamcheck run showing `needs_ours = []`. Creating a measured `upstream` verdict where there was none is a strict ledger improvement.
+
+  ## Procedure
+  1. Read `TechDebt.md` **§8** (Defeq & transparency, starts ~line 934), **§10** (erw), **§13** (proof golf), and Part III **§F40** (policy; find it with `grep -n "### F40"`, ~line 5904) before touching code. (Section line-number hints are approximate; navigate by heading.)
+  2. Work group by group, G1 then G2. After each group:
+     - `lake build CFT.Foundations.HomologyGroupIso`
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.HomologyGroupIso`, and read the `hidden`/`declared` results: hidden `ours` must be 0; a surviving declared/hidden fail must be Mathlib-only (`needs_ours = []`).
+  3. `sweep_erw.py` is **N/A** here (0 erw). Do not invent erw work.
+  4. Verdict files: only if a group adds a NEW CFT tagged wrapper or `_apply`/`_hom`/API-lemma *definition*, write one `dashboard/definitions/<Def>.json` per such definition with `task: port-debt-foundations-homologygroupiso-1`. The expected primary fix uses existing Mathlib lemmas and adds no new CFT def, so **expect no new verdict**.
+  5. Annotations: this module has **no** annotation entries today, so a **removed** site requires no `annotations.json` change (nothing to delete). Only if **G3** applies, CREATE the new `cause: upstream` entry described in G3 under the `…::upstream::…` key.
+  6. Re-check sigdiff vs `port/cft` stays "rule 5 OK" (statements unchanged).
+
+  ## Exit criteria
+  - `CFT.Foundations.HomologyGroupIso` builds green; full GATE PASS.
+  - hidden `ours` = 0.
+  - `set_option` and `erw` counts strictly lower (target 2→0) **OR** every remaining site carries an `upstream`/`construction` cause the ledger holds (G3).
+  - `change` count not higher than 0 (stays 0).
+  - sigdiff vs `port/cft` rule 5 OK.
+  - Notes record before/after counts and a per-site outcome table (site → removed / relocated-upstream / unchanged-with-reason).
+  - `Lessons:` block of 1–5 bullets (e.g. that `MulEquiv.toMonoidHom_refl`/`toMonoidHom_trans` are the live `@[simp] := rfl` lemmas — `coe_monoidHom_*` are deprecated aliases; whether `map_id`/`map_comp` close after alignment or the chain-level restructure was needed).
+
+  ## If a session runs out of budget (PORT_STANDARD §3: ≤ 25 tool calls per definition)
+  Commit the green work (whichever group compiles), leave the task status OPEN, and write notes recording: which group is done, the exact lemma name that worked, the remaining count, and the next concrete step. Never leave the tree red; never widen a flag to buy time.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/HomologyGroupIso.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.

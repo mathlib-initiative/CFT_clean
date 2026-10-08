@@ -1,0 +1,81 @@
+schema_version: '1'
+id: port-debt-foundations-shapirounitbridge-1
+title: 'Debt reduction: CFT.Foundations.ShapiroUnitBridge — 2 set_option, 0 erw: name the coind-form coefficient bridge +
+  functor-map lemma, drop both respectTransparency flags'
+status: open
+priority: default
+depends_on: []
+summary: 'ShapiroUnitBridge has 2 scoped core set_option sites (both backward.isDefEq.respectTransparency=false), 0 erw, 1
+  flag-free change. Both flags trace to one root: shPhi''s coefficient object spelled as Rep.coind H.subtype (Rep.res H.subtype
+  B) vs the composed-functor form (Rep.resFunctor ⋙ Rep.coindFunctor).obj B — a Mathlib semireducible functor-object identity
+  — plus the inherited groupCohomology.functor.map = homologyMap∘cochainsMap unfold whose coind check blows the heartbeat
+  budget. Honest fix: canonicalize the coefficient with Mathlib object lemmas (Functor.comp_obj + coindFunctor_obj/resFunctor_obj)
+  and a named functor-map lemma by plain rw, drop both flags; the load-bearing set is Mathlib-only, so if blocked the terminal
+  is an upstream annotation (no CFT def to tag — shPhi et al. are already tagged). Do Site A (line 100) before Site B (line
+  126).'
+description: |
+  ## Debt reduction task: CFT/Foundations/ShapiroUnitBridge.lean (port-debt-foundations-shapirounitbridge-1)
+
+  **Module:** `CFT.Foundations.ShapiroUnitBridge` — file `/home/edison/workspace/CFT_clean/CFT/Foundations/ShapiroUnitBridge.lean` (160 lines).
+  **Counts before:** 2 scoped core `set_option` (both `backward.isDefEq.respectTransparency false`, lines 100 and 126), 0 `erw`, 1 `change` (line 73, flag-free, legitimate — inside `resCoindHomEquiv_symm_comp_unit`). No `maxHeartbeats`/`maxRecDepth`. (Verified by reading the module from `port/cft`.)
+  **Edison's principle (2026-10-03):** porting is the priority; idle agents reduce `set_option`/`erw` debt on landed modules, and reduction is NOT hiding the debt — a site counts as reduced only when the `set_option … in` line is gone AND the proof is honest at standard transparency.
+
+  ### The no-hiding test (a removal is valid only if ALL five hold)
+  - The `set_option … in` line is physically gone (or, if it stays, it carries a terminal `upstream`/`construction` cause the ledger can hold).
+  - No `change`/`show`-only bridge was substituted for defeq: the `change` count stays 1, never 2+.
+  - No `simp`/`unfold`/tag of our own defs (`shPhi` and friends are CFT) that seamcheck then flags as a hidden ours seam: hidden ours must be 0.
+  - No flag↔flag swap (respectTransparency→maxHeartbeats), no file-level flag, no marker moved onto a definition, no sorry.
+  - No statement/hypothesis change: `scripts/port_gate_check.py sigdiff` vs `port/cft` stays "rule 5 OK".
+
+  ### Transparency facts on this branch (read before Site A)
+  `shPhi` (line 42) is a CFT def, already `@[implicit_reducible]` (line 55; verdict `dashboard/definitions/CFT.Foundations.shPhi.json`, task port-profinitecohomology-l01-7-1-1). In the Mathlib checkout on this branch: `Rep.res` and `Rep.resFunctor` are `abbrev`s (reducible); `Rep.coindFunctor` (Coinduced.lean:133) and `CategoryTheory.Functor.comp` (Functor/Basic.lean:118-119) both carry `@[implicit_reducible]`. The `respectTransparency=false` flag is nevertheless genuinely load-bearing — the two mechanical sweeps (TechDebt §C6, §C19) already stripped every flag the compiler did not insist on, so the one surviving here is real: the `hdef := rfl` coefficient check does not go through at the transparency the elaborator uses by default. Do NOT re-tag any of these defs (the `@[implicit_reducible]` levers are already pulled; adding more is an upstream change, not ours to make).
+
+  ### Inventory
+  | Line | Decl | Kind | Why the flag is load-bearing | Honest approach |
+  |---|---|---|---|---|
+  | 100 | `cochainsMap_unit_comp_shPhi` | respectTransparency=false | `have hdef : shPhi H (Rep.res H.subtype B) = (inhomogeneousCochainsIso ((resFunctor H.subtype ⋙ coindFunctor k H.subtype).obj B)).hom ≫ (…).inv := rfl` respells shPhi's coefficient object from `Rep.coind H.subtype (Rep.res H.subtype B)` (shPhi's body spelling, via `inhomogeneousCochainsIso (coind H.subtype A)`) to `(Rep.resFunctor ⋙ Rep.coindFunctor).obj B`. shPhi is already `@[implicit_reducible]`, so the shPhi unfolding part is free at default transparency; the surviving obstruction is the coefficient-object respelling, which needs `Functor.comp` (and `coindFunctor`) to unfold during the `rfl` check — not discharged at default transparency without the flag. The CFT rw-lemmas used later in the proof (`cochainsMap_comp_inhomogeneousCochainsIso_hom`, `linYonedaMap_unit_comp_iso_inv`) are NOT what the flag unfolds. | Canonicalize the coefficient with the Mathlib object lemmas that genuinely exist on this branch: `Functor.comp_obj` (from `@[simps obj]` on `Functor.comp`) and `Rep.coindFunctor_obj` (from `@[simps obj map]` on `coindFunctor`) via plain `rw`/`simp only`, replacing `hdef := rfl`; then drop the flag. `res`/`resFunctor` are abbrevs, so no `resFunctor_obj` lemma is needed (they reduce). If after canonicalizing the coefficient the flag still cannot go → terminal `upstream` (the load-bearing set is Mathlib-only). |
+  | 126 | `functor_map_unit_comp_coindIso` | respectTransparency=false | Inline `show (groupCohomology.functor k G n).map i = HomologicalComplex.homologyMap (groupCohomology.cochainsMap (MonoidHom.id G) i) n from rfl` — Mathlib's definitional identity for `groupCohomology.functor`. The in-file comment (lines 124-125) records that the one coind-unfolding defeq needed to match `cochainsMap_unit_comp_shPhi`'s LHS exceeds the default heartbeat budget at strict transparency; the cost is inherited from Site A's coind-form coefficient. `coindIso_hom_eq_shPhi` (line 60) is already a flag-free `rfl` theorem — leave it. | Replace `show … from rfl` with the named Mathlib lemma `groupCohomology.functor_map` (from `@[simps]` on `groupCohomology.functor`, which states `(functor k G n).map φ = groupCohomology.map (MonoidHom.id G) φ n`; `groupCohomology.map` is an `abbrev` for `HomologicalComplex.homologyMap (cochainsMap … ) n`), used by plain `rw`. Retest flag removal **after** Site A. If still blocked → terminal `upstream` (`groupCohomology.functor`/`groupCohomology.cochainsMap`). |
+
+  Context already on the branch:
+  - `dashboard/annotations.json` has two live `port-defeq-debt` ledger entries for these exact keys, nested under the top-level `occurrences` object (index as `annotations.json → occurrences[<key>]`): `occurrences["CFT.Foundations.ShapiroUnitBridge::backward.isDefEq.respectTransparency=false::cochainsMap_unit_comp_shPhi"]` and `occurrences["…::functor_map_unit_comp_coindIso"]`, each with a `fix` and `depends_on: [CFT.Foundations.ShapiroGlue]`. Read them. NOTE: the Site B entry's `fix` text suggests `show`-installed spellings — ignore that; a `show`-only bridge is hiding. These are NOT terminal annotations yet (cause is `port-defeq-debt`); your job is to remove the flags or convert these to terminal `upstream`/`construction`.
+  - Verdicts already exist (all "tagged", task port-profinitecohomology-l01-7-1-1): `dashboard/definitions/CFT.Foundations.{shPhi,resHomChainMap,linYonedaMap,shRes}.json`. The wrapper-tag lever is already pulled; do not re-tag. `coindIso_hom_eq_shPhi` (line 60) is a flag-free `rfl` theorem — leave it.
+  - `coind`/`coindFunctor`/`resFunctor`/`resCoindAdjunction`/`Rep.res` are Mathlib. The only CFT ingredients in these proofs are the rw-lemmas `cochainsMap_comp_inhomogeneousCochainsIso_hom` (ShapiroGlue line 274) and `groupCohomologyIso_barResolution_hom` (ShapiroGlue line 199) — hence depends_on ShapiroGlue — which are not what the flags unfold.
+
+  ### Grouped plan (ordered by yield)
+  1. **Group 1 — Site A (line 100), the root.** Canonicalize shPhi's coind-form coefficient object with `Functor.comp_obj` + `Rep.coindFunctor_obj` (plain rw/simp only); drop the flag. This is the root both sites share.
+  2. **Group 2 — Site B (line 126), inherited.** Depends on Group 1. Replace the `groupCohomology.functor.map` `show … from rfl` with `groupCohomology.functor_map` and plain rw; retest removal. The heartbeat blow-up should vanish once Group 1 canonicalizes the coefficient.
+
+  ### Procedure
+  1. Read TechDebt.md Part I §8 (Defeq & transparency, ~928–1588), §10 (erw, 1616–1824 — N/A here, 0 erw), §13 (proof golf, 1825–2105) first, and Part III §F40 (the policy you implement).
+  2. Read the two existing ledger entries under `dashboard/annotations.json → occurrences[…]` for this module's keys.
+  3. **Group 1 first.** Confirm the Mathlib object lemmas exist as used here: `Functor.comp_obj` (from `@[simps obj]` on `CategoryTheory.Functor.comp`, Functor/Basic.lean), `Rep.coindFunctor_obj` (from `@[simps obj map]` on `Rep.coindFunctor`, RepresentationTheory/Coinduced.lean). (`res`/`resFunctor` are abbrevs; no `resFunctor_obj` lemma exists or is needed.) Rewrite the coefficient at default transparency in place of `hdef := rfl`; delete the flag. Then:
+     - `lake build CFT.Foundations.ShapiroUnitBridge`
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.ShapiroUnitBridge` and read hidden/declared (hidden ours must be 0; confirm the load-bearing set is Mathlib-only — in particular shPhi must NOT appear as a hidden ours seam).
+  4. **Group 2.** With Group 1 landed, replace Site B's `show … from rfl` with `groupCohomology.functor_map` (plain rw; `groupCohomology.map` reduces as an abbrev); retest flag removal; rebuild + seamcheck as above.
+  5. Definition verdicts: you are unlikely to add/tag a CFT definition (the honest fix is Mathlib lemmas). Write a verdict file under `dashboard/definitions/` with task `port-debt-foundations-shapirounitbridge-1` ONLY if you tag a CFT def or add a CFT API lemma that IS a definition. API lemmas that are not definitions, and terminal `upstream` outcomes, are recorded in the annotation `reason`/`note`, not a verdict file.
+  6. `sweep_erw.py run --files CFT/Foundations/ShapiroUnitBridge.lean` is **not applicable** (0 erw). Do not invoke it.
+  7. If a flag genuinely cannot be removed: convert its `port-defeq-debt` ledger entry (under `occurrences[…]`) to a terminal `upstream` annotation naming the Mathlib declarations in the seamcheck load-bearing set (e.g. `Rep.coindFunctor`, `Rep.resFunctor`, `Rep.coind`, `CategoryTheory.Functor.comp`, `groupCohomology.functor`, `groupCohomology.cochainsMap`). Do NOT leave it as `port-defeq-debt`.
+
+  ### Exit criteria
+  - `lake build CFT.Foundations.ShapiroUnitBridge` green.
+  - GATE PASS (run the orchestrator/pre-merge audit with cache=none as per policy; never disable it for speed).
+  - seamcheck hidden ours = 0.
+  - `set_option` count strictly lower than 2 (ideally 0) OR every remaining site annotated with a terminal cause the ledger can hold (`upstream` naming the Mathlib decl, or `construction` whose definitions have verdicts). `erw` stays 0.
+  - `change` count not higher than 1.
+  - `scripts/port_gate_check.py sigdiff` vs `port/cft` = "rule 5 OK".
+  - Notes record before/after counts and a per-site outcome table (line → removed | annotated-upstream | annotated-construction).
+  - A `Lessons:` block of 1–5 bullets.
+
+  ### If a session runs out of budget (PORT_STANDARD §3: ≤ 25 tool calls per definition)
+  Commit the green work (flags you did remove, with build + seamcheck evidence), leave the task status open, and write notes recording: which sites are done, which remain, the exact Mathlib lemma names you searched for and whether they exist, and the next concrete step. Never leave the tree red; never land a hidden-debt shortcut to "finish".
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/ShapiroUnitBridge.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 1, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.

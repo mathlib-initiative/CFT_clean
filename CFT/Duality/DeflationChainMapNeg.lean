@@ -45,6 +45,20 @@ universe u
 
 variable {G : Type} [Group G]
 
+/-- On underlying vectors, the coinvariant projection followed by the restriction along
+`G ↠ G ⧸ S` of a morphism `p` out of the `S`-coinvariants is `p` applied to the coinvariant
+class. The composite only typechecks because Mathlib's `Rep.toCoinvariants A S` and
+`Rep.res (mk' S) (Rep.quotientToCoinvariants A S)` agree by unfolding the plain def
+`Representation.ofQuotient` (Mathlib's own convention, cf. `Rep.resOfQuotientIso := Iso.refl _`);
+stating that once here lets consumers rewrite with plain `rw` instead of `erw`. -/
+theorem toCoinvariantsMkQ_comp_resFunctor_map_hom_apply {k H : Type*} [CommRing k] [Group H]
+    (B : Rep k H) (S : Subgroup H) [S.Normal] {N : Rep k (H ⧸ S)}
+    (p : B.quotientToCoinvariants S ⟶ N) (x : B.V) :
+    ((B.toCoinvariantsMkQ S ≫ (Rep.resFunctor (QuotientGroup.mk' S)).map p).hom.toLinearMap x :
+        N.V)
+      = p.hom.toLinearMap (Coinvariants.mk (B.ρ.comp S.subtype) x) :=
+  rfl
+
 section DeflCoeffNeg
 
 variable (A C : Rep ℤ G) {V U : Subgroup G} [V.Normal] [U.Normal]
@@ -135,10 +149,11 @@ noncomputable def deflNegTermMap [Finite (G ⧸ V)] [Finite (G ⧸ U)]
 /-- On underlying `homRep A C`-vectors the folded deflation coefficient morphism is the norm
 endomorphism `N_{U/V} = ∑_{τ ∈ U/V} ρ(τ)`: the coinvariant projection, the coefficient norm and
 the third-isomorphism transport `deflCoeffThird` leave the vectors unchanged. -/
--- Long proof (≈54 tactic lines), PORT_STANDARD rule 7.
+-- Long proof (≈49 tactic lines), PORT_STANDARD rule 7.
 -- * Necessary? It peels the three factors of `deflCoeffNeg` (`eqToHom` relabel, coinvariant
 --   projection, `coeffNorm ≫ deflCoeffThird`) on vectors. The four `Module ℤ … := hV2` lets are
---   the rc3 idiom (BUMP.md A.1).
+--   the rc3 idiom (BUMP.md A.1). The coinvariant-projection step goes through
+--   `toCoinvariantsMkQ_comp_resFunctor_map_hom_apply` (Mathlib `ofQuotient` seam stated once).
 -- * General lemma / construction? It *is* the extraction: before this port the body appeared
 --   twice (`deflCoeffNeg_norm_mapsTo_ker` and `coeffTopology_continuous_deflCoeffNeg`).
 --   Coercion lemmas for `deflCoeffThird`/`coeffNorm` at their definitions would shorten it.
@@ -197,17 +212,8 @@ theorem deflCoeffNeg_hom_coe [Finite (G ⧸ V)] (hVU : V ≤ U)
       = (deflCoeffNeg A C hVU).hom.toLinearMap y from rfl, deflCoeffNeg]
   rw [Rep.hom_comp_toLinearMap, LinearMap.comp_apply,
     hE (infTransEquiv_comp_mk'_eq_deflProj hVU)]
-  -- `erw` kept (dashboard/tools/sweep_erw.py: 0/2 demotable): the inner factor is
-  -- `(Rep.resFunctor _).map _`, which `rw` does not see as Mathlib's `Rep.resMap _ _` (the
-  -- `resFunctor` abbrev's `map` field; no rewrite lemma upstream), nor its source object as the
-  -- `Rep` composite that `Rep.hom_comp_toLinearMap` is stated on.
-  erw [Rep.hom_comp_toLinearMap]
-  rw [LinearMap.comp_apply]
-  erw [resMap_hom_toLinearMap]
-  rw [Rep.hom_comp_toLinearMap, LinearMap.comp_apply, hT]
-  rw [show ((Rep.quotientToInvariants (homRep A C) V).toCoinvariantsMkQ
-      (quotOfQuot V U)).hom.toLinearMap y
-      = Coinvariants.mk _ y from rfl, coeffNorm_hom_apply_mk]
+  rw [toCoinvariantsMkQ_comp_resFunctor_map_hom_apply, Rep.hom_comp_toLinearMap,
+    LinearMap.comp_apply, hT, coeffNorm_hom_apply_mk]
 
 end DeflCoeffNeg
 

@@ -153,6 +153,32 @@ noncomputable def cofinalNonposLayerNatIso (i : ℤ) (hi : i ≤ 0) :
           cofinalNonposRelativeNTFactor_naturality,
           cofinalNonposASideFactor_naturality])
 
+/-- **Components of `cofinalNonposLayerNatIso`**: the component at `V` is
+`cofinalNonposLayerIsoComponent`.  Consumers rewrite with this instead of unfolding
+`cofinalNonposLayerNatIso`. -/
+theorem cofinalNonposLayerNatIso_hom_app (i : ℤ) (hi : i ≤ 0)
+    (V : (trivializingProperty A).FullSubcategory) :
+    (cofinalNonposLayerNatIso A hA fm i hi).hom.app V =
+      (cofinalNonposLayerIsoComponent A hA fm i hi V).hom :=
+  rfl
+
+/-- **The categorical limit of profinite groups is `ProfiniteGrp.limit`.**  `limit.isoLimitCone`
+for Mathlib's explicit cone `ProfiniteGrp.limitCone F`, stated at `ProfiniteGrp.limit F` (the
+explicit cone point up to Mathlib's relabelling).  Generic in `F`, so the relabelling is
+checked once here rather than at every concrete diagram; consumers read coordinates through
+`limitIsoProfiniteGrpLimit_hom_val`. -/
+noncomputable def limitIsoProfiniteGrpLimit {J : Type} [SmallCategory J]
+    (F : J ⥤ ProfiniteGrp.{0}) : limit F ≅ ProfiniteGrp.limit F :=
+  limit.isoLimitCone ⟨_, ProfiniteGrp.limitConeIsLimit F⟩
+
+/-- The `j`-coordinate of `limitIsoProfiniteGrpLimit F` is the limit leg `limit.π F j`. -/
+theorem limitIsoProfiniteGrpLimit_hom_val {J : Type} [SmallCategory J]
+    (F : J ⥤ ProfiniteGrp.{0}) (y : (limit F : ProfiniteGrp.{0})) (j : J) :
+    ((limitIsoProfiniteGrpLimit F).hom y).val j = limit.π F j y := by
+  rw [limitIsoProfiniteGrpLimit]
+  exact ConcreteCategory.congr_hom
+    (limit.isoLimitCone_hom_π ⟨_, ProfiniteGrp.limitConeIsLimit F⟩ j) y
+
 /-- **The re-indexed `i ≤ 0` limit iso.**  Identifies the Hom-side profinite group
 `homTateProfiniteGrp A hA fm i hi` (`= Ĥⁱ(G, Hom(A,C))`, the cofiltered limit of the
 Hom-side finite layers) with the profinite limit
@@ -193,7 +219,6 @@ noncomputable def homTateProfiniteGrpCofinalLimitIso (i : ℤ) (hi : i ≤ 0) :
   (Functor.Initial.limitIso (trivializingProperty A).ι (L ⋙ forg)).symm ≪≫
     HasLimit.isoOfNatIso w ≪≫
       Functor.Initial.limitIso (trivializingProperty A).ι (R ⋙ forg) ≪≫
-        limit.isoLimitCone
-          ⟨_, ProfiniteGrp.limitConeIsLimit (aLayerPontryaginDualDiagram A (2 - i).toNat)⟩
+        limitIsoProfiniteGrpLimit (aLayerPontryaginDualDiagram A (2 - i).toNat)
 
 end CFT.ClassFormations

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.cofinalNonposLayerNatIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `cofinalNonposLayerNatIso_hom_app : (cofinalNonposLayerNatIso A hA fm i hi).hom.app V = (cofinalNonposLayerIsoComponent A hA fm i hi V).hom := rfl` beside the definition (NakayamaTateNonposLimitLeg); the consumer `homTateProfiniteGrpCofinalLimitIso_leg` rewrites with it instead of `simp only [cofinalNonposLayerNatIso, NatIso.ofComponents_hom_app]`",
+   "outcome": "works: the consumer passes the strict check; the rfl lemma itself passes too",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.NakayamaTateNonposLimitLegConeLeg (precedent: `cofinalPosLayerAddNatIso`, port-classformations-l68-1)"
+  }
+ ],
+ "reason": "`NatIso.ofComponents` of the object components with a tactic naturality proof; consumers need only the component law",
+ "task": "port-classformations-l69-1",
+ "date": "2026-10-09"
+}

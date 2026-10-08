@@ -115,6 +115,9 @@ Pontryagin dual of the finite discrete layer `Ĥⁿ(G/U, A^U)`
 Instantiated at `n = (2 - i).toNat` this is the A-side of the layer Nakayama–Tate
 duality of `cf:nakayama-tate-profinite` (`i ≤ 0`). -/
 -- blueprint.tex cf:nakayama-tate-profinite (A-side layer-dual functor)
+-- `@[implicit_reducible]`: a transparent wrapper, `Functor.mk` of `FiniteGrp.of` /
+-- `PontryaginDual.map` of known maps (the body of the tagged `aLayerPontryaginDualFunctor`).
+@[implicit_reducible]
 noncomputable def aSideLayerDualFunctor (A : Rep ℤ G) [Module.Finite ℤ A] (n : ℕ)
     [NeZero n] : OpenNormalSubgroup G ⥤ FiniteGrp where
   obj U := FiniteGrp.of

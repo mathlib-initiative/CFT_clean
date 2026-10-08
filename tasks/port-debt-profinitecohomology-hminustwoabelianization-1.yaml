@@ -1,0 +1,77 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-hminustwoabelianization-1
+title: 'Debt reduction: CFT.ProfiniteCohomology.HMinusTwoAbelianization — 2 set_option, 0 erw: congr_hom cone-leg to drop
+  both respectTransparency flags'
+status: open
+priority: default
+depends_on: []
+summary: 'HMinusTwoAbelianization has exactly 2 debt sites, both `backward.isDefEq.respectTransparency false` (0 erw, 0 change,
+  0 perf), on the two cone-leg laws `limitπ_continuousMulEquivAbelianizedLimit` (L108) and `limitπ_continuousMulEquivLayerPontryaginDualLimit`
+  (L126). All CFT-side seam work is already done (api-lemma + tagged verdicts); both flags are presently annotated `upstream`,
+  but that reason is tactic-specific: the flag is forced only by a BACKWARD `← ProfiniteGrp.comp_apply` that must identify
+  `ProfiniteGrp.limit` carrier with the `ProfiniteGrp.limitCone` cone point. A flag-free sibling idiom — `ConcreteCategory.congr_hom`
+  on `limit.isoLimitCone_*_π` + forward `comp_apply`, as in the un-annotated `NakayamaTateNonposLimitLeg.limitIsoProfiniteGrpLimit_hom_val`
+  — removes exactly this clash, so the honest target is 2 → 0 via §13 restructuring (no verdict file, no statement change,
+  change-count stays 0), falling back to refreshed `upstream` only if a site truly resists.'
+description: |
+  ## Debt reduction — CFT/ProfiniteCohomology/HMinusTwoAbelianization.lean
+
+  **Module (dashboard):** `CFT.ProfiniteCohomology.HMinusTwoAbelianization` · **File:** `CFT/ProfiniteCohomology/HMinusTwoAbelianization.lean` (190 lines) · **Task id:** `port-debt-profinitecohomology-hminustwoabelianization-1`
+
+  **Counts before:** 2 scoped core `set_option` (both `backward.isDefEq.respectTransparency false`), 0 `erw`, 0 `change`, 0 `maxHeartbeats`, 0 `maxRecDepth`.
+
+  > NOTE on the task template's HomologyDualityChainIso remark: it does NOT apply to this module. HMinusTwoAbelianization has **no** `change` tactic and **no** maxRecDepth/perf site. The `change` floor is 0 and must stay 0.
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and reduction is honest removal at standard transparency — never hiding the debt.
+
+  **The no-hiding test (a site is reduced only if ALL hold):**
+  - the `set_option … in` line is gone AND the proof is honest at default transparency (fix at the definition, an API lemma at the goal's spelling used by plain `rw`/`simp`, a `@[simp]` junction lemma, or §13 proof restructuring);
+  - NOT a `change`/`show`-only bridge (dashboard counts `change` as soft debt; this module's `change` count 0 must not rise), NOT an `erw`↔flag swap, NOT a marker moved onto a definition, NOT `simp`/`unfold` of our own def that seamcheck then flags as a hidden `ours` seam, NOT a file-level option, NOT `sorry`;
+  - no statement/hypothesis change (`scripts/port_gate_check.py sigdiff port/cft` on the module prints `rule 5 OK`);
+  - every site that STAYS ends with a recorded cause the ledger can hold: an `upstream` annotation naming the Mathlib decl, or a `construction` annotation whose defs have verdicts;
+  - hidden `ours` stays 0, and the module's own undeclared `needs_ours` rows are audited (F43 — the gate's "hidden ours" is a change-measure, not the inventory).
+
+  ### Inventory
+
+  | # | Line | Declaration | Kind | Text | Why (spelling clash) | Honest approach | Hiding to avoid |
+  |---|------|-------------|------|------|----------------------|-----------------|-----------------|
+  | 1 | 108 | `limitπ_continuousMulEquivAbelianizedLimit` | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | The rfl api-lemma `continuousMulEquivAbelianizedLimit_apply` already clears the CFT side (it exposes `(limit.isoLimitCone ⟨_, ProfiniteGrp.limitConeIsLimit (abelianizedDiagram G)⟩).inv (toAbelianizedLimit G x)`); the flag is forced solely by the **backward** `← ProfiniteGrp.comp_apply`, which must match `(Hom.hom ?g)((Hom.hom ?f) ?a)` and identify the carrier of `ProfiniteGrp.limit F` with the cone point of `ProfiniteGrp.limitCone F` (`limitConePtAux`/`Profinite.limitCone`/`TopCat.limitCone`) — a `.default`-only defeq. | §13 restructure: drop `← comp_apply`; derive the element eq via `ConcreteCategory.congr_hom (Limits.limit.isoLimitCone_inv_π ⟨_, ProfiniteGrp.limitConeIsLimit (abelianizedDiagram G)⟩ U) (toAbelianizedLimit G x)` + forward `ProfiniteGrp.comp_apply` + `rfl`. Flag-free precedent: sibling `NakayamaTateNonposLimitLeg.limitIsoProfiniteGrpLimit_hom_val` (lines 187-192, no annotation; note it uses the `.hom` mirror `isoLimitCone_hom_π`, so adapt to the `.inv` variant). | change/show bridge; marker onto `continuousMulEquivAbelianizedLimit`/`abelianizedDiagram`; file-level option; flag relocated into a helper. |
+  | 2 | 126 | `limitπ_continuousMulEquivLayerPontryaginDualLimit` | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | Same carrier clash, with TWO backward `← comp_apply` (before `HasLimit.isoOfNatIso_hom_π` and before `limit.isoLimitCone_inv_π`) over `ProfiniteGrp.limit (finiteLayerPontryaginDualDiagram G)`. The rfl api-lemma `continuousMulEquivLayerPontryaginDualLimit_apply` exposes `(HasLimit.isoOfNatIso (finiteLayerPontryaginDualDiagramIso G)).hom ((limit.isoLimitCone …).inv w)`. `finiteLayerPontryaginDualDiagram` is already `@[implicit_reducible]` (tagged) so only Mathlib's limitCone is left. Carries `omit [TotallyDisconnectedSpace G] in` (line 125). | §13 restructure: apply the same `ConcreteCategory.congr_hom` + forward `comp_apply` idiom to BOTH the `isoOfNatIso_hom_π` square and `isoLimitCone_inv_π`, chaining element eqs. Precedent: flag-free `congr_hom` + forward `comp_apply` idiom as in `NakayamaTatePosLayerConeLeg.lean` (line 169-171) and the `ProfiniteGrp.comp_apply _ _ x` element form in `PontryaginLimitColimit.lean` (lines ~515-558). | as site 1; plus do NOT reorder/drop `omit … in` (§9) — wrong order makes seamcheck read `declared:false`. |
+
+  Both sites currently carry an `upstream` annotation in `dashboard/annotations.json` (keys `CFT.ProfiniteCohomology.HMinusTwoAbelianization::backward.isDefEq.respectTransparency=false::limitπ_continuousMulEquivAbelianizedLimit` and `…::limitπ_continuousMulEquivLayerPontryaginDualLimit`, both `cause: upstream`); the referenced definitions already have verdicts: `continuousMulEquivAbelianizedLimit`=api-lemma, `continuousMulEquivLayerPontryaginDualLimit`=api-lemma, `finiteLayerPontryaginDualDiagram`=tagged, `finiteLayerPontryaginDualEquiv`=api-lemma, `hTwoZPontryaginDualIsoAbelianization`=api-lemma, `layerPontryaginDualEquiv`=tagged. All CFT-side seam work is DONE; what the flags still carry is Mathlib's `ProfiniteGrp.limitCone` carrier identification — and the `upstream` reason is tactic-specific (`← comp_apply`), which the `congr_hom` idiom sidesteps (F42/F45: a tactic error is evidence about the tactic, not the definition).
+
+  ### Grouped plan (by yield)
+
+  - **G1 (site 108):** single inv_π cone-leg → `congr_hom (limit.isoLimitCone_inv_π …)`. Highest yield, cleanest.
+  - **G2 (site 126):** two cone-leg steps (`isoOfNatIso_hom_π` + `isoLimitCone_inv_π`), preserve the `omit` line.
+  - **G3 (ledger):** on success delete both `upstream` annotations; on partial/failure refresh them to current Mathlib-master decls; F43 own-row audit regardless.
+
+  ### Procedure
+
+  1. Read TechDebt Part I **§8** (defeq & transparency — what the flag marks), **§10** (erw / rewrite spelling, order of preference), **§13** (proof golf / restructuring) and **§9** (`set_option … in` / `omit … in` placement traps) on `port/cft`. Read the flag-free precedent `CFT/ClassFormations/NakayamaTateNonposLimitLeg.lean` lines ~181-192 (`limitIsoProfiniteGrpLimit` / `limitIsoProfiniteGrpLimit_hom_val`) — note it is the `.hom`/`isoLimitCone_hom_π` mirror of what these sites need (`.inv`/`isoLimitCone_inv_π`); the `.inv` + congr idiom is itself flag-free in `TateLESQuotZeroLimitIso.lean` (lines ~138-141) and `DegreeZeroFlexibilityLimit.lean` (line ~200).
+  2. **Work group by group, per-definition budget ≤ 25 tool calls (PORT_STANDARD §3).** For each group: edit only the proof body (never the statement), then `lake build CFT.ProfiniteCohomology.HMinusTwoAbelianization`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.HMinusTwoAbelianization` and read the `hidden`/`declared` rows (declared count should drop by the flag removed; hidden `ours` stays 0).
+  3. No new verdict file is expected: this is §13 proof restructuring, no definition is newly tagged or api-lemma'd (the defs you touch already have verdicts). If — contrary to plan — you add a tagged transparent wrapper or an api-lemma definition to land a fix, write exactly one `dashboard/definitions/<def>.json` per such definition with `"task": "port-debt-profinitecohomology-hminustwoabelianization-1"`.
+  4. `sweep_erw.py run --files CFT/ProfiniteCohomology/HMinusTwoAbelianization.lean` is permitted ONLY after tags/API lemmas land, to demote what they freed — not applicable here (0 erw); do not run it to manufacture a diff.
+  5. **Ledger (G3).** For each removed flag, delete its key from `dashboard/annotations.json`. For any flag that survives, keep it and refresh its `upstream` annotation to the current Mathlib-master decl names (re-check whether master now ships an `isoLimitCone_inv_π` element apply-lemma or a reducible `ProfiniteGrp.limitCone` pt spelling — the port tracks master per the CFT bump run). Run the F43 own-row audit: `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams_window.json --upstream superset-ours --uncaptured-ours-check-units 1000000 CFT.ProfiniteCohomology.HMinusTwoAbelianization` and list every undeclared row with non-empty `needs_ours` (expect none).
+  6. **Gate.** `python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/HMinusTwoAbelianization.lean` (module → `rule 5 OK`; the tool lives at `scripts/`, NOT `dashboard/tools/`, and `sigdiff` takes `<ref> <files…>` — pass the module file or it vacuously checks 0 files), then run the gate as the orchestrator does (`PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh`, F42) and confirm `GATE PASS`.
+
+  ### Exit criteria
+  - `lake build CFT.ProfiniteCohomology.HMinusTwoAbelianization` green; GATE PASS.
+  - hidden `ours` = 0 (before and after).
+  - `set_option` count strictly lower (target 2 → 0) OR every remaining site annotated with a ledger-holdable cause (refreshed `upstream`); `erw` unchanged (0); `change` count NOT higher (stays 0).
+  - `sigdiff` vs `port/cft` prints `rule 5 OK`.
+  - Notes record before/after counts and a per-site outcome table (line, decl, before→after, mechanism, verdict/annotation disposition) plus a `Lessons:` block of 1–5 bullets.
+
+  ### If a session runs out
+  Commit the green, gate-passing work only; do NOT leave the module red or a half-removed flag. Leave the task status open, and write notes with: which sites are done vs pending, the exact proof state / error for any pending site, and the next concrete step (which `congr_hom`/morphism-lemma to try). Never land a `change`/`show` bridge or a relocated flag as a stopgap.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/HMinusTwoAbelianization.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.

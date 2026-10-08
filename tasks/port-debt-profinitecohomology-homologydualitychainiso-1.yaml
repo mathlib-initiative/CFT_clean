@@ -1,0 +1,83 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-homologydualitychainiso-1
+title: 'Debt reduction: HomologyDualityChainIso — 2 set_option, 0 erw: free sc'' .types flag and maxRecDepth 8000 via @[simp]/rfl
+  API lemmas'
+status: open
+priority: default
+depends_on: []
+summary: 'CFT/ProfiniteCohomology/HomologyDualityChainIso.lean (914 lines, landed) carries exactly 2 load-bearing scoped core
+  set_options, 0 erw, and 7 change tactics (the no-hiding bar: change count must not rise above 7). Site A is `set_option
+  maxRecDepth 8000 in` on `deflShifted_f_eq` (line 599) — a genuine elaboration-depth cost from one deep `:= rfl` unfolding
+  the `truncHomComplexIso`-conjugated `deflHomDeg` composite; cure is to extract that rfl into a `deflShifted_f_single` API
+  lemma so the main theorem clears default depth. Site B is `set_option backward.isDefEq.respectTransparency.types false in`
+  on `shiftedSc''Iso` (line 389) — a type-defeq seam across Mathlib''s non-reducible `HomologicalComplex.sc''`; cure is `@[simp]
+  shiftedInhomogeneousChains_d` plus `sc''`-object rfl lemmas (else a measured `upstream` keep on `sc''`). The module has
+  no seam-baseline entry (unmeasured, so the gate charges its hidden ours) and no existing annotations; the six wrapper defs
+  are already tagged with verdicts. Exit: module green, GATE PASS (run cache=none per F42), hidden ours 0, both counts strictly
+  lower or every survivor annotated, change ≤ 7, sigdiff rule 5 OK.'
+description: |
+  ## Debt-reduction task `port-debt-profinitecohomology-homologydualitychainiso-1`
+
+  **Module:** `CFT/ProfiniteCohomology/HomologyDualityChainIso.lean` (914 lines, landed on `port/cft`).
+  **Counts before (verified):** 2 scoped core `set_option … in` (1 `backward.isDefEq.respectTransparency.types false` @389, 1 `maxRecDepth 8000` @599); 0 `erw`; **7 `change`** tactics (lines 288, 290, 300, 407, 412, 632, 714). (A `grep -c change` returns 9 — two are false positives: "inter**change**able" @65 and the comment "**change** of coordinates" @106 — not tactics.)
+  **Edison's principle (2026-10-03, §F40):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and **reduction is NOT hiding the debt** — a site counts as reduced only when the marker line is gone *and* the proof is honest at the standard transparency.
+
+  ### Diagnosis correction (read before touching Site B)
+  `HomologicalComplex.sc'` is a **reducible `abbrev`** (Mathlib `Algebra/Homology/ShortComplex/HomologicalComplex.lean:66` — `abbrev sc' := (shortComplexFunctor' C c i j k).obj K`), NOT a non-reducible def. The non-reducible obstruction between the two short-complex spellings is `HomologicalComplex.shortComplexFunctor'` (plain `def`, line 38: `obj K := ShortComplex.mk (K.d i j) (K.d j k) …`), which carries `.X/.d` into `.X₁/.X₂/.X₃/.f/.g`. Mathlib's own `natIsoSc'` (line 51) builds the *same* `ShortComplex.isoMk (K.XIsoOfEq …) (Iso.refl _) (K.XIsoOfEq …)` under the *same* `set_option backward.isDefEq.respectTransparency.types false in` flag — so this flag is almost certainly genuinely load-bearing and the honest endpoint for Site B is a measured `upstream` keep naming `HomologicalComplex.shortComplexFunctor'` (cite `natIsoSc'` as precedent). `shortComplexFunctor'` carries `@[simps]`, so `shortComplexFunctor'_obj_X₁/X₂/X₃/f/g` already exist in Mathlib — reuse them rather than authoring redundant wrappers.
+
+  ### The no-hiding test (all five must hold)
+  - **Marker gone, honestly.** A site is reduced only when the `set_option … in` line is deleted AND no flag silently raises transparency anywhere in the proof. The only honest cures: `@[implicit_reducible]` on a transparent wrapper (+ a `dashboard/definitions/` verdict); an API lemma at the goal's spelling (`_apply`/`_single`/`_hom`/restated source lemma) used by plain `rw`/`simp`; a `@[simp]` junction lemma; proof restructuring (§13); or — for `maxRecDepth` — a genuinely cheaper proof.
+  - **No `change`/`show` bridge.** The module has **7** `change` tactics and a `rw [show … from rfl]` (line 655); the dashboard counts `change` as soft debt. The module-wide `change` count must **not rise above 7**.
+  - **No marker shuffling.** No flag↔flag swap, no flag↔`erw` swap, no moving a marker onto a definition (def-level markers are §P3 debt), no file-level option, no `sorry`. (Relocating a `maxRecDepth` onto a new `_single`/`_apply` rfl **API theorem** is allowed and annotatable — that is a lemma, not a definition — but it only *reduces* the count if the lemma then clears default depth; otherwise it is an annotated survivor.)
+  - **No hidden `ours` seam.** No `simp`/`unfold` of our own `def` (`shiftedInhomogeneousChains`, `deflShifted`, `shiftedSc'Iso`, …) that seamcheck then reports as a hidden `ours` seam.
+  - **No statement change.** `python3 scripts/port_gate_check.py sigdiff port/cft` must stay **`rule 5 OK`** for this module. Every site that *survives* ends with a recorded cause the ledger can hold: an `upstream` annotation naming the Mathlib declaration, or a `construction`/`elab-depth` annotation whose definitions carry `dashboard/definitions/` verdicts.
+
+  ### Inventory
+
+  | # | line | declaration | kind | why the proof needs it | honest cure (first choice) | hiding to avoid |
+  |---|------|-------------|------|------------------------|-----------------------------|-----------------|
+  | A | 599 | `deflShifted_f_eq` | `maxRecDepth 8000` | ~140-line generator equality; the `hL := rfl` step unfolds the `truncHomComplexIso`-conjugated `deflShifted = inv ≫ deflCochain ≫ hom` down through `truncHomTermLEquiv`/`deflHomDeg`/`alphaCompMor` in one `rfl`, overflowing default `maxRecDepth 512`. Pure elab-depth, not a transparency seam. | Extract that rfl as `deflShifted_f_single`/`_f_apply` (`:= rfl`) beside `deflShifted`; `rw` with it in `hL`; re-measure. The MAIN theorem usually clears default depth; the deep recursion relocates into the tiny lemma (which may itself still need a bisected marker or an `elab-depth` annotation). | `change`/`show` swap; raising/keeping the bound to mask a slow proof; file-level option. |
+  | B | 389 | `shiftedSc'Iso` | `respectTransparency.types false` | Builds `(shiftedInhomogeneousChains A).sc' … ≅ (inhomogeneousChains A).sc' …` by `ShortComplex.isoMk (eqToIso (by rfl))×3` + `heq_of_eq hf/hg`. Objects are defeq only through the tagged wrapper AND Mathlib's **non-reducible `shortComplexFunctor'`** (beneath the reducible `sc'` abbrev); `.types false` raises the object-equality and HEq *type* checks to `.default`. Mathlib's own `natIsoSc'` guards the identical `isoMk` with the same flag. | `@[simp]` on `shiftedInhomogeneousChains_d` (sibling `_X` already `@[simp]`) + reuse Mathlib's `shortComplexFunctor'_obj_X₁/X₂/X₃/f/g` simp lemmas, `dsimp only`/`simp only` to present objects syntactically; else restructure to one `sc'` equality; else measured `upstream` keep naming `HomologicalComplex.shortComplexFunctor'`. | adding a 3rd `change` (2 already in hf/hg at 407/412); `.types`↔plain-flag swap; moving a marker onto `shiftedInhomogeneousChains`/`shiftedSc'Iso`. |
+
+  `erw`: **0** — nothing to demote. `sweep_erw.py` is only in play if a new tag unexpectedly frees one (not expected here).
+
+  ### Grouped plan (ordered by expected yield)
+
+  **Group 1 — Site A, maxRecDepth (likely relocation, possible removal).** Lift the deep `hL` rfl into
+  `theorem deflShifted_f_single (m) (x) (a) : (deflShifted A U).f m (Finsupp.single x a) = truncHomTermLEquiv (Rep.quotientToInvariants A U) m (deflHomDeg A U (m+2) ((truncHomTermLEquiv A m).symm (Finsupp.single x a))) := rfl`
+  beside `deflShifted`; replace `hL`'s inline rfl with `rw [deflShifted_f_single]`. Strip `set_option maxRecDepth 8000 in` from `deflShifted_f_eq` and rebuild: the factored MAIN proof almost always clears default depth (TechDebt §8 line 1456 "a `maxRecDepth` on such a `have` moves into the lemma (`_f_apply`, slab 5)"; §F37 "11 names → 4, one rfl-API lemma"). Note the recursion itself lives in the `rfl`, so the new `deflShifted_f_single` lemma will likely STILL need a high (or bisected-lower) `maxRecDepth`: in that case keep a minimal marker on *the lemma only* and annotate it `…::maxRecDepth=<N>::deflShifted_f_single` with `cause: elab-depth`. Net: −1 on `deflShifted_f_eq`; a true module-wide −1 only if `deflShifted_f_single` also clears default depth. Either way the module ends with the main theorem clean and any survivor annotated — do not keep 8000 on the big theorem to avoid making the small one honest.
+
+  **Group 2 — Site B, respectTransparency.types.** Try cheapest→dearest: (a) `@[simp] shiftedInhomogeneousChains_d`, then `dsimp only`/`simp only [shortComplexFunctor'_obj_X₁, shortComplexFunctor'_obj_X₂, shortComplexFunctor'_obj_X₃, shortComplexFunctor'_obj_f, shortComplexFunctor'_obj_g, shiftedInhomogeneousChains_X, shiftedInhomogeneousChains_d]` to normalize the `isoMk` objects and the `.f/.g` syntactically so `eqToIso (by rfl)`/`heq_of_eq` type-check at standard transparency; (b) restructure to a single `sc'` equality + one `eqToIso`, dropping the per-component `conj_eqToHom_iff_heq'`/`heq_of_eq` bookkeeping; (c) if Mathlib's non-reducible `shortComplexFunctor'` is the irreducible blocker (expected — `natIsoSc'` needs the same flag), measured keep with an `upstream` annotation naming `HomologicalComplex.shortComplexFunctor'` and citing `natIsoSc'` precedent, plus a Part IV `shortComplexFunctor'`/`sc'` implicit-reducible-or-simp candidate note. **Do not add a third `change`.**
+
+  ### Procedure
+  1. **Read first:** TechDebt Part I §8 (Defeq & transparency — esp. line 1479 "before reaching for `respectTransparency.types false`, repoint every `have h : f … = … := rfl` ladder to the def's API lemma", and the wrapper/`sc'` entries), §10 (removal recipe order of preference), §13 (proof golf). Then §F40 (this policy) and §F42/§F43 (gate measures *change*, not the module's own rows).
+  2. **Confirm load-bearing before touching anything:** blank each marker in one scratch copy and `lake env lean -DmaxSynthPendingDepth=3` (TechDebt §C19 dead-marker batch). The two mechanical sweeps already removed every dead flag, so expect both to be load-bearing — but re-confirm after each tag/lemma, since a new tag can make a marker dead.
+  3. **Work group by group.** After each group:
+     - `lake build CFT.ProfiniteCohomology.HomologyDualityChainIso`
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.HomologyDualityChainIso` — read the `hidden`/`declared` rows. This module has **no `dashboard/seam-baseline.json` entry → it is unmeasured, not clean**: the gate will charge all its hidden `ours` to you. Per §F43, list every undeclared row with a non-empty `needs_ours` from the seamcheck JSON (not just the gate line) before and after, and decide uncaptured ones by their `blockours` column. The six wrapper defs are already tagged (`shiftedInhomogeneousChains`, `truncHomComplexIso`, `shiftedSc'Iso`, `shiftedHomologyIso`, `truncHomHomologyToHomology`, `deflShifted` — all verdict `tagged`), so a fresh tag-family is unlikely but budget for one if a hidden row appears.
+     - Write one `dashboard/definitions/<def>.json` verdict per definition you tag or give an API lemma, with `"task": "port-debt-profinitecohomology-homologydualitychainiso-1"`. For `deflShifted_f_single` the verdict is on `deflShifted` (rfl-apply lemma, not a new tag) — update its existing file.
+  4. `dashboard/tools/sweep_erw.py run --files CFT/ProfiniteCohomology/HomologyDualityChainIso.lean` is allowed **only AFTER** any tags/API lemmas land, to demote what they freed (a no-op here unless a new tag surfaces an `erw`-able junction).
+  5. Any surviving marker gets its annotation in `dashboard/annotations.json`: key `<Module>::<flavor>::<decl>` where `<decl>` is the declaration the marker is actually ON (e.g. `…::backward.isDefEq.respectTransparency.types=false::shiftedSc'Iso`, or — if Group 1 relocates the depth marker — `…::maxRecDepth=<N>::deflShifted_f_single`, otherwise `…::maxRecDepth=<N>::deflShifted_f_eq`), with `cause` (`upstream`/`construction`/`elab-depth`), `needs`, a `note` demonstrating any raw-trace `ours` constant is not load-bearing (via `attribute [local irreducible] <const>`; cf. the `Rep.ofMulActionDualIso` negative-control pattern in the Cup annotations), and this task id. For Site B's `upstream` keep, name `HomologicalComplex.shortComplexFunctor'` and cite `natIsoSc'`.
+
+  ### Exit criteria
+  - Module builds green; **GATE PASS** — run it as the orchestrator does (`PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh`, §F42) since this module can have `ours`-bearing FAIL rows and is unmeasured in the baseline.
+  - **hidden `ours` = 0** (and the per-§F43 undeclared-row list is empty or every such row is decided/annotated).
+  - `set_option` and `erw` counts **strictly lower** OR every remaining site annotated with a cause the ledger can hold (keyed on the declaration the marker is actually on).
+  - **`change` count not higher** than 7.
+  - `python3 scripts/port_gate_check.py sigdiff port/cft` prints **`rule 5 OK`** for this module.
+  - Task `notes:` record before/after `set_option`/`erw`/`change` counts (from `grep -c` of the three patterns and/or `python3 dashboard/generate.py`), the seamcheck before/after (hidden `ours` and declared), `GATE PASS`, and a **per-site outcome table** (site → removed / relocated-to-lemma+annotated-elab-depth / annotated-upstream, with evidence).
+  - A **Lessons:** block of 1–5 bullets for the next finalize to harvest.
+
+  ### If a session runs out of budget
+  Commit the green work on the task branch (never leave the module red), leave the task **status open**, and write `notes:` with the before/after counts so far, which group is done, and the exact next step (e.g. "Group 1 landed, maxRecDepth relocated to `deflShifted_f_single` @N=<bisected>, annotated elab-depth; Group 2 pending: `@[simp] shiftedInhomogeneousChains_d` attempted, re-measure after `simp only [shortComplexFunctor'_obj_*]`"). The next session resumes from the notes.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/HomologyDualityChainIso.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 7, "respectTransparency": 1, "heartbeats_or_recdepth": 1}.

@@ -2656,24 +2656,6 @@
    "depends_on": [],
    "note": "derived-from-file-level"
   },
-  "CFT.Foundations.HomologyGroupIso::backward.isDefEq.respectTransparency=false::groupHomologyIsoOfCompatiblePair_refl": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `groupHomologyIsoOfCompatiblePair_refl` needs it. Bump-added file-level flag on a file with zero MonoidAlgebra references (5 Finsupp hits, all on the inhomogeneousChains carrier — the ledger's 'must stay Finsupp' class, explicitly NOT the refactored boundary). chainsMapOfCompatiblePair_f_isIso factors `(chainsMap e φ.inv).f n` as `Finsupp.mapDomain.linearEquiv ≫ Finsupp.mapRange.linearEquiv` and closes with a bare `rfl` (line 85) across the lmapDomain/mapRange vs chainsMap_f semireducible boundary; that unification broke via generic post-bump defeq drift in the chains API, not the MonoidAlgebra structure change.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Level 0 and blast 4: probe plain removal first — cheapest cleanly-attributable test in this batch. If the line-85 rfl fails, prove hEq generator-wise via Finsupp.lhom_ext and chainsMap_f-single / mapDomain_single lemmas instead of rfl, then delete the flag.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.HomologyGroupIso::backward.isDefEq.respectTransparency=false::groupHomologyIsoOfCompatiblePair_trans": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `groupHomologyIsoOfCompatiblePair_trans` needs it. Bump-added file-level flag on a file with zero MonoidAlgebra references (5 Finsupp hits, all on the inhomogeneousChains carrier — the ledger's 'must stay Finsupp' class, explicitly NOT the refactored boundary). chainsMapOfCompatiblePair_f_isIso factors `(chainsMap e φ.inv).f n` as `Finsupp.mapDomain.linearEquiv ≫ Finsupp.mapRange.linearEquiv` and closes with a bare `rfl` (line 85) across the lmapDomain/mapRange vs chainsMap_f semireducible boundary; that unification broke via generic post-bump defeq drift in the chains API, not the MonoidAlgebra structure change.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Level 0 and blast 4: probe plain removal first — cheapest cleanly-attributable test in this batch. If the line-85 rfl fails, prove hEq generator-wise via Finsupp.lhom_ext and chainsMap_f-single / mapDomain_single lemmas instead of rfl, then delete the flag.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
   "CFT.Foundations.HomologyGroupIsoBase::backward.isDefEq.respectTransparency=false::groupHomologyIsoOfCompatiblePair_H0Iso_hom_coinvariantsMk": {
    "cause": "transparency-drift",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `groupHomologyIsoOfCompatiblePair_H0Iso_hom_coinvariantsMk` needs it. No Finsupp/MonoidAlgebra content: the file transports groupHomologyIsoOfCompatiblePair through H0Iso at the element level, bridging `Coinvariants.mk A.ρ x` with `((coinvariantsMk k H₁).app A).hom x` via `show ... from rfl` (line 85) and `change (φ.hom ≫ φ.inv).hom v = v` (line 106) — coercion-level defeqs across the Rep.hom/ModuleCat.Hom boundary that drifted post-bump. Notably the comment at lines 82-83 records that Mathlib's coinvariantsMk_comp_H0Iso_inv_apply is now stated elementwise ('no show bridge'), so the flag may already be stale.",
@@ -13917,5 +13899,31 @@
   "note": "Hidden, Mathlib-only: the layer `limit.π (tateProfiniteFiniteDiagram … ⋙ forget₂ FiniteGrp ProfiniteGrp) U a` is read as a finite discrete group through Mathlib's `ProfiniteGrp.ofFiniteGrp`/`FiniteGrp.of`, carried in through the `hTgtπ` hypothesis shape (non-convention residual: ProfiniteGrp.ofFiniteGrp). No CFT definition in the set.",
   "task": "port-duality-l78-1",
   "date": "2026-10-09"
+ },
+ "CFT.Foundations.HomologyGroupIso::upstream::groupHomologyIsoOfCompatiblePair_refl": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "MulEquiv.refl",
+   "MulEquiv.toMonoidHom",
+   "Equiv.refl"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-foundations-homologygroupiso-1): the scoped `respectTransparency false` flag fell; the proof is now the term `Iso.ext (groupHomology.map_id (A := B) (n := n))` (the forward map is `groupHomology.map` by the rfl lemma `groupHomologyIsoOfCompatiblePair_hom`, our wrappers are all `@[implicit_reducible]`), no `rw`/`simp`/`change`/`erw`. seamcheck (default `--upstream min`, .lake/seams.json) still fails the `.implicit` re-check with needs_ours = [] and minimised load-bearing set [HomologicalComplex.homologyFunctor, MulEquiv.refl, MulEquiv.toMonoidHom, Equiv.refl] (Mathlib only): the STATEMENT passes `Iso.refl B : B ≅ B` where `groupHomologyIsoOfCompatiblePair (MulEquiv.refl H₂)` expects `Rep.res (MulEquiv.refl H₂).toMonoidHom B ≅ B`, i.e. it relies on `Rep.res (MulEquiv.refl H₂).toMonoidHom B ≡ B` definitionally (MulEquiv.refl/toMonoidHom/Equiv.refl must unfold). Aligning the spelling with `MulEquiv.toMonoidHom_refl` does not help: `rw [groupHomologyIsoOfCompatiblePair_hom]` itself fails with `target expression is not type-correct under the implicit transparency level`. Upstream: reducible `MulEquiv.refl`/`toMonoidHom` plumbing behind `Rep.res`; nothing in CFT can remove it (statement fixed by port-source). Twin: `CFT.Foundations.ChangeCompat::upstream::conj_res`.",
+  "task": "port-debt-foundations-homologygroupiso-1",
+  "date": "2026-10-07"
+ },
+ "CFT.Foundations.HomologyGroupIso::upstream::groupHomologyIsoOfCompatiblePair_trans": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "Equiv.trans",
+   "Representation.IntertwiningMap.comp",
+   "MulEquiv.trans",
+   "MulEquiv.toMonoidHom",
+   "Representation.IntertwiningMap.id"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-foundations-homologygroupiso-1): the scoped `respectTransparency false` flag fell; the proof is now the term `Iso.ext (groupHomology.map_comp e₁.toMonoidHom e₂.toMonoidHom φ₁.inv φ₂.inv n)`, no `rw`/`simp`/`change`/`erw` (the old `have hcomp … := by simp` + `rw [hcomp]` ladder is gone). seamcheck (default `--upstream min`, .lake/seams.json) still fails the `.implicit` re-check with needs_ours = [] and minimised load-bearing set [HomologicalComplex.homologyFunctor, Equiv.trans, Representation.IntertwiningMap.comp, MulEquiv.trans, MulEquiv.toMonoidHom, Representation.IntertwiningMap.id] (Mathlib only): the STATEMENT types `Iso.refl _` at `Rep.res (e₁.trans e₂).toMonoidHom C ≅ Rep.res e₁.toMonoidHom (Rep.res e₂.toMonoidHom C)`, i.e. it relies on `Rep.res` composition along `MulEquiv.trans` holding definitionally; and `map_comp` is stated at `(e₂ : H₂ →* H₃).comp e₁` with coefficient map `φ₁.inv ≫ (resFunctor e₁).map φ₂.inv`, which match the goal's `(e₁.trans e₂).toMonoidHom` / `(Iso.refl _ ≪≫ …).inv` only after the listed Mathlib constants unfold. `rw [MulEquiv.toMonoidHom_trans]` fails (`target expression is not type-correct under the implicit transparency level`). Upstream: reducible `Rep.res` composition (`MulEquiv.trans`/`toMonoidHom`, intertwining-map `comp`/`id`); statement fixed by port-source. Twin: `CFT.Foundations.ChangeCompat::upstream::conj_res`.",
+  "task": "port-debt-foundations-homologygroupiso-1",
+  "date": "2026-10-07"
  }
 }

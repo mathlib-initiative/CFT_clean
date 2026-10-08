@@ -130,11 +130,15 @@ notes: |
   `corNorm_apply_coe` + `ext`, not an rfl through our `corNorm`) and `eqToHom_H0Iso_comp_subtype`.
   Tags (all transparent wrappers, verdicts in dashboard/definitions/): `dcRes`, `dcTransport` (single
   `groupCohomology.map`s — both were in the measured needs_ours of `dcTerm_zero_transport`; `dcTerm`
-  is unfolded by an explicit `rw [dcTerm]` and stays untagged), `Lsub` (`U ⊓ conjSubgroup V σ`) and
-  `dcRep` (`Quotient.out q`; verdict upgraded from api-lemma to tagged) — the last two because the
+  is unfolded by an explicit `rw [dcTerm]` and stays untagged) and `Lsub` (`U ⊓ conjSubgroup V σ`).
+  `dcRep` (`Quotient.out q`) is a choice, NOT tagged (review round 2 withdrew a first-round tag per the
+  TechDebt §8 licence): it got the private characterisation lemma `mk_dcRep` right after its definition,
+  and the three `DoubleCoset.out_eq'` uses in `corNormRaw_eq_sum_dcTerm_zero` (injectivity e1/e2 and the
+  surjectivity `hdc`) were repointed to it; verdict stays `api-lemma`. This was needed because the
   unflagged module ends the block of the untouched `corNormRaw_eq_sum_dcTerm_zero` differently (see
-  Lessons), which made its pre-existing hidden seam `[Lsub, dcRep]` chargeable; after the tags it is
-  Mathlib-only. Full `lake build` green (5207 jobs).
+  Lessons), which made its pre-existing hidden seam `[Lsub, dcRep]` chargeable; after the `Lsub` tag and
+  the `mk_dcRep` repoint it is Mathlib-only (seamcheck .lake/seams7.json: hidden_needs_ours 0).
+  Full `lake build` green.
 
   Lessons:
   - Next time a proof composes after `(H0Iso X).hom ≫ (shortComplexH0 X).f`, switch to
@@ -147,6 +151,9 @@ notes: |
   - Watch for the gate's `inherited_theorem` block boundary: a decl block runs to the next
     declaration/`set_option` line, so deleting a flag (or inserting a docstring'd lemma) after an
     untouched theorem changes ITS block and turns its old hidden seam into a charged one. Either put new
-    helpers before it, or clear the seam (here: tag `Lsub`/`dcRep`).
+    helpers before it, or clear the seam (here: tag `Lsub`, spec lemma for `dcRep`).
   - Next time `rw [Foo, Lemma_assoc]` times out on `(Lemma_assoc _ _ t)`, give the group hom and
     coefficient map explicitly (`(f := …) (eqToHom _)`): the `_ _` unification ran out of heartbeats.
+  - Watch for `Quotient.out`/`Classical.choice` definitions: a seam on them is cured by a spec lemma
+    next to the def (`mk_dcRep`), never `@[implicit_reducible]` (TechDebt §8 licence), and repoint
+    EVERY `out_eq'` use — seamcheck reports one `needs_ours` per decl, so a missed site stays hidden.

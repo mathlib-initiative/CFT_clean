@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.cofinalNonposGenuineCoeffDescent",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the def (GenuineCSlotCollapse): one application of the tagged `genuineCoeffDescent` under local Normal/Fintype/DecidableEq instances",
+   "outcome": "the ours-blocked probe's failing step (`genuineCoeffDescent_eq_genuinePhiOfPsi …` checked against the `hφψ : cofinalNonposGenuineCoeffDescent A C V W hVW = genuinePhiOfPsi …` binder) no longer needs the def to unfold; full lake build green",
+   "evidence": "PROBE_TAG=nonpos BLOCK_UNITS=4000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ClassFormations.CofinalLayerHomTNNonposRelativeNTNatural CFT.ClassFormations.cofinalNonposRelativeNTFactor_naturality before the tag: `FAIL: ARG CFT.ClassFormations.genuineCoeffDescent_eq_genuinePhiOfPsi … ≠ CFT.ClassFormations.cofinalNonposGenuineCoeffDescent A C V.obj W.obj hVW = …` (1692 s); re-probe after the tag: see the maxHeartbeats=800000 annotation of cofinalNonposRelativeNTFactor_naturality"
+  }
+ ],
+ "reason": "transparent wrapper (a specialisation of the tagged generic `genuineCoeffDescent` at the cofinal residual data); consumers name it as the `φ` of the genuine deflation naturality and need its defining equation at `.implicit`",
+ "task": "port-classformations-l67-1",
+ "date": "2026-10-08"
+}

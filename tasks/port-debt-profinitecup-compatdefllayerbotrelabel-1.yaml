@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecup-compatdefllayerbotrelabel-1
 title: 'Debt reduction: CompatDeflLayerBotRelabel — 2 set_option, 0 erw: drop both respectTransparency.types markers or confirm
   upstream'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CompatDeflLayerBotRelabel.lean carries 2 core set_options (both `backward.isDefEq.respectTransparency.types false
@@ -90,3 +90,39 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 1, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-07 (worker): both markers REMOVED; proofs honest at standard transparency.
+  Counts before → after: set_option_core 2 → 0 (respectTransparency.types 2 → 0) · erw 0 → 0 · change 1 → 1
+  (botLayerCoeffFwdIso, untouched).
+  seamcheck (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json
+  CFT.ProfiniteCup.CompatDeflLayerBotRelabel`) after: checked 24, ok 15, fail 9, fail_declared 0, fail_hidden 9,
+  hidden_needs_ours 0, hidden_needs_upstream_only 9. Before (not re-measured this session; per the
+  port-profinitecup-l28-1 record): cochainCup_relabel a declared upstream row, hidden_needs_ours 0. `cochainCup_relabel` and the new `cochainCup_relabel_aux` are now OK rows (measured win). The 9 hidden
+  rows are the module's Mathlib-convention `apply Rep.hom_ext; rfl` lemmas (`resTensorIso_*`, `res_leftUnitor_hom`,
+  `resFunctor_map_tensorHom`, `eqToHom_comp_homf`, `botLayerCoeffFwdIso_hom_naturality`) plus the new private sibling
+  `resTensorIso_inv_naturality` (same needs: LinearMap.ofClass, IntertwiningMap.comp/.tensor/.id).
+  Per-site outcomes:
+  | site | outcome | lever |
+  | `DiagonalApprox.relabel` (def, old l.313) | removed | Only `aug`'s `htail` broke without the marker (`chain` already
+  built). Error: `rw [hleft, tensorHom_comp_tensorHom_assoc, hstar]` — after `rw [hleft]` the goal holds
+  `(ε₁ ⊗ₘ ε₁) ≫ R.map (λ_ 𝟙_).hom`, not type-correct at `.implicit` (`R.obj (𝟙_ ⊗ 𝟙_)` vs `trivial ⊗ trivial`), so the
+  next rewrite finds no occurrence. Fix: reorder to `rw [tensorHom_comp_tensorHom_assoc, hstar, hleft]`. |
+  | `cochainCup_relabel` (old l.432) | removed (row now OK) | The failure was the *statement*: `(res e).map pairing` has
+  source `res (A ⊗ B)` where `res A ⊗ res B` is expected (Full error: Application type mismatch … `Rep.of
+  (MonoidHom.comp (A ⊗ B).ρ e)` vs `Rep.of (A.ρ.comp e) ⊗ Rep.of (B.ρ.comp e)`), so no `rw` matched in the goal. Proved a
+  private `cochainCup_relabel_aux` with the pairing spelled `(resTensorIso _ A B).inv ≫ (res e).map pairing` (plain
+  rewrites: `cochainCup_def D pairing`, `Functor.map_comp` on the RHS *before* the `simp only` (which unfolds the abbrev
+  `resFunctor` to `Rep.resMap`, for which Mathlib has no `map_comp`), `hcancel`, new `resTensorIso_inv_naturality`,
+  `Iso.hom_inv_id_assoc`); the theorem is `exact cochainCup_relabel_aux …`. The closing `rfl` of the old proof is gone. |
+  Annotations: the two `…::backward.isDefEq.respectTransparency.types=false::{DiagonalApprox.relabel,cochainCup_relabel}`
+  entries deleted (no marker left). No new tags, no new verdict files (the wrappers' verdicts stand). sigdiff vs port/cft:
+  rule 5 OK.
+  Lessons:
+  - Next time a `respectTransparency.types` marker guards a proof whose statement passes a `F.map f` where
+    `F.obj X ⊗ F.obj Y` is expected, prove a private twin with the comparison iso spelled in
+    (`(τ _ _).inv ≫ F.map f`) and `exact` it: the twin rewrites cleanly and seamcheck even passes the original row.
+  - Next time a rewrite chain breaks only without the marker, check the *order*: a rewrite that introduces the
+    default-only junction (`rw [hleft]` trading `λ_` for `R.map λ_`) must come last; earlier it poisons every
+    later `rw` ("target not type-correct at implicit").
+  - Watch for `simp only` unfolding a Mathlib `abbrev` functor (`Rep.resFunctor` → `Rep.resMap`): `Functor.map_comp`
+    stops matching afterwards; rewrite functoriality before the `simp only`.

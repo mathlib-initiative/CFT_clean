@@ -118,6 +118,7 @@ zero by `unTateMiddle_comp_zero` transported through `limMap_comp_eq_zero'`.
 This is the limit-side model that `tateLESComplexA` is identified with via the
 flexibility isos (see `tateLESAMiddleIso`). -/
 -- blueprint.tex cf:tate-les-lc (i) (middle-node limit short complex, n ≤ -1)
+@[implicit_reducible]
 noncomputable def tateLESAMiddleLimitComplex (n : ℤ) (hn : n ≤ -1) :
     ShortComplex (ModuleCat.{u} k) :=
   ShortComplex.mk
@@ -222,7 +223,6 @@ private theorem jSquareLeg (n : ℤ) (hn : n ≤ -1)
     (tateProfiniteMap_comp_flexibilityLimitπ_bridge A A'' j hA hA'' n hn V.obj)
 
 include hexact hmono hA' hA hA'' hi hj h in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Middle-node profinite ≅ limit identification** (`cf:tate-les-lc`(i),
 `n ≤ -1`).  The profinite middle short complex `tateLESComplexA` is isomorphic to
 the finite-layer limit short complex `tateLESAMiddleLimitComplex`.
@@ -623,7 +623,6 @@ private theorem deltaLeg {C : Type*} [Category C]
   rw [Category.assoc, hlm, ← Category.assoc, hpre, hlift, hcone, hδapp]
 
 include hexact hmono hA' hA hA'' hi hj h in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **`A''`-node profinite ≅ limit identification** (`cf:tate-les-lc`(i), `n ≤ -2`).
 The profinite `A''`-node short complex `tateLESComplexA''` is isomorphic to the
 finite-layer limit short complex of `tateLESA''LimitExact`
@@ -707,7 +706,9 @@ noncomputable def tateLESA''Iso (n : ℤ) (hn : n ≤ -1) (hn1 : n + 1 ≤ -1) :
       (unFlexibilityLimitRestrictedIso A'' j h
         (unResidualFamily A' A A'' i j hij) (n + 1) hn1).inv
       (tateδLES A' A A'' i j hij hexact hmono hA' hA hA'' hi hj h n hn)
-      (tateδLES_of_lt A' A A'' i j hij hexact hmono hA' hA hA'' hi hj h n hn hn1)
+      -- `tateδLESNeg.eq_1` exposes the composite as a theorem, so `hdmap` holds at `.implicit`.
+      ((tateδLES_of_lt A' A A'' i j hij hexact hmono hA' hA hA'' hi hj h n hn hn1).trans
+        (tateδLESNeg.eq_1 A' A A'' i j hij hexact hmono hA' hA hA'' hi hj h n hn hn1))
       htail (Iso.inv_hom_id _) (Iso.hom_inv_id _)
 
 /-- **Level-compact Tate LES, exactness at `Θⁿ(G,A'')`, generic branch `n ≤ -2`**
@@ -728,7 +729,6 @@ theorem tateLES_exact_at_A''_negLt (n : ℤ) (hn : n ≤ -1) (hn1 : n + 1 ≤ -1
     (tateLESA''LimitExact A' A A'' i j hij hexact hmono hA hA'' hj h n hn hn1)
 
 include hexact hmono hA' hA hA'' hi hj h in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **`A''`-node profinite ≅ limit identification, terminal branch `n = -1`**
 (`cf:tate-les-lc`(i)).  The terminal `A''`-node short complex
 `tateLESComplexA'' … (-1)` is isomorphic to the terminal-snake limit short complex
@@ -763,7 +763,7 @@ noncomputable def tateLESA''ZeroIso :
         (limMap (unSnakeδFactoredNatTrans A' A A'' i j hij hexact hmono))
         (CFT.ProfiniteCohomology.limMap_comp_eq_zero' _ _
           (unTateA''Zero_comp_zero A' A A'' i j hij hexact hmono)) := by
-  -- Length (~55 lines): mostly explicit combinator arguments (`middleSquareLeg`) and the
+  -- Length (~60 lines): mostly explicit combinator arguments (`middleSquareLeg`) and the
   -- `δ`-side `simp only` unfolding chain. `jSquareLeg` does not apply verbatim: the
   -- middle term iso here is `tateδZeroSnakeSourceIso`, not the generic flexibility iso.
   -- Strategy is direct (`ShortComplex.isoMk`), not circular.
@@ -818,9 +818,16 @@ noncomputable def tateLESA''ZeroIso :
     -- degree coercions cancel, leaving `limMap unSnakeδFactoredNatTrans`.
     dsimp only [tateLESComplexA'']
     rw [tateδLES_neg_one]
-    simp only [Iso.trans_hom, Iso.symm_hom, eqToIso.hom, tateδZero, tateδZeroSnake,
-      unSnakeδFactoredLimit, Category.assoc,
-      eqToHom_refl, Category.id_comp, Category.comp_id,
+    -- The `rfl`-lemmas `Iso.trans_hom`/`Iso.symm_hom`/`eqToIso.hom`/`eqToHom_refl` go through
+    -- `rw` (simp would apply them as defeq steps unfolding `Iso.trans`/`eqToHom`), and the two
+    -- degree coercions `Θ⁰ → Θ⁽⁻¹⁾⁺¹ → Θ⁰` are merged first so `eqToHom_refl` meets a syntactic
+    -- `X = X` (not `-1 + 1 =?= 0`): the term then re-checks at `.implicit`.
+    rw [Iso.trans_hom, Iso.trans_hom, Iso.trans_hom, Iso.symm_hom, Iso.symm_hom, Iso.symm_hom,
+      eqToIso.hom]
+    simp only [Category.assoc, eqToHom_trans_assoc]
+    rw [eqToHom_refl, eqToHom_refl]
+    simp only [tateδZero, tateδZeroSnake, unSnakeδFactoredLimit, Category.assoc,
+      Category.id_comp, Category.comp_id,
       Iso.hom_inv_id, Iso.hom_inv_id_assoc]
 
 /-- **Level-compact Tate LES, exactness at `Θ⁻¹(G,A'')`, terminal branch**

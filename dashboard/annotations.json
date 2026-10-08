@@ -5821,15 +5821,6 @@
   "task": "port-debt-profinitecohomology-corlayercoefftransportdelta-1",
   "date": "2026-10-04"
  },
- "CFT.ProfiniteCohomology.HomologyRestrictionDelta::backward.isDefEq.respectTransparency=false::homologyMackeyInvariantsSide_δ_naturality_tail_residual": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ProfiniteCohomology.tateLayerRelabelIso"
-  ],
-  "note": "The relabel `.inv` δ-square `groupHomologyIsoOfCompatiblePair_inv_δ_naturality (corLayerEquiv K U) hRel hInt (tateLayerRelabelIso …)` is instantiated with the identity-on-vectors relabel isos; its compatibility arguments close by `rfl` only after `tateLayerRelabelIso` unfolds, and the codomains `Rep.quotientToInvariants _ U` vs `(quotientToInvariantsFunctor U).obj _` agree only at default transparency. Same mechanism and same definition as the landed DeflationHomologyRelabel seams: verdict `difficult` in dashboard/definitions/CFT.ProfiniteCohomology.tateLayerRelabelIso.json (cited, budget not re-spent). The compatible-pair wrappers it used to need (`groupHomologyIsoOfCompatiblePair`, `chainsIsoOfCompatiblePair`, `chainsMapOfCompatiblePair`) were tagged in this task and left the load-bearing set.",
-  "task": "port-profinitecohomology-l10-1",
-  "date": "2026-10-03"
- },
  "CFT.ProfiniteCohomology.LayerTransportTermKernel::backward.isDefEq.respectTransparency.types=false::layerTransportTermShortComplex_exact_levelwise": {
   "cause": "construction",
   "needs": [
@@ -13641,6 +13632,23 @@
   ],
   "note": "Measured with seamcheck (task port-duality-l68-1, gate settings --upstream min). Port-source closed the theta-side unfold by `rw [show finiteLayerDualityPairing₂ … = invLayer … from rfl]` (load-bearing: finiteLayerDualityPairing₂ + IsFundamentalClass); repointed to the rfl API lemma `finiteLayerDualityPairing₂_apply` (verdict api-lemma), which removed finiteLayerDualityPairing₂ from the load-bearing set. The residual `ours` constant is `CFT.TateNakayama.IsFundamentalClass` (verdict api-lemma, task port-tatenakayama-l21-1): the closing `exact finiteLayerInvMapBridge … _ _ _` unifies the bridge's `hγ : IsFundamentalClass … (tateClassOfCocycle … c)` with the statement's `fundamentalCocycleLayer_isFundamental` argument of `invTop` (first `.implicit` error: `Cup.evalPairing A C` typed at `(A ⟹ C) ⊗ A` vs `homRep A C ⊗ A`, i.e. Mathlib's `Rep.ihom`/`ihom` plumbing in the same unification). Cited, not re-attempted: the definition already has its verdict.",
   "task": "port-duality-l68-1",
+  "date": "2026-10-08"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionDelta::maxHeartbeats=300000::groupHomology_indIso_δ_naturality": {
+  "cause": "perf",
+  "needs": [],
+  "reason": "Kept budget: the cost is the statement's elaboration, not the proof, so no cheaper proof can drop it (statement text frozen by rule 5). Heartbeat trace (`set_option trace.profiler true` + `trace.profiler.useHeartbeats true` + threshold 2000 on a truncated copy, `lake env lean -DmaxSynthPendingDepth=3 .lake/scratch/HRD_B1.lean`; `hbprof.py` itself ran past the 590 s tool cap): declaration total 221044 raw-k heartbeats = 221.0 units, of which Elab.definition.header 220.9 and the proof body 6.2 (rw [hdec] 0.15, exact 6.0). Inside the header, `binrel%` for `=` first runs `isDefEq` on the two sides' hom-types (`groupHomology (S.map (Res⋙Ind)).X₃ i ⟶ groupHomology (Res S.X₁) j` vs `groupHomology (Ind (Res S.X₃)) i ⟶ groupHomology (S.map Res).X₁ j`); that first attempt FAILS after delta-unfolding `groupHomology` → `HomologicalComplex.homology` → `inhomogeneousChains` over `Representation.IndV`/`Coinvariants` (215.7 units), the coercion search fails (~1.0), and the retry succeeds in 0.66. Without the bump the build fails at 200000 (`(deterministic) timeout at whnf`, reproduced this task); 300000 leaves ~30% headroom over the measured ~227.",
+  "fix": "Either an upstream fix of the first `binrel%` defeq attempt (or a `Rep.ind`/`ShortComplex.map` shape that makes it succeed immediately), or a statement re-spelling with an explicit type ascription — the latter is a rule-5 statement-text change and needs an operator ruling.",
+  "task": "port-debt-profinitecohomology-homologyrestrictiondelta-1",
+  "date": "2026-10-08"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionDelta::upstream::homologyMackeyInvariantsSide_δ_naturality_tail_residual": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "note": "RELOCATED, not reduced: the former `set_option backward.isDefEq.respectTransparency false in` is gone. Its `ours` half is removed: the two compatibility arguments of `groupHomologyIsoOfCompatiblePair_inv_δ_naturality` no longer close by `rfl` through `tateLayerRelabelIso` but by the rfl API lemma `tateLayerRelabelIso_hom_hom_apply` (term-mode `Eq.trans`/`congrArg`), so `tateLayerRelabelIso` left the load-bearing set (fresh seamcheck .lake/seams_after.json: needs LinearMap.ofClass, Rep.quotientToInvariantsFunctor, Representation.IntertwiningMap.comp; needs_ours []). What remains is the Mathlib object clash: `tateLayerRelabelIso T.Xᵢ K` is stated over `Rep.quotientToInvariants T.Xᵢ U` while the short complexes `hRel`/`hInt` carry `(Rep.quotientToInvariantsFunctor U).obj T.Xᵢ`; these agree only by unfolding the plain Mathlib `def` `Rep.quotientToInvariantsFunctor` (Invariants.lean, `simps obj_V` only). The elaborator accepts it at default transparency without the flag; the `.implicit` re-check does not. No CFT tag or API lemma can bridge a Mathlib functor's object; roadmap: an `@[simp]`/reducible `quotientToInvariantsFunctor_obj` upstream.",
+  "task": "port-debt-profinitecohomology-homologyrestrictiondelta-1",
   "date": "2026-10-08"
  }
 }

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.ladderMapGrho",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added `ladderMapGrho_apply` (rfl-api: `ladderMapGrho ρ n φ = tateDual (tateProfiniteMap R F ρ n).hom.toAddMonoidHom φ`) and `rw` it in `ladderSquareJ`",
+   "outcome": "seam removed",
+   "evidence": "seamcheck CFT.Duality.GeneralBijectivityLadder (python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Duality.GeneralBijectivityLadder): before needs_ours of ladderSquareJ/ladderSquareIota/ladderThetaF_bijective/ladderThetaR_bijective/ladderThetaA_deltaDegreeBridge/ladderSquare2 = {ladderThetaA, ladderThetaF, ladderThetaR, ladderMapGrho, ladderMapGpi, ladderMapF2, LevelCompactSES.delta, dualLevelCompactSES, tateDual}; after: needs_ours = [] for every theorem of the module"
+  }
+ ],
+ "reason": "`tateDual` of `ρ_*`; the evaluation lemma matches the `thetaFunctorialitySquare_j` statement syntactically.",
+ "task": "port-duality-l75-1",
+ "date": "2026-10-07"
+}

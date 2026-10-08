@@ -147,7 +147,7 @@ theorem fixedRepMap_ihomTrivialObjIso_comp_evalZC (U : OpenNormalSubgroup G)
   rw [Rep.ihom_ev_app_hom]
   erw [TensorProduct.uncurry_apply]
   simp only [LinearMap.flip_apply, LinearMap.id_coe, id_eq]
-  erw [ihomPreIso_hom_hom_apply]
+  rw [ihomPreIso_hom_hom_apply_ihom]
   apply Subtype.ext
   rw [homFixedRepIso_hom_hom_apply_coe, fixedRepMap_val, Rep.hom_id,
     Representation.IntertwiningMap.id_apply]
@@ -178,10 +178,10 @@ theorem fixedRepMap_ihomTrivialObjIso_comp_evalZC (U : OpenNormalSubgroup G)
   -- are definitional, so reduce to `lid (point ⊗ ↑a)` and evaluate.
   change (TensorProduct.lid ℤ (↑C)) ((_ : ℤ) ⊗ₜ[ℤ] (↑a : C)) = ↑a
   rw [TensorProduct.lid_tmul]
-  -- The transported evaluation point is defeq `(1 : ℤ)`; rewrite it to `1`
-  -- (keeping the goal's ℤ-smul instance on `↑C`) and close with `one_smul`.
-  rw [show (↑((Hom.hom (trivialQuotInvIso (U.toOpenSubgroup : Subgroup G)).symm.hom).toLinearMap
-    (1 : ℤ)) : ℤ) = (1 : ℤ) from rfl]
+  -- The transported evaluation point is `(trivialQuotInvIso U).symm 1 = 1` (its API lemmas);
+  -- rewrite it to `1` (keeping the goal's ℤ-smul instance on `↑C`) and close with `one_smul`.
+  rw [Representation.IntertwiningMap.toLinearMap_apply, trivialQuotInvIso_symm_hom_hom_apply,
+    trivialQuotInvLinearEquiv_symm_apply_coe]
   exact @one_smul ℤ (↑C) _ (C.hV2.toDistribMulAction.toMulAction) (↑a)
 
 -- The `Rep.ihom A).obj C` / `(ihom A).obj C` carriers of the `hcomp` composite agree only at

@@ -134,6 +134,19 @@ noncomputable def cofinalPosLayerAddIsoComponent (hA : IsDiscrete A)
         layerPontryaginDualFunctor A (2 - i) (by omega)).obj V)
     e
 
+omit [TotallyDisconnectedSpace G] in
+/-- **Element form of `cofinalPosLayerAddIsoComponent`**: the component is the transported
+cofinal layer Nakayama–Tate equivalence `cofinalHomSidePosLayerPontryaginEquiv` at
+`U := op V.unop.obj`.  Consumers rewrite with this instead of unfolding the definition. -/
+theorem cofinalPosLayerAddIsoComponent_hom_apply (hA : IsDiscrete A)
+    (fm : FormationModule C) (i : ℤ) (hi : 2 ≤ i)
+    (V : ((trivializingProperty A).FullSubcategory)ᵒᵖ)
+    (y : ↥((finiteLayerSystem ((Rep.ihom A).obj C) i.toNat).obj (op V.unop.obj))) :
+    (cofinalPosLayerAddIsoComponent A hA fm i hi V).hom y =
+      MulEquiv.toAdditiveRight
+        (cofinalHomSidePosLayerPontryaginEquiv A hA fm i hi (op V.unop.obj) V.unop.property) y :=
+  rfl
+
 -- The naturality `simp only` unfolds the nested `AddEquiv.toAddCommGrpIso` / cofinal
 -- layer-duality carriers past the default `maxRecDepth` (512): load-bearing, measured.
 set_option maxRecDepth 4000 in
@@ -170,6 +183,17 @@ noncomputable def cofinalPosLayerAddNatIso (hA : IsDiscrete A) (fm : FormationMo
         cofinalPosLayerAddIsoComponent, AddEquiv.toAddCommGrpIso_hom, AddCommGrpCat.hom_ofHom,
         AddEquiv.coe_toAddMonoidHom]
       exact cofinalPosLayerTransitionNaturality A hA fm i hi f x)
+
+omit [TotallyDisconnectedSpace G] in
+/-- **Components of `cofinalPosLayerAddNatIso`**: the component at `V` is
+`cofinalPosLayerAddIsoComponent`.  Consumers rewrite with this instead of unfolding
+`cofinalPosLayerAddNatIso`. -/
+theorem cofinalPosLayerAddNatIso_hom_app (hA : IsDiscrete A)
+    (fm : FormationModule C) (i : ℤ) (hi : 2 ≤ i)
+    (V : ((trivializingProperty A).FullSubcategory)ᵒᵖ) :
+    (cofinalPosLayerAddNatIso A hA fm i hi).hom.app V =
+      (cofinalPosLayerAddIsoComponent A hA fm i hi V).hom :=
+  rfl
 
 /-- **`e2` + the cross-category reconciliation, re-indexed over the cofinal
 subsystem.**  The cofinal layer Nakayama–Tate natural isomorphism

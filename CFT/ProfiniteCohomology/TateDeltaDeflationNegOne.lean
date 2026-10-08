@@ -57,6 +57,27 @@ variable {G : Type u} [Group G] [Finite G]
   (P : Subgroup G) [P.Normal] [Finite P]
   (hT' : (T.map (Rep.quotientToInvariantsFunctor (k := k) P)).ShortExact)
 
+/-- The categorical skeleton of `tateδ_comp_deflationTateZero_eq`, stated over an arbitrary
+category so that every object is spelled once: the two presentation squares `h3`/`h1` of the
+connecting maps, the naturality `nat` of the middle maps and the kernel leg `kerm` assemble into
+the clean square. -/
+private lemma clean_square_of_presentations {C : Type*} [Category C]
+    {A₃ A₁ B₃ B₁ K K' Q Q' : C} (δ : A₃ ⟶ A₁) (δ' : B₃ ⟶ B₁) (d : A₃ ⟶ B₃)
+    (κ : A₃ ≅ K) (κ' : B₃ ≅ K') (τ : Q ≅ A₁) (τ' : Q' ≅ B₁) (ν : K ⟶ Q) (ν' : K' ⟶ Q')
+    (kmap : K ⟶ K') (cmap : Q ⟶ Q') (h3 : δ ≫ τ.inv = κ.hom ≫ ν)
+    (h1 : κ'.inv ≫ δ' ≫ τ'.inv = ν') (nat : ν ≫ cmap = kmap ≫ ν')
+    (kerm : κ.inv ≫ d ≫ κ'.hom = kmap) :
+    δ ≫ τ.inv ≫ cmap ≫ τ'.hom = d ≫ δ' := by
+  rw [reassoc_of% h3, reassoc_of% nat, ← kerm, ← h1]
+  simp only [Category.assoc, Iso.hom_inv_id_assoc, Iso.inv_hom_id, Category.comp_id]
+
+omit [Finite G] in
+/-- `Rep.quotientToInvariantsFunctor` on objects (Mathlib states no `_obj` lemma for it): the
+`rfl` normalizer from the functor-image spelling `(T.map (quotientToInvariantsFunctor P)).Xᵢ` to
+`Rep.quotientToInvariants T.Xᵢ P`. -/
+private lemma quotientToInvariantsFunctor_obj (X : Rep k G) (V : Subgroup G) [V.Normal] :
+    (Rep.quotientToInvariantsFunctor (k := k) V).obj X = X.quotientToInvariants V := rfl
+
 /- **Clean-square form** of the degree-`-1` Tate-δ deflation naturality: the
 Tate connecting map `TateCohomology.δ` at degrees `-1 → 0` commutes with the
 packaged deflation maps `deflationTateZero` (source `B₁ = T.X₁`, degree `0`) and
@@ -71,39 +92,24 @@ then bridged by the change-of-group naturality `normSESδ_deflation_naturality`,
 and the degree-`(-1)` kernel leg collapses to `deflationTateNegOne` via
 `deflationTateNegOne_kernelMap`. -/
 -- blueprint.tex profinite-cohom:tate-les (δ-compatibility, packaged-deflation form, -1 → 0)
--- Performance (`hygiene-heartbeats-20`): the seam-ascription defeq check (the
--- `respectTransparency false` toggle below) reconciling the `(T.map _).Xⱼ` and
--- `Rep.quotientToInvariants _ P` spellings is the cost driver; the over-ceiling
--- `maxHeartbeats 1600000` override was lowered to 800000, the minimum at which the
--- module still builds green: measured, 400000 FAILS here (the `isDefEq` on the
--- seam-ascription exhausts the budget), so 800000 is a retained (400000, 800000]
--- override — the transport API does not cover this `(T.map _).Xⱼ` ↔ `Rep.quotientToInvariants _ P`
--- seam-ascription defeq, so the cost cannot be routed away.
-set_option maxHeartbeats 800000 in -- the `seam1` ascription defeq (comment above)
-set_option backward.isDefEq.respectTransparency false in
+-- The `tateδNegOne_seam hT'` input is spelled on `(T.map (quotientToInvariantsFunctor P)).Xᵢ`,
+-- the deflation legs on `Rep.quotientToInvariants T.Xᵢ P` (equal only by unfolding Mathlib's
+-- `Rep.quotientToInvariantsFunctor`, which has no `_obj` lemma).  The junction lemma
+-- `quotientToInvariantsFunctor_obj` normalises the inputs and the goal to the second spelling,
+-- and the generic `clean_square_of_presentations` assembles the square (the earlier `rw` chain
+-- needed `respectTransparency false` and 800000 heartbeats; this costs ~41000).  The statement
+-- itself still mixes the two spellings (upstream seam, `dashboard/annotations.json`).
 theorem tateδ_comp_deflationTateZero_eq :
     TateCohomology.δ hT (-1) ≫ deflationTateZero T.X₁ P
       = deflationTateNegOne T.X₃ P ≫ TateCohomology.δ hT' (-1) := by
-  -- Seam identity over `G`: `tateδ hT (-1) ≫ (tateZeroCokernelIso).inv
-  --   = (kernelBridgeNegOne).hom ≫ normSESδ hT`.
-  have h3 : TateCohomology.δ hT (-1) ≫ (tateZeroCokernelIso T.X₁).inv
-      = (kernelBridgeNegOne T.X₃).hom ≫ normSESδ hT :=
-    (Iso.inv_comp_eq _).mp (tateδNegOne_seam hT)
-  -- Seam identity over `G/P` (force the `Rep.quotientToInvariants` spelling matching the tying
-  -- square / naturality legs; defeq to the `(T.map _).Xⱼ` spelling of the seam).
-  have seam1 : (kernelBridgeNegOne (Rep.quotientToInvariants T.X₃ P)).inv
-        ≫ TateCohomology.δ hT' (-1) ≫ (tateZeroCokernelIso (Rep.quotientToInvariants T.X₁ P)).inv
-      = normSESδ hT' := tateδNegOne_seam hT'
-  have h1 : TateCohomology.δ hT' (-1)
-      = (kernelBridgeNegOne (Rep.quotientToInvariants T.X₃ P)).hom ≫ normSESδ hT'
-          ≫ (tateZeroCokernelIso (Rep.quotientToInvariants T.X₁ P)).hom := by
-    rw [(Iso.comp_inv_eq _).mp ((Iso.inv_comp_eq _).mp seam1), Category.assoc]
+  have seam1 := tateδNegOne_seam hT'
   have nat := normSESδ_deflation_naturality hT P hT'
-  have kerm := deflationTateNegOne_kernelMap T.X₃ P
-  rw [deflationTateZero_eq_cokernelMap T.X₁ P, reassoc_of% h3, reassoc_of% nat,
-    ← kerm]
-  simp only [Category.assoc, Iso.hom_inv_id_assoc]
-  rw [← h1]
+  dsimp only [ShortComplex.map_X₁, ShortComplex.map_X₃, quotientToInvariantsFunctor_obj]
+    at seam1 nat ⊢
+  rw [deflationTateZero_eq_cokernelMap T.X₁ P]
+  exact clean_square_of_presentations _ _ _ _ _ _ _ _ _ _ _
+    ((Iso.inv_comp_eq _).mp (tateδNegOne_seam hT)) seam1 nat
+    (deflationTateNegOne_kernelMap T.X₃ P)
 
 -- blueprint.tex profinite-cohom:tate-les (δ-compatibility of the coefficient norm, -1 → 0)
 theorem coeffNormNormKer_invariantsInclToFixed_tateδ_compatible :

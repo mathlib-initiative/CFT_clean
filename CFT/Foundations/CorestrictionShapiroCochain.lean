@@ -73,7 +73,38 @@ noncomputable def coindResShapiroCochain (A : Rep k G) (H : Subgroup G) [Finite 
         (barResolution k G) (Rep.res H.subtype A)).symm).inv
     ≫ groupCohomology.cochainsMap (MonoidHom.id G) (coindResTrace A H)
 
-set_option backward.isDefEq.respectTransparency false in
+/-- **Left-regular action on a restricted bar generator.** The `H`-action on the `n`-th object
+of the restricted bar resolution sends the generator `single σ (single c r)` to
+`single σ (single (h * c) r)`.  This is Mathlib's `free_single_single` read through the
+identifications `(F.mapProjectiveResolution P).complex.X n = F.obj (P.complex.X n)`,
+`(barResolution k G).complex = barComplex k G` and `(barComplex k G).X n = free k G (Fin n → G)`,
+all of which hold by unfolding Mathlib definitions only. -/
+theorem resBarResolution_X_ρ_single_single (H : Subgroup G) (n : ℕ) (h : H) (σ : Fin n → G)
+    (c : G) (r : k) :
+    (((resFunctor H.subtype).mapProjectiveResolution (barResolution k G)).complex.X n).ρ h
+      (Finsupp.single σ (MonoidAlgebra.single c r)) =
+      Finsupp.single σ (MonoidAlgebra.single ((h : G) * c) r) :=
+  free_single_single (h : G) c σ r
+
+/-- **Coordinates of Shapiro's strict degreewise inverse.** For a cochain `f` on the restricted
+bar resolution, the inverse of the strict Shapiro iso
+`inhomogeneousCochainsIso (coind H.subtype B) ≪≫
+(linearYonedaObjResProjectiveResolutionIso _ B).symm`
+sends `f` to the cochain whose value at `σ`, read at `g : G`, is
+`f (single σ (single g 1))`.
+Only Mathlib definitions (`freeLiftLEquiv`, `resCoindHomEquiv`, the bar objects) unfold. -/
+theorem shapiroCochainIso_inv_f_hom_apply_apply (A : Rep k G) (H : Subgroup G) (n : ℕ)
+    (f : (((resFunctor H.subtype).mapProjectiveResolution
+        (barResolution k G)).complex.linearYonedaObj k (Rep.res H.subtype A)).X n)
+    (σ : Fin n → G) (g : G) :
+    (((groupCohomology.inhomogeneousCochainsIso (coind H.subtype (Rep.res H.subtype A)) ≪≫
+      (groupCohomology.linearYonedaObjResProjectiveResolutionIso
+        (barResolution k G) (Rep.res H.subtype A)).symm).inv.f n).hom f σ : G → A) g
+      = f.hom (Finsupp.single σ (MonoidAlgebra.single g (1 : k))) := by
+  have h := congrArg f.hom (free_single_single (k := k) g (1 : G) σ (1 : k))
+  rw [mul_one] at h
+  exact h
+
 /-- **Strict degreewise pointwise value of `M1` — left-coset form**
 (`foundations:tate-cor-res`, Prop. 1.20).
 
@@ -95,21 +126,13 @@ theorem coindResShapiroCochain_apply_leftCoset (A : Rep k G) (H : Subgroup G)
     ((coindResShapiroCochain A H).f n).hom f σ
       = ∑ q : G ⧸ H, A.ρ (q.out : G)
           (f.hom (Finsupp.single σ (MonoidAlgebra.single (q.out : G)⁻¹ (1 : k)))) := by
-  -- The whole strict composite `M1.f n` — the two strict degreewise isos
-  -- (`resCoindHomEquiv` for `linearYonedaObjResProjectiveResolutionIso`, `freeLiftLEquiv`
-  -- for `inhomogeneousCochainsIso`) followed by postcomposition with the trace
-  -- (`cochainsMap`) — is definitionally the trace applied to `f` read at the bar
-  -- generator `MonoidAlgebra.single σ (MonoidAlgebra.single 1 1)` via `resCoindToHom`.
-  have hbig : ((coindResShapiroCochain A H).f n).hom f σ
-      = (coindResTrace A H).hom
-          ((resCoindToHom H.subtype ((barComplex k G).X n) (Rep.res H.subtype A) f).hom
-            (Finsupp.single σ (MonoidAlgebra.single (1 : G) (1 : k)))) := rfl
-  -- Rewrite the trace as the Shapiro counit and expand its left-coset value.
-  rw [hbig, coindResTrace_eq_shCounit, shCounit_hom_apply]
+  -- Peel `M1.f n` into the trace `cochainsMap` read-off (Mathlib) and the strict Shapiro
+  -- inverse, rewrite the trace as the Shapiro counit, and read off coordinates.
+  rw [coindResShapiroCochain, HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply,
+    cochainsMap_id_f_hom_eq_compLeft, LinearMap.compLeft_apply, Function.comp_apply,
+    IntertwiningMap.toLinearMap_apply, coindResTrace_eq_shCounit, shCounit_hom_apply]
   refine Finset.sum_congr rfl (fun q _ => ?_)
-  congr 1
-  rw [resCoindToHom_hom_apply_coe, free_single_single, mul_one]
-  rfl
+  rw [shapiroCochainIso_inv_f_hom_apply_apply]
 
 /-- **Representative-independence of the coset-transfer summand.**
 The summand `A.ρ g⁻¹ (f (MonoidAlgebra.single σ (MonoidAlgebra.single g 1)))` of the pointwise
@@ -138,8 +161,7 @@ theorem coindResShapiroCochain_summand_congr (A : Rep k G) (H : Subgroup G) (n :
   have hcomm : f.hom (Finsupp.single σ (MonoidAlgebra.single (((t : H) : G) * c) (1 : k)))
       = A.ρ ((t : H) : G) (f.hom (Finsupp.single σ (MonoidAlgebra.single c (1 : k)))) := by
     have hc := Rep.hom_comm_apply f t (Finsupp.single σ (MonoidAlgebra.single c (1 : k)))
-    rw [Rep.coe_res_obj_ρ'] at hc; erw [Rep.coe_res_obj_ρ', free_single_single] at hc
-    rw [Subgroup.coe_subtype] at hc
+    rw [resBarResolution_X_ρ_single_single, Rep.coe_res_obj_ρ', Subgroup.coe_subtype] at hc
     exact hc
   rw [← htc, hcomm, mul_inv_rev, map_mul, Module.End.mul_apply,
     ← Module.End.mul_apply, ← map_mul]

@@ -1,0 +1,95 @@
+schema_version: '1'
+id: port-debt-duality-finitelayerdegonecharcoord-1
+title: 'Debt reduction: CFT/Duality/FiniteLayerDegOneCharCoord — 1 set_option, 2 erw: functor-obj rfl lemma to demote the
+  erw, attempt the cup/invmap flag'
+status: complete
+priority: default
+depends_on: []
+summary: 'The module has 1 scoped core set_option (respectTransparency on finiteLayerDualityPairing₁_eq_charCoord) and 2 erw
+  lemma-sites (both ModuleCat.comp_apply on homFixedLayerTransport_eq); change = 0. Both already carry annotations from port-duality-l53-2,
+  and every CFT definition they name has a verdict.
+
+  The erw is the real reduction candidate: a Mathlib-only groupCohomology.functor object seam — write the functor_obj rfl
+  lemma (obj analog of the functor_map the proof already uses) to realign natApp, demote both comp_apply to plain rw, then
+  sweep_erw; the CFT def already left the load-bearing set.
+
+  The set_option is a construction seam bundling two clashes (the hB cup/degree-cast inner rfl over Rep.ihom vs ihom, and
+  the zmodQZ/invTop invariant-map presentations); residual is Mathlib plumbing + zmodQZTorsionEquiv (api-lemma). Attempt rfl-API
+  extraction and the zmodQZTorsionEquiv_apply_coe reroute; the recorded prognosis is that the Mathlib half cannot clear, so
+  expect the flag to stay as a refreshed construction annotation.
+
+  Exit: module green, GATE PASS (cache=none), hidden ours 0, counts strictly lower OR each survivor annotated with a ledger-holdable
+  cause, change not higher, sigdiff rule 5 OK, notes with before/after counts + per-site outcome table + Lessons.'
+description: |2
+
+  # Debt reduction — `CFT/Duality/FiniteLayerDegOneCharCoord.lean`
+  Task `port-debt-duality-finitelayerdegonecharcoord-1` (integration branch `port/cft`)
+
+  ## Header
+  - **Module:** `CFT/Duality/FiniteLayerDegOneCharCoord.lean` (217 lines; landed; `dual-4-3-2-2-1` assembly). Read via `git -C /home/edison/workspace/CFT_clean show port/cft:<path>`; do not modify the working tree while inspecting.
+  - **Counts before:** scoped core `set_option` = **1** (all `respectTransparency`; 0 heartbeat/recdepth); `erw` lines = 1 → **2 erw lemma-sites** (the dashboard counts each lemma in `erw [a, b]`); `change` = **0**.
+  - **Edison's principle (2026-10-03):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and *reduction is NOT hiding the debt* — a site counts as reduced only when the line is gone AND the proof is honest at the standard transparency.
+  - **No-hiding test (the reduction FAILS if any bullet is true):**
+    - the flag/`erw` was replaced by a `change`/`show`-only bridge — the dashboard counts `change` as soft debt and it must not rise above **0** here;
+    - an `erw` was swapped for a flag, or a flag for an `erw`;
+    - a marker was moved onto a definition, or our own `def` is `simp`/`unfold`-ed so seamcheck reports a hidden `ours` seam;
+    - a file-level option, a `sorry`, or any statement/hypothesis change was introduced (`python3 scripts/port_gate_check.py sigdiff port/cft` must print `rule 5 OK` for this module);
+    - a surviving site has no recorded cause — every stay needs an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions all have `dashboard/definitions/` verdicts.
+
+  > Status going in: both sites are **already annotated** (from `port-duality-l53-2`), and every CFT definition they name already has a verdict. This is a *tighten-or-shed* task, not a green-field sweep: the honest win on the table is the `erw` (G1); the `set_option` is a recorded `construction` whose prognosis is that it stays.
+
+  ## Inventory
+  | # | line | decl | kind | why load-bearing (defs / spellings) | honest approach (TechDebt §8/§10/§13) | hiding risk |
+  |---|------|------|------|-------------------------------------|---------------------------------------|-------------|
+  | 1 | 122 | `finiteLayerDualityPairing₁_eq_charCoord` | `respectTransparency` | Flag covers two clashes: (a) `hB` inner `rfl` identifies `profiniteLayerCupPos … (Cup.evalPairing)` over Mathlib `Rep.ihom` with `nakayamaPairing … .hom` over `ihom`, across `eqToHom` degree casts `(1+1).toNat`/`1+(2-1)`/`hobj`; (b) `zmodQZ`/`invTop` presentations after `finiteLayerInvMapBridge`. Residual: single CFT def `zmodQZTorsionEquiv` (verdict `api-lemma`) + Mathlib Tate/homology plumbing. Annotation: `…::backward.isDefEq.respectTransparency=false::finiteLayerDualityPairing₁_eq_charCoord`, cause `construction`, needs `[zmodQZTorsionEquiv]`. | §8/§13: extract the `hB` inner `rfl` into a rfl-API `_apply` lemma at the cast spelling (proved under the flag in the cup/Nakayama file, consumed here by plain `rw`); add a rfl/`@[simp]` degree-cast junction lemma normalizing the casts to `2`; carry the invariant half through `zmodQZTorsionEquiv_apply_coe`/`zmodQZ_zmodQZTorsionEquiv_symm`. If the Mathlib half can't clear at `.default`, keep `construction` and refresh the note. | No `change`/`show`-only cup bridge; no tag/`unfold` of our `profiniteLayerCupPos`/`evalPairing`/`nakayamaPairing`/`finiteLayerDualityPairing₁`; no marker on a def; no file option; no statement change. |
+  | 2 | 100 | `homFixedLayerTransport_eq` | `erw` (1/2) | `natApp := ConcreteCategory.congr_hom nat x_U` (naturality of `(TateCohomology.isoGroupCohomology ℤ 1).inv` at `homFixedRepIso.hom`). Plain `rw [ModuleCat.comp_apply]` → “Did not find … `(ConcreteCategory.hom (?f ≫ ?g)) ?x`”; `simp only [ModuleCat.hom_comp, LinearMap.comp_apply]` no progress. Middle object is `(groupCohomology.functor ℤ (G⧸U₀) 1).obj _`, only `default`-defeq to `groupCohomology _ 1`. Residual Mathlib-only. Annotation: `…::erw=::homFixedLayerTransport_eq`, cause `upstream`, needs `[groupCohomology.functor, …]`. | §10 recipe: restate at goal spelling → `show` → `@[simp]` junction → tag → flag last. Here write a local `obj` rfl/`@[simp]` lemma `(groupCohomology.functor ℤ H 1).obj M = groupCohomology M 1 := rfl` (the `obj` analog of `groupCohomology.functor_map`, already used in the proof), reshape `natApp`, demote to plain `rw`/`simp only`. `sweep_erw.py` only AFTER the lemma lands. | No `change`/`show`-only bridge of `natApp`; no flag↔erw swap; no `unfold` of `homFixedRepIso`/`homFixedLayerDegreeOneCoeffTransport`; no statement change. |
+  | 3 | 100 | `homFixedLayerTransport_eq` | `erw` (2/2) | Second `ModuleCat.comp_apply` in the same `erw [a, b]` (counted separately). Same `groupCohomology.functor`-object block; the two-step composite needs both splits. Shares site 2's `upstream` annotation. | Demoted together with site 2 by the same realignment lemma + `sweep_erw.py`. | Same as site 2. |
+
+  ## Grouped plan (ordered by expected yield)
+  - **G1 (sites 2, 3) — erw, upstream, DO THIS FIRST.** The CFT def already left the load-bearing set, so the only obstacle is a Mathlib functor-image object. Add the `groupCohomology.functor` `obj` rfl/`@[simp]` lemma, reshape `natApp`, demote both `comp_apply`. This is the genuine reduction candidate (2 sites → possibly 0).
+  - **G2 (site 1) — set_option, invariant-map half.** Carry the `zmodQZ`/`invTop` half through `zmodQZTorsionEquiv`'s rfl-API lemmas with plain `rw` so that def leaves the residual. Does not by itself drop the flag.
+  - **G3 (site 1) — set_option, cup/degree-cast half (hardest).** Extract the `hB` inner `rfl` into a rfl-API `_apply` lemma at the cast spelling + a degree-cast junction lemma. The flag drops ONLY if G2 and G3 both clear; the recorded prognosis is the Mathlib plumbing half does not, so expect the site to stay as a refreshed `construction` annotation.
+
+  ## Procedure
+  1. Read TechDebt Part I **§8** (Defeq & transparency — "What a `respectTransparency` flag marks", the tag/absorber method), **§10** (`erw` removal recipe + `sweep_erw.py` usage), **§13** (proof golf / getting to a Mathlib-standard proof). Then read this module and the two existing annotations in `dashboard/annotations.json` and the verdicts in `dashboard/definitions/` for `zmodQZTorsionEquiv`, `spanToZmultiples`, `zmodQZ`, `invTop`, `qModAddCircleEquiv`, `qmodHom`, `homFixedLayerDegreeOneCoeffTransport`, `homFixedRepIso`, `tateCohomologyIsoGroupCohomology`.
+  2. Work **group by group**, G1 → G2 → G3, under PORT_STANDARD §3's budget (≤ 25 tool calls per definition). After each group:
+     - `lake build CFT.Duality.FiniteLayerDegOneCharCoord`
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Duality.FiniteLayerDegOneCharCoord`, then read the hidden and declared rows. Per **§F43**: list every undeclared row with a non-empty `needs_ours` from the JSON (not just the gate line) before and after, and decide any uncaptured one by its `blockours` column.
+  3. For any tagged or api-lemma definition you create or repoint, write one `dashboard/definitions/<def>.json` verdict with `"task": "port-debt-duality-finitelayerdegonecharcoord-1"`, the fix, outcome, and seamcheck before/after evidence.
+  4. `sweep_erw.py run --files CFT/Duality/FiniteLayerDegOneCharCoord.lean` is allowed ONLY after a tag/API lemma has freed the `erw`, to demote what it freed (pass the exact path — the tool re-tests every landed module whose path contains the substring, so the full path keeps the run scoped).
+
+  ## Exit criteria
+  - Module builds green; **GATE PASS** — run it the way the orchestrator does when the module has ours-bearing FAIL rows: `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (per §F42; a superset row is evidence of nothing — decide by `min` or a local-irreducible compile).
+  - Hidden `ours` = 0 (the gate's change-relative count); AND no new undeclared non-empty-`needs_ours` row (§F43).
+  - `set_option` and `erw` counts strictly lower than before, OR every remaining site is annotated with a cause the ledger can hold (an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions all have verdicts).
+  - `change` count NOT higher (stays 0).
+  - `python3 scripts/port_gate_check.py sigdiff port/cft` prints `rule 5 OK` for this module (no statement/hypothesis change).
+  - Notes record before/after `set_option`/`erw`/`change` counts and a per-site outcome table (site # → removed / stays-with-cause), plus a **Lessons:** block of 1–5 bullets.
+
+  ## If a session runs out of budget
+  Commit the green work (branch first if on a default branch; do not push unless asked), leave the task status **open**, and write `notes:` capturing: which group you were in, the exact failing `rw`/build error, the before/after counts so far, and the next concrete step (e.g. "the `functor_obj` rfl lemma typechecks but `rw` on the object index inside the hom type does not fire — try reshaping via a `have` typed at `groupCohomology _ 1`"). Never leave the module red and never land a `change`/flag-swap to force green.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Duality/FiniteLayerDegOneCharCoord.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 2, "change": 0, "respectTransparency": 1, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-07 (worker). Counts before → after (revised after review round 1): set_option 1 → 1, erw lemma-sites 2 → 2, change 0 → 0. No reduction landed; both sites STAY with refreshed annotations.
+  Per-site outcome:
+  | site | decl | outcome |
+  |------|------|---------|
+  | 1 (set_option) | finiteLayerDualityPairing₁_eq_charCoord | STAYS, construction (needs zmodQZTorsionEquiv, verdict api-lemma; cited, budget not re-spent). Note refreshed: flag not needed to elaborate, but the term fails .implicit; with hB's rfl sorried in a probe module the residual is identical (34 consts), first mismatch `ARG CFT.Cup.evalPairing A C : (A ⟹ C) ⊗ A ⟶ C ≠ … homRep A C …` — the seam is in the statement-side evalPairing/homRep spelling, so G3 (hB rfl-API extraction) cannot drop it; G2 not attempted for that reason. |
+  | 2, 3 (erw) | homFixedLayerTransport_eq | STAYS, upstream (`…::erw=::homFixedLayerTransport_eq`, needs groupCohomology.functor & Mathlib Tate plumbing; note sharpened). Round 1 tried a morphism-level restatement `have h3 : … := by simp only [functor_map] at hn; exact hn` + `rw [h3]`: erw line gone but seamcheck row still FAIL (needs groupCohomology.functor) — a §C18 have/rw ladder, rejected by review and reverted. Round 2 tried `dsimp only [groupCohomology.functor_obj, groupCohomology.functor_map] at hn`: "dsimp made no progress", because Mathlib's `functor_map` statement is itself ill-typed at `.implicit` (`groupCohomology.map (MonoidHom.id G) f 1 : groupCohomology A 1 ⟶ …` expected at `(functor k G 1).obj A ⟶ …`). Original natApp + erw proof restored. |
+  Gate (round 2): PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh → GATE PASS (hidden ours 0, declared ours 0); sigdiff rule 5 OK.
+
+  Lessons:
+  - Watch for: restating a Mathlib naturality square at the target spelling (`groupCohomology X 1` instead of `(groupCohomology.functor ℤ _ 1).obj X`) and closing it by `exact` removes the erw line but is a §C18 have/rw ladder — the seamcheck row still fails and the debt stays; keep the declared erw. Also `dsimp only [groupCohomology.functor_obj, groupCohomology.functor_map]` makes no progress on such a square: Mathlib's `functor_map` is ill-typed at `.implicit`, so dsimp (which checks instances-transparency) refuses it — the fix is upstream (state `isoGroupCohomology` at `groupCohomology X n`).
+  - Watch for flags that are no longer load-bearing for elaboration: test by deleting the flag in a scratch copy (`lake env lean .lake/scratch/X.lean`, ~4 s), but a green compile is not a reduction — the seamcheck row decides.
+  - To locate a seam inside a long flagged proof, copy the module to a throwaway `CFT/…/ZZScratch.lean` with the suspected step `sorry`-ed and seamcheck it (~7 min); if the residual is unchanged the step is not where the seam is. Delete the module and its `.lake/build` outputs afterwards.
+

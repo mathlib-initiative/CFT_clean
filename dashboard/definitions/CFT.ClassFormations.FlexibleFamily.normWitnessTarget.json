@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.FlexibleFamily.normWitnessTarget",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Add `normWitnessTarget_coe : ((normWitnessTarget d U : A^U) : A) = (((d.val (toDual U)).1.1 : A^{ofDual (toDual U)}) : A) := rfl` (definitional API lemma) and route `mem_normWitnessSet` / `normWitnessFibreMap_mem` through it instead of `rw [normWitnessTarget]` (whose body ascribes a component at index `ofDual (toDual U)` to type `A^U`).",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams-after.json CFT.ClassFormations.DegreeZeroFlexibilityResidualLiftWellDefFibre: normWitnessTarget_coe, mem_normWitnessSet, normWitnessFibreMap_mem OK (13 checked, 10 OK; the 3 remaining FAILs are statement-level: hypothesis `hd` applies `residualToFullTateZero U` to `d.val (toDual U)`)."
+  }
+ ],
+ "reason": "The definition's type pins the value at `A^U` while the component lives at the order-dual round-trip index; not a wrapper to tag (the mismatch is in the body's ascription). The A-valued `_coe` lemma lets consumers meet both index spellings on `A` without unfolding `OrderDual.ofDual`/`toDual`.",
+ "task": "port-debt-classformations-degreezeroflexibilityresidualliftwelldeffibre-1",
+ "date": "2026-10-08"
+}

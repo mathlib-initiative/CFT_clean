@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.homTateProfiniteGrpCofinalLimitIso",
+ "verdict": "restructured",
+ "tried": [
+  {
+   "fix": "the body's last iso `limit.isoLimitCone ⟨_, ProfiniteGrp.limitConeIsLimit D⟩` (typed at `ProfiniteGrp.limit D` only through the Mathlib relabelling `(ProfiniteGrp.limitCone D).pt ≡ ProfiniteGrp.limit D` at the concrete diagram) replaced by the generic `limitIsoProfiniteGrpLimit D` (same term, abstracted over `F`), with the coordinate lemma `limitIsoProfiniteGrpLimit_hom_val`; the consumer rewrites with the equation lemma (`rw [homTateProfiniteGrpCofinalLimitIso]`) and a generic three-iso coordinate lemma instead of a `have hx : … := rfl` ladder",
+   "outcome": "works: the consumer `val_homTateProfiniteGrpCofinalLimitIso_hom` went from declared (`respectTransparency.types false`, DEFAULT-FAIL heartbeat timeout, uncaptured superset with `homTateProfiniteGrpCofinalLimitIso`/`aSideLayerDualFunctor`/`deflation`) to undeclared with needs = [`ContinuousMonoidHom.comp`] (Mathlib only); statement unchanged",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.NakayamaTateNonposLimitLegConeLeg"
+  }
+ ],
+ "reason": "an iso composite whose concrete relabelling seam made every element-level consumer time out at the recheck; the relabelling now lives once, generically, in `limitIsoProfiniteGrpLimit`",
+ "task": "port-classformations-l69-1",
+ "date": "2026-10-09"
+}

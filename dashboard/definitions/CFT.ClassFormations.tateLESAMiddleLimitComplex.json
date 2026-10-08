@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateLESAMiddleLimitComplex",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "tag `@[implicit_reducible]` in CFT/ClassFormations/TateLESStatement.lean (together with dropping the `backward.isDefEq.respectTransparency.types false` flag on tateLESAMiddleIso)",
+   "outcome": "worked; module green; every constant `tateLESAMiddleIso*` re-typechecks at `.implicit` with nothing allowed to unfold",
+   "evidence": "strict `.implicit` re-check of the def bodies + `_proof_N` aux lemmas (seamcheck's `SeamCheck.run` driven over tateLESAMiddleIso/tateLESA''Iso/tateLESA''ZeroIso/tateLESAMiddleLimitComplex, script kept at .lake/DefCheck.lean): 32/32 pass with the tag; without the tag `tateLESAMiddleIso`, `tateLESAMiddleIso._proof_4`, `tateLESAMiddleIso._proof_5` fail (the isoMk squares must read `.f`/`.g` off the wrapper)"
+  }
+ ],
+ "reason": "Transparent wrapper: `ShortComplex.mk (limMap unTateMiddleι) (limMap unTateMiddlej) _` of two known limit maps; its only consumers (tateLESAMiddleIso, tateLESAMiddleLimitExact, same module) read `.X₁/.X₂/.X₃/.f/.g` off it.",
+ "task": "port-debt-classformations-tatelesstatement-1",
+ "date": "2026-10-08"
+}

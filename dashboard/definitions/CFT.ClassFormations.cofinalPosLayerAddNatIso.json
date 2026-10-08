@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ClassFormations.cofinalPosLayerAddNatIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `cofinalPosLayerAddNatIso_hom_app : (cofinalPosLayerAddNatIso A hA fm i hi).hom.app V = (cofinalPosLayerAddIsoComponent A hA fm i hi V).hom := rfl` beside the definition (NakayamaTatePosColimitLeg); consumer `nakayamaTatePosColimitLeg_aColimitLayerιHom` step `hh2` rewrites with it instead of `simp only [cofinalPosLayerAddNatIso, NatIso.ofComponents_hom_app, …]` + `congr 1`.",
+   "outcome": "worked; the consumer's `maxRecDepth 4000` became unnecessary and was removed.",
+   "evidence": "Before: PROBE_TAG=rev BLOCK_UNITS=1000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ClassFormations.NakayamaTatePosLayerConeLeg CFT.ClassFormations.nakayamaTatePosColimitLeg_aColimitLayerιHom -> FAIL `ARG AddEquiv.toAddCommGrpIso_hom (…cofinalHomSidePosLayerPontryaginEquiv…)` (reviewer, 249 s). After (with the final-assembly fix): same command (PROBE_TAG=rev4/rev5) -> OK, 150 s."
+  },
+  {
+   "fix": "tag `@[implicit_reducible]` (not tried)",
+   "outcome": "not needed",
+   "evidence": "it is a `NatIso.ofComponents` with a tactic naturality proof whose `simp only` needs `maxRecDepth 4000`; not a pure relabel, so the API-lemma route was preferred."
+  }
+ ],
+ "reason": "`NatIso.ofComponents` of the object components; consumers need only the component law, which the `_hom_app` rfl lemma provides at a `.hom.app` spelling.",
+ "task": "port-classformations-l68-1",
+ "date": "2026-10-09"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.FlexibleFamily.normWitnessSet",
+ "verdict": "restructured",
+ "tried": [
+  {
+   "fix": "Re-spell the body's target `residualInvariantsToInvariants U (d.val (toDual U))` as `residualInvariantsToInvariants (ofDual (toDual U)) (d.val (toDual U))`: the component is consumed at its own (order-dual round-trip) index, so the body is type-correct at `.implicit`. The type (signature) is unchanged and the new body is definitionally the old one (Mathlib's `OrderDual.ofDual_toDual` is `rfl`); sigdiff vs port/cft prints rule 5 OK.",
+   "outcome": "worked",
+   "evidence": "lake build CFT.ClassFormations.DegreeZeroFlexibilityResidualLiftWellDefFibre green; python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams-after.json CFT.ClassFormations.DegreeZeroFlexibilityResidualLiftWellDefFibre: mem_normWitnessSet and normWitnessFibreMap_mem now OK with their `.types false` markers removed (before: FAIL, ARG `d.val (toDual U) : residualRep (ofDual (toDual U)) ≠ residualRep U`)."
+  }
+ ],
+ "reason": "The old body applied `residualInvariantsToInvariants U` to a component living over `residualRep (ofDual (toDual U))`, so every proof that unfolded the set inherited an `OrderDual`/`Equiv.refl` seam. Reading the component at its own index removes it at the definition; consumers go through `mem_normWitnessSet` (A^U-valued) and `normWitnessTarget_coe` (A-valued).",
+ "task": "port-debt-classformations-degreezeroflexibilityresidualliftwelldeffibre-1",
+ "date": "2026-10-08"
+}

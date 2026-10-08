@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-tatedeltadeflationnegone-1
 title: 'Debt reduction: ProfiniteCohomology/TateDeltaDeflationNegOne — 2 set_option, 0 erw: rfl quotientToInvariantsFunctor_obj
   + dsimp to drop the seam flags'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Module CFT.ProfiniteCohomology.TateDeltaDeflationNegOne (171 lines) carries exactly 2 scoped core set_options, both
@@ -100,3 +100,33 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "respectTransparency": 1, "heartbeats_or_recdepth": 1}.
+
+  Outcome (2026-10-07, this task). Counts before -> after: set_option core 2 -> 0, erw 0 -> 0, change 0 -> 0
+  (grep from the description). sigdiff vs port/cft: rule 5 OK.
+
+  | Line (before) | Site | Outcome |
+  |---|---|---|
+  | 82 | maxHeartbeats 800000 on tateδ_comp_deflationTateZero_eq | REMOVED: proof now 41150 heartbeats (`#count_heartbeats in` on a scratch copy; hbprof.py printed "no profiler tree found" here) |
+  | 83 | respectTransparency false on tateδ_comp_deflationTateZero_eq | REMOVED, seam RELOCATED (rule 6): annotation key renamed to `CFT.ProfiniteCohomology.TateDeltaDeflationNegOne::upstream::tateδ_comp_deflationTateZero_eq` (cause upstream, needs [Rep.quotientToInvariantsFunctor]) |
+
+  How: private rfl `quotientToInvariantsFunctor_obj` (G1), `dsimp only [ShortComplex.map_X₁, ShortComplex.map_X₃,
+  quotientToInvariantsFunctor_obj] at seam1 nat ⊢`, then the generic private `clean_square_of_presentations` (a 4-input
+  category-agnostic assembly lemma) applied by `exact`. The row still fails `.implicit` because the STATEMENT mixes
+  `Rep.quotientToInvariants T.X₃ P` (deflation leg) and `(T.map (quotientToInvariantsFunctor P)).X₃` (δ hT') in the implicit
+  object of `≫` -- the same statement-level row the three sibling theorems of this module carry (needs =
+  [Rep.quotientToInvariantsFunctor], undeclared, unchanged). Seamcheck at gate settings: the row is uncaptured (`.default`
+  recording hits 400000 hb; recorded superset names kernelBridgeNegOne/tateZeroCokernelIso) but `blockours: OK` (9.3 s), so
+  `port_gate_check.py seams` -> hidden ours 0. No CFT definition tagged, no verdict file needed.
+  Undeclared rows with non-empty needs_ours: before 0 (the row was declared), after 1 recorded-superset row cleared by blockours OK.
+
+  Lessons:
+  - Next time a stacked `respectTransparency`+`maxHeartbeats` pair guards an `rw` ladder through a functor-object spelling
+    clash, factor the ladder into a category-agnostic private lemma (objects as variables) and apply it by `exact`: the clash is
+    then met once by unification and the cost fell 800000 -> 41150 heartbeats here.
+  - Watch for statement-level seams: if the theorem's own type mixes two object spellings (seamcheck `ARG` errors on sibling
+    rows), no proof can make the row pass `.implicit`; removing the flag is a RELOCATION (rename the key to `::upstream::`), not a reduction.
+  - For an uncaptured row whose recorded superset names `ours` constants, run seamcheck with the gate's
+    `--uncaptured-ours-check-units 1000000 --cache none` locally: `blockours: OK` is what clears it (worker default runs omit it).
+  - `hbprof.py` printed "no profiler tree found" on a theorem preceded by a `/- … -/` (non-doc) comment; a scratch copy with
+    `#count_heartbeats in` works.
+

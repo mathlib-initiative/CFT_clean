@@ -10282,15 +10282,6 @@
   "task": "port-debt-foundations-shapiro-1",
   "date": "2026-10-05"
  },
- "CFT.Duality.TopologicalPairing::backward.isDefEq.respectTransparency.types=false::homRep_continuous_sigmaMap": {
-  "cause": "upstream",
-  "needs": [
-   "Rep.ihom"
-  ],
-  "note": "Load-bearing set Mathlib-only after `homRepApply` was tagged `@[implicit_reducible]` (seamcheck, task port-duality-l45-1; before the tag: [Rep.ihom, CFT.Duality.homRepApply, CFT.Duality.homRepW]). The element of the internal-hom carrier `↑(homRep A C) = ↑((Rep.ihom A).obj C)` is used at the hV2-pinned linear-map type `homRepLM A C`, which is only definitional through Mathlib's `Rep.ihom`. Removing the flag breaks `simp only [homRepApply, map_sum, map_zsmul]` (`typeclass instance problem is stuck AddCommMonoid ?m`). Fix upstream: a reducible `Rep.ihom_obj` carrier lemma / `FunLike` instance on `(Rep.ihom A).obj C`.",
-  "task": "port-duality-l45-1",
-  "date": "2026-10-05"
- },
  "CFT.ProfiniteCohomology.ContinuousInfResExact::upstream::continuousInfResShiftStepLeftContDelta_eq": {
   "cause": "upstream",
   "needs": [
@@ -13583,6 +13574,48 @@
   ],
   "note": "Statement-level Mathlib seam, isolated on purpose: the composite `B.toCoinvariantsMkQ S ≫ (Rep.resFunctor (mk' S)).map p` only typechecks because `Rep.toCoinvariants B S` and `Rep.res (mk' S) (Rep.quotientToCoinvariants B S)` agree by unfolding `Representation.ofQuotient` (plain Mathlib def; Mathlib's `Rep.resOfQuotientIso := Iso.refl _` relies on the same defeq). No CFT constant is involved. Upstream fix: a Mathlib `Rep.toCoinvariantsMkQ` variant landing in `res (mk' S) (quotientToCoinvariants B S)`, or this lemma itself upstreamed.",
   "task": "port-debt-duality-deflationchainmapneg-1",
+  "date": "2026-10-08"
+ },
+ "CFT.Duality.TopologicalPairing::upstream::homRepApply_add": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.ihom",
+   "Add.add",
+   "HAdd.hAdd",
+   "DFunLike.coe"
+  ],
+  "note": "Hidden, Mathlib-only (seamcheck: ARG f + f' : ↑(homRep A C) ≠ homRepLM A C); inherited API lemma, annotated in task port-debt-duality-topologicalpairing-1 (TechDebt §F40). The sum `f + f'` is formed in the internal-hom carrier `↑(homRep A C) = ↑((Rep.ihom A).obj C)` and used at the hV2-pinned linear-map type `homRepLM A C`; the types and their `Add` agree only definitionally through Mathlib's `Rep.ihom`. Upstream fix (as the annotation deleted with the `homRep_continuous_sigmaMap` flag named): a reducible `Rep.ihom_obj` carrier lemma / `FunLike` instance on `(Rep.ihom A).obj C`; nothing in CFT can remove it (`homRepApply` itself is already `@[implicit_reducible]`, verdict dashboard/definitions/CFT.Duality.homRepApply.json).",
+  "task": "port-debt-duality-topologicalpairing-1",
+  "date": "2026-10-08"
+ },
+ "CFT.Duality.TopologicalPairing::upstream::homRepApply_argSum": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.ihom"
+  ],
+  "note": "Hidden, Mathlib-only (seamcheck: ARG f : ↑(homRep A C) ≠ homRepLM A C). New API lemma (task port-debt-duality-topologicalpairing-1) stating additivity of `homRepApply` in the argument at the `homRepApply` spelling, proved by `map_sum (G := homRepLM A C) f a s`: the proof uses the internal-hom element `f : ↑(homRep A C) = ↑((Rep.ihom A).obj C)` at the hV2-pinned linear-map type `homRepLM A C`, and the two types agree only definitionally through Mathlib's `Rep.ihom`. This is where the residual seam of the removed `.types=false` flag on `homRep_continuous_sigmaMap` now lives (that theorem passes `.implicit` by `rw [homRepApply_argSum, map_sum]`). Upstream fix (as the annotation deleted with the `homRep_continuous_sigmaMap` flag named): a reducible `Rep.ihom_obj` carrier lemma / `FunLike` instance on `(Rep.ihom A).obj C`; nothing in CFT can remove it (`homRepApply` itself is already `@[implicit_reducible]`, verdict dashboard/definitions/CFT.Duality.homRepApply.json).",
+  "task": "port-debt-duality-topologicalpairing-1",
+  "date": "2026-10-08"
+ },
+ "CFT.Duality.TopologicalPairing::upstream::homRepApply_argZsmul": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.ihom"
+  ],
+  "note": "Hidden, Mathlib-only (seamcheck: ARG f : ↑(homRep A C) ≠ homRepLM A C). New API lemma (task port-debt-duality-topologicalpairing-1) stating `ℤ`-linearity of `homRepApply` in the argument at the `homRepApply` spelling, proved by `map_zsmul (F := homRepLM A C) f n a`: the proof uses the internal-hom element `f : ↑(homRep A C) = ↑((Rep.ihom A).obj C)` at the hV2-pinned linear-map type `homRepLM A C`, and the two types agree only definitionally through Mathlib's `Rep.ihom`. This is where the residual seam of the removed `.types=false` flag on `homRep_continuous_sigmaMap` now lives (that theorem passes `.implicit` by `rw [homRepApply_argZsmul, map_zsmul, …]`). Upstream fix (as the annotation deleted with the `homRep_continuous_sigmaMap` flag named): a reducible `Rep.ihom_obj` carrier lemma / `FunLike` instance on `(Rep.ihom A).obj C`; nothing in CFT can remove it (`homRepApply` itself is already `@[implicit_reducible]`, verdict dashboard/definitions/CFT.Duality.homRepApply.json).",
+  "task": "port-debt-duality-topologicalpairing-1",
+  "date": "2026-10-08"
+ },
+ "CFT.Duality.TopologicalPairing::upstream::homRepApply_zero": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.ihom",
+   "Zero.zero",
+   "OfNat.ofNat",
+   "DFunLike.coe"
+  ],
+  "note": "Hidden, Mathlib-only (seamcheck: ARG 0 : ↑(homRep A C) ≠ homRepLM A C); inherited API lemma, annotated in task port-debt-duality-topologicalpairing-1 (TechDebt §F40). The zero of the internal-hom carrier `↑(homRep A C) = ↑((Rep.ihom A).obj C)` is used at the hV2-pinned linear-map type `homRepLM A C`; the types and their `Zero` agree only definitionally through Mathlib's `Rep.ihom`. Upstream fix (as the annotation deleted with the `homRep_continuous_sigmaMap` flag named): a reducible `Rep.ihom_obj` carrier lemma / `FunLike` instance on `(Rep.ihom A).obj C`; nothing in CFT can remove it (`homRepApply` itself is already `@[implicit_reducible]`, verdict dashboard/definitions/CFT.Duality.homRepApply.json).",
+  "task": "port-debt-duality-topologicalpairing-1",
   "date": "2026-10-08"
  }
 }

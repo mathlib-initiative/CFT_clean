@@ -88,21 +88,21 @@ private lemma homFixedLayerTransport_eq (A C : Rep ℤ G) (U₀ : OpenNormalSubg
   have : (U₀ : Subgroup G).Normal := U₀.isNormal'
   rw [CFT.ClassFormations.homFixedLayerDegreeOneCoeffTransport_apply, Iso.trans_hom,
     ModuleCat.comp_apply, Iso.symm_hom, Functor.mapIso_hom]
-  -- naturality of `(isoGroupCohomology 1).inv`
-  have nat := (TateCohomology.isoGroupCohomology (R := ℤ)
+  -- naturality of `(isoGroupCohomology 1).inv` at the morphism level, so that no element-level
+  -- composite carries the `(groupCohomology.functor ℤ _ 1).obj _` middle object
+  have h3 : groupCohomology.map (MonoidHom.id (G ⧸ (U₀ : Subgroup G)))
+        (homFixedRepIso A C U₀ htriv).hom 1 ≫
+        (tateCohomologyIsoGroupCohomology
+          ((Rep.ihom (Rep.quotientToInvariants A (U₀ : Subgroup G))).obj
+            (Rep.quotientToInvariants C (U₀ : Subgroup G))) 1).inv
+      = (tateCohomologyIsoGroupCohomology
+          (Rep.quotientToInvariants ((Rep.ihom A).obj C) (U₀ : Subgroup G)) 1).inv ≫
+        (tateCohomologyFunctor 1).map (homFixedRepIso A C U₀ htriv).hom := by
+    have hn := (TateCohomology.isoGroupCohomology (R := ℤ)
       (G := G ⧸ (U₀ : Subgroup G)) 1).inv.naturality (homFixedRepIso A C U₀ htriv).hom
-  have natApp := ConcreteCategory.congr_hom nat x_U
-  -- `rw`/`simp only [ModuleCat.comp_apply]` do not fire here (`rw`: "did not find an occurrence
-  -- of `(ConcreteCategory.hom (?f ≫ ?g)) ?x`"; `ModuleCat.hom_comp` likewise): the composite's
-  -- middle object is `(groupCohomology.functor ℤ _ 1).obj _`, only `default`-defeq to
-  -- `groupCohomology _ 1` (BUMP.md A.1, Mathlib's plain `groupCohomology.functor`); `erw`
-  -- unifies at `default`.
-  erw [ModuleCat.comp_apply, ModuleCat.comp_apply] at natApp
-  -- `groupCohomology.functor.map = groupCohomology.map (id) _ 1`
-  simp only [groupCohomology.functor_map] at natApp
-  -- `(isoGroupCohomology 1).inv.app M = (tateCohomologyIsoGroupCohomology M 1).inv`
-  simp only [CFT.Foundations.tateCohomologyIsoGroupCohomology, Iso.app_inv]
-  exact natApp.symm
+    simp only [groupCohomology.functor_map] at hn
+    exact hn
+  rw [← ModuleCat.comp_apply, ← ModuleCat.comp_apply, h3]
 
 /-- The two presentations of the canonical map `ℚ ⧸ span ℤ {1} → ℚ/ℤ` agree:
 `spanToZmultiples` (into `QModZ`) and `qModAddCircleEquiv` (into `AddCircle (1 : ℚ)`,
@@ -115,10 +115,11 @@ private lemma spanToZmultiples_eq_qModAddCircleEquiv (q : ℚ ⧸ Submodule.span
       LinearEquiv.coe_ofLinearMap, Submodule.liftQ_apply, AddMonoidHom.coe_toIntLinearMap,
       AddMonoidHom.coe_toIntLinearMap, CFT.ClassFormations.qmodHom]
 
--- Declared seam (PORT_STANDARD.md rule 2): the identification of the two `invTop`/`zmodQZ`
--- presentations unfolds `CFT.FiniteReciprocity.zmodQZTorsionEquiv` (verdict `api-lemma`,
--- dashboard/definitions) together with Mathlib's Tate/homology plumbing; see
--- dashboard/annotations.json.
+-- Declared seam (PORT_STANDARD.md rule 2): the proof term unfolds
+-- `CFT.FiniteReciprocity.zmodQZTorsionEquiv` (verdict `api-lemma`, dashboard/definitions)
+-- together with Mathlib's Tate/homology plumbing, starting from `Cup.evalPairing A C` (over
+-- `ihom`) used at `homRep A C = (Rep.ihom A).obj C`; the flag is not needed to elaborate, it
+-- declares that seam. See dashboard/annotations.json.
 set_option backward.isDefEq.respectTransparency false in
 omit [TotallyDisconnectedSpace G] in
 -- blueprint.tex cf:nakayama-tate-profinite (i = 1) / tn:nakayama-tate (dual form, finite layer)
@@ -148,7 +149,8 @@ is needed. -/
 -- * General lemma / construction? The `ℚ/ℤ` reconciliation and the coefficient-transport
 --   reordering are already extracted (`spanToZmultiples_eq_qModAddCircleEquiv`,
 --   `homFixedLayerTransport_eq`); the remaining inner `rfl` (degree casts and the two
---   `evalPairing` spellings over `Rep.ihom`/`ihom`) is the declared seam, not a missing lemma.
+--   `evalPairing` spellings over `Rep.ihom`/`ihom`) is part of the declared seam, which already
+--   arises from the `Cup.evalPairing`/`homRep` spelling of the statement itself.
 -- * Strategy? Direct and non-circular.
 theorem finiteLayerDualityPairing₁_eq_charCoord
     (A C : Rep ℤ G) [Module.Finite ℤ A] [Module.Free ℤ A]

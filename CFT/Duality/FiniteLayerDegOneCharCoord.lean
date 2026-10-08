@@ -96,7 +96,9 @@ private lemma homFixedLayerTransport_eq (A C : Rep ℤ G) (U₀ : OpenNormalSubg
   -- of `(ConcreteCategory.hom (?f ≫ ?g)) ?x`"; `ModuleCat.hom_comp` likewise): the composite's
   -- middle object is `(groupCohomology.functor ℤ _ 1).obj _`, only `default`-defeq to
   -- `groupCohomology _ 1` (BUMP.md A.1, Mathlib's plain `groupCohomology.functor`); `erw`
-  -- unifies at `default`.
+  -- unifies at `default`. Neither a morphism-level restatement closed by `exact` (a hidden
+  -- have/rw ladder, same seam) nor `dsimp only [groupCohomology.functor_obj, functor_map]`
+  -- ("made no progress": Mathlib's `functor_map` is itself ill-typed at `.implicit`) helps.
   erw [ModuleCat.comp_apply, ModuleCat.comp_apply] at natApp
   -- `groupCohomology.functor.map = groupCohomology.map (id) _ 1`
   simp only [groupCohomology.functor_map] at natApp
@@ -115,10 +117,11 @@ private lemma spanToZmultiples_eq_qModAddCircleEquiv (q : ℚ ⧸ Submodule.span
       LinearEquiv.coe_ofLinearMap, Submodule.liftQ_apply, AddMonoidHom.coe_toIntLinearMap,
       AddMonoidHom.coe_toIntLinearMap, CFT.ClassFormations.qmodHom]
 
--- Declared seam (PORT_STANDARD.md rule 2): the identification of the two `invTop`/`zmodQZ`
--- presentations unfolds `CFT.FiniteReciprocity.zmodQZTorsionEquiv` (verdict `api-lemma`,
--- dashboard/definitions) together with Mathlib's Tate/homology plumbing; see
--- dashboard/annotations.json.
+-- Declared seam (PORT_STANDARD.md rule 2): the proof term unfolds
+-- `CFT.FiniteReciprocity.zmodQZTorsionEquiv` (verdict `api-lemma`, dashboard/definitions)
+-- together with Mathlib's Tate/homology plumbing, starting from `Cup.evalPairing A C` (over
+-- `ihom`) used at `homRep A C = (Rep.ihom A).obj C`; the flag is not needed to elaborate, it
+-- declares that seam. See dashboard/annotations.json.
 set_option backward.isDefEq.respectTransparency false in
 omit [TotallyDisconnectedSpace G] in
 -- blueprint.tex cf:nakayama-tate-profinite (i = 1) / tn:nakayama-tate (dual form, finite layer)
@@ -148,7 +151,8 @@ is needed. -/
 -- * General lemma / construction? The `ℚ/ℤ` reconciliation and the coefficient-transport
 --   reordering are already extracted (`spanToZmultiples_eq_qModAddCircleEquiv`,
 --   `homFixedLayerTransport_eq`); the remaining inner `rfl` (degree casts and the two
---   `evalPairing` spellings over `Rep.ihom`/`ihom`) is the declared seam, not a missing lemma.
+--   `evalPairing` spellings over `Rep.ihom`/`ihom`) is part of the declared seam, which already
+--   arises from the `Cup.evalPairing`/`homRep` spelling of the statement itself.
 -- * Strategy? Direct and non-circular.
 theorem finiteLayerDualityPairing₁_eq_charCoord
     (A C : Rep ℤ G) [Module.Finite ℤ A] [Module.Free ℤ A]

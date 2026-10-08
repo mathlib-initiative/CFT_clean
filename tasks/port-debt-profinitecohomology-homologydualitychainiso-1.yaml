@@ -89,7 +89,8 @@ notes: |
   | A | `deflShifted_f_eq` `maxRecDepth 8000` | REMOVED (marker was dead) | deleting the line alone: `lake build CFT.ProfiniteCohomology.HomologyDualityChainIso` green; no `deflShifted_f_single` lemma needed (the `hL := rfl` step clears default depth now that `deflShifted`/`truncHomComplexIso` carry `@[implicit_reducible]`). |
   | B | `shiftedSc'Iso` `respectTransparency.types false` | REMOVED (proof restructure, no upstream keep) | the only failures without the flag were the three `eqToIso (by rfl)`: `Eq.refl X₁` is not a proof of `sc'(shifted).X₁ = sc'(inh).X₁` at `.implicit` (needs `shortComplexFunctor'` unfolded). Replaced each by `eqToIso (by simp only [HomologicalComplex.shortComplexFunctor'_obj_Xᵢ, shiftedInhomogeneousChains_X])`; proof irrelevance keeps the def's term (and every consumer) unchanged. hf/hg: `change` → `simp only [shortComplexFunctor'_obj_f/g]` + `exact (shiftedInhomogeneousChains_d ..).trans (inhomogeneousChains.d_def ..).symm`. |
   Seamcheck (`.lake/seams.json`): 18 checked, 6 FAIL, all hidden-upstream-only (hidden ours 0, declared 0) — the
-  same rows as at the merge base (none touches `shiftedSc'Iso`). Full `lake build` green (5192 jobs);
+  rows deflShifted_shiftedHomology_eq, deflShifted_chain_sc'_τ₂, deflShifted_f_eq, truncHomTermIso_comm,
+  negD_partialProd_transpose, truncHomToHomology_deflCochain_eq_deflationHomology (none is `shiftedSc'Iso`). Full `lake build` green (5192 jobs);
   `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` → GATE PASS (rule 5 statements preserved). No new tags, no
   definition verdicts needed (no new tag/API lemma; the six wrapper verdicts stand).
   Lessons:

@@ -1699,24 +1699,12 @@
    "reason": "Refreshed 2026-10-03 (task port-debt-foundations-shapiroglue-1): flag measured load-bearing; Mathlib-only load-bearing set — see the top-level annotation `CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::barResolution_augmentation_single` for the seam and the upstream fix."
   },
   "CFT.Foundations.ShapiroUnitBridge::backward.isDefEq.respectTransparency=false::cochainsMap_unit_comp_shPhi": {
-   "cause": "port-defeq-debt",
-   "reason": "ShapiroUnitBridge has no file-level flag, so this scoped one is genuinely load-bearing. The proof's first step is `hdef : shPhi H (Rep.res H.subtype B) = ... := rfl`, re-elaborating shPhi (defined in ShapiroGlue as an Iso.trans composite) with its coefficient object in the (resFunctor H.subtype ⋙ coindFunctor k H.subtype).obj B form — definitionally the coind form — so the inhomogeneousCochainsIso naturality square lines up with the codomain of cochainsMap _ i. That rfl unfolds semireducible functor-composition and coind definitions and only checks at lax transparency.",
-   "fix": "Prove the coefficient-object bridge as a named lemma (shPhi stated at the composed-functor coefficient, proved once under a local flag, or an equational lemma coind φ (res φ B) = (resFunctor φ ⋙ coindFunctor k φ).obj B with a controlled spelling) and rewrite with it instead of hdef := rfl; then delete the scoped flag. This is independent of the bump unwinding since no file-level flag shadows it.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ShapiroGlue"
-   ]
+   "cause": "upstream",
+   "reason": "Refreshed 2026-10-07 (task port-debt-foundations-shapirounitbridge-1): flag measured load-bearing; Mathlib-only load-bearing set — see the top-level annotation `CFT.Foundations.ShapiroUnitBridge::backward.isDefEq.respectTransparency=false::cochainsMap_unit_comp_shPhi` for the seam and the upstream fix."
   },
   "CFT.Foundations.ShapiroUnitBridge::backward.isDefEq.respectTransparency=false::functor_map_unit_comp_coindIso": {
-   "cause": "port-defeq-debt",
-   "reason": "The proof rewrites with coindIso_hom_eq_shPhi (a rfl theorem unfolding Mathlib's groupCohomology.coindIso into homologyMap (shPhi) ≫ (groupCohomologyIso ...).inv) and a `show ... from rfl` identifying (functor k G n).map i with homologyMap (cochainsMap (id) i) n, then folds via homologyMap_comp. The comment above the option records the mechanism: combining the coinduced cochain map with shPhi (a coind-form composite) requires one coind-unfolding defeq check that exceeds the default heartbeat budget at strict transparency — lax transparency makes the unfolding succeed cheaply. No file-level flag shadows this; it is live debt.",
-   "fix": "Eliminate the inline rfl-bridges: the coindIso unfolding is already named (coindIso_hom_eq_shPhi, which itself compiles flag-free at line 55), so the remaining need is the functor-map-as-homologyMap identity — state it as a named lemma and perform the homologyMap_comp folding through `show`-installed spellings of the coind-form composite. Then delete the scoped flag and rebuild.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ShapiroGlue"
-   ]
+   "cause": "upstream",
+   "reason": "Refreshed 2026-10-07 (task port-debt-foundations-shapirounitbridge-1): flag measured load-bearing; Mathlib-only load-bearing set — see the top-level annotation `CFT.Foundations.ShapiroUnitBridge::backward.isDefEq.respectTransparency=false::functor_map_unit_comp_coindIso` for the seam and the upstream fix."
   },
   "CFT.Foundations.ShapiroStdChangeOfGroup::backward.isDefEq.respectTransparency=false::stdChangeOfGroupChainMap_f_zero": {
    "cause": "port-defeq-debt",
@@ -13924,6 +13912,26 @@
   ],
   "note": "RELOCATED, not reduced (task port-debt-foundations-homologygroupiso-1): the scoped `respectTransparency false` flag fell; the proof is now the term `Iso.ext (groupHomology.map_comp e₁.toMonoidHom e₂.toMonoidHom φ₁.inv φ₂.inv n)`, no `rw`/`simp`/`change`/`erw` (the old `have hcomp … := by simp` + `rw [hcomp]` ladder is gone). seamcheck (default `--upstream min`, .lake/seams.json) still fails the `.implicit` re-check with needs_ours = [] and minimised load-bearing set [HomologicalComplex.homologyFunctor, Equiv.trans, Representation.IntertwiningMap.comp, MulEquiv.trans, MulEquiv.toMonoidHom, Representation.IntertwiningMap.id] (Mathlib only): the STATEMENT types `Iso.refl _` at `Rep.res (e₁.trans e₂).toMonoidHom C ≅ Rep.res e₁.toMonoidHom (Rep.res e₂.toMonoidHom C)`, i.e. it relies on `Rep.res` composition along `MulEquiv.trans` holding definitionally; and `map_comp` is stated at `(e₂ : H₂ →* H₃).comp e₁` with coefficient map `φ₁.inv ≫ (resFunctor e₁).map φ₂.inv`, which match the goal's `(e₁.trans e₂).toMonoidHom` / `(Iso.refl _ ≪≫ …).inv` only after the listed Mathlib constants unfold. `rw [MulEquiv.toMonoidHom_trans]` fails (`target expression is not type-correct under the implicit transparency level`). Upstream: reducible `Rep.res` composition (`MulEquiv.trans`/`toMonoidHom`, intertwining-map `comp`/`id`); statement fixed by port-source. Twin: `CFT.Foundations.ChangeCompat::upstream::conj_res`.",
   "task": "port-debt-foundations-homologygroupiso-1",
+  "date": "2026-10-07"
+ },
+ "CFT.Foundations.ShapiroUnitBridge::backward.isDefEq.respectTransparency=false::cochainsMap_unit_comp_shPhi": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.barResolution"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-shapirounitbridge-1; `shPhi`/`resHomChainMap`/`shRes` are already `@[implicit_reducible]`, verdicts tagged). Statement-level seam: the right-hand side `(groupCohomology.inhomogeneousCochainsIso B).hom ≫ resHomChainMap H B` composes a map into `(barComplex k G).linearYonedaObj k B` with one out of `(barResolution k G).complex.linearYonedaObj k B` (resHomChainMap's signature, fixed by port-source), and shPhi's own body joins `inhomogeneousCochainsIso` to `linearYonedaObjResProjectiveResolutionIso (barResolution k G)` across the same junction; `Rep.barResolution` is a plain Mathlib `def` (only `@[simps complex]`), so the two spellings agree only above `.implicit`. Measured: flag off, `rw [hdef, ← Category.assoc, …]` fails ('Application type mismatch: (linearYonedaObjResProjectiveResolutionIso (barResolution k G) (Rep.res H.subtype B)).inv has type … (barResolution k G).complex.linearYonedaObj k (coind …) … expected … (barComplex k G).linearYonedaObj k ((resFunctor H.subtype ⋙ coindFunctor k H.subtype).obj B)'); replacing `hdef := rfl` by `rw [shPhi, Iso.trans_hom, Iso.symm_hom, reassoc_of% (cochainsMap_comp_inhomogeneousCochainsIso_hom _)]` fails even with the flag on ('target not type-correct under implicit', same junction inside shPhi's body), so the `hdef` respelling stays. The coefficient side (`Functor.comp`, `coindFunctor`, `res`/`resFunctor`) is not load-bearing. Upstream: `@[implicit_reducible]`/abbrev `Rep.barResolution` (as in the ShapiroGlue precedent `CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::barChangeOfGroupComp_comm`); roadmap L (#32840), M1 (#44272).",
+  "task": "port-debt-foundations-shapirounitbridge-1",
+  "date": "2026-10-07"
+ },
+ "CFT.Foundations.ShapiroUnitBridge::backward.isDefEq.respectTransparency=false::functor_map_unit_comp_coindIso": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology",
+   "Rep.barResolution",
+   "groupCohomology.functor"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-shapirounitbridge-1). Statement-level seam: the left-hand side composes `(groupCohomology.functor k G n).map i` (objects `(functor k G n).obj _`) with `(groupCohomology.coindIso _ n).hom` (objects `groupCohomology _ n`); these agree only through Mathlib's plain `def`s `groupCohomology.functor` and `groupCohomology`; rewriting with `cochainsMap_unit_comp_shPhi` brings in its `Rep.barResolution` junction (see that key). Measured: flag off with `dsimp only [groupCohomology.functor_obj, groupCohomology.functor_map]` first → '`dsimp` made no progress … Application type mismatch: (groupCohomology.coindIso (Rep.res H.subtype B) n).hom has type groupCohomology (coind H.subtype (Rep.res H.subtype B)) n ⟶ … but is expected … (groupCohomology.functor k G n).obj ((resFunctor H.subtype ⋙ coindFunctor k H.subtype).obj B) ⟶ …' (the goal is not type-correct at `.implicit` before any step); flag off with `rw [coindIso_hom_eq_shPhi, groupCohomology.functor_map, ← Category.assoc, ← HomologicalComplex.homologyMap_comp, …]` fails at `← homologyMap_comp` with the same functor.obj/groupCohomology mismatch. The in-file 'heartbeat budget' explanation was wrong and is replaced by this mechanism. Upstream: `@[implicit_reducible]` on `groupCohomology.functor`, `groupCohomology` and `Rep.barResolution` (roadmap L (#32840), M1 (#44272)).",
+  "task": "port-debt-foundations-shapirounitbridge-1",
   "date": "2026-10-07"
  }
 }

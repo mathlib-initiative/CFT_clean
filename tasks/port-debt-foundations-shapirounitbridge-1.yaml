@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-shapirounitbridge-1
 title: 'Debt reduction: CFT.Foundations.ShapiroUnitBridge — 2 set_option, 0 erw: name the coind-form coefficient bridge +
   functor-map lemma, drop both respectTransparency flags'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'ShapiroUnitBridge has 2 scoped core set_option sites (both backward.isDefEq.respectTransparency=false), 0 erw, 1
@@ -79,3 +79,33 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 1, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Outcome 2026-10-07 (port-debt-foundations-shapirounitbridge-1). Counts before → after: set_option_core 2 → 2,
+  respectTransparency 2 → 2, erw 0 → 0, change 1 → 1; both sites converted from `port-defeq-debt` to terminal `upstream`
+  (top-level annotations `CFT.Foundations.ShapiroUnitBridge::backward.isDefEq.respectTransparency=false::<decl>` plus the
+  `occurrences[...]` rows refreshed). No CFT definition tagged, no verdict file (no CFT constant in either load-bearing set).
+  | line | decl | outcome | seamcheck needs |
+  | 100 | cochainsMap_unit_comp_shPhi | annotated-upstream | Rep.barResolution |
+  | 126 | functor_map_unit_comp_coindIso | annotated-upstream | groupCohomology, Rep.barResolution, groupCohomology.functor |
+  Both seams are statement-level: Site A's RHS `(inhomogeneousCochainsIso B).hom ≫ resHomChainMap H B` crosses
+  barComplex vs `(barResolution k G).complex` (resHomChainMap's signature); Site B's LHS composes `(functor k G n).map i`
+  (objects `(functor k G n).obj _`) with `(coindIso _ n).hom` (objects `groupCohomology _ n`). The task's hypothesis
+  (coefficient object `(resFunctor ⋙ coindFunctor).obj B` vs `coind`) was wrong: `Functor.comp`/`coindFunctor` are
+  `@[implicit_reducible]` and never appear in `needs`. Dead ends measured: (1) `rw [shPhi, Iso.trans_hom, Iso.symm_hom,
+  reassoc_of% (cochainsMap_comp_inhomogeneousCochainsIso_hom _)]` instead of `hdef := rfl` fails with AND without the flag
+  (rw's own implicit type-correctness check trips on the junction inside shPhi's body); (2) Site B `rw
+  [groupCohomology.functor_map]` / `dsimp only [functor_obj, functor_map]` flag-off: the goal is not type-correct at
+  `.implicit` before any step. In-file comments now state the measured mechanism (the old "heartbeat budget" comment was
+  wrong). Pre-existing hidden upstream rows (linYonedaMap_unit_comp_iso_inv, resCoindHomEquiv_symm_comp_unit,
+  coindIso_unit_realizes_res) untouched; hidden ours = 0.
+
+  Lessons:
+  - Next time, read seamcheck `needs` on the flagged row BEFORE planning a fix: here the filing guessed the coefficient
+    respelling, but `needs` was `[Rep.barResolution]` only — a junction that the declaration's statement itself crosses.
+  - Next time, test whether the goal is type-correct at `.implicit` before any tactic (flag off, first tactic a no-op
+    `dsimp only [...]`): "target not type-correct under implicit" at step 0 proves a statement-level seam, and no proof
+    rewrite can drop the flag — go straight to the `upstream` annotation.
+  - Watch for: rc3 `rw` checks motive type-correctness at `.implicit` even under `respectTransparency false`, so a
+    `have hdef : X = <respelled X> := rfl; rw [hdef]` ladder can be load-bearing for `rw` itself, not a hidden seam to delete.
+  - Statements composing Mathlib `inhomogeneousCochainsIso` (barComplex) with anything over `(barResolution k G).complex`
+    are permanently flagged until Mathlib tags `Rep.barResolution`; same root as ShapiroGlue's annotations.

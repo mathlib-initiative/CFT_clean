@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-tatenegoneshapirocrux-1
 title: 'Debt reduction: TateNegOneShapiroCrux — 2 set_option, 0 erw: retire the dead maxRecDepth, hold the .types construction
   seam'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/ProfiniteCohomology/TateNegOneShapiroCrux.lean carries 2 scoped core set_option sites, both stacked on the single
@@ -75,3 +75,23 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 2, "respectTransparency": 1, "heartbeats_or_recdepth": 1}.
+
+  Session 2026-10-07 (worker). Counts before → after: set_option core 2 → 1, erw 0 → 0, change 2 → 1,
+  respectTransparency 1 → 1, heartbeats_or_recdepth 1 → 0. seamcheck hidden ours 0 → 0 (before and after);
+  undeclared rows with non-empty needs_ours: none (dualHomChainsXEquiv_apply_default, partialProd_default_eq,
+  negOneFwd_apply_eval fail on Mathlib-only constants = convention). No definition tagged, no verdict file
+  added, no map entry. `rule 5 OK` (sigdiff vs port/cft and port-source); GATE PASS with PORT_GATE_SEAM_CACHE=none.
+
+  Per-site outcome:
+  | site | decl | outcome |
+  |------|------|---------|
+  | maxRecDepth 10000 (old line 57) | negOneFwd_apply | REMOVED. It was live with the old proof (strip-compile: `84:2 maximum recursion depth` at the `change`). The `change` restatement + `rw [standardHomEvalNegOneIso_hom_apply]` was replaced by `refine (standardHomEvalNegOneIso_hom_apply B _).trans (congrArg (fun φ => dualHomChainsXEquiv B 0 φ default) ?_)`; the inner goal is closed by `rw [HomologicalComplex.comp_f, Functor.mapHomologicalComplex_map_f, HomologicalComplex.opFunctor_map_f, Quiver.Hom.unop_op, standardToRestrictedLift_f_negOne]; rfl` (the rfl only unfolds the tagged wrapper resCoindHomIso + Mathlib). `simp only [negOneFwd, …]` became `rw [negOneFwd]` + `simp only [ModuleCat.hom_comp, LinearMap.comp_apply]` so negOneFwd is not delta-unfolded in the proof term. |
+  | change (old line 85) | negOneFwd_apply | REMOVED (not moved: no show/change added). |
+  | respectTransparency.types (line 57 now) | negOneFwd_apply | KEPT, re-annotated. Deletion retested: `84:2 Type mismatch` (simp's hom_comp cannot split the composite in negOneFwd's body); explicit `rw [ModuleCat.hom_comp]` fails with `(ComplexShape.down ℤ).symm` vs `ComplexShape.up ℤ` type mismatch. Row now captured (was captured:false) with needs_ours = [], so the annotation was changed from construction/needs [] to cause upstream with the measured Mathlib needs, matching the degree-0 analog's filing (TateCohomologyZeroCoind standardHomEval_transported_zero_eq_shEval1Underlying). The six verdict files cited in the description are untouched and still exist. |
+  | change (line 239) | negOneFwd_apply_eval | untouched (soft debt; row fails on Mathlib-only constants, undeclared, no ours). |
+
+  Lessons:
+  - Next time a `change` restating a goal at another object spelling needs a `maxRecDepth` bump, replace it by `refine (foo_apply _ _).trans (congrArg (fun φ => g φ) ?_)`: the apply-lemma's argument is unified by `trans` instead of a full `change` defeq check, and both the bump and the `change` went away (TateNegOneShapiroCrux.negOneFwd_apply).
+  - Watch for `simp only [ourDef, …]` on a non-recursive def: seamcheck lists `ourDef` in needs_ours (simp delta-unfolds it); `rw [ourDef]` (equation lemma) removes it from the row.
+  - Next time a row was filed with `captured: false`, re-run seamcheck after removing the overflow cause: the captured needs can differ from the old superset (here it turned out Mathlib-only, so the stale `construction` filing was corrected to `upstream`).
+

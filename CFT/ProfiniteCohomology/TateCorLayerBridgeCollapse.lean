@@ -180,6 +180,72 @@ theorem corLayerBridgeCoeffIso_hom (hVH : V ≤ H) :
 
 end CorLayerBridgeCoeffIso
 
+section ChainTrans
+
+variable {k H₁ H₂ H₃ : Type u} [CommRing k] [Group H₁] [Group H₂] [Group H₃]
+  [Finite H₁] [Finite H₂] [Finite H₃]
+
+/-- **Chain-level composition clause** for the compatible-pair Tate complex isomorphisms. -/
+theorem tateComplexIsoOfCompatiblePair_hom_comp_hom (e₁ : H₁ ≃* H₂) (e₂ : H₂ ≃* H₃)
+    {A : Rep k H₁} {B : Rep k H₂} {C : Rep k H₃}
+    (φ₁ : Rep.res e₁.toMonoidHom B ≅ A) (φ₂ : Rep.res e₂.toMonoidHom C ≅ B) :
+    (tateComplexIsoOfCompatiblePair e₂ φ₂).hom ≫ (tateComplexIsoOfCompatiblePair e₁ φ₁).hom =
+      (tateComplexIsoOfCompatiblePair (e₁.trans e₂)
+        ((Iso.refl _ : Rep.res (e₁.trans e₂).toMonoidHom C ≅
+            Rep.res e₁.toMonoidHom (Rep.res e₂.toMonoidHom C))
+          ≪≫ (Rep.resFunctor e₁.toMonoidHom).mapIso φ₂ ≪≫ φ₁)).hom := by
+  refine HomologicalComplex.hom_ext _ _ fun m => ?_
+  simp only [tateComplexIsoOfCompatiblePair, relabelTateIso, HomologicalComplex.comp_f,
+    relabelTate]
+  obtain (m | m) := m
+  · apply ModuleCat.hom_ext
+    refine LinearMap.ext fun g => funext fun y => ?_
+    simp only [relabelCochains, ModuleCat.hom_comp, LinearMap.coe_comp, Function.comp]
+    rfl
+  · have key : groupHomology.chainsMap (e₁.trans e₂).symm.toMonoidHom
+          (resSymmResHom (e₁.trans e₂) C) ≫
+          groupHomology.chainsMap (MonoidHom.id H₁)
+            ((Iso.refl (Rep.res (e₁.trans e₂).toMonoidHom C)).hom ≫
+              (Rep.resFunctor e₁.toMonoidHom).map φ₂.hom ≫ φ₁.hom)
+        = relabelChains e₂ C ≫ groupHomology.chainsMap (MonoidHom.id H₂) φ₂.hom ≫
+            relabelChains e₁ B ≫ groupHomology.chainsMap (MonoidHom.id H₁) φ₁.hom := by
+      simp only [relabelChains, ← groupHomology.chainsMap_comp]
+      congr 1
+    have key2 := congrArg (fun h => HomologicalComplex.Hom.f h m) key
+    simp only [HomologicalComplex.comp_f] at key2
+    exact key2.symm
+
+/-- **Chain-level congruence in the group isomorphism.** -/
+theorem tateComplexIsoOfCompatiblePair_congr {e e' : H₁ ≃* H₂}
+    {A : Rep k H₁} {B : Rep k H₂}
+    (φ : Rep.res e.toMonoidHom B ≅ A) (φ' : Rep.res e'.toMonoidHom B ≅ A)
+    (he : e = e') (hφ : φ.hom.hom.toLinearMap = φ'.hom.hom.toLinearMap) :
+    tateComplexIsoOfCompatiblePair e φ = tateComplexIsoOfCompatiblePair e' φ' := by
+  subst he
+  rw [Iso.ext (Rep.hom_ext (Representation.IntertwiningMap.ext hφ))]
+
+omit [Finite H₁] [Finite H₂] [Finite H₃] in
+/-- An `eqToHom` between two restrictions of the same representation along equal group
+homomorphisms is the identity on underlying vectors. -/
+theorem eqToHom_res_congr_hom_apply {W Q : Type u} [Group W] [Group Q] (C : Rep k Q)
+    {ψ ψ' : W →* Q} (h : ψ = ψ') (p : Rep.res ψ C = Rep.res ψ' C) (v : C.V) :
+    (eqToHom p).hom v = v := by
+  subst h
+  rw [eqToHom_refl, Rep.hom_id, Representation.IntertwiningMap.id_apply]
+
+omit [Finite H₁] [Finite H₂] [Finite H₃] in
+/-- The underlying linear map of the composite coefficient iso of a composite compatible pair. -/
+theorem compatiblePair_trans_coeff_toLinearMap (e₁ : H₁ ≃* H₂) (e₂ : H₂ ≃* H₃)
+    {A : Rep k H₁} {B : Rep k H₂} {C : Rep k H₃}
+    (φ₁ : Rep.res e₁.toMonoidHom B ≅ A) (φ₂ : Rep.res e₂.toMonoidHom C ≅ B) :
+    ((Iso.refl _ : Rep.res (e₁.trans e₂).toMonoidHom C ≅
+            Rep.res e₁.toMonoidHom (Rep.res e₂.toMonoidHom C))
+          ≪≫ (Rep.resFunctor e₁.toMonoidHom).mapIso φ₂ ≪≫ φ₁).hom.hom.toLinearMap
+      = φ₁.hom.hom.toLinearMap ∘ₗ φ₂.hom.hom.toLinearMap :=
+  rfl
+
+end ChainTrans
+
 section RelabelIdentity
 
 variable {k G : Type u} [CommRing k]
@@ -187,28 +253,21 @@ variable {k G : Type u} [CommRing k]
   [CompactSpace G] [TotallyDisconnectedSpace G]
   (A : Rep k G) (H : Subgroup G)
 
--- Proof length (~60 lines). Necessary? Yes: after one rewrite converting the trailing object
--- cast (`relabelTate_subgroupCongr_eqToHom'`), the proof is two symmetric degreewise halves
--- (cochains `fL`, chains `fK`) of the same group-relabel fold. General lemma? The fold itself
--- is `corLayer_compat_layerBridge_fold`; the two halves differ in the API (`cochainsMap` vs
--- `chainsMap`), as in the restriction-side sibling `tateLayerRes_transport_lhs_coeffRelabel`.
--- Construction problem? The coefficient isos are identity on vectors and are closed by
--- `congr 1` (seam, declared below; verdicts: `compatiblePairSubCoeffIso` difficult,
--- `corLayerBridgeCoeffIso` difficult). Not circular.
 omit [TotallyDisconnectedSpace G] in
--- Performance: measured proof cost ~5k heartbeats (`hygiene-heartbeats-20`);
--- the former `maxHeartbeats 3200000` override was retired (default budget suffices).
--- BUMP.md A.1: the `ConnectData.map_f` seam (`tateComplex` abbrev vs `.cochainComplex`) is
--- only unifiable at `default` transparency (BUMP.md A.1, translation 5; same knob as the
--- restriction-side sibling `tateLayerRes_transport_lhs_coeffRelabel`).
-set_option backward.isDefEq.respectTransparency.types false in
+-- Proof strategy: no degreewise unfolding.  Both sides are folded into a single
+-- compatible-pair iso (`tateComplexIsoOfCompatiblePair_hom_comp_hom`), and the two are
+-- identified by `tateComplexIsoOfCompatiblePair_congr`: the group isomorphisms agree by the
+-- fold `corLayer_compat_layerBridge_fold`, the coefficient composites agree on vectors through
+-- the API lemmas `corLayerCoeffIso_hom`, `corLayerBridgeCoeffIso_hom`,
+-- `layerBridgeCoeffIncl_hom_apply_coe`, `compatiblePairSubCoeffIso_hom_toLinearMap`,
+-- `infTransCoeffIso_hom_hom_apply_coe`.
 /-- **Chain-level pure relabel identity** (the strictly smaller obligation of
 `tateCorLayerBridge_relabel`): the same fold-image identity, but at the level of
 the underlying Tate cochain complexes (`tateComplexIsoOfCompatiblePair`), with NO
-homology.  Closable degreewise (`HomologicalComplex.hom_ext` → cochains/chains →
-the group-relabel fold `corLayer_compat_layerBridge_fold` +
-`relabelTate_subgroupCongr_eqToHom'` for the interior object cast), closely
-mirroring the RESTRICTION-side sibling `tateLayerRes_transport_lhs_coeffRelabel`. -/
+homology.  After `relabelTate_subgroupCongr_eqToHom'` turns the trailing object cast into a
+relabel, both sides are single compatible-pair isos, equal because their group isomorphisms
+agree by the group-relabel fold `corLayer_compat_layerBridge_fold` and their coefficient
+composites agree on vectors. -/
 -- blueprint.tex profinite-cohom:functor-limit (c)
 --   (chain-level Tate image of the group-relabel fold)
 theorem tateCorLayerBridge_relabel_chain
@@ -256,58 +315,33 @@ theorem tateCorLayerBridge_relabel_chain
   have : (quotOfQuot (V : Subgroup G) (U : Subgroup G)).Normal :=
     (inferInstance : (U : Subgroup G).Normal).map (QuotientGroup.mk' (V : Subgroup G))
       (QuotientGroup.mk'_surjective (V : Subgroup G))
-  -- Convert the trailing `eqToHom` object cast into the pure
-  -- `relabelTate (subgroupCongr …) ≫ tateComplex.map (eqToHom coeff-cast)` composite,
-  -- oriented via `(comap_corLayerSubgroup_infTransEquiv H hVU).symm`.
   rw [← relabelTate_subgroupCongr_eqToHom' (Rep.quotientToInvariants A (U : Subgroup G))
-      (comap_corLayerSubgroup_infTransEquiv (H := H) hVU).symm]
-  -- Expose the underlying `ConnectData.map` composites.
-  simp only [tateComplexIsoOfCompatiblePair, Iso.trans_hom, relabelTateIso, asIso_hom,
-    Functor.mapIso_hom, tateComplexFunctor_map, relabelTate, tateComplex.map,
-    CochainComplex.ConnectData.map_comp_map, corLayerBridgeCoeffIso_hom]
-  refine HomologicalComplex.hom_ext _ _ fun m => ?_
-  simp only [CochainComplex.ConnectData.map_f]
-  obtain (m | m) := m
-  · -- cochains part `fL`
-    simp only [relabelCochains, ← groupCohomology.cochainsMap_comp]
-    apply ModuleCat.hom_ext
-    refine LinearMap.ext fun x => funext fun g => ?_
-    simp only [groupCohomology.cochainsMap_f, ModuleCat.hom_comp, LinearMap.coe_comp,
-      Function.comp, LinearMap.compLeft_apply, LinearMap.funLeft_apply,
-      ModuleCat.hom_ofHom]
-    congr 1
-    congr 1
-    funext j
-    simp only [Function.comp_apply, MonoidHom.coe_comp,
-      MonoidHom.comp_id, MulEquiv.coe_toMonoidHom]
-    -- Goal: `layerBridge.symm (corLayerEquiv(H,U).symm (g j))`
-    --   `= corLayerEquiv(KV).symm (compatiblePairSubEquiv einfTrans (subgroupCongr (g j)))`.
-    -- Close by the forward fold at `w := corLayerEquiv(H,U).symm (g j)`.
+      (comap_corLayerSubgroup_infTransEquiv (H := H) hVU).symm, ← eqToIso.hom,
+    ← tateComplexIsoOfCompatiblePair_hom]
+  rw [tateComplexIsoOfCompatiblePair_hom_comp_hom, tateComplexIsoOfCompatiblePair_hom_comp_hom,
+    tateComplexIsoOfCompatiblePair_hom_comp_hom]
+  refine congrArg Iso.hom (tateComplexIsoOfCompatiblePair_congr _ _ ?_ ?_)
+  · ext w
+    simp only [MulEquiv.trans_apply]
     have hf := corLayer_compat_layerBridge_fold H hVU
-      ((corLayerEquiv H (U : Subgroup G)).symm (g j))
+      ((corLayerEquiv H (U : Subgroup G)).symm w)
     rw [MulEquiv.apply_symm_apply] at hf
     rw [hf, MulEquiv.symm_apply_apply]
-  · -- chains part `fK`
-    simp only [relabelChains, ← groupHomology.chainsMap_comp]
-    apply ModuleCat.hom_ext
-    refine Finsupp.lhom_ext' fun x => ?_
-    refine LinearMap.ext fun a => ?_
-    simp only [LinearMap.comp_apply, Finsupp.lsingle_apply,
-      groupHomology.chainsMap_f_hom, Finsupp.lmapDomain_apply, Finsupp.mapDomain_single,
-      Finsupp.mapRange.linearMap_apply, Finsupp.mapRange_single]
-    refine congrArg₂ Finsupp.single ?_ rfl
-    funext j
-    simp only [Function.comp_apply, MonoidHom.coe_comp, MonoidHom.id_comp,
-      MulEquiv.coe_toMonoidHom, MulEquiv.symm_symm]
-    -- Goal: `corLayerEquiv(H,U) (layerBridge (x j))`
-    --   `= (subgroupCongr).symm`
-    --     `(compatiblePairSubEquiv einfTrans .symm (corLayerEquiv(KV) (x j)))`.
-    -- Close by the forward fold at `w := layerBridge (x j)`.
-    have hf := corLayer_compat_layerBridge_fold H hVU
-      (layerBridgeEquiv H (V : Subgroup G) (U : Subgroup G) hVU (x j))
-    rw [MulEquiv.symm_apply_apply] at hf
-    rw [← hf]
-    simp only [MulEquiv.symm_apply_apply]
+  · rw [compatiblePair_trans_coeff_toLinearMap, compatiblePair_trans_coeff_toLinearMap,
+      compatiblePair_trans_coeff_toLinearMap]
+    rw [corLayerCoeffIso_hom, corLayerCoeffIso_hom, corLayerBridgeCoeffIso_hom,
+      compatiblePairSubCoeffIso_hom_toLinearMap, eqToIso.hom]
+    refine LinearMap.ext fun a => Subtype.ext ?_
+    simp only [LinearMap.coe_comp, Function.comp_apply,
+      Representation.IntertwiningMap.coe_toLinearMap]
+    rw [eqToHom_res_congr_hom_apply]
+    · simp only [corLayerCoeff, Rep.hom_ofHom, Representation.IntertwiningMap.coe_mk,
+        Submodule.coe_inclusion]
+      refine (layerBridgeCoeffIncl_hom_apply_coe A H hVU a).trans ?_
+      rw [infTransCoeffIso_hom_hom_apply_coe, Submodule.coe_inclusion]
+    · ext x
+      simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, Subgroup.coe_subtype,
+        MulEquiv.subgroupCongr_apply]
 
 omit [TotallyDisconnectedSpace G] in
 -- Upstream seam (Mathlib only): `exact h2` matches `homologyFunctor.obj (tateComplex _)` against

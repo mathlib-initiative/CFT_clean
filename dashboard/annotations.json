@@ -979,7 +979,7 @@
    "CFT.ProfiniteCohomology.fixedRepCompatLinearEquiv",
    "CFT.ProfiniteCohomology.infTransBridgeCoeff"
   ],
-  "note": "Seamcheck (task port-profinitecohomology-l24-1): the coefficient leg `hcoeff` of the four-fold groupHomology.map fusion is closed on underlying A-vectors (`exact normEndo_corLayerEquiv_reindex …`), which identifies the fused coefficient composite resSymmResHom ≫ resMap(toCoinvariantsMkQ ≫ resMap coeffNorm) ≫ resMap(infTransBridgeCoeff ≫ corLayerBridgeCoeffIso.inv) with the corestriction-side composite only after unfolding each identity-on-vectors coefficient iso. Verdicts: corLayerBridgeCoeffIso difficult (l23-1), corLayerBridgeCoeffLinInv difficult (this task), corLayerCoeffIso / fixedRepCompatIso / fixedRepCompatLinearEquiv / infTransBridgeCoeff api-lemma. Removing it needs a vector-level API for coeffNorm ∘ toCoinvariantsMkQ (= normEndo) and resMap of composites, then a coefficient-level lemma for the whole composite — the same restructure the corLayerBridgeCoeffIso verdict describes."
+  "note": "Seamcheck (task port-profinitecohomology-l24-1): the coefficient leg `hcoeff` of the four-fold groupHomology.map fusion is closed on underlying A-vectors (`exact normEndo_corLayerEquiv_reindex …`), which identifies the fused coefficient composite resSymmResHom ≫ resMap(toCoinvariantsMkQ ≫ resMap coeffNorm) ≫ resMap(infTransBridgeCoeff ≫ corLayerBridgeCoeffIso.inv) with the corestriction-side composite only after unfolding each identity-on-vectors coefficient iso. Verdicts: corLayerBridgeCoeffIso api-lemma for the `.hom` leg only (port-debt-profinitecohomology-tatecorlayerbridgecollapse-1; the `.inv` leg used here has no API lemma), corLayerBridgeCoeffLinInv difficult (this task), corLayerCoeffIso / fixedRepCompatIso / fixedRepCompatLinearEquiv / infTransBridgeCoeff api-lemma. Removing it needs a vector-level API for coeffNorm ∘ toCoinvariantsMkQ (= normEndo) and resMap of composites, then a coefficient-level lemma for the whole composite — the same restructure the corLayerBridgeCoeffIso verdict describes."
  },
  "CFT.ProfiniteCohomology.TateCohomologyZeroCoind::backward.isDefEq.respectTransparency.types=false::completeStandardHomScZeroIso_hom_τ₂": {
   "cause": "upstream",
@@ -6515,17 +6515,6 @@
    "CFT.ProfiniteCohomology.quotientToCoinvariantsIndIso"
   ],
   "note": "Declared by its (inherited) maxRecDepth marker; DEFAULT-FAIL in seamcheck (the harness's default-transparency re-check hits its 400000-heartbeat limit at `whnf`), so the recorded set is an unminimised superset and the gate does not judge it. The proof folds the four-factor Ind-route composite through the normal-form API lemma `coindCoinvIso_hom` (then `rfl` across the Mathlib `quotientToCoinvariantsFunctor.obj` seam), then reads off generators with the existing API (`Representation.coindMap_coe_apply_apply`, `Rep.indToCoindAux_*`) and the new `corLayerCoinvCoeffIso_hom_hom_apply` (rewritten by `rw`). The `respectTransparency.types` flag of the source and its `erw` are gone. Verdicts: coindCoinvIso, corLayerCoinvCoeffIso api-lemma (this task); quotientToCoinvariantsInd(CorLayer)Iso api-lemma (port-profinitecohomology-l08-2). Task port-profinitecohomology-l21-1."
- },
- "CFT.ProfiniteCohomology.TateCorLayerBridgeCollapse::backward.isDefEq.respectTransparency.types=false::tateCorLayerBridge_relabel_chain": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Foundations.compatiblePairSubCoeffIso",
-   "CFT.ProfiniteCohomology.corLayerBridgeCoeffIso",
-   "CFT.ProfiniteCohomology.corLayerCoeffIso",
-   "CFT.ProfiniteCohomology.layerBridgeCoeffIncl",
-   "CFT.ProfiniteCohomology.layerBridgeCoeffLin"
-  ],
-  "note": "Inherited flag from port-source (BUMP A.1 translation 5): the degreewise `ConnectData.map_f` collapse of the Tate chain composite unifies the `tateComplex` abbrev against its `.cochainComplex` presentation only at default transparency. Captured row (seamcheck .lake/seams2.json): both halves (cochains `fL`, chains `fK`) close the coefficient composite by `congr 1` through identity-on-vectors coefficient isos — the corestriction-side twin of `TateDeflationRestrictionCompat::tateLayerRes_transport_lhs_coeffRelabel_chain`. Verdicts: compatiblePairSubCoeffIso difficult (port-profinitecohomology-l21-1), corLayerBridgeCoeffIso difficult (this task: the rfl API lemma `corLayerBridgeCoeffIso_hom` fed to the simp set does not remove it — simp applies it by defeq), corLayerCoeffIso / layerBridgeCoeffIncl / layerBridgeCoeffLin api-lemma. Task port-profinitecohomology-l23-1."
  },
  "CFT.ProfiniteCohomology.TateCorLayerBridgeCollapse::backward.isDefEq.respectTransparency=false::tateCorLayerBridge_relabel": {
   "cause": "upstream",
@@ -13650,5 +13639,58 @@
   "note": "RELOCATED, not reduced: the former `set_option backward.isDefEq.respectTransparency false in` is gone. Its `ours` half is removed: the two compatibility arguments of `groupHomologyIsoOfCompatiblePair_inv_δ_naturality` no longer close by `rfl` through `tateLayerRelabelIso` but by the rfl API lemma `tateLayerRelabelIso_hom_hom_apply` (term-mode `Eq.trans`/`congrArg`), so `tateLayerRelabelIso` left the load-bearing set (fresh seamcheck .lake/seams_after.json: needs LinearMap.ofClass, Rep.quotientToInvariantsFunctor, Representation.IntertwiningMap.comp; needs_ours []). What remains is the Mathlib object clash: `tateLayerRelabelIso T.Xᵢ K` is stated over `Rep.quotientToInvariants T.Xᵢ U` while the short complexes `hRel`/`hInt` carry `(Rep.quotientToInvariantsFunctor U).obj T.Xᵢ`; these agree only by unfolding the plain Mathlib `def` `Rep.quotientToInvariantsFunctor` (Invariants.lean, `simps obj_V` only). The elaborator accepts it at default transparency without the flag; the `.implicit` re-check does not. No CFT tag or API lemma can bridge a Mathlib functor's object; roadmap: an `@[simp]`/reducible `quotientToInvariantsFunctor_obj` upstream.",
   "task": "port-debt-profinitecohomology-homologyrestrictiondelta-1",
   "date": "2026-10-08"
+ },
+ "CFT.ProfiniteCohomology.TateCorLayerBridgeCollapse::upstream::compatiblePair_trans_coeff_toLinearMap": {
+  "cause": "upstream",
+  "needs": [
+   "Equiv.trans",
+   "MulEquiv.toMonoidHom",
+   "MulEquiv.trans"
+  ],
+  "note": "New API lemma (task port-debt-profinitecohomology-tatecorlayerbridgecollapse-1), no flag. Statement-level only: the composite coefficient iso is written, exactly as in Foundations `tateCohomologyIsoOfCompatiblePair_trans`, with the junction `(Iso.refl _ : Rep.res (e₁.trans e₂).toMonoidHom C ≅ Rep.res e₁.toMonoidHom (Rep.res e₂.toMonoidHom C))`, which typechecks only after unfolding Mathlib's `MulEquiv.trans`/`MulEquiv.toMonoidHom` (seamcheck .lake/seams.json: needs_ours = [], first mismatch `ARG (Rep.resFunctor e₁.toMonoidHom).mapIso φ₂ : … ≠ Rep…`). Upstream: a Mathlib `Rep.resComp`-style iso / reducible `(e₁.trans e₂).toMonoidHom = e₂.toMonoidHom.comp e₁.toMonoidHom`.",
+  "task": "port-debt-profinitecohomology-tatecorlayerbridgecollapse-1"
+ },
+ "CFT.ProfiniteCohomology.TateCorLayerBridgeCollapse::upstream::tateComplexIsoOfCompatiblePair_hom_comp_hom": {
+  "cause": "upstream",
+  "needs": [
+   "CochainComplex.ConnectData.X",
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.map",
+   "Equiv.trans",
+   "HomologicalComplex.comp",
+   "LinearMap.compLeft",
+   "LinearMap.funLeft",
+   "LinearMap.intertwiningMap_of_isIntertwiningMap",
+   "LinearMap.ofClass",
+   "MulEquiv.symm",
+   "MulEquiv.toMonoidHom",
+   "MulEquiv.trans",
+   "Rep.homEquiv",
+   "Representation.IntertwiningMap.comp",
+   "Representation.IntertwiningMap.id",
+   "groupCohomology.cochainsMap",
+   "tateComplexFunctor"
+  ],
+  "note": "New chain-level composition clause (task port-debt-profinitecohomology-tatecorlayerbridgecollapse-1; the `hchain` step of Foundations `tateCohomologyIsoOfCompatiblePair_trans`, stated as a lemma so the consumer can fold Tate composites without degreewise unfolding), no flag. needs_ours = []: our wrappers (`tateComplexIsoOfCompatiblePair`, `relabelTateIso`, `relabelTate`, `relabelChains`, `relabelCochains`) are already `@[implicit_reducible]`. First mismatch is the statement's coefficient junction `Iso.refl _ : Rep.res (e₁.trans e₂).toMonoidHom C ≅ Rep.res e₁.toMonoidHom (Rep.res e₂.toMonoidHom C)` (Mathlib `MulEquiv.trans`); the degreewise proof also reads `(tateComplex _).X` through `CochainComplex.ConnectData` (BUMP A.1 translation 5). Mathlib-only; hoisting it to Foundations/TateGroupIso (and deriving `tateCohomologyIsoOfCompatiblePair_trans` from it) is a follow-up refactor, not a seam fix.",
+  "task": "port-debt-profinitecohomology-tatecorlayerbridgecollapse-1"
+ },
+ "CFT.ProfiniteCohomology.TateCorLayerBridgeCollapse::upstream::tateCorLayerBridge_relabel_chain": {
+  "cause": "upstream",
+  "needs": [
+   "Equiv.refl",
+   "Equiv.subtypeEquiv",
+   "Equiv.subtypeEquivProp",
+   "Equiv.trans",
+   "LinearMap.codRestrict",
+   "MulEquiv.subgroupCongr",
+   "MulEquiv.toMonoidHom",
+   "MulEquiv.trans",
+   "Set.equivOfEq",
+   "Subgroup.subtype",
+   "Submodule.inclusion",
+   "Submodule.subtype"
+  ],
+  "note": "RELOCATED, not a reduction count: the inherited `set_option backward.isDefEq.respectTransparency.types false in` (former `construction` annotation, needs compatiblePairSubCoeffIso / corLayerBridgeCoeffIso / corLayerCoeffIso / layerBridgeCoeffIncl / layerBridgeCoeffLin) was removed in task port-debt-profinitecohomology-tatecorlayerbridgecollapse-1 by restructuring the proof: both sides are folded into one compatible-pair iso (`tateComplexIsoOfCompatiblePair_hom_comp_hom`), identified by `tateComplexIsoOfCompatiblePair_congr` (groups by `corLayer_compat_layerBridge_fold`, coefficients on vectors via the API lemmas corLayerCoeffIso_hom, corLayerBridgeCoeffIso_hom, compatiblePairSubCoeffIso_hom_toLinearMap, layerBridgeCoeffIncl_hom_apply_coe, infTransCoeffIso_hom_hom_apply_coe, eqToHom_res_congr_hom_apply). No `change`, no `erw`. The row now fails the `.implicit` re-check on Mathlib constants only (seamcheck .lake/seams.json: needs_ours = []; first mismatch in the port-source statement's own trailing `eqToHom (by … congr 1 …)` object-cast proof `fun [Finite …] hcx => Eq.refl …`, plus the `MulEquiv.trans` coefficient junctions). Nothing in CFT can remove it without changing the statement.",
+  "task": "port-debt-profinitecohomology-tatecorlayerbridgecollapse-1"
  }
 }

@@ -75,6 +75,12 @@ notes: |
   - Long proofs: `recLayerHom_eq_zero_iff` (95 lines) split — step 2 extracted as
     `cohH0FixedIsoInvariants_inv_mem_normSubmodule_iff` (fm-free); three-question comments on it, on
     `recLayer_compatible` (~65) and `rec_denseRange` (~43).
+  2026-10-08 revision (reviewer round 1): extracted `dense_of_forall_exists_val_eq` into
+    `CFT/ProfiniteCohomology/Abelianization.lean` (a set of compatible families realising every coordinate is dense
+    in `ProfiniteGrp.limit (abelianizedDiagram G)`); `denseRange_toAbelianizedLimit` and `rec_denseRange` now both use
+    it, `rec_denseRange` is ~25 lines and its three-questions comment is gone. Stale docstrings fixed (module doc no
+    longer mentions deferred-proof sorries; `recLayer_compatible`, `recLayerHom_eq_zero_iff`, Nakayama–Tate docs;
+    `fixedRep A U` → `Rep.quotientToInvariants A U`).
   Lessons:
   - Next time a ported def is a tactic-built composite of known maps whose consumers say "closes by kernel defeq",
     tag it `implicit_reducible` first and re-measure the consumer's `maxHeartbeats`: here it dropped from 800000 to
@@ -83,4 +89,7 @@ notes: |
     after `d`: the consumer goes seam-free and the one declared seam sits on the definition's own unfolding point.
   - Watch for seamcheck's ours-blocked check on heavy proofs: one `HB-TIMEOUT` row cost 17 min of a gate-flag
     seamcheck run (`--uncaptured-ours-check-units 1000000`); plain seamcheck (3.5 min) is enough while iterating.
+  - Next time the rule-6 answer is "a shared lemma would serve both proofs", extract it even when the other
+    proof lives in an already-landed module: here the cofiltered-density argument became one Abelianization lemma
+    (stated over a set realising every coordinate) and both consumers shrank to 3-5 lines.
 

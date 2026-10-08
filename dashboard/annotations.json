@@ -6691,22 +6691,6 @@
   "task": "port-debt-profinitecup-layerevalpairingbridgeswappedalpha-1",
   "date": "2026-10-04"
  },
- "CFT.ProfiniteCup.CompatDeflLayerBotRelabel::backward.isDefEq.respectTransparency.types=false::DiagonalApprox.relabel": {
-  "cause": "upstream",
-  "needs": [
-   "CategoryTheory.Functor.mapHomologicalComplex"
-  ],
-  "note": "A `def` (not Prop-typed, so seamcheck does not measure it); the marker covers its `chain`/`aug` field proofs. Removing it breaks `rw [hleft, MonoidalCategory.tensorHom_comp_tensorHom_assoc]` in `aug` (no occurrence): the `ι.inv.f 0 ≫ ε₁` junction types `((res e).mapHomologicalComplex _).obj X₂).X 0` against `(res e).obj (X₂.X 0)`, default-defeq only through Mathlib's `Functor.mapHomologicalComplex` (task port-profinitecup-l28-1)."
- },
- "CFT.ProfiniteCup.CompatDeflLayerBotRelabel::backward.isDefEq.respectTransparency.types=false::cochainCup_relabel": {
-  "cause": "upstream",
-  "needs": [
-   "LinearMap.ofClass",
-   "Representation.IntertwiningMap.comp",
-   "Representation.tprod"
-  ],
-  "note": "Load-bearing set Mathlib-only after tagging relabelφ/resTensorIso/DiagonalApprox.relabel @[implicit_reducible] (seamcheck, task port-profinitecup-l28-1). The marker is load-bearing for elaboration: without it `simp only [cochainCup_def, …]` no longer fires on the LHS and the `ι.inv.f r ≫ ι.hom.f r ≫ g` cancellation cannot match, because `((res e).mapHomologicalComplex _).obj X₂).X r` is only default-defeq to `(res e).obj (X₂.X r)` (Mathlib's `Functor.mapHomologicalComplex`). With the marker the two former `erw` are plain `rw`."
- },
  "CFT.ProfiniteCohomology.LayerTransportColimHomology::backward.isDefEq.respectTransparency=false::ι_hSideLayerColimHomologyIso_hom": {
   "cause": "construction",
   "needs": [

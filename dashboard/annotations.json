@@ -13901,5 +13901,39 @@
   "note": "RELOCATED, not reduced (task port-debt-foundations-doublecoset-1): the scoped `respectTransparency false` flag fell. The proof cancels the mono `(H0Iso _).hom ≫ ModuleCat.ofHom (Submodule.subtype _)` (honestly typed, mono via `ModuleCat.mono_iff_injective`), transports each summand with `dcTerm_zero_transport` (converted by `rw [shortComplexH0_f] at h; exact h`), proves the degree-0 `corNorm`/`corNormRaw` square by `ext` + `corNorm_apply_coe` (no rfl through our `corNorm`), and closes on `corNormRaw_eq_sum_dcTerm_zero` -- no `change`/`erw`/`show`, needs_ours = []. seamcheck still fails the `.implicit` re-check on Mathlib-only constants (the `needs` list): `hres` is Mathlib's `map_H0Iso_hom_f U.subtype (𝟙 _)` read at the `ModuleCat.ofHom (Submodule.subtype _)` spelling, i.e. through Mathlib's plain `def shortComplexH0` (and `(𝟙 _).toModuleCatHom` = `Representation.IntertwiningMap.id`). Upstream: `shortComplexH0` with reducible `X₁`/`X₂`/`f` projections (or `map_H0Iso_hom_f` stated at the `Submodule.subtype` spelling); statement fixed by port-source. Twin: `CFT.Foundations.ChangeCompat::upstream::cor_comp_inf`.",
   "task": "port-debt-foundations-doublecoset-1",
   "date": "2026-10-08"
+ },
+ "CFT.Duality.Abstract::upstream::compactSpace_tateProfinitePSylowComap": {
+  "cause": "upstream",
+  "needs": [
+   "ProfiniteGrp.ofFiniteGrp",
+   "AddEquiv.toAddMonoidHom",
+   "Multiplicative",
+   "FiniteGrp.of"
+  ],
+  "note": "Hidden, Mathlib-only: the layer `limit.π (tateProfiniteFiniteDiagram … ⋙ forget₂ FiniteGrp ProfiniteGrp) U a` is read as a finite discrete group through Mathlib's `ProfiniteGrp.ofFiniteGrp`/`FiniteGrp.of`, carried in through the `hTgtπ` hypothesis shape (non-convention residual: ProfiniteGrp.ofFiniteGrp). No CFT definition in the set.",
+  "task": "port-duality-l78-1",
+  "date": "2026-10-09"
+ },
+ "CFT.Duality.Abstract::upstream::thetaGeTwoPrimaryMap_apply_apply": {
+  "cause": "upstream",
+  "needs": [
+   "ProfiniteGrp.ofFiniteGrp",
+   "Multiplicative",
+   "FiniteGrp.of"
+  ],
+  "note": "Hidden, Mathlib-only: the layer `limit.π (tateProfiniteFiniteDiagram … ⋙ forget₂ FiniteGrp ProfiniteGrp) U a` is read as a finite discrete group through Mathlib's `ProfiniteGrp.ofFiniteGrp`/`FiniteGrp.of`, carried in through the `hTgtπ` hypothesis shape (non-convention residual: ProfiniteGrp.ofFiniteGrp). No CFT definition in the set.",
+  "task": "port-duality-l78-1",
+  "date": "2026-10-09"
+ },
+ "CFT.Duality.Abstract::upstream::thetaGeTwo_topological_iso_free": {
+  "cause": "upstream",
+  "needs": [
+   "ProfiniteGrp.ofFiniteGrp",
+   "Multiplicative",
+   "FiniteGrp.of"
+  ],
+  "note": "Hidden, Mathlib-only: the layer `limit.π (tateProfiniteFiniteDiagram … ⋙ forget₂ FiniteGrp ProfiniteGrp) U a` is read as a finite discrete group through Mathlib's `ProfiniteGrp.ofFiniteGrp`/`FiniteGrp.of`, carried in through the `hTgtπ` hypothesis shape (non-convention residual: ProfiniteGrp.ofFiniteGrp). No CFT definition in the set.",
+  "task": "port-duality-l78-1",
+  "date": "2026-10-09"
  }
 }

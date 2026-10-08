@@ -245,6 +245,43 @@ noncomputable def ladderMapF4NonposPrimary (i : ℤ) (hi : i ≤ 0)
   sylowComapUpperRestrict p i i hi hi hlcF hlcR eF eR
     (S.mapj i).hom.toAddMonoidHom
 
+omit [Module.Finite ℤ F] in
+/-- Evaluation of `ladderMapF2NonposPrimary` on the `p`-Sylow-comap coercion. -/
+theorem ladderMapF2NonposPrimary_coe (i : ℤ) (hi : i ≤ 0) (him1 : i - 1 ≤ 0)
+    (hd : i - 1 ≤ -1)
+    (hlcR : IsLevelCompact (homRep R C)) (hlcA : IsLevelCompact (homRep A C))
+    (eR : Additive ↥(homRepProfiniteGrp R C hlcR (i - 1) him1) ≃+
+      ↥(tateProfinite (homRep R C) (i - 1)))
+    (eA : Additive ↥(homRepProfiniteGrp A C hlcA i hi) ≃+ ↥(tateProfinite (homRep A C) i))
+    (u : ↥((tateHomRepPSylow R C p (i - 1)).comap eR.toAddMonoidHom)) :
+    (ladderMapF2NonposPrimary S p i hi him1 hd hlcR hlcA eR eA u : _)
+      = eA.symm ((eqToHom (show tateProfinite (homRep A C) ((i - 1) + 1)
+            = tateProfinite (homRep A C) i from by rw [show (i - 1) + 1 = i from by ring])).hom
+          ((S.delta (i - 1) hd).hom
+            (eR (u : Additive ↥(homRepProfiniteGrp R C hlcR (i - 1) him1))))) := rfl
+
+omit [TotallyDisconnectedSpace G] [Module.Finite ℤ R] in
+/-- Evaluation of `ladderMapF3NonposPrimary` on the `p`-Sylow-comap coercion. -/
+theorem ladderMapF3NonposPrimary_coe (i : ℤ) (hi : i ≤ 0)
+    (hlcA : IsLevelCompact (homRep A C)) (hlcF : IsLevelCompact (homRep F C))
+    (eA : Additive ↥(homRepProfiniteGrp A C hlcA i hi) ≃+ ↥(tateProfinite (homRep A C) i))
+    (eF : Additive ↥(homRepProfiniteGrp F C hlcF i hi) ≃+ ↥(tateProfinite (homRep F C) i))
+    (u : ↥((tateHomRepPSylow A C p i).comap eA.toAddMonoidHom)) :
+    (ladderMapF3NonposPrimary S p i hi hlcA hlcF eA eF u : _)
+      = eF.symm ((S.mapι i).hom.toAddMonoidHom
+          (eA (u : Additive ↥(homRepProfiniteGrp A C hlcA i hi)))) := rfl
+
+omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
+/-- Evaluation of `ladderMapF4NonposPrimary` on the `p`-Sylow-comap coercion. -/
+theorem ladderMapF4NonposPrimary_coe (i : ℤ) (hi : i ≤ 0)
+    (hlcF : IsLevelCompact (homRep F C)) (hlcR : IsLevelCompact (homRep R C))
+    (eF : Additive ↥(homRepProfiniteGrp F C hlcF i hi) ≃+ ↥(tateProfinite (homRep F C) i))
+    (eR : Additive ↥(homRepProfiniteGrp R C hlcR i hi) ≃+ ↥(tateProfinite (homRep R C) i))
+    (u : ↥((tateHomRepPSylow F C p i).comap eF.toAddMonoidHom)) :
+    (ladderMapF4NonposPrimary S p i hi hlcF hlcR eF eR u : _)
+      = eR.symm ((S.mapj i).hom.toAddMonoidHom
+          (eF (u : Additive ↥(homRepProfiniteGrp F C hlcF i hi)))) := rfl
+
 end Upper
 
 /-! ## Lower maps (`ℚ/ℤ`-dual of the A-side positive Tate LES, `2-i ≥ 2` DISCRETE)
@@ -311,6 +348,46 @@ noncomputable def ladderMapG2NonposPrimary (S : ShortComplex (Rep ℤ G)) (hSE :
               eqToHom (show tateProfinite S.X₁ ((2 - i) + 1) = tateProfinite S.X₁ (2 - (i - 1))
                 from by rw [show (2 - i) + 1 = 2 - (i - 1) from by ring])).hom.toAddMonoidHom) p,
         continuous_of_discreteTopology⟩).toAddMonoidHom
+
+omit [TotallyDisconnectedSpace G] in
+/-- Evaluation of `ladderMapGrhoNonposPrimary`: precomposition with the
+`primaryComponentMap` restriction of `ρ_*`. -/
+theorem ladderMapGrhoNonposPrimary_apply_apply {R F : Rep ℤ G} (ρ : R ⟶ F) (n : ℤ) (p : ℕ)
+    (φ : ↥(AddCommGroup.primaryComponent (TateDisc F n) p) →ₜ+ QModZd)
+    (y : ↥(AddCommGroup.primaryComponent (TateDisc R n) p)) :
+    ladderMapGrhoNonposPrimary ρ n p φ y
+      = φ (primaryComponentMap
+          ((tateProfiniteMap R F ρ n).hom.toAddMonoidHom : TateDisc R n →+ TateDisc F n)
+            p y) := rfl
+
+omit [TotallyDisconnectedSpace G] in
+/-- Evaluation of `ladderMapGpiNonposPrimary`: precomposition with the
+`primaryComponentMap` restriction of `π_*`. -/
+theorem ladderMapGpiNonposPrimary_apply_apply {F A : Rep ℤ G} (π : F ⟶ A) (n : ℤ) (p : ℕ)
+    (φ : ↥(AddCommGroup.primaryComponent (TateDisc A n) p) →ₜ+ QModZd)
+    (y : ↥(AddCommGroup.primaryComponent (TateDisc F n) p)) :
+    ladderMapGpiNonposPrimary π n p φ y
+      = φ (primaryComponentMap
+          ((tateProfiniteMap F A π n).hom.toAddMonoidHom : TateDisc F n →+ TateDisc A n)
+            p y) := rfl
+
+/-- Evaluation of `ladderMapG2NonposPrimary`: the connecting sign times the value of `φ` on
+the `primaryComponentMap` restriction of the recast `δ_A`. -/
+theorem ladderMapG2NonposPrimary_apply_apply (S : ShortComplex (Rep ℤ G)) (hSE : S.ShortExact)
+    (hd₁ : IsDiscrete S.X₁) (hd₂ : IsDiscrete S.X₂) (hd₃ : IsDiscrete S.X₃)
+    (p : ℕ) (i : ℤ) (hi : i ≤ 0)
+    (φ : ↥(AddCommGroup.primaryComponent (TateDisc S.X₁ (2 - (i - 1))) p) →ₜ+ QModZd)
+    (y : ↥(AddCommGroup.primaryComponent (TateDisc S.X₃ (2 - i)) p)) :
+    ladderMapG2NonposPrimary S hSE hd₁ hd₂ hd₃ p i hi φ y
+      = ((-1 : ℤ) ^ ((i - 1).natAbs + 1)) • φ (primaryComponentMap
+          ((tateProfiniteδPosDisc S hSE hd₁ hd₂ hd₃ (2 - i) (by omega) ≫
+            eqToHom (show tateProfinite S.X₁ ((2 - i) + 1) = tateProfinite S.X₁ (2 - (i - 1))
+              from by rw [show (2 - i) + 1 = 2 - (i - 1) from by ring])).hom.toAddMonoidHom :
+            TateDisc S.X₃ (2 - i) →+ TateDisc S.X₁ (2 - (i - 1))) p y) := by
+  rw [ladderMapG2NonposPrimary, AddMonoidHom.zsmul_apply]
+  exact map_zsmul
+    ({ toFun := fun ψ => ψ y, map_zero' := rfl, map_add' := fun _ _ => rfl } :
+      (↥(AddCommGroup.primaryComponent (TateDisc S.X₃ (2 - i)) p) →ₜ+ QModZd) →+ QModZd) _ _
 
 end Lower
 
@@ -600,6 +677,27 @@ noncomputable def ladderThetaRNonposPrimary :
     ↥((tateHomRepPSylow R C p i).comap V.eSrcR.toAddMonoidHom) →+
       (↥(AddCommGroup.primaryComponent (TateDisc R (2 - i)) p) →ₜ+ QModZd) :=
   thetaLeZeroPrimaryMap R C fmC hCd p i hi V.hlcR V.eSrcR
+
+/-- Evaluation of `ladderThetaANonposPrimary`: `thetaLeZeroCts` on the coercions. -/
+theorem ladderThetaANonposPrimary_apply_apply
+    (u : ↥((tateHomRepPSylow A C p i).comap V.eSrcA.toAddMonoidHom))
+    (y : ↥(AddCommGroup.primaryComponent (TateDisc A (2 - i)) p)) :
+    V.ladderThetaANonposPrimary u y
+      = thetaLeZeroCts A C fmC hCd i hi V.hlcA V.eSrcA (↑u) (↑y) := rfl
+
+/-- Evaluation of `ladderThetaFNonposPrimary`: `thetaLeZeroCts` on the coercions. -/
+theorem ladderThetaFNonposPrimary_apply_apply
+    (u : ↥((tateHomRepPSylow F C p i).comap V.eSrcF.toAddMonoidHom))
+    (y : ↥(AddCommGroup.primaryComponent (TateDisc F (2 - i)) p)) :
+    V.ladderThetaFNonposPrimary u y
+      = thetaLeZeroCts F C fmC hCd i hi V.hlcF V.eSrcF (↑u) (↑y) := rfl
+
+/-- Evaluation of `ladderThetaRNonposPrimary`: `thetaLeZeroCts` on the coercions. -/
+theorem ladderThetaRNonposPrimary_apply_apply
+    (u : ↥((tateHomRepPSylow R C p i).comap V.eSrcR.toAddMonoidHom))
+    (y : ↥(AddCommGroup.primaryComponent (TateDisc R (2 - i)) p)) :
+    V.ladderThetaRNonposPrimary u y
+      = thetaLeZeroCts R C fmC hCd i hi V.hlcR V.eSrcR (↑u) (↑y) := rfl
 
 /-! ## The corner-bijectivity facts (`ℤ`-free corner iso, `p`-primary restriction)
 

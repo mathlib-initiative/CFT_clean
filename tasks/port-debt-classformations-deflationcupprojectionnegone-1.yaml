@@ -1,0 +1,89 @@
+schema_version: '1'
+id: port-debt-classformations-deflationcupprojectionnegone-1
+title: 'Debt reduction: CFT/ClassFormations/DeflationCupProjectionNegOne.lean — 2 set_option, 0 erw: repoint deflCupProj_negOne_cochain
+  to pull_id_apply, reconfirm deflCupAt_negOne'
+status: open
+priority: default
+depends_on: []
+summary: 'DeflationCupProjectionNegOne (540 lines) has exactly 2 landed core scoped flags — one `respectTransparency.types
+  false` on `deflCupProj_negOne_cochain` (L309), one `respectTransparency false` on `deflCupAt_negOne` (L488) — plus 0 erw
+  and 1 pre-existing `change` (L277). Both flags already carry `construction` annotations and the named definition verdicts
+  (`CFT.Cup.pull` api-lemma, `tateSurjInflation` api-lemma, `tateCup` difficult) exist. This is the degree `-1` twin of DeflationCupProjectionNegSucc
+  (processed 2026-10-08). The real win is Group A: `deflCupProj_negOne_cochain` still does `simp only […, CFT.Cup.pull, …]`
+  (L333), unfolding our own `pull` — repoint it to the already-landed `@[simp] CFT.Cup.pull_id_apply` exactly as NegSucc''s
+  `pull_tateNegCupCochain` was, dropping the hidden-ours `pull` need (flag may then clear, else drop to `upstream` Representation.tprod).
+  Group B (`deflCupAt_negOne`) is expected to stay `construction` (tateCup is a `Classical.choose`; tagging rejected) — reconfirm
+  and refresh its note. Expected outcome: 1 flag improved (hidden-ours removed, possibly −1), 1 flag reconfirmed; change count
+  stays 1.'
+description: |
+  # Debt-reduction task — CFT/ClassFormations/DeflationCupProjectionNegOne.lean
+
+  **Task id:** `port-debt-classformations-deflationcupprojectionnegone-1`
+  **Module:** `CFT/ClassFormations/DeflationCupProjectionNegOne.lean` (540 lines, landed on `port/cft`)
+
+  ## Counts before
+  - Core scoped `set_option … in` (non-`linter.*`): **2** — both `backward.isDefEq.respectTransparency` family (1× `.types=false` L309, 1× `=false` L488); 0 heartbeat / recdepth.
+  - `erw`: **0** (so `sweep_erw.py` has nothing to demote here — do not invent erw work).
+  - `change` tactics: **1** (L277, in `normEndo_ker_normCoinvariants_eq_zero`; pre-existing, must NOT rise).
+
+  ## Edison's principle (one sentence)
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and reduction means the flag/`erw` line is GONE and the proof is honest at standard transparency — never hiding the debt.
+
+  ## The no-hiding test (a site is reduced only if ALL hold)
+  - The `set_option … in` line (or `erw`) is physically removed, OR the site stays with a ledger-holdable cause (an `upstream` annotation naming a Mathlib decl, or a `construction` annotation whose named definitions have verdicts).
+  - No new `change`/`show`-only bridge stands in for the flag — the module's `change` count must stay ≤ 1 (dashboard counts `change` as soft debt).
+  - No `erw`↔flag swap, no marker moved onto a definition, no `simp`/`unfold` of our own def that seamcheck then flags as a hidden `ours` seam, no file-level option, no `sorry`.
+  - The statement/hypotheses are byte-identical to `port/cft`: `python3 scripts/port_gate_check.py sigdiff port/cft` on this module prints `rule 5 OK`.
+  - Both mechanical sweeps (§C6, §C19) already stripped every non-load-bearing flag, so each remaining site is load-bearing: this is proof/definition work under PORT_STANDARD §3's per-definition budget (≤ 25 tool calls per definition), not a sweep.
+
+  ## Inventory
+
+  | Line | Decl | Kind | Text | Why the proof needs it | Honest approach | Hiding risk |
+  |---|---|---|---|---|---|---|
+  | 309 | `deflCupProj_negOne_cochain` (thm L323) | `respectTransparency.types` | `set_option backward.isDefEq.respectTransparency.types false in` | Statement feeds `(Rep.resFunctor π).map φ : res(A⊗B)⟶res C` into `tateNegOneCupCochain`/`CFT.Cup.pull π (𝟙 _) …` (the two `𝟙`-pullbacks are in the statement at L327/L328); typechecks only by unfolding `pull` + `Rep.res`'s monoidal structure (Mathlib `Representation.tprod`). Separately the proof body **L333** does `simp only [tateNegOneCupCochain_apply, CFT.Cup.pull, Rep.hom_id, …]` — `simp only [CFT.Cup.pull]` unfolds **our own def**, the hidden-`ours` seam the current annotation records (`needs: CFT.Cup.pull`). | Repoint L333 to the landed `@[simp] CFT.Cup.pull_id_apply` (ChangeOfGroup.lean:122), dropping `CFT.Cup.pull` + the `Rep.hom_id`/`toLinearMap_id`/`id_coe`/`id_eq` residue — exactly NegSucc `pull_tateNegCupCochain` (L478). Re-seamcheck: `pull` leaves the load-bearing set. If the flag then drops with statement unchanged → −1; else re-annotate `construction`→`upstream` (`Representation.tprod`[, `LinearMap.ofClass`]). | `change`/`show` bridge; silent delta-unfold of `pull`; def-level marker on `pull`; statement edit. |
+  | 488 | `deflCupAt_negOne` (thm L510) | `respectTransparency` | `set_option backward.isDefEq.respectTransparency false in` | Statement's `tateCup (res X)(res Y)(res Z) ((resFunctor π).map φ)` + `tateSurjInflation π Z …` line up only after unfolding both: `tateCup` is a `Classical.choose` (verdict **difficult**, tagging rejected), `tateSurjInflation` a tactic composite (verdict **api-lemma**, but its lemmas are for the degree-cast spelling, not this lineup). Proof body is honest; the flag is statement-elaboration only. | Verbatim analog of NegSucc `deflCupAt_negSucc` — expect STAY. Reconfirm via seamcheck both `needs` present + both verdicts exist; refresh note under this task id. No count change. | `implicit_reducible` on `tateCup`/`tateSurjInflation`; `change` bridge; file-level option; statement edit. |
+
+  ### Existing dashboard state (already present on `port/cft` — cite, do not duplicate)
+  - Annotation `CFT.ClassFormations.DeflationCupProjectionNegOne::backward.isDefEq.respectTransparency.types=false::deflCupProj_negOne_cochain` — cause `construction`, `needs: [CFT.Cup.pull]`, note cites `dashboard/definitions/CFT.Cup.pull.json` (api-lemma). (NB: that note's phrase "the proofs already use the `pull_apply` API" is stale — the L333 body still `simp only [CFT.Cup.pull]`; your repoint removes a real body-level hidden-ours unfold.)
+  - Annotation `CFT.ClassFormations.DeflationCupProjectionNegOne::backward.isDefEq.respectTransparency=false::deflCupAt_negOne` — cause `construction`, `needs: [CFT.ClassFormations.tateSurjInflation, CFT.Cup.tateCup]`, note cites both verdict files.
+  - `dashboard/definitions/CFT.Cup.pull.json` = **api-lemma** (already records the `pull_id_apply` fix landed for NegSucc, with a `pull_id_apply` `tried` entry under `port-debt-classformations-deflationcupprojectionnegsucc-1`).
+  - `dashboard/definitions/CFT.ClassFormations.tateSurjInflation.json` = **api-lemma**.
+  - `dashboard/definitions/CFT.Cup.tateCup.json` = **difficult** (`Classical.choose`; `implicit_reducible` what-if cures nothing — tagging rejected).
+  - **Precedent:** the sibling-degree twin module `CFT/ClassFormations/DeflationCupProjectionNegSucc.lean` was processed 2026-10-08 (task `port-debt-classformations-deflationcupprojectionnegsucc-1`): `pull_tateNegCupCochain` repointed to `pull_id_apply` (its L478 body is `simp only [CFT.Cup.pull_id_apply, tateNegCupCochain_apply]`) and re-annotated `upstream`/`needs: [Representation.tprod, LinearMap.ofClass]` with the flag KEPT; `deflCupAt_negSucc` stayed `construction` (needs `tateCup`, `tateSurjInflation`), reconfirmed. Expect the same shape here.
+
+  ## Grouped plan (ordered by expected yield)
+  **Group A (L309, `deflCupProj_negOne_cochain`) — do first.** Repoint `simp only [CFT.Cup.pull]` → `CFT.Cup.pull_id_apply`; this removes the hidden-ours `pull` unfold and may let the flag go (−1); worst case it drops the cause to `upstream` (`Representation.tprod`). Real improvement either way — per the NegSucc precedent the likely outcome is keep + re-annotate `upstream`, not removal.
+
+  **Group B (L488, `deflCupAt_negOne`) — reconfirm only.** `tateCup` is a `Classical.choose`; nothing to remove. Reconfirm the two verdicts and refresh the note.
+
+  ## Procedure
+  1. Read TechDebt Part I **§8** (Defeq & transparency, ~lines 928–1588 — esp. "What a `respectTransparency` flag marks", "state lemmas in the goal's spelling"), **§10** (erw — n/a here, 0 erw), **§13** (proof golf), and Part III **§F40** (the policy), **§F42/§F43/§F44** (superset over-reports, hidden-ours accounting, inline-record ≠ verdict). Read `CFT/Cup/ChangeOfGroup.lean:108-124` (`pull` def L108, `pull_apply` L113 `@[simp]` rfl, `pull_id_apply` L122 `@[simp]` non-rfl proved by `rw`).
+  2. **Group A:** edit the L333 `simp only [tateNegOneCupCochain_apply, CFT.Cup.pull, Rep.hom_id, Representation.IntertwiningMap.toLinearMap_id, LinearMap.id_coe, id_eq]` to lead with `CFT.Cup.pull_id_apply` in place of `CFT.Cup.pull`; try the minimal set `simp only [tateNegOneCupCochain_apply, CFT.Cup.pull_id_apply]` first (NegSucc's `pull_tateNegCupCochain` needed only those two), re-adding residue lemmas only if a `pull_apply`-style `(𝟙 _).hom.toLinearMap` leftover appears. `lake build CFT.ClassFormations.DeflationCupProjectionNegOne`; `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.DeflationCupProjectionNegOne`; read the module's `hidden`/`declared` rows (hidden ours must be 0). Confirm `CFT.Cup.pull` is gone from the `deflCupProj_negOne_cochain` row's `needs`. VERIFY `pull_id_apply` actually fires (the two statement `𝟙`-pullbacks must rewrite) — if the proof only compiles because the flag still delta-unfolds `pull`, nothing was reduced. Then try removing the `set_option … .types false in` line with the statement byte-identical and rebuild; if it builds AND seamcheck shows no new hidden-ours, that is a −1 reduction; otherwise keep the flag and re-annotate `construction`→`upstream`, `needs: ["Representation.tprod"]` (+ `LinearMap.ofClass` if seamcheck lists it), note mirroring NegSucc's `pull_tateNegCupCochain` entry, task/date set. Update `dashboard/definitions/CFT.Cup.pull.json` with a reconfirm `tried` entry under this task id (the api-lemma verdict already covers pull_id_apply).
+  3. **Group B:** from the same seamcheck JSON confirm `deflCupAt_negOne` is DECLARED with `needs ⊇ {CFT.Cup.tateCup, CFT.ClassFormations.tateSurjInflation}`, hidden-ours 0; confirm both verdict files still exist; refresh its annotation note (reconfirm, task id + seamcheck date), cause stays `construction`. Do NOT attempt removal (verbatim analog of NegSucc `deflCupAt_negSucc`, which stayed). Decide any superset over-report by `min`/local-irreducible per §F42 before writing.
+  4. `sweep_erw.py run --files CFT/ClassFormations/DeflationCupProjectionNegOne.lean` is allowed ONLY AFTER tags/API lemmas land, to demote what they freed — but there are **0** erw sites, so it is a no-op here; skip unless an erw somehow appears.
+  5. Run the gate as the orchestrator does: `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (this module has ours-bearing rows). Keep cache=none; never skip the audit.
+  6. `python3 scripts/port_gate_check.py sigdiff port/cft` → must be `rule 5 OK`.
+
+  ## Exit criteria
+  - Module green (`lake build` clean).
+  - **GATE PASS** (orchestrator-equivalent, cache=none).
+  - Hidden `ours` = **0** in seamcheck both before and after; list every undeclared row with non-empty `needs_ours` (expected: none — both rows are declared).
+  - `set_option` count **strictly lower** (ideally −1 from Group A) OR every remaining site annotated with a ledger-holdable cause (`upstream` Mathlib decl, or `construction` with verdicts). `erw` count stays 0.
+  - `change` count **not higher** than 1.
+  - `sigdiff port/cft` = `rule 5 OK`.
+  - One `dashboard/definitions/<def>.json` per tagged/api-lemma definition touched, under this task id (CFT.Cup.pull — reconfirm; no new definition tagged expected).
+  - `notes:` records before/after `set_option`/`erw`/`change` counts, a per-site outcome row (L309, L488), and a **Lessons:** block of 1–5 bullets.
+
+  ## If a session runs out of budget
+  Commit the green work (build + gate must still pass on what you commit), leave the task status **open**, and write `notes:` with: counts so far, which group is done, the exact seamcheck command + the row's residual `needs`, and the next concrete step. Do not remove a flag whose removal you have not rebuilt-and-gated; do not leave a half-edited `simp only` that only compiles because the flag still delta-unfolds `pull`.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/DeflationCupProjectionNegOne.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 1, "heartbeats_or_recdepth": 0, "respectTransparency": 2}.

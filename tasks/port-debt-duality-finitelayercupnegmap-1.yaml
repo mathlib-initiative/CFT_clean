@@ -1,0 +1,86 @@
+schema_version: '1'
+id: port-debt-duality-finitelayercupnegmap-1
+title: 'Debt reduction: CFT/Duality/FiniteLayerCupNegMap.lean — 1 set_option, 1 erw: delete erw via the -1 sibling''s tateIso-naturality
+  helper, reconfirm+annotate the .types flag'
+status: open
+priority: default
+depends_on: []
+summary: 'Two load-bearing hard sites remain after the mechanical sweeps. The one erw (line 537, `Iso.inv_hom_id_assoc` in
+  `finiteLayerCupNegMap_homology_agreement`) is honestly removable: the twin theorem `finiteLayerCupCochainNegOne_homology_agreement`
+  in the `-1` sibling `FiniteLayerCupNegOne.lean` proves the identical coefficient-functoriality step with no erw, by importing
+  `CFT.FiniteReciprocity.Inflation`, extracting the generic helper `tateIso_hom_map_inv_π_cocyclesMk`, and normalizing the
+  RHS to degree 2 — this routes around the `groupCohomology.functor.obj` respelling that forces the erw today. The one set_option
+  (line 261, `respectTransparency.types=false` on `negSuccSrcClass_eq_tateNegClass`) is already `cause: upstream` with an
+  all-Mathlib needs set; its twin was re-probed 2026-10-07 and confirmed irreducible, so this is a keep-and-reconfirm: re-probe,
+  verify seamcheck hidden-ours=0 with the flag, refresh the annotation. Expected: erw 1→0, set_option 1→1 (annotated), change
+  held at 1.'
+description: |
+  ## Debt reduction — CFT/Duality/FiniteLayerCupNegMap.lean
+
+  **Module:** `CFT.Duality.FiniteLayerCupNegMap` (546 lines, landed on `port/cft`).
+  **Counts before:** scoped core `set_option` = **1** (`respectTransparency.types=false`, line 261); `erw` = **1** (line 537); `change` (soft) = **1** (line 305). No `maxHeartbeats`/`maxRecDepth`, no linter set_options among the hard count.
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle agents reduce `set_option`/`erw` debt on landed modules, and **reduction is NOT hiding the debt** — a site counts as reduced only when the `set_option … in` line or the `erw` is gone AND the proof is honest at standard transparency.
+
+  **The no-hiding test (a change is rejected if it does any of these):**
+  - replaces the site with a `change`/`show`-only bridge (the dashboard counts `change` as soft debt; it must not rise above 1);
+  - swaps `erw` ↔ a transparency flag (either direction);
+  - moves a marker onto a definition, or `simp`/`unfold`s one of our own defs such that seamcheck then flags a hidden `ours` seam;
+  - introduces a file-level option, a `sorry`, or any statement/hypothesis change (sigdiff vs `port/cft` must stay "rule 5 OK");
+  - demotes an `erw` by `sweep_erw.py` BEFORE the enabling tag/API lemma exists.
+
+  ### Inventory
+
+  | line | decl | kind | text | why it is there | honest approach | hiding risk |
+  |---|---|---|---|---|---|---|
+  | 537 | `finiteLayerCupNegMap_homology_agreement` | `erw` | `erw [Iso.inv_hom_id_assoc]` | After `rw [tateCohomologyFunctor_map_comp_isoGroupCohomology ψ 2, groupCohomology.functor_map]` (ψ = `fixedRepMap (homRep A C ⊗ A) C (evalPairing A C) V`), the `isoGC B 2 .inv ≫ isoGC B 2 .hom` pair should cancel by `Iso.inv_hom_id_assoc`, but `functor_map` respells `groupCohomology B 2` as `(groupCohomology.functor ℤ G 2).obj B`; `functor` is non-reducible so `rw`/kabstract at `.instances` can't match the legs, `erw`'s default whnf can. | **REMOVE** by mirroring the `-1` twin: add `import CFT.FiniteReciprocity.Inflation`; add private helper `tateIso_hom_map_inv_π_cocyclesMk`; replace the block with `refine Eq.trans ?_ (rfl : …)` + `rw [tateIso_hom_map_inv_π_cocyclesMk]` so the cancel fires by plain `rw`. | flag↔erw swap; `change`/`show` the `functor.obj` spelling; file-level option. |
+  | 261 | `negSuccSrcClass_eq_tateNegClass` | `respectTransparency.types` | `set_option backward.isDefEq.respectTransparency.types false in` | `rw [ShortComplex.moduleCatCyclesIso_inv_iCycles_apply]` and `moduleCatCyclesIso_inv_π_apply` run on a goal spelled through the CFT abbrev `finiteLayerSc`/`finiteLayerCycles` vs Mathlib's `(tateComplex _).iCycles`/`moduleCatLeftHomologyData`; goal is type-correct only at `.implicit` (`x : ↥(finiteLayerCycles …)` where `↑(… .sc …).moduleCatLeftHomologyData.K` is expected). | **KEEP + reconfirm + refresh annotation.** Already `cause: upstream`, needs = all Mathlib; twin re-probed 2026-10-07 → irreducible (morphism-level restatement still fails). | unfolding our defs (→ hidden ours); file-level option; marker-on-def; erw swap. |
+  | 305 | `negSuccSrcClass_eq_tateNegClass` | `change` (soft) | `change (finiteLayerSc …).iCycles.hom ((… .moduleCatCyclesIso.inv.hom) x) = _` | Restates the goal into `iCycles.hom …` form so the line-307 `rw` matches; inside the flagged proof. | **LEAVE.** Count must not rise. | adding a second `change`; loosening into another bridge. |
+
+  **Annotation already on record** (`dashboard/annotations.json`, key `CFT.Duality.FiniteLayerCupNegMap::backward.isDefEq.respectTransparency.types=false::negSuccSrcClass_eq_tateNegClass`): `cause: upstream`, `task: port-duality-l47-2`, `date: 2026-10-06`, `needs: [HomologicalComplex.homologyπ, HomologicalComplex.iCycles, CochainComplex.ConnectData.cochainComplex, tateCohomologyFunctor, CategoryTheory.ShortComplex.moduleCatLeftHomologyData]`.
+  **Definition verdicts already on record** (`dashboard/definitions/`): `CFT.Duality.negSuccSrcClass` → `tagged` (task port-duality-l47-2); `finiteLayerCupCoeffNeg`, `finiteLayerCupNegCochain`, `finiteLayerCupNegMap` → `tagged` (task port-duality-l48-4); twin `negOneSrcClass` → `tagged`. No new verdict file is required for the KEEP site; **the erw fix requires no new tag either** (the helper uses existing Mathlib/CFT API — `tateIso_hom_naturality`, `map_id_π_cocyclesMk`, `d_cochain_comp_eq_zero`), so no `dashboard/definitions/` file is added unless you choose to tag a newly-introduced wrapper (you should not need one).
+
+  ### Grouped plan (ordered by yield)
+
+  **Group 1 — erw removal via the `-1` sibling's tateIso-naturality helper (site 537).** Highest yield: strict count drop with a proven template. The twin theorem `finiteLayerCupCochainNegOne_homology_agreement` in `CFT/Duality/FiniteLayerCupNegOne.lean` (line 690) proves the identical coefficient-functoriality step with **no erw**, because it (a) imports `CFT.FiniteReciprocity.Inflation`, (b) extracts the generic helper `tateIso_hom_map_inv_π_cocyclesMk {Γ} [Group Γ] [Finite Γ] {D E : Rep ℤ Γ} (f : D ⟶ E) (W : (Fin 2 → Γ) → D) (hW)` whose body is plain `rw [← ModuleCat.comp_apply, CFT.FiniteReciprocity.tateIso_hom_naturality, ModuleCat.comp_apply, ← ModuleCat.comp_apply _ (tateCohomologyIsoGroupCohomology D 2).hom, Iso.inv_hom_id, ModuleCat.id_apply, map_id_π_cocyclesMk]`, and (c) normalizes the RHS to degree 2 via `refine Eq.trans ?_ (rfl : <RHS eqToHom-free at 2> = _)` before `rw [tateIso_hom_map_inv_π_cocyclesMk]`. Port that structure here. This matches TechDebt §10's recipe for exactly this shape: "an `erw` cancelling `iso.inv ≫ iso.hom` across two bridge isos — rewrite the *other* side to the same bridge prefix (a component API lemma) and the cancellation disappears." All prerequisites except the import are already reachable.
+
+  **Group 2 — `respectTransparency.types` flag keep-and-reconfirm (sites 261, 305).** No count drop (the flag is load-bearing upstream), but the ledger entry must be re-validated and re-dated to this task. Re-probe, confirm seamcheck hidden-ours = 0 with the flag, refresh the annotation. The `change` at 305 rides in this proof and stays.
+
+  ### Procedure
+
+  1. **Read first:** TechDebt Part I §8 "Defeq & transparency" (L934+), §10 "`erw`" (L1664+, especially the `iso.inv ≫ iso.hom` bullet and the "debt-reduction tasks follow the no-hiding test" bullet), §13 "Proof golf" (L1880+), and Part III §F40 (L5904+). Confirm you are reading `port/cft` only.
+  2. **Group 1 (erw):**
+     a. Add `import CFT.FiniteReciprocity.Inflation` to the import block (this module currently omits it; the `-1` sibling has it at line 11). Confirm `CFT.FiniteReciprocity.tateIso_hom_naturality` (CFT/FiniteReciprocity/Inflation.lean:1254) is now in scope.
+     b. Add a private helper `tateIso_hom_map_inv_π_cocyclesMk` identical to the sibling's (FiniteLayerCupNegOne.lean ~663). `map_id_π_cocyclesMk` (CFT/Cup/Cohomology.lean:607) and `d_cochain_comp_eq_zero` (CFT/Cup/Cohomology.lean:588) are already imported.
+     c. Replace the `rw [Foundations.tateCohomologyFunctor_map_comp_isoGroupCohomology …, groupCohomology.functor_map]` / `erw [Iso.inv_hom_id_assoc]` / `rw [ModuleCat.comp_apply, map_id_π_cocyclesMk]` segment (lines ~530-539) with the sibling's `refine Eq.trans ?_ (rfl : …)` normalization followed by `rw [tateIso_hom_map_inv_π_cocyclesMk]`; **keep** the degree-cast prefix before it (`tateFunctor_map_degree_cast` / `isoGC_hom_degree_cast` / the eqToHom-collapsing `simp only`, which exist because the degrees arrive as `(negSucc n + ((n+1)+2)).toNat`) and keep the existing `congr 1` / `iCocycles_mk` / `fixedRepMap_comp_negCupCochain` tail after it.
+     d. `lake build CFT.Duality.FiniteLayerCupNegMap`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Duality.FiniteLayerCupNegMap`; read hidden/declared — hidden `ours` must be 0. Confirm the `erw` is gone (`grep -n '\berw\b'`). Only AFTER the rewrite lands green may you run `python3 dashboard/tools/sweep_erw.py run --files CFT/Duality/FiniteLayerCupNegMap.lean` to confirm there is nothing to demote — it is a check here, not the fix.
+  3. **Group 2 (set_option):**
+     a. Re-probe: delete the line-261 flag, `lake build` — it must fail at the two `moduleCatCyclesIso_inv_iCycles_apply` rewrites and `moduleCatCyclesIso_inv_π_apply`; try the morphism-level restatement and confirm it still fails (goal ill-typed at `.implicit`). Restore the flag.
+     b. `lake build CFT.Duality.FiniteLayerCupNegMap` + seamcheck again; confirm hidden `ours` = 0 and the needs set is all-Mathlib.
+     c. Refresh the annotation entry (keep `cause: upstream`): set `date: 2026-10-08`, `task: port-debt-duality-finitelayercupnegmap-1`, and a note recording the re-probe outcome and that `negSuccSrcClass` is `@[implicit_reducible]` so no CFT constant is load-bearing.
+  4. **After each group:** rebuild + seamcheck as above and read the hidden/declared rows before moving on.
+
+  ### Exit criteria
+
+  - `lake build CFT.Duality.FiniteLayerCupNegMap` green; the pre-merge GATE passes (`cache=none` audit — never disable).
+  - seamcheck hidden `ours` = **0** for this module.
+  - `set_option` and `erw` counts **strictly lower** (target erw 1→0; set_option stays 1 but is annotated with a ledger-holdable `upstream` cause) — every remaining site ends with a recorded cause (upstream annotation naming the Mathlib declaration, or a construction annotation whose definitions have verdicts).
+  - `change` count **not higher** (stays at 1).
+  - sigdiff vs `port/cft` is "rule 5 OK" (no statement/hypothesis change).
+  - Notes record before/after counts and a per-site outcome table (537: removed; 261: kept+reconfirmed+re-annotated; 305: unchanged).
+  - A `Lessons:` block of 1–5 bullets (e.g., which import unlocked the clean route; that the `-1` sibling is the canonical template for the `≤ -2` branch; that `functor_map` respelling is the sole reason the erw existed).
+
+  ### If a session runs out
+
+  Commit the green work so far (branch, do not push unless asked; attribution lines as instructed). Leave the task status OPEN and write notes capturing: which group is done, the exact failing/succeeding build + seamcheck evidence, the current `set_option`/`erw`/`change` counts, and the next concrete step (e.g., "import added and helper compiles; still need to wire the `refine Eq.trans` normalization at line ~537").
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Duality/FiniteLayerCupNegMap.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 1, "change": 1, "respectTransparency": 1, "heartbeats_or_recdepth": 0}.

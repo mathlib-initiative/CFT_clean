@@ -1,0 +1,102 @@
+schema_version: '1'
+id: port-debt-classformations-deflationtermcompact-1
+title: 'Debt reduction: CFT/ClassFormations/DeflationTermCompact — 2 set_option, 0 erw: Mathlib-spell the 2 respectTransparency
+  seams or re-confirm upstream'
+status: open
+priority: default
+depends_on: []
+summary: 'DeflationTermCompact.lean is a near-floor module: 2 scoped core set_option sites (both respectTransparency-family
+  — line 608 `.types` on `wholeLayerZero_cochainsIso₀_mem`, line 749 plain on `tateCohomologyZeroIso_hom_wholeLayerHomologyEquiv_symm_mk`),
+  0 erw, 3 change tactics. Both set_option sites are already annotated `cause=upstream` (Mathlib-only load-bearing sets, task
+  port-classformations-l13-1), and every CFT definition the proofs touch (interLevelCompact, layerEquiv, wholeLayerZeroLift,
+  quotOfQuotONS, quotOfQuotOpen, tateCohomologyZeroIso) already has a dashboard verdict. The task attempts a genuine Mathlib-spelled
+  API lemma at each site (ConnectData degree-0 differential; homologyMap/moduleCatHomologyIso composite) and, where the clash
+  is purely Mathlib-structural as recorded, re-verifies removal still fails on current master and refreshes the annotation
+  — the honest, expected outcome here is confirmation rather than removal, with hiding (change/show bridges, CFT-def unfolds,
+  marker-on-def moves) explicitly barred.'
+description: |
+  # Debt reduction — `CFT/ClassFormations/DeflationTermCompact.lean`
+
+  **Module:** `CFT/ClassFormations/DeflationTermCompact.lean` (1138 lines, landed on `port/cft`).
+  **Task id:** `port-debt-classformations-deflationtermcompact-1`.
+
+  **Counts before (this run's baseline):**
+  - scoped **core** `set_option … in` (NOT `linter.*`): **2** — both `respectTransparency`-family (one `.types`, one plain). (Line 855 `set_option linter.unusedVariables false in` is a rule-5 unused-variable suppression, excluded from the debt we chase.)
+  - **`erw`: 0** (none in the file).
+  - **`change` tactics: 3** (lines 131, 555, 632) — soft debt; this number MUST NOT rise.
+
+  **Edison's principle (2026-10-03), one sentence:** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and reduction means the marker is *gone and the proof is honest at standard transparency* — not hidden.
+
+  **The no-hiding test (a site counts as reduced only if ALL five hold):**
+  1. The `set_option … in` line is physically gone AND the proof closes at standard transparency (no raised defeq anywhere it fed).
+  2. No `change`/`show`-only bridge was introduced to replace it; the module `change` count stays ≤ 3.
+  3. No `erw`↔flag swap, no marker moved onto a definition, no file-level `set_option`, no `sorry`.
+  4. No `simp`/`unfold` of a CFT (`ours`) definition that seamcheck then reports as a hidden `ours` seam; hidden `ours` stays **0**.
+  5. No statement/hypothesis change: `python3 scripts/port_gate_check.py sigdiff port/cft` on the module prints `rule 5 OK`. Any site that stays carries a recorded cause — an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions have `dashboard/definitions` verdicts.
+
+  ## Important starting context — this is a near-floor module
+
+  Both core sites are **already annotated `upstream`** (Mathlib-only load-bearing sets) from task `port-classformations-l13-1`, and the §C6/§C19 mechanical sweeps already removed every flag the compiler did not insist on. Every CFT definition these proofs touch already has a `dashboard/definitions` verdict (filenames are fully namespace-qualified, e.g. `dashboard/definitions/CFT.ClassFormations.interLevelCompact.json`):
+
+  | definition | verdict | task |
+  |---|---|---|
+  | `interLevelCompact` | api-lemma (`interLevelCompact_topology`) | l13-1 |
+  | `layerEquiv` | api-lemma (`layerEquiv_apply_coe`) | l13-1 |
+  | `wholeLayerZeroLift` | api-lemma (`wholeLayerZeroLift_coe`) | l13-1 |
+  | `quotOfQuotONS` | tagged `@[implicit_reducible]` | l14-1 |
+  | `quotOfQuotOpen` | tagged `@[implicit_reducible]` | l14-3 |
+  | `tateCohomologyZeroIso` | tagged `@[implicit_reducible]` | profinitecohomology-l01-6 |
+
+  So the honest expected outcome is **confirmation, not removal**: attempt a genuine Mathlib-spelled API lemma at each site, and if the clash lives entirely in Mathlib (as the recorded notes say), re-verify removal still fails on current master and refresh the annotation. Do NOT manufacture a drop by hiding.
+
+  **Provenance note (checked against port/cft + Mathlib master):** at site 608 both `tateComplex` and `Rep.quotientToInvariants` are **Mathlib** declarations, NOT CFT `ours` defs (`tateComplex` = `CochainComplex.ConnectData.cochainComplex (tateComplexConnectData M)` at `Mathlib/RepresentationTheory/Homological/TateCohomology/Basic.lean`; `Rep.quotientToInvariants` is an abbrev at `Mathlib/RepresentationTheory/Invariants.lean`). The honest route is therefore a Mathlib-spelled rewrite; do not reach for an ad-hoc `simp only [tateComplex]` / `simp only [quotientToInvariants]` unfold as a shortcut (it is ad-hoc, not an API lemma — though, being Mathlib, it would not register as a hidden `ours` seam). The one genuine `ours` wrapper to never unfold is `tateCohomologyZeroIso` at site 749 (tagged `@[implicit_reducible]`).
+
+  ## Inventory
+
+  | line | declaration | kind | why the proof needs it |
+  |---|---|---|---|
+  | 608 | `wholeLayerZero_cochainsIso₀_mem` | `respectTransparency.types` | `rw [← HomologicalComplex.d_comp_XIsoOfEq_inv …]`, `rw [show …(tateComplex …).d 0 (next 0)… = 0]`, `comp_d₀₁_eq` match the degree-0 differential of `tateComplex (quotientToInvariants A V)`, built by Mathlib `CochainComplex.ConnectData.cochainComplex`, only after unfolding its `X`/`d` fields and `shortComplexFunctor'`/`shortComplexFunctor`. `needs` Mathlib-only. |
+  | 749 | `tateCohomologyZeroIso_hom_wholeLayerHomologyEquiv_symm_mk` | `respectTransparency` | `hbig`'s `rw [hmor, ModuleCat.comp_apply, ModuleCat.comp_apply]` needs `homologyFunctor` / `moduleCatLeftHomologyData.H` objects (via `moduleCatHomologyIso`) to agree; `ConcreteCategory.hom (?f ≫ ?g)` does not match at `.implicit`. `needs` Mathlib-only. |
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group A — ConnectData degree-0 differential (site 608).** Strip the `.types` flag, compile, group the failing `rw`s. Attempt a Mathlib-spelled `rfl`/`simp` API lemma identifying `(tateComplex B).d 0 1` with the cochain differential at the ConnectData spelling so plain `rw` fires; or a `d_comp_XIsoOfEq_inv` restatement with explicit `ModuleCat.hom` casts (§13). **Do not reinvent `tateComplex_d_ofNat`: it ALREADY EXISTS in Mathlib** (`RepresentationTheory/Homological/TateCohomology/Basic.lean`, a `rfl` lemma `(tateComplex M).d n (n + 1) = (inhomogeneousCochains M).d n (n + 1)`) — `rw`/`simp` with the existing lemma directly first. The real obstacle is the index spelling: the proof needs `.d 0 1` but the pattern surfaces as `.d 0 ((ComplexShape.up ℤ).next 0)` (routed through `XIsoOfEq`, `he : (1 : ℤ) = (up ℤ).next 0`), while `tateComplex_d_ofNat` is phrased at `.d n (n + 1)`; aligning these at standard transparency without the flag is the work. Confirm any candidate with the `with_implicit` absorber test. If it closes at `.implicit`, remove the flag + write the API-lemma verdict; else confirm the upstream annotation naming `CochainComplex.ConnectData.cochainComplex`.
+
+  **Group B — homologyMap/moduleCatHomologyIso composite (site 749).** Reuse/extend the ForMathlib `ShortComplex.moduleCatHomologyIso_hom_homologyMap_*` family (the `_π` companion is already flag-free; the `_mkQ` form is wrapped here by the private `moduleCatHomologyIso_hom_homologyMap_mkQ''`) or a `homologyMap_comp_moduleCatHomologyIso_hom` square so `hbig` goes through by plain `rw`/`simp`. Never unfold `tateCohomologyZeroIso` (tagged `ours` wrapper). Confirm with `with_implicit`; else confirm the upstream annotation naming `HomologicalComplex.homologyFunctor` / `moduleCatLeftHomologyData`.
+
+  **Group C — re-verification + gate (cross-cutting, no removals).** See exit criteria; this is what makes "every remaining site has a cause the ledger holds" true.
+
+  ## Procedure
+
+  1. **Read first:** TechDebt Part I §8 "Defeq & transparency" (the `respectTransparency` mechanism, the `@[implicit_reducible]` method, the §C18 `with_implicit` absorber test), §10 (erw order of preference — n/a here but it fixes the order of fixes), §13 (proof golf), and Part III §F40 (the policy). Section numbers are stable; search the header text (the brief's line ranges may be stale).
+  2. Read the module **only through git**: `git -C /home/edison/workspace/CFT_clean show port/cft:CFT/ClassFormations/DeflationTermCompact.lean`. (You will edit your own checkout per your worktree setup, but the baseline is `port/cft`.)
+  3. Work **group by group** (A, then B). Stay within PORT_STANDARD §3's per-definition budget (≤ 25 tool calls per definition) — this is proof/definition work, not a sweep.
+  4. **After each group:** `lake build CFT.ClassFormations.DeflationTermCompact`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.DeflationTermCompact` and read `hidden`/`declared`: hidden `ours` must be **0**; `declared` drops only by markers genuinely removed.
+  5. For any definition you newly tag `@[implicit_reducible]` or give a new API lemma, write **one** `dashboard/definitions/<FullyQualifiedDef>.json` verdict file (follow the existing `CFT.<Namespace>.<Def>.json` naming) with `task: port-debt-classformations-deflationtermcompact-1` (fields: `tried`/`outcome`/`evidence`/`reason`). The six defs above already have verdicts — only add a file for a genuinely new tag/API lemma.
+  6. `python3 dashboard/tools/sweep_erw.py run --files CFT/ClassFormations/DeflationTermCompact` is allowed **only AFTER** tags/API lemmas land, to demote what they freed. There are 0 `erw` here, so this is a no-op unless a restructure introduces one (it should not).
+
+  ## Exit criteria
+
+  - Module green (`lake build CFT.ClassFormations.DeflationTermCompact`).
+  - **GATE PASS** (full `scripts/port_gate_check.py` gate on the module).
+  - hidden `ours` = 0 (before and after).
+  - `set_option` and `erw` counts **strictly lower** OR **every remaining site annotated** with a cause the ledger can hold (both are already `upstream`; re-confirm/refresh them).
+  - `change` count **not higher** (≤ 3).
+  - `python3 scripts/port_gate_check.py sigdiff port/cft` on the module prints **rule 5 OK**.
+  - Notes record before/after `set_option`/`erw`/`change` counts and a **per-site outcome table** (site → removed / confirmed-upstream, with evidence).
+  - A **Lessons:** block of 1–5 bullets.
+
+  ## If a session runs out
+
+  Commit the green work (compiling, gate-clean as far as reached), leave the task status **open**, and write notes capturing: before/after counts, exactly what was tried per site, which API-lemma candidates failed the `with_implicit` absorber test and why, and the next concrete step.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/DeflationTermCompact.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 3, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.

@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-tatecorlayerbridgecollapse-1
 title: 'Debt reduction: TateCorLayerBridgeCollapse — 2 set_option, 0 erw: restructure chain coeff composite; bridge-or-annotate
   upstream Tate-functor seam'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The module carries exactly 2 scoped core set_option sites (0 erw, 0 change), both respectTransparency variants,
@@ -96,3 +96,42 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Outcome (2026-10-08). Counts before -> after: set_option_core 2 -> 1, respectTransparency 2 -> 1, erw 0 -> 0,
+  change 0 -> 0, heartbeats/recdepth 0 -> 0. Seamcheck (.lake/seams.json): hidden ours 0, declared ours 0
+  (was 1: the construction row is gone), needs_ours = [] on every row. GATE PASS; sigdiff rule 5 OK vs port/cft
+  and port-source.
+
+  | # | Declaration | Outcome |
+  |---|-------------|---------|
+  | 1 | tateCorLayerBridge_relabel_chain | flag removed by restructure; RELOCATED to `TateCorLayerBridgeCollapse::upstream::tateCorLayerBridge_relabel_chain` (residual Mathlib-only: the port-source statement's own trailing `eqToHom (by ... congr 1)` cast and `MulEquiv.trans` junctions). Construction annotation deleted. |
+  | 2 | tateCorLayerBridge_relabel | annotated-upstream (kept). Bridge attempt: `rw [tateCohomologyIsoOfCompatiblePair_hom]` x4 + `homologyFunctor_map` on h2, no flag -> `exact h2` type mismatch: the two sides compose in ModuleCat at objects `(tateComplex _).homology i` vs `tateCohomology _ i` (Mathlib plain def `tateCohomologyFunctor`). Intrinsic upstream; existing annotation stands. |
+
+  Restructure of site 1 (new lemmas in the module, section ChainTrans): `tateComplexIsoOfCompatiblePair_hom_comp_hom`
+  (chain-level composition clause = the `hchain` step of Foundations `tateCohomologyIsoOfCompatiblePair_trans`),
+  `tateComplexIsoOfCompatiblePair_congr` (chain-level twin of `tateCohomologyIsoOfCompatiblePair_congr_group`),
+  `compatiblePair_trans_coeff_toLinearMap` (composite coefficient iso = `∘ₗ` of linear maps), `eqToHom_res_congr_hom_apply`
+  (seam-free: `subst; rw [eqToHom_refl, Rep.hom_id, IntertwiningMap.id_apply]`). The first two carry statement-level
+  Mathlib-only residues, annotated `::upstream::`. Proof: rewrite the trailing cast with `relabelTate_subgroupCongr_eqToHom'`,
+  fold it back into an iso (`← eqToIso.hom, ← tateComplexIsoOfCompatiblePair_hom`), fold both sides with `_hom_comp_hom`,
+  `congrArg Iso.hom (tateComplexIsoOfCompatiblePair_congr …)`: groups by `corLayer_compat_layerBridge_fold`, coefficients
+  by rw with the rfl API lemmas on the clean linear-map goal. Verdicts updated: corLayerBridgeCoeffIso difficult -> api-lemma;
+  compatiblePairSubCoeffIso stays difficult (twin consumer untouched) with a new `tried` entry.
+  Next candidates for the same route: restriction-side twin `TateDeflationRestrictionCompat::tateLayerRes_transport_lhs_coeffRelabel_chain`
+  and `HomologyDeflationTransitionBridgeCorLayerFull` (corLayerBridgeCoeffIso.inv leg). Hoisting `_hom_comp_hom`/`_congr`
+  into Foundations/TateGroupIso would let `tateCohomologyIsoOfCompatiblePair_trans` reuse them (full rebuild; not done here).
+
+  Lessons:
+  - Next time a Tate chain composite of compatible-pair isos needs a degreewise `congr 1` through identity-on-vectors
+    coefficient isos, do not unfold degreewise: fold each side into ONE `tateComplexIsoOfCompatiblePair` (chain-level
+    composition clause) and split with a congruence lemma (e = e', φ.toLinearMap = φ'.toLinearMap); the coefficient goal is
+    then a plain linear-map equation where rfl API lemmas rewrite by `rw` and leave no seam (it also dropped the BUMP A.1
+    translation-5 `ConnectData.map_f` flag, which only the degreewise route needed).
+  - Watch for: `rw`/`simp` with element-level apply lemmas fail with "motive"/"did not find" inside `(tateComplex _).X n`
+    goals and inside composite isos with an `Iso.refl _ : res (e₁.trans e₂) C ≅ res e₁ (res e₂ C)` junction; state a lemma
+    for the whole composite's `toLinearMap` (`compatiblePair_trans_coeff_toLinearMap`) instead of rewriting inside it.
+  - An `eqToHom p` between restrictions along equal homs is honest via `subst h; rw [eqToHom_refl, Rep.hom_id,
+    Representation.IntertwiningMap.id_apply]`; the `subst h; rfl` version is a hidden Mathlib seam (eqToHom unfolds).
+  - Iterate on a scratch copy split into head/stmt/body files and `lake env lean` (≈6 s here) — seamcheck of the old proof
+    cost 480 s (its minimisation), of the new one 150 s.
+

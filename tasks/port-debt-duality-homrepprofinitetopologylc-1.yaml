@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-duality-homrepprofinitetopologylc-1
 title: 'Debt reduction: CFT.Duality.HomRepProfiniteTopologyLC — 3 set_option, 0 erw: try goal-spelling API lemma on eSrc_eq_eLC
   root, else refresh upstream annotations'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'All three core flags are `backward.isDefEq.respectTransparency false` (lines 118/158/179) on `eSrc_eq_eLC`, `eSrc_continuous_toLC`,
@@ -98,3 +98,20 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 3, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-08), worker:
+  Counts before -> after: set_option core 3 -> 0, respectTransparency 3 -> 0, erw 0 -> 0, change 3 -> 0.
+  Per-site outcome (all three RELOCATED, not reduced, per PORT_STANDARD rule 6):
+  | decl | flag | change | outcome |
+  | eSrc_eq_eLC | removed | removed (l.151) | proof now `rw [hL, eLC, tateProfiniteπ_eq_limitπ_LC …, AddEquiv.symm_apply_apply]; rfl`; the `rfl` after the `hπ` simp only became "no goals" without the flag and was dropped. Row still FAILs `.implicit` (hidden, uncaptured: `.default` recording hits 400000 heartbeats; ours-blocked check OK at 1M units, 575 s) -> `CFT.Duality.HomRepProfiniteTopologyLC::upstream::eSrc_eq_eLC` |
+  | eSrc_continuous_toLC | removed | removed (l.176) | plain `exact (eSrc_eq_eLC …).symm`; captured, needs_ours [] -> `…::upstream::eSrc_continuous_toLC` |
+  | eSrc_symm_continuous_ofLC | removed | removed (l.193) | captured, needs_ours [] -> `…::upstream::eSrc_symm_continuous_ofLC` |
+  The three old `…::backward.isDefEq.respectTransparency=false::…` annotations were replaced by the `::upstream::` keys (fresh needs + this task id + upstream PR candidate: implicit_reducible / simps carrier on `ShortComplex.moduleCatHomologyIso`).
+  seamcheck before: checked 6, ok 3, fail 3 (declared 3, hidden 0, needs_ours [] on all). After: ok 3, fail 3 (declared 0, hidden 3, all Mathlib-only: two captured with needs_ours [], one uncaptured with blockours OK). Hidden ours = 0 both times.
+  Candidates 1/2 of the plan (goal-spelling API lemma, local Mathlib tag) were not needed: the flags were already non-load-bearing for elaboration (probe: strip and `lake env lean` the copy) — no local tag, no new lemma, no verdict file (eLC / finiteLayerHomologyEquiv verdicts of port-duality-l26-1 still hold, cited).
+  sigdiff: `PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Duality/HomRepProfiniteTopologyLC.lean` -> rule 5 OK.
+  Lessons:
+  - Next time, before planning API lemmas for a debt flag, strip every flag/`change` in a scratch copy (`.lake/probe/P.lean`, `lake env lean`) first: here all three flags and all three `change`s were dead (4 s probe), the earlier analysis had only measured the seamcheck row, not whether elaboration needed the flag.
+  - Watch for a terminal `rfl` turning into "no goals" once a flag goes: `simp only` closes more at standard transparency, so the error is the leftover `rfl`, not a missing defeq.
+  - Next time, run seamcheck under `setsid nohup … < /dev/null &` — a plain `( nohup … & )` child died with the bash call; this module costs ~20 min of seamcheck (min_ms_total 1.28M ms before; after, the uncaptured row's ours-blocked check alone is 575 s).
+  - Watch for `pkill -f <pattern>` matching the bash tool's own command line (it killed the call, exit -15); select PIDs with `ps | grep | awk` instead.

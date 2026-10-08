@@ -857,6 +857,30 @@
   "date": "2026-10-03",
   "minimised": false
  },
+ "CFT.Foundations.TateGroupIso::upstream::tateComplexIsoOfCompatiblePair_hom_comp_hom": {
+  "cause": "upstream",
+  "needs": [
+   "CochainComplex.ConnectData.X",
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.map",
+   "Equiv.trans",
+   "HomologicalComplex.comp",
+   "LinearMap.compLeft",
+   "LinearMap.funLeft",
+   "LinearMap.intertwiningMap_of_isIntertwiningMap",
+   "LinearMap.ofClass",
+   "MulEquiv.symm",
+   "MulEquiv.toMonoidHom",
+   "MulEquiv.trans",
+   "Rep.homEquiv",
+   "Representation.IntertwiningMap.comp",
+   "Representation.IntertwiningMap.id",
+   "groupCohomology.cochainsMap",
+   "tateComplexFunctor"
+  ],
+  "note": "New chain-level composition clause (task port-debt-profinitecohomology-tatecorlayerbridgecollapse-1; the `hchain` step of Foundations `tateCohomologyIsoOfCompatiblePair_trans`, stated as a lemma so the consumer can fold Tate composites without degreewise unfolding), no flag. needs_ours = []: our wrappers (`tateComplexIsoOfCompatiblePair`, `relabelTateIso`, `relabelTate`, `relabelChains`, `relabelCochains`) are already `@[implicit_reducible]`. First mismatch is the statement's coefficient junction `Iso.refl _ : Rep.res (e₁.trans e₂).toMonoidHom C ≅ Rep.res e₁.toMonoidHom (Rep.res e₂.toMonoidHom C)` (Mathlib `MulEquiv.trans`); the degreewise proof also reads `(tateComplex _).X` through `CochainComplex.ConnectData` (BUMP A.1 translation 5). Mathlib-only. Hoisted from CFT.ProfiniteCohomology.TateCorLayerBridgeCollapse into Foundations/TateGroupIso by task port-debt-profinitecohomology-tatecorlayerbridgecollapse-2 (pure move; `tateCohomologyIsoOfCompatiblePair_trans` now derives its `hchain` from it); re-measured there: seamcheck .lake/seams.json needs_ours = [], same 17 Mathlib constants.",
+  "task": "port-debt-profinitecohomology-tatecorlayerbridgecollapse-1"
+ },
  "CFT.Foundations.TotalComplexQuasiIso::upstream::augColColumn_exactAt_zero": {
   "cause": "upstream",
   "needs": [
@@ -13648,30 +13672,6 @@
    "MulEquiv.trans"
   ],
   "note": "New API lemma (task port-debt-profinitecohomology-tatecorlayerbridgecollapse-1), no flag. Statement-level only: the composite coefficient iso is written, exactly as in Foundations `tateCohomologyIsoOfCompatiblePair_trans`, with the junction `(Iso.refl _ : Rep.res (e₁.trans e₂).toMonoidHom C ≅ Rep.res e₁.toMonoidHom (Rep.res e₂.toMonoidHom C))`, which typechecks only after unfolding Mathlib's `MulEquiv.trans`/`MulEquiv.toMonoidHom` (seamcheck .lake/seams.json: needs_ours = [], first mismatch `ARG (Rep.resFunctor e₁.toMonoidHom).mapIso φ₂ : … ≠ Rep…`). Upstream: a Mathlib `Rep.resComp`-style iso / reducible `(e₁.trans e₂).toMonoidHom = e₂.toMonoidHom.comp e₁.toMonoidHom`.",
-  "task": "port-debt-profinitecohomology-tatecorlayerbridgecollapse-1"
- },
- "CFT.ProfiniteCohomology.TateCorLayerBridgeCollapse::upstream::tateComplexIsoOfCompatiblePair_hom_comp_hom": {
-  "cause": "upstream",
-  "needs": [
-   "CochainComplex.ConnectData.X",
-   "CochainComplex.ConnectData.cochainComplex",
-   "CochainComplex.ConnectData.map",
-   "Equiv.trans",
-   "HomologicalComplex.comp",
-   "LinearMap.compLeft",
-   "LinearMap.funLeft",
-   "LinearMap.intertwiningMap_of_isIntertwiningMap",
-   "LinearMap.ofClass",
-   "MulEquiv.symm",
-   "MulEquiv.toMonoidHom",
-   "MulEquiv.trans",
-   "Rep.homEquiv",
-   "Representation.IntertwiningMap.comp",
-   "Representation.IntertwiningMap.id",
-   "groupCohomology.cochainsMap",
-   "tateComplexFunctor"
-  ],
-  "note": "New chain-level composition clause (task port-debt-profinitecohomology-tatecorlayerbridgecollapse-1; the `hchain` step of Foundations `tateCohomologyIsoOfCompatiblePair_trans`, stated as a lemma so the consumer can fold Tate composites without degreewise unfolding), no flag. needs_ours = []: our wrappers (`tateComplexIsoOfCompatiblePair`, `relabelTateIso`, `relabelTate`, `relabelChains`, `relabelCochains`) are already `@[implicit_reducible]`. First mismatch is the statement's coefficient junction `Iso.refl _ : Rep.res (e₁.trans e₂).toMonoidHom C ≅ Rep.res e₁.toMonoidHom (Rep.res e₂.toMonoidHom C)` (Mathlib `MulEquiv.trans`); the degreewise proof also reads `(tateComplex _).X` through `CochainComplex.ConnectData` (BUMP A.1 translation 5). Mathlib-only; hoisting it to Foundations/TateGroupIso (and deriving `tateCohomologyIsoOfCompatiblePair_trans` from it) is a follow-up refactor, not a seam fix.",
   "task": "port-debt-profinitecohomology-tatecorlayerbridgecollapse-1"
  },
  "CFT.ProfiniteCohomology.TateCorLayerBridgeCollapse::upstream::tateCorLayerBridge_relabel_chain": {

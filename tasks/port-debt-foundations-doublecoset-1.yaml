@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-doublecoset-1
 title: 'Debt reduction: CFT.Foundations.DoubleCoset — 2 set_option, 0 erw: tag the in-module groupCohomology.map wrappers,
   then strip both respectTransparency flags (relocate Mathlib residual to upstream, Cha'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The module carries exactly 2 scoped core flags, both `set_option backward.isDefEq.respectTransparency false in`,
@@ -106,3 +106,47 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 4, "heartbeats_or_recdepth": 0, "respectTransparency": 2}.
+
+  2026-10-08 (worker, task port-debt-foundations-doublecoset-1) — DONE, GATE PASS.
+  Counts before -> after (CFT/Foundations/DoubleCoset.lean): set_option core 2 -> 0 (both
+  respectTransparency flags gone), erw 0 -> 0, change 4 -> 4 (L74/105/253/281 untouched),
+  heartbeats 0 -> 0. sigdiff vs port/cft: rule 5 OK. seamcheck (--cache none, gate): hidden ours 0,
+  declared ours 0.
+
+  Per-site outcome:
+  | site | decl | outcome |
+  |---|---|---|
+  | L387 | dcTerm_zero_transport | relocated-upstream: flag gone; `dcRes`/`dcTransport` tagged; Mathlib-only residual (`groupCohomology.shortComplexH0`, Rep.res composition via `Subgroup.inclusion`/`MonoidHom.mk'`/`eqToHom`/intertwining-map plumbing) annotated `CFT.Foundations.DoubleCoset::upstream::dcTerm_zero_transport` |
+  | L480 | res_cor_eq_sum_dcTerm_zero | relocated-upstream: flag gone; residual `[Submodule.subtype, Representation.IntertwiningMap.id, groupCohomology.shortComplexH0]` annotated `CFT.Foundations.DoubleCoset::upstream::res_cor_eq_sum_dcTerm_zero` |
+
+  How: both proofs now work at the `ModuleCat.ofHom (Submodule.subtype _)` spelling of the
+  invariants inclusion (`groupCohomology.shortComplexH0_f`). `dcTerm_zero_transport` converts its goal
+  once (`suffices H : <ofHom form> by rw [shortComplexH0_f, shortComplexH0_f]; exact H`), states each
+  factor with the remaining tail passed explicitly to Mathlib's `map_H0Iso_hom_f_assoc`, and closes by
+  `rw [dcTerm, Category.assoc x4, h5, h4, h3, h2, h1, ← ModuleCat.ofHom_comp]`. `res_cor_eq_sum_dcTerm_zero`
+  cancels the honestly-typed mono `H0Iso.hom ≫ ofHom subtype`. Two private helpers were extracted
+  (placed before `corNormRaw_eq_sum_dcTerm_zero`): `cor_zero_comp_subtype` (degree-0 cor at the
+  subtype spelling, used by both theorems; the corNorm/corNormRaw square goes through
+  `corNorm_apply_coe` + `ext`, not an rfl through our `corNorm`) and `eqToHom_H0Iso_comp_subtype`.
+  Tags (all transparent wrappers, verdicts in dashboard/definitions/): `dcRes`, `dcTransport` (single
+  `groupCohomology.map`s — both were in the measured needs_ours of `dcTerm_zero_transport`; `dcTerm`
+  is unfolded by an explicit `rw [dcTerm]` and stays untagged), `Lsub` (`U ⊓ conjSubgroup V σ`) and
+  `dcRep` (`Quotient.out q`; verdict upgraded from api-lemma to tagged) — the last two because the
+  unflagged module ends the block of the untouched `corNormRaw_eq_sum_dcTerm_zero` differently (see
+  Lessons), which made its pre-existing hidden seam `[Lsub, dcRep]` chargeable; after the tags it is
+  Mathlib-only. Full `lake build` green (5207 jobs).
+
+  Lessons:
+  - Next time a proof composes after `(H0Iso X).hom ≫ (shortComplexH0 X).f`, switch to
+    `ModuleCat.ofHom X.ρ.invariants.subtype` first: `rw`/`reassoc_of%`/`simp only [Category.assoc]`
+    all fail at `.implicit` on the `(shortComplexH0 X).X₂` objects, and a tail-carrying
+    `map_H0Iso_hom_f_assoc … t` plus `suffices … by rw [shortComplexH0_f]; exact H` is the flag-free idiom.
+  - Watch for `simp only [Category.assoc]` silently dsimp-ing `(Rep.res f A).ρ` to `A.ρ.comp f` inside
+    implicit object arguments; afterwards no hypothesis in the original spelling `rw`-matches. Use
+    `rw [Category.assoc, …]` instead.
+  - Watch for the gate's `inherited_theorem` block boundary: a decl block runs to the next
+    declaration/`set_option` line, so deleting a flag (or inserting a docstring'd lemma) after an
+    untouched theorem changes ITS block and turns its old hidden seam into a charged one. Either put new
+    helpers before it, or clear the seam (here: tag `Lsub`/`dcRep`).
+  - Next time `rw [Foo, Lemma_assoc]` times out on `(Lemma_assoc _ _ t)`, give the group hom and
+    coefficient map explicitly (`(f := …) (eqToHom _)`): the `_ _` unification ran out of heartbeats.

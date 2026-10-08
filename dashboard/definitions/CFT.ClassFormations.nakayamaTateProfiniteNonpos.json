@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.nakayamaTateProfiniteNonpos",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `nakayamaTateProfiniteNonpos_apply` (the underlying map is the three-leg composite read through the degree-split cast, peeled by `cae_cast_apply`), extracted from the `hx` step of `aLayerPontryaginDualLeg_nakayamaTateProfiniteNonpos`, which now rewrites with it.",
+   "outcome": "the consumer's seam is gone; the API lemma itself is the designated unfolding point (body `unfold`/`cast`/`rfl`, not a bare `rfl`, so seamcheck still reports it) and is declared with the marker + annotation",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.Reciprocity CFT.ClassFormations.NakayamaTateNonposLimitLeg -> aLayerPontryaginDualLeg_nakayamaTateProfiniteNonpos needs_ours []; nakayamaTateProfiniteNonpos_apply declared, needs_ours [nakayamaTateProfiniteNonpos]"
+  }
+ ],
+ "reason": "A tactic-built `ContinuousAddEquiv` whose type is rewritten by `rw [dite_eq_left hi]` (degree-split topology), not a wrapper; its apply lemma is the single unfolding point.",
+ "task": "port-classformations-l70-1",
+ "date": "2026-10-08"
+}

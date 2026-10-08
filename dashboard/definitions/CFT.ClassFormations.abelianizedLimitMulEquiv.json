@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.abelianizedLimitMulEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "rfl API lemma `abelianizedLimitMulEquiv_apply : abelianizedLimitMulEquiv x = toAbelianizedLimit G x`, used by `toAbelianizedLimit_recMul`.",
+   "outcome": "seams on abelianizedLimitMulEquiv gone (residual `MulEquiv.ofBijective`/`Equiv.ofBijective` are Mathlib)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.Reciprocity CFT.ClassFormations.NakayamaTateNonposLimitLeg"
+  }
+ ],
+ "reason": "`MulEquiv.ofBijective` of the cone map; tagging would only expose Mathlib's `MulEquiv.ofBijective`, the apply lemma is the right API.",
+ "task": "port-classformations-l70-1",
+ "date": "2026-10-08"
+}

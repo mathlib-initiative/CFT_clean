@@ -11370,6 +11370,13 @@
   ],
   "note": "Marker kept (load-bearing for the STATEMENT, not the proof): the statement's inline compatible-pair proof `fun x => by simp only [kerQuotEquiv, …, Equiv.coe_fn_mk, QuotientGroup.kerLift_mk]` is part of the type (rule 5) and fails without the flag (`Equiv.coe_fn_mk`/`kerLift_mk` do not fire: unsolved `{ toFun := ⇑(QuotientGroup.kerLift π), … } ↑x = π x`). The proof was repointed to the rfl-API `tateSurjDeflation_eq_deflation_comp_deflCoeffIso_inv` + `deflCoeffIso_eq` (port-debt-classformations-deflationsurjnegcochain-1), so `tateSurjDeflation` left the load-bearing set; only the statement's `kerQuotEquiv` unfolding remains. (verdict: dashboard/definitions/CFT.ClassFormations.kerQuotEquiv.json, api-lemma)"
  },
+ "CFT.ClassFormations.Reciprocity::backward.isDefEq.respectTransparency=false::nakayamaTateProfiniteNonpos_apply": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.nakayamaTateProfiniteNonpos"
+  ],
+  "note": "The designated unfolding point of `nakayamaTateProfiniteNonpos` (verdict api-lemma, dashboard/definitions/CFT.ClassFormations.nakayamaTateProfiniteNonpos.json): the def is a tactic-built `ContinuousAddEquiv` whose type is rewritten by `rw [dite_eq_left hi]` (degree-split topology `homTateTopologyAll = homTateTopology` for `i ≤ 0`), so reading its underlying map must unfold it once, through the `Eq.mpr`/`cast` that `cae_cast_apply` peels. Extracted from `aLayerPontryaginDualLeg_nakayamaTateProfiniteNonpos` (now seam-free) so every consumer rewrites with this lemma; the body is `unfold`/`cast`/`rfl`, not a bare `rfl`, so seamcheck still sees it. Removing it would need the def restated without the degree-split rewrite, i.e. a statement change of `nakayamaTateProfiniteNonpos` (sigdiff). Task port-classformations-l70-1."
+ },
  "CFT.ClassFormations.ReciprocityInflGamma::erw=::reciprocityLayerCohMap_section": {
   "cause": "upstream",
   "needs": [

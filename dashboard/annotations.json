@@ -6267,25 +6267,7 @@
    "Set.Nonempty",
    "Submodule.subtype"
   ],
-  "note": "Load-bearing set Mathlib-only: `OrderDual.toDual`/`ofDual` (`Equiv.refl`), `Submodule.subtype`. Same order-dual index mismatch as `mem_normWitnessSet`; without the `.types` flag the membership `rw` fails (build-verified, port-classformations-l15-1)."
- },
- "CFT.ClassFormations.DegreeZeroFlexibilityResidualLiftWellDefFibre::backward.isDefEq.respectTransparency.types=false::normWitnessFibreMap_mem": {
-  "cause": "upstream",
-  "needs": [
-   "Equiv.refl",
-   "OrderDual.ofDual",
-   "OrderDual.toDual"
-  ],
-  "note": "Load-bearing set Mathlib-only after the proof was repointed to `mem_residualInvariantsLimit` (port-classformations-l15-1): `OrderDual.toDual`/`ofDual` (`Equiv.refl`). Without the `.types` flag the `rw [normWitnessSet, Set.mem_ofPred_eq]` step fails (build-verified)."
- },
- "CFT.ClassFormations.DegreeZeroFlexibilityResidualLiftWellDefFibre::backward.isDefEq.respectTransparency.types=false::mem_normWitnessSet": {
-  "cause": "upstream",
-  "needs": [
-   "Equiv.refl",
-   "OrderDual.ofDual",
-   "OrderDual.toDual"
-  ],
-  "note": "Load-bearing set Mathlib-only: `OrderDual.toDual`/`ofDual` (`Equiv.refl`) — `d.val (toDual U)` lives over `residualRep (ofDual (toDual U))`, which is `residualRep U` only up to unfolding the order-dual equivalence. Without the `.types` flag the `rw [normWitnessSet, …]` step fails (build-verified, port-classformations-l15-1)."
+  "note": "Statement-level, Mathlib-only (refreshed by port-debt-classformations-degreezeroflexibilityresidualliftwelldeffibre-1): the hypothesis `hd` applies `residualToFullTateZero U` to `d.val (OrderDual.toDual U) : residualRep (ofDual (toDual U))`, so the theorem's own TYPE is ill-typed at `.implicit` until `OrderDual.ofDual`/`toDual` (`Equiv.refl`) unfold. Removing the flag makes the opening `rw [residualToFullTateZero_mk, …] at hd` fail (build-verified: `Application type mismatch … expected ↥(F.residualRep U).ρ.invariants`), and any flag-free proof would still FAIL seamcheck on the statement (as the unflagged siblings `normWitnessFibreFunctor_obj_nonempty` / `residualDenomLimit_of_residualToFullTateZero_eq_zero` do) — a relocation, not a reduction. Statements are port-source's, so the seam is held here."
  },
  "CFT.ClassFormations.DeflationLayerNegLift::backward.isDefEq.respectTransparency.types=false::deflationTateNeg_desc": {
   "cause": "construction",

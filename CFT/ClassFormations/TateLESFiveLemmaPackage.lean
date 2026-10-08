@@ -154,6 +154,7 @@ noncomputable def mapj (n : ℤ) : tateProfinite A n ⟶ tateProfinite A'' n :=
 /-- The connecting map `δⁿ : Θⁿ(G,A'') → Θⁿ⁺¹(G,A')` of the Tate LES
 (`class-formations-2-1-3-1`), for `n ≤ -1`. -/
 -- blueprint.tex cf:tate-les-lc (i) (the connecting map δⁿ, n ≤ -1)
+@[implicit_reducible]
 noncomputable def delta (n : ℤ) (hn : n ≤ -1) :
     tateProfinite A'' n ⟶ tateProfinite A' (n + 1) :=
   tateδLES A' A A'' S.i S.j S.hij S.hexact S.hmono S.hA' S.hA S.hA'' S.hi S.hj S.hUN n hn

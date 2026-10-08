@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.ladderThetaR",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added `ladderThetaR_apply` (rfl-api) and repointed `ladderThetaR_bijective`, `ladderSquareJ`, and `ladderSquare2`'s `hθR` (`rw [ladderThetaR_apply]` instead of `rw [ladderThetaR]; simp only [AddMonoidHom.coe_comp, …]`)",
+   "outcome": "seam removed",
+   "evidence": "seamcheck CFT.Duality.GeneralBijectivityLadder (python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Duality.GeneralBijectivityLadder): before needs_ours of ladderSquareJ/ladderSquareIota/ladderThetaF_bijective/ladderThetaR_bijective/ladderThetaA_deltaDegreeBridge/ladderSquare2 = {ladderThetaA, ladderThetaF, ladderThetaR, ladderMapGrho, ladderMapGpi, ladderMapF2, LevelCompactSES.delta, dualLevelCompactSES, tateDual}; after: needs_ours = [] for every theorem of the module"
+  }
+ ],
+ "reason": "`AddMonoidHom.comp` of `thetaLeZeroCtsHom` with `eSrcR.symm.toAddMonoidHom`; `ladderThetaR_apply` is the consumer API.",
+ "task": "port-duality-l75-1",
+ "date": "2026-10-07"
+}

@@ -88,21 +88,23 @@ private lemma homFixedLayerTransport_eq (A C : Rep ℤ G) (U₀ : OpenNormalSubg
   have : (U₀ : Subgroup G).Normal := U₀.isNormal'
   rw [CFT.ClassFormations.homFixedLayerDegreeOneCoeffTransport_apply, Iso.trans_hom,
     ModuleCat.comp_apply, Iso.symm_hom, Functor.mapIso_hom]
-  -- naturality of `(isoGroupCohomology 1).inv` at the morphism level, so that no element-level
-  -- composite carries the `(groupCohomology.functor ℤ _ 1).obj _` middle object
-  have h3 : groupCohomology.map (MonoidHom.id (G ⧸ (U₀ : Subgroup G)))
-        (homFixedRepIso A C U₀ htriv).hom 1 ≫
-        (tateCohomologyIsoGroupCohomology
-          ((Rep.ihom (Rep.quotientToInvariants A (U₀ : Subgroup G))).obj
-            (Rep.quotientToInvariants C (U₀ : Subgroup G))) 1).inv
-      = (tateCohomologyIsoGroupCohomology
-          (Rep.quotientToInvariants ((Rep.ihom A).obj C) (U₀ : Subgroup G)) 1).inv ≫
-        (tateCohomologyFunctor 1).map (homFixedRepIso A C U₀ htriv).hom := by
-    have hn := (TateCohomology.isoGroupCohomology (R := ℤ)
+  -- naturality of `(isoGroupCohomology 1).inv`
+  have nat := (TateCohomology.isoGroupCohomology (R := ℤ)
       (G := G ⧸ (U₀ : Subgroup G)) 1).inv.naturality (homFixedRepIso A C U₀ htriv).hom
-    simp only [groupCohomology.functor_map] at hn
-    exact hn
-  rw [← ModuleCat.comp_apply, ← ModuleCat.comp_apply, h3]
+  have natApp := ConcreteCategory.congr_hom nat x_U
+  -- `rw`/`simp only [ModuleCat.comp_apply]` do not fire here (`rw`: "did not find an occurrence
+  -- of `(ConcreteCategory.hom (?f ≫ ?g)) ?x`"; `ModuleCat.hom_comp` likewise): the composite's
+  -- middle object is `(groupCohomology.functor ℤ _ 1).obj _`, only `default`-defeq to
+  -- `groupCohomology _ 1` (BUMP.md A.1, Mathlib's plain `groupCohomology.functor`); `erw`
+  -- unifies at `default`. Neither a morphism-level restatement closed by `exact` (a hidden
+  -- have/rw ladder, same seam) nor `dsimp only [groupCohomology.functor_obj, functor_map]`
+  -- ("made no progress": Mathlib's `functor_map` is itself ill-typed at `.implicit`) helps.
+  erw [ModuleCat.comp_apply, ModuleCat.comp_apply] at natApp
+  -- `groupCohomology.functor.map = groupCohomology.map (id) _ 1`
+  simp only [groupCohomology.functor_map] at natApp
+  -- `(isoGroupCohomology 1).inv.app M = (tateCohomologyIsoGroupCohomology M 1).inv`
+  simp only [CFT.Foundations.tateCohomologyIsoGroupCohomology, Iso.app_inv]
+  exact natApp.symm
 
 /-- The two presentations of the canonical map `ℚ ⧸ span ℤ {1} → ℚ/ℤ` agree:
 `spanToZmultiples` (into `QModZ`) and `qModAddCircleEquiv` (into `AddCircle (1 : ℚ)`,

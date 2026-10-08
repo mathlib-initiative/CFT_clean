@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l69-1
 title: "Port 1 ClassFormations module(s), import level 69, slab 19: NakayamaTateNonposLimitLegConeLeg"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l68-1]
 summary: "Port 1 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,27 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10-09 (port-classformations-l69-1): ported `NakayamaTateNonposLimitLegConeLeg` verbatim, then cleaned.
+  No retired names. Source's `respectTransparency.types false` marker on `val_homTateProfiniteGrpCofinalLimitIso_hom`
+  removed: the proof was a `have hx : … := rfl` / `hval := rfl` ladder through the four-iso composite; its seam
+  set (uncaptured, recheck heartbeat timeout) named `homTateProfiniteGrpCofinalLimitIso`, `aSideLayerDualFunctor`,
+  `deflation`. Fixes: tagged `aSideLayerDualFunctor` (LayerHomTNNatural; duplicate body of the tagged
+  `aLayerPontryaginDualFunctor`); restructured `homTateProfiniteGrpCofinalLimitIso` (NakayamaTateNonposLimitLeg) to
+  end in the new generic `limitIsoProfiniteGrpLimit F : limit F ≅ ProfiniteGrp.limit F` + `_hom_val` lemma;
+  API lemma `cofinalNonposLayerNatIso_hom_app` (rfl). Proof split into a private morphism-level lemma
+  (`homTateProfiniteGrpCofinalLimitIso_leg`) + a generic three-iso coordinate lemma. Remaining fails are hidden
+  Mathlib-only (`ContinuousMonoidHom.comp`, the ProfiniteGrp limit-cone relabelling in `_hom_val`). No declared
+  seams, no annotations, no erw, no long proofs.
+  Lessons:
+  - Next time a seamcheck row is `captured: false` / DEFAULT-FAIL with a heartbeat timeout, split the proof into a
+    morphism-level lemma plus the element-level step before chasing its `needs`: the superset (here `deflation`)
+    was spurious and vanished once each piece was checkable.
+  - Watch for a def whose body ends in `limit.isoLimitCone ⟨_, ProfiniteGrp.limitConeIsLimit D⟩` but is typed at
+    `ProfiniteGrp.limit D`: the relabelling at a concrete `D` makes every consumer's recheck whnf through the
+    layer carriers; factor it through the generic `limitIsoProfiniteGrpLimit` (NakayamaTateNonposLimitLeg) and
+    read coordinates with `limitIsoProfiniteGrpLimit_hom_val`.
+  - Next time `HasLimit.isoOfNatIso_hom_π` will not `rw` on an `isoWhiskerRight` argument, pin `(F := ι ⋙ (L ⋙ forg))
+    (G := …)`: the defining body's `let w : ι ⋙ (L ⋙ forg) ≅ …` fixes that association, `isoWhiskerRight` infers
+    `(ι ⋙ L) ⋙ forg`.
+

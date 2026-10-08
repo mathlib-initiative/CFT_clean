@@ -70,6 +70,13 @@ variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 private lemma forget₂Ab_applyT {M N : ModuleCat ℤ} (f : M ⟶ N) (x : M) :
     (forget₂ (ModuleCat ℤ) Ab).map f x = f.hom x := rfl
 
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+/-- `Rep.quotientToInvariantsFunctor` on objects (Mathlib states no `_obj` lemma for it): the
+`rfl` normalizer from the layer-SES spelling `(T.map (quotientToInvariantsFunctor W)).Xᵢ` to
+`Rep.quotientToInvariants T.Xᵢ W`. -/
+private lemma quotientToInvariantsFunctor_objT (X : Rep ℤ G) (V : Subgroup G) [V.Normal] :
+    (Rep.quotientToInvariantsFunctor ℤ V).obj X = X.quotientToInvariants V := rfl
+
 section CochainRepresentatives
 
 variable {H : Type} [Group H] [Finite H]
@@ -133,7 +140,6 @@ end CochainRepresentatives
 
 omit [TotallyDisconnectedSpace G] in
 open scoped Classical in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Connecting-map ↔ Tate-δ degree-cast identity** (T-side), the element-level form of
 `finiteLayerConnecting_isoGroupCohomology` at `n = 1`: the finite-layer connecting map
 on `βfin`, transported to `Ĥ²` via `(Ĥ² ≅ H²).inv`, equals `tateδ (layerShortExact …) 1`
@@ -151,7 +157,10 @@ casts, exactly as `profiniteLayerCup_delta_both_ses`'s `appT_eq` does. -/
 -- Proof length (~60 lines): necessary as written — the bulk is the *statements* of the
 -- intermediate morphism identities (`change`, `appT_eq`, `hmor`), which must spell out the
 -- `eqToHom` degree casts between `(1 + 1).toNat`/`(1).toNat` and the literals; the tactic
--- steps are four `rw`/`simp only` lines. No general lemma to extract beyond
+-- steps are one `set δ'` (the single crossing of the statement-level
+-- `(T.map (quotientToInvariantsFunctor W)).Xᵢ` / `Rep.quotientToInvariants T.Xᵢ W` seam, see
+-- `dashboard/annotations.json`) and a few `rw`/`dsimp only`/`simp only` lines. No general lemma
+-- to extract beyond
 -- `finiteLayerConnecting_isoGroupCohomology` itself (this lemma *is* its literal-degree form);
 -- the strategy (solve the bridge for the layer map, cancel the round trips) is direct.
 lemma seamCtsEngineInputT_connCast
@@ -189,10 +198,18 @@ lemma seamCtsEngineInputT_connCast
           ((CFT.Foundations.tateCohomologyIsoGroupCohomology
               (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) (1 : ℤ).toNat).inv.hom βfin))
   have hTWe := layerShortExact T hT UT hT₁ hT₂ hT₃ W hWT
+  -- Fold the boundary once: `δ'` is the layer Tate connecting map with its (co)domain spelled
+  -- over `Rep.quotientToInvariants T.Xᵢ W` rather than
+  -- `(T.map (quotientToInvariantsFunctor W)).Xᵢ`.
+  set δ' : tateCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) 1 ⟶
+      tateCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G)) (1 + 1) :=
+    TateCohomology.δ hTWe 1 with hδ'
   -- The mathematical content: the finite-layer connecting map is `tateδ` conjugated by the
   -- comparison iso `Ĥ ≅ H` (`finiteLayerConnecting_isoGroupCohomology`).
   have brT := finiteLayerConnecting_isoGroupCohomology T hT UT hT₁ hT₂ hT₃ (1 : ℤ) (by norm_num)
     W hWT
+  rw [← hδ'] at brT
+  dsimp only [ShortComplex.map_X₁, ShortComplex.map_X₃, quotientToInvariantsFunctor_objT] at brT
   -- Solve the bridge for the layer connecting map (the `appT_eq` form of
   -- `profiniteLayerCup_delta_both_ses`).
   have appT_eq :
@@ -203,7 +220,7 @@ lemma seamCtsEngineInputT_connCast
             (1 : ℤ).toNat).inv ≫
             eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G)))
               (Int.toNat_of_nonneg (show (0 : ℤ) ≤ 1 by norm_num))) ≫
-              TateCohomology.δ hTWe 1 ≫
+              δ' ≫
                 eqToHom (show tateCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
                       (1 + 1)
                     = tateCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
@@ -228,7 +245,7 @@ lemma seamCtsEngineInputT_connCast
             (1 : ℤ).toNat).inv ≫
             eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G)))
               (by norm_num : (((1 : ℤ).toNat : ℤ)) = (1 : ℤ))) ≫
-              TateCohomology.δ hTWe 1 := by
+              δ' := by
     rw [appT_eq]
     simp only [Category.assoc, Iso.hom_inv_id, eqToHom_refl, Category.id_comp,
       Category.comp_id]
@@ -236,7 +253,6 @@ lemma seamCtsEngineInputT_connCast
 
 omit [TotallyDisconnectedSpace G] in
 open scoped Classical in
-set_option backward.isDefEq.respectTransparency false in
 /-- **T-side engine-input datum** for `tateCupOfDiagonal_delta_both_heart_class`
 (`profinite-cup:cts-delta`, `cf:tate-les-lc`(ii)).
 
@@ -251,12 +267,12 @@ SES-free engine at `p = 0`, `q = 1`:
 * `hclB_conn` bridging `clB_conn = (Ĥ² ≅ H²).inv ((finiteLayerConnecting T … 1) βfin)`
   to `⟦b_conn⟧`.
 
-`respectTransparency false`: the connecting-map bridge `appT_eq` straddles the
-finite-layer defeq boundary
-`Rep.quotientToInvariants T.Xᵢ W = (T.map (quotientToInvariantsFunctor W)).Xᵢ`
-(`tateδ hSA` vs the `Rep.quotientToInvariants`-typed `eqToHom`s), whose `isDefEq` exceeds the
-`instances` transparency level, exactly as in `profiniteLayerCup_delta_both_ses`
-(`CFT/ProfiniteCup/CompatLayerDeltaBothSeamPosLC.lean`).
+The statement itself mixes the two spellings of the finite-layer objects,
+`Rep.quotientToInvariants T.Xᵢ W` and `(T.map (quotientToInvariantsFunctor W)).Xᵢ` (Mathlib's
+plain `Rep.quotientToInvariantsFunctor`/`ShortComplex.map`; no CFT definition in between), so the
+proof crosses that boundary at the steps that feed `hSA`-typed data (`epi_g`/`mono_f`, the
+`deflLayerClass_eq_tateδ_of_deg` side goals, `seamCtsEngineInputT_connCast`) into the
+`Rep.quotientToInvariants`-typed goal; see the `::upstream::` entry in `dashboard/annotations.json`.
 
 blueprint.tex profinite-cup:cts-delta, cf:tate-les-lc(ii) -/
 -- Proof length (~80 lines): the cocycle-representative step was extracted
@@ -365,12 +381,11 @@ theorem seamCtsEngineInputT
       (deflLayerClass (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) 1 b'' hcb'')
       b_lift b_conn ?_ ?_ ?_ ?_ hcb
     · rw [hd1]; exact hclB''
-    · rw [CFT.Cup.homCochainComplexMap_f_hom_apply]
-      exact hbg.trans (homCochainComplex_iCycles_cyclesMk _ 1 _ _ b'' hcb'').symm
-    · rw [CFT.Cup.homCochainComplexMap_f_hom_apply, homCochainComplex_d_hom_apply]
-      exact hbf
-    · rw [homCochainComplex_d_hom_apply]
-      exact hbconncocy
+    · exact (CFT.Cup.homCochainComplexMap_f_hom_apply _ 1 b_lift).trans
+        (hbg.trans (homCochainComplex_iCycles_cyclesMk _ 1 _ _ b'' hcb'').symm)
+    · exact (CFT.Cup.homCochainComplexMap_f_hom_apply _ 2 b_conn).trans
+        (hbf.trans (homCochainComplex_d_hom_apply _ 1 2 b_lift).symm)
+    · exact (homCochainComplex_d_hom_apply _ 2 _ b_conn).trans hbconncocy
   -- Assemble the two comparison-bridge conjuncts.
   refine ⟨b_lift, b_conn, b'', hcb'', hcb, hbg, hbf, hclB'', ?_⟩
   -- Reduce the `clB_conn` bridge to `hclB''` via the descent `hd2`/`hd1` and the
@@ -386,7 +401,7 @@ theorem seamCtsEngineInputT
     rw [hd2, hd1]
     exact seamCtsEngineInputT_connCast T hT UT hT₁ hT₂ hT₃ W hWT βfin
   -- Finish: the bridge of `clB_conn` is `⟦b_conn⟧`.
-  rw [hconn_class, deflLayerClass]
+  rw [hconn_class]
   exact ModuleCat.hom_inv_apply _ _
 
 end SeamCtsEngineInputT

@@ -4816,21 +4816,25 @@
   "task": "port-cup-l09-1",
   "date": "2026-09-30"
  },
- "CFT.ProfiniteCohomology.CorestrictionLimit::backward.isDefEq.respectTransparency=false::cor_comp_inflation": {
+ "CFT.ProfiniteCohomology.CorestrictionLimit::upstream::cor_comp_inflation": {
   "cause": "upstream",
   "needs": [
    "groupCohomology",
    "groupCohomology.functor",
    "Rep.quotientToInvariantsFunctor"
   ],
-  "note": "Marker inherited from port-source (task port-profinitecohomology-l06-1). The proof unfolds `groupCohomology.map` to `HomologicalComplex.homologyMap` and folds composites with `homologyMap_comp`; the `rw` only matches once Mathlib's `groupCohomology A n` (a plain def over `(inhomogeneousCochains A).homology n`) and `infNatTrans_app`'s `groupCohomology.functor` / `Rep.quotientToInvariantsFunctor` objects are unfolded (without the marker: `rewrite failed: did not find an occurrence of the pattern` at the `homologyMap_comp` step). No CFT definition in the load-bearing set (seamcheck, the ours ones `layerCor`/`corLayerCoeff`/`repBar` were tagged in this task)."
+  "note": "RELOCATED, not reduced (task port-debt-profinitecohomology-corestrictionlimit-1): the `backward.isDefEq.respectTransparency false` flag was removed. The `rw [← HomologicalComplex.homologyMap_comp]` x3 fold chain is replaced by a term-mode chain (`congrArg (· ≫ _) (homologyMap_comp _ _ n).symm`, `(homologyMap_comp _ _ n).symm`, `congrArg (homologyMap · n) (corCochainMap_comp_inflation …).symm`, `homologyMap_comp _ _ n`, joined by `Eq.trans`), whose elaboration reconciles the object spellings at default transparency. The row still FAILs the `.implicit` re-check on Mathlib-only constants (seamcheck .lake/seams.json, needs_ours = []): the composites' intermediate objects are spelled `groupCohomology Y n` (from `homologyMap_corCochainMap'`, `groupCohomology.map`) and `(groupCohomology.functor k _ n).obj ((Rep.quotientToInvariantsFunctor k U).obj A)` (from Mathlib's `infNatTrans_app`, the `@[simps]` app of a nat trans between functor composites), while `homologyMap_comp` is stated at `(inhomogeneousCochains Y).homology n`. Upstream fix: `groupCohomology` reducible (or an `abbrev`) over `(inhomogeneousCochains A).homology n`, and `infNatTrans_app` stated at `groupCohomology (A.quotientToInvariants S) n` (Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality, unchanged at the pinned 8de4fb72).",
+  "task": "port-debt-profinitecohomology-corestrictionlimit-1",
+  "date": "2026-10-08"
  },
- "CFT.ProfiniteCohomology.CorestrictionLimit::backward.isDefEq.respectTransparency=false::layerCor_comp_inflation": {
+ "CFT.ProfiniteCohomology.CorestrictionLimit::upstream::layerCor_comp_inflation": {
   "cause": "upstream",
   "needs": [
    "groupCohomology"
   ],
-  "note": "Marker inherited from port-source (task port-profinitecohomology-l06-1). Same mechanism as `cor_comp_inflation`: after `unfold groupCohomology.map` the `homologyMap_comp` rewrite needs Mathlib's `groupCohomology A n` unfolded to `(inhomogeneousCochains A).homology n` (without the marker: `rewrite failed: did not find an occurrence of the pattern`). `layerCor` (ours) was tagged `implicit_reducible` in this task and left the load-bearing set."
+  "note": "RELOCATED, not reduced (task port-debt-profinitecohomology-corestrictionlimit-1): the `backward.isDefEq.respectTransparency false` flag was removed. The `rw [← HomologicalComplex.homologyMap_comp]` x4 fold chain is replaced by a term-mode `Eq.trans` chain of `homologyMap_comp` instances around `congrArg (homologyMap · n) (corCochainMap_comp_inflation_interLayer …)`, whose elaboration unfolds `groupCohomology` at default transparency. The row still FAILs the `.implicit` re-check on Mathlib-only `groupCohomology` (seamcheck .lake/seams.json, needs_ours = []): every composite's intermediate object is `groupCohomology Y n` (from `groupCohomology.map` and `homologyMap_corCochainMap'`) while `HomologicalComplex.homologyMap_comp` is stated at `(inhomogeneousCochains Y).homology n`. Upstream fix: `groupCohomology` reducible (or an `abbrev`) over `(inhomogeneousCochains A).homology n` in Mathlib.RepresentationTheory.Homological.GroupCohomology.Basic (unchanged at the pinned 8de4fb72).",
+  "task": "port-debt-profinitecohomology-corestrictionlimit-1",
+  "date": "2026-10-08"
  },
  "CFT.Duality.DeflationChainMapAssembly::upstream::deflCoeffNeg_norm_mapsTo_ker": {
   "cause": "upstream",

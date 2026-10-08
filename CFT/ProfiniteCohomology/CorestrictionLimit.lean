@@ -463,7 +463,6 @@ theorem corCochainMap_comp_inflation :
       fG.hom ((corLayerCoeff (A := A) (H := H) hUH).hom v) = fH.hom v := fun _ => rfl
   rw [hequiv, harg, hval]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Cohomology-level crux (`profinite-cohom:functor-limit` clause (c)):** `cor`
 commutes with inflation, per layer, assembled from the cochain identity
 `corCochainMap_comp_inflation`.  This is exactly the per-layer compatibility
@@ -499,12 +498,15 @@ theorem cor_comp_inflation (n : ℕ) :
   rw [canonicalInf, canonicalInf, infNatTrans_app, infNatTrans_app]
   -- Everything is now `homologyMap` of a cochain map; fold each composite of
   -- `homologyMap`s into a single `homologyMap` of the composite cochain map.
+  -- The folds are term-mode (`Eq.trans`), so the `groupCohomology Y n` vs
+  -- `(inhomogeneousCochains Y).homology n` carrier is reconciled by elaboration.
   unfold groupCohomology.map
-  rw [← HomologicalComplex.homologyMap_comp, ← HomologicalComplex.homologyMap_comp,
-      ← HomologicalComplex.homologyMap_comp]
   -- The two composite cochain maps agree by the cochain-level crux.
-  exact congrArg (fun c => HomologicalComplex.homologyMap c n)
-    (corCochainMap_comp_inflation A H hUH rep hrep).symm
+  exact (congrArg (· ≫ _) (HomologicalComplex.homologyMap_comp _ _ n).symm).trans <|
+    (HomologicalComplex.homologyMap_comp _ _ n).symm.trans <|
+    (congrArg (fun c => HomologicalComplex.homologyMap c n)
+      (corCochainMap_comp_inflation A H hUH rep hrep).symm).trans <|
+    HomologicalComplex.homologyMap_comp _ _ n
 
 omit hrep in
 /-- **Compatibility square for corestriction** (`profinite-cohom:functor-limit` (c),
@@ -743,7 +745,6 @@ theorem corCochainMap_comp_inflation_interLayer (A : Rep k G) (H : Subgroup G)
 -- The `[Finite (G ⧸ H)]` hypothesis is kept so the two per-layer coset `Finite`
 -- witnesses match those produced by `corLayerFintype` at the `layerCorNatTrans` call
 -- site; under the local `Fintype.ofFinite` instance they are proof-irrelevance-defeq.
-set_option backward.isDefEq.respectTransparency false in
 /-- **Inter-layer compatibility square for corestriction** (`profinite-cohom:functor-limit`
 (c)): for open normal `q ≤ p` both `⊆ H`, the finite-layer corestriction commutes with
 the inflation transitions of the reindexed `H`- and `G`-side systems. Concretely, the
@@ -767,10 +768,12 @@ theorem layerCor_comp_inflation (A : Rep k G) (H : Subgroup G) {p q : Subgroup G
       ← homologyMap_corCochainMap' (Rep.quotientToInvariants A p) (repBar H hpH (corRep H))
         (hrepBar H hpH (corRep H) (corRep_spec H)) n]
   unfold groupCohomology.map
-  rw [← HomologicalComplex.homologyMap_comp, ← HomologicalComplex.homologyMap_comp,
-      ← HomologicalComplex.homologyMap_comp, ← HomologicalComplex.homologyMap_comp]
-  exact congrArg (fun c => HomologicalComplex.homologyMap c n)
-    (corCochainMap_comp_inflation_interLayer A H hpH hqH hqp (corRep H) (corRep_spec H))
+  exact (congrArg (_ ≫ ·) (HomologicalComplex.homologyMap_comp _ _ n).symm).trans <|
+    (HomologicalComplex.homologyMap_comp _ _ n).symm.trans <|
+    (congrArg (fun c => HomologicalComplex.homologyMap c n)
+      (corCochainMap_comp_inflation_interLayer A H hpH hqH hqp (corRep H) (corRep_spec H))).trans <|
+    (HomologicalComplex.homologyMap_comp _ _ n).trans <|
+    congrArg (· ≫ _) (HomologicalComplex.homologyMap_comp _ _ n)
 
 end InterLayerCrux
 

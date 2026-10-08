@@ -1,0 +1,92 @@
+schema_version: '1'
+id: port-debt-profinitecup-compatdefllayerbotrelabel-1
+title: 'Debt reduction: CompatDeflLayerBotRelabel — 2 set_option, 0 erw: drop both respectTransparency.types markers or confirm
+  upstream'
+status: open
+priority: default
+depends_on: []
+summary: 'CompatDeflLayerBotRelabel.lean carries 2 core set_options (both `backward.isDefEq.respectTransparency.types false
+  in`), 0 erw, and 1 `change`. Both set_option sites are the same Mathlib seam — the collar `(((res e).mapHomologicalComplex
+  _).obj X₂).X r` is only default-defeq to `(res e).obj (X₂.X r)` — and both are ALREADY annotated `upstream`, with the three
+  wrapper defs (relabelφ, resTensorIso, DiagonalApprox.relabel) already `@[implicit_reducible]`. The honest lever is the §8
+  "instantiate the lemma with explicit arguments" idiom (direct precedent: TateCorHomComplexRelabel): try it first on `cochainCup_relabel`
+  (Prop-typed, measured, highest yield), then on `DiagonalApprox.relabel`''s aug/chain field proofs. Where removal is genuinely
+  blocked by Mathlib''s `Functor.mapHomologicalComplex` opacity, confirm the upstream annotation by actual removal-and-observe
+  and refresh it under this task id. Expected net reduction 0–2 set_options; a verified-upstream confirmation of both lines
+  is a complete deliverable. No change/show bridges (change must stay ≤ 1), no flag↔erw swaps, no def-signature marker moves,
+  sigdiff rule 5 must stay OK.'
+description: |
+  # Debt reduction — CFT/ProfiniteCup/CompatDeflLayerBotRelabel.lean
+
+  **Task id:** `port-debt-profinitecup-compatdefllayerbotrelabel-1`
+  **Module:** `CFT/ProfiniteCup/CompatDeflLayerBotRelabel.lean` (737 lines, landed; read ONLY via `git -C . show port/cft:<path>`)
+  **Counts before:** `set_option` (core, non-linter) = **2** · `erw` = **0** · `change` = **1**
+  (both set_options are `backward.isDefEq.respectTransparency.types false in`; no maxHeartbeats/maxRecDepth; no linter set_options)
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and *reduction is NOT hiding the debt* — a site counts as reduced only when the `set_option … in` line is **gone** AND the proof is honest at the standard transparency.
+
+  **The no-hiding test — a "fix" is REJECTED if it does any of these:**
+  - swaps the marker for a `change`/`show`-only bridge (the dashboard counts `change` as soft debt; this module's `change` count is **1** and must not rise);
+  - swaps an `erw` for a flag or a flag for `erw`, or moves a marker onto the definition signature (§P3 def-level debt);
+  - `simp`/`unfold`s one of our own defs so seamcheck then flags a hidden `ours` seam, or uses a file-level option / `sorry`;
+  - changes any statement or hypothesis (`port_gate_check.py sigdiff port/cft <file>` must print `rule 5 OK`).
+
+  > Reality check before you start: **both** set_option sites are ALREADY annotated `upstream` (task `port-profinitecup-l28-1`), and the three wrapper defs they lean on (`relabelφ`, `resTensorIso`, `DiagonalApprox.relabel`) are ALREADY `@[implicit_reducible]` with `dashboard/definitions/` verdicts. This module is at or near its honest floor. Your job is to *attempt* an honest removal of each line (the §8 lemma-instantiation idiom has a direct precedent for this exact junction), and where removal is impossible, to **confirm** the upstream annotation by actual removal-and-observe. Expected net reduction is 0–2 set_options; a verified-upstream confirmation of both lines is a legitimate, complete deliverable.
+
+  ## Inventory
+
+  | # | line | decl | kind | why the marker is load-bearing | existing annotation |
+  |---|------|------|------|--------------------------------|---------------------|
+  | 1 | 313 | `DiagonalApprox.relabel` (def) | respectTransparency.types | Covers the `chain`/`aug` FIELD proofs. `aug`'s `rw [hleft, tensorHom_comp_tensorHom_assoc, hstar]` + `hbridge`/`htail` cross `(((res e).mapHomologicalComplex _).obj X₂).X 0` vs `(res e).obj (X₂.X 0)` (Mathlib `mapHomologicalComplex.obj.X` is semireducible-delta only). A plain `def` ⇒ **seamcheck does not measure this site**. | `upstream`, needs `CategoryTheory.Functor.mapHomologicalComplex` |
+  | 2 | 432 | `cochainCup_relabel` (theorem) | respectTransparency.types | `simp only [cochainCup_def, …]` + `rw [hcancel, hcancel]` cross the same `.X r` collar; `hcancel`'s continuation `g` is typed on `(res e).obj (X₂.X r)`. Prop-typed ⇒ **seamcheck measures this site** (a dropped line is a measured win). | `upstream`, needs `LinearMap.ofClass`, `Representation.IntertwiningMap.comp`, `Representation.tprod` |
+  | — | 619 | `botLayerCoeffFwdIso` | `change` (baseline, NOT a target) | The module's one `change`; soft debt, count 1. Recorded only so no fix may raise it above 1. | n/a |
+
+  Both targets are the SAME underlying Mathlib seam: the object `(((res e).mapHomologicalComplex c).obj X₂).X r` is only *default*-defeq to `(res e).obj (X₂.X r)`. The two wrapper defs that could be ours are already tagged; the residual is Mathlib's `Functor.mapHomologicalComplex`, which we cannot tag — hence `cause: upstream`.
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group 1 — `cochainCup_relabel` (site 432), highest yield (measured).**
+  It is Prop-typed, so a removed line is a measured set_option reduction. Two honest levers from TechDebt §8:
+  1. Instantiate `hcancel` with explicit args at each use: `hcancel r (Z := …) g`, so the `?Z`/`?f` implicit-transparency type-check that blocks `rw` is skipped. This is the direct analogue of the `(Iso.inv_comp_eq _).mp L` fix that removed 10 of 22 `erw` in `TateCorHomComplexRelabel` (`port-debt-foundations-tatecorhomcomplexrelabel-1`) on this very `mapHomologicalComplex` junction.
+  2. Replace the broad `simp only [cochainCup_def, …]` with a targeted `rw [cochainCup_def]` / `conv` on the exact subterm, or `refine Eq.trans ?_ (… ).symm`, so the LHS match no longer needs `.types false`.
+  If both run at standard transparency, delete the `set_option … in` line. If the `cochainCup_def` LHS match is genuinely blocked, fall to Group 3 for this site.
+
+  **Group 2 — `DiagonalApprox.relabel.aug`/`.chain` (site 313), lower yield (unmeasured).**
+  The def is a structure literal; the marker covers two field proofs. In `aug`'s `htail`/`hbridge` and `chain`'s `hA`/`hmid`/`hB`/`hC`, feed `MonoidalCategory.tensorHom_comp_tensorHom_assoc`, `resTensorIso_hom_comp_map_tensorHom_assoc`, and `hstar` their explicit object+morphism arguments so the `.implicit` check is skipped; reuse the `Functor.mapHomologicalComplex_obj_d` spelling (already a plain `rw` in the per-term `relabelφ_chain_termL/R` lemmas, near the `hinv` have-blocks) for the `.X`-field collars (check whether this Mathlib has `Functor.mapHomologicalComplex_obj_X` and pass its object explicitly). Delete the line only if BOTH field proofs build without it. Do NOT move the marker onto the def signature (§P3). If a field cannot cross, fall to Group 3.
+
+  **Group 3 — ledger confirmation / annotation refresh (fallback, both sites).**
+  For any site not removed: remove the marker, capture the exact `not type-correct under the implicit transparency … Full error` message, verify the named Mathlib `needs` are still the true cause (re-derive — do not copy the old note), restore the marker, and update the annotation note + `date` under task id `port-debt-profinitecup-compatdefllayerbotrelabel-1`. A confirmed `upstream` annotation (naming the Mathlib decl) satisfies the F40 exit criterion for a site that stays.
+
+  ## Procedure
+
+  1. **Read first:** TechDebt Part I §8 (Defeq & transparency — especially "`rw` failing 'target is not type-correct under implicit' on a Hom-complex goal: instantiate the lemma", the simp-delta-vs-`rw` entry, and the wrapper-licence/"tags come in families" entries), §10 (erw order of preference), §13 (proof golf), and Part III §F40 (the policy). Read `dashboard/definitions/CFT.Cup.{relabelφ,resTensorIso,DiagonalApprox.relabel,cochainCup}.json` — a verdict there is a prescription, not a licence to re-tag.
+  2. **Work group by group**, Group 1 → 2 → 3. Keep within PORT_STANDARD §3's per-definition budget (≤ 25 tool calls per definition).
+  3. **After each group:** `lake build CFT.ProfiniteCup.CompatDeflLayerBotRelabel`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCup.CompatDeflLayerBotRelabel` and read the hidden/declared rows. Hidden `ours` must read **0** throughout; declared count should drop by any marker you removed. If `relabelφ`/`resTensorIso`/`DiagonalApprox.relabel` tags were disturbed and a hidden ours appears, back out.
+  4. **Verdict files:** write one `dashboard/definitions/<def>.json` per definition you newly tag or give an API lemma, with `task: port-debt-profinitecup-compatdefllayerbotrelabel-1` and a `tried`/`reason`/`evidence` record. (The four wrappers here already have verdicts — only ADD a file if you introduce a NEW tagged def or API lemma.)
+  5. `sweep_erw.py run --files CFT/ProfiniteCup/CompatDeflLayerBotRelabel.lean` is allowed ONLY after tags/API lemmas land, to demote what they freed — but this module has 0 erw, so it is a no-op here; do not run it to "find" work.
+  6. **Gate:** `python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCup/CompatDeflLayerBotRelabel.lean` must print `rule 5 OK`; run the full seam gate (`cache=none`) before claiming GATE PASS.
+
+  ## Exit criteria
+
+  - Module green (`lake build` clean).
+  - GATE PASS; hidden `ours` = 0 (before and after).
+  - `set_option` and `erw` counts **strictly lower**, OR every remaining site carries a cause the ledger can hold (an `upstream` annotation naming the Mathlib decl — confirmed by actual removal-and-observe this session, not inherited).
+  - `change` count **not higher** than 1.
+  - `sigdiff` vs `port/cft` prints `rule 5 OK`.
+  - Notes record before/after `set_option`/`erw`/`change` counts, the seamcheck hidden/declared rows before and after, GATE PASS, and a per-site outcome table (site → removed / confirmed-upstream, with the lever used or the exact failure captured).
+  - A `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out of budget
+
+  Commit the green work (compiling module, any landed tags/verdicts) on a branch, leave the task status **open**, and write `notes:` with: which sites you removed vs confirmed, the exact `not type-correct under the implicit transparency` messages you captured, the next lever to try per remaining site, and the current before/after counts. Never leave the module red or a marker half-removed.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCup/CompatDeflLayerBotRelabel.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 1, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.

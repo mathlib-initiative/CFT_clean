@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l79-1
 title: "Port 2 Duality module(s), import level 79, slab 19: GeneralBijectivityOnePrimary, GeneralBijectivityPosPrimary"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l49-3, port-classformations-l53-1, port-duality-l54-2, port-duality-l55-2, port-duality-l71-1, port-duality-l72-1, port-duality-l74-1, port-duality-l78-1]
 summary: "Port 2 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."
@@ -56,3 +56,33 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10-04 (worker, worktree_000687): both modules ported, green, gate run.
+  - GeneralBijectivityOnePrimary: copied verbatim; built with 0 warnings and 0 seams.
+  - GeneralBijectivityPosPrimary: retired name `CFT.Foundations.tateδ` → `TateCohomology.δ` (existing map row,
+    TechDebt.md Part III §C4; it sits in a proof, not a statement). Deprecations: `dif_pos` → `dite_eq_left` (the
+    precedent in `Abstract.lean` / `TargetDualIdentificationPos.lean`), `AddMonoid.IsTorsion` → `IsAddTorsion`
+    (inside a proof). Linter fixes: `show` → `change`, `letI`/`haveI` → `let`/`have` in proofs,
+    `omit [TotallyDisconnectedSpace G] in` on the two `eTgt_*` theorems. The source's
+    `set_option backward.isDefEq.respectTransparency.types false in` on `eTgt_tateProfiniteConnectingProfiniteGrpMap`
+    was removed: it was not load-bearing (the build stays green without it).
+  - Tagged `@[implicit_reducible]` (all wrappers, verdicts under dashboard/definitions/):
+    `CFT.ProfiniteCohomology.tateProfiniteFiniteLayerMap` and `tateProfiniteConnectingFiniteLayerMap`
+    (TateLES.lean: `FiniteGrp.ofHom` of `toMultiplicative` of a known map), `CFT.Duality.tateProfiniteProfiniteGrpMap`
+    (`limMap (whiskerRight …)`), `CFT.Duality.tateProfiniteConnectingProfiniteGrpMap` (`Classical.choose … ≫ eqToHom`).
+    After the tags the module has 0 `ours` seams; 5 hidden FAILs remain whose needs are Mathlib-only
+    (`ProfiniteGrp.ofFiniteGrp`, `FiniteGrp.of`, `Multiplicative`, …).
+  - Long proofs: three private lemmas extracted (`eq_zero_of_pow_nsmul_eq_zero_of_vanish_pSylow`,
+    `exists_primary_add_coprime_nsmul_eq_zero`, `preservesLimit_forget_profiniteGrp`); the local `nsmul_apply`
+    induction replaced by `ContinuousAddMonoidHom.nsmul_apply`. All proofs now ≤ 81 lines, each > 40 carries the
+    three-questions comment.
+
+  Lessons:
+  - Next time, try deleting a source `set_option … .types false in` marker first: it was a bump-era knob that was
+    not load-bearing here (the build stayed green without it), so there was nothing to annotate.
+  - Next time a module changes an already-landed heavy module (here a tag in `ProfiniteCohomology.TateLES`), launch
+    `scripts/port-gate.sh` under `nohup … &` and poll: its seamcheck of TateLES alone runs longer than the 600 s tool
+    cap.
+  - Next time, look for pointwise `nsmul` evaluation on `→ₜ+` in Mathlib (`ContinuousAddMonoidHom.nsmul_apply`) before
+    keeping a hand-rolled `induction r` (TechDebt.md §13).
+

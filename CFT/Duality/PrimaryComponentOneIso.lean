@@ -88,6 +88,10 @@ is surjective on `C`, i.e. `C = pC` (equivalently `C/pC = 0`).  This is the
 hypothesis discharged in Step 3 of the proof via `Ext¹_ℤ(A,C) = 0`
 (`dual:abstract-hypotheses`). -/
 -- blueprint.tex dual:abstract (ii) / dual:abstract-hypotheses (`C` p-divisible, C = pC)
+-- PORT (PORT_STANDARD.md rule 3): `@[implicit_reducible]` — a transparent wrapper, a named
+-- `Prop` abbreviation for `∀ c, ∃ c', (p : ℤ) • c' = c` with no structure of its own; consumers
+-- pass a hypothesis `h : IsPDivisible C p` where the unfolded statement is expected.
+@[implicit_reducible]
 def IsPDivisible (C : Rep ℤ G) (p : ℕ) : Prop :=
   ∀ c : C, ∃ c' : C, (p : ℤ) • c' = c
 

@@ -1,0 +1,94 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-finitegroupcohomology-1
+title: 'Debt reduction: CFT.ProfiniteCohomology.FiniteGroupCohomology — 2 set_option, 0 erw: term-mode close the homology-object
+  defeq, drop 2 respectTransparency flags'
+status: open
+priority: default
+depends_on: []
+summary: 'FiniteGroupCohomology has exactly 2 debt sites, both backward.isDefEq.respectTransparency=false (0 erw, 0 change,
+  0 perf), on the two naturality results finiteGroupCohomologyNatIso (L363, def) and finiteGroupCohomologyIso_groupHom_naturality
+  (L461, theorem). All CFT-side seam work is already done (discreteModelFunctor tagged; finiteGroupCohomologyIso/finiteContCochainComplexIso/contCochainComplexPost
+  api-lemma); both flags are presently annotated upstream. The flag is forced only by the proof tail (simp only [Category.assoc]
+  + reassoc_of% rw) type-checking the finiteGroupCohomologyIso_hom-rewritten composite''s object types at .implicit, where
+  continuousCohomology (reducible abbrev) agrees but HomologicalComplex.homologyFunctor-obj and groupCohomology (plain defs)
+  do not. Unlike the sibling HMinus cone-leg clash there is no single element to congr_hom: the honest target is §13 restructuring
+  of each tail into a term-mode default-transparency close (exact/Eq.trans), removing both flag lines; residues on Mathlib-only
+  groupCohomology/HomologicalComplex.homologyFunctor relocate to ::upstream:: (rule 6), falling back to a refreshed upstream
+  flag only if a site truly resists.'
+description: |
+  ## Debt reduction — CFT/ProfiniteCohomology/FiniteGroupCohomology.lean
+
+  **Module (dashboard):** `CFT.ProfiniteCohomology.FiniteGroupCohomology` · **File:** `CFT/ProfiniteCohomology/FiniteGroupCohomology.lean` (514 lines) · **Task id:** `port-debt-profinitecohomology-finitegroupcohomology-1`
+
+  **Counts before:** 2 scoped core `set_option` (both `backward.isDefEq.respectTransparency false`), 0 `erw`, 0 `change`, 0 `maxHeartbeats`, 0 `maxRecDepth`.
+
+  > This module has **no** `erw`, **no** `change` tactic (the only textual "change" occurrences are in doc comments — "change of variables" at L278 and "change-of-group map" at L466), and **no** perf flags. The `change` floor is 0 and must stay 0.
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and reduction is honest removal at the standard transparency — never hiding the debt.
+
+  **The no-hiding test (a site is reduced only if ALL hold):**
+  - the `set_option … in` line is gone AND the proof is honest at default transparency (fix at the definition via `@[implicit_reducible]` on a transparent wrapper with a verdict, an API lemma at the goal's spelling used by plain `rw`/`simp`, a `@[simp]` junction lemma, or §13 proof restructuring);
+  - NOT a `change`/`show`-only bridge (dashboard counts `change` as soft debt; this module's `change` count 0 must not rise), NOT an `erw`↔flag swap, NOT a `respectTransparency`↔`respectTransparency.types` swap, NOT a marker moved onto a definition, NOT `simp`/`unfold` of our own def that seamcheck then flags as a hidden `ours` seam, NOT a file-level option, NOT `sorry`;
+  - no statement/hypothesis change (`scripts/port_gate_check.py sigdiff port/cft` on the module prints `rule 5 OK`);
+  - every site that STAYS ends with a recorded cause the ledger can hold: an `upstream` annotation naming the Mathlib decl, or a `construction` annotation whose defs have verdicts;
+  - hidden `ours` stays 0, and the module's own undeclared `needs_ours` rows are audited (F43 — the gate's "hidden ours" is a change-measure, not the inventory).
+
+  ### Context: all CFT-side seam work is already done
+
+  The four definitions these proofs touch already carry verdicts in `dashboard/definitions/`:
+  - `discreteModelFunctor` = **tagged** (`@[implicit_reducible]` transparent wrapper; rfl API lemma `discreteModelFunctor_map_hom_apply`),
+  - `finiteGroupCohomologyIso` = **api-lemma** (rfl lemma `finiteGroupCohomologyIso_hom` at L355),
+  - `finiteContCochainComplexIso` = **api-lemma** (`finiteContCochainComplexIso_hom_f`),
+  - `contCochainComplexPost` = **api-lemma** (`contCochainComplexPost_f`).
+
+  (`forgetHomologyNatIso`, used by both proofs via its `.inv`, is defined in `ColimitBridge.lean` and is itself **tagged** `@[implicit_reducible]` with a verdict.)
+
+  Both debt sites are presently annotated `upstream` in `dashboard/annotations.json` (keys `CFT.ProfiniteCohomology.FiniteGroupCohomology::backward.isDefEq.respectTransparency=false::finiteGroupCohomologyNatIso` and `…::finiteGroupCohomologyIso_groupHom_naturality`). What the flags still carry is a **Mathlib homology-object bookkeeping defeq**, not any CFT seam.
+
+  > **Why this is NOT the HMinusTwoAbelianization cone-leg case.** The sibling `port-debt-profinitecohomology-hminustwoabelianization-1` dropped 2 flags by replacing a backward `← ProfiniteGrp.comp_apply` with a `ConcreteCategory.congr_hom` on `limit.isoLimitCone_*_π` — a *single element* fed to a cone-leg morphism. Here there is no single element to `congr_hom`: the flag is forced by the proof **tail** (`simp only [Category.assoc]` + `reassoc_of%` rewrites) type-checking the **object types of composed morphisms** at `.implicit`. `continuousCohomology n X` is a reducible Mathlib abbrev (= `(homogeneousCochains X).homology n`), so that half unifies; but `HomologicalComplex.homologyFunctor` and `groupCohomology` are plain Mathlib `def`s, so `(homologyFunctor _ _ n).obj K ↛ K.homology n` and `groupCohomology M n ↛ (inhomogeneousCochains M).homology n` at `.implicit`. The honest lever is **§13 term-mode restructuring of each tail**, and the realistic outcome (per HMinus rule 6) is that removing the flag line RELOCATES the residue to `::upstream::` — which still counts as `set_option` 2 → 0 as long as the proof is honest. **Read seamcheck's `needs`/`err` for the L461 row before promising a count drop.**
+
+  ### Inventory
+
+  | # | Line | Declaration | Kind | Text | Why (spelling clash) | Honest approach | Hiding to avoid |
+  |---|------|-------------|------|------|----------------------|-----------------|-----------------|
+  | 1 | 461 | `finiteGroupCohomologyIso_groupHom_naturality` (theorem, **seamcheck-measured**) | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | `rw [finiteGroupCohomologyIso_hom, finiteGroupCohomologyIso_hom]` (rfl API lemma) rewrites both `.hom`s into the composite `(forgetHomologyNatIso n).inv.app _ ≫ homologyMap (homogInhomogCochainIso _ _).hom n ≫ homologyMap (finiteContCochainComplexIso _).hom n`. Its endpoints are spelled `(forgetTopModuleCat k).obj ((homologyFunctor (TopModuleCat k) _ n).obj (homogeneousCochains (discreteModel M)))` and `(inhomogeneousCochains M).homology n`; the square's objects (from `ContinuousCohomology.functor`/`groupCohomology.functor`) are `(forgetTopModuleCat k).obj (continuousCohomology n (discreteModel M))` and `groupCohomology M n`. `continuousCohomology` reduces (abbrev); `HomologicalComplex.homologyFunctor` and `groupCohomology` are plain defs that do NOT reduce at `.implicit`. The tail `simp only [Category.assoc]; refine ((reassoc_of% h₁) _).trans ?_; rw [reassoc_of% h₂, h₃]` type-checks the reassociated composite at `.implicit` and fails; the flag raises those checks to `.default`. seamcheck `needs`: `[HomologicalComplex.homologyFunctor, groupCohomology]` (Mathlib-only). | §13 restructure: keep the `finiteGroupCohomologyIso_hom` rewrites; replace the `simp only [Category.assoc]` + `reassoc_of%` tail with an explicit term-mode `Eq.trans`/`calc` of h₁,h₂,h₃ closed by one `exact` (unifies the plain-def object defeq at `.default`). Remove the flag line. If a goal-spelling nudge is unavoidable, use the upstream rfl `@[simp]` lemma `HomologicalComplex.homologyFunctor_obj` (the `@[simps]`-generated `(homologyFunctor _ _ n).obj K = K.homology n`) under plain `rw` (NOT `change`); `groupCohomology` has no reducible fold, so it stays an upstream residue. | `change`/`show` on `continuousCohomology`↔`homologyFunctor`-obj or `groupCohomology`↔`.homology`; def-level marker on `finiteGroupCohomologyIso`; `erw`; `respectTransparency.types false`; file-level option; `simp`/`unfold` of our own defs; any statement change. |
+  | 2 | 363 | `finiteGroupCohomologyNatIso` (noncomputable def — seamcheck does **not** measure defs, but the flag line **is** counted) | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | Identical object clash as #1, inside the `NatIso.ofComponents (finiteGroupCohomologyIso · n)` naturality lambda (h₁ = `forgetHomologyNatIso.inv.naturality` of `ContinuousCohomology.cochainsMap (ContinuousMonoidHom.id H) (discreteModelFunctor.map f)`). **Extra residue unique to this def** (annotation `needs` `[TopRep.res, ContinuousMonoidHom.id, HomologicalComplex.homologyFunctor, groupCohomology]`): Mathlib's `ContinuousCohomology.map (ContinuousMonoidHom.id H) f` expects a coefficient of type `TopRep.res ↑(ContinuousMonoidHom.id H) X ⟶ Y`, while `discreteModelFunctor.map f : discreteModelFunctor.obj M ⟶ discreteModelFunctor.obj N` is supplied — the identity-res defeq (upstream `ContinuousCohomology.cochainsMap_id` carries `set_option backward.isDefEq.respectTransparency.types false in`). `discreteModelFunctor` is already `@[implicit_reducible]` (tagged) and read through its rfl API lemma. | Mirror #1's term-mode close; additionally cross the `TopRep.res ↑(id)` coefficient defeq honestly — via a named Mathlib identity-res apply/eq lemma under plain `rw`, or by routing through `ContinuousCohomology.functor_map` (@[simps]) so the coefficient stays functor-obj-spelled, or by a terminal `exact` that absorbs it at default. Success = flag line gone + green build (no measured row for a def). | as #1, plus: do NOT retag/mark `discreteModelFunctor`; do NOT bridge `TopRep.res … ⟶ Y` vs `… ⟶ Y` with `change`/`show`; do NOT swap to `respectTransparency.types false` (flag↔flag swap, not a reduction). |
+
+  ### Grouped plan (by yield)
+
+  - **G1 (site 461) — highest ledger yield (the only measured site).** Read the row's seamcheck `err`/`needs` first. §13 term-mode restructure of the tail; remove the flag; re-run seamcheck. A Mathlib-only FAIL afterward is an honest RELOCATION (rule 6).
+  - **G2 (site 363) — mirror.** Same restructure on the `NatIso.ofComponents` lambda, plus the `TopRep.res`/`ContinuousMonoidHom.id` identity-res defeq. This is the more likely of the two to resist (upstream `cochainsMap_id` convention); if it resists, keep the flag and refresh its annotation.
+  - **G3 (ledger).** Delete the `::backward…::` key of each removed flag; add a `::upstream::<decl>` top-level annotation where the row still FAILs on Mathlib-only needs; refresh the `::backward…::` annotation of any surviving flag; F43 own-row audit.
+
+  ### Procedure
+
+  1. Read, on `port/cft`, TechDebt Part I **§8** (defeq & transparency — what a `respectTransparency` flag marks: a plain `def` between two spellings; the `with_implicit` absorber test §C18; the seam probe §C20), **§10** (rewrite-spelling / order of preference), **§13** (proof golf / restructuring), and **§9** (`set_option … in` / `omit … in` placement traps — both flags sit directly above a docstring; put any marker above the docstring, check `-/` before a leading `--`). Read the sibling task `tasks/port-debt-profinitecohomology-hminustwoabelianization-1.yaml` notes for the rule-6 relocation lesson and the "`exact h.trans …` works where `rw [comp_apply] at h` fails" lesson — then note that the cone-leg `congr_hom` idiom does NOT transfer here (this is a composed-morphism object clash, not an element clash).
+  2. **Work group by group, per-definition budget ≤ 25 tool calls (PORT_STANDARD §3).** For each group: edit only the proof body (never the statement), then `lake build CFT.ProfiniteCohomology.FiniteGroupCohomology`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.FiniteGroupCohomology` and read the `hidden`/`declared` rows (declared count should drop by each flag removed; hidden `ours` stays 0). For the L461 theorem, read the row's `needs`/`err` after each attempt — an unchanged Mathlib-only `needs` means the flag line can go (relocation); a new CFT-named `needs` means the fix moved the seam (back out).
+  3. **No new verdict file is expected** — this is §13 restructuring and every def touched already has a verdict. If, contrary to plan, you land a fix by tagging a transparent wrapper or adding an api-lemma definition, write exactly one `dashboard/definitions/<def>.json` per such definition with `"task": "port-debt-profinitecohomology-finitegroupcohomology-1"`.
+  4. `dashboard/tools/sweep_erw.py run --files CFT/ProfiniteCohomology/FiniteGroupCohomology.lean` is permitted ONLY after tags/API lemmas land, to demote what they freed — **not applicable here** (0 erw); do not run it to manufacture a diff.
+  5. **Ledger (G3).** For each removed flag, delete its `…::backward.isDefEq.respectTransparency=false::<decl>` key from `dashboard/annotations.json`. If the row still FAILs the `.implicit` re-check on Mathlib-only constants, add `CFT.ProfiniteCohomology.FiniteGroupCohomology::upstream::<decl>` (cause `upstream`, `needs` = current seamcheck needs, with evidence = the flag-removed build error) and report RELOCATED (rule 6), not reduced. For any flag that survives, keep the `set_option … in` line and refresh its existing `::backward…::` annotation to current Mathlib-master decl names + evidence (re-check whether master now ships a reducible `groupCohomology`/`homologyFunctor_obj` element lemma — the port tracks master per the CFT bump run). Run the F43 own-row audit: `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams_window.json --upstream superset-ours --uncaptured-ours-check-units 1000000 CFT.ProfiniteCohomology.FiniteGroupCohomology` and list every undeclared row with non-empty `needs_ours` (expect none).
+  6. **Gate.** `PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/FiniteGroupCohomology.lean` (module → `rule 5 OK`; `sigdiff` takes `<ref> <files…>` — pass the module file or it vacuously checks 0 files; the tool lives at `scripts/`, not `dashboard/tools/`). Then run the gate as the orchestrator does, `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (keep cache=none, per memory), and confirm `GATE PASS`.
+
+  ### Exit criteria
+  - `lake build CFT.ProfiniteCohomology.FiniteGroupCohomology` green; `GATE PASS`.
+  - hidden `ours` = 0 (before and after).
+  - `set_option` count strictly lower (target 2 → 0) OR every remaining site annotated with a ledger-holdable cause (refreshed `upstream`); `erw` unchanged (0); `change` count NOT higher (stays 0).
+  - `sigdiff` vs `port/cft` prints `rule 5 OK`.
+  - Notes record before/after counts and a per-site outcome table (line, decl, before→after, mechanism, verdict/annotation disposition, and for L461 the final seamcheck `needs`) plus a `Lessons:` block of 1–5 bullets.
+
+  ### If a session runs out
+  Commit only the green, gate-passing work; do NOT leave the module red or a half-removed flag. Leave the task status open and write notes with: which sites are done vs pending, the exact proof state / build error for any pending site, and the next concrete step (which term-mode `Eq.trans`/`reassoc_of%` combination or Mathlib identity-res lemma to try). Never land a `change`/`show` bridge, a `respectTransparency.types` swap, or a relocated flag as a stopgap.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only bridges (the `change` count must not rise from 0), no `erw`↔flag swaps, no `respectTransparency`↔`respectTransparency.types` swaps, no def-level markers, no hidden `ours` seams, no file-level options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/FiniteGroupCohomology.lean` must print `rule 5 OK`). PORT_STANDARD rule 6: the ledger shrinks only by removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level `…::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a transparent wrapper and only where it removes a seam. Record before/after counts and a per-site outcome table in `notes:`, end with a `Lessons:` block, and do not edit TechDebt.md (the next finalize harvests your lessons).
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/FiniteGroupCohomology.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.

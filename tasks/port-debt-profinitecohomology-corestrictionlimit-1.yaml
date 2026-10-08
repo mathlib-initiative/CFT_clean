@@ -1,0 +1,84 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-corestrictionlimit-1
+title: 'Debt reduction: CFT/ProfiniteCohomology/CorestrictionLimit.lean — 2 set_option, 0 erw: term-mode homologyMap_comp
+  fold, drop carrier flags'
+status: open
+priority: default
+depends_on: []
+summary: 'The module has exactly two debt sites, both `set_option backward.isDefEq.respectTransparency false in` (lines 466
+  and 746), zero `erw`, and zero `change` tactics. Both sit on the clause-(c) inflation-compatibility cruxes (`cor_comp_inflation`,
+  `layerCor_comp_inflation`) and fail for the identical reason: a `rw [← HomologicalComplex.homologyMap_comp]` fold chain
+  must match a composition whose intermediate object is spelled `groupCohomology Y n` against a lemma stated at `(inhomogeneousCochains
+  Y).homology n`; those agree only by unfolding the semireducible Mathlib def `groupCohomology` (plus `groupCohomology.functor`
+  / `Rep.quotientToInvariantsFunctor` for the `infNatTrans_app` legs of `cor_comp_inflation`), which the flag forces. All
+  five ours-defs (layerCor, corLayerCoeff, repBar, corLayerSubgroup, corLayerEquiv) are already `tagged` and off the load-bearing
+  set; both sites already carry `upstream` annotations with Mathlib-only `needs`. Honest fix: replace the `rw [← homologyMap_comp]`
+  chain with a term-mode fold (`(homologyMap_comp …).symm` chained by `Eq.trans`/`congrArg (homologyMap · n)`), which checks
+  the carrier defeq at default transparency — exactly the documented `kerInflationFunctorChange_change_comp` route — and delete
+  the flags. If term elaboration cannot reconcile the `infNatTrans_app` functor-object legs, keep the site with a refreshed,
+  dated `upstream` annotation naming the Mathlib declaration (a legitimate F40 outcome).'
+description: |
+  # Debt reduction — `CFT/ProfiniteCohomology/CorestrictionLimit.lean` (task `port-debt-profinitecohomology-corestrictionlimit-1`)
+
+  ## Header
+
+  - **Module:** `CFT/ProfiniteCohomology/CorestrictionLimit.lean` (read ONLY through `git -C <repo> show port/cft:<path>`; never the working tree; never modify anything outside this module and its named glue/verdict targets).
+  - **Counts before:** 2 core `set_option` (both `backward.isDefEq.respectTransparency false in`, lines 466 and 746) · 0 `erw` · 0 `change` tactics · 0 heartbeat/recDepth. (Line 258 contains the word "change" in a comment, not a tactic.)
+  - **Edison's principle (2026-10-03):** porting is the priority; idle agents reduce `set_option`/`erw` debt on landed modules, and **reduction is NOT hiding the debt** — a site counts only when the line is gone AND the proof is honest at standard transparency.
+  - **The no-hiding test (a site is reduced only if ALL hold):**
+    1. The `set_option … in` line is gone and the proof compiles at standard transparency (no flag, no file-level option, no `sorry`).
+    2. No `change`/`show`-only bridge replaced it — the module's `change` count (0) must **not** rise.
+    3. No `erw`↔flag swap, and no marker moved onto a definition (def-level markers are §P3 debt).
+    4. No `simp`/`unfold` of one of our own defs that seamcheck then reports as a hidden `ours` seam; `hidden ours` stays 0.
+    5. No statement/hypothesis change — `port_gate_check.py sigdiff port/cft` on this module prints `rule 5 OK`.
+
+  ## Site inventory
+
+  | Line | Declaration | Kind | Why the flag is load-bearing | annotations.json `needs` (all Mathlib) |
+  |------|-------------|------|------------------------------|----------------------------------------|
+  | 466 | `cor_comp_inflation` (decl 486) | respectTransparency | `rw [← HomologicalComplex.homologyMap_comp]` ×3 folds composed `homologyMap`s whose `≫` intermediate object is spelled `groupCohomology Y n` (from `homologyMap_corCochainMap'`'s `groupCohomology`-carrier equation and `canonicalInf`/`infNatTrans_app`), while `homologyMap_comp` is stated at `(inhomogeneousCochains Y).homology n`; defeq only by unfolding the semireducible `groupCohomology` + the two functor objects. | `groupCohomology`, `groupCohomology.functor`, `Rep.quotientToInvariantsFunctor` |
+  | 746 | `layerCor_comp_inflation` (decl 757) | respectTransparency | Same fold seam; inflation legs are `inflationMap`, so the only obstructing wrapper is `groupCohomology` (×4 `← homologyMap_comp`). | `groupCohomology` |
+
+  **Context already in the ledger (cite, do not redo):** all five ours-defs are `tagged` with verdicts — `dashboard/definitions/CFT.ProfiniteCohomology.{layerCor,corLayerCoeff,repBar,corLayerSubgroup,corLayerEquiv}.json` (task `port-profinitecohomology-l06-1`, 2026-10-03). Both sites already carry `upstream` annotations in `dashboard/annotations.json` with the Mathlib-only `needs` above and `needs_ours` empty. The realization lemma is `CFT/Foundations/CorestrictionHomotopy.lean:135` `homologyMap_corCochainMap' : HomologicalComplex.homologyMap (corCochainMap' …) n = cor A H n` (its equation type is the `groupCohomology` carrier — that is the source of the clash). This is a **proof-step** carrier seam, not a statement seam: the theorem statements are uniformly at the `groupCohomology` carrier (rule-5 clean), so the slab-14 "seam in the statement cannot be removed by the proof" note does NOT apply here. The HMinusTwoAbelianization `ConcreteCategory.congr_hom`/`_apply` route does NOT apply either — that is an element-level cone-leg defeq; this is a morphism/object-level carrier-wrapper defeq.
+
+  ## Grouped plan (ordered by expected ease/yield)
+
+  **Group 1 — PILOT: `layerCor_comp_inflation` (line 746).** Only `groupCohomology` obstructs. Replace the `rw [← HomologicalComplex.homologyMap_comp]` ×4 chain with a **term-mode fold**: each fold `homologyMap p n ≫ homologyMap q n = homologyMap (p ≫ q) n` is the term `(HomologicalComplex.homologyMap_comp p q n).symm`; chain them with `Eq.trans` and close with `congrArg (fun c => HomologicalComplex.homologyMap c n) (corCochainMap_comp_inflation_interLayer …)`. Term elaboration checks the `groupCohomology Y n` ↔ `(inhomogeneousCochains Y).homology n` defeq at `.default` (unfolds `groupCohomology`), so the flag is unnecessary. This is exactly the documented `kerInflationFunctorChange_change_comp` route (TechDebt §8). Delete line 746.
+
+  **Group 2 — `cor_comp_inflation` (line 466).** Apply the validated term-mode fold to the three `← homologyMap_comp` steps. Extra obstruction: the `infNatTrans_app` legs carry `groupCohomology.functor` / `Rep.quotientToInvariantsFunctor` object spellings. If the term chain still fails, add an **API fold lemma** in `CFT/Foundations/*` — a `cor … n ≫ groupCohomology.map f φ n = homologyMap (corCochainMap' … ≫ cochainsMap f φ) n` composition lemma (or reuse Mathlib `groupCohomology.map` functoriality for the map legs), proved once on generic objects where no carrier seam arises and typed at the `groupCohomology` carrier, used by a plain `rw`. Write its verdict file. Delete line 466.
+
+  ## Procedure
+
+  1. **Read first:** TechDebt Part I §8 (Defeq & transparency — "What a `respectTransparency` flag marks", the `with_implicit` absorber test §C18, the seam probe §C20, and the `groupCohomology A n` vs `(inhomogeneousCochains A).homology n` discussion ~line 1402), §10 (erw order of preference), §13 (proof golf / restructuring). Read the `kerInflationFunctorChange_change_comp` case study (§ table, "term-mode `Eq.trans`/`congrArg` checks that defeq at default transparency, so no flag"). Read Part III §F40 (the policy you implement) and §F41–F44 (gate/seamcheck gotchas).
+  2. **Work group by group, pilot (746) first.** Stay within PORT_STANDARD §3's per-definition budget (≤ 25 tool calls per definition).
+  3. **After each group:** `lake build CFT.ProfiniteCohomology.CorestrictionLimit`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.CorestrictionLimit` and read both `hidden` and `declared` rows; also list every undeclared row with a non-empty `needs_ours` (§F43 — the gate's `hidden ours` is a change measure, so inspect the module's own rows). For a FAIL row with ours constants, re-run the gate as the orchestrator does (`PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh`, §F42) before trusting it.
+  4. **Verify honesty:** for each removed flag, run the `with_implicit` absorber test on the closing term(s) — the replacement must do only the unavoidable Mathlib `groupCohomology`/functor-object unfold at default, with nothing absorbed into a later tactic. Use the §C20 seam probe if `needs` must be re-measured.
+  5. **Verdicts:** if Group 2 adds an API fold lemma or tags any definition, write one `dashboard/definitions/<def>.json` per such definition with `"task": "port-debt-profinitecohomology-corestrictionlimit-1"`, the fix, outcome, and evidence (the before/after seamcheck command).
+  6. **`sweep_erw.py run --files CFT/ProfiniteCohomology/CorestrictionLimit.lean`** is allowed ONLY after tags/API lemmas land, to demote what they freed — but this module has 0 `erw`, so it is a no-op here; do not use it to manufacture a reduction.
+  7. **If a site is genuinely irreducible** (no default-transparency proof — e.g. the `infNatTrans_app` functor objects cannot be reconciled without the flag), keep it and **refresh** its `upstream` annotation: dated to this task, with the removal-test result and the precise Mathlib declaration to fix upstream. Per F40 this is a legitimate outcome ("every remaining site annotated with a cause the ledger can hold").
+
+  ## Exit criteria
+
+  - Module green (`lake build CFT.ProfiniteCohomology.CorestrictionLimit`).
+  - GATE PASS (and the `--cache none` orchestrator gate for any ours-bearing FAIL row, §F42).
+  - `hidden ours` = 0 (and every undeclared `needs_ours` row listed and decided, §F43).
+  - `set_option` and `erw` counts **strictly lower** (target: 2→0 set_option, erw stays 0) **OR** every remaining site annotated with a ledger-holdable cause (refreshed `upstream`).
+  - `change` count **not higher** (stays 0).
+  - `port_gate_check.py sigdiff port/cft` on the module prints `rule 5 OK`.
+  - Notes record before/after `set_option`/`erw`/`change` counts and a per-site outcome table (site → removed via term-fold / removed via API lemma / kept+annotated), plus the seamcheck before/after.
+  - A **Lessons:** block of 1–5 bullets (e.g. whether the term-mode fold reconciled the `infNatTrans_app` functor objects, or whether an API fold lemma was needed; any new general recipe for `groupCohomology`-carrier `homologyMap_comp` folds).
+
+  ## If a session runs out of budget
+
+  Commit the green work (only if every committed state is `lake build` green), leave the task status open, and write `notes:` with: which group(s) landed, current before/after counts, the exact failing goal/error for any unfinished site (paste the `rw`'s "not type-correct under the implicit transparency … Full error" tail if present), and the next concrete step. Never leave the module red; never commit a flag swap or a `change` bridge as a placeholder.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/CorestrictionLimit.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.

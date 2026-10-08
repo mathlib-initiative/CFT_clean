@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-duality-l71-1-1
 title: "Remove the maxRecDepth option on CFT.Duality.FreeBijectivityOne.thetaOne_bijective (export the stationary layer of nakayamaTateProfiniteOneAddEquiv)"
 status: open
-priority: default
+priority: high
 depends_on: []
 summary: "CFT/Duality/FreeBijectivityOne.lean `thetaOne_bijective` carries `set_option maxRecDepth 4000 in` (annotation `CFT.Duality.FreeBijectivityOne::maxRecDepth=4000::thetaOne_bijective`, cause elab-depth). Give `CFT.ClassFormations.nakayamaTateProfiniteOneAddEquiv` (ClassFormations.Reciprocity) the API that makes the proof's `hNT`/`key` steps rewrites with small motives, then delete the option and measure the seam."
 description: |

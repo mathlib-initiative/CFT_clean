@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-cup-diagonalchainplusminusboundary-1
 title: 'Debt reduction: CFT/Cup/DiagonalChainPlusMinusBoundary.lean — 0 set_option, 2 erw: restate phiNonneg/eqToHom termIso-single
   lemmas at the goal spelling'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The landed module CFT/Cup/DiagonalChainPlusMinusBoundary.lean carries 0 scoped core set_option, 2 erw, and 0 change.
@@ -124,3 +124,26 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 0, "erw": 2, "change": 0, "heartbeats_or_recdepth": 0, "respectTransparency": 0}.
+
+  Session 2026-10-07 (worker, worktree_000671): DONE.
+  Counts CFT/Cup/DiagonalChainPlusMinusBoundary.lean before -> after: set_option_core 0 -> 0, erw 2 -> 0,
+  change 0 -> 0 (no flags, no file-level options, no sorry).
+  Per-site outcome:
+  | site | fix | result |
+  |------|-----|--------|
+  | 235 `erw [key]` | new API lemma `phiNonneg_hom_termIso_inv_single'` (CFT/Cup/DiagonalSeamSubstrate.lean, binder `Fin (termEntries ↑(p+q)) → H`, proof = the unprimed lemma by defeq); `have key := …'` then plain `rw [key]` | removed |
+  | 242 `erw [eqToHom_termIso_inv_single' …]` | new API lemma `eqToHom_termIso_inv_single_ofNat` (CFT/Cup/Diagonal.lean, tuple at literal `Fin (m+1) → H`, proof = primed lemma by defeq); plain `rw` then `rfl` closes the residual `(-1+1).toNat = 0` / `Fin.cast`-vs-`finCongr` relabelling (Mathlib-only defeq; erw had been closing it with its own trailing rfl) | removed |
+  No definitions tagged; cited existing verdicts (termEntries, termIso, phiNonneg, phiNonnegBasis: tagged).
+  seamcheck (3 modules): both new lemmas pass at .implicit; term2_reindexDiag_boundary_termIso_inv_single row
+  still fails on Mathlib-only needs (Eq.mpr, eqToHom, IntertwiningMap.comp/id, finCongr) — already covered by its
+  existing upstream annotation; hidden ours in the 3 modules = 1 (Diagonal::diagonalφ_counit_hom_single,
+  pre-existing, annotated, untouched). sigdiff rule 5 OK on all three files.
+  Lessons:
+  - Next time an `erw` exists only because a tuple's carrier is `Fin (termEntries ↑m)` vs literal `Fin (m+1)`, add a
+    one-line restatement lemma (proof term = original lemma) at the goal's spelling; it compiles instantly and seamchecks clean.
+  - Watch for `erw` silently closing a residual goal with its trailing rfl: after swapping to `rw`, an explicit `rfl`
+    may be needed for Mathlib-only defeq leftovers (`(-1+1).toNat = 0`, `Fin.cast` vs `finCongr`) — check that seamcheck's
+    `needs` for the row stay Mathlib-only.
+  - Prototype helper lemmas inline in the consumer module first (one 5 s rebuild per try), then relocate to the
+    defining module once green; relocation into Diagonal.lean cost a ~12 min full rebuild (`lake build`, two 600 s calls).
+

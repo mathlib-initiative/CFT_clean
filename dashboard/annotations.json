@@ -10707,9 +10707,9 @@
    "tateCohomologyFunctor",
    "CategoryTheory.ShortComplex.moduleCatLeftHomologyData"
   ],
-  "note": "Marker inherited from port-source (BUMP A.1, `.types` knob): without it `rw [ShortComplex.moduleCatCyclesIso_inv_iCycles_apply]` fails (\"Did not find an occurrence\", the goal's `iCycles` is `(finiteLayerSc …).iCycles` vs `(tateComplex _).iCycles` spelled through Mathlib's `CochainComplex.ConnectData`/`tateComplexFunctor`). After `@[implicit_reducible]` on `CFT.Duality.negSuccSrcClass` (this task) seamcheck's load-bearing set names no CFT constant; the residual unfolds Mathlib's Tate-complex construction (`tateCohomologyFunctor`, `HomologicalComplex.homologyπ`, `ShortComplex.moduleCatLeftHomologyData`).",
-  "task": "port-duality-l47-2",
-  "date": "2026-10-06"
+  "note": "Marker inherited from port-source (BUMP A.1, `.types` knob): without it `rw [ShortComplex.moduleCatCyclesIso_inv_iCycles_apply]` fails (\"Did not find an occurrence\", the goal's `iCycles` is `(finiteLayerSc …).iCycles` vs `(tateComplex _).iCycles` spelled through Mathlib's `CochainComplex.ConnectData`/`tateComplexFunctor`). After `@[implicit_reducible]` on `CFT.Duality.negSuccSrcClass` (this task) seamcheck's load-bearing set names no CFT constant; the residual unfolds Mathlib's Tate-complex construction (`tateCohomologyFunctor`, `HomologicalComplex.homologyπ`, `ShortComplex.moduleCatLeftHomologyData`). Re-probed 2026-10-08 (port-debt-duality-finitelayercupnegmap-1): with the flag removed, `rw [ShortComplex.moduleCatCyclesIso_inv_iCycles_apply]` fails (\"Did not find an occurrence\"); the morphism-level restatement (`← LinearMap.comp_apply, ← ModuleCat.hom_comp, moduleCatCyclesIso_inv_iCycles` / `moduleCatCyclesIso_inv_π`) also fails (pattern `?f (?g ?x)` not found) because the goal is not type-correct at .implicit (`x : ↥(finiteLayerCycles …)` applied where Mathlib's `moduleCatLeftHomologyData.K` is expected). Kept; seamcheck row captured, needs_ours = [] (`negSuccSrcClass` is `@[implicit_reducible]`, so no CFT constant is load-bearing).",
+  "task": "port-debt-duality-finitelayercupnegmap-1",
+  "date": "2026-10-08"
  },
  "CFT.Foundations.Shapiro::upstream::cor_comp_sh_eq_zero": {
   "cause": "upstream",

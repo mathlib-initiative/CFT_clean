@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-duality-finitelayercupnegmap-1
 title: 'Debt reduction: CFT/Duality/FiniteLayerCupNegMap.lean — 1 set_option, 1 erw: delete erw via the -1 sibling''s tateIso-naturality
   helper, reconfirm+annotate the .types flag'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Two load-bearing hard sites remain after the mechanical sweeps. The one erw (line 537, `Iso.inv_hom_id_assoc` in
@@ -84,3 +84,24 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 1, "change": 1, "respectTransparency": 1, "heartbeats_or_recdepth": 0}.
+  Session 2026-10-08 (outcome). Counts before -> after: erw 1 -> 0; set_option (core, `respectTransparency.types`) 1 -> 1
+  (kept, re-annotated `cause: upstream`); change 1 -> 1; file-level options 0; sigdiff vs port/cft "rule 5 OK".
+  | site | decl | outcome |
+  |---|---|---|
+  | 537 erw | finiteLayerCupNegMap_homology_agreement | REMOVED: new private `tateIso_hom_naturality_nat` (degree `(n : ℕ) : ℤ`, right leg `groupCohomology.map (MonoidHom.id H) φ n`); block is now `rw [tateIso_hom_naturality_nat, Iso.inv_hom_id_assoc, ModuleCat.comp_apply, map_id_π_cocyclesMk]`. No `CFT.FiniteReciprocity.Inflation` import needed. |
+  | 261 set_option | negSuccSrcClass_eq_tateNegClass | KEPT + re-probed: without it `rw [moduleCatCyclesIso_inv_iCycles_apply]` fails; morphism-level `← LinearMap.comp_apply, ← ModuleCat.hom_comp, moduleCatCyclesIso_inv_iCycles` / `_inv_π` fails (`?f (?g ?x)` not found; goal ill-typed at .implicit). Annotation refreshed (task/date/note). |
+  | 305 change | negSuccSrcClass_eq_tateNegClass | unchanged |
+  Seamcheck (.lake/seams.json): fail_hidden 5 -> 6, hidden_needs_ours unchanged at 1 (the pre-existing uncaptured row of
+  `finiteLayerCupNegMap_homology_agreement`, identical needs_ours {tensorCoeff, tateNegCupCochain, tateCup} at the merge base);
+  the new hidden row is `tateIso_hom_naturality_nat` with needs = {groupCohomology.functor} only (Mathlib-convention: Mathlib's
+  own `groupCohomology.functor` is built under `respectTransparency false`; same `exact h` as Inflation's `tateIso_hom_naturality`).
+  The task's suggested route (import Inflation + the `-1` sibling's helper) does not match here: after the degree-cast collapse
+  the functor degree is `((2 : ℕ) : ℤ)`, not `(2 : ℤ)`, and the applied form uses `ConcreteCategory.hom`, not `ModuleCat.Hom.hom`,
+  so both `tateIso_hom_naturality` and `tateIso_hom_map_inv_π_cocyclesMk` fail to `rw`.
+  Lessons:
+  - next time an `erw [Iso.inv_hom_id_assoc]` follows `rw [groupCohomology.functor_map]`, state the naturality lemma once with the
+    right leg as `groupCohomology.map (MonoidHom.id _) φ n` (`rw [functor_map] at h; exact h`) and the cancel becomes plain `rw`.
+  - next time you reuse a degree-2 Tate lemma after `eqToHom` degree-cast collapsing, watch for the degree being `((2 : ℕ) : ℤ)`:
+    `(2 : ℤ)` lemmas do not `rw`; state the helper at `(n : ℕ)` cast to ℤ instead of importing the literal-2 version.
+  - next time, compare against `.lake/seams-base.json` from `git stash` + seamcheck before reading hidden counts: the
+    uncaptured `needs_ours` row on the main theorem predates this task.

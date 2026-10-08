@@ -727,6 +727,27 @@ noncomputable def addPontryaginDualCongr {X Y : Type}
       map_mul' := map_mul _ }
 
 open CFT.ProfiniteCohomology in
+/-- **The `i = 1` stationary layer** (`cf:nakayama-tate-profinite`, `i = 1`).  A chosen open
+normal subgroup `U₀ ⊴ G` acting trivially on the finitely generated discrete module `A`
+(`exists_openNormal_isFixedBy`); `nakayamaTateProfiniteOneAddEquiv` is assembled at this layer,
+and consumers reading that equivalence back through a finite layer use the same choice. -/
+-- blueprint.tex cf:nakayama-tate-profinite (i = 1; trivial-action stationary layer)
+noncomputable def nakayamaTateOneLayer (A : Rep ℤ G) [Module.Finite ℤ A] (hA : IsDiscrete A) :
+    OpenNormalSubgroup G :=
+  (exists_openNormal_isFixedBy A hA (by
+    convert (inferInstance : Module.Finite ℤ A) using 2
+    exact Subsingleton.elim _ _)).choose
+
+open CFT.ProfiniteCohomology in
+/-- The stationary layer `nakayamaTateOneLayer A hA` acts trivially on `A`. -/
+theorem nakayamaTateOneLayer_triv (A : Rep ℤ G) [Module.Finite ℤ A] (hA : IsDiscrete A) :
+    ∀ (u : (nakayamaTateOneLayer A hA : Subgroup G)) (a : A), A.ρ (u : G) a = a := by
+  rw [nakayamaTateOneLayer]
+  exact fun u a => (exists_openNormal_isFixedBy A hA (by
+    convert (inferInstance : Module.Finite ℤ A) using 2
+    exact Subsingleton.elim _ _)).choose_spec a (u : G) u.2
+
+open CFT.ProfiniteCohomology in
 /-- **`cf:nakayama-tate-profinite`, degree `i = 1` (underlying `AddEquiv`).**
 The algebraic core of the `i = 1` stationary-limit clause: the plain additive
 isomorphism `Ĥ¹(G, Hom(A,C)) ≃+ Ĥ¹(G, A)^∨` (before recording that both sides
@@ -755,35 +776,50 @@ noncomputable def nakayamaTateProfiniteOneAddEquiv (A : Rep ℤ G) [Module.Finit
     [Module.Free ℤ A] (hA : IsDiscrete A) {C : Rep ℤ G} (fm : FormationModule C) :
     letI := aSideTopology A (2 - 1)
     ↥(tateProfinite ((Rep.ihom A).obj C) 1) ≃+
-      Additive (PontryaginDual (Multiplicative ↥(tateProfinite A (2 - 1)))) := by
-  classical
+      Additive (PontryaginDual (Multiplicative ↥(tateProfinite A (2 - 1)))) :=
   letI := aSideTopology A (2 - 1)
-  -- Pick an open normal `U₀` acting trivially on the f.g. discrete `A` (`A^{U₀} = A`).
-  let U₀ := (exists_openNormal_isFixedBy A hA (by
-    convert (inferInstance : Module.Finite ℤ A) using 2
-    exact Subsingleton.elim _ _)).choose
-  have hfx := (exists_openNormal_isFixedBy A hA (by
-    convert (inferInstance : Module.Finite ℤ A) using 2
-    exact Subsingleton.elim _ _)).choose_spec
-  have htriv : ∀ (u : (U₀ : Subgroup G)) (a : A), A.ρ (u : G) a = a :=
-    fun u a => hfx a (u : G) u.2
-  -- Leg (a): Hom-side stationary colimit `Ĥ¹(G, Hom(A,C)) ≃+ H¹(G ⧸ U₀, Hom(A,C)^{U₀})`.
-  let ha := homStationaryLegAddEquiv A hA fm U₀ htriv
-  -- Leg (c): finite-layer Tate–Nakayama at `U₀`, `H¹(G ⧸ U₀, Hom(A,C)^{U₀}) ≃+
-  --   Additive (PontryaginDual (Multiplicative (H¹(G ⧸ U₀, A^{U₀}))))` (discrete `⊥`).
-  letI : TopologicalSpace
-      ↥(groupCohomology (Rep.quotientToInvariants A (U₀ : Subgroup G)) 1) := ⊥
-  haveI : DiscreteTopology
-      ↥(groupCohomology (Rep.quotientToInvariants A (U₀ : Subgroup G)) 1) := ⟨rfl⟩
-  let hc := finiteLayerDegOneTNPontryagin A fm U₀ htriv
-  -- Leg (b): A-side stationary colimit `Ĥ¹(G, A) ≃+ H¹(G ⧸ U₀, A^{U₀})`, read at `2 - 1 = 1`.
-  have hb : ↥(tateProfinite A (2 - 1)) ≃+
-      ↥(groupCohomology (Rep.quotientToInvariants A (U₀ : Subgroup G)) 1) :=
-    aSideStationaryLegOne A U₀ htriv
-  -- The module side carries the discrete topology (`aSideTopology A 1 = ⊥`).
+  -- The module side carries the discrete topology (`aSideTopology A 1 = ⊥`); the finite layer
+  -- `H¹(G ⧸ U₀, A^{U₀})` is given the discrete topology `⊥`.
+  letI : TopologicalSpace ↥(groupCohomology
+      (Rep.quotientToInvariants A (nakayamaTateOneLayer A hA : Subgroup G)) 1) := ⊥
+  haveI : DiscreteTopology ↥(groupCohomology
+      (Rep.quotientToInvariants A (nakayamaTateOneLayer A hA : Subgroup G)) 1) := ⟨rfl⟩
   haveI : DiscreteTopology ↥(tateProfinite A (2 - 1)) := ⟨dite_eq_right (by norm_num)⟩
-  -- Assemble `(a) ≫ (c) ≫ PontryaginDual/Additive-functorial image of (b)`.
-  exact ha.trans (hc.trans (addPontryaginDualCongr hb))
+  -- Assemble `(a) ≫ (c) ≫ PontryaginDual/Additive-functorial image of (b)` at the trivial-action
+  -- layer `U₀ = nakayamaTateOneLayer A hA`: (a) the Hom-side stationary colimit, (c) the
+  -- finite-layer Tate–Nakayama, (b) the A-side stationary colimit read at `2 - 1 = 1`.
+  (homStationaryLegAddEquiv A hA fm (nakayamaTateOneLayer A hA)
+      (nakayamaTateOneLayer_triv A hA)).trans
+    ((finiteLayerDegOneTNPontryagin A fm (nakayamaTateOneLayer A hA)
+      (nakayamaTateOneLayer_triv A hA)).trans
+      (addPontryaginDualCongr
+        (show ↥(tateProfinite A (2 - 1)) ≃+ ↥(groupCohomology
+            (Rep.quotientToInvariants A (nakayamaTateOneLayer A hA : Subgroup G)) 1) from
+          aSideStationaryLegOne A (nakayamaTateOneLayer A hA) (nakayamaTateOneLayer_triv A hA))))
+
+open CFT.ProfiniteCohomology in
+/-- **Evaluation of `nakayamaTateProfiniteOneAddEquiv`** at the stationary layer
+`U₀ = nakayamaTateOneLayer A hA`: the Hom-side stationary leg, then the finite-layer
+Tate–Nakayama equivalence, then the Pontryagin-dual transport of the A-side stationary leg. -/
+theorem nakayamaTateProfiniteOneAddEquiv_apply (A : Rep ℤ G) [Module.Finite ℤ A]
+    [Module.Free ℤ A] (hA : IsDiscrete A) {C : Rep ℤ G} (fm : FormationModule C)
+    (x : ↥(tateProfinite ((Rep.ihom A).obj C) 1)) :
+    letI := aSideTopology A (2 - 1)
+    letI : TopologicalSpace ↥(groupCohomology
+        (Rep.quotientToInvariants A (nakayamaTateOneLayer A hA : Subgroup G)) 1) := ⊥
+    haveI : DiscreteTopology ↥(groupCohomology
+        (Rep.quotientToInvariants A (nakayamaTateOneLayer A hA : Subgroup G)) 1) := ⟨rfl⟩
+    haveI : DiscreteTopology ↥(tateProfinite A (2 - 1)) := ⟨dite_eq_right (by norm_num)⟩
+    nakayamaTateProfiniteOneAddEquiv A hA fm x
+      = addPontryaginDualCongr
+          (show ↥(tateProfinite A (2 - 1)) ≃+ ↥(groupCohomology
+              (Rep.quotientToInvariants A (nakayamaTateOneLayer A hA : Subgroup G)) 1) from
+            aSideStationaryLegOne A (nakayamaTateOneLayer A hA) (nakayamaTateOneLayer_triv A hA))
+          (finiteLayerDegOneTNPontryagin A fm (nakayamaTateOneLayer A hA)
+            (nakayamaTateOneLayer_triv A hA)
+            (homStationaryLegAddEquiv A hA fm (nakayamaTateOneLayer A hA)
+              (nakayamaTateOneLayer_triv A hA) x)) := by
+  rw [nakayamaTateProfiniteOneAddEquiv, AddEquiv.trans_apply, AddEquiv.trans_apply]
 
 open CFT.ProfiniteCohomology in
 /-- **Finiteness of `Ĥ¹(G, A)`** for a finitely generated `ℤ`-free discrete

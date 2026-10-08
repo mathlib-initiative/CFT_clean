@@ -139,15 +139,12 @@ theorem aSideStationaryLegOne_symm_apply
           (CFT.ProfiniteCup.tateProfiniteι A 1 (by norm_num) U₀) w := by
   rfl
 
--- Long proof (69 lines): the length is the stationary-layer setup (`U₀`, `htriv`, the finite
--- discrete topologies) that `nakayamaTateProfiniteOneAddEquiv` also builds internally, plus the
--- pointwise identification `hfun`. A construction fix would be for `ClassFormations.Reciprocity`
--- to export that stationary-layer choice as a definition (then `hfun` shrinks to the reflection
--- step); not done here, it re-elaborates a landed module with many dependents. The strategy
+-- Long proof (52 lines): the length is the finite discrete topologies on the two degree-`1`
+-- groups (needed to state `E` and the layer identity) plus the pointwise identification `hfun`,
+-- whose two halves are already one-line rewrites through API lemmas
+-- (`nakayamaTateProfiniteOneAddEquiv_apply`, `dualityPairing₁_reflection`,
+-- `finiteLayerDualityPairing₁_eq_pontryagin`); no further general lemma to extract. The strategy
 -- (exhibit the bijection `E`, prove `⇑thetaOne = ⇑E`) is direct and not circular.
--- `maxRecDepth`: the `rw [hNT, algDualPontryaginEquiv_symm_addPontryaginDualCongr]` step in
--- `key` exceeds the default recursion depth (measured: removing the option fails there).
-set_option maxRecDepth 4000 in
 /-- **Bijectivity of the degree-`1` adjoint pairing `θ₁`** (`dual:abstract` (i),
 `ℤ`-free branch, `i = 1`; `cf:nakayama-tate-profinite` stationary-limit clause).
 
@@ -163,16 +160,10 @@ theorem thetaOne_bijective (A C : Rep ℤ G) [Module.Finite ℤ A] [Module.Free 
     (hA : IsDiscrete A) (fmC : FormationModule C) (hCd : IsDiscrete C) :
     Function.Bijective (thetaOne A C fmC hCd) := by
   classical
-  -- Trivial-action stationary layer, identical to the one inside
-  -- `nakayamaTateProfiniteOneAddEquiv`.
-  set U₀ := (exists_openNormal_isFixedBy A hA
-    (by convert (inferInstance : Module.Finite ℤ A) using 2; exact Subsingleton.elim _ _)
-    ).choose with hU₀
-  have hfx := (exists_openNormal_isFixedBy A hA
-    (by convert (inferInstance : Module.Finite ℤ A) using 2; exact Subsingleton.elim _ _)
-    ).choose_spec
+  -- The trivial-action stationary layer at which `nakayamaTateProfiniteOneAddEquiv` is assembled.
+  set U₀ := nakayamaTateOneLayer A hA
   have htriv : ∀ (u : (U₀ : Subgroup G)) (a : A), A.ρ (u : G) a = a :=
-    fun u a => hfx a (u : G) u.2
+    nakayamaTateOneLayer_triv A hA
   -- Topology / finiteness on the module-side degree-1 group and its finite layer.
   let : TopologicalSpace ↥(tateProfinite A (2 - 1)) := aSideTopology A (2 - 1)
   have hMdisc : DiscreteTopology ↥(tateProfinite A (2 - 1)) := ⟨dite_eq_right (by norm_num)⟩
@@ -193,24 +184,14 @@ theorem thetaOne_bijective (A C : Rep ℤ G) [Module.Finite ℤ A] [Module.Free 
     apply AddMonoidHom.ext
     intro y
     -- NT side: unfold the equiv and pull the A-side leg back to `y` (dual bridge).
-    have hNT : nakayamaTateProfiniteOneAddEquiv A hA fmC x
-        = addPontryaginDualCongr
-            (show ↥(tateProfinite A (2 - 1)) ≃+
-                ↥(groupCohomology (Rep.quotientToInvariants A (U₀ : Subgroup G)) 1)
-              from aSideStationaryLegOne A U₀ htriv)
-            (finiteLayerDegOneTNPontryagin A fmC U₀ htriv
-              (homStationaryLegAddEquiv A hA fmC U₀ htriv x)) := by
-      simp only [nakayamaTateProfiniteOneAddEquiv, AddEquiv.trans_apply]
-      rfl
     have key : E x y
         = (algDualPontryaginEquiv
             ↥(groupCohomology (Rep.quotientToInvariants A (U₀ : Subgroup G)) 1)).symm
             (finiteLayerDegOneTNPontryagin A fmC U₀ htriv
               (homStationaryLegAddEquiv A hA fmC U₀ htriv x))
             (aSideStationaryLegOne A U₀ htriv y) := by
-      change (algDualPontryaginEquiv ↥(tateProfinite A (2 - 1))).symm
-          (nakayamaTateProfiniteOneAddEquiv A hA fmC x) y = _
-      rw [hNT, algDualPontryaginEquiv_symm_addPontryaginDualCongr]
+      rw [hE, AddEquiv.trans_apply, nakayamaTateProfiniteOneAddEquiv_apply,
+        algDualPontryaginEquiv_symm_addPontryaginDualCongr]
     -- theta side: reflect `thetaOne = dualityPairing₁` to the finite layer at `U₀`.
     have hLHS : thetaOne A C fmC hCd x y
         = finiteLayerDualityPairing₁ A C fmC U₀

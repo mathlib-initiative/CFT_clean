@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.nakayamaTateProfiniteOneAddEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Restructured the body from a tactic block with local `let U₀ := (exists_openNormal_isFixedBy …).choose` / `have htriv` to a term-mode `AddEquiv.trans` composite at the exported layer `nakayamaTateOneLayer A hA` (with `nakayamaTateOneLayer_triv`), and added the evaluation lemma `nakayamaTateProfiniteOneAddEquiv_apply` (`= addPontryaginDualCongr (aSideStationaryLegOne …) (finiteLayerDegOneTNPontryagin … (homStationaryLegAddEquiv … x))`), proved by `rw [nakayamaTateProfiniteOneAddEquiv, AddEquiv.trans_apply, AddEquiv.trans_apply]` (equation lemma, no defeq unfolding). The consumer `CFT.Duality.FreeBijectivityOne.thetaOne_bijective` now rewrites with it: its `hNT` (`simp only [nakayamaTateProfiniteOneAddEquiv, …]; rfl`) and the `change` in `key` are gone, and so is its `set_option maxRecDepth 4000 in`.",
+   "outcome": "Statement of nakayamaTateProfiniteOneAddEquiv unchanged; the consumer builds without the maxRecDepth option and is OK at .implicit; the new apply lemma and `nakayamaTateOneLayer_triv` (proved by `rw [nakayamaTateOneLayer]`) are OK at .implicit.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --cache none --out .lake/fb1.json CFT.Duality.FreeBijectivityOne -> thetaOne_bijective OK (only fail: inherited upstream-only algDualPontryaginEquiv_symm_addPontryaginDualCongr); python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/rec.json CFT.ClassFormations.Reciprocity -> nakayamaTateProfiniteOneAddEquiv_apply, nakayamaTateOneLayer_triv OK; hidden ours only the inherited recLayer_compatible"
+  }
+ ],
+ "reason": "A composite of three non-wrapper equivalences at a `Classical.choose` layer; not a transparent wrapper to tag, so the stationary layer is exported (`nakayamaTateOneLayer`) and the evaluation lemma is the single unfolding point (through the equation lemma).",
+ "task": "port-duality-l71-1-1",
+ "date": "2026-10-08"
+}

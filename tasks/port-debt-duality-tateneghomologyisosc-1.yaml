@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-duality-tateneghomologyisosc-1
 title: 'Debt reduction: CFT.Duality.TateNegHomologyIsoSc — 2 set_option, 0 erw: route the restriction.sc''Iso/restrictionLEIso
   reindexing through the ForMathlib object-level homologyIsoSc'' API, else reaffirm u'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/Duality/TateNegHomologyIsoSc.lean carries 2 scoped `backward.isDefEq.respectTransparency false in` markers (lines
@@ -87,3 +87,30 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-07, worker): both markers removed — RELOCATED, not reduced (rule 6). Counts before/after:
+  set_option_core 2 -> 0, respectTransparency 2 -> 0, erw 0 -> 0, change 0 -> 0. seamcheck before
+  (.lake/seams-before.json): 4 checked, 4 FAIL (2 declared, 2 hidden upstream-only), hidden ours 0. After
+  (.lake/seams-after.json): 7 checked (3 new private helpers), 1 OK, 6 FAIL all hidden upstream-only, declared 0,
+  hidden ours 0. sigdiff vs port/cft: rule 5 OK. Gate: GATE PASS.
+  Per site:
+  - correction_tail_eq (was l.127): flag gone. Proof = `refine (homologyMapIso_inv_homologyIsoSc'_inv_homologyMap … restrictionLEIso _).trans ?_`
+    (ForMathlib, import added), `hY : (sc'(φ).symm ≪≫ sc'Iso).inv = 𝟙 _` by `ShortComplex.hom_ext` + `simp only` with the
+    generated `restriction.sc'Iso_inv_τᵢ`/`ConnectData.restrictionLEIso_hom_f`/`restrictionXIso`/`eqToIso.*` then
+    `exact (eqToHom_trans _ _).trans (eqToHom_refl _ _)`, closed by the generic private `homologyMap_comp_eq_of_eq_id`.
+    Row still FAILs (statement-level: tate.sc'.homology vs inhomogeneousChains.sc'.homology through
+    `ConnectData.{cochainComplex,X,d}`), NOT-CAPTURED, needs_ours []. Annotated `…::upstream::correction_tail_eq`.
+  - tateNegIsoHomology_hom_eq_homologyIsoSc'_comp' (was l.185): flag gone. Closer = `homologyIsoSc'_inv_congr` (new private,
+    inverse of `_hom_congr`) + generic private `comp_eqToHom_comp_eqToHom_comp`. Row still FAILs (statement-level), needs
+    shrank (no `Eq.mpr`/`eqToHom`), needs_ours []. Annotated `…::upstream::tateNegIsoHomology_hom_eq_homologyIsoSc'_comp'`.
+  - The four old `…::backward.isDefEq.respectTransparency=false::…` annotation entries (occurrences + gate layer) are removed,
+    as in the PresentationHomologyIso precedent. No definition verdicts (every load-bearing constant is Mathlib).
+  Lessons:
+  - Next time, check `Meta.check`-based probes: `Meta.check` forces `.all` transparency, so a hand-written "is the statement
+    type-correct at .implicit" probe built on it always says OK — read the flag-free build's "Full error" tail instead
+    (TechDebt.md Part II §8 statement-seam bullet).
+  - Next time, for a `homologyMap (𝟙 _)` / `(a ≫ eqToHom h) ≫ eqToHom h' ≫ b` crossing a statement-level junction, a 2-line
+    generic private lemma over an arbitrary category, applied with `exact`, removes the flag in one try; even
+    `Eq.trans (congrArg homologyMap hY) (homologyMap_id _)` fails flag-free (implicit args unified strictly).
+  - Next time, use `ShortComplex.hom_ext _ _ ?_ ?_ ?_`, not `ext`, on `ModuleCat` short-complex maps: `ext` goes elementwise
+    and the `eqToHom` closers no longer apply.

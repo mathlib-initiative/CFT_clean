@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-cofinallayerhomtnnonposstepc-1
 title: 'Debt reduction: CofinalLayerHomTNNonposStepC — 2 set_option, 5 erw: repoint trivialQuotInvIso api-lemma; reverify
   upstream Rep.ihom/ihom junction'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'All 2 scoped-core set_option (both backward.isDefEq.respectTransparency.types false) and all 5 erw already carry
@@ -104,3 +104,27 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 5, "change": 1, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-08 (worker). Counts before → after (module CofinalLayerHomTNNonposStepC):
+  set_option core 2 → 2, erw 5 → 4, change 1 → 1. Full build green, GATE PASS, sigdiff vs port/cft rule 5 OK.
+
+  Per-site outcome:
+  | site | line (old) | outcome |
+  | 1 `.types` flag on fixedRepMap_ihomTrivialObjIso_comp_evalZC | 99 | FLIPPED construction→upstream [CategoryTheory.ihom]: closing `show … (trivialQuotInvIso U).symm.hom … 1 = 1 from rfl` replaced by `rw [IntertwiningMap.toLinearMap_apply, trivialQuotInvIso_symm_hom_hom_apply, trivialQuotInvLinearEquiv_symm_apply_coe]` (two new rfl API lemmas in CofinalLayerF2Collapse); seamcheck --cache none needs_ours [trivialQuotInvIso] → []. Flag still load-bearing: deleting it breaks `erw [Rep.hom_inv_leftUnitor]` (pattern `Hom.hom (λ_ ?m).inv` not found). |
+  | 2 erw Rep.hom_inv_leftUnitor | 143 | re-confirmed upstream (rw fails, one site per compile) |
+  | 3 erw TensorProduct.uncurry_apply | 148 | re-confirmed upstream |
+  | 4 erw ihomPreIso_hom_hom_apply | 150 | REMOVED: plain `rw [ihomPreIso_hom_hom_apply_ihom]`, new Rep.ihom-spelled API lemma in CofinalLayerHomTNNonposRecon (verdict file ihomPreIso updated) |
+  | 5 erw Rep.tensorHomEquiv_apply | 172 | re-confirmed upstream (annotation key renumbered ::3 → ::2) |
+  | 6 erw Rep.hom_ofHom | 174 | re-confirmed upstream (key ::4 → ::3) |
+  | 7 `.types` flag on tateCohMap_fixedRepMap_tateZeroπ_eq_domainEvalSrc | 189 | re-confirmed upstream: needs [CategoryTheory.ihom], needs_ours []; deleting it breaks the closing `congrArg … hz` (Application type mismatch) |
+
+  Verdict files updated: CFT.ClassFormations.trivialQuotInvIso (api-lemma, inverse direction added),
+  CFT.ClassFormations.ihomPreIso (tagged; extra api lemma). CFT.FiniteReciprocity.ihomPreIso_hom_hom_apply_ihom
+  (NakayamaPairingGroupIso) is now a same-statement duplicate of the new CFT.ClassFormations lemma; left in place
+  (statement preservation), could be re-proved as an alias.
+
+  Lessons:
+  - Next time an `erw [foo_apply]` fails only because the goal carries `Rep.ihom` and the lemma `CategoryTheory.ihom`, grep the whole tree for a `_ihom`-suffixed restatement first (one existed in FiniteReciprocity, outside the import closure); restating it beside the original definition turned the erw into plain `rw` in one compile.
+  - Next time a construction annotation names a `Rep.mkIso` iso only through a closing `show … from rfl`, write the inverse-direction `_symm_hom_hom_apply` rfl lemma (plus a coe lemma for the underlying LinearEquiv) — it drops the definition from needs_ours even when the flag must stay for an upstream junction.
+  - Watch for annotation key renumbering: erw keys are `::n` by occurrence order in the declaration, so removing a middle `erw` shifts every later key; rewrite annotations.json in place (load, rebuild in original order, dump indent=1, ensure_ascii=False) rather than pop/append, which reorders the file.
+

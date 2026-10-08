@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.negDegSeamDiffCanon",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "In `negDegSeamPullbackCanon_isCocycle` the `hkey` step ended `rw [… dualStandardComplexValueEquiv_d_apply]; rfl`, the `rfl` unfolding `negDegSeamDiffCanon` against the `insertNth` sum; it is now `rw [… dualStandardComplexValueEquiv_d_apply, negDegSeamDiffCanon]` (same fix as the `negDegSeamDiff` verdict on the section-carrying twin `negDegSeamPullback_isCocycle`).",
+   "outcome": "WORKS: before, the captured hidden row `negDegSeamPullbackCanon_isCocycle` needed {negDegSeamDiffCanon, Function.Injective}; after it needs only `Function.Injective` (Mathlib convention, needs_ours []).",
+   "evidence": "before: seam-baseline.json + .lake/seams.json on the unmodified module (captured hidden row with needs_ours [CFT.Foundations.negDegSeamDiffCanon]); after: .lake/seams2.json (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --cache none --upstream superset-ours --uncaptured-ours-check-units 1000000 --out .lake/seams2.json CFT.Foundations.TateConnectingReprNegGeneral`, after `lake build CFT.Foundations.TateConnectingReprNegGeneral` green): the row is no longer a FAIL with ours needs — it remains only on Function.Injective."
+  }
+ ],
+ "reason": "Not a wrapper (the alternating `insertNth` sum of `negDegSeamLiftCanon`), so not tagged; its interface is the equation lemma `rw [negDegSeamDiffCanon]` plus `negDegSeamDiffCanon_normHom_eq_zero`, `negDegSeamDiffCanon_equivariant`, `negDegSeamPullbackCanon_spec`.",
+ "task": "port-debt-foundations-tateconnectingreprneggeneral-1",
+ "date": "2026-10-07"
+}

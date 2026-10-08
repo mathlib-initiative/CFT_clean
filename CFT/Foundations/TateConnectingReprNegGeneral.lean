@@ -485,10 +485,8 @@ lemma negDegSeamLift_cons_eval (s0 : G) (τ : Fin (n + 1) → G) (t : G) :
     induction i using Fin.cases with
     | zero => simp [Pi.smul_apply, smul_eq_mul, Fin.cons_zero, inv_mul_cancel]
     | succ j => simp [Pi.smul_apply, smul_eq_mul, Fin.cons_succ]
-  unfold negDegSeamLift
-  simp only [Fin.cons_zero]
-  rw [harg]
-  rfl
+  rw [negDegSeamLift, Fin.cons_zero, harg]
+  exact ind_ρ_apply A s0 t _
 
 -- blueprint.tex foundations:dim-shift ; cup:tate-explicit (Prop. 2.14, case p ≤ -2)
 /-- **`ker ν` membership of the seam residual.** The residual
@@ -510,7 +508,6 @@ lemma negDegSeamLift_sub_single_mem_kerNorm (τ : Fin (n + 2) → G) :
     map_sub _ _ _
   rw [hsub, normHom_negDegSeamLift, normHom_negSeamCanonSingle, sub_self]
 
-set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex foundations:dim-shift ; cup:tate-explicit (Prop. 2.14, case p ≤ -2)
 /-- **Section split of the seam differential.**  The alternating `insertNth` sum
 `negDegSeamDiff` equals the alternating sum of the pure `ker ν` residuals: the
@@ -606,7 +603,6 @@ lemma normHom_negDegSeamLiftCanon (τ : Fin (n + 2) → G) :
       from Rep.EquivariantValueFun.apply_smul x (τ 0)⁻¹ τ,
     ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The canonical lift is `G`-equivariant.  Same proof as
 `negDegSeamLift_equivariant`: the `τ 0`-normalisation carries the equivariance,
 independently of the (here canonical) section. -/
@@ -731,8 +727,7 @@ lemma negDegSeamPullbackCanon_isCocycle
     apply Subtype.ext
     funext c
     rw [dualStandardComplexValueEquiv_comp_apply, LinearEquiv.apply_symm_apply,
-      negDegSeamPullbackCanon_spec, dualStandardComplexValueEquiv_d_apply]
-    rfl
+      negDegSeamPullbackCanon_spec, dualStandardComplexValueEquiv_d_apply, negDegSeamDiffCanon]
   rw [IsCompleteResolutionCocycle, ← cancel_mono (shiftDownShortComplex A).f, zero_comp,
     Category.assoc, hkey, ← Category.assoc, HomologicalComplex.d_comp_d, zero_comp]
 

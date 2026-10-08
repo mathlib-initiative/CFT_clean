@@ -11,9 +11,14 @@
    "fix": "rfl bridge `precompIH_hom_toLinearMap : (precompIH f B).hom.toLinearMap = LinearMap.lcomp k B.V f.hom.toLinearMap` to let `ihom_shortExact_of_injective` use Mathlib's `LinearMap.exact_lcomp_of_exact_of_surjective`",
    "outcome": "abandoned: `rw` cannot find the pattern (the coercion is of the IntertwiningMap itself; `Tactic rewrite failed: Did not find an occurrence of the pattern (Rep.Hom.hom (precompIH ?f ?B)).toLinearMap … target expression is not type-correct under the implicit transparency level`)",
    "evidence": "lake build CFT.Triviality.HomTensor, error at the middle-exactness bullet (port-triviality-l20-1 session)"
+  },
+  {
+   "fix": "Re-prove `pre_app_eq_precompIH` without unfolding `precompIH` at all: `Rep.hom_ext` / `IntertwiningMap.ext` / `LinearMap.ext fun φ => Eq.trans ?_ (precompIH_hom_apply f B φ).symm` then `rfl` on the Mathlib-only side; apply `precompIH_hom_apply` as a term (never `rw`) in `ihom_shortExact_of_injective`. Both `respectTransparency.types false` flags and both `change`s removed. (The previous `simp only [precompIH]; rfl` was a dsimp-style rfl rewrite: the ours-blocked `.default` check FAILED on it, i.e. it unfolded `precompIH` by defeq.)",
+   "outcome": "builds flag-free; seamcheck: `pre_app_eq_precompIH` uncaptured with ours-blocked `.default` check OK (no CFT definition load-bearing), `ihom_shortExact_of_injective` captured with needs_ours = []; both rows annotated `upstream` (RELOCATED, Mathlib's `ihom` vs `Rep.ihom` carrier spelling in the statements)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --uncaptured-ours-check-units 1000000 --out .lake/seams.json CFT.Triviality.HomTensor (task port-debt-triviality-homtensor-1)"
   }
  ],
- "reason": "`precompIH` is a concrete construction (`Rep.ofHom ⟨LinearMap.lcomp …, equivariance proof⟩`), not a wrapper of an existing morphism, so it is not tagged; consumers use `precompIH_hom_apply` / the equation lemma. The residual seams around it are Mathlib's `Rep.ihom`/`ihom` spelling (upstream).",
- "task": "port-triviality-l20-1",
- "date": "2026-10-02"
+ "reason": "`precompIH` is a concrete construction (`Rep.ofHom ⟨LinearMap.lcomp …, equivariance proof⟩`), not a wrapper of an existing morphism, so it is not tagged; consumers use `precompIH_hom_apply` / the equation lemma. The residual seams around it are Mathlib's `Rep.ihom`/`ihom` spelling (upstream). Consumers now reach it only through `precompIH_hom_apply` (applied as a term), so no proof unfolds it (port-debt-triviality-homtensor-1).",
+ "task": "port-debt-triviality-homtensor-1",
+ "date": "2026-10-07"
 }

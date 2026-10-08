@@ -1341,21 +1341,22 @@
   "test_now": false,
   "depends_on": []
  },
- "CFT.Triviality.HomTensor::backward.isDefEq.respectTransparency.types=false::ihom_shortExact_of_injective": {
+ "CFT.Triviality.HomTensor::upstream::ihom_shortExact_of_injective": {
   "cause": "upstream",
   "needs": [
-   "Rep.ihom",
-   "CategoryTheory.ihom"
+   "CategoryTheory.ihom",
+   "Rep.ihom"
   ],
-  "note": "Mathlib's `Rep.ihom A` vs the monoidal-closed `ihom A` carrier spelling: the `(CFT.Cup.dualSC S B).map (forget₂ …)` objects are `(ihom _).obj B` while `precompIH`/`LinearMap` arguments live on `(Rep.ihom _).obj B` = `_ →ₗ[k] B.V`. Removing the marker breaks the `rw [ShortComplex.map_g, dualSC_g, pre_app_eq_precompIH, Rep.forget₂_moduleCat_map] at hx₂` and the `Rep.mono_iff_injective`/`Rep.epi_iff_surjective` rewrites (`Did not find an occurrence of the pattern … target expression is not type-correct under the implicit transparency level`, measured in task port-triviality-l20-1). seamcheck: needs only Mathlib constants (Rep.ihom, CategoryTheory.ihom, Function.Exact, …)."
+  "note": "RELOCATED (task port-debt-triviality-homtensor-1): the former `set_option backward.isDefEq.respectTransparency.types false in` and both `change` bridges are gone. The `(CFT.Cup.dualSC S B).map (forget₂ …)` objects are `(ihom _).obj B` while `precompIH` / `LinearMap` arguments live on `(Rep.ihom _).obj B` = `_ →ₗ[k] B.V`; `rw` with `precompIH_hom_apply`, `Rep.forget₂_moduleCat_map`, `Rep.mono_iff_injective`, `LinearMap.mem_ker`, `Submodule.liftQ_apply` fails on those carriers (`target expression is not type-correct under the implicit transparency level`), so the proof now applies those lemmas as terms (`(precompIH_hom_apply S.f B x₂).symm.trans hx₂`, `(Rep.mono_iff_injective _).2`, `LinearMap.congr_fun`, `Submodule.liftQ_apply _ _ _`), elaborated at default transparency. The row still fails the `.implicit` re-check on Mathlib constants only (seamcheck, captured: Function.Exact, Rep.ihom, CategoryTheory.ihom, Set.range, Function.Injective, Function.Surjective; needs_ours = []): Mathlib's two spellings of the internal-hom carrier (`CategoryTheory.ihom` is a plain def)."
  },
- "CFT.Triviality.HomTensor::backward.isDefEq.respectTransparency.types=false::pre_app_eq_precompIH": {
+ "CFT.Triviality.HomTensor::upstream::pre_app_eq_precompIH": {
   "cause": "upstream",
   "needs": [
+   "CategoryTheory.ihom",
    "Rep.ihom",
-   "CategoryTheory.ihom"
+   "CategoryTheory.MonoidalClosed.pre"
   ],
-  "note": "`MonoidalClosed.uncurry (precompIH f B)` requires `(Rep.ihom Y).obj B ⟶ _` to be read as `(ihom Y).obj B ⟶ _` (Mathlib's `Rep.ihom` is not implicit-reducible). Without the marker `rw [MonoidalClosed.uncurry_pre, MonoidalClosed.uncurry_eq]` fails (`Application type mismatch … expected ((ihom Y).obj B).Hom ((ihom X).obj B)`, measured in port-triviality-l20-1). The final step unfolds `precompIH` through its equation lemma (`simp only [precompIH]`), not by defeq; seamcheck does not capture a minimal set for this theorem (captured=false) and lists `CFT.precompIH` only in the unminimised record — verdict dashboard/definitions/CFT.precompIH.json."
+  "note": "RELOCATED (task port-debt-triviality-homtensor-1): the former `set_option backward.isDefEq.respectTransparency.types false in` on this theorem is gone; the proof now reaches `precompIH` only through its API lemma `precompIH_hom_apply` (`Rep.hom_ext` / `IntertwiningMap.ext` / `LinearMap.ext`, then `Eq.trans ?_ (precompIH_hom_apply f B φ).symm` and a closing `rfl` that unfolds Mathlib's `MonoidalClosed.pre`/`ihom` only). The row still fails the `.implicit` re-check because the statement itself is typed only up to Mathlib's two spellings of the internal-hom carrier: `(MonoidalClosed.pre f).app B : (ihom Y).obj B ⟶ (ihom X).obj B` vs `precompIH f B : (Rep.ihom Y).obj B ⟶ (Rep.ihom X).obj B` (`CategoryTheory.ihom` is a plain def). seamcheck: captured=false (minimiser does not converge), ours-blocked `.default` check OK (no `CFT` definition is load-bearing; `CFT.precompIH` appears only in the unminimised trace). Verdict for `CFT.precompIH`: dashboard/definitions/CFT.precompIH.json (api-lemma)."
  },
  "_comment": "Curated analysis per set_option/sorry occurrence, keyed by module::option=value::decl. generate.py joins these onto the live scan; keys with no matching occurrence are reported as resolved.",
  "updated": "2026-08-25",

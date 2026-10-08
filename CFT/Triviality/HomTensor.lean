@@ -558,27 +558,18 @@ noncomputable def precompIH {X Y : Rep k H} (f : X ⟶ Y) (B : Rep k H) :
     (φ : Y.V →ₗ[k] B.V) :
     (precompIH f B).hom.toLinearMap φ = φ ∘ₗ f.hom.toLinearMap := rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The precomposition natural transformation `MonoidalClosed.pre f` evaluated at
 `B` is precomposition by `f` (`precompIH`): the adjoint transposes agree on the
 evaluation pairing. This makes the contravariant internal-hom maps concrete. -/
 -- blueprint.tex triviality:hom-tensor (clause 1): `pre f` is precomposition
 theorem pre_app_eq_precompIH {X Y : Rep k H} (f : X ⟶ Y) (B : Rep k H) :
     (MonoidalClosed.pre f).app B = precompIH f B := by
-  apply MonoidalClosed.uncurry_injective
-  rw [MonoidalClosed.uncurry_pre, MonoidalClosed.uncurry_eq]
+  -- `precompIH` is reached only through its API lemma `precompIH_hom_apply`; the closing `rfl`
+  -- unfolds Mathlib's `MonoidalClosed.pre` / `ihom` alone. The statement itself is typed only up
+  -- to Mathlib's `Rep.ihom` vs `ihom` carrier spelling (the upstream seam).
   apply Rep.hom_ext
   apply Representation.IntertwiningMap.ext
-  rw [Rep.hom_comp_toLinearMap, Rep.hom_comp_toLinearMap]
-  apply TensorProduct.ext'
-  intro x φ
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, Rep.hom_whiskerRight, Rep.hom_whiskerLeft,
-    Representation.IntertwiningMap.toLinearMap_rTensor,
-    Representation.IntertwiningMap.toLinearMap_lTensor,
-    LinearMap.rTensor_tmul, LinearMap.lTensor_tmul]
-  -- Unfold `precompIH` through its equation lemma; the remaining `rfl` only unfolds Mathlib's
-  -- `Rep.ofHom` / `ihom.ev` (the `Rep.ihom` vs `ihom` spelling is the upstream seam).
-  simp only [precompIH]
+  refine LinearMap.ext fun φ => Eq.trans ?_ (precompIH_hom_apply f B φ).symm
   rfl
 
 theorem dualSC_f (S : ShortComplex (Rep k H)) (B : Rep k H) :
@@ -587,7 +578,6 @@ theorem dualSC_f (S : ShortComplex (Rep k H)) (B : Rep k H) :
 theorem dualSC_g (S : ShortComplex (Rep k H)) (B : Rep k H) :
     (CFT.Cup.dualSC S B).g = (MonoidalClosed.pre S.f).app B := rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **`triviality:hom-tensor`(1), exactness input (module-injective form)** — for
 `B.V` an injective `k`-module the contravariant functor `Hom(-, B)` sends a short
 exact sequence to a short exact sequence: `0 → Hom(S.X₃,B) → Hom(S.X₂,B) →
@@ -599,13 +589,13 @@ factors through `S.g`), and epi from injectivity of `B.V` (`Module.Injective`: a
 map out of `S.X₁` extends along the mono `S.f`). The `G`-action is functorial, so
 these module-level facts give short exactness in `Rep k G`. -/
 -- blueprint.tex triviality:hom-tensor (clause 1): Hom(-,B) exact for B injective
--- Length (~44 lines): three independent module-level facts (middle exactness, mono, epi).
+-- Length (~38 lines): three independent module-level facts (middle exactness, mono, epi).
 -- Mathlib's `LinearMap.exact_lcomp_of_exact_of_surjective` / `lcomp_injective_of_surjective`
 -- would replace the first two bullets, but the goals are stated on `Rep.ihom` carriers while
 -- the coercion of `(precompIH f B).hom` is not syntactically an `lcomp`: rewriting with an
 -- `rfl` bridge `(precompIH f B).hom.toLinearMap = LinearMap.lcomp …` fails (motive not
--- found; the `Rep.ihom`/`ihom` mismatch is the upstream seam this theorem declares). Not
--- circular; kept as is.
+-- found; the `Rep.ihom`/`ihom` mismatch is the upstream seam annotated for this theorem; the
+-- proof therefore applies `precompIH_hom_apply` as a term, never `rw`). Not circular; kept as is.
 theorem ihom_shortExact_of_injective {S : ShortComplex (Rep k H)}
     (hS : S.ShortExact) (B : Rep k H) [Module.Injective k B.V] :
     (CFT.Cup.dualSC S B).ShortExact := by
@@ -620,39 +610,32 @@ theorem ihom_shortExact_of_injective {S : ShortComplex (Rep k H)}
     rw [← (CFT.Cup.dualSC S B).exact_map_iff_of_faithful (forget₂ (Rep k H) (ModuleCat k))]
     rw [ShortComplex.moduleCat_exact_iff]
     intro x₂ hx₂
-    rw [ShortComplex.map_g, dualSC_g, pre_app_eq_precompIH, Rep.forget₂_moduleCat_map] at hx₂
-    have hx2' : x₂ ∘ₗ S.f.hom.toLinearMap = 0 := by
-      rw [← precompIH_hom_apply]; exact hx₂
+    rw [ShortComplex.map_g, dualSC_g, pre_app_eq_precompIH] at hx₂
+    have hx2' : x₂ ∘ₗ S.f.hom.toLinearMap = 0 := (precompIH_hom_apply S.f B x₂).symm.trans hx₂
     have hKle : LinearMap.ker S.g.hom.toLinearMap ≤ LinearMap.ker x₂ := by
       intro v hv
       obtain ⟨w, rfl⟩ := (hex v).1 (LinearMap.mem_ker.1 hv)
-      rw [LinearMap.mem_ker]
-      have := congrArg (fun t => t w) hx2'
-      simpa using this
+      exact LinearMap.mem_ker.2 ((LinearMap.congr_fun hx2' w).trans (LinearMap.zero_apply w))
     refine ⟨(LinearMap.ker S.g.hom.toLinearMap).liftQ x₂ hKle ∘ₗ
       (S.g.hom.toLinearMap.quotKerEquivOfSurjective hsurj).symm.toLinearMap, ?_⟩
-    rw [ShortComplex.map_f, dualSC_f, pre_app_eq_precompIH, Rep.forget₂_moduleCat_map]
-    change (precompIH S.g B).hom.toLinearMap _ = x₂
-    rw [precompIH_hom_apply]
-    refine LinearMap.ext fun y => ?_
+    rw [ShortComplex.map_f, dualSC_f, pre_app_eq_precompIH]
+    refine (precompIH_hom_apply S.g B _).trans (LinearMap.ext fun y => ?_)
     rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
-      LinearMap.quotKerEquivOfSurjective_symm_apply, Submodule.liftQ_apply]
+      LinearMap.quotKerEquivOfSurjective_symm_apply]
+    exact Submodule.liftQ_apply _ _ _
   · -- mono: precomposition by the epi `S.g` is injective
-    rw [dualSC_f, pre_app_eq_precompIH, Rep.mono_iff_injective]
-    intro φ ψ h
-    have h' : φ ∘ₗ S.g.hom.toLinearMap = ψ ∘ₗ S.g.hom.toLinearMap := by
-      rw [← precompIH_hom_apply, ← precompIH_hom_apply]; exact h
+    rw [dualSC_f, pre_app_eq_precompIH]
+    refine (Rep.mono_iff_injective _).2 fun φ ψ h => ?_
+    have h' : φ ∘ₗ S.g.hom.toLinearMap = ψ ∘ₗ S.g.hom.toLinearMap :=
+      (precompIH_hom_apply S.g B φ).symm.trans (h.trans (precompIH_hom_apply S.g B ψ))
     refine LinearMap.ext fun y => ?_
     obtain ⟨x, rfl⟩ := hsurj y
-    simpa using congrArg (fun t => t x) h'
+    exact LinearMap.congr_fun h' x
   · -- epi: injectivity of `B.V` extends maps along the mono `S.f`
-    rw [dualSC_g, pre_app_eq_precompIH, Rep.epi_iff_surjective]
-    intro ψ
+    rw [dualSC_g, pre_app_eq_precompIH]
+    refine (Rep.epi_iff_surjective _).2 fun ψ => ?_
     obtain ⟨φ, hφ⟩ := Module.Injective.out (R := k) (Q := B.V) S.f.hom.toLinearMap hfinj ψ
-    refine ⟨φ, ?_⟩
-    change (precompIH S.f B).hom.toLinearMap φ = ψ
-    rw [precompIH_hom_apply]
-    exact LinearMap.ext fun x => hφ x
+    exact ⟨φ, (precompIH_hom_apply S.f B φ).trans (LinearMap.ext fun x => hφ x)⟩
 
 end HomContravariantExact
 

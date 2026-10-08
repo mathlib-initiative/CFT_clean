@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-triviality-homtensor-1
 title: 'Debt reduction: CFT/Triviality/HomTensor.lean — 2 set_option, 0 erw: resolve or re-confirm the Rep.ihom vs ihom carrier
   seam on precompIH/pre'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/Triviality/HomTensor.lean has 2 scoped core set_option sites (both `backward.isDefEq.respectTransparency.types
@@ -86,3 +86,30 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 2, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-07 (worker):
+  Counts before -> after: set_option (core) 2 -> 0; erw 0 -> 0; change 2 -> 0.
+  Per-site outcome:
+  | site | decl | outcome |
+  |---|---|---|
+  | 561 | pre_app_eq_precompIH | flag removed; RELOCATED -> `CFT.Triviality.HomTensor::upstream::pre_app_eq_precompIH` |
+  | 590 | ihom_shortExact_of_injective | flag + both `change`s removed; RELOCATED -> `CFT.Triviality.HomTensor::upstream::ihom_shortExact_of_injective` |
+  Both rows still fail the `.implicit` re-check on Mathlib constants only, because the statements themselves mix
+  `(ihom _).obj B` and `(Rep.ihom _).obj B` (CategoryTheory.ihom is a plain def). These are relocations, not reductions.
+  How: `pre_app_eq_precompIH` is now `Rep.hom_ext`/`IntertwiningMap.ext`/`LinearMap.ext fun φ => Eq.trans ?_
+  (precompIH_hom_apply f B φ).symm` + `rfl` (Mathlib-only side). In `ihom_shortExact_of_injective` every lemma that used
+  to be `rw`-ed on an ihom-carrier term (`precompIH_hom_apply`, `Rep.forget₂_moduleCat_map`, `Rep.mono/epi_iff_*`,
+  `LinearMap.mem_ker`, `Submodule.liftQ_apply`) is applied as a term instead (default-transparency elaboration).
+  Seamcheck before: pre_app_eq_precompIH declared, uncaptured; ihom_shortExact_of_injective declared, needs_ours [].
+  After (--uncaptured-ours-check-units 1000000): pre_app_eq_precompIH hidden, uncaptured, blockours OK (needs_ours
+  lists CFT.precompIH only in the unminimised trace); ihom_shortExact_of_injective hidden, captured, needs_ours [];
+  hidden ours = 0. The other 5 FAIL rows are Mathlib-only (kernelSequence/ihom), unchanged. Restating precompIH's
+  codomain was not tried (it would change a def signature; rule 5). sigdiff vs port/cft: rule 5 OK.
+  Lessons:
+  - Next time, check an uncaptured row with `--uncaptured-ours-check-units 1000000`: the prior `simp only [<def>]; rfl`
+    on an rfl-equation lemma is a dsimp/defeq unfold of our def (blockours FAIL), not a rewrite — reach the def through
+    its `_apply` API lemma via `Eq.trans ?_ (api_lemma …).symm` instead.
+  - Next time a `respectTransparency.types false` flag only serves `rw` on terms whose type uses a different (defeq)
+    Mathlib spelling (`ihom` vs `Rep.ihom`), apply the lemmas as terms (`(lem _).2`, `.trans`, `LinearMap.congr_fun`)
+    instead of `rw`/`simpa`: elaboration unifies at default and the flag disappears without any `change`.
+

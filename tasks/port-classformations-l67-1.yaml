@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l67-1
 title: "Port 2 ClassFormations module(s), import level 67, slab 19: CofinalLayerHomTNNonposRelativeNTNatural, NakayamaTatePosColimitLeg"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l08-1, port-classformations-l55-1, port-classformations-l57-1, port-classformations-l58-1, port-classformations-l63-1, port-classformations-l64-1, port-classformations-l64-2, port-classformations-l65-1, port-classformations-l66-1]
 summary: "Port 2 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."
@@ -56,3 +56,27 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  Session 2026-10-08 (worktree_000627): both modules ported, green, GATE PASS.
+  - CofinalLayerHomTNNonposRelativeNTNatural: retired `fixedRep` -> `Rep.quotientToInvariants` (RETIREMENT_MAP row,
+    TechDebt §C4); the `open CFT.ProfiniteCohomology (fixedRep IsFixedBy)` list shrank to `(IsFixedBy)`.
+    Per-declaration options measured: `maxHeartbeats 800000` load-bearing (400000: `timeout at whnf` at the
+    declaration), `maxRecDepth 4000` and `synthInstance.maxHeartbeats 100000` not load-bearing (dropped).
+    Instance block replaced by the extracted `module_finite_fixedRep`/`module_free_fixedRep` (as in
+    `CofinalLayerHomTNNonposASideTransportRecon`); the four inline `htriv` proofs became the private lemma
+    `map_mk'_self_triv`; the `hφψ` argument is inferred (`genuineCoeffDescent_eq_genuinePhiOfPsi _ _ _ _ _ _`).
+    Proof 182 -> ~110 lines; the rule-6 comment above it justifies the rest (instance telescope, `hfac` bridges,
+    `D`-side data `rw` cannot infer). `omit [TotallyDisconnectedSpace G] in` (unused-section-variable linter, as the
+    siblings). seamcheck: the theorem is a declared (heartbeat-marker), uncaptured DEFAULT-FAIL row whose unminimised
+    trace names `IsFundamentalClass` (verdict api-lemma) and `cofinalLayerNakayamaTatePontryaginEquiv`; see the
+    `maxHeartbeats=800000` annotation for the ours-blocked probe result.
+  - NakayamaTatePosColimitLeg: no retired names. `maxRecDepth 4000` on `cofinalPosLayerAddNatIso` is load-bearing
+    (without it: `maximum recursion depth has been reached` at 169:12); `<;>` -> `;` (linter). No seams.
+  Lessons:
+  - Next time, `pkill -f <pattern>` from the bash tool kills your own shell when the pattern also occurs in the
+    command line (exit -15, the rest of the command lost): kill by PID from `pgrep -af "<worktree>/.lake/se"`.
+  - Next time, a `set_option maxHeartbeats N in` must be the outermost command wrapper with its reason comment
+    directly after it (`set_option … in` / `-- why` / `omit … in` / docstring); `omit … in` above it triggers
+    "Unscoped option maxHeartbeats is not allowed", and a comment above it triggers the maxHeartbeats-comment linter.
+  - Next time, look for a sibling module's extracted instance lemmas (`module_finite_fixedRep`/`module_free_fixedRep`)
+    before cleaning a 50-line `haveI` telescope: the cofinal family repeats the same block verbatim.

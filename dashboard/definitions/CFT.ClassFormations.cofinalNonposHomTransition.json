@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.cofinalNonposHomTransition",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in its defining module CFT/ClassFormations/NakayamaTateNonposLayerNatural.lean (body: `((tateProfiniteDiagram ((Rep.ihom A).obj C) i hi).map ((trivializingProperty A).ι.map f)).hom.toAddMonoidHom.toMultiplicative`)",
+   "outcome": "the ours-blocked probe of `cofinalNonposReducedHomTransition_eq_finiteHeartHomDeflationMul_hfixCFree` (CofinalLayerHomTNNonposCoeffClause) goes from FAIL to OK; full `lake build` green (5180 jobs)",
+   "evidence": "BLOCK_UNITS=4000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ClassFormations.CofinalLayerHomTNNonposCoeffClause CFT.ClassFormations.cofinalNonposReducedHomTransition_eq_finiteHeartHomDeflationMul_hfixCFree: before the tags FAIL (1586 s; untruncated re-run .lake/seamcheck/blockours-cc-full.rows: `ARG Eq.mpr (id …)` -- the cast of the first `simp only [cofinalNonposEL, …, cofinalNonposHomTransition, …] at happ ⊢`, a definitional (rfl-lemma) step, has the unfolded goal as its type while the stated goal is spelled with `cofinalNonposEL`/`cofinalNonposReducedHomTransition`); after tagging `cofinalNonposEL` and `cofinalNonposHomTransition`: OK (1723 s)"
+  }
+ ],
+ "reason": "Transparent wrapper: the `Multiplicative` form of the tagged `tateProfiniteDiagram`'s `map` at a subsystem morphism. No choice, limit or proof-relevant data.",
+ "task": "port-classformations-l66-1",
+ "date": "2026-10-09"
+}

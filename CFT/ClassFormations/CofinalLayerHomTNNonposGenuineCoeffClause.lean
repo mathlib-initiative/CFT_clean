@@ -84,6 +84,10 @@ whose input lives over the `res q̄ A^W` coefficient.  Uses only the A-trivialit
 coefficient forces an ascribed-vs-inferred `whnf` that is prohibitively expensive
 (cf. the note on `cofinalNonposCoeffTransportTate`). -/
 -- blueprint.tex cf:nakayama-tate-profinite (i ≤ 0, A-slot input transport T^A_V)
+-- `@[implicit_reducible]`: a transparent wrapper (one `Functor.mapIso` of the tagged
+-- `residualNonposHomCoeffReconGenuine`); consumers identify `T^A_V y` with the
+-- `coeffModuleTateHomMap` transport of `y` (PORT_STANDARD.md rule 2).
+@[implicit_reducible]
 noncomputable def cofinalNonposGenuineAInputTransport (i : ℤ)
     (V W : OpenNormalSubgroup G)
     (hVW : (V : Subgroup G) ≤ (W : Subgroup G))

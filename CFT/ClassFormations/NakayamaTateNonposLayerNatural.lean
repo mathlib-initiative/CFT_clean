@@ -274,6 +274,10 @@ layer, for a morphism `f : V ⟶ W` of the trivializing subsystem (so
 `MonoidHom` on the `Multiplicative` layers — the source side of the naturality
 square. -/
 -- blueprint.tex cf:nakayama-tate-profinite (i ≤ 0, Hom-side deflation transition)
+-- `@[implicit_reducible]`: a transparent wrapper (the `Multiplicative` form of the tagged
+-- `tateProfiniteDiagram`'s `map`); consumers unfold it by `simp only`, a definitional step
+-- (PORT_STANDARD.md rule 2).
+@[implicit_reducible]
 noncomputable def cofinalNonposHomTransition (i : ℤ) (hi : i ≤ 0)
     {V W : (trivializingProperty A).FullSubcategory} (f : V ⟶ W) :
     Multiplicative ↥((_root_.tateCohomologyFunctor i).obj
@@ -451,6 +455,11 @@ consumes it directly. -/
 the ascription is intentionally omitted so the `Fintype`/`DecidableEq (Q_U)`
 instances chosen in the body are carried by the type (ELABORATION.md technique 4). -/
 -- blueprint.tex cf:nakayama-tate-profinite (i ≤ 0, cofinal trivial-action coeff iso eL)
+-- `@[implicit_reducible]`: a transparent wrapper (one application of the tagged
+-- `cofinalLayerCoeffEquiv` under local `Fintype`/`DecidableEq`/finiteness instances and the
+-- Prop argument `htriv`); consumers unfold it by `simp only`, a definitional step
+-- (PORT_STANDARD.md rule 2).
+@[implicit_reducible]
 noncomputable def cofinalNonposEL (i : ℤ)
     (U : (trivializingProperty A).FullSubcategory) :
     letI : (U.obj : Subgroup G).Normal := U.obj.isNormal'

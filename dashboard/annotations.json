@@ -13399,5 +13399,49 @@
   "note": "RELOCATED, not reduced (PORT_STANDARD rule 6). The `respectTransparency.types` flag was removed in port-debt-profinitecup-tatenegonepresentation-1: re-measured flag-off, the statement elaborates (the old note's statement-level `Application type mismatch` no longer reproduces); only the proof failed (`rw [← LinearMap.comp_apply, …]`: `Did not find an occurrence of the pattern ?f (?g ?x)`; Mathlib's elementwise `ShortComplex.moduleCatCyclesIso_inv_π_apply` by `rw` likewise: pattern not found, because `x : ker S.g.hom` stands where `moduleCatLeftHomologyData.K` is expected). The proof is now the term `(ShortComplex.moduleCatCyclesIso_inv_π_apply S x).symm`; seamcheck at `.implicit` still fails it with needs exactly {`CategoryTheory.ShortComplex.moduleCatLeftHomologyData`} (was {that, `Submodule.mkQ`}), `needs_ours` empty: `Submodule.Quotient.mk x` vs `moduleCatLeftHomologyData.π x` and the `ker g` vs `.K`/`.H` carriers agree only by unfolding Mathlib's plain def. Root: `dashboard/definitions/CategoryTheory.ShortComplex.moduleCatLeftHomologyData.json` (verdict `difficult`: only fix is upstream). Fix upstream: `@[implicit_reducible]`/`abbrev` on `moduleCatLeftHomologyData`, or a `moduleCatHomologyIso_inv_mk` lemma in Mathlib.",
   "task": "port-debt-profinitecup-tatenegonepresentation-1",
   "date": "2026-10-08"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposASideTransportRecon::maxHeartbeats=800000::cofinalNonposASideTransportRecon": {
+  "cause": "perf",
+  "needs": [],
+  "note": "Declared by port-source's per-declaration options. Measured 2026-10-09 by compiling copies with each option removed (`lake env lean .lake/t/Recon*.lean`): `maxHeartbeats 800000` load-bearing (200000: `timeout at whnf` at the declaration), `maxRecDepth 4000` load-bearing (`maximum recursion depth has been reached` at the `hstep` term, the `nakayamaTatePontryaginEquiv_coeffModuleIso_naturality` application checked against its ascribed type; both re-measured after the tag below, unchanged), `synthInstance.maxHeartbeats 100000` NOT load-bearing (dropped). Uncaptured row (seamcheck DEFAULT-FAIL, default_hb; its unminimised trace names 13 CFT constants). The ours-blocked probe FAILed at the ascribed `hstep` (`BLOCK_UNITS=4000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ClassFormations.CofinalLayerHomTNNonposASideTransportRecon CFT.ClassFormations.cofinalNonposASideTransportRecon`: `FAIL: LET …nakayamaTatePontryaginEquiv_coeffModuleIso_naturality …`, 120 s): `nakayamaTatePontryaginEquiv_coeffModuleIso_naturality` is stated at `Multiplicative.ofAdd ((coeffModuleTateHomMap … (residualCoeffReconIsoA …) i).hom (toAdd y))` and `hstep` at `AddEquiv.toMultiplicative (cofinalNonposGenuineAInputTransport …).toLinearEquiv.toAddEquiv y`, so the plain def `cofinalNonposGenuineAInputTransport` had to unfold. Fixed at the definition: `cofinalNonposGenuineAInputTransport` is now `@[implicit_reducible]` (a `Functor.mapIso` of the tagged `residualNonposHomCoeffReconGenuine`; verdict tagged). Re-probe after the tag: OK (same command, 1006 s) -- no CFT definition is load-bearing; the row is perf only.",
+  "task": "port-classformations-l66-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNPosApply::upstream::cofinalHomSidePosLayerPontryaginEquiv_apply_residual": {
+  "cause": "upstream",
+  "needs": [
+   "PontryaginDual.map",
+   "ContinuousMonoidHom.compLeft",
+   "tateCohomologyFunctor",
+   "ModuleCat.homEquiv"
+  ],
+  "note": "Hidden, uncaptured row (seamcheck DEFAULT-FAIL: the `.default` recording hits 400000 heartbeats at `whnf`, so its 235-constant set is unminimised). The ours-blocked `.default` check is OK (seamcheck's gate run, blockours OK, 944 s at 1M units): no CFT definition is load-bearing. The proof is one `rw` chain (`cofinalHomSidePosLayerPontryaginEquiv_apply`, `cofinalHomSidePosLayerASideEquiv_eq`, `pdlc_apply'`, `PontryaginDual.map_apply`, `layerHomToMulCont_apply`, …) whose closing `Eq.refl` identifies the character's carrier through Mathlib's `PontryaginDual.map` (= `ContinuousMonoidHom.compLeft`) and the `tateCohomologyFunctor`/`ModuleCat.homEquiv` packaging of the layer maps; `needs` lists those, the non-convention Mathlib constants of the recorded set most plausibly load-bearing (the set itself could not be minimised).",
+  "task": "port-classformations-l66-1"
+ },
+ "CFT.ClassFormations.CofinalPosLayerTransitionNaturality::maxRecDepth=4000::cofinalPosLayerTransitionNaturality": {
+  "cause": "perf",
+  "needs": [],
+  "note": "port-source's `maxRecDepth 4000` is load-bearing (without it: `maximum recursion depth has been reached` at the closing `exact congrArg Additive.ofMul key`, measured 2026-10-09 by `lake env lean .lake/t/NatNoRec.lean`, a copy without the option). Uncaptured row (unminimised trace names cofinalHomSidePosLayerPontryaginEquiv, cofinalLayerNakayamaTatePontryaginEquiv, invTop, …); the ours-blocked probe is OK -- no CFT definition is load-bearing (`BLOCK_UNITS=4000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ClassFormations.CofinalPosLayerTransitionNaturality CFT.ClassFormations.cofinalPosLayerTransitionNaturality`: OK, 93 s). The terminal `exact` crosses only Mathlib's `Additive`/`Multiplicative`/`forget₂ (ModuleCat ℤ) AddCommGrpCat` packaging.",
+  "task": "port-classformations-l66-1"
+ },
+ "CFT.ClassFormations.CofinalPosLayerTransitionNaturality::upstream::cofinalHomSidePosLayerPontryaginEquiv_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "PontryaginDual",
+   "PontryaginDual.map",
+   "ContinuousMonoidHom.compLeft",
+   "tateCohomologyFunctor"
+  ],
+  "note": "Hidden, captured row (seamcheck upstream superset: needs_ours = []); the ours-blocked probe is OK too (`BLOCK_UNITS=4000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ClassFormations.CofinalPosLayerTransitionNaturality CFT.ClassFormations.cofinalHomSidePosLayerPontryaginEquiv_naturality`: OK). The crossing is the closing `rfl` after the four-lemma `rw` chain: both sides print identically (`PontryaginDual.map (layerHomToMulCont ((tateProfiniteDiagram A (2 - i) _).map f.unop)) (…)`) but `with_reducible_and_instances rfl` fails -- the hidden `DFunLike.coe` carrier `PontryaginDual (Multiplicative ↑(…obj (unop U)))` is reached through Mathlib's `PontryaginDual`/`PontryaginDual.map` (`ContinuousMonoidHom.compLeft`) and the `tateCohomologyFunctor` object spelling (seamcheck err: `ARG (cofinalHomSidePosLayerPontryaginEquiv A hA fm i hi U hAU) x : PontryaginDual (Multiplicative ↑((tateProfiniteDiagram …`). `needs` = the non-convention Mathlib constants of the recorded set (`tateProfiniteDiagram` is `@[implicit_reducible]`).",
+  "task": "port-classformations-l66-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposCoeffClause::upstream::cofinalNonposReducedHomTransition_eq_finiteHeartHomDeflationMul_hfixCFree": {
+  "cause": "upstream",
+  "needs": [
+   "tateCohomologyFunctor",
+   "CategoryTheory.ShortComplex.homologyData",
+   "Representation.subrepresentation"
+  ],
+  "note": "Hidden, uncaptured row (seamcheck DEFAULT-FAIL, default_hb; its gate-run ours-blocked check HB-TIMEOUT at 1M units). Re-probed at 4M units: FAIL first (1586 s; full error .lake/seamcheck/blockours-cc-full.rows: `ARG Eq.mpr (id …)`, the cast of the definitional `simp only [cofinalNonposEL, cofinalLayerCoeffEquiv_eq_mapIso, cofinalNonposReducedHomTransition, cofinalNonposReductionFactor, cofinalNonposHomTransition, nonposCoeffTransportTateMor, finiteHeartHomDeflationMul] at happ ⊢` step, which needed the plain defs `cofinalNonposEL` and `cofinalNonposHomTransition` unfolded). Fixed at the definitions: both are now `@[implicit_reducible]` transparent wrappers (verdicts tagged, CFT/ClassFormations/NakayamaTateNonposLayerNatural.lean). Re-probe after the tags OK (`BLOCK_UNITS=4000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ClassFormations.CofinalLayerHomTNNonposCoeffClause CFT.ClassFormations.cofinalNonposReducedHomTransition_eq_finiteHeartHomDeflationMul_hfixCFree`: OK, 1723 s): no CFT definition is load-bearing. The remaining `.implicit` failure is on Mathlib constants only (recorded set unminimised; the non-convention ones are the `tateCohomologyFunctor`/`ShortComplex.homologyData`/`Representation.subrepresentation` spellings of the Tate layers, e.g. the closing `convert happ using 2; rfl` identifies `Iso.toLinearEquiv.symm` with `.inv` and `ConcreteCategory.hom` with `ModuleCat.Hom.hom`).",
+  "task": "port-classformations-l66-1"
  }
 }

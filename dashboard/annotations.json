@@ -13759,5 +13759,85 @@
   "reason": "`erw [Rep.hom_ofHom]`: the `Rep.ofHom` node carries the pinned `.hV2` module instance; `rw` fails to find the pattern. Tested one site per compile (`lake env lean` on a copy with that `erw` → `rw`): 1 of 6 port-source sites demoted (`Rep.hom_comp, IntertwiningMap.comp_apply`) and `Rep.ihom_ev_app_hom` split off as `rw`; this one fails.",
   "fix": "Upstream: an `implicit_reducible` spelling of `(ihom A).obj B` as `(Rep.ihom A).obj B` in Mathlib (or CFT statements of `ihomPreIso`/`evalZC` at `Rep.ihom`).",
   "task": "port-classformations-l72-1"
+ },
+ "CFT.Duality.CoordinateAgreementNonpos::backward.isDefEq.respectTransparency=false::codomainDualBridge_thetaLeZeroCts_apply_layer": {
+  "cause": "upstream",
+  "needs": [
+   "PontryaginDual.instFunLikeCircle._aux_1",
+   "CategoryTheory.ConcreteCategory.hom",
+   "Multiplicative",
+   "Additive"
+  ],
+  "note": "Inherited from port-source (hidden there). Mathlib-only: the gate's measurement (`.lake/port-seams.json`, `--upstream superset-ours`) passes the block-all-ours check for this theorem (needs_ours [], upstream_superset true; same in .lake/seams_can2.json), i.e. the proof goes through with every CFT definition opaque. `needs` lists the non-convention part of the measured (unminimised, 258-constant) Mathlib residual: the evaluation of a Pontryagin character across Mathlib's `PontryaginDual.instFunLikeCircle` coercion, `ConcreteCategory.hom` vs `ModuleCat.Hom.hom`, and `Multiplicative.ofAdd`/`Additive.toMul` (the failing ARG is the `Eq.refl` at `Additive.toMul (nakayamaTateProfiniteNonpos … (eSrc x)) (Multiplicative.ofAdd (ModuleCat.Hom.hom …))`). The `dualityPairing_reflection` step was repointed through the new `QModZd.equiv_apply` + `QModZd.ofHom_apply` (it used to unfold `AddEquiv.refl` under the `QModZd` synonym). What remains is the NT-side `h1` (`simp only [aLayerPontryaginDualLeg, …]; rfl`: the colimit inflation leg evaluated at `inf(yU)` equals the layer restriction evaluated at `yU`) and the closing `exact`, which crosses `Multiplicative.ofAdd z` vs `z`, `V.obj` vs `(trivializingProperty A).ι.obj V` and `ConcreteCategory.hom` vs `ModuleCat.Hom.hom`; a `Multiplicative`/`ObjectProperty.ι` evaluation lemma for `aLayerPontryaginDualLeg` would let `h1` and the closing step become rewrites. Min mode's non-monotone leave-one-out listed four CFT definitions (zmodQZTorsionEquiv, tensorCoeff, ratCircleToRealCircle, invTop) while block-all-ours passed; that set is an artefact, not a load-bearing set.",
+  "task": "port-duality-l71-1",
+  "date": "2026-10-08"
+ },
+ "CFT.Duality.FreeBijectivityOne::maxRecDepth=4000::thetaOne_bijective": {
+  "cause": "elab-depth",
+  "reason": "Load-bearing (measured in port-duality-l71-1: removing it fails with `maximum recursion depth has been reached` at the `rw [hNT, algDualPontryaginEquiv_symm_addPontryaginDualCongr]` step of `key`, whose motive carries the full `nakayamaTateProfiniteOneAddEquiv`/`addPontryaginDualCongr` term over `groupCohomology (Rep.quotientToInvariants A U₀) 1`). Inherited from port-source unchanged. Seam status: seamcheck reads this theorem as declared through this core option; its `.default` recording runs out of heartbeats (captured: false, unminimised superset of 21 `ours` constants), so its load-bearing set is unmeasured — the `simp only [nakayamaTateProfiniteOneAddEquiv, …]; rfl` in `hNT` and the `change` in `key` are the candidate unfoldings.",
+  "fix": "Export the stationary-layer choice (`U₀`, `htriv`, the finite discrete topologies) and an evaluation lemma for `nakayamaTateProfiniteOneAddEquiv` from `ClassFormations.Reciprocity`, so `hNT`/`key` become rewrites with small motives; then delete the option and re-measure.",
+  "difficulty": "M",
+  "test_now": false,
+  "depends_on": [],
+  "task": "port-duality-l71-1-1",
+  "date": "2026-10-08"
+ },
+ "CFT.Duality.FreeBijectivityOne::upstream::algDualPontryaginEquiv_symm_addPontryaginDualCongr": {
+  "cause": "upstream",
+  "needs": [
+   "AddEquiv.toAddMonoidHom",
+   "AddEquiv.toMultiplicativeLeft",
+   "MulEquiv.symm",
+   "CharacterModule",
+   "AddEquiv.symm"
+  ],
+  "note": "Hidden, Mathlib-only after the `toMul_addPontryaginDualCongr` repoint: the `hM`/`hN` `rfl`s read `(algDualPontryaginEquiv M).symm` (implicit_reducible relabel of `MulEquiv.toAdditiveRight`) through Mathlib's `AddEquiv.toMultiplicativeLeft`/`MulEquiv.symm`, which are not reducible (non-convention residual: AddEquiv.toMultiplicativeLeft). No CFT definition in the set.",
+  "task": "port-duality-l71-1",
+  "date": "2026-10-08"
+ },
+ "CFT.Duality.TargetDualIdentificationPos::upstream::continuousQModZToPontryaginHom_injective": {
+  "cause": "upstream",
+  "needs": [
+   "PontryaginDual",
+   "Additive",
+   "AddMonoidHom.toMultiplicative",
+   "AddEquiv.toAddMonoidHom",
+   "PontryaginDual.instFunLikeCircle._aux_1",
+   "AddEquiv.refl",
+   "Function.Injective",
+   "Equiv.refl"
+  ],
+  "note": "Hidden, Mathlib-only after tagging `qzChar`/`continuousQModZToPontryaginHom`: evaluating a `PontryaginDual` character needs Mathlib's `PontryaginDual` synonym and its `FunLike` instance body (`PontryaginDual.instFunLikeCircle`) to unfold (non-convention residual). No CFT definition in the set.",
+  "task": "port-duality-l71-1",
+  "date": "2026-10-08"
+ },
+ "CFT.Duality.TargetDualIdentificationPos::upstream::continuousQModZToPontryaginHom_surjective": {
+  "cause": "upstream",
+  "needs": [
+   "LinearMap.toAddMonoidHom",
+   "PontryaginDual",
+   "AddMonoidHom.toMultiplicative",
+   "PontryaginDual.instFunLikeCircle._aux_1",
+   "Multiplicative",
+   "AddEquiv.refl",
+   "Function.Injective",
+   "Equiv.refl",
+   "CharacterModule",
+   "Function.Surjective"
+  ],
+  "note": "Hidden, Mathlib-only after tagging `qzChar`/`continuousQModZToPontryaginHom`: evaluating a `PontryaginDual` character needs Mathlib's `PontryaginDual` synonym and its `FunLike` instance body (`PontryaginDual.instFunLikeCircle`) to unfold (non-convention residual). No CFT definition in the set.",
+  "task": "port-duality-l71-1",
+  "date": "2026-10-08"
+ },
+ "CFT.Duality.TargetDualIdentificationPos::upstream::continuous_eTgt_into_aSide": {
+  "cause": "upstream",
+  "needs": [
+   "ProfiniteGrp.ofFiniteGrp",
+   "Multiplicative",
+   "FiniteGrp.of"
+  ],
+  "note": "Hidden, Mathlib-only: the layer object `F.obj U` of `tateProfiniteFiniteDiagram ⋙ forget₂ FiniteGrp ProfiniteGrp` is read as a finite discrete group through Mathlib's `ProfiniteGrp.ofFiniteGrp`/`FiniteGrp.of` (non-convention residual: ProfiniteGrp.ofFiniteGrp). No CFT definition in the set.",
+  "task": "port-duality-l71-1",
+  "date": "2026-10-08"
  }
 }

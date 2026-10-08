@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l71-1
 title: "Port 3 Duality module(s), import level 71, slab 19: CoordinateAgreementNonpos, FreeBijectivityOne, TargetDualIdentificationPos"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l55-1, port-classformations-l70-1, port-duality-l45-1, port-duality-l53-2, port-duality-l54-2, port-duality-l56-2, port-duality-l68-1, port-profinitecohomology-l02-3]
 summary: "Port 3 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."
@@ -57,3 +57,43 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10-08 (worker, worktree_000653): all three modules ported, green, 0 warnings.
+  - Retired names: `fixedRep X U` -> `Rep.quotientToInvariants X U` (map row `fixedRep`; CoordinateAgreementNonpos 1 site,
+    FreeBijectivityOne 6 sites). rc3 deprecations: `dif_pos`/`dif_neg` -> `dite_eq_left`/`dite_eq_right`,
+    `ContinuousMap.isOpen_setOf_mapsTo` -> `isOpen_setOfPred_mapsTo`, `Set.mem_setOf_eq` -> `Set.mem_ofPred_eq`;
+    `letI`/`haveI` in Prop goals -> `let`/`have`; `omit [TotallyDisconnectedSpace G] in` on 6 theorems (unusedSectionVars).
+  - Options: `maxRecDepth 4000` dropped from CoordinateAgreementNonpos (not needed); kept on `thetaOne_bijective`
+    (measured load-bearing; annotated `…::maxRecDepth=4000::thetaOne_bijective`, cause elab-depth).
+  - Tagged `@[implicit_reducible]` (new defs in these modules, transparent bundlings of known maps, same shape as the
+    tagged `thetaOneCts`): `qzChar`, `continuousQModZToPontryaginHom`, `discreteDegOneDualEquiv`.
+  - API lemmas (rfl) stated in the consumer module: `toMul_addPontryaginDualCongr` (FreeBijectivityOne; for
+    `ClassFormations.addPontryaginDualCongr`), `QModZd.equiv_apply` (CoordinateAgreementNonpos; for `QModZd.equiv`).
+    Both belong next to their definitions (Reciprocity / TopologicalDual): move them when those modules are next touched.
+  - Declared: `codomainDualBridge_thetaLeZeroCts_apply_layer` (annotation key
+    `CFT.Duality.CoordinateAgreementNonpos::backward.isDefEq.respectTransparency=false::codomainDualBridge_thetaLeZeroCts_apply_layer`);
+    revision 1 (reviewer): annotated `cause: upstream` — the gate's superset-ours block-all-ours check passes
+    (needs_ours []), so min mode's four CFT names (zmodQZTorsionEquiv/tensorCoeff/ratCircleToRealCircle/invTop) are an
+    artefact; the `difficult` record for `ratCircleToRealCircle` (a transparent wrapper) was deleted. Gate note: in a
+    worker session `scripts/port-gate.sh` defaults to `--upstream min` (cache=auto), which re-derives the artefact set and
+    fails rule 3 on `ratCircleToRealCircle`; with the orchestrator's settings (`PORT_GATE_SEAM_CACHE=none` ->
+    `superset-ours`) the row has needs_ours [] and the gate passes (declared ours 0).
+  - Hidden upstream rows annotated `cause: upstream` (4).
+  - Long proofs: three-question comments on codomainDualBridge… (42), thetaOne_bijective (69),
+    continuousQModZToPontryaginHom_surjective (52), nakayamaTateProfinitePosTargetDualEquiv (53, was ~100: port-source
+    re-proved the existing lemma `continuous_eTgt_into_aSide` inline; it now calls it, dead `hEqTgt` dropped).
+  - Follow-up `port-duality-l71-1-1` owns the `thetaOne_bijective` maxRecDepth fix (export the stationary layer of
+    `nakayamaTateProfiniteOneAddEquiv`); the elab-depth annotation's `task` points there.
+  Lessons:
+  - Next time, when min mode names `ours` constants but the gate's `--upstream superset-ours` block-all-ours check passes
+    (needs_ours []), annotate `cause: upstream` with the Mathlib residual and write no verdict for the min-mode names
+    (a `difficult` record on a transparent wrapper was rejected in review); `--assume <def>` leaving the row unchanged
+    confirms the set is a lazy-delta artefact (cost: ~11 min per min-mode run of one 40-line theorem).
+  - Next time, when the worker-mode gate (`min`) and the orchestrator-mode gate (`PORT_GATE_SEAM_CACHE=none`,
+    `superset-ours`) disagree on a row, the orchestrator's run decides; run both and report the pair (gate tool gap: `min`
+    leave-one-out is non-monotone, contradicting the script's "superset-ours fails whenever min fails" premise).
+  - Next time, watch for `AddEquiv.refl` behind a type synonym (`QModZd.equiv`): `rw [AddEquiv.refl_apply]` cannot match
+    through the synonym and `simp only [QModZd.equiv]` leaves `(AddEquiv.refl QModZ) x`; an rfl `_apply` lemma stated on the
+    wrapper is the only clean rewrite.
+  - Next time, iterate on a goal with `lake env lean .lake/scratch/X.lean` (copy of the module with a primed theorem name and
+    `trace_state`): ~9 s per probe versus a 10 s module rebuild plus a 10-min seamcheck.

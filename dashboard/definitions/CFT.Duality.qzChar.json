@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.qzChar",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` in CFT/Duality/TargetDualIdentificationPos.lean",
+   "outcome": "seam removed in its consumers",
+   "evidence": "seamcheck CFT.Duality.TargetDualIdentificationPos (.lake/seams2.json -> .lake/seams3.json): continuousQModZToPontryaginHom_injective needs_ours [continuousQModZToPontryaginHom, qzChar] -> []; build green, 0 warnings"
+  }
+ ],
+ "reason": "Transparent bundling of known maps into a Pontryagin character: `qCircleHom.comp (toMultiplicative (QModZd.equiv.toAddMonoidHom.comp φ))` with its continuity proof; same shape as the tagged `thetaOneCts` (port-duality-l53-2). `qzChar_apply` is its rfl API.",
+ "task": "port-duality-l71-1",
+ "date": "2026-10-08"
+}

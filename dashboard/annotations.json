@@ -91,43 +91,53 @@
   ],
   "note": "Inherited from port-source (per-declaration flag, already scoped there). Only Mathlib definitions load-bear (seamcheck: needs_ours = []). Without the flag, `rw [← ModuleCat.comp_apply, M.X₃.liftCycles_i]` fails to find `liftCycles ≫ iCycles` in the `ConcreteCategory.hom` goal produced by `ModuleCat.mono_iff_injective`, and a morphism-level restatement (`cancel_mono` then `liftCycles_i`) fails on the `Hom` type of the `ModuleCat.of k k ⟶ cycles` equation (the category instance reached through `CochainComplex (ModuleCat k) ℤ` vs `ModuleCat k`): Mathlib's `HomologicalComplex.liftCycles_i` is itself proved under `backward.isDefEq.respectTransparency false`. Port task port-classformations-l13-4."
  },
- "CFT.Duality.HomRepProfiniteTopologyLC::backward.isDefEq.respectTransparency=false::eSrc_continuous_toLC": {
+ "CFT.Duality.HomRepProfiniteTopologyLC::upstream::eSrc_continuous_toLC": {
   "cause": "upstream",
   "needs": [
-   "Inhabited.default",
-   "CategoryTheory.ShortComplex.leftHomologyData",
    "CategoryTheory.ShortComplex.moduleCatHomologyIso",
+   "CategoryTheory.ShortComplex.leftHomologyData",
+   "CategoryTheory.ShortComplex.LeftHomologyData.homologyIso",
    "CategoryTheory.Iso.toLinearEquiv",
+   "HomologicalComplex.homologyFunctor",
+   "Inhabited.default",
+   "SetLike.coe",
+   "Equiv.homeomorph",
+   "Homeomorph.symm",
+   "AddEquiv.symm"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-duality-homrepprofinitetopologylc-1): the scoped `backward.isDefEq.respectTransparency false` flag fell (lake build green without it; the `change` bridges at old lines 151/176/193 fell too, change 3 -> 0). seamcheck (python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --uncaptured-ours-check-units 1000000 --out .lake/seams-after.json CFT.Duality.HomRepProfiniteTopologyLC) still fails the `.implicit` re-check of the stored term with no `CFT` constant load-bearing. The seam is in the section hypothesis `hSrc` (part of the statement, fixed by port-source; sigdiff rule 5 OK): it applies `limit.π (homRepProfiniteGrpDiagram A C hlc i hi) U` to an element of `homRepProfiniteGrp`, and the carrier of that diagram object is identified with the element's type only through Mathlib's plain `ShortComplex.moduleCatHomologyIso` (= `ShortComplex.leftHomologyData` + `LeftHomologyData.homologyIso` + `Iso.toLinearEquiv`) and `HomologicalComplex.homologyFunctor`. The CFT wrappers on the path (`finiteLayerHomologyEquiv`, the private `eLC`) are already `@[implicit_reducible]` (verdicts in dashboard/definitions/, task port-duality-l26-1). Upstream fix candidate: an `implicit_reducible` (or `@[simps]`-exposed) carrier identification on `CategoryTheory.ShortComplex.moduleCatHomologyIso`, or a `_hom_apply` simp lemma for `ProfiniteGrp` limits over `ModuleCat` homology objects; nothing in CFT can (statement fixed). Here it is inherited through `eSrc_eq_eLC` (whose statement carries `hSrc`) and the transport homeomorphism `Equiv.homeomorph`; captured row, needs_ours [].",
+  "task": "port-debt-duality-homrepprofinitetopologylc-1",
+  "date": "2026-10-08"
+ },
+ "CFT.Duality.HomRepProfiniteTopologyLC::upstream::eSrc_eq_eLC": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.moduleCatHomologyIso",
+   "CategoryTheory.ShortComplex.leftHomologyData",
+   "CategoryTheory.ShortComplex.LeftHomologyData.homologyIso",
+   "CategoryTheory.Iso.toLinearEquiv",
+   "HomologicalComplex.homologyFunctor",
+   "Inhabited.default"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-duality-homrepprofinitetopologylc-1): the scoped `backward.isDefEq.respectTransparency false` flag fell (lake build green without it; the `change` bridges at old lines 151/176/193 fell too, change 3 -> 0). seamcheck (python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --uncaptured-ours-check-units 1000000 --out .lake/seams-after.json CFT.Duality.HomRepProfiniteTopologyLC) still fails the `.implicit` re-check of the stored term with no `CFT` constant load-bearing. The seam is in the section hypothesis `hSrc` (part of the statement, fixed by port-source; sigdiff rule 5 OK): it applies `limit.π (homRepProfiniteGrpDiagram A C hlc i hi) U` to an element of `homRepProfiniteGrp`, and the carrier of that diagram object is identified with the element's type only through Mathlib's plain `ShortComplex.moduleCatHomologyIso` (= `ShortComplex.leftHomologyData` + `LeftHomologyData.homologyIso` + `Iso.toLinearEquiv`) and `HomologicalComplex.homologyFunctor`. The CFT wrappers on the path (`finiteLayerHomologyEquiv`, the private `eLC`) are already `@[implicit_reducible]` (verdicts in dashboard/definitions/, task port-duality-l26-1). Upstream fix candidate: an `implicit_reducible` (or `@[simps]`-exposed) carrier identification on `CategoryTheory.ShortComplex.moduleCatHomologyIso`, or a `_hom_apply` simp lemma for `ProfiniteGrp` limits over `ModuleCat` homology objects; nothing in CFT can (statement fixed). Here `hSrc` is used directly (`have hL := hSrc U (Additive.toMul x)`); the proof is now `rw [hL, eLC, tateProfiniteπ_eq_limitπ_LC …, AddEquiv.symm_apply_apply]; rfl` (`eLC` reached through its equation lemma, no `change`). Row is uncaptured: its `.default` recording runs out of heartbeats (default_hb, unminimised superset naming `CFT.ProfiniteCohomology.tateProfinite`), and the ours-blocked strict check (every `ours` constant refused) is OK (575 s at 1M units), so no `CFT` definition is load-bearing; `needs` lists the Mathlib core shared with the two captured sibling rows.",
+  "task": "port-debt-duality-homrepprofinitetopologylc-1",
+  "date": "2026-10-08"
+ },
+ "CFT.Duality.HomRepProfiniteTopologyLC::upstream::eSrc_symm_continuous_ofLC": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.moduleCatHomologyIso",
+   "CategoryTheory.ShortComplex.leftHomologyData",
+   "CategoryTheory.ShortComplex.LeftHomologyData.homologyIso",
+   "CategoryTheory.Iso.toLinearEquiv",
+   "HomologicalComplex.homologyFunctor",
+   "Inhabited.default",
    "SetLike.coe",
    "Equiv.homeomorph"
   ],
-  "note": "Load-bearing set Mathlib-only (seamcheck, task port-duality-l26-1; needs_ours = []). The seam is in the section hypothesis `hSrc` itself, included via `include hSrc in`: it applies `limit.π (homRepProfiniteGrpDiagram A C hlc i hi) U` to an element of `homRepProfiniteGrp`, and matching that element's carrier against the diagram object at `.implicit` transparency goes through Mathlib's homology iso (`ShortComplex.moduleCatHomologyIso` = `ShortComplex.leftHomologyData` + `Iso.toLinearEquiv`, the coercions `DFunLike.coe`/`EquivLike.coe`, `Inhabited.default`). Both CFT wrappers on the path (`finiteLayerHomologyEquiv`, the private `eLC`) are tagged `@[implicit_reducible]` (verdicts in dashboard/definitions/), so no CFT definition remains in the load-bearing set. Here it is inherited through `eSrc_eq_eLC` (whose statement carries `hSrc`) and the transport homeomorphism `Equiv.homeomorph`. Possible upstream fix: a `ShortComplex.moduleCatHomologyIso` stated with an `implicit_reducible` carrier identification (or a `_hom_apply` simp lemma for `ProfiniteGrp` limits over `ModuleCat` homology objects) would let the hypothesis typecheck at `.implicit`."
- },
- "CFT.Duality.HomRepProfiniteTopologyLC::backward.isDefEq.respectTransparency=false::eSrc_eq_eLC": {
-  "cause": "upstream",
-  "needs": [
-   "Inhabited.default",
-   "CategoryTheory.ShortComplex.leftHomologyData",
-   "CategoryTheory.ConcreteCategory.hom",
-   "CategoryTheory.Iso.toLinearEquiv",
-   "EquivLike.coe",
-   "DFunLike.coe"
-  ],
-  "note": "Load-bearing set Mathlib-only (seamcheck, task port-duality-l26-1; needs_ours = []). The seam is in the section hypothesis `hSrc` itself, included via `include hSrc in`: it applies `limit.π (homRepProfiniteGrpDiagram A C hlc i hi) U` to an element of `homRepProfiniteGrp`, and matching that element's carrier against the diagram object at `.implicit` transparency goes through Mathlib's homology iso (`ShortComplex.moduleCatHomologyIso` = `ShortComplex.leftHomologyData` + `Iso.toLinearEquiv`, the coercions `DFunLike.coe`/`EquivLike.coe`, `Inhabited.default`). Both CFT wrappers on the path (`finiteLayerHomologyEquiv`, the private `eLC`) are tagged `@[implicit_reducible]` (verdicts in dashboard/definitions/), so no CFT definition remains in the load-bearing set. Here `hSrc` is used directly (`have hL := hSrc U (Additive.toMul x)`). Possible upstream fix: a `ShortComplex.moduleCatHomologyIso` stated with an `implicit_reducible` carrier identification (or a `_hom_apply` simp lemma for `ProfiniteGrp` limits over `ModuleCat` homology objects) would let the hypothesis typecheck at `.implicit`."
- },
- "CFT.Duality.HomRepProfiniteTopologyLC::backward.isDefEq.respectTransparency=false::eSrc_symm_continuous_ofLC": {
-  "cause": "upstream",
-  "needs": [
-   "Inhabited.default",
-   "CategoryTheory.ShortComplex.leftHomologyData",
-   "CategoryTheory.ShortComplex.moduleCatHomologyIso",
-   "CategoryTheory.Iso.toLinearEquiv",
-   "SetLike.coe",
-   "Equiv.homeomorph",
-   "EquivLike.coe",
-   "DFunLike.coe"
-  ],
-  "note": "Load-bearing set Mathlib-only (seamcheck, task port-duality-l26-1; needs_ours = []). The seam is in the section hypothesis `hSrc` itself, included via `include hSrc in`: it applies `limit.π (homRepProfiniteGrpDiagram A C hlc i hi) U` to an element of `homRepProfiniteGrp`, and matching that element's carrier against the diagram object at `.implicit` transparency goes through Mathlib's homology iso (`ShortComplex.moduleCatHomologyIso` = `ShortComplex.leftHomologyData` + `Iso.toLinearEquiv`, the coercions `DFunLike.coe`/`EquivLike.coe`, `Inhabited.default`). Both CFT wrappers on the path (`finiteLayerHomologyEquiv`, the private `eLC`) are tagged `@[implicit_reducible]` (verdicts in dashboard/definitions/), so no CFT definition remains in the load-bearing set. Here it is inherited through `eSrc_eq_eLC` (whose statement carries `hSrc`) and the transport homeomorphism `Equiv.homeomorph`. Possible upstream fix: a `ShortComplex.moduleCatHomologyIso` stated with an `implicit_reducible` carrier identification (or a `_hom_apply` simp lemma for `ProfiniteGrp` limits over `ModuleCat` homology objects) would let the hypothesis typecheck at `.implicit`."
+  "note": "RELOCATED, not reduced (task port-debt-duality-homrepprofinitetopologylc-1): the scoped `backward.isDefEq.respectTransparency false` flag fell (lake build green without it; the `change` bridges at old lines 151/176/193 fell too, change 3 -> 0). seamcheck (python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --uncaptured-ours-check-units 1000000 --out .lake/seams-after.json CFT.Duality.HomRepProfiniteTopologyLC) still fails the `.implicit` re-check of the stored term with no `CFT` constant load-bearing. The seam is in the section hypothesis `hSrc` (part of the statement, fixed by port-source; sigdiff rule 5 OK): it applies `limit.π (homRepProfiniteGrpDiagram A C hlc i hi) U` to an element of `homRepProfiniteGrp`, and the carrier of that diagram object is identified with the element's type only through Mathlib's plain `ShortComplex.moduleCatHomologyIso` (= `ShortComplex.leftHomologyData` + `LeftHomologyData.homologyIso` + `Iso.toLinearEquiv`) and `HomologicalComplex.homologyFunctor`. The CFT wrappers on the path (`finiteLayerHomologyEquiv`, the private `eLC`) are already `@[implicit_reducible]` (verdicts in dashboard/definitions/, task port-duality-l26-1). Upstream fix candidate: an `implicit_reducible` (or `@[simps]`-exposed) carrier identification on `CategoryTheory.ShortComplex.moduleCatHomologyIso`, or a `_hom_apply` simp lemma for `ProfiniteGrp` limits over `ModuleCat` homology objects; nothing in CFT can (statement fixed). Here it is inherited through `eSrc_eq_eLC` (whose statement carries `hSrc`) and the transport homeomorphism `Equiv.homeomorph`; captured row, needs_ours [].",
+  "task": "port-debt-duality-homrepprofinitetopologylc-1",
+  "date": "2026-10-08"
  },
  "CFT.Duality.PresentationHomologyIso::upstream::deflNegSc_homologyMap_eq": {
   "cause": "upstream",

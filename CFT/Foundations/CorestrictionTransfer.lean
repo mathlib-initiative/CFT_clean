@@ -327,6 +327,7 @@ theorem corHomNorm_precomp {P Q : Rep k G} (d : Q ⟶ P)
   change f.hom (P.ρ (rep q) (d.hom v)) = f.hom (d.hom (Q.ρ (rep q) v))
   rw [← hcomm]
 
+include hrep in
 /-- `corHomNorm_precomp` stated at the `Linear.leftComp` spelling in which Mathlib's
 `ChainComplex.linearYonedaObj_d` presents the Hom-complex differentials: the transfer norm
 commutes with precomposition `Linear.leftComp` by a `Rep k G` morphism `d : Q ⟶ P`. -/

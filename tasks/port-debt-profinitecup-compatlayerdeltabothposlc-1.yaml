@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecup-compatlayerdeltabothposlc-1
 title: 'Debt reduction: CompatLayerDeltaBothPosLC — 2 set_option, 0 erw: ShortComplex.map↔quotientToInvariants junction lemma,
   else annotate seam site'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The module CFT/ProfiniteCup/CompatLayerDeltaBothPosLC.lean carries 2 scoped-core flags (both `backward.isDefEq.respectTransparency
@@ -86,3 +86,31 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 1, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-07 (worker). Counts before → after: set_option core 2 → 2 (both respectTransparency), erw 0 → 0,
+  change 1 → 1. Lean file unchanged; ledger gap closed in dashboard/annotations.json.
+
+  | site | decl | outcome |
+  |------|------|---------|
+  | 145 | profiniteLayerCup_delta_both_pos_neg_ses | stayed; existing `construction` annotation verified (seamcheck row: captured=false, DEFAULT-FAIL at 400000 hb, needs_ours = [CFT.ProfiniteCohomology.tensorCoeff], api-lemma verdict on file). Flag removal: `simp only [eqToHom_trans_assoc] at keyPC` makes no progress, "target expression is not type-correct under the implicit transparency level". |
+  | 296 | profiniteLayerCup_delta_both_pos_seam_ses | stayed + annotated `cause: upstream`, needs [Rep.quotientToInvariantsFunctor] (seamcheck row: captured, default-ok, needs Eq.mpr / Rep.quotientToInvariantsFunctor / eqToHom, needs_ours = [] — NOT construction as the filing expected). |
+  | — | finiteLayerConnecting_isoGroupCohomology_ses (hidden, no flag) | recorded as `<Module>::upstream::` annotation (Mathlib-only needs, weak marker `change`). |
+
+  Junction-lemma attempt (site 296): `lemma (Rep.quotientToInvariantsFunctor ℤ S).obj X = X.quotientToInvariants S := rfl`
+  holds by rfl. `dsimp only [junction, ShortComplex.map_X₁, ShortComplex.map_X₃]` (forward) changes nothing useful —
+  `Category.assoc` still cannot reassociate `(δ ≫ eqToHom ≫ iso.hom) ≫ iso.inv ≫ eqToHom` because δ's type is inferred
+  from `hTWe : (T.map F).ShortExact` and dsimp cannot change it. `dsimp only [← junction, map_X₁, map_X₃]` (reverse) lets
+  `Iso.hom_inv_id_assoc` fire, but leaves `δ ≫ eqToHom ≫ eqToHom` that `eqToHom_trans` will not fuse and a new junction at
+  the `profiniteLayerCup` composite (its type is fixed in the `quotientToInvariants` spelling), so the right-hand
+  `… ≫ cup ≫ eqToHom` cannot be reassociated either. Reverted; the junction lemma was not landed.
+
+  Lessons:
+  - Next time, read the seamcheck row's `needs_ours` before following a filing's "expect construction" guess: site 296
+    needed only Mathlib's `Rep.quotientToInvariantsFunctor`, so its cause is `upstream` (precedent key
+    `IhomDimShiftDeflationDelta::…::genuineDeflationTransport_tateδ_naturality`).
+  - Watch for a junction *inside the statement* (a Mathlib-typed `TateCohomology.δ (S.map F)` composed with an
+    `X.quotientToInvariants`-typed map): an rfl junction lemma used by `dsimp` only moves the junction, because the
+    inferred types of `δ` and of our `profiniteLayerCup` cannot be rewritten; no proof-side lever removes it.
+  - A single-module rebuild after editing this leaf module takes ~6 s (`lake build CFT.ProfiniteCup.CompatLayerDeltaBothPosLC`),
+    so flag-removal experiments here are cheap; the seamcheck run took 229 s (`min_ms` 168 s on site 296).
+

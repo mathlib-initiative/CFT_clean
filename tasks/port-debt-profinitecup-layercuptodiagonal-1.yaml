@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecup-layercuptodiagonal-1
 title: 'Debt reduction: CFT.ProfiniteCup.LayerCupToDiagonal — 2 set_option, 0 erw: lift tateCupOfDiagonal rewrite to morphism
   level, then distribute'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: LayerCupToDiagonal has 2 `respectTransparency` flags, 0 erw, 0 change — both on the element-wise bridges `profiniteLayerCup(Pos)_tmul_eq_tateCupOfDiagonal`.
@@ -78,3 +78,34 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  2026-10-08 (worker, port-debt-profinitecup-layercuptodiagonal-1): DONE. Counts before → after:
+  set_option_core 2 → 0, respectTransparency 2 → 0, erw 0 → 0, change 0 → 0. seamcheck: 2 checked, 2 OK
+  (hidden ours 0, declared 0). Both `construction` annotations removed from dashboard/annotations.json
+  (no marker left to annotate; nothing RELOCATED — the rows pass the .implicit re-check outright).
+  No tags, no new API lemmas, no definitions verdict files, no statement change (sigdiff rule 5 OK).
+  Per-site outcome:
+  | Line (before) | Declaration | Outcome |
+  |---|---|---|
+  | 72 | profiniteLayerCupPos_tmul_eq_tateCupOfDiagonal | removed: `have hmor` (morphism form, two tensorHom legs) by `rw [profiniteLayerCupPos, profiniteLayerCup, tateCup_eq_tateCupOfDiagonal D]`; then `rw [hmor]; simp only [ModuleCat.hom_comp, LinearMap.comp_apply]; rw [tensorHom_tmul, tensorHom_tmul]; rfl` |
+  | 116 | profiniteLayerCup_tmul_eq_tateCupOfDiagonal | removed: same shape, one tensorHom leg |
+  Diagnosis of the first attempt (kept for the record): with the morphism `have` in place but the old
+  closing `simp only [hom_comp, comp_apply, tensorHom_tmul, hom_id, id_apply]`, both rows still FAILED
+  seamcheck (hidden ours: linearYonedaCupHomology, err `ARG of_eq_true (eq_self …)`): the seam was simp's
+  `eq_self` closure, not the morphism rewrite (standalone `hmor` lemmas checked OK). `with_implicit simp only`
+  elaborates yet produces the same failing term. Replacing the `tensorHom_tmul`/`hom_id`/`id_apply` simp
+  step with `rw [tensorHom_tmul]` (once per leg) + `rfl` passes (`seam_rfl` probe: OK-IMPLICIT).
+  Side observation: `tateCupOfDiagonal`'s codomain carries `CFT.Cup.fintypeOfFiniteCochainDescent`
+  (`Fintype.ofFinite`) while `tateCohomologyIsoGroupCohomology`/`eqToHom` use `instFintypeQuotientOpenNormal`;
+  the statements are only type-correct up to that instance defeq, which the rw/rfl route tolerates.
+  Lessons:
+  - Next time a simp-closed goal still FAILS seamcheck with `ARG of_eq_true (eq_self …)`, the seam is simp's
+    closing `eq_self` defeq check, not the rewrites: stop the simp before the last normalisation and finish
+    with `rw [lemma]` + `rfl` (verify with `seam_rfl` from dashboard/tools/seamprobe.lean).
+  - Watch for: `with_implicit simp only …` elaborating is NOT evidence the produced term passes seamcheck —
+    simp's `eq_self` closure still emitted a default-level term (measured: tmp lemma with `with_implicit simp`
+    failed seamcheck identically).
+  - Next time, bisect a hidden seam by adding temporary standalone lemmas for each proof stage to the module
+    and running `seamcheck.py --cache none` (one ~20 s run per round) — it localised this one in two rounds.
+  - `rw [ModuleCat.MonoidalCategory.tensorHom_tmul]` rewrites only one of two differently-instantiated
+    `tensorHom` legs; list it once per leg.

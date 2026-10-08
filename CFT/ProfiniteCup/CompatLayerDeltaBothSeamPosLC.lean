@@ -216,12 +216,12 @@ lemma profiniteLayerCup_delta_both_ses
   simp only [ModuleCat.hom_smul, LinearMap.smul_apply]
   exact (int_smul_eq_zsmul _ _ _).symm
 
--- `respectTransparency false`: the finite-layer defeq bridge to `profiniteLayerCup_delta_both`
--- (the `Ĥ = H` comparison-iso cancellation on the seam `S` factor) exceeds the default
--- `isDefEq` budget on the giant `Rep.quotientToInvariants`/layer-SES morphism types, exactly as in
--- the
--- template it reduces to.  No transport-API route applies (finite-layer defeq boundary).
-set_option backward.isDefEq.respectTransparency false in
+-- No `respectTransparency` flag: the statement itself composes `TateCohomology.δ hSWe m` (codomain
+-- spelled `(S.map (quotientToInvariantsFunctor W)).X₁`) with an `eqToHom` on
+-- `Rep.quotientToInvariants S.X₁ W`, a Mathlib `ShortComplex.map`/`quotientToInvariantsFunctor`
+-- object clash that no rewrite can cross at `.instances`. The proof therefore performs the
+-- comparison-iso cancellation through the object-generic `aux` (instantiated by `exact`), so the
+-- only seam is that upstream one (annotated `upstream` in `dashboard/annotations.json`).
 omit [TotallyDisconnectedSpace G] in
 /-- **Single-layer finite two-sided Tate δ-Leibniz for `profiniteLayerCup`, seam/pos
 regime** (`cup:delta-both-tate`(a), `Ĥ⁰ → H¹` seam, `m = 0`, so `q = 2`), at one
@@ -248,8 +248,6 @@ Proved by reduction to `profiniteLayerCup_delta_both` (`m ≤ 0` regime): the ex
 -- blueprint.tex cup:delta-both-tate (Prop. 2.20)(a) (finite-layer two-sided δ-Leibniz, m = 0 seam)
 -- UD-free port: the `S`-side layer SES `hSWe` is taken directly (no global `US`); the
 -- `S`-side seam connecting factor is `TateCohomology.δ hSWe 0 ≫ eqToHom ≫ (Ĥ¹ ≅ H¹).hom`.
--- Length (~42 lines): reduction to `profiniteLayerCup_delta_both_ses` plus the seam
--- comparison-iso cancellation; necessary, not circular.
 lemma profiniteLayerCup_delta_both_seam_pos_ses
     (S T : ShortComplex (Rep ℤ G)) (hT : T.ShortExact)
     (C : Rep ℤ G)
@@ -306,12 +304,22 @@ lemma profiniteLayerCup_delta_both_seam_pos_ses
   refine Eq.trans ?_ key
   congr 1
   -- First summand: unfold `profiniteLayerCupPos`, fold the two leading `tensorHom`s, and
-  -- cancel the comparison-iso round trip and its degree casts on the seam `S` factor.
+  -- cancel the comparison-iso round trip and its degree casts on the seam `S` factor. The
+  -- cancellation is stated object-generically (`aux`): `rw`/`simp` cannot rewrite `δ ≫ eqToHom`,
+  -- whose middle object is spelled two ways (layer-SES vs `Rep.quotientToInvariants`).
   simp only [profiniteLayerCupPos]
   simp only [← Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom,
     Category.comp_id]
-  simp only [Category.assoc, Iso.hom_inv_id, eqToHom_trans,
-    eqToHom_refl, Category.comp_id]
+  refine congrArg (fun f : tateCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m ⟶
+      tateCohomology (Rep.quotientToInvariants S.X₁ (W : Subgroup G)) (m + 1) =>
+    (f ⊗ₘ 𝟙 _) ≫ profiniteLayerCup S.X₁ T.X₃ C φ_right (m + 1) (q - 1) (by omega) (by omega) W ≫
+      eqToHom (congrArg
+        (fun d : ℤ => groupCohomology (Rep.quotientToInvariants C (W : Subgroup G)) d.toNat)
+        (show (m + 1) + (q - 1) = m + q by ring))) ?_
+  have aux : ∀ {X Y Y' Z : ModuleCat ℤ} (f : X ⟶ Y) (hY : Y = Y') (i : Y' ≅ Z),
+      ((f ≫ eqToHom hY ≫ i.hom) ≫ i.inv) ≫ eqToHom hY.symm = f := by
+    intros; simp
+  exact aux _ _ _
 
 end CompatLayerDeltaBothSeamPosLC
 

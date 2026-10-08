@@ -6468,24 +6468,6 @@
   "task": "port-debt-profinitecup-tatenegonepresentation-1",
   "date": "2026-10-08"
  },
- "CFT.ProfiniteCohomology.DeflationCompatiblePair::backward.isDefEq.respectTransparency=false::deflation_compatiblePair_naturality_negOne": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ProfiniteCohomology.compatibleNormKerMap",
-   "CFT.ProfiniteCohomology.fixedRepCompatIso",
-   "CFT.ProfiniteCohomology.fixedRepCompatLinearEquiv",
-   "CFT.ProfiniteCohomology.normEndo"
-  ],
-  "note": "Hidden at port-source. The key coefficient identity is extracted as `coeffNormNormKer_compatibleNormKerMap` (carrier `rw`s `coeffNormNormKer_coe`/`compatibleNormKerMap_coe`/`fixedRepCompatIso_hom_apply_coe`, then `normEndo_compat`), which is seam-free; `coeffNormNormKer` left the set. What remains is the closing `mapQ`-square step (`obtain ⟨w, rfl⟩ := Submodule.Quotient.mk_surjective _ z; …; exact congrArg Submodule.Quotient.mk (hkey w)`; seamcheck err `NOT-A-PI Function.Surjective Submodule.Quotient.mk`): the `mapQ` maps produced by `tateCohomologyIsoOfCompatiblePair_negOne_conj`/`deflationTateNegOne_conj` meet `hkey` only up to unfolding the relabel and norm constructions. All four definitions have api-lemma verdicts (port-profinitecohomology-l02-2 and earlier); cited, budget not re-spent (task port-profinitecohomology-l20-1). Measured without the marker: hidden, needs_ours as listed (.lake/s_small.json)."
- },
- "CFT.ProfiniteCohomology.DeflationCompatiblePair::backward.isDefEq.respectTransparency=false::deflation_compatiblePair_naturality_zero": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ProfiniteCohomology.fixedRepCompatIso",
-   "CFT.ProfiniteCohomology.fixedRepCompatLinearEquiv"
-  ],
-  "note": "Hidden at port-source. The closing `congr 1` identifies the two composite invariants maps on carriers, which unfolds the quotient relabel iso `fixedRepCompatIso` (verdict api-lemma, port-profinitecohomology-l02-2). `DeflationCompatiblePairSquare` left the set by `@[implicit_reducible]` (task port-profinitecohomology-l20-1)."
- },
  "CFT.ProfiniteCohomology.HomologyCoindIsoCoinf::backward.isDefEq.respectTransparency=false::coindCoinvIso_coinflation_shapiro_compat": {
   "cause": "upstream",
   "needs": [

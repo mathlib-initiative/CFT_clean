@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.cofinalPosLayerAddIsoComponent",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `cofinalPosLayerAddIsoComponent_hom_apply` (generic `V : (…FullSubcategory)ᵒᵖ`, `y` at `(finiteLayerSystem …).obj (op V.unop.obj)`): `(cofinalPosLayerAddIsoComponent A hA fm i hi V).hom y = MulEquiv.toAdditiveRight (cofinalHomSidePosLayerPontryaginEquiv A hA fm i hi (op V.unop.obj) V.unop.property) y := rfl`; consumer `hh2` does `rw [comp_apply, cofinalPosLayerAddNatIso_hom_app, cofinalPosLayerAddIsoComponent_hom_apply]; simp only [Opposite.unop_op, ObjectProperty.ι_obj]`.",
+   "outcome": "worked (blockours probe OK on the consumer).",
+   "evidence": "A first form stated at `op V` with RHS at `op ((trivializingProperty A).ι.obj V)` hit `maximum recursion depth has been reached` on its `rfl` (and after `simp only [cofinalPosLayerAddNatIso, NatIso.ofComponents_hom_app]; rfl`); the generic-`V` form at `op V.unop.obj` checks by `rfl` at default depth (`lake env lean .lake/t/CL_d.lean`)."
+  }
+ ],
+ "reason": "`AddEquiv.toAddCommGrpIso` of `MulEquiv.toAdditiveRight` of the cofinal layer NT equivalence; the element-level `_hom_apply` rfl lemma is the intended unfolding point.",
+ "task": "port-classformations-l68-1",
+ "date": "2026-10-09"
+}

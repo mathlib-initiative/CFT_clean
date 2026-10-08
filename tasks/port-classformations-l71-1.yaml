@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l71-1
 title: "Port 1 ClassFormations module(s), import level 71, slab 19: CofinalLayerHomTNNonposStepBAssembly"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l65-1, port-classformations-l70-1]
 summary: "Port 1 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,31 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10 session (worktree_000652): ported, green, GATE PASS.
+  - Retired names: `fixedRep X U` -> `Rep.quotientToInvariants X U` (map row `fixedRep`); dropped the
+    `open CFT.ProfiniteCohomology (fixedRep)` line.
+  - File-level `set_option maxRecDepth 4000` removed: dead (module builds without it, no `… in` needed).
+  - Warnings fixed: `letI` -> `let` in the proof; unused auto-included `[TotallyDisconnectedSpace G]`
+    removed from the `variable` line (only theorem in the file; equivalent to `omit … in`, sigdiff clean).
+  - Seams: the only theorem is a hidden, uncaptured (heartbeat DEFAULT-FAIL) row; the ours-blocked check
+    is OK at 1M (no `CFT.*` definition load-bearing), so no verdict/annotation needed. Three hidden
+    Mathlib-convention steps removed with the `.implicit` first-failure probe: `obtain … := u.2` on
+    `Subgroup.map` membership (now `QuotientGroup.map_mk'_self` + `Subgroup.mem_bot`), `DFunLike.congr_fun`
+    on a `trans` equation (now prefixed by `MulEquiv.trans_apply … |>.symm.trans`), `apply toAdd.injective`
+    (now `.eq_iff.mp`). Remaining first failure: the closing `rw [Subsingleton.elim (Classical.decEq …) …]`
+    rfl (instance-path difference in `reciprocityIso`/ModuleCat carriers; upstream/convention).
+  - Long proof: `htriv` extracted as private `map_mk'_self_acts_trivially` (general normal `N`), main proof
+    now ~37 lines; no three-questions comment needed.
+  Lessons:
+  - Next time a row is uncaptured with a heartbeat DEFAULT-FAIL, copy the blockours probe script, replace its
+    `.default`/blockours branch by an emit of `msg`, and iterate rebuild+probe (~30 s per round): each round
+    names one convention step (TechDebt.md §20 "read the first error" — this is the quick driver for it).
+  - Watch for `obtain ⟨g, hg, h⟩ := u.2` on `u : N.map f`: the destructuring unfolds `Subgroup.map`
+    membership at default; use `Subgroup.mem_map.mp u.2` (or `QuotientGroup.map_mk'_self` when `f = mk' N`).
+  - Watch for `DFunLike.congr_fun h w` with `h : e₁.trans e₂ = f` used at `e₂ (e₁ w) = f w`: a strict-check
+    ARG failure; prefix `(MulEquiv.trans_apply _ _ w).symm.trans`.
+  - `congr`/`congr 4` on a goal differing only in a `DecidableEq` instance inside `reciprocityIso` hits the
+    200k whnf heartbeat limit; keep the targeted `rw [Subsingleton.elim inst₁ inst₂]`.
+  - Measured: the gate's ours-blocked check on this one uncaptured row costs ~320 s at 1M units
+    (`BLOCK_UNITS=1000000 dashboard/tools/seam_blockours_probe.py <Mod> <decl>`); budget gate runs accordingly.

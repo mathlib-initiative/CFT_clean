@@ -1,7 +1,7 @@
 schema_version: '1'
 id: port-debt-cup-diagonalnegpos-1
 title: 'Debt reduction: CFT.Cup.DiagonalNegPos — 2 set_option, 0 erw: drop/annotate two maxRecDepth markers via cheaper proofs'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/Cup/DiagonalNegPos.lean carries no erw and exactly two load-bearing core set_options, both maxRecDepth (line
@@ -78,3 +78,36 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 1, "respectTransparency": 0, "heartbeats_or_recdepth": 2}.
+
+  Session 2026-10-07 (worker): no marker could be dropped; both sites now carry an elab-depth annotation.
+  Counts before/after: set_option core 2 -> 2 (both maxRecDepth, values unchanged), erw 0 -> 0, change 1 -> 1,
+  hidden ours 0 -> 0 (seamcheck: 27 checked, 1 declared fail = termIso_conj_d_negInt_single with needs [finCongr],
+  Mathlib only; reindexDiag_φneg_zero_comp_d_termIso_inv_single passes the .implicit re-check). No Lean change.
+
+  | line | decl | outcome | measured depth |
+  |---|---|---|---|
+  | 113 | termIso_conj_d_negInt_single | annotated (note refreshed) | fails at 512, passes at 1000 |
+  | 930 | reindexDiag_φneg_zero_comp_d_termIso_inv_single | annotated (ledger gap closed) | fails at 600, passes at 1000 |
+
+  Why the cheaper-proof lever failed (both sites, same mechanism): the overflow is on the terminal `exact`, not
+  on the `by decide`s. The statement's Eq type and the hidden implicit object arguments of `Rep.Hom.hom` /
+  `Rep.ofMulAction (Fin (termEntries d) → H)` carry the unreduced degree (`(-(-1:ℤ)-1).toNat`,
+  `Int.negSucc (m+1) + 1`), and unifying them with the lemma's `Int.negSucc` frame is the deep step.
+  Tried: `rw`/`generalize` of the degree (motive not type correct — the Eq type only typechecks at the
+  specific value); `convert … using 3` (HEq goals on Rep carriers); `revert c` + `dsimp only` with Int/Nat
+  simprocs or an rfl-lemma `Int.negSucc (m+1) + 1 = Int.negSucc m` + `simp only [finCongr_refl, Fin.cast_eq_self]`
+  — the goal then *prints* identical to the lemma, yet `exact` still overflows (pp.explicit diff shows the
+  implicit object args unreduced; dsimp does not rewrite them). A real fix would restate the helper lemmas
+  (termIso_conj_d_negSucc_single, φneg_zero_comp_d_negSucc_single) in the integer frame of the consumers, or
+  state the consumers over Int.negSucc — the latter is a statement change and out of scope.
+
+  Lessons:
+  - Next time, before "replacing `by decide` with omega" for a maxRecDepth marker, localise the overflow first:
+    delete the marker and read the error column (here it was the terminal `exact`, not any `decide`); bisect the
+    needed depth with `sed` + `lake env lean <file>` (~5 s per run on a built module).
+  - Watch for "goal prints identical to the lemma but `exact` still overflows": `dsimp`/simprocs normalise visible
+    degrees but not the hidden implicit object arguments of `Rep.Hom.hom`/`Rep.ofMulAction`; check with
+    `set_option pp.explicit true in trace_state` and a difflib diff before spending more calls.
+  - `rw`/`generalize` cannot abstract a degree that the goal's Eq *type* depends on (the motive only typechecks at
+    the literal value); maxRecDepth markers caused by numeral-vs-`Int.negSucc` frames need the helper lemma
+    restated in the consumer's frame, not a tactic-level cast.

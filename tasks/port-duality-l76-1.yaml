@@ -83,5 +83,5 @@ notes: |
     `thetaLeZeroCts_apply_apply` fires after an extracted generic lemma; state the `have` at the spelling the simp lemmas use.
   - Next time before writing a local `nsmul`/`zsmul` evaluation induction, grep Mathlib for `nsmul_apply` in the hom's
     namespace (`AddMonoidHom.nsmul_apply`, `ContinuousAddMonoidHom.nsmul_apply` exist); for `⟨f, hf⟩ : _ →ₜ+ _` applied,
-    use `ContinuousAddMonoidHom.coe_mk` (CFT/ForMathlib) rather than an `exact` that closes by defeq.
+    use `ContinuousAddMonoidHom.coe_mk` (CFT/ForMathlib) and `AddMonoidHom.coe_ofClass` (not the deprecated `coe_coe`) rather than an `exact` that closes by defeq.
 

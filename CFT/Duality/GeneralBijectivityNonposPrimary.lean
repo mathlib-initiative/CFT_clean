@@ -544,7 +544,7 @@ theorem thetaLeZeroPrimaryMap_surjective_free (A C : Rep ℤ G) [Module.Finite �
     rw [← thetaLeZeroCtsHom_apply, ← AddEquiv.ofBijective_apply _ hbij, ← he, hx',
       e.apply_symm_apply]
   rw [hex, hχt, ContinuousAddMonoidHom.coe_mk, hχres, ContinuousAddMonoidHom.coe_toAddMonoidHom,
-    AddMonoidHom.coe_coe]
+    AddMonoidHom.coe_ofClass]
 
 /-- **`ℤ`-free `p`-part restriction bridge** (`dual:abstract`(ii) Step 3, `i ≤ 0`):
 for a finitely generated `ℤ`-free discrete `A` the `p`-primary restriction

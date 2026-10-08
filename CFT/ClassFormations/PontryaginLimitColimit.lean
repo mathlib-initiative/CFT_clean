@@ -808,4 +808,16 @@ noncomputable def tateProfiniteLayerPontryaginDualEquiv (j : ℤ) (hj : j ≤ 0)
     continuous_toFun := continuous_of_discreteTopology
     continuous_invFun := continuous_of_discreteTopology }
 
+omit [TotallyDisconnectedSpace G] in
+/-- **The inverse of `tateProfiniteLayerPontryaginDualEquiv` is the comparison map**
+`tateProfiniteLayerPontryaginDualComparison` (read through `Additive`/`Multiplicative`).
+The API consumers use instead of unfolding the equivalence. -/
+theorem tateProfiniteLayerPontryaginDualEquiv_symm_apply (j : ℤ) (hj : j ≤ 0)
+    (z : ↥(colimit (layerPontryaginDualFunctor A j hj))) :
+    letI : TopologicalSpace ↥(tateProfinite A j) := aSideTopology A j
+    letI : TopologicalSpace (Multiplicative ↥(colimit (layerPontryaginDualFunctor A j hj))) := ⊥
+    (tateProfiniteLayerPontryaginDualEquiv A j hj).symm (Multiplicative.ofAdd z)
+      = Additive.toMul (tateProfiniteLayerPontryaginDualComparison A j hj z) :=
+  rfl
+
 end CFT.ClassFormations

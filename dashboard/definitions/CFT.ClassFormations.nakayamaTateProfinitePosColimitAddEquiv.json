@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.nakayamaTateProfinitePosColimitAddEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`nakayamaTateProfinitePosColimitAddEquiv_apply` (rfl) in CFT/ClassFormations/Reciprocity.lean; consumer rewrites with it instead of the `hWm := rfl` ladder",
+   "outcome": "seam removed in its consumer",
+   "evidence": "seamcheck CFT.Duality.CoordinateAgreementPosRHSLayer (.lake/seams.json -> .lake/seams2.json): qCircleHom_nakayamaTateProfinitePosTargetDualEquiv_apply_layer needs_ours [nakayamaTateProfinitePosColimitAddEquiv, nakayamaTateProfinitePosAddEquiv, nakayamaTateProfinitePosTargetDualEquiv, tateProfiniteLayerPontryaginDualEquiv, nakayamaTateProfinitePos, tateProfinitePosPontryaginContinuousQModZEquiv] -> []; lake build green, 0 warnings"
+  }
+ ],
+ "reason": "Alias of `nakayamaTatePosColimitLeg`; the rfl `_apply` lemma is the unfolding point consumers use (a tag would also do; the API lemma keeps the alias opaque to unification in the 8 downstream modules).",
+ "task": "port-duality-l72-1",
+ "date": "2026-10-08"
+}

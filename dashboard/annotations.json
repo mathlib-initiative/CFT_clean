@@ -13815,5 +13815,29 @@
   "evidence": "Flag removed with the old tail: `FiniteGroupCohomology.lean:403:4: simp made no progress` — target not type-correct at implicit: `discreteModelFunctor.map f` has type `discreteModelFunctor.obj M ⟶ discreteModelFunctor.obj N` but is expected to have type `TopRep.res ↑(ContinuousMonoidHom.id H) (discreteModelFunctor.obj M) ⟶ discreteModelFunctor.obj N` in `ContinuousCohomology.map (ContinuousMonoidHom.id H) (discreteModelFunctor.map f)`. With the restructured tail and no flag: `lake build CFT.ProfiniteCohomology.FiniteGroupCohomology` green.",
   "task": "port-debt-profinitecohomology-finitegroupcohomology-1",
   "date": "2026-10-08"
+ },
+ "CFT.Duality.CoordinateAgreementPosRHSLayer::backward.isDefEq.respectTransparency.types=false::qCircleHom_nakayamaTateProfinitePosTargetDualEquiv_apply_layer": {
+  "cause": "upstream",
+  "needs": [
+   "LinearMap.toAddMonoidHom",
+   "PontryaginDual.map",
+   "ProfiniteGrp.ofFiniteGrp",
+   "PontryaginDual",
+   "Additive",
+   "AddMonoidHom.toMultiplicative",
+   "AddEquiv.toAddMonoidHom",
+   "PontryaginDual.instFunLikeCircle._aux_1",
+   "Multiplicative",
+   "ContinuousMonoidHom.comp",
+   "AddEquiv.refl",
+   "ContinuousMonoidHom.compLeft",
+   "Function.Bijective",
+   "FiniteGrp.of",
+   "AddEquiv.toMultiplicativeLeft",
+   "Equiv.refl"
+  ],
+  "note": "Load-bearing set Mathlib-only after the port (seamcheck, task port-duality-l72-1: needs_ours went from 6 CFT definitions to []; remaining needs LinearMap.toAddMonoidHom, PontryaginDual.map, ProfiniteGrp.ofFiniteGrp, AddMonoidHom.toMultiplicative, ContinuousMonoidHom.comp/compLeft, AddEquiv.toMultiplicativeLeft, FiniteGrp.of ...). The flag itself is load-bearing for one step: `hcoord` (from `nakayamaTatePosColimitLeg_aColimitLayerιHom`) states the colimit injection through `AddCommGrpCat.Hom.hom`, while `tateProfiniteLayerPontryaginDualComparison_ι_apply` is stated through `ConcreteCategory.hom` on the `(aDescCocone …).pt`/`Additive (PontryaginDual …)` carrier; without the flag that `rw` fails with `Did not find an occurrence of the pattern (ConcreteCategory.hom (tateProfiniteLayerPontryaginDualComparison ?A ?j ?hj)) ((ConcreteCategory.hom (colimit.ι …)) ?z)` (BUMP.md A.1, translation 5). Fix upstream: Mathlib's `AddCommGrpCat` concrete-category coercion vs `Hom.hom` normal form.",
+  "task": "port-duality-l72-1",
+  "date": "2026-10-08"
  }
 }

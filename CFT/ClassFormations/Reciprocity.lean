@@ -942,6 +942,15 @@ noncomputable def nakayamaTateProfinitePosColimitAddEquiv (A : Rep ℤ G)
   nakayamaTatePosColimitLeg A hA fm i hi
 
 open CFT.ProfiniteCohomology in
+/-- `nakayamaTateProfinitePosColimitAddEquiv` is the colimit leg `nakayamaTatePosColimitLeg`. -/
+theorem nakayamaTateProfinitePosColimitAddEquiv_apply (A : Rep ℤ G)
+    [Module.Finite ℤ A] [Module.Free ℤ A] (hA : IsDiscrete A) {C : Rep ℤ G}
+    (fm : FormationModule C) (i : ℤ) (hi : 2 ≤ i) (x : ↥(tateProfinite ((Rep.ihom A).obj C) i)) :
+    nakayamaTateProfinitePosColimitAddEquiv A hA fm i hi x
+      = nakayamaTatePosColimitLeg A hA fm i hi x :=
+  rfl
+
+open CFT.ProfiniteCohomology in
 /-- **`cf:nakayama-tate-profinite`, degrees `i ≥ 2` — underlying additive iso.**
 The purely algebraic content of the swapped-pairing clause: cup with the
 fundamental invariant `inv` induces the *additive* isomorphism
@@ -976,6 +985,21 @@ noncomputable def nakayamaTateProfinitePosAddEquiv (A : Rep ℤ G) [Module.Finit
   -- via `.symm` and reinterpreted additively (`MulEquiv.toAdditiveRight`).
   exact MulEquiv.toAdditiveRight
     (tateProfiniteLayerPontryaginDualEquiv A (2 - i) hj).symm.toMulEquiv
+
+open CFT.ProfiniteCohomology in
+/-- **Value of `nakayamaTateProfinitePosAddEquiv`**: the colimit leg followed by the inverse
+dual-of-limit reconciliation `tateProfiniteLayerPontryaginDualEquiv.symm`.  The API consumers
+use instead of unfolding the composite. -/
+theorem nakayamaTateProfinitePosAddEquiv_apply (A : Rep ℤ G) [Module.Finite ℤ A]
+    [Module.Free ℤ A] (hA : IsDiscrete A) {C : Rep ℤ G} (fm : FormationModule C) (i : ℤ)
+    (hi : 2 ≤ i) (hj : (2 - i : ℤ) ≤ 0) (x : ↥(tateProfinite ((Rep.ihom A).obj C) i)) :
+    letI := aSideTopology A (2 - i)
+    letI : TopologicalSpace
+        (Multiplicative ↥(colimit (layerPontryaginDualFunctor A (2 - i) hj))) := ⊥
+    Additive.toMul (nakayamaTateProfinitePosAddEquiv A hA fm i hi x)
+      = (tateProfiniteLayerPontryaginDualEquiv A (2 - i) hj).symm
+          (Multiplicative.ofAdd (nakayamaTateProfinitePosColimitAddEquiv A hA fm i hi x)) :=
+  rfl
 
 open CFT.ProfiniteCohomology in
 omit [TotallyDisconnectedSpace G] in
@@ -1045,6 +1069,17 @@ noncomputable def nakayamaTateProfinitePos (A : Rep ℤ G) [Module.Finite ℤ A]
       continuous_toFun := continuous_of_discreteTopology
       continuous_invFun := continuous_of_discreteTopology }
     e.map_add
+
+open CFT.ProfiniteCohomology in
+/-- **Value of `nakayamaTateProfinitePos`**: its underlying function is that of the additive
+iso `nakayamaTateProfinitePosAddEquiv`.  The API consumers use instead of unfolding. -/
+theorem nakayamaTateProfinitePos_apply (A : Rep ℤ G) [Module.Finite ℤ A]
+    [Module.Free ℤ A] (hA : IsDiscrete A) {C : Rep ℤ G} (fm : FormationModule C) (i : ℤ)
+    (hi : 2 ≤ i) (x : ↥(tateProfinite ((Rep.ihom A).obj C) i)) :
+    letI := homTateTopologyAll A hA fm i
+    letI := aSideTopology A (2 - i)
+    nakayamaTateProfinitePos A hA fm i hi x = nakayamaTateProfinitePosAddEquiv A hA fm i hi x :=
+  rfl
 
 open CFT.ProfiniteCohomology in
 /-- **`cf:nakayama-tate-profinite` (profinite Nakayama–Tate duality, HEADLINE).**

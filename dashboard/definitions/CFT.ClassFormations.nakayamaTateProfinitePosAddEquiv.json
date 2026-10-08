@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.nakayamaTateProfinitePosAddEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`nakayamaTateProfinitePosAddEquiv_apply` (rfl, stated through `Additive.toMul` with the colimit `⊥` topology) in CFT/ClassFormations/Reciprocity.lean",
+   "outcome": "seam removed in its consumer",
+   "evidence": "seamcheck CFT.Duality.CoordinateAgreementPosRHSLayer (.lake/seams.json -> .lake/seams2.json): qCircleHom_nakayamaTateProfinitePosTargetDualEquiv_apply_layer needs_ours [nakayamaTateProfinitePosColimitAddEquiv, nakayamaTateProfinitePosAddEquiv, nakayamaTateProfinitePosTargetDualEquiv, tateProfiniteLayerPontryaginDualEquiv, nakayamaTateProfinitePos, tateProfinitePosPontryaginContinuousQModZEquiv] -> []; lake build green, 0 warnings"
+  }
+ ],
+ "reason": "Tactic-built composite `(colimit leg).trans (toAdditiveRight dual.symm)` under `letI` topologies; the rfl `_apply` lemma gives consumers its value without unfolding.",
+ "task": "port-duality-l72-1",
+ "date": "2026-10-08"
+}

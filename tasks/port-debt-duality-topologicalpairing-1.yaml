@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-duality-topologicalpairing-1
 title: 'Debt reduction: CFT.Duality.TopologicalPairing — 1 set_option, 2 erw: normalize Int.toNat 2 index (erw) + homRepApply
   arg-linearity API lemmas (flag)'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/Duality/TopologicalPairing.lean carries one scoped core flag (`backward.isDefEq.respectTransparency.types false`
@@ -98,3 +98,38 @@ description: |2
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 2, "change": 2, "respectTransparency": 1, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-08, worker): both groups reduced.
+  Counts before -> after: set_option (core) 1 -> 0; erw 2 -> 0; change 2 -> 2 (lines 608, 857; untouched).
+  seamcheck (CFT.Duality.TopologicalPairing): before fail_declared 1 (the line-698 `.types` flag) -> after
+  fail_declared 0; homRep_continuous_sigmaMap no longer fails the `.implicit` re-check at all (no row), so
+  nothing is RELOCATED. New hidden rows: homRepApply_argSum / homRepApply_argZsmul, needs [Rep.ihom],
+  needs_ours [] (same Mathlib-only row as the existing homRepApply_add/_zero). Uncaptured rows naming ours
+  constants (apexIso_hom_tateProfiniteι, dualityPairing{,₁,₂}_reflection) are pre-existing.
+  Per-site outcome:
+  | site | decl | outcome |
+  | `.types false` (old l.698) | homRep_continuous_sigmaMap | REDUCED: new @[simp] API lemmas `homRepApply_argSum`
+    (`map_sum (G := homRepLM A C) f a s`) and `homRepApply_argZsmul` (`map_zsmul (F := homRepLM A C) f n a`);
+    `simp only [homRepApply, map_sum, map_zsmul]` -> `rw [homRepApply_argSum, map_sum]` and
+    `rw [homRepApply_argZsmul, map_zsmul, …]` (the outer `map_sum`/`map_zsmul` are for `C.ρ σ`); the trailing
+    `simp only [homRepApply]` became unnecessary (rw closes by rfl). Annotation
+    `…::backward.isDefEq.respectTransparency.types=false::homRep_continuous_sigmaMap` removed;
+    `dashboard/definitions/CFT.Duality.homRepApply.json` gained a `tried` entry. |
+  | erw ×2 (old l.999) | apexIso_hom_tateProfiniteι | REDUCED: `Int.reduceToNat` appended to the preceding
+    `simp only` does fire in the diagram position of `colimit.ι`; both lemmas then match under plain `rw`. |
+  Gate: `bash scripts/port-gate.sh` -> GATE PASS (sorry census, full build, rule 1, rule 5 warnings + statements,
+  rules 2-4: hidden ours 0, declared ours 0). The gate still lists apexIso_hom_tateProfiniteι as ours-blocked
+  HB-TIMEOUT at 1M (undecided, as in slab 17/18); re-decided after the erw->rw change with the stored-term allow
+  probe `python3 dashboard/tools/seam_allow_probe.py CFT.Duality.TopologicalPairing apexIso_hom_tateProfiniteι
+  <the row's 87 recorded Mathlib-only needs> 4000000` -> `WITH-ALLOW(87) OK` (71 s), no CFT name allowed: not an
+  ours seam (minimisation not run to completion).
+
+  Lessons:
+  - next time a `simp only [wrapperDef, map_sum, map_zsmul]` stalls on `AddCommMonoid ?m` without
+    `respectTransparency.types false`, state the `map_*` lemma at the wrapper's spelling with the hom type
+    pinned by a named argument (`map_sum (G := homRepLM A C) f …`); a type ascription `(f : T)` does NOT
+    retype `f` (error: `failed to synthesize FunLike ↑(homRep A C) …`).
+  - next time an `erw` is a numeral-index gap like `Int.toNat 2` vs `2`, add the core simproc
+    `Int.reduceToNat` to the preceding `simp only`: it rewrites inside dependent (diagram) arguments too.
+  - watch for: `bash scripts/port-gate.sh` on a 1.7k-line module exceeds one 600 s call in the seam
+    stage; run it with `nohup … &` and poll the log.

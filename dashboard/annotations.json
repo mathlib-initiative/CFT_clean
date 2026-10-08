@@ -4475,11 +4475,24 @@
   "date": "2026-10-01"
  },
  "CFT.ProfiniteCohomology.TateNegOneShapiroCrux::backward.isDefEq.respectTransparency.types=false::negOneFwd_apply": {
-  "cause": "construction",
-  "needs": [],
-  "note": "Declared statement/`change` seam, ported verbatim from `port-source` (task port-profinitecohomology-l02-4). The seam is the spelling `(completeStandardResolution k H).complex.X (-1)` vs `(dualStandardComplex k H).X 0` (the file's BUMP (A.1) comment): the goal is restated with `change` at the `completeStandardResolution` spelling, and the closing `rw [standardHomEvalNegOneIso_hom_apply]` only matches across it. seamcheck gives `captured: false` for this theorem (the `.implicit` re-check hits `maximum recursion depth`), so its `needs` is the default-transparency unfold trace, a non-minimised superset. The trace's only CFT constant was `CFT.Foundations.standardHomEvalNegOneIso` (.lake/port-seams.json). That definition is a transparent wrapper (`(standardHomEvalNegOneEquiv B).toModuleIso`) and was tagged `@[implicit_reducible]` in this revision (verdict `tagged`). After the tag the trace has no CFT constant (.lake/rev-seams.json); the two spelling definitions `completeStandardResolution` and `completeStandardComplex` are both already tagged (verdicts under dashboard/definitions/). Deleting the marker was tried after the tag and still fails: CFT/ProfiniteCohomology/TateNegOneShapiroCrux.lean:90:6 `Tactic rewrite failed: Did not find an occurrence of the pattern`. So the marker stays. Re-tried after `gNegOne` was tagged `@[implicit_reducible]` (task port-profinitecohomology-l02-4-1): same error at line 90:6, while the sibling marker on negOneFwd_apply_eval could be deleted. The cause is `construction` even though `needs` is empty because the failing rewrite is on the spelling of our own complexes (`completeStandardResolution` vs `dualStandardComplex`, both CFT definitions already tagged), not on a Mathlib declaration: the seam stays on our books rather than being filed as `upstream`.",
-  "task": "port-profinitecohomology-l02-4",
-  "date": "2026-10-01"
+  "cause": "upstream",
+  "needs": [
+   "ComplexShape.down",
+   "ComplexShape.down'",
+   "ComplexShape.up",
+   "ComplexShape.up'",
+   "HomologicalComplex.op",
+   "HomologicalComplex.opFunctor",
+   "CategoryTheory.NatIso.mapHomologicalComplex",
+   "CategoryTheory.NatTrans.mapHomologicalComplex",
+   "CategoryTheory.Linear.leftComp",
+   "CategoryTheory.linearYoneda",
+   "LinearEquiv.toModuleIso"
+  ],
+  "note": "Statement-level seam (Mathlib), re-measured in task port-debt-profinitecohomology-tatenegoneshapirocrux-1. The definition `negOneFwd` (and so this statement, through `negOneFwd B`) composes `(resCoindHomIso B).hom`, whose codomain has shape `(ComplexShape.down ℤ).symm` and is spelled `mapHomologicalComplex.obj (completeStandardResolutionRestricted H).complex.op`, with the transported lift whose source is `mapHomologicalComplex.obj (opFunctor.obj (op _))` among `ComplexShape.up ℤ` complexes; the composite typechecks only when `(ComplexShape.down ℤ).symm`/`ComplexShape.up ℤ` and `HomologicalComplex.op`/`opFunctor.obj` are unified at `default`. The proof was rewritten so that no `CFT.*` definition unfolds: `negOneFwd` via its equation lemma (`rw [negOneFwd]`), `standardHomEvalNegOneIso` via its `_inv_apply`/`_hom_apply` lemmas (no `change`), `standardToRestrictedLift` via its API lemma `standardToRestrictedLift_f_negOne` (verdict api-lemma), and the residual `rfl` only unfolds the tagged wrapper `resCoindHomIso` and Mathlib. Previously this row was filed `construction`, needs [], with `captured: false` (the `.implicit` re-check overflowed recursion depth, and the proof carried a `maxRecDepth 10000` bump and a `change`); the row is now captured with needs_ours = []. Same cause and filing as the degree-0 analog `TateCohomologyZeroCoind::…::standardHomEval_transported_zero_eq_shEval1Underlying` (cause upstream).",
+  "evidence": "Flag removed with the new proof: `TateNegOneShapiroCrux.lean:84:2: error: Type mismatch` (the `simp only [ModuleCat.hom_comp, …]` step can no longer split the composite); an explicit `rw [ModuleCat.hom_comp]` fails with `Did not find an occurrence of the pattern ModuleCat.Hom.hom (?f ≫ ?g)` / `has type HomologicalComplex … (ComplexShape.down ℤ).symm but is expected to have type HomologicalComplex … (ComplexShape.up ℤ)`. Flag restored. seamcheck .lake/seams3.json: negOneFwd_apply declared, captured, needs_ours = [] (before: captured false; intermediate .lake/seams.json listed negOneFwd, standardToRestrictedLift, liftFamily, liftDownAux, removed by the equation-lemma rw and the API lemma).",
+  "task": "port-debt-profinitecohomology-tatenegoneshapirocrux-1",
+  "date": "2026-10-07"
  },
  "CFT.ProfiniteCohomology.FiniteGroupCohomology::backward.isDefEq.respectTransparency=false::finiteGroupCohomologyIso_groupHom_naturality": {
   "cause": "upstream",

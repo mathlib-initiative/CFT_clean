@@ -220,9 +220,6 @@ theorem coindCoinvIso_hom_apply (hNK : N ≤ K) (w : (Wmod B K).V) (g : Q) :
   · intro h; exact absurd (Finset.mem_univ _) h
 
 -- blueprint.tex profinite-cohom:functor-limit (c) (coefficient norm intertwines the coind bridges)
--- `maxRecDepth` bump: the `change` that folds both coind maps to their definitional
--- readoffs traverses the deep coefficient-object structure of the coind/coinvariants seam.
-set_option maxRecDepth 4000 in
 /-- **Route A: the coefficient norm intertwines the two coinduction bridges.**
 Applying the coefficient norm `N_N` and then the invariants coind bridge
 `coindFixedIso` equals applying the coinvariants coind bridge `coindCoinvIso` and
@@ -242,18 +239,16 @@ theorem coeffNorm_coindCoinvIso_coindFixedIso_compat (hNK : N ≤ K) :
   refine QuotientGroup.induction_on xb fun g => ?_
   -- Compare in `(B.quotientToInvariants N).V`, then in `B.V`.
   refine Subtype.ext ?_
-  -- Reduce the whole goal to a `B.V` identity, using the definitional readoffs of both
-  -- coind maps: the invariants side `coindFixedIso.hom ∘ coeffNorm` evaluates (definitionally)
-  -- to `(N_N w)(g)`, and the coinvariants side is `coeffNorm B N` post-composed with the
-  -- coind coefficient evaluation.  This `change` avoids `rw`-splitting the `coindFunctor.map`
-  -- composite (whose `coindFunctor.obj`/`Rep.coind` seam is only defeq, not syntactic, and
-  -- breaks the `rw` motive re-check at `instances` transparency).
-  change ((normEndo (Wmod B K) N w).1 g : B.V)
-      = (((coeffNorm B N).hom.toLinearMap
-          (((coindCoinvIso B K N hNK).hom.hom.toLinearMap
-            (Coinvariants.mk ((Wmod B K).ρ.comp N.subtype) w)).1 (QuotientGroup.mk g)))
-        : (B.quotientToInvariants N).V).1
-  rw [coindCoinvIso_hom_apply B K N hNK w g, coeffNorm_hom_apply_mk]
+  -- Read both sides off through the named API of each factor: split the two composites, then
+  -- the invariants side is `(N_N w)(g)` (`coindFixedIso_hom_apply_mk`, `coeffNorm_hom_apply_mk`)
+  -- and the coinvariants side is `N_N` of the coinvariants readoff (`coindFunctor_map`,
+  -- `coindMap_coe_apply_apply`, `coindCoinvIso_hom_apply`, `resMap_hom_apply`).
+  rw [Rep.hom_comp_toLinearMap, Rep.hom_comp_toLinearMap, LinearMap.comp_apply,
+    LinearMap.comp_apply, IntertwiningMap.toLinearMap_apply, coindFixedIso_hom_apply_mk,
+    Subtype.coe_mk, coeffNorm_hom_apply_mk, Rep.coindFunctor_map, Rep.hom_ofHom,
+    IntertwiningMap.toLinearMap_apply, Representation.coindMap_coe_apply_apply,
+    coindCoinvIso_hom_apply B K N hNK w g, Rep.resMap_hom_apply,
+    ← IntertwiningMap.toLinearMap_apply, coeffNorm_hom_apply_mk]
   exact normEndo_coind_apply B K N hNK w g
 
 end CFT.ProfiniteCohomology

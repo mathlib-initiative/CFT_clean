@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-deflationtermcompact-1
 title: 'Debt reduction: CFT/ClassFormations/DeflationTermCompact — 2 set_option, 0 erw: Mathlib-spell the 2 respectTransparency
   seams or re-confirm upstream'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'DeflationTermCompact.lean is a near-floor module: 2 scoped core set_option sites (both respectTransparency-family
@@ -100,3 +100,27 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 3, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Outcome 2026-10-07 (worker): confirmation, no removal. Counts before/after: set_option core 2/2
+  (both respectTransparency-family), erw 0/0, change 3/3; hidden ours 0/0 (seamcheck: 12 fails,
+  2 declared, 10 hidden all upstream-only).
+
+  | site | declaration | outcome | evidence |
+  |---|---|---|---|
+  | 608 (`.types`) | wholeLayerZero_cochainsIso₀_mem | confirmed-upstream | without flag: `rw [LinearMap.comp_apply]` 'pattern (?f ∘ₛₗ ?g) ?x' not found; `ModuleCat.comp_apply` same; `congrArg (fun f => f.hom z.val) (d_comp_XIsoOfEq_inv …)`/`(comp_d₀₁_eq _)` + `simp only [ModuleCat.hom_comp, LinearMap.comp_apply]` → comp_apply unused. Cause: the statement applies `cochainsIso₀` to `z.val : (tateComplex B).X 0`; carriers agree only via `ConnectData.cochainComplex`'s `X` field (Mathlib's own `restrictionLEIso` uses the same flag). needs: shortComplexFunctor('), ConnectData.cochainComplex/X/d. |
+  | 749 (plain) | tateCohomologyZeroIso_hom_wholeLayerHomologyEquiv_symm_mk | confirmed-upstream | without flag `rw [hmor, ModuleCat.comp_apply, …]` 'pattern (ConcreteCategory.hom (?f ≫ ?g)) ?x' not found; `simp only [ModuleCat.comp_apply, ConcreteCategory.comp_apply, ModuleCat.hom_comp, LinearMap.comp_apply, key]` leaves goal unsolved. `hmor` equates maps out of `(tateCohomologyFunctor 0).obj B` and `((tateComplex B).sc 0).homology`; middle object `moduleCatLeftHomologyData.H` vs `ModuleCat.of (ker ⧸ range)`. needs Mathlib-only. |
+
+  Both annotations refreshed (re-verification text, task/date). The stale `-- BUMP: A.1` comment
+  above site 608 was replaced by the real cause. No new definitions tagged, no verdict files.
+
+  Lessons:
+  - Next time, before attempting an API-lemma removal of a `respectTransparency(.types)` marker, check
+    whether the *statement itself* applies a map to an element whose carrier is only default-defeq
+    (here `cochainsIso₀ z.val` with `z.val : (tateComplex B).X 0`): if so, no proof-side rewrite can
+    remove the flag — confirm upstream in ≤ 5 builds and stop.
+  - Watch for: `congrArg (fun f => f.hom x) h` elaborates fine across such carriers but the follow-up
+    `simp only [LinearMap.comp_apply]` silently does nothing (unused-simp-arg warning) — it is not a
+    flag-free route.
+  - Mathlib's own `CochainComplex.ConnectData.restrictionLEIso`/`restrictionGEIso` carry the same flags;
+    cite them as evidence that a ConnectData-carrier seam is upstream.
+

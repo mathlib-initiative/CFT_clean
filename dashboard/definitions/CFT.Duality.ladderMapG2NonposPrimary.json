@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.ladderMapG2NonposPrimary",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added `ladderMapG2NonposPrimary_apply_apply` (`= (-1)^(|i-1|+1) • φ (primaryComponentMap δ' p y)`, proved by `rw [ladderMapG2NonposPrimary, AddMonoidHom.zsmul_apply]` + `map_zsmul` of evaluation) and repointed `ladderSquare2NonposPrimary`",
+   "outcome": "seam removed",
+   "evidence": "seamcheck CFT.Duality.GeneralBijectivityNonposPrimarySquares (python3 dashboard/tools/seamcheck.py --repo . --jobs 2 --out .lake/seams_sq.json CFT.Duality.GeneralBijectivityNonposPrimarySquares): before (port-source proofs, `simp only [<def>, …] at h; exact h` under `respectTransparency.types false`) ladderSquareJ/Iota/2NonposPrimary needed {sylowComapUpperRestrict, ladderTheta{A,F,R}NonposPrimary, ladderMap{F2,F3,F4,Grho,Gpi}NonposPrimary, toThetaResolutionVerticals, ladderTheta{A,F,R}, ladderMap{Gpi,Grho,F2}, tateDual}; after: needs_ours = [] for all three (remaining needs Mathlib-only: AddMonoidHom.codRestrict, AddSubgroup.subtype, CategoryTheory.ihom, …), markers removed"
+  }
+ ],
+ "reason": "A ℤ-scalar multiple of `compLeft`; `zsmul` on `→ₜ+` is `zpowRec`, so the sign does not commute with evaluation definitionally — the evaluation lemma is the consumer API.",
+ "task": "port-duality-l77-1",
+ "date": "2026-10-08"
+}

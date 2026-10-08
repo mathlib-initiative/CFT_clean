@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-corestrictionlimit-1
 title: 'Debt reduction: CFT/ProfiniteCohomology/CorestrictionLimit.lean — 2 set_option, 0 erw: term-mode homologyMap_comp
   fold, drop carrier flags'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The module has exactly two debt sites, both `set_option backward.isDefEq.respectTransparency false in` (lines 466
@@ -82,3 +82,19 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-08 (worker). Outcome: both flags removed; both rows RELOCATED to `::upstream::` annotations (not a reduction of the ledger, per PORT_STANDARD rule 6).
+  Counts before -> after: set_option_core 2 -> 0, respectTransparency 2 -> 0, erw 0 -> 0, change 0 -> 0, heartbeats 0 -> 0.
+
+  | Site | Declaration | Outcome |
+  |------|-------------|---------|
+  | 466 | `cor_comp_inflation` | flag removed via term-mode fold (`congrArg (· ≫ _) (homologyMap_comp _ _ n).symm` |>.trans `(homologyMap_comp _ _ n).symm` |>.trans `congrArg (homologyMap · n) (corCochainMap_comp_inflation …).symm` |>.trans `homologyMap_comp _ _ n`); row still fails `.implicit` on Mathlib-only `groupCohomology`, `groupCohomology.functor`, `Rep.quotientToInvariantsFunctor` -> annotation key `CFT.ProfiniteCohomology.CorestrictionLimit::upstream::cor_comp_inflation` (renamed from the old `…respectTransparency=false…` key). No API fold lemma needed: term elaboration reconciled the `infNatTrans_app` functor-object legs. |
+  | 746 | `layerCor_comp_inflation` | flag removed via the same term-mode fold (2 folds per side around `corCochainMap_comp_inflation_interLayer`); row still fails `.implicit` on `groupCohomology` only -> `CFT.ProfiniteCohomology.CorestrictionLimit::upstream::layerCor_comp_inflation`. |
+
+  Seamcheck before/after (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.CorestrictionLimit`): 19 checked; after: 12 FAIL all undeclared, hidden_needs_ours 0, every row `needs_ours = []` (the two cruxes' `needs` identical to the pre-existing annotations). No definition tagged, no API lemma added, no verdict file written (all five ours-defs already `tagged`, cited). `sigdiff port/cft` -> rule 5 OK; GATE PASS.
+
+  Lessons:
+  - Next time a flag only guards a `rw [← HomologicalComplex.homologyMap_comp]` fold over `groupCohomology`-spelled objects, replace the whole rw chain by one `exact` of `Eq.trans`-chained `homologyMap_comp` instances (with `congrArg (· ≫ _)`/`congrArg (_ ≫ ·)` for the inner fold); it compiles flag-free first try, and also absorbs Mathlib's `infNatTrans_app` functor-object spellings — no API fold lemma needed.
+  - Watch for the association of each side: read the cochain identity's `≫` bracketing first and mirror it (`(a ≫ b) ≫ c` needs `homologyMap_comp (a≫b) c` then `congrArg (· ≫ _) (homologyMap_comp a b)`); the elaborator error names the expected bracketing exactly.
+  - This route is a relocation, not a reduction: seamcheck still reports the Mathlib-only `groupCohomology` unfold, so rename the old flag key to `<Module>::upstream::<decl>` in place (precedent f2fbe9c41) rather than claiming the site as removed debt.
+

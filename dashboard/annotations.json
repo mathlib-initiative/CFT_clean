@@ -4422,18 +4422,18 @@
   "task": "port-debt-profinitecohomology-tatenegoneshapirocrux-1",
   "date": "2026-10-07"
  },
- "CFT.ProfiniteCohomology.FiniteGroupCohomology::backward.isDefEq.respectTransparency=false::finiteGroupCohomologyIso_groupHom_naturality": {
+ "CFT.ProfiniteCohomology.FiniteGroupCohomology::upstream::finiteGroupCohomologyIso_groupHom_naturality": {
   "cause": "upstream",
   "needs": [
    "HomologicalComplex.homologyFunctor",
    "groupCohomology"
   ],
-  "note": "Reshaped onto Mathlib's TopRep API (tasks/sources/CONTCOHOM_TOPREP.md §2). seamcheck (.lake/seams2.json) finds no CFT.* definition in the load-bearing set: what unfolds is Mathlib's `HomologicalComplex.homologyFunctor` (the objects `(homologyFunctor _ _ n ⋙ forgetTopModuleCat k).obj (homogeneousCochains X)` of `forgetHomologyNatIso`'s components vs the statement's `(forgetTopModuleCat k).obj (continuousCohomology n X)`, Mathlib's abbrev `(homogeneousCochains X).homology n`) and `groupCohomology` (vs `(homologyFunctor _ _ n).obj (inhomogeneousCochains M)`). The `finiteGroupCohomologyIso` factors are read through the rfl API lemma `finiteGroupCohomologyIso_hom`, not by unfolding.",
-  "evidence": "Marker removed and rebuilt (`lake build CFT.ProfiniteCohomology.FiniteGroupCohomology`): `simp made no progress` at the `simp only [Category.assoc]` step — 'The target expression is not type-correct under the implicit transparency level … Application type mismatch: (forgetHomologyNatIso n).inv.app (discreteModel M₁).homogeneousCochains ≫ … has type (homologyFunctor (TopModuleCat k) _ n ⋙ forgetTopModuleCat k).obj … ⟶ (homologyFunctor (ModuleCat k) _ n).obj (inhomogeneousCochains M₁) but is expected to have type (forgetTopModuleCat k).obj (continuousCohomology n (discreteModel M₁)) ⟶ groupCohomology M₁ n'; marker restored.",
-  "task": "port-profinitecohomology-l03-1",
-  "date": "2026-10-02"
+  "note": "RELOCATED (PORT_STANDARD rule 6), not reduced: the `backward.isDefEq.respectTransparency false` flag was removed by restructuring the proof tail (TechDebt §13) from `simp only [Category.assoc]` + `reassoc_of%` rewrites into a `refine (…).trans ?_` chain of `reassoc_of% h₁`, `congrArg (_ ≫ ·) (reassoc_of% h₂ _)`, `congrArg (fun x => _ ≫ _ ≫ x) h₃` closed by `exact` of two `Category.assoc`; each step is elaborated at default transparency, so the Mathlib homology-object bookkeeping defeq is absorbed by unification instead of a flag. The row still FAILs the `.implicit` re-check on Mathlib-only constants: `forgetHomologyNatIso`'s components are spelled `(forgetCochainComplex k ⋙ homologyFunctor (ModuleCat k) _ n).obj X` while `homologyMap (homogInhomogCochainIso _ _).hom n` starts at `(forgetCochainComplex k).obj X |>.homology n` (plain def `HomologicalComplex.homologyFunctor`), and `groupCohomology M n` vs `(inhomogeneousCochains M).homology n` (plain def `groupCohomology`). No CFT.* definition is load-bearing (needs_ours = []); `finiteGroupCohomologyIso` is read through its rfl API lemma `finiteGroupCohomologyIso_hom`.",
+  "evidence": "seamcheck .lake/seams.json (task port-debt-profinitecohomology-finitegroupcohomology-1): row finiteGroupCohomologyIso_groupHom_naturality declared=false, captured=true, needs [HomologicalComplex.homologyFunctor, groupCohomology], needs_ours [], err `ARG HomologicalComplex.homologyMap (homogInhomogCochainIso M₁ ⋯).hom n : HomologicalComplex.homology ((forgetCochainComplex …`. With the old tail and no flag: `simp made no progress` — target not type-correct at implicit (`homologyMap (homogInhomogCochainIso M₁ ⋯).hom n` has source `homology ((forgetCochainComplex k).obj …) n` but expected `(forgetCochainComplex k ⋙ homologyFunctor (ModuleCat k) _ n).obj …`).",
+  "task": "port-debt-profinitecohomology-finitegroupcohomology-1",
+  "date": "2026-10-08"
  },
- "CFT.ProfiniteCohomology.FiniteGroupCohomology::backward.isDefEq.respectTransparency=false::finiteGroupCohomologyNatIso": {
+ "CFT.ProfiniteCohomology.FiniteGroupCohomology::upstream::finiteGroupCohomologyNatIso": {
   "cause": "upstream",
   "needs": [
    "TopRep.res",
@@ -4441,10 +4441,10 @@
    "HomologicalComplex.homologyFunctor",
    "groupCohomology"
   ],
-  "note": "Reshaped onto Mathlib's TopRep API (tasks/sources/CONTCOHOM_TOPREP.md §2); a `def`, so seamcheck does not measure it. Its naturality square is the same three-square paste as `finiteGroupCohomologyIso_groupHom_naturality` (same upstream homology-object bookkeeping), plus Mathlib's convention that `ContinuousCohomology.map (ContinuousMonoidHom.id H) f` takes `f : X ⟶ Y` for a coefficient of type `TopRep.res (ContinuousMonoidHom.id H) X ⟶ Y` (the upstream `cochainsMap_id` itself needs `backward.isDefEq.respectTransparency.types false`). `discreteModelFunctor` is tagged `implicit_reducible` (dashboard/definitions/CFT.ProfiniteCohomology.discreteModelFunctor.json) and `finiteGroupCohomologyIso` is read through its rfl API lemma, so no CFT.* definition is load-bearing.",
-  "evidence": "Marker removed and rebuilt: `simp made no progress` — 'The target expression is not type-correct under the implicit transparency level … Application type mismatch: The argument discreteModelFunctor.map f has type discreteModelFunctor.obj M ⟶ discreteModelFunctor.obj N but is expected to have type TopRep.res ↑(ContinuousMonoidHom.id H) (discreteModelFunctor.obj M) ⟶ discreteModelFunctor.obj N in the application ContinuousCohomology.map (ContinuousMonoidHom.id H) (discreteModelFunctor.map f)'; marker restored.",
-  "task": "port-profinitecohomology-l03-1",
-  "date": "2026-10-02"
+  "note": "RELOCATED (PORT_STANDARD rule 6), not reduced: a `def`, so seamcheck does not measure it. The `backward.isDefEq.respectTransparency false` flag was removed by the same §13 tail restructuring as `finiteGroupCohomologyIso_groupHom_naturality` (`refine (…).trans ?_` chain closed by `exact` of `Category.assoc`, every step elaborated at default). The residual default-transparency defeqs in the proof term are Mathlib-only: the homology-object bookkeeping (`HomologicalComplex.homologyFunctor`, `groupCohomology`) and Mathlib's identity-restriction convention, `ContinuousCohomology.cochainsMap (ContinuousMonoidHom.id H)` taking a coefficient `TopRep.res ↑(ContinuousMonoidHom.id H) X ⟶ Y` where `discreteModelFunctor.map f : X ⟶ Y` is supplied (upstream `ContinuousCohomology.cochainsMap_id` itself carries `respectTransparency.types false`). `discreteModelFunctor` is tagged `implicit_reducible` (dashboard/definitions/CFT.ProfiniteCohomology.discreteModelFunctor.json); `finiteGroupCohomologyIso` is read through its rfl API lemma.",
+  "evidence": "Flag removed with the old tail: `FiniteGroupCohomology.lean:403:4: simp made no progress` — target not type-correct at implicit: `discreteModelFunctor.map f` has type `discreteModelFunctor.obj M ⟶ discreteModelFunctor.obj N` but is expected to have type `TopRep.res ↑(ContinuousMonoidHom.id H) (discreteModelFunctor.obj M) ⟶ discreteModelFunctor.obj N` in `ContinuousCohomology.map (ContinuousMonoidHom.id H) (discreteModelFunctor.map f)`. With the restructured tail and no flag: `lake build CFT.ProfiniteCohomology.FiniteGroupCohomology` green.",
+  "task": "port-debt-profinitecohomology-finitegroupcohomology-1",
+  "date": "2026-10-08"
  },
  "CFT.Cup.DiagonalDifferential::backward.isDefEq.respectTransparency=false::termIso_d_seam": {
   "cause": "upstream",

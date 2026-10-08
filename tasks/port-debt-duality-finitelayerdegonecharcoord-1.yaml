@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-duality-finitelayerdegonecharcoord-1
 title: 'Debt reduction: CFT/Duality/FiniteLayerDegOneCharCoord — 1 set_option, 2 erw: functor-obj rfl lemma to demote the
   erw, attempt the cup/invmap flag'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The module has 1 scoped core set_option (respectTransparency on finiteLayerDualityPairing₁_eq_charCoord) and 2 erw
@@ -79,3 +79,17 @@ description: |2
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 2, "change": 0, "respectTransparency": 1, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-07 (worker). Counts before → after (revised after review round 1): set_option 1 → 1, erw lemma-sites 2 → 2, change 0 → 0. No reduction landed; both sites STAY with refreshed annotations.
+  Per-site outcome:
+  | site | decl | outcome |
+  |------|------|---------|
+  | 1 (set_option) | finiteLayerDualityPairing₁_eq_charCoord | STAYS, construction (needs zmodQZTorsionEquiv, verdict api-lemma; cited, budget not re-spent). Note refreshed: flag not needed to elaborate, but the term fails .implicit; with hB's rfl sorried in a probe module the residual is identical (34 consts), first mismatch `ARG CFT.Cup.evalPairing A C : (A ⟹ C) ⊗ A ⟶ C ≠ … homRep A C …` — the seam is in the statement-side evalPairing/homRep spelling, so G3 (hB rfl-API extraction) cannot drop it; G2 not attempted for that reason. |
+  | 2, 3 (erw) | homFixedLayerTransport_eq | STAYS, upstream (`…::erw=::homFixedLayerTransport_eq`, needs groupCohomology.functor & Mathlib Tate plumbing; note sharpened). Round 1 tried a morphism-level restatement `have h3 : … := by simp only [functor_map] at hn; exact hn` + `rw [h3]`: erw line gone but seamcheck row still FAIL (needs groupCohomology.functor) — a §C18 have/rw ladder, rejected by review and reverted. Round 2 tried `dsimp only [groupCohomology.functor_obj, groupCohomology.functor_map] at hn`: "dsimp made no progress", because Mathlib's `functor_map` statement is itself ill-typed at `.implicit` (`groupCohomology.map (MonoidHom.id G) f 1 : groupCohomology A 1 ⟶ …` expected at `(functor k G 1).obj A ⟶ …`). Original natApp + erw proof restored. |
+  Gate (round 2): PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh → GATE PASS (hidden ours 0, declared ours 0); sigdiff rule 5 OK.
+
+  Lessons:
+  - Watch for: restating a Mathlib naturality square at the target spelling (`groupCohomology X 1` instead of `(groupCohomology.functor ℤ _ 1).obj X`) and closing it by `exact` removes the erw line but is a §C18 have/rw ladder — the seamcheck row still fails and the debt stays; keep the declared erw. Also `dsimp only [groupCohomology.functor_obj, groupCohomology.functor_map]` makes no progress on such a square: Mathlib's `functor_map` is ill-typed at `.implicit`, so dsimp (which checks instances-transparency) refuses it — the fix is upstream (state `isoGroupCohomology` at `groupCohomology X n`).
+  - Watch for flags that are no longer load-bearing for elaboration: test by deleting the flag in a scratch copy (`lake env lean .lake/scratch/X.lean`, ~4 s), but a green compile is not a reduction — the seamcheck row decides.
+  - To locate a seam inside a long flagged proof, copy the module to a throwaway `CFT/…/ZZScratch.lean` with the suspected step `sorry`-ed and seamcheck it (~7 min); if the residual is unchanged the step is not where the seam is. Delete the module and its `.lake/build` outputs afterwards.
+

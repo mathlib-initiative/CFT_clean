@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-relativeinflationdelta-1
 title: 'Debt reduction: CFT/ClassFormations/RelativeInflationDelta.lean — 1 set_option, 0 erw: try Mathlib-API route at goal
   spelling, else confirm upstream'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The module holds exactly one debt site: a single scoped `set_option backward.isDefEq.respectTransparency false in`
@@ -91,3 +91,30 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 0, "change": 0, "respectTransparency": 1, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-08 (worker): outcome = kept-upstream-refreshed (no reduction claimed).
+  Counts before/after: set_option_core 1 -> 1 (respectTransparency), erw 0 -> 0, change 0 -> 0. Lean file untouched.
+  seamcheck before/after (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.RelativeInflationDelta`):
+  checked 1, fail 1, fail_declared 1, fail_hidden 0, hidden_needs_ours 0, blockours FAIL 0, not_captured 0; the one
+  row's needs = [Eq.mpr, Rep.quotientToInvariantsFunctor, CategoryTheory.eqToHom, groupCohomology.infNatTrans],
+  needs_ours = [] (unchanged). No undeclared row with non-empty needs_ours (F43).
+  Per-site table:
+    line 89 `tateInflation_comp_tateδ` respectTransparency -> kept-upstream-refreshed (annotation task/date/note updated).
+  G1 attempt: Mathlib's `Rep.quotientToInvariantsFunctor` (Mathlib/RepresentationTheory/Invariants.lean:264) is a plain
+  `def` with no `@[simps]` and no `_obj` lemma, so there is no Mathlib spelling to normalise to. Decisive measurement:
+  with the flag stripped and the body replaced by `simp only [tateInflation]; rw [← Category.assoc (TateCohomology.δ hSinv _)]`,
+  rw reports the untouched goal "not type-correct under the implicit transparency level", Full error:
+  `tateCohomology (fixedRep N S.X₁) ↑(n + 1)` vs `tateCohomology (S.map (Rep.quotientToInvariantsFunctor ℤ N)).X₁ (↑n+1)` —
+  the statement itself crosses the two spellings (TechDebt §8 slab-14 note), so no proof rewrite can remove the flag.
+  Flag-free original proof: only error is the closing calc `failed to synthesize Trans instance Trans Eq Eq ?m` (line 203);
+  `rw [hFin, reassoc_of% GC, ← reassoc_of% cmpInv]` fails with the same not-type-correct note at `δ hSinv ≫ inflation N S.X₁ (n+1)`.
+  Statement with `sorry` body elaborates flag-free (the elaborator accepts it at default), so the seam is visible only to
+  rw/simp/seamcheck. Wrapper verdicts (inflation, tateInflation: tagged) still match `attribute [implicit_reducible]` lines 111/139.
+  Lessons:
+  - Next time, on a debt task whose seam is suspected to be in the statement, measure in one build: flag stripped, body
+    `simp only [<our tagged wrapper>]; rw [← Category.assoc (<the mixed-spelling morphism> _)]; sorry` — the rw's Full error
+    on the untouched goal settles "statement seam" (TechDebt §8 slab-14 note) in ~3 s, before any calc surgery.
+  - Watch for a statement that elaborates flag-free with a `sorry` body yet is ill-typed at `.implicit`: elaboration success
+    does not mean the statement is seam-free; only the rw note/seamcheck does.
+  - seamcheck's `weak_markers: ["erw"]` can fire on the word `erw` in proof comments (this file has 0 `erw` tactics); do not
+    count it as an `erw` site.

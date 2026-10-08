@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l70-1
 title: "Port 1 ClassFormations module(s), import level 70, slab 19: Reciprocity"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l02-1, port-classformations-l02-2, port-classformations-l03-2, port-classformations-l04-1, port-classformations-l08-2, port-classformations-l34-1, port-classformations-l44-3, port-classformations-l45-3, port-classformations-l46-3, port-classformations-l47-4, port-classformations-l48-2, port-classformations-l50-2, port-classformations-l51-2, port-classformations-l54-1, port-classformations-l55-1, port-classformations-l67-1, port-classformations-l68-1, port-classformations-l69-1, port-finitereciprocity-l47-1, port-finitereciprocity-l49-1, port-profinitecohomology-l01-1, port-profinitecohomology-l01-3, port-profinitecohomology-l06-1, port-profinitecohomology-l06-2, port-profinitecohomology-l09-1]
 summary: "Port 1 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,41 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10-08 (worker, worktree_000644): `CFT/ClassFormations/Reciprocity.lean` ported, green, gate-clean.
+  - Retired names: `fixedRep A U` → `Rep.quotientToInvariants A U` (map row; the `open CFT.ProfiniteCohomology (fixedRep)`
+    line dropped). `fixedRep_isClassModule` (InvMap) is a live name, untouched.
+  - Tagged `@[implicit_reducible]`: `recLayerHom` (composite `rec.hom ∘ iso.inv.hom` with pinned layer instances).
+    This also freed `maxHeartbeats 800000` on `recLayer_compatible` (compiles at 150000; flag + comment deleted).
+  - API lemmas (rfl unless noted): `abelianizedLimitMulEquiv_apply`, `recToLimit_apply`, `recToLimit_apply_val`,
+    `rec_apply`, `recMul_eq`, `toAbelianizedLimit_recMul` (derived), `nakayamaTateProfiniteNonpos_apply` (unfold/cast
+    proof, declared + annotated), and in NakayamaTateNonposLimitLeg.lean
+    `forget₂_map_cofinalNonposLayerIsoComponent_hom_apply`. Verdict files under dashboard/definitions/ for all 7 defs;
+    `fixedInvariantsEquiv` cited (its existing api-lemma verdict; `recLayerHom_eq_zero_iff` uses
+    `fixedInvariantsEquiv_symm_apply_coe_coe`).
+  - Declared seam: `CFT.ClassFormations.Reciprocity::backward.isDefEq.respectTransparency=false::nakayamaTateProfiniteNonpos_apply`.
+  - Undecided: `recLayer_compatible` is hidden, uncaptured; seamcheck's `.default` replay of its stored term times out
+    (400000) and the ours-blocked check is HB-TIMEOUT at 1 000 000 units (1017 s). Its recorded `needs_ours` is the
+    unminimised interior of `FiniteReciprocity.rec`. Not judged by the gate; a probe with
+    `dashboard/tools/seam_blockours_probe.py` and a larger budget would decide it.
+  - Long proofs: `recLayerHom_eq_zero_iff` (95 lines) split — step 2 extracted as
+    `cohH0FixedIsoInvariants_inv_mem_normSubmodule_iff` (fm-free); three-question comments on it, on
+    `recLayer_compatible` (~65) and `rec_denseRange` (~43).
+  2026-10-08 revision (reviewer round 1): extracted `dense_of_forall_exists_val_eq` into
+    `CFT/ProfiniteCohomology/Abelianization.lean` (a set of compatible families realising every coordinate is dense
+    in `ProfiniteGrp.limit (abelianizedDiagram G)`); `denseRange_toAbelianizedLimit` and `rec_denseRange` now both use
+    it, `rec_denseRange` is ~25 lines and its three-questions comment is gone. Stale docstrings fixed (module doc no
+    longer mentions deferred-proof sorries; `recLayer_compatible`, `recLayerHom_eq_zero_iff`, Nakayama–Tate docs;
+    `fixedRep A U` → `Rep.quotientToInvariants A U`).
+  Lessons:
+  - Next time a ported def is a tactic-built composite of known maps whose consumers say "closes by kernel defeq",
+    tag it `implicit_reducible` first and re-measure the consumer's `maxHeartbeats`: here it dropped from 800000 to
+    under 150000 (`set_option maxHeartbeats 150000 in` test build).
+  - Next time a `have hx : … := by unfold d; …; rfl` sits inside a consumer, lift it to a `d_apply` lemma right
+    after `d`: the consumer goes seam-free and the one declared seam sits on the definition's own unfolding point.
+  - Watch for seamcheck's ours-blocked check on heavy proofs: one `HB-TIMEOUT` row cost 17 min of a gate-flag
+    seamcheck run (`--uncaptured-ours-check-units 1000000`); plain seamcheck (3.5 min) is enough while iterating.
+  - Next time the rule-6 answer is "a shared lemma would serve both proofs", extract it even when the other
+    proof lives in an already-landed module: here the cofiltered-density argument became one Abelianization lemma
+    (stated over a set realising every coordinate) and both consumers shrank to 3-5 lines.
+

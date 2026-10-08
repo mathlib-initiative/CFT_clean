@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.recToLimit",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "rfl API lemmas `recToLimit_apply` (the compatible family as an `Additive.ofMul ⟨…⟩`) and `recToLimit_apply_val` (the `U`-coordinate is `recLayerHom fm U x`); `rec_denseRange`, `rec_ker`, `abelianizedProj_recMul` rewrite with them instead of `change`/`show … from rfl`.",
+   "outcome": "seams on recToLimit gone",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.Reciprocity CFT.ClassFormations.NakayamaTateNonposLimitLeg"
+  }
+ ],
+ "reason": "A bundled `AddMonoidHom` structure literal with proof fields, not a wrapper; its coordinate lemma is the intended unfolding point.",
+ "task": "port-classformations-l70-1",
+ "date": "2026-10-08"
+}

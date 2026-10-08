@@ -13617,5 +13617,12 @@
   "note": "Hidden, Mathlib-only (seamcheck: ARG 0 : ↑(homRep A C) ≠ homRepLM A C); inherited API lemma, annotated in task port-debt-duality-topologicalpairing-1 (TechDebt §F40). The zero of the internal-hom carrier `↑(homRep A C) = ↑((Rep.ihom A).obj C)` is used at the hV2-pinned linear-map type `homRepLM A C`; the types and their `Zero` agree only definitionally through Mathlib's `Rep.ihom`. Upstream fix (as the annotation deleted with the `homRep_continuous_sigmaMap` flag named): a reducible `Rep.ihom_obj` carrier lemma / `FunLike` instance on `(Rep.ihom A).obj C`; nothing in CFT can remove it (`homRepApply` itself is already `@[implicit_reducible]`, verdict dashboard/definitions/CFT.Duality.homRepApply.json).",
   "task": "port-debt-duality-topologicalpairing-1",
   "date": "2026-10-08"
+ },
+ "CFT.ClassFormations.Reciprocity::backward.isDefEq.respectTransparency=false::nakayamaTateProfiniteNonpos_apply": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.nakayamaTateProfiniteNonpos"
+  ],
+  "note": "The designated unfolding point of `nakayamaTateProfiniteNonpos` (verdict api-lemma, dashboard/definitions/CFT.ClassFormations.nakayamaTateProfiniteNonpos.json): the def is a tactic-built `ContinuousAddEquiv` whose type is rewritten by `rw [dite_eq_left hi]` (degree-split topology `homTateTopologyAll = homTateTopology` for `i ≤ 0`), so reading its underlying map must unfold it once, through the `Eq.mpr`/`cast` that `cae_cast_apply` peels. Extracted from `aLayerPontryaginDualLeg_nakayamaTateProfiniteNonpos` (now seam-free) so every consumer rewrites with this lemma; the body is `unfold`/`cast`/`rfl`, not a bare `rfl`, so seamcheck still sees it. Removing it would need the def restated without the degree-split rewrite, i.e. a statement change of `nakayamaTateProfiniteNonpos` (sigdiff). Task port-classformations-l70-1."
  }
 }

@@ -106,6 +106,18 @@ noncomputable def cofinalNonposLayerIsoComponent (i : ℤ) (hi : i ≤ 0)
       ext x
       exact e.apply_symm_apply x }
 
+/-- The `forget₂`-image of the object component `cofinalNonposLayerIsoComponent … V` is the
+per-`U` cofinal layer duality `cofinalHomSideNonposLayerPontryaginEquiv` (the API consumers
+use instead of unfolding the `FiniteGrp` packaging). -/
+theorem forget₂_map_cofinalNonposLayerIsoComponent_hom_apply (i : ℤ) (hi : i ≤ 0)
+    (V : (trivializingProperty A).FullSubcategory)
+    (x : Multiplicative ↥((_root_.tateCohomologyFunctor i).obj
+      (Rep.quotientToInvariants ((Rep.ihom A).obj C) (V.obj : Subgroup G)))) :
+    haveI := neZero_twoSubToNat hi
+    (forget₂ FiniteGrp ProfiniteGrp).map (cofinalNonposLayerIsoComponent A hA fm i hi V).hom x
+      = cofinalHomSideNonposLayerPontryaginEquiv A hA fm i hi V.obj V.property x :=
+  rfl
+
 /-- **The cofinal `i ≤ 0` layer Nakayama–Tate natural isomorphism**, between the
 Hom-side finite-layer functor and the A-side layer-dual functor **restricted**
 (precomposed with `(trivializingProperty A).ι`) to the cofinal trivializing

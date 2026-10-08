@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.cofinalNonposLayerIsoComponent",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "rfl API lemma `forget₂_map_cofinalNonposLayerIsoComponent_hom_apply` in the defining module (NakayamaTateNonposLimitLeg.lean): the `forget₂ FiniteGrp ProfiniteGrp` image of the object component is `cofinalHomSideNonposLayerPontryaginEquiv`; `aLayerPontryaginDualLeg_nakayamaTateProfiniteNonpos` closes with it instead of `rfl`.",
+   "outcome": "seam gone; residual `ProfiniteGrp.ofFiniteGrp`/`FiniteGrp.of`/`Multiplicative` are Mathlib",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.Reciprocity CFT.ClassFormations.NakayamaTateNonposLimitLeg"
+  }
+ ],
+ "reason": "An `Iso` structure literal packaging a `MulEquiv` into `FiniteGrp`, not a wrapper; the component lemma is the intended unfolding point.",
+ "task": "port-classformations-l70-1",
+ "date": "2026-10-08"
+}

@@ -482,17 +482,18 @@ theorem toAbelianizedLimit_injective : Function.Injective (toAbelianizedLimit G)
   exact hxHbar hgV
 
 omit [TotallyDisconnectedSpace G] in
-/-- **The finite-layer cone has dense range.**  This mirrors Mathlib's
-`ProfiniteGrp.denseRange_toLimit`: an element `spc` of the limit is approximated,
-on any finite set of coordinates, by the image of a single lift `origin : G`.
-Concretely, given a basic product-open neighbourhood cutting out coordinates in a
-finite set `J`, take the open normal subgroup `M = ⋂_{j ∈ J} j` and lift the
-`M`-coordinate `spc m` back to `origin : G` using that
-`abelianizedProjHom G m : G → (G/M)ᵃᵇ` is surjective; the cofiltered
-compatibility of `spc` then forces `toAbelianizedLimit (mk origin)` to agree with
-`spc` on every coordinate in `J`. -/
--- blueprint.tex foundations:H-2-ab (profinite remark: dense range of the cone)
-theorem denseRange_toAbelianizedLimit : DenseRange (toAbelianizedLimit G) := by
+/-- **Density criterion in the finite-layer limit.**  A set `S` of compatible families
+in `varprojlim_U (G/U)ᵃᵇ` is dense as soon as every single coordinate is realised
+by `S`: for each `m : OpenNormalSubgroup G` and each `y ∈ (G/m)ᵃᵇ` some `s ∈ S` has
+`s.val m = y`.  Given a basic product-open neighbourhood cutting out coordinates in a
+finite set `J`, take the open normal subgroup `M = ⋂_{j ∈ J} j`, realise the
+`M`-coordinate of the target in `S`; the cofiltered compatibility of both families
+then forces agreement on every coordinate in `J`.  This is the argument of Mathlib's
+`ProfiniteGrp.denseRange_toLimit`, abstracted from the cone. -/
+theorem dense_of_forall_exists_val_eq (S : Set (ProfiniteGrp.limit (abelianizedDiagram G)))
+    (hS : ∀ (m : OpenNormalSubgroup G) (y : (abelianizedDiagram G).obj m),
+      ∃ s ∈ S, s.val m = y) :
+    Dense S := by
   apply dense_iff_inter_open.mpr
   rintro U ⟨s, hsO, hsv⟩ ⟨⟨spc, hspc⟩, uDefaultSpec⟩
   simp_rw [← hsv, Set.mem_preimage] at uDefaultSpec
@@ -503,25 +504,28 @@ theorem denseRange_toAbelianizedLimit : DenseRange (toAbelianizedLimit G) := by
     rw [Subgroup.coe_iInf]
     exact isOpen_iInter_of_finite fun i => i.1.1.isOpen'
   let m : OpenNormalSubgroup G := { M with isOpen' := hMOpen }
-  -- `abelianizedProjHom G m : G → (G/M)ᵃᵇ` is surjective (composite of surjections).
-  have hsurj : Function.Surjective (abelianizedProjHom G m) := by
-    intro y
-    induction y using QuotientGroup.induction_on with
-    | _ q =>
-      obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective m.toSubgroup q
-      exact ⟨g, rfl⟩
-  rcases hsurj (spc m) with ⟨origin, horigin⟩
-  -- The `m`-coordinate of `toAbelianizedLimit (mk origin)` is exactly `spc m`.
-  have hvm : (toAbelianizedLimit G (mk G origin)).val m = spc m := by
-    rw [toAbelianizedLimit_val_apply, abelianizedProj_mk]; exact horigin
-  refine ⟨(toAbelianizedLimit G) (mk G origin), ?_, mk G origin, rfl⟩
+  obtain ⟨t, htS, hvm⟩ := hS m (spc m)
+  refine ⟨t, ?_, htS⟩
   rw [← hsv]
   apply hJ2
   intro a a_in_J
   -- The morphism `m ⟶ a` witnessing `M ≤ a`.
   let M_to_Na : m ⟶ a := (iInf_le (fun (j : J) => j.1.1.1) ⟨a, a_in_J⟩).hom
-  rw [← ((toAbelianizedLimit G (mk G origin)).property M_to_Na), hvm]
+  rw [← (t.property M_to_Na), hvm]
   exact Set.mem_of_eq_of_mem (hspc M_to_Na) (hJ1 a a_in_J).2
+
+omit [TotallyDisconnectedSpace G] in
+/-- **The finite-layer cone has dense range.**  This mirrors Mathlib's
+`ProfiniteGrp.denseRange_toLimit`: by `dense_of_forall_exists_val_eq` it suffices
+that every coordinate `abelianizedProj G m` is surjective, which holds because
+`abelianizedProjHom G m : G → (G/m)ᵃᵇ` is (a composite of surjections). -/
+-- blueprint.tex foundations:H-2-ab (profinite remark: dense range of the cone)
+theorem denseRange_toAbelianizedLimit : DenseRange (toAbelianizedLimit G) := by
+  refine dense_of_forall_exists_val_eq G _ fun m y => ?_
+  induction y using QuotientGroup.induction_on with
+  | _ q =>
+    obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective m.toSubgroup q
+    exact ⟨_, ⟨mk G g, rfl⟩, by rw [toAbelianizedLimit_val_apply, abelianizedProj_mk]; rfl⟩
 
 omit [TotallyDisconnectedSpace G] in
 /-- The cone map `Gᵃᵇ → varprojlim_U (G/U)ᵃᵇ` is surjective (dense range +

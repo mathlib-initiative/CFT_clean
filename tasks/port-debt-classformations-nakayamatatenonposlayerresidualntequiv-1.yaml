@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-nakayamatatenonposlayerresidualntequiv-1
 title: 'Debt reduction: NakayamaTateNonposLayerResidualNTEquiv — 2 set_option, 2 erw: bridge Rep.ihom/ihom carrier, keep/measure
   the 800k floor'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The module has 2 scoped core set_options (line 94 respectTransparency.types on the extracted bridge lemma cofinalNonposCoeffTransport_hom_comp_ihom_map;
@@ -94,3 +94,33 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 2, "change": 0, "heartbeats_or_recdepth": 1, "respectTransparency": 1}.
+
+  Session 1 (2026-10-09) — done.
+  Counts before -> after (CFT/ClassFormations/NakayamaTateNonposLayerResidualNTEquiv.lean):
+  scoped core set_option 2 -> 1 (respectTransparency 1 -> 0, maxHeartbeats 1 -> 1 at a lower floor);
+  erw 2 -> 0; change 0 -> 0; `show … from rfl` carrier bridge 1 -> 0.
+  Per-site outcome:
+  | line (old) | site | outcome |
+  | 94 | respectTransparency.types flag on cofinalNonposCoeffTransport_hom_comp_ihom_map | REMOVED from the proof; row still fails .implicit on Mathlib-only [Rep.ihom, CategoryTheory.ihom] because the seam is in the STATEMENT (LHS Rep.ihom-spelled, RHS `(MonoidalClosed.pre _).app _` on the ihom carrier) -> RELOCATED: annotation re-keyed to `…NakayamaTateNonposLayerResidualNTEquiv::upstream::cofinalNonposCoeffTransport_hom_comp_ihom_map` (cause upstream) |
+  | 98 | erw [← pre.naturality] | reduced to plain rw |
+  | 100-105 | rw [show Rep.ihom.map = ihom.map from rfl] | gone (folded into the junction lemma) |
+  | 106 | erw [← Functor.map_comp_assoc] | reduced to plain rw |
+  | 113 | maxHeartbeats 800000 | kept, cause perf; floor re-measured: fails 500000, passes 600000 -> lowered to 600000, annotation re-keyed `maxHeartbeats=600000`. Profiler: endgame rw 2.3 s + closing exact 4.6 s of 12.4 s tactic time; default 200000 needs a >60% cut (construction change). |
+  Fix: new rfl junction lemma `CFT.ClassFormations.rep_ihom_eq_ihom (X : Rep k G0) : Rep.ihom X = ihom X`
+  in CofinalLayerHomTNNonposRecon (IhomActionLemmas section); the bridge proof is now
+  `rw [cofinalNonposCoeffTransport]; simp only [rep_ihom_eq_ihom, Iso.trans_hom, Functor.mapIso_hom, ihomPreIso,
+  Iso.symm_hom, Category.assoc, cofinalNonposReducedQuot]; rw [← pre.naturality, ← Functor.map_comp_assoc, Iso.inv_hom_id,
+  Functor.map_id]; exact Category.id_comp _`. No definition tagged, no verdict file (junction over two Mathlib defs).
+  seamcheck: hidden ours 0 in both modules; the junction lemma itself passes .implicit. GATE PASS (PORT_GATE_SEAM_CACHE=none).
+  Lessons:
+  - next time a proof needs a respectTransparency(.types) flag to cross `Rep.ihom X` vs `ihom X`, put `rep_ihom_eq_ihom`
+    (CofinalLayerHomTNNonposRecon) first in the `simp only`: it is a functor-level rfl equation, so rewriting moves every
+    occurrence (objects and maps) onto the `ihom` carrier and plain `rw [← (MonoidalClosed.pre _).naturality _]` /
+    `rw [← Functor.map_comp_assoc]` fire — removed a flag, 2 erw and a `show … from rfl` bridge here.
+  - watch for: removing the flag does not clear the seamcheck row when the lemma's STATEMENT mixes the two spellings
+    (`… ≫ (Rep.ihom _).map _ = (MonoidalClosed.pre _).app _`); re-key the annotation as `<Module>::upstream::<decl>`
+    (RELOCATED), do not count it as a reduction.
+  - next time an annotation says "fails at 400000, passes at 800000", bisect the gap (one targeted build each, ~15 s here)
+    before keeping the old floor; `set_option profiler true in` + `profiler.threshold 200` on the theorem
+    (`lake env lean <file>`) names the expensive tactic in one run.
+

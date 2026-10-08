@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.homColimitForgetEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "In `nakayamaTatePosColimitLeg_aColimitLayerιHom`, replace `simp only [AddEquiv.trans_apply, homColimitForgetEquiv]` (both rfl lemmas, so simp applied them by `dsimp` and the stored term relied on unfolding `homColimitForgetEquiv` by defeq) with `rw [AddEquiv.trans_apply, AddEquiv.trans_apply, AddEquiv.trans_apply, homColimitForgetEquiv, …]`, i.e. its equation lemma used as a real rewrite.",
+   "outcome": "worked",
+   "evidence": "After the `hh2` API-lemma fix the ours-blocked probe still FAILed with `ARG Eq.mpr (… hf …) : <unfolded preservesColimitIso form> ≠ ((homColimitForgetEquiv A i hi).trans …) y = …` (probe copy printing the error tail, .lake/rev3-blockours.log); after the `rw`: OK (`PROBE_TAG=rev4 BLOCK_UNITS=1000000 …seam_blockours_probe.py CFT.ClassFormations.NakayamaTatePosLayerConeLeg CFT.ClassFormations.nakayamaTatePosColimitLeg_aColimitLayerιHom`, 150 s)."
+  }
+ ],
+ "reason": "Bare `preservesColimitIso … |>.addCommGroupIsoToAddEquiv` repackaging; its equation lemma (`rw [homColimitForgetEquiv]`) is the unfolding point — a `simp only` with it is a hidden defeq unfold.",
+ "task": "port-classformations-l68-1",
+ "date": "2026-10-09"
+}

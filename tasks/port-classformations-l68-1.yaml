@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l68-1
 title: "Port 2 ClassFormations module(s), import level 68, slab 19: NakayamaTateNonposLimitLeg, NakayamaTatePosLayerConeLeg"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l08-1, port-classformations-l55-1, port-classformations-l59-1, port-classformations-l63-1, port-classformations-l67-1]
 summary: "Port 2 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."
@@ -56,3 +56,49 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  Session 2026-10-08 (worktree_000635): both modules ported, full build green, GATE PASS.
+  - No retired names were hit (the source elaborated as-is).
+  - NakayamaTateNonposLimitLeg: port-source's `set_option backward.isDefEq.respectTransparency.types false in`
+    on the def `cofinalNonposLayerNatIso` (and its `-- BUMP: A.1` comment) REMOVED. Cause: after `ext x` the
+    variable `x` lives at the FiniteGrp carrier `((ι ⋙ tateProfiniteFiniteDiagramOfFinite …).obj V).toGrp`;
+    `change` accepts the factor-lemma spelling but `rw`'s motive check then rejects `cofinalNonposHomTransition f x`
+    (`Application type mismatch … expected Multiplicative ↑((tateCohomologyFunctor i).obj …)`). Fix:
+    `revert x; change ∀ x : Multiplicative ↥(…), …; intro x`, then `simp only [_factor, MulEquiv.trans_apply]`
+    and the three naturality `rw`s. Unused `CategoryTheory.comp_apply` simp arg dropped.
+  - NakayamaTatePosLayerConeLeg: `show` in `hE` (which unfolded `homTatePosColimitEquiv` by defeq) replaced by
+    `rw [aColimitLayerιHom, homTatePosColimitEquiv, ModuleCat.hom_comp, LinearMap.comp_apply, hcancel]` with
+    `hcancel` restated on `(eqToIso h).toLinearEquiv.toAddEquiv` (proved by `subst; simp`). Deprecated
+    `HasColimit.isoOfNatIso_ι_hom` → `HasColimit.ι_isoOfNatIso_hom`; `haveI` → `have` in tactic mode.
+    The proof (~85 lines) carries the three-questions comment.
+
+  Revision 2026-10-09 (reviewer round 1: hidden `ours` seam behind the `maxRecDepth` perf marker):
+  - New API lemmas in NakayamaTatePosColimitLeg (rfl, beside the definitions):
+    `cofinalPosLayerAddIsoComponent_hom_apply` (generic `V : …ᵒᵖ`, RHS at `op V.unop.obj`; an `op V`-specialised
+    form with RHS at `op (ι.obj V)` hits maxRecDepth on its `rfl`) and `cofinalPosLayerAddNatIso_hom_app`.
+    `hh2` is now `rw [comp_apply, cofinalPosLayerAddNatIso_hom_app, cofinalPosLayerAddIsoComponent_hom_apply];
+    simp only [Opposite.unop_op, ObjectProperty.ι_obj]` — the `congr 1` and the theorem's `maxRecDepth 4000`
+    are gone (option and its perf annotation removed; builds at default depth).
+  - Second hidden unfold found by the re-probe: the final `simp only [AddEquiv.trans_apply, homColimitForgetEquiv]`
+    applied both rfl lemmas by dsimp, so the stored term unfolded `homColimitForgetEquiv` by defeq. Replaced by
+    `rw [AddEquiv.trans_apply ×3, homColimitForgetEquiv, hf, hg, hh2, hk]`.
+  - `PROBE_TAG=rev5 BLOCK_UNITS=1000000 python3 dashboard/tools/seam_blockours_probe.py
+    CFT.ClassFormations.NakayamaTatePosLayerConeLeg CFT.ClassFormations.nakayamaTatePosColimitLeg_aColimitLayerιHom`: OK
+    (~150 s). The row is hidden/uncaptured with no `ours` load-bearing.
+  - Verdicts (api-lemma): dashboard/definitions/CFT.ClassFormations.{cofinalPosLayerAddNatIso,
+    cofinalPosLayerAddIsoComponent,homColimitForgetEquiv}.json. No tags.
+  - Tried and dropped: using `cofinalPosLayerAddIsoComponent_hom_apply` in `cofinalPosLayerAddNatIso`'s naturality to
+    remove that def's `maxRecDepth 4000` — still `maximum recursion depth` (def, not seam-checked; kept as is).
+  Lessons:
+  - Next time a `rw` after `ext x` fails with `Application type mismatch` on `x` (category carrier vs the
+    lemma's concrete carrier), re-bind `x`: `revert x; change ∀ x : <concrete carrier>, …; intro x` — this
+    removed a `respectTransparency.types false` flag outright, no annotation needed.
+  - Next time `show`/`change` unfolds a `def … := (eqToIso h).toLinearEquiv.toAddEquiv`, `rw [thatDef]` and a
+    local `subst`-proved cancellation lemma stated on `(eqToIso h).toLinearEquiv.toAddEquiv` work; the Mathlib
+    simp lemma `Iso.toLinearEquiv_apply` does NOT fire on the coerced `toAddEquiv` form.
+  - Next time a row is declared only by a `maxRecDepth`/`maxHeartbeats` marker and is uncaptured, the gate skips its
+    ours-blocked check: run `seam_blockours_probe.py` on it yourself before filing it `perf`.
+  - Watch for: `simp only [someDef, rfl_lemma]` where `someDef`'s equation lemma is rfl — simp applies it by
+    dsimp and the stored term unfolds `someDef` by defeq (a hidden `ours` seam the probe catches); use `rw [someDef]`.
+  - The probe truncates its error to the first 4000 chars, which hides the `≠` types at the end; a local copy printing
+    the tail (`(e2.drop (e2.length - 5000)).toString`; `String.take`/`drop` return `Slice` on rc3) shows which step.

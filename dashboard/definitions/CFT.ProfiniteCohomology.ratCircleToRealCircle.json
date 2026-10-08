@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ProfiniteCohomology.ratCircleToRealCircle",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "fix": "what-if tag: seamcheck --assume CFT.ProfiniteCohomology.ratCircleToRealCircle (treat as implicit_reducible) on CFT.Duality.CoordinateAgreementNonpos",
+   "outcome": "no effect: the row still FAILs with the same first error and the same min-mode set",
+   "evidence": ".lake/seams_can5.json: codomainDualBridge_thetaLeZeroCts_apply_layer FAIL, err `ARG Eq.refl ((Additive.toMul ((nakayamaTateProfiniteNonpos A hA fmC i hi) (eSrc x))) (Multiplicative.ofAdd …`, needs_ours [zmodQZTorsionEquiv, tensorCoeff, ratCircleToRealCircle, invTop] (identical to .lake/seams_can4.json without the assumption)"
+  },
+  {
+   "fix": "API lemma instead of unfolding: not applicable at the failing site",
+   "outcome": "the definition is not unfolded by any step of the consuming proof; it is reached only inside the defeq check of `h1`'s `rfl` (a colimit-leg value identity over `nakayamaTateProfiniteNonpos`) through `qCircleHom` evaluation",
+   "evidence": "the proof mentions neither `ratCircleToRealCircle` nor `qCircleHom_apply`; first strict failure is the `Eq.refl` of `h1` (seams_can4.json `err`)"
+  }
+ ],
+ "reason": "`QuotientAddGroup.map` of `Rat.castHom ℝ` — itself a transparent wrapper, but tagging it (what-if) does not remove the seam it appears in, and tagging for real would re-elaborate 125 dependent modules for no measured gain. The seam it sits in is the theorem's `h1`/closing-step defeq through the NT construction, recorded on the theorem's annotation; it is not a property of this definition.",
+ "task": "port-duality-l71-1",
+ "date": "2026-10-08"
+}

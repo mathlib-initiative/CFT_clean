@@ -69,10 +69,16 @@ variable {G : Type}
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 
+/-- Value of the identity identification `QModZd.equiv` (API lemma; consumers rewrite with
+it instead of unfolding `QModZd.equiv` to `AddEquiv.refl`, whose coercion `rw` cannot match
+through the `QModZd` synonym). -/
+theorem QModZd.equiv_apply (q : QModZd) : QModZd.equiv q = (q : ClassFormations.QModZ) := rfl
+
 -- Long proof (42 lines, about half comments): necessary — three cited reductions (theta side via
 -- `dualityPairing_reflection`, NT side via `aLayerPontryaginDualLeg_nakayamaTateProfiniteNonpos`,
 -- reconciliation via `finiteLayerDualityPairing_eq_cofinalHomSideNonpos`); each is already a
 -- lemma, nothing further to extract; the strategy is direct, not circular.
+set_option backward.isDefEq.respectTransparency false in
 /-- **Per-`U` layer-character agreement for the `i ≤ 0` ℤ-free duality**
 (`cf:nakayama-tate-profinite`, `i ≤ 0`; deliverable of `dual-4-3-1-3-2`, feeding
 `dual-4-3-1-4`).
@@ -129,8 +135,8 @@ theorem codomainDualBridge_thetaLeZeroCts_apply_layer
             (ModuleCat.Hom.hom
               (tateProfiniteπ (homRep A C) i hi ((trivializingProperty A).ι.obj V)) (eSrc x))
             yU := by
-    rw [thetaLeZeroCts_apply_apply, AddEquiv.apply_symm_apply, QModZd.ofHom_apply]
-    simp only [QModZd.equiv, thetaLeZero]
+    rw [thetaLeZeroCts_apply_apply, AddEquiv.apply_symm_apply, QModZd.equiv_apply,
+      QModZd.ofHom_apply]
     exact dualityPairing_reflection A C fmC hCd i hi
       ((trivializingProperty A).ι.obj V) (eSrc x) yU
   rw [codomainDualBridge_apply_toMul, hinner]

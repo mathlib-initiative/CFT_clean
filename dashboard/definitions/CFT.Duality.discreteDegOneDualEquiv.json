@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.discreteDegOneDualEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` in CFT/Duality/FreeBijectivityOne.lean",
+   "outcome": "seam removed in its consumer",
+   "evidence": "seamcheck CFT.Duality.FreeBijectivityOne (.lake/seams2.json -> .lake/seams3.json): thetaOneCts_bijective FAIL (needs_ours [discreteDegOneDualEquiv]) -> OK; build green, 0 warnings"
+  }
+ ],
+ "reason": "Equiv relabel between the algebraic and continuous degree-1 duals: toFun/invFun are composition with the identity incarnation `TateDisc.equiv A 1` and `QModZd.ofHom`/`QModZd.equiv` (themselves implicit_reducible), inverse laws by `rfl`.",
+ "task": "port-duality-l71-1",
+ "date": "2026-10-08"
+}

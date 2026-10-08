@@ -168,6 +168,7 @@ theorem eSrc_continuous_toLC :
   refine h.congr ?_
   intro w
   -- `h.symm w = eLC w = eM w`
+  rw [tateProfiniteHomeomorphProfiniteGrpLC_symm_apply]
   exact (eSrc_eq_eLC A C hlc i hi eM hSrc w).symm
 
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
@@ -190,7 +191,7 @@ theorem eSrc_symm_continuous_ofLC :
         = (eLC A C hlc i hi).symm (eLC A C hlc i hi (eM.symm v)) :=
             ((eLC A C hlc i hi).symm_apply_apply _).symm
       _ = (eLC A C hlc i hi).symm v := by rw [hforward]
-  rw [hv]
+  rw [hv, tateProfiniteHomeomorphProfiniteGrpLC_apply]
   rfl
 
 end SourceIncarnation

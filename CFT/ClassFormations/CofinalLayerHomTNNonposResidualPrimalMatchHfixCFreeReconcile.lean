@@ -578,8 +578,12 @@ noncomputable def residualNonposHomLayerCompatPreimage (V W : OpenNormalSubgroup
     LinearMap.codRestrict _ x1core
     (fun b => (Representation.mem_invariants _ _).2
       (fun v => by
-        have h := sfixedImageVfixed A C V W hVW hfixA y (reA b) v
-        exact h))
+        -- every unfolding is named (the `LinearMap.comp_apply` instances pinned by `f`/`g`);
+        -- the closer elaborates under `with_implicit` (probe, port-debt …reconcile-1 round 2)
+        simp only [x1core, MonoidHom.coe_comp, Function.comp_apply, Subgroup.coe_subtype,
+          LinearMap.comp_apply (f := Submodule.subtype _) (g := yL.comp reA),
+          LinearMap.comp_apply (f := yL) (g := reA), Submodule.coe_subtype]
+        exact sfixedImageVfixed A C V W hVW hfixA y (reA b) v))
   -- codRestrict into `C^V-par` (`N_V = ⊥` acts trivially)
   let x1 : (Rep.quotientToInvariants (Rep.quotientToInvariants A (V : Subgroup G))
         ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))).V →ₗ[ℤ]

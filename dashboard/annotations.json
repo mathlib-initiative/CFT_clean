@@ -12766,7 +12766,7 @@
    "LinearMap.codRestrict",
    "Con.lift"
   ],
-  "note": "RELOCATED (not a reduction): the `respectTransparency.types false` marker was deleted; the proof now states `happ` in the goal's spelling (a typed `have` over `LinearMap.congr_fun hcomm a`, instead of `simp only [LinearMap.comp_apply] at happ`, which did not fire on the `hV2` module instances without the flag). seamcheck (min, captured) still fails at `.implicit` with Mathlib-only needs: applying the invariants membership `y.2` as a function reads `Representation.invariants` of the `Rep.ihom` subrepresentation as a Π-type (NOT-A-PI). No CFT definition involved; roadmap only.",
+  "note": "RELOCATED (not a reduction): the `respectTransparency.types false` marker was deleted; the proof now states `happ` in the goal's spelling (a typed `have` over `LinearMap.congr_fun hcomm a`, instead of `simp only [LinearMap.comp_apply] at happ`, which did not fire on the `hV2` module instances without the flag). seamcheck (min, captured) still fails at `.implicit` with Mathlib-only needs: applying the invariants membership `y.2` as a function reads `Representation.invariants` of the `Rep.ihom` subrepresentation as a Π-type (NOT-A-PI). No CFT definition involved; roadmap only. The typed `happ` (a `show … from y.1` restatement of `LinearMap.congr_fun hcomm a`, then `rw [haa] at happ`) is a second default-level step covered by this same relocation, not a clean fix (review round 1, port-debt-classformations-cofinallayerhomtnnonposresidualprimalmatchhfixcfreereconcile-1).",
   "task": "port-debt-classformations-cofinallayerhomtnnonposresidualprimalmatchhfixcfreereconcile-1",
   "date": "2026-10-08"
  },

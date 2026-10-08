@@ -5584,7 +5584,7 @@
   "needs": [
    "Rep.barResolution"
   ],
-  "note": "Measured in task port-ledger-hygiene-1 (seamcheck on the built module, .lake/hbrb-tag.json; `needs` = the row's load-bearing set minus dashboard/convention.json, no `CFT.*` constant). Marker load-bearing for elaboration: a copy of the module with the module's unannotated markers blanked (`lake env lean`, .lake/deadtest.py) errors inside this declaration (line 180).",
+  "note": "Measured in task port-ledger-hygiene-1 (seamcheck on the built module, .lake/hbrb-tag.json; `needs` = the row's load-bearing set minus dashboard/convention.json, no `CFT.*` constant). Marker load-bearing for elaboration: a copy of the module with the module's unannotated markers blanked (`lake env lean`, .lake/deadtest.py) errors inside this declaration (line 180). Re-verified 2026-10-08 in port-debt-profinitecohomology-homologyindisobasecoinvariants-1: fresh seamcheck row identical (needs minus convention = [Rep.barResolution], needs_ours = []); the crossing is intrinsic to Mathlib's `groupHomology.indIso` body, which composes `inhomogeneousChainsIso` (target over `barComplex k G`) with `coinvariantsTensorResProjectiveResolutionIso … (barResolution k G)` (source over `(barResolution k G).complex`); flag-free, `rw [HomologicalComplex.homologyMap_comp]` fails with 'target expression is not type-correct under the implicit transparency level' at exactly that composition, and every bridge (`groupHomologyIso_barResolution_hom`, the NormalForm rfl lemma) is itself an equation across that defeq.",
   "task": "port-ledger-hygiene-1",
   "date": "2026-10-01"
  },
@@ -5605,7 +5605,7 @@
    "Representation.finsupp",
    "CategoryTheory.ConcreteCategory.ofHom"
   ],
-  "note": "Measured in task port-ledger-hygiene-1 (seamcheck on the built module, .lake/hbrb-tag.json; `needs` = the row's load-bearing set minus dashboard/convention.json, no `CFT.*` constant). Marker load-bearing for elaboration: a copy of the module with the module's unannotated markers blanked (`lake env lean`, .lake/deadtest.py) errors inside this declaration (line 113).",
+  "note": "Measured in task port-ledger-hygiene-1 (seamcheck on the built module, .lake/hbrb-tag.json; `needs` = the row's load-bearing set minus dashboard/convention.json, no `CFT.*` constant). Marker load-bearing for elaboration: a copy of the module with the module's unannotated markers blanked (`lake env lean`, .lake/deadtest.py) errors inside this declaration (line 113). Re-verified 2026-10-08 in port-debt-profinitecohomology-homologyindisobasecoinvariants-1: fresh seamcheck row identical (same 13 constants, needs_ours = []); the statement itself is not type-correct at `.implicit`: `aug₀ C ((resFunctor S.subtype).mapProjectiveResolution (barResolution k G))` needs `ProjectiveResolution ((resFunctor S.subtype).obj (Rep.trivial k G k))` to be `ProjectiveResolution (Rep.trivial k S k)` (Mathlib defeq through `Rep.res`/`Representation.trivial`), so flag-free every rewrite after `unfold aug₀` (`rw [aug₀]` itself fails) reports 'target expression is not type-correct under the implicit transparency level'. No flag-free proof exists without changing the port-source statement.",
   "task": "port-ledger-hygiene-1",
   "date": "2026-10-01"
  },

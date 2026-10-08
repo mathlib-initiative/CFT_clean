@@ -1,6 +1,6 @@
 {
  "definition": "CFT.Foundations.compatiblePairSubCoeffIso",
- "verdict": "difficult",
+ "verdict": "api-lemma",
  "tried": [
   {
    "fix": "API route in the extracted chain residual `tateLayerRes_transport_lhs_coeffRelabel_chain` (TateDeflationRestrictionCompat): split the coefficient composite off before the closing defeq (`refine congrArg₂ (fun (f : _ →ₗ[k] _) v => f v) ?_ ?_` + `LinearMap.ext` in the cochain half, `refine congrArg₂ Finsupp.single ?_ ?_` + `LinearMap.congr_fun ?_ a` in the chain half), then `simp only [Rep.hom_comp_toLinearMap, Rep.resMap_hom_toLinearMap, Rep.hom_id, compatiblePairSubCoeffIso_hom_toLinearMap, LinearMap.comp_apply]; rfl`",
@@ -23,7 +23,7 @@
    "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.TateCorLayerBridgeCollapse (task port-debt-profinitecohomology-tatecorlayerbridgecollapse-1)"
   }
  ],
- "reason": "The only consumer measured (`tateLayerRes_transport_lhs_coeffRelabel_chain`, declared with the inherited `.types` flag) closes a seven-factor coefficient composite of identity-on-vectors isos by defeq; the companion factor `tateLayerRelabelIso` is intrinsically load-bearing there (verdict difficult, port-profinitecohomology-l09-1), so the theorem stays declared whatever happens to this definition. The rfl API lemma `compatiblePairSubCoeffIso_hom_toLinearMap` exists, but simp erases it into defeq and `rw` cannot abstract the pattern within the heartbeat budget.",
- "task": "port-profinitecohomology-l21-1",
- "date": "2026-10-02"
+ "reason": "The rfl API lemma `compatiblePairSubCoeffIso_hom_toLinearMap` is the interface, applied by `rw` to a linear-map-level goal: in the corestriction-side consumer `tateCorLayerBridge_relabel_chain` (TateCorLayerBridgeCollapse), after folding each side of the Tate composite into ONE compatible-pair iso (`tateComplexIsoOfCompatiblePair_hom_comp_hom`) and splitting with `tateComplexIsoOfCompatiblePair_congr` + `compatiblePair_trans_coeff_toLinearMap`, the `rw` lands with no timeout and the theorem's needs_ours is [] (fourth `tried` entry). The first two `tried` entries failed only because the lemma was fed to `simp` (erased into defeq) or `rw` inside the degreewise ConnectData goal (kabstract timeout); the fold-then-congr route avoids both. The restriction-side twin `tateLayerRes_transport_lhs_coeffRelabel_chain` (TateDeflationRestrictionCompat) stays declared through `tateLayerRelabelIso` (verdict difficult, port-profinitecohomology-l09-1) whatever happens here, and can adopt the same route for this factor. A tag is not warranted (third entry: bundled Iso literal, not a relabel wrapper).",
+ "task": "port-debt-profinitecohomology-tatecorlayerbridgecollapse-1",
+ "date": "2026-10-09"
 }

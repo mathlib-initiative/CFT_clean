@@ -115,11 +115,14 @@ notes: |
   Mathlib-only residues, annotated `::upstream::`. Proof: rewrite the trailing cast with `relabelTate_subgroupCongr_eqToHom'`,
   fold it back into an iso (`← eqToIso.hom, ← tateComplexIsoOfCompatiblePair_hom`), fold both sides with `_hom_comp_hom`,
   `congrArg Iso.hom (tateComplexIsoOfCompatiblePair_congr …)`: groups by `corLayer_compat_layerBridge_fold`, coefficients
-  by rw with the rfl API lemmas on the clean linear-map goal. Verdicts updated: corLayerBridgeCoeffIso difficult -> api-lemma;
-  compatiblePairSubCoeffIso stays difficult (twin consumer untouched) with a new `tried` entry.
+  by rw with the rfl API lemmas on the clean linear-map goal. Verdicts updated: corLayerBridgeCoeffIso difficult -> api-lemma
+  (`.hom` leg only; the `.inv` leg has no API lemma and stays with corLayerBridgeCoeffLinInv, difficult, l24-1);
+  compatiblePairSubCoeffIso difficult -> api-lemma (revision round 1: the fourth `tried` entry is a working fix, so
+  `difficult` was wrong; the twin stays declared through tateLayerRelabelIso and can adopt the same route).
   Next candidates for the same route: restriction-side twin `TateDeflationRestrictionCompat::tateLayerRes_transport_lhs_coeffRelabel_chain`
   and `HomologyDeflationTransitionBridgeCorLayerFull` (corLayerBridgeCoeffIso.inv leg). Hoisting `_hom_comp_hom`/`_congr`
-  into Foundations/TateGroupIso would let `tateCohomologyIsoOfCompatiblePair_trans` reuse them (full rebuild; not done here).
+  into Foundations/TateGroupIso would let `tateCohomologyIsoOfCompatiblePair_trans` reuse them (full rebuild; not done here) —
+  filed as port-debt-profinitecohomology-tatecorlayerbridgecollapse-2.
 
   Lessons:
   - Next time a Tate chain composite of compatible-pair isos needs a degreewise `congr 1` through identity-on-vectors
@@ -134,4 +137,7 @@ notes: |
     Representation.IntertwiningMap.id_apply]`; the `subst h; rfl` version is a hidden Mathlib seam (eqToHom unfolds).
   - Iterate on a scratch copy split into head/stmt/body files and `lake env lean` (≈6 s here) — seamcheck of the old proof
     cost 480 s (its minimisation), of the new one 150 s.
+  - Next time a fix you record in a verdict's `tried` lands, flip the verdict (`api-lemma`/`restructured`) and rewrite the
+    `reason` in the same commit; a `difficult` record with a working `tried` entry is a reviewer rejection. Scope an
+    `api-lemma` verdict on an Iso to the leg the lemma covers (`.hom` vs `.inv`) and say so.
 

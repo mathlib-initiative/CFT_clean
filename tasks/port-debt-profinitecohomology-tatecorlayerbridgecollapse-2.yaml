@@ -1,0 +1,44 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-tatecorlayerbridgecollapse-2
+title: 'Hoist the chain-level compatible-pair composition/congruence lemmas into Foundations/TateGroupIso'
+status: open
+priority: default
+depends_on: []
+summary: 'CFT/ProfiniteCohomology/TateCorLayerBridgeCollapse.lean (section ChainTrans) carries `tateComplexIsoOfCompatiblePair_hom_comp_hom`
+  and `tateComplexIsoOfCompatiblePair_congr`; the first is a near-verbatim copy of the `hchain` step inside Foundations
+  `tateCohomologyIsoOfCompatiblePair_trans` (CFT/Foundations/TateGroupIso.lean). Move both lemmas (statements unchanged, they are
+  new CFT_clean lemmas with no port-source counterpart, so a pure move) into CFT/Foundations/TateGroupIso.lean next to
+  `tateComplexIsoOfCompatiblePair_hom`, derive `tateCohomologyIsoOfCompatiblePair_trans` from `_hom_comp_hom` (dropping its local
+  `hchain` copy), and delete the copies from TateCorLayerBridgeCollapse. Move their `::upstream::` annotations with them.'
+description: |
+  # Hoist chain-level compatible-pair lemmas into Foundations
+
+  Duplication flagged by the reviewer of `port-debt-profinitecohomology-tatecorlayerbridgecollapse-1`.
+
+  ## What to move
+  - `tateComplexIsoOfCompatiblePair_hom_comp_hom` (CFT/ProfiniteCohomology/TateCorLayerBridgeCollapse.lean, section ChainTrans,
+    ~L189–215): `(tateComplexIsoOfCompatiblePair e₂ φ₂).hom ≫ (tateComplexIsoOfCompatiblePair e₁ φ₁).hom =
+    (tateComplexIsoOfCompatiblePair (e₁.trans e₂) (Iso.refl _ ≪≫ (Rep.resFunctor e₁.toMonoidHom).mapIso φ₂ ≪≫ φ₁)).hom`.
+  - `tateComplexIsoOfCompatiblePair_congr` (same section): `e = e'` and `φ.hom.hom.toLinearMap = φ'.hom.hom.toLinearMap` give
+    equal Tate complex isos.
+  - Optionally `compatiblePair_trans_coeff_toLinearMap` too if a Foundations consumer would use it.
+
+  ## Where
+  CFT/Foundations/TateGroupIso.lean, after `tateComplexIsoOfCompatiblePair_hom`, before `tateCohomologyIsoOfCompatiblePair_trans`
+  (~L835). Then rewrite `tateCohomologyIsoOfCompatiblePair_trans`: its `hchain` is `Iso.ext (_hom_comp_hom e₁ e₂ φ₁ φ₂).symm`
+  (state it via `Iso.trans_hom`), so the whole degreewise block (~L846–877) goes. Keep the statement of `_trans` byte-identical
+  (port-source statement; sigdiff checks it).
+
+  ## Ledger
+  - The two `dashboard/annotations.json` keys `CFT.ProfiniteCohomology.TateCorLayerBridgeCollapse::upstream::tateComplexIsoOfCompatiblePair_hom_comp_hom`
+    (and the `_congr`/`compatiblePair_trans_coeff_toLinearMap` ones if moved) must be re-keyed to `CFT.Foundations.TateGroupIso::upstream::…`
+    (sorted insertion). Re-run `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.TateGroupIso
+    CFT.ProfiniteCohomology.TateCorLayerBridgeCollapse` and confirm needs_ours = [] on the moved rows (residue is the Mathlib-only
+    `Iso.refl` junction over `MulEquiv.trans`).
+  - Check whether `_trans` currently has a seam row in `dashboard/seam-baseline.json`; deriving it from the lemma should not add one.
+
+  ## Cost
+  Foundations/TateGroupIso is low in the import graph: editing it rebuilds most of the tree (several 600 s `lake build` calls).
+  Exit: full `lake build` green, `bash scripts/port-gate.sh` GATE PASS.
+notes: |
+  Filed 2026-10-09 by port-debt-profinitecohomology-tatecorlayerbridgecollapse-1 (reviewer round 1, optional item 3).

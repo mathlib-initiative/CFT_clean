@@ -18,7 +18,7 @@
    "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.TateCorLayerBridgeCollapse: tateCorLayerBridge_relabel_chain needs_ours = [] (residual needs Mathlib-only: MulEquiv.trans/toMonoidHom, Subgroup.subtype, MulEquiv.subgroupCongr, Submodule.inclusion, ... — the port-source statement's own object casts)"
   }
  ],
- "reason": "The API lemma `corLayerBridgeCoeffIso_hom` is the interface: applied by `rw` to a linear-map-level goal (after folding the Tate composite into one compatible-pair iso and splitting by `tateComplexIsoOfCompatiblePair_congr`) it removes the definition from the proof term. The earlier `difficult` record came from feeding it to `simp` inside a degreewise ConnectData goal. The remaining declared consumer HomologyDeflationTransitionBridgeCorLayerFull (l24-1 annotation) can adopt the same fold-then-congr route.",
+ "reason": "The API lemma `corLayerBridgeCoeffIso_hom` is the interface for the forward leg: applied by `rw` to a linear-map-level goal (after folding the Tate composite into one compatible-pair iso and splitting by `tateComplexIsoOfCompatiblePair_congr`) it removes the definition from the proof term of `tateCorLayerBridge_relabel_chain`. The earlier `difficult` record came from feeding it to `simp` inside a degreewise ConnectData goal. Scope: this verdict covers the `.hom` leg only. The `.inv` leg is NOT covered: there is no `corLayerBridgeCoeffIso_inv` API lemma, and the inverse component `corLayerBridgeCoeffLinInv` keeps its own verdict (difficult, port-profinitecohomology-l24-1); the declared consumer HomologyDeflationTransitionBridgeCorLayerFull::deflationHomology_transition_bridge_corLayer_hstar goes through `corLayerBridgeCoeffIso.inv` and remains with that verdict.",
  "task": "port-debt-profinitecohomology-tatecorlayerbridgecollapse-1",
- "date": "2026-10-08"
+ "date": "2026-10-09"
 }

@@ -8499,6 +8499,17 @@
   "task": "port-debt-profinitecohomology-corlayercoefftransportdelta-1-1",
   "date": "2026-10-04"
  },
+ "CFT.ProfiniteCohomology.ContinuousInfResRecSESGeneric::backward.isDefEq.respectTransparency.types=false::layerKerInfMidΦ_fixedRep_iso": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.FunctorEquivalence.inverse",
+   "CategoryTheory.ShortComplex.functorEquivalence",
+   "CategoryTheory.ShortComplex.π₂"
+  ],
+  "note": "port-source `.types` marker on the naturality obligation inside `NatIso.ofComponents` (a `def`, so seamcheck does not check it; declared here to close the ledger gap). Load-bearing: without it `rw [Iso.comp_inv_eq]` fails because the goal is not type-correct at `.implicit` (`(layerKerInfMidΦ …).obj V'` vs the source `(kerInflationFunctor (U⧸V') (m+2)).obj (A^{V'})` of `(layerKerInfMidObjIso A m U V').inv`). The ours part of the mismatch (`(fixedRepCoeffSystem U A).Φ V` vs `Rep.quotientToInvariants A V`) was removed by tagging `fixedRepCoeffSystem` `@[implicit_reducible]` (verdict file); `with_implicit rfl` probes (.lake/scratch/T.lean, task port-debt-profinitecohomology-continuousinfresrecsesgeneric-1) show `((layerKerInfRecSCFunctorΦ U sys m).obj V).X₂ = (kerInflationFunctor _ (m+2)).obj (sys.Φ V)` passes at `.implicit`, while `(layerKerInfMidΦ U sys m).obj V = ((layerKerInfRecSCFunctorΦ U sys m).obj V).X₂` fails: the residual unfolding is Mathlib's `ShortComplex.FunctorEquivalence.inverse` (`X₂ := F ⋙ π₂`) and the plain `@[simps]` def `ShortComplex.π₂`. Restructure tried: prefixing `eqToIso (ShortComplex.FunctorEquivalence.inverse_obj_X₂ _ _ _)` moves the goal to `(layerKerInfRecSCFunctorΦ … ⋙ ShortComplex.π₂).obj V'`, still ill-typed at `.implicit` (π₂). Upstream cure: `ShortComplex.π₂` (and `FunctorEquivalence.inverse`) `@[implicit_reducible]` in Mathlib.",
+  "task": "port-debt-profinitecohomology-continuousinfresrecsesgeneric-1",
+  "date": "2026-10-07"
+ },
  "CFT.ProfiniteCohomology.ContinuousInfResRecSESGeneric::backward.isDefEq.respectTransparency.types=false::layerKerInfSCMapΦ_id": {
   "cause": "upstream",
   "needs": [

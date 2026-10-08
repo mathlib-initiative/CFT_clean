@@ -76,9 +76,24 @@ notes: |
     One `erw` kept (Hom-slot rewrite with `cofinalNonposHomSlotReconcile`: instance arguments on `Q`
     differ, `rw`/`simp only` find no match; comment in place). Freeness instances via
     `module_free_fixedRep`.
-  - Seams: no hidden `ours`, nothing declared, no annotations. Two uncaptured DEFAULT-FAIL rows with
-    empty `needs_ours` (`cofinalPosHomSlotReconcile`, `cofinalResidualNakayamaArgReconcile`): the
-    `.default` recheck itself times out (4e6 heartbeats); every recorded constant is Mathlib.
+  - Seams (corrected in round 2, review of worktree_000628): the round-1 claim "no hidden ours" rested on
+    a heartbeat-truncated row and was not evidence (TechDebt §20).
+    * `cofinalResidualNakayamaArgReconcile` (was uncaptured DEFAULT-FAIL, blockours HB-TIMEOUT):
+      `seam_allow_probe.py` at 4M units FAILED with the 54 recorded Mathlib constants AND with ALLCFT
+      (every CFT def allowed) at `ARG ModuleCat.comp_apply …` — the `simp only [ModuleCat.comp_apply,
+      tensorHom_tmul, toAdd_ofAdd]` step applied the Mathlib `rfl`-lemma `tensorHom_tmul` as a dsimp
+      step. Replaced by `rw [ModuleCat.comp_apply, ModuleCat.comp_apply, tensorHom_tmul, toAdd_ofAdd]`:
+      allow probe then OK with only the 54 Mathlib constants (no `ours`), and the gate's seamcheck
+      now reports the module FAIL=0 (row passes at `.implicit`; seam removed, no annotation needed).
+    * `cofinalPosHomSlotReconcile` (captured, default-ok, needs_ours = []): hidden `upstream` seam,
+      RELOCATED from port-source's declared `respectTransparency.types` marker. Annotated
+      `CFT.Duality.FiniteLayerPairingReconcileSlotsPos::upstream::cofinalPosHomSlotReconcile`
+      (needs = the recorded unminimised 86-constant set, hb_superset, said in the note). Tried an
+      explicit `rw` chain for the `simp only [AddEquiv.toMultiplicative_apply_apply, …]` step:
+      the toMultiplicative rewrites pass, `Iso.toLinearEquiv_apply`/`LinearEquiv.coe_addEquiv_apply`
+      then find no occurrence (coercion-instance mismatch) — reverted, recorded in the note.
+    * Docstring of ReconcileSlotsPos repointed `infTransEquiv` -> `QuotientGroup.quotientQuotientEquivQuotient`.
+    * The `erw` in STEP 1 is unchanged (optional `convert` suggestion not tried).
 
   Lessons:
   - Next time a seamcheck row is DEFAULT-FAIL with a 150+-constant `needs` (minimisation never ran),
@@ -91,3 +106,8 @@ notes: |
     `.default` recheck explodes; a `subst`-proved congruence lemma (`invTop_congr_cocycle`) + `rw` is cheap.
   - Before porting a positive-degree twin, grep for the degree-agnostic `_iso` lemma the nonpos port
     extracted (`cofinalNonposHomSlotReconcile_iso`): it collapsed a 200-line proof to 25 lines.
+  - Next time a seamcheck row fails at `ARG <simp-lemma> …` even with ALLCFT allowed, look for a Mathlib
+    `rfl`/`@[simps]` lemma in the `simp only` list (`ModuleCat.MonoidalCategory.tensorHom_tmul`): simp uses
+    it as a dsimp step and leaves a default-transparency defeq; the same lemmas via `rw` removed the seam
+    (`seam_allow_probe.py … ALLCFT,<consts> 4000000`, ~90 s per run; minimisation over 54 constants
+    exceeds a 600 s call — run it under `setsid nohup` or skip it when the unminimised run is OK).

@@ -13,6 +13,7 @@ import CFT.FiniteReciprocity.InvTopGroupIsoZmodQZ
 import CFT.ClassFormations.CofinalLayerF2Collapse
 import CFT.ClassFormations.ResidualClassModule
 import CFT.Duality.FiniteLayerPairingReconcileSlotsPos
+import CFT.Duality.FiniteLayerPairingResidualCollapseNonpos
 
 /-!
 # Finite-layer pairing reconciliation at each `U` (positive range `i ≥ 2`)
@@ -311,8 +312,8 @@ theorem finiteLayerDualityPairing₂_eq_spanZmodInvTopNakayama
           = CFT.Cup.tateCup
               ((Rep.ihom (Rep.quotientToInvariants A (U : Subgroup G))).obj
                   (Rep.quotientToInvariants C (U : Subgroup G)))
-              (Rep.quotientToInvariants A (U : Subgroup G)) (Rep.quotientToInvariants C
-                  (U : Subgroup G))
+              (Rep.quotientToInvariants A (U : Subgroup G))
+              (Rep.quotientToInvariants C (U : Subgroup G))
               (CFT.Cup.evalPairing (Rep.quotientToInvariants A (U : Subgroup G))
                   (Rep.quotientToInvariants C (U : Subgroup G)))
               i (2 - i) := rfl
@@ -386,16 +387,8 @@ theorem finiteLayerDualityPairing₂_eq_cofinalHomSidePos
   have : NeZero ((2 - i) + i).toNat := ⟨by omega⟩
   have : Module.Finite ℤ (Rep.quotientToInvariants A (U : Subgroup G)) :=
     module_finite_fixedRep A (U : Subgroup G)
-  -- the invariants submodule inherits torsion-freeness (scalar action computed in `A`)
-  -- `A` is torsion-free over `A.hV2` (from `[Module.Free ℤ A]`)
-  have hTFA : Module.IsTorsionFree ℤ ↑A := inferInstance
-  have : Module.IsTorsionFree ℤ (Rep.quotientToInvariants A (U : Subgroup G)) :=
-    ⟨fun r hr x y h => Subtype.ext (hTFA.isSMulRegular hr (by
-      have h' := congrArg Subtype.val h
-      simp at h'
-      simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h'))⟩
   have : Module.Free ℤ (Rep.quotientToInvariants A (U : Subgroup G)) :=
-    Module.free_of_finite_type_torsion_free'
+    module_free_fixedRep A (U : Subgroup G)
   have htriv : ∀ (u : (U : Subgroup G)) (a : A), A.ρ (u : G) a = a :=
     fun u a => hAU a u u.2
   have hn : ((U.toOpenSubgroup : OpenSubgroup G) : Subgroup G).index ≠ 0 :=
@@ -425,20 +418,16 @@ theorem finiteLayerDualityPairing₂_eq_cofinalHomSidePos
   -- canonical `(1/#·)ℤ/ℤ ⊆ ℚ/ℤ` embedding, so they agree pointwise.
   have hCod : ∀ y : ℚ ⧸ Submodule.span ℤ {(1 : ℚ)},
       (Foundations.qModAddCircleEquiv y : CFT.ClassFormations.QModZ)
-        = FiniteReciprocity.spanToZmultiples y := by
-    intro y
-    induction y using Submodule.Quotient.induction_on with
-    | _ q => rfl
+        = FiniteReciprocity.spanToZmultiples y :=
+    fun y => (spanToZmultiples_eq_qModAddCircleEquiv y).symm
   rw [hCod]
   -- Group-iso invariance backbone of `zmodQZ ∘ invTop` at the residual relabel, stated
   -- with the `Q`-side cocycle written *syntactically* as `cofinalResidualCocycleLayer
-  -- fm U`.  The single (expensive) defeq `cofinalResidualCocycleLayer fm U =
-  -- mapCocycles₂ e φC.inv (fundamentalCocycleLayer …)` (`_eq_transport`, `rfl`) is
-  -- discharged once, in isolation, by `exact` on this small goal — avoiding a `whnf`
-  -- blow-up in the huge outer term.
+  -- fm U`: the landed backbone `cofinalResidualZmodQZInvTop_collapse` (which rewrites the
+  -- residual cocycle with `cofinalResidualCocycleLayer_eq_transport` instead of unfolding it).
   have hnat : ∀ x, FiniteReciprocity.zmodQZ (G := (G ⧸ (U : Subgroup G)) ⧸ N)
-        (FiniteReciprocity.invTop (Rep.quotientToInvariants (Rep.quotientToInvariants C
-            (U : Subgroup G)) N)
+        (FiniteReciprocity.invTop
+            (Rep.quotientToInvariants (Rep.quotientToInvariants C (U : Subgroup G)) N)
           (CFT.ClassFormations.cofinalResidualCocycleLayer fm U)
           (isClassModule_fixedRep N (Rep.quotientToInvariants C (U : Subgroup G))
             (isClassModule_of_formationModule (formationModule_fixed (U : Subgroup G) fm)))
@@ -450,18 +439,8 @@ theorem finiteLayerDualityPairing₂_eq_cofinalHomSidePos
         (FiniteReciprocity.invTop (Rep.quotientToInvariants C (U : Subgroup G))
           (fundamentalCocycleLayer fm U.toOpenSubgroup)
           (isClassModule_of_formationModule (formationModule_fixed (U : Subgroup G) fm))
-          (fundamentalCocycleLayer_isFundamental fm U.toOpenSubgroup) x) := by
-    intro x
-    exact FiniteReciprocity.zmodQZ_invTop_naturality_groupIso
-      (CFT.ClassFormations.cofinalResidualQuotientEquiv U)
-      (Rep.quotientToInvariants C (U : Subgroup G)) (fundamentalCocycleLayer fm U.toOpenSubgroup)
-      (Rep.quotientToInvariants (Rep.quotientToInvariants C (U : Subgroup G)) N)
-      (CFT.ClassFormations.cofinalResidualLayerCollapseIso C U)
-      (isClassModule_of_formationModule (formationModule_fixed (U : Subgroup G) fm))
-      (fundamentalCocycleLayer_isFundamental fm U.toOpenSubgroup)
-      (isClassModule_fixedRep N (Rep.quotientToInvariants C (U : Subgroup G))
-        (isClassModule_of_formationModule (formationModule_fixed (U : Subgroup G) fm)))
-      (CFT.ClassFormations.cofinalResidualCocycleLayer_isFundamental fm U) x
+          (fundamentalCocycleLayer_isFundamental fm U.toOpenSubgroup) x) :=
+    cofinalResidualZmodQZInvTop_collapse fm U
   rw [← hnat]
   -- All that remains is the pure-cohomology transport of the `invTop` argument
   -- (`nakayamaPairing` over `Q` = the `compatiblePair` relabel of the one over
@@ -472,8 +451,8 @@ theorem finiteLayerDualityPairing₂_eq_cofinalHomSidePos
   refine congrArg (FiniteReciprocity.zmodQZ
     (G := (G ⧸ (U : Subgroup G)) ⧸ N)) ?_
   refine congrArg
-    (⇑(FiniteReciprocity.invTop (Rep.quotientToInvariants (Rep.quotientToInvariants C
-        (U : Subgroup G)) N)
+    (⇑(FiniteReciprocity.invTop
+        (Rep.quotientToInvariants (Rep.quotientToInvariants C (U : Subgroup G)) N)
         (CFT.ClassFormations.cofinalResidualCocycleLayer fm U)
         (isClassModule_fixedRep N (Rep.quotientToInvariants C (U : Subgroup G))
           (isClassModule_of_formationModule (formationModule_fixed (U : Subgroup G) fm)))

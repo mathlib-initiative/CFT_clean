@@ -284,16 +284,8 @@ theorem finiteLayerDualityPairing_eq_cofinalHomSideNonpos
     Subgroup.quotient_finite_of_isOpen (U : Subgroup G) U.isOpen
   have : Module.Finite ℤ (Rep.quotientToInvariants A (U : Subgroup G)) :=
     module_finite_fixedRep _ _
-  -- the invariants submodule inherits torsion-freeness (scalar action computed in `A`)
-  -- `A` is torsion-free over `A.hV2` (from `[Module.Free ℤ A]`)
-  have hTFA : Module.IsTorsionFree ℤ ↑A := inferInstance
-  have : Module.IsTorsionFree ℤ (Rep.quotientToInvariants A (U : Subgroup G)) :=
-    ⟨fun r hr x y h => Subtype.ext (hTFA.isSMulRegular hr (by
-      have h' := congrArg Subtype.val h
-      simp at h'
-      simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h'))⟩
   have : Module.Free ℤ (Rep.quotientToInvariants A (U : Subgroup G)) :=
-    Module.free_of_finite_type_torsion_free'
+    module_free_fixedRep A (U : Subgroup G)
   have : NeZero (2 - i).toNat := neZero_twoSubToNat hi
   have : NeZero (i + (2 - i)).toNat := by
     have h2 : (i + (2 - i)).toNat = 2 := by omega
@@ -311,9 +303,9 @@ theorem finiteLayerDualityPairing_eq_cofinalHomSideNonpos
     cofinalResidualInvTopNakayamaCollapse A fmC i hi U hAU z yU,
     finiteLayerDualityPairing_eq_spanZmodInvTopNakayama A C fmC i hi U hn
       (fun u a => hAU a u u.2) z yU]
-  -- Codomain identity: `qModAddCircleEquiv = spanToZmultiples` on `ℚ/ℤ` is `rfl`
-  -- (both are the canonical `Submodule.liftQ (span ℤ {1}) …`), and
+  -- Codomain identity: `qModAddCircleEquiv = spanToZmultiples` on `ℚ/ℤ`
+  -- (`spanToZmultiples_eq_qModAddCircleEquiv`), and
   -- `Foundations.tateCohomologyFunctor` is a thin abbrev of `_root_.tateCohomologyFunctor`.
-  rfl
+  rw [spanToZmultiples_eq_qModAddCircleEquiv]
 
 end CFT.Duality

@@ -81,6 +81,7 @@ noncomputable instance instFintypeDoubleCoset [Fintype (G ⧸ V)] :
 
 /-- A choice of representative `σ ∈ G` for each double coset in `U\G/V`. -/
 -- blueprint.tex foundations:double-coset — the representatives `σ`.
+@[implicit_reducible]
 noncomputable def dcRep (q : DoubleCoset.Quotient (U : Set G) V) : G := Quotient.out q
 
 /-! ## The intersection subgroups -/
@@ -91,6 +92,7 @@ def Ksub (σ : G) : Subgroup G := V ⊓ conjSubgroup U σ⁻¹
 
 -- blueprint.tex foundations:double-coset — `Lσ = U ∩ σVσ⁻¹`.
 /-- `Lσ := U ⊓ conjSubgroup V σ`, i.e. `U ∩ σVσ⁻¹`. -/
+@[implicit_reducible]
 def Lsub (σ : G) : Subgroup G := U ⊓ conjSubgroup V σ
 
 lemma Ksub_le_V (σ : G) : Ksub U V σ ≤ V := inf_le_left
@@ -208,6 +210,40 @@ transported through the identifications `H⁰ ≅ (-)ᴳ`.  It splits into two p
   `cor_zero`, `map_H0Iso_hom_f` (for `res`, `conj` and the inner `cor`) and the
   degree-0 descriptions of each factor of `dcTerm`.
 -/
+
+/-- Degree-`0` corestriction read through `H⁰ ≅ (-)ᴴ` and pushed into the ambient module:
+`cor ≫ H0Iso.hom ≫ (Xᴳ ↪ X) = H0Iso.hom ≫ (Xᴴ ↪ X) ≫ N_{G/H}`.  The inclusions are spelled
+`ModuleCat.ofHom (Submodule.subtype _)` (cf. `groupCohomology.shortComplexH0_f`), so that the
+composite is typed by `ModuleCat.of` objects and reassociates without unfolding Mathlib's
+`shortComplexH0`. -/
+private theorem cor_zero_comp_subtype {G' : Type u} [Group G'] (X : Rep k G') (H : Subgroup G')
+    [Fintype (G' ⧸ H)] :
+    cor X H 0 ≫ (groupCohomology.H0Iso X).hom ≫ ModuleCat.ofHom X.ρ.invariants.subtype
+      = (groupCohomology.H0Iso (Rep.res H.subtype X)).hom
+          ≫ ModuleCat.ofHom (Rep.res H.subtype X).ρ.invariants.subtype
+          ≫ ModuleCat.ofHom (corNormRaw X H) := by
+  have hstep : cor X H 0 ≫ (groupCohomology.H0Iso X).hom
+      = (groupCohomology.H0Iso (Rep.res H.subtype X)).hom
+          ≫ ModuleCat.ofHom (corNorm X H) := by
+    rw [← cor_zero X H]; simp
+  rw [← Category.assoc, hstep, Category.assoc]
+  refine congrArg (fun m => _ ≫ m) ?_
+  ext y
+  simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply,
+    Submodule.coe_subtype]
+  exact corNorm_apply_coe X H y
+
+/-- The `eqToHom` between the cohomology of two equal restrictions acts as the identity once
+read through `H⁰ ≅ (-)ᴴ` and pushed into the ambient module (followed by any tail `t`). -/
+private theorem eqToHom_H0Iso_comp_subtype {K₁ K₂ : Subgroup G} (hK : K₁ = K₂)
+    (p : groupCohomology (Rep.res K₁.subtype A) 0 = groupCohomology (Rep.res K₂.subtype A) 0)
+    {Z : ModuleCat k} (t : ModuleCat.of k A.V ⟶ Z) :
+    eqToHom p ≫ (groupCohomology.H0Iso (Rep.res K₂.subtype A)).hom
+          ≫ ModuleCat.ofHom (Rep.res K₂.subtype A).ρ.invariants.subtype ≫ t
+      = (groupCohomology.H0Iso (Rep.res K₁.subtype A)).hom
+          ≫ ModuleCat.ofHom (Rep.res K₁.subtype A).ρ.invariants.subtype ≫ t := by
+  subst hK
+  simp
 
 -- blueprint.tex foundations:double-coset — module-level norm identity
 --   `N_{G/V} a = Σ_σ N_{U/Lσ}(σ a)`, the combinatorial heart of the degree-0
@@ -384,49 +420,8 @@ theorem corNormRaw_eq_sum_dcTerm_zero [Fintype (G ⧸ V)]
   rw [hLHS, hR, ← hsig]
   exact (Fintype.sum_bijective φ hφ (fun x => Fbar (φ x)) Fbar (fun _ => rfl)).symm
 
-/-- Degree-`0` corestriction read through `H⁰ ≅ (-)ᴴ` and pushed into the ambient module:
-`cor ≫ H0Iso.hom ≫ (Xᴳ ↪ X) = H0Iso.hom ≫ (Xᴴ ↪ X) ≫ N_{G/H}`.  The inclusions are spelled
-`ModuleCat.ofHom (Submodule.subtype _)` (cf. `groupCohomology.shortComplexH0_f`), so that the
-composite is typed by `ModuleCat.of` objects and reassociates without unfolding Mathlib's
-`shortComplexH0`. -/
-private theorem cor_zero_comp_subtype {G' : Type u} [Group G'] (X : Rep k G') (H : Subgroup G')
-    [Fintype (G' ⧸ H)] :
-    cor X H 0 ≫ (groupCohomology.H0Iso X).hom ≫ ModuleCat.ofHom X.ρ.invariants.subtype
-      = (groupCohomology.H0Iso (Rep.res H.subtype X)).hom
-          ≫ ModuleCat.ofHom (Rep.res H.subtype X).ρ.invariants.subtype
-          ≫ ModuleCat.ofHom (corNormRaw X H) := by
-  have hstep : cor X H 0 ≫ (groupCohomology.H0Iso X).hom
-      = (groupCohomology.H0Iso (Rep.res H.subtype X)).hom
-          ≫ ModuleCat.ofHom (corNorm X H) := by
-    rw [← cor_zero X H]; simp
-  rw [← Category.assoc, hstep, Category.assoc]
-  refine congrArg (fun m => _ ≫ m) ?_
-  ext y
-  simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply,
-    Submodule.coe_subtype]
-  exact corNorm_apply_coe X H y
-
-/-- The `eqToHom` between the cohomology of two equal restrictions acts as the identity once
-read through `H⁰ ≅ (-)ᴴ` and pushed into the ambient module (followed by any tail `t`). -/
-private theorem eqToHom_H0Iso_comp_subtype {K₁ K₂ : Subgroup G} (hK : K₁ = K₂)
-    (p : groupCohomology (Rep.res K₁.subtype A) 0 = groupCohomology (Rep.res K₂.subtype A) 0)
-    {Z : ModuleCat k} (t : ModuleCat.of k A.V ⟶ Z) :
-    eqToHom p ≫ (groupCohomology.H0Iso (Rep.res K₂.subtype A)).hom
-          ≫ ModuleCat.ofHom (Rep.res K₂.subtype A).ρ.invariants.subtype ≫ t
-      = (groupCohomology.H0Iso (Rep.res K₁.subtype A)).hom
-          ≫ ModuleCat.ofHom (Rep.res K₁.subtype A).ρ.invariants.subtype ≫ t := by
-  subst hK
-  simp
-
 -- blueprint.tex foundations:double-coset (blueprint.tex:824) — degree-0 transport
 --   of a single double-coset summand `dcTerm … 0` through `H⁰ ≅ (-)ᴳ`.
--- Proof length (~75 lines): necessary at this spelling.  Each of the five factors of `dcTerm`
--- needs its own degree-0 description; the two generic ones are extracted
--- (`cor_zero_comp_subtype`, `eqToHom_H0Iso_comp_subtype`), and `h1`/`h2`/`h4` are single
--- applications of Mathlib's `map_H0Iso_hom_f_assoc`, spelled out only so that the closing `rw`
--- sees composites typed by `ModuleCat.of` objects (the `shortComplexH0` spelling of the
--- statement does not reassociate at `.implicit`).  No construction is wrong; the strategy is
--- the direct factor-by-factor one, not circular.
 /-- **Degree-0 transport of one double-coset summand.**  Read through the
 identifications `H⁰ ≅ (-)ᴳ` and pushed into the ambient module `A`, the summand
 `dcTerm U V A σ 0` is the endomorphism `a ↦ N_{U/Lσ}(σ · a)`.  Each of the four
@@ -441,6 +436,13 @@ theorem dcTerm_zero_transport [Fintype (G ⧸ V)] (σ : G) :
           ≫ ModuleCat.ofHom
               (LinearMap.comp
                 (corNormRaw (Rep.res U.subtype A) ((Lsub U V σ).subgroupOf U)) (A.ρ σ)) := by
+  -- Proof length (~75 lines): necessary at this spelling.  Each of the five factors of `dcTerm`
+  -- needs its own degree-0 description; the two generic ones are extracted
+  -- (`cor_zero_comp_subtype`, `eqToHom_H0Iso_comp_subtype`), and `h1`/`h2`/`h4` are single
+  -- applications of Mathlib's `map_H0Iso_hom_f_assoc`, spelled out only so that the closing `rw`
+  -- sees composites typed by `ModuleCat.of` objects (the `shortComplexH0` spelling of the
+  -- statement does not reassociate at `.implicit`).  No construction is wrong; the strategy is
+  -- the direct factor-by-factor one, not circular.
   -- Work with the inclusions `Xᴴ ↪ X` spelled `ModuleCat.ofHom (Submodule.subtype _)`
   -- (`shortComplexH0_f`), so that every composite below is typed by `ModuleCat.of` objects
   -- and reassociates without unfolding Mathlib's `shortComplexH0`.
@@ -509,11 +511,6 @@ theorem dcTerm_zero_transport [Fintype (G ⧸ V)] (σ : G) :
     ← ModuleCat.ofHom_comp]
 
 -- blueprint.tex foundations:double-coset (blueprint.tex:824) — degree-0 base case
--- Proof length (~45 lines): necessary; it cancels the mono `H0Iso.hom ≫ (Aᵁ ↪ A)`, transports
--- the two sides (`hT` per summand from `dcTerm_zero_transport`, `hres` + the extracted
--- `cor_zero_comp_subtype` for `cor ≫ res`) and closes on the module-level identity
--- `corNormRaw_eq_sum_dcTerm_zero`.  The only bulk is the restated `ModuleCat.ofHom`-spelled
--- statements of `hT`/`hres`; no further general lemma, construction fix or shorter strategy.
 /-- **Double-coset formula, degree-0 base case.**  The specialisation of
 `res_cor_eq_sum_dcTerm` to `n = 0`; equivalently the norm identity
 `N_{G/V} a = Σ_σ N_{U/Lσ}(σ a)` of `corNormRaw_eq_sum_dcTerm_zero` transported
@@ -523,6 +520,11 @@ theorem res_cor_eq_sum_dcTerm_zero [Fintype (G ⧸ V)] :
     cor A V 0 ≫ res A U 0
       = ∑ q : DoubleCoset.Quotient (U : Set G) V,
           dcTerm U V A (dcRep U V q) 0 := by
+  -- Proof length (~45 lines): necessary; it cancels the mono `H0Iso.hom ≫ (Aᵁ ↪ A)`, transports
+  -- the two sides (`hT` per summand from `dcTerm_zero_transport`, `hres` + the extracted
+  -- `cor_zero_comp_subtype` for `cor ≫ res`) and closes on the module-level identity
+  -- `corNormRaw_eq_sum_dcTerm_zero`.  The only bulk is the restated `ModuleCat.ofHom`-spelled
+  -- statements of `hT`/`hres`; no further general lemma, construction fix or shorter strategy.
   -- Throughout, the inclusions `Xᴴ ↪ X` are spelled `ModuleCat.ofHom (Submodule.subtype _)`
   -- (`shortComplexH0_f`), so every composite is typed by `ModuleCat.of` objects.
   have hmono : Mono ((groupCohomology.H0Iso (Rep.res U.subtype A)).hom

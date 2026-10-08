@@ -1,14 +1,20 @@
 {
  "definition": "CFT.Foundations.dcRep",
- "verdict": "api-lemma",
+ "verdict": "tagged",
  "tried": [
   {
    "fix": "add `dcMk_dcRep : DoubleCoset.mk U H (dcRep U H q) = q` (proved by `rw [dcRep]` + `DoubleCoset.out_eq'`) in CFT/ProfiniteCohomology/HomologyDoubleCoset.lean and use it in `injective_/surjective_dcSigma_rightCosets` instead of `DoubleCoset.out_eq' q` at the type `DoubleCoset.mk U H (dcRep U H q) = q`",
    "outcome": "worked",
    "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.HomologyDoubleCoset -> hidden_needs_ours 0 (was 2)"
+  },
+  {
+   "fix": "`@[implicit_reducible]` on `dcRep` in its defining module CFT/Foundations/DoubleCoset.lean (task port-debt-foundations-doublecoset-1, which edits and rebuilds that module anyway — the rebuild cost that made the earlier session prefer an API lemma is already paid)",
+   "outcome": "WORKS. `CFT.Foundations.corNormRaw_eq_sum_dcTerm_zero` (DoubleCoset.lean, uses `DoubleCoset.out_eq' q` at `DoubleCoset.mk U V (dcRep U V q) = q`; the `dcMk_dcRep` API lemma lives downstream in HomologyDoubleCoset and is not available there) no longer needs `dcRep`; the existing `dcMk_dcRep` API lemma and its consumers are untouched and stay green.",
+   "evidence": "seamcheck `--upstream min` CFT.Foundations.DoubleCoset: corNormRaw_eq_sum_dcTerm_zero needs_ours [CFT.Foundations.dcRep] (.lake/seams4.json, after tagging Lsub) -> [] (.lake/seams5.json); full `lake build`: Build completed successfully (5207 jobs) (.lake/worker-build6.log)"
   }
  ],
- "reason": "`dcRep q := Quotient.out q` is a transparent wrapper; the API lemma was preferred to a tag because the defining module CFT/Foundations/DoubleCoset.lean is upstream of ChangeCompat and its dependents (a tag would rebuild them for one consumer). The lemma can move to DoubleCoset.lean when that module is next edited.",
- "task": "port-profinitecohomology-l15-1",
- "date": "2026-10-07"
+ "reason": "`dcRep q := Quotient.out q` is a transparent wrapper. First handled by an API lemma (`dcMk_dcRep`, HomologyDoubleCoset, task port-profinitecohomology-l15-1) to avoid rebuilding the Foundations closure; now tagged `@[implicit_reducible]` in DoubleCoset.lean (task port-debt-foundations-doublecoset-1), which clears the in-module consumer `corNormRaw_eq_sum_dcTerm_zero` that cannot see the downstream API lemma. The API lemma stays as the preferred spelling for consumers.",
+ "task": "port-debt-foundations-doublecoset-1",
+ "date": "2026-10-08",
+ "wrapper": "`Quotient.out q` — the chosen representative of a double coset."
 }

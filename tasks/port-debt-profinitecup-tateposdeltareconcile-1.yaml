@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecup-tateposdeltareconcile-1
 title: 'Debt reduction: ProfiniteCup/TatePosDeltaReconcile — 2 set_option, 0 erw: remove/confirm the two respectTransparency
   markers'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: TatePosDeltaReconcile.lean has 2 scoped core set_options (both backward.isDefEq.respectTransparency=false), 0 erw,
@@ -83,3 +83,26 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "heartbeats_or_recdepth": 0, "respectTransparency": 2}.
+
+  Session 2026-10-07 (worker): floor confirmed, no Lean change.
+  Counts before/after: set_option_core 2/2 (both respectTransparency), erw 0/0, change 0/0. sigdiff unchanged (file untouched).
+  seamcheck (.lake/seams.json, flag in place): checked 5, fail 2 (both declared), hidden 0, hidden ours 0.
+
+  Per-site outcome:
+  | site | decl | outcome | measured reason |
+  | 67 | tateProfiniteδPosDisc_red | kept-upstream | Statement's own RHS `groupCohomology.δ hSQ ≫ (layerContAgreementIso S.X₁ V j).inv` mixes the `(S.map F).X₁` and `quotientToInvariants S.X₁ V` spellings, so the row fails .implicit whatever the proof (seamcheck: DEFAULT-FAIL, isDefEq timeout 400000). Without the flag: whnf timeout 200000; dropping the `dsimp only [ShortComplex.map_X₁, …]` instead leaves `comm` with the round trip `forgottenContCohomologyObjIso (p+1) (qTI S.X₁).inv ≫ … (S.map F).X₁ .hom` that simp cannot cancel. Only remaining route is a type-ascription bridge (`have comm' : <qTI spelling> := comm`) = forbidden show-bridge / relocation. |
+  | 121 | tateProfiniteι_comp_δPosDisc_layer | kept-upstream | Same statement-level mismatch (seamcheck err `ARG tateProfiniteι S.X₁ (n+1) _ V : groupCohomology (S.X₁.quotientToInvariants V) …`); rule 5 forbids restating. |
+  Both annotations refreshed: needs = [Rep.quotientToInvariantsFunctor] only (`CategoryTheory.ShortComplex.map` dropped from `_red`: it is already `@[implicit_reducible]` in Mathlib).
+
+  Open question for Edison (not acted on): measured that `attribute [local implicit_reducible] Rep.quotientToInvariantsFunctor in`
+  (one Mathlib constant; `[local implicit_reducible] … ShortComplex.map` errors because map already has it) compiles BOTH decls
+  without the flag (scratch `.lake/scratch/C.lean`, `lake env lean`, no errors). seamcheck checks in the global environment, so the
+  rows would still fail and become hidden-upstream — i.e. a flag↔attribute swap, not a reduction. The real fix is upstream: tag
+  `Rep.quotientToInvariantsFunctor` `@[implicit_reducible]` in Mathlib (it is a plain `{obj, map}` functor), which would make both
+  rows pass with no proof change.
+
+  Lessons:
+  - Next time, before restructuring a proof to drop a respectTransparency flag, read the seamcheck `err` of the row: an `ARG` mismatch inside the *statement* (two spellings of the same object composed by `≫`) means the row fails `.implicit` whatever the proof, so flag removal can only relocate — stop there.
+  - Next time, to find the minimal upstream need of a not-captured (timed-out) row, test `attribute [local implicit_reducible] <MathlibDecl> in` in a scratch file under `.lake/` with `lake env lean`: it names the one constant to tag and errors if the decl is already implicit_reducible (here it eliminated `ShortComplex.map` from a 61-constant superset).
+  - Watch for `rw [← agree] at h` where `agree` and `h` come from lemmas stated in different object spellings (`(S.map F).Xᵢ` vs `F.obj S.Xᵢ` unfolded): the substituted composite cannot be reassociated by `simp only [Category.assoc]` at reducible transparency in either dsimp state.
+

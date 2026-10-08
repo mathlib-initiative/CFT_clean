@@ -172,6 +172,138 @@ private lemma tateDegreeCollapse₂ {Γ : Type} [Group Γ] [Finite Γ]
 
 open CFT.FiniteReciprocity CFT.Foundations CFT.TateNakayama in
 omit [TotallyDisconnectedSpace G] in
+/-- **The signed core identity of the swapped finite-layer cup** (extracted from
+`finiteLayerDualityPairing₂_eq_spanZmodInvTopNakayama`).  The graded-commutativity sign
+`(-1)^{(i*(2-i)).natAbs}` times the swapped finite-layer cup `w ∪ xU`, transported to
+`Ĥ²(G/U, C^U)`, is the degree-cast canonically-oriented finite Nakayama–Tate cup
+`nakayamaPairing (C^U) (A^U) i` of the reduced Hom-class with `w`: the swapped-cup
+reduction `profiniteLayerCup_evalPairing_swapped_eq_nakayamaPairing`, the degree-cast
+collapse `tateDegreeCollapse₂`, then graded commutativity `tateCup_graded_comm`. -/
+-- blueprint.tex prop:profinite-cup-compat ↔ tn:nakayama-tate (graded-comm sign, i ≥ 2)
+private theorem profiniteLayerCupSwapped_sign_eq_nakayamaPairing
+    (A C : Rep ℤ G) [Module.Finite ℤ A] (i : ℤ) (hi : 2 ≤ i)
+    (U : OpenNormalSubgroup G)
+    [NeZero i.toNat] [NeZero ((2 - i) + i).toNat]
+    (htriv : ∀ (u : (U : Subgroup G)) (a : A), A.ρ (u : G) a = a)
+    (w : ↥(tateCohomology (Rep.quotientToInvariants A (U : Subgroup G)) (2 - i)))
+    (xU : ↥(groupCohomology (Rep.quotientToInvariants (homRep A C) (U : Subgroup G)) i.toNat)) :
+    letI : ((U.toOpenSubgroup : OpenSubgroup G) : Subgroup G).Normal := U.isNormal'
+    (((-1 : ℤ) ^ (i * (2 - i)).natAbs) •
+        (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C (U : Subgroup G)) 2).inv.hom
+          (ModuleCat.Hom.hom
+            (CFT.ProfiniteCup.profiniteLayerCup A (homRep A C) C
+                ((β_ A (homRep A C)).hom ≫ CFT.Cup.evalPairing A C) (2 - i) i
+                (by omega) (by omega) U ≫
+              eqToHom (show groupCohomology (Rep.quotientToInvariants C (U : Subgroup G))
+                    ((2 - i) + i).toNat
+                  = groupCohomology (Rep.quotientToInvariants C (U : Subgroup G)) 2 by
+                congr 1; omega))
+            (w ⊗ₜ[ℤ] xU)))
+      = (eqToHom (show tateCohomology (Rep.quotientToInvariants C (U : Subgroup G))
+              (i + (2 - i))
+            = tateCohomology (Rep.quotientToInvariants C (U : Subgroup G)) 2 by
+          congr 1; omega)).hom
+        ((CFT.TateNakayama.nakayamaPairing (Rep.quotientToInvariants C (U : Subgroup G))
+            (Rep.quotientToInvariants A (U : Subgroup G)) i).hom
+            (((tateCohomologyIsoGroupCohomology
+                    (Rep.quotientToInvariants (homRep A C) (U : Subgroup G)) i.toNat).inv ≫
+                  eqToHom (show tateCohomology
+                        (Rep.quotientToInvariants (homRep A C) (U : Subgroup G)) ((i).toNat : ℤ)
+                      = tateCohomology
+                        (Rep.quotientToInvariants (homRep A C) (U : Subgroup G)) i by
+                    rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ i)]) ≫
+                  (_root_.tateCohomologyFunctor i).map
+                    (CFT.ClassFormations.homFixedRepIso A C U htriv).hom).hom xU
+                ⊗ₜ[ℤ] w)) := by
+  classical
+  let : ((U.toOpenSubgroup : OpenSubgroup G) : Subgroup G).Normal := U.isNormal'
+  -- The (un-signed) transported swapped-cup class, in terms of the swapped
+  -- finite Tate cup at `G ⧸ U` on `w ⊗ (homReduced xU)`.
+  set homReduced :=
+      ((tateCohomologyIsoGroupCohomology
+            (Rep.quotientToInvariants (homRep A C) (U : Subgroup G)) i.toNat).inv ≫
+        eqToHom (show tateCohomology
+              (Rep.quotientToInvariants (homRep A C) (U : Subgroup G)) ((i).toNat : ℤ)
+            = tateCohomology
+              (Rep.quotientToInvariants (homRep A C) (U : Subgroup G)) i by
+          rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ i)]) ≫
+        (_root_.tateCohomologyFunctor i).map
+          (CFT.ClassFormations.homFixedRepIso A C U htriv).hom).hom xU with hhomReduced
+  have hB :
+      (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C (U : Subgroup G)) 2).inv.hom
+          (ModuleCat.Hom.hom
+            (CFT.ProfiniteCup.profiniteLayerCup A (homRep A C) C
+                ((β_ A (homRep A C)).hom ≫ CFT.Cup.evalPairing A C) (2 - i) i
+                (by omega) (by omega) U ≫
+              eqToHom (show groupCohomology (Rep.quotientToInvariants C (U : Subgroup G))
+                    ((2 - i) + i).toNat
+                  = groupCohomology (Rep.quotientToInvariants C (U : Subgroup G)) 2 by
+                congr 1; omega))
+            (w ⊗ₜ[ℤ] xU))
+        = (eqToHom (show tateCohomology (Rep.quotientToInvariants C (U : Subgroup G))
+                ((2 - i) + i)
+              = tateCohomology (Rep.quotientToInvariants C (U : Subgroup G)) 2 by
+            congr 1; omega)).hom
+          ((CFT.Cup.tateCup (Rep.quotientToInvariants A (U : Subgroup G))
+              ((Rep.ihom (Rep.quotientToInvariants A (U : Subgroup G))).obj
+                  (Rep.quotientToInvariants C (U : Subgroup G)))
+              (Rep.quotientToInvariants C (U : Subgroup G))
+              ((β_ (Rep.quotientToInvariants A (U : Subgroup G))
+                  ((Rep.ihom (Rep.quotientToInvariants A (U : Subgroup G))).obj
+                    (Rep.quotientToInvariants C (U : Subgroup G)))).hom ≫
+                CFT.Cup.evalPairing (Rep.quotientToInvariants A (U : Subgroup G))
+                    (Rep.quotientToInvariants C (U : Subgroup G)))
+              (2 - i) i).hom
+            (w ⊗ₜ[ℤ] homReduced)) := by
+    rw [ModuleCat.comp_apply,
+      profiniteLayerCup_evalPairing_swapped_eq_nakayamaPairing A C U i hi htriv]
+    simp only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
+      ModuleCat.id_apply]
+    rw [hhomReduced]
+    exact tateDegreeCollapse₂ (Rep.quotientToInvariants C (U : Subgroup G)) ((2 - i) + i)
+      ((2 - i) + i).toNat (by omega) _ _ _ _
+  -- The graded-comm rearrangement of the swapped Tate cup into `nakayamaPairing`.
+  have hgc := CFT.Cup.tateCup_graded_comm (k := ℤ) (G := G ⧸ (U : Subgroup G))
+    ((Rep.ihom (Rep.quotientToInvariants A (U : Subgroup G))).obj
+      (Rep.quotientToInvariants C (U : Subgroup G)))
+    (Rep.quotientToInvariants A (U : Subgroup G)) (Rep.quotientToInvariants C (U : Subgroup G))
+    (CFT.Cup.evalPairing (Rep.quotientToInvariants A (U : Subgroup G))
+      (Rep.quotientToInvariants C (U : Subgroup G))) i (2 - i)
+  rw [hB]
+  -- Rewrite `nakayamaPairing` into the `Cup.evalPairing` Tate-cup form (defeq:
+  -- `Rep.ihom`/`ihom` and `TateNakayama.evalPairing`/`Cup.evalPairing` agree),
+  -- then apply graded commutativity on the RHS.
+  have hnak :
+      CFT.TateNakayama.nakayamaPairing (Rep.quotientToInvariants C (U : Subgroup G))
+          (Rep.quotientToInvariants A (U : Subgroup G)) i
+        = CFT.Cup.tateCup
+            ((Rep.ihom (Rep.quotientToInvariants A (U : Subgroup G))).obj
+                (Rep.quotientToInvariants C (U : Subgroup G)))
+            (Rep.quotientToInvariants A (U : Subgroup G))
+            (Rep.quotientToInvariants C (U : Subgroup G))
+            (CFT.Cup.evalPairing (Rep.quotientToInvariants A (U : Subgroup G))
+                (Rep.quotientToInvariants C (U : Subgroup G)))
+            i (2 - i) := rfl
+  rw [hnak, hgc]
+  simp only [ModuleCat.hom_smul, LinearMap.smul_apply, ModuleCat.hom_comp,
+    LinearMap.comp_apply, ModuleCat.MonoidalCategory.braiding_hom_apply,
+    LinearMap.map_smul]
+  -- Both sides are `(-1)^n • (swappedTateCup ≫ eqToHom).hom (w ⊗ homReduced)`;
+  -- refold the `.hom` applications into single composites and collapse the
+  -- (defeq) `eqToHom` degree casts (both `Ĥ^{(2-i)+i} → Ĥ²`) by `eqToHom_trans`.
+  simp only [← ModuleCat.comp_apply, Category.assoc, eqToHom_trans]
+  -- All cohomological content is now machine-checked: both sides are the graded-
+  -- comm sign applied to the SAME element `(swappedTateCup ≫ eqToHom).hom (w ⊗
+  -- homReduced)`.  The only residue is the `ℤ`-module `SMul` diamond on
+  -- `tateCohomology (Rep.quotientToInvariants C U) 2` (the sign on the LHS is elaborated with the
+  -- ambient `Module ℤ`; on the RHS it arrives from `tateCup_graded_comm`'s
+  -- `ModuleCat`-scalar via `LinearMap.map_smul`).  Both `ℤ`-actions agree
+  -- (`AddCommMonoid.subsingletonIntModule`); reconciling the two instances is the
+  -- isolated remaining obligation.
+  norm_cast
+
+open CFT.FiniteReciprocity CFT.Foundations CFT.TateNakayama in
+omit [TotallyDisconnectedSpace G] in
 /-- **Theta-side full reduction to `nakayamaPairing` at `G ⧸ U`, with the
 graded-comm sign** (`cf:nakayama-tate-profinite`, deliverable of
 `dual-4-3-3-2-4-1-2`, `i ≥ 2`).
@@ -231,118 +363,15 @@ theorem finiteLayerDualityPairing₂_eq_spanZmodInvTopNakayama
                       (CFT.ClassFormations.homFixedRepIso A C U htriv).hom).hom xU
                   ⊗ₜ[ℤ] w))))) := by
   let : ((U.toOpenSubgroup : OpenSubgroup G) : Subgroup G).Normal := U.isNormal'
-  -- The (un-signed) transported swapped-cup class, in terms of the swapped
-  -- finite Tate cup at `G ⧸ U` on `w ⊗ (homReduced xU)`.
-  set homReduced :=
-      ((tateCohomologyIsoGroupCohomology
-            (Rep.quotientToInvariants (homRep A C) (U : Subgroup G)) i.toNat).inv ≫
-        eqToHom (show tateCohomology
-              (Rep.quotientToInvariants (homRep A C) (U : Subgroup G)) ((i).toNat : ℤ)
-            = tateCohomology
-              (Rep.quotientToInvariants (homRep A C) (U : Subgroup G)) i by
-          rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ i)]) ≫
-        (_root_.tateCohomologyFunctor i).map
-          (CFT.ClassFormations.homFixedRepIso A C U htriv).hom).hom xU with hhomReduced
-  have hB :
-      (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C (U : Subgroup G)) 2).inv.hom
-          (ModuleCat.Hom.hom
-            (CFT.ProfiniteCup.profiniteLayerCup A (homRep A C) C
-                ((β_ A (homRep A C)).hom ≫ CFT.Cup.evalPairing A C) (2 - i) i
-                (by omega) (by omega) U ≫
-              eqToHom (show groupCohomology (Rep.quotientToInvariants C (U : Subgroup G))
-                    ((2 - i) + i).toNat
-                  = groupCohomology (Rep.quotientToInvariants C (U : Subgroup G)) 2 by
-                congr 1; omega))
-            (w ⊗ₜ[ℤ] xU))
-        = (eqToHom (show tateCohomology (Rep.quotientToInvariants C (U : Subgroup G))
-                ((2 - i) + i)
-              = tateCohomology (Rep.quotientToInvariants C (U : Subgroup G)) 2 by
-            congr 1; omega)).hom
-          ((CFT.Cup.tateCup (Rep.quotientToInvariants A (U : Subgroup G))
-              ((Rep.ihom (Rep.quotientToInvariants A (U : Subgroup G))).obj
-                  (Rep.quotientToInvariants C (U : Subgroup G)))
-              (Rep.quotientToInvariants C (U : Subgroup G))
-              ((β_ (Rep.quotientToInvariants A (U : Subgroup G))
-                  ((Rep.ihom (Rep.quotientToInvariants A (U : Subgroup G))).obj
-                    (Rep.quotientToInvariants C (U : Subgroup G)))).hom ≫
-                CFT.Cup.evalPairing (Rep.quotientToInvariants A (U : Subgroup G))
-                    (Rep.quotientToInvariants C (U : Subgroup G)))
-              (2 - i) i).hom
-            (w ⊗ₜ[ℤ] homReduced)) := by
-    rw [ModuleCat.comp_apply,
-      profiniteLayerCup_evalPairing_swapped_eq_nakayamaPairing A C U i hi htriv]
-    simp only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
-      ModuleCat.id_apply]
-    rw [hhomReduced]
-    exact tateDegreeCollapse₂ (Rep.quotientToInvariants C (U : Subgroup G)) ((2 - i) + i)
-      ((2 - i) + i).toNat (by omega) _ _ _ _
-  -- The graded-comm rearrangement of the swapped Tate cup into `nakayamaPairing`.
-  have hgc := CFT.Cup.tateCup_graded_comm (k := ℤ) (G := G ⧸ (U : Subgroup G))
-    ((Rep.ihom (Rep.quotientToInvariants A (U : Subgroup G))).obj
-      (Rep.quotientToInvariants C (U : Subgroup G)))
-    (Rep.quotientToInvariants A (U : Subgroup G)) (Rep.quotientToInvariants C (U : Subgroup G))
-    (CFT.Cup.evalPairing (Rep.quotientToInvariants A (U : Subgroup G))
-      (Rep.quotientToInvariants C (U : Subgroup G))) i (2 - i)
-  -- The signed core identity: `(-1)^n • (transported swapped cup) = eqToHom (nakayama …)`.
-  have hKey :
-      (((-1 : ℤ) ^ (i * (2 - i)).natAbs) •
-          (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C (U : Subgroup G)) 2).inv.hom
-            (ModuleCat.Hom.hom
-              (CFT.ProfiniteCup.profiniteLayerCup A (homRep A C) C
-                  ((β_ A (homRep A C)).hom ≫ CFT.Cup.evalPairing A C) (2 - i) i
-                  (by omega) (by omega) U ≫
-                eqToHom (show groupCohomology (Rep.quotientToInvariants C (U : Subgroup G))
-                      ((2 - i) + i).toNat
-                    = groupCohomology (Rep.quotientToInvariants C (U : Subgroup G)) 2 by
-                  congr 1; omega))
-              (w ⊗ₜ[ℤ] xU)))
-        = (eqToHom (show tateCohomology (Rep.quotientToInvariants C (U : Subgroup G))
-                (i + (2 - i))
-              = tateCohomology (Rep.quotientToInvariants C (U : Subgroup G)) 2 by
-            congr 1; omega)).hom
-          ((CFT.TateNakayama.nakayamaPairing (Rep.quotientToInvariants C (U : Subgroup G))
-              (Rep.quotientToInvariants A (U : Subgroup G)) i).hom (homReduced ⊗ₜ[ℤ] w)) := by
-    rw [hB]
-    -- Rewrite `nakayamaPairing` into the `Cup.evalPairing` Tate-cup form (defeq:
-    -- `Rep.ihom`/`ihom` and `TateNakayama.evalPairing`/`Cup.evalPairing` agree),
-    -- then apply graded commutativity on the RHS.
-    have hnak :
-        CFT.TateNakayama.nakayamaPairing (Rep.quotientToInvariants C (U : Subgroup G))
-            (Rep.quotientToInvariants A (U : Subgroup G)) i
-          = CFT.Cup.tateCup
-              ((Rep.ihom (Rep.quotientToInvariants A (U : Subgroup G))).obj
-                  (Rep.quotientToInvariants C (U : Subgroup G)))
-              (Rep.quotientToInvariants A (U : Subgroup G))
-              (Rep.quotientToInvariants C (U : Subgroup G))
-              (CFT.Cup.evalPairing (Rep.quotientToInvariants A (U : Subgroup G))
-                  (Rep.quotientToInvariants C (U : Subgroup G)))
-              i (2 - i) := rfl
-    rw [hnak, hgc]
-    simp only [ModuleCat.hom_smul, LinearMap.smul_apply, ModuleCat.hom_comp,
-      LinearMap.comp_apply, ModuleCat.MonoidalCategory.braiding_hom_apply,
-      LinearMap.map_smul]
-    -- Both sides are `(-1)^n • (swappedTateCup ≫ eqToHom).hom (w ⊗ homReduced)`;
-    -- refold the `.hom` applications into single composites and collapse the
-    -- (defeq) `eqToHom` degree casts (both `Ĥ^{(2-i)+i} → Ĥ²`) by `eqToHom_trans`.
-    simp only [← ModuleCat.comp_apply, Category.assoc, eqToHom_trans]
-    -- All cohomological content is now machine-checked: both sides are the graded-
-    -- comm sign applied to the SAME element `(swappedTateCup ≫ eqToHom).hom (w ⊗
-    -- homReduced)`.  The only residue is the `ℤ`-module `SMul` diamond on
-    -- `tateCohomology (Rep.quotientToInvariants C U) 2` (the sign on the LHS is elaborated with the
-    -- ambient `Module ℤ`; on the RHS it arrives from `tateCup_graded_comm`'s
-    -- `ModuleCat`-scalar via `LinearMap.map_smul`).  Both `ℤ`-actions agree
-    -- (`AddCommMonoid.subsingletonIntModule`); reconciling the two instances is the
-    -- isolated remaining obligation.
-    norm_cast
-  -- Assemble: unfold the theta side, push the sign through the additive maps,
-  -- and apply the signed core identity.
+  -- Unfold the theta side, push the sign through the additive maps, and apply the
+  -- signed core identity `profiniteLayerCupSwapped_sign_eq_nakayamaPairing`.
   rw [finiteLayerDualityPairing₂_eq_spanZmodInvTop A C fmC i hi U hn w xU,
     ← map_zsmul spanToZmultiples, ← map_zsmul (zmodQZ (G := G ⧸ (U : Subgroup G))),
     ← map_zsmul (invTop (Rep.quotientToInvariants C (U : Subgroup G))
         (fundamentalCocycleLayer fmC U.toOpenSubgroup)
         (isClassModule_of_formationModule (formationModule_fixed (U : Subgroup G) fmC))
         (fundamentalCocycleLayer_isFundamental fmC U.toOpenSubgroup)),
-    hKey]
+    profiniteLayerCupSwapped_sign_eq_nakayamaPairing A C i hi U htriv w xU]
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Finite-layer pairing reconciliation at `U` (`i ≥ 2`)**
@@ -421,27 +450,10 @@ theorem finiteLayerDualityPairing₂_eq_cofinalHomSidePos
         = FiniteReciprocity.spanToZmultiples y :=
     fun y => (spanToZmultiples_eq_qModAddCircleEquiv y).symm
   rw [hCod]
-  -- Group-iso invariance backbone of `zmodQZ ∘ invTop` at the residual relabel, stated
-  -- with the `Q`-side cocycle written *syntactically* as `cofinalResidualCocycleLayer
-  -- fm U`: the landed backbone `cofinalResidualZmodQZInvTop_collapse` (which rewrites the
-  -- residual cocycle with `cofinalResidualCocycleLayer_eq_transport` instead of unfolding it).
-  have hnat : ∀ x, FiniteReciprocity.zmodQZ (G := (G ⧸ (U : Subgroup G)) ⧸ N)
-        (FiniteReciprocity.invTop
-            (Rep.quotientToInvariants (Rep.quotientToInvariants C (U : Subgroup G)) N)
-          (CFT.ClassFormations.cofinalResidualCocycleLayer fm U)
-          (isClassModule_fixedRep N (Rep.quotientToInvariants C (U : Subgroup G))
-            (isClassModule_of_formationModule (formationModule_fixed (U : Subgroup G) fm)))
-          (CFT.ClassFormations.cofinalResidualCocycleLayer_isFundamental fm U)
-          ((Foundations.tateCohomologyIsoOfCompatiblePair
-              (CFT.ClassFormations.cofinalResidualQuotientEquiv U)
-              (CFT.ClassFormations.cofinalResidualLayerCollapseIso C U).symm 2).hom.hom x))
-      = FiniteReciprocity.zmodQZ (G := G ⧸ (U : Subgroup G))
-        (FiniteReciprocity.invTop (Rep.quotientToInvariants C (U : Subgroup G))
-          (fundamentalCocycleLayer fm U.toOpenSubgroup)
-          (isClassModule_of_formationModule (formationModule_fixed (U : Subgroup G) fm))
-          (fundamentalCocycleLayer_isFundamental fm U.toOpenSubgroup) x) :=
-    cofinalResidualZmodQZInvTop_collapse fm U
-  rw [← hnat]
+  -- Group-iso invariance backbone of `zmodQZ ∘ invTop` at the residual relabel
+  -- (`cofinalResidualZmodQZInvTop_collapse`, which rewrites the residual cocycle with
+  -- `cofinalResidualCocycleLayer_eq_transport` instead of unfolding it).
+  rw [← cofinalResidualZmodQZInvTop_collapse fm U]
   -- All that remains is the pure-cohomology transport of the `invTop` argument
   -- (`nakayamaPairing` over `Q` = the `compatiblePair` relabel of the one over
   -- `G/U`), the pos analogue of the nonpos coefficient-slot reconciliation.  Peel the
@@ -468,7 +480,7 @@ theorem finiteLayerDualityPairing₂_eq_cofinalHomSidePos
     (CFT.ClassFormations.cofinalResidualLayerCollapseIso C U) i]
   simp only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
     toAdd_ofAdd]
-  erw [cofinalPosHomSlotReconcile A i hi U hAU xU, cofinalPosASideReconcile A i hi U w]
+  rw [cofinalPosHomSlotReconcile A i hi U hAU xU, cofinalPosASideReconcile A i hi U w]
   exact tateCP_eqToHom_deg (CFT.ClassFormations.cofinalResidualQuotientEquiv U)
     (CFT.ClassFormations.cofinalResidualLayerCollapseIso C U).symm (by omega) _
 

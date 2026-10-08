@@ -143,11 +143,13 @@ variable {A' A A'' : Rep k G} (S : LevelCompactSES A' A A'')
 
 /-- The same-degree map `Θⁿ(G,A') → Θⁿ(G,A)` of the Tate LES. -/
 -- blueprint.tex cf:tate-les-lc (i) (the map ι : Θⁿ(A') → Θⁿ(A))
+@[implicit_reducible]
 noncomputable def mapι (n : ℤ) : tateProfinite A' n ⟶ tateProfinite A n :=
   tateLESMapι A' A S.i n
 
 /-- The same-degree map `Θⁿ(G,A) → Θⁿ(G,A'')` of the Tate LES. -/
 -- blueprint.tex cf:tate-les-lc (i) (the map j : Θⁿ(A) → Θⁿ(A''))
+@[implicit_reducible]
 noncomputable def mapj (n : ℤ) : tateProfinite A n ⟶ tateProfinite A'' n :=
   tateLESMapj A A'' S.j n
 
@@ -162,17 +164,20 @@ noncomputable def delta (n : ℤ) (hn : n ≤ -1) :
 /-- The three-term short complex `Θⁿ(A'') →ᵟ Θⁿ⁺¹(A') →ⁱ Θⁿ⁺¹(A)` at the `A'`
 node (`n ≤ -1`, target degree `n+1 ≤ 0`). -/
 -- blueprint.tex cf:tate-les-lc (i) (short complex at the node Θⁿ⁺¹(A'))
+@[implicit_reducible]
 noncomputable def rowA' (n : ℤ) (hn : n ≤ -1) : ShortComplex (ModuleCat.{u} k) :=
   tateLESComplexA' S.i S.j S.hij S.hexact S.hmono S.hA' S.hA S.hA'' S.hi S.hj S.hUN n hn
 
 /-- The three-term short complex `Θⁿ(A') →ⁱ Θⁿ(A) →ʲ Θⁿ(A'')` at the `A` node. -/
 -- blueprint.tex cf:tate-les-lc (i) (short complex at the node Θⁿ(A))
+@[implicit_reducible]
 noncomputable def rowA (n : ℤ) : ShortComplex (ModuleCat.{u} k) :=
   tateLESComplexA S.i S.j S.hij n
 
 /-- The three-term short complex `Θⁿ(A) →ʲ Θⁿ(A'') →ᵟ Θⁿ⁺¹(A')` at the `A''`
 node (`n ≤ -1`). -/
 -- blueprint.tex cf:tate-les-lc (i) (short complex at the node Θⁿ(A''), n ≤ -1)
+@[implicit_reducible]
 noncomputable def rowA'' (n : ℤ) (hn : n ≤ -1) : ShortComplex (ModuleCat.{u} k) :=
   tateLESComplexA'' S.i S.j S.hij S.hexact S.hmono S.hA' S.hA S.hA'' S.hi S.hj S.hUN n hn
 

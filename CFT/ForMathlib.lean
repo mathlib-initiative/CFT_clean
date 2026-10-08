@@ -16,6 +16,7 @@ import CFT.ForMathlib.RepresentationTheory.Homological.ContCohomology.LowDegree
 import CFT.ForMathlib.RepresentationTheory.Homological.GroupCohomology.Basic
 import CFT.ForMathlib.RepresentationTheory.Homological.GroupCohomology.LongExactSequence
 import CFT.ForMathlib.RepresentationTheory.Homological.TateCohomology.Topology
+import CFT.ForMathlib.Topology.Algebra.ContinuousMonoidHom
 import CFT.ForMathlib.Topology.Algebra.Group.Quotient
 
 /-!

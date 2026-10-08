@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.tpCast",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added `@[simp] tpCast_rfl : tpCast _ rfl = AddEquiv.refl _` (rfl-api, CFT/Duality/GeneralBijectivityRows.lean) and, after `subst h`, `rw [tpCast_rfl]` instead of `simp [tpCast]` / a closing `rfl` (a `simp` use of an rfl-lemma is a dsimp step with no proof term, which re-checks only by unfolding)",
+   "outcome": "seam removed",
+   "evidence": "seamcheck CFT.Duality.GeneralBijectivityRows (python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.Duality.GeneralBijectivityRows): before, needs_ours of exactU₂/exactU₃/exactL₂/exactL₃/exactL₄/ladderMapF2_eq/tpCast_comp_natural/eqToHom_toAddMonoidHom_eq_tpCast/tateDual_comp/tateDual_eqToHom_eq/tateDual_comp_eqToHom/ladderMapGrho_tdCast_natural ⊆ {ladderMapF1, ladderMapF2, ladderMapF3, ladderMapG2, ladderMapGpi, ladderMapGrho, tateDual, tpCast, tdCast, LevelCompactSES.mapι, LevelCompactSES.mapj, LevelCompactSES.rowA', LevelCompactSES.rowA''}; after: no FAIL row of the module names a CFT.* definition"
+  }
+ ],
+ "reason": "`tpCast` is the tactic-built cast `tateProfinite B m ≃+ tateProfinite B n` along `m = n` (`subst h; exact AddEquiv.refl _`, an `Eq.rec`), not a wrapper of named maps; its value at `rfl` is the API.",
+ "task": "port-duality-l76-1",
+ "date": "2026-10-08"
+}

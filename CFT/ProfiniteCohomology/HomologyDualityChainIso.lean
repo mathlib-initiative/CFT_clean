@@ -386,7 +386,6 @@ the *same* three-term short complex
 `profinite-cohom-3-3-3-3-1-2-2-1`.
 -/
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The degree-`n+1` short complex of `shiftedInhomogeneousChains A` coincides
 with the degree-`n+2` short complex of `inhomogeneousChains A`.
 
@@ -404,15 +403,21 @@ noncomputable def shiftedSc'Iso (n : ℕ) :
   -- differentials agree after unfolding `ChainComplex.of` (`hf`, `hg`).
   have hf : ((shiftedInhomogeneousChains A).sc' (n + 2) (n + 1) n).f
       = ((groupHomology.inhomogeneousChains A).sc' (n + 3) (n + 2) (n + 1)).f := by
-    change (shiftedInhomogeneousChains A).d (n + 1 + 1) (n + 1)
-      = (groupHomology.inhomogeneousChains A).d (n + 2 + 1) (n + 2)
-    rw [shiftedInhomogeneousChains_d, groupHomology.inhomogeneousChains.d_def]
+    simp only [HomologicalComplex.shortComplexFunctor'_obj_f]
+    exact (shiftedInhomogeneousChains_d A (n + 1)).trans
+      (groupHomology.inhomogeneousChains.d_def A (n + 2)).symm
   have hg : ((shiftedInhomogeneousChains A).sc' (n + 2) (n + 1) n).g
       = ((groupHomology.inhomogeneousChains A).sc' (n + 3) (n + 2) (n + 1)).g := by
-    change (shiftedInhomogeneousChains A).d (n + 1) n
-      = (groupHomology.inhomogeneousChains A).d (n + 1 + 1) (n + 1)
-    rw [shiftedInhomogeneousChains_d, groupHomology.inhomogeneousChains.d_def]
-  exact ShortComplex.isoMk (eqToIso (by rfl)) (eqToIso (by rfl)) (eqToIso (by rfl))
+    simp only [HomologicalComplex.shortComplexFunctor'_obj_g]
+    exact (shiftedInhomogeneousChains_d A n).trans
+      (groupHomology.inhomogeneousChains.d_def A (n + 1)).symm
+  exact ShortComplex.isoMk
+    (eqToIso (by simp only [HomologicalComplex.shortComplexFunctor'_obj_X₁,
+      shiftedInhomogeneousChains_X]))
+    (eqToIso (by simp only [HomologicalComplex.shortComplexFunctor'_obj_X₂,
+      shiftedInhomogeneousChains_X]))
+    (eqToIso (by simp only [HomologicalComplex.shortComplexFunctor'_obj_X₃,
+      shiftedInhomogeneousChains_X]))
     (by
       simp only [eqToIso.hom]
       rw [eq_comm, comp_eqToHom_iff, Category.assoc, conj_eqToHom_iff_heq']
@@ -596,7 +601,6 @@ private theorem partialProd_injective {H : Type*} [Group H] {m : ℕ} :
   funext i
   have h := congrArg (fun w : Fin (m + 1) → H => (w i.castSucc)⁻¹ * w i.succ) hab
   simpa [Fin.partialProd_right_inv] using h
-set_option maxRecDepth 8000 in
 /-- **Degreewise identification of `deflShifted` with `coinf ≫ (N_U)_*`**
 (`profinite-cohom:deflation-chain`, deliverable (a) of
 `profinite-cohom-3-3-3-3-3-1`).  In degree `n+1`,

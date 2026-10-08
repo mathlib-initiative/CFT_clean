@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-homologydualitychainiso-1
 title: 'Debt reduction: HomologyDualityChainIso — 2 set_option, 0 erw: free sc'' .types flag and maxRecDepth 8000 via @[simp]/rfl
   API lemmas'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/ProfiniteCohomology/HomologyDualityChainIso.lean (914 lines, landed) carries exactly 2 load-bearing scoped core
@@ -81,3 +81,24 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 7, "respectTransparency": 1, "heartbeats_or_recdepth": 1}.
+  Session 1 (2026-10-08, worktree_000661) — DONE.
+  Counts before → after (grep of `set_option`, `erw`, `^ *change` in the module): set_option 2 → 0; erw 0 → 0;
+  change 7 → 5 (the two bridges in `shiftedSc'Iso`'s hf/hg are gone).
+  Per-site outcome:
+  | site | decl | outcome | evidence |
+  | A | `deflShifted_f_eq` `maxRecDepth 8000` | REMOVED (marker was dead) | deleting the line alone: `lake build CFT.ProfiniteCohomology.HomologyDualityChainIso` green; no `deflShifted_f_single` lemma needed (the `hL := rfl` step clears default depth now that `deflShifted`/`truncHomComplexIso` carry `@[implicit_reducible]`). |
+  | B | `shiftedSc'Iso` `respectTransparency.types false` | REMOVED (proof restructure, no upstream keep) | the only failures without the flag were the three `eqToIso (by rfl)`: `Eq.refl X₁` is not a proof of `sc'(shifted).X₁ = sc'(inh).X₁` at `.implicit` (needs `shortComplexFunctor'` unfolded). Replaced each by `eqToIso (by simp only [HomologicalComplex.shortComplexFunctor'_obj_Xᵢ, shiftedInhomogeneousChains_X])`; proof irrelevance keeps the def's term (and every consumer) unchanged. hf/hg: `change` → `simp only [shortComplexFunctor'_obj_f/g]` + `exact (shiftedInhomogeneousChains_d ..).trans (inhomogeneousChains.d_def ..).symm`. |
+  Seamcheck (`.lake/seams.json`): 18 checked, 6 FAIL, all hidden-upstream-only (hidden ours 0, declared 0) — the
+  rows deflShifted_shiftedHomology_eq, deflShifted_chain_sc'_τ₂, deflShifted_f_eq, truncHomTermIso_comm,
+  negD_partialProd_transpose, truncHomToHomology_deflCochain_eq_deflationHomology (none is `shiftedSc'Iso`). Full `lake build` green (5192 jobs);
+  `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` → GATE PASS (rule 5 statements preserved). No new tags, no
+  definition verdicts needed (no new tag/API lemma; the six wrapper verdicts stand).
+  Lessons:
+  - Next time, before designing a cure for a `maxRecDepth` marker, delete it and rebuild first: a later
+    `@[implicit_reducible]` tag on the wrapper (`deflShifted`) had already made this one dead — the sweeps that
+    "removed every dead flag" predate the tags, so re-test markers on any module whose wrappers were tagged since.
+  - Next time a `respectTransparency.types false` guards `ShortComplex.isoMk (eqToIso (by rfl)) …` between two
+    `sc'` spellings, prove the object equalities with `simp only [HomologicalComplex.shortComplexFunctor'_obj_X₁/X₂/X₃,
+    <wrapper>_X]` instead of `rfl`: the flag only rescued the `Eq.refl` proof term, and proof irrelevance means the
+    def's term is unchanged for consumers. Mathlib's `natIsoSc'` precedent did not mean the flag was intrinsic here.
+

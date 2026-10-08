@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-corestrictiontransfer-1
 title: 'Debt reduction: CFT.Foundations.CorestrictionTransfer — 1 set_option, 2 erw: demote the leftComp erw, retest/annotate
   the respectTransparency flag'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CorestrictionTransfer carries exactly one core flag and two erw, all three on the single declaration corHomNormComplex
@@ -79,3 +79,42 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 2, "change": 11, "respectTransparency": 1, "heartbeats_or_recdepth": 0}.
+
+  2026-10-07 (worker, session 1). Counts before → after: set_option core 1 → 0 (RELOCATED to an
+  upstream annotation, not a reduction), erw 2 → 0, change 11 → 11, respectTransparency 1 → 0.
+
+  Per-site outcome:
+  | line | site | outcome |
+  |------|------|---------|
+  | 348 | erw #1 `Linear.leftComp_apply` | REMOVED: new clean lemma `corHomNorm_leftComp` (corHomNorm_precomp restated at the `Linear.leftComp` spelling of `ChainComplex.linearYonedaObj_d`, TechDebt §10 step 1; proof `rw [Linear.leftComp_apply ×2]; exact corHomNorm_precomp`, seamcheck OK) |
+  | 348 | erw #2 | REMOVED by the same lemma |
+  | 333 | respectTransparency flag on def `corHomNormComplex` | plain-removal test green → removed; the residual `.implicit` failure (`with_implicit exact corHomNorm_leftComp …`: `φ : ↑((ChainComplex.linearYonedaObj …).X i)` vs `Rep.res H.subtype (barComplex.X i) ⟶ Rep.res H.subtype A`) is Mathlib-only (`ChainComplex.linearYonedaObj`, `linearYoneda`, `HomologicalComplex.unop`, `Functor.mapHomologicalComplex`) → top-level `CFT.Foundations.CorestrictionTransfer::upstream::corHomNormComplex`; stale `occurrences` row removed |
+
+  Why the erw could not become rw/simp: Mathlib's `ChainComplex.linearYonedaObj_d` (simps under
+  `respectTransparency.types false`) has RHS `ModuleCat.ofHom (Linear.leftComp k A (d j i))` typed at
+  `(linearYonedaObj …).X i`, so `rw`/`simp only [Linear.leftComp_apply _]` fail with "target not
+  type-correct under implicit" even with the flag on. Without the flag `ModuleCat.hom_comp`/`hom_ofHom`
+  are unusable too (unused simp args), so `comm'` is `simp only [linearYonedaObj_d, mapHomologicalComplex_obj_d];
+  exact corHomNorm_leftComp …` — the `exact` crosses only the upstream object junction.
+
+  F43 ledger (seamcheck, module rows, undeclared with non-empty needs_ours) — identical before/after,
+  all captured (not_captured = 0), all byte-identical to the merge base (gate-inherited baseline), out
+  of this task's scope: corHomNorm_section_indep [corHomNorm], corTransversalSectionLin_single
+  [corTransversalSectionLin], corHomNormComplex_section_indep [corHomNormComplex],
+  corHomNorm_precomp [corHomNorm], corHomNorm_corTransversalSection_corNorm [corNorm — verdict
+  exists: dashboard/definitions/CFT.Foundations.corNorm.json], corHomNormLin_apply [corHomNormLin].
+  seamcheck does not check `def` fields, so `corHomNormComplex.comm'` has no row; the new theorem
+  `corHomNorm_leftComp` passes. No verdict files written: no CFT definition is load-bearing in the
+  surviving (upstream) seam.
+
+  Lessons:
+  - Next time an `erw [Linear.leftComp_apply]` sits after `ChainComplex.linearYonedaObj_d`, restate the
+    consumed lemma at the `Linear.leftComp k A d (…)` spelling over general `P Q : Rep k G` (clean types)
+    and `exact` it: removes the erw without a `show`, and the restated lemma passes seamcheck.
+  - Watch for: seamcheck only measures theorems, never fields of a `def` (`comm'`), so a flag on a def is
+    invisible to the gate; measure the residual with `with_implicit exact …` in a scratch file importing
+    the module (`lake env lean .lake/scratch/T.lean`, ~3 s) before deciding upstream vs ours.
+  - Mathlib simps lemmas generated under `respectTransparency.types false` (e.g. `linearYonedaObj_d`)
+    produce RHS terms that are not `.implicit`-type-correct; plain `rw` after them fails even with the
+    flag on — plan for a restated lemma, not for `rw`.
+

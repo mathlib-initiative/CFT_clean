@@ -327,10 +327,19 @@ theorem corHomNorm_precomp {P Q : Rep k G} (d : Q ⟶ P)
   change f.hom (P.ρ (rep q) (d.hom v)) = f.hom (d.hom (Q.ρ (rep q) v))
   rw [← hcomm]
 
+/-- `corHomNorm_precomp` stated at the `Linear.leftComp` spelling in which Mathlib's
+`ChainComplex.linearYonedaObj_d` presents the Hom-complex differentials: the transfer norm
+commutes with precomposition `Linear.leftComp` by a `Rep k G` morphism `d : Q ⟶ P`. -/
+theorem corHomNorm_leftComp {P Q : Rep k G} (d : Q ⟶ P)
+    (f : Rep.res H.subtype P ⟶ Rep.res H.subtype A) :
+    Linear.leftComp k A d (corHomNorm A H rep hrep P f)
+      = corHomNorm A H rep hrep Q (Linear.leftComp k _ ((Rep.resFunctor H.subtype).map d) f) := by
+  rw [Linear.leftComp_apply, Linear.leftComp_apply]
+  exact corHomNorm_precomp A H rep hrep d f
+
 include hrep in
 -- blueprint.tex foundations:cor (remark: ingredient (b) assembled into a chain map of
 -- Hom-complexes)
-set_option backward.isDefEq.respectTransparency false in
 /-- The transfer norm as a chain map of Hom-complexes: the degreewise transfer
 norms bundled into a morphism of cochain complexes of `ModuleCat k`
 `(res barComplex).linearYonedaObj k (res A) ⟶ barComplex.linearYonedaObj k A`.
@@ -342,11 +351,14 @@ noncomputable def corHomNormComplex :
       (Rep.barComplex k G).linearYonedaObj k A where
   f i := ModuleCat.ofHom (corHomNorm A H rep hrep ((Rep.barComplex k G).X i))
   comm' i j _ := by
+    -- `φ` lives in `(linearYonedaObj (res barComplex) …).X i`, which is the Hom-module
+    -- `res (barComplex.X i) ⟶ res A` only through Mathlib's plain `ChainComplex.linearYonedaObj`
+    -- and `Functor.mapHomologicalComplex` (upstream junction, see dashboard/annotations.json
+    -- `…::upstream::corHomNormComplex`); `corHomNorm_leftComp` is the chain-map identity at the
+    -- `Linear.leftComp` spelling of `ChainComplex.linearYonedaObj_d`.
     refine ModuleCat.hom_ext (LinearMap.ext fun φ => ?_)
-    simp only [ModuleCat.hom_comp, LinearMap.comp_apply,
-      ChainComplex.linearYonedaObj_d, Functor.mapHomologicalComplex_obj_d]
-    erw [Linear.leftComp_apply, Linear.leftComp_apply]
-    exact corHomNorm_precomp A H rep hrep ((Rep.barComplex k G).d j i) φ
+    simp only [ChainComplex.linearYonedaObj_d, Functor.mapHomologicalComplex_obj_d]
+    exact corHomNorm_leftComp A H rep hrep ((Rep.barComplex k G).d j i) φ
 
 /-!
 ## Independence of the choice of coset section

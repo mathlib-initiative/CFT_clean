@@ -2551,15 +2551,6 @@
    "depends_on": [],
    "note": "derived-from-file-level"
   },
-  "CFT.Foundations.CorestrictionTransfer::backward.isDefEq.respectTransparency=false::corHomNormComplex": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `corHomNormComplex` needs it. Bump-added file-level flag; the file crosses the Finsupp/MonoidAlgebra boundary in exactly the migrated shapes from the round-2 recipes: `corTransversalSectionLin` is a `coeffLinearEquiv` sandwich, its generator lemma uses `change` to exploit the defeq `(MonoidAlgebra.single g r).coeff ≡ Finsupp.single g r` (line 205), and the equivariance proof uses `Finsupp.lhom_ext' ∘ MonoidAlgebra.lhom_ext' ∘ LinearMap.ext_ring`. The flag was added in the sweep while these migrations were in flight and may now only be masking nothing.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Plain-removal test: the MonoidAlgebra migration in this file looks complete (coeffLinearEquiv, lhom_ext', mapped generator lemmas all in the new API). Delete line 9, rebuild CFT.Foundations.CorestrictionTransfer (level 1, blast 34, failure attributes cleanly). If only the line-205 `change` breaks, scope the option to `corTransversalSectionLin_single` or replace the change with `MonoidAlgebra.coeff_single`-style simp lemmas.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
   "CFT.Foundations.CorestrictionTransferShapiro::backward.isDefEq.respectTransparency=false::coindResShapiroCochain_eq_corHomNormComplex": {
    "cause": "monoidalgebra-refactor",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `coindResShapiroCochain_eq_corHomNormComplex` needs it. The single theorem coindResShapiroCochain_eq_corHomNormComplex closes its RHS with a whole-composite `change` to `corHomNormLin ... (Finsupp.single σ (MonoidAlgebra.single 1 1))`, asserting that corHomNormComplex ≫ inhomogeneousCochainsIso.inv evaluated at a bar generator is rfl. That generator is the exact mixed nesting the ledger flags — outer Finsupp with MonoidAlgebra values — and the defeq also crosses R.complex ≡ res (barComplex k G), so the post-refactor strict unifier cannot see the reduction without lax transparency.",
@@ -8971,6 +8962,18 @@
   "note": "RELOCATED, not a reduction: the `respectTransparency false` flag is gone (the proof now builds flag-free: `Wρ` built as an explicit `LinearMap` instead of `LinearMap.compLeft`, which has no `_apply` lemma; `rw [hE]` after the `ihom` `change` replaced by `refine (hE _ σ w).trans ?_`), but the hidden row still fails the `.implicit` re-check on Mathlib constants only. seamcheck needs: Rep.ihom, LinearMap.mk₂'ₛₗ, AddEquiv.linearEquiv, MonoidAlgebra.coeffEquiv, LinearMap.lcomp, Equiv.addEquiv, LinearMap.flip, LinearEquiv.ofLinearMap, MonoidAlgebra.coeffAddEquiv, Representation.linHom, LinearMap.lcompₛₗ, MonoidAlgebra.single, MonoidAlgebra.coeffLinearEquiv — only `LinearMap.lcomp` is outside the convention set. The seam is the `MonoidAlgebra.single`/`Finsupp.single` identification through `MonoidAlgebra.coeffLinearEquiv`, which has no application `simp` lemma upstream; roadmap only.",
   "task": "port-debt-foundations-corestrictionresolution-1",
   "date": "2026-10-05"
+ },
+ "CFT.Foundations.CorestrictionTransfer::upstream::corHomNormComplex": {
+  "cause": "upstream",
+  "needs": [
+   "ChainComplex.linearYonedaObj",
+   "CategoryTheory.linearYoneda",
+   "HomologicalComplex.unop",
+   "CategoryTheory.Functor.mapHomologicalComplex"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-foundations-corestrictiontransfer-1): the scoped `respectTransparency false` flag on the def `corHomNormComplex` fell and both `erw [Linear.leftComp_apply]` are gone; the chain-map field `comm'` is now `simp only [ChainComplex.linearYonedaObj_d, Functor.mapHomologicalComplex_obj_d]; exact corHomNorm_leftComp …`, where the new clean lemma `corHomNorm_leftComp` (passes seamcheck) is `corHomNorm_precomp` restated at the `Linear.leftComp` spelling of Mathlib's `ChainComplex.linearYonedaObj_d`. The residual default-only step is the element `φ : ((linearYonedaObj ((resFunctor H.subtype).mapHomologicalComplex _).obj barComplex) k (res A)).X i)`, which is a morphism `res (barComplex.X i) ⟶ res A` only after Mathlib's plain `ChainComplex.linearYonedaObj` (`(... .rightOp.mapHomologicalComplex _).obj X).unop`, `@[simps! X d]` generated under `respectTransparency.types false`) and `Functor.mapHomologicalComplex` unfold: `with_implicit exact corHomNorm_leftComp …` fails with `Application type mismatch: φ has type ↑((ChainComplex.linearYonedaObj …).X i) but is expected to have type Rep.res H.subtype ((Rep.barComplex k G).X i) ⟶ Rep.res H.subtype A`. With the flag kept, `rw`/`simp only [Linear.leftComp_apply]` still cannot fire (the `linearYonedaObj_d` RHS `Linear.leftComp k A (d j i)` is typed at `(linearYonedaObj …).X i →ₗ …`, not type-correct at `.implicit`), which is why the old proof needed `erw`. seamcheck does not measure `def` fields, so `needs` is from the `with_implicit` oracle and the consumer row `corHomNormComplex_section_indep` (needs `HomologicalComplex.unop`, `ChainComplex.linearYonedaObj`, `CategoryTheory.linearYoneda`). Upstream fix: `ChainComplex.linearYonedaObj` with reducible `X` (or an `X`-level `LinearEquiv`/`homEquiv` API), nothing in CFT can (the def's type is frozen by port-source).",
+  "task": "port-debt-foundations-corestrictiontransfer-1",
+  "date": "2026-10-07"
  },
  "CFT.Cup.DiagonalChain::upstream::diagonalφ_chain_pos_faceSum": {
   "cause": "upstream",

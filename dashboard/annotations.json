@@ -13168,6 +13168,16 @@
   "note": "Hidden, captured row (seamcheck upstream superset: needs_ours = []); the ours-blocked probe is OK too (`BLOCK_UNITS=4000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ClassFormations.CofinalPosLayerTransitionNaturality CFT.ClassFormations.cofinalHomSidePosLayerPontryaginEquiv_naturality`: OK). The crossing is the closing `rfl` after the four-lemma `rw` chain: both sides print identically (`PontryaginDual.map (layerHomToMulCont ((tateProfiniteDiagram A (2 - i) _).map f.unop)) (…)`) but `with_reducible_and_instances rfl` fails -- the hidden `DFunLike.coe` carrier `PontryaginDual (Multiplicative ↑(…obj (unop U)))` is reached through Mathlib's `PontryaginDual`/`PontryaginDual.map` (`ContinuousMonoidHom.compLeft`) and the `tateCohomologyFunctor` object spelling (seamcheck err: `ARG (cofinalHomSidePosLayerPontryaginEquiv A hA fm i hi U hAU) x : PontryaginDual (Multiplicative ↑((tateProfiniteDiagram …`). `needs` = the non-convention Mathlib constants of the recorded set (`tateProfiniteDiagram` is `@[implicit_reducible]`).",
   "task": "port-classformations-l66-1"
  },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposCoeffClause::upstream::cofinalNonposReducedHomTransition_eq_finiteHeartHomDeflationMul_hfixCFree": {
+  "cause": "upstream",
+  "needs": [
+   "tateCohomologyFunctor",
+   "CategoryTheory.ShortComplex.homologyData",
+   "Representation.subrepresentation"
+  ],
+  "note": "Hidden, uncaptured row (seamcheck DEFAULT-FAIL, default_hb; its gate-run ours-blocked check HB-TIMEOUT at 1M units). Re-probed at 4M units: FAIL first (1586 s; full error .lake/seamcheck/blockours-cc-full.rows: `ARG Eq.mpr (id …)`, the cast of the definitional `simp only [cofinalNonposEL, cofinalLayerCoeffEquiv_eq_mapIso, cofinalNonposReducedHomTransition, cofinalNonposReductionFactor, cofinalNonposHomTransition, nonposCoeffTransportTateMor, finiteHeartHomDeflationMul] at happ ⊢` step, which needed the plain defs `cofinalNonposEL` and `cofinalNonposHomTransition` unfolded). Fixed at the definitions: both are now `@[implicit_reducible]` transparent wrappers (verdicts tagged, CFT/ClassFormations/NakayamaTateNonposLayerNatural.lean). Re-probe after the tags OK (`BLOCK_UNITS=4000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ClassFormations.CofinalLayerHomTNNonposCoeffClause CFT.ClassFormations.cofinalNonposReducedHomTransition_eq_finiteHeartHomDeflationMul_hfixCFree`: OK, 1723 s): no CFT definition is load-bearing. The remaining `.implicit` failure is on Mathlib constants only (recorded set unminimised; the non-convention ones are the `tateCohomologyFunctor`/`ShortComplex.homologyData`/`Representation.subrepresentation` spellings of the Tate layers, e.g. the closing `convert happ using 2; rfl` identifies `Iso.toLinearEquiv.symm` with `.inv` and `ConcreteCategory.hom` with `ModuleCat.Hom.hom`).",
+  "task": "port-classformations-l66-1"
+ },
  "CFT.ProfiniteCohomology.HomologyColimit::upstream::homologyPointwiseIso_hom_app_app": {
   "cause": "upstream",
   "needs": [

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.cofinalNonposEL",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in its defining module CFT/ClassFormations/NakayamaTateNonposLayerNatural.lean (body: one application of the tagged `cofinalLayerCoeffEquiv N A^U C^U htriv i` under local `Fintype`/`DecidableEq`/`Module.Finite`/`Module.Free` instances and the Prop argument `htriv`)",
+   "outcome": "the ours-blocked probe of `cofinalNonposReducedHomTransition_eq_finiteHeartHomDeflationMul_hfixCFree` (CofinalLayerHomTNNonposCoeffClause) goes from FAIL to OK; full `lake build` green (5180 jobs)",
+   "evidence": "BLOCK_UNITS=4000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ClassFormations.CofinalLayerHomTNNonposCoeffClause CFT.ClassFormations.cofinalNonposReducedHomTransition_eq_finiteHeartHomDeflationMul_hfixCFree: before the tags FAIL (1586 s; untruncated re-run .lake/seamcheck/blockours-cc-full.rows: `ARG Eq.mpr (id …)` -- the cast of the first `simp only [cofinalNonposEL, …, cofinalNonposHomTransition, …] at happ ⊢`, a definitional (rfl-lemma) step, has the unfolded goal as its type while the stated goal is spelled with `cofinalNonposEL`/`cofinalNonposReducedHomTransition`); after tagging `cofinalNonposEL` and `cofinalNonposHomTransition`: OK (1723 s)"
+  }
+ ],
+ "reason": "Transparent wrapper: one application of the tagged `cofinalLayerCoeffEquiv`; the local instances are the canonical `Fintype.ofFinite`/`Classical.decEq`/`finite_quotientToInvariants` choices and `htriv` is a proof. No choice, limit or proof-relevant data.",
+ "task": "port-classformations-l66-1",
+ "date": "2026-10-09"
+}

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l69-1
 title: "Port 1 Duality module(s), import level 69, slab 19: CoordinateAgreementPosLayerSurj"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l68-1, port-duality-l53-2]
 summary: "Port 1 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,10 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+  2026-10 (worker, worktree_000643): ported `CFT/Duality/CoordinateAgreementPosLayerSurj.lean` verbatim from `port-source`;
+  no retired names, no file-level options, no erw. Only change: `convert … using 2 <;> exact Subsingleton.elim _ _`
+  -> `convert … using 2; exact Subsingleton.elim _ _` (linter.unnecessarySeqFocus: convert leaves one goal).
+  seamcheck: 1 theorem checked, 0 FAIL (no seams, nothing tagged, no annotations). Proof is < 40 lines.
+  Lessons:
+  - next time, watch for `linter.unnecessarySeqFocus` on `convert … using n <;> tac` copied from port-source: when
+    convert leaves a single goal the rc3 linter flags it, and `;` is the fix (statement untouched).

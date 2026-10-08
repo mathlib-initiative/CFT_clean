@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecup-seamctsengineinputt-1
 title: 'Debt reduction: SeamCtsEngineInputT — 2 set_option, 0 erw: drop the two respectTransparency flags at the S.map qtiF
   ↔ quotientToInvariants seam'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The module carries exactly two scoped core flags, both `backward.isDefEq.respectTransparency false` (lines 136,
@@ -94,3 +94,36 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 1, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  ## Outcome (2026-10-07, worker session 1)
+  Counts before → after: scoped core `set_option` 2 → 0 (respectTransparency 2 → 0); `erw` 0 → 0; `change` 1 → 1
+  (the line-180 degree-cast `change`, untouched); file-level options 0; sorry 0. seamcheck (min): declared 2 → 0,
+  hidden rows 2 → 4, hidden `ours` 0 → 0. Per PORT_STANDARD rule 6 this is a RELOCATION, not a reduction: both rows
+  still FAIL the `.implicit` re-check on Mathlib-only constants and now carry top-level `::upstream::` annotations
+  (the two old marker-keyed entries were re-keyed, not deleted). GATE PASS; sigdiff `rule 5 OK`.
+
+  | site | outcome | mechanism |
+  |---|---|---|
+  | `seamCtsEngineInputT_connCast` | flag dropped, RELOCATED | `set δ' : tateCohomology (T.X₃.qTI W) 1 ⟶ tateCohomology (T.X₁.qTI W) (1+1) := TateCohomology.δ hTWe 1` (the one crossing), then `rw [← hδ'] at brT; dsimp only [ShortComplex.map_X₁, ShortComplex.map_X₃, quotientToInvariantsFunctor_objT] at brT`; the old `appT_eq`/`hmor` `rw`/`simp only` then go through verbatim. Annotation `CFT.ProfiniteCup.SeamCtsEngineInputT::upstream::seamCtsEngineInputT_connCast` (needs `Rep.quotientToInvariantsFunctor`, `eqToHom`, `Eq.mpr`). |
+  | `seamCtsEngineInputT` | flag dropped, RELOCATED | the three `deflLayerClass_eq_tateδ_of_deg` side goals: `exact (homCochainComplexMap_f_hom_apply _ i x).trans (…)` / `exact (homCochainComplex_d_hom_apply …).trans …` instead of `rw [...]`; final `rw [hconn_class, deflLayerClass]` → `rw [hconn_class]` + the existing `exact`. Annotation `…::upstream::seamCtsEngineInputT` (needs `Rep.quotientToInvariantsFunctor`, `ChainComplex.linearYonedaObj`, `linearYoneda`, `HomologicalComplex.unop`). |
+
+  New private rfl lemma `quotientToInvariantsFunctor_objT` (statement about a Mathlib def; no verdict file — no CFT definition
+  was tagged or given an API lemma). Both seams are statement-level (the statements themselves apply
+  `TateCohomology.δ (layerShortExact …)` / `finiteLayerConnectingNatTrans.app` to classes typed over
+  `Rep.quotientToInvariants T.Xᵢ W`), so no proof can remove them; cure Part IV M26/M29.
+
+  Lessons:
+  - Next time a proof needs generic lemmas (`Category.assoc`, `ModuleCat.hom_comp`, `Category.comp_id`) at a junction whose
+    left factor is a morphism with a fixed Mathlib spelling (`TateCohomology.δ hS` over `(S.map F).Xᵢ`), `set f' : <goal
+    spelling> := f with hf'` first and `rw [← hf'] at` the imported bridge: `dsimp only [ShortComplex.map_Xᵢ, F_obj]`
+    normalises the composition objects but never `f`'s own type, so `?f := δ` still fails at `.instances`
+    (measured: `hmor`'s `simp only [Category.assoc, …]` stuck on `(δ ≫ e ≫ iso.hom) ≫ iso.inv`).
+  - Watch for `dsimp only [...]` at the goal not rewriting inside instance arguments (`(tateCohomology X n).isAddCommGroup`):
+    respelling a goal toward the other spelling with backwards rfl lemmas produced a goal ill-typed at `.implicit`; normalise
+    the imported hypothesis, not the goal.
+  - Next time a `rw [api_lemma]` fails only because its `?g` argument lives on the other spelling, `exact (api_lemma _ _ x).trans h`
+    keeps the CFT def (`homCochainComplexMap`) out of `needs`; a bare `exact h` (defeq through the def) made seamcheck report
+    `needs_ours = [CFT.Cup.homCochainComplexMap]` (hidden ours 1) until repointed.
+  - `seamcheck --upstream superset` takes ~160 s on this module vs ~320–350 s in the default `min` mode; use it for
+    iteration (it reports the same `needs_ours`), `min` once for the annotation's `needs`.
+

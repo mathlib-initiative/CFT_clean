@@ -8161,25 +8161,6 @@
   "task": "port-debt-cup-cochaindescent-1",
   "date": "2026-10-03"
  },
- "CFT.ProfiniteCup.SeamCtsEngineInputT::backward.isDefEq.respectTransparency=false::seamCtsEngineInputT": {
-  "cause": "upstream",
-  "needs": [
-   "Rep.quotientToInvariantsFunctor",
-   "ChainComplex.linearYonedaObj",
-   "CategoryTheory.linearYoneda",
-   "HomologicalComplex.unop"
-  ],
-  "note": "seamcheck (task port-profinitecup-l47-2) names only Mathlib definitions (needs_ours = []). The witnesses `b_lift`/`b_conn` are built against `fixedRepMap` / `layerShortExact` (objects `(T.map (quotientToInvariantsFunctor W)).Xᵢ`) and fed to cochains typed over `Rep.quotientToInvariants T.Xᵢ W`; the `homCochainComplex` differential is `linearYoneda` precomposition. Both junctions are Mathlib definitions."
- },
- "CFT.ProfiniteCup.SeamCtsEngineInputT::backward.isDefEq.respectTransparency=false::seamCtsEngineInputT_connCast": {
-  "cause": "upstream",
-  "needs": [
-   "Rep.quotientToInvariantsFunctor",
-   "HomologicalComplex.homologyFunctor",
-   "CategoryTheory.eqToHom"
-  ],
-  "note": "seamcheck (task port-profinitecup-l47-2, .lake/seams.json) names only Mathlib definitions (needs_ours = []). The marker is load-bearing as at port-source: `finiteLayerConnectingNatTrans.app` is Mathlib's `groupCohomology.δ` of the layer SES, whose (co)domain is over `(T.map (Rep.quotientToInvariantsFunctor W)).Xᵢ`, while the comparison isos `tateCohomologyIsoGroupCohomology` and the `eqToHom` degree casts are over `Rep.quotientToInvariants T.Xᵢ W`; the `rw [Iso.eq_inv_comp, ← brT]`/`simp only` cancellations cross Mathlib's plain `quotientToInvariantsFunctor` (no `_obj` lemma, not implicit_reducible)."
- },
  "CFT.ProfiniteCup.TatePosDeltaReconcile::backward.isDefEq.respectTransparency=false::tateProfiniteδPosDisc_red": {
   "cause": "upstream",
   "needs": [
@@ -13443,5 +13424,28 @@
   ],
   "note": "Hidden, uncaptured row (seamcheck DEFAULT-FAIL, default_hb; its gate-run ours-blocked check HB-TIMEOUT at 1M units). Re-probed at 4M units: FAIL first (1586 s; full error .lake/seamcheck/blockours-cc-full.rows: `ARG Eq.mpr (id …)`, the cast of the definitional `simp only [cofinalNonposEL, cofinalLayerCoeffEquiv_eq_mapIso, cofinalNonposReducedHomTransition, cofinalNonposReductionFactor, cofinalNonposHomTransition, nonposCoeffTransportTateMor, finiteHeartHomDeflationMul] at happ ⊢` step, which needed the plain defs `cofinalNonposEL` and `cofinalNonposHomTransition` unfolded). Fixed at the definitions: both are now `@[implicit_reducible]` transparent wrappers (verdicts tagged, CFT/ClassFormations/NakayamaTateNonposLayerNatural.lean). Re-probe after the tags OK (`BLOCK_UNITS=4000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ClassFormations.CofinalLayerHomTNNonposCoeffClause CFT.ClassFormations.cofinalNonposReducedHomTransition_eq_finiteHeartHomDeflationMul_hfixCFree`: OK, 1723 s): no CFT definition is load-bearing. The remaining `.implicit` failure is on Mathlib constants only (recorded set unminimised; the non-convention ones are the `tateCohomologyFunctor`/`ShortComplex.homologyData`/`Representation.subrepresentation` spellings of the Tate layers, e.g. the closing `convert happ using 2; rfl` identifies `Iso.toLinearEquiv.symm` with `.inv` and `ConcreteCategory.hom` with `ModuleCat.Hom.hom`).",
   "task": "port-classformations-l66-1"
+ },
+ "CFT.ProfiniteCup.SeamCtsEngineInputT::upstream::seamCtsEngineInputT": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor",
+   "ChainComplex.linearYonedaObj",
+   "CategoryTheory.linearYoneda",
+   "HomologicalComplex.unop"
+  ],
+  "note": "RELOCATED, not removed: the scoped `backward.isDefEq.respectTransparency false` flag was dropped (task port-debt-profinitecup-seamctsengineinputt-1) and the row is now an undeclared FAIL with Mathlib-only needs (seamcheck --upstream min, .lake/seams2.json; needs_ours = [] once the `deflLayerClass_eq_tateδ_of_deg` side goals go through the API lemma `homCochainComplexMap_f_hom_apply`). Statement-level seam (TechDebt Part II §8, slab-14 window): the goal is spelled over `Rep.quotientToInvariants T.Xᵢ W` while `layerShortExact` and `finiteLayerConnectingNatTrans` live over `(T.map (Rep.quotientToInvariantsFunctor W)).Xᵢ`; the default-transparency crossings are the `Epi`/`Mono (fixedRepMap …)` haves from `hSA.epi_g`/`mono_f` (first failing step), the three `exact (…).trans …` side goals of `deflLayerClass_eq_tateδ_of_deg` (plus the `linearYonedaObj` carrier of `homCochainComplex`), and the terminal `exact seamCtsEngineInputT_connCast`. No CFT definition sits between the spellings; the cure is Part IV M26/M29.",
+  "task": "port-debt-profinitecup-seamctsengineinputt-1",
+  "date": "2026-10-07"
+ },
+ "CFT.ProfiniteCup.SeamCtsEngineInputT::upstream::seamCtsEngineInputT_connCast": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor",
+   "CategoryTheory.eqToHom",
+   "Eq.mpr"
+  ],
+  "note": "RELOCATED, not removed: the scoped `backward.isDefEq.respectTransparency false` flag was dropped (task port-debt-profinitecup-seamctsengineinputt-1) and the row is now an undeclared FAIL with Mathlib-only needs (seamcheck --upstream min, .lake/seams2.json). Statement-level seam: the statement applies `TateCohomology.δ (layerShortExact …) 1`, typed over `(T.map (Rep.quotientToInvariantsFunctor W)).Xᵢ`, to a class typed over `Rep.quotientToInvariants T.Xᵢ W`. The proof now crosses the boundary once, in `set δ' : tateCohomology (T.X₃.quotientToInvariants W) 1 ⟶ tateCohomology (T.X₁.quotientToInvariants W) (1 + 1) := TateCohomology.δ hTWe 1`, then normalises the bridge `finiteLayerConnecting_isoGroupCohomology` with `rw [← hδ'] at brT; dsimp only [ShortComplex.map_X₁, ShortComplex.map_X₃, quotientToInvariantsFunctor_objT] at brT`, after which plain `rw`/`simp only` work. Without the `set`, `Category.assoc`/`ModuleCat.hom_comp` cannot assign `?f := δ` (its type keeps the `T.map` spelling while the normalised composition objects use `Rep.quotientToInvariants`). Cure: Part IV M26/M29.",
+  "task": "port-debt-profinitecup-seamctsengineinputt-1",
+  "date": "2026-10-07"
  }
 }

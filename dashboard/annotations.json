@@ -11256,11 +11256,14 @@
   "note": "`erw [ModuleCat.comp_apply, ModuleCat.comp_apply] at natApp` (task port-duality-l53-2): `rw` fails with `Did not find an occurrence of the pattern (ConcreteCategory.hom (?f ≫ ?g)) ?x` and `simp only [ModuleCat.hom_comp, LinearMap.comp_apply]` makes no progress, because the naturality square's middle object is `(groupCohomology.functor ℤ _ 1).obj _`, only default-defeq to `groupCohomology _ 1` (Mathlib's plain `groupCohomology.functor`; BUMP.md A.1). The CFT definition `homFixedLayerDegreeOneCoeffTransport` left the load-bearing set once its rfl API lemma `_apply` replaced the `key := rfl` step; the residual is Mathlib-only. Upstream: an `obj` simp/rfl lemma for `groupCohomology.functor` at `.implicit`. Re-checked 2026-10-07 (task port-debt-duality-finitelayerdegonecharcoord-1): STAYS. A morphism-level restatement of the square at `groupCohomology _ 1` closed by `exact` removes the erw line but is a have/rw ladder (seamcheck still FAIL, needs `groupCohomology.functor`), so it was reverted; `dsimp only [groupCohomology.functor_obj, groupCohomology.functor_map] at` the square makes no progress because Mathlib's `functor_map` statement is itself ill-typed at `.implicit` (`groupCohomology.map … : groupCohomology A 1 ⟶ …` where `(functor k G 1).obj A ⟶ …` is expected)."
  },
  "CFT.ClassFormations.DeflationCupProjectionNegOne::backward.isDefEq.respectTransparency.types=false::deflCupProj_negOne_cochain": {
-  "cause": "construction",
+  "cause": "upstream",
   "needs": [
-   "CFT.Cup.pull"
+   "Representation.tprod",
+   "LinearMap.ofClass"
   ],
-  "note": "The port-source statement passes `(Rep.resFunctor π).map φ : res (A ⊗ B) ⟶ res C` (or `pull π (𝟙 (res D))`) where the cochain-level `CFT.Cup.pull` / `tateCup` API expects a morphism out of `res A ⊗ res B`; it typechecks only by unfolding `pull` together with the monoidal structure of `Rep.res` (Mathlib `Representation.tprod`). The proofs already use the `pull_apply` API; the remaining unfolding is in the statement's types, so it cannot be removed here without a statement change. (verdict: dashboard/definitions/CFT.Cup.pull.json, api-lemma)"
+  "note": "Load-bearing set is Mathlib-only since the proof now rewrites with `CFT.Cup.pull_id_apply` instead of `simp only [CFT.Cup.pull, Rep.hom_id, …]` (seamcheck 2026-10-08 needs: LinearMap.ofClass, Representation.tprod; needs_ours empty). The port-source statement feeds `(Rep.resFunctor π).map φ : res π (A ⊗ B) ⟶ res π C` to `tateNegOneCupCochain (res A) (res B) (res C)`, which expects `res A ⊗ res B ⟶ res C`; the two agree only by unfolding Mathlib's `Representation.tprod` (the monoidal structure of `Rep.res` is not reducibly strict). Without the flag the statement elaborates but the goal after `simp only [tateNegOneCupCochain_apply, CFT.Cup.pull_id_apply]` is not type-correct at `.implicit` (`Rep.resMap π φ : Rep.of ((A ⊗ B).ρ.comp π) ⟶ … ` vs `(res A ⊗ res B).Hom (res C)`), so the inner `pull_id_apply` does not fire and `rw [hcons]` fails (`Did not find an occurrence of the pattern fun i => π (Fin.cons ?a ?v i)`); removing it needs a statement change (rule 5). Fix upstream: a reducible `Rep.res` tensor-object identification / `Rep.resMap` monoidal coherence lemma. Mirrors DeflationCupProjectionNegSucc `pull_tateNegCupCochain`.",
+  "task": "port-debt-classformations-deflationcupprojectionnegone-1",
+  "date": "2026-10-08"
  },
  "CFT.ClassFormations.DeflationCupProjectionNegOne::backward.isDefEq.respectTransparency=false::deflCupAt_negOne": {
   "cause": "construction",
@@ -11268,7 +11271,9 @@
    "CFT.ClassFormations.tateSurjInflation",
    "CFT.Cup.tateCup"
   ],
-  "note": "Deflation–cup leg braided to the native slot: the statement's cup `tateCup (res A) (res B) (res C) ((resFunctor π).map φ)` and the inflation leg `tateSurjInflation` only line up after unfolding both (seamcheck: not fully captured, the minimised set is an upper bound). Both definitions already have verdicts (`tateCup`: difficult); declared per rule 3. (verdict: dashboard/definitions/CFT.ClassFormations.tateSurjInflation.json, api-lemma); (verdict: dashboard/definitions/CFT.Cup.tateCup.json, difficult)"
+  "note": "Deflation–cup leg braided to the native slot: the statement's cup `tateCup (res A) (res B) (res C) ((resFunctor π).map φ)` and the inflation leg `tateSurjInflation` only line up after unfolding both (seamcheck: not fully captured, the minimised set is an upper bound). Both definitions already have verdicts (`tateCup`: difficult); declared per rule 3. (verdict: dashboard/definitions/CFT.ClassFormations.tateSurjInflation.json, api-lemma); (verdict: dashboard/definitions/CFT.Cup.tateCup.json, difficult) Reconfirmed 2026-10-08 (task port-debt-classformations-deflationcupprojectionnegone-1): seamcheck still DECLARED with needs_ours = {CFT.ClassFormations.tateSurjInflation, CFT.Cup.tateCup}, module hidden_needs_ours 0; both verdict files present; verbatim analog of DeflationCupProjectionNegSucc `deflCupAt_negSucc` (stayed). STAYS.",
+  "task": "port-debt-classformations-deflationcupprojectionnegone-1",
+  "date": "2026-10-08"
  },
  "CFT.ClassFormations.DeflationCupProjectionNegSucc::backward.isDefEq.respectTransparency.types=false::pull_tateNegCupCochain": {
   "cause": "upstream",

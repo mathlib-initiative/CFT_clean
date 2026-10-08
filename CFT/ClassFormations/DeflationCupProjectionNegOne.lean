@@ -330,8 +330,7 @@ theorem deflCupProj_negOne_cochain (π : Γ' →* Γ) (hπ : Function.Surjective
   funext σ
   -- Reduce both cochains to explicit group sums; the outer/inner `𝟙`-pullbacks are
   -- the identity, and the outer `pull` reindexes the `Γ`-tuple `σ ↦ π ∘ σ`.
-  simp only [tateNegOneCupCochain_apply, CFT.Cup.pull, Rep.hom_id,
-    Representation.IntertwiningMap.toLinearMap_id, LinearMap.id_coe, id_eq]
+  simp only [tateNegOneCupCochain_apply, CFT.Cup.pull_id_apply]
   -- Pushing `π` through a prepended argument: `π ∘ (a, v) = (π a, π ∘ v)`.
   have hcons : ∀ (a : Γ') (v : Fin (m + 1) → Γ'),
       (fun i => π ((Fin.cons a v : Fin (m + 2) → Γ') i))

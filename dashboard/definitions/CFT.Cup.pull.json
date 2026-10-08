@@ -11,6 +11,13 @@
    "fix": "new API lemma `pull_id_apply` (`pull φ (𝟙 (Rep.res φ M)) n c g = c (φ ∘ g)`, @[simp]), proved by `rw [pull_apply, Rep.hom_id, IntertwiningMap.toLinearMap_id, LinearMap.id_apply]` (deliberately not `rfl`: an rfl-lemma is used by `simp` as a dsimp step, leaving the `pull` unfolding in the consumer's proof term); `Psi_pull`/`Phi_pull`/`pull_tateNegCupCochain` in DeflationCupProjectionNegSucc repointed to it",
    "outcome": "`Psi_pull`, `Phi_pull` pass the .implicit re-check with their `respectTransparency` flags removed; `pull_tateNegCupCochain` no longer needs `CFT.Cup.pull` (residual Mathlib-only: Representation.tprod); `pull_id_apply` itself passes in CFT.Cup.ChangeOfGroup",
    "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams3.json CFT.ClassFormations.DeflationCupProjectionNegSucc CFT.Cup.ChangeOfGroup: Psi_pull/Phi_pull absent from fails, hidden_needs_ours 0 in both modules"
+  },
+  {
+   "fix": "reconfirm: `deflCupProj_negOne_cochain` (DeflationCupProjectionNegOne) repointed from `simp only [tateNegOneCupCochain_apply, CFT.Cup.pull, Rep.hom_id, IntertwiningMap.toLinearMap_id, LinearMap.id_coe, id_eq]` to `simp only [tateNegOneCupCochain_apply, CFT.Cup.pull_id_apply]`",
+   "outcome": "`CFT.Cup.pull` left the load-bearing set (residual Mathlib-only: LinearMap.ofClass, Representation.tprod); the `respectTransparency.types` flag stays (statement-level `Rep.res` monoidal mismatch), re-annotated upstream",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.DeflationCupProjectionNegOne: deflCupProj_negOne_cochain needs [LinearMap.ofClass, Representation.tprod], needs_ours [], hidden_needs_ours 0",
+   "task": "port-debt-classformations-deflationcupprojectionnegone-1",
+   "date": "2026-10-08"
   }
  ],
  "reason": "`pull` is the underlying function of `cochainsMap φ f`; its application lemma is the API consumers should use.",

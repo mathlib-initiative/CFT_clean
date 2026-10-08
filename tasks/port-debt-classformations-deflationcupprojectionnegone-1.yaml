@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-deflationcupprojectionnegone-1
 title: 'Debt reduction: CFT/ClassFormations/DeflationCupProjectionNegOne.lean — 2 set_option, 0 erw: repoint deflCupProj_negOne_cochain
   to pull_id_apply, reconfirm deflCupAt_negOne'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'DeflationCupProjectionNegOne (540 lines) has exactly 2 landed core scoped flags — one `respectTransparency.types
@@ -87,3 +87,21 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 1, "heartbeats_or_recdepth": 0, "respectTransparency": 2}.
+
+  Session 2026-10-08 (worker). Counts before → after: set_option_core 2 → 2, erw 0 → 0, change 1 → 1, hidden ours 0 → 0.
+  Per-site outcome:
+  - L309 `deflCupProj_negOne_cochain` (`respectTransparency.types false`): body repointed from
+    `simp only [tateNegOneCupCochain_apply, CFT.Cup.pull, Rep.hom_id, IntertwiningMap.toLinearMap_id, LinearMap.id_coe, id_eq]`
+    to `simp only [tateNegOneCupCochain_apply, CFT.Cup.pull_id_apply]` (the minimal set suffices; `rw [hcons]` downstream
+    only matches because the inner pullback was rewritten, so `pull_id_apply` really fires). seamcheck needs now
+    [LinearMap.ofClass, Representation.tprod], needs_ours []. Flag removal tried: build fails at `rw [hcons, map_inv]`
+    (goal ill-typed at .implicit: `Rep.resMap π φ : Rep.of ((A ⊗ B).ρ.comp π) ⟶ …` vs `(res A ⊗ res B).Hom (res C)`),
+    so the flag STAYS and the annotation was re-caused construction → upstream (needs Representation.tprod,
+    LinearMap.ofClass), mirroring NegSucc `pull_tateNegCupCochain`. Hidden-ours `pull` unfold removed (improvement, not −1).
+    `dashboard/definitions/CFT.Cup.pull.json` got a reconfirm `tried` entry (verdict api-lemma unchanged).
+  - L488 `deflCupAt_negOne` (`respectTransparency false`): reconfirmed STAYS — declared, needs_ours =
+    {CFT.ClassFormations.tateSurjInflation, CFT.Cup.tateCup}; both verdict files present; annotation note refreshed.
+  Lessons:
+  - Next time a `simp only [<our def>, Rep.hom_id, …toLinearMap_id, LinearMap.id_coe, id_eq]` peels an `𝟙`-pullback, replace the whole list by the non-rfl `@[simp]` `_id_apply` lemma; the residue lemmas become unnecessary.
+  - Next time, watch for flags that survive the repoint because the *statement* mixes `res (A ⊗ B)` with `res A ⊗ res B`: the flag-off build error ("not type-correct under the implicit transparency") names `Rep.resMap` vs `tensorObj` — that is the signal to re-cause `upstream` (Representation.tprod) and stop, not to spend more budget.
+

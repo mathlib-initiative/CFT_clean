@@ -1,0 +1,85 @@
+schema_version: '1'
+id: port-debt-foundations-corestrictionshapirocochain-1
+title: 'Debt reduction: CorestrictionShapiroCochain — 1 set_option, 2 erw: add bar-object free.ρ read-off, then decompose
+  the strict-composite rfl'
+status: open
+priority: default
+depends_on: []
+summary: 'CFT/Foundations/CorestrictionShapiroCochain.lean carries exactly one scoped core flag (`backward.isDefEq.respectTransparency
+  false` on `coindResShapiroCochain_apply_leftCoset`, line 76) and one `erw` line with two lemmas (`Rep.coe_res_obj_ρ''`,
+  `free_single_single`, line 141, in `coindResShapiroCochain_summand_congr`); `change` count is 0. Both clusters are the SAME
+  spelling clash: `(barComplex k G).X n` (through `res H.subtype`) must definitionally unfold to `Representation.free k G
+  (Fin n → G)` before Mathlib''s `free_single_single`/strict-iso read-offs match. Fix the clash once with a bar-object `free`-single
+  read-off lemma (also demotes the two erw and unblocks the flagged `rw [free_single_single]` at line 111), then decompose
+  the monolithic `have hbig := rfl` at line 103-106 into named degreewise read-offs so the flag falls. The CFT wrappers behind
+  the seam are already honest (coindResTrace api-lemma''d; resCoindYonedaIso/shCounitNatTrans/resFreeLift tagged), so any
+  residual is a Mathlib-only `.implicit` seam to record as `upstream`. The only existing annotation is provisional (occurrences
+  store, cause monoidalgebra-refactor, derived-from-file-level); there is no terminal ledger entry and no verdict for coindResShapiroCochain.'
+description: |
+  # Debt reduction — CFT/Foundations/CorestrictionShapiroCochain.lean
+
+  **Module:** `CFT/Foundations/CorestrictionShapiroCochain.lean` (199 lines, landed; integration branch local ref `port/cft`)
+  **Task id:** `port-debt-foundations-corestrictionshapirocochain-1`
+  **Counts before:** `set_option` core (non-linter) = **1** (1 `respectTransparency`, 0 heartbeat/recdepth); `erw` = **2** (one `erw [a, b]` line, counted per lemma); `change` = **0** (soft).
+
+  **Edison's principle (F40, 2026-10-03):** porting is the priority; idle agents reduce `set_option`s and `erw`s on landed modules, and **reduction is NOT hiding the debt** — a site is reduced only when the line is gone *and* the proof is honest at the standard transparency.
+
+  ## The no-hiding test (every edit must pass all six)
+  - No `change`/`show`-only bridge standing in for a flag or an `erw`; the `change` count (0) must **not rise**.
+  - No `erw`↔flag swap in either direction; no file-level option; no `sorry`.
+  - No marker moved onto a definition (def-level `set_option`/flag is §P3 debt); `@[implicit_reducible]` is allowed only on a genuine transparent wrapper, with a `dashboard/definitions/` verdict.
+  - **No relocating the flag into a new helper lemma.** A `coindResShapiroCochain_f_hom_apply` (or any per-iso `.f n` read-off) proved by `rfl`/`exact` while `backward.isDefEq.respectTransparency false` is still in scope is *relocation, not reduction*. Each read-off must elaborate with the flag **gone** — verify with the §C18 absorber test (`with_implicit` on the closer). If an irreducible Mathlib-only defeq remains, it is recorded as an `upstream` annotation (conj_res precedent), **never** parked in a new flagged lemma.
+  - No `simp`/`unfold` of one of **our own** defs that `seamcheck.py` then reports as a hidden `ours` seam. (`barComplex`/`barResolution` are **Mathlib** defs — a bar-object junction lemma that unfolds them is honest, not an `ours` seam.)
+  - No statement/hypothesis change: `python3 scripts/port_gate_check.py sigdiff port-source CFT/Foundations/CorestrictionShapiroCochain.lean` (and `sigdiff port/cft CFT/Foundations/CorestrictionShapiroCochain.lean`) must print **`rule 5 OK`**.
+
+  ## Inventory
+
+  | # | Line | Declaration | Kind | Text | Why it is load-bearing | Honest fix |
+  |---|------|-------------|------|------|------------------------|------------|
+  | A | 76 | `coindResShapiroCochain_apply_leftCoset` | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | The `have hbig … := rfl` (lines 103-106) identifies the whole strict composite `M1.f n` with `(coindResTrace A H).hom ((resCoindToHom H.subtype ((barComplex k G).X n) (res H.subtype A) f).hom (single σ (single 1 1)))`. At `.implicit` this `rfl` must cross our composite def `coindResShapiroCochain`, Mathlib's `inhomogeneousCochainsIso` (via `freeLiftLEquiv`), `linearYonedaObjResProjectiveResolutionIso` (via `resCoindHomEquiv`), `cochainsMap`, `resCoindToHom`, and the identities `R.complex ≡ res (barComplex k G)`, `(barComplex k G).X n ≡ free k G (Fin n → G)`. The flag **also** silently backs `rw [free_single_single]` at line 111 and the `congr 1`/`rfl` at 110/112. | Decompose `hbig := rfl` into named degreewise read-offs (reuse Mathlib `resCoindToHom_hom_apply_coe`; add `.f n` read-offs for the two strict isos + a `coindResShapiroCochain_f_hom_apply`), remove the flag; **each read-off must elaborate with the flag gone (§C18 absorber test)** — if a Mathlib-only `.implicit` residual survives on the whole composite, record `upstream`, never a new flagged helper. |
+  | B | 141 | `coindResShapiroCochain_summand_congr` | erw | `erw [Rep.coe_res_obj_ρ', …]` (the `coe_res_obj_ρ'` part) | `Rep.hom_comm_apply f t x` yields two `(res f M).ρ h` occurrences (domain bar object `(barComplex k G).X n`, codomain `A`). The earlier plain `rw [Rep.coe_res_obj_ρ']` fixes the metavariable `M` to the domain and rewrites only that one; the codomain occurrence needs re-unification. `coe_res_obj_ρ'` is Mathlib (Rep/Res.lean:50) and `rfl`-stated (not `@[simp]`). | Replace both `coe_res_obj_ρ'` rewrites with one `simp only [Rep.coe_res_obj_ρ']` (per-occurrence re-unification), or give explicit `(f := H.subtype) (M := A)` / `(M := (barComplex k G).X n)` args. |
+  | C | 141 | `coindResShapiroCochain_summand_congr` | erw | `erw […, free_single_single]` (the `free_single_single` part) | After `coe_res_obj_ρ'` the term is `((barComplex k G).X n).ρ g (single σ (single c 1))`; Mathlib `free_single_single` (Basic.lean:725) is stated for `Representation.free k G α g (single …)`, so the bar object must unfold to `free k G (Fin n → G)` first. Same gap as site A. `CorestrictionBar.lean` (lines 97/139/147/154) uses plain `rw [free_single_single]` where no `res`/bar-`.X n` wrapper intervenes. | Add a bar-object `@[simp]` junction lemma `((barComplex k G).X n).ρ g (single σ (single c r)) = single σ (single (g*c) r)` (or a named bar-object `rfl` to `rw` first — `HomologicalComplex.of_X` gives `(barComplex k G).X n = free k G (Fin n → G)`), then plain `rw`. This same lemma unblocks line 111 for site A. |
+
+  **Annotation / verdict state (cited):**
+  - The ONLY existing annotation for this module is **provisional**: `dashboard/annotations.json` → `occurrences` store → key `CFT.Foundations.CorestrictionShapiroCochain::backward.isDefEq.respectTransparency=false::coindResShapiroCochain_apply_leftCoset`, `cause: monoidalgebra-refactor`, `note: derived-from-file-level`, `test_now: false`, `difficulty: M` (no `task`, no `date`). There is **no** terminal top-level ledger entry for this decl and **no** annotation for the erw sites.
+  - Wrappers in the seam are already honest: `dashboard/definitions/CFT.Foundations.coindResTrace.json` (verdict `api-lemma`, `coindResTrace_hom_apply`/`_hom_toLinearMap`), `…resCoindYonedaIso.json`, `…shCounitNatTrans.json`, `…resFreeLift.json` (all `tagged`), `…corRep.json` (`api-lemma`). **No** verdict file exists for `coindResShapiroCochain`.
+  - Precedent for the likely terminal outcome of site A: `CFT.Foundations.ChangeCompat::upstream::conj_res` (top-level entry, task `port-debt-foundations-changecompat-1`, "RELOCATED, not reduced": flag fell to a clean term, residual recorded `upstream` on Mathlib-only `needs`). Note `barComplex` itself is Mathlib-defined under `respectTransparency false`, so a Mathlib-only bar-object/strict-iso residual at site A is plausible.
+
+  ## Grouped plan (ordered by yield; G1 before G2 is a hard dependency)
+
+  **G1 — bar-object `free.ρ` spelling (erw sites B+C, line 141; also unblocks line 111).** Cheapest, and a prerequisite for G2 because line 111's `rw [free_single_single]` currently fires only under site A's flag. (a) `coe_res_obj_ρ'` pair → one `simp only [Rep.coe_res_obj_ρ']`. (b) add the bar-object `free`-single read-off (`@[simp]` junction lemma or named bar-object `rfl`; `barComplex` is Mathlib, so this is not an `ours` seam). (c) `lake build` + `seamcheck`. (d) `sweep_erw.py run --files CFT/Foundations/CorestrictionShapiroCochain.lean` to confirm demotion. Expected `erw 2 → 0`.
+
+  **G2 — monolithic strict-composite `rfl` (set_option site A, lines 76/103-112).** After G1. Decompose `hbig := rfl` into named degreewise read-offs (Mathlib `resCoindToHom_hom_apply_coe` + per-iso `.f n` read-offs + `coindResShapiroCochain_f_hom_apply`); remove the flag; re-prove by `rw` chain. **Do not relocate the flag into a new helper** — each read-off must elaborate flag-free, checked by the §C18 absorber test on lines 108-112. If a Mathlib-only `.implicit` seam remains, the flag has still fallen to a clean term — record `upstream` naming the Mathlib decls (`barComplex`/`ChainComplex.of`, `inhomogeneousCochainsIso`, `linearYonedaObjResProjectiveResolutionIso`, `cochainsMap`, `resCoindToHom`). Expected `set_option 1 → 0` (or flag replaced by a clean term + `upstream` annotation).
+
+  **G3 — ledger hygiene.** Last. Write a `dashboard/definitions/…json` verdict for every def you tag/api-lemma (task id `port-debt-foundations-corestrictionshapirocochain-1`). Delete the stale `occurrences` row if the flag fully falls; otherwise write a terminal top-level `upstream`/`construction` annotation (keyed `CFT.Foundations.CorestrictionShapiroCochain::backward.isDefEq.respectTransparency=false::coindResShapiroCochain_apply_leftCoset`, with `needs`/`note`/`task`/`date`) and supersede the provisional row. Rebuild landed dependents.
+
+  ## Procedure
+  1. Read TechDebt Part I **§8** (Defeq & transparency; line ~934), **§9** (`set_option … in` placement; ~1636), **§10** (`erw`; ~1664), **§13** (proof golf; ~1880) and Part III **§F40** (~5904) first. Read PORT_STANDARD §3 (per-definition budget: **≤ 25 tool calls per load-bearing definition**, ≤ 1 session).
+  2. Work **group by group, G1 → G2 → G3**. Iterate with `lake env lean` on a scratch file importing the built module before a full `lake build`.
+  3. After each group: `lake build CFT.Foundations.CorestrictionShapiroCochain` then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.CorestrictionShapiroCochain` and read the **hidden** and **declared** rows (hidden `ours` must be 0; also list undeclared rows with non-empty `needs_ours`, §F43).
+  4. For every def you tag `@[implicit_reducible]` or give an API lemma, write one `dashboard/definitions/CFT.Foundations.<def>.json` verdict with `fix`/`outcome`/`evidence`/`reason` and `task: port-debt-foundations-corestrictionshapirocochain-1`.
+  5. `python3 dashboard/tools/sweep_erw.py run --files CFT/Foundations/CorestrictionShapiroCochain.lean` is allowed **only AFTER** the tags/API lemmas land, to demote what they freed (its acceptance is compile-only — re-test any demotion that lives in a still-flagged declaration with the §C18 absorber / `with_implicit` test).
+  6. Rebuild landed dependents that consume this module: `CFT/Foundations/CorestrictionTransferShapiro.lean` (uses `coindResShapiroCochain`, `coindResShapiroCochain_apply` — `rw [coindResShapiroCochain_apply]` at line 71) and `CFT/Foundations/CorestrictionTransferAssembly.lean` (uses `coindResShapiroCochain`). Do not break them.
+  7. Run the gate: `bash scripts/port-gate.sh` (keep cache=none — do not disable) and `python3 scripts/port_gate_check.py sigdiff port-source CFT/Foundations/CorestrictionShapiroCochain.lean`.
+
+  ## Exit criteria
+  - Module green (`lake build CFT.Foundations.CorestrictionShapiroCochain`), dependents green.
+  - **GATE PASS**; `seamcheck` hidden `ours` = **0**.
+  - `set_option` and `erw` counts **strictly lower**, OR every remaining site carries a terminal ledger cause the ledger can hold (an `upstream` annotation naming the Mathlib decls, or a `construction` annotation whose definitions all have verdicts).
+  - `change` count **not higher** than 0.
+  - `sigdiff` vs `port-source` and `port/cft` = **rule 5 OK**.
+  - Notes record before/after counts (`set_option`/`erw`/`change`), seamcheck before/after, and a **per-site outcome table** (A/B/C → removed | annotated-upstream), plus a **Lessons:** block of 1-5 bullets.
+
+  ## If a session runs out
+  Commit the green work (branch first if on a default branch), leave the task status **open**, and write `notes:` capturing: which groups landed, current `set_option`/`erw`/`change` counts, the seamcheck state, any new verdict files, and the exact next step (e.g. "G1 done, erw 0; G2: `hbig := rfl` decomposition in progress, missing the `linearYonedaObjResProjectiveResolutionIso.f n` read-off").
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/CorestrictionShapiroCochain.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 2, "change": 0, "respectTransparency": 1, "heartbeats_or_recdepth": 0}.

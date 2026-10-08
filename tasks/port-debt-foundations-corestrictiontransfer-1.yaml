@@ -1,0 +1,81 @@
+schema_version: '1'
+id: port-debt-foundations-corestrictiontransfer-1
+title: 'Debt reduction: CFT.Foundations.CorestrictionTransfer — 1 set_option, 2 erw: demote the leftComp erw, retest/annotate
+  the respectTransparency flag'
+status: open
+priority: default
+depends_on: []
+summary: 'CorestrictionTransfer carries exactly one core flag and two erw, all three on the single declaration corHomNormComplex
+  (flag line 333, erw ×2 line 348), plus 11 soft `change`. The flag and both erw are the same seam: the chain-map field types
+  through Mathlib''s plain `Functor.mapHomologicalComplex` object spelling, and the comm'' erw reduces `Linear.leftComp` applications
+  under that spelling. The only recorded annotation is a stale 2026-08-17 "derived-from-file-level" row saying the flag "may
+  now only be masking nothing"; there are no verdict files for any of this module''s definitions. The honest plan: demote
+  the two erw to plain rw/simp of the Mathlib `Linear.leftComp` API (confident, ShapiroGlue/TateConnectingCochain precedent),
+  then run the mandated plain-removal test on the flag and, if it is load-bearing, record it as upstream after seamcheck confirms
+  needs_ours is empty.'
+description: |
+  # Debt reduction — CFT.Foundations.CorestrictionTransfer
+
+  **Module:** `CFT/Foundations/CorestrictionTransfer.lean` (420 lines, landed on `port/cft`).
+  **Counts before:** core `set_option` = **1** (`backward.isDefEq.respectTransparency false`, line 333, on `corHomNormComplex`); `erw` = **2** (both `Linear.leftComp_apply`, line 348, in `corHomNormComplex.comm'`); soft `change` = **11**; `maxHeartbeats`/`maxRecDepth` = 0. The linter line (`set_option linter.unusedSectionVars false in`, line 208) is NOT in scope.
+  **Edison's principle (2026-10-03):** porting is the priority; idle slots reduce `set_option`/`erw` on landed modules, and reduction is NOT hiding the debt — a flag/erw is reduced only when the line is gone AND the proof is honest at standard transparency.
+
+  **The no-hiding test — a site counts as reduced only if NONE of these is how it went:**
+  - a `change`/`show`-only bridge replaced the flag or the erw (the dashboard counts `change` as soft debt; the module's `change` count is 11 and must not rise). NB: `show` is a hiding bridge here even though Part I §10's general erw recipe lists it — §F40 overrides for `port-debt-*` tasks, so `show` is NOT an allowed reduction;
+  - an `erw`↔flag swap (either direction), or the marker was moved onto the `def` (def-level marker = §P3 debt);
+  - a `simp`/`unfold` of one of *our* definitions that seamcheck then reports as a hidden `ours` seam, or a file-level option, or a `sorry`;
+  - any statement/hypothesis change — `python3 scripts/port_gate_check.py sigdiff port/cft` on the module must print `rule 5 OK` (downstream `CorestrictionResolutionMap`, `CorestrictionTransferShapiro` import `corHomNormComplex`, so its signature is frozen);
+  - a site that cannot be removed is left WITHOUT a recorded cause the ledger can hold (an `upstream` annotation naming the Mathlib decl, or a `construction` annotation whose CFT definitions have verdict files).
+
+  ## Key fact: all three sites live on ONE declaration
+
+  The flag (line 333) and both `erw` (line 348) are on `corHomNormComplex` (lines 338-349), and they are the *same* seam seen twice. `corHomNormComplex` is a chain-map structure whose `f i` field (line 343) is `ModuleCat.ofHom (corHomNorm A H rep hrep ((Rep.barComplex k G).X i))`. The field's expected domain hom-object is `((resFunctor.mapHomologicalComplex _).obj barComplex).X i ⟶ res A`, but `corHomNorm`'s domain is `Rep.res H.subtype (barComplex.X i) ⟶ res A`; these agree only by unfolding Mathlib's plain `CategoryTheory.Functor.mapHomologicalComplex` (the `((F.mapHomologicalComplex c).obj C).X i = F.obj (C.X i)` identification) in object position — a `.default`-only defeq, hence the flag. The comm' proof then `simp only [… ChainComplex.linearYonedaObj_d, Functor.mapHomologicalComplex_obj_d]` and `erw [Linear.leftComp_apply, Linear.leftComp_apply]` to reduce the `Linear.leftComp`-applied differential legs (hidden behind the same object spelling, so `rw` can't abstract them) to `d ≫ -`, closing with `exact corHomNorm_precomp`.
+
+  The only recorded row for this module lives in `dashboard/annotations.json` under the **`occurrences`** sub-ledger (not the top-level annotations dict): the stale key `CFT.Foundations.CorestrictionTransfer::backward.isDefEq.respectTransparency=false::corHomNormComplex` (cause `monoidalgebra-refactor`, `note: derived-from-file-level`, from the 2026-08-17 file→per-decl scoping conversion). It is the old schema (reason/fix/difficulty), not a verified upstream/construction verdict, and its `reason` says the flag "may now only be masking nothing" while its `fix` prescribes a plain-removal test. The **top-level annotations dict has NO entry for this module** — any surviving verdict you record (`upstream`/`construction`, new schema with `needs`/`note`/`task`/`date`) must be ADDED there as a top-level key, mirroring `CFT.Foundations.ChangeCompat::upstream::conj_res`/`inf_naturality` and `CFT.Duality.PresentationHomologyIso::upstream::*`; the stale `occurrences` row is then updated or removed. (A second `occurrences` row, `…::linter.unusedSectionVars=false::include`, is the out-of-scope linter line 208.) **No `dashboard/definitions/` verdict file exists for any definition of this module.** Sibling precedent to cite: `dashboard/definitions/CFT.Foundations.corNorm.json` (api-lemma), `corNormRaw.json` (tagged), `corRep.json` (api-lemma).
+
+  ## Inventory
+
+  | # | line | decl | kind | text | why it is there | honest approach |
+  |---|------|------|------|------|-----------------|-----------------|
+  | 1 | 333 | `corHomNormComplex` | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | `f i` field domain object `((resFunctor.mapHomologicalComplex _).obj barComplex).X i` vs `corHomNorm`'s `Rep.res H.subtype (barComplex.X i)` — Mathlib `Functor.mapHomologicalComplex` plain-def object seam | plain-removal test; else Mathlib `@[simp]` junction (`Functor.mapHomologicalComplex_obj_X`) or `upstream` (needs: `Functor.mapHomologicalComplex`, `Rep.resFunctor`, `ChainComplex.linearYonedaObj`) after seamcheck needs_ours = [] |
+  | 2 | 348 | `corHomNormComplex.comm'` | erw | `erw [Linear.leftComp_apply, …]` (1st) | one leg's `Linear.leftComp k _ (barComplex.d j i) φ` won't `rw`-match under the `ModuleCat.of`/`mapHomologicalComplex` object spelling | `simp only [Linear.leftComp_apply _]` (ShapiroGlue precedent) / `simp only [Linear.leftComp, Linear.rightComp]` (TateConnectingCochain precedent) / a `@[simp]` junction at the goal's spelling. NOT a `show`/`change` bridge (§F40) |
+  | 3 | 348 | `corHomNormComplex.comm'` | erw | `erw […, Linear.leftComp_apply]` (2nd) | the other leg, same spelling clash | demoted by the same rewrite as #2 |
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group A (erw, sites 348×2) — do first.** 2 sites, a Mathlib lemma, in-repo precedent (ShapiroGlue:102, TateConnectingCochain:91). Replace the `erw` by a plain Mathlib-API rewrite (`simp only [Linear.leftComp_apply _]`, else `simp only [ChainComplex.linearYonedaObj_d, Linear.leftComp, Linear.rightComp]`, else add a `@[simp]` junction lemma at the goal's spelling and plain `rw`/`simp`), keeping `exact corHomNorm_precomp …`. Do NOT fall back to a `show`/`change` of the reduced `≫` form — that is a hiding bridge (§F40). Be prepared for the junction-lemma route: StandardResolution.lean:264 is a same-setting counter-precedent where `rw`/`simp only [Linear.leftComp_apply _]` could not match and an `erw` was retained, so the two simp attempts may fail here. Expected erw 2 → 0.
+
+  **Group B (flag, site 333) — do second, with comm' already honest.** Run the prescribed plain-removal test (delete line 333, build). If green → flag 1 → 0 (then confirm the now-undeclared row has empty needs_ours, else re-declare per PORT_STANDARD rule 6 / §F42). If load-bearing → Mathlib `@[simp]` junction (`Functor.mapHomologicalComplex_obj_X`), else an `upstream` verdict after seamcheck confirms needs_ours = []. A local tag on a Mathlib def is NOT enough for the gate (§8 "Where a tag can live").
+
+  **Group C (ledger, F40/F43) — required regardless.** Add/replace the correct surviving verdict: a new top-level `…::upstream::corHomNormComplex` (needs = the Mathlib decls) if the flag stays, or remove the stale `occurrences` row if the flag went; write `dashboard/definitions/<def>.json` (task `port-debt-foundations-corestrictiontransfer-1`) for every CFT def seamcheck reports load-bearing (needs_ours) in a surviving seam; list & decide every undeclared row with non-empty needs_ours before/after.
+
+  ## Procedure
+
+  0. Read TechDebt.md Part I **§8** (defeq/transparency: what a `respectTransparency` flag marks, the tag/API order), **§10** (erw removal recipe, in preference order: restate source lemma at the goal's spelling → *(the §10 `show` step is DISALLOWED for this debt task — §F40 treats a `show`-only bridge as hiding; skip it)* → `@[simp]` seam lemma → `@[implicit_reducible]` on our own def → only then a flag; `sweep_erw.py` only after tags/API), and **§13** (proof golf), then Part III **§F40/§F43**. Read files only through `git show port/cft:<path>`; edit the working tree only when you start actually doing the work.
+  1. **Group A.** Edit comm' to drop the `erw` (no `show`/`change` substitute). `lake build CFT.Foundations.CorestrictionTransfer`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.CorestrictionTransfer`; read the `hidden`/`declared` columns and corHomNormComplex's `needs_ours`.
+  2. **Group B.** Plain-removal test on the flag; build + seamcheck again. On the honest-fix / upstream branch, decide the cause strictly from seamcheck `needs_ours` (empty → `upstream`), not from the stale note.
+  3. **Group C.** One verdict file per tagged/api-lemma definition under `dashboard/definitions/` with `"task": "port-debt-foundations-corestrictiontransfer-1"`; add the new top-level `upstream`/`construction` annotation (and update/remove the stale `occurrences` row); F43 ledger of undeclared non-empty-needs_ours rows (decide uncaptured ones by `blockours`). `sweep_erw.py run --files CFT/Foundations/CorestrictionTransfer.lean` is allowed only AFTER any tag/API lemma lands, to demote what they freed.
+  4. **Gate.** `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (orchestrator-equivalent, cache=none per F42 / the keep-gate-cache-none rule) and `python3 scripts/port_gate_check.py sigdiff port/cft`.
+
+  ## Exit criteria
+
+  - `lake build CFT.Foundations.CorestrictionTransfer` green; GATE PASS (`scripts/port-gate.sh`, cache=none); `sigdiff` prints `rule 5 OK`.
+  - hidden `ours` = 0 in the gate both runs (baseline-relative), AND the F43 list of the module's own undeclared non-empty-needs_ours rows is written before/after with each uncaptured one decided.
+  - `set_option` count and `erw` count strictly lower than 1 and 2 — OR every remaining site carries a cause the ledger holds (upstream naming the Mathlib decl, or construction with verdicts). `change` count ≤ 11 (not higher).
+  - Every CFT definition load-bearing in a surviving seam has a `dashboard/definitions/` verdict with this task id; the stale `occurrences` row is replaced or removed and any surviving verdict is a top-level annotation.
+  - Notes record before/after `set_option`/`erw`/`change` counts, a per-site outcome table (sites at lines 333, 348, 348), and a `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out
+
+  Commit the green work so far (any erw already demoted, any verdict/annotation already written), leave the task status open, and write notes recording: which of the three sites are done vs open, the exact build/seamcheck output for the open ones, and the next concrete step (e.g. "flag plain-removal failed with <error>; next try `Functor.mapHomologicalComplex_obj_X` junction then seamcheck needs_ours"). Never leave a red build committed.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/CorestrictionTransfer.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 2, "change": 11, "respectTransparency": 1, "heartbeats_or_recdepth": 0}.

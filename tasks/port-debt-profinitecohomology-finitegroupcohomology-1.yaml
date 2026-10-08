@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-finitegroupcohomology-1
 title: 'Debt reduction: CFT.ProfiniteCohomology.FiniteGroupCohomology — 2 set_option, 0 erw: term-mode close the homology-object
   defeq, drop 2 respectTransparency flags'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'FiniteGroupCohomology has exactly 2 debt sites, both backward.isDefEq.respectTransparency=false (0 erw, 0 change,
@@ -92,3 +92,27 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-08 (worker). Counts before → after: set_option_core 2 → 0, respectTransparency 2 → 0, erw 0 → 0,
+  change 0 → 0, heartbeats/recdepth 0 → 0. Both sites RELOCATED (rule 6), not reduced: the flag lines are gone and the
+  residue is recorded under `::upstream::` annotations (the two `::backward…::` keys were replaced in place).
+
+  | Site | Decl | Before → after | Mechanism | Disposition |
+  |------|------|----------------|-----------|-------------|
+  | L363 | finiteGroupCohomologyNatIso (def) | flag → none | §13: tail `simp only [Category.assoc]; refine ((reassoc_of% h₁) _).trans ?_; rw [reassoc_of% h₂, h₃]` replaced by `refine ((reassoc_of% h₁) _).trans ?_; refine (congrArg (_ ≫ ·) ((reassoc_of% h₂) _)).trans ?_; refine (congrArg (fun x => _ ≫ _ ≫ x) h₃).trans ?_; exact ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·) (Category.assoc _ _ _))).symm` | `::upstream::finiteGroupCohomologyNatIso` (needs TopRep.res, ContinuousMonoidHom.id, HomologicalComplex.homologyFunctor, groupCohomology); defs are not measured by seamcheck |
+  | L461 | finiteGroupCohomologyIso_groupHom_naturality | flag → none | same tail | `::upstream::finiteGroupCohomologyIso_groupHom_naturality`; final seamcheck row: declared false, captured, needs [HomologicalComplex.homologyFunctor, groupCohomology], needs_ours [] |
+
+  The TopRep.res-id coefficient defeq of the def needed no special lemma: `have h₁ := … cochainsMap (ContinuousMonoidHom.id H)
+  (discreteModelFunctor.map f)` elaborates at default; only the `simp` tail tripped on it. F43 audit
+  (`--upstream superset-ours`, .lake/seams_window.json): 4 undeclared FAIL rows (homogInhomogCochainIso_naturality,
+  finiteGroupCohomologyIso_groupHom_naturality, finiteContCochainComplexIso_groupHom_naturality,
+  finiteContCochainComplexIso_naturality), all needs_ours = []. No verdict files written (no definition touched).
+  sigdiff vs port/cft: rule 5 OK. `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh`: GATE PASS (hidden ours 0, declared ours 0).
+
+  Lessons:
+  - Next time a `respectTransparency` flag is forced only by a `simp only [Category.assoc]` / `rw` tail failing with "target
+    expression is not type-correct under the implicit transparency level", drop the simp and close with a `refine (…).trans ?_`
+    chain (`reassoc_of% h`, `congrArg (_ ≫ ·) …`, `congrArg (fun x => _ ≫ _ ≫ x) …`) ending in `exact` of `Category.assoc`:
+    term elaboration unifies at default, so the flag goes with no `change` — a 2-call fix here.
+  - Watch for: this removes the flag but seamcheck still FAILs the row on the Mathlib-only object defeq; record it as an
+    `::upstream::` annotation and report RELOCATED (PORT_STANDARD rule 6), not as a reduction.

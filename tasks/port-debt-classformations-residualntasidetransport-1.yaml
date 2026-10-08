@@ -1,0 +1,85 @@
+schema_version: '1'
+id: port-debt-classformations-residualntasidetransport-1
+title: 'Debt reduction: ResidualNTAsideTransport — 3 set_option, 0 erw: API-lemma the Pontryagin unfold, minimize/upstream
+  the two carrier seams'
+status: open
+priority: default
+depends_on: []
+summary: 'Module CFT.ClassFormations.ResidualNTAsideTransport has 3 scoped core set_option sites (all backward.isDefEq.respectTransparency
+  family), 0 erw, 0 change. Site 3 (Pontryagin-form) is a high-yield honest win: swap the two inline `show … = characterModulePontryaginDualEquiv
+  … from rfl` bridges for the existing rfl API lemma `nakayamaTatePontryaginEquiv_apply_eq_characterModule` (+ toAdd_ofAdd),
+  exactly mirroring the proven flag-free D-slot analogue, and delete the flag. Site 1 (A-slot cup pairing, .types) needs its
+  unminimised `Cup.tateCup` superset minimised, then a junction lemma at the `(Rep.ihom _).obj` spelling or re-annotation
+  to upstream `MonoidalClosed.pre`. Site 2 (CharacterModule-level, .types) is a genuine Mathlib `CharacterModule` plain-def
+  seam (same as the nakayamaTateDualIso verdict and the D-slot twin) and stays as a sharpened upstream annotation.'
+description: |
+  # Debt reduction — `CFT.ClassFormations.ResidualNTAsideTransport`
+
+  **Module:** `CFT/ClassFormations/ResidualNTAsideTransport.lean` (240 lines, landed on `port/cft`)
+  **Counts before:** 3 scoped core `set_option` (all `backward.isDefEq.respectTransparency` family: 2 `.types`, 1 plain), 0 `erw`, 0 `change` tactics. (2 `show … from rfl` rfl bridges at lines 226, 231.)
+  **Edison's principle (2026-10-03):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and reduction is NOT hiding the debt (TechDebt §F40).
+
+  ## The no-hiding test (a site counts as reduced ONLY if all five hold)
+  - The `set_option … in` line is GONE (or the site stays with a ledger-valid recorded cause: an `upstream` annotation naming a Mathlib decl, or a `construction` annotation whose definitions have verdicts).
+  - The proof is honest at standard transparency — no `change`/`show … from rfl`-only bridge substituted for the flag; seamcheck reports **hidden ours = 0**.
+  - No `simp`/`unfold` of our own defs that seamcheck then flags as a hidden `ours` seam; no marker moved onto a definition; no file-level option; no `sorry`.
+  - No statement/hypothesis change — **sigdiff vs `port/cft` stays "rule 5 OK"**.
+  - The dashboard `change` soft-debt count does **not** rise (it is 0 now; Group A strictly lowers the rfl-bridge count).
+
+  ## Inventory
+
+  | # | line | declaration | kind | why the flag is there | honest approach |
+  |---|------|-------------|------|-----------------------|-----------------|
+  | 1 | 107 | `nakayamaPairing_coeffModuleIso_eq` (121-151) | `respectTransparency.types` | A-slot cup-pairing naturality via `tateCup_isTateCup.functorial` with `fA := (MonoidalClosed.pre ψ.hom).app C'` + `evalPairing_pre`. `.types` carrier clash between `coeffModuleTateHomMap`'s `(Rep.ihom A₂).obj C'` type and the Mathlib `MonoidalClosed.pre`/`ihom` internal-hom object. (`nakayamaPairing`, `evalPairing` already `@[implicit_reducible]`-tagged.) The flag-free D-slot twin `nakayamaPairing_classModuleIso_eq` (`NakayamaTateNonposResidualNTRecon.lean:304`) goes through `(Rep.ihom A).map φ.hom`/`evalPairing_map` instead. | Minimise the unminimised `Cup.tateCup` superset; add a junction lemma at the `(Rep.ihom _).obj` spelling, else re-annotate `upstream` naming `MonoidalClosed.pre`. |
+  | 2 | 154 | `nakayamaTateDualIso_coeffModuleIso_naturality` (167-186) | `respectTransparency.types` | CharacterModule-level glue over `nakayamaTateDualIso_toAddEquiv_apply` + site 1. `.types` seam is Mathlib's plain-def `CharacterModule` (`A →+ AddCircle 1`): two codomain spellings differ only at `.implicit`. Same seam as the `nakayamaTateDualIso` verdict and the flag-carrying D-slot twin `nakayamaTateDualIso_deflMor_naturality` (`DeflationForwardMorphismNTNat.lean:187`, flag at :176). | Genuine `upstream`. Try removal, confirm the `CharacterModule` mismatch, keep/sharpen the upstream annotation. |
+  | 3 | 188 | `nakayamaTatePontryaginEquiv_coeffModuleIso_naturality` (198-238) | `respectTransparency` | Flag supports ONLY the two inline `rw [show nakayamaTatePontryaginEquiv … = characterModulePontryaginDualEquiv … from rfl]` bridges (221-231) that unfold the api-lemma-verdict `nakayamaTatePontryaginEquiv`. | **Replace with the existing rfl API lemma + drop the flag.** |
+
+  ## Grouped plan (ordered by expected yield)
+
+  ### Group A (do first) — site 3, Pontryagin-form unfold
+  The proven, flag-free D-slot analogue `nakayamaTatePontryaginEquiv_deflMor_naturality` (`CFT/ClassFormations/DeflationForwardMorphismNTNat.lean:238-279`) is the same proof shape (the A-side RHS already names `multiplicativeCtsHom g` literally, so it omits the D-slot's extra `rw [show finiteHeartAInflationCMH … = multiplicativeCtsHom g]` reconciliation step) and carries **no** `respectTransparency` flag because it uses the API lemma instead of inline `rfl` bridges. Do the same here:
+  1. Replace lines 221-231 (`rw [show … from rfl, show … from rfl]`) with:
+     `rw [nakayamaTatePontryaginEquiv_apply_eq_characterModule, nakayamaTatePontryaginEquiv_apply_eq_characterModule, toAdd_ofAdd]`
+     The needed `[Finite ↥(tateCohomology A₁ (2-i))]` / `[Finite ↥(tateCohomology A₂ (2-i))]` instances are already produced by the two `have : Finite …` at lines 212-215. The remaining lines 233-238 (`rw [← characterModulePontryaginDualEquiv_naturality g …]` then the `congrArg … nakayamaTateDualIso_coeffModuleIso_naturality` finisher) are unchanged.
+  2. DELETE line 188 (`set_option backward.isDefEq.respectTransparency false in`).
+  The API lemma `nakayamaTatePontryaginEquiv_apply_eq_characterModule` (`CFT/ClassFormations/FiniteNakayamaTatePontryagin.lean:166`) is a bare `:= rfl` with no flag in its home module, so the unfold is honest and localized. Expected: −1 `set_option`, −2 `show … from rfl` rfl bridges, hidden ours stays 0. After it's green, remove this site's `construction` entry from `dashboard/annotations.json` (the declared seam is gone) and cite the existing `nakayamaTatePontryaginEquiv` api-lemma verdict (`dashboard/definitions/CFT.ClassFormations.nakayamaTatePontryaginEquiv.json`, task `port-classformations-l48-2`) in notes. No new verdict file.
+
+  ### Group B — site 1, A-slot cup-pairing `.types` carrier
+  1. Run seamcheck and read `needs_ours` — the current annotation names `CFT.Cup.tateCup` as an *unminimised superset* (verdict `difficult`, `port-cup-l22-1-1-1`: a `Classical.choose`, not taggable). Minimise to the true load-bearing constant.
+  2. If it is Mathlib `MonoidalClosed.pre`/`ihom`: add a junction/API lemma restating the `fA`-leg functorial square at the goal's `(Rep.ihom _).obj C'` spelling so a plain `rw`/`simp` closes the carrier (the mechanism that makes the D-slot twin flag-free), then drop the flag and write a `dashboard/definitions/<lemma>.json` verdict (task `port-debt-classformations-residualntasidetransport-1`).
+  3. Else re-annotate the site `upstream` naming `MonoidalClosed.pre` and keep the flag declared — a cleaner ledger reason than construction→difficult. Do NOT attempt to tag `tateCup` (difficult).
+
+  ### Group C — site 2, CharacterModule-level `.types`
+  1. Delete the flag, rebuild; expect the documented `CharacterModule` type mismatch (the `nakayamaTateDualIso` verdict's evidence string gives the exact error).
+  2. Keep the flag declared and the existing `upstream` annotation; verify/minimise its needs set (`CharacterModule`, `LinearMap.toAddMonoidHom`) so the named Mathlib decl is truly load-bearing. The real fix (retype the character codomain, cf. `CFT.FiniteReciprocity.qArrowCharacterModuleEquiv`, `NakayamaMap.lean:313`) is upstream of this module and out of per-definition budget — record as a follow-up note only.
+
+  ## Procedure
+  1. Read TechDebt Part I §8 (Defeq & transparency), §10 (erw), §13 (proof golf) on `port/cft` first; read §F40 (the policy).
+  2. Work group by group in the order A → B → C (A is the certain win; bank it first).
+  3. After each group: `lake build CFT.ClassFormations.ResidualNTAsideTransport`, then
+     `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.ResidualNTAsideTransport`
+     and read the `hidden`/`declared` rows (`needs_ours` must stay empty for anything you touched).
+  4. Per tagged/api-lemma definition you introduce, write one `dashboard/definitions/<Def>.json` verdict file with `"task": "port-debt-classformations-residualntasidetransport-1"` (format: `definition`, `verdict`, `tried` [{fix, outcome, evidence}], `reason`, `task`, `date`).
+  5. `python3 dashboard/tools/sweep_erw.py run --files CFT/ClassFormations/ResidualNTAsideTransport.lean` is allowed ONLY AFTER any tags/API lemmas, to demote what they freed — but this module has 0 `erw`, so it is a no-op here unless a new lemma you add introduces one.
+  6. Budget: PORT_STANDARD §3 — ≤ 25 tool calls per definition. These are proof/definition fixes, not a sweep.
+
+  ## Exit criteria
+  - Module green (`lake build` clean); GATE PASS; **hidden ours = 0**.
+  - `set_option` count strictly lower (target 3 → ≤ 2, ideally 1 after Groups A+B) OR every remaining site annotated with a ledger-valid cause (upstream naming a Mathlib decl, or construction whose defs have verdicts).
+  - `erw` count ≤ 0 (unchanged); `change` soft-debt count not higher (0 → 0; the two `show … from rfl` bridges removed by Group A).
+  - sigdiff vs `port/cft` = **rule 5 OK** (no statement/hypothesis change).
+  - Notes record before/after counts and a per-site outcome table, plus a `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out
+  Commit the green work (whatever groups are fully done, module building, GATE PASS), leave the task status OPEN, and write notes with: which sites are resolved, the exact remaining site/line, the next concrete step, and current before/after counts — so a fresh worker resumes without re-deriving the inventory.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/ResidualNTAsideTransport.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 0, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.

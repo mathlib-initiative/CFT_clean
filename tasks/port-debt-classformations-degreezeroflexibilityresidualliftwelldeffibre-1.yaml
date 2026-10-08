@@ -1,0 +1,86 @@
+schema_version: '1'
+id: port-debt-classformations-degreezeroflexibilityresidualliftwelldeffibre-1
+title: 'Debt reduction: CFT.ClassFormations.DegreeZeroFlexibilityResidualLiftWellDefFibre — 3 set_option, 0 erw: API-lemma
+  the order-dual membership'
+status: open
+priority: default
+depends_on: []
+summary: 'The module carries 3 scoped `backward.isDefEq.respectTransparency.types false` flags (lines 93/189/233 on mem_normWitnessSet,
+  normWitnessSet_nonempty, normWitnessFibreMap_mem), 0 erw, and 2 load-bearing change tactics. All three are the SAME seam:
+  `rw [normWitnessSet, Set.mem_ofPred_eq]` unfolds fibre membership on the order-dual-indexed component `d.val (OrderDual.toDual
+  U)`, whose carrier `residualRep (ofDual (toDual U))` equals `residualRep U` only through Mathlib''s `OrderDual` = `Equiv.refl`,
+  which plain `rw` will not unfold at `.implicit`. All three already have cause=upstream annotations, but the sibling family
+  `port-classformations-l15-3` freed four byte-identical order-dual flags honestly by routing `rw [mem_…]` through `refine
+  (mem_…).mpr`/a value-spelling membership lemma and switching `toDual_le_toDual` to `toDual_le` — so the honest reduction
+  is to repoint these proofs through a U-pinned membership API lemma, keep a flag only where the absorber test confirms the
+  Equiv.refl is irreducible, and refresh its annotation. Expected yield: 1-3 flags removed, 0 change added, 0 erw.'
+description: |
+  # Debt reduction — CFT.ClassFormations.DegreeZeroFlexibilityResidualLiftWellDefFibre
+
+  **Module:** `CFT/ClassFormations/DegreeZeroFlexibilityResidualLiftWellDefFibre.lean` (481 lines, landed via `port-classformations-l15-1`).
+  **Counts before:** 3 scoped core `set_option` (all `backward.isDefEq.respectTransparency.types false in`, lines 93 / 189 / 233) · 0 `erw` · 2 `change` (lines 336, 347, both load-bearing inside `normWitnessFibreFunctor.map_id`/`map_comp`).
+  **Task id for verdicts/annotations:** `port-debt-classformations-degreezeroflexibilityresidualliftwelldeffibre-1`.
+
+  **Edison's principle (2026-10-03, §F40):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and reduction is NOT hiding — a site counts only when the line is gone AND the proof is honest at standard transparency.
+
+  **The no-hiding test (a removal that does any of these is rejected):**
+  - Swapping the flag for a `change`/`show`-only bridge — the dashboard counts `change` as soft debt and the module's count (2) must not rise.
+  - Swapping `erw`↔flag, or moving a marker onto the definition (def-level markers are §P3 debt).
+  - `simp`/`unfold` of our own `def` (e.g. `normWitnessSet`) that seamcheck then reports as a hidden `ours` seam; a file-level option; a `sorry`.
+  - Any statement or hypothesis change — `port_gate_check.py sigdiff port/cft` on the module must print `rule 5 OK`.
+  - A kept site without a ledger-holdable reason — every surviving flag needs an `upstream` annotation naming the Mathlib decl, or a `construction` annotation whose defs have verdicts.
+
+  ## Why these flags exist (one seam, three sites)
+
+  All three sit on the identical clash. `residualInvariantsLimit` is indexed over the order-dual `(OpenNormalSubgroup G)ᵒᵈ`, so `d.val (OrderDual.toDual U)` has carrier `F.residualRep (OrderDual.ofDual (OrderDual.toDual U))`, which equals `F.residualRep U` only through Mathlib's `OrderDual` type synonym (`toDual`/`ofDual = Equiv.refl`, a plain-def round-trip). Each proof opens by unfolding the fibre membership with `rw [normWitnessSet, Set.mem_ofPred_eq]`; that `rw`'s motive/type-correctness check runs at `.implicit`, which will not unfold the `Equiv.refl`, so it fails. `respectTransparency.types false` raises the check to `.default`.
+
+  All three already carry `cause: upstream` annotations (needs `Equiv.refl`, `OrderDual.ofDual`, `OrderDual.toDual`). They are a ledger-holdable reason — but the sibling family `port-classformations-l15-3` freed **four** byte-identical order-dual flags honestly by routing `rw [mem_…]` through `refine (mem_…).mpr`/a value-spelling membership lemma and keeping the index un-round-tripped. So the first move is to attempt the honest repoint, not to accept the existing annotation.
+
+  ## Inventory
+
+  | Line | Declaration | Kind | Seam |
+  |---|---|---|---|
+  | 93 | `mem_normWitnessSet` | respectTransparency.types | `rw [normWitnessSet, Set.mem_ofPred_eq, normWitnessTarget, residualInvariantsToInvariants_coe]` unfolds membership on `d.val (toDual U)`; order-dual carrier. |
+  | 189 | `normWitnessSet_nonempty` | respectTransparency.types | closing `rw [normWitnessSet, Set.mem_ofPred_eq]; exact hval` on the same order-dual component. |
+  | 233 | `normWitnessFibreMap_mem` | respectTransparency.types | `rw [normWitnessSet, Set.mem_ofPred_eq] at hw ⊢` (both V and U indices) + `hVU := OrderDual.toDual_le_toDual.mpr h` round-trips the index so the coherence `_coe` rewrites miss. |
+
+  Existing ledger: three `@[implicit_reducible]` wrapper defs already tagged with verdicts (`normWitnessObj`, `normWitnessFibreMap`, `normWitnessFibreFunctor`, all `tagged`, task `port-classformations-l15-1`); three `cause: upstream` annotations (one per site above). The module has **no** `dashboard/seam-baseline.json` entry — treat it as unmeasured: run seamcheck to establish its own rows before editing (§8 "Tags come in families").
+
+  ## Grouped plan (ordered by yield)
+
+  1. **Order-dual membership-unfold seam (sites 93, 189, 233).** Highest yield. Make `mem_normWitnessSet` seam-free first (it is the natural value-spelling membership API: RHS already uses the U-pinned `normWitnessTarget`). Reach the unfolded predicate as a term (`Set.mem_ofPred_eq` applied, `exact (…).symm.trans h`, `-l21-1`) or ascribe `(d.val (toDual U) : <residualRep U>)` inside the proof (`-l09-2`), instead of a type-constructing `rw`. Where `normWitnessSet_nonempty`'s raw `hval` value form does not meet `mem_normWitnessSet`'s `layerNorm = normWitnessTarget` form, add one U-pinned value-membership lemma (with a verdict) and close with `Set.nonempty_of_mem (lemma.mpr hval)` (`-l25-1`, `-l15-3`).
+  2. **Index spelling in `normWitnessFibreMap_mem` (site 233).** After Group 1. Switch `hVU` to `OrderDual.toDual_le.mpr h` (`-l26-1`); repoint both opening membership unfolds to the Group-1 lemma at V and U; restate any coherence `_coe` (`residualInvariantsTransition_coe`, `residualNormTransitionMap_coe`) that still misses at the consumer spelling with full explicit args (`-l27-1`).
+  3. **Absorber-test survivors + ledger closure (sites 93, 189, 233).** `with_implicit` each removal (§C18). Any site that genuinely survives keeps its flag and gets its existing `cause: upstream` annotation refreshed with the new build-verified note. One `dashboard/definitions/<def>.json` verdict per new API lemma / tagged def.
+
+  ## Procedure
+
+  1. Read TechDebt Part I **§8** (defeq & transparency — especially the order-dual field notes ~lines 1298-1366 and the "before reaching for `respectTransparency.types false`, repoint the ladder" note ~1479), **§10** (preference order), **§13** (proof golf). Read PORT_STANDARD **§3** (per-definition attempt budget: ≤ 25 tool calls, ≤ 1 session per load-bearing definition; a verdict is a prescription, not a licence). Read the three `...WellDefFibre::...` annotations in `dashboard/annotations.json` and the three `normWitness*` verdicts in `dashboard/definitions/`.
+  2. Establish the baseline: `git grep -c` the three patterns; `lake build CFT.ClassFormations.DegreeZeroFlexibilityResidualLiftWellDefFibre`; `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.DegreeZeroFlexibilityResidualLiftWellDefFibre` and record every row with a non-empty `needs_ours` (declared and undeclared), per §F43.
+  3. Work **group by group**. After each group: `lake build …` then rerun the seamcheck command and read `hidden`/`declared` and `needs_ours`. Absorber-test each flag you remove.
+  4. Write one `dashboard/definitions/<def>.json` verdict per tagged def / new API lemma, task `port-debt-classformations-degreezeroflexibilityresidualliftwelldeffibre-1`.
+  5. `dashboard/tools/sweep_erw.py run --files CFT/ClassFormations/DegreeZeroFlexibilityResidualLiftWellDefFibre.lean` is allowed only AFTER tags/API lemmas exist — here there are 0 `erw`, so it is a no-op; record that.
+  6. Before reporting, run the gate as the orchestrator does (`PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh`, §F42) and `port_gate_check.py sigdiff port/cft`; list the module's undeclared non-empty-`needs_ours` rows before/after (§F43 — the gate's `hidden ours` is a change measure, not the module's own inventory).
+
+  ## Exit criteria
+
+  - Module green (`lake build` clean) and **GATE PASS**.
+  - **Hidden `ours` = 0** in the gate both times; the module's own undeclared `needs_ours` rows listed before/after and each decided.
+  - `set_option` count **strictly lower**, OR every remaining site annotated with a cause the ledger can hold (`upstream` naming the Mathlib decl, or `construction` with definition verdicts).
+  - `change` count **not higher** (≤ 2); `erw` count not higher (= 0).
+  - `sigdiff` vs `port/cft` prints **rule 5 OK** (no statement/hypothesis change).
+  - Notes record before/after counts and a **per-site outcome table** (removed / kept+annotated, with the mechanism), plus a `Lessons:` block of 1-5 bullets.
+
+  ## If a session runs out
+
+  Commit the green work (whatever built + passed on the last successful `lake build`), leave the task status open, and write notes with before/after counts, the per-site outcome table so far, and exactly what remains (which site, which approach was mid-flight). Never leave the module red; never land a `change`/`show` bridge or a def-level marker as a stopgap.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/DegreeZeroFlexibilityResidualLiftWellDefFibre.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 2, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.

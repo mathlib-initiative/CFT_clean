@@ -172,6 +172,38 @@
   "task": "port-debt-duality-presentationhomologyiso-1",
   "date": "2026-10-06"
  },
+ "CFT.Duality.TateNegHomologyIsoSc::upstream::correction_tail_eq": {
+  "cause": "upstream",
+  "needs": [
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.X",
+   "CochainComplex.ConnectData.d",
+   "CochainComplex.ConnectData.restrictionLEIso",
+   "HomologicalComplex.restriction",
+   "HomologicalComplex.restrictionXIso",
+   "HomologicalComplex.restriction.sc'Iso",
+   "HomologicalComplex.shortComplexFunctor'"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-duality-tateneghomologyisosc-1): the `respectTransparency` flag is removed and the proof compiles at default settings. The cancellation now goes through the ForMathlib transport lemma `HomologicalComplex.homologyMapIso_inv_homologyIsoSc'_inv_homologyMap` (instead of `ext <;> simp [restriction.sc'Iso, restrictionXIso, restrictionLEIso, restriction, shortComplexFunctor']` unfolding Mathlib defs), the generated `@[simps]` lemmas `restriction.sc'Iso_inv_τᵢ`/`ConnectData.restrictionLEIso_hom_f` + `eqToHom_trans`/`eqToHom_refl` per component, and the generic private lemma `homologyMap_comp_eq_of_eq_id`, whose instantiation crosses the junction by default-transparency unification. The stored term still fails the `.implicit` re-check with a Mathlib-only load-bearing set (seamcheck .lake/seams-after.json: needs_ours = [], row NOT-CAPTURED, err at `HomologicalComplex.restrictionXIso … (ComplexShape.embeddingUpIntLE (-1))`): the statement itself equates a map out of `((tateComplex M).sc' (-(m+2)-1) …).homology` with one out of `((inhomogeneousChains M).sc' (m+2) …).homology`, equal only after unfolding Mathlib's `CochainComplex.ConnectData.{cochainComplex,X,d}` (flag-free build: `Application type mismatch … (sc' (tateComplex M) …) vs (shortComplexFunctor' … (m+1+1) (m+1) (m+1-1)).obj (inhomogeneousChains M)`). Fix upstream: Mathlib `tateComplex_X_negSucc`-style identification isos (or reducible `ConnectData.X`), then the statement can be typed honestly.",
+  "task": "port-debt-duality-tateneghomologyisosc-1",
+  "date": "2026-10-07"
+ },
+ "CFT.Duality.TateNegHomologyIsoSc::upstream::tateNegIsoHomology_hom_eq_homologyIsoSc'_comp'": {
+  "cause": "upstream",
+  "needs": [
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.X",
+   "CochainComplex.ConnectData.d",
+   "HomologicalComplex.homologyFunctor",
+   "HomologicalComplex.shortComplexFunctor'",
+   "tateComplexFunctor",
+   "tateCohomologyFunctor",
+   "groupHomology"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-duality-tateneghomologyisosc-1): the `respectTransparency` flag is removed; the closing `rw [Category.assoc]; congr 1` is replaced by `homologyIsoSc'_inv_congr` (inverse form of `homologyIsoSc'_hom_congr`, reindexing `m+1+1`/`m+1-1` to `m+2`/`m`) and the generic private lemma `comp_eqToHom_comp_eqToHom_comp`, instantiated across the junction by default-transparency unification. The stored term still fails the `.implicit` re-check with a Mathlib-only load-bearing set (seamcheck .lake/seams-after.json: needs_ours = [], needs = the list above; the `Eq.mpr`/`eqToHom` of the old `congr 1` closer are gone). Statement-level seam: the RHS composes a `(tateComplex M).sc'`-typed `homologyIsoSc'.hom` with an `(inhomogeneousChains M).sc'`-typed `.inv` (flag-free `rw [Category.assoc]`: `Application type mismatch … (sc' (inhomogeneousChains M) (m+1+1) (m+1) (m+1-1)).homology … expected (sc' (tateComplex M) (-(↑(m+1)+1)-1) …).homology`), and the LHS `tateNegIsoHomology … .hom` lives on `(tateCohomologyFunctor _).obj M`. Fix upstream: `tateCohomologyFunctor_obj` reducible object lemma and `tateComplex_X_negSucc`-style identification isos (Part IV cure of the `ConnectData`/`tateCohomologyFunctor` spellings).",
+  "task": "port-debt-duality-tateneghomologyisosc-1",
+  "date": "2026-10-07"
+ },
  "CFT.Foundations.ChangeCompat::upstream::conj_res": {
   "cause": "upstream",
   "needs": [
@@ -3664,38 +3696,6 @@
    "task": "port-debt-profinitecohomology-deflation-1",
    "date": "2026-10-07"
   },
-  "CFT.Duality.TateNegHomologyIsoSc::backward.isDefEq.respectTransparency=false::correction_tail_eq": {
-   "cause": "upstream",
-   "needs": [
-    "HomologicalComplex.restriction",
-    "HomologicalComplex.sc'",
-    "HomologicalComplex.homologyIsoSc'",
-    "HomologicalComplex.restriction.sc'Iso",
-    "CochainComplex.ConnectData.restrictionLEIso",
-    "ShortComplex.homologyMap_id"
-   ],
-   "reason": "Ported from cft with the same flag on the same declaration (port task port-duality-l01-1). Partially unwound here: the three `embeddingUpIntLE` index side goals now go through Mathlib's generated `ComplexShape.embeddingUpIntLE_f` instead of `simp [ComplexShape.embeddingUpIntLE]` (which unfolded the `ComplexShape.Embedding.mk'` literal), so they no longer need the flag. What is left is Mathlib-side unification only: with the flag off, `ext <;> simp` leaves the `τ₁` component of `ShortComplex.isoMk (eqToIso _) _ _ ≫ shortComplexFunctor'.map restrictionLEIso.hom = 𝟙` open, and the following `rw [ShortComplex.homologyMap_id]` fails with `did not find ShortComplex.homologyMap (𝟙 ?S)` on a goal that displays exactly that term — the `HasHomology`/`CategoryWithHomology` instance arguments of `(tateComplex M).sc' …` and `((tateComplex M).restriction e).sc' …` agree only after unfolding Mathlib's `restriction`/`sc'`. No CFT definition is load-bearing: dashboard/tools/seamcheck.py reports no failures among the declarations it checks in this module at .implicit transparency (its `internalName` filter skips names containing `_eq_`, so this declaration is not itself machine-checked; the labels above rest on the enumerated `needs`, all Mathlib, and on `CFT.ProfiniteCohomology.tateNegIsoHomology` being a reducible `abbrev`).",
-   "fix": "Needs a Mathlib-side lemma identifying `((K.restriction e).sc' i j k)` with `K.sc' (e.f i) (e.f j) (e.f k)` as short complexes with their homology data (i.e. an API form of `HomologicalComplex.restriction.sc'Iso` usable by `rw`), or the upstream `restrictionHomologyIso` compatibility lemma; then the cancellation is a rewrite, not a defeq.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [],
-   "task": "port-duality-l01-1"
-  },
-  "CFT.Duality.TateNegHomologyIsoSc::backward.isDefEq.respectTransparency=false::tateNegIsoHomology_hom_eq_homologyIsoSc'_comp'": {
-   "cause": "upstream",
-   "needs": [
-    "HomologicalComplex.sc'",
-    "HomologicalComplex.homologyIsoSc'",
-    "HomologicalComplex.restriction",
-    "groupHomology.inhomogeneousChains"
-   ],
-   "reason": "Ported from cft with the same flag on the same declaration (port task port-duality-l01-1). With the flag off the closing `rw [Category.assoc]` fails to find `(?f ≫ ?g) ≫ ?h` in a goal that displays exactly that shape: the two `homologyIsoSc'` endpoints are typed over `(tateComplex M).sc' (-(m+2)) …` and `(inhomogeneousChains M).sc' (m+2) …`, which are equal only after unfolding Mathlib's `restriction`/`sc'`. No CFT definition unfolds (seamcheck reports no failures among the declarations it checks in this module; its `internalName` filter skips names containing `_eq_`, so this declaration is not machine-checked — the label rests on the enumerated `needs`, all Mathlib, plus the reducible CFT `abbrev` `tateNegIsoHomology`).",
-   "fix": "Same upstream lemma as `correction_tail_eq`; with an `sc'`-level restriction iso stated as a rewrite rule both declarations lose the flag.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [],
-   "task": "port-duality-l01-1"
-  },
   "CFT.ProfiniteCohomology.TateCorestrictionLimit::backward.isDefEq.respectTransparency.types=false::shapiroTateNeg_deflationTateNeg_square": {
    "cause": "upstream",
    "needs": [
@@ -5357,24 +5357,6 @@
    "Function.Injective"
   ],
   "note": "Declared per-declaration `.types` knob kept from port-source: without it the `AddEquiv.apply_symm_apply` rewrite fails (`rewrite` failed: Did not find an occurrence of the pattern). seamcheck load-bearing set is Mathlib only (CategoryTheory.ihom, Function.Injective), no CFT definition."
- },
- "CFT.Duality.TateNegHomologyIsoSc::backward.isDefEq.respectTransparency=false::correction_tail_eq": {
-  "cause": "upstream",
-  "needs": [
-   "CochainComplex.ConnectData.restrictionLEIso"
-  ],
-  "note": "Measured in task port-ledger-hygiene-1 (seamcheck on the built module, .lake/hygiene-seams.json; `needs` = the row's load-bearing set minus dashboard/convention.json, no `CFT.*` constant). Marker load-bearing for elaboration: a copy of the module with the module's unannotated markers blanked (`lake env lean`, .lake/deadtest.py) errors inside this declaration (lines 178, 183). Mathlib's `CochainComplex.ConnectData.restrictionLEIso` must unfold.",
-  "task": "port-ledger-hygiene-1",
-  "date": "2026-10-01"
- },
- "CFT.Duality.TateNegHomologyIsoSc::backward.isDefEq.respectTransparency=false::tateNegIsoHomology_hom_eq_homologyIsoSc'_comp'": {
-  "cause": "upstream",
-  "needs": [
-   "tateCohomologyFunctor"
-  ],
-  "note": "Measured in task port-ledger-hygiene-1 (seamcheck on the built module, .lake/hygiene-seams.json; `needs` = the row's load-bearing set minus dashboard/convention.json, no `CFT.*` constant). Marker load-bearing for elaboration: a copy of the module with the module's unannotated markers blanked (`lake env lean`, .lake/deadtest.py) errors inside this declaration (line 220). Mathlib's `tateCohomologyFunctor` must unfold.",
-  "task": "port-ledger-hygiene-1",
-  "date": "2026-10-01"
  },
  "CFT.ProfiniteCohomology.ContinuousInfResDimShiftSES::backward.isDefEq.respectTransparency=false::layerInfResSESaX1CohLeftIso": {
   "cause": "upstream",

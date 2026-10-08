@@ -5,6 +5,7 @@ Authors: CFT contributors
 -/
 import CFT.ProfiniteCohomology.Homology
 import CFT.HomologicalAlgebra.HomologyIsoSc
+import CFT.ForMathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 import Mathlib.Algebra.Homology.Embedding.RestrictionHomology
 
 /-!
@@ -124,21 +125,22 @@ private lemma homologyIsoSc'_hom_congr {ι : Type*} {cc : ComplexShape ι} {D : 
       = (K.homologyIsoSc' i₂ j l₂ p₂ q₂).hom ≫ eqToHom (by rw [hi, hl]) := by
   subst hi hl; simp
 
-set_option backward.isDefEq.respectTransparency false in
--- Declared seam (`upstream`; annotation
--- key `CFT.Duality.TateNegHomologyIsoSc::backward.isDefEq.respectTransparency=false`
--- `::correction_tail_eq`).
--- Removal attempt (this session): the three `embeddingUpIntLE` index side goals no longer need the
--- flag — they now go through Mathlib's generated `ComplexShape.embeddingUpIntLE_f` instead of
--- `simp [ComplexShape.embeddingUpIntLE]` (unfolding the `Embedding.mk'` literal).  What remains is
--- purely Mathlib-side unification: with the flag off, `ext <;> simp` leaves the `τ₁` component of
--- `ShortComplex.isoMk (eqToIso _) … ≫ shortComplexFunctor'.map restrictionLEIso.hom = 𝟙` open, and
--- the following `rw [ShortComplex.homologyMap_id]` then fails with "did not find
--- `ShortComplex.homologyMap (𝟙 ?S)`" on a goal that displays exactly that term — the mismatch is in
--- `HasHomology`/`CategoryWithHomology` instance arguments of `(tateComplex M).sc' …` versus
--- `((tateComplex M).restriction e).sc' …`, which agree only up to unfolding `restriction`, `sc'`,
--- `homologyIsoSc'`. No CFT definition is load-bearing (`seamcheck` reports this module clean at
--- `.implicit` with the flag on), so the seam is Mathlib's `restriction`/`sc'` design, not ours.
+/-- A short-complex endomorphism equal to the identity induces the identity on homology, stated
+with the endomorphism's two endpoints unified once (so it can be applied to a map whose source and
+target short complexes agree only up to unfolding). -/
+private lemma homologyMap_comp_eq_of_eq_id {D : Type*} [Category D] [Limits.HasZeroMorphisms D]
+    {S : ShortComplex D} [S.HasHomology] {Z : D} (f : S ⟶ S) (hf : f = 𝟙 S)
+    (g : S.homology ⟶ Z) : ShortComplex.homologyMap f ≫ g = g := by
+  rw [hf, ShortComplex.homologyMap_id, Category.id_comp]
+
+-- Statement-level seam (annotation key
+-- `CFT.Duality.TateNegHomologyIsoSc::upstream::correction_tail_eq`): the two sides are typed over
+-- `((tateComplex M).sc' …).homology` resp. `((inhomogeneousChains M).sc' …).homology`, which agree
+-- only after unfolding Mathlib's `CochainComplex.ConnectData.cochainComplex`/`X`/`d`.  No flag: the
+-- cancellation goes through the ForMathlib transport lemma
+-- `homologyMapIso_inv_homologyIsoSc'_inv_homologyMap`, the generated `@[simps]` lemmas of
+-- `restriction.sc'Iso`/`restrictionLEIso`, and `homologyMap_comp_eq_of_eq_id`, whose
+-- instantiation crosses the junction once by default-transparency unification.
 private lemma correction_tail_eq (m : ℕ) :
     (ShortComplex.homologyMapIso
         (HomologicalComplex.restriction.sc'Iso (tateComplex M)
@@ -154,41 +156,57 @@ private lemma correction_tail_eq (m : ℕ) :
         ≫ HomologicalComplex.homologyMap (tateComplexConnectData M).restrictionLEIso.hom (m + 1)
       = ((groupHomology.inhomogeneousChains M).homologyIsoSc'
           (m + 1 + 1) (m + 1) (m + 1 - 1) (by simp) (by simp)).inv := by
-  rw [CFT.HomologicalAlgebra.homologyIsoSc'_inv_comp_homologyMap
-        (tateComplexConnectData M).restrictionLEIso.hom (m + 1 + 1) (m + 1) (m + 1 - 1)
-        (by simp) (by simp), ← Category.assoc,
-    show (ShortComplex.homologyMapIso
-            (HomologicalComplex.restriction.sc'Iso (tateComplex M)
-              (ComplexShape.embeddingUpIntLE (-1)) (m + 1 + 1) (m + 1) (m + 1 - 1)
-              (i' := -((↑(m + 1) : ℤ) + 1) - 1) (j' := -((↑(m + 1) : ℤ) + 1))
-              (k' := -((↑(m + 1) : ℤ) + 1) + 1) _ _ _ _ _)).inv
-          = ShortComplex.homologyMap
-              (HomologicalComplex.restriction.sc'Iso (tateComplex M)
-                (ComplexShape.embeddingUpIntLE (-1)) (m + 1 + 1) (m + 1) (m + 1 - 1)
-                (i' := -((↑(m + 1) : ℤ) + 1) - 1) (j' := -((↑(m + 1) : ℤ) + 1))
-                (k' := -((↑(m + 1) : ℤ) + 1) + 1) _ _ _ _ _).inv from rfl,
-    ← ShortComplex.homologyMap_comp,
-    show (HomologicalComplex.restriction.sc'Iso (tateComplex M)
-            (ComplexShape.embeddingUpIntLE (-1)) (m + 1 + 1) (m + 1) (m + 1 - 1)
-            (i' := -((↑(m + 1) : ℤ) + 1) - 1) (j' := -((↑(m + 1) : ℤ) + 1))
-            (k' := -((↑(m + 1) : ℤ) + 1) + 1) _ _ _ _ _).inv
-          ≫ (HomologicalComplex.shortComplexFunctor' (ModuleCat R) (ComplexShape.down ℕ)
-              (m + 1 + 1) (m + 1) (m + 1 - 1)).map
-              (tateComplexConnectData M).restrictionLEIso.hom
-        = 𝟙 _ from by
-          ext <;>
-            simp [HomologicalComplex.restriction.sc'Iso, HomologicalComplex.restrictionXIso,
-              CochainComplex.ConnectData.restrictionLEIso, HomologicalComplex.restriction,
-              HomologicalComplex.shortComplexFunctor'],
-    ShortComplex.homologyMap_id, Category.id_comp]
+  refine (HomologicalComplex.homologyMapIso_inv_homologyIsoSc'_inv_homologyMap _ _ _ _ _
+    (tateComplexConnectData M).restrictionLEIso _).trans ?_
+  -- the transported short-complex iso is componentwise a composite of two `eqToHom`s
+  have hY : (((HomologicalComplex.shortComplexFunctor' (ModuleCat R) (ComplexShape.down ℕ)
+      (m + 1 + 1) (m + 1) (m + 1 - 1)).mapIso (tateComplexConnectData M).restrictionLEIso).symm ≪≫
+      HomologicalComplex.restriction.sc'Iso (tateComplex M)
+          (ComplexShape.embeddingUpIntLE (-1)) (m + 1 + 1) (m + 1) (m + 1 - 1)
+          (i' := -((↑(m + 1) : ℤ) + 1) - 1) (j' := -((↑(m + 1) : ℤ) + 1))
+          (k' := -((↑(m + 1) : ℤ) + 1) + 1)
+          (by simp [ComplexShape.embeddingUpIntLE_f]; ring)
+          (by simp [ComplexShape.embeddingUpIntLE_f]; ring)
+          (by simp [ComplexShape.embeddingUpIntLE_f]; ring)
+          (by rw [CochainComplex.prev]) (by rw [CochainComplex.next])).inv = 𝟙 _ := by
+    refine ShortComplex.hom_ext _ _ ?_ ?_ ?_ <;>
+      simp only [Iso.trans_inv, Iso.symm_inv, Functor.mapIso_hom, ShortComplex.comp_τ₁,
+        ShortComplex.comp_τ₂, ShortComplex.comp_τ₃, ShortComplex.id_τ₁, ShortComplex.id_τ₂,
+        ShortComplex.id_τ₃, HomologicalComplex.restriction.sc'Iso_inv_τ₁,
+        HomologicalComplex.restriction.sc'Iso_inv_τ₂, HomologicalComplex.restriction.sc'Iso_inv_τ₃,
+        HomologicalComplex.shortComplexFunctor'_map_τ₁,
+        HomologicalComplex.shortComplexFunctor'_map_τ₂,
+        HomologicalComplex.shortComplexFunctor'_map_τ₃,
+        CochainComplex.ConnectData.restrictionLEIso_hom_f, HomologicalComplex.restrictionXIso,
+        eqToIso.inv, eqToIso.hom] <;>
+      exact (eqToHom_trans _ _).trans (eqToHom_refl _ _)
+  exact homologyMap_comp_eq_of_eq_id _ hY _
 
-set_option backward.isDefEq.respectTransparency false in
--- Declared seam (`upstream`; annotation key ending
--- `::tateNegIsoHomology_hom_eq_homologyIsoSc'_comp'`).  Same cross-boundary reindexing as
--- `correction_tail_eq`: with the flag off the closing `rw [Category.assoc]` fails to see
--- `(?f ≫ ?g) ≫ ?h` in a goal that displays exactly that shape, because the two `homologyIsoSc'`
--- endpoints are typed over `(tateComplex M).sc'` and `(inhomogeneousChains M).sc'`, equal only
--- after unfolding Mathlib's `restriction`/`sc'`. Again no CFT definition unfolds.
+/-- The inverse form of `homologyIsoSc'_hom_congr`. -/
+private lemma homologyIsoSc'_inv_congr {ι : Type*} {cc : ComplexShape ι} {D : Type*}
+    [CategoryTheory.Category D] [CategoryTheory.Limits.HasZeroMorphisms D]
+    [CategoryTheory.CategoryWithHomology D] (K : HomologicalComplex D cc)
+    {i₁ i₂ j l₁ l₂ : ι} (hi : i₁ = i₂) (hl : l₁ = l₂)
+    (p₁ : cc.prev j = i₁) (q₁ : cc.next j = l₁) (p₂ : cc.prev j = i₂) (q₂ : cc.next j = l₂) :
+    (K.homologyIsoSc' i₁ j l₁ p₁ q₁).inv
+      = eqToHom (by rw [hi, hl]) ≫ (K.homologyIsoSc' i₂ j l₂ p₂ q₂).inv := by
+  subst hi hl; simp
+
+/-- Two mutually inverse `eqToHom`s cancel between `a` and `b`, stated with the middle object
+unified once (so it can be applied where the two spellings of that object agree only up to
+unfolding). -/
+private lemma comp_eqToHom_comp_eqToHom_comp {D : Type*} [Category D] {W X Y Z : D}
+    (a : W ⟶ X) (h : X = Y) (h' : Y = X) (b : X ⟶ Z) :
+    (a ≫ eqToHom h) ≫ eqToHom h' ≫ b = a ≫ b := by
+  simp
+
+-- Statement-level seam (annotation key ending
+-- `::upstream::tateNegIsoHomology_hom_eq_homologyIsoSc'_comp'`): the statement composes a
+-- `(tateComplex M).sc'`-typed `homologyIsoSc'.hom` with an `(inhomogeneousChains M).sc'`-typed
+-- `.inv`, and its LHS lives on `(tateCohomologyFunctor _).obj M`;
+-- the spellings agree only after unfolding Mathlib's `ConnectData.cochainComplex`/`X`/`d`,
+-- `tateCohomologyFunctor`, `groupHomology`.  No flag: the closing cancellation is the generic
+-- `comp_eqToHom_comp_eqToHom_comp`, instantiated across the junction.
 /-- **Bridge identity (step 1b), reconciled `.succ`-decomposed form.**
 
 With `n = m + 1`, the `tateComplex M`-side `homologyIsoSc'` and the
@@ -217,7 +235,9 @@ theorem tateNegIsoHomology_hom_eq_homologyIsoSc'_comp' (m : ℕ) :
       (show (-((↑(m + 1) : ℤ) + 1)) + 1 = -((↑m : ℤ) + 1) by push_cast; ring) _ _
       (by rw [CochainComplex.prev]; push_cast; ring)
       (by rw [CochainComplex.next]; push_cast; ring),
-    Category.assoc]
-  congr 1
+    homologyIsoSc'_inv_congr (groupHomology.inhomogeneousChains M)
+      (show m + 1 + 1 = m + 2 from rfl) (show m + 1 - 1 = m by simp) _ _
+      (ChainComplex.prev ℕ (m + 1)) (ChainComplex.next_nat_succ m)]
+  exact comp_eqToHom_comp_eqToHom_comp _ _ _ _
 
 end CFT.Duality

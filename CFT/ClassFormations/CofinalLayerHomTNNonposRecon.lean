@@ -126,6 +126,15 @@ lemma ihom_mapIso_hom_hom_apply {X Y Z : Rep k G0} (g : Y ≅ Z)
       = g.hom.hom.toLinearMap (h x) :=
   rfl
 
+/-- **Junction between Mathlib's two internal-hom spellings on `Rep`.**  The bundled
+`Rep.ihom X` is, by the `MonoidalClosed (Rep k G0)` instance, the right adjoint
+`ihom X`; rewriting with this lemma moves a `Rep.ihom`-spelled goal onto the
+`CategoryTheory.ihom` carrier where `MonoidalClosed.pre_naturality` and
+`Functor.map_comp` are stated, so plain `rw`/`simp` traverse the gap. -/
+-- blueprint.tex tn:nakayama-tate (Hom form) — the internal hom of `Rep` (spelling junction)
+lemma rep_ihom_eq_ihom (X : Rep k G0) : Rep.ihom X = ihom X :=
+  rfl
+
 end IhomActionLemmas
 
 variable {G : Type}

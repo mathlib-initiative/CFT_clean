@@ -88,35 +88,27 @@ lemma cofinalNonposCoeffTransport_hom_comp_ihom_map (A C : Rep ℤ G) (V W : Ope
       = (MonoidalClosed.pre (residualCoeffReconIsoA A W V hVW hfixA).hom).app
           (Rep.quotientToInvariants (Rep.quotientToInvariants C (V : Subgroup G))
             ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G)))) := by
-  -- The `ihom`/`MonoidalClosed.pre` naturality rewrite below matches the `Rep.res q̄` carriers
-  -- only with the BUMP A.1 `respectTransparency.types` relaxation (removing it: the `erw`
-  -- finds no occurrence of the `pre.naturality` pattern).
-  set_option backward.isDefEq.respectTransparency.types false in
+  -- `rep_ihom_eq_ihom` moves every `Rep.ihom` onto the `CategoryTheory.ihom` carrier on which
+  -- `MonoidalClosed.pre_naturality` and `Functor.map_comp` are stated.
   rw [cofinalNonposCoeffTransport]
-  simp only [Iso.trans_hom, Functor.mapIso_hom, ihomPreIso, Iso.symm_hom, Category.assoc,
-    cofinalNonposReducedQuot]
-  erw [← (MonoidalClosed.pre (residualCoeffReconIsoA A W V hVW hfixA).hom).naturality
-      (residualCoeffReconIsoC C W V hVW hfixC).hom]
-  rw [show (Rep.ihom (Rep.quotientToInvariants (Rep.quotientToInvariants A (V : Subgroup G))
-          ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))))).map
-        (residualCoeffReconIsoC C W V hVW hfixC).inv
-      = (ihom (Rep.quotientToInvariants (Rep.quotientToInvariants A (V : Subgroup G))
-          ((V : Subgroup G).map (QuotientGroup.mk' (V : Subgroup G))))).map
-        (residualCoeffReconIsoC C W V hVW hfixC).inv from rfl]
-  erw [← CategoryTheory.Functor.map_comp_assoc]
-  rw [Iso.inv_hom_id, CategoryTheory.Functor.map_id]
+  simp only [rep_ihom_eq_ihom, Iso.trans_hom, Functor.mapIso_hom, ihomPreIso, Iso.symm_hom,
+    Category.assoc, cofinalNonposReducedQuot]
+  rw [← (MonoidalClosed.pre (residualCoeffReconIsoA A W V hVW hfixA).hom).naturality
+      (residualCoeffReconIsoC C W V hVW hfixC).hom, ← CategoryTheory.Functor.map_comp_assoc,
+    Iso.inv_hom_id, CategoryTheory.Functor.map_id]
   exact Category.id_comp _
 
 variable (A : Rep ℤ G) [Module.Finite ℤ A] [Module.Free ℤ A] (hA : IsDiscrete A)
   {C : Rep ℤ G} (fm : FormationModule C)
 
-set_option maxHeartbeats 800000 in
+set_option maxHeartbeats 600000 in
 -- The `maxHeartbeats` bump is needed because the STEP-1 `residualNakayamaTatePontryaginEquiv_eq`
 -- unfolding and the STEP-2 `nakayamaTatePontryaginEquiv_deflation_naturality` rewrite both
 -- `whnf`-reduce the `@[implicit_reducible]` def `cofinalNonposReducedQuot` inside the `Rep.res q̄`
 -- doubly-fixed coefficient objects; the transport API (TRANSPORT-API.md) does not cover this
--- change-of-quotient deflation intertwining.  Classified slow (not a loop): fails at 400000
--- (`whnf` timeout, measured 2026-10), passes at 800000.
+-- change-of-quotient deflation intertwining.  Classified slow (not a loop): fails at 500000
+-- (`whnf` timeout, measured 2026-10), passes at 600000; the profiler puts the bulk in the
+-- endgame `rw`/`exact` (≈2.3 s / ≈4.6 s of ≈12 s tactic time).
 omit [TotallyDisconnectedSpace G] in
 -- Long proof (≈155 lines incl. comments); three questions (PORT_STANDARD.md §3 rule 6):
 -- * Is the length necessary?  The logic is two `residualNakayamaTatePontryaginEquiv_eq`
@@ -130,10 +122,11 @@ omit [TotallyDisconnectedSpace G] in
 -- * Extract / fix a construction?  Extracted: `module_free_fixedRep_nonpos` (invariants of a
 --   finite free module are free, −45 lines, replacing the inline Noetherian/torsion-free
 --   argument) and `cofinalNonposCoeffTransport_hom_comp_ihom_map` (the Rep-level bridge
---   `hbridgeRep`, −30 lines; it carries the only `respectTransparency.types` relaxation,
---   previously on this whole theorem).  What would shorten the rest is a bundled "residual
---   layer" structure carrying the double-fixed modules and their instances — a construction
---   change across the residual modules, out of scope for a port.
+--   `hbridgeRep`, −30 lines; flag-free via the `rep_ihom_eq_ihom` spelling junction,
+--   previously a `respectTransparency.types` relaxation on this whole theorem).
+--   What would shorten the rest is a bundled "residual layer" structure carrying the
+--   double-fixed modules and their instances — a construction change across the residual
+--   modules, out of scope for a port.
 -- * Suboptimal or circular?  No: a direct rewrite chain through landed lemmas, no circularity.
 /-- **Nonpos residual-clause deliverable lemma** (`i ≤ 0`, `-3-2`).  See module
 docstring; DEFLATION mirror of the pos deliverable `-1-1-1-3-3-3-3`. -/
@@ -383,7 +376,7 @@ theorem cofinalNonposLayerResidualNTEquiv_naturality (i : ℤ) (hi : i ≤ 0)
   -- fundamental class matched to `cV`'s under `(tateCohomologyFunctor 2).map φ.hom`.
   -- Both `hcompat` and `hcrux` are obtained by *application* of pre-elaborated generic
   -- lemmas (ELABORATION.md technique 11) so their giant Tate-Hom types are inferred,
-  -- not re-elaborated inline (which alone overflows the 800k budget).
+  -- not re-elaborated inline (which alone overflows the heartbeat budget).
   have hcompat := classIsoCocycle_hcompat_symm φ (cofinalResidualCocycleLayer fm V.obj)
   -- `hcrux`: the class-module Hom-transport along `φ` precomposed with the coefficient
   -- transport `T_V` equals the module-argument Hom-transport along `ψ` (from `hbridgeRep`).

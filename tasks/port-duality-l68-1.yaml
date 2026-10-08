@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l68-1
 title: "Port 2 Duality module(s), import level 68, slab 19: FiniteLayerPairingReconcileNonpos, FiniteLayerPairingReconcilePos"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l23-1, port-classformations-l49-3, port-classformations-l58-1, port-classformations-l59-1, port-classformations-l60-1, port-classformations-l65-1, port-classformations-l66-1, port-duality-l49-3, port-duality-l50-3, port-duality-l52-1, port-duality-l53-2, port-duality-l67-1, port-finitereciprocity-l53-1]
 summary: "Port 2 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."
@@ -56,3 +56,31 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  Session 2026-10-08 (worktree_000637): both modules ported, green; `bash scripts/port-gate.sh` -> GATE PASS (hidden ours 0, declared ours 3, uncaptured
+  ours-blocked OK 3 / HB-TIMEOUT 1).
+  - Retired names: `fixedRep` -> `Rep.quotientToInvariants`, `CFT.Foundations.tateCohomology` -> Mathlib `tateCohomology`
+    (map); `attribute [local instance] Fintype.ofFinite` -> a private module-local instance (rule-1 recipe).
+  - Seams removed (not declared): `finiteLayerDualityPairing(₂)_eq_spanZmodInvTop` now `rw [finiteLayerDualityPairing(₂)_apply]`
+    (was `rw [show … from rfl]`); the `qModAddCircleEquiv = spanToZmultiples` `rfl`/`hCod` steps now use
+    `spanToZmultiples_eq_qModAddCircleEquiv` (moved from a private lemma of FiniteLayerDegOneCharCoord to a public theorem in
+    FiniteLayerDegOneInvMapBridge); the inline torsion-free/`Module.Free` blocks -> `module_free_fixedRep`; Pos's inline
+    `hnat` (an expensive `exact` defeq through `cofinalResidualCocycleLayer`) -> `rw [← cofinalResidualZmodQZInvTop_collapse fm U]`
+    (Pos now imports FiniteLayerPairingResidualCollapseNonpos). `cofinalHomSideNonpos` is seam-free.
+  - Declared: the two `_eq_spanZmodInvTop` theorems, needs `CFT.TateNakayama.IsFundamentalClass` (verdict api-lemma, cited).
+  - Uncaptured rows left undeclared: the two `_spanZmodInvTopNakayama` and `profiniteLayerCupSwapped_sign_eq_nakayamaPairing`
+    (ours-blocked check OK); `finiteLayerDualityPairing₂_eq_cofinalHomSidePos` ours-blocked check HB-TIMEOUT at 1M units
+    (was FAIL before the `hnat` repoint; undecided, listed by the gate).
+  - erw -> rw: the slot-reconciliation `erw` in `_eq_cofinalHomSidePos` is a plain `rw` now.
+  - Long proofs: Pos `_spanZmodInvTopNakayama` (114 lines) split: its `hKey` block extracted as the private
+    `profiniteLayerCupSwapped_sign_eq_nakayamaPairing` (87 lines, three-questions comment); `_eq_cofinalHomSidePos` 78 lines
+    (comment). `[TotallyDisconnectedSpace G]` omitted on four theorems where the linter reported it unused (sigdiff OK).
+  Lessons:
+  - Next time, before porting a `rw [show X = … from rfl]` unfold of a CFT def, grep for its `_apply` rfl lemma
+    (`finiteLayerDualityPairing_apply` existed in TopologicalPairing): the repoint drops the def from `needs` at no cost.
+  - Next time, grep landed sibling modules (here `*Nonpos` for a `*Pos` module) for a public lemma equal to an inline `have`
+    — `cofinalResidualZmodQZInvTop_collapse` replaced a 20-line `hnat` whose `exact` was the ours-blocked FAIL.
+  - Watch for: seamcheck at gate settings on a module with an uncaptured heavy row (ours-blocked check) took ~40 min wall
+    (`.lake/seam3.log`); start it in the background with nohup and keep editing other files meanwhile.
+  - Watch for: once a lemma stops needing `[TotallyDisconnectedSpace G]`, `linter.unusedSectionVars` cascades to its
+    consumers in the same file — rebuild after each `omit` until the warning list is empty.

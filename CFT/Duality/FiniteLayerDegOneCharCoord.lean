@@ -106,17 +106,6 @@ private lemma homFixedLayerTransport_eq (A C : Rep ℤ G) (U₀ : OpenNormalSubg
   simp only [CFT.Foundations.tateCohomologyIsoGroupCohomology, Iso.app_inv]
   exact natApp.symm
 
-/-- The two presentations of the canonical map `ℚ ⧸ span ℤ {1} → ℚ/ℤ` agree:
-`spanToZmultiples` (into `QModZ`) and `qModAddCircleEquiv` (into `AddCircle (1 : ℚ)`,
-which is `QModZ` by definition). -/
-private lemma spanToZmultiples_eq_qModAddCircleEquiv (q : ℚ ⧸ Submodule.span ℤ {(1 : ℚ)}) :
-    spanToZmultiples q = (qModAddCircleEquiv q : QModZ) := by
-  induction q using Submodule.Quotient.induction_on with
-  | _ q =>
-    rw [spanToZmultiples, Submodule.liftQ_apply, qModAddCircleEquiv,
-      LinearEquiv.coe_ofLinearMap, Submodule.liftQ_apply, AddMonoidHom.coe_toIntLinearMap,
-      AddMonoidHom.coe_toIntLinearMap, CFT.ClassFormations.qmodHom]
-
 -- Declared seam (PORT_STANDARD.md rule 2): the proof term unfolds
 -- `CFT.FiniteReciprocity.zmodQZTorsionEquiv` (verdict `api-lemma`, dashboard/definitions)
 -- together with Mathlib's Tate/homology plumbing, starting from `Cup.evalPairing A C` (over

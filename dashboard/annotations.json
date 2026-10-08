@@ -91,6 +91,30 @@
   ],
   "note": "Inherited from port-source (per-declaration flag, already scoped there). Only Mathlib definitions load-bear (seamcheck: needs_ours = []). Without the flag, `rw [← ModuleCat.comp_apply, M.X₃.liftCycles_i]` fails to find `liftCycles ≫ iCycles` in the `ConcreteCategory.hom` goal produced by `ModuleCat.mono_iff_injective`, and a morphism-level restatement (`cancel_mono` then `liftCycles_i`) fails on the `Hom` type of the `ModuleCat.of k k ⟶ cycles` equation (the category instance reached through `CochainComplex (ModuleCat k) ℤ` vs `ModuleCat k`): Mathlib's `HomologicalComplex.liftCycles_i` is itself proved under `backward.isDefEq.respectTransparency false`. Port task port-classformations-l13-4."
  },
+ "CFT.Duality.CoordinateAgreementPosRHSLayer::backward.isDefEq.respectTransparency.types=false::qCircleHom_nakayamaTateProfinitePosTargetDualEquiv_apply_layer": {
+  "cause": "upstream",
+  "needs": [
+   "LinearMap.toAddMonoidHom",
+   "PontryaginDual.map",
+   "ProfiniteGrp.ofFiniteGrp",
+   "PontryaginDual",
+   "Additive",
+   "AddMonoidHom.toMultiplicative",
+   "AddEquiv.toAddMonoidHom",
+   "PontryaginDual.instFunLikeCircle._aux_1",
+   "Multiplicative",
+   "ContinuousMonoidHom.comp",
+   "AddEquiv.refl",
+   "ContinuousMonoidHom.compLeft",
+   "Function.Bijective",
+   "FiniteGrp.of",
+   "AddEquiv.toMultiplicativeLeft",
+   "Equiv.refl"
+  ],
+  "note": "Load-bearing set Mathlib-only after the port (seamcheck, task port-duality-l72-1: needs_ours went from 6 CFT definitions to []; remaining needs LinearMap.toAddMonoidHom, PontryaginDual.map, ProfiniteGrp.ofFiniteGrp, AddMonoidHom.toMultiplicative, ContinuousMonoidHom.comp/compLeft, AddEquiv.toMultiplicativeLeft, FiniteGrp.of ...). The flag itself is load-bearing for one step: `hcoord` (from `nakayamaTatePosColimitLeg_aColimitLayerιHom`) states the colimit injection through `AddCommGrpCat.Hom.hom`, while `tateProfiniteLayerPontryaginDualComparison_ι_apply` is stated through `ConcreteCategory.hom` on the `(aDescCocone …).pt`/`Additive (PontryaginDual …)` carrier; without the flag that `rw` fails with `Did not find an occurrence of the pattern (ConcreteCategory.hom (tateProfiniteLayerPontryaginDualComparison ?A ?j ?hj)) ((ConcreteCategory.hom (colimit.ι …)) ?z)` (BUMP.md A.1, translation 5). Fix upstream: Mathlib's `AddCommGrpCat` concrete-category coercion vs `Hom.hom` normal form.",
+  "task": "port-duality-l72-1",
+  "date": "2026-10-08"
+ },
  "CFT.Duality.PresentationHomologyIso::upstream::deflNegSc_homologyMap_eq": {
   "cause": "upstream",
   "needs": [

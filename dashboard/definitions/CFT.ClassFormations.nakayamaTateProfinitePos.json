@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.nakayamaTateProfinitePos",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`nakayamaTateProfinitePos_apply` (rfl) in CFT/ClassFormations/Reciprocity.lean",
+   "outcome": "seam removed in its consumer",
+   "evidence": "seamcheck CFT.Duality.CoordinateAgreementPosRHSLayer (.lake/seams.json -> .lake/seams2.json): qCircleHom_nakayamaTateProfinitePosTargetDualEquiv_apply_layer needs_ours [nakayamaTateProfinitePosColimitAddEquiv, nakayamaTateProfinitePosAddEquiv, nakayamaTateProfinitePosTargetDualEquiv, tateProfiniteLayerPontryaginDualEquiv, nakayamaTateProfinitePos, tateProfinitePosPontryaginContinuousQModZEquiv] -> []; lake build green, 0 warnings"
+  }
+ ],
+ "reason": "`ContinuousAddEquiv.mk'` of the additive iso with tactic-proved discreteness instances in the body; the rfl `_apply` lemma (value = `nakayamaTateProfinitePosAddEquiv`) is the API, not a tag (body holds `haveI … := by rw …`).",
+ "task": "port-duality-l72-1",
+ "date": "2026-10-08"
+}

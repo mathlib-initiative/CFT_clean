@@ -264,6 +264,9 @@ theorem continuousQModZToPontryaginHom_surjective
 
 /-- Assembled equivalence: the `AddEquiv.ofBijective` of the injective, surjective
 forward hom, then `.symm`. -/
+-- PORT (PORT_STANDARD rule 2): `@[implicit_reducible]` — transparent wrapper, the `.symm` of
+-- `AddEquiv.ofBijective` of the (tagged) forward hom `continuousQModZToPontryaginHom`.
+@[implicit_reducible]
 noncomputable def tateProfinitePosPontryaginContinuousQModZEquiv
     (A : Rep ℤ G) [Module.Finite ℤ A] (i : ℤ) (hj : (2 - i : ℤ) ≤ 0) :
     letI := aSideTopology A (2 - i)
@@ -390,5 +393,23 @@ noncomputable def nakayamaTateProfinitePosTargetDualEquiv
       continuous_toFun := continuous_of_discreteTopology
       continuous_invFun := continuous_of_discreteTopology }
     e.map_add
+
+omit [TotallyDisconnectedSpace G] in
+/-- **Value of `nakayamaTateProfinitePosTargetDualEquiv`**: the coefficient bridge
+`tateProfinitePosPontryaginContinuousQModZEquiv` evaluated at `eTgt y`.  The API consumers use
+instead of unfolding the construction. -/
+theorem nakayamaTateProfinitePosTargetDualEquiv_apply
+    (A : Rep ℤ G) [Module.Finite ℤ A] (i : ℤ) (hj : (2 - i : ℤ) ≤ 0)
+    (eTgt : Additive ↥(tateProfiniteProfiniteGrp A (2 - i) hj) ≃+ ↥(tateProfinite A (2 - i)))
+    (hTgtπ : ∀ (U : OpenNormalSubgroup G) (a : ↥(tateProfiniteProfiniteGrp A (2 - i) hj)),
+        (tateProfiniteπ A (2 - i) hj U) (eTgt (Additive.ofMul a))
+          = limit.π
+              (tateProfiniteFiniteDiagram A (2 - i) hj ⋙ forget₂ FiniteGrp ProfiniteGrp) U a)
+    (w : letI := aSideTopology A (2 - i)
+      Additive (PontryaginDual (Multiplicative ↥(tateProfinite A (2 - i)))))
+    (y : Additive ↥(tateProfiniteProfiniteGrp A (2 - i) hj)) :
+    nakayamaTateProfinitePosTargetDualEquiv A i hj eTgt hTgtπ w y
+      = tateProfinitePosPontryaginContinuousQModZEquiv A i hj w (eTgt y) :=
+  rfl
 
 end CFT.Duality

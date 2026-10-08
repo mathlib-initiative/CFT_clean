@@ -219,7 +219,9 @@ theorem cofinalResidualNakayamaArgReconcile
   have : NeZero (2 - i).toNat := neZero_twoSubToNat hi
   rw [nakayamaPairing_compatiblePair_groupIso (cofinalResidualQuotientEquiv U)
     (cofinalResidualLayerCollapseIso A U) (cofinalResidualLayerCollapseIso C U) i]
-  simp only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
+  -- `rw`, not `simp only`: simp applies the `rfl`-lemma `tensorHom_tmul` as a `dsimp` step,
+  -- leaving a default-transparency defeq in the term (seamcheck `ARG ModuleCat.comp_apply`).
+  rw [ModuleCat.comp_apply, ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
     toAdd_ofAdd]
   -- `erw`, not `rw`, for the Hom slot: the instance arguments of `cofinalLayerCoeffEquiv` on
   -- `Q` in `cofinalNonposHomSlotReconcile` (`letI … := Classical.decEq _`) differ from the

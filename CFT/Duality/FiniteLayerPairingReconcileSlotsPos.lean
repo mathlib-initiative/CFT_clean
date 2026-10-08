@@ -37,8 +37,9 @@ theta-side slot classes.
 * **`cofinalPosASideReconcile`** (A slot, `f3`): the `φB`-transport factor carries
   the NT A class `(cofinalPosASideFactorIso A i hi (op U)).hom.hom w` back to `w`.
   Both the NT factor and the transport factor are built from the same Noether-III
-  iso `aIso = tateCohomologyIsoOfCompatiblePair (infTransEquiv U U).symm
-  (infTransCoeffIso A U U) (2-i)`, and `aIso.symm = φB`-transport (the whole
+  iso `aIso = tateCohomologyIsoOfCompatiblePair
+  (QuotientGroup.quotientQuotientEquivQuotient …).symm (infTransCoeffIso A U U) (2-i)`,
+  and `aIso.symm = φB`-transport (the whole
   coefficient content, the degree-agnostic `cofinalNonposASide_aIso_symm_eq`
   reused from `NakayamaTateNonposResidualASideReconcile`), so the two factors
   cancel.

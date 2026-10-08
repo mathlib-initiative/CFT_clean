@@ -8242,6 +8242,16 @@
   "task": "port-profinitecup-l47-1",
   "date": "2026-10-04"
  },
+ "CFT.ProfiniteCup.CompatLayerDeltaBothSeamPosLC::upstream::profiniteLayerCup_delta_both_seam_pos_ses": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor",
+   "CategoryTheory.ShortComplex.map"
+  ],
+  "note": "RELOCATED, not reduced: the `backward.isDefEq.respectTransparency false` flag was removed (task port-debt-profinitecup-compatlayerdeltabothseamposlc-1) and the proof now builds at standard transparency, but seamcheck still fails the row on Mathlib-only constants (needs: Eq.mpr, Rep.quotientToInvariantsFunctor, CategoryTheory.eqToHom; needs_ours = []). The clash is in the statement itself: `TateCohomology.δ hSWe m` has codomain `tateCohomology (S.map (Rep.quotientToInvariantsFunctor W)).X₁ (m+1)` and is composed with an `eqToHom` on `tateCohomology (Rep.quotientToInvariants S.X₁ W) (m+1)`; identifying the two needs `ShortComplex.map`'s `X₁` and `Rep.quotientToInvariantsFunctor`'s `obj` to unfold. The comparison-iso cancellation is done through an object-generic `aux` lemma instantiated by `exact`. Fix upstream: make `Rep.quotientToInvariantsFunctor`'s `obj` reducible (or state the layer SES on `Rep.quotientToInvariants` objects).",
+  "task": "port-debt-profinitecup-compatlayerdeltabothseamposlc-1",
+  "date": "2026-10-07"
+ },
  "CFT.ProfiniteCup.ResCupCompat::backward.isDefEq.respectTransparency=false::cupCoeff_resResSymmIso_tensorCoeff_id": {
   "cause": "construction",
   "needs": [

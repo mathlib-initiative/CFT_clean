@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecup-compatlayerdeltabothseamposlc-1
 title: 'Debt reduction: ProfiniteCup.CompatLayerDeltaBothSeamPosLC — 2 set_option, 0 erw: drop seam/pos flag or annotate;
   keep tateCup construction'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Module has exactly 2 scoped core flags (both backward.isDefEq.respectTransparency=false), 0 erw, 0 change, 318 lines.
@@ -79,3 +79,34 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "heartbeats_or_recdepth": 0, "respectTransparency": 2}.
+
+  2026-10-07 session (worker):
+  Counts before -> after: set_option core 2 -> 1 (respectTransparency 2 -> 1), erw 0 -> 0, change 0 -> 0.
+  Seamcheck before: 1 declared (site 1), site 2 declared-but-unannotated. After: fail_declared 1 (site 1,
+  needs_ours = [tensorCoeff, tateCup], captured=false, DEFAULT-FAIL heartbeat — matches the existing annotation),
+  fail_hidden 1 (site 2, needs_ours = [], needs = Eq.mpr, Rep.quotientToInvariantsFunctor, eqToHom),
+  hidden_needs_ours = 0.
+
+  | site | decl | outcome |
+  |---|---|---|
+  | 1 (l.68) | profiniteLayerCup_delta_both_ses | kept; `construction` annotation re-verified (needs_ours ⊆ {CFT.Cup.tateCup (difficult), CFT.ProfiniteCohomology.tensorCoeff (api-lemma)}). Dropping the flag breaks 3 steps (`tateIsoGroupCohomologyOfPos_hom_eqToHom` rw in `hconn`, `tensorHom_comp_tensorHom` in `hB`, final `simp`) on the same object clash + tateCup. |
+  | 2 (l.224) | profiniteLayerCup_delta_both_seam_pos_ses | flag REMOVED, seam RELOCATED to `upstream` (Mathlib-only): annotation `CFT.ProfiniteCup.CompatLayerDeltaBothSeamPosLC::upstream::profiniteLayerCup_delta_both_seam_pos_ses` naming Rep.quotientToInvariantsFunctor / ShortComplex.map. The clash is in the statement (`δ hSWe m ≫ eqToHom` with middle object spelled two ways), so it cannot be removed without a statement change. |
+
+  How site 2 was done: without the flag the final `simp only [Category.assoc, Iso.hom_inv_id, ...]` cannot fire
+  (any rewrite whose pattern touches `δ ≫ eqToHom` fails the mvar type check at `.instances`). Replaced by
+  `refine congrArg (fun f : <typed> => (f ⊗ₘ 𝟙 _) ≫ …) ?_` plus a local object-generic
+  `aux : ((f ≫ eqToHom hY ≫ i.hom) ≫ i.inv) ≫ eqToHom hY.symm = f` closed by `exact aux _ _ _` (default-transparency
+  elaboration identifies the two spellings once). No new definitions, no tags, no verdict files needed.
+  Validation: module build green, full `lake build` green, sigdiff vs port/cft rule 5 OK, gate (see commit).
+
+  Lessons:
+  - Next time a flag sits on a statement that itself composes across a Mathlib object-spelling clash
+    (`(S.map F).Xᵢ` vs `F.obj S.Xᵢ`), don't look for a rewrite: state the cancellation object-generically as a local
+    `aux` over arbitrary `X Y Y' Z` and close with `exact aux _ _ _` — elaboration unifies the spellings once, and
+    seamcheck reports the row Mathlib-only (`upstream`), not `ours`.
+  - Watch for `congr 2` on `(A ⊗ₘ 𝟙) ≫ R = (B ⊗ₘ 𝟙) ≫ R` with differently-spelled objects: it produces HEq goals on
+    objects; use `refine congrArg (fun f : <explicit hom type> => …) ?_` (the binder type is required, otherwise the
+    `CategoryStruct ?m` instance is stuck).
+  - Removing a flag whose row stays failing on Mathlib-only constants needs a `<Module>::upstream::<decl>` annotation;
+    seamcheck lists it under `hidden_needs_upstream_only`, which is the number to check, not `fail_hidden`.
+

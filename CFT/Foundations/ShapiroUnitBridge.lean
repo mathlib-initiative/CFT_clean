@@ -110,7 +110,10 @@ theorem cochainsMap_unit_comp_shPhi (B : Rep k G) (H : Subgroup G) :
       = (groupCohomology.inhomogeneousCochainsIso B).hom ≫ resHomChainMap H B := by
   -- `shPhi` written with the coefficient object in the `(resFunctor ⋙ coindFunctor).obj B` form
   -- (definitionally the `coind` form) so the `inhomogeneousCochainsIso` naturality square lines up
-  -- with the codomain of `cochainsMap _ i`.
+  -- with the codomain of `cochainsMap _ i`. The flag is for `Rep.barResolution` (Mathlib, plain
+  -- `def`): `inhomogeneousCochainsIso` lands in `(barComplex k G).linearYonedaObj`, while
+  -- `linearYonedaObjResProjectiveResolutionIso` and `resHomChainMap` start at
+  -- `(barResolution k G).complex.linearYonedaObj` — already in the statement's right-hand side.
   have hdef : shPhi H (Rep.res H.subtype B)
       = (groupCohomology.inhomogeneousCochainsIso
           ((resFunctor H.subtype ⋙ coindFunctor k H.subtype).obj B)).hom ≫
@@ -120,8 +123,12 @@ theorem cochainsMap_unit_comp_shPhi (B : Rep k G) (H : Subgroup G) :
   congr 1
   exact linYonedaMap_unit_comp_iso_inv B H
 
--- Combining the coinduced cochain map with `shPhi` (a `coind`-form composite) requires one
--- `coind`-unfolding defeq check, which exceeds the default heartbeat budget.
+-- The statement composes `(groupCohomology.functor k G n).map i` (objects spelled
+-- `(functor k G n).obj _`) with `(coindIso _ n).hom` (objects `groupCohomology _ n`); the two
+-- spellings agree only through Mathlib's plain `def`s `groupCohomology.functor` and
+-- `groupCohomology`, and `cochainsMap_unit_comp_shPhi` adds `Rep.barResolution`. With the flag
+-- off every `rw` here reports "target not type-correct under implicit" (statement-level seam,
+-- annotated `upstream`).
 -- blueprint.tex foundations:shapiro (Prop. 1.13)
 set_option backward.isDefEq.respectTransparency false in
 /-- The unit-induced map on `Hⁿ(G, -)` followed by Mathlib's Shapiro isomorphism

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.finiteLayerDualityPairing",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "consumer `finiteLayerDualityPairing_eq_spanZmodInvTop` (CFT.Duality.FiniteLayerPairingReconcileNonpos) rewrites with the existing rfl API lemma `finiteLayerDualityPairing_apply` instead of port-source's `rw [show … from rfl]` unfolding",
+   "outcome": "the definition left the theorem's load-bearing set (needs_ours went from [IsFundamentalClass, finiteLayerDualityPairing] to [IsFundamentalClass])",
+   "evidence": "seamcheck before (.lake/seams.json) vs after (.lake/seams2.json) on worktree_000637, task port-duality-l68-1"
+  }
+ ],
+ "reason": "Hand-uncurried bi-additive map (an AddMonoidHom.mk of AddMonoidHom.mk around invLayer ∘ profiniteLayerCup), not a wrapper; its rfl value lemma `finiteLayerDualityPairing_apply` is the intended unfolding point.",
+ "task": "port-duality-l68-1",
+ "date": "2026-10-08"
+}

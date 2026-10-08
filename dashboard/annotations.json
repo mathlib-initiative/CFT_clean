@@ -91,6 +91,24 @@
   ],
   "note": "Inherited from port-source (per-declaration flag, already scoped there). Only Mathlib definitions load-bear (seamcheck: needs_ours = []). Without the flag, `rw [← ModuleCat.comp_apply, M.X₃.liftCycles_i]` fails to find `liftCycles ≫ iCycles` in the `ConcreteCategory.hom` goal produced by `ModuleCat.mono_iff_injective`, and a morphism-level restatement (`cancel_mono` then `liftCycles_i`) fails on the `Hom` type of the `ModuleCat.of k k ⟶ cycles` equation (the category instance reached through `CochainComplex (ModuleCat k) ℤ` vs `ModuleCat k`): Mathlib's `HomologicalComplex.liftCycles_i` is itself proved under `backward.isDefEq.respectTransparency false`. Port task port-classformations-l13-4."
  },
+ "CFT.Duality.FiniteLayerPairingReconcileNonpos::backward.isDefEq.respectTransparency=false::finiteLayerDualityPairing_eq_spanZmodInvTop": {
+  "cause": "construction",
+  "needs": [
+   "CFT.TateNakayama.IsFundamentalClass"
+  ],
+  "note": "Measured with seamcheck (task port-duality-l68-1, gate settings --upstream min). Port-source closed the theta-side unfold by `rw [show finiteLayerDualityPairing … = invLayer … from rfl]` (load-bearing: finiteLayerDualityPairing + IsFundamentalClass); repointed to the rfl API lemma `finiteLayerDualityPairing_apply` (verdict api-lemma), which removed finiteLayerDualityPairing from the load-bearing set. The residual `ours` constant is `CFT.TateNakayama.IsFundamentalClass` (verdict api-lemma, task port-tatenakayama-l21-1): the closing `exact finiteLayerInvMapBridge … _ _ _` unifies the bridge's `hγ : IsFundamentalClass … (tateClassOfCocycle … c)` with the statement's `fundamentalCocycleLayer_isFundamental` argument of `invTop` (first `.implicit` error: `Cup.evalPairing A C` typed at `(A ⟹ C) ⊗ A` vs `homRep A C ⊗ A`, i.e. Mathlib's `Rep.ihom`/`ihom` plumbing in the same unification). Cited, not re-attempted: the definition already has its verdict.",
+  "task": "port-duality-l68-1",
+  "date": "2026-10-08"
+ },
+ "CFT.Duality.FiniteLayerPairingReconcilePos::backward.isDefEq.respectTransparency=false::finiteLayerDualityPairing₂_eq_spanZmodInvTop": {
+  "cause": "construction",
+  "needs": [
+   "CFT.TateNakayama.IsFundamentalClass"
+  ],
+  "note": "Measured with seamcheck (task port-duality-l68-1, gate settings --upstream min). Port-source closed the theta-side unfold by `rw [show finiteLayerDualityPairing₂ … = invLayer … from rfl]` (load-bearing: finiteLayerDualityPairing₂ + IsFundamentalClass); repointed to the rfl API lemma `finiteLayerDualityPairing₂_apply` (verdict api-lemma), which removed finiteLayerDualityPairing₂ from the load-bearing set. The residual `ours` constant is `CFT.TateNakayama.IsFundamentalClass` (verdict api-lemma, task port-tatenakayama-l21-1): the closing `exact finiteLayerInvMapBridge … _ _ _` unifies the bridge's `hγ : IsFundamentalClass … (tateClassOfCocycle … c)` with the statement's `fundamentalCocycleLayer_isFundamental` argument of `invTop` (first `.implicit` error: `Cup.evalPairing A C` typed at `(A ⟹ C) ⊗ A` vs `homRep A C ⊗ A`, i.e. Mathlib's `Rep.ihom`/`ihom` plumbing in the same unification). Cited, not re-attempted: the definition already has its verdict.",
+  "task": "port-duality-l68-1",
+  "date": "2026-10-08"
+ },
  "CFT.Duality.PresentationHomologyIso::upstream::deflNegSc_homologyMap_eq": {
   "cause": "upstream",
   "needs": [
@@ -11332,7 +11350,7 @@
   "needs": [
    "CFT.FiniteReciprocity.zmodQZTorsionEquiv"
   ],
-  "note": "Measured with seamcheck (task port-duality-l53-2). Port-source closed this theorem by three definitional steps (`lhsDef := rfl`, an inner `rfl`, a final `rfl`) whose load-bearing set had 16 CFT definitions and ~270 Mathlib constants. Repointed: `lhsDef` -> the rfl API lemma `finiteLayerDualityPairing₁_apply`; the final `spanToZmultiples`/`qModAddCircleEquiv` `rfl` -> the private bridge `spanToZmultiples_eq_qModAddCircleEquiv` (proved by rewriting both `liftQ`s, seam-free); `homFixedLayerDegreeOneCoeffTransport` got the API lemma `_apply`. The residual (34 constants) has a single CFT definition, `zmodQZTorsionEquiv` (verdict `api-lemma`, task port-finitereciprocity-l46-1), mixed with Mathlib's Tate/homology plumbing (`Rep.ihom`, `groupCohomology`, `HomologicalComplex.homologyFunctor`, `eqToHom`, `Iso.toLinearEquiv`, ...): the inner `rfl` of `hB` identifies the finite-layer cup (`Cup.evalPairing` over Mathlib's plain `Rep.ihom`) with the Nakayama cup (`TateNakayama.evalPairing` over `ihom`) through degree `eqToHom` casts `(1+1).toNat`/`1+(2-1)`, and the two `zmodQZ`/`invTop` presentations of the invariant map. Tagging `zmodQZTorsionEquiv` (an `AddEquiv.ofBijective`, not a wrapper) cannot clear the Mathlib half of the residual."
+  "note": "Measured with seamcheck (task port-duality-l53-2). Port-source closed this theorem by three definitional steps (`lhsDef := rfl`, an inner `rfl`, a final `rfl`) whose load-bearing set had 16 CFT definitions and ~270 Mathlib constants. Repointed: `lhsDef` -> the rfl API lemma `finiteLayerDualityPairing₁_apply`; the final `spanToZmultiples`/`qModAddCircleEquiv` `rfl` -> the bridge `spanToZmultiples_eq_qModAddCircleEquiv` (public in FiniteLayerDegOneInvMapBridge since port-duality-l68-1) (proved by rewriting both `liftQ`s, seam-free); `homFixedLayerDegreeOneCoeffTransport` got the API lemma `_apply`. The residual (34 constants) has a single CFT definition, `zmodQZTorsionEquiv` (verdict `api-lemma`, task port-finitereciprocity-l46-1), mixed with Mathlib's Tate/homology plumbing (`Rep.ihom`, `groupCohomology`, `HomologicalComplex.homologyFunctor`, `eqToHom`, `Iso.toLinearEquiv`, ...): the inner `rfl` of `hB` identifies the finite-layer cup (`Cup.evalPairing` over Mathlib's plain `Rep.ihom`) with the Nakayama cup (`TateNakayama.evalPairing` over `ihom`) through degree `eqToHom` casts `(1+1).toNat`/`1+(2-1)`, and the two `zmodQZ`/`invTop` presentations of the invariant map. Tagging `zmodQZTorsionEquiv` (an `AddEquiv.ofBijective`, not a wrapper) cannot clear the Mathlib half of the residual."
  },
  "CFT.Duality.FiniteLayerDegOneCharCoord::erw=::homFixedLayerTransport_eq": {
   "cause": "upstream",

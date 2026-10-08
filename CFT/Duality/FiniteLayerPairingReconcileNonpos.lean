@@ -92,8 +92,11 @@ variable {G : Type}
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 
+-- Declared seam (PORT_STANDARD.md rule 2): `IsFundamentalClass` unfolds when the bridge's
+-- fundamental-class argument is unified with the statement's; see dashboard/annotations.json.
 open CFT.FiniteReciprocity CFT.Foundations CFT.TateNakayama in
 omit [TotallyDisconnectedSpace G] in
+set_option backward.isDefEq.respectTransparency false in
 /-- **Theta-side reduction to `invTop ∘ (profinite cup)`** (`cf:nakayama-tate-profinite`,
 step 1 of `dual-4-3-1-3-1-3-1`).  The theta-side finite-layer pairing
 `finiteLayerDualityPairing A C fmC i hi U z yU`, read into `QModZ`, equals the

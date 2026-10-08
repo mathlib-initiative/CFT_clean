@@ -13734,16 +13734,6 @@
   "task": "port-duality-l71-1",
   "date": "2026-10-08"
  },
- "CFT.Duality.FreeBijectivityOne::maxRecDepth=4000::thetaOne_bijective": {
-  "cause": "elab-depth",
-  "reason": "Load-bearing (measured in port-duality-l71-1: removing it fails with `maximum recursion depth has been reached` at the `rw [hNT, algDualPontryaginEquiv_symm_addPontryaginDualCongr]` step of `key`, whose motive carries the full `nakayamaTateProfiniteOneAddEquiv`/`addPontryaginDualCongr` term over `groupCohomology (Rep.quotientToInvariants A U₀) 1`). Inherited from port-source unchanged. Seam status: seamcheck reads this theorem as declared through this core option; its `.default` recording runs out of heartbeats (captured: false, unminimised superset of 21 `ours` constants), so its load-bearing set is unmeasured — the `simp only [nakayamaTateProfiniteOneAddEquiv, …]; rfl` in `hNT` and the `change` in `key` are the candidate unfoldings.",
-  "fix": "Export the stationary-layer choice (`U₀`, `htriv`, the finite discrete topologies) and an evaluation lemma for `nakayamaTateProfiniteOneAddEquiv` from `ClassFormations.Reciprocity`, so `hNT`/`key` become rewrites with small motives; then delete the option and re-measure.",
-  "difficulty": "M",
-  "test_now": false,
-  "depends_on": [],
-  "task": "port-duality-l71-1-1",
-  "date": "2026-10-08"
- },
  "CFT.Duality.FreeBijectivityOne::upstream::algDualPontryaginEquiv_symm_addPontryaginDualCongr": {
   "cause": "upstream",
   "needs": [

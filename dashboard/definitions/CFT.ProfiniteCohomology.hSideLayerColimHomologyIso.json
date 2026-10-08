@@ -6,9 +6,14 @@
    "fix": "API lemma `ι_hSideLayerColimHomologyIso_hom` (LayerTransportColimHomology): the layer component of the iso; consumer `isoOfNatIso_hSysHomologyIso_inv_eq` repointed (its `simp only [hSideLayerColimHomologyIso]; erw [IsColimit.comp_coconePointUniqueUpToIso_hom]; rfl` replaced by the lemma)",
    "outcome": "consumer no longer needs the definition (needs_ours [] after); the API lemma itself is the declared unfolding point (annotated, cause construction)",
    "evidence": ".lake/seams1.json (before) vs .lake/seams3.json (after): seamcheck CFT.ProfiniteCohomology.LayerTransportColimitHomologyIdentify"
+  },
+  {
+   "fix": "API lemma `ι_hSideLayerColimHomologyIso_hom` reproved flag-free: `rw [hSideLayerColimHomologyIso, colimit.comp_coconePointUniqueUpToIso_hom]; rfl` (the colimit.ι-spelled @[simp] variant matches the iso body syntactically and pins the IsColimit witness, so no metavar-type defeq at .implicit is needed)",
+   "outcome": "`set_option backward.isDefEq.respectTransparency false in` removed; seamcheck: declaration no longer a FAIL row (hidden ours 0); absorber test `with_implicit rfl` passes on the closer; construction annotation deleted",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.LayerTransportColimHomology .lake/seams0.json (before) vs .lake/seams.json (after); task port-debt-profinitecohomology-layertransportcolimhomology-1"
   }
  ],
- "reason": "Not a transparent wrapper: a tactic-built `coconePointUniqueUpToIso` whose body binds three `have` `IsColimit` witnesses (homology colimit cocone, precompose along the bridge iso, cofinal whisker); the layer-component lemma is the API consumers should use.",
+ "reason": "Not a transparent wrapper: a tactic-built `coconePointUniqueUpToIso` whose body binds three `have` `IsColimit` witnesses (homology colimit cocone, precompose along the bridge iso, cofinal whisker); the layer-component lemma is the API consumers should use. Since 2026-10-07 the API lemma itself needs no flag (it reads the layer component off with `colimit.comp_coconePointUniqueUpToIso_hom` + `rfl`).",
  "task": "port-profinitecohomology-l28-1",
  "date": "2026-10-06"
 }

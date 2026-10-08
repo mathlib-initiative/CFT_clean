@@ -6707,20 +6707,6 @@
   ],
   "note": "Load-bearing set Mathlib-only after tagging relabelφ/resTensorIso/DiagonalApprox.relabel @[implicit_reducible] (seamcheck, task port-profinitecup-l28-1). The marker is load-bearing for elaboration: without it `simp only [cochainCup_def, …]` no longer fires on the LHS and the `ι.inv.f r ≫ ι.hom.f r ≫ g` cancellation cannot match, because `((res e).mapHomologicalComplex _).obj X₂).X r` is only default-defeq to `(res e).obj (X₂.X r)` (Mathlib's `Functor.mapHomologicalComplex`). With the marker the two former `erw` are plain `rw`."
  },
- "CFT.ProfiniteCohomology.LayerTransportColimHomology::backward.isDefEq.respectTransparency=false::ι_hSideLayerColimHomologyIso_hom": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ProfiniteCohomology.hSideLayerColimHomologyIso"
-  ],
-  "note": "The API lemma of `hSideLayerColimHomologyIso` (verdict api-lemma, dashboard/definitions/, task port-profinitecohomology-l28-1): the one place that unfolds the tactic-built `coconePointUniqueUpToIso` (precompose + cofinal whisker of the homology colimit cocone) to read off its layer component via `IsColimit.comp_coconePointUniqueUpToIso_hom`; consumers (`isoOfNatIso_hSysHomologyIso_inv_eq`) rewrite with it instead of unfolding. The iso is not a transparent wrapper (its body binds three `have`-built `IsColimit` witnesses), so tagging it would expose the construction instead of an API."
- },
- "CFT.ProfiniteCohomology.LayerTransportColimHomology::backward.isDefEq.respectTransparency=false::ι_uSideLayerColimHomologyIso_hom": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ProfiniteCohomology.uSideLayerColimHomologyIso"
-  ],
-  "note": "The API lemma of `uSideLayerColimHomologyIso` (verdict api-lemma, task port-profinitecohomology-l28-1): unfolds the tactic-built `coconePointUniqueUpToIso` once to read off its layer component; consumers (`isoOfNatIso_uSysHomologyIso_comp_preservesColimitIso_inv`) rewrite with it instead of unfolding."
- },
  "CFT.ProfiniteCohomology.LayerTransportHSideOrdinaryColim::backward.isDefEq.respectTransparency=false::ι_hSideContCochainColimApexIso_hom": {
   "cause": "construction",
   "needs": [

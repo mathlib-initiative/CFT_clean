@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-layertransportcolimhomology-1
 title: 'Debt reduction: CFT.ProfiniteCohomology.LayerTransportColimHomology — 2 set_option, 0 erw: flag-free coconePointUniqueUpToIso
   API lemmas'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: LayerTransportColimHomology.lean (674 lines) carries exactly 2 scoped-core flags — both `backward.isDefEq.respectTransparency
@@ -90,3 +90,17 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 1, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  2026-10-07 session (worker): both sites removed, branch (a) clean PASS.
+  Counts before → after: set_option_core 2 → 0 (respectTransparency 2 → 0); erw 0 → 0; change 1 → 1 (L520 `uSideContCochainMap_comp`, untouched).
+  seamcheck CFT.ProfiniteCohomology.LayerTransportColimHomology: before 18 checked / 10 FAIL (0 declared FAIL, 10 hidden, hidden_needs_ours 0, all upstream-only, none of them the two targets);
+  after 18 checked / 10 FAIL (same 10 pre-existing upstream-only rows, hidden_needs_ours 0); the two API lemmas are OK rows.
+  Per-site outcome:
+  | site | decl | branch | final state |
+  | L115 | ι_hSideLayerColimHomologyIso_hom | (a) | `rw [hSideLayerColimHomologyIso, colimit.comp_coconePointUniqueUpToIso_hom]; rfl`, no flag, annotation deleted |
+  | L179 | ι_uSideLayerColimHomologyIso_hom | (a) | `rw [uSideLayerColimHomologyIso, colimit.comp_coconePointUniqueUpToIso_hom]; rfl`, no flag, annotation deleted |
+  Absorber test (§C18): `with_implicit rfl` as closer elaborates at both sites. Verdict files of the two isos got a `tried` entry (verdict stays api-lemma).
+  Full `lake build` green (5180 jobs); gate result in the commit/summary.
+  Lessons:
+  - Next time a `coconePointUniqueUpToIso` API lemma needs `respectTransparency false` for `exact IsColimit.comp_coconePointUniqueUpToIso_hom _ _ j`, use `rw [<iso>, colimit.comp_coconePointUniqueUpToIso_hom]; rfl`: the `colimit.ι`-spelled variant matches the iso body syntactically, pins the witness, and the residual cocone-leg `rfl` passes `with_implicit` — no flag, no seam (measured: seamcheck OK row, 2 sites).
+  - Next time a with_implicit absorber probe is needed on a file with many `rfl`s, wrap only the target lines (a blanket `sed` also wraps unrelated upstream-seam closers and floods the output with irrelevant failures).

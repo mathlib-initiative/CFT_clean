@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l72-1
 title: "Port 1 ClassFormations module(s), import level 72, slab 19: CofinalLayerHomTNNonposStepC"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l46-3, port-classformations-l71-1]
 summary: "Port 1 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,35 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10 session (worktree_000657): ported, green, GATE PASS.
+  - Retired names: `fixedRep C` -> `Rep.quotientToInvariants C` (map row `fixedRep`); dropped
+    `open CFT.ProfiniteCohomology (fixedRep)`; `CFT.Foundations.tateCohomologyFunctor` dropped from a `simp only`
+    unfold list (Mathlib's functor needs no unfolding); deprecated `dif_pos` -> `dite_eq_left`.
+  - File-level `set_option maxRecDepth 4000` removed. It was needed only by the final assembly theorem: the closing
+    step compared `E (domainEvalSrc …)` with STEP B's `E (Multiplicative.ofAdd (domainEvalSrc …))`, and the unifier
+    unfolded the whole equivalence `E = cofinalHomSideNonposLayerPontryaginEquiv …` (projection reduction through
+    every factor) instead of comparing arguments. Fix: `rw [nak-reduction, stepA, domain-recon]`, then
+    `generalize cofinalHomSideNonposLayerPontryaginEquiv … = E at stepB ⊢; exact stepB` (no option at all).
+  - Tagged `@[implicit_reducible]` in Reciprocity.lean: `tateProfiniteMapIso` (Iso with known hom/inv maps; removed
+    the hidden `ours` seam of `tateProfiniteπ_bridge_proj_eq_domainEvalSrc`) and `ihomTrivialObjIso` (iso relabel
+    `unitNatIso.symm.app C`). Verdict files written.
+  - Extracted from the 140-line `tateCohMap_fixedRepMap_tateZeroπ_eq_domainEvalSrc`: `unitIsoSelf_inv_eq_curry`
+    (general, `Rep ℤ H`) and `fixedRepMap_ihomTrivialObjIso_comp_evalZC` (the `hcomp` square, ~65 lines, three-questions
+    comment). Both `.types` flags are load-bearing (Rep.ihom vs CategoryTheory.ihom junction): declared + annotated
+    (`construction` citing trivialQuotInvIso's api-lemma verdict; `upstream` for the main theorem). 1 of 6 `erw`
+    demoted, `Rep.ihom_ev_app_hom` split off as `rw`; 5 kept, annotated `erw=` keys.
+  - Warnings: `letI`/`haveI` -> `let`/`have` in proofs; `omit [TotallyDisconnectedSpace G] in` on two theorems; the
+    unused `fm` of `tateProfiniteπ_bridge_proj_eq_domainEvalSrc` silenced by `have _ := fm` (statement binder kept,
+    TechDebt.md Part II on binder names) — listed for Edison.
+  - Gate note: `Reciprocity::recLayer_compatible` (inherited, unchanged) is an uncaptured row whose ours-blocked check
+    ran out of budget at 1M units (HB-TIMEOUT, ~1000 s); the gate passes it as undecided.
+  Lessons:
+  - Next time `maxRecDepth` fires on `exact lemma` where goal and lemma differ only by `Multiplicative.ofAdd`/`toAdd`
+    around an argument of a big equivalence `E`, `generalize E = e at h ⊢` first: the unifier otherwise reduces
+    `DFunLike.coe E` through every factor of `E` (seen with `set_option trace.Meta.isDefEq true`) before comparing args.
+  - Watch for `pkill -f <pattern>` inside the bash tool: the pattern matches the tool's own shell command line and
+    kills it (exit -15); kill by PID from `ps` instead.
+  - Touching Reciprocity.lean (a tag) costs one ~160 s module rebuild and the gate then re-runs the ours-blocked check
+    on Reciprocity's inherited uncaptured rows (~17 min for `recLayer_compatible` alone): run the gate in the
+    background with a log (`bash scripts/port-gate.sh > .lake/gate.log 2>&1 &`) and poll; it took ~25 min here.

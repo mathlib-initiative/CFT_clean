@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-hminustwoabelianization-1
 title: 'Debt reduction: CFT.ProfiniteCohomology.HMinusTwoAbelianization — 2 set_option, 0 erw: congr_hom cone-leg to drop
   both respectTransparency flags'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'HMinusTwoAbelianization has exactly 2 debt sites, both `backward.isDefEq.respectTransparency false` (0 erw, 0 change,
@@ -75,3 +75,28 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-07 (worker): counts before -> after: set_option_core 2 -> 0, respectTransparency 2 -> 0, erw 0 -> 0,
+  change 0 -> 0, heartbeats/recdepth 0 -> 0. Hidden `ours` 0 -> 0. Both sites are RELOCATED, not reduced (rule 6).
+
+  | line | decl | before -> after | mechanism | annotation disposition |
+  |------|------|-----------------|-----------|------------------------|
+  | 108 | limitπ_continuousMulEquivAbelianizedLimit | flag -> no flag; row still FAIL (hidden, Mathlib-only needs) | `rw [_apply]; exact (ConcreteCategory.congr_hom (limit.isoLimitCone_inv_π ⟨_, limitConeIsLimit _⟩ U) (toAbelianizedLimit G x)).trans (toAbelianizedLimit_val_apply G x U)` | `…::backward…::` key replaced by `…::upstream::limitπ_continuousMulEquivAbelianizedLimit` (cause upstream) |
+  | 126 | limitπ_continuousMulEquivLayerPontryaginDualLimit | flag -> no flag; row still FAIL (hidden, Mathlib-only needs) | `congr_hom (HasLimit.isoOfNatIso_hom_π …)` `.trans (congrArg (ConcreteCategory.hom (iso.hom.app U)) (congr_hom (limit.isoLimitCone_inv_π …) w))`; `omit … in` kept in place | `…::upstream::limitπ_continuousMulEquivLayerPontryaginDualLimit` (cause upstream) |
+
+  Why still FAIL: seamcheck reports `ARG` mismatch where an element of `ProfiniteGrp.limit F` is fed to a morphism out of
+  `(ProfiniteGrp.limitCone F).pt` (needs `ProfiniteGrp.limitConePtAux`, `Profinite.limitCone`, `TopCat.limitCone`, …).
+  That carrier identification is already in the *statements* of the rfl API lemmas `continuousMulEquivAbelianizedLimit_apply`
+  / `continuousMulEquivLayerPontryaginDualLimit_apply` (`(limit.isoLimitCone …).inv (y : ProfiniteGrp.limit F)`), so any
+  proof through them crosses it once; only a Mathlib change (an `isoLimitCone_inv_π` element lemma stated at
+  `ProfiniteGrp.limit`, or `ProfiniteGrp.limit` spelled as the `limitCone` point) removes it. F43 audit
+  (`--upstream superset-ours`): 4 FAIL rows, all undeclared, all `needs_ours: []`. No verdict files (no definition touched).
+
+  Lessons:
+  - Next time, before promising "2 -> 0" for a `ProfiniteGrp.limit` vs `ProfiniteGrp.limitCone` clash, read the seamcheck
+    `err` of the flagged row: an `ARG` mismatch on an element typed at `ProfiniteGrp.limit F` means the clash lives in the
+    API lemma's statement, and the `congr_hom` idiom only relocates it (rule 6 `::upstream::` key), it cannot reduce it.
+  - Next time, in `ConcreteCategory.congr_hom … y` with `y : ProfiniteGrp.limit F`, do not `rw [comp_apply] at h`: the
+    rewrite fails (motive at the cone-point carrier); `exact h.trans …` works because `exact` unifies at default.
+  - Next time, give `congrArg` its function explicitly (`congrArg (ConcreteCategory.hom f) h`): `congrArg _ h` there hit a
+    200000-heartbeat `whnf` timeout.

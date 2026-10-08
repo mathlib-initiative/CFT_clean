@@ -1,0 +1,100 @@
+schema_version: '1'
+id: port-debt-duality-homrepprofinitetopologylc-1
+title: 'Debt reduction: CFT.Duality.HomRepProfiniteTopologyLC — 3 set_option, 0 erw: try goal-spelling API lemma on eSrc_eq_eLC
+  root, else refresh upstream annotations'
+status: open
+priority: default
+depends_on: []
+summary: 'All three core flags are `backward.isDefEq.respectTransparency false` (lines 118/158/179) on `eSrc_eq_eLC`, `eSrc_continuous_toLC`,
+  `eSrc_symm_continuous_ofLC`; 0 erw, 3 change. One root cause: the section hypothesis `hSrc` applies `limit.π (homRepProfiniteGrpDiagram
+  …) U` to a `homRepProfiniteGrp` element, matching its carrier against the diagram obj through Mathlib''s plain `ShortComplex.moduleCatHomologyIso`.
+  Prior task port-duality-l26-1 already tagged eLC + finiteLayerHomologyEquiv `@[implicit_reducible]` (verdicts present) and
+  left needs_ours = [] with all three sites annotated `upstream`, so realistic removal yield is likely 0. The task tries the
+  goal-spelling API lemma on the root (inheritors follow) and the local-Mathlib-tag fallback once each under the ≤25-call
+  budget, then, failing honest removal, refreshes the three `upstream` annotations with fresh seamcheck evidence and records
+  the upstream fix (`@[simps, implicit_reducible]` carrier on `ShortComplex.moduleCatHomologyIso`). Hard rails: no flag→change
+  swap, no left-in local Mathlib tag, no hSrc/statement edit (sigdiff rule 5), change count stays ≤ 3.'
+description: |
+  # Debt reduction — CFT.Duality.HomRepProfiniteTopologyLC
+
+  **Task id:** `port-debt-duality-homrepprofinitetopologylc-1`
+  **Module file (repo-relative, as all tooling expects):** `CFT/Duality/HomRepProfiniteTopologyLC.lean`
+  **Module name (for seamcheck / lake build):** `CFT.Duality.HomRepProfiniteTopologyLC`
+  **Branch:** read everything from `port/cft` (`git -C /home/edison/workspace/CFT_clean show port/cft:<path>`). This is a landed module.
+
+  ## Counts before
+  - scoped **core** `set_option … in` (NOT `linter.*`): **3** — all `backward.isDefEq.respectTransparency false` (lines 118, 158, 179)
+  - `erw`: **0**
+  - `change`: **3** (lines 151, 176, 193) — soft debt; this number must NOT rise
+  - File length: 206 lines
+
+  ## Edison's principle (one sentence)
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and a site counts as reduced only when the line is **gone AND the proof is honest at standard transparency** — never by hiding the debt.
+
+  ## The no-hiding test (five bullets — a removal fails if any is true)
+  - The flag was replaced by a `change`/`show`-only bridge (dashboard counts `change` as soft debt; the module's `change` count must not go above 3).
+  - An `erw`↔flag swap, or a marker moved onto a definition (def-level markers are the §P3 debt).
+  - `simp`/`unfold` of one of our own defs that seamcheck then reports as a hidden `ours` seam; or a file-level option; or a `sorry`.
+  - Any statement or hypothesis change — in particular the section hypothesis `hSrc` is baked into all three theorem statements; `port_gate_check.py sigdiff port/cft` on this module must still print `rule 5 OK`.
+  - An `attribute [local implicit_reducible]` on a **Mathlib** def left in the file: it compiles but the seam gate rechecks the stored term where file-local settings don't apply (§8 "Where a tag can live"), so it hides rather than removes.
+
+  ## Context you must know before touching anything
+  All three flags were already studied under task `port-duality-l26-1` (2026-10-02):
+  - The two CFT wrappers on the seam path are already `@[implicit_reducible]` with verdicts: `dashboard/definitions/_private.CFT.Duality.HomRepProfiniteTopologyLC.0.CFT.Duality.eLC.json` and `dashboard/definitions/CFT.Duality.finiteLayerHomologyEquiv.json`. Read them — do not re-tag or duplicate.
+  - seamcheck already reports `needs_ours = []` for all three theorems (no CFT constant in the load-bearing set).
+  - All three sites already carry `cause: upstream` annotations in `dashboard/annotations.json` keyed `CFT.Duality.HomRepProfiniteTopologyLC::backward.isDefEq.respectTransparency=false::<decl>`, naming the residual Mathlib path: `ShortComplex.moduleCatHomologyIso` (= `ShortComplex.leftHomologyData` + `Iso.toLinearEquiv`) plus `DFunLike.coe`/`EquivLike.coe`/`Inhabited.default`/`SetLike.coe`/`Equiv.homeomorph`.
+
+  **Implication:** the residual seam is purely Mathlib's `ShortComplex.moduleCatHomologyIso`, a plain def no CFT tag can reach. Expected removal yield is likely **0**; a *validated keep with a cause the ledger can hold* is a legitimate F40 outcome for this module. Your job is to (a) try the two documented downstream levers once each, under budget, to confirm they still don't honestly remove the flag, and (b) refresh the ledger with fresh evidence and a concrete upstream PR candidate.
+
+  ## Inventory
+
+  | line | decl | kind | text | why the proof needs it | honest approach | hiding risk |
+  |---|---|---|---|---|---|---|
+  | 118 | `eSrc_eq_eLC` (ROOT) | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | `include hSrc in`; proof does `have hL := hSrc U (Additive.toMul x)`. hSrc applies `limit.π (homRepProfiniteGrpDiagram A C hlc i hi) U` to a `homRepProfiniteGrp` element; matching that carrier against the diagram `obj` at `.implicit` runs through Mathlib's `ShortComplex.moduleCatHomologyIso`. The following `rw [hL, tateProfiniteπ_eq_limitπ_LC …, AddEquiv.symm_apply_apply]` + trailing `rfl` are coupled to the flag. | §8 "state lemmas in the goal's spelling" / "expose via a rfl `_hom_apply` lemma": add a rfl/junction lemma for `limit.π (homRepProfiniteGrpDiagram …) U` on a carrier element (or a `tateProfiniteπ_eq_limitπ_LC`-twin at the `homRepProfiniteGrpDiagram` spelling) used by plain `rw`. Hazard (§8 ~L1517): diagram-`obj`-typed statements — `.π.app` rfl lemmas may not help. | no flag→`change` swap; no left-in local Mathlib tag; no hSrc/statement edit; no own-def unfold flagged as hidden ours |
+  | 158 | `eSrc_continuous_toLC` | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | Same hSrc + Mathlib carrier seam, **inherited through `eSrc_eq_eLC`** (statement carries hSrc) + the transport homeomorph `tateProfiniteHomeomorphProfiniteGrpLC`; line-176 `change` is the current bridge. | falls away once the root flag is honestly removed; strip + rebuild + seamcheck after Group 1 | keep the single line-176 `change`; no new change; else as above |
+  | 179 | `eSrc_symm_continuous_ofLC` | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | Symmetric twin of the above; inherited through `eSrc_eq_eLC` + transport homeomorph; line-193 `change` is the current bridge. | same as 158 | keep the single line-193 `change`; else as above |
+
+  (0 `erw` sites, so `sweep_erw.py` is **not applicable** to this module.)
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group 1 — root `eSrc_eq_eLC` (line 118).** The whole file's yield lives here; the other two inherit from it.
+  - Candidate 1 (PREFERRED, API lemma at the goal's spelling): add the rfl/junction `_hom_apply`/`_apply` lemma described above so `hSrc` and the projection rewrite land at standard transparency with the flag stripped. Budget ≤ 25 tool calls (PORT_STANDARD §3). Stop after two concrete variants if the diagram-`obj` hazard bites; record a `tried` entry either way.
+  - Candidate 2 (fallback, expected to be HIDING): `attribute [local implicit_reducible] CategoryTheory.ShortComplex.moduleCatHomologyIso in` on the decl. Per §8 "Where a tag can live", a local tag on an imported def leaves the seam for the gate — verify it is rejected and remove it; do not leave it in.
+  - If Candidate 1 succeeds: write ONE verdict file per new tagged/api-lemma definition under `dashboard/definitions/` with `task: port-debt-duality-homrepprofinitetopologylc-1`.
+
+  **Group 2 — inheritors `eSrc_continuous_toLC` (158) + `eSrc_symm_continuous_ofLC` (179).** Only after Group 1. If the root flag is gone, strip these two and rebuild; they should follow. Keep the line-176 and line-193 `change` bridges exactly — converting a flag into a NEW `change` is hiding.
+
+  **Group 3 — ledger closure (expected outcome).** If Candidates 1-2 do not honestly remove anything, DO NOT force it. Re-run seamcheck, confirm `needs_ours` still `[]` and hidden ours `= 0` for all three, confirm the eLC + finiteLayerHomologyEquiv verdicts still hold (cite them), refresh each `upstream` annotation's `note` with fresh seamcheck evidence + this task id, and record the upstream Mathlib PR candidate: `@[simps, implicit_reducible]` carrier identification on `CategoryTheory.ShortComplex.moduleCatHomologyIso` (or a `_hom_apply` simp lemma for `ProfiniteGrp` limits over `ModuleCat` homology objects), which would free all three flags at once.
+
+  ## Procedure
+  1. Read TechDebt Part I §8 (Defeq & transparency, esp. "state lemmas in the goal's spelling", "expose via a rfl `_hom_apply` lemma", "A flag and the tactics after it are coupled", "Where a tag can live"), §10, §13 before editing. Read the two existing verdicts and the three `upstream` annotations.
+  2. Work group by group in the order above.
+  3. After each group: `lake build CFT.Duality.HomRepProfiniteTopologyLC`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Duality.HomRepProfiniteTopologyLC` and read both the `hidden` and `declared` rows for every decl.
+  4. For any definition you tag `@[implicit_reducible]` or any API lemma you add: one verdict file under `dashboard/definitions/` with `task: port-debt-duality-homrepprofinitetopologylc-1` (fix tried, outcome, evidence, reason). The existing eLC and finiteLayerHomologyEquiv verdicts stay — cite, don't duplicate.
+  5. `sweep_erw.py run --files CFT/Duality/HomRepProfiniteTopologyLC.lean` is NOT applicable (0 erw). (In general it is allowed only AFTER tags/API lemmas, to demote what they freed.)
+  6. Before finishing, run `python3 dashboard/generate.py` (or `grep -c` the three patterns) to record after-counts, and `port_gate_check.py sigdiff port/cft` on the module.
+
+  ## Exit criteria
+  - Module green (`lake build CFT.Duality.HomRepProfiniteTopologyLC`).
+  - GATE PASS.
+  - hidden `ours` = 0 (both before and after).
+  - `set_option` and `erw` counts strictly lower, **OR** every remaining site annotated with a cause the ledger can hold (`upstream` naming the Mathlib decl, refreshed with this task id).
+  - `change` count not higher than 3.
+  - `port_gate_check.py sigdiff port/cft` prints `rule 5 OK` for this module.
+  - Notes record before/after `set_option`/`erw`/`change` counts, a per-site outcome table (removed / kept-annotated, with why), and the seamcheck hidden/declared numbers before and after.
+  - A `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out
+  Commit any green, honestly-reduced work (never a half-stripped flag that leaves the build red or a seam hidden); leave the task status open; write notes with the current per-site state, what was tried, and the next candidate to resume on. Do not leave a left-in local Mathlib tag or a flag→`change` swap behind.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Duality/HomRepProfiniteTopologyLC.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 3, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.

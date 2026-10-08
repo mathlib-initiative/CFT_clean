@@ -1,0 +1,77 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-tatenegoneshapirocrux-1
+title: 'Debt reduction: TateNegOneShapiroCrux — 2 set_option, 0 erw: retire the dead maxRecDepth, hold the .types construction
+  seam'
+status: open
+priority: default
+depends_on: []
+summary: 'CFT/ProfiniteCohomology/TateNegOneShapiroCrux.lean carries 2 scoped core set_option sites, both stacked on the single
+  lemma negOneFwd_apply, plus 0 erw and 2 change tactics. Site 1 (maxRecDepth 10000, line 57) is UNANNOTATED and the prime
+  reduction target: the identical bump on its sibling negOneFwd_apply_eval was already measured dead and retired, so retest-and-delete
+  it (watching for coupling to the .types flag below). Site 2 (backward.isDefEq.respectTransparency.types false, line 58)
+  is a thoroughly documented construction seam at the (completeStandardResolution k H).complex.X (-1) vs (dualStandardComplex
+  k H).X 0 spelling clash; it is already annotated cause=construction with all six implicated CFT defs tagged @[implicit_reducible]
+  + verdict files, and deletion is on record as failing at line 90:6 — so verify-and-hold, do not burn budget. Realistic yield:
+  -1 set_option if maxRecDepth is dead, else every site stays ledger-covered; hidden ours must stay 0 and change must not
+  rise above 2.'
+description: |
+  # Debt reduction — `CFT/ProfiniteCohomology/TateNegOneShapiroCrux.lean`
+
+  Task id: `port-debt-profinitecohomology-tatenegoneshapirocrux-1`. Repo: `/home/edison/workspace/CFT_clean`, integration branch `port/cft`. Branch off `port/cft`; read the baseline only through git (`git -C . show port/cft:<path>`).
+
+  ## Counts before (verify first with `git show port/cft:<file> | grep -cE ...` and `python3 dashboard/generate.py`)
+  - scoped core `set_option … in` (NOT `linter.*`): **2** — both stacked on the single lemma `negOneFwd_apply` (lines 57, 58): 1 `maxRecDepth 10000`, 1 `backward.isDefEq.respectTransparency.types false`.
+  - `erw`: **0** (nothing to demote; `sweep_erw.py` is not used in this task).
+  - `change` (soft debt, before-number only, MUST NOT rise): **2** (line 85 inside `negOneFwd_apply`, line 238 inside `negOneFwd_apply_eval`).
+
+  ## Edison's principle (2026-10-03, TechDebt §F40)
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and **reduction is NOT hiding the debt** — a site counts as reduced only when the line is gone AND the proof is honest at standard transparency.
+
+  ## The no-hiding test (a site is NOT reduced if the fix is any of these)
+  - a `change`/`show`-only bridge (dashboard counts `change` as soft debt; the count must stay ≤ 2);
+  - an `erw`↔flag swap, or raising a bump instead of removing it;
+  - moving a marker onto a definition, or a file-level option;
+  - `simp`/`unfold` of our own `def` that seamcheck then flags as a hidden `ours` seam;
+  - a `sorry`, or any statement/hypothesis change (`python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/TateNegOneShapiroCrux.lean` must print `rule 5 OK`).
+
+  ## Inventory
+  | # | line | decl | kind | why it's there | honest approach | hiding risk |
+  |---|------|------|------|----------------|-----------------|-------------|
+  | 1 | 57 | `negOneFwd_apply` | `maxRecDepth` (`maxRecDepth 10000 in`) | UNANNOTATED (annotations.json holds only the `.types` row for this decl). BUMP (A.1) justifies the stacked pair by `gNegOne H` at `(completeStandardResolution k H).complex.X (-1)` vs `(dualStandardComplex k H).X 0`. The in-file comment before `negOneFwd_apply_eval` says an identical `maxRecDepth 10000` on that sibling was measured dead (2026-09-30, `port-slab-02-fix-4`) and retired; this one was never re-measured. Likely dead, OR live only because the `.types` flag raises defeq to `.default` and recurses deeper. | Strip-compile in a scratch copy (`lake env lean -DmaxSynthPendingDepth=3 …`); delete if green — default depth is the genuinely-cheaper proof. Test with `.types` STILL present (coupled). If it overflows only together with `.types`, split the deep step into its own lemma or keep with a measured `-- measured recdepth > N` comment (a kept core bump declares its row; confirm the row names no uncaptured `ours` constant). | no def-level/file-level move; no `change`/`show` swap; don't raise the bound; a kept bump must not newly leave an `ours` constant uncaptured. |
+  | 2 | 58 | `negOneFwd_apply` | `respectTransparency.types` (`backward.isDefEq.respectTransparency.types false in`) | Spelling seam `completeStandardResolution…X (-1)` vs `dualStandardComplex…X 0`; the `change` at line 85 restates at the former spelling and the closing `rw [standardHomEvalNegOneIso_hom_apply]` (line 91; was line 90 when the annotation was filed) only matches across it. seamcheck `captured:false` (the `.implicit` re-check overflows recDepth). ALREADY ANNOTATED `cause=construction, needs=[]`, task `port-profinitecohomology-l02-4`, date 2026-10-01. Six implicated defs tagged `@[implicit_reducible]` with verdict files at `dashboard/definitions/CFT.Foundations.<name>.json` (`verdict: tagged`): `standardHomEvalNegOneIso`, `gNegOne`, `completeStandardResolution`, `completeStandardComplex`, `dualStandardComplex_xIso`, `transferOfMulAction`. Deletion on record as failing at `…:90:6 Did not find an occurrence of the pattern` (even after tagging `standardHomEvalNegOneIso` and then `gNegOne`). | Verify-and-hold: confirm the six verdict files still exist (fully-qualified names below) and re-run the documented deletion once (delete line 58 → expect the `…:90:6` pattern failure). Keep the existing construction annotation. Only honest removal left is an API lemma at the `completeStandardResolution`-spelling whose `_hom_apply` fires under plain `rw` — documented to fail; attempt only briefly within the ≤25-call/def budget. | no extra `change`/`show`; no re-file to `upstream` (cause is our own complexes, not a Mathlib decl); no statement change. |
+
+  ## Grouped plan (ordered by expected yield)
+  1. **maxRecDepth retest (line 57).** The only plausible `-1`. Do first.
+  2. **respectTransparency.types hold (line 58).** Expected net 0 — the ledger already holds it; just confirm the annotation + verdicts are current.
+  3. **F43 hidden-ours hygiene.** `negOneFwd_apply_eval` (`change` at 238 across `Rep.coind`, `simp [Representation.coind, LinearMap.funLeft]`, `rfl` in `hinner`) and `xInv_comp_gNegOne` (`rw […, gNegOne, …]`) unfold our own defs — candidate hidden-ours rows. Not `set_option`/`erw` sites, but F40/F43 require they not regress.
+
+  ## Procedure
+  1. Read TechDebt Part I **§8** (defeq & transparency, ~928-1588), **§9** (set_option placement, 1589-1615), **§10** (erw, 1616-1824), **§13** (proof golf, 1825-2105), the **core-marker stripping procedure** (~2805-2852), and **§F40/§F43** (policy + the hidden-ours-measure rule). Read the module from `port/cft`.
+  2. **Group 1 (maxRecDepth):** in a scratch copy blank line 57 and `lake env lean -DmaxSynthPendingDepth=3 CFT/ProfiniteCohomology/TateNegOneShapiroCrux.lean`, keeping line 58's `.types` flag in place. Green ⇒ delete the line. Overflow ⇒ it is coupled: split the deep step into its own lemma (so the rest is default-depth) or keep it with a measured comment. After any removal, re-read `negOneFwd_apply`'s seamcheck row — the `.types` marker still declares the theorem, so it should not go `inherited`; a `declared:false` row with non-empty `needs_ours` is a seam to re-declare (§F42).
+  3. **Group 2 (respectTransparency.types):** `git show port/cft:dashboard/definitions/CFT.Foundations.<def>.json` for the six defs — the files are fully-qualified: `CFT.Foundations.standardHomEvalNegOneIso.json`, `CFT.Foundations.gNegOne.json`, `CFT.Foundations.completeStandardResolution.json`, `CFT.Foundations.completeStandardComplex.json`, `CFT.Foundations.dualStandardComplex_xIso.json`, `CFT.Foundations.transferOfMulAction.json` (expect `verdict: tagged`); re-run the deletion attempt once (delete line 58) to confirm the `…:90:6` failure; keep the annotation.
+  4. **Group 3 (hygiene):** run seamcheck (below) and read the JSON's `declared`/`hidden` and every undeclared row's `needs_ours`.
+  5. After each group: `lake build CFT.ProfiniteCohomology.TateNegOneShapiroCrux` then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.TateNegOneShapiroCrux`; read hidden/declared. When the module has ours-bearing FAIL rows, also run the gate as the orchestrator does (`PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh`, §F42) before reporting.
+  6. Any def you newly tag `@[implicit_reducible]` or any API/junction lemma you add gets one verdict file under `dashboard/definitions/<FullyQualifiedName>.json` (same convention as the existing six, e.g. `CFT.Foundations.<name>.json`) with `task: port-debt-profinitecohomology-tatenegoneshapirocrux-1`. (Likely none here — the six defs are already tagged.) `python3 dashboard/tools/sweep_erw.py run --files CFT/ProfiniteCohomology/TateNegOneShapiroCrux.lean` is allowed ONLY after tags/API lemmas — and there are 0 `erw`, so expect not to use it.
+
+  ## Exit criteria
+  - module green (`lake build CFT.ProfiniteCohomology.TateNegOneShapiroCrux`);
+  - `GATE PASS` (`python3 scripts/port_gate_check.py seams …` / `bash scripts/port-gate.sh` on the module);
+  - hidden `ours` = 0 in seamcheck both before and after (change-measure); plus list the module's undeclared rows with non-empty `needs_ours` from the seamcheck JSON (not just the gate line, §F43), and decide any uncaptured `blockours: FAIL` ours row by annotation/verdict;
+  - `set_option` count **strictly lower** (target 1, if maxRecDepth is dead) OR every remaining site annotated with a cause the ledger can hold (the `.types` row already is; a kept maxRecDepth gets a measured comment / declared row with no uncaptured ours);
+  - `erw` count still 0; `change` count **not higher** (≤ 2);
+  - `python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/TateNegOneShapiroCrux.lean` prints `rule 5 OK`;
+  - notes record before/after counts and a per-site outcome table (site → kept/removed/annotated), plus a **Lessons:** block of 1-5 bullets.
+
+  ## If a session runs out
+  Commit the green work on the branch (never leave the module red), leave the task status open, and write notes with the before/after counts, the per-site outcome so far, and exactly what remains (e.g. "maxRecDepth retest inconclusive — overflows with .types present, needs the deep step split").
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/TateNegOneShapiroCrux.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 2, "respectTransparency": 1, "heartbeats_or_recdepth": 1}.

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l74-1
 title: "Port 1 Duality module(s), import level 74, slab 19: FreeBijectivityPos"
-status: open
+status: complete
 priority: high
 depends_on: [port-duality-l73-1]
 summary: "Port 1 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,13 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10-01 (worker, worktree_000673): ported `CFT/Duality/FreeBijectivityPos.lean` from port-source. It elaborated as-is
+  (no retired names). Only change: the two `letI := …Topology…` in `thetaGeTwoCts_bijective_free` became `let` (linter
+  `style.haveILetI`; still elaborates, the instances are picked up from the local context). Seamcheck: 1 hidden FAIL, needs
+  only Mathlib (`ProfiniteGrp.ofFiniteGrp`, `Multiplicative`, `FiniteGrp.of`) at the `limit.π … a` application that comes
+  from the `hTgtπ` hypothesis shape of the statement — upstream/convention, left alone. No seams declared, no tags, no erw,
+  no long proofs. Full build green, GATE PASS.
+  Lessons:
+  - next time, when a proof only uses `letI` to bring a `@[reducible]` topology def into scope for elaborating a
+    `ContinuousAddEquiv`, plain `let :=` works too and silences `linter.style.haveILetI` — no `set_option … in` needed.

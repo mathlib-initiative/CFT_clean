@@ -603,8 +603,9 @@ theorem continuous_deflationCoeffMapQ {B : Rep k H} (hlcB : IsLevelCompact B)
 
 end CoeffInclContinuity
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
+-- The marker is load-bearing and Mathlib-grade (annotation `cause: upstream`): the statement
+-- applies `cochainsIso₀` (domain `(inhomogeneousCochains B).X 0`) to `z.val : (tateComplex B).X 0`,
+-- carriers that agree only through the `X` field of `CochainComplex.ConnectData.cochainComplex`.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Cocycle membership** for the degree-`0` source-side lift. The image under
 `cochainsIso₀` of a whole-layer degree-`0` cocycle `z ∈ Z⁰ = ker (d 0 1)` lands in

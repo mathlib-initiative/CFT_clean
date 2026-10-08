@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.colimitLayerιHom",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `colimitLayerιHom` in CFT/ProfiniteCohomology/PontryaginColimitLimit.lean",
+   "outcome": "seam removed: `ReciprocityNakayama.abelianizedProj_recNakayamaMul` no longer names it (before: needs_ours = [recNakayamaMap, colimitLayerιHom]; after: needs_ours = [])",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.ReciprocityNakayama CFT.ClassFormations.TateLESFiveLemmaPackage CFT.ClassFormations.Reciprocity; lake build CFT.ClassFormations.ReciprocityNakayama CFT.ClassFormations.TateLESFiveLemmaPackage (green, 0 warnings) and full lake build"
+  }
+ ],
+ "reason": "Transparent wrapper: `colimit.ι (finiteLayerSystem _ 2) (op U) ≫ eqToHom (hTwoProfiniteZ_eq_colimit G).symm`, a colimit coprojection composed with an `eqToHom` relabel; its consumer `finiteLayerPontryaginDualLeg` is already tagged.",
+ "task": "port-classformations-l73-1",
+ "date": "2026-10-09"
+}

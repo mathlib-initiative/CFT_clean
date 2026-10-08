@@ -38,6 +38,15 @@
   "task": "port-classformations-l56-1",
   "date": "2026-10-06"
  },
+ "CFT.ClassFormations.ReciprocityNakayama::backward.isDefEq.respectTransparency.types=false::layerPontryaginDualMulEquiv_eq_cofinalCodomainBridge": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.trivialQuotInvIso"
+  ],
+  "note": "Declared seam (core marker `set_option backward.isDefEq.respectTransparency.types false in`, carried over from port-source). seamcheck (task port-classformations-l73-1) minimised needs_ours = [CFT.ClassFormations.trivialQuotInvIso]: the closing step identifies `layerRepIso G U` with `trivialQuotInvIso U` (`rw [(rfl : layerRepIso G U = trivialQuotInvIso U)]`) and compares the two coefficient-collapse isos through `groupCohomology.functor ... mapIso`, which unfolds the `Rep.mkIso`-built `trivialQuotInvIso`. The definition already has a verdict (dashboard/definitions/CFT.ClassFormations.trivialQuotInvIso.json, api-lemma, task port-debt-classformations-cofinallayerhomtnnonposdomain-1); cited, budget not re-spent. The flag itself is independently load-bearing: deleting it breaks the pointwise `change` (`AddMonoidHom.comp ?g ?f ?x` / `CharacterModule.dual` carrier comparison, error \"'change' tactic failed, pattern ... is not definitionally equal to target\"), so the theorem stays declared whatever the definition does.",
+  "task": "port-classformations-l73-1",
+  "date": "2026-10-09"
+ },
  "CFT.ClassFormations.TateLESBoundaryZeroSnakeMixedCore::backward.isDefEq.respectTransparency=false::unMixedSnakeSrcReconcile": {
   "cause": "upstream",
   "needs": [

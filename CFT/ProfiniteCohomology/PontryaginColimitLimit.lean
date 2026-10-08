@@ -168,6 +168,7 @@ theorem hTwoProfiniteZ_eq_colimit :
 /-- The colimit inclusion `H²(G/U, ℤ) ⟶ H²(G, ℤ)` as a `ModuleCat ℤ` morphism
 into `hTwoProfiniteZ G` (which equals the colimit, `tateProfinite_of_pos`). -/
 -- blueprint.tex foundations:H-2-ab (profinite remark)
+@[implicit_reducible]
 noncomputable def colimitLayerιHom (U : OpenNormalSubgroup G) :
     (finiteLayerSystem (Rep.trivial ℤ G ℤ) 2).obj (op U) ⟶ hTwoProfiniteZ G :=
   colimit.ι (finiteLayerSystem (Rep.trivial ℤ G ℤ) 2) (op U) ≫

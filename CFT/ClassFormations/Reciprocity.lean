@@ -1172,6 +1172,7 @@ open CFT.ProfiniteCohomology in
 (`cf:rec-agrees-nakayama`).  The composite `C^G ↠ Θ⁰(G,C) ≃ Θ⁰(G,Hom(ℤ,C)) ≃
 Θ²(G,ℤ)^∨ ≃ Gᵃᵇ` described above, written additively to match `rec`. -/
 -- blueprint.tex cf:rec-agrees-nakayama (the map `Φ : C^G ↠ Θ⁰(G,C) ≃ Gᵃᵇ`)
+@[implicit_reducible]
 noncomputable def recNakayamaMap {C : Rep ℤ G} (fm : FormationModule C) :
     classInv C →+ Additive (CFT.profiniteAbelianization G) :=
   letI := homTateTopologyAll (Rep.trivial ℤ G ℤ) isDiscrete_trivialZ fm 0

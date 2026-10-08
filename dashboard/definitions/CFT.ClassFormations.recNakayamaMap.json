@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.recNakayamaMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `recNakayamaMap` in CFT/ClassFormations/Reciprocity.lean",
+   "outcome": "seams removed: `ReciprocityNakayama.abelianizedProj_recNakayamaMul` (its `hφ : toMul (recNakayamaMap fm x) = hTwoZPontryaginDualIsoAbelianization G χ := rfl`) and `ReciprocityNakayama.rec_surjective` (`unfold`/`change` to the composite) no longer name it; before: needs_ours ⊇ [recNakayamaMap]",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.ReciprocityNakayama CFT.ClassFormations.TateLESFiveLemmaPackage CFT.ClassFormations.Reciprocity; lake build CFT.ClassFormations.ReciprocityNakayama CFT.ClassFormations.TateLESFiveLemmaPackage (green, 0 warnings) and full lake build"
+  }
+ ],
+ "reason": "Transparent wrapper: the body is `hab.comp (nak.comp (bridge.comp proj))`, a composite of four named maps (the two `toAddMonoidHom`s of known isos, `nakayamaTateProfinite`, `hTwoZPontryaginDualIsoAbelianization`) under `letI` topology instances; no data of its own. Same pattern as the already-tagged `tnTargetDual`.",
+ "task": "port-classformations-l73-1",
+ "date": "2026-10-09"
+}

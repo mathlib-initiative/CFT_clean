@@ -95,3 +95,4 @@ notes: |
   - Next time, before removing a respectTransparency flag that the build does not need, run seamcheck without it: a flag can be a pure declaration (infl_cup builds without it but its row turns into a hidden needs_ours seam).
   - Next time, check whether Mathlib's own lemma you rewrite with carries `set_option backward.isDefEq.respectTransparency false in` (e.g. `groupCohomology.map_H0Iso_hom_f`): then the seam is upstream by construction and no local junction lemma can cure it — skip straight to the annotation.
   - Watch for: `rw [← Def.eq_1 …]` as a replacement for a closing `change` can work only with the flag absent; with `respectTransparency false` the `ModuleCat.Hom.hom` vs `ConcreteCategory.hom` key mismatch makes the rewrite fail. Measured cost: Inflation rebuilds in ~14 s, seamcheck ~300 s (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.FiniteReciprocity.Inflation`).
+  harvested: port-slab-19-finalize

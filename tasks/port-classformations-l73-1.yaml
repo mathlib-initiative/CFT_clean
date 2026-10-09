@@ -85,3 +85,4 @@ notes: |
     TateLESFiveLemmaPackage were dead BUMP artefacts once `TateDisc`/`TateDisc.equiv` were tagged (one ~8 s build).
   - Next time a `have h : recX … = … := rfl` restates a def, `rw [recX] at key` (equation lemma) removes the seam
     without a new API lemma.
+  harvested: port-slab-19-finalize

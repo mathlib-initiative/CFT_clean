@@ -97,4 +97,4 @@ notes: |
   - Next time a flag only guards a `rw [← HomologicalComplex.homologyMap_comp]` fold over `groupCohomology`-spelled objects, replace the whole rw chain by one `exact` of `Eq.trans`-chained `homologyMap_comp` instances (with `congrArg (· ≫ _)`/`congrArg (_ ≫ ·)` for the inner fold); it compiles flag-free first try, and also absorbs Mathlib's `infNatTrans_app` functor-object spellings — no API fold lemma needed.
   - Watch for the association of each side: read the cochain identity's `≫` bracketing first and mirror it (`(a ≫ b) ≫ c` needs `homologyMap_comp (a≫b) c` then `congrArg (· ≫ _) (homologyMap_comp a b)`); the elaborator error names the expected bracketing exactly.
   - This route is a relocation, not a reduction: seamcheck still reports the Mathlib-only `groupCohomology` unfold, so rename the old flag key to `<Module>::upstream::<decl>` in place (precedent f2fbe9c41) rather than claiming the site as removed debt.
-
+  harvested: port-slab-19-finalize

@@ -116,3 +116,4 @@ notes: |
     module elaborates fast): the first failure location tells you whether the flag carries only the closing `rfl` or
     earlier `simp only [Iso.trans_hom]` steps too; here it was earlier, so removal needs more than API lemmas for the rfl.
   - Watch for: seamcheck's `line` field is the docstring/decl line, offset from the `set_option` line the task quotes.
+  harvested: port-slab-19-finalize

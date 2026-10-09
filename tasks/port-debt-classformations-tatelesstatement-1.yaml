@@ -128,3 +128,4 @@ notes: |
     `eqToHom_trans_assoc` first.
   - Before tagging a wrapper, check that the tag removes a seam: drop the tag, rebuild (about 8 s for this module) and
     re-check strictly. Here the tag was load-bearing.
+  harvested: port-slab-19-finalize

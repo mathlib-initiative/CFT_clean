@@ -157,3 +157,4 @@ notes: |
   - Watch for `Quotient.out`/`Classical.choice` definitions: a seam on them is cured by a spec lemma
     next to the def (`mk_dcRep`), never `@[implicit_reducible]` (TechDebt §8 licence), and repoint
     EVERY `out_eq'` use — seamcheck reports one `needs_ours` per decl, so a missed site stays hidden.
+  harvested: port-slab-19-finalize

@@ -123,4 +123,4 @@ notes: |
   - Next time a `construction`-annotated generator lemma is proved by `simp [def, …]`, first try the recorded `rw [def, lift_mk, …]` chain (desc-2 idiom): here it made both rows seam-free and showed the recorded "Mathlib remainder" diagnosis was a `simp`-dsimp artefact.
   - Next time a (T)/(B) erw comes from a `Finsupp.single` element fed to a mapped-resolution differential, add an `@[implicit_reducible]` re-typing wrapper (`resBarSingle`) plus one `rfl` crossing lemma, then state the generator lemmas on the wrapper: the erws become plain `rw` — but the row itself stays a Mathlib object seam if the *statement* crosses carriers, so expect RELOCATED, not OK.
   - Watch for markers that an earlier ledger task recorded as "NOT load-bearing": they can be dropped without repair (rule 6 relocation with a top-level `::upstream::` key); verify with a whole-module scratch copy (`lake env lean .lake/scratch/X.lean`, ~21 s for this module).
-
+  harvested: port-slab-19-finalize

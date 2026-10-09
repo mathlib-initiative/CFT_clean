@@ -104,3 +104,4 @@ notes: |
   Lessons:
   - Next time a `coconePointUniqueUpToIso` API lemma needs `respectTransparency false` for `exact IsColimit.comp_coconePointUniqueUpToIso_hom _ _ j`, use `rw [<iso>, colimit.comp_coconePointUniqueUpToIso_hom]; rfl`: the `colimit.ι`-spelled variant matches the iso body syntactically, pins the witness, and the residual cocone-leg `rfl` passes `with_implicit` — no flag, no seam (measured: seamcheck OK row, 2 sites).
   - Next time a with_implicit absorber probe is needed on a file with many `rfl`s, wrap only the target lines (a blanket `sed` also wraps unrelated upstream-seam closers and floods the output with irrelevant failures).
+  harvested: port-slab-19-finalize

@@ -73,3 +73,4 @@ notes: |
     here SeamRangePrimary's `tateProfiniteπ_zero_pSylow_lift` was a verbatim duplicate of a 70-line branch.
   - Next time a consumer needs a `private` unfolding lemma from another module, restate it locally as a `have` proved by
     `rw [defA, defB]` (equation lemmas pass seamcheck) rather than editing the landed module's visibility.
+  harvested: port-slab-19-finalize

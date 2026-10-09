@@ -145,3 +145,4 @@ notes: |
   - next time, do not trust a sibling module's "0/N demotable" sweep for a shared lemma: here all 3 erw (including the
     `indMap_mk` ones predicted to hit the quotientToCoinvariantsFunctor carrier gap) demoted to plain `rw`; the "carrier gap"
     diagnosis was an artefact of the collapsed eqToIso, not of the Mathlib functor spelling.
+  harvested: port-slab-19-finalize

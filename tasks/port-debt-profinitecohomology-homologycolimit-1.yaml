@@ -115,3 +115,4 @@ notes: |
     rebuild on a cocone whose point is literally the target and use `colimit.isoColimitCocone` + `isoColimitCocone_ι_hom`.
   - watch for Mathlib's `ShortComplex.homologyFunctor` (no @[simps]): any statement mixing `(homologyFunctor C).obj X`
     with `X.homology` is an intrinsic upstream seam; isolate it into one final `exact (… : T)` and annotate `upstream`.
+  harvested: port-slab-19-finalize

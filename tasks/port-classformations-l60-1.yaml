@@ -86,3 +86,4 @@ notes: |
     equation (stating the spec directly hit the `hV2`/`toIntModule` instance mismatch at elaboration).
   - Debt idea: `infTransRelabel_injective` is a special case of "`groupCohomology.map e.symm φ n` is injective for a MulEquiv
     `e` and an iso `φ`"; a general lemma would shorten it (not filed).
+  harvested: port-slab-19-finalize

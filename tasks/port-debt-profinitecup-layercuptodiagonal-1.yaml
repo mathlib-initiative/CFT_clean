@@ -109,3 +109,4 @@ notes: |
     and running `seamcheck.py --cache none` (one ~20 s run per round) — it localised this one in two rounds.
   - `rw [ModuleCat.MonoidalCategory.tensorHom_tmul]` rewrites only one of two differently-instantiated
     `tensorHom` legs; list it once per leg.
+  harvested: port-slab-19-finalize

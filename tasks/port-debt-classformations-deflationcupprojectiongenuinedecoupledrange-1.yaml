@@ -147,3 +147,4 @@ notes: |
   - Next time you edit dashboard/annotations.json, edit by key (python `json.load` → change the keys you own →
     `json.dumps(d, indent=1, ensure_ascii=False)` round-trips the file byte-exact), never a textual search/replace: a
     `sed`-style date bump silently rewrote 155 other tasks' dates and bounced the contribution.
+  harvested: port-slab-19-finalize

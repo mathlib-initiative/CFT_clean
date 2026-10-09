@@ -125,3 +125,4 @@ notes: |
     keep the Mathlib API fold (`← homologyMapIso_inv/_hom`) and let the `exact` bridge only the statement junction.
   - Watch for task-plan "honest approach" recipes that were not compiled: two of three here were type-incorrect at
     instances; budget one build to test each before committing to the plan.
+  harvested: port-slab-19-finalize

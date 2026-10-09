@@ -109,4 +109,4 @@ notes: |
   - Next time, before working an inherited `erw`, just retry plain `rw`: definitions tagged `@[implicit_reducible]` after the `sweep_erw.py` run (here splittingSes1/2) can free it with no further change.
   - Next time a `respectTransparency.types` flag sits over a `simp only [Iso.trans_hom]` whose composite meets at a junction that is only defeq (e.g. `Rep.res f (Rep.trivial …)` vs `Rep.trivial …`), instantiate the lemma explicitly (`rw [Iso.trans_hom X Y]`, both args fully spelled — `_` re-elaborates to the wrong spelling and fails); the elaborator bridges the junction at default and the flag goes.
   - Watch for rule 6 after removing a flag: run seamcheck and check the row; if it still fails on Mathlib-only constants, file a `<Module>::upstream::<decl>` annotation and report it RELOCATED, not reduced.
-
+  harvested: port-slab-19-finalize

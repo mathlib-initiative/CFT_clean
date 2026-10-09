@@ -123,4 +123,4 @@ notes: |
   - next time an annotation says "fails at 400000, passes at 800000", bisect the gap (one targeted build each, ~15 s here)
     before keeping the old floor; `set_option profiler true in` + `profiler.threshold 200` on the theorem
     (`lake env lean <file>`) names the expensive tactic in one run.
-
+  harvested: port-slab-19-finalize

@@ -97,3 +97,4 @@ notes: |
     wrapper is the only clean rewrite.
   - Next time, iterate on a goal with `lake env lean .lake/scratch/X.lean` (copy of the module with a primed theorem name and
     `trace_state`): ~9 s per probe versus a 10 s module rebuild plus a 10-min seamcheck.
+  harvested: port-slab-19-finalize

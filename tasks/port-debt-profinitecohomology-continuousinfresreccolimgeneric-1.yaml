@@ -104,3 +104,4 @@ notes: |
   - Next time a flag-off `have : Epi f := inferInstance` fails to synthesize, apply the instance lemma as a term argument (`epi_comp _ f`): TC synthesis unifies at instances transparency, elaboration of an explicit argument does not.
   - Next time associativity `rw`s fail on a `functorEquivalence.inverse` object boundary (`?f ≫ ?g ≫ ?h` not found), state a `have key` in the squares' own object spelling, rewrite there, and cross the boundary once with `exact key.trans …` — no `change` needed; the A-twin pattern does not transfer verbatim across the extra Mathlib layer.
   - Watch for stale "ours-blocked probe OK, may over-declare" notes: re-measure with a flag-off build first — here it was red, which settles the keep without the hour-long probe.
+  harvested: port-slab-19-finalize

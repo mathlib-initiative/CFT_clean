@@ -121,3 +121,4 @@ notes: |
     (python over `.lake/seams.json` `modules[0].fails`) before deciding whether to refresh — identical lists mean no ledger edit at all.
   - Next time, watch for `Rep.quotientToInvariantsFunctor` and `tateCohomologyFunctor` in `needs`: they are Mathlib plain defs
     (Mathlib/RepresentationTheory/Invariants.lean, .../TateCohomology/Basic.lean), not ours, despite the CFT-sounding names.
+  harvested: port-slab-19-finalize

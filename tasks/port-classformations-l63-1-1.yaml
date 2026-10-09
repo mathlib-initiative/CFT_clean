@@ -57,3 +57,4 @@ notes: |
     treats a `:= rfl` body as a definitional API lemma, and `simp only [def]; rfl` usually reduces to it.
   - Next time, grep for an existing degree-specialised API lemma (`tateSurjInflation_two`) before keeping a `have h : … := rfl`
     unfolding; one-token repoints cleared a whole uncaptured row here.
+  harvested: port-slab-19-finalize

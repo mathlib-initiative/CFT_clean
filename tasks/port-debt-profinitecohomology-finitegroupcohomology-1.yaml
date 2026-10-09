@@ -116,3 +116,4 @@ notes: |
     term elaboration unifies at default, so the flag goes with no `change` — a 2-call fix here.
   - Watch for: this removes the flag but seamcheck still FAILs the row on the Mathlib-only object defeq; record it as an
     `::upstream::` annotation and report RELOCATED (PORT_STANDARD rule 6), not as a reduction.
+  harvested: port-slab-19-finalize

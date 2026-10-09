@@ -121,3 +121,4 @@ notes: |
   - Next time, test each `respectTransparency` flag for build-load-bearing-ness first (`lake env lean` on the file, ~5 s): this leg's flag was dead at build level and only declared a seam; it is the seam (seamcheck), not the build, that decides what the fix must reach.
   - Watch for seamcheck's `weak_markers` text match: a comment containing the word `erw` is reported as an erw marker; phrase comments without the bare token.
   - When a flag falls but the row still FAILs on convention-only constants, rule 6 forbids deleting the annotation: re-key it to `<Module>::upstream::<decl>` (the gate ignores non-ours rows, so nothing else checks this).
+  harvested: port-slab-19-finalize

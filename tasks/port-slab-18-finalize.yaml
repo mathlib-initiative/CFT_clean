@@ -106,3 +106,4 @@ notes: |
     of them deferred by report-17).
   - Next time a finalize harvests a lesson into TechDebt, grep the file for the lesson's key token (`Iso.trans_hom`,
     `Subsingleton.elim`, `seamcheck reads`) first and sharpen the hit in place: round 1 was rejected for three restatements.
+  harvested: port-slab-19-finalize

@@ -117,4 +117,4 @@ notes: |
   - Watch for a flag removal that still compiles: count the `linter.unusedSimpArgs` warnings it produces — many newly-unused simp args mean the work moved into a terminal `exact` by defeq (hiding), so keep the flag.
   - Next time, a `change` through a Mathlib `Rep.mkIso`/`Representation.Equiv.mk` wrapper becomes plain `rw` with `Rep.mkIso_hom_hom_apply, Representation.Equiv.toLinearMap_mk', LinearEquiv.coe_coe` (and `Rep.hom_ofHom` for the `abbrev Rep.freeLift`); `rw [ourDef]` first takes our own plain def out of the seam's load-bearing set.
   - `dashboard/annotations.json` keeps legacy rows under the nested `occurrences` object; the gate reads only top-level keys — next time, add the top-level key and rewrite the legacy row (a naive top-level-only lookup misses the existing entry).
-
+  harvested: port-slab-19-finalize

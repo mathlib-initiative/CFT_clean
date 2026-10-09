@@ -122,3 +122,4 @@ notes: |
     `change` bridges too.
   - Watch for: a removed flag whose row still fails `.implicit` on Mathlib-only constants is a RELOCATION (rule 6):
     re-key its annotation to `<Module>::upstream::<decl>` with the seamcheck `needs`, do not count it as a reduction.
+  harvested: port-slab-19-finalize

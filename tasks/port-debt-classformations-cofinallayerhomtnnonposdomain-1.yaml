@@ -133,3 +133,4 @@ notes: |
     about seamcheck's `.default` recording, which ran out of heartbeats on a misaligned elementwise `rfl` here.
   - `lake env lean` on a scratch copy under `.lake/scratch/` with a `trace_state`/`rw` swap is the cheapest way to get
     the real failing goal of a landed module (≈5 s per try, no rebuild of dependents).
+  harvested: port-slab-19-finalize

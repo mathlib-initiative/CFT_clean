@@ -89,3 +89,4 @@ notes: |
     seamcheck row (declared by the heartbeat marker, uncaptured) never charges it, so the probe is the only evidence.
   - Next time, look for a sibling module's extracted instance lemmas (`module_finite_fixedRep`/`module_free_fixedRep`)
     before cleaning a 50-line `haveI` telescope: the cofinal family repeats the same block verbatim.
+  harvested: port-slab-19-finalize

@@ -87,3 +87,4 @@ notes: |
   - Touching Reciprocity.lean (a tag) costs one ~160 s module rebuild and the gate then re-runs the ours-blocked check
     on Reciprocity's inherited uncaptured rows (~17 min for `recLayer_compatible` alone): run the gate in the
     background with a log (`bash scripts/port-gate.sh > .lake/gate.log 2>&1 &`) and poll; it took ~25 min here.
+  harvested: port-slab-19-finalize

@@ -126,4 +126,4 @@ notes: |
     rather than restating it a third time.
   - watch for: `python3 dashboard/generate.py` rewrites dashboard/index.html and SUMMARY.md in place; `git checkout` them
     before committing a debt task.
-
+  harvested: port-slab-19-finalize

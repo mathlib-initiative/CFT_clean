@@ -135,4 +135,4 @@ notes: |
   - next time a `respectTransparency` flag sits on a DEF whose body is an iso chain, first try writing every `_` explicitly: the flag here was load-bearing only for metavariable solving from a Mathlib-def-typed expected type (it surfaced as a `synthInstanceFailed`, not a type mismatch), and the "intrinsic upstream junction" prior in the ledger was wrong.
   - watch for `_` arguments re-elaborating to a different-but-defeq spelling (`ker (normShortComplexZero A).g.hom` vs `ker (d₀₁ A).hom`): consumers' `simp`/`rw` stop matching; pin the spelling the old elaboration produced (read it from the downstream theorem's goal).
   - seamcheck only checks Prop-typed constants, so a flag removed from a def counts as a genuine reduction once the body elaborates flag-free and the full build is green — verify with the full build, not the module build.
-
+  harvested: port-slab-19-finalize

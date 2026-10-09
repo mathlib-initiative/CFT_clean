@@ -133,4 +133,4 @@ notes: |
   - Watch for: `rw [d]` with a non-recursive def's equation lemma rewrites only the first instantiation of
     its explicit arguments; for a lemma whose two sides apply `d` at `m + 1` and `m`, write `rw [d, d]`
     (one `rw [d]` + `rfl` leaves a hidden ours seam on `d`, seen in seamcheck).
-
+  harvested: port-slab-19-finalize

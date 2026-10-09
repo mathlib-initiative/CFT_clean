@@ -130,3 +130,4 @@ notes: |
   - Watch for: removing a flag does not make the row pass — seamcheck can still report a Mathlib-only hidden row; that is a
     relocation (upstream annotation), not a reduction. Measured: seamcheck --cache none on this module ≈ 20 min (ordinary_square
     minimisation alone 281 s), so run it in the background with nohup and poll.
+  harvested: port-slab-19-finalize

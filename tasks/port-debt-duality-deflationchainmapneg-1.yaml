@@ -116,3 +116,4 @@ notes: |
   - The same composite appears in `Deflation.lean` L536-551, `RestrictedDeflationNeg`, `HomologyMackeyDeflationBase`:
     `toCoinvariantsMkQ_comp_resFunctor_map_hom_apply` (now in `CFT.Duality.DeflationChainMapNeg`) is the lemma to
     repoint their erw to (move it lower, e.g. `CFT/ForMathlib/`, if an earlier module needs it).
+  harvested: port-slab-19-finalize

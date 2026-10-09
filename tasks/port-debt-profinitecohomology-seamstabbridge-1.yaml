@@ -104,4 +104,4 @@ notes: |
   Lessons:
   - Next time a `maxHeartbeats` sits on `rw [h]; exact h'` over nested subtype carriers, replace the `rw` by the term close `exact (congrArg f h).trans h'` but keep the API `simp only` that normalises `h'` (here `AddMonoidHom.comp_apply, AddEquiv.coe_toAddMonoidHom`): it skips `rw`'s kabstract and went from >150k to <20k. Check the result with `with_implicit exact …` on the terminal term, not just a green compile — dropping the simp-only still compiled but hid a default-transparency unfolding (review round 1).
   - Next time you test removing a statement-level `respectTransparency` flag, do not trust a green compile: the build passed with both flags removed, only seamcheck showed the rows turning hidden (needs `tateProfinite`).
-
+  harvested: port-slab-19-finalize

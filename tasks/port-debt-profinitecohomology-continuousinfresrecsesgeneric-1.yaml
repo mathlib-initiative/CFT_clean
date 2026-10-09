@@ -95,3 +95,4 @@ notes: |
   - A seam-free `rfl` theorem such as `layerKerInfMidΦ_obj` can pass seamcheck while its statement's sides are not equal at
     `.implicit` (the checker re-checks the proof term, not the declared type against it): do not read its OK row as
     evidence that the object defeq is implicit-level.
+  harvested: port-slab-19-finalize

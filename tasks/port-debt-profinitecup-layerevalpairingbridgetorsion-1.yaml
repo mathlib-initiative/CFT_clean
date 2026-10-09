@@ -160,4 +160,4 @@ notes: |
   - Next time a declared marker's row is DEFAULT-FAIL/uncaptured, run seamcheck with
     `--uncaptured-ours-check-units 1000000` (what the gate runs) before deciding to restore the marker: an OK
     ours-blocked check licenses an `upstream` relocation; it cost 778 s of Lean time here, so launch it with nohup and poll.
-
+  harvested: port-slab-19-finalize

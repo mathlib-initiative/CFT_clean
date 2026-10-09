@@ -106,3 +106,4 @@ notes: |
     BLOCK_UNITS=8000000 (~40 min: `nohup … &` and poll, the bash cap is 600 s). Typical FAIL: a hypothesis from a lemma stated
     with a sibling iso (`residualCoeffReconIsoC`) fed to a slot typed with the other (`cofinalNonposResCCoeffIso`); respell it
     with the bridge equation (`rw [← hbr] at h`) before use.
+  harvested: port-slab-19-finalize

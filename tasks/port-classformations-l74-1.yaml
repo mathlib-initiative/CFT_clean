@@ -75,4 +75,4 @@ notes: |
   - next time, run seamcheck with the gate's flags (`--upstream min --hb-recheck-units 40000000
     --uncaptured-ours-check-units 1000000`) and then `port_gate_check.py seams` on the result: a plain seamcheck run
     reports uncaptured superset `needs_ours` rows as hidden `ours` that the gate's ours-blocked check clears.
-
+  harvested: port-slab-19-finalize

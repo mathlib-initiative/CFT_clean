@@ -111,3 +111,4 @@ notes: |
     it as a dsimp step and leaves a default-transparency defeq; the same lemmas via `rw` removed the seam
     (`seam_allow_probe.py … ALLCFT,<consts> 4000000`, ~90 s per run; minimisation over 54 constants
     exceeds a 600 s call — run it under `setsid nohup` or skip it when the unminimised run is OK).
+  harvested: port-slab-19-finalize

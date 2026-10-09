@@ -111,3 +111,4 @@ notes: |
   - `rw`/`generalize` cannot abstract a degree that the goal's Eq *type* depends on (the motive only typechecks at
     the literal value); maxRecDepth markers caused by numeral-vs-`Int.negSucc` frames need the helper lemma
     restated in the consumer's frame, not a tactic-level cast.
+  harvested: port-slab-19-finalize

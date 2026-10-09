@@ -105,3 +105,4 @@ notes: |
     `(2 : ℤ)` lemmas do not `rw`; state the helper at `(n : ℕ)` cast to ℤ instead of importing the literal-2 version.
   - next time, compare against `.lake/seams-base.json` from `git stash` + seamcheck before reading hidden counts: the
     uncaptured `needs_ours` row on the main theorem predates this task.
+  harvested: port-slab-19-finalize

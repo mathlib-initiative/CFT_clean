@@ -127,7 +127,8 @@ notes: |
   verdicts); ours-blocked probe at 1M units OK (`BLOCKOURS-DEFAULT … OK`) -> hidden ours 0. The former
   `maxHeartbeats=800000` perf row is REPLACED by `<Module>::upstream::cofinalNonposASideTransportRecon` (PORT_STANDARD
   rule 6: the `.implicit` failure is Mathlib-only and pre-existing; it was riding on the perf row before).
-  sigdiff: `rule 5 OK`. Gate: see the contribution report.
+  sigdiff: `rule 5 OK`. Gate: `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` -> GATE PASS (hidden ours 0; declared
+  ours 0; uncaptured ours-blocked OK 1).
   Dead end: `exact congrArg (fun ψ => PontryaginDual.map (multiplicativeCtsHom …ψ.hom…) _) hψ` for the last step
   timed out at 800000 (motive unification over the big goal); `rw [hψ]` on the reduced goal costs 30k.
   Lessons:

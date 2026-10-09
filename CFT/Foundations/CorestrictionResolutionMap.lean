@@ -91,6 +91,16 @@ comparison component `corBarComponent`. -/
     (corBarTauPrecomp A H rep hrep).f i g = corBarComponent H rep hrep i ≫ g :=
   rfl
 
+omit [Fintype (G ⧸ H)] in
+/-- `corBarTauPrecomp` is the precomposition chain map `linYonedaPrecomp` of the coset
+comparison `corBarTau : (shRes H).complex ⟶ (barResolution k H).complex`: both are the same
+functor composite, read at the bar-complex spelling of the two resolutions. -/
+theorem corBarTauPrecomp_eq_linYonedaPrecomp :
+    corBarTauPrecomp A H rep hrep
+      = linYonedaPrecomp (R := k) (shRes H) (Rep.barResolution k H) (corBarTau H rep hrep)
+          (Rep.res H.subtype A) :=
+  rfl
+
 -- blueprint.tex foundations:cor (remark: independence of the choice of coset representatives)
 /-- **The resolution-level corestriction chain map** `N_{G/H} ∘ (- ∘ τ)`.  It is the
 composite of the contravariant precomposition by the coset comparison `τ`
@@ -330,8 +340,9 @@ theorem groupCohomologyIso_hom_eq_corBarTauPrecomp (n : ℕ) :
     (corBarTau H (corRep H) (corRep_spec H)) comm (barChangeOfGroupChainMap H)
     (barChangeOfGroupChainMap_lifts_id H) n
   simp only [hcomp, groupCohomologyIso_barResolution_hom, HomologicalComplex.homologyMap_comp]
-  dsimp only [groupCohomology, shRes, Functor.mapProjectiveResolution, Rep.barResolution,
-    corBarTauPrecomp, linYonedaPrecomp]
+  rw [corBarTauPrecomp_eq_linYonedaPrecomp]
+  -- the two sides differ only in the spelling of the complexes (`barComplex` vs `barResolution`)
+  rfl
 
 end GroupCohomologyIsoComparison
 

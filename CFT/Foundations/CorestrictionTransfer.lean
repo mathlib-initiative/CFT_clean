@@ -66,8 +66,9 @@ theorem corHomNormLin_apply (P : Rep k G) (f : Rep.res H.subtype P ⟶ Rep.res H
     corHomNormLin A H rep P f v =
       Finset.univ.sum fun q : Quotient (QuotientGroup.rightRel H) =>
         A.ρ (rep q)⁻¹ (f.hom (P.ρ (rep q) v)) := by
-  simp only [corHomNormLin, LinearMap.sum_apply, LinearMap.comp_apply]
-  rfl
+  rw [corHomNormLin, LinearMap.sum_apply]
+  refine Finset.sum_congr rfl fun q _ => ?_
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, Representation.IntertwiningMap.toLinearMap_apply]
 
 include hrep in
 -- blueprint.tex foundations:cor (`N_{G/H}` lands in `k[G]`-linear maps: Hom-level `C^H ⊆ C^G`)
@@ -198,7 +199,7 @@ omit [Fintype (G ⧸ H)] in
 theorem corTransversalSectionLin_single (a : A.V) (i : Fin 0 → G) (g : G) (r : k) :
     corTransversalSectionLin A H rep a (Finsupp.single i (MonoidAlgebra.single g r))
       = r • A.ρ (g * (rep (Quotient.mk _ g))⁻¹) a := by
-  simp only [corTransversalSectionLin, Finsupp.lsum_single]
+  rw [corTransversalSectionLin, Finsupp.lsum_single, LinearMap.comp_apply]
   -- `(MonoidAlgebra.single g r).coeff` is `Finsupp.single g r` definitionally.
   change (Finsupp.lsum k fun x : G =>
       LinearMap.toSpanSingleton k A.V (A.ρ (x * (rep (Quotient.mk _ x))⁻¹) a))
@@ -303,8 +304,7 @@ theorem corHomNorm_corTransversalSection_corNorm (a : (Rep.res H.subtype A).ρ.i
     (corHomNorm A H (corRep H) (corRep_spec H) barZero
         (corTransversalSection A H (corRep H) (corRep_spec H) (a : A.V))).hom barGen
       = (corNorm A H a : A.V) := by
-  rw [corHomNorm_corTransversalSection_corRep]
-  rfl
+  rw [corHomNorm_corTransversalSection_corRep, corNorm_apply_coe]
 
 include hrep in
 -- blueprint.tex foundations:cor (remark: the transfer norm slides past the bar differential)
@@ -318,9 +318,10 @@ theorem corHomNorm_precomp {P Q : Rep k G} (d : Q ⟶ P)
       = corHomNorm A H rep hrep Q ((Rep.resFunctor H.subtype).map d ≫ f) := by
   apply Rep.hom_ext
   ext v
-  change corHomNormLin A H rep P f (d.hom v)
-      = corHomNormLin A H rep Q ((Rep.resFunctor H.subtype).map d ≫ f) v
-  rw [corHomNormLin_apply, corHomNormLin_apply]
+  rw [Representation.IntertwiningMap.toLinearMap_apply,
+    Representation.IntertwiningMap.toLinearMap_apply, Rep.hom_comp,
+    Representation.IntertwiningMap.comp_apply, corHomNorm_hom_apply,
+    corHomNorm_hom_apply, corHomNormLin_apply, corHomNormLin_apply]
   refine Finset.sum_congr rfl fun q _ => ?_
   congr 1
   have hcomm := Rep.hom_comm_apply d (rep q) v
@@ -388,8 +389,9 @@ theorem corHomNorm_section_indep (P : Rep k G)
     corHomNorm A H rep hrep P f = corHomNorm A H rep' hrep' P f := by
   apply Rep.hom_ext
   ext v
-  change corHomNormLin A H rep P f v = corHomNormLin A H rep' P f v
-  rw [corHomNormLin_apply, corHomNormLin_apply]
+  rw [Representation.IntertwiningMap.toLinearMap_apply,
+    Representation.IntertwiningMap.toLinearMap_apply, corHomNorm_hom_apply, corHomNorm_hom_apply,
+    corHomNormLin_apply, corHomNormLin_apply]
   refine Finset.sum_congr rfl fun q _ => ?_
   -- The correction `h = rep q * (rep' q)⁻¹` lies in `H` (same coset).
   have hmem : rep q * (rep' q)⁻¹ ∈ H := by

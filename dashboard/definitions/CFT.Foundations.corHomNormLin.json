@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.corHomNormLin",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Consumers rewrite with `corHomNormLin_apply` after `corHomNorm_hom_apply` instead of a `change` that unfolds it; `corHomNormLin_apply` itself reproved by `rw [corHomNormLin, LinearMap.sum_apply]; refine Finset.sum_congr rfl …; rw [LinearMap.comp_apply, LinearMap.comp_apply, Representation.IntertwiningMap.toLinearMap_apply]` (equation lemma by `rw`) instead of `simp only [corHomNormLin, …]; rfl`.",
+   "outcome": "WORKS: `corHomNorm_section_indep`, `corHomNorm_precomp` needs_ours -> []; `corHomNormLin_apply` (baseline row) no longer fails the `.implicit` check at all; dropped from dashboard/seam-baseline.json.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --cache none --upstream superset-ours --uncaptured-ours-check-units 1000000 CFT.Foundations.CorestrictionTransfer CFT.Foundations.CorestrictionResolutionMap: before .lake/seams_c0.json, after .lake/seams_c1.json"
+  }
+ ],
+ "reason": "A `Finset.sum` of composites (a formula, not a wrapper); the `_apply` API lemma is the intended unfolding point.",
+ "task": "port-slab-20-followup-1",
+ "date": "2026-10-10"
+}

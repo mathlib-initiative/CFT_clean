@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.corBarComponent",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`groupCohomologyIso_hom_eq_corBarTauPrecomp` (CFT/Foundations/CorestrictionResolutionMap.lean) closed by `rw [corBarTauPrecomp_eq_linYonedaPrecomp]; rfl` with a new rfl API lemma `corBarTauPrecomp_eq_linYonedaPrecomp : corBarTauPrecomp A H rep hrep = linYonedaPrecomp (shRes H) (barResolution k H) (corBarTau H rep hrep) (res A)` instead of `dsimp only [groupCohomology, shRes, Functor.mapProjectiveResolution, Rep.barResolution, corBarTauPrecomp, linYonedaPrecomp]`.",
+   "outcome": "WORKS: needs_ours [corBarComponent, linYonedaPrecomp] -> []; the closing `rfl` only relates the bar-complex/bar-resolution spellings (Mathlib's `Rep.barResolution`).",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --cache none --upstream superset-ours --uncaptured-ours-check-units 1000000 CFT.Foundations.CorestrictionTransfer CFT.Foundations.CorestrictionResolutionMap: before .lake/seams_c0.json, after .lake/seams_c1.json"
+  }
+ ],
+ "reason": "`resFreeLift` of a generator family (not a wrapper); the seam came from the consumer's dsimp of `corBarTauPrecomp`/`linYonedaPrecomp`, removed by the identification lemma. `linYonedaPrecomp` keeps its `api-lemma` verdict (port-debt-foundations-shapirostdbarreshape-1).",
+ "task": "port-slab-20-followup-1",
+ "date": "2026-10-10"
+}

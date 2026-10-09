@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l87-1
 title: "Port 1 Duality module(s), import level 87, slab 20: GeneralBijectivityPos"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l73-1, port-duality-l08-1, port-duality-l25-1, port-duality-l46-1, port-duality-l54-2, port-duality-l73-1, port-duality-l75-1, port-duality-l79-1, port-duality-l80-1, port-duality-l81-1, port-duality-l82-1, port-duality-l86-1, port-profinitecup-l16-1, port-profinitecup-l57-1]
 summary: "Port 1 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 20; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,24 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10-10 (port-duality-l87-1, worktree_000721): ported `CFT/Duality/GeneralBijectivityPos.lean`; green, GATE PASS.
+  No retired names. Removed the per-declaration `set_option backward.isDefEq.respectTransparency.types false in`
+  (BUMP comment): the four failing `rw [AddMonoidHom.comp_apply]`/`[AddMonoidHom.coe_comp]` steps in the ladder
+  fields became terms (`(ladderMapGrhoRaised_dualRaisedHom ..).trans (congrArg ..)`,
+  `(congrArg g₂ (dualRaisedHom_apply ..)).trans (ladderSquare2Pos ..)`, `bij := (..).comp (..)`). Extracted the
+  i ≥ 3 five lemma as the new `thetaGeTwoPrimaryMap_bijective_geThree_of_resolution` (mirror of
+  `..._boundaryTwo_of_resolution`), main theorem now ~40 lines. No tags, no declared seams; three hidden
+  Mathlib-only seams annotated `cause: upstream` (`ProfiniteGrp.ofFiniteGrp`/`FiniteGrp.of`/`Multiplicative`
+  from the `hTgtπ` statement shape; `CategoryTheory.ihom` from `dualSC` vs `homRep`). `eqToIso` seam removed with
+  `rw [eqToIso.hom]`.
+  Lessons:
+  - next time a `rw [AddMonoidHom.comp_apply]` fails with "motive/target not type-correct under implicit" inside a
+    structure-literal field whose type is fixed by the structure's binders, drop the rewrite and write the field as
+    a term (`(h₁ ..).trans (congrArg f h₂)`, `Bijective.comp`): the elaborator's default-transparency unification
+    accepts it, and seamcheck reports no `CFT.*` need — that removed a `respectTransparency.types false` marker here.
+  - next time a resolution-level five lemma is inlined in a > 100-line proof, extract it with the presentation data
+    (`ρ πA hρπA hSEA finR freeR finF freeF hAd hFd hRd U₀ hfix*`) as explicit hypotheses, exactly like
+    `thetaGeTwoPrimaryMap_bijective_boundaryTwo_of_resolution`; the `haveI`/`@Module.Finite … hV2` instance bridges
+    collapse to `by convert finX using 2`, and the linter then reveals unused hypotheses (`hpG` here).
+

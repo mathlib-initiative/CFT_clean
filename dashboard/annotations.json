@@ -14192,5 +14192,36 @@
   "note": "Hidden seam, load-bearing set Mathlib-only (seamcheck needs: CategoryTheory.ihom; needs_ours = []). The bundled dual SES `dualLevelCompactSES SA C …` (tagged) is typed over `(Cup.dualSC SA C).Xᵢ = (ihom SA.Xⱼ).obj C`, while the seam ladder pieces and `homRepLevelCompact` are stated over `homRep X C = (Rep.ihom X).obj C`; the two carriers agree only by unfolding Mathlib's `CategoryTheory.ihom` (seamcheck err: `ARG homRepLevelCompact SA.X₃ C hAd hC : IsLevelCompact (homRep SA.X₃ C) ≠ IsLevelCompact (Cup.dualSC SA C).X₁`). Same seam as `ladderSquareJBoundary` / `raisedSquareJPos`. Before the extraction (task port-duality-l85-1) the monolithic proof's minimisation reported `tateZeroFromInvariantsToInvLimGen` as a budget artefact: s0 minus it timed out at 200000 units and passed at 400000 (allow-probe MIN [CategoryTheory.ihom]).",
   "task": "port-duality-l85-1",
   "date": "2026-10-09"
+ },
+ "CFT.Duality.GeneralBijectivityPos::upstream::thetaGeTwoPrimaryMap_bijective": {
+  "cause": "upstream",
+  "needs": [
+   "ProfiniteGrp.ofFiniteGrp",
+   "Multiplicative",
+   "FiniteGrp.of"
+  ],
+  "note": "Hidden, Mathlib-only (seamcheck needs: ProfiniteGrp.ofFiniteGrp, Multiplicative, FiniteGrp.of; needs_ours = []): the `limit.π (tateProfiniteFiniteDiagram … ⋙ forget₂ FiniteGrp ProfiniteGrp) U a` application in the statement's `hTgtπ` hypothesis shape reads the layer object as a finite discrete group through Mathlib's `ProfiniteGrp.ofFiniteGrp`/`FiniteGrp.of`. Same seam as `GeneralBijectivityPosBoundaryAssembly.thetaGeTwoPrimaryMap_bijective_boundaryTwo` and `FreeBijectivityPos.thetaGeTwoCts_bijective_free`. The former `CategoryTheory.eqToIso` unfolding (presentation iso square) was removed with `rw [eqToIso.hom]`; the former `CategoryTheory.ihom` seam moved with the five lemma into `thetaGeTwoPrimaryMap_bijective_geThree_of_resolution`.",
+  "task": "port-duality-l87-1",
+  "date": "2026-10-10"
+ },
+ "CFT.Duality.GeneralBijectivityPos::upstream::thetaGeTwoPrimaryMap_bijective_geThree_of_resolution": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ihom"
+  ],
+  "note": "Hidden seam, load-bearing set Mathlib-only (seamcheck needs: CategoryTheory.ihom; needs_ours = []). The bundled dual SES `dualLevelCompactSES SA C …` is typed over `(Cup.dualSC SA C).Xᵢ = (ihom SA.Xⱼ).obj C`, while `homRepLevelCompact` and the pos ladder pieces are stated over `homRep X C = (Rep.ihom X).obj C`; the carriers agree only by unfolding Mathlib's `CategoryTheory.ihom`. Same seam as `GeneralBijectivityPosBoundaryAssembly.thetaGeTwoPrimaryMap_bijective_boundaryTwo_of_resolution`.",
+  "task": "port-duality-l87-1",
+  "date": "2026-10-10"
+ },
+ "CFT.Duality.GeneralBijectivityPos::upstream::thetaGeTwoPrimary_topological_iso": {
+  "cause": "upstream",
+  "needs": [
+   "ProfiniteGrp.ofFiniteGrp",
+   "Multiplicative",
+   "FiniteGrp.of"
+  ],
+  "note": "Hidden, Mathlib-only (seamcheck needs: ProfiniteGrp.ofFiniteGrp, Multiplicative, FiniteGrp.of; needs_ours = []): the `limit.π (tateProfiniteFiniteDiagram … ⋙ forget₂ FiniteGrp ProfiniteGrp) U a` application in the statement's `hTgtπ` hypothesis shape reads the layer object as a finite discrete group through Mathlib's `ProfiniteGrp.ofFiniteGrp`/`FiniteGrp.of`. Same seam as `GeneralBijectivityPosBoundaryAssembly.thetaGeTwoPrimaryMap_bijective_boundaryTwo` and `FreeBijectivityPos.thetaGeTwoCts_bijective_free`.",
+  "task": "port-duality-l87-1",
+  "date": "2026-10-10"
  }
 }

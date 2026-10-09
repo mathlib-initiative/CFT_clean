@@ -139,3 +139,4 @@ notes: |
   - Watch for column 4 of a SEAMCHECK/seamprobe row: it is elapsed ms (`seamcheck.parse_row`), not the load-bearing set
     size; and an `upstream` cause is only for rows whose needs contain no `CFT.*` constant -- read the printed needs column
     (and `needs_ours` in the JSON), never infer "Mathlib-only" from the fact that you passed `--assume`.
+  harvested: port-slab-20-finalize

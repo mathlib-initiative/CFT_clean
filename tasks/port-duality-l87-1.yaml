@@ -76,3 +76,4 @@ notes: |
     `thetaGeTwoPrimaryMap_bijective_boundaryTwo_of_resolution`; the `haveI`/`@Module.Finite … hV2` instance bridges
     collapse to `by convert finX using 2`, and the linter then reveals unused hypotheses (`hpG` here).
 
+  harvested: port-slab-20-finalize

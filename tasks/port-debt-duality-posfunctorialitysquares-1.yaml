@@ -118,3 +118,4 @@ notes: |
   - Next time, test each `erw` independently with plain `rw` first — an annotation copied from a sibling site can be wrong (here the RHS `erw` was never needed).
   - Watch for API lemmas living in a module not in the import closure (`precompHomRep_eq_pre` in EvalCupModuleCompat); adding a low-level import is cheap — check the imported module's own imports for cycles first.
 
+  harvested: port-slab-20-finalize

@@ -84,3 +84,4 @@ notes: |
   - Next time a `first | a | b | c` survives from the source, trace which alternative fires before keeping it: here
     one branch was dead and the live one was a defeq terminal; an iff lemma proved by `subst; rfl` replaced both.
 
+  harvested: port-slab-20-finalize

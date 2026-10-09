@@ -114,3 +114,4 @@ notes: |
     (`Function.Surjective` anonymous constructor, `Function.Injective` application) seamcheck reports once a flag is gone.
   - Next time you remove a flag, delete its now-orphan `dashboard/annotations.json` key in the same commit (the gate passed with
     the deletion; measured with `bash scripts/port-gate.sh`).
+  harvested: port-slab-20-finalize

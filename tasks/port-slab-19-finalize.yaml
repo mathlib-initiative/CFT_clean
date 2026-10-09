@@ -108,3 +108,4 @@ notes: |
     (rec/flp at 6M and relnt at 20M did not finish in 45+ min).
   - Watch for `dashboard/convention.json` as `seam_report.py --mathlib`: it lacks `summary`/`modules`; wrap its `constants` list
     into that shape (`.lake/fin/conv_shim.json`, one captured fail per constant) — `/tmp/seams/check_mathlib_broad.json` is gone.
+  harvested: port-slab-20-finalize

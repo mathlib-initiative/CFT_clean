@@ -107,3 +107,4 @@ notes: |
   - Next time an inherited `respectTransparency.types false` marker is tested for removal, a green build is not
     enough: re-run the gate — thetaOneCts_qStar_compat built without it but became a hidden `ours` seam.
 
+  harvested: port-slab-20-finalize

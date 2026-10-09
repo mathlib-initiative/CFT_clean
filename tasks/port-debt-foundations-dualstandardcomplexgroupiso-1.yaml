@@ -113,3 +113,4 @@ notes: |
   - Rfl lemmas like `MonoidAlgebra.lsingle_apply` used inside `simp only` become dsimp steps that seamcheck flags;
     `rw` them instead (cf. relabelPi verdict).
 
+  harvested: port-slab-20-finalize

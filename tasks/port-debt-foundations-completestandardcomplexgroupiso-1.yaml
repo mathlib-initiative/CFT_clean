@@ -126,3 +126,4 @@ notes: |
   Lessons:
   - Next time, before attacking a flagged proof, grep the same file for a lemma with the identical goal: a flag-free twin proved later turns the flag + erw into a one-line delegation (TechDebt §13 dedup); the move must carry `omit … in` lines with their declarations.
   - Watch for: seamcheck on a touched inherited module reports its baseline hidden `ours` rows (dashboard/seam-baseline.json) in `hidden_needs_ours`; check the baseline before treating them as new.
+  harvested: port-slab-20-finalize

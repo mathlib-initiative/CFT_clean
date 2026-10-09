@@ -105,3 +105,4 @@ notes: |
   - Next time a closing `rfl` crosses Mathlib's plain-def `CharacterModule`, state a local rfl lemma `CharacterModule.dual f L a = L (f a)` and `rw` with it; Mathlib's `CharacterModule.dual_apply` rewrites to `L.comp f.toAddMonoidHom`, which is not type-correct at .implicit and blocks later rewrites.
   - Watch for `rw [eqn-lemma]` inside a goal stated on `ModuleCat.of` carriers: extracting the pointwise statement as a separate lemma on the plain types (then `exact` it) avoids the type-mismatch / recursion failures that the in-place rewrites hit.
 
+  harvested: port-slab-20-finalize

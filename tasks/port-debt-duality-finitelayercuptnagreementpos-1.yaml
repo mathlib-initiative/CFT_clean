@@ -107,3 +107,4 @@ notes: |
     `evalPairing A C` used at `homRep A C`); no proof rewrite can remove it — stop and record.
   - Watch for seamcheck min mode cost: ~3–5 min per run on this 237-line module (`--cache none`, `--jobs 4`), vs ~40 s for
     `--upstream superset-ours`, which over-reports `needs_ours` and so cannot confirm a removal.
+  harvested: port-slab-20-finalize

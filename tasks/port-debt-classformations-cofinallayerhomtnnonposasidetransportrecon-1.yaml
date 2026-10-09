@@ -146,3 +146,4 @@ notes: |
   2026-10-09 (worker, revision 1): corrected the false `.implicit`-clean claim on `hT` in the Lean comment, these notes
   and the upstream annotation note (now names the measured location: the `hT` rfl fails `.implicit` at the
   `CategoryTheory.ihom` vs `Rep.ihom.obj` carrier of `ihomPreIso`). Proof unchanged; optional shrinking of the `rfl` not attempted.
+  harvested: port-slab-20-finalize

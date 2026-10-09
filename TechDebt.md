@@ -11,7 +11,7 @@ tracker, and it is generated.
 | **III. Log** | what we actually did — every campaign, every failure | *append-only*, newest last |
 | **IV. Mathlib TODOs** | the Mathlib changes this repo wants: the exact change, where it goes, what it retires here | *curated* — update an entry when its PR opens or lands; live status is in `roadmap.json` |
 
-Last updated: **2026-10-09** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: slab 19 closed (§P19; its lessons sharpened into Part II §8, §13, §16, §20), slab 18 closed (§P18, §F45; its lessons sharpened into Part II §8, §16, §20), slab 17 closed (§P17, §F44; its lessons sharpened into Part II §8, §20, §21, §22), slab 16 closed (§P16, §F43; its lessons sharpened into Part II §8, §20, §21, §F40), slab 15 closed (§P15; its lessons sharpened into Part I §3, §9, Part II §8, §10, §12, §13, §15, §20, §F42), slab 14 closed (§P14, §F42; its lessons sharpened into Part I §3, §4, Part II §8, §13, §20, §21), slab 13 closed (§P13, §F41; its lessons sharpened into Part II §8, §12, §13, §17, §20, §21), idle-slot debt reduction (§F40, Edison), slab 12 closed (§P12, §F39; its lessons sharpened into Part I §9, Part II §8, §10, §13, §16, §20, §21), slab 11 closed (§P11; its lessons sharpened into Part II §8, §10, §20, §21), the sorry campaign
+Last updated: **2026-10-09** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: slab 20 closed (§P20; its lessons sharpened into Part I §3, Part II §8, §13, §15, §20), slab 19 closed (§P19; its lessons sharpened into Part II §8, §13, §16, §20), slab 18 closed (§P18, §F45; its lessons sharpened into Part II §8, §16, §20), slab 17 closed (§P17, §F44; its lessons sharpened into Part II §8, §20, §21, §22), slab 16 closed (§P16, §F43; its lessons sharpened into Part II §8, §20, §21, §F40), slab 15 closed (§P15; its lessons sharpened into Part I §3, §9, Part II §8, §10, §12, §13, §15, §20, §F42), slab 14 closed (§P14, §F42; its lessons sharpened into Part I §3, §4, Part II §8, §13, §20, §21), slab 13 closed (§P13, §F41; its lessons sharpened into Part II §8, §12, §13, §17, §20, §21), idle-slot debt reduction (§F40, Edison), slab 12 closed (§P12, §F39; its lessons sharpened into Part I §9, Part II §8, §10, §13, §16, §20, §21), slab 11 closed (§P11; its lessons sharpened into Part II §8, §10, §20, §21), the sorry campaign
 (§C24: all four licensed sorries proved; Part II §22, §20; Part IV M45–M48), the sorry gate (§D),
 §F33, slab 10 closed (§P10; its lessons sharpened into Part I §3, Part II §8, §13, §17, §20, §21), slab 9 closed (§P9, §F37; its lessons sharpened into Part I §9, Part II §8, §12, §13, §16, §20, §21), slab 8 closed (§P8, §F36; its lessons sharpened into Part II §8, §12, §20, §21), slab 7 closed (§P7; its lessons sharpened into Part II §8, §13, §16, §20, §21), slab 6 closed (§P6, §F35; its lessons sharpened into Part I §4, Part II §8, §12, §13, §20, §21), slab 5 closed (§P5, §F34; its lessons sharpened into Part II §8, §13, §20, §21), slab 4 closed
 (§P4; its lessons sharpened into Part I §6A.6, Part II §8, §10, §12, §13, §20, §21), slab 3 closed
@@ -430,7 +430,9 @@ Earned the hard way (Part III §F1 — a transform that commented out ~7,300 lin
       second layer and deleted the third. `json.dumps(a, indent=1, ensure_ascii=False) + "\n"` round-trips the file
       byte-exactly; insert next to the module's existing keys (the file is not globally sorted), never re-sort (it
       rewrote 14k–16k lines, `port-classformations-l44-1`, `port-debt-foundations-freetensorhomdualitynaturality-1`).
-    - A stale key there reports a phantom item after the item is gone.
+    - A stale key there reports a phantom item after the item is gone. Delete a removed flag's key in the commit that
+      removes it, and when a definition's verdict flips to `tagged`, grep its name in the `needs` of `construction` rows:
+      each such marker may now drop for free (one sat seven days, `port-debt-cup-diagonaldifferential-1`).
     - A JSON load/dump rewrote `roadmap.json` with a different indent, so a six-line change
       became 118+/112−.
 
@@ -1401,6 +1403,9 @@ what counts as pure lives in `dashboard/roadmap.json`. The procedure:
   `Subtype.ext (hL.trans hR.symm)` (`port-profinitecup-l29-1`). A marker needed by one sub-`have` only: extract that `have`
   as the declared lemma and re-check the parent without it (`port-profinitecup-l28-1`). An API lemma
   stated through `show T from x` is a `have` term `rw` never matches: ascribe the type instead (`port-finitereciprocity-l57-1`).
+  Slab 20: an `isoMk` square stated with `(eqToIso h).hom` closes by `(by rw [eqToIso.hom]; simp …)` — `simp` alone leaves an
+  `eqToIso` dsimp seam (`port-duality-l85-1`, `-l86-1`); a `subst`-built cast (`ppCast`, `dualRaised`) takes an rfl `_rfl`
+  lemma at the reflexive degree, `rw`n after `subst` once per instance (`port-duality-l82-1`).
 - **A seam in the statement cannot be removed by the proof (slab-14 window, eight debt tasks).** Watch for statements
   crossing Mathlib spellings that agree only at `.default`: `(ComplexShape.down ℤ).symm` vs `up ℤ` (`TateCohomologyZeroCoind`,
   `compatiblePair_square`), `groupCohomology A n`/`groupHomology A n` vs `(inhomogeneous(Co)chains A).homology n` (every G-side
@@ -1417,6 +1422,10 @@ what counts as pure lives in `dashboard/roadmap.json`. The procedure:
   Before annotating `upstream`, check who owns *both* spellings: a Mathlib plain `def` (`CharacterModule`) only explains
   the difference; `qArrowCharEquiv : _ ≃ₗ (X →+ AddCircle 1)` used at `_ ≃ₗ CharacterModule X` is our debt
   (`port-debt-classformations-finitenakayamatatepontryaginnat-1`, `-2`).
+  Slab-20 window, same class: a hypothesis `hSj : S.j = (MonoidalClosed.pre _).app C` against `homRep` (`port-duality-l83-2`);
+  an ℕ-indexed `ConnectData` leg against `cochainComplex.X (Int.negSucc n)` (`…-completestandardhomcrossconnectdata-1`). When
+  every tactic passes under `with_implicit` and the row still fails, the unfolding is in the stored term the statement forces:
+  stop and record (`…-finitelayercuptnagreementpos-1`).
 - **`rw` failing "target is not type-correct under implicit" on a Hom-complex goal: instantiate the lemma.** `rw [foo e H₂ B
   i f]` (and `Functor.map_comp`/`Category.assoc` with explicit arguments) skips the `?f` type check that fails between `X ⟶ B`
   and `↑((F.mapHomologicalComplex _).obj K.op).X i`; with `(Iso.inv_comp_eq _).mp L` instead of `rw [← L, ← comp_f,
@@ -1424,6 +1433,11 @@ what counts as pure lives in `dashboard/roadmap.json`. The procedure:
   The same goal, other shapes (slab-17 window): `refine Eq.trans ?_ (lemma args).symm` instead of `rw [← lemma]`; the
   iso algebra stated once as a private lemma over an arbitrary category and `exact`ed (PresentationHomologyIso 5 → 0 flags;
   the `ResCupCompat` fill's whisker bookkeeping); a variable retyped by `obtain ⟨ψ, rfl⟩ : ∃ ψ' : <spelling>, ψ' = ψ`.
+  Slab-20 window: pin an ascribed argument, `rw [foo_apply (z := (t : Carrier))]` (`…-seamrangeprimary-1`); in a
+  structure-literal field, write the field as a term (`(h₁ ..).trans (congrArg f h₂)`, `Bijective.comp`, `port-duality-l87-1`);
+  replace a `rw` ladder by `congrArg (fun f => f.hom x) eq` chained with `Eq.trans`/`map_zero` (`…-unsurjectivity…-1`);
+  restate the *morphism* at the other spelling in the `have` statement, since a composite's implicit objects are fixed by its
+  first morphism (`…-posfunctorialitysquares-1`).
   Each only *relocates* a statement-level seam: the row stays FAIL and takes a `::upstream::` annotation (rule 6).
 - **Integer degree literals inside dependent objects: dsimprocs, not `rw`/`change`.** `simp only [Int.reduceAdd]` / `dsimp
   only [Int.reduceSub]` rewrite `-2 + 1`/`0 - 1` in the objects too, where `rw [zero_sub]` fails ("motive is not type
@@ -2066,6 +2080,11 @@ trying proof variants; missing it cost several rounds of `simp`/`reassoc_of%` at
   `module_finite_fixedRep`/`module_free_fixedRep` (`CofinalLayerHomTNPosResidualASideMatch`) cut proofs by a third (`-l65-1`,
   `-l66-1`, `-l67-1`); group-iso relabels have `_mk` lemmas (`cofinalResidualQuotientEquiv_mk`, `-l62-1`, `-l64-1`); pointwise
   `•` on `→+`/`→ₜ+` is `AddMonoidHom.nsmul_apply`/`ContinuousAddMonoidHom.nsmul_apply` (`port-duality-l73-1`, `-l76-1`, `-l79-1`).
+  Slab 20: a Duality `…_bijective` assembly splits at an `_of_resolution` lemma over the presentation data (`ρ πA hSEA finR
+  freeR finF freeF hAd hFd hRd U₀ hfix*`): the `P.sa.Xᵢ` instance bridges collapse to `by convert finX using 2` and the linter
+  surfaces unused hypotheses (`port-duality-l85-1`, `-l86-1`, `-l87-1`); an iso component's surjectivity/injectivity is
+  `ModuleCat.range_eq_top_of_epi`/`ker_eq_bot_of_mono` (`…-generaldegreeinclusionsquare-1`); a flagged proof whose goal a
+  flag-free twin later in the file proves becomes a one-line delegation (`…-completestandardcomplexgroupiso-1`).
 - **Colimit-vanishing arguments: forget to `ModuleCat` first.** Port them through `Concrete.isColimit_exists_of_rep_eq`
   on the forgotten cocone (`isColimit_forget_finiteLayerCocone` + `Functor.Final.isColimitWhiskerEquiv`, as
   `JointSurjectivity` does); moving the `TopModuleCat` apex by `coconePointUniqueUpToIso` cost `erw` and three
@@ -2388,6 +2407,12 @@ terminal `change`/`exact` doing unstated work. A bare `Subtype.ext rfl` states e
   `port-debt-classformations-tateprofinitezeropadicbridge-1`); write an iso-composite `def` body as `(e ≪≫ f.symm).hom`, not
   `e.hom ≫ f.inv` (232,864 → 981, still `rfl`-equal, `port-debt-profinitecohomology-homologyrestrictionshapirocoeffalignmentdegonenaturalitypush-1`).
   Degree-spelling `congrArg`s and statement-text costs: `port-debt-cup-diagonalchain-1`'s notes.
+- Slab-20 window. A statement that inlines `letI`/`haveI` proofs: profile with `useHeartbeats` at threshold 1000000 (hbprof.py
+  exceeded 590 s); a `rw` whose traced children are a few % of its cost pays `kabstract`/motive work over the inlined proofs —
+  `refine (lemma …).trans ?_`/`congrArg` chains, `have` for `set … with` (51k alone), and a small `rfl` equation on the
+  differing subterm for a 40-line ascribed `have` dropped both flags (292k → 73k, `…-cofinallayerhomtnnonposasidetransportrecon-1`).
+  A `maxRecDepth` on `ext x` into an `Additive _` codomain is `ext` iterating `Additive.ext`: `refine ModuleCat.hom_ext
+  (LinearMap.ext fun x => ?_)` (`port-debt-foundations-hminustwonaturality-1`).
 
 **`Rep`-level goals** (promoted from §C9).
 - A goal built from `Rep.of`-abbrevs is closed by `rfl` or by `dsimp only [named lemmas]; rfl`,
@@ -2891,7 +2916,11 @@ theorems of `CFT_clean` depended on such unfolding and only 227 carried a marker
     set at `.default` with a `withCanUnfoldPred` that refuses it, `port-profinitecup-l26-1` — now
     `dashboard/tools/seam_blockours_probe.py <Module> <names>`, 6–105 s per row: it decided all 9 of slab 12's uncaptured
     hidden rows naming `CFT.*` constants, where both two-run checks failed on 8, and found 2 seams, §P12); a
-    `(deterministic) timeout` in the upstream-only check is a budget artefact — raise the units. `hb-timeout` rows (6 of slab 11's
+    `(deterministic) timeout` in the upstream-only check is a budget artefact — raise the units; so is an `ours` name in a min
+    row of a ~200-line monolith that the leave-one-out drop timed out on: `seam_allow_probe.py` with the Mathlib candidates
+    decides it, and after the rule-6 extraction the same row minimised to `[CategoryTheory.ihom]` (`port-duality-l85-1`:
+    extract first, then judge the row). A superset row (`needs_ours_superset`): remove its `simp only` rfl steps first and
+    re-measure the module alone (8 `ours` names → 2, `port-duality-l83-1`). `hb-timeout` rows (6 of slab 11's
     8 passed at 40M, 2 were seams, §P11) are now judged by the tool: seamcheck keeps them (`hb_timeout_rows`) and
     `--hb-recheck-units N` (the gate passes 40M) re-checks each in-process — a pass is OK, a failure gets ONE upstream-only check
     at N (marker `hb-superset`; leave-one-out at a raised budget burns the whole budget per failing check: 107 × 14 s at 200k),
@@ -3109,7 +3138,8 @@ theorems of `CFT_clean` depended on such unfolding and only 227 carried a marker
   (`dualHomChainsXEquiv`, `nestedUncurryAt`, slab 2; re-learned by three slab-6 chunks, with `@[simp]` rfl
   lemmas `_apply_coe`/`_mk_mk` too: `port-cup-l12-1`, `-l20-1`, `port-cyclic-l21-1`; and in slab 18: `port-tatenakayama-l50-1`,
   `port-finitereciprocity-l53-1`, `port-duality-l57-2`, `tateSurjInflation` in `port-slab-18-finalize`; slab 19: `port-classformations-l61-1`,
-  `-l61-2`, `-l68-1`, `port-duality-l80-2`, `-l81-1` and six debt tasks). An API lemma written to *replace* such a step must not itself be
+  `-l61-2`, `-l68-1`, `port-duality-l80-2`, `-l81-1` and six debt tasks; slab 20: `port-duality-l83-1`, `-l84-1`,
+  `…-dualstandardcomplexgroupiso-1` (`MonoidAlgebra.lsingle_apply`)). An API lemma written to *replace* such a step must not itself be
   `rfl`-proved if a `simp` consumes it: `pull_id_apply := rfl` under `simp only` left `CFT.Cup.pull` in `needs_ours`; proved by
   `rw [pull_apply, …]` (so simp rewrites with it) it cleared both rows (`port-debt-classformations-deflationcupprojectionnegsucc-1`). Likewise `unfold f` / `simp only [f]` on a
   `dite`/`by_cases` definition: `rw [f]` or `rw [f.eq_1]` goes through the equation lemma (6 seams
@@ -6763,6 +6793,42 @@ merged into `main` with a merge commit, so `port/cft` stays an ancestor. Slab 1 
   (Part I §3, hit again by `-l62-1`, `-l67-1`, `-l72-1`), `nohup`/`setsid` for gate runs (Part I §4, §20), the `omit`/`set_option`
   order (§9, §12), annotation edits by json round-trip (Part I §3), docstring keyword and comment-`erw` marker artefacts (§20).
   Not recorded for the budget: `generalize E = e` before a `maxRecDepth`-bound `exact` (`-l72-1`), `set` order (`-l60-1`).
+
+### P20. Port slab 20 — 21 modules, clean with no Lean change; a cited verdict whose recorded fix was never applied (2026-10-09)
+
+- **Scope and result.** 8 chunk tasks (`port-duality-l82-1 … -l87-1`, levels 82–87) landed the 21 `GeneralBijectivity*` modules
+  (6.6 kloc): 14 new in slab 20's window (`5072405bb..`, the slab-19 finalize merge), 7 landed in slab 19's (`-l82-1`, `-l82-2`); 0
+  reshaped statements, 0 map rows, no gate/tool commit. `main` still lacks slab 19 (`merge-base` `ea7e83f80`), so a PR cut now
+  carries both windows (report-20 §7). Slab run (`seamcheck.py --cache none --jobs 16 --timeout 3600 --hb-recheck-units 40000000
+  --uncaptured-ours-check-units 1000000`, then `port_gate_check.py seams` against `port/cft`, `ea7e83f80`, `5072405bb`): 108
+  theorems, `hidden ours 0; declared ours 8; uncaptured ours-blocked OK 5`, identical in `superset-ours`. 15 extras: `hidden ours 0;
+  declared ours 1`; `set_option … in` 21 → 8, `erw` 2 → 0 (§F40 batches 65–66). Ledger: 29 verdicts name slab-20 chunks (12
+  tagged, 10 api-lemma, 7 restructured, 0 difficult); 2624 ledger-wide; `port-slab-19-followup-1` turned slab 19's two `difficult`
+  records into `api-lemma` and decided report-19's undecided rows OK at 20M (2917 s / 3928 s).
+- **The findings.** (1) The uncaptured declared row `GeneralBijectivityOneReduction.thetaOneCts_qStar_compat` cites `qStar`
+  (`restructured`, `port-duality-l81-1`), whose `tried` entry is the consumer fix for this exact failure in a sibling proof (`rw
+  [qStar, precompHomRep_eq_pre]` instead of `qStar` inside `simp only`); `-l83-1` cited it and kept the marker. A blocked-ours probe
+  with an assume list (`seam_blockours_probe.py` rendered with `render_template(mod, <assume>, …)`; the script has no flag for it)
+  decided in 15 s that `qStar` alone is load-bearing (FAIL without, OK with `` `CFT.Duality.qStar ``). Next time you cite a
+  verdict, read its `tried`: a `restructured`/`api-lemma` record names a consumer fix to apply, not a licence to declare. (2)
+  Four hidden captured `ours` rows in `CorestrictionTransfer`/`CorestrictionResolutionMap` pass the gate as `inherited`
+  (text-unchanged since the merge base, not in `seam-baseline.json`) though a window debt task touched both files (§F43's
+  pattern). Both → `port-slab-20-followup-1`. (3) Three `DEFAULT-FAIL` rows got an in-run ours-blocked verdict (OK): §F41's gap
+  stays closed.
+- **Cost.** Slab seamcheck 10 min wall at `--jobs 16` (09:05–09:15 CEST; the min tail is `…NonposPrimaryAssembly`'s 115 s
+  minimisation); extras and the `superset-ours` slab run 16 min in parallel. `port_gate_check.py seams` over a `superset-ours`
+  JSON re-measures superset rows: 5 s against `port/cft`, > 280 s against `ea7e83f80` under load. No rebuild.
+- **Where the lessons went.** Part I §3 rule 10 (orphan keys; grep `needs` when a verdict flips to `tagged`); Part II §8 (eqToIso
+  squares, `subst` casts, statement-level spellings, four `rw`-alternatives), §13 (the `_of_resolution` split,
+  `range_eq_top_of_epi`, flag-free twins), §15 (perf flags over inlined `letI` proofs; `ext` into `Additive`), §20 (minimiser
+  budget artefacts, superset rows, rfl-lemma re-learners). Sources: the `Lessons:` blocks of 22 tasks — the slab-20 chunks
+  `port-duality-l82-1`, `-l83-1`, `-l83-2`, `-l84-1`, `-l85-1`, `-l86-1`, `-l87-1`; 13 §F40 debt tasks (batches 65–66 and six earlier ones merged after the slab-19 finalize started);
+  `port-slab-19-finalize`, `port-slab-19-followup-1`. Already stated, cross-referenced only: compiling without a flag is not a
+  removal (§F40; again `-l83-1`, `…-tatelesboundaryzerosnakesourcetopology-1`, `…-finitelayercuptnagreementpos-1`), rule-6
+  relocations (§8), `IntertwiningMap.ext` (§8), `have _ := h` for unused statement hypotheses (§21), seamprobe scratch collisions
+  (§20), `occurrences` vs top-level keys (Part I §3), the `toIntModule`/`hV2` `_toLinearMap` idiom (§16), grep before adding an
+  API lemma (§8), report-19's own lessons (§P19). Not recorded for the budget: `Rep.resMap_hom_toLinearMap` over
+  `resMap_hom_apply`, `CharacterModule.dual` rfl lemma, `simp [Embedding def]` → `rw [_f]`, 20M probe wall time.
 
 ---
 

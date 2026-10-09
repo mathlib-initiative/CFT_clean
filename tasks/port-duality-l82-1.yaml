@@ -89,3 +89,4 @@ notes: |
     `--upstream superset-ours --assume <one def>` per candidate isolates the load-bearing definition (~7 min per run here).
   - Next time a `ppCast`/`dualRaised`-style `subst`-built cast is load-bearing, add an rfl `_rfl` lemma at the reflexive degree and
     `rw` it after `subst` (once per distinct instance: X- and Y-casts need two rewrites); `simp [cast_def]` leaves the seam.
+  harvested: port-slab-20-finalize

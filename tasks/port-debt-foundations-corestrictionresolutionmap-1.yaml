@@ -107,3 +107,4 @@ notes: |
   - Watch for: the gate reads only top-level `<Module>::…` keys of dashboard/annotations.json; entries under `occurrences` with `cause: monoidalgebra-refactor` do not count, so a "zero annotations" module can still have occurrence entries — update both.
   - Watch for: `attribute [local implicit_reducible] <MathlibDef> in` cannot replace a flag on a statement-level seam — seamcheck re-checks the stored term without the local attribute, so it only hides the seam.
 
+  harvested: port-slab-20-finalize

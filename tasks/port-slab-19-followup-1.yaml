@@ -89,3 +89,4 @@ notes: |
     no `happ`/`congr 2` needed.
   - A 20M-unit seam_blockours_probe takes 50-65 min per row (2917 s / 3928 s here) and the script's subprocess timeout is
     5400 s: start both probes first, do the other items meanwhile, and never rebuild their import closure while they run.
+  harvested: port-slab-20-finalize

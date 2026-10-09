@@ -1,14 +1,19 @@
 {
  "definition": "CFT.Duality.tateProfiniteConnectingProfiniteGrpMap",
- "verdict": "tagged",
+ "verdict": "api-lemma",
  "tried": [
   {
    "fix": "@[implicit_reducible] on the def in CFT/Duality/GeneralBijectivityPosPrimary.lean (defining module)",
-   "outcome": "works: the consumer theorem no longer needs an ours definition unfolded (residual Mathlib-only: FiniteGrp.ofHom, ProfiniteGrp.ofFiniteGrpHom, Multiplicative, …); build green, no consumer broke",
-   "evidence": "lake build CFT.Duality.GeneralBijectivityPosPrimary green after the tag; seamcheck .lake/seams.json (before) named it in needs_ours of CFT.Duality.eTgt_tateProfiniteConnectingProfiniteGrpMap; .lake/seams2.json (after) has needs_ours = [] for every FAIL of the module"
+   "outcome": "retracted: the tag clears the seam, but the def is a Classical.choose so it is not licensed (TechDebt.md Part I wrapper licence: anything built on Classical.choice/Exists.choose is not a wrapper, even when the tag measurably clears the seam)",
+   "evidence": "seamcheck .lake/seams.json (untagged, before the spec lemma) named it in needs_ours of CFT.Duality.eTgt_tateProfiniteConnectingProfiniteGrpMap; .lake/seams2.json (tagged) had needs_ours = []; reviewer round 1 rejected the tag"
+  },
+  {
+   "fix": "untagged; added the characterisation lemma CFT.Duality.tateProfiniteConnectingProfiniteGrpMap_comp_π (m = n + 1: the map composed with the layer-V limit projection equals the source projection composed with forget₂ of tateProfiniteConnectingFiniteLayerMap, for every V ≤ U₀), proved by `rw [tateProfiniteConnectingProfiniteGrpMap, eqToHom_refl, Category.comp_id]` + `choose_spec`; repointed eTgt_tateProfiniteConnectingProfiniteGrpMap to it (no unfold, no `change (Classical.choose …)`, no direct `choose_spec`)",
+   "outcome": "works: the spec lemma passes seamcheck (unfolding by its equation lemma is not a seam); the consumer has needs_ours = []; build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --out .lake/seams3.json CFT.Duality.GeneralBijectivityPosPrimary: hidden_needs_ours 0, fail_declared 0; the tateProfiniteConnectingProfiniteGrpMap_comp_π decl is not among the fails"
   }
  ],
- "reason": "Transparent wrapper: the composite `Classical.choose (continuous_tateProfiniteδNeg …) ≫ eqToHom _` (a chosen morphism recast along `n + 1 = m`); no new data beyond the two known maps.",
+ "reason": "The def is the Classical.choose witness of continuous_tateProfiniteδNeg recast by eqToHom along n + 1 = m, so its only content is the existential's property. That property, stated for the def at m = n + 1, is tateProfiniteConnectingProfiniteGrpMap_comp_π, and consumers use it instead of unfolding the def.",
  "task": "port-duality-l79-1",
  "date": "2026-10-04"
 }

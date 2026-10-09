@@ -746,17 +746,14 @@ theorem eTgt_tateProfiniteProfiniteGrpMap (f : M ⟶ N) (n : ℤ) (hn : n ≤ 0)
         (Additive.toMul a)
       = tateProfiniteπ M n hn U (eTgtM a) := by
     have h := hTgtπM U (Additive.toMul a)
-    rw [show Additive.ofMul (Additive.toMul a) = a from rfl] at h
+    rw [ofMul_toMul] at h
     exact h.symm
   -- The `N`-layer limit projection of the `eTgtN.symm`-transported target equals `tateProfiniteπ`.
   have hNπ : limit.π (tateProfiniteFiniteDiagram N n hn ⋙ forget₂ FiniteGrp ProfiniteGrp) U
         (Additive.toMul (eTgtN.symm (tateProfiniteMap M N f n (eTgtM a))))
       = tateProfiniteπ N n hn U (tateProfiniteMap M N f n (eTgtM a)) := by
     have h := hTgtπN U (Additive.toMul (eTgtN.symm (tateProfiniteMap M N f n (eTgtM a))))
-    rw [show Additive.ofMul
-            (Additive.toMul (eTgtN.symm (tateProfiniteMap M N f n (eTgtM a))))
-          = eTgtN.symm (tateProfiniteMap M N f n (eTgtM a)) from rfl,
-        AddEquiv.apply_symm_apply] at h
+    rw [ofMul_toMul, AddEquiv.apply_symm_apply] at h
     exact h.symm
   -- Per-layer coefficient compatibility of `tateProfiniteMap` (`tateProfiniteMap_comp_π`).
   have hcomp : tateProfiniteπ N n hn U (tateProfiniteMap M N f n (eTgtM a))
@@ -849,7 +846,6 @@ morphism, hence automatically continuous) and recast along `n+1 = m` by `eqToHom
 This is the connecting analog of `tateProfiniteProfiniteGrpMap`, and it is what
 makes the restricted lower connecting map continuous below. -/
 -- blueprint.tex profinite-cohom:tate-les (induced ProfiniteGrp connecting morphism, n ≤ -1)
-@[implicit_reducible]
 noncomputable def tateProfiniteConnectingProfiniteGrpMap (S : ShortComplex (Rep ℤ G))
     (hSE : S.ShortExact) [Module.Finite ℤ S.X₁] [Module.Finite ℤ S.X₂]
     [Module.Finite ℤ S.X₃] (U₀ : OpenNormalSubgroup G)
@@ -859,12 +855,37 @@ noncomputable def tateProfiniteConnectingProfiniteGrpMap (S : ShortComplex (Rep 
   Classical.choose (continuous_tateProfiniteδNeg S hSE U₀ h₁ h₂ h₃ n hn) ≫
     eqToHom (by subst hm; rfl)
 
+omit [TotallyDisconnectedSpace G] in
+/-- **Characterisation of `tateProfiniteConnectingProfiniteGrpMap`** (`m = n + 1`): at every
+trivializing layer `V ≤ U₀` it is compatible with the finite-layer connecting map
+`tateProfiniteConnectingFiniteLayerMap` through the two `ProfiniteGrp` limit projections.  This
+is the specification of the `Classical.choose` witness of `continuous_tateProfiniteδNeg`;
+consumers use it instead of unfolding the definition. -/
+-- blueprint.tex profinite-cohom:tate-les (ProfiniteGrp connecting morphism, layer compatibility)
+theorem tateProfiniteConnectingProfiniteGrpMap_comp_π (S : ShortComplex (Rep ℤ G))
+    (hSE : S.ShortExact) [Module.Finite ℤ S.X₁] [Module.Finite ℤ S.X₂]
+    [Module.Finite ℤ S.X₃] (U₀ : OpenNormalSubgroup G)
+    (h₁ : IsFixedBy S.X₁ (U₀ : Subgroup G)) (h₂ : IsFixedBy S.X₂ (U₀ : Subgroup G))
+    (h₃ : IsFixedBy S.X₃ (U₀ : Subgroup G)) (n : ℤ) (hn : n ≤ -1)
+    (V : {V : OpenNormalSubgroup G // V ≤ U₀}) :
+    tateProfiniteConnectingProfiniteGrpMap S hSE U₀ h₁ h₂ h₃ n (n + 1) hn rfl ≫ limit.π
+        (tateProfiniteFiniteDiagram S.X₁ (n + 1) (by omega)
+          ⋙ forget₂ FiniteGrp ProfiniteGrp) V.1
+      = limit.π
+          (tateProfiniteFiniteDiagram S.X₃ n (by omega)
+            ⋙ forget₂ FiniteGrp ProfiniteGrp) V.1
+        ≫ (forget₂ FiniteGrp ProfiniteGrp).map
+            (tateProfiniteConnectingFiniteLayerMap S hSE U₀ h₁ h₂ h₃ n hn V) := by
+  rw [tateProfiniteConnectingProfiniteGrpMap, eqToHom_refl, Category.comp_id]
+  exact (continuous_tateProfiniteδNeg S hSE U₀ h₁ h₂ h₃ n hn).choose_spec V
+
 -- Long proof (≈81 lines), the three questions.  (1) Necessary?  Yes: as for
 -- `eTgt_tateProfiniteProfiniteGrpMap`, plus the cofinality step (equality is known only at the
 -- trivializing subfamily `{V ≤ U₀}`, transported to every layer by `limit.w`).  (2) Extraction:
--- `preservesLimit_forget_profiniteGrp` is shared; the per-layer chain differs from the
--- non-connecting one in every ingredient (`Classical.choose_spec`, `tateProfiniteδNeg_comp_π`),
--- so no further common lemma.  (3) Strategy: direct.
+-- `preservesLimit_forget_profiniteGrp` is shared, and the layer law of the chosen morphism is
+-- extracted as `tateProfiniteConnectingProfiniteGrpMap_comp_π`; the rest of the per-layer chain
+-- differs from the non-connecting one (`tateProfiniteδNeg_comp_π`), so no further common lemma.
+-- (3) Strategy: direct.
 omit [TotallyDisconnectedSpace G] in
 /-- **Carrier compatibility of the `ProfiniteGrp` connecting morphism with
 `tateProfiniteδNeg`** (`profinite-cohom:tate-les`, `n ≤ -1`).  Read through the two
@@ -895,17 +916,17 @@ theorem eTgt_tateProfiniteConnectingProfiniteGrpMap (S : ShortComplex (Rep ℤ G
     eTgt₁ (Additive.ofMul
         ((tateProfiniteConnectingProfiniteGrpMap S hSE U₀ h₁ h₂ h₃ n m hn hm) (Additive.toMul a)))
       = (tateProfiniteδNeg S hSE U₀ h₁ h₂ h₃ n hn ≫ eqToHom (by subst hm; rfl)).hom (eTgt₃ a) := by
-  -- Collapse the degree-recast `eqToHom`s to identities (`m = n + 1`), and unfold the
-  -- connecting `ProfiniteGrp` map to its `Classical.choose` witness.
+  -- Collapse the degree-recast `eqToHom` to the identity (`m = n + 1`).
   subst hm
-  simp only [tateProfiniteConnectingProfiniteGrpMap, eqToHom_refl, Category.comp_id]
+  simp only [eqToHom_refl, Category.comp_id]
   -- Reduce to an equality in the profinite `ProfiniteGrp` limit via the injective equiv
   -- `eTgt₁` and `Additive.toMul`, exactly as in `eTgt_tateProfiniteProfiniteGrpMap`.
   apply eTgt₁.symm.injective
   rw [AddEquiv.symm_apply_apply]
   apply Additive.toMul.injective
-  change (Classical.choose (continuous_tateProfiniteδNeg S hSE U₀ h₁ h₂ h₃ n hn))
-        (Additive.toMul a)
+  set φ := tateProfiniteConnectingProfiniteGrpMap S hSE U₀ h₁ h₂ h₃ n (n + 1) hn rfl
+    with hφdef
+  change φ (Additive.toMul a)
       = Additive.toMul (eTgt₁.symm
           ((tateProfiniteδNeg S hSE U₀ h₁ h₂ h₃ n hn).hom (eTgt₃ a)))
   set D₃ := tateProfiniteFiniteDiagram S.X₃ n (by omega) ⋙ forget₂ FiniteGrp ProfiniteGrp
@@ -913,12 +934,6 @@ theorem eTgt_tateProfiniteConnectingProfiniteGrpMap (S : ShortComplex (Rep ℤ G
   set D₁ := tateProfiniteFiniteDiagram S.X₁ (n + 1) (by omega) ⋙ forget₂ FiniteGrp ProfiniteGrp
     with hD₁
   have := preservesLimit_forget_profiniteGrp D₁
-  -- Layerwise projection compatibility of the chosen `ProfiniteGrp` connecting morphism
-  -- with the finite-layer connecting maps (`Classical.choose_spec` of the continuity
-  -- witness `continuous_tateProfiniteδNeg`), at every `V ≤ U₀`.
-  have hφspec := Classical.choose_spec
-    (continuous_tateProfiniteδNeg S hSE U₀ h₁ h₂ h₃ n hn)
-  set φ := Classical.choose (continuous_tateProfiniteδNeg S hSE U₀ h₁ h₂ h₃ n hn) with hφdef
   -- **Key.** Equality holds after every projection at the trivializing subfamily `{V ≤ U₀}`:
   -- both sides project to the same finite-layer Tate boundary of the common projection of `a`.
   have hkey : ∀ V : {V : OpenNormalSubgroup G // V ≤ U₀},
@@ -927,14 +942,15 @@ theorem eTgt_tateProfiniteConnectingProfiniteGrpMap (S : ShortComplex (Rep ℤ G
             ((tateProfiniteδNeg S hSE U₀ h₁ h₂ h₃ n hn).hom (eTgt₃ a)))) := by
     intro V
     set δU := TateCohomology.δ (layerShortExact S hSE U₀ h₁ h₂ h₃ V.1 V.2) n with hδU
-    -- LHS layer: the chosen morphism's projection compatibility (`hφspec V`).
-    have hLHS := congrArg (fun t => t (Additive.toMul a)) (hφspec V)
+    -- LHS layer: the characterisation `tateProfiniteConnectingProfiniteGrpMap_comp_π`.
+    have hLHS := congrArg (fun t => t (Additive.toMul a))
+      (tateProfiniteConnectingProfiniteGrpMap_comp_π S hSE U₀ h₁ h₂ h₃ n hn V)
     simp only [ProfiniteGrp.comp_apply] at hLHS
     -- Source-layer limit projection equals the transported layer projection `tateProfiniteπ`.
     have hMπ : limit.π D₃ V.1 (Additive.toMul a)
         = tateProfiniteπ S.X₃ n (by omega) V.1 (eTgt₃ a) := by
       have h := hTgtπ₃ V.1 (Additive.toMul a)
-      rw [show Additive.ofMul (Additive.toMul a) = a from rfl] at h
+      rw [ofMul_toMul] at h
       exact h.symm
     -- Target-layer limit projection of the `eTgt₁.symm`-transported target.
     have hNπ : limit.π D₁ V.1 (Additive.toMul (eTgt₁.symm
@@ -943,10 +959,7 @@ theorem eTgt_tateProfiniteConnectingProfiniteGrpMap (S : ShortComplex (Rep ℤ G
             ((tateProfiniteδNeg S hSE U₀ h₁ h₂ h₃ n hn).hom (eTgt₃ a)) := by
       have h := hTgtπ₁ V.1 (Additive.toMul (eTgt₁.symm
         ((tateProfiniteδNeg S hSE U₀ h₁ h₂ h₃ n hn).hom (eTgt₃ a))))
-      rw [show Additive.ofMul (Additive.toMul (eTgt₁.symm
-              ((tateProfiniteδNeg S hSE U₀ h₁ h₂ h₃ n hn).hom (eTgt₃ a))))
-            = eTgt₁.symm ((tateProfiniteδNeg S hSE U₀ h₁ h₂ h₃ n hn).hom (eTgt₃ a)) from rfl,
-          AddEquiv.apply_symm_apply] at h
+      rw [ofMul_toMul, AddEquiv.apply_symm_apply] at h
       exact h.symm
     -- Per-layer connecting compatibility of `tateProfiniteδNeg` (`tateProfiniteδNeg_comp_π`).
     have hcomp : tateProfiniteπ S.X₁ (n + 1) (by omega) V.1

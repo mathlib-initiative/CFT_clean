@@ -69,9 +69,14 @@ notes: |
   - Tagged `@[implicit_reducible]` (all wrappers, verdicts under dashboard/definitions/):
     `CFT.ProfiniteCohomology.tateProfiniteFiniteLayerMap` and `tateProfiniteConnectingFiniteLayerMap`
     (TateLES.lean: `FiniteGrp.ofHom` of `toMultiplicative` of a known map), `CFT.Duality.tateProfiniteProfiniteGrpMap`
-    (`limMap (whiskerRight …)`), `CFT.Duality.tateProfiniteConnectingProfiniteGrpMap` (`Classical.choose … ≫ eqToHom`).
-    After the tags the module has 0 `ours` seams; 5 hidden FAILs remain whose needs are Mathlib-only
-    (`ProfiniteGrp.ofFiniteGrp`, `FiniteGrp.of`, `Multiplicative`, …).
+    (`limMap (whiskerRight …)`). After the tags and the spec lemma below the module has 0 `ours` seams; 6 hidden
+    FAILs remain whose needs are Mathlib-only (`ProfiniteGrp.ofFiniteGrp`, `FiniteGrp.of`, `Multiplicative`, …).
+  - Revision (reviewer round 1): `CFT.Duality.tateProfiniteConnectingProfiniteGrpMap` is a `Classical.choose` and
+    was untagged (not a wrapper, TechDebt.md Part I wrapper licence). Verdict now `api-lemma`: the characterisation
+    `tateProfiniteConnectingProfiniteGrpMap_comp_π` (m = n + 1, layer compatibility at every V ≤ U₀) sits next to the
+    def; `eTgt_tateProfiniteConnectingProfiniteGrpMap` uses it and no longer unfolds the def. Also replaced the
+    `rw [show Additive.ofMul (Additive.toMul …) = … from rfl]` defeq rewrites with `ofMul_toMul` (root namespace,
+    not `Additive.`).
   - Long proofs: three private lemmas extracted (`eq_zero_of_pow_nsmul_eq_zero_of_vanish_pSylow`,
     `exists_primary_add_coprime_nsmul_eq_zero`, `preservesLimit_forget_profiniteGrp`); the local `nsmul_apply`
     induction replaced by `ContinuousAddMonoidHom.nsmul_apply`. All proofs now ≤ 81 lines, each > 40 carries the
@@ -81,6 +86,9 @@ notes: |
   `tateProfiniteLES_exact₂`, was HB-TIMEOUT in the ours-blocked check (undecided, inherited; exempt as unchanged).
 
   Lessons:
+  - Next time a def is `Classical.choose h ≫ eqToHom _`, do not tag it: state `h`'s property for the def at the
+    `rfl` instance of the recast (`rw [def, eqToHom_refl, Category.comp_id]; exact h.choose_spec`). seamcheck
+    passes that unfold, and consumers then never mention `Classical.choose`.
   - Next time, try deleting a source `set_option … .types false in` marker first: it was a bump-era knob that was
     not load-bearing here (the build stayed green without it), so there was nothing to annotate.
   - Next time a module changes an already-landed heavy module (here a tag in `ProfiniteCohomology.TateLES`), launch

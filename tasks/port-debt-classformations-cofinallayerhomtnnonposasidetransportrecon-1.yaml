@@ -1,0 +1,104 @@
+schema_version: '1'
+id: port-debt-classformations-cofinallayerhomtnnonposasidetransportrecon-1
+title: 'Debt reduction: CofinalLayerHomTNNonposASideTransportRecon — 2 set_option, 0 erw: cheaper hstep proof, else record
+  the missing maxRecDepth perf row'
+status: open
+priority: default
+depends_on: []
+summary: 'Module CFT/ClassFormations/CofinalLayerHomTNNonposASideTransportRecon.lean carries exactly 2 scoped core set_options
+  (maxRecDepth 4000 line 80, maxHeartbeats 800000 line 81), both on the single theorem cofinalNonposASideTransportRecon; it
+  has NO erw, NO change, NO respectTransparency debt. Every underlying definition (cofinalNonposGenuineAInputTransport, residualNonposHomCoeffReconGenuine,
+  residualCoeffReconIsoA, ihomPreIso) is already @[implicit_reducible]-tagged with a verdict, and the ours-blocked probe passes
+  — so there is no defeq/transparency seam left to fix. Both remaining options were MEASURED load-bearing on 2026-10-09 (maxHeartbeats
+  800000: timeout at whnf at 200000; maxRecDepth 4000: recursion-depth blowup checking the hstep naturality term against its
+  ascription). The only honest reduction is a genuinely cheaper proof; failing that, the maxHeartbeats site already has a
+  perf annotation but the maxRecDepth site has NO annotation row of its own and the exit criteria must CREATE one.'
+description: |
+  # Debt reduction — CFT/ClassFormations/CofinalLayerHomTNNonposASideTransportRecon.lean
+
+  **Module:** `CFT/ClassFormations/CofinalLayerHomTNNonposASideTransportRecon.lean` (340 lines, landed on `port/cft`).
+  **Single declaration:** `theorem cofinalNonposASideTransportRecon`.
+
+  **Counts before (verified on `port/cft`, 2026-10-09):**
+  - scoped core `set_option`: **2** — `maxRecDepth 4000` (line 80), `maxHeartbeats 800000` (line 81), both stacked `in` on `cofinalNonposASideTransportRecon`.
+  - `erw`: **0**
+  - `change`: **0**
+  - `respectTransparency` / `respectTransparency.types`: **0**
+
+  **Edison's principle (2026-10-03, §F40):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and reduction is honest removal at the standard transparency — **not hiding the debt**.
+
+  **The no-hiding test (a site counts as reduced ONLY if all five hold):**
+  - The `set_option … in` line is **gone**, and the proof is honest at standard transparency (for a perf option: a *genuinely cheaper* proof, not a relocated or disguised flag).
+  - No `change`/`show`-only bridge was added — the `change` count must **not rise above 0**.
+  - No marker was moved onto a definition, and no `simp`/`unfold` of one of our own defs was introduced (seamcheck must not report a new hidden `ours` seam).
+  - No file-level option, no `sorry`, and no new helper lemma that itself carries the flag (relocation is not removal).
+  - `python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/CofinalLayerHomTNNonposASideTransportRecon.lean` prints **`rule 5 OK`** (no statement/hypothesis change).
+
+  ## Why this module is near its honest floor — read before you start
+
+  This is **not** a transparency/erw module. There is nothing to tag and no `erw`/`change`/`respectTransparency` to remove. All four definitions in the proof's critical path are **already** `@[implicit_reducible]` with recorded verdicts:
+
+  | definition | verdict | task | note |
+  |---|---|---|---|
+  | `cofinalNonposGenuineAInputTransport` | `tagged` | port-classformations-l66-1 (2026-10-09) | `Functor.mapIso` of the tagged `residualNonposHomCoeffReconGenuine`; ours-blocked probe passes after the tag |
+  | `residualNonposHomCoeffReconGenuine` | `tagged` | port-classformations-l63-1 | one `ihomPreIso (residualCoeffReconIsoA …)` |
+  | `residualCoeffReconIsoA` | `tagged` | port-classformations-l61-1 | restatement of `residualCoeffReconIso` |
+  | `ihomPreIso` | `tagged` | port-debt-…-stepc-1 | `MonoidalClosed.pre`-based iso, keeps `ihomPreIso_hom_hom_apply` |
+
+  The existing annotation `CFT.ClassFormations.CofinalLayerHomTNNonposASideTransportRecon::maxHeartbeats=800000::cofinalNonposASideTransportRecon` (cause **perf**, task port-classformations-l66-1) records a **2026-10-09 measurement** by compiling copies with each option removed:
+  - `maxHeartbeats 800000` **load-bearing** (at 200000: `timeout at whnf` at the declaration);
+  - `maxRecDepth 4000` **load-bearing** (`maximum recursion depth has been reached` at the `hstep` term — the `nakayamaTatePontryaginEquiv_coeffModuleIso_naturality` application checked against its ascribed type);
+  - `synthInstance.maxHeartbeats 100000` NOT load-bearing (already dropped);
+  - the ours-blocked probe PASSES after the `cofinalNonposGenuineAInputTransport` tag — **no CFT definition is load-bearing; the row is perf only.**
+
+  So the realistic outcome of this task is one of: (A) a genuinely cheaper proof that drops a flag, or (B) keep both measured-load-bearing flags and make the **ledger** record each one. Both are acceptable under §F40's OR clause. **Do not force a removal by hiding.**
+
+  **Ledger gap to close (important, verified):** the `maxHeartbeats` site is annotated. The `maxRecDepth` site is **NOT** — the dashboard keys annotations per `<module>::<option>=<value>::<decl>` (`dashboard/generate.py:414`), and the key `CFT.ClassFormations.CofinalLayerHomTNNonposASideTransportRecon::maxRecDepth=4000::cofinalNonposASideTransportRecon` does **not exist** in `annotations.json`; its justification currently lives only inside the `maxHeartbeats` note. If `maxRecDepth 4000` stays, you must **CREATE** that row (cause `perf`), not "upgrade" an existing one.
+
+  ## Inventory
+
+  | line | decl | kind | text | why load-bearing (measured 2026-10-09) | honest approach | hiding risk |
+  |---|---|---|---|---|---|---|
+  | 80 | `cofinalNonposASideTransportRecon` | maxRecDepth | `set_option maxRecDepth 4000 in` | recursion depth blows past 512 checking the `hstep` naturality term against its 40-line ascription (the `cofinalNonposGenuineAInputTransport`/`cofinalNonposReducedQuot` spelling vs the `coeffModuleTateHomMap`/`homReducedQuot` spelling of the same carrier, up to defeq) | §13: respell the A-transport to the `coeffModuleTateHomMap` form first, then apply naturality to the matching term so there is no giant ascription to re-check; else CREATE the `maxRecDepth=4000` perf row | no `change`/`show` bridge; no helper that carries maxRecDepth; no `unfold` of our def; sigdiff rule 5 OK |
+  | 81 | `cofinalNonposASideTransportRecon` | maxHeartbeats | `set_option maxHeartbeats 800000 in` | `timeout at whnf` at 200000: the final `nakayamaTatePontryaginEquiv` / `PontryaginDual.map` unifications over the doubly-fixed residual carriers `quotientToInvariants (quotientToInvariants A W.obj) N_W` and its `Rep.res q̄` pullback; ELABORATION.md found no transport-API abbreviation shrinks them | §13 cheaper proof (the site-80 respelling also lowers the whnf peak); profile with `hbprof.py`; else REFRESH the existing perf annotation | no file-level flag; no sorry; no relocation; no statement weakening; a `sweep_set_options` removal must be the real deletion with unchanged, not-slower proof |
+
+  ## Grouped plan (ordered by expected yield)
+
+  1. **Cheaper `hstep` proof (sites 80 + 81).** One restructuring can shave both, since both ceilings are spent on the single `hstep` naturality application against its big ascription. Split it: (i) rewrite `(cofinalNonposGenuineAInputTransport …).toLinearEquiv.toAddEquiv y` into the `coeffModuleTateHomMap C^V-par (residualCoeffReconIsoA …) i` spelling via the def's equation (`= (tateCohomologyFunctor i).mapIso (residualNonposHomCoeffReconGenuine …)`, and `residualNonposHomCoeffReconGenuine = ihomPreIso (residualCoeffReconIsoA …) C^W-par`) using plain `rw` / `rw (transparency := .implicit)` with the `mapIso` + `ihomPreIso_hom_hom_apply` API lemmas (all four defs tagged); (ii) apply `nakayamaTatePontryaginEquiv_coeffModuleIso_naturality` to the matching term. **Warn:** the module comment (lines 225–228) already argues an `_apply` lemma cannot bridge the `cofinalNonposReducedQuot` vs `homReducedQuot` carriers without a defeq step — if the respelling cannot close at `.implicit` without a `change` bridge, **STOP** (that is hiding) and fall to group 3.
+  2. **Instance-telescope whnf cost (site 81) — only if `hbprof` points there.** If the top whnf/instance-synthesis goals are the doubly-fixed carrier instances re-synthesized at lines 233–269 (and the statement telescope 97–181), the only lever is a *bundled residual-layer instance context* shared by the cofinal family (comment lines 229–231). That is a cross-module helper and almost certainly exceeds the ≤25-call per-definition budget — do not start it unless group 1 is exhausted and `hbprof` confirms it dominates; otherwise record and route to group 3.
+  3. **Ledger completion for the irreducible remainder (sites 80 + 81).** Expected terminal outcome. **Refresh** the existing `maxHeartbeats=800000` perf row (note/date), and **CREATE** the missing `maxRecDepth=4000::cofinalNonposASideTransportRecon` perf row (cause `perf`, needs `[]`, task `port-debt-classformations-cofinallayerhomtnnonposasidetransportrecon-1`, note citing the removed-copy measurement). `perf` is a cause the ledger holds (19 perf rows, 3 of them `maxRecDepth`); a perf row needs no definition verdict (the underlying defs already carry verdicts).
+
+  ## Procedure
+
+  1. **Read first:** TechDebt.md Part I §8 (defeq & transparency), §10 (erw / preference order), §13 (proof golf), and Part III §F40 (this policy); the annotation above; the four definition verdicts.
+  2. **Work group by group**, in order. Keep within the per-definition budget (PORT_STANDARD §3: ≤ 25 tool calls on `cofinalNonposASideTransportRecon`). For every candidate cheaper proof, profile with `python3 dashboard/tools/hbprof.py CFT/ClassFormations/CofinalLayerHomTNNonposASideTransportRecon.lean cofinalNonposASideTransportRecon` to see the whnf/defeq/recdepth hot spots before and after.
+  3. **After each group:** `lake build CFT.ClassFormations.CofinalLayerHomTNNonposASideTransportRecon`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.CofinalLayerHomTNNonposASideTransportRecon` and read the `hidden` and `declared` rows — hidden `ours` must stay 0, and list any undeclared row with a non-empty `needs_ours` (§F43).
+  4. **Confirm any removal honestly:** only after a real proof change, run `python3 dashboard/tools/sweep_set_options.py run` (it deletes the line on a temp copy and keeps the removal only if the file still elaborates, adds no new warning, and is not >2× slower). A `sweep_erw.py run` is irrelevant here (0 erw) — do not run it to manufacture activity.
+  5. **Verdict files:** no new definition verdict is required for this task's likely outcome (perf rows, and the underlying defs are already tagged). If a group-1 restructuring adds a *new* API lemma or tags a *new* def, write one `dashboard/definitions/<def>.json` with task `port-debt-classformations-cofinallayerhomtnnonposasidetransportrecon-1`.
+  6. **Annotations:** if a flag stays, edit `dashboard/annotations.json` — refresh the `maxHeartbeats=800000` row, and CREATE the `maxRecDepth=4000` row as specified in group 3.
+
+  ## Exit criteria
+
+  - Module **green**: `lake build CFT.ClassFormations.CofinalLayerHomTNNonposASideTransportRecon` clean.
+  - **GATE PASS**: `bash scripts/port-gate.sh` (and, since the module has perf/heartbeat rows, re-run as the orchestrator does — `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` — before reporting, §F42).
+  - **hidden `ours` = 0** in seamcheck both before and after (it was 0 before).
+  - `set_option` and `erw` counts **strictly lower**, OR every remaining site carries a ledger-holdable cause: `maxHeartbeats=800000` perf row refreshed AND `maxRecDepth=4000` perf row created. (`erw` stays 0; do not add any.)
+  - `change` count **not higher** than 0.
+  - `python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/CofinalLayerHomTNNonposASideTransportRecon.lean` prints **`rule 5 OK`**.
+  - **Notes** record: before/after counts for set_option (2→?), erw (0), change (0); seamcheck hidden/declared before and after; the `hbprof` hot spots; a per-site outcome table (site 80, site 81 → removed | kept+annotated, with evidence); and the GATE result.
+  - **Lessons:** 1–5 bullets (e.g. whether the hstep respelling moved the whnf peak; whether the carrier instance telescope is the real cost; that a perf site with a measured removed-copy trace is honestly closed by a `perf` annotation, not a flag swap).
+
+  ## If a session runs out
+
+  Commit the **green** work only (never a broken build), leave the task status **open**, and write `notes:` with: counts so far, which group you were in, the `hbprof` findings, exactly which hstep respelling you tried and where it hit a defeq/`change` wall, and the next step (finish group 1, or fall to group 3 and create the `maxRecDepth` row). Do not land a partial annotation that claims a removal you did not make.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/CofinalLayerHomTNNonposASideTransportRecon.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "respectTransparency": 0, "heartbeats_or_recdepth": 2}.

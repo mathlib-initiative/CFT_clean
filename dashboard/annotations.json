@@ -2478,24 +2478,6 @@
    ],
    "note": "derived-from-file-level"
   },
-  "CFT.Foundations.CompleteStandardHomCrossConnectData::backward.isDefEq.respectTransparency=false::crossConnectMap_eq_cochainMap": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `crossConnectMap_eq_cochainMap` needs it. Every construction in the file rides the reshape seam: crossConnectChainMap is HomologicalComplex.reshapeMap over (rfl : (down Z).symm = up Z), and crossConnectSeam / crossConnectMap_eq_cochainMap / crossConnectFK_f discharge simp chains over restrictionXIso/eqToIso components where the ℕ-to-ℤ restriction embeddings and the reshape must unify up to defeq (the private eqToHom_conj_f helper exists precisely to conjugate them away). Post-bump strict transparency broke these instance-path unifications; the sweep added the flag. No MonoidAlgebra content.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test plain removal (level 8, cheap to attribute). If it fails, first narrow to the failing decls (crossConnectSeam and the two read-off lemmas are the likely sites); the durable fix is upstream: state crossResolutionBridge directly over ComplexShape.up Z in ShapiroNaturalityCoreComplete so crossConnectChainMap's reshapeMap (and its defeq burden) disappears.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.CompleteStandardHomCrossConnectData::backward.isDefEq.respectTransparency=false::crossConnectFK_f": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `crossConnectFK_f` needs it. Every construction in the file rides the reshape seam: crossConnectChainMap is HomologicalComplex.reshapeMap over (rfl : (down Z).symm = up Z), and crossConnectSeam / crossConnectMap_eq_cochainMap / crossConnectFK_f discharge simp chains over restrictionXIso/eqToIso components where the ℕ-to-ℤ restriction embeddings and the reshape must unify up to defeq (the private eqToHom_conj_f helper exists precisely to conjugate them away). Post-bump strict transparency broke these instance-path unifications; the sweep added the flag. No MonoidAlgebra content.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test plain removal (level 8, cheap to attribute). If it fails, first narrow to the failing decls (crossConnectSeam and the two read-off lemmas are the likely sites); the durable fix is upstream: state crossResolutionBridge directly over ComplexShape.up Z in ShapiroNaturalityCoreComplete so crossConnectChainMap's reshapeMap (and its defeq burden) disappears.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
   "CFT.Foundations.CorestrictionBar::backward.isDefEq.respectTransparency=false::corBarComponent_zero_comp_π": {
    "cause": "upstream",
    "needs": [
@@ -14185,6 +14167,32 @@
   ],
   "note": "RELOCATED (PORT_STANDARD rule 6), not a reduction: the former `set_option backward.isDefEq.respectTransparency.types false in` was removed (task port-debt-duality-seamrangeprimary-1) by restructuring to `apply e₁.injective; rw [AddEquiv.apply_symm_apply, tateProfinitePadicOnePrimary_addEquiv_apply (z := 1 ⊗ₜ ↑y), ...]` (mirror of the flag-free sibling `extendScalarsPadicCarrierEquiv_symm_tmul`, which carries the identical hidden Mathlib-only row). The explicit `(z := …)` pin is needed because kabstract assigns `?z` at `.implicit` and the statement's simple tensor has the plain `ℤ_[p] ⊗[ℤ] _` type, not the `extendScalars` carrier. The row still fails the `.implicit` re-check on the same Mathlib-only constants as before (needs_ours = []): the statement's `(1 : ℤ_[p]) ⊗ₜ[ℤ] _` lives in the `ModuleCat.extendScalars` carrier whose left factor is `(restrictScalars (Int.castRingHom ℤ_[p])).obj (of ℤ_[p] ℤ_[p])` (seamcheck err now `NOT-A-PI Function.Injective ⇑(tateProfinitePadicOnePrimary_addEquiv A p)`, i.e. the carrier mismatch surfaces at the `injective` application). Statement frozen (rule 5). Fix upstream: `ModuleCat.restrictScalars` object carriers reducible at instance transparency.",
   "task": "port-debt-duality-seamrangeprimary-1",
+  "date": "2026-10-09"
+ },
+ "CFT.Foundations.CompleteStandardHomCrossConnectData::upstream::crossConnectFK_f": {
+  "cause": "upstream",
+  "needs": [
+   "CochainComplex.ConnectData.X",
+   "CochainComplex.ConnectData.cochainComplex",
+   "HomologicalComplex.restriction",
+   "HomologicalComplex.restrictionXIso"
+  ],
+  "note": "RELOCATED, not reduced: the `backward.isDefEq.respectTransparency false` flag was dead (removed; the proof elaborates at standard transparency once the embedding index is read off with Mathlib's `ComplexShape.embeddingUpIntLE_f` instead of `simp [ComplexShape.embeddingUpIntLE]`), but the row stays FAIL at `.implicit` with a Mathlib-only load-bearing set (seamcheck needs: CategoryTheory.eqToIso, HomologicalComplex.restriction, CochainComplex.ConnectData.cochainComplex, HomologicalComplex.comp, CochainComplex.ConnectData.X, HomologicalComplex.restrictionXIso; needs_ours = []). The STATEMENT itself is ill-typed at `.implicit`: the LHS `(crossConnectFK A K).f n : K.X n ⟶ K'.X n` (ℕ-indexed negative part) is compared with `(crossConnectCochainMap A K).f (Int.negSucc n) : cochainComplex.X (Int.negSucc n) ⟶ …`, which agree only by unfolding Mathlib's plain defs `ConnectData.cochainComplex` / `ConnectData.X` (seamcheck err: `ARG (crossConnectCochainMap A K).f (Int.negSucc n) : (csHomConnectData …).cochainComplex.X …`), so every proof fails the re-check. All CFT wrappers on the path (crossConnectFK, crossConnectCochainMap, crossConnectChainMap, reshapeMap) are already `@[implicit_reducible]` with verdicts. Fix upstream: reducible `X_negSucc`-style spelling of `ConnectData.cochainComplex.X` (or eqToHom-conjugated component API for `restrictionLEIso`).",
+  "task": "port-debt-foundations-completestandardhomcrossconnectdata-1",
+  "date": "2026-10-09"
+ },
+ "CFT.Foundations.CompleteStandardHomCrossConnectData::upstream::crossConnectMap_eq_cochainMap": {
+  "cause": "upstream",
+  "needs": [
+   "CochainComplex.ConnectData.map",
+   "CochainComplex.ConnectData.X",
+   "CochainComplex.ConnectData.cochainComplex",
+   "HomologicalComplex.restriction",
+   "HomologicalComplex.restrictionXIso",
+   "ComplexShape.embeddingUpIntGE"
+  ],
+  "note": "RELOCATED, not reduced: the `backward.isDefEq.respectTransparency false` flag was dead (removed; elaborates at standard transparency with `ComplexShape.embeddingUpIntLE_f` for the negative-leg index read-off), but the row stays FAIL at `.implicit` with a Mathlib-only load-bearing set (seamcheck needs: CategoryTheory.eqToIso, CochainComplex.ConnectData.map, HomologicalComplex.restriction, CochainComplex.ConnectData.cochainComplex, ComplexShape.embeddingUpIntGE, HomologicalComplex.comp, Function.Injective, CochainComplex.ConnectData.X, HomologicalComplex.restrictionXIso; needs_ours = []). The statement is `.implicit`-well-typed, but every component step must cross from the ℤ-indexed `cochainComplex.X (Int.ofNat n)` / `(Int.negSucc n)` to the ℕ-indexed legs `crossConnectFL.f n` / `crossConnectFK.f n`: Mathlib's `ConnectData.map` has only the `@[simps]` match-valued `map_f` (no per-branch or eqToHom-conjugated component lemma) and `ConnectData.X` is a plain def, so any intermediate equation (`change`, `Eq.trans` through the leg, or the `crossConnectFK_f` read-off) is ill-typed at `.implicit` (seamcheck err: `ARG (crossConnectCochainMap A K).f (Int.ofNat n) : (csHomConnectData …).cochainComplex.X …`). All CFT wrappers on the path are `@[implicit_reducible]` with verdicts. Fix upstream: per-branch `ConnectData.map_f_ofNat/negSucc` stated with reducible `X_ofNat/X_negSucc` spellings.",
+  "task": "port-debt-foundations-completestandardhomcrossconnectdata-1",
   "date": "2026-10-09"
  }
 }

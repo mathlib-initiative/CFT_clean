@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-completestandardhomcrossconnectdata-1
 title: 'Debt reduction: CompleteStandardHomCrossConnectData — 2 set_option, 0 erw: retest flags dead post-tag, else ConnectData.map/embedding
   read-offs'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/Foundations/CompleteStandardHomCrossConnectData.lean (256 lines) carries 2 scoped `backward.isDefEq.respectTransparency
@@ -81,3 +81,26 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 2, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+  2026-10-09 (worker): G1 retest. Counts before → after: set_option (respectTransparency) 2 → 0, erw 0 → 0,
+  tactic `change` 2 → 2 (lines 203/212, unchanged), maxHeartbeats/maxRecDepth 0 → 0. Both flags were dead for the
+  defeq they were said to carry: with both stripped the only errors were the two `by simp [ComplexShape.embeddingUpIntLE]; omega`
+  index side-goals (simp no longer unfolds the `Embedding.mk'` `.f` at standard transparency, leaving
+  `(Embedding.mk' … (fun n => -1 - ↑n) …).f n` opaque to omega); `rw [ComplexShape.embeddingUpIntLE_f]; omega`
+  (Mathlib's `@[simps!]` lemma) fixes both. The two `change`s and the terminal `exact eqToHom_conj_f` elaborate unflagged.
+  Per-site outcome:
+  | site | decl | outcome |
+  |---|---|---|
+  | 197 | crossConnectMap_eq_cochainMap | flag removed; row still FAIL at `.implicit`, needs Mathlib-only (ConnectData.map/X/cochainComplex, restriction, restrictionXIso, embeddingUpIntGE; needs_ours []) → RELOCATED to `CFT.Foundations.CompleteStandardHomCrossConnectData::upstream::crossConnectMap_eq_cochainMap` |
+  | 222 | crossConnectFK_f | flag removed; row still FAIL; the STATEMENT is ill-typed at `.implicit` (ℕ-indexed `crossConnectFK.f n` vs ℤ-indexed `cochainComplex.X (Int.negSucc n)`, equal only through Mathlib's plain `ConnectData.cochainComplex`/`ConnectData.X`) → RELOCATED to `…::upstream::crossConnectFK_f` |
+  The two stale `occurrences` keys `…::backward.isDefEq.respectTransparency=false::{crossConnectMap_eq_cochainMap,crossConnectFK_f}`
+  were deleted (their markers no longer exist; precedent 29de58f35). G2/G3 not pursued: Mathlib's `ConnectData.map_f` is the
+  match-valued `@[simps]` lemma (no per-branch form), and any per-branch/read-off lemma is itself stated across the
+  `ConnectData.X` gap, so it would only relocate the same Mathlib-only seam (TechDebt.md §8 "each only relocates a
+  statement-level seam"). No definitions tagged, no verdict files (needs_ours empty on both rows). Pre-existing hidden-ours row
+  `crossConnectSeam` (barCmpFamily/barCmpLift) untouched; gate: hidden ours 0 (uncaptured ours-blocked OK 1), same as before.
+  Lessons:
+  - Next time a `simp [<Mathlib Embedding def>]; omega` index side-goal breaks after stripping a flag, `rw [<def>_f]` with the
+    `@[simps!]` lemma (`ComplexShape.embeddingUpIntLE_f`) — `simp [def]` does not reach the `Embedding.mk'` field at standard transparency.
+  - Watch for statements comparing an ℕ-indexed ConnectData leg component with a ℤ-indexed `cochainComplex` component
+    (`fK.f n = φ.f (Int.negSucc n)`): ill-typed at `.implicit` through Mathlib's `ConnectData.X`, so the row can only be
+    relocated to `::upstream::`, never cleaned — check the seamcheck `err` for `ARG … cochainComplex.X` before spending G2/G3.

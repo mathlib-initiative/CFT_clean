@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.qStar",
+ "verdict": "restructured",
+ "tried": [
+  {
+   "fix": "In `thetaGeTwoCts_qStar_compat` (CFT/Duality/EvalCupModuleCompatPosSwapped.lean) take `qStar` out of `simp only [..., qStar, precompHomRep_eq_pre]` (a dsimp step with the rfl equation lemma) and rewrite `rw [qStar, precompHomRep_eq_pre]` first.",
+   "outcome": "ours-blocked `.default` check FAIL -> OK (it had failed exactly at `precompHomRep_eq_pre … : precompHomRep (quotientMap p hp A) C = … ≠ qStar p hp A C = …`); the row is uncaptured but no CFT definition is load-bearing any more.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --cache none --upstream superset-ours --uncaptured-ours-check-units 1000000 CFT.Duality.EvalCupModuleCompatPosSwapped: .lake/seams4.json blockours FAIL -> .lake/seams6.json blockours OK."
+  }
+ ],
+ "reason": "`precompHomRep (quotientMap p hp A) C` — a genuine wrapper, tag-eligible; the consumer fix (equation lemma via `rw`) was enough here, so the tag was not needed.",
+ "task": "port-duality-l81-1",
+ "date": "2026-10-09"
+}

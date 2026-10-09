@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.ThetaResolutionVerticalsPos.ladderMapG2Pos",
+ "verdict": "restructured",
+ "tried": [
+  {
+   "fix": "In CFT/Duality/PSylowDualFunctionExactRows.lean (pSylowDualRow_exact_at_DA / _DR) replace `simp only [ladderMapG2Pos, ladderMapGpiPos]` / `simp only [ladderMapG2Pos]` by `rw [...]`: simp applies the rfl equation lemma as a dsimp step (no proof term, so the stored term needs the def delta-unfolded), `rw` inserts the equation lemma as an `Eq.mpr` proof.",
+   "outcome": "seam removed: residual set of both theorems is Mathlib-only (AddSubgroup.comap, HomologicalComplex.homologyFunctor, Function.Exact, ProfiniteGrp.ofFiniteGrp, Multiplicative, FiniteGrp.of).",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Duality.PSylowDualFunctionExactRows: before needs [..., CFT.Duality.ThetaResolutionVerticalsPos.ladderMapG2Pos, ...]; after (.lake/seams2.json) needs_ours = []."
+  }
+ ],
+ "reason": "Not tagged: a ℤ-scalar multiple `(-1)^(|i-1|+1) • (compLeft QModZd (pSylowComapConnectingCtsMap …)).toAddMonoidHom` (same shape as ladderMapG2NonposPrimary, verdict api-lemma); consumers unfold it by its equation lemma with `rw`, which is seam-free.",
+ "task": "port-duality-l81-1",
+ "date": "2026-10-09"
+}

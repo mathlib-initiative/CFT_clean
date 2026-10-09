@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-slab-20-finalize
 title: 'Slab 20 finalize: verify the 21 landed modules as a whole, check the definition ledger (4/100), write the
   PR report'
-status: open
+status: complete
 priority: high
 depends_on:
 - port-duality-l82-1
@@ -54,3 +54,25 @@ description: |
      No other task edits `TechDebt.md`.
 notes: |
   Regenerated 2026-09-29 after the operator re-level (slab bands from level 44 recut to <= 100 modules). Modules: Duality.GeneralBijectivityNonposPrimaryAssembly, Duality.GeneralBijectivityNonposPrimaryRows, Duality.GeneralBijectivityOnePrimaryAssembly, Duality.GeneralBijectivityOnePrimaryDeltaSquare, Duality.GeneralBijectivityOnePrimaryDeltaSquareLCInstantiable, Duality.GeneralBijectivityOnePrimaryExactRows, Duality.GeneralBijectivityOnePrimaryLowerDiscExactRows, Duality.GeneralBijectivityOnePrimaryLowerExactRows, Duality.GeneralBijectivityOnePrimarySquares, Duality.GeneralBijectivityOneReduction, Duality.GeneralBijectivityPos, Duality.GeneralBijectivityPosBoundaryAssembly, Duality.GeneralBijectivityPosBoundaryDeltaSquare, Duality.GeneralBijectivityPosBoundaryRows, Duality.GeneralBijectivityPosBoundarySquares, Duality.GeneralBijectivityPosPrimaryDeltaSquare, Duality.GeneralBijectivityPosPrimaryRaisedTransport, Duality.GeneralBijectivityPosPrimaryRows, Duality.GeneralBijectivityPosReduction, Duality.OneFunctorialitySquares, Duality.SeamZeroPSylowComapRange
+
+  2026-10-09 (port-slab-20-finalize, worktree_000722, base 8924ff53d): DONE, no Lean change.
+  Full build green (5252 jobs, 0 warnings); GATE PASS (no changed Lean files); tracked sorries `[]`. Slab seamcheck (min,
+  .lake/slab-20-seams.json): 108 theorems, hidden ours 0, declared ours 8, uncaptured ours-blocked OK 5, rules 2-4 OK against
+  port/cft, ea7e83f80 and 5072405bb; superset-ours re-measure identical; 15 window extras: hidden ours 0, declared ours 1, OK.
+  Ledger check PASS (8 declared ours rows -> 6 definitions, all verdicted; 9 construction annotations' needs all verdicted).
+  Report tasks/sources/slab-20-report.md, dashboard/slabs/slab-20.json. Filed port-slab-20-followup-1 (non-blocking):
+  (1) thetaOneCts_qStar_compat — probe shows qStar alone load-bearing and qStar's verdict records the consumer fix
+  (`rw [qStar, precompHomRep_eq_pre]`) that was not applied; (2) four inherited hidden ours rows in
+  CorestrictionTransfer/CorestrictionResolutionMap with verdict-less definitions. Harvest: TechDebt §P20 + Part I §3 rule 10,
+  Part II §8/§13/§15/§20 (+70/−4); 22 tasks marked `harvested: port-slab-20-finalize`.
+  Lessons:
+  - Next time a declared row cites a `restructured`/`api-lemma` verdict, read the verdict's `tried` entry before accepting the
+    marker: it may record a consumer fix for the same failure in a sibling proof (qStar / l81-1), which the citing chunk never applied.
+  - Next time a marker-declared uncaptured row names verdict-less constants in its superset, decide it with
+    `seam_blockours_probe.py` rendered with an assume list (`render_template(mod, os.environ['PROBE_ASSUME'], …)`, raw Name
+    literals): FAIL without assume / OK with the annotation's needs / OK with one def isolates the load-bearing set in seconds;
+    the script has no flag for this (tool gap).
+  - Watch for `merge-base main HEAD` still at the previous-but-one slab: the PR window then spans two slabs; measure and report
+    the slab's own window (since the previous finalize merge) and say so.
+  - Watch for `port_gate_check.py seams` over a superset-ours JSON: it re-measures superset rows and can exceed 280 s against an
+    old base under load (5 s against port/cft); run it under `nohup` with output to `.lake/`.

@@ -1,0 +1,53 @@
+schema_version: '1'
+id: port-slab-20-followup-1
+title: 'Slab-20 follow-up: remove the qStar seam of thetaOneCts_qStar_compat (l81-1 idiom); four inherited hidden ours rows in Corestriction{Transfer,ResolutionMap}'
+status: open
+priority: default
+depends_on: []
+summary: The slab-20 finalize found one declared seam whose load-bearing definition already has a verdict naming a consumer
+  fix that was not applied here, and four inherited hidden `ours` rows in two pre-existing Foundations modules touched by the
+  window (not in dashboard/seam-baseline.json; the gate passes them as text-unchanged since the merge base). Non-blocking for
+  the slab-20 PR (the declared row cites a complete verdict; the inherited rows are not this PR's charge).
+description: |
+  Modules: CFT.Duality.GeneralBijectivityOneReduction (item 1); CFT.Foundations.CorestrictionTransfer and
+  CFT.Foundations.CorestrictionResolutionMap (item 2).
+
+  1. `CFT.Duality.thetaOneCts_qStar_compat` (CFT/Duality/GeneralBijectivityOneReduction.lean) carries
+     `set_option backward.isDefEq.respectTransparency.types false in` and the annotation
+     `CFT.Duality.GeneralBijectivityOneReduction::backward.isDefEq.respectTransparency.types=false::thetaOneCts_qStar_compat`
+     (cause construction, needs qStar, precompHomRep, tateProfiniteMap, tateProfinite; port-duality-l83-1). The row is
+     uncaptured. Finalize measurement (2026-10-09, `.lake/fin/blockours_assume.py` = `dashboard/tools/seam_blockours_probe.py`
+     with `render_template(mod, os.environ['PROBE_ASSUME'], …)`, BLOCK_UNITS=4000000): no assume → `FAIL: ARG
+     precompHomRep_eq_pre (quotientMap p hp A) C : precompHomRep … = (MonoidalClosed.pre …).app C ≠ qStar p hp A C = …`;
+     `PROBE_ASSUME='`CFT.Duality.qStar'` → OK (15 s). So `qStar` alone is load-bearing. Its verdict
+     (dashboard/definitions/CFT.Duality.qStar.json, `restructured`, port-duality-l81-1) records the consumer fix that removed
+     the identical failure in the sibling `thetaGeTwoCts_qStar_compat` (EvalCupModuleCompatPosSwapped): take `qStar` out of
+     `simp only [TateDisc.equiv_apply, ModuleCat.comp_apply, qStar, precompHomRep_eq_pre]` (a dsimp step with the rfl
+     equation lemma) and `rw [qStar, precompHomRep_eq_pre]` first. Apply it to the last `simp only` of this proof; then try
+     deleting the marker (l83-1: the module builds without it, but the ours-blocked check FAILed — re-measure, do not trust the
+     build). Measure: `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --cache none --upstream superset-ours
+     --uncaptured-ours-check-units 1000000 --out .lake/seams.json CFT.Duality.GeneralBijectivityOneReduction` and the probe
+     above without assume. If OK: delete the marker and its annotation key (if the row still fails on Mathlib-only constants,
+     re-key it `CFT.Duality.GeneralBijectivityOneReduction::upstream::thetaOneCts_qStar_compat`, PORT_STANDARD rule 6) and
+     append a `tried` entry to qStar.json. If it still FAILs: the fallback the verdict names is tagging `qStar`
+     (`precompHomRep (quotientMap p hp A) C`, a genuine wrapper, CFT/Duality/HomRepPrimeToPTorsion.lean:250) and rebuilding its
+     dependents.
+
+  2. Inherited hidden captured `ours` rows (finalize run `.lake/pr-extra-seams.json`, `--upstream superset-ours`, 2026-10-09),
+     not listed in dashboard/seam-baseline.json, passed by `port_gate_check.py` as `inherited` (text unchanged since the merge base):
+     - CFT.Foundations.CorestrictionTransfer: `corHomNorm_section_indep`, `corHomNorm_precomp` (needs `corHomNorm`,
+       `corHomNormLin`), `corTransversalSectionLin_single` (needs `corTransversalSectionLin`); the baseline already lists
+       `corHomNormLin_apply`, `corHomNorm_corTransversalSection_corNorm`.
+     - CFT.Foundations.CorestrictionResolutionMap: `groupCohomologyIso_hom_eq_corBarTauPrecomp` (needs `corBarComponent`,
+       `linYonedaPrecomp`; the latter has an `api-lemma` verdict — use its API lemma by `rw`).
+     None of `corHomNorm`, `corHomNormLin`, `corTransversalSectionLin`, `corBarComponent` has a verdict file. Spend the
+     per-definition attempt (≤ 25 tool calls each: tag if a transparent wrapper — port-debt-foundations-corestrictionresolutionmap-1
+     tagged `corHomNormComplex`/`corBarTau` in the same files —, else an rfl `_apply` lemma used by `rw`, not `simp only`), re-run
+     seamcheck on both modules, write one verdict file per definition, and drop the names you clear from seam-baseline.json
+     (shrink-only).
+
+  Standing rules: no statement change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft <files>`
+  → rule 5 OK), no file-level options, no hidden `ours` seams, full `lake build` + `bash scripts/port-gate.sh` → GATE PASS.
+  End the notes with a `Lessons:` block.
+notes: |
+  Filed 2026-10-09 by port-slab-20-finalize (report tasks/sources/slab-20-report.md §3, §4).

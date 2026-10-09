@@ -1,0 +1,12 @@
+{
+ "slab": 20,
+ "date": "2026-10-09",
+ "modules": 21,
+ "modules_measured": 21,
+ "theorems_checked": 108,
+ "hidden_ours_charged": 0,
+ "declared_ours": 8,
+ "tags_landed": 12,
+ "report": "tasks/sources/slab-20-report.md",
+ "source": "tasks/sources/slab-20-report.md §1, §3, §4 and §8. port-slab-20-finalize (worktree_000722, base 8924ff53d): `python3 dashboard/tools/seamcheck.py --repo . --cache none --jobs 16 --timeout 3600 --hb-recheck-units 40000000 --uncaptured-ours-check-units 1000000 --out .lake/slab-20-seams.json <the 21 slab modules>` (2026-10-09 09:05-09:15 CEST, default --upstream min, script_errors 0, timed_out 0) -> `port_gate_check.py seams` against port/cft, ea7e83f80 (= git merge-base main HEAD) and 5072405bb (slab-19 finalize merge): 108 theorems, hidden ours 0, declared ours 8 (all citing complete verdicts), uncaptured ours-blocked OK 5; the superset-ours re-measure .lake/slab-20-so.json gives the same counts. Window extras (15 files, .lake/pr-extra-seams.json, superset-ours): 128 theorems, hidden ours 0, declared ours 1, rules 2-4 OK. tags_landed 12 = verdict files with verdict `tagged` whose task is a slab-20 chunk (port-duality-l82-1 .. -l87-1); no Lean change by the finalize."
+}

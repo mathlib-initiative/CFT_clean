@@ -124,3 +124,4 @@ notes: |
   - Watch for: removing a `.types false` flag whose row has a Mathlib-only needs set does not change the
     seamcheck needs at all, so it is a rule-6 RELOCATION (rename the key to `<Module>::upstream::<decl>`),
     not a reduction; check `needs` before and after to tell the two apart.
+  harvested: port-slab-20-finalize

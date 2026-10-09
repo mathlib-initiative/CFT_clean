@@ -104,3 +104,4 @@ notes: |
   - Watch for statements comparing an ℕ-indexed ConnectData leg component with a ℤ-indexed `cochainComplex` component
     (`fK.f n = φ.f (Int.negSucc n)`): ill-typed at `.implicit` through Mathlib's `ConnectData.X`, so the row can only be
     relocated to `::upstream::`, never cleaned — check the seamcheck `err` for `ARG … cochainComplex.X` before spending G2/G3.
+  harvested: port-slab-20-finalize

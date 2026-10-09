@@ -111,3 +111,4 @@ notes: |
     port-source docstring when the marker goes.
   - Watch for: a `change` whose rw-without-it error says "target expression is not type-correct under implicit" is a
     typing bridge, not removable by an API lemma at the consumer; don't spend budget on it.
+  harvested: port-slab-20-finalize

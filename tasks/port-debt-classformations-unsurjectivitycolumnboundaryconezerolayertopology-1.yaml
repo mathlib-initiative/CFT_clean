@@ -121,3 +121,4 @@ notes: |
   - Watch for: after `rw [hmor]`, `exact congrArg _ key` closes `ConcreteCategory.hom (f ≫ g ≫ h) x = …`
     where `rw [ModuleCat.comp_apply]` cannot (target not type-correct at `.implicit`).
 
+  harvested: port-slab-20-finalize

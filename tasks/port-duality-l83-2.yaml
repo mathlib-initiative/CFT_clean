@@ -68,3 +68,4 @@ notes: |
     clears the `ours` need without adding API.
   - Watch for any statement carrying `hSj : S.j = (MonoidalClosed.pre _).app C` against `homRep`: it is ill-typed at `.implicit`
     through `CategoryTheory.ihom` whatever the proof, so the row is upstream — annotate, do not spend budget on the proof.
+  harvested: port-slab-20-finalize

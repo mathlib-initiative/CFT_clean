@@ -73,3 +73,4 @@ notes: |
   - Next time, write the presentation iso square as `(by rw [eqToIso.hom]; simp [hπAdef])`, not `(by simp [hπAdef])`: the latter
     leaves a hidden `CategoryTheory.eqToIso` seam (seamcheck, ~90 s per run on this module).
 
+  harvested: port-slab-20-finalize

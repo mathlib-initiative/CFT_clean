@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.tateProfiniteFiniteLayerMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the def in CFT/ProfiniteCohomology/TateLES.lean (defining module)",
+   "outcome": "works: the consumer theorem no longer needs an ours definition unfolded (residual Mathlib-only: FiniteGrp.ofHom, ProfiniteGrp.ofFiniteGrpHom, Multiplicative, …); build green, no consumer broke",
+   "evidence": "lake build CFT.Duality.GeneralBijectivityPosPrimary green after the tag; seamcheck .lake/seams.json (before) named it in needs_ours of CFT.Duality.eTgt_tateProfiniteProfiniteGrpMap; .lake/seams2.json (after) has needs_ours = [] for every FAIL of the module"
+  }
+ ],
+ "reason": "Transparent wrapper: `FiniteGrp.ofHom` of `AddMonoidHom.toMultiplicative` of the known map `(tateCohomologyFunctor i).map (fixedRepMap A B f U)`; the `haveI` Finite instances are only there to type `FiniteGrp.ofHom`. Its NatTrans `tateProfiniteFiniteLayerNatTrans` is already tagged.",
+ "task": "port-duality-l79-1",
+ "date": "2026-10-04"
+}

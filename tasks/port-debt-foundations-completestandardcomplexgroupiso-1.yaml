@@ -1,0 +1,115 @@
+schema_version: '1'
+id: port-debt-foundations-completestandardcomplexgroupiso-1
+title: 'Debt reduction: CFT/Foundations/CompleteStandardComplexGroupIso — 1 set_option, 1 erw: §13 dedup against flag-free
+  twin'
+status: open
+priority: default
+depends_on: []
+summary: 'Reduce the 2 load-bearing debt sites in CompleteStandardComplexGroupIso (1 set_option backward.isDefEq.respectTransparency
+  false at L89 + 1 erw at L104, both on lemma relabelCompleteSeamSquare_norm_covector) by TechDebt §13 deduplication: the
+  lemma''s statement is byte-identical to the flag-free twin resDualDiagCongr_augmentation (L262), which proves it at standard
+  transparency. Move the twin and its private deps (including the omit directive on iso_inv_hom_apply) above L89 and replace
+  the flagged proof with a one-line term wrapper, deleting both sites honestly. Because the seam is removed, delete the single
+  stale declared-seam annotation row for this module (NOT the two incidental name-matches in the CompleteStandardComplexRelabelIso
+  row). Fallback if delegation fails: upgrade the same existing key to upstream/construction, never hide or duplicate.'
+description: |
+  # Debt reduction — CFT/Foundations/CompleteStandardComplexGroupIso.lean
+
+  **Module (read via git only):** `git -C /home/edison/workspace/CFT_clean show port/cft:CFT/Foundations/CompleteStandardComplexGroupIso.lean`
+  **Task id:** `port-debt-foundations-completestandardcomplexgroupiso-1`
+
+  ## Counts before
+  - `set_option` (scoped core, not `linter.*`): **1** — `backward.isDefEq.respectTransparency false` (L89)
+  - `erw`: **1** (L104)
+  - `change`: **12** (soft-debt budget — must NOT rise above its current value)
+  - heartbeat/recdepth: 0
+
+  ## Edison's principle (2026-10-03)
+  Porting is the priority; idle agents reduce `set_option`s and `erw`s on landed modules, and **reduction is NOT hiding the debt** — a site counts only when the line is gone **and** the proof is honest at standard transparency.
+
+  ## The no-hiding test (all five must hold)
+  - No `change`/`show`-only bridge replaces the flag; the `change` count does not rise above its current value.
+  - No `erw`↔flag swap (removing `erw` by adding a flag, or vice-versa).
+  - No marker moved onto a definition, no file-level option, no `sorry`, no `simp`/`unfold` of our own def that seamcheck then flags as a hidden `ours` seam.
+  - No statement/hypothesis change: `python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/CompleteStandardComplexGroupIso.lean` must print **rule 5 OK**.
+  - Every site that stays ends with a reason the ledger can hold (`upstream` naming a Mathlib decl, or `construction` whose definitions have verdicts).
+
+  ## Inventory (both sites are on ONE lemma: `relabelCompleteSeamSquare_norm_covector`, decl L96)
+
+  | # | Line | Decl | Kind | Text | Why the proof needs it | Honest fix | Hiding risk |
+  |---|------|------|------|------|------------------------|-----------|-------------|
+  | 1 | 89 | `relabelCompleteSeamSquare_norm_covector` | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | The hand proof pushes the augmentation covector `ε` through `resDualDiagCongr e 0` and the self-duality `dualStandardComplex_xIso`. Post-monoidalgebra-refactor, `ε` is spelled `Finsupp.linearCombination ∘ coeffLinearEquiv` applied to `MonoidAlgebra.single`, which strict transparency will not unify against the `xIso` apply-lemmas without reducible unfolding. | §13 dedup: delegate to the flag-free twin `resDualDiagCongr_augmentation` (L262) that proves the **byte-identical** statement without any flag. | No `change`/`show` bridge; no def-level marker; no file-level option. |
+  | 2 | 104 | `relabelCompleteSeamSquare_norm_covector` | erw | `erw [dualStandardComplex_xIso_hom_hom_apply]` | The forward `xIso` apply-lemma LHS is the `toDualEquiv.symm` spelling while the goal carries the `completeAugmentation…toLinearMap` spelling; plain `rw` misses on the Finsupp/MonoidAlgebra generator boundary, so `erw` forces it. (The sibling inverse site `rw [dualStandardComplex_xIso_inv_hom_apply]` later in the same proof is plain `rw` and needs no `erw`.) | Removed for free by the same §13 dedup — the whole hand proof (including this `erw`) is replaced by the one-line delegation. | No `erw`→flag swap; the `erw` must be genuinely gone, not parked behind a bridge. |
+
+  ### Ledger state (confirmed by re-reading `dashboard/annotations.json` on port/cft)
+  - There is **exactly ONE** genuine row for this module (grep of the full key below = 1 match, at the annotations.json object for this module), keyed:
+    `CFT.Foundations.CompleteStandardComplexGroupIso::backward.isDefEq.respectTransparency=false::relabelCompleteSeamSquare_norm_covector`
+    — cause `monoidalgebra-refactor`, note `derived-from-file-level`. Its `reason`/`fix` text explicitly describe both the L89 flag and the L104 `erw` at the `dualStandardComplex_xIso_hom/inv_hom_apply` sites. **This row annotates the exact seam being reduced.** (This module is an inherited Foundations module; this is its only annotation row.)
+  - **Grep by the FULL key before writing or editing anything.** Do NOT reason from the bare module substring — the bare substring `CompleteStandardComplexGroupIso` appears **3** times in annotations.json: once as this row's key, and twice incidentally inside a *different* module's row (see next bullet).
+  - **Two incidental name-matches must NOT be touched:** the string `CompleteStandardComplexGroupIso` also appears inside a *different* module's row, `CFT.Foundations.CompleteStandardComplexRelabelIso::backward.isDefEq.respectTransparency=false::completeStandardComplexRelabelIso_coaugmentation_comp_hom_f_negOne` — once in its `fix` text and once in its `depends_on` list. Those are not this module's rows; leave them exactly as they are.
+  - Verdict files already present and citable: `dashboard/definitions/CFT.Foundations.dualStandardComplex_xIso.json`, `.../resDualDiagCongr.json`, `.../resTrivialIso.json`, `.../relabelCompleteStandardComplex.json`, `.../completeAugmentation.json`. (The primary route tags no new definition and adds no new API lemma, so it writes **no** new verdict file.)
+
+  ## Grouped plan (ordered by yield)
+
+  ### Group 1 — §13 dedup (sites 1 & 2): the whole yield
+  `relabelCompleteSeamSquare_norm_covector` (L96) and `resDualDiagCongr_augmentation` (L262) prove the **byte-identical** goal:
+  ```
+  (resDualDiagCongr e 0).hom.hom.toLinearMap ((completeAugmentation k G₂).hom.toLinearMap)
+    = (completeAugmentation k G₁).hom.toLinearMap
+  ```
+  The twin is already flag-free (the only `set_option` in the file is at L89, and `set_option … in` scopes only to the lemma at L96; the twin at L262 carries no flag). Its proof runs through `allOnes` / `toDual_allOnes` / `lmapDomain_allOnes` at standard transparency. So:
+  1. **Move** the twin and its private dependencies to **just above L89** (immediately after `completeAugmentation_toLinearMap_eq_toDual`, L65, which they transitively use and which already sits above L89). The move list, in dependency order:
+     - `allOnes` (def, L187)
+     - `omit [Finite G₁] [DecidableEq G₁] in` **together with** `private theorem iso_inv_hom_apply` (L191–L195) — **the `omit` directive MUST travel with the lemma** (it is the line immediately preceding `iso_inv_hom_apply` at L191, and `set_option`/`omit … in` directives bind only the next declaration).
+     - `toDual_allOnes` (L202)
+     - `lmapDomain_allOnes` (L211)
+     - `resDualDiagCongr_augmentation` (L262)
+     - Leave `resTrivialIso` (L180) and `relabelCompleteAugmentationSquare` (L229) where they are — they are **not** dependencies of the twin. (Verified: the twin's proof uses only `resDualDiagCongr_hom`, `dualStandardComplex_xIso_hom`/`_inv`, `toDual_allOnes`, `Rep.ofMulActionDualIso_hom_hom_apply`, `iso_inv_hom_apply`, `Rep.resMap_hom_toLinearMap`, `lmapDomain_allOnes` — none of which is `resTrivialIso` or `relabelCompleteAugmentationSquare`.)
+  2. **Replace** the flagged proof of `relabelCompleteSeamSquare_norm_covector` with a one-line term wrapper, keeping the identical signature and the public name:
+     ```lean
+     lemma relabelCompleteSeamSquare_norm_covector (e : G₁ ≃* G₂) :
+         (resDualDiagCongr e 0).hom.hom.toLinearMap ((completeAugmentation k G₂).hom.toLinearMap)
+           = (completeAugmentation k G₁).hom.toLinearMap :=
+       resDualDiagCongr_augmentation e
+     ```
+     This deletes the L89 `set_option … in` line and the L104 `erw` together. Its only consumer, `relabelCompleteSeamSquare` (theorem at L131; its `exact (relabelCompleteSeamSquare_norm_covector e).symm` is at L152), is unchanged. No other consumers exist tree-wide.
+
+  ### Group 2 — ledger hygiene: delete the stale declared-seam row
+  Because the seam at `relabelCompleteSeamSquare_norm_covector` no longer exists, its declared annotation becomes dangling. **Delete the single row** keyed `CFT.Foundations.CompleteStandardComplexGroupIso::backward.isDefEq.respectTransparency=false::relabelCompleteSeamSquare_norm_covector` from `dashboard/annotations.json`. Do **not** touch the two incidental matches in the `CompleteStandardComplexRelabelIso::…::completeStandardComplexRelabelIso_coaugmentation_comp_hom_f_negOne` row (one in its `fix` text, one in its `depends_on` list). A declared annotation whose seam no longer exists is itself a gate problem — never leave it.
+
+  ### Group 3 — fallback ONLY if delegation does not typecheck
+  If `:= resDualDiagCongr_augmentation e` fails to elaborate (not expected — the statements are byte-identical), do **not** keep the flag by hiding it. **Upgrade the existing row** under the **same fully-qualified key** to a terminal cause the ledger accepts — `upstream` naming the Mathlib declaration the seam rides, or `construction` citing `dualStandardComplex_xIso` / `resDualDiagCongr` (verdicts already exist). **Never add a new/duplicate row.** In this fallback, skip Group 2 (the seam still exists).
+
+  ## Procedure
+  1. Read `TechDebt.md` Part I **§8** (defeq & transparency), **§10** (erw), **§13** (proof golf), and Part III **§F40** (the policy) first.
+  2. Do Group 1 (move block + delegate). Then Group 2 (delete the stale row). Land both together or neither (see "If a session runs out").
+  3. After the edit:
+     - `lake build CFT.Foundations.CompleteStandardComplexGroupIso`
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.CompleteStandardComplexGroupIso` — read the `hidden`/`declared` output: **hidden `ours` must be 0**, the declared count for this module must drop by the removed marker, and there must be **no dangling/orphaned declared seam** for this module (confirms the stale row is gone and nothing references a non-existent seam).
+     - `python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/CompleteStandardComplexGroupIso.lean` → must print **rule 5 OK**.
+  4. `sweep_erw.py run --files CFT/Foundations/CompleteStandardComplexGroupIso.lean` is allowed only **after** tags/API lemmas free something to demote — **not needed in the primary route** (the `erw` is deleted by the proof replacement, not demoted).
+  5. No new `dashboard/definitions/` verdict file is required for the primary route (no new def tagged, no new API lemma). Only the fallback's `construction` cause cites the already-existing verdicts.
+
+  ## Exit criteria
+  - Module builds green; **GATE PASS**.
+  - `seamcheck` hidden `ours` = 0.
+  - `set_option` count strictly lower (1 → 0) **and** `erw` count strictly lower (1 → 0) — OR, if the fallback is taken, every remaining site carries a ledger-acceptable cause via **upgrading the SAME existing fully-qualified key** (never a new row).
+  - On the removal route, the stale declared-seam row is **DELETED** and seamcheck reports no dangling declared seam for this module.
+  - `change` count **not higher** than its current value (12).
+  - `sigdiff port/cft` → **rule 5 OK**; the public lemma name `relabelCompleteSeamSquare_norm_covector` is kept as a one-line term wrapper, not deleted.
+  - The two incidental name-matches in the `CompleteStandardComplexRelabelIso` row are untouched.
+  - Notes record before/after counts and a per-site outcome table, plus a `Lessons:` block (1–5 bullets).
+
+  ## If a session runs out
+  Commit the green work (module builds + any completed group), leave the task status open, and write notes capturing: what was moved, whether the delegation typechecked, current counts, and the next step. Never leave the module red or the annotations in a dangling state at a commit boundary — if the row delete and the proof change cannot both land, land neither.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/CompleteStandardComplexGroupIso.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 1, "change": 12, "respectTransparency": 1, "heartbeats_or_recdepth": 0}.

@@ -955,20 +955,45 @@
   ],
   "note": "Uncaptured row (unminimised trace): after tagging errorLayerΦ / layerInfResRawInflΦ / layerRangeInflMapΦ / uSideInflationMapΦ / uSideLayerValueΦ / uSideColimDiagramΦ the only `ours` constants left are finiteGroupCohomologyIso, finiteContCochainComplexIso and homogInhomogCochainIso, all with verdict api-lemma (dashboard/definitions/). Exact mirror of the declared ContinuousInfResErrorLayerColim::errorLayerModuleIsoObj_naturality: the proof's `hL`/`hR` `rfl` steps identify the forgotten error-layer transition with layerInfResRawInflΦ and the u-side transition with uSideInflationMapΦ (port-source's proof). Task port-profinitecohomology-l36-1."
  },
- "CFT.ProfiniteCohomology.ContinuousInfResInflationIntertwine::backward.isDefEq.respectTransparency=false::shiftLeftMoveBRHS_hom_eq": {
-  "cause": "upstream",
-  "needs": [
-   "Rep.quotientToInvariantsFunctor"
-  ],
-  "note": "The statement itself equates `(shiftLeftMoveBRHS …).hom : H(G⧸W, (contShiftUp B)^W) ⟶ H(G⧸W, B^W)` with `groupCohomology.δ` of the SES `(contShiftUpShortComplex B).map (Rep.quotientToInvariantsFunctor k W)`, whose `X₁`/`X₃` are `(Rep.quotientToInvariantsFunctor k W).obj _`; identifying them with `Rep.quotientToInvariants _ W` unfolds Mathlib's `Rep.quotientToInvariantsFunctor` (no `_obj` lemma upstream). The CFT definitions on the path are tagged (`contShiftUpShortComplex`, `contShiftUpLayerδIso` — the latter by this task); seamcheck's residual is Mathlib-only. Without the marker the `rw [reassoc_of% hcomm, hj]` chain fails to find `res ≫ rti.hom` (measured). Roadmap: an upstream `Rep.quotientToInvariantsFunctor_obj` simp lemma."
- },
  "CFT.ProfiniteCohomology.ContinuousInfResInflationIntertwine::backward.isDefEq.respectTransparency=false::shiftUpFinite_δ_inflation_comm": {
   "cause": "construction",
   "needs": [
    "CFT.Foundations.groupCohomologyIsoOfCompatiblePair",
    "CFT.Foundations.cochainsIsoOfCompatiblePair"
   ],
-  "note": "port-source declared this theorem (`backward.isDefEq.respectTransparency.types false`). Step 1 (`matchIso.inv ≫ BRHS.hom = δ_{B^V}`) is now through API (`shiftLeftMoveBRHS_hom_eq`, `contShiftUpFiniteLayerMatchIso_hom_comp_δ`), which removed `shiftLeftMoveBRHS`/`resTopCohomIso` from the load-bearing set; what remains is the final `inf_comm_δ` step, where `layerInfResShiftInfApp` (= `inf (layerInfResShiftFixed …)`) and the change-of-group `layerInfResLeftIso` (a `groupCohomologyIsoOfCompatiblePair`) meet the degree literals `m+1+1`/`m+2` from `matchIso`'s `j := m+1`: the implicit recheck hits the 400000-heartbeat whnf limit there, and the needs set is `groupCohomologyIsoOfCompatiblePair`/`cochainsIsoOfCompatiblePair` plus 54 Mathlib constants. Both definitions already have a verdict (`restructured`: the `_hom` lemma is the API) — cited, budget not re-spent."
+  "note": "port-source declared this theorem (`backward.isDefEq.respectTransparency.types false`). Step 1 (`matchIso.inv ≫ BRHS.hom = δ_{B^V}`) is now through API (`shiftLeftMoveBRHS_hom_eq`, `contShiftUpFiniteLayerMatchIso_hom_comp_δ`), which removed `shiftLeftMoveBRHS`/`resTopCohomIso` from the load-bearing set; what remains is the final `inf_comm_δ` step, where `layerInfResShiftInfApp` (= `inf (layerInfResShiftFixed …)`) and the change-of-group `layerInfResLeftIso` (a `groupCohomologyIsoOfCompatiblePair`) meet the degree literals `m+1+1`/`m+2` from `matchIso`'s `j := m+1`: the implicit recheck hits the 400000-heartbeat whnf limit there, and the needs set is `groupCohomologyIsoOfCompatiblePair`/`cochainsIsoOfCompatiblePair` plus 54 Mathlib constants. Both definitions already have a verdict (`restructured`: the `_hom` lemma is the API) — cited, budget not re-spent. Re-measured by port-debt-profinitecohomology-continuousinfresinflationintertwine-1 (2026-10-07): see `tried`; both definitions' `restructured` verdicts cited, budget not re-spent.",
+  "tried": [
+   {
+    "fix": "delete the `respectTransparency false` marker (Group B probe)",
+    "outcome": "the module still builds, but seamcheck reports the row hidden, uncaptured, DEFAULT-FAIL ('(deterministic) timeout at `whnf`/`isDefEq`, maximum number of heartbeats (400000)') with needs_ours [groupCohomologyIsoOfCompatiblePair, cochainsIsoOfCompatiblePair]: deleting the marker would hide an `ours` seam; restored",
+    "evidence": "python3 dashboard/tools/seamcheck.py … --out .lake/seams2.json CFT.ProfiniteCohomology.ContinuousInfResInflationIntertwine, task port-debt-profinitecohomology-continuousinfresinflationintertwine-1"
+   },
+   {
+    "fix": "Group B (a): pin the closing step's spelling with `have key : layerInfResShiftInfApp B (m + 2) U V ≫ δ_{B^V} (m + 2) (m + 3) rfl = δ (shiftLeftMoveBLHSStepSES …) (m + 2) (m + 3) rfl ≫ inf (B^V) (U.map mk') (m + 3) := (inf_comm_δ …).symm; exact key` (degree literals written `m + 2` directly), flag deleted",
+    "outcome": "builds, but the seamcheck row is unchanged (hidden, uncaptured, DEFAULT-FAIL at 400000 heartbeats, same needs_ours): the recheck cost is not the closing term's degree spelling; reverted, flag kept",
+    "evidence": "python3 dashboard/tools/seamcheck.py … --out .lake/seams3.json CFT.ProfiniteCohomology.ContinuousInfResInflationIntertwine, task port-debt-profinitecohomology-continuousinfresinflationintertwine-1"
+   }
+  ]
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResInflationIntertwine::upstream::shiftLeftMoveBRHS_hom_eq": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "note": "RELOCATED, not reduced (PORT_STANDARD rule 6; TechDebt §8 'Each only relocates a statement-level seam'). The statement itself mixes spellings: the LHS `(shiftLeftMoveBRHS …).hom` is typed over `Rep.quotientToInvariants _ W`, the RHS `groupCohomology.δ (contShiftUpInvariants_shortExact …)` over `((contShiftUpShortComplex B).map (Rep.quotientToInvariantsFunctor k W)).Xᵢ`; they agree only by unfolding Mathlib's plain `Rep.quotientToInvariantsFunctor` (no `_obj` lemma upstream), so the row FAILs the `.implicit` re-check whatever the proof (seamcheck err `ARG groupCohomology.δ ⋯ : groupCohomology ((contShiftUpShortComplex B).map (Rep.quotientToInvariantsFunctor k W)).X₃`, captured, needs [Rep.quotientToInvariantsFunctor], needs_ours [] — identical before and after). The `respectTransparency false` marker was deleted: the closing `rw [reassoc_of% hcomm, hj]; exact comp_id` became the term `((congrArg (· ≫ _) hcomm).trans (Category.assoc _ _ _)).trans ((congrArg (_ ≫ ·) hj).trans (Category.comp_id _))`. Roadmap: an upstream `Rep.quotientToInvariantsFunctor_obj` simp lemma (or `@[simps obj]`).",
+  "tried": [
+   {
+    "fix": "local `rfl` junction lemma `quotientToInvariantsFunctor_obj` + `dsimp only [ShortComplex.map_X₁, ShortComplex.map_X₃, quotientToInvariantsFunctor_obj] at hcomm ⊢`, keep the rw chain, drop the flag",
+    "outcome": "dsimp respells the goal's `≫` objects but cannot respell the type of `groupCohomology.δ hX` (inferred from `hX`), so the target becomes ill-typed at `.implicit` and `rw [reassoc_of% hcomm, Category.assoc, hj]` fails: `(?f ≫ ?g) ≫ ?h` not found, 'target expression is not type-correct under the implicit transparency level … argument groupCohomology.δ hX … has type … ((contShiftUpShortComplex B).map (Rep.quotientToInvariantsFunctor k W)).X₃ … but is expected to have type … ((contShiftUpShortComplex B).X₃.quotientToInvariants W)'. Junction lemma removed (unused)",
+    "evidence": "lake build CFT.ProfiniteCohomology.ContinuousInfResInflationIntertwine, task port-debt-profinitecohomology-continuousinfresinflationintertwine-1"
+   },
+   {
+    "fix": "drop the flag, close with the term-mode congrArg/assoc chain above",
+    "outcome": "builds; seamcheck row unchanged (captured FAIL, needs [Rep.quotientToInvariantsFunctor], needs_ours []) — statement-level seam, relocated to this upstream entry",
+    "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ProfiniteCohomology.ContinuousInfResInflationIntertwine, task port-debt-profinitecohomology-continuousinfresinflationintertwine-1"
+   }
+  ],
+  "task": "port-debt-profinitecohomology-continuousinfresinflationintertwine-1"
  },
  "CFT.ProfiniteCohomology.ContinuousInfResRecColim::backward.isDefEq.respectTransparency=false::continuousInf_contShiftUp_δ_eq": {
   "cause": "upstream",

@@ -57,8 +57,10 @@ lemma relabelPi_insertNth (e : G₁ ≃* G₂) {n : ℕ} (p : Fin (n + 2)) (h : 
       = Fin.insertNth p (e.symm h) (relabelPi e (n + 1) c) := by
   funext i
   refine Fin.succAboveCases p ?_ ?_ i
-  · simp [relabelPi_apply, Fin.insertNth_apply_same]
-  · intro j; simp [relabelPi_apply, Fin.insertNth_apply_succAbove]
+  · rw [relabelPi_apply, Fin.insertNth_apply_same, Fin.insertNth_apply_same]
+  · intro j
+    rw [relabelPi_apply, Fin.insertNth_apply_succAbove, Fin.insertNth_apply_succAbove,
+      relabelPi_apply]
 
 variable [Fintype G₁] [DecidableEq G₁] [Fintype G₂] [DecidableEq G₂]
 
@@ -84,7 +86,6 @@ lemma resDualDiagCongr_hom (e : G₁ ≃* G₂) (n : ℕ) :
       = (Rep.resFunctor e.toMonoidHom).map (dualStandardComplex_xIso k G₂ n).hom
           ≫ (resDiagCongr e (n + 1)).hom ≫ (dualStandardComplex_xIso k G₁ n).inv := rfl
 
-set_option maxRecDepth 8000 in
 /-- **Core commutation identity** on the permutation modules.  Conjugating the dual
 differential to the explicit coface map, the group-relabel reindexing
 `resDiagCongr` intertwines the coface differentials for `G₂` and `G₁`.  This is
@@ -99,15 +100,11 @@ lemma resDualDiag_core (e : G₁ ≃* G₂) (n : ℕ) :
         ((dualStandardComplex_xIso k G₁ n).inv ≫ (dualStandardComplex k G₁).d n (n + 1)
           ≫ (dualStandardComplex_xIso k G₁ (n + 1)).hom) := by
   apply Rep.hom_ext
-  apply Representation.IntertwiningMap.toLinearMap_injective
+  apply Representation.IntertwiningMap.ext
   refine MonoidAlgebra.lhom_ext' fun (c : Fin (n + 1) → G₂) => LinearMap.ext_ring ?_
-  -- reduce both sides to linear-map applications on the generator `single c 1`
-  change (resDiagCongr e (n + 2)).hom.hom
-      (((dualStandardComplex_xIso k G₂ n).inv ≫ (dualStandardComplex k G₂).d n (n + 1)
-          ≫ (dualStandardComplex_xIso k G₂ (n + 1)).hom).hom (MonoidAlgebra.single c (1 : k)))
-    = ((dualStandardComplex_xIso k G₁ n).inv ≫ (dualStandardComplex k G₁).d n (n + 1)
-          ≫ (dualStandardComplex_xIso k G₁ (n + 1)).hom).hom
-        ((resDiagCongr e (n + 1)).hom.hom (MonoidAlgebra.single c (1 : k)))
+  rw [Rep.hom_comp_toLinearMap, Rep.hom_comp_toLinearMap, Rep.resMap_hom_toLinearMap]
+  simp only [LinearMap.comp_apply, Representation.IntertwiningMap.coe_toLinearMap]
+  rw [MonoidAlgebra.lsingle_apply]
   rw [dualStandardComplex_xIso_conj_d, resDiagCongr_hom_single,
     dualStandardComplex_xIso_conj_d]
   -- LHS: apply the reindexing to the `G₂`-coface sum; RHS: `G₁`-coface sum of the
@@ -126,7 +123,6 @@ lemma resDualDiag_core (e : G₁ ≃* G₂) (n : ℕ) :
   rw [resDiagCongr_hom_single, relabelPi_insertNth]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **The group-relabeling chain map of the negative (dual) standard complex.**
 For a group isomorphism `e : G₁ ≃* G₂`, the conjugated reindexing maps in each
 degree assemble into a chain map from the `e`-restriction of
@@ -139,22 +135,20 @@ noncomputable def relabelDualStandardComplexHom (e : G₁ ≃* G₂) :
   comm' i j hij := by
     simp only [ComplexShape.up_Rel] at hij
     subst hij
-    change (resDualDiagCongr e i).hom ≫ (dualStandardComplex k G₁).d i (i + 1)
-        = (Rep.resFunctor e.toMonoidHom).map ((dualStandardComplex k G₂).d i (i + 1))
-          ≫ (resDualDiagCongr e (i + 1)).hom
+    rw [Functor.mapHomologicalComplex_obj_d]
     -- rewrite both differentials through the `dualStandardComplex_xIso` conjugation
     have hd₂ : (dualStandardComplex k G₂).d i (i + 1)
         = (dualStandardComplex_xIso k G₂ i).hom ≫
             ((dualStandardComplex_xIso k G₂ i).inv ≫ (dualStandardComplex k G₂).d i (i + 1)
               ≫ (dualStandardComplex_xIso k G₂ (i + 1)).hom)
             ≫ (dualStandardComplex_xIso k G₂ (i + 1)).inv := by
-      simp
+      simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id, Iso.hom_inv_id_assoc]
     have hd₁ : (dualStandardComplex k G₁).d i (i + 1)
         = (dualStandardComplex_xIso k G₁ i).hom ≫
             ((dualStandardComplex_xIso k G₁ i).inv ≫ (dualStandardComplex k G₁).d i (i + 1)
               ≫ (dualStandardComplex_xIso k G₁ (i + 1)).hom)
             ≫ (dualStandardComplex_xIso k G₁ (i + 1)).inv := by
-      simp
+      simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id, Iso.hom_inv_id_assoc]
     rw [resDualDiagCongr_hom, resDualDiagCongr_hom, hd₂, hd₁,
       Functor.map_comp, Functor.map_comp]
     -- cancel the paired `xIso` factors and invoke the core identity
@@ -169,9 +163,14 @@ noncomputable def relabelDualStandardComplexHom (e : G₁ ≃* G₂) :
     simp only [Category.id_comp, Category.assoc]
     rw [reassoc_of% hcore]
 
+/-- The degree-`n` component of `relabelDualStandardComplexHom` is the degreewise relabel iso
+(definitional). -/
+lemma relabelDualStandardComplexHom_f (e : G₁ ≃* G₂) (n : ℕ) :
+    (relabelDualStandardComplexHom (k := k) e).f n = (resDualDiagCongr e n).hom := rfl
+
 instance relabelDualStandardComplexHom_f_isIso (e : G₁ ≃* G₂) (n : ℕ) :
     IsIso ((relabelDualStandardComplexHom (k := k) e).f n) := by
-  dsimp only [relabelDualStandardComplexHom]
+  rw [relabelDualStandardComplexHom_f]
   infer_instance
 
 instance relabelDualStandardComplexHom_isIso (e : G₁ ≃* G₂) :

@@ -140,6 +140,13 @@ theorem exact_pSylowComapCtsMap_at_F (S : ShortComplex (Rep ℤ G)) (hSE : S.Sho
     Function.Exact
       ⇑(pSylowComapCtsMap S.f p n hn eTgt₁ hTgtπ₁ eTgt₂ hTgtπ₂)
       ⇑(pSylowComapCtsMap S.g p n hn eTgt₂ hTgtπ₂ eTgt₃ hTgtπ₃) := by
+  -- Length (47 lines): necessary — four transport steps (integral LES exactness, carrier
+  -- squares `eq_f`/`eq_g`, `exact_pSylowMap`, the comap ladder), each one call to an existing
+  -- lemma plus its statement. The by-hand transport `hbot` replaces `of_ladder_addEquiv`
+  -- because of the `Additive` zero/add diamond noted below. The shared tail (the comap ladder,
+  -- 8 lines) recurs in `exact_pSylowComapCtsMap_at_A`/`…_at_R`, but its general form would
+  -- have to abstract the comap-restricted maps and costs more than it saves at 3 sites. Not
+  -- circular: no step uses a `pSylowComap` exactness fact.
   classical
   have hEx := tateProfiniteLES_exact₂ S hSE hd₁ hd₂ hd₃ n hn
   have hfe : Function.Exact
@@ -223,6 +230,12 @@ theorem exact_pSylowComapCtsMap_at_A (S : ShortComplex (Rep ℤ G)) (hSE : S.Sho
     Function.Exact
       ⇑(pSylowComapCtsMap S.g p n (by omega) eTgt₂ hTgtπ₂ eTgt₃ hTgtπ₃)
       ⇑(pSylowComapConnectingCtsMap S hSE U₀ h₁ h₂ h₃ p n m hn hm eTgt₃ hTgtπ₃ eTgt₁' hTgtπ₁') := by
+  -- Length (57 lines): necessary — the four steps (1)-(4) below, each one call to an
+  -- existing lemma plus the statement of its carrier square; the ladder statement
+  -- (`comm₁₂`/`comm₂₃`) is node-specific (connecting map with an `eqToHom` recast), so it is
+  -- not shared with `…_at_F`. No construction to fix (the maps are the tagged
+  -- `pSylowComap(Connecting)CtsMap`); the shared 8-line tail is not worth a lemma (see
+  -- `exact_pSylowComapCtsMap_at_F`). Not circular.
   subst hm
   have hn0 : n ≤ 0 := by omega
   -- The `ProfiniteGrp` incarnation additive maps `f_P`, `g_P` underlying the two
@@ -318,6 +331,8 @@ theorem exact_pSylowComapConnectingCtsMap_at_R (S : ShortComplex (Rep ℤ G)) (h
     Function.Exact
       ⇑(pSylowComapConnectingCtsMap S hSE U₀ h₁ h₂ h₃ p n m hn hm eTgt₃ hTgtπ₃ eTgt₁' hTgtπ₁')
       ⇑(pSylowComapCtsMap S.f p m hm0 eTgt₁' hTgtπ₁' eTgt₂' hTgtπ₂') := by
+  -- Length (59 lines): as `exact_pSylowComapCtsMap_at_A` (same four steps, node at `R`):
+  -- necessary, no extraction worth its statement, not circular.
   subst hm
   -- The `ProfiniteGrp` incarnation additive maps: the connecting `δ` (source corner
   -- `S.X₃` at `n`, target `S.X₁` at `n+1`) then `ρ_* = S.f` (`S.X₁ → S.X₂` at `n+1`).

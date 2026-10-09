@@ -87,6 +87,12 @@ theorem profiniteEvalCupSwapped_functoriality {X Y : Rep ℤ G} (C : Rep ℤ G) 
           (𝟙 (tateProfinite X q)) ≫ cupX
       = MonoidalCategory.tensorHom (𝟙 (tateProfinite (homRep Y C) p))
           (tateProfiniteMap X Y h q) ≫ cupY := by
+  -- Length (80 lines): necessary — pin both cups to the swapped cup (clause 2), rewrite them
+  -- by graded commutativity, and prove the braided square `hcore` from two applications of
+  -- `profiniteCup_compat_naturality` through the middle pairing `ψMid`. `hcore` is the only
+  -- extractable block, but its three cup witnesses are produced here and it has no other
+  -- consumer, so extraction would move lines, not remove them. The two pos functoriality
+  -- squares that use this were deduplicated into `thetaGeTwoCts_functoriality`. Not circular.
   classical
   -- Notation for the two coefficient maps.
   set fHom := tateProfiniteMap (homRep Y C) (homRep X C) ((MonoidalClosed.pre h).app C) p with hfHom
@@ -180,6 +186,70 @@ theorem isProfiniteEvalCupPairing_profiniteCupSwapped (D M C : Rep ℤ G) (φ : 
   ⟨fun hp' _ _ => absurd hp' (by omega), fun _ _ _ => rfl,
     fun _ hq' _ => absurd hq' (by omega)⟩
 
+open MonoidalCategory in
+/-- **Swapped θ-functoriality along a morphism `h : X ⟶ Y`** (`dual:abstract`(ii) Step 3 /
+`prop:profinite-cup-compat`(ii)): the common content of the two pos functoriality squares
+`ThetaResolutionVerticalsPos.thetaGeTwoFunctorialitySquare_iota` (`h = π`) and
+`…_j` (`h = ρ`).  For `x ∈ Ĥⁱ(G, Hom(Y,C))` and `y` in the `p`-Sylow comap of
+`Ĥ²⁻ⁱ(G,X)`, the adjoint pairing intertwines `h_*` with `(Hom h)_*`:
+
+    θᵢ(Y)(x)(h_* y)  =  θᵢ(X)((Hom h)_* x)(y).
+
+Reduced via the pos whole-group swapped-cup θ-bridge `thetaGeTwoCts_eq_invG_swappedCup` to
+`profiniteEvalCupSwapped_functoriality`; the swapped graded sign cancels. -/
+-- blueprint.tex dual:abstract (ii) Step 3 (pos functoriality squares, common content)
+-- blueprint.tex prop:profinite-cup-compat (ii)
+theorem thetaGeTwoCts_functoriality {X Y : Rep ℤ G} [Module.Finite ℤ X] [Module.Finite ℤ Y]
+    (C : Rep ℤ G) (fmC : FormationModule C) (hCd : IsDiscrete C) (h : X ⟶ Y) (p : ℕ) (i : ℤ)
+    (hi : 2 ≤ i) (hj : (2 - i : ℤ) ≤ 0)
+    (eTgtX : Additive ↥(tateProfiniteProfiniteGrp X (2 - i) hj) ≃+ ↥(tateProfinite X (2 - i)))
+    (hTgtπX : ∀ (U : OpenNormalSubgroup G) (a : ↥(tateProfiniteProfiniteGrp X (2 - i) hj)),
+        (tateProfiniteπ X (2 - i) hj U) (eTgtX (Additive.ofMul a))
+          = limit.π
+              (tateProfiniteFiniteDiagram X (2 - i) hj ⋙ forget₂ FiniteGrp ProfiniteGrp) U a)
+    (eTgtY : Additive ↥(tateProfiniteProfiniteGrp Y (2 - i) hj) ≃+ ↥(tateProfinite Y (2 - i)))
+    (hTgtπY : ∀ (U : OpenNormalSubgroup G) (a : ↥(tateProfiniteProfiniteGrp Y (2 - i) hj)),
+        (tateProfiniteπ Y (2 - i) hj U) (eTgtY (Additive.ofMul a))
+          = limit.π
+              (tateProfiniteFiniteDiagram Y (2 - i) hj ⋙ forget₂ FiniteGrp ProfiniteGrp) U a)
+    (x : TateDisc (homRep Y C) i)
+    (y : ↥((abelianProfinitePSylow p ↥(tateProfinite X (2 - i))).comap eTgtX.toAddMonoidHom)) :
+    thetaGeTwoCts Y C fmC hCd i hi hj eTgtY hTgtπY x
+        (↑(pSylowComapCtsMap h p (2 - i) hj eTgtX hTgtπX eTgtY hTgtπY y))
+      = thetaGeTwoCts X C fmC hCd i hi hj eTgtX hTgtπX
+          ((tateProfiniteMap (homRep Y C) (homRep X C) ((MonoidalClosed.pre h).app C) i).hom x)
+          (↑y) := by
+  have hdeg : tateProfinite C (i + (2 - i)) = tateProfinite C 2 := by
+    rw [show i + (2 - i) = 2 from by ring]
+  -- Carrier compatibility of the row map `h_*` (`eTgt_tateProfiniteProfiniteGrpMap`).
+  have hcarrier : eTgtY (↑(pSylowComapCtsMap h p (2 - i) hj eTgtX hTgtπX eTgtY hTgtπY y))
+      = tateProfiniteMap X Y h (2 - i) (eTgtX (↑y)) :=
+    eTgt_tateProfiniteProfiniteGrpMap h (2 - i) hj eTgtX hTgtπX eTgtY hTgtπY (↑y)
+  apply QModZd.equiv.injective
+  rw [thetaGeTwoCts_eq_invG_swappedCup Y C fmC hCd i hi hj eTgtY hTgtπY hdeg x
+        (↑(pSylowComapCtsMap h p (2 - i) hj eTgtX hTgtπX eTgtY hTgtπY y)),
+      thetaGeTwoCts_eq_invG_swappedCup X C fmC hCd i hi hj eTgtX hTgtπX hdeg
+        ((tateProfiniteMap (homRep Y C) (homRep X C) ((MonoidalClosed.pre h).app C) i).hom x)
+        (↑y)]
+  -- Swapped-cup functoriality of the evaluation pairing along `h : X ⟶ Y`.
+  have heng := profiniteEvalCupSwapped_functoriality (X := X) (Y := Y) C h i (2 - i)
+    (by omega) (by omega) (by omega)
+    (CFT.ProfiniteCup.profiniteCupSwapped (homRep X C) X C (evalPairing X C) i (2 - i)
+      (by omega) (by omega) (by omega))
+    (CFT.ProfiniteCup.profiniteCupSwapped (homRep Y C) Y C (evalPairing Y C) i (2 - i)
+      (by omega) (by omega) (by omega))
+    (isProfiniteEvalCupPairing_profiniteCupSwapped (homRep X C) X C (evalPairing X C) i (2 - i)
+      (by omega) (by omega) (by omega))
+    (isProfiniteEvalCupPairing_profiniteCupSwapped (homRep Y C) Y C (evalPairing Y C) i (2 - i)
+      (by omega) (by omega) (by omega))
+  have hcupeq := congrArg (fun t => ModuleCat.Hom.hom t
+      ((x ⊗ₜ[ℤ] eTgtX (↑y) :
+        ↑(tateProfinite (homRep Y C) i ⊗ tateProfinite X (2 - i))))) heng
+  simp only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
+    ModuleCat.id_apply] at hcupeq
+  simp only [TateDisc.equiv_apply, ModuleCat.comp_apply, hcarrier]
+  exact (congrArg (fun z => invG C fmC hCd (ModuleCat.Hom.hom (eqToHom hdeg) z)) hcupeq).symm
+
 /-! ### The two functoriality naturality squares over `ThetaResolutionVerticalsPos` -/
 
 namespace ThetaResolutionVerticalsPos
@@ -220,8 +290,6 @@ theorem thetaGeTwoFunctorialitySquare_iota
           (primaryComponentMap
             (tateProfiniteMap (homRep A C) (homRep F C)
               ((MonoidalClosed.pre V.π).app C) i).hom.toAddMonoidHom p x) := by
-  have hdeg : tateProfinite C (i + (2 - i)) = tateProfinite C 2 := by
-    rw [show i + (2 - i) = 2 from by ring]
   refine ContinuousAddMonoidHom.ext (fun y => ?_)
   -- Both verticals evaluate to `thetaGeTwoCts` (`thetaGeTwoPrimaryMap_apply_apply`); the lower
   -- row map `ladderMapGpiPos` is Mathlib's `compLeft`, which has no evaluation lemma.
@@ -234,35 +302,8 @@ theorem thetaGeTwoFunctorialitySquare_iota
       = thetaGeTwoCts F C fmC hCd i hi hj V.eTgtF V.hTgtπF
           ((tateProfiniteMap (homRep A C) (homRep F C)
               ((MonoidalClosed.pre V.π).app C) i).hom (x.val)) (↑y)
-  -- Carrier compatibility of the A-side row map `π_*` (`eTgt_tateProfiniteProfiniteGrpMap`).
-  have hcarrier : V.eTgtA (↑(pSylowComapCtsMap V.π p (2 - i) hj V.eTgtF V.hTgtπF
-        V.eTgtA V.hTgtπA y))
-      = tateProfiniteMap F A V.π (2 - i) (V.eTgtF (↑y)) :=
-    eTgt_tateProfiniteProfiniteGrpMap V.π (2 - i) hj V.eTgtF V.hTgtπF V.eTgtA V.hTgtπA (↑y)
-  apply QModZd.equiv.injective
-  rw [thetaGeTwoCts_eq_invG_swappedCup A C fmC hCd i hi hj V.eTgtA V.hTgtπA hdeg (↑x)
-        (↑(pSylowComapCtsMap V.π p (2 - i) hj V.eTgtF V.hTgtπF V.eTgtA V.hTgtπA y)),
-      thetaGeTwoCts_eq_invG_swappedCup F C fmC hCd i hi hj V.eTgtF V.hTgtπF hdeg
-        ((tateProfiniteMap (homRep A C) (homRep F C)
-          ((MonoidalClosed.pre V.π).app C) i).hom (x.val)) (↑y)]
-  -- Swapped-cup functoriality of the evaluation pairing along `π : F ⟶ A`.
-  have heng := profiniteEvalCupSwapped_functoriality (X := F) (Y := A) C V.π i (2 - i)
-    (by omega) (by omega) (by omega)
-    (CFT.ProfiniteCup.profiniteCupSwapped (homRep F C) F C (evalPairing F C) i (2 - i)
-      (by omega) (by omega) (by omega))
-    (CFT.ProfiniteCup.profiniteCupSwapped (homRep A C) A C (evalPairing A C) i (2 - i)
-      (by omega) (by omega) (by omega))
-    (isProfiniteEvalCupPairing_profiniteCupSwapped (homRep F C) F C (evalPairing F C) i (2 - i)
-      (by omega) (by omega) (by omega))
-    (isProfiniteEvalCupPairing_profiniteCupSwapped (homRep A C) A C (evalPairing A C) i (2 - i)
-      (by omega) (by omega) (by omega))
-  have hcupeq := congrArg (fun t => ModuleCat.Hom.hom t
-      ((x.val ⊗ₜ[ℤ] V.eTgtF (↑y) :
-        ↑(tateProfinite (homRep A C) i ⊗ tateProfinite F (2 - i))))) heng
-  simp only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
-    ModuleCat.id_apply] at hcupeq
-  simp only [TateDisc.equiv_apply, ModuleCat.comp_apply, hcarrier]
-  exact (congrArg (fun z => invG C fmC hCd (ModuleCat.Hom.hom (eqToHom hdeg) z)) hcupeq).symm
+  exact thetaGeTwoCts_functoriality C fmC hCd V.π p i hi hj V.eTgtF V.hTgtπF V.eTgtA V.hTgtπA
+    (↑x) y
 
 open MonoidalCategory in
 /-- **j-rung functoriality square of the pos p-primary five-lemma ladder**
@@ -290,8 +331,6 @@ theorem thetaGeTwoFunctorialitySquare_j
           (primaryComponentMap
             (tateProfiniteMap (homRep F C) (homRep R C)
               ((MonoidalClosed.pre V.ρ).app C) i).hom.toAddMonoidHom p u) := by
-  have hdeg : tateProfinite C (i + (2 - i)) = tateProfinite C 2 := by
-    rw [show i + (2 - i) = 2 from by ring]
   refine ContinuousAddMonoidHom.ext (fun y => ?_)
   rw [ladderThetaRPos, thetaGeTwoPrimaryMap_apply_apply]
   change thetaGeTwoPrimaryMap F C fmC hCd p i hi hj V.eTgtF V.hTgtπF u
@@ -302,33 +341,8 @@ theorem thetaGeTwoFunctorialitySquare_j
       = thetaGeTwoCts R C fmC hCd i hi hj V.eTgtR V.hTgtπR
           ((tateProfiniteMap (homRep F C) (homRep R C)
               ((MonoidalClosed.pre V.ρ).app C) i).hom (u.val)) (↑y)
-  have hcarrier : V.eTgtF (↑(pSylowComapCtsMap V.ρ p (2 - i) hj V.eTgtR V.hTgtπR
-        V.eTgtF V.hTgtπF y))
-      = tateProfiniteMap R F V.ρ (2 - i) (V.eTgtR (↑y)) :=
-    eTgt_tateProfiniteProfiniteGrpMap V.ρ (2 - i) hj V.eTgtR V.hTgtπR V.eTgtF V.hTgtπF (↑y)
-  apply QModZd.equiv.injective
-  rw [thetaGeTwoCts_eq_invG_swappedCup F C fmC hCd i hi hj V.eTgtF V.hTgtπF hdeg (↑u)
-        (↑(pSylowComapCtsMap V.ρ p (2 - i) hj V.eTgtR V.hTgtπR V.eTgtF V.hTgtπF y)),
-      thetaGeTwoCts_eq_invG_swappedCup R C fmC hCd i hi hj V.eTgtR V.hTgtπR hdeg
-        ((tateProfiniteMap (homRep F C) (homRep R C)
-          ((MonoidalClosed.pre V.ρ).app C) i).hom (u.val)) (↑y)]
-  have heng := profiniteEvalCupSwapped_functoriality (X := R) (Y := F) C V.ρ i (2 - i)
-    (by omega) (by omega) (by omega)
-    (CFT.ProfiniteCup.profiniteCupSwapped (homRep R C) R C (evalPairing R C) i (2 - i)
-      (by omega) (by omega) (by omega))
-    (CFT.ProfiniteCup.profiniteCupSwapped (homRep F C) F C (evalPairing F C) i (2 - i)
-      (by omega) (by omega) (by omega))
-    (isProfiniteEvalCupPairing_profiniteCupSwapped (homRep R C) R C (evalPairing R C) i (2 - i)
-      (by omega) (by omega) (by omega))
-    (isProfiniteEvalCupPairing_profiniteCupSwapped (homRep F C) F C (evalPairing F C) i (2 - i)
-      (by omega) (by omega) (by omega))
-  have hcupeq := congrArg (fun t => ModuleCat.Hom.hom t
-      ((u.val ⊗ₜ[ℤ] V.eTgtR (↑y) :
-        ↑(tateProfinite (homRep F C) i ⊗ tateProfinite R (2 - i))))) heng
-  simp only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
-    ModuleCat.id_apply] at hcupeq
-  simp only [TateDisc.equiv_apply, ModuleCat.comp_apply, hcarrier]
-  exact (congrArg (fun z => invG C fmC hCd (ModuleCat.Hom.hom (eqToHom hdeg) z)) hcupeq).symm
+  exact thetaGeTwoCts_functoriality C fmC hCd V.ρ p i hi hj V.eTgtR V.hTgtπR V.eTgtF V.hTgtπF
+    (↑u) y
 
 end ThetaResolutionVerticalsPos
 

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.ladderMapF2Pos",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def in CFT/Duality/GeneralBijectivityPosPrimary.lean, rebuild dependents, re-run seamcheck on GeneralBijectivityPosPrimaryDeltaF2.",
+   "outcome": "seam removed: `ladderThetaAPos_ladderMapF2Pos_apply` no longer needs it (residual set Mathlib-only: LinearMap.toAddMonoidHom, AddSubgroup.subtype, AddEquiv.refl, CategoryTheory.ihom, Equiv.refl, AddEquiv.symm).",
+   "evidence": "seamcheck before/after (.lake/seams.json -> .lake/seams2.json / .lake/seams3.json); `bash scripts/port-gate.sh`: hidden ours 0, GATE PASS; full `lake build` green."
+  }
+ ],
+ "reason": "Transparent wrapper: `primaryComponentMap` (itself tagged) of the recast connecting composite `(tateδUnbounded … (i-1) ≫ eqToHom _).hom.toAddMonoidHom`.",
+ "task": "port-duality-l80-1",
+ "date": "2026-10-06"
+}

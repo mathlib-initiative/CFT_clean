@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.tateProfiniteδPosDisc",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def in CFT/ProfiniteCohomology/TatePositiveExact.lean, full `lake build` (green), re-run seamcheck on GeneralBijectivityPosPrimaryDeltaF2.",
+   "outcome": "seams removed in tateδUnbounded_pos_eq_tateProfiniteδ and tateδUnbounded_pos_eq_tateProfiniteδPosDisc (both close with `rw [tateδUnbounded_pos …]; rfl` against the tagged `tateδPosGen`).",
+   "evidence": "seamcheck before/after (.lake/seams.json -> .lake/seams2.json / .lake/seams3.json); `bash scripts/port-gate.sh`: hidden ours 0, GATE PASS; full `lake build` green."
+  }
+ ],
+ "reason": "Transparent wrapper: the composite `(tateProfiniteForgottenContIso …).hom ≫ δ ≫ (tateProfiniteForgottenContIso …).inv`, the same body as the already-tagged `CFT.ClassFormations.tateδPosGen`.",
+ "task": "port-duality-l80-1",
+ "date": "2026-10-06"
+}

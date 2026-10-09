@@ -1,0 +1,90 @@
+schema_version: '1'
+id: port-debt-cup-tateconnectingcochain-1
+title: 'Debt reduction: CFT/Cup/TateConnectingCochain.lean — 2 set_option, 0 erw: clear/confirm linearYonedaObj carrier markers,
+  golf change 3→1'
+status: open
+priority: default
+depends_on: []
+summary: 'CFT/Cup/TateConnectingCochain.lean (731 lines) has 2 scoped core set_option sites (both backward.isDefEq.respectTransparency.types=false,
+  lines 512 and 555), 0 erw, and 3 change tactics (317, 394, 468). Both set_option sites are already annotated upstream and
+  descend from ONE Mathlib seam: homCochainComplex is ChainComplex.linearYonedaObj, whose degree-reindexing eqToHom on the
+  Hom-carrier must be read as precomposition (ModuleCat.Hom.hom vs ConcreteCategory.hom). Prior task port-cup-l10-1 already
+  tagged the bridge and added helper tateCupOfDiagonal_tmul_of_bridge, clearing all ours seams. Plan: (A) add a named morphism
+  junction lemma turning that eqToHom into precomposition to drop line 512; (B) reuse it to clear line 555''s hbd-tail marker;
+  (C) collapse the two inlined change bridges at 394/468 into exact tateCupOfDiagonal_tmul_of_bridge calls, lowering change
+  3→1. Realistic honest outcome: if the markers will not fire marker-free under the per-definition budget, keep them and refresh
+  their upstream annotations — never hide. Exit: module green, GATE PASS, hidden ours 0, change not higher, sigdiff rule 5
+  OK.'
+description: |
+  # Debt-reduction task `port-debt-cup-tateconnectingcochain-1`
+
+  **Module:** `CFT/Cup/TateConnectingCochain.lean` (landed; integration branch local ref `port/cft`, 731 lines).
+  **Counts before (grep the three patterns on `port/cft`):** scoped core `set_option … in` = **2** (both `backward.isDefEq.respectTransparency.types false`), `erw` = **0**, `change` = **3**. No `maxHeartbeats`/`maxRecDepth`, no `linter.*` scoped options.
+
+  **Edison's principle (2026-10-03, TechDebt §F40):** porting is the priority; idle agents reduce `set_option`s and `erw`s on landed modules, and *reduction is NOT hiding the debt* — a site counts as reduced only when the line is gone AND the proof is honest at standard transparency.
+
+  **The no-hiding test (a change is rejected if any bullet is true):**
+  - it replaces the flag/`erw` with a `change`/`show`-only bridge (the dashboard counts `change` as soft debt — that number must not rise);
+  - it swaps `erw`↔flag, or moves a marker onto a definition (def-level markers are §P3 debt);
+  - it `simp`/`unfold`s one of our own defs (`homCochainComplex`, `cyclesCup`, `tateCohomologyIsoLinearYonedaHomology`, …) so seamcheck then reports a hidden `ours` seam;
+  - it adds a file-level option, a `sorry`, or any statement/hypothesis change (`port_gate_check.py sigdiff port/cft` on the module must stay `rule 5 OK`);
+  - a site that cannot be honestly removed is left WITHOUT a recorded cause (it must end with an `upstream` annotation naming the Mathlib decl, or a `construction` annotation whose defs have verdicts).
+
+  > **Read this first.** Both remaining `set_option` sites are **already annotated `upstream`** (by `port-cup-l10-1`, 2026-10-01) and trace to a *single* Mathlib seam: `homCochainComplex M` is `ChainComplex.linearYonedaObj` (see lines 91/292, `simp only [homCochainComplex, ChainComplex.linearYonedaObj_d]`), whose degree-reindexing `eqToHom` on a Hom-object `X.X a ⟶ M` must be read as precomposition, with `ModuleCat.Hom.hom` vs `ConcreteCategory.hom` carrier mismatch. The prior task already did the heavy honest work (tagged `tateCohomologyIsoLinearYonedaHomology` `@[implicit_reducible]`; introduced the shared helper `tateCupOfDiagonal_tmul_of_bridge`), which cleared every `ours` seam and left only this upstream carrier marker. So the realistic outcome is: (A/B) attempt one honest API/junction-lemma restatement per site under budget, and if it will not fire, **keep the site and refresh its upstream annotation** — F40 says closing the annotation gap is part of the task even where nothing can be removed; (C) bank the free soft-debt win by funnelling two inlined `change` bridges through the existing helper. Do NOT force a removal by hiding.
+
+  ## Inventory
+
+  | Line | Declaration | Kind | Why the proof needs it | Honest approach |
+  |---|---|---|---|---|
+  | 512 | `homCochainComplex_X_eqToHom_apply'` (priv lemma 516-520) | respectTransparency.types | `subst h; simp` must read the reindexing `eqToHom` on `linearYonedaObj`'s Hom-carrier as `eqToHom ≫ u`; flag bridges the `linearYonedaObj` carrier / `ConcreteCategory.hom` spelling | Add morphism-form junction lemma `homCochainComplex_X_eqToHom` (= `ofHom` of precomp) via `linearYoneda` equation lemmas; reduce `_apply'` to plain `rw`+`ModuleCat.comp_apply`. Else keep + refresh upstream annotation. |
+  | 555 | `tateCupOfDiagonal_delta_both_heart_class` (thm 587-672) | respectTransparency.types | Load-bearing only in the `hbd` tail (660/662): `iCycles_cyclesMk'` and `ModuleCat.comp_apply` `rewrite failed` against the `linearYonedaObj` carrier. Same seam as 512 | Fix 512 first; restate `iCycles_cyclesMk'`/`homCochainComplex_X_eqToHom_apply'` at the goal's carrier+`ConcreteCategory.hom` spelling so the plain `rw` chain fires marker-free. Else keep + refresh annotation. |
+  | 317 | `tateCupOfDiagonal_tmul_of_bridge` (priv lemma) | change (KEEP) | The shared honest bridge helper (replaced former unfold/erw); its one `change` is the encapsulation | Keep. Make 394/468 reuse it. |
+  | 394 | `tateδ_cup_left_descent` (thm) | change (golf) | Inlined copy of the 317 bridge; helper proves this exact conclusion with `hbridgeA`/`hbridgeB` as `hx`/`hy` | `exact tateCupOfDiagonal_tmul_of_bridge D ψ (p+1) q _ _ _ _ hbridgeA hbridgeB` — removes one `change`. |
+  | 468 | `tateδ_cup_right_descent` (thm) | change (golf) | Right-slot mirror of 394 | `exact tateCupOfDiagonal_tmul_of_bridge D ψ p (q+1) _ _ _ _ hbridgeA hbridgeB` — removes one `change`. |
+
+  **Existing ledger (cite, do not duplicate):**
+  - `annotations.json`: `CFT.Cup.TateConnectingCochain::backward.isDefEq.respectTransparency.types=false::homCochainComplex_X_eqToHom_apply'` (cause upstream; needs ChainComplex.linearYonedaObj, CategoryTheory.linearYoneda, HomologicalComplex.unop, CategoryTheory.eqToHom; task port-cup-l10-1; 2026-10-01).
+  - `annotations.json`: `…::tateCupOfDiagonal_delta_both_heart_class` (cause upstream; needs linearYonedaObj, linearYoneda, HomologicalComplex.unop, XIsoOfEq, eqToIso/eqToHom, ZSMul.zsmul; task port-cup-l10-1; note: marker removal fails in the `hbd` tail on `iCycles_cyclesMk'`/`ModuleCat.comp_apply`).
+  - `dashboard/definitions/CFT.Cup.tateCohomologyIsoLinearYonedaHomology.json`: verdict **tagged** (`@[implicit_reducible]` in `CFT/Cup/TateComparison.lean`); drops out of every seamcheck `needs` in this module.
+  - `dashboard/definitions/CFT.Cup.linearYonedaCupHomology.json`: verdict **restructured**; interface lemma `linearYonedaCupHomology_homologyπ_tmul` is seam-free (used by all three `change` bridges).
+
+  ## Grouped plan (ordered by yield)
+
+  **Group A — root carrier seam (site 512).** Add `homCochainComplex_X_eqToHom` (morphism form: `eqToHom (congrArg (fun n => (homCochainComplex M).X n) h) = ModuleCat.ofHom (Linear.leftComp … (eqToHom …))`), proved through `linearYoneda`'s equation lemmas (`eqToHom_map`, `eqToHom_op`, `linearYoneda_obj_map`) so every step is a named carrier-spelling rewrite rather than a flagged defeq. Reduce `homCochainComplex_X_eqToHom_apply'` to `rw [homCochainComplex_X_eqToHom, ModuleCat.comp_apply]` / `ModuleCat.hom_ofHom`, dropping line 512. This is the root and unblocks Group B. If no honest spelling fires within the per-definition budget, keep the site and refresh its upstream annotation.
+
+  **Group B — heart_class `hbd` tail (site 555, depends on A).** With Group A's junction lemma in hand, restate `iCycles_cyclesMk'` / `homCochainComplex_X_eqToHom_apply'` at the exact carrier + `ConcreteCategory.hom` spelling the `hbd` goal presents (add a `ModuleCat.hom_ofHom`-normalizing junction lemma if the two `hom` spellings diverge), so the `rw` chain at 660-663 fires with line 555 gone. Theorem statement byte-identical. If still irreducible, keep and refresh the upstream annotation.
+
+  **Group C — §13 reuse golf (change 3→1), independent & safe.** Replace the inlined `change …; rw [hbridgeA, hbridgeB, linearYonedaCupHomology_homologyπ_tmul]` at 394 and 468 by `exact tateCupOfDiagonal_tmul_of_bridge …`. Keep line 317's helper `change`. Do this even if A/B stall.
+
+  ## Procedure
+
+  1. Read `TechDebt.md` on `port/cft` Part I **§8** (Defeq & transparency, ~928-1588), **§10** (erw order of preference, 1616-1824), **§13** (proof golf, 1825-2105), and **§F40** (policy, ~5904). Read the module via `git -C /home/edison/workspace/CFT_clean show port/cft:CFT/Cup/TateConnectingCochain.lean`.
+  2. Work **group by group** in dependency order: A → B (A unblocks B) then C (or C first, it is independent). Respect PORT_STANDARD §3: **≤ 25 tool calls per definition**; this is proof/definition work, not a sweep — do not run `sweep_erw.py` to start (there are no `erw`).
+  3. After each group: `lake build CFT.Cup.TateConnectingCochain`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Cup.TateConnectingCochain` and read both the **hidden** and **declared** rows. Confirm hidden `ours` stays 0 and list every undeclared row with a non-empty `needs_ours` (§F43 — the gate's `hidden ours` is a change measure; inventory the module's own rows from the JSON).
+  4. For any definition you tag `@[implicit_reducible]` or any API lemma you add as the new honest interface, write one `dashboard/definitions/<def>.json` verdict with `task: port-debt-cup-tateconnectingcochain-1` (fix / outcome / evidence, as the two existing verdicts in this module model).
+  5. For any site that cannot be honestly removed under budget, refresh its `upstream` annotation in `dashboard/annotations.json`: re-point `task`→`port-debt-cup-tateconnectingcochain-1`, update `date`, and re-confirm `needs` by re-running seamcheck AND a marker-removal `lake build` (record the failing rewrite in the note). Do NOT weaken it to a `construction` cause without verdicts.
+  6. `sweep_erw.py run --files CFT/Cup/TateConnectingCochain.lean` is permitted ONLY after tags/API lemmas exist, to demote what they freed — but there are 0 `erw` here, so expect not to need it.
+  7. Run the gate as the orchestrator does before reporting if any ours-bearing FAIL rows appear: `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (§F42), keeping cache=none (MEMORY: keep-gate-cache-none).
+
+  ## Exit criteria
+
+  - `lake build CFT.Cup.TateConnectingCochain` green; **GATE PASS**; hidden `ours` = 0 (both before and after, and list the module's undeclared `needs_ours` rows per §F43).
+  - `set_option` and `erw` counts strictly lower, OR every remaining site annotated with a cause the ledger can hold (upstream naming the Mathlib decl, or construction with verdicts).
+  - `change` count NOT higher than 3 (target 1 via Group C).
+  - `port_gate_check.py sigdiff port/cft` on the module prints **rule 5 OK** (no statement/hypothesis change).
+  - Notes record before/after `set_option`/`erw`/`change` counts and a per-site outcome table (removed / kept+annotation-refreshed / golfed), plus a **Lessons:** block of 1-5 bullets.
+
+  ## If a session runs out of budget
+
+  Commit the green work (any `change` golf and any landed junction lemma + its verdict), leave the task status open, and write `notes:` capturing: which sites were removed vs kept, the current counts, the exact failing rewrite for any site still marked, and which group is next. Never leave the module red or the gate failing to save a partial removal — if a removal attempt does not build, revert that site to its annotated marker before committing.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Cup/TateConnectingCochain.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 3, "heartbeats_or_recdepth": 0, "respectTransparency": 2}.

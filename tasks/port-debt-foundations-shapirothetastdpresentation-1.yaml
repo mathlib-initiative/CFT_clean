@@ -1,0 +1,93 @@
+schema_version: '1'
+id: port-debt-foundations-shapirothetastdpresentation-1
+title: 'Debt reduction: CFT/Foundations/ShapiroThetaStdPresentation.lean — 2 set_option, 0 erw: API-restate the two ℕ std-endpoint
+  homology bridges'
+status: open
+priority: default
+depends_on: []
+summary: 'ShapiroThetaStdPresentation.lean (555 lines, port/cft) carries exactly 2 scoped core set_options — both `backward.isDefEq.respectTransparency
+  false in`, on `homologyMap_ThetaStdCoef_eq_naturalityEndpoint_inv` (line 341) and `homologyMap_coefTransport_reindex_eq_naturalityEndpoint_inv`
+  (line 361) — and 0 erw, 0 change tactics. Both flags sit on the (down ℕ).symm mapHomologicalComplex carrier vs linearYonedaObj
+  spelling clash at the homologyMap_comp splits of the ℕ std-endpoint bridge; site 2 inherits the seam from site 1. annotations.json
+  already holds the two matching fully-qualified entries (provisional transparency-drift, derived-from-file-level), so the
+  honest route is restate-via-existing-api-lemmas-then-remove, or UPGRADE the same key (never add a new one). Plan: 2 ordered
+  groups (site 1 root, then re-test site 2) plus an optional baseline hidden-ours cleanup of the unflagged ThetaStdCoef_eq_naturalityEndpoint_inv.'
+description: |
+  # Debt reduction — CFT/Foundations/ShapiroThetaStdPresentation.lean
+
+  **Task id:** `port-debt-foundations-shapirothetastdpresentation-1`
+  **Module (555 lines on `port/cft`):** `CFT/Foundations/ShapiroThetaStdPresentation.lean`
+  **Counts before:** 2 scoped core `set_option` (both `backward.isDefEq.respectTransparency false in`, lines 341 & 361), 0 `erw`, 0 `change` tactics.
+  **Read everything through git only** (`git -C /home/edison/workspace/CFT_clean show port/cft:<path>`). The integration branch is the local ref `port/cft`. Do not read from the working tree.
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and reduction is NOT hiding the debt — a site counts only when the line is gone AND the proof is honest at the standard transparency.
+
+  **The no-hiding test (a fix is rejected if it does any of these):**
+  - replaces the flag with a `change`/`show`-only bridge (the dashboard counts `change` as soft debt; it must not rise);
+  - swaps `erw`↔flag, or moves a marker onto a definition (def-level markers are their own debt);
+  - uses `simp`/`unfold` of one of our own `def`s that seamcheck then reports as a hidden `ours` seam;
+  - re-introduces a file-level option, a `sorry`, or any statement/hypothesis change (`port_gate_check.py sigdiff port/cft` must stay `rule 5 OK`);
+  - for the two sites here, re-flagging the other site or shuffling which declaration carries the marker.
+
+  ## Ledger state (confirm this yourself before starting)
+
+  `dashboard/annotations.json` on `port/cft` **already has exactly TWO entries** for this module, one per flagged site, under the **fully-qualified** keys:
+
+  - `CFT.Foundations.ShapiroThetaStdPresentation::backward.isDefEq.respectTransparency=false::homologyMap_ThetaStdCoef_eq_naturalityEndpoint_inv`
+  - `CFT.Foundations.ShapiroThetaStdPresentation::backward.isDefEq.respectTransparency=false::homologyMap_coefTransport_reindex_eq_naturalityEndpoint_inv`
+
+  **Where they live:** these two entries sit inside the nested `occurrences` map of `annotations.json` — i.e. `annotations["occurrences"][<fully-qualified key>]`, NOT as direct top-level keys. That `occurrences` map is the operative one: `dashboard/generate.py` reads `ann_map = annotations.get("occurrences", {})` and joins it onto the live scan by `o["key"]`. So locate the key with `grep`/under `["occurrences"]` and **edit it in place there** — do not look only at top-level keys (a direct `d[key]` lookup will miss it) and do not add a top-level key with the same name.
+
+  Both are `cause: transparency-drift`, `note: derived-from-file-level`, `test_now: false`, `difficulty: M`, `depends_on: ["CFT.Foundations.CompleteResolutionSeam"]`. These are **provisional auto-narrowed-from-file-level** annotations, NOT the ledger-holdable `upstream`/`construction` causes the exit criteria require — so the task is valid. **If a flag must stay, UPGRADE the existing entry under the SAME key** (to an `upstream` cause naming the Mathlib declaration, or a `construction` cause whose definitions all have `dashboard/definitions/` verdicts). **NEVER add a new or duplicate entry**, and never use the bare-module key form.
+
+  Both existing entries record the durable fix as *an up-ℤ-native ConnectData presentation of the folded complete-standard Hom family (state the ConnectData cochain complexes at `up ℤ` with @[simp] component lemmas)*. Reconcile remove-vs-upgrade against that note before deciding to upgrade.
+
+  **Definition verdicts already on file** (reuse, do not re-litigate): `stdLinearYonedaIsoNaturalityEndpointCoind` → api-lemma `stdLinearYonedaIsoNaturalityEndpointCoind_hom : …hom = 𝟙 _` (in this module, line 315); `restrictedStdLinearYonedaIsoNaturalityEndpoint` → api-lemma `restrictedStdLinearYonedaIsoNaturalityEndpoint_inv_f_hom_apply` (in `ShapiroRestrictedHomConnectData.lean`, line 177); `resCoindYonedaIso` and `csHomComplexIso` → both `@[implicit_reducible]`-tagged (via `attribute [implicit_reducible]` in `CompleteResolutionTateBridgeCoind.lean` and `CompleteStandardHomConnectData.lean` respectively); `barCmpLiftStd` → api-lemma `barCmpLiftStd_f_hom_apply` (this module, line 452). `restrictedHomComplexIso` has NO verdict file (do not need it for these two sites).
+
+  ## Inventory
+
+  | # | Line | Declaration | Kind | Why the proof needs it | Honest approach | Hiding risk |
+  |---|------|-------------|------|------------------------|-----------------|-------------|
+  | 1 | 341 | `homologyMap_ThetaStdCoef_eq_naturalityEndpoint_inv` (349-359) | respectTransparency | `rw [ThetaStdCoef_eq_naturalityEndpoint_inv, homologyMap_comp, homologyMap_comp]`: the two `homologyMap_comp` splits must unify implicit chain-complex args carrying the `(down ℕ).symm mapHomologicalComplex` transport carrier vs the `linearYonedaObj` goal spelling — not defeq at reducible transparency; flag relaxes to `.implicit`. Junction wrappers (`resCoindYonedaIso`, `csHomComplexIso`) are already tagged and both reshape bridges already have api-lemmas, so the residual seam is the (down ℕ).symm carrier at the homologyMap level, not an unfold of our defs. | Probe each step (§C20). Collapse the trivial `stdLinearYonedaIsoNaturalityEndpointCoind.hom` factor via the existing `_hom` api-lemma + `homologyMap_id` + `Category.id_comp`; if a residual carrier seam remains at the `RCY.inv.app` factor, add a homologyMap-level api-lemma at the goal's spelling (plain `rw`) + verdict. | No `change`/`show` carrier coercion; no `simp only`/`unfold` of our bridge defs. |
+  | 2 | 361 | `homologyMap_coefTransport_reindex_eq_naturalityEndpoint_inv` (377-388) | respectTransparency | `rw [homologyMap_coefTransport_reindex, homologyMap_ThetaStdCoef_eq_naturalityEndpoint_inv]`: the second rewrite is site 1's lemma, whose RHS re-introduces the same (down ℕ).symm carriers; the motive check hits the same mismatch. Largely a consequence of site 1's spelling. | Fix site 1 first, then re-test plain removal here. If it still fails, probe the second rw step and reuse the Group-1 goal-spelling api-lemma, or re-sequence. If genuinely irreducible within budget, UPGRADE the same-key entry. | Do not re-flag site 1 or shuffle the marker; upgrade the SAME key, never add a second entry. |
+
+  ## Grouped plan (ordered by yield)
+
+  1. **Group 1 — Site 1 (line 341), the root bridge.** Highest yield; site 2 rides on it. Probe → collapse the identity factor via the existing api-lemma → split the 2-factor remainder → (if needed) add one goal-spelling homologyMap-level api-lemma + verdict → remove flag.
+  2. **Group 2 — Site 2 (line 361), dependent.** After Group 1 lands, delete the flag and rebuild; most likely removable. Else probe/reuse, or upgrade the same-key entry to `upstream`/`construction`.
+  3. **Group 3 — OPTIONAL baseline hidden-ours cleanup (line 327, unflagged).** `ThetaStdCoef_eq_naturalityEndpoint_inv` currently does `simp only [stdLinearYonedaIsoNaturalityEndpointCoind, restrictedStdLinearYonedaIsoNaturalityEndpoint]; rfl` — a pre-existing hidden-ours seam. Only if budget remains and it introduces no new seam, swap the two def-unfoldings for the existing api-lemmas (`stdLinearYonedaIsoNaturalityEndpointCoind_hom`, `restrictedStdLinearYonedaIsoNaturalityEndpoint_inv_f_hom_apply`). This drives hidden-ours *below* baseline — a bonus, not required. Revert if it does not close cleanly in a few calls.
+
+  ## Procedure
+
+  1. Read TechDebt Part I §8 (Defeq & transparency — especially "state lemmas in the goal's spelling" and the §C20 seamprobe usage), §10 (erw order of preference — N/A here, 0 erw), and §13 (proof golf) on `port/cft` first.
+  2. Establish the **baseline** before touching anything: `lake build CFT.Foundations.ShapiroThetaStdPresentation`; `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams-before.json CFT.Foundations.ShapiroThetaStdPresentation`; from the JSON (not the gate line, per §F43) record every undeclared row with a non-empty `needs_ours` — that set, plus the two declared flagged rows, is the baseline. Note the `ThetaStdCoef_eq_naturalityEndpoint_inv` row (expected baseline hidden-ours from its `simp only [def]`).
+  3. **Diagnose with the seamprobe (§C20)** before editing: copy `dashboard/tools/seamprobe.lean` after the imports of a probe copy, put `seam_rfl "t"`/`seam_change "t" T` before each tactic/step, run `lake env lean <probe>`; the `NEEDS [c₁, …]` set is the seam. Re-run after each fix: an unchanged NEEDS means nothing moved; a bigger one means the fix only moved the seam. **Let the NEEDS set decide remove-vs-upgrade per site.**
+  4. Work **group by group** (1 → 2 → optional 3). Stay within PORT_STANDARD §3's budget (≤ 25 tool calls per definition). After each group: `lake build CFT.Foundations.ShapiroThetaStdPresentation`, then `seamcheck.py … --out .lake/seams.json CFT.Foundations.ShapiroThetaStdPresentation` and read the `hidden`/`declared` rows.
+  5. For every definition you tag `@[implicit_reducible]` or give a new api-lemma to, write one `dashboard/definitions/<def>.json` verdict with `task: port-debt-foundations-shapirothetastdpresentation-1`. Definitions already carrying a verdict (listed above) do not need a new one.
+  6. `python3 dashboard/tools/sweep_erw.py run --files CFT/Foundations/ShapiroThetaStdPresentation.lean` is allowed **only AFTER** tags/api-lemmas, to demote what they freed — but this module has 0 `erw`, so it is not needed here.
+  7. Before reporting, run the gate as the orchestrator does (§F42): `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (or the module gate), and `port_gate_check.py sigdiff port/cft` on the module.
+
+  ## Exit criteria
+
+  - Module green: `lake build CFT.Foundations.ShapiroThetaStdPresentation` succeeds.
+  - **GATE PASS** (orchestrator-style `--cache none` run).
+  - **Hidden `ours` not increased over baseline** — compare the undeclared-non-empty-`needs_ours` row set from `.lake/seams-before.json` vs after (baseline-relative, per §F43; the pre-existing `ThetaStdCoef_eq_naturalityEndpoint_inv` seam may remain, must not grow). Zero is not required; non-increase is.
+  - **`set_option` count strictly lower (target 0) OR** every remaining flagged site carries a ledger-holdable cause by **UPGRADING the existing fully-qualified key** `CFT.Foundations.ShapiroThetaStdPresentation::backward.isDefEq.respectTransparency=false::<decl>` (in the `occurrences` map, in place) to an `upstream` cause (naming the Mathlib declaration) or a `construction` cause (whose definitions all have verdicts) — never adding a new/duplicate entry, never the bare-module key form.
+  - `erw` count not higher (stays 0); **`change` tactic count not higher** (stays 0 — the comment occurrences of the word "change" are prose, not tactics).
+  - `sigdiff` vs `port/cft` prints **`rule 5 OK`** (no statement/hypothesis change).
+  - Notes record before/after counts (set_option / erw / change), the baseline vs after hidden-ours row lists, a **per-site outcome table** (line → removed / upgraded-with-cause), and a **Lessons:** block of 1-5 bullets.
+
+  ## If a session runs out
+
+  Commit the green work (module builds, gate clean on what landed), leave the task status open, and write notes: which group(s) landed, the current `set_option`/hidden-ours counts, the seamprobe NEEDS sets you measured, and the exact next step (e.g. "site 2 flag removal untested pending site 1 api-lemma"). Do not leave the module red; if a half-finished edit breaks the build, revert it before stopping.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/ShapiroThetaStdPresentation.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.

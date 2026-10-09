@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.corBarTauPrecomp",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (CFT/Foundations/CorestrictionResolutionMap.lean)",
+   "outcome": "WORKS: removed from the load-bearing sets of corResolutionMap_f and groupCohomologyIso_hom_eq_corBarTauPrecomp",
+   "evidence": "seamcheck before (python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.CorestrictionResolutionMap): corResolutionMap_f and groupCohomologyIso_hom_eq_corBarTauPrecomp needs_ours ∋ corBarTauPrecomp; after (.lake/seams2.json/.lake/seams3.json): neither names it."
+  }
+ ],
+ "reason": "Transparent wrapper (PORT_STANDARD.md §3): `(HomologicalComplex.unopFunctor _ _).map ((((linearYoneda k _).obj (res A)).rightOp.mapHomologicalComplex _).map (corBarTau H rep hrep)).op` — a functor composite of Mathlib functors applied to `corBarTau`. Tagging lets consumers see through it at `.implicit` instead of unfolding a plain def.",
+ "wrapper": "`(HomologicalComplex.unopFunctor _ _).map ((((linearYoneda k _).obj (res A)).rightOp.mapHomologicalComplex _).map (corBarTau H rep hrep)).op` — a functor composite of Mathlib functors applied to `corBarTau`",
+ "task": "port-debt-foundations-corestrictionresolutionmap-1",
+ "date": "2026-10-08"
+}

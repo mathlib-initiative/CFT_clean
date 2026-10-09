@@ -74,6 +74,7 @@ fixed coefficient `Rep.res H.subtype A`.  In degree `i` it sends a Hom-cochain
 complex-variable functoriality of `ChainComplex.linearYonedaObj`, namely
 `((linearYoneda k (Rep k H)).obj (res A)).rightOp` applied by
 `mapHomologicalComplex` to `corBarTau` and then `unop`'d. -/
+@[implicit_reducible]
 noncomputable def corBarTauPrecomp :
     (Rep.barComplex k H).linearYonedaObj k (Rep.res H.subtype A) ⟶
       ChainComplex.linearYonedaObj
@@ -102,6 +103,7 @@ Across `groupCohomology.inhomogeneousCochainsIso` on both ends this recovers the
 explicit inhomogeneous coset-transfer cochain map `corCochainMap'`
 (`corResolutionMap_eq_corCochainMap'`), so on cohomology it induces the
 corestriction `cor A H n`. -/
+@[implicit_reducible]
 noncomputable def corResolutionMap :
     (Rep.barComplex k H).linearYonedaObj k (Rep.res H.subtype A) ⟶
       (Rep.barComplex k G).linearYonedaObj k A :=
@@ -212,7 +214,8 @@ theorem corBarTau_comp_π :
       = (shRes H).π ≫ (ChainComplex.single₀ (Rep k ↥H)).map (𝟙 (Rep.trivial k ↥H k)) := by
   apply HomologicalComplex.to_single_hom_ext (j := 0)
   have hL : (corBarTau H rep hrep ≫ (Rep.barResolution k ↥H).π).f 0
-      = corBarComponent H rep hrep 0 ≫ (Rep.barResolution k ↥H).π.f 0 := rfl
+      = corBarComponent H rep hrep 0 ≫ (Rep.barResolution k ↥H).π.f 0 := by
+    rw [HomologicalComplex.comp_f, corBarTau_f]
   have hR : ((shRes H).π ≫ (ChainComplex.single₀ (Rep k ↥H)).map
         (𝟙 (Rep.trivial k ↥H k))).f 0 = (shRes H).π.f 0 := by
     simp

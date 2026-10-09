@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-aggregators
 title: "Port the part aggregator modules (ClassFormations, Triviality, Cup, TateNakayama, Duality, FiniteReciprocity, Cyclic, ProfiniteCup, ProfiniteCohomology) and wire CFT.lean once every slab has landed"
-status: open
+status: complete
 priority: high
 depends_on: [port-slab-20-finalize]
 summary: "The lakefile builds every module under CFT/ (globs), so the aggregators were not needed during the port; port them last from `port-source`, drop imports of modules this repository retired, and make `CFT.lean` import every part. Gate must pass."
@@ -11,3 +11,19 @@ description: |
   imports all parts. Full build, `bash scripts/port-gate.sh`, commit, `status: complete`.
 notes: |
   Generated 2026-09-29.
+  2026-09-30 (worker): ported the nine aggregators verbatim from port-source, with these changes:
+  `CFT/ProfiniteCohomology.lean` drops `import CFT.ProfiniteCohomology.ContinuousCohomologyBasic`
+  (deleted by the reshaped continuous-cohomology ruling, CONTCOHOM_TOPREP.md) and the duplicate
+  `import CFT.ProfiniteCohomology.HomologyDualityChains` line it had at port-source. The 23 modules that existed at
+  port-source but no aggregator imported there (10 ClassFormations, 4 Cup, 3 Duality, 6 ProfiniteCohomology) are
+  appended to their part aggregators. `CFT.lean` = port-source's imports + `CFT.ForMathlib` +
+  `CFT.HomologicalAlgebra.HomologyIsoSc`. Checked: every one of the 1268 modules under CFT/ is reachable from CFT.lean
+  (python import-closure walk), and one scratch file importing all of them elaborates with no clash
+  (`lake env lean .lake/AllTest.lean`). Full build green, gate PASS.
+  Lessons:
+  - Next time, before wiring an aggregator, check that everything imports together with one scratch file that imports
+    every module (`find CFT -name '*.lean' | sed ... > .lake/AllTest.lean; lake env lean .lake/AllTest.lean`, ~4 s once
+    built). It catches name clashes between orphan modules that the glob build cannot see, because the glob build
+    elaborates each module on its own.
+  - Watch for cft orphans: port-source left 23 modules out of every aggregator. A diff of the part directory against
+    the aggregator's imports (`comm`) finds them; `CFT.lean` only covers the whole library once they are wired in.

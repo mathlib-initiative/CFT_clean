@@ -154,6 +154,9 @@ prime) avoids the Prüfer pathology separating the profinite `p`-Sylow from
 -- `AddGroup H₃` (not `AddCommGroup`) for the same reason as `ladderMapF1One`:
 -- the bundle field `eSrc0R` domain `Additive ↥(homRepProfiniteGrp R C …)` only
 -- carries `AddGroup` (task `dual-5-3-1-1-3-2-2`).
+-- Transparent wrapper (`codRestrict` of the known recast connecting composite; the membership
+-- argument is a proof), tagged so consumers see through it at `.implicit` (as `ladderMapF2Pos`).
+@[implicit_reducible]
 noncomputable def ladderMapF2One {H₃ : Type} [AddGroup H₃] [Fact p.Prime]
     (hSE : (ShortComplex.mk S.i S.j S.hij).ShortExact)
     (eSrc₃ : H₃ ≃+ ↥(tateProfinite B₃ 0)) :

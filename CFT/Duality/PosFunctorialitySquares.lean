@@ -3,6 +3,7 @@ Copyright (c) 2024 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
+import CFT.Duality.EvalCupModuleCompat
 import CFT.Duality.GeneralBijectivityPosPrimary
 import CFT.Duality.TopologicalPairingSwappedBridge
 
@@ -133,19 +134,23 @@ theorem profiniteEvalCupSwapped_functoriality {X Y : Rep ℤ G} (C : Rep ℤ G) 
       h (𝟙 (homRep Y C)) (𝟙 C) (by simp only [Category.comp_id, hψMid])
       q p hq hp (by omega) bswMid bswY hbswMid hbswY
     -- App 2: relate `bswMid` to `bswX` (`fA = 𝟙`, `fB = (Hom h)`, `evalPairing_pre`).
-    have hcompat2 : MonoidalCategory.tensorHom (𝟙 X) ((MonoidalClosed.pre h).app C) ≫ ψX
+    -- Stated on `precompHomRep h C` (typed through `Rep.ihom`, i.e. `homRep`) rather than
+    -- `(MonoidalClosed.pre h).app C` (typed through `CategoryTheory.ihom`), so the braiding
+    -- objects agree syntactically and `braiding_naturality_assoc` rewrites with plain `rw`.
+    have hcompat2 : MonoidalCategory.tensorHom (𝟙 X) (CFT.Duality.precompHomRep h C) ≫ ψX
         = ψMid ≫ 𝟙 C := by
       simp only [Category.comp_id, hψX, hψMid, hψY]
       -- Push each braiding past the coefficient maps; the shared inner square is `evalPairing_pre`.
-      conv_lhs => erw [BraidedCategory.braiding_naturality_assoc]
-      conv_rhs => erw [BraidedCategory.braiding_naturality_assoc]
+      rw [BraidedCategory.braiding_naturality_assoc, BraidedCategory.braiding_naturality_assoc,
+        CFT.Duality.precompHomRep_eq_pre]
       congr 1
       exact (CFT.Cup.evalPairing_pre C h).symm
     have hApp2 := CFT.ProfiniteCup.profiniteCup_compat_naturality
       (A := X) (B := homRep Y C) C X (homRep X C) C ψMid ψX
-      (𝟙 X) ((MonoidalClosed.pre h).app C) (𝟙 C) hcompat2
+      (𝟙 X) (CFT.Duality.precompHomRep h C) (𝟙 C) hcompat2
       q p hq hp (by omega) bswMid bswX hbswMid hbswX
-    simp only [tateProfiniteMap_id, Category.comp_id] at hApp1 hApp2
+    simp only [tateProfiniteMap_id, Category.comp_id, CFT.Duality.precompHomRep_eq_pre]
+      at hApp1 hApp2
     -- Reduce the braided naturality square via the two applications.
     have hkey : MonoidalCategory.tensorHom (𝟙 (tateProfinite X q)) fHom ≫ bswX
         = MonoidalCategory.tensorHom fmod (𝟙 (tateProfinite (homRep Y C) p)) ≫ bswY := by

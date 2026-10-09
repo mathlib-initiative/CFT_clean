@@ -345,6 +345,7 @@ include hrep in
 norms bundled into a morphism of cochain complexes of `ModuleCat k`
 `(res barComplex).linearYonedaObj k (res A) ⟶ barComplex.linearYonedaObj k A`.
 The chain-map condition is `corHomNorm_precomp` at `d = (barComplex k G).d j i`. -/
+@[implicit_reducible]
 noncomputable def corHomNormComplex :
     ChainComplex.linearYonedaObj
         (((Rep.resFunctor H.subtype).mapHomologicalComplex (ComplexShape.down ℕ)).obj

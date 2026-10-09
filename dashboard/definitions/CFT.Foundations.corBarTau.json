@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.corBarTau",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (CFT/Foundations/CorestrictionBar.lean)",
+   "outcome": "WORKS: no theorem of CorestrictionResolutionMap names it any more; CorestrictionBar, CorestrictionResolutionMap, CorestrictionTransferShapiro, SubtypeBarComparison, CorestrictionTransferAssembly, CorestrictionHomotopy rebuild green",
+   "evidence": "seamcheck before (python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.CorestrictionResolutionMap): needs_ours of corBarTau_comp_π = [corBarTau], corResolutionMap_f ∋ corBarTau, groupCohomologyIso_hom_eq_corBarTauPrecomp ∋ corBarTau; after the tags (.lake/seams3.json, modules CorestrictionResolutionMap/CorestrictionBar/CorestrictionTransfer): corBarTau in no load-bearing set; CorestrictionBar hidden_needs_ours 0."
+  }
+ ],
+ "reason": "Transparent wrapper (PORT_STANDARD.md §3): a `HomologicalComplex.Hom` whose only datum is `f n := corBarComponent H rep hrep n` (`comm'` is a proof) — same shape as the tagged `corCochainMap'`. Tagging lets consumers see through it at `.implicit` instead of unfolding a plain def.",
+ "wrapper": "a `HomologicalComplex.Hom` whose only datum is `f n := corBarComponent H rep hrep n` (`comm'` is a proof) — same shape as the tagged `corCochainMap'`",
+ "task": "port-debt-foundations-corestrictionresolutionmap-1",
+ "date": "2026-10-08"
+}

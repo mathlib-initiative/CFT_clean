@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-slab-19-followup-1
 title: 'Slab-19 follow-up: re-try two difficult verdicts (finiteHeartADeflation, reverseCoeff); decide two undecided uncaptured rows'
 status: complete
-priority: default
+priority: high
 depends_on: []
 summary: The slab-19 finalize found that the window's two new `difficult` verdicts each name a seam that a later or
   parallel task removed elsewhere with a known idiom. Re-spend the attempt on the two definitions with that idiom and either

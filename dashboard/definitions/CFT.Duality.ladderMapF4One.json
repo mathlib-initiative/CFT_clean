@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.ladderMapF4One",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] (body is exactly `ladderMapF4Pos S p 1`)",
+   "outcome": "exactU₄One seam removed",
+   "evidence": "seamcheck CFT.Duality.GeneralBijectivityOnePrimaryExactRows (as ladderMapF3One); full lake build green"
+  }
+ ],
+ "reason": "Pure re-export alias of `ladderMapF4Pos S p 1`.",
+ "task": "port-duality-l83-1",
+ "date": "2026-10-09"
+}

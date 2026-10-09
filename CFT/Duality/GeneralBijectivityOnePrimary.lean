@@ -202,6 +202,7 @@ corner, `i ≤ 0` regime): the restricted `p`-primary adjoint map
 `thetaLeZeroPrimaryMap` of the `F`-corner at seam degree `0`, read through the
 SOURCE incarnation `eSrc0F`. -/
 -- blueprint.tex dual:abstract (ii) / dual:ii-content Step 3 (degree-0 neighbour θ(F)(p))
+@[implicit_reducible]
 noncomputable def ladderThetaFZero :
     ↥((tateHomRepPSylow F C p 0).comap V.eSrc0F.toAddMonoidHom) →+
       (↥(AddCommGroup.primaryComponent (TateDisc F (2 - 0)) p) →ₜ+ QModZd) :=
@@ -212,6 +213,7 @@ corner, `i ≤ 0` regime): the restricted `p`-primary adjoint map
 `thetaLeZeroPrimaryMap` of the `R`-corner at seam degree `0`, read through
 `eSrc0R`. -/
 -- blueprint.tex dual:abstract (ii) / dual:ii-content Step 3 (degree-0 neighbour θ(R)(p))
+@[implicit_reducible]
 noncomputable def ladderThetaRZero :
     ↥((tateHomRepPSylow R C p 0).comap V.eSrc0R.toAddMonoidHom) →+
       (↥(AddCommGroup.primaryComponent (TateDisc R (2 - 0)) p) →ₜ+ QModZd) :=

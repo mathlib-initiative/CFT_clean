@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l83-2
 title: "Port 2 Duality module(s), import level 83, slab 20: GeneralBijectivityPosBoundarySquares, GeneralBijectivityPosPrimaryRaisedTransport"
-status: open
+status: complete
 priority: high
 depends_on: [port-duality-l81-1, port-duality-l82-1]
 summary: "Port 2 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 20; per-definition attempt budget: 25 tool calls)."
@@ -56,3 +56,15 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+  Completed 2026-10-10 (port-duality-l83-2 worker): both modules copied verbatim from port-source; no retired names.
+  GeneralBijectivityPosBoundarySquares: the trailing `rfl` after the `rw` in `hg` was "No goals" (rw closes it) and was removed;
+  `hmap` no longer unfolds `CFT.Duality.tateProfiniteMapDisc` (`AddMonoidHom.ext fun _ => rfl` → rw with its equation lemma,
+  `TateDisc.equiv_apply`, `AddEquiv.symm_apply_eq`); verdict dashboard/definitions/CFT.Duality.tateProfiniteMapDisc.json (api-lemma).
+  Both theorems keep a hidden Mathlib-only row (CategoryTheory.ihom) coming from the statement's `hSj : S.j = (pre V.ρ).app C`
+  (homRep vs ihom carriers); annotated `cause: upstream` under `<Module>::upstream::<decl>`. No markers, no erw, no long proofs.
+  Lessons:
+  - Next time a `hmap : f = g := AddMonoidHom.ext fun _ => rfl` bridges a retype-composite def, rewrite with the def's equation
+    lemma plus the retype's `_apply` simp lemma (`TateDisc.equiv_apply`, and `AddEquiv.symm_apply_eq` for the `.symm` leg) — it
+    clears the `ours` need without adding API.
+  - Watch for any statement carrying `hSj : S.j = (MonoidalClosed.pre _).app C` against `homRep`: it is ill-typed at `.implicit`
+    through `CategoryTheory.ihom` whatever the proof, so the row is upstream — annotate, do not spend budget on the proof.

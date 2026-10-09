@@ -1,0 +1,87 @@
+schema_version: '1'
+id: port-debt-classformations-generaldegreeinclusionsquare-1
+title: 'Debt reduction: CFT.ClassFormations.GeneralDegreeInclusionSquare — 2 set_option, 0 erw: fold groupHomology.functor.obj
+  so ModuleCat.hom_comp fires without .types'
+status: open
+priority: default
+depends_on: []
+summary: 'GeneralDegreeInclusionSquare has 2 debt sites, both `backward.isDefEq.respectTransparency.types false in` (lines
+  63, 130), plus 0 erw and 0 change. Both sites are the same seam: the `tateNegIsoHomology`/`tateNegLayerPresentation` iso
+  components are typed at `(groupHomology.functor k (G⧸U) n).obj X` while `groupHomology.map`/`LinearMap.id` are at `groupHomology
+  X n`, so the five `simpa [ModuleCat.hom_comp] using h2` folds need `groupHomology.functor` unfolded. Every CFT wrapper on
+  the path is already tagged `@[implicit_reducible]`; the only residual need is the Mathlib constant `groupHomology.functor`,
+  and both sites already carry non-provisional `upstream` annotations. The untried honest lever is folding the object spelling
+  into the simp sets (Mathlib''s `groupHomology.functor_obj`, the `_obj` twin of the `functor_map` fold that `tateNegIsoHomology_naturality`
+  already uses, or an in-file `rfl` junction lemma), then dropping both flags; if a flag resists, upgrade the SAME existing
+  key, never add a duplicate.'
+description: |
+  ## Debt reduction — `CFT/ClassFormations/GeneralDegreeInclusionSquare.lean`
+
+  **Module:** `CFT.ClassFormations.GeneralDegreeInclusionSquare` (landed on `port/cft`, 222 lines).
+  **Counts before:** `set_option` core (non-linter) = **2** (both `backward.isDefEq.respectTransparency.types false in`), `erw` = **0**, `change` = **0**.
+  **Edison's principle (2026-10-03):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and reduction is NOT hiding the debt.
+
+  **The no-hiding test (a site is reduced only if ALL hold):**
+  - the `set_option … in` line is gone AND the proof is honest at standard transparency (fix at the definition with `@[implicit_reducible]` + a verdict, an API lemma at the goal's spelling used by plain `rw`/`simp`, a `@[simp]` junction lemma, or §13 restructuring — not a `change`/`show`-only bridge, not an `erw`/flag swap, not a marker moved onto a def, not a file-level option, not `sorry`).
+  - `change` count does NOT rise above 0; `erw` stays 0.
+  - no `simp`/`unfold` of a CFT definition that seamcheck then reports as a hidden `ours` seam.
+  - hidden `ours` (seamcheck, baseline-relative) does NOT increase over the module's current baseline (0).
+  - `python3 scripts/port_gate_check.py sigdiff` vs `port/cft` prints `rule 5 OK` (no statement/hypothesis change — including the big `H` hypothesis of the second theorem).
+
+  ### Starting state (read before you touch anything)
+  Both sites are the SAME seam. `tateNegLayerPresentation`/`tateNegIsoHomology` are `(TateCohomology.isoGroupHomology m n hmn).app A`; the iso components are typed with object `(groupHomology.functor k (G ⧸ U) n).obj X`, while `groupHomology.map (𝟙 (G ⧸ U)) (F.inclusion U) n`, `LinearMap.id`, and the abbrev ascription `… ≅ groupHomology _ n` are typed at `groupHomology X n`. Those spellings are defeq ONLY by unfolding Mathlib's plain functor `groupHomology.functor`. At default `.implicit` transparency `ModuleCat.hom_comp`/`ModuleCat.hom_id` cannot match the middle object, so the five `simpa … using h2` folds fail (`Type mismatch: After simplification`); the `.types=false` flag raises the check to `.default`.
+
+  Every CFT wrapper on the path is ALREADY `@[implicit_reducible]` with a verdict: `CFT.ClassFormations.tateNegLayerPresentation` (iso relabel), `CFT.Foundations.tateCohomologyIsoGroupHomology`, `CFT.Foundations.completeStandardHomComplexIsoGroupHomology`, `CFT.Foundations.groupHomologyIsoOfCompatiblePair`. The ONLY residual `needs` is the Mathlib constant `groupHomology.functor`. Both sites already carry non-provisional `upstream` annotations (see Closure below). So this task is a genuine, previously-untried REMOVAL attempt (the prior probe, task `port-classformations-l12-1`, only recorded naive flag-deletion failing), not an annotation refresh.
+
+  ### Inventory
+  | # | line | declaration | kind | seam-bearing folds | why the flag | honest lever |
+  |---|------|-------------|------|--------------------|--------------|--------------|
+  | 1 | 63 | `tateNegPresentation_inclusion_range` | respectTransparency.types | `simpa … using h2` at 98, 103, 108 | `ModuleCat.hom_comp` cannot identify `(groupHomology.functor …).obj X` with `groupHomology X n` from the iso component vs `groupHomology.map` | add `groupHomology.functor_obj` (or an in-file `rfl` junction lemma) to the three simp sets, drop the flag |
+  | 2 | 130 | `iInf_tateProfiniteTransition_range_le_inclusion` | respectTransparency.types | `simpa … using h2` at 181, 185 (`hpInvpU`/`hpUpInv` from `hom_inv_id`/`inv_hom_id`) | same clash, now vs `ModuleCat.hom_id`/`LinearMap.id` | same junction lemma reused, drop the flag |
+
+  ### Grouped plan (by yield)
+  1. **Group 1 (line 63):** install the `groupHomology.functor` object-fold and apply it at lines 98/103/108. `tateNegIsoHomology_naturality` (Homology.lean) already does the categorical twin with `simp only [groupHomology.functor_map]`; the LinearMap level needs the `_obj` twin. Prefer Mathlib's `@[simps]` lemma `groupHomology.functor_obj`; if it is not simp-usable for the buried occurrence, add `private theorem groupHomology_functor_obj_fold {X} : (groupHomology.functor k (G ⧸ U.toSubgroup) n).obj X = groupHomology X n := rfl` in-file and pass it explicitly (it is about a Mathlib functor, so it is NOT a hidden-ours seam). Delete the line-63 flag.
+  2. **Group 2 (line 130):** reuse the same lever at lines 181/185 and delete the line-130 flag. The two declarations share `hpInvpU`, so one junction lemma should clear both.
+  3. **Group 3 (closure):** for any flag that resists, keep it and UPGRADE the note on its EXISTING key (never a new entry) — see below.
+
+  ### Fallbacks (if simp cannot reach the buried object)
+  - Restate `tateNegLayerPresentation_inclusion_conj` as a `.hom`-level LinearMap API lemma in `GeneralDegreePresentation.lean`, proven there with `groupHomology.functor_map`/`_obj`, exposing the composite already at `groupHomology X n`; consume it by plain `rw` in the square module (write a `dashboard/definitions/` verdict for the new lemma).
+  - Term-mode closer for a hidden `(groupHomology.functor k G n).obj X` under `≫` (TechDebt §8, `port-profinitecohomology-l17-1`): `(Category.assoc _ _ _).trans (congrArg (f ≫ ·) h)`; or `refine ((reassoc_of% h) _).trans ?_` then `exact Category.assoc _ _ _`.
+
+  ### Procedure
+  1. Read TechDebt **Part I §8** (`respectTransparency` mechanism + the hidden-`(groupHomology.functor …).obj X` notes near lines 1346/1677), **§10** (preference order, `.types` re-test), **§13** (proof golf) first.
+  2. Work group by group. After EACH group:
+     - `lake build CFT.ClassFormations.GeneralDegreeInclusionSquare`
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.GeneralDegreeInclusionSquare` and read the `hidden`/`declared` rows for the two declarations; also list any undeclared row with a non-empty `needs_ours` (there should be none — baseline is Mathlib-only).
+  3. Write ONE `dashboard/definitions/<def>.json` verdict (task `port-debt-classformations-generaldegreeinclusionsquare-1`) for every NEW tagged def or API lemma you introduce. Do NOT write a verdict for a flag that merely stays upstream.
+  4. `sweep_erw.py run --files CFT/ClassFormations/GeneralDegreeInclusionSquare.lean` is irrelevant here (0 erw) — do not run it.
+  5. Before reporting, if the module has any ours-bearing FAIL row, run the gate as the orchestrator does: `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh`. Otherwise `bash scripts/port-gate.sh`.
+
+  ### Closure for flags that must stay (Group 3)
+  Both keys already exist and are already `upstream` — do NOT add or duplicate:
+  - `CFT.ClassFormations.GeneralDegreeInclusionSquare::backward.isDefEq.respectTransparency.types=false::tateNegPresentation_inclusion_range`
+  - `CFT.ClassFormations.GeneralDegreeInclusionSquare::backward.isDefEq.respectTransparency.types=false::iInf_tateProfiniteTransition_range_le_inclusion`
+
+  If a flag resists removal within the per-definition budget (PORT_STANDARD §3, ≤25 tool calls/def), UPGRADE (refresh) the note on the SAME key: record this task id, the specific fold attempt, and why it failed (e.g. the `groupHomology.functor.obj` occurrence sits inside the iso component beyond simp's reach; the real fix is upstream — state `TateCohomology.isoGroupHomology` with codomain components `groupHomology X n`, or make `groupHomology.functor`'s obj projection reducible). Keep `cause: upstream`, `needs: [groupHomology.functor]`.
+
+  ### Exit criteria
+  - Module builds green; GATE PASS.
+  - hidden `ours` not increased over baseline (0).
+  - `set_option` count strictly lower (target 0) OR every remaining site annotated with a cause the ledger can hold — by UPGRADING the SAME existing fully-qualified key, never adding a new one. (Both keys are already `upstream`, so the floor is already met; the deliverable is the removal attempt.)
+  - `erw` stays 0; `change` count not higher than 0.
+  - `sigdiff` vs `port/cft` = `rule 5 OK`.
+  - Notes record before/after `set_option`/`erw`/`change` counts, a per-site outcome row (removed / stayed-upstream), the seamcheck hidden/declared deltas, and a `Lessons:` block of 1–5 bullets (e.g. whether `groupHomology.functor_obj` is simp-usable at the LinearMap level, whether the `functor_map` twin trick transfers to `.obj`).
+
+  ### If a session runs out
+  Commit the green work (whatever flags were honestly removed), leave the task status open, and write notes with before/after counts, the per-site outcome table, and exactly which fold/lever was tried and where it stopped, so the next worker resumes without re-probing.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/GeneralDegreeInclusionSquare.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.

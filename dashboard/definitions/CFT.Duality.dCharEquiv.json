@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.dCharEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added `dCharEquiv_symm_comp` (`:= rfl`, rfl-api: precomposition with a discrete `g` corresponds under `dCharEquiv.symm` to `CharacterModule.dual g`) and repointed `compLeftQModZd_exact_disc`'s two `ext c; rfl` ladder squares to it",
+   "outcome": "seam removed: compLeftQModZd_exact_disc needs_ours [] (residual LinearMap.toAddMonoidHom/AddEquiv.toAddMonoidHom/AddMonoidHom.toIntLinearMap, Mathlib)",
+   "evidence": "seamcheck CFT.Duality.GeneralBijectivityNonposPrimaryRows: before needs_ours [CFT.Duality.dCharEquiv] (.lake/seams.json), after [] (.lake/seams3.json)"
+  }
+ ],
+ "reason": "An `AddEquiv` built from explicit `toFun`/`invFun` (not a wrapper of one named map); the intertwining lemma is the consumer API.",
+ "task": "port-duality-l83-1",
+ "date": "2026-10-09"
+}

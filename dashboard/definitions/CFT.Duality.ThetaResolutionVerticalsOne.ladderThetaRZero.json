@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.ThetaResolutionVerticalsOne.ladderThetaRZero",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] (body is the single application `thetaLeZeroPrimaryMap R C fmC hCd p 0 (le_refl 0) V.hlcR V.eSrc0R`)",
+   "outcome": "dropped from ladderSquareJZeroOne's load-bearing set",
+   "evidence": "as ladderThetaFZero"
+  }
+ ],
+ "reason": "Named re-reading of one application of `thetaLeZeroPrimaryMap` (transparent wrapper).",
+ "task": "port-duality-l83-1",
+ "date": "2026-10-09"
+}

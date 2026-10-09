@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-cup-diagonaldifferential-1
 title: 'Debt reduction: CFT/Cup/DiagonalDifferential.lean — 2 set_option, 0 erw: drop ofNat''s tag-cleared marker, keep seam''s
   upstream marker'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/Cup/DiagonalDifferential.lean (port/cft, 237 lines) carries exactly 2 scoped core set_options (both backward.isDefEq.respectTransparency=false),
@@ -84,3 +84,30 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 5, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-07 (worker): DONE.
+  Counts before -> after: set_option_core 2 -> 1, respectTransparency 2 -> 1, erw 0 -> 0, change 5 -> 4,
+  heartbeats/recdepth 0 -> 0. Statements unchanged (sigdiff vs port/cft: rule 5 OK). GATE PASS, full build green.
+  Per-site outcome:
+  - L93 termIso_d_ofNat: marker REMOVED; builds without it. seamcheck: row still fails the .implicit re-check on
+    Mathlib-only constants (Rep.standardComplex.xIso, classifyingSpaceUniversalCover, Action.ofMulAction, eqToHom, ...;
+    the ARG mismatch is `c : Fin (n+2) → H` vs the standardComplex carrier) => RELOCATED (rule 6), not a reduction of
+    debt: stale `construction` row replaced by `CFT.Cup.DiagonalDifferential::upstream::termIso_d_ofNat` (same shape
+    as the sibling DiagonalBasis::upstream::termIso_conj_d_single). Stale comment block trimmed and the port-source
+    docstring restored (it had been moved into comments only so seamcheck would see the marker).
+  - L160 termIso_d_seam: marker KEPT, `upstream` annotation reconfirmed (still declared, no CFT residual) and its note
+    extended.
+  - G3: `hac` now closes by the existing `completeAugmentation_hom_single` (change removed). `hφ` change cannot go:
+    without it the target `⇑((Rep.Hom.hom (completeCoseam k H)) r) (b i)` is not type-correct at implicit transparency
+    (Rep.ihom carrier element coerced as a linear map) - the Mathlib curry seam. hcoseam untouched.
+  No new definition verdicts (no tag/API lemma added; completeStandardComplex already `tagged`).
+
+  Lessons:
+  - Next time, when a definition's verdict flips to `tagged`, grep annotations.json for rows citing it in `needs`:
+    every such `construction` row is a stale marker that drops for free (this one sat 7 days after port-cup-l01-1-1).
+  - Next time, a removed marker whose row still fails on Mathlib-only constants must be re-keyed
+    `<Module>::upstream::<decl>` (not edited in place under the old `backward.isDefEq...` key) - the gate passes it.
+  - Next time a docstring was moved into `--` comments to keep a marker within seamcheck's 3-line window, restore the
+    port-source docstring when the marker goes.
+  - Watch for: a `change` whose rw-without-it error says "target expression is not type-correct under implicit" is a
+    typing bridge, not removable by an API lemma at the consumer; don't spend budget on it.

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.homQZInduced",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in its defining module (CFT/Foundations/HMinusTwoNaturality.lean), rebuild, re-run seamcheck",
+   "outcome": "WORKS: the definition left every consumer's load-bearing set; `lake build` green; module only consumed in HMinusTwoNaturality",
+   "evidence": "toCharEquiv_naturality and hOneQModZIsoHom_naturality needs_ours contained homQZInduced -> [] after the tag."
+  }
+ ],
+ "reason": "Transparent wrapper: `ModuleCat.ofHom (LinearMap.lcomp ℤ _ (abMapLin φ))`.",
+ "task": "port-debt-foundations-hminustwonaturality-1",
+ "date": "2026-10-09"
+}

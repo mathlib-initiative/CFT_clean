@@ -96,6 +96,8 @@ noncomputable def hTwoZInduced :
 /-- Inflation `H¹(B, ℚ/ℤ) → H¹(A, ℚ/ℤ)` along `φ` (contravariant), `groupCohomology.map`
 for the trivial module `ℚ/ℤ = QZMod`. -/
 -- blueprint.tex foundations:H-2-ab (Prop. 1.20), naturality — H¹(-,ℚ/ℤ) inflation
+-- `@[implicit_reducible]`: transparent wrapper, a single `groupCohomology.map` application.
+@[implicit_reducible]
 noncomputable def hOneQZInduced :
     groupCohomology (QZMod (G := B)) 1 ⟶ groupCohomology (QZMod (G := A)) 1 :=
   groupCohomology.map φ (trivialResHom φ (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)})) 1
@@ -135,6 +137,9 @@ noncomputable def charDualInduced :
 (contravariant), the induced map on the `Hom`-presentation `hOneQModZIsoHom` lands
 in. -/
 -- blueprint.tex foundations:H-2-ab (Prop. 1.20), naturality — Hom(Ab -, ℚ/ℤ)
+-- `@[implicit_reducible]`: transparent wrapper,
+-- `ModuleCat.ofHom (LinearMap.lcomp ℤ _ (abMapLin φ))`.
+@[implicit_reducible]
 noncomputable def homQZInduced :
     ModuleCat.of ℤ (Additive (Abelianization B) →ₗ[ℤ] (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)})) ⟶
       ModuleCat.of ℤ (Additive (Abelianization A) →ₗ[ℤ] (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)})) :=
@@ -143,6 +148,8 @@ noncomputable def homQZInduced :
 /-- The induced map on the character modules of the abelianizations,
 `CharacterModule.dual` of `abMapLin φ` (contravariant: `CM(Ab B) → CM(Ab A)`). -/
 -- blueprint.tex foundations:H-2-ab (Prop. 1.20), naturality — dual of abelianization
+-- `@[implicit_reducible]`: transparent wrapper, `CharacterModule.dual (abMapLin φ)`.
+@[implicit_reducible]
 noncomputable def charAbInduced :
     CharacterModule (Additive (Abelianization B)) →ₗ[ℤ]
       CharacterModule (Additive (Abelianization A)) :=
@@ -158,6 +165,9 @@ Re-exposes the `let`-bound isomorphism used inside `hTwoZDualIsoAbelianization`:
 /-- The `ℤ`-linear reshuffle `(Ab G →ₗ[ℤ] ℚ/ℤ) ≃ₗ CharacterModule (Ab G)` used in
 `hTwoZDualIsoAbelianization`. -/
 -- blueprint.tex foundations:H-2-ab (Prop. 1.20), naturality — ℚ/ℤ coefficient reshuffle
+-- `@[implicit_reducible]`: transparent wrapper, a `LinearEquiv.trans` of two named Mathlib
+-- equivalences (`LinearEquiv.congrRight qModAddCircleEquiv`, `(addMonoidHomLequivInt ℤ).symm`).
+@[implicit_reducible]
 noncomputable def toCharEquiv (G : Type) [Group G] [Finite G] :
     (Additive (Abelianization G) →ₗ[ℤ] (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)})) ≃ₗ[ℤ]
       CharacterModule (Additive (Abelianization G)) :=
@@ -202,6 +212,17 @@ noncomputable def qSESCochainsMap :
   comm₁₂ := rfl
   comm₂₃ := rfl
 
+omit [Finite A] [Finite B] in
+/-- The first component of `qSESCochainsMap φ` is the cochain map on `ℤ`. -/
+theorem qSESCochainsMap_τ₁ :
+    (qSESCochainsMap φ).τ₁ = groupCohomology.cochainsMap φ (trivialResHom φ ℤ) := rfl
+
+omit [Finite A] [Finite B] in
+/-- The third component of `qSESCochainsMap φ` is the cochain map on `ℚ/ℤ`. -/
+theorem qSESCochainsMap_τ₃ :
+    (qSESCochainsMap φ).τ₃ =
+      groupCohomology.cochainsMap φ (trivialResHom φ (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)})) := rfl
+
 /-- **Naturality of `hTwoZIsoHOneQModZ` in the group.** The connecting-map iso
 `H²(-,ℤ) ≅ H¹(-,ℚ/ℤ)` commutes with inflation along `φ`. -/
 -- blueprint.tex foundations:H-2-ab (Prop. 1.20), naturality of δ (hTwoZIsoHOneQModZ)
@@ -210,15 +231,18 @@ theorem hTwoZIsoHOneQModZ_naturality :
       hTwoZInduced φ ≫ (hTwoZIsoHOneQModZ A).hom := by
   -- Change-of-group naturality of the connecting map `δ` along `qSESCochainsMap φ`:
   --   `δ_B ≫ hTwoZInduced = hOneQZInduced ≫ δ_A`.
-  -- `(hTwoZIsoHOneQModZ G).symm.hom` is `δ_G := δ (qSES_shortExact G) 1 2 rfl` by definition
-  -- (`hTwoZIsoHOneQModZ G = (asIso δ_G).symm`), so `δ_naturality` gives `key`.
-  have key : (hTwoZIsoHOneQModZ B).symm.hom ≫ hTwoZInduced φ
-      = hOneQZInduced φ ≫ (hTwoZIsoHOneQModZ A).symm.hom :=
-    HomologicalComplex.HomologySequence.δ_naturality (qSESCochainsMap φ)
-      (groupCohomology.map_cochainsFunctor_shortExact (qSES_shortExact B))
-      (groupCohomology.map_cochainsFunctor_shortExact (qSES_shortExact A)) 1 2 rfl
-  -- Cancel the isos: `e.symm.hom = e.inv`, then rearrange to the goal.
-  rw [Iso.symm_hom, Iso.symm_hom, Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv] at key
+  -- `(hTwoZIsoHOneQModZ G).inv` is `δ_G := δ (qSES_shortExact G) 1 2 rfl`
+  -- (`hTwoZIsoHOneQModZ_inv`), so `δ_naturality` gives `key`.
+  have hδ := HomologicalComplex.HomologySequence.δ_naturality (qSESCochainsMap φ)
+    (groupCohomology.map_cochainsFunctor_shortExact (qSES_shortExact B))
+    (groupCohomology.map_cochainsFunctor_shortExact (qSES_shortExact A)) 1 2 rfl
+  rw [qSESCochainsMap_τ₁, qSESCochainsMap_τ₃] at hδ
+  have key : (hTwoZIsoHOneQModZ B).inv ≫ hTwoZInduced φ
+      = hOneQZInduced φ ≫ (hTwoZIsoHOneQModZ A).inv := by
+    rw [hTwoZIsoHOneQModZ_inv, hTwoZIsoHOneQModZ_inv]
+    exact hδ
+  -- Cancel the isos, then rearrange to the goal.
+  rw [Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv] at key
   exact key.symm
 
 open groupCohomology in
@@ -331,6 +355,9 @@ private theorem eqToHom_moduleCat_apply {T : Type} [AddCommGroup T]
 
 /-- The composite linear equivalence `H²(G,ℤ) ≃ CharacterModule (Ab G)` underlying
 `hTwoZDualIsoAbelianization` (before the final reflexivity step). -/
+-- `@[implicit_reducible]`: transparent wrapper, `Iso.toLinearEquiv` of an iso composite
+-- followed by `LinearEquiv.trans` with `toCharEquiv`.
+@[implicit_reducible]
 noncomputable def hTwoZCharEquiv (G : Type) [Group G] [Finite G] :
     (groupCohomology (Rep.trivial ℤ G ℤ) 2 : Type) ≃ₗ[ℤ]
       CharacterModule (Additive (Abelianization G)) :=

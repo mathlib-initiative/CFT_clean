@@ -10858,6 +10858,14 @@
   ],
   "note": "Inherited per-declaration `.types false` from port-source (BUMP A.1). seamcheck's load-bearing set names `CFT.ProfiniteCohomology.tensorCoeff` (verdict `api-lemma`, dashboard/definitions/CFT.ProfiniteCohomology.tensorCoeff.json: `Rep.ofHom` of a `codRestrict`, not a wrapper) plus Mathlib's Tate/homology plumbing (`TateCohomology.isoGroupCohomology`, `HomologicalComplex.homologyMapIso`, `CochainComplex.ConnectData.homologyIsoPos`, `eqToHom`). The proof is `rw [profiniteLayerCup, tateCup_evalPairing_fixedLayer_coeff_reduction]` + monoidal reassociation; the second rewrite matches the unfolded `profiniteLayerCup` body only up to those unfoldings. Without the option: `Failed to rewrite using equation theorems for ProfiniteCup.profiniteLayerCup` (port-duality-l49-3)."
  },
+ "CFT.Duality.GeneralBijectivityPosPrimaryDeltaSquareLHS::backward.isDefEq.respectTransparency=false::ladderMapG2Pos_core": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Duality.eTgtRaised"
+  ],
+  "note": "After `subst hb` the transported dual `dualRaised … rfl … (Vim1.ladderThetaRPos u)` is unfolded by its equation lemma (`rw [dualRaised]`), leaving the cast `rfl ▸ Vim1.ladderThetaRPos u` whose motive is `comap (eTgtRaised SA.X₁ rfl _ Vim1.eTgtR).toAddMonoidHom →ₜ+ QModZd`; identifying it with `Vim1.ladderThetaRPos u` at `Vim1.eTgtR` needs `eTgtRaised` (`hab ▸ e`) unfolded inside a type, where `rw [eTgtRaised]` fails ('Failed to rewrite using equation theorems for `eTgtRaised`': motive not type correct). seamcheck with `--assume CFT.Duality.eTgtRaised --uncaptured-ours-check-units 1000000`: ours-blocked check OK, i.e. eTgtRaised is the only load-bearing CFT definition (the uncaptured `needs` superset lists others that are not load-bearing). Verdict cited: dashboard/definitions/CFT.Duality.eTgtRaised.json (restructured, port-duality-l80-1; not tagged as an Eq.rec cast).",
+  "task": "port-duality-l81-1"
+ },
  "CFT.Duality.HomRepLayerPPartInflNaturality::backward.isDefEq.respectTransparency.types=false::inflationMap_functor_naturality": {
   "cause": "upstream",
   "needs": [

@@ -1,0 +1,83 @@
+schema_version: '1'
+id: port-debt-classformations-pontryaginlimitcolimit-1
+title: 'Debt reduction: CFT/ClassFormations/PontryaginLimitColimit — 2 set_option, 0 erw: golf functor-law maxRecDepth, restate
+  ι_apply at AddCommGrpCat.of carrier'
+status: open
+priority: default
+depends_on: []
+summary: 'Two load-bearing-candidate scoped core set_options in a picked-over module (erw already 0). Primary: the UNANNOTATED
+  `maxRecDepth 4000` (line 82) on `layerPontryaginDualFunctor` — the transpose sibling `finiteLayerPontryaginDualFunctor`
+  (FiniteGrp target) carries no such flag, so the depth is driven by the `change`-bridge + `simp only` functor-law proofs
+  over the triple-wrapped `Additive (PontryaginDual (Multiplicative …))` carrier; golf the laws (§13) to drop/lower it with
+  measured headroom, else record the bisected driver. Secondary: the already-annotated `respectTransparency.types false` (line
+  689) on `tateProfiniteLayerPontryaginDualComparison_surjective` is a genuine `AddCommGrpCat.of` carrier seam; attempt an
+  `_apply`/junction lemma at the `.of` spelling, else UPGRADE the same existing fully-qualified key. change must stay ≤10;
+  hidden ours baseline-relative; sigdiff rule 5 OK.'
+description: |
+  # Debt reduction — CFT/ClassFormations/PontryaginLimitColimit.lean
+
+  **Module:** `CFT.ClassFormations.PontryaginLimitColimit` (file `CFT/ClassFormations/PontryaginLimitColimit.lean`, 823 lines, landed on `port/cft`)
+  **Task id:** `port-debt-classformations-pontryaginlimitcolimit-1`
+  **Counts before (verified on port/cft):** scoped core `set_option` = **2** (line 82 `maxRecDepth 4000`, line 689 `backward.isDefEq.respectTransparency.types false`); `erw` = **0**; `change` (soft-debt baseline) = **10**. One existing annotation already present on the line-689 flag.
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and **reduction is NOT hiding the debt** — a site counts as reduced only when the line is gone AND the proof is honest at standard transparency. This module's §F40 frontier is picked-over: a validated KEEP of a genuinely load-bearing flag (measured comment + verdict, or upgraded annotation) is an acceptable outcome — do NOT manufacture a fake reduction to show progress.
+
+  **The no-hiding test (all five must hold):**
+  - No `change`/`show`-only bridge stands in for a removed flag — the `change` count must **not exceed 10**.
+  - No `erw`↔flag swap, no `maxRecDepth`↔`maxHeartbeats` swap, no marker moved onto the definition or to file level.
+  - No `simp`/`unfold` of one of our own defs that seamcheck then reports as a hidden `ours` seam; hidden `ours` must **not increase over the module's current baseline** (baseline-relative, not zero).
+  - No `sorry`, and no statement/hypothesis change: `port_gate_check.py sigdiff port/cft` on the module must print `rule 5 OK`.
+  - Every site that stays ends with a recorded cause the ledger can hold: a measured-on-final-text in-source comment + a `dashboard/definitions/` verdict (for `maxRecDepth`), or an `upstream`/`construction` annotation (for a transparency seam) — **upgrading the SAME existing fully-qualified key, never adding a duplicate**.
+
+  ## Inventory
+
+  | line | declaration | kind | text | why the proof needs it | honest approach | hiding risk |
+  |---|---|---|---|---|---|---|
+  | 82 | `layerPontryaginDualFunctor` | `maxRecDepth` | `set_option maxRecDepth 4000 in` | Functor laws `map_id` (110-119) / `map_comp` (120-134) are proved by `ext x; change <nested Additive.ofMul (PontryaginDual.map … (Additive.toMul x))>; refine congrArg Additive.ofMul (PontryaginDual.ext …); rw [PontryaginDual.map_apply …]; congr 1; simp only […]`. The `change` bridges force the kernel to defeq the elaborated fields against hand-spelled terms, unfolding `tateProfiniteDiagram`'s obj/map and the `Additive`/`Multiplicative`/`MonoidHom.toAdditive`/`AddCommGrpCat.of` chain; that whnf recursion + the multi-lemma `simp only` overflow the default 512. The transpose sibling `finiteLayerPontryaginDualFunctor` (same `Functor.mk`-of-`PontryaginDual.map` shape, `FiniteGrp` target, no additive wrapper) carries **no** such flag. CAVEAT (verified): that sibling's own `map_id`/`map_comp` proofs ALSO use `change` bridges yet need no flag — so the genuine differentiator is the `FiniteGrp` target's lack of the `Additive`/`Multiplicative` wrapper, which here is **intrinsic** to the `AddCommGrpCat` carrier (the docstring: the additive form is used so the target has all filtered colimits), not the `change` tactics per se. So treat removal as a hypothesis to test, not a certainty. | §13 golf, measured not guessed: bisect the real minimum (§15) on unchanged text first; then try to drop the `change` bridges and close the additive-form goals via `PontryaginDual.map_one`/`map_comp` (NB: Mathlib names the identity-image lemma `PontryaginDual.map_one`; there is **no** `PontryaginDual.map_id`) + `(tateProfiniteDiagram …).map_id`/`map_comp` (the generic `CategoryTheory.Functor` lemmas) + `MonoidHom.toAdditive`/`AddMonoidHom.ext`, optionally a new `@[simp] layerPontryaginDualFunctor_map_apply` rfl junction lemma (mirror `finiteLayerPontryaginDualFunctor_map_apply`, PontryaginColimitLimit.lean:132). Aim: delete the flag, or lower to the bisected minimum WITH headroom + a `-- measured: needs ≥N on final text; driver = …` comment. If the triple-wrapped carrier makes the depth intrinsic, a documented measured KEEP (bisected minimum + comment + append a `tried` entry to the verdict file) is an equally honest outcome. | Not a cosmetic `4000→N`; no new `change`; no file/def-level move; no `maxHeartbeats` swap. |
+  | 689 | `tateProfiniteLayerPontryaginDualComparison_surjective` | `respectTransparency.types` | `set_option backward.isDefEq.respectTransparency.types false in` | Proof tail (755-757): `Additive.ofMul ψ'` is typed `Additive (PontryaginDual …)` while `(layerPontryaginDualFunctor …).obj (op U) = AddCommGrpCat.of (Additive (PontryaginDual …))`; `rw [tateProfiniteLayerPontryaginDualComparison_ι_apply]` only matches with the flag because `AddCommGrpCat.of`'s carrier agrees with its underlying type at `.types` only. A Mathlib carrier seam (needs are Mathlib-only). | §8/§13: restate `_ι_apply` with the `AddCommGrpCat.of` carrier explicit, OR add a `@[simp]`/`_apply` junction lemma bridging the carrier for plain rw, OR `dsimp only [layerPontryaginDualFunctor]` to respell both sides (verify via seamcheck that this does not surface a hidden `ours` seam). If genuinely load-bearing Mathlib-only, **KEEP and UPGRADE the SAME key** (below). | No new annotation key; no flag↔`erw` or flag↔`change` swap; sigdiff rule 5 OK (the theorem signature is untouched; only the API lemma may move). |
+
+  ### Existing ledger state (cite, do not re-spend blindly)
+  - `dashboard/annotations.json` key **`CFT.ClassFormations.PontryaginLimitColimit::backward.isDefEq.respectTransparency.types=false::tateProfiniteLayerPontryaginDualComparison_surjective`** — `cause: upstream`, `needs: [PontryaginDual, PontryaginDual.map, Additive]`, note: load-bearing Mathlib-only after this module's wrappers were tagged (seamcheck set: PontryaginDual, PontryaginDual.map, Additive, ContinuousMonoidHom.comp/compLeft, PontryaginDual.instFunLikeCircle); without the marker `rw [tateProfiniteLayerPontryaginDualComparison_ι_apply]` fails on the `AddCommGrpCat.of` carrier (task `port-classformations-l55-1`). **This is the line-689 flag. If it stays, UPGRADE THIS KEY (same string) — never add a duplicate.**
+  - `dashboard/definitions/CFT.ClassFormations.layerPontryaginDualFunctor.json` — `verdict: tagged` (`@[implicit_reducible]`, task `port-classformations-l55-1`, date 2026-10-06). This verdict is about the TAG, not the `maxRecDepth`. If the `maxRecDepth` stays, **append** a `tried`/note entry recording the recursion driver; do not overwrite the existing entry.
+  - `dashboard/definitions/CFT.ClassFormations.tateProfiniteLayerPontryaginDualLeg.json`, `…Comparison.json` — both `tagged` (transparent wrappers). Cite if you touch the leg/comparison spelling.
+  - `dashboard/definitions/CFT.ProfiniteCohomology.finiteLayerPontryaginDualFunctor.json` — the transpose sibling, `tagged`, no maxRecDepth: evidence that line 82's depth MAY be a proof artifact (but see the §F40 caveat above: the sibling's law proofs still use `change`, so the additive wrapper is the real difference and removal is not guaranteed).
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group 1 (primary, do first) — `maxRecDepth 4000` on `layerPontryaginDualFunctor` (line 82, UNANNOTATED).** The most likely removable site, but confirm by measurement, not assumption: the transpose sibling `finiteLayerPontryaginDualFunctor` proves the same `Functor.mk` shape with no maxRecDepth, though its own law proofs also use `change` bridges — so the depth here is driven by the extra `Additive`/`Multiplicative` wrapping of the `AddCommGrpCat` carrier, which is intrinsic to the target. Step 1: bisect the true minimum (§15) on unchanged text to see how far above 512 it sits and expose the driver. Step 2: golf `map_id`/`map_comp` (§13) — try to drop the `change`, close the additive-form goals via `PontryaginDual.map_one`/`map_comp` (NOT `map_id`, which does not exist) + `(tateProfiniteDiagram …).map_id`/`map_comp` + `MonoidHom.toAdditive` API (optionally via a new `@[simp] layerPontryaginDualFunctor_map_apply` rfl junction lemma mirroring `finiteLayerPontryaginDualFunctor_map_apply`). Step 3: rebuild and re-bisect; aim to delete the flag, or lower it to the bisected minimum with headroom and a measured-on-final-text comment. Expected yield: one set_option removed (2→1) **or** a measured driver recorded (an honest KEEP if the wrapped carrier makes the depth intrinsic). Highest expected yield, do first.
+
+  **Group 2 (secondary, do second) — `respectTransparency.types false` on `tateProfiniteLayerPontryaginDualComparison_surjective` (line 689, ALREADY ANNOTATED).** Picked-over `AddCommGrpCat.of` carrier seam. Attempt an honest `_ι_apply` restatement / junction lemma / `dsimp only [layerPontryaginDualFunctor]`; verify with seamcheck that hidden `ours` does not rise over baseline and the surjective theorem's signature is untouched (sigdiff rule 5 OK). If load-bearing Mathlib-only (the annotation already says so), this is an acceptable KEEP outcome — do NOT manufacture a fake reduction. In that case UPGRADE the SAME existing fully-qualified key with the final build-verified `needs`, note, task id, and date; never add a new entry. Lower yield (frontier picked-over), do second.
+
+  ## Procedure
+
+  1. **Read first:** TechDebt.md Part I §8 (defeq & transparency, ~928-1588), §10 (erw, 1616-1824), §13 (proof golf, 1825-2105), §15 (profiling/bisection, ~2279); Part III §F40 (the policy), §F43 (hidden-ours is a *change* measure — list the module's own undeclared `needs_ours` rows before/after). Read the two sibling verdict files and the transpose module `CFT/ProfiniteCohomology/PontryaginColimitLimit.lean` (functor @101-131, `_map_apply` @132) for the functor-law pattern — noting that the sibling keeps `change` bridges and relies on the `FiniteGrp` target, not on removing them.
+  2. **Work group by group.** Before any edit, capture a baseline: `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams_before.json CFT.ClassFormations.PontryaginLimitColimit`. After each group:
+     - `lake build CFT.ClassFormations.PontryaginLimitColimit`
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.PontryaginLimitColimit` and read the `hidden`/`declared` rows (compare against the baseline). Confirm hidden `ours` has not risen over baseline and list every undeclared row with non-empty `needs_ours`.
+  3. **Group 1 — maxRecDepth:** bisect the minimal `maxRecDepth N` on the unchanged def (§15). Then golf `map_id`/`map_comp`: try to remove the `change`, close via `PontryaginDual.map_one`/`map_comp` (there is no `PontryaginDual.map_id`) + `(tateProfiniteDiagram …).map_id`/`map_comp` + `MonoidHom.toAdditive` API; if a one-rfl `@[simp] layerPontryaginDualFunctor_map_apply` helps, add it and write its verdict. Rebuild + re-bisect. Delete the flag if the golfed proof compiles at the default 512; else lower to the bisected minimum with a `-- measured: needs ≥N on final text; driver = …` comment and append the driver to the definition's verdict file (append a `tried` entry; do NOT overwrite the `@[implicit_reducible]` entry).
+  4. **Group 2 — carrier seam:** try restating `tateProfiniteLayerPontryaginDualComparison_ι_apply` at the `AddCommGrpCat.of` spelling (or a junction lemma / `dsimp only [layerPontryaginDualFunctor]`). If removable without raising hidden `ours` over baseline and with sigdiff rule 5 OK, remove the flag and add any new API lemma's verdict. If not, upgrade the SAME existing annotation key with the final build-verified `needs`, note, `task: port-debt-classformations-pontryaginlimitcolimit-1`, `date`.
+  5. **Verdict files:** one `dashboard/definitions/<def>.json` per newly tagged or API-lemma definition you add, with `task: port-debt-classformations-pontryaginlimitcolimit-1`.
+  6. **`sweep_erw.py run --files CFT/ClassFormations/PontryaginLimitColimit.lean`** is allowed ONLY after tags/API lemmas are in, to demote whatever they freed — there are 0 erw today, so this is only relevant if a restatement introduces then frees one.
+  7. **Gate:** run the gate as the orchestrator does when ours-bearing FAIL rows exist: `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (keep cache=none; never disable for speed). Confirm `GATE PASS` and sigdiff `rule 5 OK`.
+
+  ## Exit criteria
+  - Module builds green; `GATE PASS`; sigdiff vs port/cft `rule 5 OK`.
+  - hidden `ours` not increased over the module's baseline.
+  - `set_option` count strictly lower (2→≤1) **OR** every remaining site carries a cause the ledger holds: a measured-on-final-text comment + verdict (maxRecDepth), or the UPGRADED existing fully-qualified annotation key (the line-689 `.types` flag) — never a new duplicate key.
+  - `erw` stays 0; `change` count **not higher than 10**.
+  - Notes record before/after `set_option`/`erw`/`change` counts, a per-site outcome row (removed / lowered-measured / kept-upgraded), and the seamcheck hidden-ours before/after.
+  - A `Lessons:` block of 1-5 bullets.
+
+  ## If a session runs out
+  Commit the green work (compiling module + any verdict/annotation files), leave the task status open, and write notes capturing: which sites are done, the current `set_option`/`erw`/`change` counts, the bisected `maxRecDepth` minimum found so far, and the next concrete step. Never leave the module red or the gate failing at a commit.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/PontryaginLimitColimit.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 10, "respectTransparency": 1, "heartbeats_or_recdepth": 1}.

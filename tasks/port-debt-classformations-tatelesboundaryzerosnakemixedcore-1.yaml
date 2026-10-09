@@ -1,0 +1,95 @@
+schema_version: '1'
+id: port-debt-classformations-tatelesboundaryzerosnakemixedcore-1
+title: 'Debt reduction: TateLESBoundaryZeroSnakeMixedCore — 2 set_option, 0 erw: validate src-reconcile keep (upgrade same
+  key), reduce-or-annotate tgt-reconcile cokernel seam'
+status: open
+priority: default
+depends_on: []
+summary: 'Module has 2 scoped core set_options (both `backward.isDefEq.respectTransparency false`, lines 87 and 202) on the
+  two frame-reconciliation lemmas; 0 erw; baseline `change` 0. Line 87 (`unMixedSnakeSrcReconcile`) already carries a thorough,
+  build-verified `upstream` annotation — a validated KEEP to re-verify and UPGRADE under the SAME fully-qualified key. Line
+  202 (`unMixedSnakeTgtReconcile`) is UNANNOTATED and is the primary target: attempt an honest §10-ordered reduction (component/cokernel-leg
+  API lemmas + verdicts) and, only if the `PreservesCokernel`/`ShortComplex.homMk`/`cokernel` presentation seam is confirmed
+  load-bearing, write ONE fresh `upstream` annotation. Both CFT-side defs each proof touches are already tagged/api-lemma''d
+  with verdicts, so the live seam is Mathlib''s — honest "keep + validated annotation" is an acceptable outcome; do not manufacture
+  a fake reduction. change must stay 0; no new annotation key may duplicate an existing one.'
+description: |
+  # Debt reduction — CFT/ClassFormations/TateLESBoundaryZeroSnakeMixedCore.lean
+
+  **Task id:** `port-debt-classformations-tatelesboundaryzerosnakemixedcore-1`
+  **Module (landed on `port/cft`):** `CFT/ClassFormations/TateLESBoundaryZeroSnakeMixedCore.lean` (297 lines)
+  **Read files only through git** (`git -C /home/edison/workspace/CFT_clean show port/cft:<path>`); the integration branch is the local ref `port/cft`. Work in a normal build checkout only for editing/building the module.
+
+  ## Counts before (verify first with `grep -c` and `python3 dashboard/generate.py`)
+  - scoped **core** `set_option … in` (NOT `linter.*`): **2** — both `backward.isDefEq.respectTransparency false`, at **line 87** (`unMixedSnakeSrcReconcile`) and **line 202** (`unMixedSnakeTgtReconcile`).
+  - `erw`: **0**
+  - `change`: **0** (baseline — must NOT rise)
+  - heartbeat / recDepth markers: **0**
+
+  ## Edison's principle (2026-10-03)
+  Porting is the priority; idle slots do debt reduction on `set_option`s and `erw`s in landed modules, and **reduction is NOT hiding the debt** — a site counts as reduced only when the marker line is gone AND the proof is honest at the standard transparency.
+
+  ## The no-hiding test (a site is NOT reduced if any of these is how the line disappeared)
+  - Replaced by a `change`/`show`-only bridge — the dashboard counts `change` as soft debt; this module's `change` baseline is **0** and must not increase.
+  - An `erw`↔flag swap, or moving the marker onto the definition (def-level markers are §P3 debt).
+  - A `simp`/`unfold` of one of our own `def`s that seamcheck then reports as a hidden `ours` seam.
+  - A file-level option, a `sorry`, or any statement/hypothesis change (`scripts/port_gate_check.py sigdiff port/cft` on the module must print `rule 5 OK`).
+  - A new or duplicated annotation key: a flag that stays is recorded by **upgrading the SAME fully-qualified key**, never a second entry.
+
+  Both mechanical sweeps (§C6, §C19) already stripped every flag the compiler did not insist on, so both remaining sites are load-bearing. This is proof/definition work under PORT_STANDARD §3 (≤ 25 tool calls per definition), not a sweep.
+
+  ## Inventory
+
+  | Line | Declaration | Kind | Annotated? | Diagnosis (what unfolds / spelling clash) | Honest approach | Hiding risk |
+  |---|---|---|---|---|---|---|
+  | 87 | `unMixedSnakeSrcReconcile` | respectTransparency | YES (`upstream`, same module key, `::unMixedSnakeSrcReconcile`) | Source-frame kernel reconciliation: chains `unMixedSnakeL₀X₃Iso`, `unSnakeL₀X₃Iso`, `kernelBridgeNegOne`, `tateCohomologyNegOneIsoKerNorm` across `(univNormFamily A'').residualRep V ≡ (unSurjColumn A A'' j V).X₃`. Needed by `rw [kernel.lift_ι]` in `hMι`, the `simp only [Category.assoc, Iso.inv_hom_id_assoc]` collapse, closing `rfl`. Our side is all tagged/API-opened; the live unfolding is Mathlib's `Rep.subrepresentation` + `ShortComplex.map`/`π₃` + `kernelCompMono`. | KEEP. Re-verify (`lake build`; local-irreducible elaboration test; negative control breaks `rw [kernel.lift_ι]`). UPGRADE the EXISTING entry under the SAME key. | No `change` bridge; no def-level marker; no duplicate key; no sig change. |
+  | 202 | `unMixedSnakeTgtReconcile` | respectTransparency | **NO — primary target** | Target-frame cokernel reconciliation: `normVertUN.τ₁ ≡ ofHom (unResidualNorm …)` (projecting the `ShortComplex.homMk` literal whose first component is `ModuleCat.ofHom (unResidualNorm …)` — Mathlib `homMk` projection, not reducible) and `unSnakeTarget ≡ cokernel (ofHom unResidualNorm)`. Bites at `rw [unSnakeL₃X₁Iso]` + `PreservesCokernel.π_iso_hom … (normVertUN …)` in `hRHS`, the Epi `infer_instance`, `rw [unMixedSnakeTargetComparison, … key, cokernel.π_desc]` in `hcomp`, and `cancel_epi`. All CFT defs touched are tagged/api-lemma (`unSnakeL₃X₁Iso`, `normVertUN`, `unSnakeTarget`, `normSnakeInputUN`, `unMixedVert` tagged; `unMixedSnakeHomU` via `unMixedSnakeHomU_f₂`). **No verdict yet** for `unMixedSnakeTargetComparison`, `unResidualNorm`. U-side analogue of N-side `unMixedSnakeCokerLeg`. | ATTEMPT reduction (§10 order): (i) USE the **already-existing** `@[simp]` `rfl` lemma `normVertUN_τ₁` (`TateLESBoundaryZeroSnakeLayer.lean:492`) by plain `rw`/`simp` — do NOT add it; (ii) for the cokernel leg, note the identity already exists downstream as `cokernelπ_τ₁_comp_unSnakeL₃X₁Iso_hom` (`TateProfiniteZeroSnakeTargetProjection.lean`) and cannot be imported here (module comment ~L216); only an upstream restatement is possible and it still needs the marker; (iii) add verdicts for `unMixedSnakeTargetComparison`/`unResidualNorm` if they become the unfold point. Rebuild+seamcheck+try removing marker. If forced to keep (confirmed load-bearing), write ONE fresh `upstream` annotation under the NEW `::unMixedSnakeTgtReconcile` key. | No `change` bridge; no file-level option; no re-tag/def-marker to clear the line; new `rw`/`simp` of our defs that seamcheck flags = hiding → revert; exactly one fresh key, never duplicate site 1's. |
+
+  ### Existing annotation (site 1) — do not duplicate, upgrade
+  Key `CFT.ClassFormations.TateLESBoundaryZeroSnakeMixedCore::backward.isDefEq.respectTransparency=false::unMixedSnakeSrcReconcile`, cause `upstream`. Its note already records: a local-irreducible elaboration test over the mechanically-enumerated plain-CFT constant closure (`UNNormImageSurjAt kernelBridgeNegOne unMixedSnakeHomU unLayerNorm kerUnLayerNormToTate unMixedCoinvProj unNormImageRepHom unResidualInvariantsIncl unResidualNorm layerNormTransition unSnakePresQuotIso unNormImageMap` + tagged `unSnakePresIso unSnakeAug`) under which the proof elaborates with the marker; negative control removing the marker breaks `rw [kernel.lift_ι]` and the `simp only`; the ours-blocked probe times out (undecided), so `upstream` rests on the elaboration test, not the probe. Current `needs` (reconfirm on re-verify): `CategoryTheory.Limits.kernelComparison`, `CategoryTheory.Limits.kernelCompMono`, `CategoryTheory.Limits.CokernelCofork.mapIsoOfIsColimit`, `CategoryTheory.ShortComplex.homologyData`, `CategoryTheory.ShortComplex.homologyIsoKernelDesc`, `HomologicalComplex.isoHomologyι`. Verdicts cited: `unSnakeSourceIsoKer=tagged`, `unMixedSnakeHomU=api-lemma`, `unSnakeTarget=tagged`, `unSnakePresIso=tagged`, `unSnakeAug=tagged`, `unMixedSnakeL₀X₃Iso=tagged`, `normVertUN=tagged`, `unMixedVert=tagged`, `normSnakeInputUN=tagged`, `unSnakeL₃X₁Iso=tagged`.
+
+  ## Grouped plan (ordered by expected work-yield)
+
+  ### Group B (do first): tgt-reconcile cokernel seam — line 202
+  The module's only unannotated core flag. Read TechDebt Part I §8 (a `respectTransparency` flag = a plain `def` between two spellings) and §10 (removal recipe, in order). Attempt the honest fixes:
+  1. **Do NOT add `normVertUN_τ₁` — it already exists.** `@[simp] lemma normVertUN_τ₁ : (normVertUN …).τ₁ = ModuleCat.ofHom (unResidualNorm …) := rfl` is already defined at `CFT/ClassFormations/TateLESBoundaryZeroSnakeLayer.lean:492` (and already consumed in sibling modules). USE it by plain `rw`/`simp` to replace the `homMk`-projection defeq where `PreservesCokernel.π_iso_hom` is currently matched by `exact` (restructure `hRHS` so the `ofHom (unResidualNorm …)` spelling is reached through the named lemma rather than by defeq). Re-adding the lemma is a duplicate-declaration error.
+  2. The cokernel-leg identity you would want (`v₂₃.τ₁ ≫ unSnakeL₃X₁Iso.hom = cokernel.π (ofHom unResidualNorm)`) **already exists downstream** as `cokernelπ_τ₁_comp_unSnakeL₃X₁Iso_hom` in `CFT/ClassFormations/TateProfiniteZeroSnakeTargetProjection.lean:140`. This module's own comment (~line 216) records that `hRHS` *is* that lemma and that it "lives downstream … so it stays inline here. Not circular." You therefore **cannot** import it here (that module is downstream of this one). An upstream restatement is the only route, and because it re-proves the identical presentation defeq it still needs the `respectTransparency` marker (the site-1 precedent: the dual kernel-leg extraction `hMι`→API still needed the same marker). This makes KEEP the strongly-expected outcome; do not manufacture a reduction around it.
+  3. If `unMixedSnakeTargetComparison`/`unResidualNorm` become the unfolding point, write a `dashboard/definitions/` verdict for each (tagged if a transparent wrapper; api-lemma with a `_coe`/`_apply` lemma otherwise), task `port-debt-classformations-tatelesboundaryzerosnakemixedcore-1`. (Both currently have NO verdict file.)
+
+  Then rebuild + seamcheck and try deleting the marker. Drop it ONLY if the module stays green, hidden `ours` does not increase over baseline, and `change` stays 0. Otherwise KEEP: confirm load-bearing with the local-irreducible elaboration test, then write ONE fresh `upstream` annotation under `…::unMixedSnakeTgtReconcile` with `needs = [CategoryTheory.Limits.PreservesCokernel.iso, CategoryTheory.Limits.PreservesCokernel.π_iso_hom, CategoryTheory.Limits.cokernel, CategoryTheory.Limits.cokernel.π_desc, CategoryTheory.Limits.cokernel.map, CategoryTheory.ShortComplex.homMk]` (reconfirm each at build time) and a note recording the build + the negative control. Expected outcome, given site 1's precedent and the already-downstream general lemma: a validated keep + fresh annotation. Do NOT fake a reduction.
+
+  ### Group A (do second): src-reconcile kernel seam — line 87
+  A documented, build-verified KEEP. Do not re-derive from scratch — the existing note shows the dual kernel-leg API extraction still needed the marker. Re-verify on current `port/cft` (`lake build`; re-run the local-irreducible elaboration test with the enumerated closure; negative control removing the marker breaks `rw [kernel.lift_ι]` and the `simp only`). Then UPGRADE the EXISTING entry under the SAME key (refresh the note's build date, reconfirm `needs`). Never add a duplicate. If Group B's rewrites incidentally also simplify this proof, that is a bonus, not required.
+
+  ## Procedure
+  1. Read TechDebt Part I **§8** (defeq & transparency: the `@[implicit_reducible]` method, the absorber/local-irreducible test, "a tag is not always enough"), **§10** (`erw` removal recipe order — applies to the flag preference order too), **§13** (proof golf / restructuring) before editing.
+  2. Work **group by group**, Group B then Group A. Stay within PORT_STANDARD §3's ≤ 25 tool calls per definition.
+  3. After each group: `lake build CFT.ClassFormations.TateLESBoundaryZeroSnakeMixedCore` then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.TateLESBoundaryZeroSnakeMixedCore`; read both the **hidden** and **declared** seam counts. Hidden `ours` must not increase over baseline; declared should drop by exactly the markers removed.
+  4. One `dashboard/definitions/` verdict file per newly tagged def or api-lemma def you introduce, named by the definition, task `port-debt-classformations-tatelesboundaryzerosnakemixedcore-1`. (Note: `normVertUN_τ₁` and `cokernelπ_τ₁_comp_unSnakeL₃X₁Iso_hom` already exist — you are not introducing them.)
+  5. `python3 dashboard/tools/sweep_erw.py run --files CFT/ClassFormations/TateLESBoundaryZeroSnakeMixedCore.lean` is allowed ONLY after tags/API lemmas land, to demote what they freed — but `erw` count here is 0, so this is only relevant if a fix unexpectedly introduces one (it should not).
+  6. Confirm a kept marker with the local-irreducible elaboration test (a scratch file, e.g. `.lake/scratch/…`, with the proof's plain-CFT constant closure `attribute [local irreducible]` — proof elaborates WITH the marker; a negative control with the marker removed must fail at the named step). Record exit 0 / the failure message.
+  7. For any kept flag, UPGRADE the SAME fully-qualified key (site 1) or add exactly ONE fresh key (site 2). Keys shape: `CFT.ClassFormations.TateLESBoundaryZeroSnakeMixedCore::backward.isDefEq.respectTransparency=false::<decl>`.
+  8. Run the gate: `python3 scripts/port_gate_check.py sigdiff port/cft` on the module (must print `rule 5 OK`) and the full GATE.
+
+  ## Exit criteria
+  - Module builds green; **GATE PASS**.
+  - Hidden `ours` not increased over the module's current baseline (list any undeclared rows with a non-empty `needs_ours`, §F43 — expected none).
+  - `set_option` count strictly lower, OR every remaining site recorded with a cause the ledger can hold — **upgrading the SAME existing key** (site 1) or **one fresh key** (site 2), never a duplicate.
+  - `erw` count ≤ 0 (unchanged); `change` count **not higher than 0**.
+  - `sigdiff` vs `port/cft` prints `rule 5 OK`.
+  - Notes record before/after counts and a per-site outcome table (reduced vs kept-with-annotation), plus the local-irreducible test result for each kept site.
+  - A `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out of budget
+  Commit the green work (any landed verdicts plus the validated site-1 upgrade), leave the task status open, and write notes: which group is done, the exact state of Group B's reduction attempt (whether the `normVertUN_τ₁`/downstream-lemma rewrites helped, whether the marker was removable), the before/after counts so far, and the next concrete step. Never leave the module red or the gate failing at a commit.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/TateLESBoundaryZeroSnakeMixedCore.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.

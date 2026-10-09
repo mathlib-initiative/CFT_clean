@@ -1,0 +1,94 @@
+schema_version: '1'
+id: port-debt-classformations-reciprocitysurjinflgamma-1
+title: 'Debt reduction: ReciprocitySurjInflGamma — 2 set_option, 0 erw: functor_map rewrite for the fixedIncl seam, reduce-or-annotate
+  the reciprocityDelta.ker seam'
+status: open
+priority: default
+depends_on: []
+summary: 'CFT/ClassFormations/ReciprocitySurjInflGamma.lean carries 2 scoped core flags, both `backward.isDefEq.respectTransparency.types
+  false` (lines 85, 155), 0 erw, baseline change 1 (line 133), 0 annotations (fresh). Site 1 (tateSurjInflation_fixedIncl_map)
+  is a high-confidence full reduction: a bare `change` (line 133) forces the `(groupCohomology.functor ℤ (G⧸U) 2).map (fixedIncl)`
+  carrier defeq at `.types false`; replacing it with `rw [groupCohomology.functor_map]` — exactly the sibling `cofinalNonposGammaBridge`/`tateCohomologyFunctor_map_two_eq`
+  template, which carries no flag — removes both the flag and the change (`fixedIncl`, `tateCohomologyIsoGroupCohomology`
+  are already tagged). Site 2 (tateSurjInflation_fixedIncl_inflGammaRel) is the picked-over case: the seam `reciprocityDelta
+  ≡ (reciprocitySurj).ker` routes through propositional `QuotientGroup.ker_map`, so the reciprocityDelta tag may not cover
+  the `.ker` spelling — rewrite `.ker → reciprocityDelta` early and retry; if genuinely load-bearing, keep and ADD the first
+  annotation under the exact fully-qualified key (construction: reciprocityDelta, verdict tagged; or upstream: QuotientGroup.map/ker_map).
+  Exit: module green, GATE PASS, hidden ours not above baseline, set_option 2→0/1 or kept-and-annotated, change ≤1, erw 0,
+  sigdiff rule 5 OK.'
+description: |
+  # Debt reduction — CFT/ClassFormations/ReciprocitySurjInflGamma.lean
+
+  **Module:** `CFT.ClassFormations.ReciprocitySurjInflGamma` (206 lines, landed on `port/cft`).
+  **Counts before:** 2 scoped core `set_option` (both `backward.isDefEq.respectTransparency.types false`, lines 85 and 155) · 0 `erw` · 1 `change` tactic (line 133; the "change" tokens at lines 20/86/158 are the comment phrase "change-of-group", NOT tactics) · 0 annotations in `dashboard/annotations.json` (this module is **fresh**, 0/2 annotated — verified: no key containing `ReciprocitySurjInflGamma`).
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle slots do debt reduction on `set_option`s and `erw`s in landed modules, and reduction is **NOT** hide the debt — a site counts as reduced only when the `set_option … in` line is gone *and* the proof is honest at standard transparency.
+
+  **The no-hiding test (a site is reduced only if ALL hold):**
+  - The `set_option … in` line is gone AND the proof is honest at standard transparency (fix at the definition via `@[implicit_reducible]` + verdict, an API lemma at the goal's spelling used by plain `rw`/`simp`, a `@[simp]` junction lemma, or §13 restructuring).
+  - No `change`/`show`-only bridge replaces the flag — the dashboard counts `change` as soft debt and that number must **not** rise (baseline here is 1; target 0).
+  - No `erw`↔flag swap, no marker moved onto a definition, no `simp`/`unfold` of our own def that seamcheck then flags as a hidden `ours` seam, no file-level option, no `sorry`.
+  - No statement/hypothesis change: `python3 scripts/port_gate_check.py sigdiff` (or `bash scripts/port-gate.sh`) vs `port/cft` must print `rule 5 OK`.
+  - Every flag that STAYS ends with a recorded cause the ledger can hold: an `upstream` annotation naming the Mathlib decl, or a `construction` annotation whose definitions have verdicts.
+
+  Both mechanical sweeps (TechDebt §C6, §C19) already removed every flag the compiler did not insist on, so each remaining site is load-bearing: this is proof/definition work under PORT_STANDARD §3's per-definition budget (≤ 25 tool calls per definition), not a sweep.
+
+  ## Inventory
+
+  | # | Line | Declaration | Kind | Text | Why the proof needs it | Honest approach | Hiding risk |
+  |---|------|-------------|------|------|------------------------|-----------------|-------------|
+  | 1 | 85 | `tateSurjInflation_fixedIncl_map` | respectTransparency.types | `set_option backward.isDefEq.respectTransparency.types false in` | Local `have hF` converts `(groupCohomology.functor ℤ (G⧸U) 2).map (fixedIncl h)` into `groupCohomology.map (MonoidHom.id (G⧸U)) (fixedIncl h) 2` via a bare `change` (line 133); that defeq check only passes under `.types false` because the functor-map carrier (through `fixedIncl`'s `Rep.ofHom ⟨Submodule.inclusion …⟩`) is compared at implicit transparency. Note the same `have hF` also ends with `exact groupCohomology.map_congr (by ext x; rfl) (by rfl) 2`, which does its own defeq work. `fixedIncl` and `tateCohomologyIsoGroupCohomology` are already tagged `@[implicit_reducible]`. | Replace the `change` with `rw [groupCohomology.functor_map]` (Mathlib `@[simps]` equation lemma on `groupCohomology.functor`, syntactic not defeq); if `hN`/`hincl` or the `map_congr`/`rfl` steps still need the flag, factor through a local helper modeled on `tateCohomologyFunctor_map_two_eq`. Expected: flag 2→1 AND change 1→0. | Re-wrapping with another `change`/`show`; `simp`/`unfold` of our own `fixedIncl`/`tateSurjInflation`/`inflationMap`/`tateCohomologyFunctor`. |
+  | 2 | 155 | `tateSurjInflation_fixedIncl_inflGammaRel` | respectTransparency.types | `set_option backward.isDefEq.respectTransparency.types false in` | Seam `reciprocityDelta U K ≡ (reciprocitySurj U K hUK).ker` — tagged wrapper `K.map (mk' U)` vs Mathlib kernel `(QuotientGroup.map U K id _).ker`, equal only **propositionally** via `QuotientGroup.ker_map`+`Subgroup.comap_id` (local `hker`; `ker_map` is proved by `simp_rw`/`exact`, not `rfl`). The tag on `reciprocityDelta` does not cover the `.ker` spelling; the flag matches the tateInf2-side `Ĥ²((G⧸U)⧸reciprocityDelta,…)` carrier against the `.ker`-indexed quantities. NB: `.ker` in the *statement* appears only inside `Nat.card ↥(…).ker` (a cardinality, handled by `hcard`) — it must NOT be rewritten in the statement. | Rewrite `.ker → reciprocityDelta` early in the PROOF carriers (via `hker`), rebuild without the flag. If still load-bearing, KEEP + ADD annotation under the exact fully-qualified key (construction→reciprocityDelta, or upstream→QuotientGroup.map/ker_map). | `.types`→base/`erw`/`change` swap; marker onto `reciprocityDelta`; introducing NEW hidden-ours via `simp only [reciprocityDelta]` beyond baseline; statement change. |
+
+  ## Existing fixes already in the tree (reuse, do not redo)
+
+  - `CFT.ProfiniteCohomology.fixedIncl` — **verdict `tagged`** (`dashboard/definitions/CFT.ProfiniteCohomology.fixedIncl.json`): transparent wrapper `Rep.ofHom ⟨Submodule.inclusion …, _⟩`, `@[implicit_reducible]` in FiniteLayers.lean, with rfl-API lemmas `fixedIncl_hom_toLinearMap` / `resFunctor_map_fixedIncl_hom_toLinearMap`.
+  - `CFT.Foundations.tateCohomologyIsoGroupCohomology` — **verdict `tagged`**: transparent iso relabel `(TateCohomology.isoGroupCohomology n).app A`.
+  - `CFT.ClassFormations.reciprocityDelta` — **verdict `tagged`** (`dashboard/definitions/CFT.ClassFormations.reciprocityDelta.json`): transparent wrapper `K.toSubgroup.map (QuotientGroup.mk' U.toSubgroup)`; tagging it removed the `reciprocityDelta ≡ K.map (mk' U)` `.types` markers in ReciprocityInflGamma ×2 and ReciprocityDomainBridge. **Note:** our site 2 seam is the *`.ker` spelling*, reached through propositional `QuotientGroup.ker_map` — NOT the direct unfold the tag covers.
+  - `CFT.ClassFormations.tateSurjInflation` — verdict `api-lemma`: use `tateSurjInflation_two` (rfl, degree-2, `CFT/ClassFormations/DeflationCupProjection.lean:160`) / `tateSurjInflation_natCast`, never hand-unfold.
+  - **Template module:** `CFT/ClassFormations/CofinalNonposGenuineGammaRel.lean` — the **private helper** `tateCohomologyFunctor_map_two_eq` (line 82) proves the identical functor→map conversion for a surjInflation bridge, using `Foundations.tateCohomologyFunctor_map_comp_isoGroupCohomology` + `rw [groupCohomology.functor_map]` + `CategoryTheory.Iso.eq_comp_inv`, and **that helper carries NO `set_option`**. (Its consumer `cofinalNonposGammaBridge`, line 113, itself carries `set_option backward.isDefEq.respectTransparency false` (line 95, the *base* flag, unrelated to the functor→map step) and `set_option linter.unusedDecidableInType false` (line 94) — so copy the HELPER, not the whole theorem, as the flag-free existence proof for site 1.)
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group 1 — site 85 (`tateSurjInflation_fixedIncl_map`), highest yield.**
+  The `change` at line 133 is the forcing point. Replace it with `rw [groupCohomology.functor_map]` — the Mathlib `@[simps]` equation lemma `(groupCohomology.functor k G n).map φ = groupCohomology.map (MonoidHom.id G) φ n` (already in this module's import closure; used at `tateCohomologyFunctor_map_two_eq` and across CFT) — which converts `(groupCohomology.functor ℤ (G⧸U) 2).map (fixedIncl h)` → `groupCohomology.map (MonoidHom.id (G⧸U)) (fixedIncl h) 2` by syntactic equation-lemma matching rather than a transparency-sensitive defeq. If after removing the `change` the flag still cannot drop — because the `(tateCohomologyFunctor 2).map (fixedIncl h)` naturality (`hN := tateCohomologyFunctor_map_comp_isoGroupCohomology (fixedIncl h) 2`; `hincl := (Iso.eq_comp_inv _).2 hN`) OR the trailing `exact groupCohomology.map_congr (by ext x; rfl) (by rfl) 2` needs it — lift the flag-sensitive part into a local `private lemma` modeled on `tateCohomologyFunctor_map_two_eq`. Expected: the `.types` flag at 85 drops (2→1) and the `change` at 133 disappears (1→0). **Fallback (honest keep):** if, after an honest attempt within budget, the flag is genuinely still required (e.g. the `map_congr`/`rfl` carrier defeq, not the `change`, is the forcing site), treat site 1 as a validated keep and ADD a NEW annotation under exactly `CFT.ClassFormations.ReciprocitySurjInflGamma::backward.isDefEq.respectTransparency.types=false::tateSurjInflation_fixedIncl_map` — `cause`=`construction` with `needs:["CFT.ProfiniteCohomology.fixedIncl","CFT.Foundations.tateCohomologyIsoGroupCohomology"]` (both verdict tagged), or `cause`=`upstream` naming the `groupCohomology.functor`/`functor_map` decls — with a `note` carrying seamcheck/build evidence. Do NOT leave a staying flag unannotated.
+
+  **Group 2 — site 155 (`tateSurjInflation_fixedIncl_inflGammaRel`), uncertain yield.**
+  Rewrite `(reciprocitySurj U K hUK).ker → reciprocityDelta U K` in the PROOF carriers as early as possible (via the existing `hker : (reciprocitySurj U K hUK).ker = reciprocityDelta U K`) so every intermediate carrier is the tagged wrapper, then rebuild without the flag. The statement's `Nat.card ↥(reciprocitySurj U K hUK).ker` must stay untouched (it is already handled by `hcard`; rewriting it would be a sigdiff/statement change). **On `hker`:** the current `hker` proof already contains `simp only [Subgroup.comap_id, reciprocityDelta]`, which unfolds the tagged `reciprocityDelta` and is part of the compiling baseline — do NOT read the "avoid `simp only [reciprocityDelta]`" guidance as a mandate to strip already-compiling baseline code. The real constraint is baseline-relative: measure hidden-`ours` before and after and ensure it does not INCREASE. If you can close `hker` as `rw [reciprocitySurj, QuotientGroup.ker_map, Subgroup.comap_id]` and let `reciprocityDelta`'s `implicit_reducible` defeq finish (dropping the `reciprocityDelta` simp), do so — but only if seamcheck confirms hidden-ours does not rise. If the build still fails without the flag because `tateSurjInflation`'s type bakes the `.ker`-indexed carrier irreducibly, this is an honest keep: ADD the module's first annotation under the exact fully-qualified key `CFT.ClassFormations.ReciprocitySurjInflGamma::backward.isDefEq.respectTransparency.types=false::tateSurjInflation_fixedIncl_inflGammaRel`, `cause`=`construction` with `needs:["CFT.ClassFormations.reciprocityDelta"]` (verdict tagged) OR `cause`=`upstream` with `needs:["QuotientGroup.map","QuotientGroup.ker_map"]` if seamcheck shows the load-bearing set is Mathlib-only, plus a `note` citing the `reciprocityDelta ≡ (QuotientGroup.map U K id).ker` seam proven by `QuotientGroup.ker_map` and the seamcheck/build evidence. The §F40 frontier is picked-over — a validated keep+annotate is acceptable; do not manufacture a fake reduction. Module is fresh: ADD a new entry, never a key variant or duplicate.
+
+  ## Procedure
+
+  1. Read TechDebt Part I **§8 "Defeq & transparency"** (lines ~928–1588) and **§13 "proof golf"** (1825–2105) first; skim **§10 "erw"** (1616–1824) for the §10 order-of-preference (no erw here). Read **Part III §F40** (search `### F40`).
+  2. Work **group by group** (Group 1 first).
+  3. After each group:
+     - `lake build CFT.ClassFormations.ReciprocitySurjInflGamma`
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.ReciprocitySurjInflGamma` — read `hidden`/`declared`; confirm hidden `ours` has **not increased over baseline** (also list any undeclared rows with non-empty `needs_ours`, §F43), and that declared count dropped by markers removed.
+  4. If any **new definition** is tagged or an API lemma is added that must carry a verdict, write one `dashboard/definitions/<Def>.json` per tagged/api-lemma definition with task `port-debt-classformations-reciprocitysurjinflgamma-1`. (The planned Group 1 fix adds a *lemma* helper, not a tagged def; `fixedIncl`/`tateCohomologyIsoGroupCohomology`/`reciprocityDelta`/`tateSurjInflation` already have verdicts — cite them rather than re-writing.)
+  5. `sweep_erw.py run --files CFT/ClassFormations/ReciprocitySurjInflGamma.lean` is allowed **only AFTER** tags/API lemmas, to demote what they freed — but `erw` is 0 here, so it is not needed.
+  6. For any flag that STAYS (possible at site 85 as a documented fallback, and/or at site 155): ADD a NEW annotation (module is fresh) under the **exact** fully-qualified key `CFT.ClassFormations.ReciprocitySurjInflGamma::backward.isDefEq.respectTransparency.types=false::<decl>` — `<decl>` is the short name (`tateSurjInflation_fixedIncl_map` or `tateSurjInflation_fixedIncl_inflGammaRel`). Never create a key variant or a duplicate. `cause`=`construction` with `needs` pointing at verdict-bearing defs, or `cause`=`upstream` with the Mathlib decls, plus a `note` with seamcheck/build evidence.
+  7. Run `bash scripts/port-gate.sh` (or `python3 scripts/port_gate_check.py sigdiff`) — require `GATE PASS` and `rule 5 OK`.
+
+  ## Exit criteria
+
+  - `lake build CFT.ClassFormations.ReciprocitySurjInflGamma` green.
+  - `GATE PASS`; sigdiff vs `port/cft` prints `rule 5 OK` (no statement/hypothesis change).
+  - Hidden `ours` seams **not increased** over the module's current baseline (baseline-relative, per §F40).
+  - `set_option` count **strictly lower** (target 2→0, acceptable 2→1) **OR** every remaining site carries a new annotation under its exact fully-qualified key naming a ledger-holdable cause. A validated KEEP of a genuinely load-bearing flag is acceptable and must NOT be dressed up as a reduction.
+  - `erw` count not higher (stays 0).
+  - `change` count not higher than baseline 1 (target 0; Group 1 removes line 133).
+  - Notes record before/after counts (`set_option`/`erw`/`change`, seamcheck hidden+declared) and a **per-site outcome table** (reduced / kept+annotated, with the mechanism), plus a `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out of budget
+
+  Commit the green work (compiling, GATE PASS) on the task branch, leave the task status **open**, and write `notes:` capturing: which sites are done vs pending, the exact before/after counts measured so far, any seamcheck deltas, and the next concrete step (e.g. "site 155: `.ker→reciprocityDelta` rewrite attempted, build error X — decide reduce vs keep+annotate"). Do not leave the module red.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/ReciprocitySurjInflGamma.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 1, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.

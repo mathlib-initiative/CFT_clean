@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.ladderMapF1One",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added `ladderMapF1One_coe` (`:= rfl`, value of the `codRestrict`) in GeneralBijectivityOnePrimaryRows; repointed `exactU₂One` (was `change …; rw [apply_symm_apply]`) and `ladderSquareJZeroOne`'s `hF1` (was `simp only [ladderMapF1One, codRestrict_apply, …]`) to it",
+   "outcome": "ladderSquareJZeroOne builds without its marker; exactU₂One's remaining row is uncaptured (implicit check times out at whnf), see the task notes",
+   "evidence": "lake build of both modules green; seamcheck .lake/seams3.json"
+  }
+ ],
+ "reason": "`AddMonoidHom.codRestrict` with a membership proof: not a wrapper; the coercion lemma is the consumer API.",
+ "task": "port-duality-l83-1",
+ "date": "2026-10-09"
+}

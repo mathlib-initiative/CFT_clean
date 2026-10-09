@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.ladderMapGrhoBoundary",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "in exactL₂Boundary replace `simp only [ladderMapGrhoBoundary, ladderMapG2Boundary]` by `rw [ladderMapGrhoBoundary, ladderMapG2Boundary]` (equation lemmas)",
+   "outcome": "seam removed: exactL₂Boundary no longer fails",
+   "evidence": "seamcheck CFT.Duality.GeneralBijectivityPosBoundaryRows: before needs_ours [ladderMapG2Boundary, ladderMapGrhoBoundary] (.lake/seams2.json), after not in the FAIL list (.lake/seams3.json)"
+  }
+ ],
+ "reason": "`compLeft` of a structure literal; the equation lemma and `ladderMapGrhoBoundary_apply_apply` are the consumer API (as ladderMapG2Boundary, task port-duality-l81-1).",
+ "task": "port-duality-l83-1",
+ "date": "2026-10-09"
+}

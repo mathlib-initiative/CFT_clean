@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.ladderMapGrhoOnePrimaryDisc",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added `ladderMapGrhoOnePrimaryDisc_eq_ladderMapGrhoNonposPrimary` (`:= rfl`) in GeneralBijectivityOnePrimarySquares and `rw` with it in ladderSquareJZeroOne (alongside the existing `ladderMapGrhoOnePrimaryDisc_apply`)",
+   "outcome": "ladderSquareJZeroOne builds without its marker",
+   "evidence": "lake build CFT.Duality.GeneralBijectivityOnePrimarySquares green"
+  }
+ ],
+ "reason": "`compLeft` of a structure literal (as ladderMapGrhoNonposPrimary, verdict api-lemma, task port-duality-l77-1); the bridge lemma is the consumer API.",
+ "task": "port-duality-l83-1",
+ "date": "2026-10-09"
+}

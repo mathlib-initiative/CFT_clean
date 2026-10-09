@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.ThetaResolutionVerticalsOne.toNonposPrimaryZero",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] (structure literal copying every field of `V` unchanged into `ThetaResolutionVerticalsNonposPrimary … 0 (le_refl 0)`)",
+   "outcome": "ladderSquareJZeroOne's final `exact ladderSquareJNonposPrimary V.toNonposPrimaryZero S hSj u` now sees the projections at .implicit; together with the ladderMapF1One/ladderMapGrhoOnePrimaryDisc API lemmas the inherited `respectTransparency.types false` marker was removed",
+   "evidence": "lake build CFT.Duality.GeneralBijectivityOnePrimarySquares green without the marker; seamcheck before needs_ours contained toNonposPrimaryZero"
+  }
+ ],
+ "reason": "Forgetful relabel bundle (field-for-field copy): a transparent wrapper.",
+ "task": "port-duality-l83-1",
+ "date": "2026-10-09"
+}

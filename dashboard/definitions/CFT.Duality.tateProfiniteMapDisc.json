@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.tateProfiniteMapDisc",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] (body: `tateProfiniteMap R F ρ 1` conjugated by the implicit_reducible identity relabels `TateDisc.equiv` = `AddEquiv.refl`)",
+   "outcome": "exact_seamZeroPSylowComapCtsMap_at_R seam removed (residual Mathlib-only)",
+   "evidence": "seamcheck CFT.Duality.GeneralBijectivityPosBoundaryRows: before needs_ours [CFT.Duality.tateProfiniteMapDisc], after [] (.lake/seams2.json); full lake build green"
+  }
+ ],
+ "reason": "Re-typing of `tateProfiniteMap R F ρ 1` through identity relabels (the docstring: 'same underlying map'): a transparent wrapper.",
+ "task": "port-duality-l83-1",
+ "date": "2026-10-09"
+}

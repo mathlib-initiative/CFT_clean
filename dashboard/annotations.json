@@ -14194,5 +14194,14 @@
   "note": "RELOCATED, not reduced: the `backward.isDefEq.respectTransparency false` flag was dead (removed; elaborates at standard transparency with `ComplexShape.embeddingUpIntLE_f` for the negative-leg index read-off), but the row stays FAIL at `.implicit` with a Mathlib-only load-bearing set (seamcheck needs: CategoryTheory.eqToIso, CochainComplex.ConnectData.map, HomologicalComplex.restriction, CochainComplex.ConnectData.cochainComplex, ComplexShape.embeddingUpIntGE, HomologicalComplex.comp, Function.Injective, CochainComplex.ConnectData.X, HomologicalComplex.restrictionXIso; needs_ours = []). The statement is `.implicit`-well-typed, but every component step must cross from the ℤ-indexed `cochainComplex.X (Int.ofNat n)` / `(Int.negSucc n)` to the ℕ-indexed legs `crossConnectFL.f n` / `crossConnectFK.f n`: Mathlib's `ConnectData.map` has only the `@[simps]` match-valued `map_f` (no per-branch or eqToHom-conjugated component lemma) and `ConnectData.X` is a plain def, so any intermediate equation (`change`, `Eq.trans` through the leg, or the `crossConnectFK_f` read-off) is ill-typed at `.implicit` (seamcheck err: `ARG (crossConnectCochainMap A K).f (Int.ofNat n) : (csHomConnectData …).cochainComplex.X …`). All CFT wrappers on the path are `@[implicit_reducible]` with verdicts. Fix upstream: per-branch `ConnectData.map_f_ofNat/negSucc` stated with reducible `X_ofNat/X_negSucc` spellings.",
   "task": "port-debt-foundations-completestandardhomcrossconnectdata-1",
   "date": "2026-10-09"
+ },
+ "CFT.Duality.GeneralBijectivityOnePrimaryAssembly::upstream::thetaOnePrimaryMap_bijective_of_resolution": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ihom"
+  ],
+  "note": "Hidden seam, load-bearing set Mathlib-only (seamcheck needs: CategoryTheory.ihom; needs_ours = []). The bundled dual SES `dualLevelCompactSES SA C …` (tagged) is typed over `(Cup.dualSC SA C).Xᵢ = (ihom SA.Xⱼ).obj C`, while the seam ladder pieces and `homRepLevelCompact` are stated over `homRep X C = (Rep.ihom X).obj C`; the two carriers agree only by unfolding Mathlib's `CategoryTheory.ihom` (seamcheck err: `ARG homRepLevelCompact SA.X₃ C hAd hC : IsLevelCompact (homRep SA.X₃ C) ≠ IsLevelCompact (Cup.dualSC SA C).X₁`). Same seam as `ladderSquareJBoundary` / `raisedSquareJPos`. Before the extraction (task port-duality-l85-1) the monolithic proof's minimisation reported `tateZeroFromInvariantsToInvLimGen` as a budget artefact: s0 minus it timed out at 200000 units and passed at 400000 (allow-probe MIN [CategoryTheory.ihom]).",
+  "task": "port-duality-l85-1",
+  "date": "2026-10-09"
  }
 }

@@ -172,6 +172,29 @@
   "task": "port-debt-duality-presentationhomologyiso-1",
   "date": "2026-10-06"
  },
+ "CFT.Duality.SeamRangePrimary::backward.isDefEq.respectTransparency.types=false::seamPSylowComapCtsMap_range_eq": {
+  "cause": "upstream",
+  "needs": [
+   "ModuleCat.extendScalars",
+   "ModuleCat.ExtendScalars.obj'",
+   "ModuleCat.restrictScalars",
+   "ModuleCat.RestrictScalars.obj'",
+   "ProfiniteGrp.ofFiniteGrp",
+   "FiniteGrp.of",
+   "Multiplicative"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-duality-l81-2; needs_ours = []). The statement mixes the `p`-adic carrier `tateProfinitePadic S.X₁ p 1` (a `ModuleCat.extendScalars` object whose `ℤ_[p]` factor is `(restrictScalars _).obj (of ℤ_[p] ℤ_[p])`) with simple tensors `(1 : ℤ_[p]) ⊗ₜ _`, and the `p`-Sylow comap of the `ProfiniteGrp` incarnation (`ProfiniteGrp.ofFiniteGrp`/`FiniteGrp.of` of `Multiplicative`). Removing the flag: `unsolved goals case mp` at the `Set.image`/`AddEquiv` pullback step. Fix upstream: `ModuleCat.restrictScalars`/`extendScalars` object carriers reducible at instance transparency (or a carrier-level simp API)."
+ },
+ "CFT.Duality.SeamRangePrimary::backward.isDefEq.respectTransparency.types=false::tateProfinitePadicOnePrimary_addEquiv_symm_apply": {
+  "cause": "upstream",
+  "needs": [
+   "ModuleCat.extendScalars",
+   "ModuleCat.ExtendScalars.obj'",
+   "ModuleCat.restrictScalars",
+   "ModuleCat.RestrictScalars.obj'"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-duality-l81-2; needs_ours = [] after the proof was repointed to the API lemma `tateProfinitePadicOnePrimary_addEquiv_apply`). The statement's `(1 : ℤ_[p]) ⊗ₜ[ℤ] _` lives in the `ModuleCat.extendScalars` carrier whose left factor is `(restrictScalars (Int.castRingHom ℤ_[p])).obj (of ℤ_[p] ℤ_[p])` (seamcheck err: `1 : ℤ_[p] ≠ ↑((ModuleCat.restrictScalars (Int.castRingHom ℤ_[p])).obj ↧ℤ_[p])`). Removing the flag: `rewrite failed: Did not find an occurrence of the pattern @Eq ?m ((AddEquiv.symm ?e) ?x) ?y`. Fix upstream: `ModuleCat.restrictScalars` object carriers reducible at instance transparency."
+ },
  "CFT.Duality.TateNegHomologyIsoSc::upstream::correction_tail_eq": {
   "cause": "upstream",
   "needs": [

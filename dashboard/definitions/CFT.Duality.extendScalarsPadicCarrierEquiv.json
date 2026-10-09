@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.extendScalarsPadicCarrierEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "proof of the defining-module value lemma `extendScalarsPadicCarrierEquiv_tmul` changed from `simp only [extendScalarsPadicCarrierEquiv, LinearEquiv.coe_toAddEquiv]; exact tensorRightModCast_tmul …` to `rfl` (the composite `TensorProduct.congr … |>.trans tensorRightModCast` is definitionally the identity on simple tensors since `tensorRightModCast` was restructured cast-free, see its verdict)",
+   "outcome": "worked",
+   "evidence": "seamcheck CFT.Duality.SeamRangePrimary: extendScalarsPadicCarrierEquiv_tmul needs_ours [tensorRightModCast, extendScalarsPadicCarrierEquiv] (uncaptured) -> [] (captured; Mathlib-only ModuleCat.extendScalars/restrictScalars carrier from the statement)"
+  }
+ ],
+ "reason": "`.trans` composite of two additive equivalences; consumers go through `extendScalarsPadicCarrierEquiv_tmul` / `_symm_tmul`.",
+ "task": "port-duality-l81-2",
+ "date": "2026-10-08"
+}

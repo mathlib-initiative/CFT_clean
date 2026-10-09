@@ -240,6 +240,22 @@ noncomputable def seamZeroPSylowComapCtsMap (hp : p.Prime)
     exact continuous_induced_rng.mpr <| (hδ.comp hmid).congr fun x =>
       (seamZeroPSylowComapHom_coe S hS U₀ h₁ h₂ h₃ p hp eTgtA hTgtπA x).symm⟩
 
+omit [TotallyDisconnectedSpace G] [Module.Finite ℤ S.X₁] [Module.Finite ℤ S.X₂] in
+/-- **Unfolding API for `seamZeroPSylowComapCtsMap`** (the intended unfolding point, `rfl`):
+the continuous map has the underlying additive map `seamZeroPSylowComapHom`. -/
+theorem seamZeroPSylowComapCtsMap_apply (hp : p.Prime)
+    (eTgtA : Additive ↥(tateProfiniteProfiniteGrp S.X₃ 0 (le_refl (0 : ℤ))) ≃+
+        ↥(tateProfinite S.X₃ 0))
+    (hTgtπA : ∀ (U : OpenNormalSubgroup G)
+        (a : ↥(tateProfiniteProfiniteGrp S.X₃ 0 (le_refl (0 : ℤ)))),
+        (tateProfiniteπ S.X₃ 0 (le_refl (0 : ℤ)) U) (eTgtA (Additive.ofMul a))
+          = limit.π (tateProfiniteFiniteDiagram S.X₃ 0 (le_refl (0 : ℤ))
+              ⋙ forget₂ FiniteGrp ProfiniteGrp) U a)
+    (x : ↥((abelianProfinitePSylow p ↥(tateProfinite S.X₃ 0)).comap eTgtA.toAddMonoidHom)) :
+    seamZeroPSylowComapCtsMap S hS U₀ h₁ h₂ h₃ p hp eTgtA hTgtπA x
+      = seamZeroPSylowComapHom S hS U₀ h₁ h₂ h₃ p hp eTgtA hTgtπA x :=
+  rfl
+
 end SeamZeroComap
 
 end CFT.Duality

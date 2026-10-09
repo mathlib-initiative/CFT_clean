@@ -5052,7 +5052,7 @@
   "task": "port-cup-l10-1",
   "date": "2026-10-01"
  },
- "CFT.Cup.TateConnectingCochain::backward.isDefEq.respectTransparency.types=false::homCochainComplex_X_eqToHom_apply'": {
+ "CFT.Cup.TateConnectingCochain::upstream::homCochainComplex_X_eqToHom_apply'": {
   "cause": "upstream",
   "needs": [
    "ChainComplex.linearYonedaObj",
@@ -5060,21 +5060,22 @@
    "HomologicalComplex.unop",
    "CategoryTheory.eqToHom"
   ],
-  "note": "Degree-reindexing `eqToHom` on the `Hom`-cochain object applied to a cochain `u : X_a ⟶ M`: the element lives on Mathlib's `linearYonedaObj` carrier and must be read as a `Rep` morphism; removing the marker fails the proof (lake build). seamcheck: captured, needs_ours [].",
-  "task": "port-cup-l10-1",
-  "date": "2026-10-01"
+  "note": "RELOCATED, not reduced (PORT_STANDARD rule 6): the former `backward.isDefEq.respectTransparency.types false` marker is gone; the proof is now `subst h; simp only [eqToHom_refl, ModuleCat.hom_id, LinearMap.id_apply]; exact (Category.id_comp (u : X.X a ⟶ M)).symm` (the ascription reads the `linearYonedaObj` carrier element as a `Rep` morphism, which the bare `simp` closer could not do without the marker). The row still fails the `.implicit` re-check on Mathlib-only constants (seamcheck .lake/seams2.json: needs Eq.mpr, HomologicalComplex.unop, eqToHom, ChainComplex.linearYonedaObj, linearYoneda; needs_ours []): `↑((homCochainComplex M).X a)` is `X.X a ⟶ M` only through Mathlib's `linearYonedaObj`/`linearYoneda` defs. Fix upstream: a reducible `linearYonedaObj_X` carrier spelling.",
+  "task": "port-debt-cup-tateconnectingcochain-1",
+  "date": "2026-10-09"
  },
  "CFT.Cup.TateConnectingCochain::backward.isDefEq.respectTransparency.types=false::tateCupOfDiagonal_delta_both_heart_class": {
   "cause": "upstream",
   "needs": [
    "ChainComplex.linearYonedaObj",
    "CategoryTheory.linearYoneda",
+   "HomologicalComplex.unop",
    "HomologicalComplex.XIsoOfEq",
    "CategoryTheory.eqToHom"
   ],
-  "note": "SES-free class-level δ-Leibniz engine; `tateCupOfDiagonal_delta_both` is proved from it and carries no marker. Revision round 2: after tagging `tateCohomologyIsoLinearYonedaHomology` @[implicit_reducible] (verdict file) and replacing the two `change`-to-`linearYonedaCupHomology` descent steps by the helper `tateCupOfDiagonal_tmul_of_bridge`, seamcheck captures this theorem with needs_ours [] (.lake/seams-r6.json; needs: linearYonedaObj, linearYoneda, HomologicalComplex.unop, XIsoOfEq, eqToIso/eqToHom, ZSMul.zsmul). Removing the marker fails only in the `hbd` tail: `rewrite failed` for `iCycles_cyclesMk'` and `ModuleCat.comp_apply` against Mathlib's `linearYonedaObj` carrier (`↑((homCochainComplex M).X a)` vs `X.X a ⟶ M`, `ModuleCat.Hom.hom` vs `ConcreteCategory.hom`) — the same upstream carrier seam as `homCochainComplex_X_eqToHom_apply'`.",
-  "task": "port-cup-l10-1",
-  "date": "2026-10-01"
+  "note": "SES-free class-level δ-Leibniz engine; `tateCupOfDiagonal_delta_both` is proved from it and carries no marker. seamcheck (.lake/seams2.json, task port-debt-cup-tateconnectingcochain-1): declared, captured, needs_ours [] (needs: linearYonedaObj, linearYoneda, HomologicalComplex.unop, XIsoOfEq, eqToIso/eqToHom, ZSMul.zsmul, Eq.mpr, Function.Injective). Marker-removal attempt 2026-10-09: with explicit instances `iCycles_cyclesMk' (M := A₁) … a_conn ha_conn` (×4), `homCochainComplex_X_eqToHom_apply' (M := C) … (cochainCup …)` and a `ConcreteCategory.hom`-spelled `toCycles_i` element lemma, the `hbd` rewrite chain gets past `iCycles_cyclesMk'` but then fails with `rewrite failed … The target expression is not type-correct under the implicit transparency level`: after `iCycles_cyclesCup'` the goal adds `cochainCup … a_conn b''` (typed `X.X (p+q+1) ⟶ C`) inside `(homCochainComplex C).X _` (Mathlib's `linearYonedaObj` carrier), so every later rewrite sees an ill-typed motive at `.implicit`. Same upstream carrier seam as `homCochainComplex_X_eqToHom_apply'` (now marker-free, RELOCATED); intrinsic to `cochainCup`'s hom-typed signature vs the carrier-typed complex.",
+  "task": "port-debt-cup-tateconnectingcochain-1",
+  "date": "2026-10-09"
  },
  "CFT.ClassFormations.RelativeTNDimShift::backward.isDefEq.respectTransparency=false::h0ShortComplex_exact": {
   "cause": "upstream",

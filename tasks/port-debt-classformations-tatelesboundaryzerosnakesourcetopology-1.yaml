@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-tatelesboundaryzerosnakesourcetopology-1
 title: 'Debt reduction: TateLESBoundaryZeroSnakeSourceTopology — 2 set_option, 0 erw: break or record the degree-(-1) isoSc''/chainsIso₀
   respectTransparency seam'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The module has 2 scoped core set_option sites (both backward.isDefEq.respectTransparency=false), 0 erw, and 7 change
@@ -98,3 +98,44 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 7, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-07 (worker). Outcome: frontier holds; both annotations refreshed, cause `construction` kept (the seam's needs still contain our
+  definitions; PORT_STANDARD §2: a mixed ours+upstream residual is `ours`). No Lean change. (Revised after review round 1:
+  an earlier version relabelled both rows `upstream`, which misread the probe -- see Fresh evidence.)
+  Counts before/after: set_option_core 2 -> 2, respectTransparency 2 -> 2, erw 0 -> 0, change 7 -> 7. sigdiff: no Lean file touched.
+
+  Per-site outcome:
+  | line | decl | outcome | mechanism |
+  |---|---|---|---|
+  | 286 | unLayerHomologyEquiv_unSnakeQ | annotated-refined | annotation refreshed (construction kept, needs = unSnakeCycleLift, unSnakeNormKer, unSnakeScNegOneMor, kerUnLayerNormToTate; fresh evidence + Mathlib residual recorded in note: ConnectData.X/cochainComplex, shortComplexFunctor('), ShortComplex.isoMk/homMk/moduleCatLeftHomologyData, Submodule.liftQ/mkQ/Quotient.mk, Quotient.liftOn', AddCon.lift(On), QuotientAddGroup.lift, Coinvariants.lift/mk, Rep.coinvariantsMk, LinearMap.codRestrict/toAddMonoidHom) |
+  | 382 | unSnakeCycleLift_continuous | annotated-refined | annotation refreshed (construction kept, needs = unSnakeCycleLift, unSnakeScNegOneMor; fresh evidence + Mathlib residual recorded in note: ConnectData.X/cochainComplex, shortComplexFunctor('), natIsoSc', ShortComplex.isoMk/homMk, chainsIso₀, Finsupp.(add)EquivFunOnFinite) |
+
+  Fresh evidence (2026-10-07): `python3 scripts/seamprobe.py CFT.ClassFormations.TateLESBoundaryZeroSnakeSourceTopology
+  unSnakeCycleLift_continuous unLayerHomologyEquiv_unSnakeQ --assume <the four CFT defs>` -> both FAIL. Its needs column as
+  printed (.lake/probe-assume.txt) still names CFT.ClassFormations.unSnakeCycleLift, unSnakeNormKer, unSnakeScNegOneMor and is
+  identical to the un-assumed probe (.lake/probe-plain.txt) apart from column 4, which is elapsed ms (seamcheck.parse_row), not
+  a set size (70 vs 68 ms on the second row). So the probe does not show a Mathlib-only residual (possibly a concurrent-probe
+  collision, Lesson 1); the rows stay `construction` backed by the existing difficult/api-lemma verdicts.
+  Group 1 TRIED: junction lemma `unSnakeScNegOneMor_τ₂_apply : (unSnakeScNegOneMor A'' U).τ₂.hom x = (chainsIso₀ M).inv.hom x`
+  (simp only [unSnakeScNegOneMor, ShortComplex.comp_τ₂, ModuleCat.hom_comp, LinearMap.comp_apply, tateComplexScNegOneIso]; rfl)
+  compiles flag-free, and with it repointing hτ/hstep BOTH set_option lines can be deleted with `lake build` green. But seamcheck
+  then reports 3 hidden FAIL rows with needs_ours (the two theorems: unSnakeCycleLift [+ unSnakeNormKer, kerUnLayerNormToTate];
+  the lemma: unSnakeScNegOneMor) -> relocation/hiding, reverted. A with_unfolding_none rfl after
+  `simp only [..., ShortComplex.isoMk_inv, ShortComplex.homMk_τ₂, HomologicalComplex.isoSc', Iso.app_inv,
+  HomologicalComplex.natIsoSc'_inv_app_τ₂]` leaves `(isoMk …).inv.τ₂ ≫ 𝟙 ((tateComplex M).X (-1))` vs `(chainsIso₀ M).inv`:
+  `comp_id`/`isoMk_inv` do not fire because the two sides are typed by the ConnectData carrier vs `(Fin 0 → G⧸U) →₀ M`
+  (the junction statement itself is only type-correct through ConnectData.X). Group 2 not attempted (the
+  Quotient/moduleCatLeftHomologyData step is a separate residual next to our definitions). CFT definition verdicts cited, not re-spent.
+
+  Lessons:
+  - Next time, run seamprobe what-ifs serially (or with distinct tags): two concurrent `scripts/seamprobe.py` runs on the same
+    module write the same `.lake/seamprobe-<module>.lean` and one measures the other's `--assume` list (seamcheck.py fixed this
+    for itself with a pid suffix; seamprobe has not). One probe of 2 decls costs ~8 min here.
+  - Next time, test "is the flag still load-bearing?" by deleting it and building, then seamcheck: here both flags are no longer
+    needed for elaboration under rc3, yet removing them turns declared rows into hidden `ours` rows — a flag that elaborates away
+    is still the seam's declaration; keep it and refine the annotation (PORT_STANDARD rule 6).
+  - Watch for junction lemmas whose statement equates terms typed by `CochainComplex.ConnectData.X` with the underlying chains
+    module: the statement is only well-typed by unfolding ConnectData, so no `.implicit`-clean proof exists CFT-side.
+  - Watch for column 4 of a SEAMCHECK/seamprobe row: it is elapsed ms (`seamcheck.parse_row`), not the load-bearing set
+    size; and an `upstream` cause is only for rows whose needs contain no `CFT.*` constant -- read the printed needs column
+    (and `needs_ours` in the JSON), never infer "Mathlib-only" from the fact that you passed `--assume`.

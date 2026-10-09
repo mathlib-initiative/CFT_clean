@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-corestrictionresolutionmap-1
 title: 'Debt reduction: CFT.Foundations.CorestrictionResolutionMap — 2 set_option, 0 erw: honest-fix or annotate 2 respectTransparency
   seams'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/Foundations/CorestrictionResolutionMap.lean (335 lines, landed, zero annotations today) carries exactly 2 load-bearing
@@ -82,3 +82,28 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "heartbeats_or_recdepth": 0, "respectTransparency": 2}.
+
+  Session 2026-10-08 (worker). Outcome: both flags are load-bearing on Mathlib-only seams and stay, now with
+  `cause: upstream` annotations (top-level gate keys + the stale `monoidalgebra-refactor` occurrence entries rewritten);
+  the `ours` part of the module's debt was removed by tagging four transparent wrappers.
+  Counts before -> after: scoped core set_option 2 -> 2, erw 0 -> 0, change 0 -> 0, file-level 0 -> 0.
+  seamcheck (CorestrictionResolutionMap): hidden_needs_ours 2 -> 1; declared rows needing ours 1 -> 0
+  (corBarTau_comp_π needed CFT.Foundations.corBarTau). GATE PASS.
+  Per-site table:
+  | site | decl | outcome |
+  | 122 | corResolutionMap_eq_corCochainMap' | kept, annotated upstream (ChainComplex.linearYonedaObj.X carrier: `apply Rep.free_ext` reads a cochain as `free k G _ ⟶ A`; strip test error recorded in the annotation). Lever (a) `corCochainMap'_f` moot: corCochainMap' already tagged, not load-bearing. |
+  | 201 | corBarTau_comp_π | kept, annotated upstream (statement composes corBarTau with (barResolution k H).π — ill-typed at .implicit). `hL := rfl` -> `rw [HomologicalComplex.comp_f, corBarTau_f]`; needs_ours [corBarTau] -> []. `attribute [local implicit_reducible] Rep.barResolution in` fixes hL but hR still fails (HomologicalComplex.single) and would only relabel (seamcheck checks without the local attribute) — rejected. |
+  Tags (verdict files under dashboard/definitions/, all `tagged`): corBarTau (CorestrictionBar; HomologicalComplex.Hom with f := corBarComponent),
+  corHomNormComplex (CorestrictionTransfer; HomologicalComplex.Hom with f := ofHom corHomNorm), corBarTauPrecomp (functor composite),
+  corResolutionMap (composite). Full build green.
+  Remaining (not this task's, exempt as unchanged): groupCohomologyIso_hom_eq_corBarTauPrecomp is still hidden `ours` on
+  CFT.Foundations.linYonedaPrecomp (verdict api-lemma exists, port-debt-foundations-shapirostdbarreshape-1; its final
+  `dsimp only [..., linYonedaPrecomp]` unfolds it). A tag on linYonedaPrecomp (same shape as corBarTauPrecomp, which tagged
+  cleanly) would likely clear it; it lives in ExtResolutionComparison (wide fan-out). corResolutionMap_f is no longer
+  hidden `ours` (needs Mathlib-only) but is still listed in dashboard/seam-baseline.json; the baseline may drop it.
+  Lessons:
+  - Next time, run seamcheck before stripping: a declared row can carry an `ours` name (here corBarTau via a bare `hL := rfl`) even when the flag itself is upstream — fix the `ours` part (read-off lemma `corBarTau_f` + tag) and annotate the rest upstream.
+  - Next time, tag the whole chain of HomologicalComplex.Hom/functor-composite wrappers at once (corBarTau, corHomNormComplex, corBarTauPrecomp, corResolutionMap): one tag left a different `ours` name in the same row; four tags cost one rebuild of six dependent modules (~65 s, `lake build` of the dependents) and broke nothing.
+  - Watch for: the gate reads only top-level `<Module>::…` keys of dashboard/annotations.json; entries under `occurrences` with `cause: monoidalgebra-refactor` do not count, so a "zero annotations" module can still have occurrence entries — update both.
+  - Watch for: `attribute [local implicit_reducible] <MathlibDef> in` cannot replace a flag on a statement-level seam — seamcheck re-checks the stored term without the local attribute, so it only hides the seam.
+

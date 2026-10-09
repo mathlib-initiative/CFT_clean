@@ -190,28 +190,33 @@
   "task": "port-debt-duality-presentationhomologyiso-1",
   "date": "2026-10-06"
  },
- "CFT.Duality.SeamRangePrimary::backward.isDefEq.respectTransparency.types=false::seamPSylowComapCtsMap_range_eq": {
+ "CFT.Duality.SeamRangePrimary::upstream::seamPSylowComapCtsMap_range_eq": {
   "cause": "upstream",
   "needs": [
-   "ModuleCat.extendScalars",
-   "ModuleCat.ExtendScalars.obj'",
-   "ModuleCat.restrictScalars",
-   "ModuleCat.RestrictScalars.obj'",
-   "ProfiniteGrp.ofFiniteGrp",
    "FiniteGrp.of",
-   "Multiplicative"
+   "ModuleCat.ExtendScalars.obj'",
+   "ModuleCat.RestrictScalars.obj'",
+   "ModuleCat.extendScalars",
+   "ModuleCat.restrictScalars",
+   "Multiplicative",
+   "ProfiniteGrp.ofFiniteGrp"
   ],
-  "note": "Load-bearing set Mathlib-only (seamcheck, task port-duality-l81-2; needs_ours = []). The statement mixes the `p`-adic carrier `tateProfinitePadic S.X₁ p 1` (a `ModuleCat.extendScalars` object whose `ℤ_[p]` factor is `(restrictScalars _).obj (of ℤ_[p] ℤ_[p])`) with simple tensors `(1 : ℤ_[p]) ⊗ₜ _`, and the `p`-Sylow comap of the `ProfiniteGrp` incarnation (`ProfiniteGrp.ofFiniteGrp`/`FiniteGrp.of` of `Multiplicative`). Removing the flag: `unsolved goals case mp` at the `Set.image`/`AddEquiv` pullback step. Fix upstream: `ModuleCat.restrictScalars`/`extendScalars` object carriers reducible at instance transparency (or a carrier-level simp API)."
+  "note": "RELOCATED (PORT_STANDARD rule 6), not a reduction: the former `set_option backward.isDefEq.respectTransparency.types false in` was removed (task port-debt-duality-seamrangeprimary-1) by closing the `mp` branch with `rw [tateProfinitePadicOnePrimary_addEquiv_symm_apply, seamPSylowComapCtsMap_apply_coe, AddEquiv.apply_symm_apply]` (rw's reducible `rfl` closes it; the old `simp only [AddEquiv.apply_symm_apply]` left a syntactically identical `1 ⊗ₜ δSeam w = 1 ⊗ₜ δSeam w` open without the flag). The row still fails the `.implicit` re-check with the same Mathlib-only load-bearing set as before (needs_ours = []), so the seam is statement-level: the statement mixes the `p`-adic carrier `tateProfinitePadic S.X₁ p 1` (a `ModuleCat.extendScalars` object whose `ℤ_[p]` factor is `(restrictScalars _).obj (of ℤ_[p] ℤ_[p])`) and the hypothesis `hTgtπ₃` over the `ProfiniteGrp` incarnation (`ProfiniteGrp.ofFiniteGrp`/`FiniteGrp.of` of `Multiplicative`; seamcheck err: `ARG (ProfiniteGrp.Hom.hom (limit.π ((tateProfiniteFiniteDiagram S.X₃ 0 _).comp ...`). Statement frozen (rule 5). Fix upstream: `ModuleCat.restrictScalars`/`extendScalars` object carriers reducible at instance transparency.",
+  "task": "port-debt-duality-seamrangeprimary-1",
+  "date": "2026-10-09"
  },
- "CFT.Duality.SeamRangePrimary::backward.isDefEq.respectTransparency.types=false::tateProfinitePadicOnePrimary_addEquiv_symm_apply": {
+ "CFT.Duality.SeamRangePrimary::upstream::tateProfinitePadicOnePrimary_addEquiv_symm_apply": {
   "cause": "upstream",
   "needs": [
-   "ModuleCat.extendScalars",
+   "Function.Injective",
    "ModuleCat.ExtendScalars.obj'",
-   "ModuleCat.restrictScalars",
-   "ModuleCat.RestrictScalars.obj'"
+   "ModuleCat.RestrictScalars.obj'",
+   "ModuleCat.extendScalars",
+   "ModuleCat.restrictScalars"
   ],
-  "note": "Load-bearing set Mathlib-only (seamcheck, task port-duality-l81-2; needs_ours = [] after the proof was repointed to the API lemma `tateProfinitePadicOnePrimary_addEquiv_apply`). The statement's `(1 : ℤ_[p]) ⊗ₜ[ℤ] _` lives in the `ModuleCat.extendScalars` carrier whose left factor is `(restrictScalars (Int.castRingHom ℤ_[p])).obj (of ℤ_[p] ℤ_[p])` (seamcheck err: `1 : ℤ_[p] ≠ ↑((ModuleCat.restrictScalars (Int.castRingHom ℤ_[p])).obj ↧ℤ_[p])`). Removing the flag: `rewrite failed: Did not find an occurrence of the pattern @Eq ?m ((AddEquiv.symm ?e) ?x) ?y`. Fix upstream: `ModuleCat.restrictScalars` object carriers reducible at instance transparency."
+  "note": "RELOCATED (PORT_STANDARD rule 6), not a reduction: the former `set_option backward.isDefEq.respectTransparency.types false in` was removed (task port-debt-duality-seamrangeprimary-1) by restructuring to `apply e₁.injective; rw [AddEquiv.apply_symm_apply, tateProfinitePadicOnePrimary_addEquiv_apply (z := 1 ⊗ₜ ↑y), ...]` (mirror of the flag-free sibling `extendScalarsPadicCarrierEquiv_symm_tmul`, which carries the identical hidden Mathlib-only row). The explicit `(z := …)` pin is needed because kabstract assigns `?z` at `.implicit` and the statement's simple tensor has the plain `ℤ_[p] ⊗[ℤ] _` type, not the `extendScalars` carrier. The row still fails the `.implicit` re-check on the same Mathlib-only constants as before (needs_ours = []): the statement's `(1 : ℤ_[p]) ⊗ₜ[ℤ] _` lives in the `ModuleCat.extendScalars` carrier whose left factor is `(restrictScalars (Int.castRingHom ℤ_[p])).obj (of ℤ_[p] ℤ_[p])` (seamcheck err now `NOT-A-PI Function.Injective ⇑(tateProfinitePadicOnePrimary_addEquiv A p)`, i.e. the carrier mismatch surfaces at the `injective` application). Statement frozen (rule 5). Fix upstream: `ModuleCat.restrictScalars` object carriers reducible at instance transparency.",
+  "task": "port-debt-duality-seamrangeprimary-1",
+  "date": "2026-10-09"
  },
  "CFT.Duality.TateNegHomologyIsoSc::upstream::correction_tail_eq": {
   "cause": "upstream",

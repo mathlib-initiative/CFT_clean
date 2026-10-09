@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-duality-seamrangeprimary-1
 title: 'Debt reduction: CFT/Duality/SeamRangePrimary — 2 set_option, 0 erw: free symm_apply''s .types flag via injective-restructure,
   upgrade the deliverable''s upstream note'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/Duality/SeamRangePrimary.lean carries 2 scoped core flags (both backward.isDefEq.respectTransparency.types=false),
@@ -97,3 +97,30 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 2, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Outcome (2026-10-09, worker session 1). Counts before → after: set_option (core) 2 → 0;
+  erw 0 → 0; change 2 → 2; hidden ours 0 → 0 (seamcheck hidden_needs_ours = 0).
+  Both removals are RELOCATED (PORT_STANDARD rule 6), not reductions: each row still fails the
+  `.implicit` re-check with exactly the Mathlib-only load-bearing set it had while declared.
+  | site | decl | outcome | seamcheck evidence |
+  | 53 | tateProfinitePadicOnePrimary_addEquiv_symm_apply | flag removed; key renamed to `CFT.Duality.SeamRangePrimary::upstream::tateProfinitePadicOnePrimary_addEquiv_symm_apply` | hidden, needs [ExtendScalars.obj', restrictScalars, extendScalars, RestrictScalars.obj', Function.Injective], needs_ours [], err `NOT-A-PI Function.Injective ⇑(tateProfinitePadicOnePrimary_addEquiv A p)` |
+  | 353 | seamPSylowComapCtsMap_range_eq | flag removed; key renamed to `CFT.Duality.SeamRangePrimary::upstream::seamPSylowComapCtsMap_range_eq` | hidden, needs [ProfiniteGrp.ofFiniteGrp, ExtendScalars.obj', restrictScalars, Multiplicative, extendScalars, RestrictScalars.obj', FiniteGrp.of], needs_ours [], err `ARG (ProfiniteGrp.Hom.hom (limit.π …` (hTgtπ₃ hypothesis) |
+  Site 53: `apply e₁.injective; rw [AddEquiv.apply_symm_apply, tateProfinitePadicOnePrimary_addEquiv_apply
+  (z := 1 ⊗ₜ ↑y), tateProfinitePadicOneCarrierEquiv_tmul, ← AddEquiv.symm_apply_eq,
+  torsionTensorPadicEquiv_symm_apply]`. Without the `(z := …)` pin the `_apply` rewrite fails
+  ("Did not find … (tateProfinitePadicOnePrimary_addEquiv ?A ?p) ?z").
+  Site 353: only the `mp` branch needed a change: `simp only [AddEquiv.apply_symm_apply]` left a
+  goal `1 ⊗ₜ δSeam w = 1 ⊗ₜ δSeam w` that was identical under pp.explicit; folding the lemma into the
+  preceding `rw [...]` closes it. The old `.types` annotation keys were deleted (no orphans left).
+  sigdiff vs port/cft: rule 5 OK. No new definitions or verdicts (the four api-lemma verdicts cited in
+  the description still apply).
+  Lessons:
+  - Next time a `rw [foo_apply]` fails to find `(e ?args) ?z` when the argument is an ascribed term
+    `(t : Carrier)`, pin it with `(z := (t : Carrier))`: kabstract assigns `?z` at `.implicit`, so a
+    `.types` carrier mismatch blocks it, but an explicit elaborated argument matches syntactically.
+  - Next time `simp only [h]` leaves a goal `a = a` that `pp.explicit` shows as identical (only without a
+    `.types false` flag), fold `h` into the preceding `rw [...]` instead: rw's closing `rfl` handles it
+    where simp's does not, and nothing is added to the proof's seam set.
+  - Watch for: removing a `.types false` flag whose row has a Mathlib-only needs set does not change the
+    seamcheck needs at all, so it is a rule-6 RELOCATION (rename the key to `<Module>::upstream::<decl>`),
+    not a reduction; check `needs` before and after to tell the two apart.

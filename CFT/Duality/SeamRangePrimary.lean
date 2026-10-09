@@ -47,10 +47,10 @@ variable {G : Type}
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 
--- `TateDisc A 1` vs `↑(tateProfinite A 1)` carrier seam baked into the statement of this
--- and of `seamPSylowComapCtsMap_range_eq`: the `AddEquiv.symm_apply_eq` / `Set.image`
--- rewrite motives only unify with `.types` relaxed (BUMP.md A.1/5).
-set_option backward.isDefEq.respectTransparency.types false in
+-- The statement's simple tensor has the plain `ℤ_[p] ⊗[ℤ] _` type, not the `extendScalars`
+-- carrier of `tateProfinitePadic A p 1`; the two agree only by unfolding Mathlib's
+-- `ModuleCat.restrictScalars`/`extendScalars` (annotated `upstream`).  Hence the proof goes
+-- forward through `e₁.injective`, and `z` is pinned so `rw` need not assign it across carriers.
 omit [TotallyDisconnectedSpace G] in
 /-- The target degree-`1` bridge `e₁` on the `p`-primary component: its inverse
 sends `y` to the simple tensor `1 ⊗ (y : Ĥ¹(G,A))` in `tateProfinitePadic A p 1`.
@@ -62,7 +62,10 @@ theorem tateProfinitePadicOnePrimary_addEquiv_symm_apply
     (tateProfinitePadicOnePrimary_addEquiv A p).symm y
       = ((1 : ℤ_[p]) ⊗ₜ[ℤ] ((y : TateDisc A 1) : ↥(tateProfinite A 1))
             : ↥(tateProfinitePadic A p 1)) := by
-  rw [AddEquiv.symm_apply_eq, tateProfinitePadicOnePrimary_addEquiv_apply,
+  apply (tateProfinitePadicOnePrimary_addEquiv A p).injective
+  rw [AddEquiv.apply_symm_apply, tateProfinitePadicOnePrimary_addEquiv_apply
+      (z := ((1 : ℤ_[p]) ⊗ₜ[ℤ] ((y : TateDisc A 1) : ↥(tateProfinite A 1))
+            : ↥(tateProfinitePadic A p 1))),
     tateProfinitePadicOneCarrierEquiv_tmul, ← AddEquiv.symm_apply_eq,
     torsionTensorPadicEquiv_symm_apply]
 
@@ -350,7 +353,6 @@ theorem tateProfiniteδPSeam_range_eq_oneTmul_pSylow :
   rw [tateProfiniteδPSeam_eq_map_δSeam]
   exact ModuleCat.ExtendScalars.map_tmul _ _ _ _
 
-set_option backward.isDefEq.respectTransparency.types false in
 omit [TotallyDisconnectedSpace G] in
 /-- **Seam range identification** (`dual:abstract`(ii) Step 3, source image half at
 `Ĥ¹(R)(p)`).  The image of the mixed profinite/discrete seam map equals the image
@@ -387,8 +389,7 @@ theorem seamPSylowComapCtsMap_range_eq :
       refine ⟨seamPSylowComapCtsMap S hS U₀ h₁ h₂ h₃ p hp eTgt₃ hTgtπ₃ ⟨eTgt₃.symm w, hmem⟩,
         ⟨⟨eTgt₃.symm w, hmem⟩, rfl⟩, ?_⟩
       rw [tateProfinitePadicOnePrimary_addEquiv_symm_apply,
-        seamPSylowComapCtsMap_apply_coe]
-      simp only [AddEquiv.apply_symm_apply]
+        seamPSylowComapCtsMap_apply_coe, AddEquiv.apply_symm_apply]
     · rintro ⟨t, ⟨y, rfl⟩, rfl⟩
       -- `eTgt₃ y` lies in the `p`-Sylow (membership of the comap source).
       have hw : eTgt₃ (y : _) ∈ abelianProfinitePSylow p ↥(tateProfinite S.X₃ 0) := by

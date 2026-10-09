@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-pontryaginlimitcolimit-1
 title: 'Debt reduction: CFT/ClassFormations/PontryaginLimitColimit — 2 set_option, 0 erw: golf functor-law maxRecDepth, restate
   ι_apply at AddCommGrpCat.of carrier'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Two load-bearing-candidate scoped core set_options in a picked-over module (erw already 0). Primary: the UNANNOTATED
@@ -81,3 +81,15 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 10, "respectTransparency": 1, "heartbeats_or_recdepth": 1}.
+  2026-10-09 (worker): both scoped core set_options removed. Counts before/after: set_option_core 2 -> 0; erw 0 -> 0;
+  change 10 -> 7; respectTransparency markers 1 -> 0; maxRecDepth 1 -> 0.
+  Per-site outcome:
+  | line | decl | outcome |
+  | 82 | layerPontryaginDualFunctor `maxRecDepth 4000` | REMOVED. Driver (measured): bare `ext x` on the `AddCommGrpCat.of (Additive (PontryaginDual …))` hom loops — `trace_state` after `ext x` shows a goal `Additive.toMul (Additive.toMul (…))` nested dozens deep; the `change` bridges were only where the error surfaced. `map_id`/`map_comp` now `refine AddCommGrpCat.ext fun x => ?_` + `rw [AddCommGrpCat.ofHom_apply, …, MonoidHom.toAdditive_apply_apply]` + `Additive.toMul.injective (PontryaginDual.ext …)` + the old `simp only` set; both `change` bridges gone. Appended a `tried` entry to dashboard/definitions/CFT.ClassFormations.layerPontryaginDualFunctor.json (verdict `tagged` untouched). |
+  | 689 | tateProfiniteLayerPontryaginDualComparison_surjective `respectTransparency.types false` | REMOVED, row RELOCATED (rule 6). Root cause: `Additive.ofMul ψ'` elaborated against the expected type `↥(F.obj (op U))` picking `α := ↥(F.obj (op U))` (default-transparency unfolding of `Additive`), so the ι_apply rewrite target was ill-typed at `.implicit`. Fix: `Additive.ofMul (α := PontryaginDual (Multiplicative …)) ψ'`; the trailing `change … ; rw [key]` became `rw [_ι_apply, toMul_ofMul, key, hχ', ofMul_toMul]`. The row still FAILs `.implicit` on Mathlib-only constants (PontryaginDual, PontryaginDual.map, instFunLikeCircle, ContinuousMonoidHom.comp/compLeft; `Additive` left the set) from the inner `exact hψ v` (derived PontryaginDual FunLike coercion of the literal ψ' vs ψ's coercion; tried `← ContinuousMonoidHom.coe_toMonoidHom ψ'`: "Did not find an occurrence of the pattern ↑ψ'"). The annotation key was renamed in place to `CFT.ClassFormations.PontryaginLimitColimit::upstream::tateProfiniteLayerPontryaginDualComparison_surjective` (cause upstream, updated needs/note); the old marker key is gone because the marker is gone. |
+  Seamcheck (`.lake/seams_before.json` vs `.lake/seams.json`): before fail 8 = declared 1 + hidden 7, hidden ours 0; after fail 8 = declared 0 + hidden 8, hidden ours 0 (the +1 hidden is the relocated upstream-only surjective row). No undeclared row has non-empty `needs_ours`, before or after.
+  Lessons:
+  - Next time a `maxRecDepth` sits on a functor whose objects are `AddCommGrpCat.of (Additive …)`, suspect `ext` first: check with `trace_state` after `ext x`; `refine AddCommGrpCat.ext fun x => ?_` (bounded, one step) removes the flag. The `change` line is only where the overflow is reported.
+  - Next time a `respectTransparency.types` marker guards a `rw` whose target contains `Additive.ofMul t` / `Multiplicative.ofAdd t` placed at a bundled-category carrier, read the `.implicit` "Application type mismatch" note: the elaborator chose `α := ↥(F.obj X)`; pin `(α := …)` explicitly instead of keeping the flag.
+  - Watch for: `simp only [AddCommGrpCat.ofHom_apply, …]` does not fire on these goals where `rw [AddCommGrpCat.ofHom_apply]` does — rewrite the `ConcreteCategory.hom` layer with `rw` first, then `simp only` the inner goal.
+

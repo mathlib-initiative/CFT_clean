@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.ThetaResolutionVerticalsNonposPrimary.ladderThetaRNonposPrimary",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added `ladderThetaRNonposPrimary_apply_apply` (rfl-api: `V.ladderThetaRNonposPrimary u y = thetaLeZeroCts … ↑u ↑y`) in CFT/Duality/GeneralBijectivityNonposPrimary.lean and repointed the `p`-primary ladder squares to `rw` with it",
+   "outcome": "seam removed",
+   "evidence": "seamcheck CFT.Duality.GeneralBijectivityNonposPrimarySquares (python3 dashboard/tools/seamcheck.py --repo . --jobs 2 --out .lake/seams_sq.json CFT.Duality.GeneralBijectivityNonposPrimarySquares): before (port-source proofs, `simp only [<def>, …] at h; exact h` under `respectTransparency.types false`) ladderSquareJ/Iota/2NonposPrimary needed {sylowComapUpperRestrict, ladderTheta{A,F,R}NonposPrimary, ladderMap{F2,F3,F4,Grho,Gpi}NonposPrimary, toThetaResolutionVerticals, ladderTheta{A,F,R}, ladderMap{Gpi,Grho,F2}, tateDual}; after: needs_ours = [] for all three (remaining needs Mathlib-only: AddMonoidHom.codRestrict, AddSubgroup.subtype, CategoryTheory.ihom, …), markers removed"
+  }
+ ],
+ "reason": "A one-application wrapper of `thetaLeZeroPrimaryMap`; the evaluation lemma is the consumer API (consumers want the `thetaLeZeroCts` value on coercions, which tagging alone would not give `rw`).",
+ "task": "port-duality-l77-1",
+ "date": "2026-10-08"
+}

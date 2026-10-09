@@ -112,7 +112,6 @@ noncomputable def hSideLayerColimHomologyIso (hHc : IsClosed (H : Set G))
   exact (colimit.isColimit (hSideLayerSystem A H hHc n)).coconePointUniqueUpToIso hwhisk
 
 omit [T2Space G] in
-set_option backward.isDefEq.respectTransparency false in
 /-- Layer component of `hSideLayerColimHomologyIso`: the colimit insertion at `j`
 followed by the comparison iso is the finite-layer bridge followed by `Hⁿ` of the
 finite-layer cocone leg at `H ∩ j`.  Consumers rewrite with this instead of unfolding
@@ -126,8 +125,8 @@ theorem ι_hSideLayerColimHomologyIso_hom (hHc : IsClosed (H : Set G)) (hA : IsD
           ≫ (homologyFunctorN (k := k) n).map
               ((finiteLayerCochainCocone (Rep.res H.subtype A)).ι.app
                 ((restrictionIndexFunctor H).obj j)) := by
-  simp only [hSideLayerColimHomologyIso]
-  exact IsColimit.comp_coconePointUniqueUpToIso_hom _ _ j
+  rw [hSideLayerColimHomologyIso, colimit.comp_coconePointUniqueUpToIso_hom]
+  rfl
 
 end HSide
 
@@ -176,7 +175,6 @@ noncomputable def uSideLayerColimHomologyIso (n : ℕ) :
   exact (colimit.isColimit (uSideLayerSystem A H n)).coconePointUniqueUpToIso hpre
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency false in
 /-- Layer component of `uSideLayerColimHomologyIso`: the colimit insertion at `U`
 followed by the comparison iso is the inverse bridge followed by `Hⁿ` of the colimit
 insertion of the cochain system.  Consumers rewrite with this instead of unfolding the
@@ -185,8 +183,8 @@ theorem ι_uSideLayerColimHomologyIso_hom (n : ℕ) (U : (OpenNormalSubgroup G)�
     colimit.ι (uSideLayerSystem A H n) U ≫ (uSideLayerColimHomologyIso A H n).hom
       = (uSideCochainBridgeNatIso A H n).inv.app U
         ≫ (homologyFunctorN (k := k) n).map (colimit.ι (uSideCochainSystem A H n) U) := by
-  simp only [uSideLayerColimHomologyIso]
-  exact IsColimit.comp_coconePointUniqueUpToIso_hom _ _ U
+  rw [uSideLayerColimHomologyIso, colimit.comp_coconePointUniqueUpToIso_hom]
+  rfl
 
 end USide
 

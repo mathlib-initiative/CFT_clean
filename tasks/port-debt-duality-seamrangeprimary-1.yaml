@@ -1,0 +1,127 @@
+schema_version: '1'
+id: port-debt-duality-seamrangeprimary-1
+title: 'Debt reduction: CFT/Duality/SeamRangePrimary — 2 set_option, 0 erw: free symm_apply''s .types flag via injective-restructure,
+  upgrade the deliverable''s upstream note'
+status: complete
+priority: default
+depends_on: []
+summary: 'CFT/Duality/SeamRangePrimary.lean carries 2 scoped core flags (both backward.isDefEq.respectTransparency.types=false),
+  0 erw, 2 change tactics. Both flags are statement-level carrier walls: the (1 : ℤ_[p]) ⊗ₜ simple tensor lives in the ModuleCat.extendScalars
+  object carrier (ℤ_[p] factor = restrictScalars-of-of), so the AddEquiv.symm_apply_eq / Set.image pullback motives only unify
+  at .types. Prior tasks already removed every ours-seam (needs_ours = [], four api-lemma verdicts); the two rows are already
+  annotated upstream but lack task/date. Group A is a real removal shot — restructure tateProfinitePadicOnePrimary_addEquiv_symm_apply
+  to injective + apply_symm_apply, exactly mirroring the flag-free sibling extendScalarsPadicCarrierEquiv_symm_tmul in the
+  same file. Group B (the deliverable) likely stays upstream (statement is public, rule-5 forbids restatement); if so, upgrade
+  the SAME key in place, never add a new entry.'
+description: |
+  # Debt-reduction task: `CFT/Duality/SeamRangePrimary.lean`
+
+  **Task id:** `port-debt-duality-seamrangeprimary-1`
+  **Module:** `CFT/Duality/SeamRangePrimary.lean` (landed on `port/cft`, 404 lines)
+  **Counts before:** `set_option` (scoped core, non-linter) = **2** (both `backward.isDefEq.respectTransparency.types false`, lines 53 and 353); `erw` = **0**; `change` tactics = **2** (lines 222, 297 — baseline soft debt, must not rise).
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle agents reduce `set_option`s and `erw`s on landed modules, and **reduction is NOT hiding the debt** — a site counts only when the line is gone AND the proof is honest at standard transparency.
+
+  **The no-hiding test (a removal that does any of these is rejected):**
+  - No `change`/`show`-only bridge standing in for the flag — the dashboard counts `change` as soft debt; its count (2) must **not rise**.
+  - No `erw`↔flag swap, no moving a marker onto a definition, no `simp`/`unfold` of our own `def` that seamcheck then flags as a hidden `ours` seam, no file-level option, no `sorry`.
+  - No statement or hypothesis change: `port_gate_check.py sigdiff port/cft` on the module must print **rule 5 OK** (the deliverable `seamPSylowComapCtsMap_range_eq` is consumed downstream — its spelling is frozen).
+  - Every mechanical flag is already gone (§C6/§C19): both remaining sites are **load-bearing**, so this is proof/definition work under PORT_STANDARD §3's per-definition budget (≤ 25 tool calls per definition), not a sweep.
+  - Hidden-`ours` exit is **baseline-relative**: hidden `ours` must not **increase** over the module's current baseline (which is 0 — needs_ours = [] on both rows today), not that it be zero.
+
+  ## Current state (read before you touch anything)
+
+  This is a mature module. Prior tasks `port-duality-l54-2` and `port-duality-l81-2` already removed **every ours-seam**: seamcheck reports `needs_ours = []` on both flagged rows, and the four supporting defs already carry `api-lemma` verdicts in `dashboard/definitions/`:
+  - `CFT.Duality.extendScalarsPadicCarrierEquiv.json` (api-lemma; `_tmul`/`_symm_tmul` are the API, `_tmul := rfl`)
+  - `CFT.Duality.tateProfinitePadicOneCarrierEquiv.json` (api-lemma; `_tmul := rfl`)
+  - `CFT.Duality.tateProfinitePadicOnePrimary_addEquiv.json` (api-lemma; `tateProfinitePadicOnePrimary_addEquiv_apply := rfl`)
+  - `CFT.torsionTensorPadicInv.json` (api-lemma; `torsionTensorPadicInv_apply`, `torsionTensorPadicInv_bijective`)
+
+  Both flags are **already annotated `upstream`** with Mathlib-only `needs`, under these exact fully-qualified keys in `dashboard/annotations.json`:
+  - `CFT.Duality.SeamRangePrimary::backward.isDefEq.respectTransparency.types=false::tateProfinitePadicOnePrimary_addEquiv_symm_apply`
+  - `CFT.Duality.SeamRangePrimary::backward.isDefEq.respectTransparency.types=false::seamPSylowComapCtsMap_range_eq`
+
+  Both entries carry only `cause`/`needs`/`note` (no `task`/`date`). The remaining walls are **statement-level**: the simple tensor `(1 : ℤ_[p]) ⊗ₜ[ℤ] …` lives in the `ModuleCat.extendScalars (Int.castRingHom ℤ_[p])` object carrier, whose ℤ_[p] factor is `(ModuleCat.restrictScalars (Int.castRingHom ℤ_[p])).obj (ModuleCat.of ℤ_[p] ℤ_[p])`; `1 : ℤ_[p]` only matches that factor at `.types` transparency. This is the exact TateLES precedent (TechDebt §8 ~line 6532): declared `.types false` rows with Mathlib-only needs terminate as an `upstream` annotation; the gate does not demand removal. **So the realistic win is Group A; Group B most likely stays and is upgraded in place.**
+
+  ## Inventory
+
+  | # | line | declaration | kind | why the proof needs it | honest approach |
+  |---|------|-------------|------|------------------------|-----------------|
+  | 1 | 53 | `tateProfinitePadicOnePrimary_addEquiv_symm_apply` | `respectTransparency.types` | Opening `rw [AddEquiv.symm_apply_eq, …]`: kabstract checks `?y`'s type at `.implicit`; the RHS `(1:ℤ_[p]) ⊗ₜ …` sits in the extendScalars carrier, so without the flag the first rewrite fails (`Did not find … @Eq ?m ((AddEquiv.symm ?e) ?x) ?y`). needs_ours = []. | **§13 restructure** to `apply (…).injective; rw [AddEquiv.apply_symm_apply, tateProfinitePadicOnePrimary_addEquiv_apply, tateProfinitePadicOneCarrierEquiv_tmul, torsionTensorPadicEquiv_symm_apply]`, mirroring the flag-free sibling `extendScalarsPadicCarrierEquiv_symm_tmul` (lines 98–105). |
+  | 2 | 353 | `seamPSylowComapCtsMap_range_eq` | `respectTransparency.types` | `Set.image`/`AddEquiv.apply_symm_apply` pullback motives over the same extendScalars carrier (+ `ProfiniteGrp` p-Sylow comap). Dropping the flag → `unsolved goals case mp` at the image/AddEquiv step. needs_ours = []. | Re-try after Group A; else **keep & upgrade the SAME upstream key** (statement is the public deliverable — rule 5 forbids restatement). |
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group A — site 53 (the real removal shot).** The sibling `extendScalarsPadicCarrierEquiv_symm_tmul` in THIS file proves the identical goal shape with **no flag** via `apply (…).injective; rw [AddEquiv.apply_symm_apply, …_tmul]`. Apply the same shape to `tateProfinitePadicOnePrimary_addEquiv_symm_apply`: drop the leading `rw [AddEquiv.symm_apply_eq, …]`, open with `apply (tateProfinitePadicOnePrimary_addEquiv A p).injective`, then `rw [AddEquiv.apply_symm_apply, tateProfinitePadicOnePrimary_addEquiv_apply, tateProfinitePadicOneCarrierEquiv_tmul, torsionTensorPadicEquiv_symm_apply]` (adjust order by build). Fallback: type-pin `rw [AddEquiv.symm_apply_eq (b := …)]`. This moves unification onto the forward clean carrier. If it removes the flag with needs_ours still [], set_option drops 2 → 1. **On success you must also delete the now-orphan annotation entry (see Group C).**
+
+  **Group B — site 353 (depends on A).** Rebuild + seamcheck after A. If the symm-apply rewrites now unify at `.implicit`, attempt to drop this flag too (type-pin `Set.image`, lift `Set.image_image`/`Set.image_id'` into carrier-typed `have`s). Statement is frozen (rule 5). If a Mathlib carrier wall remains, route to Group C.
+
+  **Group C — recorded reason + guards + gate (spans both sites).**
+  - For every flag that **stays**, UPGRADE the existing fully-qualified key **in place** (never add/duplicate): keep `cause: upstream`, add `task: port-debt-duality-seamrangeprimary-1`, `date: 2026-10-09`, refresh `needs`/`note` from the fresh seamcheck.
+  - For every flag you **remove** (expected: site 53 via Group A), DELETE that key's entry from `dashboard/annotations.json` entirely — do NOT "upgrade" or leave an orphan `upstream` note for a flag that no longer exists. The removed key is `CFT.Duality.SeamRangePrimary::backward.isDefEq.respectTransparency.types=false::tateProfinitePadicOnePrimary_addEquiv_symm_apply`.
+  - Confirm `change` = 2, `erw` = 0, no new `set_option`; GATE PASS; sigdiff rule 5 OK.
+
+  ## Procedure
+
+  1. Read TechDebt.md Part I §8 (Defeq & transparency — esp. the `respectTransparency` mechanism ~l969, the `.types`/`kabstract`-type-pin notes ~l1483-1535, the with_implicit absorber test §C18 ~l1005, and the TateLES upstream-annotation precedent ~l6532), §10 (order of preference — n/a, 0 erw), §13 (proof golf / restructure). Read §F40 (the policy, ~l5921) and the four cited `dashboard/definitions/*.json` verdicts.
+  2. Work **group by group**, A then B then C. Make the smallest edit; after each group:
+     - `lake build CFT.Duality.SeamRangePrimary`
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Duality.SeamRangePrimary` — read `hidden`/`declared` and any undeclared row with non-empty `needs_ours`. Hidden `ours` must stay at baseline (0).
+     - For a removed flag, confirm with the §C18 `with_implicit` absorber test and a re-run under `set_option backward.isDefEq.respectTransparency.types true in` that the closing tactics still unify at standard transparency (TechDebt §8 ~l1751: `.types false` is used silently by `Eq.trans`/unification).
+  3. For any definition you newly tag `@[implicit_reducible]` or give a new API lemma (not expected — the four relevant defs already have verdicts), write one `dashboard/definitions/<Def>.json` verdict with `task: port-debt-duality-seamrangeprimary-1`. Cite the existing verdicts; do not re-spend them.
+  4. `sweep_erw.py run --files CFT/Duality/SeamRangePrimary.lean` is **not applicable** (0 erw) and in general is allowed only AFTER tags/API lemmas, to demote what they freed.
+  5. For any flag that **stays**, UPGRADE the SAME key in `dashboard/annotations.json` (Group C) — never add a new entry. For any flag you **remove**, DELETE its existing key from `dashboard/annotations.json` so no orphan annotation survives for an absent flag.
+
+  ## Exit criteria (all required)
+
+  - `lake build CFT.Duality.SeamRangePrimary` green.
+  - `scripts/port-gate.sh` prints **GATE PASS**.
+  - Hidden `ours` not increased over baseline (baseline = 0).
+  - `set_option` and `erw` counts **strictly lower** OR every remaining site annotated with a cause the ledger can hold — upgrading the SAME existing fully-qualified key, not adding a new one. (Realistic target: set_option 2 → 1 if Group A lands; site 353 kept + upgraded.)
+  - Annotation ledger is consistent with the final flags: every remaining flag's key is upgraded in place; every removed flag's key is deleted (no orphan `upstream` entry for a flag that is gone); no new/duplicate key added.
+  - `change` count **not higher** than 2; `erw` stays 0.
+  - `port_gate_check.py sigdiff port/cft` on the module prints **rule 5 OK**.
+  - Notes record before/after counts and a per-site outcome table (site → removed | kept+upgraded, with the seamcheck evidence line), plus a `Lessons:` block of 1-5 bullets.
+
+  ## If a session runs out
+
+  Commit the green work (any genuinely removed flag + its verifications, including the matching annotation-key deletion), leave the task status **open**, and write `notes:` capturing: which group was reached, the exact failing goal/error for any flag not yet resolved, the current counts, and whether each remaining flag is confirmed-upstream (upgraded) or still under attempt. Never leave the module red and never commit a `change`/`show` bridge as a stand-in.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Duality/SeamRangePrimary.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 2, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Outcome (2026-10-09, worker session 1). Counts before → after: set_option (core) 2 → 0;
+  erw 0 → 0; change 2 → 2; hidden ours 0 → 0 (seamcheck hidden_needs_ours = 0).
+  Both removals are RELOCATED (PORT_STANDARD rule 6), not reductions: each row still fails the
+  `.implicit` re-check with exactly the Mathlib-only load-bearing set it had while declared.
+  | site | decl | outcome | seamcheck evidence |
+  | 53 | tateProfinitePadicOnePrimary_addEquiv_symm_apply | flag removed; key renamed to `CFT.Duality.SeamRangePrimary::upstream::tateProfinitePadicOnePrimary_addEquiv_symm_apply` | hidden, needs [ExtendScalars.obj', restrictScalars, extendScalars, RestrictScalars.obj', Function.Injective], needs_ours [], err `NOT-A-PI Function.Injective ⇑(tateProfinitePadicOnePrimary_addEquiv A p)` |
+  | 353 | seamPSylowComapCtsMap_range_eq | flag removed; key renamed to `CFT.Duality.SeamRangePrimary::upstream::seamPSylowComapCtsMap_range_eq` | hidden, needs [ProfiniteGrp.ofFiniteGrp, ExtendScalars.obj', restrictScalars, Multiplicative, extendScalars, RestrictScalars.obj', FiniteGrp.of], needs_ours [], err `ARG (ProfiniteGrp.Hom.hom (limit.π …` (hTgtπ₃ hypothesis) |
+  Site 53: `apply e₁.injective; rw [AddEquiv.apply_symm_apply, tateProfinitePadicOnePrimary_addEquiv_apply
+  (z := 1 ⊗ₜ ↑y), tateProfinitePadicOneCarrierEquiv_tmul, ← AddEquiv.symm_apply_eq,
+  torsionTensorPadicEquiv_symm_apply]`. Without the `(z := …)` pin the `_apply` rewrite fails
+  ("Did not find … (tateProfinitePadicOnePrimary_addEquiv ?A ?p) ?z").
+  Site 353: only the `mp` branch needed a change: `simp only [AddEquiv.apply_symm_apply]` left a
+  goal `1 ⊗ₜ δSeam w = 1 ⊗ₜ δSeam w` that was identical under pp.explicit; folding the lemma into the
+  preceding `rw [...]` closes it. The old `.types` annotation keys were deleted (no orphans left).
+  sigdiff vs port/cft: rule 5 OK. No new definitions or verdicts (the four api-lemma verdicts cited in
+  the description still apply).
+  Lessons:
+  - Next time a `rw [foo_apply]` fails to find `(e ?args) ?z` when the argument is an ascribed term
+    `(t : Carrier)`, pin it with `(z := (t : Carrier))`: kabstract assigns `?z` at `.implicit`, so a
+    `.types` carrier mismatch blocks it, but an explicit elaborated argument matches syntactically.
+  - Next time `simp only [h]` leaves a goal `a = a` that `pp.explicit` shows as identical (only without a
+    `.types false` flag), fold `h` into the preceding `rw [...]` instead: rw's closing `rfl` handles it
+    where simp's does not, and nothing is added to the proof's seam set.
+  - Watch for: removing a `.types false` flag whose row has a Mathlib-only needs set does not change the
+    seamcheck needs at all, so it is a rule-6 RELOCATION (rename the key to `<Module>::upstream::<decl>`),
+    not a reduction; check `needs` before and after to tell the two apart.
+  harvested: port-slab-20-finalize

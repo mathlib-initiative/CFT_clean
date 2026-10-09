@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.reindexDiag_phiNegPos_comp_oneTensorSeam_termIso_inv_single_of",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "New sibling of `reindexDiag_phiNegPos_comp_oneTensorSeam_termIso_inv_single` with a variable positive-factor index `P` and `hP : P = 0` (LHS at `phiNegPos k H P Q`, RHS the base lemma's at the literal `0`), proved by `subst hP; exact <base>`.",
+   "outcome": "WORKS: the `erw` in `diagonalφ_neg_seam_matching` becomes `rw [reindexDiag_phiNegPos_comp_oneTensorSeam_termIso_inv_single_of k H (-1 + 1 : ℤ).toNat (-(p + (-1 + 1))).toNat rfl]`. Trap: without the `: ℤ` ascription `(-1 + 1).toNat` stays a postponed metavariable and rw reports 'did not find pattern'.",
+   "evidence": "lake build CFT.Cup.DiagonalNegNeg: green; full lake build green; bash scripts/port-gate.sh: GATE PASS."
+  }
+ ],
+ "reason": "restated the source lemma at the goal's spelling (`(-1+1).toNat` instead of the literal `0`, which only agree through Int.toNat at default transparency) so the former erw demotes to plain rw.",
+ "task": "port-debt-cup-diagonalnegneg-1",
+ "date": "2026-10-07"
+}

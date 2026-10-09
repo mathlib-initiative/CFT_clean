@@ -1,0 +1,108 @@
+schema_version: '1'
+id: port-debt-profinitecup-tateposdeltareconcile-1
+title: 'Debt reduction: ProfiniteCup/TatePosDeltaReconcile — 2 set_option, 0 erw: remove/confirm the two respectTransparency
+  markers'
+status: complete
+priority: default
+depends_on: []
+summary: TatePosDeltaReconcile.lean has 2 scoped core set_options (both backward.isDefEq.respectTransparency=false), 0 erw,
+  0 change. Both markers come from one upstream seam — `groupCohomology.δ hSQ` over `(S.map quotientToInvariantsFunctor V).Xᵢ`
+  vs the isos/coprojections over `Rep.quotientToInvariants S.Xᵢ V`, agreeing only by unfolding Mathlib's `ShortComplex.map`/`quotientToInvariantsFunctor`
+  (no CFT def). The CFT isos are already `@[implicit_reducible]` with verdicts and both sites already carry correct `upstream`
+  annotations, so the realistic yield is low. The one plausible removal is the private helper `tateProfiniteδPosDisc_red`
+  (line 67), whose obstruction is a proof-time whnf timeout — restructure it like the marker-free landed sibling `tateProfiniteι_comp_δPos`.
+  The public `tateProfiniteι_comp_δPosDisc_layer` (line 121) needs the flag at statement elaboration and rule 5 forbids restating
+  it (module not reshaped), so it stays and its annotation is refreshed.
+description: |
+  ## Debt-reduction task `port-debt-profinitecup-tateposdeltareconcile-1`
+
+  **Module:** `CFT/ProfiniteCup/TatePosDeltaReconcile.lean` (246 lines, landed; integration branch `port/cft`).
+  **Counts before:** 2 scoped core `set_option` (both `backward.isDefEq.respectTransparency false`), 0 `erw`, 0 `change`.
+  **Edison's principle (2026-10-03):** porting is the priority; idle slots reduce `set_option`/`erw` on landed modules, and reduction is NOT hiding the debt — a site counts as reduced only when the line is gone AND the proof is honest at standard transparency.
+
+  ### The no-hiding test (a removal is valid only if ALL hold)
+  - The `set_option … in` / `erw` line is gone and the proof is honest at default transparency (fix at the definition, an API lemma at the goal's spelling used by plain `rw`/`simp`, a `@[simp]` junction lemma, or §13 restructuring).
+  - No `change`/`show`-only bridge introduced: the module's `change` count (0) must NOT rise.
+  - No flag↔`erw` swap, no marker moved onto a definition, no file-level option, no `attribute [local reducible]` substituted for the flag without Edison sign-off.
+  - No `simp`/`unfold` of one of our own defs that `seamcheck.py` then reports as a hidden `ours` seam; no `sorry`.
+  - No statement/hypothesis change: `python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCup/TatePosDeltaReconcile.lean` prints `rule 5 OK`. (This module is NOT in `reshaped_modules.json`, so rule 5 is strict and applies to PRIVATE declarations too.)
+
+  ### Situation specific to this module (read before starting)
+  Both remaining sites are `respectTransparency=false` markers arising from ONE seam: the finite-layer map `groupCohomology.δ hSQ` lives over `(S.map (Rep.quotientToInvariantsFunctor V)).Xᵢ`, while the conjugating isos / coprojections (`layerContAgreementIso`, `forgottenContCohomologyObjIso`, `tateProfiniteι`) live over `Rep.quotientToInvariants S.Xᵢ V`. The two agree only after unfolding Mathlib's `CategoryTheory.ShortComplex.map` and `Rep.quotientToInvariantsFunctor`, neither of which is reducible. **No CFT definition is unfolded.** The CFT-side isos are ALREADY `@[implicit_reducible]` and carry verdicts (`dashboard/definitions/CFT.ProfiniteCohomology.layerContAgreementIso.json`, `…forgottenContCohomologyObjIso.json`), so there is nothing left to tag on our side — the seam is purely upstream. Both sites ALREADY carry correct `upstream` annotations in `dashboard/annotations.json` (keys `CFT.ProfiniteCup.TatePosDeltaReconcile::backward.isDefEq.respectTransparency=false::tateProfiniteδPosDisc_red` and `…::tateProfiniteι_comp_δPosDisc_layer`), with `needs_ours = []`. **Expect a low or zero removal yield; much of this task is confirming the floor and refreshing the annotations — F40 sanctions this.**
+
+  ### Inventory
+
+  | # | line | decl (decl line) | kind | obstruction | existing annotation |
+  |---|------|------------------|------|-------------|---------------------|
+  | 1 | 67 | `private lemma tateProfiniteδPosDisc_red` (75) | respectTransparency | PROOF-time: `simp only [Category.assoc] at comm` can't reassociate `groupCohomology.δ hSQ` across `ShortComplex.map`/`quotientToInvariantsFunctor`; times out at whnf (measured 200000). dsimp fixes goal occurrences but not the elaborated term's type. | cause=upstream, needs=[Rep.quotientToInvariantsFunctor, CategoryTheory.ShortComplex.map], needs_ours=[] |
+  | 2 | 121 | `lemma tateProfiniteι_comp_δPosDisc_layer` (146) | respectTransparency | STATEMENT-time: the public statement composes `groupCohomology.δ hSQ ≫ tateProfiniteι S.X₁ … V`; the `≫` type-checks only by unfolding the Mathlib functor. Without it, `rw [← cancel_mono …]` → application type mismatch. | cause=upstream, needs=[Rep.quotientToInvariantsFunctor], needs_ours=[] |
+
+  `erw`: none. `change`: none. The sibling `tateProfiniteι_comp_δPosDisc` (182), the theorem `tateProfiniteδPosDisc_eq_δPos` (209), and the helper `quotientToInvariantsFunctor_obj'` (56) carry no markers.
+
+  ### Grouped plan (ordered by expected yield)
+
+  **Group A — `tateProfiniteδPosDisc_red` (line 67): proof-restructure, the only plausible removal.**
+  The annotation frames the obstruction as a proof-time whnf timeout, so the statement may elaborate without the flag. Mirror the landed marker-free sibling `tateProfiniteι_comp_δPos` (`CFT/ProfiniteCup/Compat.lean` 940-1005): instead of a blanket `simp only [Category.assoc, …] at comm` that needs relaxed isDefEq, introduce staged `have` bridges written in the matched (functor) spelling around `groupCohomology.δ hSQ` and discharge them by `exact`/`rfl`/`reassoc_of%` (defeq-tolerant, no global relaxation). This is a §13 restructure; the statement is unchanged.
+
+  **Group B — `tateProfiniteι_comp_δPosDisc_layer` (line 121): confirm the floor.**
+  The statement itself needs the flag and rule 5 forbids restating a non-reshaped public lemma, so the marker is load-bearing and irremovable by proof work. Verify, keep, refresh the upstream annotation.
+
+  **Group C — ledger / annotation gap.**
+  Confirm the inventory (2/0/0), both annotations current and accurate, `hidden ours = 0`, sigdiff `rule 5 OK`, full GATE PASS.
+
+  ### Procedure
+  1. Read `TechDebt.md` (port/cft) Part I §8 "Defeq & transparency" (locate by title; currently ~934), §10 `erw` (~1664), §13 proof golf (~1880) before touching the file. Read the two existing annotations in `dashboard/annotations.json` and the two verdicts above.
+  2. Capture the baseline: `grep -cE 'set_option (backward|maxHeartbeats|maxRecDepth)' …`, `grep -c '\berw\b' …`, `grep -c '\bchange\b' …`; `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCup.TatePosDeltaReconcile` and read the hidden/declared rows. **Expect the `tateProfiniteδPosDisc_red` row to time out in the default re-check (≈400000 heartbeats) and not be captured — note it, do not treat as a failure.**
+  3. Work group by group. After each group: `lake build CFT.ProfiniteCup.TatePosDeltaReconcile` then re-run the seamcheck command above and read hidden/declared. Budget per PORT_STANDARD §3: ≤ 25 tool calls per definition.
+  4. Group A test: delete the `set_option … in` at line 67, build. If it's a proof-time whnf timeout, restructure (above) and rebuild; if it's a statement-level application type mismatch, restore the marker and treat the site like Group B.
+  5. If you ADD any tagged/API-lemma definition, write one verdict file per definition under `dashboard/definitions/` tagged with task `port-debt-profinitecup-tateposdeltareconcile-1`. (On this module the CFT isos are already tagged; you are unlikely to add one.)
+  6. `dashboard/tools/sweep_erw.py run --files CFT/ProfiniteCup/TatePosDeltaReconcile.lean` is NOT applicable (0 `erw`), and in general is allowed only AFTER tags/API lemmas, to demote what they freed.
+  7. For every site that STAYS, ensure its `upstream` annotation is current: cause=upstream, `needs` names the live Mathlib decl(s), needs_ours=[] (recorded in the `note` text — the annotation schema has no structured `needs_ours` field). Do not invent a `construction` annotation here — the cause is upstream.
+  8. Finish: `python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCup/TatePosDeltaReconcile.lean` → `rule 5 OK`; run the full GATE.
+
+  ### Exit criteria
+  - Module builds green; GATE PASS; `hidden ours = 0`.
+  - `set_option` and `erw` counts strictly lower, OR every remaining site is annotated with a cause the ledger can hold (both already are `upstream`).
+  - `change` count not higher than before (0).
+  - sigdiff vs port/cft prints `rule 5 OK`.
+  - `notes:` record before/after counts and a per-site outcome table (site → removed / kept-upstream, with the measured reason), plus a `Lessons:` block of 1-5 bullets.
+
+  ### Open question to surface (do not decide unilaterally)
+  Whether a scoped `attribute [local reducible] Rep.quotientToInvariantsFunctor CategoryTheory.ShortComplex.map in` that names exactly the Mathlib decls counts as honest reduction (it removes the dashboard-counted `set_option` line) or as a rejected flag↔flag swap. Record it for Edison; leave the blanket marker in place until ruled on.
+
+  ### If a session runs out
+  Commit the green work (if any marker was honestly removed and the module builds + GATE PASS), leave the task status open, and write `notes:` with the current before/after counts, the per-site outcome so far, and what remains.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCup/TatePosDeltaReconcile.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "heartbeats_or_recdepth": 0, "respectTransparency": 2}.
+
+  Session 2026-10-07 (worker): floor confirmed, no Lean change.
+  Counts before/after: set_option_core 2/2 (both respectTransparency), erw 0/0, change 0/0. sigdiff unchanged (file untouched).
+  seamcheck (.lake/seams.json, flag in place): checked 5, fail 2 (both declared), hidden 0, hidden ours 0.
+
+  Per-site outcome:
+  | site | decl | outcome | measured reason |
+  | 67 | tateProfiniteδPosDisc_red | kept-upstream | Statement's own RHS `groupCohomology.δ hSQ ≫ (layerContAgreementIso S.X₁ V j).inv` mixes the `(S.map F).X₁` and `quotientToInvariants S.X₁ V` spellings, so the row fails .implicit whatever the proof (seamcheck: DEFAULT-FAIL, isDefEq timeout 400000). Without the flag: whnf timeout 200000; dropping the `dsimp only [ShortComplex.map_X₁, …]` instead leaves `comm` with the round trip `forgottenContCohomologyObjIso (p+1) (qTI S.X₁).inv ≫ … (S.map F).X₁ .hom` that simp cannot cancel. Only remaining route is a type-ascription bridge (`have comm' : <qTI spelling> := comm`) = forbidden show-bridge / relocation. |
+  | 121 | tateProfiniteι_comp_δPosDisc_layer | kept-upstream | Same statement-level mismatch (seamcheck err `ARG tateProfiniteι S.X₁ (n+1) _ V : groupCohomology (S.X₁.quotientToInvariants V) …`); rule 5 forbids restating. |
+  Both annotations refreshed: needs = [Rep.quotientToInvariantsFunctor] only (`CategoryTheory.ShortComplex.map` dropped from `_red`: it is already `@[implicit_reducible]` in Mathlib).
+
+  Open question for Edison (not acted on): measured that `attribute [local implicit_reducible] Rep.quotientToInvariantsFunctor in`
+  (one Mathlib constant; `[local implicit_reducible] … ShortComplex.map` errors because map already has it) compiles BOTH decls
+  without the flag (scratch `.lake/scratch/C.lean`, `lake env lean`, no errors). seamcheck checks in the global environment, so the
+  rows would still fail and become hidden-upstream — i.e. a flag↔attribute swap, not a reduction. The real fix is upstream: tag
+  `Rep.quotientToInvariantsFunctor` `@[implicit_reducible]` in Mathlib (it is a plain `{obj, map}` functor), which would make both
+  rows pass with no proof change.
+
+  Lessons:
+  - Next time, before restructuring a proof to drop a respectTransparency flag, read the seamcheck `err` of the row: an `ARG` mismatch inside the *statement* (two spellings of the same object composed by `≫`) means the row fails `.implicit` whatever the proof, so flag removal can only relocate — stop there.
+  - Next time, to find the minimal upstream need of a not-captured (timed-out) row, test `attribute [local implicit_reducible] <MathlibDecl> in` in a scratch file under `.lake/` with `lake env lean`: it names the one constant to tag and errors if the decl is already implicit_reducible (here it eliminated `ShortComplex.map` from a 61-constant superset).
+  - Watch for `rw [← agree] at h` where `agree` and `h` come from lemmas stated in different object spellings (`(S.map F).Xᵢ` vs `F.obj S.Xᵢ` unfolded): the substituted composite cannot be reassociated by `simp only [Category.assoc]` at reducible transparency in either dsimp state.
+  harvested: port-slab-19-finalize

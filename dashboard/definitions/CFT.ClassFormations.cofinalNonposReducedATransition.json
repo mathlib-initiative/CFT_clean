@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.cofinalNonposReducedATransition",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` at the definition (CFT/ClassFormations/NakayamaTateNonposLayerNatural.lean): transparent wrapper, `f3_W.symm.toMonoidHom.comp (Gmap f |>.comp f3_V.toMonoidHom)`",
+   "outcome": "seam removed: `cofinalNonposASideFactor_naturality` needs_ours [] after the tag; module builds green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --uncaptured-ours-check-units 1000000 --out .lake/seams2.json CFT.ClassFormations.ResidualInflationHgamma CFT.ClassFormations.NakayamaTateNonposLayerNatural CFT.ClassFormations.FiniteNakayamaTatePontryaginNatDeflGenuineNat (.lake/seams.json before: needs_ours [cofinalNonposReducedATransition])"
+  }
+ ],
+ "reason": "Transparent wrapper: a `MonoidHom.comp` of three known maps; tagged in its defining module.",
+ "task": "port-classformations-l63-1",
+ "date": "2026-10-07"
+}

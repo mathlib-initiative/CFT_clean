@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.layerKerInfLeftΦ",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` (already in-source, CFT/ProfiniteCohomology/ContinuousInfResRecSESGeneric.lean; not re-tagged)",
+   "outcome": "no CFT constant left in the load-bearing set of any consumer row in ContinuousInfResRecColimGeneric; residual is Mathlib-only",
+   "evidence": "seamcheck `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.ContinuousInfResRecColimGeneric` (2026-10-07): hidden_needs_ours = 0; the rows that cross this definition (`errorLayerLeftEpiAppΦ_epi`) name only Mathlib's `ShortComplex.functorEquivalence`, `FunctorEquivalence.inverse`, `ShortComplex.π₁` — the tag already lets the checker see through this wrapper; targeted `lake build CFT.ProfiniteCohomology.ContinuousInfResRecColimGeneric` green"
+  }
+ ],
+ "reason": "Transparent wrapper: the projection `.X₁` of `layerKerInfRecShortComplexΦ`. The residual `(layerKerInfLeftΦ).obj V ≡ kernel (kerInfShiftPcat …)` boundary is Mathlib's `FunctorEquivalence.inverse` (cause upstream, annotations `…ContinuousInfResRecColimGeneric::upstream::errorLayerLeftEpiAppΦ_epi` / `::errorLayerLeftEpiNatTransΦ`). Consumer API: rfl lemma `layerKerInfLeftΦ_obj`.",
+ "task": "port-debt-profinitecohomology-continuousinfresreccolimgeneric-1",
+ "date": "2026-10-07"
+}

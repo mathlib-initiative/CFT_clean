@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.nakayamaTateProfinitePosTargetDualEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`nakayamaTateProfinitePosTargetDualEquiv_apply` (rfl: value = coefficient bridge at `eTgt y`) in CFT/Duality/TargetDualIdentificationPos.lean; replaces the consumer's `hbridge := rfl`",
+   "outcome": "seam removed in its consumer",
+   "evidence": "seamcheck CFT.Duality.CoordinateAgreementPosRHSLayer (.lake/seams.json -> .lake/seams2.json): qCircleHom_nakayamaTateProfinitePosTargetDualEquiv_apply_layer needs_ours [nakayamaTateProfinitePosColimitAddEquiv, nakayamaTateProfinitePosAddEquiv, nakayamaTateProfinitePosTargetDualEquiv, tateProfiniteLayerPontryaginDualEquiv, nakayamaTateProfinitePos, tateProfinitePosPontryaginContinuousQModZEquiv] -> []; lake build green, 0 warnings"
+  }
+ ],
+ "reason": "Long tactic construction (compact-to-T2 homeomorphism, precomposition equivalence, `ContinuousAddEquiv.mk'`); not a wrapper, so the API lemma is the fix.",
+ "task": "port-duality-l72-1",
+ "date": "2026-10-08"
+}

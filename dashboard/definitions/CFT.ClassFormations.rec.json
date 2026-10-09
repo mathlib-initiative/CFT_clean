@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.rec",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "rfl API lemma `rec_apply : rec fm x = abelianizedLimitMulEquiv.symm.toAdditive (recToLimit fm x)`; `rec_ker` rewrites with it instead of `unfold rec`.",
+   "outcome": "seam on rec gone",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.Reciprocity CFT.ClassFormations.NakayamaTateNonposLimitLeg"
+  }
+ ],
+ "reason": "Composite with the inverse cone iso; the apply lemma is the intended unfolding point.",
+ "task": "port-classformations-l70-1",
+ "date": "2026-10-08"
+}

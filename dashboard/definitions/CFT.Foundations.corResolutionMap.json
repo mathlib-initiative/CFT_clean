@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.corResolutionMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (CFT/Foundations/CorestrictionResolutionMap.lean)",
+   "outcome": "WORKS: removed from the load-bearing set of corResolutionMap_f",
+   "evidence": "seamcheck before (python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.CorestrictionResolutionMap): corResolutionMap_f needs_ours ∋ corResolutionMap; after (.lake/seams2.json): not named."
+  }
+ ],
+ "reason": "Transparent wrapper (PORT_STANDARD.md §3): `corBarTauPrecomp A H rep hrep ≫ corHomNormComplex A H rep hrep` — a categorical composite of two (tagged) maps. Tagging lets consumers see through it at `.implicit` instead of unfolding a plain def.",
+ "wrapper": "`corBarTauPrecomp A H rep hrep ≫ corHomNormComplex A H rep hrep` — a categorical composite of two (tagged) maps",
+ "task": "port-debt-foundations-corestrictionresolutionmap-1",
+ "date": "2026-10-08"
+}

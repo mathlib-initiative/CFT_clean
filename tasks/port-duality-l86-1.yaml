@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l86-1
 title: "Port 1 Duality module(s), import level 86, slab 20: GeneralBijectivityPosBoundaryAssembly"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l73-1, port-duality-l08-1, port-duality-l25-1, port-duality-l46-1, port-duality-l54-3, port-duality-l72-1, port-duality-l73-1, port-duality-l75-1, port-duality-l81-1, port-duality-l82-1, port-duality-l83-1, port-duality-l83-2, port-duality-l85-1, port-profinitecup-l57-1]
 summary: "Port 1 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 20; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,22 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10-10 (worker, worktree_000720): ported `CFT/Duality/GeneralBijectivityPosBoundaryAssembly.lean`; green, GATE PASS.
+  - No retired names; source elaborated as-is (only warnings: `haveI` on Props, dead `<;> exact Subsingleton.elim _ _`).
+  - Rule 6: the 150-line monolith was split like `GeneralBijectivityOnePrimaryAssembly` (port-duality-l85-1): new
+    `thetaGeTwoPrimaryMap_bijective_boundaryTwo_of_resolution` (five lemma over an explicit `ℤ`-free resolution, ~99 lines,
+    three-questions comment above it) + the original theorem keeping only the `A ⧸ T_{p'}` reduction and presentation (statement
+    unchanged). Inlined the `i1..i4` `@Module.Finite/Free` coercion haves and `hSD'`; dropped the unused `SA.Xᵢ.V` instances.
+  - Seams: none declared, no `CFT.*` in any `needs`. Two hidden Mathlib-only rows annotated `upstream`
+    (`…::upstream::thetaGeTwoPrimaryMap_bijective_boundaryTwo`: ProfiniteGrp.ofFiniteGrp/FiniteGrp.of from the `hTgtπ` shape;
+    `…::upstream::thetaGeTwoPrimaryMap_bijective_boundaryTwo_of_resolution`: CategoryTheory.ihom, `dualSC` vs `homRep` carriers).
+    The `eqToIso` unfolding in the presentation iso square was removed with `rw [eqToIso.hom]`.
+  Lessons:
+  - Next time a Duality "Assembly" proof opens with the `A ⧸ T_{p'}` reduction + `exists_profiniteFreePresentation`, split off
+    an `_of_resolution` lemma over explicit `(ρ, πA, hSEA, fin/free, hAd/hFd/hRd, U₀, hfix*, hApp)` first: it removes the
+    `P.sa.Xᵢ` instance-coercion boilerplate and brings the body under 100 lines in one build (precedent l85-1, repeated here).
+  - Next time, write the presentation iso square as `(by rw [eqToIso.hom]; simp [hπAdef])`, not `(by simp [hπAdef])`: the latter
+    leaves a hidden `CategoryTheory.eqToIso` seam (seamcheck, ~90 s per run on this module).
+
+  harvested: port-slab-20-finalize

@@ -129,6 +129,10 @@ noncomputable def finiteHeartHomDeflationGenuine (π : Γ' →* Γ)
 `finiteHeartHomDeflationMul`, NO `resIhomIso` reconciliation is needed: the `Γ'`-side
 coefficient `ihom(res π A, D)` is already the native genuine `ihom` of `D`. -/
 -- blueprint.tex tn:nakayama-tate (dual form) — genuine-fine deflation as a Multiplicative hom
+-- `@[implicit_reducible]`: a transparent wrapper (`AddMonoidHom.toMultiplicative` of
+-- `finiteHeartHomDeflationGenuine`), so consumers see through it at `.implicit`
+-- (PORT_STANDARD rule 3).
+@[implicit_reducible]
 noncomputable def finiteHeartHomDeflationGenuineMul (π : Γ' →* Γ)
     (hπ : Function.Surjective π) (A : Rep ℤ Γ) (D : Rep ℤ Γ') (C : Rep ℤ Γ)
     (φ : Rep.res (kerQuotEquiv π hπ).toMonoidHom ((Rep.ihom A).obj C)

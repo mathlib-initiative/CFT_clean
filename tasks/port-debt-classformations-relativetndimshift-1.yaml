@@ -1,0 +1,124 @@
+schema_version: '1'
+id: port-debt-classformations-relativetndimshift-1
+title: 'Debt reduction: CFT.ClassFormations.RelativeTNDimShift — 1 set_option, 0 erw: verify-and-annotate the lone upstream
+  respectTransparency seam'
+status: complete
+priority: default
+depends_on: []
+summary: 'The module carries exactly one scoped core flag (`backward.isDefEq.respectTransparency false` on `h0ShortComplex_exact`,
+  line 438), zero `erw`, zero `change`. The flag is already measured load-bearing: the isoMk comparison of our `h0ShortComplex`
+  with Mathlib''s `groupCohomology.mapShortComplex₃` clashes at the `H0Iso` vs snake-input object spelling, and all five CFT
+  wrappers on the path are already `@[implicit_reducible]` with `tagged` verdicts, leaving a purely Mathlib residual (needs_ours
+  []). An `upstream` annotation with the correct six-constant `needs` list already exists. No honest CFT-side reduction is
+  possible (the fix is a Mathlib `mapShortComplex₃.X₁ ≅ groupCohomology X 0` reducibility lemma), so the task is VERIFY-AND-ANNOTATE:
+  confirm the flag is still load-bearing, confirm the annotation + wrapper verdicts are current, keep the flag.'
+description: |
+  # Debt reduction — `CFT/ClassFormations/RelativeTNDimShift.lean`
+
+  **Module:** `CFT.ClassFormations.RelativeTNDimShift` (638 lines)
+  **Branch:** read everything through `git -C <repo> show port/cft:<path>`; the integration ref is local `port/cft`.
+  **Task id:** `port-debt-classformations-relativetndimshift-1`
+
+  ## Counts before (comment-stripped)
+
+  | metric | before |
+  |---|---|
+  | scoped core `set_option … in` (NOT `linter.*`) | **1** (all `respectTransparency`) |
+  | `erw` (per-lemma) | **0** |
+  | `change` (soft debt — before-number only) | **0** |
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and *reduction is NOT hiding the debt* — a site is reduced only when the flag/`erw` is gone AND the proof is honest at the standard transparency.
+
+  ### The no-hiding test (a "reduction" that does any of these is rejected)
+  - Replacing the flag by a `change`/`show`-only bridge — the dashboard counts `change` as soft debt and it must **not** rise above its before-value (here 0).
+  - Swapping `erw`↔flag, or moving a marker onto a definition (def-level markers are §P3 debt).
+  - `simp`/`unfold` of one of **our own** defs so the goal matches — seamcheck then reports a hidden `ours` seam.
+  - A file-level `set_option`, a `sorry`, or any statement/hypothesis change (`python3 scripts/port_gate_check.py sigdiff port/cft` on the module must print `rule 5 OK`).
+  - Local-`irreducible`-ing or otherwise dodging a Mathlib definition to force defeq.
+
+  Every remaining site must end with a recorded reason the ledger can hold: an `upstream` annotation naming the Mathlib declaration(s), or a `construction` annotation whose definitions have `dashboard/definitions/` verdicts.
+
+  > **This batch is a verify-and-annotate task, by design.** One scoped flag, zero `erw`. The sweeps (§C6, §C19) already removed everything the compiler did not insist on, and the lone flag is already `upstream`-annotated with its CFT wrappers reducibly tagged. A legitimate outcome is: confirm the flag is genuinely load-bearing, confirm its cause is recorded and current, and **keep it**. Do not force a reduction that amounts to hiding.
+
+  ## Inventory
+
+  | line | decl | kind | text | why the proof needs it | honest approach |
+  |---|---|---|---|---|---|
+  | 438 | `h0ShortComplex_exact` | `respectTransparency` | `set_option backward.isDefEq.respectTransparency false in` | `ShortComplex.exact_of_iso` + `ShortComplex.isoMk` compares our `h0ShortComplex N hS` with Mathlib's `groupCohomology.mapShortComplex₃ (resShortComplex_shortExact N hS) rfl`. The isoMk vertex isos `(quotientToInvariantsForgetIso N).app Xₖ ≪≫ (H0Iso (resShortComplex S N).Xₖ).symm` must be read onto `(mapShortComplex₃ _ rfl).X₁/.X₂`. `(H0Iso _).symm` lands on the Mathlib `H0`/`groupCohomology _ 0` object; the isoMk slot expects `(mapShortComplex₃ ⋯).X₁`, built via the snake-input spelling. These agree only after unfolding `groupCohomology`, `HomologicalComplex.homologyFunctor`, `HomologicalComplex.HomologySequence.snakeInput`, `groupCohomology.cochainsFunctor`, `ShortComplex.SnakeInput.L₁'`, `ShortComplex.ShortExact.δ` — all **Mathlib** (needs_ours []). | **None available in CFT → verify-and-annotate.** All CFT wrappers on the path (`h0ShortComplex`, `invariantsToH1`, `resShortComplex`, `invariantsSESImage`, `invariantsSESCokernel`) already carry `@[implicit_reducible]` with `tagged` verdicts. The only real fix is upstream: a Mathlib lemma giving `(groupCohomology.mapShortComplex₃ hS rfl).X₁` as `groupCohomology X 0` reducibly. Keep the flag under its existing `upstream` annotation. |
+
+  ### Existing ledger state (cite / confirm — do not duplicate)
+  - **Annotation** (`dashboard/annotations.json`), key
+    `CFT.ClassFormations.RelativeTNDimShift::backward.isDefEq.respectTransparency=false::h0ShortComplex_exact`:
+    `cause: upstream`, `task: port-classformations-l08-2`, `date: 2026-10-05`,
+    `needs: [HomologicalComplex.homologyFunctor, groupCohomology, HomologicalComplex.HomologySequence.snakeInput, groupCohomology.cochainsFunctor, CategoryTheory.ShortComplex.SnakeInput.L₁', CategoryTheory.ShortComplex.ShortExact.δ]`.
+    Note records the measured marker-removal failure and the roadmap (Mathlib `mapShortComplex₃.X₁ ≅ groupCohomology X 0` reducibility).
+  - **Verdicts** (`dashboard/definitions/`): `CFT.ClassFormations.{h0ShortComplex, invariantsToH1, resShortComplex, invariantsSESImage, invariantsSESCokernel}.json`, each `verdict: tagged`, fix `@[implicit_reducible] on the definition`, evidence `.lake/seams2.json … hidden_needs_ours 0`, `task: port-classformations-l08-2`.
+  - Sibling `invMidMap_comp_invariantsToH1` carries **no** flag (it compiles without one; its residual seam is the same Mathlib-only set). Leave it.
+
+  ## Grouped plan (ordered by yield)
+
+  **Group 1 (only group) — the `h0ShortComplex_exact` snake-input seam.** Sites: line 438. Expected yield: 0 flags removed, 1 verified + annotation confirmed current. Plan:
+  1. Green baseline build.
+  2. Load-bearing re-check (the core of this task).
+  3. Confirm the five wrapper tags + verdicts are present and sufficient.
+  4. Seamcheck the module; confirm the row is `declared`, `needs_ours` empty, `needs` still equals the six Mathlib constants.
+  5. Keep the flag; refresh the annotation only if the measured `needs` drifted.
+
+  ## Procedure
+
+  0. **Read first:** TechDebt Part I **§8 "Defeq & transparency"** (lines ~934–1588; esp. "What a `respectTransparency` flag marks", the tagging method, and the **§C18 absorber test** `with_implicit`), skim **§10 `erw`** (line ~1664, not applicable here but it sets the order of preference) and **§13 proof golf** (line ~1880). Read Part III **§F40** (the policy), and **§F42/§F43** (the gate's `hidden ours` is a *change* measure — inventory the module's own rows from the seamcheck JSON, not the gate line).
+  1. **Baseline:** `lake build CFT.ClassFormations.RelativeTNDimShift` → green. Then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.RelativeTNDimShift` and read the `h0ShortComplex_exact` row (declared, `needs`, `needs_ours`) plus every other row — confirm `needs_ours` is empty on all of them.
+  2. **Verify load-bearing (group 1):** in a scratch copy, delete the `set_option backward.isDefEq.respectTransparency false in` at line 438 and rebuild. Expected failure: the second isoMk square's `simp only [Iso.trans_hom, Iso.app_hom, Iso.symm_hom, Iso.refl_hom, Category.assoc, Category.comp_id]` ('simp made no progress'; `(H0Iso …).symm : … ≅ H0 _` not type-correct at `.implicit`). If time permits, run the §C18 absorber test: wrap the closing `rfl`/`simp only` of each isoMk square in `set_option backward.isDefEq.respectTransparency true in with_implicit …` and confirm it fails. Record the exact error. Discard the scratch edit.
+  3. **Confirm wrappers:** verify `h0ShortComplex`, `invariantsToH1`, `resShortComplex`, `invariantsSESImage`, `invariantsSESCokernel` still carry `@[implicit_reducible]` and that their `dashboard/definitions/` verdicts are intact. Do not add or move any marker.
+  4. **Confirm/refresh annotation:** compare seamcheck's `needs` for the row against the annotation's six constants. If identical, leave the annotation as-is (it already names the Mathlib declarations and the roadmap). If the list drifted, update `needs`/`note` and set `task: port-debt-classformations-relativetndimshift-1`, `date: 2026-10-08`. No new verdict files are needed (nothing is newly tagged or given an API lemma); `sweep_erw.py run --files CFT/ClassFormations/RelativeTNDimShift.lean` is **not** used (there is no `erw`, and it is only ever allowed AFTER new tags/API lemmas).
+  5. **Gate:** run the gate as the orchestrator does — `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` scoped to the module (or `scripts/port-gate.sh`), and `python3 scripts/port_gate_check.py sigdiff port/cft` on the module.
+
+  ## Exit criteria
+  - `lake build CFT.ClassFormations.RelativeTNDimShift` green.
+  - **GATE PASS.**
+  - **hidden `ours` 0** (and list every undeclared row with non-empty `needs_ours` from the seamcheck JSON — expected: none).
+  - `set_option` and `erw` counts **strictly lower OR** every remaining site annotated with a cause the ledger can hold. Here the expected result is **1 set_option kept**, with its `upstream` annotation confirmed current and its five wrapper verdicts intact — the explicitly-allowed verify-and-annotate outcome.
+  - **`change` count not higher** than before (before = 0; must stay 0).
+  - `sigdiff` vs `port/cft` prints **rule 5 OK** (no statement/hypothesis change — the proof text should be unchanged).
+  - **Notes** record before/after counts (1 set_option, 0 erw, 0 change → unchanged), the per-site outcome table (site 438 → kept, `upstream`, load-bearing re-confirmed with the pasted `.implicit` error), and a **Lessons:** block of 1–5 bullets.
+
+  ## If a session runs out
+  Commit any green work (there should be none beyond possible annotation-text refresh), leave the task status **open**, and write `notes:` capturing: the baseline build/seamcheck result, the load-bearing re-check error (if reached), and what remains (e.g. gate run, sigdiff). Never leave the module un-building; never remove the flag without reproducing and recording its load-bearing failure.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/RelativeTNDimShift.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 0, "change": 0, "respectTransparency": 1, "heartbeats_or_recdepth": 0}.
+  Session 2026-10-08 (verify-and-annotate, outcome as designed):
+  Counts before -> after (comment-stripped): set_option core 1 -> 1, erw 0 -> 0, change 0 -> 0. No Lean edit.
+  Per-site outcome:
+  | line | decl | outcome | cause |
+  |---|---|---|---|
+  | 438 | h0ShortComplex_exact | KEPT, load-bearing re-confirmed | upstream (existing annotation, needs unchanged) |
+  Load-bearing evidence (scratch copy with line 438 deleted, `lake build CFT.ClassFormations.RelativeTNDimShift`):
+    error: CFT/ClassFormations/RelativeTNDimShift.lean:459:4: `simp` made no progress
+    Note: The target expression is not type-correct under the `implicit` transparency level ...
+      Application type mismatch: The argument (H0Iso (resShortComplex S N).X₂).symm
+      has type Iso (↧↥(resShortComplex S N).X₂.ρ.invariants) (H0 (resShortComplex S N).X₂)
+      but is expected to have type Iso ((resFunctor N.subtype ⋙ invariantsFunctor k ↥N).obj S.X₂) (mapShortComplex₃ ⋯ ⋯).X₁
+  Scratch edit discarded; module rebuilt green.
+  Seamcheck (.lake/seams.json): 16 checked, 9 FAIL, 1 declared (h0ShortComplex_exact, needs = the six Mathlib constants of the
+  annotation verbatim, needs_ours []), 8 hidden all upstream-only (hidden_needs_ours 0): invariantsSESCokernel_shortExact
+  [ShortComplex.kernelSequence], invMidMap_comp_invariantsToH1 [same six snake-input constants], finite_tateCohomology_shift_of_finite_middle
+  [LinearMap.toAddMonoidHom], invariantsCokernel_ker_eq / invariantsCokernelToH1_injective / invariantsSESImage_shortExact
+  [Rep.quotientToInvariantsFunctor], epi_invariantsMidMap_of_h1_isZero [Rep.quotientToInvariantsFunctor, Function.Injective],
+  finite_tateCohomology_iff_of_finite_third [LinearMap.toAddMonoidHom, tateCohomologyFunctor] — all Mathlib definitions.
+  Wrappers h0ShortComplex, invariantsToH1, resShortComplex, invariantsSESImage, invariantsSESCokernel: still @[implicit_reducible],
+  verdict files intact (tagged, port-classformations-l08-2). Annotation not touched (needs did not drift).
+  Lessons:
+  - Next time on a verify-and-annotate debt task, compare seamcheck's `needs` for the row to the annotation's list programmatically
+    (python over `.lake/seams.json` `modules[0].fails`) before deciding whether to refresh — identical lists mean no ledger edit at all.
+  - Next time, watch for `Rep.quotientToInvariantsFunctor` and `tateCohomologyFunctor` in `needs`: they are Mathlib plain defs
+    (Mathlib/RepresentationTheory/Invariants.lean, .../TateCohomology/Basic.lean), not ours, despite the CFT-sounding names.
+  harvested: port-slab-19-finalize

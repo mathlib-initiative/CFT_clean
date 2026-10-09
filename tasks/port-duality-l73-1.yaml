@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l73-1
 title: "Port 3 Duality module(s), import level 73, slab 19: CoordinateAgreementPos, FreeBijectivityOnePrimary, GeneralBijectivityPosDualSES"
-status: open
+status: complete
 priority: high
 depends_on: [port-duality-l01-1, port-duality-l09-1, port-duality-l54-2, port-duality-l68-1, port-duality-l69-1, port-duality-l71-1, port-duality-l72-1, port-triviality-l20-1]
 summary: "Port 3 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."
@@ -57,3 +57,25 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  Session 2026-10-02 (worktree_000668): all three modules ported, green, gate-clean.
+  - No retired names were hit. Deprecations fixed: `AddMonoid.IsTorsion` → `IsAddTorsion`; `dif_pos` in
+    `simp only` → `↓reduceDIte` with the hypothesis.
+  - GeneralBijectivityPosDualSES: the file-level `attribute [local instance 100000] Rep.hV2` was dead after
+    §C17 (global priority 1100) and is removed. `omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
+    [TotallyDisconnectedSpace G] in` on `dualSC_shortExact_of_pDivisible` (unusedSectionVars; drops four unused
+    instance binders, explicit arity unchanged). Extracted `exists_natAbs_smithNormalForm_a_eq_pow` (private) out
+    of the 117-line extension proof.
+  - FreeBijectivityOnePrimary: extracted `map_eq_zero_of_pow_nsmul_eq_zero_of_primaryComponent` and
+    `exists_pow_nsmul_primaryComponent_eq_zero` (private); replaced the hand-rolled `nsmul_app*` inductions by
+    `AddMonoidHom.nsmul_apply` / `ContinuousAddMonoidHom.nsmul_apply`.
+  - Tagged `CFT.Duality.IsPDivisible` `@[implicit_reducible]` (Prop abbreviation; verdict file written). No declared
+    seams; the remaining hidden seams are upstream/convention only.
+  Lessons:
+  - next time, when extracting a proof block that relied on a local `letI : Module ℤ N := N.module` diamond pin,
+    copy the pin into the extracted lemma, and prefer the zsmul form of the SNF relation (`Int.cast_smul_eq_zsmul`)
+    before rewriting with `zero_smul`/`simp` — under the pinned instance `rw [zero_smul]` and `simp` silently miss.
+  - next time, before keeping a local `(r • f) t = r • f t` induction, try `AddMonoidHom.nsmul_apply` /
+    `ContinuousAddMonoidHom.nsmul_apply` (found by `exact?`); it removed ~25 lines here.
+  - watch for `ContinuousAddMonoidHom.zero_apply`: it does not exist; use `ContinuousAddMonoidHom.coe_zero, Pi.zero_apply`.
+  harvested: port-slab-19-finalize

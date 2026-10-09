@@ -78,6 +78,9 @@ identification `Rep.res e_N (Zrep (G/U)) ≅ Zrep (Q)`
 `e_N = cofinalResidualQuotientEquiv U`.  This is the literal-`Zrep` A-argument the
 finite reciprocity heart requires, over `Q` (consumed by `-3-2-3`). -/
 -- blueprint.tex tn:nakayama-tate (A-side residual Zrep collapse over Q)
+-- `@[implicit_reducible]`: a transparent wrapper (`cofinalResidualZrepCollapseIso U ≪≫
+-- resTrivialIso _`), so consumers see through it at `.implicit` (PORT_STANDARD rule 3).
+@[implicit_reducible]
 noncomputable def cofinalResidualZrepCollapseIsoQ (U : OpenNormalSubgroup G) :
     Rep.quotientToInvariants (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G))
         ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))) ≅
@@ -100,7 +103,8 @@ noncomputable abbrev coeffModuleTateHomMap (C' : Rep ℤ Γ) {A₁ A₂ : Rep �
   (tateCohomologyFunctor (R := ℤ) (G := Γ) i).map ((MonoidalClosed.pre ψ.hom).app C')
 
 omit [DecidableEq Γ] in
--- BUMP: A.1 (`respectTransparency.types`): `nakayamaTateDualIso`/`MonoidalClosed.pre` carrier seam.
+-- Upstream carrier seam: `(MonoidalClosed.pre ψ.hom).app C'` lands in `(ihom A₁).obj C'`, used at
+-- the `(Rep.ihom A₁).obj C'` spelling of `evalPairing` (Mathlib `ihom` is a plain def).
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Naturality of the Nakayama cup pairing in the coefficient module `A`.**  For
 a `Rep`-iso `ψ : A₁ ≅ A₂` over the finite group `Γ`, transporting the Hom-side
@@ -147,7 +151,7 @@ lemma nakayamaPairing_coeffModuleIso_eq
   -- Both `nakayamaPairing` values equal the mixed-pairing value; combine.
   exact happ1.trans happ2.symm
 
--- BUMP: A.1 (`respectTransparency.types`): `nakayamaTateDualIso`/`MonoidalClosed.pre` carrier seam.
+-- Upstream seam: Mathlib's `CharacterModule` (plain def `A →+ AddCircle 1`) used as `→+`.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **CharacterModule-level A-module transport-naturality of `nakayamaTateDualIso`.**
 For a `Rep`-iso `ψ : A₁ ≅ A₂` over the finite group `Γ` and the class module `C'`
@@ -182,7 +186,6 @@ theorem nakayamaTateDualIso_coeffModuleIso_naturality
       tateCohomology C' 2 from by norm_num)).hom ?_
   exact nakayamaPairing_coeffModuleIso_eq C' ψ i x y
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Pontryagin-form A-module transport-naturality of
 `nakayamaTatePontryaginEquiv`** (the exact form `-3-2-3` chains).  For a `Rep`-iso
 `ψ : A₁ ≅ A₂` over the finite group `Γ` of `ℤ`-free f.g. modules and the fixed
@@ -215,17 +218,8 @@ theorem nakayamaTatePontryaginEquiv_coeffModuleIso_naturality
       ↥(tateCohomology A₂ (2 - i)) :=
     ((tateCohomologyFunctor (R := ℤ) (G := Γ) (2 - i)).map ψ.hom).hom.toAddMonoidHom with hg
   -- Unfold both `nakayamaTatePontryaginEquiv` through the definitional factorisation.
-  rw [show nakayamaTatePontryaginEquiv C' c hC hγ A₁ i
-        (Multiplicative.ofAdd ((coeffModuleTateHomMap C' ψ i).hom (Multiplicative.toAdd x)))
-      = characterModulePontryaginDualEquiv _
-          (Multiplicative.ofAdd
-            ((nakayamaTateDualIso C' c hC hγ A₁ i).toLinearEquiv.toAddEquiv
-              ((coeffModuleTateHomMap C' ψ i).hom (Multiplicative.toAdd x)))) from rfl,
-    show nakayamaTatePontryaginEquiv C' c hC hγ A₂ i x
-      = characterModulePontryaginDualEquiv _
-          (Multiplicative.ofAdd
-            ((nakayamaTateDualIso C' c hC hγ A₂ i).toLinearEquiv.toAddEquiv
-              (Multiplicative.toAdd x))) from rfl]
+  rw [nakayamaTatePontryaginEquiv_apply_eq_characterModule,
+    nakayamaTatePontryaginEquiv_apply_eq_characterModule, toAdd_ofAdd]
   -- Move `PontryaginDual.map` across the reconciliation to precomposition by `g`.
   rw [← characterModulePontryaginDualEquiv_naturality g
     ((nakayamaTateDualIso C' c hC hγ A₂ i).toLinearEquiv.toAddEquiv (Multiplicative.toAdd x))]

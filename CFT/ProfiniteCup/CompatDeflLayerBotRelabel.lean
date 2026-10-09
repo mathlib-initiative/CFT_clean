@@ -310,7 +310,6 @@ private lemma relabelφ_chain_termR (e : G₁ ≃* G₂) (D : DiagonalApprox k G
     reassoc_of% heq, relabelφ]
   simp only [Category.assoc]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Group-relabel transport of a diagonal approximation.** For a finite-group
 isomorphism `e : G₁ ≃* G₂` and a diagonal approximation `D` on the complete
 standard resolution of `G₂`, the family `relabelφ e D` — `D.φ` conjugated by the
@@ -321,8 +320,8 @@ blueprint.tex `prop:profinite-cup-compat` (v'-β): the group-relabel side of the
 ⊥-layer transport (used with `e := QuotientGroup.quotientBot`). -/
 -- Length (~95 lines, two field proofs of ~50 and ~40 lines): necessary. `port-source` assembled
 -- both fields in term mode (`congrArg`/`Category.assoc` calc chains) to avoid `rw` across the
--- `ι.hom.f ≫ R.map` junction; with `relabelφ`/`resTensorIso` tagged `@[implicit_reducible]` and
--- the declaration's marker, plain `rw` chains do it (session port-profinitecup-l28-1 cut the
+-- `ι.hom.f ≫ R.map` junction; with `relabelφ`/`resTensorIso` tagged `@[implicit_reducible]`,
+-- plain `rw` chains do it, with no transparency marker (session port-profinitecup-l28-1 cut the
 -- def and its two per-term lemmas `relabelφ_chain_termL/R` from ~580 to ~170 lines). What remains
 -- is the restated `hmid` (the `D.chain` expansion, ~25 lines of statement) and the augmentation
 -- tail; the per-term transports are already extracted. Strategy direct, not circular.
@@ -401,8 +400,10 @@ noncomputable def DiagonalApprox.relabel (e : G₁ ≃* G₂) (D : DiagonalAppro
           MonoidalCategory.tensorHom ε₂ ε₂ ≫ (λ_ (𝟙_ (Rep k G₂))).hom) = ε₁ :=
       (congrArg (fun m => ι.hom.f 0 ≫ R.map m) D.aug).trans hcov
     -- The tail, inside the image of `R`: `res` fixes the left unitor (the two unit objects are
-    -- defeq); under the declaration's `respectTransparency.types false` marker `rw [hstar]`
-    -- crosses the `mapHomologicalComplex`/`resFunctor.obj` junction (`port-source` needed an
+    -- defeq). Merge the tensor slots and apply `hstar` *before* trading the unitor for its
+    -- `R`-image (`hleft`): rewriting `hleft` first leaves a goal that is not type-correct at
+    -- `.implicit` (`R.obj (𝟙_ ⊗ 𝟙_)` against `trivial ⊗ trivial`) and the next `rw` finds no
+    -- occurrence; in this order no transparency marker is needed (`port-source` needed an
     -- extended rewrite).
     have htail :
         (resTensorIso e.toMonoidHom ((X₂).X 0) ((X₂).X 0)).hom ≫
@@ -411,7 +412,7 @@ noncomputable def DiagonalApprox.relabel (e : G₁ ≃* G₂) (D : DiagonalAppro
         = R.map (MonoidalCategory.tensorHom ε₂ ε₂ ≫ (λ_ (𝟙_ (Rep k G₂))).hom) := by
       have hleft : (λ_ (𝟙_ (Rep k G₁))).hom = R.map (λ_ (𝟙_ (Rep k G₂))).hom :=
         (res_leftUnitor_hom e.toMonoidHom (𝟙_ (Rep k G₂))).symm
-      rw [hleft, MonoidalCategory.tensorHom_comp_tensorHom_assoc, hstar]
+      rw [MonoidalCategory.tensorHom_comp_tensorHom_assoc, hstar, hleft]
       exact resTensorIso_hom_comp_map_tensorHom_assoc e.toMonoidHom ε₂ ε₂
         (λ_ (𝟙_ (Rep k G₂))).hom
     -- `relabelφ e D 0 0` in the `ι.hom.f 0 ≫ R.map (…)` shape (`0 + 0 = 0` definitionally).
@@ -429,7 +430,46 @@ noncomputable def DiagonalApprox.relabel (e : G₁ ≃* G₂) (D : DiagonalAppro
     (p q : ℤ) :
     (D.relabel e).φ p q = relabelφ e D p q := rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
+/-- **Naturality of the inverse identity comparison `resTensorIso`.**  `(res a ⊗ res b) ≫ τ⁻¹ =
+τ⁻¹ ≫ res (a ⊗ b)`; both sides are the underlying `a ⊗ b` map since `res` never changes carriers.
+Stated with *abstract* objects, like its siblings above. -/
+private lemma resTensorIso_inv_naturality {H G : Type u} [Group H] [Group G]
+    (f : H →* G) {A B A' B' : Rep k G} (a : A ⟶ A') (b : B ⟶ B') :
+    MonoidalCategory.tensorHom ((Rep.resFunctor f).map a) ((Rep.resFunctor f).map b)
+        ≫ (resTensorIso f A' B').inv
+      = (resTensorIso f A B).inv ≫ (Rep.resFunctor f).map (MonoidalCategory.tensorHom a b) := by
+  apply Rep.hom_ext
+  rfl
+
+/-- `cochainCup_relabel` with the transported pairing spelled through the identity comparison
+`resTensorIso` (so that its source is literally `res A ⊗ res B`).  `cochainCup_relabel` itself
+passes `(res e).map pairing`, whose source `res (A ⊗ B)` is only default-defeq to
+`res A ⊗ res B` (Mathlib's `Rep.res`/`Rep.of`), so its goal is not type-correct at `.implicit`
+and no `rw`/`simp` can match in it; stated this way every step below is a plain rewrite. -/
+private lemma cochainCup_relabel_aux (e : G₁ ≃* G₂) (D : DiagonalApprox k G₂)
+    {A B C : Rep k G₂} (pairing : A ⊗ B ⟶ C) (p q : ℤ)
+    (a : (X₂).X p ⟶ A) (b : (X₂).X q ⟶ B) :
+    cochainCup (D.relabel e)
+        ((resTensorIso e.toMonoidHom A B).inv ≫ (Rep.resFunctor e.toMonoidHom).map pairing) p q
+        ((completeStandardComplexRelabelIso e).hom.f p
+          ≫ (Rep.resFunctor e.toMonoidHom).map a)
+        ((completeStandardComplexRelabelIso e).hom.f q
+          ≫ (Rep.resFunctor e.toMonoidHom).map b)
+      = (completeStandardComplexRelabelIso e).hom.f (p + q)
+          ≫ (Rep.resFunctor e.toMonoidHom).map (cochainCup D pairing p q a b) := by
+  have hcancel : ∀ (r : ℤ) {Z : Rep k G₁}
+      (g : (Rep.resFunctor e.toMonoidHom).obj ((completeStandardComplex k G₂).X r) ⟶ Z),
+      (completeStandardComplexRelabelIso e).inv.f r
+          ≫ (completeStandardComplexRelabelIso e).hom.f r ≫ g = g := by
+    intro r Z g
+    rw [← Category.assoc, ← HomologicalComplex.comp_f, Iso.inv_hom_id, HomologicalComplex.id_f,
+      Category.id_comp]
+  rw [cochainCup_def D pairing, Functor.map_comp, Functor.map_comp]
+  simp only [cochainCup_def, DiagonalApprox.relabel_φ, relabelφ, Category.assoc,
+    MonoidalCategory.tensorHom_comp_tensorHom_assoc]
+  rw [hcancel, hcancel, reassoc_of% (resTensorIso_inv_naturality e.toMonoidHom a b),
+    Iso.hom_inv_id_assoc]
+
 /-- **The load-bearing cup relabel-commutation lemma.** For a finite-group
 isomorphism `e : G₁ ≃* G₂`, a diagonal approximation `D` on the complete standard
 resolution of `G₂`, a pairing `pairing : A ⊗ B ⟶ C` of `G₂`-modules and cochain
@@ -462,37 +502,8 @@ theorem cochainCup_relabel (e : G₁ ≃* G₂) (D : DiagonalApprox k G₂)
           ≫ (Rep.resFunctor e.toMonoidHom).map b)
       = (completeStandardComplexRelabelIso e).hom.f (p + q)
           ≫ (Rep.resFunctor e.toMonoidHom).map (cochainCup D pairing p q a b) := by
-  -- Unfold the cup on both sides and distribute the tensor product of the two
-  -- `ι.inv.f`/coefficient composites.
-  simp only [cochainCup_def, DiagonalApprox.relabel_φ, relabelφ, Category.assoc,
-    MonoidalCategory.tensorHom_comp_tensorHom_assoc]
-  -- Each coefficient factor is now `ι.inv.f r ≫ ι.hom.f r ≫ (res e).map ·`.  We cancel
-  -- `ι.inv.f r ≫ ι.hom.f r` at the *abstract* iso level via `Iso.inv_hom_id` (the identity
-  -- `𝟙 (((res e).mapHomologicalComplex _).obj X₂).X r`), stating the cancellation `hcancel`
-  -- with the continuation `g` typed on `(res e).obj (X₂.X r)` so its conclusion is exactly
-  -- `(res e).map ·`.
-  --
-  -- The junction is delicate: `ι.hom.f r`'s codomain `(((res e).mapHC _).obj X₂).X r` is only
-  -- *default*-defeq — not `instances`-reducibly equal — to `(res e).obj (X₂.X r)` (unfolding
-  -- `Functor.mapHomologicalComplex.obj.X` is a semireducible delta step), so plain `rw`/`simp`/
-  -- `conv` cannot even *match* the pattern `ι.inv.f r ≫ ι.hom.f r ≫ g` without the
-  -- declaration's `respectTransparency.types false` marker (removing it breaks this proof from
-  -- the `cochainCup_def` step on); with it, plain `rw` crosses the gap (`port-source` needed an
-  -- extended rewrite).
-  have hcancel : ∀ (r : ℤ) {Z : Rep k G₁}
-      (g : (Rep.resFunctor e.toMonoidHom).obj ((completeStandardComplex k G₂).X r) ⟶ Z),
-      (completeStandardComplexRelabelIso e).inv.f r
-          ≫ (completeStandardComplexRelabelIso e).hom.f r ≫ g = g := by
-    intro r Z g
-    rw [← Category.assoc, ← HomologicalComplex.comp_f, Iso.inv_hom_id, HomologicalComplex.id_f,
-      Category.id_comp]
-  rw [hcancel, hcancel]
-  -- Both sides are now `ι.hom.f (p+q) ≫ (res e).map (D.φ) ≫ resTensorIso.hom ≫
-  -- ((res e).map a ⊗ₘ (res e).map b) ≫ (res e).map pairing` resp. `≫ (res e).map (…cup…)`;
-  -- `resTensorIso.hom` absorbs the tensor of restricted morphisms into a restriction of a
-  -- tensor (`resTensorIso_hom_comp_map_tensorHom_assoc`), then `res e` functoriality finishes.
-  rw [resTensorIso_hom_comp_map_tensorHom_assoc]
-  rfl
+  -- `(resTensorIso _ A B).inv ≫ (res e).map pairing` is `(res e).map pairing` up to `𝟙 ≫ ·`.
+  exact cochainCup_relabel_aux e D pairing p q a b
 
 end Relabel
 

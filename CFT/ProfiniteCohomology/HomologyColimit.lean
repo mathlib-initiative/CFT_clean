@@ -111,7 +111,6 @@ noncomputable instance shortComplexFunctor_preservesColimitsOfShape (n : ℕ) :
       (colimit.isColimit F)
 
 -- blueprint.tex profinite-cohom:colim (homology in `J ⥤ ModuleCat k` is pointwise)
-set_option backward.isDefEq.respectTransparency false in
 /-- **Pointwise homology in the functor category `J ⥤ ModuleCat k`.**
 
 The homology of a short complex of `J`-diagrams is computed pointwise: under the
@@ -135,56 +134,114 @@ noncomputable def homologyPointwiseIso :
   NatIso.ofComponents
     (fun S => NatIso.ofComponents
       (fun j => S.mapHomologyIso ((evaluation J (ModuleCat.{u} k)).obj j))
-      (by
-        intro j j' f
-        have hmap : ((ShortComplex.FunctorEquivalence.functor J (ModuleCat.{u} k) ⋙
-            (Functor.whiskeringRight J (ShortComplex (ModuleCat.{u} k)) (ModuleCat.{u} k)).obj
-              (ShortComplex.homologyFunctor (ModuleCat.{u} k))).obj S).map f =
-            ShortComplex.homologyMap (S.mapNatTrans ((evaluation J (ModuleCat.{u} k)).map f)) := rfl
-        rw [hmap, ShortComplex.homologyMap_mapNatTrans, Category.assoc,
-          Category.assoc, Iso.inv_hom_id, Category.comp_id]
-        rfl))
-    (by
-      intro S S' φ
-      apply NatTrans.ext
-      funext j
-      have hmap : ((ShortComplex.FunctorEquivalence.functor J (ModuleCat.{u} k) ⋙
-          (Functor.whiskeringRight J (ShortComplex (ModuleCat.{u} k)) (ModuleCat.{u} k)).obj
-            (ShortComplex.homologyFunctor (ModuleCat.{u} k))).map φ).app j =
-          ShortComplex.homologyMap
-            (((evaluation J (ModuleCat.{u} k)).obj j).mapShortComplex.map φ) := rfl
-      simp only [NatTrans.comp_app, NatIso.ofComponents_hom_app]
-      rw [hmap]
-      exact ShortComplex.mapHomologyIso_hom_naturality φ ((evaluation J (ModuleCat.{u} k)).obj j))
+      -- Stated at the `S.map`/`homologyMap` spelling; the goal is that up to unfolding Mathlib's
+      -- `homologyFunctor` and `ShortComplex.FunctorEquivalence.functor`.
+      (fun {j j'} f => by
+        have h := ShortComplex.homologyMap_mapNatTrans S ((evaluation J (ModuleCat.{u} k)).map f)
+        exact (by rw [h, Category.assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id] :
+          ShortComplex.homologyMap (S.mapNatTrans ((evaluation J _).map f)) ≫
+              (S.mapHomologyIso ((evaluation J (ModuleCat.{u} k)).obj j')).hom =
+            (S.mapHomologyIso ((evaluation J (ModuleCat.{u} k)).obj j)).hom ≫
+              ((evaluation J _).map f).app S.homology)))
+    (fun {S S'} φ => NatTrans.ext <| funext fun j =>
+       ShortComplex.mapHomologyIso_hom_naturality φ ((evaluation J (ModuleCat.{u} k)).obj j))
+
+omit [IsFiltered J] in
+/-- The `(S, j)`-component of `homologyPointwiseIso` is `S.mapHomologyIso (evaluation j)`. -/
+@[simp]
+lemma homologyPointwiseIso_hom_app_app (S : ShortComplex (J ⥤ ModuleCat.{u} k)) (j : J) :
+    ((homologyPointwiseIso J).hom.app S).app j =
+      (S.mapHomologyIso ((evaluation J (ModuleCat.{u} k)).obj j)).hom := by
+  rw [homologyPointwiseIso.eq_1]
+  simp only [NatIso.ofComponents_hom_app]
+  exact NatIso.ofComponents_hom_app _ _ j
+
+omit [IsFiltered J] in
+/-- The `(S, j)`-component of the inverse of `homologyPointwiseIso` (the `δ` component). -/
+@[simp]
+lemma homologyPointwiseIso_inv_app_app (S : ShortComplex (J ⥤ ModuleCat.{u} k)) (j : J) :
+    ((homologyPointwiseIso J).inv.app S).app j =
+      (S.mapHomologyIso ((evaluation J (ModuleCat.{u} k)).obj j)).inv := by
+  rw [homologyPointwiseIso.eq_1]
+  simp only [NatIso.ofComponents_inv_app]
+  exact NatIso.ofComponents_inv_app _ _ j
+
+omit [IsFiltered J] in
+/-- `colim` applied to the `δ` component, restricted along the `j`-th colimit inclusion. -/
+lemma ι_colimMap_homologyPointwiseIso_inv_app (S : ShortComplex (J ⥤ ModuleCat.{u} k)) (j : J) :
+    colimit.ι S.homology j ≫ colim.map ((homologyPointwiseIso J).inv.app S) =
+      (S.mapHomologyIso ((evaluation J (ModuleCat.{u} k)).obj j)).inv ≫
+        colimit.ι ((ShortComplex.FunctorEquivalence.functor J (ModuleCat.{u} k)).obj S ⋙
+          ShortComplex.homologyFunctor (ModuleCat.{u} k)) j := by
+  rw [← homologyPointwiseIso_inv_app_app]
+  exact ι_colimMap _ _
+
+/-- The cocone on `E.functor.obj S` with point `colim.mapShortComplex.obj S` and legs
+`S.mapNatTrans (colim.ι j)`. -/
+@[implicit_reducible, simps]
+noncomputable def mapShortComplexCocone (S : ShortComplex (J ⥤ ModuleCat.{u} k)) :
+    Cocone ((ShortComplex.FunctorEquivalence.functor J (ModuleCat.{u} k)).obj S) where
+  pt := (colim (J := J) (C := ModuleCat.{u} k)).mapShortComplex.obj S
+  ι :=
+    { app := fun j => S.mapNatTrans (colim.ι (C := ModuleCat.{u} k) j)
+      naturality := fun j j' f =>
+        (by apply ShortComplex.hom_ext <;> simp [colim.ι_app] :
+          S.mapNatTrans ((evaluation J (ModuleCat.{u} k)).map f) ≫
+              S.mapNatTrans (colim.ι (C := ModuleCat.{u} k) j') =
+            S.mapNatTrans (colim.ι (C := ModuleCat.{u} k) j) ≫ 𝟙 _) }
+
+/-- `mapShortComplexCocone S` is a colimit cocone: its three projections are the colimit
+cocones of `S.X₁`, `S.X₂`, `S.X₃`. -/
+noncomputable def isColimitMapShortComplexCocone (S : ShortComplex (J ⥤ ModuleCat.{u} k)) :
+    IsColimit (mapShortComplexCocone J S) :=
+  ShortComplex.isColimitOfIsColimitπ _
+    ((IsColimit.equivOfNatIsoOfIso (NatIso.ofComponents (fun _ => Iso.refl _) (by simp)) _ _
+      (Cocone.ext (Iso.refl _) (by simp))) (colimit.isColimit S.X₁))
+    ((IsColimit.equivOfNatIsoOfIso (NatIso.ofComponents (fun _ => Iso.refl _) (by simp)) _ _
+      (Cocone.ext (Iso.refl _) (by simp))) (colimit.isColimit S.X₂))
+    ((IsColimit.equivOfNatIsoOfIso (NatIso.ofComponents (fun _ => Iso.refl _) (by simp)) _ _
+      (Cocone.ext (Iso.refl _) (by simp))) (colimit.isColimit S.X₃))
 
 -- blueprint.tex profinite-cohom:colim (colimits in `ShortComplex` are componentwise)
-set_option backward.isDefEq.respectTransparency false in
 /-- **Componentwise colimits in `ShortComplex (ModuleCat k)`** (the `β` step).
 
 Under the equivalence `E := ShortComplex.functorEquivalence J (ModuleCat k)`, the
 colimit functor `colim` on `J ⥤ ShortComplex (ModuleCat k)` corresponds to
 `colim.mapShortComplex` on `ShortComplex (J ⥤ ModuleCat k)`: colimits in
 `ShortComplex C` are computed componentwise. The component at `S` is the canonical
-iso between `colimit (E.functor.obj S)` and the componentwise colimit cocone
-`ShortComplex.colimitCocone`, whose point is definitionally `colim.mapShortComplex.obj S`.
+iso `colimit.isoColimitCocone` between `colimit (E.functor.obj S)` and the point
+`colim.mapShortComplex.obj S` of the colimit cocone `mapShortComplexCocone J S`.
 This is the `β` step of the AB5-core proof (`profinite-cohom:colim`). -/
 noncomputable def colimitMapShortComplexIso :
     ShortComplex.FunctorEquivalence.functor J (ModuleCat.{u} k) ⋙
         colim (J := J) (C := ShortComplex (ModuleCat.{u} k)) ≅
       (colim (J := J) (C := ModuleCat.{u} k)).mapShortComplex :=
   NatIso.ofComponents
-    (fun S =>
-      IsColimit.coconePointUniqueUpToIso
-        (colimit.isColimit (ShortComplex.FunctorEquivalence.functor J _ |>.obj S))
-        (ShortComplex.isColimitColimitCocone
-          (ShortComplex.FunctorEquivalence.functor J _ |>.obj S)))
-    (by
-      intro S S' φ
+    (fun S => colimit.isoColimitCocone ⟨_, isColimitMapShortComplexCocone J S⟩)
+    (fun {S S'} φ => by
       apply colimit.hom_ext
       intro j
-      apply ShortComplex.hom_ext <;>
-        · simp [ShortComplex.colimitCocone, ShortComplex.π₁, ShortComplex.π₂, ShortComplex.π₃]
-          rfl)
+      dsimp only [Functor.comp_obj, colim_obj, Functor.comp_map, colim_map]
+      rw [ι_colimMap_assoc, colimit.isoColimitCocone_ι_hom, colimit.isoColimitCocone_ι_hom_assoc]
+      apply ShortComplex.hom_ext
+      · rw [ShortComplex.comp_τ₁, ShortComplex.comp_τ₁]
+        exact (ι_colimMap _ _).symm
+      · rw [ShortComplex.comp_τ₂, ShortComplex.comp_τ₂]
+        exact (ι_colimMap _ _).symm
+      · rw [ShortComplex.comp_τ₃, ShortComplex.comp_τ₃]
+        exact (ι_colimMap _ _).symm)
+
+omit [IsFiltered J] in
+/-- The `β` leg: the `j`-th colimit inclusion followed by the `β` component is the
+componentwise cocone leg `S.mapNatTrans (colim.ι j)`. -/
+lemma ι_colimitMapShortComplexIso_hom_app (S : ShortComplex (J ⥤ ModuleCat.{u} k)) (j : J) :
+    colimit.ι ((ShortComplex.FunctorEquivalence.functor J (ModuleCat.{u} k)).obj S) j ≫
+        (colimitMapShortComplexIso J).hom.app S =
+      S.mapNatTrans (colim.ι (C := ModuleCat.{u} k) j) := by
+  rw [colimitMapShortComplexIso.eq_1]
+  simp only [NatIso.ofComponents_hom_app]
+  rw [colimit.isoColimitCocone_ι_hom]
+  rfl
 
 -- blueprint.tex profinite-cohom:colim (assembly of the AB5-core natural iso)
 /-- **Assembly of the AB5-core natural isomorphism** (the `θ` step).
@@ -220,8 +277,6 @@ noncomputable def homologyColimitIso :
   (E.invFunIdAssoc _).symm ≪≫ Functor.isoWhiskerLeft E.inverse θ'' ≪≫ E.invFunIdAssoc _
 
 -- blueprint.tex profinite-cohom:colim (object-level AB5 core, before transport)
--- The `β`/`δ` transport elaborates heavy `ShortComplex`/functor-category defeqs.
-set_option backward.isDefEq.respectTransparency false in
 /-- **Object-level AB5 core.** For a short complex `S` of `J`-diagrams, the
 colimit comparison map `colimit (E.functor.obj S ⋙ H) ⟶ H (colimit (E.functor.obj S))`
 is an isomorphism (`E := ShortComplex.functorEquivalence J (ModuleCat k)`,
@@ -253,29 +308,24 @@ lemma post_functorObj_isIso (S : ShortComplex (J ⥤ ModuleCat.{u} k)) :
     apply colimit.hom_ext
     intro j
     rw [Category.comp_id, ← Category.assoc, colimit.ι_post]
-    -- `colimit.ι F₀ j` composed with the `β`-component is the componentwise cocone
-    -- leg, which is `S.mapNatTrans (colim.ι j)`.
-    have hβ : colimit.ι F₀ j ≫ (colimitMapShortComplexIso J).hom.app S
-        = S.mapNatTrans (colim.ι (C := ModuleCat.{u} k) j) := by
-      simp only [colimitMapShortComplexIso, NatIso.ofComponents_hom_app]
-      exact IsColimit.comp_coconePointUniqueUpToIso_hom _ _ j
-    -- The `δ`-component at `j` is the inverse of `S.mapHomologyIso (evaluation j)`.
-    have hφ : ((homologyPointwiseIso J).inv.app S).app j
-        = (S.mapHomologyIso ((evaluation J (ModuleCat.{u} k)).obj j)).inv := by
-      simp only [homologyPointwiseIso, NatIso.ofComponents_inv_app]
-    change (ShortComplex.homologyFunctor (ModuleCat.{u} k)).map (colimit.ι F₀ j) ≫
-        ((ShortComplex.homologyFunctor (ModuleCat.{u} k)).map
-            ((colimitMapShortComplexIso J).hom.app S) ≫
+    simp only [gIso, Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom]
+    rw [← Functor.map_comp_assoc, ι_colimitMapShortComplexIso_hom_app]
+    have key : ShortComplex.homologyMap (S.mapNatTrans (colim.ι (C := ModuleCat.{u} k) j)) ≫
+        (S.mapHomologyIso (colim (J := J) (C := ModuleCat.{u} k))).hom =
+          (S.mapHomologyIso ((evaluation J (ModuleCat.{u} k)).obj j)).hom ≫
+            colimit.ι S.homology j := by
+      rw [ShortComplex.homologyMap_mapNatTrans, Category.assoc, Category.assoc, Iso.inv_hom_id,
+        Category.comp_id, colim.ι_app]
+    -- The goal and this statement differ only by unfolding Mathlib's `homologyFunctor`
+    -- (`(homologyFunctor C).map f = homologyMap f`, no API lemma upstream) and
+    -- `ShortComplex.FunctorEquivalence.functor`; seamcheck: needs only those two (upstream).
+    exact (by
+        rw [← Category.assoc, key, Category.assoc, ι_colimMap_homologyPointwiseIso_inv_app]
+        exact Iso.hom_inv_id_assoc _ _ :
+      ShortComplex.homologyMap (S.mapNatTrans (colim.ι (C := ModuleCat.{u} k) j)) ≫
           (S.mapHomologyIso (colim (J := J) (C := ModuleCat.{u} k))).hom ≫
-            (colim (J := J) (C := ModuleCat.{u} k)).map
-              ((homologyPointwiseIso J).inv.app S)) = _
-    rw [← Category.assoc, ← Functor.map_comp, hβ]
-    rw [show (ShortComplex.homologyFunctor (ModuleCat.{u} k)).map
-            (S.mapNatTrans (colim.ι (C := ModuleCat.{u} k) j))
-          = ShortComplex.homologyMap (S.mapNatTrans (colim.ι (C := ModuleCat.{u} k) j)) from rfl,
-      ShortComplex.homologyMap_mapNatTrans, Category.assoc, Category.assoc,
-      Iso.inv_hom_id_assoc, colim.ι_app, colimit.ι_map, hφ, Iso.hom_inv_id_assoc]
-    rfl
+            colim.map ((homologyPointwiseIso J).inv.app S) =
+        colimit.ι (F₀ ⋙ ShortComplex.homologyFunctor (ModuleCat.{u} k)) j)
   have : IsIso (colimit.post F₀ (ShortComplex.homologyFunctor (ModuleCat.{u} k)) ≫ gIso.hom) := by
     rw [hpost]; infer_instance
   exact IsIso.of_isIso_comp_right

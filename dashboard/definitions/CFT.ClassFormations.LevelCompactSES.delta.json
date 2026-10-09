@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.LevelCompactSES.delta",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (CFT/ClassFormations/TateLESFiveLemmaPackage.lean); dependents TateLESDeltaRung, TerminalSegmentCorrected, GeneralBijectivityLadder rebuilt green",
+   "outcome": "seam removed",
+   "evidence": "seamcheck CFT.Duality.GeneralBijectivityLadder (python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Duality.GeneralBijectivityLadder): before needs_ours of ladderSquareJ/ladderSquareIota/ladderThetaF_bijective/ladderThetaR_bijective/ladderThetaA_deltaDegreeBridge/ladderSquare2 = {ladderThetaA, ladderThetaF, ladderThetaR, ladderMapGrho, ladderMapGpi, ladderMapF2, LevelCompactSES.delta, dualLevelCompactSES, tateDual}; after: needs_ours = [] for every theorem of the module"
+  }
+ ],
+ "reason": "Pure alias `S.delta n hn := tateδLES A' A A'' S.i S.j … n hn` (projections of the bundle fed to the existing connecting map): a transparent wrapper. With the tag it no longer appears in `ladderSquare2`'s needs.",
+ "task": "port-duality-l75-1",
+ "date": "2026-10-07"
+}

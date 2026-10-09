@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.addPontryaginDualCongr",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "rfl API lemma `CFT.Duality.toMul_addPontryaginDualCongr` (value = `PontryaginDual.map (multiplicativeCtsHom e.toAddMonoidHom) (toMul z)`), stated in CFT/Duality/FreeBijectivityOne.lean; `algDualPontryaginEquiv_symm_addPontryaginDualCongr` rewrites with it instead of a defeq `have … := rfl`",
+   "outcome": "worked",
+   "evidence": "seamcheck CFT.Duality.FreeBijectivityOne: algDualPontryaginEquiv_symm_addPontryaginDualCongr needs_ours [addPontryaginDualCongr] -> [] (residual Mathlib-only: AddEquiv.toMultiplicativeLeft)"
+  }
+ ],
+ "reason": "`MulEquiv.toAdditive` of a structure built from `PontryaginDual.map` with inverse-law proofs — a construction, not a pure relabel; consumers need only its value. The lemma lives in its only consumer module (CFT/Duality/FreeBijectivityOne.lean) to keep this contribution from re-measuring the 1141-line `ClassFormations.Reciprocity` in the gate; move it next to the definition when that module is next touched.",
+ "task": "port-duality-l71-1",
+ "date": "2026-10-08"
+}

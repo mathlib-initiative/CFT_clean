@@ -6,9 +6,14 @@
    "fix": "`@[implicit_reducible]` on the definition in its defining module CFT/ClassFormations/CofinalLayerHomTNNonposRecon.lean; rebuilt dependents",
    "outcome": "evalPairing_gen_compatiblePair_groupIso (CFT.FiniteReciprocity.NakayamaPairingGroupIso): needs_ours [ihomPreIso, cupCoeff] -> [cupCoeff]; full build green",
    "evidence": "python3 -c 'import seamprobe; seamprobe.probe(\"CFT.FiniteReciprocity.NakayamaPairingGroupIso\", [\"evalPairing_gen_compatiblePair_groupIso\"])' (sys.path scripts/) before/after the tag"
+  },
+  {
+   "fix": "additional API lemma `ihomPreIso_hom_hom_apply_ihom` (CofinalLayerHomTNNonposRecon): `ihomPreIso_hom_hom_apply` stated at the `Rep.ihom`-spelled source carrier with explicit `DFunLike.coe`/`Rep.Hom.hom` arguments and no `show … from` cast (mirrors CFT.FiniteReciprocity.ihomPreIso_hom_hom_apply_ihom, which is not in StepC's import closure)",
+   "outcome": "`erw [ihomPreIso_hom_hom_apply]` in CofinalLayerHomTNNonposStepC.fixedRepMap_ihomTrivialObjIso_comp_evalZC replaced by plain `rw [ihomPreIso_hom_hom_apply_ihom]`; module green",
+   "evidence": "lake build CFT.ClassFormations.CofinalLayerHomTNNonposStepC"
   }
  ],
  "reason": "Transparent wrapper: an `Iso` whose `hom`/`inv` are the known Mathlib maps `(MonoidalClosed.pre e.hom).app Z` / `(MonoidalClosed.pre e.inv).app Z`, plus the two inverse-law proofs; consumers keep the pointwise API `ihomPreIso_hom_hom_apply`.",
- "task": "port-finitereciprocity-l57-1",
- "date": "2026-10-07"
+ "task": "port-debt-classformations-cofinallayerhomtnnonposstepc-1",
+ "date": "2026-10-08"
 }

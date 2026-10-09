@@ -152,7 +152,6 @@ def DeflationCompatiblePairSquare (i : ℤ) (hi : i ≤ 0) : Prop :=
           ≫ (tateCohomologyIsoOfCompatiblePair (quotRelabelEquiv e U₂)
               (fixedRepCompatIso e U₂ φ) i).hom
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Degree `0` clause** of the deflation/compatible-pair-relabel square
 (`i = 0`; deflation is `deflationTateZero`, the identity on invariants). -/
 -- blueprint.tex profinite-cohom:deflation (deflation vs relabel, degree 0 clause)
@@ -181,7 +180,13 @@ theorem deflation_compatiblePair_naturality_zero (i : ℤ) (hi : i ≤ 0) (h0 : 
   apply LinearMap.ext
   intro z
   simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply]
-  congr 1
+  -- Compare carriers in `A.V`: both sides are `φ.hom` of `z` (carrier lemmas of
+  -- `compatibleInvariantsMap`/`fixedRepCompatIso`; `invariantsInclToFixed` is transparent).
+  refine congrArg _ ?_
+  apply Subtype.ext
+  apply Subtype.ext
+  rw [compatibleInvariantsMap_coe, fixedRepCompatIso_hom_apply_coe]
+  exact compatibleInvariantsMap_coe e φ z
 
 /-- Telescoping helper for the degree `-1` clause: insert `M.inv ≫ M.hom` after the first two
 factors of a composite `a ≫ b ≫ c`. -/
@@ -207,7 +212,6 @@ theorem coeffNormNormKer_compatibleNormKerMap (x : normKer B) :
   rw [Rep.inv_hom_apply, Rep.hom_inv_apply] at h
   exact h.symm
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Degree `-1` clause** of the deflation/compatible-pair-relabel square
 (`i = -1`; deflation is `deflationTateNegOne`, the coefficient norm `N_U`). -/
 -- blueprint.tex profinite-cohom:deflation (deflation vs relabel, degree -1 clause)
@@ -245,9 +249,12 @@ theorem deflation_compatiblePair_naturality_negOne (i : ℤ) (hi : i ≤ 0) (h1 
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro z
-  obtain ⟨w, rfl⟩ := Submodule.Quotient.mk_surjective _ z
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
-  exact congrArg Submodule.Quotient.mk (hkey w)
+  -- `induction_on`, not `mk_surjective _ z`: applying a `Function.Surjective` hypothesis
+  -- unfolds that plain `def` (seamcheck `NOT-A-PI`).
+  induction z using Submodule.Quotient.induction_on with | H w => ?_
+  simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply]
+  rw [Submodule.mapQ_apply, Submodule.mapQ_apply, Submodule.mapQ_apply, Submodule.mapQ_apply,
+    hkey]
 
 /-- **Degree `≤ -2` clause** of the deflation/compatible-pair-relabel square
 (`i ≤ -2`; deflation is `deflationTateNeg`, homology duality + coinflation +

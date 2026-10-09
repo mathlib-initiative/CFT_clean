@@ -1,0 +1,131 @@
+schema_version: '1'
+id: port-debt-classformations-tatelesstatement-1
+title: 'Debt reduction: TateLESStatement — 3 set_option, 0 erw: tag the limit-complex wrapper + bridge the cross-family flexibilityLimit
+  defeq, else annotate'
+status: complete
+priority: default
+depends_on: []
+summary: 'TateLESStatement.lean carries 3 scoped `backward.isDefEq.respectTransparency.types false` flags (lines 225/626/731)
+  on the three profinite-to-limit ShortComplex isos tateLESAMiddleIso / tateLESA''''Iso / tateLESA''''ZeroIso; there are no
+  erw and no change tactics. All three sit on one root clash: each term iso `.trans`-composes `flexibility` (a FlexibleFamily
+  iso) with `unFlexibilityLimitRestrictedIso` (a UNFlexibleFamily iso), so it needs `FlexibleFamily.flexibilityLimit (univNormFamily/flexibleFamilyResidual
+  …) ≡ UNFlexibleFamily.flexibilityLimit (unUnivNormFamily/unResidualFamily …)` — a defeq spanning two structure types that
+  only agree after a deep unfold to the shared `sub = layerUniversalNorms`. Every family and every flexibilityDiagram/flexibilityLimit/residualRep
+  wrapper is ALREADY tagged @[implicit_reducible] with verdicts, so the only untagged wrapper left is tateLESAMiddleLimitComplex
+  (site-1 RHS). Plan: tag that wrapper first; then add explicit term-mode cross-family bridge isos so each `.trans` composes
+  at the goal spelling without the flag; annotate (construction — the CFT load-bearing set already has verdicts; or upstream
+  per the GeneralDegreeInclusionSquare precedent) any flag that survives the per-definition budget, since this module has
+  no annotations today. Exit: build green, GATE PASS, hidden ours 0, set_option count strictly lower OR every survivor annotated,
+  change still 0, sigdiff rule 5 OK.'
+description: |
+  # Debt reduction — CFT/ClassFormations/TateLESStatement.lean
+
+  **Task id:** `port-debt-classformations-tatelesstatement-1`
+  **Module:** `CFT/ClassFormations/TateLESStatement.lean` (871 lines, landed on `port/cft`)
+  **Counts before:** `set_option` (scoped core, non-linter) = **3** (all `backward.isDefEq.respectTransparency.types false`, lines 225 / 626 / 731) · `erw` = **0** · `change` = **0** · `maxHeartbeats`/`maxRecDepth` = **0**.
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle agents reduce `set_option`/`erw` debt on landed modules, and **reduction is NOT hiding the debt** — a site counts only when the line is gone *and* the proof is honest at standard transparency.
+
+  ## The no-hiding test (a reduction must pass all of these)
+  - The flag line is gone AND the proof is honest at `.implicit`; it is **not** replaced by a `change`/`show`-only bridge (the dashboard counts `change` as soft debt — it must not rise above 0 here).
+  - **If you introduce a bridge iso (Group 2), the bridge itself must be honest at `.implicit`, not merely at default transparency.** A separate `private def bridge : X ≅ Y := Iso.refl _`/`eqToIso …` whose defeq holds only at `.default` is a *relocation*, not a removal: the main def's `with_implicit` absorber test treats the bridge as an opaque already-typed `X ≅ Y` and so passes without re-checking it, and a term-mode `:=` body is invisible to seamcheck (TechDebt Part II §8, `port-cup-l22-1-1`). To count the removal you must EITHER inline the bridge into the absorber-tested closer (so `with_implicit` re-elaborates the bridge at `.implicit`) OR independently verify the bridge body (seamprobe / a `with_implicit`-wrapped check) introduces no hidden `ours` seam and typechecks at `.implicit`. If the bridge elaborates only at default transparency, it is NOT a reduction — annotate the site (Group 4) instead.
+  - No `erw`↔flag swap (N/A, 0 erw) and no flag↔`erw` swap.
+  - No marker moved onto a definition (def-level markers are §P3 debt), no file-level option, no `sorry`. (Tagging the transparent wrapper `tateLESAMiddleLimitComplex` `@[implicit_reducible]` + a verdict is the *approved* F40 "fix at the definition" route, not marker-moving: it makes a genuinely transparent `ShortComplex.mk` wrapper reducible, it does not relocate the flag onto a family/diagram def.)
+  - No `simp`/`unfold` of one of our own defs that seamcheck then reports as a hidden `ours` seam (hidden `ours` must stay **0**).
+  - No statement/hypothesis change: `python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/TateLESStatement.lean` must print `rule 5 OK`.
+
+  ## What is here
+  Three `ShortComplex.isoMk` constructions, each carrying one `respectTransparency.types false` flag, that identify a profinite Tate short complex with its flexibility-limit model:
+
+  | Line | Declaration (decl line) | Kind | RHS of the iso | Root clash |
+  |---|---|---|---|---|
+  | 225 | `tateLESAMiddleIso` (238) | `respectTransparency.types` | `tateLESAMiddleLimitComplex …` (named def, line 121, **untagged**) | (a) untagged RHS wrapper **and** (b) cross-family `flexibilityLimit` defeq |
+  | 626 | `tateLESA''Iso` (644) | `respectTransparency.types` | inline `ShortComplex.mk (limMap unTateMiddlej) (limMap unTateδLeg) _` | (b) cross-family `flexibilityLimit` defeq (δ-side combinators already extract the unfold) |
+  | 731 | `tateLESA''ZeroIso` (759) | `respectTransparency.types` | inline `ShortComplex.mk (limMap unTateA''Zeroα) (limMap unSnakeδFactoredNatTrans) _` | (b) cross-family defeq (left/middle) **plus** degree-0 terminal `tateδZeroSnake*` / `Functor.Initial.limitIso` / `eqToIso` spellings |
+
+  ### The single root cause (clash b), verified
+  Each term iso is `τᵢ = (flexibility hA F_flex …).trans (unFlexibilityLimitRestrictedIso A'' j h F_un …).symm`, where
+  - `flexibility … : tateProfinite · n ≅ (F_flex : FlexibleFamily).flexibilityLimit n hn`  (`CFT/ClassFormations/TateLES.lean:52`)
+  - `unFlexibilityLimitRestrictedIso … : limit (ι ⋙ (F_un : UNFlexibleFamily).flexibilityDiagram) ≅ (F_un).flexibilityLimit`  (`CFT/ClassFormations/UNSurjectivityColumnCofinal.lean:120`)
+
+  so `.trans` forces, e.g. for the middle (A) term,
+  `FlexibleFamily.flexibilityLimit (univNormFamily A) n hn ≡ UNFlexibleFamily.flexibilityLimit (unUnivNormFamily A) n hn`
+  (and the A''-term `univNormFamily A''`↔`unUnivNormFamily A''`, the A'-term `flexibleFamilyResidual …`↔`unResidualFamily …`).
+  Both families have `sub U = layerUniversalNorms A U` by `rfl` (`univNormFamily_sub`/`unUnivNormFamily_sub` are both `rfl`), and **every** piece in the unfold chain is already `@[implicit_reducible]` with a verdict: `univNormFamily`, `unUnivNormFamily`, `unResidualFamily`, `flexibleFamilyResidual`, `FlexibleFamily|UNFlexibleFamily.flexibilityDiagram`, `…flexibilityLimit`, `…residualRep`, `unTateMiddleF₁/F₂/F₃`. Confirmed by reading the bodies: in both structures `flexibilityLimit F i hi := limit (F.flexibilityDiagram i hi)` and `flexibilityDiagram.obj U := (tateCohomologyFunctor i).obj (F.residualRep U)`. The defeq is therefore honest; it merely spans two distinct `Functor` structure types down through Mathlib's `limit`/`tateCohomologyFunctor`/`Rep.subrepresentation` applied to after-unfold-identical arguments, which is why `.types false` (raising the metavariable-assignment-type check to `.default`) is load-bearing. **The ordinary tag route for the family chain is already exhausted** — the remaining honest levers are the one untagged wrapper (`tateLESAMiddleLimitComplex`), a stated/term-mode bridge iso at the goal spelling *that is itself honest at `.implicit`*, or an annotation. Because this is the same mechanism as `CFT.ClassFormations.GeneralDegreeInclusionSquare` (resolved by an `upstream` annotation, `needs: [groupHomology.functor]`), expect the likely honest outcome to be annotation (Group 4), not removal.
+
+  Dashboard state to rely on (verified): **no annotations** exist for this module (`dashboard/annotations.json` has no key `CFT.ClassFormations.TateLESStatement`), and verdict files already exist for `tateLESComplexA`/`A'`/`A''` (all `tagged`) and for the whole family chain above (`univNormFamily`, `unUnivNormFamily`, `unResidualFamily`, `flexibleFamilyResidual`, `FlexibleFamily|UNFlexibleFamily.flexibilityDiagram/flexibilityLimit/flexibilityLimitπ`, `unFlexibilityLimitRestrictedIso`), but **not** for `tateLESAMiddleLimitComplex`.
+
+  ## Grouped plan (ordered by expected yield)
+  1. **Group 1 — tag `tateLESAMiddleLimitComplex`** (site 225). Add `@[implicit_reducible]` on its declaration (line 121; transparent `ShortComplex.mk` of two `limMap`s, used **only in this module** — verified no external consumers), write `dashboard/definitions/CFT.ClassFormations.tateLESAMiddleLimitComplex.json` (verdict `tagged`, reason `Transparent wrapper: ShortComplex.mk (limMap unTateMiddleι) (limMap unTateMiddlej) _`, task `port-debt-classformations-tatelesstatement-1`), rebuild+seamcheck. Clears clash (a). This alone will NOT drop the flag if clash (b) remains — proceed to Group 2, then Group 4.
+  2. **Group 2 — cross-family `flexibilityLimit` bridge** (sites 225/626/731). Add bridge isos (one per family pair: `univNormFamily A↔unUnivNormFamily A`, `univNormFamily A''↔unUnivNormFamily A''`, `flexibleFamilyResidual …↔unResidualFamily …` at `n` and `n+1`) composed into each `τᵢ`, so `.trans` composes at the goal spelling; then drop the flag. **Honesty guard (mandatory):** the bridge must be honest at `.implicit`, not just at default transparency — term-mode default unification removes markers (§8 precedents `port-duality-l23-1`, `port-profinitecohomology-l11-2`, and the §8 rewrite table "term-mode `Eq.trans`/`congrArg` checks that defeq at default transparency, so no flag"), but a bridge that holds *only* at `.default` is a relocation, not a removal (see the no-hiding test). So EITHER inline the bridge into the `refine ShortComplex.isoMk …` arguments and `with_implicit`-absorber-test that `refine` (which then re-elaborates the bridge at `.implicit`), OR verify the separate bridge def independently (seamprobe / a `with_implicit`-wrapped check on its body) to confirm it adds no hidden `ours` seam and typechecks at `.implicit`. If it only elaborates at default transparency, do not drop the flag — carry the site to Group 4. Bridges live inside proof bodies → no signature change.
+  3. **Group 3 — site-3 terminal extras** (site 731). Check `tateδZeroSnakeSourceIso`/`tateδZeroSnakeTargetIso`/`Functor.Initial.limitIso`/`eqToIso` for a needed `@[implicit_reducible]` tag or a `_hom`/`_π` API lemma at the goal spelling in their defining modules (verify no verdict exists first; add verdict with any tag); lowest yield. Do not convert a failing `rw`/`simp only` into a `change`-only restatement; do not retype the iso codomain.
+  4. **Group 4 — annotate survivors** (sites 225/626/731). Any flag still load-bearing after 1-3 gets a `construction` (CFT load-bearing set, verdicts cited) or `upstream` (Mathlib decl named) annotation. Closing the module's annotation gap is itself a deliverable (F40).
+
+  ## Procedure
+  1. Read **TechDebt Part II §8** (Defeq & transparency; esp. the `respectTransparency.types` notes ~1479/1526, the wrapper-licence / "state lemmas in the goal's spelling" section ~1043, and the absorber-test §C18 notes ~1001-1028) and **Part II §13** (proof golf) on `port/cft` before touching the file. §10 (erw) does not apply (0 erw). Re-confirm the inventory: `grep -nE 'set_option|\berw\b|\bchange\b' CFT/ClassFormations/TateLESStatement.lean` (expect only the three `respectTransparency.types false` lines at 225/626/731).
+  2. Work **group by group**, respecting PORT_STANDARD §3's per-definition budget (≤ 25 tool calls per definition; there are 3 definitions). After each group:
+     - `lake build CFT.ClassFormations.TateLESStatement`
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.TateLESStatement` — read the `hidden` and `declared` rows; `hidden ours` must be 0; `declared` should drop by each flag removed. For a flag you intend to KEEP, read the row's minimised `needs`/`needs_ours`.
+     - Use the `with_implicit` absorber test (§C18 / Part II §8) on each closing `exact`/`refine`/`rfl` to prove a removal is honest at `.implicit`, not just that the file built. For Group 2, apply the Group-2 honesty guard to the bridge iso too (inline-and-test, or independently verify the bridge body).
+  3. **Verdict files:** one per tagged / api-lemma definition, `dashboard/definitions/CFT.ClassFormations.<def>.json`, fields `{definition, verdict, tried:[{fix,outcome,evidence}], reason, task:"port-debt-classformations-tatelesstatement-1", date}`. At minimum write `…tateLESAMiddleLimitComplex.json` if you tag it.
+  4. `sweep_erw.py` (lives at `dashboard/tools/sweep_erw.py`) is **not applicable** (0 erw); do not run it to manufacture work.
+  5. **Annotations for kept sites** (Group 4): key `CFT.ClassFormations.TateLESStatement::backward.isDefEq.respectTransparency.types=false::<decl>` (decl ∈ `tateLESAMiddleIso` | `tateLESA''Iso` | `tateLESA''ZeroIso`), value `{cause:"construction"|"upstream", needs:[…], note:"…", task:"port-debt-classformations-tatelesstatement-1", date:"…"}`. `construction` when `needs_ours` is a CFT set (cite the existing family/flexibilityDiagram/flexibilityLimit/residualRep verdicts); `upstream` when the minimised load-bearing set is Mathlib-only (name the decl, e.g. `tateCohomologyFunctor`/`groupHomology.functor`/`limit`, as the `GeneralDegreeInclusionSquare::…::iInf_tateProfiniteTransition_range_le_inclusion` / `…::tateNegPresentation_inclusion_range` entries in this namespace do — both `upstream`, `needs: [groupHomology.functor]`). The note must name the exact spelling clash and cite the def verdicts.
+  6. Before finishing: `python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/TateLESStatement.lean` → `rule 5 OK`; run the module's gate/seamcheck once more; run `python3 dashboard/generate.py` (or the three `grep -c` counts) to capture after-numbers.
+
+  ## Exit criteria
+  - Module builds green; **GATE PASS**.
+  - `seamcheck` hidden `ours` = **0** (before and after); list any undeclared rows with a non-empty `needs_ours` (§F43) — there should be none.
+  - `set_option` count **strictly lower**, OR every remaining `set_option` site annotated with a cause the ledger can hold (construction with verdicts, or upstream naming the Mathlib decl). `erw` stays 0.
+  - `change` count **not higher** (stays 0).
+  - `sigdiff` vs `port/cft` prints **rule 5 OK**.
+  - Notes record before/after `set_option`/`erw`/`change` counts and a **per-site outcome table** (line → removed / kept+annotated, with the mechanism), plus a **Lessons:** block of 1-5 bullets.
+
+  ## If a session runs out
+  Commit the green work (compiling file + any verdict/annotation files written), leave the task status **open**, and write `notes:` with: before/after counts, the per-site outcome table so far, which group you reached, and the next concrete step (e.g. "Group 2 bridge iso for the A''-term built and absorber-verified at .implicit; A'-term `.trans` still needs it"). Do not leave the file in a non-building state.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/TateLESStatement.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 0, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+
+  Outcome (2026-10-08, worker session 2; session 1 left the flag removals uncommitted in the worktree, re-verified here):
+  counts before -> after: set_option 3 -> 0 · erw 0 -> 0 · change 0 -> 0. No annotation needed (no flag survives).
+
+  Per-site table:
+  - l.225 tateLESAMiddleIso: REMOVED. Mechanism: tag the transparent wrapper `tateLESAMiddleLimitComplex`
+    `@[implicit_reducible]` (verdict dashboard/definitions/CFT.ClassFormations.tateLESAMiddleLimitComplex.json).
+    The cross-family `flexibilityLimit` clash (b) needed no bridge: with the families already tagged it unifies at
+    `.implicit`. Load-bearing check: untagging makes tateLESAMiddleIso / _proof_4 / _proof_5 fail the strict re-check.
+  - l.626 tateLESA''Iso: REMOVED. Mechanism: `hdmap` argument of `deltaSquareLeg` given as
+    `(tateδLES_of_lt …).trans (tateδLESNeg.eq_1 …)` (equation lemma instead of unfolding `tateδLESNeg`).
+  - l.731 tateLESA''ZeroIso: REMOVED. Mechanism: in `sqδ` the rfl-lemmas `Iso.trans_hom`/`Iso.symm_hom`/
+    `eqToIso.hom`/`eqToHom_refl` go through `rw` (simp applied them as defeq steps unfolding Iso.trans/eqToHom),
+    and the two degree coercions `Θ⁰ → Θ^(-1+1) → Θ⁰` are merged by `eqToHom_trans_assoc` before `eqToHom_refl`
+    so it meets a syntactic `X = X` instead of unifying `-1 + 1 =?= 0`.
+  Honesty evidence: seamcheck only checks Prop theorems (14, all OK), so the three iso DEF bodies and their
+  `_proof_N` aux lemmas were re-checked with seamcheck's own `SeamCheck.run` at `.implicit`, with nothing allowed to unfold
+  (driver kept at .lake/DefCheck.lean in the worktree): 32/32 constants pass. Not relocated: no upstream annotation is needed.
+  GATE PASS; sigdiff vs port/cft rule 5 OK.
+
+  Lessons:
+  - Next time, check def-bodied isos (`noncomputable def … := by refine ShortComplex.isoMk …`) with a strict `.implicit`
+    re-check of the def value AND every `<decl>._proof_N`. seamcheck skips both (Prop theorems only), so a clean
+    seamcheck says nothing about them. Driver: copy seamcheck's `SeamCheck.strict`/`run` into a file that imports the
+    module, iterate over `env.constants` whose name has the decl as prefix, and run `lake env lean` on it from the repo
+    root (from a subdirectory, `lake env` cannot find the CFT oleans).
+  - To get the needs set of a failing aux proof, run `SeamCheck.run v .implicit none allow`, where `allow` = the
+    `.default` recorded set minus every `CFT.*` name. If it passes, the residue is Mathlib/core only, with no `ours`
+    seam. This is cheaper than the full gallop minimisation.
+  - Watch for `simp only [Iso.trans_hom, Iso.symm_hom, eqToIso.hom, eqToHom_refl, …]`: these are rfl-lemmas that simp
+    applies as defeq (dsimp) steps, so the term unfolds `Iso.trans`/`eqToHom` at default transparency. Next time, `rw` them
+    explicitly. Also, `eqToHom_refl` on `eqToHom (h : T (-1+1) = T 0)` unifies numerals: merge the coercions with
+    `eqToHom_trans_assoc` first.
+  - Before tagging a wrapper, check that the tag removes a seam: drop the tag, rebuild (about 8 s for this module) and
+    re-check strictly. Here the tag was load-bearing.
+  harvested: port-slab-19-finalize

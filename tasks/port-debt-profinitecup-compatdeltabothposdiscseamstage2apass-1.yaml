@@ -1,0 +1,128 @@
+schema_version: '1'
+id: port-debt-profinitecup-compatdeltabothposdiscseamstage2apass-1
+title: 'Debt reduction: CompatDeltaBothPosDiscSeamStage2aPass — 2 set_option, 0 erw: linearYonedaObj carrier API lemma or
+  hold upstream annotations'
+status: complete
+priority: default
+depends_on: []
+summary: 'Module CFT.ProfiniteCup.CompatDeltaBothPosDiscSeamStage2aPass (403 lines) carries 2 scoped core set_option sites,
+  both `backward.isDefEq.respectTransparency.types false in`, no erw, no change. Both sites root in ONE Mathlib carrier seam:
+  `(homCochainComplex M).X n` is `X_n ⟶ M` only after unfolding Mathlib''s `ChainComplex.linearYonedaObj`; the main theorem
+  adds `Rep.quotientToInvariantsFunctor`. Both are already annotated `upstream` (task port-profinitecup-l37-1, needs_ours
+  = []) and the one wrapper def `SeamStage2aPassOutput` is already `@[implicit_reducible]` with a `tagged` verdict. The honest
+  reduction is a Mathlib-side `_X`/`_d` carrier API lemma; the worker should attempt a local Mathlib-spelling API lemma that
+  keeps `needs_ours = []`, and otherwise refresh the two `upstream` annotations — this module may legitimately end with 0
+  flags removed and every site annotated. The dominant risk is a `simp/unfold homCochainComplex` that reintroduces a hidden
+  ours seam.'
+description: |
+  # Debt reduction — `CFT.ProfiniteCup.CompatDeltaBothPosDiscSeamStage2aPass`
+
+  **Module:** `CFT/ProfiniteCup/CompatDeltaBothPosDiscSeamStage2aPass.lean` (403 lines, landed on `port/cft`)
+  **Task id:** `port-debt-profinitecup-compatdeltabothposdiscseamstage2apass-1`
+
+  ## Counts before
+  - scoped **core** `set_option … in` (NOT `linter.*`): **2** — both `backward.isDefEq.respectTransparency.types false` (0 `maxHeartbeats`, 0 `maxRecDepth`, 0 other)
+  - `erw`: **0**
+  - `change` (soft-debt baseline, must not rise): **0** (the 12 `show` tokens in the file are term-mode `(show … by ring)` proof terms inside `congrArg`/`rw`, NOT goal-coercing `change`/`show` tactics — they are not debt)
+
+  ## Edison's principle (one sentence)
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and **reduction means the flag line is gone with an honest proof at standard transparency — never hiding the debt**.
+
+  ## The no-hiding test (all five must hold for a removed site)
+  1. The `set_option … in` line is gone **and** the proof closes at default transparency — no flag, no `change`/`show`-only bridge, no `erw`.
+  2. No new marker lands on a definition: do **not** move a flag onto `homCochainComplex` (def-level marker = §P3 debt). `SeamStage2aPassOutput` is *already* `@[implicit_reducible]` with a verdict — leave it.
+  3. seamcheck `hidden ours = 0` **and** `needs_ours = []` stay true for both decls. The governing test is the **seamcheck result**, not the tactic used: F40 counts `simp`/`unfold` of our own `def` as hiding only when the seam checker *then reports* a hidden `ours` seam or a non-empty `needs_ours`. `homCochainComplex` is a reducible `abbrev` and `Rep.quotientToInvariants` is **Mathlib's** reducible abbrev, so unfolding either does not *by itself* add a CFT constant to the load-bearing set — the sibling helper `homCochainComplex_d_hom₃` in this file already unfolds `homCochainComplex` (`simp only [homCochainComplex, ChainComplex.linearYonedaObj_d]; rfl`, no flag) and stays clean. Reject an edit only when seamcheck *shows* a non-empty `needs_ours` or `hidden ours > 0` (or the flag survives).
+  4. `change` count stays 0; no `erw`↔flag swap; no file-level option; no `sorry`.
+  5. No statement/hypothesis change: `python3 scripts/port_gate_check.py sigdiff port/cft` on this module prints `rule 5 OK`.
+
+  ## Why this module is unusual
+  Both flags are the **same** `respectTransparency.types` seam and both are **already annotated `upstream`** (task `port-profinitecup-l37-1`, `needs_ours = []`), and the only transparent wrapper def (`SeamStage2aPassOutput`) is **already tagged** with a `dashboard/definitions/CFT.ProfiniteCup.SeamStage2aPassOutput.json` verdict (`tagged`). The root cause is **Mathlib's** `ChainComplex.linearYonedaObj`: `homCochainComplex M` is a `noncomputable abbrev` (already reducible) for `(completeStandardResolution ℤ H).complex.linearYonedaObj ℤ M`, so the carrier `(homCochainComplex M).X n = (X_n ⟶ M)` only after unfolding Mathlib's `linearYonedaObj`/`linearYoneda`/`HomologicalComplex.unop` — all non-reducible defs, which `.implicit` transparency does not unfold. (NB: `ChainComplex.linearYonedaObj` is declared `@[simps! X d]` in Mathlib, so `ChainComplex.linearYonedaObj_X` and `ChainComplex.linearYonedaObj_d` auto-exist; the module already uses `_d`.) **A 0-flags-removed outcome is a legitimate, complete result here**, provided every remaining site keeps a ledger-holding cause. Do not force removal by hiding.
+
+  ## Inventory
+
+  | line | declaration | kind | text | why the proof needs it | honest approach | hiding risk |
+  |---|---|---|---|---|---|---|
+  | 125 | `homCochainComplex_X_eqToHom_apply₃` (private helper) | respectTransparency.types | `set_option backward.isDefEq.respectTransparency.types false in` | `subst h; simp` must see `(homCochainComplex M).X n = (X_n ⟶ M)`; that carrier is Mathlib's `linearYonedaObj`/`linearYoneda`/`HomologicalComplex.unop` object, not reducible at `.implicit`. needs=[`ChainComplex.linearYonedaObj`], needs_ours=[]. Verified load-bearing (deleting the flag: `unsolved goals`). | A `rfl`/`@[simp]` carrier/`_X` API lemma at the **Mathlib `linearYonedaObj` spelling** (or `simp only [homCochainComplex, ChainComplex.linearYonedaObj_X]`, mirroring the clean `homCochainComplex_d_hom₃`), then `subst h; simp [lemma]` without the flag. Else keep + refresh `upstream` annotation. | `change`/`show`-only bridge → change count rises; moving a marker onto `homCochainComplex` → §P3; **keeping the flag** over the unfolded carrier. (Unfolding the reducible abbrev `homCochainComplex` itself is NOT automatically hidden-ours — see no-hiding test #3; the gate is the seamcheck result: flag gone AND `needs_ours=[]`, `hidden ours=0`.) |
+  | 279 | `exists_seamStage2aPass` (main theorem) | respectTransparency.types | `set_option backward.isDefEq.respectTransparency.types false in` | Step-7 `rw` chain (`iCycles_cyclesCup₃`×2, `iCycles_cyclesMk₃`×4, `iCycles_comp_eqToHom_apply₃`×2, `homCochainComplex_X_eqToHom_apply₃`×2, `HomologicalComplex.toCycles_i`, `homCochainComplex_d_hom₃`) manipulates `(homCochainComplex (Rep.quotientToInvariants C W)).X n`; carrier behind `linearYonedaObj`, coefficient behind `Rep.quotientToInvariantsFunctor`. needs=[`ChainComplex.linearYonedaObj`, `Rep.quotientToInvariantsFunctor`], needs_ours=[]. Verified load-bearing (deleting the flag: `rewrite failed: Did not find an occurrence of the pattern`). | Depends on 125: if a Mathlib-spelling carrier lemma lands, route the `rw` chain through it + a `Rep.quotientToInvariants`/`quotientToInvariantsFunctor` `_apply`/carrier lemma, then drop the flag. Else keep + refresh the two-decl `upstream` annotation. | As 125, plus **no `erw` substitution** (erw↔flag swap is hiding). `Rep.quotientToInvariants` is **Mathlib's** reducible abbrev (not ours), so `simp [Rep.quotientToInvariants]` cannot inject a hidden *ours* seam; it is hiding only if the flag survives or seamcheck then reports a non-empty `needs_ours`/`hidden ours > 0` — governed by the same seamcheck test. |
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group 1 — `linearYonedaObj` carrier (sites 125, 279).** Root of both flags; a single carrier API lemma could clear both. The preferred form is a `_X`/`_d` lemma at the Mathlib `linearYonedaObj` spelling, but `simp only [homCochainComplex, ChainComplex.linearYonedaObj_X]` (mirroring the clean sibling `homCochainComplex_d_hom₃`) is equally admissible, since `homCochainComplex` is a reducible abbrev — the only gate is: **flag gone AND seamcheck `needs_ours=[]`, `hidden ours=0`**. After each edit: build + seamcheck; accept only if that gate holds. Likely upstream-only.
+
+  **Group 2 — `Rep.quotientToInvariantsFunctor` coefficient (site 279).** Only matters after Group 1 clears the carrier; add a `Rep.quotientToInvariants`/`quotientToInvariantsFunctor` `_apply`/carrier lemma so Step-7 `rw` sees the coefficient at default transparency. `Rep.quotientToInvariants` is Mathlib's, so this is Mathlib-spelling work.
+
+  **Group 3 — Annotation + verdict completeness (sites 125, 279).** Fallback, guaranteed-landable: re-verify both declared rows keep `needs_ours=[]`, refresh each `upstream` `note` with a current first-failing-step reproduction, set `task: port-debt-profinitecup-compatdeltabothposdiscseamstage2apass-1` and `date: 2026-10-08`. Confirm the `SeamStage2aPassOutput` verdict still holds.
+
+  ## Procedure
+  1. **Read first:** TechDebt.md on `port/cft` Part I **§8** (Defeq & transparency — esp. the `respectTransparency` mechanism, the `@[implicit_reducible]` fix, the absorber/`with_implicit` test §C18, the leave-one-out method), **§10** (erw — n/a here, 0 erw), **§13** (proof golf), and Part III **§F40** + **§F43** (this policy and the hidden-ours measurement rule). Read the two existing annotations and the `SeamStage2aPassOutput` verdict so you do not redo settled work.
+  2. Read the module **through git only**: `git -C /home/edison/workspace/CFT_clean show port/cft:CFT/ProfiniteCup/CompatDeltaBothPosDiscSeamStage2aPass.lean`. Never touch the working tree except the edits you build.
+  3. **Baseline:** `lake build CFT.ProfiniteCup.CompatDeltaBothPosDiscSeamStage2aPass`; then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCup.CompatDeltaBothPosDiscSeamStage2aPass` and read both `hidden` and `declared` rows (record `needs_ours` for every row). Expect `hidden ours = 0`, two declared `respectTransparency.types` rows with `needs_ours = []`. Per §F43, list every undeclared row with a non-empty `needs_ours` from the seamcheck JSON (not just the gate line).
+  4. Work **group by group**, Group 1 → 2 → 3. For a candidate carrier/API lemma, follow §8's leave-one-out: make the edit, `lake build <module>`, then seamcheck and read `hidden`/`declared`. **Reject any edit that removes a flag but makes `needs_ours` non-empty or `hidden ours > 0`** — that is hiding; revert it. (Unfolding the reducible `homCochainComplex`/Mathlib `Rep.quotientToInvariants` abbrevs is permitted iff this seamcheck gate still holds.)
+  5. For each definition you newly tag or for which you add an API lemma, write **one** `dashboard/definitions/<Decl>.json` verdict file (schema: `definition`, `verdict`, `tried:[{fix,outcome,evidence}]`, `reason`, `task: port-debt-profinitecup-compatdeltabothposdiscseamstage2apass-1`, `date: 2026-10-08`). (None is expected unless a removal lands.)
+  6. `sweep_erw.py run --files CFT/ProfiniteCup/CompatDeltaBothPosDiscSeamStage2aPass.lean` is allowed **only AFTER** tags/API lemmas exist, to demote what they freed — but this module has **0 erw**, so it is a no-op; do not run it to manufacture churn.
+  7. After all groups: `lake build` the module, full seamcheck, and `python3 scripts/port_gate_check.py sigdiff port/cft` (must print `rule 5 OK`). Run the staging GATE as the merge gate requires (`cache=none`; never disable the audit for speed).
+
+  ## Exit criteria
+  - Module builds green (`lake build CFT.ProfiniteCup.CompatDeltaBothPosDiscSeamStage2aPass`).
+  - **GATE PASS** (staging merge gate, cache=none).
+  - seamcheck `hidden ours = 0` (before and after); no undeclared row with non-empty `needs_ours` (§F43).
+  - `set_option` and `erw` counts **strictly lower** — **OR** every remaining site annotated with a cause the ledger can hold (`upstream` naming the Mathlib decl, or `construction` whose defs have verdicts). *(For this module the latter branch is pre-satisfied; a 0-removed result is acceptable iff annotations are refreshed and accurate.)*
+  - `change` count **not higher** than 0.
+  - `port_gate_check.py sigdiff port/cft` on the module prints `rule 5 OK`.
+  - **Notes record:** before/after counts (`set_option`/`erw`/`change`), seamcheck before/after (hidden ours + declared rows + per-row `needs_ours`), GATE result, and a **per-site outcome table** (line → removed / kept-annotated, with the lemma added or the reproduction recorded).
+  - A **Lessons:** block of 1–5 bullets (what worked, what was upstream-only, any carrier-lemma attempt that regressed `needs_ours`).
+
+  ## If a session runs out
+  Commit only **green** work (never a half-edited file that breaks the build). Leave the task status **open**. Write `notes:` capturing: current counts, which group you were in, which carrier-lemma spellings you tried and their seamcheck verdict (esp. any that regressed `needs_ours`), and the exact next step — so the next session resumes without re-deriving the diagnosis. Stay within PORT_STANDARD §3's ≤ 25 tool calls per definition.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCup/CompatDeltaBothPosDiscSeamStage2aPass.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-08 (outcome: 0 flags removed, both sites kept and annotations refreshed — the
+  legitimate branch of the exit criteria; no Lean file changed).
+  Counts before/after: set_option core 2/2 (both `respectTransparency.types false in`), erw 0/0, change 0/0.
+  Seamcheck before = after (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams-base.json
+  CFT.ProfiniteCup.CompatDeltaBothPosDiscSeamStage2aPass`, ~3 min): hidden ours 0; declared 2
+  (`homCochainComplex_X_eqToHom_apply₃` needs Eq.mpr/eqToHom/HomologicalComplex.unop/ChainComplex.linearYonedaObj/
+  linearYoneda, needs_ours []; `exists_seamStage2aPass` needs HomologicalComplex.unop/Rep.quotientToInvariantsFunctor/
+  ZSMul.zsmul/ChainComplex.linearYonedaObj/linearYoneda/Function.Injective, needs_ours []); hidden upstream-only 4
+  (iCycles_comp_eqToHom_apply₃, homologyπ_comp_eqToHom_apply₃, bridge_inv_eqToHom_apply₃: Eq.mpr/eqToHom;
+  homCochainComplex_d_hom₃: unop/linearYonedaObj/Linear.leftComp/linearYoneda — NB the task text calls this
+  sibling "clean"; it is not, it is a hidden Mathlib-only row like the others). No undeclared row has non-empty needs_ours.
+  Per-site outcome:
+  | line | decl | outcome |
+  | 125 | homCochainComplex_X_eqToHom_apply₃ | kept-annotated. Flag stripped -> `unsolved goals ⊢ u = 𝟙 _ ≫ u`. Flag-free proof
+    `subst h; simp only [eqToHom_refl, ModuleCat.id_apply]; exact (Category.id_comp _).symm` builds, but seamcheck still
+    FAILs the row with the same Mathlib-only needs (relocation, not reduction) -> reverted. Rewriting the binder type with
+    `ChainComplex.linearYonedaObj_X` (after `revert u; simp only [homCochainComplex]`) fails: `motive is not type correct …
+    The target expression is not type-correct under the implicit transparency level`. The seam is in the statement
+    (`… ≫ u` with `u : (homCochainComplex M).X a`). |
+  | 279 | exists_seamStage2aPass | kept-annotated. Flag stripped -> `hzero`'s `rw [← ModuleCat.comp_apply, …]` fails
+    (`cochainCup … : X ⟶ C.quotientToInvariants W` expected at carrier `↑((homCochainComplex …).X (1 + 0))`); after
+    rerouting hzero through `HomologicalComplex.toCycles_comp_homologyπ`, Step-7 `rw [… iCycles_cyclesMk₃ …]` fails the same
+    way on `a_conn`. The statement (`SeamStage2aPassOutput`, `deflLayerClass _ 2 a_conn hca`) feeds morphisms at carrier type,
+    so the seam is intrinsic to the statement. |
+  Annotations refreshed (note with reproduction, task, date): the two
+  `CFT.ProfiniteCup.CompatDeltaBothPosDiscSeamStage2aPass::backward.isDefEq.respectTransparency.types=false::*` keys.
+  `SeamStage2aPassOutput` verdict (`tagged`, port-profinitecup-l37-1) still holds (needs_ours [] on the main theorem).
+  No verdict file written (no CFT definition in any needs list).
+
+  Lessons:
+  - Next time, before attempting a carrier API lemma for a `homCochainComplex`/`linearYonedaObj` flag, check whether the
+    STATEMENT itself uses a `X_n ⟶ M` morphism at carrier type (or vice versa): then the goal is ill-typed at `.implicit`
+    and no proof can remove the seam — `rw [ChainComplex.linearYonedaObj_X]` on the binder reports exactly this
+    ("target expression is not type-correct under the implicit transparency level"); stop and refresh the annotation.
+  - Watch for flag-free `exact (Category.id_comp _).symm`-style closes on such goals: they build, but seamcheck keeps the row
+    FAILing on the same Mathlib constants — a relocation (would need a `::upstream::` key), not a reduction.
+  - Next time, read the seamcheck JSON rather than the task's claim that a sibling helper is "clean":
+    `homCochainComplex_d_hom₃` (`simp only [homCochainComplex, ChainComplex.linearYonedaObj_d]; rfl`) is a hidden
+    Mathlib-only row.
+  harvested: port-slab-19-finalize

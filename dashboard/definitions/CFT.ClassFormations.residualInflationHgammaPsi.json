@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.residualInflationHgammaPsi",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` at the definition (CFT/ClassFormations/ResidualInflationHgamma.lean): transparent wrapper, `(resFunctor e).mapIso (fixedInflIso …).symm ≪≫ (collapse C K).symm ≪≫ (residualCoeffReconIsoC …).symm`",
+   "outcome": "it no longer appears in any needs_ours (residualInflationHgamma_step3, residualInflationHgammaPsi_hom); the remaining load-bearing set of those two theorems is the structure-built isos it composes (fixedInflIso, layerQuotientInvariantsIso, residualCoeffReconIso), declared",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --uncaptured-ours-check-units 1000000 --out .lake/seams2.json CFT.ClassFormations.ResidualInflationHgamma CFT.ClassFormations.NakayamaTateNonposLayerNatural CFT.ClassFormations.FiniteNakayamaTatePontryaginNatDeflGenuineNat"
+  }
+ ],
+ "reason": "Transparent wrapper: an iso composite of three known isos; tagged in its defining module.",
+ "task": "port-classformations-l63-1",
+ "date": "2026-10-07"
+}

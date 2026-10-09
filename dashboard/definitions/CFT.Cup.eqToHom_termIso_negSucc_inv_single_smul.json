@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.Cup.eqToHom_termIso_negSucc_inv_single_smul",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "New lemma in CFT/Cup/DiagonalNegNeg.lean: the `Int.negSucc m` mirror of `eqToHom_termIso_inv_single_smul` (eqToHom source spelled `-(↑(m + 1))`, basis single spelled at `termIso (Int.negSucc m)`), proved by the base lemma as a term.",
+   "outcome": "WORKS: the two `erw [eqToHom_termIso_inv_single_smul hM, eqToHom_termIso_inv_single_smul h0]` sites in `negneg_seam_interior_frame` become plain `rw [eqToHom_termIso_negSucc_inv_single_smul k H (M + 1) hM, eqToHom_termIso_negSucc_inv_single_smul k H 0 h0]` (the `M + 2 =?= ?m + 1` match is a Nat offset constraint, which `rw` solves); closed by `simp only [finCongr_apply, Fin.cast_eq_self]; rfl`.",
+   "evidence": "lake build CFT.Cup.DiagonalNegNeg: green; seamcheck: hidden ours 0, new lemma OK at .implicit; bash scripts/port-gate.sh: GATE PASS."
+  },
+  {
+   "fix": "The generic target-indexed mirror suggested in the task (`(eqToHom e).hom ((termIso k H b).inv.hom …)` with `e : X.X a = X.X b`)",
+   "outcome": "Not used: ill-typed for general `a ≠ b` (the element lives in `X.X b`, the eqToHom expects `X.X a`); the crossing only typechecks for the concrete defeq pair `-(↑(m+1))` / `Int.negSucc m`, hence the `m : ℕ` statement.",
+   "evidence": "type analysis of the statement; no build needed."
+  }
+ ],
+ "reason": "restated the source lemma at the goal's Int spelling (crossed frame: eqToHom source `-(↑(m+1))`, single at `Int.negSucc m`) so the former erw demotes to plain rw; the clash was Int.neg spelling, no CFT definition opacity.",
+ "task": "port-debt-cup-diagonalnegneg-1",
+ "date": "2026-10-07"
+}

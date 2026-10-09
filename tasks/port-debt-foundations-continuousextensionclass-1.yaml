@@ -1,0 +1,141 @@
+schema_version: '1'
+id: port-debt-foundations-continuousextensionclass-1
+title: 'Debt reduction: CFT.Foundations.ContinuousExtensionClass — 3 set_option, 0 erw: retest removal then forget₂/contCoboundary
+  read-offs'
+status: complete
+priority: default
+depends_on: []
+summary: CFT/Foundations/ContinuousExtensionClass.lean carries 3 scoped `backward.isDefEq.respectTransparency false` flags
+  (lines 365/596/661) and 0 `erw`; all three are `transparency-drift` / `derived-from-file-level` annotations (not `upstream`/`construction`
+  with verdicts), so none satisfies F40's "may stay" bar and the whole file needs to end green with 0 flags or proper causes.
+  All three flags guard the homology-route theorems whose one spelling clash is `(forget₂ (ModuleCat k) AddCommGrpCat).map
+  ((contCochainComplex A).d i j)` vs `contCoboundaryMap A i`, plus the plain-def coercions `continuousCochainOfSection = ↑contCocycleOfSection`.
+  The ContinuousCochain.lean wrappers (`contCoboundary`, `contCoboundaryMap`, `contCochain`, `contCochainComplex`) are already
+  `@[implicit_reducible]` with `tagged` verdicts — and that same tag family already let the three FunctorLimit sibling flags
+  be removed — so step 0 is a plain removal retest, then §10's `rw [ModuleCat.forget₂_map, AddCommGrpCat.ofHom_apply, …]`
+  bridge + local rfl read-offs for whatever still bites. Expect all 3 flags to drop; `change` count (11) must not rise and
+  no own-def may be unfolded in a way seamcheck flags as hidden ours.
+description: |
+  ## Debt reduction — `CFT/Foundations/ContinuousExtensionClass.lean`
+
+  **Task id:** `port-debt-foundations-continuousextensionclass-1`
+  **Read everything through git** (`git -C . show port/cft:<path>`); the integration branch is the local ref `port/cft`. Never read the working tree, never change a statement.
+
+  ### Counts before (measure again at start with `grep`/`dashboard/generate.py`)
+  - scoped core `set_option … in` (NOT `linter.*`): **3** — all `backward.isDefEq.respectTransparency false`, kind `respectTransparency` (none `.types`, none `maxHeartbeats`/`maxRecDepth`). Lines **365, 596, 661**.
+  - `erw`: **0** (so `sweep_erw.py` is inapplicable here).
+  - `change` tactics: **11** (lines 143,161,227,325,329,447,455,492,506,582,689; line 431 is docstring prose, not a tactic). This is the soft-debt baseline — **it must NOT rise**.
+
+  ### Edison's principle (one sentence)
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and reduction means the flag is GONE with an honest proof at standard transparency — never hide the debt.
+
+  ### The no-hiding test (a fix fails if ANY bullet is true)
+  - The flag was swapped for a `change`/`show`-only bridge, or the `change` count rose above 11.
+  - An `erw` was introduced, or a marker was moved onto a definition.
+  - A `simp only [<our def>]` / `unfold <our def>` makes seamcheck report a hidden `ours` seam.
+  - A file-level option, a `sorry`, or any statement/hypothesis change (sigdiff vs `port/cft` must stay `rule 5 OK`).
+  - A flag that stays has no `upstream` (naming the Mathlib decl) or `construction` (with definition verdicts) annotation.
+
+  ### Why this module is cheap (read before you start)
+  All 3 flags are `transparency-drift` / `derived-from-file-level` annotations (`test_now:false`, `difficulty:M`) in `dashboard/annotations.json`, keyed `CFT.Foundations.ContinuousExtensionClass::backward.isDefEq.respectTransparency=false::<decl>`. NOTE ON LOCATION: these three entries live under the top-level `occurrences` object of `dashboard/annotations.json` (not as direct top-level annotation keys), so `grep` the decl name — e.g. `grep -n 'ContinuousExtensionClass' dashboard/annotations.json` — to locate them for steps 5 below. `transparency-drift` is **not** an F40-acceptable "may stay" cause, so these must be removed or upgraded. The one real spelling clash under all three is:
+
+  > `(forget₂ (ModuleCat k) AddCommGrpCat).map ((contCochainComplex A).d i j)` / `(contCoboundary A i).hom`  **vs**  `contCoboundaryMap A i`,
+  > plus the plain-def coercions `continuousCochainOfSection cns hA = ↑(contCocycleOfSection cns hA) = contCochainElt cns hA`.
+
+  The ContinuousCochain.lean wrappers `contCoboundary`, `contCoboundaryMap`, `contCochain`, `contCochainComplex` are **already `@[implicit_reducible]`** with `verdict: tagged` (see their `dashboard/definitions/*.json`). The contCochainComplex verdict's `tried` log records that this same tag family **already removed the three FunctorLimit sibling `respectTransparency=false` flags**. These three are the last consumers of that seam, so plain removal is likely to clear them. Note the two local defs `continuousCochainOfSection` (line 349) and `contCochainElt` (line 292) are plain, **untagged** `def`s — do not δ-unfold them in a proof; bridge them with rfl read-offs.
+
+  ### Inventory
+  | line | decl | kind | why the flag | honest fix |
+  |---|---|---|---|---|
+  | 365 | `d_continuousCochainOfSection` | respectTransparency | after `rw [hd, ModuleCat.forget₂_map]` the `exact contCoboundaryMap_continuousCochainOfSection` must unify `(contCoboundary A 2).hom`≡`contCoboundaryMap A 2`, `continuousCochainOfSection`≡`contCochainElt`, and peel the `AddCommGrpCat.ofHom`/`AddMonoidHom` coercion — all at once | plain-removal probe; else §10 bridge `rw [ModuleCat.forget₂_map, AddCommGrpCat.ofHom_apply, AddMonoidHom.coe_ofClass]` + rfl `contCoboundary_hom_apply` + rfl `continuousCochainOfSection_coe` |
+  | 596 | `continuousCohomologyClass_eq` | respectTransparency | same clash inside the `rfl`-closers `hdcx` (`exact hu`), `hb0` (`… ; rfl`), `htc`/`hzero`/`hcyc` (`i_cyclesMk`/`toCycles_i`/`toCycles_comp_homologyπ` then `rfl`) | reuse the two read-off lemmas; replace bare `rfl` tails with the explicit read-off |
+  | 661 | `continuousCohomologyClass_congr` | respectTransparency | `hcochain` does `rw [continuousCochainOfSection, continuousCochainOfSection, contCochainElt_val_eq …]` (bare own-def unfold) + `apply hInj`/`i_cyclesMk` | replace the bare def-rw with the rfl `_coe` read-off; `contCochainElt_val_eq` is already honest |
+
+  ### Grouped plan (ordered by yield)
+  1. **Step 0 — plain-removal probe** (sites 365/596/661). Delete all three `set_option … in` lines, `lake build CFT.Foundations.ContinuousExtensionClass`. Wrappers already tagged + FunctorLimit precedent ⇒ this may clear all three for zero new lemmas. Keep whatever passes removed.
+  2. **forget₂ → contCoboundaryMap read-off** (survivors of 365/596/661). Apply §10's `rw [ModuleCat.forget₂_map, AddCommGrpCat.ofHom_apply, AddMonoidHom.coe_ofClass]` and add one rfl junction `@[simp] theorem contCoboundary_hom_apply (n) (f) : (contCoboundary A n).hom f = contCoboundaryMap A n f := rfl`.
+  3. **continuousCochainOfSection / contCochainElt coercion read-offs** (365/596/661). Add rfl `continuousCochainOfSection_coe` (and if useful `continuousCochainOfSection = contCochainElt` rfl); rewrite with these instead of unfolding the plain def.
+  4. **residual homology rfl-closers** (596/661). Replace surviving `.default`-dependent `rfl`s in `hb0`/`htc`/`hzero`/`hcyc` and `apply hInj`/`i_cyclesMk` with explicit `map_zero`/`i_cyclesMk`/`toCycles_i`/`toCycles_comp_homologyπ` rewrites.
+
+  ### Procedure
+  1. First read TechDebt Part I **§8** (Defeq & transparency — what a `respectTransparency` flag marks), **§10** (`erw` removal recipe + the exact `ModuleCat.forget₂_map` → `.hom` bridge: `rw [ModuleCat.forget₂_map, AddCommGrpCat.ofHom_apply, AddMonoidHom.coe_ofClass]`, "never a `change`"), and **§13** (proof golf), plus **§F40** (this policy) and **§F42/§F43** (gate-vs-seamcheck, the hidden-`ours` measure).
+  2. Record the before snapshot: `grep -nE 'set_option|erw|change ' CFT/Foundations/ContinuousExtensionClass.lean`, and `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.ContinuousExtensionClass` — note hidden `ours` and list every undeclared row with non-empty `needs_ours` (F43).
+  3. Work group by group in the order above. After **each** group:
+     - `lake build CFT.Foundations.ContinuousExtensionClass`
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.ContinuousExtensionClass`, read `hidden`/`declared` — hidden `ours` must be 0.
+     - Stay inside PORT_STANDARD §3's per-definition budget (≤25 tool calls per definition).
+  4. Write one `dashboard/definitions/<def>.json` verdict file per definition you tag or give a new `_apply`/`_coe`/`_hom` lemma, `task: port-debt-foundations-continuousextensionclass-1` (cite the existing `contCoboundary`/`contCochainComplex` `tagged` verdicts as precedent).
+  5. For each flag you REMOVE, delete its entry from `dashboard/annotations.json` (the entry is under that file's top-level `occurrences` object — `grep 'ContinuousExtensionClass'` to find the three keys). For any flag that must STAY, upgrade its annotation from `transparency-drift` to `construction` citing the wrapper verdicts (or `upstream` naming the Mathlib decl) — a bare `transparency-drift`/`derived-from-file-level` entry is not an acceptable resting state.
+  6. `sweep_erw.py` is **not** used (0 erw). If a future tag frees an erw it would be `python3 dashboard/tools/sweep_erw.py run --files CFT/Foundations/ContinuousExtensionClass.lean` AFTER the tags — N/A here.
+  7. Run the gate as the orchestrator does: `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (F42), and `python3 scripts/port_gate_check.py sigdiff port/cft` must print `rule 5 OK`.
+
+  ### Exit criteria
+  - Module builds green; `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` ⇒ **GATE PASS**.
+  - Seamcheck hidden `ours` = **0** on the module.
+  - `set_option` count **< 3** AND `erw` = 0 — OR every remaining site carries an `upstream`/`construction` annotation the ledger can hold (not `transparency-drift`).
+  - `change` count **≤ 11** (not higher).
+  - sigdiff vs `port/cft`: `rule 5 OK`.
+  - Notes record before/after counts (set_option / erw / change), before/after seamcheck hidden+declared, the GATE PASS line, a per-site outcome table (365/596/661 → removed | annotated-construction | annotated-upstream), and a `Lessons:` block of 1–5 bullets.
+
+  ### If a session runs out
+  Commit only green work (never a half-edited file). Leave the task status open, do not delete annotations for flags you did not actually remove, and write the notes: which sites are done, which remain, the exact failing `lake build` error for the next worker, and any read-off lemma you proved so it is not re-derived.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/ContinuousExtensionClass.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 11, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+
+  2026-10-08 (worker, worktree_000619) — DONE, GATE PASS (`PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh`: 2 changed files,
+  full build 5176 jobs green, rule 1/5 OK, sigdiff `statements preserved`, seams 95 theorems hidden ours 0 declared ours 0).
+  Counts before -> after (CFT/Foundations/ContinuousExtensionClass.lean): set_option 3 -> 0; erw 0 -> 0; `change` tactics 11 -> 9.
+  Seamcheck before (port/cft): hidden ours rows 4 (contCohomologyClass_congr, contCohomologyClass_eq,
+  exists_continuous_coboundary_of_contCohomologyClass_eq, contCoboundaryMap_continuousCochainOfSection [baselined]) + 2 declared
+  (continuousCohomologyClass_eq/_congr). After: hidden ours 0, declared 0 (remaining FAIL rows are Mathlib-only needs).
+  Per-site outcome (corrected in review round 1):
+  | line | decl | outcome |
+  |---|---|---|
+  | 365 | d_continuousCochainOfSection | removed (plain removal; row OK at .implicit) |
+  | 596 | continuousCohomologyClass_eq | RELOCATED (row still FAILs at .implicit on Mathlib-only needs; `::upstream::` annotation) |
+  | 661 | continuousCohomologyClass_congr | RELOCATED (row still FAILs at .implicit on Mathlib-only needs; `::upstream::` annotation) |
+  So the set_option count 3 -> 0 is real, but the seam ledger shrinks by ONE seam (365), not three. The real win is
+  the hidden `ours` rows: 4 -> 0 (plus the 2 declared rows' needs_ours emptied).
+  The three `occurrences` (transparency-drift) annotations deleted; `contCoboundaryMap_continuousCochainOfSection` removed
+  from dashboard/seam-baseline.json (its row no longer has needs_ours).
+  Upstream annotations added (dashboard/annotations.json, `CFT.Foundations.ContinuousExtensionClass::upstream::<decl>`):
+  - RELOCATED (rule 6): continuousCohomologyClass_eq, continuousCohomologyClass_congr — needs forget₂ / cyclesMk / iCycles /
+    ShortComplex.leftHomologyData / CochainComplex.of.d.
+  - rule 4, rows whose text this task changed or created, each moved from needs_ours ≠ [] to needs_ours [] and still FAILs on
+    Mathlib-only needs: contCochainElt_mem_ker (new; cochainsIso₂/₃, d₂₃, inhomogeneousCochains.d, LinearMap.ker),
+    contCohomologyClass_eq and exists_continuous_coboundary_of_contCohomologyClass_eq (cochainsIso₁/₂, d₁₂,
+    inhomogeneousCochains.d, LinearMap.range), contCohomologyClass_congr (`Multiplicative.ofAdd.injective`: EquivLike.coe /
+    Function.Injective, Mathlib convention).
+  Verdict wording: "restructured" on contCohomologyClass, continuousCohomologyClass, ProfiniteCohomology.contCocycle means a
+  consumer-side change (`unfold` -> `rw [def]`, extracted lemma), the definitions themselves are unchanged (their `reason` says so).
+  Fixes: all 3 flags were dead at elaboration (plain removal builds). The hidden seams were then removed by
+  (a) rfl read-offs `contCocycleOfSection_coe`, `continuousCochainOfSection_eq` used by `rw`;
+  (b) extracting the kernel membership as theorem `contCochainElt_mem_ker` (def body now cites it; drops one `change`);
+  (c) `unfold contCohomologyClass`/`unfold continuousCohomologyClass` -> `rw [<def>, <def>]` (equation lemma);
+  (d) `@[implicit_reducible]` on ExtensionClassification's private `secFun` (alias of `cns.toSection.toFun`).
+  Verdicts: dashboard/definitions/ for contCochainElt, contCocycleOfSection, continuousCochainOfSection (api-lemma),
+  contCohomologyClass, continuousCohomologyClass, ProfiniteCohomology.contCocycle (restructured), secFun (tagged).
+  Lessons:
+  - Next time, find the failing proof steps of a hidden row in ~4 s with a scratch copy
+    (`.lake/scratch/X.lean`, `attribute [local irreducible] <defs>` inserted before the consumers, `lake env lean -DmaxSynthPendingDepth=3`):
+    the elaborator errors point at the exact `change`/`exact` that unfolds, before any seamcheck run.
+  - Watch for `unfold <def>` on a non-recursive def and `simp only [<rfl lemma>]`: both are δ/dsimp steps that leave no
+    rewrite in the proof term, so seamcheck still charges the def; `rw [<def>]` (equation lemma) and `rw [<rfl lemma>]` do not.
+  - Next time a theorem projects `.2` out of a def whose type is an untagged alias (`contCocycle = LinearMap.ker _`),
+    extract the membership as a theorem stated in the target spelling and let the def body cite it, instead of tagging
+    a module with a large dependent cone.
+  - Watch for: a flag that is dead at elaboration still leaves its row FAILing at `.implicit`; read the seamcheck row before
+    reporting a removed flag as a reduction — if it still fails on Mathlib-only needs it is RELOCATED and needs an
+    `::upstream::` annotation, and every row whose text you edit that fails on upstream-only needs gets one too (rule 4).
+  - Running `port_gate_check.py seams` by hand needs `PORT_GATE_BASE=$(git merge-base HEAD port/cft)`, otherwise
+    every unchanged theorem of a touched module is charged as hidden (no inherited-text check).
+  harvested: port-slab-19-finalize

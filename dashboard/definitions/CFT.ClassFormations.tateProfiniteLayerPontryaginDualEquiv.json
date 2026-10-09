@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateProfiniteLayerPontryaginDualEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`tateProfiniteLayerPontryaginDualEquiv_symm_apply` (rfl: `.symm (ofAdd z) = toMul (comparison z)`) in CFT/ClassFormations/PontryaginLimitColimit.lean; replaces the consumer's `change`",
+   "outcome": "seam removed in its consumer",
+   "evidence": "seamcheck CFT.Duality.CoordinateAgreementPosRHSLayer (.lake/seams.json -> .lake/seams2.json): qCircleHom_nakayamaTateProfinitePosTargetDualEquiv_apply_layer needs_ours [nakayamaTateProfinitePosColimitAddEquiv, nakayamaTateProfinitePosAddEquiv, nakayamaTateProfinitePosTargetDualEquiv, tateProfiniteLayerPontryaginDualEquiv, nakayamaTateProfinitePos, tateProfinitePosPontryaginContinuousQModZEquiv] -> []; lake build green, 0 warnings"
+  }
+ ],
+ "reason": "Structure built from `AddEquiv.ofBijective` of the comparison with tactic-proved compactness/discreteness instances; consumers need only its inverse's value, which the `_symm_apply` lemma provides.",
+ "task": "port-duality-l72-1",
+ "date": "2026-10-08"
+}

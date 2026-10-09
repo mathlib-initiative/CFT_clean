@@ -1,0 +1,110 @@
+schema_version: '1'
+id: port-debt-foundations-corestrictionresolutionmap-1
+title: 'Debt reduction: CFT.Foundations.CorestrictionResolutionMap — 2 set_option, 0 erw: honest-fix or annotate 2 respectTransparency
+  seams'
+status: complete
+priority: default
+depends_on: []
+summary: 'CFT/Foundations/CorestrictionResolutionMap.lean (335 lines, landed, zero annotations today) carries exactly 2 load-bearing
+  core set_option sites — both `backward.isDefEq.respectTransparency false` — and 0 erw, 0 change. Site 122 (`corResolutionMap_eq_corCochainMap''`)
+  is the frozen-Mathlib `ChainComplex.linearYonedaObj.X` / `inhomogeneousCochainsIso` freeLift seam (same family as the already-annotated
+  sibling `corHomNormComplex`), with an API-lemma lever (`corCochainMap''_f`) plus own-def tags (`corResolutionMap`/`corBarTauPrecomp`)
+  to try before falling back to an upstream annotation. Site 201 (`corBarTau_comp_π`) is the direct consumer of the `Rep.barResolution`/`HomologicalComplex.single`/`mapProjectiveResolution`
+  statement-level seam already kept as upstream at `corBarComponent_zero_comp_π`; `shRes` is already `@[implicit_reducible]`,
+  so the only lever is a scoped `attribute [local implicit_reducible] Rep.barResolution in`, else annotate upstream. Realistic
+  outcome: close the zero-annotation gap with upstream/construction annotations after honest strip-and-localize, removing
+  a flag only where a local tag or API lemma genuinely frees it at `.implicit`.'
+description: |
+  # Debt reduction — CFT/Foundations/CorestrictionResolutionMap.lean
+
+  **Module:** `CFT.Foundations.CorestrictionResolutionMap` (file `CFT/Foundations/CorestrictionResolutionMap.lean`, 335 lines, landed on `port/cft`).
+  **Task id:** `port-debt-foundations-corestrictionresolutionmap-1`.
+
+  **Counts before:** 2 scoped core `set_option` (both `backward.isDefEq.respectTransparency false in`), 0 `erw`, 0 `change`. No `maxHeartbeats`/`maxRecDepth`. The module has **no annotations** in `dashboard/annotations.json` today — closing that gap is part of this task even where nothing can be removed (§F40).
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle agents reduce `set_option`/`erw` debt on landed modules, and **reduction is NOT hiding the debt** — a site counts only when the line is gone AND the proof is honest at `.implicit` (the gate's standard) transparency.
+
+  **No-hiding test (all five must hold):**
+  - No `change`/`show`-only bridge replaces a flag (dashboard `change` count must stay 0, must not rise).
+  - No `erw`<->flag swap; no marker moved onto a `def`; no `simp`/`unfold` of our own def that seamcheck then flags as a hidden `ours` seam.
+  - No file-level option, no `sorry`.
+  - No statement/hypothesis/`omit` change: `port_gate_check.py sigdiff port/cft` on this module must print `rule 5 OK`.
+  - A removed flag is a real reduction only if the proof typechecks at `.implicit` (verify with the §C18 `with_implicit` absorber oracle) and seamcheck reports hidden `ours` = 0.
+
+  Both mechanical sweeps (§C6, §C19) already removed every flag the compiler did not insist on, so both remaining sites are load-bearing: this is proof/definition work under PORT_STANDARD §3's per-definition budget (<= 25 tool calls/definition), not a sweep.
+
+  ## Inventory
+
+  | Line | Decl | Kind | Text | Why it is needed | Honest approach | Hiding risk |
+  |---|---|---|---|---|---|---|
+  | 122 | `corResolutionMap_eq_corCochainMap'` (thm @133) | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | Transports `corResolutionMap` across `groupCohomology.inhomogeneousCochainsIso` on both ends and equates with `corCochainMap'`. The separators are Mathlib's plain `ChainComplex.linearYonedaObj` (its `.X i` not type-correct at `.implicit` — same frozen seam as sibling `corHomNormComplex`) and `inhomogeneousCochains.X`; `apply Rep.free_ext` must view both sides as `free k G (Fin i -> G) -> A`, and `rw [corBarComponent_hom_single, hρ, ...]` must match under `((Rep.barComplex k G).X i).ρ`. `corCochainMap'` is already `@[implicit_reducible]`. | §8 strip-and-localize. (a) Lift line-174 `show (corCochainMap' …).f i = corCochain' … from rfl` into a named `corCochainMap'_f` clean lemma in Corestriction.lean, `rw` with it. (b) Candidate `@[implicit_reducible]` on our `corResolutionMap` / `corBarTauPrecomp` (verdict each), leave-one-out. (c) Else keep flag + `upstream` annotation naming the frozen Mathlib decls. | change/show bridge; erw swap; global tag on a Mathlib def (impossible); file-level option; simp/unfold of our own def seen as hidden ours; any statement change. |
+  | 201 | `corBarTau_comp_π` (thm @210, `omit [Fintype (G ⧸ H)]`) | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | `corBarTau ≫ (barResolution k H).π = (shRes H).π ≫ (single₀ _).map 𝟙`. Direct consumer of the same statement-level seam already annotated at `CorestrictionBar::…::corBarComponent_zero_comp_π` (upstream; needs `Rep.barResolution`, `HomologicalComplex.single`, `Representation.trivial`). Composite typechecks only by unfolding plain `Rep.barResolution`, `HomologicalComplex.single`/`single₀`/`singleMapHomologicalComplex`, `Functor.mapProjectiveResolution`, `Representation.trivial`. `shRes` is ALREADY `@[implicit_reducible]` (ShapiroGlue.lean:138). | Try `attribute [local implicit_reducible] Rep.barResolution in` (+ leave-one-out `HomologicalComplex.single`/`ChainComplex.single₀`/`Representation.trivial`) scoped to this theorem (recognized at ShapiroGlue:78/:218/:865), verify at `.implicit`. Else keep flag + `upstream` annotation mirroring the sibling, backed by captured seamcheck needs/needs_ours. | relabel-only `local implicit_reducible` that leaves a default-transparency proof; change/show/erw swap; file-level option; marker onto a def; statement/omit change. |
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group A — `corResolutionMap_eq_corCochainMap'` (site 122).** Best shot at a real removal. API lemma `corCochainMap'_f` first; then own-def tags (`corResolutionMap`, `corBarTauPrecomp`) with leave-one-out; fall back to an `upstream` annotation (precedent: `CorestrictionTransfer::upstream::corHomNormComplex` concluded nothing in CFT can fix the frozen `linearYonedaObj.X`).
+
+  **Group B — `corBarTau_comp_π` (site 201).** Lower yield (sibling kept its flag as upstream; `shRes` already tagged). Try the imported-def `attribute [local implicit_reducible] Rep.barResolution in` route; otherwise `upstream`-annotate mirroring `corBarComponent_zero_comp_π`.
+
+  (Only 2 load-bearing sites exist in this module, so there are 2 themes rather than 3–8; both are genuine distinct spelling clashes.)
+
+  ## Procedure
+
+  1. Read TechDebt Part I **§8 Defeq & transparency** (~928–1588, especially the respectTransparency mechanism, the `@[implicit_reducible]` fix, "A tag is not always enough", and §C18 `with_implicit` absorber test), **§10** (erw — none here, read for the order of preference), **§13** (proof golf), and Part III **§F40** (the policy you implement).
+  2. Baseline: `lake build CFT.Foundations.CorestrictionResolutionMap`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.CorestrictionResolutionMap` and read `hidden`/`declared` (and any undeclared row with non-empty `needs_ours`, §F43). Record counts: `grep -c` of the three patterns (scoped core `set_option`, `erw`, `change`) or `python3 dashboard/generate.py`.
+  3. Work **group by group** (A then B). For each site run the §8 method: strip the flag, `lake build`, group errors by which def's unfolding they demand, add candidate `@[implicit_reducible]`/`attribute [local implicit_reducible] X` lines, run leave-one-out, verify survivors with the §C18 `with_implicit` oracle.
+  4. After each group: `lake build CFT.Foundations.CorestrictionResolutionMap` + the seamcheck command above; read hidden/declared. For every def you tag or every API lemma def you add, write one verdict file under `dashboard/definitions/<Definition>.json` with `"task": "port-debt-foundations-corestrictionresolutionmap-1"` (schema: `definition`, `verdict`, `tried` with fix/outcome/evidence, `reason`, `wrapper`, `task`, `date` — see `CFT.Foundations.AcyclicResolution.augCorestriction.json`).
+  5. `sweep_erw.py run --files CFT/Foundations/CorestrictionResolutionMap.lean` is allowed **only after** tags/API lemmas are in, to demote what they freed — not as a first move (there are 0 erw today, so this is unlikely to apply).
+  6. Every site that **stays** gets a reason the ledger can hold: an `upstream` annotation naming the Mathlib declaration(s), or a `construction` annotation whose named defs each have a verdict. Annotation keys: `CFT.Foundations.CorestrictionResolutionMap::backward.isDefEq.respectTransparency=false::corResolutionMap_eq_corCochainMap'` and `…::corBarTau_comp_π`. Value fields follow the sibling entries (`cause`, `needs`, `note`/`reason`, `task`, `date`).
+
+  ## Exit criteria
+
+  - Module green: `lake build CFT.Foundations.CorestrictionResolutionMap` clean.
+  - `GATE PASS`.
+  - seamcheck hidden `ours` = 0 (before and after).
+  - `set_option` and `erw` counts strictly lower, OR every remaining site annotated with a cause the ledger can hold (upstream decl named, or construction with per-def verdicts).
+  - `change` count not higher than 0.
+  - `port_gate_check.py sigdiff port/cft` on the module prints `rule 5 OK`.
+  - Notes record before/after counts and a per-site outcome table (removed / relocated-annotated-upstream / annotated-construction).
+  - Notes end with a `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out of budget
+
+  Commit the green work (any landed API lemma, tag, or annotation that builds and passes the gate), leave the task status open, and write notes capturing: which sites were attempted, the strip-and-localize findings per site (which defs the errors demanded), the current before/after counts, and the next concrete step. Do not leave the module red or with an uncommitted flag removal.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/CorestrictionResolutionMap.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "heartbeats_or_recdepth": 0, "respectTransparency": 2}.
+
+  Session 2026-10-08 (worker). Outcome: both flags are load-bearing on Mathlib-only seams and stay, now with
+  `cause: upstream` annotations (top-level gate keys + the stale `monoidalgebra-refactor` occurrence entries rewritten);
+  the `ours` part of the module's debt was removed by tagging four transparent wrappers.
+  Counts before -> after: scoped core set_option 2 -> 2, erw 0 -> 0, change 0 -> 0, file-level 0 -> 0.
+  seamcheck (CorestrictionResolutionMap): hidden_needs_ours 2 -> 1; declared rows needing ours 1 -> 0
+  (corBarTau_comp_π needed CFT.Foundations.corBarTau). GATE PASS.
+  Per-site table:
+  | site | decl | outcome |
+  | 122 | corResolutionMap_eq_corCochainMap' | kept, annotated upstream (ChainComplex.linearYonedaObj.X carrier: `apply Rep.free_ext` reads a cochain as `free k G _ ⟶ A`; strip test error recorded in the annotation). Lever (a) `corCochainMap'_f` moot: corCochainMap' already tagged, not load-bearing. |
+  | 201 | corBarTau_comp_π | kept, annotated upstream (statement composes corBarTau with (barResolution k H).π — ill-typed at .implicit). `hL := rfl` -> `rw [HomologicalComplex.comp_f, corBarTau_f]`; needs_ours [corBarTau] -> []. `attribute [local implicit_reducible] Rep.barResolution in` fixes hL but hR still fails (HomologicalComplex.single) and would only relabel (seamcheck checks without the local attribute) — rejected. |
+  Tags (verdict files under dashboard/definitions/, all `tagged`): corBarTau (CorestrictionBar; HomologicalComplex.Hom with f := corBarComponent),
+  corHomNormComplex (CorestrictionTransfer; HomologicalComplex.Hom with f := ofHom corHomNorm), corBarTauPrecomp (functor composite),
+  corResolutionMap (composite). Full build green.
+  Remaining (not this task's, exempt as unchanged): groupCohomologyIso_hom_eq_corBarTauPrecomp is still hidden `ours` on
+  CFT.Foundations.linYonedaPrecomp (verdict api-lemma exists, port-debt-foundations-shapirostdbarreshape-1; its final
+  `dsimp only [..., linYonedaPrecomp]` unfolds it). A tag on linYonedaPrecomp (same shape as corBarTauPrecomp, which tagged
+  cleanly) would likely clear it; it lives in ExtResolutionComparison (wide fan-out). corResolutionMap_f is no longer
+  hidden `ours` (needs Mathlib-only) but is still listed in dashboard/seam-baseline.json; the baseline may drop it.
+  Lessons:
+  - Next time, run seamcheck before stripping: a declared row can carry an `ours` name (here corBarTau via a bare `hL := rfl`) even when the flag itself is upstream — fix the `ours` part (read-off lemma `corBarTau_f` + tag) and annotate the rest upstream.
+  - Next time, tag the whole chain of HomologicalComplex.Hom/functor-composite wrappers at once (corBarTau, corHomNormComplex, corBarTauPrecomp, corResolutionMap): one tag left a different `ours` name in the same row; four tags cost one rebuild of six dependent modules (~65 s, `lake build` of the dependents) and broke nothing.
+  - Watch for: the gate reads only top-level `<Module>::…` keys of dashboard/annotations.json; entries under `occurrences` with `cause: monoidalgebra-refactor` do not count, so a "zero annotations" module can still have occurrence entries — update both.
+  - Watch for: `attribute [local implicit_reducible] <MathlibDef> in` cannot replace a flag on a statement-level seam — seamcheck re-checks the stored term without the local attribute, so it only hides the seam.
+
+  harvested: port-slab-20-finalize

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l77-1
 title: "Port 2 Duality module(s), import level 77, slab 19: GeneralBijectivityNonpos, GeneralBijectivityNonposPrimarySquares"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l06-1, port-classformations-l73-1, port-classformations-l74-1, port-duality-l08-1, port-duality-l25-1, port-duality-l46-1, port-duality-l72-1, port-duality-l76-1, port-profinitecup-l16-1, port-profinitecup-l57-1]
 summary: "Port 2 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."
@@ -56,3 +56,31 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10-08 (worktree_000681): both modules ported, green, GATE PASS; no retired names, no map entries.
+  - GeneralBijectivityNonpos: `haveI`→`have` on the four Prop instance bridges, dropped the dead
+    `<;> exact Subsingleton.elim _ _` (convert closes alone); deleted the redundant `i1..i4`
+    `@Module.Finite/Free … hV2` bridges (call site uses `inferInstance`); replaced the terminal
+    defeq `have hb' := hb` (unfolded `ladderThetaA`) by `ladderThetaA_apply` + `▸`.  seamcheck before:
+    needs_ours = 12 CFT defs (homRepProfiniteTransportGrp, tateProfiniteLimitAddEquiv, invG, …);
+    after: needs_ours = [] (Mathlib-only: eqToIso, Multiplicative, ihom).  Length comment (three
+    questions) above the ~125-line assembly proof.
+  - GeneralBijectivityNonposPrimarySquares: removed the three `respectTransparency.types false in`;
+    `@[implicit_reducible]` on `toThetaResolutionVerticals` (structure literal copying V's fields);
+    `omit [TotallyDisconnectedSpace G] in` on the eight rfl projection lemmas (unused-section-var lint).
+    Squares now go through new API lemmas in GeneralBijectivityNonposPrimary (existing module):
+    `ladderTheta{A,F,R}NonposPrimary_apply_apply`, `ladderMap{F2,F3,F4}NonposPrimary_coe`,
+    `ladderMap{Grho,Gpi,G2}NonposPrimary_apply_apply`.  needs_ours = [] for all three squares.
+  - Verdict files written: dashboard/definitions/ for the 11 definitions above (+ sylowComapUpperRestrict).
+  Lessons:
+  - Next time, when `rw [foo_apply] at h` fails with "motive is not type correct" / pattern not found
+    because an argument's type is `(Cup.dualSC SA C).Xᵢ` vs `homRep _ C` (`dualSC` is only
+    `implicit_reducible`, `rw` matches at instance transparency), apply the API lemma by
+    `h.trans (congr_fun (foo_apply …) _)` / `congrArg (fun z => …) (foo_apply …)` instead: the
+    proof term then checks at `.implicit` and stays seam-free.
+  - Watch for `zsmul` on `→ₜ+` (Mathlib's `ContinuousMonoidHom` CommGroup uses `zpowRec`): `(n • φ) x
+    = n • φ x` is not `rfl`; use `map_zsmul` of an evaluation `AddMonoidHom`, and state the API lemma
+    with the sign already pushed out.
+  - Seamcheck on a long assembly proof can take >10 min for the first run (min_ms 703 s for
+    thetaLeZeroCts_bijective); run it with `nohup … &` and poll, never under a 600 s foreground call.
+  harvested: port-slab-19-finalize

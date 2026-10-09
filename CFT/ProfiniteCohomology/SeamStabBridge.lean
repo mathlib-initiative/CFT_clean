@@ -104,9 +104,6 @@ variable (S : ShortComplex (Rep ℤ G))
     Finite (↥(@Representation.invariants ℤ _ ↑S.X₃ _ _ _ S.X₃.hV2 S.X₃.ρ) ⧸
       normFiltration S.X₃ l)]
 
-set_option maxHeartbeats 400000 in
--- The closing `exact hF2` unifies the factor-2 square against the goal through the nested
--- `abelianProfinitePSylow`/`invLim`/`invLimPrimary` subtype carriers: over the 200k default.
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ S.X₂] [Module.Finite ℤ S.X₃] in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Factors 1+2 of the g-square.** Composite of the factor-1 (`p`-Sylow-restricted)
@@ -144,8 +141,13 @@ theorem tateProfiniteZeroPSylow_stab_bridge_factor12
     (invLimPSylow_addEquiv_invLimPrimary_naturality
       (A := S.X₂) (B := S.X₃) (f := S.g) (p := p))
     (abelianProfinitePSylow_congr p (tateProfinite_zero_addEquiv_invLim S.X₂) w)
+  -- Close: simp-normalise `hF2` (API rewrite, so the terminal term needs no unfolding of
+  -- `AddMonoidHom.comp` / `AddEquiv.toAddMonoidHom`), then the term close — transport along
+  -- `hF1` under `e₂`, then `hF2`.  The former `rw [hF1]; exact hF2` cost > 150k heartbeats
+  -- (`rw`'s `kabstract` over the nested carriers); this close compiles at `maxHeartbeats 20000`
+  -- and passes with `with_implicit` on the terminal `exact`.
   simp only [AddMonoidHom.comp_apply, AddEquiv.coe_toAddMonoidHom] at hF2
-  rw [hF1]; exact hF2
+  exact (congrArg (invLimPSylow_addEquiv_invLimPrimary (normFiltration S.X₃) p) hF1).trans hF2
 
 end Factor12
 

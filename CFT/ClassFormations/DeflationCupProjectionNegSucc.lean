@@ -404,7 +404,6 @@ end
 
 section
 
-set_option backward.isDefEq.respectTransparency false in
 omit [Finite Γ'] [Finite Γ] [DecidableEq Γ'] [DecidableEq Γ] in
 /-- **`Ψ` commutes with the honest inflation `pull π (𝟙 …)`.**  Surjection-framework
 analogue of `CFT.ProfiniteCup.Psi_infCochain`: the homogeneous comparison map `Ψ`
@@ -415,16 +414,12 @@ theorem Psi_pull (π : Γ' →* Γ) (D : Rep ℤ Γ) (n : ℕ) (y : (Fin n → �
     CFT.Cup.Psi (Rep.res π D) n (CFT.Cup.pull π (𝟙 (Rep.res π D)) n y)
       = CFT.Cup.pull π (𝟙 (Rep.res π D)) (n + 1) (CFT.Cup.Psi D n y) := by
   funext h
-  simp only [CFT.Cup.Psi, CFT.Cup.pull_apply, Rep.hom_id,
-    Representation.IntertwiningMap.toLinearMap_id, LinearMap.id_coe, id_eq,
-    LinearMap.coe_mk, AddHom.coe_mk]
   have harg : (fun i : Fin n => π ((h i.castSucc)⁻¹ * h i.succ))
       = fun i : Fin n => (π (h i.castSucc))⁻¹ * π (h i.succ) := by
     funext i; rw [map_mul, map_inv]
-  rw [harg]
-  rfl
+  simp only [CFT.Cup.Psi, CFT.Cup.pull_id_apply, LinearMap.coe_mk, AddHom.coe_mk,
+    MonoidHom.coe_comp, Function.comp_apply, harg]
 
-set_option backward.isDefEq.respectTransparency false in
 omit [Finite Γ'] [Finite Γ] [DecidableEq Γ'] [DecidableEq Γ] in
 /-- **`Φ` commutes with the honest inflation `pull π (𝟙 …)`.**  Surjection-framework
 analogue of `CFT.ProfiniteCup.Phi_infCochain`: the homogeneous-to-inhomogeneous
@@ -444,9 +439,7 @@ theorem Phi_pull (π : Γ' →* Γ) (D : Rep ℤ Γ) (q : ℕ)
     | succ j ih => rw [Fin.partialProd_succ, Fin.partialProd_succ, map_mul, ih]
   have hpp' : (Fin.partialProd fun i => π (g i)) = fun i => π (Fin.partialProd g i) := by
     funext j; exact hpp j
-  simp only [CFT.Cup.Phi, CFT.Cup.pull_apply, Rep.hom_id,
-    Representation.IntertwiningMap.toLinearMap_id, LinearMap.id_coe, id_eq,
-    LinearMap.coe_mk, AddHom.coe_mk, hpp']
+  simp only [CFT.Cup.Phi, CFT.Cup.pull_id_apply, LinearMap.coe_mk, AddHom.coe_mk, hpp']
 
 set_option backward.isDefEq.respectTransparency.types false in
 open scoped Classical in
@@ -482,8 +475,7 @@ theorem pull_tateNegCupCochain (π : Γ' →* Γ) (A B C : Rep ℤ Γ) (φ : A �
           (CFT.Cup.pull π (𝟙 (Rep.res π B)) (j + (q + 1)) y) := by
   classical
   funext σ
-  simp only [CFT.Cup.pull, Rep.hom_id, Representation.IntertwiningMap.toLinearMap_id,
-    LinearMap.id_coe, id_eq, tateNegCupCochain_apply]
+  simp only [CFT.Cup.pull_id_apply, tateNegCupCochain_apply]
   -- Fibrewise grouping of the top sum over `τ ↦ π ∘ τ`.
   rw [← Fintype.sum_fiberwise (fun τ : Fin j → Γ' => fun i => π (τ i))]
   refine Finset.sum_congr rfl (fun tbar _ => ?_)

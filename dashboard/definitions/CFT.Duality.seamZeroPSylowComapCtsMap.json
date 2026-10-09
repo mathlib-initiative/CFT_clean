@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.seamZeroPSylowComapCtsMap",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "add the rfl unfolding lemma `seamZeroPSylowComapCtsMap_apply` (value at `x` = `seamZeroPSylowComapHom … x`) in CFT/Duality/SeamZeroPSylowComapCtsMap.lean and repoint `seamZeroPSylowComapCtsMap_coe_eq_tateProfiniteδ` (SeamZeroDeltaLadderRung.lean) from `have hcts : … := rfl; rw [hcts, …]` to `rw [seamZeroPSylowComapCtsMap_apply, …]`",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Duality.SeamRangePrimary CFT.Duality.SeamZeroDeltaLadderRung CFT.Duality.SeamZeroPSylowComapCtsMap: seamZeroPSylowComapCtsMap_coe_eq_tateProfiniteδ needs_ours [seamZeroPSylowComapCtsMap] -> []; remaining needs Mathlib-only (ProfiniteGrp.ofFiniteGrp, FiniteGrp.of, Multiplicative, LinearMap.toAddMonoidHom) from the hTgtπA binder type"
+  }
+ ],
+ "reason": "A `ContinuousAddMonoidHom` anonymous constructor `⟨seamZeroPSylowComapHom …, continuity proof⟩`, not a transparent wrapper (an `implicit_reducible` tag would still leave the structure projection); its value lemma is the intended unfolding point.",
+ "task": "port-duality-l81-2",
+ "date": "2026-10-08"
+}

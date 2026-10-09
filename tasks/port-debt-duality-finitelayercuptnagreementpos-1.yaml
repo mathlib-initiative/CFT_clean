@@ -1,0 +1,110 @@
+schema_version: '1'
+id: port-debt-duality-finitelayercuptnagreementpos-1
+title: 'Debt reduction: CFT.Duality.FiniteLayerCupTNAgreementPos — 2 set_option, 0 erw: drop 2 respectTransparency flags or
+  re-verify the Rep.ihom block'
+status: complete
+priority: default
+depends_on: []
+summary: 'CFT.Duality.FiniteLayerCupTNAgreementPos has exactly 2 scoped core set_options (both `backward.isDefEq.respectTransparency
+  false`, lines 61 and 167), 0 erw, 0 change. Both flags are already annotated `cause: construction` (task port-duality-l50-3,
+  2026-10-06) with verdict-backed definitions (tensorCoeff = api-lemma, homFixedRepIsoOfSubgroup = difficult, homFixedRepIso
+  = tagged), and both are driven by the upstream `Rep.ihom` vs `CategoryTheory.ihom` plain-def carrier mismatch that is not
+  type-correct at `.implicit`. Honest removal is likely blocked unless the Mathlib pin now tags `Rep.ihom` implicit_reducible
+  (Group 1); the most tractable site is 167 via the existing restatement lemma `profiniteLayerCup_eq_map`. The drafted task
+  directs a fresh worker to re-attempt each route under the per-definition budget and, for any site that stays, refresh its
+  construction annotation/verdict with today''s error — a valid F40 outcome even when nothing is removed.'
+description: |
+  # Debt reduction — CFT/Duality/FiniteLayerCupTNAgreementPos.lean
+
+  **Module:** `CFT.Duality.FiniteLayerCupTNAgreementPos` (`CFT/Duality/FiniteLayerCupTNAgreementPos.lean`, 237 lines, branch `port/cft`)
+  **Task id:** `port-debt-duality-finitelayercuptnagreementpos-1`
+  **Counts before:** scoped core `set_option` **2** · `erw` **0** · `change` **0** · heartbeat/recdepth **0**. Both flags are `backward.isDefEq.respectTransparency false` (lines **61**, **167**). The two `set_option linter.unusedDecidableInType false in` lines (103, 164) are **linter** options and are NOT in scope.
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and reduction means the line is gone AND the proof is honest at standard transparency — never hiding the debt.
+
+  **The no-hiding test (NOT a reduction if any bullet is violated):**
+  - A `change`/`show`-only bridge replacing a flag is hiding — the dashboard counts `change` as soft debt and that number must not rise (before = 0).
+  - `erw`↔flag swaps, or moving a marker onto a definition, are hiding.
+  - `simp only [ourDef]` / `unfold ourDef` that seamcheck then reports as a hidden `ours` seam is hiding.
+  - A file-level option, a `sorry`, or `attribute [local implicit_reducible] <Mathlib def>` in THIS importer (the gate rechecks the stored term where file-local settings do not apply — TechDebt §8 "Where a tag can live") does not count.
+  - Any statement/hypothesis change — `python3 scripts/port_gate_check.py sigdiff port/cft` on the module must stay `rule 5 OK`.
+
+  ## State of this module (read before touching it)
+
+  Both flags are **already** annotated (`cause: construction`, task `port-duality-l50-3`, 2026-10-06) and every named definition already has a verdict:
+  - `CFT.ProfiniteCohomology.tensorCoeff` → `api-lemma` (`dashboard/definitions/CFT.ProfiniteCohomology.tensorCoeff.json`): `Rep.ofHom` of a `codRestrict`, NOT a wrapper; API is element-level (`tensorCoeff_hom_toLinearMap`, `tensorCoeff_hom_apply_tmul`, `CFT/ProfiniteCohomology/CupColimit.lean:118-129`).
+  - `CFT.ClassFormations.homFixedRepIsoOfSubgroup` → `difficult` (6 tried; intrinsic `Rep.ihom` vs `CategoryTheory.ihom` carrier mismatch; "Revisit if Mathlib makes Rep.ihom implicit-reducible").
+  - `CFT.ClassFormations.homFixedRepIso` → `tagged` (`@[implicit_reducible]`, specialisation of `homFixedRepIsoOfSubgroup`).
+
+  So the annotation gap is **closed** — this is NOT an inherited module with un-annotated markers. The likely honest outcome is **no removal** unless the Mathlib pin has moved (Group 1). That is an acceptable F40 result: re-attempt each honest route under budget, and for any site that stays, refresh its verdict/annotation with today's error.
+
+  ## Inventory
+
+  | # | line | decl | kind | why load-bearing | honest route | hiding risk |
+  |---|------|------|------|------------------|--------------|-------------|
+  | 1 | 61 | `evalPairing_fixedLayer_coeff_square_swapped` | respectTransparency | `tmul a₀ x₀` case closes by `rfl` (line 101): both morphisms `A^U ⊗ Hom(A,C)^U ⟶ C^U` send `a₀ ⊗ x₀` to `x₀.1 a₀.1` only after unfolding `tensorCoeff`'s `codRestrict` and the hand-built `homFixedRepIsoOfSubgroup` LinearEquiv; the RHS's `evalPairing (A^U)(C^U)` domain is spelled through `Rep.ihom`/`ihom`, not type-correct at `.implicit` | Group 1; else element-level `tensorCoeff_hom_apply_tmul` + `homFixedRepIso_hom_hom_apply_coe` (FiniteLayerHomTN.lean:164) + `evalPairing_hom_tmul` (TateAssocShiftRight.lean:1371) with F45 explicit-instance `@LinearMap.ext …(Rep.hV2 _)(Rep.hV2 _)`/`Subtype.ext` | no `change` to unfolded form; no local `Rep.ihom` tag; don't touch the definitions' markers |
+  | 2 | 167 | `profiniteLayerCup_evalPairing_swapped_eq_nakayamaPairing` | respectTransparency | `rw [profiniteLayerCup, tateCup_..._reduction_swapped …]`: 2nd `rw` matches the unfolded `profiniteLayerCup` body (Basic.lean:1299, leg `tensorCoeff A B U ≫ fixedRepMap (A⊗B) C φ U`) only up to unfolding `tensorCoeff`; element-level lemmas don't apply to a morphism-level rewrite | restate via existing `profiniteLayerCup_eq_map` (Basic.lean:1331, a real `theorem`) — but see the Group 2 caveat: it restates in *functoriality-split* form, so it is NOT a drop-in for `rw [profiniteLayerCup, …]`; or add a morphism-level `tensorCoeff` junction `@[simp]`/rfl lemma in CupColimit.lean | no `change`/`unfold tensorCoeff`/`simp only [tensorCoeff]`; `tensorCoeff` is not a wrapper (don't tag it); keep statement byte-identical |
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group 1 — upstream `ihom` reducibility recheck (gates BOTH flags; do first, cheap).** The sole recorded obstruction for both sites is the plain Mathlib `Rep.ihom` / `CategoryTheory.ihom` spelling split (homFixedRepIsoOfSubgroup verdict's revisit note; `evalPairing_hom_tmul`'s own terminal `rfl` is this defeq — verified at TateAssocShiftRight.lean:1371, whose comment states the `(f : ((Rep.ihom A).obj B).V)` coercion is "not type-correct at `.implicit`"). Check the current pin (top of `TechDebt.md`) and whether `Rep.ihom`/`CategoryTheory.ihom` now carry `@[implicit_reducible]` upstream. If so, delete BOTH flags and `lake build`; green + no new hidden `ours` means both reduce at once — stop and record. If upstream is unchanged, this group yields nothing.
+
+  **Group 2 — site 167, `profiniteLayerCup` body ↔ reduction-lemma rewrite (tensorCoeff).** `tensorCoeff` is OUR def with an api-lemma verdict, so fix at the goal's spelling, not with a tag. (i) Read `profiniteLayerCup_eq_map` (Basic.lean:1331). **Caveat (verified against port/cft):** `profiniteLayerCup_eq_map` restates the cup in *functoriality-split* form — its RHS carries `tateCup (…) (tensorCoeff A B V) i m ≫ (tateCohomologyFunctor (i+m)).map (fixedRepMap (A⊗B) C φ V)`, i.e. the `fixedRepMap` leg is pulled OUT of the `tateCup` coefficient argument. The reduction lemma `tateCup_evalPairing_fixedLayer_coeff_reduction_swapped` matches the *combined* `tensorCoeff ≫ fixedRepMap` **inside a single `tateCup`** (exactly the shape in the `profiniteLayerCup` def body, Basic.lean:1299). So `rw [profiniteLayerCup_eq_map, tateCup_..._reduction_swapped …]` is **not** a drop-in replacement for `rw [profiniteLayerCup, …]` — the second rewrite will not match the split form. Use `profiniteLayerCup_eq_map` only if you also prove/apply a reduction lemma stated against the split shape; otherwise go straight to (ii). (ii) Add a morphism-level junction lemma for `tensorCoeff ≫ fixedRepMap …` (rfl/@[simp] in CupColimit.lean) and rw/simp it before the reduction rewrite. Rebuild + seamcheck after each try. If nothing matches without default unfolding of the `codRestrict`, keep the flag; the `construction`/needs[tensorCoeff] annotation covers it — refresh its note.
+
+  **Group 3 — site 61, swapped coefficient-square `tmul` `rfl` (tensorCoeff + homFixedRepIsoOfSubgroup + Rep.ihom).** Lowest yield — the `difficult` verdict already shows the element-level route blocked by the ihom carrier (its 2nd `tried` entry records the exact RHS failure: `Rep.ihom` vs `ihom`, "not type-correct under the implicit transparency level"). One re-attempt: replace the `tmul` `rfl` (line 101) with `apply Subtype.ext` / F45 explicit-instance `@LinearMap.ext …(Rep.hV2 _)(Rep.hV2 _)` then `rw [tensorCoeff_hom_apply_tmul, homFixedRepIso_hom_hom_apply_coe, evalPairing_hom_tmul]`. Per F45, an instance-diamond error is about the tactic — paste the explicit-instance idiom's error if it recurs. If it still dies on the ihom-carrier coercion, keep the flag + construction annotation and add a dated `tried` entry to `dashboard/definitions/CFT.ClassFormations.homFixedRepIsoOfSubgroup.json` (one attempt only).
+
+  ## Procedure
+  0. Read TechDebt Part I §8 (defeq & transparency — esp. "Where a tag can live", "A flag and the tactics after it are coupled", the absorber test), §10 (erw recipe, for the no-hiding ordering), §13 (proof golf); and Part III §F40/§F42/§F43/§F45. Read the full module from `port/cft`.
+  1. Baseline: `lake build CFT.Duality.FiniteLayerCupTNAgreementPos` (green), then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --cache none --upstream superset-ours --uncaptured-ours-check-units 1000000 --out .lake/seams.json CFT.Duality.FiniteLayerCupTNAgreementPos`. Record hidden `ours` (expect 0) and every undeclared row with non-empty `needs_ours` (expect none — both rows are declared). Record `set_option`/`erw`/`change` counts via `grep -c` (or `python3 dashboard/generate.py`).
+  2. Work group by group in the order above. Budget ≤ 25 tool calls per definition (PORT_STANDARD §3). After EACH group: `lake build …` then the seamcheck line above; read hidden/declared rows.
+  3. For any flag removed: run the absorber test (§8) — re-wrap the tactics after the former flag in `with_implicit` and confirm the proof does not secretly rely on a later default unfolding. Confirm the `change` count did not rise and no new hidden `ours` appeared.
+  4. For any newly tagged/api-lemma definition: write one verdict file `dashboard/definitions/<def>.json` with `task: port-debt-duality-finitelayercuptnagreementpos-1`. (`sweep_erw.py` is N/A — 0 erw; it would be allowed only AFTER tags/API lemmas.)
+  5. Before reporting, when ours-bearing rows exist, run the gate as the orchestrator does: `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (F42), and `python3 scripts/port_gate_check.py sigdiff port/cft`.
+
+  ## Exit criteria
+  - Module builds green; GATE PASS.
+  - hidden `ours` = 0.
+  - `set_option` and `erw` counts strictly lower, OR every remaining site carries a cause the ledger holds (an `upstream` annotation naming the Mathlib decl, or a `construction` annotation whose definitions have verdicts — both already present; refresh notes with today's evidence for any site kept).
+  - `change` count not higher than before (0).
+  - `port_gate_check.py sigdiff port/cft` prints `rule 5 OK`.
+  - notes record before/after `set_option`/`erw`/`change` counts, seamcheck before/after, and a per-site outcome table (reduced / kept-with-cause).
+  - A `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out
+  Commit only green work (a removed flag with a green build + GATE PASS, or a verdict file). Leave the task status open and write `notes:` with: which groups were attempted, the exact failing error per group, current counts, and the next concrete step. Never leave the module red; `git checkout` any half-edit that does not build.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Duality/FiniteLayerCupTNAgreementPos.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  2026-10-09 session (outcome: no removal; both sites kept-with-cause, ledger refreshed with today's evidence).
+  Counts before = after: set_option core 2 (respectTransparency, lines 61, 167), erw 0, change 0. The Lean file is unchanged.
+  seamcheck (`--cache none`, min) before = after: 3 FAIL rows, hidden ours 0; declared `evalPairing_fixedLayer_coeff_square_swapped`
+  (captured=false, needs_ours [tensorCoeff, homFixedRepIsoOfSubgroup]), declared `profiniteLayerCup_evalPairing_swapped_eq_nakayamaPairing`,
+  hidden upstream-only `tateCup_evalPairing_fixedLayer_coeff_reduction_swapped` (needs [CategoryTheory.ihom]).
+
+  Per-site outcome:
+  | site | decl | outcome | evidence |
+  | 61 | evalPairing_fixedLayer_coeff_square_swapped | kept (construction) | Group 3: `rw [Rep.hom_comp, IntertwiningMap.comp_apply]` dies on the toIntModule/hV2 diamond; `simp only` splits the LHS but not the RHS `(β ≫ evalPairing (A^U) (C^U)).hom` (Rep.ihom/ihom carrier). tried-entry added to homFixedRepIsoOfSubgroup.json |
+  | 167 | profiniteLayerCup_evalPairing_swapped_eq_nakayamaPairing | kept (construction) | Group 2: flag deletable for compilation but the row then is a HIDDEN captured ours seam, needs_ours [tensorCoeff]; restating via `profiniteLayerCup_eq_map` + `tateCup_comp_map` compiles, still needs_ours [tensorCoeff]. tried-entry added to tensorCoeff.json |
+  Group 1: Mathlib pin `8de4fb72` still has `protected noncomputable def Rep.ihom` (Mathlib/RepresentationTheory/Rep/Basic.lean:759, no tag) — yields nothing.
+  Both annotation notes in dashboard/annotations.json extended with the 2026-10-09 measurements.
+  Next step if anyone revisits: only a Mathlib change (Rep.ihom implicit_reducible) or a statement-level respelling of `evalPairing`
+  over `Rep.ihom` (a statement change, not allowed here) can move these.
+
+  Lessons:
+  - Next time, delete the flag and run seamcheck BEFORE trying any rewrite: here the 167 flag compiled away cleanly yet the
+    row turned into a hidden captured `ours` seam — "builds without the flag" is not a reduction; only seamcheck decides.
+  - Next time, when every tactic passes `set_option backward.isDefEq.respectTransparency true in with_implicit …` but seamcheck
+    still charges the row, the unfolding is in the stored term forced by the statement itself (here the ihom-spelled
+    `evalPairing A C` used at `homRep A C`); no proof rewrite can remove it — stop and record.
+  - Watch for seamcheck min mode cost: ~3–5 min per run on this 237-line module (`--cache none`, `--jobs 4`), vs ~40 s for
+    `--upstream superset-ours`, which over-reports `needs_ours` and so cannot confirm a removal.
+  harvested: port-slab-20-finalize

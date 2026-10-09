@@ -392,6 +392,21 @@ private lemma isoGC_hom_degree_cast {H : Type} [Group H] [Finite H] (M : Rep ℤ
           ≫ eqToHom (by rw [h]) := by
   subst h; simp
 
+/-- **Tate↔group comparison is natural in the coefficients, `groupCohomology.map` form.**
+`Foundations.tateCohomologyFunctor_map_comp_isoGroupCohomology` with its right leg respelled
+from `(groupCohomology.functor ℤ H n).map φ` to `groupCohomology.map (MonoidHom.id H) φ n`, so
+that the composite is typed through `groupCohomology _ n` and the iso legs cancel by plain
+`rw` (the degree-`(n : ℤ)` sibling of `CFT.FiniteReciprocity.tateIso_hom_naturality`). -/
+private lemma tateIso_hom_naturality_nat {H : Type} [Group H] [Finite H] {X Y : Rep ℤ H}
+    (φ : X ⟶ Y) (n : ℕ) [NeZero n] :
+    (tateCohomologyFunctor (R := ℤ) (G := H) (n : ℤ)).map φ ≫
+        (Foundations.tateCohomologyIsoGroupCohomology Y n).hom
+      = (Foundations.tateCohomologyIsoGroupCohomology X n).hom ≫
+        groupCohomology.map (MonoidHom.id H) φ n := by
+  have h := Foundations.tateCohomologyFunctor_map_comp_isoGroupCohomology φ n
+  rw [groupCohomology.functor_map] at h
+  exact h
+
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 /-- **Coefficient pull-through (i ≤ -2, step 3).**  Post-composing the explicit degree-2
 cochain built with `tensorCoeff` by the evaluation map `fixedRepMap (evalPairing A C)` gives
@@ -527,15 +542,10 @@ theorem finiteLayerCupNegMap_homology_agreement (n : ℕ) [NeZero n]
   -- `π B 2 ≫ isoGC B 2 .inv ≫ (T 2).map ψ ≫ isoGC C 2 .hom` applied to `cocyclesMk W`.
   -- Naturality of the Tate↔group comparison in the coefficient leg turns
   -- `(T 2).map ψ ≫ isoGC C 2 .hom` into `isoGC B 2 .hom ≫ groupCohomology.map id ψ 2`; the
-  -- `isoGC B 2 .inv ≫ isoGC B 2 .hom` legs cancel.
-  rw [Foundations.tateCohomologyFunctor_map_comp_isoGroupCohomology
-        (fixedRepMap (homRep A C ⊗ A) C (evalPairing A C) (V : Subgroup G)) 2,
-    groupCohomology.functor_map]
-  -- Plain `rw` fails here (tried: bare, with the iso explicit, after `functor_obj`): the
-  -- composite is typed through `(groupCohomology.functor k G 2).obj`, not `groupCohomology _ 2`,
-  -- so the goal is not type-correct at `.implicit` and `kabstract` cannot match the iso legs.
-  erw [Iso.inv_hom_id_assoc]
-  rw [ModuleCat.comp_apply, map_id_π_cocyclesMk]
+  -- `isoGC B 2 .inv ≫ isoGC B 2 .hom` legs cancel by plain `rw`: `tateIso_hom_naturality_nat`
+  -- keeps the composite typed through `groupCohomology _ 2`, not `(functor ℤ _ 2).obj`.
+  rw [tateIso_hom_naturality_nat, Iso.inv_hom_id_assoc, ModuleCat.comp_apply,
+    map_id_π_cocyclesMk]
   -- Conclude: both sides are `π C 2` of `cocyclesMk` of equal cochains.
   congr 1
   apply (ModuleCat.mono_iff_injective

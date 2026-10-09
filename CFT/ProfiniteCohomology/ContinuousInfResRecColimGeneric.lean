@@ -99,10 +99,10 @@ noncomputable def errorLayerLeftEpiAppΦ (sys : LayerKerInfCoeffSystem (k := k) 
     CFT.Foundations.kerInfShiftLeftEpi (sys.Φ V)
       (layerImgQuot U (V.obj.unop : Subgroup G)) m
 
--- `respectTransparency false`: `(layerKerInfLeftΦ).obj V` is only defeq (not syntactic) to
--- `kernel (kerInfShiftPcat …)` that `errorLayerLeftEpiAppΦ`'s body ends on (mirrors
--- `errorLayerLeftEpiApp_epi`).
-set_option backward.isDefEq.respectTransparency false in
+-- No transparency marker: `epi_comp` is applied to the δ-epi term directly (instance search
+-- would unify `kerInfShiftLeftEpi_epi` at instances transparency and miss it).  The residual
+-- `(layerKerInfLeftΦ).obj V ≡ kernel (kerInfShiftPcat …)` boundary is Mathlib's
+-- `ShortComplex.functorEquivalence.inverse` (annotated `upstream`).
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — generic per-layer transported δ-epi is epi
 /-- Each per-layer component `errorLayerLeftEpiAppΦ` is an epimorphism: an isomorphism
 followed by the Foundations δ-epimorphism `kerInfShiftLeftEpi` (`kerInfShiftLeftEpi_epi`). -/
@@ -113,9 +113,8 @@ instance errorLayerLeftEpiAppΦ_epi (sys : LayerKerInfCoeffSystem (k := k) U) (m
   have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   rw [errorLayerLeftEpiAppΦ]
   have : Epi (errorLayerLeftCohIsoΦ U sys m V).hom := inferInstance
-  have : Epi (CFT.Foundations.kerInfShiftLeftEpi (sys.Φ V)
-      (layerImgQuot U (V.obj.unop : Subgroup G)) m) := inferInstance
-  exact epi_comp _ _
+  exact epi_comp _ (CFT.Foundations.kerInfShiftLeftEpi (sys.Φ V)
+      (layerImgQuot U (V.obj.unop : Subgroup G)) m)
 
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — STEP A (generic): the layer change map
 /-- **The intermediate change-of-group + coefficient-change map on the source-`H¹`
@@ -342,10 +341,9 @@ theorem errorLayerLeftEpiNatTransΦ_codomain_square (sys : LayerKerInfCoeffSyste
   rw [errorLayerLeftChangeMidΦ, Category.assoc, hnat,
     ← Category.assoc, CFT.Foundations.kerInfShiftLeftEpi_change_square, Category.assoc]
 
--- `respectTransparency false`: the app codomain `(layerKerInfLeftΦ).obj Q` is only defeq to
--- `kernel (kerInfShiftPcat …)` that `errorLayerLeftEpiAppΦ`'s body ends on (mirrors
--- `errorLayerLeftEpiApp` nat-trans in the A-hard-wired case).
-set_option backward.isDefEq.respectTransparency false in
+-- No transparency marker: the squares are folded in their own `kernel (kerInfShiftPcat …)`
+-- spelling (`key`), and only the final `exact` crosses the Mathlib-only
+-- `(layerKerInfLeftΦ).obj Q ≡ kernel (kerInfShiftPcat …)` boundary (annotated `upstream`).
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — STEP A (generic): transport δ-epi to layer
 /-- **STEP A (generic): the natural transformation** transporting the Foundations
 δ-epimorphism to the U-layer diagram at the coefficient system `sys`,
@@ -365,10 +363,17 @@ noncomputable def errorLayerLeftEpiNatTransΦ (sys : LayerKerInfCoeffSystem (k :
     change (groupCohomology.functor k (G ⧸ (↑U : Subgroup G)) m).map (errorLayerMapΦ U 1 sys h)
           ≫ errorLayerLeftEpiAppΦ U sys m Q
         = errorLayerLeftEpiAppΦ U sys m P ≫ (layerKerInfSCMapΦ U sys m h).τ₁
+    -- Fold the two squares in the `kernel (kerInfShiftPcat …)` spelling the squares are
+    -- stated in, then re-associate onto the goal's `(layerKerInfLeftΦ).obj` spelling.
+    have key : (groupCohomology.functor k (G ⧸ (↑U : Subgroup G)) m).map (errorLayerMapΦ U 1 sys h)
+          ≫ (errorLayerLeftCohIsoΦ U sys m Q).hom ≫ CFT.Foundations.kerInfShiftLeftEpi (sys.Φ Q)
+            (layerImgQuot U (Q.obj.unop : Subgroup G)) m
+        = (errorLayerLeftCohIsoΦ U sys m P).hom ≫ CFT.Foundations.kerInfShiftLeftEpi (sys.Φ P)
+            (layerImgQuot U (P.obj.unop : Subgroup G)) m ≫ (layerKerInfSCMapΦ U sys m h).τ₁ := by
+      rw [← Category.assoc, errorLayerLeftEpiNatTransΦ_domain_square, Category.assoc,
+        errorLayerLeftEpiNatTransΦ_codomain_square]
     simp only [errorLayerLeftEpiAppΦ]
-    rw [← Category.assoc,
-      errorLayerLeftEpiNatTransΦ_domain_square, Category.assoc,
-      errorLayerLeftEpiNatTransΦ_codomain_square, ← Category.assoc]
+    exact key.trans (Category.assoc _ _ _).symm
 
 omit [TopologicalSpace k] [DiscreteTopology k] [IsTopologicalGroup G] [CompactSpace G]
   [TotallyDisconnectedSpace G] in

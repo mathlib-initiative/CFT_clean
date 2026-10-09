@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.ladderMapG2Boundary",
+ "verdict": "restructured",
+ "tried": [
+  {
+   "fix": "In `ladderMapG2Boundary_apply_apply` (same module) replace the `change ((-1)^… • (compLeft …).toAddMonoidHom) χ x = _` (a delta-unfolding of the def) by `rw [ladderMapG2Boundary, …]` (equation lemma).",
+   "outcome": "seam removed: residual set is Mathlib-only (ProfiniteGrp.ofFiniteGrp, Multiplicative, ContinuousAddMonoidHom.compLeft, ContinuousAddMonoidHom.comp, FiniteGrp.of).",
+   "evidence": "seamcheck CFT.Duality.GeneralBijectivityPosBoundary: before needs [CFT.Duality.ladderMapG2Boundary, …] (.lake/seams.json); after needs_ours = [] (.lake/seams2.json)."
+  }
+ ],
+ "reason": "A ℤ-scalar multiple of `compLeft` (not tagged, as ladderMapG2NonposPrimary); its evaluation lemma `ladderMapG2Boundary_apply_apply` is the consumer API and now unfolds it by the equation lemma.",
+ "task": "port-duality-l81-1",
+ "date": "2026-10-09"
+}

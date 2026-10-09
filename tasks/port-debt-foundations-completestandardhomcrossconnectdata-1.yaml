@@ -1,0 +1,107 @@
+schema_version: '1'
+id: port-debt-foundations-completestandardhomcrossconnectdata-1
+title: 'Debt reduction: CompleteStandardHomCrossConnectData — 2 set_option, 0 erw: retest flags dead post-tag, else ConnectData.map/embedding
+  read-offs'
+status: complete
+priority: default
+depends_on: []
+summary: 'CFT/Foundations/CompleteStandardHomCrossConnectData.lean (256 lines) carries 2 scoped `backward.isDefEq.respectTransparency
+  false` flags (on `crossConnectMap_eq_cochainMap` line 197 and `crossConnectFK_f` line 222), 0 erw, and 2 `change` tactics.
+  Both flags are 2026-08-17 file-level→per-decl narrowings (annotation cause `transparency-drift`, note `derived-from-file-level`,
+  `test_now:false`) inserted BEFORE every wrapper on the reshape/restriction path (crossConnectChainMap, crossConnectCochainMap,
+  crossConnectFK, crossConnectFL, crossResolutionBridge, HomologicalComplex.reshapeMap — all now `@[implicit_reducible]` with
+  verdicts). Highest-yield step: strip both flags and rebuild (§10 "re-run the comment-out-all-markers build after tagging")
+  — they may be dead. Any survivor is pure Mathlib bookkeeping defeq: the two `change`s cross Mathlib''s `CochainComplex.ConnectData.map`
+  component projection, and `eqToHom_conj_f` closes the `ComplexShape.embeddingUpIntLE`/`restrictionXIso` eqToHom index read-off.
+  Fix with Mathlib ConnectData.map component lemmas + an API read-off lemma at the embedding spelling; else keep the flag
+  only by UPGRADING the existing `occurrences` key to `upstream`. No new/duplicate annotations; `change` must stay ≤ 2; sigdiff
+  rule 5 OK.'
+description: |
+  # Debt reduction — CFT/Foundations/CompleteStandardHomCrossConnectData.lean
+
+  **Module:** `CFT/Foundations/CompleteStandardHomCrossConnectData.lean` (256 lines, landed on `port/cft`).
+  **Task id:** `port-debt-foundations-completestandardhomcrossconnectdata-1`
+  **Counts before:** `set_option` (scoped core) = **2** (both `backward.isDefEq.respectTransparency false`), `erw` = **0**, `change` = **2**, maxHeartbeats/maxRecDepth = **0**.
+  **Edison's principle (2026-10-03):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and **reduction is NOT hiding the debt** — a site counts only when the line is gone AND the proof is honest at the standard transparency.
+
+  ## The no-hiding test (all five must hold)
+  - The `set_option … in` line is **gone** and the proof compiles with **no** file-level or def-level flag substituting for it (honest at standard transparency).
+  - **No `change`/`show`-only bridge** added: the module's `change` count must stay **≤ 2** (its baseline).
+  - **No** flag↔`erw` swap, **no** marker moved onto a definition, **no** `simp`/`unfold` of our own `def` that seamcheck then reports as a hidden `ours` seam, **no** file-level option, **no** `sorry`.
+  - **No statement/hypothesis change:** `python3 scripts/port_gate_check.py sigdiff port/cft` on the module prints `rule 5 OK`.
+  - Any site that **stays** ends with a recorded cause by **UPGRADING the existing fully-qualified `occurrences` key** (`CFT.Foundations.CompleteStandardHomCrossConnectData::backward.isDefEq.respectTransparency=false::crossConnectMap_eq_cochainMap` / `…::crossConnectFK_f`) to `upstream` (named Mathlib decl) or `construction` (defs with verdicts) — **never a new/duplicate entry**; hidden `ours` must not increase over the module's current baseline (§F43).
+
+  ## Context you must know before starting
+  Both flags are **2026-08-17 file-level→per-decl narrowings** (annotations in the `occurrences` sub-dict of `dashboard/annotations.json`, cause `transparency-drift`, note `derived-from-file-level`, `test_now:false`). They were inserted **before** every transparent wrapper on the reshape/restriction path was tagged `@[implicit_reducible]`:
+  - `crossConnectChainMap`, `crossConnectCochainMap`, `crossConnectFK`, `crossConnectFL`, `crossConnectMap`, `crossResolutionBridge` — all `tagged` 2026-10-02 (`port-foundations-p15-seamtags`), verdicts in `dashboard/definitions/CFT.Foundations.<name>.json`.
+  - `HomologicalComplex.reshapeMap` — `tagged` 2026-09-30 (`port-slab-02-fix-3-1`).
+
+  So the flags do **not** unfold any of our own defs (those are all reducible). The only defeq burden left is **Mathlib bookkeeping**: the `CochainComplex.ConnectData.map` component projection (crossed by the two `change`s) and the `ComplexShape.embeddingUpIntLE/GE` ↔ `Int.negSucc/ofNat` index reconciliation through `HomologicalComplex.restrictionXIso` eqToHom casts (closed by the private helper `eqToHom_conj_f`). This is why the **first and highest-yield move is to retest whether the flags are even still needed.**
+
+  ## Inventory
+
+  | line | decl | kind | why the flag is there | honest approach |
+  |---|---|---|---|---|
+  | 197 | `crossConnectMap_eq_cochainMap` | `respectTransparency` | Two `change` lines (204 `…(crossConnectFL).f n = …(Int.ofNat n)`, 213 `…(crossConnectFK).f n = …(Int.negSucc n)`) need Mathlib's `CochainComplex.ConnectData.map` component projection to compute at `.default`; terminal `exact eqToHom_conj_f` then does the embedding index read-off. All CFT wrappers already reducible → residual is Mathlib's. | Retest (G1). Else demote the two `change`s to Mathlib `ConnectData.map` component lemmas (G2) + embedding API lemma (G3). Else upgrade SAME key → `upstream`. |
+  | 222 | `crossConnectFK_f` | `respectTransparency` | No `change`; the terminal `exact eqToHom_conj_f (… j := (ComplexShape.embeddingUpIntLE (-1)).f n …)` must reconcile the embedding index with `Int.negSucc n` through `restrictionXIso`/eqToIso casts at `.default`. | Retest (G1). Else `@[simp]` read-off API lemma at the embedding spelling (G3). Else upgrade SAME key → `upstream`. |
+
+  `erw`: **none**. `change`: **2** (both inside `crossConnectMap_eq_cochainMap`, lines 204 & 213).
+
+  ## Grouped plan (ordered by expected yield)
+  1. **G1 — Retest, strip both, rebuild.** Delete both `set_option` lines, `lake build CFT.Foundations.CompleteStandardHomCrossConnectData`. Per §10 (\"re-run the comment-out-all-markers build *after* tagging — 4 of 10 markers died only then\") they may be dead debt now that the wrappers are reducible. If green → done. Else record each survivor's exact error.
+  2. **G2 — `change` → Mathlib ConnectData.map component lemma** (site 197, only if it survived G1). Grep `.lake/packages/mathlib/Mathlib/Algebra/Homology/Embedding/Connect.lean` for the `ConnectData.map` positive/negative-leg component equations (the `@[simps]`-generated `map_f` on the def at Connect.lean:200-209, which matches `.ofNat n ↦ fL.f n` / `.negSucc n ↦ fK.f n`; they sit beside `restrictionGEIso_hom_f`/`restrictionLEIso_hom_f`). Rewrite each branch via `rw`/`simp only [<lemma>]`, deleting the `change` (drops `change` 2→0). Do NOT reach the `.map` by `simp only [crossConnectMap]` on our own def (hidden `ours`): rely on its `@[implicit_reducible]` tag so the upstream `map_f` matches.
+  3. **G3 — embedding read-off API lemma** (sites 222 and 197's residual). Add one/two `@[simp]` lemmas `(crossConnectCochainMap A K).f ((ComplexShape.embeddingUpIntLE (-1)).f n) = (crossConnectCochainMap A K).f (Int.negSucc n)` (+ `embeddingUpIntGE 0`/`Int.ofNat n` twin), proved from the index equality, so the terminal `exact` becomes a plain `rw`/`simp`. One `dashboard/definitions/` verdict per new API lemma.
+  4. **G4 — annotate any genuine residual.** Upgrade the SAME `occurrences` key to `upstream`/`construction` (see no-hiding test bullet 5). §9 caveat if a flag stays: ensure `omit … in` ends up **above** the `set_option … in` line — the live file currently has `set_option` ABOVE `omit` (lines 197-198, 222-223), which is the WRONG order; move `omit` above and confirm seamcheck reads the theorem `declared: true`, else rule 2 fails (`port-profinitecohomology-l27-1`).
+
+  ## Procedure
+  1. **Read first:** TechDebt Part I §8 (\"What a `respectTransparency` flag marks\", the tag method, the absorber test `with_implicit`), §10 (`erw` recipe order; `rw (transparency := .implicit)`; \"re-run the comment-out-all-markers build after tagging\"), §13 (proof golf: \"read the goal\", \"block a normalization\", API-lemma over `change`). Read the module on `port/cft` via `git -C . show port/cft:<path>`, the two `occurrences` annotations, and the six `dashboard/definitions/` verdicts (crossConnect*, crossResolutionBridge, reshapeMap).
+  2. Work **group by group** (G1 → G2 → G3 → G4), smallest edit first.
+  3. **After each group:** `lake build CFT.Foundations.CompleteStandardHomCrossConnectData`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.CompleteStandardHomCrossConnectData`; read the module's **hidden** and **declared** rows. Hidden `ours` must not increase over baseline — list every undeclared row with a non-empty `needs_ours` from the JSON (not the gate line) before and after (§F43), and for ours-bearing FAIL rows run the gate as the orchestrator does: `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (§F42) and decide superset rows by `min`/local-irreducible, not by the superset.
+  4. **Verdicts:** one `dashboard/definitions/<def>.json` per definition you tag or API lemma you add, task-stamped `port-debt-foundations-completestandardhomcrossconnectdata-1` (a what-if is not an attempt; an inline annotation `tried` is not a verdict — §F44).
+  5. `python3 dashboard/tools/sweep_erw.py run --files CFT/Foundations/CompleteStandardHomCrossConnectData.lean` is allowed **only after** tags/API lemmas land, to demote what they freed. (This module has 0 `erw`, so this is relevant only if a new spelling introduces one — normally N/A.)
+
+  ## Exit criteria
+  - Module **green**: `lake build` clean, no new warnings (budget a rule-5 linter pass — `linter.style.haveILetI`/`show`/`unusedSectionVars`, §13).
+  - **GATE PASS**: `bash scripts/port-gate.sh`; and `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` if the module has ours-bearing FAIL rows.
+  - **Hidden `ours` not increased** over the module's current baseline (the §F43 before/after row list).
+  - `set_option` count **strictly lower** (2 → target) **OR** every remaining site annotated with an upgraded **SAME-key** cause the ledger can hold; `erw` stays 0; **`change` count ≤ 2** (not higher).
+  - `python3 scripts/port_gate_check.py sigdiff port/cft` on the module → **`rule 5 OK`**.
+  - Notes record before/after `set_option`/`erw`/`change` counts and a **per-site outcome table** (removed / upgraded-to-upstream / upgraded-to-construction), plus a **Lessons:** block of 1–5 bullets.
+
+  ## If a session runs out
+  Commit the green work (branch per repo convention; attribution lines per the system reminder), leave the task **status open**, and write **notes**: which groups ran, each site's current state (flag removed / still present with which error), the exact failing tactic/error for any survivor, and the next group to attempt. Never leave the module red or the gate failing at a commit.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/CompleteStandardHomCrossConnectData.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 2, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+  2026-10-09 (worker): G1 retest. Counts before → after: set_option (respectTransparency) 2 → 0, erw 0 → 0,
+  tactic `change` 2 → 2 (lines 203/212, unchanged), maxHeartbeats/maxRecDepth 0 → 0. Both flags were dead for the
+  defeq they were said to carry: with both stripped the only errors were the two `by simp [ComplexShape.embeddingUpIntLE]; omega`
+  index side-goals (simp no longer unfolds the `Embedding.mk'` `.f` at standard transparency, leaving
+  `(Embedding.mk' … (fun n => -1 - ↑n) …).f n` opaque to omega); `rw [ComplexShape.embeddingUpIntLE_f]; omega`
+  (Mathlib's `@[simps!]` lemma) fixes both. The two `change`s and the terminal `exact eqToHom_conj_f` elaborate unflagged.
+  Per-site outcome:
+  | site | decl | outcome |
+  |---|---|---|
+  | 197 | crossConnectMap_eq_cochainMap | flag removed; row still FAIL at `.implicit`, needs Mathlib-only (ConnectData.map/X/cochainComplex, restriction, restrictionXIso, embeddingUpIntGE; needs_ours []) → RELOCATED to `CFT.Foundations.CompleteStandardHomCrossConnectData::upstream::crossConnectMap_eq_cochainMap` |
+  | 222 | crossConnectFK_f | flag removed; row still FAIL; the STATEMENT is ill-typed at `.implicit` (ℕ-indexed `crossConnectFK.f n` vs ℤ-indexed `cochainComplex.X (Int.negSucc n)`, equal only through Mathlib's plain `ConnectData.cochainComplex`/`ConnectData.X`) → RELOCATED to `…::upstream::crossConnectFK_f` |
+  The two stale `occurrences` keys `…::backward.isDefEq.respectTransparency=false::{crossConnectMap_eq_cochainMap,crossConnectFK_f}`
+  were deleted (their markers no longer exist; precedent 29de58f35). G2/G3 not pursued: Mathlib's `ConnectData.map_f` is the
+  match-valued `@[simps]` lemma (no per-branch form), and any per-branch/read-off lemma is itself stated across the
+  `ConnectData.X` gap, so it would only relocate the same Mathlib-only seam (TechDebt.md §8 "each only relocates a
+  statement-level seam"). No definitions tagged, no verdict files (needs_ours empty on both rows). Pre-existing hidden-ours row
+  `crossConnectSeam` (barCmpFamily/barCmpLift) untouched; gate: hidden ours 0 (uncaptured ours-blocked OK 1), same as before.
+  Lessons:
+  - Next time a `simp [<Mathlib Embedding def>]; omega` index side-goal breaks after stripping a flag, `rw [<def>_f]` with the
+    `@[simps!]` lemma (`ComplexShape.embeddingUpIntLE_f`) — `simp [def]` does not reach the `Embedding.mk'` field at standard transparency.
+  - Watch for statements comparing an ℕ-indexed ConnectData leg component with a ℤ-indexed `cochainComplex` component
+    (`fK.f n = φ.f (Int.negSucc n)`): ill-typed at `.implicit` through Mathlib's `ConnectData.X`, so the row can only be
+    relocated to `::upstream::`, never cleaned — check the seamcheck `err` for `ARG … cochainComplex.X` before spending G2/G3.
+  harvested: port-slab-20-finalize

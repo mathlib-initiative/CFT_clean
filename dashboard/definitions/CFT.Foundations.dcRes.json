@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.dcRes",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the `def` line of `dcRes` in CFT/Foundations/DoubleCoset.lean (its defining module), together with deleting the `respectTransparency false` flag on `dcTerm_zero_transport`.",
+   "outcome": "WORKS. Transparent wrapper; after the tag it no longer appears in the load-bearing set of any theorem of the module and the whole tree stays green. (Drop-one: both `dcRes` and `dcTransport` were in the measured needs_ours of `dcTerm_zero_transport`; `dcTerm` was not — it is unfolded by an explicit `rw [dcTerm]` — and stays untagged.)",
+   "evidence": "seamcheck before the tag (flag removed, `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.DoubleCoset`): `dcTerm_zero_transport` FAIL, hidden, needs_ours = [CFT.Foundations.dcRes, CFT.Foundations.dcTransport]; after the tag (.lake/seams2.json, .lake/seams3.json): `dcTerm_zero_transport` needs_ours = [] (Mathlib-only residual, annotated `CFT.Foundations.DoubleCoset::upstream::dcTerm_zero_transport`); full `lake build`: `Build completed successfully (5207 jobs)` (.lake/worker-build2.log), so the consumers (ChangeCompat, HomologyDimensionShiftRes, ProfiniteCohomology.HomologyDoubleCoset{,Delta}, HomologyMackeyGeneralEquality) stay green"
+  }
+ ],
+ "reason": "Transparent wrapper (`groupCohomology.map (Subgroup.inclusion (Ksub_le_V U V σ)) (𝟙 _) n` — a single `groupCohomology.map` of a known group hom and the identity coefficient map.) — tagged; the hidden seam of `dcTerm_zero_transport` that needed it is cleared.",
+ "wrapper": "`groupCohomology.map (Subgroup.inclusion (Ksub_le_V U V σ)) (𝟙 _) n` — a single `groupCohomology.map` of a known group hom and the identity coefficient map.",
+ "task": "port-debt-foundations-doublecoset-1",
+ "date": "2026-10-08"
+}

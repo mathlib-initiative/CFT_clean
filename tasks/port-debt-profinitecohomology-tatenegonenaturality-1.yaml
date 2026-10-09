@@ -1,0 +1,100 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-tatenegonenaturality-1
+title: 'Debt reduction: ProfiniteCohomology.TateNegOneNaturality — 2 set_option, 1 erw: mirror flag-free degree-0 sibling,
+  retest range-lemma flag'
+status: complete
+priority: default
+depends_on: []
+summary: 'This module has 3 debt sites: two `backward.isDefEq.respectTransparency false` flags (lines 52, 134) and one `erw`
+  (line 160), plus 1 `change` (soft debt, line 109, leave as-is). The highest-yield move is G1: the lemma `tateComplexIsoOfCompatiblePair_hom_f_negOne`
+  carries BOTH the line-134 flag and the line-160 erw, and its degree-0 twin `tateComplexIsoOfCompatiblePair_hom_f_zero` already
+  proves the same shape with neither — by `rw`-ing the upstream rfl API lemma `tateComplexIsoOfCompatiblePair_hom` instead
+  of unfolding our def, and closing the chainsMap read-off with plain `rw`/`exact` + rfl instead of `erw; congr 1`. G2 retests
+  the line-52 flag (its `normShortComplex` wrapper is now tagged) and else adds a `moduleCatToCycles` rfl lemma. G3 clears/converts
+  the two existing `transparency-drift` annotations and writes verdicts. Target: −2 set_option, −1 erw, change unchanged,
+  hidden ours 0, GATE PASS.'
+description: |
+  # Debt reduction — CFT/ProfiniteCohomology/TateNegOneNaturality.lean
+
+  **Module:** `CFT/ProfiniteCohomology/TateNegOneNaturality.lean` (218 lines, landed on `port/cft`).
+  **Task id:** `port-debt-profinitecohomology-tatenegonenaturality-1`.
+
+  **Counts before:** 2 scoped core `set_option` (both `backward.isDefEq.respectTransparency false`, at lines 52 and 134), 1 `erw` (line 160), 1 `change` tactic (line 109, soft debt). 0 heartbeat/recDepth.
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle slots reduce `set_option`s and `erw`s on landed modules, and reduction is NOT hiding — a site counts as reduced only when the line is gone AND the proof is honest at standard transparency.
+
+  **The no-hiding test (a site is NOT reduced if):**
+  - it was replaced by a `change`/`show`-only bridge (the dashboard counts `change` as soft debt — the module's `change` count, currently 1, must NOT rise);
+  - an `erw` was swapped for a flag, or a flag for an `erw`, or a marker moved onto a definition;
+  - a `simp only`/`unfold` of one of OUR defs now makes seamcheck report a hidden `ours` seam;
+  - a file-level option, a `sorry`, or any statement/hypothesis change was introduced (`python3 scripts/port_gate_check.py sigdiff port/cft` on this module must print `rule 5 OK`);
+  - a remaining site has no ledger-holdable reason: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions all have `dashboard/definitions/` verdicts.
+
+  ## Inventory
+
+  | Line | Declaration | Kind | Text | Why the proof needs it (spelling clash) | Honest approach |
+  |---|---|---|---|---|---|
+  | 52 | `normShortComplex_range_toCycles` | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | `LinearMap.range_codRestrict` + terminal `congr 1`/`exact range_d₁₀_eq_coinvariantsKer A` (upstream groupHomology lemma) must see through `(normShortComplex A).moduleCatToCycles` — the `ShortComplex.moduleCatToCycles` field of OUR wrapper `normShortComplex` (ModifiedHomologyZero.lean:91) — to a `(d₁₀ A).codRestrict`. | `normShortComplex` is a tagged `@[implicit_reducible]` wrapper (verdict exists); the annotation is `test_now:false` pending that tag, which has landed. Delete the flag and rebuild first; if still needed add a rfl/@[simp] lemma `normShortComplex_moduleCatToCycles` in ModifiedHomologyZero.lean and `rw` it (mirror flag-free `normSubmodule_map_ofEq`, TateCohomologyZero.lean:111). |
+  | 134 | `tateComplexIsoOfCompatiblePair_hom_f_negOne` | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | The `h1` step `simp only [tateComplexIsoOfCompatiblePair, …]` DELTA-UNFOLDS our own def, then re-folding `relabelTate`/`chainsIso₀` needs lax transparency. | Mirror the flag-free degree-0 twin `tateComplexIsoOfCompatiblePair_hom_f_zero` (TateCohomologyZeroNat.lean:136): `rw [tateComplexIsoOfCompatiblePair_hom, …]` with the upstream rfl API lemma (TateGroupIso.lean:220) instead of unfolding the def. Flag comes off only once site 160 is also honest. |
+  | 160 | `tateComplexIsoOfCompatiblePair_hom_f_negOne` | erw | `erw [groupHomology.chainsMap_f_0_comp_chainsIso₀]` | After `rw [hf]` the LHS is `(chainsMap e.symm.toMonoidHom (resSymmResHom e B ≫ (resFunctor e.symm).map φ.hom)).f 0 ≫ (chainsIso₀ A).hom`; the upstream morphism lemma rewrites it to `(chainsIso₀ _).hom ≫ (that composite).toModuleCatHom`, which must match the goal's `φ.hom.toModuleCatHom` (relabel is underlying-identity) — hence `erw` + `congr 1`. Degree-0 twin closes with a plain `exact …cochainsMap_f_0_comp_cochainsIso₀` because there `f` IS `φ.hom`. | Plain `rw [groupHomology.chainsMap_f_0_comp_chainsIso₀]` + terminal `rfl` on the `toModuleCatHom` identity, or `ext z; rw [groupHomology.chainsMap_f_0_comp_chainsIso₀_apply]; rfl` (the `_apply` twin is used by plain `rw` in 5 CFT modules). Name the residual `toModuleCatHom` identity as a rfl API lemma if needed. |
+
+  Existing annotations (both `cause:transparency-drift`, `difficulty:S`, `test_now:false`, `depends_on:[CFT.Foundations.TateGroupIso]`, `note:derived-from-file-level`): `…::respectTransparency=false::normShortComplex_range_toCycles` and `…::respectTransparency=false::tateComplexIsoOfCompatiblePair_hom_f_negOne`. Neither is in the `upstream`/`construction` form F40 requires — clearing or converting them is part of the task. Relevant verdicts already on `port/cft`: `normShortComplex` (tagged), `tateComplexScNegOneIso` (tagged), `modifiedHomologyZeroIsoTateNegOne` (tagged), `compatibleNormKerMap` (api-lemma, via `compatibleNormKerMap_coe`), `tateComplexIsoOfCompatiblePair` (tagged, + `::upstream::tateComplexIsoOfCompatiblePair_hom`).
+
+  ## Grouped plan (ordered by yield)
+
+  **G1 (sites 134 + 160) — one lemma, both the flag and the erw.** The degree-0 twin `tateComplexIsoOfCompatiblePair_hom_f_zero` (TateCohomologyZeroNat.lean:136) proves the same shape with neither marker. (a) Replace the `simp only [tateComplexIsoOfCompatiblePair, …]` unfold with `rw [tateComplexIsoOfCompatiblePair_hom, HomologicalComplex.comp_f, ← relabelChains_comp, HomologicalComplex.comp_f]`, keeping the `relabelChains_comp` calc. (b) Replace `erw […]; congr 1` with plain `rw […]` + `rfl`, or the `_apply` elementwise form under `ext z`; add a rfl API lemma for the relabel `toModuleCatHom` if needed. (c) Delete the `set_option` on 134 only after (a)+(b) build. Expected: −1 set_option, −1 erw.
+
+  **G2 (site 52) — retest the range-lemma flag, else a `moduleCatToCycles` rfl lemma.** Delete line 52 and `lake build` (tag landed since the annotation's `test_now:false`); if still red, add `normShortComplex_moduleCatToCycles … := rfl` (or @[simp]) in ModifiedHomologyZero.lean and `rw` it before `range_codRestrict`, mirroring `normSubmodule_map_ofEq`. Expected: −1 set_option.
+
+  **G3 — ledger closeout (F40/F43/F44).** Delete annotations for removed sites; for any irreducible site convert its annotation to `upstream`/`construction`; write one `dashboard/definitions/<def>.json` verdict per def newly tagged or given an API lemma, with `task: port-debt-profinitecohomology-tatenegonenaturality-1`.
+
+  ## Procedure
+
+  1. Read TechDebt.md Part I **§8 Defeq & transparency** (~928–1588), **§10 erw** (1616–1824), **§13 Proof golf** (1825–2105), and **§F40** (search `### F40`) before touching anything. Skim the degree-0 twins `TateCohomologyZeroNat.lean` (`tateComplexIsoOfCompatiblePair_hom_f_zero`) and `TateCohomologyZero.lean` (`normSubmodule_map_ofEq`) — both are the flag-free/erw-free templates.
+  2. Work group by group in the order G1 → G2 → G3. After each group: `lake build CFT.ProfiniteCohomology.TateNegOneNaturality` then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.TateNegOneNaturality` and read both the `hidden`/`declared` lines AND every undeclared row with a non-empty `needs_ours` (F43).
+  3. Write one verdict file per tagged/api-lemma definition under `dashboard/definitions/`, task `port-debt-profinitecohomology-tatenegonenaturality-1`.
+  4. `dashboard/tools/sweep_erw.py run --files CFT/ProfiniteCohomology/TateNegOneNaturality.lean` is allowed ONLY after the tags/API lemmas are in, to demote what they freed — never as a first move.
+  5. Keep the `change` at line 109 untouched (it is the def-proof of `compatibleNormKerMap`, already covered by the `compatibleNormKerMap_coe` api-lemma verdict); do not add new `change`/`show`.
+
+  ## Exit criteria
+
+  - Module green (`lake build CFT.ProfiniteCohomology.TateNegOneNaturality`).
+  - `bash scripts/port-gate.sh` → GATE PASS (run `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` if the module has ours-bearing FAIL rows, per F42).
+  - hidden `ours` = 0; every undeclared row with a non-empty `needs_ours` listed and decided (F43).
+  - `set_option` and `erw` counts strictly lower, OR every remaining site annotated with a ledger-holdable cause (`upstream` naming the Mathlib decl, or `construction` with verdicts).
+  - `change` count not higher than 1.
+  - `python3 scripts/port_gate_check.py sigdiff port/cft` on the module prints `rule 5 OK`.
+  - Notes record before/after `set_option`/`erw`/`change` counts and a per-site outcome table (removed / annotated-upstream / annotated-construction), plus a `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out (PORT_STANDARD §3: ≤25 tool calls per definition)
+
+  Commit the green, honest work already done (never leave the module red); leave the task status open; write notes recording per-site state, the exact failing goal/error for any site not yet reduced, and which degree-0-twin step was reached, so the next session resumes without re-deriving the plan.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/TateNegOneNaturality.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 1, "change": 1, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-08) — DONE. Counts before → after: set_option_core 2 → 0, erw 1 → 0, change 1 → 1 (line 106,
+  the untouched def-proof of `compatibleNormKerMap`), respectTransparency 2 → 0. Proof-only edits; sigdiff vs port/cft
+  and vs port-source: rule 5 OK. GATE PASS (hidden ours 0, declared ours 0).
+
+  Per-site outcome:
+  | site | decl | outcome |
+  |---|---|---|
+  | flag l.52 | normShortComplex_range_toCycles | removed; proof is now the term `(LinearMap.range_codRestrict _ _ _).trans (congrArg _ (range_d₁₀_eq_coinvariantsKer A))`. Row still fails `.implicit` on Mathlib-only constants (LinearMap.ker, Set.singleton: Mathlib's abbrev `ShortComplex.moduleCatToCycles` passes `moduleCat_zero_apply` where `codRestrict` wants `∈ ker`) → RELOCATED to `TateNegOneNaturality::upstream::normShortComplex_range_toCycles`. No CFT lemma was needed (`rw [LinearMap.range_codRestrict]` fails flag-free even after `rw [ShortComplex.moduleCatToCycles]` — motive not implicit-type-correct; `refine`/term `.trans` works). |
+  | flag l.134 + erw l.160 | tateComplexIsoOfCompatiblePair_hom_f_negOne | both removed by the degree-0-twin idiom (`rw [tateComplexIsoOfCompatiblePair_hom, comp_f, ← relabelChains_comp, comp_f]; rfl`, then `rw [hf]; exact groupHomology.chainsMap_f_0_comp_chainsIso₀ e.symm.toMonoidHom _`). Row fails `.implicit` only on Mathlib constants (ConnectData.X/cochainComplex/map + resSymmResHom's Mathlib internals) → RELOCATED to `TateNegOneNaturality::upstream::tateComplexIsoOfCompatiblePair_hom_f_negOne`. |
+  The two `transparency-drift` occurrence annotations were deleted. No definition tagged, no API lemma added, so no verdict
+  files written (needs_ours = [] on every row). Pre-existing hidden upstream rows (`tateCohomologyIsoOfCompatiblePair_negOne_conj`,
+  `compatible_hom_coinvariantsKer_le`) unchanged.
+
+  Lessons:
+  - next time a closing Mathlib lemma's RHS differs from the goal only by a `Rep.res` relabel (`ψ.toModuleCatHom` vs `φ.hom.toModuleCatHom`), try `rw [hf]; exact <lemma> f _` before `erw …; congr 1`: `exact` unifies up to the defeq, while `rw [<lemma>]` fails because the rewritten goal is not `.implicit`-type-correct.
+  - next time `rw [LinearMap.range_codRestrict]` fails on `S.moduleCatToCycles` (Mathlib abbrev), use the term `(LinearMap.range_codRestrict _ _ _).trans …` — no flag, no CFT lemma needed; the remaining seam is upstream (annotate `::upstream::`).
+  harvested: port-slab-19-finalize

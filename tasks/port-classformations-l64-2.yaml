@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l64-2
 title: "Port 3 ClassFormations module(s), import level 64, slab 19: CofinalLayerHomTNPosResidualNTNatural, CofinalNonposGenuineGammaRel, NakayamaTateNonposResidualASideLeg"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l01-2, port-classformations-l48-3, port-classformations-l49-3, port-classformations-l55-1, port-classformations-l56-1, port-classformations-l60-1, port-classformations-l61-1, port-classformations-l62-1, port-classformations-l63-1]
 summary: "Port 3 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."
@@ -57,3 +57,39 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10-07 (worker, worktree_000586): all three modules ported, green, warning-free.
+  Retired names repointed (map rows, no new map entries): `fixedRep`/`CFT.ProfiniteCohomology.fixedRep` ->
+  `Rep.quotientToInvariants` (and dropped from the `open CFT.ProfiniteCohomology (...)` lists; port-source's
+  `simp only [fixedRep, ...]` unfoldings of the abbrev were DELETED, not repointed: `simp only [Rep.quotientToInvariants]`
+  unfolds Mathlib's definition and caused a heartbeat timeout), `infTransEquiv` -> `QuotientGroup.quotientQuotientEquivQuotient`,
+  `Foundations.tateCohomologyFunctor` -> `tateCohomologyFunctor`, `(k := ℤ)` -> `(R := ℤ)`, `map_hom_congr ?_ _ _ ?_ n` ->
+  `groupCohomology.map_congr ?_ ?_ n` (§C8). The `open CFT.Foundations (tateCohomology tateCohomologyFunctor)` line was removed.
+  File-level `attribute [local instance] Fintype.ofFinite` -> named private local instance (precedent CofinalLayerF2ResidualCore).
+  Tagged (transparent wrappers; verdict files written): `cofinalNonposATransition`, `cofinalNonposASideFactor` (both via an
+  `attribute [implicit_reducible]` line in NakayamaTateNonposLayerNatural.lean), `residualCoeffReconMorphismC` (same, in
+  CofinalLayerHomTNPosResidualNTRecon.lean), `cofinalNonposASideFactorIso` (`@[implicit_reducible]`, new module).
+  Seams: `cofinalNonposASideLeg` was hidden in port-source -> declared + annotated (needs finiteHeartAInflationCMH,
+  pontryaginDualLayerCongr, tateSurjInflation; all api-lemma); its two `erw` are KEPT (round-1 review: deleting them let the
+  terminal `exact` absorb the unfolding; strict `with_implicit exact` on the erw-free text fails with `Type mismatch`, and
+  `rw` fails with `Did not find an occurrence of the pattern ((PontryaginDual.map ?f) ?x) ?y`).
+  Flag on `cofinalNonposGenuineGammaRel` removed (seam-free). Kept + annotated: `cofinalNonposGammaBridge`,
+  `cofinalNonposASideOrdinarySquare`; `cofinalHomSidePosLayerResidualNTEquiv_naturality` keeps `maxHeartbeats 400000`
+  (fails at 150000, passes at 200000: no headroom) annotated `construction` (round-1 review: its gate needs_ours are
+  tateSurjInflation, IsClassModule, IsFundamentalClass, so `perf` was wrong); `cofinalNonposASidePrimalMatch` keeps its flag (no CFT needs).
+  Long proofs: NTNatural main theorem ≈185 lines (extracted `module_free_fixedRep`; justification comment), GammaBridge ≈75
+  (extracted `tateCohomologyFunctor_map_two_eq`, `tateSurjInflation_two` API instead of hand-unfolding), PrimalMatch ≈46.
+  Lessons:
+  - next time, when a retired abbrev appears inside `simp only [...]`/`unfold`, delete it rather than mapping it: the map's
+    replacement is a real Mathlib `def`, and unfolding it (`simp only [Rep.quotientToInvariants]`) caused a 200000-heartbeat
+    timeout three tactics later.
+  - watch for a multi-line `omit … in` between `set_option … in` and the docstring: seamcheck's `attached_block` only follows
+    lines ending in `in`, so the marker was attributed to the PREVIOUS declaration (declared/hidden swapped). Split it into
+    two one-line `omit … in` commands.
+  - next time, run `bash scripts/port-gate.sh` under `nohup … &` and poll: the seam stage alone outlasts the 600 s bash cap.
+  - watch for the flag↔`erw` swap: inside a flagged declaration, an `erw` the terminal `exact` can absorb is still debt —
+    keep it unless `set_option backward.isDefEq.respectTransparency true in with_implicit exact …` passes on the
+    erw-free text (TechDebt.md §8 absorber test, §10).
+  - next time, label a `maxHeartbeats` key by the gate's `needs_ours`, not by the option's name: any CFT.* need makes it
+    `construction`, and copy `needs` from the gate's final `.lake/port-seams.json` (minimisation varies between runs).
+  harvested: port-slab-19-finalize

@@ -296,6 +296,11 @@ over `Q_W`/`Q_V`), so the parent genuine coefficient clause `-3-3-6` (and the
 grandparent glue `-3-3`) name the identical `φ`. -/
 -- blueprint.tex cf:nakayama-tate-profinite (i ≤ 0, dual form); foundations:inf-res (Prop. 1.29)
 -- + cf:inv-map (ii) — specialised genuine coefficient descent φ for the residual clause
+-- `@[implicit_reducible]`: a transparent wrapper (one application of the tagged
+-- `genuineCoeffDescent` under local `Normal`/`Fintype`/`DecidableEq` instances); consumers
+-- (`cofinalNonposRelativeNTFactor_naturality`) feed `genuineCoeffDescent_eq_genuinePhiOfPsi` as
+-- its `hφψ`, which must hold at `.implicit` (PORT_STANDARD.md rule 2).
+@[implicit_reducible]
 noncomputable def cofinalNonposGenuineCoeffDescent (A C : Rep ℤ G)
     (V W : OpenNormalSubgroup G) (hVW : (V : Subgroup G) ≤ (W : Subgroup G)) :
     letI : (V : Subgroup G).Normal := V.isNormal'

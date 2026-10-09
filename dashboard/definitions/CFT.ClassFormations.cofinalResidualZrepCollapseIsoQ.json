@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.cofinalResidualZrepCollapseIsoQ",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the def (CFT/ClassFormations/ResidualNTAsideTransport.lean)",
+   "outcome": "full lake build green; the declared seam of ihomPreIso_trivialFixedZrep_symm_comp_coeffModuleTateHomMap (CofinalLayerF2DomainCoeff) named it before the tag; afterwards only the api-lemma-verdict layer isos remain (re-measured by the l62-1 gate run)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 1 --out .lake/seamsF2.json CFT.ClassFormations.CofinalLayerF2DomainCoeff (before: needs_ours [cofinalResidualZrepCollapseIso, cofinalResidualZrepCollapseIsoQ, layerQuotientInvariantsLinearEquiv, layerQuotientInvariantsIso, trivialQuotInvIso]); bash scripts/port-gate.sh after"
+  }
+ ],
+ "reason": "transparent wrapper: `cofinalResidualZrepCollapseIso U ≪≫ Foundations.resTrivialIso _`",
+ "task": "port-classformations-l62-1",
+ "date": "2026-10-07"
+}

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l82-2
 title: "Port 1 Duality module(s), import level 82, slab 20: SeamZeroPSylowComapRange"
-status: open
+status: complete
 priority: high
 depends_on: [port-duality-l54-2, port-duality-l80-2, port-duality-l81-2, port-profinitecohomology-l33-1]
 summary: "Port 1 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 20; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,22 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  Session 2026-10-09 (worktree_000699): CFT/Duality/SeamZeroPSylowComapRange.lean ported, green, GATE PASS.
+  - Retired name: `fixedRep S.X₃ U₀` → `Rep.quotientToInvariants S.X₃ U₀` (map row `fixedRep`, §C4).
+  - No tags, no declared seams, no annotations, no map entries. The two `ours` seams of the raw port
+    (`seamZeroPSylowComapCtsMap` in `_val_range`/`_range_eq`, `tateProfiniteδSeam` in `_range_eq`) were cleared by
+    citing the existing api-lemma verdicts: repointed to `seamZeroPSylowComapCtsMap_apply` (replacing a
+    `show … from rfl` rewrite) and to a local `rw [tateProfiniteδSeam, tateProfiniteδPSeamFixedLayer]` equation-lemma
+    identity (SeamRangePrimary's `tateProfiniteδSeam_eq_π_comp_fixedLayer` is private). Remaining seams are hidden
+    upstream-only (`ProfiniteGrp.ofFiniteGrp`, `FiniteGrp.of`, `Multiplicative` from the `hTgtπA` binder type).
+  - Long proof gone: the ~70-line `⊇` branch of `tateProfiniteπ_pSylow_image_eq_primaryComponent` duplicated
+    `tateProfiniteπ_zero_pSylow_lift` (SeamRangePrimary, already imported); now 3 lines calling it. Its hypothesis
+    `hTgtπA` became unused; kept (statement) and silenced with `have _ := hTgtπA` — listed for Edison.
+  - Unused section instances: `omit … in` above the docstrings (as in the sibling modules).
+  Lessons:
+  - Next time, before porting a long proof, `grep` the already-ported siblings for the same crux under another name:
+    here SeamRangePrimary's `tateProfiniteπ_zero_pSylow_lift` was a verbatim duplicate of a 70-line branch.
+  - Next time a consumer needs a `private` unfolding lemma from another module, restate it locally as a `have` proved by
+    `rw [defA, defB]` (equation lemmas pass seamcheck) rather than editing the landed module's visibility.
+  harvested: port-slab-19-finalize

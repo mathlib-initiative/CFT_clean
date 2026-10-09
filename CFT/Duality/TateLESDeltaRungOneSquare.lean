@@ -109,8 +109,10 @@ theorem exists_evalCup_deltaRungAlphaSeamZero (SA : ShortComplex (Rep ℤ G)) (C
 
 open MonoidalCategory in
 open scoped TensorProduct in
--- BUMP (A.1): the `AddEquiv.apply_symm_apply` rewrite motive carries the seam cup at
--- `(0 + 1)`/`(2 - (0 + 1))` degrees against `1`, `default`-defeq only; needs the `.types` knob.
+-- Statement-intrinsic seam (upstream `CategoryTheory.ihom`): `eSrc x` is on
+-- `homRep SA.X₁ C` (`Rep.ihom`) but feeds δ on `(Cup.dualSC SA C).X₃` (monoidal `ihom`),
+-- so the `AddEquiv.apply_symm_apply` rewrite motive is only `default`-type-correct;
+-- needs the `.types` knob.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Seam δ-rung (connecting-map) square of the `i = 1` five-lemma ladder**
 (blueprint `dual:abstract`(ii) Step 3 / `prop:profinite-cup-compat`(v'-β),(v'-α);
@@ -177,8 +179,8 @@ theorem thetaOneDeltaLadderRung
   obtain ⟨cupHat, hcupHat⟩ := exists_evalCup_deltaRungHatOne SA C 0 (by omega) (by omega)
   obtain ⟨cupAlpha, hcupAlpha⟩ := exists_evalCup_deltaRungAlphaSeamZero SA C
   -- Reduce to the whole-group cup identity `deltaRung_bridge_cup_identityOne`.
-  apply QModZd.equiv.injective
-  rw [map_add, map_zsmul, map_zero,
+  refine (AddEquiv.map_eq_zero_iff QModZd.equiv).mp ?_
+  rw [map_add, map_zsmul,
     thetaOneCts_eq_invG_cup SA.X₃ C fmC hCd cupHat hcupHat hHat,
     AddEquiv.apply_symm_apply,
     thetaLeZeroCts_eq_invG_cup SA.X₁ C fmC hCd 0 (by omega) hlc eSrc cupAlpha hcupAlpha hAl,
@@ -196,8 +198,10 @@ theorem thetaOneDeltaLadderRung
 
 open MonoidalCategory in
 open scoped TensorProduct in
--- BUMP (A.1): the `AddEquiv.apply_symm_apply` rewrite motive carries the seam cup at
--- `(0 + 1)`/`(2 - (0 + 1))` degrees against `1`, `default`-defeq only; needs the `.types` knob.
+-- Statement-intrinsic seam (upstream `CategoryTheory.ihom`): `eSrc x` is on
+-- `homRep SA.X₁ C` (`Rep.ihom`) but feeds δ on `(Cup.dualSC SA C).X₃` (monoidal `ihom`),
+-- so the `AddEquiv.apply_symm_apply` rewrite motive is only `default`-type-correct;
+-- needs the `.types` knob.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **UD-free (`_lc`) seam δ-rung connecting square of the `i = 1` five-lemma
 ladder** (blueprint `dual:abstract`(ii) Step 3 / `prop:profinite-cup-compat`(v'-β),
@@ -272,8 +276,8 @@ theorem thetaOneDeltaLadderRung_lc
   classical
   obtain ⟨cupHat, hcupHat⟩ := exists_evalCup_deltaRungHatOne SA C 0 (by omega) (by omega)
   obtain ⟨cupAlpha, hcupAlpha⟩ := exists_evalCup_deltaRungAlphaSeamZero SA C
-  apply QModZd.equiv.injective
-  rw [map_add, map_zsmul, map_zero,
+  refine (AddEquiv.map_eq_zero_iff QModZd.equiv).mp ?_
+  rw [map_add, map_zsmul,
     thetaOneCts_eq_invG_cup SA.X₃ C fmC hCd cupHat hcupHat hHat,
     AddEquiv.apply_symm_apply,
     thetaLeZeroCts_eq_invG_cup SA.X₁ C fmC hCd 0 (by omega) hlc eSrc cupAlpha hcupAlpha hAl,

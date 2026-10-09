@@ -114,3 +114,4 @@ notes: |
   - Watch for API lemmas that rewrite fine but leave a target that is ill-typed at `.implicit`
     (`tateCohomologyZeroIso_hom` here): the next `rw` fails with "target expression is not type-correct under the
     `implicit` transparency" — the lemma moved the seam, it did not remove it.
+  harvested: port-slab-19-finalize

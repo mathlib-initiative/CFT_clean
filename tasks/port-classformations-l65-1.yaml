@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l65-1
 title: "Port 6 ClassFormations module(s), import level 65, slab 19: CofinalLayerHomTNNonposApply, CofinalLayerHomTNNonposResidualNTNatural, CofinalLayerHomTNNonposResidualPrimalMatchHfixCFree, CofinalLayerHomTNNonposStepBCodomain, CofinalLayerHomTNNonposStepBDomain, CofinalLayerHomTNPosRelativeNTNatural"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l48-3, port-classformations-l49-3, port-classformations-l56-1, port-classformations-l56-2, port-classformations-l57-1, port-classformations-l58-1, port-classformations-l59-1, port-classformations-l60-1, port-classformations-l61-1, port-classformations-l62-1, port-classformations-l63-1, port-classformations-l64-1, port-classformations-l64-2, port-finitereciprocity-l48-1]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."
@@ -60,3 +60,59 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  Session 1 (2026-10-07, worktree_000605): all six modules ported, green, gate-clean.
+  - Retired names (map rows already present): `fixedRep`/`CFT.ProfiniteCohomology.fixedRep` -> `Rep.quotientToInvariants`
+    (and the `open CFT.ProfiniteCohomology (fixedRep)` lines deleted); `infTransEquiv`/`Foundations.`/`CFT.Foundations.` ->
+    `QuotientGroup.quotientQuotientEquivQuotient`; `Foundations.tateCohomology` -> `tateCohomology` (and
+    `open CFT.Foundations (tateCohomology tateCohomologyFunctor)` deleted); `map_hom_congr ?_ _ _ ?_ 2` ->
+    `groupCohomology.map_congr ?_ ?_ 2`. No map entry added.
+  - Landed-API repoint: `finiteHeartHomDeflation` is now an alias of `tateSurjDeflation`, so PrimalMatchHfixCFree's final
+    core `rw` needs `tateSurjDeflation_eq_deflation_comp_deflCoeffIso_inv, deflCoeffIso_eq` first (and its trailing
+    default-transparency `rfl` became unnecessary).
+  - Tagged `@[implicit_reducible]`: `cofinalNonposReductionFactor` (NakayamaTateNonposLayerNatural; iso relabel
+    `AddEquiv.toMultiplicative (…).toLinearEquiv.toAddEquiv`), verdict file written; it cleared the hidden seam of
+    StepBDomain's `tateZeroNormIso_cofinalF2DomainCoeffBridge_reductionFactor_eq_cofinalDomainBridge`.
+  - Declared: StepBDomain `cokernelNormTransport_eq_cofinalDomainCollapse` (in-proof marker on the `hiso` `rfl`;
+    construction: reverseCoeff [difficult], layerQuotientInvariantsIso/LinearEquiv [api-lemma]); StepBCodomain
+    `cofinalCodomainCollapseIso_eq_relabel_collapseQ` (port-source flag, upstream-only needs; one `erw` kept, three -> `rw`).
+  - Options: every `.types false` dropped; maxHeartbeats kept on NTNatural (800000) and PrimalMatch DeflCore (400000)
+    (both time out at 200000), maxRecDepth 4000 kept on RelativeNT (its maxHeartbeats was not needed); file-level
+    `maxRecDepth 4000` (StepBDomain) and `attribute [local instance] Fintype.ofFinite` (RelativeNT) removed (pp.all
+    statement types identical with and without it).
+  - Extraction: `module_free_fixedRep` made public in CofinalLayerHomTNPosResidualASideMatch (the private copy in
+    CofinalLayerHomTNPosResidualNTNatural deleted; sigdiff excuses the move); NTNatural and RelativeNT use it.
+    `NakayamaTateNonposLayerResidualNTEquiv` still has a private twin `module_free_fixedRep_nonpos` (not in this task).
+  - Five proofs of 110-140 lines carry the three-questions comment; none > 200.
+  - Also tagged `nonposCoeffTransportMor` / `nonposCoeffTransportTateMor` (wrappers; verdict files written). NTNatural's
+    main theorem still needs `coeffTransportMor` (api-lemma verdict) at STEP 3 (`hFac`); annotated construction. Open fix:
+    an rfl lemma `nonposCoeffTransportTateMor … = coeffTransportTateMor …` rewritten into `hFac`.
+  - Ours-blocked probes on the perf-declared rows (4M units): RelativeNT OK; NTNatural FAIL (above); PrimalMatch DeflCore
+    FAILed at the bridge vector step (repointed to `residualNonposHomBridgeIso_hom_apply_coe`), re-probe undecided at 2400 s.
+  - Gate: `bash scripts/port-gate.sh` -> GATE PASS (36 theorems in 10 modules; hidden ours 0; declared ours 2; one
+    inherited HB-TIMEOUT row in NakayamaTateNonposLayerNatural, `cofinalNonposReducedHomTransition_eq_finiteHeartHomDeflationMul`).
+  - Revision 1 (reviewer C2/C5): the NTNatural STEP-3 seam is closed at the definition: `coeffTransportMor`
+    (CofinalLayerHomTNPosResidualCoeffTransport) tagged `@[implicit_reducible]` (verdict api-lemma -> tagged); STEP 3 is
+    now `with_implicit exact congrArg Multiplicative.ofAdd hFac` (fails without the tag: `Application type mismatch … hFac`);
+    annotation -> perf, needs []. Whole-theorem ours-blocked re-probe undecided (strict `.implicit` check > 400k units;
+    forced blockOurs at 40M did not finish in 1112 s). For whoever cleans NakayamaTateNonposLayerResidualNTEquiv: its
+    private `module_free_fixedRep_nonpos` twins the now-public `module_free_fixedRep` (CofinalLayerHomTNPosResidualASideMatch).
+
+  Lessons:
+  - Next time a seam needs an untagged wrapper whose verdict says "tag it if a consumer ever needs it", tag it in the
+    same contribution and guard the step with `with_implicit` (compile-time proof the step is no longer a seam); an
+    annotation that names a known fix without applying it is a reviewer rejection.
+  - Watch for: `seam_blockours_probe.py` only runs the ours-blocked check when the strict `.implicit` check FAILs; once
+    the seam is fixed it reports HB-TIMEOUT (18 s at any BLOCK_UNITS) and never runs blockOurs.
+  - Next time, before porting a module that `rw`s through a landed definition, diff that definition against
+    `port-source` (`git diff port-source -- <file>`): a landed restructure (here `finiteHeartHomDeflation` -> alias of
+    `tateSurjDeflation`) shows up only as a "did not find an occurrence" at the consumer.
+  - Next time, grep the closure for an extracted helper before adding one (`grep -rn "module_free_fixedRep" CFT`): three
+    private copies of the invariants-are-free lemma existed; a public one in the common ancestor is the fix.
+  - Watch for `omit … in` directly above `set_option maxHeartbeats N in`: the linter reports "Unscoped option
+    maxHeartbeats"; put `set_option maxHeartbeats N in` + its reason comment first, then `omit … in`.
+  - Next time, test a file-level `attribute [local instance]` removal by diffing `set_option pp.all true in #check @thm`
+    output of a scratch copy with and without it (`lake env lean`, no olean touched): identical output = no statement drift.
+  - The ours-blocked check is slow on these doubly-fixed residual theorems (854-887 s per row at 1M units in seamcheck,
+    measured with `seamcheck.py … --uncaptured-ours-check-units 1000000`); budget a gate run accordingly.
+  harvested: port-slab-19-finalize

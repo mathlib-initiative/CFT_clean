@@ -2585,17 +2585,14 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
 
 -- blueprint.tex cf:flexibility / profinite-cohom:tate-les
 --   (transported δ-naturality, subrep_U presentation, Q-leg-transport form)
--- Heartbeat bump + `respectTransparency false`: the `rw [← hcok, reassoc_of% hQ]`
--- unification navigates the heavy `normCoinvariantsToInvariants` cokernel/kernel
--- presentation object seam (`(quotientToInvariantsFunctor Q).obj subrep_V₁` ≡
--- `subrep_V₁.quotientToInvariants Q`) that the transport API does not cover
--- (ELABORATION.md meta-rule / technique 10), exactly as the module's
--- `normSESδ`/`normSnakeδ`/leg-transport defs manage it.
-set_option maxHeartbeats 600000 in
--- MEASURED budget (hygiene-heartbeats-27-1): times out at `whnf` at 400000, passes at 600000
--- (lowered from 800000). Residual cost is the funcimg↔subrep_U↔G/U norm-spelling `isDefEq` seam
--- (respectTransparency-false toggle below); TRANSPORT-API.md does not cover this junction.
-set_option backward.isDefEq.respectTransparency false in
+set_option maxHeartbeats 400000 in
+-- Heartbeat bump (perf, `dashboard/annotations.json`): the `rw [← hcok, reassoc_of% hQ]`
+-- unification navigates the heavy `normCoinvariantsToInvariants` cokernel/kernel presentation
+-- objects (`(quotientToInvariantsFunctor Q).obj subrep_V₁` ≡ `subrep_V₁.quotientToInvariants Q`,
+-- and the `Fintype ((G⧸V)⧸Q)` instance of the codomain snake input).
+-- MEASURED (port-debt-classformations-restrictednormsnakedeflation-1): port-source's
+-- `respectTransparency false` was not load-bearing and is removed; without it the proof times
+-- out at `isDefEq` at 300000 and passes at 400000 (with the flag it needed 600000).
 /-- **Transported δ-naturality in the `subrep_U` presentation** (Q-leg-transport
 form).  Restricted analogue of the whole-layer
 `CFT.ProfiniteCohomology.normSESδ_deflation_naturality`, assembled from

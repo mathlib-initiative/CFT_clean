@@ -6,9 +6,14 @@
    "fix": "New Iff.rfl API lemma `ContRepresentation.mem_relInvariants : v ∈ ρ.relInvariants N ↔ ∀ n ∈ N, ρ n v = v` (@[simp]); `rho_mem_relInvariants` now `rw [mem_relInvariants] at hv ⊢` instead of `intro`-ing through the carrier; `le_relInvariantsRho_ker` closes with `(mem_relInvariants ρ N).1 hv n hn` instead of applying `hv` as a function.",
    "outcome": "WORKS: rho_mem_relInvariants is OK at `.implicit`; le_relInvariantsRho_ker's residual is Mathlib's `ContinuousLinearMap.restrict`/`codRestrict` (convention set).",
    "evidence": ".lake/s-infl.json / .lake/s-infl3.json (seamcheck --cache none CFT.ForMathlib.RepresentationTheory.Homological.ContCohomology.Inflation)."
+  },
+  {
+   "fix": "CFT.ProfiniteCohomology.ContinuousInfResUSideColimitConjIntrinsic.uSideConj_rho_mem_relInvariants: use `ContRepresentation.mem_relInvariants` applicatively with explicit ρ := (discreteModel (res A)).ρ and N := restrictionONS ↑U V (where `rw` fails on `TopologicalSpace ↑A`), plus `Representation.mem_invariants` and `rw [MonoidHom.comp_apply, Subgroup.subtype_apply]` for the `descInvSub` side",
+   "outcome": "WORKS: the `backward.isDefEq.respectTransparency false` flag on uSideConj_rho_mem_relInvariants is removed; the row no longer names relInvariants (first measurement after the flag drop: needs [Subgroup.subtype] only, removed by the two `rw`s)",
+   "evidence": "lake build CFT.ProfiniteCohomology.ContinuousInfResUSideColimitConjIntrinsic green; seamcheck .lake/seams2.json / .lake/seams3.json"
   }
  ],
  "reason": "Submodule of relative invariants; membership API `mem_relInvariants`.",
- "task": "port-slab-02-fix-3-1-1",
- "date": "2026-10-01"
+ "task": "port-debt-profinitecohomology-continuousinfresusidecolimitconjintrinsic-1",
+ "date": "2026-10-07"
 }

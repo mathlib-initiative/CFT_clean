@@ -1,0 +1,130 @@
+schema_version: '1'
+id: port-debt-classformations-cofinallayerhomtnnonposstepc-1
+title: 'Debt reduction: CofinalLayerHomTNNonposStepC — 2 set_option, 5 erw: repoint trivialQuotInvIso api-lemma; reverify
+  upstream Rep.ihom/ihom junction'
+status: complete
+priority: default
+depends_on: []
+summary: 'All 2 scoped-core set_option (both backward.isDefEq.respectTransparency.types false) and all 5 erw already carry
+  annotations from port-classformations-l72-1: 6 upstream (CategoryTheory.ihom, the Rep.ihom vs ihom carrier junction in Mathlib''s
+  MonoidalClosed (Rep k G) instance) and 1 construction (the .types flag on fixedRepMap_ihomTrivialObjIso_comp_evalZC, needs
+  trivialQuotInvIso, verdict api-lemma trivialQuotInvIso_hom_hom_apply cited). Every named definition (ihomTrivialObjIso,
+  ihomPreIso, homFixedRepIso, evalZC, fixedRepMap, domainEvalBridge) is already tagged; trivialQuotInvIso is api-lemma; homFixedRepIsoOfSubgroup
+  is difficult. Genuine removal is unlikely because the blocker is upstream. The realistic deliverable is the one documented-but-unattempted
+  lever (repoint the closing trivialQuotInvIso `show … from rfl` through its api-lemma to try to drop it from the construction
+  flag''s needs_ours, flipping that annotation to upstream or removing the flag) plus a full ledger refresh: re-measure every
+  site under --cache none, re-test each erw→rw one site per compile now that all wrappers are tagged, and keep hidden ours
+  0 / change count ≤ 1 / sigdiff rule 5 OK.'
+description: |
+  # Debt reduction — CFT/ClassFormations/CofinalLayerHomTNNonposStepC.lean
+
+  **Task id:** `port-debt-classformations-cofinallayerhomtnnonposstepc-1`
+  **Module (landed):** `CFT/ClassFormations/CofinalLayerHomTNNonposStepC.lean` (367 lines, 4 theorems + 2 helper lemmas)
+  **Read everything through git:** `git -C /home/edison/workspace/CFT_clean show port/cft:<path>`. The integration branch is the local ref `port/cft`.
+
+  ## Counts before
+  - **scoped core `set_option … in`: 2** — both `backward.isDefEq.respectTransparency.types false` (lines 99, 189). 0 plain `respectTransparency`, 0 `maxHeartbeats`/`maxRecDepth`.
+  - **`erw`: 5** — lines 143, 148, 150, 172, 174 (all in `fixedRepMap_ihomTrivialObjIso_comp_evalZC`). Each is a single-lemma `erw`, so 5 sites by the dashboard's per-lemma rule.
+  - **`change`: 1** — line 179 (soft debt; must not rise above 1).
+
+  Recompute to confirm: `git show port/cft:<module> | grep -nE 'set_option backward|erw|change '` (or `python3 dashboard/generate.py`). (Verified 2026-10-08: both `set_option`s are scoped with `in`, neither is `linter.*`; no `sorry`/`admit`/`unfold`.)
+
+  ## Edison's principle (2026-10-03, TechDebt §F40)
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and **reduction is NOT hide the debt** — a site counts as reduced only when the line is gone AND the proof is honest at the standard transparency.
+
+  ## The no-hiding test (a reduction is rejected if it does any of these)
+  - Replaces the flag/`erw` with a `change`- or `show`-only bridge (the `change` count must not rise above 1).
+  - Swaps `erw`↔flag in either direction, or moves a marker onto a definition.
+  - Uses `simp`/`unfold` of one of our own `def`s that seamcheck then reports as a hidden `ours` seam, or a file-level option, or a `sorry`.
+  - Changes any statement or hypothesis — `python3 scripts/port_gate_check.py sigdiff port/cft` on the module must print **`rule 5 OK`**.
+
+  ## Current state — READ THIS FIRST (this module is near-fully-resolved)
+  All 7 sites already carry annotations in `dashboard/annotations.json` from task `port-classformations-l72-1`, and every definition they name already has a verdict. The shared root cause is the **upstream** `Rep.ihom` vs `CategoryTheory.ihom` carrier junction in Mathlib's `MonoidalClosed (Rep ℤ G)` instance — the two internal-hom carriers are defeq only at `default` transparency, so the factor lemmas (stated at `ihom`) do not match goals spelled through `Rep.ihom`. This mismatch is documented across this module's annotations, the `homFixedRepIsoOfSubgroup` verdict (`difficult`), and the `trivialQuotInvIso` verdict (`api-lemma`), and no CFT-side work has crossed it.
+
+  Existing annotations (6 upstream, 1 construction):
+  - `…respectTransparency.types=false::fixedRepMap_ihomTrivialObjIso_comp_evalZC` — **construction**, needs `[trivialQuotInvIso]`. Note already says "the flag stays for the upstream carrier junction whatever this definition does", and names the entering spelling precisely: "the closing `show … (trivialQuotInvIso U).symm.hom … 1 = 1 from rfl`".
+  - `…respectTransparency.types=false::tateCohMap_fixedRepMap_tateZeroπ_eq_domainEvalSrc` — **upstream**, needs `[CategoryTheory.ihom]`.
+  - `…erw=::fixedRepMap_ihomTrivialObjIso_comp_evalZC` and `::1`,`::2`,`::3`,`::4` — all **upstream**, needs `[CategoryTheory.ihom]` (map: base=line 143 `Rep.hom_inv_leftUnitor`, `::1`=148 `TensorProduct.uncurry_apply`, `::2`=150 `ihomPreIso_hom_hom_apply`, `::3`=172 `Rep.tensorHomEquiv_apply`, `::4`=174 `Rep.hom_ofHom`).
+
+  Verdicts already on file for the named definitions (cite, do not re-attempt the exhausted ones):
+  - `CFT.ClassFormations.ihomTrivialObjIso` — **tagged** (`@[implicit_reducible]`; tagged by l72-1, already dropped from these needs).
+  - `CFT.ClassFormations.ihomPreIso` — **tagged** (keeps API `ihomPreIso_hom_hom_apply`).
+  - `CFT.ClassFormations.homFixedRepIso` — **tagged**. `CFT.FiniteReciprocity.evalZC` — **tagged**. `CFT.ProfiniteCohomology.fixedRepMap` — **tagged**. `CFT.ClassFormations.domainEvalBridge` — **tagged**.
+  - `CFT.ClassFormations.trivialQuotInvIso` — **api-lemma** (`trivialQuotInvIso_hom_hom_apply`, rfl; tagging rejected — a `Rep.mkIso`). **DIRECTION CAVEAT (verify-confirmed 2026-10-08):** the on-file lemma `trivialQuotInvIso_hom_hom_apply` (CofinalLayerF2Collapse.lean:146) is the **forward** direction `(trivialQuotInvIso M).hom.hom x = trivialQuotInvLinearEquiv M x`. The StepC site at lines 183-184 is the **inverse** direction `(trivialQuotInvIso U).symm.hom`. **No `_symm`-direction lemma exists anywhere in the repo.** Ledger records the lever "repoint through `trivialQuotInvIso_hom_hom_apply` NOT attempted" (recorded against the DOMAIN module; its third `tried` entry found that deleting the flag there left `hcomp` compiling but broke the closing `rw` via the upstream junction, "so the flag stays whatever this definition does").
+  - `CFT.ClassFormations.homFixedRepIsoOfSubgroup` — **difficult** (not a wrapper; every `_apply_coe` route blocked by the ihom carrier / `AddCommGroup.toIntModule` vs `.hV2` diamond, and the ihom carrier has no `DFunLike` instance).
+
+  **Realistic deliverable.** Genuine removal is unlikely because the blocker is upstream. The honest work is: (1) the one documented-but-unattempted lever — repoint `trivialQuotInvIso` through an api-lemma to drop it from the construction flag's `needs_ours`, flipping that annotation `construction→upstream` or (best case) removing the flag; (2) one CFT-side `erw` lever at line 150 (a `Rep.ihom`-spelled `ihomPreIso` API lemma); (3) a full ledger refresh — re-measure every site under `--cache none`, re-test each `erw→rw` one site per compile now that all wrappers are tagged, demote anything that now can be, and re-confirm every remaining annotation holds with a fresh measurement. A no-removal outcome (every site re-measured and each annotation re-confirmed with fresh evidence this task) is acceptable.
+
+  ## Inventory
+
+  | # | line | decl | kind | text | cause today | honest approach |
+  |---|------|------|------|------|-------------|-----------------|
+  | 1 | 99 | fixedRepMap_ihomTrivialObjIso_comp_evalZC | respectTransparency.types | `set_option backward.isDefEq.respectTransparency.types false in` | construction `[trivialQuotInvIso]` | repoint closing `show … from rfl` (L183-184) via an **inverse-direction** `trivialQuotInvIso` api-lemma (see Direction caveat — the existing `_hom_hom_apply` is forward-only and will NOT match `.symm.hom`; you must write and verdict-file a `_symm` rfl lemma); drop the def from needs → flip to upstream or remove flag |
+  | 2 | 143 | fixedRepMap_ihomTrivialObjIso_comp_evalZC | erw | `erw [Rep.hom_inv_leftUnitor]` | upstream `[CategoryTheory.ihom]` | re-test erw→rw; stays upstream (leftUnitor factor at `(ihom 𝟙_).obj`) |
+  | 3 | 148 | fixedRepMap_ihomTrivialObjIso_comp_evalZC | erw | `erw [TensorProduct.uncurry_apply]` | upstream `[CategoryTheory.ihom]` | re-test erw→rw; stays upstream (uncurry via Rep.ihom LinearMap.module) |
+  | 4 | 150 | fixedRepMap_ihomTrivialObjIso_comp_evalZC | erw | `erw [ihomPreIso_hom_hom_apply]` | upstream `[CategoryTheory.ihom]` | best erw lever — try a `Rep.ihom`-spelled `ihomPreIso_hom_hom_apply` (cf. `_apply_ihom`); api-lemma verdict + `sweep_erw.py` after |
+  | 5 | 172 | fixedRepMap_ihomTrivialObjIso_comp_evalZC | erw | `erw [Rep.tensorHomEquiv_apply]` | upstream `[CategoryTheory.ihom]` | re-test erw→rw; stays upstream (tensorHomEquiv at Rep.ihom vs ihom) |
+  | 6 | 174 | fixedRepMap_ihomTrivialObjIso_comp_evalZC | erw | `erw [Rep.hom_ofHom]` | upstream `[CategoryTheory.ihom]` | re-test erw→rw; stays upstream (ofHom carries pinned `.hV2`); do NOT delete the hV2 `let`s |
+  | 7 | 189 | tateCohMap_fixedRepMap_tateZeroπ_eq_domainEvalSrc | respectTransparency.types | `set_option backward.isDefEq.respectTransparency.types false in` | upstream `[CategoryTheory.ihom]` | verify-only: confirm needs_ours = `[CategoryTheory.ihom]`; keep upstream |
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group 1 — the construction flag (site 1), the one unattempted lever.** Only site whose needs name a CFT def, so the only one with a ledger-improvement chance. The closing site is `rw [show (↑((Hom.hom (trivialQuotInvIso U).symm.hom).toLinearMap (1:ℤ)) : ℤ) = (1:ℤ) from rfl]` (L183-184) — note the **`.symm.hom`** (inverse) spelling. The on-file api-lemma `trivialQuotInvIso_hom_hom_apply` is the **forward** `.hom.hom` direction and will NOT match by plain `rw`; there is no `_symm` lemma on file. So the honest lever is: write a new **rfl** inverse-direction api-lemma in `CFT/ClassFormations/CofinalLayerF2Collapse.lean` beside the existing one (e.g. `trivialQuotInvIso_symm_hom_hom_apply : (trivialQuotInvIso M).symm.hom.hom y = (trivialQuotInvLinearEquiv M).symm y`, proved by `rfl`), file its verdict under `dashboard/definitions/`, then replace the closing `show … from rfl` with a named `rw [trivialQuotInvIso_symm_hom_hom_apply]` (plus whatever named/`one_smul` steps reduce the transported point to `1`) — NOT a widened `change`/`show`. Re-measure `--cache none`: if `trivialQuotInvIso` leaves `needs_ours` and the flag is now unneeded, delete it (lake build + seamcheck green, hidden ours 0); if it is still required for the upstream `(ihom 𝟙_).obj` junction at the opening `unitIsoSelf_hom_factor` chain (the annotation note and the `trivialQuotInvIso` verdict both predict this: "the flag stays for the upstream carrier junction whatever this definition does"), flip cause `construction→upstream` naming `CategoryTheory.ihom`. Expect the flip, not the removal. ≤25 tool calls for this definition (PORT_STANDARD §3). Do NOT move a marker onto `trivialQuotInvIso` (tagging already rejected — a `Rep.mkIso`).
+
+  **Group 2 — the 5 erw (sites 2-6).** Same upstream carrier junction. Re-test each `erw→rw` one site per compile (`lake env lean` on a copy). The one CFT-side lever is site 4: `ihomPreIso` is a tagged wrapper, so attempt a `Rep.ihom`-spelled variant of `ihomPreIso_hom_hom_apply` (mirror `ihomPreIso_hom_hom_apply_ihom` used in the `NakayamaPairingGroupIso`/`homFixedRepIsoOfSubgroup` ledger) so plain `rw` matches; a new api-lemma must be **rfl at the goal's spelling and used by plain `rw`/`simp`** — not a `show … from this` wrapper that `rw` cannot match (the `homFixedRepIsoOfSubgroup` verdict records that exact trap). If it lands, write its api-lemma verdict and run `sweep_erw.py run --files CFT/ClassFormations/CofinalLayerHomTNNonposStepC.lean` **after** to demote. Expect most to stay upstream (the carrier is ill-typed at `.implicit`, as `homFixedRepIsoOfSubgroup`'s verdict found); refresh each annotation note with the fresh measurement. No `erw`↔flag swap, no `change` substitution; do NOT delete the `.hV2` `let` pins at site 6.
+
+  **Group 3 — the upstream flag (site 7), verify-only.** Re-measure `--cache none`; confirm declared `needs_ours` = `[CategoryTheory.ihom]` with no CFT def; optionally delete-flag + `lake env lean` to re-confirm load-bearing (expect the `simp only [Functor.map_comp,…] at hz` split / closing `congrArg` to break). Keep upstream, refresh the note. Do NOT absorb the split with a `change`/`show` or a `simp [Rep.ihom]`/`unfold` of our own carrier (seamcheck would flag a hidden ours seam). Nothing to remove.
+
+  ## Procedure
+  1. Read `TechDebt.md` Part I §8 (Defeq & transparency, esp. the `Functor.map_comp` / `(Rep.ihom trivial).obj A` note and the `rw (transparency := .implicit)` idiom), §10 (erw order of preference), §13 (proof golf), and §F40/§F43 (the policy and the hidden-ours measurement rule). Re-read this module and `dashboard/annotations.json` + the cited verdict files (`trivialQuotInvIso`, `ihomPreIso`, `homFixedRepIsoOfSubgroup`, `ihomTrivialObjIso`).
+  2. Work **group by group**, in order 1 → 2 → 3. Stay within the per-definition budget (PORT_STANDARD §3: ≤ 25 tool calls per definition).
+  3. After each group: `lake build CFT.ClassFormations.CofinalLayerHomTNNonposStepC`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --cache none --out .lake/seams.json CFT.ClassFormations.CofinalLayerHomTNNonposStepC` and read the **hidden** and **declared** rows (hidden `ours` must be 0; also list every undeclared row with a non-empty `needs_ours`, §F43, and decide any uncaptured one by its `blockours` column).
+  4. For every definition you newly tag or give an API lemma (including the Group-1 `_symm` lemma if you add it), write one verdict file under `dashboard/definitions/<Def>.json` with `"task": "port-debt-classformations-cofinallayerhomtnnonposstepc-1"` (`verdict`, `tried` with fix/outcome/evidence, `reason`, `date`). `sweep_erw.py run --files <exact path>` is allowed ONLY AFTER tags/API lemmas land, to demote what they freed.
+  5. For every site that STAYS, leave it with a ledger-holding reason: an `upstream` annotation naming the Mathlib declaration (`CategoryTheory.ihom`), or a `construction` annotation whose definitions have verdicts. Refresh each annotation's note with the fresh measurement date and command. Never leave a site with a bare flag/erw and no annotation.
+
+  ## Exit criteria
+  - Module green (`lake build` clean, 0 warnings).
+  - **GATE PASS** (`python3 scripts/port_gate_check.py` route for this module).
+  - **hidden `ours` = 0** in seamcheck both before and after (plus every undeclared `needs_ours` row listed and decided, §F43).
+  - `set_option` and `erw` counts **strictly lower**, OR every remaining site annotated with a cause the ledger can hold (already true today — so a no-removal outcome is acceptable only if each annotation is re-measured and re-confirmed this task, with fresh evidence).
+  - `change` count **not higher** than 1.
+  - `python3 scripts/port_gate_check.py sigdiff port/cft` on the module prints **`rule 5 OK`**.
+  - Notes record before/after `set_option`/`erw`/`change` counts, a **per-site outcome table** (removed / flipped construction→upstream / re-confirmed upstream), and a **Lessons:** block of 1-5 bullets.
+
+  ## If a session runs out
+  Commit the green work (the slab's branch; debt rides the slab PR per memory `debt-rides-slab-prs`, `debt_pr_section.py`), leave the task status open, and write `notes:` with: current before/after counts, which group was reached, the per-site outcome so far, and the next concrete step (e.g. "Group 1: trivialQuotInvIso_symm_hom_hom_apply written and elaborates but seamcheck not yet re-run"). Never leave a site with a bare flag/erw and no annotation.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/CofinalLayerHomTNNonposStepC.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 5, "change": 1, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-08 (worker). Counts before → after (module CofinalLayerHomTNNonposStepC):
+  set_option core 2 → 2, erw 5 → 4, change 1 → 1. Full build green, GATE PASS, sigdiff vs port/cft rule 5 OK.
+
+  Per-site outcome:
+  | site | line (old) | outcome |
+  | 1 `.types` flag on fixedRepMap_ihomTrivialObjIso_comp_evalZC | 99 | FLIPPED construction→upstream [CategoryTheory.ihom]: closing `show … (trivialQuotInvIso U).symm.hom … 1 = 1 from rfl` replaced by `rw [IntertwiningMap.toLinearMap_apply, trivialQuotInvIso_symm_hom_hom_apply, trivialQuotInvLinearEquiv_symm_apply_coe]` (two new rfl API lemmas in CofinalLayerF2Collapse); seamcheck --cache none needs_ours [trivialQuotInvIso] → []. Flag still load-bearing: deleting it breaks `erw [Rep.hom_inv_leftUnitor]` (pattern `Hom.hom (λ_ ?m).inv` not found). |
+  | 2 erw Rep.hom_inv_leftUnitor | 143 | re-confirmed upstream (rw fails, one site per compile) |
+  | 3 erw TensorProduct.uncurry_apply | 148 | re-confirmed upstream |
+  | 4 erw ihomPreIso_hom_hom_apply | 150 | REMOVED: plain `rw [ihomPreIso_hom_hom_apply_ihom]`, new Rep.ihom-spelled API lemma in CofinalLayerHomTNNonposRecon (verdict file ihomPreIso updated) |
+  | 5 erw Rep.tensorHomEquiv_apply | 172 | re-confirmed upstream (annotation key renumbered ::3 → ::2) |
+  | 6 erw Rep.hom_ofHom | 174 | re-confirmed upstream (key ::4 → ::3) |
+  | 7 `.types` flag on tateCohMap_fixedRepMap_tateZeroπ_eq_domainEvalSrc | 189 | re-confirmed upstream: needs [CategoryTheory.ihom], needs_ours []; deleting it breaks the closing `congrArg … hz` (Application type mismatch) |
+
+  Verdict files updated: CFT.ClassFormations.trivialQuotInvIso (api-lemma, inverse direction added),
+  CFT.ClassFormations.ihomPreIso (tagged; extra api lemma). CFT.FiniteReciprocity.ihomPreIso_hom_hom_apply_ihom
+  (NakayamaPairingGroupIso) is now a same-statement duplicate of the new CFT.ClassFormations lemma; left in place
+  (statement preservation), could be re-proved as an alias.
+
+  Lessons:
+  - Next time an `erw [foo_apply]` fails only because the goal carries `Rep.ihom` and the lemma `CategoryTheory.ihom`, grep the whole tree for a `_ihom`-suffixed restatement first (one existed in FiniteReciprocity, outside the import closure); restating it beside the original definition turned the erw into plain `rw` in one compile.
+  - Next time a construction annotation names a `Rep.mkIso` iso only through a closing `show … from rfl`, write the inverse-direction `_symm_hom_hom_apply` rfl lemma (plus a coe lemma for the underlying LinearEquiv) — it drops the definition from needs_ours even when the flag must stay for an upstream junction.
+  - Watch for annotation key renumbering: erw keys are `::n` by occurrence order in the declaration, so removing a middle `erw` shifts every later key; rewrite annotations.json in place (load, rebuild in original order, dump indent=1, ensure_ascii=False) rather than pop/append, which reorders the file.
+  harvested: port-slab-19-finalize

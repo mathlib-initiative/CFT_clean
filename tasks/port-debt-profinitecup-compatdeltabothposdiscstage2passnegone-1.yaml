@@ -116,3 +116,4 @@ notes: |
   - Next time, on a `linearYonedaObj` carrier site whose *statement* passes a carrier element as a morphism (or the reverse), skip the removal attempt: no proof can pass seamcheck at .implicit without changing the statement, and `exact`-ing the defeq only moves the row to hidden-upstream (relocation under rule 6).
   - Next time, test all flags in one go: delete every flag and run `lake env lean <file>` (~6 s for this module) instead of rebuilding per site; read errors and seamcheck `needs` from `.lake/seams.json` `modules[0].fails`.
   - Watch for: `dashboard/annotations.json` is not globally sorted (`list(keys)==sorted(keys)` is False), so insert next to the sibling module's keys with an order-preserving json rewrite (indent=1, ensure_ascii=False) to keep the diff to the added lines.
+  harvested: port-slab-19-finalize

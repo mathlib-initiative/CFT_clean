@@ -79,7 +79,6 @@ end Layers
 
 /-! ## The covariant dual diagram on the opposite poset -/
 
-set_option maxRecDepth 4000 in
 /-- **The dual deflation-layer diagram** `U ↦ (Ĥʲ(G/U, A^U))^∨` as a covariant
 functor `(OpenNormalSubgroup G)ᵒᵖ ⥤ AddCommGrpCat`.  Each value is the (additive
 form of the) Pontryagin dual of the finite discrete deflation layer
@@ -106,30 +105,24 @@ noncomputable def layerPontryaginDualFunctor (j : ℤ) (hj : j ≤ 0) :
     (MonoidHom.toAdditive
       (PontryaginDual.map
         (layerHomToMulCont ((tateProfiniteDiagram A j hj).map f.unop))).toMonoidHom)
+  -- `refine AddCommGrpCat.ext`, not `ext`: `ext` keeps re-applying an `Additive` ext lemma on
+  -- the `Additive (PontryaginDual …)` carrier and overflows the default `maxRecDepth`.
   map_id X := by
-    ext x
-    change Additive.ofMul (PontryaginDual.map
-      (layerHomToMulCont ((tateProfiniteDiagram A j hj).map (𝟙 X).unop))
-        (Additive.toMul x)) = x
-    refine congrArg Additive.ofMul (PontryaginDual.ext (fun y => ?_))
-    rw [PontryaginDual.map_apply]
-    congr 1
+    refine AddCommGrpCat.ext fun x => ?_
+    rw [AddCommGrpCat.ofHom_apply, CategoryTheory.id_apply, MonoidHom.toAdditive_apply_apply]
+    refine Additive.toMul.injective (PontryaginDual.ext fun y => ?_)
+    rw [toMul_ofMul, ContinuousMonoidHom.coe_toMonoidHom, MonoidHom.coe_ofClass,
+      PontryaginDual.map_apply]
     simp only [unop_id, CategoryTheory.Functor.map_id, layerHomToMulCont_apply,
       ModuleCat.hom_id, LinearMap.id_coe, id_eq, ofAdd_toAdd]
   map_comp {X Y Z} f g := by
-    ext x
-    change Additive.ofMul (PontryaginDual.map
-        (layerHomToMulCont ((tateProfiniteDiagram A j hj).map (f ≫ g).unop))
-          (Additive.toMul x))
-      = Additive.ofMul (PontryaginDual.map
-          (layerHomToMulCont ((tateProfiniteDiagram A j hj).map g.unop))
-          (PontryaginDual.map
-            (layerHomToMulCont ((tateProfiniteDiagram A j hj).map f.unop))
-              (Additive.toMul x)))
-    refine congrArg Additive.ofMul (PontryaginDual.ext (fun y => ?_))
-    rw [PontryaginDual.map_apply, PontryaginDual.map_apply, PontryaginDual.map_apply]
-    congr 1
-    simp only [unop_comp, CategoryTheory.Functor.map_comp, ModuleCat.hom_comp,
+    refine AddCommGrpCat.ext fun x => ?_
+    rw [AddCommGrpCat.ofHom_apply, AddCommGrpCat.comp_apply, AddCommGrpCat.ofHom_apply,
+      AddCommGrpCat.ofHom_apply, MonoidHom.toAdditive_apply_apply,
+      MonoidHom.toAdditive_apply_apply, MonoidHom.toAdditive_apply_apply, toMul_ofMul]
+    refine Additive.toMul.injective (PontryaginDual.ext fun y => ?_)
+    simp only [toMul_ofMul, ContinuousMonoidHom.coe_toMonoidHom, MonoidHom.coe_ofClass,
+      PontryaginDual.map_apply, unop_comp, CategoryTheory.Functor.map_comp, ModuleCat.hom_comp,
       layerHomToMulCont_apply, LinearMap.coe_comp, Function.comp_apply, toAdd_ofAdd]
 
 /-! ## The comparison cocone and map `colim_U (Ĥʲ(G/U,Aᵁ))^∨ → (Ĥʲ(G,A))^∨` -/
@@ -684,9 +677,6 @@ theorem circleChar_factor_extend {M N : Type*} [CommGroup M] [CommGroup N] [Fini
     MulEquiv.symm_apply_apply]
 
 omit [TotallyDisconnectedSpace G] in
--- BUMP: A.1 (`respectTransparency.types`): `Additive (PontryaginDual …)` / `tateProfinite`
--- carrier seam.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Surjectivity of the comparison map** `colim_U (Ĥʲ(G/U,Aᵁ))^∨ → (Ĥʲ(G,A))^∨`
 (`class-formations-8-3-1-2-1-4`).  Every continuous character `χ` of the compact
 limit `tateProfinite A j` factors through a finite quotient: by
@@ -745,16 +735,15 @@ theorem tateProfiniteLayerPontryaginDualComparison_surjective (j : ℤ) (hj : j 
   let ψ' : PontryaginDual (Multiplicative ↥((tateProfiniteDiagram A j hj).obj U)) :=
     { toMonoidHom := ψ, continuous_toFun := continuous_of_discreteTopology }
   refine ⟨colimit.ι (layerPontryaginDualFunctor A j hj) (Opposite.op U)
-    (Additive.ofMul ψ'), ?_⟩
+    (Additive.ofMul (α := PontryaginDual (Multiplicative ↥((tateProfiniteDiagram A j hj).obj U)))
+      ψ'), ?_⟩
   -- The comparison sends this colimit inclusion to the leg `ψ' ∘ π_U = χ'`.
   have key : tateProfiniteLayerPontryaginDualLeg A j hj U ψ' = χ' := by
     apply PontryaginDual.ext
     intro v
     simp only [tateProfiniteLayerPontryaginDualLeg, PontryaginDual.map_apply]
     exact hψ v
-  rw [tateProfiniteLayerPontryaginDualComparison_ι_apply]
-  change Additive.ofMul (tateProfiniteLayerPontryaginDualLeg A j hj U ψ') = Additive.ofMul χ'
-  rw [key]
+  rw [tateProfiniteLayerPontryaginDualComparison_ι_apply, toMul_ofMul, key, hχ', ofMul_toMul]
 
 /-! ## The comparison equivalence (statement) -/
 
@@ -807,5 +796,17 @@ noncomputable def tateProfiniteLayerPontryaginDualEquiv (j : ℤ) (hj : j ≤ 0)
   { (AddEquiv.toMultiplicativeLeft e).symm with
     continuous_toFun := continuous_of_discreteTopology
     continuous_invFun := continuous_of_discreteTopology }
+
+omit [TotallyDisconnectedSpace G] in
+/-- **The inverse of `tateProfiniteLayerPontryaginDualEquiv` is the comparison map**
+`tateProfiniteLayerPontryaginDualComparison` (read through `Additive`/`Multiplicative`).
+The API consumers use instead of unfolding the equivalence. -/
+theorem tateProfiniteLayerPontryaginDualEquiv_symm_apply (j : ℤ) (hj : j ≤ 0)
+    (z : ↥(colimit (layerPontryaginDualFunctor A j hj))) :
+    letI : TopologicalSpace ↥(tateProfinite A j) := aSideTopology A j
+    letI : TopologicalSpace (Multiplicative ↥(colimit (layerPontryaginDualFunctor A j hj))) := ⊥
+    (tateProfiniteLayerPontryaginDualEquiv A j hj).symm (Multiplicative.ofAdd z)
+      = Additive.toMul (tateProfiniteLayerPontryaginDualComparison A j hj z) :=
+  rfl
 
 end CFT.ClassFormations

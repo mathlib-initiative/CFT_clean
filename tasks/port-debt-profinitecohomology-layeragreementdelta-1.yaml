@@ -1,0 +1,129 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-layeragreementdelta-1
+title: 'Debt reduction: ProfiniteCohomology.LayerAgreementDelta — 3 set_option, 0 erw: bridge the groupCohomology plain-def
+  seam or refresh upstream annotations'
+status: complete
+priority: default
+depends_on: []
+summary: 'LayerAgreementDelta (576 lines) carries 3 scoped core markers, all `backward.isDefEq.respectTransparency false`,
+  one on each of the three δ-bridge lemmas (`layerAgreement_bridged_inv`, `layerContAgreementIso_groupCohomologyδ_eq_contδ`,
+  `…_gen`); 0 `erw`, 0 `change`. All three are already annotated `upstream` with `needs_ours = []`, and every CFT definition
+  on the path (`forgottenContCochainComplex{Iso,NatIso}`, `bridgeU`/`layerContAgreementIso`, `forgetHomologyNatIso`, `forgottenContCohomology{Obj,Nat}Iso`,
+  `relInvariantsDiscreteModelIso`, …) is already `@[implicit_reducible]` with a `tagged` verdict. The single remaining spelling
+  clash is pure Mathlib: `groupCohomology A n` is a plain `def = (inhomogeneousCochains A).homology n` (Mathlib''s own `groupCohomology_induction_on`
+  carries the identical flag), plus in the `_gen` lemma the `ShortComplex.map .X₁/.X₃` vs `Rep.quotientToInvariants` defeq.
+  Honest removal is therefore unlikely; the deliverable is one measured honest attempt per group (a homology-spelling bridge
+  API + `ShortComplex.map_X₁/_X₃` simp lemmas) and, for whatever stays, refreshed `upstream` annotations naming the exact
+  Mathlib declarations, with hidden ours 0 confirmed both before and after.'
+description: |
+  ## Debt-reduction task `port-debt-profinitecohomology-layeragreementdelta-1`
+
+  **Module:** `CFT/ProfiniteCohomology/LayerAgreementDelta.lean` (module `CFT.ProfiniteCohomology.LayerAgreementDelta`, 576 lines)
+  **Read only through git:** `git -C /home/edison/workspace/CFT_clean show port/cft:<path>`. Never read the working tree; never change a statement.
+
+  ### Counts before (measured on port/cft)
+  - scoped **core** `set_option … in` (not `linter.*`): **3** — all `backward.isDefEq.respectTransparency false`, kind `respectTransparency` (0 heartbeat/recDepth, 0 `.types`); at lines 393, 432, 502 (gating decls `layerAgreement_bridged_inv` @398, `layerContAgreementIso_groupCohomologyδ_eq_contδ` @453, `layerContAgreementIso_groupCohomologyδ_eq_contδ_gen` @524).
+  - `erw`: **0**
+  - `change` (tactic): **0** (the two `change` hits in the file are docstring prose at lines 33 and 77: "change-of-variables" / "change of variables")
+
+  ### Edison's principle (one sentence)
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and **reduction is removing the line with an honest proof at standard transparency — never hiding the debt** (§F40).
+
+  ### The no-hiding test (a site is reduced only if ALL hold)
+  - The `set_option … in` line (or `erw`) is **gone** AND the proof is honest at default transparency (tag on a transparent wrapper + verdict / API lemma at the goal's spelling used by plain `rw`/`simp` / `@[simp]` junction lemma / §13 restructuring).
+  - **No** `change`/`show`-only bridge replaces it (dashboard counts `change` as soft debt — this module's `change` count must not rise above 0), and **no** `erw`↔flag swap.
+  - **No** marker moved onto a definition, **no** `simp`/`unfold` of our own def that seamcheck then flags as a hidden `ours` seam, **no** file-level option, **no** `sorry`.
+  - **No** statement/hypothesis change: `python3 scripts/port_gate_check.py sigdiff port/cft` on the module prints `rule 5 OK`.
+  - Every site that STAYS ends with a recorded cause the ledger can hold: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions have verdicts.
+
+  ### Context the inventory establishes (read before you start)
+  All three markers are **already** annotated `upstream` in `dashboard/annotations.json` with `needs_ours = []`, and **every CFT definition on the path is already `@[implicit_reducible]` with a `tagged` verdict** (`dashboard/definitions/CFT.ProfiniteCohomology.{forgottenContCochainComplex,forgottenContCochainComplexIso,forgottenContCochainComplexNatIso,bridgeU,layerContAgreementIso,forgetHomologyNatIso,sccompatForget,forgottenContCohomologyObjIso,forgottenContCohomologyNatIso,forgottenContCohomologyFunctor,relInvariantsDiscreteModelIso}.json` — all verified present with `verdict: tagged`). The verdict files record that API lemmas (`forgottenContCochainComplexIso_hom`, `…NatIso_hom_app`, `bridgeU_hom`) were tried and did **not** clear the δ seams; only the `@[implicit_reducible]` tags + the remaining upstream flag worked. **So the CFT side is exhausted** — the only spelling clash left is pure Mathlib, and `groupCohomology` is a plain `def` (`Mathlib/RepresentationTheory/Homological/GroupCohomology/Basic.lean:187`, `def groupCohomology A n := (inhomogeneousCochains A).homology n`), with Mathlib's own `groupCohomology_induction_on` (same file, line 198, flag on line 196) carrying the **identical** `set_option backward.isDefEq.respectTransparency false` flag. Treat full removal as unlikely; the value of this task is one measured honest attempt per theme plus refreshed, verified annotations — and the declared-row hygiene fix below.
+
+  ### Inventory
+
+  | # | line | declaration | kind | why the flag is load-bearing | honest approach | hiding risk |
+  |---|------|-------------|------|------------------------------|-----------------|-------------|
+  | 1 | 393 | `layerAgreement_bridged_inv` | respectTransparency | `homologyMap (natIso.hom.app R) n` (cod `((cochainsFunctor k Q).obj R).homology n`) is composed with `eqToHom (…groupCohomology R n…)`; typechecks only by unfolding Mathlib's plain `def groupCohomology`. Flag off ⇒ `rw [← layerAgreement_bridged_hom]` + `simp only […]` make no progress. needs_ours=[]. | G1 homology-spelling bridge; else keep + refresh `upstream` naming `groupCohomology`. | `change`/`show` retype; `unfold groupCohomology`/`simp [groupCohomology]`; marker on def; statement change. |
+  | 2 | 432 | `layerContAgreementIso_groupCohomologyδ_eq_contδ` | respectTransparency | `rw [← reassoc_of% forgottenContCochainComplexNatIso_δ_naturality …]` must match `(homologyMap … ≫ groupCohomology.δ …) ≫ ?h` — needs `groupCohomology R n` = `.homology n`. Honest `eqToHom` bridges along `contShiftUpInvariants_X{1,3}_eq` are the landed shape (not debt). Flag off ⇒ "Did not find an occurrence of the pattern". needs_ours=[]. | G1 bridge; else keep + refresh `upstream`. | as #1; keep the `contShiftUpInvariants` eqToHom bridges intact. |
+  | 3 | 502 | `layerContAgreementIso_groupCohomologyδ_eq_contδ_gen` | respectTransparency | Two clashes: (i) `groupCohomology R n` vs `.homology n` (as above), and (ii) `(S.map (quotientToInvariantsFunctor U)).X{1,3}` only defeq `Rep.quotientToInvariants S.X{1,3} U` via `ShortComplex.map`/functor obj. Flag off ⇒ `rw [reassoc_of% recX3, …]` fails (~l.568). needs_ours=[]. | G2 `simp only [ShortComplex.map_X₁, …_X₃]` for (ii) + G1 bridge for (i); else keep + refresh `upstream` naming `groupCohomology`, `CategoryTheory.ShortComplex.map`, `Rep.quotientToInvariantsFunctor`. | as #1; `simp only` must be real (re-seamcheck); do NOT add eqToHom bridges (statement change). |
+
+  ### Grouped plan (ordered by expected yield)
+
+  **G1 (sites 393, 432, 502) — the shared `groupCohomology` plain-def seam.** Highest leverage (one bridge could clear all three) but predicted upstream. Attempt ONE honest bridge API at the goal's spelling identifying `groupCohomology R n` with `((groupCohomology.cochainsFunctor k Q).obj R).homology n` (a `rfl` identity — it is provable by plain `rfl` at default transparency, since both `groupCohomology` and `cochainsFunctor.obj` are regular defs unfolding to `(inhomogeneousCochains R).homology n`, so the bridge lemma itself needs no flag — or Mathlib's homology identification), `rw`-inserted ahead of each flag-protected step. Verify with the §8 absorber test (`with_implicit`) and `scripts/seamprobe.py CFT.ProfiniteCohomology.LayerAgreementDelta <decl>`. If it does not fire (the defeq is in the *type* of the `eqToHom`/`δ`, which is exactly why the verdict-file API lemmas failed), stop after one documented attempt per site and fall through to G3. Note the Mathlib precedent: `groupCohomology_induction_on` in Mathlib's Basic.lean carries the identical flag.
+
+  **G2 (site 502) — the `ShortComplex.map .X₁/.X₃` clash.** Honest tool exists and is confirmed: `def ShortComplex.map` carries `@[implicit_reducible, simps]`, so `CategoryTheory.ShortComplex.map_X₁` / `map_X₃` are genuine Mathlib `@[simp]` lemmas (`(S.map F).Xᵢ = F.obj S.Xᵢ`). Use `simp only [CategoryTheory.ShortComplex.map_X₁, CategoryTheory.ShortComplex.map_X₃]` (+ the `rfl` `quotientToInvariantsFunctor` obj identity) to rewrite the layer-SES objects to `Rep.quotientToInvariants S.X{1,3} U` before `reassoc_of% recX3`. Combine with G1. Re-run seamcheck to confirm the `simp only` did not create a hidden seam. If G1's half still blocks, this clash alone cannot drop the flag — record it in the refreshed annotation.
+
+  **G3 (sites 393, 432, 502) — hold the ledger.** For every surviving flag, refresh the `annotations.json` entry: `cause=upstream`, `needs` = the exact Mathlib declarations in the fresh seamcheck (`groupCohomology`, `groupCohomology.cochainsFunctor`; for `_gen` also `CategoryTheory.ShortComplex.map`, `Rep.quotientToInvariantsFunctor`), a `note` with the new measurement + the `groupCohomology_induction_on` precedent, and `task`/`date` for this task (`port-debt-profinitecohomology-layeragreementdelta-1`).
+
+  **Mandatory declared-row hygiene (sites 393 and 432).** These two rows currently order `set_option backward.isDefEq.respectTransparency false in` **above** `omit [T2Space G] [TotallyDisconnectedSpace G] in`. Per TechDebt §9 / `port-profinitecohomology-l27-1`, for a declared `respectTransparency` seam the required order is `omit … in` **above** `set_option … in`; the reverse order *builds* but makes seamcheck read the theorem `declared: false`, so rule 2 (declared-row) fails. **You MUST reorder both headers to `omit … in` above `set_option … in`** so each row reads `declared: true` — this is a safe, non-statement-changing, non-hiding edit and is required independent of whether G1/G2 remove any flag. Keep the docstring/`-- blueprint …` lines and the `@[…]`/`-/` boundary intact (parse-order traps, §9). Site 502 is already in the correct order (`omit` @501 above `set_option` @502) — leave it.
+
+  ### Procedure
+  1. **Read first:** TechDebt Part I §8 (Defeq & transparency — "What a `respectTransparency` flag marks", "state lemmas in the goal's spelling", the absorber/`with_implicit` test, the `@[reassoc]`/`Functor.comp` term-chain note), §9 (set_option/`omit` placement — the `omit`-above-`set_option` rule for declared `respectTransparency` seams, `port-profinitecohomology-l27-1`), §10 (`erw` — N/A here, 0 sites, but it gives the §F40 removal-preference order), §13 (proof golf), §20 (seams — `seamcheck`/`seamprobe`, `captured:false` handling, declared-row reading), and §F40 (the policy you implement).
+  2. **Baseline:** `lake build CFT.ProfiniteCohomology.LayerAgreementDelta` green; `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams_before.json CFT.ProfiniteCohomology.LayerAgreementDelta` — read `hidden`/`declared`, confirm hidden `ours` = 0 and list any undeclared row with non-empty `needs_ours`. NOTE: expect sites 393 and 432 to read `declared: false` in this baseline (the current `set_option`-above-`omit` ordering); site 502 should read `declared: true`. Record the 3/0/0 counts (`grep -cE` the three patterns, or `python3 dashboard/generate.py`).
+  3. **Work group by group, G1 → G2 → G3.** After each group: `lake build CFT.ProfiniteCohomology.LayerAgreementDelta` then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.LayerAgreementDelta`, reading hidden and declared. Stay within PORT_STANDARD §3's ≤25 tool calls per definition — one honest attempt per site, not a thrash.
+  4. **If a group removes a flag honestly:** add one `dashboard/definitions/<Definition>.json` verdict per newly tagged def / added API lemma, with `task: port-debt-profinitecohomology-layeragreementdelta-1`. `sweep_erw.py run --files CFT/ProfiniteCohomology/LayerAgreementDelta.lean` is allowed **only after** tags/API lemmas, to demote what they freed — but note this module has **0 `erw`**, so it is expected to be a no-op; run it only if an added lemma plausibly frees one.
+  5. **For every flag that stays:** finish G3 — refresh its `upstream` annotation with the fresh measurement, and **reorder `omit` above `set_option` on sites 393 and 432** (required) so seamcheck reads each of the three rows `declared: true`. Re-run seamcheck and confirm `declared: true` for every surviving site.
+  6. **Final checks:** full-module `lake build` green; `python3 scripts/port_gate_check.py sigdiff port/cft` on the module prints `rule 5 OK`; seamcheck hidden `ours` = 0; every surviving respectTransparency row reads `declared: true`.
+
+  ### Exit criteria
+  - Module builds green; **GATE PASS**.
+  - Hidden `ours` = 0 (before and after).
+  - `set_option` and `erw` counts **strictly lower** OR every remaining site annotated with a cause the ledger can hold (all three are already `upstream`; a surviving site must have a *refreshed, measured* annotation naming the Mathlib declaration).
+  - **Every surviving site reads `declared: true` in seamcheck** — reorder `omit … in` above `set_option … in` on sites 393 and 432 so their respectTransparency rows are captured (§9 / `port-profinitecohomology-l27-1`); this is required for rule 2 to hold.
+  - `change` count **not higher** than 0.
+  - `sigdiff` vs port/cft: **rule 5 OK**.
+  - `notes:` record before/after `set_option`/`erw`/`change` counts, the before/after seamcheck (hidden ours 0 both; declared count delta — note 393/432 go `declared: false → true` via the reorder), GATE PASS, and a **per-site outcome table** (site → removed / kept+annotated, with the one-line reason).
+  - A `Lessons:` block of 1–5 bullets.
+
+  ### If a session runs out
+  Commit the green work (new/edited lemmas, reordered headers, and annotations only; module must build), leave the task status open, and write `notes:` capturing: which groups were attempted, the exact failing `rw`/`simp only` and its error for each site that resisted, the current counts, declared-row status per site, and the next honest lever to try. Do not leave the tree red and do not force a removal to "finish".
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/LayerAgreementDelta.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 0, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-07), GATE PASS (`bash scripts/port-gate.sh`: sorry census, full build 5169 jobs, rule 1, rule 5 warnings
+  + sigdiff, rules 2-4 hidden ours 0 / declared ours 0; `sigdiff port/cft` on the module: rule 5 OK).
+  Counts before -> after (module CFT/ProfiniteCohomology/LayerAgreementDelta.lean): core `set_option … in` 3 -> 2
+  (respectTransparency 3 -> 2), `erw` 0 -> 0, tactic `change` 0 -> 0.
+  seamcheck before (.lake/seams_before.json) -> after (.lake/seams.json): 16 checked, 9 FAIL both; declared 3 -> 2, hidden
+  6 -> 7, hidden ours 0 -> 0 (every hidden row upstream-only: groupCohomology / cochainsFunctor / homologyFunctor / ComplexShape.up).
+  NB: the baseline already read sites 393/432 `declared: true` (not false as the inventory predicted).
+  Per-site outcome:
+  | site | decl | outcome |
+  | 393 | layerAgreement_bridged_inv | flag REMOVED, RELOCATED (not a reduction of the ledger): proof restructured to cancel the
+    forward/inverse bridged composites while the junction is still `groupCohomology R n`, then `rw [layerAgreement_bridged_hom] at H`;
+    elaborates without the flag; the `.implicit` re-check still fails on Mathlib-only constants (the statement itself mixes
+    `groupCohomology R n` with `.homology n`), so the row is hidden-upstream and re-keyed as
+    `CFT.ProfiniteCohomology.LayerAgreementDelta::upstream::layerAgreement_bridged_inv` (cause upstream). |
+  | 432 | layerContAgreementIso_groupCohomologyδ_eq_contδ | KEPT + annotation refreshed: forward construction from Part (1) +
+    `Iso.eq_comp_inv` works flag-free up to a final reassociation, which fails because the `≫` junction objects are
+    `.homology n` (from the statement of `forgottenContCochainComplexNatIso_δ_naturality`) vs `groupCohomology X n`
+    (`simp only [Category.assoc]` no progress; `rfl` whnf timeout). Header reordered to `omit … in` above `set_option … in`. |
+  | 502 | …_contδ_gen | KEPT + annotation refreshed: G2 `simp only [ShortComplex.map_X₁, map_X₃]` works and `rw [reassoc_of% recX3]`
+    fires flag-free, but the next `← Category.assoc` fails ("target expression is not type-correct under the implicit
+    transparency level"), the same `groupCohomology`/`.homology` junction. |
+  Also: two docstring lines starting with the word `opaque` were rewrapped (seamcheck's DECL_RE read them as `opaque`
+  declarations, so `layerAgreement_bridged_inv`'s "body" swallowed the next theorem's `set_option` and the row read
+  `declared: true` after the marker was gone). No definitions tagged, no verdict files (no CFT definition is load-bearing).
+  Next honest lever (upstream): a Mathlib-side statement of `HomologySequence.δ_naturality` / `groupCohomology.δ` in the
+  `groupCohomology` spelling (or `groupCohomology` made `implicit_reducible`) would remove sites 432/502 and the hidden row.
+  Lessons:
+  - Next time a marker guards an `eqToHom`-bridged inverse leg, cancel forward ≫ inverse while both are in the SAME spelling
+    and only then `rw [forward_lemma] at H`: the flag disappears because no rewrite crosses the spelling (layerAgreement_bridged_inv).
+  - Next time seamcheck reads a theorem `declared: true` with no marker on it, check for a docstring line beginning with a
+    declaration keyword (`opaque`, `instance`, `example`, …): `source_markers`' DECL_RE matches it at column 0 and shifts the
+    marker attribution to the preceding theorem (tool gap in dashboard/tools/seamcheck.py `DECL_RE`).
+  - Next time a δ-naturality square mixes `groupCohomology X n` with `(cochainsFunctor.obj X).homology n`, budget zero for
+    flag removal: the `≫` junction labels are inherited from the lemma statement and no `simp`/`rw` can relabel them
+    without unfolding the plain `def groupCohomology` (Mathlib's own `groupCohomology_induction_on` carries the same flag).
+  - seamcheck on this 577-line module costs ~7 min (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 …`): iterate on
+    flag removal with a scratch file under `.lake/scratch/` (`lake env lean`, ~3 s) and run seamcheck only twice.
+  harvested: port-slab-19-finalize

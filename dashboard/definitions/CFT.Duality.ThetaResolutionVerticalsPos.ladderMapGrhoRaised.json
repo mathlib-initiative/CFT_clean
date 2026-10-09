@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.ThetaResolutionVerticalsPos.ladderMapGrhoRaised",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on `ladderMapGrhoRaised` (body `(compLeft QModZd (pSylowComapCtsMap V.ρ …)).toAddMonoidHom`)",
+   "outcome": "dropped out of the load-bearing set of ladderMapGrhoRaised_dualRaisedHom (remaining: eTgtRaised only)",
+   "evidence": "seamcheck CFT.Duality.GeneralBijectivityPosPrimaryDeltaSquare (.lake/seams4-*.json)"
+  }
+ ],
+ "reason": "Transparent wrapper: `compLeft` of the known continuous map `pSylowComapCtsMap`.",
+ "task": "port-duality-l82-1",
+ "date": "2026-10-09"
+}

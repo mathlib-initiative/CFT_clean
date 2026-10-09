@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.reindexAinvMap",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma reindexAinvMap_apply_coe (rfl) in CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeReconcile.lean; roundtrip lemmas repointed",
+   "outcome": "both roundtrip lemmas no longer need it",
+   "evidence": "see CFT.ClassFormations.collapseReindexA.json"
+  }
+ ],
+ "reason": "LinearMap structure literal (not a wrapper); its underlying-vector API is the consumer interface.",
+ "task": "port-classformations-l64-1",
+ "date": "2026-10-07"
+}

@@ -194,7 +194,6 @@ private lemma eqToHom_conj_f {C D : CochainComplex (ModuleCat.{u} k) ℤ} (φ : 
       = φ.f i := by
   subst h; simp
 
-set_option backward.isDefEq.respectTransparency false in
 omit [DecidableEq G] [DecidableEq ↥K] in
 lemma crossConnectMap_eq_cochainMap :
     crossConnectMap A K = crossConnectCochainMap A K := by
@@ -217,9 +216,8 @@ lemma crossConnectMap_eq_cochainMap :
       HomologicalComplex.restrictionXIso, eqToIso.inv, eqToIso.hom]
     exact eqToHom_conj_f (crossConnectCochainMap A K)
       (i := Int.negSucc n) (j := (ComplexShape.embeddingUpIntLE (-1)).f n)
-      (by simp [ComplexShape.embeddingUpIntLE]; omega)
+      (by rw [ComplexShape.embeddingUpIntLE_f]; omega)
 
-set_option backward.isDefEq.respectTransparency false in
 omit [DecidableEq G] [DecidableEq ↥K] in
 /-- **Concrete form of the negative leg `crossConnectFK` in `ℕ`-degree `n`.**
 The restriction-packaged negative leg's degree-`n` component is exactly the
@@ -238,7 +236,7 @@ lemma crossConnectFK_f (n : ℕ) :
     HomologicalComplex.restrictionXIso, eqToIso.inv, eqToIso.hom]
   exact eqToHom_conj_f (crossConnectCochainMap A K)
     (i := Int.negSucc n) (j := (ComplexShape.embeddingUpIntLE (-1)).f n)
-    (by simp [ComplexShape.embeddingUpIntLE]; omega)
+    (by rw [ComplexShape.embeddingUpIntLE_f]; omega)
 
 omit [DecidableEq G] [DecidableEq ↥K] in
 /-- **The degree-`1` negative leg `crossConnectFK` is the packaged bridge at

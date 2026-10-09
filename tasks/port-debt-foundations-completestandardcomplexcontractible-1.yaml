@@ -121,4 +121,4 @@ notes: |
     used it, and rule 1 fails any changed file that still carries it.
   - watch for a flag whose residual `needs_ours` is `standardCochain` (verdict difficult): any proof that unfolds `completeSeam`
     or `standardAug` against `dualStandardComplex` hits it; do not spend budget again, cite the verdict.
-
+  harvested: port-slab-19-finalize

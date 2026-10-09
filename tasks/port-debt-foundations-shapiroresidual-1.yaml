@@ -1,0 +1,125 @@
+schema_version: '1'
+id: port-debt-foundations-shapiroresidual-1
+title: 'Debt reduction: CFT/Foundations/ShapiroResidual.lean — 2 set_option, 1 erw: reassoc the reindex, restate the middle-pair
+  cancel over up ℤ, de-flag the CRUX2 merge'
+status: complete
+priority: default
+depends_on: []
+summary: 'ShapiroResidual carries 2 scoped `backward.isDefEq.respectTransparency false` flags (one per theorem) and 1 `erw`,
+  0 `change`; the module has NO annotations today. All three sites share one root cause: `HomologicalComplex.reshapeMap rfl`
+  across the `(ComplexShape.down ℤ).symm ≡ up ℤ` junction, defeq only at default transparency, not at `.instances`. The consumed
+  lemmas (`homologyMap_Theta_reindex`, `homologyMap_ThetaStd_comp_barComparison_matching`) and all seam-path wrappers (`tateComplexStandardHomIso`,
+  `tateComplexCoindHomIso`, `completeStandardHomComplex`, `barCmpLiftHomComplexMapUp`, `tateComplexCoindHomComplexMapUp`,
+  `completeStandardHomComplexRestrictedUp`, `shPhi`) are already clean/tagged, so this is API + proof restructuring, not a
+  sweep. Group 1 (reassoc the reindex) is the clean high-yield win; Group 2 (restate the inv/hom cancel over up ℤ) and Group
+  3 (de-flag the final merge) live in the same proof and must be validated together. TechDebt §10 already records Group 3
+  as the documented "structural alternative" to a divergent erw, so it is the hard one: honest fix is a term-mode merge or
+  an up-ℤ composition lemma, with an annotation fallback.'
+description: |
+  # Debt reduction — CFT/Foundations/ShapiroResidual.lean (task `port-debt-foundations-shapiroresidual-1`)
+
+  **Module:** `CFT/Foundations/ShapiroResidual.lean` (265 lines, 3 relocated theorems, integration branch `port/cft`).
+  **Counts before:** `set_option` core (non-linter) = **2** (lines 47, 122); `erw` = **1** (line 226); `change` (tactic) = **0**; `maxHeartbeats`/`maxRecDepth` = 0. Both `set_option`s are `backward.isDefEq.respectTransparency false` (neither is `.types`). (A `grep -cE '…change…'` returns **2**, but both hits — lines 31 and 64 — are docstring prose, not the `change` tactic; the tactic count is 0.)
+
+  **Annotation state (corrected 2026-10-07):** this module's two flags **already carry auto-derived annotations** in `dashboard/annotations.json`, under the exact keys
+  `CFT.Foundations.ShapiroResidual::backward.isDefEq.respectTransparency=false::homologyMap_Theta_comp_barComparison_residual` and
+  `CFT.Foundations.ShapiroResidual::backward.isDefEq.respectTransparency=false::tateSh_hom_comp_iso`.
+  Both have `cause: "transparency-drift"`, `note: "derived-from-file-level"` (the 2026-08-17 file-level→scoped descent), `test_now: false`, `difficulty: "M"`. **These are NOT the `upstream`/`construction` holdable causes §F40 requires for a staying site.** The `erw` (line 226) has no annotation. So the annotation job here is not "create from scratch" but **upgrade in place**: for any flag that cannot be removed, edit its existing key (rewrite `cause` to a holdable one and append a `tried` entry recording that removal was attempted under this task), rather than adding a duplicate key.
+
+  **Edison's principle (2026-10-03, TechDebt §F40):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and *reduction is NOT hiding the debt* — a flag/erw is reduced only when the line is gone AND the proof is honest at standard transparency.
+
+  **The no-hiding test (every removal must pass all five):**
+  - No `change`/`show`-only bridge standing in for the flag — the `change` count (0) must not rise.
+  - No `erw`↔flag swap in either direction; no file-level `set_option`; no `sorry`.
+  - No marker moved onto a definition, and no `simp`/`unfold` of one of our own `def`s that seamcheck then reports as a hidden `ours` seam.
+  - `python3 scripts/port_gate_check.py sigdiff port/cft` on this module prints `rule 5 OK` (no statement/hypothesis change).
+  - Every site that STAYS ends with a recorded cause the ledger can hold: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions have `dashboard/definitions/` verdicts — and where a `transparency-drift`/`derived-from-file-level` annotation already sits on that key, it must be upgraded to one of those two holdable causes, not left as-is.
+
+  ## Root cause (shared by all three sites)
+  `Theta` (Shapiro.lean:523), `completeStandardHomComplexRestrictedUp`, and `barCmpLiftHomComplexMapUp` (ShapiroHomologyIsoOpCancelUp.lean:120, 139) are built with `HomologicalComplex.reshape`/`reshapeMap (rfl : (ComplexShape.down ℤ).symm = ComplexShape.up ℤ)`; `tateComplexCoindHomComplexMapUp` (ShapiroHomologyIsoOpCancelUp.lean:192) is a structure that reuses `tateComplexCoindHomIso`'s components and whose *codomain* is the reshape object `completeStandardHomComplexRestrictedUp`. The equality `(down ℤ).symm = up ℤ` is `rfl` only at **default** transparency; at `.instances`/`.implicit` (what the `rw` matcher and the gate's seam re-check use) `ComplexShape.symm` does not unfold, so patterns that are defeq to the goal are spelled differently. Every flag and the erw here paper over exactly that junction. The honest program this codebase already uses is the `_up` reformulation family in `CFT/Foundations/ShapiroHomologyIsoOpCancelUp.lean` plus `@[simp] HomologicalComplex.homologyMap_reshapeMap_downSymm_up` (`CFT/Foundations/CompleteResolutionTateBridge.lean:135`); the remaining sites are where that program is incomplete. The seam-path wrappers are already handled: `tateComplexStandardHomIso`, `tateComplexCoindHomIso`, `completeStandardHomComplex`, `barCmpLiftHomComplexMapUp`, `tateComplexCoindHomComplexMapUp`, `completeStandardHomComplexRestrictedUp`, `shPhi` all carry `tagged` verdicts; `CompleteResolution.homologyIsoOp` is `difficult` (thin over a `.choose`, do not tag). So this is API + proof work under PORT_STANDARD §3's ≤25-tool-calls-per-definition budget, not a sweep.
+
+  ## Inventory
+
+  | # | Line | Declaration | Kind | Text | Why load-bearing | Honest fix | Hiding risk |
+  |---|------|-------------|------|------|------------------|-----------|-------------|
+  | 1 | 47 | `homologyMap_Theta_comp_barComparison_residual` | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | body (lines 88-90) `rw [reassoc_of% homologyMap_Theta_reindex, homologyMap_ThetaStd_comp_barComparison_matching]; simp only [Category.assoc]`; both lemmas are clean-stated, but the `reassoc_of%` motive + `(groupCohomologyIso … barResolution).inv` tail cross the `Theta` reshape/ℤ-ℕ junction. | `@[reassoc]` on `homologyMap_Theta_reindex` → plain `rw [..._assoc, matching]`; or term-mode `calc`. | flag↔erw swap, `change`/`show` bridge, marker on `Theta`. |
+  | 2 | 226 | `tateSh_hom_comp_iso` | erw | `erw [reassoc_of% (homologyMap_tateComplexStandardHomIso_inv_hom_id H B ↑n _ _)]` | Middle-pair `inv ≫ hom` cancel; plain `rw` fails 'not type-correct under instances' because the folded `reshape rfl ((mapHC down.symm).obj (op …))` object reduces to the `down.symm` complex where the motive expects `up ℤ`. | Add a `_up` reassoc restatement of `homologyMap_tateComplexStandardHomIso_inv_hom_id` over `up ℤ` (mirror the `_up` family + `homologyMap_reshapeMap_downSymm_up`); then `rw`. | `show`/`change` into reshaped form; erw↔flag swap; writing `erw` in a comment. |
+  | 3 | 122 | `tateSh_hom_comp_iso` | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | Whole-proof flag; the load-bearing `rw` is the final CRUX2 merge (259-264) `← homologyMap_comp` of `homologyMap coindUp ≫ homologyMap barCmpLiftUp`. §10 (~line 1718) documents that the natural `erw` here *diverges* (>250s/4M heartbeats); the flag is the deliberate substitute. Shared endpoint IS the literal `completeStandardHomComplexRestrictedUp H B`, but it is itself a `reshape rfl` object. | Term-mode `have hmerge := (HomologicalComplex.homologyMap_comp … ).symm` then `rw [hmerge, …]`; or an `up ℤ` composition lemma. Annotation-upgrade fallback. | revert to divergent `erw`; file-level option; leaving the existing `transparency-drift` annotation unupgraded. |
+
+  ## Grouped plan (ordered by expected yield)
+  1. **Group 1 (site 47) — reindex reassoc.** Independent, clean, bank it first. `@[reassoc]` on `homologyMap_Theta_reindex` (ShapiroThetaStdReindex.lean:115), rewrite with the generated `_assoc` lemma, delete the flag. If the flag turns out to be propped by the *second* `rw` (`homologyMap_ThetaStd_comp_barComparison_matching`, which is `upstream`-annotated and crosses the same junction) rather than the `reassoc_of%` matcher, fall back to a term-mode `calc`/`reassoc_of%` chain (elaborates at default transparency, never invokes the `.instances` `rw` matcher). No definition is touched.
+  2. **Group 2 (site 226) — restate the inv/hom cancel over `up ℤ`.** Add the `_up` API lemma in ShapiroHomologyIsoOpCancelUp.lean (mirror `homologyIsoOp_restricted_std_hom_eq_homologyMap_up:164` / `homologyMapIso_tateComplexCoindHomIso_hom_eq_homologyMap_up:217` and `@[simp] homologyMap_reshapeMap_downSymm_up`). Replace the line-226 `erw` with plain `rw [reassoc_of% …_up]`. Also scrub the word `erw` from the surrounding comments (it currently appears at lines 223 and 252 — seamcheck `weak_markers` greps proof text). File an api-lemma verdict under `dashboard/definitions/CFT.Foundations.tateComplexStandardHomIso.json` (append a `tried` entry; that file is already `tagged`). Must precede Group 3.
+  3. **Group 3 (site 122) — de-flag the CRUX2 merge.** Term-mode merge `have hmerge := (HomologicalComplex.homologyMap_comp (tateComplexCoindHomComplexMapUp H B) (barCmpLiftHomComplexMapUp H B) n).symm` (elaborates at default transparency — the two maps compose at the literal `completeStandardHomComplexRestrictedUp H B`), then `rw [hmerge, tateComplexCoindHomComplexMapUp_comp_barCmpLiftHomComplexMapUp, HomologicalComplex.homologyMap_comp, Category.assoc, homologyMap_Theta_comp_completeStandardHomComplexIsoGroupCohomology, ← Category.assoc]` and drop the line-122 flag. If a later junction object still blocks a plain `rw`, add a `@[simp]`/rfl `up ℤ` composition lemma in ShapiroHomologyIsoOpCancelUp.lean. **Groups 2 and 3 are the SAME proof** (`tateSh_hom_comp_iso`): remove the erw and the flag together and validate the whole body in one compile. Hardest; annotation-upgrade fallback if it exceeds budget.
+
+  ## Procedure
+  0. Read `TechDebt.md` Part I **§8** (Defeq & transparency, from ~line 934), **§10** (`erw`, from ~1664 — note the ShapiroResidual divergent-erw passage at ~1718), **§13** (proof golf, from ~1880) before touching anything. Confirm the inventory with `grep -nE '^\s*set_option (backward|maxHeartbeats|maxRecDepth)' CFT/Foundations/ShapiroResidual.lean` (expect lines 47, 122) and `grep -nE '^\s*erw ' CFT/Foundations/ShapiroResidual.lean` (expect line 226) and `grep -cE '(^|[^A-Za-z])change([^A-Za-z]|$)' CFT/Foundations/ShapiroResidual.lean` (expect 2, both docstring prose — the `change` *tactic* count is 0).
+  1. Work **group by group**. After each group:
+     - `lake build CFT.Foundations.ShapiroResidual` (and any helper module you edited, e.g. `CFT.Foundations.ShapiroThetaStdReindex`, `CFT.Foundations.ShapiroHomologyIsoOpCancelUp`, `CFT.Foundations.Shapiro`).
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.ShapiroResidual` and read both the `hidden`/`ours` count and the `declared` rows; also list any undeclared row with a non-empty `needs_ours` (§F43).
+  2. For every definition you tag `@[implicit_reducible]` or give an api-lemma, write/append one verdict file under `dashboard/definitions/<Def>.json` with `"task": "port-debt-foundations-shapiroresidual-1"` (append a `tried` entry if the verdict already exists — e.g. `tateComplexStandardHomIso` is already `tagged`).
+  3. **Annotation upgrade (for any flag that STAYS).** The two `ShapiroResidual::…respectTransparency=false::…` keys already exist with `cause: "transparency-drift"`, `note: "derived-from-file-level"`. Do NOT add duplicate keys. Edit the existing key in place: rewrite `cause` to `"upstream"` (naming the Mathlib declaration — `HomologicalComplex.reshape` / `ComplexShape.symm`, whose `(down ℤ).symm = up ℤ` defeq is default-only, a Mathlib-design seam) or `"construction"` (citing the already-`tagged` defs `tateComplexCoindHomComplexMapUp`, `barCmpLiftHomComplexMapUp`, `completeStandardHomComplexRestrictedUp`, whose verdicts exist), and append a `tried` entry recording the removal attempt under this task.
+  4. `python3 dashboard/tools/sweep_erw.py run --files CFT/Foundations/ShapiroResidual.lean` is allowed **only after** the tags/API lemmas are in place, to demote what they freed — never as a first move.
+  5. Run the gate on the changed modules and confirm `GATE PASS`; run `python3 scripts/port_gate_check.py sigdiff port/cft` on this module and confirm `rule 5 OK`.
+
+  ## Exit criteria
+  - `CFT.Foundations.ShapiroResidual` builds green; **GATE PASS**.
+  - seamcheck **hidden `ours` = 0** (both before and after — the gate's baseline-relative count; also list the module's undeclared rows with a non-empty `needs_ours`, §F43).
+  - `set_option` count and `erw` count **strictly lower**, OR every remaining site carries a recorded holdable cause (an upgraded `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions have verdicts — a bare `transparency-drift`/`derived-from-file-level` annotation does NOT satisfy this).
+  - `change` count **not higher** than 0.
+  - sigdiff `rule 5 OK`.
+  - `notes:` record before/after counts for all three patterns and a per-site outcome table (removed / annotated / deferred), plus the seamcheck hidden-ours figures, and for any upgraded annotation the new `cause` and the decl/defs it cites.
+  - A **Lessons:** block of 1-5 bullets.
+
+  ## If a session runs out of budget
+  Commit the green work (whatever groups are fully landed and validated — Group 1 is independent and should land even if 2-3 don't), leave the task status open, and write `notes:` with: current before/after counts, which sites are done vs outstanding, the exact next step for each outstanding site, and the annotation-upgrade you filed as a fallback. Do not leave the module red, and do not leave a staying flag with only its original `transparency-drift`/`derived-from-file-level` annotation (upgrade it to a holdable `upstream`/`construction` cause).
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/ShapiroResidual.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 1, "change": 0, "heartbeats_or_recdepth": 0, "respectTransparency": 2}.
+
+  Session 2026-10-08 (worker), revised after reviewer round 1. Counts before -> after: set_option core 2 -> 2, erw 1 -> 1,
+  change (tactic) 0 -> 0, respectTransparency 2 -> 2. No site was removed; every staying site now carries a holdable cause
+  (exit criterion "every remaining site carries a recorded holdable cause"). seamcheck CFT.Foundations.ShapiroResidual: hidden
+  `ours` 0 before, 0 after (3/3 rows fail `.implicit`, all with Mathlib-only `needs`; no row has non-empty `needs_ours`).
+
+  | site | decl | outcome |
+  |---|---|---|
+  | 47 flag | homologyMap_Theta_comp_barComparison_residual | STAYS, annotation UPGRADED in place: occurrences key `...::backward.isDefEq.respectTransparency=false::homologyMap_Theta_comp_barComparison_residual` cause transparency-drift -> upstream (needs groupCohomology, Rep.barResolution). Flag-free attempt (`tried`): both rws (`reassoc_of% homologyMap_Theta_reindex`, `homologyMap_ThetaStd_comp_barComparison_matching`) fire, then `simp only [Category.assoc]` stalls because the STATEMENT composes `(groupCohomologyIso _ n (barResolution k G)).inv : _ ⟶ groupCohomology _ n` with `homologyMap (shPhi H B) n` (source `(inhomogeneousCochains _).homology n`), ill-typed at `.instances`; only a default-transparency terminal `exact` term closes it, which is a repair (PORT_STANDARD §4), so the flag stays. Comment above the closer says why. |
+  | 226 erw | tateSh_hom_comp_iso | STAYS, original comment restored plus the strict test: `set_option backward.isDefEq.respectTransparency true in rw [reassoc_of% (homologyMap_tateComplexStandardHomIso_inv_hom_id H B ↑n _ _)]` fails ("Did not find an occurrence of the pattern"); the plain `rw` compiles only because the whole-proof flag absorbs the `e` (TechDebt §8/§10). Recorded as tried[2] on the tateSh_hom_comp_iso annotation. |
+  | 122 flag | tateSh_hom_comp_iso | STAYS, annotation UPGRADED in place: occurrences key `...::backward.isDefEq.respectTransparency=false::tateSh_hom_comp_iso` cause transparency-drift -> upstream (needs groupCohomology, tateCohomologyFunctor, tateComplexFunctor, HomologicalComplex.homologyFunctor, ComplexShape.symm/down/up), with three `tried` entries. |
+
+  Also annotated (no proof change) the pre-existing hidden upstream seam
+  `CFT.Foundations.ShapiroResidual::upstream::homologyMap_Theta_comp_completeStandardHomComplexIsoGroupCohomology` (same
+  groupCohomology statement seam).
+
+  Why the line-122 flag stays: the theorem's statement is well-typed but every rewrite lemma it needs (`sh_hom`,
+  `tateCohomologyCoindIso_hom_factors`, `tateCohomologyIsoGroupCohomology_eq`) composes across `tateCohomology`/`groupCohomology`
+  vs `homology`, and the reshape-rfl junction; after the first rewrite the target is ill-typed at `.instances`. Split-into-haves
+  attempt: hTheta (`rw [sh_hom]; exact homologyMap_Theta_comp_…`), hB/hC (`tateCohomologyIsoGroupCohomology_eq` + crux) and hcore
+  (middle-pair cancel + chain identity, all over `up ℤ`) elaborate WITHOUT the flag; the single blocker is the factor step
+  `homologyMap (tateComplexCoindHomIso B).hom n ≫ R = homologyMap (tateComplexCoindHomComplexMapUp H B) n ≫ R`, which `whnf`-times-out
+  (200000 heartbeats) both via `congrArg` of `homologyMapIso_tateComplexCoindHomIso_hom_eq_homologyMap_up` and via a `.trans` term;
+  `rw` finds no occurrence. Next step if someone retries: a factor lemma
+  `tateCohomologyCoindIso_hom_factors_up` in ShapiroHomologyIsoOpCancelUp.lean stated directly with
+  `homologyMap (tateComplexCoindHomComplexMapUp H B)` / `homologyMap (barCmpLiftHomComplexMapUp H B)` (prove it from the def
+  under its own flag or by `rfl` after `letI`), then the haves above glue with `Eq.trans` + `Category.assoc`.
+
+  Lessons:
+  - Next time, before restructuring a flagged proof, run seamcheck and read `err`: when the STATEMENT itself composes across a
+    Mathlib plain def (`groupCohomology`, `tateCohomology`), no proof can pass `.implicit`; budget for an upstream annotation
+    upgrade on the staying flag, not for a seam-free proof.
+  - Watch for: inside a whole-proof-flagged declaration an `erw -> rw` that compiles is absorbed by the flag; run the strict
+    per-tactic test (`set_option backward.isDefEq.respectTransparency true in rw [...]`) before demoting (TechDebt §8, §10).
+  - Watch for: when a target is ill-typed at `.instances`, `simp only [Category.assoc]` silently stalls on the bad `≫` (the
+    middle object mismatches) and only a default-transparency `exact` term closes it; that term is a repair, not a removal
+    (absorber test, TechDebt §8 / §C18), so the flag stays and gets an upstream annotation.
+  - Watch for: `rw`'s closing `rfl` and `congrArg` glue across `(mapHC (down ℤ).symm).obj X` vs `reshape rfl (...)` homology objects
+    can `whnf`-diverge (200000 heartbeats); use `rewrite` to avoid the trailing rfl when isolating which step diverges.
+  harvested: port-slab-19-finalize

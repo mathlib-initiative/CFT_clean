@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateProfiniteMapIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (Reciprocity.lean)",
+   "outcome": "`(tateProfiniteMapIso e i).hom` now reduces to `tateProfiniteMap A B e.hom i` at `.implicit`; the hidden `ours` seam of `tateProfiniteπ_bridge_proj_eq_domainEvalSrc` (CofinalLayerHomTNNonposStepC, `h1` from `tateProfiniteMap_comp_π` used at the `tateProfiniteMapIso` spelling) disappeared; full build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.CofinalLayerHomTNNonposStepC (row gone after the tag); lake build"
+  }
+ ],
+ "reason": "Transparent wrapper: an `Iso` whose `hom`/`inv` are the known maps `tateProfiniteMap A B e.hom i` / `tateProfiniteMap B A e.inv i`, plus the two inverse laws (same shape as the tagged `ihomPreIso`).",
+ "task": "port-classformations-l72-1",
+ "date": "2026-10-08"
+}

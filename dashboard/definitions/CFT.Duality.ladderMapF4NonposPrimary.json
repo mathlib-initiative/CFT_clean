@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.ladderMapF4NonposPrimary",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added `ladderMapF4NonposPrimary_coe` (rfl-api: the coercion of the value is `e.symm (φ (e' ↑u))`) and repointed the squares to it",
+   "outcome": "seam removed",
+   "evidence": "seamcheck CFT.Duality.GeneralBijectivityNonposPrimarySquares (python3 dashboard/tools/seamcheck.py --repo . --jobs 2 --out .lake/seams_sq.json CFT.Duality.GeneralBijectivityNonposPrimarySquares): before (port-source proofs, `simp only [<def>, …] at h; exact h` under `respectTransparency.types false`) ladderSquareJ/Iota/2NonposPrimary needed {sylowComapUpperRestrict, ladderTheta{A,F,R}NonposPrimary, ladderMap{F2,F3,F4,Grho,Gpi}NonposPrimary, toThetaResolutionVerticals, ladderTheta{A,F,R}, ladderMap{Gpi,Grho,F2}, tateDual}; after: needs_ours = [] for all three (remaining needs Mathlib-only: AddMonoidHom.codRestrict, AddSubgroup.subtype, CategoryTheory.ihom, …), markers removed"
+  }
+ ],
+ "reason": "A `sylowComapUpperRestrict` (a `codRestrict`) of a level-compact Tate map; the coercion lemma is the consumer API.",
+ "task": "port-duality-l77-1",
+ "date": "2026-10-08"
+}

@@ -171,4 +171,12 @@ noncomputable def restrictedStdLinearYonedaIsoNaturalityEndpoint (B : Rep k ↥H
     (fun i j hij => by
       simp only [Iso.refl_hom]; rfl)
 
+omit [Finite G] [DecidableEq G] [Finite ↥H] [DecidableEq ↥H] in
+/-- Degreewise action of the inverse of the degreewise-`rfl` reshape
+`restrictedStdLinearYonedaIsoNaturalityEndpoint`: the identity on elements. -/
+lemma restrictedStdLinearYonedaIsoNaturalityEndpoint_inv_f_hom_apply (B : Rep k ↥H) (n : ℕ)
+    (x : ((((Rep.resFunctor H.subtype).op ⋙ (linearYoneda k (Rep k ↥H)).obj B).mapHomologicalComplex
+          (ComplexShape.down ℕ).symm).obj ((Rep.standardComplex k G).op)).X n) :
+    ((restrictedStdLinearYonedaIsoNaturalityEndpoint H B).inv.f n).hom x = x := rfl
+
 end CFT.Foundations

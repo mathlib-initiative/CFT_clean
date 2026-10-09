@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.ladderMapG2OneDisc",
+ "verdict": "restructured",
+ "tried": [
+  {
+   "fix": "In GeneralBijectivityOnePrimaryLowerDiscExactRows (exactL₃OneDisc, exactL₂OneDisc) `simp only [ladderMapG2OneDisc, …]` → `rw [ladderMapG2OneDisc, …]` (simp's dsimp step left the stored term needing the delta-unfolding)",
+   "outcome": "seam removed",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --out .lake/seams2.json CFT.Duality.GeneralBijectivityNonposPrimaryAssembly CFT.Duality.GeneralBijectivityOnePrimaryLowerDiscExactRows CFT.Duality.GeneralBijectivityOnePrimaryLowerExactRows: needs_ours [] for every theorem (before, .lake/seams.json: hidden ours on this definition)"
+  }
+ ],
+ "reason": "A ℤ-scalar multiple `(-1)^(|i-1|+1) • (compLeft QModZd ⟨primaryComponentMap δ, _⟩).toAddMonoidHom` (same shape as ladderMapG2Pos, verdict restructured); consumers unfold it with `rw` on its equation lemma, which is seam-free.",
+ "task": "port-duality-l84-1",
+ "date": "2026-10-11"
+}

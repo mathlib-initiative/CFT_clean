@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.ladderMapF1",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (CFT/Duality/GeneralBijectivityLadder.lean); full `lake build` green",
+   "outcome": "seam removed",
+   "evidence": "seamcheck CFT.Duality.GeneralBijectivityRows (python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.Duality.GeneralBijectivityRows): before, needs_ours of exactU₂/exactU₃/exactL₂/exactL₃/exactL₄/ladderMapF2_eq/tpCast_comp_natural/eqToHom_toAddMonoidHom_eq_tpCast/tateDual_comp/tateDual_eqToHom_eq/tateDual_comp_eqToHom/ladderMapGrho_tdCast_natural ⊆ {ladderMapF1, ladderMapF2, ladderMapF3, ladderMapG2, ladderMapGpi, ladderMapGrho, tateDual, tpCast, tdCast, LevelCompactSES.mapι, LevelCompactSES.mapj, LevelCompactSES.rowA', LevelCompactSES.rowA''}; after: no FAIL row of the module names a CFT.* definition"
+  }
+ ],
+ "reason": "`ladderMapF1 S i := (S.mapj (i - 1)).hom.toAddMonoidHom`: the additive map underlying one LES morphism, a transparent wrapper.",
+ "task": "port-duality-l76-1",
+ "date": "2026-10-08"
+}

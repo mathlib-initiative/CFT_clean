@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.recLayerHom",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] recLayerHom` in its defining module (Reciprocity.lean): the def is the composite `(rec.hom.comp (cohH0FixedIsoInvariants A U).inv.hom).toAddMonoidHom` of known linear maps with the layer's `Fintype.ofFinite`/`Classical.decEq` instances pinned — a transparent wrapper.",
+   "outcome": "`recLayerHom_surjective`, `recLayerHom_eq_zero_iff`, `rec_ker` no longer need it (residual sets Mathlib-only: `LinearMap.toAddMonoidHom`, `Function.Surjective`, quotient/lift constants). Also freed the `maxHeartbeats 800000` on `recLayer_compatible` (compiles at 150000, flag deleted).",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.Reciprocity CFT.ClassFormations.NakayamaTateNonposLimitLeg -> needs_ours [] for every theorem of Reciprocity except the declared `nakayamaTateProfiniteNonpos_apply`"
+  }
+ ],
+ "reason": "Transparent wrapper (composite of known linear maps).",
+ "task": "port-classformations-l70-1",
+ "date": "2026-10-08"
+}

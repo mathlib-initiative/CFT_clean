@@ -63,8 +63,10 @@ generators, `barMapψ_f_single`, `coinvBarD_mk_tprod`, `barCoinvψUnderlying_mk_
 `groupHomology.indIso_naturality` were re-tested: after unfolding Mathlib's
 `groupHomologyIsoTor` / `groupHomology.map` the goal itself is not type-correct at `.implicit`
 (`(barResolution k S).complex` vs `barComplex k S`, `groupHomology A n` vs the homology object),
-so `rw` cannot match; the (T) sites of `Df_comm_single` match a goal-spelled twin only with the
-declaration's transparency flag, so they stay.
+so `rw` cannot match.  Task `port-debt-profinitecohomology-homologyrestrictionshapirodesc-3`
+removed the (T) sites of `Df_comm_single` (and its flags) by re-typing the bar generator onto the
+res-bar object once (`resBarSingle`, `single_eq_resBarSingle`), after which the generator formulas
+`Df_resBarSingle` / `resBarD_resBarSingle` rewrite by plain `rw`.
 
 -- blueprint.tex foundations:shapiro (Prop 1.13)
 -/
@@ -219,24 +221,23 @@ noncomputable def indBaseChangeUnderlying :
               simp [tprod_apply, Representation.ofMulAction_single]]
         rw [Coinvariants.mk_self_apply])
 
--- Declared seam: this generator formula is `indBaseChangeUnderlying`'s characterisation (its
--- intended unfolding point, the API every consumer uses); see dashboard/annotations.json.
-set_option backward.isDefEq.respectTransparency false in
 /-- Generator formula for `indBaseChangeUnderlying`, phrased via `IndV.mk`. -/
 lemma indBaseChangeUnderlying_indVmk (g₁ : G₁) (a : A₁) :
     indBaseChangeUnderlying φ ψ hψ coeff (IndV.mk S₁.subtype A₁.ρ g₁ a)
       = IndV.mk S₂.subtype A₂.ρ (φ g₁) (coeff.hom a) := by
-  simp [indBaseChangeUnderlying, IndV.mk, MonoidAlgebra.mapDomainLinearMap_single]
+  rw [IndV.mk, IndV.mk, LinearMap.comp_apply, LinearMap.comp_apply, TensorProduct.mk_apply,
+    TensorProduct.mk_apply, indBaseChangeUnderlying, Coinvariants.lift_mk, LinearMap.comp_apply,
+    LinearMap.comp_apply, LinearMap.lTensor_tmul, LinearMap.rTensor_tmul,
+    MonoidAlgebra.mapDomainLinearMap_single, Representation.IntertwiningMap.coe_toLinearMap]
 
--- Declared seam: this generator formula is `indBaseChangeUnderlying`'s characterisation (its
--- intended unfolding point, the API every consumer uses); see dashboard/annotations.json.
-set_option backward.isDefEq.respectTransparency false in
 /-- Generator formula for `indBaseChangeUnderlying`. -/
 lemma indBaseChangeUnderlying_mk (g₁ : G₁) (a : A₁) :
     indBaseChangeUnderlying φ ψ hψ coeff
         (Coinvariants.mk _ (MonoidAlgebra.single g₁ (1 : k) ⊗ₜ[k] a))
       = Coinvariants.mk _ (MonoidAlgebra.single (φ g₁) (1 : k) ⊗ₜ[k] coeff.hom a) := by
-  simp [indBaseChangeUnderlying, MonoidAlgebra.mapDomainLinearMap_single]
+  rw [indBaseChangeUnderlying, Coinvariants.lift_mk, LinearMap.comp_apply,
+    LinearMap.comp_apply, LinearMap.lTensor_tmul, LinearMap.rTensor_tmul,
+    MonoidAlgebra.mapDomainLinearMap_single, Representation.IntertwiningMap.coe_toLinearMap]
 
 /-- **The cross-group induced coefficient morphism `Ψ`.**
 
@@ -422,7 +423,6 @@ lemma barD_single {G : Type u} [Group G] (i : ℕ) (x : Fin (i + 1) → G) (g : 
     rw [Representation.free_single_single, mul_one, Finsupp.smul_single, MonoidAlgebra.smul_single,
       smul_eq_mul, mul_comm]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Generator formula for the differential of the res-based normal-form complex.**
 The differential of `(Res(S) barResolution)_S ⊗ A` at `(i+1) ⟶ i` acts on a coinvariants
 generator `⟦a ⊗ₜ b⟧` by applying the bar differential to the free-module factor. -/
@@ -450,8 +450,47 @@ lemma coinvResBarD_mk {G : Type u} [Group G] {S : Subgroup G} {A : Rep.{u} k S} 
     exact coinvTensorObj_map_mk (k := k) (S := S) (A := A)
       ((resFunctor S.subtype).map ((barComplex k G).d (i + 1) i)) a b
 
-set_option backward.isDefEq.respectTransparency.instanceSearchTypes false in
-set_option backward.isDefEq.respectTransparency false in
+section ResBarSingle
+
+/-- **The bar generator `single x (single g r)`, typed on the res-bar object.**
+`Finsupp.single x (MonoidAlgebra.single g r)` is an element of the `(Fin i → G) →₀ k[G]` carrier;
+this relabels it as an element of the `i`-th object of `Res(S)` of the bar resolution, so that
+the `coinvariantsTensorMk` generator formulas below (`Df_resBarSingle`, `resBarD_resBarSingle`)
+rewrite by plain `rw` (the carrier crossing happens once, in `single_eq_resBarSingle`).
+Tagged `@[implicit_reducible]`: a transparent re-typing of `Finsupp.single`, no construction. -/
+@[implicit_reducible] noncomputable def resBarSingle {G : Type u} [Group G] (S : Subgroup G)
+    {i : ℕ} (x : Fin i → G) (g : G) (r : k) :
+    (((resFunctor S.subtype).mapProjectiveResolution (barResolution k G)).complex.X i :) :=
+  single x (MonoidAlgebra.single g r)
+
+/-- Re-type a bar generator onto the res-bar object (the one carrier crossing). -/
+lemma single_eq_resBarSingle {G : Type u} [Group G] (S : Subgroup G) {i : ℕ} (x : Fin i → G)
+    (g : G) (r : k) :
+    single x (MonoidAlgebra.single g r) = resBarSingle (k := k) S x g r := rfl
+
+/-- **Generator formula for `Df` at the `coinvariantsTensorMk`/`resBarSingle` spelling.** -/
+lemma Df_resBarSingle (i : ℕ) (x : Fin i → G₁) (g : G₁) (r : k) (a : A₁) :
+    ModuleCat.Hom.hom (Df φ ψ hψ coeff i)
+        (coinvariantsTensorMk A₁ (((resFunctor S₁.subtype).mapProjectiveResolution
+          (barResolution k G₁)).complex.X i) a (resBarSingle S₁ x g r))
+      = coinvariantsTensorMk A₂ (((resFunctor S₂.subtype).mapProjectiveResolution
+          (barResolution k G₂)).complex.X i) (coeff.hom a) (resBarSingle S₂ (φ ∘ x) (φ g) r) :=
+  Df_mk φ ψ hψ coeff i x g r a
+
+/-- **The res-bar differential on a `resBarSingle` generator** (`barD_single` re-typed). -/
+lemma resBarD_resBarSingle {G : Type u} [Group G] (S : Subgroup G) (i : ℕ)
+    (x : Fin (i + 1) → G) (g : G) (r : k) :
+    (((resFunctor S.subtype).mapProjectiveResolution (barResolution k G)).complex.d (i + 1) i).hom
+        (resBarSingle S x g r)
+      = resBarSingle S (fun j => x j.succ) (g * x 0) r
+        + Finset.univ.sum fun jj : Fin (i + 1) =>
+            resBarSingle S (Fin.contractNth jj (· * ·) x) g (r * (-1 : k) ^ ((jj : ℕ) + 1)) := by
+  have h := barD_single (k := k) i x g r
+  rw [← barComplex.d_def] at h
+  exact h
+
+end ResBarSingle
+
 /-- **Single-generator differential-compatibility for `D`.**
 
 The core `comm'` obligation for the chain map `D`, evaluated on a single coinvariants
@@ -462,11 +501,12 @@ Mathematically it holds because pushing `Df` through the bar differential replac
 group element by its `φ`-image, matching the target differential since `φ` is a monoid hom
 commuting with `Fin.contractNth` multiplication (`Fin.comp_contractNth`); the intended proof
 rewrites `Df_mk`, `coinvResBarD_mk`, `barD_single` and matches the two combinatorial sums
-termwise.  The `res ψ A₂` vs `A₂` representation *instance* diamond in the tensor factor
-`coeff.hom a` is bridged by rewriting the target differential with `erw [coinvResBarD_mk]`
-(higher transparency), and the two combinatorial sums are matched termwise via `Df_mk`,
-`map_mul` (for the leading `φ g * φ (x 0)`) and `Fin.comp_contractNth` (φ commutes with the
-`contractNth` multiplication).
+termwise.  The proof moves the generator to Mathlib's `coinvariantsTensorMk` spelling and
+re-types the bar generator onto the res-bar object (`single_eq_resBarSingle`), after which
+`Df_resBarSingle`, `coinvariantsTensorObj_d_coinvariantsTensorMk` and `resBarD_resBarSingle`
+rewrite by plain `rw`; the two combinatorial sums are matched termwise via `map_mul` (for the
+leading `φ g * φ (x 0)`) and `Fin.comp_contractNth` (φ commutes with the `contractNth`
+multiplication).
 
 -- blueprint.tex foundations:shapiro (Prop 1.13) -/
 lemma Df_comm_single (j : ℕ) (a : A₁) (x : Fin (j + 1) → G₁) (g : G₁) (r : k) :
@@ -480,20 +520,13 @@ lemma Df_comm_single (j : ℕ) (a : A₁) (x : Fin (j + 1) → G₁) (g : G₁) 
           ((((resFunctor S₁.subtype).mapProjectiveResolution
               (barResolution k G₁)).complex.coinvariantsTensorObj A₁).d (j + 1) j)
           (Coinvariants.mk _ (a ⊗ₜ[k] single x (MonoidAlgebra.single g r)))) := by
-  rw [Df_mk]
-  -- erw kept (T): the `curriedTensor`/`tprod` index of `Coinvariants.mk` differs
-  erw [coinvResBarD_mk (G := G₂) (S := S₂) (A := A₂)]
-  rw [coinvResBarD_mk (G := G₁) (S := S₁) (A := A₁), barD_single, barD_single]
-  simp only [tmul_add, tmul_sum, map_add, map_sum]
-  refine congr_arg₂ (· + ·) ?_ ?_
-  -- erw kept (T): the `curriedTensor`/`tprod` index of `Coinvariants.mk` differs
-  · erw [Df_mk]
-    rw [map_mul]
-    rfl
-  · refine Finset.sum_congr rfl fun jj _ => ?_
-    -- erw kept (T): the `curriedTensor`/`tprod` index of `Coinvariants.mk` differs
-    erw [Df_mk]
-    rw [Fin.comp_contractNth (· * ·) (· * ·) (f := ⇑φ) φ.map_mul]
+  rw [← coinvariantsTensorMk_apply (A := A₁) (B := ((resFunctor S₁.subtype).mapProjectiveResolution
+      (barResolution k G₁)).complex.X (j + 1)) a (single x (MonoidAlgebra.single g r)),
+    single_eq_resBarSingle S₁, Df_resBarSingle, coinvariantsTensorObj_d_coinvariantsTensorMk,
+    coinvariantsTensorObj_d_coinvariantsTensorMk, resBarD_resBarSingle, resBarD_resBarSingle,
+    map_add, map_add, map_sum, map_sum, map_add, map_sum, Df_resBarSingle, map_mul]
+  refine congr_arg₂ (· + ·) rfl (Finset.sum_congr rfl fun jj _ => ?_)
+  rw [Df_resBarSingle, Fin.comp_contractNth (· * ·) (· * ·) (f := ⇑φ) φ.map_mul]
 
 -- The generator-wise `d`-compatibility comparison is heartbeat-heavy.
 set_option backward.isDefEq.respectTransparency false in
@@ -775,8 +808,6 @@ variable {G₁ G₂ : Type u} [Group G₁] [Group G₂]
   (hψ : S₂.subtype.comp ψ = φ.comp S₁.subtype)
   {A₁ : Rep.{u} k S₁} {A₂ : Rep.{u} k S₂} (coeff : A₁ ⟶ Rep.res ψ A₂)
 
--- The change-of-group generator computation is heartbeat-heavy.
-set_option backward.isDefEq.respectTransparency false in
 open Classical in
 /-- **Generator content of the change-of-group chain-naturality square.**
 The two `coinvariantsTensorIndHom` factors and the res-based normal-form map `Df`
@@ -825,8 +856,6 @@ lemma crossIndHom_Df_gen (i : ℕ) (h : G₁) (a : A₁) (g : Fin i → G₁) :
   erw [Df_mk]
   rfl
 
--- The change-of-group generator computation is heartbeat-heavy.
-set_option backward.isDefEq.respectTransparency false in
 /-- **Folded-factor form of the change-of-group naturality square on a generator.**
 
 This is the degreewise-on-generators identity that

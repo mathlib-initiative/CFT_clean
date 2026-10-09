@@ -1,0 +1,126 @@
+schema_version: '1'
+id: port-debt-classformations-nakayamatatenonposlayerresidualntequiv-1
+title: 'Debt reduction: NakayamaTateNonposLayerResidualNTEquiv — 2 set_option, 2 erw: bridge Rep.ihom/ihom carrier, keep/measure
+  the 800k floor'
+status: complete
+priority: default
+depends_on: []
+summary: 'The module has 2 scoped core set_options (line 94 respectTransparency.types on the extracted bridge lemma cofinalNonposCoeffTransport_hom_comp_ihom_map;
+  line 113 maxHeartbeats=800000 on the main theorem) and 2 erw (lines 98, 106, both inside that bridge lemma, under the line-94
+  flag). There are 0 real `change` tactics (the only `show` is a term-mode `rw [show … from rfl]` carrier bridge). Both set_options
+  already have complete ledger annotations (respectTransparency.types=false cause:upstream needs [Rep.ihom, CategoryTheory.ihom];
+  maxHeartbeats=800000 cause:perf), so this is a removal attempt, not a gap-closing task. The real yield is Group 1: the whole
+  flagged bridge lemma is one Rep.ihom vs CategoryTheory.ihom carrier seam — a @[simp]/rfl junction lemma (or routing through
+  the already-tagged ihomPreIso and its pointwise API) could collapse the flag + both erw + the show-bridge to plain rw/simp;
+  realistic fallback is keep-as-upstream. Group 2 (maxHeartbeats) is measure-then-keep: honest reduction needs a genuinely
+  cheaper STEP-2 spelling (§17), a construction change out of a port''s scope, so the perf annotation stands unless a cheaper
+  deflation-naturality variant drops the floor.'
+description: |
+  # Debt reduction — CFT/ClassFormations/NakayamaTateNonposLayerResidualNTEquiv.lean
+
+  **Module:** `CFT/ClassFormations/NakayamaTateNonposLayerResidualNTEquiv.lean` (411 lines, landed; integration branch `port/cft`).
+  **Task id:** `port-debt-classformations-nakayamatatenonposlayerresidualntequiv-1`.
+
+  **Counts before:** scoped core `set_option` = **2** (1 `respectTransparency.types`, 1 `maxHeartbeats`); `erw` = **2** (counted per lemma; both are single-lemma `erw`); `change` tactics = **0** (the only `show` is a term-mode `rw [show … from rfl]` carrier bridge at line 100, not a `change`). Read files ONLY through `git -C . show port/cft:<path>`; never read the working tree.
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle agents reduce `set_option`/`erw` debt on landed modules, and *reduction is NOT hide the debt* — a site counts only when the line is gone AND the proof is honest at standard transparency.
+
+  **The no-hiding test (a site is NOT reduced if any of these is how it went away):**
+  - replaced by a `change`/`show`-only bridge (the dashboard counts `change` as soft debt — that count, currently **0**, must not rise);
+  - an `erw`↔flag swap, or a flag/marker moved onto a definition;
+  - `simp`/`unfold` of one of **our** defs that seamcheck then reports as a hidden `ours` seam, or a file-level option / `sorry`;
+  - any statement or hypothesis change (`scripts/port_gate_check.py sigdiff port/cft` must print `rule 5 OK`);
+  - a maxHeartbeats "reduction" that only moves the `whnf` cost rather than removing it.
+
+  ## Starting state of the ledger (already recorded — this is a removal attempt, not a gap-fill)
+
+  Both `set_option` sites already carry complete annotations in `dashboard/annotations.json`:
+  - `…NakayamaTateNonposLayerResidualNTEquiv::backward.isDefEq.respectTransparency.types=false::rw` — `cause: upstream`, `needs: [Rep.ihom, CategoryTheory.ihom]` (Mathlib-only), task `port-classformations-l65-2`, 2026-10-08. Sits on the extracted bridge lemma `cofinalNonposCoeffTransport_hom_comp_ihom_map`.
+  - `…NakayamaTateNonposLayerResidualNTEquiv::maxHeartbeats=800000::cofinalNonposLayerResidualNTEquiv_naturality` — `cause: perf`, `needs: []`, task `port-classformations-l65-2`, 2026-10-08.
+
+  Named definitions all have verdicts already: `cofinalNonposCoeffTransport` (tagged), `ihomPreIso` (tagged, pointwise API `ihomPreIso_hom_hom_apply`), `residualCoeffReconIsoA`/`…IsoC` (tagged), `cofinalNonposReducedQuot` (tagged), `residualCoeffReconIso` (api-lemma: `residualCoeffReconIso_hom_coe`/`_inv_coe`), `cofinalNonposResCoeffIso` (api-lemma: `cofinalNonposResCoeffIso_hom_apply_coe`). So the §F40 ledger gap for this module is already closed; the job is an honest **removal** attempt, with keep-as-annotated as the legitimate fallback.
+
+  ## Inventory
+
+  | Line | Decl | Kind | Site | Why it is load-bearing |
+  |---|---|---|---|---|
+  | 94 | `cofinalNonposCoeffTransport_hom_comp_ihom_map` | respectTransparency.types | `set_option backward.isDefEq.respectTransparency.types false in` | `simp only [Iso.trans_hom, …, ihomPreIso, …]` can't split `(Rep.ihom X).mapIso _ ≪≫ ihomPreIso _ _`: the isos meet at `(Rep.ihom X).obj Y` vs `(ihom X).obj Y` (Mathlib's two internal-hom spellings); the line-98 erw then finds no occurrence. seamcheck load-bearing set `[Rep.ihom, CategoryTheory.ihom]`. |
+  | 98 | `cofinalNonposCoeffTransport_hom_comp_ihom_map` | erw | `erw [← (MonoidalClosed.pre (residualCoeffReconIsoA …).hom).naturality (residualCoeffReconIsoC …).hom]` | `MonoidalClosed.pre.naturality` is stated at the `CategoryTheory.ihom` carrier; the goal carries `Rep.ihom`. Same carrier clash as line 94. |
+  | 106 | `cofinalNonposCoeffTransport_hom_comp_ihom_map` | erw | `erw [← CategoryTheory.Functor.map_comp_assoc]` | §8's "objects defeq but not syntactic": `Functor.map_comp` needs all three objects literally `F.obj _`; the functor is spelled `Rep.ihom X` vs the `ihom X` the line-100 `show … from rfl` installs. |
+  | 113 | `cofinalNonposLayerResidualNTEquiv_naturality` | maxHeartbeats | `set_option maxHeartbeats 800000 in` | STEP-1 `residualNakayamaTatePontryaginEquiv_eq` (×2) and STEP-2 `nakayamaTatePontryaginEquiv_deflation_naturality` `whnf`-reduce the `@[implicit_reducible]` `cofinalNonposReducedQuot` inside the `Rep.res q̄` doubly-fixed carriers — a §17 cross-spelling kernel cost. Fails at 200000/400000, passes at 800000 (re-probed 2026-10-08). |
+
+  Note: lines 100–105 hold a `rw [show (Rep.ihom …).map g = (ihom …).map g from rfl]` — a manual `Rep.ihom`→`ihom` carrier bridge. It is a term-mode `show`, not a `change`, so it is not in the `change` count, but it is the same seam as Group 1 and should be folded into whatever junction lemma clears lines 94/98/106.
+
+  ## Grouped plan (ordered by expected yield)
+
+  ### Group 1 — the `Rep.ihom` vs `CategoryTheory.ihom` carrier seam (lines 94, 98, 106 + the line-100 bridge)
+  The entire flagged lemma `cofinalNonposCoeffTransport_hom_comp_ihom_map` is one spelling clash. Fix it once and the flag + both `erw` + the show-bridge all collapse:
+  - Preferred: add a `@[simp]`/rfl **junction lemma** bridging `(Rep.ihom X).obj Y`/`(Rep.ihom X).map f` to `(ihom X).obj Y`/`(ihom X).map f` (both Mathlib, both `rfl`) in `ihomPreIso`'s defining module `CFT/ClassFormations/CofinalLayerHomTNNonposRecon.lean`, so plain `simp`/`rw` traverses the carrier gap; or
+  - route the `MonoidalClosed.pre` naturality step through the already-`@[implicit_reducible]`-tagged `ihomPreIso` and its pointwise API `ihomPreIso_hom_hom_apply`.
+
+  Then: line-95 `simp only` splits without the flag; line-98 becomes `rw [← (MonoidalClosed.pre _).naturality _]`; line-100 `show … from rfl` folds into the junction lemma; line-106 becomes `rw [← Functor.map_comp_assoc]`; drop line-94.
+
+  **Honest-vs-upstream fork:** if the load-bearing constants genuinely stay Mathlib-only (`Rep.ihom`, `CategoryTheory.ihom`) and no in-repo junction lemma makes plain `rw`/`simp` fire within the 25-call budget, the correct outcome is to **keep** all three under the existing `upstream` annotation (roadmap only) and record the two `erw` as "`rw` tried and failed" evidence via `sweep_erw.py run`. Do not force it with a `change` bridge.
+
+  ### Group 2 — the `maxHeartbeats=800000` floor (line 113)
+  Measure-then-keep. For `maxHeartbeats`, §F40 permits reduction only by a genuinely cheaper proof. The module already uses §17 fix #2 (explicit target-spelling residual terms) and ELABORATION technique 11 (`have := lemma args; exact`). A real speedup needs a specialized deflation-naturality variant stated in the pre-reduced doubly-fixed carrier spelling, or the bundled "residual layer" structure the long-proof comment names — construction changes across the residual modules, out of a port's scope. Within budget, test whether a cheaper STEP-2 rw drops the ceiling toward 400000; otherwise **keep** the `cause: perf` annotation (floor measured).
+
+  ## Procedure (fresh worker)
+  1. Read TechDebt.md on `port/cft`: Part I §8 (Defeq & transparency — the absorber test, the seam probe, "state lemmas in the goal's spelling"), §10 (`erw` removal recipe and the `Functor.map_comp` carrier note), §13 (proof golf), and §17 (kernel cost between spellings). Read the two existing annotations and the seven definition verdicts above so you don't re-spend them.
+  2. Work **group by group**, Group 1 first.
+  3. After each group: `lake build CFT.ClassFormations.NakayamaTateNonposLayerResidualNTEquiv` then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.NakayamaTateNonposLayerResidualNTEquiv`. Read the JSON (not just the gate line): confirm **hidden `ours` = 0** and list every undeclared row with a non-empty `needs_ours`; decide uncaptured rows by their `blockours` column (F42/F43).
+  4. Write **one verdict file per OUR definition** you tag or give an API lemma, under `dashboard/definitions/<Fully.Qualified.Name>.json` with `task: port-debt-classformations-nakayamatatenonposlayerresidualntequiv-1` and a `tried` entry carrying the seamcheck before/after evidence. A junction lemma over two Mathlib defs is not a def verdict; if the seam stays Mathlib-only, the `upstream` annotation already present is the record (F44: a what-if is not an attempt).
+  5. `python3 dashboard/tools/sweep_erw.py run --files CFT/ClassFormations/NakayamaTateNonposLayerResidualNTEquiv.lean` is allowed **only AFTER** the tag/API/junction lemma lands, to demote the `erw` it freed; its verdict is the "`rw` tried and failed" evidence for any `erw` that must stay.
+  6. If a kept `erw` leaves the word `erw` in a comment, scrub it (seamcheck `weak_markers` greps proof text) — the line-92 comment currently names `erw`.
+
+  ## Exit criteria
+  - Module green (`lake build`), **GATE PASS** (run as the orchestrator does — `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` — since the module has ours-bearing history; F42).
+  - **hidden `ours` = 0** in the seamcheck JSON.
+  - `set_option` and `erw` counts **strictly lower**, OR every remaining site carries a cause the ledger holds (the existing `upstream`/`perf` annotations, or a `construction` annotation whose defs have verdicts).
+  - `change` count **not higher** than 0.
+  - `scripts/port_gate_check.py sigdiff port/cft` prints **`rule 5 OK`** (no statement/hypothesis change).
+  - Notes record **before/after** counts and a **per-site outcome table** (reduced / kept-with-cause), plus a **Lessons:** block of 1–5 bullets.
+
+  ## If a session runs out
+  Commit the green work (module builds, gate passes on what's done), leave the task **open**, and write notes with: current counts, which sites are reduced vs still open, the exact next step for each open group, and any seamcheck/`sweep_erw` output already gathered. Never land a red tree or a half-removed flag.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/NakayamaTateNonposLayerResidualNTEquiv.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 2, "change": 0, "heartbeats_or_recdepth": 1, "respectTransparency": 1}.
+
+  Session 1 (2026-10-09) — done.
+  Counts before -> after (CFT/ClassFormations/NakayamaTateNonposLayerResidualNTEquiv.lean):
+  scoped core set_option 2 -> 1 (respectTransparency 1 -> 0, maxHeartbeats 1 -> 1 at a lower floor);
+  erw 2 -> 0; change 0 -> 0; `show … from rfl` carrier bridge 1 -> 0.
+  Per-site outcome:
+  | line (old) | site | outcome |
+  | 94 | respectTransparency.types flag on cofinalNonposCoeffTransport_hom_comp_ihom_map | REMOVED from the proof; row still fails .implicit on Mathlib-only [Rep.ihom, CategoryTheory.ihom] because the seam is in the STATEMENT (LHS Rep.ihom-spelled, RHS `(MonoidalClosed.pre _).app _` on the ihom carrier) -> RELOCATED: annotation re-keyed to `…NakayamaTateNonposLayerResidualNTEquiv::upstream::cofinalNonposCoeffTransport_hom_comp_ihom_map` (cause upstream) |
+  | 98 | erw [← pre.naturality] | reduced to plain rw |
+  | 100-105 | rw [show Rep.ihom.map = ihom.map from rfl] | gone (folded into the junction lemma) |
+  | 106 | erw [← Functor.map_comp_assoc] | reduced to plain rw |
+  | 113 | maxHeartbeats 800000 | kept, cause perf; floor re-measured: fails 500000, passes 600000 -> lowered to 600000, annotation re-keyed `maxHeartbeats=600000`. Profiler: endgame rw 2.3 s + closing exact 4.6 s of 12.4 s tactic time; default 200000 needs a >60% cut (construction change). |
+  Fix: new rfl junction lemma `CFT.ClassFormations.rep_ihom_eq_ihom (X : Rep k G0) : Rep.ihom X = ihom X`
+  in CofinalLayerHomTNNonposRecon (IhomActionLemmas section); the bridge proof is now
+  `rw [cofinalNonposCoeffTransport]; simp only [rep_ihom_eq_ihom, Iso.trans_hom, Functor.mapIso_hom, ihomPreIso,
+  Iso.symm_hom, Category.assoc, cofinalNonposReducedQuot]; rw [← pre.naturality, ← Functor.map_comp_assoc, Iso.inv_hom_id,
+  Functor.map_id]; exact Category.id_comp _`. No definition tagged, no verdict file (junction over two Mathlib defs).
+  seamcheck: hidden ours 0 in both modules; the junction lemma itself passes .implicit. GATE PASS (PORT_GATE_SEAM_CACHE=none).
+  Lessons:
+  - next time a proof needs a respectTransparency(.types) flag to cross `Rep.ihom X` vs `ihom X`, put `rep_ihom_eq_ihom`
+    (CofinalLayerHomTNNonposRecon) first in the `simp only`: it is a functor-level rfl equation, so rewriting moves every
+    occurrence (objects and maps) onto the `ihom` carrier and plain `rw [← (MonoidalClosed.pre _).naturality _]` /
+    `rw [← Functor.map_comp_assoc]` fire — removed a flag, 2 erw and a `show … from rfl` bridge here.
+  - watch for: removing the flag does not clear the seamcheck row when the lemma's STATEMENT mixes the two spellings
+    (`… ≫ (Rep.ihom _).map _ = (MonoidalClosed.pre _).app _`); re-key the annotation as `<Module>::upstream::<decl>`
+    (RELOCATED), do not count it as a reduction.
+  - next time an annotation says "fails at 400000, passes at 800000", bisect the gap (one targeted build each, ~15 s here)
+    before keeping the old floor; `set_option profiler true in` + `profiler.threshold 200` on the theorem
+    (`lake env lean <file>`) names the expensive tactic in one run.
+  harvested: port-slab-19-finalize

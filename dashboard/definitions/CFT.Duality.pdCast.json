@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.pdCast",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added `pdCast_rfl` and `pdCast_rfl_apply` (`:= rfl`) and repointed `pdCast_ladderMapGrho_natural` / `compLeftQModZd_primaryDual_eqToHom` from `subst h; ext χ x; rfl` to `subst h` + rewriting with them (`eqToHom_refl`, `Category.comp_id`, `AddEquiv.toAddMonoidHom_refl`)",
+   "outcome": "seam removed from both theorems (a first `simp only [pdCast_rfl, AddEquiv.toAddMonoidHom_refl, …]` version left `pdCast` load-bearing through the instance arguments of `AddEquiv.refl`; the elementwise `pdCast_rfl_apply` route clears it)",
+   "evidence": "seamcheck CFT.Duality.GeneralBijectivityNonposPrimaryRows: pdCast_ladderMapGrho_natural / compLeftQModZd_primaryDual_eqToHom no longer in the FAIL list (.lake/seams3.json)"
+  }
+ ],
+ "reason": "Defined by `subst h; exact AddEquiv.refl _` (a tactic `Eq.rec`), so not taggable; the `rfl`-case lemmas are the consumer API.",
+ "task": "port-duality-l83-1",
+ "date": "2026-10-09"
+}

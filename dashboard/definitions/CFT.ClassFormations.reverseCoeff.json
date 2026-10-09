@@ -1,14 +1,19 @@
 {
  "definition": "CFT.ClassFormations.reverseCoeff",
- "verdict": "difficult",
+ "verdict": "api-lemma",
  "tried": [
   {
    "fix": "replace port-source's `change φ.hom.hom (φ.inv.hom x) = x` in `tateCP_symm_hom_eq` by rewriting with `Iso.trans_hom`, `Functor.mapIso_hom`, `reverseCoeff_hom_hom_apply` (simp only / rw)",
    "outcome": "`rw [Iso.trans_hom]`: Did not find an occurrence of the pattern (?α ≪≫ ?β).hom; Lean notes: The target expression is not type-correct under the `implicit` transparency level. Full error: Application type mismatch: (resFunctor e.toMonoidHom).mapIso (reverseCoeff e φ) has type Iso ((resFunctor e.toMonoidHom).obj (res e.symm.toMonoidHom A)) … but is expected to have type Iso (res (e.trans e.symm).toMonoidHom A) …",
    "evidence": "lake build CFT.ClassFormations.CofinalLayerHomTNPosResidualASideMatch with the rewrite in place"
+  },
+  {
+   "fix": "two new API lemmas next to `reverseCoeff_hom_hom_apply`: `reverseCoeff_mapIso_trans_hom_hom_apply` (the coefficient leg `((resFunctor e).mapIso (reverseCoeff e φ) ≪≫ φ).hom.hom x = x`, stated WELL-TYPED at `res e (res e.symm A) ≅ A`, proved by `rw [Iso.trans_hom, Rep.hom_comp, …, reverseCoeff_hom_hom_apply]`) and `reverseCoeff_hom_hom_toLinearMap` (rfl, the `toLinearMap` shape `_congr_group` consumes). tateCP_symm_hom_eq closes its leg by `ext x; exact reverseCoeff_mapIso_trans_hom_hom_apply e φ x` (the `change` is gone); cokernelNormTransport_eq_cofinalDomainCollapse closes `hiso` by `congrArg Iso.hom (tateCohomologyIsoOfCompatiblePair_congr_group _ _ 0 rfl ?_)`, `rw [reverseCoeff_hom_hom_toLinearMap, Iso.symm_inv]`, `DFunLike.ext` + the `_apply_coe` lemmas of cofinalResidualLayerCollapseIso / infTransCoeffIso (the in-proof `respectTransparency false … rfl` is gone). No new `_trans` lemma was needed: the ill-typed-at-.implicit part of the goal (from Foundations' `_trans`/`_congr_group`/`_refl` statements) only costs Mathlib unfoldings once the reverseCoeff step is a lemma",
+   "outcome": "both builds green with both markers removed; tateCP_symm_hom_eq still fails the strict check but with needs_ours [] (Mathlib-only: MulEquiv.trans/refl, Rep.mkIso, IntertwiningMap.comp …, the `Iso.refl _ : res (e₁.trans e₂) C ≅ res e₁ (res e₂ C)` ascription of the Foundations statement); see the StepBDomain row in the evidence file",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --upstream superset-ours --uncaptured-ours-check-units 1000000 --out .lake/seams-2.json CFT.ClassFormations.CofinalLayerHomTNPosResidualASideMatch CFT.ClassFormations.CofinalLayerHomTNNonposStepBDomain"
   }
  ],
- "reason": "The ill-typed goal is produced by `Foundations.tateCohomologyIsoOfCompatiblePair_trans`/`_congr_group`, whose statement identifies `res e (res e.symm A)` with `res (e.trans e.symm) A` by defeq (MonoidHom.comp); no rewrite can enter the goal at `.implicit`, so the coefficient leg can only be closed by `change`, which unfolds `reverseCoeff` (a `Rep.mkIso` construction, not a wrapper; its `_hom_hom_apply` lemma exists). Removing it needs a `_trans` lemma stated with an explicit `res`-composition iso.",
- "task": "port-classformations-l61-1",
- "date": "2026-10-06"
+ "reason": "Not intrinsic: the earlier `change` was needed only because the coefficient leg was attacked inside a goal that is ill-typed at .implicit. Stating the leg as a separate well-typed lemma (and a toLinearMap-shaped rfl lemma) removes reverseCoeff from every load-bearing set; what remains in tateCP_symm_hom_eq is the Mathlib-only defeq `res (e₁.trans e₂) C ≡ res e₁ (res e₂ C)` baked into the Foundations `_trans` statement (upstream/convention, not ours). The earlier `difficult` record (2026-10-06) is superseded.",
+ "task": "port-slab-19-followup-1",
+ "date": "2026-10-09"
 }

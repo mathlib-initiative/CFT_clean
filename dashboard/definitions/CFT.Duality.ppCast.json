@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.ppCast",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added `ppCast_rfl : ppCast B p (rfl : m = m) = AddEquiv.refl _ := rfl` (rfl-api) and repointed `primaryComponentMap_eqToHom_eq_ppCast` / `ppCast_comp_natural` to `subst h; rw [ppCast_rfl]` (twice in the latter: the X- and Y-casts) instead of `simp [ppCast]`",
+   "outcome": "seam removed from both theorems",
+   "evidence": "seamcheck CFT.Duality.GeneralBijectivityPosPrimaryRows (.lake/seams4-*.json: no ours rows)"
+  }
+ ],
+ "reason": "`subst`-built cast (an `Eq.rec`), not a wrapper of known maps: not tagged; its reflexive case is the API.",
+ "task": "port-duality-l82-1",
+ "date": "2026-10-09"
+}

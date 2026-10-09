@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.ThetaResolutionVerticalsOne.ladderThetaFZero",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] (body is the single application `thetaLeZeroPrimaryMap F C fmC hCd p 0 (le_refl 0) V.hlcF V.eSrc0F`)",
+   "outcome": "dropped from ladderSquareJZeroOne's load-bearing set",
+   "evidence": "seamcheck CFT.Duality.GeneralBijectivityOnePrimarySquares: before needs_ours contained it (.lake/seams.json), after not (.lake/seams2.json); full lake build green"
+  }
+ ],
+ "reason": "Named re-reading of one application of `thetaLeZeroPrimaryMap` (transparent wrapper).",
+ "task": "port-duality-l83-1",
+ "date": "2026-10-09"
+}

@@ -62,7 +62,6 @@ lemma coe_subgroupMap_symm (h₀ : ↥(modelSubgroup H)) :
     Shrink.mulEquiv.{0} (α := Γ) (h₀ : Shrink.{0} Γ)
   rw [show (modelGroupEquiv Γ) = (Shrink.mulEquiv.{0} (α := Γ)).symm from rfl, MulEquiv.symm_symm]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Deliverable B (cochain).**  The degreewise `ℤ`-`LinearEquiv` between the
 scalar-restricted inhomogeneous-cochain complex of `Rep.res H.subtype A` and the
 inhomogeneous-cochain complex of the model `Rep.res H₀.subtype (ModelRep A)`,
@@ -112,7 +111,6 @@ lemma res_ModelRep_ρ_apply (g₀ : ↥(modelSubgroup H)) (z : Shrink.{0} A.V) :
   rw [Rep.coe_res_obj_ρ', ModelRep_ρ]
   exact modelρ_apply A _ z
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Raw commutation of the reindex `LinearEquiv` with the inhomogeneous-cochain
 differential. -/
 lemma cochainEquiv_comm_d (n : ℕ)
@@ -121,19 +119,18 @@ lemma cochainEquiv_comm_d (n : ℕ)
       = (inhomogeneousCochains.d (Rep.res (modelSubgroup H).subtype (ModelRep A)) n).hom
           (cochainEquiv A H n x) := by
   funext g₀
-  rw [cochainEquiv_apply, inhomogeneousCochains.d_hom_apply, inhomogeneousCochains.d_hom_apply,
+  rw [cochainEquiv_apply A H (n + 1) ((inhomogeneousCochains.d (Rep.res H.subtype A) n).hom x) g₀,
+      inhomogeneousCochains.d_hom_apply, inhomogeneousCochains.d_hom_apply,
       map_add, map_sum]
   congr 1
   · -- ρ-term
-    rw [cochainEquiv_apply, res_ModelRep_ρ_apply, LinearEquiv.apply_symm_apply,
-        Rep.coe_res_obj_ρ']
-    -- the two group elements `↑(e.subgroupMap H).symm (g₀ 0)` and `Shrink.mulEquiv Γ ↑(g₀ 0)`
-    -- agree definitionally (see `coe_subgroupMap_symm`); the reindexed cochain arguments too
-    rfl
+    rw [cochainEquiv_apply A H n x (fun i => g₀ i.succ), res_ModelRep_ρ_apply,
+        LinearEquiv.apply_symm_apply, Rep.coe_res_obj_ρ', Subgroup.coe_subtype,
+        coe_subgroupMap_symm]
   · -- sum term
     apply Finset.sum_congr rfl
     intro j _
-    rw [cochainEquiv_apply,
+    rw [cochainEquiv_apply A H n x (Fin.contractNth j (· * ·) g₀),
         show (fun t => (((modelGroupEquiv Γ).subgroupMap H).symm
               ((Fin.contractNth j (· * ·) g₀) t)))
           = Fin.contractNth j (· * ·)
@@ -146,7 +143,6 @@ lemma cochainEquiv_comm_d (n : ℕ)
           rw [← Int.cast_smul_eq_zsmul k]; norm_cast]
     exact map_zsmul _ _ _
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Deliverable C (group cohomology).**  Two-way `IsZero` transfer of group
 cohomology across the Type-0 `ℤ`-model, for every subgroup `H ≤ Γ` and degree
 `n : ℕ`. -/
@@ -160,11 +156,8 @@ theorem isZero_groupCohomology_model_iff (n : ℕ) :
   refine isZero_homology_iff_of_linearEquiv _ _ (fun i => cochainEquiv A H i) ?_ n
   intro i j x
   rcases eq_or_ne j (i + 1) with rfl | hne
-  · rw [show ((((ModuleCat.restrictScalars (algebraMap ℤ k)).mapHomologicalComplex
-          (ComplexShape.up ℕ)).obj (inhomogeneousCochains (Rep.res H.subtype A))).d i (i + 1))
-          = (ModuleCat.restrictScalars (algebraMap ℤ k)).map
-              ((inhomogeneousCochains (Rep.res H.subtype A)).d i (i + 1)) from rfl,
-        inhomogeneousCochains.d_def, inhomogeneousCochains.d_def]
+  · rw [Functor.mapHomologicalComplex_obj_d, inhomogeneousCochains.d_def,
+        inhomogeneousCochains.d_def]
     exact cochainEquiv_comm_d A H i x
   · have hrel : ¬ (ComplexShape.up ℕ).Rel i j := by
       rw [ComplexShape.up_Rel]; omega

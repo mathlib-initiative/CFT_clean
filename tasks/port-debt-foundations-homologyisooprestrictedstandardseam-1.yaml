@@ -1,0 +1,145 @@
+schema_version: '1'
+id: port-debt-foundations-homologyisooprestrictedstandardseam-1
+title: 'Debt reduction: Foundations.HomologyIsoOpRestrictedStandardSeam — 0 set_option, 6 erw: restate completeStd iso .hom,
+  demote erw block'
+status: complete
+priority: default
+depends_on: []
+summary: 'The module has one theorem, homologyIsoOp_restricted_std_hom_seam_peel, with zero set_option and zero change, and
+  a single erw[...] block (lines 120-124) that the dashboard counts as 6 erw sites. All 6 sites serve one cancellation: peeling
+  the tateComplexStandardHomIso inv/hom pair at homology degree -2 against the landed bar leg. The honest, no-hiding fix is
+  one thin restatement lemma completeStandardHomComplexIsoGroupHomology_hom_eq (proved rfl / short simp only in its own module,
+  or target-local private) that states (completeStd M).hom = homologyMap (tateComplexStandardHomIso M).inv (-2) >> (tateCohomologyIsoGroupHomology
+  M (-2) 1 _).hom; rewriting the goal''s RHS with it makes both sides match and removes the entire erw block (6 -> 0) with
+  no new set_option/change. All three wrappers are already tagged with verdicts; homologyIsoOp (difficult) is left untouched.
+  Expected result: erw 6 -> 0, set_option 0, change 0, hidden ours 0, GATE PASS.'
+description: |
+  # Debt reduction — CFT.Foundations.HomologyIsoOpRestrictedStandardSeam
+
+  **Module (read ONLY via git):** `git -C /home/edison/workspace/CFT_clean show port/cft:CFT/Foundations/HomologyIsoOpRestrictedStandardSeam.lean`
+  **Lean module name:** `CFT.Foundations.HomologyIsoOpRestrictedStandardSeam` (note: the file lives in `Foundations/` but keeps `namespace CFT.ProfiniteCohomology`; it was relocated).
+  **Task id:** `port-debt-foundations-homologyisooprestrictedstandardseam-1`
+
+  ## Counts before
+  - scoped core `set_option … in`: **0**
+  - `erw` sites (each lemma inside the one `erw[...]` counted separately, as the dashboard does): **6** (all in lines 120-124)
+  - `change` tactics (soft debt, must-not-rise baseline): **0**
+  - The module has exactly ONE theorem: `homologyIsoOp_restricted_std_hom_seam_peel`.
+
+  ## Edison's principle (F40, 2026-10-03)
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and **reduction is NOT hiding the debt** — a site counts as reduced only when the `erw`/`set_option` line is gone AND the proof is honest at standard transparency.
+
+  ## The no-hiding test (all five must hold)
+  - No `change`/`show`-only bridge standing in for the removed `erw` (the dashboard counts `change` as soft debt; its count **must not rise** above 0).
+  - No `erw`<->flag swap, no file-level option, no `sorry`.
+  - No `simp`/`unfold` of **our own** `def` in a consumer proof that `seamcheck` then reports as a hidden `ours` seam (hidden ours must be 0).
+  - No marker moved onto a definition (def-level markers are separate debt).
+  - No statement/hypothesis change: `python3 scripts/port_gate_check.py sigdiff port/cft` on the module(s) must print `rule 5 OK` (the signature of `homologyIsoOp_restricted_std_hom_seam_peel` stays byte-identical; only its proof body changes).
+
+  ## Site inventory (the single `erw [...]`, lines 120-124)
+  | # | line | lemma in erw | kind | why erw today | honest fix |
+  |---|------|--------------|------|---------------|------------|
+  | 1 | 120 | `key` | erw | rewrites `(tateCohomologyIsoGroupHomology (Res A) (-2) 1 _).hom` into `homologyMap (tateComplexStandardHomIso (Res A)).hom (-2) ≫ (completeStd…).hom`; matching needs the tagged wrapper `tateCohomologyIsoGroupHomology` + proof-irrelevant `(by norm_num)` at reducible transparency | **delete `key`**, rewrite RHS with the restatement lemma instead |
+  | 2 | 121 | `← Category.assoc (homologyMap (…).inv (-2))` | erw | pure reassociation, no defeq; bundled in the erw list | vanishes (no cancellation performed) |
+  | 3 | 123 | `← HomologicalComplex.homologyMap_comp` | erw | **the real defeq step**: aligns two `homologyMap _ (-2)` factors over the folded `ComplexShape.up ℤ` degree and `tateComplex`/`completeStandardHomComplex` objects | subsumed by restatement |
+  | 4 | 123 | `Iso.inv_hom_id` | erw | collapses `(tateComplexStandardHomIso …).inv ≫ .hom` to `𝟙`, fires inside `homologyMap (_)` | subsumed |
+  | 5 | 124 | `HomologicalComplex.homologyMap_id` | erw | `homologyMap (𝟙 _) (-2) = 𝟙 _`, homology-object defeq | subsumed |
+  | 6 | 124 | `Category.id_comp` | erw | removes leading `𝟙 ≫`, no defeq; bundled | vanishes |
+
+  **Here F := `(homologyIsoOp REST STD (-2)).hom ≫ homologyMap (tateComplexStandardHomIso (Res A)).inv (-2)`**, `REST = completeStandardResolutionRestricted K`, `STD = completeStandardResolution k ↥K`, `Res A = Rep.res K.subtype A`. The `homologyIsoOp` factor is deliberately left untouched (rewriting it opens the folded-`up ℤ` seam; its def verdict is `difficult`). The whole `erw` only peels the `tateComplexStandardHomIso` pair.
+
+  ### Existing verdicts / annotations to cite
+  - `dashboard/definitions/CFT.Foundations.completeStandardHomComplexIsoGroupHomology.json` → **tagged** (implicit_reducible; transparent wrapper `((homologyFunctor _ _ (-2)).mapIso (tateComplexStandardHomIso M)).symm ≪≫ tateCohomologyIsoGroupHomology M (-2) 1 _`; noted inside the intertwiner `.default` over-approximation whose seamcheck capture **times out at 400000 heartbeats**).
+  - `dashboard/definitions/CFT.Foundations.tateCohomologyIsoGroupHomology.json` → **tagged**.
+  - `dashboard/definitions/CFT.Foundations.tateComplexStandardHomIso.json` → **tagged**.
+  - `dashboard/definitions/CFT.Foundations.CompleteResolution.homologyIsoOp.json` → **difficult** (left untouched).
+  - `dashboard/annotations.json` → **no annotations for this module** (expected: none needed after the collapse, since no site stays).
+
+  ## Grouped plan (ordered by yield)
+
+  ### Group 1 — Primary lever: restate `completeStandardHomComplexIsoGroupHomology.hom` (collapses sites 1,3,4,5 and deletes `key`)
+  Add a thin restatement lemma (include the instance binders the def needs — `{k Γ} [CommRing k] [Group Γ] [Finite Γ] [DecidableEq Γ]`; in the source module these come from the ambient `variable` block, but a target-local `private theorem` must declare them):
+  ```
+  completeStandardHomComplexIsoGroupHomology_hom_eq (M : Rep k Γ) :
+    (completeStandardHomComplexIsoGroupHomology M).hom
+      = HomologicalComplex.homologyMap (tateComplexStandardHomIso M).inv (-2 : ℤ)
+          ≫ (tateCohomologyIsoGroupHomology M (-2) 1 (by norm_num)).hom
+  ```
+  Proof: try `:= rfl` first; if it is slow, use `by simp only [completeStandardHomComplexIsoGroupHomology, Iso.trans_hom, Iso.symm_hom, Functor.mapIso_inv, HomologicalComplex.homologyFunctor_map]` (this mirrors the landed sibling `tateComplexStandardHomIso_homologyMap_eq_homologyIsoNeg`, which already does `simp only [completeStandardHomComplexIsoGroupHomology, ← HomologicalComplex.homologyFunctor_map, ← Functor.mapIso_hom, …]`). The unfold is a **thin** structural peel — `homologyMap` stays folded — so it is cheap and honest at standard transparency; do NOT let the kernel grind the full `completeStd` whnf.
+
+  Then the main proof is:
+  ```
+  theorem homologyIsoOp_restricted_std_hom_seam_peel … := by
+    rw [completeStandardHomComplexIsoGroupHomology_hom_eq]
+  ```
+  Rewriting the goal's RHS turns `(homologyIsoOp…).hom ≫ (completeStd…).hom` into `(homologyIsoOp…).hom ≫ homologyMap (…).inv (-2) ≫ (tateCohomologyIsoGroupHomology…).hom`, which is exactly the LHS (add a `Category.assoc`/`simp only [Category.assoc]` normalization only if the `≫` association does not already coincide). `key` and sites 1,3,4,5 disappear.
+
+  **Placement:** prefer a **target-local `private theorem`** (self-contained, no downstream rebuild, honest). Alternatively add it as a **non-`@[simp]` named lemma** in the source module `CFT/Foundations/CompleteStandardHomologyIsoGroupHomology.lean` beside `tateComplexStandardHomIso_homologyMap_eq_homologyIsoNeg` for reuse (this rebuilds its ~dozens of dependents). **Do not `@[simp]`-tag it:** `completeStd` is in the capture-timeout over-approximation, so a simp-expanding equation can blow up unrelated proofs.
+
+  ### Group 2 — Category plumbing (sites 2,6)
+  `← Category.assoc (...)` and `Category.id_comp` need no defeq; under Group 1 they simply never appear. If Group 1's rewrite somehow does not fire, demote them to plain `rw` in the fallback.
+
+  ### Group 3 — Fallback split + ledger bookkeeping (all sites)
+  Only if the restatement rewrite cannot be made to fire: (a) first just try `rw [...]` verbatim in place of `erw [...]` — the three wrappers are tagged, so some lemmas may already match; (b) isolate the one real defeq step `← HomologicalComplex.homologyMap_comp` with a `conv` + `HomologicalComplex.homologyFunctor_map` bridge, then `rw`; (c) `python3 dashboard/tools/sweep_erw.py run --files CFT/Foundations/HomologyIsoOpRestrictedStandardSeam.lean` is allowed **only AFTER** tags/API lemmas, to mechanically demote what they freed. Ledger: since no site is expected to remain, no new annotation is required; if the restatement is added as a lemma, append a `tried` note (with the task id) to `dashboard/definitions/CFT.Foundations.completeStandardHomComplexIsoGroupHomology.json` (it is an API lemma over an already-verdicted def — do not create a redundant new verdict file). Any `erw` that must stay needs an `upstream` annotation (naming the Mathlib decl) or a `construction` annotation whose definitions have verdicts.
+
+  ## Procedure
+  1. Read **TechDebt.md Part I §8 (defeq & transparency, ~928-1588), §10 (erw, 1616-1824), §13 (proof golf, 1825-2105)** on `port/cft` first, and **Part III §F40** (the policy you implement).
+  2. Read the module and the two landed source lemmas (`completeStandardHomComplexIsoGroupHomology`, `tateComplexStandardHomIso_homologyMap_eq_homologyIsoNeg` in `CompleteStandardHomologyIsoGroupHomology.lean`; `tateCohomologyIsoGroupHomology_eq` in `TateGroupIso.lean`).
+  3. Work **group by group**, starting with Group 1 (it should finish the module alone). Stay within PORT_STANDARD §3's per-definition budget (≤ 25 tool calls per definition).
+  4. After each group: `lake build CFT.Foundations.HomologyIsoOpRestrictedStandardSeam` (and the source module if you edited it), then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.HomologyIsoOpRestrictedStandardSeam` and read the `hidden`/`declared` rows (hidden `ours` must be 0; also list any undeclared row with a non-empty `needs_ours`, §F43).
+  5. One definition verdict file **only** per NEW tagged/api-lemma *definition* under `dashboard/definitions/` with task `port-debt-foundations-homologyisooprestrictedstandardseam-1`. Here you create no new definition, so append a `tried` note to the existing `completeStandardHomComplexIsoGroupHomology.json` if you place the lemma in the source module; otherwise record it in the task notes.
+  6. `sweep_erw.py run --files CFT/Foundations/HomologyIsoOpRestrictedStandardSeam.lean` is allowed only AFTER tags/API lemmas, to demote what they freed — never as the reduction itself.
+  7. Run `python3 scripts/port_gate_check.py sigdiff port/cft` and the gate (`bash scripts/port-gate.sh`).
+
+  ## Exit criteria
+  - Module green (`lake build`), and the source module green too if edited.
+  - `GATE PASS`.
+  - `seamcheck` hidden `ours` = **0**.
+  - `erw` count strictly lower (target **6 → 0**) and `set_option` not higher (0) — OR every remaining site annotated with a cause the ledger can hold (`upstream`/`construction`-with-verdicts).
+  - `change` count **not higher** than 0.
+  - `sigdiff port/cft` prints `rule 5 OK`.
+  - Notes record before/after counts (`set_option`/`erw`/`change`), a per-site outcome table (site → removed / how), `seamcheck` before+after, `GATE PASS`, and a **Lessons:** block of 1-5 bullets.
+
+  ## If a session runs out
+  Commit only green work on a `debt/` branch, leave the task status **open**, and write notes with: current `erw`/`set_option`/`change` counts, which sites are done vs pending, the last `lake build`/`seamcheck`/gate result, and the next concrete step (e.g. "restatement lemma added and green; main proof still on erw — swap to `rw [completeStandardHomComplexIsoGroupHomology_hom_eq]`"). Never leave the tree red; never hide a residual behind a flag/change/sorry to appear done.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/HomologyIsoOpRestrictedStandardSeam.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 0, "erw": 6, "change": 0, "respectTransparency": 0, "heartbeats_or_recdepth": 0}.
+
+  2026-10-07 worker session (done).
+  Counts before -> after: set_option 0 -> 0; erw 6 -> 0; change 0 -> 0; respectTransparency 0 -> 0.
+  Fix: target-local `private theorem completeStandardHomComplexIsoGroupHomology_hom_eq` (generic
+  k Γ binders, proved `rfl` — the def is an @[implicit_reducible] iso composite; seamcheck OK at
+  .implicit), and the main proof is `rw [completeStandardHomComplexIsoGroupHomology_hom_eq]; rfl`.
+  The trailing `rfl` is needed because after the rewrite the two sides differ only in instance
+  paths (`Rep k ↥K` via `SubmonoidClass.toMonoid` vs `Subgroup.toGroup`) and in the middle object of
+  `≫` being named through the tagged wrapper `completeStandardHomComplex`; `with_reducible_and_instances
+  rfl` closes it (rw's own closing rfl is reducible-only). Specialising the lemma to `M : Rep k ↥K`
+  did NOT make rw close on its own (tried; same residual goal).
+  Per-site outcome: 1 `key` -> deleted (replaced by the restatement rewrite); 2 `← Category.assoc`
+  -> vanished; 3 `← homologyMap_comp` -> subsumed; 4 `Iso.inv_hom_id` -> subsumed; 5 `homologyMap_id`
+  -> subsumed; 6 `Category.id_comp` -> vanished.
+  seamcheck before: 1 OK / 1 FAIL hidden, needs_ours [] (upstream-only: homologyFunctor, ComplexShape.up/down/up'/down',
+  tateComplexFunctor, tateCohomologyFunctor, groupHomology), weak marker erw. After: 1 OK (private lemma) / 1 FAIL hidden,
+  needs_ours [] (same upstream set minus groupHomology), no weak markers. The residual is the folded
+  `(ComplexShape.down ℤ).symm = up ℤ` / `tateCohomology = (tateComplex).homology` Mathlib convention already in the
+  statement — Mathlib-convention, nothing to do; hidden ours 0.
+  No new definition, no verdict file (lemma is target-local; completeStandardHomComplexIsoGroupHomology verdict `tagged` cited).
+  Validation: lake build CFT.Foundations.HomologyIsoOpRestrictedStandardSeam green; sigdiff port/cft rule 5 OK; port-gate GATE PASS.
+  Lessons:
+  - Next time, when a restatement `rw` leaves a goal that prints identically on both sides, check
+    `with_reducible_and_instances rfl` first: it is usually an instance-path (subgroup `Monoid` via
+    `SubmonoidClass.toMonoid` vs `Subgroup.toGroup`) or tagged-wrapper mismatch that `rw`'s reducible-only
+    closing `rfl` cannot see; a trailing `rfl` is then honest at `.implicit` (seamcheck OK).
+  - Next time, to diff two pp-identical sides, `set_option pp.explicit true in set_option pp.deepTerms true in
+    set_option pp.maxSteps 100000000 in trace_state` and token-diff the `@Eq` args with difflib; without
+    `pp.deepTerms` the output is elided with `⋯` and useless.
+  harvested: port-slab-19-finalize

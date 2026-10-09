@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-slab-19-finalize
 title: 'Slab 19 finalize: verify the 96 landed modules as a whole, check the definition ledger (4/100), write the
   PR report'
-status: open
+status: complete
 priority: high
 depends_on:
 - port-classformations-l60-1
@@ -81,3 +81,31 @@ description: |
      No other task edits `TechDebt.md`.
 notes: |
   Regenerated 2026-09-29 after the operator re-level (slab bands from level 44 recut to <= 100 modules). Modules: ClassFormations.CofinalLayerCodomainBridge, ClassFormations.CofinalLayerCodomainBridgeCompat, ClassFormations.CofinalLayerF2Bridged, ClassFormations.CofinalLayerF2Collapse, ClassFormations.CofinalLayerF2DomainCoeff, ClassFormations.CofinalLayerF2ResidualCore, ClassFormations.CofinalLayerHomTNNonposASideTransportRecon, ClassFormations.CofinalLayerHomTNNonposApply, ClassFormations.CofinalLayerHomTNNonposCoeffClause, ClassFormations.CofinalLayerHomTNNonposDomain, ClassFormations.CofinalLayerHomTNNonposGenuineCoeffClause, ClassFormations.CofinalLayerHomTNNonposRelativeNTNatural, ClassFormations.CofinalLayerHomTNNonposResidualNTNatural, ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatch, ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchGenuine, ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFree, ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeBridge, ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeDefs, ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeReconcile, ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeStepA, ClassFormations.CofinalLayerHomTNNonposStepBAssembly, ClassFormations.CofinalLayerHomTNNonposStepBCodomain, ClassFormations.CofinalLayerHomTNNonposStepBDomain, ClassFormations.CofinalLayerHomTNNonposStepC, ClassFormations.CofinalLayerHomTNPosApply, ClassFormations.CofinalLayerHomTNPosRelativeNTNatural, ClassFormations.CofinalLayerHomTNPosResidualASideMatch, ClassFormations.CofinalLayerHomTNPosResidualCoeffTransportFactor, ClassFormations.CofinalLayerHomTNPosResidualNTNatural, ClassFormations.CofinalNonposGenuineGammaRel, ClassFormations.CofinalPosLayerTransitionNaturality, ClassFormations.CofinalResidualQuotConjugation, ClassFormations.DeflationCupProjectionGenuineDecoupledBase, ClassFormations.DeflationCupProjectionGenuineDecoupledRange, ClassFormations.FiniteNakayamaTatePontryaginNatDeflGenuineCup, ClassFormations.FiniteNakayamaTatePontryaginNatDeflGenuineNat, ClassFormations.NakayamaTateNonposGenuineASideClause, ClassFormations.NakayamaTateNonposLayerNatural, ClassFormations.NakayamaTateNonposLayerResidualNTEquiv, ClassFormations.NakayamaTateNonposLimitLeg, ClassFormations.NakayamaTateNonposLimitLegConeLeg, ClassFormations.NakayamaTateNonposResidualASideLeg, ClassFormations.NakayamaTateNonposResidualASideReconcile, ClassFormations.NakayamaTateNonposResidualCollapse, ClassFormations.NakayamaTateNonposResidualHgamma, ClassFormations.NakayamaTatePosColimitLeg, ClassFormations.NakayamaTatePosLayerConeLeg, ClassFormations.Reciprocity, ClassFormations.ReciprocityNakayama, ClassFormations.ResidualInflationHgamma, ClassFormations.ResidualNTAsideTransport, ClassFormations.ResidualReciprocityBridge, ClassFormations.ResidualResClassInputs, ClassFormations.ResidualTateSurjInflationTransport, ClassFormations.TateLESDeltaRung, ClassFormations.TateLESFiveLemmaPackage, ClassFormations.TerminalSegmentCorrected, Duality.Abstract, Duality.CoordinateAgreementNonpos, Duality.CoordinateAgreementPos, Duality.CoordinateAgreementPosLayerSurj, Duality.CoordinateAgreementPosRHSLayer, Duality.EvalCupModuleCompatPosSwapped, Duality.FiniteLayerPairingReconcileHomSlotNonpos, Duality.FiniteLayerPairingReconcileNonpos, Duality.FiniteLayerPairingReconcilePos, Duality.FiniteLayerPairingReconcileSlotsPos, Duality.FiniteLayerPairingResidualCollapseNonpos, Duality.FreeBijectivityNonpos, Duality.FreeBijectivityOne, Duality.FreeBijectivityOnePrimary, Duality.FreeBijectivityPos, Duality.GeneralBijectivityLadder, Duality.GeneralBijectivityNonpos, Duality.GeneralBijectivityNonposPrimary, Duality.GeneralBijectivityNonposPrimarySquares, Duality.GeneralBijectivityOnePrimary, Duality.GeneralBijectivityOnePrimaryLowerRow, Duality.GeneralBijectivityOnePrimaryRows, Duality.GeneralBijectivityPosBoundary, Duality.GeneralBijectivityPosDualSES, Duality.GeneralBijectivityPosPrimary, Duality.GeneralBijectivityPosPrimaryDeltaF2, Duality.GeneralBijectivityPosPrimaryDeltaSquareLHS, Duality.GeneralBijectivityPosPrimaryDeltaTransport, Duality.GeneralBijectivityPosPrimarySquares, Duality.GeneralBijectivityRows, Duality.PSylowANegExactRow, Duality.PSylowDualFunctionExactRows, Duality.PosFunctorialitySquares, Duality.PrimaryComponentOneIso, Duality.SeamConnectingPrimary, Duality.SeamRangePrimary, Duality.SeamZeroDeltaLadderRung, Duality.SeamZeroPSylowComapCtsMap, Duality.TargetDualIdentificationPos
+  SESSION 1 (2026-10-09, worktree_000705, base de96f7b68): COMPLETE. All 35 chunk deps complete; tracked sorries []. Full build
+  green (5232 jobs), GATE PASS (no changed Lean files). Slab seamcheck (96 modules, gate flags, default min, --cache none, 28 min):
+  529 theorems, hidden ours 0, declared ours 11, uncaptured ours-blocked OK 16 / HB-TIMEOUT 5. Rule 3 failed on ONE row in min mode
+  only (CoordinateAgreementNonpos.codomainDualBridge_thetaLeZeroCts_apply_layer names verdict-less ratCircleToRealCircle; the
+  superset-ours re-measure .lake/slab-19-recheck.json: declared ours 0, rules 2-4 OK; precedent port-duality-l71-1) -> no verdict.
+  Of the 5 HB-TIMEOUT rows, NakayamaTateNonposLayerNatural.cofinalNonposReducedHomTransition_eq_finiteHeartHomDeflationMul had a
+  chunk probe FAIL at 4M (port-classformations-l66-1) on the one untagged def of its definitional simp set ->
+  ONE Lean change: `@[implicit_reducible]` on cofinalNonposCoeffTransportTate (CofinalLayerHomTNNonposRecon, a mapIso wrapper;
+  verdict file tagged); re-probe OK at 4M (1549 s), full build green, GATE PASS (Recon changed: 6 theorems, rules 2-4 OK).
+  CoeffClause/GenuineCoeffClause rows: OK at 4M per l66-1. recLayer_compatible (inherited), finiteLayerDualityPairing2_eq_
+  cofinalHomSidePos and the perf row cofinalNonposRelativeNTFactor_naturality (l67-1 asked for a 20M re-probe) stay undecided:
+  allow probes fail with ALLCFT (inconclusive), 6M/20M ours-blocked probes outlasted the session (killed at the end) ->
+  non-blocking port-slab-19-followup-1 item 3; items 1-2 re-try the difficult verdicts finiteHeartADeflation and reverseCoeff with
+  idioms that removed the same seams elsewhere. Extras (98 files, superset-ours): 1357 theorems, hidden ours 0, declared ours 5,
+  rules 2-4 OK; 4 inherited HB-TIMEOUT rows. Report tasks/sources/slab-19-report.md, dashboard/slabs/slab-19.json, TechDebt
+  §P19 + Part II §8/§13/§16/§20 sharpening (+59/−2), 150 tasks marked `harvested: port-slab-19-finalize`.
+  Lessons:
+  - Next time, before closing a finalize, grep the chunk notes for probe FAILs on every row the gate lists as undecided
+    (`grep -n "FAIL" tasks/<chunk>.yaml` around the row name): l66-1 had recorded a 4M FAIL and a named candidate def, and the
+    1M gate passed the row; the fix was one tag.
+  - Next time, run the slab seamcheck in the orchestrator's `--upstream superset-ours` mode too (or re-measure each row min fails
+    on): min-mode rule 3 flagged a verdict-less name that superset-ours clears (`port-duality-l71-1`'s non-monotone minimiser).
+  - Next time a stored-term allow probe FAILs even with `ALLCFT`, stop: the unminimised recorded set lacks a Mathlib constant and
+    the probe cannot decide; start the ≥ 6M ours-blocked probe under `setsid nohup` at the beginning of the session instead
+    (rec/flp at 6M and relnt at 20M did not finish in 45+ min).
+  - Watch for `dashboard/convention.json` as `seam_report.py --mathlib`: it lacks `summary`/`modules`; wrap its `constants` list
+    into that shape (`.lake/fin/conv_shim.json`, one captured fail per constant) — `/tmp/seams/check_mathlib_broad.json` is gone.
+  harvested: port-slab-20-finalize

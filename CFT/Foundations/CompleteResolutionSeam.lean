@@ -132,15 +132,13 @@ noncomputable def completeSeam :
     (Rep.standardComplex k H).X 0 ⟶ (dualStandardComplex k H).X 0 :=
   completeAugmentation k H ≫ completeCoseam k H
 
-set_option backward.isDefEq.respectTransparency false in
 omit [Fintype H] in
 /-- **Seam-vanishing condition 1**: `∂₁ ≫ ∂₀ = 0`.  Immediate from `∂₁ ≫ ε = 0`. -/
 lemma standardComplex_d_comp_completeSeam :
-    (Rep.standardComplex k H).d 1 0 ≫ completeSeam k H = 0 := by
-  rw [completeSeam, ← Category.assoc, standardComplex_d_comp_completeAugmentation,
-    zero_comp]
+    (Rep.standardComplex k H).d 1 0 ≫ completeSeam k H = 0 :=
+  (reassoc_of% standardComplex_d_comp_completeAugmentation k H) (completeCoseam k H) |>.trans
+    zero_comp
 
-set_option backward.isDefEq.respectTransparency false in
 omit [Fintype H] in
 /-- **Seam-vanishing condition 2**: `∂₀ ≫ ∂₋₁ = 0`, where `∂₋₁ = (dualStandardComplex).d 0 1`
 is the `k[H]`-transpose of `∂₁`.  Since `μ` is curried from a map factoring
@@ -156,10 +154,8 @@ lemma completeSeam_comp_dual_d :
       standardComplex_d_comp_completeAugmentation,
       MonoidalPreadditive.zero_whiskerRight, zero_comp]
     simp [MonoidalClosed.uncurry_eq]
-  rw [completeSeam, Category.assoc]
-  change completeAugmentation k H ≫ completeCoseam k H ≫
-      (MonoidalClosed.pre ((Rep.standardComplex k H).d 1 0)).app (Rep.trivial k H k) = 0
-  rw [key, comp_zero]
+  rw [dualStandardComplex_d]
+  exact (Category.assoc _ _ _).trans ((completeAugmentation k H ≫= key).trans comp_zero)
 
 /-! ## `single`-level characterization of the norm seam
 
@@ -200,7 +196,16 @@ lemma completeCoseam_hom_smul_augmentation (c : k) :
   rw [completeCoseam, MonoidalClosed.curry, Rep.homEquiv_def]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
+omit [Fintype H] in
+/-- **The augmentation on a basis vector**: `ε(single g a) = a` (sum of coordinates).
+
+blueprint.tex `foundations:tate-def` (Def. 1.11). -/
+lemma completeAugmentation_hom_single (g : Fin 1 → H) (a : k) :
+    (completeAugmentation k H).hom.toLinearMap (MonoidAlgebra.single g a) = a := by
+  have h : (Rep.standardComplex.ε k H).hom.toLinearMap (MonoidAlgebra.single g a) = a := by
+    simp [Rep.standardComplex.ε]
+  exact h
+
 omit [Fintype H] in
 /-- **`single`-level characterization of the norm seam.**  For `g : Fin 1 → H`
 and `a : k`, the norm seam `∂₀ = ε ≫ μ` sends the basis vector `single g a` to
@@ -212,16 +217,9 @@ Mathematically: `ε(single g a) = a`, so `∂₀(single g a) = μ(a) = a · ε`.
 blueprint.tex `foundations:tate-def` (Def. 1.11). -/
 lemma completeSeam_hom_single (g : Fin 1 → H) (a : k) :
     (completeSeam k H).hom.toLinearMap (MonoidAlgebra.single g a)
-      = a • (completeAugmentation k H).hom.toLinearMap := by
-  rw [completeSeam, Rep.hom_comp, Representation.IntertwiningMap.comp_toLinearMap,
-    LinearMap.comp_apply]
-  have haug : (completeAugmentation k H).hom.toLinearMap (MonoidAlgebra.single g a) = a := by
-    simp only [completeAugmentation]
-    change Finsupp.linearCombination k (fun _ => (1 : k))
-      ((MonoidAlgebra.coeffLinearEquiv k) (MonoidAlgebra.single g a)) = a
-    simp [MonoidAlgebra.coeff_single, Finsupp.linearCombination_single]
-  rw [haug]
-  exact completeCoseam_hom_smul_augmentation k H a
+      = a • (completeAugmentation k H).hom.toLinearMap :=
+  (congrArg (completeCoseam k H).hom.toLinearMap (completeAugmentation_hom_single k H g a)).trans
+    (completeCoseam_hom_smul_augmentation k H a)
 
 /-- The **norm seam datum** gluing the positive half `Rep.standardComplex k H`
 (a `ChainComplex`) to the negative half `dualStandardComplex k H` (a

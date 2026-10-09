@@ -101,7 +101,6 @@ private lemma moduleCatHomologyIso_hom_homologyMap_mkQ''
       = Submodule.Quotient.mk (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom) :=
   ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ γ z hz
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Cocycle membership** for the degree-`0` flexibility-layer lift.  The image
 under `cochainsIso₀` of a flexibility degree-`0` cocycle `z ∈ Z⁰ = ker (d 0 1)`
 lands in `ker (d₀₁ (A(U))) = (A(U))^{G/U}`.  Flexibility-family analogue of
@@ -110,20 +109,21 @@ lands in `ker (d₀₁ (A(U))) = (A(U))^{G/U}`.  Flexibility-family analogue of
 theorem flexLayerZero_cochainsIso₀_mem (z : ↥(flexLayerCycles F U 0)) :
     (groupCohomology.cochainsIso₀ (F.residualRep U)).hom.hom z.val
       ∈ LinearMap.ker (groupCohomology.d₀₁ (F.residualRep U)).hom := by
-  rw [LinearMap.mem_ker]
-  have hz : ((groupCohomology.inhomogeneousCochains (F.residualRep U)).d 0 1).hom z.val = 0 := by
-    have hp := z.property
-    simp only [flexLayerCycles, LinearMap.mem_ker, flexLayerSc,
-      HomologicalComplex.shortComplexFunctor_obj_g] at hp
-    have he : (1 : ℤ) = (ComplexShape.up ℤ).next 0 := by simp
-    change ((tateComplex (F.residualRep U)).d 0 1).hom z.val = 0
-    rw [← HomologicalComplex.d_comp_XIsoOfEq_inv (tateComplex (F.residualRep U)) he 0,
-      ModuleCat.hom_comp, LinearMap.comp_apply]
-    rw [show ((tateComplex (F.residualRep U)).d 0
-        ((ComplexShape.up ℤ).next 0)).hom z.val = 0 from hp, map_zero]
-  rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp,
-    groupCohomology.comp_d₀₁_eq (F.residualRep U),
-    ModuleCat.hom_comp, LinearMap.comp_apply, hz, map_zero]
+  -- Term-mode assembly (no transparency flag): the statement applies `cochainsIso₀`
+  -- (domain `(inhomogeneousCochains _).X 0`) to `z.val : (flexLayerSc F U 0).X₂`, carriers
+  -- that agree only through Mathlib's `CochainComplex.ConnectData.cochainComplex`, so `rw`
+  -- cannot match here; `congrArg`/`Eq.trans` elaborate at default transparency.
+  have hp : ((tateComplex (F.residualRep U)).d 0
+      ((ComplexShape.up ℤ).next 0)).hom z.val = 0 := z.property
+  have he : (1 : ℤ) = (ComplexShape.up ℤ).next 0 := by simp
+  have hz : ((groupCohomology.inhomogeneousCochains (F.residualRep U)).d 0 1).hom z.val = 0 :=
+    (congrArg (fun f => ModuleCat.Hom.hom f z.val)
+      (HomologicalComplex.d_comp_XIsoOfEq_inv (tateComplex (F.residualRep U)) he 0)).symm.trans
+      ((congrArg (HomologicalComplex.XIsoOfEq (tateComplex (F.residualRep U)) he).inv.hom hp).trans
+        (map_zero _))
+  exact (congrArg (fun f => ModuleCat.Hom.hom f z.val)
+    (groupCohomology.comp_d₀₁_eq (F.residualRep U))).trans
+    ((congrArg (groupCohomology.cochainsIso₁ (F.residualRep U)).hom.hom hz).trans (map_zero _))
 
 /-- **The flexibility-layer cocycle lift `ψ`** of the degree-`0` presentation:
 sends a degree-`0` cocycle `z ∈ Z⁰` to the invariant `(A(U))^{G/U}` obtained as the
@@ -180,7 +180,6 @@ theorem continuous_flexLayerZeroLift :
     exact h2.comp h1
   exact continuous_induced_rng.mpr (heval.congr hfun)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **The flexibility-layer cocycle lift computes the presentation iso**: for a degree-`0`
 cocycle `z`, `tateCohomologyZeroIso` sends the homology class of `z` to the
 norm-quotient class of `flexLayerZeroLift F U z`. -/
@@ -196,9 +195,10 @@ theorem tateCohomologyZeroIso_hom_flexLayerZeroLift (z : ↥(flexLayerCycles F U
   -- `ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ` and the
   -- morphism-level unfolding of `tateCohomologyZeroIso` is the API lemma
   -- `tateCohomologyZeroIso_hom`. What remains is naming the chain map `δ`, its middle
-  -- component, and the element-level assembly. The marker stays (re-tested): `hbig`'s
-  -- `ModuleCat.comp_apply` only matches once Mathlib's `moduleCatLeftHomologyData` /
-  -- `homologyFunctor` objects unfold. Strategy direct, not circular.
+  -- component, and the element-level assembly. No transparency flag: `hbig` closes by
+  -- `exact congrArg _ key` after `rw [hmor]` (a `rw [ModuleCat.comp_apply]` would only match
+  -- once Mathlib's `moduleCatLeftHomologyData` / `homologyFunctor` objects unfold).
+  -- Strategy direct, not circular.
   -- Reduce the abstract homology equiv to the concrete `moduleCatHomologyIso.inv`.
   have hx : (flexLayerHomologyEquiv F U 0).symm (Submodule.Quotient.mk z)
       = (ShortComplex.moduleCatHomologyIso (flexLayerSc F U 0)).inv.hom
@@ -250,7 +250,7 @@ theorem tateCohomologyZeroIso_hom_flexLayerZeroLift (z : ↥(flexLayerCycles F U
           (Submodule.Quotient.mk
             (⟨δ.τ₂.hom z.val, hz⟩ :
               LinearMap.ker (normShortComplexZero (F.residualRep U)).g.hom)) := by
-    rw [hmor, ModuleCat.comp_apply, ModuleCat.comp_apply]
+    rw [hmor]
     exact congrArg _ key
   rw [hx, hbig]
   exact congrArg _ hlift

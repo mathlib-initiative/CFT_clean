@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.barCmpLiftStd",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `barCmpLiftStd_f_hom_apply` (CFT/Foundations/ShapiroThetaStdPresentation.lean): `((barCmpLiftStd H B).f n).hom x = (barCmp H).f n ≫ x`, by `rfl`; it also absorbs `barCmpLiftConnectMap`, `restrictedHomComplexIso`, `barCmpLift` and the private `barCmpFamily`, which the old proof unfolded through `barCmpLiftStd`",
+   "outcome": "WORKS: `CFT.Foundations.stdSide_reshape_chain_eq` no longer names this definition in its load-bearing set; `lake build CFT.Foundations.ShapiroStdBarReshape` green",
+   "evidence": "seamcheck after (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.Foundations.ShapiroStdBarReshape`): `stdSide_reshape_chain_eq` needs_ours [] (before, .lake/seams0.json: needs_ours = restrictedStdLinearYonedaIsoNaturalityEndpoint, barCmpFamily, barCmpLiftStd, restrictedHomComplexIso, barCmpLiftConnectMap, barStdComparisonOpMap, barCmpLift, linYonedaPrecomp); the new lemma is a `rfl` definitional API lemma whose own .implicit row fails on Mathlib constants only (statement-level carrier spelling)"
+  }
+ ],
+ "reason": "Not tagged: `barCmpLiftStd` is a structure-built chain map (`f n := (barCmpLiftConnectMap H B).f n` with a `comm'` proof), reading off the ℤ-graded conjugate `barCmpLiftConnectMap`; tagging would expose `barCmpLiftConnectMap`/`barCmpLift` (the latter already `difficult`). The elementwise API lemma gives consumers the `barCmp` component directly.",
+ "task": "port-debt-foundations-shapirostdbarreshape-1",
+ "date": "2026-10-08"
+}

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l85-1
 title: "Port 1 Duality module(s), import level 85, slab 20: GeneralBijectivityOnePrimaryAssembly"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l73-1, port-duality-l08-1, port-duality-l25-1, port-duality-l46-1, port-duality-l73-1, port-duality-l75-1, port-duality-l76-1, port-duality-l80-1, port-duality-l82-1, port-duality-l83-1, port-duality-l84-1, port-profinitecup-l57-1]
 summary: "Port 1 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 20; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,33 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10-09 (worktree_000719): ported `CFT/Duality/GeneralBijectivityOnePrimaryAssembly.lean`. No retired names, no
+  file-level options in the source. Cleaned: `haveI` → `have` on Prop goals, dead `<;> exact Subsingleton.elim _ _`
+  tails, the never-executed `first | …` alternatives of `sq₁`/`sq₂` (now `convert h using 2 <;> rfl`), `show` →
+  `change`. Seams: `isoMk`'s second square `by simp [hπAdef]` needed `CategoryTheory.eqToIso` (simp's dsimp step
+  `(eqToIso h).hom ↦ eqToHom h`): fixed by `rw [eqToIso.hom]` first; `thetaOnePrimary_pairing_algEquiv` needed
+  `AddEquiv.ofBijective`: fixed by `rw [AddEquiv.ofBijective_apply]`. Long proof (~200 lines): the post-presentation
+  five lemma is extracted as `thetaOnePrimaryMap_bijective_of_resolution` (generic `0 → R → F → A → 0` data instead
+  of the presentation record) and the HEq helper as `coe_degCast_heq`; the main theorem is now ~25 lines, the
+  extracted lemma ~165 with the rule-6 justification above it (one 15-field `FiveLemmaLadder` literal over shared
+  locals). Remaining hidden seam: `thetaOnePrimaryMap_bijective_of_resolution` needs only `CategoryTheory.ihom`
+  (`homRep X C = (Rep.ihom X).obj C` vs `(Cup.dualSC SA C).Xᵢ = (ihom _).obj C`), annotated `upstream` like
+  `ladderSquareJBoundary`. No definitions tagged, no verdict files (no `ours` seam left), no map entries.
+  Revision 1 (reviewer round 1): the duplicated `bij₁`/`bij₂` `change; convert; first | …` blocks (one dead
+  alternative, one defeq-based `eq_of_heq` terminal) are replaced by the iff lemma `bijective_degCast` (subst; rfl)
+  used as one-liners; `coe_degCast_heq` deleted (no consumer); `Vone`'s transport data shared via `let TA/TF/TR`;
+  rule-6 comment rewritten to describe the remaining body (~135 lines).
+  Lessons:
+  - Next time seamcheck names an `ours` constant you cannot place in the proof, rerun the row with
+    `dashboard/tools/seam_allow_probe.py <Module> <decl> <candidate Mathlib consts>` before spending a definition's
+    budget: here `tateZeroFromInvariantsToInvLimGen` was a minimiser budget artefact (s0 minus it timed out at
+    200000 units, passed at 400000; MIN [ihom, eqToIso]) on a ~200-line monolithic proof.
+  - Watch for budget artefacts disappearing after the rule-6 extraction: splitting the proof made the same
+    minimisation return `needs [CategoryTheory.ihom]` with no `ours` constant — extract first, then judge the row.
+  - Next time `simp` closes an `isoMk` square stated with `(eqToIso h).hom`, `rw [eqToIso.hom]` before `simp`: the
+    simp term otherwise carries a dsimp step that needs `eqToIso` unfolded at `.implicit`.
+  - Next time a `first | a | b | c` survives from the source, trace which alternative fires before keeping it: here
+    one branch was dead and the live one was a defeq terminal; an iff lemma proved by `subst; rfl` replaced both.
+
+  harvested: port-slab-20-finalize

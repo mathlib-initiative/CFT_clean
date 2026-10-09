@@ -1,0 +1,108 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-homologyrestrictionshapiromidses-1
+title: 'Debt reduction: HomologyRestrictionShapiroMidSES — 0 set_option, 0 erw: already clean; verify seam verdicts + F43
+  sweep, close ledger'
+status: complete
+priority: default
+depends_on: []
+summary: 'This module is already fully debt-reduced: 0 scoped-core set_option, 0 erw, 1 change (line 191). Its source flags
+  (backward.isDefEq.respectTransparency=false + maxHeartbeats 400000) and 3 erw were removed by task port-profinitecohomology-l01-4-1
+  (documented in the in-file PORT/SEAM comment, lines 116-139); the free-case proof now uses the private helper coinvariantsTensorFreeFinsupp_apply_gen
+  + plain rw and typechecks at .implicit transparency. Both CFT definitions the proofs lean on already carry current verdicts:
+  midShortComplex (verdict=tagged, port-profinitecohomology-l02-3) and the free-coinvariants spelling family via Rep.coinvariantsTensorFreeLEquiv
+  (verdict=api-lemma, port-debt-foundations-tatenegmodel-1). The lone change at L191 crosses only Mathlib defs (coinvariantsTensor/coinvariantsFunctor/tensorRight),
+  so it is a Mathlib-only defeq, not a hidden ours seam, and no annotation is owed. Nothing can be removed; the drafted task
+  is verify-and-close the ledger — confirm 0/0/1 holds on current master, run the F43 undeclared-needs_ours sweep (expect
+  no CFT-owned row), confirm sigdiff rule 5 OK and GATE PASS.'
+description: |
+  # Debt reduction (verify-and-close): CFT/ProfiniteCohomology/HomologyRestrictionShapiroMidSES.lean
+
+  **Module:** `CFT/ProfiniteCohomology/HomologyRestrictionShapiroMidSES.lean` (276 lines, landed on `port/cft`).
+  **Counts before** (authoritative = `python3 dashboard/generate.py`, which strips `--` comments before matching): scoped core `set_option … in` = **0**, `erw` = **0**, `change` = **1** (line 191). `respectTransparency` = 0, `maxHeartbeats`/`maxRecDepth` = 0.
+
+  **This module is already fully debt-reduced — there is nothing to remove.** Its source flags (`backward.isDefEq.respectTransparency false`, `maxHeartbeats 400000`) and three `erw` were removed by task `port-profinitecohomology-l01-4-1`, documented in the in-file PORT/SEAM comment (lines 116-139). So this task is **verify-and-close the ledger**, not reduce: confirm the clean state still holds on current master, confirm the two CFT definitions the proofs lean on still carry current verdicts, run the §F43 undeclared-`needs_ours` sweep, and close with before = after.
+
+  **Edison's principle (one sentence):** porting is the priority; idle agents reduce `set_option`/`erw` debt on landed modules, and reduction means the line is gone *and* the proof is honest at standard transparency — never hide the debt.
+
+  **The no-hiding test — a site is NOT reduced (and this clean state is NOT preserved) if:**
+  - an `erw`/`set_option` was replaced by a `change`/`show`-only bridge (the dashboard counts `change` as soft debt; this module's `change` count is **1** and must not rise);
+  - an `erw` was swapped for a flag, or a flag for an `erw`;
+  - a transparency marker was moved onto a definition, or one of our own `def`s is `simp`/`unfold`-ed so seamcheck then reports a hidden `ours` seam;
+  - a file-level option, a `sorry`, or any statement/hypothesis change was introduced (`scripts/port_gate_check.py sigdiff port/cft` on the module must stay **`rule 5 OK`**);
+  - a "count" dropped only because a documentation comment was reworded while a load-bearing seam still elaborates by unfolding (comment rewording is allowed ONLY where no seam exists — see Group 1; here the dashboard already reads 0, so no reword is needed).
+
+  ## Inventory
+
+  | # | line | decl | kind | status | note |
+  |---|------|------|------|--------|------|
+  | — | — | — | set_option core | **0 sites** | source flags removed by port-profinitecohomology-l01-4-1 |
+  | — | — | — | erw | **0 sites** | source 3 erw removed; now plain `rw` + private gen lemma |
+  | 1 | 191 | `coinvariantsTensor_flip_preservesFiniteColimits` | change | live (KEEP) | Mathlib-only defeq (coinvariantsTensor/coinvariantsFunctor/tensorRight); not a hidden `ours` seam |
+  | v | 94 / 140 | `coinvariantsTensorFreeFinsupp_apply_gen` / `coinvariantsTensor_flip_free_preservesFiniteLimits` | erw-removed (verify) | done | leans on Mathlib `coinvariantsTensorFreeLEquiv` api-lemma verdict |
+  | v | 254 | `midShortComplex` (`attribute [implicit_reducible]`) | tag (verify) | done | verdict `CFT.ProfiniteCohomology.midShortComplex` = tagged |
+
+  The tokens `set_option … in`, `erw`, `maxHeartbeats` survive ONLY inside the explanatory comments at lines **104, 117, 118, 129**. `dashboard/generate.py` strips `--` comments before counting (`code = _mask_opaque(line).split("--")[0]`), so the dashboard already reads 0/0. **A naive `grep -c '\berw\b'` or `grep -c set_option` over the raw file will phantom-count those four comment lines — do not use it; use `generate.py` or strip comments first.** Note `seamcount.py`'s `marker_erw` is NOT comment-stripped and may tag `coinvariantsTensorFreeFinsupp_apply_gen` as a "declared erw" from the line-104 comment — a classification artifact, not a real seam.
+
+  ## Grouped plan (ordered by ledger value; expected debt removed = 0)
+
+  **Group 1 — Measure & §F43 undeclared-`needs_ours` sweep** (phantom-risk comments: 104, 117, 118, 129). Record counts via `generate.py` (not raw grep). Run seamcheck; per §F43 list every undeclared row with a non-empty `needs_ours` from the seamcheck JSON (not the gate's change-relative line) and decide each uncaptured one by its `blockours` column. Expected: hidden `ours` = 0, no CFT-owned undeclared row → no annotation owed, true zero confirmed.
+
+  **Group 2 — Free-case seam family** (`coinvariantsTensor_flip_free_preservesFiniteLimits`, L140, via helper `coinvariantsTensorFreeFinsupp_apply_gen`, L94). The one proof that carried the source's flags + erw, and the most likely to drift on a Mathlib bump. Verify it still builds with no flag and seamcheck reports 0 hidden `ours`. Construction coverage already exists: verdict `Rep.coinvariantsTensorFreeLEquiv` = api-lemma (`CFT.Foundations.coinvariantsTensorFreeLEquiv_coinvariantsTensorMk_single`, task port-debt-foundations-tatenegmodel-1).
+
+  **Group 3 — The lone `change` (L191, `coinvariantsTensor_flip_preservesFiniteColimits`).** Confirm seamcheck's row for this decl has no CFT constant in `needs` — the change crosses only Mathlib `coinvariantsTensor`/`coinvariantsFunctor`/`tensorRight`. It stays; no annotation owed; the `change` count must not rise. Optional §13 golf only if it still builds with no flag.
+
+  **Group 4 — `midShortComplex` transparent-wrapper tag (L254).** Confirm verdict `dashboard/definitions/CFT.ProfiniteCohomology.midShortComplex.json` (tagged, task port-profinitecohomology-l02-3) is current and sigdiff is `rule 5 OK` (the tag is a standalone `attribute …` line, deliberately not an `@[implicit_reducible]` prefix).
+
+  ## Procedure
+
+  0. Read TechDebt.md Part I §8 (defeq/transparency), §10 (erw ladder + order of preference), §13 (proof golf), and Part III §F40, §F43 first.
+  1. `lake build CFT.ProfiniteCohomology.HomologyRestrictionShapiroMidSES` → green (baseline).
+  2. `python3 dashboard/generate.py` → confirm this module: set_option core 0, erw 0, change 1.
+  3. `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.HomologyRestrictionShapiroMidSES` → read hidden and declared; list undeclared `needs_ours` rows (§F43). Expect hidden `ours` = 0, no CFT-owned undeclared row.
+  4. Work group by group. **No source edit is expected.** If and only if a Mathlib bump reintroduced a flag/erw, fix at the spelling (extend `coinvariantsTensorFreeFinsupp_apply_gen` or add an api-lemma at the new spelling; retag the wrapper if its body changed) and write a verdict file under `dashboard/definitions/` with `task: port-debt-profinitecohomology-homologyrestrictionshapiromidses-1`. `python3 dashboard/tools/sweep_erw.py run --files CFT/ProfiniteCohomology/HomologyRestrictionShapiroMidSES.lean` is allowed ONLY after tags/api-lemmas exist, to demote what they freed.
+  5. After any change, re-run `lake build` + seamcheck; confirm `scripts/port_gate_check.py sigdiff port/cft` → `rule 5 OK`; run the port gate → GATE PASS.
+
+  ## Exit criteria
+  - module green (`lake build`);
+  - GATE PASS;
+  - hidden `ours` = 0;
+  - `set_option` core and `erw` counts strictly lower OR every remaining site annotated with a cause the ledger can hold — both are already 0, so the bar is "stays 0 and the §F43 sweep returns no CFT-owned undeclared row";
+  - `change` count not higher than 1;
+  - sigdiff vs port/cft `rule 5 OK`;
+  - `notes:` record before/after counts (0/0/1 both) and a per-site outcome table (the 1 kept `change` + the 2 verified seam families);
+  - a `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out
+  Commit any green work on a branch, leave the task status open, and write `notes:` with: current counts, which groups were verified, the seamcheck JSON path, and the next step. Never commit a partial source edit that is not green.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/HomologyRestrictionShapiroMidSES.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 0, "erw": 0, "change": 1, "respectTransparency": 0, "heartbeats_or_recdepth": 0}.
+
+  2026-10-07 verify-and-close (worker, worktree_000651). No source edit; the module is unchanged.
+  Counts before = after (dashboard/generate.py, comment-stripped): set_option core 0, erw 0, change 1 (L191),
+  respectTransparency 0, maxHeartbeats/maxRecDepth 0.
+  Seamcheck (.lake/seams.json, `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json
+  CFT.ProfiniteCohomology.HomologyRestrictionShapiroMidSES`): checked 8, ok 6, fail 2, fail_declared 0,
+  hidden_needs_ours 0, hidden_needs_upstream_only 2. F43 sweep: no row has a non-empty needs_ours -> no annotation owed.
+  Per-site outcome:
+  | site | decl | outcome |
+  | L191 change | coinvariantsTensor_flip_preservesFiniteColimits | KEPT; seamcheck OK on this decl (Mathlib-only defeq) |
+  | L94 helper | coinvariantsTensorFreeFinsupp_apply_gen (private) | hidden Mathlib-only: needs LinearEquiv.ofLinearMap, LinearEquiv.trans (convention, no CFT const); weak_marker "erw" is the L104 comment artifact |
+  | L199 | coinvariantsTensor_flip_projective_preservesFiniteLimits | hidden Mathlib-only: needs Function.Surjective (convention) |
+  | L140 | coinvariantsTensor_flip_free_preservesFiniteLimits | OK at .implicit, no flag |
+  | L254 tag | midShortComplex | verdict tagged (port-profinitecohomology-l02-3) still current |
+  | verdict | Rep.coinvariantsTensorFreeLEquiv | api-lemma verdict file present (port-debt-foundations-tatenegmodel-1) |
+  sigdiff vs port/cft: rule 5 OK. Full lake build green. Gate: see commit.
+  Lessons:
+  - next time, run `dashboard/generate.py` only to read counts and then `git checkout dashboard/SUMMARY.md dashboard/index.html` -- it rewrites both tracked files (~40 s) and they must not ride along in a verify-only contribution.
+  - next time, read per-decl counts from index.html with `grep -o '"<path>", "line": [0-9]*, "option": "[^"]*"' dashboard/index.html` rather than raw grep of the .lean (comment phantoms, as the task warned).
+  - next time, seamcheck's `weak_markers: ["erw"]` on a decl whose only `erw` token sits in a `--` comment is an artifact; check the source before treating it as a declared marker.
+  harvested: port-slab-19-finalize

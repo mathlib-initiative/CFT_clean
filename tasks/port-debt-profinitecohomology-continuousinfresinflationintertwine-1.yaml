@@ -1,0 +1,112 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-continuousinfresinflationintertwine-1
+title: 'Debt reduction: ContinuousInfResInflationIntertwine — 2 set_option, 0 erw: junction-lemma + degree-normalize 2 respectTransparency
+  seams'
+status: complete
+priority: default
+depends_on: []
+summary: CFT/ProfiniteCohomology/ContinuousInfResInflationIntertwine.lean (359 lines, landed on port/cft) carries 2 core set_option
+  sites, both `backward.isDefEq.respectTransparency false`, with 0 erw and 0 change. Both sites are already annotated and
+  the definitions they name already have verdicts, so the ledger bar is met — the job is to attempt two cheap honest removals
+  without hiding. Site 1 (shiftLeftMoveBRHS_hom_eq) is an upstream spelling clash between Mathlib's `Rep.quotientToInvariantsFunctor.obj`
+  and `Rep.quotientToInvariants`; the honest lever is a `rfl` @[simp] junction lemma over the Mathlib functor (only plausible
+  count reducer, still roadmap-upstream). Site 2 (shiftUpFinite_δ_inflation_comm) is a 400k-heartbeat recheck cost on the
+  `m+1+1` vs `m+2` degree literals in the closing inf_comm_δ — degree-normalize or it stays as a correct construction seam.
+  Expected yield is modest; the real deliverable is verified attempts plus refreshed ledger and F43-correct measurement.
+description: |
+  # Debt reduction — `CFT.ProfiniteCohomology.ContinuousInfResInflationIntertwine`
+
+  **Module:** `CFT/ProfiniteCohomology/ContinuousInfResInflationIntertwine.lean` (359 lines, landed on `port/cft`).
+  **Task id:** `port-debt-profinitecohomology-continuousinfresinflationintertwine-1`.
+  **Counts before** (grep on `port/cft`): `set_option` core **2** — both `backward.isDefEq.respectTransparency false`, 0 `maxHeartbeats`/`maxRecDepth`, 0 `linter.*`; `erw` **0**; `change` **0**.
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and *reduction is NOT hiding the debt* — a site counts as reduced only when the line is gone **and** the proof is honest at the standard transparency.
+
+  **The no-hiding test — a "reduction" doing ANY of these is rejected:**
+  - replaces the flag with a `change`/`show`-only bridge (the dashboard counts `change` as soft debt — it must not rise above the current **0**);
+  - swaps `erw`↔flag, or one flag for another (e.g. `maxHeartbeats`);
+  - moves the marker onto a definition (def-level markers are §P3 debt) or `simp`/`unfold`s one of **our own** defs so seamcheck then reports a hidden `ours` seam;
+  - adds a file-level option, a `sorry`, or any statement/hypothesis change (`sigdiff` vs `port/cft` must stay `rule 5 OK`);
+  - records a verdict/annotation from an **inline what-if** rather than a verified attempt (§F44).
+
+  **Read this before you touch anything — both sites are already annotated.** This is *not* an unannotated inherited module. `dashboard/annotations.json` already carries a cause for each of the two sites, and every definition they name already has a `dashboard/definitions/` verdict. So the ledger bar ("every remaining site annotated with a cause the ledger can hold") is met before you start. Your job is to **attempt the two cheap honest removals**, and to leave the ledger refreshed and the measurement done the F43/F44 way. **Expected yield is modest:** Group A (a `rfl` junction lemma over a Mathlib functor) is the only plausible count reducer, and even it is roadmap-classified `upstream`; Group B is a recheck-cost seam that will likely stay. Do not force a count drop by hiding.
+
+  ## Inventory
+
+  | # | line | declaration | kind | why load-bearing (read the proof) | annotation on `port/cft` |
+  |---|------|-------------|------|-----------------------------------|--------------------------|
+  | 1 | 93 | `shiftLeftMoveBRHS_hom_eq` (L101) | `respectTransparency` | Equates `(shiftLeftMoveBRHS B (U:=W) m …).hom` with `groupCohomology.δ (contShiftUpInvariants_shortExact B W …) (m+2) (m+3) rfl`. The SES presents X₁/X₃ as `(Rep.quotientToInvariantsFunctor k W).obj _` while the `res`/`contShiftUpLayerδIso` legs use `Rep.quotientToInvariants _ W`; they agree only by unfolding Mathlib's `Rep.quotientToInvariantsFunctor` (no `_obj` lemma upstream). With the flag default, `rw [reassoc_of% hcomm, hj]` cannot find `res ≫ rti.hom` (measured). Path CFT defs `contShiftUpShortComplex`, `contShiftUpLayerδIso` already tagged, so residual `needs` is Mathlib-only. | `cause: upstream`, needs `Rep.quotientToInvariantsFunctor` |
+  | 2 | 176 | `shiftUpFinite_δ_inflation_comm` (L199) | `respectTransparency` | Steps 1–2 are already API-first (`shiftLeftMoveBRHS_hom_eq`, `contShiftUpFiniteLayerMatchIso_hom_comp_δ`, `shiftLeftMoveBLHSStep_hom`, `inf_comp_layerInfResLeftIso_inv`), which removed `shiftLeftMoveBRHS`/`resTopCohomIso` from the set. Residual is the closing `(inf_comm_δ … (m+2) (m+3) rfl).symm`: `layerInfResShiftInfApp B (m+2) U V` and the change-of-group `layerInfResLeftIso` (`groupCohomologyIsoOfCompatiblePair`) meet degree literals `m+1+1`/`m+2` from `matchIso`'s `j := m+1`; the default-transparency implicit recheck's whnf reconciling `m+1+1`↔`m+2` across the 54-constant term exceeds 400000 heartbeats. | `cause: construction`, needs `groupCohomologyIsoOfCompatiblePair`, `cochainsIsoOfCompatiblePair` (both `restructured`) |
+
+  ## Grouped plan (ordered by expected yield)
+
+  ### Group A — `quotientToInvariantsFunctor.obj` vs `quotientToInvariants` spelling (site 1) · highest yield
+  The clash is between a Mathlib functor's object action and its target `Rep.quotientToInvariants`. Add a local **`@[simp]` junction lemma** `Rep.quotientToInvariantsFunctor_obj : (Rep.quotientToInvariantsFunctor k W).obj M = Rep.quotientToInvariants M W := rfl` (about the **Mathlib** functor only, kernel-checked at default transparency), then normalize the SES endpoints with a plain `rw`/`simp only [Rep.quotientToInvariantsFunctor_obj]` just before `rw [reassoc_of% hcomm, hj]`, and delete the marker. If the `:= rfl` body itself needs the flag, or the match still fails at default implicit transparency after the rewrite, the site **stays `upstream`** (roadmap: an upstream `Rep.quotientToInvariantsFunctor_obj` simp lemma — PORT_STANDARD §2 lists this constant ×6 as a genuine Mathlib design point, not budgeted). Either way record the verified attempt in the annotation `tried`.
+
+  ### Group B — `m+1+1` vs `m+2` degree-literal recheck cost in `inf_comm_δ` (site 2) · low probability
+  Make the degree spelling syntactic so the recheck is cheap, within the per-definition budget: (a) add a degree-`m+2` `'`-variant of `contShiftUpFiniteLayerMatchIso_hom_comp_δ` (or restate `hkey`) so the term handed to `inf_comm_δ` carries `m+2` directly instead of `j+1 = m+1+1`; or (b) a genuine degree congruence over `m+1+1 = m+2` fed to a real `groupCohomology.δ`/`inf` congruence lemma via `rw`/`simp only [Nat.succ_eq_add_one, Nat.add_succ]` — **never** a `change`/`show`. If neither closes cheaply, keep `construction`, **cite** (do not re-spend) the existing `groupCohomologyIsoOfCompatiblePair`/`cochainsIsoOfCompatiblePair` verdicts, and record the attempt.
+
+  ### Group C — ledger + measurement upkeep (§F43/§F44) · always
+  Measure and keep the ledger honest regardless of whether a count drops (see Procedure/Exit).
+
+  ## Procedure
+
+  1. **Read first:** TechDebt Part I §8 "Defeq & transparency" (lines ~934–1588), §10 "`erw`" (~1664–1755, here only for the preference order — there are 0 `erw`), §13 "Proof golf" (~1880–2182). Re-read §F40 (the policy you implement) and §F42/§F43/§F44 (measurement + verdict discipline).
+  2. **Baseline measure.** `lake build CFT.ProfiniteCohomology.ContinuousInfResInflationIntertwine`; then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.ContinuousInfResInflationIntertwine`. From the **JSON** (not the gate line) list every undeclared row with a non-empty `needs_ours`, and decide any uncaptured one by its `blockours` column (§F43). Record `hidden ours` (expect 0: both sites declared) and the `declared ours` rows.
+  3. **Work group by group, A then B.** After each group: rebuild the module and re-run the same seamcheck; read `hidden`/`declared`. A group is done only when the module is green and `hidden ours` is still 0.
+  4. **Verdicts (§F44).** Every definition you tag or give an API lemma gets one `dashboard/definitions/<Fully.Qualified.Name>.json` with `"task": "port-debt-profinitecohomology-continuousinfresinflationintertwine-1"`. **Cite, do not re-attempt**, the eight definitions that already have verdicts: `contShiftUpShortComplex`, `contShiftUpLayerδIso`, `contShiftUpFiniteLayerMatchIso`, `resTopCohomIso`, `shiftLeftMoveBRHS`, `contShiftUpFiniteShiftLeftIso`, `CFT.Foundations.groupCohomologyIsoOfCompatiblePair`, `CFT.Foundations.cochainsIsoOfCompatiblePair`. No verdict or annotation may come from an inline what-if.
+  5. **`sweep_erw.py` is N/A** (0 `erw`). Should a tag/API lemma incidentally free an `erw` elsewhere, `python3 dashboard/tools/sweep_erw.py run --files CFT/ProfiniteCohomology/ContinuousInfResInflationIntertwine.lean` is allowed only AFTER the tags/API lemmas land, to demote what they freed — never before.
+  6. **Annotations.** For a marker you remove, delete its `dashboard/annotations.json` entry. For a marker that stays, refresh its `tried` with this task's verified attempt and keep its cause (`upstream` for site 1, `construction` for site 2).
+  7. **Orchestrator-style gate (§F42).** Run the gate as the orchestrator does — `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (cache=none, superset-ours) — since the module has `ours`-bearing rows; a superset over-report is decided by `--upstream min` or a local-irreducible compile, not taken at face value.
+  8. **sigdiff.** `python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/ContinuousInfResInflationIntertwine.lean` must print `rule 5 OK`. Pass the module path explicitly: `sigdiff` iterates `for f in files:`, so calling it with no file argument iterates zero files and vacuously prints `rule 5 OK: statements preserved in 0 file(s)` without checking the module. (There is no `scripts/sigdiff.sh` on `port/cft`; `port_gate_check.py sigdiff` is the canonical command, and `scripts/port-gate.sh` already runs the same check over the changed files in step 7.)
+
+  ## Exit criteria
+  - Module green (`lake build CFT.ProfiniteCohomology.ContinuousInfResInflationIntertwine`).
+  - **GATE PASS** on the orchestrator-style cache=none run.
+  - `hidden ours` = **0** (and the undeclared-row list from the JSON is empty or unchanged from baseline).
+  - `set_option` and `erw` counts **strictly lower**, OR every remaining site annotated with a cause the ledger can hold (both already are: site 1 `upstream`, site 2 `construction` with verdicts) and each kept site's `tried` refreshed with this task's verified attempt.
+  - `change` count **not higher** (stays 0).
+  - `sigdiff` vs `port/cft`: **`rule 5 OK`**.
+  - `notes:` record `set_option`/`erw`/`change` counts before and after, a per-site outcome table (site # → removed | stays-upstream | stays-construction, with the one-line reason), the seamcheck before/after, and `GATE PASS`.
+  - A **`Lessons:`** block of 1–5 bullets.
+
+  ## If the session runs out
+  Commit the green work (module builds, gate clean on what landed), leave the task **status open**, and write `notes:` with the before/after counts, the per-site outcome so far, exactly which group/attempt is unfinished and its last error, and what the next session should try. Do not leave a red tree; do not leave an inline what-if standing in place of a verdict.
+
+  ## Lessons: (fill at close)
+  - …
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/ContinuousInfResInflationIntertwine.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+  Closed 2026-10-07 (this task's worker).
+  Counts before → after (grep): set_option core 2 → 1 (respectTransparency 2 → 1), erw 0 → 0, change 0 → 0.
+  The drop is a RELOCATION, not a reduction (PORT_STANDARD rule 6): site 1's row still FAILs `.implicit` on a
+  Mathlib-only constant and now carries `<Module>::upstream::shiftLeftMoveBRHS_hom_eq`.
+  Per-site outcome:
+  | # | declaration | outcome | reason |
+  | 1 | shiftLeftMoveBRHS_hom_eq | removed → RELOCATED (upstream) | the statement itself mixes `Rep.quotientToInvariants _ W` (LHS) and `((contShiftUpShortComplex B).map (Rep.quotientToInvariantsFunctor k W)).Xᵢ` (type of the RHS δ); flag deleted, closing algebra term-mode `congrArg`/`Category.assoc`; seamcheck row unchanged (captured, needs [Rep.quotientToInvariantsFunctor], needs_ours []) |
+  | 2 | shiftUpFinite_δ_inflation_comm | stays-construction | flag-free builds, but seamcheck row turns hidden + uncaptured DEFAULT-FAIL (400000 heartbeats) with needs_ours [groupCohomologyIsoOfCompatiblePair, cochainsIsoOfCompatiblePair]; a degree-normalised `have key` (all `m + 2`) leaves the row unchanged. Verdicts (`restructured`) cited, not re-spent |
+  Group A junction lemma (`rfl` `quotientToInvariantsFunctor_obj` + `dsimp only … at hcomm ⊢`): fails — dsimp respells the `≫`
+  objects but not the type of `groupCohomology.δ hX`, so the target turns ill-typed at `.implicit` and `rw [Category.assoc]`
+  finds no `(?f ≫ ?g) ≫ ?h`. Lemma not kept (unused). Both attempts are recorded under `tried` in dashboard/annotations.json.
+  Seamcheck before: fail 4, declared 2, hidden 2 (both upstream-only: contShiftUpBRHS_inflation_comm, resTopCohomIso_symm_hom_eq),
+  hidden ours 0. After: fail 4, declared 1, hidden 3 (all upstream-only, shiftLeftMoveBRHS_hom_eq annotated `::upstream::`), hidden ours 0.
+  Lessons:
+  - Next time, before trying a `_obj` junction lemma + `dsimp`, check whether the *statement* mixes the spellings (a `δ hX`
+    whose type is inferred from an SES in `F.obj` form, equated with a map in the unfolded form): dsimp cannot respell an
+    inferred type, so the goal turns ill-typed at `.implicit` and only a term-mode `congrArg`/`assoc` closer works, which
+    relocates the seam (`::upstream::`) and does not reduce it (TechDebt §8 "Each only relocates a statement-level seam").
+  - Next time, for a construction seam whose flag-free version still builds, run seamcheck on the flag-free build first:
+    here it showed an uncaptured DEFAULT-FAIL with needs_ours, which decides "keep the flag" in one 90 s measurement
+    (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json <Module>`).
+  - Watch for: a DEFAULT-FAIL at 400000 heartbeats here is a whole-term recheck cost, not the closing step's degree literals —
+    restating the closer with `m + 2` throughout changed nothing.
+  harvested: port-slab-19-finalize

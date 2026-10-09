@@ -198,7 +198,12 @@ theorem unMixedSnakeSrcReconcile (hV : UNNormImageSurjAt A A'' j V) :
 omit [TotallyDisconnectedSpace G] in
 -- `respectTransparency false`: the cokernel-comparison / `PreservesCokernel` presentation
 -- seam (`normVertUN.τ₁ ≡ ofHom unResidualNorm`, `unSnakeTarget ≡ cokernel …`); as the
--- `N`-side model `unMixedSnakeCokerLeg`, not covered by the transport API.
+-- `N`-side model `unMixedSnakeCokerLeg`, not covered by the transport API.  What must unfold
+-- is Mathlib's only (`ShortComplex.π₁`: `π₁.obj X ≡ X.X₁`, `π₁.map f ≡ f.τ₁`; and the `τ₁`
+-- projection of `normVertUN`'s `ShortComplex.homMk`): the proof elaborates with every plain
+-- `CFT` definition of its constant closure `attribute [local irreducible]`.  Without the
+-- marker, `← Category.assoc` in `hcomp` (through the body of `unMixedSnakeTargetComparison`)
+-- finds no occurrence (port-debt-classformations-tatelesboundaryzerosnakemixedcore-1).
 set_option backward.isDefEq.respectTransparency false in
 /-- **Target-frame reconciliation** (`-4-1-4-2`).  The `U`-side cokernel conjugation
 `unSnakeL₃X₁Iso.inv ≫ (unMixedSnakeHomU …).f₃.τ₁ ≫ unMixedSnakeTargetComparison` is the
@@ -255,8 +260,7 @@ theorem unMixedSnakeTgtReconcile (hV : UNNormImageSurjAt A A'' j V) :
     rw [← Category.assoc, ← ShortComplex.comp_τ₁,
       ← (unMixedSnakeHomU A' A A'' i j hij hexact hmono V hV).comm₂₃,
       ShortComplex.comp_τ₁, Category.assoc]
-    rw [unMixedSnakeHomU_f₂]
-    simp only [ShortComplex.id_τ₁, Category.id_comp]
+    rw [unMixedSnakeHomU_f₂, ShortComplex.id_τ₁, Category.id_comp]
     exact hcomp
   rw [hLHS, hRHS]
 

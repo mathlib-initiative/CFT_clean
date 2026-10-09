@@ -83,6 +83,11 @@ noncomputable instance instFintypeDoubleCoset [Fintype (G ⧸ V)] :
 -- blueprint.tex foundations:double-coset — the representatives `σ`.
 noncomputable def dcRep (q : DoubleCoset.Quotient (U : Set G) V) : G := Quotient.out q
 
+/-- Characterisation of the chosen representative: it lies in its double coset. -/
+private theorem mk_dcRep (q : DoubleCoset.Quotient (U : Set G) V) :
+    DoubleCoset.mk U V (dcRep U V q) = q := by
+  rw [dcRep]; exact DoubleCoset.out_eq' q
+
 /-! ## The intersection subgroups -/
 
 -- blueprint.tex foundations:double-coset — `Kσ = V ∩ σ⁻¹Uσ`.
@@ -91,6 +96,7 @@ def Ksub (σ : G) : Subgroup G := V ⊓ conjSubgroup U σ⁻¹
 
 -- blueprint.tex foundations:double-coset — `Lσ = U ∩ σVσ⁻¹`.
 /-- `Lσ := U ⊓ conjSubgroup V σ`, i.e. `U ∩ σVσ⁻¹`. -/
+@[implicit_reducible]
 def Lsub (σ : G) : Subgroup G := U ⊓ conjSubgroup V σ
 
 lemma Ksub_le_V (σ : G) : Ksub U V σ ≤ V := inf_le_left
@@ -138,6 +144,7 @@ variable (A : Rep k G)
 /-- Internal restriction `res^V_{Kσ} : Hⁿ(V, A) → Hⁿ(Kσ, A)`, along the
 inclusion `Kσ ↪ V`, in the `res_trans` style. -/
 -- blueprint.tex foundations:double-coset — the `res^V_{V∩σ⁻¹U}` factor.
+@[implicit_reducible]
 noncomputable def dcRes (σ : G) (n : ℕ) :
     groupCohomology (Rep.res V.subtype A) n ⟶ groupCohomology (Rep.res (Ksub U V σ).subtype A) n :=
   groupCohomology.map (Subgroup.inclusion (Ksub_le_V U V σ)) (𝟙 _) n
@@ -147,6 +154,7 @@ isomorphism `Lσ.subgroupOf U ≃* Lσ`. This identifies the abstract group `↥
 with `Lσ` regarded as a subgroup of `U`, so that `cor` (which lives over the
 ambient group `↥U`) can be applied. -/
 -- blueprint.tex foundations:double-coset — `subgroupOf` identification for `cor`.
+@[implicit_reducible]
 noncomputable def dcTransport (σ : G) (n : ℕ) :
     groupCohomology (Rep.res (Lsub U V σ).subtype A) n ⟶
       groupCohomology (Rep.res ((Lsub U V σ).subgroupOf U).subtype (Rep.res U.subtype A)) n :=
@@ -206,6 +214,40 @@ transported through the identifications `H⁰ ≅ (-)ᴳ`.  It splits into two p
   `cor_zero`, `map_H0Iso_hom_f` (for `res`, `conj` and the inner `cor`) and the
   degree-0 descriptions of each factor of `dcTerm`.
 -/
+
+/-- Degree-`0` corestriction read through `H⁰ ≅ (-)ᴴ` and pushed into the ambient module:
+`cor ≫ H0Iso.hom ≫ (Xᴳ ↪ X) = H0Iso.hom ≫ (Xᴴ ↪ X) ≫ N_{G/H}`.  The inclusions are spelled
+`ModuleCat.ofHom (Submodule.subtype _)` (cf. `groupCohomology.shortComplexH0_f`), so that the
+composite is typed by `ModuleCat.of` objects and reassociates without unfolding Mathlib's
+`shortComplexH0`. -/
+private theorem cor_zero_comp_subtype {G' : Type u} [Group G'] (X : Rep k G') (H : Subgroup G')
+    [Fintype (G' ⧸ H)] :
+    cor X H 0 ≫ (groupCohomology.H0Iso X).hom ≫ ModuleCat.ofHom X.ρ.invariants.subtype
+      = (groupCohomology.H0Iso (Rep.res H.subtype X)).hom
+          ≫ ModuleCat.ofHom (Rep.res H.subtype X).ρ.invariants.subtype
+          ≫ ModuleCat.ofHom (corNormRaw X H) := by
+  have hstep : cor X H 0 ≫ (groupCohomology.H0Iso X).hom
+      = (groupCohomology.H0Iso (Rep.res H.subtype X)).hom
+          ≫ ModuleCat.ofHom (corNorm X H) := by
+    rw [← cor_zero X H]; simp
+  rw [← Category.assoc, hstep, Category.assoc]
+  refine congrArg (fun m => _ ≫ m) ?_
+  ext y
+  simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply,
+    Submodule.coe_subtype]
+  exact corNorm_apply_coe X H y
+
+/-- The `eqToHom` between the cohomology of two equal restrictions acts as the identity once
+read through `H⁰ ≅ (-)ᴴ` and pushed into the ambient module (followed by any tail `t`). -/
+private theorem eqToHom_H0Iso_comp_subtype {K₁ K₂ : Subgroup G} (hK : K₁ = K₂)
+    (p : groupCohomology (Rep.res K₁.subtype A) 0 = groupCohomology (Rep.res K₂.subtype A) 0)
+    {Z : ModuleCat k} (t : ModuleCat.of k A.V ⟶ Z) :
+    eqToHom p ≫ (groupCohomology.H0Iso (Rep.res K₂.subtype A)).hom
+          ≫ ModuleCat.ofHom (Rep.res K₂.subtype A).ρ.invariants.subtype ≫ t
+      = (groupCohomology.H0Iso (Rep.res K₁.subtype A)).hom
+          ≫ ModuleCat.ofHom (Rep.res K₁.subtype A).ρ.invariants.subtype ≫ t := by
+  subst hK
+  simp
 
 -- blueprint.tex foundations:double-coset — module-level norm identity
 --   `N_{G/V} a = Σ_σ N_{U/Lσ}(σ a)`, the combinatorial heart of the degree-0
@@ -315,8 +357,8 @@ theorem corNormRaw_eq_sum_dcTerm_zero [Fintype (G ⧸ V)]
         rw [DoubleCoset.eq]
         exact ⟨_, hUmem, _, V.inv_mem hrel, by group⟩
       have hq : q1 = q2 := by
-        have e1 : DoubleCoset.mk U V (dcRep U V q1) = q1 := DoubleCoset.out_eq' q1
-        have e2 : DoubleCoset.mk U V (dcRep U V q2) = q2 := DoubleCoset.out_eq' q2
+        have e1 : DoubleCoset.mk U V (dcRep U V q1) = q1 := mk_dcRep U V q1
+        have e2 : DoubleCoset.mk U V (dcRep U V q2) = q2 := mk_dcRep U V q2
         rw [← e1, ← e2, hdc]
       subst hq
       -- With `q1 = q2`, the correction lies in `Lσ`, forcing `p1 = p2`.
@@ -353,7 +395,7 @@ theorem corNormRaw_eq_sum_dcTerm_zero [Fintype (G ⧸ V)]
       have hg0c : Quotient.mk (QuotientGroup.rightRel V) g0 = c := corRep_spec V c
       set q : DoubleCoset.Quotient (U : Set G) V := DoubleCoset.mk U V g0⁻¹ with hqdef
       have hdc : DoubleCoset.mk U V (dcRep U V q) = DoubleCoset.mk U V g0⁻¹ := by
-        rw [show DoubleCoset.mk U V (dcRep U V q) = q from DoubleCoset.out_eq' q, hqdef]
+        rw [show DoubleCoset.mk U V (dcRep U V q) = q from mk_dcRep U V q, hqdef]
       rw [DoubleCoset.eq] at hdc
       obtain ⟨h, hh, kk, hk, heq⟩ := hdc
       refine ⟨⟨q, Quotient.mk _ (⟨h⁻¹, U.inv_mem hh⟩ : U)⟩, ?_⟩
@@ -384,7 +426,6 @@ theorem corNormRaw_eq_sum_dcTerm_zero [Fintype (G ⧸ V)]
 
 -- blueprint.tex foundations:double-coset (blueprint.tex:824) — degree-0 transport
 --   of a single double-coset summand `dcTerm … 0` through `H⁰ ≅ (-)ᴳ`.
-set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-0 transport of one double-coset summand.**  Read through the
 identifications `H⁰ ≅ (-)ᴳ` and pushed into the ambient module `A`, the summand
 `dcTerm U V A σ 0` is the endomorphism `a ↦ N_{U/Lσ}(σ · a)`.  Each of the four
@@ -399,85 +440,81 @@ theorem dcTerm_zero_transport [Fintype (G ⧸ V)] (σ : G) :
           ≫ ModuleCat.ofHom
               (LinearMap.comp
                 (corNormRaw (Rep.res U.subtype A) ((Lsub U V σ).subgroupOf U)) (A.ρ σ)) := by
+  -- Proof length (~75 lines): necessary at this spelling.  Each of the five factors of `dcTerm`
+  -- needs its own degree-0 description; the two generic ones are extracted
+  -- (`cor_zero_comp_subtype`, `eqToHom_H0Iso_comp_subtype`), and `h1`/`h2`/`h4` are single
+  -- applications of Mathlib's `map_H0Iso_hom_f_assoc`, spelled out only so that the closing `rw`
+  -- sees composites typed by `ModuleCat.of` objects (the `shortComplexH0` spelling of the
+  -- statement does not reassociate at `.implicit`).  No construction is wrong; the strategy is
+  -- the direct factor-by-factor one, not circular.
+  -- Work with the inclusions `Xᴴ ↪ X` spelled `ModuleCat.ofHom (Submodule.subtype _)`
+  -- (`shortComplexH0_f`), so that every composite below is typed by `ModuleCat.of` objects
+  -- and reassociates without unfolding Mathlib's `shortComplexH0`.
+  suffices H : dcTerm U V A σ 0
+        ≫ (groupCohomology.H0Iso (Rep.res U.subtype A)).hom
+        ≫ ModuleCat.ofHom (Rep.res U.subtype A).ρ.invariants.subtype
+      = (groupCohomology.H0Iso (Rep.res V.subtype A)).hom
+          ≫ ModuleCat.ofHom (Rep.res V.subtype A).ρ.invariants.subtype
+          ≫ ModuleCat.ofHom
+              (LinearMap.comp
+                (corNormRaw (Rep.res U.subtype A) ((Lsub U V σ).subgroupOf U)) (A.ρ σ)) by
+    rw [groupCohomology.shortComplexH0_f, groupCohomology.shortComplexH0_f]
+    exact H
+  -- Each factor is read off through `H⁰ ≅ (-)ᴳ` (`map_H0Iso_hom_f_assoc`), with the
+  -- remaining tail of the composite (`T = corNormRaw`, resp. `A.ρ σ ≫ T`) carried along.
   -- `dcRes` (φ = 𝟙): identity on carriers.
   have h1 : dcRes U V A σ 0
         ≫ (groupCohomology.H0Iso (Rep.res (Ksub U V σ).subtype A)).hom
-        ≫ (groupCohomology.shortComplexH0 (Rep.res (Ksub U V σ).subtype A)).f
+        ≫ ModuleCat.ofHom (Rep.res (Ksub U V σ).subtype A).ρ.invariants.subtype
+        ≫ ModuleCat.ofHom (A.ρ σ)
+        ≫ ModuleCat.ofHom (corNormRaw (Rep.res U.subtype A) ((Lsub U V σ).subgroupOf U))
       = (groupCohomology.H0Iso (Rep.res V.subtype A)).hom
-          ≫ (groupCohomology.shortComplexH0 (Rep.res V.subtype A)).f :=
-    groupCohomology.map_H0Iso_hom_f (A := Rep.res V.subtype A)
+          ≫ ModuleCat.ofHom (Rep.res V.subtype A).ρ.invariants.subtype
+          ≫ ModuleCat.ofHom (A.ρ σ)
+          ≫ ModuleCat.ofHom (corNormRaw (Rep.res U.subtype A) ((Lsub U V σ).subgroupOf U)) :=
+    groupCohomology.map_H0Iso_hom_f_assoc (A := Rep.res V.subtype A)
       (B := Rep.res (Ksub U V σ).subtype A)
-      (f := Subgroup.inclusion (Ksub_le_V U V σ)) (φ := 𝟙 (Rep.res (Ksub U V σ).subtype A))
+      (Subgroup.inclusion (Ksub_le_V U V σ)) (𝟙 (Rep.res (Ksub U V σ).subtype A))
+      (ModuleCat.ofHom (A.ρ σ) ≫
+        ModuleCat.ofHom (corNormRaw (Rep.res U.subtype A) ((Lsub U V σ).subgroupOf U)))
   -- `conj` (φ = conjCoeff): `a ↦ A.ρ σ a`.
   have h2 : conj A (Ksub U V σ) σ 0
         ≫ (groupCohomology.H0Iso (Rep.res (conjSubgroup (Ksub U V σ) σ).subtype A)).hom
-        ≫ (groupCohomology.shortComplexH0 (Rep.res (conjSubgroup (Ksub U V σ) σ).subtype A)).f
+        ≫ ModuleCat.ofHom (Rep.res (conjSubgroup (Ksub U V σ) σ).subtype A).ρ.invariants.subtype
+        ≫ ModuleCat.ofHom (corNormRaw (Rep.res U.subtype A) ((Lsub U V σ).subgroupOf U))
       = (groupCohomology.H0Iso (Rep.res (Ksub U V σ).subtype A)).hom
-          ≫ (groupCohomology.shortComplexH0 (Rep.res (Ksub U V σ).subtype A)).f
-          ≫ ModuleCat.ofHom (A.ρ σ) :=
-    groupCohomology.map_H0Iso_hom_f (A := Rep.res (Ksub U V σ).subtype A)
+          ≫ ModuleCat.ofHom (Rep.res (Ksub U V σ).subtype A).ρ.invariants.subtype
+          ≫ ModuleCat.ofHom (A.ρ σ)
+          ≫ ModuleCat.ofHom (corNormRaw (Rep.res U.subtype A) ((Lsub U V σ).subgroupOf U)) :=
+    groupCohomology.map_H0Iso_hom_f_assoc (A := Rep.res (Ksub U V σ).subtype A)
       (B := Rep.res (conjSubgroup (Ksub U V σ) σ).subtype A)
-      (f := conjHom (Ksub U V σ) σ) (φ := conjCoeff A (Ksub U V σ) σ)
+      (conjHom (Ksub U V σ) σ) (conjCoeff A (Ksub U V σ) σ)
+      (ModuleCat.ofHom
+        (corNormRaw (Rep.res U.subtype A) ((Lsub U V σ).subgroupOf U)))
   -- The `eqToHom` between the equal restricted representations acts as the identity.
-  have key3 : ∀ (K₁ K₂ : Subgroup G) (_ : K₁ = K₂)
-      (p : groupCohomology (Rep.res K₁.subtype A) 0 = groupCohomology (Rep.res K₂.subtype A) 0),
-      eqToHom p ≫ (groupCohomology.H0Iso (Rep.res K₂.subtype A)).hom
-            ≫ (groupCohomology.shortComplexH0 (Rep.res K₂.subtype A)).f
-        = (groupCohomology.H0Iso (Rep.res K₁.subtype A)).hom
-            ≫ (groupCohomology.shortComplexH0 (Rep.res K₁.subtype A)).f := by
-    rintro K₁ K₂ rfl p
-    simp
-  have h3 := key3 (conjSubgroup (Ksub U V σ) σ) (Lsub U V σ) (conjSubgroup_Ksub U V σ)
-      (by rw [conjSubgroup_Ksub])
+  have h3 := eqToHom_H0Iso_comp_subtype A (conjSubgroup_Ksub U V σ) (by rw [conjSubgroup_Ksub])
+    (ModuleCat.ofHom (corNormRaw (Rep.res U.subtype A) ((Lsub U V σ).subgroupOf U)))
   -- `dcTransport` (φ = eqToHom): identity on carriers.
   have h4 : dcTransport U V A σ 0
         ≫ (groupCohomology.H0Iso
             (Rep.res ((Lsub U V σ).subgroupOf U).subtype (Rep.res U.subtype A))).hom
-        ≫ (groupCohomology.shortComplexH0
-            (Rep.res ((Lsub U V σ).subgroupOf U).subtype (Rep.res U.subtype A))).f
+        ≫ ModuleCat.ofHom
+            (Rep.res ((Lsub U V σ).subgroupOf U).subtype (Rep.res U.subtype A)).ρ.invariants.subtype
+        ≫ ModuleCat.ofHom (corNormRaw (Rep.res U.subtype A) ((Lsub U V σ).subgroupOf U))
       = (groupCohomology.H0Iso (Rep.res (Lsub U V σ).subtype A)).hom
-          ≫ (groupCohomology.shortComplexH0 (Rep.res (Lsub U V σ).subtype A)).f := by
-    rw [dcTransport, groupCohomology.map_H0Iso_hom_f]
-    congr 1
+          ≫ ModuleCat.ofHom (Rep.res (Lsub U V σ).subtype A).ρ.invariants.subtype
+          ≫ ModuleCat.ofHom (corNormRaw (Rep.res U.subtype A) ((Lsub U V σ).subgroupOf U)) :=
+    groupCohomology.map_H0Iso_hom_f_assoc (A := Rep.res (Lsub U V σ).subtype A)
+      (B := Rep.res ((Lsub U V σ).subgroupOf U).subtype (Rep.res U.subtype A))
+      (Subgroup.subgroupOfEquivOfLe (Lsub_le_U U V σ)).toMonoidHom (eqToHom _)
+      (ModuleCat.ofHom
+        (corNormRaw (Rep.res U.subtype A) ((Lsub U V σ).subgroupOf U)))
   -- The inner `cor`: `cor_zero` gives the norm `corNormRaw`.
-  have h5 : cor (Rep.res U.subtype A) ((Lsub U V σ).subgroupOf U) 0
-        ≫ (groupCohomology.H0Iso (Rep.res U.subtype A)).hom
-        ≫ (groupCohomology.shortComplexH0 (Rep.res U.subtype A)).f
-      = (groupCohomology.H0Iso
-            (Rep.res ((Lsub U V σ).subgroupOf U).subtype (Rep.res U.subtype A))).hom
-          ≫ (groupCohomology.shortComplexH0
-              (Rep.res ((Lsub U V σ).subgroupOf U).subtype (Rep.res U.subtype A))).f
-          ≫ ModuleCat.ofHom (corNormRaw (Rep.res U.subtype A)
-              ((Lsub U V σ).subgroupOf U)) := by
-    have hc := cor_zero (Rep.res U.subtype A) ((Lsub U V σ).subgroupOf U)
-    have hstep : cor (Rep.res U.subtype A) ((Lsub U V σ).subgroupOf U) 0
-          ≫ (groupCohomology.H0Iso (Rep.res U.subtype A)).hom
-        = (groupCohomology.H0Iso
-            (Rep.res ((Lsub U V σ).subgroupOf U).subtype (Rep.res U.subtype A))).hom
-            ≫ ModuleCat.ofHom
-                (corNorm (Rep.res U.subtype A) ((Lsub U V σ).subgroupOf U)) := by
-      rw [← hc]; simp
-    rw [← Category.assoc, hstep, Category.assoc]
-    congr 1
-  calc dcTerm U V A σ 0
-        ≫ (groupCohomology.H0Iso (Rep.res U.subtype A)).hom
-        ≫ (groupCohomology.shortComplexH0 (Rep.res U.subtype A)).f
-      = dcRes U V A σ 0 ≫ conj A (Ksub U V σ) σ 0 ≫ eqToHom (by rw [conjSubgroup_Ksub])
-          ≫ dcTransport U V A σ 0
-          ≫ (cor (Rep.res U.subtype A) ((Lsub U V σ).subgroupOf U) 0
-              ≫ (groupCohomology.H0Iso (Rep.res U.subtype A)).hom
-              ≫ (groupCohomology.shortComplexH0 (Rep.res U.subtype A)).f) := by
-        rw [dcTerm]; simp only [Category.assoc]
-    _ = (groupCohomology.H0Iso (Rep.res V.subtype A)).hom
-          ≫ (groupCohomology.shortComplexH0 (Rep.res V.subtype A)).f
-          ≫ ModuleCat.ofHom
-              (LinearMap.comp
-                (corNormRaw (Rep.res U.subtype A) ((Lsub U V σ).subgroupOf U)) (A.ρ σ)) := by
-        rw [h5, reassoc_of% h4, reassoc_of% h3, reassoc_of% h2, reassoc_of% h1,
-          ← ModuleCat.ofHom_comp]
+  have h5 := cor_zero_comp_subtype (Rep.res U.subtype A) ((Lsub U V σ).subgroupOf U)
+  rw [dcTerm, Category.assoc, Category.assoc, Category.assoc, Category.assoc, h5, h4, h3, h2, h1,
+    ← ModuleCat.ofHom_comp]
 
 -- blueprint.tex foundations:double-coset (blueprint.tex:824) — degree-0 base case
-set_option backward.isDefEq.respectTransparency false in
 /-- **Double-coset formula, degree-0 base case.**  The specialisation of
 `res_cor_eq_sum_dcTerm` to `n = 0`; equivalently the norm identity
 `N_{G/V} a = Σ_σ N_{U/Lσ}(σ a)` of `corNormRaw_eq_sum_dcTerm_zero` transported
@@ -487,40 +524,52 @@ theorem res_cor_eq_sum_dcTerm_zero [Fintype (G ⧸ V)] :
     cor A V 0 ≫ res A U 0
       = ∑ q : DoubleCoset.Quotient (U : Set G) V,
           dcTerm U V A (dcRep U V q) 0 := by
+  -- Proof length (~45 lines): necessary; it cancels the mono `H0Iso.hom ≫ (Aᵁ ↪ A)`, transports
+  -- the two sides (`hT` per summand from `dcTerm_zero_transport`, `hres` + the extracted
+  -- `cor_zero_comp_subtype` for `cor ≫ res`) and closes on the module-level identity
+  -- `corNormRaw_eq_sum_dcTerm_zero`.  The only bulk is the restated `ModuleCat.ofHom`-spelled
+  -- statements of `hT`/`hres`; no further general lemma, construction fix or shorter strategy.
+  -- Throughout, the inclusions `Xᴴ ↪ X` are spelled `ModuleCat.ofHom (Submodule.subtype _)`
+  -- (`shortComplexH0_f`), so every composite is typed by `ModuleCat.of` objects.
   have hmono : Mono ((groupCohomology.H0Iso (Rep.res U.subtype A)).hom
-      ≫ (groupCohomology.shortComplexH0 (Rep.res U.subtype A)).f) := by
-    have : Mono (groupCohomology.shortComplexH0 (Rep.res U.subtype A)).f := inferInstance
+      ≫ ModuleCat.ofHom (Rep.res U.subtype A).ρ.invariants.subtype) := by
+    have : Mono (ModuleCat.ofHom (Rep.res U.subtype A).ρ.invariants.subtype) :=
+      (ModuleCat.mono_iff_injective _).2 (Submodule.injective_subtype _)
     exact mono_comp _ _
   rw [← cancel_mono ((groupCohomology.H0Iso (Rep.res U.subtype A)).hom
-      ≫ (groupCohomology.shortComplexH0 (Rep.res U.subtype A)).f)]
-  -- `cor` in degree 0 solved for `cor ≫ H0Iso.hom`.
-  have hcorV : cor A V 0 ≫ (groupCohomology.H0Iso A).hom
-      = (groupCohomology.H0Iso (Rep.res V.subtype A)).hom
-          ≫ ModuleCat.ofHom (corNorm A V) := by
-    rw [← cor_zero A V]; simp
+    ≫ ModuleCat.ofHom (Rep.res U.subtype A).ρ.invariants.subtype)]
+  -- Each summand, transported (`dcTerm_zero_transport`).
+  have hT : ∀ q : DoubleCoset.Quotient (U : Set G) V,
+      dcTerm U V A (dcRep U V q) 0 ≫ (groupCohomology.H0Iso (Rep.res U.subtype A)).hom
+          ≫ ModuleCat.ofHom (Rep.res U.subtype A).ρ.invariants.subtype
+        = (groupCohomology.H0Iso (Rep.res V.subtype A)).hom
+          ≫ ModuleCat.ofHom (Rep.res V.subtype A).ρ.invariants.subtype
+          ≫ ModuleCat.ofHom (LinearMap.comp
+              (corNormRaw (Rep.res U.subtype A) ((Lsub U V (dcRep U V q)).subgroupOf U))
+              (A.ρ (dcRep U V q))) := by
+    intro q
+    have h := dcTerm_zero_transport U V A (dcRep U V q)
+    rw [groupCohomology.shortComplexH0_f, groupCohomology.shortComplexH0_f] at h
+    exact h
   -- Degree-0 restriction transported through `H0Iso` (via `map_H0Iso_hom_f`,
   -- since `res = map H.subtype 𝟙`), landing on the ambient inclusion `Aᴳ ↪ A`.
   have hres : res A U 0 ≫ (groupCohomology.H0Iso (Rep.res U.subtype A)).hom
-        ≫ (groupCohomology.shortComplexH0 (Rep.res U.subtype A)).f
-      = (groupCohomology.H0Iso A).hom ≫ (groupCohomology.shortComplexH0 A).f := by
-    exact groupCohomology.map_H0Iso_hom_f (A := A) (B := Rep.res U.subtype A)
-      (f := U.subtype) (φ := 𝟙 (Rep.res U.subtype A))
+        ≫ ModuleCat.ofHom (Rep.res U.subtype A).ρ.invariants.subtype
+      = (groupCohomology.H0Iso A).hom ≫ ModuleCat.ofHom A.ρ.invariants.subtype :=
+    groupCohomology.map_H0Iso_hom_f (A := A) (B := Rep.res U.subtype A)
+      U.subtype (𝟙 (Rep.res U.subtype A))
   -- The LHS `cor ≫ res`, transported, is the ambient norm `corNormRaw A V`.
   have hLHS : (cor A V 0 ≫ res A U 0)
         ≫ (groupCohomology.H0Iso (Rep.res U.subtype A)).hom
-        ≫ (groupCohomology.shortComplexH0 (Rep.res U.subtype A)).f
+        ≫ ModuleCat.ofHom (Rep.res U.subtype A).ρ.invariants.subtype
       = (groupCohomology.H0Iso (Rep.res V.subtype A)).hom
-          ≫ (groupCohomology.shortComplexH0 (Rep.res V.subtype A)).f
+          ≫ ModuleCat.ofHom (Rep.res V.subtype A).ρ.invariants.subtype
           ≫ ModuleCat.ofHom (corNormRaw A V) := by
-    rw [Category.assoc, hres, ← Category.assoc (cor A V 0), hcorV]
-    simp only [Category.assoc, groupCohomology.shortComplexH0_f]
-    congr 1
-  rw [hLHS, Preadditive.sum_comp,
-    Finset.sum_congr rfl (fun q _ => dcTerm_zero_transport U V A (dcRep U V q))]
-  -- Normalise the invariants inclusion so `H0Iso.hom` factors out of the sum.
-  simp only [groupCohomology.shortComplexH0_f, ← Preadditive.comp_sum]
+    rw [Category.assoc, hres, cor_zero_comp_subtype A V]
+  rw [hLHS, Preadditive.sum_comp, Finset.sum_congr rfl (fun q _ => hT q),
+    ← Preadditive.comp_sum]
   -- Cancel the isomorphism and reduce to the module-level norm identity.
-  congr 1
+  refine congrArg (fun m => _ ≫ m) ?_
   apply ModuleCat.hom_ext
   ext a
   simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, ModuleCat.hom_sum,

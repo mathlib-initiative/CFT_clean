@@ -11,6 +11,11 @@
    "fix": "`@[implicit_reducible]` on the definition (considered, not applied).",
    "outcome": "Not licensed: it is not a transparent wrapper but a construction (`Rep.mkIso` of `Module.Basis.toDualEquiv` for `MonoidAlgebra.basis` plus an equivariance proof by `Basis.ext`), and no consumer needs it unfolded beyond its rfl API lemmas.",
    "evidence": "CFT/Foundations/DualStandardComplex.lean:123-137; TechDebt.md M32 (to upstream)."
+  },
+  {
+   "fix": "Repoint the second measured consumer `CFT.Foundations.completeSeam_comp_dualXIso_eq_norm` (CFT/Foundations/CompleteResolutionSeamNorm.lean, task port-debt-foundations-completeresolutionseamnorm-1 round 2): drop `rw [Iso.comp_inv_eq]` (which moved the iso to `≫ (ofMulActionDualIso _).hom` and left a `change` crossing it by defeq); keep `(ofMulActionDualIso _).inv` on the left, prove `hφ : completeSeam.hom (single c 1) = (ofMulActionDualIso _).hom.hom (norm (single c 1))` via `completeSeam_hom_single` + `ofMulActionDualIso_hom_hom_apply`, and cancel with Mathlib's `Rep.inv_hom_apply`.",
+   "outcome": "WORKS: the theorem elaborates with `attribute [local irreducible] Rep.ofMulActionDualIso in` in front of it (the round-1 proof failed this test at its `change`: 'not definitionally equal to target … ≫ (ofMulActionDualIso (Fin 1 → H)).hom'); seamcheck lists `needs_ours: []` and no `Rep.ofMulActionDualIso` in the row's `needs`.",
+   "evidence": "`lake env lean .lake/tmp/P2.lean` (module copy with the local-irreducible attribute): clean; `python3 dashboard/tools/seamcheck.py --repo . --out .lake/seams-rev.json CFT.Foundations.CompleteResolutionSeamNorm`: row `completeSeam_comp_dualXIso_eq_norm` declared, captured, needs Mathlib-only."
   }
  ],
  "reason": "Consumers use the API lemmas `Rep.ofMulActionDualIso_hom_hom_apply` and `CFT.Foundations.dualStandardComplex_xIso_hom` / `_inv` (all `rfl`, next to the definitions); with the repointing above no measured proof step needs the definition itself to unfold. Note for the dashboard: it lives in namespace `Rep` in a `CFT.*` module, so seamcheck's `CFT.`-prefix classifier counts it as upstream (tooling task port-slab-02-fix-3-1).",

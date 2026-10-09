@@ -1,0 +1,132 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-tatedeltadeflationnegone-1
+title: 'Debt reduction: ProfiniteCohomology/TateDeltaDeflationNegOne — 2 set_option, 0 erw: rfl quotientToInvariantsFunctor_obj
+  + dsimp to drop the seam flags'
+status: complete
+priority: default
+depends_on: []
+summary: 'Module CFT.ProfiniteCohomology.TateDeltaDeflationNegOne (171 lines) carries exactly 2 scoped core set_options, both
+  stacked on the single theorem tateδ_comp_deflationTateZero_eq (lines 82-83: maxHeartbeats 800000 + backward.isDefEq.respectTransparency
+  false); 0 erw and 0 change tactics. Both flags are one load-bearing cost: the `seam1`/`h1` ascriptions force the `Rep.quotientToInvariants
+  T.Xᵢ P` spelling while `tateδNegOne_seam hT''` delivers the `(T.map (quotientToInvariantsFunctor P)).Xᵢ` spelling, defeq
+  only by unfolding Mathlib''s un-`@[simps]` `Rep.quotientToInvariantsFunctor`. The honest fix is the proven ProfiniteCup
+  precedent: a rfl `quotientToInvariantsFunctor_obj` junction lemma + `dsimp only [ShortComplex.map_X₁, ShortComplex.map_X₃,
+  …]` to normalize the seam spelling before the rw chain, then re-measure heartbeats. Ledger gap to close regardless: the
+  maxHeartbeats=800000 site has NO annotation today (only respectTransparency does).'
+description: |
+  # Debt-reduction task: `CFT/ProfiniteCohomology/TateDeltaDeflationNegOne.lean`
+
+  **Task id:** `port-debt-profinitecohomology-tatedeltadeflationnegone-1`
+  **Module:** `CFT.ProfiniteCohomology.TateDeltaDeflationNegOne` (171 lines, landed on `port/cft`)
+
+  ## Counts before (verify first)
+  - scoped **core** `set_option … in`: **2** (NOT `linter.*`) — both on `tateδ_comp_deflationTateZero_eq`
+    - L82 `set_option maxHeartbeats 800000 in`
+    - L83 `set_option backward.isDefEq.respectTransparency false in`
+  - `erw`: **0**
+  - `change` tactics: **0** (the four `change` hits in the file are all the phrase "change-of-group" / "defeq-interchangeable" in comments/docstrings, not tactics)
+
+  Reproduce: `git -C . show port/cft:CFT/ProfiniteCohomology/TateDeltaDeflationNegOne.lean | grep -nE 'set_option|erw|(^|[^a-zA-Z-])change( |\[)'` and `python3 dashboard/generate.py`.
+
+  ## Edison's principle (§F40, 2026-10-03)
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and **reduction is NOT hiding the debt** — a site counts as reduced only when the flag line is gone *and* the proof is honest at standard transparency.
+
+  ## The no-hiding test (all five must hold)
+  - No `change`/`show`-only bridge swapped in for a flag — the module's `change` count (0) **must not rise**.
+  - No `erw`↔flag swap, and no marker moved onto a definition.
+  - No `simp`/`unfold` of **our own** `def` that seamcheck then reports as a hidden `ours` seam.
+  - No file-level option, no `sorry`, **no statement/hypothesis change** — `port_gate_check.py sigdiff port/cft` on the module must print `rule 5 OK`.
+  - Every site that *stays* ends with a ledger-holdable reason: an `upstream` annotation naming the Mathlib decl, or a `construction` annotation whose definitions have verdicts.
+
+  ## Inventory
+
+  | Line | Decl | Kind | Text | Why the proof needs it | Honest approach |
+  |---|---|---|---|---|---|
+  | 82 | `tateδ_comp_deflationTateZero_eq` | maxHeartbeats | `set_option maxHeartbeats 800000 in` | Same root as L83: the `seam1`-ascription isDefEq reconciling `(T.map (quotientToInvariantsFunctor P)).Xᵢ` ↔ `Rep.quotientToInvariants T.Xᵢ P` is the cost driver. Measured: 400000 FAILS, 800000 is the minimum green value. **No annotation today.** | After L83's spelling is normalized, re-measure with `hbprof.py`; delete if under-default-with-headroom, else keep lowest-green with a `perf` annotation. |
+  | 83 | `tateδ_comp_deflationTateZero_eq` | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | `have seam1` (L94) ascribes `tateδNegOne_seam hT'` to the `Rep.quotientToInvariants T.Xᵢ P` spelling; `h1` (L97) rw's through it. Defeq only by unfolding Mathlib's `Rep.quotientToInvariantsFunctor` (`obj X := X.quotientToInvariants S`, no `@[simps]`/`_obj` lemma). **Already annotated** `upstream`, `needs=[Rep.quotientToInvariantsFunctor]`; measured load-bearing set minimises to exactly that one Mathlib decl, no CFT def. Deleting the flag alone fails (`rewrite failed … at h1`). | rfl obj-lemma + `dsimp only` to normalize the carriers before the rw chain, dropping the flag — else keep the existing `upstream` annotation. |
+
+  ### Supporting facts (already gathered — cite, don't re-derive)
+  - Mathlib `Mathlib/RepresentationTheory/Invariants.lean` defines `quotientToInvariantsFunctor (S) [S.Normal] : Rep k G ⥤ Rep k (G⧸S)` with `obj X := X.quotientToInvariants S` and **no** `@[simps]`, so there is no reducible `_obj` lemma — the documented upstream gap.
+  - **Proven precedent for the honest fix** lives in two sibling modules:
+    - `CFT/ProfiniteCup/SeamCtsEngineInputT.lean:77` — `private lemma quotientToInvariantsFunctor_objT (X : Rep ℤ G) (V : Subgroup G) [V.Normal] : (Rep.quotientToInvariantsFunctor ℤ V).obj X = X.quotientToInvariants V := rfl`, consumed by `dsimp only [ShortComplex.map_X₁, ShortComplex.map_X₃, quotientToInvariantsFunctor_objT] at brT`. Its proof carries **no** transparency flag — evidence the flag can be fully removed this way.
+    - `CFT/ProfiniteCup/TatePosDeltaReconcile.lean:56` — identical `quotientToInvariantsFunctor_obj'`, consumed the same way, but its proof **retains** `respectTransparency false` because a later reassociation still crosses the functor spelling and times out at whnf (measured, 200000). Cautionary: the obj-lemma does not always kill the flag; budget for either outcome.
+  - Sibling `upstream` seam of the same shape (do not touch, just corroboration): `CFT/ClassFormations/IhomDimShiftDeflationDelta.lean` annotation `…::backward.isDefEq.respectTransparency=false::genuineDeflationTransport_tateδ_naturality` — "Fix upstream: a `quotientToInvariantsFunctor_obj` that is reducible, or state the δ-naturality on the functor-image spelling."
+  - `tateδNegOne_seam` (in `CFT/ProfiniteCohomology/TateDeltaNegOneSeam.lean`, imported here) is stated over the generic `T.X₃`/`T.X₁`; applied to `hT'` (whose `T₀ = T.map (quotientToInvariantsFunctor P)`) it produces the functor-image carriers. That module's own flag is **out of scope** (different file).
+
+  ## Grouped plan (ordered by expected yield)
+
+  **G1 — normalize the obj-spelling seam (primary).** Add, in this module (`private`, general over `k`):
+  ```
+  private lemma quotientToInvariantsFunctor_obj (X : Rep k G) (V : Subgroup G) [V.Normal] :
+      (Rep.quotientToInvariantsFunctor (k := k) V).obj X = X.quotientToInvariants V := rfl
+  ```
+  Rework `tateδ_comp_deflationTateZero_eq`: bind `have seam1 := tateδNegOne_seam hT'` in its native functor spelling, then `dsimp only [ShortComplex.map_X₁, ShortComplex.map_X₃, quotientToInvariantsFunctor_obj] at seam1 ⊢` (and apply the same `dsimp` where `h1` is built) so the carriers read `Rep.quotientToInvariants T.Xᵢ P` at standard transparency *before* the `rw`/`reassoc_of%` chain. Target: both flags fall out because the spelling clash is normalized, not bridged by the transparency kernel setting. (`quotientToInvariantsFunctor_obj` is a rfl lemma about a **Mathlib** functor, so it is an allowed API/junction lemma, not a hidden `ours` seam.)
+
+  **G2 — settle maxHeartbeats.** After G1 compiles, `python3 dashboard/tools/hbprof.py CFT/ProfiniteCohomology/TateDeltaDeflationNegOne.lean tateδ_comp_deflationTateZero_eq`. Delete the marker if comfortably under the 200000 default; otherwise lower to the smallest green value and keep it with a measured `perf` annotation.
+
+  **G3 — ledger closure.** Ensure every surviving site is annotated (fill the currently-missing maxHeartbeats annotation no matter what; refresh/keep the respectTransparency `upstream` annotation if it survives). Remove annotation keys for any flag you deleted.
+
+  ## Procedure
+  1. Read `TechDebt.md` Part I **§8** (defeq & transparency, ~L928–1588), **§10** (erw — n/a here but read the preference order), **§13** (proof golf, ~L1825–2105), and Part III **§F40** (the policy, search `### F40`). Also skim §F42/§F43 on gate-vs-worker seam measurement.
+  2. Confirm the inventory above against `port/cft` (counts, that L82 is unannotated, that L83's annotation exists).
+  3. Work **group by group**. After each group:
+     - `lake build CFT.ProfiniteCohomology.TateDeltaDeflationNegOne`
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.TateDeltaDeflationNegOne` and read the `hidden`/`declared` rows (and any undeclared row with non-empty `needs_ours`, §F43).
+  4. Verdict files: because the honest fix adds only a rfl lemma about a Mathlib functor, **no `dashboard/definitions/` verdict is required for it**. If you instead tag any CFT wrapper `def` `@[implicit_reducible]`, write one verdict file per such definition under `dashboard/definitions/` with `"task": "port-debt-profinitecohomology-tatedeltadeflationnegone-1"`.
+  5. `dashboard/tools/sweep_erw.py run --files CFT/ProfiniteCohomology/TateDeltaDeflationNegOne.lean` is allowed **only AFTER** tags/API lemmas land, to demote what they freed — there are 0 `erw` here, so you will not need it unless a restructure introduces one (it should not).
+  6. Before reporting, if the module has any ours-bearing FAIL row, run the gate as the orchestrator does (`PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh`), per §F42.
+
+  ## Exit criteria
+  - Module green (`lake build` of the module).
+  - GATE PASS.
+  - `hidden ours` = **0** (and list the module's undeclared rows with non-empty `needs_ours` before/after — the gate's count is change-relative, §F43).
+  - `set_option` count **strictly lower** (2→1 or 2→0) **OR** every remaining site annotated with a cause the ledger can hold (fill the maxHeartbeats gap at minimum).
+  - `erw` count ≤ before (stays 0).
+  - `change` count **not higher** (stays 0).
+  - `port_gate_check.py sigdiff port/cft` on the module prints `rule 5 OK`.
+  - `notes:` record before/after counts and a per-site outcome table (removed / kept+annotated, with the annotation cause and any hbprof number).
+  - A `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out of budget
+  Commit the green work (module must build), leave the task status **open**, and write `notes:` capturing: current counts, which group you finished, the exact failing step/error if mid-group, and the next action. Never leave the module red or with a stripped flag that does not compile.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/TateDeltaDeflationNegOne.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "respectTransparency": 1, "heartbeats_or_recdepth": 1}.
+
+  Outcome (2026-10-07, this task). Counts before -> after: set_option core 2 -> 0, erw 0 -> 0, change 0 -> 0
+  (grep from the description). sigdiff vs port/cft: rule 5 OK.
+
+  | Line (before) | Site | Outcome |
+  |---|---|---|
+  | 82 | maxHeartbeats 800000 on tateδ_comp_deflationTateZero_eq | REMOVED: proof now 41150 heartbeats (`#count_heartbeats in` on a scratch copy; hbprof.py printed "no profiler tree found" here) |
+  | 83 | respectTransparency false on tateδ_comp_deflationTateZero_eq | REMOVED, seam RELOCATED (rule 6): annotation key renamed to `CFT.ProfiniteCohomology.TateDeltaDeflationNegOne::upstream::tateδ_comp_deflationTateZero_eq` (cause upstream, needs [Rep.quotientToInvariantsFunctor]) |
+
+  How: private rfl `quotientToInvariantsFunctor_obj` (G1), `dsimp only [ShortComplex.map_X₁, ShortComplex.map_X₃,
+  quotientToInvariantsFunctor_obj] at seam1 nat ⊢`, then the generic private `clean_square_of_presentations` (a 4-input
+  category-agnostic assembly lemma) applied by `exact`. The row still fails `.implicit` because the STATEMENT mixes
+  `Rep.quotientToInvariants T.X₃ P` (deflation leg) and `(T.map (quotientToInvariantsFunctor P)).X₃` (δ hT') in the implicit
+  object of `≫` -- the same statement-level row the three sibling theorems of this module carry (needs =
+  [Rep.quotientToInvariantsFunctor], undeclared, unchanged). Seamcheck at gate settings: the row is uncaptured (`.default`
+  recording hits 400000 hb; recorded superset names kernelBridgeNegOne/tateZeroCokernelIso) but `blockours: OK` (9.3 s), so
+  `port_gate_check.py seams` -> hidden ours 0. No CFT definition tagged, no verdict file needed.
+  Undeclared rows with non-empty needs_ours: before 0 (the row was declared), after 1 recorded-superset row cleared by blockours OK.
+
+  Lessons:
+  - Next time a stacked `respectTransparency`+`maxHeartbeats` pair guards an `rw` ladder through a functor-object spelling
+    clash, factor the ladder into a category-agnostic private lemma (objects as variables) and apply it by `exact`: the clash is
+    then met once by unification and the cost fell 800000 -> 41150 heartbeats here.
+  - Watch for statement-level seams: if the theorem's own type mixes two object spellings (seamcheck `ARG` errors on sibling
+    rows), no proof can make the row pass `.implicit`; removing the flag is a RELOCATION (rename the key to `::upstream::`), not a reduction.
+  - For an uncaptured row whose recorded superset names `ours` constants, run seamcheck with the gate's
+    `--uncaptured-ours-check-units 1000000 --cache none` locally: `blockours: OK` is what clears it (worker default runs omit it).
+  - `hbprof.py` printed "no profiler tree found" on a theorem preceded by a `/- … -/` (non-doc) comment; a scratch copy with
+    `#count_heartbeats in` works.
+  harvested: port-slab-19-finalize

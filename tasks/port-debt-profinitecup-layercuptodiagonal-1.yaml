@@ -1,0 +1,112 @@
+schema_version: '1'
+id: port-debt-profinitecup-layercuptodiagonal-1
+title: 'Debt reduction: CFT.ProfiniteCup.LayerCupToDiagonal — 2 set_option, 0 erw: lift tateCupOfDiagonal rewrite to morphism
+  level, then distribute'
+status: complete
+priority: default
+depends_on: []
+summary: LayerCupToDiagonal has 2 `respectTransparency` flags, 0 erw, 0 change — both on the element-wise bridges `profiniteLayerCup(Pos)_tmul_eq_tateCupOfDiagonal`.
+  Each flag exists only because `rw [tateCup_eq_tateCupOfDiagonal D]` fires under a `.hom (x ⊗ₜ y)` application, forcing `.implicit`-transparency
+  carrier/degree matching. The honest fix (TechDebt §8 "install a spelling you control") is to prove the identity at the MORPHISM
+  level first via `rw [profiniteLayerCup(Pos), tateCup_eq_tateCupOfDiagonal D]; rfl` at standard transparency — a verbatim
+  transplant of the gate-clean `CompatDeltaBothPosDisc.profiniteLayerCup_eq_tateCupOfDiagonal` (zero set_option, zero annotations)
+  and `Basic.profiniteLayerCupPos_apply` — then distribute `.hom` on `x ⊗ₜ y` with standard apply simp lemmas. No new tags,
+  no statement change; target 2 → 0 flags.
+description: |
+  ## Debt-reduction task `port-debt-profinitecup-layercuptodiagonal-1`
+
+  **Module:** `CFT/ProfiniteCup/LayerCupToDiagonal.lean` (landed; integration branch `port/cft`)
+  **Counts before:** 2 scoped-core `set_option` (both `backward.isDefEq.respectTransparency false`), 0 `erw`, 0 `change`. (155 lines, 2 theorems.)
+  **Edison's principle (F40):** porting is the priority; idle slots reduce `set_option`/`erw` on landed modules, and reduction is NOT hiding the debt — a flag is reduced only when the line is gone AND the proof is honest at standard transparency.
+
+  ### The no-hiding test (every bullet must hold)
+  - No `change`/`show`-only bridge replacing the flag — the module's `change` count (0) must not rise.
+  - No `erw`<->flag swap, and no marker moved onto a definition (`tateCup` is `Exists.choose`, verdict *difficult* — do not tag it).
+  - No file-level `set_option`, no `sorry`, no `simp`/`unfold` of our own `def` that seamcheck then reports as a hidden `ours` seam (use the equation-lemma `rw`, not a delta `simp only [profiniteLayerCup]`, per §F41).
+  - No statement/hypothesis change: `python3 scripts/port_gate_check.py sigdiff port/cft` on the module must print `rule 5 OK` (both conclusions are consumed element-wise by `CompatLayerDeltaBothSeamPosCts.lean`).
+  - Every site either disappears, or ends with a recorded cause the ledger holds (`upstream` naming a Mathlib decl, or `construction` whose definitions have `dashboard/definitions/` verdicts).
+
+  ### Inventory (both sites)
+  | Line | Declaration | Kind | Why the flag is load-bearing today |
+  |---|---|---|---|
+  | 72 | `profiniteLayerCupPos_tmul_eq_tateCupOfDiagonal` (p,q ≥ 1) | respectTransparency | `simp only [profiniteLayerCupPos, profiniteLayerCup, …]` then `rw [tateCup_eq_tateCupOfDiagonal D]` fires the morphism equation `tateCup = tateCupOfDiagonal D` on the `tateCup …` subterm **under a `.hom (x ⊗ₜ y)` application**; the `ConcreteCategory.hom` coercion forces `.implicit`-transparency unification of the degree objects (`p.toNat` vs `p`, `(p+q).toNat` vs `p+q`) and `quotientToInvariants` carriers, which only hold at `.default`. |
+  | 116 | `profiniteLayerCup_tmul_eq_tateCupOfDiagonal` (i arb, m ≥ 1, i+m ≥ 1) | respectTransparency | Same mechanism, one tensor leg simpler (the A-factor is already a Tate class `x`). |
+
+  Both sites already carry `construction` annotations from `port-profinitecup-l27-1` (needs: `tateCup` difficult, `cyclesCup`/`linearYonedaCupHomology`/`tateComplexIsoLinearYoneda`/`tensorCoeff` api-lemma). Those annotations' own note names the fix: *"the residual needs `profiniteLayerCup`'s body rebuilt as a term with an `_eq` API lemma."* This task executes that.
+
+  ### Why this is reducible (precedent, not speculation)
+  - **`CompatDeltaBothPosDisc.lean` has ZERO `set_option` and ZERO annotations** (gate-clean), yet its `profiniteLayerCup_eq_tateCupOfDiagonal` (line 93) proves a **morphism-level** identity by `rw [profiniteLayerCup, CFT.Cup.tateCup_eq_tateCupOfDiagonal D]; rfl` at standard transparency. (Confirmed: its statement spells the coefficient as `fixedTensorPairing A B C φ` and still closes by `rfl`; our target spells it directly as `tensorCoeff A B W ≫ fixedRepMap (A ⊗ B) C φ W`, which is *literally* `profiniteLayerCup`'s body, so our morphism `rfl` is strictly easier.)
+  - **`Basic.lean`** proves `profiniteLayerCup_eq_map` (1331) and `profiniteLayerCupPos_apply` (2256) — both unfold `profiniteLayerCup`/`profiniteLayerCupPos` and distribute `.hom` on `x ⊗ₜ y` — **flag-free** (nearest `set_option` is 1490, scoped to a different lemma; both defs carry `@[implicit_reducible]` at 1298/2210, which is why unfolding them is not a hidden-ours seam).
+  - The only difference in our two theorems is that the current proof rewrites `tateCup_eq_tateCupOfDiagonal` *under* the `.hom` application. TechDebt Part I §8 prescribes exactly this situation: *"install a spelling you control, then rewrite against your own term."* Lift the rewrite to the morphism level, then distribute `.hom` with standard apply lemmas.
+
+  ### Grouped plan (ordered by yield)
+  1. **Enabler — morphism-level bridge identities (sites 72 + 116).** For each theorem, first establish a `have hmor : profiniteLayerCup(Pos) A B C φ … = <explicit tensorHom(…) ≫ tateCupOfDiagonal D A' B' C' (tensorCoeff A B W ≫ fixedRepMap (A ⊗ B) C φ W) … ≫ eqToHom ≫ iso.hom>`, proved by `rw [profiniteLayerCup(Pos), tateCup_eq_tateCupOfDiagonal D]` then `rfl`, at **standard** transparency (verbatim transplant of `CompatDeltaBothPosDisc`). The LayerCupToDiagonal statements already spell the coefficient as `tensorCoeff A B W ≫ fixedRepMap (A ⊗ B) C φ W` — exactly what the body produces — so the terminal `rfl` needs no coefficient reconciliation. Use `rw [profiniteLayerCup]` (equation lemma), never `simp only [profiniteLayerCup]`.
+  2. **Tate-first distribution (site 116)** — do first (simpler). `rw [hmor]`, then `simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.hom_id, LinearMap.id_apply]` (plus an `eqToHom` hom-apply lemma if an `eqToHom.hom` residue remains) to match the already-distributed RHS. Delete the line-116 `set_option`.
+  3. **Both-positive distribution (site 72).** Same, one leg heavier: `profiniteLayerCupPos = tensorHom(iso.inv ≫ eqToHom, 𝟙) ≫ profiniteLayerCup`, so the A-leg also carries `(iso.inv ≫ eqToHom).hom`, matching the RHS's `eqToHom.hom (iso.inv.hom x)`. Delete the line-72 `set_option`.
+
+  ### Procedure
+  1. Read TechDebt Part I **§8** (Defeq & transparency — "show beats rw", "install a spelling you control"), **§10** (preference order for erw/flag fixes), **§13** (proof golf), and **§F40/§F41** first.
+  2. Open `CompatDeltaBothPosDisc.lean` (lines ~93–120) and `Basic.lean` (`profiniteLayerCup_eq_map` 1331, `profiniteLayerCupPos_apply` 2256) as the working templates.
+  3. Work group by group (enabler folded into each theorem's proof). After each group:
+     - `lake build CFT.ProfiniteCup.LayerCupToDiagonal`
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCup.LayerCupToDiagonal` and read the hidden/declared rows — hidden `ours` must be 0; a removed flag must drop its declared row, not relocate it.
+  4. For any definition you tag `@[implicit_reducible]` or give a new `_apply`/`_eq` API lemma, write one `dashboard/definitions/<Def>.json` verdict file stamped `task: port-debt-profinitecup-layercuptodiagonal-1`. (Expected here: **no new tags needed** — `profiniteLayerCup`, `profiniteLayerCupPos`, `tateCupOfDiagonal`, `fixedRepMap`, `tateCohomologyIsoGroupCohomology` are already tagged; `tensorCoeff` is api-lemma; `tateCup` is difficult and must stay untagged. If you add a reusable morphism `_eq` lemma, that is an API lemma, not a definition verdict — no definitions file required unless you tag a def.)
+  5. `python3 dashboard/tools/sweep_erw.py run --files CFT/ProfiniteCup/LayerCupToDiagonal.lean` is allowed only AFTER tags/API lemmas land, to demote anything they freed — there are 0 `erw` here, so expect not to need it.
+  6. Remove the two `set_option` lines only once the proof compiles without them. Run the staging gate (`GATE` = `bash scripts/port-gate.sh`; orchestrator/pre-merge form `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh`, §F42) and `sigdiff` (`python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCup/LayerCupToDiagonal.lean`).
+
+  ### Exit criteria
+  - Module green (`lake build CFT.ProfiniteCup.LayerCupToDiagonal`).
+  - GATE PASS; `sigdiff` prints `rule 5 OK`.
+  - seamcheck hidden `ours` = 0 (and list any undeclared rows with non-empty `needs_ours`, §F43).
+  - `set_option` count strictly lower (target 2 → 0); `erw` unchanged at 0; `change` not higher than 0. Any site that must remain gets an `upstream`/`construction` annotation whose definitions carry verdicts.
+  - Notes record before/after counts and a per-site outcome table (line → removed / annotated-with-cause), plus a `Lessons:` block of 1–5 bullets.
+
+  ### If a session runs out
+  Commit the green work (whatever groups are done and build clean), leave the task status open, and write `notes:` capturing: which sites are removed vs still flagged, the exact failing step if a morphism `rfl` did not close, and the before/after counts so far. Do not delete a flag whose proof is not yet green.
+
+  ### Expected Lessons seed
+  - Element-wise `(f).hom (x ⊗ₜ y)` bridges that `rw` a morphism equation under `.hom` are the canonical §8 case: lift to a morphism `have`, then distribute — the flag is an artifact of rewriting under the coercion, not real debt.
+  - `CompatDeltaBothPosDisc` is the gate-clean reference shape for `profiniteLayerCup = … tateCupOfDiagonal …`.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCup/LayerCupToDiagonal.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  2026-10-08 (worker, port-debt-profinitecup-layercuptodiagonal-1): DONE. Counts before → after:
+  set_option_core 2 → 0, respectTransparency 2 → 0, erw 0 → 0, change 0 → 0. seamcheck: 2 checked, 2 OK
+  (hidden ours 0, declared 0). Both `construction` annotations removed from dashboard/annotations.json
+  (no marker left to annotate; nothing RELOCATED — the rows pass the .implicit re-check outright).
+  No tags, no new API lemmas, no definitions verdict files, no statement change (sigdiff rule 5 OK).
+  Per-site outcome:
+  | Line (before) | Declaration | Outcome |
+  |---|---|---|
+  | 72 | profiniteLayerCupPos_tmul_eq_tateCupOfDiagonal | removed: `have hmor` (morphism form, two tensorHom legs) by `rw [profiniteLayerCupPos, profiniteLayerCup, tateCup_eq_tateCupOfDiagonal D]`; then `rw [hmor]; simp only [ModuleCat.hom_comp, LinearMap.comp_apply]; rw [tensorHom_tmul, tensorHom_tmul]; rfl` |
+  | 116 | profiniteLayerCup_tmul_eq_tateCupOfDiagonal | removed: same shape, one tensorHom leg |
+  Diagnosis of the first attempt (kept for the record): with the morphism `have` in place but the old
+  closing `simp only [hom_comp, comp_apply, tensorHom_tmul, hom_id, id_apply]`, both rows still FAILED
+  seamcheck (hidden ours: linearYonedaCupHomology, err `ARG of_eq_true (eq_self …)`): the seam was simp's
+  `eq_self` closure, not the morphism rewrite (standalone `hmor` lemmas checked OK). `with_implicit simp only`
+  elaborates yet produces the same failing term. Replacing the `tensorHom_tmul`/`hom_id`/`id_apply` simp
+  step with `rw [tensorHom_tmul]` (once per leg) + `rfl` passes (`seam_rfl` probe: OK-IMPLICIT).
+  Side observation: `tateCupOfDiagonal`'s codomain carries `CFT.Cup.fintypeOfFiniteCochainDescent`
+  (`Fintype.ofFinite`) while `tateCohomologyIsoGroupCohomology`/`eqToHom` use `instFintypeQuotientOpenNormal`;
+  the statements are only type-correct up to that instance defeq, which the rw/rfl route tolerates.
+  Lessons:
+  - Next time a simp-closed goal still FAILS seamcheck with `ARG of_eq_true (eq_self …)`, the seam is simp's
+    closing `eq_self` defeq check, not the rewrites: stop the simp before the last normalisation and finish
+    with `rw [lemma]` + `rfl` (verify with `seam_rfl` from dashboard/tools/seamprobe.lean).
+  - Watch for: `with_implicit simp only …` elaborating is NOT evidence the produced term passes seamcheck —
+    simp's `eq_self` closure still emitted a default-level term (measured: tmp lemma with `with_implicit simp`
+    failed seamcheck identically).
+  - Next time, bisect a hidden seam by adding temporary standalone lemmas for each proof stage to the module
+    and running `seamcheck.py --cache none` (one ~20 s run per round) — it localised this one in two rounds.
+  - `rw [ModuleCat.MonoidalCategory.tensorHom_tmul]` rewrites only one of two differently-instantiated
+    `tensorHom` legs; list it once per leg.
+  harvested: port-slab-19-finalize

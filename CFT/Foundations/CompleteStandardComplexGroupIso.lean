@@ -86,7 +86,64 @@ lemma completeAugmentation_toLinearMap_eq_toDual
           (∑ s : Fin 1 → G, MonoidAlgebra.single s 1) (MonoidAlgebra.single j 1)
   rw [hL, hR]
 
-set_option backward.isDefEq.respectTransparency false in
+/-- The **all-ones vector** `∑_c single c 1 ∈ k[Fin 1 → G]` (the sum of all
+standard basis vectors), the self-dual counterpart of the augmentation covector
+`ε = ∑_s δ_s` under `Rep.ofMulActionDualIso`. -/
+noncomputable def allOnes (k G : Type u) [CommRing k] [Group G] [Finite G]
+    [DecidableEq G] : MonoidAlgebra k (Fin 1 → G) :=
+  ∑ c : (Fin 1 → G), MonoidAlgebra.single c 1
+
+omit [Finite G₁] [DecidableEq G₁] in
+/-- Applying a `Rep`-isomorphism's inverse to the image of a vector under its
+forward map returns the vector. -/
+private theorem iso_inv_hom_apply {A B : Rep k G₁} (i : A ≅ B) (v : A) :
+    i.inv.hom (i.hom.hom v) = v := by
+  simp
+
+/-- **The dual of the all-ones vector is the augmentation covector.**  Under the
+self-duality `Rep.ofMulActionDualIso` (`Module.Basis.toDual` for the standard
+basis), the all-ones vector `∑_c single c 1` maps to the augmentation
+(sum-of-coordinates) covector `ε`. -/
+theorem toDual_allOnes {G : Type u} [Group G] [Finite G] [DecidableEq G] :
+    (MonoidAlgebra.basis (Fin 1 → G) k).toDual (allOnes k G)
+      = (completeAugmentation k G).hom.toLinearMap := by
+  rw [allOnes]
+  exact (completeAugmentation_toLinearMap_eq_toDual G).symm
+
+/-- The degree-`0` reindexing `resDiagCongr e 1` (i.e. `lmapDomain (relabelPi e 1)`)
+carries the all-ones vector for `G₂` onto the all-ones vector for `G₁`, since it
+reindexes the standard basis along the bijection `relabelPi e 1`. -/
+theorem lmapDomain_allOnes (e : G₁ ≃* G₂) :
+    MonoidAlgebra.mapDomainLinearMap k k (relabelPi e 1) (allOnes k G₂) = allOnes k G₁ := by
+  rw [allOnes, map_sum, allOnes]
+  simp only [MonoidAlgebra.mapDomainLinearMap_single]
+  exact Equiv.sum_comp (relabelPi e 1) (fun t => MonoidAlgebra.single t (1 : k))
+
+/-- **The relabeled dual of the augmentation is the augmentation.**  The
+degree-`(-1)` reindexing `resDualDiagCongr e 0` (the `k`-linear transpose of the
+degree-`0` reindexing through the self-duality `dualStandardComplex_xIso`) carries
+the `G₂`-augmentation covector `ε_{G₂}` onto `ε_{G₁}`: it is the transpose of
+`lmapDomain_allOnes` via `toDual_allOnes`. -/
+theorem resDualDiagCongr_augmentation (e : G₁ ≃* G₂) :
+    (resDualDiagCongr e 0).hom.hom.toLinearMap
+        ((completeAugmentation k G₂).hom.toLinearMap)
+      = (completeAugmentation k G₁).hom.toLinearMap := by
+  rw [resDualDiagCongr_hom]
+  have hsymm : (dualStandardComplex_xIso k G₂ 0).hom.hom.toLinearMap
+        ((completeAugmentation k G₂).hom.toLinearMap) = allOnes k G₂ := by
+    rw [dualStandardComplex_xIso_hom, ← toDual_allOnes, ← Rep.ofMulActionDualIso_hom_hom_apply]
+    exact iso_inv_hom_apply _ _
+  change (dualStandardComplex_xIso k G₁ 0).inv.hom.toLinearMap
+      ((resDiagCongr e 1).hom.hom.toLinearMap
+        (((Rep.resFunctor e.toMonoidHom).map (dualStandardComplex_xIso k G₂ 0).hom).hom.toLinearMap
+          ((completeAugmentation k G₂).hom.toLinearMap))) = _
+  rw [Rep.resMap_hom_toLinearMap, hsymm,
+    show (resDiagCongr e 1).hom.hom.toLinearMap (allOnes k G₂)
+      = MonoidAlgebra.mapDomainLinearMap k k (relabelPi e 1) (allOnes k G₂) from rfl,
+    lmapDomain_allOnes, dualStandardComplex_xIso_inv]
+  change (Rep.ofMulActionDualIso (Fin 1 → G₁)).hom.hom (allOnes k G₁) = _
+  rw [Rep.ofMulActionDualIso_hom_hom_apply, toDual_allOnes]
+
 /-- **Norm-covector transport.**  The negative-half degree-`0` reindexing
 `resDualDiagCongr e 0` carries the `G₂`-augmentation covector `ε_{G₂}` onto the
 `G₁`-augmentation covector `ε_{G₁}`.  Expressing each covector as `toDual` of the
@@ -95,24 +152,8 @@ through the self-duality `dualStandardComplex_xIso`, this is the invariance of t
 norm element under reindexing the group by the bijection `e` (cf. `norm_res`). -/
 lemma relabelCompleteSeamSquare_norm_covector (e : G₁ ≃* G₂) :
     (resDualDiagCongr e 0).hom.hom.toLinearMap ((completeAugmentation k G₂).hom.toLinearMap)
-      = (completeAugmentation k G₁).hom.toLinearMap := by
-  rw [resDualDiagCongr_hom, Rep.hom_comp_toLinearMap, Rep.hom_comp_toLinearMap,
-    Rep.resMap_hom_toLinearMap]
-  simp only [LinearMap.comp_apply, Representation.IntertwiningMap.toLinearMap_apply]
-  -- Step 1: the forward `xIso` for `G₂` sends the covector to `toDualEquiv.symm`
-  -- of it, whereupon the covector can be safely expanded to `toDual N₂`.
-  erw [dualStandardComplex_xIso_hom_hom_apply]
-  rw [completeAugmentation_toLinearMap_eq_toDual (k := k) G₂,
-    ← Module.Basis.toDualEquiv_apply, LinearEquiv.symm_apply_apply]
-  -- Step 2: reindex the norm element along `e` (`relabelPi e 1` is a bijection).
-  rw [map_sum,
-    Fintype.sum_equiv (relabelPi e (0 + 1))
-      (fun s => (resDiagCongr e (0 + 1)).hom.hom (MonoidAlgebra.single s (1 : k)))
-      (fun t => MonoidAlgebra.single t (1 : k))
-      (fun s => resDiagCongr_hom_single e (0 + 1) s 1)]
-  -- Step 3: the inverse `xIso` for `G₁` sends `N₁` to `toDual N₁`.
-  rw [dualStandardComplex_xIso_inv_hom_apply]
-  rw [completeAugmentation_toLinearMap_eq_toDual (k := k) G₁]
+      = (completeAugmentation k G₁).hom.toLinearMap :=
+  resDualDiagCongr_augmentation e
 
 /-- **Norm-seam invariance under relabeling.**  The positive-half degree-`0`
 reindexing `resDiagCongr e 1` carries the `G₁`-norm seam `∂₀ = ε ≫ μ` onto the
@@ -181,39 +222,6 @@ noncomputable def resTrivialIso (e : G₁ ≃* G₂) :
     (Rep.resFunctor e.toMonoidHom).obj (Rep.trivial k G₂ k) ≅ Rep.trivial k G₁ k :=
   Iso.refl _
 
-/-- The **all-ones vector** `∑_c single c 1 ∈ k[Fin 1 → G]` (the sum of all
-standard basis vectors), the self-dual counterpart of the augmentation covector
-`ε = ∑_s δ_s` under `Rep.ofMulActionDualIso`. -/
-noncomputable def allOnes (k G : Type u) [CommRing k] [Group G] [Finite G]
-    [DecidableEq G] : MonoidAlgebra k (Fin 1 → G) :=
-  ∑ c : (Fin 1 → G), MonoidAlgebra.single c 1
-
-omit [Finite G₁] [DecidableEq G₁] in
-/-- Applying a `Rep`-isomorphism's inverse to the image of a vector under its
-forward map returns the vector. -/
-private theorem iso_inv_hom_apply {A B : Rep k G₁} (i : A ≅ B) (v : A) :
-    i.inv.hom (i.hom.hom v) = v := by
-  simp
-
-/-- **The dual of the all-ones vector is the augmentation covector.**  Under the
-self-duality `Rep.ofMulActionDualIso` (`Module.Basis.toDual` for the standard
-basis), the all-ones vector `∑_c single c 1` maps to the augmentation
-(sum-of-coordinates) covector `ε`. -/
-theorem toDual_allOnes {G : Type u} [Group G] [Finite G] [DecidableEq G] :
-    (MonoidAlgebra.basis (Fin 1 → G) k).toDual (allOnes k G)
-      = (completeAugmentation k G).hom.toLinearMap := by
-  rw [allOnes]
-  exact (completeAugmentation_toLinearMap_eq_toDual G).symm
-
-/-- The degree-`0` reindexing `resDiagCongr e 1` (i.e. `lmapDomain (relabelPi e 1)`)
-carries the all-ones vector for `G₂` onto the all-ones vector for `G₁`, since it
-reindexes the standard basis along the bijection `relabelPi e 1`. -/
-theorem lmapDomain_allOnes (e : G₁ ≃* G₂) :
-    MonoidAlgebra.mapDomainLinearMap k k (relabelPi e 1) (allOnes k G₂) = allOnes k G₁ := by
-  rw [allOnes, map_sum, allOnes]
-  simp only [MonoidAlgebra.mapDomainLinearMap_single]
-  exact Equiv.sum_comp (relabelPi e 1) (fun t => MonoidAlgebra.single t (1 : k))
-
 omit [DecidableEq G₁] [DecidableEq G₂] in
 /-- **Augmentation covering square.**  The degree-`0` component
 `(relabelStandardComplexHom e).f 0 = (resDiagCongr e 1).hom` of the relabel chain
@@ -253,31 +261,6 @@ theorem relabelCompleteAugmentationSquare (e : G₁ ≃* G₂) :
           ((completeAugmentation k G₂).hom.toLinearMap (MonoidAlgebra.single c (1 : k)))
   rw [haug, haug]
   rfl
-
-/-- **The relabeled dual of the augmentation is the augmentation.**  The
-degree-`(-1)` reindexing `resDualDiagCongr e 0` (the `k`-linear transpose of the
-degree-`0` reindexing through the self-duality `dualStandardComplex_xIso`) carries
-the `G₂`-augmentation covector `ε_{G₂}` onto `ε_{G₁}`: it is the transpose of
-`lmapDomain_allOnes` via `toDual_allOnes`. -/
-theorem resDualDiagCongr_augmentation (e : G₁ ≃* G₂) :
-    (resDualDiagCongr e 0).hom.hom.toLinearMap
-        ((completeAugmentation k G₂).hom.toLinearMap)
-      = (completeAugmentation k G₁).hom.toLinearMap := by
-  rw [resDualDiagCongr_hom]
-  have hsymm : (dualStandardComplex_xIso k G₂ 0).hom.hom.toLinearMap
-        ((completeAugmentation k G₂).hom.toLinearMap) = allOnes k G₂ := by
-    rw [dualStandardComplex_xIso_hom, ← toDual_allOnes, ← Rep.ofMulActionDualIso_hom_hom_apply]
-    exact iso_inv_hom_apply _ _
-  change (dualStandardComplex_xIso k G₁ 0).inv.hom.toLinearMap
-      ((resDiagCongr e 1).hom.hom.toLinearMap
-        (((Rep.resFunctor e.toMonoidHom).map (dualStandardComplex_xIso k G₂ 0).hom).hom.toLinearMap
-          ((completeAugmentation k G₂).hom.toLinearMap))) = _
-  rw [Rep.resMap_hom_toLinearMap, hsymm,
-    show (resDiagCongr e 1).hom.hom.toLinearMap (allOnes k G₂)
-      = MonoidAlgebra.mapDomainLinearMap k k (relabelPi e 1) (allOnes k G₂) from rfl,
-    lmapDomain_allOnes, dualStandardComplex_xIso_inv]
-  change (Rep.ofMulActionDualIso (Fin 1 → G₁)).hom.hom (allOnes k G₁) = _
-  rw [Rep.ofMulActionDualIso_hom_hom_apply, toDual_allOnes]
 
 /-- The coaugmentation `μ = ε^*` sends `1 ∈ k` to the augmentation covector. -/
 private theorem completeCoseam_one {G : Type u} [Group G] [Finite G] :

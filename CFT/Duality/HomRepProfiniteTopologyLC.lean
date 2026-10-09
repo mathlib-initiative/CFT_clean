@@ -115,7 +115,6 @@ private noncomputable def eLC :
     Additive ↥(homRepProfiniteGrp A C hlc i hi) ≃+ ↥(tateProfinite (homRep A C) i) :=
   tateProfiniteAddEquivLC (homRep A C) hlc i hi
 
-set_option backward.isDefEq.respectTransparency false in
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 include hSrc in
 /-- **The source incarnation `eM` agrees with the level-compact transport equiv**
@@ -143,19 +142,15 @@ theorem eSrc_eq_eLC (x : Additive ↥(homRepProfiniteGrp A C hlc i hi)) :
     intro v
     simp only [eqE, tateProfiniteπ, LinearEquiv.coe_toAddEquiv, LinearEquiv.coe_addEquiv_apply,
       Iso.toLinearEquiv_apply, eqToIso.hom, ConcreteCategory.comp_apply]
-    rfl
   rw [hπ, hπ]
   -- LHS via `hSrc`; RHS via the level-compact projection law `tateProfiniteπ_eq_limitπ_LC`;
-  -- the two shared limit diagrams coincide (`homRepDiagram_eq_tateProfiniteDiagramLC`), which
-  -- is visible at implicit transparency since every layer wrapper is `implicit_reducible`.
-  change tateProfiniteπ (homRep A C) i hi U (eM x)
-    = tateProfiniteπ (homRep A C) i hi U (tateProfiniteAddEquivLC (homRep A C) hlc i hi x)
+  -- `rw [eLC]` exposes the transport through `eLC`'s equation lemma; the two shared limit
+  -- diagrams coincide (`homRepDiagram_eq_tateProfiniteDiagramLC`), closed by the final `rfl`.
   have hL := hSrc U (Additive.toMul x)
   rw [ofMul_toMul] at hL
-  rw [hL, tateProfiniteπ_eq_limitπ_LC (homRep A C) hlc i hi U, AddEquiv.symm_apply_apply]
+  rw [hL, eLC, tateProfiniteπ_eq_limitπ_LC (homRep A C) hlc i hi U, AddEquiv.symm_apply_apply]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 include hSrc in
 /-- **Source incarnation is continuous onto the level-compact topology**
@@ -173,10 +168,9 @@ theorem eSrc_continuous_toLC :
   refine h.congr ?_
   intro w
   -- `h.symm w = eLC w = eM w`
-  change (tateProfiniteAddEquivLC (homRep A C) hlc i hi) w = eM w
+  rw [tateProfiniteHomeomorphProfiniteGrpLC_symm_apply]
   exact (eSrc_eq_eLC A C hlc i hi eM hSrc w).symm
 
-set_option backward.isDefEq.respectTransparency false in
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 include hSrc in
 /-- **Inverse of the source incarnation is continuous out of the level-compact
@@ -190,7 +184,6 @@ theorem eSrc_symm_continuous_ofLC :
   refine h.congr ?_
   intro v
   -- `h v = eLC.symm v = eM.symm v`
-  change (tateProfiniteAddEquivLC (homRep A C) hlc i hi).symm v = eM.symm v
   have hv : eM.symm v = (eLC A C hlc i hi).symm v := by
     have hforward : eLC A C hlc i hi (eM.symm v) = v := by
       rw [← eSrc_eq_eLC A C hlc i hi eM hSrc]; exact eM.apply_symm_apply v
@@ -198,7 +191,7 @@ theorem eSrc_symm_continuous_ofLC :
         = (eLC A C hlc i hi).symm (eLC A C hlc i hi (eM.symm v)) :=
             ((eLC A C hlc i hi).symm_apply_apply _).symm
       _ = (eLC A C hlc i hi).symm v := by rw [hforward]
-  rw [hv]
+  rw [hv, tateProfiniteHomeomorphProfiniteGrpLC_apply]
   rfl
 
 end SourceIncarnation

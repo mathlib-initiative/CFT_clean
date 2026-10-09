@@ -1,0 +1,158 @@
+schema_version: '1'
+id: port-debt-cup-diagonalchainplusminusboundary-1
+title: 'Debt reduction: CFT/Cup/DiagonalChainPlusMinusBoundary.lean — 0 set_option, 2 erw: restate phiNonneg/eqToHom termIso-single
+  lemmas at the goal spelling'
+status: complete
+priority: default
+depends_on: []
+summary: 'The landed module CFT/Cup/DiagonalChainPlusMinusBoundary.lean carries 0 scoped core set_option, 2 erw, and 0 change.
+  Both erw sites sit in `term2_reindexDiag_boundary_termIso_inv_single` (lines 235, 242) and are the same pathology: the basis-single
+  tuple lives at a `Fin (termEntries ↑a) → H` carrier while the source lemma (`phiNonneg_hom_termIso_inv_single`, `eqToHom_termIso_inv_single''`)
+  is stated at the literal `Fin (a+1) → H` (or vice-versa), defeq only through `termEntries_ofNat` (rfl), so `rw`/kabstract
+  misses on the `Rep.ofMulAction` carrier object and `erw`''s default-transparency whnf is needed. All involved defs (termEntries,
+  termIso, phiNonneg, phiNonnegBasis) are already `@[implicit_reducible]` with verdicts, so this is not a tagging job: the
+  honest fix is an API lemma at the goal''s spelling — a primed `_single''` restatement that delegates to the original by
+  defeq — turning each `erw` into a plain `rw`. This is the exact recipe TechDebt §10 records for the "BUMP (A.1): tuple typed
+  Fin (termEntries ↑p)" comment (port-cup-l08-2), with the in-tree precedent `phiMinusPlus_hom_termIso_inv_single''`.'
+description: |
+  # Debt-reduction task `port-debt-cup-diagonalchainplusminusboundary-1`
+
+  **Module:** `CFT/Cup/DiagonalChainPlusMinusBoundary.lean` (landed; 340 lines; integration branch `port/cft`)
+  **Counts before:** scoped core `set_option … in` = **0**  ·  `erw` = **2**  ·  `change` = **0**  (no `maxHeartbeats`/`maxRecDepth`, no `respectTransparency` flags)
+
+  > **Edison's principle (2026-10-03):** porting is the priority; idle agents reduce `set_option`/`erw` debt on landed modules, and **reduction is NOT hiding the debt** — a site counts as reduced only when the line is gone *and* the proof is honest at standard transparency.
+
+  **The no-hiding test (a reduction must pass all five):**
+  - The `erw` line is **gone**, replaced by a plain `rw`/`simp` that matches because of an API lemma at the goal's spelling, a `@[simp]` junction lemma, an `@[implicit_reducible]` tag + verdict, or a genuinely restructured proof — **not** an `erw`↔flag swap.
+  - **No** `change`/`show`-only bridge stands in for the removed `erw` (the dashboard counts `change` as soft debt; its count must **not rise** above 0).
+  - **No** `simp`/`unfold` of one of our own defs (`phiNonneg`, `termIso`, `phiNonnegBasis`, `termEntries`, `reindexDiag`) that seamcheck then reports as a hidden `ours` seam; no file-level option; no `sorry`; no marker moved onto a definition.
+  - **No** statement or hypothesis change: `python3 scripts/port_gate_check.py sigdiff port/cft CFT/Cup/DiagonalChainPlusMinusBoundary.lean` must print **`rule 5 OK`** (adding a *new* helper lemma in another file is fine; editing this theorem's statement is not).
+  - Every site that **stays** ends with a recorded reason the ledger can hold: an `upstream` annotation naming the Mathlib decl, or a `construction` annotation whose definitions have verdicts.
+
+  Both mechanical sweeps (TechDebt §C6, §C19) already removed every flag the compiler did not insist on, so each remaining site is load-bearing: this is proof/definition work under **PORT_STANDARD §3's per-definition budget (≤ 25 tool calls per definition)**, not a sweep.
+
+  ---
+
+  ## Inventory
+
+  Both `erw` live in the single theorem `CFT.Cup.term2_reindexDiag_boundary_termIso_inv_single`. They are the same pathology on opposite sides of the `termEntries ↑m = m + 1` defeq.
+
+  | # | Line | Declaration | Kind | Text | Why it's there |
+  |---|------|-------------|------|------|----------------|
+  | 1 | 235 | `term2_reindexDiag_boundary_termIso_inv_single` | erw | `erw [key]` where `key := phiNonneg_hom_termIso_inv_single k H ((↑n).toNat) (-1+1).toNat (fun i => c (Fin.cast … (Fin.cast … i)))` | Goal's `single` tuple sits at carrier `Fin (termEntries ↑(p+q)) → H` (from `termIso`); source lemma `phiNonneg_hom_termIso_inv_single` (DiagonalSeamSubstrate.lean:118) binds `σ : Fin (p+q+1) → H`. Defeq only via `termEntries_ofNat` (rfl); the `Rep.ofMulAction k H (Fin … → H)` carriers are defeq-not-syntactic, so `rw`/kabstract misses and `erw` whnf is needed. |
+  | 2 | 242 | `term2_reindexDiag_boundary_termIso_inv_single` | erw | `erw [eqToHom_termIso_inv_single' k H (↑((↑n).toNat)) (↑n) (by omega)]` | First tensor factor's single tuple is the LITERAL-typed `(phiNonnegBasis P Q σ).1 : Fin ((↑n).toNat + 1) → H` sitting at carrier `Fin (termEntries ↑((↑n).toNat)) → H`; source lemma `eqToHom_termIso_inv_single'` (Diagonal.lean:397) binds `c : Fin (termEntries a) → H`. Same defeq-not-syntactic carrier clash, opposite side. |
+
+  **Dashboard state (cite, do not rewrite):**
+  - Existing annotations (`dashboard/annotations.json`) for this module are three `upstream` seam records (cause `upstream`, `needs` = `finCongr` / `HMul.hMul`,`Quiver.Hom`) on `d_eqToHom_phiPlusMinus_int_single`, `phiPlusMinus_one_comp_dTensorOne_reindexDiag_termIso_inv_single`, and `term2_reindexDiag_boundary_termIso_inv_single` (task `port-cup-l09-1`, 2026-09-30). These are the respectTransparency seams, already judged upstream; leave them.
+  - Existing verdicts (`dashboard/definitions/`): `CFT.Cup.termEntries.json`, `CFT.Cup.termIso.json`, `CFT.Cup.phiNonneg.json`, `CFT.Cup.phiNonnegBasis.json`, `CFT.Cup.reindexDiag.json`, `CFT.Cup.phiPlusMinus.json`, `CFT.Cup.phiMinusPlus.json` — all `verdict: "tagged"` (`@[implicit_reducible]`). So **no new def tagging is expected**: every def in the clash is already reducible with a verdict; the lever is API-lemma work, and you cite these verdicts rather than add markers.
+
+  ---
+
+  ## Grouped plan (ordered by yield)
+
+  ### Group 1 — phiNonneg carrier (site 235) — do first
+  `phiNonneg_hom_termIso_inv_single` is stated at the literal `Fin (p+q+1)`; the goal carries `Fin (termEntries ↑(p+q))`. **No primed variant exists** (one does for `phiMinusPlus`: `phiMinusPlus_hom_termIso_inv_single'`, Diagonal.lean:536 — the template). Add to `CFT/Cup/DiagonalSeamSubstrate.lean`, next to the original:
+
+  ```lean
+  /-- Restatement of `phiNonneg_hom_termIso_inv_single` with the domain basis tuple
+  typed at the `termIso` carrier `Fin (termEntries (↑(p+q))) → H` (rather than the
+  literal `Fin (p+q+1)`), so a plain `rw` matches a goal single produced by
+  `(termIso ↑(p+q)).inv`. Defeq to the original by `termEntries_ofNat`. -/
+  lemma phiNonneg_hom_termIso_inv_single' (p q : ℕ)
+      (σ : Fin (termEntries ((p + q : ℕ) : ℤ)) → H) :
+      (phiNonneg k H p q).hom ((termIso k H (↑(p + q))).inv.hom (MonoidAlgebra.single σ (1 : k)))
+        = ((termIso k H (↑p)).inv.hom
+              (MonoidAlgebra.single (phiNonnegBasis (H := H) p q σ).1 (1 : k)))
+            ⊗ₜ[k] ((termIso k H (↑q)).inv.hom
+              (MonoidAlgebra.single (phiNonnegBasis (H := H) p q σ).2 (1 : k))) :=
+    phiNonneg_hom_termIso_inv_single k H p q σ
+  ```
+
+  NOTE on direction: this is the *mirror* of the template. The template `phiMinusPlus_hom_termIso_inv_single'` binds the LITERAL `Fin (p+1)` and delegates to its `termEntries`-typed original; here the ORIGINAL is literal-typed (`Fin (p+q+1)`) and this primed variant is the `termEntries`-typed one. Keep the binder as written above — do not copy the template's binder verbatim.
+
+  Then in the module replace `erw [key]` with `rw [phiNonneg_hom_termIso_inv_single' k H ((↑n:ℤ).toNat) (-1+1).toNat (fun i => c (Fin.cast … (Fin.cast … i)))]` (reuse `key`'s exact tuple). If the RHS binder-length spelling of `phiNonnegBasis … σ` needs `termEntries`-flavoured length to typecheck, keep it exactly as the original's RHS — the delegating proof forces agreement. (Confirm the arity in the binder matches what `rw` needs; adjust `(p+q : ℕ)` cast spelling if the goal uses `((↑n).toNat + (-1+1).toNat)`.)
+
+  ### Group 2 — eqToHom/termIso carrier (site 242)
+  `eqToHom_termIso_inv_single'` is at `Fin (termEntries a)`; the goal's single is the literal-typed `(phiNonnegBasis …).1 : Fin (m+1)`. Add to `CFT/Cup/Diagonal.lean`, beside `eqToHom_termIso_inv_single'` (line 397), a nonneg-literal restatement whose LHS single is at the literal `Fin (m+1)` carrier:
+
+  ```lean
+  /-- Nonneg-literal restatement of `eqToHom_termIso_inv_single'`: domain tuple at
+  the literal `Fin (m+1) → H` (matching `phiNonnegBasis`'s output type) rather than
+  `Fin (termEntries ↑m)`. Defeq to the primed lemma by `termEntries_ofNat`. -/
+  lemma eqToHom_termIso_inv_single_ofNat (m : ℕ) (b : ℤ) (h : (m : ℤ) = b)
+      (c : Fin (m + 1) → H) :
+      (eqToHom (show (X).X (↑m) = (X).X b by rw [h])).hom
+          ((termIso k H (↑m)).inv.hom (MonoidAlgebra.single c 1))
+        = (termIso k H b).inv.hom
+            (MonoidAlgebra.single (fun i => c (Fin.cast (by rw [h] : termEntries b = termEntries (↑m)) i)) 1) :=
+    eqToHom_termIso_inv_single' k H (↑m) b h c
+  ```
+
+  (Name `eqToHom_termIso_inv_single_ofNat` is free — only `eqToHom_termIso_inv_single_coeff`/`_coeff'` exist, in DiagonalChain.lean, with different RHS; no clash.) Then `rw [eqToHom_termIso_inv_single_ofNat k H ((↑n:ℤ).toNat) (↑n) (by omega)]`. **Fallback** (also §10-honest, use only if the restatement's RHS `Fin.cast` spelling fights the goal): `simp only [termEntries_ofNat]` on this subgoal to collapse the carrier to the literal, then plain `rw [eqToHom_termIso_inv_single']` — honest because `termEntries` is already `@[implicit_reducible]` with a verdict and `termEntries_ofNat` is its named `@[simp]` rfl branch lemma (not `simp only [termEntries]`/`unfold`), so it leaves no hidden ours seam; verify that with seamcheck.
+
+  ---
+
+  ## Procedure
+
+  1. **Read first:** TechDebt Part I §8 (defeq & transparency; "objects defeq but not syntactic"), §10 (`erw` removal recipe — note the "BUMP (A.1): tuple typed `Fin (termEntries ↑p)`" line at TechDebt.md:1687-1691: *grep Diagonal.lean/DiagonalSeamSubstrate for the primed `_single'` restatement; it turns the `erw` into a plain `rw` for free*, port-cup-l08-2), §13 (proof golf). Read the template `phiMinusPlus_hom_termIso_inv_single'` (Diagonal.lean:536) and the two source lemmas (`phiNonneg_hom_termIso_inv_single`, DiagonalSeamSubstrate.lean:118; `eqToHom_termIso_inv_single'`, Diagonal.lean:397).
+  2. **Work group by group**, group 1 then group 2. After each group:
+     - `lake build CFT.Cup.DiagonalChainPlusMinusBoundary` (and the file you added the helper to: `lake build CFT.Cup.DiagonalSeamSubstrate` / `CFT.Cup.Diagonal`).
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Cup.DiagonalChainPlusMinusBoundary` and read the `hidden`/`declared` rows: **hidden ours must stay 0** (its baseline; note the existing landed proof already uses `simp only [reindexDiag, …]` at line 220, covered by reindexDiag's verdict — confirm that row is unchanged, not newly hidden); per §F43 also list every undeclared row whose `needs_ours` is non-empty from the JSON (not just the gate line) and confirm none is newly introduced.
+     - `sweep_erw.py run --files CFT/Cup/DiagonalChainPlusMinusBoundary.lean` is permitted **only AFTER** the restatement lemmas exist, to demote any `erw` the new API freed; pass the exact file path (it re-tests every landed module whose path contains the substring otherwise).
+  3. **Verdicts / annotations:** the honest fix is API-lemma work and tags no new def, so cite the existing `termEntries`/`termIso`/`phiNonneg`/`phiNonnegBasis` verdicts rather than add markers. If — and only if — you end up tagging a def or the ledger requires it, write one `dashboard/definitions/<Def>.json` verdict with `task: port-debt-cup-diagonalchainplusminusboundary-1`, `tried`/`outcome`/`evidence`/`reason`/`date` (format: see `CFT.Cup.termEntries.json`). If a site must stay, record an `upstream` annotation (name the Mathlib decl, e.g. `finCongr`/`Fin.cast`) or a `construction` annotation whose defs have verdicts.
+  4. **Gate as the orchestrator does** (per §F42, since this module has ours-bearing rows): `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` — expect `GATE PASS`.
+
+  ## Exit criteria
+  - Module green: `lake build CFT.Cup.DiagonalChainPlusMinusBoundary` (and the two helper files) succeed.
+  - **GATE PASS** under `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh`.
+  - **hidden ours = 0** in seamcheck (and no new undeclared non-empty-`needs_ours` row, §F43).
+  - `set_option` and `erw` counts **strictly lower** (target: 0 and 0) **OR** every remaining site carries a cause the ledger can hold (upstream/construction-with-verdicts).
+  - `change` count **not higher** (stays 0).
+  - `python3 scripts/port_gate_check.py sigdiff port/cft CFT/Cup/DiagonalChainPlusMinusBoundary.lean` prints **`rule 5 OK`** (also run it on any other file you edited that was present at base).
+  - **Notes** record before/after counts (`grep -c 'set_option\|erw\|change'` or `python3 dashboard/generate.py`) and a per-site outcome table (site → fix applied → result), plus a **Lessons:** block of 1–5 bullets.
+
+  ## If a session runs out (PORT_STANDARD §3 budget, ≤ 25 tool calls/def)
+  Commit the green work (whatever groups compile green + gate-clean; branch first, do not push unless asked), leave the task status **open**, and write `notes:` with: which group(s) landed, the current `set_option`/`erw`/`change` counts, the exact `rw`/restatement that still fails and its error, and the next concrete step (e.g. "group 2 `Fin.cast` spelling in the restatement RHS still mismatches; try the `simp only [termEntries_ofNat]` fallback"). Never leave the module red or the gate failing on the integration branch.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Cup/DiagonalChainPlusMinusBoundary.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 0, "erw": 2, "change": 0, "heartbeats_or_recdepth": 0, "respectTransparency": 0}.
+
+  Session 2026-10-07 (worker, worktree_000671): DONE.
+  Counts CFT/Cup/DiagonalChainPlusMinusBoundary.lean before -> after: set_option_core 0 -> 0, erw 2 -> 0,
+  change 0 -> 0 (no flags, no file-level options, no sorry).
+  Per-site outcome:
+  | site | fix | result |
+  |------|-----|--------|
+  | 235 `erw [key]` | new API lemma `phiNonneg_hom_termIso_inv_single'` (CFT/Cup/DiagonalSeamSubstrate.lean, binder `Fin (termEntries ↑(p+q)) → H`, proof = the unprimed lemma by defeq); `have key := …'` then plain `rw [key]` | removed |
+  | 242 `erw [eqToHom_termIso_inv_single' …]` | new API lemma `eqToHom_termIso_inv_single_ofNat` (CFT/Cup/Diagonal.lean, tuple at literal `Fin (m+1) → H`, proof = primed lemma by defeq); plain `rw`, then `simp only [finCongr_apply, Function.comp_def]; rfl` closes the residual `Fin.cast`-vs-`finCongr` / `∘`-vs-lambda relabelling at implicit level (round 2: a bare default-level `rfl` there unfolded `finCongr` and failed the absorber test; it was erw's default-transparency rewrite, not its `with_reducible` trailing rfl, that had absorbed the relabelling) | removed |
+  No definitions tagged; cited existing verdicts (termEntries, termIso, phiNonneg, phiNonnegBasis: tagged).
+  seamcheck (3 modules): both new lemmas pass at .implicit; term2_reindexDiag_boundary_termIso_inv_single row
+  still fails on Mathlib-only needs (Eq.mpr, eqToHom, IntertwiningMap.comp/id, finCongr) — already covered by its
+  existing upstream annotation; hidden ours in the 3 modules = 1 (Diagonal::diagonalφ_counit_hom_single,
+  pre-existing, annotated, untouched). sigdiff rule 5 OK on all three files.
+  Lessons:
+  - Next time an `erw` exists only because a tuple's carrier is `Fin (termEntries ↑m)` vs literal `Fin (m+1)`, add a
+    one-line restatement lemma (proof term = original lemma) at the goal's spelling; it compiles instantly and seamchecks clean.
+  - After turning an erw into rw via a restatement lemma, a leftover `Fin.cast`-vs-`finCongr` / `∘`-vs-lambda goal closes
+    at implicit level with `simp only [finCongr_apply, Function.comp_def]; rfl`. A bare default-level `rfl` there unfolds
+    `finCongr` and fails the absorber test (`with_implicit rfl` fails) — always run the absorber test on new terminal closers.
+  - Do not write the token `erw` in comments inside a declaration body: seamcheck's `\berw\b` marker scan reads comments
+    and keeps reporting `weak_markers: ['erw']` for a site that no longer exists.
+  - Prototype helper lemmas inline in the consumer module first (one 5 s rebuild per try), then relocate to the
+    defining module once green; relocation into Diagonal.lean cost a ~12 min full rebuild (`lake build`, two 600 s calls).
+
+  Round 2 (reviewer feedback, same worktree): site 242 closer replaced by
+  `simp only [finCongr_apply, Function.comp_def]` + `rfl`; absorber test on the final text (both wrapped in
+  `with_implicit`, scratch copy under .lake/) compiles with no errors. Comments reworded (no `erw` token in the body).
+  seamcheck CFT.Cup.DiagonalChainPlusMinusBoundary: term2 row needs = [Eq.mpr, eqToHom, IntertwiningMap.comp,
+  IntertwiningMap.id], needs_ours = [], weak_markers = [] — `finCongr` is no longer needed by the row; the existing
+  upstream annotation (needs finCongr) is left untouched as instructed.
+  harvested: port-slab-19-finalize

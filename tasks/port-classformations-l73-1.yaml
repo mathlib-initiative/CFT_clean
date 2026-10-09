@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l73-1
 title: "Port 2 ClassFormations module(s), import level 73, slab 19: ReciprocityNakayama, TateLESFiveLemmaPackage"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l46-3, port-classformations-l48-1, port-classformations-l51-3, port-classformations-l70-1, port-classformations-l72-1, port-duality-l57-2, port-duality-l72-1, port-profinitecohomology-l07-3, port-profinitecohomology-l09-1]
 summary: "Port 2 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."
@@ -56,3 +56,33 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10-09 (worker, worktree_000667): both modules ported, green, gate-clean.
+  - ReciprocityNakayama: retired names repointed: `open CFT.ProfiniteCohomology (fixedRep)` dropped (unused;
+    map row `fixedRep` -> `Rep.quotientToInvariants`), `CFT.Foundations.tateCohomology` -> Mathlib root
+    `tateCohomology` (map row `Foundations.tateCohomology`). File-level `attribute [local instance]
+    Fintype.ofFinite` deleted outright (dead: the layer `Fintype` comes from the global quotient instance).
+    `hlc` of `abelianizedProj_recNakayamaMul` is unused by the proof; kept (sigdiff compares binder names)
+    with `have _ := hlc` -- listed for Edison. `[DecidableEq]` of the private `tnTargetDual_toAddEquiv_apply_eval`
+    kept with `set_option linter.unusedDecidableInType false in` (TechDebt §12 row).
+  - Tagged `@[implicit_reducible]`: `recNakayamaMap` (Reciprocity; composite of four named maps),
+    `colimitLayerιHom` (PontryaginColimitLimit; `colimit.ι ≫ eqToHom`), `ThetaResolutionVerticals.thetaA/F/R`
+    (TateLESFiveLemmaPackage; `thetaLeZeroCts` applied to structure fields). `recMul` seam removed with
+    `rw [recMul] at key` (equation lemma) instead of a `:= rfl` restatement.
+  - Declared seam: `layerPontryaginDualMulEquiv_eq_cofinalCodomainBridge` (`respectTransparency.types false`,
+    load-bearing for the pointwise `change`), needs_ours [trivialQuotInvIso] whose verdict exists (api-lemma);
+    annotated `CFT.ClassFormations.ReciprocityNakayama::backward.isDefEq.respectTransparency.types=false::...`.
+  - TateLESFiveLemmaPackage: both `respectTransparency.types false` flags (BUMP-era, `tateDual_apply` motive)
+    turned out dead and were deleted. The `thetaFunctorialitySquare_*` closing `exact congrArg … hcupeq` replaced
+    by `simp only [..., LinearMap.toAddMonoidHom_coe]; rw [← hcupeq]`. Their rows are NOT-CAPTURED with a
+    87-constant unminimised `needs` naming invG/tateProfiniteMap/tateProfinite; the gate's ours-blocked check
+    (`--uncaptured-ours-check-units 1000000`) reports blockours = OK, i.e. no ours seam.
+  Lessons:
+  - Next time a seamcheck row shows `min_checks: 1` with a huge `needs`, it is NOT-CAPTURED: do not chase its
+    `needs_ours` with `--assume` (it never changes); rerun with `--uncaptured-ours-check-units 1000000`, which is the
+    check the gate actually applies (blockours OK = no ours seam).
+  - Next time, test every port-source `respectTransparency.types false` flag by deletion before annotating: both in
+    TateLESFiveLemmaPackage were dead BUMP artefacts once `TateDisc`/`TateDisc.equiv` were tagged (one ~8 s build).
+  - Next time a `have h : recX … = … := rfl` restates a def, `rw [recX] at key` (equation lemma) removes the seam
+    without a new API lemma.
+  harvested: port-slab-19-finalize

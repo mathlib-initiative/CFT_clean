@@ -147,3 +147,4 @@ notes: |
     so a flag removal there must be verified by hand with `with_implicit` on each unifying tactic; also, changing the
     text of an inherited hidden-ours theorem (`barCmpComponent_hom_single`) makes it charged — leave it untouched unless
     the seam is actually removed.
+  harvested: port-slab-19-finalize

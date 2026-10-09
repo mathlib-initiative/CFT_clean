@@ -44,12 +44,13 @@ variable {k G : Type u} [CommRing k] [Group G] [Finite G]
   (K : Subgroup G) [Finite K]
 
 set_option maxHeartbeats 300000 in
--- maxHeartbeats bump (re-measured: fails at 200000, passes at 220000; was 400000): the composition
--- `groupHomology.δ hSind ≫ (indIso …).hom` typechecks by an `isDefEq` between the
--- connecting map's induced-coefficient codomain `(S.map (Res⋙Ind)).X₁` and the
--- Shapiro iso's domain `Ind_{K'}^{G'}(Res S.X₁)`; that comparison reduces the enormous
--- induced representation objects (genuine cost, not a loop; the transport API offers
--- no lighter shape).
+-- maxHeartbeats bump (perf annotation in dashboard/annotations.json): the cost is the
+-- *statement*, not the proof.  Trace profile (heartbeats, units of 1000): header 220.9,
+-- proof 6.2.  `binrel%` compares the two sides' hom-types `H((S.map (Res⋙Ind)).X₃) ⟶ H(Res S.X₁)`
+-- and `H(Ind (Res S.X₃)) ⟶ H((S.map Res).X₁)`; its first attempt fails only after unfolding
+-- `groupHomology`/`HomologicalComplex.homology` over the induced representations (215.7), and the
+-- retry succeeds in 0.66.  The statement text is frozen (rule 5), so no cheaper proof can remove
+-- the bump.
 /-- **Shapiro (`indIso`) δ-square for the homology restriction bridge.**
 
 For a short exact sequence `S` of `Rep k G'`-modules whose induced-coefficient
@@ -226,9 +227,6 @@ theorem homologyRes_δ_naturality {G' : Type u} [Group G'] [Finite G']
   rw [eL, eR, reassoc_of% hMap, hInd, Category.assoc]
 
 omit [Finite U] [Finite K] in
--- Declared seam (dashboard/annotations.json): the relabel isos `tateLayerRelabelIso` must unfold
--- (verdict `difficult`, dashboard/definitions/CFT.ProfiniteCohomology.tateLayerRelabelIso.json).
-set_option backward.isDefEq.respectTransparency false in
 /-- **Two-factor residual δ-square of the invariants Mackey side tail**, after
 also peeling the trailing `map fixedInclRes` factor.  States that `groupHomology.δ`
 intertwines the composite of `homologyRes` and the compatible-pair relabel iso
@@ -266,7 +264,18 @@ theorem homologyMackeyInvariantsSide_δ_naturality_tail_residual
   -- to the layer sequence `hInt`): `groupHomologyIsoOfCompatiblePair_inv_δ_naturality`.
   have hB := (groupHomologyIsoOfCompatiblePair_inv_δ_naturality (corLayerEquiv K U) hRel hInt
     (tateLayerRelabelIso T.X₁ K) (tateLayerRelabelIso T.X₂ K) (tateLayerRelabelIso T.X₃ K)
-    (by apply Rep.hom_ext; ext x; rfl) (by apply Rep.hom_ext; ext x; rfl) i j hij).symm
+    (by
+      apply Rep.hom_ext; ext x
+      exact (tateLayerRelabelIso_hom_hom_apply T.X₂ K U
+          ((T.map (Rep.quotientToInvariantsFunctor (k := k) U)).f.hom x)).trans
+        (congrArg (T.map (Rep.quotientToInvariantsFunctor (k := k) U)).f.hom
+          (tateLayerRelabelIso_hom_hom_apply T.X₁ K U x)).symm)
+    (by
+      apply Rep.hom_ext; ext x
+      exact (tateLayerRelabelIso_hom_hom_apply T.X₃ K U
+          ((T.map (Rep.quotientToInvariantsFunctor (k := k) U)).g.hom x)).trans
+        (congrArg (T.map (Rep.quotientToInvariantsFunctor (k := k) U)).g.hom
+          (tateLayerRelabelIso_hom_hom_apply T.X₂ K U x)).symm) i j hij).symm
   -- GLUE (term-mode reassociation; `rw`/`simp` would re-typecheck the motive at
   -- `instances` transparency, where `Rep.quotientToInvariants _ U` vs `(quotientToInvariantsFunctor
   -- U).obj _` is not defeq — mirror the parent tail's `congrArg`/`Category.assoc`).

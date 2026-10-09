@@ -116,6 +116,17 @@ lemma ihomPreIso_hom_hom_apply {X Y : Rep k G0} (e : X ≅ Y) (Z : Rep k G0)
       = g (e.hom.hom.toLinearMap x) :=
   pre_app_hom_apply e.hom g x
 
+/-- `ihomPreIso_hom_hom_apply` stated at the goal spelling consumers meet: the source vector lives
+in the `Rep.ihom`-spelled carrier, and no `show … from` cast, so plain `rw` matches where the
+`CategoryTheory.ihom`-spelled form needs `erw`. -/
+-- blueprint.tex tn:nakayama-tate (Hom form) — ihomPreIso action on vectors
+lemma ihomPreIso_hom_hom_apply_ihom {X Y : Rep k G0} (e : X ≅ Y) (Z : Rep k G0)
+    (g : ((Rep.ihom Y).obj Z).V) (x : X.V) :
+    DFunLike.coe (F := X.V →ₗ[k] Z.V)
+        (Rep.Hom.hom (A := (Rep.ihom Y).obj Z) (B := (ihom X).obj Z) (ihomPreIso e Z).hom g) x
+      = DFunLike.coe (F := Y.V →ₗ[k] Z.V) g (e.hom.hom.toLinearMap x) :=
+  ihomPreIso_hom_hom_apply e Z g x
+
 /-- **Action of `(Rep.ihom X).mapIso` on a vector** (pointwise): the covariant
 internal-hom transport postcomposes with `g.hom`.  Definitional (`Rep.ihom.map` is
 `LinearMap.llcomp`). -/
@@ -124,6 +135,15 @@ lemma ihom_mapIso_hom_hom_apply {X Y Z : Rep k G0} (g : Y ≅ Z)
     (h : X.V →ₗ[k] Y.V) (x : X.V) :
     (show X.V →ₗ[k] Z.V from ((Rep.ihom X).mapIso g).hom.hom h) x
       = g.hom.hom.toLinearMap (h x) :=
+  rfl
+
+/-- **Junction between Mathlib's two internal-hom spellings on `Rep`.**  The bundled
+`Rep.ihom X` is, by the `MonoidalClosed (Rep k G0)` instance, the right adjoint
+`ihom X`; rewriting with this lemma moves a `Rep.ihom`-spelled goal onto the
+`CategoryTheory.ihom` carrier where `MonoidalClosed.pre_naturality` and
+`Functor.map_comp` are stated, so plain `rw`/`simp` traverse the gap. -/
+-- blueprint.tex tn:nakayama-tate (Hom form) — the internal hom of `Rep` (spelling junction)
+lemma rep_ihom_eq_ihom (X : Rep k G0) : Rep.ihom X = ihom X :=
   rfl
 
 end IhomActionLemmas
@@ -149,6 +169,9 @@ identities — the deflation analogue of the positive `residualCoeffReconIso` li
 to `ihom`, cousin of `resIhomIso`. -/
 -- blueprint.tex tn:nakayama-tate (Hom form); foundations:inf-res (Prop. 1.29)
 -- coefficient transport iso T over Q_V for the nonpos cofinal deflation clause
+-- `@[implicit_reducible]`: a transparent wrapper (a `≪≫` composite of `mapIso` and `ihomPreIso`),
+-- so consumers see through it at `.implicit` (PORT_STANDARD rule 3).
+@[implicit_reducible]
 noncomputable def cofinalNonposCoeffTransport (A C : Rep ℤ G)
     (V W : OpenNormalSubgroup G)
     (hVW : (V : Subgroup G) ≤ (W : Subgroup G))
@@ -214,6 +237,9 @@ multiplicative—group isomorphism. -/
 -- (ihom (res q̄ A^W) (res q̄ C^W))` over `Q_V`; downstream (`-3-1`, deliverable 3)
 -- consumes it through `.hom`/`.toLinearEquiv` (or `AddEquiv.toMultiplicative` of the
 -- latter) as the `T_V` transport factor.
+-- `@[implicit_reducible]`: a transparent wrapper (the `tateCohomologyFunctor i`-`mapIso` of
+-- `cofinalNonposCoeffTransport`), unfolded by consumers' `simp only` sets (PORT_STANDARD rule 3).
+@[implicit_reducible]
 noncomputable def cofinalNonposCoeffTransportTate (A C : Rep ℤ G)
     (i : ℤ) (V W : OpenNormalSubgroup G)
     (hVW : (V : Subgroup G) ≤ (W : Subgroup G))

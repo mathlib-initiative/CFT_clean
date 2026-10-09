@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.residualCoeffReconMorphismC",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] residualCoeffReconMorphismC` after the def in the already-landed CFT/ClassFormations/CofinalLayerHomTNPosResidualNTRecon.lean (signature text untouched); full `lake build` green; re-run seamcheck on CofinalLayerHomTNPosResidualNTNatural.",
+   "outcome": "left the (unminimised) needs_ours superset of cofinalHomSidePosLayerResidualNTEquiv_naturality",
+   "evidence": "seamcheck .lake/seams.json -> .lake/seams4.json: needs_ours of cofinalHomSidePosLayerResidualNTEquiv_naturality [IsFundamentalClass, tateSurjInflation, IsClassModule, residualCoeffReconMorphismC] -> [IsFundamentalClass, tateSurjInflation, IsClassModule]; full `lake build` green."
+  }
+ ],
+ "reason": "Transparent wrapper: a pure alias, body `residualCoeffReconMorphism C U K hUK` (same type, C-side name).",
+ "task": "port-classformations-l64-2",
+ "date": "2026-10-07"
+}

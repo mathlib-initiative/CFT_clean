@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l66-1
 title: "Port 4 ClassFormations module(s), import level 66, slab 19: CofinalLayerHomTNNonposASideTransportRecon, CofinalLayerHomTNNonposCoeffClause, CofinalLayerHomTNPosApply, CofinalPosLayerTransitionNaturality"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l08-1, port-classformations-l55-1, port-classformations-l56-1, port-classformations-l56-2, port-classformations-l58-1, port-classformations-l59-1, port-classformations-l61-1, port-classformations-l63-1, port-classformations-l64-1, port-classformations-l65-1, port-classformations-l65-2]
 summary: "Port 4 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."
@@ -58,3 +58,59 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10 session (worktree_000612): all 4 modules ported, green, gate-clean.
+  - Retired names repointed (map entries already existed): `fixedRep` / `CFT.ProfiniteCohomology.fixedRep`
+    -> `Rep.quotientToInvariants` (and dropped from the `open CFT.ProfiniteCohomology (...)` lists);
+    `CFT.Foundations.infTransEquiv` -> `QuotientGroup.quotientQuotientEquivQuotient` (PosApply,
+    `cofinalPosASideFactorIso`, so `cofinalHomSidePosLayerASideEquiv_eq` stays `rfl` against the landed
+    CofinalLayerHomTNPos); `Foundations.tateCohomology` -> bare Mathlib `tateCohomology` (PosApply proof).
+  - Lint: `haveI`/`letI` -> `have`/`let` in tactic proofs, `omit [...] in` for unused section instances,
+    unused simp args dropped, a dead `rfl` after a closing `rw` removed (Recon), unused `try`s removed.
+  - Long proof: `cofinalNonposASideTransportRecon` 152 -> ~120 lines by reusing the landed
+    `module_finite_fixedRep` / `module_free_fixedRep` (CofinalLayerHomTNPosResidualASideMatch) for the
+    proof's instance block; the remaining length (instance telescope + `hstep`'s ascription) is justified in
+    the comment at the top of the proof.
+  - Revision (reviewer round 1, C2): every perf-declared / uncaptured row was probed with
+    `BLOCK_UNITS=4000000 python3 dashboard/tools/seam_blockours_probe.py <Module> <decl>` (nohup):
+    * Recon `cofinalNonposASideTransportRecon`: FAIL (120 s) at the ascribed `hstep` -- the plain def
+      `cofinalNonposGenuineAInputTransport` (GenuineCoeffClause) had to unfold. Tagged
+      `@[implicit_reducible]` (a `Functor.mapIso` of the tagged `residualNonposHomCoeffReconGenuine`);
+      re-probe OK (1006 s). Options measured by compiling copies without each option
+      (`lake env lean .lake/t/<copy>.lean`): `maxHeartbeats 800000` and `maxRecDepth 4000` load-bearing
+      (also after the tag), `synthInstance.maxHeartbeats 100000` not (dropped). Annotated perf.
+    * CoeffClause `…_hfixCFree`: FAIL (1586 s) at the `Eq.mpr` cast of the definitional
+      `simp only [cofinalNonposEL, …, cofinalNonposHomTransition, …] at happ ⊢`. Tagged both plain defs
+      (NakayamaTateNonposLayerNatural; transparent wrappers of tagged `cofinalLayerCoeffEquiv` /
+      `tateProfiniteDiagram.map`); re-probe OK (1723 s). Annotated upstream.
+    * Naturality `cofinalPosLayerTransitionNaturality`: OK (93 s); `maxRecDepth 4000` load-bearing. Annotated perf.
+    * Hidden upstream rows annotated: PosApply `…_apply_residual` (gate blockours OK),
+      Naturality `…PontryaginEquiv_naturality` (captured, needs_ours = [], probe OK).
+    * Verdict files: cofinalNonposGenuineAInputTransport, cofinalNonposEL, cofinalNonposHomTransition (tagged).
+    * Gate (GATE PASS, .lake/gate2.log) listed 3 rows undecided at 1M units; probed at 4M: CoeffClause `…_hfixCFree`
+      OK (above); GenuineCoeffClause `…_eq_finiteHeartHomDeflationGenuineMul` (inherited) OK, 1517 s;
+      NakayamaTateNonposLayerNatural `cofinalNonposReducedHomTransition_eq_finiteHeartHomDeflationMul` (inherited,
+      not this task's) still FAIL (1525 s) at the same definitional `simp only [cofinalNonposEL, …] at happ ⊢` cast:
+      its simp set also unfolds `cofinalNonposCoeffTransportTate` (CofinalLayerHomTNNonposRecon.lean:220, plain def,
+      no verdict) -- the next candidate for a tag / `rw`-able API lemma (follow-up for the slab-19 debt sweep).
+    * Recon statement: the bare `try (first | rfl | exact Subsingleton.elim _ _)` after `convert … using 2`
+      was load-bearing (`convert` leaves one goal; removing it: unsolved goals; `<;>`: unnecessarySeqFocus
+      lint) -- replaced by the tactic that closes it, `exact Subsingleton.elim _ _`.
+    * Naturality STEP 2 comment no longer mentions a `simp` that is not there.
+  Lessons:
+  - Next time, probe every row the gate cannot judge yourself -- a row "declared" only by a port-source
+    `maxHeartbeats`/`maxRecDepth … in` is never ours-checked by the gate (port_gate_check only checks undeclared
+    uncaptured rows), and here 2 of 3 such probes found a plain CFT def behind the perf marker.
+  - Next time a blockours FAIL message is cut at 4000 chars before the `≠`, copy the generated
+    `.lake/seamcheck/blockours-*.lean`, drop the `.take 4000` and re-run it with `SEAMCHECK_ROWS=…`: the tail names the
+    stated-vs-inferred types; an `ARG Eq.mpr (id …)` there means a definitional `simp only [<plain def>]` step.
+  - Next time, measure load-bearing options on copies compiled by `lake env lean .lake/t/X.lean`, not by rebuilding the
+    module in place: rebuilding rewrites oleans that running probes have open.
+  - Next time, before keeping a hand-built `Module.Finite`/`Module.Free ℤ (Rep.quotientToInvariants ..)`
+    instance block, use `module_finite_fixedRep` / `module_free_fixedRep` from
+    CofinalLayerHomTNPosResidualASideMatch: one line each, and it cut a 150-line proof by a third.
+  - Next time, run the gate's seam step under `nohup` (copy the seamcheck line of scripts/port-gate.sh) and
+    poll: on this slab it took ~25 min (CoeffClause's ours-blocked probe alone 818 s), far past the 600 s cap.
+  - Watch for awk `length()` counting bytes: Unicode-heavy Lean lines look >100 when they are not; measure
+    line length in Python (characters), as the longLine linter does.
+  harvested: port-slab-19-finalize

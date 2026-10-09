@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.cofinalNonposGenuineAInputTransport",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in its defining module CFT/ClassFormations/CofinalLayerHomTNNonposGenuineCoeffClause.lean (body: `(tateCohomologyFunctor i).mapIso (residualNonposHomCoeffReconGenuine A C W V hVW hfixA)`, one `Functor.mapIso` of an already-tagged wrapper)",
+   "outcome": "before the tag the ours-blocked probe of `cofinalNonposASideTransportRecon` FAILed at the ascribed `hstep` (`nakayamaTatePontryaginEquiv_coeffModuleIso_naturality … y` has the `Multiplicative.ofAdd ((coeffModuleTateHomMap … (residualCoeffReconIsoA …) i).hom (toAdd y))` / `homReducedQuot` spelling, `hstep` states it at `AddEquiv.toMultiplicative (cofinalNonposGenuineAInputTransport …).toLinearEquiv.toAddEquiv y` / `cofinalNonposReducedQuot`); after the tag that step is no longer the failure (see the annotation `CFT.ClassFormations.CofinalLayerHomTNNonposASideTransportRecon::maxHeartbeats=800000::cofinalNonposASideTransportRecon` for the re-probe); both consumers (GenuineCoeffClause, ASideTransportRecon) build green",
+   "evidence": "BLOCK_UNITS=4000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ClassFormations.CofinalLayerHomTNNonposASideTransportRecon CFT.ClassFormations.cofinalNonposASideTransportRecon (before: FAIL at `LET CFT.ClassFormations.nakayamaTatePontryaginEquiv_coeffModuleIso_naturality …`, 120 s); lake build CFT.ClassFormations.CofinalLayerHomTNNonposASideTransportRecon (green with the tag)"
+  }
+ ],
+ "reason": "Transparent wrapper: a `Functor.mapIso` of the tagged `residualNonposHomCoeffReconGenuine` (itself one `ihomPreIso` application, tagged); its `.hom` is `(tateCohomologyFunctor i).map ((MonoidalClosed.pre ψ_A.hom).app C^V-par)`, the map `coeffModuleTateHomMap` (an abbrev) names. No choice, limit or proof-relevant data.",
+ "task": "port-classformations-l66-1",
+ "date": "2026-10-09"
+}

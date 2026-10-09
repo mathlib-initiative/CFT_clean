@@ -1,0 +1,116 @@
+schema_version: '1'
+id: port-debt-profinitecup-compatlayerdeltabothposlc-1
+title: 'Debt reduction: CompatLayerDeltaBothPosLC — 2 set_option, 0 erw: ShortComplex.map↔quotientToInvariants junction lemma,
+  else annotate seam site'
+status: complete
+priority: default
+depends_on: []
+summary: 'The module CFT/ProfiniteCup/CompatLayerDeltaBothPosLC.lean carries 2 scoped-core flags (both `backward.isDefEq.respectTransparency
+  false`), 0 `erw`, 1 `change`. Both flags have the same root cause: the proof conjugates `tateCup_delta_both` by comparison
+  isos across the Mathlib `ShortComplex.map` (`(S.map (quotientToInvariantsFunctor W)).Xⱼ`) vs `Rep.quotientToInvariants S.Xⱼ
+  W` object boundary, which is defeq only above the default `isDefEq` budget. The object bridges and degree casts are already
+  API-fied (port-profinitecup-l47-1-2) and all five wrappers in the composite are already tagged, so the only genuine removal
+  lever left is a `@[simp]`/rfl junction lemma that normalizes the `ShortComplex.map` spelling to the canonical one before
+  the conjugation rewrites. Site 145 (`profiniteLayerCup_delta_both_pos_neg_ses`) already has a construction annotation (needs
+  tensorCoeff); site 296 (`profiniteLayerCup_delta_both_pos_seam_ses`) has none and must be annotated if its flag stays. Expected
+  outcome: attempt the junction lemma within budget; if it fails on the `ShortComplex.map` boundary (as the identical attempt
+  did in sibling CompatLayerDeltaBothSeamPosLC / CompatDeltaFstLCCore), close the ledger gap on site 296.'
+description: |
+  # Debt reduction — `CFT/ProfiniteCup/CompatLayerDeltaBothPosLC.lean`
+
+  **Task id:** `port-debt-profinitecup-compatlayerdeltabothposlc-1`
+  **File (read ONLY via `git -C /home/edison/workspace/CFT_clean show port/cft:<path>`; branch `port/cft`):** `CFT/ProfiniteCup/CompatLayerDeltaBothPosLC.lean` (398 lines)
+
+  ## Counts before
+  - **scoped core `set_option … in`** (non-`linter.*`): **2** — both `backward.isDefEq.respectTransparency false` (`respectTransparency` kind, value `false`). No `maxHeartbeats`/`maxRecDepth`. (Verified: the two `set_option` lines are at file lines 145 and 296; line 145 scopes `profiniteLayerCup_delta_both_pos_neg_ses` (decl at line 187), line 296 scopes `profiniteLayerCup_delta_both_pos_seam_ses` (decl at line 331).)
+  - **`erw`**: **0**
+  - **`change`** (soft-debt, before-number only): **1** (line 94, in `finiteLayerConnecting_isoGroupCohomology_ses`; a legitimate canonical-form `change SW := …`, not in scope to remove — just keep the count from rising).
+
+  ## Edison's principle (2026-10-03)
+  Porting is the priority; idle agents reduce `set_option`/`erw` debt on landed modules, and **reduction is NOT hiding the debt** — a site counts as reduced only when the line is gone AND the proof is honest at the standard transparency.
+
+  ## The no-hiding test (a change is rejected if ANY bullet is true)
+  1. The flag/`erw` was replaced by a `change`/`show`-only bridge, or the module's `change` count rose above 1.
+  2. A `set_option`↔`erw` swap, a flag moved onto a definition (`@[implicit_reducible]`/marker on the def is §P3 debt), or a file-level option.
+  3. `simp`/`unfold` of one of our own defs that `seamcheck.py` then reports as a hidden `ours` seam (a `rfl` **junction lemma** is fine; a raw `unfold`/`simp only [ourDef]` is not).
+  4. A `sorry`, or any statement/hypothesis/binder change (`scripts/port_gate_check.py sigdiff port/cft` on the module must print `rule 5 OK`).
+  5. A remaining site left without a recorded cause: every surviving flag needs an `upstream` annotation (naming a Mathlib decl) or a `construction` annotation whose named definitions all have `dashboard/definitions/` verdicts.
+
+  ## Inventory
+
+  | # | line | declaration | kind | why the flag is load-bearing | honest approach | annotated today? |
+  |---|------|-------------|------|------------------------------|-----------------|------------------|
+  | 1 | 145 | `profiniteLayerCup_delta_both_pos_neg_ses` | `respectTransparency=false` | Conjugates `tateCup_delta_both`'s `key` by the (tagged) `tateIsoGroupCohomologyOfPos` isos; the `hB` tensor rewrite and final `(congrArg₂ (·+·) rfl ?_).trans keyPC` type-check across `(S.map (Rep.quotientToInvariantsFunctor (k:=ℤ) W)).Xⱼ` (Mathlib `ShortComplex.map` = `F.obj S.Xⱼ`) vs `Rep.quotientToInvariants S.Xⱼ W` — defeq only above the default `isDefEq` budget. Object bridges + degree casts already API-fied (port-profinitecup-l47-1-2). | **@[simp]/rfl junction lemma** `(S.map (Rep.quotientToInvariantsFunctor (k:=ℤ) W)).Xⱼ = Rep.quotientToInvariants S.Xⱼ W` (+`.f`/`.g` if used) in `Compat.lean`, then `simp only [...]` before the conjugation rewrites. All 5 composite wrappers already tagged — no new tag available. | **yes** — `construction`, needs `tensorCoeff` (api-lemma) |
+  | 2 | 296 | `profiniteLayerCup_delta_both_pos_seam_ses` | `respectTransparency=false` | Reduces to site 1 (`key := profiniteLayerCup_delta_both_pos_neg_ses …`), then `congr 1; simp only [profiniteLayerCupPos, …, Iso.hom_inv_id, eqToHom_trans]` cancels the seam `(Ĥ¹≅H¹).hom`/`.inv` round trip — same `ShortComplex.map` vs `quotientToInvariants` boundary. | Inherits the boundary from site 1: retry removal only after the junction lemma lands (include it in the cancellation simp set). Else **annotate** (see below). | **no — gap to close** |
+
+  **Verdict evidence already on file** (cite these; do not re-derive): `tateIsoGroupCohomologyOfPos` tagged (port-profinitecup-l47-1-2), `tateCohomologyIsoGroupCohomology` tagged (port-foundations-tag-pass-1-1-2), `tateDegCast` tagged (port-cup-l13-1), `profiniteLayerCup` tagged (port-profinitecup-l26-1), `profiniteLayerCupPos` tagged (port-profinitecup-l26-1), `tensorCoeff` api-lemma (port-profinitecohomology-l22-1), `tateCup` difficult (`Exists.choose`). Sibling modules that TRIED and failed the identical removal on this boundary (keeping their markers with construction annotations): `CompatLayerDeltaBothSeamPosLC::…::profiniteLayerCup_delta_both_ses` (needs `[tateCup, tensorCoeff]`) and `CompatDeltaFstLCCore::…::profiniteLayerCup_delta_fst_lc_core` (needs `[tensorCoeff]`).
+
+  > **Origin note (verified):** `ShortComplex.map`, `Rep.quotientToInvariants`, and `Rep.quotientToInvariantsFunctor` are all **Mathlib** declarations — there is no CFT `def` for any of them. Two consequences: (i) the junction lemma is a pure *Mathlib-spelling* bridge (`(S.map F).Xⱼ` vs `F.obj S.Xⱼ` vs `Rep.quotientToInvariants S.Xⱼ W`), so it is an honest api-lemma, not an "ours" unfold — a raw `simp only`/`unfold` of these Mathlib defs would surface as an *upstream* seam, not a hidden `ours` seam, but is still discouraged as a brittle non-lemma rewrite; (ii) the surviving flag's cause is nonetheless **`construction`, not `upstream`**, because seamcheck minimises the load-bearing residual to our own defs (`tensorCoeff`, and `tateCup` via the template reduction), exactly as the existing site-1 annotation (captured=false, needs=`tensorCoeff`) and the sibling annotations record. Name whichever ours decls the seamcheck row actually reports.
+
+  ## Grouped plan (ordered by expected yield)
+  1. **Root boundary (sites 145+296).** Add the `@[simp]`/rfl junction lemmas in `CFT/ProfiniteCup/Compat.lean`. This is the only untried lever that can remove *either* flag. If `rfl` holds (it does iff `Rep.quotientToInvariants X W` is defeq to `(Rep.quotientToInvariantsFunctor W).obj X`), `simp only` normalizes `key`/goal to one spelling and the conjugation rewrites fire at default transparency.
+  2. **Site 145.** After (1), `simp only [junction]` at `keyPC`/`hB`, re-run the existing rewrite chain, drop the `set_option` + comment if green; else keep its existing annotation.
+  3. **Site 296.** Contingent on (2): include the junction lemmas in the `profiniteLayerCupPos` cancellation simp set; drop the flag if green.
+  4. **Ledger closure (site 296).** If the flag stays, add the missing `construction` annotation (F40 requires this even with no removal).
+
+  ## Procedure (a fresh worker executes this verbatim)
+  1. Read **TechDebt.md Part I §8 (defeq/transparency, ~928–1588), §10 (`erw` recipe & preference order, 1616–1824), §13 (proof golf, 1825–2105)** and **Part III §F40** on `port/cft` first.
+  2. Work **group by group** in the order above. Prefer §10's order: restate at the goal's spelling → `@[simp]` junction lemma → tag a wrapper (none left here) → proof restructuring → only then keep a scoped flag.
+  3. After each group: `lake build CFT.ProfiniteCup.CompatLayerDeltaBothPosLC`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCup.CompatLayerDeltaBothPosLC` and **read the hidden and declared rows** (hidden `ours` must be 0 both before and after; also list any undeclared row with a non-empty `needs_ours`, §F43).
+  4. Write **one `dashboard/definitions/<Def>.json` verdict file per tagged/api-lemma definition** you introduce, `task: port-debt-profinitecup-compatlayerdeltabothposlc-1`. (A plain `@[simp]` rfl junction lemma on existing defs needs no new verdict; if you create a new transparent wrapper def, it needs one.)
+  5. `sweep_erw.py run --files CFT/ProfiniteCup/CompatLayerDeltaBothPosLC.lean` is **not applicable** (0 `erw`) and in any case only allowed AFTER tags/API lemmas.
+  6. For every flag that STAYS, record its cause: `construction` annotation keyed `CFT.ProfiniteCup.CompatLayerDeltaBothPosLC::backward.isDefEq.respectTransparency=false::<decl>`, `needs` = the unminimised `ours` part from the seamcheck row (expect `tensorCoeff`; `tateCup` may also surface via the template — cite whatever the row reports; both have verdicts on file), `task: port-debt-profinitecup-compatlayerdeltabothposlc-1`. Site 145 is already annotated (verify its `needs` still matches; update if the row changed). Site 296 MUST be added.
+
+  ## Exit criteria
+  - Module green (`lake build` of the module); **GATE PASS**.
+  - Seamcheck hidden `ours` = 0.
+  - `set_option` and `erw` counts **strictly lower**, OR every remaining site carries a cause the ledger can hold (annotation with verdict-backed definitions).
+  - `change` count **not higher** than 1.
+  - `port_gate_check.py sigdiff port/cft` on the module prints **`rule 5 OK`**.
+  - Notes record **before/after counts** and a **per-site outcome table** (removed / stayed+annotated).
+  - A **Lessons:** block of 1–5 bullets.
+
+  ## If a session runs out
+  Commit the green work, leave the task status **open**, and write `notes:` capturing: current before/after counts, which group you reached, the exact `lake build`/`seamcheck` output for the last green state, and whether the junction-lemma `rfl` held. Do not leave the module red; if a removal attempt is mid-flight and failing, revert to the last green state (flag restored) before committing.
+
+  ## Expected realistic outcome
+  The identical removal (degree-cast API + wrapper tags) was already applied and the markers still needed on this exact `ShortComplex.map` boundary in the two sibling modules. If the junction-lemma `rfl` does not close the boundary within the per-definition budget (PORT_STANDARD §3, ≤25 tool calls/def), both flags stay load-bearing and the deliverable is **the ledger gap on site 296 closed** (construction annotation, verdict-backed), with site 145's annotation verified — a legitimate F40 completion with the honest removal attempt recorded.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCup/CompatLayerDeltaBothPosLC.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 1, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-07 (worker). Counts before → after: set_option core 2 → 2 (both respectTransparency), erw 0 → 0,
+  change 1 → 1. Lean file unchanged; ledger gap closed in dashboard/annotations.json.
+
+  | site | decl | outcome |
+  |------|------|---------|
+  | 145 | profiniteLayerCup_delta_both_pos_neg_ses | stayed; existing `construction` annotation verified (seamcheck row: captured=false, DEFAULT-FAIL at 400000 hb, needs_ours = [CFT.ProfiniteCohomology.tensorCoeff], api-lemma verdict on file). Flag removal: `simp only [eqToHom_trans_assoc] at keyPC` makes no progress, "target expression is not type-correct under the implicit transparency level". |
+  | 296 | profiniteLayerCup_delta_both_pos_seam_ses | stayed + annotated `cause: upstream`, needs [Rep.quotientToInvariantsFunctor] (seamcheck row: captured, default-ok, needs Eq.mpr / Rep.quotientToInvariantsFunctor / eqToHom, needs_ours = [] — NOT construction as the filing expected). |
+  | — | finiteLayerConnecting_isoGroupCohomology_ses (hidden, no flag) | recorded as `<Module>::upstream::` annotation (Mathlib-only needs, weak marker `change`). |
+
+  Junction-lemma attempt (site 296): `lemma (Rep.quotientToInvariantsFunctor ℤ S).obj X = X.quotientToInvariants S := rfl`
+  holds by rfl. `dsimp only [junction, ShortComplex.map_X₁, ShortComplex.map_X₃]` (forward) changes nothing useful —
+  `Category.assoc` still cannot reassociate `(δ ≫ eqToHom ≫ iso.hom) ≫ iso.inv ≫ eqToHom` because δ's type is inferred
+  from `hTWe : (T.map F).ShortExact` and dsimp cannot change it. `dsimp only [← junction, map_X₁, map_X₃]` (reverse) lets
+  `Iso.hom_inv_id_assoc` fire, but leaves `δ ≫ eqToHom ≫ eqToHom` that `eqToHom_trans` will not fuse and a new junction at
+  the `profiniteLayerCup` composite (its type is fixed in the `quotientToInvariants` spelling), so the right-hand
+  `… ≫ cup ≫ eqToHom` cannot be reassociated either. Reverted; the junction lemma was not landed.
+
+  Lessons:
+  - Next time, read the seamcheck row's `needs_ours` before following a filing's "expect construction" guess: site 296
+    needed only Mathlib's `Rep.quotientToInvariantsFunctor`, so its cause is `upstream` (precedent key
+    `IhomDimShiftDeflationDelta::…::genuineDeflationTransport_tateδ_naturality`).
+  - Watch for a junction *inside the statement* (a Mathlib-typed `TateCohomology.δ (S.map F)` composed with an
+    `X.quotientToInvariants`-typed map): an rfl junction lemma used by `dsimp` only moves the junction, because the
+    inferred types of `δ` and of our `profiniteLayerCup` cannot be rewritten; no proof-side lever removes it.
+  - A single-module rebuild after editing this leaf module takes ~6 s (`lake build CFT.ProfiniteCup.CompatLayerDeltaBothPosLC`),
+    so flag-removal experiments here are cheap; the seamcheck run took 229 s (`min_ms` 168 s on site 296).
+  harvested: port-slab-19-finalize

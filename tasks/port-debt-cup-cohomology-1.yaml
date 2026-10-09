@@ -1,0 +1,115 @@
+schema_version: '1'
+id: port-debt-cup-cohomology-1
+title: 'Debt reduction: CFT.Cup.Cohomology — 3 set_option, 0 erw: restate ShortComplex .f/.g/cycles API at goal spelling,
+  drop the change'
+status: complete
+priority: default
+depends_on: []
+summary: 'CFT/Cup/Cohomology.lean carries 3 scoped core flags (all `backward.isDefEq.respectTransparency.types false`, on
+  `cohomologyQuotEquiv_π`, `mem_Zcoc_iff`, `range_cochainSC_f_succ`), 0 erw, and 1 `change` (line 241). All three are the
+  same seam: Mathlib''s `HomologicalComplex.sc` component/cycles spelling (`shortComplexFunctor('')`, `HomologicalComplex.cycles`)
+  vs the `cochainSC` abbrev / `inhomogeneousCochains.d` spelling; each already has an accurate `upstream` annotation from
+  port-cup-l20-1. Honest fix is to restate those Mathlib components/cycles as API lemmas at the goal''s plain spelling so
+  plain `rw`/`simp`/`exact` fire without the flag — ideally also eliminating the `change` — and to leave with a re-measured
+  `upstream` annotation any site that stays Mathlib-only at budget. No abbrev-unfold, no change/show bridge, no erw swap.'
+description: |
+  # Debt reduction — `CFT/Cup/Cohomology.lean` (task `port-debt-cup-cohomology-1`)
+
+  **Module:** `CFT/Cup/Cohomology.lean` (1291 lines), landed on `port/cft`.
+  **Counts before:** `set_option` (scoped core) = **3** (all `backward.isDefEq.respectTransparency.types false`); `erw` = **0**; `change` (tactic) = **1** (line 241). (The `set_option linter.unusedVariables false in` at line 948 is a linter flag and does NOT count.)
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle slots reduce `set_option`/`erw` on landed modules, and *reduction is NOT hiding the debt* — a site counts as reduced only when the marker line is gone AND the proof is honest at the standard transparency.
+
+  **The no-hiding test (a removal that fails any of these is rejected):**
+  - The `set_option … in` line is gone and the proof compiles at default transparency (no file-level option, no `sorry`).
+  - No `change`/`show`-only bridge was substituted for the flag — the dashboard counts `change` as soft debt, so the module's `change` count must **not rise above 1** (ideally drops to 0).
+  - No `simp`/`unfold` of our own definitions (`cochainSC`, `Zcoc`, `Bcoc`, `cocycleClass`, `cohomologyQuotEquiv`) that seamcheck then reports as a hidden `ours` seam; no marker moved onto a definition (def-level markers are §P3 debt).
+  - No `erw`↔flag swap (this module has 0 `erw`; it must stay 0).
+  - No statement/hypothesis change: `python3 scripts/port_gate_check.py sigdiff port/cft CFT/Cup/Cohomology.lean` must print `rule 5 OK`.
+
+  Each remaining site must end with a reason the ledger can hold: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions have `dashboard/definitions/` verdicts. All three current sites are `upstream` today (added by `port-cup-l20-1`, 2026-10-01).
+
+  ## Inventory
+
+  | line | declaration | kind | why the proof needs it (load-bearing = Mathlib) | honest approach |
+  |---|---|---|---|---|
+  | 179 | `cohomologyQuotEquiv_π` | respectTransparency.types | `congrArg … (sc).π_moduleCatCyclesIso_hom` then `simp only [ModuleCat.comp_apply] at h`; needs `HomologicalComplex.cycles`→`ShortComplex.cycles` of `(inhomogeneousCochains A).sc n`. Removal ⇒ `simp made no progress`. | restate `(sc).π_moduleCatCyclesIso_hom` applied form as a `_apply` API lemma at the goal spelling; `exact h` without raising transparency |
+  | 221 | `mem_Zcoc_iff` | respectTransparency.types | `rw` must read `(cochainSC A n).g` as `(inhomogeneousCochains A).d n (n+1) ≫ e.hom`; `.g` of `HomologicalComplex.sc` is `shortComplexFunctor`, not exposed at `.implicit`. Owns the `change` at line 241. Removal ⇒ `rewrite failed: Did not find … pattern`. | component-API equation for `((inhomogeneousCochains A).sc n).g` + `rw` before the `change`; take `hinj` through `.eq_iff`; remove flag AND change |
+  | 257 | `range_cochainSC_f_succ` | respectTransparency.types | `calc` needs `(cochainSC A (m+1)).f` (`shortComplexFunctor'`) and `LinearMap.range` (= `Submodule.copy` of `Submodule.map`); removal ⇒ `invalid 'calc' step, failed to synthesize Trans`. | component-API equation for `.f` + route the `calc` through the existing `hd`/`e1` factorisation at the plain spelling |
+
+  `change` at line 839 is a comment (`-- change out of scope for a port.`), not a tactic — do not count it. `cohomologyQuotEquiv` is already `@[implicit_reducible]` (verdict `tagged`), so site 179's flag is about Mathlib `cycles`, not our wrapper.
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group 1 — `.g`/`.f` component spelling (sites 221, 257). Highest yield.** Two flags *and* the module's only `change` all live in these two membership lemmas and share one fix. State (or locate in Mathlib) the component equations for `((inhomogeneousCochains A).sc n).g` and `.f` at the goal's plain spelling — or restate the proofs' own `hgc`/`hcomp`/`hd` factorisations as named `rfl` equations whose LHS is the goal spelling — then `rw` with them *before* the `change`/`calc`. Target: `set_option` 3→1, `change` 1→0.
+
+  **Group 2 — homology/cycles spelling (site 179). Lower yield.** Restate the applied form of `(sc).π_moduleCatCyclesIso_hom` as a `_apply` API lemma about `(inhomogeneousCochains A).sc n`, so `exact h` closes without `simp only [ModuleCat.comp_apply] at h` needing the `HomologicalComplex.cycles` unfold.
+
+  **Group 3 — ledger hygiene / fallback (all sites).** For any flag not honestly removable within budget: re-measure removal (delete marker, rebuild, capture the exact error), confirm the load-bearing set is Mathlib-only via seamcheck, and freshen the `upstream` annotation (same `needs`, `task: port-debt-cup-cohomology-1`, today's date). Per **F43**, also list every undeclared module row with a non-empty `needs_ours` from the seamcheck JSON (not the gate line) and decide uncaptured ones by their `blockours` column — the task's inventory is the module's own rows, not the gate's baseline-relative `hidden ours`.
+
+  ## Procedure
+
+  1. Read `TechDebt.md` Part I §8 (Defeq & transparency — the `@[implicit_reducible]` mechanism, "state lemmas in the goal's spelling", the injectivity-via-`.eq_iff` rule, the `with_implicit`/absorber test, the seam probe), §10 (preference order; N/A for erw here but it fixes the order), and §13 (proof golf — "block a normalization", iterate with `lake env lean` on a scratch file). Read §F40, §F42, §F43.
+  2. Work **group by group**, in the order above. Prefer, in order: fix at the definition (`@[implicit_reducible]` on a transparent CFT wrapper + a `dashboard/definitions/` verdict) — note the Mathlib seams here are imported `def`s that take only a *local* tag, which is not enough for the gate, so this is usually unavailable; then an API lemma at the goal spelling (`_apply`/`_hom`/restated source lemma) used by plain `rw`/`simp`; then a `@[simp]` junction lemma; then proof restructuring (§13).
+  3. After each group: `lake build CFT.Cup.Cohomology`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Cup.Cohomology` and read the `hidden`/`declared` rows (and `weak_markers` for `change`). If the module has ours-bearing FAIL rows, also run the gate as the orchestrator does: `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (F42) — a `min` run can be clean while the orchestrator's superset run blocks.
+  4. For each definition you tag or give an API lemma, write one verdict file `dashboard/definitions/CFT.Cup.<def>.json` (`verdict` ∈ `tagged`/`api-lemma`/`restructured`/`difficult`; include `tried` with fix/outcome/evidence, `reason`, `task: port-debt-cup-cohomology-1`, today's date).
+  5. `python3 dashboard/tools/sweep_erw.py run --files CFT/Cup/Cohomology.lean` is allowed only AFTER tags/API lemmas land, to demote what they freed — but this module has 0 `erw`, so there is nothing to demote; the erw dimension must stay 0.
+  6. Re-measure counts with `grep -nE 'set_option (backward|max)' CFT/Cup/Cohomology.lean`, `grep -cE '\berw\b' …`, `grep -cE '^\s*change\b' …` (or `python3 dashboard/generate.py`), and confirm `sigdiff … rule 5 OK`.
+
+  ## Exit criteria
+
+  - Module green (`lake build CFT.Cup.Cohomology`).
+  - GATE PASS (and the orchestrator-style `PORT_GATE_SEAM_CACHE=none` gate PASS if the module had ours-bearing FAIL rows).
+  - hidden `ours` = 0 (and no undeclared module row with a non-empty `needs_ours` left undecided — F43).
+  - `set_option` and `erw` counts strictly lower than before, OR every remaining site annotated with a cause the ledger can hold (fresh `upstream`/`construction`).
+  - `change` count not higher than 1 (target 0).
+  - `sigdiff port/cft` on the module prints `rule 5 OK`.
+  - Notes record before/after counts (`set_option`/`erw`/`change`), seamcheck hidden/declared before and after, and a per-site outcome table (reduced vs. annotated, with the mechanism), plus a `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out of budget
+
+  Commit the green work (`lake build` passing), leave the task status open, and write notes recording: which flags were removed and how, which remain and why (with the re-measured removal error and the Mathlib `needs`), the current counts, and the next concrete step. Do not leave the module red; if a half-finished edit does not build, revert that edit before committing.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Cup/Cohomology.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 1, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-07), worker. Outcome: `set_option` 3 -> 0, `erw` 0 -> 0, `change` 1 -> 0
+  (`grep -nE 'set_option (backward|max)'`, `grep -cE '\berw\b'`, `grep -cE '^\s*change\b'` on the module).
+  seamcheck before: 44 checked, fail_declared 3, fail_hidden 19, hidden_needs_ours 0, every FAIL row `needs_ours: []`
+  (no F43 rows to decide). After: fail_declared 0, fail_hidden 22 (the three relocated rows), hidden_needs_ours 0.
+  GATE PASS (`bash scripts/port-gate.sh`: hidden ours 0, declared ours 0); sigdiff port/cft rule 5 OK. No module has an
+  ours-bearing FAIL row, so the `PORT_GATE_SEAM_CACHE=none` run (F42) was not required.
+
+  | site | mechanism | ledger |
+  |---|---|---|
+  | `cohomologyQuotEquiv_π` | term proof `(cochainSC A n).π_moduleCatCyclesIso_hom_apply z` (Mathlib's `elementwise` form; no `simp only … at h`) | RELOCATED: `CFT.Cup.Cohomology::upstream::cohomologyQuotEquiv_π` (needs `HomologicalComplex.cycles`) |
+  | `mem_Zcoc_iff` | `rw [Zcoc, LinearMap.mem_ker]` + `change` -> `refine (LinearMap.mem_ker (f := (cochainSC A n).g.hom) (y := f)).trans ?_` | RELOCATED: `…::upstream::mem_Zcoc_iff` (needs `shortComplexFunctor'`/`shortComplexFunctor`) |
+  | `range_cochainSC_f_succ` | `calc` (no `Trans Eq Eq` across the two carrier spellings) -> `exact (hd _).trans (congrArg _ (e1 v))` | RELOCATED: `…::upstream::range_cochainSC_f_succ` (needs `shortComplexFunctor'`/`shortComplexFunctor`, `LinearMap.range`, `Submodule.copy`) |
+
+  The three rows still fail the `.implicit` re-check on Mathlib-only constants: the statements themselves (`Zcoc` is a
+  `Submodule k ((Fin n → G) → A)` built as `ker (cochainSC A n).g.hom`) identify `(Fin n → G) → A` with the carrier of
+  `((inhomogeneousCochains A).sc n).X₂`, which only holds after `HomologicalComplex.sc` components unfold. That is
+  intrinsic to the frozen statements, so the three old marker annotations were replaced by top-level
+  `<Module>::upstream::<decl>` entries (rule 6), not counted as reductions of the ledger. No CFT definition was load-bearing,
+  so no `dashboard/definitions/` verdict was written.
+
+  Lessons:
+  - Next time a `respectTransparency.types false` marker guards `rw [abbrev, LinearMap.mem_ker]` where the element's type and
+    the submodule's carrier are two spellings of one module, replace the `rw` by `(LinearMap.mem_ker (f := …) (y := x)).trans ?_`:
+    named arguments make default-transparency unification identify the carriers, and the `change` bridge goes too.
+  - Next time a `calc` fails with `failed to synthesize Trans Eq Eq ?m` under a removed types-flag, the steps live in two carrier
+    spellings; chain them with `Eq.trans`/`congrArg` (term elaboration unifies at default) instead of `calc`.
+  - Next time a proof does `congrArg (fun f => f z) <reassoc lemma>` + `simp only [ModuleCat.comp_apply] at h`, check for the
+    `@[elementwise]` `_apply` form Mathlib already generates (here `ShortComplex.π_moduleCatCyclesIso_hom_apply`): it closes the
+    goal as a term with no flag.
+  - Removing a types-flag this way removes the elaboration dependence but not the `.implicit` seam when the *statement* mixes
+    carrier spellings: budget for an `upstream` annotation (RELOCATED) rather than expecting the row to clear.
+  harvested: port-slab-19-finalize

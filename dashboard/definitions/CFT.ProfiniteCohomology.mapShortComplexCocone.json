@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.mapShortComplexCocone",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible, simps] on the new def (its defining module, CFT/ProfiniteCohomology/HomologyColimit.lean)",
+   "outcome": "needed: `(⟨mapShortComplexCocone J S, _⟩ : ColimitCocone _).cocone.pt` must reduce at `.implicit` to `colim.mapShortComplex.obj S` for the naturality rewrites in `colimitMapShortComplexIso`",
+   "evidence": "untagged copy (.lake/HC2.lean): `error: Tactic rewrite failed: Did not find an occurrence of the pattern` at the `rw [ι_colimMap_assoc, colimit.isoColimitCocone_ι_hom, …]` step; tagged: clean"
+  }
+ ],
+ "reason": "Transparent wrapper: `Cocone.mk` of a known point (`colim.mapShortComplex.obj S`) and known legs (`S.mapNatTrans (colim.ι j)`).",
+ "task": "port-debt-profinitecohomology-homologycolimit-1",
+ "date": "2026-10-07"
+}

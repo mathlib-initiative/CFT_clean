@@ -151,6 +151,21 @@ omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDiscon
   simp only [homRepApply]; rfl
 
 omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+/-- Argument-additivity of `homRepApply` over a finite sum (`map_sum` at the
+`homRepApply` spelling). -/
+@[simp] theorem homRepApply_argSum {ι : Type*} (A C : Rep ℤ G) (f : ↑(homRep A C)) (s : Finset ι)
+    (a : ι → ↑A) :
+    homRepApply A C f (∑ i ∈ s, a i) = ∑ i ∈ s, homRepApply A C f (a i) :=
+  map_sum (G := homRepLM A C) f a s
+
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+/-- Argument-`ℤ`-homogeneity of `homRepApply` (`map_zsmul` at the `homRepApply`
+spelling). -/
+@[simp] theorem homRepApply_argZsmul (A C : Rep ℤ G) (f : ↑(homRep A C)) (n : ℤ) (a : ↑A) :
+    homRepApply A C f (n • a) = n • homRepApply A C f a :=
+  map_zsmul (F := homRepLM A C) f n a
+
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- The `A.hV2`-pinned `Module.Finite` instance on `A` needed by
 `exists_openNormal_fixed` (whose `[Module.Finite k A.V]` is over `A.hV2`).
 Transported from the ambient `[Module.Finite ℤ A]` across the `Subsingleton
@@ -691,11 +706,9 @@ theorem homRep_layer_topologicalAddGroup (A C : Rep ℤ G) [Module.Finite ℤ A]
 -- hV2-pinned internal-hom carrier) before `continuous_finsetSum` applies. A lemma to extract?
 -- The conjugation step `hσ'` (normality of `homRepFix`) is 8 lines used once; no reusable core
 -- beyond what `homRepGen_repr` already provides. Suboptimal or circular? No.
--- `homRepApply` unfolds to `DFunLike.coe (F := homRepLM A C) f`, a `default`-only
--- presentation of `↑(homRep A C)` (through Mathlib's `Rep.ihom`); under
--- `respectTransparency.types` the `map_sum`/`map_zsmul` simp steps no longer unify their
--- instance metavariables against it (checked again after tagging `homRepApply`).
-set_option backward.isDefEq.respectTransparency.types false in
+-- The argument-linearity of `f` is taken through the `homRepApply_argSum`/`_argZsmul` API
+-- lemmas (rather than unfolding `homRepApply` and running generic `map_sum`/`map_zsmul`,
+-- which stall on `AddCommMonoid ?m` under `respectTransparency.types`).
 /-- **continuous_sigmaMap field** of `IsLevelCompact (homRep A C)`
 (`dual:topological-pairing`(a)): for `V' ⊆ σ U σ⁻¹` the action map
 `σ : Hom(A,C)^U → Hom(A,C)^{V'}` is continuous, because those of `C` are
@@ -745,10 +758,9 @@ theorem homRep_continuous_sigmaMap (A C : Rep ℤ G) [Module.Finite ℤ A]
       rw [AddSubmonoidClass.coe_finsetSum]
       exact Finset.sum_congr rfl fun j _ => AddSubgroupClass.coe_zsmul _ _
     rw [sigmaMap_apply, homRepApply_rho, ← hc, hRHS]
-    simp only [homRepApply, map_sum, map_zsmul]
+    rw [homRepApply_argSum, map_sum]
     refine Finset.sum_congr rfl (fun j _ => ?_)
-    rw [sigmaMap_apply, homRepEv_apply_coe]
-    simp only [homRepApply]
+    rw [homRepApply_argZsmul, map_zsmul, sigmaMap_apply, homRepEv_apply_coe]
   rw [hfun]
   -- Continuity of the coordinate combination.
   have hev : Continuous (homRepEv A C hA U) := continuous_induced_dom
@@ -991,12 +1003,10 @@ theorem apexIso_hom_tateProfiniteι (C : Rep ℤ G) (hCd : IsDiscrete C)
       = (bridgeU C U 2).inv ≫
           (forgetTopModuleCat ℤ).map (continuousInf (discreteModel C) 2 (U : Subgroup G)) := by
   simp only [apexIso, CFT.ProfiniteCup.tateProfiniteι, Iso.trans_hom, eqToIso.hom, Category.assoc,
-    eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-  -- `erw`, not `rw`: the coprojection comes from `tateProfiniteι` at the diagram
-  -- `finiteLayerSystem C (Int.toNat 2)`, the lemma is stated at `finiteLayerSystem C 2`;
-  -- `rw` fails (`Did not find an occurrence of the pattern`), the two agree only after
-  -- reducing the literal `Int.toNat 2`.
-  erw [Limits.HasColimit.ι_isoOfNatIso_hom_assoc (apexNatIso C) (Opposite.op U),
+    eqToHom_trans_assoc, eqToHom_refl, Category.id_comp, Int.reduceToNat]
+  -- `Int.reduceToNat` normalises `tateProfiniteι`'s diagram index `Int.toNat 2` to the `2` of
+  -- `apexNatIso`, so the colimit lemmas below match syntactically and plain `rw` fires.
+  rw [Limits.HasColimit.ι_isoOfNatIso_hom_assoc (apexNatIso C) (Opposite.op U),
     Limits.colimit.isoColimitCocone_ι_hom]
   simp only [Functor.mapCocone_ι_app, finiteLayerCocone_ι_app, apexNatIso,
     finiteLayerBridgeNatIso, Iso.trans_hom, NatTrans.comp_app, Iso.symm_hom]

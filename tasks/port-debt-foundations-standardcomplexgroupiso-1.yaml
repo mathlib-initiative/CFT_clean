@@ -145,3 +145,4 @@ notes: |
   - Watch for prior verdicts that say "marker has to stay": the one here only tested `letI` of the
     instance, not avoiding the instance. Spend about 3 scratch-file calls on such alternatives before
     trusting it.
+  harvested: port-slab-19-finalize

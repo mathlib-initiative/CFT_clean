@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.dualRaisedHom",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on `dualRaisedHom` (body `(dualRaisedEquiv M hab ha p e).toAddMonoidHom`)",
+   "outcome": "dropped out of the load-bearing sets of dualRaisedHom_apply and ladderMapGrhoRaised_dualRaisedHom",
+   "evidence": "seamcheck CFT.Duality.GeneralBijectivityPosPrimaryDeltaSquare (.lake/seams2-*.json)"
+  }
+ ],
+ "reason": "Transparent wrapper: `.toAddMonoidHom` of `dualRaisedEquiv`.",
+ "task": "port-duality-l82-1",
+ "date": "2026-10-09"
+}

@@ -445,6 +445,14 @@ noncomputable def barCmpLiftStd (H : Subgroup G) [Finite ↥H] [DecidableEq G]
     subst hij
     exact (barCmpLiftConnectMap H B).comm (i : ℤ) ((i : ℤ) + 1)
 
+/-- Degreewise action of `barCmpLiftStd`: on a degree-`n` element (a hom
+`x : (restrictedStandardComplex H).X n ⟶ B`) it is precomposition with the explicit bar
+comparison component `(barCmp H).f n`.  Consumers rewrite with this instead of unfolding
+`barCmpLiftStd`/`barCmpLiftConnectMap`/`barCmpLift`. -/
+lemma barCmpLiftStd_f_hom_apply (H : Subgroup G) [Finite ↥H] [DecidableEq G]
+    [DecidableEq ↥H] (B : Rep k ↥H) (n : ℕ) (x : (restrictedStandardComplex H).X n ⟶ B) :
+    ((barCmpLiftStd H B).f n).hom x = (barCmp H).f n ≫ x := rfl
+
 /-- **Negative-degree part of the `barCmpLift` leg.**  The restricted dual-standard
 Hom chain map `restrictedDualStandardComplexHomComplex H B ⟶
 dualStandardComplexHomComplex B` that `barCmpLiftHomComplexMapUp H B` restricts

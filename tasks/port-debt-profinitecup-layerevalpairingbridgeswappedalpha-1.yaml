@@ -1,0 +1,143 @@
+schema_version: '1'
+id: port-debt-profinitecup-layerevalpairingbridgeswappedalpha-1
+title: 'Debt reduction: LayerEvalPairingBridgeSwappedAlpha — 1 set_option, 3 erw: extract braided _of_pairing helper, concrete
+  term-mode'
+status: complete
+priority: default
+depends_on: []
+summary: 'The single theorem layerEvalPairing_bridge_braided carries one whole-theorem backward.isDefEq.respectTransparency=false
+  marker and three erw sites (tensor_apply ×1, evalPairing_hom_tmul ×2), plus one soft-debt change. All three stem from one
+  cause: the statement passes the braided evalPairing M C where the homRep/ihom spelling is expected, and the ⊗ₜ Module-ℤ
+  instance on the quotientToInvariants carriers mismatches the lemma spelling. The fix is already proven twice on landed siblings
+  (port-debt-profinitecup-layerevalpairingbridge-1 and -torsion-1): extract an abstract layerEvalPairing_bridge_braided_of_pairing
+  helper taking the coefficient pairings as opaque p/q with value hypotheses hp/hq, so inside the helper tensor_apply becomes
+  plain rw and the change is subsumed; then make the concrete theorem a term-mode instantiation at the braided pairings, which
+  discharges the ihom/⊗ₜ defeq by elaboration. The braiding moves into hp via a braided analogue of evalPairing_hom_tmul.
+  Target: set_option 1→0, erw 3→0, change 1→0; residual Mathlib-only hidden row on the helper annotated upstream.'
+description: |
+  # Debt reduction — CFT/ProfiniteCup/LayerEvalPairingBridgeSwappedAlpha.lean
+
+  Task id: `port-debt-profinitecup-layerevalpairingbridgeswappedalpha-1`. Read files only through `git -C /home/edison/workspace/CFT_clean show port/cft:<path>`; never read or edit the working tree except the files you build.
+
+  ## Counts before (dashboard patterns)
+
+  - scoped core `set_option`: **1** (`backward.isDefEq.respectTransparency false`, line 83) — no `maxHeartbeats`/`maxRecDepth`, no `linter.*`.
+  - `erw`: **3** lemma applications across 2 lines (`erw [IntertwiningMap.tensor_apply]` at line 125 = 1; `erw [evalPairing_hom_tmul, evalPairing_hom_tmul]` at line 135 = 2). (The dashboard `seamcount.py` records `erw` as a per-declaration boolean `marker_erw`, not a count; removing all three flips it false — the "3→0" target is unambiguous either way.)
+  - `change`: **1** (line 139, `change homApply M C _ (x : ↑M) = _`) — before-number only; it is soft debt and must not rise.
+
+  The module has one real declaration, `layerEvalPairing_bridge_braided` (plus the `private local instance instSubmoduleModuleLEPBSA`, which stays — it is the file-level `Submodule.module` datum the `TensorProduct.ext'` step needs; do not touch it).
+
+  ## Edison's principle (one sentence)
+
+  Porting is the priority; idle slots reduce `set_option`/`erw` on landed modules, and **reduction is making the line gone with an honest proof at standard transparency — never hiding the debt**.
+
+  ## The no-hiding test (all five must hold)
+
+  - The `set_option … in` line / the `erw` is **gone**, not swapped for a scoped flag or an `erw`↔flag trade.
+  - No `change`/`show`-only bridge stands in for a removed marker; the module's `change` count does **not** rise (here it should fall 1→0).
+  - No `simp`/`unfold` of our own `def` (homApply, layerHomFixedRepIso, tensorCoeff, fixedRepMap, layerHomApplyMV, layerHomMk) that seamcheck then reports as a hidden `ours` seam; no marker moved onto a definition; no file-level option; no `sorry`.
+  - No statement/hypothesis change: `port_gate_check.py sigdiff port/cft` on the module prints `rule 5 OK`. The concrete theorem `layerEvalPairing_bridge_braided`'s TYPE stays byte-identical; you only add a new helper and rewrite the proof term.
+  - Every site that stays ends with a recorded cause the ledger can hold: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions have `dashboard/definitions/` verdicts.
+
+  ## This is a solved shape — two landed precedents (with one genuinely new piece)
+
+  The non-swapped sibling `CFT/ProfiniteCup/LayerEvalPairingBridge.lean` (`layerEvalPairing_bridge`, task `port-debt-profinitecup-layerevalpairingbridge-1`) and the torsion sibling `LayerEvalPairingBridgeTorsion.lean` (`residualBridge_tensorCoeff_compat`, task `-torsion-1`) BOTH removed this same whole-theorem `respectTransparency` marker and all their `erw` (3 and 4 respectively) by the SAME refactor. Read their proofs first:
+
+  ```
+  git show port/cft:CFT/ProfiniteCup/LayerEvalPairingBridge.lean | sed -n '60,176p'
+  git show port/cft:CFT/ProfiniteCup/LayerEvalPairingBridgeTorsion.lean | sed -n '230,301p'
+  ```
+
+  The pattern: a `*_of_pairing` abstract helper takes the coefficient pairing(s) as **opaque** morphisms `p`/`q` plus value hypotheses `hp`/`hq`; inside the helper every `erw` becomes a plain `rw` (the opaque pairing removes the ihom/⊗ₜ crossing) and the `change` is subsumed by `rw [hp]`; the concrete theorem becomes a **term-mode** instantiation of the helper, which carries no marker because elaboration discharges the ihom/`⊗ₜ`-Module defeq by its own defeq check.
+
+  **IMPORTANT — what is NOT yet proven on a sibling:** both cited precedents pass `Cup.evalPairing _ _` directly; NEITHER is braided. The abstract-helper + term-mode shape is proven twice, but the braided move — collapsing the braiding into `hp`/`hq` via a braided analogue of `evalPairing_hom_tmul` (Group 3's new `private` lemma) — is NEW here. Expect to write and debug that lemma from scratch.
+
+  **Feasibility of removing the marker from the byte-identical (spelling-crossing) statement is nonetheless confirmed.** The non-swapped sibling's reduced annotation `CFT.ProfiniteCup.LayerEvalPairingBridge::upstream::layerEvalPairing_bridge` reads: *"RELOCATED, not reduced: the statement itself is ill-typed at `.implicit` … `homRep M C = (Rep.ihom M).obj C` agrees with `(ihom M).obj C` only after unfolding Mathlib's `CategoryTheory.ihom` … the former whole-theorem `respectTransparency` marker and its three `erw` are gone."* So term-mode elaboration discharges the spelling crossing at default transparency with no marker, leaving only a HIDDEN Mathlib-only seam (`needs [CategoryTheory.ihom, Rep.ihom]`) to be annotated `upstream`. The swapped case is the braided analogue of exactly this.
+
+  **Corroborating evidence (do NOT copy its style):** `CFT/Duality/FiniteLayerCupTNAgreementPos.lean:81` `evalPairing_fixedLayer_coeff_square_swapped` has the identical braided shape `fixedRepMap (A ⊗ homRep A C) C ((β_ A (homRep A C)).hom ≫ evalPairing A C)` and STILL carries the marker (line 61) — but only because it was never refactored to the `_of_pairing`/term-mode pattern (it uses a direct `DFunLike.ext` + `TensorProduct.inductionOn` proof, and its marker is a declared seam). It confirms the braided statement shape is real and that the marker is the *direct proof's*, not the statement's; it is itself a future debt candidate, not a reason to keep the marker here.
+
+  ## Inventory
+
+  | line | decl | kind | why it is load-bearing | honest fix |
+  |---|---|---|---|---|
+  | 83 | layerEvalPairing_bridge_braided | respectTransparency | statement feeds braided `(β_ M (homRep M C)).hom ≫ evalPairing M C : M ⊗ (ihom M).obj C ⟶ C` into `fixedRepMap (M ⊗ homRep M C) …`; the `≫` needs `homRep M C = (Rep.ihom M).obj C` vs `(ihom M).obj C`, which agree only at default transparency → ill-typed at `.implicit`; also licenses the two erw | extract `_of_pairing` helper; concrete theorem term-mode (Group 1) |
+  | 125 | layerEvalPairing_bridge_braided | erw (tensor_apply) | `rw` finds no instance: tensor's `Module ℤ` slots on the `quotientToInvariants M V` carriers (ambient `AddCommGroup.toIntModule` vs local `instSubmoduleModuleLEPBSA`) differ from the lemma's | plain `rw` inside the helper where `p`/`q` are opaque (Group 2) |
+  | 135 | layerEvalPairing_bridge_braided | erw (evalPairing_hom_tmul, LHS over G) | `rw` reports "did not find `(evalPairing ?A ?B).hom (?f ⊗ₜ ?a)`": same ⊗ₜ Module-ℤ mismatch; fires after the braiding commutes `x ⊗ₜ φ`→`φ ⊗ₜ x` | braided value lemma inside `hp`, supplied term-mode (Group 3) |
+  | 135 | layerEvalPairing_bridge_braided | erw (evalPairing_hom_tmul, RHS over G ⧸ V) | same mismatch on the `quotientToInvariants`/`layerUniversalNormsRep` carriers | braided value lemma inside `hq`, supplied term-mode (Group 3) |
+
+  Definitions involved (all already have verdict files — cite, do not re-derive): `CFT.Cup.evalPairing` (`@[implicit_reducible]`, `(β_).hom ≫ (ihom.ev _).app _`), `CFT.ProfiniteCup.homApply` / `layerHomApplyMV` / `layerHomMk` / `layerHomFixedRepIso` (all `@[implicit_reducible]` transparent wrappers; verified), `CFT.ProfiniteCohomology.tensorCoeff` / `fixedRepMap`, `CFT.ProfiniteCup.layerHomLinearEquiv` (api-lemma). `CFT.Duality.homRep` is `@[reducible] … := (Rep.ihom A).obj C`. The existing annotation for this module is `CFT.ProfiniteCup.LayerEvalPairingBridgeSwappedAlpha::backward.isDefEq.respectTransparency=false::layerEvalPairing_bridge_braided` (cause construction, needs tensorCoeff + layerHomLinearEquiv) — it goes away when the marker goes.
+
+  ## Grouped plan (ordered by yield)
+
+  **Group 1 — extract the abstract helper (removes line 83 and the line-139 change).**
+  Add, above `layerEvalPairing_bridge_braided`, a helper
+  `layerEvalPairing_bridge_braided_of_pairing (M C V hVfix)` taking
+  `(p : M ⊗ homRep M C ⟶ C) (hp : ∀ x φ, p.hom (x ⊗ₜ φ) = homApply M C φ x)`
+  and `(q : Rep.quotientToInvariants M V ⊗ homRep (M^V) (layerUniversalNormsRep C V) ⟶ layerUniversalNormsRep C V) (hq : ∀ x φ, q.hom (x ⊗ₜ φ) = layerHomApplyMV M C V φ x)`,
+  stating the same identity as the current theorem but with the LHS fixedRepMap pairing replaced by `fixedRepMap (M ⊗ homRep M C) C p V` and the RHS braided block `(β_ (M^V) …).hom ≫ evalPairing (M^V) (N_V C)` replaced by `q` (keeping the trailing `≫ layerUniversalNormsSubtype C V`). NOTE the leg order is swapped vs the non-swapped helper: `p` is typed `M ⊗ homRep M C` (M first, Hom second) and `hp`/`hq` take `x ⊗ₜ φ` with `x : M^V` the first leg, `φ` the Hom leg. Its proof is today's tactic block with: `erw [tensor_apply]`→`rw`, the braiding+`erw [evalPairing_hom_tmul, evalPairing_hom_tmul]` collapsed to `rw [hp]`/`rw [hq]`, the `change` deleted (subsumed by `rw [hp]`). Then rewrite the concrete theorem (type byte-identical) as `layerEvalPairing_bridge_braided_of_pairing M C V hVfix ((β_ M (homRep M C)).hom ≫ Cup.evalPairing M C) <hp> _ <hq>` — term mode, no `by`.
+
+  **Group 2 — `erw [tensor_apply]` (line 125).** Dissolved by Group 1: plain `rw [Representation.IntertwiningMap.tensor_apply]` (one per leg) inside the helper, as in both siblings. Confirm with the §C18 absorber test (`with_implicit`) that no default-transparency unfolding sneaks into a later tactic.
+
+  **Group 3 — `erw [evalPairing_hom_tmul, evalPairing_hom_tmul]` (line 135 ×2).** Add a braided analogue of `evalPairing_hom_tmul` over generic `A B : Rep ℤ G'` carriers (no quotient diamond): `((β_ A ((Rep.ihom A).obj B)).hom ≫ evalPairing A B).hom (a ⊗ₜ f) = f a`, proved `rw [Rep.hom_comp, Representation.IntertwiningMap.comp_apply, Rep.hom_braiding, Representation.TensorProduct.comm_apply, evalPairing_hom_tmul]` (the file's current braiding block, lines 131-135, is exactly this chain but with the final `evalPairing_hom_tmul` forced to `erw` by the quotient diamond — over generic carriers the diamond is absent so it is plain `rw`). This is NEW work, not present on either sibling. Keep it `private` in THIS file (preserves the one-file invariant); if you instead put `Cup.evalPairing_braiding_hom_tmul` in `CFT/Cup/TateAssocShiftRight.lean`, that is a second file — only with orchestrator approval. Supply `hp := fun x φ => <braided lemma> M C x φ`, `hq := fun x φ => <braided lemma> (M^V) (N_V C) x φ`; the braiding `β_ M (homRep M C)` matches the lemma's `β_ A ((Rep.ihom A).obj B)` because `homRep` is `@[reducible]`, and the RHS `f a` is defeq to `homApply`/`layerHomApplyMV` (both `@[implicit_reducible]` wrappers), so the term-mode instantiation typechecks by defeq with no rw/marker.
+
+  ## Procedure
+
+  1. Read TechDebt Part I §8 (defeq/transparency, the `@[implicit_reducible]` recipe and the §C18 absorber test), §10 (erw removal recipe — restate source lemma → `show` → `@[simp]` junction → tag → only then a flag), §13 (proof golf). Read the two landed sibling proofs and their annotations (keys `LayerEvalPairingBridge::upstream::layerEvalPairing_bridge` — a RELOCATED model — `…::upstream::layerEvalPairing_bridge_of_pairing`, `LayerEvalPairingBridgeTorsion::upstream::residualBridge_tensorCoeff_compat_of_pairing`).
+  2. Work group by group. After each group: `lake build CFT.ProfiniteCup.LayerEvalPairingBridgeSwappedAlpha` then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCup.LayerEvalPairingBridgeSwappedAlpha` and read both the hidden and declared rows.
+  3. After the refactor the helper `layerEvalPairing_bridge_braided_of_pairing` will show a residual HIDDEN seam whose `needs_ours` is Mathlib-only (expect `Representation.IntertwiningMap.toLinearMap_injective`→`Function.Injective`, `Rep.hom_comp`, `Rep.hom_tensorHom`, `IntertwiningMap.comp`/`.id`; model on the sibling's `_of_pairing` key) — this is NOT hidden `ours` (gate wants 0; Mathlib-only rows don't count) but per §F43 it is an undeclared row with non-empty needs, so it MUST get an `upstream` annotation naming those declarations. Delete the old `…::backward…=false::layerEvalPairing_bridge_braided` key; add `…::upstream::layerEvalPairing_bridge_braided_of_pairing` and, if the concrete theorem also shows a hidden Mathlib-only row (expect `needs [CategoryTheory.ihom, Rep.ihom]` exactly as the non-swapped `layerEvalPairing_bridge` RELOCATED key), `…::upstream::layerEvalPairing_bridge_braided` with a RELOCATED note. Model both on the free-side keys.
+  4. No new verdict file is required: every def you name already has one (verified: tensorCoeff, fixedRepMap, evalPairing, homApply, layerHomApplyMV, layerHomFixedRepIso, layerHomMk, layerHomLinearEquiv), and the braided value lemma is an API lemma (restated source lemma), not a def. If you add it to Cup, note in the annotation that `CFT.Cup.evalPairing`'s existing `tagged`/`@[implicit_reducible]` verdict covers the def. If you tag a new def for any reason, write one `dashboard/definitions/<Def>.json` with `task: port-debt-profinitecup-layerevalpairingbridgeswappedalpha-1`.
+  5. `sweep_erw.py run --files CFT/ProfiniteCup/LayerEvalPairingBridgeSwappedAlpha.lean` is allowed only AFTER the helper/API lemma land, to demote anything they freed — never as the opening move.
+
+  ## Exit criteria
+
+  - Module green (`lake build`); GATE PASS (`port_gate_check.py`, cache=none — never disable).
+  - seamcheck hidden `ours` = 0 (before and after); list the module's undeclared rows with non-empty `needs_ours` from the JSON (§F43), decided by their `blockours` column.
+  - `set_option` count strictly lower (target 1→0) and `erw` count strictly lower (target 3→0), OR every remaining site annotated with a holdable cause. `change` not higher (target 1→0).
+  - sigdiff vs port/cft prints `rule 5 OK`.
+  - notes record before/after `set_option`/`erw`/`change` counts, a per-site outcome table, and a `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out
+
+  Commit the green work (any fully-landed group builds + gate green), leave the task status open, and write notes: which groups landed, the current counts, the exact failing goal state for the unfinished group, and whether the braided value lemma went `private`-in-file or into Cup. The likeliest sticking point is Group 3's new braided lemma (no sibling precedent) — if it will not close as a plain `rw` chain, capture `set_option pp.explicit true` on the failing goal before stopping; if the marker will not come off the concrete theorem's statement, fall back to a holdable `upstream` annotation (do NOT reintroduce an `erw` or `change` to force it).
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCup/LayerEvalPairingBridgeSwappedAlpha.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 3, "change": 1, "respectTransparency": 1, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-04): all three groups landed in one commit; GATE PASS, full build green.
+  Counts before → after: set_option 1 → 0, erw 3 → 0, change 1 → 0 (respectTransparency 1 → 0).
+
+  Per-site outcome:
+  | site | outcome |
+  |---|---|
+  | l.83 respectTransparency on layerEvalPairing_bridge_braided | REMOVED. Concrete theorem is now a term-mode instantiation of the new `layerEvalPairing_bridge_braided_of_pairing`; residual hidden Mathlib-only row (needs `CategoryTheory.ihom`, `Rep.ihom`; statement ill-typed at `.implicit`) annotated `…SwappedAlpha::upstream::layerEvalPairing_bridge_braided` (RELOCATED). |
+  | l.125 erw tensor_apply | plain `rw` (×2, one per leg) inside the helper. |
+  | l.135 erw evalPairing_hom_tmul ×2 | gone: braiding collapsed into `hp`/`hq`, supplied term-mode as `(evalPairing_braiding_hom_tmul …).trans (Cup.evalPairing_hom_tmul …)`. |
+  | l.139 change | gone, subsumed by `rw [hp, hq]`. |
+  Helper row: hidden, Mathlib-only (`Function.Injective`, `Rep.subtype`, `IntertwiningMap.comp`/`.id`, `Submodule.subtype`) → `…SwappedAlpha::upstream::layerEvalPairing_bridge_braided_of_pairing`. Old `backward…=false::layerEvalPairing_bridge_braided` annotation deleted. seamcheck: hidden ours 0, declared 0; the private braided lemma is OK at `.implicit`. No new definitions, no tags, no verdict files.
+
+  Braided lemma: kept `private` in this file (`evalPairing_braiding_hom_tmul`), stated as a swap
+  `((β_ A ((ihom A).obj B)).hom ≫ evalPairing A B).hom (a ⊗ₜ f) = (evalPairing A B).hom (f ⊗ₜ a)` with
+  `f : ((ihom A).obj B).V`, proved by `rw [Rep.hom_comp, IntertwiningMap.comp_apply, Rep.hom_braiding,
+  Representation.Equiv.coe_toIntertwiningMap, Representation.TensorProduct.comm_apply]`; it is NOT the
+  `= f a` form the plan suggested (see Lessons).
+
+  Lessons:
+  - Next time a braided analogue of a Rep pure-tensor lemma is needed, state it as the swap
+    `(β ≫ e) (a ⊗ₜ f) = e (f ⊗ₜ a)` with every object spelled `(ihom A).obj B` (the spelling of
+    `evalPairing`'s domain) and chain with the unbraided lemma by `.trans` in term mode; spelling it
+    `β_ A ((Rep.ihom A).obj B)` makes `rw [Rep.hom_comp]` miss (the `≫` crosses `Rep.ihom`/`ihom`), and
+    coercing a linear map into the `ihom` carrier makes `comm_apply` miss (statement not type-correct at `.implicit`).
+  - Watch for `Rep.hom_braiding` leaving a `Representation.Equiv.toIntertwiningMap` coercion: insert
+    `Representation.Equiv.coe_toIntertwiningMap` before `Representation.TensorProduct.comm_apply` or the rw finds no pattern.
+  - The `_of_pairing` + term-mode recipe of the two siblings transfers verbatim to the braided case
+    (one session, ~20 tool calls); check with a scratch file under `.lake/scratch/` via `lake env lean` to
+    try several lemma spellings in one ~3 s call instead of rebuilding the module.
+  harvested: port-slab-19-finalize

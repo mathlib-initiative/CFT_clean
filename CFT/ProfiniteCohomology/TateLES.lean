@@ -542,6 +542,7 @@ to build `tateProfiniteFiniteDiagram` (`Tate.lean`) and `tateProfiniteMap`
 (`tateProfiniteMap_comp_π`, `TateFunctor.lean`). It is
 `AddMonoidHom.toMultiplicative` of `(tateCohomologyFunctor i).map (fixedRepMap …)`. -/
 -- blueprint.tex profinite-cohom:tate-les (finite-layer coefficient map at `U`)
+@[implicit_reducible]
 noncomputable def tateProfiniteFiniteLayerMap (A B : Rep ℤ G)
     [Module.Finite ℤ A] [Module.Finite ℤ B] (f : A ⟶ B) (i : ℤ) (hi : i ≤ 0)
     (U : OpenNormalSubgroup G) :
@@ -559,6 +560,7 @@ Tate boundary `tateδ (layerShortExact … V) i : Ĥⁱ(G/V, A''^V) ⟶ Ĥⁱ⁺
 viewed multiplicatively — the same layer map used in `tateProfiniteδNeg_comp_π`
 (`TateConnecting.lean`). -/
 -- blueprint.tex profinite-cohom:tate-les (finite-layer connecting map at `V ≤ U₀`)
+@[implicit_reducible]
 noncomputable def tateProfiniteConnectingFiniteLayerMap (S : ShortComplex (Rep ℤ G))
     (hS : S.ShortExact) [Module.Finite ℤ S.X₁] [Module.Finite ℤ S.X₃]
     (U₀ : OpenNormalSubgroup G)
@@ -728,16 +730,17 @@ theorem continuous_tateProfiniteδNeg (S : ShortComplex (Rep ℤ G)) (hS : S.Sho
       (tateProfiniteConnectingFiniteLayerNatTrans S hS U₀ h₁ h₂ h₃ i hi)
       (forget₂ FiniteGrp ProfiniteGrp) with hM
   -- `hom`-side compatibility of the cofinality iso with the projections.
-  have hom_pi : (Functor.Initial.limitIso F G₁).hom ≫ limit.π G₁ (F.obj V)
+  have hom_pi : (Functor.Initial.limitIso F G₁).hom ≫ limit.π G₁ V.1
       = limit.π (F ⋙ G₁) V := by
-    rw [← Iso.eq_inv_comp]
-    rw [Functor.Initial.limitIso_inv, limit.pre_π]
+    rw [← Iso.eq_inv_comp, Functor.Initial.limitIso_inv]
+    exact (limit.pre_π G₁ F V).symm
   -- `inv`-side compatibility of the cofinality iso with the projections.
   have inv_pi : (Functor.Initial.limitIso F G₃).inv ≫ limit.π (F ⋙ G₃) V
-      = limit.π G₃ (F.obj V) := by
-    rw [Functor.Initial.limitIso_inv, limit.pre_π]
-  rw [Category.assoc, Category.assoc]
-  erw [hom_pi, limMap_π M V, ← Category.assoc, inv_pi]
+      = limit.π G₃ V.1 := by
+    rw [Functor.Initial.limitIso_inv]
+    exact limit.pre_π G₃ F V
+  rw [Category.assoc, Category.assoc, hom_pi,
+    limMap_π (F := F ⋙ G₃) (G := F ⋙ G₁) M V, ← Category.assoc, inv_pi]
   rfl
 
 end LES

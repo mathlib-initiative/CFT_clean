@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.residualNonposHomCoeffReconGenuine",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` at the definition (CFT/ClassFormations/CofinalLayerHomTNNonposResidualPrimalMatchGenuine.lean): transparent wrapper, one application of `ihomPreIso (residualCoeffReconIsoA …) (C^W-par)` — the same tag its coarse twin carries in CofinalLayerHomTNNonposResidualPrimalMatch.lean",
+   "outcome": "tag lands, module and dependents build green; see the gate run of this task for the remaining seams of the genuine PRE/POST/match",
+   "evidence": "lake build CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchGenuine; bash scripts/port-gate.sh (.lake/gate1.log)"
+  }
+ ],
+ "reason": "Transparent wrapper; tagged in its defining module, mirroring the coarse twin's tag.",
+ "task": "port-classformations-l63-1",
+ "date": "2026-10-07"
+}

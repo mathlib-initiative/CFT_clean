@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.negDegSeamLift",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "In `negDegSeamLift_cons_eval` (CFT/Foundations/TateConnectingReprNegGeneral.lean) replace `unfold negDegSeamLift; simp only [Fin.cons_zero]; rw [harg]; rfl` by `rw [negDegSeamLift, Fin.cons_zero, harg]; exact ind_ρ_apply A s0 t _` — the equation lemma plus the induced-action evaluation lemma `ind_ρ_apply` (CFT/Foundations/Induced.lean) instead of a closing `rfl` across the definition.",
+   "outcome": "WORKS: before, the captured hidden row `negDegSeamLift_cons_eval` needed {negDegSeamLift, LinearMap.funLeft, LinearMap.compLeft}; after it passes the `.implicit` re-check (OK row). The only other row naming it, `negDegSeamPullback_zero_mem_kerN`, is NOT-CAPTURED with blockours OK (no ours definition load-bearing).",
+   "evidence": "before: seam-baseline.json + .lake/seams.json on the unmodified module (captured hidden row with needs_ours [CFT.Foundations.negDegSeamLift]); after: .lake/seams2.json (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --cache none --upstream superset-ours --uncaptured-ours-check-units 1000000 --out .lake/seams2.json CFT.Foundations.TateConnectingReprNegGeneral`, after `lake build CFT.Foundations.TateConnectingReprNegGeneral` green): the row is no longer a FAIL."
+  }
+ ],
+ "reason": "Not a wrapper (`S.X₂.ρ (τ 0) (negSeamSection hS (x ((τ 0)⁻¹ • τ)))`, a formula through a Classical.choose section), so not tagged; its interface is the equation lemma `rw [negDegSeamLift]` plus `negDegSeamLift_g`, `negDegSeamLift_equivariant`, `negDegSeamLift_cons_eval`.",
+ "task": "port-debt-foundations-tateconnectingreprneggeneral-1",
+ "date": "2026-10-07"
+}

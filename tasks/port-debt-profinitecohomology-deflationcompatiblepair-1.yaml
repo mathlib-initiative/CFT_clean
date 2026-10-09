@@ -1,0 +1,106 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-deflationcompatiblepair-1
+title: 'Debt reduction: CFT/ProfiniteCohomology/DeflationCompatiblePair.lean — 2 set_option, 0 erw: repoint both clause closers
+  to carrier/mapQ API lemmas'
+status: complete
+priority: default
+depends_on: []
+summary: 'Two scoped `backward.isDefEq.respectTransparency false` flags, both on `DeflationCompatiblePairSquare` clause proofs
+  (degree 0, line 155; degree -1, line 210); no erw, no change. Each flag props up a single terminal defeq: the degree-0 `congr
+  1` and the degree-(-1) `congrArg Submodule.Quotient.mk (hkey w)` both close by rfl only after unfolding our api-lemma relabel/norm
+  constructions (fixedRepCompatIso/fixedRepCompatLinearEquiv, compatibleInvariantsMap/invariantsInclToFixed, coeffNormNormKer/compatibleNormKerMap/normEndo).
+  Honest route: repoint each closer to the already-existing `@[simp]` rfl carrier lemmas (`compatibleInvariantsMap_coe`, `fixedRepCompatIso_hom_apply_coe`,
+  `compatibleNormKerMap_coe`) via `Subtype.ext`/`Submodule.mapQ_apply`, leaving only Mathlib constants to unfold — mirrors
+  the fixedRepCompatIso verdict''s repoint of deflationHomology_compatiblePair_naturality. Target 2→0; all six `needs` defs
+  already carry api-lemma/tagged verdicts (cite, don''t re-spend). No hiding: change stays 0, no def-marker moves, no unfold
+  of our defs.'
+description: |
+  # Debt reduction — `CFT/ProfiniteCohomology/DeflationCompatiblePair.lean`
+
+  **Task id:** `port-debt-profinitecohomology-deflationcompatiblepair-1`
+  **Module (lake/seamcheck target):** `CFT.ProfiniteCohomology.DeflationCompatiblePair` · 407 lines · landed on `port/cft`.
+
+  **Counts before:** scoped core `set_option … in` = **2** (both `backward.isDefEq.respectTransparency false`), `erw` = **0**, `change` = **0**.
+  **Target:** 2 → 0 set_option. Both flags are currently *declared* construction seams with verdicts cited (so the floor outcome is already ledger-legal); the job is to remove them honestly, or re-justify any that must stay.
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and *reduction is NOT hiding the debt* — the flag line must be gone **and** the proof honest at standard transparency.
+
+  ### The no-hiding test (a removal is real only if ALL five hold)
+  - The `set_option … in` line is **deleted** and the proof compiles at default transparency via a fix at the definition (`@[implicit_reducible]` on a transparent wrapper + a `dashboard/definitions/` verdict), an **API lemma at the goal's spelling** (`_coe`/`_apply`/`_hom`/restated source) driven by plain `rw`/`simp`, a `@[simp]` junction lemma, or §13 restructuring.
+  - **No `change`/`show`-only bridge** substituted for the flag — the dashboard counts `change` as soft debt and it must **not rise** (it is 0 here, so it must stay 0).
+  - **No `simp`/`unfold` of our own `def`** (fixedRepCompatIso, fixedRepCompatLinearEquiv, compatibleInvariantsMap, invariantsInclToFixed, coeffNormNormKer, compatibleNormKerMap, normEndo) that seamcheck then reports as a hidden `ours` seam; **no def-level marker moved** onto a def whose verdict is api-lemma; **no file-level option; no `sorry`**.
+  - **No statement/hypothesis change:** `port_gate_check.py sigdiff port/cft` on the module must print `rule 5 OK`.
+  - Every site that *stays* ends with a recorded reason: an `upstream` annotation naming the Mathlib decl, or a `construction` annotation whose definitions have verdicts.
+
+  > Context note (from the sibling HMinusTwoAbelianization 2→0): a `ConcreteCategory.congr_hom`/`_apply` rewrite cleared ProfiniteGrp *limit-vs-limitCone cone-leg* defeqs. **The clash here is a different shape** — carrier identification of invariants maps (degree 0) and a `Submodule.mapQ`-on-`mk` reduction (degree -1), both through our relabel/norm constructions, not cone legs. The honest lever is therefore the goal-spelling carrier/`mapQ_apply` API lemmas, which **already exist**. Read seamcheck's `needs` for each row before promising the drop.
+
+  ## Inventory
+
+  | Site | Line | Declaration | Kind | Why the flag is load-bearing (read the proof) | Honest approach | Hiding risk to avoid |
+  |---|---|---|---|---|---|---|
+  | 1 | 155 | `deflation_compatiblePair_naturality_zero` | respectTransparency | Terminal `congr 1` strips the shared `tateZeroπ (A^{U₁})` and leaves `invariantsInclToFixed A U₁ (compatibleInvariantsMap e φ z) = compatibleInvariantsMap ē φU (invariantsInclToFixed B U₂ z)`; the closing rfl must unfold `fixedRepCompatIso`/`fixedRepCompatLinearEquiv` (inside `compatibleInvariantsMap ē φU`, φU = `fixedRepCompatIso e U₂ φ`) + `compatibleInvariantsMap`/`invariantsInclToFixed` to see both are `φ.hom.hom (z:B.V)`. fixedRepCompatIso/LinearEquiv are api-lemma (not transparent). Annotation needs = [fixedRepCompatIso, fixedRepCompatLinearEquiv]. | After `congr 1`, `apply Subtype.ext; apply Subtype.ext; simp only [compatibleInvariantsMap_coe, fixedRepCompatIso_hom_apply_coe]` (both existing `@[simp]` rfl). Add `@[simp] invariantsInclToFixed_coe … := rfl` in Deflation.lean only if its implicit_reducible carrier does not reduce. | `change`/`show` bridge; `simp/unfold` of our defs; `@[implicit_reducible]` onto fixedRepCompatIso (overturns an api-lemma verdict, §P3 debt). |
+  | 2 | 210 | `deflation_compatiblePair_naturality_negOne` | respectTransparency | After `rw [eqL, eqR, cE, dA, cEb, dB]` the goal is a composite of `Submodule.mapQ`s (cE/cEb → `compatibleNormKerMap`; dA/dB → `coeffNormNormKer`). The closer `obtain ⟨w,rfl⟩ := Submodule.Quotient.mk_surjective _ z; … exact congrArg Submodule.Quotient.mk (hkey w)` needs `mapQ … (mk w) = mk (f w)` by defeq and the `_` submodule inferred (seamcheck err `NOT-A-PI Function.Surjective Submodule.Quotient.mk`); matching `hkey` (coeffNormNormKer_compatibleNormKerMap) unfolds compatibleNormKerMap/coeffNormNormKer + fixedRepCompatIso/LinearEquiv (φU) + normEndo. Annotation needs = [compatibleNormKerMap, fixedRepCompatIso, fixedRepCompatLinearEquiv, normEndo]. | Add `Submodule.mapQ_apply` to the terminal `simp only` so both legs become `mk (coeffNormNormKer A U₁ (compatibleNormKerMap e φ w))` / `mk (compatibleNormKerMap ē φU (coeffNormNormKer B U₂ w))` syntactically, then `exact congrArg Submodule.Quotient.mk (hkey w)`. If the `mk_surjective _` blocks, use `induction z using Submodule.Quotient.induction_on with | h w =>`. | `change`/`show`; `simp/unfold` of our defs; tagging any needs-def transparent; reorienting hkey. |
+
+  **Existing ledger (cite, do NOT re-spend budget):** `dashboard/definitions/` already holds verdicts for every definition in play — `DeflationCompatiblePairSquare` (tagged, `@[implicit_reducible]`), `compatibleInvariantsMap` (tagged + `compatibleInvariantsMap_coe` @[simp] rfl), `invariantsInclToFixed` (tagged), `fixedRepCompatIso` (api-lemma, with `fixedRepCompatIso_hom_apply_coe`/`_inv_apply_coe` @[simp] rfl), `fixedRepCompatLinearEquiv` (api-lemma), `coeffNormNormKer` (api-lemma, with `coeffNormNormKer_coe` rfl), `compatibleNormKerMap` (api-lemma, with `compatibleNormKerMap_coe` @[simp] rfl), `normEndo` (api-lemma). The present annotations for this module are `CFT.ProfiniteCohomology.DeflationCompatiblePair::backward.isDefEq.respectTransparency=false::deflation_compatiblePair_naturality_{zero,negOne}` (both cause=construction). The remaining two defs/general-transport lemma (`deflation_compatiblePair_naturality`, `_general`) are flag-free and must stay so.
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group 1 — degree-0 clause (site 155). Do first; cleanest.** One defeq point; both carrier lemmas already `@[simp] rfl`. Repoint `congr 1` → `Subtype.ext ×2` + `simp only [compatibleInvariantsMap_coe, fixedRepCompatIso_hom_apply_coe]`. Delete line 155's flag. Expect a clean 1→0.
+
+  **Group 2 — degree-(-1) clause (site 210). Do second.** Make the `mapQ`-on-`mk` reduction explicit with `Submodule.mapQ_apply` (already used 6× in Deflation.lean), then `congrArg mk (hkey w)` matches syntactically. Switch the surjectivity obtain to `Submodule.Quotient.induction_on` if the underscore still blocks. Delete line 210's flag. Expect 1→0.
+
+  ## Procedure
+  1. **Read first:** TechDebt Part I **§8 Defeq & transparency** (lines ~928-1588 — the `respectTransparency`/carrier-rewrite techniques, `reassoc`, `Subtype.ext` descent), **§10 `erw`** (ordering of honest fixes; moot here, 0 erw), **§13 Proof golf** (lines ~1825-2105). Re-read Part III **§F40** (the policy you implement) and **§F43** (hidden-ours is a *change* measure — your inventory is the module's own rows).
+  2. **Work group by group.** After each group: `lake build CFT.ProfiniteCohomology.DeflationCompatiblePair`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.DeflationCompatiblePair` and read both the **hidden** and **declared** rows for the touched theorem (confirm `needs_ours` empty / row gone).
+  3. **Verdict files:** these are proof-repoints onto *existing* api-lemma/tagged definitions, so no new definition verdict is required — cite the existing ones in the annotation/notes. Write a `dashboard/definitions/<def>.json` (task `port-debt-profinitecohomology-deflationcompatiblepair-1`) **only if** you tag a new transparent wrapper or restate a new source lemma whose definition needs a verdict (e.g. if you must add `invariantsInclToFixed_coe`, that is an API lemma on an already-`tagged` def — update, don't duplicate, that verdict).
+  4. **Annotations:** for each flag removed, delete its key from `dashboard/annotations.json`. For any flag that must stay, keep/update the `construction` annotation with the measured `needs`.
+  5. **`sweep_erw.py run --files CFT/ProfiniteCohomology/DeflationCompatiblePair.lean`** is N/A (0 erw) — only run it after tags/API lemmas land, to demote erw they freed; there is nothing to demote here.
+  6. **Gate as the orchestrator does** (per §F42, and keep cache=none per standing policy): `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (or the repo's `port-gate.sh`) on this module if it shows any ours-bearing FAIL row; `python3 dashboard/tools/port_gate_check.py sigdiff port/cft` must print `rule 5 OK`.
+
+  ## Exit criteria
+  - Module builds green; **GATE PASS**.
+  - Hidden `ours` = 0 in the gate both runs (baseline-relative); **and** per §F43 list every undeclared seamcheck row with a non-empty `needs_ours` before/after (expect none new).
+  - `set_option` count **strictly lower** (goal 2→0) **OR** every remaining site carries a cause the ledger can hold (construction annotation with verdicts, or upstream naming the Mathlib decl). `erw` stays 0. `change` count **not higher** (stays 0).
+  - `sigdiff` vs `port/cft` prints `rule 5 OK`.
+  - Notes record before/after counts (`grep -c` of the three patterns + `dashboard/generate.py`), a **per-site outcome table** (removed / kept-annotated + why), and a **Lessons:** block of 1–5 bullets.
+
+  ## If the session runs out
+  Commit the green work (any fully-landed group with its flag removed, build + seamcheck green), leave the task status **open**, and write `notes:` capturing: which group landed, the exact remaining failing step and its seamcheck error, the counts so far, and the next concrete move. Never leave the tree red; never remove a flag without its proof compiling.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/DeflationCompatiblePair.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-08): DONE, 2 -> 0 set_option. Counts after (`grep -cE` on the module):
+  set_option 0 (was 2), erw 0 (was 0), change 0 (was 0). Both annotation keys
+  `...DeflationCompatiblePair::backward.isDefEq.respectTransparency=false::deflation_compatiblePair_naturality_{zero,negOne}`
+  deleted from dashboard/annotations.json. No definition tagged, no new API lemma, no verdict file
+  (existing verdicts of compatibleInvariantsMap/fixedRepCompatIso/invariantsInclToFixed/modifiedHomologyZero cited).
+
+  | Site | Decl | Outcome |
+  |---|---|---|
+  | 155 | deflation_compatiblePair_naturality_zero | REMOVED: `congr 1` -> `refine congrArg _ ?_; Subtype.ext ×2; rw [compatibleInvariantsMap_coe, fixedRepCompatIso_hom_apply_coe]; exact compatibleInvariantsMap_coe e φ z`. seamcheck OK. |
+  | 210 | deflation_compatiblePair_naturality_negOne | REMOVED: `obtain ⟨w, rfl⟩ := mk_surjective _ z` -> `induction z using Submodule.Quotient.induction_on`; `simp only [hom_comp, hom_ofHom, comp_apply]`; `rw [mapQ_apply ×4, hkey]`. seamcheck OK. |
+
+  seamcheck (`--cache none`, .lake/seams2.json): checked 9, FAIL 1 = `deflation_compatiblePair_naturality_general`
+  (hidden, needs [MulEquiv.toMonoidHom] only, needs_ours []), pre-existing and untouched; no undeclared row with
+  non-empty needs_ours before or after.
+
+  Lessons:
+  - Next time, remove the flag first and rebuild: here `congr 1` still closed the degree-0 goal without the flag, so the
+    flag was not what made it compile — only seamcheck (not the build) shows the seam; iterate on seamcheck rows.
+  - Next time, watch for `obtain ⟨w, rfl⟩ := Submodule.Quotient.mk_surjective _ z`: applying a `Function.Surjective`
+    hypothesis is a `NOT-A-PI Function.Surjective` seam at `.implicit` (and it dragged a 70-constant `needs` set and a
+    900 s minimisation); `induction z using Submodule.Quotient.induction_on` is seam-free.
+  - Next time, `simp only [Submodule.mapQ_apply]` may report the arg unused on an `ofHom`-wrapped mapQ application while
+    `rw [Submodule.mapQ_apply]` fires; use `rw` (once per occurrence) to make the `mk (f w)` form syntactic.
+  - Next time, a terminal `rfl` after carrier rewrites can still be a Mathlib-only seam (`LinearMap.codRestrict`,
+    `Submodule.subtype`); close with the carrier lemma itself (`exact compatibleInvariantsMap_coe …`) instead.
+  harvested: port-slab-19-finalize

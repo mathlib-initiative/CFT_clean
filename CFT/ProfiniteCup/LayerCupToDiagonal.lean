@@ -41,11 +41,12 @@ layer pairing `φ' := tensorCoeff A B W ≫ fixedRepMap (A ⊗ B) C φ W`:
   `i + m ≥ 1`): the analogous bridge for the Tate-first finite-layer cup on
   `x̂ ⊗ₜ y` with `x̂` already a Tate class at degree `i`.
 
-Both are proved by unfolding `profiniteLayerCupPos`/`profiniteLayerCup`
-(`CFT/ProfiniteCup/Basic.lean`) to `tateCup`, applying the uniqueness identity
-`tateCup_eq_tateCupOfDiagonal D` (`CFT/Cup/TateCupGeneralRepr.lean`), and
-cancelling the comparison-iso round trips + degree casts — the same "pure degree
-bookkeeping" as `profiniteLayerCup_delta_both_ses`' `hgoal1`.  Purely an identity
+Both are proved at the morphism level first: unfolding
+`profiniteLayerCupPos`/`profiniteLayerCup` (`CFT/ProfiniteCup/Basic.lean`) by their
+equation lemmas and applying the uniqueness identity `tateCup_eq_tateCupOfDiagonal D`
+(`CFT/Cup/TateCupGeneralRepr.lean`) closes a morphism identity by `rw` alone; the
+element-wise form then follows by distributing `.hom` over the composite and the
+`tensorHom` legs on `x ⊗ₜ y`.  Purely an identity
 bridge (no δ-Leibniz content), so no strengthened hypotheses.
 
 ## Reuse
@@ -69,7 +70,6 @@ variable {k G : Type u} [CommRing k]
 
 omit [TotallyDisconnectedSpace G]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Both-positive finite-layer cup as `tateCupOfDiagonal D`** (element-wise).
 For `p, q ≥ 1`, an open normal `W`, and a chosen diagonal approximation `D` on
 the finite layer `G ⧸ W`, the both-positive finite-layer cup
@@ -108,12 +108,35 @@ theorem profiniteLayerCupPos_tmul_eq_tateCupOfDiagonal (C : Rep k G) (φ : A ⊗
   have : NeZero p.toNat := ⟨by omega⟩
   have : NeZero q.toNat := ⟨by omega⟩
   have : NeZero (p + q).toNat := ⟨by omega⟩
-  simp only [profiniteLayerCupPos, profiniteLayerCup, ModuleCat.hom_comp,
-    LinearMap.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.hom_id,
-    LinearMap.id_apply]
-  rw [tateCup_eq_tateCupOfDiagonal D]
+  -- Morphism-level bridge first (TechDebt §8: rewrite against a spelling we control),
+  -- then distribute `.hom` on `x ⊗ₜ y`.
+  have hmor : profiniteLayerCupPos A B C φ p q hp hq W =
+      tensorHom
+          ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A (W : Subgroup G))
+              p.toNat).inv ≫
+            eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants A (W : Subgroup G)))
+              (Int.toNat_of_nonneg (show (0 : ℤ) ≤ p by omega))))
+          (𝟙 (groupCohomology (Rep.quotientToInvariants B (W : Subgroup G)) q.toNat)) ≫
+        tensorHom (𝟙 (tateCohomology (Rep.quotientToInvariants A (W : Subgroup G)) p))
+          ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants B (W : Subgroup G))
+              q.toNat).inv ≫
+            eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants B (W : Subgroup G)))
+              (Int.toNat_of_nonneg (show (0 : ℤ) ≤ q by omega)))) ≫
+          tateCupOfDiagonal D (Rep.quotientToInvariants A (W : Subgroup G))
+              (Rep.quotientToInvariants B (W : Subgroup G))
+              (Rep.quotientToInvariants C (W : Subgroup G))
+              (tensorCoeff A B (W : Subgroup G) ≫ fixedRepMap (A ⊗ B) C φ (W : Subgroup G))
+              p q ≫
+            eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants C (W : Subgroup G)))
+                (Int.toNat_of_nonneg (show (0 : ℤ) ≤ p + q by omega)).symm) ≫
+              (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C (W : Subgroup G))
+                  (p + q).toNat).hom := by
+    rw [profiniteLayerCupPos, profiniteLayerCup, tateCup_eq_tateCupOfDiagonal D]
+  rw [hmor]
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
+  rw [ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.MonoidalCategory.tensorHom_tmul]
+  rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Tate-first finite-layer cup as `tateCupOfDiagonal D`** (element-wise).
 For `i` arbitrary, `m ≥ 1`, `i + m ≥ 1`, an open normal `W`, and a chosen diagonal
 approximation `D` on the finite layer `G ⧸ W`, the Tate-first finite-layer cup
@@ -147,9 +170,26 @@ theorem profiniteLayerCup_tmul_eq_tateCupOfDiagonal (C : Rep k G) (φ : A ⊗ B 
   have : (W : Subgroup G).Normal := W.isNormal'
   have : NeZero m.toNat := ⟨by omega⟩
   have : NeZero (i + m).toNat := ⟨by omega⟩
-  simp only [profiniteLayerCup, ModuleCat.hom_comp,
-    LinearMap.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.hom_id,
-    LinearMap.id_apply]
-  rw [tateCup_eq_tateCupOfDiagonal D]
+  -- Morphism-level bridge first (TechDebt §8: rewrite against a spelling we control),
+  -- then distribute `.hom` on `x ⊗ₜ y`.
+  have hmor : profiniteLayerCup A B C φ i m hm hq W =
+      tensorHom (𝟙 (tateCohomology (Rep.quotientToInvariants A (W : Subgroup G)) i))
+          ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants B (W : Subgroup G))
+              m.toNat).inv ≫
+            eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants B (W : Subgroup G)))
+              (Int.toNat_of_nonneg (show (0 : ℤ) ≤ m by omega)))) ≫
+        tateCupOfDiagonal D (Rep.quotientToInvariants A (W : Subgroup G))
+            (Rep.quotientToInvariants B (W : Subgroup G))
+            (Rep.quotientToInvariants C (W : Subgroup G))
+            (tensorCoeff A B (W : Subgroup G) ≫ fixedRepMap (A ⊗ B) C φ (W : Subgroup G)) i m ≫
+          eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants C (W : Subgroup G)))
+              (Int.toNat_of_nonneg (show (0 : ℤ) ≤ i + m by omega)).symm) ≫
+            (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C (W : Subgroup G))
+                (i + m).toNat).hom := by
+    rw [profiniteLayerCup, tateCup_eq_tateCupOfDiagonal D]
+  rw [hmor]
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
+  rw [ModuleCat.MonoidalCategory.tensorHom_tmul]
+  rfl
 
 end CFT.ProfiniteCup

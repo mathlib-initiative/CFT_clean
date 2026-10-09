@@ -131,17 +131,13 @@ lemma groupHomologyIsoOfCompatiblePair_hom (e : H₁ ≃* H₂) {A : Rep k H₁}
 
 /-! ### `refl` / identity clause -/
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Identity clause.**  For the identity group isomorphism and the identity
 coefficient isomorphism, the compatible-pair homology isomorphism is the
 identity on `groupHomology B n`, for every `n : ℕ`. -/
 -- blueprint.tex foundations:inf (Def. 1.15)
 lemma groupHomologyIsoOfCompatiblePair_refl (B : Rep k H₂) (n : ℕ) :
-    groupHomologyIsoOfCompatiblePair (MulEquiv.refl H₂) (Iso.refl B) n = Iso.refl _ := by
-  refine Iso.ext ?_
-  rw [groupHomologyIsoOfCompatiblePair_hom]
-  simp only [Iso.refl_inv, Iso.refl_hom]
-  exact groupHomology.map_id (A := B) (n := n)
+    groupHomologyIsoOfCompatiblePair (MulEquiv.refl H₂) (Iso.refl B) n = Iso.refl _ :=
+  Iso.ext (groupHomology.map_id (A := B) (n := n))
 
 /-! ### `congr_group` clause -/
 
@@ -165,7 +161,6 @@ section Composition
 
 variable {H₃ : Type u} [Group H₃]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Composition clause.**  For group isomorphisms `e₁ : H₁ ≃* H₂`,
 `e₂ : H₂ ≃* H₃` and compatible coefficient isomorphisms
 `φ₁ : Rep.res e₁.toMonoidHom B ≅ A`, `φ₂ : Rep.res e₂.toMonoidHom C ≅ B`, the
@@ -181,17 +176,10 @@ lemma groupHomologyIsoOfCompatiblePair_trans (e₁ : H₁ ≃* H₂) (e₂ : H�
             Rep.res e₁.toMonoidHom (Rep.res e₂.toMonoidHom C))
           ≪≫ (Rep.resFunctor e₁.toMonoidHom).mapIso φ₂ ≪≫ φ₁) n =
       groupHomologyIsoOfCompatiblePair e₁ φ₁ n ≪≫
-        groupHomologyIsoOfCompatiblePair e₂ φ₂ n := by
-  refine Iso.ext ?_
-  simp only [Iso.trans_hom, groupHomologyIsoOfCompatiblePair_hom]
-  -- The composite-pair inverse coefficient morphism factors as the two inverses,
-  -- and the group homs compose; conclude by `groupHomology.map_comp`.
-  have hcomp : ((Iso.refl (Rep.res (e₁.trans e₂).toMonoidHom C)) ≪≫
-        (Rep.resFunctor e₁.toMonoidHom).mapIso φ₂ ≪≫ φ₁).inv
-      = φ₁.inv ≫ (Rep.resFunctor e₁.toMonoidHom).map φ₂.inv := by
-    simp
-  rw [hcomp]
-  exact groupHomology.map_comp e₁.toMonoidHom e₂.toMonoidHom φ₁.inv φ₂.inv n
+        groupHomologyIsoOfCompatiblePair e₂ φ₂ n :=
+  -- The composite-pair inverse coefficient morphism is `φ₁.inv ≫ Res_{e₁}(φ₂.inv)` and the
+  -- group homs compose: this is `groupHomology.map_comp`.
+  Iso.ext (groupHomology.map_comp e₁.toMonoidHom e₂.toMonoidHom φ₁.inv φ₂.inv n)
 
 end Composition
 

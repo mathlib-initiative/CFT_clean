@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.fixedRepCoeffSystem",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/ContinuousInfResRecSESGeneric.lean",
+   "outcome": "WORKS for its part: `(fixedRepCoeffSystem U A).Φ V = Rep.quotientToInvariants A V` now holds at `.implicit` (before: `with_implicit rfl` failed with `The left-hand side ...`). This removes the ours component of the object mismatch in `layerKerInfMidΦ_fixedRep_iso`'s naturality goal; the marker stays because Mathlib's `ShortComplex.FunctorEquivalence.inverse` / `ShortComplex.π₂` also must unfold (annotated `upstream`).",
+   "evidence": "lake env lean .lake/scratch/T.lean (with_implicit rfl probes, before/after the tag); lake build CFT.ProfiniteCohomology.ContinuousInfResRecSESGeneric green; full lake build green"
+  }
+ ],
+ "reason": "Transparent wrapper: a structure literal of `LayerKerInfCoeffSystem` whose data fields are the known `Rep.quotientToInvariants A V` and `fixedIncl h`, the laws being `Prop`s; tagged in its defining module so consumers see `Φ V` as `A^V` without a default-level unfold.",
+ "task": "port-debt-profinitecohomology-continuousinfresrecsesgeneric-1",
+ "date": "2026-10-07"
+}

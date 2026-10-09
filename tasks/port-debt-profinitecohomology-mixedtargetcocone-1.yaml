@@ -1,0 +1,120 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-mixedtargetcocone-1
+title: 'Debt reduction: CFT/ProfiniteCohomology/MixedTargetCocone.lean — 3 set_option, 0 erw: retire glue flag (720), keep
+  2 annotated seams'
+status: complete
+priority: default
+depends_on: []
+summary: 'Small landed module (958 lines): 3 scoped `backward.isDefEq.respectTransparency=false` flags, 0 erw, 3 change. Two
+  flags (lines 616, 903) are already declared `construction` seams with verdicts from task port-profinitecohomology-l11-2
+  (layerGroupEquiv/quotientProj/relInvariants are api-lemma) — keep and verify, do not re-spend the budget. The real target
+  is line 720, an UNdeclared `set_option … in rw` that only glues the two already-proven squares Sq1+Sq2 by associativity.
+  Since l11-2 tagged the transport wrappers `@[implicit_reducible]`, first test whether the flag is now moot (3→2); else restructure
+  via `@[reassoc]`/`_assoc` rewrites; else annotate it `construction` (needs layerGroupEquiv, quotientProj). No hiding: the
+  `change` count must stay 3, sigdiff rule 5 OK, hidden ours 0.'
+description: |
+  # Debt reduction — CFT/ProfiniteCohomology/MixedTargetCocone.lean
+
+  **Module:** `CFT/ProfiniteCohomology/MixedTargetCocone.lean` (958 lines, landed on `port/cft`).
+  **Task id:** `port-debt-profinitecohomology-mixedtargetcocone-1`.
+  **Counts before:** `set_option` (scoped core, non-linter) = **3** (all `backward.isDefEq.respectTransparency=false`); `erw` = **0**; `change` = **3** (lines 294, 299, 745; line 545 is a comment).
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and *reduction is NOT hiding the debt* — a site counts as reduced only when the line is gone AND the proof is honest at the standard transparency.
+
+  **The no-hiding test (a change is rejected if any bullet fails):**
+  - The `set_option … in` / `erw` line is actually gone (or the site is left with a recorded cause the ledger can hold).
+  - `change` count does not rise (stays 3) — no `change`/`show`-only bridge swapped in for a flag.
+  - No flag⇄erw swap, no marker moved onto a definition, no file-level option, no `sorry`.
+  - No `simp`/`unfold` of one of our own `def`s that seamcheck then reports as a hidden `ours` seam; hidden `ours` stays 0.
+  - No statement/hypothesis change — `python3 scripts/port_gate_check.py sigdiff port/cft` on this module prints `rule 5 OK`.
+
+  ## State of this module (read before touching anything)
+
+  This module was already debt-worked in **port-profinitecohomology-l11-2 (2026-10-06)**, which tagged `mixedTargetGroupTransport`, `mixedTargetTransportRoundTripIso`, `layerImageQuotientContinuousMulEquiv`, `layerContinuousMulEquiv`, `continuousCohomologyTransport` with `@[implicit_reducible]`, made `CFT.quotientProj` an api-lemma, and drove hidden `needs_ours` from 7 → 2. The 2 residuals are the two declared seams below. So most of the module is already honest; the genuine opening is the one UNdeclared flag at line 720.
+
+  ## Inventory
+
+  | Line | Decl | Kind | Status | Why the flag is load-bearing | Honest approach |
+  |---|---|---|---|---|---|
+  | 616 | `mixedLayerInflationMap_comp_mixedTargetGroupTransport` (Sq1) | respectTransparency | **declared+annotated** (construction; needs layerGroupEquiv, quotientProj) | `map_comp_map_congr` must unify the two `ContinuousCohomology.map` group-hom **argument types** — `mixedLayerInflationMap` (from `quotientProj`) vs `mixedLayerInflationMapQ` (from `QuotientTopGroup.map`) — matched through `layerGroupEquiv`; rfl element-APIs can't reach the arg type. | **KEEP + verify.** Both needs have api-lemma verdicts. Do not re-spend budget. |
+  | 720 | body of `mixedLayerInflationMap_comp_mixedTargetFront` (`@[reassoc]`) | respectTransparency | **UNdeclared / UNannotated** | `rw [Sq1]` must keyed-match `mixedLayerInflationMap ≫ (mixedTargetGroupTransport … V …).hom`; the composite's intermediate object is a transport-wrapper type and `rw`'s match transparency doesn't see through the `@[implicit_reducible]` tags. Pure associativity glue of Sq1+Sq2. | **REDUCE (see G1):** delete (likely moot post-l11-2) → `@[reassoc]`/`_assoc` rewrite → `simp only` → else annotate construction. |
+  | 903 | `mixedLayerRes_comp_mixedTargetLeg` | respectTransparency | **declared+annotated** (construction; needs relInvariants, layerGroupEquiv) | the coefficient `ext; rfl` argument **type** identifies the `relInvariants` carrier with the transported `A^V` through `layerGroupEquiv`; rfl element-APIs can't reach the arg type. | **KEEP + verify.** Both needs have api-lemma verdicts. Do not re-spend budget. |
+  | 294, 299 | `layerImage_subtype_comp_symm` | change | honest, present | spelling-out of `φ⁻¹ [h]` through the layer equivs | leave; floor must not rise |
+  | 745 | `mixedTargetCocone.ι.naturality` | change | honest, present | exposes the `mixedLayerInflationMap` transition before `rw` | leave; floor must not rise |
+
+  ## Grouped plan (ordered by yield)
+
+  **G1 — site 720, the undeclared glue flag.** Try in order, stop at first green `lake build`:
+  1. **Delete the flag** and build. l11-2 tagged the five transport wrappers `@[implicit_reducible]` *after* this flag was written, so it is plausibly moot → **3→2**.
+  2. Add `@[reassoc]` to Sq1 (`mixedLayerInflationMap_comp_mixedTargetGroupTransport`, 635) and Sq2 (`mixedLayerInflationMapQ_comp_mixedTargetCoeffCohMap`, 671); rewrite the body with the generated `…_assoc` lemmas, dropping the manual `← Category.assoc`/`Category.assoc` re-bracketing that forces the fragile match (§13 restructuring; a `@[reassoc]` on a theorem needs no verdict file).
+  3. Or `simp only [mixedLayerInflationMap_comp_mixedTargetGroupTransport, mixedLayerInflationMapQ_comp_mixedTargetCoeffCohMap, Category.assoc]`.
+  4. If genuinely still load-bearing, **annotate** `mixedLayerInflationMap_comp_mixedTargetFront` as `construction`, needs=[layerGroupEquiv, quotientProj] (inherited from Sq1), note "associativity glue of the two already-annotated squares Sq1+Sq2". Count stays 3 but the F43 undeclared gap closes.
+
+  **G2 — sites 616 + 903, the two declared construction seams.** Verification only. Confirm each still shows as a DECLARED seam (not hidden ours) with its recorded `needs`, and that the three verdict files still exist (`dashboard/definitions/CFT.quotientProj.json`, `CFT.ProfiniteCohomology.layerGroupEquiv.json`, `ContRepresentation.relInvariants.json`). Do not remove the flags; do not re-derive verdicts; do not spend the per-definition budget here.
+
+  **G3 — the change floor.** The 3 honest `change` tactics stay. Invariant: after the task, `grep -nE 'change ' <file>` minus the line-545 comment must still be exactly 3. This bullet is what blocks "solve 720 by inserting a `change`".
+
+  ## Procedure
+
+  1. Read TechDebt Part I **§8** (defeq & transparency), **§10** (erw), **§13** (proof golf) on `port/cft` first; and Part III **§F40** (the policy you are implementing). (Grep the headings, e.g. `^## 8\.`, `^## 10\.`, `^## 13\.`, `^### F40`.)
+  2. Work **group by group, G1 first**. After each group:
+     - `lake build CFT.ProfiniteCohomology.MixedTargetCocone`
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.MixedTargetCocone` and read the hidden/declared rows (hidden `ours` must be 0; also list any undeclared row with a non-empty `needs_ours`, §F43; declared rows must match annotations.json).
+  3. Budget: ≤ 25 tool calls per definition (PORT_STANDARD §3). This is proof/definition work, not a sweep.
+  4. **Verdict files:** write one `dashboard/definitions/<Def>.json` (task `port-debt-profinitecohomology-mixedtargetcocone-1`) ONLY if you newly tag a definition or add a new api-lemma def. Deleting the moot flag (G1 step 1), adding `@[reassoc]` to a theorem (G1 step 2), or `simp only` (step 3) need **no** verdict file. If you take G1 step 4, add a new `construction` entry to `dashboard/annotations.json` under key `CFT.ProfiniteCohomology.MixedTargetCocone::backward.isDefEq.respectTransparency=false::mixedLayerInflationMap_comp_mixedTargetFront` (needs=[CFT.ProfiniteCohomology.layerGroupEquiv, CFT.quotientProj]) — no new verdict file, the needs' verdicts already exist. Sites 616/903 verdicts already exist — cite, don't rewrite.
+  5. `sweep_erw.py run --files CFT/ProfiniteCohomology/MixedTargetCocone.lean` is allowed only AFTER tags/API lemmas land, to demote what they freed. (This module has 0 erw, so expect no use.)
+  6. `python3 scripts/port_gate_check.py sigdiff port/cft` for this module → must print `rule 5 OK`.
+
+  ## Exit criteria
+
+  - Module green (`lake build`).
+  - GATE PASS.
+  - Hidden `ours` = 0 (seamcheck, before and after).
+  - `set_option` count strictly lower (target **2**, by retiring site 720) **OR** every remaining site annotated with a cause the ledger can hold (site 720 annotated `construction` with verdict-backed needs). `erw` stays 0.
+  - `change` count **not higher** (stays 3).
+  - sigdiff vs `port/cft` = `rule 5 OK`.
+  - Notes record before/after counts (set_option 3→?, erw 0, change 3→3) and a per-site outcome table (616 keep, 720 removed/annotated, 903 keep).
+  - A `Lessons:` block of 1–5 bullets (e.g. whether the l11-2 tags made 720's flag moot; whether `rw` match transparency ignores `@[implicit_reducible]`).
+
+  ## If a session runs out
+
+  Commit the green work (whatever `lake build` passes), leave the task status open, and write notes capturing: which G1 step was reached for site 720, the current seamcheck hidden/declared snapshot, and the remaining action. Never leave the module red.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/MixedTargetCocone.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 3, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-07 (worker, worktree_000606):
+  Counts: set_option (core, respectTransparency) 3 -> 2; erw 0 -> 0; change 3 -> 3. sigdiff vs port/cft: rule 5 OK.
+  Per-site outcome:
+    - 616 `mixedLayerInflationMap_comp_mixedTargetGroupTransport` (Sq1): KEEP, declared construction seam, annotation
+      unchanged (needs layerGroupEquiv, quotientProj; both verdict files present, cited not re-spent).
+    - 720 body of `mixedLayerInflationMap_comp_mixedTargetFront`: REMOVED (G1 step 1). The tactic-scoped flag was moot
+      after l11-2's `@[implicit_reducible]` tags; the same `rw [← Category.assoc, Sq1, Category.assoc, Sq2,
+      Category.assoc]` chain builds unchanged. No new change/show, no annotation, no verdict file.
+    - 903 `mixedLayerRes_comp_mixedTargetLeg`: KEEP, declared construction seam, annotation unchanged (needs
+      relInvariants, layerGroupEquiv; verdict files present).
+  Seamcheck (worker settings, --jobs 4, default 1500 s timeout) was partial: the module timed out in minimisation
+  (min_ms_max 862 s); hidden needs_ours 0 on what completed; `mixedLayerInflationMap_comp_mixedTargetFront` and its
+  `_assoc` are hb-timeout rows at the 400k strict budget (~19 s each) -- the gate re-checks them at 40M.
+  Gate (bash scripts/port-gate.sh, full): GATE PASS -- 19 theorems, hidden ours 0, declared ours 2 (616, 903);
+  hb-recheck at 40M: mixedLayerInflationMap_comp_mixedTargetFront{,_assoc} OK (~87 s each), and
+  mixedTargetLeg_eq_comparison_comp_hSideLeg FAIL with a superset `needs` naming mixedTargetLeg /
+  continuousCohomologyCochainsTransport / relInvariants, cleared by the gate's min re-measure (pre-existing, untouched).
+  Undecided (pre-existing, untouched): Sq2 mixedLayerInflationMapQ_comp_mixedTargetCoeffCohMap is an uncaptured row whose
+  ours-blocked check ran out of its 1M budget (586 s) -- a future debt task may probe it with
+  dashboard/tools/seam_blockours_probe.py and a larger BLOCK_UNITS.
+  Lessons:
+    - Next time, before restructuring a tactic-scoped `set_option backward.isDefEq.respectTransparency false in rw`,
+      just delete it and rebuild the module: once the wrappers it was papering over are `@[implicit_reducible]`, the
+      `rw` keyed match sees through them and the flag is dead (here: 13 s build, first try).
+    - Watch for: worker-side `seamcheck.py` on this module exceeds the 600 s bash cap and its own 1500 s module timeout
+      (minimisation dominates, one row 862 s); run it under nohup and let `port-gate.sh` (3600 s timeout) be the verdict.
+  harvested: port-slab-19-finalize

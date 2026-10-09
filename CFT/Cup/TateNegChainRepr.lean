@@ -70,19 +70,40 @@ the cycles functor applied to `restrictionLEIso` (identifying the restricted com
 with `inhomogeneousChains A`).  It is the source-column cycles analogue of the homology
 iso `tateCohomologyIsoGroupHomology A (Int.negSucc n) n`. -/
 -- blueprint.tex foundations:tate-def (Def. 1.11): `Ĥ⁻ⁿ⁻¹ ≅ Hₙ`, cycles level.
+-- The next index is `k' := Int.negSucc n + 1`, the one `ConnectData.homologyIsoNeg` uses, so that
+-- `homologyπ_restrictionHomologyIso_inv` matches this iso syntactically (plain `rw`).
 noncomputable def negTateCyclesIso (A : Rep k G) (n : ℕ) [NeZero n] :
     (tateComplex A).cycles (Int.negSucc n) ≅ groupHomology.cycles A n :=
   ((tateComplexConnectData A).cochainComplex.restrictionCyclesIso
       (ComplexShape.embeddingUpIntLE (-1)) n (n - 1) (by cases n <;> simp)
-      (j' := Int.negSucc n) (k' := Int.negSucc (n - 1))
+      (j' := Int.negSucc n) (k' := Int.negSucc n + 1)
       (by have := Nat.pos_of_ne_zero (NeZero.ne n)
           simp only [ComplexShape.embeddingUpIntLE_f]; omega)
       (by have := Nat.pos_of_ne_zero (NeZero.ne n)
           simp only [ComplexShape.embeddingUpIntLE_f]; omega)
-      ((ComplexShape.up ℤ).next_eq'
-        (show Int.negSucc n + 1 = Int.negSucc (n - 1) by
-          have := Nat.pos_of_ne_zero (NeZero.ne n); omega))).symm ≪≫
+      ((ComplexShape.up ℤ).next_eq' rfl)).symm ≪≫
     HomologicalComplex.cyclesMapIso (tateComplexConnectData A).restrictionLEIso n
+
+omit [DecidableEq G] in
+/-- **Native-spelling form of `homologyπ_negTateCyclesIso`.**
+
+The same compatibility, stated with Mathlib's `ConnectData.homologyIsoNeg` (the component of
+`TateCohomology.isoGroupHomology`) and the homology projection of the inhomogeneous chains,
+i.e. at the spellings `(tateComplex A).homology (Int.negSucc n)` and
+`(inhomogeneousChains A).homology n` that Mathlib's restriction lemmas
+(`homologyπ_restrictionHomologyIso_inv`, `homologyπ_naturality`) carry, so they apply by plain
+`rw`; `homologyπ_negTateCyclesIso` is this statement read through the wrappers
+`tateCohomologyIsoGroupHomology` and `groupHomology.π`. -/
+-- blueprint.tex foundations:tate-def (Def. 1.11): `Ĥ⁻ⁿ⁻¹ ≅ Hₙ` on cycles/homology.
+theorem homologyπ_homologyIsoNeg_hom (A : Rep k G) (n : ℕ) [NeZero n] :
+    (tateComplex A).homologyπ (Int.negSucc n) ≫
+        ((tateComplexConnectData A).homologyIsoNeg n (Int.negSucc n) (by omega)).hom
+      = (negTateCyclesIso A n).hom ≫ (groupHomology.inhomogeneousChains A).homologyπ n := by
+  rw [negTateCyclesIso, CochainComplex.ConnectData.homologyIsoNeg]
+  simp only [Iso.trans_hom, Iso.symm_hom, HomologicalComplex.homologyMapIso_hom,
+    HomologicalComplex.cyclesMapIso_hom]
+  rw [HomologicalComplex.homologyπ_restrictionHomologyIso_inv_assoc,
+    HomologicalComplex.homologyπ_naturality, Category.assoc]
 
 omit [DecidableEq G] in
 /-- **Source-column compatibility for the general negative seam.**
@@ -103,22 +124,8 @@ theorem homologyπ_negTateCyclesIso (A : Rep k G) (n : ℕ) [NeZero n] :
     (tateComplex A).homologyπ (Int.negSucc n) ≫
         (CFT.Foundations.tateCohomologyIsoGroupHomology A (Int.negSucc n) n
           (by omega)).hom
-      = (negTateCyclesIso A n).hom ≫ groupHomology.π A n := by
-  rw [show (CFT.Foundations.tateCohomologyIsoGroupHomology A (Int.negSucc n) n
-        (by omega)).hom
-      = ((tateComplexConnectData A).homologyIsoNeg n (Int.negSucc n)
-          (by omega)).hom from rfl]
-  rw [negTateCyclesIso, groupHomology.π,
-    CochainComplex.ConnectData.homologyIsoNeg]
-  simp only [Iso.trans_hom, Iso.symm_hom, HomologicalComplex.homologyMapIso_hom,
-    HomologicalComplex.cyclesMapIso_hom]
-  -- `erw` kept (tried `rw`, task port-cup-l09-2): `rw` finds no occurrence — the goal's
-  -- `homologyπ (tateComplex A)` and the lemma's `restrictionHomologyIso` of
-  -- `(tateComplexConnectData A).cochainComplex` agree only through Mathlib's `ConnectData.X`
-  -- carrier (the goal is not type-correct at `.implicit`).
-  erw [HomologicalComplex.homologyπ_restrictionHomologyIso_inv_assoc,
-    HomologicalComplex.homologyπ_naturality]
-  rfl
+      = (negTateCyclesIso A n).hom ≫ groupHomology.π A n :=
+  homologyπ_homologyIsoNeg_hom A n
 
 /-- **Source-column `tateComplex` cycle at degree `Int.negSucc n`.**  Transports the
 inhomogeneous `n`-cycle `reduceCycle A n x hx` (representing `Hₙ(G, A)`) into the
@@ -149,35 +156,37 @@ noncomputable def tateNegClassHomCochainCycle (A : Rep k G) (n : ℕ) [NeZero n]
   (HomologicalComplex.cyclesMap (tateComplexIsoLinearYoneda A).hom (Int.negSucc n)).hom
     (tateNegTateCycle A n x hx)
 
+omit [DecidableEq G] in
+/-- **Native-spelling class of a transported cycle.**  For an inhomogeneous `n`-cycle `z`,
+the native homology class of `(negTateCyclesIso A n).inv z` is the image of the class of `z`
+under the inverse of Mathlib's `ConnectData.homologyIsoNeg`.  Element-wise form of
+`homologyπ_homologyIsoNeg_hom`, stated (like it) at spellings that are well-typed at
+`.implicit` transparency. -/
+-- blueprint.tex foundations:tate-def (Def. 1.11) — `tateNegClass` chain representative
+theorem homologyπ_negTateCyclesIso_inv_apply (A : Rep k G) (n : ℕ) [NeZero n]
+    (z : (groupHomology.inhomogeneousChains A).cycles n) :
+    ((tateComplex A).homologyπ (Int.negSucc n)).hom ((negTateCyclesIso A n).inv.hom z)
+      = ((tateComplexConnectData A).homologyIsoNeg n (Int.negSucc n) (by omega)).inv.hom
+          (((groupHomology.inhomogeneousChains A).homologyπ n).hom z) := by
+  have h := congrArg (fun φ => φ.hom ((negTateCyclesIso A n).inv.hom z))
+    (homologyπ_homologyIsoNeg_hom A n)
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_inv_apply] at h
+  rw [← h, ModuleCat.inv_hom_apply]
+
 /-- **Class of `tateNegTateCycle` is `tateNegClass`.**  The homology class of the
 `tateComplex A` cycle `tateNegTateCycle A n x hx` at degree `Int.negSucc n` is exactly
 the negative-degree Tate class `tateNegClass A n x hx ∈ Ĥ⁻ⁿ⁻¹(G, A)`.
 
-Proof: apply the source-column cycles/homology compatibility
-`homologyπ_negTateCyclesIso`, cancel the `negTateCyclesIso` iso, and unfold the
-definition of `tateNegClass` (`isoGH.inv (π A n (reduceCycle …))`). -/
+Proof: `tateNegTateCycle` is `(negTateCyclesIso A n).inv (reduceCycle …)` and
+`tateNegClass` is `isoGH.inv (π A n (reduceCycle …))`, so this is
+`homologyπ_negTateCyclesIso_inv_apply` at `z = reduceCycle A n x hx`. -/
 -- blueprint.tex foundations:tate-def (Def. 1.11) — `tateNegClass` chain representative
 theorem homologyπ_tateNegTateCycle (A : Rep k G) (n : ℕ) [NeZero n]
     (x : Rep.EquivariantValueFun A (Fin (n + 1) → G))
     (hx : CFT.Foundations.IsCompleteResolutionCocycle A n x) :
     ((tateComplex A).homologyπ (Int.negSucc n)).hom (tateNegTateCycle A n x hx)
-      = CFT.Foundations.tateNegClass A n x hx := by
-  have hel := congrArg (fun φ : (tateComplex A).cycles (Int.negSucc n) ⟶ _ =>
-      φ.hom (tateNegTateCycle A n x hx)) (homologyπ_negTateCyclesIso A n)
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hel
-  -- LHS of `hel`: `isoGH.hom (homologyπ (tateNegTateCycle …))`.
-  -- RHS of `hel`: `π A n (negTateCyclesIso.hom (tateNegTateCycle …))
-  --              = π A n (reduceCycle …)` after cancelling `negTateCyclesIso`.
-  rw [tateNegTateCycle] at hel ⊢
-  rw [ModuleCat.hom_inv_apply] at hel
-  -- `tateNegClass A n x hx = isoGH.inv (π A n (reduceCycle …))`; cancel `isoGH` via `hel`.
-  rw [CFT.Foundations.tateNegClass, ← hel]
-  -- `erw` kept (tried `rw`, task port-cup-l09-2): the composite
-  -- `homologyπ ≫ (tateCohomologyIsoGroupHomology …).hom` in the statement of
-  -- `homologyπ_negTateCyclesIso` is typed only up to Mathlib's `tateCohomology`/`homology`
-  -- unfolding, so `rw` finds no occurrence of `inv (hom ?x)`.
-  erw [ModuleCat.inv_hom_apply]
-  rfl
+      = CFT.Foundations.tateNegClass A n x hx :=
+  homologyπ_negTateCyclesIso_inv_apply A n (CFT.Foundations.reduceCycle A n x hx)
 
 /-- **Comparison-bridge chain representative of `tateNegClass A n` (general degree).**
 The forward comparison bridge `tateCohomologyIsoLinearYonedaHomology A (Int.negSucc n)`

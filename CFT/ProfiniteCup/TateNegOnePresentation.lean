@@ -85,16 +85,16 @@ theorem tateNegOneToH0_tateNegOneClass (A : Rep k G) (a : A)
   rw [CFT.Foundations.tateNegOneToH0, CFT.Cup.tateNegOneClass, ModuleCat.comp_apply,
     hcancel, hker]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- On a short complex of modules, `moduleCatHomologyIso.inv` sends the quotient class of a
 cycle `x ∈ ker g` to the `homologyπ` class of the corresponding element of `S.cycles`. -/
 private lemma moduleCatHomologyIso_inv_mk (S : ShortComplex (ModuleCat.{u} k))
     (x : LinearMap.ker S.g.hom) :
     S.moduleCatHomologyIso.inv.hom (Submodule.Quotient.mk x)
-      = S.homologyπ.hom (S.moduleCatCyclesIso.inv.hom x) := by
-  rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp,
-    ShortComplex.moduleCatCyclesIso_inv_π, ModuleCat.hom_comp, LinearMap.comp_apply]
-  rfl
+      = S.homologyπ.hom (S.moduleCatCyclesIso.inv.hom x) :=
+  -- Mathlib's elementwise `moduleCatCyclesIso_inv_π`; `Submodule.Quotient.mk x` and
+  -- `moduleCatLeftHomologyData.π x` agree only by unfolding Mathlib's plain
+  -- `ShortComplex.moduleCatLeftHomologyData` (upstream seam, annotated).
+  (ShortComplex.moduleCatCyclesIso_inv_π_apply S x).symm
 
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **`modifiedHomologyZeroIsoTateNegOne.hom` on an explicit norm-kernel class.**

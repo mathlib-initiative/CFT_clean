@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l75-1
 title: "Port 1 Duality module(s), import level 75, slab 19: GeneralBijectivityLadder"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l73-1, port-classformations-l74-1, port-duality-l25-1, port-duality-l53-2]
 summary: "Port 1 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,29 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10-07 (worker, worktree_000675): ported `CFT/Duality/GeneralBijectivityLadder.lean`; green, GATE PASS.
+  - Retired names: none. Deprecation `AddMonoidHom.coe_coe` -> `AddMonoidHom.coe_ofClass` (2 sites, later both simp
+    calls collapsed and the lemma dropped).
+  - Both `set_option backward.isDefEq.respectTransparency.types false in` markers (bridge, `ladderSquare2`) removed:
+    the build no longer needs them once the proofs go through API lemmas.
+  - API lemmas added (rfl-api): `ladderMapF2_apply`, `ladderMapGrho_apply`, `ladderMapGpi_apply`,
+    `ladderThetaA_apply`, `ladderThetaF_apply`, `ladderThetaR_apply`; downstream consumers (GeneralBijectivityNonpos,
+    the `dual-4-4` assembly) should `rw` these rather than unfold the ladder maps.
+  - Tagged `@[implicit_reducible]`: `dualLevelCompactSES` (structure literal of known fields) and
+    `CFT.ClassFormations.LevelCompactSES.delta` (alias of `tateδLES`). Verdicts under `dashboard/definitions/`.
+  - Seams: 0 hidden ours, 0 declared. Remaining hidden seams are upstream/convention only (`ihom`,
+    `LinearMap.toAddMonoidHom`, `eqToHom`, `AddEquiv.toAddMonoidHom`).
+  - `ladderSquare2` (~70-line proof): three-questions comment added; generic `ℤ`-scalar step replaced by
+    `AddMonoidHom.zsmul_apply`.
+  Lessons:
+  - Next time a module defines `→+` maps as `.comp`/`tateDual` composites, add `_apply` rfl lemmas first and `rw`
+    them: that alone removed all six `ours` seams here and also made the `.types false` markers unnecessary.
+  - Next time `rw [foo_apply]` fails on a goal whose carrier is a defeq-but-not-syntactic object (`(Cup.dualSC SA C).X₁`
+    vs `homRep SA.X₃ C`), use `exact foo_apply …` — elaboration unifies at implicit transparency, `rw`'s keyed match
+    does not.
+  - `rw [tateDual_apply]` rewrites only one instantiation; a `simp only [tateDual_apply]` replacement needs one `rw`
+    per occurrence (cf. the `tateDual` verdict: `simp only` leaves an `id` cast that re-checks only by unfolding).
+  - For ℤ-scalars on `→+`, Mathlib has `AddMonoidHom.zsmul_apply`; there is no analogue for `→ₜ+` (needs the
+    evaluation-hom + `map_zsmul` trick).
+  harvested: port-slab-19-finalize

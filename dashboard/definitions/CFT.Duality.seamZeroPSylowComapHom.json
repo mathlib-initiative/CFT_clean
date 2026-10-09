@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.seamZeroPSylowComapHom",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "add the rfl unfolding lemma `seamZeroPSylowComapHom_apply_coe` (value at `x` = `tateProfiniteSeamZeroDelta … ⟨eTgtA x, _⟩`) and repoint `seamZeroPSylowComapHom_coe` through it (`rw [seamZeroPSylowComapHom_apply_coe, tateProfiniteSeamZeroDelta_apply, …]`)",
+   "outcome": "worked",
+   "evidence": "seamcheck --repo . CFT.Duality.SeamZeroPSylowComapCtsMap -> hidden_needs_ours 0 (was 1: `seamZeroPSylowComapHom_coe` needed `seamZeroPSylowComapHom`); remaining needs are Mathlib-only (`LinearMap.toAddMonoidHom`, `ProfiniteGrp.ofFiniteGrp`, `FiniteGrp.of`, `Multiplicative`) from the `hTgtπA` binder type"
+  }
+ ],
+ "reason": "Nested `codRestrict`/`comp` bundling of a `CFT` hom; its value lemma is the intended unfolding point (an `implicit_reducible` tag would not expose the `codRestrict` structure either).",
+ "task": "port-duality-l80-2",
+ "date": "2026-10-05"
+}

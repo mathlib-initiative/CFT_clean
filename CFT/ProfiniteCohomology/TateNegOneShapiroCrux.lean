@@ -52,9 +52,11 @@ noncomputable def negOneFwd :
                 (standardToRestrictedLift H).op)).f (-1)
         ≫ (standardHomEvalNegOneIso B).hom)
 
--- BUMP (A.1): `gNegOne H` lives at `(completeStandardResolution k H).complex.X (-1)`, which is
--- only `default`-defeq to `(dualStandardComplex k H).X 0`; Mathlib's knob for statement seams.
-set_option maxRecDepth 10000 in
+-- Statement-level seam (Mathlib): `negOneFwd` composes `(resCoindHomIso B).hom` (codomain of
+-- shape `(ComplexShape.down ℤ).symm`) with the transported lift among `ComplexShape.up ℤ`
+-- complexes, well-typed only at `default`; without the flag `ModuleCat.hom_comp` cannot split it.
+-- No `CFT.*` definition needs to unfold (as for the degree-`0` analog in
+-- `TateCohomologyZeroCoind`).
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Structural reduction of the degree-`(-1)` evaluation crux.**  Applying the
 transported comparison map `negOneFwd B` to a coinduced element `w` reduces
@@ -80,15 +82,14 @@ lemma negOneFwd_apply (w : (Rep.coind H.subtype B : Rep.{u, u, u} k G).V) :
             ((dualHomChainsXEquiv (Rep.coind H.subtype B : Rep.{u, u, u} k G) 0).symm
               (Finsupp.single default w)))) default := by
   classical
-  simp only [negOneFwd, ModuleCat.hom_comp, LinearMap.comp_apply]
+  rw [negOneFwd]
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
   rw [standardHomEvalNegOneIso_inv_apply]
-  change (ModuleCat.Hom.hom (standardHomEvalNegOneIso B).hom)
-        (gNegOne H ≫ (Rep.resCoindHomEquiv.{u, u, u, u} H.subtype
-          ((completeStandardResolution k G).complex.X (-1)) B).symm
-          ((dualHomChainsXEquiv (Rep.coind H.subtype B : Rep.{u, u, u} k G) 0).symm
-            (Finsupp.single default w)))
-      = _
-  rw [standardHomEvalNegOneIso_hom_apply]
+  refine (standardHomEvalNegOneIso_hom_apply B _).trans
+    (congrArg (fun φ => dualHomChainsXEquiv B 0 φ default) ?_)
+  rw [HomologicalComplex.comp_f, Functor.mapHomologicalComplex_map_f,
+    HomologicalComplex.opFunctor_map_f, Quiver.Hom.unop_op, standardToRestrictedLift_f_negOne]
+  rfl
 
 /-- Innermost factor of the degree-`(-1)` crux computed: the inverse degreewise Tate
 duality equivalence applied to the singleton `Finsupp.single default w` is the self-duality

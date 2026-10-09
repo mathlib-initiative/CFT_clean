@@ -1,0 +1,107 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-layertransportcolimhomology-1
+title: 'Debt reduction: CFT.ProfiniteCohomology.LayerTransportColimHomology — 2 set_option, 0 erw: flag-free coconePointUniqueUpToIso
+  API lemmas'
+status: complete
+priority: default
+depends_on: []
+summary: LayerTransportColimHomology.lean (674 lines) carries exactly 2 scoped-core flags — both `backward.isDefEq.respectTransparency
+  false` — on the two layer-component API lemmas `ι_hSideLayerColimHomologyIso_hom` (L115) and `ι_uSideLayerColimHomologyIso_hom`
+  (L179); 0 erw, 1 change (L522, not a target). Each proof is `simp only [<iso>]; exact IsColimit.comp_coconePointUniqueUpToIso_hom
+  _ _ _`, where the iso is a tactic-built `coconePointUniqueUpToIso` and the `exact` must assign the implicit cocone to an
+  `IsColimit` witness over a functor only definitionally equal to `<Side>LayerSystem`; that metavar-type defeq is checked
+  at `.implicit` and the flag raises it to `.default`. Both sites are ALREADY F40-compliant (construction annotations whose
+  isos have `api-lemma` verdicts, from task port-profinitecohomology-l28-1), so the floor outcome is no-regression; the attempt
+  is a flag-free restructure using the `colimit.ι`-spelled `@[simp]` lemma `colimit.comp_coconePointUniqueUpToIso_hom` + default-transparency
+  `rfl`, validated by the §C18 absorber test and seamcheck.
+description: |
+  ## Debt-reduction task `port-debt-profinitecohomology-layertransportcolimhomology-1`
+
+  **Module:** `CFT/ProfiniteCohomology/LayerTransportColimHomology.lean` (`CFT.ProfiniteCohomology.LayerTransportColimHomology`, 674 lines, landed on `port/cft`).
+
+  **Counts before:** scoped-core `set_option` = **2** (both `backward.isDefEq.respectTransparency false`; 0 heartbeat/recdepth), `erw` = **0**, `change` = **1** (L522, in `uSideContCochainMap_comp` — NOT a target, must not rise).
+
+  **Edison's principle (2026-10-03, TechDebt §F40):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and *reduction is NOT hiding the debt* — a site counts only when the flag line is gone AND the proof is honest at the standard transparency.
+
+  **The no-hiding test (a removal is real only if ALL hold):**
+  - The `set_option … in` line is gone and `lake build` of the module is green without it.
+  - `seamcheck.py` on the module shows **hidden `ours` = 0**, and the touched declaration is not a new undeclared FAIL row with non-empty `needs_ours`.
+  - No `change`/`show`-only bridge was added; the module's `change` count stays **≤ 1**.
+  - No marker was moved onto a definition, no `@[implicit_reducible]` on the tactic-built iso, no `simp`/`unfold` of our own def that seamcheck reports as hidden `ours`, no erw↔flag swap, no file-level option, no `sorry`.
+  - `port_gate_check.py sigdiff port/cft` on the module still prints **rule 5 OK** (no statement/hypothesis change).
+
+  ### Important context — both sites are ALREADY F40-compliant
+  Each flag sits on a layer-component **API lemma** and already carries a `construction` annotation whose `needs` definition has a verdict (added 2 days ago, task `port-profinitecohomology-l28-1`):
+  - `…::ι_hSideLayerColimHomologyIso_hom` → cause `construction`, needs `hSideLayerColimHomologyIso` (verdict **api-lemma**).
+  - `…::ι_uSideLayerColimHomologyIso_hom` → cause `construction`, needs `uSideLayerColimHomologyIso` (verdict **api-lemma**).
+
+  The underlying systems `hSideLayerSystem` / `uSideLayerSystem` are already `@[implicit_reducible]` (verdict **tagged**). **So the floor outcome of this task is no-regression**: the two sites may legitimately STAY. The task is worth a slot only to ATTEMPT a genuinely flag-free restructure (below). If that does not elaborate without the flag, or seamcheck shows a hidden `ours` row, the honest result is to keep both flags and leave the annotations in place (refreshed with evidence). Do **not** force a removal by hiding.
+
+  ### Inventory
+  | # | line | declaration | kind | why the flag is load-bearing | honest lever |
+  |---|------|-------------|------|------------------------------|--------------|
+  | 1 | 115 | `ι_hSideLayerColimHomologyIso_hom` | respectTransparency | `exact IsColimit.comp_coconePointUniqueUpToIso_hom _ _ j` must assign the implicit cocone `t`/`Q := hwhisk`, whose functor `restrictionIndexFunctor H ⋙ (domain of finiteLayerBridgeNatIso)` is only *defeq* (not syntactic) to `hSideLayerSystem`. The metavar-assignment-type defeq runs at `.implicit` by default (§8); `hSideLayerSystem` is tagged so unfolds, but `Cocone.whisker`/`Cocone.precompose`/`Functor.mapCocone`/`colimit.ι`/bridge-iso domain are plain Mathlib defs. Flag → `.default`. | `rw [colimit.comp_coconePointUniqueUpToIso_hom]` + `rfl` |
+  | 2 | 179 | `ι_uSideLayerColimHomologyIso_hom` | respectTransparency | Same clash, one def shallower (no whisker): `Q := hpre` over `domain of uSideCochainBridgeNatIso` vs tagged `uSideLayerSystem`; residual plain defs `Cocone.precompose`/`Functor.mapCocone`/`colimit.ι`. | `rw [colimit.comp_coconePointUniqueUpToIso_hom]` + `rfl` |
+
+  Both current proofs are two lines: `simp only [<iso>]` then `exact IsColimit.comp_coconePointUniqueUpToIso_hom _ _ <idx>`.
+
+  ### The lever (why it can work)
+  Mathlib has a **`colimit.ι`-spelled** variant `colimit.comp_coconePointUniqueUpToIso_hom` (`HasLimits.lean`, the `to_dual` of `limit.conePointUniqueUpToIso_inv_comp`), itself `@[reassoc (attr := simp)]`, whose LHS is literally `colimit.ι F j ≫ ((colimit.isColimit F).coconePointUniqueUpToIso hc).hom`. Because the iso here IS `(colimit.isColimit (<Side>LayerSystem …)).coconePointUniqueUpToIso <witness>`, this lemma's LHS matches the goal LHS **syntactically** — so plain `rw` fires where the generic `IsColimit.comp_coconePointUniqueUpToIso_hom` needed `erw` (that is what the consumers in `LayerTransportColimitHomologyIdentify.lean` observed). The `rw` pins `hc := <witness>` concretely from the iso body, dissolving the inferred-metavar type defeq that forced the flag in the `exact` form; the residual `<witness>.cocone.ι.app j = <stated RHS>` is pure Mathlib cocone-combinator reduction, closable by `rfl`/`simp` at default transparency without the flag.
+
+  ### Grouped plan (ordered by yield / risk)
+  1. **Group H (site 115)** — do first; extra whisker layer = highest risk. `simp only [hSideLayerColimHomologyIso]; rw [colimit.comp_coconePointUniqueUpToIso_hom]`; close with `rfl` or `simp only [Functor.mapCocone_ι_app, Cocone.whisker_ι, Cocone.precompose_obj_ι]`. (Note: the residual-accessor lemma names in this Mathlib are `Cocone.whisker_ι` and `Cocone.precompose_obj_ι` — NOT `*_ι_app` / `*_precompose_ι_app`, which do not exist; `Functor.mapCocone_ι_app` is correct. If a name is still not found, drop to a plain `simp` which selects the right `@[simp]` accessors automatically.) If `rw` won't fire, try the one-liner `simp [hSideLayerColimHomologyIso]`.
+  2. **Group U (site 179)** — same shape, no whisker; mind the `.inv` orientation of the `uSideCochainBridgeNatIso` precompose. Reuse the closer that worked for Group H (for the U-side the whisker lemma is absent, so `simp only [Functor.mapCocone_ι_app, Cocone.precompose_obj_ι]` or plain `simp`).
+
+  ### Procedure
+  1. Read **TechDebt Part I §8** (Defeq & transparency — the `respectTransparency` mechanism, the §C18 `with_implicit` absorber test, the §C20 seam probe), **§10** (erw order of preference — N/A here, 0 erw), **§13** (proof golf). Read **§F40** for the policy and the measured-notes requirement.
+  2. Work **group by group**. For each site:
+     - Apply the lever. First PROBE the residual with `dashboard/tools/seamprobe.lean` (§C20) pasted after the imports of a probe copy — put `seam_rfl "t"` / `seam_exact "t" e` before the closing tactic — to name the exact constants unfolded; this tells you whether the residual is upstream-only (Mathlib `Cocone.*`/`colimit.ι`) or touches an `ours` def.
+     - After the edit, run `lake build CFT.ProfiniteCohomology.LayerTransportColimHomology`.
+     - Run `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.LayerTransportColimHomology` and READ the `hidden`/`declared` rows and each FAIL row's `needs_ours`.
+     - Validate with the §C18 absorber test: wrap the closing tactic as `with_implicit <closer>`. If it passes, the flag is genuinely gone; if it only passes under `set_option backward.isDefEq.respectTransparency true in with_implicit <closer>`, the seam is still load-bearing — keep the flag.
+  3. **Three outcome branches per site** (decide from seamcheck + absorber test):
+     - **(a) clean PASS** (declaration is no longer a seamcheck FAIL row): delete the `set_option` line; **delete** the stale `construction` annotation (key `…::backward.isDefEq.respectTransparency=false::<decl>`) from `dashboard/annotations.json`; update the `tried`/`outcome` of the iso's existing `dashboard/definitions/CFT.ProfiniteCohomology.<Side>LayerColimHomologyIso.json` to record that the API lemma now needs no flag.
+     - **(b) FAIL, `needs_ours = []`** (upstream-only residual): the flag may still be dropped (gate hidden-ours stays 0), but F40 requires a reason the ledger can hold — remove the old `…::backward.isDefEq.respectTransparency=false::<decl>` key and add an **`upstream`**-cause annotation under the key `CFT.ProfiniteCohomology.LayerTransportColimHomology::upstream::<decl>` in `dashboard/annotations.json` naming the Mathlib declaration(s) the seam probe reported (e.g. `CategoryTheory.Limits.Cocone.whisker` / `CategoryTheory.Limits.Cocone.precompose` / `colimit.ι`).
+     - **(c) FAIL, `needs_ours ≠ []`** (a hidden `ours` seam surfaced): **rejected** — restore the `set_option`, keep the existing `construction` annotation, and refresh its `note` with the §C20 probe output as evidence that the site is load-bearing.
+  4. No NEW verdict file is required for a pure proof-restructure (branch a/b): the two isos already have `api-lemma` verdicts and the two systems have `tagged` verdicts — update those existing files' `tried` arrays rather than creating new ones. Only create a `dashboard/definitions/` verdict (task id `port-debt-profinitecohomology-layertransportcolimhomology-1`) if you end up tagging a new wrapper or adding a new API-lemma definition (not expected here).
+  5. `sweep_erw.py run --files CFT/ProfiniteCohomology/LayerTransportColimHomology.lean` is **N/A** — the module has 0 `erw` (and the tool is only allowed AFTER tags/API lemmas to demote what they freed).
+  6. Stay within **PORT_STANDARD §3's per-definition budget (≤ 25 tool calls per definition)**. Two definitions here; if the lever does not elaborate flag-free within budget, stop and record branch (c).
+
+  ### Exit criteria
+  - Module green: `lake build CFT.ProfiniteCohomology.LayerTransportColimHomology`.
+  - **GATE PASS** (`port_gate_check.py` / orchestrator seam gate, cache=none).
+  - seamcheck **hidden `ours` = 0** on the module; list any undeclared FAIL rows with non-empty `needs_ours` (there must be none).
+  - `set_option` count **strictly lower** (2→0 ideal) OR every remaining site annotated with a cause the ledger can hold (`upstream` naming the Mathlib decl, or `construction` whose needs-defs have verdicts). `erw` count unchanged at 0.
+  - `change` count **not higher** (stays 1; the L522 `change` in `uSideContCochainMap_comp` is untouched).
+  - `port_gate_check.py sigdiff port/cft` on the module: **rule 5 OK** (no statement/hypothesis change).
+  - **Notes** record before/after counts for `set_option`/`erw`/`change`, the seamcheck hidden/declared counts before and after, the GATE result, and a **per-site outcome table** (site → branch a/b/c → final state).
+  - A **Lessons:** block of 1–5 bullets (e.g. whether the `colimit.ι`-spelled `@[simp]` variant removes a `coconePointUniqueUpToIso` flag in general; whether the absorber test confirmed removal; whether the residual was upstream-only; and the correct residual-accessor names `Cocone.whisker_ι` / `Cocone.precompose_obj_ι` / `Functor.mapCocone_ι_app`).
+
+  ### If a session runs out
+  Commit only green work (module builds, gate clean on what you touched), leave the task status open, and write notes capturing: which group you finished, the exact lever/closer tried per site, the seamcheck + absorber-test output seen, the chosen outcome branch per site, and the next step for the unfinished group. Do not leave the module red or with a hidden `ours` row.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/LayerTransportColimHomology.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 1, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  2026-10-07 session (worker): both sites removed, branch (a) clean PASS.
+  Counts before → after: set_option_core 2 → 0 (respectTransparency 2 → 0); erw 0 → 0; change 1 → 1 (L520 `uSideContCochainMap_comp`, untouched).
+  seamcheck CFT.ProfiniteCohomology.LayerTransportColimHomology: before 18 checked / 10 FAIL (0 declared FAIL, 10 hidden, hidden_needs_ours 0, all upstream-only, none of them the two targets);
+  after 18 checked / 10 FAIL (same 10 pre-existing upstream-only rows, hidden_needs_ours 0); the two API lemmas are OK rows.
+  Per-site outcome:
+  | site | decl | branch | final state |
+  | L115 | ι_hSideLayerColimHomologyIso_hom | (a) | `rw [hSideLayerColimHomologyIso, colimit.comp_coconePointUniqueUpToIso_hom]; rfl`, no flag, annotation deleted |
+  | L179 | ι_uSideLayerColimHomologyIso_hom | (a) | `rw [uSideLayerColimHomologyIso, colimit.comp_coconePointUniqueUpToIso_hom]; rfl`, no flag, annotation deleted |
+  Absorber test (§C18): `with_implicit rfl` as closer elaborates at both sites. Verdict files of the two isos got a `tried` entry (verdict stays api-lemma).
+  Full `lake build` green (5180 jobs); `bash scripts/port-gate.sh` → GATE PASS (18 theorems, hidden ours 0, declared ours 0).
+  Lessons:
+  - Next time a `coconePointUniqueUpToIso` API lemma needs `respectTransparency false` for `exact IsColimit.comp_coconePointUniqueUpToIso_hom _ _ j`, use `rw [<iso>, colimit.comp_coconePointUniqueUpToIso_hom]; rfl`: the `colimit.ι`-spelled variant matches the iso body syntactically, pins the witness, and the residual cocone-leg `rfl` passes `with_implicit` — no flag, no seam (measured: seamcheck OK row, 2 sites).
+  - Next time a with_implicit absorber probe is needed on a file with many `rfl`s, wrap only the target lines (a blanket `sed` also wraps unrelated upstream-seam closers and floods the output with irrelevant failures).
+  harvested: port-slab-19-finalize

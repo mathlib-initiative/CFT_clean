@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.aSideLayerDualFunctor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` in CFT/ClassFormations/LayerHomTNNatural.lean",
+   "outcome": "works: transparent wrapper, `Functor.mk` of `FiniteGrp.of`/`PontryaginDual.map` of known maps — the same body as the already tagged `aLayerPontryaginDualFunctor`; the junction `aSideLayerDualFunctor A n ⋙ forget₂ … ≡ aLayerPontryaginDualDiagram A n` inside `homTateProfiniteGrpCofinalLimitIso` now holds at `.implicit` (a `change` in `homTateProfiniteGrpCofinalLimitIso_leg` passes)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.NakayamaTateNonposLimitLegConeLeg: `aSideLayerDualFunctor` left the needs of `val_homTateProfiniteGrpCofinalLimitIso_hom`; LayerHomTNNatural re-checked: 0 hidden ours (only `aSideLayerDualFunctor_map_apply` fails, needs only `FiniteGrp.of`); full lake build green"
+  }
+ ],
+ "reason": "transparent wrapper: `Functor.mk` of `FiniteGrp.of`/`PontryaginDual.map` of known maps (duplicate of the tagged `aLayerPontryaginDualFunctor`)",
+ "task": "port-classformations-l69-1",
+ "date": "2026-10-09"
+}

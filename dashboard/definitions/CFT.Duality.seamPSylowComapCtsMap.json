@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.seamPSylowComapCtsMap",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "In exact_seamPSylowComapCtsMap_at_A replaced the `change (TateDisc.equiv S.X₁ 1).symm (δSeam …) = 0` and the `exact h` through the subtype coercion by `rw [seamPSylowComapCtsMap_apply_coe]` (the existing lemma)",
+   "outcome": "seam removed",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --out .lake/seams2.json CFT.Duality.GeneralBijectivityNonposPrimaryAssembly CFT.Duality.GeneralBijectivityOnePrimaryLowerDiscExactRows CFT.Duality.GeneralBijectivityOnePrimaryLowerExactRows: needs_ours [] for every theorem (before, .lake/seams.json: hidden ours on this definition)"
+  }
+ ],
+ "reason": "A `ContinuousAddMonoidHom` literal (a `codRestrict` of a composite with a continuity proof), not a wrapper; its coercion lemma `seamPSylowComapCtsMap_apply_coe` (rfl-api, CFT/Duality/SeamRangePrimary.lean) is the consumer API.",
+ "task": "port-duality-l84-1",
+ "date": "2026-10-11"
+}

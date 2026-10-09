@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.ihomTrivialObjIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (Reciprocity.lean)",
+   "outcome": "dropped out of the minimised `needs_ours` of `fixedRepMap_ihomTrivialObjIso_comp_evalZC` (CofinalLayerHomTNNonposStepC), whose `hbridge` reads `(ihomTrivialObjIso C).symm.hom` as `(unitIsoSelf C).inv`; full build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.CofinalLayerHomTNNonposStepC"
+  }
+ ],
+ "reason": "Transparent wrapper: an iso relabel, `(MonoidalClosed.unitNatIso (C := Rep ℤ G)).symm.app C` (Mathlib's unit natural iso at one object).",
+ "task": "port-classformations-l72-1",
+ "date": "2026-10-08"
+}

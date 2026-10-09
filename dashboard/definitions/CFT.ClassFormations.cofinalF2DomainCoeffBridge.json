@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.cofinalF2DomainCoeffBridge",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the def (CFT/ClassFormations/CofinalLayerF2DomainCoeff.lean)",
+   "outcome": "cofinalLayerCoeffEquiv_eq_coeffModuleTateHomMap_domainBridge (closing `exact key.symm`) needs no CFT constant afterwards (only Mathlib: Rep.ihom, AddEquiv.toMultiplicative, Equiv.trans, …)",
+   "evidence": "python3 scripts/seamprobe.py CFT.ClassFormations.CofinalLayerF2DomainCoeff cofinalLayerCoeffEquiv_eq_coeffModuleTateHomMap_domainBridge: FAIL [Rep.ihom, AddEquiv.toMultiplicative, Equiv.trans, MulEquiv.trans, CategoryTheory.Iso.toLinearEquiv, LinearEquiv.ofLinearMap, CategoryTheory.ihom, Function.Injective]"
+  }
+ ],
+ "reason": "transparent wrapper: `(cofinalLayerCoeffEquiv …).trans (AddEquiv.toMultiplicative ((tateCohomologyFunctor 0).mapIso (ihomPreIso …).symm).toLinearEquiv.toAddEquiv)`",
+ "task": "port-classformations-l62-1",
+ "date": "2026-10-07"
+}

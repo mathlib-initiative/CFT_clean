@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.layerCompatIsoOfCompat",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added the underlying-vector API lemma `layerCompatIsoOfCompat_hom_hom_apply_coe` (rfl; mirrors `layerCompatIsoOfTrivial_hom_hom_apply_coe`) and repointed the `hcompatφ` argument `(fun _ => rfl)` of `deflation_compatiblePair_naturality_general` in `cofinalNonposHomSideLayerResidualPrimalMatchGenuine` to it",
+   "outcome": "module builds; the consumer no longer needs the definition unfolded",
+   "evidence": "lake build CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchGenuine; python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --cache none --upstream superset --uncaptured-ours-check-units 1000000 --out .lake/s3.json CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchGenuine"
+  }
+ ],
+ "reason": "A `Rep.mkIso` of a hand-built `Representation.Equiv` (not a wrapper: tagging it would expose the structure literal); its application lemma is the API.",
+ "task": "port-classformations-l63-1",
+ "date": "2026-10-07"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.tateProfinitePosPontryaginContinuousQModZEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` in CFT/Duality/TargetDualIdentificationPos.lean; consumer's inverse step is now `AddEquiv.ofBijective_apply_symm_apply _ _`",
+   "outcome": "seam removed in its consumer",
+   "evidence": "seamcheck CFT.Duality.CoordinateAgreementPosRHSLayer (.lake/seams.json -> .lake/seams2.json): qCircleHom_nakayamaTateProfinitePosTargetDualEquiv_apply_layer needs_ours [nakayamaTateProfinitePosColimitAddEquiv, nakayamaTateProfinitePosAddEquiv, nakayamaTateProfinitePosTargetDualEquiv, tateProfiniteLayerPontryaginDualEquiv, nakayamaTateProfinitePos, tateProfinitePosPontryaginContinuousQModZEquiv] -> []; lake build green, 0 warnings"
+  }
+ ],
+ "reason": "Transparent wrapper: `(AddEquiv.ofBijective continuousQModZToPontryaginHom ⟨inj, surj⟩).symm`, the forward hom being already tagged (port-duality-l71-1).",
+ "task": "port-duality-l72-1",
+ "date": "2026-10-08"
+}

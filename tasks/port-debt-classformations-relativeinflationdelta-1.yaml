@@ -1,0 +1,121 @@
+schema_version: '1'
+id: port-debt-classformations-relativeinflationdelta-1
+title: 'Debt reduction: CFT/ClassFormations/RelativeInflationDelta.lean — 1 set_option, 0 erw: try Mathlib-API route at goal
+  spelling, else confirm upstream'
+status: complete
+priority: default
+depends_on: []
+summary: 'The module holds exactly one debt site: a single scoped `set_option backward.isDefEq.respectTransparency false in`
+  on `tateInflation_comp_tateδ` (line 89), with zero `erw` and zero `change`. It papers over a source-object spelling clash
+  owned entirely by Mathlib''s plain def `Rep.quotientToInvariantsFunctor` — `(S.map quotientToInvariantsFunctor).Xᵢ` vs `fixedRep
+  N S.Xᵢ` — which agree only at `.default`; CFT''s own `inflation`/`tateInflation` wrappers are already `@[implicit_reducible]`
+  with verdicts, so nothing of ours is load-bearing. The site already carries an `upstream` annotation, and §8''s slab-14
+  note names this exact seam as upstream (cure M26/M29). The task has the worker attempt the one honest lever (restate `cmpInv`/`calc`
+  via Mathlib `_obj`/`map_Xᵢ` simp lemmas at the goal''s spelling), and, when that is blocked, re-measure and refresh the
+  `upstream` annotation rather than hide the debt.'
+description: |
+  # Debt reduction — `CFT/ClassFormations/RelativeInflationDelta.lean`
+
+  **Task id:** `port-debt-classformations-relativeinflationdelta-1`
+  **Repository:** `/home/edison/workspace/CFT_clean`, integration branch = local ref `port/cft`. Read source only through git (`git -C … show port/cft:<path>`); the working tree is for your edits + build.
+
+  ## Counts before (landed module, 217 lines)
+
+  | metric | count |
+  |---|---|
+  | scoped core `set_option … in` (non-`linter.*`) | **1** (all `respectTransparency`) |
+  | `erw` sites | **0** |
+  | `change` tactics (soft-debt baseline — must not rise) | **0** |
+  | `maxHeartbeats` / `maxRecDepth` | 0 |
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and *reduction is NOT hiding the debt* — a site counts as reduced only when the line is gone AND the proof is honest at standard transparency.
+
+  **The no-hiding test (a change that fails any bullet is rejected):**
+  - The `set_option … in` line is **gone** and the proof is honest at default transparency (fix at the definition / API lemma at the goal's spelling via plain `rw`/`simp` / `@[simp]` junction / §13 restructuring) — not a flag↔`erw` swap.
+  - No `change`/`show`-only bridge inserted to glue the two spellings; the file's `change` count stays **0** (it is soft debt and must not rise).
+  - No marker moved onto a definition, no file-level option, no `simp`/`unfold` of our own `def` that seamcheck then flags as a hidden `ours` seam, no `sorry`.
+  - No statement/hypothesis change: `port_gate_check.py sigdiff port/cft` on the module prints **`rule 5 OK`**.
+  - Any site that **stays** ends with a recorded cause the ledger can hold: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions have verdicts.
+
+  ## Inventory (1 site)
+
+  | line | decl | kind | text | why the proof needs it |
+  |---|---|---|---|---|
+  | 89 | `tateInflation_comp_tateδ` (decl @125) | `respectTransparency` | `set_option backward.isDefEq.respectTransparency false in` | Source-object spelling clash owned by **Mathlib**: `TateCohomology.δ hSinv` and `hSinv` live over `(S.map (Rep.quotientToInvariantsFunctor ℤ N)).Xᵢ`; `tateInflation`/`inflation` live over `fixedRep N S.Xᵢ = S.Xᵢ.quotientToInvariants N`. Equal only at `.default`, because `Rep.quotientToInvariantsFunctor` is a plain (non-`implicit_reducible`) def. Flag off ⇒ closing `calc` fails `Trans`-synthesis at ~line 184. CFT's own `inflation`/`tateInflation` are **already** `@[implicit_reducible]` (verdicts exist; they already turned this proof's 3 former `erw` into `rw`), so the residual `needs` is all Mathlib: `Rep.quotientToInvariantsFunctor`, `groupCohomology.infNatTrans`, `CategoryTheory.eqToHom`, `Eq.mpr`. |
+
+  **Existing annotation** (`dashboard/annotations.json`): key `CFT.ClassFormations.RelativeInflationDelta::backward.isDefEq.respectTransparency=false::tateInflation_comp_tateδ`, `cause: upstream`, `task: port-classformations-l02-1`, `date: 2026-09-29`, roadmap = tag `Rep.quotientToInvariantsFunctor` upstream OR a Mathlib API lemma identifying `(S.map (quotientToInvariantsFunctor k N)).Xᵢ` with `Xᵢ.quotientToInvariants N`.
+  **Verdicts present:** `dashboard/definitions/CFT.ClassFormations.RelativeInflation.inflation.json` (tagged), `…tateInflation.json` (tagged).
+  **Precedent (read it):** TechDebt Part I §8, slab-14 note — the identical seam `(qtiF U).obj A` vs `A.quotientToInvariants U` (`Deflation`, `port-profinitecup-l47-2`): *"annotate `upstream` with that Mathlib def and spend no budget (the cure is Part IV M26/M29)."* So the expected outcome of this task is **confirm-and-refresh**, not removal; attempt the one honest lever, then stop.
+
+  ## Grouped plan (ordered by expected yield)
+
+  **G1 — Mathlib-API route at the goal's spelling (only honest removal lever; attempt first, small budget).**
+  In the Mathlib checkout check whether `Rep.quotientToInvariantsFunctor` has a `@[simps]`/`_obj` simp lemma and whether `ShortComplex.map_X₁`/`map_X₃` are `simp`. If yes: restate `cmpInv` (and if needed the final `calc`) so both occurrences of the source object are normalised to ONE spelling by plain `rw`/`simp [ShortComplex.map_X₃, ShortComplex.map_X₁, Rep.quotientToInvariantsFunctor_obj]`, then delete the flag. If no such `_obj` lemma exists, or the normalised `calc` still needs `.default` (absorber `with_implicit` test fails), the lever is **blocked** → go to G2.
+
+  **G2 — Re-measure + confirm upstream (expected outcome).**
+  On a scratch copy strip the flag, `lake build` the module, confirm the `calc`/`Trans` failure (~line 184), restore. Re-run seamcheck; confirm the declared row's `needs` is still Mathlib-only and hidden `ours` = 0. Refresh the annotation: keep `cause: upstream`, update `needs` if it moved, set `date` to this task and `task` to `port-debt-classformations-relativeinflationdelta-1` (preserve the `port-classformations-l02-1` provenance in the note), cite the §8 slab-14 precedent and M26/M29.
+
+  **G3 — Ledger hygiene (F43).**
+  List every undeclared seamcheck row with non-empty `needs_ours` (from the JSON, not the gate line) before/after; confirm no uncaptured hidden-`ours` row (`blockours: FAIL`) hides behind the baseline. Confirm the two wrapper verdicts still match the current tags. No `erw`/`change` exist, so `sweep_erw.py` is NOT run (nothing freed to demote). If G1 added a CFT API lemma, write one verdict file per tagged/added definition with this task id.
+
+  ## Procedure
+
+  1. Read TechDebt **Part I §8** (Defeq & transparency — esp. "What a `respectTransparency` flag marks", "Where a tag can live", the absorber/`with_implicit` test, and the slab-14 `qtiF`/`quotientToInvariants` note), **§10** (`erw` removal recipe, for the preference order), **§13** (proof golf). Read **Part III §F40** (the policy you implement) and **§F43** (`needs_ours`). Read **Part IV M26/M29** (the upstream cure this seam waits on).
+  2. Work **G1 → G2 → G3**, one definition only. Budget: **≤ 25 tool calls for the single definition** (PORT_STANDARD §3). Do not exceed it chasing removal — the precedent says spend no budget past confirming upstream.
+  3. After any edit: `lake build CFT.ClassFormations.RelativeInflationDelta`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.RelativeInflationDelta` and read both the hidden and declared rows.
+  4. If you removed the flag: run `python3 dashboard/generate.py` (or `grep -cE` the three patterns) to get the new counts, and `port_gate_check.py sigdiff port/cft` on the module.
+  5. `sweep_erw.py run --files CFT/ClassFormations/RelativeInflationDelta.lean` is allowed ONLY after tags/API lemmas, to demote what they freed — here there are 0 `erw`, so it is not used.
+  6. Verdict files: one per tagged/API-lemma definition under `dashboard/definitions/`, `task: port-debt-classformations-relativeinflationdelta-1`. (The two existing wrapper verdicts stay; refresh only if you changed a tag.)
+
+  ## Exit criteria
+
+  - Module **green** (`lake build` of the module).
+  - **GATE PASS** on the module.
+  - **hidden ours = 0** (and list the module's undeclared rows with non-empty `needs_ours`, §F43 — none should be uncaptured).
+  - `set_option` and `erw` counts **strictly lower**, OR every remaining site carries a cause the ledger can hold (here: the lone site stays `upstream`, annotation refreshed and cited).
+  - `change` count **not higher** (stays 0).
+  - `sigdiff` vs `port/cft` prints **`rule 5 OK`**.
+  - **Notes** record: before/after `set_option`/`erw`/`change` counts, seamcheck before/after (hidden `ours` both times + any `needs_ours` rows, declared count), `GATE PASS`, and a **per-site outcome table** (line 89 → outcome: removed / kept-upstream-refreshed). Close with a **Lessons:** block of 1–5 bullets.
+
+  ## If a session runs out of budget
+
+  Commit the green work only (never commit a red module); leave the task status **open**; write `notes:` capturing counts so far, the exact G1 attempt and why it was blocked (name the missing Mathlib `_obj` lemma if that is the blocker), and the next step. Do not leave the flag stripped in a non-building state.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/RelativeInflationDelta.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 0, "change": 0, "respectTransparency": 1, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-08 (worker): outcome = kept-upstream-refreshed (no reduction claimed).
+  Counts before/after: set_option_core 1 -> 1 (respectTransparency), erw 0 -> 0, change 0 -> 0. Lean file untouched.
+  seamcheck before/after (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.RelativeInflationDelta`):
+  checked 1, fail 1, fail_declared 1, fail_hidden 0, hidden_needs_ours 0, blockours FAIL 0, not_captured 0; the one
+  row's needs = [Eq.mpr, Rep.quotientToInvariantsFunctor, CategoryTheory.eqToHom, groupCohomology.infNatTrans],
+  needs_ours = [] (unchanged). No undeclared row with non-empty needs_ours (F43).
+  Per-site table:
+    line 89 `tateInflation_comp_tateδ` respectTransparency -> kept-upstream-refreshed (annotation task/date/note updated).
+  G1 attempt: Mathlib's `Rep.quotientToInvariantsFunctor` (Mathlib/RepresentationTheory/Invariants.lean:264) is a plain
+  `def` with no `@[simps]` and no `_obj` lemma, so there is no Mathlib spelling to normalise to. Decisive measurement:
+  with the flag stripped and the body replaced by `simp only [tateInflation]; rw [← Category.assoc (TateCohomology.δ hSinv _)]`,
+  rw reports the untouched goal "not type-correct under the implicit transparency level", Full error:
+  `tateCohomology (fixedRep N S.X₁) ↑(n + 1)` vs `tateCohomology (S.map (Rep.quotientToInvariantsFunctor ℤ N)).X₁ (↑n+1)` —
+  the statement itself crosses the two spellings (TechDebt §8 slab-14 note), so no proof rewrite can remove the flag.
+  Flag-free original proof: only error is the closing calc `failed to synthesize Trans instance Trans Eq Eq ?m` (line 203);
+  `rw [hFin, reassoc_of% GC, ← reassoc_of% cmpInv]` fails with the same not-type-correct note at `δ hSinv ≫ inflation N S.X₁ (n+1)`.
+  Statement with `sorry` body elaborates flag-free (the elaborator accepts it at default), so the seam is visible only to
+  rw/simp/seamcheck. Wrapper verdicts (inflation, tateInflation: tagged) still match `attribute [implicit_reducible]` lines 111/139.
+  Lessons:
+  - Next time, on a debt task whose seam is suspected to be in the statement, measure in one build: flag stripped, body
+    `simp only [<our tagged wrapper>]; rw [← Category.assoc (<the mixed-spelling morphism> _)]; sorry` — the rw's Full error
+    on the untouched goal settles "statement seam" (TechDebt §8 slab-14 note) in ~3 s, before any calc surgery.
+  - Watch for a statement that elaborates flag-free with a `sorry` body yet is ill-typed at `.implicit`: elaboration success
+    does not mean the statement is seam-free; only the rw note/seamcheck does.
+  - seamcheck's `weak_markers: ["erw"]` can fire on the word `erw` in proof comments (this file has 0 `erw` tactics); do not
+    count it as an `erw` site.
+  harvested: port-slab-19-finalize

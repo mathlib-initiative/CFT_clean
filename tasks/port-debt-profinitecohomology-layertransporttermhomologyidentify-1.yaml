@@ -104,3 +104,4 @@ notes: |
   - Next time, test whether a `respectTransparency` flag is load-bearing for compilation at all (`lake env lean` the file without it): both flags here were pure seam declarations, removable once the `rfl`/`change` steps became API rewrites.
   - Watch for `rw [NatIso.ofComponents_hom_app]`: the autoParam `naturality` makes `rw` try `aesop_cat` and fail; use it inside `simp only` instead.
   - Next time, replace a closing `simp only [ourDef]; rfl` with a local `have hc : (ourDef ..).hom = .. := by rw [ourDef, asIso_hom]` fed to `simp only`: it drops the definition from seamcheck's `needs_ours` without touching the defining module (and without a Foundations-wide rebuild).
+  harvested: port-slab-19-finalize

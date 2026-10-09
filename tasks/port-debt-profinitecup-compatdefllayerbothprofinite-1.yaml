@@ -98,3 +98,4 @@ notes: |
   Lessons:
   - Next time a task targets a `maxRecDepth`/`maxHeartbeats` cap, first compile a copy with the line deleted (`sed '/^set_option maxRecDepth N in$/d' F > .lake/scratch/A.lean; lake env lean .lake/scratch/A.lean`, about 4 s here). The FACT-1 depth had gone away since the cap was written, so the planned restructure was not needed.
   - Next time you scratch-compile, run `lake env lean` from the repo root. From inside `.lake/scratch` it fails with "unknown module prefix 'CFT'".
+  harvested: port-slab-19-finalize

@@ -127,6 +127,19 @@ lemma phiNonneg_hom_termIso_inv_single (p q : ℕ) (σ : Fin (p + q + 1) → H) 
         = ((phiNonnegBasis (H := H) p q σ).1, (phiNonnegBasis (H := H) p q σ).2) from rfl,
     ofMulActionTensorIso_inv_single, Representation.IntertwiningMap.tensor_apply]
 
+/-- Restatement of `phiNonneg_hom_termIso_inv_single` with the domain basis tuple
+typed at the `termIso` carrier `Fin (termEntries ↑(p + q)) → H` (rather than the
+literal `Fin (p + q + 1)`), so a plain `rw` matches a goal single produced by
+`(termIso ↑(p + q)).inv`.  Defeq to the original by `termEntries_ofNat`. -/
+lemma phiNonneg_hom_termIso_inv_single' (p q : ℕ)
+    (σ : Fin (termEntries ((p + q : ℕ) : ℤ)) → H) :
+    (phiNonneg k H p q).hom ((termIso k H (↑(p + q))).inv.hom (MonoidAlgebra.single σ (1 : k)))
+      = ((termIso k H (↑p)).inv.hom
+            (MonoidAlgebra.single (phiNonnegBasis (H := H) p q σ).1 (1 : k)))
+          ⊗ₜ[k] ((termIso k H (↑q)).inv.hom
+            (MonoidAlgebra.single (phiNonnegBasis (H := H) p q σ).2 (1 : k))) :=
+  phiNonneg_hom_termIso_inv_single k H p q σ
+
 /-- **Basis-tuple formula for `φ_{-q,p+q}` (`phiMinusPlus`).**  Applying
 `phiMinusPlus` to a permutation-basis single `single c 1` transported into `X_p`
 through `(termIso p).inv` yields the `τ`-sum of pure tensors of the two

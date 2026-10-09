@@ -1,0 +1,24 @@
+{
+ "definition": "CFT.ClassFormations.finiteHeartADeflation",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "remove the `respectTransparency false` flag on cofinalHomSidePosLayerResidualASideMatch (CofinalLayerHomTNPosResidualASideMatch) after retiring its two `erw`; close with `exact congrArg (fun z => χ (Multiplicative.ofAdd z)) happ` instead of `congr 2; exact happ`",
+   "outcome": "build green, but the gate's ours-blocked .default check FAILS on the closing step (ARG `congrArg (fun z => χ (Multiplicative.ofAdd z)) happ : χ (Multiplicative.ofAdd ((ModuleCat.Hom.hom (CFT.Foundations.tateCohomologyIsoOfCompatiblePair ...`): needs_ours [CFT.ClassFormations.finiteHeartADeflation, CFT.ProfiniteCohomology.deflation, CFT.ClassFormations.pontryaginDualLayerCongr]",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --upstream superset-ours --uncaptured-ours-check-units 1000000 --out .lake/seams3.json CFT.ClassFormations.CofinalLayerHomTNPosResidualASideMatch"
+  },
+  {
+   "fix": "`attribute [implicit_reducible] finiteHeartADeflation` (it is the composite `deflation ≫ CP(kerQuotEquiv, resFixedTrivIso).inv`) in FiniteNakayamaTatePontryaginNat.lean, same flagless proof",
+   "outcome": "full build green, but the seam only moves: ours-blocked check still FAILS with needs_ours [CFT.ProfiniteCohomology.deflation, CFT.ClassFormations.pontryaginDualLayerCongr] (both api-lemma verdicts, not wrappers). Tag reverted (a tag lands only where it removes a seam); flag restored",
+   "evidence": "same seamcheck command, --out .lake/seams4.json"
+  },
+  {
+   "fix": "evaluate each WHOLE side of cofinalHomSidePosLayerResidualASideMatch pointwise by a private rfl-lemma stated at the primal composite of cofinalHomSidePosLayerResidualASidePrimalMatch (`_lhs_apply`: `cofinalHomSidePosLayerReducedATransition A i hi f χ y = χ (ofAdd ((CP_K.hom ≫ D.map f.unop ≫ CP_U.inv).hom (toAdd y)))`; `_rhs_apply`: the statement's RHS `= χ (ofAdd ((recon.inv ≫ finiteHeartADeflation …).hom (toAdd y)))`, both `fun _ _ => rfl`), then `rw [_lhs_apply, _rhs_apply, cofinalHomSidePosLayerResidualASidePrimalMatch]` (idiom of port-debt-classformations-nakayamatatenonposresidualasideleg-1); the `simp only [cofinalHomSidePosLayerASideEquiv, finiteHeartADeflationCMH, …]` / `congr 2` / `exact happ` chain is gone",
+   "outcome": "build green with the respectTransparency flag removed; cofinalHomSidePosLayerResidualASideMatch no longer appears among seamcheck's FAIL rows at all (passes the strict .implicit check), so no ours definition is load-bearing; marker and annotation deleted",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --upstream superset-ours --uncaptured-ours-check-units 1000000 --out .lake/seams-2.json CFT.ClassFormations.CofinalLayerHomTNPosResidualASideMatch CFT.ClassFormations.CofinalLayerHomTNNonposStepBDomain"
+  }
+ ],
+ "reason": "The seam was the consumer's piecewise unfolding of the closing step, not intrinsic: evaluating both sides of the Pontryagin-dual goal at once by rfl-lemmas stated at the primal composites (the lemma bodies are rfl-api) lets the consumer close by plain `rw` with the primal ModuleCat match, and the strict check then passes. The earlier `difficult` record (2026-10-07) is superseded.",
+ "task": "port-slab-19-followup-1",
+ "date": "2026-10-09"
+}

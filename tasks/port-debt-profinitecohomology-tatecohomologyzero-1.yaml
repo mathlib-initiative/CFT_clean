@@ -1,0 +1,138 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-tatecohomologyzero-1
+title: 'Debt reduction: CFT.ProfiniteCohomology.TateCohomologyZero — 3 set_option, 0 erw: free tateCohomologyZeroIso def flag;
+  keep 2 upstream seams'
+status: complete
+priority: default
+depends_on: []
+summary: 'Module CFT/ProfiniteCohomology/TateCohomologyZero.lean has 3 scoped `backward.isDefEq.respectTransparency false`
+  flags, 0 erw, 1 change; all six wrapper defs are already tagged `implicit_reducible` with verdicts. Exactly one flag is
+  a genuine reduction candidate: the one on the `tateCohomologyZeroIso` DEFINITION (line 118), whose annotation is still the
+  stale `port-defeq-debt` ledger entry (difficulty M, test_now:false) — restructure the 4-factor `≪≫` chain through a named
+  invariants-presentation iso to drop it honestly, or upgrade it to a settled upstream/construction verdict with re-measured
+  needs_ours if truly irreducible. The other two flags (lines 163, 199) are already settled `upstream` API-lemma seams against
+  Mathlib''s `tateCohomologyFunctor`/`moduleCatLeftHomologyData`, needs_ours = []; the task re-measures, verifies load-bearing,
+  and keeps them with refreshed annotations. Exit: module green, GATE PASS, hidden ours 0, set_option/erw strictly lower OR
+  every staying site annotated, change count not above 1, sigdiff vs port/cft rule 5 OK.'
+description: |
+  # Debt reduction — CFT/ProfiniteCohomology/TateCohomologyZero.lean
+
+  **Task id:** `port-debt-profinitecohomology-tatecohomologyzero-1`
+  **Module (Lean):** `CFT.ProfiniteCohomology.TateCohomologyZero`  **File:** `CFT/ProfiniteCohomology/TateCohomologyZero.lean` (241 lines on `port/cft`)
+  **Read everything through git on `port/cft`** (`git -C . show port/cft:<path>`); the working tree is for your edits only.
+
+  ## Counts before (measure again yourself with `python3 dashboard/generate.py` or `grep -c`)
+
+  - scoped **core** `set_option … in` (NOT `linter.*`): **3**, all `backward.isDefEq.respectTransparency false` — lines **118, 163, 199**. (No `maxHeartbeats`/`maxRecDepth`, no `linter.*`.)
+  - `erw`: **0**.
+  - `change`: **1** (line 90, inside `tateComplexScZeroIso`) — this is the soft-debt baseline; it must **not rise**.
+
+  All six wrapper defs in this file (`tateNormToInvariants`, `normSubmodule`, `normShortComplexZero`, `tateComplexScZeroIso`, `tateCohomologyZeroIso`, `tateZeroπ`) are already `@[implicit_reducible]` with `verdict: tagged` in `dashboard/definitions/`. So the debt is proof/definition work, not a tagging sweep.
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle agents reduce `set_option`/`erw` on landed modules, and *reduction is NOT hiding the debt* — a site counts only when the line is gone **and** the proof is honest at standard transparency.
+
+  ### The no-hiding test (a site is NOT reduced if any of these is how the flag disappeared)
+
+  - it was replaced by a `change`/`show`-only bridge (the dashboard counts `change` as soft debt; that number must not rise);
+  - an `erw`↔flag swap, or a flag **moved onto a (possibly freshly-minted) definition** as disguise — relocating a flag to a new def does **not** lower the module count and is **hiding**, not reduction;
+  - a `simp`/`unfold` of one of **our own** defs that seamcheck then reports as a hidden `ours` seam;
+  - a file-level option, a `sorry`, or any statement/hypothesis change (`scripts/port_gate_check.py sigdiff port/cft` on the module must print `rule 5 OK`);
+  - the flag stayed but got no recorded cause: every staying site needs an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions carry verdicts.
+
+  ## Where the annotations live (edit the right place)
+
+  - `dashboard/annotations.json` has a top-level **`occurrences`** sub-dict (252 entries). **Site 118's entry lives there**, keyed `CFT.ProfiniteCohomology.TateCohomologyZero::backward.isDefEq.respectTransparency=false::tateCohomologyZeroIso`, and is the **stale ledger** `cause: port-defeq-debt`, difficulty M, test_now:false, fix "restate the H^0 comparison with an explicit invariants seam lemma, then test removal."
+  - **Sites 163 and 199** are **flat top-level keys** of `annotations.json` (`…::tateCohomologyZeroIso_hom`, `…::homologyMap_normShortComplexZero_comp_presentation`), both already `cause: upstream` with Mathlib-only `needs` (163: `tateComplexFunctor`/`tateCohomologyFunctor`/`homologyIsoSc'`/`homology`/`moduleCatLeftHomologyData`/`homologyFunctor`; 199: `needs` = `[]`, `mathlib` = `moduleCatHomologyIso`/`moduleCatLeftHomologyData`).
+
+  ## Inventory
+
+  | line | decl | kind | why the flag is load-bearing | annotation today | action |
+  |---|---|---|---|---|---|
+  | 118 | `tateCohomologyZeroIso` (def) | respectTransparency | def-body 4-factor `≪≫` chain; the one load-bearing junction is `(normShortComplexZero A).moduleCatHomologyIso` (cod `moduleCatLeftHomologyData.H` = `ker d₀₁ ⧸ range moduleCatToCycles`) ↔ `(Submodule.Quotient.equiv … (invariants_eq_ker_d₀₁ A) (normSubmodule_map_ofEq A)).symm.toModuleIso` (dom `ModuleCat.of (ker ⧸ range)`); the two objects agree only by unfolding Mathlib's plain `def ShortComplex.moduleCatLeftHomologyData`, so metavar-type checks must run `.implicit`→`.default` | **stale ledger** (`occurrences`) `cause: port-defeq-debt`, difficulty M, test_now:false | **RE-MEASURE + UPGRADE LEDGER (G1)** — see below; a true removal is upstream-only |
+  | 163 | `tateCohomologyZeroIso_hom` (thm) | respectTransparency | `Iso.trans_hom` will not fire on the `≪≫`; `(tateCohomologyFunctor 0).obj A` vs `(tateComplex A).homology 0` and `moduleCatLeftHomologyData.H` agree only after unfolding Mathlib plain defs | **settled** `cause: upstream`, port-classformations-l13-1, Mathlib-only `needs` | **verify+keep (G2)** |
+  | 199 | `homologyMap_normShortComplexZero_comp_presentation` (thm) | respectTransparency | statement composes `moduleCatHomologyIso.hom` (target `moduleCatLeftHomologyData.H`) with `Submodule.Quotient.equiv.symm` out of `ker ⧸ range`; agree only after unfolding Mathlib `moduleCatLeftHomologyData` | **settled** `cause: upstream`, port-profinitecohomology-l01-6-1-1, `needs = []` | **verify+keep (G3)** |
+
+  `change` @ line 90 (`tateComplexScZeroIso` first-square): leave untouched; do not add more.
+
+  ### Strong prior: all three flags are the *same* upstream Mathlib seam
+
+  Site 199 (`needs = []`, `mathlib = moduleCatLeftHomologyData`) and the sibling precedent `CFT.Foundations.CompleteResolutionTateBridgeZero::upstream::tateZeroπ_comp_homologyMap_tateComplexStandardHomIso` both record the **identical** seam: the four-factor body `homologyIsoSc' ≪≫ homologyMapIso _ ≪≫ moduleCatHomologyIso ≪≫ (Submodule.Quotient.equiv …).symm.toModuleIso` composes `S.moduleCatHomologyIso : S.homology ≅ S.moduleCatLeftHomologyData.H` with an iso out of `ModuleCat.of k (ker ⧸ range moduleCatToCycles)`, "which agree only by unfolding Mathlib's plain `def moduleCatLeftHomologyData`" — "**RELOCATED, not reduced** … nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set)." Treat site 118 as that same **CFT-irreducible upstream seam** unless your own fresh seamcheck measurement proves otherwise.
+
+  ## Grouped plan (ordered by yield)
+
+  **G1 (line 118) — close the stale ledger honestly; a genuine flag removal is upstream-only.**
+
+  The site-118 junction is the Mathlib `moduleCatLeftHomologyData` seam (see the strong-prior box). `@[implicit_reducible]` changes how *consumers* see a def, not how its *body* elaborates: any def whose body contains the `moduleCatHomologyIso ≪≫ Submodule.Quotient.equiv.symm.toModuleIso` junction must still elaborate that junction and therefore still needs the flag. So **extracting a `normShortComplexZeroInvariantsIso` `≪≫` def does NOT remove the flag — it relocates it onto a new def**, which is hiding and leaves the module's `set_option` count at 3.
+
+  Therefore:
+
+  1. **Re-measure first.** `lake build CFT.ProfiniteCohomology.TateCohomologyZero`; then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.TateCohomologyZero`. Remove the flag on line 118, rebuild, and record the exact failure (expected: the `≪≫`/body no longer elaborates at `.implicit` because `moduleCatLeftHomologyData` does not unfold). Restore the flag. Confirm the seamcheck row for `tateCohomologyZeroIso` is `declared` with **no `CFT.*` constant** in the load-bearing set (hidden `ours` = 0).
+  2. **Primary honest action — upgrade the stale ledger.** Replace the `occurrences` entry `…::tateCohomologyZeroIso` (`cause: port-defeq-debt`) with a **settled `upstream` verdict**: `cause: upstream`, `mathlib`/`needs` naming `CategoryTheory.ShortComplex.moduleCatLeftHomologyData` (and `moduleCatHomologyIso` / `Submodule.Quotient.equiv` as they appear in the measured load-bearing set), `needs_ours = []`, `task: port-debt-profinitecohomology-tatecohomologyzero-1`, `date`, and a build-removal `evidence` line from step 1. Closing the stale-ledger gap is itself §F40 progress, even though the count does not drop.
+  3. **Optional extraction — only if it provably makes the whole module flag-free.** You MAY still introduce a named presentation iso
+
+     ```
+     noncomputable def normShortComplexZeroInvariantsIso (A : Rep k G) :
+         (normShortComplexZero A).homology ≅ ModuleCat.of k (A.ρ.invariants ⧸ normSubmodule A) :=
+       (normShortComplexZero A).moduleCatHomologyIso ≪≫
+         (Submodule.Quotient.equiv _ _ (LinearEquiv.ofEq _ _ (invariants_eq_ker_d₀₁ A))
+           (normSubmodule_map_ofEq A)).symm.toModuleIso
+     ```
+
+     and rebuild `tateCohomologyZeroIso := homologyIsoSc' ≪≫ homologyMapIso (tateComplexScZeroIso A) ≪≫ normShortComplexZeroInvariantsIso A` **only** as a readability refactor. This counts as a *reduction* **iff the whole module ends with strictly fewer `set_option` lines** (i.e. `normShortComplexZeroInvariantsIso` elaborates flag-free — which requires the junction to be a genuine transparent relabel, contradicting the measured seam, so do not expect it). **If the new def itself needs the flag, you have relocated, not reduced: revert the extraction** (do not keep a disguised flag, do not record it as a removal), keep the single existing site, and rely on the step-2 ledger upgrade. If you do keep the extraction flag-free, write its `dashboard/definitions/normShortComplexZeroInvariantsIso.json` verdict (`task` = this task) and its own settled annotation.
+
+     Expected realistic outcome: **0 flags removed, 1 stale ledger entry upgraded to settled `upstream`.**
+
+  **G2 (line 163)** and **G3 (line 199)** — verify-and-keep. Re-measure each on the current tree, confirm `declared` + `needs_ours = []` (no `CFT.*` in the load-bearing set) and that removal still breaks the build in the way the annotation records (163: `Iso.trans_hom` reported unused, goal left as `(… ≪≫ …).hom = …`; 199: the opening `rw [← Category.assoc, ShortComplex.homologyMap_comp_moduleCatHomologyIso_hom, Category.assoc]` fails to match the statement's own composite), then leave the flag and refresh its `upstream` annotation with this task id, date, and evidence. Expected removals: 0; this is required ledger re-confirmation, not a sweep. Do **not** add a `change`/`show` bridge, do **not** `simp`/`unfold` `normShortComplexZero`/`moduleCatHomologyIso` (hidden-ours), do **not** touch the statement (sigdiff rule 5).
+
+  ## Procedure
+
+  1. Read **TechDebt.md Part I** first: §8 Defeq & transparency (what a `respectTransparency` flag marks, the tag method, "a tag is not always enough"), §10 `erw` removal recipe (preference order: restate source lemma at the goal spelling → `show` → `@[simp]` junction lemma → `@[implicit_reducible]` on our def → only then a scoped flag), §13 proof golf. Read Part III **§F40** (the policy you implement; search `### F40`).
+  2. Work group by group, G1 → G2 → G3. Stay inside PORT_STANDARD §3's per-definition budget (≤ 25 tool calls per definition). Do not burn the budget trying to force a removal of an upstream seam.
+  3. After each group: `lake build CFT.ProfiniteCohomology.TateCohomologyZero`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.TateCohomologyZero` and read both the `hidden` (needs_ours non-empty) and `declared` rows. Hidden `ours` must be 0 throughout.
+  4. Write one `dashboard/definitions/<Definition>.json` verdict file for every def you tag or API lemma you add, with `task: port-debt-profinitecohomology-tatecohomologyzero-1`.
+  5. Edit annotations in the correct store: the **`occurrences`** sub-dict for site 118, the **flat top-level keys** for sites 163/199.
+  6. `dashboard/tools/sweep_erw.py run --files CFT/ProfiniteCohomology/TateCohomologyZero.lean` is allowed only AFTER tags/API lemmas exist, to demote what they freed — and this module has 0 `erw`, so you will likely not need it.
+  7. `scripts/port_gate_check.py sigdiff port/cft` on the module → must print `rule 5 OK`.
+
+  ## Exit criteria
+
+  - module green (`lake build CFT.ProfiniteCohomology.TateCohomologyZero`);
+  - **GATE PASS**;
+  - hidden `ours` = 0 (before and after);
+  - `set_option` and `erw` counts **strictly lower** OR every remaining site carries a cause the ledger can hold (settled `upstream`/`construction`, re-measured on this tree) — realistically: **G1 upgrades the stale `port-defeq-debt` ledger entry to a settled `upstream` verdict (count unchanged at 3)**; a flag removal only counts if the module ends with strictly fewer `set_option` lines and no relocated/disguised flag; G2/G3 stay with refreshed `upstream` annotations;
+  - `change` count **not above 1**;
+  - `sigdiff` vs `port/cft` prints `rule 5 OK`;
+  - notes record before/after `set_option`/`erw`/`change` counts, a per-site outcome row (removed / kept+annotated, with evidence), and the seamcheck declared/hidden deltas;
+  - a **Lessons:** block of 1–5 bullets.
+
+  ## If a session runs out
+
+  Commit the green work only (never a red tree), leave the task status open, and write notes capturing: which group you were in, current counts, the exact seamcheck/build evidence you have, and the next concrete step (e.g. "G1: re-measured, site-118 removal fails on Mathlib `moduleCatLeftHomologyData` at `.implicit`; next — upgrade the `occurrences` `port-defeq-debt` entry to settled `upstream` with evidence line"). Do not leave a half-removed flag that breaks the build, and do not leave a relocated flag on a new def.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/TateCohomologyZero.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 1, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-07, worker): DONE, GATE PASS.
+  Counts before -> after: set_option_core 3 -> 2, erw 0 -> 0, change 1 -> 1 (line 90 untouched).
+  seamcheck before/after (.lake/seams.json / .lake/seams2.json): 7 checked, 4 FAIL, declared 2, hidden 2
+  (tateZeroπ_surjective, normSubmodule_map_ofEq; both needs_ours [] — Mathlib-only), hidden_needs_ours 0 -> 0.
+  Per-site:
+  | site | decl | outcome | evidence |
+  |---|---|---|---|
+  | 118 | tateCohomologyZeroIso (def) | REMOVED | Without the flag the body failed with `failed to synthesize AddCommMonoid (↥(d₀₁ A).hom.ker ⧸ (normShortComplexZero A).moduleCatToCycles.range)`: the `_ _` submodule arguments of `Submodule.Quotient.equiv` were being solved from the expected domain `moduleCatLeftHomologyData.H`. Writing them explicitly (`normSubmodule A`, `LinearMap.range (normShortComplexZero A).moduleCatToCycles`) and the `LinearEquiv.ofEq` target as `LinearMap.ker (d₀₁ A).hom` (otherwise it elaborates as `ker (normShortComplexZero A).g.hom` and `tateCohomologyZeroIso_hom` no longer closes) makes the body elaborate flag-free; the elaborated term is the one consumers already used (full build green, 5169 jobs, no consumer edited). Defs are data, not seamcheck rows, so nothing relocated; the type is unchanged (sigdiff rule 5 OK). Stale `occurrences` ledger entry (`cause: port-defeq-debt`) deleted. |
+  | 163 | tateCohomologyZeroIso_hom | kept, upstream reconfirmed | statement now elaborates flag-free; proof: `simp only` reports `Iso.trans_hom`/`homologyMapIso_hom` unused, goal `(… ≪≫ …).hom = …` remains (the `≪≫` junction `moduleCatLeftHomologyData.H` vs `ModuleCat.of k (ker ⧸ range)` lives in the def's own term). needs_ours []. Annotation gained `reconfirmed`. |
+  | 199 | homologyMap_normShortComplexZero_comp_presentation | kept, upstream reconfirmed | first `rw` fails: `Did not find an occurrence of the pattern ?f ≫ ?g ≫ ?h`. needs_ours []. Annotation gained `reconfirmed`. |
+
+  Lessons:
+  - next time a `respectTransparency` flag sits on a DEF whose body is an iso chain, first try writing every `_` explicitly: the flag here was load-bearing only for metavariable solving from a Mathlib-def-typed expected type (it surfaced as a `synthInstanceFailed`, not a type mismatch), and the "intrinsic upstream junction" prior in the ledger was wrong.
+  - watch for `_` arguments re-elaborating to a different-but-defeq spelling (`ker (normShortComplexZero A).g.hom` vs `ker (d₀₁ A).hom`): consumers' `simp`/`rw` stop matching; pin the spelling the old elaboration produced (read it from the downstream theorem's goal).
+  - seamcheck only checks Prop-typed constants, so a flag removed from a def counts as a genuine reduction once the body elaborates flag-free and the full build is green — verify with the full build, not the module build.
+  harvested: port-slab-19-finalize

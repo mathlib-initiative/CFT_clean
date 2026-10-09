@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l74-1
 title: "Port 2 ClassFormations module(s), import level 74, slab 19: TateLESDeltaRung, TerminalSegmentCorrected"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l73-1, port-duality-l53-2, port-profinitecohomology-l07-3, port-profinitecup-l46-1, port-profinitecup-l47-2]
 summary: "Port 2 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."
@@ -56,3 +56,23 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10 (worker, worktree_000674): both modules ported from port-source; no retired names hit, no file-level options.
+  - TateLESDeltaRung: removed four dead `<;> exact Subsingleton.elim _ _` (unusedTactic) and added
+    `omit [TotallyDisconnectedSpace G] in` on the private `tateProfiniteδPos_deg_cast` (unusedSectionVars).
+    Extracted the connecting-map reconciliation `hδeq` of `deltaRung_bridge_cup_identity` into the private
+    lemma `deltaRung_δ_recast` (proof 49 -> 38 lines). `thetaDeltaLadderRung` keeps its
+    `set_option backward.isDefEq.respectTransparency.types false in`: the STATEMENT applies `tateδLES (Cup.dualSC SA C)`
+    to `eSrcR x : tateProfinite (homRep SA.X₁ C) m`, equal only by unfolding Mathlib's `CategoryTheory.ihom`
+    (upstream; annotated). The source's BUMP comment blaming `TateDisc` was stale (TateDisc is tagged now) and was replaced.
+    `deltaRung_bridge_cup_identity` is an uncaptured row with a superset `needs_ours=[tateProfinite]`; the gate's
+    ours-blocked `.default` check passes it (OK).
+  - TerminalSegmentCorrected: copied verbatim; green, 0 warnings, 0 seams.
+  Lessons:
+  - next time, when a `.types false` marker's comment blames a CFT def, check `dashboard/definitions/` first: the def
+    may have been tagged since (TateDisc was), and the residual seam may be in the statement itself (here Mathlib's
+    `ihom` vs `Rep.ihom` via `homRep`), which no proof change can remove.
+  - next time, run seamcheck with the gate's flags (`--upstream min --hb-recheck-units 40000000
+    --uncaptured-ours-check-units 1000000`) and then `port_gate_check.py seams` on the result: a plain seamcheck run
+    reports uncaptured superset `needs_ours` rows as hidden `ours` that the gate's ours-blocked check clears.
+  harvested: port-slab-19-finalize

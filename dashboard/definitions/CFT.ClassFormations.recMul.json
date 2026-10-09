@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.recMul",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "rfl API lemma `recMul_eq` and the derived `toAbelianizedLimit_recMul` (cone map sends `recMul fm x` to `recToLimit fm x`); `rec_denseRange` and `abelianizedProj_recMul` use them instead of `have … := rfl` + `change` ladders.",
+   "outcome": "seams on recMul gone",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.Reciprocity CFT.ClassFormations.NakayamaTateNonposLimitLeg"
+  }
+ ],
+ "reason": "`Additive.toMul ∘ rec`; the API lemma is the intended unfolding point.",
+ "task": "port-classformations-l70-1",
+ "date": "2026-10-08"
+}

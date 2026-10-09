@@ -1,0 +1,106 @@
+schema_version: '1'
+id: port-debt-foundations-tateconnectingreprneggeneral-1
+title: 'Debt reduction: CFT.Foundations.TateConnectingReprNegGeneral — 2 set_option, 0 erw: clear both respectTransparency
+  flags on the (shiftDownShortComplex A).X₂ ≡ ind A seam'
+status: complete
+priority: default
+depends_on: []
+summary: 'CFT/Foundations/TateConnectingReprNegGeneral.lean (741 lines) carries exactly 2 scoped core flags — both `backward.isDefEq.respectTransparency
+  false` (lines 609 `negDegSeamLiftCanon_equivariant`, 513 `negDegSeamDiff_eq_alt_residual`) — and 0 `erw`, 0 `change`. Both
+  flags are the SAME spelling clash: the two lemmas are the only ones that specialise the general seam API to the concrete
+  object `shiftDownShortComplex A` (whose `.X₂ ≡ ind A`), and each has a flag-free general-S twin in the same module that
+  pins the seam precisely. The honest levers are §13 `rw (transparency := .implicit)` and `ind A`-spelled API/junction lemmas
+  (tagging is off the table — the only candidate def, `negDegSeamLiftCanon`, is a non-wrapper formula already measured no-effect).
+  The module has 0 annotations today, so ledger closure (annotations for any kept site, verdicts for any new def, §F43 undeclared-row
+  sweep) is part of the task.'
+description: |
+  ## Debt reduction — `CFT/Foundations/TateConnectingReprNegGeneral.lean` (task `port-debt-foundations-tateconnectingreprneggeneral-1`)
+
+  **Module:** `CFT/Foundations/TateConnectingReprNegGeneral.lean` (741 lines, landed; integration ref `port/cft`).
+  **Lean module name (for seamcheck/lake):** `CFT.Foundations.TateConnectingReprNegGeneral`.
+
+  **Counts before (grep of `port/cft`):** scoped core `set_option … in` = **2** (both `backward.isDefEq.respectTransparency false`; lines 513, 609), `erw` = **0**, `change` tactics = **0**. No `maxHeartbeats`/`maxRecDepth`, no `respectTransparency.types`, no `linter.*` of interest. `sweep_erw.py` (at `dashboard/tools/sweep_erw.py`) is therefore **N/A** for this module.
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and *reduction is not hiding the debt* — a flag is reduced only when the line is gone **and** the proof is honest at the standard transparency.
+
+  **The no-hiding test (a removal is valid only if ALL hold):**
+  - the `set_option … in` line is gone and the proof is honest at default transparency (fix at the definition via `@[implicit_reducible]` on a genuine transparent wrapper + a `dashboard/definitions` verdict; OR an API lemma at the goal's spelling used by plain `rw`/`simp`; OR a `@[simp]` junction lemma; OR proof restructuring, §13);
+  - NOT a `change`/`show`-only carrier bridge — the dashboard `change` count (0 here) must not rise;
+  - NOT a flag↔`erw` swap, NOT a marker moved onto a non-wrapper definition, NOT a file-level option, NOT `sorry`, NOT a `simp`/`unfold` of our own def that seamcheck then reports as a hidden `ours` seam;
+  - NO statement/hypothesis change: `python3 scripts/port_gate_check.py sigdiff port/cft` on this module must print `rule 5 OK`.
+
+  ### Inventory
+
+  | # | line | declaration | kind | why the proof needs it (diagnosis) | honest approach | flag-free twin in-module |
+  |---|------|-------------|------|------------------------------------|-----------------|--------------------------|
+  | 1 | 609 | `negDegSeamLiftCanon_equivariant` (613-621) | respectTransparency=false | Specialises the canonical lift to `ind A`: `negDegSeamLiftCanon A n x τ := (ind A).ρ (τ 0) (negSeamCanonSingle A (x ((τ 0)⁻¹ • τ)))`. After `rw [negDegSeamLiftCanon, negDegSeamLiftCanon]`, `map_mul`/`Module.End.mul_apply` must see `Module.End k ↥(ind A)` while `negSeamCanonSingle A _ : (shiftDownShortComplex A).X₂`. The plain def between spellings is `negDegSeamLiftCanon` (verdict `difficult`, non-wrapper) and/or carrier `ind` (`Rep.of (indRep A)`). | Seamprobe first; then `rw (transparency := .implicit) [map_mul, Module.End.mul_apply]`; else an `ind A`-spelled `negDegSeamLiftCanon_apply` rfl lemma used by plain `rw`. | `negDegSeamLift_equivariant` (156-163), identical proof over variable `S` (`S.X₂.ρ`), no flag |
+  | 2 | 513 | `negDegSeamDiff_eq_alt_residual` (524-546) | respectTransparency=false | Same `(shiftDownShortComplex A).X₂ ≡ ind A` clash through linearity: `negDegSeamDiff (shiftDownShortComplex_shortExact A) …`, `negSeamCanonSingle`, `negSeamCanonSingleHom` all live in `(shiftDownShortComplex A).X₂`, which must be recognised as the `Module k`/`AddCommGroup` carrier `↥(ind A)` for `smul_sub`, `Finset.sum_sub_distrib`, `map_sum`, `map_smul` and the `insertNth_sum` discharge. | Hoist the `key` have into a named junction lemma `negSeamCanonSingle_alt_insertNth_sum_eq_zero` stated **at the goal's actual spelling**: the sum lives in `(shiftDownShortComplex A).X₂` (codomain of `negSeamCanonSingle`), which is defeq `ind A` but NOT syntactically `ind A`; spell it exactly as it appears so plain `rw [key]` matches (only force an `ind A` spelling if you first `dsimp only [shiftDownShortComplex]` the whole goal to `ind A`). The `ind A` carrier seam here sits in the `Module`/`AddCommGroup` instance resolution for `smul_sub`/`Finset.sum_sub_distrib`/`map_*`, cleared by `rw (transparency := .implicit)` or `dsimp only [shiftDownShortComplex]` (tagged wrapper), NOT by the junction lemma's spelling; then close with plain `rw`/`simp_rw`. | `negDegSeamDiff_g_eq_zero` (180-186), `negDegSeamDiff_equivariant` (190-205), both over variable `S`, no flag |
+
+  **Already-decided definitions in the dependency cone (cite, do not re-spend):** `negSeamCanonSingle` (tagged `@[implicit_reducible]`, attribute at line 441 / def 442), `negSeamCanonSingleHom` (tagged, attribute at line 432 / def 433), `negDegSeamDiff` (api-lemma, interface `rw [negDegSeamDiff]`), `negDegSeamPullback` (difficult), `negDegSeamLiftCanon` (difficult — a tag on it was measured NO-EFFECT on the `CFT.Cup.TateExplicit` draft and reverted; that measurement did NOT cover this module's own flag at line 609, so re-measure here), `shiftDownShortComplex` (tagged, DimensionShift.lean:967), `normHom` (tagged, DimensionShift.lean:213). The general section-carrying `negDegSeamLift` (line 139, codomain `S.X₂`) has **no** verdict file yet. Precedent to mirror: `negDegSeamDiffCanon_eq_alt_residual`/`negDegSeamDiffCanon_apply_residual` in `CFT/Cup/TateExplicit.lean` (≈ lines 10709/10859) perform the site-2 cancellation flag-free after the existing tags (cited in `dashboard/definitions/CFT.Foundations.negSeamCanonSingle.json`) — note those are the section-FREE `Canon` variants typed in `ind A` throughout, so they mirror the *shape* of site 2, not its carrier spelling. This module currently has **zero** entries in `dashboard/annotations.json`.
+
+  ### Grouped plan (ordered by yield)
+
+  **G1 (site 609)** — `ind A` representation-action seam. Lowest risk: its flag-free twin `negDegSeamLift_equivariant` (156-163, byte-for-byte the same proof over variable `S` with `S.X₂.ρ`) localises the seam with certainty. Probe → `rw (transparency := .implicit) [map_mul, Module.End.mul_apply]` → else an `ind A`-spelled `negDegSeamLiftCanon_apply` rfl lemma (verdict: api-lemma) used by plain `rw` → else keep flag with an `upstream` annotation if the only needed constant is Mathlib/Rep `ind`/`indRep`. Do NOT tag `negDegSeamLiftCanon` (non-wrapper, already measured no-effect — tagging it is F40 marker-moving).
+
+  **G2 (site 513)** — canonical-single LinearMap alternating-sum cancellation. Flag-free twins `negDegSeamDiff_g_eq_zero` (180-186) and `negDegSeamDiff_equivariant` (190-205) and the landed `negDegSeamDiffCanon_eq_alt_residual` show the cancellation is doable flag-free after the existing tags. Hoist the `key` have into a named junction lemma stated at the goal's **actual** spelling — the section-carrying goal lives in `(shiftDownShortComplex A).X₂` (defeq `ind A`), NOT `ind A` as in the `Canon` precedent; state the lemma to match the goal so plain `rw [key]` fires (or `dsimp only [shiftDownShortComplex]` the goal first, then spell the lemma in `ind A`). Close the main proof with plain `rw`/`simp_rw`, using `rw (transparency := .implicit)` on the `smul_sub`/`Finset.sum_sub_distrib`/`map_*` steps or `dsimp only [shiftDownShortComplex]` (tagged wrapper) to respell the carrier. Mirror the landed `negDegSeamDiffCanon_eq_alt_residual` (which is `ind A` throughout only because `negDegSeamDiffCanon` returns `ind A`). If a residual needs the general `negDegSeamLift`, give it an `api-lemma` verdict (`rw [negDegSeamLift]`) and route the proof through it.
+
+  **G3 (ledger closure)** — the module has 0 annotations. Every site that stays gets an annotation keyed `CFT.Foundations.TateConnectingReprNegGeneral::backward.isDefEq.respectTransparency=false::<decl>` (`upstream` naming the Mathlib decl, or `construction` whose `needs` defs each have a `dashboard/definitions/*.json` verdict). Every new tagged/API-lemma def gets a `dashboard/definitions/<def>.json` verdict with `"task": "port-debt-foundations-tateconnectingreprneggeneral-1"`; cite, do not re-spend, the already-present verdicts (negSeamCanonSingle/negSeamCanonSingleHom tagged, negDegSeamDiff api-lemma, negDegSeamLiftCanon/negDegSeamPullback difficult, shiftDownShortComplex/normHom tagged). Run the §F43 undeclared-row sweep.
+
+  ### Procedure
+
+  1. **Read first:** TechDebt Part I §8 (Defeq & transparency — "what a respectTransparency flag marks: a plain def between two spellings", the `with_implicit` absorber test §C18, the seam probe §C20, and "state lemmas in the goal's spelling"), §10 (erw — N/A, but read the preference order), §13 (proof golf — `rw (transparency := .implicit) [h]` sees through `implicit_reducible` wrappers and is seam-free by construction, and `dsimp only [<wrapper>]` + plain rw), §9 (`set_option … in` placement traps). Read the F40 policy (Part III §F40), §F42, and §F43.
+  2. **Probe, don't guess.** Paste `dashboard/tools/seamprobe.lean` after the imports of a scratch copy and run `seam_exact`/`seam_rfl` before the operative `rw` of each site to get its `NEEDS […]` set. This tells you whether the seam is `negDegSeamLiftCanon`/`negDegSeamDiff`/the general `negDegSeamLift` (CFT, fixable) or `ind`/`indRep` (Mathlib/Rep, → `upstream`). Decide each flag's cause on its own.
+  3. **Work group by group**, G1 then G2 then G3. After each group:
+     - `lake build CFT.Foundations.TateConnectingReprNegGeneral`
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.TateConnectingReprNegGeneral` and read the hidden/declared rows.
+     - Before reporting, also run the gate the way the orchestrator does when the module has ours-bearing FAIL rows: `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (§F42).
+  4. **One verdict file per tagged/api-lemma definition** under `dashboard/definitions/`, `"task": "port-debt-foundations-tateconnectingreprneggeneral-1"`, with the measured before/after evidence (TechDebt §8: a tag must be proven load-bearing). Do not tag `negDegSeamLiftCanon` as the fix (non-wrapper; already measured no-effect).
+  5. **Validate the absorber test (§C18)** on any edit that removed a flag: for each later tactic that unifies against the goal, check `set_option backward.isDefEq.respectTransparency true in with_implicit <tac>` — if it passes without the flag, the removal did not merely move the seam onto a closer.
+  6. `sweep_erw.py run --files CFT/Foundations/TateConnectingReprNegGeneral.lean` (tool at `dashboard/tools/sweep_erw.py`) is **allowed only AFTER** tags/API lemmas and only to demote `erw` they freed — N/A here (0 erw).
+
+  ### Exit criteria
+  - `lake build` green on the module; `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` → **GATE PASS**.
+  - Hidden `ours` = **0** in seamcheck (both before and after).
+  - `set_option` count **strictly lower** OR every remaining site annotated with a cause the ledger can hold (`upstream` naming the Mathlib decl, or `construction` whose `needs` defs each have a verdict). `erw` count not higher (stays 0).
+  - `change` count **not higher** (stays 0).
+  - `python3 scripts/port_gate_check.py sigdiff port/cft` on the module prints `rule 5 OK`.
+  - Notes record before/after `set_option`/`erw`/`change` counts, a per-site outcome table (removed / annotated-upstream / annotated-construction, with the probe `NEEDS` set), the §F43 list of any undeclared rows with non-empty `needs_ours` (from the seamcheck JSON, not the gate line; decide uncaptured ones by `blockours`), and a **Lessons:** block of 1–5 bullets.
+
+  ### If a session runs out of budget
+  Commit the green work (module builds + gate passes on what you changed), leave the task status **open**, and write notes capturing: which site(s) are done vs pending, each site's probe `NEEDS` set, what was tried and its measured outcome, and the next concrete step. Do not leave the module in a non-building state; if an edit does not build, revert it and record it as a tried-and-failed attempt rather than committing it.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/TateConnectingReprNegGeneral.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+  Done 2026-10-07. Counts before -> after: set_option core 2 -> 0 (respectTransparency 2 -> 0), erw 0 -> 0, change 0 -> 0.
+  Per-site outcome:
+  | site | decl | outcome | evidence |
+  | 609 | negDegSeamLiftCanon_equivariant | REMOVED (flag deleted, proof unchanged) | builds without the flag; seamcheck row OK at .implicit (not in fails) -> not relocated, no annotation |
+  | 513 | negDegSeamDiff_eq_alt_residual | REMOVED (flag deleted, proof unchanged) | same; the tags already on negSeamCanonSingle/negSeamCanonSingleHom (and shiftDownShortComplex) made the flag dead |
+  No probe NEEDS set was needed: both flagged proofs elaborate and re-check OK at .implicit as written.
+  Extra (§F43 targets): two baseline captured hidden-ours rows fixed by routing through equation lemmas instead of a closing rfl:
+  negDegSeamLift_cons_eval (`unfold; simp only; rw; rfl` -> `rw [negDegSeamLift, Fin.cons_zero, harg]; exact ind_ρ_apply A s0 t _`,
+  verdict dashboard/definitions/CFT.Foundations.negDegSeamLift.json api-lemma) and negDegSeamPullbackCanon_isCocycle
+  (`…d_apply]; rfl` -> `…d_apply, negDegSeamDiffCanon]`, verdict CFT.Foundations.negDegSeamDiffCanon.json api-lemma).
+  §F43 sweep after (`seamcheck --upstream superset-ours --uncaptured-ours-check-units 1000000`, .lake/seams2.json): 26 checked,
+  7 hidden FAIL, all needs_ours [] except negDegSeamPullback_zero_mem_kerN (uncaptured, superset needs_ours
+  [negDegSeamLift, Rep.EquivariantValueFun, IsCompleteResolutionCocycle]) whose blockours = OK -> upstream/convention.
+  Remaining hidden rows are Mathlib-only (Function.Injective, Equiv.mulLeft/Units.mulLeft, IntertwiningMap.comp).
+  Annotations: none needed (0 declared seams in the module). sigdiff: rule 5 OK.
+  Not touched: the pre-existing file-level `attribute [local instance] Fintype.ofFinite` (line 49) — outside this task's scope.
+  Lessons:
+  - next time, before probing a debt site, first just delete the flag and rebuild: tags landed later in the cone
+    (here negSeamCanonSingle/negSeamCanonSingleHom) can make a flag dead — both flags here were, at zero cost.
+  - next time, a captured hidden row ending in `rfl` (or `unfold def; …; rfl`) across our non-wrapper def is usually fixed by
+    putting the def's equation lemma into the preceding `rw` plus a Mathlib/CFT `_apply` lemma (here `ind_ρ_apply`) for the
+    residual evaluation; mirror any flag-free twin in the module (negDegSeamPullback_isCocycle already did this).
+  - watch for: a full `port-gate.sh` includes a full `lake build`, which exceeds one 600 s call after a Foundations edit;
+    run `lake build` to completion in separate calls first, then the gate.
+  harvested: port-slab-19-finalize

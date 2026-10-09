@@ -1,0 +1,133 @@
+schema_version: '1'
+id: port-debt-classformations-deflationcupprojectiongenuinedecoupledbase-1
+title: 'Debt reduction: DeflationCupProjectionGenuineDecoupledBase — 1 set_option, 6 erw: api-lemma repoint + restated degree-cast
+  call-site lemmas'
+status: complete
+priority: default
+depends_on: []
+summary: 'Landed module has 1 scoped core set_option (backward.isDefEq.respectTransparency=false on deflCupGenuine''_base_cochain_eq,
+  already annotated construction/needs [CFT.Cup.pull, CFT.ClassFormations.resFixedTrivIso]) and 6 erw (2 inside the cochain
+  core on a Module-ℤ hV2-vs-AddCommGroup.toIntModule diamond; 4 in deflCupGenuine''_base on degree-cast ↑((0:ℤ)+2).toNat vs
+  literal-2 mismatches of tateSurjInflation_tateCocycleClass_gen / tateCup_explicit_p0 ×2 / tateCohomologyIsoOfCompatiblePair_hom_tateCocycleClass).
+  The set_option closes for free by repointing to the EXISTING api-lemmas pull_apply + resFixedTrivIso_hom_hom_apply (task
+  port-classformations-l60-1, no new API, budget not re-spent). The 4 degree-cast erws follow the in-module model deflGenuine_output_inflation_tateCocycleClass:
+  restate call-site apply lemmas at the goal''s degree spelling so plain rw fires. The 2 diamond erws are the hard tail (rc3
+  Mathlib design point); sweep_erw first, then instance-bridge or annotate upstream. Hard constraint: the change count (currently
+  1) must not rise — no degree-normalizing change/show bridges.'
+description: |
+  # Debt reduction — CFT.ClassFormations.DeflationCupProjectionGenuineDecoupledBase
+
+  **Module:** `CFT/ClassFormations/DeflationCupProjectionGenuineDecoupledBase.lean` (454 lines, landed on `port/cft`)
+  **Task id:** `port-debt-classformations-deflationcupprojectiongenuinedecoupledbase-1`
+
+  **Counts before (verified against `port/cft`):** 1 scoped core `set_option` (`backward.isDefEq.respectTransparency false`, line 263) · 6 `erw` (lines 348, 350, 404, 405, 411, 414) · 1 `change` (line 174). The `set_option linter.unusedVariables false` at line 112 is a `linter.*` flag and is NOT in scope (`is_core` in `dashboard/generate.py` matches only `backward.`/`maxHeartbeats`/`maxRecDepth`/`maxSynthPendingDepth`/`synthInstance.maxHeartbeats`). The word "change" at line 75 is inside a `--` comment (the scanner splits on `--`) and is NOT counted.
+
+  **Edison's principle (2026-10-03, §F40):** porting is the priority; idle slots reduce `set_option`s and `erw`s on landed modules, and reduction is NOT hiding the debt — a site counts only when the line is gone AND the proof is honest at the standard transparency.
+
+  **The no-hiding test (a site is NOT reduced if):**
+  - the flag/erw was swapped for a `change`/`show`-only bridge. ⚠️ The dashboard counts `change` as soft debt but does **NOT** scan `show`: so the `change` count (currently **1**, line 174) must not rise AND no new goal-restating `show` may be added to the main proofs (`deflCupGenuine'_base`, `deflCupGenuine'_base_cochain_eq`). Check `show` by eye / grep — the ledger will not catch it for you;
+  - an `erw` was swapped for a flag, or a flag for an `erw`;
+  - a marker was moved onto one of our own `def`s (def-level markers are §P3 debt), or our own `def` was `simp`/`unfold`ed so seamcheck then reports a hidden `ours` seam;
+  - a file-level option, a `sorry`, or any statement/hypothesis change was introduced (`port_gate_check.py sigdiff port/cft <file>` must print `rule 5 OK`);
+  - a kept site has no recorded reason: every surviving `set_option`/`erw` ends with an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions carry `dashboard/definitions/` verdicts.
+
+  Both mechanical sweeps (§C6, §C19) already removed every flag the compiler did not insist on, so every remaining site is load-bearing: this is proof/definition work under PORT_STANDARD §3's per-definition budget (≤ 25 tool calls per definition), not a sweep.
+
+  ## Inventory
+
+  | Line | Decl | Kind | Text | Why it is there | Honest fix | Hiding risk |
+  |---|---|---|---|---|---|---|
+  | 263 | `deflCupGenuine'_base_cochain_eq` | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | Proof's `hres`/`hqf`/trailing `rfl` and the 348/350 erws unfold `CFT.Cup.pull` and `CFT.ClassFormations.resFixedTrivIso` (vector action); `.implicit` isDefEq won't unfold these plain defs. **Already annotated** `construction`, needs=[`CFT.Cup.pull`, `CFT.ClassFormations.resFixedTrivIso`] (both api-lemma verdicts). | Repoint to the **existing** `pull_apply` (CFT/Cup/ChangeOfGroup.lean:113) + `resFixedTrivIso_hom_hom_apply` (CFT/ClassFormations/**FiniteNakayamaTatePontryaginNat.lean:218**), then drop the flag (the open follow-up `port-classformations-l60-1` the annotation names; no new API). If it does not close, KEEP the flag — the existing annotation already holds it. | change/show bridge; marker onto pull/resFixedTrivIso; file-level. |
+  | 348 | `deflCupGenuine'_base_cochain_eq` | erw | `erw [Rep.comp_apply]` | After the `let :` Module ℤ pins (336-346, hV2 vs `AddCommGroup.toIntModule`, BUMP §A.1), `Rep.comp_apply`'s LHS is defeq-not-syntactic to the goal. Comment 347: only the *first* `comp_apply` needs it (349 is plain rw). | `sweep_erw.py run` first; then Subsingleton.elim instance bridge (§8) or hV2 api-lemma; else keep + `upstream` annotation (`Rep.comp_apply` is a Mathlib decl, not CFT — `upstream` is the correct cause). | erw↔flag; change/show bridge; silent delete. |
+  | 350 | `deflCupGenuine'_base_cochain_eq` | erw | `erw [Representation.IntertwiningMap.tensor_apply]` | Same Module ℤ diamond on the `⊗ₜ` factors (comment 332-334). `Representation.IntertwiningMap.tensor_apply` is a Mathlib decl (not CFT-authored). | Same as 348. | Same. |
+  | 404 | `deflCupGenuine'_base` | erw | `erw [tateSurjInflation_tateCocycleClass_gen π A 2 …]` | Lemma at degree `2`; goal carries `↑((0:ℤ)+2).toNat`/(0+2) from the (0,2)-cup — keyed rw misses the cast. `tateSurjInflation` has api-lemmas `tateSurjInflation_natCast`/`tateSurjInflation_two`. | Restate a call-site apply lemma AT the goal degree spelling (model: `deflGenuine_output_inflation_tateCocycleClass`, 163-183), demote to plain rw. Close the helper by `exact`/`congr`/cast simp (degree cast is defeq), NOT by `change`/`show`. | degree-normalizing change/show; erw↔flag. |
+  | 405 | `deflCupGenuine'_base` | erw | `erw [CFT.Cup.tateCup_explicit_p0 B (Rep.res π A) D φ' x₀ 2 …]` | `tateCup_explicit_p0` produces a class at degree `2`/(0+2); goal's degree-cast spelling mismatches. | One restated `tateCup_explicit_p0` call-site/junction lemma at goal spelling (covers 405+411). | degree change/show bridge; erw↔flag. |
+  | 411 | `deflCupGenuine'_base` | erw | `erw [CFT.Cup.tateCup_explicit_p0 Bbar A Dbar phibar xbar 2 yc hyc]` | Same lemma, Γ-cup side, same degree-cast mismatch. | Covered by the 405 lemma. | Same. |
+  | 414 | `deflCupGenuine'_base` | erw | `erw [tateCohomologyIsoOfCompatiblePair_hom_tateCocycleClass (kerQuotEquiv π hπ) chiD …]` | Class-level consumer of the tagged `tateCohomologyIsoOfCompatiblePair`; class degree spelling under the (0,2) cast mismatches plain rw. | Restate the class-level apply lemma at goal degree (tag + `tateCohomologyIsoOfCompatiblePair_hom` already exist), close by `exact`/`congr`. | degree change/show bridge; erw↔flag. |
+
+  **Dashboard state consulted (verified on `port/cft`):** `dashboard/annotations.json` holds exactly one key for this module — `…::backward.isDefEq.respectTransparency=false::deflCupGenuine'_base_cochain_eq` (cause `construction`, needs `CFT.Cup.pull` + `CFT.ClassFormations.resFixedTrivIso`, note points to `port-classformations-l60-1`). Verdicts that exist and are reused (do NOT re-author): `CFT.Cup.pull` (api-lemma → `pull_apply`, CFT/Cup/ChangeOfGroup.lean:113), `CFT.ClassFormations.resFixedTrivIso` (api-lemma → `resFixedTrivIso_hom_hom_apply`, CFT/ClassFormations/FiniteNakayamaTatePontryaginNat.lean:218), `CFT.ClassFormations.tateSurjInflation` (api-lemma → `tateSurjInflation_natCast`/`tateSurjInflation_two`), `CFT.Cup.tateCocycleClass` (tagged `implicit_reducible`), `CFT.Foundations.tateCohomologyIsoOfCompatiblePair` (tagged + `tateCohomologyIsoOfCompatiblePair_hom`). `genuineDeflation` is tagged, so `simp only [genuineDeflation]` (line 391) is not a hidden-ours seam — leave it.
+
+  > **Task-id caveat:** `port-classformations-l60-1` has already LANDED (its verdict record tagged `genuineDeflation`, 2026-10-06). The annotation names it as the "open follow-up" for the set_option repoint; the flag is genuinely still present at line 263, so treat the repoint as unfinished — do NOT assume l60-1 already closed it.
+
+  ## Grouped plan (ordered by yield)
+
+  - **Group A — the set_option (line 263).** Repoint to the existing `pull_apply` (CFT/Cup/ChangeOfGroup.lean) + `resFixedTrivIso_hom_hom_apply` (CFT/ClassFormations/FiniteNakayamaTatePontryaginNat.lean), delete the flag. No new API, budget not re-spent; cite the two existing verdicts, author none. Confirm the closing `rfl` (357) still holds at standard transparency. If it resists, KEEP the flag (the existing `construction` annotation already holds it). Yield: set_option 1 → 0.
+  - **Group B — `tateCup_explicit_p0` degree cast (405, 411).** One restated call-site apply lemma (or @[simp] cup/degree junction) at the goal spelling demotes both. Prove the helper by `exact`/`congr`/cast simp (no `change`/`show`). Yield: erw −2.
+  - **Group C — inflation / compatible-pair class consumers (404, 414).** Restate call-site apply lemmas at goal degree, model `deflGenuine_output_inflation_tateCocycleClass`. State helpers AT the goal spelling (no new `change`/`show`). Yield: erw −2.
+  - **Group D — Module-ℤ hV2 diamond (348, 350).** Hard tail. `sweep_erw.py run` for evidence, then instance bridge (Subsingleton.elim/subst, §8) / hV2 api-lemma; if load-bearing, keep + `upstream` annotation naming `Rep.comp_apply` / `Representation.IntertwiningMap.tensor_apply` and the Module ℤ (hV2 vs `AddCommGroup.toIntModule`, BUMP §A.1) diamond (both are Mathlib decls → `upstream` is correct). Yield: erw −2 or 2 annotated.
+
+  ## Procedure
+
+  1. Read TechDebt Part I **§8** (Defeq & transparency — the instance-diamond Subsingleton.elim/subst route, the `with_implicit` absorber test §C18), **§10** (`erw` removal recipe: restate source lemma at goal spelling → `show`/`change` → @[simp] junction → tag our def → flag; `sweep_erw.py` proves which lemmas resist), **§13** (proof golf), and **§F40** (this policy). Read the module from `port/cft` via `git show` only; work in the checkout.
+  2. Work **group by group** in order A → B → C → D. After each group:
+     - `lake build CFT.ClassFormations.DeflationCupProjectionGenuineDecoupledBase`
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.DeflationCupProjectionGenuineDecoupledBase` — read both `hidden` and `declared`; hidden `ours` must stay 0, and list every undeclared row with a non-empty `needs_ours` (§F43: the gate's hidden-ours is a *change* measure; inventory the module's own rows and decide uncaptured ones by their `blockours` column).
+  3. For every definition you tag or add an API lemma to, write **one** verdict file under `dashboard/definitions/<Definition>.json` recording `fix`/`outcome`/`evidence` with `task: port-debt-classformations-deflationcupprojectiongenuinedecoupledbase-1`. Reuse (cite) the existing verdicts for `pull`, `resFixedTrivIso`, `tateSurjInflation`, `tateCocycleClass`, `tateCohomologyIsoOfCompatiblePair`; do not re-author them.
+  4. `python3 dashboard/tools/sweep_erw.py run --files CFT/ClassFormations/DeflationCupProjectionGenuineDecoupledBase.lean` is allowed **only AFTER** the tags/API lemmas are in, to demote what they freed (`run` uses scratch copies; `apply` refuses a dirty tree). For Group D, run it first for the "rw was tried and failed" evidence that any kept erw needs.
+  5. Before finishing, run the no-hiding mechanical checks:
+     - `python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/DeflationCupProjectionGenuineDecoupledBase.lean` must print `rule 5 OK`.
+     - `grep -nE '\bchange\b' CFT/ClassFormations/DeflationCupProjectionGenuineDecoupledBase.lean` — still exactly **1** tactic occurrence (line 174).
+     - `grep -nE '\bshow\b' CFT/ClassFormations/DeflationCupProjectionGenuineDecoupledBase.lean` — ⚠️ the dashboard does NOT count `show`; confirm by eye that NO new goal-restating `show` was added to `deflCupGenuine'_base` / `deflCupGenuine'_base_cochain_eq` (the pre-existing `show … from rfl` inside the `eqToHom` term at line 130 is a type ascription, not a bridge — it is fine).
+     - `bash scripts/port-gate.sh` must be GATE PASS.
+
+  ## Exit criteria
+
+  - Module green (`lake build`), GATE PASS (`scripts/port-gate.sh`).
+  - Hidden `ours` = 0 on seamcheck.
+  - `set_option` and `erw` counts **strictly lower**, OR every remaining site is annotated with a cause the ledger can hold (`upstream` naming the Mathlib decl, or `construction` whose definitions have verdicts).
+  - `change` count **not higher** than 1 (line 174), AND no new goal-restating `show` bridge in the main proofs (the dashboard counts `change` but not `show` — verify `show` by grep/eye per Procedure step 5).
+  - `sigdiff port/cft` = `rule 5 OK`.
+  - Notes record before/after `set_option`/`erw`/`change`/`show` counts (`grep -c` of the four patterns and/or `python3 dashboard/generate.py`), the before/after seamcheck (hidden ours 0 both times; undeclared rows with `needs_ours` listed), a per-site outcome table (reduced / kept+annotated, with the lemma or annotation used), and a **Lessons:** block of 1–5 bullets.
+
+  ## If a session runs out
+
+  Commit the green work (module must build; never commit a red tree), leave the task status open, and write the notes: which groups landed, which sites remain, the current counts, and the next concrete step (e.g. "Group D: sweep_erw evidence gathered, 348 still resists, needs the hV2 instance bridge or an upstream annotation"). The next session resumes from the notes.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/DeflationCupProjectionGenuineDecoupledBase.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 6, "change": 1, "respectTransparency": 1, "heartbeats_or_recdepth": 0}.
+  
+  Session 2026-10-07 (worker). Counts before -> after (grep on the module): core set_option 1 -> 0; erw 6 -> 3;
+  change 1 -> 1 (line 174, untouched); goal-restating show 0 -> 0 (only the pre-existing `show … from rfl` type ascription
+  at line 130). seamcheck before: hidden ours 0 (the flagged row declared, construction [pull, resFixedTrivIso]); after:
+  12 theorems checked (2 new helpers OK), hidden ours 0, declared 0; the 4 undeclared FAIL rows all have needs_ours = []
+  (deflCupGenuine'_base_cochain_eq, deflGenuine_output_inflation, exists_invariant_of_compatiblePair, deflCupGenuine'_base).
+  `sigdiff port/cft` rule 5 OK; GATE PASS.
+
+  Per-site outcome:
+  - flag on deflCupGenuine'_base_cochain_eq: REMOVED, row RELOCATED (rule 6) to
+    `…::upstream::deflCupGenuine'_base_cochain_eq`. The ours part went away by repointing: `simp only [infCochain, pull_apply]`
+    -> `simp only [infCochain]; rw [pull_apply]` (simp used the rfl-lemma `pull_apply` as a dsimp step, re-checked at default
+    => needs CFT.Cup.pull), and the closing `rfl` now follows `rw [resFixedTrivIso_hom_hom_apply]`. Verdicts cited, none authored.
+    Residual needs (Mathlib only): the `rw [← hcompat]` motive — hcompat's sides are typed over `res e Bbar ⊗ res e A` vs
+    `res e (Bbar ⊗ A)` (statement-level, port-source).
+  - erw tateSurjInflation_tateCocycleClass_gen (old 404): REDUCED -> `rw [tateSurjInflation_two_tateCocycleClass]` (new call-site
+    lemma at the literal degree `2`, proved by the gen lemma as a term; seamcheck OK).
+  - erw tateCup_explicit_p0 ×2 (old 405, 411): REDUCED -> `rw [tateCup_explicit_p0_two]` (new call-site lemma, literal degree 2,
+    RHS written with `tateCocycleClass C (0 + 2)`; seamcheck OK).
+  - erw tateCohomologyIsoOfCompatiblePair_hom_tateCocycleClass (old 414): KEPT, `upstream` annotation `…::erw=::deflCupGenuine'_base`
+    (the match K-reduces two `eqToHom` degree casts and normalises `(0+2).toNat`; plain rw: "Did not find an occurrence").
+  - erw Rep.comp_apply / IntertwiningMap.tensor_apply (old 348, 350): KEPT, `upstream` annotations
+    `…::erw=::deflCupGenuine'_base_cochain_eq` and `::1` (element typed over `res e (Bbar ⊗ A)`, composite over
+    `res e Bbar ⊗ res e A`, plus the hV2 / toIntModule diamond; `simp only [Rep.hom_tensorHom]` first does not help).
+    `sweep_erw.py run` after the helpers: 0/3 demotable.
+  Next step if anyone resumes 414: an eqToHom-fusion lemma + a degree-naturality lemma for tateCohomologyIsoOfCompatiblePair
+  (by `subst`) + moving `tateCohomologyIsoOfCompatiblePair_hom_tateCocycleClass_gen` up from …DecoupledRange, plus an
+  eqToHom-carrying variant of deflGenuine_output_inflation_tateCocycleClass — four lemmas for one erw; not done here.
+
+  Lessons:
+  - Next time a flagged proof uses `simp only [..., f_apply]` where `f_apply` is proved by `rfl`, replace it with `rw [f_apply]`:
+    simp applies rfl-lemmas as dsimp steps, which seamcheck re-checks at default and charges to `f` (here CFT.Cup.pull).
+  - Next time seamcheck's `err` is truncated, copy the tool to dashboard/tools/_x.py with the `[:160]`/`.take 200` limits raised
+    and run with `--assume <all-but-one constants>`: the remaining failing node is the one needing the excluded constant.
+  - Watch for `erw` whose match K-reduces `eqToHom` between defeq Tate groups (degree casts like `↑((0:ℤ)+2).toNat`): a
+    restated lemma cannot fix it without explicit eqToHom-naturality lemmas; literal-vs-cast degree mismatches
+    (`2` vs `((2:ℕ):ℤ)`), by contrast, are fixed by a call-site restatement proved by the general lemma as a plain term.
+  harvested: port-slab-19-finalize

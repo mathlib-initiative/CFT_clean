@@ -1,6 +1,6 @@
 {
  "definition": "CFT.ProfiniteCohomology.corLayerBridgeCoeffIso",
- "verdict": "difficult",
+ "verdict": "api-lemma",
  "tried": [
   {
    "fix": "API lemma `corLayerBridgeCoeffIso_hom : (corLayerBridgeCoeffIso A H hVU hVH).hom = layerBridgeCoeffIncl A H hVU := rfl` (TateCorLayerBridgeCollapse.lean), added to the opening `simp only [tateComplexIsoOfCompatiblePair, …]` of the only consumer `tateCorLayerBridge_relabel_chain`",
@@ -11,9 +11,14 @@
    "fix": "`@[implicit_reducible]` on the definition",
    "outcome": "not landed: it is an `Iso` structure literal whose `inv` is `Rep.ofHom` of a hand-built linear map (`corLayerBridgeCoeffLinInv`) with an equivariance proof and two proof fields, not a transparent wrapper; and the consumer would stay a seam anyway through compatiblePairSubCoeffIso (difficult, port-profinitecohomology-l21-1), whose what-if tag left the restriction-side twin FAIL",
    "evidence": "dashboard/definitions/CFT.Foundations.compatiblePairSubCoeffIso.json, third `tried` entry (what-if `--assume` run on the twin `tateLayerRes_transport_lhs_coeffRelabel_chain`)"
+  },
+  {
+   "fix": "consumer restructure of `tateCorLayerBridge_relabel_chain` (TateCorLayerBridgeCollapse): fold each side into ONE compatible-pair iso with the new chain-level composition clause `tateComplexIsoOfCompatiblePair_hom_comp_hom`, identify the two isos by the new congruence `tateComplexIsoOfCompatiblePair_congr` (group isos equal by `corLayer_compat_layerBridge_fold`; coefficient maps equal as linear maps), reduce the coefficient goal to a plain `∘ₗ` composite with `compatiblePair_trans_coeff_toLinearMap`, then `rw [corLayerCoeffIso_hom, corLayerBridgeCoeffIso_hom, compatiblePairSubCoeffIso_hom_toLinearMap, eqToIso.hom]` and close on vectors with `layerBridgeCoeffIncl_hom_apply_coe` / `infTransCoeffIso_hom_hom_apply_coe` / `Submodule.coe_inclusion`",
+   "outcome": "lands: the `respectTransparency.types` flag is gone and seamcheck no longer lists ANY CFT definition for the theorem (needs_ours = []); the `rw` by the rfl API lemma works because the goal it rewrites is a clean linear-map equation, not a degreewise `ConnectData.X` term",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.TateCorLayerBridgeCollapse: tateCorLayerBridge_relabel_chain needs_ours = [] (residual needs Mathlib-only: MulEquiv.trans/toMonoidHom, Subgroup.subtype, MulEquiv.subgroupCongr, Submodule.inclusion, ... — the port-source statement's own object casts)"
   }
  ],
- "reason": "The seam is the identity-on-vectors closure of a coefficient composite inside a seven-factor Tate chain composite (`congr 1` after `ConnectData.map_f`): the same intrinsic shape as compatiblePairSubCoeffIso / tateLayerRelabelIso on the restriction side. Removing it needs a coefficient-level lemma for the whole composite (`corLayerBridgeCoeffIso.hom ≫ … = …` as `Rep` morphisms) proved on vectors and rewritten in before the degreewise split — a restructure of the chain proof that the restriction-side twin has not achieved either.",
- "task": "port-profinitecohomology-l23-1",
- "date": "2026-10-03"
+ "reason": "The API lemma `corLayerBridgeCoeffIso_hom` is the interface for the forward leg: applied by `rw` to a linear-map-level goal (after folding the Tate composite into one compatible-pair iso and splitting by `tateComplexIsoOfCompatiblePair_congr`) it removes the definition from the proof term of `tateCorLayerBridge_relabel_chain`. The earlier `difficult` record came from feeding it to `simp` inside a degreewise ConnectData goal. Scope: this verdict covers the `.hom` leg only. The `.inv` leg is NOT covered: there is no `corLayerBridgeCoeffIso_inv` API lemma, and the inverse component `corLayerBridgeCoeffLinInv` keeps its own verdict (difficult, port-profinitecohomology-l24-1); the declared consumer HomologyDeflationTransitionBridgeCorLayerFull::deflationHomology_transition_bridge_corLayer_hstar goes through `corLayerBridgeCoeffIso.inv` and remains with that verdict.",
+ "task": "port-debt-profinitecohomology-tatecorlayerbridgecollapse-1",
+ "date": "2026-10-09"
 }

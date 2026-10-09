@@ -1,0 +1,132 @@
+schema_version: '1'
+id: port-debt-duality-tatelesdeltarungonesquare-1
+title: 'Debt reduction: TateLESDeltaRungOneSquare.lean — 2 set_option, 0 erw: degree-literal + dualSC_X₁ align to drop .types
+  on apply_symm_apply'
+status: complete
+priority: default
+depends_on: []
+summary: 'CFT/Duality/TateLESDeltaRungOneSquare.lean carries exactly 2 scoped core set_options (both backward.isDefEq.respectTransparency.types
+  false in, lines 114 & 201), 0 erw, 0 change, 0 heartbeat. The two markers are twins on thetaOneDeltaLadderRung and its UD-free
+  _lc variant: in each proof, rw [AddEquiv.apply_symm_apply] after the cup bridge rewrite must unify the seam cup (degrees
+  0+1 / 2-(0+1), object (Cup.dualSC SA C).X₁ = (ihom SA.X₃).obj C) against the bridge lemma''s literal degree 1 and object
+  homRep SA.X₃ C, a degree-arithmetic plus Rep.ihom/ihom clash that only holds at .default. Both already have upstream annotations
+  (needs CategoryTheory.ihom, Function.Injective — Mathlib only, so hidden ours is already 0), and the twin POS module carries
+  the identical pattern. Honest reduction: normalize degrees to literal 1 and align the object via the existing @[simp] rfl
+  dualSC_X₁/dualSC_X₃ plus @[reducible] homRep so plain rw/simp only fires at default transparency; if the ihom object defeq
+  proves genuinely load-bearing, the honest terminal is to validate (absorber test under .types true) and keep the refreshed
+  upstream annotation. No hiding: change must stay 0, no simp/unfold of our tateProfinite/dualSC, no statement change.'
+description: |
+  # Debt-reduction task `port-debt-duality-tatelesdeltarungonesquare-1`
+
+  **Module:** `CFT/Duality/TateLESDeltaRungOneSquare.lean` (read via `git -C /home/edison/workspace/CFT_clean show port/cft:<path>`; the integration branch is the local ref `port/cft`).
+
+  **Counts before** (verify yourself with `grep` and `python3 dashboard/generate.py`):
+  - scoped core `set_option` (NOT `linter.*`): **2** — both `set_option backward.isDefEq.respectTransparency.types false in`, at lines **114** (`thetaOneDeltaLadderRung`) and **201** (`thetaOneDeltaLadderRung_lc`).
+  - `erw`: **0**
+  - `change`: **0** (soft-debt baseline; must not rise)
+  - `maxHeartbeats`/`maxRecDepth`: **0**
+
+  **Edison's principle (F40, 2026-10-03):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and **reduction is NOT hiding the debt** — a site counts as reduced only when the `set_option … in` line is gone AND the proof is honest at the standard transparency.
+
+  **The no-hiding test (reject any "fix" that does any of these):**
+  - swaps the `.types` marker for a `change`/`show`-only bridge on the goal (the dashboard counts `change` as soft debt; it must stay **0** here);
+  - swaps `erw`↔flag, or a term-mode `exact AddEquiv.apply_symm_apply …` that builds without the marker but leaves a hidden seam (the `port-classformations-l29-1` trap);
+  - `simp only`/`unfold` of our own defs (`tateProfinite`, `Cup.dualSC`, `TateDisc.equiv`, `homRep`) that seamcheck then flags as a hidden `ours` seam — use the existing `@[simp] rfl` API lemmas `dualSC_X₁`/`dualSC_X₃` instead;
+  - moves a marker onto a definition or to file level, or uses `sorry`;
+  - any statement/hypothesis change — `port_gate_check.py sigdiff port/cft` on the module must print `rule 5 OK`.
+
+  Both mechanical sweeps (§C6, §C19) already removed every flag the compiler did not insist on, so **both remaining sites are load-bearing**: this is proof/definition work under PORT_STANDARD §3's per-definition budget (≤ 25 tool calls per definition), not a sweep.
+
+  ---
+
+  ## Inventory
+
+  | Line | Declaration | Kind | Text | Why the proof needs it | Honest approach | Hiding risk |
+  |---|---|---|---|---|---|---|
+  | 114 | `thetaOneDeltaLadderRung` | `respectTransparency.types` | `set_option backward.isDefEq.respectTransparency.types false in` | After `apply QModZd.equiv.injective`, the chain `rw […, thetaOneCts_eq_invG_cup … cupHat …, AddEquiv.apply_symm_apply, thetaLeZeroCts_eq_invG_cup … cupAlpha …, AddEquiv.apply_symm_apply]` must unify the seam cup (from `exists_evalCup_deltaRungHatOne SA C 0`) whose type is at degrees `(0+1)` / `(2-(0+1))` and object `(Cup.dualSC SA C).X₁ = (ihom SA.X₃).obj C` against the bridge lemma stated at literal degree `1` over `homRep SA.X₃ C = (Rep.ihom SA.X₃).obj C`. Two folded defeq burdens: **(1)** ℤ degree arithmetic `0+1 ≡ 1`, `2-(0+1) ≡ 1` on `tateProfinite` indices; **(2)** `(Cup.dualSC SA C).X₁` vs `homRep SA.X₃ C`, a `Rep.ihom`/`ihom` (`CategoryTheory.ihom`) object clash. At default `respectTransparency=true` these implicit/type checks run at `.implicit` (unfolds `@[reducible] homRep` but not the arithmetic nor `Rep.ihom→ihom`), so `rw` reports "Did not find an occurrence of the pattern"; `.types false` raises them to `.default`. | **(a)** Remove the degree burden (leans on no CFT def): feed cups at the literal degree the bridges consume — alpha at `(0, 2-0)` already matches `thetaLeZeroCts_eq_invG_cup` at `i=0`; for hat, state a seam twin of `exists_evalCup_deltaRungHatOne` delivering `(1,1)`, or transport via a named `tateProfinite` degree-congruence `eqToHom` (never a goal `show`). **(b)** Remove the object burden: `rw`/`simp only [dualSC_X₁, dualSC_X₃]` (existing `@[simp] rfl`) so the goal speaks `(ihom …).obj C`; `@[reducible] homRep` meets it; if a residual `Rep.ihom`↔`ihom` rfl bridge remains, add `@[simp] rfl homRep_eq_ihomObj` in `CFT/Duality/HomRep.lean` + a verdict. Then plain `rw [AddEquiv.apply_symm_apply]` fires at default; drop the marker. | No `change`/`show` on goal; no term-mode `exact` of `apply_symm_apply`; no `simp only [Cup.dualSC]`/`tateProfinite`; no marker-on-def/file-level; no sig change. |
+  | 201 | `thetaOneDeltaLadderRung_lc` | `respectTransparency.types` | `set_option backward.isDefEq.respectTransparency.types false in` | Exact twin of line 114 — identical rewrite chain, same `cupHat`/`cupAlpha`, same two burdens. Only differences: the δ̂ slot is the UD-free `CFT.ClassFormations.tateδUnbounded (Cup.dualSC SA C).f … 0` (not `tateProfiniteδ … UD …`), and the consumer is `deltaRung_bridge_cup_identityOne_lc`; `hExt` is dropped. Neither touches the `apply_symm_apply` motive. | Mirror the group-1 fix verbatim; reuse any twin/API lemma added for the primary (no new lemma expected). Re-derive this declaration's `needs` after building — the `tateδUnbounded` spelling could add a constant. | Same as line 114; also do not unfold `tateδUnbounded`/`Cup.dualSC.f/.g` to force a match. |
+
+  ### Existing ledger state (cite in your notes)
+  - `dashboard/annotations.json` holds **both** sites already, keyed `CFT.Duality.TateLESDeltaRungOneSquare::backward.isDefEq.respectTransparency.types=false::thetaOneDeltaLadderRung` and `…::thetaOneDeltaLadderRung_lc`, each `cause: upstream`, `needs: ["CategoryTheory.ihom", "Function.Injective"]`, note: "without it the `AddEquiv.apply_symm_apply` rewrite fails … seamcheck load-bearing set is Mathlib only … no CFT definition." `needs` is Mathlib-only ⇒ **hidden `ours` is already 0**.
+  - The twin POS module `CFT/Duality/TateLESDeltaRungPosSquare.lean` carries the identical single `.types` marker on `thetaGeTwoDeltaLadderRung`, annotated `upstream` (needs `ProfiniteGrp.ofFiniteGrp`, `FiniteGrp.of`, `CategoryTheory.ihom`, `Function.Injective`). This is a recognized family pattern.
+  - Supporting defs/lemmas already present: `homRep` is `@[reducible] noncomputable def homRep A C := (Rep.ihom A).obj C` (`CFT/Duality/HomRep.lean:33`); `dualSC_X₁`/`dualSC_X₃` are `@[simp] … := rfl` (`CFT/Cup/TateAssocShiftRight.lean:1411,1415`); `thetaOneCts` and `thetaLeZeroCts` both have `tagged` verdicts in `dashboard/definitions/` (task `port-duality-l53-2`). No verdict exists yet for `invG`, `homRep`, or `exists_evalCup_deltaRungAlphaSeamZero`.
+  - The module is **not** in `dashboard/seam-baseline.json` (73 modules, none of the `*Square` modules) — so it is judged in full by the gate; there is no baseline absorbing its rows. Good: "hidden ours 0" is the real, currently-met target.
+
+  ---
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group 1 — degree + ihom-object alignment on the primary `thetaOneDeltaLadderRung` (line 114).** Highest yield; removes the marker outright if the `ihom` clash is not intrinsic. Steps: (1) read both bridge lemmas — `thetaOneCts_eq_invG_cup` (`CFT/Duality/TopologicalPairingSeamBridge.lean:192`, degrees `(1,1)`), `thetaLeZeroCts_eq_invG_cup` (`CFT/Duality/TopologicalDual.lean:343`, degrees `(i, 2-i)`). (2) Normalize the hat cup to literal `(1,1)` (seam twin or named `eqToHom` transport); alpha already matches at `i=0`. (3) `rw`/`simp only [dualSC_X₁, dualSC_X₃]` to align objects; add `homRep_eq_ihomObj` rfl lemma only if a residual `Rep.ihom`↔`ihom` bridge remains, and only after confirming its own `:= rfl` compiles WITHOUT a `.types` knob (otherwise it is a marker-on-def move and is rejected). (4) Drop the marker; `lake build`; run the absorber test. (5) seamcheck.
+
+  **Group 2 — mirror to the `_lc` twin (line 201).** Apply the group-1 transformation verbatim; reuse any lemma added. Re-derive the `_lc` `needs` after building (the `tateδUnbounded` δ̂ spelling could differ).
+
+  **Group 3 — validated upstream keep for any resisting site (lines 114, 201).** Likely outcome, given the family pattern (the POS twin annotation literally records "Same shape as TateLESDeltaRungOneSquare.thetaOneDeltaLadderRung"). Keep the marker, and make the `upstream` annotation airtight: absorber test under `.types true` with the pasted `rewrite failed` error, re-derived `needs` from fresh seamcheck JSON, note refreshed to record that degree + object alignment were tried and the residual is the `Rep.ihom`/`ihom` carrier.
+
+  ---
+
+  ## Procedure
+
+  1. **Read first:** TechDebt Part I §8 (Defeq & transparency — especially the `apply_symm_apply` / `.types false` entries: "state a lemma at the index spelling its consumer uses"; "repoint every `have … := rfl` ladder to the definition's API lemma"; the absorber/`with_implicit` test and "re-test under `set_option backward.isDefEq.respectTransparency.types true in`"), §10 (erw order of preference — moot here, 0 erw), §13 (proof golf / generic extraction). Also skim §F40–F43 (the hidden-`ours`-is-a-change-measure rule; list undeclared rows from the JSON, not the gate line).
+  2. **Work group by group** (1 → 2 → 3). Respect the per-definition budget (≤ 25 tool calls per definition).
+  3. **After each group:** `lake build CFT.Duality.TateLESDeltaRungOneSquare`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Duality.TateLESDeltaRungOneSquare`; read the `declared` and `hidden` rows and every undeclared row with a non-empty `needs_ours` directly from `.lake/seams.json` (not the gate summary line).
+  4. **Verdicts:** write one `dashboard/definitions/<def>.json` per definition you tag `@[implicit_reducible]` or give an API lemma (e.g. `homRep` if you add `homRep_eq_ihomObj`), with `"task": "port-debt-duality-tatelesdeltarungonesquare-1"`. A what-if or inline note is NOT a verdict (F44).
+  5. **`sweep_erw.py run --files CFT/Duality/TateLESDeltaRungOneSquare.lean`** is permitted ONLY after tags/API lemmas land, to demote what they freed — but this module has **0 `erw`**, so it will be a no-op; do not use it to manufacture work.
+  6. **Validate removals (absorber test):** before trusting any demoted `rw`, re-wrap the remaining unifying tactics under `with_implicit` or re-add `set_option backward.isDefEq.respectTransparency.types true in` for that one declaration — if it then fails, the marker was load-bearing and the removal was hiding; revert and go to Group 3. If you added `homRep_eq_ihomObj`, separately confirm its own `:= rfl` compiles with the knob OFF.
+  7. **Gate:** run the gate as the orchestrator does — `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (F42) — since this module has `ours`-bearing checks; and `python3 … port_gate_check.py sigdiff port/cft` for the module.
+
+  ## Exit criteria
+  - `lake build CFT.Duality.TateLESDeltaRungOneSquare` green, 0 warnings.
+  - **GATE PASS** (`PORT_GATE_SEAM_CACHE=none`).
+  - **hidden `ours` = 0** (list the module's undeclared rows with non-empty `needs_ours` from the JSON before and after — expect none; the two `.types` rows are Mathlib-only).
+  - `set_option` and `erw` counts **strictly lower**, OR every remaining site annotated with a cause the ledger can hold (an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions have verdicts).
+  - `change` count **not higher** (stays 0).
+  - `sigdiff` vs `port/cft` prints **`rule 5 OK`**.
+  - **Notes record**: before/after `set_option`/`erw`/`change` counts, seamcheck before/after (declared + hidden + undeclared-`needs_ours` rows), GATE line, and a **per-site outcome table** (line → removed | kept-upstream, with evidence/error).
+  - **Lessons:** block of 1–5 bullets.
+
+  ## If a session runs out
+  Commit the green work (branch off `port/cft`; do not push unless asked), leave the task status open, and write the notes: what built, which site is removed vs still carrying the marker, the exact failing error for any attempt, and the next concrete step. Never leave the module red or with a raised `change` count.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Duality/TateLESDeltaRungOneSquare.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "heartbeats_or_recdepth": 0, "respectTransparency": 2}.
+
+  Session 1 (2026-10-07) — outcome: Group 3 (validated upstream keep) on both sites; no reduction possible honestly.
+  Counts before → after: set_option_core 2 → 2, respectTransparency 2 → 2, erw 0 → 0, change 0 → 0, heartbeats 0 → 0.
+  seamcheck before: checked 3, fail 2 (both declared), hidden 0, hidden_needs_ours 0; both rows needs
+  [CategoryTheory.ihom, Function.Injective]. After: checked 3, fail 2 (both declared), hidden 0, hidden_needs_ours 0;
+  both rows needs [CategoryTheory.ihom] only. No undeclared row with non-empty needs_ours, before or after.
+  GATE line: `GATE PASS` (PORT_GATE_SEAM_CACHE=none); sigdiff vs port/cft: `rule 5 OK`.
+
+  Per-site outcome:
+  | line | decl | outcome | evidence |
+  | 114 | thetaOneDeltaLadderRung | kept-upstream (annotation refreshed) | marker removed / `.types true`: `rewrite failed: Did not find an occurrence of the pattern ?e ((AddEquiv.symm ?e) ?y)`, "target expression is not type-correct under the implicit transparency ... Application type mismatch: The argument cupHat". seamcheck ARG failure: `eSrc x : tateProfinite (homRep SA.X₁ C) 0 ≠ tateProfinite (Cup.dualSC SA C).X₃ 0`. |
+  | 202 | thetaOneDeltaLadderRung_lc | kept-upstream (annotation refreshed) | identical error under `.types true` (line 278); identical seamcheck ARG. |
+
+  Why the markers cannot go: the seam is in the STATEMENT, not the proof. Both statements feed `eSrc x`
+  (on `homRep SA.X₁ C = (Rep.ihom _).obj C`) to the δ map whose domain is `(Cup.dualSC SA C).X₃ = (ihom _).obj C`
+  (monoidal-closed `ihom`), so any proof term mentions an expression that is only `default`-well-typed; the
+  `.implicit` re-check always fails on `CategoryTheory.ihom`. Aligning the hat cup's degrees/object (the task's
+  plan (a)/(b)) would only move the mismatch (to the `deltaRung_bridge_cup_identityOne` application) and dropping
+  the marker would turn a declared upstream seam into a hidden one (relocation, not reduction).
+  What changed: `apply QModZd.equiv.injective` → `refine (AddEquiv.map_eq_zero_iff QModZd.equiv).mp ?_` (and
+  `map_zero` dropped from the following `rw`) in both proofs, which removes `Function.Injective` from the
+  load-bearing set; the two annotations' `needs` shrink to `[CategoryTheory.ihom]` and their notes record the
+  absorber test and the statement-level carrier; the stale "BUMP (A.1) degree" comment above each marker is
+  replaced by the real cause. No verdict files: no CFT definition is in any load-bearing set.
+
+  Lessons:
+  - Next time, read seamcheck's `err` ARG before planning: if the failing argument is a term of the theorem's own
+    statement (here `eSrc x` across `homRep`/`dualSC.X₃`), the seam is statement-intrinsic and no proof rewrite
+    can remove the marker — go straight to the validated keep.
+  - Next time, replace `apply e.injective` on a `_ = 0` goal by `(AddEquiv.map_eq_zero_iff e).mp`: `apply`
+    through `Function.Injective` is itself an `.implicit` unfolding that seamcheck lists in `needs`.
+  - Watch for Lean's 100-char linter counting characters while `awk length` counts bytes (subscripts like `₁`).
+  harvested: port-slab-19-finalize

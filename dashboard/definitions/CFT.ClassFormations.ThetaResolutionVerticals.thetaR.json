@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.ThetaResolutionVerticals.thetaR",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `ThetaResolutionVerticals.thetaR` in CFT/ClassFormations/TateLESFiveLemmaPackage.lean",
+   "outcome": "seams removed: `thetaFunctorialitySquare_iota`/`_j` no longer name it (before: needs_ours ⊇ [thetaA, thetaF, thetaR]; after: the rows are uncaptured with `--uncaptured-ours-check-units 1000000` blockours = OK, i.e. no ours seam)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.ReciprocityNakayama CFT.ClassFormations.TateLESFiveLemmaPackage CFT.ClassFormations.Reciprocity; lake build CFT.ClassFormations.ReciprocityNakayama CFT.ClassFormations.TateLESFiveLemmaPackage (green, 0 warnings) and full lake build"
+  }
+ ],
+ "reason": "Transparent wrapper: `thetaR` is `thetaLeZeroCts _ C fmC hCd i hi V.hlc_ V.eSrc_`, a projection-application of the existing `thetaLeZeroCts` to fields of the structure `V`; no data of its own.",
+ "task": "port-classformations-l73-1",
+ "date": "2026-10-09"
+}

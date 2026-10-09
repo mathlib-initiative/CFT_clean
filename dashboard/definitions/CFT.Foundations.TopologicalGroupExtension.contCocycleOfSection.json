@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.TopologicalGroupExtension.contCocycleOfSection",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added `contCocycleOfSection_coe` and `contCochainElt_mem_ker`; repointed every consumer",
+   "outcome": "seam removed: the definition is no longer in any `needs_ours` of CFT.Foundations.ContinuousExtensionClass; module builds green",
+   "evidence": "before (port/cft 3da3c3d8a, .lake/seams-before.json): hidden ours 5 rows (contCohomologyClass_congr, contCohomologyClass_eq, exists_continuous_coboundary_of_contCohomologyClass_eq, contCoboundaryMap_continuousCochainOfSection [baselined], plus the 2 declared rows continuousCohomologyClass_eq/_congr which became hidden once their flags were removed); after: `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.ContinuousExtensionClass CFT.Foundations.ExtensionClassification` -> ContinuousExtensionClass checked 17, every FAIL row has needs_ours []; `PORT_GATE_BASE=$(git merge-base HEAD port/cft) python3 scripts/port_gate_check.py seams .lake/seams.json CFT/Foundations/ContinuousExtensionClass.lean CFT/Foundations/ExtensionClassification.lean` -> hidden ours 0, rules 2-4 OK"
+  }
+ ],
+ "reason": "New rfl read-off `contCocycleOfSection_coe : (contCocycleOfSection cns hA : contCochainSubmodule A 2) = contCochainElt cns hA`; the membership proof is extracted as the theorem `contCochainElt_mem_ker`, which the def body now uses, so consumers needing the cocycle law cite the theorem instead of projecting `.2` out of the def.",
+ "task": "port-debt-foundations-continuousextensionclass-1",
+ "date": "2026-10-08"
+}

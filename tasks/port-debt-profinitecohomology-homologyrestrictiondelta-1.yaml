@@ -1,0 +1,121 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-homologyrestrictiondelta-1
+title: 'Debt reduction: CFT.ProfiniteCohomology.HomologyRestrictionDelta — 2 set_option, 0 erw: repoint relabel compat args
+  + cheaper indIso δ proof'
+status: complete
+priority: default
+depends_on: []
+summary: 'Two scoped core set_option sites, zero erw, zero change. Site 1 (line 231, respectTransparency=false on homologyMackeyInvariantsSide_δ_naturality_tail_residual)
+  is already annotated construction/[tateLayerRelabelIso]; its two `rfl` compat proofs can be repointed to the existing rfl
+  API lemma tateLayerRelabelIso_hom_hom_apply to drop the sole ours seam, then either the flag is deletable or its annotation
+  re-casts to upstream/[Rep.quotientToInvariantsFunctor]. Site 2 (line 46, maxHeartbeats 300000 on groupHomology_indIso_δ_naturality)
+  is an unannotated gap whose cost is the composite-vs-iterated ShortComplex.map isDefEq over induced objects; try a syntactic-bridge
+  cheaper proof to drop below 200000 and delete the bump, else keep with an hbprof-backed perf annotation. Exit: module green,
+  GATE PASS, hidden ours 0, counts strictly lower or every kept site annotated, change not above 0, sigdiff rule 5 OK.'
+description: |
+  # Debt reduction — CFT/ProfiniteCohomology/HomologyRestrictionDelta.lean
+
+  **Task id:** `port-debt-profinitecohomology-homologyrestrictiondelta-1`
+  **Module:** `CFT/ProfiniteCohomology/HomologyRestrictionDelta.lean` (landed on `port/cft`)
+  **Counts before:** scoped core `set_option` = **2** (1 × `maxHeartbeats`, 1 × `backward.isDefEq.respectTransparency=false`); `erw` = **0**; `change` = **0**.
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and **reduction is NOT hiding the debt** — a site counts as reduced only when the line is gone *and* the proof is honest at standard transparency.
+
+  **The no-hiding test (a reduction is rejected if it is any of these):**
+  - a `change`/`show`-only bridge replacing the flag (the dashboard counts `change` as soft debt — this module's `change` count is 0 and must not rise);
+  - an `erw`↔flag swap, or moving a marker onto a definition / to file level;
+  - `simp`/`unfold` of one of our own `def`s that seamcheck then reports as a hidden `ours` seam (§F43);
+  - a `sorry`, or any statement/hypothesis change (`port_gate_check.py sigdiff port/cft` must print `rule 5 OK`);
+  - for `maxHeartbeats`: anything other than a genuinely cheaper proof (no bumping neighbours, no file-level option, no sub-lemma carrying the same bump).
+
+  Both mechanical sweeps (§C6, §C19) already removed every flag the compiler did not insist on, so **every remaining site is load-bearing** — this is proof/definition work under PORT_STANDARD §3's per-definition budget (≤ 25 tool calls per definition), not a sweep. A legitimate per-site outcome is a *verified annotation* when the flag is genuinely load-bearing; do not force a reduction that amounts to hiding. But this module has 2 real scoped sites, so attempt a genuine reduction first.
+
+  ## Inventory
+
+  | Line | Declaration | Kind | Text | Why it is needed | Honest approach | Hiding risk |
+  |---|---|---|---|---|---|---|
+  | 231 | `homologyMackeyInvariantsSide_δ_naturality_tail_residual` (241) | `respectTransparency=false` | `set_option backward.isDefEq.respectTransparency false in` | **Annotated** (construction, needs_ours=[`tateLayerRelabelIso`]). Two clashes: (1) OURS — the two `(by apply Rep.hom_ext; ext x; rfl)` compat proofs of `groupHomologyIsoOfCompatiblePair_inv_δ_naturality` close by `rfl` only after the identity-on-vectors `tateLayerRelabelIso` unfolds; (2) MATHLIB — the term-mode glue composes maps with implicit object args `Rep.quotientToInvariants T.Xᵢ U` vs `(Rep.quotientToInvariantsFunctor U).obj T.Xᵢ`, defeq only at default transparency (motive-inaccessible). | Repoint both compat proofs to `rw [tateLayerRelabelIso_hom_hom_apply]` (rfl API lemma, `TateRestrictionLimit.lean:114`) to drop the ours seam. Then either the flag becomes droppable (delete it) or it stays for the Mathlib object clash and the annotation is re-cast `upstream`/[`Rep.quotientToInvariantsFunctor`]. | No change/show bridge; no `unfold`/`simp [tateLayerRelabelIso]`; no def-level marker; no statement edit; never left bare. |
+  | 46 | `groupHomology_indIso_δ_naturality` (72) | `maxHeartbeats 300000` | `set_option maxHeartbeats 300000 in` | **Unannotated gap.** Final `exact groupHomology.indIso_naturality_δ …` unifies goal codomain `(S.map (resFunctor K' ⋙ indFunctor k K')).X₁` with source-lemma domain `((S.map resFunctor).map indFunctor).X₁` — composite-vs-iterated `ShortComplex.map`, defeq but forces whnf of the enormous induced reps. In-file comment: fails@200000, passes@220000 (was 400000). Source lemma carries no bump. | TechDebt §13 cheaper proof: interpose a rfl/`show` bridge `(S.map (resFunctor⋙indFunctor)) = (S.map resFunctor).map indFunctor` (or build `hSind` iterated) so the `exact` skips the whnf; `hbprof` each variant. Drop below 200000 ⇒ delete bump. Else keep + `perf` annotation with hbprof evidence. | No bumping neighbours / file-level / sub-lemma-with-bump; no zero-headroom value; perf annotation only if hbprof genuinely > 200000. |
+
+  Already `@[implicit_reducible]`-tagged and NOT in any load-bearing set (do not re-tag, cite their verdicts): `homologyRes`, `indUnitCoeff`, `corLayerEquiv`, `corLayerSubgroup`, `groupHomologyIsoOfCompatiblePair` (all verdict `tagged`). `tateLayerRelabelIso` verdict `difficult` (its intrinsic blocker is a *different* consumer's `hψ`, a landed-module statement change — out of scope). The existing module annotation is `CFT.ProfiniteCohomology.HomologyRestrictionDelta::backward.isDefEq.respectTransparency=false::homologyMackeyInvariantsSide_δ_naturality_tail_residual` (cause construction).
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group A — line 231, relabel-iso compat args (do first).** Repoint the two compat `rfl` proofs to the existing `tateLayerRelabelIso_hom_hom_apply` so `tateLayerRelabelIso` never unfolds. This removes the module's only `ours` seam. After rebuild+seamcheck: (a) if the flag is unnecessary → delete it (2→1); (b) if still needed for the `Rep.quotientToInvariantsFunctor` object clash → keep it, re-cast its annotation to `upstream`/[`Rep.quotientToInvariantsFunctor`]. Highest yield: either a real count drop or a cleaner ledger + seamcheck hidden-ours strictly improved.
+
+  **Group B — line 46, indIso δ heartbeats.** Attempt a cheaper proof that makes the composite↔iterated `ShortComplex.map` identity syntactic so the final `exact` performs no whnf of induced objects. `hbprof` each variant. Drop under 200000 ⇒ delete the bump. Otherwise keep it and close the annotation gap with a `perf` entry. Lower certainty (comment says the cost is genuine), but it currently has no ledger reason at all, so at minimum this group ends in a recorded annotation.
+
+  ## Procedure
+
+  0. Read TechDebt Part I **§8** (defeq & transparency; the absorber test `with_implicit`), **§10** (`erw` / removal-recipe order — API lemma before flag), **§13** (proof golf / cheaper proofs) first. Read Part III **§F40** (no-hiding) and **§F43** (hidden-ours rule) — they define the exit measurements.
+  1. Work **group by group**, Group A then Group B. Stay within the per-definition budget (≤ 25 tool calls/definition, PORT_STANDARD §3).
+  2. **Group A:** edit the two compat proofs → `rw [tateLayerRelabelIso_hom_hom_apply]`. Then:
+     - `lake build CFT.ProfiniteCohomology.HomologyRestrictionDelta`
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.HomologyRestrictionDelta` — read hidden/declared and `needs_ours` for every row; confirm `tateLayerRelabelIso` left the load-bearing set.
+     - Absorber test the flag: if seamcheck shows no `ours` seam, try deleting the `set_option` line and rebuild; if green and seamcheck clean, the flag is reduced. If it fails, restore it and re-cast its annotation to `upstream`/[`Rep.quotientToInvariantsFunctor`].
+  3. **Group B:** try the cheaper-proof variants on a scratch (`lake env lean .lake/scratch/*.lean`) to iterate fast; measure with `python3 dashboard/tools/hbprof.py CFT/ProfiniteCohomology/HomologyRestrictionDelta.lean groupHomology_indIso_δ_naturality`. Land the cheapest honest proof; delete the bump if hbprof < 200000, else keep + `perf` annotation. Rebuild + seamcheck after.
+  4. **Definitions ledger:** no NEW tag is required by the planned route (the API lemma already exists). Only if you introduce a *new* `@[implicit_reducible]` tag or a *new* `_apply`/`_hom` API lemma do you write one `dashboard/definitions/<def>.json` verdict per such definition, with `task: port-debt-profinitecohomology-homologyrestrictiondelta-1`.
+  5. `python3 dashboard/tools/sweep_erw.py run --files CFT/ProfiniteCohomology/HomologyRestrictionDelta.lean` is allowed only AFTER tags/API lemmas land (to demote what they freed) — but this module has 0 `erw`, so it is a no-op here; skip unless an edit introduces one.
+
+  ## Exit criteria
+
+  - Module green: `lake build CFT.ProfiniteCohomology.HomologyRestrictionDelta`.
+  - **GATE PASS** (run as the orchestrator does when ours-bearing rows exist: `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh`, else the chunk gate).
+  - seamcheck **hidden ours = 0** on the module (and list every undeclared row with non-empty `needs_ours` from the seamcheck JSON before and after, per §F43 — decide uncaptured ones by `blockours`). Group A must leave the declared seam either removed or annotated with no `ours` constant.
+  - `set_option` and `erw` counts **strictly lower**, OR every remaining site annotated with a cause the ledger can hold (an `upstream` naming the Mathlib decl, or a `construction`/`perf` whose definitions have verdicts). Target: ≥ 1 of the 2 set_option lines removed; worst acceptable case = both kept but the respectTransparency annotation upgraded to `upstream` and the maxHeartbeats gap closed with a `perf` annotation.
+  - `change` count **not higher** (stays 0).
+  - sigdiff clean: `python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/HomologyRestrictionDelta.lean` prints `rule 5 OK`.
+  - Notes record **before/after counts**, a **per-site outcome table** (removed / annotated-upstream / annotated-perf / annotated-construction with the reason), seamcheck hidden-ours before+after, GATE result, and a **Lessons:** block of 1–5 bullets.
+
+  ## If a session runs out
+
+  Commit the green work (branch, do not push unless asked), leave the task status **open**, and write `notes:` with: exactly which group/site you reached, the current before/after counts, the last `lake build`/seamcheck/sigdiff results, and the next concrete step. Never leave the module red or a flag bare of annotation at a stopping point.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/HomologyRestrictionDelta.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "respectTransparency": 1, "heartbeats_or_recdepth": 1}.
+
+  Session 1 (2026-10-08) — done.
+  Counts: before set_option_core 2 (respectTransparency 1, maxHeartbeats 1), erw 0, change 0;
+  after set_option_core 1 (maxHeartbeats 1), erw 0, change 0.
+  Per-site outcome:
+  - line 231 `homologyMackeyInvariantsSide_δ_naturality_tail_residual`, respectTransparency=false:
+    REMOVED from the file, RELOCATED in the ledger (rule 6). The two compat args of
+    `groupHomologyIsoOfCompatiblePair_inv_δ_naturality` now close by term-mode
+    `(tateLayerRelabelIso_hom_hom_apply T.Xⱼ K U (S.f.hom x)).trans (congrArg S.f.hom
+    (tateLayerRelabelIso_hom_hom_apply T.Xᵢ K U x)).symm` instead of `rfl`; `tateLayerRelabelIso`
+    left the load-bearing set and the flag became unnecessary for the elaborator. The `.implicit`
+    re-check still fails on Mathlib-only constants (LinearMap.ofClass, Rep.quotientToInvariantsFunctor,
+    Representation.IntertwiningMap.comp), so the old construction annotation was replaced by
+    `CFT.ProfiniteCohomology.HomologyRestrictionDelta::upstream::homologyMackeyInvariantsSide_δ_naturality_tail_residual`
+    (cause upstream, needs Rep.quotientToInvariantsFunctor).
+  - line 46 `groupHomology_indIso_δ_naturality`, maxHeartbeats 300000: KEPT, annotated
+    `...::maxHeartbeats=300000::groupHomology_indIso_δ_naturality` (cause perf). Measured: total 221.0
+    units, header 220.9, proof 6.2. The cost is `binrel%` in the *statement* (first hom-type
+    isDefEq fails after 215.7 units of unfolding, retry succeeds in 0.66), so no cheaper proof can
+    help; without the bump it times out at 200000 (reproduced). In-file comment rewritten to say so.
+  Seamcheck (fresh, .lake/seams_before.json → .lake/seams_after.json): before fail 3 (declared 1 with
+  needs_ours [tateLayerRelabelIso], hidden 2 upstream-only); after fail 3, declared 0, hidden 3, all
+  needs_ours [] (hidden ours 0 before and after; declared ours 1 → 0).
+  sigdiff vs port/cft: rule 5 OK. GATE: `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` → GATE PASS.
+  No new tag, no new API lemma, so no dashboard/definitions verdict written; tateLayerRelabelIso keeps
+  its `difficult` verdict (its consumer here no longer needs it).
+
+  Lessons:
+  - next time an rfl API lemma (`X_hom_hom_apply`) fails under `rw` with "motive is not type correct at
+    implicit", apply it in term mode (`(lemma _).trans (congrArg f (lemma x)).symm`): the elaborator
+    checks defeq at default transparency, so the `ours` unfolding goes away even where `rw` cannot.
+  - next time a maxHeartbeats bump sits on a theorem, profile the header separately before golfing the
+    proof: here 220.9 of 221.0 units were `Elab.definition.header` (statement `binrel%`), so no proof
+    change could ever drop it. Command: `set_option trace.profiler true` + `trace.profiler.useHeartbeats
+    true` + `trace.profiler.threshold 2000` on a truncated copy, `lake env lean -DmaxSynthPendingDepth=3`.
+  - watch for `hbprof.py` (with `diagnostics`) overrunning the 590 s bash cap on induced-rep
+    declarations; the plain heartbeat trace above took ~260 s and gives the same split.
+  harvested: port-slab-19-finalize

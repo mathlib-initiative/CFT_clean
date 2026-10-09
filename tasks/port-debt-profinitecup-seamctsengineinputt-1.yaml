@@ -1,0 +1,129 @@
+schema_version: '1'
+id: port-debt-profinitecup-seamctsengineinputt-1
+title: 'Debt reduction: SeamCtsEngineInputT — 2 set_option, 0 erw: drop the two respectTransparency flags at the S.map qtiF
+  ↔ quotientToInvariants seam'
+status: complete
+priority: default
+depends_on: []
+summary: 'The module carries exactly two scoped core flags, both `backward.isDefEq.respectTransparency false` (lines 136,
+  239), and no `erw`; one `change` (line 180). Both flags sit on the identical Mathlib-def seam `(T.map (Rep.quotientToInvariantsFunctor
+  W)).Xᵢ` vs `Rep.quotientToInvariants T.Xᵢ W` (the `(qtiF U).obj A` vs `A.quotientToInvariants U` boundary, task family port-profinitecup-l47-2).
+  The honest lever is to normalize that boundary to one spelling with a `rfl` bridge lemma (`quotientToInvariantsFunctor_obj''`
+  already exists in TatePosDeltaReconcile.lean) plus `ShortComplex.map_{f,g,X}`, then plain `rw`/`simp only` — mirroring the
+  SOURCE lemma `finiteLayerConnecting_isoGroupCohomology`, which crosses the same seam with NO flag. Both sites are already
+  annotated `upstream` (needs_ours empty), so if the seam proves statement-level (slab-14 verdict: cure is Part IV M26/M29)
+  the fallback is to keep the flag and upgrade the annotation with task/date + confirmed needs. Exit: counts strictly lower
+  OR every remaining site annotated; change count not higher; hidden ours 0; GATE PASS; sigdiff rule 5 OK.'
+description: |
+  # Debt reduction — CFT/ProfiniteCup/SeamCtsEngineInputT.lean
+
+  **Task id:** `port-debt-profinitecup-seamctsengineinputt-1`
+  **Module:** `CFT.ProfiniteCup.SeamCtsEngineInputT` (394 lines, landed on `port/cft`)
+  **Read via git only** (never the working tree): `git -C /home/edison/workspace/CFT_clean show port/cft:<path>`. Do your edits in the checkout you build in.
+
+  ## Counts before
+  - scoped core `set_option`: **2** — both `backward.isDefEq.respectTransparency false` (lines **136**, **239**); 0 `maxHeartbeats`/`maxRecDepth`.
+  - `erw`: **0** (so `sweep_erw.py` is N/A here — there is nothing to demote).
+  - `change` tactics (soft debt, must-not-rise baseline): **1** (line 180, in `seamCtsEngineInputT_connCast`).
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle agents reduce `set_option`s and `erw`s on landed modules, and reduction is NOT hiding the debt.
+
+  **The no-hiding test — a flag counts as removed only when ALL SIX hold:**
+  - The `set_option … in` line is gone AND the proof is honest at standard transparency (passes the §8/§C18 absorber test: re-run each demoted tactic under `with_implicit` or `set_option …respectTransparency true in`; if it then fails, the flag was doing the work → not removed).
+  - No `change`/`show`-only bridge stands in for the flag; the module's `change` count does not rise above 1.
+  - No flag↔`erw` swap, no def-level marker moved onto `fixedRepMap`/`layerShortExact`/`deflLayerClass`/`finiteLayerConnectingNatTrans`, no `simp`/`unfold` of our own def that seamcheck then flags as a hidden `ours` seam, no file-level option, no `sorry`.
+  - **No `attribute [local implicit_reducible]` on the imported Mathlib def `Rep.quotientToInvariantsFunctor` (or `ShortComplex.map`) standing in for the flag.** Per §8 "Where a tag can live" (verified, `port-profinitecohomology-contcochain-api-2-1`): a `local` tag on an *imported* def (even `… in <decl>`) compiles and deletes the `set_option` line but **leaves the seam for the gate**, which rechecks the stored term where file-local settings do not apply — and it silently **passes** the `with_implicit` absorber test (which unfolds the now-`implicit_reducible` def), so the absorber test cannot expose it. §10's order of preference ends at `@[implicit_reducible]` on **our own** `def`; §F40's accepted definition-fix needs a `dashboard/definitions/` verdict, which a Mathlib def cannot carry. No CFT wrapper def sits on this boundary, so the definition-fix lever is unavailable: if (1) rfl-lemma normalization and (2) a `@[simp]` junction lemma do not drop a flag, the honest terminal is **Group D** (keep the flag + `upstream` annotation), never a local tag that merely hides the line.
+  - No statement/hypothesis change: `port_gate_check.py sigdiff port/cft` on the module prints `rule 5 OK`.
+  - Any flag that stays ends with a ledger-holdable reason: an `upstream` annotation naming the Mathlib decl, or a `construction` annotation whose defs have `dashboard/definitions/` verdicts.
+
+  ## The one root cause
+  Both flags sit on the identical Mathlib-def seam:
+  `(T.map (Rep.quotientToInvariantsFunctor W)).Xᵢ`  vs  `Rep.quotientToInvariants T.Xᵢ W`
+  i.e. the `(qtiF U).obj A` vs `A.quotientToInvariants U` boundary. `ShortComplex.map` and `Rep.quotientToInvariantsFunctor` are plain Mathlib `def`s; the two spellings are `rfl` at `.default` but NOT at `.instances`, so plain `rw`/`simp`/term elaboration miss without the flag. This is the slab-14 boundary of task family **port-profinitecup-l47-2** (TechDebt §8, line ~1404), whose roadmap cure is Part IV M26/M29.
+
+  Two facts that make a real removal attempt worthwhile (do not pre-annotate and quit):
+  - A `rfl` normalizer already exists: `quotientToInvariantsFunctor_obj'` at `CFT/ProfiniteCup/TatePosDeltaReconcile.lean:56`, used there with `dsimp only [ShortComplex.map_X₁, ShortComplex.map_X₃, quotientToInvariantsFunctor_obj']`.
+  - The **source** lemma `finiteLayerConnecting_isoGroupCohomology` (`CFT/ProfiniteCup/Compat.lean:1184`) crosses this exact seam with **NO flag**, via `set SW := S.map (qtiF W)` + a `change` into the `SW` spelling + plain `rw`. So at least the connCast site has a flag-free sibling to mirror — **but the technique to adopt is the rfl-lemma boundary normalization (`dsimp only [ShortComplex.map_*, quotientToInvariantsFunctor_obj']`), NOT the source's `change`.** Site 136 already carries one `change` (line 180); do not add a second. If a `change`-shaped step is unavoidable, fold the boundary normalization into the existing line-180 `change` so the count stays at 1.
+
+  ## Inventory
+
+  | line | decl | kind | why the flag is load-bearing | honest approach |
+  |---|---|---|---|---|
+  | 136 | `seamCtsEngineInputT_connCast` | respectTransparency | `TateCohomology.δ (layerShortExact …) 1` and `finiteLayerConnectingNatTrans.app` live over `(T.map qtiF W).Xᵢ`; the comparison isos `tateCohomologyIsoGroupCohomology` + `eqToHom` degree casts live over `Rep.quotientToInvariants T.Xᵢ W`. `rw [Iso.eq_inv_comp, ← brT]` and the `simp only` cancellations unify across `ShortComplex.map`/`quotientToInvariantsFunctor`. (One `change` at line 180 already handles the `toNat`/literal degree cast — leave it, add no second.) | Normalize the boundary with `dsimp only [ShortComplex.map_X₁, ShortComplex.map_X₃, quotientToInvariantsFunctor_obj']`, state `brT`/`appT_eq`/`hmor` in one spelling, plain `rw`/`simp only`. Then a `@[simp]` junction lemma at the `δ`/iso spelling if one is missing. If neither drops the flag → **Group D** (keep flag + close `upstream` annotation); a local tag on the imported Mathlib def is NOT a gate-clean removal (see the no-hiding test). |
+  | 239 | `seamCtsEngineInputT` | respectTransparency | Witnesses built from `hSA := layerShortExact … : (T.map qtiF W).ShortExact`: `hSA.epi_g`/`mono_f` fed to `Epi/Mono (fixedRepMap …)`, `b_conn := hSA.exact.liftFromProjective …` (term over `(T.map qtiF).X₁`), `hd2`'s `TateCohomology.δ hSA`/`deflLayerClass_eq_tateδ_of_deg`. Goal is spelled over `Rep.quotientToInvariants`/`fixedRepMap`. (`fixedRepMap`'s codomain is already `Rep.quotientToInvariants`, so it is NOT the cause.) | Add the `rfl` bridges `(T.map qtiF).g = fixedRepMap T.X₂ T.X₃ T.g W`, `.f = fixedRepMap T.X₁ T.X₂ T.f W`, `.Xᵢ = Rep.quotientToInvariants T.Xᵢ W` (= `ShortComplex.map_{g,f,Xᵢ}` + `fixedRepMap` def + `quotientToInvariantsFunctor_obj'`); `rw`/`dsimp only` the SES facts into the goal's spelling. If the `liftFromProjective` term cannot be typed without the flag → **Group D** (keep flag + close `upstream` annotation); no local tag on the Mathlib def. |
+
+  **Existing annotations (both present, both `upstream`, needs_ours empty, NO task/date):**
+  - `CFT.ProfiniteCup.SeamCtsEngineInputT::backward.isDefEq.respectTransparency=false::seamCtsEngineInputT` — needs `[Rep.quotientToInvariantsFunctor, ChainComplex.linearYonedaObj, CategoryTheory.linearYoneda, HomologicalComplex.unop]`.
+  - `CFT.ProfiniteCup.SeamCtsEngineInputT::backward.isDefEq.respectTransparency=false::seamCtsEngineInputT_connCast` — needs `[Rep.quotientToInvariantsFunctor, HomologicalComplex.homologyFunctor, CategoryTheory.eqToHom]`.
+
+  **Relevant definition verdicts (all `tagged`, all cited):** `CFT.ProfiniteCohomology.fixedRepMap`, `CFT.ProfiniteCup.deflLayerClass`, `CFT.Foundations.tateCohomologyIsoGroupCohomology`, `CFT.ProfiniteCohomology.finiteLayerConnectingNatTrans`, `CFT.Cup.tateCohomologyIsoLinearYonedaHomology`. `Rep.quotientToInvariants`/`Rep.quotientToInvariantsFunctor`/`ShortComplex.map` are **Mathlib** defs (no CFT verdict file). Because a Mathlib def can carry neither a global `@[implicit_reducible]` tag nor a verdict, the definition-fix lever does not exist on this boundary: a flag that will not drop by rfl-normalization or a `@[simp]` junction lemma stays and is closed by annotation only.
+
+  ## Grouped plan (ordered by expected yield)
+  - **A — Shared boundary-normalizer infrastructure (do first; sites 136 + 239).** Re-expose/add `quotientToInvariantsFunctor_obj'` and confirm `ShortComplex.map_{f,g,Xᵢ}` + `(T.map qtiF).{f,g} = fixedRepMap …` hold by `rfl`. No removal by itself; it is the common lever. Verdict file for any new CFT lemma added here.
+  - **B — connCast flag (line 136).** Highest removal probability: adopt the rfl-lemma boundary normalization that makes `finiteLayerConnecting_isoGroupCohomology` flag-free (not its `change`). Normalize + plain `rw`/`simp only`; absorber-test each demoted step. If the flag will not drop, route to **Group D** — a local `attribute [local implicit_reducible] Rep.quotientToInvariantsFunctor in` is not a gate-clean removal (§8 "Where a tag can live") and must not be landed.
+  - **C — main-theorem flag (line 239).** Re-spell the SES data (`epi_g`/`mono_f`/`liftFromProjective`/`δ hSA`) with the Group-A bridges. Lower yield — `liftFromProjective` yields a term over `(T.map qtiF).X₁`; if it cannot be typed without the flag, route to **Group D** (no local tag).
+  - **D — Annotation closure (fallback, only for flags that survive B/C).** Confirm `needs` via fresh seamcheck, add `task: port-debt-profinitecup-seamctsengineinputt-1` and `date` to the two existing `upstream` entries. Slab-14 verdict: cure is Part IV M26/M29 — spend no further proof budget on a confirmed statement seam. This is the correct terminal for any flag the honest levers do not drop.
+
+  ## Procedure
+  1. **Read first:** TechDebt Part I §8 (Defeq & transparency; esp. "What a `respectTransparency` flag marks", the **Method** 4-step strip/compile/leave-one-out, the absorber test, the **"Where a tag can live"** rule — a local tag on an imported Mathlib def leaves the seam for the gate — and the slab-14 `(qtiF U).obj A` note), §10 (removal recipe order of preference: restate the source lemma at the goal's spelling → insert a reduced-form step → `@[simp]` junction lemma → `@[implicit_reducible]` on **our own** `def` between the two spellings — there is none on this boundary — → only then keep a scoped flag and annotate), §13 (proof golf). Read the two sibling proofs: `finiteLayerConnecting_isoGroupCohomology` (Compat.lean:1184, flag-free via rfl-spelling + `change`) and `tateProfiniteδPosDisc_red` (TatePosDeltaReconcile.lean:75, its flag at :67, which **kept** its flag even after `dsimp only [...obj']` because the following reassociation hits a `whnf` timeout — a concrete caution that this seam may not drop by dsimp alone).
+  2. **Baseline:** `lake build CFT.ProfiniteCup.SeamCtsEngineInputT` (confirm green), then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCup.SeamCtsEngineInputT` and read hidden/declared. Record counts before (2 set_option / 0 erw / 1 change; hidden ours should be 0 with 2 declared rows).
+  3. **Group A** then **B** then **C**, one group at a time. After EACH group: `lake build CFT.ProfiniteCup.SeamCtsEngineInputT` + the same `seamcheck.py` invocation; read hidden `ours` (must stay 0) and the declared count (must drop by each flag removed, never rise). For every flag you drop, run the §8/§C18 absorber test on each demoted tactic before accepting — and remember the absorber test is blind to a local Mathlib-def tag, so if you ever try one, confirm the **gate** (not just the absorber test) still passes; it will not, which is why the local tag is excluded. `sweep_erw.py` is N/A (0 erw); only invoke it if a new `erw` ever appears, and only `sweep_erw.py run --files CFT/ProfiniteCup/SeamCtsEngineInputT.lean` AFTER tags/API lemmas.
+  4. **Verdicts:** write one `dashboard/definitions/<Def>.json` verdict per CFT definition you newly tag or give an API lemma, with `task: port-debt-profinitecup-seamctsengineinputt-1`. (Expected new CFT addition here is at most a re-exposed `quotientToInvariantsFunctor_obj'`-style `rfl` lemma; Mathlib defs get no verdict.)
+  5. **Group D** only for flags that survived: confirm `needs` from `.lake/seams.json`, add `task`/`date` to the two annotation entries.
+
+  ## Exit criteria
+  - Module green: `lake build CFT.ProfiniteCup.SeamCtsEngineInputT` clean.
+  - GATE PASS (the pre-merge gate on the module).
+  - `seamcheck.py` hidden `ours` = **0** (same as before); list any undeclared row with non-empty `needs_ours` (§F43) — expect none.
+  - `set_option` and `erw` counts strictly lower than 2/0, **OR** every remaining site carries an annotation the ledger can hold (`upstream` with the Mathlib decl, or `construction` with verdicts).
+  - `change` count **not higher** than 1.
+  - `port_gate_check.py sigdiff port/cft` on the module prints `rule 5 OK`.
+  - Notes record before/after counts and a per-site outcome table (site → removed / kept+annotated, with the mechanism).
+  - A `Lessons:` block of 1–5 bullets (e.g. whether the rfl-lemma boundary normalization dropped the connCast flag or hit the same `whnf` wall as `tateProfiniteδPosDisc_red`; whether `liftFromProjective`'s term forced the main-theorem flag to stay; confirmation that the imported Mathlib def admits no gate-clean tag, so both flags, if kept, are closed by `upstream` annotation).
+
+  ## If a session runs out of budget
+  Commit the green work (flags actually removed + validated), leave the task status open, and write notes: which flags dropped, which stayed and why, the before/after counts, and the next concrete step (e.g. "Group C: `liftFromProjective` term still typed over `(T.map qtiF).X₁`; try an `exact` of the bridged term vs keep flag + close annotation"). Do not leave the module red; if a mid-group edit does not build, revert that group's edits before committing.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCup/SeamCtsEngineInputT.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 1, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  ## Outcome (2026-10-07, worker session 1)
+  Counts before → after: scoped core `set_option` 2 → 0 (respectTransparency 2 → 0); `erw` 0 → 0; `change` 1 → 1
+  (the line-180 degree-cast `change`, untouched); file-level options 0; sorry 0. seamcheck (min): declared 2 → 0,
+  hidden rows 2 → 4, hidden `ours` 0 → 0. Per PORT_STANDARD rule 6 this is a RELOCATION, not a reduction: both rows
+  still FAIL the `.implicit` re-check on Mathlib-only constants and now carry top-level `::upstream::` annotations
+  (the two old marker-keyed entries were re-keyed, not deleted). GATE PASS; sigdiff `rule 5 OK`.
+
+  | site | outcome | mechanism |
+  |---|---|---|
+  | `seamCtsEngineInputT_connCast` | flag dropped, RELOCATED | `set δ' : tateCohomology (T.X₃.qTI W) 1 ⟶ tateCohomology (T.X₁.qTI W) (1+1) := TateCohomology.δ hTWe 1` (the one crossing), then `rw [← hδ'] at brT; dsimp only [ShortComplex.map_X₁, ShortComplex.map_X₃, quotientToInvariantsFunctor_objT] at brT`; the old `appT_eq`/`hmor` `rw`/`simp only` then go through verbatim. Annotation `CFT.ProfiniteCup.SeamCtsEngineInputT::upstream::seamCtsEngineInputT_connCast` (needs `Rep.quotientToInvariantsFunctor`, `eqToHom`, `Eq.mpr`). |
+  | `seamCtsEngineInputT` | flag dropped, RELOCATED | the three `deflLayerClass_eq_tateδ_of_deg` side goals: `exact (homCochainComplexMap_f_hom_apply _ i x).trans (…)` / `exact (homCochainComplex_d_hom_apply …).trans …` instead of `rw [...]`; final `rw [hconn_class, deflLayerClass]` → `rw [hconn_class]` + the existing `exact`. Annotation `…::upstream::seamCtsEngineInputT` (needs `Rep.quotientToInvariantsFunctor`, `ChainComplex.linearYonedaObj`, `linearYoneda`, `HomologicalComplex.unop`). |
+
+  New private rfl lemma `quotientToInvariantsFunctor_objT` (statement about a Mathlib def; no verdict file — no CFT definition
+  was tagged or given an API lemma). Both seams are statement-level (the statements themselves apply
+  `TateCohomology.δ (layerShortExact …)` / `finiteLayerConnectingNatTrans.app` to classes typed over
+  `Rep.quotientToInvariants T.Xᵢ W`), so no proof can remove them; cure Part IV M26/M29.
+
+  Lessons:
+  - Next time a proof needs generic lemmas (`Category.assoc`, `ModuleCat.hom_comp`, `Category.comp_id`) at a junction whose
+    left factor is a morphism with a fixed Mathlib spelling (`TateCohomology.δ hS` over `(S.map F).Xᵢ`), `set f' : <goal
+    spelling> := f with hf'` first and `rw [← hf'] at` the imported bridge: `dsimp only [ShortComplex.map_Xᵢ, F_obj]`
+    normalises the composition objects but never `f`'s own type, so `?f := δ` still fails at `.instances`
+    (measured: `hmor`'s `simp only [Category.assoc, …]` stuck on `(δ ≫ e ≫ iso.hom) ≫ iso.inv`).
+  - Watch for `dsimp only [...]` at the goal not rewriting inside instance arguments (`(tateCohomology X n).isAddCommGroup`):
+    respelling a goal toward the other spelling with backwards rfl lemmas produced a goal ill-typed at `.implicit`; normalise
+    the imported hypothesis, not the goal.
+  - Next time a `rw [api_lemma]` fails only because its `?g` argument lives on the other spelling, `exact (api_lemma _ _ x).trans h`
+    keeps the CFT def (`homCochainComplexMap`) out of `needs`; a bare `exact h` (defeq through the def) made seamcheck report
+    `needs_ours = [CFT.Cup.homCochainComplexMap]` (hidden ours 1) until repointed.
+  - `seamcheck --upstream superset` takes ~160 s on this module vs ~320–350 s in the default `min` mode; use it for
+    iteration (it reports the same `needs_ours`), `min` once for the annotation's `needs`.
+  harvested: port-slab-19-finalize

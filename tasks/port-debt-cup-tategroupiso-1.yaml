@@ -106,3 +106,4 @@ notes: |
   - Next time, before diagnosing an `erw` as a carrier clash, replace it with `rw` + `trace_state` and read the failing pattern: here the "carrier" seam was a `0 + 0` vs `0` degree index, cured by `Iso.comp_inv_eq` (move the `.inv` across) instead of `Iso.hom_inv_id`, while `rw [add_zero]` fails (motive not type-correct).
   - Next time, watch for `simp only [foo_tmul]` silently not firing on `a ⊗ₜ b` whose factors live in restricted-rep carriers; the plain `rw [foo_tmul]` does fire, and the unused-simp-arg linter is the tell that `exact` is about to unfold the definition (here `cupCoeff`) instead.
   - Next time, prefer `apply Representation.IntertwiningMap.ext` to `apply Representation.IntertwiningMap.toLinearMap_injective`: it removes `Function.Injective` from seamcheck's needs set (the beta-redex `(fun f => f.toLinearMap) _` goes away too).
+  harvested: port-slab-19-finalize

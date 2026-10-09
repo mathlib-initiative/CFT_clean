@@ -1,0 +1,19 @@
+{
+ "definition": "_private.CFT.Foundations.CompleteResolutionComparison.0.CFT.Foundations.CompleteResolution.liftDown",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition",
+   "outcome": "not attempted: not a transparent wrapper — a `Nat.rec` whose step is a `.choose` of `liftStepUp`/`liftStepDown` (a recursive choice), so tagging would expose the recursion to every consumer (same reasoning as the `barCmpDown` verdict in this directory)",
+   "evidence": "body at CFT/Foundations/CompleteResolutionComparison.lean (`fun m => Nat.rec ⟨…⟩ (fun m prev => ⟨(… .choose), …⟩) m`)"
+  },
+  {
+   "fix": "API lemmas in the defining module: liftDown_zero, liftDown_succ_snd_fst, each proved by `rw` with the definition's equation lemma (one `rw` per occurrence), and `CompleteResolution.lift` repointed to them (hfm1 and both cases of `hu`)",
+   "outcome": "seam removed: `CompleteResolution.lift` (hidden, needs_ours [liftDown, liftUp] at the task's baseline) and the four lemmas all pass the `.implicit` re-check",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams-after.json --upstream superset-ours --uncaptured-ours-check-units 1000000 CFT.Foundations.CompleteResolutionComparison -> hidden_needs_ours 0, `lift` not among the FAIL rows"
+  }
+ ],
+ "reason": "The only consumer (`CompleteResolution.lift`) read the recursion's values by `rfl`; the equation-style lemmas give it those values without unfolding the private definition.",
+ "task": "port-debt-foundations-completeresolutioncomparison-1",
+ "date": "2026-10-07"
+}

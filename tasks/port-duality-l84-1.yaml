@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l84-1
 title: "Port 3 Duality module(s), import level 84, slab 20: GeneralBijectivityNonposPrimaryAssembly, GeneralBijectivityOnePrimaryLowerDiscExactRows, GeneralBijectivityOnePrimaryLowerExactRows"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l06-1, port-classformations-l21-1, port-classformations-l46-1, port-classformations-l73-1, port-duality-l08-1, port-duality-l25-1, port-duality-l46-1, port-duality-l55-2, port-duality-l77-1, port-duality-l81-1, port-duality-l81-2, port-duality-l83-1, port-profinitecohomology-l33-1, port-profinitecohomology-l35-1, port-profinitecup-l16-1, port-profinitecup-l47-2, port-profinitecup-l57-1]
 summary: "Port 3 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 20; per-definition attempt budget: 25 tool calls)."
@@ -57,3 +57,30 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10-11 (worker, worktree_000715): all three modules ported, green, GATE PASS.
+  - Retired names: `CFT.Foundations.tateδ` → `TateCohomology.δ` (map row exists; OnePrimaryLowerExactRows `hfront`).
+  - No `@[implicit_reducible]` tags. Seams removed at the consumers / with API lemmas (verdict files written):
+    ladderMapGpiOnePrimaryDisc, ladderMapG2OneDisc, ladderMapGpiOnePrimaryProf, ladderMapGrhoOnePrimaryProf,
+    ladderMapG2One (restructured: `simp only [def]` / terminal `exact` → `rw [def]`); seamPSylowComapCtsMap
+    (api-lemma: existing `seamPSylowComapCtsMap_apply_coe`, SeamRangePrimary); ladderMapF1NonposPrimary (api-lemma:
+    new `ladderMapF1NonposPrimary_eq_ladderMapF4NonposPrimary` in GeneralBijectivityNonposPrimary). Cited existing
+    verdicts: ladderThetaANonposPrimary (equation-lemma `rw … at hmid`), ladderMapGrhoOnePrimaryDisc, dCharEquiv (added
+    `dCharEquiv_apply`/`dCharEquiv_symm_apply` rfl lemmas in GeneralBijectivityNonposPrimaryRows and used them).
+  - Declared seams: only `respectTransparency.types false`, upstream (Mathlib `ShortComplex.map` object identification),
+    on the extracted `tateProfiniteMap_g_comp_π_comp_layerδ` and one `slice_lhs` step of
+    `exact_seamPSylowComapCtsMap_at_A`; annotated `cause: upstream`.
+  - Long proofs: thetaLeZeroPrimaryMap_bijective (~155 lines) — extracted `continuous_levelCompactSES_delta_recast`,
+    the rest justified (five-lemma assembly plumbing; next step would be a new bundle constructor).
+    exact_seamPSylowComapCtsMap_at_A (~75) — extracted the composite-zero lemma. compLeftQModZd_exact_mixed (44) — comment.
+  Lessons:
+  - Next time a ported proof does `simp only [<def>]` before `exact`, switch it to `rw [<def>]` first: simp's rfl
+    equation step leaves no proof term, so seamcheck still sees the delta-unfolding; `rw` is seam-free (ladderMapG2Pos precedent).
+  - Next time `rw [bridge_lemma]` reports "did not find an occurrence" on a term built inside a structure literal with
+    `let`-bound bundles (`Vim1.hlcF`, …), pass the bridge lemma's explicit arguments: the mvar-pattern did not unify,
+    the explicit instance did.
+  - Next time a linter asks to rename an unused statement hypothesis, keep the name and add `have _ := h`
+    (sigdiff is textual: renaming `hd₁` → `_hd₁` is a statement change); `clear h` does not silence the linter.
+  - Watch for `grep` of a lemma name before adding an API lemma to a defining module: `seamPSylowComapCtsMap_apply_coe`
+    already lived in a downstream module (SeamRangePrimary), and the duplicate broke that module's build.
+  harvested: port-slab-20-finalize

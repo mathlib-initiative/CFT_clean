@@ -1,0 +1,125 @@
+schema_version: '1'
+id: port-debt-finitereciprocity-naturality-1
+title: 'Debt reduction: CFT.FiniteReciprocity.Naturality — 3 set_option, 0 erw: mirror res-side proofs to drop 3 `.types`
+  flags, else confirm upstream'
+status: complete
+priority: default
+depends_on: []
+summary: 'CFT/FiniteReciprocity/Naturality.lean carries 3 scoped core set_options (all `backward.isDefEq.respectTransparency.types
+  false`, lines 378/410/731), 0 erw, and 4 `change` tactics (soft-debt baseline, lines 370/396/475/1078). All 3 flags were
+  already annotated `upstream` with needs_ours=[] by task port-finitereciprocity-l48-1 (compZ/corDualTate/resDualTate tagged,
+  corDual api-lemma), so this is a verify-and-one-honest-attempt pass, not a sweep. The strongest lead: each flagged cor-side
+  theorem has a structurally identical res-side twin (compZ_tateRes_compZ_symm L460, tnTargetDual_dual_tateRes_eq_piLinear
+  L588) that builds WITHOUT the flag — restructure the cor side to mirror it (handle the `compZ ↑H` collapse across `Rep.res
+  H.subtype Zrep = Zrep ↥H` by explicit rewrite, not `.types`). Exit: either the flag count drops honestly, or every remaining
+  flag keeps a refreshed upstream annotation naming the Mathlib carrier; change count must not rise above 4; sigdiff rule
+  5 OK.'
+description: |
+  # Debt reduction — `CFT/FiniteReciprocity/Naturality.lean` (task `port-debt-finitereciprocity-naturality-1`)
+
+  **Module:** `CFT/FiniteReciprocity/Naturality.lean` (landed on `port/cft`, 1097 lines).
+
+  **Counts before (measure them yourself first to confirm):**
+  - scoped core `set_option … in` (NOT `linter.*`): **3** — all `backward.isDefEq.respectTransparency.types false`, at lines **378, 410, 731**.
+  - `erw` (counting each lemma inside `erw [a, b]` separately): **0**.
+  - `change` tactics (soft-debt baseline, must not rise): **4** — lines 370, 396, 475, 1078. (Sites 396 and 475 live *inside* the cor-side and res-side `compZ_*_compZ_symm` proofs respectively; if you restructure site 1 you may drop 396, which is fine — the count must only not *rise*.)
+
+  Confirm with: `git -C . show port/cft:CFT/FiniteReciprocity/Naturality.lean | grep -nE 'set_option|\berw\b|\bchange\b'` (ignore the `change`/`set_option` occurrences in docstrings/comments at lines 52, 969).
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle agents reduce `set_option`s and `erw`s on landed modules, and *reduction is NOT hiding the debt* — a site counts as reduced only when the line is gone AND the proof is honest at standard transparency.
+
+  **The no-hiding test — a removed flag must NOT be replaced by any of these:**
+  - a `change`/`show`-only bridge (the dashboard counts `change` as soft debt — the module's `change` count must stay ≤ 4);
+  - an `erw`↔flag swap (the module has 0 `erw`; keep it 0);
+  - moving a marker onto a definition (def-level markers are §P3 debt), a file-level `set_option`, or a `sorry`;
+  - a `simp`/`unfold` of one of our own `def`s that seamcheck then flags as a hidden `ours` seam;
+  - any statement/hypothesis change — `python3 scripts/port_gate_check.py sigdiff port/cft CFT/FiniteReciprocity/Naturality.lean` must print `rule 5 OK` (the tool lives at **`scripts/port_gate_check.py`**, NOT `dashboard/tools/`; `sigdiff` takes `<ref> <files…>`, so pass the module file — success prints `rule 5 OK: statements preserved in N file(s)`).
+
+  ## Status going in (read this — the module is already partly reduced)
+
+  All 3 flags were already reduced by task **`port-finitereciprocity-l48-1`** (2026-10-06): they carry `upstream` annotations in `dashboard/annotations.json` with `needs_ours = []`, after tagging `compZ`, `corDualTate`, `resDualTate` `@[implicit_reducible]` (verdicts present) and repointing `corDual` (api-lemma verdict). **So this is NOT a sweep — it is a verify-and-one-honest-attempt pass under the PORT_STANDARD §3 per-definition budget (≤ 25 tool calls per definition).** The realistic outcome is: drop the flags you honestly can, and for the rest confirm/refresh the `upstream` annotation. Do not force a removal by hiding.
+
+  **The strongest lead.** Each flagged **cor-side** theorem has a structurally identical **res-side** twin that builds with **no flag**:
+  - `compZ_tateCor_compZ_symm` (L381, flagged L378) ↔ `compZ_tateRes_compZ_symm` (L460, no flag).
+  - `tnTargetDual_dual_tateCor_eq_verLinear` (L425, flagged L410) ↔ `tnTargetDual_dual_tateRes_eq_piLinear` (L588, no flag).
+
+  The asymmetry is real: `tateCor` maps `↥H → G`, so the restricted-trivial carrier `Rep.res H.subtype (Zrep G) = Zrep ↥H` bites on the `compZ ↑H` (source) collapse; `tateRes` maps `G → H`, so its collapse is on `compZ G` (literally `Zrep G`, no restriction) and never crosses the carrier. **Restructure the cor-side proofs to handle the `compZ ↑H` collapse by an explicit carrier rewrite (not `.types`)**, using the res-side proofs as the template.
+
+  > **Carrier-rewrite caveat (verified against `port/cft`).** `CFT.Foundations.resTrivialIso` is indexed by a **`MulEquiv`** (`resTrivialIso (e : G₁ ≃* G₂) : (Rep.resFunctor e.toMonoidHom).obj (Rep.trivial k G₂ k) ≅ Rep.trivial k G₁ k`, body `Iso.refl _`, in `CFT/Foundations/CompleteStandardComplexGroupIso.lean`). It does **not** directly fit the carrier here: the restriction is along the **subgroup inclusion** `H.subtype : ↥H →* G`, which is not a `MulEquiv` for a proper `H`. The `Rep.res H.subtype (Zrep G) = Zrep ↥H` identification is **definitional** (that is exactly why `.types` is the mechanism), and there may be no by-name propositional carrier iso for the subgroup case. So the one honest attempt is: look for a restriction-**along-a-MonoidHom** trivial-rep identity / a `tateCohomologyFunctor` carrier-identity lemma stated at the goal spelling; if none makes the `compZ ↑H` collapse go through at default transparency, KEEP and refresh the `upstream` annotation (the realistic outcome). Do **not** manufacture the rewrite with a `change`/`show`.
+
+  ## Inventory
+
+  | # | line | declaration | kind | why the flag is there | honest approach |
+  |---|------|-------------|------|-----------------------|-----------------|
+  | 1 | 378 | `compZ_tateCor_compZ_symm` (priv.) | `respectTransparency.types` | final `rw [hy] at hx; exact hx` crosses `Rep.res H.subtype (Zrep G) = Zrep ↥H`: `hx` (from `tateCor_comp_iso_hom`) is typed at `…IsoGroupCohomology (Rep.res … (Zrep G)) 2`, `compZ ↑H` at `…(Zrep ↥H) 2`. needs_ours=[] (compZ tagged). | mirror no-flag twin L460; rewrite the restriction-of-trivial identity with a restriction-**along-MonoidHom** trivial-rep identity / a `tateCohomologyFunctor` carrier-identity API lemma at the goal spelling (NB `CFT.Foundations.resTrivialIso` is `MulEquiv`-indexed — `Iso.refl _` — and does **not** fit `H.subtype`); close the `compZ ↑H` collapse in term mode. If no carrier lemma makes it defeq at default transparency, keep + refresh `upstream`. |
+  | 2 | 410 | `tnTargetDual_dual_tateCor_eq_verLinear` | `respectTransparency.types` | `congr 1`/`CharacterModule.ext` after `cor_dual_eq_transfer` crosses the same carrier on `CharacterModule (tateCohomology …)`; consumes site 1. needs_ours=[] (corDualTate tagged, corDual api-lemma). | depends on site 1; add a goal-spelling `corDualTate_apply`/`CharacterModule.dual` junction lemma at the `Zrep ↥H` spelling (mirror flag-free L588). Owner of both spellings is Mathlib → likely stays `upstream`. |
+  | 3 | 731 | `resDualTate_tnZeroDual_inv_tateZeroEvalIso` (priv.) | `respectTransparency.types` | term-mode `calc` fails `Trans Eq Eq ?m` without it: step types cross the trivial carrier AND the `Rep.ihom` unit isos (`MonoidalClosed.unitIsoSelf`, `Rep.tensorHomEquiv`); `hmapeq := rfl` is the ladder. needs_ours=[]. | §8 `port-cup-l15-1`: tag any remaining transparent morphism/ShortComplex wrapper in the `calc` step types (tateZeroEvalIso already tagged, tnZeroDual api-lemma); repoint `hmapeq`. Likely stays `upstream` (Rep.ihom unit). |
+
+  ## Grouped plan (ordered by expected yield)
+
+  1. **Group 1 — site 378 (`compZ` cor-side carrier).** Highest yield: the flag-free res-side twin `compZ_tateRes_compZ_symm` (L460) proves the proof shape works without `.types` when the collapse avoids the restricted carrier. Make the `compZ ↑H` collapse explicit over `Rep.res H.subtype (Zrep G) = Zrep ↥H` via a MonoidHom-restriction trivial-rep carrier lemma / a functoriality carrier lemma (NOT `resTrivialIso`, which is `MulEquiv`-indexed) and term-mode `LinearEquiv.apply_symm_apply`. Since the identification is definitional, if no by-name carrier lemma makes it defeq at default transparency, confirm needs_ours=[] and refresh the `upstream` annotation.
+  2. **Group 2 — site 410 (`CharacterModule.dual` factor-3/Ver).** Depends on group 1 (it consumes `compZ_tateCor_compZ_symm`). After group 1, re-test; else add a goal-spelling junction lemma mirroring the flag-free `tnTargetDual_dual_tateRes_eq_piLinear` (L588), or keep `upstream` (owner is Mathlib `CharacterModule`/`Rep.trivial`).
+  3. **Group 3 — site 731 (`calc` cor/norm square).** Lowest yield (tateZeroEvalIso tagged, tnZeroDual api-lemma). Apply the `Trans Eq Eq` recipe; most likely confirmed `upstream` (Rep.ihom unit carrier).
+
+  ## Procedure
+
+  1. **Read first:** TechDebt.md Part I §8 (Defeq & transparency — the `respectTransparency`/`.types` mechanism, the wrapper licence, "repoint every `have … := rfl` ladder to the def's API lemma before reaching for `.types false`", the `Trans Eq Eq` → tag-the-calc-wrapper recipe at `port-cup-l15-1`), §10 (erw order of preference — n/a here, 0 erw), §13 (proof golf / extraction); plus §F40 (this policy), §F43 (hidden-ours is a *change* measure — list the module's own undeclared rows with non-empty `needs_ours`), §F44 (a what-if is not an attempt; write a real `dashboard/definitions/<def>.json` verdict or land blocked).
+  2. **Baseline:** `lake build CFT.FiniteReciprocity.Naturality` (confirm green); `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.FiniteReciprocity.Naturality` and read every hidden/declared row — confirm `hidden ours = 0` and list declared rows with their `needs_ours`.
+  3. **Work group by group**, in the order above. For each flag, FIRST re-test that it is still load-bearing: `set_option backward.isDefEq.respectTransparency.types true in` on that declaration + `lake build`. If it now builds (a Mathlib bump made it dead), delete the flag and the annotation — that is an honest reduction. Otherwise attempt the group's honest route within the per-definition budget (≤ 25 tool calls/definition).
+  4. **After each group:** `lake build CFT.FiniteReciprocity.Naturality` + the seamcheck command above; read `hidden`/`declared`. For every definition you tag `@[implicit_reducible]` or give an API/junction lemma, write one `dashboard/definitions/<def>.json` verdict (`tagged`/`api-lemma` with `fix`, `outcome`, before/after seamcheck `evidence`) stamped `task: port-debt-finitereciprocity-naturality-1`.
+  5. **`sweep_erw.py` is not applicable** (0 erw). If any demotion of a freed flag is needed after tags/API lemmas, `python3 dashboard/tools/sweep_erw.py run --files CFT/FiniteReciprocity/Naturality.lean` is allowed ONLY after the tags/API lemmas are in — never as a first move.
+  6. **Every site that stays** gets a reason the ledger can hold: refresh its `upstream` annotation (naming the Mathlib declaration — `Rep.res`/`Rep.trivial`/`Representation.trivial`, `CharacterModule`/`CharacterModule.dual`, `Rep.ihom`/`MonoidalClosed.unitIsoSelf`) to `task: port-debt-finitereciprocity-naturality-1` with today's date, or a `construction` annotation whose definitions all have verdicts. Do not invent a verdict for a non-CFT def.
+
+  ## Exit criteria
+
+  - Module green: `lake build CFT.FiniteReciprocity.Naturality`.
+  - `bash scripts/port-gate.sh` prints **GATE PASS** (and, per §F42, if the module has ours-bearing FAIL rows, run `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` as the orchestrator does).
+  - **hidden ours = 0** (and, per §F43, no new undeclared row with non-empty `needs_ours` in the seamcheck JSON).
+  - `set_option` count **strictly lower than 3** OR every remaining flag annotated with a cause the ledger can hold (refreshed `upstream`/`construction`); `erw` stays 0.
+  - `change` count **not higher than 4**.
+  - `python3 scripts/port_gate_check.py sigdiff port/cft CFT/FiniteReciprocity/Naturality.lean`: **rule 5 OK**.
+  - Notes record before/after counts (`set_option`/`erw`/`change`), before/after seamcheck (hidden ours both runs, declared delta), GATE PASS, and a **per-site outcome table** (reduced-honestly / kept-upstream / kept-construction, with the mechanism).
+  - A **Lessons:** block of 1–5 bullets (e.g. whether the cor-side/res-side mirror restructuring freed the carrier flag; whether the `Rep.res·Zrep = Zrep` crossing is reducible at all without `.types`).
+
+  ## If a session runs out of budget
+
+  Commit the green work (flags honestly removed + their verdicts/annotations), leave the task **status open**, and write `notes:` with: current `set_option`/`erw`/`change` counts, which sites were reduced vs. which remain, the exact failing re-test output for each remaining flag, and the next concrete step (which carrier-identity lemma or wrapper tag to try). Do not land a half-removed flag that leaves the module red or a hidden ours seam.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/FiniteReciprocity/Naturality.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 4, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-07 (worker, worktree_000600): DONE.
+  Counts before -> after (tactic lines; docstring hits at L52/L950 excluded): set_option core 3 -> 0; erw 0 -> 0;
+  `change` 4 -> 2 (the two inside `compZ_tate{Cor,Res}_compZ_symm` are gone; L370 and L1059 untouched).
+  Seamcheck: before (per the l48-1 annotations) hidden ours 0 / declared 3 (all needs_ours []); after (.lake/seams.json, uncached) hidden ours 0 /
+  declared 0; FAIL rows 16, all Mathlib-only needs except the pre-existing uncaptured `rho_smul_of_tateClass_smul`
+  (needs_ours [CFT.Cup.tateCup], ours-blocked check OK, unchanged). No CFT definition was tagged or given an API lemma
+  (none named), so no verdict files.
+  Per-site outcome (all three RELOCATED under rule 6, not reductions: the rows still fail `.implicit` on Mathlib-only
+  constants, now under `CFT.FiniteReciprocity.Naturality::upstream::<decl>` annotations; the old
+  `::backward.isDefEq.respectTransparency.types=false::` keys are deleted):
+  | site | decl | mechanism | outcome |
+  | L378 | compZ_tateCor_compZ_symm | `conv_rhs => rw [← (compZ ↑H).apply_symm_apply y]`; `exact key ((compZ ↑H).symm y)` | flag gone, relocated upstream (Representation.trivial) |
+  | L410 | tnTargetDual_dual_tateCor_eq_verLinear | outer `tnTargetDual_H` unfolding and the `hcdt` step via `congrArg`/`Eq.trans` instead of `rw` | flag gone, relocated upstream (Representation.trivial, CharacterModule.dual) |
+  | L731 | resDualTate_tnZeroDual_inv_tateZeroEvalIso | the 4-step `calc` replaced by the same steps chained with `Eq.trans` | flag gone, relocated upstream (Representation.trivial, Rep.ihom unit isos) |
+  Bonus: res-side twin `compZ_tateRes_compZ_symm` given the same conv_rhs/exact proof (drops a `change`).
+  sigdiff vs port/cft: rule 5 OK. GATE PASS (cached and PORT_GATE_SEAM_CACHE=none).
+  Lessons:
+  - Next time a `.types` flag guards a `rw`/`calc` across a definitional carrier (`Rep.res f (trivial) = trivial`),
+    try term mode first: `exact key x`, `Eq.trans`/`congrArg` chains and `conv_rhs => rw [← e.apply_symm_apply y]`
+    elaborate at default transparency and need no flag; only `rw` motives and `calc`'s `Trans` synthesis check at
+    `.implicit`. All three sites of this module went that way in ~10 tool calls.
+  - Next time, rewrite on the side that does NOT cross the carrier (expand `y = e (e.symm y)` on the RHS) instead of
+    collapsing `e (e.symm y)` inside a hypothesis whose type sits at the other carrier spelling: that removes the
+    `change` bridges too.
+  - Watch for: a removed flag whose row still fails `.implicit` on Mathlib-only constants is a RELOCATION (rule 6):
+    re-key its annotation to `<Module>::upstream::<decl>` with the seamcheck `needs`, do not count it as a reduction.
+  harvested: port-slab-19-finalize

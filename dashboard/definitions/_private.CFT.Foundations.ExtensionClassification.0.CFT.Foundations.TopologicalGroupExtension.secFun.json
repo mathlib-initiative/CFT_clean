@@ -1,0 +1,14 @@
+{
+ "definition": "_private.CFT.Foundations.ExtensionClassification.0.CFT.Foundations.TopologicalGroupExtension.secFun",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `private noncomputable def secFun : G → E := cns.toSection.toFun` in CFT/Foundations/ExtensionClassification.lean",
+   "outcome": "removed `secFun` from the load-bearing sets of contCohomologyClass_congr and continuousCohomologyClass_congr (their `hcoc` uses `simp only [secFun_apply]`, a dsimp step over the rfl lemma); no consumer proof changed; ExtensionClassification's own rows no longer name secFun",
+   "evidence": "before (port/cft 3da3c3d8a, .lake/seams-before.json): hidden ours 5 rows (contCohomologyClass_congr, contCohomologyClass_eq, exists_continuous_coboundary_of_contCohomologyClass_eq, contCoboundaryMap_continuousCochainOfSection [baselined], plus the 2 declared rows continuousCohomologyClass_eq/_congr which became hidden once their flags were removed); after: `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.ContinuousExtensionClass CFT.Foundations.ExtensionClassification` -> ContinuousExtensionClass checked 17, every FAIL row has needs_ours []; `PORT_GATE_BASE=$(git merge-base HEAD port/cft) python3 scripts/port_gate_check.py seams .lake/seams.json CFT/Foundations/ContinuousExtensionClass.lean CFT/Foundations/ExtensionClassification.lean` -> hidden ours 0, rules 2-4 OK; full `lake build` green"
+  }
+ ],
+ "reason": "Transparent wrapper: a one-field projection alias (`cns.toSection.toFun`). Flagged as the top tag candidate (7 needs) in tasks/port-foundations-tag-pass-1.yaml notes.",
+ "task": "port-debt-foundations-continuousextensionclass-1",
+ "date": "2026-10-08"
+}

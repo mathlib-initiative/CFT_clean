@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Duality.IsPDivisible",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the `def` in its defining module CFT/Duality/PrimaryComponentOneIso.lean",
+   "outcome": "`dualSC_shortExact_of_pDivisible` (CFT/Duality/GeneralBijectivityPosDualSES.lean) passes `hCp : IsPDivisible C p` where `∀ c : C, ∃ c', (p : ℤ) • c' = c` is expected; with the tag its load-bearing set no longer contains a CFT definition (remaining: Rep.ihom, CategoryTheory.ihom, Function.Surjective — upstream/convention). Dependents (CompatEvalDeltaDivisibleSeamLC, CompatEvalDeltaDivisiblePosLC) rebuild green.",
+   "evidence": "seamcheck before: needs_ours = [CFT.Duality.IsPDivisible]; after: needs_ours = []; lake build CFT.Duality.GeneralBijectivityPosDualSES CFT.ProfiniteCup.CompatEvalDeltaDivisibleSeamLC CFT.ProfiniteCup.CompatEvalDeltaDivisiblePosLC green"
+  }
+ ],
+ "reason": "Transparent wrapper: a named Prop abbreviation for `∀ c : C, ∃ c' : C, (p : ℤ) • c' = c`, no structure of its own.",
+ "wrapper": "Prop abbreviation",
+ "task": "port-duality-l73-1",
+ "date": "2026-10-02"
+}

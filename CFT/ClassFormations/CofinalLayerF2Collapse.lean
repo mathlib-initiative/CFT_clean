@@ -59,6 +59,14 @@ noncomputable def cofinalResidualQuotientEquiv (U : OpenNormalSubgroup G) :
       ≃* G ⧸ (U : Subgroup G) :=
   reciprocityQuotientEquiv U U (𝟙 U)
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+/-- The residual group iso sends the double coset `⟦⟦g⟧⟧` to `⟦g⟧` (API lemma: consumers rewrite
+with this instead of unfolding `cofinalResidualQuotientEquiv` and `reciprocityQuotientEquiv`). -/
+theorem cofinalResidualQuotientEquiv_mk (U : OpenNormalSubgroup G) (g : G) :
+    cofinalResidualQuotientEquiv U (QuotientGroup.mk (QuotientGroup.mk g)) =
+      (QuotientGroup.mk g : G ⧸ (U : Subgroup G)) :=
+  rfl
+
 /-! ## Deliverable 3: the D-side layer collapse `(C^U)^N ≅ C^U` -/
 
 variable {C : Rep ℤ G}
@@ -140,6 +148,19 @@ theorem trivialQuotInvIso_hom_hom_apply (M : Subgroup H) [M.Normal]
     (trivialQuotInvIso M).hom.hom x = trivialQuotInvLinearEquiv M x :=
   rfl
 
+/-- The inverse map of `trivialQuotInvIso` is the inverse of `trivialQuotInvLinearEquiv` (API
+lemma, inverse direction of `trivialQuotInvIso_hom_hom_apply`). -/
+theorem trivialQuotInvIso_symm_hom_hom_apply (M : Subgroup H) [M.Normal]
+    (y : Rep.trivial ℤ (H ⧸ M) ℤ) :
+    (trivialQuotInvIso M).symm.hom.hom y = (trivialQuotInvLinearEquiv M).symm y :=
+  rfl
+
+/-- The inverse of `trivialQuotInvLinearEquiv` is the inclusion `z ↦ z` of `ℤ` into its
+`M`-invariants (API lemma: consumers rewrite with it instead of unfolding the equivalence). -/
+theorem trivialQuotInvLinearEquiv_symm_apply_coe (M : Subgroup H) (z : ℤ) :
+    ((trivialQuotInvLinearEquiv M).symm z : ℤ) = z :=
+  rfl
+
 end Aside
 
 /-- **A-side `Zrep` collapse.**  For `A = ℤ` trivial over `G`, the iterated fixed
@@ -153,6 +174,9 @@ It composes the `K = U` layer collapse `layerQuotientInvariantsIso` (identity on
 vectors) with the trivial-invariants identification `(ℤ)^U ≅ ℤ = Zrep` over
 `Γ = G ⧸ U`, transported along the residual group iso. -/
 -- blueprint.tex tn:nakayama-tate (A-side Zrep collapse, A = ℤ trivial, N = U/U)
+-- `@[implicit_reducible]`: a transparent wrapper (a `≪≫` composite of `layerQuotientInvariantsIso`
+-- and a `resFunctor` `mapIso`), so consumers see through it at `.implicit` (PORT_STANDARD rule 3).
+@[implicit_reducible]
 noncomputable def cofinalResidualZrepCollapseIso (U : OpenNormalSubgroup G) :
     Rep.quotientToInvariants (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) (U : Subgroup G))
         ((U : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))) ≅

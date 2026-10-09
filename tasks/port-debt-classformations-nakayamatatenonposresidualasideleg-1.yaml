@@ -1,0 +1,124 @@
+schema_version: '1'
+id: port-debt-classformations-nakayamatatenonposresidualasideleg-1
+title: 'Debt reduction: NakayamaTateNonposResidualASideLeg — 3 set_option, 4 erw: API-lemma coeff rfl; settle primal-match
+  flag; restructure leg erw'
+status: complete
+priority: default
+depends_on: []
+summary: 'Landed module has 3 core `backward.isDefEq.respectTransparency=false` flags (on cofinalNonposASideOrdinarySquare/PrimalMatch/Leg)
+  and 4 `erw` sites (2 on the leg proof), 0 `change`. The highest-yield honest win is porting the already-landed, flag-free
+  coefficient bullet of the sibling `cofinalNonposResOrdinarySquare` into `cofinalNonposASideOrdinarySquare` (uses the post-landing
+  API lemma `cofinalNonposResCoeffIso_hom_apply_coe`), dropping that flag outright (-1). `cofinalNonposASidePrimalMatch`''s
+  flag is currently an UNANNOTATED declared seam — the ledger gap — so it must be dropped or annotated. The leg''s flag is
+  already annotated (construction); its 4 erw carry the call-site layer-topology instance and need a restated API lemma or
+  pointwise-to-functorial restructuring, else they stay as counted, documented debt. Exit: module green, GATE PASS, hidden
+  ours 0, counts strictly lower or every remaining site ledger-held, change not higher, sigdiff rule 5 OK.'
+description: |
+  # Debt reduction — CFT/ClassFormations/NakayamaTateNonposResidualASideLeg.lean
+
+  **Task id:** `port-debt-classformations-nakayamatatenonposresidualasideleg-1`
+  **Module:** `CFT.ClassFormations.NakayamaTateNonposResidualASideLeg` (`CFT/ClassFormations/NakayamaTateNonposResidualASideLeg.lean`, 412 lines, landed on `port/cft`).
+
+  **Counts before (this file, measured):** 3 core scoped `set_option` (all `backward.isDefEq.respectTransparency=false`), 4 `erw` sites (2 lines × 2 lemmas), 0 `change`. Excluded (not core): one `set_option linter.unusedDecidableInType false in` at line 101 — a `linter.*` option, not counted.
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and reduction is NOT hiding the debt — a site is reduced only when the line is gone AND the proof is honest at standard transparency.
+
+  **The no-hiding test (a change is a reduction only if ALL hold):**
+  - The `set_option … in` line or the `erw` is actually gone (not swapped for the other, not moved onto a definition, no file-level option, no `sorry`).
+  - The `change` count does NOT rise (the dashboard counts `change` as soft debt); no `change`/`show`-only defeq bridge.
+  - No `simp`/`unfold` of one of OUR defs that seamcheck then reports as a hidden `ours` seam.
+  - The statement/hypotheses are untouched: `port_gate_check.py sigdiff port/cft` on the module prints `rule 5 OK`.
+  - Any site that stays ends with a reason the ledger can hold: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose cited definitions each have a `dashboard/definitions/` verdict.
+
+  ## Inventory
+
+  | line | declaration | kind | why the proof needs it | honest fix |
+  |---|---|---|---|---|
+  | 187 | `cofinalNonposASideOrdinarySquare` | respectTransparency=false | coefficient bullet of `groupCohomology.map_congr` closes by `· rfl`, unfolding the structure-built `cofinalNonposResACoeffIso` (abbrev → `cofinalNonposResCoeffIso`) + `infTransCoeffIso` endpoints | port the flag-free bullet from the sibling `cofinalNonposResOrdinarySquare`, using `cofinalNonposResCoeffIso_hom_apply_coe` + `infTransCoeffIso_hom_hom_apply_coe`; delete the flag |
+  | 253 | `cofinalNonposASidePrimalMatch` | respectTransparency=false | object-junction defeq (`tateCohomologyFunctor`.obj/.mapIso vs `finiteLayerSystem`/`groupCohomology`) threaded through `_comp_isoGroupCohomology` restatements, degree casts, and a terminal `rw [cofinalNonposASideOrdinarySquare]; rfl`. **UNANNOTATED declared seam — the ledger gap.** | drop (the three wrappers are now tagged) or annotate (`upstream` if Mathlib-only needs_ours; else `construction`) |
+  | 344 | `cofinalNonposASideLeg` | respectTransparency=false | pointwise proof; after `ext χ; ext y` the residual `PontryaginDual.map` coercions carry the call-site layer topology instance; flag supports the terminal `exact`. **Already annotated** construction, needs [finiteHeartAInflationCMH, pontryaginDualLayerCongr, tateSurjInflation] (all verdicted) | §13 functorial restructuring (dualize the primal match via `PontryaginDual.map` functoriality) or leave annotated |
+  | 408 | `cofinalNonposASideLeg` | erw (`PontryaginDual.map_apply`) | `rw` misses `((PontryaginDual.map ?f) ?x) ?y` — the `PontryaginDual.map` coercion carries the layer topology instance; q̄-inflation leg | composite rfl API lemma at the goal's spelling, then `sweep_erw.py` |
+  | 408 | `cofinalNonposASideLeg` | erw (`layerHomToMulCont_apply`) | chains off the instance-carrying term from the first rewrite on the line | subsumed by the composite API lemma / sweep |
+  | 409 | `cofinalNonposASideLeg` | erw (`PontryaginDual.map_apply`) | same, coefficient-reconciliation leg | same composite API lemma / sweep |
+  | 409 | `cofinalNonposASideLeg` | erw (`layerHomToMulCont_apply`) | chains off the preceding rewrite | subsumed |
+
+  **Existing ledger state (cite, do not re-spend):**
+  - `annotations.json`: `…::respectTransparency=false::cofinalNonposASideLeg` (construction, task l64-2) and `…::cofinalNonposASideOrdinarySquare` (construction, needs cofinalNonposResCoeffIso, task l64-2). **No entry for `cofinalNonposASidePrimalMatch`** — that is the gap.
+  - `dashboard/definitions/` verdicts that apply here: `cofinalNonposASideFactorIso` (tagged), `cofinalNonposASideFactor` (tagged), `cofinalNonposATransition` (tagged), `cofinalNonposReducedATransition` (tagged), `finiteHeartAInflation` (tagged), `finiteHeartAInflationCMH` (api-lemma), `pontryaginDualLayerCongr` (api-lemma), `tateSurjInflation` (api-lemma), `layerHomToMulCont` (tagged), **`cofinalNonposResCoeffIso` (api-lemma, 2026-10-08 — POST-dates this module, and its `tried` entry shows the exact coefficient-bullet fix on the sibling square; this is what makes Group A possible)**.
+
+  ## Grouped plan (ordered by yield)
+
+  **Group A — cofinalNonposASideOrdinarySquare (line 187). Highest yield, lowest risk, do first.**
+  The sibling `cofinalNonposResOrdinarySquare` (`CFT/ClassFormations/NakayamaTateNonposResidualCSideOrdinarySquare.lean`) is structurally identical and already FLAG-FREE. Port its coefficient bullet:
+  ```
+  · simp only [Rep.hom_comp_toLinearMap, Rep.resMap_hom_toLinearMap, fixedIncl_hom_toLinearMap]
+    refine DFunLike.ext _ _ fun x => ?_
+    refine Subtype.ext ?_
+    simp only [LinearMap.comp_apply, Representation.IntertwiningMap.toLinearMap_apply,
+      Rep.hom_id, Representation.IntertwiningMap.id_apply, Submodule.coe_inclusion]
+    exact (infTransCoeffIso_hom_hom_apply_coe A _ _ _ _).trans
+      ((cofinalNonposResCoeffIso_hom_apply_coe A W.obj V.obj hVW W.property x).trans
+        (infTransCoeffIso_hom_hom_apply_coe A _ _ _ x).symm)
+  ```
+  (adapt arg order to this file: the larger subgroup is `W.obj`, so it comes first; `hVW : V.obj ≤ W.obj`, `W.property : IsFixedBy A W.obj`). Delete the `set_option` at line 187. Remove the `cofinalNonposASideOrdinarySquare` entry from `annotations.json`. Expected: set_option 3 → 2.
+
+  **Group B — cofinalNonposASidePrimalMatch (line 253). The ledger gap, do second.**
+  After Group A (its rewrite target is now proof-local-clean; the statement is unchanged so `rw [cofinalNonposASideOrdinarySquare …]` still fires). Try removing the flag — the three wrappers it rides are all tagged now, so like the `Duality.PresentationHomologyIso` relocations the body may compile at default. Three outcomes: (a) build + `.implicit` re-check both pass → flag gone; (b) build passes, re-check FAILs with Mathlib-only needs_ours → remove the dead flag, write `upstream` naming the reported Mathlib object-junction decls; (c) build needs it → keep, write `construction` citing verdicted wrappers. Any outcome closes the gap.
+
+  **Group C — cofinalNonposASideLeg flag + 4 erw (lines 344, 408, 409). Lower confidence, do third.**
+  Root cause of the erw: `PontryaginDual.map`'s coercion carries the call-site layer topology instance. Option 1 (§10): add a composite rfl API lemma `PontryaginDual.map_layerHomToMulCont_apply` in the `layerHomToMulCont` defining module (`CFT/ProfiniteCohomology/PontryaginColimitLimit.lean`) carrying the layer topology as instance args at the goal's exact spelling, so plain `rw`/`simp` fires and both erw lines fall. Option 2 (§13): dualize `cofinalNonposASidePrimalMatch` functorially via `PontryaginDual.map_comp`/`map_congr` rather than going fully pointwise, removing the erw (and perhaps the flag). After tags/API lemmas land, run `sweep_erw.py` once to demote. If neither lands in budget, leave the 4 erw and the already-annotated flag as documented, irreducible-this-round debt.
+
+  ## Procedure
+
+  1. Read TechDebt.md Part I §8 (Defeq & transparency, ~934), §10 (`erw`, ~1664), §13 (proof golf) FIRST, and Part III §F40 (~5904) for the no-hiding policy.
+  2. Work group by group in order A → B → C. Budget: ≤ 25 tool calls per definition (PORT_STANDARD §3).
+  3. After EACH group: `lake build CFT.ClassFormations.NakayamaTateNonposResidualASideLeg`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.NakayamaTateNonposResidualASideLeg` and read the `hidden`/`declared` rows plus every row's `needs`/`needs_ours` for this module's declarations.
+  4. For every definition you newly tag or give an API lemma: write one `dashboard/definitions/CFT.ClassFormations.<def>.json` verdict file with `task: port-debt-classformations-nakayamatatenonposresidualasideleg-1`, the `tried` entry (fix + outcome + seamcheck evidence), `reason`, and `date`. (Group A needs NO new verdict — it consumes the existing `cofinalNonposResCoeffIso` api-lemma verdict; cite it in notes. Group C's composite API lemma is a new lemma, not a tag — a verdict is needed only if you tag a definition.)
+  5. `sweep_erw.py run --files CFT/ClassFormations/NakayamaTateNonposResidualASideLeg.lean` is allowed ONLY AFTER tags/API lemmas land, to demote what they freed — never as the first move.
+  6. Before reporting, run the gate as the orchestrator does when the module has ours-bearing FAIL rows: `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (F42), and `python3 scripts/port_gate_check.py sigdiff port/cft` for `rule 5 OK`.
+
+  ## Exit criteria
+
+  - Module green (`lake build` clean, 0 warnings).
+  - GATE PASS (orchestrator-style, cache=none).
+  - Hidden `ours` = 0 (and list every undeclared row with a non-empty `needs_ours` from the seamcheck JSON — F43 — before and after; there should be none).
+  - `set_option` and `erw` counts strictly lower than before, OR every remaining site annotated with a cause the ledger can hold (`upstream` Mathlib decl, or `construction` with verdicts). In particular `cofinalNonposASidePrimalMatch` MUST end annotated or flag-removed.
+  - `change` count not higher than 0.
+  - sigdiff vs `port/cft`: `rule 5 OK`.
+  - Notes record before/after counts (set_option, erw, change) and a per-site outcome table (reduced / annotated-upstream / annotated-construction / irreducible-this-round), plus the seamcheck before/after `needs_ours` for each declaration.
+  - A `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out
+
+  Commit the green work (branch off `port/cft`; do not merge), leave the task status open, and write `notes:` capturing: which groups landed, current set_option/erw/change counts, the seamcheck state of each declaration (declared/hidden, needs_ours), and the exact next step. Never leave the module red or a half-removed flag — if a group does not close, revert that group's edit so the module stays green before committing.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/NakayamaTateNonposResidualASideLeg.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 4, "change": 0, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-08, worktree_000603). Counts before -> after (this file): core set_option 3 -> 1,
+  erw 4 -> 0, change 0 -> 0 (respectTransparency 3 -> 1). sigdiff vs port/cft: rule 5 OK. Gate
+  (PORT_GATE_SEAM_CACHE=none): GATE PASS, 10 theorems, hidden ours 0, declared ours 0.
+
+  Per-site outcome:
+  | site | decl | outcome |
+  |---|---|---|
+  | l.187 flag | cofinalNonposASideOrdinarySquare | REMOVED (Group A: coefficient bullet ported from the sibling cofinalNonposResOrdinarySquare via infTransCoeffIso_hom_hom_apply_coe + cofinalNonposResCoeffIso_hom_apply_coe; cites cofinalNonposResCoeffIso api-lemma verdict, l56-2). Row still FAILs .implicit on 6 convention-set Mathlib constants (LinearMap.ofClass, IntertwiningMap.comp/id, Submodule.inclusion/subtype, LinearMap.codRestrict) -> RELOCATED: annotation re-keyed to `<Module>::upstream::cofinalNonposASideOrdinarySquare` (rule 6). needs_ours before [cofinalNonposResCoeffIso], after []. |
+  | l.253 flag | cofinalNonposASidePrimalMatch | KEPT, gap closed: annotated `cause: upstream` (needs tateCohomologyFunctor, tateComplexFunctor, homologyFunctor, TateCohomology.isoGroupCohomology, groupCohomology.functor). Build needs it: without it `simp only [Category.assoc, Iso.inv_hom_id…]` cannot reassociate/cancel the TGI inv/hom pairs (objects spelled `tateCohomology X n` vs `(tateCohomologyFunctor n).obj X`) and the final `rw [cofinalNonposASideOrdinarySquare …]` fails. needs_ours [] before and after (uncaptured superset, no CFT constant). |
+  | l.344 flag | cofinalNonposASideLeg | REMOVED and the row now PASSES .implicit (seam gone; construction annotation deleted). Note: the flag was already not build-load-bearing (file compiled without it, erw kept); it only declared the seam. needs_ours before [finiteHeartAInflationCMH, pontryaginDualLayerCongr, tateSurjInflation]; after removing the erw via simp it was [pontryaginDualLayerCongr]; final: row OK. |
+  | l.408/409 erw x4 | cofinalNonposASideLeg | REMOVED: two private `fun _ _ => rfl` evaluation lemmas stated at the leg's exact spelling (cofinalNonposASideLeg_lhs_apply: PontryaginDual.map (finiteHeartAInflationCMH …) χ y = χ (ofAdd (inf.hom (toAdd y))), with the MonoidHom ascription at the tateCohomologyFunctor-object types; cofinalNonposASideLeg_rhs_apply: the whole RHS `(tau2.comp (pdlc …).symm.toMonoidHom) χ y` = χ (ofAdd (primal-match composite)) ). Proof is now `rw [lhs_apply, rhs_apply, happ]`. |
+  No definition tagged; no new verdict file (the rfl lemmas are module-local evaluation lemmas, rfl-api bucket).
+
+  Lessons:
+  - Next time an `erw` sits on a pointwise Pontryagin-dual goal whose coercion carries a different object spelling (`tateCohomology X n` vs `(tateCohomologyFunctor n).obj X`), write a private `∀ χ y, … := fun _ _ => rfl` evaluation lemma by copying the statement's own LHS/RHS (with a `(… : A →* B)` ascription at the statement's types when the statement coerces a ContinuousMonoidHom); plain `rw` then fires, and evaluating the WHOLE side at once (not piecewise via simp of the wrapper's API lemmas) is what removed the last `ours` need (pontryaginDualLayerCongr).
+  - Next time, test each `respectTransparency` flag for build-load-bearing-ness first (`lake env lean` on the file, ~5 s): this leg's flag was dead at build level and only declared a seam; it is the seam (seamcheck), not the build, that decides what the fix must reach.
+  - Watch for seamcheck's `weak_markers` text match: a comment containing the word `erw` is reported as an erw marker; phrase comments without the bare token.
+  - When a flag falls but the row still FAILs on convention-only constants, rule 6 forbids deleting the annotation: re-key it to `<Module>::upstream::<decl>` (the gate ignores non-ours rows, so nothing else checks this).
+  harvested: port-slab-19-finalize

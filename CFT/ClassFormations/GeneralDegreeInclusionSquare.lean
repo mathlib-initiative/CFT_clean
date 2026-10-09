@@ -57,10 +57,6 @@ section Layer
 variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
   [IsTopologicalGroup G] [CompactSpace G] {A : Rep k G}
 
--- Declared upstream seam: the components of Mathlib's `TateCohomology.isoGroupHomology` land in
--- `(groupHomology.functor k _ n).obj X`, read as `groupHomology X n` only by unfolding
--- `groupHomology.functor` (dashboard/annotations.json).
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Range form of the general-degree inclusion naturality square**
 (`\label{cf:flexibility}`, general-degree inclusion naturality square, `i ≤ -2`).
 
@@ -90,24 +86,20 @@ theorem tateNegPresentation_inclusion_range (F : FlexibleFamily A)
   set pU := (tateNegLayerPresentation (A := A) U i n hmn).hom.hom with hpU
   set pInv := (tateNegLayerPresentation (A := A) U i n hmn).inv.hom with hpInv
   set pR := (tateNegIsoHomology (F.residualRep U) i n hmn).hom.hom with hpR
-  set pRinv := (tateNegIsoHomology (F.residualRep U) i n hmn).inv.hom with hpRinv
   -- The naturality square as a `LinearMap` identity `pU ∘ a = b ∘ pR`.
   have hsq : pU ∘ₗ a = b ∘ₗ pR := by
     have := tateNegLayerPresentation_inclusion_conj (A := A) F U i n hmn
-    have h2 := congrArg CategoryTheory.ConcreteCategory.hom this
-    simpa [ha, hb, hpU, hpR, ModuleCat.hom_comp, tateNegLayerPresentation_hom] using h2
-  -- `pInv ∘ pU = id` and `pR` is surjective (`pR ∘ pRinv = id`).
+    have h2 := congrArg ModuleCat.Hom.hom this
+    rw [ModuleCat.hom_comp, ModuleCat.hom_comp, ← ha, ← hb, ← hpU, ← hpR] at h2
+    exact h2
+  -- `pInv ∘ pU = id` and `pR` is surjective (it is an isomorphism).
   have hpInvpU : pInv ∘ₗ pU = LinearMap.id := by
     have := (tateNegLayerPresentation (A := A) U i n hmn).hom_inv_id
-    have h2 := congrArg CategoryTheory.ConcreteCategory.hom this
-    simpa [hpU, hpInv, ModuleCat.hom_comp, ModuleCat.hom_id] using h2
-  have hpRsurj : Function.Surjective pR := by
-    have := (tateNegIsoHomology (F.residualRep U) i n hmn).inv_hom_id
-    have h2 := congrArg CategoryTheory.ConcreteCategory.hom this
-    have hid : pR ∘ₗ pRinv = LinearMap.id := by
-      simpa [hpR, hpRinv, ModuleCat.hom_comp, ModuleCat.hom_id] using h2
-    exact fun y => ⟨pRinv y, by
-      have := LinearMap.congr_fun hid y; simpa using this⟩
+    have h2 := congrArg ModuleCat.Hom.hom this
+    rw [ModuleCat.hom_comp, ModuleCat.hom_id, ← hpU, ← hpInv] at h2
+    exact h2
+  have hpRtop : LinearMap.range pR = ⊤ := by
+    rw [hpR]; exact ModuleCat.range_eq_top_of_epi _
   -- Rewrite `a = pInv ∘ b ∘ pR`.
   have ha' : a = pInv ∘ₗ (b ∘ₗ pR) := by
     have : pInv ∘ₗ (pU ∘ₗ a) = pInv ∘ₗ (b ∘ₗ pR) := by rw [hsq]
@@ -117,17 +109,13 @@ theorem tateNegPresentation_inclusion_range (F : FlexibleFamily A)
       _ = pInv ∘ₗ (b ∘ₗ pR) := this
   -- Compute the range.
   rw [ha', LinearMap.range_comp, LinearMap.range_comp,
-    LinearMap.range_eq_top.mpr hpRsurj, Submodule.map_top]
+    hpRtop, Submodule.map_top]
 
--- Long proof (≈45 lines). Necessary? Mostly: it is the iso-transport bookkeeping of
--- `tateNegLayerPresentation` (two inverse identities, injectivity) plus a two-level `⨅`
--- membership chase; the mathematics is two lines. General lemma? The transport is an instance
--- of `Submodule.map_iInf` along `Iso.toLinearEquiv`; not attempted here (the composites go
--- through the `.types` seam below, and the chase is short). Strategy: direct, not circular.
--- Declared upstream seam: the components of Mathlib's `TateCohomology.isoGroupHomology` land in
--- `(groupHomology.functor k _ n).obj X`, read as `groupHomology X n` only by unfolding
--- `groupHomology.functor` (dashboard/annotations.json).
-set_option backward.isDefEq.respectTransparency.types false in
+-- Proof length ≈37 lines (under the 40-line threshold): iso-transport bookkeeping of
+-- `tateNegLayerPresentation` (one inverse identity, injectivity from `Mono`) plus a two-level
+-- `⨅` membership chase. The composites are read at `groupHomology X n` by
+-- `rw [ModuleCat.hom_comp]` on `ModuleCat.Hom.hom` (not `simpa` on `ConcreteCategory.hom`),
+-- so no transparency flag is needed.
 /-- **Covering consequence of the general-degree inclusion square** (reduction to
 the honest homology carrier; `\label{cf:flexibility}`, general-degree inclusion
 naturality square, `i ≤ -2`).
@@ -174,17 +162,14 @@ theorem iInf_tateProfiniteTransition_range_le_inclusion [TotallyDisconnectedSpac
           ((tateCohomologyFunctor i).map (F.inclusion U)).hom := by
   set pU := (tateNegLayerPresentation (A := A) U i n hmn).hom.hom with hpU
   set pInv := (tateNegLayerPresentation (A := A) U i n hmn).inv.hom with hpInv
-  -- `pInv ∘ pU = id` and `pU ∘ pInv = id`.
-  have hpInvpU : pInv ∘ₗ pU = LinearMap.id := by
-    have := (tateNegLayerPresentation (A := A) U i n hmn).hom_inv_id
-    have h2 := congrArg CategoryTheory.ConcreteCategory.hom this
-    simpa [hpU, hpInv, ModuleCat.hom_comp, ModuleCat.hom_id] using h2
+  -- `pU ∘ pInv = id`, and `pU` is injective (it is an isomorphism).
   have hpUpInv : pU ∘ₗ pInv = LinearMap.id := by
     have := (tateNegLayerPresentation (A := A) U i n hmn).inv_hom_id
-    have h2 := congrArg CategoryTheory.ConcreteCategory.hom this
-    simpa [hpU, hpInv, ModuleCat.hom_comp, ModuleCat.hom_id] using h2
+    have h2 := congrArg ModuleCat.Hom.hom this
+    rw [ModuleCat.hom_comp, ModuleCat.hom_id, ← hpU, ← hpInv] at h2
+    exact h2
   have hpUinj : Function.Injective pU :=
-    Function.LeftInverse.injective (g := pInv) (LinearMap.congr_fun hpInvpU)
+    LinearMap.ker_eq_bot.mp (by rw [hpU]; exact ModuleCat.ker_eq_bot_of_mono _)
   -- `map pU (range inclusion) = range b`.
   have hmapincl :
       Submodule.map pU
@@ -210,12 +195,9 @@ theorem iInf_tateProfiniteTransition_range_le_inclusion [TotallyDisconnectedSpac
     rw [← hrng]
     exact Submodule.mem_map_of_mem (hx' V hVU)
   -- Apply `H`, then transport back through `pU`.
-  have hin : pU x ∈ Submodule.map pU
-      (LinearMap.range
-        ((tateCohomologyFunctor i).map (F.inclusion U)).hom) := by
-    rw [hmapincl]; exact H hmid
-  obtain ⟨z, hz, hzeq⟩ := hin
-  exact (hpUinj hzeq) ▸ hz
+  rw [← Submodule.comap_map_eq_of_injective hpUinj
+    (LinearMap.range ((tateCohomologyFunctor i).map (F.inclusion U)).hom), hmapincl]
+  exact Submodule.mem_comap.mpr (H hmid)
 
 end Layer
 

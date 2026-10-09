@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.Foundations.tateEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Experiment: `@[implicit_reducible]` on `tateEquiv` (with chainEquiv tagged).",
+   "outcome": "Clears needs_ours, but `tateEquiv` is a degree-wise `match` gluing two equivalences, not a transparent `X.of` wrapper (a def-level marker there is §P3 debt); reverted.",
+   "evidence": ".lake/seams3.json: isZero_tateCohomology_model_iff needs_ours = []."
+  },
+  {
+   "fix": "API lemmas `tateEquiv_ofNat_apply` / `tateEquiv_negSucc_apply` (proved by the equation lemma, `rw [tateEquiv]`), used in `isZero_tateCohomology_model_iff` through local `have e (y) : tateEquiv A H (Int.ofNat m + 1) y = … := tateEquiv_ofNat_apply A H (m + 1) y` at the `i + 1` index spellings produced by `subst`.",
+   "outcome": "WORKS. No tag on `tateEquiv`; the theorem's flag is removed and `tateEquiv` is no longer load-bearing. A direct `rw [tateEquiv_ofNat_apply A H (m + 1)]` does not match `tateEquiv A H (Int.ofNat m + 1)` (`Did not find an occurrence of the pattern`), hence the index-spelling `have`s.",
+   "evidence": ".lake/seams5.json: every row of CFT.Foundations.FiniteRepZeroModelTate has needs_ours = []; `lake build CFT.Foundations.FiniteRepZeroModelTate` green."
+  }
+ ],
+ "reason": "Not a wrapper (degree-wise match); consumers use the `_apply` API lemmas, which are proved through the equation lemma.",
+ "task": "port-debt-foundations-finiterepzeromodeltate-1",
+ "date": "2026-10-07"
+}

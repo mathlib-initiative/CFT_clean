@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.ladderThetaA",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added `ladderThetaA_apply` (rfl-api: `ladderThetaA V x = thetaLeZeroCts … V.eSrcA (V.eSrcA.symm x)`) and repointed `ladderSquareIota` / `ladderThetaA_deltaDegreeBridge` / `ladderSquare2` from `simp only [ladderThetaA, AddMonoidHom.coe_comp, …]` to `rw [ladderThetaA_apply]`",
+   "outcome": "seam removed",
+   "evidence": "seamcheck CFT.Duality.GeneralBijectivityLadder (python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Duality.GeneralBijectivityLadder): before needs_ours of ladderSquareJ/ladderSquareIota/ladderThetaF_bijective/ladderThetaR_bijective/ladderThetaA_deltaDegreeBridge/ladderSquare2 = {ladderThetaA, ladderThetaF, ladderThetaR, ladderMapGrho, ladderMapGpi, ladderMapF2, LevelCompactSES.delta, dualLevelCompactSES, tateDual}; after: needs_ours = [] for every theorem of the module"
+  }
+ ],
+ "reason": "`AddMonoidHom.comp` of `thetaLeZeroCtsHom` with `eSrcA.symm.toAddMonoidHom`: the evaluation lemma is the consumer API (unfolding it would still leave `AddEquiv.toAddMonoidHom` to unfold).",
+ "task": "port-duality-l75-1",
+ "date": "2026-10-07"
+}

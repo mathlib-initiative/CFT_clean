@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.DeflCupGenuineAt",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the def (CFT/ClassFormations/DeflationCupProjectionGenuine.lean)",
+   "outcome": "nakayamaPairing_deflGenuine_eq (FiniteNakayamaTatePontryaginNatDeflGenuineCup) no longer lists it in needs_ours (only Mathlib's AddMonoidHom.toMultiplicative / LinearMap.toAddMonoidHom remain)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 5 --out .lake/seams5.json <the 5 l62-1 modules> (before/after the tag); lake build green"
+  }
+ ],
+ "reason": "transparent wrapper: a predicate whose body is the ∀-statement; consumers apply hypotheses of it (same idiom and verdict as `DeflCupAt` and `DeflCupGenuineAt'`)",
+ "task": "port-classformations-l62-1",
+ "date": "2026-10-07"
+}

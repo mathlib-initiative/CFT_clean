@@ -1,0 +1,98 @@
+schema_version: '1'
+id: port-debt-finitereciprocity-inflation-1
+title: 'Debt reduction: CFT.FiniteReciprocity.Inflation — 3 set_option, 0 erw: re-verify/refresh 2 upstream + 1 construction
+  respectTransparency flags, remove only if an upstream/junction lemma lands'
+status: complete
+priority: default
+depends_on: []
+summary: 'The module was already reduced in task port-finitereciprocity-l49-1 (2026-10-06): every wrapper def on the proof
+  paths is tagged @[implicit_reducible] (invariantsQuotientIso/Id, deflation, tateInf2/Gen, tateInfZ2, qzModInf1, qzModQuotInvIso,
+  the six coefficient isos, Foundations.tateH0Norm/tateCohomologyIsoNormQuotient) and all 3 remaining `backward.isDefEq.respectTransparency
+  false` flags each carry an annotation. Net-removal yield is LOW: two are pure Mathlib object seams (groupCohomology.shortComplexH0
+  on inf_zero_eq; Rep.quotientToInvariantsFunctor on deltaIso_comm_infl) and one is a construction seam on the untaggable
+  CFT.Cup.tateCup (infl_cup). There are 0 erw and 12 change. Realistic work: re-run seamcheck, confirm hidden ours = 0, refresh
+  the 3 annotations with current evidence, and remove a flag only if a new upstream lemma or a legitimate goal-spelling junction
+  lemma now makes the proof honest at default transparency. An idle slot is better spent on a module that still carries ours-seams;
+  this one is near its honest floor.'
+description: |
+  # Debt-reduction task `port-debt-finitereciprocity-inflation-1`
+
+  **Module:** `CFT/FiniteReciprocity/Inflation.lean` (landed, 1565 lines) on local ref `port/cft`, repo `/home/edison/workspace/CFT_clean`.
+
+  **Counts before (grep of the three patterns on `port/cft`):** core `set_option … in` (NOT `linter.*`) = **3** (all `backward.isDefEq.respectTransparency false` at L160/L838/L1266, none `.types`, none `maxHeartbeats`/`maxRecDepth`); `erw` = **0**; `change` tactics = **12** (L251,266,277,279,822,889,950,1045,1129,1135,1180,1186). (There is also one `set_option linter.unusedDecidableInType false in` at L1048 — excluded, it is a linter flag.)
+
+  **Edison's principle (F40, 2026-10-03):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and **reduction is NOT hiding the debt** — a site counts as reduced only when the flag/`erw` line is *gone* and the proof is honest at standard transparency.
+
+  **The no-hiding test (a change is rejected if it does any of these):**
+  - Replaces a flag with a `change`/`show`-only bridge — the dashboard counts `change` as soft debt, so this module's `change` count (**12**) must **not** rise.
+  - Swaps an `erw` for a flag or a flag for an `erw`.
+  - Moves a marker onto a definition (def-level markers are §P3 debt), or `simp`/`unfold`s one of our own `def`s so seamcheck then reports a hidden `ours` seam.
+  - Uses a file-level option, or a `sorry`.
+  - Changes any statement or hypothesis — `python3 scripts/port_gate_check.py sigdiff port/cft CFT/FiniteReciprocity/Inflation.lean` (run from the repo root; it compares the working tree against `port/cft:<file>`) must print `rule 5 OK`. NOTE: the gate tool is at `scripts/port_gate_check.py` (NOT `dashboard/tools/`), and the module path argument is REQUIRED — `sigdiff port/cft` with no file vacuously checks 0 files and passes.
+
+  ## Honest status going in (read this first)
+
+  This module was **already reduced** in task `port-finitereciprocity-l49-1` (2026-10-06). Every wrapper `def` on the three proof paths is already tagged `@[implicit_reducible]` with a `dashboard/definitions/` verdict (`invariantsQuotientIso`, `invariantsQuotientId`, `invariantsQuotientBwd`, `deflation`, `tateInf2`, `tateInf2Gen`, `tateInfZ2`, `qzModInf1`, `qzModQuotInvIso`, `qzModInvEquiv`, `qrepQuotInvIso`, `qrepInvEquiv`, `zrepQuotInvIso`, `zrepInvEquiv`, plus the imported `nakayamaCup`, and the Foundations wrappers `tateH0Norm`, `tateCohomologyIsoNormQuotient`). The verdict files live under the `CFT.FiniteReciprocity.` / `CFT.Cup.` / `CFT.Foundations.` prefixes (the module's own prefix on these wrappers is `CFT.FiniteReciprocity`, not `CFT.FiniteReciprocity.Inflation`); `nakayamaCup` is imported, not defined here. All **3** remaining flags already carry an annotation in `dashboard/annotations.json` (keys `CFT.FiniteReciprocity.Inflation::backward.isDefEq.respectTransparency=false::{inf_zero_eq, infl_cup, deltaIso_comm_infl}`). So the **ours** seam is already 0; the realistic deliverable is to **re-verify** each annotation under current Mathlib master, **refresh** it with fresh seamcheck evidence, and remove a flag **only** if a new upstream lemma — or a legitimate goal-spelling junction lemma — now makes the proof honest at default transparency. Expected net removals: low (possibly zero). If you confirm nothing is removable, the honest outcome is: hidden ours still 0, the 3 annotations refreshed, GATE PASS.
+
+  ## Inventory
+
+  | Line | Declaration | Kind | Existing annotation | Why the flag is load-bearing |
+  |---|---|---|---|---|
+  | 160 | `inf_zero_eq` (theorem) | respectTransparency | `upstream`, needs `groupCohomology.shortComplexH0` | After `cancel_mono (shortComplexH0 B₀).f`, `rw [Category.assoc, groupCohomology.map_H0Iso_hom_f …]` matches `(H0Iso B₀).hom`'s target object against `(shortComplexH0 B₀).X₂` only after unfolding Mathlib's `shortComplexH0`. Load-bearing set Mathlib-only. |
+  | 838 | `infl_cup` (theorem) | respectTransparency | `construction`, needs `CFT.Cup.tateCup` | Both cups via `tateCup_explicit_p0` + a closing `change` (L950) to explicit `tateCocycleClass`; the relaxed defeq runs through `CFT.Cup.tateCup`, verdict `difficult` (body `(exists_unique_isTateCup).exists.choose`, untaggable). |
+  | 1266 | `deltaIso_comm_infl` (theorem) | respectTransparency | `upstream`, needs `Rep.quotientToInvariantsFunctor` (+ `Representation.Equiv.symm`, `LinearMap.ofClass`, `Submodule.topEquiv`, `Equiv.trans`) | Final `rw [reassoc_of% hnat, hcomm]` / `reassoc_of% hnatT` / `reassoc_of% hC` identify objects of `(qSES G).map (Rep.quotientToInvariantsFunctor (k := ℤ) H)` vs `Zrep.quotientToInvariants H`, unfolding Mathlib's `quotientToInvariantsFunctor`. Ours part (six coeff isos) already gone (tagged). |
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group A — `inf_zero_eq` (L160): Mathlib `shortComplexH0` object seam.** Highest yield (smallest proof, one Mathlib lemma). Try a local `@[simp]` junction lemma restating the cancel_mono composite at the `(shortComplexH0 B₀).X₂` spelling so `map_H0Iso_hom_f` fires at default transparency; drop the flag; build + seamcheck. The true cure is a Mathlib `shortComplexH0_X₂`/`H0Iso` apply lemma (not ours). If not removable, refresh the `upstream` annotation.
+
+  **Group B — `deltaIso_comm_infl` (L1266): Mathlib `Rep.quotientToInvariantsFunctor` object junction.** Second. Try a local `@[simp]` junction lemma identifying `((qSES G).map (quotientToInvariantsFunctor H)).Xᵢ` with the `quotientToInvariants` spelling so the `reassoc_of%` rewrites fire at default transparency. Recurring Mathlib-design seam (shared with `ClassFormations.IhomDimShiftDeflationDelta`, `TateProfiniteSeamZeroDeltaLayerIndep`); true cure is upstream `quotientToInvariantsFunctor_obj` reducible. If not removable, refresh the `upstream` annotation.
+
+  **Group C — `infl_cup` (L838): construction seam on untaggable `CFT.Cup.tateCup`.** Lowest. `tateCup` cannot be tagged (Exists.choose). Only honest lever: extend `tateCup_explicit_p0` / add a `tateCocycleClass`-level junction lemma so the closing L950 `change` becomes a plain `rw`/`simp` at default transparency, letting the flag drop **without adding any new `change`/`show`**. If out of reach, keep the `construction` annotation citing `dashboard/definitions/CFT.Cup.tateCup.json` (verdict `difficult`).
+
+  ## Procedure
+
+  1. **Read first:** TechDebt `Part I §8` (Defeq & transparency, ~L928–1588), `§10` (erw, ~L1616–1824), `§13` (proof golf, ~L1825–2105), and `Part III §F40` (the policy). Read the three existing annotation entries and the cited verdict files (`invariantsQuotientIso`, `invariantsQuotientId`, `tateInf2*`, `qzMod*`, `nakayamaCup`, `Foundations.tateH0Norm`, `Foundations.tateCohomologyIsoNormQuotient`, `CFT.Cup.tateCup`).
+  2. **Baseline:** `lake build CFT.FiniteReciprocity.Inflation`; then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.FiniteReciprocity.Inflation`. Read hidden vs declared rows: confirm **hidden `ours` = 0**, record the declared count (expect 3), and list any undeclared rows with a non-empty `needs_ours` (§F43). Record the before counts (3 set_option / 0 erw / 12 change) from `grep -c`.
+  3. **Work group by group** (A, then B, then C) under PORT_STANDARD §3's **≤ 25 tool calls per definition** budget. After each group: `lake build CFT.FiniteReciprocity.Inflation` + the seamcheck command above; read hidden/declared and confirm hidden `ours` stayed 0.
+  4. **Verdicts:** write one `dashboard/definitions/<Def>.json` per *newly* tagged or API-lemma definition you add, with `"task": "port-debt-finitereciprocity-inflation-1"`. (The existing wrapper verdicts already exist; do not spend budget re-deriving them — cite them.)
+  5. **`sweep_erw.py`:** there are **0 erw** in this module, so `python3 dashboard/tools/sweep_erw.py run --files CFT/FiniteReciprocity/Inflation.lean` is a no-op here; only run it (and only *after* tags/API lemmas land) if your work newly frees an `erw`, which is not expected.
+  6. **Annotations:** for every flag that stays, ensure its `annotations.json` entry is present and current — an `upstream` entry naming the Mathlib declaration, or a `construction` entry whose definitions have verdicts. Refresh the needs-sets / notes from this run's seamcheck.
+
+  ## Exit criteria
+
+  - Module green (`lake build CFT.FiniteReciprocity.Inflation`, 0 warnings).
+  - **GATE PASS** — `python3 scripts/port_gate_check.py sigdiff port/cft CFT/FiniteReciprocity/Inflation.lean` (run from the repo root) prints `rule 5 OK`. The module-file argument is required; omitting it checks 0 files and passes vacuously.
+  - Hidden `ours` seams = **0** (baseline-relative; also list any undeclared rows with non-empty `needs_ours`).
+  - `set_option` and `erw` counts **strictly lower** OR every remaining site annotated with a cause the ledger can hold (the 3 entries present and refreshed).
+  - `change` count **≤ 12** (not higher).
+  - Notes record before/after counts and a **per-site outcome table** (line, decl, removed? / annotation-refreshed?, evidence), plus a **Lessons:** block of 1–5 bullets.
+
+  ## If a session runs out
+
+  Commit the green work (branch off `port/cft`, do not merge), leave the task status open, and write `notes:` capturing before/after counts, which group you finished, the exact failing `rw`/seamcheck output for anything in flight, and what remains. Never leave the module red or with a raised `change` count.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/FiniteReciprocity/Inflation.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 0, "change": 12, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-08 (worker): outcome = no removal possible; hidden ours stays 0; 3 annotations refreshed.
+  Counts before/after: set_option core 3/3, erw 0/0, change 12/12, respectTransparency 3/3. Lean file unchanged.
+  Seamcheck (.lake/seams.json, unchanged module): fail 20, declared 3, hidden 17, hidden_needs_ours 0, not_captured 1 (infl_cup).
+  Per-site outcome:
+  | Line | Decl | Removed? | Evidence |
+  | 160 | inf_zero_eq | no, annotation refreshed (upstream) | without flag `rw [Category.assoc, map_H0Iso_hom_f]` fails; target ill-typed at implicit (`↧B.ρ.invariants` vs `(shortComplexH0 B).X₁`). Mathlib's own `map_H0Iso_hom_f`/`map_id_comp_H0Iso_hom` carry the same flag; no subtype-phrased H0Iso lemma exists. |
+  | 838 | infl_cup | no, annotation refreshed (construction, CFT.Cup.tateCup difficult) | flag not needed to elaborate, but without it seamcheck (.lake/seams2.json) reports a hidden uncaptured row with needs_ours [CFT.Cup.tateCup] (hidden_needs_ours 0 -> 1): removal would hide, not reduce. |
+  | 1266 | deltaIso_comm_infl | no, annotation refreshed (upstream) | without flag `rw [reassoc_of% hnat, hcomm]` fails; `simp only [Category.assoc, hcomm]` makes no progress, target ill-typed at implicit (`(qSES G).map (quotientToInvariantsFunctor H)).X₁` vs `Zrep.quotientToInvariants H`), shape forced by `Foundations.inf_comm_δ`'s statement. |
+  Lessons:
+  - Next time, before removing a respectTransparency flag that the build does not need, run seamcheck without it: a flag can be a pure declaration (infl_cup builds without it but its row turns into a hidden needs_ours seam).
+  - Next time, check whether Mathlib's own lemma you rewrite with carries `set_option backward.isDefEq.respectTransparency false in` (e.g. `groupCohomology.map_H0Iso_hom_f`): then the seam is upstream by construction and no local junction lemma can cure it — skip straight to the annotation.
+  - Watch for: `rw [← Def.eq_1 …]` as a replacement for a closing `change` can work only with the flag absent; with `respectTransparency false` the `ModuleCat.Hom.hom` vs `ConcreteCategory.hom` key mismatch makes the rewrite fail. Measured cost: Inflation rebuilds in ~14 s, seamcheck ~300 s (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.FiniteReciprocity.Inflation`).
+  harvested: port-slab-19-finalize

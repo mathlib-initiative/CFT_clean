@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.ladderMapF2",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added `ladderMapF2_apply` (rfl-api: connecting map followed by the `eqToHom` degree recast) and used it in `ladderSquare2`'s `hRHS` (`exact ladderMapF2_apply dS i hi u` instead of `simp only [ladderMapF2, ModuleCat.comp_apply, …]; rfl`)",
+   "outcome": "seam removed",
+   "evidence": "seamcheck CFT.Duality.GeneralBijectivityLadder (python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Duality.GeneralBijectivityLadder): before needs_ours of ladderSquareJ/ladderSquareIota/ladderThetaF_bijective/ladderThetaR_bijective/ladderThetaA_deltaDegreeBridge/ladderSquare2 = {ladderThetaA, ladderThetaF, ladderThetaR, ladderMapGrho, ladderMapGpi, ladderMapF2, LevelCompactSES.delta, dualLevelCompactSES, tateDual}; after: needs_ours = [] for every theorem of the module"
+  }
+ ],
+ "reason": "`(S.delta ≫ eqToHom _).hom.toAddMonoidHom`; the evaluation lemma is the consumer API.",
+ "task": "port-duality-l75-1",
+ "date": "2026-10-07"
+}

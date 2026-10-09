@@ -276,6 +276,9 @@ lemma residualCoeffReconIso_inv_coe {k : Type} [CommRing k] (M : Rep k G)
 `Rep.res q̄ ((C^U)^{N_U}) ≅ (C^K)^{N_K}`
   (`Rep.quotientToInvariants`). -/
 -- blueprint.tex tn:nakayama-tate (Hom form) — C-side residual coefficient reconciliation
+-- `@[implicit_reducible]`: a transparent wrapper (an alias of `residualCoeffReconIso`), so
+-- consumers see through it at `.implicit` (PORT_STANDARD rule 3).
+@[implicit_reducible]
 noncomputable def residualCoeffReconIsoC (C : Rep ℤ G) (U K : OpenNormalSubgroup G)
     (hUK : (K : Subgroup G) ≤ (U : Subgroup G)) (hfix : IsFixedBy C (U : Subgroup G)) :
     letI : (U : Subgroup G).Normal := U.isNormal'
@@ -385,6 +388,10 @@ noncomputable def residualCoeffReconMorphismC (C : Rep ℤ G) (U K : OpenNormalS
       Rep.quotientToInvariants (Rep.quotientToInvariants C (K : Subgroup G))
         ((K : Subgroup G).map (QuotientGroup.mk' (K : Subgroup G))) :=
   residualCoeffReconMorphism C U K hUK
+
+-- Transparent wrapper: tagged so consumers see through it at `.implicit` transparency
+-- (PORT_STANDARD.md §3 rule 3).
+attribute [implicit_reducible] residualCoeffReconMorphismC
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Compat lemma** for the C-side forward reconciliation morphism, pinning its

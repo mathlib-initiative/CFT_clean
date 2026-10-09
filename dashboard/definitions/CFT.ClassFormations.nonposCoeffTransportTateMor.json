@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.nonposCoeffTransportTateMor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the def (CFT/ClassFormations/CofinalLayerHomTNNonposCoeffTransportMor.lean)",
+   "outcome": "full lake build green. The consumer cofinalHomSideNonposLayerResidualNTEquiv_naturality (CofinalLayerHomTNNonposResidualNTNatural, STEP 3 `exact congrArg Multiplicative.ofAdd hFac`) still fails the ours-blocked check at the same step: `hFac` is stated with `coeffTransportTateMor`/`homReducedQuot`, and `coeffTransportMor` (verdict api-lemma, not tagged) must still unfold; the theorem is declared (maxHeartbeats marker) and annotated citing that verdict",
+   "evidence": "BLOCK_UNITS=4000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ClassFormations.CofinalLayerHomTNNonposResidualNTNatural CFT.ClassFormations.cofinalHomSideNonposLayerResidualNTEquiv_naturality: FAIL: ARG hFac : (ModuleCat.Hom.hom (coeffTransportTateMor A C W.obj V.obj ⋯ ⋯ i)) … ≠ (ModuleCat.Hom.hom (nonposCoeffTransportTateMor A C W.obj V.obj ⋯ ⋯ i)) … (before and after the tag)"
+  }
+ ],
+ "reason": "transparent wrapper: `(tateCohomologyFunctor i).map (nonposCoeffTransportMor …)` — the image of a morphism under a functor, the nonpos twin of the tagged `coeffTransportTateMor`",
+ "task": "port-classformations-l65-1",
+ "date": "2026-10-07"
+}

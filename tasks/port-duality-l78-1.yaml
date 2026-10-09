@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l78-1
 title: "Port 1 Duality module(s), import level 78, slab 19: Abstract"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l06-1, port-duality-l46-1, port-duality-l53-2, port-duality-l54-3, port-duality-l55-2, port-duality-l71-1, port-duality-l72-1, port-duality-l74-1, port-duality-l77-1]
 summary: "Port 1 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,24 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10 (worker, worktree_000686): `CFT/Duality/Abstract.lean` ported from port-source; elaborated unchanged except
+  linter fixes: `haveI` → `have` on Prop-valued instances (8×), `letI := aSideTopology …` → `let`, deprecated
+  `dif_pos hj` → `dite_eq_left hj` (the idiom `isTopologicalAddGroup_aSideTopology` already uses), and
+  `omit [TotallyDisconnectedSpace G] in` on `compactSpace_tateProfinitePSylowComap` (unusedSectionVars). No retired
+  names, no file-level options, no `erw`, no sorry. seamcheck: 5 hidden FAILs, 0 `ours` (so no tags/verdicts):
+  2 convention (`thetaLeZero_topological_iso`, `thetaLeZero_topological_iso_free`: needs only `Multiplicative`,
+  which is in dashboard/convention.json — nothing owed); 3 upstream, annotated (round-1 review fix):
+  `CFT.Duality.Abstract::upstream::thetaGeTwo_topological_iso_free`,
+  `CFT.Duality.Abstract::upstream::thetaGeTwoPrimaryMap_apply_apply` (needs ProfiniteGrp.ofFiniteGrp,
+  Multiplicative, FiniteGrp.of) and `CFT.Duality.Abstract::upstream::compactSpace_tateProfinitePSylowComap`
+  (same + AddEquiv.toAddMonoidHom); non-convention residual `ProfiniteGrp.ofFiniteGrp` from the `limit.π` layer of
+  `tateProfiniteFiniteDiagram … ⋙ forget₂ FiniteGrp ProfiniteGrp` via the `hTgtπ` hypothesis shape.
+  No proof > 40 lines. Full build green; `bash scripts/port-gate.sh` → GATE PASS.
+  Lessons:
+  - next time, for `dif_pos h` deprecation on a `@[reducible]` dite-defined topology, `dite_eq_left h` is the drop-in
+    replacement (same argument), no proof restructuring needed.
+  - next time, check every hidden upstream-only row's `needs` against dashboard/convention.json before calling it
+    "nothing to do": `hidden_needs_upstream_only` in seams.json lumps convention and upstream rows together; a single
+    non-convention residual (here `ProfiniteGrp.ofFiniteGrp`) makes it `upstream`, which must be annotated.
+  harvested: port-slab-19-finalize

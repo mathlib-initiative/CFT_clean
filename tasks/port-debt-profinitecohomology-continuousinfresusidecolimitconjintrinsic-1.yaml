@@ -1,0 +1,133 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-continuousinfresusidecolimitconjintrinsic-1
+title: 'Debt reduction: ContinuousInfResUSideColimitConjIntrinsic — 2 set_option, 1 erw: api-lemma spellings (mem_relInvariants,
+  layerGroupEquiv_mk)'
+status: complete
+priority: default
+depends_on: []
+summary: 'Landed module CFT/ProfiniteCohomology/ContinuousInfResUSideColimitConjIntrinsic.lean carries 2 scoped core flags
+  (both `backward.isDefEq.respectTransparency false`) and 1 `erw`; `change` baseline is 14. Both flags already have `construction`
+  annotations whose named defs have verdicts (ContRepresentation.relInvariants → api-lemma `mem_relInvariants`; layerGroupEquiv
+  → api-lemma `layerGroupEquiv_mk`), so the ledger floor is met — but a prior attempt''s recorded failures are route-specific,
+  so an honest removal is still worth one budgeted try per definition. Site A: read relInvariants membership via `mem_relInvariants`
+  applicatively (explicit ρ/N, sidestepping the `rw` carrier-topology failure). Site B+C are coupled under one flag: repoint
+  the two `show … from rfl` steps through `layerGroupEquiv_mk` + a new `uSideQuotConjContinuousMulEquiv_symm_mk`, and fold
+  the final `erw [IntertwiningMap.comp_apply]` into a `simp only`/restated `_apply` — the flag drops only when both are honest.
+  Hiding (change/show bridge, flag↔erw swap, def-level marker move, simp/unfold of our defs, file-level option, any statement
+  change) is rejected; `change` must not exceed 14 and sigdiff must stay rule 5 OK.'
+description: |
+  # Debt reduction — `CFT/ProfiniteCohomology/ContinuousInfResUSideColimitConjIntrinsic.lean`
+
+  Task id: `port-debt-profinitecohomology-continuousinfresusidecolimitconjintrinsic-1`
+  Repository: `/home/edison/workspace/CFT_clean`, integration branch = local ref `port/cft`.
+
+  ## Counts before (measure again at start with `grep -c` and `dashboard/generate.py`)
+
+  | metric | value |
+  |---|---|
+  | scoped core `set_option … in` (non-`linter.*`) | **2** — both `backward.isDefEq.respectTransparency false` |
+  | `erw` lemma-sites | **1** |
+  | `change` tactics (soft debt — must NOT rise) | **14** (NB: raw `grep -c change` returns **15** — line 406 is the prose comment "`TopRep.res` does not change the carrier", not a tactic; the authoritative `change`-tactic count is **14**, use `dashboard/generate.py`) |
+  | `maxHeartbeats` / `maxRecDepth` | 0 |
+  | file length | 863 lines |
+
+  ## Edison's principle (one sentence)
+
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on **landed** modules, and *reduction is NOT hiding the debt* — a site counts as reduced only when the line is gone **and** the proof is honest at the standard (`.implicit`) transparency.
+
+  ## The no-hiding test (a reduction is rejected if it does any of these)
+
+  - Replaces the flag/`erw` with a `change`/`show`-only bridge (dashboard counts `change` as soft debt; the module's **14** must not rise).
+  - Swaps `erw`↔flag, or moves a marker/tag onto the **definition** (def-level markers are §P3 debt).
+  - `simp`/`unfold` of one of **our own** defs that seamcheck then reports as a hidden `ours` seam; or a file-level option; or `sorry`.
+  - Any statement/hypothesis change — `python3 scripts/port_gate_check.py sigdiff port/cft` on this module must print `rule 5 OK`.
+
+  ## Starting position (important)
+
+  Both flags **already** carry `construction` annotations whose named definitions have verdicts, so the ledger floor is already met. This task is a *budgeted attempt to actually remove them honestly* (≤ 25 tool calls per definition, PORT_STANDARD §3), not a sweep — the two mechanical sweeps (§C6, §C19) already removed every non-load-bearing flag.
+
+  - `…::respectTransparency=false::uSideConj_rho_mem_relInvariants` → `construction`, needs `ContRepresentation.relInvariants` (verdict **api-lemma** `mem_relInvariants`, task `port-slab-02-fix-3-1-1`). Note records: `rw [mem_relInvariants]` fails here (`a : A.V` forces `TopologicalSpace ↑A` synthesis).
+  - `…::respectTransparency=false::uSideLayerQuotConj_ordinary_square` → `construction`, needs `CFT.ProfiniteCohomology.layerGroupEquiv` (verdict **api-lemma** `layerGroupEquiv_mk`, task `port-profinitecohomology-l07-2`); the same marker also covers the final `erw`.
+  - The module's own tagged defs already have verdicts: `repRhoLinearEquiv`, `uSideConjContinuousMulEquiv`, `uSideConjCoeffIso`, `uSideQuotConjCoeffLinearEquiv`, `uSideQuotConjCoeffIso`, `ordEbar`, `relInvariantsDiscreteModelIso` (all `tagged`, task `port-profinitecohomology-l34-1`). Do not re-tag.
+
+  ## Inventory
+
+  | line | decl | kind | what unfolds / spelling clash | honest approach | hiding to avoid |
+  |---|---|---|---|---|---|
+  | 316 | `uSideConj_rho_mem_relInvariants` | respectTransparency | term proof reads `… .ρ.relInvariants W` as `∀ w∈W, ρ w a = a` (= `descInvSub`); `relInvariants`/`discreteModel` are plain defs | `mem_relInvariants` used **applicatively** with explicit ρ/N (not `rw`) | change/show bridge to `invariants`; `simp [relInvariants]`; tag on the def |
+  | 657 | `uSideLayerQuotConj_ordinary_square` | respectTransparency | `hHom` two `show …(f_L (f_b ⟦u⟧))… = ⟦σ⁻¹uσ⟧ from rfl` see through `layerGroupEquiv`/`φ̄.symm`/`.toMonoidHom` (plain defs) | repoint via `layerGroupEquiv_mk` + new `@[simp] uSideQuotConjContinuousMulEquiv_symm_mk` rfl lemma → plain `rw` | deleting the flag while `show … from rfl` stays (absorber test fails); `simp [layerGroupEquiv]`; statement change |
+  | 752 | `uSideLayerQuotConj_ordinary_square` | erw | `Representation.IntertwiningMap.comp_apply` LHS wrapped (coercion/`eqToHom`) after the `simp only` + `hom_eqToHom_res_apply`; `rw` finds no pattern | fold `comp_apply` into the final `simp only` (as ClassFormations consumers do) or restate an `_apply` rfl lemma; THEN `sweep_erw.py` to demote | erw→flag swap; change/show into comp_apply's LHS; sweep before the honest fix |
+
+  ## Grouped plan (ordered by expected yield)
+
+  1. **G1 — site 316 (independent).** Cleanest: one decl, one flag, a ready `Iff.rfl` api-lemma. The recorded failure is `rw`-specific; try the **applicative** `(mem_relInvariants (ρ := …) (N := …)).mpr (fun w hw => … ((mem_relInvariants …).mp ha ⟨w,hw⟩) …)` (mirror `Inflation.lean:103 (mem_relInvariants ρ N).1 hv n hn`). Success ⇒ **-1 set_option**.
+  2. **G2 — site 752 (do before G3).** The flag on `uSideLayerQuotConj_ordinary_square` cannot drop while the `erw` remains. Fold `Representation.IntertwiningMap.comp_apply` into the final `simp only` (743-747), or restate an `_apply` lemma; then `python3 dashboard/tools/sweep_erw.py run --files CFT/ProfiniteCohomology/ContinuousInfResUSideColimitConjIntrinsic.lean`. Success ⇒ **-1 erw**.
+  3. **G3 — site 657 (hardest, coupled to G2).** Repoint the two `show … from rfl` (722-727): `layerGroupEquiv_mk` (rfl, already `rw`-consumed in `LayerTransportColimHomology.lean`) for `f_L ⟦u⟧ = ⟦u⟧`, plus a new `@[simp] uSideQuotConjContinuousMulEquiv_symm_mk` (model on `uSideConjContinuousMulEquiv_symm_apply`, line 178) for `f_b ⟦u⟧ = ⟦σ⁻¹uσ⟧`. When BOTH the `show … from rfl` steps are plain `rw` AND G2 removed the `erw`, delete the flag; confirm with the §C18 `with_implicit` absorber test. Success ⇒ **-1 set_option** (total with G2: the flag + the erw).
+
+  ## Procedure
+
+  1. Read TechDebt Part I **§8** (Defeq & transparency — what a `respectTransparency` flag marks, the Fix/Method, the absorber test §C18), **§10** (`erw`), **§13** (proof golf), on `port/cft`. Read the two annotations and the cited verdict files (`dashboard/definitions/ContRepresentation.relInvariants.json`, `CFT.ProfiniteCohomology.layerGroupEquiv.json`).
+  2. Work **group by group**, in the order G1 → G2 → G3.
+  3. After each group:
+     - `lake build CFT.ProfiniteCohomology.ContinuousInfResUSideColimitConjIntrinsic`
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.ContinuousInfResUSideColimitConjIntrinsic` — read **hidden** and **declared**; hidden `ours` must be 0. The gate's `hidden ours` is a *change* measure (§F43): also list the module's own undeclared rows with a non-empty `needs_ours` from the JSON and decide uncaptured ones by their `blockours` column.
+     - Because `uSideLayerQuotConj_ordinary_square` has ours-bearing rows, run the orchestrator-style gate before reporting (§F42): `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (or seamcheck `--upstream superset-ours`). A superset row is evidence of nothing — decide by `min` or a local-irreducible compile.
+  4. For every definition you tag or give an API lemma, write/refresh one `dashboard/definitions/<def>.json` verdict file with `task: port-debt-profinitecohomology-continuousinfresusidecolimitconjintrinsic-1`, the `fix`/`outcome`/`evidence` of the attempt, and the reason. A new rfl API lemma (`uSideQuotConjContinuousMulEquiv_symm_mk`) gets the `api-lemma` verdict on the definition it serves.
+  5. `sweep_erw.py run --files CFT/ProfiniteCohomology/ContinuousInfResUSideColimitConjIntrinsic.lean` is allowed **only AFTER** the tag/API-lemma work frees the `erw`, to demote what they freed — never as the primary fix.
+  6. If a flag cannot be removed within the per-definition budget, it STAYS: keep (and, if you learned something, refine) its `construction` annotation's `tried`/`note`; do not weaken it, do not move it to the def.
+
+  ## Exit criteria
+
+  - Module green (`lake build`).
+  - **GATE PASS** (`bash scripts/port-gate.sh`, and the `PORT_GATE_SEAM_CACHE=none` run for the ours-bearing rows).
+  - Hidden `ours` = 0 (and no newly-undeclared row with non-empty `needs_ours`).
+  - `set_option` and `erw` counts **strictly lower**, OR every remaining site annotated with a cause the ledger can hold (`upstream` naming a Mathlib decl, or `construction` whose named defs have verdicts) — both current sites already qualify, so a no-removal outcome is acceptable only if each budgeted attempt was spent and recorded.
+  - `change` count **not higher than 14**.
+  - `python3 scripts/port_gate_check.py sigdiff port/cft` on the module prints `rule 5 OK`.
+  - Notes record before/after counts (set_option / erw / change), seamcheck hidden+declared before/after, and a **per-site outcome table** (site → removed / stayed-with-annotation / attempt-recorded).
+  - A **Lessons:** block of 1–5 bullets (e.g. whether applicative `mem_relInvariants` beats `rw`; whether `comp_apply` in `simp only` fires where `erw` was needed; whether `layerGroupEquiv_mk` + a symm_mk rfl lemma actually drops the coupled flag).
+
+  ## If a session runs out
+
+  Commit the green work only (`lake build` passing), leave the task status **open**, and write `notes:` with: which groups are done, current set_option/erw/change counts, the exact next step, and any partial verdict/annotation edits. Never leave the module red or the gate failing; never land a `sorry` or a statement change to buy a count.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/ContinuousInfResUSideColimitConjIntrinsic.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 1, "change": 14, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-07 (worker): all three groups done; module green, full build green.
+  Counts before -> after: set_option core 2 -> 0, erw 1 -> 1, change 14 -> 14 (no change/show bridge added; the two
+  `show … from rfl` inside `rw` are gone), heartbeats 0 -> 0.
+  Seamcheck (--cache none) before (port/cft annotations): 1 declared (ordinary_square, needs_ours [layerGroupEquiv]),
+  hidden ours 0. After (.lake/seams3.json): declared 0, hidden 9, hidden_needs_ours 0, not_captured 0.
+  Per-site outcome:
+  | site | outcome |
+  |---|---|
+  | G1 `uSideConj_rho_mem_relInvariants` flag | REMOVED (honest): row OK at .implicit. `ContRepresentation.mem_relInvariants` applied with explicit ρ/N + `Representation.mem_invariants` + `rw [MonoidHom.comp_apply, Subgroup.subtype_apply]`. |
+  | G2 final `erw [IntertwiningMap.comp_apply]` | STAYED (part of the upstream-annotated residual). Round 1 replaced it by `rw [Rep.resMap_hom_apply]; rfl`; the reviewer showed that terminal `rfl` fails `with_implicit` (it was the erw's unfolding hidden in a default-transparency closer) — reverted in round 2. Why `rw` fails (probe .lake/probe_g2c.lean, `run_tac` printing the args): the outer `Rep.Hom.hom` has source `Rep.of (quotientToInvariants … (V.subgroupOf U)).comp f_b` while the `≫` inside has source `res f_b (descFixedRep A U V)` (the `restrictionONS`/`subgroupOf` mismatch), so `Rep.hom_comp`'s pattern `Hom.hom (?f ≫ ?g)` cannot match at instances transparency. A real fix would restate the round-trip composite (`continuousCohomologyResRoundTripRep` / `res_transport`) so the objects agree syntactically; not attempted within this task. |
+  | G3 `uSideLayerQuotConj_ordinary_square` flag | REMOVED but RELOCATED: needs_ours [] (layerGroupEquiv gone via `hL := congrArg Subtype.val (layerGroupEquiv_mk …)` + new rfl lemma `uSideQuotConjContinuousMulEquiv_symm_mk`); the row still fails `.implicit` on Mathlib-only constants -> annotation `…::upstream::uSideLayerQuotConj_ordinary_square` (cause upstream). Old `respectTransparency=false` annotations for both decls removed. |
+  Round 2 (review fix): erw restored; `--cache none` seamcheck (.lake/seams4.json) gives the same minimised 25-constant
+  Mathlib-only needs for ordinary_square as the upstream annotation (needs_ours []), hidden ours 0; full build green; GATE PASS.
+  Net result of the task: set_option core 2 -> 0 (G1 a real reduction, G3 relocated to upstream), erw 1 -> 1.
+  Verdict files refreshed (tried entry appended): ContRepresentation.relInvariants, CFT.ProfiniteCohomology.layerGroupEquiv,
+  CFT.ProfiniteCohomology.uSideQuotConjContinuousMulEquiv (verdict tagged -> api-lemma; still tagged, now has the symm_mk lemma).
+  Lessons:
+  - Next time a `rw [mem_X]` fails on an instance of the carrier (`TopologicalSpace ↑A` for `a : A.V` in a discreteModel
+    submodule), use the Iff applicatively with ρ and N passed explicitly: elaboration then takes the carrier from ρ, not from `a`.
+  - Next time `layerGroupEquiv_mk` will not `rw` under a `Subtype.val` (motive not type correct: the `⟨h, rfl⟩` range proof),
+    rewrite with a local `hL := fun u' => congrArg Subtype.val (layerGroupEquiv_mk _ _ u')` stated with `layerHom … u'` on the right.
+  - Next time you replace an `erw` by `rw [...]; rfl`, test the closer with `with_implicit rfl` first: a terminal
+    default-transparency `rfl` just hides the erw's unfolding (§C18). When `rw [Rep.hom_comp]` finds no pattern, print the
+    `Rep.Hom.hom` object arguments with a `run_tac` (`getAppArgs`) — here the outer source was a defeq-but-different
+    `Rep.of (… subgroupOf …)`, which is why neither `rw` nor `simp only` fires.
+  - Watch for: removing a flag does not make the row pass — seamcheck can still report a Mathlib-only hidden row; that is a
+    relocation (upstream annotation), not a reduction. Measured: seamcheck --cache none on this module ≈ 20 min (ordinary_square
+    minimisation alone 281 s), so run it in the background with nohup and poll.
+  harvested: port-slab-19-finalize

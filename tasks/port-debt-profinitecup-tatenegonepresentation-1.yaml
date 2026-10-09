@@ -1,0 +1,106 @@
+schema_version: '1'
+id: port-debt-profinitecup-tatenegonepresentation-1
+title: 'Debt reduction: CFT.ProfiniteCup.TateNegOnePresentation — 2 set_option, 0 erw: validate/hold two upstream moduleCatLeftHomologyData
+  .types seams'
+status: complete
+priority: default
+depends_on: []
+summary: 'Module has 2 scoped core set_option sites (both `backward.isDefEq.respectTransparency.types false`), 0 erw, 2 `change`
+  (soft). Both flags are already declared `upstream` seams rooted in Mathlib''s plain `def ShortComplex.moduleCatLeftHomologyData`,
+  whose verdict is `difficult` ("only fix is upstream"); every CFT wrapper they route through is already `@[implicit_reducible]`
+  tagged. No honest in-CFT removal exists: site 1''s flag is intrinsic to the lemma statement (rule 5 bars a carrier change),
+  site 2''s is a proof-level cycles-transport seam. Expected outcome is PASS via the "every remaining site annotated" exit
+  branch: re-measure both flag-drop errors under the current toolchain, complete the two annotations (they lack `task`/`date`),
+  confirm they point at the `moduleCatLeftHomologyData` `difficult` verdict, keep the `show … from rfl`, and report counts
+  unchanged with hidden ours 0 and GATE PASS. Do not hide (no change/show swap, no flag↔erw swap, no file-level option, no
+  statement change).'
+description: |
+  # Debt reduction — CFT.ProfiniteCup.TateNegOnePresentation (task port-debt-profinitecup-tatenegonepresentation-1)
+
+  **Module:** `CFT/ProfiniteCup/TateNegOnePresentation.lean` (230 lines), landed via `port-profinitecup-l23-1`.
+  **File ref for reading the baseline:** read the current working tree in your worktree; compare statements against `port/cft` with `port_gate_check.py sigdiff port/cft`.
+
+  ## Counts before
+  - scoped **core** `set_option … in` (NOT `linter.*`): **2** — both `backward.isDefEq.respectTransparency.types false` (lines 88, 99).
+  - `erw`: **0** (the only `erw` token in the file is inside a comment on line 158).
+  - `change` tactic (soft debt, before-number only): **2** (lines 210, 222). Also one term-level `show … from rfl` (line 159) — not a `change` tactic, documented, must stay.
+  - `maxHeartbeats`/`maxRecDepth`: **0**.
+
+  ## Edison's principle (one sentence)
+  Porting is the priority; idle agents reduce `set_option`/`erw` debt on landed modules, and **reduction is removing the line with an honest proof at standard transparency — never hiding the debt**.
+
+  ## The no-hiding test (a site is NOT reduced if any of these is how the line left)
+  - Replaced by a `change`/`show`-only bridge (dashboard counts `change` as soft debt; that number must **not** rise).
+  - An `erw`↔flag swap (either direction), or moving an `@[implicit_reducible]` marker onto a definition to paper the seam.
+  - `simp`/`unfold` of one of **our** defs that seamcheck then reports as a hidden `ours` seam; or a file-level option; or a `sorry`.
+  - Any statement/hypothesis change — `port_gate_check.py sigdiff port/cft` on the file must print `rule 5 OK`.
+  - A remaining site with no ledger reason: it must end with an `upstream` annotation naming the Mathlib decl, or a `construction` annotation whose definitions have verdicts.
+
+  ## What you are walking into (read before touching anything)
+  Both flags are **already declared `upstream` seams** and are rooted in the same Mathlib declaration, `CategoryTheory.ShortComplex.moduleCatLeftHomologyData` (a plain `def` with fields `K := ↥ker S.g.hom`, `H := ↥(ker ⧸ range)`), whose verdict file `dashboard/definitions/CategoryTheory.ShortComplex.moduleCatLeftHomologyData.json` is **`difficult`** with the conclusion *"the only fix is upstream (`@[implicit_reducible]`/`abbrev` on `moduleCatLeftHomologyData` in Mathlib). Not ours: consuming sites keep their `cause: upstream` annotations."* Two in-CFT fixes were already tried and failed there (a ForMathlib `_π` companion does not transfer — statement-level carrier mismatch; a restructure dies because the statement is not type-correct at `.implicit`).
+
+  Every CFT wrapper these proofs route through is **already** `@[implicit_reducible]` tagged (verdict `tagged`): `modifiedHomologyZeroIsoTateNegOne`, `modifiedHomologyZeroIsoNormShortComplexH`, `normShortComplex`, `normKer`, `tateComplexScNegOneIso`. So there is no CFT definition left to fix.
+
+  **Therefore the realistic outcome of this task is PASS via the second exit branch (\"every remaining site annotated with a cause the ledger can hold\"), not a count drop.** Treat it as a budgeted re-validation that finishes with a concrete ledger repair — the two annotations currently carry **no `task`/`date` field**, so they are incomplete ledger entries (§F43/§F44: an incomplete record is a gap to close). Do not spend budget trying to tag the Mathlib def from this importer (global tag rejected; `local` leaves the gate seam) — that avenue is settled closed.
+
+  ## Inventory
+  | # | line | declaration | kind | why the flag is load-bearing | honest approach | hiding risk |
+  |---|------|-------------|------|------------------------------|-----------------|-------------|
+  | 1 | 88 | `moduleCatHomologyIso_inv_mk` (priv, 91-97) | respectTransparency.types | **Statement**-intrinsic: applies `moduleCatHomologyIso.inv` (dom `moduleCatLeftHomologyData.H`) to `Submodule.Quotient.mk x : ker ⧸ range`; agree only after unfolding `moduleCatLeftHomologyData` (+ `Submodule.mkQ`). Flag off ⇒ `Application type mismatch … expected ↑S.moduleCatLeftHomologyData.H` on the signature. | Not removable in CFT (rule 5 bars the carrier change; wrapper licence excludes the Mathlib struct def). Keep; complete `upstream` annotation; cite `moduleCatLeftHomologyData` difficult verdict. | change/show swap (raises soft change); restate at new carrier (rule 5 fail / relocates seam); local tag. |
+  | 2 | 99 | `modifiedHomologyZeroIsoTateNegOne_hom_mk` (priv, 107-165) | respectTransparency.types | **Proof**-level: `ShortComplex.moduleCatCyclesIso_inv_iCycles_apply` (x2 in `hcyceq`) fires only after unfolding `moduleCatLeftHomologyData`/`shortComplexFunctor'`; the `show … from rfl` (159-163) evaluates `modifiedHomologyZeroIsoNormShortComplexH.hom` on a class since `rw [ModuleCat.hom_ofHom]` after `LinearEquiv.toModuleIso_hom` fails. +`LinearEquiv.toModuleIso`, `Submodule.quotEquivOfEq`, `tateComplexFunctor`. | All CFT wrappers already tagged ⇒ residual is Mathlib-only. Keep flag + `show … from rfl`; complete annotation; cite difficult verdict. | erw↔flag swap (erw matches `homologyIsoSc'.inv` instead); change bridges; simp/unfold our tagged defs (hidden ours). |
+
+  ## Grouped plan (ordered by expected yield — all ~0 removable; validate/hold)
+  1. **Group 1 — statement-intrinsic seam (site 88).** Confirm the signature is ill-typed flag-off; nothing to tag/restate in CFT; keep + complete annotation.
+  2. **Group 2 — proof-level transport seam (site 99).** Confirm `moduleCatCyclesIso_inv_iCycles_apply` won't fire flag-off and the `show … from rfl` is still needed; verify the ForMathlib base can't substitute at this spelling; keep + complete annotation.
+  3. **Group 3 — soft-debt hold (lines 159/210/222).** Guard `change` count ≤ 2; the `show … from rfl` stays. Only touch a `change` if a named `rfl`/`_apply` lemma removes it with no strict-count rise and no new hidden seam — optional.
+
+  ## Procedure
+  1. Read TechDebt Part I **§8** (Defeq & transparency — esp. \"what a `respectTransparency` flag marks\", the wrapper licence, \"state lemmas in the goal's spelling\", and the `.types` paragraphs ~1479/1526), **§10** (`erw`, incl. the `homologyIsoSc'` / `ModuleCat.hom_ofHom` trap and the `change`-is-soft rule), **§13** (proof golf), and **§F40** (the policy you are implementing). Read the three verdict/annotation records: `dashboard/definitions/CategoryTheory.ShortComplex.moduleCatLeftHomologyData.json` and the two `CFT.ProfiniteCup.TateNegOnePresentation::…::{moduleCatHomologyIso_inv_mk,modifiedHomologyZeroIsoTateNegOne_hom_mk}` keys in `dashboard/annotations.json`.
+  2. **Baseline measure:** `lake build CFT.ProfiniteCup.TateNegOnePresentation`; `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCup.TateNegOnePresentation` and read `hidden`/`declared` (expect hidden `ours` 0, declared 2). Record the `grep -c` of the three patterns (`set_option`, `erw`, `change`).
+  3. **Group 1 (site 88):** delete the `set_option` line above `moduleCatHomologyIso_inv_mk`, `lake build`, paste the exact statement-level type-mismatch error, restore the flag. Budget ≤ 25 tool calls for this definition (PORT_STANDARD §3). Re-build + re-seamcheck to confirm green.
+  4. **Group 2 (site 99):** delete the flag above `modifiedHomologyZeroIsoTateNegOne_hom_mk`, `lake build`, paste the `moduleCatCyclesIso_inv_iCycles_apply` failure, restore. Before concluding, grep `CFT/ForMathlib/Algebra/Homology/ShortComplex/ModuleCat.lean` for a `moduleCatHomologyIso_*_mkQ`/`_π` lemma usable at this goal's spelling (the verdict says the `_π` twin is derived from the flagged base, so it relocates not removes — confirm nothing changed). Budget ≤ 25 tool calls. Re-build + re-seamcheck green.
+  5. **Ledger repair (the \"fix\"):** update both annotations in `dashboard/annotations.json` to add `\"task\": \"port-debt-profinitecup-tatenegonepresentation-1\"` and `\"date\": \"2026-10-08\"`, keep/strengthen the re-measured error text, and make each note cite the `moduleCatLeftHomologyData` `difficult` verdict as the root. If you write or touch any verdict file, name it under `dashboard/definitions/` with this task id — but note no new tagged/api-lemma definition is expected here (the only relevant verdict, `moduleCatLeftHomologyData`, already exists and is `difficult`; do not duplicate it).
+  6. `sweep_erw.py run --files CFT/ProfiniteCup/TateNegOnePresentation.lean` is a no-op (0 erw); do not run it as a reduction. It is only ever allowed AFTER tags/API lemmas to demote what they freed.
+  7. **Gate:** run the gate as the orchestrator does — `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (or the per-module equivalent). Also `python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCup/TateNegOnePresentation.lean` → must print `rule 5 OK`. If a superset-ours run over-reports (§F42), decide by `min`/local-irreducible; write a verdict only for a load-bearing definition.
+
+  ## Exit criteria
+  - Module green (`lake build CFT.ProfiniteCup.TateNegOnePresentation`).
+  - **GATE PASS** (cache=none).
+  - Hidden `ours` = 0 (and list, before/after, every undeclared row with a non-empty `needs_ours` from `.lake/seams.json` — expect none; both flags are declared).
+  - `set_option` and `erw` counts strictly lower **OR** every remaining site annotated with a cause the ledger can hold (expected: both sites kept, each with a complete `upstream` annotation pointing at the `moduleCatLeftHomologyData` difficult verdict).
+  - `change` count **not higher** (stays 2); the `show … from rfl` kept.
+  - `sigdiff` vs `port/cft`: `rule 5 OK`.
+  - Notes record before/after `set_option`/`erw`/`change` counts, seamcheck before/after, GATE PASS, and a per-site outcome table (site → kept/removed → reason/annotation ref).
+  - A **Lessons:** block of 1–5 bullets (e.g. the statement-vs-proof split of a `.types` seam; why the ForMathlib `_π` base can't be substituted at a `.H`-carrier statement; that a module whose wrappers are all already tagged bottoms out at the Mathlib `moduleCatLeftHomologyData` def).
+
+  ## If the session runs out
+  Commit any green work (annotation completions are safe to land on their own — they change no Lean statements), leave the task status open, and write notes recording: which sites you re-measured, the exact errors, which annotation fields you completed, and what remains. Never leave the tree red; never land a flag drop that is not green + gate-clean.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCup/TateNegOnePresentation.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 2, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-08 (worker):
+  Counts before -> after: set_option (core) 2 -> 1; erw 0 -> 0 (the one `erw` token is in a comment); `change` tactic 2 -> 2;
+  the `show … from rfl` in `modifiedHomologyZeroIsoTateNegOne_hom_mk` kept.
+  seamcheck before: 5 checked, fail_declared 2, fail_hidden 2 (both upstream-only), hidden_needs_ours 0.
+  seamcheck after: fail_declared 1, fail_hidden 3 (all upstream-only), hidden_needs_ours 0; no undeclared row has a non-empty
+  `needs_ours` before or after. `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh`: GATE PASS (full build green);
+  `sigdiff port/cft`: rule 5 OK.
+  Per-site outcome:
+  | site | decl | outcome | ledger |
+  | 1 | moduleCatHomologyIso_inv_mk | flag REMOVED, RELOCATED (not a reduction): re-measured flag-off, the statement now elaborates (the old "statement-level Application type mismatch" note was stale); only the `rw` chain failed (`Did not find an occurrence of the pattern ?f (?g ?x)`). Proof is now the term `(ShortComplex.moduleCatCyclesIso_inv_π_apply S x).symm`; seamcheck needs {moduleCatLeftHomologyData} (was + Submodule.mkQ), needs_ours [] | old flag key replaced by `CFT.ProfiniteCup.TateNegOnePresentation::upstream::moduleCatHomologyIso_inv_mk` (cause upstream, task/date, cites the moduleCatLeftHomologyData `difficult` verdict) |
+  | 2 | modifiedHomologyZeroIsoTateNegOne_hom_mk | KEPT: flag-off fails twice — `moduleCatCyclesIso_inv_iCycles_apply` pattern not found in `hcyceq`, and `simp only [Iso.trans_hom, …]` cannot split `(homologyMapIso _).symm ≪≫ (homologyIsoSc' …).symm` (objects match only via Mathlib's `tateCohomologyFunctor`/`homologyFunctor`), so the later `rw [hnat]` fails | existing flag annotation completed with task/date, re-measured errors, root verdict cited |
+  No verdict file written (only Mathlib definitions are load-bearing; `CategoryTheory.ShortComplex.moduleCatLeftHomologyData` already `difficult`).
+  Lessons:
+  - Next time, re-measure a "statement-intrinsic" `.types` seam by deleting the flag before trusting the annotation: here the signature elaborated flag-off and only the proof's `rw` needed it (stale note from port-profinitecup-l23-1).
+  - Next time a `rw [foo_apply]` fails because an anonymous constructor/subtype element sits where `moduleCatLeftHomologyData.K`/`.H` is expected, try the elementwise Mathlib lemma as a term (`(ShortComplex.moduleCatCyclesIso_inv_π_apply S x).symm`): term elaboration unifies at default, `rw`'s keyed matching does not — it drops the flag but stays an upstream seam, so record it as RELOCATED with a `::upstream::` key (PORT_STANDARD rule 6), never as a reduction.
+  - Watch for `≪≫` composites whose factors' objects agree only through a Mathlib functor's `.obj` (`tateCohomologyFunctor`, `homologyFunctor`): `simp only [Iso.trans_hom]` silently fails to split them flag-off, so every downstream `rw` reports "pattern not found" — the flag there is intrinsic.
+  harvested: port-slab-19-finalize

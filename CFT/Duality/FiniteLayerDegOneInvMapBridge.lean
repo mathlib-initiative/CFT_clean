@@ -225,4 +225,17 @@ theorem finiteLayerInvMapBridge
     (fun z => spanToZmultiples (zmodQZ (G := G ⧸ (U₀ : Subgroup G)) z)) ?_
   exact cyclicTargetAddEquivZMod_invLayer_eq_invTop fmC U₀ hn c hc hC hγ w
 
+/-- The two presentations of the canonical map `ℚ ⧸ span ℤ {1} → ℚ/ℤ` agree:
+`spanToZmultiples` (into `QModZ`) and `qModAddCircleEquiv` (into `AddCircle (1 : ℚ)`,
+which is `QModZ` by definition).  The propositional interface between the two codomain
+readings (consumers rewrite with it instead of unfolding `qModAddCircleEquiv`/`qmodHom`;
+moved here from `FiniteLayerDegOneCharCoord`, where it was private). -/
+theorem spanToZmultiples_eq_qModAddCircleEquiv (q : ℚ ⧸ Submodule.span ℤ {(1 : ℚ)}) :
+    spanToZmultiples q = (CFT.Foundations.qModAddCircleEquiv q : QModZ) := by
+  induction q using Submodule.Quotient.induction_on with
+  | _ q =>
+    rw [spanToZmultiples, Submodule.liftQ_apply, CFT.Foundations.qModAddCircleEquiv,
+      LinearEquiv.coe_ofLinearMap, Submodule.liftQ_apply, AddMonoidHom.coe_toIntLinearMap,
+      AddMonoidHom.coe_toIntLinearMap, CFT.ClassFormations.qmodHom]
+
 end CFT.Duality

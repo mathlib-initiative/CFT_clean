@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.seamSrcEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "repointed exactU₂One / exactU₃One from `change` restatements to the existing rfl-api lemma `seamSrcEquiv_coe` (same module)",
+   "outcome": "no `change` left; exactU₂One / exactU₃One are captured with needs_ours [] (remaining failing step is a Mathlib-only `Eq.mpr` coercion argument): seam removed",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --uncaptured-ours-check-units 1000000 --out .lake/seams_ex.json CFT.Duality.GeneralBijectivityOnePrimaryExactRows: both rows captured, needs_ours []"
+  }
+ ],
+ "reason": "A composite of `AddEquiv.addSubgroupMap` and `addSubgroupCongr` (not a wrapper of one map); `seamSrcEquiv_coe` is the consumer API.",
+ "task": "port-duality-l83-1",
+ "date": "2026-10-10"
+}

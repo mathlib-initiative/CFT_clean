@@ -1,0 +1,119 @@
+schema_version: '1'
+id: port-debt-duality-deflationchainmapneg-1
+title: 'Debt reduction: CFT/Duality/DeflationChainMapNeg.lean — 0 set_option, 2 erw: deflCoeffNeg_hom_coe erw-free via map_comp
+  + simp API'
+status: complete
+priority: default
+depends_on: []
+summary: 'CFT/Duality/DeflationChainMapNeg.lean has 0 set_option and 2 erw (both in theorem deflCoeffNeg_hom_coe, lines 204/206;
+  0 change tactics). Both erw apply rfl/@[simp] Mathlib lemmas (Rep.hom_comp_toLinearMap, Rep.resMap_hom_toLinearMap) over
+  a @[implicit_reducible] resMap; they fail under plain rw only because the term is spelled via the resFunctor abbrev''s .map/.obj
+  (res f X vs resFunctor.obj X, Functor.map vs resMap) — a keyed-matching miss, not a real defeq seam. Honest fix: split the
+  resFunctor-of-a-composite with Functor.map_comp so each factor is a single resMap matched by plain rw exactly as the in-proof
+  hT (L178) and siblings ThirdIsoReconcile/DeflationCompatPairBridge do, or fold the tail into one simp only; optionally promote
+  hT to a reusable @[simp] deflCoeffThird_hom_coe. Must keep deflCoeffNeg_hom_coe out of hidden_needs_ours (clean today),
+  change count at 0, and its statement unchanged (3 downstream consumers; sigdiff rule 5).'
+description: |
+  # Debt reduction — CFT/Duality/DeflationChainMapNeg.lean (task port-debt-duality-deflationchainmapneg-1)
+
+  **Module:** `CFT/Duality/DeflationChainMapNeg.lean` (214 lines, read via `git show port/cft:<path>`).
+  **Counts before:** 0 core `set_option`, **2 `erw`**, 0 `change` tactics. (No `linter.*` options; no `set_option` of any kind.)
+  **Target:** remove both `erw` honestly, or leave each with a recorded cause the ledger can hold.
+
+  **Edison's principle (one sentence):** porting is the priority and idle slots reduce `set_option`/`erw` debt on landed modules, but *reduction is never hiding* — a site counts as reduced only when the `erw` is gone AND the proof is honest at standard transparency.
+
+  **The no-hiding test (a fix is HIDING, i.e. rejected, if it does any of these):**
+  - replaces the `erw` with a `change` / `show … from rfl` / `convert` defeq bridge (dashboard counts `change` as soft debt; the `change` count must NOT rise above 0);
+  - is an `erw`↔flag swap, or tags `deflCoeffNeg`/`deflCoeffThird`/`toCoinvariantsMkQ` `@[implicit_reducible]` just to make a keyed `rw` match (marker-on-def to launder the site);
+  - `unfold`/`simp`s one of OUR defs so that seamcheck then flags a hidden *ours* seam, or adds a file-level option, or `sorry`;
+  - changes any statement/hypothesis (`deflCoeffNeg_hom_coe` is consumed by 3 downstream modules — `DeflationChainMapAssembly:260`, `DeflationChainMapNegContinuous:121`, `DeflationCoeffCochainNegOne:115`; `sigdiff` vs `port/cft` must stay **rule 5 OK**).
+
+  Both mechanical sweeps already ran (the in-file comment records `sweep_erw.py: 0/2 demotable`): every remaining `erw` is load-bearing, so this is proof/definition work under PORT_STANDARD §3's per-definition budget (**≤ 25 tool calls** — there is exactly one definition in scope, `deflCoeffNeg_hom_coe`).
+
+  ## Both sites are in one proof
+
+  Every `erw` is inside `theorem deflCoeffNeg_hom_coe` (L147): the lemma that `deflCoeffNeg` on underlying `homRep A C`-vectors is the norm endomorphism `N_{U/V}`. It is clean today (not in `annotations.json`; `hidden_needs_ours = 0`) — keep it that way.
+
+  | line | decl | kind | text | why it needs erw | honest fix |
+  |---|---|---|---|---|---|
+  | 204 | `deflCoeffNeg_hom_coe` | erw | `erw [Rep.hom_comp_toLinearMap]` | middle object of `toCoinvariantsMkQ ≫ (resFunctor (mk' Q)).map (…)` is `Rep.res (mk' Q) X` on one side and `(resFunctor (mk' Q)).obj X` on the other — defeq via the `res` abbrev (Res.lean:42) but `rw` won't peel it | split with `Functor.map_comp`, then `rw [Rep.hom_comp_toLinearMap, …]`; or `simp only [Rep.hom_comp_toLinearMap, Rep.resMap_hom_toLinearMap, LinearMap.comp_apply]` |
+  | 206 | `deflCoeffNeg_hom_coe` | erw | `erw [resMap_hom_toLinearMap]` | term head is `Functor.map (resFunctor (mk' Q)) (coeffNorm ≫ deflCoeffThird)`; `Rep.resMap_hom_toLinearMap`'s LHS head is `Rep.resMap` — the `resFunctor` abbrev `.map` field equals `resMap` only after a reducible unfold `rw` won't do | split the mapped composite with `Functor.map_comp` into single `resMap` factors (as `hT` L178 / siblings), then plain `rw [Rep.resMap_hom_toLinearMap]`; or one `simp only` |
+
+  **Mathlib facts (verified in `.lake/packages/mathlib`):** `Rep.resMap` is `@[expose, implicit_reducible] def` (RepresentationTheory/Rep/Res.lean:32, `ofHom ⟨p.hom, …⟩`); `Rep.resFunctor f` is an abbrev with `.map f' := resMap f f'`, `.obj A := of (A.ρ.comp f)` (Res.lean:37); `Rep.res f M := (resFunctor f).obj M` (Res.lean:42); `Rep.resMap_hom_toLinearMap` is `@[simp]`, `rfl` (Res.lean:55); `Rep.hom_comp_toLinearMap` is `rfl`, NOT `@[simp]` (Rep/Basic.lean:218). So both blocked rewrites are honest `rfl`/`@[simp]` lemmas over a `@[implicit_reducible]` `resMap` — the failure is purely `rw`'s keyed matching, not a genuine non-reducible defeq seam.
+
+  **Honest templates already in the tree (plain `rw`/`simp only`, no erw):** the in-proof local `hT` at L177-178 (`rw [deflCoeffThird, Rep.hom_comp_toLinearMap, LinearMap.comp_apply, resMap_hom_toLinearMap]`); `CFT/Duality/ThirdIsoReconcile.lean:110-111` (inside `groupHomology_map_deflCoeffThird_eq`); `CFT/Duality/DeflationCompatPairBridge.lean:102-103`; `CFT/ClassFormations/NakayamaTateNonposResidualASideLeg.lean:250` (`simp only [Rep.hom_comp_toLinearMap, Rep.resMap_hom_toLinearMap, fixedIncl_hom_toLinearMap]`). Copy their shape.
+
+  ## Grouped plan (ordered by yield)
+
+  1. **Group 1 — line 206 (root).** Insert `rw [(Rep.resFunctor (QuotientGroup.mk' (quotOfQuot V U))).map_comp]` (CategoryTheory.`Functor.map_comp`) so `(resFunctor _).map (coeffNorm ≫ deflCoeffThird)` becomes `(resFunctor _).map coeffNorm ≫ (resFunctor _).map deflCoeffThird`. Each single `(resFunctor _).map _` is now matched by plain `rw [Rep.resMap_hom_toLinearMap]`. Removes the L206 erw and exposes clean single-`resMap` factors that also unblock Group 2.
+  2. **Group 2 — line 204.** With the composite split, close the outer `toCoinvariantsMkQ ≫ (resFunctor _).map coeffNorm` via `rw [Rep.hom_comp_toLinearMap, LinearMap.comp_apply, Rep.resMap_hom_toLinearMap]` (sibling pattern). If a `res`/`resFunctor.obj` spelling still blocks `rw`, replace the whole L204-209 tail with one `simp only [Rep.hom_comp_toLinearMap, Rep.resMap_hom_toLinearMap, LinearMap.comp_apply]` (NakayamaTate template). Module is now erw-free.
+  3. **Group 3 — enabling API lemma (optional if 1+2 already land within budget).** Promote the local `hT` to a top-level `@[simp] theorem deflCoeffThird_hom_coe` at the goal's exact spelling, proved by the clean sibling chain; use it in `deflCoeffNeg_hom_coe` in place of `hT` (L207). This de-duplicates text shared with ThirdIsoReconcile/DeflationCompatPairBridge and lets them repoint later (reuse, §13). Write a verdict file for it. Note: this introduces a new GLOBAL `@[simp]` lemma — rely on the mandatory full `lake build` green (below) to confirm no other `simp` call regresses.
+
+  ## Procedure
+
+  0. Read TechDebt Part I **§8** (defeq & transparency, ~L928-1588), **§10** (erw, ~L1616-1824), **§13** (proof golf, ~L1825-2105) on `port/cft` first. Read the module and the four template proofs above. Read all file access through `git show port/cft:<path>`; edit only your working copy.
+  1. Do Group 3 first *if you choose to add the API lemma* (it makes 1+2 cleaner), else start at Group 1. Work group by group.
+  2. After each group: `lake build CFT.Duality.DeflationChainMapNeg`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Duality.DeflationChainMapNeg` and read the `hidden` / `declared` rows for `deflCoeffNeg_hom_coe` (and for any lemma you add). It must stay out of `hidden_needs_ours`.
+  3. For every definition you tag or give a new API lemma, write ONE verdict file under `dashboard/definitions/` named by the definition (e.g. `dashboard/definitions/CFT.Duality.deflCoeffThird.json`), `"task": "port-debt-duality-deflationchainmapneg-1"`, `"date": "2026-10-08"`, with `verdict` one of `api-lemma` / `restructured`, a `tried` entry (fix / outcome / evidence = the seamcheck + build line), and a `reason`. (Schema: see `dashboard/definitions/CFT.Duality.deflNegTermMap.json` and `CFT.ClassFormations.AddInvLim.json`.) A pure proof-restructure of `deflCoeffNeg_hom_coe` with no new def/lemma needs no verdict file — record it in notes.
+  4. `sweep_erw.py` is allowed only AFTER the tags/API lemmas, to demote anything they freed: `python3 dashboard/tools/sweep_erw.py run --files CFT/Duality/DeflationChainMapNeg.lean`. Expect it to report 0 erw remaining; it is a verification pass here, not the fix.
+
+  ## Exit criteria
+
+  - `lake build CFT.Duality.DeflationChainMapNeg` green **and** full `lake build` green (3 dependents import this module).
+  - GATE PASS.
+  - `hidden_needs_ours = 0` for this module (unchanged from today).
+  - `erw` count strictly lower (target 0) OR every remaining erw annotated with a cause the ledger can hold (`upstream` naming the Mathlib decl, or `construction` whose named defs have verdicts).
+  - `set_option` count unchanged at 0; `change` tactic count NOT higher than 0.
+  - `sigdiff` vs `port/cft` prints **rule 5 OK** (no statement/hypothesis change to `deflCoeffNeg_hom_coe` or any decl).
+  - Notes record before/after counts (erw 2→N, change 0→0, set_option 0→0) and a per-site outcome table (L204, L206: fixed / annotated / unchanged, with the technique used).
+  - A **Lessons:** block of 1-5 bullets (e.g. whether `Functor.map_comp` vs `simp only` was the lever; whether promoting `hT` was needed; any sibling repoint left as follow-up).
+
+  ## If a session runs out
+
+  Commit the green work (module building, erw partially removed) on the debt branch, leave the task status **open**, and write notes capturing: which group(s) landed, current erw/change/set_option counts, the exact next edit, and any seamcheck/`sigdiff` output already gathered. Do not leave the tree red.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Duality/DeflationChainMapNeg.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 0, "erw": 2, "change": 0, "respectTransparency": 0, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-08 (worker): DONE. Counts erw 2→0, change 0→0, set_option 0→0. GATE PASS; full build green
+  (5188 jobs, 0 warnings); sigdiff vs port/cft rule 5 OK; hidden_needs_ours 0→0, hidden upstream-only 2→3.
+  Per-site outcome:
+  | site | outcome | technique |
+  | L204 `erw [Rep.hom_comp_toLinearMap]` | removed (RELOCATED seam) | new generic `toCoinvariantsMkQ_comp_resFunctor_map_hom_apply` (rfl), plain `rw` |
+  | L206 `erw [resMap_hom_toLinearMap]` | removed | same lemma absorbs the resMap step; tail is `rw [.., Rep.hom_comp_toLinearMap, LinearMap.comp_apply, hT, coeffNorm_hom_apply_mk]` |
+  Root cause (the task's "keyed-matching miss" diagnosis was wrong): the middle object of
+  `toCoinvariantsMkQ ≫ (resFunctor (mk' Q)).map _` in `deflCoeffNeg` is `Rep.toCoinvariants X Q` vs
+  `Rep.res (mk' Q) (Rep.quotientToCoinvariants X Q)`, equal only by unfolding the plain Mathlib def
+  `Representation.ofQuotient`. Every rewrite at instances transparency (`Functor.map_comp` split, `simp only`,
+  explicitly instantiated `Rep.hom_comp_toLinearMap`, then `resMap_hom_toLinearMap`) fails with "Application type
+  mismatch ... expected toCoinvariants ⟶ _"; the explicit instantiation removes the first erw but the resulting
+  `Hom.hom {A := toCoinvariants} ((resFunctor _).map p)` blocks every `Hom.hom`-headed lemma next.
+  Fix: one generic lemma over arbitrary `B : Rep k H`, `S`, `p : B.quotientToCoinvariants S ⟶ N` stating the
+  composite on vectors as `p.hom (Coinvariants.mk _ x)` := rfl; it matches syntactically. Annotated
+  `CFT.Duality.DeflationChainMapNeg::upstream::toCoinvariantsMkQ_comp_resFunctor_map_hom_apply` and
+  `::upstream::deflCoeffNeg_hom_coe` (row already a hidden Mathlib-only FAIL before; reported RELOCATED, rule 6).
+  No CFT definition tagged or given a verdict file (no `CFT.*` def in any `needs`). Statement of
+  `deflCoeffNeg_hom_coe` unchanged; deflCoeffThird_hom_coe promotion (Group 3) not needed.
+  Lessons:
+  - Next time, before planning `Functor.map_comp`/`simp only` for an `erw` over `Rep.toCoinvariantsMkQ ≫
+    (Rep.resFunctor (mk' S)).map p`, read the "Full error": the blocker is the `Representation.ofQuotient` defeq
+    between `toCoinvariants` and `res (mk' S) (quotientToCoinvariants)`, not keyed matching — no instances-level
+    rewrite can split that composite.
+  - Next time, remove such an erw with a generic rfl lemma whose LHS is the whole ill-typed-at-instances composite
+    (generic `p`, generic `x`): it matches the consumer syntactically, so plain `rw` works, and the seam is
+    stated once and annotated `upstream` (TechDebt.md §8 "instantiate the lemma" relocates a seam; this is the
+    variant that also survives the following `Hom.hom` step).
+  - Watch for: instantiating `Rep.hom_comp_toLinearMap f g` explicitly fixes only the outer split; the result
+    keeps `Hom.hom {A := toCoinvariants}` and the next `Rep.resMap_hom_toLinearMap` fails again.
+  - The same composite appears in `Deflation.lean` L536-551, `RestrictedDeflationNeg`, `HomologyMackeyDeflationBase`:
+    `toCoinvariantsMkQ_comp_resFunctor_map_hom_apply` (now in `CFT.Duality.DeflationChainMapNeg`) is the lemma to
+    repoint their erw to (move it lower, e.g. `CFT/ForMathlib/`, if an earlier module needs it).
+  harvested: port-slab-19-finalize

@@ -1,0 +1,54 @@
+schema_version: "1"
+id: port-duality-l71-1-1
+title: "Remove the maxRecDepth option on CFT.Duality.FreeBijectivityOne.thetaOne_bijective (export the stationary layer of nakayamaTateProfiniteOneAddEquiv)"
+status: complete
+priority: high
+depends_on: []
+summary: "CFT/Duality/FreeBijectivityOne.lean `thetaOne_bijective` carries `set_option maxRecDepth 4000 in` (annotation `CFT.Duality.FreeBijectivityOne::maxRecDepth=4000::thetaOne_bijective`, cause elab-depth). Give `CFT.ClassFormations.nakayamaTateProfiniteOneAddEquiv` (ClassFormations.Reciprocity) the API that makes the proof's `hNT`/`key` steps rewrites with small motives, then delete the option and measure the seam."
+description: |
+  Location: `CFT/Duality/FreeBijectivityOne.lean`, theorem `thetaOne_bijective` (the 69-line proof under
+  `set_option maxRecDepth 4000 in`). Statement must not change (sigdiff vs `port-source`).
+
+  Why the option is there (measured in port-duality-l71-1): without it, the `rw [hNT,
+  algDualPontryaginEquiv_symm_addPontryaginDualCongr]` step of `key` fails with `maximum recursion depth has
+  been reached`; the rewrite motive carries the full `nakayamaTateProfiniteOneAddEquiv` / `addPontryaginDualCongr`
+  term over `groupCohomology (Rep.quotientToInvariants A U₀) 1`. `hNT` is `simp only
+  [nakayamaTateProfiniteOneAddEquiv, …]; rfl` and `key` uses a `change`: both unfold our definition. seamcheck's
+  `.default` recording of this theorem runs out of heartbeats (captured: false, unminimised superset of 21 ours
+  constants), so its load-bearing set is unmeasured.
+
+  How to do it:
+  1. In `CFT/ClassFormations/Reciprocity.lean`, export the stationary-layer choice that
+     `nakayamaTateProfiniteOneAddEquiv` makes internally (`U₀`, `htriv`, the finite discrete topologies) as named
+     definitions/lemmas, and prove an evaluation lemma `nakayamaTateProfiniteOneAddEquiv_apply` stating its value
+     as the composite of the layer-`U₀` equivalence with `addPontryaginDualCongr` (use `toMul_addPontryaginDualCongr`
+     from FreeBijectivityOne's import closure).
+  2. Repoint `hNT` to that lemma (a `rw`, not `simp only [nakayamaTateProfiniteOneAddEquiv]; rfl`) and drop the
+     `change` in `key`.
+  3. Delete `set_option maxRecDepth 4000 in`, rebuild `CFT.Duality.FreeBijectivityOne` and dependents, run
+     `python3 dashboard/tools/seamcheck.py --repo . --cache none --out .lake/fb1.json CFT.Duality.FreeBijectivityOne`
+     and annotate/verdict whatever it reports; remove the elab-depth annotation if the option is gone.
+  Budget: one definition attempt (≤ 25 tool calls) for `nakayamaTateProfiniteOneAddEquiv`; record the outcome in
+  `dashboard/definitions/CFT.ClassFormations.nakayamaTateProfiniteOneAddEquiv.json` (check first whether one exists).
+notes: |
+  Filed by port-duality-l71-1 (reviewer's optional item) so the annotation's `fix` has an owner.
+  Done (port-duality-l71-1-1): `ClassFormations.Reciprocity` now exports the stationary layer
+  `nakayamaTateOneLayer A hA : OpenNormalSubgroup G` (the `exists_openNormal_isFixedBy` choice) with
+  `nakayamaTateOneLayer_triv` (proved by `rw [nakayamaTateOneLayer]`, OK at .implicit), builds
+  `nakayamaTateProfiniteOneAddEquiv` as a term-mode `AddEquiv.trans` composite at that layer (statement
+  unchanged), and proves `nakayamaTateProfiniteOneAddEquiv_apply` by `rw [nakayamaTateProfiniteOneAddEquiv,
+  AddEquiv.trans_apply, AddEquiv.trans_apply]`. In `Duality.FreeBijectivityOne.thetaOne_bijective`, `hNT` and the
+  `change` in `key` are gone (`key` is one `rw`), `set_option maxRecDepth 4000 in` is deleted, and the theorem is
+  OK at .implicit (seamcheck .lake/fb1.json). Its annotation `CFT.Duality.FreeBijectivityOne::maxRecDepth=4000::
+  thetaOne_bijective` is removed; verdict `api-lemma` in
+  dashboard/definitions/CFT.ClassFormations.nakayamaTateProfiniteOneAddEquiv.json.
+  Lessons:
+  - Next time a definition picks a witness with `(exists_… ).choose` inside a tactic body, export it as a named
+    `def` plus its `_spec` lemma (prove the spec with `rw [theDef]`, not by defeq): consumers can then name the
+    witness and rewrite with an `_apply` lemma, instead of re-deriving an identical `choose` and closing by `rfl`.
+  - Next time a `maxRecDepth` is blamed on a big `rw` motive, first check whether the motive is big because an
+    earlier `simp only [ourDef]; rfl` / `change` exposed the definition's body; an equation-lemma-based `_apply`
+    lemma removed the depth problem entirely here (no option needed afterwards).
+  - Next time you write a term-mode def body, prefer it over `by … exact` with local `let`s: `rw [theDef]` then
+    yields the composite directly and `AddEquiv.trans_apply` peels it.
+  harvested: port-slab-19-finalize

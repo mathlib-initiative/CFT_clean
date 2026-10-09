@@ -1,0 +1,109 @@
+schema_version: '1'
+id: port-debt-classformations-restrictednormsnakedeflation-1
+title: 'Debt reduction: RestrictedNormSnakeDeflation.lean — 2 set_option, 0 erw: @[simp] quotientToInvariantsFunctor_obj junction
+  lemma retires the respectTransparency seam + coupled heartbeat bump'
+status: complete
+priority: default
+depends_on: []
+summary: 'The module has 2 core scoped set_options (lines 2594 maxHeartbeats 600000, 2598 backward.isDefEq.respectTransparency
+  false), 0 erw, and 6 change — both flags stacked on the single theorem restrictedNormSnakeδ_naturality_QLegTransport. The
+  root cause is one Mathlib seam: `rw [← hcok, reassoc_of% hQ]` must unify the functor-image `(Rep.quotientToInvariantsFunctor
+  Q).obj X` (left by `unfold normSESδ normSnakeδ`) against the method spelling `X.quotientToInvariants Q` carried by the two
+  hypotheses. Honest fix: add a `rfl` `@[simp] Rep.quotientToInvariantsFunctor_obj` junction lemma (Mathlib''s body is `obj
+  X := X.quotientToInvariants S`; no such simp lemma exists upstream) and normalize both sides before the rw, deleting line
+  2598; the maxHeartbeats bump is coupled and should retire once the whnf divergence is gone. A build-verified upstream precedent
+  for the same seam exists at IhomDimShiftDeflationDelta — if a flag stays, record it under the canonical fully-qualified
+  key (module currently has 0 annotations). This is a picked-over frontier: keep+annotate is an acceptable honest outcome
+  if the junction lemma cannot retire the flag within the ≤25-call budget.'
+description: |
+  # Debt reduction — CFT/ClassFormations/RestrictedNormSnakeDeflation.lean (task `port-debt-classformations-restrictednormsnakedeflation-1`)
+
+  **Module:** `CFT/ClassFormations/RestrictedNormSnakeDeflation.lean` (on `port/cft`, 2634 lines)
+  **Counts before:** 2 core scoped `set_option` (both on ONE theorem), 0 `erw`, 6 `change`. Existing annotations: **0** (module is unannotated).
+  **Edison's principle (2026-10-03):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and reduction is NOT hiding the debt — a site counts as reduced only when the line is GONE and the proof is honest at standard transparency, or the line stays with a cause the ledger can hold.
+
+  ## The no-hiding test (a reduction must pass ALL five)
+  - The `set_option … in` line is **gone** AND the proof is honest at standard transparency (fix at the Mathlib spelling via a `@[simp]`/API junction lemma used by plain `rw`/`simp`, or a genuinely cheaper proof for heartbeats) — NOT a `change`/`show`-only bridge.
+  - `change` count **must not exceed 6** (no new `change`/`show` bridges).
+  - No new **hidden `ours`** seam: do not `simp only`/`unfold` our own defs to mask the clash; hidden-`ours` must not **increase over this module's seamcheck baseline** (baseline-relative, §F43).
+  - No flag↔`erw` swap, no marker moved onto a definition, no file-level option, no `sorry`.
+  - **No statement/hypothesis change:** `python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/RestrictedNormSnakeDeflation.lean` must print `rule 5 OK` (adding a new helper/junction lemma is allowed; changing an existing theorem's statement is not).
+
+  ## Inventory
+  | line | decl | kind | text | why it's there (seam) |
+  |---|---|---|---|---|
+  | 2598 | `restrictedNormSnakeδ_naturality_QLegTransport` | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | `rw [← hcok, reassoc_of% hQ]` must unify Mathlib's functor-image `(Rep.quotientToInvariantsFunctor k Q).obj subrep_V₁` (left by `unfold normSESδ normSnakeδ`) against the method spelling `subrep_V₁.quotientToInvariants Q` carried by `hcok`/`hQ`. Mathlib-only seam. |
+  | 2594 | `restrictedNormSnakeδ_naturality_QLegTransport` | maxHeartbeats | `set_option maxHeartbeats 600000 in` | MEASURED (comment 2595-2597): whnf times out at 400000, passes at 600000 (down from 800000). The residual cost IS the same functor-image norm-spelling `isDefEq` seam — coupled to the flag above. |
+
+  Both flags stack on the single theorem `restrictedNormSnakeδ_naturality_QLegTransport` (defn at ~2600-2628). This is ONE definition → PORT_STANDARD §3 per-definition budget **≤ 25 tool calls**.
+
+  **Precedent to reuse:** the identical seam is already recorded, build-verified `upstream`, at `CFT.ClassFormations.IhomDimShiftDeflationDelta::backward.isDefEq.respectTransparency=false::genuineDeflationTransport_tateδ_naturality` (needs `Rep.quotientToInvariantsFunctor`; note: "Fix upstream: a `quotientToInvariantsFunctor_obj` that is reducible, or state the δ-naturality on the functor-image spelling"). Mathlib's `quotientToInvariantsFunctor` (Invariants.lean:264) literally sets `obj X := X.quotientToInvariants S` (Invariants.lean:266), so the junction lemma is `rfl`; **no `@[simp] quotientToInvariantsFunctor_obj` exists upstream** (the def is not `@[simps]`) — adding one in CFT is the honest fix that the precedent decl never applied. The sibling `RestrictedNormSnakeDeltaTransport` keeps load-bearing `maxHeartbeats=400000/800000` annotations (cause `perf`), confirming the key convention.
+
+  ## Grouped plan (ordered by yield)
+
+  ### Group 1 (LEVER — do first): respectTransparency @ 2598
+  1. `set_option pp.explicit true in` inspect the goal AFTER `unfold normSESδ normSnakeδ` (line 2620) to read the exact functor-image subterm(s).
+  2. Add, above the theorem (keeps the file disjoint from other debt tasks):
+     `@[simp] lemma Rep.quotientToInvariantsFunctor_obj {k G} [CommRing k] [Group G] (S : Subgroup G) [S.Normal] (X : Rep k G) : (Rep.quotientToInvariantsFunctor k S).obj X = X.quotientToInvariants S := rfl`
+     (add `Rep.quotientToInvariantsFunctor_map` similarly if a `.map` subterm shows up). NOTE: the def takes `k` explicit, `G` implicit, `(S : Subgroup G) [S.Normal]` — match that shape.
+  3. Insert `simp only [Rep.quotientToInvariantsFunctor_obj] at hcok hQ ⊢` before `rw [← hcok, reassoc_of% hQ]` (currently line 2625), then **delete line 2598** and build. Do NOT touch the existing `simp only [restrictedNormSnakeQL₀X₃Iso, restrictedNormSnakeQL₃X₁Iso] at hcok ⊢` at line 2619 (those defs are implicit_reducible with verdicts; it is baseline) and do NOT add new `simp only`/`unfold` of our own defs.
+  4. If, within budget, the `rw` still cannot land at standard transparency, KEEP the flag and record a NEW entry (module has none yet) under the canonical fully-qualified key `CFT.ClassFormations.RestrictedNormSnakeDeflation::backward.isDefEq.respectTransparency=false::restrictedNormSnakeδ_naturality_QLegTransport` — cause `upstream`, needs `["Rep.quotientToInvariantsFunctor"]`, note mirroring the `IhomDimShiftDeflationDelta` precedent and the seamcheck `needs`. (If any entry already exists at task start, UPGRADE that same key — never add a duplicate.)
+
+  ### Group 2 (payoff): maxHeartbeats @ 2594
+  5. After Group 1 lands, set the line to the default (`set_option maxHeartbeats 200000 in`) or delete it, and `lake build`. If green, **delete line 2594** — the cheaper proof retires it.
+  6. If still over budget, keep at the lowest green value and annotate under `CFT.ClassFormations.RestrictedNormSnakeDeflation::maxHeartbeats=<final>::restrictedNormSnakeδ_naturality_QLegTransport` with cause `perf`, naming the whnf driver (functor-image norm-spelling isDefEq through `normCoinvariantsToInvariants`/`Rep.ρ`), matching the sibling `RestrictedNormSnakeDeltaTransport::maxHeartbeats=...` convention. Do NOT merely lower the number and call it reduced.
+
+  ## Procedure
+  1. Read TechDebt Part I **§8** (Defeq & transparency, ~934), **§10** (erw, ~1668 — none here, for context), **§13** (proof golf, ~1884), **§17** (Kernel cost between spellings, ~2541) first.
+  2. Capture BASELINE: `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.RestrictedNormSnakeDeflation` and record hidden `ours` + declared `ours` + any undeclared row with non-empty `needs_ours` (§F43). Record `grep -c` of the three patterns.
+  3. Work group by group. After EACH group: `lake build CFT.ClassFormations.RestrictedNormSnakeDeflation` then re-run seamcheck to `.lake/seams2.json` and read hidden/declared; confirm hidden `ours` did not rise over baseline.
+  4. Write one `dashboard/definitions/<Definition>.json` verdict per tagged/API-lemma definition you add (here: the junction lemma `Rep.quotientToInvariantsFunctor_obj`), stamped `"task": "port-debt-classformations-restrictednormsnakedeflation-1"`, following the format of `dashboard/definitions/CFT.Foundations.normCoinvariantsToInvariants.json` (fields: definition, verdict, tried[{fix,outcome,evidence}], reason, task, date).
+  5. `dashboard/tools/sweep_erw.py run --files CFT/ClassFormations/RestrictedNormSnakeDeflation.lean` is allowed ONLY after tags/API lemmas land, to demote what they freed (no erw here, so likely unused).
+  6. `python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/RestrictedNormSnakeDeflation.lean` → must print `rule 5 OK`. Run the GATE (`bash scripts/port-gate.sh`) → must `GATE PASS`.
+
+  ## Exit criteria
+  - Module green (`lake build` clean).
+  - GATE PASS (`bash scripts/port-gate.sh`); sigdiff `rule 5 OK` (`python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/RestrictedNormSnakeDeflation.lean`).
+  - Hidden `ours` not increased over the recorded baseline.
+  - `set_option` core count **strictly lower** (target 0, best case) OR every remaining site annotated with a cause the ledger can hold — a NEW entry under the canonical fully-qualified key (or an UPGRADE of the same key if one already exists), never a duplicate.
+  - `change` count **≤ 6** (not higher).
+  - Notes record before/after counts and a per-site outcome table (2598, 2594), plus a `Lessons:` block of 1-5 bullets.
+
+  ## If the session runs out
+  Commit only green work (`lake build` clean + GATE PASS on what landed), leave the task status OPEN, and write notes capturing: which flag was retired vs annotated, the exact goal shape after `unfold` (for the next worker), measured heartbeat numbers at each budget, and any annotation keys added/upgraded.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/RestrictedNormSnakeDeflation.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 6, "respectTransparency": 1, "heartbeats_or_recdepth": 1}.
+
+  Session 2026-10-07 (worker): counts before -> after: core set_option 2 -> 1 (respectTransparency 1 -> 0,
+  maxHeartbeats 1 -> 1 at 600000 -> 400000), erw 0 -> 0, `change` unchanged (no new change/show). seamcheck
+  before/after identical: checked 43, fail 12, fail_hidden 12, hidden_needs_ours 0; the theorem is not a failing row
+  (OK at `.implicit`). sigdiff vs port/cft: rule 5 OK.
+  Per-site outcome:
+  | 2598 respectTransparency | REMOVED — not load-bearing: the module compiles with the line simply deleted and seamcheck reports no seam on the row, so it is a genuine reduction, not a relocation (no upstream annotation needed). |
+  | 2594 maxHeartbeats | KEPT at 400000 (lowest green: 300000 times out at `isDefEq`, 400000 passes; with the flag it needed 600000), annotated `CFT.ClassFormations.RestrictedNormSnakeDeflation::maxHeartbeats=400000::restrictedNormSnakeδ_naturality_QLegTransport` cause perf. |
+  Dead end: a private rfl junction lemma `(Rep.quotientToInvariantsFunctor S).obj X = X.quotientToInvariants S` +
+  `dsimp only [ShortComplex.map_X₁, map_X₂, map_X₃, junction] at hcok hQ ⊢` before the rw made progress but moved the
+  timeout to `rw [← hcok]` (`whnf`, 200000); not landed. The pretty-printed goal after `unfold normSESδ normSnakeδ` +
+  `simp only [Category.assoc]` is `L₀X₃V.inv ≫ δV ≫ L₃X₁V.hom ≫ CLT = L₀X₃V.inv ≫ f₀.τ₃ ≫ L₀X₃Q.hom ≫ L₀X₃Q.inv ≫ δQ ≫
+  L₃X₁Q.hom ≫ CB`; the residual cost sits in implicit object/instance args (the `pp.explicit` dump is ~250 KB and
+  truncates with `⋯` unless `pp.deepTerms true`), plausibly the codomain `Fintype ((G⧸V)⧸Q)` instance mismatch
+  documented on `restrictedNormSnakeδ_naturalityQ`.
+  Lessons:
+  - Next time, first just delete a `respectTransparency false` line and recompile with `lake env lean <file>` (25 s
+    here): port-source flags are often not load-bearing, and here the flag even cost heartbeats (600000 with it vs
+    400000 without).
+  - Next time, measure several heartbeat budgets in parallel on copies (`.lake/hbN.lean` + `lake env lean`), not
+    sequentially — the module name does not matter for a leaf file.
+  - Next time, watch for the `maxHeartbeats` linter: the explanatory comment must come directly AFTER the
+    `set_option maxHeartbeats N in` line, not before it.
+  - Next time, when a pp.explicit dump shows `⋯` for whole subterms, add `set_option pp.deepTerms true` (and
+    `pp.maxSteps`) before parsing it; otherwise the dump is useless.

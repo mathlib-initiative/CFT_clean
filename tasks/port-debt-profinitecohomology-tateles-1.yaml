@@ -1,0 +1,122 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-tateles-1
+title: 'Debt reduction: CFT.ProfiniteCohomology.TateLES — 2 set_option, 4 erw: restate limit.π haves at V.1; retype δ off
+  quotientToInvariantsFunctor'
+status: complete
+priority: default
+depends_on: []
+summary: 'TateLES.lean (2046 lines) carries 2 scoped core set_options (both backward.isDefEq.respectTransparency.types false,
+  lines 939/1200) and 1 erw bracket of 4 lemmas (line 740); 7 change tactics (soft debt, must not rise). The erw is a pure
+  reducible-transparency spelling clash — the local haves spell the limit-cone object `(trivializingIncl U₀).obj V` while
+  the goal spells `V.1` — fixable fully locally by a `trivializingIncl_obj` junction lemma + restated haves, demoting all
+  4 to rw (highest yield). Both set_options are already annotated upstream: `TateCohomology.δ` typed at Mathlib''s `Rep.quotientToInvariantsFunctor.obj.X₃`
+  vs the layer maps'' `Rep.quotientToInvariants`; attempt removal by a junction/api lemma repoint (deflationcupprojection
+  precedent), else keep and refresh the upstream annotations. No hiding: no change/show bridges, no flag↔erw swaps, no def-level
+  markers, no statement edits.'
+description: |
+  # Debt reduction — `CFT.ProfiniteCohomology.TateLES`
+
+  **Module:** `CFT/ProfiniteCohomology/TateLES.lean` (2046 lines), read via `git -C <repo> show port/cft:<path>`.
+  **Task id:** `port-debt-profinitecohomology-tateles-1`.
+  **Counts before:** 2 scoped core `set_option` (both `backward.isDefEq.respectTransparency.types false`, lines 939, 1200) · 4 `erw` sites (one bracket at line 740, 4 lemmas) · 7 `change` (lines 806, 1258, 1306, 1381, 1410, 1687, 2010 — soft debt, **before-number only**). No `maxHeartbeats`/`maxRecDepth`, no `linter.*`.
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle agents reduce `set_option`/`erw` debt on landed modules, and reduction is NOT hiding the debt — a site counts as reduced only when the `set_option … in` line or the `erw` is gone AND the proof is honest at standard transparency.
+
+  **The no-hiding test (a change is rejected if it does any of these):**
+  - Replaces the flag/erw with a `change`/`show`-only bridge (the dashboard counts `change` as soft debt — the module's `change` count must not rise above 7).
+  - Swaps `erw` for a flag or a flag for `erw`, or moves a marker onto a `def` (def-level markers are §P3 debt).
+  - `simp`/`unfold`s one of our own `def`s so that seamcheck then flags a hidden `ours` seam (hidden `ours` must stay 0).
+  - Uses a file-level option, a `sorry`, or any statement/hypothesis change (`python3 scripts/port_gate_check.py sigdiff port/cft` on the module must stay `rule 5 OK`).
+
+  Both mechanical sweeps (§C6, §C19) already removed every flag the compiler did not insist on, so every remaining site is load-bearing: this is proof/definition work under PORT_STANDARD §3's per-definition budget (≤ 25 tool calls per definition), not a sweep.
+
+  ## Inventory
+
+  | Line | Declaration | Kind | Text / lemma | Why it is load-bearing | Honest approach |
+  |---|---|---|---|---|---|
+  | 740 | `continuous_tateProfiniteδNeg` | erw (`hom_pi`) | `erw [hom_pi, limMap_π M V, ← Category.assoc, inv_pi]` | Goal subterm `(limitIso F G₁).hom ≫ limit.π G₁ V.1`; `have hom_pi` (L731) spells `limit.π G₁ (F.obj V)`. `F = trivializingIncl U₀` is `@[implicit_reducible]` so `F.obj V ≟ V.1` holds at `.implicit`, but `rw` matches at reducible and won't unfold `Monotone.functor`'s obj; `erw` (default) bridges it. | Add `@[simp] trivializingIncl_obj : (trivializingIncl U₀).obj V = V.1 := rfl`; restate `hom_pi` with `V.1`; demote to `rw`. |
+  | 740 | `continuous_tateProfiniteδNeg` | erw (`limMap_π M V`) | same bracket | Mathlib `limMap_π`; `M` is a `set` whiskerRight natTrans so `M.app V` may need default transparency. | After hom_pi/inv_pi fixed, `sweep_erw.py run --files …` to see if it demotes; else restate at the `M.app V` spelling, or — if it survives as a genuine Mathlib-spelling clash — keep it and record an `upstream` `erw=` annotation naming `limMap_π`. |
+  | 740 | `continuous_tateProfiniteδNeg` | erw (`← Category.assoc`) | same bracket | Pure reassociation, only inside the bracket because the bracket is `erw`. | Move into a plain `rw`. Free. |
+  | 740 | `continuous_tateProfiniteδNeg` | erw (`inv_pi`) | same bracket | Symmetric to `hom_pi`: `have inv_pi` (L736) spells `limit.π G₃ (F.obj V)` vs goal `limit.π G₃ V.1`. | Same junction lemma + restatement; demote to `rw`. |
+  | 939 | `tateProfinitePadicLES_comp_zero₃` | respectTransparency.types | `set_option backward.isDefEq.respectTransparency.types false in` | `TateCohomology.δ (layerShortExact …)` typed at `S.map (Rep.quotientToInvariantsFunctor ℤ U)`'s `.X₃`, layer maps at `Rep.quotientToInvariants`; composite typechecks only after unfolding Mathlib's `Rep.quotientToInvariantsFunctor`. `needs_ours = []`, annotated `upstream`. | Strip flag, build, repoint the δ-typing step through a CFT-side junction/api lemma `(Rep.quotientToInvariantsFunctor ℤ U).obj A ↔ Rep.quotientToInvariants A U`; else keep + refresh annotation. |
+  | 1200 | `tateProfinitePadicLES_exact₃_seam` | respectTransparency.types | `set_option backward.isDefEq.respectTransparency.types false in` | Same δ-typing clash (seam i=0) + Mathlib `LinearMap.range`/`Submodule.copy`/`Function.{Injective,Surjective}` chase. `needs_ours = []`, annotated `upstream`. | Reuse Group-2 lemma; else keep + refresh. Do NOT touch the honest `change`s at 1258/1306. |
+
+  Existing annotations (do not drop; refresh with this task id if kept):
+  - `CFT.ProfiniteCohomology.TateLES::backward.isDefEq.respectTransparency.types=false::tateProfinitePadicLES_comp_zero₃` → `upstream`, `needs = [Rep.quotientToInvariantsFunctor]`.
+  - `CFT.ProfiniteCohomology.TateLES::backward.isDefEq.respectTransparency.types=false::tateProfinitePadicLES_exact₃_seam` → `upstream`, `needs = [LinearMap.toAddMonoidHom, Rep.quotientToInvariantsFunctor, LinearMap.range, Set.range, Function.Injective, Function.Surjective, Submodule.copy]`.
+
+  Precedent worth reading before you start: `CFT.ProfiniteCohomology.TateConnecting::erw=::tateProfiniteConnectingNatTrans` carries the **identical** `Rep.quotientToInvariantsFunctor` / `ShortComplex.map` obstruction and was KEPT as an `upstream` `erw=` row, not removed. Expect the real possibility that 939/1200 end in keep+refresh; the junction-lemma repoint is the attempt, keep+refresh is the honest fallback.
+
+  Relevant verdict files already present: `dashboard/definitions/CFT.ProfiniteCohomology.trivializingIncl.json` (tagged), `…tateProfinitePadicMap.json`, `…tateProfiniteConnectingFiniteLayerNatTrans.json`, `…tateProfiniteδPos.json`. The `trivializingIncl` verdict shows it is a tagged `Monotone.functor` wrapper — the junction lemma for Group 1 is an api-lemma companion to it, not a re-tag.
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group 1 — erw at line 740 (yield: 4 → 0, lowest risk, fully local).** Add `@[simp] theorem trivializingIncl_obj (U₀ : OpenNormalSubgroup G) (V) : (trivializingIncl U₀).obj V = V.1 := rfl` in `CFT/ProfiniteCohomology/LayerShortExact.lean` beside the existing `trivializingIncl_faithful`/`_full` instances (trivializingIncl is `@[implicit_reducible] = Monotone.functor (Subtype.val)`, so the `rfl` holds). Restate the local `have hom_pi`/`have inv_pi` with `V.1` in place of `F.obj V`, closing each via the junction lemma on the single `limit.pre_π` output (restating a local `have` inside the proof is not a signature change — sigdiff rule 5 is unaffected). Split the bracket to `rw [hom_pi, limMap_π M V, ← Category.assoc, inv_pi]`. Then `sweep_erw.py run --files CFT/ProfiniteCohomology/TateLES.lean` to confirm `limMap_π M V` demotes; if not, restate it at the `M.app V` whiskerRight spelling, or keep that one `erw [limMap_π M V]` and add an `upstream` `erw=` annotation naming `limMap_π` with the sweep verdict as the "`rw` was tried and failed" evidence (§10).
+
+  **Group 2 — set_option at line 939 (`tateProfinitePadicLES_comp_zero₃`).** Strip the flag; `lake build`; read the first failing step. Add a CFT-side `@[simp]`/api junction lemma bridging `(Rep.quotientToInvariantsFunctor ℤ U).obj A` with `Rep.quotientToInvariants A U` at the goal spelling; repoint via plain `rw`/`simp`. This is Mathlib API, not an ours-unfold. Precedent: `annotations.json` ~L11644–12246 (`DeflationCupProjection`, task `port-debt-classformations-deflationcupprojection-1`) removed a `respectTransparency` flag by repointing CFT steps to `_apply`/`_hom` api lemmas while the residual Mathlib clash became an upstream row. Note the flag is `.types false` (metavariable-type-check relaxation), so an `Eq.trans`/`exact` unification may use it silently; after any demotion re-test under `set_option backward.isDefEq.respectTransparency.types true in` for that one step (§10 absorber test). If the clash is only in the frozen `ShortComplex.mk` statement (rule-5), KEEP and refresh the annotation. This produces the shared lemma for Group 3.
+
+  **Group 3 — set_option at line 1200 (`tateProfinitePadicLES_exact₃_seam`).** Reuse Group-2's junction lemma for the δ step; the `LinearMap.range`/`Submodule.copy` element chase is already at the corrected-object spelling and should not need the flag. Keep + refresh if statement-level. Do not perturb the two honest `change`s (1258, 1306) and do not raise the `change` count.
+
+  ## Procedure
+
+  1. Read `TechDebt.md` on `port/cft` Part I **§8** (defeq & transparency; the `@[implicit_reducible]`/junction-lemma mechanism and the absorber test §C18), **§10** (erw removal recipe, in order of preference), **§13** (proof golf) **first**.
+  2. Work **group by group**, in the order above. Keep each definition's edits within PORT_STANDARD §3's ≤ 25 tool-call budget.
+  3. After each group: `lake build CFT.ProfiniteCohomology.TateLES`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.TateLES` and read the `hidden`/`declared`/`needs_ours` rows. Hidden `ours` must be 0; declared count should drop by any marker removed.
+  4. Write **one definition verdict file per tagged / api-lemma definition** you introduce (e.g. `dashboard/definitions/CFT.ProfiniteCohomology.trivializingIncl_obj.json`) with `task: port-debt-profinitecohomology-tateles-1`, the `tried` fix + outcome + evidence, `reason`, and `date`. Follow the format of `CFT.ProfiniteCohomology.tateProfinitePadicMap.json`.
+  5. `sweep_erw.py run --files CFT/ProfiniteCohomology/TateLES.lean` is allowed **only after** the tags/api/junction lemmas are in, to demote what they freed — never as the first move.
+  6. For any set_option kept, refresh its existing `upstream` annotation in `dashboard/annotations.json` with this task id, naming the Mathlib declaration(s) and the exact failing step. For any `erw` kept, record it the same way under an `erw=` key (`CFT.ProfiniteCohomology.TateLES::erw=::<decl>`, `cause: upstream` naming the Mathlib decl, or `construction` whose defs have verdicts), citing the sweep verdict.
+
+  ## Exit criteria
+
+  - `lake build CFT.ProfiniteCohomology.TateLES` green; **GATE PASS** (`bash scripts/port-gate.sh` / `scripts/port_gate_check.py`, cache=none — never disable).
+  - Hidden `ours` = 0 (seamcheck), and list any undeclared rows with non-empty `needs_ours` (§F43), decided by their `blockours` column.
+  - `set_option` count and `erw` count **strictly lower** than 2 / 4, OR every remaining site recorded with a cause the ledger can hold: a set_option via its `::respectTransparency…::<decl>` key and an erw via its `::erw=::<decl>` key, each `upstream` naming the Mathlib decl, or `construction` whose defs have verdicts.
+  - `change` count **not higher than 7**.
+  - `python3 scripts/port_gate_check.py sigdiff port/cft` on the module prints **`rule 5 OK`**.
+  - Notes record before/after `set_option`/`erw`/`change` counts and a **per-site outcome table** (reduced / kept+annotated, with the lemma or annotation cited), plus a **Lessons:** block of 1–5 bullets for the next finalize to harvest.
+
+  ## If a session runs out
+
+  Commit the green work (branch per the slab workflow; do not leave the tree red), leave the task status **open**, and write `notes:` with: which groups landed, current counts, the exact failing step for any flag not yet removed, and the next concrete move. Never commit a `sorry` or a statement change to buy green.
+
+  **Attribution** on any commit: `Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>`.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/TateLES.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 4, "change": 7, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-07 (worker, worktree_000584). Counts before → after: set_option_core 2 → 2 (both kept, annotations
+  refreshed) · erw 4 → 0 · change 7 → 7. sigdiff `rule 5 OK`; GATE PASS (hidden ours 0, declared ours 0).
+
+  Per-site outcome:
+  | Site | Outcome | How |
+  |---|---|---|
+  | L740 `erw [hom_pi …]` | reduced (rw) | local `have hom_pi`/`inv_pi` restated at `limit.π G V.1`, closed by `rw [← Iso.eq_inv_comp, Functor.Initial.limitIso_inv]; exact (limit.pre_π G₁ F V).symm` (the `F.obj V ≟ V.1` step is `.implicit`-defeq because `trivializingIncl` is tagged; seamcheck: `continuous_tateProfiniteδNeg` absent from `fails`). No new lemma in LayerShortExact needed. |
+  | L740 `limMap_π M V` | reduced (rw) | the clash was not `M.app` but functor associativity: `M`'s type is `(F ⋙ T) ⋙ forget₂ ⟶ …` while the goal has `limit.π (F ⋙ G₁)` with `G₁ = T ⋙ forget₂`; `limMap_π (F := F ⋙ G₃) (G := F ⋙ G₁) M V` elaborates at the goal spelling and rewrites. |
+  | L740 `← Category.assoc`, `inv_pi` | reduced (rw) | same bracket, now one plain `rw`. |
+  | L939 `tateProfinitePadicLES_comp_zero₃` | kept + annotation refreshed (upstream `Rep.quotientToInvariantsFunctor`) | stripped: `rw [← Category.assoc …]` fails in `hfrontW`/`hfront`/`hz` — the `≫` between `tateProfiniteπ` (target `Rep.quotientToInvariants X W`) and `TateCohomology.δ` (source `(S.map (quotientToInvariantsFunctor W)).X₃`) has a middle object defeq only after unfolding the Mathlib functor; it sits in a dependent comp argument, so no junction lemma can be rewritten in. |
+  | L1200 `tateProfinitePadicLES_exact₃_seam` | kept + annotation refreshed (upstream) | stripped: `unsolved goals` in the `hδeq` factorisation, same clash. |
+
+  The gate reports one pre-existing undecided uncaptured row (`tateProfiniteLES_exact₂`, ours-blocked check out of budget,
+  needs `tateProfiniteMap` which already has an `api-lemma` verdict); untouched by this task.
+
+  Lessons:
+  - Next time an `erw [limMap_π α j]` fails as `rw`, check functor associativity before suspecting `α.app`: a
+    `whiskerRight` natTrans is typed at `(F ⋙ T) ⋙ H` while the goal says `F ⋙ (T ⋙ H)`; naming `limMap_π (F := …) (G := …)`
+    at the goal spelling makes it a plain `rw` with no new lemma.
+  - Next time a local `have` spells a limit index as `F.obj V` with `F` an `implicit_reducible` wrapper, restate it at the
+    goal's spelling (`V.1`) and close it with `exact (lemma).symm` — honest at `.implicit`, cheaper than a junction lemma in an
+    upstream module that would rebuild ~1700 dependents.
+  - Next time a `respectTransparency.types` flag guards `tateProfiniteπ … ≫ TateCohomology.δ (layerShortExact …)`, do not spend
+    budget on junction lemmas: the clash is in the middle object of a dependent `≫`, and only an upstream `@[simps obj]` on
+    `Rep.quotientToInvariantsFunctor` removes it (same as the TateConnecting `erw=` precedent).
+  - Measured: seamcheck on TateLES alone takes ~16 min wall (`--jobs 4`), the full gate ~15 min beyond the build; run both
+    under `nohup … &` and poll, since one bash call caps at 600 s.
+  harvested: port-slab-19-finalize

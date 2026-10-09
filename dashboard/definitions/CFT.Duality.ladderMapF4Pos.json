@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.ladderMapF4Pos",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on `ladderMapF4Pos` in CFT/Duality/GeneralBijectivityPosPrimary.lean (body `primaryComponentMap (S.mapj i).hom.toAddMonoidHom p`), as its sibling `ladderMapF2Pos` already was",
+   "outcome": "seam removed: exactU₄Pos (GeneralBijectivityPosPrimaryRows) no longer list it in needs_ours; dependents build green",
+   "evidence": "seamcheck CFT.Duality.GeneralBijectivityPosPrimaryRows before/after (.lake/seams-*.json vs .lake/seams2-*.json)"
+  }
+ ],
+ "reason": "Transparent wrapper: `primaryComponentMap` of a known level-compact LES map.",
+ "task": "port-duality-l82-1",
+ "date": "2026-10-09"
+}

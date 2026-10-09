@@ -222,6 +222,31 @@ lemma tateComplexIsoOfCompatiblePair_hom (e : H₁ ≃* H₂) {A : Rep k H₁} {
     (tateComplexIsoOfCompatiblePair e φ).hom = relabelTate e B ≫ tateComplex.map φ.hom :=
   rfl
 
+/-- **Chain-level congruence in the group isomorphism.**  Two compatible-pair Tate complex isos
+agree when the group isomorphisms are equal and the coefficient isos have the same underlying
+linear map. -/
+theorem tateComplexIsoOfCompatiblePair_congr {e e' : H₁ ≃* H₂}
+    {A : Rep k H₁} {B : Rep k H₂}
+    (φ : Rep.res e.toMonoidHom B ≅ A) (φ' : Rep.res e'.toMonoidHom B ≅ A)
+    (he : e = e') (hφ : φ.hom.hom.toLinearMap = φ'.hom.hom.toLinearMap) :
+    tateComplexIsoOfCompatiblePair e φ = tateComplexIsoOfCompatiblePair e' φ' := by
+  subst he
+  rw [Iso.ext (Rep.hom_ext (Representation.IntertwiningMap.ext hφ))]
+
+/-- **The chain action of `tateComplexIsoOfCompatiblePair e φ` in negative degree.**  On a chain
+generator `single x a` of the degree-`Int.negSucc n` Tate term (the `n`-chains `Hⁿ →₀ B`), the
+compatible-pair isomorphism relabels the tuple along `e.symm` and applies `φ` to the coefficient.
+Both factors (`relabelTate e B` and `tateComplex.map φ.hom`) are `groupHomology.chainsMap` in
+negative degree, so this is `chainsMap_f_single` twice. -/
+-- blueprint.tex foundations:conj (Prop. 1.18); foundations:tate-cor-res (Prop. 1.20)
+lemma tateComplexIsoOfCompatiblePair_hom_f_negSucc_single (e : H₁ ≃* H₂) {A : Rep k H₁}
+    {B : Rep k H₂} (φ : Rep.res e.toMonoidHom B ≅ A) (n : ℕ) (x : Fin n → H₂) (a : B.V) :
+    ((tateComplexIsoOfCompatiblePair e φ).hom.f (Int.negSucc n)) (Finsupp.single x a)
+      = Finsupp.single (fun i => e.symm (x i)) (φ.hom.hom a) :=
+  (congrArg ((tateComplex.map φ.hom).f (Int.negSucc n)).hom
+    (chainsMap_f_single e.symm.toMonoidHom (resSymmResHom e B) n x a)).trans
+    (chainsMap_f_single (MonoidHom.id H₁) φ.hom n _ _)
+
 /-- **The natural isomorphism `Ĥⁿ(H₂, B) ≅ Ĥⁿ(H₁, A)` induced by a compatible
 pair `(e, φ)`.**  For a group isomorphism `e : H₁ ≃* H₂`, `A : Rep k H₁`,
 `B : Rep k H₂`, and a compatible coefficient isomorphism
@@ -808,6 +833,40 @@ section Composition
 
 variable {H₃ : Type u} [Group H₃] [Finite H₃]
 
+/-- **Chain-level composition clause** for the compatible-pair Tate complex isomorphisms: the
+composite of the two chain isos is the chain iso of the composite pair on `e₁.trans e₂`
+(coefficients composed through the canonical identification
+`Rep.res (e₁.trans e₂).toMonoidHom C = Rep.res e₁.toMonoidHom (Rep.res e₂.toMonoidHom C)`). -/
+theorem tateComplexIsoOfCompatiblePair_hom_comp_hom (e₁ : H₁ ≃* H₂) (e₂ : H₂ ≃* H₃)
+    {A : Rep k H₁} {B : Rep k H₂} {C : Rep k H₃}
+    (φ₁ : Rep.res e₁.toMonoidHom B ≅ A) (φ₂ : Rep.res e₂.toMonoidHom C ≅ B) :
+    (tateComplexIsoOfCompatiblePair e₂ φ₂).hom ≫ (tateComplexIsoOfCompatiblePair e₁ φ₁).hom =
+      (tateComplexIsoOfCompatiblePair (e₁.trans e₂)
+        ((Iso.refl _ : Rep.res (e₁.trans e₂).toMonoidHom C ≅
+            Rep.res e₁.toMonoidHom (Rep.res e₂.toMonoidHom C))
+          ≪≫ (Rep.resFunctor e₁.toMonoidHom).mapIso φ₂ ≪≫ φ₁)).hom := by
+  refine HomologicalComplex.hom_ext _ _ fun m => ?_
+  simp only [tateComplexIsoOfCompatiblePair, relabelTateIso, HomologicalComplex.comp_f,
+    relabelTate]
+  obtain (m | m) := m
+  · -- cochains
+    apply ModuleCat.hom_ext
+    refine LinearMap.ext fun g => funext fun y => ?_
+    simp only [relabelCochains, ModuleCat.hom_comp, LinearMap.coe_comp, Function.comp]
+    rfl
+  · -- chains: relabeling composes (`chainsMap_comp`); read the identity off at degree `m`.
+    have key : relabelChains (e₁.trans e₂) C ≫
+          chainsMap (MonoidHom.id H₁)
+            ((Iso.refl (Rep.res (e₁.trans e₂).toMonoidHom C)).hom ≫
+              (Rep.resFunctor e₁.toMonoidHom).map φ₂.hom ≫ φ₁.hom)
+        = relabelChains e₂ C ≫ chainsMap (MonoidHom.id H₂) φ₂.hom ≫
+            relabelChains e₁ B ≫ chainsMap (MonoidHom.id H₁) φ₁.hom := by
+      simp only [relabelChains, ← chainsMap_comp]
+      congr 1
+    have key2 := congrArg (fun h => HomologicalComplex.Hom.f h m) key
+    simp only [HomologicalComplex.comp_f] at key2
+    exact key2.symm
+
 /-- **Composition clause.**  For group isomorphisms `e₁ : H₁ ≃* H₂`,
 `e₂ : H₂ ≃* H₃` and compatible coefficient isomorphisms
 `φ₁ : Rep.res e₁.toMonoidHom B ≅ A`, `φ₂ : Rep.res e₂.toMonoidHom C ≅ B`, the
@@ -826,9 +885,9 @@ lemma tateCohomologyIsoOfCompatiblePair_trans (e₁ : H₁ ≃* H₂) (e₂ : H�
           ≪≫ (Rep.resFunctor e₁.toMonoidHom).mapIso φ₂ ≪≫ φ₁) n =
       tateCohomologyIsoOfCompatiblePair e₂ φ₂ n ≪≫
         tateCohomologyIsoOfCompatiblePair e₁ φ₁ n := by
-  -- Chain-level identity: the composite-pair Tate chain iso factors as the
-  -- composition of the two induced Tate chain isos.  Then apply the homology
-  -- functor, which preserves composition.
+  -- Chain-level identity (`tateComplexIsoOfCompatiblePair_hom_comp_hom`): the composite-pair
+  -- Tate chain iso factors as the composition of the two induced Tate chain isos.  Then apply
+  -- the homology functor, which preserves composition.
   have hchain : tateComplexIsoOfCompatiblePair (e₁.trans e₂)
         ((Iso.refl _ : Rep.res (e₁.trans e₂).toMonoidHom C ≅
             Rep.res e₁.toMonoidHom (Rep.res e₂.toMonoidHom C))
@@ -836,37 +895,8 @@ lemma tateCohomologyIsoOfCompatiblePair_trans (e₁ : H₁ ≃* H₂) (e₂ : H�
       tateComplexIsoOfCompatiblePair e₂ φ₂ ≪≫
         tateComplexIsoOfCompatiblePair e₁ φ₁ := by
     refine Iso.ext ?_
-    -- Keep the composite coefficient iso `ψ` unsplit: it is a single morphism
-    -- `res (e₁.trans e₂) C ⟶ A`, so no intermediate object needs the (merely
-    -- definitional) identification `res (e₁.trans e₂) C = res e₁ (res e₂ C)`.
-    simp only [tateComplexIsoOfCompatiblePair, Iso.trans_hom, relabelTateIso,
-      ]
-    -- Work degreewise: at each degree every object reduces to (co)chains whose
-    -- carrier no longer mentions the composite restriction.
-    refine HomologicalComplex.hom_ext _ _ fun m => ?_
-    simp only [HomologicalComplex.comp_f, relabelTate, 
-      ]
-    obtain (m | m) := m
-    · -- cochains
-      apply ModuleCat.hom_ext
-      refine LinearMap.ext fun g => funext fun y => ?_
-      simp only [relabelCochains, ModuleCat.hom_comp, LinearMap.coe_comp, 
-        Function.comp]
-      rfl
-    · -- chains: prove the underlying chain-map identity via `chainsMap_comp`
-      -- (relabeling composes; the coefficient identity is `Rep.hom_ext`), then
-      -- read it off at degree `m`.
-      have key : relabelChains (e₁.trans e₂) C ≫
-            chainsMap (MonoidHom.id H₁)
-              ((Iso.refl (Rep.res (e₁.trans e₂).toMonoidHom C)).hom ≫
-                (Rep.resFunctor e₁.toMonoidHom).map φ₂.hom ≫ φ₁.hom)
-          = relabelChains e₂ C ≫ chainsMap (MonoidHom.id H₂) φ₂.hom ≫
-              relabelChains e₁ B ≫ chainsMap (MonoidHom.id H₁) φ₁.hom := by
-        simp only [relabelChains, ← chainsMap_comp]
-        congr 1
-      have key2 := congrArg (fun h => HomologicalComplex.Hom.f h m) key
-      simp only [HomologicalComplex.comp_f] at key2
-      exact key2
+    rw [Iso.trans_hom]
+    exact (tateComplexIsoOfCompatiblePair_hom_comp_hom e₁ e₂ φ₁ φ₂).symm
   simp only [tateCohomologyIsoOfCompatiblePair, hchain]
   exact Functor.mapIso_trans _ _ _
 

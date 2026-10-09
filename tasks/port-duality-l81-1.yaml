@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l81-1
 title: "Port 6 Duality module(s), import level 81, slab 19: EvalCupModuleCompatPosSwapped, GeneralBijectivityOnePrimaryLowerRow, GeneralBijectivityPosBoundary, GeneralBijectivityPosPrimaryDeltaSquareLHS, GeneralBijectivityPosPrimarySquares, PSylowDualFunctionExactRows"
-status: open
+status: complete
 priority: high
 depends_on: [port-duality-l46-1, port-duality-l47-2, port-duality-l54-2, port-duality-l56-2, port-duality-l72-1, port-duality-l75-1, port-duality-l76-1, port-duality-l79-1, port-duality-l80-1, port-duality-l80-2]
 summary: "Port 6 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."
@@ -60,3 +60,27 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  Session 2026-10-09 (worktree_000697): all 6 modules ported, full build green, GATE PASS.
+  - No retired names, no file-level options, no erw, no sorry in any of the six at port-source.
+  - Warnings: `haveI` -> `have` (10 sites); `omit [TotallyDisconnectedSpace G] in` (+ `[Module.Finite ℤ ↑S.X₁]
+    [Module.Finite ℤ ↑S.X₂]` on ladderMapG2Boundary_apply_apply) on 7 theorems; one long docstring line split.
+    sigdiff accepted the omits.
+  - Seams removed in consumers (no tags): `simp only [ladderMapG2Pos, …]` -> `rw [...]` in
+    PSylowDualFunctionExactRows (pSylowDualRow_exact_at_DA/_DR); `change …` -> `rw [ladderMapG2Boundary, …]` in
+    ladderMapG2Boundary_apply_apply; `simp only [qStar, precompHomRep_eq_pre]` -> `rw [qStar, precompHomRep_eq_pre]`
+    in thetaGeTwoCts_qStar_compat. Verdicts written: ladderMapG2Pos, ladderMapG2Boundary, qStar (all `restructured`).
+  - Declared: GeneralBijectivityPosPrimaryDeltaSquareLHS::ladderMapG2Pos_core (needs CFT.Duality.eTgtRaised only,
+    shown with `--assume CFT.Duality.eTgtRaised` + ours-blocked check OK; cites eTgtRaised's verdict).
+  - Long proofs: thetaGeTwoCts_qStar_compat (~45, plumbing, comment added); ladderMapG2Pos_apply_eq_neg_engineTR
+    (56 -> ~40: the hand-made `hGsmul` replaced by Mathlib's `AddMonoidHom.zsmul_apply`).
+  Lessons:
+  - Next time, replace `simp only [<ourDef>]` by `rw [<ourDef>]` first: simp applies a def's rfl equation lemma as a
+    dsimp step (no proof term), so the stored term delta-unfolds the def and seamcheck charges it; `rw` inserts the
+    equation lemma as an `Eq.mpr` proof and the seam disappears (3 of 4 `ours` seams here, zero tags needed).
+  - Next time, for an uncaptured row whose `needs` superset names many `ours` constants, run
+    `seamcheck --assume <one def> --uncaptured-ours-check-units 1000000`: an ours-blocked `OK` proves that def is the only
+    load-bearing one, which is what the annotation's `needs` should say.
+  - Watch for `haveI` warnings masking `unusedSectionVars` on the same theorem (TechDebt.md §12 table): two more
+    `omit`s surfaced only after the `haveI` -> `have` pass.
+  harvested: port-slab-19-finalize

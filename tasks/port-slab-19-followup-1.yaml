@@ -1,7 +1,7 @@
 schema_version: '1'
 id: port-slab-19-followup-1
 title: 'Slab-19 follow-up: re-try two difficult verdicts (finiteHeartADeflation, reverseCoeff); decide two undecided uncaptured rows'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: The slab-19 finalize found that the window's two new `difficult` verdicts each name a seam that a later or
@@ -57,3 +57,35 @@ description: |
 notes: |
   Filed 2026-10-09 by port-slab-19-finalize (worktree_000705). Precedent: port-slab-18-followup-1 overturned two diamond-based
   `difficult` verdicts the same way (TechDebt §F45).
+
+  Session 2026-10-09 (worktree_000711) -- all three items done, both `difficult` verdicts overturned (-> api-lemma):
+  1. finiteHeartADeflation: cofinalHomSidePosLayerResidualASideMatch now closes by
+     `rw [_lhs_apply, _rhs_apply, cofinalHomSidePosLayerResidualASidePrimalMatch]`, the two private rfl-lemmas evaluating
+     each WHOLE side at the primal composite (`χ (ofAdd ((CP_K.hom ≫ D.map f.unop ≫ CP_U.inv).hom (toAdd y)))` resp.
+     `χ (ofAdd ((recon.inv ≫ finiteHeartADeflation …).hom (toAdd y)))`). Flag + annotation removed; the theorem passes
+     the strict .implicit check outright (no FAIL row in .lake/seams-2.json).
+  2. reverseCoeff: no new `_trans` lemma was needed. New API lemmas `reverseCoeff_mapIso_trans_hom_hom_apply` (the
+     coefficient leg, stated well-typed at `res e (res e.symm A) ≅ A`) and `reverseCoeff_hom_hom_toLinearMap` (rfl).
+     tateCP_symm_hom_eq: `change` gone, flag + annotation removed; still a hidden strict-check FAIL but needs_ours []
+     (Mathlib-only, from the `Iso.refl _ : res (e₁.trans e₂) C ≅ res e₁ (res e₂ C)` ascription in Foundations'
+     `_trans`). cokernelNormTransport_eq_cofinalDomainCollapse: the in-proof `respectTransparency false … rfl` replaced by
+     `_congr_group _ _ 0 rfl ?_` + `rw [reverseCoeff_hom_hom_toLinearMap, Iso.symm_inv]` + `DFunLike.ext` with the
+     `_apply_coe` lemmas of cofinalResidualLayerCollapseIso / infTransCoeffIso; passes the strict check outright.
+  3. 20M ours-blocked probes: finiteLayerDualityPairing₂_eq_cofinalHomSidePos OK (2917 s; no annotation exists, the
+     row is hidden upstream/convention); cofinalNonposRelativeNTFactor_naturality OK (3928 s; noted in its
+     maxHeartbeats annotation). Both decided: no ours definition load-bearing.
+  Gate: GATE PASS (hidden ours 0, declared ours 1 = a pre-existing PRE/POST row, uncaptured ours-blocked OK 1).
+
+  Lessons:
+  - Next time a coefficient leg sits inside a goal that is ill-typed at .implicit (a `_trans`/`_refl` statement with an
+    `Iso.refl _ : res (e₁.trans e₂) C ≅ res e₁ (res e₂ C)` ascription), do not fight the goal with `rw`/`change`: state
+    the leg as its own well-typed lemma (on the composite iso) and close by `ext x; exact leg x` -- the residual failure
+    is then Mathlib-only, no new Foundations lemma needed.
+  - With k = ℤ, `ext x` / `LinearMap.ext` / `rw [IntertwiningMap.toLinearMap_apply]` on `φ.hom.hom.toLinearMap` fail on
+    the `toIntModule` vs `Rep.hV2` instance (BUMP §A.1); give the definition a rfl `_toLinearMap` lemma (stated at
+    general k, so `rw` unifies instead of synthesising) and finish with `DFunLike.ext _ _ fun x => …`.
+  - The whole-side evaluation rfl-lemma idiom (NakayamaTateNonposResidualASideLeg) works with the right-hand side
+    written as the primal composite `χ (ofAdd ((a ≫ b ≫ c).hom (toAdd y)))`: then the primal match rewrites directly,
+    no `happ`/`congr 2` needed.
+  - A 20M-unit seam_blockours_probe takes 50-65 min per row (2917 s / 3928 s here) and the script's subprocess timeout is
+    5400 s: start both probes first, do the other items meanwhile, and never rebuild their import closure while they run.

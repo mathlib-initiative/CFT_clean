@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-unsurjectivitycolumnboundaryconezerolayertopology-1
 title: 'Debt reduction: UNSurjectivityColumnBoundaryConeZeroLayerTopology — 2 set_option, 0 erw: honest-fix or re-verify the
   2 upstream respectTransparency twins'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The landed module carries exactly 2 core scoped set_option sites (both backward.isDefEq.respectTransparency: line
@@ -92,3 +92,32 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 1, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Outcome 2026-10-07 (worker): both flags removed; both rows RELOCATED (not reduced) to
+  `<Module>::upstream::<decl>` annotations, per PORT_STANDARD rule 6.
+  Counts before/after: set_option core 2/0, erw 0/0, change 1/0, maxHeartbeats 0/0.
+  seamcheck (`.lake/seams_before.json` / `.lake/seams_after.json`): 12 checked, 6 fail both times;
+  before 2 declared + 4 hidden (all upstream-only), after 0 declared + 6 hidden (all upstream-only);
+  hidden ours 0/0. GATE PASS (`PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh`); sigdiff rule 5 OK.
+
+  | site | declaration | outcome | evidence |
+  |---|---|---|---|
+  | 104 (`.types`) | flexLayerZero_cochainsIso₀_mem | flag + `change` removed; RELOCATED to `::upstream::flexLayerZero_cochainsIso₀_mem` | proof rebuilt in term mode: `hp := z.property` at the `d 0 (next 0)` spelling, `hz` = `congrArg (·.hom z.val) (d_comp_XIsoOfEq_inv …)`.symm.trans (`congrArg inv.hom hp`.trans `map_zero`), close with `congrArg (·.hom z.val) (comp_d₀₁_eq _)`.trans … . Row still fails `.implicit`: statement-level `ARG ↑z : (flexLayerSc F U 0).X₂ ≠ (tateComplex _).X 0`, needs Mathlib-only (shortComplexFunctor('), ConnectData.cochainComplex/X/d). |
+  | 183 (plain) | tateCohomologyZeroIso_hom_flexLayerZeroLift | flag removed; RELOCATED to `::upstream::tateCohomologyZeroIso_hom_flexLayerZeroLift` | `hbig`: `rw [hmor]; exact congrArg _ key` replaces `rw [hmor, ModuleCat.comp_apply, ModuleCat.comp_apply]` (that rw fails without the flag; `ConcreteCategory.comp_apply` too; a `fun f => ConcreteCategory.hom f x` congrArg does not elaborate — "Function expected"). Row still fails `.implicit` on the statement-level `Submodule.Quotient.mk z` ARG; needs Mathlib-only. |
+
+  No CFT definition tagged, no verdict files (needs_ours empty throughout). The old two
+  `respectTransparency` annotation keys were renamed in place to the `::upstream::` keys.
+  The twin pair in DeflationTermCompact (`wholeLayerZero_cochainsIso₀_mem`,
+  `tateCohomologyZeroIso_hom_wholeLayerHomologyEquiv_symm_mk`) admits the same two rewrites.
+
+  Lessons:
+  - Next time a `respectTransparency(.types)` flag guards a `rw` ladder across ConnectData /
+    `sc`-carrier mismatches, replace the ladder by a term (`congrArg (fun f => f.hom x) <morphism eq>`
+    chained with `Eq.trans` and `map_zero`): it elaborates at default without any flag. Probe: 3 `lake env
+    lean` runs on a copy under `.lake/probe/` (≈4 s each) decided it.
+  - Watch for: removing the flag this way does not remove the seam when the statement itself is
+    carrier-mismatched — seamcheck still FAILs the row with Mathlib-only needs, so it is RELOCATED (rename
+    the annotation key to `<Module>::upstream::<decl>`), never counted as a reduction.
+  - Watch for: after `rw [hmor]`, `exact congrArg _ key` closes `ConcreteCategory.hom (f ≫ g ≫ h) x = …`
+    where `rw [ModuleCat.comp_apply]` cannot (target not type-correct at `.implicit`).
+

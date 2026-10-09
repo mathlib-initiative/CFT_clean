@@ -14077,6 +14077,22 @@
   "test_now": false,
   "depends_on": []
  },
+ "CFT.Duality.GeneralBijectivityPosPrimaryDeltaSquare::backward.isDefEq.respectTransparency=false::dualRaisedHom_apply": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Duality.eTgtRaised"
+  ],
+  "note": "After `subst hab` and unfolding `dualRaisedHom`/`dualRaisedEquiv`/`dualRaised` by their equation lemmas (`rw`), both sides are `rfl ▸ φ`-style casts whose motive is `comap (eTgtRaised M rfl ha e).toAddMonoidHom →ₜ+ QModZd`; identifying `AddEquiv.refl _ φ` (typed at `e`) with it needs `eTgtRaised` (`hab ▸ e`) unfolded inside a type, where `rw [eTgtRaised]` is not type correct. seamcheck after the rewrites: needs_ours = [CFT.Duality.eTgtRaised] only (dualRaised, dualRaisedEquiv no longer load-bearing; dualRaisedHom tagged @[implicit_reducible]). Verdict cited: dashboard/definitions/CFT.Duality.eTgtRaised.json (restructured, port-duality-l80-1; not tagged as an Eq.rec cast).",
+  "task": "port-duality-l82-1"
+ },
+ "CFT.Duality.GeneralBijectivityPosPrimaryDeltaSquare::backward.isDefEq.respectTransparency=false::ladderMapGrhoRaised_dualRaisedHom": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Duality.eTgtRaised"
+  ],
+  "note": "Same cast as `dualRaisedHom_apply`: after `subst hab` and unfolding `dualRaisedHom`/`dualRaisedEquiv` (equation lemmas), the remaining `rfl` identifies terms typed over `eTgtRaised F rfl hj V.eTgtF` / `eTgtRaised R rfl hj V.eTgtR` with ones typed over `V.eTgtF`/`V.eTgtR`. `ladderMapGrhoRaised` was tagged @[implicit_reducible] (transparent compLeft wrapper) and dropped out of the load-bearing set; seamcheck: needs_ours = [CFT.Duality.eTgtRaised] only. Verdict cited: dashboard/definitions/CFT.Duality.eTgtRaised.json (restructured, port-duality-l80-1).",
+  "task": "port-duality-l82-1"
+ },
  "CFT.Duality.GeneralBijectivityPosPrimaryDeltaSquareLHS::backward.isDefEq.respectTransparency=false::ladderMapG2Pos_core": {
   "cause": "construction",
   "needs": [

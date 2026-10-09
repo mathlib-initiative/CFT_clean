@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.dualRaisedEquiv",
+ "verdict": "restructured",
+ "tried": [
+  {
+   "fix": "in the consumers (`dualRaisedHom_apply`, `ladderMapGrhoRaised_dualRaisedHom`) replace `subst hab; rfl` by `subst hab; rw [dualRaisedHom, dualRaisedEquiv, dualRaised]; rfl` (equation lemmas expose `rfl ▸ …`, which reduces by iota at any transparency)",
+   "outcome": "`dualRaisedEquiv` no longer load-bearing; the residual seam of both theorems is `eTgtRaised` only (declared, verdict cited)",
+   "evidence": "seamcheck CFT.Duality.GeneralBijectivityPosPrimaryDeltaSquare (.lake/seams3-*.json)"
+  }
+ ],
+ "reason": "`subst`-built transport (`Eq.rec`), not a wrapper; consumers unfold it by its equation lemma, as for `eTgtRaised` (port-duality-l80-1).",
+ "task": "port-duality-l82-1",
+ "date": "2026-10-09"
+}

@@ -237,6 +237,9 @@ multiplicative—group isomorphism. -/
 -- (ihom (res q̄ A^W) (res q̄ C^W))` over `Q_V`; downstream (`-3-1`, deliverable 3)
 -- consumes it through `.hom`/`.toLinearEquiv` (or `AddEquiv.toMultiplicative` of the
 -- latter) as the `T_V` transport factor.
+-- `@[implicit_reducible]`: a transparent wrapper (the `tateCohomologyFunctor i`-`mapIso` of
+-- `cofinalNonposCoeffTransport`), unfolded by consumers' `simp only` sets (PORT_STANDARD rule 3).
+@[implicit_reducible]
 noncomputable def cofinalNonposCoeffTransportTate (A C : Rep ℤ G)
     (i : ℤ) (V W : OpenNormalSubgroup G)
     (hVW : (V : Subgroup G) ≤ (W : Subgroup G))

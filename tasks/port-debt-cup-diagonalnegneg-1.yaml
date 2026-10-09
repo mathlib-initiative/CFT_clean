@@ -162,3 +162,4 @@ notes: |
     numeral stays a postponed metavariable and rw reports a misleading "did not find pattern".
   - Watch for: rw's closing `rfl` is reducible, so a goal that erw closed silently may need an explicit tail
     (`simp only [finCongr_apply, Fin.cast_eq_self]; rfl`) after the demotion — that tail is Mathlib-only for seamcheck.
+  harvested: port-slab-19-finalize

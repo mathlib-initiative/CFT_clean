@@ -78,3 +78,4 @@ notes: |
   - next time, before keeping a local `(r • f) t = r • f t` induction, try `AddMonoidHom.nsmul_apply` /
     `ContinuousAddMonoidHom.nsmul_apply` (found by `exact?`); it removed ~25 lines here.
   - watch for `ContinuousAddMonoidHom.zero_apply`: it does not exist; use `ContinuousAddMonoidHom.coe_zero, Pi.zero_apply`.
+  harvested: port-slab-19-finalize

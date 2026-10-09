@@ -51,3 +51,4 @@ notes: |
     lemma removed the depth problem entirely here (no option needed afterwards).
   - Next time you write a term-mode def body, prefer it over `by … exact` with local `let`s: `rw [theDef]` then
     yields the composite directly and `AddEquiv.trans_apply` peels it.
+  harvested: port-slab-19-finalize

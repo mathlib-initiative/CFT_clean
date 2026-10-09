@@ -80,4 +80,4 @@ notes: |
     `rw [someDef, otherDef]` (equation-lemma unfolding): seamcheck no longer lists `someDef` in needs_ours.
   - Next time, try deleting each inherited `set_option backward.isDefEq.respectTransparency.types false in`
     after the proof repoints: 2 of 4 here were no longer needed once the `ours` unfoldings were gone.
-
+  harvested: port-slab-19-finalize

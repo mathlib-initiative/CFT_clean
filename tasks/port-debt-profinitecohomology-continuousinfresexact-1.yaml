@@ -107,3 +107,4 @@ notes: |
     ~4 s) instead of rebuilding the 2000-line module; seamcheck on this module costs ~560 s at --jobs 4.
   - Watch for: elementwise (`ext x; simp only [ModuleCat.hom_comp]`) is not an escape from an ill-typed-at-implicit comp —
     `hom_comp` itself fails to match it.
+  harvested: port-slab-19-finalize

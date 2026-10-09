@@ -142,3 +142,4 @@ notes: |
   - Next time, to diff two pp-identical sides, `set_option pp.explicit true in set_option pp.deepTerms true in
     set_option pp.maxSteps 100000000 in trace_state` and token-diff the `@Eq` args with difflib; without
     `pp.deepTerms` the output is elided with `⋯` and useless.
+  harvested: port-slab-19-finalize

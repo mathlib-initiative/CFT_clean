@@ -135,3 +135,4 @@ notes: |
     Tate-functor homology.
   - next time, when a declaration's statement carries an inline `by` proof (here the compatible-pair hypothesis),
     test flag removal on the statement first: the flag may be load-bearing for the TYPE, so no proof repoint frees it.
+  harvested: port-slab-19-finalize

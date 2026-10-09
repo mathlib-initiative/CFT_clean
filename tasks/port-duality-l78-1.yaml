@@ -75,3 +75,4 @@ notes: |
   - next time, check every hidden upstream-only row's `needs` against dashboard/convention.json before calling it
     "nothing to do": `hidden_needs_upstream_only` in seams.json lumps convention and upstream rows together; a single
     non-convention residual (here `ProfiniteGrp.ofFiniteGrp`) makes it `upstream`, which must be annotated.
+  harvested: port-slab-19-finalize

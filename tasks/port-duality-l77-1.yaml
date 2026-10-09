@@ -83,3 +83,4 @@ notes: |
     with the sign already pushed out.
   - Seamcheck on a long assembly proof can take >10 min for the first run (min_ms 703 s for
     thetaLeZeroCts_bijective); run it with `nohup … &` and poll, never under a 600 s foreground call.
+  harvested: port-slab-19-finalize

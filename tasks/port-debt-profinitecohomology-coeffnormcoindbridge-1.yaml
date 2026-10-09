@@ -133,4 +133,4 @@ notes: |
   - A normal-form lemma whose *statement* is ill-typed at `.implicit` (here `coindCoinvIso_hom`, because of Mathlib's
     `quotientToCoinvariantsFunctor.obj` having no `_obj` lemma) cannot be consumed by `rw`/`simp`; the only consumer is a
     default-transparency `rfl`, so its maxRecDepth cost is irreducible without restating the def's source object.
-
+  harvested: port-slab-19-finalize

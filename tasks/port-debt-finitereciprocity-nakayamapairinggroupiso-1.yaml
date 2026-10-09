@@ -134,3 +134,4 @@ notes: |
     differently (`res((Rep.ihom A).obj B ⊗ A)` vs `res((ihom A).obj B ⊗ A)`); state the whole step as one junction lemma
     proved by `congrArg` instead.
   - Scratch-file loop that made this cheap: `lake env lean .lake/scratch/S.lean` on a copy of the module (~3.5 s per try).
+  harvested: port-slab-19-finalize

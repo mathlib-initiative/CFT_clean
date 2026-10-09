@@ -84,3 +84,4 @@ notes: |
     (`.lake/seam3.log`); start it in the background with nohup and keep editing other files meanwhile.
   - Watch for: once a lemma stops needing `[TotallyDisconnectedSpace G]`, `linter.unusedSectionVars` cascades to its
     consumers in the same file — rebuild after each `omit` until the warning list is empty.
+  harvested: port-slab-19-finalize

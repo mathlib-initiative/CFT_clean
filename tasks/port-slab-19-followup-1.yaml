@@ -1,0 +1,46 @@
+schema_version: '1'
+id: port-slab-19-followup-1
+title: 'Re-try two slab-19 difficult verdicts (finiteHeartADeflation, reverseCoeff) with idioms landed after them'
+status: open
+priority: default
+depends_on: []
+summary: The slab-19 finalize found that the window's two new `difficult` verdicts each name a seam that a later or
+  parallel task removed elsewhere with a known idiom. Re-spend the attempt on the two definitions with that idiom and either
+  remove the declared seams (verdict → `api-lemma`/`restructured`, markers and annotations deleted) or confirm the verdict
+  with the new pasted error. Non-blocking for the slab-19 PR (both records are complete; their conclusion may be stale).
+description: |
+  Modules: CFT.ClassFormations.CofinalLayerHomTNPosResidualASideMatch, CFT.ClassFormations.CofinalLayerHomTNNonposStepBDomain
+  (consumers); definitions: `finiteHeartADeflation` (CFT/ClassFormations/FiniteNakayamaTatePontryaginNat.lean:243),
+  `reverseCoeff` (CFT/ClassFormations/CofinalLayerHomTNPosResidualASideMatch.lean:136).
+
+  1. `CFT.ClassFormations.finiteHeartADeflation` (verdict `difficult`, task port-debt-classformations-cofinallayerhomtnposresidualasidematch-1,
+     2026-10-07). Declared row: `CofinalLayerHomTNPosResidualASideMatch.cofinalHomSidePosLayerResidualASideMatch`
+     (annotation key `CFT.ClassFormations.CofinalLayerHomTNPosResidualASideMatch::backward.isDefEq.respectTransparency=false::cofinalHomSidePosLayerResidualASideMatch`).
+     The reason: the closing step identifies two dual-character evaluations whose arguments live in carriers spelled
+     `(tateCohomologyFunctor n).obj X` (statement) vs `tateCohomology X n`; the ours-blocked check names
+     `finiteHeartADeflation`, `deflation`, `pontryaginDualLayerCongr`. The same day,
+     port-debt-classformations-nakayamatatenonposresidualasideleg-1 removed exactly such a need (`pontryaginDualLayerCongr`)
+     on a pointwise Pontryagin-dual goal with the same two spellings: a private evaluation lemma
+     `∀ χ y, <statement LHS applied> = <statement RHS applied> := fun _ _ => rfl`, copied from the statement's own sides with a
+     `(… : A →* B)` ascription where the statement coerces a ContinuousMonoidHom, then plain `rw` — evaluating the WHOLE side at
+     once, not piecewise through the wrapper's API lemmas (see that task's notes, NakayamaTateNonposResidualASideLeg.lean).
+     Try it on the closing step (currently `exact congrArg (fun z => χ (Multiplicative.ofAdd z)) happ` / the flagged proof);
+     measure with `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --upstream superset-ours
+     --uncaptured-ours-check-units 1000000 --out .lake/seams.json CFT.ClassFormations.CofinalLayerHomTNPosResidualASideMatch`
+     (≈5 min; the row is uncaptured, so the ours-blocked check is the decision, not plain seamcheck).
+  2. `CFT.ClassFormations.reverseCoeff` (verdict `difficult`, task port-classformations-l61-1, 2026-10-06). Declared rows:
+     `CofinalLayerHomTNPosResidualASideMatch.tateCP_symm_hom_eq`, `CofinalLayerHomTNNonposStepBDomain.cokernelNormTransport_eq_cofinalDomainCollapse`.
+     The reason itself names the fix: the goal produced by `Foundations.tateCohomologyIsoOfCompatiblePair_trans`/`_congr_group`
+     identifies `res e (res e.symm A)` with `res (e.trans e.symm) A` by defeq, so the coefficient leg closes only by a `change`
+     that unfolds `reverseCoeff`; "removing it needs a `_trans` lemma stated with an explicit `res`-composition iso". Add that
+     lemma as a NEW declaration (the existing statements are port-source's and must not change) next to
+     `tateCohomologyIsoOfCompatiblePair_trans`, with the composition iso spelled through Mathlib's `Rep.resComp`-style iso (or an
+     `eqToIso` on the object) so the coefficient leg is a composite of known isos, give `reverseCoeff` the `_hom_hom_apply`
+     composite lemma that consumer needs, and repoint the two consumers. Budget: 25 tool calls per definition (PORT_STANDARD §3);
+     if the new lemma's own proof needs the same `change`, that is the evidence for `difficult` — paste the error.
+  For each definition write the outcome into its existing `dashboard/definitions/<name>.json` (append a `tried` entry; flip the
+  verdict if the seam goes), and delete/refresh the annotation keys above accordingly. Run `bash scripts/port-gate.sh` (seam
+  stage > 600 s: `setsid nohup … &` and poll).
+notes: |
+  Filed 2026-10-09 by port-slab-19-finalize (worktree_000705). Precedent: port-slab-18-followup-1 overturned two diamond-based
+  `difficult` verdicts the same way (TechDebt §F45).

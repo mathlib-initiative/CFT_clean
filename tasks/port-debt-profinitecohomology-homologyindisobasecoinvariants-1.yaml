@@ -125,3 +125,4 @@ notes: |
     crossing; any module stating these is upstream-flagged by construction.
   - seamcheck on this 192-line module took ~440 s (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json
     CFT.ProfiniteCohomology.HomologyIndIsoBaseCoinvariants`), dominated by the 41-constant minimisation of site 1; budget for it.
+  harvested: port-slab-19-finalize

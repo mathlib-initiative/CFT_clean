@@ -126,4 +126,4 @@ notes: |
     `needs_ours = [CFT.Cup.homCochainComplexMap]` (hidden ours 1) until repointed.
   - `seamcheck --upstream superset` takes ~160 s on this module vs ~320–350 s in the default `min` mode; use it for
     iteration (it reports the same `needs_ours`), `min` once for the annotation's `needs`.
-
+  harvested: port-slab-19-finalize

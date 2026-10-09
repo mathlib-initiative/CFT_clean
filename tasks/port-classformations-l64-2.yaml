@@ -92,3 +92,4 @@ notes: |
     erw-free text (TechDebt.md §8 absorber test, §10).
   - next time, label a `maxHeartbeats` key by the gate's `needs_ours`, not by the option's name: any CFT.* need makes it
     `construction`, and copy `needs` from the gate's final `.lake/port-seams.json` (minimisation varies between runs).
+  harvested: port-slab-19-finalize

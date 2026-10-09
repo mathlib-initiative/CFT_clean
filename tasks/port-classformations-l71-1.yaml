@@ -83,3 +83,4 @@ notes: |
     200k whnf heartbeat limit; keep the targeted `rw [Subsingleton.elim inst₁ inst₂]`.
   - Measured: the gate's ours-blocked check on this one uncaptured row costs ~320 s at 1M units
     (`BLOCK_UNITS=1000000 dashboard/tools/seam_blockours_probe.py <Mod> <decl>`); budget gate runs accordingly.
+  harvested: port-slab-19-finalize

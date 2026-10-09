@@ -116,3 +116,4 @@ notes: |
     stop and keep the marker.
   - A `change` that exposes a tagged composite (`tateCupOfDiagonal`) can itself be the hidden-ours seam; replacing it by
     `rw [def, ModuleCat.comp_apply, …]` cleared it (seamcheck rows are the measure, not just the change count).
+  harvested: port-slab-19-finalize

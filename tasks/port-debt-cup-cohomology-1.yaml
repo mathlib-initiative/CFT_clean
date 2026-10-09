@@ -112,3 +112,4 @@ notes: |
     goal as a term with no flag.
   - Removing a types-flag this way removes the elaboration dependence but not the `.implicit` seam when the *statement* mixes
     carrier spellings: budget for an `upstream` annotation (RELOCATED) rather than expecting the row to clear.
+  harvested: port-slab-19-finalize

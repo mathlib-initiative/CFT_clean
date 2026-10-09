@@ -69,3 +69,4 @@ notes: |
     (cocycle + fundamentality proof), use `generalize <proof> = hγ; generalize hc : <def-term> = c at hγ ⊢; rw [<eq-lemma>] at hc; subst hc`
     — not `simp only [<eq-lemma>]`: simp applies a `rfl`-proved lemma as a dsimp step, so the term still holds an `Eq.refl` cast and
     seamcheck still reports the seam (measured: seamcheck on CFT.ClassFormations.ResidualReciprocityBridge, 1 FAIL with simp, 0 with subst).
+  harvested: port-slab-19-finalize

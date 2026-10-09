@@ -104,4 +104,4 @@ notes: |
   Lessons:
   - Next time a `simp only [<our def>, Rep.hom_id, …toLinearMap_id, LinearMap.id_coe, id_eq]` peels an `𝟙`-pullback, replace the whole list by the non-rfl `@[simp]` `_id_apply` lemma; the residue lemmas become unnecessary.
   - Next time, watch for flags that survive the repoint because the *statement* mixes `res (A ⊗ B)` with `res A ⊗ res B`: the flag-off build error ("not type-correct under the implicit transparency") names `Rep.resMap` vs `tensorObj` — that is the signal to re-cause `upstream` (Representation.tprod) and stop, not to spend more budget.
-
+  harvested: port-slab-19-finalize

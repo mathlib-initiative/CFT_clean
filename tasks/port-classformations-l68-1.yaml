@@ -102,3 +102,4 @@ notes: |
     dsimp and the stored term unfolds `someDef` by defeq (a hidden `ours` seam the probe catches); use `rw [someDef]`.
   - The probe truncates its error to the first 4000 chars, which hides the `≠` types at the end; a local copy printing
     the tail (`(e2.drop (e2.length - 5000)).toString`; `String.take`/`drop` return `Slice` on rc3) shows which step.
+  harvested: port-slab-19-finalize

@@ -99,3 +99,4 @@ notes: |
   - Next time a flag only supports `show <def> x = … from rfl` bridges, look for the def's existing `_apply_eq_*` rfl API lemma first: swapping it in removed the flag with no new verdict (the D-slot twin had already shown the shape).
   - Watch for: removing a flag whose row still fails on Mathlib-only constants needs a top-level `<Module>::upstream::<decl>` annotation (PORT_STANDARD rule 6) - report it as RELOCATED, not reduced.
   - Watch for: a type ascription at the `Rep.ihom` spelling (`set fA : (Rep.ihom _).obj _ ⟶ …`) "removes" the `ihom`/`Rep.ihom` carrier flag only by hiding it; the honest fix is an upstream `(ihom A).obj B = (Rep.ihom A).obj B` lemma or reducible `ihom`.
+  harvested: port-slab-19-finalize

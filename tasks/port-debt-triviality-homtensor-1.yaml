@@ -112,4 +112,4 @@ notes: |
   - Next time a `respectTransparency.types false` flag only serves `rw` on terms whose type uses a different (defeq)
     Mathlib spelling (`ihom` vs `Rep.ihom`), apply the lemmas as terms (`(lem _).2`, `.trans`, `LinearMap.congr_fun`)
     instead of `rw`/`simpa`: elaboration unifies at default and the flag disappears without any `change`.
-
+  harvested: port-slab-19-finalize

@@ -120,3 +120,4 @@ notes: |
     elaborated in one shape's category and the lemma in the other's; the componentwise route compiles but moves nothing.
   - Next time, edit `dashboard/annotations.json` with `json.loads` / `json.dumps(d, indent=1, ensure_ascii=False) + "\n"`:
     it round-trips the file byte-identically (checked), so an in-place `occurrences` upgrade gives a minimal diff.
+  harvested: port-slab-19-finalize

@@ -144,3 +144,4 @@ notes: |
     match `Int.ofNat m + 1`.
   - Watch for universe mismatch when extracting a generic lemma about `tateComplex`/`inhomogeneousCochains.d`:
     `{R G : Type*}` gives a confusing "Type mismatch … (tateComplex ?m).X" error; use one universe `{R G : Type u}`.
+  harvested: port-slab-19-finalize

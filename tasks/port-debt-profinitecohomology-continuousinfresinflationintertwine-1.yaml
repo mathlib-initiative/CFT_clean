@@ -109,3 +109,4 @@ notes: |
     (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json <Module>`).
   - Watch for: a DEFAULT-FAIL at 400000 heartbeats here is a whole-term recheck cost, not the closing step's degree literals —
     restating the closer with `m + 2` throughout changed nothing.
+  harvested: port-slab-19-finalize

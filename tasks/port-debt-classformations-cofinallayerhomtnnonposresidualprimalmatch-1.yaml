@@ -119,3 +119,4 @@ notes: |
     `seamcheck.py --uncaptured-ours-check-units 1000000` (≈17 min for this module) before deciding.
   - Statement-internal proofs (`fun x => by simp only [kerQuotEquiv, …]` inside a theorem signature) pin a flag on the
     theorem that no proof edit can remove without a statement-text change; leave such sites HELD.
+  harvested: port-slab-19-finalize

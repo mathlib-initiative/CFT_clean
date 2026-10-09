@@ -80,4 +80,4 @@ notes: |
     per occurrence (cf. the `tateDual` verdict: `simp only` leaves an `id` cast that re-checks only by unfolding).
   - For ℤ-scalars on `→+`, Mathlib has `AddMonoidHom.zsmul_apply`; there is no analogue for `→ₜ+` (needs the
     evaluation-hom + `map_zsmul` trick).
-
+  harvested: port-slab-19-finalize

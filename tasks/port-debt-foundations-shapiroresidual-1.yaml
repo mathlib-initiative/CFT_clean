@@ -122,3 +122,4 @@ notes: |
     (absorber test, TechDebt §8 / §C18), so the flag stays and gets an upstream annotation.
   - Watch for: `rw`'s closing `rfl` and `congrArg` glue across `(mapHC (down ℤ).symm).obj X` vs `reshape rfl (...)` homology objects
     can `whnf`-diverge (200000 heartbeats); use `rewrite` to avoid the trailing rfl when isolating which step diverges.
+  harvested: port-slab-19-finalize

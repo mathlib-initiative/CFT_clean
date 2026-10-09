@@ -83,4 +83,4 @@ notes: |
     load-bearing one, which is what the annotation's `needs` should say.
   - Watch for `haveI` warnings masking `unusedSectionVars` on the same theorem (TechDebt.md §12 table): two more
     `omit`s surfaced only after the `haveI` -> `have` pass.
-
+  harvested: port-slab-19-finalize

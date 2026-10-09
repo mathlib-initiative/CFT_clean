@@ -103,4 +103,4 @@ notes: |
     residual evaluation; mirror any flag-free twin in the module (negDegSeamPullback_isCocycle already did this).
   - watch for: a full `port-gate.sh` includes a full `lake build`, which exceeds one 600 s call after a Foundations edit;
     run `lake build` to completion in separate calls first, then the gate.
-
+  harvested: port-slab-19-finalize

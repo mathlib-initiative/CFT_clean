@@ -113,4 +113,4 @@ notes: |
     inferred types of `δ` and of our `profiniteLayerCup` cannot be rewritten; no proof-side lever removes it.
   - A single-module rebuild after editing this leaf module takes ~6 s (`lake build CFT.ProfiniteCup.CompatLayerDeltaBothPosLC`),
     so flag-removal experiments here are cheap; the seamcheck run took 229 s (`min_ms` 168 s on site 296).
-
+  harvested: port-slab-19-finalize

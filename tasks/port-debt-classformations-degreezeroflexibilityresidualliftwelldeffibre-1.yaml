@@ -112,4 +112,4 @@ notes: |
     statement-level and removing it is a relocation — refresh the annotation instead of spending the budget.
   - Next time, compare A-valued (`Subtype.val`) equations rather than A^U-valued ones when two index spellings must meet;
     a `Fintype.card` of the deck index is the only place `OrderDual.ofDual_toDual` then needs to be rewritten.
-
+  harvested: port-slab-19-finalize

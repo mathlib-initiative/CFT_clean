@@ -155,3 +155,4 @@ notes: |
   seamcheck CFT.Cup.DiagonalChainPlusMinusBoundary: term2 row needs = [Eq.mpr, eqToHom, IntertwiningMap.comp,
   IntertwiningMap.id], needs_ours = [], weak_markers = [] — `finCongr` is no longer needed by the row; the existing
   upstream annotation (needs finCongr) is left untouched as instructed.
+  harvested: port-slab-19-finalize

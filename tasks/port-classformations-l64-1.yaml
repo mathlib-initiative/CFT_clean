@@ -127,3 +127,4 @@ notes: |
     `@[implicit_reducible]` and try the plain `rw [← Functor.map_comp_assoc, …]` chain first: here it removed 75 lines.
   - Watch for an `attribute [...]` line inserted between `omit … in` and its docstring: the `omit` binds to the attribute command
     and the unused-section-variable warning comes back.
+  harvested: port-slab-19-finalize

@@ -115,3 +115,4 @@ notes: |
     output of a scratch copy with and without it (`lake env lean`, no olean touched): identical output = no statement drift.
   - The ours-blocked check is slow on these doubly-fixed residual theorems (854-887 s per row at 1M units in seamcheck,
     measured with `seamcheck.py … --uncaptured-ours-check-units 1000000`); budget a gate run accordingly.
+  harvested: port-slab-19-finalize

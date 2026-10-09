@@ -103,3 +103,4 @@ notes: |
   - `.lake/fixw.py`-style log-driven fixing (haveI/letI, show→change, `omit` cascade, `unusedDecidableInType`) cleared 116
     warnings in 4 build rounds; after an `omit [DecidableEq Γ]`, re-test the paired `unusedDecidableInType false in` — it
     became redundant on all four theorems where the omitted binder was the flagged one.
+  harvested: port-slab-19-finalize

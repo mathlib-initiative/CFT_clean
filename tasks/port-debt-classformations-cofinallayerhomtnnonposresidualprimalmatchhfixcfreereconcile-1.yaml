@@ -118,3 +118,4 @@ notes: |
     without its flag but became a hidden `ours` row (closing `rfl` through a `difficult` def), so the flag stays.
   - next time, run seamcheck under `nohup … &` and poll: on this 1100-line module the min pass took ~13 min
     (min_ms_total 757 s), longer than one 600 s bash call.
+  harvested: port-slab-19-finalize

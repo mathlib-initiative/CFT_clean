@@ -129,3 +129,4 @@ notes: |
   - Next time an `erw [lemma]` stalls on `(f.toLinearMap) x`, add `Representation.IntertwiningMap.toLinearMap_apply`
     to the preceding `simp only` rather than writing a coercion-spelling API lemma (same pattern in
     `ReciprocityInflGamma.lean` / `HomologyDoubleCoset.lean`).
+  harvested: port-slab-19-finalize

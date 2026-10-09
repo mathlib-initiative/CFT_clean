@@ -109,4 +109,4 @@ notes: |
     `CategoryStruct ?m` instance is stuck).
   - Removing a flag whose row stays failing on Mathlib-only constants needs a `<Module>::upstream::<decl>` annotation;
     seamcheck lists it under `hidden_needs_upstream_only`, which is the number to check, not `fail_hidden`.
-
+  harvested: port-slab-19-finalize

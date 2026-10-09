@@ -125,3 +125,4 @@ notes: |
   - Next time, read the seamcheck JSON rather than the task's claim that a sibling helper is "clean":
     `homCochainComplex_d_hom₃` (`simp only [homCochainComplex, ChainComplex.linearYonedaObj_d]; rfl`) is a hidden
     Mathlib-only row.
+  harvested: port-slab-19-finalize

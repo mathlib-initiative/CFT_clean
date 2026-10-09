@@ -118,4 +118,4 @@ notes: |
     true` + `trace.profiler.threshold 2000` on a truncated copy, `lake env lean -DmaxSynthPendingDepth=3`.
   - watch for `hbprof.py` (with `diagnostics`) overrunning the 590 s bash cap on induced-rep
     declarations; the plain heartbeat trace above took ~260 s and gives the same split.
-
+  harvested: port-slab-19-finalize

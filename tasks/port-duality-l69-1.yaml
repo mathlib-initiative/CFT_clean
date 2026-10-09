@@ -62,3 +62,4 @@ notes: |
   Lessons:
   - next time, watch for `linter.unnecessarySeqFocus` on `convert … using n <;> tac` copied from port-source: when
     convert leaves a single goal the rc3 linter flags it, and `;` is the fix (statement untouched).
+  harvested: port-slab-19-finalize

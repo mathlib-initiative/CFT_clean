@@ -127,4 +127,4 @@ notes: |
   - Next time an `erw [foo_apply]` fails only because the goal carries `Rep.ihom` and the lemma `CategoryTheory.ihom`, grep the whole tree for a `_ihom`-suffixed restatement first (one existed in FiniteReciprocity, outside the import closure); restating it beside the original definition turned the erw into plain `rw` in one compile.
   - Next time a construction annotation names a `Rep.mkIso` iso only through a closing `show … from rfl`, write the inverse-direction `_symm_hom_hom_apply` rfl lemma (plus a coe lemma for the underlying LinearEquiv) — it drops the definition from needs_ours even when the flag must stay for an upstream junction.
   - Watch for annotation key renumbering: erw keys are `::n` by occurrence order in the declaration, so removing a middle `erw` shifts every later key; rewrite annotations.json in place (load, rebuild in original order, dump indent=1, ensure_ascii=False) rather than pop/append, which reorders the file.
-
+  harvested: port-slab-19-finalize

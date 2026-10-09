@@ -129,4 +129,4 @@ notes: |
     `--uncaptured-ours-check-units 1000000 --cache none` locally: `blockours: OK` is what clears it (worker default runs omit it).
   - `hbprof.py` printed "no profiler tree found" on a theorem preceded by a `/- … -/` (non-doc) comment; a scratch copy with
     `#count_heartbeats in` works.
-
+  harvested: port-slab-19-finalize

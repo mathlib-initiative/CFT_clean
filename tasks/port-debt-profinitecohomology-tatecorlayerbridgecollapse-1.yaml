@@ -140,4 +140,4 @@ notes: |
   - Next time a fix you record in a verdict's `tried` lands, flip the verdict (`api-lemma`/`restructured`) and rewrite the
     `reason` in the same commit; a `difficult` record with a working `tried` entry is a reviewer rejection. Scope an
     `api-lemma` verdict on an Iso to the leg the lemma covers (`.hom` vs `.inv`) and say so.
-
+  harvested: port-slab-19-finalize

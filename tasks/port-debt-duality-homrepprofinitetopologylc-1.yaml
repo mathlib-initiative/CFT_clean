@@ -123,3 +123,4 @@ notes: |
   - Watch for a terminal `rfl` turning into "no goals" once a flag goes: `simp only` closes more at standard transparency, so the error is the leftover `rfl`, not a missing defeq.
   - Next time, run seamcheck under `setsid nohup … < /dev/null &` — a plain `( nohup … & )` child died with the bash call; this module costs ~20 min of seamcheck (min_ms_total 1.28M ms before; after, the uncaptured row's ours-blocked check alone is 575 s).
   - Watch for `pkill -f <pattern>` matching the bash tool's own command line (it killed the call, exit -15); select PIDs with `ps | grep | awk` instead.
+  harvested: port-slab-19-finalize

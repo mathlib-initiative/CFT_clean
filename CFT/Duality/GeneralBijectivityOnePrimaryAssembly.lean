@@ -75,13 +75,14 @@ variable {G : Type}
   [CompactSpace G] [TotallyDisconnectedSpace G]
 
 omit [TotallyDisconnectedSpace G] in
-/-- The coercion of a degree-cast `θ`-vertical is `HEq` to the coercion of the original
-(helper for the degree-`0` corners of the `i = 1` seam ladder; the degree is a bound
-variable, so `subst` discharges it). -/
-theorem coe_degCast_heq {X : Rep ℤ G} {D : Type} [AddCommGroup D] {a b : ℤ} (h : a = b)
+/-- Bijectivity of a `θ`-vertical is invariant under a degree cast of its target (helper for
+the degree-`0` corners of the `i = 1` seam ladder; the degree is a bound variable, so `subst`
+discharges it). -/
+theorem bijective_degCast {X : Rep ℤ G} {D : Type} [AddCommGroup D] {a b : ℤ} (h : a = b)
     (p : ℕ) (f : D →+ (↑(AddCommGroup.primaryComponent (TateDisc X a) p) →ₜ+ QModZd)) :
-    HEq (⇑(h ▸ f : D →+ (↑(AddCommGroup.primaryComponent (TateDisc X b) p) →ₜ+ QModZd)))
-      (⇑f) := by
+    Function.Bijective
+        (h ▸ f : D →+ (↑(AddCommGroup.primaryComponent (TateDisc X b) p) →ₜ+ QModZd))
+      ↔ Function.Bijective f := by
   subst h
   rfl
 
@@ -92,13 +93,14 @@ fixed by one open normal subgroup `U₀`, with `R`, `F` finitely generated and `
 compact-abelian five lemma over the level-compact Tate LES of the (short exact) dual
 sequence and the Pontryagin-dual discrete `A`-side row, at the seam window `Ĥ⁰ → Ĥ¹`. -/
 -- Length (rule 6, > 100 lines): extracted from `thetaOnePrimaryMap_bijective` together with
--- `coe_degCast_heq`.  What remains is intrinsic: one structure literal `FiveLemmaLadder` with
--- fifteen fields, each a named seam piece of `GeneralBijectivityOnePrimary*` (rows, squares,
--- flanking corners) applied to the shared local data `hSES`/`Vone` (the bundled dual SES and the
--- `θ`-vertical bundle, whose ~30-line literal only threads the transport isomorphisms), plus
--- the `(2 - 0) ↔ 2` degree reconciliation on `sq₁`, `sq₂`, `bij₁`, `bij₂`.  The strategy is the
--- blueprint's and is not circular; a smaller statement would need these locals as parameters
--- of every piece, i.e. the same text again.
+-- `bijective_degCast`.  The body is one structure literal `FiveLemmaLadder` with fifteen
+-- fields, each a named seam piece of `GeneralBijectivityOnePrimary*` (rows, squares, flanking
+-- corners) applied to the shared local data `hSES`/`Vone` (the bundled dual SES and the
+-- `θ`-vertical bundle, whose literal only threads the transport isomorphisms); the only
+-- non-one-line fields are `sq₁`/`sq₂`, which reconcile the `(2 - 0) ↔ 2` degree of the cast
+-- verticals, and `sq₂`'s instantiation of `ladderSquare2One_lc` (twenty explicit arguments).
+-- The strategy is the blueprint's and is not circular; a smaller statement would need these
+-- locals as parameters of every piece, i.e. the same text again.
 theorem thetaOnePrimaryMap_bijective_of_resolution {A F R : Rep ℤ G} [Module.Finite ℤ A]
     (ρ : R ⟶ F) (πA : F ⟶ A) (hρπA : ρ ≫ πA = 0)
     (hSEA : (ShortComplex.mk ρ πA hρπA).ShortExact)
@@ -151,24 +153,21 @@ theorem thetaOnePrimaryMap_bijective_of_resolution {A F R : Rep ℤ G} [Module.F
   -- The degree-1 `θ`-vertical bundle `Vone`, built from the presentation data.
   -- Its `A`-corner middle vertical `ladderThetaAOne` is definitionally
   -- `thetaOnePrimaryMap A C fmC hCd p`, the reduced goal.
+  let TA := homRepProfiniteTransportGrp A C (homRepLevelCompact A C hAd hC) 0 (le_refl 0)
+  let TF := homRepProfiniteTransportGrp F C (homRepLevelCompact F C hFd hC) 0 (le_refl 0)
+  let TR := homRepProfiniteTransportGrp R C (homRepLevelCompact R C hRd hC) 0 (le_refl 0)
   let Vone : ThetaResolutionVerticalsOne C fmC hCd p A F R :=
     { hAd := hAd, hFd := hFd, hRd := hRd
       ρ := ρ, π := πA, hρπ := hρπA, hSE := hSEA
       hlcA := homRepLevelCompact A C hAd hC
       hlcF := homRepLevelCompact F C hFd hC
       hlcR := homRepLevelCompact R C hRd hC
-      eSrc0A := (homRepProfiniteTransportGrp A C (homRepLevelCompact A C hAd hC)
-        0 (le_refl 0)).addEquiv
-      hSrc0πA := (homRepProfiniteTransportGrp A C (homRepLevelCompact A C hAd hC)
-        0 (le_refl 0)).π_apply
-      eSrc0F := (homRepProfiniteTransportGrp F C (homRepLevelCompact F C hFd hC)
-        0 (le_refl 0)).addEquiv
-      hSrc0πF := (homRepProfiniteTransportGrp F C (homRepLevelCompact F C hFd hC)
-        0 (le_refl 0)).π_apply
-      eSrc0R := (homRepProfiniteTransportGrp R C (homRepLevelCompact R C hRd hC)
-        0 (le_refl 0)).addEquiv
-      hSrc0πR := (homRepProfiniteTransportGrp R C (homRepLevelCompact R C hRd hC)
-        0 (le_refl 0)).π_apply
+      eSrc0A := TA.addEquiv
+      hSrc0πA := TA.π_apply
+      eSrc0F := TF.addEquiv
+      hSrc0πF := TF.π_apply
+      eSrc0R := TR.addEquiv
+      hSrc0πR := TR.π_apply
       eTgt2A := (tateProfiniteTransportGrp A (2 - 2) (by norm_num)).addEquiv
       hTgt2πA := (tateProfiniteTransportGrp A (2 - 2) (by norm_num)).π_apply
       eTgt2F := (tateProfiniteTransportGrp F (2 - 2) (by norm_num)).addEquiv
@@ -246,32 +245,12 @@ theorem thetaOnePrimaryMap_bijective_of_resolution {A F R : Rep ℤ G} [Module.F
         convert h using 2 <;> rfl
       sq₃ := fun x => Vone.ladderSquareIotaOne hSES rfl x
       sq₄ := fun u => Vone.ladderSquareJOne hSES rfl u
-      bij₁ := by
-        have hb := thetaLeZeroPrimaryMap_bijective_free F C hFd fmC hCd p hp 0
-          (le_refl 0) Vone.hlcF Vone.eSrc0F Vone.hSrc0πF
-        change Function.Bijective (hDeg ▸ Vone.ladderThetaFZero)
-        convert hb using 1 <;>
-          first
-          | (exact congrArg (fun d : ℤ =>
-              (↑(AddCommGroup.primaryComponent (TateDisc F d) p) →ₜ+ QModZd))
-              (by norm_num : (2 : ℤ) = 2 - 0))
-          | exact coe_degCast_heq hDeg p _
-          -- rc3: `convert` now emits this residual as an `Eq` (the degree carriers
-          -- `TateDisc _ 2` / `TateDisc _ (2 - 0)` are seen to be defeq) rather than `HEq`.
-          | exact eq_of_heq (coe_degCast_heq hDeg p _)
-      bij₂ := by
-        have hb := thetaLeZeroPrimaryMap_bijective_free R C hRd fmC hCd p hp 0
-          (le_refl 0) Vone.hlcR Vone.eSrc0R Vone.hSrc0πR
-        change Function.Bijective (hDeg ▸ Vone.ladderThetaRZero)
-        convert hb using 1 <;>
-          first
-          | (exact congrArg (fun d : ℤ =>
-              (↑(AddCommGroup.primaryComponent (TateDisc R d) p) →ₜ+ QModZd))
-              (by norm_num : (2 : ℤ) = 2 - 0))
-          | exact coe_degCast_heq hDeg p _
-          -- rc3: `convert` now emits this residual as an `Eq` (the degree carriers
-          -- `TateDisc _ 2` / `TateDisc _ (2 - 0)` are seen to be defeq) rather than `HEq`.
-          | exact eq_of_heq (coe_degCast_heq hDeg p _)
+      bij₁ := (bijective_degCast hDeg p _).2
+        (thetaLeZeroPrimaryMap_bijective_free F C hFd fmC hCd p hp 0
+          (le_refl 0) Vone.hlcF Vone.eSrc0F Vone.hSrc0πF)
+      bij₂ := (bijective_degCast hDeg p _).2
+        (thetaLeZeroPrimaryMap_bijective_free R C hRd fmC hCd p hp 0
+          (le_refl 0) Vone.hlcR Vone.eSrc0R Vone.hSrc0πR)
       bij₄ := thetaOnePrimaryMap_bijective_free F C hFd fmC hCd p hp
       bij₅ := thetaOnePrimaryMap_bijective_free R C hRd fmC hCd p hp }
   -- The middle vertical `θ₃ = Vone.ladderThetaAOne` is definitionally

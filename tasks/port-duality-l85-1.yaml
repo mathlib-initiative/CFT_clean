@@ -68,6 +68,10 @@ notes: |
   locals). Remaining hidden seam: `thetaOnePrimaryMap_bijective_of_resolution` needs only `CategoryTheory.ihom`
   (`homRep X C = (Rep.ihom X).obj C` vs `(Cup.dualSC SA C).Xᵢ = (ihom _).obj C`), annotated `upstream` like
   `ladderSquareJBoundary`. No definitions tagged, no verdict files (no `ours` seam left), no map entries.
+  Revision 1 (reviewer round 1): the duplicated `bij₁`/`bij₂` `change; convert; first | …` blocks (one dead
+  alternative, one defeq-based `eq_of_heq` terminal) are replaced by the iff lemma `bijective_degCast` (subst; rfl)
+  used as one-liners; `coe_degCast_heq` deleted (no consumer); `Vone`'s transport data shared via `let TA/TF/TR`;
+  rule-6 comment rewritten to describe the remaining body (~135 lines).
   Lessons:
   - Next time seamcheck names an `ours` constant you cannot place in the proof, rerun the row with
     `dashboard/tools/seam_allow_probe.py <Module> <decl> <candidate Mathlib consts>` before spending a definition's
@@ -77,4 +81,6 @@ notes: |
     minimisation return `needs [CategoryTheory.ihom]` with no `ours` constant — extract first, then judge the row.
   - Next time `simp` closes an `isoMk` square stated with `(eqToIso h).hom`, `rw [eqToIso.hom]` before `simp`: the
     simp term otherwise carries a dsimp step that needs `eqToIso` unfolded at `.implicit`.
+  - Next time a `first | a | b | c` survives from the source, trace which alternative fires before keeping it: here
+    one branch was dead and the live one was a defeq terminal; an iff lemma proved by `subst; rfl` replaced both.
 

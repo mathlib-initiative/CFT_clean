@@ -163,6 +163,23 @@ noncomputable def toCharEquiv (G : Type) [Group G] [Finite G] :
       CharacterModule (Additive (Abelianization G)) :=
   (LinearEquiv.congrRight qModAddCircleEquiv).trans (addMonoidHomLequivInt ℤ).symm
 
+omit [Finite A] [Finite B] in
+/-- `abMap φ` applied to an element is `abMapLin φ` applied to it. -/
+theorem abMap_apply (y : ModuleCat.of ℤ (Additive (Abelianization A))) :
+    abMap φ y = abMapLin φ y := rfl
+
+omit [Finite A] [Finite B] in
+/-- `charDualInduced φ` applied to a character is its `CharacterModule.dual`
+along `hTwoZInduced φ`. -/
+theorem charDualInduced_apply
+    (x : ModuleCat.of ℤ (CharacterModule (groupCohomology (Rep.trivial ℤ A ℤ) 2))) :
+    charDualInduced φ x = CharacterModule.dual (hTwoZInduced φ).hom x := rfl
+
+omit [Finite A] [Finite B] in
+/-- `charAbInduced φ` is `CharacterModule.dual (abMapLin φ)` pointwise. -/
+theorem charAbInduced_apply (c : CharacterModule (Additive (Abelianization B))) :
+    charAbInduced φ c = CharacterModule.dual (abMapLin φ) c := rfl
+
 /-! ## Intermediate naturality squares (proofs deferred)
 
 Each square below is stated so its two composites have matching source and target,
@@ -281,7 +298,11 @@ theorem toCharEquiv_naturality :
   ext f a
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
+/-- `CharacterModule.dual f L` evaluated at `a` is `L (f a)`. -/
+private theorem dual_apply_apply {M N : Type} [AddCommGroup M] [Module ℤ M]
+    [AddCommGroup N] [Module ℤ N] (f : M →ₗ[ℤ] N) (L : CharacterModule N) (a : M) :
+    CharacterModule.dual f L a = L (f a) := rfl
+
 /-- **Naturality of Pontryagin reflexivity on finite abelian groups.** For a
 `ℤ`-linear map `g : M →ₗ N` between finite abelian groups, evaluation into the
 double character module is natural: the double dual of `g` intertwines the
@@ -293,8 +314,7 @@ theorem characterModuleReflexive_naturality
     (g : M →ₗ[ℤ] N) (a : M) (c : CharacterModule N) :
     characterModuleReflexive N (g a) c =
       characterModuleReflexive M a (CharacterModule.dual g c) := by
-  simp only [characterModuleReflexive_apply, CharacterModule.dual_apply]
-  rfl
+  rw [characterModuleReflexive_apply, characterModuleReflexive_apply, dual_apply_apply]
 
 /-! ## Main naturality square (proof assembled by `-5`) -/
 
@@ -372,7 +392,30 @@ theorem hTwoZCharEquiv_symm_naturality
   apply (hTwoZIsoHOneQModZ A ≪≫ hOneQModZIsoHom A).toLinearEquiv.injective
   rw [LinearEquiv.apply_symm_apply, hChain, LinearEquiv.apply_symm_apply]
 
-set_option maxRecDepth 4000 in
+/-- **Pointwise form of the main square**, stated on the underlying linear maps:
+`abMapLin φ` intertwines the two composite equivalences
+`CharacterModule (H²(-,ℤ)) ≃ₗ Additive (Ab -)` (`hTwoZCharEquiv` followed by inverse
+reflexivity) with the dual of inflation. -/
+theorem abMapLin_reflexive_symm_naturality [Finite (Abelianization A)]
+    [Finite (Abelianization B)]
+    (x : CharacterModule (groupCohomology (Rep.trivial ℤ A ℤ) 2)) :
+    abMapLin φ ((characterModuleReflexive (Additive (Abelianization A))).symm
+        (CharacterModule.congr (hTwoZCharEquiv A) x))
+      = (characterModuleReflexive (Additive (Abelianization B))).symm
+          (CharacterModule.congr (hTwoZCharEquiv B)
+            (CharacterModule.dual (hTwoZInduced φ).hom x)) := by
+  -- Compare in the double dual via reflexivity (injective).
+  rw [LinearEquiv.eq_symm_apply]
+  ext c
+  -- LHS: naturality of reflexivity, then cancel the inner symm.
+  rw [characterModuleReflexive_naturality (Additive (Abelianization A))
+      (Additive (Abelianization B)) (abMapLin φ) _ c,
+    LinearEquiv.apply_symm_apply]
+  -- Both sides are `congr _ _` evaluated at a character; unfold to `x (…)`.
+  -- `dual (abMapLin φ) c = charAbInduced φ c`; then the key square.
+  rw [congr_apply_apply, congr_apply_apply, ← charAbInduced_apply,
+    hTwoZCharEquiv_symm_naturality, dual_apply_apply]
+
 /-- **Naturality of `hTwoZDualIsoAbelianization` in the group.** For a group
 homomorphism `φ : A →* B` between finite groups, the finite-level Pontryagin
 duality `CharacterModule (H²(-,ℤ)) ≅ Additive (Ab -)` is natural: the square
@@ -390,27 +433,13 @@ theorem hTwoZDualIsoAbelianization_naturality :
       charDualInduced φ ≫ (hTwoZDualIsoAbelianization B).hom := by
   have hFinA : Finite (Abelianization A) := Quotient.finite _
   have hFinB : Finite (Abelianization B) := Quotient.finite _
-  ext x
-  rw [ModuleCat.comp_apply, ModuleCat.comp_apply]
+  -- Not `ext x`: it would keep applying `Additive.ext` on the codomain `Additive (Ab B)`,
+  -- burying the goal under a deep `Additive.toMul` tower (the old `maxRecDepth` cause).
+  refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
+  rw [ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply]
   -- Reduce the two induced ModuleCat morphisms to their underlying linear maps.
-  change abMapLin φ ((hTwoZDualIsoAbelianization A).hom x)
-    = (hTwoZDualIsoAbelianization B).hom
-        (CharacterModule.dual (hTwoZInduced φ).hom x)
-  rw [hTwoZDualIsoAbelianization_hom_apply A x,
+  rw [abMap_apply, charDualInduced_apply, hTwoZDualIsoAbelianization_hom_apply A x,
     hTwoZDualIsoAbelianization_hom_apply B (CharacterModule.dual (hTwoZInduced φ).hom x)]
-  -- Compare in the double dual via reflexivity (injective).
-  apply (characterModuleReflexive (Additive (Abelianization B))).injective
-  rw [LinearEquiv.apply_symm_apply]
-  ext c
-  -- LHS: naturality of reflexivity, then cancel the inner symm.
-  rw [characterModuleReflexive_naturality (Additive (Abelianization A))
-      (Additive (Abelianization B)) (abMapLin φ) _ c,
-    LinearEquiv.apply_symm_apply]
-  -- Both sides are `congr _ _` evaluated at a character; unfold to `x (…)`.
-  rw [congr_apply_apply, congr_apply_apply, CharacterModule.dual_apply]
-  -- `charAbInduced φ c = dual (abMapLin φ) c`; the remaining equation is `key`.
-  change x ((hTwoZCharEquiv A).symm (charAbInduced φ c))
-    = x ((hTwoZInduced φ) ((hTwoZCharEquiv B).symm c))
-  rw [hTwoZCharEquiv_symm_naturality]
+  exact abMapLin_reflexive_symm_naturality φ x
 
 end CFT.Foundations

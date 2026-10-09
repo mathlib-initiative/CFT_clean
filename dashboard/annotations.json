@@ -2495,19 +2495,6 @@
    ],
    "note": "derived-from-file-level"
   },
-  "CFT.Foundations.CompleteStandardComplexGroupIso::backward.isDefEq.respectTransparency=false::relabelCompleteSeamSquare_norm_covector": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `relabelCompleteSeamSquare_norm_covector` needs it. The seam lemmas work directly on MonoidAlgebra generators: completeAugmentation_toLinearMap_eq_toDual and relabelCompleteAugmentationSquare `change` the augmentation into Finsupp.linearCombination ∘ coeffLinearEquiv applied to MonoidAlgebra.single (the post-refactor spelling of ε), relabelCompleteSeamSquare/resDualDiagCongr_augmentation push singles through resDiagCongr/resDualDiagCongr with MonoidAlgebra.lhom_ext' and mapDomainLinearMap, and erw is needed at the dualStandardComplex_xIso_hom/inv_hom_apply sites. These are exactly the Finsupp/MonoidAlgebra boundary unifications the refactor broke; the file is already migrated to the new API, so the flag may be stale.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test plain removal (file is fully on the migrated MonoidAlgebra API and the ledger notes the ε change-spelling is still defeq). If the erw sites in relabelCompleteSeamSquare_norm_covector / resDualDiagCongr_augmentation fail, add @[simp] coeff lemmas — e.g. completeAugmentation_hom_single := rfl in CompleteResolutionSeam and single-computation lemmas for dualStandardComplex_xIso — so the proofs rewrite syntactically instead of leaning on lax defeq.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.StandardComplexGroupIso",
-    "CFT.Foundations.DualStandardComplexGroupIso",
-    "CFT.Foundations.CompleteResolutionSeam"
-   ],
-   "note": "derived-from-file-level"
-  },
   "CFT.Foundations.CompleteStandardComplexRelabelIso::backward.isDefEq.respectTransparency=false::completeStandardComplexRelabelIso_coaugmentation_comp_hom_f_negOne": {
    "cause": "transparency-drift",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `completeStandardComplexRelabelIso_coaugmentation_comp_hom_f_negOne` needs it. The file is thin categorical plumbing over relabelCompleteStandardComplex: the four @[simp] component lemmas unfold Iso.symm/asIso/HomologicalComplex.Hom.inv_f_apply via simp and IsIso.inv_eq_of_hom_inv_id, and the two covering squares rewrite along repo simp lemmas; the only defeq exposure is unfolding the asIso packaging of relabelCompleteStandardComplexHom and completeAugmentation = ε at the `change` steps. No generator-level MonoidAlgebra work. Blanket-swept flag from the bump.",

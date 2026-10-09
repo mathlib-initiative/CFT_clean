@@ -27,3 +27,7 @@ notes: |
     elaborates each module on its own.
   - Watch for cft orphans: port-source left 23 modules out of every aggregator. A diff of the part directory against
     the aggregator's imports (`comm`) finds them; `CFT.lean` only covers the whole library once they are wired in.
+  - Watch for this gate gap: port-gate.sh collects changed files with `git diff -- 'CFT/**/*.lean' CFT.lean`, and that
+    pathspec has no `:(glob)` magic, so it does not match top-level part files like `CFT/Cup.lean`. The gate reported
+    "1 changed Lean file" for this ten-file change. Next time, check top-level `CFT/*.lean` edits by hand: grep the
+    full build log for warnings. The fix is to add `'CFT/*.lean'` to that pathspec.

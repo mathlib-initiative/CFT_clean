@@ -5315,18 +5315,16 @@
  "CFT.Duality.TateLESDeltaRungOneSquare::backward.isDefEq.respectTransparency.types=false::thetaOneDeltaLadderRung": {
   "cause": "upstream",
   "needs": [
-   "CategoryTheory.ihom",
-   "Function.Injective"
+   "CategoryTheory.ihom"
   ],
-  "note": "Declared per-declaration `.types` knob kept from port-source: without it the `AddEquiv.apply_symm_apply` rewrite fails (`rewrite` failed: Did not find an occurrence of the pattern). seamcheck load-bearing set is Mathlib only (CategoryTheory.ihom, Function.Injective), no CFT definition."
+  "note": "Validated keep (task port-debt-duality-tatelesdeltarungonesquare-1, 2026-10-07). Absorber test: under `.types true` the first `AddEquiv.apply_symm_apply` rewrite fails (`rewrite` failed: Did not find an occurrence of the pattern ?e ((AddEquiv.symm ?e) ?y); the target is not type-correct at `.implicit`: Application type mismatch, the argument cupHat, at (Cup.dualSC SA C).X₁ (0 + 1) where the bridge `thetaOneCts_eq_invG_cup` wants homRep SA.X₃ C 1). The seam is intrinsic to the STATEMENT, not the proof: seamcheck's failing ARG is `eSrc x : tateProfinite (homRep SA.X₁ C) 0` fed to the δ-connecting map on `tateProfinite (Cup.dualSC SA C).X₃ 0`, i.e. `(Rep.ihom A).obj C` vs the monoidal-closed `(ihom A).obj C`, so every proof of this statement fails the `.implicit` re-check on `CategoryTheory.ihom` (Mathlib). The `Function.Injective` unfolding was removed by replacing `apply QModZd.equiv.injective` with `(AddEquiv.map_eq_zero_iff QModZd.equiv).mp`. No CFT definition in the load-bearing set."
  },
  "CFT.Duality.TateLESDeltaRungOneSquare::backward.isDefEq.respectTransparency.types=false::thetaOneDeltaLadderRung_lc": {
   "cause": "upstream",
   "needs": [
-   "CategoryTheory.ihom",
-   "Function.Injective"
+   "CategoryTheory.ihom"
   ],
-  "note": "Declared per-declaration `.types` knob kept from port-source: without it the `AddEquiv.apply_symm_apply` rewrite fails (`rewrite` failed: Did not find an occurrence of the pattern). seamcheck load-bearing set is Mathlib only (CategoryTheory.ihom, Function.Injective), no CFT definition."
+  "note": "Validated keep (task port-debt-duality-tatelesdeltarungonesquare-1, 2026-10-07). Absorber test: under `.types true` the first `AddEquiv.apply_symm_apply` rewrite fails (`rewrite` failed: Did not find an occurrence of the pattern ?e ((AddEquiv.symm ?e) ?y); the target is not type-correct at `.implicit`: Application type mismatch, the argument cupHat, at (Cup.dualSC SA C).X₁ (0 + 1) where the bridge `thetaOneCts_eq_invG_cup` wants homRep SA.X₃ C 1). The seam is intrinsic to the STATEMENT, not the proof: seamcheck's failing ARG is `eSrc x : tateProfinite (homRep SA.X₁ C) 0` fed to the δ-connecting map on `tateProfinite (Cup.dualSC SA C).X₃ 0`, i.e. `(Rep.ihom A).obj C` vs the monoidal-closed `(ihom A).obj C`, so every proof of this statement fails the `.implicit` re-check on `CategoryTheory.ihom` (Mathlib). The `Function.Injective` unfolding was removed by replacing `apply QModZd.equiv.injective` with `(AddEquiv.map_eq_zero_iff QModZd.equiv).mp`. No CFT definition in the load-bearing set."
  },
  "CFT.ProfiniteCohomology.ContinuousInfResDimShiftSES::backward.isDefEq.respectTransparency=false::layerInfResSESaX1CohLeftIso": {
   "cause": "upstream",

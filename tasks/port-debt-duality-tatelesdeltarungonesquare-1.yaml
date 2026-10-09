@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-duality-tatelesdeltarungonesquare-1
 title: 'Debt reduction: TateLESDeltaRungOneSquare.lean — 2 set_option, 0 erw: degree-literal + dualSC_X₁ align to drop .types
   on apply_symm_apply'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/Duality/TateLESDeltaRungOneSquare.lean carries exactly 2 scoped core set_options (both backward.isDefEq.respectTransparency.types
@@ -97,3 +97,36 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "heartbeats_or_recdepth": 0, "respectTransparency": 2}.
+
+  Session 1 (2026-10-07) — outcome: Group 3 (validated upstream keep) on both sites; no reduction possible honestly.
+  Counts before → after: set_option_core 2 → 2, respectTransparency 2 → 2, erw 0 → 0, change 0 → 0, heartbeats 0 → 0.
+  seamcheck before: checked 3, fail 2 (both declared), hidden 0, hidden_needs_ours 0; both rows needs
+  [CategoryTheory.ihom, Function.Injective]. After: checked 3, fail 2 (both declared), hidden 0, hidden_needs_ours 0;
+  both rows needs [CategoryTheory.ihom] only. No undeclared row with non-empty needs_ours, before or after.
+  GATE line: `GATE PASS` (PORT_GATE_SEAM_CACHE=none); sigdiff vs port/cft: `rule 5 OK`.
+
+  Per-site outcome:
+  | line | decl | outcome | evidence |
+  | 114 | thetaOneDeltaLadderRung | kept-upstream (annotation refreshed) | marker removed / `.types true`: `rewrite failed: Did not find an occurrence of the pattern ?e ((AddEquiv.symm ?e) ?y)`, "target expression is not type-correct under the implicit transparency ... Application type mismatch: The argument cupHat". seamcheck ARG failure: `eSrc x : tateProfinite (homRep SA.X₁ C) 0 ≠ tateProfinite (Cup.dualSC SA C).X₃ 0`. |
+  | 202 | thetaOneDeltaLadderRung_lc | kept-upstream (annotation refreshed) | identical error under `.types true` (line 278); identical seamcheck ARG. |
+
+  Why the markers cannot go: the seam is in the STATEMENT, not the proof. Both statements feed `eSrc x`
+  (on `homRep SA.X₁ C = (Rep.ihom _).obj C`) to the δ map whose domain is `(Cup.dualSC SA C).X₃ = (ihom _).obj C`
+  (monoidal-closed `ihom`), so any proof term mentions an expression that is only `default`-well-typed; the
+  `.implicit` re-check always fails on `CategoryTheory.ihom`. Aligning the hat cup's degrees/object (the task's
+  plan (a)/(b)) would only move the mismatch (to the `deltaRung_bridge_cup_identityOne` application) and dropping
+  the marker would turn a declared upstream seam into a hidden one (relocation, not reduction).
+  What changed: `apply QModZd.equiv.injective` → `refine (AddEquiv.map_eq_zero_iff QModZd.equiv).mp ?_` (and
+  `map_zero` dropped from the following `rw`) in both proofs, which removes `Function.Injective` from the
+  load-bearing set; the two annotations' `needs` shrink to `[CategoryTheory.ihom]` and their notes record the
+  absorber test and the statement-level carrier; the stale "BUMP (A.1) degree" comment above each marker is
+  replaced by the real cause. No verdict files: no CFT definition is in any load-bearing set.
+
+  Lessons:
+  - Next time, read seamcheck's `err` ARG before planning: if the failing argument is a term of the theorem's own
+    statement (here `eSrc x` across `homRep`/`dualSC.X₃`), the seam is statement-intrinsic and no proof rewrite
+    can remove the marker — go straight to the validated keep.
+  - Next time, replace `apply e.injective` on a `_ = 0` goal by `(AddEquiv.map_eq_zero_iff e).mp`: `apply`
+    through `Function.Injective` is itself an `.implicit` unfolding that seamcheck lists in `needs`.
+  - Watch for Lean's 100-char linter counting characters while `awk length` counts bytes (subscripts like `₁`).
+

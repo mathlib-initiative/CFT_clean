@@ -77,13 +77,6 @@ variable {G : Type}
 variable (A : Rep ℤ G) [Module.Finite ℤ A] [Module.Free ℤ A]
   {C : Rep ℤ G} (fm : FormationModule C)
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 800000 in
--- The doubly-fixed residual coefficient carriers
--- (`Rep.quotientToInvariants (Rep.quotientToInvariants A W.obj) N_W` and its `Rep.res q̄` pullback) make the final `nakayamaTatePontryaginEquiv` /
--- `PontryaginDual.map` unifications heavy; no transport-API abbreviation shrinks these
--- residual carriers (ELABORATION.md), so the same 800000 budget the landed residual leg
--- (`-3-3-2`) and A-side clause (`-3-3-7`) modules use is required here.
 omit [TotallyDisconnectedSpace G] in
 /-- **A-side transport reconciliation** (`i ≤ 0`, deliverable
 `class-formations-8-1-1-1-2-1-3-1-2-2-1-1-3-3-8`).  Bridges the genuine A-input
@@ -216,19 +209,16 @@ theorem cofinalNonposASideTransportRecon (i : ℤ) (hi : i ≤ 0)
               (cofinalNonposGenuineAInputTransport A C i V.obj W.obj
                 (leOfHom ((trivializingProperty A).ι.map f)) W.property).toLinearEquiv.toAddEquiv
               y)) := by
-  -- Length (rule 6, ~120 lines incl. this comment): necessary, and already cut from 152 by
-  -- reusing the extracted `module_finite_fixedRep` / `module_free_fixedRep` for the instance
-  -- block. What remains is (i) ~35 lines re-entering the statement's `letI` instance
-  -- telescope as local instances (the statement inlines them; `hstep`'s type and the
-  -- `set`/`refine` terms need them for synthesis), and (ii) ~45 lines of `hstep`'s explicit
-  -- type, which is what lets the A-module naturality lemma apply to `T^A_V y` up to defeq
-  -- (`rw` cannot see through the transport). That defeq is `.implicit`-clean since
-  -- `cofinalNonposGenuineAInputTransport` is `@[implicit_reducible]`; an `_apply` lemma cannot
-  -- replace the ascription, as its two sides live over the `cofinalNonposReducedQuot` vs
-  -- `homReducedQuot` spellings of the same carrier. The strategy is direct (one naturality
-  -- lemma + the `-3-3-7` clause), not circular; shrinking (i) further needs a bundled
-  -- residual-layer instance context shared by the whole cofinal family, not a local
-  -- extraction.
+  -- Length (rule 6, ~95 lines incl. this comment): necessary.  (i) ~35 lines re-enter the
+  -- statement's `letI` instance telescope as local instances (the statement inlines them;
+  -- `hT`'s type and the `refine` terms need them for synthesis); shrinking that needs a
+  -- bundled residual-layer instance context shared by the whole cofinal family, not a local
+  -- extraction.  (ii) The rest is a direct term-mode `Eq.trans` chain (the `-3-3-7` clause,
+  -- route (a) `hT`, route (b) naturality, route (c)), not circular.  The chain is
+  -- deliberately `refine`/`Eq.trans` rather than `rw`: the goal carries the statement's inlined
+  -- instance proofs, so every `rw` on the whole goal paid ~50k heartbeats of motive
+  -- abstraction (290k total, which needed `maxHeartbeats 800000`); the chain runs in ~75k
+  -- with no `set_option`.  `set hVW` was replaced by `have` for the same reason (51k).
   classical
   let : (V.obj : Subgroup G).Normal := V.obj.isNormal'
   let : (W.obj : Subgroup G).Normal := W.obj.isNormal'
@@ -268,55 +258,31 @@ theorem cofinalNonposASideTransportRecon (i : ℤ) (hi : i ≤ 0)
   have hDV : CFT.TateNakayama.IsClassModule (Rep.quotientToInvariants C (V.obj : Subgroup G)) :=
     isClassModule_of_formationModule (formationModule_fixed (V.obj : Subgroup G) fm)
   intro y
-  -- `hVW`, `q̄`, `ψ_A`, `C^V-par` abbreviations for readability.
-  set hVW : (V.obj : Subgroup G) ≤ (W.obj : Subgroup G) :=
-    leOfHom ((trivializingProperty A).ι.map f) with hVWdef
-  -- The A-slot iso `ψ_A : res q̄ A^W-par ≅ A^V-par` underlying `T^A_V` (route (a)).
-  have hfresW : Module.Finite ℤ (Rep.res
-      (cofinalNonposReducedQuot W.obj V.obj hVW)
-      (Rep.quotientToInvariants (Rep.quotientToInvariants A (W.obj : Subgroup G))
-        ((W.obj : Subgroup G).map (QuotientGroup.mk' (W.obj : Subgroup G))))) := hffW
-  have hfrresW : Module.Free ℤ (Rep.res
-      (cofinalNonposReducedQuot W.obj V.obj hVW)
-      (Rep.quotientToInvariants (Rep.quotientToInvariants A (W.obj : Subgroup G))
-        ((W.obj : Subgroup G).map (QuotientGroup.mk' (W.obj : Subgroup G))))) := hfrW
-  -- STEP (a)+(b): the RHS inner `nakayamaTatePontryaginEquiv` at `res q̄ A^W-par`, applied to
-  -- `T^A_V y`, equals the dual-side A-transport applied to the `A^V-par` iso value.  `T^A_V y`
-  -- is DEFINITIONALLY `Multiplicative.ofAdd ((coeffModuleTateHomMap C^V-par ψ_A i).hom (toAdd y))`
-  -- (route (a): `T^A_V = (tateCohomologyFunctor i).mapIso (ihomPreIso ψ_A C^V-par)`, whose `.hom`
-  -- is `(MonoidalClosed.pre ψ_A.hom).app C^V-par` — the morphism `coeffModuleTateHomMap` wraps),
-  -- and `res (cofinalNonposReducedQuot …) = res (homReducedQuot …)` definitionally, so the
-  -- A-module naturality lemma (route (b)) applies up to defeq via term mode.
-  have hstep : nakayamaTatePontryaginEquiv
-        (Rep.quotientToInvariants (Rep.quotientToInvariants C (V.obj : Subgroup G))
-          ((V.obj : Subgroup G).map (QuotientGroup.mk' (V.obj : Subgroup G))))
-        (cofinalResidualCocycleLayer fm V.obj)
-        (isClassModule_fixedRep
-          ((V.obj : Subgroup G).map (QuotientGroup.mk' (V.obj : Subgroup G)))
-          (Rep.quotientToInvariants C (V.obj : Subgroup G)) hDV)
-        (cofinalResidualCocycleLayer_isFundamental fm V.obj)
-        (Rep.res (cofinalNonposReducedQuot W.obj V.obj hVW)
-          (Rep.quotientToInvariants (Rep.quotientToInvariants A (W.obj : Subgroup G))
-            ((W.obj : Subgroup G).map (QuotientGroup.mk' (W.obj : Subgroup G))))) i
-        (AddEquiv.toMultiplicative
-          (cofinalNonposGenuineAInputTransport A C i V.obj W.obj hVW
-              W.property).toLinearEquiv.toAddEquiv
-          y)
-      = PontryaginDual.map
-          (multiplicativeCtsHom
-            ((_root_.tateCohomologyFunctor (2 - i)).map
-              (residualCoeffReconIsoA A W.obj V.obj hVW W.property).hom).hom.toAddMonoidHom)
-          (nakayamaTatePontryaginEquiv
-            (Rep.quotientToInvariants (Rep.quotientToInvariants C (V.obj : Subgroup G))
-              ((V.obj : Subgroup G).map (QuotientGroup.mk' (V.obj : Subgroup G))))
-            (cofinalResidualCocycleLayer fm V.obj)
-            (isClassModule_fixedRep
-              ((V.obj : Subgroup G).map (QuotientGroup.mk' (V.obj : Subgroup G)))
-              (Rep.quotientToInvariants C (V.obj : Subgroup G)) hDV)
-            (cofinalResidualCocycleLayer_isFundamental fm V.obj)
-            (Rep.quotientToInvariants (Rep.quotientToInvariants A (V.obj : Subgroup G))
-              ((V.obj : Subgroup G).map (QuotientGroup.mk' (V.obj : Subgroup G)))) i y) :=
-    nakayamaTatePontryaginEquiv_coeffModuleIso_naturality
+  -- `hVW` abbreviation for readability.
+  have hVW : (V.obj : Subgroup G) ≤ (W.obj : Subgroup G) :=
+    leOfHom ((trivializingProperty A).ι.map f)
+  -- Route (a): `T^A_V y` is definitionally
+  -- `Multiplicative.ofAdd ((coeffModuleTateHomMap C^V-par ψ_A i).hom (toAdd y))`, since
+  -- `T^A_V = (tateCohomologyFunctor i).mapIso (ihomPreIso ψ_A C^V-par)` (all three wrappers
+  -- `@[implicit_reducible]`, so this `rfl` is `.implicit`-clean) and
+  -- `res (cofinalNonposReducedQuot …) = res (homReducedQuot …)` by the tagged abbreviation.
+  have hT : AddEquiv.toMultiplicative
+        (cofinalNonposGenuineAInputTransport A C i V.obj W.obj hVW
+          W.property).toLinearEquiv.toAddEquiv y
+      = Multiplicative.ofAdd ((coeffModuleTateHomMap
+          (Rep.quotientToInvariants (Rep.quotientToInvariants C (V.obj : Subgroup G))
+            ((V.obj : Subgroup G).map (QuotientGroup.mk' (V.obj : Subgroup G))))
+          (residualCoeffReconIsoA A W.obj V.obj hVW W.property) i).hom
+          (Multiplicative.toAdd y)) := rfl
+  have hψ : cofinalNonposResACoeffIso A W.obj V.obj hVW W.property
+      = residualCoeffReconIsoA A W.obj V.obj hVW W.property :=
+    cofinalNonposResCoeffIso_eq_residualCoeffReconIso A W.obj V.obj hVW W.property
+  -- Unfold `tau2` via the `-3-3-7` clause and strip the common `PontryaginDual.map`.
+  refine (DFunLike.congr_fun (cofinalNonposGenuineASideClause A i hi f) _).trans ?_
+  refine (MonoidHom.comp_apply _ _ _).trans (congrArg (PontryaginDual.map _) ?_)
+  -- Routes (a)+(b): move the A-iso from the Hom side to the dual side.
+  refine Eq.trans ?_ (congrArg _ hT).symm
+  refine Eq.trans ?_ (nakayamaTatePontryaginEquiv_coeffModuleIso_naturality
       (Rep.quotientToInvariants (Rep.quotientToInvariants C (V.obj : Subgroup G))
         ((V.obj : Subgroup G).map (QuotientGroup.mk' (V.obj : Subgroup G))))
       (cofinalResidualCocycleLayer fm V.obj)
@@ -324,17 +290,10 @@ theorem cofinalNonposASideTransportRecon (i : ℤ) (hi : i ≤ 0)
         ((V.obj : Subgroup G).map (QuotientGroup.mk' (V.obj : Subgroup G)))
         (Rep.quotientToInvariants C (V.obj : Subgroup G)) hDV)
       (cofinalResidualCocycleLayer_isFundamental fm V.obj)
-      (residualCoeffReconIsoA A W.obj V.obj hVW W.property) i y
-  rw [hstep]
-  -- STEP (c): unfold `tau2` via `-3-3-7` and identify the two dual-side transports.
-  rw [cofinalNonposGenuineASideClause A i hi f, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom]
-  refine congrArg (PontryaginDual.map
-    (finiteHeartAInflationCMH (cofinalNonposReducedQuot W.obj V.obj hVW)
-      (Rep.quotientToInvariants (Rep.quotientToInvariants A (W.obj : Subgroup G))
-        ((W.obj : Subgroup G).map (QuotientGroup.mk' (W.obj : Subgroup G)))) i hi)) ?_
-  rw [pontryaginDualLayerCongr_mapIso_apply,
-    show cofinalNonposResACoeffIso A W.obj V.obj hVW W.property
-        = residualCoeffReconIsoA A W.obj V.obj hVW W.property
-      from cofinalNonposResCoeffIso_eq_residualCoeffReconIso A W.obj V.obj hVW W.property]
+      (residualCoeffReconIsoA A W.obj V.obj hVW W.property) i y).symm
+  -- Route (c): identify the two dual-side transports.
+  refine (congrFun (MulEquiv.coe_toMonoidHom _) _).trans
+    ((pontryaginDualLayerCongr_mapIso_apply _ _ _).trans ?_)
+  rw [hψ]
 
 end CFT.ClassFormations

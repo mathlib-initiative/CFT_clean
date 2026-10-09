@@ -6266,6 +6266,13 @@
   "task": "port-profinitecohomology-l14-1",
   "date": "2026-10-02"
  },
+ "CFT.ClassFormations.RestrictedNormSnakeDeflation::maxHeartbeats=400000::restrictedNormSnakeδ_naturality_QLegTransport": {
+  "cause": "perf",
+  "needs": [],
+  "note": "Heartbeat bump inherited from port-source (600000 there, stacked with `respectTransparency false`). The respectTransparency flag was NOT load-bearing and is removed (the module compiles without it, and seamcheck checks this row OK at `.implicit`: no seam). Re-measured without the flag: times out at `isDefEq` at 200000/300000 on `rw [← hcok, reassoc_of% hQ]` (matching the `normSnakeInput` δ/`f₃.τ₁` composite against the hypothesis spellings: `(quotientToInvariantsFunctor Q).obj` vs `quotientToInvariants Q` objects and the codomain `Fintype ((G⧸V)⧸Q)` instance), passes at 400000. A `rfl` junction lemma `quotientToInvariantsFunctor_obj` + `dsimp only [ShortComplex.map_X₁/X₂/X₃, …] at hcok hQ ⊢` before the rw did not help (the `rw [← hcok]` then times out at `whnf` at 200000).",
+  "task": "port-debt-classformations-restrictednormsnakedeflation-1",
+  "date": "2026-10-07"
+ },
  "CFT.ClassFormations.RestrictedNormSnakeDeltaTransport::maxHeartbeats=400000::restrictedNormCokerConjIso_tateZeroCokernelIso'": {
   "cause": "perf",
   "needs": [

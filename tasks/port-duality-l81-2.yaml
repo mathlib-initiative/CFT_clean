@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l81-2
 title: "Port 2 Duality module(s), import level 81, slab 19: SeamRangePrimary, SeamZeroDeltaLadderRung"
-status: open
+status: complete
 priority: high
 depends_on: [port-duality-l51-2, port-duality-l54-2, port-duality-l54-3, port-duality-l55-2, port-duality-l80-1, port-duality-l80-2, port-profinitecup-l47-2]
 summary: "Port 2 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."
@@ -56,3 +56,28 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  Session 2026-10-08 (worktree_000698): both modules ported, green, gate-clean.
+  - Retired names: `fixedRep S.X₃ U` -> `Rep.quotientToInvariants S.X₃ U` (map row `fixedRep`, 5 sites in
+    SeamRangePrimary). Deprecations: `Set.mem_setOf_eq` -> `Set.mem_ofPred_eq`, `AddMonoid.IsTorsion` ->
+    `IsAddTorsion`, `is_add_torsion_of_finite` -> `isAddTorsion_of_finite`.
+  - No tags. API lemmas: `seamZeroPSylowComapCtsMap_apply` (new, rfl, in SeamZeroPSylowComapCtsMap.lean;
+    verdict file written); `extendScalarsPadicCarrierEquiv_tmul` now `rfl` (verdict file written);
+    private `tateProfiniteδSeam_eq_π_comp_fixedLayer` (by `rw` of the two definitions) replaces two
+    `:= rfl` unfoldings of `tateProfiniteδSeam` (existing api-lemma verdict, port-profinitecup-l46-1).
+    `tateProfinitePadicOnePrimary_addEquiv_symm_apply` repointed to the existing
+    `tateProfinitePadicOnePrimary_addEquiv_apply` (verdict port-duality-l54-2).
+  - Markers: `.types` marker dropped on `tateProfiniteδPSeam_range_subset_oneTmul_pSylow` and
+    `seamZeroDeltaLadderRung` (build without it). Kept on `tateProfinitePadicOnePrimary_addEquiv_symm_apply`
+    and `seamPSylowComapCtsMap_range_eq`, both Mathlib-only needs, annotated `cause: upstream`.
+  - Both `erw [ModuleCat.ExtendScalars.map_tmul]` removed (`refine (map_tmul _ _ _ _).trans ?_` / `exact`).
+  - Long proofs (pSylow_lift 72, range_subset 51, seamZeroDeltaLadderRung 44): three-questions comments added.
+  Lessons:
+  - Next time `rw [ModuleCat.ExtendScalars.map_tmul]` fails on a `ModuleCat.Hom.hom` target (the lemma is
+    stated with `ConcreteCategory.hom`), use `refine (ModuleCat.ExtendScalars.map_tmul _ _ _ _).trans ?_`
+    instead of `erw`; it removes the `erw` and is not a seam.
+  - Next time a proof does `have h : someDef … = a ≫ b := rfl`, replace it with a lemma proved by
+    `rw [someDef, otherDef]` (equation-lemma unfolding): seamcheck no longer lists `someDef` in needs_ours.
+  - Next time, try deleting each inherited `set_option backward.isDefEq.respectTransparency.types false in`
+    after the proof repoints: 2 of 4 here were no longer needed once the `ours` unfoldings were gone.
+

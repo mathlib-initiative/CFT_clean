@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.toCharEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in its defining module (CFT/Foundations/HMinusTwoNaturality.lean), rebuild, re-run seamcheck",
+   "outcome": "WORKS: the definition left every consumer's load-bearing set; `lake build` green; module only consumed in HMinusTwoNaturality",
+   "evidence": "toCharEquiv_naturality / hTwoZDualIsoAbelianization_hom_apply needs_ours contained toCharEquiv -> [] after the tag."
+  }
+ ],
+ "reason": "Transparent wrapper: `(LinearEquiv.congrRight qModAddCircleEquiv).trans (addMonoidHomLequivInt ℤ).symm`, a composite of two named Mathlib equivalences.",
+ "task": "port-debt-foundations-hminustwonaturality-1",
+ "date": "2026-10-09"
+}

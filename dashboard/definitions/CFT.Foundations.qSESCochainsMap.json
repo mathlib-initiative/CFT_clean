@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.qSESCochainsMap",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemmas `qSESCochainsMap_τ₁`, `qSESCochainsMap_τ₃` (rfl), `rw … at` the `δ_naturality` instance in hTwoZIsoHOneQModZ_naturality",
+   "outcome": "WORKS: the definition left every consumer's load-bearing set; `lake build` green; module only consumed in HMinusTwoNaturality",
+   "evidence": "hTwoZIsoHOneQModZ_naturality needs_ours [qSESCochainsMap, hTwoZIsoHOneQModZ, hOneQZInduced] -> [] (with `hTwoZIsoHOneQModZ_inv`, existing api-lemma verdict, and the hOneQZInduced tag); remaining needs Mathlib-only (groupCohomology, cochainsFunctor, ComplexShape.up)."
+  }
+ ],
+ "reason": "Not a wrapper (a `ShortComplex` morphism structure literal with three components and two commutation proofs); consumers projected `.τ₁`/`.τ₃` through the definition. Component lemmas `qSESCochainsMap_τ₁`/`qSESCochainsMap_τ₃` (rfl) rewrite the `δ_naturality` instance instead.",
+ "task": "port-debt-foundations-hminustwonaturality-1",
+ "date": "2026-10-09"
+}

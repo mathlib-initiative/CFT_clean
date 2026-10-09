@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.charAbInduced",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in its defining module (CFT/Foundations/HMinusTwoNaturality.lean), rebuild, re-run seamcheck",
+   "outcome": "WORKS: the definition left every consumer's load-bearing set; `lake build` green; module only consumed in HMinusTwoNaturality",
+   "evidence": "toCharEquiv_naturality needs_ours [charAbInduced, homQZInduced, toCharEquiv] (gate: hidden ours 1) -> [] after tagging the three; remaining needs Mathlib-only (LinearMap.restrictScalars, LinearEquiv.congrRight, CharacterModule.dual, ...). Pointwise API lemma `charAbInduced_apply` (rfl) also added for the main square."
+  }
+ ],
+ "reason": "Transparent wrapper: `CharacterModule.dual (abMapLin φ)`.",
+ "task": "port-debt-foundations-hminustwonaturality-1",
+ "date": "2026-10-09"
+}

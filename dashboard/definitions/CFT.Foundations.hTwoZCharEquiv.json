@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.hTwoZCharEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in its defining module (CFT/Foundations/HMinusTwoNaturality.lean), rebuild, re-run seamcheck",
+   "outcome": "WORKS: the definition left every consumer's load-bearing set; `lake build` green; module only consumed in HMinusTwoNaturality",
+   "evidence": "hTwoZDualIsoAbelianization_hom_apply needs_ours [hTwoZCharEquiv(, toCharEquiv)] -> []; remaining needs Mathlib-only (CharacterModule.instAddCommGroup._aux_*, eqToIso, Additive)."
+  }
+ ],
+ "reason": "Transparent wrapper: `Iso.toLinearEquiv` of the iso composite `hTwoZIsoHOneQModZ G ≪≫ hOneQModZIsoHom G`, `LinearEquiv.trans` with `toCharEquiv G`.",
+ "task": "port-debt-foundations-hminustwonaturality-1",
+ "date": "2026-10-09"
+}

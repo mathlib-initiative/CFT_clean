@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.hOneQZInduced",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in its defining module (CFT/Foundations/HMinusTwoNaturality.lean), rebuild, re-run seamcheck",
+   "outcome": "WORKS: the definition left every consumer's load-bearing set; `lake build` green; module only consumed in HMinusTwoNaturality",
+   "evidence": "map_apply_H1IsoOfIsTrivial needs_ours [hOneQZInduced] -> []; hTwoZIsoHOneQModZ_naturality lost hOneQZInduced."
+  }
+ ],
+ "reason": "Transparent wrapper: a single `groupCohomology.map φ (trivialResHom φ ℚ/ℤ) 1` application (same shape as the already-tagged `hTwoZInduced`).",
+ "task": "port-debt-foundations-hminustwonaturality-1",
+ "date": "2026-10-09"
+}

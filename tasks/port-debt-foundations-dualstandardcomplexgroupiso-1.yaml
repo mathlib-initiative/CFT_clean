@@ -92,7 +92,7 @@ notes: |
   seamcheck (CFT.Foundations.DualStandardComplexGroupIso) before: 6 checked, 3 FAIL
   (relabelPi_insertNth hidden/ours relabelPi [baseline]; resDualDiag_core declared-by-maxRecDepth, Mathlib-only
   needs; relabelDualStandardComplexHom_f_isIso hidden/ours relabelDualStandardComplexHom) -> after: 7 checked, 7 OK,
-  0 hidden, 0 declared. No annotations needed; no definitions tagged; no verdict files written (only new lemma
+  0 hidden, 0 declared. The two stale annotations for the removed flags (`::maxRecDepth=8000::resDualDiag_core`, cause elab-depth; `::backward.isDefEq.respectTransparency=false::relabelDualStandardComplexHom`, cause monoidalgebra-refactor) were deleted from dashboard/annotations.json (the task text wrongly said there were none); no new annotations needed; no definitions tagged; no verdict files written (only new lemma
   `relabelDualStandardComplexHom_f`, rfl, and proof restructuring).
 
   Per-site outcome:

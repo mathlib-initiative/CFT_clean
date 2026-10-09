@@ -1637,17 +1637,6 @@
    "task": "port-debt-profinitecohomology-deflation-1",
    "date": "2026-10-04"
   },
-  "CFT.Foundations.DualStandardComplexGroupIso::maxRecDepth=8000::resDualDiag_core": {
-   "cause": "elab-depth",
-   "reason": "resDualDiag_core's `change` (lines 108-113) coerces both sides of the goal into .hom.hom applications of triple-composite isos on MonoidAlgebra.single generators; checking that change is defeq to the lhom_ext'-produced goal recurses through the same resFunctor/xIso/toDualEquiv stack as resDualDiagCongr_hom, at generator-application depth. Pre-existing debt (the deepest recursion in this file).",
-   "fix": "Eliminate the `change`: first rw [Rep.hom_comp] (or a composite-application simp set) to decompose the goal into single-factor applications, then apply dualStandardComplex_xIso_conj_d / resDiagCongr_hom_single. With no whole-goal defeq coercion the depth bump should become removable.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.StandardComplexGroupIso",
-    "CFT.Foundations.DualStandardComplexDifferential"
-   ]
-  },
   "CFT.Foundations.HMinusTwoNaturality::maxRecDepth=4000::hTwoZDualIsoAbelianization_naturality": {
    "cause": "elab-depth",
    "reason": "The proof (lines 379-405) works in the double dual: after `ext x`/`ext c` it rewrites through characterModuleReflexive, CharacterModule.congr and two `change` steps whose motives contain `CharacterModule (groupCohomology (Rep.trivial ℤ _ ℤ) 2)`-sized terms. Instantiating those deeply nested rewrite motives blows past the default maxRecDepth during elaboration, hence the scoped 4000. Pre-existing port debt, not bump scaffolding.",
@@ -2609,18 +2598,6 @@
    "difficulty": "M",
    "test_now": false,
    "depends_on": [],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.DualStandardComplexGroupIso::backward.isDefEq.respectTransparency=false::relabelDualStandardComplexHom": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `relabelDualStandardComplexHom` needs it. resDualDiag_core is proved by MonoidAlgebra.lhom_ext' + LinearMap.ext_ring followed by a whole-goal `change` to generator applications on MonoidAlgebra.single c 1, then rewrites via dualStandardComplex_xIso_conj_d and resDiagCongr_hom_single — the migrated post-refactor extensionality pattern, whose `change` still crosses the resFunctor/xIso bundling at reducible transparency. The differential square in relabelDualStandardComplexHom likewise closes with a defeq-tolerant erw [reassoc_of% hcore].",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Try narrowing before removal: the flag is plausibly only needed by resDualDiag_core and the comm' field of relabelDualStandardComplexHom. Scope it to those two (above the docstrings), rebuild the module, then attack the `change` by restating the conjugated differential application as its own generator-level lemma so plain rw fires.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.StandardComplexGroupIso",
-    "CFT.Foundations.DualStandardComplexDifferential"
-   ],
    "note": "derived-from-file-level"
   },
   "CFT.Foundations.DualStandardComplexRelabelIso::backward.isDefEq.respectTransparency=false::completeCoseam_one_eq": {

@@ -599,6 +599,9 @@ pos connecting map lives at source degree `i-1 ≥ 1`, so it is drawn from the
 general unbounded connecting family `tateδUnbounded`; `LevelCompactSES` does not
 store the short-exactness datum `hSE`, so it is threaded here as a parameter. -/
 -- blueprint.tex dual:abstract (ii) Step 3 (upper connecting map f₂ = δ^{i-1}(p) recast to degree i)
+-- Transparent wrapper (`primaryComponentMap` of the recast connecting composite), tagged so the
+-- `θ₃ ∘ f₂` evaluation in `GeneralBijectivityPosPrimaryDeltaF2` unfolds it at `.implicit`.
+@[implicit_reducible]
 noncomputable def ladderMapF2Pos
     (hSE : (ShortComplex.mk S.i S.j S.hij).ShortExact) (i : ℤ) :
     AddCommGroup.primaryComponent (↥(tateProfinite B₃ (i - 1))) p →+
@@ -779,6 +782,10 @@ the carrier compatibility (`eTgt_tateProfiniteProfiniteGrpMap`) together with
 `map_mem_pSylow`, and continuous because `tateProfiniteProfiniteGrpMap` is a
 `ProfiniteGrp` morphism.  Its topological `ℚ/ℤ`-dual is the lower ladder map. -/
 -- blueprint.tex dual:abstract (ii) Step 3 (restricted continuous A-side functoriality on p-Sylow)
+-- Transparent wrapper (`codRestrict` of the `ProfiniteGrp` map on the `p`-Sylow comap, bundled with
+-- its continuity; cf. the tagged `pSylowMap`), tagged for the `ext x; rfl` ladder legs of
+-- `PSylowANegExactRow`.
+@[implicit_reducible]
 noncomputable def pSylowComapCtsMap (f : M ⟶ N) (p : ℕ) (n : ℤ) (hn : n ≤ 0)
     (eTgtM : Additive ↥(tateProfiniteProfiniteGrp M n hn) ≃+ ↥(tateProfinite M n))
     (hTgtπM : ∀ (U : OpenNormalSubgroup G) (a : ↥(tateProfiniteProfiniteGrp M n hn)),
@@ -998,6 +1005,9 @@ subgroups, well-defined by the carrier compatibility
 continuous because the `ProfiniteGrp` morphism is.  Its topological `ℚ/ℤ`-dual is
 the lower connecting rung `ladderMapG2Pos`. -/
 -- blueprint.tex dual:abstract (ii) Step 3 (restricted continuous A-side connecting map on p-Sylow)
+-- Transparent wrapper (`codRestrict` of the connecting `ProfiniteGrp` map on the `p`-Sylow comap,
+-- bundled with its continuity; cf. `pSylowComapCtsMap`), tagged for `PSylowANegExactRow`.
+@[implicit_reducible]
 noncomputable def pSylowComapConnectingCtsMap (S : ShortComplex (Rep ℤ G))
     (hSE : S.ShortExact) [Module.Finite ℤ S.X₁] [Module.Finite ℤ S.X₂]
     [Module.Finite ℤ S.X₃] (U₀ : OpenNormalSubgroup G)

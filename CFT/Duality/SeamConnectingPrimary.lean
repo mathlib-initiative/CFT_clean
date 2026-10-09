@@ -90,14 +90,12 @@ theorem tateProfiniteδSeam_map_mem_primaryComponent (S : ShortComplex (Rep ℤ 
   -- boundary composite (see `tateProfiniteδSeam` in
   -- `CFT/ProfiniteCohomology/TateLES.lean`).  Mirrors
   -- `CFT.ClassFormations.tateδ0_pSylow_mem_primaryComponent`.
+  rw [tateProfiniteδSeam, ModuleCat.hom_comp, LinearMap.comp_apply]
   set rest := TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
       ≫ (CFT.Foundations.tateCohomologyIsoGroupCohomology
           (Rep.quotientToInvariants S.X₁ (U₀ : Subgroup G)) 1).hom
       ≫ colimit.ι (finiteLayerSystem S.X₁ 1) (Opposite.op U₀)
       ≫ eqToHom (tateProfinite_of_pos S.X₁ 1 (by norm_num)).symm with hrest
-  have key : (tateProfiniteδSeam S hS U₀ h₁ h₂ h₃).hom x
-      = rest.hom ((tateProfiniteπ S.X₃ 0 (le_refl (0 : ℤ)) U₀).hom x) := rfl
-  rw [key]
   -- `π` is additive, so it carries the profinite `p`-Sylow of the source into the
   -- profinite `p`-Sylow of the **finite** layer group.
   have hπ := map_mem_abelianProfinitePSylow
@@ -187,9 +185,7 @@ noncomputable def seamPSylowComapCtsMap (S : ShortComplex (Rep ℤ G))
         funext y
         simp only [Function.comp_apply]
         congr 1
-        have key : (tateProfiniteδSeam S hS U₀ h₁ h₂ h₃).hom (eTgt₃ (y : _))
-            = rest.hom ((tateProfiniteπ S.X₃ 0 (le_refl (0 : ℤ)) U₀).hom (eTgt₃ (y : _))) := rfl
-        rw [key]
+        rw [tateProfiniteδSeam, ModuleCat.hom_comp, LinearMap.comp_apply]
         congr 1
         exact hTgtπ₃ U₀
           (Additive.toMul (y : Additive ↥(tateProfiniteProfiniteGrp S.X₃ 0 (le_refl (0 : ℤ)))))

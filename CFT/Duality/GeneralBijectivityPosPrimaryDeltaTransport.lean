@@ -55,7 +55,7 @@ theorem hTgtRaised (M : Rep ℤ G) [Module.Finite ℤ M] {a b : ℤ} (hab : a = 
         (tateProfiniteπ M b (hab ▸ ha) U) (eTgtRaised M hab ha e (Additive.ofMul x))
           = limit.π (tateProfiniteFiniteDiagram M b (hab ▸ ha) ⋙ forget₂ FiniteGrp ProfiniteGrp)
               U x := by
-  subst hab; exact hTgt
+  subst hab; rw [eTgtRaised]; exact hTgt
 
 /-- Transport a `ℚ/ℤ`-character on the `p`-Sylow comap subgroup across the degree
 equality, matching the transported incarnation `eTgtRaised`. -/

@@ -165,7 +165,28 @@ omit [Finite H₁] [Finite H₂] in
     (φ : Rep.res e.toMonoidHom B ≅ A) (a : A.V) :
     (reverseCoeff e φ).hom.hom a = φ.inv.hom a := rfl
 
-set_option backward.isDefEq.respectTransparency false in
+omit [Finite H₁] [Finite H₂] in
+/-- **Underlying linear map of `reverseCoeff`** (the `toLinearMap` form of
+`reverseCoeff_hom_hom_apply`, the shape `tateCohomologyIsoOfCompatiblePair_congr_group`
+consumes). -/
+lemma reverseCoeff_hom_hom_toLinearMap (e : H₁ ≃* H₂) {A : Rep k H₁} {B : Rep k H₂}
+    (φ : Rep.res e.toMonoidHom B ≅ A) :
+    (reverseCoeff e φ).hom.hom.toLinearMap = φ.inv.hom.toLinearMap := rfl
+
+omit [Finite H₁] [Finite H₂] in
+/-- **The reversed coefficient leg is the identity on vectors.**  The composite
+`res e (reverseCoeff e φ) ≪≫ φ : res e (res e.symm A) ≅ A` acts as the identity on the
+underlying vectors; the coefficient leg of `tateCP_symm_hom_eq`, stated well-typed so that the
+`reverseCoeff` step is a rewrite with `reverseCoeff_hom_hom_apply`. -/
+lemma reverseCoeff_mapIso_trans_hom_hom_apply (e : H₁ ≃* H₂) {A : Rep k H₁} {B : Rep k H₂}
+    (φ : Rep.res e.toMonoidHom B ≅ A) (x : A.V) :
+    ((Rep.resFunctor e.toMonoidHom).mapIso (reverseCoeff e φ) ≪≫ φ).hom.hom x = x := by
+  rw [Iso.trans_hom, Rep.hom_comp, Representation.IntertwiningMap.comp_apply,
+    Functor.mapIso_hom, Rep.resMap_hom_apply, reverseCoeff_hom_hom_apply]
+  have h := ConcreteCategory.congr_hom φ.inv_hom_id x
+  simpa only [Rep.hom_comp, Rep.hom_id, Representation.IntertwiningMap.comp_apply,
+    Representation.IntertwiningMap.id_apply] using h
+
 /-- **Symm identity for the compatible-pair Tate iso.**  The forward map of the
 reversed compatible pair `(e.symm, reverseCoeff e φ)` is the inverse of the
 compatible-pair Tate iso `(e, φ)`.  Proven by folding
@@ -183,11 +204,7 @@ lemma tateCP_symm_hom_eq (e : H₁ ≃* H₂) {A : Rep k H₁} {B : Rep k H₂}
     rw [Foundations.tateCohomologyIsoOfCompatiblePair_congr_group _ (Iso.refl A) n
       (MulEquiv.self_trans_symm e) (by
         ext x
-        have h := ConcreteCategory.congr_hom φ.inv_hom_id x
-        simp only [Rep.hom_comp, Rep.hom_id, Representation.IntertwiningMap.comp_apply,
-          Representation.IntertwiningMap.id_apply] at h
-        change φ.hom.hom (φ.inv.hom x) = x
-        exact h)]
+        exact reverseCoeff_mapIso_trans_hom_hom_apply e φ x)]
     exact Foundations.tateCohomologyIsoOfCompatiblePair_refl A n
   have h2 : (Foundations.tateCohomologyIsoOfCompatiblePair e.symm (reverseCoeff e φ) n).hom
         ≫ (Foundations.tateCohomologyIsoOfCompatiblePair e φ n).hom = 𝟙 _ := by
@@ -858,8 +875,85 @@ theorem cofinalHomSidePosLayerResidualASidePrimalMatch (i : ℤ) (hi : 2 ≤ i)
   simp only [Category.assoc]
   rfl
 
+omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] [Module.Free ℤ A] in
+/-- Pointwise `rfl`-evaluation of the left side of `cofinalHomSidePosLayerResidualASideMatch`,
+stated with the primal composite of `cofinalHomSidePosLayerResidualASidePrimalMatch` so that
+plain `rw` fires there (the whole side at once, not piecewise through the wrappers). -/
+private lemma cofinalHomSidePosLayerResidualASideMatch_lhs_apply (i : ℤ) (hi : 2 ≤ i)
+    {U K : (OpenNormalSubgroup G)ᵒᵖ} (f : U ⟶ K) :
+    letI : (U.unop : Subgroup G).Normal := (U.unop).isNormal'
+    letI : (K.unop : Subgroup G).Normal := (K.unop).isNormal'
+    haveI : Module.Finite ℤ (Rep.quotientToInvariants A (U.unop : Subgroup G)) :=
+      module_finite_fixedRep _ _
+    haveI : Module.Finite ℤ (Rep.quotientToInvariants (Rep.quotientToInvariants A
+        (U.unop : Subgroup G))
+        ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G)))) :=
+      module_finite_fixedRep _ _
+    ∀ (χ : PontryaginDual (Multiplicative ↥((_root_.tateCohomologyFunctor (2 - i)).obj
+          (Rep.quotientToInvariants (Rep.quotientToInvariants A (U.unop : Subgroup G))
+              ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G)))))))
+      (y : Multiplicative ↥((_root_.tateCohomologyFunctor (2 - i)).obj
+          (Rep.quotientToInvariants (Rep.quotientToInvariants A (K.unop : Subgroup G))
+              ((K.unop : Subgroup G).map (QuotientGroup.mk' (K.unop : Subgroup G)))))),
+    cofinalHomSidePosLayerReducedATransition A i hi f χ y
+      = χ (Multiplicative.ofAdd (ModuleCat.Hom.hom
+          ((Foundations.tateCohomologyIsoOfCompatiblePair
+              (QuotientGroup.quotientQuotientEquivQuotient (K.unop : Subgroup G)
+                (K.unop : Subgroup G) (le_refl _)).symm
+              (Foundations.infTransCoeffIso A (K.unop : Subgroup G) (K.unop : Subgroup G)
+                (le_refl _)) (2 - i)).hom
+            ≫ (tateProfiniteDiagram A (2 - i) (by omega)).map f.unop
+            ≫ (Foundations.tateCohomologyIsoOfCompatiblePair
+              (QuotientGroup.quotientQuotientEquivQuotient (U.unop : Subgroup G)
+                (U.unop : Subgroup G) (le_refl _)).symm
+              (Foundations.infTransCoeffIso A (U.unop : Subgroup G) (U.unop : Subgroup G)
+                (le_refl _)) (2 - i)).inv)
+          (Multiplicative.toAdd y))) := fun _ _ => rfl
+
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency false in
+/-- Pointwise `rfl`-evaluation of the right side of `cofinalHomSidePosLayerResidualASideMatch`
+at the primal composite of `cofinalHomSidePosLayerResidualASidePrimalMatch`. -/
+private lemma cofinalHomSidePosLayerResidualASideMatch_rhs_apply (i : ℤ) (hi : 2 ≤ i)
+    {U K : (OpenNormalSubgroup G)ᵒᵖ} (f : U ⟶ K)
+    (hAU : IsFixedBy A (U.unop : Subgroup G)) :
+    letI : (U.unop : Subgroup G).Normal := (U.unop).isNormal'
+    letI : (K.unop : Subgroup G).Normal := (K.unop).isNormal'
+    haveI : Module.Finite ℤ (Rep.quotientToInvariants A (U.unop : Subgroup G)) :=
+      module_finite_fixedRep _ _
+    haveI : Module.Finite ℤ (Rep.quotientToInvariants (Rep.quotientToInvariants A
+        (U.unop : Subgroup G))
+        ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G)))) :=
+      module_finite_fixedRep _ _
+    ∀ (χ : PontryaginDual (Multiplicative ↥((_root_.tateCohomologyFunctor (2 - i)).obj
+          (Rep.quotientToInvariants (Rep.quotientToInvariants A (U.unop : Subgroup G))
+              ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G)))))))
+      (y : Multiplicative ↥((_root_.tateCohomologyFunctor (2 - i)).obj
+          (Rep.quotientToInvariants (Rep.quotientToInvariants A (K.unop : Subgroup G))
+              ((K.unop : Subgroup G).map (QuotientGroup.mk' (K.unop : Subgroup G)))))),
+    (((pontryaginDualLayerCongr
+          ((_root_.tateCohomologyFunctor (2 - i)).mapIso
+            (residualCoeffReconIsoA A U.unop K.unop (leOfHom f.unop) hAU))).symm.toMonoidHom).comp
+        (PontryaginDual.map
+          (finiteHeartADeflationCMH
+            (homReducedQuot U.unop K.unop U.unop K.unop (leOfHom f.unop) (leOfHom f.unop))
+            (homReducedQuot_surjective U.unop K.unop U.unop K.unop
+              (leOfHom f.unop) (leOfHom f.unop))
+            (Rep.quotientToInvariants (Rep.quotientToInvariants A (U.unop : Subgroup G))
+              ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G))))
+            i hi))) χ y
+      = χ (Multiplicative.ofAdd (ModuleCat.Hom.hom
+          (((_root_.tateCohomologyFunctor (2 - i)).mapIso
+              (residualCoeffReconIsoA A U.unop K.unop (leOfHom f.unop) hAU)).inv
+            ≫ finiteHeartADeflation
+              (homReducedQuot U.unop K.unop U.unop K.unop (leOfHom f.unop) (leOfHom f.unop))
+              (homReducedQuot_surjective U.unop K.unop U.unop K.unop
+                (leOfHom f.unop) (leOfHom f.unop))
+              (Rep.quotientToInvariants (Rep.quotientToInvariants A (U.unop : Subgroup G))
+              ((U.unop : Subgroup G).map (QuotientGroup.mk' (U.unop : Subgroup G))))
+              i hi)
+          (Multiplicative.toAdd y))) := fun _ _ => rfl
+
+omit [TotallyDisconnectedSpace G] in
 /-- **A-side match for the residual clause `-3-3`** (deliverable
 `class-formations-8-1-1-1-2-1-3-1-2-1-1-1-3-3-2`).  The honest cofinal reduced
 A-side transition `cofinalHomSidePosLayerReducedATransition A i hi f` equals the
@@ -904,15 +998,10 @@ theorem cofinalHomSidePosLayerResidualASideMatch (i : ℤ) (hi : 2 ≤ i)
             i hi)) := by
   refine MonoidHom.ext (fun χ => ?_)
   refine PontryaginDual.ext (fun y => ?_)
-  rw [cofinalHomSidePosLayerReducedATransition_apply]
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
-    cofinalHomSidePosLayerASideEquiv, pdlc_apply, pdlc_symm_apply,
-    finiteHeartADeflationCMH, PontryaginDual.map_apply, layerHomToMulCont_apply,
-    toAdd_ofAdd, Iso.symm_hom, Iso.symm_inv, MonoidHom.coe_ofClass]
-  congr 2
-  have happ := congrArg (fun m => (ModuleCat.Hom.hom m) (Multiplicative.toAdd y))
-    (cofinalHomSidePosLayerResidualASidePrimalMatch A i hi f hAU)
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at happ
-  exact happ
+  -- Both sides are evaluated pointwise by the `rfl`-lemmas `…_lhs_apply` / `…_rhs_apply`,
+  -- stated at the primal composites; what is left is the primal match.
+  rw [cofinalHomSidePosLayerResidualASideMatch_lhs_apply A i hi f,
+    cofinalHomSidePosLayerResidualASideMatch_rhs_apply A i hi f hAU,
+    cofinalHomSidePosLayerResidualASidePrimalMatch A i hi f hAU]
 
 end CFT.ClassFormations

@@ -122,3 +122,4 @@ notes: |
     unfolding Mathlib's `groupCohomology`, so every lemma about them inherits the flag.
   - Next time, key erw annotations by `dashboard/generate.py::occurrence_key`: per declaration the first erw rewrite is
     `<Module>::erw=::<decl>` (no suffix), the next `::1`, `::2` — not `::1`/`::2` from one.
+  harvested: port-slab-19-finalize

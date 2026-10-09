@@ -142,3 +142,4 @@ notes: |
     default `exact` that fails under `with_implicit` is a rule-6 relocation, not a reduction (scratch file under .lake/, ~3 s).
   - Watch for statements whose hypotheses already identify a `linearYonedaObj` carrier with a Hom type (`hCid : a_conn = eqToHom … ≫ d`):
     the theorem's stored term fails `.implicit` regardless of the flagged step, so no proof edit can clear that row.
+  harvested: port-slab-19-finalize

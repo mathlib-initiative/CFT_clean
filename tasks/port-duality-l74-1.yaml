@@ -70,3 +70,4 @@ notes: |
     `ContinuousAddEquiv`, plain `let :=` works too and silences `linter.style.haveILetI` — no `set_option … in` needed.
   - next time, before calling a Mathlib-only hidden seam "convention", check every `needs` entry against
     `dashboard/convention.json`; one residual outside it makes the row `upstream`, which must be annotated.
+  harvested: port-slab-19-finalize

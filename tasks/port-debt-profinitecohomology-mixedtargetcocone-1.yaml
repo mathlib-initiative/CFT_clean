@@ -117,3 +117,4 @@ notes: |
       `rw` keyed match sees through them and the flag is dead (here: 13 s build, first try).
     - Watch for: worker-side `seamcheck.py` on this module exceeds the 600 s bash cap and its own 1500 s module timeout
       (minimisation dominates, one row 862 s); run it under nohup and let `port-gate.sh` (3600 s timeout) be the verdict.
+  harvested: port-slab-19-finalize

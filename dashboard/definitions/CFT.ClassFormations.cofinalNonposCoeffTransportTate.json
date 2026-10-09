@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.cofinalNonposCoeffTransportTate",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in its defining module CFT/ClassFormations/CofinalLayerHomTNNonposRecon.lean (body: `(tateCohomologyFunctor i).mapIso (cofinalNonposCoeffTransport A C V W hVW hfixA hfixC)`)",
+   "outcome": "the hidden `ours` seam of `NakayamaTateNonposLayerNatural.cofinalNonposReducedHomTransition_eq_finiteHeartHomDeflationMul` is gone: its ours-blocked check goes from FAIL (port-classformations-l66-1, 4M units, 1525 s, at the cast of the definitional `simp only [cofinalNonposEL, …, cofinalNonposCoeffTransportTate, …] at happ ⊢`, whose set has no other untagged definition) to OK; full `lake build` green (5232 jobs); no consumer proof changed",
+   "evidence": "PROBE_TAG=nt BLOCK_UNITS=4000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ClassFormations.NakayamaTateNonposLayerNatural CFT.ClassFormations.cofinalNonposReducedHomTransition_eq_finiteHeartHomDeflationMul -> `BLOCKOURS-DEFAULT … OK` (1549 s); lake build > .lake/worker-build2.log (Build completed successfully)"
+  }
+ ],
+ "reason": "Transparent wrapper: a `Functor.mapIso` of the `Rep` iso `cofinalNonposCoeffTransport`; no choice, limit or proof-relevant data. The row was uncaptured and undecided at the gate's 1M units, so no chunk gate charged it; the slab-19 finalize applied the tag l66-1 named as the next candidate.",
+ "task": "port-slab-19-finalize",
+ "date": "2026-10-09"
+}

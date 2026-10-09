@@ -126,3 +126,4 @@ notes: |
     without unfolding the plain `def groupCohomology` (Mathlib's own `groupCohomology_induction_on` carries the same flag).
   - seamcheck on this 577-line module costs ~7 min (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 …`): iterate on
     flag removal with a scratch file under `.lake/scratch/` (`lake env lean`, ~3 s) and run seamcheck only twice.
+  harvested: port-slab-19-finalize

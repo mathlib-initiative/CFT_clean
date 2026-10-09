@@ -119,4 +119,4 @@ notes: |
     `Rep.quotientToInvariantsFunctor` removes it (same as the TateConnecting `erw=` precedent).
   - Measured: seamcheck on TateLES alone takes ~16 min wall (`--jobs 4`), the full gate ~15 min beyond the build; run both
     under `nohup … &` and poll, since one bash call caps at 600 s.
-
+  harvested: port-slab-19-finalize

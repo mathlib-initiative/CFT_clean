@@ -126,3 +126,4 @@ notes: |
     later `rw` ("target not type-correct at implicit").
   - Watch for `simp only` unfolding a Mathlib `abbrev` functor (`Rep.resFunctor` → `Rep.resMap`): `Functor.map_comp`
     stops matching afterwards; rewrite functoriality before the `simp only`.
+  harvested: port-slab-19-finalize

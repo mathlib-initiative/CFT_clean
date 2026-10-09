@@ -14074,28 +14074,6 @@
   "task": "port-debt-cup-tateconnectingcochain-1",
   "date": "2026-10-09"
  },
- "CFT.Duality.PosFunctorialitySquares::erw=::profiniteEvalCupSwapped_functoriality": {
-  "cause": "upstream",
-  "needs": [
-   "CategoryTheory.ihom"
-  ],
-  "reason": "in the proof of `hcompat2` (conv_lhs / conv_rhs). The composite `(𝟙 X ⊗ₘ (MonoidalClosed.pre h).app C) ≫ (β_ X (homRep X C)).hom ≫ evalPairing X C` has its middle object spelled `X ⊗ (X ⟹ C)` (from `MonoidalClosed.pre`, i.e. `(CategoryTheory.ihom X).obj C`) while the braiding is at `X ⊗ homRep X C` (`homRep` is `@[reducible]` = `(Rep.ihom X).obj C`); the two agree only by unfolding Mathlib's plain def `CategoryTheory.ihom`, so keyed matching fails. Measured: `rw [BraidedCategory.braiding_naturality_assoc]` reports `Did not find an occurrence of the pattern`, and so does `rw [BraidedCategory.braiding_naturality_assoc (Y' := homRep X C)]` (task port-duality-l80-1).",
-  "fix": "Upstream: an `implicit_reducible` `CategoryTheory.ihom` (or a `Rep.ihom_obj`-style simp lemma identifying `(ihom X).obj C` with `(Rep.ihom X).obj C` syntactically); then both rewrites become plain `rw`.",
-  "difficulty": "M",
-  "test_now": false,
-  "depends_on": []
- },
- "CFT.Duality.PosFunctorialitySquares::erw=::profiniteEvalCupSwapped_functoriality::1": {
-  "cause": "upstream",
-  "needs": [
-   "CategoryTheory.ihom"
-  ],
-  "reason": "in the proof of `hcompat2` (conv_lhs / conv_rhs). The composite `(𝟙 X ⊗ₘ (MonoidalClosed.pre h).app C) ≫ (β_ X (homRep X C)).hom ≫ evalPairing X C` has its middle object spelled `X ⊗ (X ⟹ C)` (from `MonoidalClosed.pre`, i.e. `(CategoryTheory.ihom X).obj C`) while the braiding is at `X ⊗ homRep X C` (`homRep` is `@[reducible]` = `(Rep.ihom X).obj C`); the two agree only by unfolding Mathlib's plain def `CategoryTheory.ihom`, so keyed matching fails. Measured: `rw [BraidedCategory.braiding_naturality_assoc]` reports `Did not find an occurrence of the pattern`, and so does `rw [BraidedCategory.braiding_naturality_assoc (Y' := homRep X C)]` (task port-duality-l80-1).",
-  "fix": "Upstream: an `implicit_reducible` `CategoryTheory.ihom` (or a `Rep.ihom_obj`-style simp lemma identifying `(ihom X).obj C` with `(Rep.ihom X).obj C` syntactically); then both rewrites become plain `rw`.",
-  "difficulty": "M",
-  "test_now": false,
-  "depends_on": []
- },
  "CFT.Duality.GeneralBijectivityPosPrimaryDeltaSquareLHS::backward.isDefEq.respectTransparency=false::ladderMapG2Pos_core": {
   "cause": "construction",
   "needs": [
@@ -14166,5 +14144,23 @@
   ],
   "note": "Same cast as `dualRaisedHom_apply`: after `subst hab` and unfolding `dualRaisedHom`/`dualRaisedEquiv` (equation lemmas), the remaining `rfl` identifies terms typed over `eTgtRaised F rfl hj V.eTgtF` / `eTgtRaised R rfl hj V.eTgtR` with ones typed over `V.eTgtF`/`V.eTgtR`. `ladderMapGrhoRaised` was tagged @[implicit_reducible] (transparent compLeft wrapper) and dropped out of the load-bearing set; seamcheck: needs_ours = [CFT.Duality.eTgtRaised] only. Verdict cited: dashboard/definitions/CFT.Duality.eTgtRaised.json (restructured, port-duality-l80-1).",
   "task": "port-duality-l82-1"
+ },
+ "CFT.Duality.GeneralBijectivityPosBoundarySquares::upstream::ThetaResolutionVerticalsOne.ladderSquareJBoundary": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ihom"
+  ],
+  "note": "Hidden seam, load-bearing set Mathlib-only (seamcheck needs: CategoryTheory.ihom; needs_ours = []). The STATEMENT itself is ill-typed at `.implicit`: hypothesis `hSj : S.j = (MonoidalClosed.pre V.ρ).app C` compares `S.j : homRep F C ⟶ homRep R C` (with `homRep = (Rep.ihom _).obj`) against `(pre V.ρ).app C : F ⟹ C ⟶ R ⟹ C`, which agree only by unfolding Mathlib's `CategoryTheory.ihom` (seamcheck err: `ARG (MonoidalClosed.pre V.ρ).app C : F ⟹ C ⟶ R ⟹ C ≠ homRep F C ⟶ homRep R C`), so every proof fails the re-check. Same family as the `homRepLevelCompact` ihom entries. Fix upstream: a reducible spelling of `(ihom A).obj B` as `(Rep.ihom A).obj B`. The former `CFT.Duality.tateProfiniteMapDisc` unfolding (`AddMonoidHom.ext fun _ => rfl`) was removed by rewriting with its equation lemma and `TateDisc.equiv_apply`/`AddEquiv.symm_apply_eq`.",
+  "task": "port-duality-l83-2",
+  "date": "2026-10-10"
+ },
+ "CFT.Duality.GeneralBijectivityPosPrimaryRaisedTransport::upstream::ThetaResolutionVerticalsPos.raisedSquareJPos": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ihom"
+  ],
+  "note": "Hidden seam, load-bearing set Mathlib-only (seamcheck needs: CategoryTheory.ihom; needs_ours = []). The STATEMENT itself is ill-typed at `.implicit`: hypothesis `hSj : S.j = (MonoidalClosed.pre V.ρ).app C` compares `S.j : homRep F C ⟶ homRep R C` (with `homRep = (Rep.ihom _).obj`) against `(pre V.ρ).app C : F ⟹ C ⟶ R ⟹ C`, which agree only by unfolding Mathlib's `CategoryTheory.ihom` (seamcheck err: `ARG (MonoidalClosed.pre V.ρ).app C : F ⟹ C ⟶ R ⟹ C ≠ homRep F C ⟶ homRep R C`), so every proof fails the re-check. Same family as the `homRepLevelCompact` ihom entries. Fix upstream: a reducible spelling of `(ihom A).obj B` as `(Rep.ihom A).obj B`.",
+  "task": "port-duality-l83-2",
+  "date": "2026-10-10"
  }
 }

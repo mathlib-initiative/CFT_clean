@@ -137,3 +137,4 @@ notes: |
     `Int.reduceToNat` to the preceding `simp only`: it rewrites inside dependent (diagram) arguments too.
   - watch for: `bash scripts/port-gate.sh` on a 1.7k-line module exceeds one 600 s call in the seam
     stage; run it with `nohup … &` and poll the log.
+  harvested: port-slab-19-finalize

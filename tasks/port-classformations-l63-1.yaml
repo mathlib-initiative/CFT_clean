@@ -106,3 +106,4 @@ notes: |
     (`kerQuotEquiv_cofinalNonposReducedQuot_symm_mk`): reusing them cut 27 lines and an `erw` in one edit.
   - Next time, rebuild before seamcheck after any edit (even comments): a stale olean vs live source is uncacheable and
     the background run silently re-measures (~7 min per module with the ours-blocked check).
+  harvested: port-slab-19-finalize

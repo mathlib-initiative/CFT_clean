@@ -85,3 +85,4 @@ notes: |
   - watch for `/bin/sh` in the bash tool: no brace expansion (`CFT/Duality/{A,B}.lean` is a literal path) and
     backquotes inside double-quoted strings break the command.
   - next time, test every ported `maxHeartbeats`/`.types false` `… in` by deleting it first: 3 of 3 here were dead.
+  harvested: port-slab-19-finalize

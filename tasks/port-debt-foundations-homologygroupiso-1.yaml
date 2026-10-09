@@ -106,4 +106,4 @@ notes: |
     fix is a term-mode `Iso.ext (Mathlib lemma)` (default-transparency unification) plus an `upstream` annotation.
   - Watch for old flag annotations nested under `annotations.json` → `occurrences` (2-space indent), not top level: grep the
     whole file for the module name, and delete them when the flag goes; new `<Module>::upstream::<decl>` keys go top level.
-
+  harvested: port-slab-19-finalize

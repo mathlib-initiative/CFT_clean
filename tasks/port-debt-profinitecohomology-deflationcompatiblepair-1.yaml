@@ -103,4 +103,4 @@ notes: |
     `rw [Submodule.mapQ_apply]` fires; use `rw` (once per occurrence) to make the `mk (f w)` form syntactic.
   - Next time, a terminal `rfl` after carrier rewrites can still be a Mathlib-only seam (`LinearMap.codRestrict`,
     `Submodule.subtype`); close with the carrier lemma itself (`exact compatibleInvariantsMap_coe …`) instead.
-
+  harvested: port-slab-19-finalize

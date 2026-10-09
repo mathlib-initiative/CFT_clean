@@ -121,4 +121,4 @@ notes: |
   - Next time a `← groupCohomology.map_comp` fold needs the flag, read Lean's "not type-correct under the implicit transparency level" note first: it means the goal itself (here `fixedInclRes` typed over `res (f.comp g)` used at `res g (res f _)`) is implicit-ill-typed, so no tactic-level lever can remove the flag; annotate upstream and stop.
   - Watch for the term form `(map_congr …).trans (map_comp …)`: it compiles WITHOUT the flag (term elaboration unifies at default), but seamcheck then reports a hidden upstream FAIL — that is relocation (PORT_STANDARD rule 6), not reduction; always seamcheck a flag-free term form before counting it.
   - The flag-free `simp only [← map_comp]` in `layerResNatTrans.naturality` is not transferable evidence: there the goal is implicit-well-typed; check with a scratch file (`lake env lean .lake/scratch/T.lean`, ~3 s) before editing the module.
-
+  harvested: port-slab-19-finalize

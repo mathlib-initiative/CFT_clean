@@ -101,4 +101,4 @@ notes: |
     `sc'` spellings, prove the object equalities with `simp only [HomologicalComplex.shortComplexFunctor'_obj_X₁/X₂/X₃,
     <wrapper>_X]` instead of `rfl`: the flag only rescued the `Eq.refl` proof term, and proof irrelevance means the
     def's term is unchanged for consumers. Mathlib's `natIsoSc'` precedent did not mean the flag was intrinsic here.
-
+  harvested: port-slab-19-finalize

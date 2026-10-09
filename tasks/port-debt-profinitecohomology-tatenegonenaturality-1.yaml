@@ -97,4 +97,4 @@ notes: |
   Lessons:
   - next time a closing Mathlib lemma's RHS differs from the goal only by a `Rep.res` relabel (`ψ.toModuleCatHom` vs `φ.hom.toModuleCatHom`), try `rw [hf]; exact <lemma> f _` before `erw …; congr 1`: `exact` unifies up to the defeq, while `rw [<lemma>]` fails because the rewritten goal is not `.implicit`-type-correct.
   - next time `rw [LinearMap.range_codRestrict]` fails on `S.moduleCatToCycles` (Mathlib abbrev), use the term `(LinearMap.range_codRestrict _ _ _).trans …` — no flag, no CFT lemma needed; the remaining seam is upstream (annotate `::upstream::`).
-
+  harvested: port-slab-19-finalize

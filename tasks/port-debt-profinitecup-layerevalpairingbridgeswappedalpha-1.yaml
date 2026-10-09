@@ -140,4 +140,4 @@ notes: |
   - The `_of_pairing` + term-mode recipe of the two siblings transfers verbatim to the braided case
     (one session, ~20 tool calls); check with a scratch file under `.lake/scratch/` via `lake env lean` to
     try several lemma spellings in one ~3 s call instead of rebuilding the module.
-
+  harvested: port-slab-19-finalize

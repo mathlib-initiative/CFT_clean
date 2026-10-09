@@ -122,4 +122,4 @@ notes: |
     `rw`, and make the wrapper theorem a term application of it: seamcheck passed both the junction and the wrapper.
   - Watch for a task's diagnosis ("all sites root in Mathlib's ConnectData carrier"): `rw` failure messages print `⋯`
     for the implicit index args; `trace_state` the remaining goal after the last successful `rw` to see the real mismatch.
-
+  harvested: port-slab-19-finalize

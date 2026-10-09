@@ -130,3 +130,4 @@ notes: |
     (~4.5 min here); a plain seamcheck run (blockours off) reports the row as upstream-only and misleads.
   - Watch for `omit` on API lemmas next to an `@[implicit_reducible]` def: the def drops unused section
     instances, so the lemma must `omit` them too or consumers with fewer instances fail to synthesize.
+  harvested: port-slab-19-finalize

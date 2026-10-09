@@ -109,3 +109,4 @@ notes: |
     `have hdef : X = <respelled X> := rfl; rw [hdef]` ladder can be load-bearing for `rw` itself, not a hidden seam to delete.
   - Statements composing Mathlib `inhomogeneousCochainsIso` (barComplex) with anything over `(barResolution k G).complex`
     are permanently flagged until Mathlib tags `Rep.barResolution`; same root as ShapiroGlue's annotations.
+  harvested: port-slab-19-finalize

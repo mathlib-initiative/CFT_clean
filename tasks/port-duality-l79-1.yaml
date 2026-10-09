@@ -96,4 +96,4 @@ notes: |
     cap.
   - Next time, look for pointwise `nsmul` evaluation on `→ₜ+` in Mathlib (`ContinuousAddMonoidHom.nsmul_apply`) before
     keeping a hand-rolled `induction r` (TechDebt.md §13).
-
+  harvested: port-slab-19-finalize

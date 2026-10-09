@@ -77,3 +77,4 @@ notes: |
     clears it (measured: `seamcheck … CFT.Duality.SeamZeroPSylowComapCtsMap`, needs_ours 2 with simp, 0 with rw).
   - Next time `Continuous.congr fun x => …` needs a coercion of a subgroup element, write `x.1`, not
     `(x : Additive …)` — the ascription fails against the not-yet-unified expected type.
+  harvested: port-slab-19-finalize

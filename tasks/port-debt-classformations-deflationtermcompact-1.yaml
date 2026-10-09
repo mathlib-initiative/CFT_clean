@@ -123,4 +123,4 @@ notes: |
     flag-free route.
   - Mathlib's own `CochainComplex.ConnectData.restrictionLEIso`/`restrictionGEIso` carry the same flags;
     cite them as evidence that a ConnectData-carrier seam is upstream.
-
+  harvested: port-slab-19-finalize

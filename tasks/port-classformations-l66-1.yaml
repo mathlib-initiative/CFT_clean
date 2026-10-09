@@ -113,4 +113,4 @@ notes: |
     poll: on this slab it took ~25 min (CoeffClause's ours-blocked probe alone 818 s), far past the 600 s cap.
   - Watch for awk `length()` counting bytes: Unicode-heavy Lean lines look >100 when they are not; measure
     line length in Python (characters), as the longLine linter does.
-
+  harvested: port-slab-19-finalize

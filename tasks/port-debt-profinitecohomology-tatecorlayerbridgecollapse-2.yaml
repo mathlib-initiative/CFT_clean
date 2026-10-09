@@ -60,3 +60,4 @@ notes: |
     only if the statement text is byte-identical; keep the binder layout as-is and change only the proof.
   - Next time Foundations/TateGroupIso changes, budget about 13 minutes of wall clock for the full rebuild (two 600 s
     `lake build` calls measured here) plus about 3 minutes for `bash scripts/port-gate.sh`.
+  harvested: port-slab-19-finalize

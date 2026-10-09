@@ -92,4 +92,4 @@ notes: |
   - Next time the rule-6 answer is "a shared lemma would serve both proofs", extract it even when the other
     proof lives in an already-landed module: here the cofiltered-density argument became one Abelianization lemma
     (stated over a set realising every coordinate) and both consumers shrank to 3-5 lines.
-
+  harvested: port-slab-19-finalize

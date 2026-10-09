@@ -103,3 +103,4 @@ notes: |
   - Next time a `rw` with a lemma misses on the `(Rep.standardComplex k G).X n` carrier, restate the subgoal as a `have` spelled in the lemma's own terms: inside it the plain `rw` fires and passes the strict test. `refine (lemma …).trans ?_` only relocates the `erw` under the flag (TechDebt.md §8, slab-17 bullet); it does not remove it.
   - Next time, check that a debt-reduction edit does not orphan a declared seam's annotation: an annotation with a non-gate cause (`monoidalgebra-refactor`) only passes while the theorem text is unchanged since the merge base (`inherited_theorem` in scripts/port_gate_check.py); the gate reads only TOP-LEVEL keys of dashboard/annotations.json, so update the top-level entry as well as `occurrences`.
   - Next time, do not delete now-unused private helpers in a landed module: sigdiff counts private lemmas, so removal is a rule-5 failure.
+  harvested: port-slab-19-finalize

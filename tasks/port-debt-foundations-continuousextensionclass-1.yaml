@@ -138,3 +138,4 @@ notes: |
     `::upstream::` annotation, and every row whose text you edit that fails on upstream-only needs gets one too (rule 4).
   - Running `port_gate_check.py seams` by hand needs `PORT_GATE_BASE=$(git merge-base HEAD port/cft)`, otherwise
     every unchanged theorem of a touched module is charged as hidden (no inherited-text check).
+  harvested: port-slab-19-finalize

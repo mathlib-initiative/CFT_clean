@@ -118,3 +118,4 @@ notes: |
     does not mean the statement is seam-free; only the rw note/seamcheck does.
   - seamcheck's `weak_markers: ["erw"]` can fire on the word `erw` in proof comments (this file has 0 `erw` tactics); do not
     count it as an `erw` site.
+  harvested: port-slab-19-finalize

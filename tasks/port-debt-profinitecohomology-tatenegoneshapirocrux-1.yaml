@@ -94,4 +94,4 @@ notes: |
   - Next time a `change` restating a goal at another object spelling needs a `maxRecDepth` bump, replace it by `refine (foo_apply _ _).trans (congrArg (fun φ => g φ) ?_)`: the apply-lemma's argument is unified by `trans` instead of a full `change` defeq check, and both the bump and the `change` went away (TateNegOneShapiroCrux.negOneFwd_apply).
   - Watch for `simp only [ourDef, …]` on a non-recursive def: seamcheck lists `ourDef` in needs_ours (simp delta-unfolds it); `rw [ourDef]` (equation lemma) removes it from the row.
   - Next time a row was filed with `captured: false`, re-run seamcheck after removing the overflow cause: the captured needs can differ from the old superset (here it turned out Mathlib-only, so the stale `construction` filing was corrected to `upstream`).
-
+  harvested: port-slab-19-finalize

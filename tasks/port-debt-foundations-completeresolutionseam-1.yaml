@@ -117,3 +117,4 @@ notes: |
   - Watch for `dsimp only [wrapper, X_rfl_lemma]` as a fix for an object clash: it rewrites the explicit objects but not instance arguments, leaving an unclosable-by-`rw` `0 = 0` (zero instances at different objects).
   - Next time an ε-on-`single` computation needs a `change`, prove it on Mathlib's own `Rep.standardComplex.ε` (`simp [Rep.standardComplex.ε]` closes it at `ofMulAction` types) and `exact` it into the `X 0`-typed statement; `Rep.hom_ofHom` does not fire through the `X 0` source.
   - The gate does not charge hidden rows whose `needs` are Mathlib-only (`judge` returns [] when `ours` is empty), so flag removals that leave upstream rows pass; the `::upstream::` annotation is rule-6 bookkeeping only.
+  harvested: port-slab-19-finalize

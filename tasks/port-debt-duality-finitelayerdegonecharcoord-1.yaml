@@ -92,4 +92,4 @@ notes: |
   - Watch for: restating a Mathlib naturality square at the target spelling (`groupCohomology X 1` instead of `(groupCohomology.functor ℤ _ 1).obj X`) and closing it by `exact` removes the erw line but is a §C18 have/rw ladder — the seamcheck row still fails and the debt stays; keep the declared erw. Also `dsimp only [groupCohomology.functor_obj, groupCohomology.functor_map]` makes no progress on such a square: Mathlib's `functor_map` is ill-typed at `.implicit`, so dsimp (which checks instances-transparency) refuses it — the fix is upstream (state `isoGroupCohomology` at `groupCohomology X n`).
   - Watch for flags that are no longer load-bearing for elaboration: test by deleting the flag in a scratch copy (`lake env lean .lake/scratch/X.lean`, ~4 s), but a green compile is not a reduction — the seamcheck row decides.
   - To locate a seam inside a long flagged proof, copy the module to a throwaway `CFT/…/ZZScratch.lean` with the suspected step `sorry`-ed and seamcheck it (~7 min); if the residual is unchanged the step is not where the seam is. Delete the module and its `.lake/build` outputs afterwards.
-
+  harvested: port-slab-19-finalize

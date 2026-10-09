@@ -80,4 +80,4 @@ notes: |
   - Watch for `omit … in`: it must sit above the docstring, like `set_option … in` (TechDebt.md §9).
   - The gate's seamcheck pass on 6 changed modules exceeds one 600 s call: run `nohup bash scripts/port-gate.sh > .lake/gate.log &`
     and poll.
-
+  harvested: port-slab-19-finalize

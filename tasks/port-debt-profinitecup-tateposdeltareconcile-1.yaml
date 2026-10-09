@@ -105,4 +105,4 @@ notes: |
   - Next time, before restructuring a proof to drop a respectTransparency flag, read the seamcheck `err` of the row: an `ARG` mismatch inside the *statement* (two spellings of the same object composed by `≫`) means the row fails `.implicit` whatever the proof, so flag removal can only relocate — stop there.
   - Next time, to find the minimal upstream need of a not-captured (timed-out) row, test `attribute [local implicit_reducible] <MathlibDecl> in` in a scratch file under `.lake/` with `lake env lean`: it names the one constant to tag and errors if the decl is already implicit_reducible (here it eliminated `ShortComplex.map` from a 61-constant superset).
   - Watch for `rw [← agree] at h` where `agree` and `h` come from lemmas stated in different object spellings (`(S.map F).Xᵢ` vs `F.obj S.Xᵢ` unfolded): the substituted composite cannot be reassociated by `simp only [Category.assoc]` at reducible transparency in either dsimp state.
-
+  harvested: port-slab-19-finalize

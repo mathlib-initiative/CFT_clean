@@ -113,3 +113,4 @@ notes: |
   - When a pattern variable's type is a foreign carrier (`linYonedaPrecomp_f_hom_apply` over `(shRes H).complex.X n ⟶ B`
     vs a goal element at `Res(barComplex.X n) ⟶ B`), `rw` misses even under the flag; close with
     `(…).trans (lemma _ …).symm` instead (TechDebt.md §8 "kabstract checks a pattern variable's type").
+  harvested: port-slab-19-finalize

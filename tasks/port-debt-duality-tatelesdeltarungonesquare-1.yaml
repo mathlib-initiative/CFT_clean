@@ -129,4 +129,4 @@ notes: |
   - Next time, replace `apply e.injective` on a `_ = 0` goal by `(AddEquiv.map_eq_zero_iff e).mp`: `apply`
     through `Function.Injective` is itself an `.implicit` unfolding that seamcheck lists in `needs`.
   - Watch for Lean's 100-char linter counting characters while `awk length` counts bytes (subscripts like `₁`).
-
+  harvested: port-slab-19-finalize

@@ -94,3 +94,4 @@ notes: |
   - Watch for vector-level rewriting under a `Rep.ihom` carrier: once an ext leaves `⇑(v : ↑((Rep.ihom X).obj Y))` in the goal,
     `rw`/`simp only` stop matching at `.implicit`, so the l50-2 apply-lemma idiom does not transfer; a goal ill-typed only via
     `Rep.res (MulEquiv.refl _)` can be made well-typed first with `refine (?_ : <plain-typed LHS> = _)`.
+  harvested: port-slab-19-finalize

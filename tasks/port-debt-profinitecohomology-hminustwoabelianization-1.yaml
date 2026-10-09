@@ -100,3 +100,4 @@ notes: |
     rewrite fails (motive at the cone-point carrier); `exact h.trans …` works because `exact` unifies at default.
   - Next time, give `congrArg` its function explicitly (`congrArg (ConcreteCategory.hom f) h`): `congrArg _ h` there hit a
     200000-heartbeat `whnf` timeout.
+  harvested: port-slab-19-finalize

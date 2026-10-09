@@ -105,3 +105,4 @@ notes: |
   - next time, run `dashboard/generate.py` only to read counts and then `git checkout dashboard/SUMMARY.md dashboard/index.html` -- it rewrites both tracked files (~40 s) and they must not ride along in a verify-only contribution.
   - next time, read per-decl counts from index.html with `grep -o '"<path>", "line": [0-9]*, "option": "[^"]*"' dashboard/index.html` rather than raw grep of the .lean (comment phantoms, as the task warned).
   - next time, seamcheck's `weak_markers: ["erw"]` on a decl whose only `erw` token sits in a `--` comment is an artifact; check the source before treating it as a declared marker.
+  harvested: port-slab-19-finalize

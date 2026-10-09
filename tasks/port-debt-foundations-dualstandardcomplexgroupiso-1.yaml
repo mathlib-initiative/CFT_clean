@@ -1,0 +1,88 @@
+schema_version: '1'
+id: port-debt-foundations-dualstandardcomplexgroupiso-1
+title: 'Debt reduction: CFT.Foundations.DualStandardComplexGroupIso — 2 set_option, 0 erw: honest square lemma + change-elimination'
+status: open
+priority: default
+depends_on: []
+summary: 'CFT.Foundations.DualStandardComplexGroupIso (203 lines) carries exactly 2 scoped core set_options and 0 erw: `set_option
+  backward.isDefEq.respectTransparency false in` on `relabelDualStandardComplexHom` (line 129) and `set_option maxRecDepth
+  8000 in` on `resDualDiag_core` (line 87). Both arise from the same root — the `resFunctor`/`dualStandardComplex_xIso` iso-bundling
+  crossed by whole-goal `change` tactics at reducible transparency (2 `change` sites, lines 105 and 142). The honest fix for
+  the recDepth site is to delete the whole-goal `change` in `resDualDiag_core` and decompose with `Rep.hom_comp`/`IntertwiningMap.comp_apply`
+  so no deep defeq coercion runs; for the respectTransparency site, extract the degreewise differential square as an API lemma
+  and install a syntactic spelling so `reassoc_of% hcore` fires by plain `rw` (the positive-half twin `relabelStandardComplexHom`
+  closes its square with no flag). Binding constraint: `resDualDiagCongr`''s verdict is `api-lemma` (port-profinitecup-l29-1,
+  163 dependent modules) — do NOT tag it reducible; use its existing `resDualDiagCongr_hom` interface.'
+description: |
+  ## Debt-reduction task: `CFT.Foundations.DualStandardComplexGroupIso`
+
+  **Module:** `CFT/Foundations/DualStandardComplexGroupIso.lean` (read only through `git show port/cft:<path>`; the integration ref is `port/cft`).
+  **Task id:** `port-debt-foundations-dualstandardcomplexgroupiso-1`.
+
+  ### Counts before
+  - scoped **core** `set_option … in`: **2** (one `respectTransparency` on `relabelDualStandardComplexHom`, line 129; one `maxRecDepth` on `resDualDiag_core`, line 87; no `linter.*`)
+  - `erw`: **0**
+  - `change`: **2** (soft debt — must NOT rise): line 105 in `resDualDiag_core`, line 142 in `relabelDualStandardComplexHom.comm'`
+
+  ### Edison's principle (2026-10-03)
+  Porting is the priority; idle agents reduce `set_option`/`erw` debt on landed modules, and **reduction is NOT hiding the debt** — a site counts as reduced only when the marker line is gone *and* the proof is honest at standard transparency.
+
+  ### The no-hiding test (a site is reduced only if ALL hold)
+  - The `set_option … in` line (or `erw`) is **gone**, replaced by a fix at the definition (`@[implicit_reducible]` on a transparent wrapper + a `dashboard/definitions/` verdict), an API lemma at the goal's spelling used by plain `rw`/`simp`, a `@[simp]` junction lemma, proof restructuring (§13), or — for `maxRecDepth`/`maxHeartbeats` — a genuinely cheaper proof.
+  - **Not** swapped for a `change`/`show`-only bridge: the module's `change` count (2) must **not rise**; `erw`↔flag swaps are forbidden; no marker moved onto a definition; no `simp`/`unfold` of our own `def` that seamcheck then flags as a hidden `ours` seam; no file-level option; no `sorry`.
+  - **No statement/hypothesis change**: `python3 dashboard/tools/port_gate_check.py sigdiff port/cft` on this module must print `rule 5 OK` (attributes like `@[implicit_reducible]`/`@[simp]` are not signatures and are fine).
+  - Every site that **stays** ends with a ledger-holdable reason: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions have verdicts. **NOTE (corrected):** this module currently has **NO** entries in `dashboard/annotations.json` — like the other inherited Foundations/TateNakayama modules. (Verified on `port/cft`: zero keys prefixed `CFT.Foundations.DualStandardComplexGroupIso`; `monoidalgebra-refactor` is not a cause on any module.) So a staying site needs a **brand-new** `upstream`/`construction` annotation written from scratch (key `CFT.Foundations.DualStandardComplexGroupIso::<option=value>::<decl>`), **not** an edit of an existing `elab-depth`/`monoidalgebra-refactor` entry — there are none.
+  - Both mechanical sweeps (§C6, §C19) already stripped every flag the compiler did not insist on, so each remaining site is load-bearing: this is proof/definition work under PORT_STANDARD §3's per-definition budget (≤ 25 tool calls per definition), not a sweep.
+
+  ### Inventory
+
+  | # | Line | Declaration | Kind | Exact text | Why the proof needs it (diagnosis) | Honest approach | Hiding risk to avoid |
+  |---|------|-------------|------|------------|-------------------------------------|-----------------|----------------------|
+  | 1 | 129 | `relabelDualStandardComplexHom` (def, line 135; its `comm'` field) | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | The `comm'` proof opens with a whole-goal `change` (line 142) re-typing the `HomologicalComplex.Hom.comm'` goal into the explicit composite `(resDualDiagCongr e i).hom ≫ (dualStandardComplex k G₁).d i (i+1) = (resFunctor e.toMonoidHom).map ((dualStandardComplex k G₂).d i (i+1)) ≫ (resDualDiagCongr e (i+1)).hom` — crossing Mathlib's `Functor.mapHomologicalComplex` obj/d bundling and the `f n := (resDualDiagCongr e n).hom` field spelling by defeq. It then `rw [resDualDiagCongr_hom, resDualDiagCongr_hom, hd₂, hd₁, Functor.map_comp, Functor.map_comp]`, `slice_lhs 3 4`/`slice_rhs 3 4` the paired `dualStandardComplex_xIso` factors to `𝟙`, and closes with `rw [reassoc_of% hcore]` (`hcore := resDualDiag_core (k := k) e i`). The flag lets the `change` and the final `reassoc_of% hcore` match **across the `resFunctor`/`xIso` iso-bundling at reducible transparency** (the `hcore` statement carries the triple-composite `(xIso).inv ≫ d ≫ (xIso).hom` under `resFunctor.map`). Definitions involved: our `resDualDiagCongr`, `resDualDiag_core`, `dualStandardComplex_xIso`, `resDiagCongr`, `Rep.resFunctor`; Mathlib's `Functor.mapHomologicalComplex`. | §8/§13. Keep the existing `resDualDiagCongr_hom` rfl API (resDualDiagCongr's verdict is `api-lemma` — see constraint below). Extract the degreewise square as a named API lemma `resDualDiagCongr_hom_comp_d (e n) : (resDualDiagCongr e n).hom ≫ (dualStandardComplex k G₁).d n (n+1) = (Rep.resFunctor e.toMonoidHom).map ((dualStandardComplex k G₂).d n (n+1)) ≫ (resDualDiagCongr e (n+1)).hom` used by `comm'` via plain `rw`; eliminate the whole-goal `change` by arriving at that spelling through Mathlib junction lemmas (`Functor.mapHomologicalComplex_obj_d` / `HomologicalComplex.Hom.comm`-style read-offs) + `resDualDiagCongr_hom`; then push `Functor.map_comp` fully and install a syntactic spelling so `reassoc_of% hcore` matches by plain `rw`. The positive-half twin `relabelStandardComplexHom.comm'` in `StandardComplexGroupIso.lean` is flag-free (0 `set_option` in that file) and is a useful reference that a sibling square closes without the flag — but note it proves at the generator level via `lhom_ext'` (and still uses a `change` at line 146), it does **not** use `reassoc_of%`; treat it as motivation, not a line-by-line template. | Do not replace the flag with another `change`/`show` (change count 2 must not rise). Do not tag `resDualDiagCongr` reducible (see constraint). Do not re-`erw` the `reassoc_of% hcore` step. No file-level option. |
+  | 2 | 87 | `resDualDiag_core` (lemma, line 93) | maxRecDepth | `set_option maxRecDepth 8000 in` | After `apply Rep.hom_ext; apply Representation.IntertwiningMap.toLinearMap_injective; refine MonoidAlgebra.lhom_ext' … LinearMap.ext_ring ?_`, the proof does a whole-goal `change` (lines 105–113) coercing **both** sides into `.hom.hom` applications of the triple-composite isos on the generator `MonoidAlgebra.single c 1`. Checking that `change` is defeq to the `lhom_ext'`-produced goal recurses through the same `resFunctor`/`dualStandardComplex_xIso`/`toDualEquiv` stack as `resDualDiagCongr_hom`, at generator-application depth — the deepest recursion in the file (the default `maxRecDepth 512` overflows). Definitions: `dualStandardComplex_xIso` (tagged), `resDiagCongr` (tagged), `dualStandardComplex`, `Rep.ofMulActionDualIso` (via `toDualEquiv`). | Eliminate the whole-goal `change`: first `simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_apply]` to turn each side into single-factor `.hom`-applications, then the existing `rw [dualStandardComplex_xIso_conj_d, resDiagCongr_hom_single, dualStandardComplex_xIso_conj_d]` fires directly. With no whole-goal defeq coercion, the recursion-depth bump becomes removable (a genuinely cheaper proof) — and the `change` count drops from 2 to 1. | Do not merely lower `maxRecDepth` (e.g. to 4000): the flag line must be **gone**. Do not keep the `change` and wrap it in a `show`. Do not move a marker onto a definition. |
+
+  ### Binding constraint on `resDualDiagCongr`
+  `dashboard/definitions/CFT.Foundations.resDualDiagCongr.json` records verdict **`api-lemma`** (task `port-profinitecup-l29-1`, 2026-10-02): "Iso composite … (163 dependent modules) with the definitional `_hom` lemma as its interface; consumers derive `.inv` facts via `Iso.inv_ext`." **Do NOT tag `resDualDiagCongr` `@[implicit_reducible]`** — that broad change was deliberately declined. Use its existing `resDualDiagCongr_hom` (rfl) interface. The other definitions in these proofs already have verdicts to cite, not re-spend: `resDiagCongr` (`tagged`, port-foundations-tag-pass-2), `dualStandardComplex_xIso` (`tagged`, port-profinitecohomology-l02-5), `dualStandardComplex` (`tagged`, port-foundations-l02-1), `relabelPi` (`api-lemma`, port-profinitecup-l29-1).
+
+  ### Grouped plan (ordered by expected yield)
+
+  **Group 1 — respectTransparency on `relabelDualStandardComplexHom` (site 1, line 129). Highest yield.**
+  The headline flag. Do not touch `resDualDiagCongr` (api-lemma). Add `resDualDiagCongr_hom_comp_d` (the degreewise square) and route `comm'` through it by plain `rw`; replace the whole-goal `change` (line 142) with Mathlib `Functor.mapHomologicalComplex` junction read-offs + `resDualDiagCongr_hom`; fully expand `Functor.map_comp` and install a syntactic spelling so `reassoc_of% hcore` matches by plain `rw`. Reference (not template) the flag-free positive-half `relabelStandardComplexHom.comm'`. If, after honest restructuring, a residual still needs the flag, re-scope it to the smallest declaration and write a **new** `upstream`/`construction` annotation (this module has none today) with the exact failing step and the Mathlib constant that separates the spellings.
+
+  **Group 2 — maxRecDepth on `resDualDiag_core` (site 2, line 87). Surer win; also drops a `change`.**
+  Delete the whole-goal `change` (lines 105–113); decompose with `simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_apply]`, then `rw [dualStandardComplex_xIso_conj_d, resDiagCongr_hom_single, dualStandardComplex_xIso_conj_d]`; confirm the default `maxRecDepth` now suffices and remove the flag. This group lowers `change` 2→1.
+
+  **Group 3 — wrapper guardrail + ledger/verdict hygiene (both sites).**
+  Keep `resDualDiagCongr` as `api-lemma` (no tag). If a group adds/retags a **definition**, write one `dashboard/definitions/<def>.json` verdict with task `port-debt-foundations-dualstandardcomplexgroupiso-1` (pure proof restructuring and new *lemmas* need no verdict). For any site that cannot be removed, **write a fresh** ledger-holdable annotation — `upstream` (name the Mathlib declaration) or `construction` (its definitions have verdicts) — keyed `CFT.Foundations.DualStandardComplexGroupIso::<option=value>::<decl>`. There is no existing `elab-depth`/`monoidalgebra-refactor` entry to replace; this module (and its sibling inherited Foundations modules) have no annotations today, so closing the gap means adding, not editing.
+
+  ### Procedure
+  1. Read TechDebt.md on `port/cft` **first**: Part I §8 "Defeq & transparency" (~928–1588), §10 `erw` order-of-preference (1616–1824), §13 proof golf (1825–2105); and Part III §F40 (search `### F40`).
+  2. Work **group by group**. After each group:
+     - `lake build CFT.Foundations.DualStandardComplexGroupIso`
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.DualStandardComplexGroupIso` — read the `hidden`/`declared` rows; confirm **hidden `ours` = 0** and list every undeclared row with a non-empty `needs_ours` (§F43: the gate's hidden-ours is a *change* measure; inventory the module's own rows).
+  3. Respect the per-definition budget (PORT_STANDARD §3, ≤ 25 tool calls per definition). After a definition is honestly fixed, `sweep_erw.py run --files CFT/Foundations/DualStandardComplexGroupIso.lean` is allowed **only afterwards** to demote what the tags/API lemmas freed (moot here — 0 erw — unless a restructure introduces one, which it should not).
+  4. One `dashboard/definitions/<def>.json` verdict per **definition** tagged or given api-lemma treatment, with task `port-debt-foundations-dualstandardcomplexgroupiso-1`; cite (do not re-spend) the existing verdicts for `resDualDiagCongr`, `resDiagCongr`, `dualStandardComplex_xIso`, `dualStandardComplex`, `relabelPi`.
+  5. Run the gate as the orchestrator does before reporting: `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (or the repo's gate entry) over the module; require **GATE PASS**.
+
+  ### Exit criteria
+  - Module green (`lake build CFT.Foundations.DualStandardComplexGroupIso` succeeds).
+  - **GATE PASS**; hidden `ours` = 0.
+  - `set_option` (core) and `erw` counts **strictly lower** than 2/0 — OR every remaining site carries a ledger-holdable `upstream`/`construction` annotation (newly written for this module) with evidence.
+  - `change` count **not higher** than 2 (Group 2 should bring it to 1).
+  - `python3 dashboard/tools/port_gate_check.py sigdiff port/cft` on the module prints `rule 5 OK`.
+  - Notes record before/after counts (`set_option`/`erw`/`change`, seamcheck hidden+declared) and a **per-site outcome table** (removed / stayed-with-cause).
+  - A **Lessons:** block of 1–5 bullets.
+
+  ### If a session runs out of budget
+  Commit the green work (module still builds, gate still passes for what you touched), leave the task status **open**, and write `notes:` capturing: which group you finished, the exact failing step and error for any flag you could not remove, before/after counts, and the next concrete step. Never leave the module red; never hide a site to make the count move.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/DualStandardComplexGroupIso.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 2, "heartbeats_or_recdepth": 1, "respectTransparency": 1}.

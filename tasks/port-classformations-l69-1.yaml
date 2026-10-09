@@ -78,4 +78,4 @@ notes: |
   - Next time `HasLimit.isoOfNatIso_hom_π` will not `rw` on an `isoWhiskerRight` argument, pin `(F := ι ⋙ (L ⋙ forg))
     (G := …)`: the defining body's `let w : ι ⋙ (L ⋙ forg) ≅ …` fixes that association, `isoWhiskerRight` infers
     `(ι ⋙ L) ⋙ forg`.
-
+  harvested: port-slab-19-finalize

@@ -127,3 +127,4 @@ notes: |
     about 10 minutes of wall time (`lake build` 5160 jobs, one background run polled from .lake/worker-build.log).
   - Next time you replace a `rw [h1, h2, …]` factor peel by a `congrArg` chain, rerun the linter: the
     `LinearMap.comp_apply` arg of the preceding `simp only` became unused (rule 5 warning).
+  harvested: port-slab-19-finalize

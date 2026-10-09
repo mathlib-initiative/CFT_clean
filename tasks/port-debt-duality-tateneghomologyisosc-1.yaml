@@ -114,3 +114,4 @@ notes: |
     `Eq.trans (congrArg homologyMap hY) (homologyMap_id _)` fails flag-free (implicit args unified strictly).
   - Next time, use `ShortComplex.hom_ext _ _ ?_ ?_ ?_`, not `ext`, on `ModuleCat` short-complex maps: `ext` goes elementwise
     and the `eqToHom` closers no longer apply.
+  harvested: port-slab-19-finalize

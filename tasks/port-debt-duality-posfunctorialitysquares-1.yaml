@@ -1,0 +1,120 @@
+schema_version: '1'
+id: port-debt-duality-posfunctorialitysquares-1
+title: 'Debt reduction: CFT.Duality.PosFunctorialitySquares — 0 set_option, 2 erw: precompHomRep restatement to drop the braiding-naturality
+  erw'
+status: complete
+priority: default
+depends_on: []
+summary: 'CFT/Duality/PosFunctorialitySquares.lean (349 lines, port/cft) has 0 scoped core set_option, 2 erw, 4 change. Both
+  erw (lines 140/141) are `erw [BraidedCategory.braiding_naturality_assoc]` in the `hcompat2` block of `profiniteEvalCupSwapped_functoriality`;
+  they share one spelling clash — `(MonoidalClosed.pre h).app C` spells its object `(CategoryTheory.ihom X).obj C` while the
+  braiding sits at `X ⊗ homRep X C = X ⊗ (Rep.ihom X).obj C`. Both sites already carry `upstream` annotations citing `CategoryTheory.ihom`.
+  The honest removal lever is in-tree: restate `(pre h).app C` via the api-lemma `precompHomRep`/`precompHomRep_eq_pre` (homRep-spelled),
+  making the braiding rewrite plain `rw`; fallback is a rfl object-identity junction lemma (precedent `ihom_obj_ρ_apply_coe`);
+  terminal is keeping the two erw with refreshed upstream annotations. No hiding: `change` count must stay 4, no flag/erw
+  swaps, sigdiff rule 5 OK.'
+description: |
+  # Debt-reduction task `port-debt-duality-posfunctorialitysquares-1`
+
+  **Module:** `CFT/Duality/PosFunctorialitySquares.lean` (349 lines), read/built on the integration branch `port/cft`.
+
+  **Counts before (this task's baseline, verified against `port/cft`):** `set_option` (scoped core, excluding `linter.*`) = **0** (0 total); `erw` = **2** (lines 140, 141); `change` = **4** (lines 297, 300, 336, 339). No `respectTransparency` / `maxHeartbeats` / `maxRecDepth` sites. Re-measure with `grep -c` of the patterns and `python3 dashboard/generate.py` before you start.
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle agents reduce `set_option`s and `erw`s on landed modules, and *reduction is NOT hiding the debt* — a site counts as reduced only when the line is gone **and** the proof is honest at standard transparency.
+
+  **The no-hiding test (a change that fails any bullet is rejected — §F40):**
+  - The `erw`/`set_option` line is **gone**, replaced by a definition fix (`@[implicit_reducible]` + a `dashboard/definitions/` verdict), an API lemma at the goal's spelling used by plain `rw`/`simp`, a `@[simp]` junction lemma, or proof restructuring (§13) — **not** a `change`/`show`-only bridge and **not** an `erw`↔flag swap.
+  - The module's **`change` count does not rise** (it is 4 now; the dashboard counts `change` as soft debt).
+  - **No** hidden `ours` seam is introduced: `simp`/`unfold` of our own `def` that seamcheck then flags as a hidden `ours` row is hiding.
+  - **No** file-level option, **no** `sorry`, **no** marker moved onto a definition as a dodge.
+  - **No** statement/hypothesis change: `python3 scripts/port_gate_check.py sigdiff port/cft` on this module must print **`rule 5 OK`**.
+
+  ## Inventory
+
+  Both mechanical sweeps (§C6, §C19) already removed every flag the compiler did not insist on, so every site below is load-bearing: this is proof/definition work under PORT_STANDARD §3's per-definition budget (**≤ 25 tool calls per definition**), not a sweep.
+
+  Both `erw` are in the same `have hcompat2` block of `profiniteEvalCupSwapped_functoriality`. After `simp only [Category.comp_id, hψX, hψMid, hψY]` the goal is:
+  - **LHS** (line 140, `conv_lhs`): `(𝟙 X ⊗ₘ (MonoidalClosed.pre h).app C) ≫ (β_ X (homRep X C)).hom ≫ evalPairing X C`
+  - **RHS** (line 141, `conv_rhs`): `(h ⊗ₘ 𝟙 (homRep Y C)) ≫ (β_ Y (homRep Y C)).hom ≫ evalPairing Y C`
+
+  where `ψX = (β_ X (homRep X C)).hom ≫ evalPairing X C`, `ψMid = (h ⊗ₘ 𝟙 (homRep Y C)) ≫ ψY`, `ψY = (β_ Y (homRep Y C)).hom ≫ evalPairing Y C`.
+
+  | # | Line | Declaration | Kind | Text | Why load-bearing (diagnosis) |
+  |---|------|-------------|------|------|------------------------------|
+  | 1 | 140 | `profiniteEvalCupSwapped_functoriality` → nested `have hcompat2` | `erw` | `conv_lhs => erw [BraidedCategory.braiding_naturality_assoc]` | **Genuine `CategoryTheory.ihom` clash.** The tensor factor `(MonoidalClosed.pre h).app C` has codomain `(CategoryTheory.ihom X).obj C`, so `braiding_naturality_assoc`'s `Y'` (the second braiding object) must unify with `(CategoryTheory.ihom X).obj C`; the actual braiding is `β_ X (homRep X C)` with second object `homRep X C = (Rep.ihom X).obj C` (`homRep` is `@[reducible]`, HomRep.lean:33). Defeq by rfl — Mathlib sets `MonoidalClosed (Rep k G)`'s `rightAdj := Rep.ihom A` — but keyed matching needs `CategoryTheory.ihom` unfolded to `Rep.ihom`. Measured (port-duality-l80-1): plain `rw [braiding_naturality_assoc]` and `rw [… (Y' := homRep X C)]` both report `Did not find an occurrence of the pattern`. |
+  | 2 | 141 | `profiniteEvalCupSwapped_functoriality` → nested `have hcompat2` | `erw` | `conv_rhs => erw [BraidedCategory.braiding_naturality_assoc]` | **NOT an `ihom`-spelling clash at the braiding — re-measure.** On the RHS the tensor factor is `𝟙 (homRep Y C)` (codomain `homRep Y C = (Rep.ihom Y).obj C`) and the braiding is `β_ Y (homRep Y C)` — **both spelled through `homRep`/`Rep.ihom`, so they already agree**; the only `CategoryTheory.ihom` here is inside the trailing `evalPairing Y C` (the `k` argument), which does not gate keyed matching. The prior task's measured `rw` failures were for the LHS pattern only; the RHS `erw` was never independently shown necessary. **First action: try plain `rw [BraidedCategory.braiding_naturality_assoc]` on the `conv_rhs` — it may demote for free.** If it does fail, record the exact error verbatim and treat the residual cause by G2/G3. |
+
+  No scoped core `set_option` sites. The **4 `change` tactics** (lines 297, 300 in `thetaGeTwoFunctorialitySquare_iota`; 336, 339 in `thetaGeTwoFunctorialitySquare_j`) are **out of scope for removal** — recorded only so you can confirm the count never rises.
+
+  **Existing ledger state (cite and honor these):**
+  - `dashboard/annotations.json` already holds `CFT.Duality.PosFunctorialitySquares::erw=::profiniteEvalCupSwapped_functoriality` and `…::1`, both `cause: upstream`, `needs: [CategoryTheory.ihom]`, difficulty M, `test_now: false`, from task `port-duality-l80-1`. NOTE: both annotations carry the same reason text (the LHS `(pre h).app C` story); the `::1` (RHS) reason is suspect per the line-141 diagnosis above and must be re-verified. Every surviving site must still end with an accurate recorded reason.
+  - Levers available in-tree: `CFT.Duality.precompHomRep` (HomRepPrimeToPTorsion.lean:81, typed `(Rep.ihom B).obj C ⟶ (Rep.ihom A).obj C`, i.e. `Rep.ihom`-headed, reducibly `homRep`) with theorem `precompHomRep_eq_pre : precompHomRep φ C = (MonoidalClosed.pre φ).app C` (EvalCupModuleCompat.lean:66; `precompHomRep.json` verdict = `api-lemma`), and `precompHomRep_hom_toLinearMap`.
+  - `CFT.Cup.evalPairing_pre` (TateAssocShiftRight.lean:1428): `(𝟙 ((ihom Y).obj C) ⊗ₘ h) ≫ evalPairing Y C = ((pre h).app C ⊗ₘ 𝟙 X) ≫ evalPairing X C`. Its RHS is spelled on `(pre h).app C`, so any `precompHomRep` restatement must be undone before the closing `exact (CFT.Cup.evalPairing_pre C h).symm`.
+  - Precedent: `port-debt-classformations-finitenakayamatatepontryaginnatdeflgenuinerecon-1` created api-lemma verdict `CFT.ClassFormations.ihom_obj_ρ_apply_coe` (a rfl restatement of Mathlib `Rep.ihom_obj_ρ_apply` at the carrier spelling) and removed 3 `erw` — same family, a template for the fallback.
+  - Mathlib facts: `Rep.ihom` is `@[simps] protected noncomputable def` (Rep/Basic.lean); `MonoidalClosed (Rep k G)` uses `rightAdj := Rep.ihom A`; `@[simp] ihom_obj_ρ_def` identifies only the `.ρ` field, not the object. So an object-identity lemma is genuinely new.
+
+  ## Grouped plan (ordered attempt ladder; the two sites do NOT share one cause)
+
+  Correction from the verifier: the draft treated both `erw` as one shared `CategoryTheory.ihom` clash. They are not the same. The LHS (line 140) has the genuine `(CategoryTheory.ihom X).obj C` vs `homRep X C` clash (G1 is the lever). The RHS (line 141) is spelled consistently through `homRep`/`Rep.ihom` and may demote with plain `rw` directly. Work them independently, one `erw` site per proof per compile (§10): `conv_lhs` first, `lake build`, then `conv_rhs`.
+
+  **G0 — RHS free demotion (try first on line 141).** In `conv_rhs`, replace `erw` with `rw [BraidedCategory.braiding_naturality_assoc]` and `lake build`. If green, the RHS `erw` is reduced with no new API and no restatement; record the before/after in the per-site table. If it errors, paste the exact message and proceed to G2/G3 for the RHS only.
+
+  **G1 — LHS lever (restate via `precompHomRep`; line 140).** In the `conv_lhs`, before the braiding rewrite, `rw [← CFT.Duality.precompHomRep_eq_pre]` to turn `(MonoidalClosed.pre h).app C` into `precompHomRep h C` (type `(Rep.ihom Y).obj C ⟶ (Rep.ihom X).obj C`, which keyed-matches the `homRep X C`/`Rep.ihom`-spelled braiding), so `rw [BraidedCategory.braiding_naturality_assoc]` is plain `rw`. Then rewrite back with `precompHomRep_eq_pre` before the closing `congr 1; exact (CFT.Cup.evalPairing_pre C h).symm` so `evalPairing_pre` (stated on `(pre h).app C`) still matches. This is the §10/§F40 'restate the source lemma at the goal's spelling' fix; the api-lemma and its verdict already exist. This lever applies to the LHS only — `(pre h).app C` never appears on the RHS.
+
+  **G2 — fallback lever (rfl object-identity junction lemma).** If G1 (LHS) or G0 (RHS) does not land, add a local/`@[simp]` rfl lemma `(CategoryTheory.ihom X).obj C = homRep X C := rfl` (model: `ihom_obj_ρ_apply_coe`), and `simp only`/`rw` it to normalize the object before the braiding rewrite. Prefer rewriting toward the pure-Mathlib `(Rep.ihom X).obj C` spelling where possible to avoid introducing an `ours` reference; if you must target `homRep`, you MUST then confirm seamcheck shows 0 hidden `ours` and unchanged `needs_ours` (§F43). Risk: rewriting a type-index object inside a morphism type can fail with a `rw` motive / dependent-type error — if so, record the exact error and fall through. Write a `dashboard/definitions/<lemma>.json` api-lemma verdict with pasted evidence.
+
+  **G3 — terminal (keep + refresh the upstream annotations).** If a lever does not land within the budget, keep that `erw`, re-verify the measured `rw` failure on current `port/cft`, confirm the actual load-bearing Mathlib declaration (LHS: `CategoryTheory.ihom`; RHS: whatever the re-measured error shows — do NOT copy the LHS story into `::1` unprovenanced; cause stays `upstream`, **not** `construction`, since the blocker is Mathlib's `ihom`, not a CFT def), and update the annotation's `task`/`date`, recording the attempted levers as `tried` entries with pasted errors so nobody repeats them.
+
+  ## Procedure
+
+  1. **Read first:** TechDebt Part I §8 (defeq & transparency), §10 (`erw` removal recipe — restate source → `show` → `@[simp]` junction → `@[implicit_reducible]` → only then a flag), §13 (proof golf), and Part III §F40 (this policy), plus §F42/§F43 on the gate's `hidden ours` being a *change* measure.
+  2. **Work site by site**, line 141 (G0, then G2/G3) and line 140 (G1, then G2/G3) independently, **one `erw` site per proof per compile**.
+  3. **After each site:** `lake build CFT.Duality.PosFunctorialitySquares`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Duality.PosFunctorialitySquares` and read the hidden/declared rows — hidden `ours` must be 0; also list every undeclared row with a non-empty `needs_ours` from the JSON (§F43) and confirm it did not grow.
+  4. **Verdicts:** write one `dashboard/definitions/<def>.json` file per tagged / api-lemma definition you add or lean on (e.g. a new object-identity lemma), with `task: port-debt-duality-posfunctorialitysquares-1` and pasted evidence.
+  5. **`sweep_erw.py` is allowed only AFTER** a tag/API-lemma lands, to demote what it freed: `python3 dashboard/tools/sweep_erw.py run --files CFT/Duality/PosFunctorialitySquares.lean` (pass the exact path to keep the run scoped). Never use it as the primary tool.
+  6. **Gate as the orchestrator does** before reporting if any ours-bearing FAIL row exists: `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (§F42).
+
+  ## Exit criteria
+
+  - `lake build CFT.Duality.PosFunctorialitySquares` **green**, 0 warnings.
+  - **GATE PASS**; `hidden ours` = 0 before and after.
+  - `set_option` and `erw` counts **strictly lower** OR every remaining site carries a cause the ledger can hold (an `upstream` annotation naming the Mathlib decl, or a `construction` annotation whose definitions have verdicts).
+  - `change` count **not higher** than 4.
+  - `port_gate_check.py sigdiff port/cft` on the module prints **`rule 5 OK`**.
+  - `notes:` record before/after `set_option`/`erw`/`change` counts, seamcheck hidden/declared before and after, and a **per-site outcome table** (sites 140, 141: removed | kept+annotated, with how).
+  - A **`Lessons:`** block of 1–5 bullets.
+
+  ## If a session runs out
+
+  Commit the green work (only if the module builds and the gate passes on what landed), leave the task status open, and write `notes:` capturing: which site/group you reached, the exact `rw`/`simp` errors measured for any lever that failed (as `tried` entries), current counts, and the next concrete step. Never leave the module red.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Duality/PosFunctorialitySquares.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 0, "erw": 2, "change": 4, "respectTransparency": 0, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-09 (worker): both erw removed.
+  Counts before -> after: set_option_core 0 -> 0; erw 2 -> 0; change 4 -> 4; respectTransparency 0 -> 0.
+  seamcheck (python3 dashboard/tools/seamcheck.py --repo . --jobs 4 CFT.Duality.PosFunctorialitySquares), before -> after:
+  fail 4 -> 4, hidden 4 -> 4, declared 0 -> 0, hidden_needs_ours 1 -> 1 (thetaGeTwoCts_functoriality, pre-existing baseline,
+  needs_ours unchanged), hidden upstream-only 3 -> 3. The `profiniteEvalCupSwapped_functoriality` row is identical before and
+  after (needs [CategoryTheory.ihom], err `ARG (pre h).app C : Y ⟹ C ⟶ X ⟹ C ≠ homRep Y C ⟶ homRep X C` — the theorem's own
+  statement/`set fHom` passing `(pre h).app C` to `tateProfiniteMap (homRep Y C) (homRep X C)`; Mathlib-convention), only its
+  `weak_markers: [erw]` is gone.
+  Per-site outcome:
+  | site | outcome | how |
+  | 140 (conv_lhs) | removed | G1: `hcompat2` restated on `CFT.Duality.precompHomRep h C` (typed via `Rep.ihom` = `homRep`), so the braiding objects agree and `rw [BraidedCategory.braiding_naturality_assoc]` matches; `precompHomRep_eq_pre` is rewritten back before `exact (evalPairing_pre C h).symm`, and in `hApp2` via the existing `simp only … at hApp1 hApp2` so `rw [hfHom, hApp2]` still sees `(pre h).app C`. Needed `import CFT.Duality.EvalCupModuleCompat` (no cycle: it imports only TateAssocShiftRight + HomRepPrimeToPTorsion). Verdict cited: dashboard/definitions precompHomRep (api-lemma), not re-spent. |
+  | 141 (conv_rhs) | removed | G0: plain `rw` works as-is (both sides spelled via homRep); the old `::1` annotation reason was indeed wrong. |
+  Both `erw=` annotations deleted from dashboard/annotations.json (sites gone). Plain `rw` on the LHS before the restatement measured:
+  `Did not find an occurrence of the pattern … (X ⊗ (X ⟹ C)) … (𝟙 X ⊗ₘ (MonoidalClosed.pre h).app C) ((β_ X (homRep X C)).hom ≫ …)`.
+  Lessons:
+  - Next time, when keyed `rw` fails on an object-spelling clash inside a composite, restate the *morphism* at the other spelling in the `have` statement itself (not by `rw ← …` inside the proof): the composite's implicit object arguments are fixed at elaboration from the first morphism's type, so rewriting the morphism afterwards leaves the clashing object in `comp`'s implicits.
+  - Next time, test each `erw` independently with plain `rw` first — an annotation copied from a sibling site can be wrong (here the RHS `erw` was never needed).
+  - Watch for API lemmas living in a module not in the import closure (`precompHomRep_eq_pre` in EvalCupModuleCompat); adding a low-level import is cheap — check the imported module's own imports for cycles first.
+

@@ -146,3 +146,4 @@ notes: |
     rather than off the task text: the filing had the step-(3) shape reversed.
   - watch for: `seamcheck.py` does not rebuild a stashed file, so a `git stash` "before" measurement re-reads the
     current olean; take before-numbers from the filing or rebuild first.
+  harvested: port-slab-19-finalize

@@ -114,3 +114,4 @@ notes: |
   - Watch for `simp only [<rfl-lemma>]` (e.g. `MonoidAlgebra.basis_apply`) and `have h := rfl`: they type-check by kernel defeq and seamcheck charges the unfolded Mathlib defs; `rw [<rfl-lemma>]` / `funext (Fin.removeNth_apply …)` make the row pass.
   - When a term-mode `exact` chain drops an rfl-API lemma (letting a CFT def unfold by defeq), seamcheck reports that def in needs_ours; pass the API lemma explicitly with `congrArg (fun y => …) lemma` instead.
   - Bisect seamcheck failures inside a proof with `with_implicit` per tactic in a scratch copy (TechDebt.md §8); if every step passes, the culprit is a defeq-only step in the term (rfl-simp lemmas), not a tactic.
+  harvested: port-slab-19-finalize

@@ -71,3 +71,4 @@ notes: |
   - Next time a pointwise step needs a `Subtype.val` pushed through a CFT morphism with only a `_toLinearMap` API lemma
     (`fixedIncl`), rewrite at the linear-map level before ext: `← toLinearMap_apply` after ext re-synthesises the instance and
     hits the diamond.
+  harvested: port-slab-19-finalize

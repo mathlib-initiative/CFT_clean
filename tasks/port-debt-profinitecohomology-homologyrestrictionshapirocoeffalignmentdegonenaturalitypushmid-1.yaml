@@ -113,3 +113,4 @@ notes: |
     `==` against a `sorry`-copy of the port-source statement; sigdiff alone is text-level evidence.
   - `dashboard/tools/hbprof.py` did not finish within the 600 s bash cap on this 250-line module; a scratch copy under
     `.lake/scratch/` compiled with `lake env lean` at a lowered `maxHeartbeats` is the cheaper bisection (about 5 s each).
+  harvested: port-slab-19-finalize

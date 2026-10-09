@@ -111,3 +111,4 @@ notes: |
     comment (move the section start if the lemma needs its local instance; the reuse made 10 of 11 `Module ℤ` pins
     removable), and rerun seamcheck on the shell left after an extraction: it can turn hidden with needs_ours = the
     defs it `unfold`s (here three iso composites, cured by tagging).
+  harvested: port-slab-19-finalize

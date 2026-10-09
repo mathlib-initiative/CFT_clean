@@ -115,3 +115,4 @@ notes: |
     fixes: here 2 of 3 sites needed nothing and the third needed only explicit instantiation (one build, ~4 s).
   - Watch for: a bare `rfl` closer leaves Mathlib defs (`MulEquiv.subgroupMap`, `Equiv.image`) in seamcheck's needs even
     without a flag; rewriting with the in-file equation lemma (`coe_subgroupMap_symm`) shrinks the load-bearing set.
+  harvested: port-slab-19-finalize

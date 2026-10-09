@@ -111,3 +111,4 @@ notes: |
   - next time a restricted-bar object `(F.mapProjectiveResolution P).complex.X n` blocks `free_single_single`, a
     junction lemma proved by the bare term `free_single_single ..` makes plain `rw ... at hc` fire (simp cannot:
     dependent carrier); its seam is Mathlib-only.
+  harvested: port-slab-19-finalize

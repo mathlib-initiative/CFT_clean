@@ -130,3 +130,4 @@ notes: |
   - Watch for `erw` whose match K-reduces `eqToHom` between defeq Tate groups (degree casts like `↑((0:ℤ)+2).toNat`): a
     restated lemma cannot fix it without explicit eqToHom-naturality lemmas; literal-vs-cast degree mismatches
     (`2` vs `((2:ℕ):ℤ)`), by contrast, are fixed by a call-site restatement proved by the general lemma as a plain term.
+  harvested: port-slab-19-finalize

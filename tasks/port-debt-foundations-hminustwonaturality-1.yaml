@@ -1,0 +1,94 @@
+schema_version: '1'
+id: port-debt-foundations-hminustwonaturality-1
+title: 'Debt reduction: HMinusTwoNaturality — 2 set_option (1 respectTransparency, 1 maxRecDepth), 0 erw: induced-map API
+  lemmas, then shrink the double-dual motive + the reflexivity rfl'
+status: open
+priority: default
+depends_on: []
+summary: 'CFT/Foundations/HMinusTwoNaturality.lean carries 2 scoped core set_option sites and 0 erw: `maxRecDepth 4000` on
+  `hTwoZDualIsoAbelianization_naturality` (line 375, elaboration-depth: two `change` steps instantiate full double-dual `CharacterModule(H²(…))`
+  motives) and `backward.isDefEq.respectTransparency false` on `characterModuleReflexive_naturality` (line 284, a closing
+  `rfl` crossing the Mathlib `CharacterModule` `Module ℤ` / `toIntModule` diamond). Both annotations prescribe the same lever:
+  add rfl/@[simp] application lemmas for the induced maps (model: `hTwoZDualIsoAbelianization_hom_apply`, line 319) so the
+  `change` bridges become typed `have`+`rw`, shrinking the motive (drops maxRecDepth) and letting the reflexivity rfl go at
+  default transparency. The maxRecDepth removal is high-confidence (Mathlib-only, pure overhead); the respectTransparency
+  site may be genuinely blocked by the Mathlib CharacterModule diamond, in which case it stays with an upgraded `upstream`
+  annotation. 6 `change` tactics are soft debt and must not rise.'
+description: |
+  # Debt reduction — `CFT/Foundations/HMinusTwoNaturality.lean`
+
+  **Module:** `CFT.Foundations.HMinusTwoNaturality` (landed on `port/cft`; imports `CFT.Foundations.HMinusTwo`, `CFT.Foundations.Transfer`).
+  **Task id:** `port-debt-foundations-hminustwonaturality-1`.
+
+  > **Ledger baseline (verified 2026-10-09):** `dashboard/annotations.json` on `port/cft` holds **NO rows** for this module (as expected — inherited Foundations modules have no annotations today). Do **not** go looking for an existing `elab-depth` / `transparency-drift` row to "upgrade": there is none. If a site is *removed*, there is nothing to delete from the ledger. If a site *stays*, you **create** a fresh row (see each site's approach).
+
+  ## Counts before (verify with `python3 dashboard/generate.py` / `grep`)
+  - scoped **core** `set_option … in`: **2** (1 `respectTransparency`, 1 `maxRecDepth`; zero `linter.*`; no file-level options)
+  - `erw`: **0** (nothing to sweep)
+  - `change` tactics (soft debt): **6** (lines 223, 237, 258, 265, 396, 412) — must NOT rise
+  - file total: 416 lines
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and *reduction is NOT hiding the debt* — the line must be gone AND the proof honest at standard transparency.
+
+  ## The no-hiding test (a site counts as reduced only if ALL hold)
+  1. The `set_option … in` line is physically **gone** — not moved onto a `def`, not swapped to `respectTransparency.types false`, not re-raised as a file-level option.
+  2. No new `change`/`show`-only bridge stands in for it; the module's `change` count (6) **does not rise**.
+  3. No `simp`/`unfold` of one of our own `def`s that seamcheck then reports as a hidden **ours** seam; hidden ours stays **0**.
+  4. No statement/hypothesis change: `python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/HMinusTwoNaturality.lean` prints **`rule 5 OK`**.
+  5. Any site that **stays** ends with a ledger-holdable reason: an **`upstream`** annotation (row keyed `<Module>::<flagspec>::<decl>` with `"cause": "upstream"`) naming the Mathlib declaration, or a **`construction`** annotation whose named definitions all have `dashboard/definitions/` verdicts. (No `sorry`; no flag↔`erw` swap.)
+
+  ## Inventory
+
+  | line | decl | kind | text | why it is there | honest approach | hiding risk |
+  |---|---|---|---|---|---|---|
+  | 375 | `hTwoZDualIsoAbelianization_naturality` (388-415) | `maxRecDepth` | `set_option maxRecDepth 4000 in` | **Cause: elaboration depth.** After `ext x` / `ext c` the proof rewrites through `hTwoZDualIsoAbelianization_hom_apply`, `characterModuleReflexive_naturality`, `congr_apply_apply`, `CharacterModule.dual_apply` and **two bare `change` steps** (396, 412) whose motives carry full `CharacterModule (groupCohomology (Rep.trivial ℤ _ ℤ) 2)` double-dual terms; instantiating them overruns default depth (512). The draft expects the row's load-bearing set to be Mathlib-only (pure overhead) — **confirm with seamcheck** (no ledger row exists to assert this a priori). | §13: add rfl/@[simp] application lemmas (Group A), turn the two `change`s into **typed `have` + plain `rw`**, ascribe every intermediate type so no single motive carries the whole double dual, then **delete the option** and rebuild at default depth. A cheaper proof is the only honest fix for a depth marker. | Do not just lower the number; do not convert to `maxHeartbeats`; do not add `change`/`show` bridges (change count must not rise — the two `change`s should go away). |
+  | 284 | `characterModuleReflexive_naturality` (291-302) | `respectTransparency` | `set_option backward.isDefEq.respectTransparency false in` | **Cause: transparency (post-bump defeq drift).** Generic lemma `characterModuleReflexive N (g a) c = characterModuleReflexive M a (CharacterModule.dual g c)`; proof is `simp only [characterModuleReflexive_apply, CharacterModule.dual_apply]; rfl`. The closing **`rfl`** must unify across the Mathlib `CharacterModule` `Module ℤ` diamond (`CharacterModule.instModule` vs `AddCommGroup.toIntModule`, the `LinearMap.restrictScalars ℤ` diamond cited by the abMap/charDualInduced/hTwoZDualIsoAbelianization verdicts). Narrowed from a file-level flag 2026-08-17; compiler-confirmed. | Probe-remove (blast 1, one `lake build`). Replace the `rfl` with a Mathlib `_apply` lemma at the diamond-correct instance, or a local rfl lemma via §F45's explicit-instance `@LinearMap.ext ℤ ℤ … (toIntModule) …` idiom. **If the diamond genuinely blocks it** (strong prior), keep the flag and **create** an `upstream` annotation naming `CharacterModule.dual`/`characterModuleReflexive` + the diamond. | Do not swap `rfl` for `change`/`show`; do not swap to `.types false` or move onto a def; no file-level flag; no `simp only [characterModuleReflexive]` hidden-ours unfold. A kept flag MUST carry a fresh `upstream` row. |
+
+  ### Ledger state to cite / update (corrected)
+  - `dashboard/annotations.json` currently has **no rows** for `CFT.Foundations.HMinusTwoNaturality`. There is nothing to "upgrade". (Annotation values are objects with fields `cause` / `needs` / `note` / `task` / `date`; a kept flag is keyed `<Module>::<flagspec>::<decl>`, e.g. `CFT.Foundations.HMinusTwoNaturality::backward.isDefEq.respectTransparency=false::characterModuleReflexive_naturality`.)
+    - If you **delete** a marker: no ledger change (no row existed).
+    - If a site **stays**: add a new row with `"cause": "upstream"` (name the Mathlib decl + diamond) or `"cause": "construction"` (named defs must all have verdicts), plus `"task": "port-debt-foundations-hminustwonaturality-1"`.
+  - Verdict files that already exist (reuse, do NOT re-tag): `dashboard/definitions/CFT.Foundations.{abMap,abMapLin,charDualInduced,hTwoZInduced,trivialResHom}.json` (all `tagged`, `@[implicit_reducible]`) and `CFT.Foundations.hTwoZDualIsoAbelianization.json` (`api-lemma`).
+  - No verdict files yet for `charAbInduced`, `homQZInduced`, `hTwoZCharEquiv`, `toCharEquiv`, `hOneQZInduced` — if you add a load-bearing API lemma for any of them, write its verdict file under this task id.
+
+  ## Grouped plan (ordered by expected yield)
+
+  ### Group A — induced-map application-lemma API layer (prerequisite; feeds both markers)
+  Add rfl/@[simp] application lemmas modelled on `hTwoZDualIsoAbelianization_hom_apply` (line 319) and `abMapLin_ofMul_of` (line 234): e.g. `charAbInduced_apply : charAbInduced φ c d = c (abMapLin φ d)` (rfl via `CharacterModule.dual_apply`), plus any `_apply`/`_hom` lemma a later `rw` in B needs, each stated at the goal's exact carrier spelling. **CAUTION (verdict ledger, confirmed):** naive `abMap_hom`/`charDualInduced_hom` lemmas already FAILED here — after unfolding the goal is not type-correct at `.implicit` across the `CharacterModule` diamond (`CharacterModule.instModule` vs `toIntModule`, `LinearMap.restrictScalars ℤ`; see `dashboard/definitions/CFT.Foundations.{abMap,abMapLin,charDualInduced}.json`). Where an `ext` dies on the diamond use §F45's explicit-instance `@LinearMap.ext ℤ ℤ _ _ _ _ _ _ (…toIntModule…) (…) …` idiom. One `dashboard/definitions/<def>.json` verdict per new load-bearing definition, `"task": "port-debt-foundations-hminustwonaturality-1"`.
+
+  ### Group B — drop `maxRecDepth 4000` (high confidence)
+  Rewrite `hTwoZDualIsoAbelianization_naturality` (388-415) with Group A's lemmas so the line-396 and line-412 `change`s become typed `have` + `rw`, ascribing every intermediate type so no single rewrite motive carries the full double dual. Delete `set_option maxRecDepth 4000 in`; rebuild at default depth. Expected: set_option 2→1, change 6→4. **Fallback (only if default-depth rebuild still overruns after restructuring):** do not re-raise the number silently — keep the marker and add a row with `"cause": "upstream"` cross-referencing the Mathlib-only load-bearing set confirmed by seamcheck (precedent: `CFT.Foundations.ShapiroStdChangeOfGroup::maxRecDepth=800::…`). Removal remains the goal.
+
+  ### Group C — the `respectTransparency` reflexivity `rfl` (may remove, else annotate upstream)
+  Probe-remove first (blast 1, one `lake build`). Replace the `rfl` with a diamond-correct Mathlib/local `_apply` lemma. If the Mathlib CharacterModule `Module ℤ` diamond genuinely blocks a default-transparency proof (strong prior from the abMap/charDualInduced/hTwoZDualIsoAbelianization verdicts), keep the flag and **create** an `upstream` annotation. Either outcome meets the exit criteria.
+
+  ## Procedure
+  1. **Read first:** TechDebt Part I **§8** (defeq/transparency — the `respectTransparency` mechanism, "state lemmas in the goal's spelling", the absorber/`with_implicit` test), **§10** (erw recipe + "`change` is the same pathology, tracked soft"), **§13** (proof golf / shrinks). Skim **§9** (`set_option … in` placement traps) and **§F40–F45** (the policy and its measurement rules).
+  2. Work **group by group**, A → B → C.
+  3. **After each group:** `lake build CFT.Foundations.HMinusTwoNaturality`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.HMinusTwoNaturality`. Read `hidden`/`declared` rows AND (per §F43) every **undeclared** row with a non-empty `needs_ours` from the JSON — not just the gate line; the gate's `hidden ours` is a change-measure, the module's own rows are the inventory.
+  4. Write **one `dashboard/definitions/<def>.json` verdict per tagged/API-lemma definition** with `"task": "port-debt-foundations-hminustwonaturality-1"`.
+  5. `sweep_erw.py` is **N/A** (0 erw). (If some fix ever introduced an erw, only run it AFTER tags/API lemmas, with `run --files CFT/Foundations/HMinusTwoNaturality.lean` — but you should not need it.)
+  6. Before finalizing, if any ours-bearing FAIL rows appear, run the gate as the orchestrator does (§F42): `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` and decide superset rows by `min` or a local-irreducible compile.
+
+  ## Exit criteria
+  - `lake build CFT.Foundations.HMinusTwoNaturality` green.
+  - **GATE PASS** (`bash scripts/port-gate.sh`; orchestrator-style re-run if ours FAIL rows appear).
+  - **hidden ours = 0** (and no newly-undeclared row with non-empty `needs_ours`).
+  - `set_option` count **strictly < 2** OR every remaining site carries a ledger-holdable cause (a new `upstream` row naming the Mathlib decl, or `construction` with verdicts); `erw` stays **0**.
+  - `change` count **≤ 6** (not higher).
+  - `python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/HMinusTwoNaturality.lean` prints **`rule 5 OK`**.
+  - Notes record **before/after** `set_option`/`erw`/`change` counts and a **per-site outcome table** (removed / kept-with-upstream), plus a **Lessons:** block of 1–5 bullets.
+
+  ## If a session runs out
+  Commit the green work on the branch (never leave a broken `lake build`), leave the task status **open**, and write `notes:` with the current before/after counts, the per-site state, every verdict file written, and exactly what was tried on the remaining site — so the next session resumes without re-probing.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/HMinusTwoNaturality.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 6, "respectTransparency": 1, "heartbeats_or_recdepth": 1}.

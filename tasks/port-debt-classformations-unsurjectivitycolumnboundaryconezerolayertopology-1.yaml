@@ -1,0 +1,94 @@
+schema_version: '1'
+id: port-debt-classformations-unsurjectivitycolumnboundaryconezerolayertopology-1
+title: 'Debt reduction: UNSurjectivityColumnBoundaryConeZeroLayerTopology — 2 set_option, 0 erw: honest-fix or re-verify the
+  2 upstream respectTransparency twins'
+status: open
+priority: default
+depends_on: []
+summary: 'The landed module carries exactly 2 core scoped set_option sites (both backward.isDefEq.respectTransparency: line
+  104 `.types false` on `flexLayerZero_cochainsIso₀_mem`, line 183 `=false` on `tateCohomologyZeroIso_hom_flexLayerZeroLift`),
+  0 erw, and 1 soft `change` (line 119). Both set_option sites are already annotated cause=upstream with accurate Mathlib-only
+  `needs`, and are exact twins of DeflationTermCompact''s whole-group pair; the shared Z/B step already lives in ForMathlib
+  (also marker-carrying). This is a hard, low-yield module: spend one per-definition budget (≤25 tool calls each) on an honest
+  term-mode / API-lemma restructure of each site, and if neither clears, the deliverable is a verified/refreshed upstream
+  annotation per surviving site (the ledger-closure obligation of §F40/§F43). No hiding: the change count (1) must not rise,
+  no change/show-only bridge, no flag↔erw swap, no def-level marker, sigdiff rule 5 OK.'
+description: |
+  # Debt reduction — `CFT/ClassFormations/UNSurjectivityColumnBoundaryConeZeroLayerTopology.lean`
+
+  Task id: `port-debt-classformations-unsurjectivitycolumnboundaryconezerolayertopology-1`
+  Read everything through git: `git -C /home/edison/workspace/CFT_clean show port/cft:<path>`. Integration branch is the local ref `port/cft`. One module, disjoint from every other debt task.
+
+  ## Counts before (verify on `port/cft` before you start)
+  - Core scoped `set_option … in` (NOT `linter.*`): **2** — both `backward.isDefEq.respectTransparency`:
+    - line 104 `…respectTransparency.types false in` on `flexLayerZero_cochainsIso₀_mem`
+    - line 183 `…respectTransparency false in` on `tateCohomologyZeroIso_hom_flexLayerZeroLift`
+  - `erw`: **0** (sweep_erw is a no-op here — see procedure)
+  - `change` tactics (soft debt, before-number only): **1** (line 119). Also one term-level `show` at line 122 inside `rw [show … from hp]` — NOT a `change`, not counted, leave it be.
+  - `maxHeartbeats`/`maxRecDepth`: **0**
+
+  ## Edison's principle (one sentence)
+  Porting is the priority; idle agents reduce `set_option`/`erw` debt on landed modules, and **reduction is removing the line honestly at standard transparency — never hiding the debt**.
+
+  ## The no-hiding test (a change fails the task if any bullet is violated)
+  - The `set_option … in` line is **gone** AND the proof is honest at standard transparency (fix at the definition with `@[implicit_reducible]`+verdict, an API lemma at the goal's spelling used by plain `rw`/`simp`, a `@[simp]` junction lemma, or proof restructuring §13) — OR the site stays with a **recorded cause the ledger holds** (an `upstream` annotation naming the Mathlib decl, or a `construction` annotation whose definitions have verdicts).
+  - No `change`/`show`-only bridge replacing a flag; the module's soft `change` count (1) **must not rise**.
+  - No `erw`↔flag swap, no flag moved onto a `def` (def-level markers are §P3 debt), no `simp`/`unfold` of our own `def` that seamcheck then flags as a hidden `ours` seam, no file-level option, no `sorry`.
+  - No statement/hypothesis change: `port_gate_check.py sigdiff port/cft` on the module must print **rule 5 OK**.
+  - A step that merely compiles is not proof of honesty: confirm with seamprobe (§C20) that the formerly-flagged tactic's `NEEDS [...]` set is **empty**.
+
+  ## Context you must know before touching anything (this is a HARD, LOW-YIELD module)
+  - Both sites **already carry accurate `upstream` annotations** in `dashboard/annotations.json` (Mathlib-only `needs`, task `port-classformations-l17-2`, 2026-10-02). They are legitimately "sites that stay" today.
+  - They are **exact twins** of the whole-group pair in `CFT/ClassFormations/DeflationTermCompact.lean` (`wholeLayerZero_cochainsIso₀_mem` @617, `tateCohomologyZeroIso_hom_wholeLayerHomologyEquiv_symm_mk` @755) — same two markers, same two upstream annotations.
+  - The **shared `Z/B` step is already extracted** into `CFT/ForMathlib/Algebra/Homology/ShortComplex/ModuleCat.lean` (`moduleCatHomologyIso_hom_homologyMap_mkQ`, `homologyMap_comp_moduleCatHomologyIso_hom`) — and that file **already carries both marker kinds** (upstream, `moduleCatLeftHomologyData`). So the easy extraction is done; what remains are two genuine consumer seams in Mathlib's homology machinery.
+  - `FlexibleFamily.flexLayerZeroLift` already has an `api-lemma` verdict (`flexLayerZeroLift_coe` is its rfl unfolding point). Do not regress that.
+  - Realistic outcome: you may remove 0, 1, or 2 markers. **Spend the per-definition budget (PORT_STANDARD §3: ≤ 25 tool calls, ≤ 1 session per load-bearing definition), then STOP** and fall back to verifying the upstream annotation. Do not thrash.
+
+  ## Inventory
+  | # | line | decl | kind | why it is load-bearing (spelling clash) | honest approach | hiding risk |
+  |---|------|------|------|------------------------------------------|-----------------|-------------|
+  | 1 | 104 | `flexLayerZero_cochainsIso₀_mem` | `respectTransparency.types` | `cochainsIso₀` domain `(inhomogeneousCochains R).X 0` vs `z.val : (tateComplex R).X 0`; `d 0 1` spellings; defeq only through `CochainComplex.ConnectData.cochainComplex` `X`/`d` fields. Flag raises the implicit-TYPE check to `.default` so the `change`(119)+`rw`(120-123) chain matches. | ForMathlib generic rfl/@[simp] `tateComplex_X_zero` + `tateComplex_d_zero_one` (companion to `tateComplex_d_ofNat`); consume by plain `simp only`/`rw`; drop `change`+flag. | second `change`/`show` bridge; local `implicit_reducible` on a Mathlib ConnectData def; file-level flag. |
+  | 2 | 183 | `tateCohomologyZeroIso_hom_flexLayerZeroLift` | `respectTransparency` | `hbig`'s `rw [hmor, ModuleCat.comp_apply, ModuleCat.comp_apply]` matches `ConcreteCategory.hom (?f ≫ ?g) ?x` only after `homologyFunctor`/`moduleCatLeftHomologyData.H` unfold; `hmor` uses `tateCohomologyZeroIso_hom`, `key` is the ForMathlib `moduleCatHomologyIso_hom_homologyMap_mkQ`. | Rebuild `hbig` in TERM mode (`congrArg`/`Eq.trans`, args elaborate at `.default` → seam-free); or use ForMathlib `moduleCatHomologyIso_hom_homologyMap_π`; or respell `ModuleCat.comp_apply` → `ConcreteCategory.comp_apply`/`types_comp_apply`. | change/show bridge; flag↔erw swap; a tactic that only accidentally passes `with_implicit`. |
+
+  ## Grouped plan (ordered by expected yield)
+  1. **Group 1 — Site 2 (line 183), presentation-iso assembly.** Term-mode rebuild of `hbig` first; `_π` variant and `ConcreteCategory.comp_apply` respell as parallel fallbacks. Highest yield: an element-level homology identity is the archetypal place term-mode assembly removes a `respectTransparency` flag.
+  2. **Group 2 — Site 1 (line 104), Tate degree-0 carrier/differential.** Add generic ForMathlib `tateComplex_X_zero` / `tateComplex_d_zero_one`, consume by plain `simp only`/`rw`. Lower yield: the `.types` seam is carrier-type-level through ConnectData and was kept verbatim from port-source on the twin.
+  3. **Group 3 — Ledger closure (mandatory).** For each surviving site verify/refresh its `upstream` annotation; for each removed site delete its annotation; write a `dashboard/definitions/<def>.json` verdict only for a newly tagged/api-lemma CFT def.
+
+  ## Procedure
+  0. Read TechDebt Part I **§8** (Defeq & transparency — esp. "state lemmas in the goal's spelling", the `with_implicit` absorber test §C18, the seam probe §C20), **§10** (erw removal recipe + the ProfiniteCohomology `ConcreteCategory.comp_apply` respell), **§13** (proof golf). Read §F40 (the policy) and §F43 (inventory = the module's own JSON rows, not the gate's change-relative line).
+  1. Confirm the before-counts above with the dashboard regexes (`set_option` core, `erw`, `change`), and read both annotations and the twin annotations.
+  2. **Work group by group.** Attack Group 1, then Group 2. For each site:
+     - Use `dashboard/tools/seamprobe.lean` (paste after the imports of a probe copy; `seam_change "t" T` / `seam_exact "t" e` / `seam_rfl "t"` before the flagged tactic) to read the current `NEEDS [...]` set.
+     - Make the honest edit (ForMathlib API lemma → consume by plain `rw`/`simp`; or term-mode restructure). Keep the declaration's **statement unchanged**.
+     - Re-probe: the formerly-flagged tactic's `NEEDS` must be empty. Remove the `set_option … in` line.
+     - Budget: ≤ 25 tool calls per definition. If it resists, revert that site's attempt, leave the flag, go to Group 3 for it.
+  3. **After each group:** `lake build CFT.ClassFormations.UNSurjectivityColumnBoundaryConeZeroLayerTopology`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.UNSurjectivityColumnBoundaryConeZeroLayerTopology` and read the `hidden`/`declared` rows (and, per §F43, every undeclared row with a non-empty `needs_ours`, deciding uncaptured ones by the `blockours` column). If you added a ForMathlib lemma, also build its dependents.
+  4. **Verdicts:** one `dashboard/definitions/<def>.json` per newly tagged/api-lemma **CFT** definition, with `task: port-debt-classformations-unsurjectivitycolumnboundaryconezerolayertopology-1`. A new ForMathlib *lemma* that is itself at the Mathlib spelling and whose own proof keeps a flag gets an `upstream` **annotation** on that lemma, not a CFT-def verdict. Do not write a verdict for a Mathlib declaration.
+  5. **`sweep_erw.py`** is allowed only AFTER tags/API lemmas, to demote what they freed: `python3 dashboard/tools/sweep_erw.py run --files CFT/ClassFormations/UNSurjectivityColumnBoundaryConeZeroLayerTopology.lean`. This module has **0 `erw`**, so it is a no-op unless a new `@[implicit_reducible]` tag frees one — it will not here; skip it.
+  6. **Group 3 ledger closure** (always, even if 0 removed): for each surviving site re-run seamprobe on its exact flagged tactic and confirm the annotation's `needs` names exactly those Mathlib decls and the row's `blockours`/`needs_ours` is ours-empty; update the annotation `note`/`date`/`task`. Delete the annotation of any site a fix removed.
+  7. **Gate as the orchestrator does** (the module now has, or still has, ours-bearing rows): `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh`, and `python3 scripts/port_gate_check.py sigdiff port/cft` (must say rule 5 OK). A superset FAIL row is evidence of nothing — decide it by `min` or a local-irreducible compile (§F42).
+
+  ## Exit criteria
+  - Module builds green (`lake build CFT.ClassFormations.UNSurjectivityColumnBoundaryConeZeroLayerTopology`).
+  - **GATE PASS** (orchestrator-style `--cache none`).
+  - **hidden `ours` = 0** (module's own rows; pre-existing hidden rows are baseline — list them per §F43).
+  - `set_option` **and** `erw` counts strictly lower than before, **OR** every remaining site ends with a cause the ledger holds (upstream annotation naming the Mathlib decl, or construction annotation whose defs have verdicts).
+  - `change` count **not higher** than 1.
+  - `sigdiff` vs `port/cft`: **rule 5 OK**.
+  - `notes:` records before/after counts (`set_option`/`erw`/`change`), seamcheck hidden/declared before+after, GATE PASS, and a **per-site outcome table** (site → removed | kept+annotation-verified | deferred-with-reason).
+  - A **Lessons:** block of 1–5 bullets.
+
+  ## If the session runs out
+  Commit the green work (build + gate clean on whatever you finished), leave the task status **open**, and write `notes:` with: exact before/after counts, which site each attempt was on and where it stalled (paste the seamprobe `NEEDS` set and the `rw` 'did not find the pattern' error), and the next concrete step (which ForMathlib lemma / which term-mode shape to try). Never leave a half-applied edit that breaks the build — revert an in-progress site rather than ship it red.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/UNSurjectivityColumnBoundaryConeZeroLayerTopology.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 1, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.

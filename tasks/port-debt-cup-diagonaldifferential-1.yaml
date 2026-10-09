@@ -1,0 +1,86 @@
+schema_version: '1'
+id: port-debt-cup-diagonaldifferential-1
+title: 'Debt reduction: CFT/Cup/DiagonalDifferential.lean — 2 set_option, 0 erw: drop ofNat''s tag-cleared marker, keep seam''s
+  upstream marker'
+status: open
+priority: default
+depends_on: []
+summary: 'CFT/Cup/DiagonalDifferential.lean (port/cft, 237 lines) carries exactly 2 scoped core set_options (both backward.isDefEq.respectTransparency=false),
+  0 erw, and 5 change tactics. The high-yield finding: termIso_d_ofNat''s marker (line 93) is STALE debt — its construction
+  annotation still cites the blocked `difficult` state of completeStandardComplex, but that definition''s verdict has since
+  flipped to `tagged` (task port-cup-l01-1-1 landed the @[implicit_reducible] tag), and the identical-seam sibling CFT.Cup.DiagonalBasis.termIso_conj_d_single
+  already had its matching marker removed and re-annotated `upstream` (needs Rep.standardComplex.xIso). So the ofNat marker
+  should drop at standard transparency with no proof work — a genuine set_option reduction (2→1), not hiding. termIso_d_seam''s
+  marker (line 160) is load-bearing Mathlib-curry debt, already correctly annotated `upstream` (port-slab-02-fix-3); it STAYS,
+  and its only in-scope improvement is optionally collapsing the hac/hφ `change`s via consumer-side API lemmas (soft-debt
+  only, marker unchanged).'
+description: |
+  ## Debt-reduction task `port-debt-cup-diagonaldifferential-1`
+
+  **Module:** `CFT/Cup/DiagonalDifferential.lean` (read via `git -C /home/edison/workspace/CFT_clean show port/cft:<path>`; integration branch = local ref `port/cft`).
+
+  **Counts before (port/cft, 237 lines):**
+  - Scoped core `set_option … in` (NOT `linter.*`): **2** — both `backward.isDefEq.respectTransparency false` (lines 93, 160).
+  - `erw`: **0**.
+  - `change` tactics (soft debt, before-number only): **5** (lines 202, 206, 219, 225, 232), all inside `termIso_d_seam`. Of these, 202/206 live in the `hcoseam` block (Mathlib curry unfold — load-bearing), 219 in `hφ`, 225 in `hac`, 232 is the final transport.
+  - `maxHeartbeats` / `maxRecDepth`: **0**.
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle agents reduce `set_option`/`erw` debt on *landed* modules, and reduction means removing the marker with an honest proof at standard transparency — **never hiding the debt**.
+
+  **The no-hiding test (a site is reduced only if ALL hold):**
+  - The `set_option … in` line (or `erw`) is **gone**, and the proof compiles at standard transparency (verify with the absorber test `with_implicit` / `seamprobe`, TechDebt §C18/§C20).
+  - The fix is at the right layer: `@[implicit_reducible]` on a transparent wrapper (+ a `dashboard/definitions` verdict), an API lemma stated in the goal's spelling used by plain `rw`/`simp`, a `@[simp]` junction lemma, proof restructuring (§13), or — for heartbeats/recDepth — a genuinely cheaper proof.
+  - No hidden `ours` seam appears (seamcheck `hidden` = 0); no `change`/`show`-only bridge replaces the marker; no marker is merely moved onto a def; no file-level option; no `sorry`.
+  - The `change` soft-debt count does **not** rise.
+  - Statement/hypotheses byte-identical → sigdiff vs `port/cft` stays **rule 5 OK**.
+  - A site that must STAY ends with a recorded cause: an `upstream` annotation naming the Mathlib decl, or a `construction` annotation whose definitions have verdicts.
+
+  > Both mechanical sweeps (TechDebt §C6, §C19) already removed every flag the compiler did not insist on, so each site is proof/definition work under PORT_STANDARD §3's **≤ 25 tool calls per definition** budget, not a sweep. (This module genuinely has only 2 set_option sites and 0 erw — the "3–8 themes" below split the seam site's keep-vs-golf into distinct themes.)
+
+  ### Inventory
+
+  | Line | Decl | Kind | Text | Why the proof needs it | Honest approach | Hiding risk |
+  |---|---|---|---|---|---|---|
+  | 93 | `termIso_d_ofNat` | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | Closing `rw [← hd]; rfl`; the `rfl` needs `X.X ↑n = (Rep.standardComplex k H).X n` (`completeStandardComplex.X_ofNat`/`d_ofNat`) — an unfold of the transparent wrapper `completeStandardComplex`. **STALE:** the annotation + comment (lines 66–92) cite the blocked `difficult` state, but `completeStandardComplex` verdict is now **`tagged`** (port-cup-l01-1-1 landed `@[implicit_reducible]`, CompleteStandardComplex.lean tag at L61, def L62–63), and the identical-seam sibling `CFT.Cup.DiagonalBasis.termIso_conj_d_single` already dropped its marker → `upstream` (residual `Rep.standardComplex.xIso`). Flag the compiler no longer insists on (§F40). | Delete line 93; rebuild + seamcheck; expect PASS, residual `Rep.standardComplex.xIso` (upstream). Re-annotate `cause: upstream` (copy sibling shape) or delete the row; trim stale comment L66–92. | Don't keep marker + edit annotation only; don't absorb the `rfl` via a new change/show/erw or a fresh tagged local def; verify absorber test. |
+  | 160 | `termIso_d_seam` | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | Seam `ε ≫ μ`. `hcoseam` `change`s (L202/206) unfold Mathlib's curry in `Rep` (`Rep.ihom`, `Rep.tensorHomEquiv`, `MonoidalClosed.curry`, `ihom.adjunction`, `TensorProduct.curry/lift.equiv`, `λ_`/`liftAux`); `hφ` (L219) → `MonoidAlgebra.basis`/`coeffLinearEquiv`; `hac` (L225) → `Rep.standardComplex.ε`. No CFT def load-bearing (all wrappers tagged; `Rep.ofMulActionDualIso` verdict = `api-lemma`, elaborates `local irreducible`). Already `cause: upstream` (port-slab-02-fix-3). | **Keep.** Reconfirm the annotation after G1. Optionally (G3) collapse the `hφ`/`hac` `change`s via consumer-side API lemmas (soft-debt only; marker unchanged). | Don't drop the marker via an erw/change that absorbs the curry unfold; don't tag `Rep.ofMulActionDualIso` (construction, not licensed — per its verdict); don't raise the change count. |
+
+  ### Grouped plan (by yield)
+
+  1. **G1 — `termIso_d_ofNat`, drop the tag-cleared marker (site: L93).** The real reduction (set_option 2→1). The blocking task (port-cup-l01-1-1) is done and the sibling proves the pattern. Delete L93, build, seamcheck, re-annotate/clean comment.
+  2. **G2 — `termIso_d_seam`, keep + reconfirm upstream (site: L160).** No reduction possible (Mathlib curry seam). Verify the row stays declared `upstream` with an accurate needs list after G1.
+  3. **G3 — `termIso_d_seam`, optional soft-debt golf (sites: L219 [hφ], L225 [hac]).** Only if G1/G2 green and budget remains. **Do NOT touch L202/L206 — those `hcoseam` changes unfold Mathlib's curry over `completeSeamTensor` and are load-bearing.** For `hac` (L225) use the **existing** lemma `completeAugmentation_hom_single` (already in `CFT/Foundations/CompleteResolutionSeam.lean:203`, statement `(completeAugmentation k H).hom.toLinearMap (single g a) = a`) — do not re-extract it; close `hac` with a plain `rw`/`exact` (modulo the `.hom` vs `.hom.toLinearMap` coercion). For `hφ` (L219) a `MonoidAlgebra.coeff`/dual-basis API lemma may need to be newly stated next to its definition. Record per-def verdicts for any API lemma you add. Lowers the change count, marker unchanged. Skip if it does not land cleanly.
+
+  ### Procedure
+
+  1. Read TechDebt.md Part I **§8** (Defeq & transparency, ~928–1588: the `respectTransparency` mechanism, the `@[implicit_reducible]` fix, the absorber test §C18, the seam probe §C20, and "state lemmas in the goal's spelling"), **§10** (erw — not applicable here, 0 sites), **§13** (proof golf), and **§F40** (the policy). Read `dashboard/definitions/CFT.Foundations.completeStandardComplex.json` (verdict `tagged`) and `dashboard/definitions/Rep.ofMulActionDualIso.json` (verdict `api-lemma`), plus the **two** existing annotations for this module (`CFT.Cup.DiagonalDifferential::…::termIso_d_ofNat` [construction, stale] and `…::termIso_d_seam` [upstream]) and the sibling `CFT.Cup.DiagonalBasis::upstream::termIso_conj_d_single`. (Note: `CFT.Cup.DiagonalDifferentialPos::…::termIso_conj_d_pos` is a *different* module and out of scope.)
+  2. **Work group by group.** After each group: `lake build CFT.Cup.DiagonalDifferential` then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Cup.DiagonalDifferential`, and read the `hidden` and `declared` rows.
+  3. **G1:** delete L93; build + seamcheck. Expected: the decl passes with residual `Rep.standardComplex.xIso` only. Confirm the trailing `rfl` is implicit-clean with the absorber test. Update the ledger: either delete the stale `construction` row for `termIso_d_ofNat` or replace it with a `cause: upstream` row naming `Rep.standardComplex.xIso` (mirror the sibling). Trim the stale comment block L66–92. No new verdict file (completeStandardComplex already has one). If the build unexpectedly fails without the marker, investigate before keeping (keeping would contradict the landed tag); if seamcheck shows a hidden `ours` seam on `completeStandardComplex`, the tag isn't reaching — investigate, do not re-add the flag.
+  4. **G2:** re-run seamcheck; confirm `termIso_d_seam` is still declared `upstream`; refresh its needs list only if it drifted.
+  5. **G3 (optional):** close `hac` (L225) with the pre-existing `completeAugmentation_hom_single` (do not re-extract); for `hφ` (L219) add any needed coeff/dual-basis API lemma by its definition. Collapse those `change`s with plain `rw`/`simp`. **Leave L202/L206 untouched.** Build + seamcheck; confirm no hidden `ours` seam and the change count did not rise. Write one verdict file per tagged/api-lemma definition you add, under `dashboard/definitions/`, with `task: port-debt-cup-diagonaldifferential-1`.
+  6. `sweep_erw.py run --files CFT/Cup/DiagonalDifferential.lean` is **allowed only AFTER** any tags/API lemmas land, to demote what they freed — and there are 0 erw here, so it is effectively a no-op; do not run it to "find" work.
+
+  ### Exit criteria
+
+  - Module green (`lake build CFT.Cup.DiagonalDifferential`).
+  - **GATE PASS** (`bash scripts/port-gate.sh`).
+  - seamcheck `hidden` (ours) = **0**.
+  - `set_option` and `erw` counts strictly lower (target: set_option 2→1 via G1) **OR** every remaining site annotated with a cause the ledger can hold (`termIso_d_seam` stays `upstream`).
+  - `change` count **not higher** than 5.
+  - sigdiff vs `port/cft` = **rule 5 OK** (no statement/hypothesis change).
+  - Notes record before/after counts and a per-site outcome table (L93: removed/annotated; L160: kept-upstream; plus any G3 result).
+  - A **Lessons:** block of 1–5 bullets (e.g. "an annotation can go stale when the definition it cites gets tagged later — re-check the verdict file, not just the annotation"; "before 'extracting' an API lemma, grep for it — `completeAugmentation_hom_single` already existed").
+
+  ### If a session runs out
+
+  Commit the green work (G1 alone is a complete, valuable contribution — it removes one real set_option). Leave the task status open, and write notes recording: which groups landed, the current set_option/erw/change counts, the seamcheck `hidden`/`declared` state, and the exact next step (e.g. "G3 API-lemma extraction not started"). Do not leave the tree red.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Cup/DiagonalDifferential.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 5, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.

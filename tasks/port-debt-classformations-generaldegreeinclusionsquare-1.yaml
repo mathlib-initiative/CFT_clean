@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-generaldegreeinclusionsquare-1
 title: 'Debt reduction: CFT.ClassFormations.GeneralDegreeInclusionSquare — 2 set_option, 0 erw: fold groupHomology.functor.obj
   so ModuleCat.hom_comp fires without .types'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'GeneralDegreeInclusionSquare has 2 debt sites, both `backward.isDefEq.respectTransparency.types false in` (lines
@@ -85,3 +85,32 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Outcome (2026-10-07, worker): both flags REMOVED, proof honest at `.implicit` (seamcheck: 2 checked, 2 OK, 0 fail).
+  Counts before -> after: set_option core 2 -> 0, erw 0 -> 0, change 0 -> 0, respectTransparency 2 -> 0.
+  | site | decl | outcome |
+  | line 63 | tateNegPresentation_inclusion_range | removed (no relocation: row OK at .implicit) |
+  | line 130 | iInf_tateProfiniteTransition_range_le_inclusion | removed (no relocation: row OK at .implicit) |
+  Seamcheck deltas: declared 2 -> 0 (both were Mathlib-only/upstream), hidden ours 0 -> 0, hidden upstream 0 -> 0.
+  The two now-orphan annotation keys `...::backward.isDefEq.respectTransparency.types=false::{tateNegPresentation_inclusion_range,
+  iInf_tateProfiniteTransition_range_le_inclusion}` were deleted from dashboard/annotations.json (no top-level `::upstream::`
+  entry needed since the rows pass). No new definitions, tags or verdict files. sigdiff vs port/cft: rule 5 OK.
+  Lever actually used (not the planned `groupHomology.functor_obj` fold): `congrArg ModuleCat.Hom.hom` instead of
+  `congrArg ConcreteCategory.hom`, then `rw [ModuleCat.hom_comp, ModuleCat.hom_id, ← hpU, ...] at h2; exact h2`. `rw`
+  instantiates the middle object from the `≫` term itself (the iso's declared codomain `groupHomology X n`), whereas the old
+  `simpa` first unfolded the `tateNegIsoHomology` abbrev to `TateCohomology.isoGroupHomology … .app X`, exposing the
+  `(groupHomology.functor …).obj X` spelling that `ModuleCat.hom_comp` then could not match. Removing the flags also exposed
+  convention-only hidden rows (Function.Surjective anonymous constructor, `Function.Injective` application, `obtain` on
+  `Submodule.map` membership); replaced by `ModuleCat.range_eq_top_of_epi`, `LinearMap.ker_eq_bot.mp (ModuleCat.ker_eq_bot_of_mono _)`
+  and `Submodule.comap_map_eq_of_injective` + `Submodule.mem_comap`, which also dropped the unused inverse identities.
+
+  Lessons:
+  - Next time a `simpa [ModuleCat.hom_comp] using congrArg ConcreteCategory.hom h` fails at `.implicit` on a hidden
+    `(groupHomology.functor …).obj X`, first try `congrArg ModuleCat.Hom.hom h` + `rw [ModuleCat.hom_comp] at h2`: `rw` keeps
+    the abbrev (`tateNegIsoHomology`) folded, so the middle object stays at its declared spelling; `simp` unfolds reducible
+    abbrevs and exposes the functor-object spelling. No `functor_obj` fold was needed.
+  - Next time you need surjectivity/injectivity/range = ⊤ of an iso component in ModuleCat, use `ModuleCat.range_eq_top_of_epi`
+    / `ModuleCat.ker_eq_bot_of_mono` instead of building inverse identities by hand: shorter and it avoids the convention seams
+    (`Function.Surjective` anonymous constructor, `Function.Injective` application) seamcheck reports once a flag is gone.
+  - Next time you remove a flag, delete its now-orphan `dashboard/annotations.json` key in the same commit (the gate passed with
+    the deletion; measured with `bash scripts/port-gate.sh`).

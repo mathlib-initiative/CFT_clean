@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-duality-finitelayercuptnagreementpos-1
 title: 'Debt reduction: CFT.Duality.FiniteLayerCupTNAgreementPos — 2 set_option, 0 erw: drop 2 respectTransparency flags or
   re-verify the Rep.ihom block'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT.Duality.FiniteLayerCupTNAgreementPos has exactly 2 scoped core set_options (both `backward.isDefEq.respectTransparency
@@ -83,3 +83,27 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  2026-10-09 session (outcome: no removal; both sites kept-with-cause, ledger refreshed with today's evidence).
+  Counts before = after: set_option core 2 (respectTransparency, lines 61, 167), erw 0, change 0. The Lean file is unchanged.
+  seamcheck (`--cache none`, min) before = after: 3 FAIL rows, hidden ours 0; declared `evalPairing_fixedLayer_coeff_square_swapped`
+  (captured=false, needs_ours [tensorCoeff, homFixedRepIsoOfSubgroup]), declared `profiniteLayerCup_evalPairing_swapped_eq_nakayamaPairing`,
+  hidden upstream-only `tateCup_evalPairing_fixedLayer_coeff_reduction_swapped` (needs [CategoryTheory.ihom]).
+
+  Per-site outcome:
+  | site | decl | outcome | evidence |
+  | 61 | evalPairing_fixedLayer_coeff_square_swapped | kept (construction) | Group 3: `rw [Rep.hom_comp, IntertwiningMap.comp_apply]` dies on the toIntModule/hV2 diamond; `simp only` splits the LHS but not the RHS `(β ≫ evalPairing (A^U) (C^U)).hom` (Rep.ihom/ihom carrier). tried-entry added to homFixedRepIsoOfSubgroup.json |
+  | 167 | profiniteLayerCup_evalPairing_swapped_eq_nakayamaPairing | kept (construction) | Group 2: flag deletable for compilation but the row then is a HIDDEN captured ours seam, needs_ours [tensorCoeff]; restating via `profiniteLayerCup_eq_map` + `tateCup_comp_map` compiles, still needs_ours [tensorCoeff]. tried-entry added to tensorCoeff.json |
+  Group 1: Mathlib pin `8de4fb72` still has `protected noncomputable def Rep.ihom` (Mathlib/RepresentationTheory/Rep/Basic.lean:759, no tag) — yields nothing.
+  Both annotation notes in dashboard/annotations.json extended with the 2026-10-09 measurements.
+  Next step if anyone revisits: only a Mathlib change (Rep.ihom implicit_reducible) or a statement-level respelling of `evalPairing`
+  over `Rep.ihom` (a statement change, not allowed here) can move these.
+
+  Lessons:
+  - Next time, delete the flag and run seamcheck BEFORE trying any rewrite: here the 167 flag compiled away cleanly yet the
+    row turned into a hidden captured `ours` seam — "builds without the flag" is not a reduction; only seamcheck decides.
+  - Next time, when every tactic passes `set_option backward.isDefEq.respectTransparency true in with_implicit …` but seamcheck
+    still charges the row, the unfolding is in the stored term forced by the statement itself (here the ihom-spelled
+    `evalPairing A C` used at `homRep A C`); no proof rewrite can remove it — stop and record.
+  - Watch for seamcheck min mode cost: ~3–5 min per run on this 237-line module (`--cache none`, `--jobs 4`), vs ~40 s for
+    `--upstream superset-ours`, which over-reports `needs_ours` and so cannot confirm a removal.

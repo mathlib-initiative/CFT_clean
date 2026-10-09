@@ -6,6 +6,11 @@
    "fix": "new rfl API `tensorCoeff_hom_toLinearMap` (underlying map = `codRestrict` of `tensorCoeffLin`); tensorCoeff_comp_fixedIncl rewritten through `Rep.hom_ext`/`IntertwiningMap.ext` and the toLinearMap lemmas",
    "outcome": "tensorCoeff_comp_fixedIncl's remaining FAIL is not captured (no minimised load-bearing set) and the residual `rfl` only unfolds Mathlib's `codRestrict`/`inclusion` and the tagged `tensorCoeffLin`",
    "evidence": "python3 dashboard/tools/seamcheck.py --repo . --out .lake/seams_cup.json CFT.ProfiniteCohomology.CupColimit"
+  },
+  {
+   "fix": "consumer CFT.Duality.profiniteLayerCup_evalPairing_swapped_eq_nakayamaPairing: (a) delete its respectTransparency flag; (b) replace `rw [profiniteLayerCup, reduction]` by `rw [profiniteLayerCup_eq_map, ← Category.assoc (tateCup …), tateCup_comp_map, reduction]` so the def body never enters the term",
+   "outcome": "(a) and (b) both compile green and every tactic passes strict `with_implicit`, but seamcheck still charges a hidden captured row needs_ours [CFT.ProfiniteCohomology.tensorCoeff] (min set alongside Mathlib's ihom/Representation.invariants/inhomogeneousCochains.d/homologyFunctor; err at the statement's own ihom-spelled `evalPairing A C` argument). No morphism-level API lemma removes it; flag restored, verdict unchanged.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --cache none --out .lake/seams3.json CFT.Duality.FiniteLayerCupTNAgreementPos (task port-debt-duality-finitelayercuptnagreementpos-1, 2026-10-09)"
   }
  ],
  "reason": "`Rep.ofHom` of a `codRestrict` with an equivariance proof, not a pure wrapper; consumers go through `_hom_toLinearMap` / `_hom_apply_tmul`",

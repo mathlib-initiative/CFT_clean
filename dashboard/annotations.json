@@ -7073,45 +7073,22 @@
   "note": "Intrinsic carrier seam in the STATEMENT, Mathlib-only (seamcheck needs_ours = []; needs ChainComplex.linearYonedaObj, CategoryTheory.linearYoneda, HomologicalComplex.unop, plus convention Eq.mpr/eqToHom). The hypotheses `hca` and `hCid` already use the Hom-typed `descendContCochainMorphism …` / `eqToHom … ≫ descendContCochainMorphism …` where a `(homCochainComplex _).X n` carrier element is expected; the stored term fails the `.implicit` re-check at the `deflLayerClass_eqToHom_transport … (descendContCochainMorphism …)` argument independently of the flagged `rw`. Twin fix TRIED (task port-debt-profinitecup-compatdeltabothposdiscstage2posconn-1): without the flag `rw [hCid, homCochainComplex_X_eqToHom_apply' hdeg]` fails `Did not find an occurrence of the pattern (ModuleCat.Hom.hom (eqToHom ⋯)) ?u` with Lean's note 'The target expression is not type-correct under the implicit transparency level' (after `rw [hCid]` the goal applies a carrier-typed `.hom` to a Hom-typed composite); `rw [hCid]; simp only [homCochainComplex_X_eqToHom_apply' hdeg]` → `simp made no progress`; `subst hCid; rw [homCochainComplex_X_eqToHom_apply' hdeg]` → same pattern failure; an `exact (homCochainComplex_X_eqToHom_apply' hdeg _).trans …` route elaborates at default but leaves the row failing on the same Mathlib constants (relocation, PORT_STANDARD rule 6). No `linearYonedaObj_X` rewrite applies (the carrier sits only in binder types). Kept. Upstream fix: reducible `linearYonedaObj` carrier, Mathlib side."
  },
  "CFT.ClassFormations.TateLESBoundaryZeroSnakeSourceTopology::backward.isDefEq.respectTransparency=false::unLayerHomologyEquiv_unSnakeQ": {
-  "cause": "upstream",
+  "cause": "construction",
   "needs": [
-   "CochainComplex.ConnectData.X",
-   "CochainComplex.ConnectData.cochainComplex",
-   "HomologicalComplex.shortComplexFunctor",
-   "HomologicalComplex.shortComplexFunctor'",
-   "CategoryTheory.ShortComplex.isoMk",
-   "CategoryTheory.ShortComplex.homMk",
-   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
-   "Submodule.liftQ",
-   "Submodule.mkQ",
-   "Submodule.Quotient.mk",
-   "Quotient.liftOn'",
-   "AddCon.lift",
-   "AddCon.liftOn",
-   "QuotientAddGroup.lift",
-   "Representation.Coinvariants.lift",
-   "Representation.Coinvariants.mk",
-   "Rep.coinvariantsMk",
-   "LinearMap.codRestrict",
-   "LinearMap.toAddMonoidHom"
+   "CFT.ClassFormations.unSnakeCycleLift",
+   "CFT.ClassFormations.unSnakeNormKer",
+   "CFT.ClassFormations.unSnakeScNegOneMor",
+   "CFT.ClassFormations.kerUnLayerNormToTate"
   ],
-  "note": "Reconciles the two degree-(-1) presentations (honest kernel via tateCohomologyNegOneIsoKerNorm, subquotient via modifiedHomologyZeroIsoTateNegOne). Re-probed 2026-10-07 under the current Mathlib (task port-debt-classformations-tatelesboundaryzerosnakesourcetopology-1): `python3 scripts/seamprobe.py CFT.ClassFormations.TateLESBoundaryZeroSnakeSourceTopology unSnakeCycleLift_continuous unLayerHomologyEquiv_unSnakeQ --assume CFT.ClassFormations.unSnakeCycleLift,CFT.ClassFormations.unSnakeScNegOneMor,CFT.ClassFormations.unSnakeNormKer,CFT.ClassFormations.kerUnLayerNormToTate` -> FAIL (load-bearing set 31) with all four CFT definitions assumed implicit_reducible, so the residual is Mathlib-only: the ConnectData/shortComplexFunctor' carrier of (tateComplex M).X (-1) and isoSc', and the moduleCatLeftHomologyData quotient (Submodule.liftQ/Quotient.liftOn'/AddCon.lift/Coinvariants.lift). CFT constants the unminimised row also names already carry verdicts in dashboard/definitions/: unSnakeCycleLift (difficult), unSnakeScNegOneMor (difficult), unSnakeNormKer (api-lemma), kerUnLayerNormToTate (api-lemma); tateComplexScNegOneIso and unLayerHomologyEquiv are tagged. Flag-removal TRIED (same task): with the τ₂ junction lemma `unSnakeScNegOneMor_τ₂_apply` (= chainsIso₀.inv, proved by simp only [unSnakeScNegOneMor, …, tateComplexScNegOneIso]; rfl) repointing `hstep`, both theorems and the lemma ELABORATE flag-free (lake build green), but seamcheck then reports all three as hidden FAIL rows (this theorem needs_ours unSnakeCycleLift/unSnakeNormKer/kerUnLayerNormToTate; the lemma needs_ours unSnakeScNegOneMor plus Mathlib natIsoSc'/isoSc'/ConnectData.X/d) -- a relocation, rejected (PORT_STANDARD rule 6). Flag kept as the declaration of this upstream seam. Upstream fix: a reducible/simp-normal ConnectData.X carrier and isoSc' τ₂ component, Mathlib side."
+  "note": "Reconciles the two degree-(-1) presentations (honest kernel via tateCohomologyNegOneIsoKerNorm, subquotient via modifiedHomologyZeroIsoTateNegOne); the subtype literals' values are read off at default transparency. Re-probed 2026-10-07 under the current Mathlib (task port-debt-classformations-tatelesboundaryzerosnakesourcetopology-1): `python3 scripts/seamprobe.py CFT.ClassFormations.TateLESBoundaryZeroSnakeSourceTopology unSnakeCycleLift_continuous unLayerHomologyEquiv_unSnakeQ --assume CFT.ClassFormations.unSnakeCycleLift,CFT.ClassFormations.unSnakeScNegOneMor,CFT.ClassFormations.unSnakeNormKer,CFT.ClassFormations.kerUnLayerNormToTate` -> FAIL; the needs column as printed still names CFT.ClassFormations.unSnakeCycleLift, unSnakeNormKer and unSnakeScNegOneMor alongside Mathlib constants, and is identical to the un-assumed probe (only the elapsed-ms column differs), so the probe does NOT show a Mathlib-only residual (the run may also have collided with a concurrent probe on the same scratch file). Mathlib-side residual once our definitions are fixed: CochainComplex.ConnectData.X/cochainComplex, HomologicalComplex.shortComplexFunctor/shortComplexFunctor', CategoryTheory.ShortComplex.isoMk/homMk/moduleCatLeftHomologyData, Submodule.liftQ/mkQ/Quotient.mk, Quotient.liftOn', AddCon.lift/liftOn, QuotientAddGroup.lift, Representation.Coinvariants.lift/mk, Rep.coinvariantsMk, LinearMap.codRestrict/toAddMonoidHom. Verdicts in dashboard/definitions/: unSnakeCycleLift (difficult), unSnakeScNegOneMor (difficult), unSnakeNormKer (api-lemma), kerUnLayerNormToTate (api-lemma); tateComplexScNegOneIso and unLayerHomologyEquiv are tagged. Flag-removal TRIED (same task): with the τ₂ junction lemma `unSnakeScNegOneMor_τ₂_apply` (= chainsIso₀.inv, proved by simp only [unSnakeScNegOneMor, …, tateComplexScNegOneIso]; rfl) repointing `hstep`, both theorems and the lemma ELABORATE flag-free (lake build green), but seamcheck then reports all three as hidden FAIL rows (this theorem needs_ours unSnakeCycleLift/unSnakeNormKer/kerUnLayerNormToTate; the lemma needs_ours unSnakeScNegOneMor plus Mathlib natIsoSc'/isoSc'/ConnectData.X/d) -- a relocation, rejected (PORT_STANDARD rule 6). Flag kept as the declaration of this construction seam (mixed ours + upstream residual)."
  },
  "CFT.ClassFormations.TateLESBoundaryZeroSnakeSourceTopology::backward.isDefEq.respectTransparency=false::unSnakeCycleLift_continuous": {
-  "cause": "upstream",
+  "cause": "construction",
   "needs": [
-   "CochainComplex.ConnectData.X",
-   "CochainComplex.ConnectData.cochainComplex",
-   "HomologicalComplex.shortComplexFunctor",
-   "HomologicalComplex.shortComplexFunctor'",
-   "HomologicalComplex.natIsoSc'",
-   "CategoryTheory.ShortComplex.isoMk",
-   "CategoryTheory.ShortComplex.homMk",
-   "groupHomology.chainsIso₀",
-   "Finsupp.addEquivFunOnFinite",
-   "Finsupp.equivFunOnFinite"
+   "CFT.ClassFormations.unSnakeCycleLift",
+   "CFT.ClassFormations.unSnakeScNegOneMor"
   ],
-  "note": "Coordinatewise continuity into the degree-(-1) term topology: the term topology lives on (tateComplex M).X (-1), a CochainComplex.ConnectData object transported by Finsupp.addEquivFunOnFinite, and the cycle-lift value passes through isoSc'/chainsIso₀. Re-probed 2026-10-07 under the current Mathlib (task port-debt-classformations-tatelesboundaryzerosnakesourcetopology-1): `python3 scripts/seamprobe.py CFT.ClassFormations.TateLESBoundaryZeroSnakeSourceTopology unSnakeCycleLift_continuous unLayerHomologyEquiv_unSnakeQ --assume CFT.ClassFormations.unSnakeCycleLift,CFT.ClassFormations.unSnakeScNegOneMor,CFT.ClassFormations.unSnakeNormKer,CFT.ClassFormations.kerUnLayerNormToTate` -> FAIL (load-bearing set 70) with all four CFT definitions assumed implicit_reducible: residual Mathlib-only (listed in needs). CFT constants of the unminimised row carry verdicts: unSnakeCycleLift (difficult), unSnakeScNegOneMor (difficult); the coefficient step is already off unSnakeNormKer (api-lemma unSnakeSourceToFixed_eq_comp_normKer). Flag-removal TRIED (same task): replacing `hτ` by a flag-free junction lemma `unSnakeScNegOneMor_τ₂_apply` elaborates (build green without the flag) but seamcheck reports the theorem hidden (needs_ours unSnakeCycleLift; seamcheck err at the layerUniversalNormsTermTopology (-1) argument, typed by the ConnectData carrier) and the lemma hidden (needs_ours unSnakeScNegOneMor) -- relocation, rejected (rule 6). Flag kept as the declaration of this upstream seam."
+  "note": "Coordinatewise continuity into the degree-(-1) term topology: the term topology lives on (tateComplex M).X (-1), a CochainComplex.ConnectData object transported by Finsupp.addEquivFunOnFinite, and the cycle-lift value passes through isoSc'/chainsIso₀. Re-probed 2026-10-07 under the current Mathlib (task port-debt-classformations-tatelesboundaryzerosnakesourcetopology-1): `python3 scripts/seamprobe.py CFT.ClassFormations.TateLESBoundaryZeroSnakeSourceTopology unSnakeCycleLift_continuous unLayerHomologyEquiv_unSnakeQ --assume CFT.ClassFormations.unSnakeCycleLift,CFT.ClassFormations.unSnakeScNegOneMor,CFT.ClassFormations.unSnakeNormKer,CFT.ClassFormations.kerUnLayerNormToTate` -> FAIL; the needs column as printed still names CFT.ClassFormations.unSnakeCycleLift and unSnakeScNegOneMor alongside Mathlib constants, identical to the un-assumed probe apart from the elapsed-ms column (70 vs 68), so the probe does NOT show a Mathlib-only residual. Mathlib-side residual once our definitions are fixed: CochainComplex.ConnectData.X/cochainComplex, HomologicalComplex.shortComplexFunctor/shortComplexFunctor'/natIsoSc', CategoryTheory.ShortComplex.isoMk/homMk, groupHomology.chainsIso₀, Finsupp.addEquivFunOnFinite/equivFunOnFinite. Verdicts: unSnakeCycleLift (difficult), unSnakeScNegOneMor (difficult); the coefficient step is already off unSnakeNormKer (api-lemma unSnakeSourceToFixed_eq_comp_normKer). Flag-removal TRIED (same task): replacing `hτ` by a flag-free junction lemma `unSnakeScNegOneMor_τ₂_apply` elaborates (build green without the flag) but seamcheck reports the theorem hidden (needs_ours unSnakeCycleLift; seamcheck err at the layerUniversalNormsTermTopology (-1) argument, typed by the ConnectData carrier) and the lemma hidden (needs_ours unSnakeScNegOneMor) -- relocation, rejected (rule 6). Flag kept as the declaration of this construction seam (mixed ours + upstream residual)."
  },
  "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::invSESaδNatTrans": {
   "cause": "upstream",

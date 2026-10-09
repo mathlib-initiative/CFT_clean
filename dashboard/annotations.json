@@ -2865,26 +2865,59 @@
    "task": "port-debt-foundations-shapiroresidual-1"
   },
   "CFT.Foundations.ShapiroThetaStdPresentation::backward.isDefEq.respectTransparency=false::homologyMap_ThetaStdCoef_eq_naturalityEndpoint_inv": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `homologyMap_ThetaStdCoef_eq_naturalityEndpoint_inv` needs it. The file has zero Finsupp/MonoidAlgebra involvement (grep-verified); its declarations live entirely on `reshapeMap rfl` junctions where `(ComplexShape.down ℤ).symm` must be identified with `up ℤ`. `Theta_eq_coefTransportUp_comp` closes by termwise `rfl` across that junction, and `coefConnectMap`'s docstring records the whnf elaboration wall of comparing `completeStandardHomComplexRestrictedUp`'s reshaped `resFunctor` differential head-on — post-bump strict `instances`-transparency unification cannot unfold `ComplexShape.symm` or the ConnectData folds, so the bump sweep added the file-level flag.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: After the level-0 sweep (StandardResolution/Tate) lands, test plain removal; if it fails, narrow file-level → `set_option ... in` on the failing declarations (expect `coefConnectMap` and the degreewise-rfl reshape lemmas). The durable fix is an up-ℤ-native presentation of the folded complete-standard Hom family (state the ConnectData cochain complexes at `up ℤ` with @[simp] component lemmas) so no proof crosses the `(down ℤ).symm ≡ up ℤ` junction by defeq.",
+   "cause": "upstream",
+   "reason": "Statement-forced, Mathlib-only load-bearing set (seamcheck needs: ComplexShape.down', ComplexShape.up', ComplexShape.down, ComplexShape.up; needs_ours empty). The statement composes `homologyMap` of `(stdLinearYonedaIsoNaturalityEndpointCoind H B).hom` (a map in the `ComplexShape.up ℕ` category, the shape of `linearYonedaObj`) with `homologyMap` of `(NatIso.mapHomologicalComplex (resCoindYonedaIso B) (ComplexShape.down ℕ).symm).inv.app _` and `(restrictedStdLinearYonedaIsoNaturalityEndpoint H B).inv` (shape `(ComplexShape.down ℕ).symm`): the two `homology n` objects and category instances agree only after unfolding Mathlib's plain defs `ComplexShape.symm`/`down`/`up` (`(down ℕ).symm = up ℕ` is `rfl` at default transparency only), so the statement itself is ill-typed at `.implicit`. Same mechanism makes the flag-free `stdLinearYonedaIsoNaturalityEndpointCoind_hom : … .hom = 𝟙 _ := rfl` fail the re-check with exactly these needs. No `CFT` definition is load-bearing (the junction wrappers have verdicts: `stdLinearYonedaIsoNaturalityEndpointCoind`/`restrictedStdLinearYonedaIsoNaturalityEndpoint` api-lemma, `resCoindYonedaIso`/`csHomComplexIso` tagged). Without the flag the second `rw [HomologicalComplex.homologyMap_comp]` fails: `Tactic rewrite failed: Did not find an occurrence of the pattern HomologicalComplex.homologyMap (?φ ≫ ?ψ) ?i` (the composite `(stdLinearYonedaIsoNaturalityEndpointCoind H B).hom ≫ …` lives in the `up ℕ` category while `homologyMap_comp` is instantiated at `(down ℕ).symm`).",
+   "fix": "No removal at this layer without a statement change: an honest proof must cross the statement's own `(down ℕ).symm ≡ up ℕ` mixed spelling. Upstream: reducible `ComplexShape.symm` (or a Mathlib `ComplexShape.down_symm : (down α).symm = up α` used by `HomologicalComplex.op`/`mapHomologicalComplex` consumers). The CFT-side durable fix recorded before (an up-native ConnectData presentation) would change the statements of this module, which the port forbids.",
    "difficulty": "M",
    "test_now": false,
    "depends_on": [
     "CFT.Foundations.CompleteResolutionSeam"
    ],
-   "note": "derived-from-file-level"
+   "note": "Upgraded in place from `transparency-drift`/derived-from-file-level by task port-debt-foundations-shapirothetastdpresentation-1 (2026-10-08); resolved.",
+   "needs": [
+    "ComplexShape.symm",
+    "ComplexShape.down",
+    "ComplexShape.up"
+   ],
+   "tried": [
+    {
+     "fix": "drop the flag, keep the rw chain",
+     "outcome": "second `homologyMap_comp` rewrite: `Did not find an occurrence of the pattern HomologicalComplex.homologyMap (?φ ≫ ?ψ) ?i`",
+     "evidence": "lake build CFT.Foundations.ShapiroThetaStdPresentation, task port-debt-foundations-shapirothetastdpresentation-1"
+    },
+    {
+     "fix": "drop the flag, `rw [ThetaStdCoef_eq_naturalityEndpoint_inv]; exact (homologyMap_comp _ _ n).trans (congrArg (_ ≫ ·) (homologyMap_comp _ _ n))`",
+     "outcome": "compiles, but only relocates the seam (TechDebt Part II §8: the statement mixes spellings): seamcheck re-measured the row as an undeclared FAIL with the identical needs (ComplexShape.down', up', down, up; needs_ours empty), which would need a new `::upstream::` key; not landed — the declared flag is the honest record",
+     "evidence": "lake build + python3 dashboard/tools/seamcheck.py ... --out .lake/seams-exact.json CFT.Foundations.ShapiroThetaStdPresentation, task port-debt-foundations-shapirothetastdpresentation-1"
+    }
+   ],
+   "task": "port-debt-foundations-shapirothetastdpresentation-1",
+   "date": "2026-10-08"
   },
   "CFT.Foundations.ShapiroThetaStdPresentation::backward.isDefEq.respectTransparency=false::homologyMap_coefTransport_reindex_eq_naturalityEndpoint_inv": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `homologyMap_coefTransport_reindex_eq_naturalityEndpoint_inv` needs it. The file has zero Finsupp/MonoidAlgebra involvement (grep-verified); its declarations live entirely on `reshapeMap rfl` junctions where `(ComplexShape.down ℤ).symm` must be identified with `up ℤ`. `Theta_eq_coefTransportUp_comp` closes by termwise `rfl` across that junction, and `coefConnectMap`'s docstring records the whnf elaboration wall of comparing `completeStandardHomComplexRestrictedUp`'s reshaped `resFunctor` differential head-on — post-bump strict `instances`-transparency unification cannot unfold `ComplexShape.symm` or the ConnectData folds, so the bump sweep added the file-level flag.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: After the level-0 sweep (StandardResolution/Tate) lands, test plain removal; if it fails, narrow file-level → `set_option ... in` on the failing declarations (expect `coefConnectMap` and the degreewise-rfl reshape lemmas). The durable fix is an up-ℤ-native presentation of the folded complete-standard Hom family (state the ConnectData cochain complexes at `up ℤ` with @[simp] component lemmas) so no proof crosses the `(down ℤ).symm ≡ up ℤ` junction by defeq.",
+   "cause": "upstream",
+   "reason": "Statement-forced, Mathlib-only load-bearing set (seamcheck needs: ComplexShape.down', ComplexShape.up', ComplexShape.down, ComplexShape.up; needs_ours empty). The statement (RHS, identical to `homologyMap_ThetaStdCoef_eq_naturalityEndpoint_inv`'s after the `csHomComplexHomologyIsoPos` factor) composes `homologyMap` of `(stdLinearYonedaIsoNaturalityEndpointCoind H B).hom` (a map in the `ComplexShape.up ℕ` category, the shape of `linearYonedaObj`) with `homologyMap` of `(NatIso.mapHomologicalComplex (resCoindYonedaIso B) (ComplexShape.down ℕ).symm).inv.app _` and `(restrictedStdLinearYonedaIsoNaturalityEndpoint H B).inv` (shape `(ComplexShape.down ℕ).symm`): the two `homology n` objects and category instances agree only after unfolding Mathlib's plain defs `ComplexShape.symm`/`down`/`up` (`(down ℕ).symm = up ℕ` is `rfl` at default transparency only), so the statement itself is ill-typed at `.implicit`. Same mechanism makes the flag-free `stdLinearYonedaIsoNaturalityEndpointCoind_hom : … .hom = 𝟙 _ := rfl` fail the re-check with exactly these needs. No `CFT` definition is load-bearing (the junction wrappers have verdicts: `stdLinearYonedaIsoNaturalityEndpointCoind`/`restrictedStdLinearYonedaIsoNaturalityEndpoint` api-lemma, `resCoindYonedaIso`/`csHomComplexIso` tagged). Without the flag `rw [homologyMap_coefTransport_reindex, homologyMap_ThetaStdCoef_eq_naturalityEndpoint_inv]` leaves `unsolved goals` (the closing `rfl` cannot identify the two spellings at instance transparency).",
+   "fix": "No removal at this layer without a statement change: an honest proof must cross the statement's own `(down ℕ).symm ≡ up ℕ` mixed spelling. Upstream: reducible `ComplexShape.symm` (or a Mathlib `ComplexShape.down_symm : (down α).symm = up α` used by `HomologicalComplex.op`/`mapHomologicalComplex` consumers). The CFT-side durable fix recorded before (an up-native ConnectData presentation) would change the statements of this module, which the port forbids.",
    "difficulty": "M",
    "test_now": false,
    "depends_on": [
     "CFT.Foundations.CompleteResolutionSeam"
    ],
-   "note": "derived-from-file-level"
+   "note": "Upgraded in place from `transparency-drift`/derived-from-file-level by task port-debt-foundations-shapirothetastdpresentation-1 (2026-10-08); resolved. Inherits site 1's mixed-spelling statement; site 1's flag stays, so this one is not a consequence of an unfixed CFT definition.",
+   "needs": [
+    "ComplexShape.symm",
+    "ComplexShape.down",
+    "ComplexShape.up"
+   ],
+   "tried": [
+    {
+     "fix": "drop the flag (both flags dropped together and site 2 alone after site 1 compiled flag-free)",
+     "outcome": "`unsolved goals` after the rw chain: the residual equation differs only in the `(down ℕ).symm`/`up ℕ` spelling of the homology objects",
+     "evidence": "lake build CFT.Foundations.ShapiroThetaStdPresentation, task port-debt-foundations-shapirothetastdpresentation-1"
+    }
+   ],
+   "task": "port-debt-foundations-shapirothetastdpresentation-1",
+   "date": "2026-10-08"
   },
   "CFT.Foundations.StandardResolution::backward.isDefEq.respectTransparency=false::standardAug_comp_d": {
    "cause": "transparency-drift",

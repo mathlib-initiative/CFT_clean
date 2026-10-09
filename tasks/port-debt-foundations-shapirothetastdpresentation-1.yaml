@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-shapirothetastdpresentation-1
 title: 'Debt reduction: CFT/Foundations/ShapiroThetaStdPresentation.lean — 2 set_option, 0 erw: API-restate the two ℕ std-endpoint
   homology bridges'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'ShapiroThetaStdPresentation.lean (555 lines, port/cft) carries exactly 2 scoped core set_options — both `backward.isDefEq.respectTransparency
@@ -91,3 +91,32 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+  2026-10-08 (worker): both flags are statement-forced; kept and their SAME occurrence keys upgraded in place to
+  `cause: upstream` (needs ComplexShape.symm/down/up). No Lean change.
+  Counts before → after: set_option 2 → 2, erw 0 → 0, change 0 → 0. Hidden-ours rows before = after (8):
+  barCmpLift_eq_connectMap, homologyMap_coefTransport_reindex, ThetaStdCoef_eq_naturalityEndpoint_inv,
+  coefConnectMap_eq_connectMap, Theta_eq_coefTransportUp_comp, coefTransport_eq_connectMap,
+  barCmpLiftConnectMap_eq_connectMap, homologyMap_barCmpLift_reindex (seamcheck .lake/seams-before.json; Lean file untouched).
+  Per-site outcome:
+  | line | decl | outcome |
+  | 341 | homologyMap_ThetaStdCoef_eq_naturalityEndpoint_inv | upgraded (upstream: ComplexShape.symm/down/up) |
+  | 361 | homologyMap_coefTransport_reindex_eq_naturalityEndpoint_inv | upgraded (upstream: same) |
+  Evidence: both declared rows need only ComplexShape.down'/up'/down/up (needs_ours = []). The statements compose
+  homologyMap at shape `up ℕ` (stdLinearYonedaIsoNaturalityEndpointCoind.hom, typed in the linearYonedaObj category)
+  with homologyMap at `(down ℕ).symm`, so the statements themselves are ill-typed at .implicit; even the flag-free
+  `stdLinearYonedaIsoNaturalityEndpointCoind_hom := rfl` fails the re-check with the same needs. Flag-free attempts:
+  rw chain → "Did not find an occurrence of the pattern homologyMap (?φ ≫ ?ψ) ?i" (site 1), "unsolved goals" (site 2,
+  also with site 1 made flag-free); `exact (homologyMap_comp _ _ n).trans (congrArg (_ ≫ ·) (homologyMap_comp _ _ n))`
+  compiles for site 1 but seamcheck re-measured it as an undeclared FAIL with identical needs (relocation only) — not landed.
+  Group 3 (optional) tried: replacing `simp only [stdLinearYonedaIsoNaturalityEndpointCoind, restricted…]` by the
+  `_hom` api-lemma (`rw [_hom, Category.id_comp]` fails: `𝟙 _ ≫ ?f` not found, mixed shapes again; the componentwise
+  `ext x; simp only [_hom]; rfl` compiles but the row's needs_ours is unchanged, 6 defs) — reverted, nothing moved.
+  Lessons:
+  - Next time, before probing a respectTransparency flag on a `homologyMap` chain, check whether the *statement* composes
+    maps from two complex shapes (`linearYonedaObj` at `up ℕ` vs `mapHomologicalComplex (down ℕ).symm`): if a sibling
+    `:= rfl` lemma about the same iso already fails seamcheck with only ComplexShape.* needs, the seam is statement-forced
+    — upgrade the annotation to `upstream` and spend no budget (TechDebt Part II §8, "statement mixes spellings").
+  - Next time, watch for `Category.id_comp`/`homologyMap_comp` failing to match in such statements: the `𝟙`/composite is
+    elaborated in one shape's category and the lemma in the other's; the componentwise route compiles but moves nothing.
+  - Next time, edit `dashboard/annotations.json` with `json.loads` / `json.dumps(d, indent=1, ensure_ascii=False) + "\n"`:
+    it round-trips the file byte-identically (checked), so an in-place `occurrences` upgrade gives a minimal diff.

@@ -13179,11 +13179,17 @@
   "task": "port-debt-profinitecup-tatenegonepresentation-1",
   "date": "2026-10-08"
  },
- "CFT.ClassFormations.CofinalLayerHomTNNonposASideTransportRecon::maxHeartbeats=800000::cofinalNonposASideTransportRecon": {
-  "cause": "perf",
-  "needs": [],
-  "note": "Declared by port-source's per-declaration options. Measured 2026-10-09 by compiling copies with each option removed (`lake env lean .lake/t/Recon*.lean`): `maxHeartbeats 800000` load-bearing (200000: `timeout at whnf` at the declaration), `maxRecDepth 4000` load-bearing (`maximum recursion depth has been reached` at the `hstep` term, the `nakayamaTatePontryaginEquiv_coeffModuleIso_naturality` application checked against its ascribed type; both re-measured after the tag below, unchanged), `synthInstance.maxHeartbeats 100000` NOT load-bearing (dropped). Uncaptured row (seamcheck DEFAULT-FAIL, default_hb; its unminimised trace names 13 CFT constants). The ours-blocked probe FAILed at the ascribed `hstep` (`BLOCK_UNITS=4000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ClassFormations.CofinalLayerHomTNNonposASideTransportRecon CFT.ClassFormations.cofinalNonposASideTransportRecon`: `FAIL: LET …nakayamaTatePontryaginEquiv_coeffModuleIso_naturality …`, 120 s): `nakayamaTatePontryaginEquiv_coeffModuleIso_naturality` is stated at `Multiplicative.ofAdd ((coeffModuleTateHomMap … (residualCoeffReconIsoA …) i).hom (toAdd y))` and `hstep` at `AddEquiv.toMultiplicative (cofinalNonposGenuineAInputTransport …).toLinearEquiv.toAddEquiv y`, so the plain def `cofinalNonposGenuineAInputTransport` had to unfold. Fixed at the definition: `cofinalNonposGenuineAInputTransport` is now `@[implicit_reducible]` (a `Functor.mapIso` of the tagged `residualNonposHomCoeffReconGenuine`; verdict tagged). Re-probe after the tag: OK (same command, 1006 s) -- no CFT definition is load-bearing; the row is perf only.",
-  "task": "port-classformations-l66-1"
+ "CFT.ClassFormations.CofinalLayerHomTNNonposASideTransportRecon::upstream::cofinalNonposASideTransportRecon": {
+  "cause": "upstream",
+  "needs": [
+   "AddEquiv.toMultiplicative",
+   "CategoryTheory.Iso.toLinearEquiv",
+   "CategoryTheory.MonoidalClosed.pre",
+   "Rep.ihom",
+   "tateCohomologyFunctor"
+  ],
+  "note": "Replaces the former `maxHeartbeats=800000` perf row: both per-declaration options (`maxRecDepth 4000`, `maxHeartbeats 800000`) are gone since task port-debt-classformations-cofinallayerhomtnnonposasidetransportrecon-1, which made the proof genuinely cheaper (term-mode `Eq.trans` chain instead of whole-goal `rw`s, whose motive abstraction over the statement's inlined instance proofs cost ~50k heartbeats each; `set hVW` -> `have`; the 40-line `hstep` ascription -> a small route-(a) `rfl` on the tagged wrappers; proof elaboration 292k -> 73k heartbeat units, measured with `trace.profiler.useHeartbeats`). The `.implicit` re-check still fails as it did under the old flags: hidden, uncaptured row (seamcheck DEFAULT-FAIL, default_hb: the `.default` recording hits 400000 heartbeats at `isDefEq`, so its set is unminimised and names `residualCoeffReconIso`/`residualCoeffReconLinearEquiv`, both with api-lemma verdicts). The ours-blocked `.default` check is OK (`BLOCK_UNITS=1000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ClassFormations.CofinalLayerHomTNNonposASideTransportRecon CFT.ClassFormations.cofinalNonposASideTransportRecon`: `BLOCKOURS-DEFAULT ... OK`, 2026-10-09): no CFT definition is load-bearing. `needs` lists the non-convention Mathlib constants of the recorded set most plausibly load-bearing: the route-(a) `rfl` (`AddEquiv.toMultiplicative` of `Iso.toLinearEquiv` of the `MonoidalClosed.pre`-built transport) and the `Rep.ihom` / `tateCohomologyFunctor.obj` carrier spellings the naturality lemma is matched against.",
+  "task": "port-debt-classformations-cofinallayerhomtnnonposasidetransportrecon-1"
  },
  "CFT.ClassFormations.CofinalLayerHomTNPosApply::upstream::cofinalHomSidePosLayerPontryaginEquiv_apply_residual": {
   "cause": "upstream",

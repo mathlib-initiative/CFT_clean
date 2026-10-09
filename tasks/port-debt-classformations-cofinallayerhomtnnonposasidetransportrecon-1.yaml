@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-cofinallayerhomtnnonposasidetransportrecon-1
 title: 'Debt reduction: CofinalLayerHomTNNonposASideTransportRecon — 2 set_option, 0 erw: cheaper hstep proof, else record
   the missing maxRecDepth perf row'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Module CFT/ClassFormations/CofinalLayerHomTNNonposASideTransportRecon.lean carries exactly 2 scoped core set_options
@@ -102,3 +102,40 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "respectTransparency": 0, "heartbeats_or_recdepth": 2}.
+
+  2026-10-09 (worker): DONE — both sites REMOVED by a genuinely cheaper proof (group 1, extended).
+  Counts before -> after: scoped set_option 2 -> 0; erw 0 -> 0; change 0 -> 0; respectTransparency 0 -> 0.
+  Per-site outcome:
+    - site 80 `maxRecDepth 4000`: REMOVED. The recursion blow-up was the 40-line `hstep` ascription check
+      (`AddEquiv.toMultiplicative (cofinalNonposGenuineAInputTransport …)… y` vs the naturality lemma's
+      `Multiplicative.ofAdd ((coeffModuleTateHomMap … (residualCoeffReconIsoA …) i).hom (toAdd y))`). Replaced by a
+      small route-(a) equation `hT : … := rfl` (all wrappers tagged, so `.implicit`-clean) used via
+      `Eq.trans ?_ (congrArg _ hT).symm`, and the naturality lemma applied with explicit args via `Eq.trans`.
+    - site 81 `maxHeartbeats 800000`: REMOVED. hbprof.py timed out (>590 s with diagnostics), so profiled by hand with
+      `set_option trace.profiler true` + `trace.profiler.useHeartbeats true` + `threshold 1000000` on a scratch copy
+      under `.lake/t/`. Hot spots (raw/1000 = units): proof total 292k; `set hVW … with` 51k;
+      `rw [hT, naturality]` 58k; `rw [clause, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom]` 113k; final
+      `rw [pontryaginDualLayerCongr_mapIso_apply, show … from bridge]` 52k. Traced children of each rewrite summed to
+      ~3% of it: the cost is untraced kabstract/motive work over the goal, which carries the statement's inlined
+      `letI`/`haveI` instance proofs (convert/simp terms) at every instance slot. Fix: no whole-goal `rw` except a
+      final `rw [hψ]` on a small goal; `refine (DFunLike.congr_fun clause _).trans ?_`,
+      `(MonoidHom.comp_apply _ _ _).trans (congrArg (PontryaginDual.map _) ?_)`, `congrFun (MulEquiv.coe_toMonoidHom _)`,
+      `(pontryaginDualLayerCongr_mapIso_apply _ _ _).trans ?_`; `set hVW` -> `have hVW`. After: proof 73k, no options.
+      Also dropped the now-unneeded `hfresW`/`hfrresW` local instances.
+  seamcheck before: 1 row, declared (perf markers), DEFAULT-FAIL/uncaptured. After: 1 row, hidden, DEFAULT-FAIL
+  (default_hb), uncaptured, needs_ours superset [residualCoeffReconIso, residualCoeffReconLinearEquiv] (both api-lemma
+  verdicts); ours-blocked probe at 1M units OK (`BLOCKOURS-DEFAULT … OK`) -> hidden ours 0. The former
+  `maxHeartbeats=800000` perf row is REPLACED by `<Module>::upstream::cofinalNonposASideTransportRecon` (PORT_STANDARD
+  rule 6: the `.implicit` failure is Mathlib-only and pre-existing; it was riding on the perf row before).
+  sigdiff: `rule 5 OK`. Gate: see the contribution report.
+  Dead end: `exact congrArg (fun ψ => PontryaginDual.map (multiplicativeCtsHom …ψ.hom…) _) hψ` for the last step
+  timed out at 800000 (motive unification over the big goal); `rw [hψ]` on the reduced goal costs 30k.
+  Lessons:
+    - Next time a perf flag sits on a theorem whose statement inlines `letI`/`haveI` instance proofs, profile with
+      `trace.profiler.useHeartbeats` (threshold 1000000, no `diagnostics`; hbprof.py exceeded 590 s here): if a `rw`'s
+      traced children sum to a few % of it, the cost is kabstract/motive work over the inlined proofs, and a
+      `refine (lemma …).trans ?_` / `congrArg` chain removes it (here 292k -> 73k units, both flags gone).
+    - Watch for `set x := … with h` on such goals: it abstracts over the whole goal (51k units here); `have` suffices
+      for a Prop, proof irrelevance keeps later matching cheap.
+    - Next time a giant ascribed `have hstep : <40 lines> := lemma …` needs `maxRecDepth`, isolate the defeq into a
+      small `rfl` equation on just the differing subterm and chain with `Eq.trans`; the recursion depth goes away.

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l80-2
 title: "Port 1 Duality module(s), import level 80, slab 19: SeamZeroPSylowComapCtsMap"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l32-2, port-duality-l79-1, port-profinitecohomology-l30-1]
 summary: "Port 1 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,25 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10-05 (port-duality-l80-2 worker): ported `CFT/Duality/SeamZeroPSylowComapCtsMap.lean`; green, GATE PASS.
+  - Retired names: `fixedRep S.X₃ U₀` → `Rep.quotientToInvariants S.X₃ U₀` (map row `fixedRep`, §C4) at 4 sites.
+  - No file-level options in the source. Warnings fixed: `haveI`/`letI` → `have`/`let` for the in-proof instances,
+    `omit [TotallyDisconnectedSpace G] [Module.Finite ℤ S.X₁] [Module.Finite ℤ S.X₂] in` on the two theorems,
+    `show` → removed (proof repointed), unused lambda binder → `_`, the unused (statement-level) `hTgtπA` of the def
+    `seamZeroPSylowComapHom` silenced with `have _ := hTgtπA` in the body (TechDebt.md Part III binder-name rule).
+  - Seams: `seamZeroPSylowComapHom_coe` needed `CFT.Duality.seamZeroPSylowComapHom`; added the rfl API lemma
+    `seamZeroPSylowComapHom_apply_coe` (new declaration, no port-source homonym) and repointed; verdict file
+    `dashboard/definitions/CFT.Duality.seamZeroPSylowComapHom.json` (api-lemma). Remaining 3 failing theorems are
+    upstream-only (`LinearMap.toAddMonoidHom`; `ProfiniteGrp.ofFiniteGrp`/`FiniteGrp.of`/`Multiplicative` from the
+    `hTgtπA` binder type itself), left hidden as Mathlib-side.
+  - Continuity proof inside `seamZeroPSylowComapCtsMap` golfed from 46 to 35 lines (`hfun`+`rw` → `Continuous.congr`).
+  Lessons:
+  - Next time a statement mentions `limit.π (F ⋙ forget₂ FiniteGrp ProfiniteGrp) U a` with `a` in a CFT-defined
+    limit, expect every theorem carrying that binder to fail seamcheck on Mathlib-only `ProfiniteGrp.ofFiniteGrp`/
+    `FiniteGrp.of`/`Multiplicative`: that is the statement, not the proof — do not spend budget on it.
+  - Next time a `simp only [myDef, codRestrict_apply, …]` is used to dodge a def seam, check seamcheck again: the
+    rfl simp lemmas are applied definitionally and the def stays in `needs`; a `:= rfl` value lemma + `rw` is what
+    clears it (measured: `seamcheck … CFT.Duality.SeamZeroPSylowComapCtsMap`, needs_ours 2 with simp, 0 with rw).
+  - Next time `Continuous.congr fun x => …` needs a coercion of a subgroup element, write `x.1`, not
+    `(x : Additive …)` — the ascription fails against the not-yet-unified expected type.

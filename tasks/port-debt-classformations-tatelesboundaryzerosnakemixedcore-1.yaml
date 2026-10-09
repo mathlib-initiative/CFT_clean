@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-tatelesboundaryzerosnakemixedcore-1
 title: 'Debt reduction: TateLESBoundaryZeroSnakeMixedCore — 2 set_option, 0 erw: validate src-reconcile keep (upgrade same
   key), reduce-or-annotate tgt-reconcile cokernel seam'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Module has 2 scoped core set_options (both `backward.isDefEq.respectTransparency false`, lines 87 and 202) on the
@@ -93,3 +93,34 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-07). Outcome: both flags KEPT as validated upstream seams (no fake reduction).
+  Counts before/after: set_option core 2 -> 2; erw 0 -> 0; change 0 -> 0; seamcheck fail_declared 2 -> 2,
+  fail_hidden 0 -> 0, hidden_needs_ours 0 -> 0. sigdiff unchanged (no statement touched).
+
+  | site | decl | outcome | needs (seamcheck) | local-irreducible test |
+  |---|---|---|---|---|
+  | L87 | unMixedSnakeSrcReconcile | kept; SAME key upgraded (note appended, task/date added) | truncated row (captured false, whnf heartbeat timeout), needs_ours [] | 10-def closure irreducible: exit 0 with marker; without: `rw [kernel.lift_ι]` + `simp only` fail |
+  | L202 | unMixedSnakeTgtReconcile | kept; ONE fresh key `...::unMixedSnakeTgtReconcile` (cause upstream) | [ShortComplex.π₁, ShortComplex.homMk] (was [π₁, Hom.id, homMk]) | 9-def closure irreducible: exit 0 with marker; without: `← Category.assoc` in `hcomp` fails |
+
+  Group B detail: `hRHS` builds without the marker (it is the downstream `cokernelπ_τ₁_comp_unSnakeL₃X₁Iso_hom`,
+  itself unmarked) but stays an `.implicit` failure (π₁ + homMk); the marker is load-bearing only for `hcomp`,
+  whose rewrite goes through the body of `unMixedSnakeTargetComparison` (`iso.hom ≫ cokernel.desc f.τ₁`, middle
+  object `cokernel (π₁.map f)` vs `cokernel f.τ₁`). `normVertUN_τ₁` cannot be used: it would have to rewrite inside
+  the dependent `cokernel`/`HasCokernel` type. Honest gain: `simp only [ShortComplex.id_τ₁, Category.id_comp]`
+  -> `rw [unMixedSnakeHomU_f₂, ShortComplex.id_τ₁, Category.id_comp]` dropped `ShortComplex.Hom.id` from the
+  load-bearing set. No verdict files written: `unMixedSnakeTargetComparison`/`unResidualNorm` are not in `needs`.
+  Real fix would be redefining `unSnakeL₃X₁Iso`/`unMixedSnakeTargetComparison` via
+  `cokernelIsoOfEq (ShortComplex.π₁_map …)`, which breaks their rfl-consumers downstream; not attempted.
+
+  Lessons:
+  - Next time, run scratch Lean files with the lakefile's leanOptions (`lake env lean -DmaxSynthPendingDepth=3 f.lean`):
+    plain `lake env lean` on an unchanged CFT module fails with a spurious `Type mismatch` and looks like a broken
+    elaboration test.
+  - Next time, enumerate the plain-CFT closure with a small MetaM `#eval` (walk `getUsedConstants`, expand through
+    non-`semireducible`/instance `CFT.*` defs, stop at plain ones) instead of copying an old annotation's list:
+    the list here had shrunk from 12 to 10 because two defs were tagged since.
+  - Next time, check the cheap `simp only [rfl-lemma]` -> `rw [rfl-lemma]` swap on a declared seam: dsimp-style rfl
+    steps leave the defeq in the term (here `ShortComplex.Hom.id`), `rw` makes it an honest `Eq.mpr` step.
+  - Watch for: a marker the build needs for one `have` while a sibling `have` merely fails `.implicit`; deleting the
+    marker after fixing the first just relocates the second into a hidden seam (PORT_STANDARD rule 6).

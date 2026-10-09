@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l82-1
 title: "Port 6 Duality module(s), import level 82, slab 20: GeneralBijectivityOnePrimaryDeltaSquare, GeneralBijectivityPosBoundaryDeltaSquare, GeneralBijectivityPosPrimaryDeltaSquare, GeneralBijectivityPosPrimaryRows, GeneralBijectivityPosReduction, OneFunctorialitySquares"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l50-2, port-classformations-l50-3, port-duality-l54-3, port-duality-l55-2, port-duality-l56-2, port-duality-l72-1, port-duality-l79-1, port-duality-l80-1, port-duality-l81-1, port-duality-l81-2]
 summary: "Port 6 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 20; per-definition attempt budget: 25 tool calls)."
@@ -60,3 +60,32 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10-09 (worker, worktree_000704): all six modules ported, green, gate-clean.
+  - Retired names: `CFT.Foundations.tateδ` → `TateCohomology.δ` (map row, OnePrimaryDeltaSquare). Deprecated `dif_neg`/`dif_pos`
+    → `dite_eq_right`/`dite_eq_left` (drop-in).
+  - Deleted as dead: both `attribute [local instance 100000] Rep.hV2` (OnePrimaryDeltaSquare), all four per-declaration
+    `set_option backward.isDefEq.respectTransparency.types false in` (OnePrimaryDeltaSquare ×2, OneFunctorialitySquares ×2) and
+    their BUMP comments; the one `erw` (OnePrimaryDeltaSquare, `tateProfiniteδSeam_seamCompactProj`) is a plain `rw`.
+  - Tagged @[implicit_reducible] (transparent wrappers): `ladderMapF1Pos`/`F3Pos`/`F4Pos` (GeneralBijectivityPosPrimary, landed
+    module; siblings of the already-tagged `ladderMapF2Pos`), `dualRaisedHom`, `ThetaResolutionVerticalsPos.ladderMapGrhoRaised`.
+    Also `ladderMapF2One` (GeneralBijectivityOnePrimaryRows, landed): the only load-bearing definition of the uncaptured
+    `ladderThetaOne_ladderMapF2One_apply{,_lc}` rows (ours-blocked check FAIL → OK with `--assume` of it alone).
+  - API: `ppCast_rfl` (new rfl-lemma, PosPrimaryRows); `thetaGeTwoPrimaryMap_apply_apply` used in PosReduction; `dualRaised` /
+    `dualRaisedEquiv` unfolded by equation lemma in consumers. Verdict files under dashboard/definitions/ for each.
+  - Declared seams (eTgtRaised, verdict cited): PosPrimaryDeltaSquare `dualRaisedHom_apply`, `ladderMapGrhoRaised_dualRaisedHom`.
+  - OneFunctorialitySquares `thetaOneFunctorialitySquare_{iota,j}` and OnePrimaryDeltaSquare's `ladderThetaOne…`/
+    `tateδUnbounded_zero…` rows are uncaptured with a large `needs` superset; the ours-blocked check
+    (`--uncaptured-ours-check-units 1000000`) is what decides them (OK = no ours seam).
+  - Extracted `compLeft_bijective_of_bijective` (PosReduction) from the 77-line `thetaGeTwoPrimaryTargetDual_bijective`.
+  - Unused statement binders `hC hdiv hpG hCp` of `thetaGeTwoPrimaryMap_bijective_of_quotient` kept (statement text), silenced
+    with `have _ := h` (TechDebt.md Part II note at line ~3229) — listed for Edison.
+  Lessons:
+  - Next time, delete port-source's per-declaration `respectTransparency.types false` lines and `Rep.hV2` local-instance pins
+    before reading any error: in this chunk all six were dead and one `erw` became `rw` with them gone.
+  - Next time an uncaptured seamcheck row lists a long `needs` superset with `ours` constants, run
+    `seamcheck.py --cache none --uncaptured-ours-check-units 1000000 <Module>` before spending budget: `--assume` what-ifs on an
+    uncaptured row stay uncaptured and tell nothing, the ours-blocked check (OK/FAIL) is the decider the gate uses. On a FAIL row,
+    `--upstream superset-ours --assume <one def>` per candidate isolates the load-bearing definition (~7 min per run here).
+  - Next time a `ppCast`/`dualRaised`-style `subst`-built cast is load-bearing, add an rfl `_rfl` lemma at the reflexive degree and
+    `rw` it after `subst` (once per distinct instance: X- and Y-casts need two rewrites); `simp [cast_def]` leaves the seam.

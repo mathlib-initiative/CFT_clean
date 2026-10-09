@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.thetaGeTwoPrimaryMap",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "in `thetaGeTwoPrimaryMap_bijective_of_quotient` replace the `change thetaGeTwoCts … = thetaGeTwoCts …` (unfolding `thetaGeTwoPrimaryMap`) with `change θQ x (φ y) = θA (cI x) y` (only Mathlib's `compLeft`, which has no evaluation lemma) followed by `rw [hθQ, hθA, thetaGeTwoPrimaryMap_apply_apply, thetaGeTwoPrimaryMap_apply_apply]` (existing API, CFT/Duality/Abstract.lean)",
+   "outcome": "needs_ours empty for the theorem",
+   "evidence": "seamcheck CFT.Duality.GeneralBijectivityPosReduction (.lake/seams2-*.json)"
+  }
+ ],
+ "reason": "Structure-valued def with an `_apply_apply` rfl lemma; consumers use the lemma.",
+ "task": "port-duality-l82-1",
+ "date": "2026-10-09"
+}

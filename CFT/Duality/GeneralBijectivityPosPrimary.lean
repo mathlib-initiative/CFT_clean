@@ -594,6 +594,9 @@ variable {B₁ B₂ B₃ : Rep ℤ G} (S : LevelCompactSES B₁ B₂ B₃) (p : 
 /-- **Ladder upper map `f₁`** (`dual:abstract`(ii) Step 3): the same-degree map
 `Θ^{i-1}(B₂)(p) → Θ^{i-1}(B₃)(p)`, the `p`-primary restriction of `S.mapj (i-1)`. -/
 -- blueprint.tex dual:abstract (ii) Step 3 (upper map f₁ = (mapj (i-1))(p))
+-- Transparent wrapper (`primaryComponentMap` of a known LES map), tagged so consumers see
+-- through it at `.implicit` (as `ladderMapF2Pos`).
+@[implicit_reducible]
 noncomputable def ladderMapF1Pos (i : ℤ) :
     AddCommGroup.primaryComponent (↥(tateProfinite B₂ (i - 1))) p →+
       AddCommGroup.primaryComponent (↥(tateProfinite B₃ (i - 1))) p :=
@@ -623,6 +626,9 @@ noncomputable def ladderMapF2Pos
 /-- **Ladder upper map `f₃`** (`dual:abstract`(ii) Step 3): the same-degree map
 `Θ^i(B₁)(p) → Θ^i(B₂)(p)`, the `p`-primary restriction of `S.mapι i`. -/
 -- blueprint.tex dual:abstract (ii) Step 3 (upper map f₃ = (mapι i)(p))
+-- Transparent wrapper (`primaryComponentMap` of a known LES map), tagged so consumers see
+-- through it at `.implicit` (as `ladderMapF2Pos`).
+@[implicit_reducible]
 noncomputable def ladderMapF3Pos (i : ℤ) :
     AddCommGroup.primaryComponent (↥(tateProfinite B₁ i)) p →+
       AddCommGroup.primaryComponent (↥(tateProfinite B₂ i)) p :=
@@ -631,6 +637,9 @@ noncomputable def ladderMapF3Pos (i : ℤ) :
 /-- **Ladder upper map `f₄`** (`dual:abstract`(ii) Step 3): the same-degree map
 `Θ^i(B₂)(p) → Θ^i(B₃)(p)`, the `p`-primary restriction of `S.mapj i`. -/
 -- blueprint.tex dual:abstract (ii) Step 3 (upper map f₄ = (mapj i)(p))
+-- Transparent wrapper (`primaryComponentMap` of a known LES map), tagged so consumers see
+-- through it at `.implicit` (as `ladderMapF2Pos`).
+@[implicit_reducible]
 noncomputable def ladderMapF4Pos (i : ℤ) :
     AddCommGroup.primaryComponent (↥(tateProfinite B₂ i)) p →+
       AddCommGroup.primaryComponent (↥(tateProfinite B₃ i)) p :=

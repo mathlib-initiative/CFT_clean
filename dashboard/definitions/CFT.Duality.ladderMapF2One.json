@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.ladderMapF2One",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on `ladderMapF2One` (CFT/Duality/GeneralBijectivityOnePrimaryRows.lean; body `((tateδUnbounded … 0 ≫ eqToHom _).hom.toAddMonoidHom.comp (eSrc₃.toAddMonoidHom.comp (…).subtype)).codRestrict _ (proof)`)",
+   "outcome": "the uncaptured rows `ladderThetaOne_ladderMapF2One_apply{,_lc}` (GeneralBijectivityOnePrimaryDeltaSquare) pass the ours-blocked check; full build green",
+   "evidence": "seamcheck --cache none --upstream superset-ours --uncaptured-ours-check-units 1000000 on CFT.Duality.GeneralBijectivityOnePrimaryDeltaSquare: blockours FAIL with no assumption (gate run); OK with --assume CFT.Duality.ladderMapF2One alone (.lake/wi5.json); still FAIL with --assume CFT.ProfiniteCohomology.tateProfinite alone (.lake/wi6.json)"
+  }
+ ],
+ "reason": "Transparent wrapper: `codRestrict` of a composite of known maps with a Prop membership argument; sibling of the already-tagged `ladderMapF2Pos`.",
+ "task": "port-duality-l82-1",
+ "date": "2026-10-09"
+}

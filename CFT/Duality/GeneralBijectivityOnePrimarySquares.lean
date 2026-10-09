@@ -216,8 +216,20 @@ theorem ladderMapGrhoOnePrimaryDisc_eq_ladderMapGrhoNonposPrimary {R F : Rep ℤ
     (ρ : R ⟶ F) (n : ℤ) (p : ℕ) :
     ladderMapGrhoOnePrimaryDisc ρ n p = ladderMapGrhoNonposPrimary ρ n p := rfl
 
+/-- The seam degree-`0` vertical `ladderThetaFZero` *is* the `i ≤ 0` `p`-primary
+vertical `ladderThetaFNonposPrimary` of the forgetful bundle `V.toNonposPrimaryZero`
+(both `thetaLeZeroPrimaryMap F C … 0 (le_refl 0) V.hlcF V.eSrc0F`). Definitional; the
+bridge consumers rewrite with. -/
+theorem ladderThetaFZero_eq_ladderThetaFNonposPrimary :
+    V.ladderThetaFZero = V.toNonposPrimaryZero.ladderThetaFNonposPrimary := rfl
+
+/-- The seam degree-`0` vertical `ladderThetaRZero` *is* the `i ≤ 0` `p`-primary
+vertical `ladderThetaRNonposPrimary` of the forgetful bundle `V.toNonposPrimaryZero`.
+Definitional; the bridge consumers rewrite with. -/
+theorem ladderThetaRZero_eq_ladderThetaRNonposPrimary :
+    V.ladderThetaRZero = V.toNonposPrimaryZero.ladderThetaRNonposPrimary := rfl
+
 open MonoidalCategory in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-`0` `j`-rung functoriality square of the seam `p`-primary five-lemma
 ladder** (`dual:abstract`(ii) Step 3 / `prop:profinite-cup-compat`(ii); the
 non-connecting rung `Θ⁰(F) → Θ⁰(R)` at the seam degree-`0` `i ≤ 0` node, `sq₁`):
@@ -252,9 +264,9 @@ theorem ladderSquareJZeroOne
   have hF1 : ladderMapF1One S p V.eSrc0F V.eSrc0R u
       = ladderMapF4NonposPrimary S p 0 (le_refl 0) V.hlcF V.hlcR V.eSrc0F V.eSrc0R u := by
     apply Subtype.ext
-    simp only [ladderMapF4NonposPrimary, sylowComapUpperRestrict_coe, ladderMapF1One_coe,
-      LinearMap.toAddMonoidHom_coe]
-  rw [hF1, ladderMapGrhoOnePrimaryDisc_eq_ladderMapGrhoNonposPrimary]
+    rw [ladderMapF1One_coe, ladderMapF4NonposPrimary_coe, LinearMap.toAddMonoidHom_coe]
+  rw [hF1, ladderMapGrhoOnePrimaryDisc_eq_ladderMapGrhoNonposPrimary,
+    ladderThetaFZero_eq_ladderThetaFNonposPrimary, ladderThetaRZero_eq_ladderThetaRNonposPrimary]
   exact ThetaResolutionVerticalsNonposPrimary.ladderSquareJNonposPrimary
     V.toNonposPrimaryZero S hSj u
 

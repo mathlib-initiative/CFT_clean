@@ -4,11 +4,11 @@
  "tried": [
   {
    "fix": "added `ladderMapGrhoOnePrimaryDisc_eq_ladderMapGrhoNonposPrimary` (`:= rfl`) in GeneralBijectivityOnePrimarySquares and `rw` with it in ladderSquareJZeroOne (alongside the existing `ladderMapGrhoOnePrimaryDisc_apply`)",
-   "outcome": "ladderSquareJZeroOne builds without its marker",
-   "evidence": "lake build CFT.Duality.GeneralBijectivityOnePrimarySquares green"
+   "outcome": "ladderSquareJZeroOne is no longer a seam on ours (marker and annotation removed; with `ladderThetaFZero/RZero_eq_ladderThetaF/RNonposPrimary` bridges, needs_ours [])",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams_sq2.json CFT.Duality.GeneralBijectivityOnePrimarySquares: hidden_needs_ours 0"
   }
  ],
  "reason": "`compLeft` of a structure literal (as ladderMapGrhoNonposPrimary, verdict api-lemma, task port-duality-l77-1); the bridge lemma is the consumer API.",
  "task": "port-duality-l83-1",
- "date": "2026-10-09"
+ "date": "2026-10-10"
 }

@@ -4,11 +4,16 @@
  "tried": [
   {
    "fix": "added `ladderMapF1One_coe` (`:= rfl`, value of the `codRestrict`) in GeneralBijectivityOnePrimaryRows; repointed `exactU₂One` (was `change …; rw [apply_symm_apply]`) and `ladderSquareJZeroOne`'s `hF1` (was `simp only [ladderMapF1One, codRestrict_apply, …]`) to it",
-   "outcome": "ladderSquareJZeroOne builds without its marker; exactU₂One's remaining row is uncaptured (implicit check times out at whnf), see the task notes",
-   "evidence": "lake build of both modules green; seamcheck .lake/seams3.json"
+   "outcome": "first round used it inside `simp only [ladderMapF4NonposPrimary, sylowComapUpperRestrict_coe, ladderMapF1One_coe, …]`: simp applies the rfl lemma as a dsimp step, so ladderSquareJZeroOne still needed ladderMapF1One (.lake/port-seams.json needs_ours) and kept its marker",
+   "evidence": "gate seamcheck .lake/port-seams.json (commit e678698)"
+  },
+  {
+   "fix": "`hF1` rewritten as `rw [ladderMapF1One_coe, ladderMapF4NonposPrimary_coe, LinearMap.toAddMonoidHom_coe]`; ladderSquareJZeroOne marker and annotation removed",
+   "outcome": "seam removed: ladderMapF1One no longer in any needs set; exactU₂One captured with needs_ours []",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams_sq1.json CFT.Duality.GeneralBijectivityOnePrimarySquares (ladderSquareJZeroOne needs_ours lost ladderMapF1One/sylowComapUpperRestrict/ladderMapF4NonposPrimary); .lake/seams_ex.json for GeneralBijectivityOnePrimaryExactRows"
   }
  ],
- "reason": "`AddMonoidHom.codRestrict` with a membership proof: not a wrapper; the coercion lemma is the consumer API.",
+ "reason": "`AddMonoidHom.codRestrict` of a composite of known maps with a membership proof. The same shape as `ladderMapF2One`, which port-duality-l82-1 tagged; here the coercion lemma already removes every consumer seam, so it is the API and no tag was added.",
  "task": "port-duality-l83-1",
- "date": "2026-10-09"
+ "date": "2026-10-10"
 }

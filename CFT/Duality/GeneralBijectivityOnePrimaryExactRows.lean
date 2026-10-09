@@ -161,8 +161,7 @@ theorem exactU₂One :
   · ext a
     simp only [AddMonoidHom.comp_apply, AddMonoidHom.coe_ofClass]
     rw [ladderMapF1One_coe, seamSrcEquiv_coe, seamSrcEquiv_coe, AddEquiv.apply_symm_apply,
-      pPrimaryMap_coe]
-    rfl
+      pPrimaryMap_coe, LevelCompactSES.mapj]
   · ext a
     simp only [AddMonoidHom.comp_apply, AddMonoidHom.coe_ofClass, AddEquiv.refl_apply]
     -- `rw`, not `simp only`: the `rfl` lemmas below would be applied as `dsimp` steps,

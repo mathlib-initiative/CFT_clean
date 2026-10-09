@@ -1,14 +1,14 @@
 {
  "definition": "CFT.Duality.ladderMapF2One",
- "verdict": "api-lemma",
+ "verdict": "tagged",
  "tried": [
   {
-   "fix": "added `ladderMapF2One_coe` (`:= rfl`) and `ladderMapF2One_coe_eq_tateδ0Gen` (via `tateδUnbounded_zero`, `eqToHom_trans`, `eqToHom_refl`) in GeneralBijectivityOnePrimaryRows; repointed the two `change …; rw [apply_symm_apply]; rfl` squares of exactU₂One / exactU₃One to `simp only [ladderMapF2One_coe_eq_tateδ0Gen, seamSrcEquiv_coe, tateδ0pGen_coe, …]`",
-   "outcome": "the `rfl` across `tateδUnbounded … 0 ≫ eqToHom _` vs `tateδ0Gen` is gone from both proofs",
-   "evidence": "lake build CFT.Duality.GeneralBijectivityOnePrimaryExactRows green"
+   "fix": "@[implicit_reducible] on `ladderMapF2One` (CFT/Duality/GeneralBijectivityOnePrimaryRows.lean; body `((tateδUnbounded … 0 ≫ eqToHom _).hom.toAddMonoidHom.comp (eSrc₃.toAddMonoidHom.comp (…).subtype)).codRestrict _ (proof)`)",
+   "outcome": "the uncaptured rows `ladderThetaOne_ladderMapF2One_apply{,_lc}` (GeneralBijectivityOnePrimaryDeltaSquare) pass the ours-blocked check; full build green",
+   "evidence": "seamcheck --cache none --upstream superset-ours --uncaptured-ours-check-units 1000000 on CFT.Duality.GeneralBijectivityOnePrimaryDeltaSquare: blockours FAIL with no assumption (gate run); OK with --assume CFT.Duality.ladderMapF2One alone (.lake/wi5.json); still FAIL with --assume CFT.ProfiniteCohomology.tateProfinite alone (.lake/wi6.json)"
   }
  ],
- "reason": "`codRestrict` of a recast connecting map: not a wrapper; the coercion lemmas are the consumer API.",
- "task": "port-duality-l83-1",
+ "reason": "Transparent wrapper: `codRestrict` of a composite of known maps with a Prop membership argument; sibling of the already-tagged `ladderMapF2Pos`.",
+ "task": "port-duality-l82-1",
  "date": "2026-10-09"
 }

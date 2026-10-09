@@ -4,11 +4,11 @@
  "tried": [
   {
    "fix": "@[implicit_reducible] (structure literal copying every field of `V` unchanged into `ThetaResolutionVerticalsNonposPrimary … 0 (le_refl 0)`)",
-   "outcome": "ladderSquareJZeroOne's final `exact ladderSquareJNonposPrimary V.toNonposPrimaryZero S hSj u` now sees the projections at .implicit; together with the ladderMapF1One/ladderMapGrhoOnePrimaryDisc API lemmas the inherited `respectTransparency.types false` marker was removed",
-   "evidence": "lake build CFT.Duality.GeneralBijectivityOnePrimarySquares green without the marker; seamcheck before needs_ours contained toNonposPrimaryZero"
+   "outcome": "ladderSquareJZeroOne's final `exact ladderSquareJNonposPrimary V.toNonposPrimaryZero S hSj u` sees the projections at .implicit; with the ladderMapF1One_coe / ladderMapGrhoOnePrimaryDisc / ladderThetaF/RZero bridge lemmas used by `rw`, the theorem has needs_ours [] and its marker is removed",
+   "evidence": "lake build CFT.Duality.GeneralBijectivityOnePrimarySquares green without the marker; seamcheck .lake/seams_sq2.json hidden_needs_ours 0"
   }
  ],
  "reason": "Forgetful relabel bundle (field-for-field copy): a transparent wrapper.",
  "task": "port-duality-l83-1",
- "date": "2026-10-09"
+ "date": "2026-10-10"
 }

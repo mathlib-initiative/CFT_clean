@@ -79,7 +79,26 @@ notes: |
     thetaOnePrimaryMap_bijective_of_quotient).
   - Follow-up idea (not filed): a 'range membership through comap incarnations' lemma would shorten
     mem_range_/exact_seamZeroPSylowComapCtsMap_at_A/_at_R in PosBoundaryRows.
+  Session 2 (2026-10-10, reviewer round 1):
+  - Restored dashboard/definitions/CFT.Duality.ladderMapF2One.json byte-for-byte from port/cft (port-duality-l82-1's
+    `tagged` record; session 1 had overwritten it). The definition keeps its l82-1 tag. This task added the consumer
+    lemmas `ladderMapF2One_coe` and `ladderMapF2One_coe_eq_tateδ0Gen` (GeneralBijectivityOnePrimaryRows), used by `rw`
+    in exactU₂One/U₃One.
+  - ladderSquareJZeroOne: `hF1` now `rw [ladderMapF1One_coe, ladderMapF4NonposPrimary_coe, LinearMap.toAddMonoidHom_coe]`
+    (was `simp only`), and the new rfl bridges `ladderThetaFZero_eq_ladderThetaFNonposPrimary` /
+    `ladderThetaRZero_eq_ladderThetaRNonposPrimary` (OnePrimarySquares) are rewritten before the final `exact`.
+    needs_ours is now [] (the remaining failing step is the Mathlib-only `ihom` mismatch in `hSj`, like
+    ladderSquareJBoundary), so the marker and its annotation are removed. ladderMapF1One stays `api-lemma` (the coe
+    lemma clears every consumer). It has the same shape as the tagged ladderMapF2One but was not tagged.
+  - exactU₂One: the terminal `rfl` was `S.mapj 0 = tateLESMapj …`; it is now closed by `rw [LevelCompactSES.mapj]`.
+  - Declared seams still carried by this task: exactU₂/U₃NonposPrimary, exactL₂NonposPrimary, exact_sylowComapUpperRestrict,
+    mem_range_/exact_seamZeroPSylowComapCtsMap_at_A, thetaOneCts_qStar_compat.
   Lessons:
+  - Next time a declared seam's needs set is a superset (`needs_ours_superset: true`), remove the `simp only` rfl-lemma
+    steps first and re-run seamcheck on the module alone. The minimised set then names the real definitions. Here it
+    went from 8 ours to 2 (ladderThetaF/RNonposPrimary), and an rfl bridge lemma used by `rw` cleared those.
+  - Never rewrite a `dashboard/definitions/*.json` that another task wrote. Cite it, and put your new API lemmas in the
+    task notes.
   - Next time a `:= rfl` coercion lemma (`seamSrcEquiv_coe`, `ladderMapF1One_coe`) is meant to remove a seam, use it
     with `rw`, not `simp only`: simp applies rfl lemmas as dsimp steps, so the definition still unfolds by defeq and
     the gate's ours-blocked check fails (`ARG AddEquiv.apply_symm_apply … ≠ … seamSrcEquiv …`).

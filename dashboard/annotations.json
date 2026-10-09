@@ -11451,14 +11451,17 @@
   ],
   "note": "Load-bearing set Mathlib-only (seamcheck: LinearMap.toAddMonoidHom, CharacterModule). Without the marker `rw [AddMonoidHom.comp_apply]` fails (`Did not find an occurrence of the pattern (AddMonoidHom.comp ?g ?f) ?x`): the `CharacterModule` value of `nakayamaTateDualIso` composed with `(…).hom.toAddMonoidHom` is typed at `CharacterModule M` (a plain Mathlib def for `M →+ AddCircle`) and only unfolds to an `AddMonoidHom` under the flag (task port-classformations-l55-1)."
  },
- "CFT.ClassFormations.PontryaginLimitColimit::backward.isDefEq.respectTransparency.types=false::tateProfiniteLayerPontryaginDualComparison_surjective": {
+ "CFT.ClassFormations.PontryaginLimitColimit::upstream::tateProfiniteLayerPontryaginDualComparison_surjective": {
   "cause": "upstream",
   "needs": [
    "PontryaginDual",
+   "PontryaginDual.instFunLikeCircle",
    "PontryaginDual.map",
-   "Additive"
+   "ContinuousMonoidHom.compLeft"
   ],
-  "note": "Load-bearing set Mathlib-only after tagging this module's wrappers (seamcheck: PontryaginDual, PontryaginDual.map, Additive, ContinuousMonoidHom.comp/compLeft, PontryaginDual.instFunLikeCircle). Without the marker `rw [tateProfiniteLayerPontryaginDualComparison_ι_apply]` fails to match: the colimit element `Additive.ofMul ψ'` is typed at `Additive (PontryaginDual …)` while `(layerPontryaginDualFunctor …).obj (op U)` is `AddCommGrpCat.of (Additive (PontryaginDual …))`, a Mathlib carrier seam (task port-classformations-l55-1)."
+  "note": "RELOCATED (PORT_STANDARD rule 6) from the former `backward.isDefEq.respectTransparency.types=false` marker, removed in task port-debt-classformations-pontryaginlimitcolimit-1: the marker was only needed because `Additive.ofMul ψ'` elaborated against the expected carrier `↥((layerPontryaginDualFunctor …).obj (op U))` with `α := ↥(… .obj (op U))` (unfolding `Additive` at default transparency); pinning `(α := PontryaginDual (Multiplicative …))` makes `rw [tateProfiniteLayerPontryaginDualComparison_ι_apply]` match without the flag, and `Additive` left the load-bearing set. The proof still fails the `.implicit` re-check on Mathlib-only constants (seamcheck needs: PontryaginDual.map, PontryaginDual, PontryaginDual.instFunLikeCircle._aux_1, ContinuousMonoidHom.comp, ContinuousMonoidHom.compLeft): the inner `key` step `exact hψ v` identifies the derived `PontryaginDual` `FunLike` coercion of the structure literal `ψ'` with `ψ`'s `MonoidHom` coercion, and `PontryaginDual`/`PontryaginDual.map` (`f.compLeft Circle`) are plain Mathlib defs with no bridging coe lemma (Mathlib's own `PontryaginDual.map_apply` is `rfl`). Rewriting with `← ContinuousMonoidHom.coe_toMonoidHom ψ'` fails (`Did not find an occurrence of the pattern ↑ψ'`: the coercion is `PontryaginDual.instFunLikeCircle`, not the `ContinuousMonoidHom` one). Roadmap: an upstream `PontryaginDual.coe_mk`/`coe_toContinuousMonoidHom` simp lemma.",
+  "task": "port-debt-classformations-pontryaginlimitcolimit-1",
+  "date": "2026-10-09"
  },
  "CFT.Duality.TateLESDeltaRungPosSquare::backward.isDefEq.respectTransparency.types=false::thetaGeTwoDeltaLadderRung": {
   "cause": "upstream",

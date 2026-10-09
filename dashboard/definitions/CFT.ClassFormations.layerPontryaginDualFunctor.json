@@ -6,6 +6,11 @@
    "fix": "`@[implicit_reducible]` in CFT/ClassFormations/PontryaginLimitColimit.lean",
    "outcome": "works: transparent wrapper: `Functor.mk` of `AddCommGrpCat.of`/`PontryaginDual.map` of known maps",
    "evidence": "seamcheck CFT.ClassFormations.PontryaginLimitColimit (.lake/seams.json before, .lake/seams2.json after): hidden ours 2 -> 0 (tateProfiniteLayerPontryaginDualComparison_ι_apply now needs only MonoidHom.toAdditive; ..._injective only Mathlib constants); lake build green, 0 warnings"
+  },
+  {
+   "fix": "drop `set_option maxRecDepth 4000 in` on the definition; prove `map_id`/`map_comp` with `refine AddCommGrpCat.ext fun x => ?_` + `rw [AddCommGrpCat.ofHom_apply, …, MonoidHom.toAdditive_apply_apply]` + `Additive.toMul.injective (PontryaginDual.ext …)` instead of `ext x` + `change` bridges (task port-debt-classformations-pontryaginlimitcolimit-1, 2026-10-09)",
+   "outcome": "works: flag removed, default maxRecDepth 512 suffices. Driver was NOT the `change` bridges nor the carrier per se: a bare `ext x` on the `AddCommGrpCat.of (Additive (PontryaginDual …))` hom keeps re-applying an ext lemma through the `Additive` wrapper (trace shows the goal `Additive.toMul (Additive.toMul (…)) …` nested dozens deep) until the depth limit; the `FiniteGrp` sibling has no `Additive` wrapper, so its `ext χ` terminates",
+   "evidence": "`lake env lean CFT/ClassFormations/PontryaginLimitColimit.lean` without the flag on the original text: `maximum recursion depth has been reached` at both `ext`/`change` sites; with `trace_state` after `ext x` the goal is a deep `Additive.toMul` tower; final text compiles with no flag, 0 warnings; seamcheck: no new FAIL row"
   }
  ],
  "reason": "transparent wrapper: `Functor.mk` of `AddCommGrpCat.of`/`PontryaginDual.map` of known maps",

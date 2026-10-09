@@ -109,7 +109,8 @@ notes: |
     - site 80 `maxRecDepth 4000`: REMOVED. The recursion blow-up was the 40-line `hstep` ascription check
       (`AddEquiv.toMultiplicative (cofinalNonposGenuineAInputTransport …)… y` vs the naturality lemma's
       `Multiplicative.ofAdd ((coeffModuleTateHomMap … (residualCoeffReconIsoA …) i).hom (toAdd y))`). Replaced by a
-      small route-(a) equation `hT : … := rfl` (all wrappers tagged, so `.implicit`-clean) used via
+      small route-(a) equation `hT : … := rfl` (a default-transparency step, NOT `.implicit`-clean: `by with_implicit rfl`
+      fails at Mathlib's `CategoryTheory.ihom` vs `Rep.ihom.obj` carrier of `ihomPreIso` — the module's upstream seam) used via
       `Eq.trans ?_ (congrArg _ hT).symm`, and the naturality lemma applied with explicit args via `Eq.trans`.
     - site 81 `maxHeartbeats 800000`: REMOVED. hbprof.py timed out (>590 s with diagnostics), so profiled by hand with
       `set_option trace.profiler true` + `trace.profiler.useHeartbeats true` + `threshold 1000000` on a scratch copy
@@ -140,3 +141,8 @@ notes: |
       for a Prop, proof irrelevance keeps later matching cheap.
     - Next time a giant ascribed `have hstep : <40 lines> := lemma …` needs `maxRecDepth`, isolate the defeq into a
       small `rfl` equation on just the differing subterm and chain with `Eq.trans`; the recursion depth goes away.
+    - Watch for: a `rfl` on tagged CFT wrappers can still fail `.implicit` through Mathlib's `ihom`/`Rep.ihom` carrier;
+      check with `by with_implicit rfl` before writing `.implicit`-clean in a comment or note.
+  2026-10-09 (worker, revision 1): corrected the false `.implicit`-clean claim on `hT` in the Lean comment, these notes
+  and the upstream annotation note (now names the measured location: the `hT` rfl fails `.implicit` at the
+  `CategoryTheory.ihom` vs `Rep.ihom.obj` carrier of `ihomPreIso`). Proof unchanged; optional shrinking of the `rfl` not attempted.

@@ -263,9 +263,14 @@ theorem cofinalNonposASideTransportRecon (i : ℤ) (hi : i ≤ 0)
     leOfHom ((trivializingProperty A).ι.map f)
   -- Route (a): `T^A_V y` is definitionally
   -- `Multiplicative.ofAdd ((coeffModuleTateHomMap C^V-par ψ_A i).hom (toAdd y))`, since
-  -- `T^A_V = (tateCohomologyFunctor i).mapIso (ihomPreIso ψ_A C^V-par)` (all three wrappers
-  -- `@[implicit_reducible]`, so this `rfl` is `.implicit`-clean) and
+  -- `T^A_V = (tateCohomologyFunctor i).mapIso (ihomPreIso ψ_A C^V-par)` and
   -- `res (cofinalNonposReducedQuot …) = res (homReducedQuot …)` by the tagged abbreviation.
+  -- Upstream carrier seam: this `rfl` is a default-transparency step and is NOT
+  -- `.implicit`-clean (`by with_implicit rfl` fails). Besides the `Iso.toLinearEquiv` /
+  -- `AddEquiv.toMultiplicative` projections, `ihomPreIso ψ_A C^V-par` lands in the
+  -- `CategoryTheory.ihom` spelling while `coeffModuleTateHomMap` expects `Rep.ihom.obj …`
+  -- (Mathlib `ihom` is a plain def). Recorded in `dashboard/annotations.json` as
+  -- `…::upstream::cofinalNonposASideTransportRecon`.
   have hT : AddEquiv.toMultiplicative
         (cofinalNonposGenuineAInputTransport A C i V.obj W.obj hVW
           W.property).toLinearEquiv.toAddEquiv y

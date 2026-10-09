@@ -69,9 +69,6 @@ namespace CFT.Duality
 variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 
--- BUMP: `rw [thetaOneCts_eq_invG_cup …]` motive crosses a `homRep (quotientByPrimeToPTorsion …) C`
--- carrier seam; BUMP.md A.1/5.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Degree-1 `q*`-pairing compatibility bridge** (`dual:ii-content` Step 3, seam
 degree `i = 1`).  For a finitely generated `A`, the coefficient-side pullback
 `q* = tateProfiniteMap … (qStar …) 1` and the `A`-side pushforward
@@ -117,7 +114,8 @@ theorem thetaOneCts_qStar_compat (A C : Rep ℤ G) [Module.Finite ℤ A]
             ⊗ tateProfinite A 1)))) heng
   simp only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
     ModuleCat.id_apply, TateDisc.equiv_apply] at hcupeq
-  simp only [TateDisc.equiv_apply, ModuleCat.comp_apply, qStar, precompHomRep_eq_pre]
+  rw [qStar, precompHomRep_eq_pre]
+  simp only [TateDisc.equiv_apply, ModuleCat.comp_apply]
   exact congrArg (fun z => invG C fmC hCd (ModuleCat.Hom.hom (eqToHom hdeg) z)) hcupeq
 
 /-! ### The `A`-side degree-1 `p`-primary iso as continuous homs, and its dual -/

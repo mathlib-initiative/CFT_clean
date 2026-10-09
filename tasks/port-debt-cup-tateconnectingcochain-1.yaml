@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-cup-tateconnectingcochain-1
 title: 'Debt reduction: CFT/Cup/TateConnectingCochain.lean — 2 set_option, 0 erw: clear/confirm linearYonedaObj carrier markers,
   golf change 3→1'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/Cup/TateConnectingCochain.lean (731 lines) has 2 scoped core set_option sites (both backward.isDefEq.respectTransparency.types=false,
@@ -88,3 +88,31 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 3, "heartbeats_or_recdepth": 0, "respectTransparency": 2}.
+  Session 1 (2026-10-09). Counts before/after: set_option_core 2→1, erw 0→0, change 3→0, hidden ours (module rows) 1→0.
+  Per-site outcome:
+  - 512 homCochainComplex_X_eqToHom_apply': marker REMOVED. Proof `subst h; simp only [eqToHom_refl, ModuleCat.hom_id,
+    LinearMap.id_apply]; exact (Category.id_comp (u : (completeStandardComplex k G).X a ⟶ M)).symm`. The row still fails
+    `.implicit` on Mathlib-only constants (linearYonedaObj/linearYoneda/unop/eqToHom), so it is RELOCATED (rule 6):
+    annotation re-keyed to `CFT.Cup.TateConnectingCochain::upstream::homCochainComplex_X_eqToHom_apply'`. No morphism-form
+    junction lemma was needed.
+  - 555 tateCupOfDiagonal_delta_both_heart_class: KEPT, upstream annotation refreshed. Removal attempt: explicit
+    `iCycles_cyclesMk' (M := A₁) … a_conn ha_conn` (×4) gets past the cyclesMk rewrites, a `ConcreteCategory.hom`-spelled
+    `toCycles_i` element lemma handles the RHS, but the chain then dies with "target expression is not type-correct under
+    the implicit transparency level": after `iCycles_cyclesCup'` the goal adds hom-typed `cochainCup …` terms inside the
+    `linearYonedaObj` carrier. Intrinsic to cochainCup's signature (CFT.Cup.CochainDescent) vs Mathlib's carrier.
+  - 317 tateCupOfDiagonal_tmul_of_bridge: `change` REMOVED -> `rw [tateCupOfDiagonal, ModuleCat.comp_apply ×2,
+    tensorHom_tmul, hx, hy, linearYonedaCupHomology_homologyπ_tmul]` (tateCupOfDiagonal is @[implicit_reducible], verdict
+    tagged). This also cleared the row's hidden-ours (needs CFT.Cup.linearYonedaCupHomology, caused by the `change`).
+  - 394/468 left/right descents: `change` REMOVED -> `rw [ModuleCat.comp_apply, tensorHom_tmul, ModuleCat.id_apply]; exact
+    tateCupOfDiagonal_tmul_of_bridge …`.
+  Lessons:
+  - Next time a `subst h; simp` closer needs a respectTransparency.types marker only to read a `linearYonedaObj` carrier
+    element as a morphism, finish with `exact (Category.id_comp (u : X ⟶ M)).symm` — the type ascription does the carrier
+    read at elaboration and the marker goes (row then RELOCATED to `::upstream::`, not reduced).
+  - Next time `rw [lemma]` fails on a `cyclesMk x` pattern after dropping a carrier marker, pass the lemma's arguments
+    explicitly (`(M := A) i j _ x hx`): unifying `?x`'s type against `forget₂.obj` is what fails, not the match.
+  - Watch for "not type-correct under the implicit transparency level" in a rewrite failure: it means the goal mixes
+    hom-typed and carrier-typed terms (e.g. `cochainCup` inside `homCochainComplex.X`) and no rewrite-level fix exists;
+    stop and keep the marker.
+  - A `change` that exposes a tagged composite (`tateCupOfDiagonal`) can itself be the hidden-ours seam; replacing it by
+    `rw [def, ModuleCat.comp_apply, …]` cleared it (seamcheck rows are the measure, not just the change count).

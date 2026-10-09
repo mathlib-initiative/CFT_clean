@@ -314,11 +314,8 @@ private lemma tateCupOfDiagonal_tmul_of_bridge (D : DiagonalApprox k G) {A B C :
       = (tateCohomologyIsoLinearYonedaHomology C (p + q)).inv.hom
           (((homCochainComplex C).homologyπ (p + q)).hom
             ((cyclesCup D φ p q).hom (za ⊗ₜ[k] zb))) := by
-  change (tateCohomologyIsoLinearYonedaHomology C (p + q)).inv.hom
-      ((linearYonedaCupHomology D φ p q).hom
-        ((tateCohomologyIsoLinearYonedaHomology A p).hom.hom x
-          ⊗ₜ[k] (tateCohomologyIsoLinearYonedaHomology B q).hom.hom y)) = _
-  rw [hx, hy, linearYonedaCupHomology_homologyπ_tmul]
+  rw [tateCupOfDiagonal, ModuleCat.comp_apply, ModuleCat.comp_apply,
+    ModuleCat.MonoidalCategory.tensorHom_tmul, hx, hy, linearYonedaCupHomology_homologyπ_tmul]
 
 /-- **Per-slot descent reduction, left slot** (`cup:delta-both`(a), steps 1–3).
 
@@ -391,12 +388,8 @@ theorem tateδ_cup_left_descent (D : DiagonalApprox k G)
       have h := hβ
       simp only [forget₂Ab_apply] at h
       exact h
-    change (tateCohomologyIsoLinearYonedaHomology C ((p + 1) + q)).inv.hom
-        ((linearYonedaCupHomology D ψ (p + 1) q).hom
-          ((tateCohomologyIsoLinearYonedaHomology SA.X₁ (p + 1)).hom.hom
-              ((TateCohomology.δ hSA p).hom α)
-            ⊗ₜ[k] (tateCohomologyIsoLinearYonedaHomology B q).hom.hom β)) = _
-    rw [hbridgeA, hbridgeB, linearYonedaCupHomology_homologyπ_tmul]
+    rw [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply]
+    exact tateCupOfDiagonal_tmul_of_bridge D ψ (p + 1) q _ _ _ _ hbridgeA hbridgeB
 
 /-- **Per-slot descent reduction, right slot** (`cup:delta-both`(a), steps 1–3).
 
@@ -465,12 +458,8 @@ theorem tateδ_cup_right_descent (D : DiagonalApprox k G)
       have h := hcompat
       simp only [forget₂Ab_apply] at h
       exact h
-    change (tateCohomologyIsoLinearYonedaHomology C (p + (q + 1))).inv.hom
-        ((linearYonedaCupHomology D ψ p (q + 1)).hom
-          ((tateCohomologyIsoLinearYonedaHomology A p).hom.hom α
-            ⊗ₜ[k] (tateCohomologyIsoLinearYonedaHomology SB.X₁ (q + 1)).hom.hom
-                ((TateCohomology.δ hSB q).hom β))) = _
-    rw [hbridgeA, hbridgeB, linearYonedaCupHomology_homologyπ_tmul]
+    rw [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply]
+    exact tateCupOfDiagonal_tmul_of_bridge D ψ p (q + 1) _ _ _ _ hbridgeA hbridgeB
 
 /-- **Cocycle representative of a Tate class** (`cup:delta-both`(a), step 1).
 Every Tate class `α ∈ Ĥᵖ(M)` (transported through the comparison bridge to a
@@ -509,7 +498,6 @@ private lemma iCycles_comp_eqToHom_apply' {K : CochainComplex (ModuleCat k) ℤ}
       = (eqToHom (congrArg (fun n => K.X n) h)).hom ((K.iCycles a).hom z) := by
   subst h; simp
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The degree-reindexing `eqToHom` on the `Hom`-cochain object, applied to a
 cochain `u : X_a ⟶ M`, is precomposition of `u` by the resolution's
 degree-`eqToHom`.  Local copy. -/
@@ -517,7 +505,9 @@ private lemma homCochainComplex_X_eqToHom_apply' {M : Rep k G} {a b : ℤ} (h : 
     (u : (homCochainComplex M).X a) :
     (eqToHom (congrArg (fun n => (homCochainComplex M).X n) h)).hom u
       = eqToHom (congrArg (fun n => (completeStandardComplex k G).X n) h.symm) ≫ u := by
-  subst h; simp
+  subst h
+  simp only [eqToHom_refl, ModuleCat.hom_id, LinearMap.id_apply]
+  exact (Category.id_comp (u : (completeStandardComplex k G).X a ⟶ M)).symm
 
 /-- The inverse of the comparison bridge commutes with the degree `eqToHom`
 bookkeeping (element form).  Local copy. -/

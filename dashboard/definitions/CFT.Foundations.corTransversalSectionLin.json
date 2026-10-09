@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.corTransversalSectionLin",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`corTransversalSectionLin_single`: `rw [corTransversalSectionLin, Finsupp.lsum_single, LinearMap.comp_apply]` (equation lemma by `rw`) instead of `simp only [corTransversalSectionLin, Finsupp.lsum_single]`; the following `change` (`(MonoidAlgebra.single g r).coeff` is `Finsupp.single g r`) only unfolds Mathlib's `MonoidAlgebra.coeffLinearEquiv` (no Mathlib `_apply` lemma for it).",
+   "outcome": "WORKS: needs_ours [corTransversalSectionLin] -> []; residual Mathlib-only (`MonoidAlgebra.coeffEquiv`, `coeffAddEquiv`, `AddEquiv.linearEquiv`, …).",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --cache none --upstream superset-ours --uncaptured-ours-check-units 1000000 CFT.Foundations.CorestrictionTransfer CFT.Foundations.CorestrictionResolutionMap: before .lake/seams_c0.json, after .lake/seams_c1.json"
+  }
+ ],
+ "reason": "`Finsupp.lsum` of a composite (a formula); `corTransversalSectionLin_single` is its API lemma and other consumers already use it by `rw`.",
+ "task": "port-slab-20-followup-1",
+ "date": "2026-10-10"
+}

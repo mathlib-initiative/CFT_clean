@@ -14073,17 +14073,17 @@
   "task": "port-duality-l83-1",
   "date": "2026-10-09"
  },
- "CFT.Duality.GeneralBijectivityOneReduction::backward.isDefEq.respectTransparency.types=false::thetaOneCts_qStar_compat": {
-  "cause": "construction",
+ "CFT.Duality.GeneralBijectivityOneReduction::upstream::thetaOneCts_qStar_compat": {
+  "cause": "upstream",
   "needs": [
-   "CFT.Duality.qStar",
-   "CFT.Duality.precompHomRep",
-   "CFT.ProfiniteCohomology.tateProfiniteMap",
-   "CFT.ProfiniteCohomology.tateProfinite"
+   "CategoryTheory.MonoidalClosed.pre",
+   "Rep.ihom",
+   "Rep.tensorHomEquiv",
+   "TensorProduct.map"
   ],
-  "note": "Inherited `port-source` marker (BUMP A.1/5: the `rw [thetaOneCts_eq_invG_cup …]` motive crosses a `homRep (quotientByPrimeToPTorsion …) C` carrier). Without it the module still builds, but the ours-blocked `.default` gate check fails at `precompHomRep_eq_pre (quotientMap p hp A) C : precompHomRep (quotientMap p hp A) C = (MonoidalClosed.pre (quotientMap …)).app C` used against `qStar p hp A C`, i.e. the proof unfolds `qStar` (verdict restructured, task port-duality-l81-1) / `precompHomRep` (verdict api-lemma, port-duality-l46-1); the row is uncaptured (the `.implicit` re-check times out at `whnf`), so the recorded set also lists `invG`, `tateProfiniteMap`, `tateProfinite` unminimised. Marker kept to declare the seam; budget not re-spent on the verdicted definitions.",
-  "task": "port-duality-l83-1",
-  "date": "2026-10-09"
+  "note": "Hidden, no `CFT` definition load-bearing. The former `set_option backward.isDefEq.respectTransparency.types false in` marker (port-duality-l83-1) was removed with the `qStar` consumer fix of its verdict (port-duality-l81-1): `rw [qStar, precompHomRep_eq_pre]` before the closing `simp only` instead of unfolding `qStar` inside it. seamcheck (`--cache none --upstream superset-ours --uncaptured-ours-check-units 1000000`): the row stays uncaptured (the `.implicit` re-check fails at the `congrArg (TensorProduct.tmul ℤ (… tateProfiniteMap …))` argument, `.default` minimisation does not converge, so `needs` is the unminimised Mathlib part: `MonoidalClosed.pre`/`Rep.ihom` internal-hom carriers of the both-positive evaluation-cup functoriality engine), and the ours-blocked `.default` check is OK (FAIL before the fix), i.e. none of `qStar`, `precompHomRep`, `invG`, `tateProfiniteMap`, `tateProfinite` must unfold. Kept as an upstream row (PORT_STANDARD rule 6).",
+  "task": "port-slab-20-followup-1",
+  "date": "2026-10-10"
  },
  "CFT.Duality.GeneralBijectivityPosBoundaryRows::backward.isDefEq.respectTransparency.types=false::exact_seamZeroPSylowComapCtsMap_at_A": {
   "cause": "construction",

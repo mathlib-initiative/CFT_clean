@@ -84,6 +84,26 @@
   ],
   "note": "Inherited from port-source (per-declaration flag, already scoped there). Only Mathlib definitions load-bear (seamcheck: needs_ours = []). Without the flag, `rw [← ModuleCat.comp_apply, M.X₃.liftCycles_i]` fails to find `liftCycles ≫ iCycles` in the `ConcreteCategory.hom` goal produced by `ModuleCat.mono_iff_injective`, and a morphism-level restatement (`cancel_mono` then `liftCycles_i`) fails on the `Hom` type of the `ModuleCat.of k k ⟶ cycles` equation (the category instance reached through `CochainComplex (ModuleCat k) ℤ` vs `ModuleCat k`): Mathlib's `HomologicalComplex.liftCycles_i` is itself proved under `backward.isDefEq.respectTransparency false`. Port task port-classformations-l13-4."
  },
+ "CFT.Duality.GeneralBijectivityPosBoundaryAssembly::upstream::thetaGeTwoPrimaryMap_bijective_boundaryTwo": {
+  "cause": "upstream",
+  "needs": [
+   "ProfiniteGrp.ofFiniteGrp",
+   "Multiplicative",
+   "FiniteGrp.of"
+  ],
+  "note": "Hidden, Mathlib-only (seamcheck needs: ProfiniteGrp.ofFiniteGrp, Multiplicative, FiniteGrp.of; needs_ours = []): the `limit.π (tateProfiniteFiniteDiagram … ⋙ forget₂ FiniteGrp ProfiniteGrp) U a` application, from the `hTgtπ` hypothesis shape of the statement (passed through to `thetaGeTwoPrimaryMap_bijective_of_quotient`), reads the layer object as a finite discrete group through Mathlib's `ProfiniteGrp.ofFiniteGrp`/`FiniteGrp.of`. Same seam as `FreeBijectivityPos.thetaGeTwoCts_bijective_free`. The former `CategoryTheory.eqToIso` unfolding (presentation iso square) was removed with `rw [eqToIso.hom]`.",
+  "task": "port-duality-l86-1",
+  "date": "2026-10-10"
+ },
+ "CFT.Duality.GeneralBijectivityPosBoundaryAssembly::upstream::thetaGeTwoPrimaryMap_bijective_boundaryTwo_of_resolution": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ihom"
+  ],
+  "note": "Hidden seam, load-bearing set Mathlib-only (seamcheck needs: CategoryTheory.ihom; needs_ours = []). The bundled dual SES `dualLevelCompactSES SA C …` is typed over `(Cup.dualSC SA C).Xᵢ = (ihom SA.Xⱼ).obj C`, while `homRepLevelCompact` and the boundary ladder pieces are stated over `homRep X C = (Rep.ihom X).obj C`; the carriers agree only by unfolding Mathlib's `CategoryTheory.ihom` (seamcheck err: `ARG homRepLevelCompact SA.X₃ C hAd hC : IsLevelCompact (homRep SA.X₃ C) ≠ IsLevelCompact (Cup.dualSC SA C).X₁`). Same seam as `GeneralBijectivityOnePrimaryAssembly.thetaOnePrimaryMap_bijective_of_resolution` and `ladderSquareJBoundary`.",
+  "task": "port-duality-l86-1",
+  "date": "2026-10-10"
+ },
  "CFT.Duality.GeneralBijectivityPosBoundarySquares::upstream::ThetaResolutionVerticalsOne.ladderSquareJBoundary": {
   "cause": "upstream",
   "needs": [

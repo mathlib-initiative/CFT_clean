@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-completestandardcomplexgroupiso-1
 title: 'Debt reduction: CFT/Foundations/CompleteStandardComplexGroupIso — 1 set_option, 1 erw: §13 dedup against flag-free
   twin'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Reduce the 2 load-bearing debt sites in CompleteStandardComplexGroupIso (1 set_option backward.isDefEq.respectTransparency
@@ -113,3 +113,16 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 1, "change": 12, "respectTransparency": 1, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-09 (worker): primary route (Group 1 + Group 2) landed; fallback not needed.
+  Counts before -> after: set_option core 1 -> 0, respectTransparency 1 -> 0, erw 1 -> 0, change 12 -> 12, heartbeats/recdepth 0 -> 0.
+  Per-site outcome:
+  | # | Site | Outcome |
+  | 1 | L89 `set_option backward.isDefEq.respectTransparency false in` on relabelCompleteSeamSquare_norm_covector | REMOVED: proof is now `:= resDualDiagCongr_augmentation e` (byte-identical statement, flag-free twin) |
+  | 2 | L104 `erw [dualStandardComplex_xIso_hom_hom_apply]` | REMOVED with the hand proof |
+  Moved above the wrapper (unchanged text, dependency order): allOnes, `omit [Finite G₁] [DecidableEq G₁] in` + private iso_inv_hom_apply, toDual_allOnes, lmapDomain_allOnes, resDualDiagCongr_augmentation.
+  Deleted the stale annotation row `CFT.Foundations.CompleteStandardComplexGroupIso::backward.isDefEq.respectTransparency=false::relabelCompleteSeamSquare_norm_covector`; the two incidental matches in the CompleteStandardComplexRelabelIso row are untouched.
+  seamcheck: fail_declared 0, hidden ours 1 = relabelCompleteStandardComplexHom_f_isIso (already in dashboard/seam-baseline.json), 7 hidden upstream-only (Mathlib convention: Rep.standardComplex / Action.ofMulAction / MonoidAlgebra unfoldings; pre-existing proofs, not touched). sigdiff port/cft: rule 5 OK. No new verdict file (no def tagged, no API lemma).
+  Lessons:
+  - Next time, before attacking a flagged proof, grep the same file for a lemma with the identical goal: a flag-free twin proved later turns the flag + erw into a one-line delegation (TechDebt §13 dedup); the move must carry `omit … in` lines with their declarations.
+  - Watch for: seamcheck on a touched inherited module reports its baseline hidden `ours` rows (dashboard/seam-baseline.json) in `hidden_needs_ours`; check the baseline before treating them as new.

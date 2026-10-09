@@ -396,8 +396,7 @@ theorem hTwoZCharEquiv_symm_naturality
 `abMapLin φ` intertwines the two composite equivalences
 `CharacterModule (H²(-,ℤ)) ≃ₗ Additive (Ab -)` (`hTwoZCharEquiv` followed by inverse
 reflexivity) with the dual of inflation. -/
-theorem abMapLin_reflexive_symm_naturality [Finite (Abelianization A)]
-    [Finite (Abelianization B)]
+theorem abMapLin_reflexive_symm_naturality
     (x : CharacterModule (groupCohomology (Rep.trivial ℤ A ℤ) 2)) :
     abMapLin φ ((characterModuleReflexive (Additive (Abelianization A))).symm
         (CharacterModule.congr (hTwoZCharEquiv A) x))
@@ -431,8 +430,6 @@ commutes. -/
 theorem hTwoZDualIsoAbelianization_naturality :
     (hTwoZDualIsoAbelianization A).hom ≫ abMap φ =
       charDualInduced φ ≫ (hTwoZDualIsoAbelianization B).hom := by
-  have hFinA : Finite (Abelianization A) := Quotient.finite _
-  have hFinB : Finite (Abelianization B) := Quotient.finite _
   -- Not `ext x`: it would keep applying `Additive.ext` on the codomain `Additive (Ab B)`,
   -- burying the goal under a deep `Additive.toMul` tower (the old `maxRecDepth` cause).
   refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)

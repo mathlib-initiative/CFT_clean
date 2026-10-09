@@ -1,7 +1,7 @@
 schema_version: '1'
 id: port-slab-20-followup-1
 title: 'Slab-20 follow-up: remove the qStar seam of thetaOneCts_qStar_compat (l81-1 idiom); four inherited hidden ours rows in Corestriction{Transfer,ResolutionMap}'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: The slab-20 finalize found one declared seam whose load-bearing definition already has a verdict naming a consumer
@@ -51,3 +51,29 @@ description: |
   End the notes with a `Lessons:` block.
 notes: |
   Filed 2026-10-09 by port-slab-20-finalize (report tasks/sources/slab-20-report.md §3, §4).
+  Done 2026-10-10 (port-slab-20-followup-1, one session).
+  Item 1: `thetaOneCts_qStar_compat` now `rw [qStar, precompHomRep_eq_pre]` before the closing
+  `simp only [TateDisc.equiv_apply, ModuleCat.comp_apply]`; the `.types` marker is deleted. seamcheck
+  (`--cache none --upstream superset-ours --uncaptured-ours-check-units 1000000`): the row is still uncaptured,
+  blockours OK (was FAIL), so no CFT definition is load-bearing. Annotation re-keyed
+  `CFT.Duality.GeneralBijectivityOneReduction::upstream::thetaOneCts_qStar_compat` (rule 6: the .implicit row
+  still fails, on Mathlib internal-hom carriers). `tried` entry appended to CFT.Duality.qStar.json. No tag needed.
+  Item 2: CorestrictionTransfer: `corHomNorm_section_indep`/`corHomNorm_precomp` replace the `change … corHomNormLin …`
+  by `rw [IntertwiningMap.toLinearMap_apply, (Rep.hom_comp, IntertwiningMap.comp_apply,) corHomNorm_hom_apply,
+  corHomNormLin_apply]`; `corTransversalSectionLin_single` uses `rw [corTransversalSectionLin, …]` instead of
+  `simp only [corTransversalSectionLin, …]`; the baseline rows `corHomNormLin_apply` (rw of the equation lemma +
+  `toLinearMap_apply` instead of `simp only …; rfl`) and `corHomNorm_corTransversalSection_corNorm`
+  (`rw [… , corNorm_apply_coe]` instead of `rfl`) no longer fail at all. CorestrictionResolutionMap: new rfl lemma
+  `corBarTauPrecomp_eq_linYonedaPrecomp`; `groupCohomologyIso_hom_eq_corBarTauPrecomp` closes by
+  `rw [corBarTauPrecomp_eq_linYonedaPrecomp]; rfl` instead of the six-definition `dsimp only` (that dsimp was what made
+  `corBarComponent` load-bearing). Verdict files (all `api-lemma`): corHomNorm, corHomNormLin,
+  corTransversalSectionLin, corBarComponent. seam-baseline.json: both modules now `[]` (corResolutionMap_f was already
+  ours-free since the corHomNormComplex tag). Hidden ours 0 in both modules; GATE PASS.
+  Lessons:
+  - next time a seam row needs a definition that only appears inside a `dsimp only [A, B, …]` / `simp only [A, …]`
+    closer, write one rfl identification lemma (`A … = B …`) and `rw` it, then close the residual by `rfl`: the
+    rfl lemma is an `rfl-api` row (excluded) and the consumer stops naming the definitions — cheaper than tagging.
+  - next time `ext v` on a `Rep` hom leaves `(f.hom).toLinearMap v`, rewrite `Representation.IntertwiningMap.toLinearMap_apply`
+    first; `rw [_hom_apply]` does not match through the `toLinearMap` coercion.
+  - next time an uncaptured row's blockours turns OK after a fix, the gate stops charging it but rule 6 keeps the
+    annotation alive: re-key it `::upstream::` rather than deleting it.

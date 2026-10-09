@@ -391,12 +391,8 @@ theorem tateδ_cup_left_descent (D : DiagonalApprox k G)
       have h := hβ
       simp only [forget₂Ab_apply] at h
       exact h
-    change (tateCohomologyIsoLinearYonedaHomology C ((p + 1) + q)).inv.hom
-        ((linearYonedaCupHomology D ψ (p + 1) q).hom
-          ((tateCohomologyIsoLinearYonedaHomology SA.X₁ (p + 1)).hom.hom
-              ((TateCohomology.δ hSA p).hom α)
-            ⊗ₜ[k] (tateCohomologyIsoLinearYonedaHomology B q).hom.hom β)) = _
-    rw [hbridgeA, hbridgeB, linearYonedaCupHomology_homologyπ_tmul]
+    rw [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply]
+    exact tateCupOfDiagonal_tmul_of_bridge D ψ (p + 1) q _ _ _ _ hbridgeA hbridgeB
 
 /-- **Per-slot descent reduction, right slot** (`cup:delta-both`(a), steps 1–3).
 
@@ -465,12 +461,8 @@ theorem tateδ_cup_right_descent (D : DiagonalApprox k G)
       have h := hcompat
       simp only [forget₂Ab_apply] at h
       exact h
-    change (tateCohomologyIsoLinearYonedaHomology C (p + (q + 1))).inv.hom
-        ((linearYonedaCupHomology D ψ p (q + 1)).hom
-          ((tateCohomologyIsoLinearYonedaHomology A p).hom.hom α
-            ⊗ₜ[k] (tateCohomologyIsoLinearYonedaHomology SB.X₁ (q + 1)).hom.hom
-                ((TateCohomology.δ hSB q).hom β))) = _
-    rw [hbridgeA, hbridgeB, linearYonedaCupHomology_homologyπ_tmul]
+    rw [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply]
+    exact tateCupOfDiagonal_tmul_of_bridge D ψ p (q + 1) _ _ _ _ hbridgeA hbridgeB
 
 /-- **Cocycle representative of a Tate class** (`cup:delta-both`(a), step 1).
 Every Tate class `α ∈ Ĥᵖ(M)` (transported through the comparison bridge to a

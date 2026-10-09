@@ -115,6 +115,11 @@ theorem compLeftQModZd_exact_discreteTarget {X Y Z : Type}
     Function.Exact
       (ContinuousAddMonoidHom.compLeft QModZd φ₂).toAddMonoidHom
       (ContinuousAddMonoidHom.compLeft QModZd φ₁).toAddMonoidHom := by
+  -- Length (41 lines): necessary — the surjectivity half extends a character from
+  -- `range φ₂ ≅ Y ⧸ ker φ₂` by injectivity of `ℚ/ℤ` (`dual_surjective_of_injective`); the
+  -- quotient/range bookkeeping is the bulk. No construction is at fault and the strategy
+  -- is direct; a Mathlib-side `CharacterModule` lemma 'a character vanishing on `ker g`
+  -- factors through `g`' would absorb it (not searched for during the port).
   let : AddCommGroup X := { (inferInstance : AddGroup X) with add_comm := hXcomm }
   let : AddCommGroup Y := { (inferInstance : AddGroup Y) with add_comm := hYcomm }
   refine Function.Exact.of_comp_of_mem_range ?_ ?_
@@ -203,6 +208,11 @@ theorem mem_range_seamZeroPSylowComapCtsMap_at_A
     (y : ↥((abelianProfinitePSylow p ↥(tateProfinite S.X₃ 0)).comap eTgtA.toAddMonoidHom))
     (hy : ⇑(seamZeroPSylowComapCtsMap S hS U₀ h₁ h₂ h₃ p hp eTgtA hTgtπA) y = 0) :
     y ∈ Set.range ⇑(pSylowComapCtsMap S.g p 0 (le_refl (0 : ℤ)) eTgtF hTgtπF eTgtA hTgtπA) := by
+  -- Length (51 lines): the mathematics is two lines (`δSeam` kills `x`, so `x` lifts by
+  -- `tateProfiniteδSeam_pSylow_ker_le_range`); the rest transports along the incarnations
+  -- `eTgtA`/`eTgtF` and the `p`-Sylow comaps. Not circular; the reusable piece is a
+  -- 'range membership through comap incarnations' lemma shared with the `_at_R` proof,
+  -- recorded in the task notes rather than extracted during the port.
   -- The underlying source element `x = eTgtA y ∈ Ĥ⁰(G, S.X₃)`, in the profinite `p`-Sylow.
   have hxmem : eTgtA (y : Additive ↥(tateProfiniteProfiniteGrp S.X₃ 0 (le_refl (0 : ℤ))))
       ∈ abelianProfinitePSylow p ↥(tateProfinite S.X₃ 0) := by
@@ -284,6 +294,10 @@ theorem exact_seamZeroPSylowComapCtsMap_at_A
     Function.Exact
       ⇑(pSylowComapCtsMap S.g p 0 (le_refl (0 : ℤ)) eTgtF hTgtπF eTgtA hTgtπA)
       ⇑(seamZeroPSylowComapCtsMap S hS U₀ h₁ h₂ h₃ p hp eTgtA hTgtπA) := by
+  -- Length (54 lines): composite-zero via the fixed-layer `TateCohomology.map_δ` plus the
+  -- range half (`mem_range_seamZeroPSylowComapCtsMap_at_A`, already extracted). The
+  -- remaining length is the incarnation transport of `hcompM`; strategy direct, not
+  -- circular, no construction to fix beyond the declared `seamZeroPSylowComapCtsMap` seam.
   refine Function.Exact.of_comp_of_mem_range ?_ ?_
   · -- `π_* then δ⁰ = 0`: the integral morphism-level seam composite-zero, transported.
     -- The integral morphism-level seam composite-zero
@@ -431,6 +445,10 @@ theorem exact_seamZeroPSylowComapCtsMap_at_R
     Function.Exact
       ⇑(seamZeroPSylowComapCtsMap S hS U₀ h₁ h₂ h₃ p hp eTgtA hTgtπA)
       ⇑(primaryComponentMap (tateProfiniteMapDisc S.f) p) := by
+  -- Length (47 lines): exactness is `tateProfinitePadicSeamColim_exact₁` transported along
+  -- the padic ↔ primary bridge `tateProfinitePadicOnePrimary_addEquiv`; the length is that
+  -- transport (range/ker as sets, then elementwise). Necessary at this API; strategy direct,
+  -- not circular; shares the comap/image transport idiom noted at `_at_A`.
   have : Fact p.Prime := ⟨hp⟩
   -- Source-image half: `range(seam) = e₁ '' range(δ_p)` where
   -- `e₁ = tateProfinitePadicOnePrimary_addEquiv S.X₁ p` is the degree-1 padic ↔

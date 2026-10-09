@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l83-1
 title: "Port 6 Duality module(s), import level 83, slab 20: GeneralBijectivityNonposPrimaryRows, GeneralBijectivityOnePrimaryDeltaSquareLCInstantiable, GeneralBijectivityOnePrimaryExactRows, GeneralBijectivityOnePrimarySquares, GeneralBijectivityOneReduction, GeneralBijectivityPosBoundaryRows"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l19-2, port-classformations-l21-1, port-classformations-l73-1, port-duality-l26-1, port-duality-l46-1, port-duality-l56-2, port-duality-l57-2, port-duality-l75-1, port-duality-l76-1, port-duality-l77-1, port-duality-l80-1, port-duality-l81-1, port-duality-l82-1, port-duality-l82-2, port-profinitecohomology-l35-1, port-profinitecup-l57-1]
 summary: "Port 6 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 20; per-definition attempt budget: 25 tool calls)."
@@ -60,3 +60,33 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  Session 1 (2026-10-09, worktree_000709): all 6 modules ported, full build green, GATE PASS.
+  - Retired names: `CFT.Foundations.tateδ` → `TateCohomology.δ` (map row exists) in PosBoundaryRows.
+  - Tagged @[implicit_reducible] (wrappers): ladderMapF3One/F4One (aliases of ladderMapF3Pos/F4Pos S p 1),
+    ThetaResolutionVerticalsOne.ladderThetaFZero/RZero (one application of thetaLeZeroPrimaryMap),
+    tateProfiniteMapDisc (tateProfiniteMap conjugated by the identity relabels TateDisc.equiv),
+    ThetaResolutionVerticalsOne.toNonposPrimaryZero (field-for-field forgetful bundle).
+  - API lemmas added: dCharEquiv_symm_comp, pdCast_rfl, pdCast_rfl_apply (NonposPrimaryRows);
+    ladderMapF1One_coe, ladderMapF2One_coe, ladderMapF2One_coe_eq_tateδ0Gen (OnePrimaryRows);
+    ladderMapGrhoOnePrimaryDisc_eq_ladderMapGrhoNonposPrimary (OnePrimarySquares).
+  - Declared + annotated (verdicts cited): exactU₂/U₃NonposPrimary (ladderMapF2), exactL₂NonposPrimary
+    (ladderMapGrhoNonposPrimary), exact_sylowComapUpperRestrict, mem_range_/exact_seamZeroPSylowComapCtsMap_at_A,
+    ladderSquareJZeroOne, thetaOneCts_qStar_compat (inherited .types marker kept: removing it builds but the
+    ours-blocked gate check fails on qStar/precompHomRep).
+  - Unused statement hypotheses kept and used via `have _ := h` (for Edison): hSrcR/hSrcF/hSrcA
+    (NonposPrimaryRows exactU₄/U₃/U₂NonposPrimary), hdiv/hpG/hCp (OneReduction
+    thetaOnePrimaryMap_bijective_of_quotient).
+  - Follow-up idea (not filed): a 'range membership through comap incarnations' lemma would shorten
+    mem_range_/exact_seamZeroPSylowComapCtsMap_at_A/_at_R in PosBoundaryRows.
+  Lessons:
+  - Next time a `:= rfl` coercion lemma (`seamSrcEquiv_coe`, `ladderMapF1One_coe`) is meant to remove a seam, use it
+    with `rw`, not `simp only`: simp applies rfl lemmas as dsimp steps, so the definition still unfolds by defeq and
+    the gate's ours-blocked check fails (`ARG AddEquiv.apply_symm_apply … ≠ … seamSrcEquiv …`).
+  - Next time a proof does `simp only [def₁, def₂]; exact h` on our `def`s, try `rw [def₁, def₂]` first: the equation
+    lemma route cleared exactL₃/L₄NonposPrimary, exactL₂/L₃Boundary at no cost.
+  - Watch for rows seamcheck reports `captured: false` (implicit re-check times out at whnf) when run without the
+    gate's flags: only `bash scripts/port-gate.sh` (ours-blocked `.default` check) tells whether they are charged.
+  - Next time an inherited `respectTransparency.types false` marker is tested for removal, a green build is not
+    enough: re-run the gate — thetaOneCts_qStar_compat built without it but became a hidden `ours` seam.
+

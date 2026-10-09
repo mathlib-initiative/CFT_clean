@@ -97,8 +97,6 @@ notes: |
   - Next time a declared seam's needs set is a superset (`needs_ours_superset: true`), remove the `simp only` rfl-lemma
     steps first and re-run seamcheck on the module alone. The minimised set then names the real definitions. Here it
     went from 8 ours to 2 (ladderThetaF/RNonposPrimary), and an rfl bridge lemma used by `rw` cleared those.
-  - Never rewrite a `dashboard/definitions/*.json` that another task wrote. Cite it, and put your new API lemmas in the
-    task notes.
   - Next time a `:= rfl` coercion lemma (`seamSrcEquiv_coe`, `ladderMapF1One_coe`) is meant to remove a seam, use it
     with `rw`, not `simp only`: simp applies rfl lemmas as dsimp steps, so the definition still unfolds by defeq and
     the gate's ours-blocked check fails (`ARG AddEquiv.apply_symm_apply … ≠ … seamSrcEquiv …`).

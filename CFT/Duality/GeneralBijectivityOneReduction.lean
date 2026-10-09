@@ -69,6 +69,9 @@ namespace CFT.Duality
 variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 
+-- BUMP: `rw [thetaOneCts_eq_invG_cup …]` motive crosses a `homRep (quotientByPrimeToPTorsion …) C`
+-- carrier seam; BUMP.md A.1/5.
+set_option backward.isDefEq.respectTransparency.types false in
 /-- **Degree-1 `q*`-pairing compatibility bridge** (`dual:ii-content` Step 3, seam
 degree `i = 1`).  For a finitely generated `A`, the coefficient-side pullback
 `q* = tateProfiniteMap … (qStar …) 1` and the `A`-side pushforward

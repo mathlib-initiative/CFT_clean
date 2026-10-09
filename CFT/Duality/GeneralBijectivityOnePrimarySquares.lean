@@ -217,6 +217,7 @@ theorem ladderMapGrhoOnePrimaryDisc_eq_ladderMapGrhoNonposPrimary {R F : Rep ℤ
     ladderMapGrhoOnePrimaryDisc ρ n p = ladderMapGrhoNonposPrimary ρ n p := rfl
 
 open MonoidalCategory in
+set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-`0` `j`-rung functoriality square of the seam `p`-primary five-lemma
 ladder** (`dual:abstract`(ii) Step 3 / `prop:profinite-cup-compat`(ii); the
 non-connecting rung `Θ⁰(F) → Θ⁰(R)` at the seam degree-`0` `i ≤ 0` node, `sq₁`):

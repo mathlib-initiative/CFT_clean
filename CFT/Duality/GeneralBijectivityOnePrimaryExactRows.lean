@@ -134,8 +134,10 @@ theorem exactU₃One :
   refine (Function.Exact.iff_of_ladder_addEquiv (seamSrcEquiv B₃ p eSrc₃)
     (AddEquiv.refl _) (AddEquiv.refl _) ?_ ?_).mpr hEx
   · ext a
-    simp only [AddMonoidHom.comp_apply, AddMonoidHom.coe_ofClass, AddEquiv.refl_apply,
-      ladderMapF2One_coe_eq_tateδ0Gen, seamSrcEquiv_coe, AddEquiv.apply_symm_apply,
+    simp only [AddMonoidHom.comp_apply, AddMonoidHom.coe_ofClass, AddEquiv.refl_apply]
+    -- `rw`, not `simp only`: the `rfl` lemmas below would be applied as `dsimp` steps,
+    -- i.e. by unfolding `seamSrcEquiv` / `tateδ0pGen` at default transparency.
+    rw [ladderMapF2One_coe_eq_tateδ0Gen, seamSrcEquiv_coe, AddEquiv.apply_symm_apply,
       tateδ0pGen_coe]
   · ext a; rfl
 
@@ -157,12 +159,15 @@ theorem exactU₂One :
   refine (Function.Exact.iff_of_ladder_addEquiv (seamSrcEquiv B₂ p eSrc₂)
     (seamSrcEquiv B₃ p eSrc₃) (AddEquiv.refl _) ?_ ?_).mpr hEx
   · ext a
-    simp only [AddMonoidHom.comp_apply, AddMonoidHom.coe_ofClass, ladderMapF1One_coe,
-      seamSrcEquiv_coe, AddEquiv.apply_symm_apply, pPrimaryMap_coe]
+    simp only [AddMonoidHom.comp_apply, AddMonoidHom.coe_ofClass]
+    rw [ladderMapF1One_coe, seamSrcEquiv_coe, seamSrcEquiv_coe, AddEquiv.apply_symm_apply,
+      pPrimaryMap_coe]
     rfl
   · ext a
-    simp only [AddMonoidHom.comp_apply, AddMonoidHom.coe_ofClass, AddEquiv.refl_apply,
-      ladderMapF2One_coe_eq_tateδ0Gen, seamSrcEquiv_coe, AddEquiv.apply_symm_apply,
+    simp only [AddMonoidHom.comp_apply, AddMonoidHom.coe_ofClass, AddEquiv.refl_apply]
+    -- `rw`, not `simp only`: the `rfl` lemmas below would be applied as `dsimp` steps,
+    -- i.e. by unfolding `seamSrcEquiv` / `tateδ0pGen` at default transparency.
+    rw [ladderMapF2One_coe_eq_tateδ0Gen, seamSrcEquiv_coe, AddEquiv.apply_symm_apply,
       tateδ0pGen_coe]
 
 end UpperRow

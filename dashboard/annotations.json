@@ -134,6 +134,31 @@
   "task": "port-duality-l83-1",
   "date": "2026-10-09"
  },
+ "CFT.Duality.GeneralBijectivityOnePrimarySquares::backward.isDefEq.respectTransparency=false::ladderSquareJZeroOne": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Duality.ThetaResolutionVerticalsNonposPrimary.ladderThetaFNonposPrimary",
+   "CFT.Duality.ThetaResolutionVerticalsNonposPrimary.ladderThetaRNonposPrimary",
+   "CFT.Duality.ladderMapF1One",
+   "CFT.Duality.ladderMapF4NonposPrimary",
+   "CFT.Duality.sylowComapUpperRestrict"
+  ],
+  "note": "The seam degree-0 square is the `i ≤ 0` square `ladderSquareJNonposPrimary` at `i = 0` over the forgetful bundle `V.toNonposPrimaryZero` (now @[implicit_reducible]); the final `exact` identifies that bundle's `ladderThetaFNonposPrimary`/`ladderThetaRNonposPrimary` (verdicts api-lemma, task port-duality-l77-1) with `ladderThetaFZero`/`ladderThetaRZero` (tagged here) by unfolding them, and `hF1` identifies `ladderMapF1One` (verdict api-lemma, this task) with `ladderMapF4NonposPrimary … 0` through `sylowComapUpperRestrict` (verdicts api-lemma, port-duality-l77-1) via their `rfl` coercion lemmas used as simp/dsimp steps. The inherited `respectTransparency.types false` marker was removed (the API lemmas `ladderMapF1One_coe` / `ladderMapGrhoOnePrimaryDisc_eq_ladderMapGrhoNonposPrimary` make the proof elaborate without it); this marker declares the remaining construction seam. Ledger from the ours-blocked gate check (port-gate.sh, task port-duality-l83-1).",
+  "task": "port-duality-l83-1",
+  "date": "2026-10-09"
+ },
+ "CFT.Duality.GeneralBijectivityOneReduction::backward.isDefEq.respectTransparency.types=false::thetaOneCts_qStar_compat": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Duality.qStar",
+   "CFT.Duality.precompHomRep",
+   "CFT.ProfiniteCohomology.tateProfiniteMap",
+   "CFT.ProfiniteCohomology.tateProfinite"
+  ],
+  "note": "Inherited `port-source` marker (BUMP A.1/5: the `rw [thetaOneCts_eq_invG_cup …]` motive crosses a `homRep (quotientByPrimeToPTorsion …) C` carrier). Without it the module still builds, but the ours-blocked `.default` gate check fails at `precompHomRep_eq_pre (quotientMap p hp A) C : precompHomRep (quotientMap p hp A) C = (MonoidalClosed.pre (quotientMap …)).app C` used against `qStar p hp A C`, i.e. the proof unfolds `qStar` (verdict restructured, task port-duality-l81-1) / `precompHomRep` (verdict api-lemma, port-duality-l46-1); the row is uncaptured (the `.implicit` re-check times out at `whnf`), so the recorded set also lists `invG`, `tateProfiniteMap`, `tateProfinite` unminimised. Marker kept to declare the seam; budget not re-spent on the verdicted definitions.",
+  "task": "port-duality-l83-1",
+  "date": "2026-10-09"
+ },
  "CFT.Duality.GeneralBijectivityPosBoundaryRows::backward.isDefEq.respectTransparency.types=false::exact_seamZeroPSylowComapCtsMap_at_A": {
   "cause": "construction",
   "needs": [

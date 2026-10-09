@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.ladderMapF1NonposPrimary",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added `ladderMapF1NonposPrimary_eq_ladderMapF4NonposPrimary` (`:= rfl`) in CFT/Duality/GeneralBijectivityNonposPrimary.lean and in thetaLeZeroPrimaryMap_bijective's `sq₁` field `rw` with it (explicit arguments: the bare `rw` did not unify) before citing `Vim1.ladderSquareJNonposPrimary`; this also removed the ladderMapF4NonposPrimary unfolding",
+   "outcome": "seam removed",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --out .lake/seams2.json CFT.Duality.GeneralBijectivityNonposPrimaryAssembly CFT.Duality.GeneralBijectivityOnePrimaryLowerDiscExactRows CFT.Duality.GeneralBijectivityOnePrimaryLowerExactRows: needs_ours [] for every theorem (before, .lake/seams.json: hidden ours on this definition)"
+  }
+ ],
+ "reason": "`sylowComapUpperRestrict` (a codRestrict) of `S.mapj (i-1)`, i.e. literally `ladderMapF4NonposPrimary` at degree `i-1`; the bridge lemma is the consumer API (same pattern as ladderMapGrhoOnePrimaryDisc_eq_ladderMapGrhoNonposPrimary).",
+ "task": "port-duality-l84-1",
+ "date": "2026-10-11"
+}

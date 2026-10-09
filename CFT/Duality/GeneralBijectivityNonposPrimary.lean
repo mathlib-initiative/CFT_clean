@@ -282,6 +282,19 @@ theorem ladderMapF4NonposPrimary_coe (i : ℤ) (hi : i ≤ 0)
       = eR.symm ((S.mapj i).hom.toAddMonoidHom
           (eF (u : Additive ↥(homRepProfiniteGrp F C hlcF i hi)))) := rfl
 
+omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
+/-- `ladderMapF1NonposPrimary` at degree `i` is `ladderMapF4NonposPrimary` at degree
+`i - 1` (both are the `p`-Sylow-comap restriction of `S.mapj (i - 1)`).  Definitional;
+the consumer API identifying the ladder's `f₁` with the degree-`(i-1)` `f₄`. -/
+theorem ladderMapF1NonposPrimary_eq_ladderMapF4NonposPrimary (i : ℤ) (hi : i - 1 ≤ 0)
+    (hlcF : IsLevelCompact (homRep F C)) (hlcR : IsLevelCompact (homRep R C))
+    (eF : Additive ↥(homRepProfiniteGrp F C hlcF (i - 1) hi) ≃+
+      ↥(tateProfinite (homRep F C) (i - 1)))
+    (eR : Additive ↥(homRepProfiniteGrp R C hlcR (i - 1) hi) ≃+
+      ↥(tateProfinite (homRep R C) (i - 1))) :
+    ladderMapF1NonposPrimary S p i hi hlcF hlcR eF eR
+      = ladderMapF4NonposPrimary S p (i - 1) hi hlcF hlcR eF eR := rfl
+
 end Upper
 
 /-! ## Lower maps (`ℚ/ℤ`-dual of the A-side positive Tate LES, `2-i ≥ 2` DISCRETE)

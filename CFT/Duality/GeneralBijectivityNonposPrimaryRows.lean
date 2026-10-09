@@ -84,6 +84,18 @@ noncomputable def dCharEquiv (X : Type*) [AddCommGroup X] [TopologicalSpace X]
   right_inv c := by ext x; rfl
   map_add' φ ψ := by ext x; rfl
 
+/-- **Value of `dCharEquiv`**: the algebraic character of a continuous character `φ`
+is `φ` read in `ℚ/ℤ`.  Definitional; consumer API for `dCharEquiv`. -/
+theorem dCharEquiv_apply {X : Type*} [AddCommGroup X] [TopologicalSpace X]
+    [DiscreteTopology X] (φ : X →ₜ+ QModZd) (x : X) :
+    dCharEquiv X φ x = QModZd.equiv (φ x) := rfl
+
+/-- **Value of `dCharEquiv.symm`**: the continuous character of an algebraic character
+`c` is `QModZd.ofHom c`.  Definitional; consumer API for `dCharEquiv`. -/
+theorem dCharEquiv_symm_apply {X : Type*} [AddCommGroup X] [TopologicalSpace X]
+    [DiscreteTopology X] (c : CharacterModule X) (x : X) :
+    (dCharEquiv X).symm c x = QModZd.ofHom c x := rfl
+
 /-- **`dCharEquiv` intertwines the two duals**: precomposition with a (discrete,
 hence continuous) `g : Y →+ Z` on continuous characters corresponds, under
 `dCharEquiv`, to the algebraic character-module dual of `g`.  Definitional; the

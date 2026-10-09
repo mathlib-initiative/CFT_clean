@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-reciprocitysurjinflgamma-1
 title: 'Debt reduction: ReciprocitySurjInflGamma — 2 set_option, 0 erw: functor_map rewrite for the fixedIncl seam, reduce-or-annotate
   the reciprocityDelta.ker seam'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/ClassFormations/ReciprocitySurjInflGamma.lean carries 2 scoped core flags, both `backward.isDefEq.respectTransparency.types
@@ -92,3 +92,23 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 1, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Outcome (2026-10-07, worker session 1). Counts before → after: set_option_core 2 → 0
+  (respectTransparency.types 2 → 0), erw 0 → 0, change 1 → 0. seamcheck after
+  (.lake/seams.json): 2 checked, 1 OK, 1 hidden FAIL with needs_ours = [] (upstream-only:
+  Eq.mpr, CategoryTheory.eqToHom, groupCohomology.functor); hidden ours 0, declared 0.
+  GATE PASS (full build green, rule 5 statements OK vs port-source).
+
+  | site | decl | outcome | mechanism |
+  |------|------|---------|-----------|
+  | 85 | tateSurjInflation_fixedIncl_map | RELOCATED (flag + change gone; residual hidden row is Mathlib-only, annotated `CFT.ClassFormations.ReciprocitySurjInflGamma::upstream::tateSurjInflation_fixedIncl_map`) | `rw [groupCohomology.functor_map] at hN`; `hF` stated in the `groupCohomology.map (MonoidHom.id _)` spelling and proved by `CFT.Foundations.map_comp_id` + `rw [Category.id_comp, inflationMap]`; `hincl` keeps the `(2:ℤ)` literal via term-mode `(Iso.eq_comp_inv _).2 hN` |
+  | 155 | tateSurjInflation_fixedIncl_inflGammaRel | REDUCED (seamcheck OK) | root cause was in the abbrev `reciprocitySurj`: its `QuotientGroup.map` proof argument `reciprocity_le_toSubgroup U K hUK : U ≤ K` is not `U ≤ comap id K` at `.implicit`, so `rw [QuotientGroup.ker_map]` refused the ill-typed target. Body proof now `(reciprocity_le_toSubgroup U K hUK).trans (Subgroup.comap_id _).ge` (proof-irrelevant, same type/statement; downstream full build green) |
+
+  No new definitions tagged, no verdict files written (fixedIncl, inflationMap,
+  tateCohomologyIsoGroupCohomology, reciprocityDelta already tagged; none load-bearing now).
+
+  Lessons:
+  - Next time a `rw [QuotientGroup.ker_map]` (or any `QuotientGroup.map` lemma) "did not find an occurrence" with a "not type-correct under `implicit`" note, look at the `N ≤ comap f M` proof argument: a raw `N ≤ M` proof for `f = MonoidHom.id` is only defeq via `Subgroup.comap`; spell it `h.trans (Subgroup.comap_id _).ge` at the definition and the flag goes.
+  - Next time a proof composes `groupCohomology.map f φ n ≫ groupCohomology.map (MonoidHom.id _) ψ n`, use `CFT.Foundations.map_comp_id` (InflationRestrictionGroupChange) via `refine (map_comp_id f φ ψ n).trans ?_`, not `rw [← groupCohomology.map_comp]`: Mathlib's `map_comp` needs `ψ : res id B ⟶ C`, which neither `rw` nor `refine` can match (the `refine` timed out at 200000 heartbeats).
+  - Next time, watch for this: any route through `CFT.Foundations.tateCohomologyFunctor_map_comp_isoGroupCohomology` leaves a hidden upstream row on `groupCohomology.functor` (its `functor.obj X` vs `groupCohomology X n` spelling). Removing the flag there is a RELOCATION (rule 6), so annotate `<Module>::upstream::<decl>`.
+

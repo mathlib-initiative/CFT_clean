@@ -109,6 +109,7 @@ rewriting `barComplex.d` via `d_single`, and matching the running-coset combinat
 `corArgs'_contractNth` and the coset head/tail decomposition `corArgs'_succ`.
 
 -- blueprint.tex foundations:cor (remark: independence of the choice of coset representatives) -/
+@[implicit_reducible]
 noncomputable def corBarTau :
     ((Rep.resFunctor H.subtype).mapHomologicalComplex (ComplexShape.down ℕ)).obj
         (Rep.barComplex k G)

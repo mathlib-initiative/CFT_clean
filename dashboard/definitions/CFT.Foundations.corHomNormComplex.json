@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.corHomNormComplex",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (CFT/Foundations/CorestrictionTransfer.lean)",
+   "outcome": "WORKS: `corResolutionMap_f` no longer names it (needs_ours [corHomNormComplex, corBarTauPrecomp, corResolutionMap, corBarTau] -> []); dependents rebuild green",
+   "evidence": "seamcheck before (python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.CorestrictionResolutionMap): corResolutionMap_f needs_ours ∋ corHomNormComplex; after (.lake/seams3.json): corResolutionMap_f needs_ours [] (residual needs Mathlib-only: HomologicalComplex.unop, ChainComplex.linearYonedaObj, CategoryTheory.linearYoneda, Linear.leftComp, …). CorestrictionTransfer's 8 hidden rows unchanged and none names corHomNormComplex."
+  }
+ ],
+ "reason": "Transparent wrapper (PORT_STANDARD.md §3): a `HomologicalComplex.Hom` whose only datum is `f i := ModuleCat.ofHom (corHomNorm A H rep hrep ((barComplex k G).X i))` (`comm'` is a proof). Tagging lets consumers see through it at `.implicit` instead of unfolding a plain def.",
+ "wrapper": "a `HomologicalComplex.Hom` whose only datum is `f i := ModuleCat.ofHom (corHomNorm A H rep hrep ((barComplex k G).X i))` (`comm'` is a proof)",
+ "task": "port-debt-foundations-corestrictionresolutionmap-1",
+ "date": "2026-10-08"
+}

@@ -2568,28 +2568,33 @@
    "note": "derived-from-file-level"
   },
   "CFT.Foundations.CorestrictionResolutionMap::backward.isDefEq.respectTransparency=false::corResolutionMap_eq_corCochainMap'": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `corResolutionMap_eq_corCochainMap'` needs it. Bump-added file-level flag on the assembly module `corResolutionMap = corHomNormComplex ∘ (- ∘ corBarTau)`: its component read-offs close by rfl through the two debt-carrying ingredient files (`corBarTauPrecomp_f := rfl`, `corResolutionMap_f` ends in rfl), and the identification `corResolutionMap_eq_corCochainMap'` plus the homotopy lemmas evaluate on mixed generators `Finsupp.single τ (MonoidAlgebra.single (rep q) 1)` — Finsupp/MonoidAlgebra boundary defeqs that regressed with the structure refactor. The rfl read-offs also inherit whatever lax defeq `corBarTau`/`corHomNormComplex` themselves need.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Unwind after its ingredients: first clear CorestrictionBar and CorestrictionTransfer, then test plain removal here (blast 33, clean attribution). Expected residue is `corResolutionMap_eq_corCochainMap'` and the generator computations around lines 150-190; scope the option there or convert the `single`-generator steps to the named MonoidAlgebra read-off lemmas landed in the ingredient files.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.CorestrictionBar",
-    "CFT.Foundations.CorestrictionTransfer"
+   "cause": "upstream",
+   "needs": [
+    "ChainComplex.linearYonedaObj",
+    "CategoryTheory.linearYoneda",
+    "HomologicalComplex.unop",
+    "groupCohomology.inhomogeneousCochainsIso",
+    "Rep.homEquiv",
+    "Representation.freeLiftLEquiv",
+    "LinearEquiv.toModuleIso"
    ],
-   "note": "derived-from-file-level"
+   "reason": "Load-bearing set Mathlib-only (seamcheck 2026-10-08, needs_ours = [] before and after this task: HomologicalComplex.unop, Rep.homEquiv, LinearEquiv.toModuleIso, ChainComplex.linearYonedaObj, groupCohomology.inhomogeneousCochainsIso, HomologicalComplex.comp, CategoryTheory.linearYoneda, LinearEquiv.trans, Representation.freeLiftLEquiv). Same frozen seam as the sibling `CorestrictionTransfer::upstream::corHomNormComplex`: the proof evaluates degree-`i` cochains on bar generators (`apply Rep.free_ext`), so an element `w : ((barComplex k G).linearYonedaObj k A).X i` must be read as a morphism `free k G (Fin i → G) ⟶ A`, which holds only by unfolding Mathlib's plain `ChainComplex.linearYonedaObj`. Removal test (flag stripped, with `corResolutionMap`/`corBarTauPrecomp`/`corHomNormComplex`/`corBarTau` tagged and `corCochainMap'` already tagged): `rw [corResolutionMap_f, …]` fails — `Did not find an occurrence of the pattern (ConcreteCategory.hom ((corResolutionMap ?A ?H ?rep ?hrep).f ?i)) ?g … The target expression is not type-correct under the implicit transparency level … Application type mismatch: (ModuleCat.Hom.hom ((corResolutionMap A H rep hrep).f i)) w has type ↑(((Rep.barComplex k G).linearYonedaObj k A).X i) but is expected to have type (Rep.free k G (Fin i → G)).Hom A`. The task's lever (a) `corCochainMap'_f` is moot: `corCochainMap'` is `@[implicit_reducible]`, its `show … from rfl` is not in the load-bearing set. The statement of the `rfl` read-off `corResolutionMap_f` is itself ill-typed at `.implicit` for the same reason. Kept.",
+   "fix": "Upstream: `ChainComplex.linearYonedaObj` with a reducible `X` (or an `X`-level `homEquiv`/`LinearEquiv` API so cochains can be evaluated without a carrier cast); then the generator computation typechecks at `.implicit` and the flag can go.",
+   "task": "port-debt-foundations-corestrictionresolutionmap-1",
+   "date": "2026-10-08"
   },
   "CFT.Foundations.CorestrictionResolutionMap::backward.isDefEq.respectTransparency=false::corBarTau_comp_π": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `corBarTau_comp_π` needs it. Bump-added file-level flag on the assembly module `corResolutionMap = corHomNormComplex ∘ (- ∘ corBarTau)`: its component read-offs close by rfl through the two debt-carrying ingredient files (`corBarTauPrecomp_f := rfl`, `corResolutionMap_f` ends in rfl), and the identification `corResolutionMap_eq_corCochainMap'` plus the homotopy lemmas evaluate on mixed generators `Finsupp.single τ (MonoidAlgebra.single (rep q) 1)` — Finsupp/MonoidAlgebra boundary defeqs that regressed with the structure refactor. The rfl read-offs also inherit whatever lax defeq `corBarTau`/`corHomNormComplex` themselves need.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Unwind after its ingredients: first clear CorestrictionBar and CorestrictionTransfer, then test plain removal here (blast 33, clean attribution). Expected residue is `corResolutionMap_eq_corCochainMap'` and the generator computations around lines 150-190; scope the option there or convert the `single`-generator steps to the named MonoidAlgebra read-off lemmas landed in the ingredient files.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.CorestrictionBar",
-    "CFT.Foundations.CorestrictionTransfer"
+   "cause": "upstream",
+   "needs": [
+    "Rep.barResolution",
+    "HomologicalComplex.single",
+    "Representation.trivial",
+    "CategoryTheory.Functor.mapProjectiveResolution"
    ],
-   "note": "derived-from-file-level"
+   "reason": "Statement-level Mathlib seam, the direct consumer of the sibling `CorestrictionBar::…::corBarComponent_zero_comp_π` (upstream). seamcheck 2026-10-08: before this task needs_ours = [CFT.Foundations.corBarTau] (via the bare `hL := rfl`); now `hL` is `rw [HomologicalComplex.comp_f, corBarTau_f]` and `corBarTau` is `@[implicit_reducible]`, so needs_ours = [] and the residual load-bearing set is Mathlib-only (Rep.barResolution, HomologicalComplex.single/singleObjXSelf/singleObjXIsoOfEq, Representation.trivial, Functor.mapProjectiveResolution, eqToHom, …). The statement composes `corBarTau H rep hrep : … ⟶ barComplex k H` with `(barResolution k H).π : (barResolution k H).complex ⟶ …`, type-correct only by unfolding Mathlib's plain `Rep.barResolution`. Removal test: without the flag `rw [HomologicalComplex.comp_f, …]` fails (`not type-correct under the implicit transparency level … Application type mismatch: (Rep.barResolution k ↥H).π has type … (Rep.barResolution k ↥H).complex ⟶ … but is expected to have type …`) and `hR`'s `simp` leaves goals. The scoped `attribute [local implicit_reducible] Rep.barResolution in` (task lever) repairs `hL` but `hR` still fails (single₀ components need `HomologicalComplex.single`), and in any case it only relabels: seamcheck re-checks the stored term without the local attribute, so the row would stay failing as a hidden seam. Kept.",
+   "fix": "Upstream: a reducible `Rep.barResolution_complex`/`_X` read-off (or `barResolution` as `abbrev`) and a reducible `ChainComplex.single₀_obj_X_zero`; then the statement typechecks at `.implicit` and the flag can go.",
+   "task": "port-debt-foundations-corestrictionresolutionmap-1",
+   "date": "2026-10-08"
   },
   "CFT.Foundations.CorestrictionTransferShapiro::backward.isDefEq.respectTransparency=false::coindResShapiroCochain_eq_corHomNormComplex": {
    "cause": "monoidalgebra-refactor",
@@ -14072,5 +14077,34 @@
   ],
   "note": "Same cast as `dualRaisedHom_apply`: after `subst hab` and unfolding `dualRaisedHom`/`dualRaisedEquiv` (equation lemmas), the remaining `rfl` identifies terms typed over `eTgtRaised F rfl hj V.eTgtF` / `eTgtRaised R rfl hj V.eTgtR` with ones typed over `V.eTgtF`/`V.eTgtR`. `ladderMapGrhoRaised` was tagged @[implicit_reducible] (transparent compLeft wrapper) and dropped out of the load-bearing set; seamcheck: needs_ours = [CFT.Duality.eTgtRaised] only. Verdict cited: dashboard/definitions/CFT.Duality.eTgtRaised.json (restructured, port-duality-l80-1).",
   "task": "port-duality-l82-1"
+ },
+ "CFT.Foundations.CorestrictionResolutionMap::backward.isDefEq.respectTransparency=false::corBarTau_comp_π": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.barResolution",
+   "HomologicalComplex.single",
+   "Representation.trivial",
+   "CategoryTheory.Functor.mapProjectiveResolution"
+  ],
+  "reason": "Statement-level Mathlib seam, the direct consumer of the sibling `CorestrictionBar::…::corBarComponent_zero_comp_π` (upstream). seamcheck 2026-10-08: before this task needs_ours = [CFT.Foundations.corBarTau] (via the bare `hL := rfl`); now `hL` is `rw [HomologicalComplex.comp_f, corBarTau_f]` and `corBarTau` is `@[implicit_reducible]`, so needs_ours = [] and the residual load-bearing set is Mathlib-only (Rep.barResolution, HomologicalComplex.single/singleObjXSelf/singleObjXIsoOfEq, Representation.trivial, Functor.mapProjectiveResolution, eqToHom, …). The statement composes `corBarTau H rep hrep : … ⟶ barComplex k H` with `(barResolution k H).π : (barResolution k H).complex ⟶ …`, type-correct only by unfolding Mathlib's plain `Rep.barResolution`. Removal test: without the flag `rw [HomologicalComplex.comp_f, …]` fails (`not type-correct under the implicit transparency level … Application type mismatch: (Rep.barResolution k ↥H).π has type … (Rep.barResolution k ↥H).complex ⟶ … but is expected to have type …`) and `hR`'s `simp` leaves goals. The scoped `attribute [local implicit_reducible] Rep.barResolution in` (task lever) repairs `hL` but `hR` still fails (single₀ components need `HomologicalComplex.single`), and in any case it only relabels: seamcheck re-checks the stored term without the local attribute, so the row would stay failing as a hidden seam. Kept.",
+  "fix": "Upstream: a reducible `Rep.barResolution_complex`/`_X` read-off (or `barResolution` as `abbrev`) and a reducible `ChainComplex.single₀_obj_X_zero`; then the statement typechecks at `.implicit` and the flag can go.",
+  "task": "port-debt-foundations-corestrictionresolutionmap-1",
+  "date": "2026-10-08"
+ },
+ "CFT.Foundations.CorestrictionResolutionMap::backward.isDefEq.respectTransparency=false::corResolutionMap_eq_corCochainMap'": {
+  "cause": "upstream",
+  "needs": [
+   "ChainComplex.linearYonedaObj",
+   "CategoryTheory.linearYoneda",
+   "HomologicalComplex.unop",
+   "groupCohomology.inhomogeneousCochainsIso",
+   "Rep.homEquiv",
+   "Representation.freeLiftLEquiv",
+   "LinearEquiv.toModuleIso"
+  ],
+  "reason": "Load-bearing set Mathlib-only (seamcheck 2026-10-08, needs_ours = [] before and after this task: HomologicalComplex.unop, Rep.homEquiv, LinearEquiv.toModuleIso, ChainComplex.linearYonedaObj, groupCohomology.inhomogeneousCochainsIso, HomologicalComplex.comp, CategoryTheory.linearYoneda, LinearEquiv.trans, Representation.freeLiftLEquiv). Same frozen seam as the sibling `CorestrictionTransfer::upstream::corHomNormComplex`: the proof evaluates degree-`i` cochains on bar generators (`apply Rep.free_ext`), so an element `w : ((barComplex k G).linearYonedaObj k A).X i` must be read as a morphism `free k G (Fin i → G) ⟶ A`, which holds only by unfolding Mathlib's plain `ChainComplex.linearYonedaObj`. Removal test (flag stripped, with `corResolutionMap`/`corBarTauPrecomp`/`corHomNormComplex`/`corBarTau` tagged and `corCochainMap'` already tagged): `rw [corResolutionMap_f, …]` fails — `Did not find an occurrence of the pattern (ConcreteCategory.hom ((corResolutionMap ?A ?H ?rep ?hrep).f ?i)) ?g … The target expression is not type-correct under the implicit transparency level … Application type mismatch: (ModuleCat.Hom.hom ((corResolutionMap A H rep hrep).f i)) w has type ↑(((Rep.barComplex k G).linearYonedaObj k A).X i) but is expected to have type (Rep.free k G (Fin i → G)).Hom A`. The task's lever (a) `corCochainMap'_f` is moot: `corCochainMap'` is `@[implicit_reducible]`, its `show … from rfl` is not in the load-bearing set. The statement of the `rfl` read-off `corResolutionMap_f` is itself ill-typed at `.implicit` for the same reason. Kept.",
+  "fix": "Upstream: `ChainComplex.linearYonedaObj` with a reducible `X` (or an `X`-level `homEquiv`/`LinearEquiv` API so cochains can be evaluated without a carrier cast); then the generator computation typechecks at `.implicit` and the flag can go.",
+  "task": "port-debt-foundations-corestrictionresolutionmap-1",
+  "date": "2026-10-08"
  }
 }

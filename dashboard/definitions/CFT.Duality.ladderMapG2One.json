@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.ladderMapG2One",
+ "verdict": "restructured",
+ "tried": [
+  {
+   "fix": "In GeneralBijectivityOnePrimaryLowerExactRows (exactL₃One, exactL₂One) `simp only [ladderMapG2One, …]` → `rw [ladderMapG2One, …]` (exactL₂One also rewrites `ladderMapGrhoOnePrimaryDisc` instead of relying on the terminal `exact` to unfold it)",
+   "outcome": "seam removed",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --out .lake/seams2.json CFT.Duality.GeneralBijectivityNonposPrimaryAssembly CFT.Duality.GeneralBijectivityOnePrimaryLowerDiscExactRows CFT.Duality.GeneralBijectivityOnePrimaryLowerExactRows: needs_ours [] for every theorem (before, .lake/seams.json: hidden ours on this definition)"
+  }
+ ],
+ "reason": "A ℤ-scalar multiple `(-1)^(|i-1|+1) • (compLeft QModZd (seamPSylowComapCtsMap …)).toAddMonoidHom` (as ladderMapG2Pos / ladderMapG2NonposPrimary): `zsmul` does not commute with evaluation definitionally, so it is not a wrapper to tag; consumers use `rw` on the equation lemma.",
+ "task": "port-duality-l84-1",
+ "date": "2026-10-11"
+}

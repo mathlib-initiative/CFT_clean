@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.ladderMapGpiOnePrimaryDisc",
+ "verdict": "restructured",
+ "tried": [
+  {
+   "fix": "In CFT/Duality/GeneralBijectivityOnePrimaryLowerDiscExactRows.lean (exactL₄OneDisc, exactL₃OneDisc) replaced the terminal `exact compLeftQModZd_exact_disc …` / `simp only [ladderMapGpiOnePrimaryDisc, …]` by `rw [ladderMapGpiOnePrimaryDisc, …]` before the exact",
+   "outcome": "seam removed",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --out .lake/seams2.json CFT.Duality.GeneralBijectivityNonposPrimaryAssembly CFT.Duality.GeneralBijectivityOnePrimaryLowerDiscExactRows CFT.Duality.GeneralBijectivityOnePrimaryLowerExactRows: needs_ours [] for every theorem (before, .lake/seams.json: hidden ours on this definition)"
+  }
+ ],
+ "reason": "`(compLeft QModZd ⟨primaryComponentMap …, continuous_of_discreteTopology⟩).toAddMonoidHom` (compLeft of a structure literal, same shape as ladderMapGrhoOnePrimaryDisc, verdict api-lemma); consumers unfold it with `rw [ladderMapGpiOnePrimaryDisc]` (equation lemma, seam-free) instead of `simp only`/a terminal `exact` through the definition.",
+ "task": "port-duality-l84-1",
+ "date": "2026-10-11"
+}

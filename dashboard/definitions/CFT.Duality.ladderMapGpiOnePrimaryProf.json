@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.ladderMapGpiOnePrimaryProf",
+ "verdict": "restructured",
+ "tried": [
+  {
+   "fix": "In GeneralBijectivityOnePrimaryLowerExactRows (exactL₄One, exactL₃One) `simp only [ladderMapGrhoOnePrimaryProf, ladderMapGpiOnePrimaryProf]` / `simp only [ladderMapG2One, ladderMapGpiOnePrimaryProf]` → `rw [...]`",
+   "outcome": "seam removed",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --out .lake/seams2.json CFT.Duality.GeneralBijectivityNonposPrimaryAssembly CFT.Duality.GeneralBijectivityOnePrimaryLowerDiscExactRows CFT.Duality.GeneralBijectivityOnePrimaryLowerExactRows: needs_ours [] for every theorem (before, .lake/seams.json: hidden ours on this definition)"
+  }
+ ],
+ "reason": "`(compLeft QModZd (pSylowComapCtsMap …)).toAddMonoidHom`, the shape of ThetaResolutionVerticalsPos.ladderMapGpiPos (tagged in port-duality-l80-1); here the consumers' `rw` on the equation lemma already removes every seam, so no tag was added to the landed module.",
+ "task": "port-duality-l84-1",
+ "date": "2026-10-11"
+}

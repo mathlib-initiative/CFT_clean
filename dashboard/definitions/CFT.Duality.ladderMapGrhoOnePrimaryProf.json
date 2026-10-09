@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.ladderMapGrhoOnePrimaryProf",
+ "verdict": "restructured",
+ "tried": [
+  {
+   "fix": "In GeneralBijectivityOnePrimaryLowerExactRows (exactL₄One) `simp only [ladderMapGrhoOnePrimaryProf, …]` → `rw [ladderMapGrhoOnePrimaryProf, …]`",
+   "outcome": "seam removed",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --out .lake/seams2.json CFT.Duality.GeneralBijectivityNonposPrimaryAssembly CFT.Duality.GeneralBijectivityOnePrimaryLowerDiscExactRows CFT.Duality.GeneralBijectivityOnePrimaryLowerExactRows: needs_ours [] for every theorem (before, .lake/seams.json: hidden ours on this definition)"
+  }
+ ],
+ "reason": "`(compLeft QModZd (pSylowComapCtsMap …)).toAddMonoidHom`, the shape of ThetaResolutionVerticalsPos.ladderMapGrhoPos; consumers' `rw` on the equation lemma removes the seam, no tag needed.",
+ "task": "port-duality-l84-1",
+ "date": "2026-10-11"
+}

@@ -1,7 +1,7 @@
 schema_version: '1'
 id: port-debt-foundations-dualstandardcomplexgroupiso-1
 title: 'Debt reduction: CFT.Foundations.DualStandardComplexGroupIso — 2 set_option, 0 erw: honest square lemma + change-elimination'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT.Foundations.DualStandardComplexGroupIso (203 lines) carries exactly 2 scoped core set_options and 0 erw: `set_option
@@ -86,3 +86,30 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 2, "heartbeats_or_recdepth": 1, "respectTransparency": 1}.
+
+  Session 1 (2026-10-07, worker): DONE. Both flags removed honestly; both whole-goal `change`s removed.
+  Counts before -> after: set_option core 2 -> 0; erw 0 -> 0; change 2 -> 0;
+  seamcheck (CFT.Foundations.DualStandardComplexGroupIso) before: 6 checked, 3 FAIL
+  (relabelPi_insertNth hidden/ours relabelPi [baseline]; resDualDiag_core declared-by-maxRecDepth, Mathlib-only
+  needs; relabelDualStandardComplexHom_f_isIso hidden/ours relabelDualStandardComplexHom) -> after: 7 checked, 7 OK,
+  0 hidden, 0 declared. No annotations needed; no definitions tagged; no verdict files written (only new lemma
+  `relabelDualStandardComplexHom_f`, rfl, and proof restructuring).
+
+  Per-site outcome:
+  | site | decl | outcome |
+  | maxRecDepth 8000 | resDualDiag_core | REMOVED: `apply IntertwiningMap.ext` (not `apply toLinearMap_injective`, whose `Function.Injective` NOT-A-PI step was the Mathlib-only seam), then `rw [Rep.hom_comp_toLinearMap, Rep.hom_comp_toLinearMap, Rep.resMap_hom_toLinearMap]`, `simp only [LinearMap.comp_apply, IntertwiningMap.coe_toLinearMap]`, `rw [MonoidAlgebra.lsingle_apply]`; the whole-goal `change` is gone and default recDepth suffices. |
+  | respectTransparency=false | relabelDualStandardComplexHom | REMOVED: the flag was only load-bearing for the two `hd₁/hd₂ := by simp` (simp unfolded `dualStandardComplex.d` to `pre (...)`.app and then could not cancel the xIso pair across the spelling); replaced by `simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id, Iso.hom_inv_id_assoc]`. The whole-goal `change` replaced by `rw [Functor.mapHomologicalComplex_obj_d]` (the `f n` field reduces by structure projection). `reassoc_of% hcore` fires unchanged. |
+  | (bonus) hidden ours | relabelDualStandardComplexHom_f_isIso | `dsimp only [def]` replaced by the new rfl API lemma `relabelDualStandardComplexHom_f` + `rw`. |
+  | (bonus) hidden ours, baseline | relabelPi_insertNth | `simp [relabelPi_apply, ...]` replaced by `rw` (per relabelPi's api-lemma verdict: rfl API through rw, not simp). |
+
+  Lessons:
+  - Next time, before restructuring a flagged proof, delete the flag and read which step actually fails: here the
+    headline "iso-bundling" diagnosis was wrong — the `change` and `reassoc_of%` passed at default; only a bare
+    `simp` (which unfolded a `@[simp]` differential lemma and lost the cancellation) needed the flag.
+  - Next time, extensionality on `Rep` homs goes `Rep.hom_ext` then `Representation.IntertwiningMap.ext`, not
+    `apply IntertwiningMap.toLinearMap_injective` (that leaves a `Function.Injective` NOT-A-PI seam in seamcheck).
+  - Watch for `Rep.resMap_hom_apply` not firing under `simp` (its LHS is stated at `M.ρ.comp f`, the goal carries
+    `(Rep.of _).ρ`); stay at the `toLinearMap` level and use `Rep.resMap_hom_toLinearMap` instead.
+  - Rfl lemmas like `MonoidAlgebra.lsingle_apply` used inside `simp only` become dsimp steps that seamcheck flags;
+    `rw` them instead (cf. relabelPi verdict).
+

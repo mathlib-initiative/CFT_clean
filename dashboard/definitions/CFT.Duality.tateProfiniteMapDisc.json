@@ -1,14 +1,19 @@
 {
  "definition": "CFT.Duality.tateProfiniteMapDisc",
- "verdict": "api-lemma",
+ "verdict": "tagged",
  "tried": [
+  {
+   "fix": "@[implicit_reducible] (body: `tateProfiniteMap R F ρ 1` conjugated by the implicit_reducible identity relabels `TateDisc.equiv` = `AddEquiv.refl`)",
+   "outcome": "exact_seamZeroPSylowComapCtsMap_at_R seam removed (residual Mathlib-only)",
+   "evidence": "seamcheck CFT.Duality.GeneralBijectivityPosBoundaryRows: before needs_ours [CFT.Duality.tateProfiniteMapDisc], after [] (.lake/seams2.json); full lake build green"
+  },
   {
    "fix": "Consumer repointed: `hmap` in `ThetaResolutionVerticalsOne.ladderSquareJBoundary` (CFT.Duality.GeneralBijectivityPosBoundarySquares) proved by `rw [tateProfiniteMapDisc, AddMonoidHom.comp_apply, AddMonoidHom.comp_apply, AddEquiv.coe_toAddMonoidHom, AddEquiv.coe_toAddMonoidHom, TateDisc.equiv_apply, AddEquiv.symm_apply_eq, TateDisc.equiv_apply]` instead of `AddMonoidHom.ext fun _ => rfl` (the definition's equation lemma plus the existing `TateDisc.equiv_apply` API; no new lemma needed)",
    "outcome": "works: ladderSquareJBoundary's needs went from [tateProfiniteMapDisc, AddEquiv.toAddMonoidHom, AddEquiv.refl, CategoryTheory.ihom, Equiv.refl, AddEquiv.symm] (needs_ours = [tateProfiniteMapDisc]) to [CategoryTheory.ihom] (needs_ours = []); the residual row is the statement's `hSj` ihom mismatch (upstream, annotated)",
    "evidence": "lake build CFT.Duality.GeneralBijectivityPosBoundarySquares green, 0 warnings; python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Duality.GeneralBijectivityPosBoundarySquares before/after; bash scripts/port-gate.sh: GATE PASS"
   }
  ],
- "reason": "The definition is a composite of `TateDisc.equiv` retypes (AddEquiv.refl) around `tateProfiniteMap`; its equation lemma together with `TateDisc.equiv_apply` and `AddEquiv.symm_apply_eq` is the consumer API. Tagging was not needed (the def is used in only one consumer proof).",
- "task": "port-duality-l83-2",
+ "reason": "Re-typing of `tateProfiniteMap R F ρ 1` through identity relabels (the docstring: 'same underlying map'): a transparent wrapper. | The definition is a composite of `TateDisc.equiv` retypes (AddEquiv.refl) around `tateProfiniteMap`; its equation lemma together with `TateDisc.equiv_apply` and `AddEquiv.symm_apply_eq` is the consumer API. Tagging was not needed (the def is used in only one consumer proof).",
+ "task": "port-duality-l83-1, port-duality-l83-2",
  "date": "2026-10-10"
 }

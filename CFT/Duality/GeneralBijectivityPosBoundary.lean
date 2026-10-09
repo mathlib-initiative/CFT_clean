@@ -107,6 +107,7 @@ through the identity identifications `TateDisc.equiv` so its domain/codomain are
 the *discretely-topologized* incarnations `TateDisc R 1`, `TateDisc F 1` (same
 underlying map — `TateDisc.equiv` is `AddEquiv.refl` — the retyping only fixes the
 topology so the `p`-primary components are discrete). -/
+@[implicit_reducible]
 noncomputable def tateProfiniteMapDisc (ρ : R ⟶ F) :
     TateDisc R 1 →+ TateDisc F 1 :=
   (TateDisc.equiv F 1).symm.toAddMonoidHom.comp

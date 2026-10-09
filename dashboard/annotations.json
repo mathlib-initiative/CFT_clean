@@ -14106,5 +14106,72 @@
   "fix": "Upstream: `ChainComplex.linearYonedaObj` with a reducible `X` (or an `X`-level `homEquiv`/`LinearEquiv` API so cochains can be evaluated without a carrier cast); then the generator computation typechecks at `.implicit` and the flag can go.",
   "task": "port-debt-foundations-corestrictionresolutionmap-1",
   "date": "2026-10-08"
+ },
+ "CFT.Duality.GeneralBijectivityNonposPrimaryRows::backward.isDefEq.respectTransparency=false::exactL₂NonposPrimary": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Duality.ladderMapGrhoNonposPrimary"
+  ],
+  "note": "Cites the `api-lemma` verdict of `CFT.Duality.ladderMapGrhoNonposPrimary` (task port-duality-l77-1). After `rw [ladderMapG2NonposPrimary]` (equation lemma; that seam is gone), the `pdCast` ladder still feeds `pdCast_ladderMapGrho_natural` at degree `2 - (i - 1)` against the statement's `ladderMapGrhoNonposPrimary V.ρ (2 - (i - 1)) p` read through the `compLeft` spelling of `hdual`, which unfolds the definition. Budget not re-spent (verdict exists).",
+  "task": "port-duality-l83-1",
+  "date": "2026-10-09"
+ },
+ "CFT.Duality.GeneralBijectivityNonposPrimaryRows::backward.isDefEq.respectTransparency=false::exactU₂NonposPrimary": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Duality.ladderMapF2"
+  ],
+  "note": "Cites the `api-lemma` verdict of `CFT.Duality.ladderMapF2` (dashboard/definitions/CFT.Duality.ladderMapF2.json, task port-duality-l75-1): the upper-row exactness is transported by `exact_sylowComapUpperRestrict` onto `ladderMapF2NonposPrimary`, whose `sylowComapUpperRestrict` argument is the connecting map `(S.delta ≫ eqToHom _).hom.toAddMonoidHom` that `ladderMapF2` names; the `refine` identifies the two spellings by unfolding `ladderMapF2`. Budget not re-spent (verdict exists).",
+  "task": "port-duality-l83-1",
+  "date": "2026-10-09"
+ },
+ "CFT.Duality.GeneralBijectivityNonposPrimaryRows::backward.isDefEq.respectTransparency=false::exactU₃NonposPrimary": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Duality.ladderMapF2"
+  ],
+  "note": "Cites the `api-lemma` verdict of `CFT.Duality.ladderMapF2` (task port-duality-l75-1): as `exactU₂NonposPrimary`, the `exact_sylowComapUpperRestrict` transport identifies the connecting-map argument with `ladderMapF2` by unfolding it. Budget not re-spent (verdict exists).",
+  "task": "port-duality-l83-1",
+  "date": "2026-10-09"
+ },
+ "CFT.Duality.GeneralBijectivityNonposPrimaryRows::backward.isDefEq.respectTransparency=false::exact_sylowComapUpperRestrict": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Duality.sylowComapUpperRestrict"
+  ],
+  "note": "Cites the `api-lemma` verdict of `CFT.Duality.sylowComapUpperRestrict` (task port-duality-l77-1): the final ladder (`Function.Exact.iff_of_ladder_addEquiv` over `AddEquiv.addSubgroupCongr`) compares `sylowComapUpperRestrict … φ` with the `pSylowMap` of the transported map, an identification of the `codRestrict` body. Budget not re-spent (verdict exists).",
+  "task": "port-duality-l83-1",
+  "date": "2026-10-09"
+ },
+ "CFT.Duality.GeneralBijectivityOneReduction::backward.isDefEq.respectTransparency.types=false::thetaOneCts_qStar_compat": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Duality.qStar",
+   "CFT.Duality.precompHomRep",
+   "CFT.ProfiniteCohomology.tateProfiniteMap",
+   "CFT.ProfiniteCohomology.tateProfinite"
+  ],
+  "note": "Inherited `port-source` marker (BUMP A.1/5: the `rw [thetaOneCts_eq_invG_cup …]` motive crosses a `homRep (quotientByPrimeToPTorsion …) C` carrier). Without it the module still builds, but the ours-blocked `.default` gate check fails at `precompHomRep_eq_pre (quotientMap p hp A) C : precompHomRep (quotientMap p hp A) C = (MonoidalClosed.pre (quotientMap …)).app C` used against `qStar p hp A C`, i.e. the proof unfolds `qStar` (verdict restructured, task port-duality-l81-1) / `precompHomRep` (verdict api-lemma, port-duality-l46-1); the row is uncaptured (the `.implicit` re-check times out at `whnf`), so the recorded set also lists `invG`, `tateProfiniteMap`, `tateProfinite` unminimised. Marker kept to declare the seam; budget not re-spent on the verdicted definitions.",
+  "task": "port-duality-l83-1",
+  "date": "2026-10-09"
+ },
+ "CFT.Duality.GeneralBijectivityPosBoundaryRows::backward.isDefEq.respectTransparency.types=false::exact_seamZeroPSylowComapCtsMap_at_A": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Duality.seamZeroPSylowComapCtsMap"
+  ],
+  "note": "Inherited `port-source` marker (BUMP A.1/5): removing it breaks `hfront`'s `rw [← Category.assoc, tateProfiniteMap_comp_π …]` (`rewrite failed: did not find an occurrence of the pattern`, measured in task port-duality-l83-1) across the `tateProfiniteπ` codomain (`(tateCohomologyFunctor 0).obj (fixedRep …)` vs the layer diagram object). The load-bearing CFT definition is `seamZeroPSylowComapCtsMap`, whose `api-lemma` verdict (task port-duality-l81-2) is cited; budget not re-spent.",
+  "task": "port-duality-l83-1",
+  "date": "2026-10-09"
+ },
+ "CFT.Duality.GeneralBijectivityPosBoundaryRows::backward.isDefEq.respectTransparency=false::mem_range_seamZeroPSylowComapCtsMap_at_A": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Duality.seamZeroPSylowComapCtsMap",
+   "CFT.ProfiniteCohomology.tateProfiniteδSeam"
+  ],
+  "note": "Cites the `api-lemma` verdicts of `CFT.Duality.seamZeroPSylowComapCtsMap` (task port-duality-l81-2) and `CFT.ProfiniteCohomology.tateProfiniteδSeam` (task port-profinitecup-l46-1): the range membership is read through the seam connecting map's fixed-layer body. Budget not re-spent (verdicts exist).",
+  "task": "port-duality-l83-1",
+  "date": "2026-10-09"
  }
 }

@@ -128,6 +128,15 @@ noncomputable def ladderMapF1One {H₂ H₃ : Type} [AddGroup H₂] [AddGroup H�
         AddEquiv.apply_symm_apply, AddSubgroup.coe_subtype]
       exact map_mem_pSylow (S.mapj 0) p (AddSubgroup.mem_comap.mp x.2))
 
+omit [TotallyDisconnectedSpace G] in
+/-- **Value of `ladderMapF1One`** (definitional; the consumer API for the
+`codRestrict`): `↑(f₁ x) = eSrc₃⁻¹ ((S.mapj 0) (eSrc₂ ↑x))`. -/
+theorem ladderMapF1One_coe {H₂ H₃ : Type} [AddGroup H₂] [AddGroup H₃]
+    (eSrc₂ : H₂ ≃+ ↥(tateProfinite B₂ 0)) (eSrc₃ : H₃ ≃+ ↥(tateProfinite B₃ 0))
+    (x : ↥((abelianProfinitePSylow p ↥(tateProfinite B₂ 0)).comap eSrc₂.toAddMonoidHom)) :
+    (ladderMapF1One S p eSrc₂ eSrc₃ x : H₃) = eSrc₃.symm ((S.mapj 0).hom (eSrc₂ (x : H₂))) :=
+  rfl
+
 /-! ## Seam connecting upper map `Ĥ⁰ → Ĥ¹` -/
 
 -- blueprint.tex dual:abstract (ii) Step 3 (seam connecting map f₂ = δ⁰(p) recast to degree 1)
@@ -192,6 +201,29 @@ noncomputable def ladderMapF2One {H₃ : Type} [AddGroup H₃] [Fact p.Prime]
       simpa only [AddMonoidHom.coe_comp, Function.comp_apply, AddSubgroup.coe_subtype,
         AddEquiv.coe_toAddMonoidHom, LinearMap.toAddMonoidHom_coe, hmap] using hkey)
 
+/-- **Value of `ladderMapF2One`** (definitional; the consumer API for the
+`codRestrict`): `↑(f₂ x)` is the recast seam connecting map applied to `eSrc₃ ↑x`. -/
+theorem ladderMapF2One_coe {H₃ : Type} [AddGroup H₃] [Fact p.Prime]
+    (hSE : (ShortComplex.mk S.i S.j S.hij).ShortExact)
+    (eSrc₃ : H₃ ≃+ ↥(tateProfinite B₃ 0))
+    (x : ↥((abelianProfinitePSylow p ↥(tateProfinite B₃ 0)).comap eSrc₃.toAddMonoidHom)) :
+    (ladderMapF2One S p hSE eSrc₃ x : ↥(tateProfinite B₁ 1))
+      = (tateδUnbounded S.i S.j S.hij S.hexact S.hmono S.hA' S.hA S.hA'' S.hi S.hj S.hUN hSE 0 ≫
+          eqToHom (by norm_num)).hom (eSrc₃ (x : H₃)) :=
+  rfl
+
+/-- **Value of `ladderMapF2One`, through `tateδ0Gen`**: the recast degree-`0`
+component of `tateδUnbounded` is the seam connecting map `tateδ0Gen`. -/
+theorem ladderMapF2One_coe_eq_tateδ0Gen {H₃ : Type} [AddGroup H₃] [Fact p.Prime]
+    (hSE : (ShortComplex.mk S.i S.j S.hij).ShortExact)
+    (eSrc₃ : H₃ ≃+ ↥(tateProfinite B₃ 0))
+    (x : ↥((abelianProfinitePSylow p ↥(tateProfinite B₃ 0)).comap eSrc₃.toAddMonoidHom)) :
+    (ladderMapF2One S p hSE eSrc₃ x : ↥(tateProfinite B₁ 1))
+      = (tateδ0Gen S.i S.j S.hij S.hexact S.hmono S.hA' S.hA S.hA''
+          S.hi S.hj S.hUN hSE).hom (eSrc₃ (x : H₃)) := by
+  rw [ladderMapF2One_coe, tateδUnbounded_zero, Category.assoc, eqToHom_trans, eqToHom_refl,
+    Category.comp_id]
+
 /-! ## Degree-`1` same-degree upper maps (discrete `p`-primary components)
 
 The seam degree-`1` same-degree nodes are discrete torsion, so their `p`-part is
@@ -205,6 +237,7 @@ as seam re-exports (reuse, not redefinition). -/
 degree-`1` same-degree map `Θ¹(B₁)(p) → Θ¹(B₂)(p)`, the discrete
 `AddCommGroup.primaryComponent` restriction of `S.mapι 1`.  Seam re-export of the
 generic pos map `ladderMapF3Pos S p 1`. -/
+@[implicit_reducible]
 noncomputable def ladderMapF3One :
     AddCommGroup.primaryComponent (↥(tateProfinite B₁ 1)) p →+
       AddCommGroup.primaryComponent (↥(tateProfinite B₂ 1)) p :=
@@ -215,6 +248,7 @@ noncomputable def ladderMapF3One :
 degree-`1` same-degree map `Θ¹(B₂)(p) → Θ¹(B₃)(p)`, the discrete
 `AddCommGroup.primaryComponent` restriction of `S.mapj 1`.  Seam re-export of the
 generic pos map `ladderMapF4Pos S p 1`. -/
+@[implicit_reducible]
 noncomputable def ladderMapF4One :
     AddCommGroup.primaryComponent (↥(tateProfinite B₂ 1)) p →+
       AddCommGroup.primaryComponent (↥(tateProfinite B₃ 1)) p :=

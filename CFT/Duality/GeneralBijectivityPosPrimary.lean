@@ -491,6 +491,9 @@ variable {C : Rep ℤ G} {fmC : FormationModule C} {hCd : IsDiscrete C}
 `thetaGeTwoPrimaryMap` of the `A`-corner read through the target incarnation
 `eTgtA`. -/
 -- blueprint.tex dual:abstract (ii) / dual:ii-content Step 3 (middle vertical θ(A)(p))
+-- Transparent wrapper (`thetaGeTwoPrimaryMap` at the `A`-corner fields of `V`), tagged
+-- for the functoriality squares of `PosFunctorialitySquares`.
+@[implicit_reducible]
 noncomputable def ladderThetaAPos :
     ↥(AddCommGroup.primaryComponent (TateDisc (homRep A C) i) p) →+
       (↥((abelianProfinitePSylow p ↥(tateProfinite A (2 - i))).comap
@@ -501,6 +504,9 @@ noncomputable def ladderThetaAPos :
 restricted `p`-primary adjoint map `Θ^i(Hom(F,C))(p) → D(F,2-i)(p)` of the
 `F`-corner, read through `eTgtF`. -/
 -- blueprint.tex dual:abstract (ii) / dual:ii-content Step 3 (outer vertical θ(F)(p))
+-- Transparent wrapper (`thetaGeTwoPrimaryMap` at the `F`-corner fields of `V`), tagged
+-- for the functoriality squares of `PosFunctorialitySquares`.
+@[implicit_reducible]
 noncomputable def ladderThetaFPos :
     ↥(AddCommGroup.primaryComponent (TateDisc (homRep F C) i) p) →+
       (↥((abelianProfinitePSylow p ↥(tateProfinite F (2 - i))).comap
@@ -511,6 +517,9 @@ noncomputable def ladderThetaFPos :
 restricted `p`-primary adjoint map `Θ^i(Hom(R,C))(p) → D(R,2-i)(p)` of the
 `R`-corner, read through `eTgtR`. -/
 -- blueprint.tex dual:abstract (ii) / dual:ii-content Step 3 (outer vertical θ(R)(p))
+-- Transparent wrapper (`thetaGeTwoPrimaryMap` at the `R`-corner fields of `V`), tagged
+-- for the functoriality squares of `PosFunctorialitySquares`.
+@[implicit_reducible]
 noncomputable def ladderThetaRPos :
     ↥(AddCommGroup.primaryComponent (TateDisc (homRep R C) i) p) →+
       (↥((abelianProfinitePSylow p ↥(tateProfinite R (2 - i))).comap
@@ -599,6 +608,9 @@ pos connecting map lives at source degree `i-1 ≥ 1`, so it is drawn from the
 general unbounded connecting family `tateδUnbounded`; `LevelCompactSES` does not
 store the short-exactness datum `hSE`, so it is threaded here as a parameter. -/
 -- blueprint.tex dual:abstract (ii) Step 3 (upper connecting map f₂ = δ^{i-1}(p) recast to degree i)
+-- Transparent wrapper (`primaryComponentMap` of the recast connecting composite), tagged so the
+-- `θ₃ ∘ f₂` evaluation in `GeneralBijectivityPosPrimaryDeltaF2` unfolds it at `.implicit`.
+@[implicit_reducible]
 noncomputable def ladderMapF2Pos
     (hSE : (ShortComplex.mk S.i S.j S.hij).ShortExact) (i : ℤ) :
     AddCommGroup.primaryComponent (↥(tateProfinite B₃ (i - 1))) p →+
@@ -779,6 +791,10 @@ the carrier compatibility (`eTgt_tateProfiniteProfiniteGrpMap`) together with
 `map_mem_pSylow`, and continuous because `tateProfiniteProfiniteGrpMap` is a
 `ProfiniteGrp` morphism.  Its topological `ℚ/ℤ`-dual is the lower ladder map. -/
 -- blueprint.tex dual:abstract (ii) Step 3 (restricted continuous A-side functoriality on p-Sylow)
+-- Transparent wrapper (`codRestrict` of the `ProfiniteGrp` map on the `p`-Sylow comap, bundled with
+-- its continuity; cf. the tagged `pSylowMap`), tagged for the `ext x; rfl` ladder legs of
+-- `PSylowANegExactRow`.
+@[implicit_reducible]
 noncomputable def pSylowComapCtsMap (f : M ⟶ N) (p : ℕ) (n : ℤ) (hn : n ≤ 0)
     (eTgtM : Additive ↥(tateProfiniteProfiniteGrp M n hn) ≃+ ↥(tateProfinite M n))
     (hTgtπM : ∀ (U : OpenNormalSubgroup G) (a : ↥(tateProfiniteProfiniteGrp M n hn)),
@@ -998,6 +1014,9 @@ subgroups, well-defined by the carrier compatibility
 continuous because the `ProfiniteGrp` morphism is.  Its topological `ℚ/ℤ`-dual is
 the lower connecting rung `ladderMapG2Pos`. -/
 -- blueprint.tex dual:abstract (ii) Step 3 (restricted continuous A-side connecting map on p-Sylow)
+-- Transparent wrapper (`codRestrict` of the connecting `ProfiniteGrp` map on the `p`-Sylow comap,
+-- bundled with its continuity; cf. `pSylowComapCtsMap`), tagged for `PSylowANegExactRow`.
+@[implicit_reducible]
 noncomputable def pSylowComapConnectingCtsMap (S : ShortComplex (Rep ℤ G))
     (hSE : S.ShortExact) [Module.Finite ℤ S.X₁] [Module.Finite ℤ S.X₂]
     [Module.Finite ℤ S.X₃] (U₀ : OpenNormalSubgroup G)
@@ -1053,6 +1072,9 @@ but over the profinite `2-i ≤ 0` `p`-Sylow comaps rather than discrete
 `primaryComponent`).  The assembly consumes this at `Vi` (`g₄`, degree `2-i`) and
 at `Vim1` (`g₁`, degree `3-i`). -/
 -- blueprint.tex dual:abstract (ii) Step 3 (lower map g₄/g₁ = dual of ρ_* on p-Sylow)
+-- Transparent wrapper (`compLeft QModZd` of `pSylowComapCtsMap V.ρ`), tagged for the functoriality
+-- squares of `PosFunctorialitySquares`.
+@[implicit_reducible]
 noncomputable def ladderMapGrhoPos :
     (↥((abelianProfinitePSylow p ↥(tateProfinite F (2 - i))).comap V.eTgtF.toAddMonoidHom)
         →ₜ+ QModZd) →+
@@ -1067,6 +1089,9 @@ topological `ℚ/ℤ`-dual `D(A,2-i)(p) → D(F,2-i)(p)` of the A-side row map
 (analog of `ladderMapGpi`, `i ≤ 0`).  The assembly consumes this at `Vi` (`g₃`,
 degree `2-i`). -/
 -- blueprint.tex dual:abstract (ii) Step 3 (lower map g₃ = dual of π_* on p-Sylow)
+-- Transparent wrapper (`compLeft QModZd` of `pSylowComapCtsMap V.π`), tagged for the functoriality
+-- squares of `PosFunctorialitySquares`.
+@[implicit_reducible]
 noncomputable def ladderMapGpiPos :
     (↥((abelianProfinitePSylow p ↥(tateProfinite A (2 - i))).comap V.eTgtA.toAddMonoidHom)
         →ₜ+ QModZd) →+

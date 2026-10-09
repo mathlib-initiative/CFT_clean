@@ -369,6 +369,9 @@ of the `Rep ℤ G` finitely-generated `tateProfiniteδPos`
 but discreteness is; this is exactly the connecting map the blueprint's
 `foundations:les` route uses in degrees `≥ 2`. -/
 -- blueprint.tex profinite-cohom:tate-les (i ≥ 1) / foundations:les (positive connecting map)
+-- Transparent wrapper (composite of the two endpoint isos and `δ`, the same body as the tagged
+-- `tateδPosGen`), tagged so `tateδUnbounded_pos_eq_tateProfiniteδPosDisc` closes at `.implicit`.
+@[implicit_reducible]
 noncomputable def tateProfiniteδPosDisc (S : ShortComplex (Rep.{u} k G))
     (hSE : S.ShortExact) (hd₁ : IsDiscrete S.X₁) (hd₂ : IsDiscrete S.X₂)
     (hd₃ : IsDiscrete S.X₃) (n : ℤ) (hn : 1 ≤ n) :

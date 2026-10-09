@@ -14031,5 +14031,27 @@
   "note": "RELOCATED, not reduced (PORT_STANDARD rule 6): the former `backward.isDefEq.respectTransparency.types false` marker is gone; the proof is now `subst h; simp only [eqToHom_refl, ModuleCat.hom_id, LinearMap.id_apply]; exact (Category.id_comp (u : X.X a ⟶ M)).symm` (the ascription reads the `linearYonedaObj` carrier element as a `Rep` morphism, which the bare `simp` closer could not do without the marker). The row still fails the `.implicit` re-check on Mathlib-only constants (seamcheck .lake/seams2.json: needs Eq.mpr, HomologicalComplex.unop, eqToHom, ChainComplex.linearYonedaObj, linearYoneda; needs_ours []): `↑((homCochainComplex M).X a)` is `X.X a ⟶ M` only through Mathlib's `linearYonedaObj`/`linearYoneda` defs. Fix upstream: a reducible `linearYonedaObj_X` carrier spelling.",
   "task": "port-debt-cup-tateconnectingcochain-1",
   "date": "2026-10-09"
+ },
+ "CFT.Duality.PosFunctorialitySquares::erw=::profiniteEvalCupSwapped_functoriality": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ihom"
+  ],
+  "reason": "in the proof of `hcompat2` (conv_lhs / conv_rhs). The composite `(𝟙 X ⊗ₘ (MonoidalClosed.pre h).app C) ≫ (β_ X (homRep X C)).hom ≫ evalPairing X C` has its middle object spelled `X ⊗ (X ⟹ C)` (from `MonoidalClosed.pre`, i.e. `(CategoryTheory.ihom X).obj C`) while the braiding is at `X ⊗ homRep X C` (`homRep` is `@[reducible]` = `(Rep.ihom X).obj C`); the two agree only by unfolding Mathlib's plain def `CategoryTheory.ihom`, so keyed matching fails. Measured: `rw [BraidedCategory.braiding_naturality_assoc]` reports `Did not find an occurrence of the pattern`, and so does `rw [BraidedCategory.braiding_naturality_assoc (Y' := homRep X C)]` (task port-duality-l80-1).",
+  "fix": "Upstream: an `implicit_reducible` `CategoryTheory.ihom` (or a `Rep.ihom_obj`-style simp lemma identifying `(ihom X).obj C` with `(Rep.ihom X).obj C` syntactically); then both rewrites become plain `rw`.",
+  "difficulty": "M",
+  "test_now": false,
+  "depends_on": []
+ },
+ "CFT.Duality.PosFunctorialitySquares::erw=::profiniteEvalCupSwapped_functoriality::1": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ihom"
+  ],
+  "reason": "in the proof of `hcompat2` (conv_lhs / conv_rhs). The composite `(𝟙 X ⊗ₘ (MonoidalClosed.pre h).app C) ≫ (β_ X (homRep X C)).hom ≫ evalPairing X C` has its middle object spelled `X ⊗ (X ⟹ C)` (from `MonoidalClosed.pre`, i.e. `(CategoryTheory.ihom X).obj C`) while the braiding is at `X ⊗ homRep X C` (`homRep` is `@[reducible]` = `(Rep.ihom X).obj C`); the two agree only by unfolding Mathlib's plain def `CategoryTheory.ihom`, so keyed matching fails. Measured: `rw [BraidedCategory.braiding_naturality_assoc]` reports `Did not find an occurrence of the pattern`, and so does `rw [BraidedCategory.braiding_naturality_assoc (Y' := homRep X C)]` (task port-duality-l80-1).",
+  "fix": "Upstream: an `implicit_reducible` `CategoryTheory.ihom` (or a `Rep.ihom_obj`-style simp lemma identifying `(ihom X).obj C` with `(Rep.ihom X).obj C` syntactically); then both rewrites become plain `rw`.",
+  "difficulty": "M",
+  "test_now": false,
+  "depends_on": []
  }
 }

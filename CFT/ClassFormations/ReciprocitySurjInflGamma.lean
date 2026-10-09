@@ -74,15 +74,15 @@ variable {A : Rep ℤ G}
 (`reciprocityQuotientEquiv_comp_mk'`) and, at the finite level, the surjection
 presented by `tateSurjInflation`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — the surjection G/U ↠ G/K
+-- The `≤ comap id K` proof is spelled through `Subgroup.comap_id` so that the term is
+-- well-typed at `.implicit` transparency (`QuotientGroup.map` wants `U ≤ comap id K`, which is
+-- `U ≤ K` only by unfolding `Subgroup.comap`); this lets `QuotientGroup.ker_map` rewrite it.
 noncomputable abbrev reciprocitySurj (U K : OpenNormalSubgroup G) (hUK : U ⟶ K) :
     (G ⧸ U.toSubgroup) →* (G ⧸ K.toSubgroup) :=
   QuotientGroup.map U.toSubgroup K.toSubgroup (MonoidHom.id G)
-    (reciprocity_le_toSubgroup U K hUK)
+    ((reciprocity_le_toSubgroup U K hUK).trans (Subgroup.comap_id K.toSubgroup).ge)
 
 omit [TotallyDisconnectedSpace G] in
--- BUMP: A.1 (`respectTransparency.types`): `(functor ℤ (G ⧸ U) 2).map (fixedIncl …)` carrier
--- seam under `implicit` transparency.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Map-level inflation transport bridge.**  The pure change-of-group inflation
 `tateSurjInflation π (A^K) 2` (for `π = QuotientGroup.map U K id`), post-composed
 with the coefficient inclusion `incl_* = (tateCohomologyFunctor 2).map (fixedIncl h)`,
@@ -124,35 +124,29 @@ theorem tateSurjInflation_fixedIncl_map
                 (Rep.quotientToInvariants A K.toSubgroup)) 2).inv := by
     rw [tateSurjInflation]
     simp only [Int.reduceToNat, eqToHom_refl, Category.id_comp, Category.comp_id]
+  rw [groupCohomology.functor_map] at hN
   have hF : groupCohomology.map (reciprocitySurj U K hUK)
               (𝟙 (Rep.res (reciprocitySurj U K hUK) (Rep.quotientToInvariants A K.toSubgroup))) 2
-          ≫ (groupCohomology.functor ℤ (G ⧸ U.toSubgroup) 2).map
-              (fixedIncl (reciprocity_le_toSubgroup U K hUK))
-        = CFT.ProfiniteCohomology.inflationMap
-            (reciprocity_le_toSubgroup U K hUK) 2 := by
-    change groupCohomology.map (reciprocitySurj U K hUK)
-            (𝟙 (Rep.res (reciprocitySurj U K hUK) (Rep.quotientToInvariants A K.toSubgroup))) 2
           ≫ groupCohomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
               (fixedIncl (reciprocity_le_toSubgroup U K hUK)) 2
-        = CFT.ProfiniteCohomology.inflationMap (reciprocity_le_toSubgroup U K hUK) 2
-    rw [← groupCohomology.map_comp, CFT.ProfiniteCohomology.inflationMap]
-    exact groupCohomology.map_congr (by ext x; rfl) (by rfl) 2
+        = CFT.ProfiniteCohomology.inflationMap
+            (reciprocity_le_toSubgroup U K hUK) 2 := by
+    refine (map_comp_id (reciprocitySurj U K hUK) (𝟙 _)
+      (fixedIncl (reciprocity_le_toSubgroup U K hUK)) 2).trans ?_
+    rw [Category.id_comp, CFT.ProfiniteCohomology.inflationMap]
   have hincl : (tateCohomologyFunctor 2).map
         (fixedIncl (reciprocity_le_toSubgroup U K hUK))
       = ((tateCohomologyIsoGroupCohomology
             (Rep.res (reciprocitySurj U K hUK) (Rep.quotientToInvariants A K.toSubgroup)) 2).hom
-          ≫ (groupCohomology.functor ℤ (G ⧸ U.toSubgroup) 2).map
-              (fixedIncl (reciprocity_le_toSubgroup U K hUK)))
+          ≫ groupCohomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
+              (fixedIncl (reciprocity_le_toSubgroup U K hUK)) 2)
           ≫ (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A U.toSubgroup) 2).inv :=
     (Iso.eq_comp_inv _).2 hN
   rw [hdef, Category.assoc, Category.assoc, hincl]
   simp only [Category.assoc, Iso.inv_hom_id_assoc]
   rw [reassoc_of% hF]
-  rfl
 
 omit [TotallyDisconnectedSpace G] in
--- BUMP: A.1 (`respectTransparency.types`): `reciprocityDelta U K ≡ (QuotientGroup.map …).ker` seam.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **fm-canonical degree-2 inflation compatibility for `tateSurjInflation`**
 (shape A: `A^U`-target composite form).  Post-composed with the coefficient
 inclusion `fixedIncl : A^K ↪ A^U`, the pure change-of-group inflation

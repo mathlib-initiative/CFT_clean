@@ -11392,6 +11392,15 @@
   ],
   "note": "Declared by port-source's scoped `respectTransparency.types false` (kept). The closing `recDomainTransport_hom_coe` step identifies the `compatResSymmHom e (layerQuotientInvariantsIso A h).symm` image of `w`'s vector with that vector, which needs `layerQuotientInvariantsIso` (a `Rep.mkIso` of a `Representation.Equiv`, not a wrapper) to unfold. Both definitions already carry `api-lemma` verdicts (task port-classformations-l51-2: `layerQuotientInvariantsIso_hom_hom_coe`); repointing this proof through that lemma needs the `Rep.Hom.hom.toLinearMap` vs `Rep.Hom.hom` coercion bridged under `compatResSymmHom_hom_toLinearMap`, not attempted within this task's budget (port-classformations-l54-1)."
  },
+ "CFT.ClassFormations.ReciprocitySurjInflGamma::upstream::tateSurjInflation_fixedIncl_map": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor"
+  ],
+  "note": "RELOCATED, not reduced (PORT_STANDARD rule 6). The former `set_option backward.isDefEq.respectTransparency.types false in` and the bare `change` are gone: `hF` now goes through `CFT.Foundations.map_comp_id` + `rw [Category.id_comp, inflationMap]` in the `groupCohomology.map (MonoidHom.id _)` spelling, and the proof elaborates with no flag. seamcheck (.lake/seams.json, task port-debt-classformations-reciprocitysurjinflgamma-1) still reports a hidden row with Mathlib-only needs [Eq.mpr, CategoryTheory.eqToHom, groupCohomology.functor], needs_ours = []: `rw [groupCohomology.functor_map] at hN` builds an `Eq.mpr` whose motive contains `(tateCohomologyIsoGroupCohomology X 2).hom ≫ (groupCohomology.functor ℤ (G ⧸ U) 2).map (fixedIncl _)`, ill-typed at `.implicit` because `(groupCohomology.functor k G n).obj X` is `groupCohomology X n` only by unfolding Mathlib's plain `@[simps]` def `groupCohomology.functor`. The spelling is forced by the statement of `CFT.Foundations.tateCohomologyFunctor_map_comp_isoGroupCohomology` (Mathlib's `TateCohomology.isoGroupCohomology` naturality square). Same boundary as the other `groupCohomology.functor` upstream entries; roadmap only.",
+  "task": "port-debt-classformations-reciprocitysurjinflgamma-1",
+  "date": "2026-10-07"
+ },
  "CFT.Foundations.ShapiroGlueHomology::upstream::barResolution_homologyπ_comp_groupHomologyIso_inv_H0Iso": {
   "cause": "upstream",
   "needs": [

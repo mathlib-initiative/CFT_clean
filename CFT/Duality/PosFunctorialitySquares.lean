@@ -223,9 +223,12 @@ theorem thetaGeTwoFunctorialitySquare_iota
   have hdeg : tateProfinite C (i + (2 - i)) = tateProfinite C 2 := by
     rw [show i + (2 - i) = 2 from by ring]
   refine ContinuousAddMonoidHom.ext (fun y => ?_)
-  -- Both verticals unfold definitionally to `thetaGeTwoCts` (via
-  -- `thetaGeTwoPrimaryMap_apply_apply` = `rfl`, `compLeft`/`comp` = `rfl`,
-  -- `primaryComponentMap`/`pSylowComapCtsMap` carriers = `rfl`).
+  -- Both verticals evaluate to `thetaGeTwoCts` (`thetaGeTwoPrimaryMap_apply_apply`); the lower
+  -- row map `ladderMapGpiPos` is Mathlib's `compLeft`, which has no evaluation lemma.
+  rw [ladderThetaFPos, thetaGeTwoPrimaryMap_apply_apply]
+  change thetaGeTwoPrimaryMap A C fmC hCd p i hi hj V.eTgtA V.hTgtπA x
+      (pSylowComapCtsMap V.π p (2 - i) hj V.eTgtF V.hTgtπF V.eTgtA V.hTgtπA y) = _
+  rw [thetaGeTwoPrimaryMap_apply_apply]
   change thetaGeTwoCts A C fmC hCd i hi hj V.eTgtA V.hTgtπA (↑x)
         (↑(pSylowComapCtsMap V.π p (2 - i) hj V.eTgtF V.hTgtπF V.eTgtA V.hTgtπA y))
       = thetaGeTwoCts F C fmC hCd i hi hj V.eTgtF V.hTgtπF
@@ -290,6 +293,10 @@ theorem thetaGeTwoFunctorialitySquare_j
   have hdeg : tateProfinite C (i + (2 - i)) = tateProfinite C 2 := by
     rw [show i + (2 - i) = 2 from by ring]
   refine ContinuousAddMonoidHom.ext (fun y => ?_)
+  rw [ladderThetaRPos, thetaGeTwoPrimaryMap_apply_apply]
+  change thetaGeTwoPrimaryMap F C fmC hCd p i hi hj V.eTgtF V.hTgtπF u
+      (pSylowComapCtsMap V.ρ p (2 - i) hj V.eTgtR V.hTgtπR V.eTgtF V.hTgtπF y) = _
+  rw [thetaGeTwoPrimaryMap_apply_apply]
   change thetaGeTwoCts F C fmC hCd i hi hj V.eTgtF V.hTgtπF (↑u)
         (↑(pSylowComapCtsMap V.ρ p (2 - i) hj V.eTgtR V.hTgtπR V.eTgtF V.hTgtπF y))
       = thetaGeTwoCts R C fmC hCd i hi hj V.eTgtR V.hTgtπR

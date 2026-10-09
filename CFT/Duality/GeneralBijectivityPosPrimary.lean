@@ -491,6 +491,9 @@ variable {C : Rep ℤ G} {fmC : FormationModule C} {hCd : IsDiscrete C}
 `thetaGeTwoPrimaryMap` of the `A`-corner read through the target incarnation
 `eTgtA`. -/
 -- blueprint.tex dual:abstract (ii) / dual:ii-content Step 3 (middle vertical θ(A)(p))
+-- Transparent wrapper (`thetaGeTwoPrimaryMap` at the `A`-corner fields of `V`), tagged
+-- for the functoriality squares of `PosFunctorialitySquares`.
+@[implicit_reducible]
 noncomputable def ladderThetaAPos :
     ↥(AddCommGroup.primaryComponent (TateDisc (homRep A C) i) p) →+
       (↥((abelianProfinitePSylow p ↥(tateProfinite A (2 - i))).comap
@@ -501,6 +504,9 @@ noncomputable def ladderThetaAPos :
 restricted `p`-primary adjoint map `Θ^i(Hom(F,C))(p) → D(F,2-i)(p)` of the
 `F`-corner, read through `eTgtF`. -/
 -- blueprint.tex dual:abstract (ii) / dual:ii-content Step 3 (outer vertical θ(F)(p))
+-- Transparent wrapper (`thetaGeTwoPrimaryMap` at the `F`-corner fields of `V`), tagged
+-- for the functoriality squares of `PosFunctorialitySquares`.
+@[implicit_reducible]
 noncomputable def ladderThetaFPos :
     ↥(AddCommGroup.primaryComponent (TateDisc (homRep F C) i) p) →+
       (↥((abelianProfinitePSylow p ↥(tateProfinite F (2 - i))).comap
@@ -511,6 +517,9 @@ noncomputable def ladderThetaFPos :
 restricted `p`-primary adjoint map `Θ^i(Hom(R,C))(p) → D(R,2-i)(p)` of the
 `R`-corner, read through `eTgtR`. -/
 -- blueprint.tex dual:abstract (ii) / dual:ii-content Step 3 (outer vertical θ(R)(p))
+-- Transparent wrapper (`thetaGeTwoPrimaryMap` at the `R`-corner fields of `V`), tagged
+-- for the functoriality squares of `PosFunctorialitySquares`.
+@[implicit_reducible]
 noncomputable def ladderThetaRPos :
     ↥(AddCommGroup.primaryComponent (TateDisc (homRep R C) i) p) →+
       (↥((abelianProfinitePSylow p ↥(tateProfinite R (2 - i))).comap
@@ -1063,6 +1072,9 @@ but over the profinite `2-i ≤ 0` `p`-Sylow comaps rather than discrete
 `primaryComponent`).  The assembly consumes this at `Vi` (`g₄`, degree `2-i`) and
 at `Vim1` (`g₁`, degree `3-i`). -/
 -- blueprint.tex dual:abstract (ii) Step 3 (lower map g₄/g₁ = dual of ρ_* on p-Sylow)
+-- Transparent wrapper (`compLeft QModZd` of `pSylowComapCtsMap V.ρ`), tagged for the functoriality
+-- squares of `PosFunctorialitySquares`.
+@[implicit_reducible]
 noncomputable def ladderMapGrhoPos :
     (↥((abelianProfinitePSylow p ↥(tateProfinite F (2 - i))).comap V.eTgtF.toAddMonoidHom)
         →ₜ+ QModZd) →+
@@ -1077,6 +1089,9 @@ topological `ℚ/ℤ`-dual `D(A,2-i)(p) → D(F,2-i)(p)` of the A-side row map
 (analog of `ladderMapGpi`, `i ≤ 0`).  The assembly consumes this at `Vi` (`g₃`,
 degree `2-i`). -/
 -- blueprint.tex dual:abstract (ii) Step 3 (lower map g₃ = dual of π_* on p-Sylow)
+-- Transparent wrapper (`compLeft QModZd` of `pSylowComapCtsMap V.π`), tagged for the functoriality
+-- squares of `PosFunctorialitySquares`.
+@[implicit_reducible]
 noncomputable def ladderMapGpiPos :
     (↥((abelianProfinitePSylow p ↥(tateProfinite A (2 - i))).comap V.eTgtA.toAddMonoidHom)
         →ₜ+ QModZd) →+

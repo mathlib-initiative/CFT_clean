@@ -90,7 +90,6 @@ lemma resTopCohomIso_symm_hom_eq {Q : Type u} [Group Q] (M : Rep.{u} k Q) (n : �
   rfl
 
 -- blueprint.tex foundations:dim-shift / foundations:les — shiftLeftMoveBRHS as δ
-set_option backward.isDefEq.respectTransparency false in
 /-- **The `contShiftUp` δ-bridge is the whole-group invariants-SES connecting
 map.**  For a layer `W` (open normal) and degree `m`, the `resTopCohomIso`‑sandwiched
 δ-bridge `shiftLeftMoveBRHS` unfolds to the whole-group `G ⧸ W`-cohomology
@@ -114,9 +113,13 @@ lemma shiftLeftMoveBRHS_hom_eq {W : Subgroup G} [W.Normal] (m : ℕ)
   have hj : CFT.Foundations.res (Rep.quotientToInvariants B W) ⊤ (m + 3)
         ≫ (resTopCohomIso (Rep.quotientToInvariants B W) (m + 3)).hom = 𝟙 _ := by
     rw [← resTopCohomIso_symm_hom_eq, Iso.symm_hom, Iso.inv_hom_id]
-  rw [shiftLeftMoveBRHS, Iso.trans_hom, Iso.trans_hom, resTopCohomIso_symm_hom_eq,
-    reassoc_of% hcomm, hj]
-  exact Category.comp_id _
+  rw [shiftLeftMoveBRHS, Iso.trans_hom, Iso.trans_hom, resTopCohomIso_symm_hom_eq]
+  -- The statement mixes the `Rep.quotientToInvariants _ W` and
+  -- `(Rep.quotientToInvariantsFunctor k W).obj _` spellings (Mathlib has no `_obj` lemma), so the
+  -- goal is ill-typed at `.implicit` and `rw [Category.assoc]` cannot match; the closing algebra is
+  -- term-mode (statement-level upstream seam, `dashboard/annotations.json` `::upstream::`).
+  exact ((congrArg (· ≫ _) hcomm).trans (Category.assoc _ _ _)).trans
+    ((congrArg (_ ≫ ·) hj).trans (Category.comp_id _))
 
 /-- **δ-bridge leg (α): inflation commutes with the `contShiftUp`-side
 dimension-shift δ-bridge `shiftLeftMoveBRHS`.**  For a layer `V ≤ U` (open

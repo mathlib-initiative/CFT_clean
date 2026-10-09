@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-continuousinfresinflationintertwine-1
 title: 'Debt reduction: ContinuousInfResInflationIntertwine — 2 set_option, 0 erw: junction-lemma + degree-normalize 2 respectTransparency
   seams'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: CFT/ProfiniteCohomology/ContinuousInfResInflationIntertwine.lean (359 lines, landed on port/cft) carries 2 core set_option
@@ -86,3 +86,26 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-07 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 0, "change": 0, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+  Closed 2026-10-07 (this task's worker).
+  Counts before → after (grep): set_option core 2 → 1 (respectTransparency 2 → 1), erw 0 → 0, change 0 → 0.
+  The drop is a RELOCATION, not a reduction (PORT_STANDARD rule 6): site 1's row still FAILs `.implicit` on a
+  Mathlib-only constant and now carries `<Module>::upstream::shiftLeftMoveBRHS_hom_eq`.
+  Per-site outcome:
+  | # | declaration | outcome | reason |
+  | 1 | shiftLeftMoveBRHS_hom_eq | removed → RELOCATED (upstream) | the statement itself mixes `Rep.quotientToInvariants _ W` (LHS) and `((contShiftUpShortComplex B).map (Rep.quotientToInvariantsFunctor k W)).Xᵢ` (type of the RHS δ); flag deleted, closing algebra term-mode `congrArg`/`Category.assoc`; seamcheck row unchanged (captured, needs [Rep.quotientToInvariantsFunctor], needs_ours []) |
+  | 2 | shiftUpFinite_δ_inflation_comm | stays-construction | flag-free builds, but seamcheck row turns hidden + uncaptured DEFAULT-FAIL (400000 heartbeats) with needs_ours [groupCohomologyIsoOfCompatiblePair, cochainsIsoOfCompatiblePair]; a degree-normalised `have key` (all `m + 2`) leaves the row unchanged. Verdicts (`restructured`) cited, not re-spent |
+  Group A junction lemma (`rfl` `quotientToInvariantsFunctor_obj` + `dsimp only … at hcomm ⊢`): fails — dsimp respells the `≫`
+  objects but not the type of `groupCohomology.δ hX`, so the target turns ill-typed at `.implicit` and `rw [Category.assoc]`
+  finds no `(?f ≫ ?g) ≫ ?h`. Lemma not kept (unused). Both attempts are recorded under `tried` in dashboard/annotations.json.
+  Seamcheck before: fail 4, declared 2, hidden 2 (both upstream-only: contShiftUpBRHS_inflation_comm, resTopCohomIso_symm_hom_eq),
+  hidden ours 0. After: fail 4, declared 1, hidden 3 (all upstream-only, shiftLeftMoveBRHS_hom_eq annotated `::upstream::`), hidden ours 0.
+  Lessons:
+  - Next time, before trying a `_obj` junction lemma + `dsimp`, check whether the *statement* mixes the spellings (a `δ hX`
+    whose type is inferred from an SES in `F.obj` form, equated with a map in the unfolded form): dsimp cannot respell an
+    inferred type, so the goal turns ill-typed at `.implicit` and only a term-mode `congrArg`/`assoc` closer works, which
+    relocates the seam (`::upstream::`) and does not reduce it (TechDebt §8 "Each only relocates a statement-level seam").
+  - Next time, for a construction seam whose flag-free version still builds, run seamcheck on the flag-free build first:
+    here it showed an uncaptured DEFAULT-FAIL with needs_ours, which decides "keep the flag" in one 90 s measurement
+    (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json <Module>`).
+  - Watch for: a DEFAULT-FAIL at 400000 heartbeats here is a whole-term recheck cost, not the closing step's degree literals —
+    restating the closer with `m + 2` throughout changed nothing.

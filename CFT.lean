@@ -6,7 +6,6 @@ Authors: CFT contributors
 import CFT.ClassFormations
 import CFT.Cyclic
 import CFT.FiniteReciprocity
-import CFT.ForMathlib
 import CFT.Foundations
 import CFT.Cup
 import CFT.Duality

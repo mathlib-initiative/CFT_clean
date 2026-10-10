@@ -1,0 +1,291 @@
+/-
+Copyright (c) 2026 CFT contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: CFT contributors
+-/
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalPairing
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalDual
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalPairingSwappedBridge
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalPairingSeamBridge
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TateLESDeltaRungPos
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TateLESDeltaRungPosSquare
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TateLESDeltaRungOne
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TateLESDeltaRungOneSquare
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalIsoPackaging
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCompact
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerC2Compact
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCupNegBridge
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCupNegMap
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCupNegContinuity
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCupNegOne
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCupCochainZero
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCupCochainZeroHomology
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DeflationChainMapPos
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimaryComponent
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimaryComponentExtension
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimaryComponentOneIso
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DeflationChainMapNeg
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DeflNegHomologyMap
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DeflationCompatPairBridge
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DeflationChainMapNegContinuous
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DeflationChainMapAssembly
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DeflationLayerPreservation
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DeflationZeroCyclesMap
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.ConcreteLayerDeflationNonpos
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.ConcreteLayerTransition
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.ConcreteLayerTransitionNegContinuous
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.ConcreteLayerTransitionZeroContinuous
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.ConcreteLayerTransitionContinuous
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCompatSquare
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCupTNAgreement
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCupTNAgreementNonpos
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCupTNAgreementPos
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PresentationBridgeNegOne
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.HomRep
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerHomologyTransitionContinuous
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.ProfiniteAssembly
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.HomRepProfiniteTopologyLC
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PresentationHomologyIso
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TateNegHomologyIsoSc
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DeflationCoeffCochainNegOne
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.ThirdIsoReconcile
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.ThirdIsoPresentationCompat
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.Abstract
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FreeBijectivityNonpos
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FreeBijectivityOne
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FreeBijectivityOnePrimary
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TargetDualIdentificationPos
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.CoordinateAgreementPos
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.CoordinateAgreementPosThetaLayer
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FreeBijectivityPos
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.CodomainDualBridge
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DualExactRow
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityNonpos
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityLadder
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityNonposPrimary
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityNonposPrimarySquares
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityNonposPrimaryRows
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityNonposPrimaryAssembly
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityOnePrimary
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimary
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.SeamConnectingPrimary
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosDualSES
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimaryDeltaSquare
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimaryDeltaF2
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimaryDeltaSquareLHS
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimaryRaisedTransport
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimaryRows
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityOnePrimaryRows
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityOnePrimarySquares
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityOnePrimaryLowerRow
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityOnePrimaryExactRows
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityOnePrimaryLowerExactRows
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityOnePrimaryLowerDiscExactRows
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityOnePrimaryDeltaSquare
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityOnePrimaryDeltaSquareLCInstantiable
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityOnePrimaryAssembly
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimarySquares
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.SeamZeroPSylowComapCtsMap
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.SeamZeroPSylowComapRange
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.SeamZeroDeltaLadderRung
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosBoundary
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosBoundaryRows
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPos
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosReduction
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PosFunctorialitySquares
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.OneFunctorialitySquares
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosBoundarySquares
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosBoundaryDeltaSquare
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosBoundaryAssembly
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityRows
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PSylowDualExactRow
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PSylowANegExactRow
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PSylowDualFunctionExactRows
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DualPreContinuity
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FreePresentation
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimeToPTorsion
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.HomRepPrimeToPTorsion
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.EvalCupModuleCompat
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.EvalCupModuleCompatPosSwapped
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PairingCompatQuotient
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.HomRepLayerSES
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.HomRepLayerPPartIso
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.HomRepLayerPPartInflNaturality
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.HomRepLayerPPartIsoDeflationNat
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimeToPTorsionVanish
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimeToPTorsionTateVanish
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.HomRepCokerTateVanish
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.ProfiniteDeflationLimPass
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.HomRepPPartIsoDisc
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.HomRepPPartIsoProf
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimeToPTorsionPPartIsoDisc
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimeToPTorsionPPartIsoProf
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PPrimaryReductionCapstone
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityOneReduction
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TateFunctorialityContinuity
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.AlgDualPontryagin
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerDegOneInvMapBridge
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerDegOneCharCoord
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerDegOnePontryaginCoord
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerPairingReconcileHomSlotNonpos
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerPairingReconcileNonpos
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerPairingResidualCollapseNonpos
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerPairingReconcileSlotsPos
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerPairingReconcilePos
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.CoordinateAgreementPosLayerSurj
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.CoordinateAgreementPosRHSLayer
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.CoordinateAgreementNonpos
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TorsionTensorPadic
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TateProfiniteOnePadicPrimaryBridge
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.SeamRangePrimary
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DualPreValue
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimaryDeltaTransport
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimaryComponentPackaging
+
+
+/-!
+# Part 10: the abstract duality theorem (aggregator)
+
+This module aggregates Part 10 of the blueprint (`\label{sec:dual}`), the
+abstract duality theorem. Currently it wires in the topological-pairing
+proposition (`TateCohomology.TopologicalPairing`, `dual:topological-pairing`); the
+abstract duality theorem `dual:abstract` will be added under `CFT/Duality/` by
+the follow-up tasks `dual-2`/`dual-4`/`dual-5`.
+-/

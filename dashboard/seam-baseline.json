@@ -85,14 +85,9 @@
    "cor_les_δ",
    "cor_les_δ_shiftUp"
   ],
-  "CFT.Foundations.CorestrictionResolutionMap": [
-   "corResolutionMap_f"
-  ],
+  "CFT.Foundations.CorestrictionResolutionMap": [],
   "CFT.Foundations.CorestrictionShapiroCochain": [],
-  "CFT.Foundations.CorestrictionTransfer": [
-   "corHomNormLin_apply",
-   "corHomNorm_corTransversalSection_corNorm"
-  ],
+  "CFT.Foundations.CorestrictionTransfer": [],
   "CFT.Foundations.CorestrictionTransferAssembly": [
    "coindResTrace_realizes_cor_chain"
   ],

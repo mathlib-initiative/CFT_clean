@@ -1,0 +1,163 @@
+/-
+Copyright (c) 2026 CFT contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: CFT contributors
+-/
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.Basic
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatLeibnizCore
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.Compat
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.TatePosDeltaReconcile
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.ResCupCompat
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.RestrictionNaturality
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CorestrictionNaturality
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.ContinuousDelta
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.TateNegOnePresentation
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.DeflationTateNegOne
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.DeflationTateNegBridge
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.DeflationTateNeg
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.DeflationFiberSum
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerCorProjection
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerDualColumn
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerColumnDelta
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerColumnDeltaProfinitePi
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.HomLayerFinGen
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.HomLayerFinGenRep
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.UNSurjHypProvider
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.UNLayerFunctorialBridge
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerEvalPairingBridge
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerEvalPairingBridgeSwappedAlpha
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerEvalPairingBridgeSwappedAlphaSeam
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerEvalPairingBridgeTorsion
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerEvalPairingBridgeTorsionDelta
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerEvalPairingBridgeTorsionDeltaGeneric
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerEvalPairingAssembly
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerDualColumnDeltaNaturality
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerTerm2FirstFactor
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaFstLCCore
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaFstLC
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatEvalDeltaDivisiblePosLC
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatEvalDeltaDivisibleSeamLC
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.TatePosLayerCoproj
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatLayerDeltaBothPosLC
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatLayerDeltaBothSeamPosLC
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatLayerDeltaBothSeamPosCts
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerCupToDiagonal
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDisc
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDiscStage1
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDiscStage1NegOne
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDiscStage2Pass
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDiscStage2NegFactor
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDiscStage2NegFactorNegOne
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDiscSeamZeroRepr
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDiscSeamZeroReprAt
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDiscSeamStage2aChain
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDiscSeamStage2aPass
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDiscSeamZeroPackage
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDiscStage2bFactor
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDiscStage2AhatConn
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDiscStage2PosConn
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDiscStage2
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CtsDeltaWholeGroup
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatPosDiscRepr
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatNegDiscRepr
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatNegDiscReprBridge
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatCommonLayer
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatCommonLayerNegOne
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatPosDiscBothHeart
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatPosLayerDatumBridge
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatPosLayerModelBridge
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatPosLayerModelBridgeComparison
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatPosLayerModelBridgeInf
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatPosLayerModelBridgeLayerModel
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeflLayerBotRelabel
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeflLayerBothProfinite
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeflLayerBothProfiniteApply
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeflLayerBothProfiniteNegOne
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDiscStage2PassNegOneBridge
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDiscStage2PassNegOne
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDiscStage2NegOne
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.SeamCtsEngineInputS
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Cup.SeamCtsEngineInputT
+
+
+/-!
+# Part 8: the profinite cup product (aggregator)
+
+This module re-exports the Part 8 development (`profinite-cup`). Currently it
+gathers the continuous-cochain description of the connecting map
+(`ContinuousDelta.lean`, `profinite-cup:cts-delta`).
+-/

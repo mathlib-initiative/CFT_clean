@@ -1,0 +1,984 @@
+/-
+Copyright (c) 2026 CFT contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: CFT contributors
+-/
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.AxiomsSubstrate
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.Axioms
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerDeflation
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictionLayerSubstrate
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictionLayerCoeff
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictionFormationModule
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.WholeGroupLayers
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerClassModule
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualClassModule
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.IhomDimShiftDeflationDelta
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.InflationIsoTrivialLayer
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.InflationRestrictionDegTwo
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.InvMap
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerHomTN
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GenuineHomFixedRepIso
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DualFreeBiproductIso
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GenuineCoeffDescent
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GenuineCoeffDescentReconcile
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GenuineCSlotCollapse
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalH1ZeroResFormation
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalH1ZeroDualHomFormation
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPos
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosResidualNTRecon
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosResidualCoeffTransport
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosResidualCoeffTransportFactor
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosResidualCoeffClause
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosResidualASideMatch
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosResidualNTNatural
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosRelativeNTNatural
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonpos
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposDomain
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerF2Collapse
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalResidualQuotConjugation
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposLayerNatural
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualCoeffIsoBridge
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualNTRecon
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.InflationForwardMorphismNTNat
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualNTAsideTransport
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualTateSurjInflationTransport
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualInflationHgamma
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualResClassInputs
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualASideLeg
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualASideReconcile
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposGenuineASideClause
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualCSideOrdinarySquare
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualCollapse
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualHgamma
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposLayerResidualNTEquiv
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosResidualNTReconSpec
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposStepBCodomain
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposStepBAssembly
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposStepC
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposRecon
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposCoeffTransportMor
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposCoeffClause
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposGenuineCoeffClause
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposASideTransportRecon
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposRelativeNTNatural
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatch
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchGenuine
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchMid
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposResidualNTNatural
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeDefs
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeStepA
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeReconcile
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFree
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerNakayamaTatePontryagin
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalTrivializingSubsystem
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerDegOneTNChar
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerDegOneTNCharApply
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomStationaryLeg
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.AStationaryLeg
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomReductionIso
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomLayerCoeffReduction
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomLayerReducedInflation
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomLayerCoeffReductionInfNat
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomLayerDegreeOneCoeffTransport
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeHomTN
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeHomTNPontryagin
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomLayerProfiniteFinite
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomLayerReductionIsoPair
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateProfiniteTarget
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.PontryaginColimitLimitGeneral
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.PontryaginLimitColimit
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeInflation
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeInflationDelta
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTateNakayama
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNCoeffId
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNCoinduced
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNCohTrivialLayer
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNDimShift
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNDimShiftIso
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNFaithful
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNFaithfulPontryagin
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerCodomainBridge
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerCodomainBridgeCompat
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualReciprocityBridge
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerF2ResidualCore
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerF2DomainCoeff
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerF2Bridged
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposStepBDomain
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CleanFiniteTateDuality
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNFgDualBase
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNSyzygy
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteSyzygy
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTateCupIso
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityLayerData
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityLayerProj
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityLayerTransport
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompact
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNorms
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.InvariantsCompact
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormColumns
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormLimits
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.PontryaginSeparation
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryagin
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryaginApply
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposApply
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosApply
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryaginNat
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTateReciprocity
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryaginNatDefl
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryaginNatDeflGenuine
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryaginNatDeflGenuineNat
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryaginNatDeflGenuineRecon
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryaginNatDeflGenuineCup
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationForwardMorphismNTNat
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateSurjInflationDelta
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteHeartADeflationDelta
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjection
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjectionGenuine
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjectionGenuineDecoupled
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjectionGenuineDecoupledBase
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjectionGenuineDecoupledRange
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationSurjNegCochain
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjectionNegOne
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjectionNegSucc
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjectionGen
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjectionLeg
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjectionNakayama
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjectionGenuinePairingBridge
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryaginNatInfl
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeNakayamaTatePontryaginFaithful
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualNakayamaTatePontryagin
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerHomTNNatural
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerHomTNNaturalPos
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerHomTNPosPerU
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerHomTNPosPerUHomCoeff
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalHomLayerReductionEquivNat
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomLayerReductionEquivNat
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerHomTNPosPerUHomTransition
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerTateCompact
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerTateProfiniteGrp
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerUniversalNorms
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResWLayerFixedRepBridge
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResWLayerCofinalNorms
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerUniversalNormsCoherence
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerUniversalNormsSurj
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerUniversalNormsIntermediateSurj
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESDefs
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneNormKernelLimit
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityLayerCompact
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.WholeLayerHomologyCompact
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.WholeLayerCompact
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateSfTermPullbackContinuity
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateSgTermSectionContinuity
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateSgTermContinuitySurj
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateSnakeRepr
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateDeltaLayerContinuity
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationChainsTerm
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationTermCompact
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationLayerNegLift
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationTermCompactNeg
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationTermCompactNegOne
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TransportTermContinuity
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TransportReindexContinuity
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TransportLayerContinuity
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateTransitionContinuity
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateCoeffMapContinuity
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteGrpLC
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteGrpMapLC
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESMapContinuityLC
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteTopologyLC
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityProduct
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreePresentation
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerNormTransitionHomologyFunctoriality
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomologyFibreSet
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreeInclusionSquare
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreeUniversalNormCarrier
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreeNormImageFactor
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CoeffFiltrationHomologyCompact
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNCarrierHomologyCompact
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneUNBridgeRepresentative
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNCoeffLayerContinuity
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualHomologyCompact
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualUNInclusionLayerCompact
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreeNormKernelDescent
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreeNormKernelInjective
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreeNormKernelThread
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NormImageHomologyCompact
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NormImageTrivialTermCompact
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualTrivialTermCompact
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.SurjColumnBoundaryContinuity
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NormImageHomologyFibreSystem
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NormImageTowerLimit
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NormImageChainsTermLimit
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NormImageCyclesLimit
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NormImageShortComplexDiagram
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NormImageTransitionContinuity
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NormImageChainCycleCompact
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NormImageInjective
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NormSystemMittagLeffler
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreeHomologyThread
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreeHomologyDescent
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityEpiFibreSystem
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityFibreSystem
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNFibreSystem
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneFibreSystem
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneQuotResidualCompact
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneQuotFibreSystem
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneSurjective
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNMapSurjective
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNRelFibreSystem
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNRelNegOneFibreSystem
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.AugLimitJFibreSystem
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNExactNegOneFibreSystem
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNRelNegOneFibreNonempty
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneNormImageProductFibre
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneNormPreimageASubFibre
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelBaseVThread
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelBaseVWholeGroup
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelBaseVJPullback
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelBaseVUSlice
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelBaseVCloser
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneNormPreimageASubDescentSeam
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneNormPreimageASubStep2GImage
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneNormPreimageASubStep2Delta
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneCoreTateH0PullbackId
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneUNColumnDeltaValue
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESThreadSourceClass
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNRelSourceZeroFibreSystem
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNNormZeroLiftFibreSystem
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjective
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityAugLimit
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityAugSurj
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.SurjectivityColumn
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibleFamilyResidual
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumn
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNFlexibleFamilyResidual
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompactMap
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.WeakImageDatum
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNResidualFixedClosed
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualFamilyClosed
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnBoundary
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnTermContinuitySurj
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerTateZeroIso
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerTateNegOneIso
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroIsoQuot
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteNegOneInvLim
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteNegOneIsoQuot
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjColumnResidualLayerTateH0
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnLayerIso
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnLayerIsoContinuity
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnResidualEndpoint
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNFlexibleFamily
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNFlexibilityLimitTopology
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnBoundaryFlex
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnTransitionSquare
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnBoundaryCone
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnFiniteLayerBridge
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnFiniteLayerBridgeZero
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnCompositeZero
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNFlexibilityLimitCoeffMap
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnBoundaryConeContinuity
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSourceFlexibilityContinuity
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnBoundaryConeZero
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnBoundaryConeZeroLayerTopology
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnCofinal
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnCofinalZero
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormFlexibleFamily
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflation
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationNormBridge
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TransitionNormColumn
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TransitionNormColumnLimitMiddleExact
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TransitionNormColumnDelta
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TransitionNormColumnDeltaMap
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TransitionNormColumnDeltaExact
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TransitionNormColumnLimitSystem
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationNeg
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationTransition
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationZero
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationZeroIdentity
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedNormCycleLift
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedNormCycleLiftSurj
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedNormSnake
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedNormSnake'
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedNormSnakeDeflation
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedNormSnakeDeflation'
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedNormSnakeDeflationKerMap
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedNormSnakeDeltaTransport
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedTatePresReconcile
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedTateDeltaZeroSeam
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedNormSESDeltaNaturalityLE
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationTateZeroLE
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ThreadNormImage
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityNormImage
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityResidualTransition
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityUNCarrierBridge
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityResidualNormImageFactor
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualNormImageHomologyCompact
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityResidualNormImageFibreSystem
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityResidualLimitLiftClass
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityResidualLimitComparison
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualNormImageTowerLimit
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualNormImageChainsTermLimit
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualNormImageCyclesLimit
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualGeneralDegreeHomologyDescent
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualNormImageChainCycleCompact
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualNormImageCyclesToHomology
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityResidualTransitionFunctoriality
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualHomologyFibreSet
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityUNCarrierDescent
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityUNCarrierSection
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TrivialLayerTateTransition
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityProjectionNaturality
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityCoeffNaturality
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityConeLegProjection
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLES
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DegreeZeroFlexibility
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DegreeZeroFlexibilityResidualCompact
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DegreeZeroFlexibilityLimit
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DegreeZeroFlexibilityFibreSystem
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneFlexibilityLimit
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneFlexibilityCompare
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneFlexibilityQuot
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityNegOneCompatSquare
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DegreeZeroFlexibilityCompareAlg
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DegreeZeroFlexibilityResidualLift
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DegreeZeroFlexibilityResidualLiftFibre
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DegreeZeroFlexibilityResidualLiftWellDefFibre
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DegreeZeroFlexibilitySurjective
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DegreeZeroFlexibilityCompare
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNDegreeZeroFlexibility
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNResidualInvariantsCompact
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNFlexibilityIso
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNResidualFaithfulLayerCompact
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNResidualFibreSystem
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNResidualLayerCompact
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNResidualLayerZeroNormSurj
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNResidualLayerZeroVanish
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNWholeGroupKernelSES
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNWholeGroupKernelTateZeroBridge
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNResidualTermCompact
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnBoundaryContinuity
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNDegreeZeroFlexibilityLimit
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNDegreeZeroFlexibilityCompareAlg
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNDegreeZeroFlexibilitySurjective
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNDegreeZeroFlexibilityCompare
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNDegreeZeroFlexibilityQuot
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.Reciprocity
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityNakayama
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposLimitLegConeLeg
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTatePosLayerConeLeg
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityInflationBridge
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityDomainBridge
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityInflGamma
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityRecNaturality
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocitySurjInflGamma
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZero
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeLayer
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeMixed
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeMixedU
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeMixedHom
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeMixedCore
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeMixedTargetReconcile
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnake
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESResidualNormColumnTate
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeDeflationKerMap
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakePresentation
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakePresentationMiddle
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeDescent
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundary
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryPeel
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryPeelZero
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryNegContinuity
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.SnakeInputDeltaContinuity
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeTargetTopology
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeSourceTopology
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeTargetProjection
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroDeflationProjBridge
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroLayerProjection
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroIsoQuotNaturality
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroSnakeTargetProjection
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeDeltaContinuity
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeFactoredLimitContinuity
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeContinuity
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryContinuity
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESCompositeZero
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExact
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExactInput
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneUNKernelLayerDiagram
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExactInputDelta
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESExactA'
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESAMiddleLimitCompact
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExactInputZero
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExactInputZeroA''
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExactZero
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExactLevelInput
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExactNormSideExact
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExactResidualFibre
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExactResidualFibreSystem
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESQuotZeroInput
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESQuotZeroLimitIso
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESUNNormQuotZeroInput
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESUNNormQuotIntersection
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESUNResidualIntersection
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESUNNormQuotZeroLimit
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESUNNormQuotZeroLimitExact
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESUNNormQuotZeroTermIso
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESUNResidualQuotZeroTermIso
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeCoeff
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeCoeffCompZero
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeExactInput
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeTargetIotaVanish
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeExactATargetLimit
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeExactCoeffSquare
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeExact
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESExactA'Limit
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESExactA'Zero
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESExactA''Limit
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESExactA''Pos
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESExactA''ZeroLimit
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESExactAPos
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESStatement
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESStatementTwoSided
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESFiveLemmaPackage
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TerminalSegmentCorrected
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESDeltaRung
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESConnectingPosGen
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESConnectingUnbounded
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESExactA'Unbounded
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESExactA''Unbounded
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateDeltaZeroConcrete
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerShortExactLC
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DualLayerShortExactLC
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateDeltaZeroConcreteGen
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.SeamCompactTie
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateDeltaZeroConcreteUnbounded
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.SeamCompactLayer
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.SeamPSylowAssembly
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.SeamPSylowAssemblyGen
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.SeamKerDivisionLift
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateDeltaZeroPSylow
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateZeroInvariantsSurjection
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylow
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CompactPSylowLift
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FinitePSylowProjector
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfiniteInverseLimit
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylowRetraction
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylowExact
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESStatementPPart
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateDeltaZeroBoundaryPMap
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateDeltaZeroBoundaryPMapGen
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfiniteSurjectionSection
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSnakeTermMapContinuity
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerPontryaginBridge
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerDegOneTNPontryagin
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TorsionCharacterPontryaginBridge
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResNoMinimalOpenNormal
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteSeamZeroDelta
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteSeamZeroDeltaBridgeCompat
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteSeamZeroDeltaLayerIndep
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteSeamZeroKerRange
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroPadicBridge
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.EquivariantTorsionFreeSES
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DualTorsionFreeSESHom
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeBridge
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalNonposGenuineGammaRel
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalPosLayerTransitionNaturality
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationLayerNegOne
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposLimitLeg
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTatePosColimitLeg
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylowMap
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExactNormSideExactFibre
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExactNormSideSurjFibre
+
+import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNDescentPinnedFibre
+
+
+/-!
+# Part 9: Class formations and the reciprocity map (aggregator)
+
+Aggregates the modules of the CFT `ClassFormations` part
+(blueprint `\label{sec:class-formations}`).
+-/

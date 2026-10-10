@@ -6878,8 +6878,37 @@ merged into `main` with a merge commit, so `port/cft` stays an ancestor. Slab 1 
   already worked.
 - **Dashboard.** `dashboard/generate.py`'s import regex matched only a bare `import`; after the migration
   every CFT import is `public import`, so it would have counted zero CFT importers. Fixed to accept
-  `public`/`private`/`meta` modifiers, and `SUMMARY.md`/`index.html` regenerated. Tracked debt
-  (`set_option`/`erw`/`change`) is untouched by this campaign.
+  `public`/`private`/`meta` modifiers, and `SUMMARY.md`/`index.html` regenerated (committed separately so the
+  source migration and the generated artifacts stay distinct; the regen is stamped at the migration commit
+  `c07576d74`).
+- **Rebased onto the #41 dashboard refresh.** The branch was originally cut from the #40 reshape merge
+  (`af3d488ce`), but `main` then landed PR #41 (`6dbe28c60`, *Refresh the debt dashboard after the reshape*),
+  which added `scripts/reshape/remap_annotations.py` and used it to remap `annotations.json`'s 225
+  `occurrences` keys onto the reshaped module paths. This branch is rebased on top of #41, so the regenerated
+  dashboard inherits the remapped `occurrences` and reports **33 resolved** — the *same* 33 `main` itself
+  reports (verified: regenerating `dashboard/generate.py` on a clean `origin/main` checkout yields the
+  identical `594 unannotated, 33 resolved`). Those 33 are #41's own honest residual — `occurrences` whose
+  old module `remap_annotations.py` found no rename for, which it deliberately leaves as-is. **The migration
+  adds 0 new resolved.** (Regenerating from the pre-#41 tree with its stale, un-remapped `occurrences` would
+  instead have shown 225 false "resolved"; the rebase is what avoids that regression.) The 1029 top-level
+  annotation keys are matched by decl/basename, which survived the rename, so they needed no remap.
+- **Tracked-debt impact: +3 `erw` rewrites across 2 files, else neutral.** Measured over the 1268 touched
+  files, HEAD vs the pre-migration tree (`6dbe28c60`; #41 and #40 touch no CFT source): `set_option` and
+  `change` net **0**; the whole-tree `erw`-rewrite count (`dashboard/generate.py` counts per rewrite, not per
+  call) goes **232 → 235**, i.e. **+3**, from two `@[expose]`-forced sites:
+  - `TotalComplexAssembly.lean` (+1): `erw [kernelBiprodFstIso_hom]` in the `private` lemma
+    `augmentedTotalSES_X₁_extendComponentIso_succ_comp_extendXIso`. Under `@[expose]` the instance arguments
+    synthesised inside the now-exposed surrounding defs differ from the `@[simps!]` lemma's canonical
+    instances, so the folded LHS no longer unifies at `rw`'s reducible transparency; `simp only
+    [kernelBiprodFstIso_hom]` was tried and made no progress, so the `erw` (default transparency) is genuinely
+    required.
+  - `HomologyRestrictionShapiroDesc.lean` (+2): two `zero =>` branches each went from `erw [LinearMap.map_zero]`
+    to `erw [LinearMap.map_zero, LinearMap.map_zero]` (one extra rewrite apiece). Once the surrounding defs are
+    exposed the goal no longer folds the two nested `map_zero`s into one application, so the single rewrite
+    leaves a residual `map_zero` and the lemma must fire twice.
+
+  Both are elaboration-order workarounds the deferred narrowing layer retires; the regenerated dashboard
+  counts all three rewrites.
 
 ---
 

@@ -426,6 +426,12 @@
    "commit": "ea7e83f80",
    "date": "2026-10-07",
    "note": "Slab 18 merged (#38): 98 modules, levels 50-59; §F40 debt batches rode along; tateSurjInflation seam fixed."
+  },
+  {
+   "label": "module system (mechanical baseline)",
+   "commit": "c07576d74",
+   "date": "2026-10-10",
+   "note": "branch modulesystem/mechanical-baseline (cut from the #41 dashboard-refresh 6dbe28c60 (post #40 reshape)): every CFT module on Lean's module system (module header, public import, blanket @[expose] public section) to match Mathlib master; requiresModuleSystem=true. Whole-tree lake build green (5260 jobs), census 0 sorries/0 axioms, no statement weakened. 1270 files = 1053 mechanical + 217 hand-fixed. Debt: +1 erw (TotalComplexAssembly, @[expose]-forced, simp no-progress); set_option/change neutral. Mechanical baseline only — per-decl @[expose]/private narrowing deferred (open_items)."
   }
  ]
 }

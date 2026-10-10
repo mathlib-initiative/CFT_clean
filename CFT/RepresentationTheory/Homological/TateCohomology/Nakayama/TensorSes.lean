@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Nakayama.Theorem
+module
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.FiniteCyclic.Periodicity
+public import CFT.RepresentationTheory.Homological.TateCohomology.Nakayama.Theorem
 
-import Mathlib.RingTheory.Flat.Basic
-import Mathlib.RingTheory.Flat.CategoryTheory
-import Mathlib.LinearAlgebra.TensorProduct.RightExactness
+public import CFT.RepresentationTheory.Homological.GroupCohomology.FiniteCyclic.Periodicity
+
+public import Mathlib.RingTheory.Flat.Basic
+public import Mathlib.RingTheory.Flat.CategoryTheory
+public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 
 /-!
 # Part 5: the tensored short exact sequences `(eq:tn-ses1 ⊗ A)`, `(eq:tn-ses2 ⊗ A)`
@@ -49,6 +51,8 @@ recovered through the faithful exact forgetful functor via
 `Rep`-level analogue of the flatness / `Tor`-vanishing exactness used in
 `CFT/Triviality/HomTensorTor.lean`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory TateCohomology groupCohomology
 

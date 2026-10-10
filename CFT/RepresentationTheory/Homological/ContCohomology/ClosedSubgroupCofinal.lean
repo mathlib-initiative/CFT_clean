@@ -3,10 +3,12 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCochain
+module
 
-import Mathlib.CategoryTheory.Filtered.Final
-import Mathlib.CategoryTheory.Category.Preorder
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCochain
+
+public import Mathlib.CategoryTheory.Filtered.Final
+public import Mathlib.CategoryTheory.Category.Preorder
 
 /-!
 # Cofinality of `{H ∩ U}` in the open normal subgroups of a closed subgroup
@@ -35,6 +37,8 @@ subgroup `H`.
 
 -- blueprint.tex triviality:sylow (clause (2) proof) / prop:colim-finite
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 

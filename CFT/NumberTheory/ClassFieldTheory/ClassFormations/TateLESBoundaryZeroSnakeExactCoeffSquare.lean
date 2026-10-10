@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeExactATargetLimit
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeCoeffCompZero
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeExactATargetLimit
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeCoeffCompZero
 
 
 /-!
@@ -56,6 +58,8 @@ cokernels: only the sealed element lemmas and the concrete quotient presentation
 -- blueprint.tex cf:tate-les-lc(i) (terminal deg-0 snake ι-square commutation, `comm₂₃`, ~7466)
 -- blueprint.tex cf:universal-norms-lc (degree-0 coefficient descent on `Θ⁰`)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
 

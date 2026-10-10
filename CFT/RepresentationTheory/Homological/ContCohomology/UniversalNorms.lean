@@ -7,20 +7,22 @@ Authors: CFT contributors
 -- `Mathlib.RepresentationTheory.Homological.ContCohomology.Basic`, whose root-level
 -- `continuousCohomology` clashes with CFT's vendored `ContinuousCohomologyBasic` in every
 -- module importing both (e.g. `ContinuousCohomology.Tate`). Import only what this file uses.
-import Mathlib.RingTheory.AdicCompletion.AsTensorProduct
-import Mathlib.RingTheory.AdicCompletion.Algebra
-import Mathlib.RingTheory.AdicCompletion.Topology
-import Mathlib.RingTheory.Ideal.Quotient.PowTransition
-import Mathlib.NumberTheory.Padics.RingHoms
-import Mathlib.Algebra.Module.Torsion.PrimaryComponent
-import Mathlib.GroupTheory.Torsion
-import Mathlib.GroupTheory.Exponent
-import Mathlib.RingTheory.Finiteness.Basic
-import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
-import Mathlib.LinearAlgebra.TensorProduct.Basic
-import Mathlib.GroupTheory.QuotientGroup.Basic
-import Mathlib.Data.ZMod.Basic
-import Mathlib.RingTheory.Ideal.Int
+module
+
+public import Mathlib.RingTheory.AdicCompletion.AsTensorProduct
+public import Mathlib.RingTheory.AdicCompletion.Algebra
+public import Mathlib.RingTheory.AdicCompletion.Topology
+public import Mathlib.RingTheory.Ideal.Quotient.PowTransition
+public import Mathlib.NumberTheory.Padics.RingHoms
+public import Mathlib.Algebra.Module.Torsion.PrimaryComponent
+public import Mathlib.GroupTheory.Torsion
+public import Mathlib.GroupTheory.Exponent
+public import Mathlib.RingTheory.Finiteness.Basic
+public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
+public import Mathlib.LinearAlgebra.TensorProduct.Basic
+public import Mathlib.GroupTheory.QuotientGroup.Basic
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.RingTheory.Ideal.Int
 
 /-!
 # Profinite cohomology: `p`-adic cofinality and `p`-primary colimits
@@ -81,6 +83,8 @@ Statements only; the proofs are deferred to the proof-child tasks named in the
   holds without it, so that the statement is the `p`-primary lemma the blueprint
   proves and not a silent generalization.
 -/
+
+@[expose] public section
 
 open CategoryTheory Limits
 open scoped TensorProduct
@@ -205,7 +209,7 @@ theorem mem_invLimPrimary_iff_qm {B : Type*} [AddCommGroup B] {Λ : Type*}
 /-- The comparison homomorphism `invLim D_ →+ invLim C_` built from a choice
 `κ` of cofinality witnesses `D_ (κ k) ≤ C_ k`. Well-definedness of the target
 compatibility uses downward directedness of the `D_` system. -/
-private def invLimHom {B : Type*} [AddCommGroup B] {K L : Type*}
+def invLimHom {B : Type*} [AddCommGroup B] {K L : Type*}
     (C_ : K → AddSubgroup B) (D_ : L → AddSubgroup B)
     (κ : K → L) (hκ : ∀ k, D_ (κ k) ≤ C_ k)
     (hdirD : ∀ l m, ∃ n, D_ n ≤ D_ l ∧ D_ n ≤ D_ m) :
@@ -376,7 +380,7 @@ noncomputable def padicToQuot (n : ℕ) :
 
 /-- The maps `padicToQuot` are compatible with the transition maps `factorPow`,
 so they assemble (via `AdicCompletion.liftRingHom`) into a single ring hom. -/
-private theorem padicToQuot_compat {m n : ℕ} (hle : m ≤ n) :
+theorem padicToQuot_compat {m n : ℕ} (hle : m ≤ n) :
     (Ideal.Quotient.factorPow (Ideal.span {(p : ℤ)}) hle).comp (padicToQuot p n)
       = padicToQuot p m := by
   have hq : (Ideal.Quotient.factorPow (Ideal.span {(p : ℤ)}) hle).comp
@@ -490,7 +494,7 @@ noncomputable def padicIntAddEquivAdicCompletion :
   (padicIntEquivAdicCompletion p).toAddEquiv
 
 /-- `qm` along an inclusion of a subgroup with itself is the identity. -/
-private theorem qm_self {B : Type*} [AddCommGroup B] {X : AddSubgroup B}
+theorem qm_self {B : Type*} [AddCommGroup B] {X : AddSubgroup B}
     (h : X ≤ X) (x : B ⧸ X) : qm h x = x := by
   induction x using QuotientAddGroup.induction_on with
   | _ a => simp [qm]
@@ -499,7 +503,7 @@ private theorem qm_self {B : Type*} [AddCommGroup B] {X : AddSubgroup B}
 `B ⧸ N` for `N : Submodule ℤ B` (e.g. an `AdicCompletion` component) fed to a `qm` out of
 `B ⧸ N.toAddSubgroup`. Mathlib defines the two quotients to agree, but not reducibly, so
 `rw [qm_qm]` cannot instantiate its `B ⧸ X`-typed argument with such an element. -/
-private theorem qm_qm_submodule {B : Type*} [AddCommGroup B] {N : Submodule ℤ B}
+theorem qm_qm_submodule {B : Type*} [AddCommGroup B] {N : Submodule ℤ B}
     {Y Z : AddSubgroup B} (h₁ : N.toAddSubgroup ≤ Y) (h₂ : Y ≤ Z) (x : B ⧸ N) :
     qm h₂ (qm h₁ x) = qm (h₁.trans h₂) x := by
   induction x using Submodule.Quotient.induction_on with
@@ -507,7 +511,7 @@ private theorem qm_qm_submodule {B : Type*} [AddCommGroup B] {N : Submodule ℤ 
 
 /-- `qm_self` restated at the `Submodule`-quotient spelling of its argument (see
 `qm_qm_submodule`). -/
-private theorem qm_self_submodule {B : Type*} [AddCommGroup B] {N : Submodule ℤ B}
+theorem qm_self_submodule {B : Type*} [AddCommGroup B] {N : Submodule ℤ B}
     (h : N.toAddSubgroup ≤ N.toAddSubgroup) (x : B ⧸ N) : qm h x = x := by
   induction x using Submodule.Quotient.induction_on with
   | _ a => rfl
@@ -742,7 +746,7 @@ fixed by the retraction, hence be `0`), so `pⁿ` is invertible on the kernel. -
 -- extraction (a Mathlib
 -- `AddCommGroup.primaryComponent` retraction for finite groups) is an upstream contribution;
 -- (3) the strategy (exponent `e = p^a * d`, Bezout inverse of `d` mod `p^a`) is the textbook one.
-private theorem exists_primaryProj (G : Type*) [AddCommGroup G] [Finite G]
+theorem exists_primaryProj (G : Type*) [AddCommGroup G] [Finite G]
     (p : ℕ) [Fact p.Prime] :
     ∃ π : G →+ ↥(AddCommGroup.primaryComponent G p),
       (∀ x : ↥(AddCommGroup.primaryComponent G p), π (x : G) = x) ∧
@@ -919,7 +923,7 @@ equivalence `φ : C ≃+ B` carries a filtration `D_` on `C` to a filtration `B_
 on `B` (`(D_ n).map φ = B_ n`), then the two subgroup-quotient inverse limits are
 isomorphic. This is used purely to transport `tensorPadic_equiv_invLim_padic`
 between universes (via `Shrink`). -/
-private noncomputable def invLim_congr {C B : Type*} [AddCommGroup C] [AddCommGroup B]
+noncomputable def invLim_congr {C B : Type*} [AddCommGroup C] [AddCommGroup B]
     {Λ : Type*} {D_ : Λ → AddSubgroup C} {B_ : Λ → AddSubgroup B} (φ : C ≃+ B)
     (hmap : ∀ n, (D_ n).map (φ : C →+ B) = B_ n) :
     ↥(invLim D_) ≃+ ↥(invLim B_) := by
@@ -1024,7 +1028,7 @@ open scoped Pointwise in
 /-- The additive subgroup underlying the `n`-th `(p)`-adic-completion filtration
 step equals the `p`-adic filtration layer `padicRange`. (Extracted from the local
 `heq` inside `adicCompletionEquivInvLim`.) -/
-private theorem padicSubmodule_toAddSubgroup_eq {B : Type*} [AddCommGroup B] (n : ℕ) :
+theorem padicSubmodule_toAddSubgroup_eq {B : Type*} [AddCommGroup B] (n : ℕ) :
     ((Ideal.span {(p : ℤ)} ^ n • ⊤ : Submodule ℤ B)).toAddSubgroup = padicRange p B n := by
   refine AddSubgroup.ext fun x => ?_
   rw [padicRange, Submodule.mem_toAddSubgroup, Ideal.span_singleton_pow,
@@ -1109,7 +1113,7 @@ theorem invLim_congr_coe {C B : Type*} [AddCommGroup C] [AddCommGroup B]
 omit [Fact (Nat.Prime p)] in
 /-- The `Shrink` transport of the `p`-adic filtration: the `Type 0` shrinking
 equivalence carries `padicRange (Shrink B)` onto `padicRange B`. -/
-private theorem shrink_padicRange_map (B : Type*) [AddCommGroup B] [Small.{0} B] (n : ℕ) :
+theorem shrink_padicRange_map (B : Type*) [AddCommGroup B] [Small.{0} B] (n : ℕ) :
     (padicRange p (Shrink.{0} B) n).map (Shrink.linearEquiv ℤ B).toAddEquiv = padicRange p B n := by
   ext b
   simp only [padicRange, AddSubgroup.mem_map, AddMonoidHom.mem_range, smulAddHom_apply,

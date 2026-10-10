@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.WholeLayerCompact
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Tate
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.WholeLayerCompact
 
-import Mathlib.Algebra.Homology.HomologySequence
+public import CFT.RepresentationTheory.Homological.TateCohomology.Tate
+
+public import Mathlib.Algebra.Homology.HomologySequence
 
 
 /-!
@@ -43,6 +45,8 @@ This is the representative-level bridge consumed by
 `class-formations-6-5-5-5-3-4-3-1-1-3` (assembly), which descends the
 representative map through the quotient topology to prove `Continuous (TateCohomology.δ hS i)`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 

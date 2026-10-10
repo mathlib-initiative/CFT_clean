@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerPairingReconcileHomSlotNonpos
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualASideReconcile
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerPairingReconcileHomSlotNonpos
 
-import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.InvTopGroupIsoZmodQZ
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualASideReconcile
+
+public import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.InvTopGroupIsoZmodQZ
 
 
 /-!
@@ -46,6 +48,8 @@ and `cofinalResidualZmodQZInvTop_collapse` (the backbone).
 `blueprint.tex cf:nakayama-tate-profinite`, `tn:cup-delta-gamma`,
 `eq:finrec-infl-gamma`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep Opposite
 open TateCohomology TateCohomology ClassFieldTheory ContinuousCohomology

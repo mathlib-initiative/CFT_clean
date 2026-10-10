@@ -3,8 +3,10 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.RepresentationTheory.Homological.GroupHomology.Functoriality
-import Mathlib.RepresentationTheory.Rep.Res
+module
+
+public import Mathlib.RepresentationTheory.Homological.GroupHomology.Functoriality
+public import Mathlib.RepresentationTheory.Rep.Res
 
 /-!
 # Foundations: `groupHomology` change-of-group iso along a compatible pair
@@ -33,6 +35,8 @@ the Tate versions.
 blueprint.tex `foundations:inf` (Def. 1.15); group-homology functoriality
 `groupHomology.map` (`Mathlib.RepresentationTheory.Homological.GroupHomology.Functoriality`).
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation groupHomology Finsupp
 

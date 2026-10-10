@@ -1,9 +1,11 @@
 /-
 Compatibility of the snake connecting map with `restrictionHomologyIso`.
 -/
-import Mathlib.Algebra.Homology.HomologySequence
-import Mathlib.Algebra.Homology.Embedding.RestrictionHomology
-import Mathlib.Algebra.Homology.HomologicalComplexAbelian
+module
+
+public import Mathlib.Algebra.Homology.HomologySequence
+public import Mathlib.Algebra.Homology.Embedding.RestrictionHomology
+public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 
 /-!
 # The snake `δ` commutes with `restrictionHomologyIso`
@@ -38,6 +40,8 @@ instantiation for the Tate complex is done by `tate-nakayama-4-1-2-2-1-1-2`.
 The statement is a general homological-algebra fact and is deliberately phrased for
 an arbitrary short exact sequence of `c'`-complexes, not just the Tate complex.
 -/
+
+@[expose] public section
 
 open CategoryTheory Category Limits HomologicalComplex
 

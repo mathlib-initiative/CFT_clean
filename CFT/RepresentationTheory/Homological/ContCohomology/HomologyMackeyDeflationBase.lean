@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
+module
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
 
 
 /-!
@@ -50,6 +52,8 @@ and identify the resulting coinvariants value via `coeffNorm_hom_apply_mk`
 
 -- blueprint.tex profinite-cohom:deflation (clause (i)); profinite-cohom:functor-limit (b)
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation
 

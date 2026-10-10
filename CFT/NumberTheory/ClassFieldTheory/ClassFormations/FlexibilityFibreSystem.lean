@@ -3,12 +3,14 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.Topology.Category.TopCat.Limits.Konig
-import Mathlib.CategoryTheory.Filtered.Basic
-import Mathlib.Order.LatticeIntervals
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityProduct
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationTransition
+public import Mathlib.Topology.Category.TopCat.Limits.Konig
+public import Mathlib.CategoryTheory.Filtered.Basic
+public import Mathlib.Order.LatticeIntervals
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityProduct
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationTransition
 
 
 /-!
@@ -44,6 +46,8 @@ normal `U`, and a coherent thread `x ∈ augLimit A`; write
   `fibreFunctor_obj_compactSpace`, `fibreFunctor_obj_t2Space`, from
   `flexFV_fibre_nonempty` / `flexFV_fibre_isCompact` / `flexProd_t2Space`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

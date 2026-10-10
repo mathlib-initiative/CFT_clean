@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerF2Collapse
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualNTRecon
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerF2Collapse
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualNTRecon
 
 
 /-!
@@ -46,6 +48,8 @@ blueprint.tex: `tn:nakayama-tate` (dual form) — coefficient-module functoriali
 of the Nakayama–Tate Pontryagin duality.
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits MonoidalCategory MonoidalClosed groupCohomology Rep
 open TateCohomology TateCohomology ClassFieldTheory ContinuousCohomology
 
@@ -57,7 +61,7 @@ namespace ClassFieldTheory
 -- migrated upstream (`TateCohomology.Tate` etc.) `[Finite G]` objects.
 /-- Mathlib's `tateCohomology` needs `Fintype`; the binders here are `[Finite _]`. Replaces
 port-source's file-level `attribute [local instance] Fintype.ofFinite` (rule 1). -/
-private noncomputable local instance instFintypeOfFiniteResidualNTAsideTransport
+noncomputable local instance instFintypeOfFiniteResidualNTAsideTransport
     (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

@@ -3,17 +3,19 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedNormSnakeDeflation'
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedNormSnakeDeflationKerMap
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedNormSnakeDeflation'
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedTatePresReconcile
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedNormSnakeDeflationKerMap
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationTransition
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedTatePresReconcile
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateDeltaNegOneSeam
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationTransition
 
-import CFT.RepresentationTheory.Homological.ContCohomology.NormSnakeSeamMorphism
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateDeltaNegOneSeam
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.NormSnakeSeamMorphism
 
 
 /-!
@@ -57,6 +59,8 @@ legs on the way.
 This is `class-formations-2-flexfamily-hyp-3-3-4-2-1-2-1-2-1-1-3-3-2-1-3-2`.
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits Representation
 open ContinuousCohomology TateCohomology
 
@@ -67,7 +71,7 @@ namespace ClassFieldTheory
 /-- `Fintype` from `Finite`, as `port-source`'s file-level `attribute [local instance]
 Fintype.ofFinite` did (the port standard forbids file-level attributes). Same idiom as
 `RestrictedDeflationTransition.lean`. -/
-private noncomputable local instance instFintypeOfFiniteRestrictedNormSnakeDeltaTransport (α :
+noncomputable local instance instFintypeOfFiniteRestrictedNormSnakeDeltaTransport (α :
     Type*) [Finite α] :
     Fintype α :=
   Fintype.ofFinite α

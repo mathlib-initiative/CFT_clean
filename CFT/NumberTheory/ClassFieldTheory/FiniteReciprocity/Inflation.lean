@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.Reciprocity
+module
 
-import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.Naturality
+public import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.Reciprocity
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.AxiomsSubstrate
+public import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.Naturality
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerClassModule
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.AxiomsSubstrate
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerClassModule
 
 
 /-!
@@ -38,6 +40,8 @@ quotient coefficient module `B^Δ` is `B.quotientToInvariants H : Rep ℤ (G ⧸
   `B^Γ/N_Γ B ↠ B^Γ/N_{Γ/Δ} B^Δ`, built from the inclusion and the
   identification.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
   TateCohomology TateCohomology groupCohomology

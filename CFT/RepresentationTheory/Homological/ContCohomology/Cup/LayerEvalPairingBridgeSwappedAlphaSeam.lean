@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerEvalPairingBridge
+module
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerEvalPairingBridge
 
 
 /-!
@@ -48,6 +50,8 @@ dualiser factor is threaded on the *same* side as the free bridge.
 blueprint.tex prop:profinite-cup-compat (ii), cup:delta-both-tate (a)(b),
 rem:profinite-cup-fingen
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory Representation
 open TateCohomology (homRep)

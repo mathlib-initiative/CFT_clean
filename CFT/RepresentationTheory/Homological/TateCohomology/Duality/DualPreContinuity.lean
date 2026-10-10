@@ -3,17 +3,19 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalPairing
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormColumns
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalPairing
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompactMap
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormColumns
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationTermCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompactMap
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateAssocShiftRight
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationTermCompact
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DualPreValue
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateAssocShiftRight
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DualPreValue
 
 
 /-!
@@ -41,6 +43,8 @@ this module merely *applies* it (diamond-free, since `homApply`/`homRepApply` ba
 * `TateCohomology.isContinuousFixedMap_dualSC_f` / `_dualSC_g` — the two contravariant
   `Hom(-,C)` maps of `groupCohomology.dualSC SA C` are continuous fixed maps.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory MonoidalClosed
 open ClassFieldTheory ContinuousCohomology

@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Tate
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateConnectingReprNeg
+public import CFT.RepresentationTheory.Homological.TateCohomology.Tate
 
-import Mathlib.RepresentationTheory.Homological.GroupHomology.LowDegree
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateConnectingReprNeg
+
+public import Mathlib.RepresentationTheory.Homological.GroupHomology.LowDegree
 
 /-!
 # Concrete representative bottom map for `TateCohomology.δ (-2)` at the negative seam
@@ -47,6 +49,8 @@ computations. The genuine well-definedness / `k`-linearity diagram-chase content
 diagram-chase lemma `negTwoSeam_diff_mem_coinvKer` and the lift-independence lemma
 `negTwoSeamPullback_mk_eq` (task `finrec-3-3-2-1-1-1-1-2`).
 -/
+
+@[expose] public section
 
 attribute [local instance] Fintype.ofFinite
 

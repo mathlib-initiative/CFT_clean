@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatNegDiscRepr
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Tate
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatNegDiscRepr
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Tate
 
 
 /-!
@@ -67,6 +69,8 @@ the combine child ultimately requires it) is a thin follow-up over
 `tateProfiniteδNeg_comp_π` and does not change this bridge.
 -/
 
+@[expose] public section
+
 open CategoryTheory
 open TateCohomology groupCohomology ContinuousCohomology
 
@@ -78,7 +82,7 @@ namespace ContinuousCohomology
 -- `port-source` pinned `attribute [local instance] Fintype.ofFinite` file-wide; the port standard
 -- (rule 1) forbids file-level `attribute [local instance]`, so a named local instance supplies the
 -- same `Fintype.ofFinite` datum (idiom of `CFT/ProfiniteCup/DeflationFiberSum.lean`).
-private noncomputable local instance instFintypeOfFiniteCNDRB (α : Type*) [Finite α] :
+noncomputable local instance instFintypeOfFiniteCNDRB (α : Type*) [Finite α] :
     Fintype α :=
   Fintype.ofFinite α
 

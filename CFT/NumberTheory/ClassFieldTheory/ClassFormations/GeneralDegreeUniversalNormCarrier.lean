@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreeInclusionSquare
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerUniversalNorms
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreeInclusionSquare
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreeHomologyDescent
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerUniversalNorms
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreeHomologyDescent
 
 
 /-!
@@ -47,6 +49,8 @@ degree-`n` group-homology carrier.
 surjectivity machinery `universalNorms_limit_surjective` /
 `layerNormLimitToUniversal`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

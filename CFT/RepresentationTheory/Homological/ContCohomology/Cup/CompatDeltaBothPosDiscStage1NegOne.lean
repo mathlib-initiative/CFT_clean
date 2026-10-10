@@ -3,17 +3,19 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeflLayerBothProfinite
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeflLayerBothProfiniteNegOne
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeflLayerBothProfinite
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatPosLayerDatumBridge
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeflLayerBothProfiniteNegOne
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatCommonLayerNegOne
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatPosLayerDatumBridge
 
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerShortExact
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatCommonLayerNegOne
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalChain
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerShortExact
+
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalChain
 
 
 /-!
@@ -64,6 +66,8 @@ As in stage 1, the raw level-`W` deflLayer identity under an existentially-bound
 parameter, and the theorem conclusion is the single application
 `∃ W (hWU : W ≤ UT), Stage1OutputNegOne … W`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
 

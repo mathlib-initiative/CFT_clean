@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.TateConnectingReprNeg
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateNegModel
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateConnectingReprNeg
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateNegModel
 
 
 /-!
@@ -47,6 +49,8 @@ The cocycle property `IsCompleteResolutionCocycle S.X₁ n x'` and the class-lev
 blueprint.tex `cup:tate-explicit` (Prop. 2.14, case `p ≤ -2`);
 `foundations:dim-shift`.
 -/
+
+@[expose] public section
 
 attribute [local instance] Fintype.ofFinite
 

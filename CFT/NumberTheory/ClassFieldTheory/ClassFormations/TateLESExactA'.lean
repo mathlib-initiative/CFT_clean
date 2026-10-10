@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESStatement
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESExactA'Limit
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESStatement
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityConeLegProjection
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESExactA'Limit
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityConeLegProjection
 
 
 /-!
@@ -55,6 +57,8 @@ tateLESA'LimitExact`, discharging the negative-range half of `tateLES_exact_at_A
 -- blueprint.tex cf:flexibility (the flexibility isos identifying profinite Tate with limits)
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
 
 namespace ClassFieldTheory
@@ -68,7 +72,7 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
 vs boundary-cone `limit.lift` per-object identity to the cofinality projection
 relation (`hb`), the `limMap`/`δLeg`-leg identity (`ha`) and the `limit.lift`
 leg (`hc`).  Abstract objects discharge the family defeqs at `exact` elaboration. -/
-private theorem squareδ_aux {C : Type*} [Category C] {L3 Lim3 Lim1 R3 R1 : C}
+theorem squareδ_aux {C : Type*} [Category C] {L3 Lim3 Lim1 R3 R1 : C}
     (lirinv : L3 ⟶ Lim3) (limδ : Lim3 ⟶ Lim1) (π₁ : Lim1 ⟶ R1)
     (π₃ : Lim3 ⟶ R3) (δleg : R3 ⟶ R1) (qA'' : L3 ⟶ R3) (lift : L3 ⟶ Lim1)
     (ha : limδ ≫ π₁ = π₃ ≫ δleg)
@@ -80,7 +84,7 @@ private theorem squareδ_aux {C : Type*} [Category C] {L3 Lim3 Lim1 R3 R1 : C}
 /-- **Abstract `δ`-side square combinator.**  Cancels the flanking flexibility /
 cofinality isos in the `δ`-square so that both sides collapse to `f3 ≫ lift`
 (using the `L₃.inv ≫ limMap δLeg = lift` identity `hkey`). -/
-private theorem squareδcomm_aux {C : Type*} [Category C] {X Y Z V M P : C}
+theorem squareδcomm_aux {C : Type*} [Category C] {X Y Z V M P : C}
     (f3 : X ⟶ Y) (l3inv : Y ⟶ Z) (limδ : Z ⟶ V) (lift : Y ⟶ V)
     (l1h : V ⟶ M) (f1inv : M ⟶ P) (f1h : P ⟶ M) (l1inv : M ⟶ V)
     (hkey : l3inv ≫ limδ = lift)
@@ -97,7 +101,7 @@ leg identity (`ha`).  Stated over abstract objects so that the `flexibility`
 (`flexibleFamilyResidual`/`univNormFamily`) ↔ cofinality (`unResidualFamily`/
 `unUnivNormFamily`) family defeqs are discharged once, at `exact` elaboration,
 rather than inside a `rw` motive (which works only at `instances` transparency). -/
-private theorem squareι_aux {C : Type*} [Category C]
+theorem squareι_aux {C : Type*} [Category C]
     {TA' Mres Lres L2 R1 RAU TA MA : C}
     (fa'h : TA' ⟶ Mres) (lirinv : Mres ⟶ Lres) (limι : Lres ⟶ L2) (π₂ : L2 ⟶ RAU)
     (π₁ : Lres ⟶ R1) (coeff : R1 ⟶ RAU) (qResU : Mres ⟶ R1)

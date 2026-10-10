@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationTateZeroLE
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedNormSnakeDeflation
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationTateZeroLE
 
-import CFT.RepresentationTheory.Homological.ContCohomology.NormSnakeInputHomNegOne
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedNormSnakeDeflation
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.NormSnakeInputHomNegOne
 
 
 /-!
@@ -82,6 +84,8 @@ preserve the norm submodule / norm kernel, `restrictedNormSubmodule_le_comapLE` 
 the non-commuting square.
 -/
 
+@[expose] public section
+
 universe u
 
 open CategoryTheory CategoryTheory.Limits Representation
@@ -92,7 +96,7 @@ namespace ClassFieldTheory
 /-- `Fintype` from `Finite`, module-local: Mathlib's Tate API binds `[Fintype _]`, while this
 module binds `[Finite _]` (`port-source`'s signatures; replaces its file-level
 `attribute [local instance] Fintype.ofFinite`, PORT_STANDARD.md rule 1). -/
-private noncomputable local instance instFintypeOfFiniteRestrictedNormSESDeltaNaturalityLE
+noncomputable local instance instFintypeOfFiniteRestrictedNormSESDeltaNaturalityLE
     (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

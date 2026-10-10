@@ -8,11 +8,13 @@ Authors: CFT contributors
 -- anchored by the kept-[Fintype] Foundations bridges CompleteResolutionTateBridge{Zero,NegOne};
 -- migrating it to [Finite]+ofFinite breaks those defeq consumers in-session (machine-checked
 -- 2026, TateCohomologyZero->CompleteResolutionTateBridgeZero:93,185). Collected by -6-4/-10 sweep.
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionComparisonExplicit
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridgeCoindNegOne
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionComparisonExplicit
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateNegOneShapiro
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridgeCoindNegOne
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateNegOneShapiro
 
 
 /-!
@@ -38,6 +40,8 @@ the `Submodule.mapQ` induced by the Shapiro concentration map
 `Ĥ₀(↥H, B) → Ĥ₀(G, coind B)`, matching `(homologyIsoOp G P Q (-1)).inv`
 (`homologyIsoOp_inv_eq_f`).
 -/
+
+@[expose] public section
 
 open CategoryTheory Opposite
 open TateCohomology

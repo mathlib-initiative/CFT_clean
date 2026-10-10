@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Basic
+module
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateComparison
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Basic
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.CochainDescent
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateComparison
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateNegModel
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.CochainDescent
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateNegModel
 
 
 /-!
@@ -32,6 +34,8 @@ Contents (all verbatim from the former `TateExplicit.lean` locations):
 
 blueprint.tex cup:tate (Prop. 2.13), cup:tate-explicit (Prop. 2.14).
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory TensorProduct
 

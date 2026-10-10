@@ -3,19 +3,21 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.NakayamaPairingGroupIso
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.HomRep
+public import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.NakayamaPairingGroupIso
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPos
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.HomRep
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosApply
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPos
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposApply
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosApply
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualASideReconcile
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposApply
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerPairingReconcileHomSlotNonpos
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualASideReconcile
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerPairingReconcileHomSlotNonpos
 
 
 /-!
@@ -57,6 +59,8 @@ theta-side slot classes.
 
 `blueprint.tex cf:nakayama-tate-profinite` (case `i ≥ 2`), `eq:finrec-infl-gamma`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep Opposite
 open ContinuousCohomology (IsFixedBy)

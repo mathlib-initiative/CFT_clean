@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.ResSylow
+module
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.ResSylow
 
 
 /-!
@@ -44,6 +46,8 @@ abstract identity `layerRes ≫ absCorLayer = m • 𝟙`
 * `-- blueprint.tex foundations:cor-res (Cor. 1.21)`
 * `-- blueprint.tex foundations:res-sylow (Prop)`
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep TopRep Representation groupCohomology TateCohomology
 

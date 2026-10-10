@@ -3,19 +3,21 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnBoundaryConeZero
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnCofinalZero
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnBoundaryConeZero
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormFlexibleFamily
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnCofinalZero
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualFamilyClosed
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormFlexibleFamily
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNDegreeZeroFlexibility
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualFamilyClosed
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnake
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNDegreeZeroFlexibility
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLES
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnake
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLES
 
 
 /-!
@@ -58,6 +60,8 @@ in the inverse of the UN `flexibilityZero`; that entire UN deg-`0`
 flexibility-limit chain rested on the FALSE `flexTateZeroResidualQuotEquiv` and
 was deleted (task `class-formations-2-1-3-1-5-1-1-4-1-2-1-1-2-3-2-4-3-2`).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
 

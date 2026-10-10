@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualNTRecon
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomLayerCoeffReductionInfNat
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualNTRecon
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomLayerCoeffReductionInfNat
 
 
 /-!
@@ -45,6 +47,8 @@ verbatim for an arbitrary module `M : Rep ℤ G`.
 
 CONSTRAINTS.  `ClassFormations`-local (no `CFT/Duality/` import).  No new axioms.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep Opposite
 open TateCohomology TateCohomology ClassFieldTheory ContinuousCohomology

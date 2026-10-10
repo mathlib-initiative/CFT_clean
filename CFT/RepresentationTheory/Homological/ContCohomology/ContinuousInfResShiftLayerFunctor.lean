@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResDimShiftSES
+module
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResDimShiftSES
 
 
 /-!
@@ -56,6 +58,8 @@ A V)`; it exists only to force the shifted-cokernel module universe to `u`
 `groupCohomology.map` — a genuine *change-of-group* map — elaborates without a
 stuck `max ?u ?u =?= u` universe metavariable.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 open TateCohomology (ind ind_ρ_apply)

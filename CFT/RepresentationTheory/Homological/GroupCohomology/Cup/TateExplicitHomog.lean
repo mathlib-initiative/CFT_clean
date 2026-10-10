@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Basic
+module
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Properties
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Basic
 
-import CFT.RepresentationTheory.Homological.TateCohomology.FinAppendContractNth
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Properties
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.FinAppendContractNth
 
 
 /-!
@@ -39,6 +41,8 @@ Concretely, both slots of the negative Tate cup are homogeneous:
 This is the natural setting in which the boundary `C.ρ`/`B.ρ` actions that
 obstruct a per-face reindex (see the parent task notes) telescope globally.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory TensorProduct
 

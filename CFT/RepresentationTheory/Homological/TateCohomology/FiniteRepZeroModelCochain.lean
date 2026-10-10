@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.FiniteRepZeroModel
+module
 
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.Basic
+public import CFT.RepresentationTheory.Homological.TateCohomology.FiniteRepZeroModel
+
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Basic
 
 /-!
 # Foundations: cross-universe cochain `LinearEquiv` and group-cohomology transfer
@@ -35,6 +37,8 @@ the coefficient gap.
 Deliverables B (cochain) + C (group cohomology) of
 `class-formations-un-residual-source-layer-cohtrivial-1-1-3-2`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits groupCohomology
 

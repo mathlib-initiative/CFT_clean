@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.Compat
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDiscSeamZeroRepr
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.Compat
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDiscSeamZeroRepr
 
 
 /-!
@@ -57,6 +59,8 @@ Faithful to blueprint `profinite-cup:cts-delta` / `cf:tate-les-lc`(ii).  No new
 `sorry`/`axiom`.
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
 
 namespace ContinuousCohomology
@@ -85,7 +89,7 @@ variable {H : Type} [Group H] [Finite H]
 
 -- `Fintype` out of `[Finite]`, the same `Fintype.ofFinite` datum `deflLayerClass` is stated with
 -- (`CompatDeltaBothPosDiscStage2Pass.lean`); scoped to this section.
-private noncomputable local instance instFintypeOfFiniteSCEIT (α : Type*) [Finite α] :
+noncomputable local instance instFintypeOfFiniteSCEIT (α : Type*) [Finite α] :
     Fintype α :=
   Fintype.ofFinite α
 

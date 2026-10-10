@@ -4,9 +4,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
 -- Route-P-justified [Fintype] residual (Cup whnf-defeq): see gate p15-finite-refactor-1-2-gate.
-import CFT.RepresentationTheory.Homological.TateCohomology.Corestriction
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShift
+public import CFT.RepresentationTheory.Homological.TateCohomology.Corestriction
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShift
 
 
 /-!
@@ -31,6 +33,8 @@ Together with the degree-0 agreement (`foundations-8-3-4-1-3-1`) this is what le
 the corestriction agreement propagate upward by dimension shifting
 (`foundations-8-3-4-1-3`).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits ShortComplex groupCohomology
 

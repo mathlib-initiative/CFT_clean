@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneFibreSystem
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompactMap
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneFibreSystem
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.WeakImageDatum
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompactMap
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibleFamilyResidual
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.WeakImageDatum
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibleFamilyResidual
 
 
 /-!
@@ -51,6 +53,8 @@ continuous map `y ↦ fixedRepMap j (y)`.
 
 Faithful to `cf:tate-les-lc`(i) / `cf:universal-norms-lc`(ii).
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

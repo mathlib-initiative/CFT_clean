@@ -3,19 +3,21 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnake
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.InvariantsCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnake
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteTopologyLC
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.InvariantsCompact
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationTermCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteTopologyLC
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerTateZeroIso
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationTermCompact
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroIsoQuotNaturality
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerTateZeroIso
 
-import CFT.Algebra.Category.ModuleCat.Topology.Limits
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroIsoQuotNaturality
+
+public import CFT.Algebra.Category.ModuleCat.Topology.Limits
 
 /-!
 # The snake-target inverse-limit topology `t_tgt` and the target-reconciliation leg
@@ -60,6 +62,8 @@ This module owns the **intermediate-topology design** for the snake target and t
 proofs mirror `unUnivNormFlexibilityLimitTopology_compactSpace` /
 `unUnivNormFlexibilityLimitTopology_t2Space`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
   TateCohomology

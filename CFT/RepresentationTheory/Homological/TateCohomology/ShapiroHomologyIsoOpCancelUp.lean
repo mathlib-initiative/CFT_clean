@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroHomologyIsoOpCancel
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridgeCoind
+public import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroHomologyIsoOpCancel
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridgeCoind
 
 
 /-!
@@ -76,6 +78,8 @@ underlying chain map crosses the `up ℤ` ↔ `(down ℤ).symm` boundary, so no
 the recorded negative result).  It remains the outstanding obstruction of the
 parent glue task `foundations-10-2-5-2-1-1-1-1-1-1-2`.
 -/
+
+@[expose] public section
 
 -- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary

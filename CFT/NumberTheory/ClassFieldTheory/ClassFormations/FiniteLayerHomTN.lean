@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.InvMap
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityLayerData
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.InvMap
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Tate
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityLayerData
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Tate
 
 
 /-!
@@ -49,6 +51,8 @@ therefore do **not** reuse `homRep`/`homRepFix` from `Duality`; the trivial
 `U`-action hypothesis is stated pointwise and the coefficients are written
 directly as `(Rep.ihom A).obj C`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep TateCohomology TateCohomology
 

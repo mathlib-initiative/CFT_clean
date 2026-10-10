@@ -10,13 +10,15 @@ Authors: CFT contributors
 -- `restrictedTateδ_deflationCore_negOne'` (in `RestrictedDeflationTateZeroCore`)
 -- consume these layer decompositions, the dependency is flipped: this module now
 -- imports Core's own upstream dependencies directly, and Core imports THIS module.
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedTatePresReconcile
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationTransition
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedTatePresReconcile
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedTateDeltaZeroSeam
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationTransition
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationZero
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedTateDeltaZeroSeam
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationZero
 
 
 /-!
@@ -77,6 +79,8 @@ step of `restrictedDeflationTateNegOne_comp_modifiedHomologyZeroToHomologyZero`
 (`RestrictedDeflationTransition.lean`).
 -/
 
+@[expose] public section
+
 open CategoryTheory Representation ContinuousCohomology TateCohomology
 
 namespace ClassFieldTheory
@@ -86,7 +90,7 @@ namespace ClassFieldTheory
 /-- `Fintype` from `Finite`, as `port-source`'s file-level `attribute [local instance]
 Fintype.ofFinite` did (the port standard forbids file-level attributes). Same idiom as
 `RestrictedDeflationTransition.lean`. -/
-private noncomputable local instance instFintypeOfFiniteRestrictedDeflationTateZeroLE (α : Type*)
+noncomputable local instance instFintypeOfFiniteRestrictedDeflationTateZeroLE (α : Type*)
     [Finite α] :
     Fintype α :=
   Fintype.ofFinite α

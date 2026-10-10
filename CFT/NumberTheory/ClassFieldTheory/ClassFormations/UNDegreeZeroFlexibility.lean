@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNFlexibleFamily
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DegreeZeroFlexibility
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNFlexibleFamily
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DegreeZeroFlexibility
 
 
 /-!
@@ -50,6 +52,8 @@ from `DegreeZeroFlexibility.lean` / `UniversalNorms.lean` rather than re-proved.
 `norm_subrepresentation_coe`, `ContinuousCohomology.normSubmodule`,
 `Submodule.mapQ`, all as in `DegreeZeroFlexibility.lean`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open ContinuousCohomology

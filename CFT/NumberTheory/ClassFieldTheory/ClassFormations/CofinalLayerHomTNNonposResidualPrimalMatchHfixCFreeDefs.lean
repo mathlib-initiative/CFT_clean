@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatch
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposCoeffTransportMor
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatch
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposCoeffTransportMor
 
 
 /-!
@@ -61,6 +63,8 @@ CONSTRAINTS.  Compile with `lake build`; no new axioms; no `IsFixedBy C` /
 Reuses `residualNonposHomKer_eq_comap`, `residualNonposHomQuotEquiv`,
 `residualNonposHomIhomTrivial` from the Route-1 module unchanged (C-independent).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep ContinuousCohomology
 

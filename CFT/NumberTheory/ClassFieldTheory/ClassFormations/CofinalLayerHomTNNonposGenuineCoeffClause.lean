@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposLayerNatural
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GenuineCSlotCollapse
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposLayerNatural
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchGenuine
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GenuineCSlotCollapse
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryaginNatDeflGenuine
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchGenuine
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryaginNatDeflGenuine
 
 
 /-!
@@ -65,6 +67,8 @@ CONSTRAINTS.  `ClassFormations`-local (no `CFT/Duality/` import); carries
 Source anchors: `blueprint.tex cf:nakayama-tate-profinite` (i ≤ 0, dual form),
 `foundations:inf-res` (Prop. 1.29), `cf:inv-map` (ii), `tn:nakayama-tate` (dual form).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep ContinuousCohomology
 

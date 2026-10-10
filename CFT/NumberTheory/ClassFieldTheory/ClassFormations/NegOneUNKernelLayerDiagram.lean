@@ -3,14 +3,16 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExactInput
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExactInput
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExact
 
 -- BUMP: `IsCofiltered.of_exists_of_isCofiltered_of_fullyFaithful`
 -- (Mathlib.CategoryTheory.Filtered.Final)
 -- is no longer pulled in transitively by CFT's import closure at `b0df0c4b`; import it directly.
-import Mathlib.CategoryTheory.Filtered.Final
+public import Mathlib.CategoryTheory.Filtered.Final
 
 /-!
 # Part 9: hdiv-free finite-level `ker(N_U j)` layer diagram + limit middle-exactness
@@ -70,6 +72,8 @@ the task asks for.
 -- blueprint.tex foundations:tate-les (Thm. 1.12) (per-layer middle exactness, n ≤ -1)
 -- blueprint.tex cf:universal-norms-lean (Mittag-Leffler via finiteness)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 

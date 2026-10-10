@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NormImageHomologyFibreSystem
+module
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NormImageHomologyFibreSystem
 
 
 /-!
@@ -48,6 +50,8 @@ level-compactness enters here.
 `layerUniversalNormsToNormImage_comp_towerIncl`;
 `mem_layerUniversalNorms`; `Set.Iic` cofiltered structure and its `OrderTop`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

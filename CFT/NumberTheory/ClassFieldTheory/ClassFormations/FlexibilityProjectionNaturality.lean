@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLES
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormFlexibleFamily
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLES
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibleFamilyResidual
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormFlexibleFamily
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateFunctor
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibleFamilyResidual
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateFunctor
 
 
 /-!
@@ -44,6 +46,8 @@ available.
 `FlexibleFamily.flexibilityLimitπ_comp_inclusion` (`RestrictedDeflationTransition.lean`);
 `ContinuousCohomology.tateProfiniteπ`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open ContinuousCohomology

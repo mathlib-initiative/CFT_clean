@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnTransitionSquare
+module
 
-import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnTransitionSquare
+
+public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
 
 /-!
 # Part 9: the faithful `\UN` `δⁿ` boundary cone of the level-compact Tate LES
@@ -62,6 +64,8 @@ The cone naturality is proved outright from the two landed lemmas:
 `UNFlexibleFamily.flexibilityDiagram`,
 `CategoryTheory.ObjectProperty.FullSubcategory`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
 

@@ -3,17 +3,19 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.SeamZeroPSylowComapCtsMap
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TateLESDeltaRungOne
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.SeamZeroPSylowComapCtsMap
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TateLESDeltaRungPos
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TateLESDeltaRungOne
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalPairingSeamBridge
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TateLESDeltaRungPos
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalPairingSwappedBridge
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalPairingSeamBridge
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.TatePosDeltaReconcile
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalPairingSwappedBridge
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.TatePosDeltaReconcile
 
 
 /-!
@@ -79,6 +81,8 @@ which is the *same* spelling `deltaRung_bridge_cup_identityPos` produces in its
 The reconciliation lemmas add no hypothesis and are proved outright.  The seam
 value identity is faithful to `blueprint.tex` `dual:abstract`(ii) Step 3 (the
 degree-`0` seam connecting map) and `profinite-cohom:tate-les` (seam `i = 0`). -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open ClassFieldTheory ContinuousCohomology ContinuousCohomology

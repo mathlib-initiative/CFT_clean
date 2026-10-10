@@ -3,12 +3,14 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.RepresentationTheory.Rep.Basic
-import Mathlib.RepresentationTheory.Rep.Iso
-import Mathlib.Algebra.Module.Torsion.Basic
-import Mathlib.LinearAlgebra.FreeModule.PID
-import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-import Mathlib.CategoryTheory.Abelian.ShortExact
+module
+
+public import Mathlib.RepresentationTheory.Rep.Basic
+public import Mathlib.RepresentationTheory.Rep.Iso
+public import Mathlib.Algebra.Module.Torsion.Basic
+public import Mathlib.LinearAlgebra.FreeModule.PID
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.CategoryTheory.Abelian.ShortExact
 
 /-!
 # `G`-equivariant torsion/free short exact sequence for a f.g. `A : Rep ℤ G`
@@ -51,6 +53,8 @@ exactly what a downstream `inferInstance` synthesises — and are discharged by
 transporting the `…_native` lemmas across the `Subsingleton (Module ℤ ·)` equality.
 The native lemmas remain available for callers that prefer the `hV2`-native module.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

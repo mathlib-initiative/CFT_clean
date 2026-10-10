@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerHomTNPosPerU
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomLayerCoeffReduction
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerHomTNPosPerU
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerHomTN
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomLayerCoeffReduction
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerHomTN
 
 
 /-!
@@ -55,6 +57,8 @@ over an abstract `CommRing k` (which avoids the `AddCommGroup.toIntModule` vs.
 nested-`fixedRep` internal-hom carriers triggers), then instantiated at `k = ℤ`
 with the class-formation reduction data (`posLayerRedQ`, `posLayerRedW`).
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Opposite ContinuousCohomology
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.Topology.Algebra.ContinuousMonoidHom
+module
+
+public import Mathlib.Topology.Algebra.ContinuousMonoidHom
 
 /-!
 # For Mathlib: the coercion of an anonymous-constructor continuous monoid hom
@@ -15,6 +17,8 @@ closed by a defeq step.  Candidate for a Mathlib PR; target
 
 **Delete this file when the bump containing the lemma lands.**
 -/
+
+@[expose] public section
 
 namespace ContinuousMonoidHom
 

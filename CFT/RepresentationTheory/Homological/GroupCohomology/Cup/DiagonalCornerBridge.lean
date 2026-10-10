@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Diagonal
+module
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalComposite
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Diagonal
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalChainPlusMinus
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalComposite
+
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalChainPlusMinus
 
 
 
@@ -61,6 +63,8 @@ completed normal forms `groupCohomology.phiNonneg_hom_termIso_inv_single` /
   LHS leg of the `p = 0, q = -1` corner into the bare `phiPosNeg k H 0 1` /
   `termIso k H 0` form consumed by `phiPosNeg_comp_dcomp_seam_single`.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory
 

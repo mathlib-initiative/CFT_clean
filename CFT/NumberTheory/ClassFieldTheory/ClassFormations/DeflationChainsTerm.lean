@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
+module
 
-import CFT.Algebra.Homology.ShortComplex.ModuleCat
+public import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
+
+public import CFT.Algebra.Homology.ShortComplex.ModuleCat
 
 /-!
 # Part 9: plain-coefficient chain-level term of the degree-`(≤ -2)` deflation
@@ -49,6 +51,8 @@ restricted analogue in `RestrictedDeflationNeg.lean`; the concrete `Zₙ/Bₙ` d
 `homologyMap` is the shared `ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ`
 (`CFT/Algebra/Homology/ShortComplex/ModuleCat.lean`).
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology TateCohomology
 

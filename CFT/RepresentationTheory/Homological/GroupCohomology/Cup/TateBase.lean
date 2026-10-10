@@ -3,23 +3,25 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Basic
+module
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.CochainDescent
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Basic
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalChain
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.CochainDescent
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.HomComplexConnecting
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalChain
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateConnectingCochain
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.HomComplexConnecting
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Tate
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateConnectingCochain
 
-import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShift
+public import CFT.RepresentationTheory.Homological.TateCohomology.Tate
 
-import Mathlib.Algebra.Homology.ShortComplex.ShortExact
-import Mathlib.CategoryTheory.Abelian.ShortExact
-import Mathlib.CategoryTheory.Abelian.DiagramLemmas.Four
+public import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShift
+
+public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
+public import Mathlib.CategoryTheory.Abelian.ShortExact
+public import Mathlib.CategoryTheory.Abelian.DiagramLemmas.Four
 
 /-!
 # The Tate cup product (`cup:tate`)
@@ -81,6 +83,8 @@ graded-commutativity in all integer degrees.
 `TateCohomology.DimensionShift`; nothing here is redefined. `tateCup` is not
 axiom-clean until `cup-12` lands.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory MonoidalClosed TensorProduct
 

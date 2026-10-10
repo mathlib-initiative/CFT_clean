@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.RepresentationTheory.Homological.GroupHomology.Basic
-import Mathlib.RepresentationTheory.Homological.GroupHomology.LowDegree
-import Mathlib.CategoryTheory.Abelian.LeftDerived
+module
+
+public import Mathlib.RepresentationTheory.Homological.GroupHomology.Basic
+public import Mathlib.RepresentationTheory.Homological.GroupHomology.LowDegree
+public import Mathlib.CategoryTheory.Abelian.LeftDerived
 
 /-!
 # Foundations: Shapiro glue (homology side)
@@ -51,6 +53,8 @@ differences dictated by *variance*:
 * `TateCohomology.homologyπ_comp_groupHomologyIso_inv_H0Iso`: the general-`P`
   degree-`0` glue assembling the two above via `homologyπ_naturality`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Limits Rep groupHomology
 

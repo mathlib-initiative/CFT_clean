@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryagin
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTateNakayama
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryagin
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTateNakayama
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
 
 
 /-!
@@ -30,6 +32,8 @@ discrete abelian groups).  This module lives in the `ClassFormations` part and
 imports no `CFT/Duality/` module.
 -/
 
+@[expose] public section
+
 open CategoryTheory Rep TateCohomology TateCohomology
 open ContinuousCohomology (botLayerSourceIso multiplicativeCtsHom)
 
@@ -39,7 +43,7 @@ namespace ClassFieldTheory
 -- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids; a named
 -- `local instance` is `instanceReducible`, so statements stay defeq-interchangeable with the
 -- `Fintype.ofFinite _` spelling.
-private noncomputable local instance instFintypeOfFiniteRelativeNTPFaithful (α : Type*) [Finite α] :
+noncomputable local instance instFintypeOfFiniteRelativeNTPFaithful (α : Type*) [Finite α] :
     Fintype α :=
   Fintype.ofFinite α
 

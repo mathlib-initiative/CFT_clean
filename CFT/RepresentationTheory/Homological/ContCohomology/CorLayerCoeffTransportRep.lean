@@ -3,17 +3,19 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.TransportTailNormalForm
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestriction
+public import CFT.RepresentationTheory.Homological.ContCohomology.TransportTailNormalForm
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateRestrictionLimit
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestriction
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyIndIsoCoinf
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateRestrictionLimit
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateNegOneCounit
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyIndIsoCoinf
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyMackeyCoinvariantsBaseChar
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateNegOneCounit
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyMackeyCoinvariantsBaseChar
 
 
 /-!
@@ -86,6 +88,8 @@ open and must be discharged *homologically*, not via a Rep-level coefficient equ
 -- blueprint.tex profinite-cohom:functor-limit (b)
 -- (Rep-level factorisation data for the transport-tail identity)
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep TateCohomology
 

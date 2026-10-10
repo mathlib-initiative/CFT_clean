@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnake
+module
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnake
 
 
 /-!
@@ -72,6 +74,8 @@ concrete goal), the `limit.isoLimitCone` leg is consumed via
 is `rfl` at `Iso.trans`; the only element-level chase is the (small) diagonal
 computation on `invariants A'.ρ ⧸ …`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Limits Representation ContinuousCohomology
 

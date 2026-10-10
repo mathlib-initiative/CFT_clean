@@ -3,12 +3,14 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.DiagonalHomEquivComp
+public import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
 
-import Mathlib.RepresentationTheory.Rep.Iso
-import Mathlib.RepresentationTheory.Homological.GroupHomology.Basic
+public import CFT.RepresentationTheory.Homological.TateCohomology.DiagonalHomEquivComp
+
+public import Mathlib.RepresentationTheory.Rep.Iso
+public import Mathlib.RepresentationTheory.Homological.GroupHomology.Basic
 
 /-!
 # Part 7: degree-wise duality iso for the truncated Hom-complex
@@ -58,6 +60,8 @@ re-exported into this namespace below.
 `groupHomology.inhomogeneousChains` (`Mathlib` GroupHomology `Basic`),
 `truncHomTerm` (`Deflation.lean`).
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

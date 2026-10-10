@@ -3,31 +3,33 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.CharacterDual
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.RepForgetExact
+public import CFT.RepresentationTheory.Homological.ContCohomology.CharacterDual
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Homology
+public import CFT.RepresentationTheory.Homological.ContCohomology.RepForgetExact
 
-import CFT.RepresentationTheory.Homological.TateCohomology.AcyclicResolution
+public import CFT.RepresentationTheory.Homological.ContCohomology.Homology
 
-import CFT.RepresentationTheory.Homological.TateCohomology.IhomShortExact
+public import CFT.RepresentationTheory.Homological.TateCohomology.AcyclicResolution
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Induced
+public import CFT.RepresentationTheory.Homological.TateCohomology.IhomShortExact
 
-import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShift
+public import CFT.RepresentationTheory.Homological.TateCohomology.Induced
 
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.Basic
-import Mathlib.RepresentationTheory.Homological.Resolution
-import Mathlib.RepresentationTheory.Rep.Iso
-import Mathlib.Algebra.Homology.Opposite
-import Mathlib.Algebra.Homology.QuasiIso
-import Mathlib.Algebra.Homology.SingleHomology
-import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
-import Mathlib.CategoryTheory.Monoidal.Closed.Braided
-import Mathlib.CategoryTheory.Functor.EpiMono
-import Mathlib.RepresentationTheory.Invariants
-import Mathlib.RepresentationTheory.Coinvariants
+public import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShift
+
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Basic
+public import Mathlib.RepresentationTheory.Homological.Resolution
+public import Mathlib.RepresentationTheory.Rep.Iso
+public import Mathlib.Algebra.Homology.Opposite
+public import Mathlib.Algebra.Homology.QuasiIso
+public import Mathlib.Algebra.Homology.SingleHomology
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
+public import Mathlib.CategoryTheory.Monoidal.Closed.Braided
+public import Mathlib.CategoryTheory.Functor.EpiMono
+public import Mathlib.RepresentationTheory.Invariants
+public import Mathlib.RepresentationTheory.Coinvariants
 
 /-!
 # Part 7: The cohomology–homology duality `Hⁱ(G, A*) ≅ (Hᵢ(G, A))*`
@@ -64,6 +66,8 @@ The proof is deferred to `profinite-cohom-1-5-3-1`, which consumes the
 foundations acyclic-resolution machinery (`foundations-8-1`) and induced-module
 acyclicity (`foundations-4-3`).
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory MonoidalClosed
 

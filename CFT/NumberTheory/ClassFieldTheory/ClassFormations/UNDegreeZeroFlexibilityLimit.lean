@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNDegreeZeroFlexibility
+module
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNDegreeZeroFlexibility
 
 
 /-!
@@ -54,6 +56,8 @@ not automatically a `k`-submodule, we form the `ModuleCat.{u} k` object from the
 `flexTateZeroLimit`), exactly as the FlexibleFamily analogue uses the submodule
 refinement.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open ContinuousCohomology

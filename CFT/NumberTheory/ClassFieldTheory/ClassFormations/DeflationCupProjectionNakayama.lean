@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjectionLeg
+module
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TransportApi
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjectionLeg
+
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TransportApi
 
 
 /-!
@@ -48,6 +50,8 @@ imports `FiniteNakayamaTatePontryaginNat.lean`: proving it there would create an
 import cycle.
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits MonoidalCategory groupCohomology
 open TateCohomology TateCohomology ClassFieldTheory ContinuousCohomology groupCohomology
 
@@ -56,7 +60,7 @@ namespace ClassFieldTheory
 -- A named private local instance replaces port-source's file-level
 -- `attribute [local instance] Fintype.ofFinite` (PORT_STANDARD rule 1): Mathlib's
 -- `tateCohomology` needs `Fintype` where the module's binders carry `[Finite _]`.
-private noncomputable local instance instFintypeOfFiniteDCPNakayama (α : Type*) [Finite α] :
+noncomputable local instance instFintypeOfFiniteDCPNakayama (α : Type*) [Finite α] :
     Fintype α :=
   Fintype.ofFinite α
 

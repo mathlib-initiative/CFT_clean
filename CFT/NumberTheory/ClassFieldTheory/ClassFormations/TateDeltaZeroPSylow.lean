@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.SeamPSylowAssembly
+module
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.SeamPSylowAssembly
 
 
 /-!
@@ -34,6 +36,8 @@ lemma carried as a `sorry`; because the U₀-free transport assembly
 one import layer below the assembly lemma.  Nothing upstream consumed these three
 theorems, so relocating them is import-neutral.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
 

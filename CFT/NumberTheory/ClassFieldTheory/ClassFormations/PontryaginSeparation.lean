@@ -3,16 +3,18 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Analysis.InnerProductSpace.JointEigenspace
-import Mathlib.Analysis.InnerProductSpace.Spectrum
-import Mathlib.MeasureTheory.Function.L2Space
-import Mathlib.MeasureTheory.Function.LpSpace.ContinuousCompMeasurePreserving
-import Mathlib.MeasureTheory.Function.LpSpace.ContinuousFunctions
-import Mathlib.MeasureTheory.Measure.Haar.Basic
-import Mathlib.Topology.Algebra.PontryaginDual
-import Mathlib.Topology.ContinuousMap.Bounded.ArzelaAscoli
-import Mathlib.Topology.UrysohnsLemma
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.InnerProductSpace.JointEigenspace
+public import Mathlib.Analysis.InnerProductSpace.Spectrum
+public import Mathlib.MeasureTheory.Function.L2Space
+public import Mathlib.MeasureTheory.Function.LpSpace.ContinuousCompMeasurePreserving
+public import Mathlib.MeasureTheory.Function.LpSpace.ContinuousFunctions
+public import Mathlib.MeasureTheory.Measure.Haar.Basic
+public import Mathlib.Topology.Algebra.PontryaginDual
+public import Mathlib.Topology.ContinuousMap.Bounded.ArzelaAscoli
+public import Mathlib.Topology.UrysohnsLemma
 
 /-!
 # Character separation for compact Hausdorff abelian groups (Pontryagin faithfulness)
@@ -51,6 +53,8 @@ commuting symmetric families in finite dimension
   compact and translation-equivariant, and `T = A† A` has range not fixed by `τ y`.  No
   Fubini theorem is needed, so no second-countability assumption either.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

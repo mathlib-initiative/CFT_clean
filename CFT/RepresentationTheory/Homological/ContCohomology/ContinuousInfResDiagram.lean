@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.InflationRestriction
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CohomologyGroupIso
+public import CFT.RepresentationTheory.Homological.TateCohomology.InflationRestriction
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.CohomologyGroupIso
 
 
 /-!
@@ -57,6 +59,8 @@ to connect the diagram's colimit to `isColimit_uSideLayerCocone` /
 `isColimit_finiteLayerCocone`) is out of scope for this term-level module and is
 left to the sibling proof tasks; only the objects/functors are provided here.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

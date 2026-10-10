@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundary
+module
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundary
 
 
 /-!
@@ -44,6 +46,8 @@ Composing with `tateProfiniteπ A' (n+1) V` and peeling from the right:
 The n = -1 terminal branch (target degree `0`, `tateδZeroSnake`) is peeled
 separately in task `profinite-cup-8-6-1-1-1-1`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
 

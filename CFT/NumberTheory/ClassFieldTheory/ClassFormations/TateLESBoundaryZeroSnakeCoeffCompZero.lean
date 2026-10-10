@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeCoeff
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESCompositeZero
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeCoeff
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroIsoQuotNaturality
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESCompositeZero
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESQuotZeroLimitIso
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroIsoQuotNaturality
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESQuotZeroLimitIso
 
 
 /-!
@@ -61,6 +63,8 @@ tateδZeroSnakeTargetIso.hom` and `tateδZeroSnakeSourceIso.hom` is an iso (epi)
 
 -- blueprint.tex cf:tate-les-lc(i) (terminal `A'`-node δ ≫ ι = 0 at Θ⁰, ~7455–7470)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
 

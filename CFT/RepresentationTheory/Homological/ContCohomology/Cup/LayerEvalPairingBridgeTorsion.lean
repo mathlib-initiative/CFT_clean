@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerDualColumnDeltaNaturality
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerEvalPairingBridge
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerDualColumnDeltaNaturality
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnLayerIso
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerEvalPairingBridge
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnFiniteLayerBridge
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnLayerIso
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnFiniteLayerBridge
 
 
 /-!
@@ -70,6 +72,8 @@ blueprint.tex prop:profinite-cup-compat (ii), prop:profinite-cup-compat-divisibl
 cup:delta-both-tate (b), rem:profinite-cup-fingen (freeness on A, A', never A'')
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits MonoidalCategory MonoidalClosed
 open TateCohomology (homRep)
 open ContinuousCohomology (tensorCoeff fixedRepMap)
@@ -84,7 +88,7 @@ namespace ContinuousCohomology
 -- `Representation.IntertwiningMap.toLinearMap_injective` step of `layerEvalPairing_bridge_torsion`,
 -- whose `Module ℤ` slots on the `quotientToInvariants` carriers would otherwise synthesize
 -- `AddCommGroup.toIntModule` instead of `hV2`.
-private noncomputable local instance (priority := 100001) instSubmoduleModuleLEPBT
+noncomputable local instance (priority := 100001) instSubmoduleModuleLEPBT
     {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M] (p : Submodule R M) :
     Module R p :=
   Submodule.module p

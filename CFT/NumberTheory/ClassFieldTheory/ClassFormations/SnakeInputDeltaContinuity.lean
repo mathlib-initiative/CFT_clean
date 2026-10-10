@@ -3,12 +3,14 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.Algebra.Homology.ShortComplex.ConcreteCategory
-import Mathlib.Algebra.Homology.ShortComplex.SnakeLemma
-import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-import Mathlib.Algebra.Category.ModuleCat.Basic
-import Mathlib.Topology.Algebra.Group.Basic
-import Mathlib.Topology.Homeomorph.Lemmas
+module
+
+public import Mathlib.Algebra.Homology.ShortComplex.ConcreteCategory
+public import Mathlib.Algebra.Homology.ShortComplex.SnakeLemma
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.Algebra.Category.ModuleCat.Basic
+public import Mathlib.Topology.Algebra.Group.Basic
+public import Mathlib.Topology.Homeomorph.Lemmas
 
 /-!
 # Continuity of the snake connecting map of a `ModuleCat` snake input
@@ -55,6 +57,8 @@ is a quotient map (`IsQuotientMap.of_surjective_continuous`):
 
 `moduleCat_snakeInput_δ_continuous` — `Continuous ⇑D.δ.hom`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Topology
 

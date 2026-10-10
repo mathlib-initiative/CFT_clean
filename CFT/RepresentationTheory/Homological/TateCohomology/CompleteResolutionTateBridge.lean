@@ -8,21 +8,23 @@ Authors: CFT contributors
 -- (TateNegOneShapiroReadOff/Crux via CompleteResolutionTateBridgeCoindNegOne); kept
 -- [Fintype] per operator STANDING generalization (commit 2343add70, 2026-07-25):
 -- auto-justify measured cross-part defeq breaks, no per-batch gate.
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.Basic
-import Mathlib.RepresentationTheory.Homological.GroupHomology.Basic
-import Mathlib.RepresentationTheory.Homological.Resolution
-import Mathlib.RepresentationTheory.Homological.TateCohomology.Basic
-import CFT.RepresentationTheory.Homological.TateCohomology.DualStandardComplex
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.DualStandardComplexDifferential
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Basic
+public import Mathlib.RepresentationTheory.Homological.GroupHomology.Basic
+public import Mathlib.RepresentationTheory.Homological.Resolution
+public import Mathlib.RepresentationTheory.Homological.TateCohomology.Basic
+public import CFT.RepresentationTheory.Homological.TateCohomology.DualStandardComplex
 
-import CFT.RepresentationTheory.Homological.TateCohomology.DiagonalHomEquivComp
+public import CFT.RepresentationTheory.Homological.TateCohomology.DualStandardComplexDifferential
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionInstances
+public import CFT.RepresentationTheory.Homological.TateCohomology.DiagonalHomEquivComp
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionUniqueness
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionInstances
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionSeamNorm
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionUniqueness
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionSeamNorm
 
 
 /-!
@@ -58,6 +60,8 @@ the contravariant functor `X ↦ X.linearYonedaObj k B`.
 
 Consumed by `foundations-10-1-3-1-1-2-1-3` (the full ℤ-graded assembly).
 -/
+
+@[expose] public section
 
 open CategoryTheory Opposite
 

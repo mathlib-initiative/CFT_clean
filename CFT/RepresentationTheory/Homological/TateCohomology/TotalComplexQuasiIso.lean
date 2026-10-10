@@ -3,16 +3,18 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.Algebra.Homology.TotalComplex
-import Mathlib.Algebra.Homology.TotalComplexSymmetry
-import Mathlib.Algebra.Homology.QuasiIso
-import Mathlib.Algebra.Homology.Single
-import Mathlib.Algebra.Homology.Additive
-import Mathlib.Algebra.Homology.Embedding.StupidTrunc
-import Mathlib.Algebra.Homology.Embedding.Extend
-import Mathlib.Algebra.Homology.Embedding.ExtendHomology
-import Mathlib.CategoryTheory.Abelian.Basic
-import CFT.RepresentationTheory.Homological.TateCohomology.TotalComplexAssembly
+module
+
+public import Mathlib.Algebra.Homology.TotalComplex
+public import Mathlib.Algebra.Homology.TotalComplexSymmetry
+public import Mathlib.Algebra.Homology.QuasiIso
+public import Mathlib.Algebra.Homology.Single
+public import Mathlib.Algebra.Homology.Additive
+public import Mathlib.Algebra.Homology.Embedding.StupidTrunc
+public import Mathlib.Algebra.Homology.Embedding.Extend
+public import Mathlib.Algebra.Homology.Embedding.ExtendHomology
+public import Mathlib.CategoryTheory.Abelian.Basic
+public import CFT.RepresentationTheory.Homological.TateCohomology.TotalComplexAssembly
 
 
 /-!
@@ -41,6 +43,8 @@ to the transposed bicomplex (`HomologicalComplex₂.flip` /
 `TotalComplexSymmetry`); a `column`-direction corollary and the transpose
 bridge are provided below.
 -/
+
+@[expose] public section
 
 universe v u
 

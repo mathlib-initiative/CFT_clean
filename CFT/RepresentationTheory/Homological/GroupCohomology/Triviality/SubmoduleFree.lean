@@ -3,10 +3,12 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.LinearAlgebra.FreeModule.PID
-import Mathlib.Algebra.Module.Torsion.Free
-import Mathlib.RingTheory.Int.Basic
-import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.SubmoduleFreePID
+module
+
+public import Mathlib.LinearAlgebra.FreeModule.PID
+public import Mathlib.Algebra.Module.Torsion.Free
+public import Mathlib.RingTheory.Int.Basic
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.SubmoduleFreePID
 
 
 /-!
@@ -42,6 +44,8 @@ The blueprint is explicit that the *arbitrary-rank* form is required: the
 ambient `F = ℤ[G]^{(A)}` has rank indexed by the (possibly infinite) underlying
 set of `A`, so a finite-rank-only PID-submodule result does not suffice.
 -/
+
+@[expose] public section
 
 namespace groupCohomology
 

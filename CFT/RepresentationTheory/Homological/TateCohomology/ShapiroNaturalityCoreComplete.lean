@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridgeCoind
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroCoindMatch
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridgeCoind
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionComparisonExplicit
+public import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroCoindMatch
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroHomologyIsoOpCancel
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionComparisonExplicit
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroHomologyIsoOpCancel
 
 
 /-!
@@ -78,6 +80,8 @@ the naturality-core interface, so the parent assembly can rewrite the opaque
 Consumed by the parent residual assembly
 `profinite-cohom-18-2-4-1-1-1-3-1-2-1-3-1-1-4-1-2-1-1-1-1`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Opposite Rep
 

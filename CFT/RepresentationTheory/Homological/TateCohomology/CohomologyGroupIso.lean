@@ -3,8 +3,10 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
-import Mathlib.RepresentationTheory.Rep.Res
+module
+
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
+public import Mathlib.RepresentationTheory.Rep.Res
 
 /-!
 # Foundations: `groupCohomology` change-of-group iso along a compatible pair
@@ -33,6 +35,8 @@ functions on `H₁ⁿ` along the bijection `e.symm` and applies the linear equiv
 blueprint.tex `foundations:inf-res` (Prop. 1.29); group-cohomology functoriality
 `groupCohomology.map` (`Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality`).
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation groupCohomology
 

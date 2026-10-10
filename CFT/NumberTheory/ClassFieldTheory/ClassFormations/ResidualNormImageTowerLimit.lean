@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityResidualLimitComparison
+module
 
-import Mathlib.Algebra.Category.ModuleCat.Limits
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityResidualLimitComparison
+
+public import Mathlib.Algebra.Category.ModuleCat.Limits
 
 /-!
 # Part 9 (residual): `UN_U A = varprojlim_V N_{U/V} A(V)` at the coefficient level
@@ -45,6 +47,8 @@ carrier only *embeds* into each residual level via
 `normImageHomIndex`; `Rep.preservesLimits_forget`.  Mirrors
 `NormImageTowerLimit.lean` closely.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology TateCohomology
 

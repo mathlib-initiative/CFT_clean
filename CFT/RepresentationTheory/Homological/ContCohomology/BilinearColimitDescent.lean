@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
-import Mathlib.CategoryTheory.Limits.ConcreteCategory.Basic
-import Mathlib.LinearAlgebra.BilinearMap
+module
+
+public import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
+public import Mathlib.CategoryTheory.Limits.ConcreteCategory.Basic
+public import Mathlib.LinearAlgebra.BilinearMap
 
 /-!
 # Generic bilinear filtered-colimit descent (ModuleCat level)
@@ -36,6 +38,8 @@ so the descent must go through Mathlib's abstract concrete-filtered-colimit API
   induced bilinear map, precomposed with the cocone legs `cF.ι.app U`,
   `cF'.ι.app U`, agrees with `cH.ι.app U ∘ μ U`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 

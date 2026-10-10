@@ -3,17 +3,19 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology
+module
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.Basic
+public import CFT.RepresentationTheory.Homological.TateCohomology
 
-import Mathlib.GroupTheory.PGroup
-import Mathlib.Algebra.Module.ZMod
-import Mathlib.Algebra.Field.ZMod
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.Finsupp.VectorSpace
-import Mathlib.LinearAlgebra.DirectSum.Basis
-import Mathlib.RepresentationTheory.Subrepresentation
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.Basic
+
+public import Mathlib.GroupTheory.PGroup
+public import Mathlib.Algebra.Module.ZMod
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.LinearAlgebra.Finsupp.VectorSpace
+public import Mathlib.LinearAlgebra.DirectSum.Basis
+public import Mathlib.RepresentationTheory.Subrepresentation
 
 /-!
 # Triviality: the `p`-elementary induced criterion
@@ -60,6 +62,8 @@ declaration (`foundations-13-2` is still open), so the proof cannot be closed in
 this run; the statement is scaffolded here and the proof is deferred to
 `triviality-3-1`, which depends on `foundations-13-2`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Limits
 
@@ -638,7 +642,7 @@ lemma vDirectSumEquiv_comm (hpA : ∀ a : A.V, (p : ℤ) • a = 0)
 /-- Componentwise inclusion `⨁_i 𝔽_p[G]^G ↪ ⨁_i 𝔽_p[G]` of the summand
 invariants into the summand modules. -/
 -- blueprint.tex triviality:p-elementary (Step 2)
-private noncomputable def invCoprodIncl (hpA : ∀ a : A.V, (p : ℤ) • a = 0) :
+noncomputable def invCoprodIncl (hpA : ∀ a : A.V, (p : ℤ) • a = 0) :
     letI := (regularFpG (G := G) p).hV2
     DirectSum (invIndex p A hpA) (fun _ => (regularFpG (G := G) p).ρ.invariants) →ₗ[ℤ]
       DirectSum (invIndex p A hpA) (fun _ => (regularFpG (G := G) p).V) :=
@@ -670,7 +674,7 @@ private lemma invCoprodIncl_of (hpA : ∀ a : A.V, (p : ℤ) • a = 0)
       ZeroMemClass.coe_zero]
 
 omit [Finite G] in
-private lemma invCoprodIncl_injective (hpA : ∀ a : A.V, (p : ℤ) • a = 0) :
+lemma invCoprodIncl_injective (hpA : ∀ a : A.V, (p : ℤ) • a = 0) :
     Function.Injective (invCoprodIncl p A hpA) := by
   let := (regularFpG (G := G) p).hV2
   exact (DirectSum.lmap_injective _).2 fun _ => Submodule.injective_subtype _
@@ -699,7 +703,7 @@ omit [Finite G] in
 summand invariants (`= range invCoprodIncl`): an element of `⨁ 𝔽_p[G]` is fixed
 iff each of its components is. -/
 -- blueprint.tex triviality:p-elementary (Step 2)
-private lemma vCoprod_hrange (hpA : ∀ a : A.V, (p : ℤ) • a = 0) :
+lemma vCoprod_hrange (hpA : ∀ a : A.V, (p : ℤ) • a = 0) :
     letI := (V p A hpA).hV2
     letI := (regularFpG (G := G) p).hV2
     Submodule.map (vDirectSumEquiv p A hpA).toLinearMap (V p A hpA).ρ.invariants
@@ -733,7 +737,7 @@ private lemma vCoprod_hrange (hpA : ∀ a : A.V, (p : ℤ) • a = 0) :
 transporting `V^G` through `vDirectSumEquiv` onto `range invCoprodIncl` and back
 along the injection `invCoprodIncl`. -/
 -- blueprint.tex triviality:p-elementary (Step 2)
-private noncomputable def invCoprodEquivAux (hpA : ∀ a : A.V, (p : ℤ) • a = 0) :=
+noncomputable def invCoprodEquivAux (hpA : ∀ a : A.V, (p : ℤ) • a = 0) :=
   letI := (V p A hpA).hV2
   letI := (regularFpG (G := G) p).hV2
   letI := (V p A hpA).ρ.invariants.module

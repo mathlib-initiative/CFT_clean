@@ -3,19 +3,21 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResShiftLayerLeft
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResContShiftLayerDelta
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResShiftLayerLeft
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInflationRestriction
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResContShiftLayerDelta
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResDiagram
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInflationRestriction
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyIndIsoCoinf
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResDiagram
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNDimShift
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyIndIsoCoinf
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Induced
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNDimShift
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Induced
 
 
 /-!
@@ -72,6 +74,8 @@ to a constant at the coefficient level.
 
 -- blueprint.tex foundations:inf-res (Prop. 1.29) / foundations:dim-shift / foundations:les
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open TateCohomology (shiftUp groupCohomologyIsoOfCompatiblePair)

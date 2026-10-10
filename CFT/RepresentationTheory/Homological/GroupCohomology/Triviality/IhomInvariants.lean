@@ -3,8 +3,10 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.RepresentationTheory.Rep.Basic
-import Mathlib.RepresentationTheory.Invariants
+module
+
+public import Mathlib.RepresentationTheory.Rep.Basic
+public import Mathlib.RepresentationTheory.Invariants
 
 /-!
 # Triviality: `H⁰(G, Hom(A, B)) ≅ (A ⟶ B)` and post-composition compatibility
@@ -26,6 +28,8 @@ definitionally `Representation.linHom A.ρ B.ρ`.
 * `groupCohomology.ihomInvariantsEquiv_naturality` : the invariants functor applied to
   `(Rep.ihom A).map g` is post-composition `s ↦ s ≫ g` under `ihomInvariantsEquiv`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation
 

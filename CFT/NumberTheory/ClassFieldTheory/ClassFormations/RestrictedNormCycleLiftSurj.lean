@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedNormCycleLift
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumn
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedNormCycleLift
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompactMap
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumn
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNResidualLayerZeroVanish
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompactMap
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNResidualLayerZeroVanish
 
 
 /-!
@@ -62,6 +64,8 @@ The remaining leg — deriving `Θ⁰-endpoint(subrep A₁ V)` over `Γ = G/V` f
 notes for the precise obligation.
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
   TateCohomology
 
@@ -71,7 +75,7 @@ universe u
 
 /-- `Fintype` from `Finite`, local to this module: the norm maps `ρ.norm` in the statements
 need an enumeration of the finite (quotient) groups they carry as `[Finite _]`. -/
-private noncomputable local instance instFintypeOfFiniteRestrictedNormCycleLiftSurj (α : Type*)
+noncomputable local instance instFintypeOfFiniteRestrictedNormCycleLiftSurj (α : Type*)
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

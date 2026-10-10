@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerHomTNPosPerU
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomLayerCoeffReductionInfNat
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerHomTNPosPerU
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomLayerCoeffReductionInfNat
 
 
 /-!
@@ -50,6 +52,8 @@ with `W = posLayerRedW A hA U`.  We expose this composite as the top-level iso
   Hom-layer transition).  The reduction group varies (`W_U` vs `W_K`), threaded by
   `posLayerRedW_le_of_unop_le`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Opposite ContinuousCohomology
 open ContinuousCohomology (IsDiscrete IsFixedBy inflationMap)

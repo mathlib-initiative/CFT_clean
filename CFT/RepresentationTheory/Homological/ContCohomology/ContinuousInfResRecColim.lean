@@ -3,29 +3,31 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResRecSES
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResShiftLayerLeft
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResRecSES
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResRecSESGeneric
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResShiftLayerLeft
 
-import CFT.RepresentationTheory.Homological.ContCohomology.FilteredColimitExact
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResRecSESGeneric
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResErrorLayerColim
+public import CFT.RepresentationTheory.Homological.ContCohomology.FilteredColimitExact
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousDimensionShiftIso
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResErrorLayerColim
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResShiftLayerDeltaNat
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousDimensionShiftIso
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInflationDelta
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResShiftLayerDeltaNat
 
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerAgreementDelta
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInflationDelta
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResShiftLayerLeftMatchWholeU
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerAgreementDelta
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResInflationIntertwine
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResShiftLayerLeftMatchWholeU
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResMidColimit
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResInflationIntertwine
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResMidColimit
 
 
 /-!
@@ -73,6 +75,8 @@ that theorem here / `exact` this lemma.  It lives downstream of the consumed
 `layerKerInfRecShortComplex` (which is downstream of `ContinuousInfResExact.lean`),
 so it cannot be stated inside `ContinuousInfResExact.lean` itself.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits TopRep
 

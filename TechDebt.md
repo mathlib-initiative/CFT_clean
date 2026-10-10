@@ -11,7 +11,7 @@ tracker, and it is generated.
 | **III. Log** | what we actually did — every campaign, every failure | *append-only*, newest last |
 | **IV. Mathlib TODOs** | the Mathlib changes this repo wants: the exact change, where it goes, what it retires here | *curated* — update an entry when its PR opens or lands; live status is in `roadmap.json` |
 
-Last updated: **2026-10-09** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: slab 20 closed (§P20; its lessons sharpened into Part I §3, Part II §8, §13, §15, §20), slab 19 closed (§P19; its lessons sharpened into Part II §8, §13, §16, §20), slab 18 closed (§P18, §F45; its lessons sharpened into Part II §8, §16, §20), slab 17 closed (§P17, §F44; its lessons sharpened into Part II §8, §20, §21, §22), slab 16 closed (§P16, §F43; its lessons sharpened into Part II §8, §20, §21, §F40), slab 15 closed (§P15; its lessons sharpened into Part I §3, §9, Part II §8, §10, §12, §13, §15, §20, §F42), slab 14 closed (§P14, §F42; its lessons sharpened into Part I §3, §4, Part II §8, §13, §20, §21), slab 13 closed (§P13, §F41; its lessons sharpened into Part II §8, §12, §13, §17, §20, §21), idle-slot debt reduction (§F40, Edison), slab 12 closed (§P12, §F39; its lessons sharpened into Part I §9, Part II §8, §10, §13, §16, §20, §21), slab 11 closed (§P11; its lessons sharpened into Part II §8, §10, §20, §21), the sorry campaign
+Last updated: **2026-10-10** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: module-system mechanical baseline (§C25; its new traps D–F in Part II §8), slab 20 closed (§P20; its lessons sharpened into Part I §3, Part II §8, §13, §15, §20), slab 19 closed (§P19; its lessons sharpened into Part II §8, §13, §16, §20), slab 18 closed (§P18, §F45; its lessons sharpened into Part II §8, §16, §20), slab 17 closed (§P17, §F44; its lessons sharpened into Part II §8, §20, §21, §22), slab 16 closed (§P16, §F43; its lessons sharpened into Part II §8, §20, §21, §F40), slab 15 closed (§P15; its lessons sharpened into Part I §3, §9, Part II §8, §10, §12, §13, §15, §20, §F42), slab 14 closed (§P14, §F42; its lessons sharpened into Part I §3, §4, Part II §8, §13, §20, §21), slab 13 closed (§P13, §F41; its lessons sharpened into Part II §8, §12, §13, §17, §20, §21), idle-slot debt reduction (§F40, Edison), slab 12 closed (§P12, §F39; its lessons sharpened into Part I §9, Part II §8, §10, §13, §16, §20, §21), slab 11 closed (§P11; its lessons sharpened into Part II §8, §10, §20, §21), the sorry campaign
 (§C24: all four licensed sorries proved; Part II §22, §20; Part IV M45–M48), the sorry gate (§D),
 §F33, slab 10 closed (§P10; its lessons sharpened into Part I §3, Part II §8, §13, §17, §20, §21), slab 9 closed (§P9, §F37; its lessons sharpened into Part I §9, Part II §8, §12, §13, §16, §20, §21), slab 8 closed (§P8, §F36; its lessons sharpened into Part II §8, §12, §20, §21), slab 7 closed (§P7; its lessons sharpened into Part II §8, §13, §16, §20, §21), slab 6 closed (§P6, §F35; its lessons sharpened into Part I §4, Part II §8, §12, §13, §20, §21), slab 5 closed (§P5, §F34; its lessons sharpened into Part II §8, §13, §20, §21), slab 4 closed
 (§P4; its lessons sharpened into Part I §6A.6, Part II §8, §10, §12, §13, §20, §21), slab 3 closed
@@ -6829,6 +6829,57 @@ merged into `main` with a merge commit, so `port/cft` stays an ancestor. Slab 1 
   (§20), `occurrences` vs top-level keys (Part I §3), the `toIntModule`/`hV2` `_toLinearMap` idiom (§16), grep before adding an
   API lemma (§8), report-19's own lessons (§P19). Not recorded for the budget: `Rep.resMap_hom_toLinearMap` over
   `resMap_hom_apply`, `CharacterModule.dual` rfl lemma, `simp [Embedding def]` → `rw [_f]`, 20M probe wall time.
+
+---
+
+### C25. Module-system migration — the mechanical `@[expose]` baseline (2026-10-10)
+
+- **Scope and result.** Branch `modulesystem/mechanical-baseline`, cut from the upstream-ready reshape
+  (PR #40, `af3d488ce`). The Modulize pass put every CFT module on Lean's module system to match Mathlib
+  master: a `module` header, `public import` for every import, and a blanket `@[expose] public section`
+  after the docstring, in 1266/1267 files (`CFT.lean` and the one Modulize-skipped file,
+  `Cup/TateAssocShiftUpB`, finished by hand); `requiresModuleSystem = true` in `lakefile.toml`. Whole-tree
+  `lake build` green (5260 jobs, 0 errors); census unchanged at `total 0 sorries, 0 axioms`; no statement
+  weakened. 1270 files changed — 1053 mechanical-only, 217 hand-fixed (215 Lean + `lakefile.toml` +
+  `dashboard/generate.py`). This is the *mechanical baseline only*: the private-import / `no_expose`
+  narrowing is a separate deferred layer (roadmap `open_items`, below).
+- **The one regression `@[expose]` causes, and why no blanket switch undoes it.** `@[expose] public section`
+  changes elaboration order, which breaks fragile `eqToHom` casts whose target was being inferred from the
+  *other* side of an equation (stuck metavariable; "tactic execution is stuck, goal contains metavariables").
+  No file-level flag restores the old order — each site needs its statement pinned. Three minimum-footprint
+  fixes: **(B)** give the `eqToHom` an explicit `show SRC = TGT by rw …` target copied verbatim from the
+  stuck goal (note the `.X₁` form, not bare `X`) — 16 sites in 4 `Cup/TateAssoc*` files; **(C)** when pinning
+  one side forces the equation's common codomain and breaks the other side's `.X₁`-shaped cast, append a
+  default-transparency `; rfl` — 6 sites in 2 files; and the reindex/`map` argument pins (`(A' := …)`,
+  `(A := …)`) — 5 sites in 3 files. Field notes in Part II §8.
+- **The debt this baseline creates (deferred narrowing layer, roadmap `open_items`, invisible to
+  `generate.py`).** The baseline is deliberately *maximally permissive* so it builds without per-decl
+  module-boundary design:
+  1. **Blanket `@[expose] public section` in 1053+ files.** Upstream idiom exposes only what downstream
+     *bodies* need; most decls need only their signature public. The narrowing layer replaces the blanket
+     with per-decl `@[expose]`/`public`.
+  2. **269 de-privatisations across 199 files** (97 ordinary `theorem`/`def`/`abbrev`/`instance`; ~172
+     `private … local instance instFintypeOfFinite*` helpers), of which ≥16 were *renamed* with a
+     module-path suffix (e.g. `instFintypeOfFiniteLocal_…`; `coeffM → coeffMFiniteLayer`) because
+     de-privatising a generic name risks a global collision. The empirical rule: an exposed *statement* or
+     *def-body* cannot mention a `private`, but a *proof* still may — so the 266 proof-local privates were
+     left private. The narrowing layer re-scopes these (private where the body need not be public; stable
+     public names where it must).
+  3. **The elaboration-order workarounds themselves** — the explicit-`show`/`; rfl` eqToHoms, the four
+     `(n := r)` scalar pins, and the one `_proof_N` term-mode conversion — are brittle and should be
+     revisited once the blanket `@[expose]` is gone.
+- **New traps (Part II §8).** **(D)** an exposed statement or def-body cannot reference a `private`
+  ("Unknown identifier"); interdependent private clusters must be de-privatised together. **(E)** a `by`-block
+  in an *exposed type position* (a `variable`'s type, a theorem statement) generates a private `_proof_N`
+  auxiliary that exposed consumers cannot see ("Unknown constant `…_proof_N`", plus a whnf/isDefEq heartbeat
+  timeout) — write it term-mode (`sub_nonpos.mpr (le_refl 2)` for the one site, `GeneralBijectivityPosBoundaryRows`).
+  **(F)** `zsmul_right_injective (by …) (by …)` leaves the implicit `{n : ℤ}` a stuck metavar under module
+  elaboration on *some* sites (goal `(fun a ↦ ?m • a) x = …`) — pin `(n := r)`; harmless on the sites that
+  already worked.
+- **Dashboard.** `dashboard/generate.py`'s import regex matched only a bare `import`; after the migration
+  every CFT import is `public import`, so it would have counted zero CFT importers. Fixed to accept
+  `public`/`private`/`meta` modifiers, and `SUMMARY.md`/`index.html` regenerated. Tracked debt
+  (`set_option`/`erw`/`change`) is untouched by this campaign.
 
 ---
 

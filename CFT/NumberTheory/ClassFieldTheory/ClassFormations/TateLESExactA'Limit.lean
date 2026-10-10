@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExactInputDelta
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnBoundaryConeContinuity
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExactInputDelta
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNFlexibilityLimitTopology
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnBoundaryConeContinuity
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNResidualFaithfulLayerCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNFlexibilityLimitTopology
 
-import CFT.RepresentationTheory.Homological.ContCohomology.CompactTateLimitExact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNResidualFaithfulLayerCompact
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.CompactTateLimitExact
 
 
 /-!
@@ -65,6 +67,8 @@ profinite/limit identification + transport).
 -- blueprint.tex cf:tate-les-lc (i) (limit-level `A'`-node δ-segment exactness)
 -- blueprint.tex cf:flexibility (varprojlim exactness on compact groups)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
   TateCohomology

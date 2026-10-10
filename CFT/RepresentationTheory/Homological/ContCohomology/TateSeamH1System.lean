@@ -3,25 +3,27 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.FilteredColimitExact
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateLayerDeltaSquare
+public import CFT.RepresentationTheory.Homological.ContCohomology.FilteredColimitExact
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateConnecting
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateLayerDeltaSquare
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateLES
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateConnecting
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateSeamLayer
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateLES
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateSeamH1ChangeOfGroup
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateSeamLayer
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateFunctor
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateSeamH1ChangeOfGroup
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateDeltaDeflationZeroOne
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateFunctor
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResDiagram
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateDeltaDeflationZeroOne
 
-import Mathlib.CategoryTheory.Whiskering
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResDiagram
+
+public import Mathlib.CategoryTheory.Whiskering
 
 /-!
 # Part 7: the finite-layer Tate `Ĥ¹` inflation system over `{V ≤ U₀}ᵒᵖ` and `Ĥ¹ ≅ H¹`
@@ -59,6 +61,8 @@ functoriality and naturality below are immediate from `inflationMap_refl`,
 `inflationMap_comp` and iso cancellation — no `sorry`.
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits Rep TateCohomology
 
 namespace ContinuousCohomology
@@ -66,7 +70,7 @@ namespace ContinuousCohomology
 /-- `Fintype` from `Finite`, for Mathlib's Tate API (`tateCohomology`, `TateCohomology.δ`,
 `tateCohomologyIsoGroupCohomology` take `[Fintype]`). Replaces port-source's file-level
 `attribute [local instance] Fintype.ofFinite` (`PORT_STANDARD.md` rule 1). -/
-private noncomputable local instance instFintypeOfFiniteTateSeamH1System (α : Type*) [Finite α] :
+noncomputable local instance instFintypeOfFiniteTateSeamH1System (α : Type*) [Finite α] :
     Fintype α :=
   Fintype.ofFinite α
 

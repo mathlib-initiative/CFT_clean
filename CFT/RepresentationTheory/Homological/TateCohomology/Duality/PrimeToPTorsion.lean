@@ -3,16 +3,18 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerShortExact
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.RepForgetExact
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerShortExact
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FreePresentation
+public import CFT.RepresentationTheory.Homological.ContCohomology.RepForgetExact
 
-import Mathlib.GroupTheory.FiniteAbelian.Basic
-import Mathlib.GroupTheory.Perm.Cycle.Type
-import Mathlib.RepresentationTheory.Rep.Basic
-import Mathlib.Algebra.Module.Torsion.Basic
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FreePresentation
+
+public import Mathlib.GroupTheory.FiniteAbelian.Basic
+public import Mathlib.GroupTheory.Perm.Cycle.Type
+public import Mathlib.RepresentationTheory.Rep.Basic
+public import Mathlib.Algebra.Module.Torsion.Basic
 
 /-!
 # Part 10: the prime-to-`p` torsion reduction — definitional layer
@@ -64,6 +66,8 @@ reflected from the underlying `ℤ`-modules via `Rep.mono_iff_injective`,
 `Module.finite_of_fg_torsion`; the prime-to-`p` cardinality uses
 `exists_prime_addOrderOf_dvd_card`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep Representation
 open ContinuousCohomology

@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
+module
+
+public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 
 /-!
 # Shared homological-algebra helper: naturality of `homologyIsoSc'`
@@ -15,6 +17,8 @@ and is the single source of truth consumed by both
 `ContinuousCohomology.HomologyDualityChainIso` and
 `TateCohomology.Tate` (which each previously carried a private copy).
 -/
+
+@[expose] public section
 
 open CategoryTheory Limits
 

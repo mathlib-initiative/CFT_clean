@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateDeltaZeroConcrete
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeTargetTopology
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateDeltaZeroConcrete
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeTargetTopology
 
 
 /-!
@@ -38,6 +40,8 @@ via the presentation bridge `H0Iso_inv_comp_tateH0ToTateZero` the tie is
 (`B = Rep.quotientToInvariants A W`); the inverse presentation iso is continuous by the
 compact→T2 homeomorphism inversion of `continuous_tateCohomologyZeroIso_hom_wholeLayer`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

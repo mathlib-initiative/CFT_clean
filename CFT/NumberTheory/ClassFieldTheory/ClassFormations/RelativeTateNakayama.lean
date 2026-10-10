@@ -3,17 +3,19 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Tate
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateChangeOfGroup
+public import CFT.RepresentationTheory.Homological.TateCohomology.Tate
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateResCorBridge
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateChangeOfGroup
 
-import CFT.RepresentationTheory.Homological.TateCohomology.InflationRestriction
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateResCorBridge
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Nakayama.Theorem
+public import CFT.RepresentationTheory.Homological.TateCohomology.InflationRestriction
 
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
+public import CFT.RepresentationTheory.Homological.TateCohomology.Nakayama.Theorem
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
 
 
 /-!
@@ -44,6 +46,8 @@ fundamental-cocycle extraction below survives.
 * `exists_fundamentalCocycle_of_isClassModule` reuses the class-module axioms
   (`Ĥ²(G,C) ≅ ZMod (#G)` cyclic) and `groupCohomology.H2π` epi.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

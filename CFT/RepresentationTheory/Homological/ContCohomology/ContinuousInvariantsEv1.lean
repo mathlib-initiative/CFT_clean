@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteGroupCohomology
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.DiscreteContinuousMap
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteGroupCohomology
 
-import Mathlib.Topology.Algebra.OpenSubgroup
+public import CFT.RepresentationTheory.Homological.ContCohomology.DiscreteContinuousMap
+
+public import Mathlib.Topology.Algebra.OpenSubgroup
 
 /-!
 # Smoothness of the induced module and the evaluation-at-1 isomorphism
@@ -60,6 +62,8 @@ is false — see the counterexample in the docstring of `forgottenContCochain_ep
 
 -- blueprint.tex foundations:les (analytic core of the continuous-cochain LES)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits ContinuousCohomology ContinuousMap TopRep
 

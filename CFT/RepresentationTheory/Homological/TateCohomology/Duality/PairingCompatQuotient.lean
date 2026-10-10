@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalDual
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.EvalCupModuleCompat
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalDual
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.EvalCupModuleCompat
 
 
 /-!
@@ -50,6 +52,8 @@ regime); their first clause supplies the `IsProfiniteCupPairing` characterizatio
 `profiniteEvalCup_functoriality` consumes, and the same cup feeds
 `dualityPairing_eq_invG_cup`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
 open ClassFieldTheory ContinuousCohomology

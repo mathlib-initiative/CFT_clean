@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.RepresentationTheory.Invariants
-import Mathlib.RepresentationTheory.Rep.Basic
-import Mathlib.CategoryTheory.Monoidal.Closed.Basic
+module
+
+public import Mathlib.RepresentationTheory.Invariants
+public import Mathlib.RepresentationTheory.Rep.Basic
+public import Mathlib.CategoryTheory.Monoidal.Closed.Basic
 
 /-!
 # Invariants of the internal hom = `G`-homs
@@ -34,6 +36,8 @@ an epimorphism `(Rep.invariantsFunctor k G).map φ` with
 
 -- blueprint.tex triviality:p-elementary (Step 2, Hom_G = invariants of internal hom)
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

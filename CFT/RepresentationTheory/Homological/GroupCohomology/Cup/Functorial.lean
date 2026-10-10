@@ -3,21 +3,23 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Cohomology
+module
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.ChangeOfGroup
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Cohomology
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Tate
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.ChangeOfGroup
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.GradedCommShift
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Tate
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.GradedCommShift
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Corestriction
+public import CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ChangeCompat
+public import CFT.RepresentationTheory.Homological.TateCohomology.Corestriction
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CorestrictionDimensionShift
+public import CFT.RepresentationTheory.Homological.TateCohomology.ChangeCompat
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.CorestrictionDimensionShift
 
 
 /-!
@@ -68,6 +70,8 @@ down by its defining property (compatibility with the invariants inclusions).
 The obstruction discussed in the blueprint remark is only in *Tate* degree `0`,
 not ordinary `H⁰`, so the ordinary statement holds for all `p, q ≥ 0`.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory TensorProduct
 open scoped groupCohomology

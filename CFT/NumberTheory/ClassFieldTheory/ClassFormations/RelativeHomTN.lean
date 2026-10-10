@@ -3,19 +3,21 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerHomTN
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTateNakayama
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerHomTN
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityInflGamma
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTateNakayama
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNFaithful
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityInflGamma
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomReductionIso
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNFaithful
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerDeflation
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomReductionIso
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerDeflation
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
 
 
 /-!
@@ -60,6 +62,8 @@ The theorem statement below is faithful and final; its proof is deferred to this
 task's continuation (`class-formations-4-2-1-1-2-1`).
 -/
 
+@[expose] public section
+
 open CategoryTheory Rep TateCohomology TateCohomology
 
 namespace ClassFieldTheory
@@ -69,7 +73,7 @@ namespace ClassFieldTheory
 -- locally via Fintype.ofFinite (proof-irrelevance defeq, Route-P idiom).
 -- A named private local instance replaces port-source's file-level
 -- `attribute [local instance] Fintype.ofFinite` (PORT_STANDARD rule 1).
-private noncomputable local instance instFintypeOfFiniteRelHomTN (α : Type*) [Finite α] :
+noncomputable local instance instFintypeOfFiniteRelHomTN (α : Type*) [Finite α] :
     Fintype α :=
   Fintype.ofFinite α
 

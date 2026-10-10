@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalDual
+module
 
-import Mathlib.Topology.Homeomorph.Lemmas
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalDual
+
+public import Mathlib.Topology.Homeomorph.Lemmas
 
 /-!
 # Part 10: reusable topological-isomorphism packaging for `θᵢ` (`dual:abstract` (i))
@@ -67,6 +69,8 @@ helpers, which are the reusable core:
   and the bare maps `thetaXCts` : `TateCohomology.TopologicalDual` (`dual-1-3`,
   `dual-4-1`).
 -/
+
+@[expose] public section
 
 open ClassFieldTheory ContinuousCohomology
 open CategoryTheory CategoryTheory.Limits

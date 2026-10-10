@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroIsoQuotNaturality
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityLayerData
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroIsoQuotNaturality
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityLayerData
 
 
 /-!
@@ -47,6 +49,8 @@ underlying-vector inclusion `(C^U)^{G/U} ↪ C^G` — is
 -- blueprint.tex cf:rec (i) (degree-`0` projection `C^G ↠ Θ⁰(G,C)`, layer restriction)
 -- blueprint.tex prop:profinite-cup-deflation-cup (deflation compatibility across layers)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
 

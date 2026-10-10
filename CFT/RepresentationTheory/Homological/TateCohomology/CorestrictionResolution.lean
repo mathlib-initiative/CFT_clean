@@ -3,21 +3,23 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.StandardResolution
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Corestriction
+public import CFT.RepresentationTheory.Homological.TateCohomology.StandardResolution
 
-import CFT.RepresentationTheory.Homological.TateCohomology.AcyclicResolution
+public import CFT.RepresentationTheory.Homological.TateCohomology.Corestriction
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Induced
+public import CFT.RepresentationTheory.Homological.TateCohomology.AcyclicResolution
 
-import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShift
+public import CFT.RepresentationTheory.Homological.TateCohomology.Induced
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CorestrictionDimensionShift
+public import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShift
 
-import Mathlib.Algebra.Homology.Additive
-import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
-import Mathlib.CategoryTheory.Preadditive.Projective.Internal
+public import CFT.RepresentationTheory.Homological.TateCohomology.CorestrictionDimensionShift
+
+public import Mathlib.Algebra.Homology.Additive
+public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
+public import Mathlib.CategoryTheory.Preadditive.Projective.Internal
 
 /-!
 # Foundations: the norm-induced chain map `N_{G/H}` on the fixed-point complex of `X^•`
@@ -50,6 +52,8 @@ resolution `X^•(G, A)` (built in `CFT/Foundations/StandardResolution.lean`):
 * `Rep.invariantsFunctor`, `Rep.resFunctor`, `Functor.mapHomologicalComplex`,
   `NatTrans.mapHomologicalComplex`, `HomologicalComplex.homologyMap` (Mathlib).
 -/
+
+@[expose] public section
 
 -- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary.
@@ -597,7 +601,7 @@ colimits (Mathlib's `Rep.instPreservesLimitsResFunctor`,
 homological complex to `ExactAt` points of the image complex.  This is the
 termwise exactness transport used to build the `H`-side resolution: applying
 `Rep.resFunctor H.subtype` to the exact standard resolution keeps it exact. -/
-private lemma exactAt_mapHomologicalComplex {C D : Type*} [Category C] [Category D]
+lemma exactAt_mapHomologicalComplex {C D : Type*} [Category C] [Category D]
     [Abelian C] [Abelian D] {ι : Type*} {c : ComplexShape ι}
     (F : C ⥤ D) [F.PreservesZeroMorphisms] [F.PreservesHomology]
     {K : HomologicalComplex C c} {i j l : ι}

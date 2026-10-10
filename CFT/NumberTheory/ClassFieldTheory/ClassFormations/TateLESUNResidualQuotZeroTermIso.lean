@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESUNNormQuotZeroInput
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESUNNormQuotZeroTermIso
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESUNNormQuotZeroInput
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESUNResidualIntersection
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESUNNormQuotZeroTermIso
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnake
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESUNResidualIntersection
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnake
 
 
 /-!
@@ -62,6 +64,8 @@ continuity of `i, j` (`IsContinuousFixedMap`).
 -- blueprint.tex cf:flexibility (residual König lift for the `A'(V)` family)
 -- blueprint.tex cf:universal-norms-lc (`Θ⁰(G,A') ≅ (A')^G / N_G A'`)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
 

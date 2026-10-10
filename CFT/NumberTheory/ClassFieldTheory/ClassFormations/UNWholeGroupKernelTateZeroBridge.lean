@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroIsoQuotNaturality
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNWholeGroupKernelSES
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroIsoQuotNaturality
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESDefs
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNWholeGroupKernelSES
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESDefs
 
 
 /-!
@@ -42,6 +44,8 @@ bridge lemma below.
 (`TateLESDefs.lean`); `kernel`, `kernel.ι`, `kerLevelCompact`
 (`UNWholeGroupKernelSES.lean`); `universalNorms`, `invariants`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
 

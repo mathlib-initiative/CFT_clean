@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerPontryaginDual
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.HMinusTwoNaturality
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerPontryaginDual
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.HMinusTwoNaturality
 
 
 /-!
@@ -47,6 +49,8 @@ then reading off the underlying value equals reading off the value directly.
 
 Anchor: `blueprint.tex foundations:H-2-ab (Prop. 1.20)`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Opposite TateCohomology
 

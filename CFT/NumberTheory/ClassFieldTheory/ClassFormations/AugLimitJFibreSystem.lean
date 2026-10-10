@@ -3,20 +3,22 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.CategoryTheory.Filtered.Basic
-import Mathlib.CategoryTheory.Category.Preorder
-import Mathlib.Topology.Category.TopCat.Limits.Konig
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneFibreSystem
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompactMap
+public import Mathlib.CategoryTheory.Filtered.Basic
+public import Mathlib.CategoryTheory.Category.Preorder
+public import Mathlib.Topology.Category.TopCat.Limits.Konig
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneFibreSystem
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibleFamilyResidual
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompactMap
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormColumns
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibleFamilyResidual
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumn
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormColumns
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneNormImageProductFibre
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumn
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneNormImageProductFibre
 
 
 /-!
@@ -92,6 +94,8 @@ clean of the seven forbidden negative-descent modules
 `NegOneNormPreimageASubStep2`, `NegOneNormKernelMLCore`,
 `NegOneFibreNonemptyBelowBarrier`). No axioms, no `sorry`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

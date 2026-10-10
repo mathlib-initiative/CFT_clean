@@ -3,12 +3,14 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Colimit
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCochain
+public import CFT.RepresentationTheory.Homological.ContCohomology.Colimit
 
-import Mathlib.Algebra.Category.ModuleCat.Topology.Basic
-import Mathlib.CategoryTheory.Limits.ConcreteCategory.Basic
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCochain
+
+public import Mathlib.Algebra.Category.ModuleCat.Topology.Basic
+public import Mathlib.CategoryTheory.Limits.ConcreteCategory.Basic
 
 /-!
 # Part 7 infra: joint surjectivity of the continuous inflation colimit legs
@@ -45,6 +47,8 @@ The index category `(OpenNormalSubgroup G)ᵒᵖ` is filtered (instance from
 `ContinuousCochain.lean`), so the `ModuleCat` forgetful functor preserves the
 relevant colimit.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep TopRep
 

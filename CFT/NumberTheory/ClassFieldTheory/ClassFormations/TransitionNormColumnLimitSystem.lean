@@ -3,10 +3,12 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.CategoryTheory.Filtered.Basic
-import Mathlib.Order.LatticeIntervals
-import Mathlib.Algebra.Category.ModuleCat.Basic
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TransitionNormColumnDeltaMap
+module
+
+public import Mathlib.CategoryTheory.Filtered.Basic
+public import Mathlib.Order.LatticeIntervals
+public import Mathlib.Algebra.Category.ModuleCat.Basic
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TransitionNormColumnDeltaMap
 
 
 /-!
@@ -46,6 +48,8 @@ with its `transitionDelta`-refinement statement (part 4) are landed by the two
 follow-up children `…-4-1-1` and `…-4-1-2` (they consume the objects and the
 index category defined here).
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

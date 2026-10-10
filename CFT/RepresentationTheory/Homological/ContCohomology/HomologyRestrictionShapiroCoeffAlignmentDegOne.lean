@@ -3,25 +3,27 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroRestrictedResolutionComparisonDegOne
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestriction
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroRestrictedResolutionComparisonDegOne
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionComparisonExplicit
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestriction
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroNaturalityCoreComplete
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionComparisonExplicit
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroGlueHomology
+public import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroNaturalityCoreComplete
 
-import CFT.RepresentationTheory.Homological.ContCohomology.CompleteStandardHomIsoGroupHomologyChainRepr
+public import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroGlueHomology
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPush
+public import CFT.RepresentationTheory.Homological.ContCohomology.CompleteStandardHomIsoGroupHomologyChainRepr
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPushMid
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPush
 
-import CFT.RepresentationTheory.Homological.ContCohomology.RestrictedOpHomDualityDegNegTwoChainRepr
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPushMid
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardHomIntertwiner
+public import CFT.RepresentationTheory.Homological.ContCohomology.RestrictedOpHomDualityDegNegTwoChainRepr
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardHomIntertwiner
 
 
 /-!
@@ -75,6 +77,8 @@ Tate-Shapiro identification of `C`) to obtain the degree-1 two-class coincidence
 -- foundations:tate-def (Def. 1.11)
 -/
 
+@[expose] public section
+
 open CategoryTheory TateCohomology
 
 namespace ContinuousCohomology
@@ -86,7 +90,7 @@ universe u
 -- the migrated [Finite]-parameterized upstream definitionally.  A named module-local
 -- instance replaces `port-source`'s file-level `attribute [local instance] Fintype.ofFinite`
 -- (PORT_STANDARD.md rule 1; plain deletion breaks eleven declarations).
-private noncomputable local instance instFintypeOfFiniteHRShapiroCoeffAlignDegOne (α : Type*)
+noncomputable local instance instFintypeOfFiniteHRShapiroCoeffAlignDegOne (α : Type*)
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

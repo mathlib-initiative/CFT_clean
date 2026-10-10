@@ -3,12 +3,14 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Homology
+module
 
-import CFT.Algebra.Homology.HomologyIsoSc
+public import CFT.RepresentationTheory.Homological.ContCohomology.Homology
 
-import CFT.Algebra.Homology.ShortComplex.HomologicalComplex
-import Mathlib.Algebra.Homology.Embedding.RestrictionHomology
+public import CFT.Algebra.Homology.HomologyIsoSc
+
+public import CFT.Algebra.Homology.ShortComplex.HomologicalComplex
+public import Mathlib.Algebra.Homology.Embedding.RestrictionHomology
 
 /-!
 # Duality — bridge identity: `tateNegIsoHomology` as a `homologyIsoSc'` reindexing
@@ -54,6 +56,8 @@ Mathlib's `HomologicalComplex.restrictionHomologyIso`, out of which
 identity.  Faithful to blueprint `profinite-cohom:homology` (modified homology,
 `Ĥₙ ≅ Θ^{-n-1}`).
 -/
+
+@[expose] public section
 
 open CategoryTheory groupCohomology groupHomology CochainComplex HomologicalComplex
 

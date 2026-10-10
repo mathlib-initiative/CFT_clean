@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerShortExact
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.CupColimit
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerShortExact
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomStationaryLeg
+public import CFT.RepresentationTheory.Homological.ContCohomology.CupColimit
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomStationaryLeg
 
 
 /-!
@@ -56,6 +58,8 @@ Faithful to `blueprint.tex cf:tate-les-lc-surj` (free-part contribution).  No ne
 `sorry`/`axiom`.
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits Rep
 open ContinuousCohomology (IsFixedBy IsDiscrete stabSubgroup coe_stabSubgroup mem_stabSubgroup)
 
@@ -70,7 +74,7 @@ section BiproductIso
 -- `Rep ℤ ↥W` has finite biproducts (derived from finite products); needed for the
 -- `⨁`-decomposition target below.  One named local instance instead of `port-source`'s
 -- file-level `attribute [local instance]` (port standard rule 1).
-private local instance instHasFiniteBiproductsRepIntDualFreeBiproductIso (H : Type) [Group H] :
+local instance instHasFiniteBiproductsRepIntDualFreeBiproductIso (H : Type) [Group H] :
     HasFiniteBiproducts (Rep ℤ H) :=
   HasFiniteBiproducts.of_hasFiniteProducts
 

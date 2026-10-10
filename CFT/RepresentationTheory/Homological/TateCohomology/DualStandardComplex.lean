@@ -4,15 +4,17 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
 -- Route-P-justified [Fintype] residual: see gate p15-finite-refactor-1-2-gate (2026-07-25).
-import CFT.RepresentationTheory.Homological.TateCohomology.StandardResolution
+module
 
-import Mathlib.RepresentationTheory.Homological.Resolution
-import Mathlib.RepresentationTheory.Rep.Basic
-import Mathlib.LinearAlgebra.Dual.Basis
-import Mathlib.LinearAlgebra.Finsupp.VectorSpace
-import Mathlib.Algebra.Homology.Opposite
-import Mathlib.Algebra.Homology.Additive
-import Mathlib.CategoryTheory.Adjunction.Additive
+public import CFT.RepresentationTheory.Homological.TateCohomology.StandardResolution
+
+public import Mathlib.RepresentationTheory.Homological.Resolution
+public import Mathlib.RepresentationTheory.Rep.Basic
+public import Mathlib.LinearAlgebra.Dual.Basis
+public import Mathlib.LinearAlgebra.Finsupp.VectorSpace
+public import Mathlib.Algebra.Homology.Opposite
+public import Mathlib.Algebra.Homology.Additive
+public import Mathlib.CategoryTheory.Adjunction.Additive
 
 /-!
 # Foundations: the `k`-linear (contragredient) dual half of the complete standard resolution
@@ -68,6 +70,8 @@ is the `k`-linear transpose of `(standardComplex k H).d (n+1) n`.
   transpose of `Rep.standardComplex.d`.  Deferred to
   `foundations-10-1-3-1-1-1-1-1-1-1-1-2`.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalClosed
 

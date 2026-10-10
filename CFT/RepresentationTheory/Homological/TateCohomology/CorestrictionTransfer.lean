@@ -4,7 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
 -- Route-P-justified [Fintype] residual: see gate p15-finite-refactor-1-2-gate (2026-07-25).
-import CFT.RepresentationTheory.Homological.TateCohomology.Corestriction
+module
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Corestriction
 
 
 /-!
@@ -41,6 +43,8 @@ The assembly of these degreewise maps into a chain map of Hom-complexes and the
 identification of its degree-0 specialisation with `corNorm` are the remaining
 sub-deliverables, decomposed into children of `foundations-9-1-4-3-1-2-1-1-2`.
 -/
+
+@[expose] public section
 
 open CategoryTheory QuotientGroup
 

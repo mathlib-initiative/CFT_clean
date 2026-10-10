@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Diagonal
+module
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalComposite
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Diagonal
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalNegPos
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalComposite
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferentialSeam
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalNegPos
+
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferentialSeam
 
 
 /-!
@@ -34,6 +36,8 @@ negative-branch analogues of the negPos-interior frame helpers
 * `groupCohomology.reindexDiag_phiNegPos_comp_oneTensorSeam_termIso_inv_single` — seam leg
   (`(p, 0)` neighbour, `phiNegPos 0 Q`, second-factor seam `X.d 0 (-1)`).
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory
 
@@ -656,12 +660,12 @@ theorem diagonalφ_neg_seam_matching (p q : ℤ) (hp : p ≤ -2) (hqb : q = -1)
     (X).d (p + q + 1) (p + q) ≫ reindexDiag k H (by omega) (by omega) (by omega)
         (φneg k H (-p - 1).toNat (-q - 1).toNat)
       = (eqToHom (by rw [show (p + q + 1 : ℤ) = (p + 1) + q by ring]) ≫
-            reindexDiag k H (by omega) (by omega) (by omega)
+            reindexDiag (A' := (p + 1) + q) k H (by omega) (by omega) (by omega)
               (φneg k H (-(p + 1) - 1).toNat (-q - 1).toNat))
           ≫ MonoidalCategory.tensorHom ((X).d (p + 1) p) (𝟙 ((X).X q))
         + (Int.negOnePow p : ℤ) •
           ((eqToHom (by rw [show (p + q + 1 : ℤ) = p + (q + 1) by ring]) ≫
-              reindexDiag k H (by omega) (by omega) (by omega)
+              reindexDiag (A' := p + (q + 1)) k H (by omega) (by omega) (by omega)
                 (phiNegPos k H (q + 1).toNat (-(p + (q + 1))).toNat))
             ≫ MonoidalCategory.tensorHom (𝟙 ((X).X p)) ((X).d (q + 1) q)) := by
   subst hqb

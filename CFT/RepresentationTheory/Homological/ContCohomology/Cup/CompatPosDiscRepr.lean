@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CtsDeltaWholeGroup
+module
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CtsDeltaWholeGroup
 
 
 /-!
@@ -45,6 +47,8 @@ layer SES** is used for `S`.
    the cocycle condition `∂x = 0` is `ShortExact.d_eq_zero_of_f_eq_d_apply`.
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits Rep
 open ContinuousCohomology
 
@@ -60,7 +64,7 @@ variable (S : ShortComplex (Rep k G))
 
 /-- Abbreviation for the concrete-category forgetful functor `ModuleCat k ⥤ Ab`,
 definitionally equal to child A's (private) `toAb`. -/
-private noncomputable abbrev toAb := forget₂ (ModuleCat k) AddCommGrpCat
+noncomputable abbrev toAb := forget₂ (ModuleCat k) AddCommGrpCat
 
 omit [TopologicalSpace k] [DiscreteTopology k] [TotallyDisconnectedSpace G] in
 /-- **Class → continuous cocycle** (route step 1 of `tateProfinite_posDisc_contRepr`).

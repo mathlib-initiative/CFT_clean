@@ -3,14 +3,16 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Cochain
+module
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateComparison
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Cochain
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Shapiro
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateComparison
 
-import Mathlib.LinearAlgebra.TensorProduct.RightExactness
-import Mathlib.Algebra.Homology.HomologySequence
+public import CFT.RepresentationTheory.Homological.TateCohomology.Shapiro
+
+public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
+public import Mathlib.Algebra.Homology.HomologySequence
 
 
 /-!
@@ -65,6 +67,8 @@ importing `groupCohomology.Tate`, so that the existence wiring in `CFT/Cup/Tate.
 (`groupCohomology.TateComparison`), Mathlib's `ChainComplex.linearYonedaObj` and homology
 API, and the `ModuleCat k` monoidal structure; nothing is redefined here.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory TensorProduct
 

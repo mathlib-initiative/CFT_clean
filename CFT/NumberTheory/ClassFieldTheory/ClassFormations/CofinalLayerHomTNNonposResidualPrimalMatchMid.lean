@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerHomTN
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.DeflationCompatiblePair
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerHomTN
 
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerShortExact
+public import CFT.RepresentationTheory.Homological.ContCohomology.DeflationCompatiblePair
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerShortExact
 
 
 /-!
@@ -61,6 +63,8 @@ relabel between the two coefficients `Hom(A,C)^W` and `Hom(A^W, C^W)` at the lay
 CONSTRAINTS.  `ClassFormations`-local (no `CFT/Duality/` import); compiles with
 `lake build`; no new axioms; watch the elaboration budget (ELABORATION.md).
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep ContinuousCohomology
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportNaturality
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportRes
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportNaturality
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousRestrictionConjugation
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportRes
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousRestrictionConjugation
 
 
 /-!
@@ -65,6 +67,8 @@ discrete model `continuousInf (discreteModel (Rep.res H.subtype A))`.
 
 -- blueprint.tex triviality:sylow (2) (per-layer transport ↔ continuous restriction)
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation groupCohomology
 

@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.Criterion
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupIso
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.Criterion
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CohomologyGroupIso
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupIso
 
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
+public import CFT.RepresentationTheory.Homological.TateCohomology.CohomologyGroupIso
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
 
 
 /-!
@@ -66,6 +68,8 @@ This does **not** depend on the profinite descent `triviality-2-3-1`
 *continuous* inflation–restriction sequence: the finite case is proved directly
 from the ordinary/abstract theory.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 

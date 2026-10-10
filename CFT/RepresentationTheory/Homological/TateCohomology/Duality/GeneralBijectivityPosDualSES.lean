@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.HomTensor
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.IhomShortExact
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.HomTensor
 
-import CFT.RepresentationTheory.Homological.TateCohomology.LongExactSequence
+public import CFT.RepresentationTheory.Homological.TateCohomology.IhomShortExact
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimeToPTorsion
+public import CFT.RepresentationTheory.Homological.TateCohomology.LongExactSequence
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimaryComponentOneIso
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimeToPTorsion
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimaryComponentOneIso
 
 
 /-!
@@ -45,6 +47,8 @@ equivalent to `Ext¹_ℤ(A,C) = 0`, which by the structure theorem is
 
 blueprint.tex dual:abstract (ii) / dual:ii-content (Step 3), dual:abstract-hypotheses
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory MonoidalClosed
 

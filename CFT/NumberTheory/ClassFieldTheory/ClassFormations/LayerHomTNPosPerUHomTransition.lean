@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerHomTNPosPerU
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomLayerReducedInflation
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerHomTNPosPerU
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomLayerReducedInflation
 
 
 /-!
@@ -65,6 +67,8 @@ the same honest coefficient inclusion `inclC ∘ x.1 ∘ retrA` as
 `homLayerReducedInflation` is already assembled around it and is what the sibling
 factor `-4-1` was completed against.
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Opposite ContinuousCohomology
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DeflationLayerPreservation
+module
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DeflationLayerPreservation
 
 
 /-!
@@ -61,6 +63,8 @@ nonpositive chain-map obligations into a single named statement.
 No new `axiom`; no positive-degree term; no full-ℤ `concreteLayerCochainMap`.
 -/
 
+@[expose] public section
+
 open CategoryTheory Rep Representation ContinuousCohomology TateCohomology
 
 namespace TateCohomology
@@ -68,7 +72,7 @@ namespace TateCohomology
 /-- Module-local `Fintype` from `Finite` (replaces the source's blanket
 `attribute [local instance] Fintype.ofFinite`, which PORT_STANDARD.md rule 1 forbids;
 same idiom as `CFT/Duality/DeflationLayerPreservation.lean`). -/
-private noncomputable local instance instFintypeOfFiniteConcreteLayerDeflationNonpos (α : Type*)
+noncomputable local instance instFintypeOfFiniteConcreteLayerDeflationNonpos (α : Type*)
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

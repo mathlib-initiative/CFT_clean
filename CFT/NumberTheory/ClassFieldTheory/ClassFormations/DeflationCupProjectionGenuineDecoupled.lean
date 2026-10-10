@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjectionGenuine
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjection
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjectionGenuine
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjection
 
 
 /-!
@@ -72,6 +74,8 @@ Source anchors: `blueprint.tex eq:finrec-infl-cup`, `rem:finrec-inflation-lean`,
 `tn:nakayama-tate` (dual form), `cf:inv-map` (ii).
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits MonoidalCategory groupCohomology
 open TateCohomology TateCohomology ClassFieldTheory ContinuousCohomology groupCohomology
 
@@ -79,7 +83,7 @@ namespace ClassFieldTheory
 
 /-- Mathlib's `tateCohomology` needs `Fintype`; the binders here are `[Finite _]`. Replaces
 port-source's file-level `Fintype.ofFinite` local instance (rule 1). -/
-private noncomputable local instance instFintypeOfFiniteDeflCupGenuineDecoupled
+noncomputable local instance instFintypeOfFiniteDeflCupGenuineDecoupled
     (α : Type*) [Finite α] :
     Fintype α :=
   Fintype.ofFinite α

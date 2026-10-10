@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
+module
 
-import Mathlib.RepresentationTheory.Coinvariants
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
+
+public import Mathlib.RepresentationTheory.Coinvariants
 
 /-!
 # Coefficient identification `(A*)^N ≅ (A_N)*` as `G ⧸ N`-representations
@@ -45,6 +47,8 @@ is inherited from `A`.
 This module lives in the `ClassFormations` part and imports no `CFT/Duality/`
 module (cycle discipline).
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation
 -- `ContinuousCohomology.fixedRep` was retired in favour of Mathlib's

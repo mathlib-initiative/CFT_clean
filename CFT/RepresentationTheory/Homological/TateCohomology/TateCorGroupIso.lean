@@ -3,21 +3,23 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.TateChangeOfGroup
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupIso
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateChangeOfGroup
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardComplexRelabelIso
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupIso
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionInstancesRestricted
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardComplexRelabelIso
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionComparison
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionInstancesRestricted
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridgeGroupIsoRelabel
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionComparison
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateCorRestrictedRelabel
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridgeGroupIsoRelabel
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateCorHomComplexRelabel
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateCorRestrictedRelabel
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateCorHomComplexRelabel
 
 
 /-!
@@ -52,6 +54,8 @@ above (subgroup relabeling on the left edge `e'`, ambient relabeling on the righ
 edge `e`); this is the same content as, but the type-correct form of, the square
 displayed in the task description.
 -/
+
+@[expose] public section
 
 attribute [local instance] Fintype.ofFinite
 

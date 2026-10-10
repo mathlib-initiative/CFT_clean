@@ -3,8 +3,10 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.Algebra.Category.ModuleCat.Topology.Homology
-import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
+module
+
+public import Mathlib.Algebra.Category.ModuleCat.Topology.Homology
+public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 
 /-!
 # Homology of a degreewise-discrete complex in `TopModuleCat` is discrete
@@ -25,6 +27,8 @@ discrete model over a profinite group.
 
 -- blueprint.tex profinite-cohom:colim (homology of a discrete complex is discrete)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 

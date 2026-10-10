@@ -3,27 +3,29 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Tate
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionInstances
+public import CFT.RepresentationTheory.Homological.TateCohomology.Tate
 
-import CFT.RepresentationTheory.Homological.TateCohomology.DualStandardComplex
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionInstances
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionSeamNorm
+public import CFT.RepresentationTheory.Homological.TateCohomology.DualStandardComplex
 
-import CFT.RepresentationTheory.Homological.TateCohomology.DiagonalHomEquivComp
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionSeamNorm
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateNegModel
+public import CFT.RepresentationTheory.Homological.TateCohomology.DiagonalHomEquivComp
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalBasis
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateNegModel
 
-import CFT.RepresentationTheory.Homological.ContCohomology.NegativeStandardComplex
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalBasis
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyDualityChainIso
+public import CFT.RepresentationTheory.Homological.ContCohomology.NegativeStandardComplex
 
-import Mathlib.CategoryTheory.Abelian.Ext
-import Mathlib.RepresentationTheory.Rep.Iso
-import Mathlib.RepresentationTheory.Homological.GroupHomology.Basic
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyDualityChainIso
+
+public import Mathlib.CategoryTheory.Abelian.Ext
+public import Mathlib.RepresentationTheory.Rep.Iso
+public import Mathlib.RepresentationTheory.Homological.GroupHomology.Basic
 
 /-!
 # Cup: Tate cohomology as the cohomology of `Hom_G(X_•, A)` (`cup:tate`)
@@ -59,6 +61,8 @@ It remains to identify `tateComplex A` with the `Hom_G(-, A)` complex of *some*
 complete resolution; this identification and the transport are the substance of
 the deferred proof task `cup-12-2-1-1`.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

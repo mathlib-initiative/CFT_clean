@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.Inflation
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Abelianization
+public import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.Inflation
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Abelianization
 
 
 /-!
@@ -45,6 +47,8 @@ a normal subgroup of `Γ` of finite index with
 These are reusable bridge lemmas; they depend only on Mathlib and Part-6/Part-7
 declarations, never on the reciprocity proof task `class-formations-9-1`.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

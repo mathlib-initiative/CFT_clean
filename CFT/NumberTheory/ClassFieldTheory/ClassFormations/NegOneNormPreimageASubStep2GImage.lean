@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESThreadSourceClass
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumn
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESThreadSourceClass
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateExplicit
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumn
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.TateNegOnePresentation
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateExplicit
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.TateNegOnePresentation
 
 
 /-!
@@ -57,6 +59,8 @@ cannot be shortcut, it is the strictly-smaller residual obligation, deferred to
 the child proof task and consumed here as the hypotheses `(v, hv, hgv)`.
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
 
 namespace ClassFieldTheory
@@ -68,7 +72,7 @@ universe u
 -- Mathlib's root `tateCohomologyFunctor` (replacing the retired `TateCohomology` abbrev) takes
 -- `[Fintype _]`.  A named `local instance` supplies the same `Fintype.ofFinite` datum (idiom of
 -- `CFT/Cup/TateExplicit.lean`).
-private noncomputable local instance instFintypeOfFiniteGImage (α : Type*) [Finite α] :
+noncomputable local instance instFintypeOfFiniteGImage (α : Type*) [Finite α] :
     Fintype α :=
   Fintype.ofFinite α
 

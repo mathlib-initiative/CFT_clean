@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolution
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardComplex
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolution
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardComplexFree
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardComplex
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionSeamExact
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardComplexFree
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardComplexContractible
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionSeamExact
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardComplexContractible
 
 
 /-!
@@ -50,6 +52,8 @@ that does not yet exist as an exposed object) is deferred to
   complete standard resolution `X_•(H)` packaged as a `CompleteResolution`.
 -/
 
+@[expose] public section
+
 open CategoryTheory
 
 universe u
@@ -66,7 +70,7 @@ variable (k : Type u) [CommRing k] (H : Type u) [Group H] [Finite H]
 -- not a blanket `[Finite α] → Fintype α` (which would only be the banned construct
 -- renamed).  It does not occur in any statement of this file (`completeStandardResolution
 -- : CompleteResolution k H` mentions no `Fintype`), so the signatures are unchanged.
-noncomputable local instance fintypeOfFiniteH : Fintype H := Fintype.ofFinite H
+noncomputable local instance fintypeOfFiniteH_RepresentationTheory_Homological_TateCohomology_CompleteResolutionInstances : Fintype H := Fintype.ofFinite H
 
 /-- The **complete standard resolution** `X_•(H)` packaged as a term of the
 abstract `CompleteResolution k H` predicate: the two-sided complex

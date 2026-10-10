@@ -3,14 +3,16 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.GroupTheory.PGroup
-import Mathlib.GroupTheory.GroupAction.FixedPoints
-import Mathlib.GroupTheory.QuotientGroup.Basic
-import Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
-import Mathlib.Data.Rat.Defs
-import Mathlib.GroupTheory.Finiteness
-import Mathlib.GroupTheory.FiniteAbelian.Basic
-import Mathlib.Algebra.Module.CharacterModule
+module
+
+public import Mathlib.GroupTheory.PGroup
+public import Mathlib.GroupTheory.GroupAction.FixedPoints
+public import Mathlib.GroupTheory.QuotientGroup.Basic
+public import Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+public import Mathlib.Data.Rat.Defs
+public import Mathlib.GroupTheory.Finiteness
+public import Mathlib.GroupTheory.FiniteAbelian.Basic
+public import Mathlib.Algebra.Module.CharacterModule
 
 /-!
 # Foundations: nilpotence for finite `p`-groups (`foundations:p-nilpotent`)
@@ -50,6 +52,8 @@ The other three `foundations:13` nodes (`profinite-sylow`, `res-sylow`,
 
 -- blueprint.tex foundations:p-nilpotent (Prop)
 -/
+
+@[expose] public section
 
 namespace TateCohomology.PNilpotent
 

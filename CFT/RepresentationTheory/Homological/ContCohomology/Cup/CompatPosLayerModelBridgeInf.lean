@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatPosLayerDatumBridge
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CtsDeltaWholeGroup
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatPosLayerDatumBridge
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.TatePosLayerCoproj
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CtsDeltaWholeGroup
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ColimitBridge
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.TatePosLayerCoproj
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.ColimitBridge
 
 
 /-!
@@ -48,6 +50,8 @@ re-identified on the target by the whole-group homology bridge `bridgeG`, to the
 On the `TopRep` API neither declaration uses `[T2Space G]` (`bridgeU` no longer needs it), so it
 is omitted from both; the assembly parent may still carry it.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep
 open TateCohomology ContinuousCohomology groupCohomology

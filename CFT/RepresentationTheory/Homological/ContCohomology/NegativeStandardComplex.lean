@@ -8,7 +8,9 @@ Authors: CFT contributors
 -- anchored by the kept-[Fintype] Foundations bridges CompleteResolutionTateBridge{Zero,NegOne};
 -- migrating it to [Finite]+ofFinite breaks those defeq consumers in-session (machine-checked
 -- 2026, TateCohomologyZero->CompleteResolutionTateBridgeZero:93,185). Collected by -6-4/-10 sweep.
-import Mathlib.RepresentationTheory.Homological.Resolution
+module
+
+public import Mathlib.RepresentationTheory.Homological.Resolution
 
 /-!
 # Part 7: the negative part of the complete standard resolution
@@ -70,6 +72,8 @@ upstream.
 * `negDiff_comp_negDiff` — `∂_{-(i+1)} ∘ ∂_{-i} = 0` (deferred to
   `profinite-cohom-3-3-1-1`).
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation
 

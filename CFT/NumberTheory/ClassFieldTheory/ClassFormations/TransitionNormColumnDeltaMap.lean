@@ -3,17 +3,19 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TransitionNormColumnDelta
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExactNormSideExact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TransitionNormColumnDelta
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteNegOneIsoQuot
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExactNormSideExact
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroIsoQuot
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteNegOneIsoQuot
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjective
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroIsoQuot
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.AugLimitJFibreSystem
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjective
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.AugLimitJFibreSystem
 
 
 /-!
@@ -97,6 +99,8 @@ are reused as-is.
 
 -- blueprint.tex cf:tate-les-lc (connecting map `δ : Ĥ⁻¹(G,A'') → Ĥ⁰(G,A')`)
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

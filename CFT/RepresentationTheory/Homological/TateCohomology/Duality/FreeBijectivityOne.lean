@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerDegOnePontryaginCoord
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalPairing
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerDegOnePontryaginCoord
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalDual
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalPairing
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.Reciprocity
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalDual
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.Reciprocity
 
 
 /-!
@@ -61,6 +63,8 @@ We prove `⇑(thetaOne A C fmC hCd) = ⇑E` pointwise:
 Hence `thetaOne` is the coercion of an `AddEquiv`, and `AddEquiv.bijective` reads
 off `Function.Bijective (thetaOne A C fmC hCd)`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open ClassFieldTheory ContinuousCohomology

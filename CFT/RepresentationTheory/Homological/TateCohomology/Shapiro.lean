@@ -3,32 +3,34 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.Shapiro
-import CFT.RepresentationTheory.Homological.TateCohomology.Induced
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Shapiro
+public import CFT.RepresentationTheory.Homological.TateCohomology.Induced
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Corestriction
+public import CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroGlue
+public import CFT.RepresentationTheory.Homological.TateCohomology.Corestriction
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroUnitBridge
+public import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroGlue
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Tate
+public import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroUnitBridge
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateChangeOfGroup
+public import CFT.RepresentationTheory.Homological.TateCohomology.Tate
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridgeGroupIso
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateChangeOfGroup
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroHomologyIsoOpCancel
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridgeGroupIso
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroHomologyIsoOpCancelUp
+public import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroHomologyIsoOpCancel
 
-import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShift
+public import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroHomologyIsoOpCancelUp
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ChangeCompat
+public import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShift
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardHomBarComparison
+public import CFT.RepresentationTheory.Homological.TateCohomology.ChangeCompat
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardHomBarComparison
 
 
 /-!
@@ -74,12 +76,14 @@ the blueprint isomorphism for the induced module `indH H A = coind H.subtype A`;
 the `res`/`cor` correspondences are an added construction over it.
 -/
 
+@[expose] public section
+
 -- `Fintype` out of `[Finite]`: the source carried a file-level
 -- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
 -- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
 -- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
 -- the neighbouring modules (the idiom of `CFT/ProfiniteCohomology/TateShapiroNegDeltaRHS.lean`).
-private noncomputable local instance instFintypeOfFiniteLocal (α : Type*) [Finite α] : Fintype α :=
+noncomputable local instance instFintypeOfFiniteLocal_RepresentationTheory_Homological_TateCohomology_Shapiro (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 
 open CategoryTheory Rep
@@ -886,7 +890,7 @@ section
 -- Section-scoped, priority-10000 `Fintype` out of `[Finite]` (see the comment above): a named
 -- `local instance` rather than `attribute [local instance 10000] Fintype.ofFinite`, which the
 -- port standard (rule 1) forbids.
-private noncomputable local instance (priority := 10000) instFintypeOfFiniteHiPrio
+noncomputable local instance (priority := 10000) instFintypeOfFiniteHiPrio
     (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

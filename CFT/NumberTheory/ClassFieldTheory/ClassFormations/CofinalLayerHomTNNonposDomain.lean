@@ -3,21 +3,23 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonpos
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposRecon
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonpos
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerF2Collapse
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposRecon
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTateReciprocity
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerF2Collapse
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityLayerData
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTateReciprocity
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomLayerCoeffReduction
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocityLayerData
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerHomTN
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomLayerCoeffReduction
 
-import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.NakayamaMap
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerHomTN
+
+public import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.NakayamaMap
 
 
 /-!
@@ -62,6 +64,8 @@ Keep `A = ℤ`, `i = 0` exact; no new axioms.
 
 blueprint.tex: `tn:nakayama-tate`, `def:finrec-rec`, `foundations:tate-def`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep Opposite ContinuousCohomology
 open TateCohomology (tateH0Norm)

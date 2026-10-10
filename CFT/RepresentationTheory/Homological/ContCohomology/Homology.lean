@@ -8,9 +8,11 @@ Authors: CFT contributors
 -- anchored by the kept-[Fintype] Foundations bridges CompleteResolutionTateBridge{Zero,NegOne};
 -- migrating it to [Finite]+ofFinite breaks those defeq consumers in-session (machine-checked
 -- 2026, TateCohomologyZero->CompleteResolutionTateBridgeZero:93,185). Collected by -6-4/-10 sweep.
-import Mathlib.RepresentationTheory.Homological.GroupHomology.Basic
-import Mathlib.RepresentationTheory.Homological.GroupHomology.LowDegree
-import Mathlib.RepresentationTheory.Homological.TateCohomology.Basic
+module
+
+public import Mathlib.RepresentationTheory.Homological.GroupHomology.Basic
+public import Mathlib.RepresentationTheory.Homological.GroupHomology.LowDegree
+public import Mathlib.RepresentationTheory.Homological.TateCohomology.Basic
 
 /-!
 # Part 7: Group homology and its duality with (Tate) cohomology
@@ -51,6 +53,8 @@ Per `skeleton.md`, `profinite-cohom:homology` is `reuse(partial)` over
 `A* = Hom(A, ℚ/ℤ)` as a `G`-representation) are deferred to follow-up tasks
 `profinite-cohom-1-4` / `profinite-cohom-1-5`.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

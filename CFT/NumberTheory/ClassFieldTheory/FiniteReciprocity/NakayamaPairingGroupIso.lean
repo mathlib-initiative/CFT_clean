@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.NaturalityGroupIso
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposRecon
+public import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.NaturalityGroupIso
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryaginNat
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposRecon
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryaginNat
 
 
 /-!
@@ -43,6 +45,8 @@ representations `A₁ : Rep ℤ G₁`, `A₂ : Rep ℤ G₂`, `C₁ : Rep ℤ G�
   to `groupCohomology.tateCup` and applying `groupCohomology.tateCup_compatiblePair … i (2 - i)`
   with the evaluation-pairing square above as its `hφ`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
   TateCohomology TateCohomology

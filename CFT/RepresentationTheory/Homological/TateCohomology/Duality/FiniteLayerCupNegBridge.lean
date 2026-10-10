@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCompact
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateNegModel
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCompact
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateNegModel
 
 
 /-!
@@ -43,6 +45,8 @@ Fix `i = Int.negSucc n`, so `j = -i = n + 1`.  The Tate term is
 blueprint.tex `dual:topological-pairing` (a); `foundations:tate-def` (Def. 1.11).
 -/
 
+@[expose] public section
+
 open CategoryTheory TateCohomology ContinuousCohomology ClassFieldTheory
 open scoped Finsupp
 
@@ -50,7 +54,7 @@ namespace TateCohomology
 
 /-- Module-local `Fintype` from `Finite` (replaces the blanket
 `attribute [local instance] Fintype.ofFinite`; `TechDebt.md` rule-1 recipe). -/
-private noncomputable local instance instFintypeOfFiniteFiniteLayerCupNegBridge (α : Type*)
+noncomputable local instance instFintypeOfFiniteFiniteLayerCupNegBridge (α : Type*)
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

@@ -3,21 +3,23 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityNonposPrimary
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityRows
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityNonposPrimary
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimaryRows
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityRows
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DualExactRow
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimaryRows
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESFiveLemmaPackage
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DualExactRow
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteTopologyLC
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESFiveLemmaPackage
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESMapContinuityLC
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteTopologyLC
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.HomRepProfiniteTopologyLC
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESMapContinuityLC
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.HomRepProfiniteTopologyLC
 
 
 /-!
@@ -54,6 +56,8 @@ task `dual-5-1-3-1`), we prove the `Function.Exact` facts consumed as
 Blueprint `dual:abstract`(ii) / `dual:ii-content` Step 3 (the five-lemma ladder
 rows, `i ≤ 0`).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open ClassFieldTheory ContinuousCohomology

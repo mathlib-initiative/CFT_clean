@@ -3,17 +3,19 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.InvariantsCompact
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompactMap
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.InvariantsCompact
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CoeffFiltrationHomologyCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompactMap
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeLayer
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CoeffFiltrationHomologyCompact
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormLimits
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeLayer
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormColumns
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormLimits
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormColumns
 
 
 /-!
@@ -46,6 +48,8 @@ restricts the top-layer coefficient map `fixedRepMap i ⊤` (continuous by
 `continuous_fixedRepMap hi`), and `unLayerNorm` is the composite of the inclusion
 `\UN_U(A) ↪ A^U` with the norm `layerNormToTop` into the top layer.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

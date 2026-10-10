@@ -3,31 +3,33 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLES
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundary
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLES
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESCompositeZero
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundary
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExactInput
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESCompositeZero
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroIsoQuotNaturality
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExactInput
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESAMiddleLimitCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroIsoQuotNaturality
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESExactA''Limit
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESAMiddleLimitCompact
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESExactA''ZeroLimit
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESExactA''Limit
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESQuotZeroInput
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESExactA''ZeroLimit
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESQuotZeroLimitIso
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESQuotZeroInput
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESUNNormQuotZeroLimit
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESQuotZeroLimitIso
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESUNNormQuotZeroLimitExact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESUNNormQuotZeroLimit
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESUNResidualQuotZeroTermIso
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESUNNormQuotZeroLimitExact
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESUNResidualQuotZeroTermIso
 
 
 /-!
@@ -66,6 +68,8 @@ profinite Tate objects) not required for (i).
 
 Every proof is deferred to `class-formations-6`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open ContinuousCohomology Representation
@@ -169,7 +173,7 @@ cross-family `flexibilityLimit` defeq is unified once at `exact`-time rather tha
 re-`whnf`'d by `rw`) — to: `limMap`-projection compatibility `hLβ`, the two
 cofinality projection identities `hπ2`/`hπ3`, the layer-map identification `hβ`,
 and the flexibility projection bridge `hbridge`. -/
-private theorem middleSquareLeg {C : Type*} [Category C]
+theorem middleSquareLeg {C : Type*} [Category C]
     {P R M₂ L₂ L₃ Q₂ Q₃ M₃ : C}
     (g : P ⟶ R) (fa : P ⟶ M₂) (ri₂ : M₂ ⟶ L₂) (Lβ : L₂ ⟶ L₃)
     (π₂ : L₂ ⟶ Q₂) (βapp : Q₂ ⟶ Q₃) (π₃ : L₃ ⟶ Q₃)
@@ -194,7 +198,7 @@ omit [TotallyDisconnectedSpace G] in
 its inverse followed by the `V`-projection is the flexibility-limit projection at `V.obj`.
 The inverse-side form of `unFlexibilityLimitRestrictedIso_hom_π`, consumed by the square
 legs of `tateLESAMiddleIso`, `tateLESA''Iso` and `tateLESA''ZeroIso`. -/
-private theorem flexRestrictedInv_π {B : Rep k G} (F : UNFlexibleFamily B) (m : ℤ)
+theorem flexRestrictedInv_π {B : Rep k G} (F : UNFlexibleFamily B) (m : ℤ)
     (hm : m ≤ -1) (V : (unNormImageSurjProperty A A'' j).FullSubcategory) :
     (unFlexibilityLimitRestrictedIso A'' j h F m hm).inv
         ≫ limit.π ((unNormImageSurjProperty A A'' j).ι ⋙ F.flexibilityDiagram m hm) V
@@ -206,7 +210,7 @@ private theorem flexRestrictedInv_π {B : Rep k G} (F : UNFlexibleFamily B) (m :
 against the limit projection at `V`: `tateProfiniteMap j` is `limMap unTateMiddlej` through
 the flexibility + cofinality term isos (`middleSquareLeg` +
 `tateProfiniteMap_comp_flexibilityLimitπ_bridge`). -/
-private theorem jSquareLeg (n : ℤ) (hn : n ≤ -1)
+theorem jSquareLeg (n : ℤ) (hn : n ≤ -1)
     (V : (unNormImageSurjProperty A A'' j).FullSubcategory) :
     (((flexibility hA (univNormFamily A) (fun V => layerUniversalNorms_isClosed hA V) hn).hom ≫
         (unFlexibilityLimitRestrictedIso A'' j h (unUnivNormFamily A) n hn).inv) ≫
@@ -595,7 +599,7 @@ cancellations `hfres` (target flexibility `inv ⪰ hom = 𝟙`) and `he3` (cofin
 `hom ⪰ inv = 𝟙`).  The target flexibility iso and the cofinality iso appearing in
 `tateδLESNeg` are cancelled once here rather than re-`whnf`'d inside the concrete
 goal. -/
-private theorem deltaSquareLeg {C : Type*} [Category C]
+theorem deltaSquareLeg {C : Type*} [Category C]
     {O0 O1 O2 O3 O4 O5 : C}
     (a : O0 ⟶ O1) (e2inv : O1 ⟶ O2) (Lδ : O2 ⟶ O3)
     (cl : O1 ⟶ O3) (e3hom : O3 ⟶ O4) (fresInv : O4 ⟶ O5)
@@ -622,7 +626,7 @@ cofinality projection `hpre`, the cone `limit.lift` projection `hlift`, the leg
 identification `hδapp`, and the cone-leg defeq `hcone`.  Stated over abstract
 morphisms so the folded/unfolded `unTateMiddleF₃` (= `ι ⋙ flexibilityDiagram`)
 representations are unified once, at `exact`-time, rather than re-`whnf`'d by `rw`. -/
-private theorem deltaLeg {C : Type*} [Category C]
+theorem deltaLeg {C : Type*} [Category C]
     {P L3 L1 Q R : C}
     (e2inv : P ⟶ L3) (Lδ : L3 ⟶ L1) (πF1 : L1 ⟶ Q)
     (πF3 : L3 ⟶ R) (δapp : R ⟶ Q) (flexπ : P ⟶ R)

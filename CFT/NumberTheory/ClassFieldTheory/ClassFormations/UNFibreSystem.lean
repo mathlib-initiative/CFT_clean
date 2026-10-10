@@ -3,12 +3,14 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.CategoryTheory.Filtered.Basic
-import Mathlib.CategoryTheory.Category.Preorder
-import Mathlib.Topology.Category.TopCat.Limits.Konig
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityProduct
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationTransition
+public import Mathlib.CategoryTheory.Filtered.Basic
+public import Mathlib.CategoryTheory.Category.Preorder
+public import Mathlib.Topology.Category.TopCat.Limits.Konig
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityProduct
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationTransition
 
 
 /-!
@@ -61,6 +63,8 @@ proven sibling `fibreFunctor` in `FlexibilityFibreSystem.lean`. The underlying
 `layerNormTransition_comp` from `UniversalNorms`/`UniversalNormLimits.lean`;
 `layerNormTransition_self` from `RestrictedDeflationTransition.lean`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

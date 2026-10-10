@@ -3,14 +3,16 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.RepresentationTheory.Basic
-import Mathlib.RepresentationTheory.Invariants
-import Mathlib.GroupTheory.Index
-import Mathlib.Topology.Compactness.Compact
-import Mathlib.Topology.Algebra.Group.Basic
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNorms
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.InvariantsCompact
+public import Mathlib.RepresentationTheory.Basic
+public import Mathlib.RepresentationTheory.Invariants
+public import Mathlib.GroupTheory.Index
+public import Mathlib.Topology.Compactness.Compact
+public import Mathlib.Topology.Algebra.Group.Basic
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNorms
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.InvariantsCompact
 
 
 /-!
@@ -44,6 +46,8 @@ greenfield (it is the `AddMonoidHom`-transition analogue of
 `U/V`-representation obtained by restricting `Rep.quotientToInvariants A V` along the inclusion
 `U/V ↪ G/V`.
 -/
+
+@[expose] public section
 
 open Representation ContinuousCohomology
 

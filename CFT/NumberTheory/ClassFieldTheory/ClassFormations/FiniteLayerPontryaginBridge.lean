@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerPontryaginDual
+module
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerPontryaginDual
 
 
 /-!
@@ -31,6 +33,8 @@ into the required `AddEquiv`.  Nothing here assumes a topology on `M`: it is
 finite, so the discrete `⊥` topology is the correct (and only) profinite-layer
 convention.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

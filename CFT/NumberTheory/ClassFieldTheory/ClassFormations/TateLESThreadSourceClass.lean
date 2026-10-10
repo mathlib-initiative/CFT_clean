@@ -3,21 +3,23 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnake
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNRelNegOneFibreSystem
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnake
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNRelNegOneFibreNonempty
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNRelNegOneFibreSystem
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumn
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNRelNegOneFibreNonempty
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerUniversalNorms
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumn
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompactMap
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerUniversalNorms
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNWholeGroupKernelSES
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompactMap
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeExactATargetLimit
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNWholeGroupKernelSES
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeExactATargetLimit
 
 
 /-!
@@ -48,6 +50,8 @@ diagram chase) is deferred to the follow-up proof child.
 Faithful to `cf:tate-les-lc-surj` / `dual:abstract-hypotheses` (blueprint.tex
 ~7430–7470).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
 

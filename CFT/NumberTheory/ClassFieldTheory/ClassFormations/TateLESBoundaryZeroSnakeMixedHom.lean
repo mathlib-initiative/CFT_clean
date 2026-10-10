@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeMixed
+module
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeMixed
 
 
 /-!
@@ -45,6 +47,8 @@ We reuse `unMixedSnakeInput`, `unMixedVert`, `unInvariantsInclVert`,
 (`ProfiniteCohomology/NormSnake.lean`); and Mathlib's `kernel.map`, `cokernel.map`,
 `cokernel.desc`, `ShortComplex.SnakeInput.naturality_δ`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Limits Representation ContinuousCohomology
 

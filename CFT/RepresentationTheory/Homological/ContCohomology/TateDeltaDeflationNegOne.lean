@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateDeltaNegOneSeam
+public import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
 
-import CFT.RepresentationTheory.Homological.ContCohomology.NormSnakeDeflation
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateDeltaNegOneSeam
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.NormSnakeDeflation
 
 
 /-!
@@ -35,6 +37,8 @@ cycle.  Everything is imported here.
 This is `profinite-cohom-5-2-1-1-1-1-3-1-2`.
 -/
 
+@[expose] public section
+
 universe u
 
 open CategoryTheory Rep Representation CategoryTheory.Limits
@@ -50,7 +54,7 @@ section TateDeltaDeflationNegOne
 -- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
 -- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
 -- the neighbouring modules (same idiom as `CFT/ProfiniteCohomology/TateNegOneCorestriction.lean`).
-private noncomputable local instance instFintypeOfFiniteTateDeltaDeflNegOne (α : Type*)
+noncomputable local instance instFintypeOfFiniteTateDeltaDeflNegOne (α : Type*)
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

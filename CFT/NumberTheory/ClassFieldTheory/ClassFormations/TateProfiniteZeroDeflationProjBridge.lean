@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroLayerProjection
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESUNNormQuotIntersection
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroLayerProjection
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerTateZeroIso
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESUNNormQuotIntersection
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerTateZeroIso
 
 
 /-!
@@ -56,6 +58,8 @@ and `layerTateZero A U = A^G / N_{G/U}A^U` is the honest `Submodule k` quotient
 -- blueprint.tex profinite-cohom:topology (ii)
 -- blueprint.tex cf:tate-les-lc (i)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
 

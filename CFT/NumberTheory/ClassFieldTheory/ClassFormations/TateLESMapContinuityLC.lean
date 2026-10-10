@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteGrpMapLC
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESDefs
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteGrpMapLC
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESDefs
 
 
 /-!
@@ -33,6 +35,8 @@ The `IsContinuousFixedMap` hypothesis is the blueprint's "with continuous maps"
 clause (`cf:tate-les-lc`): it is genuine data, not derivable from level-compactness
 alone.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
 

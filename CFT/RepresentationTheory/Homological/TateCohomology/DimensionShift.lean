@@ -3,44 +3,46 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Induced
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.LongExactSequence
+public import CFT.RepresentationTheory.Homological.TateCohomology.Induced
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Tate
+public import CFT.RepresentationTheory.Homological.TateCohomology.LongExactSequence
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup
+public import CFT.RepresentationTheory.Homological.TateCohomology.Tate
 
-import CFT.RepresentationTheory.Homological.TateCohomology.DualStandardComplex
+public import CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup
 
-import CFT.RepresentationTheory.Homological.TateCohomology.StandardResolution
+public import CFT.RepresentationTheory.Homological.TateCohomology.DualStandardComplex
 
-import CFT.RepresentationTheory.Homological.TateCohomology.IhomShortExact
+public import CFT.RepresentationTheory.Homological.TateCohomology.StandardResolution
 
-import Mathlib.RepresentationTheory.Rep.Iso
-import Mathlib.RepresentationTheory.Rep.Res
-import Mathlib.RepresentationTheory.Induced
-import Mathlib.RepresentationTheory.Coinduced
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-import Mathlib.LinearAlgebra.DirectSum.Finsupp
-import Mathlib.Algebra.Homology.ShortComplex.ShortExact
-import Mathlib.CategoryTheory.Abelian.ShortExact
-import Mathlib.CategoryTheory.Limits.Preserves.Finite
-import Mathlib.CategoryTheory.Preadditive.Biproducts
-import Mathlib.CategoryTheory.Monoidal.Preadditive
-import Mathlib.CategoryTheory.Action.Limits
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Kernels
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Biproducts
-import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
-import Mathlib.CategoryTheory.Monoidal.Closed.InternalCurrying
-import Mathlib.LinearAlgebra.Contraction
-import Mathlib.GroupTheory.Divisible
-import Mathlib.Algebra.Category.Grp.Injective
-import Mathlib.Algebra.Category.ModuleCat.Injective
-import Mathlib.CategoryTheory.Monoidal.Closed.Braided
-import Mathlib.CategoryTheory.Abelian.Injective.Basic
-import Mathlib.CategoryTheory.Abelian.Exact
-import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
+public import CFT.RepresentationTheory.Homological.TateCohomology.IhomShortExact
+
+public import Mathlib.RepresentationTheory.Rep.Iso
+public import Mathlib.RepresentationTheory.Rep.Res
+public import Mathlib.RepresentationTheory.Induced
+public import Mathlib.RepresentationTheory.Coinduced
+public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+public import Mathlib.LinearAlgebra.DirectSum.Finsupp
+public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
+public import Mathlib.CategoryTheory.Abelian.ShortExact
+public import Mathlib.CategoryTheory.Limits.Preserves.Finite
+public import Mathlib.CategoryTheory.Preadditive.Biproducts
+public import Mathlib.CategoryTheory.Monoidal.Preadditive
+public import Mathlib.CategoryTheory.Action.Limits
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Kernels
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Biproducts
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
+public import Mathlib.CategoryTheory.Monoidal.Closed.InternalCurrying
+public import Mathlib.LinearAlgebra.Contraction
+public import Mathlib.GroupTheory.Divisible
+public import Mathlib.Algebra.Category.Grp.Injective
+public import Mathlib.Algebra.Category.ModuleCat.Injective
+public import Mathlib.CategoryTheory.Monoidal.Closed.Braided
+public import Mathlib.CategoryTheory.Abelian.Injective.Basic
+public import Mathlib.CategoryTheory.Abelian.Exact
+public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 
 /-!
 # Foundations: dimension shifting — the modules `A_p`, `A₋p`, `I_G`, `J_G`
@@ -93,12 +95,14 @@ The only `ℤ`-specific content is the character module `ℚ/ℤ` (`QZMod`) and 
 injectivity, and the `p`-torsion lemmas `pSMul_*`.
 -/
 
+@[expose] public section
+
 -- `Fintype` out of `[Finite]`: the source carried a file-level
 -- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
 -- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
 -- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
 -- the neighbouring modules (the idiom of `CFT/Foundations/Shapiro.lean`).
-private noncomputable local instance instFintypeOfFiniteLocal (α : Type*) [Finite α] : Fintype α :=
+noncomputable local instance instFintypeOfFiniteLocal_RepresentationTheory_Homological_TateCohomology_DimensionShift (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 
 open CategoryTheory CategoryTheory.Limits

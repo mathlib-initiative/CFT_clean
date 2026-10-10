@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalDual
+module
 
-import Mathlib.Topology.Algebra.Group.CompactOpen
-import Mathlib.Algebra.Module.CharacterModule
-import Mathlib.Topology.Algebra.ClopenNhdofOne
-import Mathlib.Topology.Algebra.Group.Quotient
-import Mathlib.Topology.Algebra.OpenSubgroup
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalDual
+
+public import Mathlib.Topology.Algebra.Group.CompactOpen
+public import Mathlib.Algebra.Module.CharacterModule
+public import Mathlib.Topology.Algebra.ClopenNhdofOne
+public import Mathlib.Topology.Algebra.Group.Quotient
+public import Mathlib.Topology.Algebra.OpenSubgroup
 
 /-!
 # Pontryagin (`ℚ/ℤ`) dual exactness for compact abelian groups (`dual-5-2-2-2-lowerexact`)
@@ -54,6 +56,8 @@ negative-degree `p`-Sylow exactness nodes (Deliverable 2, child
   (`CFT/Duality/TopologicalDual.lean`, `Mathlib.Topology.Algebra.Group.CompactOpen`).
   We do **not** reintroduce a local dual notion.
 -/
+
+@[expose] public section
 
 open Function
 

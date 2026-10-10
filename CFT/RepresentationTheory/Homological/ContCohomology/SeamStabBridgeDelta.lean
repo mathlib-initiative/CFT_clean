@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.SeamStabBridge
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteSeamZeroDeltaLayerIndep
+public import CFT.RepresentationTheory.Homological.ContCohomology.SeamStabBridge
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteSeamZeroDeltaLayerIndep
 
 
 /-!
@@ -61,6 +63,8 @@ The **downstream-usable corollary** (implication form, mirroring
 -- blueprint.tex profinite-cohom:tate-les (seam i = 0, finite-regime δSeam-square)
 -- blueprint.tex dual:abstract (ii) Step 3 (degree-0 seam, finite-Sylow bridge compat)
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

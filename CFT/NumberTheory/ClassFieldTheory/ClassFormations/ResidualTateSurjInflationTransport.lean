@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryaginNat
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalResidualQuotConjugation
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryaginNat
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosResidualNTRecon
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalResidualQuotConjugation
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosResidualNTRecon
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup
 
 
 /-!
@@ -51,6 +53,8 @@ group crux `homReducedQuot_conj_reciprocitySurj`.
 
 blueprint.tex: `foundations:inf-res` (Prop. 1.29), `eq:finrec-infl-gamma`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep
 open TateCohomology

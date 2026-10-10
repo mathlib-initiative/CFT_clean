@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPos
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosResidualNTRecon
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPos
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryaginNat
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosResidualNTRecon
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerF2Collapse
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryaginNat
 
-import CFT.RepresentationTheory.Homological.ContCohomology.DeflationCompatiblePair
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerF2Collapse
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.DeflationCompatiblePair
 
 
 /-!
@@ -58,6 +60,8 @@ CONSTRAINTS.  Cycle-safe (`ClassFormations`-local, no `CFT/Duality/` import).
 Carries `[Module.Finite ℤ A]`, `[Module.Free ℤ A]`.  No new axioms.
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits Rep Opposite ContinuousCohomology
 
 namespace ClassFieldTheory
@@ -66,7 +70,7 @@ namespace ClassFieldTheory
 -- locally via Fintype.ofFinite (proof-irrelevance defeq, Route-P idiom).
 /-- Mathlib's `tateCohomology` needs `Fintype`; the binders here are `[Finite _]`. Replaces
 port-source's file-level `attribute [local instance] Fintype.ofFinite` (rule 1). -/
-private noncomputable local instance instFintypeOfFiniteCofinalLayerHomTNPosResidualASideMatch
+noncomputable local instance instFintypeOfFiniteCofinalLayerHomTNPosResidualASideMatch
     (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

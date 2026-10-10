@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.SeamConnectingPrimary
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TateProfiniteOnePadicPrimaryBridge
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.SeamConnectingPrimary
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TateProfiniteOnePadicPrimaryBridge
 
 
 /-!
@@ -38,6 +40,8 @@ consumes the target bridge `e₁`'s `symm`-on-simple-tensors computation
 `abelianProfinitePSylow`-comap bijection carried by `eTgt₃`, and the identity
 `TateDisc.equiv = AddEquiv.refl`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open scoped TensorProduct

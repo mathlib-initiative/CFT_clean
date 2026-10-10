@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.TateFunctor
+module
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateFunctor
 
 
 /-!
@@ -33,6 +35,8 @@ This module records that `quotientToInvariantsFunctor S` is **left exact**:
 These are the two reusable building blocks needed by the relative Tate long
 exact sequence machinery (blueprint `foundations:tate-les`).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep
 

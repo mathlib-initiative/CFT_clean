@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormColumns
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESDefs
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormColumns
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESDefs
 
 
 /-!
@@ -52,6 +54,8 @@ We reuse `normImage`, `layerNorm`, `fhom_mem_normImage`, `fixedRepMap_val`,
 `Rep.trivialFunctor` (exact, from `UniversalNormColumns`) and
 `LevelCompactSurjHyp` (`TateLESDefs`).
 -/
+
+@[expose] public section
 
 open CategoryTheory Limits Representation ContinuousCohomology
 

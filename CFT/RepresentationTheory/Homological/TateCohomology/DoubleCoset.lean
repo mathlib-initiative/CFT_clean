@@ -4,11 +4,13 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
 -- Route-P-justified [Fintype] residual: see gate p15-finite-refactor-1-2-gate (2026-07-25).
-import CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Corestriction
+public import CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup
 
-import Mathlib.GroupTheory.DoubleCoset
+public import CFT.RepresentationTheory.Homological.TateCohomology.Corestriction
+
+public import Mathlib.GroupTheory.DoubleCoset
 
 /-!
 # Foundations: double-coset formula — coefficient/type infrastructure
@@ -40,6 +42,8 @@ summed over representatives `σ` of the finite double-coset decomposition
 `CFT/Foundations/Corestriction.lean`; `DoubleCoset.Quotient` from
 `Mathlib/GroupTheory/DoubleCoset.lean`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep
 

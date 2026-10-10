@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.ColimitBridge
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteGroupCohomology
+public import CFT.RepresentationTheory.Homological.ContCohomology.ColimitBridge
 
-import CFT.RepresentationTheory.Homological.ContCohomology.CorestrictionLimit
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteGroupCohomology
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousRestriction
+public import CFT.RepresentationTheory.Homological.ContCohomology.CorestrictionLimit
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousRestriction
 
 
 /-!
@@ -53,6 +55,8 @@ identifications `relInvariantsDiscreteModelIso` (as `ColimitBridge.lean` does fo
 Declaration names and content are unchanged; the only hypotheses dropped are section instance
 binders the proofs no longer use (`omit … in`, e.g. `[T2Space G]`).
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation ContinuousCohomology groupCohomology
 

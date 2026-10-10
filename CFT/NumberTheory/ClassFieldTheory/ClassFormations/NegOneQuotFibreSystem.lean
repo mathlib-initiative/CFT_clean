@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.CategoryTheory.Category.Preorder
-import Mathlib.Topology.Category.TopCat.Limits.Konig
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneQuotResidualCompact
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneFlexibilityLimit
+public import Mathlib.CategoryTheory.Category.Preorder
+public import Mathlib.Topology.Category.TopCat.Limits.Konig
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneQuotResidualCompact
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NegOneFlexibilityLimit
 
 
 /-!
@@ -56,6 +58,8 @@ order category structure (`Preorder.smallCategory`): a morphism `V ⟶ U` is
 * `negOneQuotFibreFunctor hlc F z : OpenNormalSubgroup G ⥤ TopCat`.
 * Per-object König inputs: `negOneQuotFibreFunctor_obj_{nonempty,compactSpace,t2Space}`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

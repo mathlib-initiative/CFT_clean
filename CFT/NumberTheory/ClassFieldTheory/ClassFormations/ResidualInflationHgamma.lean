@@ -3,19 +3,21 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualTateSurjInflationTransport
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosResidualNTRecon
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualTateSurjInflationTransport
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocitySurjInflGamma
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosResidualNTRecon
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerF2Collapse
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ReciprocitySurjInflGamma
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonpos
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerF2Collapse
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosResidualNTReconSpec
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonpos
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateSeamH1ChangeOfGroup
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosResidualNTReconSpec
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateSeamH1ChangeOfGroup
 
 
 /-!
@@ -63,6 +65,8 @@ blueprint.tex: `eq:finrec-infl-gamma`, `cf:inv-map` (ii), `foundations:inf-res`
 (Prop. 1.29).
 -/
 
+@[expose] public section
+
 open CategoryTheory Rep groupCohomology
 open TateCohomology TateCohomology ClassFieldTheory
 open ContinuousCohomology (IsFixedBy)
@@ -73,7 +77,7 @@ namespace ClassFieldTheory
 -- (proof-irrelevance defeq).
 -- A named private local instance replaces port-source's file-level
 -- `attribute [local instance] Fintype.ofFinite` (PORT_STANDARD rule 1).
-private noncomputable local instance instFintypeOfFiniteResidualInflationHgamma
+noncomputable local instance instFintypeOfFiniteResidualInflationHgamma
     (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

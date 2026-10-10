@@ -3,10 +3,12 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroMidSES
+module
 
-import Mathlib.RepresentationTheory.Homological.GroupHomology.LongExactSequence
-import Mathlib.Algebra.Homology.HomologySequenceLemmas
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroMidSES
+
+public import Mathlib.RepresentationTheory.Homological.GroupHomology.LongExactSequence
+public import Mathlib.Algebra.Homology.HomologySequenceLemmas
 
 /-!
 # FB δ-square for the two-factor Shapiro homology δ split
@@ -46,6 +48,8 @@ of `HomologyRestrictionShapiroDesc`'s header.
 
 -- blueprint.tex foundations:shapiro (Prop 1.13)
 -/
+
+@[expose] public section
 
 universe u
 

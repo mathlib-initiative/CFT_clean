@@ -4,9 +4,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
 -- Route-P-justified [Fintype] residual: see gate p15-finite-refactor-1-2-gate (2026-07-25).
-import CFT.RepresentationTheory.Homological.TateCohomology.Tate
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupCohomologyDelta
+public import CFT.RepresentationTheory.Homological.TateCohomology.Tate
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupCohomologyDelta
 
 
 /-!
@@ -32,6 +34,8 @@ The negative seam (Tate degree `-1 → 0`, covering `δ₃ : Ĥ⁻¹ → Ĥ⁰`)
 separate connecting-map-on-representatives construction crossing homology and
 cohomology; that is filed as `finrec-3-2-1-3-1-1` and is *not* provided here.
 -/
+
+@[expose] public section
 
 attribute [local instance] Fintype.ofFinite
 

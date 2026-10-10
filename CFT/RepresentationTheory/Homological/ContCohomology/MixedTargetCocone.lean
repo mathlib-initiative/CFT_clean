@@ -3,21 +3,23 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransport
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerIso
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransport
 
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayerResSquare
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerIso
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCohomologyTransport
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayerResSquare
 
-import CFT.RepresentationTheory.Homological.ContCohomology.MixedLayerRes
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCohomologyTransport
 
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayerCocone
+public import CFT.RepresentationTheory.Homological.ContCohomology.MixedLayerRes
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HSideColimit
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayerCocone
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Sylow
+public import CFT.RepresentationTheory.Homological.ContCohomology.HSideColimit
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Sylow
 
 
 /-!
@@ -80,6 +82,8 @@ starts with it, exactly as `mixedLayerRes` does (`ResSylow.lean`). The cochain-l
 `layerImage` (`Foundations/Sylow.lean`); `layerHom`, `layerGroupEquiv`
 (`LayerIso.lean`).
 -/
+
+@[expose] public section
 
 open CategoryTheory TopRep TateCohomology
 

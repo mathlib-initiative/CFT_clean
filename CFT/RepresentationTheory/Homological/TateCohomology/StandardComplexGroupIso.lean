@@ -3,8 +3,10 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.RepresentationTheory.Homological.Resolution
-import Mathlib.RepresentationTheory.Rep.Res
+module
+
+public import Mathlib.RepresentationTheory.Homological.Resolution
+public import Mathlib.RepresentationTheory.Rep.Res
 
 /-!
 # Foundations: group-relabel chain iso of the positive half `Rep.standardComplex`
@@ -32,6 +34,8 @@ This is the positive-half prerequisite for the complete-resolution relabel iso
 
 -- blueprint.tex foundations:tate-def (Def. 1.11); foundations:tate-cor-res (Prop. 1.20)
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.RepresentationTheory.Homological.GroupHomology.Shapiro
-import Mathlib.RepresentationTheory.Homological.GroupHomology.LowDegree
+module
+
+public import Mathlib.RepresentationTheory.Homological.GroupHomology.Shapiro
+public import Mathlib.RepresentationTheory.Homological.GroupHomology.LowDegree
 
 /-!
 # Base-degree (`n = 0`) chain-level normal form for `groupHomology.indIso`
@@ -42,6 +44,8 @@ Shapiro trace `(Ind_S^G C)_G ≅ C_S` (Mathlib
 
 -- blueprint.tex profinite-cohom:functor-limit (b) (Shapiro base-degree)
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation
 

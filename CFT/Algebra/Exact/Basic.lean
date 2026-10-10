@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.Algebra.Exact.Basic
+module
+
+public import Mathlib.Algebra.Exact.Basic
 
 /-!
 # For Mathlib: an exact pair of maps is exact on families
@@ -20,6 +22,8 @@ chases consume: a family valued in `ker g` lifts pointwise through `f`.
 
 **Delete this file when the bump containing the PR lands.**
 -/
+
+@[expose] public section
 
 namespace Function.MulExact
 

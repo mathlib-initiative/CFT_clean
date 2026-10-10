@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportColimHomology
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportCochainId
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportColimHomology
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContCochainLayerColim
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportCochainId
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CohomologyGroupIso
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContCochainLayerColim
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.CohomologyGroupIso
 
 
 /-!
@@ -53,6 +55,8 @@ The final iso is `1 ≪≫ 2 ≪≫ homologyFunctorN n .mapIso (colimit of step 
 * `uSideOrdinaryColimHomologyIso` — the assembled full domain-side
   colimit-comparison iso.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep groupCohomology TateCohomology
 

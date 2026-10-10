@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCupNegOne
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DeflationZeroCyclesMap
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCupNegOne
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DeflationZeroCyclesMap
 
 
 /-!
@@ -60,6 +62,8 @@ invariant form is available to the homology-agreement child `dual-1-3-1-1-1-2-1-
 Faithful to blueprint `cup:tate-explicit` (Prop. 2.14, `p = 0`) and
 `dual:topological-pairing`(b).
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory TensorProduct
 open ContinuousCohomology ClassFieldTheory TateCohomology groupCohomology

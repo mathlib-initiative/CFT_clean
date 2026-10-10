@@ -4,13 +4,15 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
 -- Route-P-justified [Fintype] residual: see gate p15-finite-refactor-1-2-gate (2026-07-25).
-import CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup
+module
 
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.Basic
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
-import Mathlib.GroupTheory.Coset.Card
-import Mathlib.Algebra.Homology.Homotopy
+public import CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup
+
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Basic
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
+public import Mathlib.GroupTheory.Coset.Card
+public import Mathlib.Algebra.Homology.Homotopy
 
 /-!
 # Foundations: corestriction `cor^H_G` — coset-representative datum
@@ -51,6 +53,8 @@ No placeholder cochain map is committed here: a weak stand-in would pollute the
 downstream `cor`/degree-0-norm/transitivity consumers, so the real map is built on
 this datum in the children.
 -/
+
+@[expose] public section
 
 open CategoryTheory QuotientGroup
 

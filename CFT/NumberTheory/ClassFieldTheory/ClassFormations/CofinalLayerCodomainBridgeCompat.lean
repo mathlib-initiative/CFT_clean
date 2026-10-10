@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerCodomainBridge
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposLayerNatural
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerCodomainBridge
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposLayerNatural
 
 
 /-!
@@ -32,6 +34,8 @@ The proof is pure `MulEquiv` bookkeeping on top of the telescoping law
 
 No new axioms; `A = ℤ`, `i = 0` exact.
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep TateCohomology TateCohomology ContinuousCohomology
 

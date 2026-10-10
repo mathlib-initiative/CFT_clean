@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatCommonLayer
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatPosDiscBothHeart
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatCommonLayer
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Shapiro
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatPosDiscBothHeart
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Shapiro
 
 
 /-!
@@ -43,6 +45,8 @@ squares) is discharged by the follow-up children of this task.
 
 Faithful to blueprint `prop:profinite-cup-compat` (v'-β) / `profinite-cup:cts-delta`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep
 open TateCohomology groupCohomology ContinuousCohomology

@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateConnectingCochain
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateDeltaZeroConcrete
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateConnectingCochain
 
-import CFT.RepresentationTheory.Homological.TateCohomology.DiagonalHomEquivComp
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateDeltaZeroConcrete
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDiscStage2Pass
+public import CFT.RepresentationTheory.Homological.TateCohomology.DiagonalHomEquivComp
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDiscStage2Pass
 
 
 /-!
@@ -53,6 +55,8 @@ blueprint.tex `profinite-cup:cts-delta`, `cf:tate-les-lc`(ii).
 redefined here.
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits
 open TateCohomology groupCohomology ClassFieldTheory ContinuousCohomology
 open Representation
@@ -66,7 +70,7 @@ universe u
 -- which the port standard (rule 1) forbids. The `tateCohomology` fields of `EngineInputSide` and
 -- the layer statements need a `Fintype` out of `[Finite]`: the same `Fintype.ofFinite` datum,
 -- supplied by one named, module-specific local instance (TechDebt.md Part I, rule-1 recipe).
-private noncomputable local instance instFintypeOfFiniteSCEIS (α : Type*) [Finite α] :
+noncomputable local instance instFintypeOfFiniteSCEIS (α : Type*) [Finite α] :
     Fintype α :=
   Fintype.ofFinite α
 

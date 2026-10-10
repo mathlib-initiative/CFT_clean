@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryaginNat
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualNTRecon
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryaginNat
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjectionNakayama
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualNTRecon
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjectionNakayama
 
 
 /-!
@@ -51,6 +53,8 @@ Source anchors: `blueprint.tex cf:nakayama-tate-profinite`, `cf:inv-map` (ii),
 `tn:cup-delta-gamma` (inv).
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits MonoidalCategory groupCohomology
 open TateCohomology TateCohomology ClassFieldTheory ContinuousCohomology
 
@@ -61,7 +65,7 @@ namespace ClassFieldTheory
 -- migrated upstream `[Finite G]` objects.
 -- A named private local instance replaces port-source's file-level
 -- `attribute [local instance] Fintype.ofFinite` (PORT_STANDARD rule 1).
-private noncomputable local instance instFintypeOfFiniteInflFwdMorNTNat (α : Type*) [Finite α] :
+noncomputable local instance instFintypeOfFiniteInflFwdMorNTNat (α : Type*) [Finite α] :
     Fintype α :=
   Fintype.ofFinite α
 

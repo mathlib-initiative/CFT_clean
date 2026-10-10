@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationTransition
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibleFamilyResidual
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationTransition
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibleFamilyResidual
 
 
 /-!
@@ -58,6 +60,8 @@ Consumes `restrictedDeflationTransition` (+ `_negOne`/`_neg`/`_self`/`_comp`),
 `Representation.self_norm_apply`, `Rep.trivial`, `Rep.subrepresentation`,
 `Rep.mkIso`, `Representation.Equiv.mk`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology TateCohomology
 

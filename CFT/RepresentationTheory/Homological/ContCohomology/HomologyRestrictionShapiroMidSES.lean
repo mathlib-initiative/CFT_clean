@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.RepresentationTheory.Homological.GroupHomology.Shapiro
-import Mathlib.Algebra.Homology.HomologicalComplexAbelian
-import Mathlib.CategoryTheory.Monoidal.Closed.Braided
-import Mathlib.CategoryTheory.Limits.Preserves.Finite
-import Mathlib.RingTheory.Flat.CategoryTheory
-import Mathlib.LinearAlgebra.DirectSum.Finsupp
-import Mathlib.RepresentationTheory.Coinvariants
+module
+
+public import Mathlib.RepresentationTheory.Homological.GroupHomology.Shapiro
+public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
+public import Mathlib.CategoryTheory.Monoidal.Closed.Braided
+public import Mathlib.CategoryTheory.Limits.Preserves.Finite
+public import Mathlib.RingTheory.Flat.CategoryTheory
+public import Mathlib.LinearAlgebra.DirectSum.Finsupp
+public import Mathlib.RepresentationTheory.Coinvariants
 
 /-!
 # Mid-complex short exact sequence for the two-factor Shapiro homology δ split
@@ -37,6 +39,8 @@ degree is short exact; the mid short complex is short exact by
 
 -- blueprint.tex foundations:shapiro (Prop 1.13)
 -/
+
+@[expose] public section
 
 universe u
 

@@ -4,20 +4,22 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
 -- Route-P-justified [Fintype] residual: see gate p15-finite-refactor-1-2-gate (2026-07-25).
-import CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Corestriction
+public import CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CorestrictionHomotopy
+public import CFT.RepresentationTheory.Homological.TateCohomology.Corestriction
 
-import CFT.RepresentationTheory.Homological.TateCohomology.LongExactSequence
+public import CFT.RepresentationTheory.Homological.TateCohomology.CorestrictionHomotopy
 
-import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShift
+public import CFT.RepresentationTheory.Homological.TateCohomology.LongExactSequence
 
-import CFT.RepresentationTheory.Homological.TateCohomology.DoubleCoset
+public import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShift
 
-import Mathlib.RepresentationTheory.Induced
-import Mathlib.RepresentationTheory.Coinduced
+public import CFT.RepresentationTheory.Homological.TateCohomology.DoubleCoset
+
+public import Mathlib.RepresentationTheory.Induced
+public import Mathlib.RepresentationTheory.Coinduced
 
 /-!
 # Foundations: compatibilities of the change-of-group maps
@@ -51,6 +53,8 @@ identifications between the various nested invariants/restrictions, analogous to
 All maps (`res`, `inf`, `conj`) are reused from `CFT/Foundations/ChangeOfGroup.lean`, and the
 congruence bookkeeping is Mathlib's `groupCohomology.map_congr`; nothing is redefined here.
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation
 

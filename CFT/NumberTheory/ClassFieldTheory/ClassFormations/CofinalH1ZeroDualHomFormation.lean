@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalH1ZeroResFormation
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DualFreeBiproductIso
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalH1ZeroResFormation
 
-import CFT.RepresentationTheory.Homological.ContCohomology.DiscreteFinTrivialize
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DualFreeBiproductIso
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCohomologyBiproductZero
+public import CFT.RepresentationTheory.Homological.ContCohomology.DiscreteFinTrivialize
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCohomologyBiproductZero
 
 
 /-!
@@ -52,6 +54,8 @@ which transports the already-proven biproduct vanishing across the iso.
 -- blueprint.tex cf:tate-les-lc-surj (free-part contribution to Hom(A'',C) H¹-vanishing)
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits Representation
 open ContinuousCohomology
 open scoped ContinuousCohomology
@@ -67,7 +71,7 @@ variable {G : Type} [Group G] [TopologicalSpace G]
 `HasFiniteBiproducts.of_hasFiniteProducts` a non-instance), needed for the `⨁`-decomposition
 target and the additivity transport below. One named local instance instead of a file-level
 `attribute [local instance]`. -/
-private local instance instHasFiniteBiproductsRepIntLocal {H : Type} [Group H] :
+local instance instHasFiniteBiproductsRepIntLocal_NumberTheory_ClassFieldTheory_ClassFormations_CofinalH1ZeroDualHomFormation {H : Type} [Group H] :
     HasFiniteBiproducts (Rep.{0} ℤ H) :=
   HasFiniteBiproducts.of_hasFiniteProducts
 

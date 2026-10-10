@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDiscStage2bFactor
+module
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDiscStage2bFactor
 
 
 /-!
@@ -43,6 +45,8 @@ Reducing `m` to a native `↑p` (`obtain ⟨p, rfl⟩`) collapses the degree boo
 `↑p` and `↑((↑p).toNat)` are definitionally equal, so all degree-`eqToHom`s are the
 identity.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep
 open TateCohomology ContinuousCohomology groupCohomology

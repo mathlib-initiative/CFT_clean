@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.SurjectivityColumn
+module
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.SurjectivityColumn
 
 
 /-!
@@ -52,6 +54,8 @@ Concretely (blueprint ~7440):
 We reuse `residualA'`, `normImage`, `Rep.quotientToInvariants`, `fixedRepMap`,
 `layerNormTransition`, `layerNorm` and `FlexibleFamily` from Part 9.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

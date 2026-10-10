@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.ResSylow
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.MixedTargetColimitReflect
+public import CFT.RepresentationTheory.Homological.ContCohomology.ResSylow
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.MixedTargetColimitReflect
 
 
 /-!
@@ -39,6 +41,8 @@ The `A^{H∩V}`-coefficient `continuousLayerRes`/`coeffChange` descent
 `foundations-13-3-4-2-1-3-1-2-3-3`); it remains in `ResSylow.lean` as the
 open-case bridge but is deliberately not reused here.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep TopRep
 open ContinuousCohomology TateCohomology

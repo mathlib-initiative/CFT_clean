@@ -3,39 +3,41 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.Basic
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TensorCoeffNaturality
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.Basic
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatLeibnizCore
+public import CFT.RepresentationTheory.Homological.ContCohomology.TensorCoeffNaturality
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.RestrictionNaturality
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatLeibnizCore
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CorestrictionNaturality
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.RestrictionNaturality
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerCorProjection
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CorestrictionNaturality
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.ChangeOfGroup
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerCorProjection
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateRestriction
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.ChangeOfGroup
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateCorestrictionLimitAssembly
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateRestriction
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateLES
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateCorestrictionLimitAssembly
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundary
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateLES
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerUniversalNorms
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundary
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerUniversalNorms
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerColumnDeltaProfinitePi
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompact
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerEvalPairingAssembly
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerColumnDeltaProfinitePi
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerTerm2FirstFactor
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerEvalPairingAssembly
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnFiniteLayerBridgeZero
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerTerm2FirstFactor
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnFiniteLayerBridgeZero
 
 
 /-!
@@ -69,6 +71,8 @@ predicate `IsProfiniteCupPairing` packages that characterization.
 Proofs are deferred to `profinite-cup-8`.
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
 open TateCohomology groupCohomology ContinuousCohomology
 
@@ -78,7 +82,7 @@ namespace ContinuousCohomology
 -- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
 -- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency
 -- (same idiom as `CFT/ProfiniteCohomology/TateShapiroNegDesc.lean`).
-private noncomputable local instance instFintypeOfFiniteLocal (α : Type*) [Finite α] : Fintype α :=
+noncomputable local instance instFintypeOfFiniteLocal_RepresentationTheory_Homological_ContCohomology_Cup_Compat (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 
 universe u

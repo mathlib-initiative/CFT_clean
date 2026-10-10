@@ -1,9 +1,11 @@
 /-
 Copyright (c) 2026 CFT contributors. All rights reserved.
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.NormSnake
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
+public import CFT.RepresentationTheory.Homological.ContCohomology.NormSnake
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
 
 
 /-!
@@ -34,6 +36,8 @@ coinvariants (`h0CoeffNorm`) and invariants (`invariantsInclToFixed`) rows, whos
 kernel / cokernel legs are the `kernel.map` / `cokernel.map` of the tying square,
 and invokes `ShortComplex.SnakeInput.naturality_δ`.
 -/
+
+@[expose] public section
 
 universe u
 

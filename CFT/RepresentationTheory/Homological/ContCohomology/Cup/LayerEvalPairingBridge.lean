@@ -3,17 +3,19 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.Basic
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.HomLayerFinGenRep
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.Basic
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerDualColumn
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.HomLayerFinGenRep
 
-import CFT.RepresentationTheory.Homological.ContCohomology.CupColimit
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerDualColumn
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateFunctor
+public import CFT.RepresentationTheory.Homological.ContCohomology.CupColimit
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormColumns
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateFunctor
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormColumns
 
 
 /-!
@@ -54,6 +56,8 @@ blueprint.tex prop:profinite-cup-compat (ii), rem:profinite-cup-fingen,
 cor:profinite-cup-pairing
 -/
 
+@[expose] public section
+
 open CategoryTheory MonoidalCategory Representation
 open TateCohomology (homRep)
 open ContinuousCohomology (tensorCoeff tensorCoeff_hom_apply_tmul fixedRepMap)
@@ -67,7 +71,7 @@ namespace ContinuousCohomology
 -- datum (idiom of `CFT/ProfiniteCup/DeflationFiberSum.lean`). It is needed by the
 -- `TensorProduct.ext'` step below, whose `Module ℤ` slots on the `quotientToInvariants`
 -- carriers would otherwise synthesize `AddCommGroup.toIntModule` instead of `hV2`.
-private noncomputable local instance (priority := 100001) instSubmoduleModuleLEPB
+noncomputable local instance (priority := 100001) instSubmoduleModuleLEPB
     {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M] (p : Submodule R M) :
     Module R p :=
   Submodule.module p

@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Tate
+module
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Tate
+public import CFT.RepresentationTheory.Homological.TateCohomology.Tate
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.FiniteCyclic.Augmentation
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Tate
 
-import Mathlib.Data.ZMod.Basic
-import Mathlib.RepresentationTheory.Homological.FiniteCyclic
-import Mathlib.CategoryTheory.Abelian.ShortExact
+public import CFT.RepresentationTheory.Homological.GroupCohomology.FiniteCyclic.Augmentation
+
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.RepresentationTheory.Homological.FiniteCyclic
+public import Mathlib.CategoryTheory.Abelian.ShortExact
 
 /-!
 # Cyclic groups: the four-term sequence, `Ĥ²(G,ℤ)`, and low-degree Tate groups
@@ -42,6 +44,8 @@ Proofs are deferred to the follow-up tasks `cyclic-4-1` (four-term exactness),
 `cyclic:hexagon` are scaffolded separately in `cyclic-3-2`.
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits
 
 namespace groupCohomology
@@ -50,7 +54,7 @@ open TateCohomology
 
 /-- `Fintype` from `Finite`, module-local: Mathlib's Tate API binds `[Fintype G]` while this
 module works with `[Finite G]` (replaces a file-level `attribute [local instance]`). -/
-private noncomputable local instance instFintypeOfFiniteCyclicPeriodicity (α : Type*) [Finite α] :
+noncomputable local instance instFintypeOfFiniteCyclicPeriodicity (α : Type*) [Finite α] :
     Fintype α :=
   Fintype.ofFinite α
 

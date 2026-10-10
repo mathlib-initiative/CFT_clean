@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.NaturalityGroupIsoTnZeroDual
+module
+
+public import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.NaturalityGroupIsoTnZeroDual
 
 
 /-!
@@ -27,6 +29,8 @@ residual collapse consumes once the two `invTop` arguments have been identified
 as transports of one another (see the collapse-assembly child of
 `dual-4-3-1-3-1-3-1-3`).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits groupCohomology
 open TateCohomology TateCohomology

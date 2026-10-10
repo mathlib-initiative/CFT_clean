@@ -3,16 +3,18 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.Topology.Category.TopCat.Limits.Konig
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityProduct
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityFibreSystem
+public import Mathlib.Topology.Category.TopCat.Limits.Konig
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityProduct
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityAugLimit
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityFibreSystem
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNorms
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityAugLimit
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerUniversalNorms
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNorms
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerUniversalNorms
 
 
 /-!
@@ -67,6 +69,8 @@ Consumes the product/fibre objects of `ClassFieldTheory.FlexibilityProduct`
 normImage, layerNormTransition_coe_sum}`, plus `FlexibleFamily.normImage_le` /
 `transition_le`.
 -/
+
+@[expose] public section
 
 open Representation ContinuousCohomology CategoryTheory
 

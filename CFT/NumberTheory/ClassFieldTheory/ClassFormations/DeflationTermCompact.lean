@@ -3,21 +3,23 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompact
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.WholeLayerCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompact
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.InvariantsCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.WholeLayerCompact
 
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.InvariantsCompact
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerTateZeroIso
+public import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerTateZeroIso
 
-import CFT.Algebra.Homology.ShortComplex.ModuleCat
+public import CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup
+
+public import CFT.Algebra.Homology.ShortComplex.ModuleCat
 
 /-!
 # Part 9: transferring level-compactness to the finite quotient `G/V`
@@ -61,6 +63,8 @@ pattern of `TateCohomology.infTransCoeffLinearEquiv` (specialised there to
 `W = quotOfQuot V U`); here `W` ranges over all open subgroups of the finite
 discrete quotient. Per-layer topologies are transported from `hlc.topology`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology TateCohomology
 
@@ -501,7 +505,7 @@ variable {H : Type u} [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
 /-- `Fintype H` from `[Finite H]`, local to this section: `normSubmodule` binds `[Fintype _]`.
 Replaces `port-source`'s file-level `attribute [local instance] Fintype.ofFinite`
 (PORT_STANDARD.md rule 1). -/
-private noncomputable local instance instFintypeOfFiniteCoeffIncl : Fintype H :=
+noncomputable local instance instFintypeOfFiniteCoeffIncl : Fintype H :=
   Fintype.ofFinite H
 
 omit [Finite H] [CompactSpace H] in

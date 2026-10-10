@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.Basic
+module
+
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Basic
 
 /-!
 # Foundations: finiteness of group cohomology
@@ -30,6 +32,8 @@ instantiating this discrete API at each finite layer `G/U` (with `A : Rep ℤ (G
 and passing to the colimit (`prop:colim-finite`); that layer/colimit machinery
 lives in later foundations modules, not here.
 -/
+
+@[expose] public section
 
 namespace TateCohomology
 

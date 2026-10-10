@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.HomRepCokerTateVanish
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.HomRepLayerSES
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.HomRepCokerTateVanish
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TatePositiveExact
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.HomRepLayerSES
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylow
+public import CFT.RepresentationTheory.Homological.ContCohomology.TatePositiveExact
 
-import CFT.RepresentationTheory.Homological.TateCohomology.SylowTransfer
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylow
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.SylowTransfer
 
 
 /-!
@@ -71,6 +73,8 @@ uniformly with `i ≥ 2` without any seam connecting map (task
   (`CFT/Duality/HomRepCokerTateVanish.lean`) and the discreteness bookkeeping in
   `CFT/Duality/HomRepPrimeToPTorsion.lean`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open ClassFieldTheory ContinuousCohomology

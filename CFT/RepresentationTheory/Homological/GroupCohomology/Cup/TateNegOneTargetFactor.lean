@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateNegTwoChainRepr
+module
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalBasis
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateNegTwoChainRepr
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateNegModel
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalBasis
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateNegModel
 
 
 /-!
@@ -42,6 +44,8 @@ the identity on singles at degree `0`; then `diagonalHomEquiv_symm_apply` at the
 length-`1` tuple `fun _ => 1` and `chainsIso₀` (`uniqueLinearEquiv`) at degree `0`
 read off `E` (`C.ρ 1 = id`).  Snake-free.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

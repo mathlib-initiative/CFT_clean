@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.Compat
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TatePositiveExact
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.Compat
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.TatePosDeltaReconcile
+public import CFT.RepresentationTheory.Homological.ContCohomology.TatePositiveExact
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatLayerDeltaBothPosLC
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.TatePosDeltaReconcile
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDisc
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatLayerDeltaBothPosLC
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDisc
 
 
 /-!
@@ -79,6 +81,8 @@ we drop it here entirely: `hSD` is taken directly, and the consumer
 component.  This is faithful — the identity's content is unchanged — and removes
 the unsatisfiable blanket hypothesis.
 -/
+
+@[expose] public section
 
 namespace ContinuousCohomology
 

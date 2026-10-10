@@ -3,21 +3,23 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportNaturality
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportCochainId
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportNaturality
 
-import CFT.RepresentationTheory.Homological.ContCohomology.CoeffColimitIso
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportCochainId
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyCochainColimit
+public import CFT.RepresentationTheory.Homological.ContCohomology.CoeffColimitIso
 
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportColimHomologyU
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyCochainColimit
 
-import CFT.RepresentationTheory.Homological.ContCohomology.WhiskerEvalColim
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportColimHomologyU
 
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportHSideOrdinaryColim
+public import CFT.RepresentationTheory.Homological.ContCohomology.WhiskerEvalColim
 
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportTermHomologyIdentify
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportHSideOrdinaryColim
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportTermHomologyIdentify
 
 
 /-!
@@ -70,6 +72,8 @@ iso.
 * `ContinuousCohomology.colimMap_layerTransportNatTrans_isIso` —
   `colimMap (layerTransportNatTrans A H hHc n)` is an isomorphism in `ModuleCat k`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep
 

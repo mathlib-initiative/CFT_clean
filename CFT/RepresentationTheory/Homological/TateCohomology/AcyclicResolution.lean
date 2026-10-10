@@ -3,28 +3,30 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.CochainComplex
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TotalComplexQuasiIso
+public import CFT.RepresentationTheory.Homological.TateCohomology.CochainComplex
 
-import CFT.RepresentationTheory.Homological.TateCohomology.LongExactSequence
+public import CFT.RepresentationTheory.Homological.TateCohomology.TotalComplexQuasiIso
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Tate
+public import CFT.RepresentationTheory.Homological.TateCohomology.LongExactSequence
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroGlue
+public import CFT.RepresentationTheory.Homological.TateCohomology.Tate
 
-import Mathlib.RepresentationTheory.Invariants
-import Mathlib.RepresentationTheory.Coinvariants
-import Mathlib.Algebra.Homology.Additive
-import Mathlib.CategoryTheory.Abelian.Exact
-import Mathlib.CategoryTheory.Abelian.Projective.Basic
-import Mathlib.CategoryTheory.Abelian.Refinements
-import Mathlib.CategoryTheory.Subobject.Limits
-import Mathlib.CategoryTheory.Abelian.Ext
-import Mathlib.Algebra.Homology.Bifunctor
-import Mathlib.Algebra.Homology.QuasiIso
-import Mathlib.RepresentationTheory.Homological.Resolution
-import CFT.RepresentationTheory.Homological.TateCohomology.TotalComplexAssembly
+public import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroGlue
+
+public import Mathlib.RepresentationTheory.Invariants
+public import Mathlib.RepresentationTheory.Coinvariants
+public import Mathlib.Algebra.Homology.Additive
+public import Mathlib.CategoryTheory.Abelian.Exact
+public import Mathlib.CategoryTheory.Abelian.Projective.Basic
+public import Mathlib.CategoryTheory.Abelian.Refinements
+public import Mathlib.CategoryTheory.Subobject.Limits
+public import Mathlib.CategoryTheory.Abelian.Ext
+public import Mathlib.Algebra.Homology.Bifunctor
+public import Mathlib.Algebra.Homology.QuasiIso
+public import Mathlib.RepresentationTheory.Homological.Resolution
+public import CFT.RepresentationTheory.Homological.TateCohomology.TotalComplexAssembly
 
 
 /-!
@@ -68,6 +70,8 @@ the `Yᵐ`:
 `δ : H¹(G, Kⁿ⁻¹) ≅ H²(G, Kⁿ⁻²) ≅ ⋯ ≅ Hⁿ(G, A)`, while `H¹(G, Yⁿ⁻¹) = 0` forces
 `H¹(G, Kⁿ⁻¹) = coker((Yⁿ⁻¹)ᴳ → (Kⁿ)ᴳ) = Hⁿ((Y•)ᴳ)`.
 -/
+
+@[expose] public section
 
 -- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary.
@@ -5242,7 +5246,7 @@ the incoming differential `F dᵐ` factors through this kernel as
 Indexed with the seam variable `m` so that the kernel object `Kᵐ⁺¹` is
 defeq to the kernel `ker(F dᵐ⁺¹)` occurring in the short-complex homology. -/
 -- blueprint.tex foundations:acyclic-resolution (finite-`G` variant): cocycle reduction
-private noncomputable def fixedPointsHomologyIsoCokernelAux (m : ℤ) :
+noncomputable def fixedPointsHomologyIsoCokernelAux (m : ℤ) :
     R.fixedPoints.homology (m + 1) ≅
       cokernel ((Rep.invariantsFunctor k G).map (R.seamCorestriction m)) := by
   -- Present the degree-`(m+1)` short complex with reducible `F`-image differentials

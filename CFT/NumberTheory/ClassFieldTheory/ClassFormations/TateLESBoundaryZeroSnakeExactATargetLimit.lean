@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeExactInput
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeCoeff
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeExactInput
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeCoeff
 
 
 /-!
@@ -57,6 +59,8 @@ Per the `-3-2-3-1` note, we AVOID the `cokernel.desc`/`cokernel.π_desc` API on
 -- blueprint.tex cf:tate-les-lc(i) (A-side snake-target `J`-limit reconcile with `Θ⁰(G,A)`)
 -- blueprint.tex cf:universal-norms-lc (`limit (unSnakeTargetADiagram A) ≅ A^G/N_G A`)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
 

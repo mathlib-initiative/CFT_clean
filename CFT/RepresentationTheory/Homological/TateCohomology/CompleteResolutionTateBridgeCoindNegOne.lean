@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridgeCoind
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridgeNegOne
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridgeCoind
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridgeNegOne
 
 
 /-!
@@ -54,6 +56,8 @@ obtained by:
   presentation identity for the coinduced bridge (the deliverable).
   -- blueprint.tex foundations:tate-def (Def. 1.11) — degree-`(-1)` coind Hom bridge
 -/
+
+@[expose] public section
 
 open CategoryTheory Opposite
 open ContinuousCohomology

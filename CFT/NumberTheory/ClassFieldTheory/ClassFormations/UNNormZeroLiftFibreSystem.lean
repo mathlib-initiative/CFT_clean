@@ -3,14 +3,16 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNRelSourceZeroFibreSystem
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumn
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNRelSourceZeroFibreSystem
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompactMap
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumn
 
-import Mathlib.CategoryTheory.Category.Preorder
-import Mathlib.Topology.Category.TopCat.Limits.Konig
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompactMap
+
+public import Mathlib.CategoryTheory.Category.Preorder
+public import Mathlib.Topology.Category.TopCat.Limits.Konig
 
 /-!
 # Part 9 (dual): the degree-`0` norm-zero-lift fibre inverse system inside `\UN_·(A)`
@@ -70,6 +72,8 @@ as data of the thread interface for downstream use.
 Nonemptiness (the `hdiv`/`lim¹ = 0` core) is deliberately NOT proved here — it is
 the sibling task (which will `depends_on` this one).  No new axioms; sorry-free.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

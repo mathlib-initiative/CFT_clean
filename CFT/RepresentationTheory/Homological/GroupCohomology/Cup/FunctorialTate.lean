@@ -3,23 +3,25 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Functorial
+module
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Tate
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Functorial
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateGroupIso
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Tate
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TransportApi
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateGroupIso
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateChangeOfGroup
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TransportApi
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateResCorBridge
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateChangeOfGroup
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateCohomologyZeroRes
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateResCorBridge
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateCohomologyZeroCoind
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateCohomologyZeroRes
 
-import CFT.RepresentationTheory.Homological.ContCohomology.DeflationH0Seam
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateCohomologyZeroCoind
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.DeflationH0Seam
 
 
 /-!
@@ -69,6 +71,8 @@ analogue of `TateCohomology.conj`, landing in `Ĥⁿ(conjSubgroup H σ, Res A)`)
 the corresponding general-subgroup statement of `cup:res-cor-inf`(i) is
 `tateCup_conj_general` below (proved in `cup-8-4-1`).
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory TensorProduct
 open scoped groupCohomology
@@ -1791,7 +1795,7 @@ private lemma tateH0ToTateZero_comp_tateConj_zero (X : Rep k G) (H : Subgroup G)
 /-- The tensor `tateH0ToTateZero (res A) ⊗ tateH0ToTateZero (res B)` is an
 epimorphism: each factor is surjective (`tateTyingExactRight`) and the tensor
 of surjections is surjective (`TensorProduct.map_surjective`). -/
-private instance epi_tateH0ToTateZero_tensor (A B : Rep k G) (H : Subgroup G) [Finite ↥H] :
+local instance epi_tateH0ToTateZero_tensor (A B : Rep k G) (H : Subgroup G) [Finite ↥H] :
     Epi (MonoidalCategory.tensorHom
       (tateH0ToTateZero (Rep.res H.subtype A)) (tateH0ToTateZero (Rep.res H.subtype B))) := by
   rw [ModuleCat.epi_iff_surjective]

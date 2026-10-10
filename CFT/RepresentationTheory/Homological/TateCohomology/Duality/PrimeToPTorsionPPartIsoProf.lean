@@ -3,23 +3,25 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimeToPTorsionTateVanish
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimeToPTorsionPPartIsoDisc
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimeToPTorsionTateVanish
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TateFunctorialityContinuity
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimeToPTorsionPPartIsoDisc
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylow
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TateFunctorialityContinuity
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylowExact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylow
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateProfiniteTarget
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylowExact
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateLES
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateProfiniteTarget
 
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerShortExact
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateLES
 
-import CFT.RepresentationTheory.Homological.ContCohomology.SeamPSylowForward
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerShortExact
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.SeamPSylowForward
 
 
 /-!
@@ -84,6 +86,8 @@ machine-checked here.
   `primeToPTorsion_tate_abelianProfinitePSylow_eq_bot`
   (`CFT/Duality/PrimeToPTorsionTateVanish.lean`).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open ClassFieldTheory ContinuousCohomology

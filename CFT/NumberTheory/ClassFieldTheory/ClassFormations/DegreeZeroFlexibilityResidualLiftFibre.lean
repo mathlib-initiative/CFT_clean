@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DegreeZeroFlexibilityResidualLift
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DegreeZeroFlexibilityFibreSystem
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DegreeZeroFlexibilityResidualLift
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DegreeZeroFlexibilitySurjective
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DegreeZeroFlexibilityFibreSystem
 
-import CFT.RepresentationTheory.Homological.ContCohomology.CompactTateLimitExact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DegreeZeroFlexibilitySurjective
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.CompactTateLimitExact
 
 
 /-!
@@ -79,6 +81,8 @@ The numerator-level ingredients `continuous_residualInvariantsToInvariants` and
 well-defined *set* `fibreLiftSet c U ⊆ (A(U))^{G/U}` and its topology, not the
 incoherent gluing) and are retained for downstream use.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

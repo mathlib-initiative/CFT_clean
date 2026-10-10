@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityResidualTransition
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationTransition
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityResidualTransition
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationTransition
 
 
 /-!
@@ -42,6 +44,8 @@ homology-core laws proved in `RestrictedDeflationNeg.lean` /
 `restrictedDeflationHomologyLE_comp_layer`, `FlexibleFamily.sub`,
 `FlexibleFamily.sub_le_comap`, `FlexibleFamily.transition_le`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology TateCohomology
 

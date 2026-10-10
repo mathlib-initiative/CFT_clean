@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardComplex
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.DualStandardComplex
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardComplex
 
-import Mathlib.RepresentationTheory.Rep.Iso
+public import CFT.RepresentationTheory.Homological.TateCohomology.DualStandardComplex
+
+public import Mathlib.RepresentationTheory.Rep.Iso
 
 /-!
 # Permutation-module infrastructure for the diagonal formulas (`cup:tate`)
@@ -46,6 +48,8 @@ Mathlib API (`Rep.standardComplex.xIso`, `Rep.linearization` monoidal structure,
 (`completeStandardComplex`, `dualStandardComplex_xIso`); nothing is redefined.
 -/
 
+@[expose] public section
+
 open CategoryTheory MonoidalCategory
 
 namespace groupCohomology
@@ -71,7 +75,7 @@ universe u
 variable (k : Type u) [CommRing k] (H : Type u) [Group H] [hfinH : Finite H] [DecidableEq H]
 
 include hfinH in
-noncomputable local instance fintypeOfFiniteH : Fintype H := Fintype.ofFinite H
+noncomputable local instance fintypeOfFiniteH_RepresentationTheory_Homological_GroupCohomology_Cup_DiagonalBasis : Fintype H := Fintype.ofFinite H
 
 open TateCohomology
 

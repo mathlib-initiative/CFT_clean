@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNResidualFixedClosed
+module
 
-import Mathlib.Topology.Algebra.ClopenNhdofOne
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNResidualFixedClosed
+
+public import Mathlib.Topology.Algebra.ClopenNhdofOne
 
 /-!
 # Part 9: the whole-group kernel short exact sequence over `G`
@@ -50,6 +52,8 @@ a preimage under the continuous inclusion `sigmaMap A 1` of the closed `N`-layer
 kernel (`isClosed_ker_fixedRepMap`).  The induced topology then makes the
 inclusion a closed embedding of a compact space, hence compact.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
 

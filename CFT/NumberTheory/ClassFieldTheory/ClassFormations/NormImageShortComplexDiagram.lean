@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NormImageCyclesLimit
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NormImageHomologyFibreSystem
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NormImageCyclesLimit
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NormImageHomologyFibreSystem
 
 
 /-!
@@ -49,6 +51,8 @@ i.e. the two commuting squares that the parent glue rewrites through.
 `homologyIsCokernel`; `groupHomology.π`, `groupHomology.cyclesMap`,
 `groupHomology.map`, `groupHomology.π_map`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 open scoped Finsupp

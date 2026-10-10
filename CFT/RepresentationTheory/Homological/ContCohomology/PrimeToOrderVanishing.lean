@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Torsion
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.DiscreteContinuousComparison
+public import CFT.RepresentationTheory.Homological.ContCohomology.Torsion
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Annihilation
+public import CFT.RepresentationTheory.Homological.ContCohomology.DiscreteContinuousComparison
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Annihilation
 
 
 /-!
@@ -49,6 +51,8 @@ invariants `A^U`. The continuous finite layer is identified with the discrete on
 `layerContAgreementIso`, and the passage to the colimit (`isZero_of_isColimit`) is proved here
 in full.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep TopRep groupCohomology
 
@@ -93,7 +97,7 @@ section CardBijective
 
 /-- The enumeration `Fintype.card H` of the card-bijective vanishing below is taken through
 `Fintype.ofFinite`, the instance `TateCohomology.card_smul_tateCohomology` bakes in. -/
-private noncomputable local instance instFintypeOfFinitePrimeToOrderVanishing (α : Type*)
+noncomputable local instance instFintypeOfFinitePrimeToOrderVanishing (α : Type*)
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

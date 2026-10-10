@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Tate
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.InflationRestriction
+public import CFT.RepresentationTheory.Homological.TateCohomology.Tate
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.InflationRestriction
 
 
 /-!
@@ -64,6 +66,8 @@ relative Tate layer has no blueprint TN analogue.
 `Rep.Representation.quotientToInvariants_lift` (Mathlib), and
 `TateCohomology.tateCohomologyIsoGroupCohomology` (Tate↔ordinary bridge).
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

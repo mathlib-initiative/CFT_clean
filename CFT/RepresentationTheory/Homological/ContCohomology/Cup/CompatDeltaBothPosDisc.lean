@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.Compat
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDiscStage2
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.Compat
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDiscStage2NegOne
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDiscStage2
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDiscSeamStage2aPass
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDiscStage2NegOne
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TatePositiveExact
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDiscSeamStage2aPass
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.TatePositiveExact
 
 
 /-!
@@ -66,6 +68,8 @@ The **statement** below is committed and elaborates; the proof is deferred to th
 route-(1) discharge of `dual-5-2-2-4-3-compat-lc-3-3-1` (see its `notes:` for the
 step-by-step route and the building-block lemma names).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
 open TateCohomology groupCohomology ContinuousCohomology

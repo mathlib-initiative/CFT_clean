@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreePresentation
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationNormBridge
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreePresentation
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationNormBridge
 
 
 /-!
@@ -42,6 +44,8 @@ to `layerNormTransition_comp`.
 `infTransCoeffLinearEquiv`, `resSymmResHom`, `normToInvariants`,
 `normEndo_quotOfQuot_coe`, `layerNormTransition_comp`, `layerNormTransition_self`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology TateCohomology
 

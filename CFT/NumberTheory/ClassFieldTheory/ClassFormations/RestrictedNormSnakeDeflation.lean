@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationNeg
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationZero
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationNeg
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedNormSnake
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationZero
 
-import CFT.RepresentationTheory.Homological.ContCohomology.NormSnakeDeflation
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedNormSnake
 
-import CFT.RepresentationTheory.Homological.TateCohomology.NormKernelChangeOfGroup
+public import CFT.RepresentationTheory.Homological.ContCohomology.NormSnakeDeflation
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.NormKernelChangeOfGroup
 
 
 /-!
@@ -154,6 +156,8 @@ faithful Ĥ⁰/Ĥ⁻¹ deflation legs are therefore the submodule presentations
 (status tracked in the task graph).
 -/
 
+@[expose] public section
+
 universe u
 
 open CategoryTheory Representation ContinuousCohomology TateCohomology
@@ -162,7 +166,7 @@ namespace ClassFieldTheory
 
 /-- `Fintype` from `Finite`, as the file-level `Fintype.ofFinite` of the source did: the
 finite-group norms (`Representation.norm`) in the statements below need it. -/
-private noncomputable local instance instFintypeOfFiniteRestrictedNormSnakeDeflation (α : Type*)
+noncomputable local instance instFintypeOfFiniteRestrictedNormSnakeDeflation (α : Type*)
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

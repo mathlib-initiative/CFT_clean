@@ -3,17 +3,19 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResUSideColimit
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResUSideColimitConj
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResUSideColimit
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCohomologyTransport
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResUSideColimitConj
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCohomologyTransportFinite
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCohomologyTransport
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCohomologyTransportInf
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCohomologyTransportFinite
 
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayerResSquare
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCohomologyTransportInf
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayerResSquare
 
 
 /-!
@@ -46,6 +48,8 @@ transport through `uSideLayerInfResColimIso`.
   iso `uSideLayerInfResColimIso` intertwines the apex conjugation
   `colimMap (uSideColimConjNatTrans …)` with the intrinsic conjugation.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep
 
@@ -276,7 +280,7 @@ theorem uSideQuotConjContinuousMulEquiv_symm_mk (u : ↥(U : Subgroup G)) :
   rfl
 
 /-- The `W = V ∩ U`-fixed submodule of `res A` (`A^W ⊆ A`, `W ⊴ ↥U`). -/
-private noncomputable abbrev descInvSub : Submodule k A.V :=
+noncomputable abbrev descInvSub : Submodule k A.V :=
   Representation.invariants ((Rep.res (U : Subgroup G).subtype A).ρ.comp
     (restrictionONS (↑U : Subgroup G) V.obj.unop : Subgroup ↥(U : Subgroup G)).subtype)
 

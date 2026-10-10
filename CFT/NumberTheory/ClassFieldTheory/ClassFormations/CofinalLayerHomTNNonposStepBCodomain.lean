@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerCodomainBridgeCompat
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerF2Bridged
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerCodomainBridgeCompat
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualNTAsideTransport
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerF2Bridged
 
-import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.NaturalityGroupIso
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualNTAsideTransport
+
+public import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.NaturalityGroupIso
 
 
 /-!
@@ -55,6 +57,8 @@ Keep `A = ℤ`, `i = 0` exact.  No new axioms.
 
 blueprint.tex: `tn:nakayama-tate`, `foundations:H-2-ab`, `def:finrec-rec`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep TateCohomology TateCohomology ClassFieldTheory
   ContinuousCohomology

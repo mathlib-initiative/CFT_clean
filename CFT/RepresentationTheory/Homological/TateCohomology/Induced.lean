@@ -4,24 +4,26 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
 -- Route-P-justified [Fintype] residual: see gate p15-finite-refactor-1-2-gate (2026-07-25).
-import Mathlib.RepresentationTheory.Coinduced
-import Mathlib.RepresentationTheory.Rep.Basic
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.Shapiro
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
-import Mathlib.RepresentationTheory.Homological.GroupHomology.Shapiro
-import Mathlib.RepresentationTheory.Homological.GroupHomology.Functoriality
-import Mathlib.RepresentationTheory.FiniteIndex
-import Mathlib.RepresentationTheory.Invariants
-import Mathlib.RepresentationTheory.Rep.Res
-import Mathlib.RepresentationTheory.Equiv
-import Mathlib.GroupTheory.Complement
-import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-import Mathlib.CategoryTheory.Abelian.Exact
-import Mathlib.RepresentationTheory.Rep.Iso
-import Mathlib.LinearAlgebra.TensorProduct.Pi
-import CFT.RepresentationTheory.Homological.TateCohomology.CochainComplex
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Tate
+public import Mathlib.RepresentationTheory.Coinduced
+public import Mathlib.RepresentationTheory.Rep.Basic
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Shapiro
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
+public import Mathlib.RepresentationTheory.Homological.GroupHomology.Shapiro
+public import Mathlib.RepresentationTheory.Homological.GroupHomology.Functoriality
+public import Mathlib.RepresentationTheory.FiniteIndex
+public import Mathlib.RepresentationTheory.Invariants
+public import Mathlib.RepresentationTheory.Rep.Res
+public import Mathlib.RepresentationTheory.Equiv
+public import Mathlib.GroupTheory.Complement
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.CategoryTheory.Abelian.Exact
+public import Mathlib.RepresentationTheory.Rep.Iso
+public import Mathlib.LinearAlgebra.TensorProduct.Pi
+public import CFT.RepresentationTheory.Homological.TateCohomology.CochainComplex
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Tate
 
 
 /-!
@@ -80,6 +82,8 @@ modules under restriction to a subgroup and under finite direct sums need only
 (co)homology, Tate cohomology, or the tensor product / internal Hom of `Rep k G` needs
 `[CommRing k]`.
 -/
+
+@[expose] public section
 
 -- Mathlib's norm/Tate API binds `[Fintype _]` while the statements below bind `[Finite _]`;
 -- the enumeration is supplied from `Fintype.ofFinite`.  Declared as a named `local instance`

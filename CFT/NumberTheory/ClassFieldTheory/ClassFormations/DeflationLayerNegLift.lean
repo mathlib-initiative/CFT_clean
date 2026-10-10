@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationTermCompactNeg
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationChainsTerm
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationTermCompactNeg
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationNeg
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationChainsTerm
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityLayerCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationNeg
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityLayerCompact
 
 
 /-!
@@ -39,6 +41,8 @@ identity (`deflationTateNeg_desc`, this file) are proved here; the continuity
 task `class-formations-6-5-5-5-2-4-2-2-1`.
 -/
 
+@[expose] public section
+
 open CategoryTheory Representation ContinuousCohomology TateCohomology
 
 namespace ClassFieldTheory
@@ -46,7 +50,7 @@ namespace ClassFieldTheory
 /-- `Fintype` from `Finite`, module-local: the definition bodies and Mathlib APIs used here bind
 `[Fintype _]`, while this module binds `[Finite _]` (`port-source`'s signatures; replaces its
 file-level `attribute [local instance] Fintype.ofFinite`, PORT_STANDARD.md rule 1). -/
-private noncomputable local instance instFintypeOfFiniteDeflationLayerNegLift (α : Type*)
+noncomputable local instance instFintypeOfFiniteDeflationLayerNegLift (α : Type*)
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

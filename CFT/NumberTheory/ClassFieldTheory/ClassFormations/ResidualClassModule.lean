@@ -3,17 +3,19 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Nakayama.ClassModule
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerClassModule
+public import CFT.RepresentationTheory.Homological.TateCohomology.Nakayama.ClassModule
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerDeflation
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerClassModule
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNCohTrivialLayer
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerDeflation
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeInflation
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNCohTrivialLayer
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.InflationRestrictionDegTwo
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeInflation
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.InflationRestrictionDegTwo
 
 
 /-!
@@ -48,6 +50,8 @@ mirroring the `FormationModule` template
 Cycle-safe: `ClassFormations`-local, imports only `CFT/TateNakayama/*` and
 `CFT/ClassFormations/*` (no `CFT/Duality/`).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 

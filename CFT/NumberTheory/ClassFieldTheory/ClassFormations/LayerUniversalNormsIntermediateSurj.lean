@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNFibreSystem
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerUniversalNorms
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNFibreSystem
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResWLayerFixedRepBridge
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerUniversalNorms
 
-import CFT.RepresentationTheory.Homological.ContCohomology.CompactTateLimitExact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResWLayerFixedRepBridge
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.CompactTateLimitExact
 
 
 /-!
@@ -57,6 +59,8 @@ The König engine `nonempty_sections_of_compact_t2_cofiltered_system`
 `flexFactorTopology`, `IsLevelCompact.{compactSpace,t2Space}`; `layerUniversalNorms`,
 `mem_layerUniversalNorms` (`LayerUniversalNorms.lean`).  No new mathematics.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

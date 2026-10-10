@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflation
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.NormSnakeInputHomNegOne
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflation
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.NormSnakeInputHomNegOne
 
 
 
@@ -49,6 +51,8 @@ This is `class-formations-2-1-3-1-5-1-1-4-1-2-1-1-2-3-2-4-3-1-2-6-2-1-2` (piece 
 of the q-transition-compatibility proof-discharge).
 -/
 
+@[expose] public section
+
 open CategoryTheory Representation ContinuousCohomology TateCohomology
 
 namespace ClassFieldTheory
@@ -56,7 +60,7 @@ namespace ClassFieldTheory
 /-- `Fintype` from `Finite`, module-local: Mathlib's Tate API binds `[Fintype _]`, while this
 module binds `[Finite _]` (`port-source`'s signatures; replaces its file-level
 `attribute [local instance] Fintype.ofFinite`, PORT_STANDARD.md rule 1). -/
-private noncomputable local instance instFintypeOfFiniteTateLESBoundaryZeroSnakeDeflationKerMap
+noncomputable local instance instFintypeOfFiniteTateLESBoundaryZeroSnakeDeflationKerMap
     (α : Type*)
     [Finite α] : Fintype α :=
   Fintype.ofFinite α

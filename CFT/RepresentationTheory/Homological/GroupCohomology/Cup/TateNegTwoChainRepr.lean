@@ -2,13 +2,15 @@
 Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateComparison
+module
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.CochainDescent
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateComparison
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateConnectingReprNegTwo
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.CochainDescent
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateNegModel
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateConnectingReprNegTwo
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateNegModel
 
 
 /-!
@@ -36,6 +38,8 @@ Snake-free: no dimension-shift SES is used; the class equality is obtained from 
 `TateCohomology.homologyπ_tateCohomologyIsoGroupHomology_negTwo` and `homologyπ`
 naturality of the fixed chain comparison `tateComplexIsoLinearYoneda`.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

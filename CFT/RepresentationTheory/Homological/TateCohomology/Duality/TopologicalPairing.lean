@@ -3,32 +3,34 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.HomRep
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.ProfiniteAssembly
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.HomRep
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompact
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.ProfiniteAssembly
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.Axioms
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompact
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.InvMap
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.Axioms
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Tate
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.InvMap
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateProfiniteNormMult
+public import CFT.RepresentationTheory.Homological.ContCohomology.Tate
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ColimitBridge
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateProfiniteNormMult
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Colimit
+public import CFT.RepresentationTheory.Homological.ContCohomology.ColimitBridge
 
-import CFT.RepresentationTheory.Homological.ContCohomology.CupProfinite
+public import CFT.RepresentationTheory.Homological.ContCohomology.Colimit
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.Basic
+public import CFT.RepresentationTheory.Homological.ContCohomology.CupProfinite
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Tate
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.Basic
 
-import Mathlib.RepresentationTheory.Rep.Basic
-import Mathlib.Topology.Algebra.Category.ProfiniteGrp.Limits
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Tate
+
+public import Mathlib.RepresentationTheory.Rep.Basic
+public import Mathlib.Topology.Algebra.Category.ProfiniteGrp.Limits
 
 /-!
 # Part 10: level-compactness of `Hom(A,C)` and continuity of the pairing
@@ -94,6 +96,8 @@ generated. (When `A` is `ℤ`-free the `Hom` layers are finite too, by
   (`profinite-cohom:tate-profinite`).
 * Profinite groups : Mathlib `ProfiniteGrp`.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory ClassFieldTheory ContinuousCohomology
 open scoped TensorProduct

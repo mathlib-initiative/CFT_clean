@@ -1,14 +1,16 @@
 /-
 Chain interface for the Tate connecting map in the negative range.
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Tate
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.RestrictionHomologySequenceDelta
+public import CFT.RepresentationTheory.Homological.TateCohomology.Tate
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupCohomologyDelta
+public import CFT.RepresentationTheory.Homological.TateCohomology.RestrictionHomologySequenceDelta
 
-import Mathlib.Algebra.Homology.HomologySequenceLemmas
-import Mathlib.RepresentationTheory.Homological.GroupHomology.LongExactSequence
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupCohomologyDelta
+
+public import Mathlib.Algebra.Homology.HomologySequenceLemmas
+public import Mathlib.RepresentationTheory.Homological.GroupHomology.LongExactSequence
 
 /-!
 # Comparison of the Tate connecting map with `groupHomology.δ`
@@ -34,6 +36,8 @@ from the general restriction/`δ` compatibility
 `TateCohomology.restrictionShortExact_δ_restrictionHomologyIso` together with
 naturality of the snake connecting map (`δ_naturality`).
 -/
+
+@[expose] public section
 
 attribute [local instance] Fintype.ofFinite
 

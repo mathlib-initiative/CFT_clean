@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteSeamZeroDelta
+module
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteSeamZeroDelta
 
 
 /-!
@@ -46,6 +48,8 @@ step 2) is the implication form: `δ⁰ y = 0 ⇒ tateProfiniteδPSeamZero (brid
 -- blueprint.tex profinite-cohom:tate-les (seam i = 0)
 -- blueprint.tex profinite-cohom:topology (ii)
 -/
+
+@[expose] public section
 
 open CategoryTheory
 open scoped TensorProduct ChangeOfRings

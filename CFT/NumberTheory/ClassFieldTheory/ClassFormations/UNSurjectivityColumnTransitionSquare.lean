@@ -3,17 +3,19 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnBoundaryFlex
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNFlexibleFamily
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnBoundaryFlex
 
-import CFT.RepresentationTheory.Homological.ContCohomology.InvariantsLeftExact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNFlexibleFamily
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNDimShift
+public import CFT.RepresentationTheory.Homological.ContCohomology.InvariantsLeftExact
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.CriterionGeneral
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNDimShift
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.TwoOutOfThreeGeneral
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.CriterionGeneral
+
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.TwoOutOfThreeGeneral
 
 
 /-!
@@ -60,6 +62,8 @@ cross-group deflation-compatibility proof is deferred to the child task
 `unSurjColumnδFlex`, `unUnivNormFamily`, `unResidualFamily`,
 `UNFlexibleFamily.transition`, `TateCohomology.δ(_naturality)`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

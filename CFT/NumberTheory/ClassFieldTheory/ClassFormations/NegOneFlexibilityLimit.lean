@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationTransition
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DegreeZeroFlexibilityLimit
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationTransition
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DegreeZeroFlexibilityLimit
 
 
 /-!
@@ -48,6 +50,8 @@ identification: transport `flexibilityDiagram (-1) hi` across the per-layer isos
 `AddInvLim` model by the standard module-valued-limit cone (copied from
 `DegreeZeroFlexibilityLimit.lean`).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open ContinuousCohomology

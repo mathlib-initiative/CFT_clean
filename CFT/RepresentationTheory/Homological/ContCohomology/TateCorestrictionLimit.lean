@@ -3,31 +3,33 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.CorestrictionLimit
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Tate
+public import CFT.RepresentationTheory.Homological.ContCohomology.CorestrictionLimit
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HSideColimit
+public import CFT.RepresentationTheory.Homological.ContCohomology.Tate
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateChangeOfGroup
+public import CFT.RepresentationTheory.Homological.ContCohomology.HSideColimit
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateCohomologyZeroCoind
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateChangeOfGroup
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupIso
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateCohomologyZeroCoind
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateCorGroupIso
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupIso
 
-import CFT.RepresentationTheory.Homological.ContCohomology.DeflationCompatiblePair
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateCorGroupIso
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateCorInvariants
+public import CFT.RepresentationTheory.Homological.ContCohomology.DeflationCompatiblePair
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyDeflationTransitionBridgeCorLayer
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateCorInvariants
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateNegOneCorestriction
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyDeflationTransitionBridgeCorLayer
 
-import CFT.RepresentationTheory.Homological.ContCohomology.CoeffNormCoindBridge
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateNegOneCorestriction
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyCoindIsoCoinf
+public import CFT.RepresentationTheory.Homological.ContCohomology.CoeffNormCoindBridge
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyCoindIsoCoinf
 
 
 /-!
@@ -71,6 +73,8 @@ compatible-pair Tate group-relabeling isomorphism
 transition piece is redefined.
 -/
 
+@[expose] public section
+
 open CategoryTheory Rep Representation groupCohomology TateCohomology
 
 namespace ContinuousCohomology
@@ -79,7 +83,7 @@ namespace ContinuousCohomology
 -- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
 -- A named `local instance` is `instanceReducible`, so the statements below stay
 -- defeq-interchangeable with the `Fintype.ofFinite _` spelling (TechDebt.md Part II, rule 1 idiom).
-private noncomputable local instance instFintypeOfFiniteTateCorestrictionLimit (α : Type*)
+noncomputable local instance instFintypeOfFiniteTateCorestrictionLimit (α : Type*)
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

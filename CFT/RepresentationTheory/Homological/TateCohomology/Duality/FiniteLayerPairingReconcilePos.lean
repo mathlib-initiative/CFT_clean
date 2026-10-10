@@ -3,27 +3,29 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalDual
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPos
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalDual
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosApply
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPos
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryaginApply
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosApply
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCupTNAgreementPos
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryaginApply
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerDegOneInvMapBridge
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCupTNAgreementPos
 
-import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.InvTopGroupIsoZmodQZ
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerDegOneInvMapBridge
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerF2Collapse
+public import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.InvTopGroupIsoZmodQZ
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualClassModule
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerF2Collapse
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerPairingReconcileSlotsPos
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualClassModule
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerPairingResidualCollapseNonpos
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerPairingReconcileSlotsPos
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerPairingResidualCollapseNonpos
 
 
 /-!
@@ -97,6 +99,8 @@ deferred to the child subtree `dual-4-3-3-2-4-1`; see the task notes for the
 precise remaining obligations.
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits Rep Opposite
 open ContinuousCohomology (qCircleHom IsDiscrete IsFixedBy)
 open ClassFieldTheory
@@ -105,7 +109,7 @@ namespace TateCohomology
 
 /-- Module-local `Fintype` from `Finite` (replaces the blanket
 `attribute [local instance] Fintype.ofFinite`; `TechDebt.md` rule-1 recipe). -/
-private noncomputable local instance instFintypeOfFiniteFiniteLayerPairingReconcilePos (α : Type*)
+noncomputable local instance instFintypeOfFiniteFiniteLayerPairingReconcilePos (α : Type*)
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

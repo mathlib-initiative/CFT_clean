@@ -8,9 +8,11 @@ Authors: CFT contributors
 -- anchored by the kept-[Fintype] Foundations bridges CompleteResolutionTateBridge{Zero,NegOne};
 -- migrating it to [Finite]+ofFinite breaks those defeq consumers in-session (machine-checked
 -- 2026, TateCohomologyZero->CompleteResolutionTateBridgeZero:93,185). Collected by -6-4/-10 sweep.
-import CFT.RepresentationTheory.Homological.ContCohomology.TateNegOneShapiroReadOff
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateNegOneCounitShapiroInverse
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateNegOneShapiroReadOff
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateNegOneCounitShapiroInverse
 
 
 /-!
@@ -47,6 +49,8 @@ with that conjugated `.hom`.
   `homologyIsoOp (…) (-1)).hom` conjugated through the two degree-`(-1)`
   presentations.
 -/
+
+@[expose] public section
 
 open CategoryTheory Opposite
 open TateCohomology

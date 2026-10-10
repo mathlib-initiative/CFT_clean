@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreeUniversalNormCarrier
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreePresentation
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreeUniversalNormCarrier
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationTransition
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreePresentation
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationTransition
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreeNormKernelInjective
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompact
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreeNormKernelInjective
 
 
 /-!
@@ -65,6 +67,8 @@ degree `i = Int.negSucc n ≤ -2`).
 `groupHomology.map_congr`, `QuotientGroup.quotientQuotientEquivQuotient`, `resSymmResHom`,
 `infTransCoeffIso`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology TateCohomology
 

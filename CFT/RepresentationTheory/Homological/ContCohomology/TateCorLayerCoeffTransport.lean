@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.CorLayerCoeffTransport
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.DeflationCompatiblePair
+public import CFT.RepresentationTheory.Homological.ContCohomology.CorLayerCoeffTransport
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateDeflationRestrictionFinite
+public import CFT.RepresentationTheory.Homological.ContCohomology.DeflationCompatiblePair
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Homology
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateDeflationRestrictionFinite
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Homology
 
 
 /-!
@@ -74,6 +76,8 @@ The Shapiro *one-step-up* onto the induced module `(Ind_K C)_U` is then assemble
 -- (Route D, part (a): reusable ℤ-Tate one-step-up transport of coeffNorm)
 -/
 
+@[expose] public section
+
 open CategoryTheory Rep TateCohomology
 
 namespace ContinuousCohomology
@@ -84,7 +88,7 @@ universe u
 -- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
 -- A named `local instance` is `instanceReducible`, so the statements below stay
 -- defeq-interchangeable with the `Fintype.ofFinite _` spelling of the neighbouring modules.
-private noncomputable local instance instFintypeOfFiniteTateCorLayerCoeffTransport (α : Type*)
+noncomputable local instance instFintypeOfFiniteTateCorLayerCoeffTransport (α : Type*)
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

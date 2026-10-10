@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferential
+module
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalPlusMinus
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferential
+
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalPlusMinus
 
 
 /-!
@@ -37,6 +39,8 @@ This is the LHS normal form consumed by `cup-12-1-2-3-1-3`.
 
 * `groupCohomology.phiPlusMinus_d_single` — the LHS basis-tuple normal form above.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory
 

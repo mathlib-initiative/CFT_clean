@@ -3,23 +3,25 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.Basic
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Sylow
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.Basic
 
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
+public import CFT.RepresentationTheory.Homological.TateCohomology.Sylow
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ClosedSubgroupColimit
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
 
-import CFT.RepresentationTheory.Homological.ContCohomology.DiscreteContinuousComparison
+public import CFT.RepresentationTheory.Homological.ContCohomology.ClosedSubgroupColimit
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCohomologyTransport
+public import CFT.RepresentationTheory.Homological.ContCohomology.DiscreteContinuousComparison
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ClosedSubgroupTransport
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCohomologyTransport
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResFixedRep
+public import CFT.RepresentationTheory.Homological.ContCohomology.ClosedSubgroupTransport
 
-import CFT.RepresentationTheory.Homological.ContCohomology.SylowVanish
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResFixedRep
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.SylowVanish
 
 
 /-!
@@ -57,6 +59,8 @@ Both proofs are deferred: clause (1) to `triviality-2-2`, clause (2) to
 * `Rep.quotientToInvariants` — the fixed module `A^U` as a `G/U`-rep
   (`profinite-cohom:colim`, `profinite-cohom-1-1`).
 -/
+
+@[expose] public section
 
 open CategoryTheory TateCohomology
 

@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.CharacterDual
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Homology
+public import CFT.RepresentationTheory.Homological.ContCohomology.CharacterDual
 
-import Mathlib.RepresentationTheory.Homological.GroupHomology.Basic
-import Mathlib.Algebra.Homology.Opposite
-import Mathlib.Algebra.Homology.Additive
+public import CFT.RepresentationTheory.Homological.ContCohomology.Homology
+
+public import Mathlib.RepresentationTheory.Homological.GroupHomology.Basic
+public import Mathlib.Algebra.Homology.Opposite
+public import Mathlib.Algebra.Homology.Additive
 
 /-!
 # Part 7: `Hom(-, ℚ/ℤ)` commutes with homology (`Hⁱ(dual C) ≅ (Hᵢ C)*`)
@@ -56,6 +58,8 @@ commutation are deferred to the proof child `profinite-cohom-1-5-3-1-3-1`.
 and `HomologicalComplex.homologyOp` (Mathlib `Algebra.Homology.Opposite`), and
 `Functor.mapHomologicalComplex`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Limits
 

@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.RepresentationTheory.Homological.Resolution
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.Basic
-import Mathlib.RepresentationTheory.Invariants
-import Mathlib.CategoryTheory.Monoidal.Closed.Basic
-import Mathlib.Algebra.Homology.Opposite
-import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-import Mathlib.Algebra.Homology.Additive
-import Mathlib.RepresentationTheory.Homological.Resolution
-import Mathlib.CategoryTheory.Linear.Basic
+module
+
+public import Mathlib.RepresentationTheory.Homological.Resolution
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Basic
+public import Mathlib.RepresentationTheory.Invariants
+public import Mathlib.CategoryTheory.Monoidal.Closed.Basic
+public import Mathlib.Algebra.Homology.Opposite
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.Algebra.Homology.Additive
+public import Mathlib.RepresentationTheory.Homological.Resolution
+public import Mathlib.CategoryTheory.Linear.Basic
 
 /-!
 # Foundations: the standard resolution `X^•(G, A)` as a cochain complex of `Rep k G`
@@ -58,6 +60,8 @@ dependent child tasks (definitions/constructions built on `standardCochain`):
   fixed-point identification.
 * `Rep.invariantsFunctor k G` (Mathlib) — the `G`-invariants functor.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalClosed MonoidalCategory CategoryTheory.Limits
 

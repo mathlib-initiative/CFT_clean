@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.NakayamaMap
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Nakayama.InvGroupIso
+public import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.NakayamaMap
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Nakayama.InvGroupIso
 
 
 /-!
@@ -39,6 +41,8 @@ This file records:
   Assembled from `tateCohomologyResTopIso_naturality`, the sibling
   `inv_top_naturality`, and the `#⊤ᵢ = #Gᵢ` residue-cast coherence.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits groupCohomology
 open TateCohomology TateCohomology

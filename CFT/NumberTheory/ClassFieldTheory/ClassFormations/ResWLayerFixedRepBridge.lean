@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerUniversalNorms
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerUniversalNorms
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
 
 
 /-!
@@ -44,6 +46,8 @@ supplies, so that the downstream statement
 Pure transport: `Rep.quotientToInvariants` (Mathlib), `Rep.res`,
 `Subgroup.subgroupOf`, `OpenSubgroup.isClosed`.  No new mathematics.
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation ContinuousCohomology
 

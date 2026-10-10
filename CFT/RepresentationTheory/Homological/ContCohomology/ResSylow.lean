@@ -3,23 +3,25 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Sylow
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousRestriction
+public import CFT.RepresentationTheory.Homological.TateCohomology.Sylow
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Colimit
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousRestriction
 
-import CFT.RepresentationTheory.Homological.ContCohomology.JointSurjectivity
+public import CFT.RepresentationTheory.Homological.ContCohomology.Colimit
 
-import CFT.RepresentationTheory.Homological.ContCohomology.RestrictionColimit
+public import CFT.RepresentationTheory.Homological.ContCohomology.JointSurjectivity
 
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteGroupCohomology
+public import CFT.RepresentationTheory.Homological.ContCohomology.RestrictionColimit
 
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayerCoeffTrace
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteGroupCohomology
 
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayerResSquare
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayerCoeffTrace
 
-import Mathlib.CategoryTheory.Limits.ConcreteCategory.WithAlgebraicStructures
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayerResSquare
+
+public import Mathlib.CategoryTheory.Limits.ConcreteCategory.WithAlgebraicStructures
 
 /-!
 # `foundations:res-sylow`, profinite non-open Sylow case
@@ -77,6 +79,8 @@ an isomorphism onto the abstract apex). The live colimit input is
 `isColimit_finiteLayerCocone` (`Colimit.lean`); the proof child
 `foundations-13-3-4-2` should route through that.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep TopRep
 open ContinuousCohomology TateCohomology

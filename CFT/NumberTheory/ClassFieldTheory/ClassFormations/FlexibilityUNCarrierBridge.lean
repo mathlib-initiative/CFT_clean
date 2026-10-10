@@ -3,24 +3,26 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreeNormKernelDescent
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DegreeZeroFlexibility
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreeNormKernelDescent
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityResidualTransition
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DegreeZeroFlexibility
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualHomologyCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityResidualTransition
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualHomologyFibreSet
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualHomologyCompact
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityResidualTransitionFunctoriality
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ResidualHomologyFibreSet
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.Basic
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityResidualTransitionFunctoriality
 
-import Mathlib.CategoryTheory.Filtered.Basic
-import Mathlib.CategoryTheory.Category.Preorder
-import Mathlib.Topology.Category.TopCat.Limits.Konig
-import CFT.RepresentationTheory.Homological.ContCohomology.CompactTateLimitExact
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.Basic
+
+public import Mathlib.CategoryTheory.Filtered.Basic
+public import Mathlib.CategoryTheory.Category.Preorder
+public import Mathlib.Topology.Category.TopCat.Limits.Konig
+public import CFT.RepresentationTheory.Homological.ContCohomology.CompactTateLimitExact
 
 
 /-!
@@ -75,6 +77,8 @@ lifts to the UN carrier.  Coherence (i) is the cone law transported through the
 UN-side transition; vanishing (ii) is `h U` transported; recovery (iii) is
 `unInclusion` compatibility.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology TateCohomology
 

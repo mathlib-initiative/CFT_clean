@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Tate
+module
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.ChangeOfGroup
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Tate
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupIso
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.ChangeOfGroup
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupIso
 
 
 /-!
@@ -54,6 +56,8 @@ clause is the invariants-pairing compatibility of the relabeling, and its two
 deferred to the proof child.
 -/
 
+@[expose] public section
+
 open CategoryTheory MonoidalCategory TensorProduct
 
 namespace groupCohomology
@@ -72,7 +76,7 @@ variable {k : Type u} [CommRing k] {H₁ H₂ : Type u}
 -- `attribute [local instance] Fintype.ofFinite`); those are retired in favour of Mathlib's
 -- root `tateCohomology(Functor)`, which take `[Fintype _]`.  A named `local instance` supplies the
 -- same `Fintype.ofFinite` datum (idiom of `CFT/Foundations/TateGroupIso.lean`).
-private noncomputable local instance instFintypeOfFiniteLocal (α : Type*) [Finite α] : Fintype α :=
+noncomputable local instance instFintypeOfFiniteLocal_RepresentationTheory_Homological_GroupCohomology_Cup_TateGroupIso (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 
 /-- **The group-relabeling of a coefficient pairing.**  For a group isomorphism

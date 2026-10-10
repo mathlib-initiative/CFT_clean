@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosBoundary
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimaryDeltaF2
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosBoundary
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.SeamZeroDeltaLadderRung
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimaryDeltaF2
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.SeamZeroDeltaLadderRung
 
 
 /-!
@@ -69,6 +71,8 @@ trivializing subgroup `UD`/`hD` and no blanket `hExt` — exactly the data the
 Faithful to `blueprint.tex` `dual:abstract`(ii) Step 3 /
 `prop:profinite-cup-compat-divisible-pos`(v'-β).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open ClassFieldTheory ContinuousCohomology

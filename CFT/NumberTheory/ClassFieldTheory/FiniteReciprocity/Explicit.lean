@@ -3,25 +3,27 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Nakayama.SplittingModule
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Nakayama.Theorem
+public import CFT.RepresentationTheory.Homological.TateCohomology.Nakayama.SplittingModule
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Nakayama.TensorSes
+public import CFT.RepresentationTheory.Homological.TateCohomology.Nakayama.Theorem
 
-import CFT.RepresentationTheory.Homological.TateCohomology.HMinusTwo
+public import CFT.RepresentationTheory.Homological.TateCohomology.Nakayama.TensorSes
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateConnectingReprNeg
+public import CFT.RepresentationTheory.Homological.TateCohomology.HMinusTwo
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateConnectingReprNegTwo
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateConnectingReprNeg
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupCohomologyDelta
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateConnectingReprNegTwo
 
-import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.NakayamaMap
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupCohomologyDelta
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.SubmoduleFree
+public import CFT.NumberTheory.ClassFieldTheory.FiniteReciprocity.NakayamaMap
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateExplicit
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.SubmoduleFree
+
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateExplicit
 
 
 /-!
@@ -47,6 +49,8 @@ column sum, i.e. `Σ_τ c(τ, σ) ∈ Cᴳ` (the "separate lemma" of
 relation (Mathlib `groupCohomology.mem_cocycles₂_def`).
 -/
 
+@[expose] public section
+
 open Finset groupCohomology CategoryTheory CategoryTheory.Limits MonoidalCategory
 
 namespace ClassFieldTheory
@@ -54,7 +58,7 @@ namespace ClassFieldTheory
 -- The source carried a file-level `attribute [local instance] Fintype.ofFinite`, which the port
 -- standard (rule 1) forbids; a named `local instance` is `instanceReducible`, so the statements
 -- stay defeq-interchangeable with the `Fintype.ofFinite _` spelling (TechDebt.md §21).
-private noncomputable local instance instFintypeOfFiniteExplicit (α : Type*) [Finite α] :
+noncomputable local instance instFintypeOfFiniteExplicit (α : Type*) [Finite α] :
     Fintype α :=
   Fintype.ofFinite α
 

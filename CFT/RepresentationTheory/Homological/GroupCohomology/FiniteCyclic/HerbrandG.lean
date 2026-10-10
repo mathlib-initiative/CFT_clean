@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.GroupCohomology.FiniteCyclic.Herbrand
+module
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.FiniteCyclic.Periodicity
+public import CFT.RepresentationTheory.Homological.GroupCohomology.FiniteCyclic.Herbrand
+
+public import CFT.RepresentationTheory.Homological.GroupCohomology.FiniteCyclic.Periodicity
 
 
 /-!
@@ -38,6 +40,8 @@ Proofs of the three theorems are deferred to the follow-up tasks `cyclic-8-1`
 (identity), `cyclic-8-2` (multiplicativity) and `cyclic-8-3` (finite corollary).
 -/
 
+@[expose] public section
+
 open CategoryTheory MonoidalCategory
 
 namespace groupCohomology
@@ -47,7 +51,7 @@ open TateCohomology
 /-- `Fintype` from `Finite`, module-local: Mathlib's Tate API and the finite sums `∑ g : G` bind
 `[Fintype G]` while this module works with `[Finite G]` (replaces a file-level
 `attribute [local instance]`). -/
-private noncomputable local instance instFintypeOfFiniteCyclicHerbrandG (α : Type*) [Finite α] :
+noncomputable local instance instFintypeOfFiniteCyclicHerbrandG (α : Type*) [Finite α] :
     Fintype α :=
   Fintype.ofFinite α
 

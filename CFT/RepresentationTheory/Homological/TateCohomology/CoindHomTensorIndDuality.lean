@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridgeCoind
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.FreeTensorHomDualityNaturality
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridgeCoind
 
-import CFT.RepresentationTheory.Homological.TateCohomology.RestrictedFree
+public import CFT.RepresentationTheory.Homological.TateCohomology.FreeTensorHomDualityNaturality
 
-import Mathlib.RepresentationTheory.FiniteIndex
+public import CFT.RepresentationTheory.Homological.TateCohomology.RestrictedFree
+
+public import Mathlib.RepresentationTheory.FiniteIndex
 
 /-!
 # Foundations: the coind Hom-duality vs. the ind/tensor-coinvariants Shapiro transport on a
@@ -39,6 +41,8 @@ standard-complex-free core of the degree-`n` chains leaf of
 `dualHomChainsXIso_hom_eq_freeTensorHomDuality` (`DualHomChainsFreeDuality.lean`) and the
 naturality of `resCoindYonedaIso` in the `G`-module are applied.
 -/
+
+@[expose] public section
 
 open CategoryTheory Opposite Finsupp
 

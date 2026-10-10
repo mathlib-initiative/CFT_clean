@@ -2,7 +2,9 @@
 Copyright (c) 2024 ff-core. All rights reserved.
 Released under Apache 2.0 license.
 -/
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateCupCochainDefs
+module
+
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateCupCochainDefs
 
 
 /-!
@@ -33,6 +35,8 @@ Main results (all sorry-free):
 blueprint.tex `cup:tate` (first sentence) — second-slot cocycle-class chain
 representative, underlying-cochain form.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

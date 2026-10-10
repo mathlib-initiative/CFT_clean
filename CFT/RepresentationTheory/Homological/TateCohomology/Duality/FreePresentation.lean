@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNSyzygy
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerShortExact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNSyzygy
 
-import Mathlib.RepresentationTheory.Rep.Res
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerShortExact
+
+public import Mathlib.RepresentationTheory.Rep.Res
 
 /-!
 # `G`-equivariant f.g. `ℤ`-free presentation of a discrete f.g. module (dual-4-4 input)
@@ -58,6 +60,8 @@ The construction descends to the finite quotient `H = G ⧸ U₀`:
 * `TateCohomology.exists_profiniteFreePresentation` — existence of such a
   presentation for every finitely generated discrete `A`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep Representation
 open ContinuousCohomology ClassFieldTheory

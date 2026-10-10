@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualASideLeg
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosResidualASideMatch
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposResidualASideLeg
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNPosResidualASideMatch
 
 
 /-!
@@ -45,6 +47,8 @@ direction `(infTransEquiv U U).symm ↦ infTransEquiv U U`) plus
 (both `⟦⟦g⟧⟧ ↦ ⟦g⟧`), and the coefficient isos `infTransCoeffIso A U U` and
 `cofinalResidualLayerCollapseIso A U` are both identity on underlying `A`-vectors.
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Opposite ContinuousCohomology
 open TateCohomology (tateCohomologyIsoGroupCohomology)
@@ -86,7 +90,7 @@ section DegreeCast
 -- standard (rule 1) forbids. A named `local instance` is `instanceReducible`, so the statement
 -- stays defeq-interchangeable with the `Fintype.ofFinite _` spelling of
 -- `tateCohomologyIsoOfCompatiblePair`.
-private noncomputable local instance instFintypeOfFiniteNTNonposResidualASideReconcile
+noncomputable local instance instFintypeOfFiniteNTNonposResidualASideReconcile
     (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

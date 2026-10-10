@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResContShiftLayerSES
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResContShiftLayerDelta
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResContShiftLayerSES
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInducedLayerAcyclic
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResContShiftLayerDelta
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ChangeCompat
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInducedLayerAcyclic
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.ChangeCompat
 
 
 /-!
@@ -55,6 +57,8 @@ parent `triviality-2-3-1-1-1-3-1-1-1-3-1-1-2-1-4-3`.
 
 -- blueprint.tex foundations:les / foundations:dim-shift (contShiftUp-side layer δ NatIso)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits ContinuousCohomology
 

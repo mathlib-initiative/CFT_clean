@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeMixed
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnake
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeMixed
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnake
 
 
 /-!
@@ -58,6 +60,8 @@ We reuse `normSnakeInputUN`, `normVertUN`, `unSnakeδRaw`
 and `ShortComplex.SnakeInput.naturality_δ` (Mathlib), mirroring the whole-layer
 template `ContinuousCohomology.normSnakeHom` (`NormSnakeDeflation.lean:151`).
 -/
+
+@[expose] public section
 
 open CategoryTheory Limits Representation ContinuousCohomology
 

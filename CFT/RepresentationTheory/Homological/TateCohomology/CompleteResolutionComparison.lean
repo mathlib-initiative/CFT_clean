@@ -4,10 +4,12 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
 -- Route-P-justified [Fintype] residual: see gate p15-finite-refactor-1-2-gate (2026-07-25).
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolution
+module
 
-import Mathlib.RepresentationTheory.Rep.Iso
-import Mathlib.LinearAlgebra.FreeModule.Basic
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolution
+
+public import Mathlib.RepresentationTheory.Rep.Iso
+public import Mathlib.LinearAlgebra.FreeModule.Basic
 
 /-!
 # Foundations: the comparison theorem for complete `k[H]`-resolutions
@@ -45,6 +47,8 @@ The two theorems are stated here and their proofs are deferred to dedicated
 grandchildren (`foundations-10-1-3-1-1-1-2-1` and `-2-2`); this is the hard
 homological-algebra core and each direction is worker-sized on its own.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

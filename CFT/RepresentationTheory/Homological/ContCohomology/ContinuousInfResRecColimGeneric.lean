@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResRecColim
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResErrorLayerColimGeneric
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResRecColim
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResErrorLayerColimGeneric
 
 
 /-!
@@ -39,6 +41,8 @@ At `sys := fixedRepCoeffSystem U A` the produced epi reduces to the existing
 `exists_epi_errorLayer_groupCohomology_layerKerInfLeft A U m` via the
 identification isos `errorLayerΦ_fixedRep_iso` and `layerKerInfLeftΦ_fixedRep_iso`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 

@@ -3,14 +3,16 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.RingTheory.Flat.Basic
-import CFT.RepresentationTheory.Homological.TateCohomology
+module
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.Basic
+public import Mathlib.RingTheory.Flat.Basic
+public import CFT.RepresentationTheory.Homological.TateCohomology
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.SubmoduleFree
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.Basic
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.TorTorsion
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.SubmoduleFree
+
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.TorTorsion
 
 
 /-!
@@ -66,6 +68,8 @@ Neither hypothesis is weakened here.
 * the abelian-category kernel/cokernel machinery of `Rep.{0} ℤ G` and
   `CategoryTheory.ShortComplex.ShortExact`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Limits MonoidalCategory
 

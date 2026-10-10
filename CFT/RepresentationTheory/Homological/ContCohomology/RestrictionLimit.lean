@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Colimit
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup
+public import CFT.RepresentationTheory.Homological.ContCohomology.Colimit
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup
 
 
 /-!
@@ -54,6 +56,8 @@ Mathlib's `Rep.quotientToInvariants`;
 the group homomorphism `H/(H∩U) →* G/U` is `QuotientGroup.map` over the inclusion
 `H.subtype`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation groupCohomology
 

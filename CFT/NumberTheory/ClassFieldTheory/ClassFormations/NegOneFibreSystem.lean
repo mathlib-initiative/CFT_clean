@@ -3,14 +3,16 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.CategoryTheory.Filtered.Basic
-import Mathlib.CategoryTheory.Category.Preorder
-import Mathlib.Topology.Category.TopCat.Limits.Konig
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityProduct
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNFibreSystem
+public import Mathlib.CategoryTheory.Filtered.Basic
+public import Mathlib.CategoryTheory.Category.Preorder
+public import Mathlib.Topology.Category.TopCat.Limits.Konig
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityProduct
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormLimits
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNFibreSystem
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNormLimits
 
 
 /-!
@@ -58,6 +60,8 @@ carrying the norm transition must use the non-dual order so that `V ≤ U` maps
 * Per-object König inputs: `negOneFibreFunctor_obj_nonempty`,
   `negOneFibreFunctor_obj_compactSpace`, `negOneFibreFunctor_obj_t2Space`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

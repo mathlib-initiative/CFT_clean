@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Colimit
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.JointSurjectivity
+public import CFT.RepresentationTheory.Homological.ContCohomology.Colimit
 
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerAnnihilation
+public import CFT.RepresentationTheory.Homological.ContCohomology.JointSurjectivity
 
-import Mathlib.GroupTheory.Torsion
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerAnnihilation
+
+public import Mathlib.GroupTheory.Torsion
 
 /-!
 # Part 7: torsion of profinite cohomology
@@ -51,6 +53,8 @@ Note that **no finiteness of `Hⁿ(G, A)` itself is claimed** — the supplement
 statement only exposes `Hⁿ(G, A)` as a colimit of the (assumed finite) layers,
 matching the blueprint exactly.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep groupCohomology
 

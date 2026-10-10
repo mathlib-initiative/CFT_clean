@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestriction
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroDesc
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestriction
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroDesc
 
 
 /-!
@@ -58,6 +60,8 @@ resolution coordinate `y` is discarded and Shapiro reads off the genuine
 
 -- blueprint.tex foundations:shapiro (Prop 1.13); profinite-cohom:functor-limit (b)
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation Finsupp TensorProduct
 

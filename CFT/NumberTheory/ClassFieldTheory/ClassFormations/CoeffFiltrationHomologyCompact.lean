@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreeNormImageFactor
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.WholeLayerHomologyCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreeNormImageFactor
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreeNormKernelThread
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.WholeLayerHomologyCompact
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.WholeLayerCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreeNormKernelThread
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TransportTermContinuity
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.WholeLayerCompact
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TransportTermContinuity
 
 
 /-!
@@ -58,6 +60,8 @@ No hypothesis on `A` is strengthened beyond `[IsLevelCompact A]` /
 `[CompactSpace G]`: closedness is a *fact* proved from level-compactness, not a
 premise.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

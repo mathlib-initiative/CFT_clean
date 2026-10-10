@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.FiniteRepZeroModelCochain
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Tate
+public import CFT.RepresentationTheory.Homological.TateCohomology.FiniteRepZeroModelCochain
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Tate
 
 
 /-!
@@ -40,6 +42,8 @@ so the `k → ℤ` and universe transfer combine as in the cochain case.
 Deliverables B (Tate) + C (Tate) + final bundle of
 `class-formations-un-residual-source-layer-cohtrivial-1-1-3-2`.
 -/
+
+@[expose] public section
 
 -- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary.

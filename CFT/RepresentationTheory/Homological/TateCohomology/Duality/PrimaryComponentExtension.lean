@@ -3,12 +3,14 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.GroupTheory.Torsion
-import Mathlib.LinearAlgebra.Projection
-import Mathlib.Data.Nat.Factorization.Basic
-import Mathlib.RingTheory.Coprime.Lemmas
-import Mathlib.Tactic.LinearCombination
-import CFT.RepresentationTheory.Homological.TateCohomology.SylowTransfer
+module
+
+public import Mathlib.GroupTheory.Torsion
+public import Mathlib.LinearAlgebra.Projection
+public import Mathlib.Data.Nat.Factorization.Basic
+public import Mathlib.RingTheory.Coprime.Lemmas
+public import Mathlib.Tactic.LinearCombination
+public import CFT.RepresentationTheory.Homological.TateCohomology.SylowTransfer
 
 
 /-!
@@ -32,6 +34,8 @@ Statement is generic in the target `AddCommGroup T`: it only uses additivity of 
 (no divisibility of the target), so it applies to `QModZd` in
 `CFT/Duality/GeneralBijectivityNonposPrimary.lean`.
 -/
+
+@[expose] public section
 -- blueprint.tex dual:abstract (ii) Step 3 (i≤0 p-primary target character extension, divisible)
 
 namespace TateCohomology.PrimaryComponentExtension

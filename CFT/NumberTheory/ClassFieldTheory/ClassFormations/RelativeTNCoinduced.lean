@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Induced
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShift
+public import CFT.RepresentationTheory.Homological.TateCohomology.Induced
 
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
+public import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShift
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
 
 
 /-!
@@ -46,6 +48,8 @@ f.g. `ℤ`-free module with *nontrivial residual `N`-action*, and `Hom(A,D)` is
 **not** induced; here `P` is *free over `ℤ[Γ]`*, so its Hom module is genuinely
 coinduced/induced and the whole obstruction disappears.
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep TateCohomology
 -- `ContinuousCohomology.fixedRep` was retired in favour of Mathlib's

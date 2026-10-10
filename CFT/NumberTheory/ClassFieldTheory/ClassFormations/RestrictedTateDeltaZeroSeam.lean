@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.TateDeltaNegOneSeam
+module
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateDeltaNegOneSeam
 
 
 /-!
@@ -31,6 +33,8 @@ leg.  The assembly child couples the two instances (over `G/V` and `G/U`) throug
 the change-of-group naturality of the norm-cokernel transition.
 -/
 
+@[expose] public section
+
 universe u
 
 open CategoryTheory CategoryTheory.Limits
@@ -47,7 +51,7 @@ variable {T : ShortComplex (Rep k G)}
 -- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
 -- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
 -- the neighbouring modules (same idiom as `CFT/ProfiniteCohomology/TateDeltaNegOneSeam.lean`).
-private noncomputable local instance instFintypeOfFiniteRestrictedTateDeltaZeroSeam (α : Type*)
+noncomputable local instance instFintypeOfFiniteRestrictedTateDeltaZeroSeam (α : Type*)
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

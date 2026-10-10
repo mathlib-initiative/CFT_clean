@@ -3,17 +3,19 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.DiscreteContinuousMap
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
 
-import Mathlib.Topology.ContinuousMap.Algebra
-import Mathlib.Topology.Algebra.Group.Basic
-import Mathlib.Topology.Algebra.ClopenNhdofOne
-import Mathlib.RepresentationTheory.Rep.Iso
-import Mathlib.CategoryTheory.Action.Limits
-import Mathlib.CategoryTheory.Abelian.Basic
-import Mathlib.Algebra.Homology.ShortComplex.ShortExact
+public import CFT.RepresentationTheory.Homological.ContCohomology.DiscreteContinuousMap
+
+public import Mathlib.Topology.ContinuousMap.Algebra
+public import Mathlib.Topology.Algebra.Group.Basic
+public import Mathlib.Topology.Algebra.ClopenNhdofOne
+public import Mathlib.RepresentationTheory.Rep.Iso
+public import Mathlib.CategoryTheory.Action.Limits
+public import Mathlib.CategoryTheory.Abelian.Basic
+public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
 
 /-!
 # Part 7: the continuous coinduced module and the continuous dimension shift
@@ -52,6 +54,8 @@ left translation `τ ↦ σ⁻¹ τ` (topological group), and `A.ρ σ` (continu
 a discrete space). `Rep k G` is abelian (`Action` of `ModuleCat`), so the
 cokernel defining `contShiftUp` exists.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits ContinuousMap
 

@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.CorLayerCoinvShortComplex
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TransportTailNormalForm
+public import CFT.RepresentationTheory.Homological.ContCohomology.CorLayerCoinvShortComplex
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
+public import CFT.RepresentationTheory.Homological.ContCohomology.TransportTailNormalForm
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ShapiroHomologyDelta
+public import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.ShapiroHomologyDelta
 
 
 /-!
@@ -50,6 +52,8 @@ import closure).  None imports `CorLayerCoeffTransport`.
 
 -- blueprint.tex profinite-cohom:functor-limit (b) (coinvariants side tail, single-step δ)
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep TateCohomology
 

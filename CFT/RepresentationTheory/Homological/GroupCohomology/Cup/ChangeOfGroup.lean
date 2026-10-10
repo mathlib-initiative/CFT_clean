@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Cohomology
+module
+
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Cohomology
 
 
 /-!
@@ -30,6 +32,8 @@ and `fB` (`groupCohomology.cupCoeff`).
 * `groupCohomology.cupH_map` — change-of-group naturality of `cupH`:
   `cupH A' B' p q (map φ fA p x) (map φ fB q y) = map φ (cupCoeff …) (p+q) (cupH A B p q x y)`.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory TensorProduct
 open groupCohomology _root_.groupCohomology.inhomogeneousCochains

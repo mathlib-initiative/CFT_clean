@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.SeamCompactLayer
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CompactPSylowLift
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.SeamCompactLayer
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylowRetraction
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CompactPSylowLift
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteTopologyLC
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylowRetraction
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteTopologyLC
 
 
 /-!
@@ -73,6 +75,8 @@ through the chain (see the follow-up task on the upstream lift-datum threading).
 We therefore state the lemma faithfully with the base lift `a` as a hypothesis; it
 determines `c₀ := ρ a` via the descent identity.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
 

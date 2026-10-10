@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportNaturality
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportColimitHomologyIdentify
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportNaturality
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportColimitHomologyIdentify
 
 
 /-!
@@ -52,6 +54,8 @@ The substance is decomposed into two focused children:
   cohomology (which commutes with the filtered colimit over `U`) to prove the
   surjectivity statement below.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep
 

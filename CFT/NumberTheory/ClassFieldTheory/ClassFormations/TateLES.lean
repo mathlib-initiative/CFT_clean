@@ -3,21 +3,23 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESDefs
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESDefs
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNorms
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompact
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationTransition
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UniversalNorms
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityNormImage
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationTransition
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityNegOneCompatSquare
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityNormImage
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityEpiFibreSystem
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityNegOneCompatSquare
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Tate
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityEpiFibreSystem
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Tate
 
 
 /-!
@@ -38,6 +40,8 @@ level-compactness hypothesis on `A` is carried by `IsLevelCompact A`.
 The proof splits `i ≤ -1` into `i = -1` and `i ≤ -2` and inverts the comparison map
 `FlexibleFamily.flexibilityComparison`, an isomorphism in each case.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open ContinuousCohomology

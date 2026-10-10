@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposLimitLeg
+module
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NakayamaTateNonposLimitLeg
 
 
 /-!
@@ -31,6 +33,8 @@ subsystem); A and i stay general (A f.g. ℤ-free discrete, i ≤ 0).  No new ax
 
 blueprint.tex: cf:nakayama-tate-profinite (`\label{cf:nakayama-tate-profinite}`).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep Opposite ContinuousCohomology
 

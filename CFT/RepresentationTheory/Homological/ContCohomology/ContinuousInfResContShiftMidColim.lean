@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResContShiftFinalNatIso
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResDimShiftSES
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResContShiftFinalNatIso
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResDimShiftSES
 
 
 /-!
@@ -48,6 +50,8 @@ middle cohomology colimit consumed by the SES-`(a)`/`(b)` reduction.
 
 -- blueprint.tex foundations:les / foundations:dim-shift / foundations:inf-res (Prop. 1.29)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits ContinuousCohomology
 

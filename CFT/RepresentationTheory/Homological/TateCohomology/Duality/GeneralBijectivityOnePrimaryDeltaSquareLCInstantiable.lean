@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityOnePrimaryDeltaSquare
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DualPreContinuity
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityOnePrimaryDeltaSquare
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityLadder
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DualPreContinuity
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.UNSurjHypProvider
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityLadder
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.UNSurjHypProvider
 
 
 /-!
@@ -41,6 +43,8 @@ The dual-side level-compact witnesses are supplied by the canonical providers:
 `ladderSquare2One_example` typechecks iff `ladderSquare2One_lc` accepts this data;
 its very elaboration is the guarantee.  The full five-lemma wiring lives in
 `dual-5-3-1-1`; this check only certifies the interface. -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open ClassFieldTheory ContinuousCohomology Representation

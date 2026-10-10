@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+module
+
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 
 /-!
 # For Mathlib: homology maps in the explicit module presentation
@@ -24,6 +26,8 @@ cycle `z` to the class of `φ.τ₂ z` (`moduleCatHomologyIso_hom_homologyMap_mk
 
 **Delete this file when the bump containing the PR lands.**
 -/
+
+@[expose] public section
 
 namespace CategoryTheory.ShortComplex
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyMackeySides
+module
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyMackeySides
 
 
 /-!
@@ -43,6 +45,8 @@ restriction / Shapiro, group-relabel iso, coefficient inclusion) each pushed thr
 
 -- blueprint.tex profinite-cohom:functor-limit (b) (base-degree invariants Mackey side)
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation
 

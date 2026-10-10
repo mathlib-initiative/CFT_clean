@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Nakayama.Theorem
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology
+public import CFT.RepresentationTheory.Homological.TateCohomology.Nakayama.Theorem
+
+public import CFT.RepresentationTheory.Homological.TateCohomology
 
 
 /-!
@@ -53,6 +55,8 @@ The genuinely-assembled composites (`tateZeroEvalIso`, `tateZeroNormIso`, `rho`,
   (`CFT/Foundations/HMinusTwo.lean`, `DimensionShift.lean`);
 * `groupCohomology.H1IsoOfIsTrivial`, Mathlib `CharacterModule` / Pontryagin.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory TateCohomology groupCohomology
 

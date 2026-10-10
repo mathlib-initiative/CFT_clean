@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnBoundaryCone
+module
 
-import Mathlib.CategoryTheory.Limits.Final
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnBoundaryCone
+
+public import Mathlib.CategoryTheory.Limits.Final
 
 /-!
 # Part 9: the cofinality bridge for the faithful `\UN` `δⁿ` boundary cone
@@ -53,6 +55,8 @@ This module provides:
 `UNFlexibleFamily.flexibilityDiagram`/`flexibilityLimit`/`flexibilityLimitπ`,
 `CategoryTheory.zigzag_isConnected`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
 

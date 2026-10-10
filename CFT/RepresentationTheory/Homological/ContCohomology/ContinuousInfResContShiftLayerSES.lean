@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInvariantsShortExact
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResDiagram
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInvariantsShortExact
 
-import CFT.RepresentationTheory.Homological.ContCohomology.RepForgetExact
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResDiagram
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.RepForgetExact
 
 
 /-!
@@ -53,6 +55,8 @@ inclusions `B^V ↪ B^{V'}` (for `V' ≤ V`) as transition maps.
 
 -- blueprint.tex foundations:les / foundations:dim-shift (contShiftUp-side layer SES, functorial)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits ContinuousCohomology
 

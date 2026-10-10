@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.RepresentationTheory.Homological.TateCohomology.Basic
-import Mathlib.RepresentationTheory.Rep.Basic
-import Mathlib.Algebra.Homology.Homotopy
+module
+
+public import Mathlib.RepresentationTheory.Homological.TateCohomology.Basic
+public import Mathlib.RepresentationTheory.Rep.Basic
+public import Mathlib.Algebra.Homology.Homotopy
 
 /-!
 # Foundations: the abstract notion of a complete `ℤ[H]`-resolution of `ℤ`
@@ -52,6 +54,8 @@ task `notes` and the follow-up task `foundations-10-1-3-1-1-1-1-1`.
 * `TateCohomology.CompleteResolution k H` — a complete `k[H]`-resolution of the
   trivial module `k` (used with `k = ℤ`), for a finite group `H`.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

@@ -2,20 +2,22 @@
 Copyright (c) 2026 CFT Phase 1 formalization. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import Mathlib.Algebra.Homology.QuasiIso
-import Mathlib.Algebra.Homology.HomotopyCofiber
-import Mathlib.Algebra.Homology.HomologySequenceLemmas
-import Mathlib.Algebra.Homology.TotalComplex
-import Mathlib.Algebra.Homology.TotalComplexSymmetry
-import Mathlib.Algebra.Homology.Single
-import Mathlib.Algebra.Homology.SingleHomology
-import Mathlib.Algebra.Homology.ComplexShapeSigns
-import Mathlib.Algebra.Homology.Embedding.StupidTrunc
-import Mathlib.Algebra.Homology.Embedding.Extend
-import Mathlib.Algebra.Homology.Embedding.ExtendHomology
-import Mathlib.Algebra.Homology.HomologicalComplexAbelian
-import Mathlib.Algebra.Category.ModuleCat.Abelian
-import Mathlib.Algebra.Category.ModuleCat.Colimits
+module
+
+public import Mathlib.Algebra.Homology.QuasiIso
+public import Mathlib.Algebra.Homology.HomotopyCofiber
+public import Mathlib.Algebra.Homology.HomologySequenceLemmas
+public import Mathlib.Algebra.Homology.TotalComplex
+public import Mathlib.Algebra.Homology.TotalComplexSymmetry
+public import Mathlib.Algebra.Homology.Single
+public import Mathlib.Algebra.Homology.SingleHomology
+public import Mathlib.Algebra.Homology.ComplexShapeSigns
+public import Mathlib.Algebra.Homology.Embedding.StupidTrunc
+public import Mathlib.Algebra.Homology.Embedding.Extend
+public import Mathlib.Algebra.Homology.Embedding.ExtendHomology
+public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
+public import Mathlib.Algebra.Category.ModuleCat.Abelian
+public import Mathlib.Algebra.Category.ModuleCat.Colimits
 
 /-!
 # Acyclic assembly: degreewise quasi-iso ⇒ total-complex edge quasi-iso
@@ -51,6 +53,8 @@ conclusion is that the assembled edge map `e : K ⟶ D.total (up ℕ)` is itself
 
 Both proofs are genuine developments deferred to their own proof children.
 -/
+
+@[expose] public section
 
 open CategoryTheory Category Limits HomologicalComplex ComplexShape
 
@@ -1605,7 +1609,7 @@ complementary summand `B` (via `biprod.snd`/`biprod.inr`). -/
     rw [← Category.assoc, Limits.kernel.lift_ι, Limits.biprod.inr_snd]
 
 /-- The kernel subcomplex `ker(πK)` is a zero object in degree `0`. -/
-private lemma isZero_augmentedTotalSES_X₁_zero
+lemma isZero_augmentedTotalSES_X₁_zero
     (D : HomologicalComplex₂ (ModuleCat.{v} k) (ComplexShape.up ℕ) (ComplexShape.up ℕ))
     [D.HasTotal (ComplexShape.up ℕ)]
     (K : CochainComplex (ModuleCat.{v} k) ℕ)
@@ -1627,7 +1631,7 @@ private lemma isZero_augmentedTotalSES_X₁_zero
 extension `(D.total)⟦1⟧`: a zero object in degree `0`, and in degree `m+1` the
 kernel of `πK.f (m+1) = augmentedTotalXIsoSucc ≫ biprod.fst`, i.e. the
 `(D.total).X m` summand (`biprod.inr`), matched with `extendXIso`. -/
-@[irreducible] private noncomputable def augmentedTotalSES_X₁_extendComponentIso
+@[irreducible] noncomputable def augmentedTotalSES_X₁_extendComponentIso
     (D : HomologicalComplex₂ (ModuleCat.{v} k) (ComplexShape.up ℕ) (ComplexShape.up ℕ))
     [D.HasTotal (ComplexShape.up ℕ)]
     (K : CochainComplex (ModuleCat.{v} k) ℕ)
@@ -1663,7 +1667,7 @@ kernel of `πK.f (m+1) = augmentedTotalXIsoSucc ≫ biprod.fst`, i.e. the
 closed under the total differential (vertical `(D.X p).d` and horizontal
 `augmentedBicomplexHom` keep `i ≥ 1`), which is exactly the differential of
 `(D.total).extend natShiftEmbedding`. -/
-private lemma augmentedTotalSES_X₁_extendComponent_comm
+lemma augmentedTotalSES_X₁_extendComponent_comm
     (D : HomologicalComplex₂ (ModuleCat.{v} k) (ComplexShape.up ℕ) (ComplexShape.up ℕ))
     [D.HasTotal (ComplexShape.up ℕ)]
     (K : CochainComplex (ModuleCat.{v} k) ℕ)
@@ -2418,7 +2422,12 @@ private lemma augmentedTotalSES_X₁_extendComponentIso_succ_comp_extendXIso
     = (Limits.kernel.ι (augmentedTotalπK D K ν hcoh)).f (n + 1) :=
     Limits.kernelComparison_comp_ι (augmentedTotalπK D K ν hcoh)
       (HomologicalComplex.eval (ModuleCat.{v} k) (ComplexShape.up ℕ) (n + 1))
-  rw [kernelBiprodFstIso_hom, Limits.kernelIsIsoComp_hom, Limits.kernel.lift_ι_assoc,
+  -- `erw` (defeq up to default transparency) rather than `rw` (syntactic): under
+  -- `@[expose] public section` the instance arguments of `kernelBiprodFstIso` synthesized inside
+  -- the now-exposed surrounding defs differ from the lemma's canonical instances, so the folded
+  -- `@[simps!]` lemma LHS no longer unifies at `rw`'s reducible transparency.
+  erw [kernelBiprodFstIso_hom]
+  rw [Limits.kernelIsIsoComp_hom, Limits.kernel.lift_ι_assoc,
     Limits.PreservesKernel.iso_hom]
   simp only [← Category.assoc]
   rw [hcmp]

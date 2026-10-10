@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.CohomologyUniverseTransfer
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Tate
+public import CFT.RepresentationTheory.Homological.TateCohomology.CohomologyUniverseTransfer
 
-import Mathlib.Algebra.Module.Shrink
-import Mathlib.Algebra.Group.Shrink
-import Mathlib.RepresentationTheory.Rep.Res
+public import CFT.RepresentationTheory.Homological.TateCohomology.Tate
+
+public import Mathlib.Algebra.Module.Shrink
+public import Mathlib.Algebra.Group.Shrink
+public import Mathlib.RepresentationTheory.Rep.Res
 
 /-!
 # Foundations: the Type-0 `ℤ`-model of a finite `Rep k Γ` (Deliverable A)
@@ -34,6 +36,8 @@ cross-universe cochain/Tate `LinearEquiv`s (Deliverable B) and the two-way
 `IsZero` transfer conclusions (Deliverable C) are provided by its children
 `…-1-1-3-2-1` and `…-1-1-3-2-2`.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

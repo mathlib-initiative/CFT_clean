@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResDiagram
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.CupColimitCont
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResDiagram
 
-import CFT.RepresentationTheory.Homological.ContCohomology.LayerAgreement
+public import CFT.RepresentationTheory.Homological.ContCohomology.CupColimitCont
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Colimit
+public import CFT.RepresentationTheory.Homological.ContCohomology.LayerAgreement
 
-import Mathlib.CategoryTheory.Filtered.Final
+public import CFT.RepresentationTheory.Homological.ContCohomology.Colimit
+
+public import Mathlib.CategoryTheory.Filtered.Final
 
 /-!
 # Middle-term colimit identification for the continuous inflation–restriction diagram
@@ -51,6 +53,8 @@ The apex `(forgetTopModuleCat k).obj (continuousCohomology n
 (discreteModel A))` is definitionally the middle term `X₂` of
 `continuousInfResShortComplex A n U hn` (`ContinuousInfResExact.lean`).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep TopRep
 

@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosBoundary
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimaryRows
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosBoundary
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PSylowDualFunctionExactRows
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.GeneralBijectivityPosPrimaryRows
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.SeamZeroPSylowComapRange
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PSylowDualFunctionExactRows
 
-import CFT.RepresentationTheory.Homological.ContCohomology.SeamPSylowForward
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.SeamZeroPSylowComapRange
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.SeamPSylowForward
 
 
 /-!
@@ -80,6 +82,8 @@ over the dual sequence of the `ℤ`-free presentation `0 → R → F → A → 0
 Blueprint `dual:abstract`(ii) / `dual:ii-content` Step 3 (the five-lemma ladder
 rows, `i = 2` boundary).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open ClassFieldTheory ContinuousCohomology
@@ -364,7 +368,7 @@ variable {C : Rep ℤ G} {fmC : FormationModule C} {hCd : IsDiscrete C}
   {p : ℕ}
   {A F R : Rep ℤ G} [Module.Finite ℤ A]
   [Module.Finite ℤ F] [Module.Free ℤ F] [Module.Finite ℤ R] [Module.Free ℤ R]
-  (Vi : ThetaResolutionVerticalsPos C fmC hCd p 2 (le_refl 2) (by norm_num) A F R)
+  (Vi : ThetaResolutionVerticalsPos C fmC hCd p 2 (le_refl 2) (sub_nonpos.mpr (le_refl 2)) A F R)
 
 -- The `D(F,0)(p)` lower row (`Function.Exact g₃ g₄`) is NOT restated here: it is
 -- the general `exactL₄Pos Vi hp` (`GeneralBijectivityPosPrimaryRows.lean`) verbatim

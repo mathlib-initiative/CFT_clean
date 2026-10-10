@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateAssocShiftUpA
+module
+
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateAssocShiftUpA
 
 
 /-!
@@ -20,7 +22,9 @@ and the first-slot step `tateCup_assoc_shiftUp_step` (both directions,
 blueprint.tex cup:tate (Prop. 2.13).
 -/
 
-open CategoryTheory CategoryTheory.Limits MonoidalCategory MonoidalClosed TensorProduct
+@[expose] public section
+
+open CategoryTheory CategoryTheory.Limits MonoidalCategory MonoidalClosed
 
 namespace groupCohomology
 
@@ -77,7 +81,9 @@ theorem isTateCupAssoc_shift_mid_up_rhs (A B C : Rep k G) (p q r : ℤ) :
           TateCohomology.δ (shiftUpShortComplex_shortExact (A ⊗ (B ⊗ C))) (p + (q + r)) ≫
           eqToHom (by rw [show ((p + (q + r)) + 1 : ℤ) = p + ((q + 1) + r) by ring]; rfl) ≫
           (tateCohomologyFunctor (p + ((q + 1) + r))).map (α_ A B C).inv ≫
-          eqToHom (by rw [show (p + ((q + 1) + r) : ℤ) = (p + (q + 1)) + r by ring])) := by
+          eqToHom (show (tateCohomologyFunctor (p + ((q + 1) + r))).obj ((A ⊗ B) ⊗ C)
+                = (tateCohomologyFunctor ((p + (q + 1)) + r)).obj ((A ⊗ B) ⊗ C) by
+              rw [show (p + ((q + 1) + r) : ℤ) = (p + (q + 1)) + r by ring])) := by
   -- `rw (transparency := .implicit)` crosses the `.X₃`/`.X₁` junctions (see the section
   -- header), so the transport is a direct `rw` chain.  Steps: associator naturality moves
   -- `E` across `(α_ …).hom`; the inner `𝟙 ⊗ ((tateδ ⊗ 𝟙) ≫ cupBC)` is merged and folded
@@ -168,7 +174,9 @@ theorem isTateCupAssoc_shift_left_up_rhs (A B C : Rep k G) (p q r : ℤ) :
         eqToHom (by rw [show ((p + (q + r)) + 1 : ℤ) = (p + 1) + (q + r) by ring]; rfl) ≫
         (tateCohomologyFunctor ((p + 1) + (q + r))).map
             (X := (A ⊗ (B ⊗ C) : Rep k G)) (Y := ((A ⊗ B) ⊗ C : Rep k G)) (α_ A B C).inv ≫
-        eqToHom (by rw [show ((p + 1) + (q + r) : ℤ) = ((p + 1) + q) + r by ring])) := by
+        eqToHom (show (tateCohomologyFunctor ((p + 1) + (q + r))).obj ((A ⊗ B) ⊗ C)
+              = (tateCohomologyFunctor (((p + 1) + q) + r)).obj ((A ⊗ B) ⊗ C) by
+            rw [show ((p + 1) + (q + r) : ℤ) = ((p + 1) + q) + r by ring])) := by
   have hpush := tateCup_shiftUp_delta_left A (B ⊗ C : Rep k G) (A ⊗ (B ⊗ C) : Rep k G)
     (𝟙 (A ⊗ (B ⊗ C) : Rep k G)) p (q + r)
   rw (transparency := .implicit) [MonoidalCategory.associator_naturality_assoc,
@@ -247,14 +255,16 @@ theorem tateCup_assoc_shift_left_up_core_rhs_bridge (p q r : ℤ) (A B C : Rep k
             shiftUpPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G))) ≫
         TateCohomology.δ
             (TateCohomology.shiftUpShortComplex_shortExact ((A ⊗ B) ⊗ C)) (p + q + r) ≫
-        eqToHom (by rw [show (p + q + r + 1 : ℤ) = (p + 1) + q + r from by ring])
+        eqToHom (by rw [show (p + q + r + 1 : ℤ) = (p + 1) + q + r from by ring]; rfl)
       = (tateCohomologyFunctor (p + (q + r))).map
             (shiftUpPairingLeft A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C) : Rep k G))) ≫
         TateCohomology.δ
             (TateCohomology.shiftUpShortComplex_shortExact (A ⊗ (B ⊗ C))) (p + (q + r)) ≫
         eqToHom (by rw [show ((p + (q + r)) + 1 : ℤ) = (p + 1) + (q + r) by ring]; rfl) ≫
         (tateCohomologyFunctor ((p + 1) + (q + r))).map (α_ A B C).inv ≫
-        eqToHom (by rw [show ((p + 1) + (q + r) : ℤ) = (p + 1) + q + r by ring]; rfl) := by
+        eqToHom (show (tateCohomologyFunctor ((p + 1) + (q + r))).obj ((A ⊗ B) ⊗ C)
+              = (tateCohomologyFunctor ((p + 1) + q + r)).obj ((A ⊗ B) ⊗ C) by
+            rw [show ((p + 1) + (q + r) : ℤ) = (p + 1) + q + r by ring]) := by
   have hsqRep :
       (shiftUpPairingLeft A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C) : Rep k G))) ≫
         shiftUpMap (α_ A B C).inv
@@ -307,7 +317,9 @@ noncomputable def tateCup_assoc_shift_left_up_core_rhs_lhs (p q r : ℤ) (A B C 
                 (𝟙 ((A ⊗ B) ⊗ C : Rep k G))) ≫
           TateCohomology.δ
               (TateCohomology.shiftUpShortComplex_shortExact ((A ⊗ B) ⊗ C : Rep k G)) (p + q + r) ≫
-            eqToHom (by rw [show (p + q + r + 1 : ℤ) = (p + 1) + q + r from by ring])))
+            eqToHom (show tateCohomology (TateCohomology.shiftUpShortComplex ((A ⊗ B) ⊗ C)).X₁ (p + q + r + 1)
+                  = tateCohomology (TateCohomology.shiftUpShortComplex ((A ⊗ B) ⊗ C)).X₁ ((p + 1) + q + r) by
+                rw [show (p + q + r + 1 : ℤ) = (p + 1) + q + r by ring])))
 
 open TateCohomology CategoryTheory.MonoidalCategory in
 /-- RHS composite `M_R` of `tateCup_assoc_shift_left_up_core_rhs`, sealed opaque
@@ -329,7 +341,9 @@ noncomputable def tateCup_assoc_shift_left_up_core_rhs_rhs (p q r : ℤ) (A B C 
         TateCohomology.δ (shiftUpShortComplex_shortExact (A ⊗ (B ⊗ C) : Rep k G)) (p + (q + r)) ≫
         eqToHom (by rw [show ((p + (q + r)) + 1 : ℤ) = (p + 1) + (q + r) by ring]; rfl) ≫
         (tateCohomologyFunctor ((p + 1) + (q + r))).map (α_ A B C).inv ≫
-        eqToHom (by rw [show ((p + 1) + (q + r) : ℤ) = (p + 1) + q + r by ring]))
+        eqToHom (show (tateCohomologyFunctor ((p + 1) + (q + r))).obj ((A ⊗ B) ⊗ C)
+              = (tateCohomologyFunctor ((p + 1) + q + r)).obj ((A ⊗ B) ⊗ C) by
+            rw [show ((p + 1) + (q + r) : ℤ) = (p + 1) + q + r by ring]))
 
 open TateCohomology CategoryTheory.MonoidalCategory in
 /-- **RHS functorial bridge for the first-slot upward combine core**
@@ -449,7 +463,9 @@ theorem tateCup_assoc_shift_left_up_core_lhs (p q r : ℤ) (A B C : Rep k G) :
               shiftUpPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C))) ≫
           TateCohomology.δ
               (TateCohomology.shiftUpShortComplex_shortExact ((A ⊗ B) ⊗ C)) (p + q + r) ≫
-            eqToHom (by rw [show (p + q + r + 1 : ℤ) = (p + 1) + q + r from by ring]))) := by
+            eqToHom (show tateCohomology (TateCohomology.shiftUpShortComplex ((A ⊗ B) ⊗ C)).X₁ (p + q + r + 1)
+                  = tateCohomology (TateCohomology.shiftUpShortComplex ((A ⊗ B) ⊗ C)).X₁ ((p + 1) + q + r) by
+                rw [show (p + q + r + 1 : ℤ) = (p + 1) + q + r by ring]))) := by
   -- Both sides carry the identical leading `eqToHom` bridge `X₃ = shiftUp A` (the
   -- `rfl`-cast identity); keeping it on the RHS as well makes the equation type
   -- share the syntactic domain `F X₃`, avoiding the full-`cokernel` `whnf` blowup
@@ -500,7 +516,7 @@ theorem tateCup_assoc_shift_left_up_core (A B C : Rep k G) (p q r : ℤ)
           TateCohomology.δ
               (TateCohomology.shiftUpShortComplex_shortExact ((A ⊗ B) ⊗ C)) (p + q + r) ≫
             eqToHom (by
-              rw [show (p + q + r + 1 : ℤ) = (p + 1) + q + r from by ring]))
+              rw [show (p + q + r + 1 : ℤ) = (p + 1) + q + r from by ring]; rfl))
       = ((α_ (tateCohomology ((shiftUpShortComplex A).X₃) p)
             (tateCohomology B q)
             (tateCohomology C r)).hom ≫
@@ -513,7 +529,9 @@ theorem tateCup_assoc_shift_left_up_core (A B C : Rep k G) (p q r : ℤ)
         eqToHom (by congr 1; ring) ≫
         (tateCohomologyFunctor ((p + 1) + (q + r))).map
             (X := (A ⊗ (B ⊗ C) : Rep k G)) (Y := ((A ⊗ B) ⊗ C : Rep k G)) (α_ A B C).inv ≫
-        eqToHom (by rw [show ((p + 1) + (q + r) : ℤ) = ((p + 1) + q) + r by ring]; rfl)) := by
+        eqToHom (show (tateCohomologyFunctor ((p + 1) + (q + r))).obj ((A ⊗ B) ⊗ C)
+              = (tateCohomologyFunctor (((p + 1) + q) + r)).obj ((A ⊗ B) ⊗ C) by
+            rw [show ((p + 1) + (q + r) : ℤ) = ((p + 1) + q) + r by ring])) := by
   -- Rewrite chain instead of a term-mode `.trans` combine, so no default-
   -- transparency `whnf` is ever forced (the previous timeout at 16M heartbeats).
   --   coreLHS  = e ≫ (L₀ ≫ Θ)   [LHS bridge]
@@ -571,8 +589,9 @@ theorem tateCup_shift_mid_up_core_lhs (p q r : ℤ) (A B C : Rep k G) :
               shiftUpPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C))) ≫
           TateCohomology.δ
               (TateCohomology.shiftUpShortComplex_shortExact ((A ⊗ B) ⊗ C)) (p + q + r) ≫
-            eqToHom (by
-              rw [show (p + q + r + 1 : ℤ) = p + (q + 1) + r from by ring])) := by
+            eqToHom (show tateCohomology (TateCohomology.shiftUpShortComplex ((A ⊗ B) ⊗ C)).X₁ (p + q + r + 1)
+                  = tateCohomology (TateCohomology.shiftUpShortComplex ((A ⊗ B) ⊗ C)).X₁ (p + (q + 1) + r) by
+                rw [show (p + q + r + 1 : ℤ) = p + (q + 1) + r by ring])) := by
   have hcup := tateCup_isTateCup (k := k) (G := G)
   -- Inner cup functorial bridge: `shiftUpPairingRight` cup = `𝟙`-cup ≫ map(pairing).
   have hfun1 := hcup.functorial (𝟙 A) (𝟙 (TateCohomology.shiftUp B))
@@ -627,7 +646,7 @@ theorem tateCup_shift_mid_up_core_rhs_bridge (p q r : ℤ) (A B C : Rep k G) :
             shiftUpPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C))) ≫
         TateCohomology.δ
             (TateCohomology.shiftUpShortComplex_shortExact ((A ⊗ B) ⊗ C)) (p + q + r) ≫
-        eqToHom (by rw [show (p + q + r + 1 : ℤ) = p + (q + 1) + r from by ring])
+        eqToHom (by rw [show (p + q + r + 1 : ℤ) = p + (q + 1) + r from by ring]; rfl)
       = (tateCohomologyFunctor (p + (q + r))).map
             ((A ◁ shiftUpPairingLeft B C (B ⊗ C) (𝟙 (B ⊗ C))) ≫
               shiftUpPairingRight A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C)))) ≫
@@ -635,7 +654,9 @@ theorem tateCup_shift_mid_up_core_rhs_bridge (p q r : ℤ) (A B C : Rep k G) :
             (TateCohomology.shiftUpShortComplex_shortExact (A ⊗ (B ⊗ C))) (p + (q + r)) ≫
         eqToHom (by rw [show ((p + (q + r)) + 1 : ℤ) = p + ((q + 1) + r) by ring]; rfl) ≫
         (tateCohomologyFunctor (p + ((q + 1) + r))).map (α_ A B C).inv ≫
-        eqToHom (by rw [show (p + ((q + 1) + r) : ℤ) = (p + (q + 1)) + r by ring]; rfl) := by
+        eqToHom (show (tateCohomologyFunctor (p + ((q + 1) + r))).obj ((A ⊗ B) ⊗ C)
+              = (tateCohomologyFunctor ((p + (q + 1)) + r)).obj ((A ⊗ B) ⊗ C) by
+            rw [show (p + ((q + 1) + r) : ℤ) = (p + (q + 1)) + r by ring]) := by
   have hsqRep :
       ((A ◁ shiftUpPairingLeft B C (B ⊗ C) (𝟙 (B ⊗ C : Rep k G))) ≫
           shiftUpPairingRight A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C) : Rep k G))) ≫
@@ -695,7 +716,7 @@ theorem tateCup_shift_mid_up_core_rhs (p q r : ℤ) (A B C : Rep k G) :
           TateCohomology.δ
               (TateCohomology.shiftUpShortComplex_shortExact ((A ⊗ B) ⊗ C)) (p + q + r) ≫
             eqToHom (by
-              rw [show (p + q + r + 1 : ℤ) = p + (q + 1) + r from by ring])))
+              rw [show (p + q + r + 1 : ℤ) = p + (q + 1) + r from by ring]; rfl)))
       = ((α_ (tateCohomology A p)
             (tateCohomology (TateCohomology.shiftUp B : Rep k G) q)
             (tateCohomology C r)).hom ≫
@@ -707,7 +728,9 @@ theorem tateCup_shift_mid_up_core_rhs (p q r : ℤ) (A B C : Rep k G) :
         TateCohomology.δ (shiftUpShortComplex_shortExact (A ⊗ (B ⊗ C))) (p + (q + r)) ≫
         eqToHom (by rw [show ((p + (q + r)) + 1 : ℤ) = p + ((q + 1) + r) by ring]; rfl) ≫
         (tateCohomologyFunctor (p + ((q + 1) + r))).map (α_ A B C).inv ≫
-        eqToHom (by rw [show (p + ((q + 1) + r) : ℤ) = (p + (q + 1)) + r by ring]; rfl)) := by
+        eqToHom (show (tateCohomologyFunctor (p + ((q + 1) + r))).obj ((A ⊗ B) ⊗ C)
+              = (tateCohomologyFunctor ((p + (q + 1)) + r)).obj ((A ⊗ B) ⊗ C) by
+            rw [show (p + ((q + 1) + r) : ℤ) = (p + (q + 1)) + r by ring])) := by
   have hcup := tateCup_isTateCup (k := k) (G := G)
   -- Inner cup functorial bridge (bidegree (q,r)): the `shiftUpPairingLeft B C` cup
   -- equals the canonical `𝟙`-pairing cup postcomposed by `map (shiftUpPairingLeft B C …)`.
@@ -763,7 +786,7 @@ theorem tateCup_shift_mid_up_core (p q r : ℤ)
         TateCohomology.δ
             (TateCohomology.shiftUpShortComplex_shortExact ((A ⊗ B) ⊗ C)) (p + q + r) ≫
           eqToHom (by
-            rw [show (p + q + r + 1 : ℤ) = p + (q + 1) + r from by ring]))
+            rw [show (p + q + r + 1 : ℤ) = p + (q + 1) + r from by ring]; rfl))
       = ((α_ (tateCohomology A p)
               (tateCohomology (shiftUp B) q)
               (tateCohomology C r)).hom ≫
@@ -775,7 +798,9 @@ theorem tateCup_shift_mid_up_core (p q r : ℤ)
           TateCohomology.δ (shiftUpShortComplex_shortExact (A ⊗ (B ⊗ C))) (p + (q + r)) ≫
           eqToHom (by rw [show ((p + (q + r)) + 1 : ℤ) = p + ((q + 1) + r) by ring]; rfl) ≫
           (tateCohomologyFunctor (p + ((q + 1) + r))).map (α_ A B C).inv ≫
-          eqToHom (by rw [show (p + ((q + 1) + r) : ℤ) = (p + (q + 1)) + r by ring]; rfl)) := by
+          eqToHom (show (tateCohomologyFunctor (p + ((q + 1) + r))).obj ((A ⊗ B) ⊗ C)
+                = (tateCohomologyFunctor ((p + (q + 1)) + r)).obj ((A ⊗ B) ⊗ C) by
+              rw [show (p + ((q + 1) + r) : ℤ) = (p + (q + 1)) + r by ring])) := by
   -- Decomposed (see task cup-12-5-3-1-4 notes): the two shiftUp-transported
   -- bracketings each bridge to the canonical `𝟙`-pairing cups of `ih A (shiftUp B) C`
   -- via `(tateCup_isTateCup).functorial` + `TateCohomology.tateδ_naturality`, reconciled

@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumn
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateSgTermContinuitySurj
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumn
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CoeffFiltrationHomologyCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateSgTermContinuitySurj
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompactMap
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CoeffFiltrationHomologyCompact
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TransportTermContinuity
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompactMap
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TransportTermContinuity
 
 
 /-!
@@ -60,6 +62,8 @@ per-layer universal-norm submodules (`unNormImageMap_coe`).  So:
   (`TateSgTermContinuitySurj.lean`, applied over the finite group `G ⧸ U`) gives
   surjectivity of every degree-`i` term of the middle→right map.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

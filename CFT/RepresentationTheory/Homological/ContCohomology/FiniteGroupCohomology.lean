@@ -3,12 +3,14 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.ColimitBridge
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TopologicalModels
+public import CFT.RepresentationTheory.Homological.ContCohomology.ColimitBridge
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Functoriality
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
+public import CFT.RepresentationTheory.Homological.ContCohomology.TopologicalModels
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Functoriality
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
 
 /-!
 # Part 7: continuous cohomology of a finite discrete group = ordinary group cohomology
@@ -70,6 +72,8 @@ Composing (forget preserves homology) ∘ (homogInhomogCochainIso) ∘
 
 -- blueprint.tex profinite-cohom:functor-limit (d) / profinite-cohom:colim
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation ContinuousCohomology groupCohomology
 

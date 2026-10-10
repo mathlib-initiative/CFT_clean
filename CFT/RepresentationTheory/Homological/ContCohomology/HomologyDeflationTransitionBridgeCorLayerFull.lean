@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.TateCorestrictionLimit
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyDeflationTransitionBridge
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateCorestrictionLimit
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateCorLayerBridgeCollapse
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyDeflationTransitionBridge
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateCorLayerBridgeCollapse
 
 
 /-!
@@ -31,6 +33,8 @@ homology corestriction `tateCorHomologyNeg` (`Foundations/TateChangeOfGroup.lean
 
 -- blueprint.tex profinite-cohom:functor-limit (c) — corestriction full Hₙ transition-bridge square
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep TateCohomology
 
@@ -258,7 +262,7 @@ equality, packaging the `eqToHom` transport used in the corestriction full squar
 (the homology companion of the `deflation_subgroup_congr` cast).  `subst` on the
 subgroup-equality hypothesis reduces the two (only propositionally equal)
 `Normal` instances to a `Subsingleton.elim`. -/
-private theorem groupHomology_fixedRep_subgroup_congr {K : Type u} [Group K]
+theorem groupHomology_fixedRep_subgroup_congr {K : Type u} [Group K]
     (R : Rep k K) {S₁ S₂ : Subgroup K} [S₁.Normal] [S₂.Normal]
     (h : S₁ = S₂) (n : ℕ) :
     groupHomology (Rep.quotientToInvariants R S₁) n

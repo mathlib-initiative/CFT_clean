@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.TateConnectingReprNegGeneral
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupHomologyDelta
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateConnectingReprNegGeneral
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupHomologyDelta
 
 
 /-!
@@ -48,6 +50,8 @@ computation and is discharged in the child task
 blueprint.tex `cup:tate-explicit` (Prop. 2.14, case `p ≤ -2`);
 `foundations:dim-shift`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 

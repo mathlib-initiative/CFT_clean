@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.QuotientRelabel
+public import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
 
-import CFT.RepresentationTheory.Homological.ContCohomology.DeflationHomologyRelabel
+public import CFT.RepresentationTheory.Homological.ContCohomology.QuotientRelabel
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateDeflationRestrictionFinite
+public import CFT.RepresentationTheory.Homological.ContCohomology.DeflationHomologyRelabel
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateDeflationRestrictionFinite
 
 
 /-!
@@ -62,6 +64,8 @@ equation above is equivalent to any reoriented reading.
 * `deflation_compatiblePair_naturality_neg`    (proof: profinite-cohom-18-5-2-1-2-1-5)
 * `deflation_compatiblePair_naturality` — assembled by case split on `i ≤ 0`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation
 open TateCohomology

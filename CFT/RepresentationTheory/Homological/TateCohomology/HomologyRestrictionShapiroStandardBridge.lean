@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.HomologyRestrictionShapiroStandardResolution
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.GroupHomologyIsoComparison
+public import CFT.RepresentationTheory.Homological.TateCohomology.HomologyRestrictionShapiroStandardResolution
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.GroupHomologyIsoComparison
 
 
 /-!
@@ -41,6 +43,8 @@ No Tate/Shapiro transport appears here; only the two resolutions and their
 
 -- blueprint.tex foundations:shapiro (Prop. 1.13)
 -/
+
+@[expose] public section
 
 -- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary

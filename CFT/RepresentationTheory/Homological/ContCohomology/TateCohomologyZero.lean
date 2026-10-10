@@ -8,10 +8,12 @@ Authors: CFT contributors
 -- anchored by the kept-[Fintype] Foundations bridges CompleteResolutionTateBridge{Zero,NegOne};
 -- migrating it to [Finite]+ofFinite breaks those defeq consumers in-session (machine-checked
 -- 2026, TateCohomologyZero->CompleteResolutionTateBridgeZero:93,185). Collected by -6-4/-10 sweep.
-import Mathlib.RepresentationTheory.Homological.TateCohomology.Basic
-import Mathlib.RepresentationTheory.Invariants
-import CFT.Algebra.Homology.ShortComplex.ModuleCat
-import CFT.RepresentationTheory.Homological.ContCohomology.Homology
+module
+
+public import Mathlib.RepresentationTheory.Homological.TateCohomology.Basic
+public import Mathlib.RepresentationTheory.Invariants
+public import CFT.Algebra.Homology.ShortComplex.ModuleCat
+public import CFT.RepresentationTheory.Homological.ContCohomology.Homology
 
 
 /-!
@@ -47,6 +49,8 @@ the invariants `A^G` are `Representation.invariants`
 Tate complex is built from `Rep.tateNorm` and the degree-`0` group-cohomology
 differential `groupCohomology.d₀₁`, whose kernel is `A^G` (`shortComplexH0`).
 -/
+
+@[expose] public section
 
 open CategoryTheory groupCohomology groupHomology
 

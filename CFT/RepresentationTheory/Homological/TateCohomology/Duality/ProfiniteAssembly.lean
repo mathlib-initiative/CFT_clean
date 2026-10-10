@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerHomologyTransitionContinuous
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.CompactBoundedExponent
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerHomologyTransitionContinuous
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Tate
+public import CFT.RepresentationTheory.Homological.ContCohomology.CompactBoundedExponent
 
-import Mathlib.Topology.Algebra.Category.ProfiniteGrp.Limits
+public import CFT.RepresentationTheory.Homological.ContCohomology.Tate
+
+public import Mathlib.Topology.Algebra.Category.ProfiniteGrp.Limits
 
 /-!
 # Duality — the profinite deflation limit assembling `Ĥⁱ(G,Hom(A,C))` (`i ≤ 0`)
@@ -34,6 +36,8 @@ transitions are continuous by `dual-3-2-2-2-3`'s
 
 No new `sorry`/`axiom`.  Faithful to blueprint `dual:topological-pairing`(a).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep ContinuousCohomology ClassFieldTheory
 

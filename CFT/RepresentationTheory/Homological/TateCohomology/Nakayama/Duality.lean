@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Tate
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Tate
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Tate
 
-import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShift
+public import CFT.RepresentationTheory.Homological.TateCohomology.Tate
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateConnectingReprNegSeam
+public import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShift
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.FiniteCyclic.Periodicity
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateConnectingReprNegSeam
+
+public import CFT.RepresentationTheory.Homological.GroupCohomology.FiniteCyclic.Periodicity
 
 
 
@@ -78,6 +80,8 @@ The proofs use dimension shifting (`foundations:dim-shift`) and the two-sided
 `δ`-compatibility of the cup (`cup:delta-both-tate`); they are deferred to the
 per-proposition follow-up tasks.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory MonoidalClosed
 

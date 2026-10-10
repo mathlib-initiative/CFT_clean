@@ -3,19 +3,21 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.ChainComplexConnectHomotopy
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardComplex
+public import CFT.RepresentationTheory.Homological.TateCohomology.ChainComplexConnectHomotopy
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardComplexFree
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardComplex
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionSeamExact
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardComplexFree
 
-import CFT.RepresentationTheory.Homological.TateCohomology.StandardResolution
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionSeamExact
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolution
+public import CFT.RepresentationTheory.Homological.TateCohomology.StandardResolution
 
-import Mathlib.RepresentationTheory.Homological.Resolution
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolution
+
+public import Mathlib.RepresentationTheory.Homological.Resolution
 
 /-!
 # Foundations: contractibility of the complete standard resolution
@@ -45,6 +47,8 @@ The two half homotopy-equivalences fed to the abstract lemma are:
 matched at the norm seam `∂₀ = ε ≫ μ` via `d_zero_negOne_eq` together with the
 identification `completeCoseam = standardAug (trivial)` proved below.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory MonoidalClosed
 

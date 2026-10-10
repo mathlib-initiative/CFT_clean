@@ -3,10 +3,12 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylow
+module
 
-import Mathlib.Topology.Algebra.OpenSubgroup
-import Mathlib.Topology.Algebra.ClopenNhdofOne
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylow
+
+public import Mathlib.Topology.Algebra.OpenSubgroup
+public import Mathlib.Topology.Algebra.ClopenNhdofOne
 
 /-!
 # Compact-abelian `p`-Sylow lifting through a continuous additive map
@@ -56,6 +58,8 @@ The assembly, the profinite Cantor descent, and the finite-quotient
 approximate-divisibility input are all machine-checked here; the module is
 sorry-free and axiom-clean (`[propext, Classical.choice, Quot.sound]`).
 -/
+
+@[expose] public section
 
 namespace ClassFieldTheory
 

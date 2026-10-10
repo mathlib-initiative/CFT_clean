@@ -3,21 +3,23 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.SylowTransfer
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ChangeCompat
+public import CFT.RepresentationTheory.Homological.TateCohomology.SylowTransfer
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateChangeOfGroup
+public import CFT.RepresentationTheory.Homological.TateCohomology.ChangeCompat
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Annihilation
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateChangeOfGroup
 
-import Mathlib.Topology.Algebra.OpenSubgroup
-import Mathlib.Topology.Algebra.Group.ClosedSubgroup
-import Mathlib.GroupTheory.PGroup
-import Mathlib.GroupTheory.Sylow
-import Mathlib.CategoryTheory.CofilteredSystem
-import Mathlib.CategoryTheory.Category.Preorder
-import Mathlib.Topology.Algebra.ClopenNhdofOne
+public import CFT.RepresentationTheory.Homological.TateCohomology.Annihilation
+
+public import Mathlib.Topology.Algebra.OpenSubgroup
+public import Mathlib.Topology.Algebra.Group.ClosedSubgroup
+public import Mathlib.GroupTheory.PGroup
+public import Mathlib.GroupTheory.Sylow
+public import Mathlib.CategoryTheory.CofilteredSystem
+public import Mathlib.CategoryTheory.Category.Preorder
+public import Mathlib.Topology.Algebra.ClopenNhdofOne
 
 /-!
 # Profinite Sylow theory
@@ -57,6 +59,8 @@ in the finite group `G ⧸ U` is a Sylow `p`-subgroup of `G ⧸ U`.
 The theorems below are stated faithfully and their proofs are deferred to the
 child tasks `foundations-13-1-1/2/3` via `sorry -- proof:` placeholders.
 -/
+
+@[expose] public section
 
 attribute [local instance] Fintype.ofFinite
 

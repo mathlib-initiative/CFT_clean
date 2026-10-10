@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnBoundaryFlex
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNDegreeZeroFlexibility
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnBoundaryFlex
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnBoundaryCone
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNDegreeZeroFlexibility
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumnBoundaryCone
 
 
 /-!
@@ -60,6 +62,8 @@ not a deflation(ii); see the degree-`0` comment corrections in deliverable (3)).
 `ContinuousCohomology.tateCohomologyZeroIso`/`tateZeroπ`/`normSubmodule`,
 `Submodule.mapQ`/`mapQ_mkQ`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
 

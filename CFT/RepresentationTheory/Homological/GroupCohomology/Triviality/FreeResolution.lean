@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology
+module
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.SubmoduleFree
+public import CFT.RepresentationTheory.Homological.TateCohomology
 
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-import Mathlib.LinearAlgebra.Finsupp.VectorSpace
-import Mathlib.LinearAlgebra.StdBasis
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Triviality.SubmoduleFree
+
+public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+public import Mathlib.LinearAlgebra.Finsupp.VectorSpace
+public import Mathlib.LinearAlgebra.StdBasis
 
 /-!
 # Triviality: the canonical free `ℤ[G]`-resolution `0 → R → F → A → 0`
@@ -52,6 +54,8 @@ free as a finite product of copies of the free module `A →₀ ℤ`.
 * `groupCohomology.free_submodule_of_free` (`triviality:submodule-free`) for
   `ℤ`-freeness of the kernel.
 -/
+
+@[expose] public section
 
 -- blueprint.tex triviality:two-degree (sequence ∗)
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeDefs
+module
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeDefs
 
 
 /-!
@@ -58,6 +60,8 @@ consumption; `ClassFormations`-local (no `CFT/Duality/` import); `[Module.Finite
 Coeff reps pinned to universe `0` (ELABORATION.md technique 6/10/12).
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits Rep ContinuousCohomology
 
 namespace ClassFieldTheory
@@ -94,7 +98,7 @@ section CPMapIso
 
 /-- Canonical `Fintype` enumeration of a `Finite` group, for the Tate complexes of
 `tateCP_mapIso_inv_comp_refl_inv` (whose statement binds `[Finite H₁] [Finite H₂]`). -/
-private noncomputable local instance instFintypeOfFiniteHfixCFreeReconcile (α : Type*)
+noncomputable local instance instFintypeOfFiniteHfixCFreeReconcile (α : Type*)
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionInstancesRestricted
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionComparison
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionInstancesRestricted
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionComparisonExplicit
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionComparison
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionSeamNorm
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionComparisonExplicit
 
-import CFT.RepresentationTheory.Homological.TateCohomology.DualStandardComplexDifferential
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionSeamNorm
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.DualStandardComplexDifferential
 
 
 /-!
@@ -48,6 +50,8 @@ This module supplies the reusable inclusion-induced permutation-module map
   `gZero ≫ P.augmentation = Q.augmentation` of `CompleteResolution.Covers` for
   the identity `φ` (definitionally `hAugRaw`).
 -/
+
+@[expose] public section
 
 open CategoryTheory
 
@@ -546,7 +550,7 @@ step lower (at `gNegTwo`, using `hSquare1`). -/
 /-- Non-negative half of the inclusion-induced comparison chain-map family,
 built upward from the explicit degree-`0`/`-1` anchors `gZero`/`gNegOne` by
 `liftStepUp`.  Mirror of `CompleteResolution.liftUp`. -/
-private noncomputable def liftUpAux :
+noncomputable def liftUpAux :
     ∀ m : ℕ,
       Σ' (a : (completeStandardResolution k ↥H).complex.X (Int.ofNat m)
                 ⟶ (completeStandardResolutionRestricted (k := k) H).complex.X (Int.ofNat m))
@@ -608,7 +612,7 @@ THREE explicit rungs: `gNegOne` (degree `-1`, at `m = 0`) and `gNegTwo`
 (degree `-2`, at `m = 1`, using `hSquare1`); the remaining rungs (`m ≥ 2`,
 degrees `≤ -3`) are propagated downward by `liftStepDown`.  Mirror of
 `CompleteResolution.liftDown`, anchoring one step lower. -/
-private noncomputable def liftDownAux :
+noncomputable def liftDownAux :
     ∀ m : ℕ,
       Σ' (a : (completeStandardResolution k ↥H).complex.X (Int.negSucc m)
                 ⟶ (completeStandardResolutionRestricted (k := k) H).complex.X (Int.negSucc m))
@@ -632,7 +636,7 @@ private noncomputable def liftDownAux :
 
 /-- The degreewise family of the inclusion-induced comparison lift: non-negative
 degrees from `liftUpAux`, negative degrees from `liftDownAux`. -/
-private noncomputable def liftFamily :
+noncomputable def liftFamily :
     ∀ n : ℤ, (completeStandardResolution k ↥H).complex.X n
       ⟶ (completeStandardResolutionRestricted (k := k) H).complex.X n :=
   fun n => Int.rec (fun m => (liftUpAux (k := k) H m).1) (fun m => (liftDownAux (k := k) H m).1) n
@@ -650,7 +654,7 @@ private lemma liftFamily_negSucc_succ (m : ℕ) :
   | succ m => cases m <;> rfl
 
 /-- The commuting square between every pair of consecutive degrees. -/
-private lemma liftFamily_comm (i : ℤ) :
+lemma liftFamily_comm (i : ℤ) :
     liftFamily (k := k) H (i + 1)
         ≫ (completeStandardResolutionRestricted (k := k) H).complex.d (i + 1) i
       = (completeStandardResolution k ↥H).complex.d (i + 1) i ≫ liftFamily H i := by

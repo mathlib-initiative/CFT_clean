@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjection
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateNegOneNaturality
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationCupProjection
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.TateNegOnePresentation
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateNegOneNaturality
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.DeflationTateNegOne
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.TateNegOnePresentation
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.DeflationTateNegOne
 
 
 /-!
@@ -43,6 +45,8 @@ diamond).  The element-level corollary `tateSurjDeflation_negOne_apply` records
 the same fact for an individual degree-`(-1)` class.
 -/
 
+@[expose] public section
+
 open CategoryTheory MonoidalCategory groupCohomology
 open TateCohomology ContinuousCohomology
 
@@ -50,7 +54,7 @@ namespace ClassFieldTheory
 
 /-- Module-local `Fintype` from `Finite` (replaces port-source's file-level
 `attribute [local instance] Fintype.ofFinite`, PORT_STANDARD rule 1). -/
-private noncomputable local instance instFintypeOfFiniteDCPNO (α : Type*) [Finite α] :
+noncomputable local instance instFintypeOfFiniteDCPNO (α : Type*) [Finite α] :
     Fintype α :=
   Fintype.ofFinite α
 

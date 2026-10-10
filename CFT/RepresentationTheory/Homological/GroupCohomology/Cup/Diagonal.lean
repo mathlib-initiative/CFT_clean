@@ -3,19 +3,21 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardComplex
+module
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalPlusMinus
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardComplex
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferentialNeg
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalPlusMinus
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferentialSeam
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferentialNeg
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferential
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferentialSeam
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalSeamSubstrate
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferential
 
-import Mathlib.Algebra.Ring.NegOnePow
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalSeamSubstrate
+
+public import Mathlib.Algebra.Ring.NegOnePow
 
 /-!
 # Diagonal approximation on the complete standard resolution (`cup:tate`)
@@ -73,6 +75,8 @@ once it holds every downstream property (Leibniz ⇒ descent, dimension shifting
 its augmentation from `TateCohomology.CompleteStandardComplex` and Mathlib's
 monoidal structure on `Rep k H`; nothing is redefined here.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory
 

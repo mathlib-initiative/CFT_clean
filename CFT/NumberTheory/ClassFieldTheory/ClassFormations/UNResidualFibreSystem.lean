@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.CategoryTheory.Category.Preorder
-import Mathlib.Topology.Category.TopCat.Limits.Konig
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNResidualInvariantsCompact
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNDegreeZeroFlexibilityLimit
+public import Mathlib.CategoryTheory.Category.Preorder
+public import Mathlib.Topology.Category.TopCat.Limits.Konig
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNResidualInvariantsCompact
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNDegreeZeroFlexibilityLimit
 
 
 /-!
@@ -62,6 +64,8 @@ the NON-dual order so that `V ≤ U` maps `fibre_V → fibre_U`, exactly as
   `flexTateZeroFibreFunctor_obj_compactSpace`,
   `flexTateZeroFibreFunctor_obj_t2Space`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

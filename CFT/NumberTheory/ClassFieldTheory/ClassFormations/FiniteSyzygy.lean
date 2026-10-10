@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNSyzygy
+module
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNSyzygy
 
 
 /-!
@@ -48,6 +50,8 @@ blueprint.tex tn:nakayama-tate; cf:nakayama-tate-profinite (free-cover
 `0 → R → F → A → 0` with `F`, `R` finitely generated and `ℤ`-free);
 foundations:ind-acyclic (Prop. 1.10).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep TateCohomology
 

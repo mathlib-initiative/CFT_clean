@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDiscSeamStage2aChain
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDiscStage2Pass
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDiscSeamStage2aChain
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeltaBothPosDiscStage2Pass
 
 
 /-!
@@ -69,6 +71,8 @@ local `private` lemmas (their proofs are short: mostly `subst h; simp` and
 and `tateCupOfDiagonal_bridgeInv_homologyπ_tmul` are imported and reused.
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
 
 namespace ContinuousCohomology
@@ -86,7 +90,7 @@ section DescentGlue
 -- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
 -- A named `local instance` supplies the same `Fintype.ofFinite` datum (idiom of
 -- `CompatDeltaBothPosDiscStage2Pass.lean`).
-private noncomputable local instance instFintypeOfFiniteCDBPSS2aP (α : Type*) [Finite α] :
+noncomputable local instance instFintypeOfFiniteCDBPSS2aP (α : Type*) [Finite α] :
     Fintype α :=
   Fintype.ofFinite α
 

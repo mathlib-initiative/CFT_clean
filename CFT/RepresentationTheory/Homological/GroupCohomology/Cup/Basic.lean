@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology
+module
 
-import Mathlib.RepresentationTheory.Rep.Basic
+public import CFT.RepresentationTheory.Homological.TateCohomology
+
+public import Mathlib.RepresentationTheory.Rep.Basic
 
 /-!
 # Cup product on cochains and the homogeneous/inhomogeneous comparison
@@ -45,6 +47,8 @@ which is the version matching the Mathlib inhomogeneous complex directly. The
 equivalent homogeneous formula of the blueprint remark is recovered through the
 comparison isomorphisms `Phi`/`Psi` (`cup:homog-comparison`).
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory TensorProduct
 

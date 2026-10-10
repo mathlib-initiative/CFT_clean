@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.TateRestriction
+module
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateRestriction
 
 
 /-!
@@ -48,6 +50,8 @@ projection at `restrictionONS H U = (restrictionIndexFunctorLim H).obj U` via
 (`Tate.lean`); `Functor.Initial.limitIso` / `limit.pre_π` / `limMap_π` (Mathlib).
 Nothing is redefined here.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep
 

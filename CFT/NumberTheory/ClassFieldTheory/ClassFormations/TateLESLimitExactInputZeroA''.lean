@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExactInput
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESCompositeZero
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExactInput
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESCompositeZero
 
 
 /-!
@@ -45,6 +47,8 @@ the terminal A''-node (assembled by the sibling task
 
 -- blueprint.tex cf:tate-les-lc (i) (terminal-snake A''-node finite-layer exact input)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
   TateCohomology

@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateDeltaZeroConcreteGen
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylowExact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateDeltaZeroConcreteGen
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylowMap
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylowExact
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESMapContinuityLC
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylowMap
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.SeamPSylowAssemblyGen
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESMapContinuityLC
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.SeamPSylowAssemblyGen
 
 
 /-!
@@ -67,6 +69,8 @@ assembly is generic (the ℤ generic proofs port verbatim, swapping `tateδ0` fo
 `tateδ0Gen` and dropping the standalone `IsDiscrete A` hypothesis in favour of
 `hA.isDiscrete`).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
 

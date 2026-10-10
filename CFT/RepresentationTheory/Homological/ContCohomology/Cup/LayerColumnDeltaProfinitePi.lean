@@ -3,17 +3,19 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerColumnDelta
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityNegOneCompatSquare
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerColumnDelta
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityEpiFibreSystem
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityNegOneCompatSquare
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroDeflationProjBridge
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityEpiFibreSystem
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroSnakeTargetProjection
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroDeflationProjBridge
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeTargetProjection
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroSnakeTargetProjection
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeTargetProjection
 
 
 /-!
@@ -68,6 +70,8 @@ first (`Hom(-,C)`) factor at degrees `m ≤ -2`; the `m = -1` endpoint
 `FlexibleFamily.flexibilityComparison_isIso_le_negTwo`, `flexibility`,
 `tateProfiniteπ`, `tateδLES_comp_flexibilityLimitπ` (block `10-4`).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
 

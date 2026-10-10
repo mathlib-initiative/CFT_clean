@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.TateChangeOfGroup
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroDegOneAssembly
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateChangeOfGroup
 
-import CFT.RepresentationTheory.Homological.TateCohomology.HomologyIsoOpRestrictedStandardDuality
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroDegOneAssembly
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.HomologyIsoOpRestrictedStandardDuality
 
 
 /-!
@@ -54,6 +56,8 @@ the BAR-side sibling's statement shape.
 -- foundations:tate-def (Def. 1.11)
 -/
 
+@[expose] public section
+
 open CategoryTheory TateCohomology
 
 namespace ContinuousCohomology
@@ -68,7 +72,7 @@ variable {k G : Type u} [CommRing k] [Group G] [Finite G] [DecidableEq G]
 -- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
 -- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
 -- the neighbouring modules (same idiom as `CFT/ProfiniteCohomology/TateNegOneCorestriction.lean`).
-private noncomputable local instance instFintypeOfFiniteTateShapiroCSPDegOne (α : Type*)
+noncomputable local instance instFintypeOfFiniteTateShapiroCSPDegOne (α : Type*)
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

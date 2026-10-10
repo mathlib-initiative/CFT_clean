@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.GroupTheory.Torsion
-import Mathlib.GroupTheory.Exponent
-import Mathlib.Data.Nat.Factorization.Basic
-import Mathlib.Data.Int.GCD
-import Mathlib.RingTheory.Int.Basic
-import Mathlib.RingTheory.Coprime.Lemmas
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylow
+module
+
+public import Mathlib.GroupTheory.Torsion
+public import Mathlib.GroupTheory.Exponent
+public import Mathlib.Data.Nat.Factorization.Basic
+public import Mathlib.Data.Int.GCD
+public import Mathlib.RingTheory.Int.Basic
+public import Mathlib.RingTheory.Coprime.Lemmas
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylow
 
 
 /-!
@@ -53,6 +55,8 @@ literally multiplication by a Bézout integer, so functoriality in all
 * multiplication-by-`m`: plain `ℤ`-scalar action (`zsmul`).
 * discrete `p`-primary component: `AddCommGroup.primaryComponent` (Mathlib).
 -/
+
+@[expose] public section
 
 namespace ClassFieldTheory
 

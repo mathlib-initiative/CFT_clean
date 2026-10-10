@@ -3,8 +3,10 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.Algebra.Homology.Homotopy
-import Mathlib.Algebra.Homology.Single
+module
+
+public import Mathlib.Algebra.Homology.Homotopy
+public import Mathlib.Algebra.Homology.Single
 
 /-!
 # Homotopy equivalences onto a complex concentrated in one degree
@@ -32,6 +34,8 @@ complexes, together with the form the two-sided gluing argument consumes.
 Nothing here mentions `ConnectData`; these are facts about `HomotopyEquiv … (single …)`
 alone, used by `TateCohomology.ChainComplexConnectHomotopy`.
 -/
+
+@[expose] public section
 
 universe v u
 

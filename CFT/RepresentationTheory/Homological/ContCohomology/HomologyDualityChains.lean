@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyDuality
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyDualityFunctor
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyDuality
 
-import Mathlib.RepresentationTheory.Homological.GroupHomology.Basic
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyDualityFunctor
+
+public import Mathlib.RepresentationTheory.Homological.GroupHomology.Basic
 
 /-!
 # Part 7: chain-level identifications for the cohomology–homology duality
@@ -40,6 +42,8 @@ For `fixedPointsDualCoinvIso` we reuse `invariantsCharDualIso`
 `Functor.mapHomologicalComplex`, `HomologicalComplex.op`, and
 `HomologicalComplex.Hom.isoOfComponents` (Mathlib `Algebra.Homology`).
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory
 

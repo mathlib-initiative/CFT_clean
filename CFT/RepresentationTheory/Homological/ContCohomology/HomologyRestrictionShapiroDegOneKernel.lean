@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroChainIdentityDegOne
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroIndIsoBarPresentationDegOne
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroChainIdentityDegOne
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateShapiroCompleteStandardPresentationDegOne
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroIndIsoBarPresentationDegOne
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TateShapiroNegDesc
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateShapiroCompleteStandardPresentationDegOne
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.TateShapiroNegDesc
 
 
 /-!
@@ -38,12 +40,14 @@ goal.  No residual chain computation remains here.
 -- blueprint.tex foundations:shapiro (Prop. 1.13), foundations:tate-def (Def. 1.11)
 -/
 
+@[expose] public section
+
 open CategoryTheory TateCohomology
 
 namespace ContinuousCohomology
 
 -- Named replacement for `attribute [local instance] Fintype.ofFinite` (port standard rule 1).
-private noncomputable local instance instFintypeOfFiniteLocal (α : Type*) [Finite α] : Fintype α :=
+noncomputable local instance instFintypeOfFiniteLocal_RepresentationTheory_Homological_ContCohomology_HomologyRestrictionShapiroDegOneKernel (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 
 universe u

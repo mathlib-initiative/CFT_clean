@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Diagonal
+module
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferential
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Diagonal
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferentialNeg
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferential
+
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferentialNeg
 
 
 /-!
@@ -52,6 +54,8 @@ neighbours `(p+1,q)` / `(p,q+1)` — by the term-by-term matching
 `groupCohomology.ofMulActionTensorIso_hom_single`, and the monoidal `tensor_apply`
 comparison of `Rep`.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory
 

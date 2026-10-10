@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNDimShift
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShift
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNDimShift
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShift
 
 
 /-!
@@ -87,6 +89,8 @@ shiftDownIter}`, `Rep.shortExact_res`; `Rep.quotientToCoinvariantsFunctor`,
 -- blueprint.tex profinite-cohom:functor-limit (b); foundations:ind-acyclic (Prop. 1.10);
 --   foundations:tate-les (Thm. 1.12)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Rep
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TateLESDeltaRungPos
+module
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TateLESDeltaRungPos
 
 
 /-!
@@ -56,6 +58,8 @@ Every hypothesis is exactly the union of the hypotheses of
 `deltaRung_bridge_cup_identityPos` and of the two `thetaGeTwoCts` verticals.  No
 hypothesis is weakened, dropped, or added.  Faithful to `blueprint.tex`
 `dual:abstract`(ii) / `dual:ii-content` Step 3 and `prop:profinite-cup-compat`(v'-β). -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open ContinuousCohomology Representation

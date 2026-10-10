@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.RestrictionLimit
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.CorestrictionLimit
+public import CFT.RepresentationTheory.Homological.ContCohomology.RestrictionLimit
 
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayerResSquare
+public import CFT.RepresentationTheory.Homological.ContCohomology.CorestrictionLimit
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ChangeCompat
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayerResSquare
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.ChangeCompat
 
 
 /-!
@@ -41,6 +43,8 @@ This is the genuine coefficient corestriction, reusing the norm-over-a-transvers
 * `-- blueprint.tex foundations:res-sylow (Prop)`
 -/
 
+@[expose] public section
+
 open CategoryTheory Rep Representation groupCohomology TateCohomology
 
 namespace ContinuousCohomology
@@ -50,7 +54,7 @@ namespace ContinuousCohomology
 
 /-- Enumerations of the finite quotients are supplied by `Fintype.ofFinite` (the named
 replacement of a file-level `attribute [local instance] Fintype.ofFinite`). -/
-private noncomputable local instance instFintypeOfFiniteFiniteLayerCoeffTrace (α : Type*)
+noncomputable local instance instFintypeOfFiniteFiniteLayerCoeffTrace (α : Type*)
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

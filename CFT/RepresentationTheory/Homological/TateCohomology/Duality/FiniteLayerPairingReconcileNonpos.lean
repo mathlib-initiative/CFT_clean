@@ -3,19 +3,21 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalDual
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonpos
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalDual
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryaginApply
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonpos
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCupTNAgreementNonpos
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteNakayamaTatePontryaginApply
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerDegOneInvMapBridge
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCupTNAgreementNonpos
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposApply
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerDegOneInvMapBridge
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerPairingResidualCollapseNonpos
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CofinalLayerHomTNNonposApply
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerPairingResidualCollapseNonpos
 
 
 /-!
@@ -83,6 +85,8 @@ of `cofinalHomSideNonposLayerPontryaginEquiv`.  The final glue is deferred to
 `dual-4-3-1-3-1-3-1`; see the task notes for the precise remaining obligations.
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits Rep Opposite
 open ContinuousCohomology (qCircleHom IsDiscrete IsFixedBy)
 open ClassFieldTheory
@@ -91,7 +95,7 @@ namespace TateCohomology
 
 /-- Module-local `Fintype` from `Finite` (replaces the blanket
 `attribute [local instance] Fintype.ofFinite`; `TechDebt.md` rule-1 recipe). -/
-private noncomputable local instance instFintypeOfFiniteFiniteLayerPairingReconcileNonpos
+noncomputable local instance instFintypeOfFiniteFiniteLayerPairingReconcileNonpos
     (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

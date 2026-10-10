@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TransportApi
+module
+
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TransportApi
 
 
 /-!
@@ -26,6 +28,8 @@ downstream bridge identity is then re-proved purely over the sealed
 (`CFT/Cup/TransportApi.lean`), so no downstream statement or proof ever `whnf`s
 the junction and every lemma elaborates under the **default** heartbeats.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory MonoidalClosed TensorProduct
 
@@ -635,13 +639,18 @@ theorem tateCup_assoc_shiftDown_step_mp_rhs (A B C : Rep k G) (p q r : ℤ)
       =
       (α_ (tateCohomology A (p - 1))
           (tateCohomology B q) (tateCohomology C r)).hom ≫
-        MonoidalCategory.tensorHom f (tateCup (k := k) (G := G) B C (B ⊗ C) (𝟙 (B ⊗ C)) q r) ≫
+        MonoidalCategory.tensorHom f
+          (tateCup (k := k) (G := G) B C (B ⊗ C : Rep k G) (𝟙 (B ⊗ C : Rep k G)) q r) ≫
         tateCup (k := k) (G := G) (TateCohomology.shiftDown A) (B ⊗ C)
             (TateCohomology.shiftDown A ⊗ (B ⊗ C))
             (𝟙 (TateCohomology.shiftDown A ⊗ (B ⊗ C))) p (q + r) ≫
         (tateCohomologyFunctor (p + (q + r))).map
           (α_ (TateCohomology.shiftDown A) B C).inv ≫
-        eqToHom (by rw [show (p + (q + r) : ℤ) = (p + q) + r by ring]) := by
+        eqToHom (show (tateCohomologyFunctor (p + (q + r))).obj
+              ((TateCohomology.shiftDown A ⊗ B) ⊗ C)
+            = (tateCohomologyFunctor (p + q + r)).obj
+              ((TateCohomology.shiftDown A ⊗ B) ⊗ C) by
+          rw [show (p + (q + r) : ℤ) = (p + q) + r by ring]) := by
   have hpre :
       MonoidalCategory.tensorHom
           (MonoidalCategory.tensorHom f (𝟙 (tateCohomology B q)))

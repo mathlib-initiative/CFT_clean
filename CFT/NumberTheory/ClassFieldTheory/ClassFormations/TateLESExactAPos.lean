@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESStatement
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TatePositiveExact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESStatement
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.TatePositiveExact
 
 
 /-!
@@ -60,6 +62,8 @@ available in its positive range.
 
 -- blueprint.tex cf:tate-les-lc (Prop. (ii), b1⁺: exactness at Θⁿ(G,A), n ≥ 1)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open ContinuousCohomology Representation

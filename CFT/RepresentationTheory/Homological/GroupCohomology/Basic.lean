@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.Basic
+module
+
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Basic
 
 /-!
 # For Mathlib: element-level cocycle plumbing in every degree
@@ -25,6 +27,8 @@ coboundary vanishes, also in the additive form `u + t = d p → [u] + [t] = 0`.
 
 **Delete this file when the bump containing the PR lands.**
 -/
+
+@[expose] public section
 
 universe u
 

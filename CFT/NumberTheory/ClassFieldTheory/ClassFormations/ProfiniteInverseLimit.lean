@@ -3,8 +3,10 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.Topology.Algebra.Category.ProfiniteGrp.Limits
-import Mathlib.Algebra.Group.Equiv.TypeTags
+module
+
+public import Mathlib.Topology.Algebra.Category.ProfiniteGrp.Limits
+public import Mathlib.Algebra.Group.Equiv.TypeTags
 
 /-!
 # Inverse-limit presentation of a profinite abelian group
@@ -41,6 +43,8 @@ presentation. This is a thin, faithful wrapper: the indexing (open normal
 subgroups, which for an abelian group are *all* the open subgroups), the finite
 quotients, the transition maps, and the canonical map are exactly Mathlib's.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

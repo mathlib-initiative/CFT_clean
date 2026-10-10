@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridge
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.FreeTensorHomDualityNaturality
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridge
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.FreeTensorHomDualityNaturality
 
 
 /-!
@@ -33,6 +35,8 @@ This is step (3b)(ii) of the `p15-degree-one-anchor-1-4-1-4-1` route (the `K`-si
 check); it is stated for a single finite group `H`, without any subgroup or
 `Fintype.ofFinite` local instance.
 -/
+
+@[expose] public section
 
 open CategoryTheory Opposite
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLES
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNResidualInvariantsCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLES
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNResidualInvariantsCompact
 
 
 /-!
@@ -49,6 +51,8 @@ for the `\Hom(M,C)` source layer.
   concrete `i ≤ -1` source-layer leg `Θⁱ(G, A) ≅ varprojlim_U Θⁱ(G/U, \UN_U(A))`
   used by the `dual:abstract` torsion branch on `A = \Hom(M,C)`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open ContinuousCohomology

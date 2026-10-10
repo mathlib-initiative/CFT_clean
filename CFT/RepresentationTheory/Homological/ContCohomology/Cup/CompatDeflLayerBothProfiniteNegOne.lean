@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateExplicit
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionSeamNorm
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateExplicit
 
-import CFT.RepresentationTheory.Homological.TateCohomology.TateNegModel
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionSeamNorm
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Tate
+public import CFT.RepresentationTheory.Homological.TateCohomology.TateNegModel
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeflLayerBothProfinite
+public import CFT.RepresentationTheory.Homological.ContCohomology.Tate
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.CompatDeflLayerBothProfinite
 
 
 /-!
@@ -63,6 +65,8 @@ child task; it consumes this cochain through the degree-generic core
 `groupCohomology.cochainCup_delta_both_heart`.
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits
 
 namespace ContinuousCohomology
@@ -71,7 +75,7 @@ namespace ContinuousCohomology
 -- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
 -- A named `local instance` supplies the same `Fintype.ofFinite` datum (idiom of
 -- `CFT/ProfiniteCup/CompatDeflLayerBothProfinite.lean`).
-private noncomputable local instance instFintypeOfFiniteCDLBPNegOne (α : Type*) [Finite α] :
+noncomputable local instance instFintypeOfFiniteCDLBPNegOne (α : Type*) [Finite α] :
     Fintype α :=
   Fintype.ofFinite α
 

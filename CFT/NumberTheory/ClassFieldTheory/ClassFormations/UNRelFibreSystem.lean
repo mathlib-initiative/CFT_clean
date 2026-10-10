@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNFibreSystem
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.SurjectivityColumn
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNFibreSystem
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompactMap
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.SurjectivityColumn
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompactMap
 
 
 /-!
@@ -70,6 +72,8 @@ disconnectedness, no strengthening of `IsLevelCompact`, no new axioms.
 `IsContinuousFixedMap`, `continuous_fixedRepMap` (`UniversalNormColumns`/
 `LevelCompactMap`); the single-module template `unFibreFunctor` (`UNFibreSystem`).
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

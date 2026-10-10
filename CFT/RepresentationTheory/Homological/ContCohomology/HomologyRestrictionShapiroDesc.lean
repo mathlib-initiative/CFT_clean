@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestriction
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.LiftHomotopyAcyclic
+public import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestriction
 
-import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShift
+public import CFT.RepresentationTheory.Homological.ContCohomology.LiftHomotopyAcyclic
 
-import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
+public import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShift
+
+public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 
 /-!
 # Bar-resolution / coefficient description of the homology Shapiro iso `homologyCoindIso`
@@ -74,6 +76,8 @@ res-bar object once (`resBarSingle`, `single_eq_resBarSingle`), after which the 
 -- blueprint.tex foundations:shapiro (Prop 1.13)
 -/
 
+@[expose] public section
+
 open CategoryTheory Rep Representation
 
 namespace ContinuousCohomology
@@ -88,7 +92,7 @@ universe u
 -- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
 -- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
 -- the neighbouring modules.
-private noncomputable local instance instFintypeOfFiniteLocal (α : Type*) [Finite α] : Fintype α :=
+noncomputable local instance instFintypeOfFiniteLocal_RepresentationTheory_Homological_ContCohomology_HomologyRestrictionShapiroDesc (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
@@ -2334,7 +2338,7 @@ theorem stepCLhsComm :
   -- (`singleMapHC_down_hom_app_f0`) and consuming `barMapφ_f_single`/`barPi_f0_single`.
   induction z using Finsupp.induction_linear with
     -- erw kept (L): `LinearMap.map_*` on a `Rep`-morphism `.toLinearMap` (carrier `FunLike`)
-  | zero => erw [LinearMap.map_zero]
+  | zero => erw [LinearMap.map_zero, LinearMap.map_zero]
   | add p q hp hq =>
     -- erw kept (L): `LinearMap.map_*` on a `Rep`-morphism `.toLinearMap` (carrier `FunLike`)
     erw [LinearMap.map_add, LinearMap.map_add]
@@ -2342,7 +2346,7 @@ theorem stepCLhsComm :
   | single x c =>
     induction c using MonoidAlgebra.induction_linear with
       -- erw kept (L): `LinearMap.map_*` on a `Rep`-morphism `.toLinearMap` (carrier `FunLike`)
-    | zero => rw [Finsupp.single_zero]; erw [LinearMap.map_zero]
+    | zero => rw [Finsupp.single_zero]; erw [LinearMap.map_zero, LinearMap.map_zero]
     | add p q hp hq =>
       rw [single_add]
       -- erw kept (L): `LinearMap.map_*` on a `Rep`-morphism `.toLinearMap` (carrier `FunLike`)

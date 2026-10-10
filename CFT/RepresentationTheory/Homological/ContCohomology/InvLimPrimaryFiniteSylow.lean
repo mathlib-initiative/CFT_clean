@@ -3,10 +3,12 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.GroupTheory.Index
-import Mathlib.Data.Nat.Factorization.Basic
-import Mathlib.Topology.Algebra.OpenSubgroup
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCochain
+module
+
+public import Mathlib.GroupTheory.Index
+public import Mathlib.Data.Nat.Factorization.Basic
+public import Mathlib.Topology.Algebra.OpenSubgroup
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCochain
 
 
 /-!
@@ -51,6 +53,8 @@ follow-up children (`…-2-1-1`, `…-2-1-2`), which consume
 
 -- blueprint.tex profinite-cohom:topology (ii) (invLimPrimary stabilises when pro-p-Sylow is finite)
 -/
+
+@[expose] public section
 
 namespace ContinuousCohomology
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.LinearAlgebra.FreeModule.PID
-import Mathlib.RingTheory.PrincipalIdealDomain
-import Mathlib.SetTheory.Cardinal.Order
+module
+
+public import Mathlib.LinearAlgebra.FreeModule.PID
+public import Mathlib.RingTheory.PrincipalIdealDomain
+public import Mathlib.SetTheory.Cardinal.Order
 
 /-!
 # A submodule of a free module over a PID is free (arbitrary rank)
@@ -41,6 +43,8 @@ The family `xwit` indexed by `leadSupport = {i | leadGen i ≠ 0}` is a basis of
 
 `free_of_free_pid` assembles these into a `Basis` and concludes `Module.Free`.
 -/
+
+@[expose] public section
 
 namespace groupCohomology.SubmoduleFreePID
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedNormSnakeDeflation'
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.NormSnakeInputHomNegOne
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedNormSnakeDeflation'
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.NormSnakeInputHomNegOne
 
 
 /-!
@@ -47,6 +49,8 @@ This module is
 `class-formations-2-flexfamily-hyp-3-3-4-2-1-2-1-2-1-1-3-3-2-1-3-1`.
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits Representation
 open ContinuousCohomology TateCohomology
 
@@ -55,7 +59,7 @@ namespace ClassFieldTheory
 /-- `Fintype` from `Finite`, as `port-source`'s file-level `attribute [local instance]
 Fintype.ofFinite` did (the port standard forbids file-level attributes): the finite-group norms
 in the statements below need it. Same idiom as `RestrictedNormSnakeDeflation'.lean`. -/
-private noncomputable local instance instFintypeOfFiniteRestrictedNormSnakeDeflationKerMap
+noncomputable local instance instFintypeOfFiniteRestrictedNormSnakeDeflationKerMap
     (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

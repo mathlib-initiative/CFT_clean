@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.HomRepLayerSES
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimeToPTorsionVanish
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.HomRepLayerSES
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Tate
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimeToPTorsionVanish
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Annihilation
+public import CFT.RepresentationTheory.Homological.TateCohomology.Tate
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylow
+public import CFT.RepresentationTheory.Homological.TateCohomology.Annihilation
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.ProfinitePSylow
 
 
 /-!
@@ -55,6 +57,8 @@ giving the layerwise `p`-primary isomorphism induced by `q*`.
   (`CFT/Duality/PrimeToPTorsionVanish.lean`).
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits Rep Representation
 open TateCohomology ClassFieldTheory ContinuousCohomology
 
@@ -64,7 +68,7 @@ namespace TateCohomology
 `attribute [local instance] Fintype.ofFinite`, which PORT_STANDARD.md rule 1 forbids;
 same idiom as `CFT/Duality/ConcreteLayerDeflationNonpos.lean`). The finite Tate groups
 `tateCohomology` over `Γ` and `G ⧸ U` need `Fintype`, the statements bind `Finite`. -/
-private noncomputable local instance instFintypeOfFiniteHomRepLayerPPartIso (α : Type*)
+noncomputable local instance instFintypeOfFiniteHomRepLayerPPartIso (α : Type*)
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.TateNegOnePresentation
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.TateNegOnePresentation
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
 
 
 /-!
@@ -28,6 +30,8 @@ underlying vectors), and identify the resulting `hom-iso` value with the target
 explicit class via the helper again (in its inverse direction).
 -/
 
+@[expose] public section
+
 open CategoryTheory groupHomology groupCohomology
 open ContinuousCohomology groupCohomology TateCohomology
 
@@ -37,7 +41,7 @@ namespace ContinuousCohomology
 -- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
 -- A named `local instance` supplies the same `Fintype.ofFinite` datum (idiom of
 -- `CFT/Cup/TateExplicit.lean`).
-private noncomputable local instance instFintypeOfFiniteDTNO (α : Type*) [Finite α] :
+noncomputable local instance instFintypeOfFiniteDTNO (α : Type*) [Finite α] :
     Fintype α :=
   Fintype.ofFinite α
 

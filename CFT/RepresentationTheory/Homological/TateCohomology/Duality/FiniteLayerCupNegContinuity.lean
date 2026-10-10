@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCupNegMap
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalPairing
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCupNegMap
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.TopologicalPairing
 
 
 /-!
@@ -45,6 +47,8 @@ is added.
 blueprint.tex `cup:tate-explicit` (Prop. 2.14, case `p ≤ -2`);
 `dual:topological-pairing`(a)/(b).
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory TensorProduct
 open ContinuousCohomology ClassFieldTheory TateCohomology groupCohomology

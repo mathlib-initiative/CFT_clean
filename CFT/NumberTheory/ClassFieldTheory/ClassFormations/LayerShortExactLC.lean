@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateDeltaZeroConcrete
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumn
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateDeltaZeroConcrete
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompactMap
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumn
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNDimShift
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompactMap
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInvariantsShortExact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNDimShift
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInvariantsShortExact
 
 
 /-!
@@ -61,6 +63,8 @@ system of `W` (blueprint.tex `cf:tate-les-lc`(ii) / `profinite-cohom:tate-les`).
 
 -- blueprint.tex cf:tate-les-lc (ii) (UD-free finite-layer fixed-point SES + seam bridge)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation
 open ContinuousCohomology ContinuousCohomology

@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreeNormImageFactor
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerUniversalNorms
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreeNormImageFactor
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerUniversalNorms
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompact
 
 
 /-!
@@ -71,6 +73,8 @@ ML core is stated (proof deferred) in `GeneralDegreeNormKernelInjective.lean`.
 (`LayerUniversalNorms.lean`); `IsLevelCompact` (`LevelCompact.lean`);
 `Rep.subrepresentation`, `Rep.ofHom`, `Submodule.inclusion`, `groupHomology.map`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology TateCohomology
 

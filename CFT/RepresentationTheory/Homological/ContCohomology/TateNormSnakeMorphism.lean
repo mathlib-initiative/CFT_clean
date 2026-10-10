@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.NormSnake
+module
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.NormSnake
 
 
 /-!
@@ -34,6 +36,8 @@ two horizontal columns and re-expose the components as `simp` lemmas the assembl
 consumes.
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits
 
 namespace ContinuousCohomology
@@ -50,7 +54,7 @@ variable {T : ShortComplex (Rep k G)}
 -- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
 -- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
 -- the neighbouring modules (same idiom as `CFT/ProfiniteCohomology/TateShapiroNegDesc.lean`).
-private noncomputable local instance instFintypeOfFiniteLocal (α : Type*) [Finite α] : Fintype α :=
+noncomputable local instance instFintypeOfFiniteLocal_RepresentationTheory_Homological_ContCohomology_TateNormSnakeMorphism (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 
 /-- The Tate snake input at the `(-1,0)` window: the `ShortComplex.SnakeInput`

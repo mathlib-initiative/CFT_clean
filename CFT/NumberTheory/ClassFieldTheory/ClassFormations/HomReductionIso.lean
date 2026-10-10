@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerHomTN
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.NestedInvariants
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerHomTN
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.NestedInvariants
 
 
 /-!
@@ -54,6 +56,8 @@ equals `A` on underlying vectors since `K` fixes `A`), so both sides typecheck
 over the same group `Γ ⧸ K`; the parent's `(Rep.ihom A).obj (fixedRep D K)`
 shorthand only typechecks once `A` is transported to `Γ ⧸ K` as `A^K`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep TateCohomology TateCohomology
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
-import Mathlib.CategoryTheory.Limits.ConcreteCategory.Basic
+module
+
+public import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
+public import Mathlib.CategoryTheory.Limits.ConcreteCategory.Basic
 
 /-!
 # Generic additive filtered-colimit descent (ModuleCat → AddCommGroup)
@@ -40,6 +42,8 @@ The construction goes through Mathlib's abstract concrete-filtered-colimit API
 * `AdditiveColimitDescent.addDesc_range` — the range as the supremum of leg
   ranges.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 

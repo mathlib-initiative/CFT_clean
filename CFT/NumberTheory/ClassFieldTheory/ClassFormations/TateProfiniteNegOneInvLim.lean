@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerTateNegOneIso
+module
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerTateNegOneIso
 
 
 /-!
@@ -25,6 +27,8 @@ of `tateNegOneLimit A`) as a limit cone over the degree-`(-1)` deflation diagram
 
 -- blueprint.tex cf:flexibility (i = -1 A-side presentation)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Representation ContinuousCohomology
 
@@ -124,14 +128,14 @@ noncomputable def tateNegOneLimitCone :
 
 /-- Section thread from a cone `s`: transport each component through
 `profiniteLayerTateNegOneIso`. -/
-private noncomputable def tateNegOneSectionFun
+noncomputable def tateNegOneSectionFun
     (s : Cone (tateProfiniteDiagram A (-1) (by norm_num : (-1 : ℤ) ≤ 0))) (x : s.pt)
     (U : (OpenNormalSubgroup G)ᵒᵈ) : layerTateNegOne A (OrderDual.ofDual U) :=
   (profiniteLayerTateNegOneIso A (OrderDual.ofDual U)).hom
     ((s.π.app (OrderDual.ofDual U)) x)
 
 omit [TotallyDisconnectedSpace G] in
-private theorem tateNegOneSectionFun_mem
+theorem tateNegOneSectionFun_mem
     (s : Cone (tateProfiniteDiagram A (-1) (by norm_num : (-1 : ℤ) ≤ 0))) (x : s.pt) :
     (fun U => tateNegOneSectionFun A s x U) ∈ tateNegOneLimitSub A := by
   rw [mem_tateNegOneLimitSub, tateNegOneLimit, mem_AddInvLim]

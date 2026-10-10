@@ -3,17 +3,19 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousDimensionShift
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInducedRestrictionModule
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousDimensionShift
 
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteGroupCohomology
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInducedRestrictionModule
 
-import CFT.RepresentationTheory.Homological.ContCohomology.TopologicalModels
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteGroupCohomology
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Functoriality
-import Mathlib.CategoryTheory.Whiskering
-import Mathlib.Topology.LocallyConstant.Basic
+public import CFT.RepresentationTheory.Homological.ContCohomology.TopologicalModels
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Functoriality
+public import Mathlib.CategoryTheory.Whiskering
+public import Mathlib.Topology.LocallyConstant.Basic
 
 /-!
 # Part 1 (continuous model): acyclicity of the coinduced module
@@ -62,6 +64,8 @@ functor image of the object iso.
 `ContinuousCohomology.Iobj`/`I`/`const`, the resolution the functor tower
 `MultiInd.functor k G n`, and cohomology the functor `continuousCohomology k G n`.)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits TopRep ContRepresentation
 
@@ -601,7 +605,13 @@ noncomputable def resContIndIso (A : Rep k G) (_hA : IsDiscrete A)
       map_smul' := fun c (x : C(G, A)) => by
         apply ContinuousMap.ext; intro h'; apply ContinuousMap.ext; intro q; rfl
       invFun := fun (y : C(H, restIndCoeff A H)) =>
-        (⟨fun g => cR (y (qpe.symm g).1) (qpe.symm g).2, ?_⟩ : C(G, A))
+        (⟨fun g => cR (y (qpe.symm g).1) (qpe.symm g).2, by
+          -- Continuity of the inverse `g ↦ (y (qpe.symm g).1) (qpe.symm g).2` into discrete `A`.
+          -- Discharged inline (not as a deferred `?_`) so `invFun` carries no open metavariable
+          -- when the `right_inv` field below elaborates.
+          refine Continuous.eval ?_ (continuous_snd.comp qpe.symm.continuous)
+          exact continuous_le_rng bot_le
+            ((map_continuous y).comp (continuous_fst.comp qpe.symm.continuous))⟩ : C(G, A))
       left_inv := fun (x : C(G, A)) => by
         apply ContinuousMap.ext; intro g
         change x (qpe ((qpe.symm g).1, (qpe.symm g).2)) = x g
@@ -610,10 +620,6 @@ noncomputable def resContIndIso (A : Rep k G) (_hA : IsDiscrete A)
         apply ContinuousMap.ext; intro h'; apply ContinuousMap.ext; intro q
         change cR (y (qpe.symm (qpe (h', q))).1) (qpe.symm (qpe (h', q))).2 = cR (y h') q
         rw [Homeomorph.symm_apply_apply] } ?_)
-  · -- Continuity of the inverse `g ↦ (y (qpe.symm g).1) (qpe.symm g).2` into discrete `A`.
-    refine Continuous.eval ?_ (continuous_snd.comp qpe.symm.continuous)
-    exact continuous_le_rng bot_le
-      ((map_continuous y).comp (continuous_fst.comp qpe.symm.continuous))
   · -- Equivariance of the linear equivalence (the currying computation).
     intro h
     apply LinearMap.ext; intro x

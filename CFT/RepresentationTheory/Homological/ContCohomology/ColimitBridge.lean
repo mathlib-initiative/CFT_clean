@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCochain
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInflation
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCochain
 
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayerCocone
+public import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInflation
 
-import CFT.RepresentationTheory.Homological.ContCohomology.DiscreteContinuousComparison
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayerCocone
 
-import Mathlib.Topology.LocallyConstant.Basic
+public import CFT.RepresentationTheory.Homological.ContCohomology.DiscreteContinuousComparison
+
+public import Mathlib.Topology.LocallyConstant.Basic
 
 /-!
 # Part 7: forgetful bridge `TopModuleCat → ModuleCat` for continuous cochains
@@ -53,6 +55,8 @@ with `discreteModel (Rep.quotientToInvariants A U)` by the iso `relInvariantsDis
 
 -- blueprint.tex profinite-cohom:colim (forgetful identification of the discrete model)
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation ContinuousCohomology groupCohomology TopRep
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NormImageChainCycleCompact
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.CompactTateLimitExact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.NormImageChainCycleCompact
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.CompactTateLimitExact
 
 
 /-!
@@ -54,6 +56,8 @@ middle exactness into injectivity of the comparison map.
 the six compact/continuity data of `NormImageChainCycleCompact.lean`;
 `ContinuousCohomology.shortComplex_limit_exact_of_compact`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

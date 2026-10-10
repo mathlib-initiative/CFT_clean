@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
-import Mathlib.GroupTheory.GroupExtension.Defs
-import Mathlib.GroupTheory.SemidirectProduct
-import Mathlib.Algebra.Group.Equiv.TypeTags
-import Mathlib.Topology.Algebra.Group.Basic
-import Mathlib.Algebra.Group.MinimalAxioms
-import Mathlib.Topology.Algebra.OpenSubgroup
-import Mathlib.Topology.Separation.Profinite
-import Mathlib.Topology.Homeomorph.Lemmas
+module
+
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
+public import Mathlib.GroupTheory.GroupExtension.Defs
+public import Mathlib.GroupTheory.SemidirectProduct
+public import Mathlib.Algebra.Group.Equiv.TypeTags
+public import Mathlib.Topology.Algebra.Group.Basic
+public import Mathlib.Algebra.Group.MinimalAxioms
+public import Mathlib.Topology.Algebra.OpenSubgroup
+public import Mathlib.Topology.Separation.Profinite
+public import Mathlib.Topology.Homeomorph.Lemmas
 
 /-!
 # Foundations: topological group extensions (definitions layer)
@@ -55,6 +57,8 @@ sequence of *multiplicative* groups, the kernel is modelled as
 `Multiplicative A` (which is a `CommGroup` and inherits `A`'s topology), and the
 prescribed action is compared against `A.ρ` through `Multiplicative.ofAdd`.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 
@@ -142,7 +146,7 @@ variable {S : TopologicalGroupExtension A E} (cns : S.ContinuousNormalizedSectio
 
 /-- Abbreviation for the underlying section map `s : G → Ĝ`. -/
 @[implicit_reducible]
-private noncomputable def secFun : G → E := cns.toSection.toFun
+noncomputable def secFun : G → E := cns.toSection.toFun
 
 /-- `secFun cns` evaluates as the underlying section map of `cns`. -/
 theorem secFun_apply (g : G) : secFun cns g = cns.toSection.toFun g := rfl
@@ -152,10 +156,10 @@ private theorem secFun_rightHom (g : G) :
   cns.toSection.rightInverse_rightHom g
 
 /-- The group element `s(σ) s(τ) s(στ)⁻¹`, which lies in the image of `A`. -/
-private noncomputable def cocycleElt (p : G × G) : E :=
+noncomputable def cocycleElt (p : G × G) : E :=
   secFun cns p.1 * secFun cns p.2 * (secFun cns (p.1 * p.2))⁻¹
 
-private theorem cocycleElt_mem (p : G × G) :
+theorem cocycleElt_mem (p : G × G) :
     cocycleElt cns p ∈ S.toGroupExtension.inl.range := by
   rw [S.toGroupExtension.range_inl_eq_ker_rightHom, MonoidHom.mem_ker]
   simp only [cocycleElt, map_mul, map_inv, secFun_rightHom]
@@ -165,13 +169,13 @@ private theorem cocycleElt_mem (p : G × G) :
 section: `x(σ,τ)` is the unique element of `A` with
 `s(σ) s(τ) = ι(x(σ,τ)) s(στ)`. -/
 -- blueprint.tex foundations:H2 (Prop. 1.8, extension-classification remark)
-private noncomputable def cocycleFun (p : G × G) : A :=
+noncomputable def cocycleFun (p : G × G) : A :=
   Multiplicative.toAdd
     ((MonoidHom.ofInjective S.toGroupExtension.inl_injective).symm
       ⟨cocycleElt cns p, cocycleElt_mem cns p⟩)
 
 /-- Defining property of `cocycleFun`: `ι(x(σ,τ)) = s(σ) s(τ) s(στ)⁻¹`. -/
-private theorem inl_cocycleFun (p : G × G) :
+theorem inl_cocycleFun (p : G × G) :
     S.toGroupExtension.inl (Multiplicative.ofAdd (cocycleFun cns p)) = cocycleElt cns p := by
   simp only [cocycleFun, ofAdd_toAdd]
   exact MonoidHom.apply_ofInjective_symm S.toGroupExtension.inl_injective _
@@ -184,7 +188,7 @@ private theorem inl_rho (e : E) (a : A) :
   rw [← S.conjAct_compat e a, S.toGroupExtension.inl_conjAct_comm]
 
 /-- Version of `inl_rho` for a section value, using `rightHom (s g) = g`. -/
-private theorem inl_rho_sec (g : G) (a : A) :
+theorem inl_rho_sec (g : G) (a : A) :
     S.toGroupExtension.inl (Multiplicative.ofAdd (A.ρ g a))
       = secFun cns g * S.toGroupExtension.inl (Multiplicative.ofAdd a) * (secFun cns g)⁻¹ := by
   conv_lhs => rw [← secFun_rightHom cns g]
@@ -262,7 +266,7 @@ uniquely as `e = ι(a) · s(σ)` with `σ = rightHom e` and `a ∈ A`. The coord
 isomorphism of `foundations:H2`. -/
 
 /-- `e · s(rightHom e)⁻¹` lies in `range inl = ker rightHom`. -/
-private theorem aOf_mem (e : E) :
+theorem aOf_mem (e : E) :
     e * (secFun cns (S.toGroupExtension.rightHom e))⁻¹ ∈ S.toGroupExtension.inl.range := by
   rw [S.toGroupExtension.range_inl_eq_ker_rightHom, MonoidHom.mem_ker,
     map_mul, map_inv, secFun_rightHom cns, mul_inv_cancel]
@@ -1080,7 +1084,7 @@ theorem exists_continuous_coboundary_of_cohomologyClass_eq [DiscreteTopology G]
 `2`-cocycles, the map `e ↦ ι₂(aOf c₁ e + t σ)·s₂(σ)` (`σ = rightHom e`) is a
 group homomorphism. This is where the cocycle/coboundary relation is consumed. -/
 -- blueprint.tex foundations:H2 (Prop. 1.8, extension-classification remark)
-private theorem twistFun_mul {E₁ E₂ : Type u} [Group E₁] [TopologicalSpace E₁]
+theorem twistFun_mul {E₁ E₂ : Type u} [Group E₁] [TopologicalSpace E₁]
     [IsTopologicalGroup E₁] [Group E₂] [TopologicalSpace E₂] [IsTopologicalGroup E₂]
     {S₁ : TopologicalGroupExtension A E₁} {S₂ : TopologicalGroupExtension A E₂}
     (c₁ : S₁.ContinuousNormalizedSection) (c₂ : S₂.ContinuousNormalizedSection)

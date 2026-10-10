@@ -3,16 +3,18 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.Shapiro
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.LongExactSequence
-import Mathlib.Algebra.Homology.HomologySequenceLemmas
-import CFT.RepresentationTheory.Homological.TateCohomology.Induced
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Shapiro
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.LongExactSequence
+public import Mathlib.Algebra.Homology.HomologySequenceLemmas
+public import CFT.RepresentationTheory.Homological.TateCohomology.Induced
 
-import CFT.RepresentationTheory.Homological.TateCohomology.ExtResolutionComparison
+public import CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.ExtResolutionComparison
 
 
 /-!
@@ -69,6 +71,8 @@ Per `skeleton.md` the node `foundations:shapiro` is
 functoriality of `ChainComplex.linearYonedaObj` (also under `resFunctor`), which
 Mathlib does not package.
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep
 

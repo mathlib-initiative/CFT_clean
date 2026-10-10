@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.RestrictedStandardComplex
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionInstances
+public import CFT.RepresentationTheory.Homological.TateCohomology.RestrictedStandardComplex
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionInstancesRestricted
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionInstances
 
-import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionComparison
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionInstancesRestricted
 
-import Mathlib.Algebra.Homology.Additive
+public import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionComparison
+
+public import Mathlib.Algebra.Homology.Additive
 
 /-!
 # Foundations: the explicit subgroup-inclusion comparison chain map on the standard complexes
@@ -48,6 +50,8 @@ This mirrors the STRUCTURE of `CFT/Foundations/CorestrictionBar.lean`
   (Mathlib `RepresentationTheory/Rep/Res.lean`).
 * `TateCohomology.restrictedStandardComplex` (`RestrictedStandardComplex.lean`).
 -/
+
+@[expose] public section
 
 -- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary
@@ -297,7 +301,7 @@ At index `m` it stores the map `a` at degree `Int.negSucc m`, the map `u` one
 rung above (degree `Int.negSucc m + 1`), and the commuting square between them.
 
 -- blueprint.tex foundations:restr-complete (Lemma 1.19) -/
-private noncomputable def barCmpDown :
+noncomputable def barCmpDown :
     ∀ m : ℕ, Σ' (a : (completeStandardResolution k ↥H).complex.X (Int.negSucc m) ⟶
                       (completeStandardResolutionRestricted (k := k) H).complex.X (Int.negSucc m))
                 (_u : (completeStandardResolution k ↥H).complex.X (Int.negSucc m + 1) ⟶
@@ -322,7 +326,7 @@ private noncomputable def barCmpDown :
 the definitional identifications of the complete-resolution objects with the
 standard/restricted standard-complex objects), and on negative degrees
 `Int.negSucc m` it is the downward-propagated map `(barCmpDown H m).1`. -/
-private noncomputable def barCmpFamily :
+noncomputable def barCmpFamily :
     ∀ n : ℤ, (completeStandardResolution k ↥H).complex.X n ⟶
       (completeStandardResolutionRestricted (k := k) H).complex.X n :=
   fun n => Int.rec (fun m => (barCmp (k := k) H).f m) (fun m => (barCmpDown H m).1) n

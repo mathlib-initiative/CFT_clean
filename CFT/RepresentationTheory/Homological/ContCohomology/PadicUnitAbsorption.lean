@@ -3,8 +3,10 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.NumberTheory.Padics.PadicIntegers
-import Mathlib.LinearAlgebra.Span.Basic
+module
+
+public import Mathlib.NumberTheory.Padics.PadicIntegers
+public import Mathlib.LinearAlgebra.Span.Basic
 
 /-!
 # p-adic unit absorption for the seam generator absorption
@@ -26,6 +28,8 @@ Concretely, if `N = p ^ n * m` with `p ∤ m` and `(N : ℤ_[p]) • x` lies in 
 * `ContinuousCohomology.padicPow_smul_mem_of_mul_smul_mem` — the absorption
   consequence used by the parent.
 -/
+
+@[expose] public section
 
 namespace ContinuousCohomology
 

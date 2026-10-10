@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.EquivariantTorsionFreeSES
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNSyzygy
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.EquivariantTorsionFreeSES
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateAssocShiftRight
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RelativeTNSyzygy
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerDualColumn
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateAssocShiftRight
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Cup.LayerDualColumn
 
 
 /-!
@@ -35,6 +37,8 @@ This is the second prerequisite for the parent assembly
 `cofinalH1Zero_dualHom_ofFormation`, faithful to
 `blueprint.tex cf:tate-les-lc-surj` (the `Ext¹_ℤ = 0` clause).
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

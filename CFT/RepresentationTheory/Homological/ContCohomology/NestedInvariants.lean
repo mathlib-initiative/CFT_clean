@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
+module
 
-import Mathlib.GroupTheory.QuotientGroup.Basic
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
+
+public import Mathlib.GroupTheory.QuotientGroup.Basic
 
 /-!
 # Nested invariants and Noether's third isomorphism
@@ -44,6 +46,8 @@ instance `QuotientGroup.map_normal` along the surjection `mk' K`.
 `Representation.Equiv.mk`.  The construction mirrors
 `ContinuousCohomology.fixedRepCompatIso`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation QuotientGroup
 

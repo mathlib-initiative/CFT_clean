@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.InflationRestriction
+module
 
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Images
+public import CFT.RepresentationTheory.Homological.TateCohomology.InflationRestriction
+
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Images
 
 /-!
 # Foundations: group-functoriality of inflation and the recursive inflation kernel
@@ -37,6 +39,8 @@ transformation forms are one `ext` away, but stating them makes Lean identify fu
 objects are spelled `Res id (shiftUp A)` and `shiftUp A` (TechDebt §C13), which is where
 the cost goes.
 -/
+
+@[expose] public section
 
 universe u
 

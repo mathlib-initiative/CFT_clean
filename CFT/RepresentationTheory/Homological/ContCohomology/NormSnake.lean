@@ -6,7 +6,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 -- anchored by the kept-[Fintype] Foundations bridges CompleteResolutionTateBridge{Zero,NegOne};
 -- migrating it to [Finite]+ofFinite breaks those defeq consumers in-session (machine-checked
 -- 2026, TateCohomologyZero->CompleteResolutionTateBridgeZero:93,185). Collected by -6-4/-10 sweep.
-import CFT.RepresentationTheory.Homological.TateCohomology.Tate
+module
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.Tate
 
 
 /-!
@@ -38,6 +40,8 @@ The snake connecting map of this input is
 the degree `-1 → 0` seam of the Tate connecting map at the norm.  This is the
 definitions layer for `profinite-cohom-5-2-1-1-1-1-3-1-1`.
 -/
+
+@[expose] public section
 
 universe u
 

@@ -4,9 +4,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
 -- Route-P-justified [Fintype] residual: see gate p15-finite-refactor-1-2-gate (2026-07-25).
-import CFT.RepresentationTheory.Homological.TateCohomology.DualStandardComplex
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.IhomShortExact
+public import CFT.RepresentationTheory.Homological.TateCohomology.DualStandardComplex
+
+public import CFT.RepresentationTheory.Homological.TateCohomology.IhomShortExact
 
 
 /-!
@@ -49,6 +51,8 @@ Along the way it records reusable underlying-map descriptions:
 `dualStandardComplex_xIso_hom_hom_apply`, and
 `dualStandardComplex_d_hom_apply`.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalClosed
 

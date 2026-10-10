@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCupTNAgreement
+module
 
-import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerDegOneInvMapBridge
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCupTNAgreement
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerDegOneTNCharApply
+public import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerDegOneInvMapBridge
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomLayerDegreeOneCoeffTransport
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FiniteLayerDegOneTNCharApply
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.HomLayerDegreeOneCoeffTransport
 
 
 /-!
@@ -52,6 +54,8 @@ introduces no `sorry`/`axiom` of its own, but the whole chain is not transitivel
 Source anchors: `blueprint.tex cf:nakayama-tate-profinite` (`i = 1`, finite layer)
 / `tn:nakayama-tate` at the finite quotient `G ⧸ U₀`.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
   TateCohomology TateCohomology groupCohomology

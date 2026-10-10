@@ -3,10 +3,12 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import Mathlib.RepresentationTheory.Basic
-import Mathlib.RepresentationTheory.Invariants
-import Mathlib.Topology.Algebra.OpenSubgroup
-import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
+module
+
+public import Mathlib.RepresentationTheory.Basic
+public import Mathlib.RepresentationTheory.Invariants
+public import Mathlib.Topology.Algebra.OpenSubgroup
+public import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
 
 
 /-!
@@ -44,6 +46,8 @@ reciprocity map.
 `TopologicalSpace`/`CompactSpace`/`T2Space`/`IsTopologicalAddGroup` classes for
 the per-layer topology, per the Lean-facing note `cf:level-compact-lean`.
 -/
+
+@[expose] public section
 
 open Representation
 

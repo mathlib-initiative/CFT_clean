@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DegreeZeroFlexibilityFibreSystem
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DegreeZeroFlexibilityCompareAlg
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DegreeZeroFlexibilityFibreSystem
 
-import CFT.RepresentationTheory.Homological.ContCohomology.CompactTateLimitExact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DegreeZeroFlexibilityCompareAlg
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.CompactTateLimitExact
 
 
 /-!
@@ -41,6 +43,8 @@ König facts `flexTateZeroFibreFunctor_obj_{nonempty,compactSpace,t2Space}`
 `flexTateZeroDiag`, `flexTateZeroDiag_val_apply`, `AddInvLim`/`mem_AddInvLim`,
 `flexTateZeroFibreSet`, `flexTateZeroTargetComp`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

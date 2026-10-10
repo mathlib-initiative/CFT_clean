@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup
+module
 
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
-import Mathlib.RepresentationTheory.Invariants
-import Mathlib.Topology.Algebra.OpenSubgroup
+public import CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup
+
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
+public import Mathlib.RepresentationTheory.Invariants
+public import Mathlib.Topology.Algebra.OpenSubgroup
 
 /-!
 # Part 7: finite-layer infrastructure for profinite cohomology
@@ -55,6 +57,8 @@ All pieces are thin wrappers over Mathlib: `Rep.quotientToInvariants`
 `groupCohomology.infNatTrans` (`.../GroupCohomology/Functoriality.lean`) and
 `OpenNormalSubgroup` (`Mathlib/Topology/Algebra/OpenSubgroup.lean`).
 -/
+
+@[expose] public section
 
 open CategoryTheory Rep Representation groupCohomology
 

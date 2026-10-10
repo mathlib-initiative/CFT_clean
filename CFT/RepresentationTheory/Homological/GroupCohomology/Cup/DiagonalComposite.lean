@@ -3,15 +3,17 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Diagonal
+module
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferential
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.Diagonal
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferentialNeg
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferential
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferentialPos
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferentialNeg
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferentialSeam
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferentialPos
+
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferentialSeam
 
 
 /-!
@@ -64,6 +66,8 @@ established evaluated pieces: `phiPosNeg`/`phiPosNeg_f`
 (`groupCohomology.DiagonalBasis`), the tensor identification `ofMulActionTensorIso`, and
 the three differential-action formulas of `groupCohomology.DiagonalDifferential`.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory
 

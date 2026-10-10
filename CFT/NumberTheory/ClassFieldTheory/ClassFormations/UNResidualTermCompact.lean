@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumn
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CoeffFiltrationHomologyCompact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNSurjectivityColumn
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNResidualFixedClosed
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.CoeffFiltrationHomologyCompact
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TransportTermContinuity
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNResidualFixedClosed
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TransportTermContinuity
 
 
 /-!
@@ -51,6 +53,8 @@ faithful blueprint premise, not a strengthening of a conclusion.
   inclusion `((unSurjColumn A A'' j U).map (tateComplexFunctor …)).f.f i` into
   `layerUniversalNormsTermTopology hlcA U i`.
 -/
+
+@[expose] public section
 
 open CategoryTheory ContinuousCohomology Representation Topology
 

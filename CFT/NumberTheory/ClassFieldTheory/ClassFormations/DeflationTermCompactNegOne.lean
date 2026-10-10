@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationTermCompact
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityProduct
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationTermCompact
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityProduct
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
 
 
 /-!
@@ -59,6 +61,8 @@ sum `normEndo = ∑_{σ ∈ U/V} ρ(σ)`, a finite sum of single-layer actions c
 `continuous_layerAction` / `IsLevelCompact.continuous_sigmaMap` transported across
 the `layerEquiv` identification of `interTopology`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology TateCohomology
 

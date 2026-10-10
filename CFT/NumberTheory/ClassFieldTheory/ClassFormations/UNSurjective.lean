@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNFibreSystem
+module
 
-import CFT.RepresentationTheory.Homological.ContCohomology.CompactTateLimitExact
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNFibreSystem
+
+public import CFT.RepresentationTheory.Homological.ContCohomology.CompactTateLimitExact
 
 
 /-!
@@ -34,6 +36,8 @@ facts `unFibreFunctor_obj_{nonempty,compactSpace,t2Space}` (`UNFibreSystem.lean`
 `layerNormLimit`, `AddInvLim`/`mem_AddInvLim`, `layerNormLimitToUniversal`,
 `topOpenNormal`, `layerNorm_coe_sum`, `mem_universalNorms`.
 -/
+
+@[expose] public section
 
 open CategoryTheory Representation ContinuousCohomology
 

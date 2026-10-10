@@ -3,9 +3,11 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompactMap
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNFlexibleFamily
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LevelCompactMap
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNFlexibleFamily
 
 
 /-!
@@ -31,6 +33,8 @@ degree-`0` flexibility consumers in place of the (unsatisfiable) universal
 `∀ hlc` field.  They compile independently of that refactor because both families'
 `sub`-fields are definitionally `unResidualSub`.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

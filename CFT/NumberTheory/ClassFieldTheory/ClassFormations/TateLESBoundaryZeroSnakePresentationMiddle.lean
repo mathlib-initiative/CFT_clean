@@ -3,7 +3,9 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeLayer
+module
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESBoundaryZeroSnakeLayer
 
 
 /-!
@@ -47,6 +49,8 @@ domain the literal projection, so no foreign unification occurs).
   `cokernelπ_τ₁_comp_unSnakeL₃X₁Iso_hom` in
   `TateProfiniteZeroSnakeTargetProjection.lean`.)
 -/
+
+@[expose] public section
 
 open CategoryTheory Limits Representation ContinuousCohomology TateCohomology
 

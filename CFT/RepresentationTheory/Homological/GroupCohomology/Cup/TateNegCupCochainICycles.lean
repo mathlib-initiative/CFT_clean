@@ -3,11 +3,13 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateNegChainRepr
+module
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateCocycleICycles
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateNegChainRepr
 
-import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalChain
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.TateCocycleICycles
+
+public import CFT.RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalChain
 
 
 /-!
@@ -46,6 +48,8 @@ assembly `…-4-4` must instantiate the same `diagApprox`.
 
 blueprint.tex `cup:tate-explicit` (Prop. 2.14, case `p ≤ -2`, target degree `0`).
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory TensorProduct
 
@@ -318,7 +322,7 @@ lemma Psi_rho (B : Rep k G) (m : ℕ) (y : (Fin m → G) → B) (g : G)
 `x σ ⊗ Psi B (n+1) y (append σ.rev (fun _ => c' 0))`.  The `C.ρ (c' 0)` equivariance
 frame is absorbed into the summation tuple by `φ`-intertwining, `x`-equivariance and
 `Psi`-equivariance, then the `τ`-sum is reindexed by `τ ↦ c' 0 • τ`. -/
-private instance : NeZero (termEntries (0 : ℤ)) := ⟨by decide⟩
+local instance : NeZero (termEntries (0 : ℤ)) := ⟨by decide⟩
 
 -- blueprint.tex cup:tate-explicit (Prop. 2.14, p ≤ -2, target degree 0) — RHS evaluation
 lemma rhs_eval (A B C : Rep k G) (φ : A ⊗ B ⟶ C) (n : ℕ)

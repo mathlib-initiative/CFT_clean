@@ -3,13 +3,15 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityProduct
+module
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNFlexibleFamilyResidual
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityProduct
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExactLevelInput
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNFlexibleFamilyResidual
 
-import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESDefs
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESLimitExactLevelInput
+
+public import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESDefs
 
 
 /-!
@@ -78,6 +80,8 @@ descent modules (`TateLESThreadSourceVanish`, `UNRelNegOneFibreCofinal`,
 -- blueprint.tex cf:flexibility (~7378–7400: flexible family + product-space fibre)
 -- blueprint.tex cf:tate-les-lc-surj (~7404–7470: level surjectivity input)
 -/
+
+@[expose] public section
 
 open Representation ContinuousCohomology CategoryTheory
 

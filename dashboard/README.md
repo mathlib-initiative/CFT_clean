@@ -1,7 +1,7 @@
 # Technical debt dashboard
 
-Interactive tracker for the debt this repo exists to remove: `set_option` scaffolding, the two
-deliberate `sorry`s, and defeq-bridging `erw` sites. Open [`index.html`](index.html) in a
+Interactive tracker for the debt this repo exists to remove: `set_option` scaffolding and
+defeq-bridging `erw` sites (the whole-tree `sorry`/axiom census now reads 0). Open [`index.html`](index.html) in a
 browser — it is fully self-contained (no server, no network). [`SUMMARY.md`](SUMMARY.md) is its
 GitHub-rendered twin: viewable in the GitHub UI by everyone with read access to the repo, no
 checkout needed. The playbook, the ledger, and the log of past campaigns and failures live in

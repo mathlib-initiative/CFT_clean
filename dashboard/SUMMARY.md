@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-10-09** at `2cd25f966` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-10-10** at `af3d488ce` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -8,17 +8,17 @@ Generated **2026-10-09** at `2cd25f966` · interactive dashboard: `dashboard/ind
 
 | class | open | files |
 |---|---:|---:|
-| change *(soft)* | 1698 | 428 |
-| respectTransparency | 577 | 246 |
+| change *(soft)* | 1696 | 428 |
+| respectTransparency | 576 | 245 |
 | erw | 232 | 54 |
 | linter | 143 | 63 |
 | maxHeartbeats | 34 | 25 |
 | maxRecDepth | 15 | 13 |
 | synth maxHeartbeats | 2 | 2 |
 | other | 1 | 1 |
-| **total (strict)** | **1004** | **321** |
+| **total (strict)** | **1003** | **320** |
 
-Severity: 414 medium · 590 low · 1698 soft
+Severity: 414 medium · 589 low · 1696 soft
 
 *soft = recommended cleanup, not strict debt (`change` restates a goal up to defeq); excluded from the strict total.*
 
@@ -75,13 +75,13 @@ A *seam* is a proof step that typechecks only because a `CFT.*` definition unfol
 | verdict | definitions |
 |---|---:|
 | tagged `@[implicit_reducible]` — a transparent wrapper, seam removed at the definition | 1971 |
-| api-lemma — a read-off lemma replaces the unfolding | 595 |
+| api-lemma — a read-off lemma replaces the unfolding | 599 |
 | restructured — the definition itself was reshaped | 46 |
 | deferred — fix verified, lands in a named task | 0 |
 | **difficult — intrinsic: the construction roadmap** | **25** |
-| **total** | **2637** |
+| **total** | **2641** |
 
-Inherited hidden `ours` seams in pre-existing modules: **137** remaining of 372 when the baseline was created (2026-09-29), in 84 baselined modules (39 now clear). The baseline only shrinks; the gate does not charge these seams to a PR.
+Inherited hidden `ours` seams in pre-existing modules: **134** remaining of 372 when the baseline was created (2026-09-29), in 84 baselined modules (41 now clear). The baseline only shrinks; the gate does not charge these seams to a PR.
 
 ### Difficult definitions — construction problems to fix later
 
@@ -145,9 +145,9 @@ Inherited hidden `ours` seams in pre-existing modules: **137** remaining of 372 
 
 | site | option | declaration |
 |---|---|---|
-| [Induced.lean:1307](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/Induced.lean#L1307) | `unusedFintypeInType false` | `isInduced_biprod` |
-| [CompleteResolutionTateBridgeGroupIsoRelabel.lean:133](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/CompleteResolutionTateBridgeGroupIsoRelabel.lean#L133) | `unusedDecidableInType false` | `completeStandardHomComplex_d_apply` |
-| [CorestrictionTransfer.lean:208](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/CorestrictionTransfer.lean#L208) | `unusedSectionVars false` | `include` |
+| [Induced.lean:1309](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/RepresentationTheory/Homological/TateCohomology/Induced.lean#L1309) | `unusedFintypeInType false` | `isInduced_biprod` |
+| [CompleteResolutionTateBridgeGroupIsoRelabel.lean:138](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/RepresentationTheory/Homological/TateCohomology/CompleteResolutionTateBridgeGroupIsoRelabel.lean#L138) | `unusedDecidableInType false` | `completeStandardHomComplex_d_apply` |
+| [CorestrictionTransfer.lean:210](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/RepresentationTheory/Homological/TateCohomology/CorestrictionTransfer.lean#L210) | `unusedSectionVars false` | `include` |
 
 ## Fix order — set_option debt, bottom-up by dependency level
 
@@ -155,31 +155,31 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 
 | L | module | open | blast | after |
 |---:|---|---:|---:|---|
-| 0 | `Foundations.Tate` | 46 | 1063 | — |
-| 0 | `Foundations.StandardResolution` | 7 | 1059 | — |
-| 0 | `Foundations.CorestrictionBar` | 4 | 987 | — |
-| 0 | `ForMathlib.Algebra.Homology.ShortComplex.ModuleCat` | 2 | 974 | — |
-| 0 | `ForMathlib.Algebra.Homology.ShortComplex.HomologicalComplex` | 1 | 973 | — |
-| 0 | `Foundations.DiagonalHomEquivComp` | 5 | 968 | — |
-| 0 | `Foundations.GroupHomologyIsoComparison` | 1 | 618 | — |
-| 0 | `Foundations.ShapiroGlueHomology` | 4 | 612 | — |
-| 0 | `Foundations.ShapiroIndIsoFold` | 1 | 603 | — |
-| 0 | `Foundations.HomologyGroupIsoBase` | 2 | 597 | — |
-| 0 | `Foundations.TotalComplexAssembly` | 41 | 577 | — |
-| 0 | `Foundations.InvariantsIhom` | 1 | 572 | — |
-| 0 | `ProfiniteCohomology.BilinearColimitDescent` | 1 | 442 | — |
-| 0 | `ProfiniteCohomology.RestrictionLimit` | 3 | 413 | — |
-| 0 | `ProfiniteCohomology.HomologyBarResolutionBridge` | 10 | 197 | — |
-| 0 | `ProfiniteCup.HomLayerFinGenRep` | 7 | 107 | — |
-| 1 | `Foundations.Induced` | 23 | 1040 | Tate |
-| 1 | `Foundations.CompleteStandardComplexContractible` | 3 | 978 | StandardResolution |
-| 1 | `Foundations.TateGroupIso` | 5 | 974 | Tate |
-| 1 | `ProfiniteCohomology.TateCohomologyZero` | 3 | 970 | ModuleCat |
-| 1 | `Foundations.CompleteResolutionSeamNorm` | 1 | 968 | StandardResolution |
-| 1 | `ProfiniteCohomology.ModifiedHomologyZero` | 2 | 915 | ModuleCat |
-| 1 | `Foundations.CompleteStandardBarComparison` | 1 | 618 | StandardResolution |
-| 1 | `Foundations.GroupHomologyIsoChangeOfResolution` | 1 | 603 | ShapiroGlueHomology |
-| 1 | `Cup.DiagonalDifferential` | 5 | 597 | StandardResolution |
+| 0 | `RepresentationTheory.Homological.TateCohomology.Tate` | 46 | 1063 | — |
+| 0 | `RepresentationTheory.Homological.TateCohomology.StandardResolution` | 7 | 1059 | — |
+| 0 | `RepresentationTheory.Homological.TateCohomology.CorestrictionBar` | 4 | 987 | — |
+| 0 | `Algebra.Homology.ShortComplex.ModuleCat` | 2 | 973 | — |
+| 0 | `Algebra.Homology.ShortComplex.HomologicalComplex` | 1 | 972 | — |
+| 0 | `RepresentationTheory.Homological.TateCohomology.DiagonalHomEquivComp` | 5 | 968 | — |
+| 0 | `RepresentationTheory.Homological.TateCohomology.GroupHomologyIsoComparison` | 1 | 618 | — |
+| 0 | `RepresentationTheory.Homological.TateCohomology.ShapiroGlueHomology` | 4 | 612 | — |
+| 0 | `RepresentationTheory.Homological.TateCohomology.ShapiroIndIsoFold` | 1 | 603 | — |
+| 0 | `RepresentationTheory.Homological.TateCohomology.HomologyGroupIsoBase` | 2 | 597 | — |
+| 0 | `RepresentationTheory.Homological.TateCohomology.TotalComplexAssembly` | 41 | 577 | — |
+| 0 | `RepresentationTheory.Homological.TateCohomology.InvariantsIhom` | 1 | 572 | — |
+| 0 | `RepresentationTheory.Homological.ContCohomology.BilinearColimitDescent` | 1 | 442 | — |
+| 0 | `RepresentationTheory.Homological.ContCohomology.RestrictionLimit` | 3 | 413 | — |
+| 0 | `RepresentationTheory.Homological.ContCohomology.HomologyBarResolutionBridge` | 10 | 197 | — |
+| 0 | `RepresentationTheory.Homological.ContCohomology.Cup.HomLayerFinGenRep` | 7 | 107 | — |
+| 1 | `RepresentationTheory.Homological.TateCohomology.Induced` | 23 | 1040 | Tate |
+| 1 | `RepresentationTheory.Homological.TateCohomology.CompleteStandardComplexContractible` | 3 | 978 | StandardResolution |
+| 1 | `RepresentationTheory.Homological.TateCohomology.TateGroupIso` | 5 | 974 | Tate |
+| 1 | `RepresentationTheory.Homological.ContCohomology.TateCohomologyZero` | 3 | 970 | ModuleCat |
+| 1 | `RepresentationTheory.Homological.TateCohomology.CompleteResolutionSeamNorm` | 1 | 968 | StandardResolution |
+| 1 | `RepresentationTheory.Homological.ContCohomology.ModifiedHomologyZero` | 2 | 915 | ModuleCat |
+| 1 | `RepresentationTheory.Homological.TateCohomology.CompleteStandardBarComparison` | 1 | 618 | StandardResolution |
+| 1 | `RepresentationTheory.Homological.TateCohomology.GroupHomologyIsoChangeOfResolution` | 1 | 603 | ShapiroGlueHomology |
+| 1 | `RepresentationTheory.Homological.GroupCohomology.Cup.DiagonalDifferential` | 5 | 597 | StandardResolution |
 
 …and 532 more modules (see the dashboard).
 
@@ -191,16 +191,16 @@ Each `erw` marks statements that differ up to defeq; removal recipe in [`TechDeb
 
 | module | erw rewrites |
 |---|---:|
-| `Foundations.Tate` | 22 |
-| `Foundations.Transfer` | 22 |
-| `ProfiniteCohomology.HomologyRestrictionShapiroDesc` | 20 |
-| `ProfiniteCup.Compat` | 19 |
-| `Foundations.TateResCorBridge` | 8 |
-| `Foundations.InflationRestriction` | 7 |
-| `Foundations.TateConnectingReprNeg` | 7 |
-| `ProfiniteCup.DeflationTateNegBridge` | 7 |
-| `Cup.TateComparison` | 6 |
-| `Foundations.CoindHomTensorIndDuality` | 6 |
+| `RepresentationTheory.Homological.TateCohomology.Tate` | 22 |
+| `RepresentationTheory.Homological.TateCohomology.Transfer` | 22 |
+| `RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroDesc` | 20 |
+| `RepresentationTheory.Homological.ContCohomology.Cup.Compat` | 19 |
+| `RepresentationTheory.Homological.TateCohomology.TateResCorBridge` | 8 |
+| `RepresentationTheory.Homological.ContCohomology.Cup.DeflationTateNegBridge` | 7 |
+| `RepresentationTheory.Homological.TateCohomology.InflationRestriction` | 7 |
+| `RepresentationTheory.Homological.TateCohomology.TateConnectingReprNeg` | 7 |
+| `RepresentationTheory.Homological.GroupCohomology.Cup.TateComparison` | 6 |
+| `RepresentationTheory.Homological.TateCohomology.CoindHomTensorIndDuality` | 6 |
 
 ## Alias retirement queue
 
@@ -252,8 +252,8 @@ the look-alikes below are deliberately kept.
 | S | **canonicalInf duplicates an in-repo definition, not a Mathlib one** — `CFT/ProfiniteCohomology/FiniteLayers.lean`'s `canonicalInf` (`(groupCohomology.infNatTrans U n).app A`) duplicates `CFT.Foundations.inf`: Mathlib's `infNatTrans_app` unfolds it to `inf`'s body. `inf` is itself kept (it is a meaningful partial application). Retiring `canonicalInf` repoints `inflationMap_comp_canonicalInf` and the finite-layer cocone in `FiniteLayerCocone.lean`; an internal-dedup task, out of scope for the Mathlib-duplication sweep. |
 | M | **Upstream: `implicit_reducible` on Mathlib's `Algebra/Homology/Opposite.lean`** — Open as the owner's #44272 (2026-09-28; TechDebt Part IV M1). Tagging that file's definitions (`op`, `opSymm`, `unop`, `unopSymm`, `opFunctor`, `opInverse`, `unopFunctor`, `unopInverse`) `implicit_reducible` makes most of its simps lemmas `@[defeq]` and frees its own `set_option` lines; tested on a module copy, and each tag is needed (TechDebt §C23). Here it should make `ShapiroGlue`'s local `op`/`unop`/`opFunctor`/`unopFunctor` tags redundant, and probably the `rw!` in `homologyUnop_hom_naturality` (untested against an upstream-tagged file). Tell Joël Riou: #32840's new `LinearYonedaObj.lean` builds on `HomologicalComplex.unop`. #40112 was closed unmerged, and lean4#13557 would remove the lenient `:= rfl` path that hand-written twins rely on (Part II §8). |
 | L | **Watch Mathlib #32840 (the old `Ext` API retired)** — Joël Riou's draft restates `groupCohomologyIsoExt` through `Abelian.Ext`, routes `groupCohomologyIso` around `isoExt`, deprecates the old `Ext` functor and `isoExt`, deletes `Rep.barResolution.extIso` (which `ShapiroGlue` uses), and tags `linearYonedaObj` and `linearYoneda` `implicit_reducible`. `ShapiroGlue` and `Shapiro` are built on the old spellings, so the bump that brings it in is a migration. Then drop `ShapiroGlue`'s local `linearYonedaObj`/`linearYoneda` tags, and re-test the `linYonedaMap` seam and the `hL := rfl` in `isoExt_inv_naturality_general` (TechDebt §C21, §C23). Review items and follow-up PRs: TechDebt Part IV M23–M25, M36–M38. |
-| S | **At the Mathlib #41539/#41545 bump** — Mathlib #41545 (inflation in continuous cohomology) and #41539 (the functoriality refactor it waits on) are open, and `CFT/ForMathlib` stages #41545's names. On the bump that lands them: delete the files staged from #41545 (`ContCohomology/Inflation.lean`, `Group/Quotient.lean`), but first propose or move `QuotientTopGroup.map`, which is ours and sits in the latter. Follow #41539's rename of `ContinuousCohomology.map`/`map_id`/`map_comp` to `resMap`/…: the staged `map_congr` becomes `resMap_congr`, and `continuousInf` can become `inflNatTrans` (TechDebt §C12; deferred in PR #18; the PR work is TechDebt Part IV M13–M15). |
-| M | **Staged `CFT/ForMathlib` PRs never opened** — The staging files for `Function.MulExact.piMap`/`comp_left`, the `ShortComplex.transpose` API (Mathlib has no `ShortComplex (ShortComplex C)` API), the witness-producing `exists_δ_apply`, the cocycle plumbing and the all-degree δ-representative ladder (TechDebt §C11), and `ContinuousCohomology.map_congr` (§C12) say "not yet opened". In the δ-ladder PR, propose restating `groupCohomology.δ_apply`'s `hy` in the ∘-form of its `hx` (§C11). A staging file is an open PR or a candidate that should become one (§D): search Mathlib's open and draft PRs first (Part I §1.14), then open each PR or move the lemmas next to their consumers, with every reference to this repository stripped. Each PR's exact content: TechDebt Part IV M4–M8 and M14. |
+| S | **At the Mathlib #41539/#41545 bump** — Mathlib #41545 (inflation in continuous cohomology) and #41539 (the functoriality refactor it waits on) are open, and the tree carries #41545's names inline (the `CFT/ForMathlib` staging convention has since been retired, the files unfolded to their Mathlib-mirror homes). On the bump that lands them: delete our copies of the #41545 files (`RepresentationTheory/Homological/ContCohomology/Inflation.lean`, `Topology/Algebra/Group/Quotient.lean`), but first propose or move `QuotientTopGroup.map`, which is ours and sits in the latter. Follow #41539's rename of `ContinuousCohomology.map`/`map_id`/`map_comp` to `resMap`/…: the `map_congr` we carry becomes `resMap_congr`, and `continuousInf` can become `inflNatTrans` (TechDebt §C12; deferred in PR #18; the PR work is TechDebt Part IV M13–M15). |
+| M | **Upstream PRs for carried lemmas never opened** — The upstream-bound lemmas for `Function.MulExact.piMap`/`comp_left`, the `ShortComplex.transpose` API (Mathlib has no `ShortComplex (ShortComplex C)` API), the witness-producing `exists_δ_apply`, the cocycle plumbing and the all-degree δ-representative ladder (TechDebt §C11), and `ContinuousCohomology.map_congr` (§C12) say "not yet opened". In the δ-ladder PR, propose restating `groupCohomology.δ_apply`'s `hy` in the ∘-form of its `hx` (§C11). Each is an open PR or a candidate that should become one (§D): search Mathlib's open and draft PRs first (Part I §1.14), then open each PR or move the lemmas next to their consumers, with every reference to this repository stripped. Each PR's exact content: TechDebt Part IV M4–M8 and M14. |
 | S | **Upstream candidates not yet staged** — `groupCohomologyFunctor_additive` in `ChangeOfGroup.lean` (Mathlib makes `cochainsFunctor` additive but gives `groupCohomology.functor` only `PreservesZeroMorphisms`); `map_inclusion_eqToHom` in the same file, and the `eqToHom`-on-carrier lemmas `hom_eqToHom_apply`/`hom_eqToHom_res_apply` there (§C9's `Rep.res_eqToHom_hom_apply`); §C14's functor-level group-change API (`kerFunctor`/`kerFunctorChange`, `cokerFunctor`/`cokerFunctorChange`, `groupCohomologyChangeNatTrans`); and the `Rep` twin of `ModuleCat.monoidalClosed_pre_app`, which would make `StandardResolution`'s `preApp_apply` a `rfl` (§C22). Search the open PRs, then stage under Mathlib's names (TechDebt Part I §1.14, §D). Each checked against Mathlib on 2026-09-28: TechDebt Part IV M2, M12, M19, M27, M28. |
 | S | **`map_one_succ_eq_zero` duplicates Mathlib's `groupCohomology.map_eq_zero`** — Deferred out of PR #17 and never tracked. Mathlib's `groupCohomology.map_eq_zero` subsumes `InflationRestriction.lean`'s `map_one_succ_eq_zero` (TechDebt §B4): replace its use in `infResComplexHigher` and delete it, with an old → new row in TechDebt (Part I §1.18). `HInfRes` can at most shorten that `zero` proof: it does not subsume `infResComplexHigher`, whose third term is the `G ⧸ H`-invariants of `Hⁿ(H, A)`. |
 | L | **Default-level steps that wait on Mathlib tags** — Most of the default-level steps §C20 could not fix reach Mathlib definitions that local tags do not cover: `Representation.Coinvariants` (`tateCoker0Iso_pi`) and the standard-complex internals `classifyingSpaceUniversalCover`, `Action.ofMulAction`, `LinearMap.ofClass` and `Representation.trivial` (the resolution-comparison sites, `CompleteResolutionRestrictedLift`, `CompleteStandardHomIntertwiner`'s `hcomm`). Upstream fixes are the likely route, but not always tags: the 2026-09-28 review advises an API instead of tagging `Coinvariants.mk`/`lift`, and parks the standard-complex tags because Mathlib's own TODO asks for a refactor (TechDebt Part IV M30, M42). M30 first tries a CFT-only rebuild of `tateCoker0Iso` from Mathlib's `groupHomology.opcyclesIso₀`. Of the upstream needs, only `tateCoker0Iso_pi`'s is established, and `hcomm` also needs its `by simp` reworked. `TotalComplexAssembly`'s site needs `augmentedRow` tagged, which another section makes irreducible on purpose. Only the `change`s among them are scanned, with a generic remedy; each site's reason is in TechDebt §C20. Re-probe them with `dashboard/tools/seamprobe.lean` after any bump that tags these definitions. |

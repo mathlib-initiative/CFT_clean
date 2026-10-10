@@ -15,7 +15,7 @@ import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerTateZeroIso
 
 import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateProfiniteZeroIsoQuotNaturality
 
-import CFT.ForMathlib.Algebra.Category.ModuleCat.Topology.Limits
+import CFT.Algebra.Category.ModuleCat.Topology.Limits
 
 /-!
 # The snake-target inverse-limit topology `t_tgt` and the target-reconciliation leg

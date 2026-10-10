@@ -7,7 +7,7 @@ Authors: CFT contributors
 -- modifiedHomologyZeroIsoCompleteStandardHomNegOne is consumed with a bound
 -- [Fintype] by CompleteResolutionTateBridgeCoindNegOne (-> ProfiniteCohomology);
 -- kept [Fintype] per operator STANDING generalization (commit 2343add70).
-import CFT.ForMathlib.Algebra.Homology.ShortComplex.HomologicalComplex
+import CFT.Algebra.Homology.ShortComplex.HomologicalComplex
 import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridge
 
 import CFT.RepresentationTheory.Homological.ContCohomology.ModifiedHomologyZero

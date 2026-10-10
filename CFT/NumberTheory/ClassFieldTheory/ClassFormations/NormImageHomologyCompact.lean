@@ -7,7 +7,7 @@ import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityProduct
 
 import CFT.NumberTheory.ClassFieldTheory.ClassFormations.GeneralDegreeNormImageFactor
 
-import CFT.ForMathlib.RepresentationTheory.Homological.TateCohomology.Topology
+import CFT.RepresentationTheory.Homological.TateCohomology.Topology
 
 /-!
 # Norm-image homology König system, part 2/4, sub-step 1/4: coefficient topology

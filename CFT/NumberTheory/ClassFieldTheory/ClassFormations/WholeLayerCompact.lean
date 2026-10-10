@@ -11,7 +11,7 @@ import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityLayerCompact
 
 import CFT.RepresentationTheory.Homological.TateCohomology.Annihilation
 
-import CFT.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat
+import CFT.Algebra.Homology.ShortComplex.ModuleCat
 
 /-!
 # Part 9: compact topology on the whole-layer Tate groups `Θⁱ(G/U, A^U)`

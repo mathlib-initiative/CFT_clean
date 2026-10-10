@@ -5,7 +5,7 @@ Authors: CFT contributors
 -/
 import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationTermCompactNegOne
 
-import CFT.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat
+import CFT.Algebra.Homology.ShortComplex.ModuleCat
 
 /-!
 # Part 9: layer-level presentation legs for the degree-`(-1)` deflation continuity
@@ -338,7 +338,7 @@ theorem negOneTargetLift_continuous (hlc : IsLevelCompact A) (U : OpenNormalSubg
     LinearEquiv.coe_coe, Finsupp.uniqueLinearEquiv_symm_apply_apply]
 
 /-- Local name of the shared `ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ`
-(`CFT/ForMathlib/Algebra/Homology/ShortComplex/ModuleCat.lean`), which replaced this
+(`CFT/Algebra/Homology/ShortComplex/ModuleCat.lean`), which replaced this
 module's own proof; kept so that the module's declarations are unchanged. -/
 private lemma moduleCatHomologyIso_hom_homologyMap_mkQ''
     {S S' : ShortComplex (ModuleCat k)} [S.HasHomology] [S'.HasHomology]

@@ -10,7 +10,7 @@ Authors: CFT contributors
 -- 2026, TateCohomologyZero->CompleteResolutionTateBridgeZero:93,185). Collected by -6-4/-10 sweep.
 import Mathlib.RepresentationTheory.Homological.TateCohomology.Basic
 import Mathlib.RepresentationTheory.Coinvariants
-import CFT.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat
+import CFT.Algebra.Homology.ShortComplex.ModuleCat
 import CFT.RepresentationTheory.Homological.ContCohomology.Homology
 
 
@@ -134,7 +134,7 @@ followed by `(modifiedHomologyZeroIsoNormShortComplexH _).inv`, the first two fa
 
 The degree-`(-1)` mirror of `homologyMap_normShortComplexZero_comp_presentation`: the general
 module-presentation square `ShortComplex.homologyMap_comp_moduleCatHomologyIso_hom`
-(`CFT.ForMathlib`), followed by the identification of `ShortComplex.moduleCatHomologyMap ψ` with
+(upstream), followed by the identification of `ShortComplex.moduleCatHomologyMap ψ` with
 `mapQ … f` across `modifiedHomologyZeroIsoNormShortComplexH`. -/
 theorem homologyMap_normShortComplex_comp_presentation {G' : Type u} [Group G'] [Fintype G']
     {A : Rep k G} {B : Rep k G'} (ψ : normShortComplex A ⟶ normShortComplex B)

@@ -5,7 +5,7 @@ Authors: CFT contributors
 -/
 import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCochain
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Inflation
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInflation
 
 import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayerCocone
 

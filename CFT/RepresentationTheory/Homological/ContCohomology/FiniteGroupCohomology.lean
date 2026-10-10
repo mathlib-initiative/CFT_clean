@@ -7,7 +7,7 @@ import CFT.RepresentationTheory.Homological.ContCohomology.ColimitBridge
 
 import CFT.RepresentationTheory.Homological.ContCohomology.TopologicalModels
 
-import CFT.ForMathlib.RepresentationTheory.Homological.ContCohomology.Functoriality
+import CFT.RepresentationTheory.Homological.ContCohomology.Functoriality
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
 
 /-!

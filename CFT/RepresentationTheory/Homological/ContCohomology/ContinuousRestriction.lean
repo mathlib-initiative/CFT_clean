@@ -44,7 +44,7 @@ inclusion `A^U ↪ A^{H∩U}`.
 
 The group-pullback map `ContinuousCohomology.map` (any continuous group hom), with its
 `map_comp` and the staged congruence `ContinuousCohomology.map_congr`
-(`CFT/ForMathlib/.../ContCohomology/Functoriality.lean`), and `continuousCohomology` come
+(`CFT/.../ContCohomology/Functoriality.lean`), and `continuousCohomology` come
 from Mathlib's `ContinuousCohomology`; `coeffInfl`, `coeffInf`, `continuousInf` and
 `continuousInflationMap` from `CFT/ProfiniteCohomology/Inflation.lean`; the discrete-side
 originals ported here

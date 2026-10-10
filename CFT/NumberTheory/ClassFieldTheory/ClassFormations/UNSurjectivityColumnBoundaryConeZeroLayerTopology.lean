@@ -11,7 +11,7 @@ import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNResidualInvariantsCom
 
 import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DegreeZeroFlexibilityResidualCompact
 
-import CFT.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat
+import CFT.Algebra.Homology.ShortComplex.ModuleCat
 
 /-!
 # Part 9: the degree-`0` flexibility-layer topology on `layerTateZeroSub`
@@ -93,7 +93,7 @@ variable {A : Rep k G} (hlc : IsLevelCompact A) (F : FlexibleFamily A)
   (U : OpenNormalSubgroup G)
 
 /-- Local name of the shared `ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ`
-(`CFT/ForMathlib/Algebra/Homology/ShortComplex/ModuleCat.lean`), which replaced this
+(`CFT/Algebra/Homology/ShortComplex/ModuleCat.lean`), which replaced this
 module's own proof; kept so that the module's declarations are unchanged. -/
 private lemma moduleCatHomologyIso_hom_homologyMap_mkQ''
     {S S' : ShortComplex (ModuleCat k)} [S.HasHomology] [S'.HasHomology]
@@ -195,7 +195,7 @@ theorem tateCohomologyZeroIso_hom_flexLayerZeroLift (z : ↥(flexLayerCycles F U
   -- Length (~55 lines): extracted (with `continuous_flexLayerZeroLift`) from the 100-line
   -- proof of `exists_continuous_flexLayerZeroLift`, mirroring
   -- `tateCohomologyZeroIso_hom_wholeLayerHomologyEquiv_symm_mk` (DeflationTermCompact); the
-  -- `Z/B` step is the shared ForMathlib lemma
+  -- `Z/B` step is the shared upstream lemma
   -- `ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ` and the
   -- morphism-level unfolding of `tateCohomologyZeroIso` is the API lemma
   -- `tateCohomologyZeroIso_hom`. What remains is naming the chain map `δ`, its middle

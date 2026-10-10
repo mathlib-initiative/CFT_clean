@@ -3,7 +3,7 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.ForMathlib.RepresentationTheory.Homological.ContCohomology.Functoriality
+import CFT.RepresentationTheory.Homological.ContCohomology.Functoriality
 import Mathlib.RepresentationTheory.Homological.ContCohomology.LowDegree
 
 /-!
@@ -16,7 +16,7 @@ Mathlib has the object-level `ContinuousCohomology.zeroIso A : continuousCohomol
 but not its naturality in `A`. This file proves it (`zeroIso_naturality`) and packages it as the
 natural isomorphism `zeroNatIso k G : functor k G 0 ≅ TopRep.invariantsFunctor k G` between the
 degree-0 continuous cohomology functor (`ContinuousCohomology.functor`, staged in
-`CFT/ForMathlib/.../ContCohomology/Functoriality.lean`) and the invariants functor. It is the
+`CFT/.../ContCohomology/Functoriality.lean`) and the invariants functor. It is the
 object-level replacement of the natural iso `continuousCohomologyZeroIso` that `port-source`'s
 retired `ContinuousCohomologyBasic` provided (`tasks/sources/CONTCOHOM_TOPREP.md` §2).
 

@@ -74,7 +74,7 @@ starts with it, exactly as `mixedLayerRes` does (`ResSylow.lean`). The cochain-l
 ## Reuse (do NOT redefine)
 
 `relInvariantsFunctor`, `relInvariantsDiscreteModelIso`, `discreteModel`
-(`ForMathlib`, `ColimitBridge.lean`, `TopologicalModels.lean`);
+(`Inflation.lean`, `ColimitBridge.lean`, `TopologicalModels.lean`);
 `restrictionONS` (`HSideColimit.lean`); `transportCoeff`, `layerTransportMap`
 (`LayerTransport.lean`); `discreteModelResMap` (`FiniteLayerResSquare.lean`);
 `layerImage` (`Foundations/Sylow.lean`); `layerHom`, `layerGroupEquiv`

@@ -9,7 +9,7 @@ import CFT.NumberTheory.ClassFieldTheory.ClassFormations.DeflationNormBridge
 
 import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflation
 
-import CFT.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat
+import CFT.Algebra.Homology.ShortComplex.ModuleCat
 
 /-!
 # Part 9: coefficient pieces of the restricted degree-`(≤ -2)` deflation
@@ -727,7 +727,7 @@ lemma restrictedInfTransTateTerm_negSucc_single (n : ℕ)
     TateCohomology.tateComplexIsoOfCompatiblePair_hom_f_negSucc_single, MulEquiv.symm_symm]
 
 /-- Local name of the shared `ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ`
-(`CFT/ForMathlib/Algebra/Homology/ShortComplex/ModuleCat.lean`), which replaced this
+(`CFT/Algebra/Homology/ShortComplex/ModuleCat.lean`), which replaced this
 module's own proof; kept so that the module's declarations are unchanged. -/
 private lemma moduleCatHomologyIso_hom_homologyMap_mkQ'
     {S S' : ShortComplex (ModuleCat k)} [S.HasHomology] [S'.HasHomology]

@@ -7,7 +7,7 @@ import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousDimensionSh
 
 import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousDimensionShift
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Inflation
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInflation
 
 import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInvariantsShortExact
 

@@ -75,7 +75,7 @@ private lemma homComplex_f_mem_ker' {ι : Type*} {c : ComplexShape ι}
   rw [happ, hx, map_zero]
 
 /-- Local name of the shared `ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ`
-(`CFT/ForMathlib/Algebra/Homology/ShortComplex/ModuleCat.lean`), which replaced this
+(`CFT/Algebra/Homology/ShortComplex/ModuleCat.lean`), which replaced this
 module's own copy of the proof; kept so that the module's declarations are unchanged:
 transporting a cocycle class `mk z` through `moduleCatHomologyIso.inv`, applying
 `homologyMap γ`, and re-identifying with the target model via `moduleCatHomologyIso.hom`
@@ -1045,7 +1045,7 @@ Whole-layer analogue of `flexTransitionLift_cycles_le_two`. -/
 --   `restrictionLEIso.hom ≫ chainsMap … ≫ restrictionLEIso.inv` (factors 1..5).
 -- * General lemma to extract, or a construction to fix?  Acted on (port-classformations-l18-1-2):
 --   the five factor-by-factor commutation steps are replaced by the extracted
---   `HomologicalComplex.restrictionXIso_map_mem_ker` (CFT/ForMathlib) applied to that one chain map
+--   `HomologicalComplex.restrictionXIso_map_mem_ker` (upstream) applied to that one chain map
 --   of the restricted complexes. A chain map on the full `ℤ`-indexed Tate complexes does not exist
 --   (the deflation is only chain-level in degrees `≤ -1`; degree `-1` is the norm seam), so the
 --   lift itself stays a degreewise composite.

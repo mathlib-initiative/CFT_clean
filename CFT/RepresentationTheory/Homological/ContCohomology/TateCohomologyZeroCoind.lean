@@ -3,7 +3,7 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.ForMathlib.Algebra.Homology.ShortComplex.HomologicalComplex
+import CFT.Algebra.Homology.ShortComplex.HomologicalComplex
 import CFT.RepresentationTheory.Homological.ContCohomology.TateCohomologyZero
 
 import CFT.RepresentationTheory.Homological.ContCohomology.TateCohomologyZeroNat
@@ -633,7 +633,7 @@ blueprint.tex foundations:shapiro (Prop. 1.13); foundations:restr-complete (Lemm
 -- remains is the setup of the merged chain map `F`/`ψ` and the reduction of the restricted
 -- presentation (`hres`, `hLHS`).  General lemma?  Extracted: the two outer naturality squares
 -- are `HomologicalComplex.homologyMap_comp_homologyIsoSc'_hom_comp_homologyMapIso_hom`
--- (`CFT.ForMathlib`, task port-profinitecohomology-l01-6-1-1-1), and the left-homology /
+-- (upstream, task port-profinitecohomology-l01-6-1-1-1), and the left-homology /
 -- `Submodule.mapQ` half is `homologyMap_normShortComplexZero_comp_presentation` in
 -- `TateCohomologyZero`, next to `normShortComplexZero` (task port-profinitecohomology-l01-6-1-1).
 -- Strategy suboptimal or circular?  Not circular — as the docstring of `restrictedTateZeroπ`

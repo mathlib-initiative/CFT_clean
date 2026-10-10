@@ -1,140 +1,166 @@
 /-
-Copyright (c) 2026 CFT contributors. All rights reserved.
+Copyright (c) 2026 Richard Hill. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: CFT contributors
+Authors: Richard Hill
 -/
-import CFT.ForMathlib.RepresentationTheory.Homological.ContCohomology.Functoriality
-import CFT.ForMathlib.RepresentationTheory.Homological.ContCohomology.Inflation
-import CFT.ForMathlib.Topology.Algebra.Group.Quotient
+import Mathlib.RepresentationTheory.Continuous.TopRep
+import Mathlib.Topology.Algebra.Group.Quotient
 
 /-!
-# Part 7: the continuous inflation maps
+# For Mathlib: the `N`-invariants of a topological representation as a `G ⧸ N`-representation
 
-For a normal subgroup `S ◁ G` and a topological `G`-representation `X`, the invariants `X^S`
-form a topological `G ⧸ S`-representation `(relInvariantsFunctor k S).obj X`, with the subspace
-topology (Mathlib #41545, staged in `CFT/ForMathlib`).  Pulling a continuous cochain back along
-`G ↠ G ⧸ S` and composing with the inclusion `X^S ↪ X` (`inflιapp`) gives the inflation
+Staged verbatim from Mathlib PR #41545 (rmhi, "add inflation maps in continuous cohomology";
+open, blocked on #41539; see `TechDebt.md` Part III §C12).  Target:
+`Mathlib/RepresentationTheory/Homological/ContCohomology/Inflation.lean`.
 
-  `Hⁿ_cont(G ⧸ S, X^S) ⟶ Hⁿ_cont(G, X)`   (`continuousInf`),
+This is the PR's file up to its `ContinuousCohomology` section, whose `inflApp` and
+`inflNatTrans` need the `resNatTrans` and `HₜFunct` of #41539; the import is trimmed to
+`Continuous.TopRep` accordingly, that section being the only user of `Functoriality`.  Here
+`inflApp` is spelled as `ContinuousCohomology.map (QuotientTopGroup.mk N) (inflιapp N π) n`
+(`ContinuousCohomology.continuousInf`); #41539's `ResMap_eq` identifies the two once both PRs
+land.
 
-and, for `V ≤ U`, pulling back along `G ⧸ V ↠ G ⧸ U` (`QuotientTopGroup.map`, our continuous twin
-of `QuotientGroup.map`, staged next to #41545's `QuotientTopGroup.mk`) with the inclusion
-`X^U ↪ X^V` gives the layer-to-layer inflation
-
-  `Hⁿ_cont(G ⧸ U, X^U) ⟶ Hⁿ_cont(G ⧸ V, X^V)`   (`continuousInflationMap`).
-
-Both are Mathlib's `ContinuousCohomology.map φ f n` of a continuous group homomorphism `φ` and a
-coefficient morphism `f : res φ _ ⟶ _`, just as the discrete inflation
-`groupCohomology.infNatTrans` is `groupCohomology.map` of `QuotientGroup.mk'` and
-`quotientToInvariants_lift`; `continuousInf` is #41545's `inflApp` in that spelling (the two
-agree by #41539's `ResMap_eq`).  Each functoriality statement is `ContinuousCohomology.map_comp`
-followed by the staged `ContinuousCohomology.map_congr`, which compares the coefficient
-morphisms through their underlying continuous linear maps.
-
-Nothing here needs the subgroups to be open or the representation to be discrete: the
-finite-layer system of `FiniteLayerCocone.lean` specialises to open normal subgroups and to
-`discreteModel A`.
+Let `N` be a normal subgroup of a topological group `G`. For a topological representation `π`
+of `G`, the `N`-invariant vectors of `π` form a representation of the quotient group `G ⧸ N`;
+this construction is functorial in `π`.
 
 ## Main definitions
 
-* `coeffInfl X h` — the `G ⧸ V`-equivariant inclusion `X^U ↪ X^V` for `V ≤ U`.
-* `continuousInf X n S` — the inflation `Hⁿ_cont(G ⧸ S, X^S) ⟶ Hⁿ_cont(G, X)`.
-* `continuousInflationMap X n h` — the layer-to-layer inflation.
+* `ContRepresentation.relInvariants N`: the `R`-submodule of `N`-invariant vectors of a
+  continuous representation.
+* `TopRep.relInvariantsFunctor R N`: the functor `TopRep R G ⥤ TopRep R (G ⧸ N)` sending a
+  topological representation of `G` to the induced representation of `G ⧸ N` on its
+  `N`-invariants.
+* `TopRep.inflι R N`: the inclusion of the `N`-invariants, as a natural transformation
+  `relInvariantsFunctor R N ⋙ resFunctor (QuotientGroup.mk' N) ⟶ 𝟭 (TopRep R G)`.
 
-## Main results
-
-* `continuousInflationMap_refl`, `continuousInflationMap_comp` — the layer-to-layer inflations
-  form a functor on the poset of normal subgroups.
-* `continuousInflationMap_comp_continuousInf` — the `continuousInf` maps form a cocone over
-  that functor.
-
--- blueprint.tex profinite-cohom:colim (group-pullback / inflation of cochains)
+**Delete this file when the bump containing the PR lands.**
 -/
 
-open CategoryTheory TopRep
+universe u₁ u₂ u₃
+open CategoryTheory
+  TopRep
+  ContRepresentation
 
-namespace ContinuousCohomology
+variable {R : Type u₁} [Ring R]
+variable {G H : Type u₂} [Group G] [Group H]
 
-universe u
+namespace ContRepresentation
 
-variable {k G : Type u} [Ring k] [TopologicalSpace k] [Group G] [TopologicalSpace G]
+variable {V W : Type u₃} [AddCommGroup V] [TopologicalSpace V] [IsTopologicalAddGroup V]
+    [Module R V] (ρ : ContRepresentation R G V)
+    [AddCommGroup W] [TopologicalSpace W] [IsTopologicalAddGroup W] [Module R W]
+    (ρ' : ContRepresentation R G W) (N : Subgroup G)
 
--- `.{u}` is load-bearing: with the carrier universe left polymorphic, `finiteLayerSystemCont`
--- (`FiniteLayerCocone.lean`) costs about 1.2e9 heartbeats instead of 5e5.
-variable (X : TopRep.{u} k G)
+/--
+For `ρ : ContRepresentation R G V` and a subgroup `N` of `G`,
+`ρ.relInvariants N` is the `R`-submodule of `V` consisting of the `N`-invariant elements.
+-/
+def relInvariants : Submodule R V where
+  carrier := {v : V | ∀ n ∈ N, ρ n v = v}
+  add_mem' h₁ h₂ _ h  := by rw [map_add, h₁, h₂] <;> exact h
+  zero_mem' _ _       := map_zero _
+  smul_mem' _ _ h _ _ := by rwa [map_smul, h]
 
-/-- The `G ⧸ V`-equivariant coefficient inclusion `X^U ↪ X^V` for normal `V ≤ U`: a morphism
-of topological `G ⧸ V`-representations from the restriction of `X^U` along
-`QuotientTopGroup.map V U (.id G) h : G ⧸ V ↠ G ⧸ U` to `X^V`.
+/-- Membership in `ρ.relInvariants N`: the API through which consumers see the carrier. -/
+@[simp] lemma mem_relInvariants {v : V} : v ∈ ρ.relInvariants N ↔ ∀ n ∈ N, ρ n v = v :=
+  Iff.rfl
 
-`@[implicit_reducible]`: a transparent wrapper — `TopRep.ofHom` of the codomain restriction of
-the subspace inclusion `X^U ↪ X`, with the intertwining a `Prop` side goal; consumers read
-`(coeffInfl X h).hom x` as `x` in `X` without a transparency seam. -/
--- blueprint.tex profinite-cohom:colim (coefficient inclusion `A^U ↪ A^V`)
+variable [hN : N.Normal]
+lemma rho_mem_relInvariants {v : V} (hv : v ∈ ρ.relInvariants N) (g : G) :
+    ρ g v ∈ ρ.relInvariants N := by
+  rw [mem_relInvariants] at hv ⊢
+  intro n hn
+  rw [← mul_apply_eq_comp, ← map_mul, show n * g = g * (g⁻¹ * n * g) by simp [mul_assoc],
+    map_mul, mul_apply_eq_comp, hv _ (hN.conj_mem' n hn g)]
+
+/-- For a normal subgroup `N` of `G`, `ρ.relInvariantsRho N` is the representation of `G` on
+the `N`-invariants `ρ.relInvariants N` induced by `ρ`. -/
+@[simps] def relInvariantsRho : ContRepresentation R G (ρ.relInvariants N) := ⟨{
+  toFun g       := (ρ g).restrict (fun _ hv ↦ ρ.rho_mem_relInvariants N hv g)
+  map_one'      := by ext; simp
+  map_mul' _ _  := by ext; simp
+}⟩
+
+/-- A continuous intertwining map `f : ρ →ⁱL ρ'` restricts to a continuous intertwining map
+`ρ.relInvariantsRho N →ⁱL ρ'.relInvariantsRho N` on `N`-invariants. -/
+def relInvariantsIntertwining (f : ρ →ⁱL ρ') :
+    ρ.relInvariantsRho N →ⁱL ρ'.relInvariantsRho N where
+  toContinuousLinearMap := f.toContinuousLinearMap.restrict (by
+    intro v hv n hn
+    have := (f.isIntertwining n v).symm
+    rwa [hv n hn] at this)
+  isIntertwining' g := by
+    ext v
+    -- The PR's simp set also lists `ContinuousLinearMap.coe_restrict_apply`, unused on our pin.
+    simp only [ContinuousLinearMap.coe_comp, Function.comp_apply]
+    exact f.isIntertwining g v
+
+lemma le_relInvariantsRho_ker : N ≤ (ρ.relInvariantsRho N).toMonoidHom.ker := by
+  intro n hn
+  rw [MonoidHom.mem_ker]
+  ext ⟨v, hv⟩
+  simpa using (mem_relInvariants ρ N).1 hv n hn
+
+/-- The representation of `G ⧸ N` on the `N`-invariants `ρ.relInvariants N`, obtained by
+factoring `ρ.relInvariantsRho N` through the quotient map `G → G ⧸ N`.
+
+`implicit_reducible`: a transparent wrapper (the `ContRepresentation` structure on
+`QuotientGroup.lift` of `relInvariantsRho`, the kernel condition a `Prop` argument), so that
+restrictions of `(relInvariantsFunctor R N).obj X` along composite group homomorphisms are
+compared without a transparency seam (`ContinuousCohomology.ContinuousRestriction`). -/
 @[implicit_reducible]
-def coeffInfl {V U : Subgroup G} [V.Normal] [U.Normal] (h : V ≤ U) :
-    res (QuotientTopGroup.map V U (.id G) h) ((relInvariantsFunctor k U).obj X) ⟶
-      (relInvariantsFunctor k V).obj X :=
-  ofHom ⟨(Submodule.subtypeL _).codRestrict _ fun x n hn => x.2 n (h hn),
-    fun g => QuotientGroup.induction_on g fun _ => rfl⟩
+def relInvariantsInfl : ContRepresentation R (G ⧸ N) (ρ.relInvariants N) :=
+  ⟨QuotientGroup.lift N (ρ.relInvariantsRho N) (ρ.le_relInvariantsRho_ker N)⟩
 
-/-- The coefficient inclusion `X^S ↪ X` of #41545, `inflιapp S X`, retyped over the coercion
-`↑(QuotientTopGroup.mk S)` that `ContinuousCohomology.map` elaborates.  The two `res` spellings
-are defeq, but keyed matching (`rw`, `simp`) cannot cross them; with this spelling Mathlib's
-`map` lemmas apply to `continuousInf` directly. -/
--- blueprint.tex profinite-cohom:colim (coefficient inclusion `A^U ↪ A`)
-abbrev coeffInf (S : Subgroup G) [S.Normal] :
-    res (QuotientTopGroup.mk S) ((relInvariantsFunctor k S).obj X) ⟶ X :=
-  inflιapp S X
+/-- The continuous intertwining map `ρ.relInvariantsInfl N →ⁱL ρ'.relInvariantsInfl N` of
+`G ⧸ N`-representations induced by a continuous intertwining map `f : ρ →ⁱL ρ'`. -/
+def relInvariantsIntertwining' (f : ρ →ⁱL ρ') :
+    ρ.relInvariantsInfl N →ⁱL ρ'.relInvariantsInfl N where
+  toContinuousLinearMap := (relInvariantsIntertwining ρ ρ' N f).toContinuousLinearMap
+  isIntertwining' g := by
+    obtain ⟨g',rfl⟩ := g.exists_rep
+    apply (relInvariantsIntertwining ρ ρ' N f).isIntertwining'
 
-variable [IsTopologicalGroup G] (n : ℕ)
+end ContRepresentation
 
-/-- **Inflation** `Hⁿ_cont(G ⧸ S, X^S) ⟶ Hⁿ_cont(G, X)` for a normal subgroup `S`: the
-group-pullback along `G ↠ G ⧸ S` together with the coefficient inclusion `X^S ↪ X`, passed to
-cohomology.  The continuous twin of `groupCohomology.infNatTrans`, with the same data.  An
-`abbrev`, like Mathlib's `map` itself, so that the `map` lemmas apply through it. -/
--- blueprint.tex foundations:inf / profinite-cohom:colim (canonical map to Hⁿ(G,A))
-noncomputable abbrev continuousInf (S : Subgroup G) [S.Normal] :
-    continuousCohomology n ((relInvariantsFunctor k S).obj X) ⟶ continuousCohomology n X :=
-  ContinuousCohomology.map (QuotientTopGroup.mk S) (coeffInf X S) n
+variable [TopologicalSpace R] (N : Subgroup G) [N.Normal] (R)
 
-/-- **Layer-to-layer inflation** `Hⁿ_cont(G ⧸ U, X^U) ⟶ Hⁿ_cont(G ⧸ V, X^V)` for normal
-`V ≤ U`: the group-pullback along `G ⧸ V ↠ G ⧸ U` together with the coefficient inclusion
-`X^U ↪ X^V`, passed to cohomology. -/
--- blueprint.tex profinite-cohom:colim (inflation Hⁿ(G/U,A^U) → Hⁿ(G/V,A^V))
-noncomputable abbrev continuousInflationMap {V U : Subgroup G} [V.Normal] [U.Normal]
-    (h : V ≤ U) :
-    continuousCohomology n ((relInvariantsFunctor k U).obj X) ⟶
-      continuousCohomology n ((relInvariantsFunctor k V).obj X) :=
-  ContinuousCohomology.map (QuotientTopGroup.map V U (.id G) h) (coeffInfl X h) n
+namespace TopRep
 
-/-- Inflation along `U ≤ U` is the identity. -/
--- blueprint.tex profinite-cohom:colim (the inflation system is a functor)
-theorem continuousInflationMap_refl (U : Subgroup G) [U.Normal] :
-    continuousInflationMap X n (le_refl U) = 𝟙 _ := by
-  rw [← ContinuousCohomology.map_id]
-  exact ContinuousCohomology.map_congr (by ext ⟨_⟩; rfl) (by ext; rfl) n
+/-- The functor `TopRep R G ⥤ TopRep R (G ⧸ N)` sending a topological representation of `G` to
+the induced representation of `G ⧸ N` on its `N`-invariants. -/
+abbrev relInvariantsFunctor : TopRep R G ⥤ TopRep R (G ⧸ N) where
+  obj rep       := TopRep.of (rep.ρ.relInvariantsInfl N)
+  map f         := TopRep.ofHom (relInvariantsIntertwining' _ _ N f.hom)
 
-/-- Inflation is compatible with composition: inflating `U → V` then `V → W` agrees with
-inflating `U → W` directly. -/
--- blueprint.tex profinite-cohom:colim (the inflation system is a functor)
--- blueprint.tex profinite-cohom:colim (the quotient projections compose)
--- blueprint.tex profinite-cohom:colim (coefficient inclusions compose)
-theorem continuousInflationMap_comp {W V U : Subgroup G} [W.Normal] [V.Normal] [U.Normal]
-    (h₁ : V ≤ U) (h₂ : W ≤ V) :
-    continuousInflationMap X n h₁ ≫ continuousInflationMap X n h₂ =
-      continuousInflationMap X n (h₂.trans h₁) := by
-  rw [← ContinuousCohomology.map_comp]
-  exact ContinuousCohomology.map_congr (by ext ⟨_⟩; rfl) (by ext; rfl) n
+variable {R} in
+/-- The inclusion into `π` of the `N`-invariants of `π`, regarded as a `G`-representation by
+restriction along the quotient map `G → G ⧸ N`. This is the component at `π` of `inflι`.
 
-/-- **Cocone compatibility** of the inflation tower: for normal `V ≤ U`, inflating from the
-`U`-layer to the `V`-layer and then to `Hⁿ_cont(G, X)` is the inflation from the `U`-layer. -/
--- blueprint.tex profinite-cohom:colim (the continuousInf maps form a cocone)
--- blueprint.tex profinite-cohom:colim (coefficient inclusions compose)
-theorem continuousInflationMap_comp_continuousInf {V U : Subgroup G} [V.Normal] [U.Normal]
-    (h : V ≤ U) :
-    continuousInflationMap X n h ≫ continuousInf X n V = continuousInf X n U := by
-  rw [← ContinuousCohomology.map_comp]
-  exact ContinuousCohomology.map_congr (by ext; rfl) (by ext; rfl) n
+`implicit_reducible`: a transparent wrapper (`TopRep.ofHom` of `Subtype.val`, every other field
+`rfl`), the twin of the tagged `ContinuousCohomology.coeffInfl`. -/
+@[implicit_reducible]
+def inflιapp (π : TopRep R G) :
+    (res (QuotientGroup.mk' N)) ((relInvariantsFunctor R N).obj π) ⟶ π :=
+  TopRep.ofHom {
+    toFun := Subtype.val
+    map_add' _ _ := rfl
+    map_smul' _ _ := rfl
+    isIntertwining' _ := rfl
+  }
 
-end ContinuousCohomology
+variable {R N} in
+@[simp] lemma inflιapp_apply {π : TopRep R G}
+    (v : (res (QuotientGroup.mk' N)) ((relInvariantsFunctor R N).obj π))
+    : (inflιapp N π).hom v = ↑v := rfl
+
+/-- The natural transformation whose component at a topological representation `π` of `G` is the
+inclusion of the `N`-invariants of `π`, regarded as a `G`-representation by restriction along the
+quotient map `G → G ⧸ N`. -/
+abbrev inflι :
+    (relInvariantsFunctor R N ⋙ resFunctor (QuotientGroup.mk' N)) ⟶ 𝟭 (TopRep R G) where
+  app := inflιapp N
+  naturality _ _ _ := rfl
+
+end TopRep

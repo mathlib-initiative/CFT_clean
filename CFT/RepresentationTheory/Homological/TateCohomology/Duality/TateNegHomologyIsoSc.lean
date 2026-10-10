@@ -7,7 +7,7 @@ import CFT.RepresentationTheory.Homological.ContCohomology.Homology
 
 import CFT.Algebra.Homology.HomologyIsoSc
 
-import CFT.ForMathlib.Algebra.Homology.ShortComplex.HomologicalComplex
+import CFT.Algebra.Homology.ShortComplex.HomologicalComplex
 import Mathlib.Algebra.Homology.Embedding.RestrictionHomology
 
 /-!
@@ -140,7 +140,7 @@ private lemma homologyMap_comp_eq_of_eq_id {D : Type*} [Category D] [Limits.HasZ
 -- typed over
 -- `((tateComplex M).sc' …).homology` resp. `((inhomogeneousChains M).sc' …).homology`, which agree
 -- only after unfolding Mathlib's `CochainComplex.ConnectData.cochainComplex`/`X`/`d`.  No flag: the
--- cancellation goes through the ForMathlib transport lemma
+-- cancellation goes through the upstream transport lemma
 -- `homologyMapIso_inv_homologyIsoSc'_inv_homologyMap`, the generated `@[simps]` lemmas of
 -- `restriction.sc'Iso`/`restrictionLEIso`, and `homologyMap_comp_eq_of_eq_id`, whose
 -- instantiation crosses the junction once by default-transparency unification.

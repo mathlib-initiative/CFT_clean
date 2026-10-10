@@ -69,7 +69,7 @@ At `port-source` the statements used the functor-level `homogeneousCochains k H`
 `continuousCohomology k H i : Action (TopModuleCat k) H ⥤ TopModuleCat k`. Mathlib #41144 made
 both object-level; the functors are now `homogeneousCochainsFunctor k H`
 (`ContinuousCochainShortExact`) and `ContinuousCohomology.functor k H i`
-(`CFT/ForMathlib/.../ContCohomology/Functoriality.lean`), and
+(`CFT/.../ContCohomology/Functoriality.lean`), and
 `(continuousCohomology k H i).obj X` is `continuousCohomology i X`.
 
 -- blueprint.tex foundations:les (long exact continuous-cohomology sequence)

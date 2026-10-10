@@ -18,7 +18,7 @@ profinite-cohomology colimit (`profinite-cohom:colim`) onto it, a discrete
 
 This module supplies exactly that object. The finite layers `A^U` are then
 `(relInvariantsFunctor k U).obj (discreteModel A)` (Mathlib #41545, staged in
-`CFT/ForMathlib`), the invariants with the subspace topology, which is again
+upstream), the invariants with the subspace topology, which is again
 discrete; the inflation maps between them are in `Inflation.lean`.
 
 ## Main definitions

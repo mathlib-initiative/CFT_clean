@@ -12,7 +12,7 @@ import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTat
 
 import CFT.RepresentationTheory.Homological.ContCohomology.TateCohomologyZero
 
-import CFT.ForMathlib.Algebra.Homology.ShortComplex.HomologicalComplex
+import CFT.Algebra.Homology.ShortComplex.HomologicalComplex
 
 /-!
 # Foundations: degree-`0` module presentation of the standard Hom bridge

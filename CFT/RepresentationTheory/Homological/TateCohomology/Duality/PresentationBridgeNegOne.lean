@@ -7,7 +7,7 @@ import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FiniteLayerCo
 
 import CFT.RepresentationTheory.Homological.ContCohomology.ModifiedHomologyZero
 
-import CFT.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat
+import CFT.Algebra.Homology.ShortComplex.ModuleCat
 
 /-!
 # Duality — single-complex presentation bridge at degree `i = -1`
@@ -60,7 +60,7 @@ variable (A C : Rep ℤ G) [Module.Finite ℤ A]
 open ShortComplex
 
 /-- Local name of the shared `ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ`
-(`CFT/ForMathlib/Algebra/Homology/ShortComplex/ModuleCat.lean`), which replaced this
+(`CFT/Algebra/Homology/ShortComplex/ModuleCat.lean`), which replaced this
 module's own proof; kept so that the module's declarations are unchanged. Call sites whose
 goal spells the class through `moduleCatLeftHomologyData.π` use the companion
 `ShortComplex.moduleCatHomologyIso_hom_homologyMap_π` directly. -/

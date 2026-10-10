@@ -555,7 +555,7 @@ theorem unWholeLayerTermIncl_mapsTo_cycles :
 `Submodule.mapQ` factorization of the transported homology map on the concrete
 quotient model. Local name of the shared
 `ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ`
-(`CFT/ForMathlib/Algebra/Homology/ShortComplex/ModuleCat.lean`), which replaced this
+(`CFT/Algebra/Homology/ShortComplex/ModuleCat.lean`), which replaced this
 module's own copy of the proof; kept so that the module's declarations are unchanged. -/
 private lemma un_moduleCatHomologyIso_hom_homologyMap_mkQ
     {S S' : ShortComplex (ModuleCat k)} [S.HasHomology] [S'.HasHomology]

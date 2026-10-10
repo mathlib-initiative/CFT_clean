@@ -5,7 +5,7 @@ Authors: CFT contributors
 -/
 import CFT.RepresentationTheory.Homological.TateCohomology.Duality.HomRep
 
-import CFT.ForMathlib.RepresentationTheory.Homological.TateCohomology.Topology
+import CFT.RepresentationTheory.Homological.TateCohomology.Topology
 import Mathlib.Topology.Algebra.Module.Basic
 import Mathlib.Topology.Algebra.Group.ZPow
 import CFT.RepresentationTheory.Homological.ContCohomology.Deflation

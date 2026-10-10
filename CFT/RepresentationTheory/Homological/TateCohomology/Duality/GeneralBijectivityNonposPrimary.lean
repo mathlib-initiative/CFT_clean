@@ -11,7 +11,7 @@ import CFT.RepresentationTheory.Homological.TateCohomology.Duality.FreeBijectivi
 
 import CFT.RepresentationTheory.Homological.TateCohomology.Duality.PrimaryComponentExtension
 
-import CFT.ForMathlib.Topology.Algebra.ContinuousMonoidHom
+import CFT.Topology.Algebra.ContinuousMonoidHom
 
 /-!
 # Budget-safe ladder maps for the `i ≤ 0` `p`-primary bijectivity `θᵢ(p)` (`dual-5-1-3-1`)

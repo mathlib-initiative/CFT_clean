@@ -5,7 +5,7 @@ Authors: CFT contributors
 -/
 import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
 
-import CFT.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat
+import CFT.Algebra.Homology.ShortComplex.ModuleCat
 
 /-!
 # Part 9: plain-coefficient chain-level term of the degree-`(≤ -2)` deflation
@@ -47,7 +47,7 @@ map: `(chainsMap (mk' U) (deflCoeff A U)).f n`, sending
 `Deflation.lean`.  The `Zₙ/Bₙ` short-complex homology bookkeeping mirrors the
 restricted analogue in `RestrictedDeflationNeg.lean`; the concrete `Zₙ/Bₙ` description of
 `homologyMap` is the shared `ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ`
-(`CFT/ForMathlib/Algebra/Homology/ShortComplex/ModuleCat.lean`).
+(`CFT/Algebra/Homology/ShortComplex/ModuleCat.lean`).
 -/
 
 open CategoryTheory Representation ContinuousCohomology TateCohomology
@@ -90,7 +90,7 @@ lemma deflationChainsTerm_single (n : ℕ) (x : Fin n → G) (a : A) :
   groupHomology.chainsMap_f_single _ _ n x a
 
 /-- Local name of the shared `ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ`
-(`CFT/ForMathlib/Algebra/Homology/ShortComplex/ModuleCat.lean`), which replaced this
+(`CFT/Algebra/Homology/ShortComplex/ModuleCat.lean`), which replaced this
 module's own proof; kept so that the module's declarations are unchanged. -/
 private lemma moduleCatHomologyIso_hom_homologyMap_mkQ'
     {S S' : ShortComplex (ModuleCat k)} [S.HasHomology] [S'.HasHomology]

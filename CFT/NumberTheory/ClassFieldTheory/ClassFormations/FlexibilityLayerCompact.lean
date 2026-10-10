@@ -5,15 +5,15 @@ Authors: CFT contributors
 -/
 import CFT.NumberTheory.ClassFieldTheory.ClassFormations.TateLESDefs
 
-import CFT.ForMathlib.RepresentationTheory.Homological.TateCohomology.Topology
+import CFT.RepresentationTheory.Homological.TateCohomology.Topology
 import CFT.NumberTheory.ClassFieldTheory.ClassFormations.FlexibilityProduct
 
 import CFT.NumberTheory.ClassFieldTheory.ClassFormations.RestrictedDeflationTransition
 
 import CFT.RepresentationTheory.Homological.TateCohomology.Annihilation
 
-import CFT.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat
-import CFT.ForMathlib.Algebra.Homology.Embedding.Restriction
+import CFT.Algebra.Homology.ShortComplex.ModuleCat
+import CFT.Algebra.Homology.Embedding.Restriction
 
 /-!
 # Part 9: compact topology on the flexibility Tate layers `Θⁱ(G/U, A(U))`
@@ -828,7 +828,7 @@ hence commutes with the differential.  This is the `hZ` hypothesis of
 --   `restrictionLEIso.hom ≫ chainsMap … ≫ restrictionLEIso.inv` (factors 1..5).
 -- * General lemma to extract, or a construction to fix?  Acted on (port-classformations-l18-1-2):
 --   the five factor-by-factor commutation steps are replaced by the extracted
---   `HomologicalComplex.restrictionXIso_map_mem_ker` (CFT/ForMathlib) applied to that one chain map
+--   `HomologicalComplex.restrictionXIso_map_mem_ker` (upstream) applied to that one chain map
 --   of the restricted complexes. A chain map on the full `ℤ`-indexed Tate complexes does not exist
 --   (the deflation is only chain-level in degrees `≤ -1`; degree `-1` is the norm seam), so the
 --   lift itself stays a degreewise composite.
@@ -1664,7 +1664,7 @@ theorem flexLayer_continuous_transition (i : ℤ) (hi : i ≤ -1) (hi2 : i ≤ -
     (flexTransitionLift_desc F h i hi hi2)
 
 /-- Local name of the shared `ShortComplex.moduleCatHomologyIso_hom_homologyMap_π`
-(`CFT/ForMathlib/Algebra/Homology/ShortComplex/ModuleCat.lean`), which replaced this
+(`CFT/Algebra/Homology/ShortComplex/ModuleCat.lean`), which replaced this
 module's own proof; kept so that the module's declarations are unchanged. -/
 private lemma flexModuleCatHomologyIso_hom_homologyMap_mkQ'
     {S S' : ShortComplex (ModuleCat k)} [S.HasHomology] [S'.HasHomology]

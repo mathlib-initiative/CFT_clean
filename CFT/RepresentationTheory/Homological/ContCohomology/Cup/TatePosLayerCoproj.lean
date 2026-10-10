@@ -9,7 +9,7 @@ import CFT.RepresentationTheory.Homological.ContCohomology.TatePositiveExact
 
 import CFT.RepresentationTheory.Homological.ContCohomology.LayerAgreement
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Inflation
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInflation
 
 
 /-!

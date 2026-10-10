@@ -3,10 +3,10 @@ Copyright (c) 2026 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.ForMathlib.Algebra.Exact.Basic
-import CFT.ForMathlib.Algebra.Homology.ShortComplex.Basic
-import CFT.ForMathlib.RepresentationTheory.Homological.GroupCohomology.Basic
-import CFT.ForMathlib.RepresentationTheory.Homological.GroupCohomology.LongExactSequence
+import CFT.Algebra.Exact.Basic
+import CFT.Algebra.Homology.ShortComplex.Basic
+import CFT.RepresentationTheory.Homological.GroupCohomology.Basic
+import CFT.RepresentationTheory.Homological.GroupCohomology.LongExactSequence
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.LongExactSequence
 
 /-!
@@ -38,7 +38,7 @@ iterated connecting maps for a `3 × 3` commutative diagram with exact rows and
 columns — is a `δ`-functor formality Mathlib does not package; it is proved here
 as `les_δ_δ_anticomm` from the cochain formula `groupCohomology.δ_apply`, via the
 all-degree representative interface staged in
-`CFT.ForMathlib.RepresentationTheory.Homological.GroupCohomology.LongExactSequence`.
+`CFT.RepresentationTheory.Homological.GroupCohomology.LongExactSequence`.
 
 ## Anticommutativity of iterated `δ` for a `3 × 3` exact diagram
 
@@ -94,7 +94,7 @@ variable {k G : Type u} [CommRing k] [Group G] {X : ShortComplex (Rep k G)}
 open groupCohomology in
 /-- General-degree cochain-representative interface for `groupCohomology.δ`: the
 witnesses of `δ_apply` always exist.  Thin wrapper over the staged
-`groupCohomology.exists_δ_apply` (see `CFT.ForMathlib…GroupCohomology.LongExactSequence`),
+`groupCohomology.exists_δ_apply` (see `CFT…GroupCohomology.LongExactSequence`),
 kept under its established name for the dimension-shift arguments in
 `AcyclicResolution`. -/
 -- blueprint.tex foundations:les (Thm. 1.7): explicit δ representatives in all degrees
@@ -258,7 +258,7 @@ private lemma exists_add_eq_d_of_staircase {n : ℕ} (𝒮 : ShortComplex (Short
 
 open groupCohomology in
 /-- `les_δ_δ_anticomm`, with the column hypotheses spelled through the literal-`mk`
-rows `𝒮.transpose.Xₖ` (see `CFT.ForMathlib.Algebra.Homology.ShortComplex.Basic`): in this
+rows `𝒮.transpose.Xₖ` (see `CFT.Algebra.Homology.ShortComplex.Basic`): in this
 spelling every object is *reducibly* a grid object `𝒮.Xᵢ.Xⱼ`, so the proof can use
 `rw`/`simp` freely.  The public statements transport along
 `𝒮.map πₖ = 𝒮.transpose.Xₖ := rfl`. -/

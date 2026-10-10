@@ -10,7 +10,7 @@ Authors: CFT contributors
 -- 2026, TateCohomologyZero->CompleteResolutionTateBridgeZero:93,185). Collected by -6-4/-10 sweep.
 import Mathlib.RepresentationTheory.Homological.TateCohomology.Basic
 import Mathlib.RepresentationTheory.Invariants
-import CFT.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat
+import CFT.Algebra.Homology.ShortComplex.ModuleCat
 import CFT.RepresentationTheory.Homological.ContCohomology.Homology
 
 
@@ -212,7 +212,7 @@ factors of `tateCohomologyZeroIso`), the map `Submodule.mapQ … f`.
 
 This is the reusable half of every degree-`0` "homology map in the invariants-quotient
 presentation" computation: the general module-presentation square
-`ShortComplex.homologyMap_comp_moduleCatHomologyIso_hom` (`CFT.ForMathlib`), followed by the
+`ShortComplex.homologyMap_comp_moduleCatHomologyIso_hom` (upstream), followed by the
 identification of `ShortComplex.moduleCatHomologyMap ψ` with `mapQ … f` across the
 `Submodule.Quotient.equiv` presentation isos. -/
 theorem homologyMap_normShortComplexZero_comp_presentation {G' : Type u} [Group G'] [Fintype G']

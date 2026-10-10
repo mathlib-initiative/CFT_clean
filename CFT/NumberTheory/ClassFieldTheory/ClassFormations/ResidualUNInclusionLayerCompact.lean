@@ -134,7 +134,7 @@ model, re-derived from the moduleCat cycles/homology iso naturality lemmas exact
 as the (private) `un_moduleCatHomologyIso_hom_homologyMap_mkQ` of
 `UNCarrierHomologyCompact.lean`; now a restatement of
 `ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ`
-(`CFT/ForMathlib/Algebra/Homology/ShortComplex/ModuleCat.lean`), which replaced this
+(`CFT/Algebra/Homology/ShortComplex/ModuleCat.lean`), which replaced this
 module's own copy of the proof; kept so that the module's declarations are unchanged. -/
 private lemma resun_moduleCatHomologyIso_hom_homologyMap_mkQ
     {S S' : ShortComplex (ModuleCat k)} [S.HasHomology] [S'.HasHomology]

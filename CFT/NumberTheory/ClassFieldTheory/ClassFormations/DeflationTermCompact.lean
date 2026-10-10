@@ -17,7 +17,7 @@ import CFT.NumberTheory.ClassFieldTheory.ClassFormations.LayerTateZeroIso
 
 import CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup
 
-import CFT.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat
+import CFT.Algebra.Homology.ShortComplex.ModuleCat
 
 /-!
 # Part 9: transferring level-compactness to the finite quotient `G/V`
@@ -649,7 +649,7 @@ theorem wholeLayerZero_cochainsIso₀_mem (z : ↥(wholeLayerCycles A V 0)) :
     ModuleCat.hom_comp, LinearMap.comp_apply, hz, map_zero]
 
 /-- Local name of the shared `ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ`
-(`CFT/ForMathlib/Algebra/Homology/ShortComplex/ModuleCat.lean`), which replaced this
+(`CFT/Algebra/Homology/ShortComplex/ModuleCat.lean`), which replaced this
 module's own proof; kept so that the module's declarations are unchanged. -/
 private lemma moduleCatHomologyIso_hom_homologyMap_mkQ''
     {S S' : ShortComplex (ModuleCat k)} [S.HasHomology] [S'.HasHomology]

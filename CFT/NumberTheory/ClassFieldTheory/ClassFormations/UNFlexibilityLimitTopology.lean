@@ -7,7 +7,7 @@ import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNFlexibleFamily
 
 import CFT.NumberTheory.ClassFieldTheory.ClassFormations.UNCarrierHomologyCompact
 
-import CFT.ForMathlib.Algebra.Category.ModuleCat.Topology.Limits
+import CFT.Algebra.Category.ModuleCat.Topology.Limits
 
 /-!
 # Part 9: the inverse-limit topology on the faithful `\UN` flexibility limit vertex

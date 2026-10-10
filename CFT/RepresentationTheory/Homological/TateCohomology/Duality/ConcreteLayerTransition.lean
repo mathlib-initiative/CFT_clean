@@ -5,7 +5,7 @@ Authors: CFT contributors
 -/
 import CFT.RepresentationTheory.Homological.TateCohomology.Duality.DeflationLayerPreservation
 
-import CFT.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat
+import CFT.Algebra.Homology.ShortComplex.ModuleCat
 
 /-!
 # Duality — the concrete layer deflation transition on `Zⁱ/Bⁱ` (`i ≤ 0`)
@@ -103,7 +103,7 @@ section HomologyMap
 open ShortComplex
 
 /-- Local name of the shared `ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ`
-(`CFT/ForMathlib/Algebra/Homology/ShortComplex/ModuleCat.lean`), which replaced this
+(`CFT/Algebra/Homology/ShortComplex/ModuleCat.lean`), which replaced this
 module's own proof; kept so that the module's declarations are unchanged. Call sites whose
 goal spells the class through `moduleCatLeftHomologyData.π` use the companion
 `ShortComplex.moduleCatHomologyIso_hom_homologyMap_π` directly. -/

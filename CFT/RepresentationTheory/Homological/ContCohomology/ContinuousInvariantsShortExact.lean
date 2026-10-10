@@ -13,7 +13,7 @@ import CFT.RepresentationTheory.Homological.ContCohomology.InvariantsLeftExact
 
 import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
 
-import CFT.ForMathlib.RepresentationTheory.Homological.ContCohomology.LowDegree
+import CFT.RepresentationTheory.Homological.ContCohomology.LowDegree
 
 /-!
 # The `V`-invariants short exact sequence of the continuous dimension shift
@@ -88,7 +88,7 @@ continuous analogue of `groupCohomology.H0Iso`, assembled from
 `forgottenContCohomologyNatIso 0` (homology of the forgotten cochain complex is
 the forgotten continuous cohomology of the discrete model),
 `ContinuousCohomology.zeroNatIso` (the natural version of Mathlib's
-`ContinuousCohomology.zeroIso : continuousCohomology 0 X ≅ Xᴴ`, staged in `CFT/ForMathlib`), and
+`ContinuousCohomology.zeroIso : continuousCohomology 0 X ≅ Xᴴ`, staged in upstream), and
 the observation that the
 topological invariants submodule of the discrete model `discreteModel B` is,
 carrier for carrier, the ordinary invariants submodule `B.ρ.invariants`.

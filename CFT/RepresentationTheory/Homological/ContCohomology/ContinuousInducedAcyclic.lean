@@ -11,7 +11,7 @@ import CFT.RepresentationTheory.Homological.ContCohomology.FiniteGroupCohomology
 
 import CFT.RepresentationTheory.Homological.ContCohomology.TopologicalModels
 
-import CFT.ForMathlib.RepresentationTheory.Homological.ContCohomology.Functoriality
+import CFT.RepresentationTheory.Homological.ContCohomology.Functoriality
 import Mathlib.CategoryTheory.Whiskering
 import Mathlib.Topology.LocallyConstant.Basic
 

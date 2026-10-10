@@ -201,7 +201,7 @@ import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
 
 import CFT.RepresentationTheory.Homological.ContCohomology.FunctorLimit
 
-import CFT.RepresentationTheory.Homological.ContCohomology.Inflation
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInflation
 
 import CFT.RepresentationTheory.Homological.ContCohomology.LayerAgreement
 

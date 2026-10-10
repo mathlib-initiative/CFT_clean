@@ -306,7 +306,7 @@ homogeneous differential `homogD`. -/
 --   proof exceeds a few lines, and the constructions (`Psi`, `homogD`) are the blueprint's.
 --   `hcontract` speaks only about Mathlib's `Fin.contractNth`/`Fin.succAbove`, so when a
 --   second consumer appears (`Psi_cup` in the later Cup modules) it should be promoted to a
---   top-level `Fin` lemma (ForMathlib material); with one consumer a local `have` is the
+--   top-level `Fin` lemma (upstream material); with one consumer a local `have` is the
 --   right scope.
 -- * Suboptimal or circular strategy?  Neither: the proof goes forward from the two
 --   differentials to a termwise equality of sums, and uses no consequence of `Psi_d`.
@@ -380,7 +380,7 @@ The `a`-block needs no such hypothesis. -/
 --   `cupPrefix`).  The mathematical content proper is two lines: `hpre` and the appeal to
 --   the homogeneity `hb` that absorbs the prefactor.
 -- * A general lemma to extract, or a wrong construction?  `L1`/`L2`/`hpre` are facts about
---   Mathlib's `Fin.partialProd` and are stated as such; they are ForMathlib candidates
+--   Mathlib's `Fin.partialProd` and are stated as such; they are upstream candidates
 --   rather than Cup lemmas, and each is used exactly once here, so they stay local `have`s.
 --   The constructions are not at fault: `cupCochain`'s twisting prefactor is the blueprint's
 --   inhomogeneous formula, and the proof shows it is exactly the base-point shift.

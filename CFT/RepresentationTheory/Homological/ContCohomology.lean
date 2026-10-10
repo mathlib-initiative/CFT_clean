@@ -1,0 +1,596 @@
+/-
+Copyright (c) 2026 CFT contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: CFT contributors
+-/
+import CFT.RepresentationTheory.Homological.ContCohomology.Abelianization
+
+import CFT.RepresentationTheory.Homological.ContCohomology.LiftHomotopyAcyclic
+
+import CFT.RepresentationTheory.Homological.ContCohomology.PadicUnitAbsorption
+
+import CFT.RepresentationTheory.Homological.ContCohomology.CharacterDual
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HTwoProfiniteZ
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HMinusTwoAbelianization
+
+import CFT.RepresentationTheory.Homological.ContCohomology.PadicKrull
+
+import CFT.RepresentationTheory.Homological.ContCohomology.PontryaginColimitLimit
+
+import CFT.RepresentationTheory.Homological.ContCohomology.LayerCohIsoNaturality
+
+import CFT.RepresentationTheory.Homological.ContCohomology.LayerPontryaginDual
+
+import CFT.RepresentationTheory.Homological.ContCohomology.LayerPontryaginDualNatural
+
+import CFT.RepresentationTheory.Homological.ContCohomology.CompactBoundedExponent
+
+import CFT.RepresentationTheory.Homological.ContCohomology.CompleteStandardHomIsoGroupHomologyChainRepr
+
+import CFT.RepresentationTheory.Homological.ContCohomology.RestrictedOpHomDualityDegNegTwoChainRepr
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Colimit
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ClosedSubgroupCofinal
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ColimitBridge
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ColimitReflect
+
+import CFT.RepresentationTheory.Homological.ContCohomology.CoinvariantsIndCorLayer
+
+import CFT.RepresentationTheory.Homological.ContCohomology.IndAlongEquiv
+
+import CFT.RepresentationTheory.Homological.ContCohomology.QuotientCoinvariantsInd
+
+import CFT.RepresentationTheory.Homological.ContCohomology.IndComp
+
+import CFT.RepresentationTheory.Homological.ContCohomology.JointSurjectivity
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCochain
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCochainShortExact
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousDimensionShift
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousDimensionShiftLES
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousDimensionShiftIso
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInducedAcyclic
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInducedLayerAcyclic
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInvariantsEv1
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInvariantsShortExact
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ProfiniteQuotientSection
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInducedRestrictionModule
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousRestriction
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousRestrictionConjugation
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousLayerTransportRes
+
+import CFT.RepresentationTheory.Homological.ContCohomology.AdditiveColimitDescent
+
+import CFT.RepresentationTheory.Homological.ContCohomology.BilinearColimitDescent
+
+import CFT.RepresentationTheory.Homological.ContCohomology.CupColimit
+
+import CFT.RepresentationTheory.Homological.ContCohomology.CupColimitCont
+
+import CFT.RepresentationTheory.Homological.ContCohomology.CupProfinite
+
+import CFT.RepresentationTheory.Homological.ContCohomology.CoeffNormCoindBridge
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Deflation
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TransportTailNormalForm
+
+import CFT.RepresentationTheory.Homological.ContCohomology.CorLayerCoinvShortComplex
+
+import CFT.RepresentationTheory.Homological.ContCohomology.CorLayerCoeffTransport
+
+import CFT.RepresentationTheory.Homological.ContCohomology.CorLayerCoeffTransportRep
+
+import CFT.RepresentationTheory.Homological.ContCohomology.CorLayerCoeffTransportDelta
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateCorLayerCoeffTransport
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyDeflationRestrictionLayer
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyBarResolutionBridge
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyIndIsoBaseCoinvariants
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyIndIsoBaseNormalForm
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyDeflationTransitionBridge
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyDeflationTransitionBridgeCorLayerFull
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyDeflationTransitionBridgeInfTrans
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyDoubleCoset
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyDoubleCosetDelta
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestriction
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionBaseTransferSum
+
+import CFT.RepresentationTheory.Homological.ContCohomology.RestrictedBarResolution
+
+import CFT.RepresentationTheory.Homological.ContCohomology.IndIsoBaseDegree
+
+import CFT.RepresentationTheory.Homological.ContCohomology.IndIsoBaseDegreeCyclesReadoff
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroDesc
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroMidSES
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroFADelta
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroFBDelta
+
+import CFT.RepresentationTheory.Homological.ContCohomology.InvLimPrimaryFiniteSylow
+
+import CFT.RepresentationTheory.Homological.ContCohomology.InvLimPrimaryStabEquiv
+
+import CFT.RepresentationTheory.Homological.ContCohomology.SeamStabBridge
+
+import CFT.RepresentationTheory.Homological.ContCohomology.SeamStabBridgeDelta
+
+import CFT.RepresentationTheory.Homological.ContCohomology.SeamPSylowForward
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ShapiroHomologyDelta
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroBarBridge
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroIndIsoBarPresentationDegOne
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroDegOneAssembly
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateShapiroCompleteStandardPresentationDegOne
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroRestrictedResolutionComparisonDegOne
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOne
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPush
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPushMid
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroChainIdentityDegOne
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateShapiroNegDesc
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateShapiroNegDeltaRHS
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionShapiroDegOneKernel
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateShapiroNegBaseDegOne
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionBridge
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ShapiroHomologyIsoNegBridge
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyCoindIsoCoinf
+
+import CFT.RepresentationTheory.Homological.ContCohomology.DiscreteContinuousMap
+
+import CFT.RepresentationTheory.Homological.ContCohomology.FiniteDiscreteComparison
+
+import CFT.RepresentationTheory.Homological.ContCohomology.FiniteGroupCohomology
+
+import CFT.RepresentationTheory.Homological.ContCohomology.FiniteGroupCohomologyColimit
+
+import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayerCocone
+
+import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayerCoeffTrace
+
+import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayerResSquare
+
+import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayers
+
+import CFT.RepresentationTheory.Homological.ContCohomology.FunctorLimit
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Inflation
+
+import CFT.RepresentationTheory.Homological.ContCohomology.LayerAgreement
+
+import CFT.RepresentationTheory.Homological.ContCohomology.LayerAgreementDelta
+
+import CFT.RepresentationTheory.Homological.ContCohomology.LayerShortExact
+
+import CFT.RepresentationTheory.Homological.ContCohomology.DiscreteFinTrivialize
+
+import CFT.RepresentationTheory.Homological.ContCohomology.LayerAnnihilation
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Homology
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyConnecting
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyCoindDeltaLHS
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyCoindTateShDimShift
+
+import CFT.RepresentationTheory.Homological.ContCohomology.CoeffColimitIso
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HSideColimit
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HSideColimitModule
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HSideLimit
+
+import CFT.RepresentationTheory.Homological.ContCohomology.LayerBridge
+
+import CFT.RepresentationTheory.Homological.ContCohomology.LayerBridgeTate
+
+import CFT.RepresentationTheory.Homological.ContCohomology.LayerCoefficients
+
+import CFT.RepresentationTheory.Homological.ContCohomology.LayerIso
+
+import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransport
+
+import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportCont
+
+import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportRes
+
+import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportSystems
+
+import CFT.RepresentationTheory.Homological.ContCohomology.USideCochainColimit
+
+import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportNaturality
+
+import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportNaturalityOrdinary
+
+import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportCochainId
+
+import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportColimitIso
+
+import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportTermKernel
+
+import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportCokerCoeff
+
+import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportCokerCochainColim
+
+import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportColimitInjective
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ClosedSubgroupColimit
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ClosedSubgroupTransport
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInflationRestriction
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResDiagram
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResContShiftLayerDelta
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResContShiftFinalNatIso
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResContShiftMidColim
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResContShiftLayerDeltaNat
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResContShiftLayerSES
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResDimShiftSES
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResShiftLayerFunctor
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResRecSES
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResShiftLayerLeft
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResShiftLayerLeftComponent
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResShiftLayerLeftMatch
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResInflationIntertwine
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResRecSESGeneric
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResRecColim
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResShiftLayerDeltaNat
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResErrorLayer
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResErrorLayerColim
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResErrorLayerColimGeneric
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResRecColimGeneric
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResExact
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResFixedRep
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResStabilisation
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResRightUSide
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResUSideColimit
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResUSideColimitConj
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResUSideColimitConjIntrinsic
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResUSideConjDelta
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInflationDelta
+
+import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportColimitSurjective
+
+import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportColimitHomologyIdentify
+
+import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportColimHomology
+
+import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportColimHomologyU
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContCochainLayerColim
+
+import CFT.RepresentationTheory.Homological.ContCohomology.UContCochainLayerColim
+
+import CFT.RepresentationTheory.Homological.ContCohomology.WhiskerEvalColim
+
+import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportHSideOrdinaryColim
+
+import CFT.RepresentationTheory.Homological.ContCohomology.LayerTransportTermHomologyIdentify
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCohomologyBiproductZero
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCohomologyTransport
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCohomologyTransportFinite
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousCohomologyTransportInf
+
+import CFT.RepresentationTheory.Homological.ContCohomology.FilteredColimitExact
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyColimit
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyCochainColimit
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyDuality
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyDualityChains
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyDualityTermIso
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyDualityChainIso
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyDualityFunctor
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ModifiedHomologyZero
+
+import CFT.RepresentationTheory.Homological.ContCohomology.NormSnake
+
+import CFT.RepresentationTheory.Homological.ContCohomology.NormSnakeDeflation
+
+import CFT.RepresentationTheory.Homological.ContCohomology.NormSnakeSeamMorphism
+
+import CFT.RepresentationTheory.Homological.ContCohomology.NormSnakeInputHomNegOne
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateNormSnakeMorphism
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateNormSnakeInputHom
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateDeltaNegOneSeam
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateDeltaDeflationNegOne
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateDeltaDeflationZeroOne
+
+import CFT.RepresentationTheory.Homological.ContCohomology.DeflationH0Seam
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ModuleColimit
+
+import CFT.RepresentationTheory.Homological.ContCohomology.NegativeStandardComplex
+
+import CFT.RepresentationTheory.Homological.ContCohomology.RepForgetExact
+
+import CFT.RepresentationTheory.Homological.ContCohomology.PrimeToOrderVanishing
+
+import CFT.RepresentationTheory.Homological.ContCohomology.CorestrictionColimit
+
+import CFT.RepresentationTheory.Homological.ContCohomology.CorestrictionLimit
+
+import CFT.RepresentationTheory.Homological.ContCohomology.DoubleCosetIndex
+
+import CFT.RepresentationTheory.Homological.ContCohomology.DoubleCosetMatching
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyMackeyMatching
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyMackeyCoinvariantsBase
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyMackeyCoinvariantsBaseChar
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyMackeySides
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyRestrictionDelta
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyMackeySidesDelta
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyMackeyInvariantsSideBase
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyMackeyDeflationBase
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyMackeyInvariantsSideBaseAssembly
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyMackeyBaseEquality
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyMackeyGeneralEquality
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyMackeyCoinvariantsBridge
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyMackeyHonestSES
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ResSylow
+
+import CFT.RepresentationTheory.Homological.ContCohomology.MixedLayerRes
+
+import CFT.RepresentationTheory.Homological.ContCohomology.MixedTargetCocone
+
+import CFT.RepresentationTheory.Homological.ContCohomology.MixedTargetColimitIso
+
+import CFT.RepresentationTheory.Homological.ContCohomology.MixedTargetColimitReflect
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ResSylowClosed
+
+import CFT.RepresentationTheory.Homological.ContCohomology.FiniteLayerCorSquare
+
+import CFT.RepresentationTheory.Homological.ContCohomology.RestrictionColimit
+
+import CFT.RepresentationTheory.Homological.ContCohomology.RestrictionLimit
+
+import CFT.RepresentationTheory.Homological.ContCohomology.SylowVanish
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TopologicalModels
+
+import CFT.RepresentationTheory.Homological.ContCohomology.DiscreteContinuousComparison
+
+import CFT.RepresentationTheory.Homological.ContCohomology.DiscreteHomogeneousCochains
+
+import CFT.RepresentationTheory.Homological.ContCohomology.DiscreteHomology
+
+import CFT.RepresentationTheory.Homological.ContCohomology.NestedInvariants
+
+import CFT.RepresentationTheory.Homological.ContCohomology.QuotientRelabel
+
+import CFT.RepresentationTheory.Homological.ContCohomology.DeflationCompatiblePair
+
+import CFT.RepresentationTheory.Homological.ContCohomology.DeflationHomologyRelabel
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Tate
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TopologyFiniteLayers
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateProfiniteGrpTransport
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateFunctor
+
+import CFT.RepresentationTheory.Homological.ContCohomology.InvariantsLeftExact
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateLayerDeltaSquare
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateConnecting
+
+import CFT.RepresentationTheory.Homological.ContCohomology.SeamLayerPrimaryExact
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateColimitExact
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateSeamLayer
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateSeamH1System
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateSeamH1ChangeOfGroup
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateSeamH1TargetBridge
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateLES
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TatePositiveExact
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateLimitExact
+
+import CFT.RepresentationTheory.Homological.ContCohomology.CompactTateLimitExact
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateCorCoinvariants
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateCorInvariants
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateCorestrictionLimit
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateCorestrictionNaturality
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateCorestrictionLimitReindex
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateCorestrictionLimitAssembly
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateCorLayerBridgeCollapse
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateRestrictionColimit
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateProfiniteNormMult
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateSeamNormLift
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateProfiniteZeroInvLim
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateRestrictionLimit
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateDeflationRestrictionFinite
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateDeflationRestrictionCompat
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateRestrictionLimitAssembly
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateRestriction
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateRestrictionLimitPi
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateCohomologyZero
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateCohomologyZeroNat
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateCohomologyZeroCoind
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateCohomologyZeroRes
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateNegOneCoeffNaturality
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateNegOneShapiro
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateNegOneShapiroReadOff
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateNegOneShapiroCrux
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateNegOneShapiroConj
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateNegOneCorestriction
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateNegOneCounit
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateNegOneCounitShapiroInverse
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateNegOneCounitConj
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateCoindNegOneNaturality
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateNegOneNaturality
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TateNegOneResNaturality
+
+import CFT.RepresentationTheory.Homological.ContCohomology.Torsion
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TruncHomRelabel
+
+import CFT.RepresentationTheory.Homological.ContCohomology.UniversalNorms
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousChangeCompat
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResMidColimit
+
+import CFT.RepresentationTheory.Homological.ContCohomology.ContinuousInfResShiftLayerLeftMatchWholeU
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyDeflationTransitionBridgeCorLayer
+
+import CFT.RepresentationTheory.Homological.ContCohomology.HomologyIndIsoCoinf
+
+import CFT.RepresentationTheory.Homological.ContCohomology.TensorCoeffNaturality
+
+
+/-!
+# Part 7: Cohomology of profinite groups (aggregator)
+
+Aggregates the modules of the CFT `ProfiniteCohomology` part
+(blueprint `\label{sec:profinite-cohom}`).
+-/

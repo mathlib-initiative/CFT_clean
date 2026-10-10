@@ -17,7 +17,7 @@ This is the PR's file up to its `ContinuousCohomology` section, whose `inflApp` 
 `inflNatTrans` need the `resNatTrans` and `HₜFunct` of #41539; the import is trimmed to
 `Continuous.TopRep` accordingly, that section being the only user of `Functoriality`.  Here
 `inflApp` is spelled as `ContinuousCohomology.map (QuotientTopGroup.mk N) (inflιapp N π) n`
-(`CFT.ProfiniteCohomology.continuousInf`); #41539's `ResMap_eq` identifies the two once both PRs
+(`ContinuousCohomology.continuousInf`); #41539's `ResMap_eq` identifies the two once both PRs
 land.
 
 Let `N` be a normal subgroup of a topological group `G`. For a topological representation `π`
@@ -108,7 +108,7 @@ factoring `ρ.relInvariantsRho N` through the quotient map `G → G ⧸ N`.
 `implicit_reducible`: a transparent wrapper (the `ContRepresentation` structure on
 `QuotientGroup.lift` of `relInvariantsRho`, the kernel condition a `Prop` argument), so that
 restrictions of `(relInvariantsFunctor R N).obj X` along composite group homomorphisms are
-compared without a transparency seam (`CFT.ProfiniteCohomology.ContinuousRestriction`). -/
+compared without a transparency seam (`ContinuousCohomology.ContinuousRestriction`). -/
 @[implicit_reducible]
 def relInvariantsInfl : ContRepresentation R (G ⧸ N) (ρ.relInvariants N) :=
   ⟨QuotientGroup.lift N (ρ.relInvariantsRho N) (ρ.le_relInvariantsRho_ker N)⟩
@@ -139,7 +139,7 @@ variable {R} in
 restriction along the quotient map `G → G ⧸ N`. This is the component at `π` of `inflι`.
 
 `implicit_reducible`: a transparent wrapper (`TopRep.ofHom` of `Subtype.val`, every other field
-`rfl`), the twin of the tagged `CFT.ProfiniteCohomology.coeffInfl`. -/
+`rfl`), the twin of the tagged `ContinuousCohomology.coeffInfl`. -/
 @[implicit_reducible]
 def inflιapp (π : TopRep R G) :
     (res (QuotientGroup.mk' N)) ((relInvariantsFunctor R N).obj π) ⟶ π :=

@@ -1,0 +1,295 @@
+/-
+Copyright (c) 2026 CFT contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: CFT contributors
+-/
+import CFT.RepresentationTheory.Homological.TateCohomology.Annihilation
+
+import CFT.RepresentationTheory.Homological.TateCohomology.ChangeCompat
+
+import CFT.RepresentationTheory.Homological.TateCohomology.ChangeOfGroup
+
+import CFT.RepresentationTheory.Homological.TateCohomology.ChainComplexConnect
+
+import CFT.RepresentationTheory.Homological.TateCohomology.HomotopyEquivSingle
+
+import CFT.RepresentationTheory.Homological.TateCohomology.ChainComplexConnectHomotopy
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CochainComplex
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolution
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionComparison
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionComparisonExplicit
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionInstances
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionInstancesRestricted
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionRestrictedLift
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionSeam
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionSeamExact
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionSeamNorm
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridge
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridgeCoind
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridgeCoindNegOne
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridgeNegOne
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridgeZero
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridgeGroupIso
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionTateBridgeGroupIsoRelabel
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardComplex
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardHomBarComparison
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardHomConnectData
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardHomCrossConnectData
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardHomologyIsoGroupHomology
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardHomologyIsoGroupHomologyNaturality
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardHomIntertwiner
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardTermHomTensorDuality
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardTensorHomDualityComplex
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardBarComparison
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardComplexGroupIso
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardComplexRelabelIso
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardComplexContractible
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CompleteStandardComplexFree
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CompleteResolutionUniqueness
+
+import CFT.RepresentationTheory.Homological.TateCohomology.GroupCohomologyIsoComparison
+
+import CFT.RepresentationTheory.Homological.TateCohomology.GroupHomologyIsoComparison
+
+import CFT.RepresentationTheory.Homological.TateCohomology.GroupHomologyIsoChangeOfResolution
+
+import CFT.RepresentationTheory.Homological.TateCohomology.StandardBarGroupCohomologyIso
+
+import CFT.RepresentationTheory.Homological.TateCohomology.StandardBarGroupHomologyIso
+
+import CFT.RepresentationTheory.Homological.TateCohomology.DiagonalHomEquivComp
+
+import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShift
+
+import CFT.RepresentationTheory.Homological.TateCohomology.DimensionShiftFunctor
+
+import CFT.RepresentationTheory.Homological.TateCohomology.DualStandardComplex
+
+import CFT.RepresentationTheory.Homological.TateCohomology.DualStandardComplexDifferential
+
+import CFT.RepresentationTheory.Homological.TateCohomology.DualStandardComplexGroupIso
+
+import CFT.RepresentationTheory.Homological.TateCohomology.DualStandardComplexRelabelIso
+
+import CFT.RepresentationTheory.Homological.TateCohomology.TateNegHomology
+
+import CFT.RepresentationTheory.Homological.TateCohomology.TateNegModel
+
+import CFT.RepresentationTheory.Homological.TateCohomology.DoubleCoset
+
+import CFT.RepresentationTheory.Homological.TateCohomology.HMinusTwo
+
+import CFT.RepresentationTheory.Homological.TateCohomology.HMinusTwoNaturality
+
+import CFT.RepresentationTheory.Homological.TateCohomology.ExtensionClassification
+
+import CFT.RepresentationTheory.Homological.TateCohomology.FinAppendContractNth
+
+import CFT.RepresentationTheory.Homological.TateCohomology.ContinuousExtensionClass
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Induced
+
+import CFT.RepresentationTheory.Homological.TateCohomology.InflationRestriction
+
+import CFT.RepresentationTheory.Homological.TateCohomology.InflationRestrictionGroupChange
+
+import CFT.RepresentationTheory.Homological.TateCohomology.InvariantsIhom
+
+import CFT.RepresentationTheory.Homological.TateCohomology.LongExactSequence
+
+import CFT.RepresentationTheory.Homological.TateCohomology.AcyclicResolution
+
+import CFT.RepresentationTheory.Homological.TateCohomology.TotalComplexQuasiIso
+
+import CFT.RepresentationTheory.Homological.TateCohomology.TotalComplexAssembly
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Corestriction
+
+import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroGlue
+
+import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroGlueHomology
+
+import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroUnitBridge
+
+import CFT.RepresentationTheory.Homological.TateCohomology.StandardComplexGroupIso
+
+import CFT.RepresentationTheory.Homological.TateCohomology.StandardResolution
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CorestrictionBar
+
+import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroHomologyIsoOpCancel
+
+import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroHomologyIsoOpCancelUp
+
+import CFT.RepresentationTheory.Homological.TateCohomology.SubtypeBarComparison
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CorestrictionDimensionShift
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CorestrictionHomotopy
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CorestrictionResolution
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CorestrictionResolutionMap
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CorestrictionTransfer
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CorestrictionShapiroCochain
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CorestrictionTransferShapiro
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CorestrictionTransferAssembly
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Shapiro
+
+import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroCoindMatch
+
+import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroIndIsoFold
+
+import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroNaturalityCore
+
+import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroNaturalityCoreComplete
+
+import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroThetaStdReindex
+
+import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroThetaStdPresentation
+
+import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroRestrictedHomConnectData
+
+import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroStdChangeOfGroup
+
+import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroStdBarReshape
+
+import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroStdBarMatch
+
+import CFT.RepresentationTheory.Homological.TateCohomology.ShapiroResidual
+
+import CFT.RepresentationTheory.Homological.TateCohomology.TateResCorBridge
+
+import CFT.RepresentationTheory.Homological.TateCohomology.PNilpotent
+
+import CFT.RepresentationTheory.Homological.TateCohomology.RestrictedFree
+
+import CFT.RepresentationTheory.Homological.TateCohomology.RestrictionHomologySequenceDelta
+
+import CFT.RepresentationTheory.Homological.TateCohomology.HomologyDimensionShift
+
+import CFT.RepresentationTheory.Homological.TateCohomology.HomologyDimensionShiftRes
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Sylow
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Tate
+
+import CFT.RepresentationTheory.Homological.TateCohomology.NormKernelChangeOfGroup
+
+import CFT.RepresentationTheory.Homological.TateCohomology.Transfer
+
+import CFT.RepresentationTheory.Homological.TateCohomology.TateChangeOfGroup
+
+import CFT.RepresentationTheory.Homological.TateCohomology.TateCorGroupIso
+
+import CFT.RepresentationTheory.Homological.TateCohomology.TateCorHomComplexRelabel
+
+import CFT.RepresentationTheory.Homological.TateCohomology.TateCorNaturality
+
+import CFT.RepresentationTheory.Homological.TateCohomology.TateCorRestrictedRelabel
+
+import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupCohomologyDelta
+
+import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupHomologyDelta
+
+import CFT.RepresentationTheory.Homological.TateCohomology.TateConnectingRepr
+
+import CFT.RepresentationTheory.Homological.TateCohomology.TateConnectingReprNeg
+
+import CFT.RepresentationTheory.Homological.TateCohomology.TateConnectingReprNegGeneral
+
+import CFT.RepresentationTheory.Homological.TateCohomology.TateConnectingReprNegGeneralClass
+
+import CFT.RepresentationTheory.Homological.TateCohomology.TateConnectingReprNegSeam
+
+import CFT.RepresentationTheory.Homological.TateCohomology.TateConnectingReprNegTwo
+
+import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupIso
+
+import CFT.RepresentationTheory.Homological.TateCohomology.TateGroupIsoNegOne
+
+import CFT.RepresentationTheory.Homological.TateCohomology.HomologyGroupIso
+
+import CFT.RepresentationTheory.Homological.TateCohomology.HomologyGroupIsoBase
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CohomologyGroupIso
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CohomologyUniverseTransfer
+
+import CFT.RepresentationTheory.Homological.TateCohomology.FiniteRepZeroModel
+
+import CFT.RepresentationTheory.Homological.TateCohomology.FiniteRepZeroModelCochain
+
+import CFT.RepresentationTheory.Homological.TateCohomology.FiniteRepZeroModelTate
+
+import CFT.RepresentationTheory.Homological.TateCohomology.IhomShortExact
+
+import CFT.RepresentationTheory.Homological.TateCohomology.HomologyRestrictionShapiroDegreeOne
+
+import CFT.RepresentationTheory.Homological.TateCohomology.HomologyRestrictionShapiroStandardResolution
+
+import CFT.RepresentationTheory.Homological.TateCohomology.HomologyRestrictionShapiroStandardBridge
+
+import CFT.RepresentationTheory.Homological.TateCohomology.HomologyIsoOpRestrictedStandardSeam
+
+import CFT.RepresentationTheory.Homological.TateCohomology.HomologyIsoOpRestrictedStandardDuality
+
+import CFT.RepresentationTheory.Homological.TateCohomology.RestrictedOpHomDualityDegNegTwoPresentation
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CoindHomDualityLeafAssembly
+
+import CFT.RepresentationTheory.Homological.TateCohomology.CoindHomTensorIndDuality
+
+import CFT.RepresentationTheory.Homological.TateCohomology.DualHomChainsFreeDuality
+
+import CFT.RepresentationTheory.Homological.TateCohomology.FreeDualTranspose
+
+import CFT.RepresentationTheory.Homological.TateCohomology.FreeTensorHomDualityNaturality
+
+import CFT.RepresentationTheory.Homological.TateCohomology.ResBarComparisonLift
+
+import CFT.RepresentationTheory.Homological.TateCohomology.ResBarComparisonTranspose
+
+
+/-!
+# Foundations (aggregator)
+
+Aggregates the modules of the CFT `Foundations` part (blueprint `sec:foundations`).
+-/

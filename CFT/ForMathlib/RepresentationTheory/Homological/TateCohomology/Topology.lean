@@ -26,8 +26,8 @@ which every `M.ρ g` acts continuously (`tateComplex.termTopology_continuous_d`)
 
 Candidate for `Mathlib/RepresentationTheory/Homological/TateCohomology/Basic.lean` (no PR yet).
 In this repository it is the common core of the four compact-coefficient term topologies
-`CFT.Duality.termTopology`, `CFT.ClassFormations.flexTermTopology`,
-`CFT.ClassFormations.wholeTermTopology` and `CFT.ClassFormations.normImageTermTopology`, which are
+`TateCohomology.termTopology`, `ClassFieldTheory.flexTermTopology`,
+`ClassFieldTheory.wholeTermTopology` and `ClassFieldTheory.normImageTermTopology`, which are
 its instances.
 -/
 

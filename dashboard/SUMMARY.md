@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-10-11** at `25fd7691d` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-10-11** at `0d03779b6` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -9,16 +9,16 @@ Generated **2026-10-11** at `25fd7691d` · interactive dashboard: `dashboard/ind
 | class | open | files |
 |---|---:|---:|
 | change *(soft)* | 1696 | 428 |
-| respectTransparency | 575 | 245 |
+| respectTransparency | 576 | 245 |
 | erw | 235 | 55 |
 | linter | 143 | 63 |
 | maxHeartbeats | 34 | 25 |
 | maxRecDepth | 15 | 13 |
 | synth maxHeartbeats | 2 | 2 |
 | other | 1 | 1 |
-| **total (strict)** | **1005** | **320** |
+| **total (strict)** | **1006** | **320** |
 
-Severity: 413 medium · 592 low · 1696 soft
+Severity: 414 medium · 592 low · 1696 soft
 
 *soft = recommended cleanup, not strict debt (`change` restates a goal up to defeq); excluded from the strict total.*
 
@@ -170,7 +170,7 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 | 0 | `RepresentationTheory.Homological.TateCohomology.InvariantsIhom` | 1 | 572 | — |
 | 0 | `RepresentationTheory.Homological.ContCohomology.BilinearColimitDescent` | 1 | 442 | — |
 | 0 | `RepresentationTheory.Homological.ContCohomology.RestrictionLimit` | 3 | 413 | — |
-| 0 | `RepresentationTheory.Homological.ContCohomology.HomologyBarResolutionBridge` | 9 | 197 | — |
+| 0 | `RepresentationTheory.Homological.ContCohomology.HomologyBarResolutionBridge` | 10 | 197 | — |
 | 0 | `RepresentationTheory.Homological.ContCohomology.Cup.HomLayerFinGenRep` | 7 | 107 | — |
 | 1 | `RepresentationTheory.Homological.TateCohomology.Induced` | 23 | 1040 | Tate |
 | 1 | `RepresentationTheory.Homological.TateCohomology.CompleteStandardComplexContractible` | 3 | 978 | StandardResolution |

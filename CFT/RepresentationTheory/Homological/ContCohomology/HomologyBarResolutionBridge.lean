@@ -192,6 +192,7 @@ theorem H0Iso_hom_eq :
     HomologicalComplex.opcyclesMap_id, Category.id_comp]
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Item (A), `groupHomologyIso` form.**  Using the landed bar normal form,
 the degree-`0` coinvariants presentation is the composite of the general
 bar-resolution homology presentation `groupHomologyIso A 0 (barResolution k G)`
@@ -200,8 +201,7 @@ with the genuine augmentation `aug₀_bar A`. -/
 theorem H0Iso_hom_eq_groupHomologyIso :
     (H0Iso A).hom
       = (groupHomologyIso A 0 (barResolution k G)).hom ≫ aug₀_bar A := by
-  rw [groupHomologyIso_barResolution_hom]
-  exact H0Iso_hom_eq A
+  rw [groupHomologyIso_barResolution_hom, H0Iso_hom_eq]
 
 end Degree0
 

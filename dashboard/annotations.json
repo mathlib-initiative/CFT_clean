@@ -3949,6 +3949,17 @@
    "tried": "Scalar core already extracted to separate lemmas (keeps this proof to bookkeeping); the residual is the twice-crossed Coinvariants diamond, not reducible without an upstream `@[simp]` seam.",
    "task": "debt-homology-bar-resolution-bridge-1",
    "date": "2026-10-11"
+  },
+  "CFT.RepresentationTheory.Homological.ContCohomology.HomologyBarResolutionBridge::backward.isDefEq.respectTransparency=false::H0Iso_hom_eq_groupHomologyIso": {
+   "cause": "upstream",
+   "needs": [
+    "Rep.barResolution"
+   ],
+   "reason": "Load-bearing upstream Action/Rep defeq diamond (re-confirmed by experiment 2026-10-11). Goal: `(H0Iso A).hom = (groupHomologyIso A 0 (barResolution k G)).hom ≫ aug₀_bar A`. After `rw [groupHomologyIso_barResolution_hom]` the goal PRINTS character-identical to `H0Iso_hom_eq A`'s conclusion, but the two are defeq only ABOVE reducible transparency: measured — the flag-free merged `rw [groupHomologyIso_barResolution_hom, H0Iso_hom_eq]` fails (unsolved goals at the terminal rfl, which `rw` runs at reducible), and `with_reducible exact H0Iso_hom_eq A` fails (type mismatch); only the flag (boosting rw's reducible rfl) or a default-transparency `exact`/`rfl` closes it. The reducibly-invisible gap is the Action/Rep carrier diamond on `(inhomogeneousChainsIso A).hom`/`homologyMap … 0`.",
+   "fix": "Upstream: an `@[simp]`/reducible junction that makes `(groupHomologyIso A 0 (barResolution k G)).hom` and `homologyMap (inhomogeneousChainsIso A).hom 0` reducibly interchangeable at the `≫ aug₀_bar A` spelling, so the close holds at `with_reducible`. Out of scope for a local debt PR (a Mathlib change).",
+   "tried": "Proof RESTRUCTURE `rw […]; exact H0Iso_hom_eq A` drops the flag and builds — but it is HIDING, not a reduction: `with_reducible exact` fails, so the `exact` crosses the identical diamond at default transparency (an untracked mechanism) rather than eliminating it; and it cannot be merged into a flag-free `rw`. Reverted. An honest reduction needs the upstream reducible junction above.",
+   "task": "debt-homology-bar-resolution-bridge-1",
+   "date": "2026-10-11"
   }
  },
  "migration_note": "2026-08-17 scoping conversion: all file-level flags converted to scoped; 377 annotations derived from file-level ones, 92 resolved keys pruned.; 2026-10-10 upstream-ready reshape: occurrences remapped across 1258 module renames (55b899244->reshaped tree)",

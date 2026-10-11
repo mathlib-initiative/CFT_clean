@@ -11,7 +11,7 @@ tracker, and it is generated.
 | **III. Log** | what we actually did — every campaign, every failure | *append-only*, newest last |
 | **IV. Mathlib TODOs** | the Mathlib changes this repo wants: the exact change, where it goes, what it retires here | *curated* — update an entry when its PR opens or lands; live status is in `roadmap.json` |
 
-Last updated: **2026-10-11** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: post-port debt sweep opens (§G1: `HomologyBarResolutionBridge`, first manual upstream-prep debt PR, hard debt 7→6 via one proof restructure + remainder annotated; its lever sharpened into Part II §8, §13), module-system mechanical baseline (§C25; its new traps D–F in Part II §8), slab 20 closed (§P20; its lessons sharpened into Part I §3, Part II §8, §13, §15, §20), slab 19 closed (§P19; its lessons sharpened into Part II §8, §13, §16, §20), slab 18 closed (§P18, §F45; its lessons sharpened into Part II §8, §16, §20), slab 17 closed (§P17, §F44; its lessons sharpened into Part II §8, §20, §21, §22), slab 16 closed (§P16, §F43; its lessons sharpened into Part II §8, §20, §21, §F40), slab 15 closed (§P15; its lessons sharpened into Part I §3, §9, Part II §8, §10, §12, §13, §15, §20, §F42), slab 14 closed (§P14, §F42; its lessons sharpened into Part I §3, §4, Part II §8, §13, §20, §21), slab 13 closed (§P13, §F41; its lessons sharpened into Part II §8, §12, §13, §17, §20, §21), idle-slot debt reduction (§F40, Edison), slab 12 closed (§P12, §F39; its lessons sharpened into Part I §9, Part II §8, §10, §13, §16, §20, §21), slab 11 closed (§P11; its lessons sharpened into Part II §8, §10, §20, §21), the sorry campaign
+Last updated: **2026-10-11** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: post-port debt sweep opens (§G1: `HomologyBarResolutionBridge`, first manual upstream-prep debt PR — **ledger-only**: no honest reduction (one `rw→exact` candidate was *hiding*, caught by the `with_reducible` test), all 6 flags annotated + re-homed, tree-wide unannotated 594→588; the hiding-trap honesty test sharpened into §F40 and Part II §8), module-system mechanical baseline (§C25; its new traps D–F in Part II §8), slab 20 closed (§P20; its lessons sharpened into Part I §3, Part II §8, §13, §15, §20), slab 19 closed (§P19; its lessons sharpened into Part II §8, §13, §16, §20), slab 18 closed (§P18, §F45; its lessons sharpened into Part II §8, §16, §20), slab 17 closed (§P17, §F44; its lessons sharpened into Part II §8, §20, §21, §22), slab 16 closed (§P16, §F43; its lessons sharpened into Part II §8, §20, §21, §F40), slab 15 closed (§P15; its lessons sharpened into Part I §3, §9, Part II §8, §10, §12, §13, §15, §20, §F42), slab 14 closed (§P14, §F42; its lessons sharpened into Part I §3, §4, Part II §8, §13, §20, §21), slab 13 closed (§P13, §F41; its lessons sharpened into Part II §8, §12, §13, §17, §20, §21), idle-slot debt reduction (§F40, Edison), slab 12 closed (§P12, §F39; its lessons sharpened into Part I §9, Part II §8, §10, §13, §16, §20, §21), slab 11 closed (§P11; its lessons sharpened into Part II §8, §10, §20, §21), the sorry campaign
 (§C24: all four licensed sorries proved; Part II §22, §20; Part IV M45–M48), the sorry gate (§D),
 §F33, slab 10 closed (§P10; its lessons sharpened into Part I §3, Part II §8, §13, §17, §20, §21), slab 9 closed (§P9, §F37; its lessons sharpened into Part I §9, Part II §8, §12, §13, §16, §20, §21), slab 8 closed (§P8, §F36; its lessons sharpened into Part II §8, §12, §20, §21), slab 7 closed (§P7; its lessons sharpened into Part II §8, §13, §16, §20, §21), slab 6 closed (§P6, §F35; its lessons sharpened into Part I §4, Part II §8, §12, §13, §20, §21), slab 5 closed (§P5, §F34; its lessons sharpened into Part II §8, §13, §20, §21), slab 4 closed
 (§P4; its lessons sharpened into Part I §6A.6, Part II §8, §10, §12, §13, §20, §21), slab 3 closed
@@ -2381,6 +2381,23 @@ unfolded `def` is made `@[irreducible]` (the simp proof survives); a simp proof 
 `abbrev`s it matches through are demoted to `def` (the definitional proof survives). The only
 *silent* failure mode is the one §C7 guards against — a `simp only` list with dead entries and a
 terminal `change`/`exact` doing unstated work. A bare `Subtype.ext rfl` states exactly what it does.
+
+**The `rw→exact` flag-in-disguise — a `respectTransparency` flag that `exact` can "absorb" (§G1,
+2026-10-11).** A `rw`-chain ending in the tactic's terminal auto-`rfl` runs that `rfl` at *reducible*
+transparency; when a flag props it up, the flag is supplying the extra transparency the `rfl` needs to
+cross a diamond. Splitting the terminal rewrite out — `rw […]; exact <lemma>` with the last rewrite's
+target lemma — lets you *delete the flag and still build*, because a plain `exact` elaborates its
+argument against the goal at **default** transparency, i.e. it quietly does exactly what the flag did.
+This is **hiding**, not a reduction (the flag is gone from source but the defeq crossing is not), and
+unlike the `exact rfl` caution above, for a **named lemma** `with_reducible exact <lemma>` *is* a valid
+probe: the lemma's conclusion must unify with the goal at the ambient transparency, so under
+`with_reducible` it fails iff the two sides differ by a non-reducible defeq. The 4-variant honesty probe
+(§F40, §G1): (A) merged `rw`+flag, (B) merged `rw` no flag, (C) `rw`; `with_reducible exact <lemma>`,
+(D) `rw`; plain `exact <lemma>`. An **honest** reduction needs **C** (reducible) or **B** (merges into a
+flag-free `rw`) to pass. If only **D** passes — the measured result for `H0Iso_hom_eq_groupHomologyIso`
+across the Action/Rep `.hom` diamond — restore the flag and annotate it `upstream`; the honest reduction
+would be an upstream `@[simp]`/reducible seam at the goal's spelling, not a transparency the `exact`
+smuggles in.
 
 **Accounting.**
 - Nested command roots are counted once: a `lemma` and the `theorem` it expands to, or an
@@ -5962,12 +5979,24 @@ it judged and try the cure your own annotation names (slab-9 report §5, §7 ite
   honest at the standard transparency: fix at the definition (`@[implicit_reducible]` on a transparent wrapper, with its
   `dashboard/definitions/` verdict), an API lemma at the goal's spelling (`_apply`, `_hom`, the restated source lemma) used
   by plain `rw`/`simp`, a `@[simp]` junction lemma, proof restructuring (Part I §13), or — for `maxHeartbeats`/`maxRecDepth`
-  — a genuinely cheaper proof. The order of preference is Part I §10's.
+  — a genuinely cheaper proof. The order of preference is Part I §10's. **"Honest at the standard transparency" is a
+  testable claim, not a build result.** A proof restructure only *reduces* debt if the new proof closes at
+  **reducible** transparency; if it merely moves the defeq crossing onto a tactic that runs at *default* transparency
+  (most commonly `exact`), the flag is gone from the source but the crossing is not — see the `rw→exact` trap in the next
+  bullet and §G1.
 - **What is hiding, and is rejected.** Swapping the flag for a `change`/`show`-only bridge (the dashboard counts `change` as
   soft debt: that number must not rise); swapping `erw` for a flag or a flag for `erw`; moving a marker onto the definition
   (def-level markers are the §P3 debt); `simp`/`unfold` of our own `def` that the seam checker then reports as a hidden
   `ours` seam; a file-level option; a `sorry`; any statement or hypothesis change (`port_gate_check.py sigdiff port/cft` on
-  the module must print `rule 5 OK`). The two mechanical sweeps (§C6, §C19) already removed every flag the compiler did not
+  the module must print `rule 5 OK`); **and the `rw→exact` flag-in-disguise (§G1, 2026-10-11): deleting a
+  `respectTransparency` flag that was propping up a `rw`-chain's terminal auto-`rfl` by turning the terminal `rw` into a
+  plain `exact <lemma>`. `rw`'s terminal `rfl` runs at *reducible* transparency; a plain `exact` runs at *default*. If the
+  `exact` closes only at default — i.e. `with_reducible exact <lemma>` fails and the lemma cannot be merged back into a
+  flag-free `rw` — then the `exact` is silently crossing the identical defeq diamond the flag crossed, through an untracked
+  mechanism, and the debt scan reports a false win. The honesty test before claiming such a reduction is the 4-variant
+  probe: (A) merged `rw`+flag, (B) merged `rw` no flag, (C) `rw`; `with_reducible exact`, (D) `rw`; plain `exact`. A real
+  reduction needs C to pass (or B to pass); if only D passes, restore the flag and annotate `upstream`.** The two
+  mechanical sweeps (§C6, §C19) already removed every flag the compiler did not
   insist on, so every remaining site is load-bearing: a debt task is proof and definition work under the per-definition
   budget (PORT_STANDARD §3), not a sweep.
 - **Measured, per task, in the task's notes:** the module's `set_option`/`erw`/`change` counts before and after
@@ -6925,7 +6954,9 @@ slab-riding (§F40's slab-bundling is retired post-port). Honest reductions only
 "what counts / what is hiding"; `change` soft-debt must not rise; `sigdiff` must print `rule 5 OK`. Per-PR
 gate (Edison): `lake build` green **+** census `0 sorries, 0 axioms` **+** `sigdiff rule 5 OK` **+** Mathlib
 linters (`warnings` rule 5 + `global-options` rule 1). Completeness bar: reduce every honestly-reducible
-site, annotate the load-bearing remainder (expect e.g. 6→5, not 6→0).
+site, annotate the load-bearing remainder — and a module can be N→N when every site is a genuine upstream
+diamond (§G1), in which case the deliverable is the annotated ledger, not a count. A reduction counts only if
+it survives the §F40 honesty test; a green build after dropping a flag is *not* proof the debt is gone.
 
 **Measured baseline on `origin/main` @ `6dbe28c60` (2026-10-11):** hard debt = **790 sites / 289 modules**
 (583 `respectTransparency` + 161 `erw` + 46 `maxHeartbeats`); soft `change` = 1262. Ranked targets after
@@ -6939,36 +6970,61 @@ and their measured `needs` lists sat inert in the flat legacy section. Each debt
 entries to the live path; a tree-wide `remap_annotations.py`-style pass would clear the rest in one shot
 (candidate follow-up).
 
-### G1. `HomologyBarResolutionBridge` — hard debt 7→6, one proof restructure, remainder annotated (PR #43, 2026-10-11)
+### G1. `HomologyBarResolutionBridge` — pilot: no honest reduction (one candidate was *hiding*), 6 flags annotated + re-homed (PR #43, 2026-10-11)
 
-- **Why this module first.** Deliberately small (6 flags + 1 `erw`), to validate the post-port manual-PR
-  pipeline end-to-end before the 46-site `Tate.lean`. Base = `25fd7691d` (the #42 merge).
-- **Measured before → after** (base vs working tree, this module): `respectTransparency` **6 → 5**;
-  `erw` 1 → 1; `change` 4 → 4; `maxHeartbeats` 0 → 0. Net: **one hard site retired, nothing hidden, soft
-  debt flat.**
-- **The one honest reduction was a proof *restructure*, not a flag removal.** `H0Iso_hom_eq_groupHomologyIso`
-  was `rw [groupHomologyIso_barResolution_hom, H0Iso_hom_eq]` — the trailing `rw` closed the goal by the
-  tactic's terminal auto-`rfl`, which only succeeds with the flag relaxing transparency across the
-  Action/Rep `.hom` diamond. Rewriting it as `rw [groupHomologyIso_barResolution_hom]; exact H0Iso_hom_eq A`
-  makes the close a **syntactic** `exact` that needs no defeq, so the flag is no longer load-bearing and was
-  deleted. A mechanical "deadtest" (blank the marker, keep the proof) **cannot** find this — the proof shape
-  has to change. **Rule:** before writing `upstream` on a `respectTransparency` flag guarding a `rw`-chain
-  that ends in auto-`rfl`, try turning the terminal `rw` into an explicit `exact <lemma>`; if the residual is
-  a named lemma at the goal's spelling, the flag drops for free. (Sharpened into Part II §8, §13.)
-- **The other 5 flags are load-bearing upstream diamonds — kept and annotated.** Re-confirmed per-flag
-  (removing each breaks the *existing* proof at a specific line): `groupHomologyIso_barResolution_hom` (simp
-  normal-form lemmas do not fire on Rep `.hom` projections at strict transparency), `..._inv` (the `← cancel_epi`
-  type carries `barResolution.complex` vs `barComplex`), `groupHomologyIso_hom_comp_aug₀` (inner `≪≫` +
-  `coinvariantsTensorObj` defeq), `diagonalSuccIsoFree_inv_hval` (the `linearize` carrier `erw` step — the
-  surviving `erw` is the documented minimal bridge, §10), `aug₀_barResolution_eq_aug₀_bar` (twice-crossed
-  `Coinvariants` diamond). Each got an `occurrences` annotation on the **live** module path, `cause: upstream`,
-  naming the exact diamond, the upstream `@[simp]`/reducible seam that would retire it, and the reduction
-  tried. Re-homed from the orphaned `CFT.ProfiniteCohomology.*` legacy entries (reusing their measured `needs`).
-- **Dashboard:** this module now reads **0 unannotated** (10 occurrences: 5 flags annotated `upstream`, 1
-  `erw` + 4 `change` auto-annotated); tree-wide unannotated 593 → **588**.
-- **Gate (final tree):** `Build completed successfully (5260 jobs)`; census `total 0 sorries, 0 axioms`;
-  `sigdiff rule 5 OK: statements preserved in 1 file(s)`; `warnings rule 5 OK: 0 warnings`; `global-options
-  rule 1 OK`.
+- **Why this module first.** Deliberately small (6 flags + 1 `erw` + 4 `change`), to validate the post-port
+  manual-PR pipeline end-to-end before the 46-site `Tate.lean`. Base = `25fd7691d` (the #42 merge).
+- **Outcome: zero honest hard-debt reductions.** Every one of the 6 `respectTransparency` flags is
+  load-bearing; the one candidate "reduction" was caught as **hiding** (below) and reverted. `.lean` is
+  byte-identical to base. **Measured before → after** (this module): `respectTransparency` **6 → 6**;
+  `erw` 1 → 1; `change` 4 → 4; `maxHeartbeats` 0 → 0. The PR's real content is **ledger**: 6 flag annotations
+  re-homed from the reshape-orphaned legacy path onto the live module path, and this §G section opened.
+- **The hiding trap (the core finding — Edison caught the first draft of this entry claiming a 7→6
+  reduction).** `H0Iso_hom_eq_groupHomologyIso` was `set_option backward.isDefEq.respectTransparency false in
+  … rw [groupHomologyIso_barResolution_hom, H0Iso_hom_eq]`; the trailing `rw`'s terminal auto-`rfl` closes
+  only with the flag relaxing transparency across the Action/Rep `.hom` diamond. Rewriting it as
+  `rw [groupHomologyIso_barResolution_hom]; exact H0Iso_hom_eq A` **drops the flag and builds green** — which
+  *looks* like a reduction. It is not. A 4-variant build (this module only) isolates the mechanism:
+
+  | variant | flag | how the goal is closed | result |
+  |---|---|---|---|
+  | A (original) | yes | merged `rw […, H0Iso_hom_eq]` (terminal auto-`rfl`) | **PASS** |
+  | B | no | merged `rw […, H0Iso_hom_eq]` | FAIL — unsolved goals |
+  | C | no | `rw […]; with_reducible exact H0Iso_hom_eq A` | FAIL — type mismatch |
+  | D | no | `rw […]; exact H0Iso_hom_eq A` | **PASS** |
+
+  B shows the flag cannot be merged into a flag-free `rw`; C shows the residual is **not** defeq at
+  *reducible* transparency; D passes only because a plain `exact` runs at **default** transparency and crosses
+  the *identical* diamond the flag enabled — through `exact`'s unifier instead of the flag. That is relocating
+  the same defeq crossing into an **untracked mechanism**, so the debt scan reports a false win: hiding, per
+  §F40. Reverted; flag restored and annotated `upstream` (its `occurrences.tried` field records this test).
+- **The honesty test (promoted to §F40 and Part II §8).** A `rw → exact` restructure is a *real* reduction
+  only if the residual `exact` holds at `with_reducible` (reducible/near-syntactic) **or** merges into a
+  flag-free `rw`. A default-only `exact` (passes plain `exact`, fails `with_reducible exact`) is a
+  flag-in-disguise. **Run the 4-variant probe — merged ±flag, `with_reducible exact`, plain `exact` — before
+  claiming any `rw→exact` reduction.** A mechanical "deadtest" (blank the marker, keep the proof) cannot catch
+  this, because the proof shape changed; and the green build alone cannot, because `exact` silently supplies
+  the transparency the flag used to.
+- **All 6 flags are load-bearing upstream diamonds — kept and annotated.** Re-confirmed per-flag (removing
+  each breaks the *existing* proof at a specific line): `H0Iso_hom_eq_groupHomologyIso` (the trap above — the
+  `.hom` diamond is defeq only above reducible), `groupHomologyIso_barResolution_hom` (simp normal-form lemmas
+  do not fire on Rep `.hom` projections at strict transparency), `..._inv` (the `← cancel_epi` type carries
+  `barResolution.complex` vs `barComplex`), `groupHomologyIso_hom_comp_aug₀` (inner `≪≫` + `coinvariantsTensorObj`
+  defeq), `diagonalSuccIsoFree_inv_hval` (the `linearize` carrier `erw` step — the surviving `erw` is the
+  documented minimal bridge, §10), `aug₀_barResolution_eq_aug₀_bar` (twice-crossed `Coinvariants` diamond).
+  Each got an `occurrences` annotation on the **live** module path, `cause: upstream`, naming the exact
+  diamond, the upstream `@[simp]`/reducible seam that would retire it, and the reduction tried. Re-homed from
+  the orphaned `CFT.ProfiniteCohomology.HomologyBarResolutionBridge` legacy entries (reusing their measured `needs`).
+- **Dashboard:** `occurrences` 225 → **231** (+6 re-homed); this module now reads **0 unannotated** (11
+  occurrences scanned: 6 flags annotated `upstream`, 1 `erw` + 4 `change` auto-annotated); tree-wide
+  unannotated 594 → **588**.
+- **Gate:** the `.lean` is unchanged from base `25fd7691d`, so build / census / `sigdiff` are inherited from
+  the already-merged #42 (`lake build` green, `total 0 sorries, 0 axioms`, statements preserved). This is a
+  **ledger-only** PR (`annotations.json` + dashboard + this entry); there are no changed Lean files for the
+  per-change gate rules to act on.
+- **Pilot verdict.** The pipeline works — but the pilot's lesson is a *method*, not a count: the module was
+  chosen as "easy debt" and turned out to be six genuine upstream diamonds. The next targets should be sized
+  by *where an honest reducible seam plausibly exists*, not by raw site count.
 
 ---
 
